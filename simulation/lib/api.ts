@@ -39,7 +39,7 @@ type LoginResponse = {
 
 const login = async (slug: string): Promise<{ token: string; userId: string }> => {
   const credentials = getCredentials(slug)
-  const res = await fetch(`${API_URL}/api/v1/identity/auth/session`, {
+  const res = await fetch(`${API_URL}/api/auth/session`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email: credentials.email, password: credentials.password }),
@@ -142,16 +142,16 @@ export const bindAgent = (token: string, agentId: string, channelId: string): Pr
   request(token, 'POST', `/api/v1/agents/${agentId}/bindings`, { channelId })
 
 export const createDmChannel = (token: string, targetUserId: string): Promise<Channel> =>
-  request(token, 'POST', `/api/v1/messaging/direct-messages/${targetUserId}`)
+  request(token, 'POST', `/api/v1/messaging/dm/${targetUserId}`)
 
 export const postMessage = (token: string, threadId: string, content: string): Promise<unknown> =>
   request(token, 'POST', `/api/v1/messaging/threads/${threadId}/messages`, { content })
 
 export const bootstrapPersonalAssistant = (token: string): Promise<unknown> =>
-  request(token, 'POST', '/api/v1/agents/personal-assistant/bootstrap', {})
+  request(token, 'POST', '/api/v1/messaging/personal-assistant/bootstrap', {})
 
 export const getPersonalAssistant = (token: string): Promise<{ agent: Agent | null; channel: Channel | null }> =>
-  request(token, 'GET', '/api/v1/agents/personal-assistant')
+  request(token, 'GET', '/api/v1/messaging/personal-assistant')
 
 export const listWorkflows = (token: string): Promise<WorkflowTemplate[]> =>
   request(token, 'GET', '/api/v1/workflows')
@@ -179,10 +179,10 @@ export const runWorkflowInstallation = (
   installationId: string,
   body: { input?: unknown } = {},
 ): Promise<unknown> =>
-  request(token, 'POST', `/api/v1/workflows/installations/${installationId}/run`, body)
+  request(token, 'POST', `/api/v1/workflows/workflow-installations/${installationId}/run`, body)
 
 export const listInstallations = (token: string): Promise<WorkflowInstallation[]> =>
-  request(token, 'GET', '/api/v1/workflows/installations')
+  request(token, 'GET', '/api/v1/workflows/workflow-installations')
 
 export const createAgentTrigger = (
   token: string,

@@ -1,70 +1,36 @@
-import { useState } from 'react'
+import { Skeleton } from '../../components/primitives/Skeleton'
 import { useTranslation } from 'react-i18next'
 
-import { BudgetDialog } from '../../components/features/usage/BudgetDialog'
-import { BudgetsSection } from '../../components/features/usage/BudgetsSection'
+import { CreditBudgetsSection } from '../../components/features/usage/CreditBudgetsSection'
 import { LocalUsageSection } from '../../components/features/usage/LocalUsageSection'
-import { OwnerGate } from '../../components/shared/OwnerGate'
+import { StorageQuotasSection } from '../../components/features/usage/StorageQuotasSection'
+import { useIsSuperAdmin } from '../../components/shared/SuperAdminGate'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { PageBody } from '../../components/shared/PageBody'
-import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
-import { useIsOwner } from '../../facades/auth/hooks'
-import { useBudgets } from '../../facades/usage/hooks'
-import type { BudgetStatus } from '../../facades/usage/types'
-import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useUoaBillingCapability } from '../../facades/billing/hooks'
 
-type BudgetDialogState = { budget: BudgetStatus | null; open: boolean; serial: number }
-
-/**
- * Admin › Usage and limits (`/admin/usage`): what the organisation used, from
- * Nessie's own records, and the budgets that cap it — in tokens and estimated
- * US dollars, never the billing service's credits (Credits and billing is that
- * page, and the two never render together). Owner-only.
- *
- * The breakdowns behind these numbers are Advanced › Telemetry, and the prices
- * the estimates use are Advanced › Model pricing.
- */
+/** Customer limits are UOA-rated credits; local metering remains private ops data. */
 export const UsagePage = () => {
   const { t } = useTranslation('operations')
-  const { me } = useAuthSession()
-  // The reads below stay disabled for anyone the gate refuses.
-  const isOwner = useIsOwner()
-  const budgets = useBudgets(isOwner)
-  const [dialog, setDialog] = useState<BudgetDialogState>({ budget: null, open: false, serial: 0 })
-  const openDialog = (budget: BudgetStatus | null) =>
-    setDialog((current) => ({ budget, open: true, serial: current.serial + 1 }))
+  const { t: billingText } = useTranslation('billing')
+  const capability = useUoaBillingCapability()
+  const isSuperAdmin = useIsSuperAdmin()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const scopeKey = capability.data?.scope ? JSON.stringify(capability.data.scope) : 'pending'
 
-  const actions: PageHeaderAction[] = isOwner
-    ? [{
-      icon: 'plus',
-      id: 'new-budget',
-      label: 'New budget',
-      onSelect: () => openDialog(null),
-      primary: true,
-      priority: 100,
-    }]
-    : []
-
-  return (
-    <section className="flex h-full min-h-0 flex-col">
-      {/* The header is always rendered: a refusal is a state of this screen,
-          not a screen of its own, so Back never disappears with it. */}
-      <ScreenHeader actions={actions} eyebrow={t('rootPages.organisation')} title={t('rootPages.usageTitle')} />
-      <OwnerGate>
-        <PageBody>
-          <LocalUsageSection enabled={isOwner} />
-          <BudgetsSection budgets={budgets} onEdit={openDialog} />
-        </PageBody>
-        {me ? (
-          <BudgetDialog
-            budget={dialog.budget}
-            onClose={() => setDialog((current) => ({ ...current, open: false }))}
-            open={dialog.open}
-            organizationId={me.context.organizationId}
-            serial={dialog.serial}
-          />
-        ) : null}
-      </OwnerGate>
-    </section>
-  )
+  return <section className="flex h-full min-h-0 flex-col">
+    <ScreenHeader eyebrow={t('rootPages.organisation')} title={t('rootPages.usageTitle')} />
+      <PageBody>
+        {capability.isLoading ? <Skeleton label={billingText('cycles.loading')} variant="detail" /> : null}
+        {!capability.isLoading && capability.data?.scope?.userId
+          ? <CreditBudgetsSection canManageBilling={capability.data.canManageBilling}
+              key={scopeKey} scopeKey={scopeKey} />
+          : null}
+        {isOrganizationAdmin ? <StorageQuotasSection key={`storage-${scopeKey}`} scopeKey={scopeKey} /> : null}
+        {!capability.isLoading && !capability.data?.scope?.userId
+          ? <p role="alert">{billingText('cycles.managerOnly')}</p> : null}
+        {isSuperAdmin ? <LocalUsageSection enabled /> : null}
+      </PageBody>
+  </section>
 }

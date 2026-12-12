@@ -1,0 +1,1027 @@
+{
+  "result": "pass",
+  "pairs": 67,
+  "images": 134,
+  "review": "Independent full-frame visual review of every locked Before/After pair; no actionable header-control or content-layout regression found.",
+  "manifestSha256": "9d426b4fd94ba692f0934ed9f5964e0146f4c2de51dfb008085b552f49cc4dfd",
+  "provenanceSha256": "902e13c9e8752b0ad055f58e0598d31b3802d893b1a4bdc50511173842ac4127",
+  "checks": [
+    "All 134 PNG SHA-256 hashes and IHDR dimensions independently recomputed and matched the locked manifest.",
+    "All scenario selections, routes, bar/shell titles, ordered action IDs and disabled values independently compared across phases.",
+    "Visible retained controls, pinned shell controls, actual More menus, action subsets, authored output ordering and screen content reviewed in every pair."
+  ],
+  "pairsReviewed": [
+    {
+      "name": "phone-board-typed-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "a2c1dbecff4a6b439b3b8adbba220aa9d4f03eab74976020a5b89da91a2ab3e2",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "9e776206ea6f318319ff2ca923f5f9d2952de86e94e0f9238f73fcce0a2143fa",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-board-typed-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "22ecd76e958c3d4e05ffaa58be4c1f577947daeace8225c70db22b3dfdd34224",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "ba600a28b80a77697dd72694845b4da3bd6a2da275204845059c4dcda86b3926",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-channel-joinable-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "48027c3ef579128966e8bc0879cc28876313ba3f8e5e42aacca0fe60cf9ab566",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "3cadd10198e440da9a235892e81cfbe3a4e461e66c86bf2b9deb27ea4d13c780",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-channel-joinable-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "2e420dda636879dd0cd3cfb82a7f3d1bc4ac2e7fea06eee453f4ddc963539104",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "f233900fb65396f0a74325452bb200209b200bc81192dc986aa83ce3c3609218",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-channel-room-tools-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "68cc461922d1ad4881cd80f3a0e48dd6d3aa79182636f50f1a070915ed3bb528",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "e83da3cc9d65336f66d68a0232857dc23c3f225fce3607217766065a28b66ec6",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-channel-room-tools-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "72c9b0f0067b995ddc34f6d1ba5b922514150482d1da9b504f9ceca46c036c53",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "fc8fcf75f950adfd952fe9a5dd5c7f6a2574d69554310294388772e01504e540",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-dashboard-editing-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "f85648d8936a54e09ea9fce17d866e7f04be75d6242941ae90b2584a5ebf79bf",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "d4bbbbd99e4ec66296e3f78c9e7e50e7ae3ea96188fdaf98e4eeb6c4743d38de",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-dashboard-editing-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "d78c24d793f44cf019c6a3ba14f420c34266596d46f83927a3229108c1f2dd9f",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "d2810152b8512dfed5fce95490c86a223e65d425f71a07e993d36c1f55af057e",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-dashboard-editing-no-delete-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "1d3f5e539a6b4ad2e27a24cfb1d9aa3328b0a25bb3d8f254e73a79e998f3b3b3",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "d4bbbbd99e4ec66296e3f78c9e7e50e7ae3ea96188fdaf98e4eeb6c4743d38de",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-dashboard-editing-no-delete-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "ad942b0bd44b6c5c7ab9dab18fac17e6425e4005c61ec3a88d49b9f7a527f536",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "3b63c09a905cd8a4916c099bf67aa0775a9ccb63cc687d12d22360caee5046d6",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-dashboard-normal-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "e99ce9c6dfb7e3b33da2e7940a79d5287969521b22e53ab64b158ceb4651f307",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "5249ef4fa2ed06897d8cc5b91ea464726aef877077a5c7f7dd3e5ab3172d1823",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-dashboard-normal-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "4c04c1bd877273842000ed5aba3fb089c46908ecd224900f5722450b9f648a40",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "3cc75fc6103420e0cbf945c0ee29efcf57b545007a5fe6c991945c7242d552f2",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-skills-draft-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "74b9e9be454cc9c4c4e6fc90ce817817c0eb851365cb64ae69aa8a0ab55508cd",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "884810f34e3a4c4c08734d442763221e2199723a359f9f212be3f4165dfd164c",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-skills-draft-folder-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "36b92285efd3410e88fb5d4b6e26b51372b99e1be7362786fbebabaf4f78e1bd",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "fcfcfb188432e7c0333b6cc5113d712158a4f037796cfbf6f43bbcdf81bae5e9",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-skills-draft-folder-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "86aa363231c474a38eb8de593f79e337b039015faee2ba851264a44f1bba0bff",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "0ee3887258154bfdf0648a861fb0a4da26d9270a7c1e1286092a21a99673636c",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-skills-draft-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "503767305c897b2bd033ada57a6b3df5309c89e1b0ab04390ba9bd2e10a86cab",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "ef7b24858cecfa4d80384965b4da1e465bbdc67f5ca5a398cb041120cd7fe9ae",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-skills-published-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "d2755f8c4fa929ac11e8f19fc372f1b64f58e2e46489398b4910f7803d3a7a64",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "b8c87603152dde600fb80201fd4697efea0facdeb5f7c79a7a68e3ab5d70d11a",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-skills-published-folder-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "35a8d516e0be395ab8f54df10c15517b1aa2bb3c1a19c4a3e13eda446414e47a",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "1ff83fa3e6b44deb679d3b2b970ebe838373e29faf04c2834008ea36fcafcee4",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-skills-published-folder-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "3862da47e988bd34f3e5ad6b7383899b4c7584e59d3359fa08c96efb3d9d4a77",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "5a323942848174f73a5b5b4781ee009148e9b12368347e43bf3db90984d0f609",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-skills-published-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "593e8c73a2372bdff9a5e9e635e76c4920e4e340c1c7009d1abffbe68dcbf768",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "8e93ba5a586c231bce645918ffcd50d307a3141547ca09fe583ef1c345c117c5",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-trigger-active-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "034fad5b7b8824d79dfe68179251061d5213e975780e22b23689f1ecc4b6d302",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "c157aa34300712f5b18dc4e8b2017edaecfeb58055d064ae5c59d15dd304d79b",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-trigger-active-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "cd818cd0e2b052e7a85df526604b0d98573c3b7ca949d3a2177e8c979ce6bf83",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "702d8775acec4631849ef7d7612dc087af2db77c07997a76f7d2d752a5832e48",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-trigger-no-run-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "a9950711ff818edbef3f400aff758d49943af4ee01a9f69d7bd57dc8b4360774",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "3e22af9252f5e510aa6f227a560f8c0ec0d4a8af15ba77cc80476e27bf351c54",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-trigger-no-run-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "1a620ae157d1462026963340e9f1ac15f85a888f3b807a9d0d9a571f76702390",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "fe553a9f1954f95cf94afc082c24f2a68ff26add89bd418ceb990551193e14a5",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-trigger-paused-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "09b847dd0d4a01436a010d4eb1ce3027dffea1731ae107d8c2efa532b3f5800c",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "f50c9361c5681bdf2addb56cbaf4f9f7de9a748814261fb713e7fd4733e92a32",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-trigger-paused-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "06dba0921294ab9725e3dba41da4171d554d14afa7e372f048bc9591b6dfcdd4",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "65ddb90e7a6796d3cf14be1c78736abb32c095217e12c8d3e4a4e8639fb6feaf",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-trigger-reauthorize-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "401ed5817e615f71bf3e9f4fea6d2e439fef80e94ecbe17ee95ead78230b83e3",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "3416ecaec84a9de5b4bd3442e402fd946508897979446ac8fa605c2abd71ea13",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "phone-trigger-reauthorize-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "c0828bb87bddcd27cd3e6bacd45ca89cca874ab4fc2a909dea73c318559dce7e",
+        "width": 1206,
+        "height": 2622
+      },
+      "after": {
+        "sha256": "19c61e75481515ab9f5b0fb55fb0f4ed70bca9663a664232bf769ac78a400b67",
+        "width": 1206,
+        "height": 2622
+      }
+    },
+    {
+      "name": "tablet-compact-conversation-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "262fff9f520d9f10d38fa611b8ccd22ab78ea1ffe678ea4e07d31031186d57f9",
+        "width": 1668,
+        "height": 2420
+      },
+      "after": {
+        "sha256": "262fff9f520d9f10d38fa611b8ccd22ab78ea1ffe678ea4e07d31031186d57f9",
+        "width": 1668,
+        "height": 2420
+      }
+    },
+    {
+      "name": "tablet-compact-conversation-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "16bf0a5d4cc7dcaf848a6cb5956722767bb4fd56e30f45e2d8d0f202b7a421a7",
+        "width": 1668,
+        "height": 2420
+      },
+      "after": {
+        "sha256": "e7d3445a964b3d1300a6f7304be2819d8e5fdc501d6bcf26d4f332420ba9d9d7",
+        "width": 1668,
+        "height": 2420
+      }
+    },
+    {
+      "name": "tablet-compact-root-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "6cf6bfb60e03dee62aa185ee9f2b857796efce8c380a867a6d996659dfba5282",
+        "width": 1668,
+        "height": 2420
+      },
+      "after": {
+        "sha256": "6cf6bfb60e03dee62aa185ee9f2b857796efce8c380a867a6d996659dfba5282",
+        "width": 1668,
+        "height": 2420
+      }
+    },
+    {
+      "name": "tablet-compact-root-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "a5cc705888310aa762a8acb4ced2d7bb84dd08bf9d4c832b21ae7ce634773bab",
+        "width": 1668,
+        "height": 2420
+      },
+      "after": {
+        "sha256": "573374a4296d6bbee9b3759251dac355e3b93ee12d17c574c53fcd2de788e720",
+        "width": 1668,
+        "height": 2420
+      }
+    },
+    {
+      "name": "tablet-full-conversation-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "c489518ef6a7688936c499f8d033aef02db8f5b12d050af52d4de40063a64150",
+        "width": 2064,
+        "height": 2752
+      },
+      "after": {
+        "sha256": "4497f17a420c3780d3f0bfff067ab79da7ba308acfe4373419735a7bdf4e7db0",
+        "width": 2064,
+        "height": 2752
+      }
+    },
+    {
+      "name": "tablet-full-root-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "f551abc243ea4ccaad035b65ed77e52e609f7bf77bd9bc84405867c2e592f3e3",
+        "width": 2064,
+        "height": 2752
+      },
+      "after": {
+        "sha256": "92c2e033af184629b3f996a4e63274dafc00c3800259a5021b448412aeeb9d17",
+        "width": 2064,
+        "height": 2752
+      }
+    },
+    {
+      "name": "wide-phone-agent-editable-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "4f216617dd70b5f0c88881e4f4a87a395413240bf70c190886bfc7e5d6d9b2eb",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "1b5061f3b57be225a4c5b238941f290aa8ad44b6c45eb52019e4526303800b7d",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-agent-readonly-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "5a38713fa48a557deec61e0d8f02893785043835e1643039ac64b3b45e0c789d",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "70af9142e67b92d8fa03a2ee56b3cafe4adac5d427cc6fdd2d40c47b8a4c4dae",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-agents-list-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "d54a26b0065081cd06856175dd13668c6e13aea1f29db6d9d9ed9a8ec664be2c",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "55a9c46835aea4b18092a61b42dc6ce3c2c181da7387a2409d7f7bccfc9528b8",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-board-untyped-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "754aceefc7452a6a2f80c6cd0d3c3adfdc6f01e8f8d17d436d78d74d0b83f1c4",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "6ea71b874d1133a55e63860065d06115c83405d1e1b00f2fd6f456e2a23c97cc",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-channel-agent-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "0c35b4ffb6591ffee63d6c641d9aa77a64bd6208b8c83b0dbc7f10f03312d6f8",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "3eb250f0385a4df50609e4e0fffbf76928cdbc465ae3d5aa9772267bda83c757",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-channel-assistant-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "ff58030e62bd95ca3505f62e65922d83c0261a608c351ee58f2a2bf802ae51ab",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "f042ad72efa26469389c2a2e05acea2f91ad1f5a0ae9198fa8ba3deb5a107190",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-channel-room-single-tool-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "d397e25b9d36682ece492263aad44dc5c26e62a3aaa0a50117948bfedeac0575",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "2787aa63fb7a31c1eca4ce010df2a39a4d7be6164daedcef76e45f1c07605fd4",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-channel-self-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "801cd8718aa7cfb4580c438378337c291550f61b45a07b9e8f50686c246b9165",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "6713d639ad0866f8b46923e438d86adacf78f9bc5f00c74d2e8f7e91dd588dec",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-crm-businesses-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "81c7d83128c31306e8229ef8ca54549437ee4bda100a6ee1789f8fa900d7b518",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "0284fcd202e711aae98a1a0f372be99d0fea0a8b4fc1d9faa19e59f833211d35",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-crm-object-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "951957519fc33a6ce1d666dcda5d854e7029fdb202b0bdb95cdb563b116e29f0",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "a0ef8f2ec7ae05887811343c15916b405454f3c5b5847f2b154cffbd67fd1301",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-dashboard-editing-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "21bfb93494e6f76ad22354143e9898cc71cff6c652f4a8f46c0a636bfd6d9282",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "fb65f251785d9e64561a8fb7833dd828be4507737fc3f037d98814d223b82849",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-dashboard-editing-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "f4d9a69ee5f0d05475ff96d873e72dddc66bd545219a293c3db747b1973f348d",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "9c0ae5f82800de98db9bb9ccd64207f6a6092cb73fbdc70ae8a1121e2714ec40",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-dashboard-editing-no-delete-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "21bfb93494e6f76ad22354143e9898cc71cff6c652f4a8f46c0a636bfd6d9282",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "fb65f251785d9e64561a8fb7833dd828be4507737fc3f037d98814d223b82849",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-dashboard-editing-no-delete-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "e9defb1f354a9eb4c3a61fec69407b0ee61480483e8a4334ea72f29f1095ce12",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "a824beb4630b43cfb0f8869a7cfdcb635cafbb32cacec1f46d4a856834fae812",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-dashboard-normal-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "bb9033f83490c0b25fd23a7c737354d8ecf7e368a1f51cd482af062757a8b804",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "d34fd7de8d0649805662c015dc4e6198e13396ea7ed6e2c503c6864cd0a5ccda",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-dashboard-normal-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "c9670bd3a2445473146f7dd578d89b5415cb8f2e6fcab4e2dbf2cec3620b96f8",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "18a0467b4defe71d73095c00129f8622cb91d1df6c6aa257cb243e4b5d57ede8",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-mail-personal-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "5ba25144be47dc749004a4d1f8a0c7729d53520bbb246e6d7972ef7d3069ec16",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "5f4bb6ac8b5d2af9f9dc8175f9d1c7a87b681a48a9982eb020a8edfc1517a268",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-mail-shared-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "bc8e64af8a877b7fa53a4215cfabbb93801950590bfcf91c40e70aca08420f01",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "fa194da2b71b080cd595e7ad7f8d7729737d4f7e641a1de2743c400d0253cb4a",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-skills-draft-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "51bc2bf6458ab61a4881d9984be8b819c59e7e986ff8a15a8cd24ab507aba246",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "2271be7add7053a0da60b4da2a97c86e69e750c90e78f56f3cb37c357da96f71",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-skills-draft-folder-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "fccea8650d03b1ade5334b4ae91a5dd128e9246fda889ef62b844a2188ef7889",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "1f062bf65a5cb820736281fa1a206a7feca00561ef6046f95dd1ba2bb1295169",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-skills-draft-folder-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "2964bca0c6abec72040ae8328cd71d0717bf5f30245fd681f9595edae47e05fd",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "32656cc79b23fb2408fbf954995cc4956b125e63a88c5aaed537dcb8bb47f6a3",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-skills-draft-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "eaaec72572355f7c58d9035ec1cb69b24997d6c7917aae56fd05f9c6ea4b8a43",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "bbd0b0784f4af1691ca2ffa55810374c999e5b733258309765b3cea3843b7f77",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-skills-published-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "5535e142d5b89f0d66aa241b38e60fe8bfc85b11c5a44705d915420105eb2f49",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "12b2fdfd07b355c16275c05940e47d47f4022c63fef52c3e16f4a629618706e2",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-skills-published-folder-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "0027fc51a1c459e11317e56a53eafa285c0eecd1390775c89c4f11a0ad4e343c",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "11c01c50c253420dd3fe58a73bee8dc5948cd9a9bcfbb7692e261af0b0ec09e0",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-skills-published-folder-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "25f50e49a10a52ee41e4ce5df4ae54ebf110f87cbe48c4468a6f3a77746e9b5d",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "807077d6cdf9721be355524ed8eaa756f57716acfe8b170b7e005a41af39a258",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-skills-published-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "02f9bf8ed19d42a8a54be35e5546aa73c7d9f9ab27c1e3e5f991dc0cfafb7e76",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "06875f2cfd87a464d45808e618e97dc153742c89f247cadef6bfe3b0833dc48d",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-task-set-draft-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "e46aef54aeb4c81f78e6546ffad5670103eb9bfe67e2f60c6e51fa9df1dc1499",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "e8653a964f208ba41a23bf6b32a93a9decb2b0ff38896b2b1060c1dd67e4c6ec",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-task-set-draft-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "f0715365c7c8c7c7d96e6a0e40a78e7d21770c1846501cd3cde42f7bcdad8b07",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "60492e7c0568efa96a4899cc189247ca3fb6f1e230e3fd206c0d8c416508f16f",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-trigger-active-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "1ad9dbe2509a90a4c925b9395963a695e1655654ed65b3a7ab5fb1a8d7eaee7d",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "936c3b3b307542f7b3dc486d2eb8812ebe11a76ad81e71d3e54d53e235cf7007",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-trigger-active-more",
+      "state": "More open",
+      "result": "pass",
+      "before": {
+        "sha256": "a509c287165569579fb674da62df173db607d325c6aed12053e28cd46500d595",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "39a100ddb22531cb91215b043feeccd9fc5983342e7a3119e302332dc3cdb22e",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-trigger-no-run-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "4030a3c53460b60a6867c7bc98c1c6da4cc6203bb776c4d07b205f3ae071e378",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "0a8d4e0498716fed73c8a057fd7137380659691e81ab711bcff68afa6f26b24c",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-trigger-paused-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "d5467df57c86c04666e0dbb17d1074e6013d48fa6aeb83c5ff2f4f25db71377a",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "9299c0b27f77eecc8808a792f0e2d314a06169fc3e87dd50144b92494cadbfe8",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "name": "wide-phone-trigger-reauthorize-closed",
+      "state": "closed",
+      "result": "pass",
+      "before": {
+        "sha256": "b3cf4d9f9dfc4938aceb56f767311ed78b0c43613b1e77d8deeb23e7096c0f63",
+        "width": 1320,
+        "height": 2868
+      },
+      "after": {
+        "sha256": "603a5bcf78fb0dcb32c1b38ccb0e1b23718f0467627a6e766725eb6ce5682213",
+        "width": 1320,
+        "height": 2868
+      }
+    }
+  ],
+  "reviewedExternalManifestSha256": "19b399e3384072fa19538bdb9b858d1b0ae1cc7de71fbfe014513efe2a6127f7",
+  "manifestPath": "docs/design-system/evidence/native-headers/native-comparison.json",
+  "manifestPackagingVerification": {
+    "sourceRevision": "923c1de39e",
+    "relocatedPaths": 135,
+    "result": "Only 134 image paths and one provenance path relocated from external absolute paths to repository paths. All 67 pair states, metadata, dimensions and 134 image hashes unchanged; committed image bytes independently checked."
+  }
+}

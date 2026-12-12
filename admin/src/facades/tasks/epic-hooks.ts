@@ -1,4 +1,5 @@
-import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type { TaskRecord } from '@nessie/schemas'
 
 import { iterationKeys } from '../iterations/keys'
@@ -15,10 +16,11 @@ import { taskKeys } from './keys'
 /** How many of an epic's tickets one page shows before *Show more tickets*. */
 export const EPIC_TICKETS_PAGE_SIZE = 25
 
-/** The search a picker runs: a board's epics, or its tickets in no epic. */
+/** Explicit search filters. Omitted board/type includes all entitled tickets in the selected team. */
 export type TicketSearch = {
-  boardId: string
-  isEpic: boolean
+  boardId?: string
+  isEpic?: boolean
+  includeArchived?: boolean
   /** `none`: only tickets that are in no epic (*Add existing…*). */
   parentTaskId?: 'none'
 }
@@ -50,6 +52,13 @@ export const useEpicTickets = (epicId: string | null | undefined) => {
 /** Minimum typed characters the search takes as text; fewer lists by filter alone. */
 const MIN_QUERY = 2
 
+/**
+ * Whether the search waits for typed text. The server lists by a board, epic or
+ * parent filter alone; including archived tickets only widens a search.
+ */
+export const ticketSearchNeedsText = (search: TicketSearch, text: string): boolean =>
+  text.trim().length < MIN_QUERY && !search.boardId && search.isEpic === undefined && !search.parentTaskId
+
 /** The tickets a picker offers: the board's epics, or its tickets in no epic, with or without text. */
 export const useTicketSearch = (search: TicketSearch | null, text: string, enabled: boolean) => {
   const apiClient = useApiClient()
@@ -57,7 +66,8 @@ export const useTicketSearch = (search: TicketSearch | null, text: string, enabl
   const path = search
     ? searchPath({
         boardId: search.boardId,
-        isEpic: String(search.isEpic),
+        includeArchived: search.includeArchived === undefined ? undefined : String(search.includeArchived),
+        isEpic: search.isEpic === undefined ? undefined : String(search.isEpic),
         parentTaskId: search.parentTaskId,
         query,
         limit: String(EPIC_TICKETS_PAGE_SIZE),
@@ -66,7 +76,7 @@ export const useTicketSearch = (search: TicketSearch | null, text: string, enabl
   return useQuery<TaskRecord[]>({
     queryKey: taskKeys.ticketSearch(path),
     queryFn: () => apiClient.get<TaskRecord[]>(path),
-    enabled: enabled && Boolean(search),
+    enabled: enabled && Boolean(search && !ticketSearchNeedsText(search, text)),
     // Typing narrows the same board's list: the last answer stays until the next arrives.
     placeholderData: keepPreviousData,
     staleTime: 15_000,

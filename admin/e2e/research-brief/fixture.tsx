@@ -20,6 +20,8 @@ import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import '../../src/styles.css'
 import { CHANNEL, DM_CHANNEL, DM_THREAD, RUN, THREAD } from './fixture-data'
 import { createFixtureServer } from './fixture-server'
+import { ResearchStagesPreview } from './stages-preview'
+import { DocumentEditPreview } from './document-edit-preview'
 
 /**
  * DeepWater research in the admin, over a stubbed API (Water plan nessie.md
@@ -42,7 +44,7 @@ import { createFixtureServer } from './fixture-server'
 
 const params = new URLSearchParams(location.search)
 try {
-  window.localStorage.clear()
+  if (params.get('preserveDraft') !== '1') window.localStorage.clear()
   window.localStorage.setItem('nessie.admin.token', 'research-brief-fixture')
 } catch {
   // Without storage there is no session; the runner's first wait fails loudly.
@@ -100,8 +102,6 @@ const ComposerStrip = ({ place, testId, text = COMPOSER_TEXT }: {
 
 const CARDS = [RUN.draft, RUN.agentDraft, RUN.running, RUN.done, RUN.summary, RUN.failed, RUN.hidden]
 
-const OLD_CARD_ROOT = '60000000-0000-4000-8000-000000000097'
-
 /** An older DeepWater card, from before briefs, in a reply thread of another conversation (a drawer, an inbox card). */
 const OLDER_CARD = {
   uiCards: [{
@@ -116,7 +116,7 @@ const OLDER_CARD = {
 const OlderCard = () => (
   <FeedConversationContext.Provider value={{ channelId: DM_CHANNEL }}>
     <div data-testid="older-card">
-      <MessageUiCards metadata={OLDER_CARD} place={{ rootMessageId: OLD_CARD_ROOT, threadId: DM_THREAD }} />
+      <MessageUiCards metadata={OLDER_CARD} />
     </div>
   </FeedConversationContext.Provider>
 )
@@ -210,7 +210,11 @@ const Hero = () => (
 )
 
 createRoot(document.getElementById('root')!).render(
-  <QueryClientProvider client={queryClient}>
+  params.has('stagePreview') ? (
+    <MemoryRouter><ResearchStagesPreview state={params.get('stagePreview')!} /></MemoryRouter>
+  ) : params.has('documentEditPreview') ? (
+    <MemoryRouter><DocumentEditPreview /></MemoryRouter>
+  ) : <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>
       <ApiClientProvider client={client}>
         <AgentIdentityProvider>

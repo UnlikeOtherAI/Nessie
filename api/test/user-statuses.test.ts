@@ -3,14 +3,14 @@ import test from 'node:test'
 
 import type { PrismaClient, UserStatusSchedule } from '@prisma/client'
 
-import { isScheduleActive } from '../src/sections/identity/services/user-status-schedules.js'
+import { isScheduleActive } from '../src/services/user-status-schedules.js'
 import {
   createUserStatusSchedule,
   resolveActiveStatus,
   setActiveUserStatus,
   UserStatusServiceError,
   type StatusWithRelations,
-} from '../src/sections/identity/services/user-statuses.js'
+} from '../src/services/user-statuses.js'
 
 const now = new Date('2026-06-10T12:30:00.000Z')
 

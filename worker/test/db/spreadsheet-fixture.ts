@@ -54,6 +54,7 @@ export const seedSpreadsheetRun = async (
     data: { name: `project-${suffix}`, organizationId: organization.id },
   })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
   const channel = await prisma.channel.create({
     data: {
       label: `channel-${suffix}`,

@@ -17,6 +17,12 @@ export type MetaInboundEvent = {
   messageId: string
   text: string
   attachments: CommsAttachmentKind[]
+  /**
+   * Where each attachment's bytes can be downloaded, by position: the
+   * payload URL Meta delivered, or null for one without (a share, a story
+   * reply). Absent on a history read, whose files are read again by id.
+   */
+  attachmentUrls?: Array<string | null>
   /** ISO, from the event's own timestamp. */
   occurredAt: string
   /** An echo's send key, as `sendText` set it. */
@@ -59,6 +65,20 @@ const attachmentsOf = (message: Record<string, unknown>): CommsAttachmentKind[] 
   return kinds
 }
 
+/** An attachment's payload URL, only ever an https address; the fetch decides whether it may be dialled. */
+const payloadUrlOf = (attachment: unknown): string | null => {
+  if (!isRecord(attachment) || !isRecord(attachment.payload)) return null
+  const url = stringOf(attachment.payload.url)
+  return url && url.startsWith('https://') ? url : null
+}
+
+/** Each kind's download URL, in the same positions as `attachmentsOf`. */
+const attachmentUrlsOf = (message: Record<string, unknown>, kinds: readonly CommsAttachmentKind[]) => {
+  const urls: Array<string | null> = arrayOf(message.attachments).map(payloadUrlOf)
+  while (urls.length < kinds.length) urls.push(null)
+  return urls
+}
+
 const eventOf = (provider: MetaProvider, accountId: string, item: unknown): MetaInboundEvent | null => {
   if (!isRecord(item) || !isRecord(item.message)) return null
   const message = item.message
@@ -69,6 +89,7 @@ const eventOf = (provider: MetaProvider, accountId: string, item: unknown): Meta
   if (!messageId || !sender || !recipient || !occurredAt) return null
   const echo = message.is_echo === true
   const kind = echo ? 'echo' : message.is_deleted === true ? 'unsent' : 'message'
+  const attachments = kind === 'unsent' ? [] : attachmentsOf(message)
   return {
     provider,
     accountId,
@@ -76,7 +97,8 @@ const eventOf = (provider: MetaProvider, accountId: string, item: unknown): Meta
     kind,
     messageId,
     text: kind !== 'unsent' && typeof message.text === 'string' ? message.text : '',
-    attachments: kind === 'unsent' ? [] : attachmentsOf(message),
+    attachments,
+    attachmentUrls: attachmentUrlsOf(message, attachments),
     occurredAt,
     metadata: echo ? stringOf(message.metadata) : null,
   }
@@ -84,8 +106,9 @@ const eventOf = (provider: MetaProvider, accountId: string, item: unknown): Meta
 
 /**
  * Every message, echo and unsend in a delivery, in delivery order. Anything
- * else — reactions, reads, deliveries, postbacks, an unknown `object`, a shape
- * that is not Meta's — yields nothing. It never throws.
+ * else — reactions, postbacks, an unknown `object`, a shape that is not
+ * Meta's — yields nothing; reads and deliveries are
+ * `normalizeMetaReceiptWebhook`'s. It never throws.
  */
 export const normalizeMetaWebhook = (body: unknown): MetaInboundEvent[] => {
   if (!isRecord(body) || typeof body.object !== 'string') return []

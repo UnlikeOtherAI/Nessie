@@ -1,18 +1,18 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
 import {
   TICKET_WORK_LIVE_STATUSES,
   TicketChangedStoredConfigSchema,
+  type AuthorizedActionContext,
   type TaskEventOrigin,
 } from '@nessie/schemas'
 
 import { resolveBoardPlacement } from './board-placement.js'
-import { canMemberEditProjectBoards } from './resource-authority.js'
+import { canActorEditProjectBoards, canMemberEditProjectBoards } from './resource-authority.js'
 import { recordTaskEvent, type TaskEventScope, type TaskEventWriter } from './task-event-dispatch.js'
 
 /**
  * `assignOnPickup` (docs/plans/2026-09-23-ticket-driven-agents/triggers.md →
- * "Configuration"), decided for a move before its transaction opens so the
- * move itself can write it.
+ * "Configuration"), decided in the transaction that writes the assignment.
  *
  * When an unassigned ticket enters a start-work column of an enabled ticket
  * trigger that assigns on pickup, **and the move itself qualifies as a
@@ -34,30 +34,15 @@ import { recordTaskEvent, type TaskEventScope, type TaskEventWriter } from './ta
  */
 export type PickupAssignment = { agentId: string; triggerId: string }
 
-/**
- * Whether the ticket is an epic — its type holds other tickets — as it stands,
- * or for a ticket being created, as it is being created. An epic is never
- * assigned to a trigger's agent by being moved (ticket-work → `epic_ticket`).
- */
-const isEpicTicket = async (
-  prisma: PrismaClient,
-  input: { taskId: string | null; typeId?: string | null },
-): Promise<boolean> => {
-  if (input.taskId) {
-    const ticket = await prisma.task.findUnique({
-      where: { id: input.taskId },
-      select: { type: { select: { role: true } } },
-    })
-    return ticket?.type?.role === 'epic'
-  }
-  if (!input.typeId) return false
-  const type = await prisma.taskType.findUnique({ where: { id: input.typeId }, select: { role: true } })
-  return type?.role === 'epic'
+type PickupActor = {
+  actorId: string | null
+  actorContext?: AuthorizedActionContext
+  origin?: TaskEventOrigin
 }
 
 export const resolvePickupAssignment = async (
-  prisma: PrismaClient,
-  input: {
+  prisma: Prisma.TransactionClient,
+  input: PickupActor & {
     organizationId: string
     projectId: string
     /** Null for a ticket being created, which can have no work yet. */
@@ -66,10 +51,7 @@ export const resolvePickupAssignment = async (
     typeId?: string | null
     boardId: string
     toColumnId: string
-    /** Where the ticket renders before the move; read only when a trigger could pick it up. */
-    fromColumnId: () => Promise<string | null>
-    actorId: string | null
-    origin?: TaskEventOrigin
+    fromColumnId: string | null
   },
 ): Promise<PickupAssignment | null> => {
   if (input.origin?.kind !== 'session' || !input.actorId) return null
@@ -78,30 +60,36 @@ export const resolvePickupAssignment = async (
     select: { id: true, agentId: true, config: true },
     orderBy: { createdAt: 'asc' },
   })
+  const typeId = input.taskId
+    ? (await prisma.task.findUnique({ where: { id: input.taskId }, select: { typeId: true } }))?.typeId
+    : input.typeId
   const trigger = triggers.flatMap((row) => {
     const config = TicketChangedStoredConfigSchema.safeParse(row.config)
-    const pickup = config.success ? config.data.pickup : null
+    if (!config.success
+      || (config.data.typeIds.length > 0 && (!typeId || !config.data.typeIds.includes(typeId)))) return []
+    const pickup = config.data.pickup
     return row.agentId && pickup?.assignOnPickup === true && pickup.columnIds.includes(input.toColumnId)
       ? [{ id: row.id, agentId: row.agentId, columnIds: pickup.columnIds }]
       : []
   })[0]
   if (!trigger) return null
-  // An epic starts no work, so moving one never hands it to the agent either.
-  if (await isEpicTicket(prisma, input)) return null
   // Only entering the start-work set is a pickup, never a move between two of its columns.
-  const fromColumnId = await input.fromColumnId()
-  if (fromColumnId !== null && trigger.columnIds.includes(fromColumnId)) return null
+  if (input.fromColumnId !== null && trigger.columnIds.includes(input.fromColumnId)) return null
   const live = input.taskId
     ? await prisma.agentTicketWork.count({
         where: { triggerId: trigger.id, taskId: input.taskId, status: { in: [...TICKET_WORK_LIVE_STATUSES] } },
       })
     : 0
   if (live > 0) return null
-  const editor = await canMemberEditProjectBoards(prisma, {
-    organizationId: input.organizationId,
-    userId: input.actorId,
-    projectId: input.projectId,
-  })
+  const actor = input.actorContext
+  if (actor && (actor.actor.actorType !== 'user' || actor.actor.actorId !== input.actorId
+    || actor.tenant.organizationId !== input.organizationId
+    || (actor.actionContext.effectiveUserId ?? input.actorId) !== input.actorId)) return null
+  const editor = actor
+    ? await canActorEditProjectBoards(prisma, actor, input.projectId)
+    : await canMemberEditProjectBoards(prisma, {
+        organizationId: input.organizationId, userId: input.actorId, projectId: input.projectId,
+      })
   return editor ? { agentId: trigger.agentId, triggerId: trigger.id } : null
 }
 
@@ -133,14 +121,12 @@ export const recordPickupAssignment = (
  * land in no column, or no trigger could pick it up there.
  */
 export const resolvePickupAssignmentForStatus = async (
-  prisma: PrismaClient,
-  input: {
+  prisma: Prisma.TransactionClient,
+  input: PickupActor & {
     organizationId: string
     /** `typeId`: a ticket being created (null `id`) carries the type it is created with. */
     task: { id: string | null; projectId: string; boardId: string | null; status: string; typeId?: string | null }
-    fromColumnId: () => Promise<string | null>
-    actorId: string | null
-    origin?: TaskEventOrigin
+    fromColumnId: string | null
   },
 ): Promise<PickupAssignment | null> => {
   if (input.origin?.kind !== 'session' || !input.actorId) return null
@@ -174,6 +160,7 @@ export const resolvePickupAssignmentForStatus = async (
     toColumnId,
     fromColumnId: input.fromColumnId,
     actorId: input.actorId,
+    actorContext: input.actorContext,
     ...(input.origin ? { origin: input.origin } : {}),
   })
 }

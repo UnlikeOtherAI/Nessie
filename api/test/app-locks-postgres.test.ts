@@ -1,3 +1,4 @@
+import { isAdminActor } from '@nessie/schemas'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -5,17 +6,16 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import {
   AppDetailRecordSchema,
-  isAdminActor,
   LockedAppListResponseSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
 
 import { sendApiError } from '../src/lib/api.js'
-import { registerAppRoutes } from '../src/sections/integrations/routes/apps.js'
-import { registerMcpCatalogRoutes } from '../src/sections/integrations/routes/mcp/catalog.js'
-import { registerMcpInstanceRoutes } from '../src/sections/integrations/routes/mcp/instances.js'
-import type { McpSubRegistrarContext } from '../src/sections/integrations/routes/mcp/shared.js'
+import { registerAppRoutes } from '../src/routes/apps.js'
+import { registerMcpCatalogRoutes } from '../src/routes/mcp/catalog.js'
+import { registerMcpInstanceRoutes } from '../src/routes/mcp/instances.js'
+import type { McpSubRegistrarContext } from '../src/routes/mcp/shared.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 // Per-organisation app locks against a real database: an organisation admin
@@ -107,28 +107,26 @@ const createHarness = async (prisma: PrismaClient): Promise<Harness> => {
   const requireActorContext = () => actor()
 
   const server = Fastify()
+  registerAppRoutes(server, {
+    fileService: {} as never,
+    prisma,
+    requireActorContext,
+    requireOrgAdmin: (context: AuthorizedActionContext, reply: Parameters<typeof sendApiError>[0]) => {
+      if (isAdminActor(context)) return true
+      sendApiError(reply, 403, 'FORBIDDEN', 'Owner or admin access required')
+      return false
+    },
+  } as unknown as RouteDeps)
   const mcp = {
     mcpSecretStore: {} as never,
     oauthSecretStore: {} as never,
     prisma,
     requireActorContext,
-    requireOwner: () => false,
+    requireOrgAdmin: () => false,
     secretResolver: {} as never,
   } as unknown as McpSubRegistrarContext
-  await server.register(async (scoped) => {
-    registerAppRoutes(scoped, {
-      fileService: {} as never,
-      prisma,
-      requireActorContext,
-      requireOrgAdmin: (context: AuthorizedActionContext, reply: Parameters<typeof sendApiError>[0]) => {
-        if (isAdminActor(context)) return true
-        sendApiError(reply, 403, 'FORBIDDEN', 'Owner or admin access required')
-        return false
-      },
-    } as unknown as RouteDeps)
-    registerMcpCatalogRoutes(scoped, mcp)
-    registerMcpInstanceRoutes(scoped, mcp)
-  }, { prefix: '/api/v1/integrations' })
+  registerMcpCatalogRoutes(server, mcp)
+  registerMcpInstanceRoutes(server, mcp)
   await server.ready()
 
   const entries = { flag: flag.id, open: open.id, own: own.id, row: row.id }

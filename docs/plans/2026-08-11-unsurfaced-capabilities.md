@@ -424,7 +424,7 @@ place where the answer is acted on. That closure is the deliverable.
 
 ## 5. Reusable primitives
 
-Small set; names reuse the project-dashboard spec (`docs/plans/2026-08-11-project-dashboard.md`)
+Small set; names reuse the project-dashboard spec (`docs/done/2026-08-11-project-dashboard.md`)
 where an equivalent exists. All in `admin/src/components/shared/`, all colour via tokens.
 
 | Primitive | Definition | Used by |

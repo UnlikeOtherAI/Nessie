@@ -41,7 +41,7 @@ let items: TaskSetItemRecord[] = Array.from({ length: set.totalItems }, (_, inde
   dependencies: [], sourceLocator: `Sheet Companies · row ${index + 2}`,
   status: index === 0 && scenario === 'blocked' ? 'failed' : 'pending',
   createdAt: now, statusChangedAt: now, attempts: index === 0 ? 3 : 0,
-  reason: index === 0 && scenario === 'blocked' ? 'Dependency context exceeds the model capacity. Edit the input before retrying.' : null,
+  reason: index === 0 && scenario === 'blocked' ? 'input_too_large' : null,
   result: null, outputPageId: null,
 }))
 let paused = false
@@ -55,7 +55,7 @@ const file = {
   latestVersion: { id: ids.version },
 }
 const host = () => ({
-  id: ids.host, availability: 'online', executorId: 'mini', models: [{ name: 'qwen3:8b', manifestDigest: 'a'.repeat(64) }],
+  id: ids.host, role: 'local_weights', availability: 'online', executorId: 'mini', models: [{ name: 'qwen3:8b', manifestDigest: 'a'.repeat(64) }],
   paused, status: 'active', transport: 'executor', lastSeenAt: now,
   resource: { resourceId: ids.host, capacity, paused, controlRevision: 1,
     healthReason: uncertain ? 'termination_uncertain' : null },
@@ -74,7 +74,7 @@ const responsePage = <T,>(all: T[], path: string) => {
 }
 const post = async (path: string, body: unknown) => {
   calls.push({ method: 'POST', path, body: clone(body) })
-  if (path === '/api/v1/tasks/sets') {
+  if (path === '/api/v1/tasks/task-sets') {
     const input = TaskSetCreateSchema.parse(body)
     set = { ...set, ...input, source: input.source ?? null, receiver: input.receiver ?? null }
     return clone(set)
@@ -90,7 +90,7 @@ const post = async (path: string, body: unknown) => {
     set.totalItems = items.length
     return [clone(item)]
   }
-  if (path.includes('/inference/local/hosts/')) {
+  if (path.includes('/local-inference/hosts/')) {
     if (path.endsWith('/capacity')) capacity = (body as { capacity: number }).capacity
     else paused = path.endsWith('/pause')
     return {}
@@ -110,18 +110,19 @@ const post = async (path: string, body: unknown) => {
 
 export const client = {
   get: async (path: string) => {
-    if (path === '/api/v1/tasks/sets/processors') return clone(processors)
+    if (path === '/api/v1/executors') return [{ id: 'mini', name: 'Mac mini' }]
+    if (path === '/api/v1/tasks/task-sets/processors') return clone(processors)
+    if (path === '/api/v1/inference/local/hosts') return { hosts: [host()] }
     if (path.startsWith('/api/v1/agents')) return [{ id: ids.agent, name: 'Report writer' }]
     if (path === '/api/v1/messaging/channels') return [{ id: ids.channel, label: 'Research team' }]
     if (path.startsWith('/api/v1/knowledge/spaces/') && path.includes('/pages')) return [file]
     if (path.startsWith('/api/v1/knowledge/pages/')) return file
     if (path.includes('/items/')) return clone(items.find((item) => path.endsWith(item.id)))
-    if (path === `/api/v1/tasks/sets/${ids.set}`) return clone(set)
+    if (path === `/api/v1/tasks/task-sets/${ids.set}`) return clone(set)
     throw new Error(`Unexpected GET ${path}`)
   },
   getPage: async (path: string) => {
     calls.push({ method: 'GET', path })
-    if (path === '/api/v1/inference/local/hosts') return responsePage([host()], path)
     if (path.startsWith('/api/v1/knowledge/spaces')) return responsePage([{ id: ids.space, name: 'Research' }], path)
     return path.includes('/items') ? responsePage(items, path) : responsePage([set], path)
   },
@@ -144,7 +145,7 @@ Object.assign(window, { taskSetFixture: {
   event: (name: string) => {
     if (name === 'denied') denyResume = true
     if (name === 'uncertain') uncertain = true
-    if (name === 'waiting') { set.status = 'waiting'; set.reason = 'Waiting for Mac mini to reconnect.' }
+    if (name === 'waiting') { set.status = 'waiting'; set.reason = 'processor_offline' }
     if (name === 'stopping') { set.status = 'paused'; set.currentItemId = items[0]?.id ?? null }
     if (name === 'completed') {
       set.status = 'completed'; set.completedItems = items.length; set.currentItemId = null; set.reason = null

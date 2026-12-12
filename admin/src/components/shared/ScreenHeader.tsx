@@ -1,10 +1,12 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
-import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { useScreenBarLayer } from '../../navigation/ScreenBarLayer'
 import { useScreenBar } from '../../navigation/useScreenBar'
+import { ShellNoticeAnchor } from './ShellNoticeAnchor'
 import { toPublishedBar, pageHeaderPresentation } from './screen-bar-actions'
 import { PhoneBackButton } from '../../navigation/PhoneBackButton'
 import { PhoneNavigationButton } from '../../navigation/PhoneNavigationButton'
@@ -19,6 +21,11 @@ import {
   type PageHeaderAction,
   type PageHeaderCustomAction,
 } from './ResponsivePageHeader'
+import { titleInputFrame, titleInputHandlers, type PageHeaderTitleInput } from './page-header-title-input'
+import { useAdminContentFrame } from './AdminContentFrame'
+import { RenameableTitle, type TitleRename } from './RenameableTitle'
+import { useHelpRailHeader } from './HelpRailHeaderContext'
+import { useSiteAgentDrawer, useSiteAgentHelp, useSiteAgentRail } from '../../providers/site-agent-context'
 
 // The one header every screen renders (docs/navigation/overview.md §9, plan §4.9).
 //
@@ -54,7 +61,9 @@ export type ScreenHeaderProps = {
   below?: ReactNode
   titleAside?: ReactNode
   eyebrow?: string
-  // The page's own Back. Rendered on a wide layout only when the registry
+  // Requests a visible Back on wide layouts. Ordinary screens dispatch through
+  // the shared resolver; panels and explicit flow owners keep their callback.
+  // Rendered on a wide layout only when the registry
   // says this screen has a parent — a root never grows one — unless the
   // screen is a Flow that returns to an address the registry cannot know
   // (`flowOwnsBack`), where it replaces the doorway on every layout.
@@ -68,21 +77,21 @@ export type ScreenHeaderProps = {
   // and the native shell name it either way — but the bar paints only where
   // it is the screen's own chrome.
   singleLayoutOnly?: boolean
+  /** A standalone window owns no section menu or route Back doorway. */
+  hideNavigation?: boolean
   subtitle?: string
   subtitleContent?: ReactNode
   tabs?: ReactNode
   title: string
   titleId?: string
-  titleInput?: {
-    ariaLabel: string
-    onChange: (value: string) => void
-    placeholder: string
-    value: string
-  }
+  /** The title is the thing's own name, renamed where it stands: press, type, Enter. */
+  rename?: TitleRename
+  wrapTitle?: boolean
+  titleInput?: PageHeaderTitleInput
 }
 
 export const ScreenHeader = ({
-  actions,
+  actions: suppliedActions,
   active = true,
   role = 'screen',
   below: pageBelow,
@@ -90,8 +99,10 @@ export const ScreenHeader = ({
   backLabel,
   eyebrow,
   flowOwnsBack = false,
+  hideNavigation = false,
   leading,
   onBack,
+  rename,
   singleLayoutOnly = false,
   subtitle,
   subtitleContent,
@@ -99,10 +110,24 @@ export const ScreenHeader = ({
   title,
   titleId,
   titleInput,
+  wrapTitle = false,
 }: ScreenHeaderProps) => {
   const { t } = useTranslation('common')
+  const siteAgent = useSiteAgentDrawer()
+  const helpRail = useHelpRailHeader()
   const location = useLocation()
-  const navigate = useNavigate()
+  const rail = useSiteAgentRail(location.pathname)
+  const hasHelp = useSiteAgentHelp(location.pathname) || Boolean(helpRail)
+  const toggleHelp = siteAgent?.enabled
+    ? () => rail.open ? rail.close() : siteAgent.show(siteAgent.mode)
+    : helpRail ? () => helpRail.open ? helpRail.close() : helpRail.show() : null
+  const actions: PageHeaderAction[] | undefined = toggleHelp && role === 'screen'
+    ? [...suppliedActions ?? [], { id: 'site-agent-help',
+      label: t(siteAgent?.enabled ? 'siteAgent.chat' : 'helpRail.show'),
+      icon: siteAgent?.enabled && !hasHelp ? 'message' : 'circleHelp',
+      compact: true, trailing: true, priority: 0, onSelect: toggleHelp }]
+    : suppliedActions
+  const navigate = useOpenRoute()
   const shell = useShellState()
   const Heading = role === 'panel' ? 'h2' : 'h1'
   const layout = useNavigationLayout()
@@ -119,6 +144,9 @@ export const ScreenHeader = ({
   // stay mounted under their own location, so several headers publish at
   // once and the shell reads the one for the live route.
   const pathname = location.pathname
+  const adminFrame = useAdminContentFrame()
+  const ownsAdminDestination = adminFrame.owns(pathname)
+  const adminHome = adminFrame.useHome(pathname)
   useEffect(() => {
     if (role !== 'screen' || !active) return undefined
     publishScreenTitle(pathname, title)
@@ -131,7 +159,7 @@ export const ScreenHeader = ({
   // a designer's edit origin); running the resolver there pops to the section
   // root instead of where the reader came from.
   const resolvedBack = navigation?.resolveBackAction(pathname) ?? null
-  const effectiveBack = flowOwnsBack && onBack
+  const effectiveBack = hideNavigation ? stageBack : flowOwnsBack && onBack
     ? { label: backLabel ?? t('header.backFrom', { title }), onBack }
     : stageBack ?? (resolvedBack
       ? { label: resolvedBack.label, onBack: () => navigation?.performBack() }
@@ -140,7 +168,7 @@ export const ScreenHeader = ({
   // itself by that field's value: the bar says which workflow, not "Workflow
   // Designer". The placeholder stands in before the reader has typed one.
   const barTitle = titleInput ? titleInput.value || titleInput.placeholder : title
-  const root = role === 'screen' && !isStage && isPhoneTabRoot(pathname) && shell?.rootItemsEnabled
+  const root = role === 'screen' && !isStage && isPhoneTabRoot(pathname) && pathname !== '/settings' && shell?.rootItemsEnabled
   const rootIds = shellItemsForRoot(getPhoneTabRootPath(pathname) ?? pathname)
   const rootShell = root && shell ? {
     items: shell.shellItems.items.filter((item) => rootIds.includes(item.id as typeof rootIds[number])),
@@ -151,20 +179,40 @@ export const ScreenHeader = ({
     leading: root ? { kind: 'team', label: shell.teamLabel }
       : effectiveBack ? { kind: 'back', label: effectiveBack.label } : null,
   }, rootShell)
-  useScreenBar(published, { active: active && (!singleLayoutOnly || single) })
-  const nativeBarDrawsHeader = nativeBar && active && barLayerKey !== null
+  // Beside an iPad shell's bar a panel is a second pane of the screen, not a
+  // screen over it, so it keeps its own header. A section page that draws its
+  // chrome inline on a wide layout still names the screen in that bar.
+  const paneBesideScreen = nativeBar && !single && role === 'panel'
+  const namesWideScreen = nativeBar && !single && singleLayoutOnly
+  const barOwner = useScreenBar(
+    namesWideScreen ? { ...published, bar: { ...published.bar, items: [] } } : published,
+    { active: active && (!singleLayoutOnly || single || namesWideScreen) && !paneBesideScreen },
+  )
+  const nativeBarDrawsHeader = nativeBar && active && barLayerKey !== null && !paneBesideScreen
 
   const customActions = (actions ?? []).filter(
     (action): action is PageHeaderCustomAction => action.kind === 'custom',
   )
 
-  const pageBack = onBack && (flowOwnsBack || surfaceParent(pathname) !== null)
-    ? (
+  const pageBack = hideNavigation
+    ? stageBack ? (
+      <PhoneBackButton label={stageBack.label} onBack={stageBack.onBack} />
+    ) : null
+    : onBack && (flowOwnsBack || surfaceParent(pathname) !== null) ? (
       <PhoneBackButton
-        label={backLabel ?? t('header.backFrom', { title })}
-        onBack={onBack}
+        label={role === 'panel' || flowOwnsBack
+          ? backLabel ?? t('header.backFrom', { title })
+          : effectiveBack?.label ?? backLabel ?? t('header.backFrom', { title })}
+        onBack={role === 'panel' || flowOwnsBack ? onBack : effectiveBack?.onBack ?? onBack}
       />
     )
+    : null
+
+  // A page reached from its home's link rows goes back to that home. On a
+  // phone the shell's own Back already leads out; beside the sidebar there is
+  // no other way back, because these pages are not in it.
+  const homeBack = !hideNavigation && !pageBack && !single && role === 'screen' && adminHome
+    ? <PhoneBackButton label={t('header.backFrom', { title })} onBack={() => navigate(adminHome.path)} />
     : null
 
   if (singleLayoutOnly && !single) return null
@@ -184,7 +232,7 @@ export const ScreenHeader = ({
     // board's assignee filter are content, not chrome — and dropping the field
     // would leave no way to rename at all.
     const below = eyebrow || leading || subtitleContent || pageBelow || titleAside || tabs || titleInput
-      || customActions.length > 0
+      || rename || customActions.length > 0
     return (
       <>
         <Heading className="sr-only" id={titleId}>{barTitle}</Heading>
@@ -193,14 +241,20 @@ export const ScreenHeader = ({
             {titleInput ? (
               <input
                 aria-label={titleInput.ariaLabel}
+                {...titleInputHandlers(titleInput)}
                 className={[
-                  'w-full min-w-0 truncate border-0 bg-transparent p-0 text-[17px] font-bold',
+                  'w-full min-w-0 truncate bg-transparent text-[17px] font-bold',
+                  titleInput.onCommit ? titleInputFrame(titleInput) : 'border-0 p-0',
                   'text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]',
                 ].join(' ')}
                 onChange={(event) => titleInput.onChange(event.target.value)}
                 placeholder={titleInput.placeholder}
                 value={titleInput.value}
               />
+            ) : null}
+            {rename && !titleInput ? (
+              <RenameableTitle as="div" className="min-w-0 text-[17px] font-bold text-[color:var(--tx)]"
+                inputClassName="text-[17px] font-bold" name={title} rename={rename} />
             ) : null}
             {eyebrow || leading ? (
               <div className="flex min-w-0 items-center gap-2">
@@ -230,8 +284,10 @@ export const ScreenHeader = ({
   }
 
   return (
+    <>
     <ResponsivePageHeader
       {...pageHeaderPresentation(actions)}
+      className={ownsAdminDestination ? 'admin-content-screen-header' : undefined}
       items={published.bar.items}
       handlers={published.handlers}
       teamLeading={Boolean(root)}
@@ -245,18 +301,25 @@ export const ScreenHeader = ({
       ) : null}
       eyebrow={eyebrow}
       heading={Heading}
-      leading={root ? shell?.controls.team : role === 'panel' ? <>{pageBack}{leading}</> : (
-        <>
-          {single && flowOwnsBack && pageBack ? pageBack : <PhoneNavigationButton />}
-          {!single && pageBack ? pageBack : null}
-          {leading}
-        </>
-      )}
+      leading={root ? shell?.controls.team : role === 'panel' || hideNavigation
+        ? <>{pageBack}{leading}</>
+        : (
+          <>
+            {single && flowOwnsBack && pageBack ? pageBack : <PhoneNavigationButton />}
+            {single && active && role === 'screen' && shell?.controls.team}
+            {!single && pageBack ? pageBack : homeBack}
+            {leading}
+          </>
+        )}
       title={title}
       titleAside={titleAside}
       titleId={titleId}
       titleInput={titleInput}
+      titleRename={rename}
+      wrapTitle={wrapTitle}
       titleTone={role === 'panel' ? 'section' : 'page'}
     />
+    {active && role === 'screen' && <ShellNoticeAnchor owner={barOwner} />}
+    </>
   )
 }

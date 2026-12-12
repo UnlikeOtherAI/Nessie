@@ -90,8 +90,8 @@ export const socialCommentReachOf = async (
 /** Whether the run is offered the comment tools at all: one read of its reach. */
 export const runHasSocialReach = async (
   prisma: PrismaClient,
-  input: { actorContext: ActorLike; agentId: string; organizationId: string },
+  input: { actorContext: ActorLike; agentId: string; organizationId: string; teamId: string },
 ): Promise<boolean> => {
   const { reach } = await socialCommentReachOf(prisma, input)
-  return hasSocialCommentReach(prisma, { organizationId: input.organizationId, reach })
+  return hasSocialCommentReach(prisma, { organizationId: input.organizationId, teamId: input.teamId, reach })
 }

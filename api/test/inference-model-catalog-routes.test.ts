@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import Fastify from 'fastify'
 
-import { registerInferenceModelCatalogRoutes } from '../src/sections/inference/routes/model-catalog.js'
+import { registerInferenceModelCatalogRoutes } from '../src/routes/inference-model-catalog.js'
 
 const catalogueResponse = () => new Response(JSON.stringify({
   data: [
@@ -23,7 +23,7 @@ const catalogueResponse = () => new Response(JSON.stringify({
       id: 'claude-haiku',
       kind: 'service',
       service: { id: 'anthropic', name: 'Anthropic' },
-      endpoints: ['chat/completions'],
+      endpoints: ['messages'],
     },
   ],
 }), {
@@ -40,6 +40,8 @@ const makePrisma = () => {
 
   const client = {
     agent: { groupBy: async () => [] },
+    // No hosting-region rule here: every region allowed.
+    scopedSetting: { findMany: async () => [] },
     inferenceModel: {
       findMany: async () => [],
       upsert: async (input: Record<string, unknown>) => {
@@ -89,16 +91,14 @@ const withCatalogueRoute = async (
 
   const app = Fastify({ logger: false })
   const prisma = makePrisma()
-  await app.register(async (scoped) => {
-    registerInferenceModelCatalogRoutes(scoped, {
-      config: { apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai' },
-      ledgerIdentity: null,
-      prisma: prisma as never,
-      requireActorContext: () => actorContext as never,
-      requireOrgAdmin: () => true,
-      requireOwner: () => true,
-    })
-  }, { prefix: '/api/v1/inference' })
+  registerInferenceModelCatalogRoutes(app, {
+    authorize: async () => { throw new Error('The catalogue test does not request evaluation authority') },
+    config: { apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai' },
+    ledgerIdentity: null,
+    prisma: prisma as never,
+    requireActorContext: () => actorContext as never,
+    requireOrgAdmin: () => true,
+  })
 
   try {
     await callback(app, prisma)
@@ -121,9 +121,12 @@ test('the live catalogue filters provider display names and partial model names 
     const body = response.json() as { data: Array<{ model: string; provider: string }>; meta: { total: number } }
     assert.deepEqual(body.data, [{
       agentCount: 0,
+      // No hosting-region rule and a US host: on, and the row says where it stands.
+      blockedByRegion: false,
       displayName: 'gpt-5-mini',
       enabled: true,
       hasLocalDecision: false,
+      hostingRegion: 'us',
       model: 'gpt-5-mini',
       provider: 'ledger-openai',
       providerDisplayName: 'OpenAI',

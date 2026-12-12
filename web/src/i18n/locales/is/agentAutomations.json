@@ -1,0 +1,167 @@
+{
+  "intro": "Kveikja vekur umboðsmann án þess að nokkur biðji um það: alla virka daga klukkan níu, á fimmtán mínútna fresti, þegar tölvupóstur berst, þegar verkmiði færist í dálk eða skjal er vistað. Umboðsmaðurinn sinnir verkinu, birtir niðurstöðuna þar sem þú valdir og þegir þegar ekkert nýtt er að finna.",
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "<strong>Spurðu í samtalinu.</strong> Segðu umboðsmanni hvað hann á að gera og hvenær — „alla mánudaga klukkan 8:00, taktu saman verkmiðana frá síðustu viku“ — og hann vistar tímaáætlunina sjálfur.",
+      "Síða umboðsmanns → <strong>Kveikjur</strong>: allt sem vekur þennan umboðsmann, og tímaáætlanir sem hafa þegar keyrt einu sinni birtast undir <strong>Lokið</strong>. <strong>Spyrja … um nýja tímaáætlun</strong> opnar samtalið þitt við umboðsmanninn, sem getur sjálfur sett upp tímaáætlun; <strong>Bæta við kveikju sjálfur</strong> opnar eyðublaðið fyrir hvaða tegund kveikju sem er.",
+      "<strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong> → <strong>Tímaáætlanir og kveikjur</strong> — kveikjur sem þú hefur aðgang að, með síum eftir umboðsmanni, verkefni, gerð og stöðu.",
+      "Samtalið þitt við <strong>Persónulega aðstoðarmanninn</strong> → <strong>Kveikjur</strong>: kveikjurnar sem þú setur upp fyrir þinn eigin aðstoðarmann. Aðeins þú sérð þær.",
+      "Í rás skaltu opna <strong>Details</strong> → <strong>Automations</strong> til að sjá hvað hefur verið sett upp fyrir rásina.",
+      "Stillingar dálks á verkefnaborði, skjalamappa og tölvupóststillingar pósthólfs bjóða upp á þær kveikjur sem eiga heima þar: breyting á verkmiða, breyting á skjali og tölvupóstur móttekinn."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Kveikju á sameiginlegum umboðsmanni setur upp og breytir eigandi eða stjórnandi fyrirtækisins. Hver sem er getur beðið umboðsmann í samtali um að skipuleggja eitthvað fyrir sig.",
+      "Umboðsmaðurinn verður að vera þegar í rásinni sem kveikja birtir í. Kveikjur fyrir verkmiða og skjöl birta í opinberri verkefnisrás, þannig að allir sem geta lesið verkið geta lesið þráð umboðsmannsins um það."
+    ]
+  },
+  "types": {
+    "title": "Hvað getur vakið umboðsmann",
+    "items": [
+      "<strong>Tímaáætlun</strong> — einu sinni á ákveðnum tíma, eða endurtekin áætlun eins og <strong>Virka daga 9:00</strong>, í því tímabelti sem þú velur.",
+      "<strong>Bil</strong> — á x mínútna fresti, frá fyrstu keyrslu sem þú velur, og má hafa <strong>Hætta eftir</strong> tímamark.",
+      "<strong>Atburður</strong> — þegar eitthvað gerist í Nessie, til dæmis þegar verkmiði breytir stöðu, vinnuflæði lýkur, ný athugasemd berst á Facebook-síðu eða Instagram-reikningi teymisins, eða móttakendur opna fréttabréf.",
+      "<strong>Vefkrókur</strong> — þegar önnur þjónusta kallar á Nessie með eigin lykli þessarar kveikju.",
+      "<strong>Breyting á verkmiða</strong> — þegar einhver úthlutar verkmiða til umboðsmannsins eða færir hann í dálk þar sem vinna hefst. Hver verkmiði fær sinn eigin vinnuþráð og umboðsmaðurinn sendir viðkomandi spjald <strong>Vinna hafin</strong> í samtali þeirra við hann.",
+      "<strong>Breyting á skjali</strong> — eftir að einhver vistar verkefnaskjal sem umboðsmaðurinn fylgist með. Hann yfirfer breytinguna í þræði.",
+      "<strong>Tölvupóstur móttekinn</strong> — þegar póstur berst í pósthólf: <strong>Yfirfara tölvupóst</strong>, <strong>Undirbúa svar</strong> eða <strong>Svara sjálfkrafa</strong>.",
+      "<strong>Handvirk</strong> — aðeins þegar einhver ýtir á <strong>Keyra núna</strong>."
+    ]
+  },
+  "ticketTriggerStatus": {
+    "title": "Staða kveikju á verki",
+    "text": "Rautt × við kveikju á úthlutaðri verkbeiðni þýðir að reglan er óvirk. Staðan við hlið hennar segir hvers vegna."
+  },
+  "inboxReaders": {
+    "title": "Lesendur innhólfs",
+    "items": [
+      "Opnaðu tengda tölvupóstreikninginn. Undir <strong>Möppuaðgerðir</strong> skaltu velja einn eða fleiri aðstoðarmenn í <strong>Lesendur innhólfs</strong>.",
+      "Ef innhólfið erfir aðgerðina les hver valinn aðstoðarmaður nýjan póst sem hann hefur aðgang að. Sérstök aðgerð fyrir innhólfið hefur forgang. Tæmdu listann til að endurheimta sjálfgefna aðgerð pósthólfsins.",
+      "Eigandi einkapósthólfs velur lesendur þess. Stjórnendur teymisins velja lesendur sameiginlegs pósthólfs.",
+      "Sjálfvirk svör þurfa sérstakt leyfi. Til að skipta um aðstoðarmann sem svarar einkapósti skaltu stöðva sjálfvirk svör núverandi kveikju og veita nýju kveikjunni leyfi. Taktu yfir samtalið í Clients til að svara sjálf. Haltu svörunum áfram til að afhenda aðstoðarmanninum samtalið aftur."
+    ]
+  },
+  "schedule": {
+    "title": "Settu umboðsmann á tímaáætlun",
+    "steps": [
+      "Opnaðu síðu umboðsmannsins → <strong>Kveikjur</strong> → <strong>Bæta við kveikju sjálfur</strong>. Til að láta umboðsmanninn setja hana upp í staðinn, sjá <strong>Skipuleggja úr samtali</strong> hér að neðan.",
+      "Gefðu henni <strong>Heiti kveikju</strong>, til dæmis „Morgunathugun á afhendingu“, og veldu <strong>Tegund kveikju</strong> <strong>Tímaáætlun</strong>.",
+      "Athugaðu <strong>Umboðsmann</strong> og veldu <strong>Rás</strong> sem hann birtir í.",
+      "Undir <strong>Háttur tímaáætlunar</strong> velurðu <strong>Einu sinni</strong> og tíma undir <strong>Keyra klukkan</strong>, eða <strong>Cron</strong> fyrir endurtekna áætlun.",
+      "Fyrir endurtekna áætlun velurðu eitt undir <strong>Endurtekning</strong> — <strong>Á klukkustund</strong>, <strong>Daglega 9:00</strong>, <strong>Virka daga 9:00</strong>, <strong>Vikulega mánudag 9:00</strong> eða <strong>Mánaðarlega 1. 9:00</strong> — og athugar <strong>Tímabelti</strong>. <strong>Ítarlegt</strong> tekur hvaða aðra tímasetningu sem er. Línan undir valkostunum segir til um hvenær keyrt er.",
+      "Fyrir athugun sem finnur yfirleitt ekkert skaltu kveikja á <strong>Sameina rólegar keyrslur í eina stöðuskilaboð</strong>: keyrsla án nýrra upplýsinga breytir síðustu skilaboðunum í stað þess að bæta við nýjum.",
+      "Ýttu á <strong>Búa til kveikju</strong>."
+    ],
+    "instructions": "Í hvert skipti sem hann vaknar vinnur umboðsmaðurinn samkvæmt eigin fyrirmælum. Segðu í þeim hvað áætluð keyrsla á að gera, eða biddu umboðsmanninn í samtali, sem vistar verkefnið ásamt tímaáætluninni. Opnaðu einkavikuáætlunina og kveiktu á talningu dagatalsviðburða til að birta fjölda viðburða í persónulega dagatalinu þínu sem hófust á síðustu 168 klukkustundum. Slökktu til að stöðva nýjar færslur. Eldri tölur verða áfram á valinni rás. Veldu varða rás. Ef Nessie missir alveg af vikulegri talningu og næsti áætlaði tími rennur upp sleppir Nessie talningunni sem féll niður. Nessie birtir fjöldann fyrir hverja viku aðeins einu sinni. Þegar keyrslur fulltrúa endurtaka sig á föstum tímum sleppir Nessie keyrslu sem féll alveg niður þegar næsti tími rennur upp. Verk sem þegar bíða í biðröð geta enn keyrt ef aðgangur er áfram heimill. Ef þú slekkur á vikulegu talningunni meðan Nessie undirbýr hana sleppir Nessie talningunni ef breytingin tekur gildi fyrir birtingu. Til að kveikja eða slökkva á birtingu vikulegs fjölda dagatalsviðburða skaltu opna: Síða umboðsmanns → Kveikjur.",
+    "figureAlt": "Verið að búa til kveikju: Cron-áætlun sem endurtekur sig virka daga klukkan 9:00 í tímabeltinu Europe/London",
+    "figureCaption": "Tímaáætlun: hvenær hún endurtekur sig, í hvaða tímabelti og hvort rólegar keyrslur haldist rólegar."
+  },
+  "visibility": {
+    "title": "Einka eða fyrir allt teymið",
+    "items": [
+      "Veldu sýnileika þegar reiturinn <strong>Fyrir hvern hún er</strong> birtist. Sýnileiki atburða úr skránni og Sentry-vefkróka er fyrirfram ákveðinn. Ný tímaáætlun byrjar sem <strong>einkakveikja</strong>; vefkrókur, atburður eða handvirk kveikja byrjar sem <strong>kveikja teymisins</strong>. Þú getur breytt valinu síðar í ritli kveikjunnar.",
+      "<strong>Einka</strong> — aðeins þú sérð kveikjuna og aðeins þú getur breytt henni. Hún keyrir í þínu nafni, svo umboðsmaðurinn getur notað þær skrár og tengdu reikninga sem þú hefur aðgang að.",
+      "<strong>Allt teymið</strong> — hún keyrir með eigin aðgangi umboðsmannsins í teyminu, aldrei með persónulegu skránum þínum. Þetta á líka við þegar þú ýtir á <strong>Keyra</strong>.",
+      "Eigendur og stjórnendur fyrirtækisins sjá kveikjur teymisins sem þeir hafa aðgang að og sínar eigin einkakveikjur á listunum. Enginn annar sér einkakveikju, ekki einu sinni eigandi eða stjórnandi fyrirtækisins.",
+      "Kveikjur Persónulega aðstoðarmannsins eru alltaf einkakveikjur. Kveikjurnar <strong>Breyting á verkmiða</strong> og <strong>Breyting á skjali</strong> eru alltaf fyrir allt teymið.",
+      "Þegar almennur vefkrókur er gerður að einkakveikju er API-lyklinum skipt út. Fyrir óundirritaðar beiðnir stillirðu nýja lykilinn hjá þeim sem á að senda beiðnirnar. Fyrir undirritaðar beiðnir skaltu slá inn nýjan undirritunarlykil við vistun og stilla hann líka hjá sendanda."
+    ]
+  },
+  "chat": {
+    "title": "Skipuleggðu úr samtali",
+    "items": [
+      "Biddu hvaða umboðsmann sem er um að gera eitthvað síðar eða endurtekið. Hann les tíma í tímabeltinu þínu, sem þú stillir undir <strong>Stillingarnar þínar</strong> → <strong>Prófíll</strong>.",
+      "Fyrir áminningu eða teymisathugasemd skaltu gefa upp nákvæman texta, áfangastað, tíma og tímabelti. Til dæmis skaltu biðja hann um að birta „Please send your updates“ hér alla föstudaga klukkan 15:00 Europe/London. Allir í sameiginlegri rás fá sömu færslu á sama tíma.",
+      "Spyrðu „what have you scheduled?“ til að skoða vistaðan texta og næstu sendingu. Tímaáætlanirnar birtast líka undir kveikjum umboðsmannsins. Til að breyta orðalagi nákvæmra skilaboða skaltu biðja umboðsmanninn að hætta við þau og vista afleysinguna."
+    ]
+  },
+  "manage": {
+    "title": "Keyra, gera hlé á eða laga kveikju",
+    "items": [
+      "<strong>Keyra núna</strong> ræsir hana strax; keyrslan birtist undir <strong>Nýlegar afhendingar</strong>.",
+      "<strong>Gera hlé</strong> stöðvar hana þar til þú ýtir á <strong>Halda áfram</strong>. <strong>Breyta</strong> breytir henni. Ef þú gerir skjalakveikju óvirka tímabundið hefst engin yfirferð sem bíður í röð. Þegar áætlun lýkur á tilsettum tíma getur síðasta áætlaða keyrslan samt farið fram.",
+      "Áætlun sem er stillt á að keyra einu sinni færist undir <strong>Lokið</strong> þegar tíminn hennar er liðinn: ein lína með því hvenær hún keyrði og hvernig henni lauk. Ýttu á línuna til að opna hana. Til að keyra hana aftur skaltu ýta á <strong>Breyta</strong> á síðunni hennar og gefa henni nýjan tíma; hún fer þá aftur í hóp virkra áætlana.",
+      "Á flipanum <strong>Kveikjur</strong> hjá umboðsmanni birtast virkar kveikjur alltaf allar, fyrir ofan þær sem eru lokið. Listinn yfir lokið er í síðum; skiptu um síður neðst. Í <strong>Sjálfvirkni</strong> sýnir síukosturinn <strong>Lokið</strong> loknar kveikjur sem þú hefur aðgang að.",
+      "Þegar verkbeiðnikveikju er eytt varðveitist vinnusagan. Settu aðrar kveikjur með afhendingarsögu <strong>í hlé</strong>. Þegar kveikjan er virk aftur skaltu opna verkbeiðnina sem þegar hefur verið úthlutað og velja <strong>Keyra núna</strong>. Úthlutanir í hléi hefja ekki vinnu sjálfkrafa.",
+      "Þegar áætlun stöðvast af sjálfu sér segir síðan hennar hvers vegna og hvað þú átt að gera. <strong>Veita heimild að nýju</strong> ræsir hana aftur þegar þú hefur lagað orsökina."
+    ]
+  },
+  "history": {
+    "title": "Athugaðu hvers vegna kveikja keyrði eða keyrði ekki",
+    "steps": [
+      "Opnaðu kveikjuna eftir heiti. Fyrir tímaáætlun eða bil skaltu athuga <strong>Next run</strong>. Kveikja getur verið <strong>On</strong> þótt síðasta keyrsla hafi mistekist, svo skoðaðu einnig nýjustu niðurstöðuna.",
+      "Undir <strong>Recent deliveries</strong> skaltu finna tíma og uppruna tilraunarinnar. <strong>Delivered</strong> þýðir að keyrsla hófst. Athugaðu stöðu hennar og áfangastaðssamtalið til að sjá niðurstöðuna. <strong>Failed</strong> á afhendingu þýðir að keyrslan gat ekki hafist. <strong>Skipped</strong> getur þýtt að ekkert hafi verið að gera eða að fyrri keyrsla hafi enn verið í gangi. Lestu ástæðuna við hlið niðurstöðunnar þegar hún birtist.",
+      "Fyrir eldri tilraun skaltu nota <strong>Next page</strong> eða breyta <strong>Items per page</strong>. Ef kveikjan þarfnast athygli skaltu fylgja leiðbeiningunum á síðu hennar áður en þú reynir aftur.",
+      "Opnaðu hugsanaferilinn í samtalinu til að sjá hvaða kveikja ræsti keyrsluna, ef þú hefur aðgang að henni."
+    ]
+  },
+  "connectedSourceDoorways": "Ef þú hefur aðgang að upprunanum geturðu opnað hann á flipanum Kveikjur hjá fulltrúanum eða undir Ræst af í keyrslunni.",
+  "oneTimeStarts": {
+    "title": "Einskiptisræsingar",
+    "text": "Þegar þú ræsir verkefni eða uppsett verkflæði skráist einskiptisafhending undir Stjórnun → Sjálfvirkni. Aðeins sá sem hóf keyrsluna getur séð skráningu hennar í því teymi. Opnaðu handvirku kveikjuna til að sjá færsluna. Skoðaðu upphaflegu keyrsluna til að sjá niðurstöðuna og verkin sem hún ræsti. Venjuleg spjallskilaboð þurfa enga kveikju."
+  },
+  "subscriptions": {
+    "title": "Fáðu uppfærslur umboðsmanns í tölvupósti",
+    "steps": [
+      "Á síðu sameiginlegs umboðsmanns skaltu opna <strong>Access</strong> og kveikja á <strong>Email me what it sends</strong>. Rofinn er tiltækur fyrir umboðsmenn sem mega senda áskrifendum tölvupóst.",
+      "Þegar umboðsmaðurinn sendir áskrifendum uppfærslu kemur hún frá eigin netfangi umboðsmannsins. Ef uppfærslan notar efni sem ekki allir áskrifendur geta lesið biður umboðsmaðurinn um yfirferð í samtalinu áður en hann sendir.",
+      "Farðu aftur í <strong>Access</strong> og slökktu á rofanum til að hætta að fá uppfærslur. Hver liðsfélagi stjórnar sinni eigin áskrift."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "items": [
+      "<strong>Virk</strong> — hún keyrir á næsta tíma sínum eða við næsta atburð.",
+      "<strong>Óvirk</strong> — einhver gerði hlé á henni, eða endurtekin áætlun fór fram yfir tímamarkið <strong>Hætta eftir</strong>.",
+      "<strong>Lokið</strong> — hún átti að keyra einu sinni og sá tími er liðinn. Hún keyrir ekki aftur nema þú gefir henni nýjan tíma.",
+      "<strong>Villa</strong> — hún hefur hætt að keyra; síðan segir hvers vegna.",
+      "<strong>Þarfnast athygli</strong> — Ekki tókst að staðfesta heimild kveikjunnar. Opnaðu hana til að veita heimild að nýju.",
+      "<strong>Keyrir</strong>, <strong>Tókst</strong>, <strong>Mistókst</strong>, <strong>Hætt við</strong> — hvað síðasta keyrslan er að gera, eða hvernig henni lauk."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Áætluð keyrsla skilar aðeins frávikum. Þegar ekkert nýtt er að finna getur umboðsmaðurinn lokið án þess að birta neitt.",
+      "Kveikjur á Persónulega aðstoðarmanninum þínum eru einungis þínar og birtast aðeins í þínu eigin samtali við hann.",
+      "Innbyggðir umboðsmenn eiga engar kveikjur sjálfir; biddu Persónulega aðstoðarmanninn þinn eða einn af þínum umboðsmönnum um þær.",
+      "Vinnuflæði og hópkeyrslur eru til hliðar við kveikjur undir <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong>. Keyrðu verkflæðið í ritlinum til að uppfæra sýnishorn af niðurstöðum skrefanna fyrir valið teymi. Opnaðu lotuverk í teyminu þar sem þú bjóst það til. Verkflæðisskráin telur þær uppsetningar sem þú sérð í valda teyminu.",
+      "Þegar verkflæði kemur að lokuðu skrefi bíður það. Stjórnandi getur opnað keyrsluna og opnað skrefið eða sleppt því. Ef keyrslan er afturkölluð hefjast skrefin sem bíða ekki.",
+      "Ef atburður ræsir verkflæði með skrefi sem einstaklingur þarf að ræsa fyrir fulltrúa, mistekst keyrslan. Opnaðu keyrsluna til að sjá ástæðuna. Ræstu nýja keyrslu handvirkt með þínum eigin heimildum.",
+      "Um samtöl, samþykki og að stöðva keyrslu sjá <conversations>að vinna með umboðsmanni</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Breyttu Sentry-atvikum í villuverkmiða",
+    "steps": [
+      "Búðu til þrjá yfirflokka (epics) á verkefnaborðinu þínu fyrir þau svæði sem þú fylgist með, til dæmis Villur - Stjórnun, Villur - API og Villur - Forrit. Búðu til umboðsmann fyrir flokkun og veldu líkan hans.",
+      "Opnaðu síðu umboðsmannsins → <strong>Kveikjur</strong> → <strong>Bæta við kveikju sjálfur</strong>. Veldu <strong>Vefkrók</strong>, og síðan <strong>Sentry</strong> undir <strong>Uppspretta vefkróks</strong>.",
+      "Veldu <strong>Nessie-verkefni</strong>, <strong>Borð</strong> og <strong>Tegund verkmiða</strong> Villa. Undir <strong>Beina Sentry-verkefnum í yfirflokka</strong> skaltu slá inn slóðarheiti hvers Sentry-verkefnis og velja yfirflokk þess.",
+      "Hafðu <strong>Ný og endurkomin atvik</strong> stillt til að takmarka umferð. <strong>Sérhver villuatburður</strong> krefst Sentry Business eða Enterprise og áskriftar að villuvefkróki.",
+      "Í Sentry skaltu búa til innri samþættingu. Límdu leyniatriði hennar í <strong>Leyniatriði Sentry-viðskiptavinar</strong> og ýttu síðan á <strong>Búa til kveikju</strong>. Afritaðu <strong>Vefslóð vefkróks</strong> sem birtist yfir í Sentry og gerðu áskrift að atvikavefkrókum.",
+      "Í <strong>Forritum</strong> í Nessie skaltu tengja lestraraðgangslykil Sentry sem verkefnið deilir og veita umboðsmanninum þau lestrarverkfæri sem hann þarf og eru samþykkt. Á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum kveikirðu á <strong>Lesa verkmiða</strong> og <strong>Uppfæra verkmiða</strong>. Notaðu rás í verkefninu sem á að taka við niðurstöðunum og segðu umboðsmanninum að varðveita núverandi lýsingu þegar hann bætir niðurstöðum við."
+    ],
+    "limits": "Hvert Sentry-atvik fær einn verkmiða og fyrstu greiningu. Endurteknir atburðir uppfæra kvittun þess án nýrrar keyrslu líkans; endurkomur leyfa eina eftirfylgni á hvert atvik á dag (UTC). Mannlegar breytingar á verkmiðanum haldast óbreyttar. Mörg mismunandi atvik geta þó valdið mörgum greiningum, svo notaðu eftir atvikum útgjaldastillingar umboðsmannsins og teymisins.",
+    "recovery": "Athugaðu afhendingarsöguna á kveikjunni ef verkmiði birtist ekki. Endurheimtu aðganginn eða lagaðu áfangastaðinn og vistuð afhending getur reynt aftur. Prófaðu frá Sentry; Keyra núna er ekki í boði. Til að skipta um leyniatriði skaltu líma nýja gildið og ýta á Vista leyniatriði viðskiptavinar. Vistaða leyniatriðið birtist aldrei aftur."
+  },
+  "boardResearch": {
+    "title": "Rannsakaðu eitt fyrirtæki í einu af borði",
+    "steps": [
+      "Opnaðu síðu rannsakandans → <strong>Um</strong> og veldu eigið, samþykkt staðbundið líkan. Notaðu tvo aðskilda umboðsmenn í eigu einstaklinga, sýnilega valda teyminu, báða í opinberri verkefnisrás borðsins.",
+      "Á flipanum <strong>Kveikjur</strong> hjá samhæfingaraðilanum skaltu velja <strong>Bæta við kveikju sjálfur → Breyting á verkmiða</strong> og búa til reglu sem grípur dálkinn <strong>Yfirfara</strong> á borðinu. Haltu núverandi líkani og aðgangi samhæfingaraðilans.",
+      "Á <strong>Kveikjur → Bæta við kveikju sjálfur → Breyting á verkmiða</strong> hjá rannsakandanum skaltu velja sama borð, dálka þess til að taka við rannsóknum og <strong>Úthluta við móttöku</strong>. Dálkurinn Yfirfara má hvorki hefja né ljúka vinnu rannsakandans.",
+      "Virkjaðu <strong>styrkta fyrirtækjarannsókn</strong>. Veldu nákvæmlega samhæfingaraðilann, dálkinn Yfirfara, móttökureglu og leyfð CRM-verkfæri. Veldu skrifvarin verkfæri sem þjónustuaðilinn skilgreinir til lestrarbaka. Núverandi aðgangur að verkfærum gildir enn: veittu rannsakandanum aðgerðina <strong>ticket_research_ready</strong> í gegnum núverandi <strong>Ítarlegt → Aðgangur</strong>. Vistaðu sem manneskjuna sem styrkir þessa vinnu.",
+      "Gefðu rannsakandanum varanlegan gátlista fyrir rannsókn og leiðbeiningar um að vista heimildaskráðar CRM-rannsóknir og heildarskjal sem tengt er frá verkmiðanum og CRM. Samhæfingaraðilinn getur nú sett fyrirtækjaverkmiða í valda móttökudálka. Rannsakandinn heldur einu fyrirtæki í heild þar til hann afhendir vistuðu gögnin sérstaklega; borðið útvegar það næsta."
+    ],
+    "limits": [
+      "Vistaði styrktaraðilinn er aðskilinn frá umboðsmanninum sem framkvæmir. Sérhver aðgerð athugar aftur núverandi teymi, borð, uppruna, skjal og CRM-réttindi upprunalega styrktaraðilans. Gerðu hlé á reglunni eða slökktu á styrkingu til að stöðva frekari vinnu. Vanti heimild þarf upprunalega manneskju; ef heimildaþjónustan er ekki tiltæk heldur fyrirtækið biðinni eftir nýrri tilraun.",
+      "Lokið svar eða færsla í Yfirfara lýkur ekki rannsókninni. Rannsakandinn verður að lesa vistaða heildarskjalið og CRM-gögnin til baka, ljúka gátlistanum fyrir rannsóknina og nota skýru aðgerðina um rannsókn tilbúna. Samhæfingaraðilinn fær þá gögnin í eigin vinnuþræði verkmiðans til yfirferðar og undirbýr ósend samskipti.",
+      "CRM-aðgerð með óvissri niðurstöðu heldur því fyrirtæki og næstu móttöku rannsakandans, jafnvel eftir endurræsingu eða eyðingu gamallar keyrslu. Samþykktur lestur til baka er áfram tiltækur. Sjálfvirk sáttagerð eða endurspilun óvissra innfæddra CRM-skrifa er ekki studd í þessari útgáfu; almennur árangur eða flutningsvilla getur ekki aflétt biðinni.",
+      "Vistun skjalsins í þessu vinnuflæði sleppir sjálfvirkri röðun AI-innfellinga. Heildarskjalið er áfram aðgengilegt um skjalatengla verkmiðans og CRM og beinan lestur. Textabútar og ákveðnir skjalatenglar eru enn vistaðir; leitin eftir merkingu og sjálfvirk endurköllun sem þarfnast sleppta innfellinganna er ekki tryggð. Þetta er takmörkun á þessari aðgerð, ekki varanlegt bann við sérstaklega heimilaðri skráningu.",
+      "Myndunarvinna notar staðbundna braut rannsakandans sem er samþykkt, án varaleiðar í skýinu. Innfellingar og skráning á útgáfu eru sérstök vinnslumörk. Styrking veitir rannsakandanum hvorki póstréttindi né réttindi til að senda úr Útpósti, og hann erfir hvorki einkaleiðréttingar né minni samhæfingaraðilans."
+    ]
+  }
+}

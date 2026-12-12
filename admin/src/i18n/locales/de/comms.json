@@ -1,30 +1,96 @@
 {
+  "phoneShare": {
+    "sms": "Alle in {{team}} können neue SMS an {{number}} lesen und beantworten. Frühere SMS verifizierter externer Absender und die Antworten des Assistenten werden ebenfalls sichtbar, einschließlich mitgeteilter Verfügbarkeiten. Das Team bezahlt die Antworten.",
+    "funding": "Richte unter Admin › Telefonnummern Guthaben und einen finanzierten Team-Agenten für Antworten ein. Versuche es dann erneut.",
+    "action": "Mit {{team}} teilen",
+    "consequence": "Alle in {{team}} können bisherige und künftige WhatsApp-Nachrichten für {{number}} lesen, Kontakte und Dateien sehen und antworten. Der geteilte Verlauf bleibt beim Team.",
+    "private": "Deine bisherigen privaten Notizen, Entwürfe und Freigaben bleiben bei dir.",
+    "sending": "Für eine Antwort fehlt noch die Zustellbestätigung. Versuche es nach der nächsten Statusmeldung erneut.",
+    "oneWay": "Danach können Sie ihn nicht wieder persönlich machen."
+  },
+  "smsChannel": {
+    "choose": "Nummer auswählen",
+    "unavailable": "Diese Nummer ist nicht verfügbar.",
+    "privateHistory": "Nachrichten, die du in diesen Unterhaltungen schreibst, bleiben in Nessie.",
+    "empty": "Noch keine SMS.",
+    "more": "Ältere Unterhaltungen anzeigen"
+  },
+  "whatsappSetup": {
+    "description": "Nachrichten empfangen und innerhalb von 24 Stunden antworten.",
+    "meta": "Mit Meta fortfahren",
+    "checking": "Deine WhatsApp-Nummer wird geprüft…",
+    "number": "Nummer mit den Endziffern {{digits}}",
+    "pin": "WhatsApp-PIN",
+    "pinHelp": "Gib die sechsstellige PIN deiner Nummer ein. Wenn sie noch keine hat, lege jetzt eine fest.",
+    "pinMismatch": "Die PIN passt nicht zu dieser Nummer. Du kannst sie im WhatsApp Manager zurücksetzen.",
+    "pinRequired": "Gib die sechsstellige PIN ein, um diese Nummer zu registrieren.",
+    "manager": "WhatsApp Manager öffnen",
+    "limited": "Zu viele Versuche. Versuche es später erneut.",
+    "finishing": "Die Einrichtung läuft. Versuche es erneut, um die Nummer zu prüfen und die Verbindung abzuschließen.",
+    "expired": "Diese Anmeldung ist abgelaufen. Melde dich erneut bei Meta an.",
+    "duplicate": "Diese Nummer ist bereits mit Nessie verbunden.",
+    "member": "Nur ein aktuelles Teammitglied kann diese Nummer verbinden.",
+    "unavailable": "Die Nummer konnte nicht bestätigt werden. Melde dich erneut bei Meta an.",
+    "retry": "Erneut versuchen"
+  },
+  "audience": {
+    "question": "Für wen ist das?",
+    "personal": "Persönlich",
+    "team": "Team",
+    "personalHint": "Nur du kannst Nachrichten lesen und beantworten.",
+    "teamHint": "Alle im Team {{team}} können Nachrichten lesen und beantworten.",
+    "back": "Zurück",
+    "connectPersonal": "Für mich verbinden",
+    "connectTeam": "Für {{team}} verbinden",
+    "onlyYou": "Nur Sie",
+    "sharedWithTeam": "Geteilt mit {{team}}",
+    "shareTitle": "{{address}} mit {{team}} teilen?",
+    "cancel": "Abbrechen"
+  },
   "navigation": {
+    "businesses": "Unternehmen",
+    "locations": "Standorte",
     "section": "Klienten",
+    "campaigns": "Kampagnen",
+    "performance": "Leistung",
+    "newsletter": "Newsletter",
     "inbox": "Posteingang",
     "mailboxes": "Postfächer",
+    "connectMailbox": "Postfach verbinden",
+    "connectFirstMailbox": "Erstes Postfach verbinden",
+    "mailboxesAll": "Alle",
     "settings": "Einstellungen",
     "crmSettings": "Kundendaten",
     "dashboard": "Übersicht",
     "contacts": "Kontakte",
+    "people": "Personen",
+    "unlinked": "Noch nicht im CRM",
     "teams": "Teams",
     "accounts": "Konten",
-    "contactsAll": "Alle",
     "mergeSuggestions": "Zusammenführungsvorschläge",
     "lifecycle": "Lebenszyklus",
-    "crmRecords": "CRM-Einträge"
+    "businessesAll": "Alle",
+    "lists": "Listen",
+    "signupForms": "Anmeldeformulare",
+    "contactForms": "Kontaktformulare",
+    "tasks": "Aufgaben",
+    "outreach": "Outreach",
+    "outreachRows": {
+      "batches": "Aussendungen",
+      "templates": "Vorlagen"
+    }
   },
   "accounts": {
     "title": "Kanäle",
     "loading": "Kanäle werden geladen…",
     "error": "Kanäle konnten nicht geladen werden.",
-    "empty": "Keine gemeinsamen Kanäle verbunden.",
+    "empty": "Noch keine Kanäle.",
     "chooseMailbox": "Postfach auswählen",
     "enrollConsequence": "Wenn Sie dieses Postfach hinzufügen, wird der Verlauf gemeinsamer Nachrichten für Teammitglieder sichtbar. Persönliche E-Mails bleiben privat.",
     "enroll": "Postfach hinzufügen",
     "enrollError": "Postfach konnte nicht hinzugefügt werden.",
     "select": "Kanal auswählen",
-    "access": "Personen mit Zugriff",
+    "access": "Wer antworten darf",
     "grantsError": "Zugriff konnte nicht geladen werden.",
     "grantsLoading": "Zugriff wird geladen…",
     "roles": {
@@ -32,17 +98,18 @@
       "manager": "Verwalter"
     },
     "remove": "Entfernen",
-    "addPerson": "Person auswählen",
+    "addPerson": "Person hinzufügen",
     "grantRole": "Rolle",
     "addAccess": "Zugriff hinzufügen",
     "morePeople": "Weitere Personen",
-    "monitor": "Posteingangsverantwortliche",
-    "chooseMonitor": "Verantwortliche Person auswählen",
+    "monitor": "Eingehende Mail lesen als",
+    "chooseMonitor": "Person wählen",
     "changeError": "Änderung konnte nicht gespeichert werden.",
     "activateTitle": "Senden über Nessie starten",
     "activateHelp": "Bestätigen Sie, wann das vorherige Sendesystem gestoppt wurde, und dokumentieren Sie die Übergabe. Nessie prüft vor der Aktivierung das Konto.",
     "priorSenderStopped": "Vorheriger Sender gestoppt am",
     "handoverReference": "Übergabereferenz",
+    "handoverReferenceTooShort": "Mindestens 8 Zeichen.",
     "activate": "Senden aktivieren",
     "activateError": "Senden konnte nicht aktiviert werden. Prüfen Sie Konto, Verantwortliche und Übergabe.",
     "historyIncomplete": "Die Synchronisierung des Verlaufs läuft noch.",
@@ -77,19 +144,35 @@
       "action": "Kanal hinzufügen",
       "title": "Kanal hinzufügen",
       "meta": "Facebook und Instagram",
-      "metaDescription": "Nachrichten an Ihre Facebook-Seite und Ihr Instagram-Konto",
+      "metaDescription": "Nachrichten an Ihre Facebook-Seite und Ihr Instagram-Konto.",
       "metaNotConfigured": "Facebook und Instagram sind auf diesem Nessie-Server noch nicht eingerichtet.",
       "metaOpening": "Facebook wird geöffnet…",
       "metaFailed": "Facebook ist nicht erreichbar. Versuchen Sie es gleich noch einmal.",
-      "mailbox": "Gemeinsames Postfach",
-      "mailboxDescription": "E-Mails aus einem Postfach, das Ihr Team gemeinsam nutzt",
-      "mailboxUnavailable": "Verbinden Sie zuerst ein gemeinsames Postfach unter Unternehmensverbindungen",
+      "mailbox": "E-Mail",
+      "mailboxDescription": "E-Mails an Ihre eigene Adresse oder an eine, die Ihr Team teilt.",
+      "mailboxUnavailable": "Ihr Team hat noch keine geteilte E-Mail-Adresse.",
       "mailboxLabel": "Postfach",
-      "mailboxOption": "{{label}} · {{address}}"
+      "mailboxOption": "{{label}} · {{address}}",
+      "lead": "Wo schreiben Ihnen Ihre Kunden? Jeder Kanal bringt seine Nachrichten in den Posteingang.",
+      "whatsapp": "WhatsApp",
+      "whatsappDescription": "Nachrichten an Ihre WhatsApp-Business-Nummer.",
+      "whatsappUnavailable": "Noch nicht verfügbar.",
+      "connect": "Verbinden",
+      "mailboxChoose": "Postfach wählen",
+      "mailboxConnect": "E-Mail-Adresse hinzufügen",
+      "sms": "SMS",
+      "smsDescription": "SMS an Ihre eigene Mobilnummer oder an eine, von der Ihr Team sendet.",
+      "smsAction": "Telefonnummern",
+      "web": "Website-Chat",
+      "webDescription": "Eine Chat-Blase auf Ihrer eigenen Website. Besucher schreiben Ihnen hier; Sie antworten aus dem Posteingang oder überlassen es einem Agenten.",
+      "webAction": "Website-Chat hinzufügen",
+      "webAdminOnly": "Kanäle fügt eine Administratorin oder ein Administrator hinzu.",
+      "metaAdminOnly": "Facebook und Instagram verbinden Inhaber oder Administratoren der Organisation."
     },
     "channelState": {
       "connected": "Verbunden",
       "read_only": "Nur lesen",
+      "finishing_setup": "Einrichtung wird abgeschlossen",
       "needs_reconnecting": "Neu verbinden nötig",
       "disconnected": "Getrennt"
     },
@@ -97,6 +180,15 @@
       "needsReconnecting": "Facebook akzeptiert den Zugriff von Nessie auf dieses Konto nicht mehr. Neue Nachrichten kommen nicht an.",
       "askAdministrator": "Bitten Sie einen Administrator, es neu zu verbinden.",
       "reconnect": "Neu verbinden"
+    },
+    "whatsapp": {
+      "finishing": "Die Einrichtung ist nicht abgeschlossen. Antworten und Agenten bleiben aus, bis WhatsApp diese Nummer bestätigt.",
+      "finishSetup": "Einrichtung abschließen",
+      "needsReconnecting": "WhatsApp akzeptiert Nessies Zugriff auf diese Nummer nicht mehr. Antworten sind pausiert, bis sie neu verbunden ist."
+    },
+    "sharedMail": {
+      "needsReconnecting": "Nessie kann diese E-Mails erst wieder lesen und senden, wenn der Inhaber das Google-Konto neu verbindet, aus dem sie geteilt wurden.",
+      "askOwner": "Bitten Sie die Person, die sie geteilt hat, sie neu zu verbinden."
     },
     "metaHealth": {
       "title": "Eingehende Nachrichten",
@@ -138,6 +230,26 @@
       "title": "{{label}} trennen?",
       "body": "Nessie empfängt und sendet keine Nachrichten mehr für {{label}}. Unterhaltungen, die bereits im Posteingang sind, bleiben erhalten.",
       "error": "Der Kanal konnte nicht getrennt werden. Versuchen Sie es erneut."
+    },
+    "emptyHelp": "Ein Kanal ist eine Adresse, an die Kunden schreiben. Fügen Sie einen hinzu, und seine Nachrichten kommen im Posteingang von Kunden an.",
+    "priorSenderStoppedHelp": "Wann Ihr bisheriger Helpdesk oder Ihr Mailprogramm aufgehört hat, aus diesem Postfach zu antworten, damit niemand zwei Antworten bekommt.",
+    "handoverReferenceHelp": "Eine Notiz fürs Protokoll: wer den Wechsel vereinbart hat, oder eine Ticketnummer. Mindestens 8 Zeichen.",
+    "monitorHelp": "Nessie liest das geteilte Postfach mit dem Zugang dieser Person. Wählen Sie jemanden, der im Team bleibt.",
+    "accessHelp": "Antwortende lesen und antworten. Manager ändern außerdem, wer Zugang hat und wie der Kanal eingerichtet ist.",
+    "choosePerson": "Person wählen",
+    "webNoSite": "Noch keine Website",
+    "webWaiting": "Wartet auf den Code auf Ihrer Website",
+    "webLive": "Live",
+    "websites": {
+      "title": "Websites",
+      "seen": "Anmeldeformular · zuletzt gesehen {{when}}",
+      "seenContact": "Kontaktformular · zuletzt gesehen {{when}}"
+    },
+    "rename": {
+      "title": "Kanal umbenennen",
+      "name": "Name",
+      "help": "Unter diesem Namen sieht Ihr Team {{address}} in Kunden. Die Adresse bleibt gleich; Passwort und Anmeldung bleiben bei Google.",
+      "failed": "Der Kanal konnte nicht umbenannt werden. Versuchen Sie es erneut."
     }
   },
   "sync": {
@@ -162,7 +274,10 @@
     "allStates": "Alle Status",
     "open": "Offen",
     "stateButton": "Status: {{state}}",
-    "endpointOption": "{{provider}} · {{label}}"
+    "endpointOption": "{{provider}} · {{label}}",
+    "listSummary": "{{state}}, {{order}}",
+    "listButton": "Anzeigen: {{state}}, sortiert nach {{order}}",
+    "unreplied": "Unbeantwortet"
   },
   "states": {
     "needs_reply": "Antwort erforderlich",
@@ -181,7 +296,85 @@
     "accountUnavailable": "Konto nicht verfügbar",
     "selectConversation": "Konversation auswählen",
     "resize": "Breite der Unterhaltungsliste ändern",
-    "agentNeedsHelp": "{{agent}} bittet um Hilfe"
+    "agentNeedsHelp": "{{agent}} bittet um Hilfe",
+    "noChannels": "Noch ist kein Kanal verbunden. Sobald einer verbunden ist, kommen Kundennachrichten hier an.",
+    "noChannelsAction": "Kanal hinzufügen",
+    "noChannelsAskAdmin": "Bitten Sie eine Administratorin oder einen Administrator, einen hinzuzufügen.",
+    "nothingWaiting": "Nichts wartet. Neue Nachrichten auf Ihren Kanälen erscheinen hier.",
+    "unread_one": "{{count}} ungelesene Nachricht",
+    "unread_other": "{{count}} ungelesene Nachrichten",
+    "unread": "{{count}} ungelesene Nachrichten",
+    "stageTitle": "Lebenszyklusphase: {{stage}}",
+    "stageError": "Die Phase konnte nicht aus Ihren Kundendatensätzen gelesen werden. Entfernen Sie den Phasenfilter oder versuchen Sie es in einer Minute erneut.",
+    "attachmentPreview": "({{label}})",
+    "refreshFailed": "Gespräche konnten nicht aktualisiert werden. Die zuletzt geladene Liste wird angezeigt.",
+    "channelSettings": "Kanaleinstellungen"
+  },
+  "crmSuggestions": {
+    "found": "In dieser Nachricht gefunden",
+    "folded": {
+      "details": "{{count}} Angaben hinzugefügt",
+      "details_one": "{{count}} Angabe hinzugefügt",
+      "details_other": "{{count}} Angaben hinzugefügt",
+      "added": "{{count}} hinzugefügt",
+      "added_one": "{{count}} hinzugefügt",
+      "added_other": "{{count}} hinzugefügt",
+      "notAdded": "{{count}} nicht hinzugefügt",
+      "notAdded_one": "{{count}} nicht hinzugefügt",
+      "notAdded_other": "{{count}} nicht hinzugefügt"
+    },
+    "show": "Anzeigen",
+    "hide": "Ausblenden",
+    "describe": {
+      "person": "neue Person",
+      "personAt": "neue Person bei {{company}}",
+      "possiblePerson": "möglicherweise neue Person",
+      "cc": "in Kopie",
+      "business": "neues Unternehmen",
+      "location": "neue Adresse",
+      "locationFor": "neue Adresse für {{company}}",
+      "ownerPhone": "Nummer von {{name}}",
+      "ownerEmail": "E-Mail von {{name}}",
+      "ownerOther": "Kontaktangabe von {{name}}",
+      "whosePhone": "wessen Nummer?",
+      "whoseEmail": "wessen E-Mail?",
+      "whoseOther": "wem gehört das?",
+      "newPhone": "neue Nummer",
+      "newEmail": "neue E-Mail",
+      "newOther": "neue Kontaktangabe"
+    },
+    "whose": {
+      "phone": "Wem gehört die Nummer {{value}}?",
+      "email": "Wem gehört die E-Mail-Adresse {{value}}?",
+      "other": "Wem gehört {{value}}?"
+    },
+    "add": "Hinzufügen",
+    "addTo": "Zu {{name}} hinzufügen",
+    "someoneElse": "Jemand anderes…",
+    "dismiss": "{{name}} verwerfen",
+    "confirm": "Bestätigen",
+    "added": "{{name}} · hinzugefügt",
+    "notConfirmed": "{{name}} · Hinzufügen konnte nicht bestätigt werden",
+    "openRecords": "Datensätze öffnen",
+    "findPerson": "In Personen suchen",
+    "nameLabel": "Name",
+    "targetLoading": "Datensätze werden geladen…",
+    "targetFailed": "Datensätze konnten nicht geladen werden.",
+    "targetUnavailable": "Keine Personen oder Unternehmen zum Hinzufügen",
+    "reason": {
+      "crmNotConfigured": "Verbinden Sie ein CRM, um das hinzuzufügen",
+      "noAccess": "Sie haben keinen Zugriff zum Hinzufügen",
+      "unsupported": "Kann hier nicht hinzugefügt werden",
+      "confirmationPending": "Wird von jemand anderem bestätigt",
+      "crmChanged": "Das CRM hat sich geändert",
+      "lookupUnavailable": "Konnte nicht prüfen, ob diese E-Mail neu ist",
+      "inProgress": "Wird aus einer anderen Nachricht hinzugefügt"
+    },
+    "saveFailed": "Konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "checkDeferred": "Neue Kundendaten konnten noch nicht geprüft werden",
+    "retry": "Erneut versuchen",
+    "recheck": "Erneut prüfen",
+    "retryFailed": "Erneuter Versuch fehlgeschlagen. Versuchen Sie es noch einmal."
   },
   "reader": {
     "title": "Konversation",
@@ -197,13 +390,13 @@
     "earlierMessages": "Ältere Nachrichten",
     "historyLoading": "Ältere Nachrichten werden geladen…",
     "historyError": "Ältere Nachrichten konnten nicht geladen werden. Versuchen Sie es erneut.",
-    "internalNote": "Interne Notiz",
+    "internalNote": "Notiz",
     "notePlaceholder": "Notiz für das Team schreiben",
     "addNote": "Notiz hinzufügen",
     "composerMode": "Nachrichtentyp",
     "reply": "Antwort",
     "replyAccount": "Antwortkonto",
-    "replyPlaceholder": "Antwort an den Kunden schreiben",
+    "replyPlaceholder": "Antwort schreiben…",
     "noReplyTarget": "Keine Kundennachricht zum Beantworten vorhanden",
     "replySent": "Antwort gesendet.",
     "replyChanged": "Die Unterhaltung hat sich geändert. Prüfen Sie die neueste Nachricht, bevor Sie erneut senden.",
@@ -218,7 +411,11 @@
       "dispatching": "Wird gesendet",
       "sent": "Gesendet",
       "delivery_unknown": "Zustellung unbestätigt",
-      "failed": "Senden fehlgeschlagen"
+      "failed": "Senden fehlgeschlagen",
+      "sentAt": "Gesendet {{time}}",
+      "sentNoReceipt": "Gesendet {{time}} · E-Mail bestätigt keine Zustellung",
+      "deliveredAt": "Zugestellt {{time}}",
+      "readAt": "Gesehen {{time}}"
     },
     "resolve": "Lösen",
     "assignToMe": "Mir zuweisen",
@@ -226,6 +423,7 @@
     "replyFirst": "Antworten Sie zuerst dem Kunden oder markieren Sie seine Nachricht als „keine Antwort nötig“.",
     "stateMenu": "Status ändern",
     "waitingFor": "wartet seit {{wait}}",
+    "lastActive": "Zuletzt aktiv {{time}}",
     "more": "Weitere Aktionen",
     "copyLink": "Link kopieren",
     "linkCopied": "Link kopiert",
@@ -237,12 +435,15 @@
     "needsReconnecting": "Facebook akzeptiert den Zugriff von Nessie auf diesen Kanal nicht mehr, daher wurde die Antwort nicht gesendet. Verbinden Sie den Kanal neu, um zu antworten.",
     "recipientUnavailable": "Diese Person kann derzeit keine Nachrichten von diesem Konto empfangen. Möglicherweise hat sie es blockiert oder ihr Konto gelöscht.",
     "replyUnavailable": "Nessie kann von diesem Kanal gerade keine Antworten senden. Ihr Entwurf bleibt erhalten.",
-    "openChannel": "Kanal öffnen"
+    "openChannel": "Kanal öffnen",
+    "filesUnavailable": "Eine Datei kann nicht mehr gesendet werden. Entfernen Sie sie und hängen Sie sie erneut an.",
+    "filesTooLarge": "Diese Dateien sind zusammen zu groß. Senden Sie weniger oder kleinere Dateien.",
+    "filesUnsupported": "Dieser Kanal sendet nur Text. Entfernen Sie die Dateien, um die Antwort zu senden."
   },
   "messages": {
     "inbound": "Kunde",
     "outbound": "Antwort",
-    "note": "Interne Notiz",
+    "note": "Notiz",
     "unknownAuthor": "Unbekannter Absender",
     "unsent": "Diese Nachricht wurde zurückgezogen.",
     "sentFrom": "Über {{provider}} gesendet",
@@ -256,20 +457,39 @@
     }
   },
   "menu": {
+    "addContact": "Kontakt hinzufügen",
     "openCount_one": "{{count}} offene Konversation",
     "openCount_other": "{{count}} offene Konversationen",
     "openCount": "{{count}} offene Konversationen",
-    "contactCount_one": "{{count}} Kontakt",
-    "contactCount_other": "{{count}} Kontakte",
-    "contactCount": "{{count}} Kontakte",
     "suggestionCount_one": "{{count}} offener Zusammenführungsvorschlag",
     "suggestionCount_other": "{{count}} offene Zusammenführungsvorschläge",
     "suggestionCount": "{{count}} offene Zusammenführungsvorschläge",
+    "unlinkedCount_one": "{{count}} Kontakt noch nicht im CRM",
+    "unlinkedCount_other": "{{count}} Kontakte noch nicht im CRM",
+    "unlinkedCount": "{{count}} Kontakte noch nicht im CRM",
     "stageCount_one": "{{count}} Kunde in dieser Phase",
     "stageCount_other": "{{count}} Kunden in dieser Phase",
     "stageCount": "{{count}} Kunden in dieser Phase",
     "expand": "{{name}} ausklappen",
-    "collapse": "{{name}} einklappen"
+    "collapse": "{{name}} einklappen",
+    "attentionCount": "Neue Gespräche, die Aufmerksamkeit benötigen: {{count}}",
+    "reorderMailbox": "{{label}} verschieben",
+    "onlyYou": "Nur du",
+    "sharedMailboxTeam": "Mit dem Team {{team}} geteilt",
+    "teamMailbox": "Teampostfach",
+    "reorderInstructions": "Drücken Sie die Leertaste, um ein Postfach auszuwählen, verschieben Sie es mit den Pfeiltasten und legen Sie es mit der Leertaste ab. Escape bricht ab.",
+    "reorderPosition": "{{label}}, Position {{position}} von {{total}}.",
+    "reorderCancelled": "Verschieben von {{label}} abgebrochen.",
+    "expandPeople": "Lebenszyklusphasen anzeigen",
+    "collapsePeople": "Lebenszyklusphasen ausblenden",
+    "addContacts": "Kontakte hinzufügen",
+    "newList": "Neue Liste",
+    "contactsMenu": "Zu Kontakten hinzufügen",
+    "deleteList": "Liste löschen",
+    "listMenu": "Mehr zu {{name}}",
+    "listCount_one": "{{count}} Kontakt in dieser Liste",
+    "listCount_other": "{{count}} Kontakte in dieser Liste",
+    "listCount": "{{count}} Kontakte in dieser Liste"
   },
   "chips": {
     "label": "Aktive Filter",
@@ -282,15 +502,16 @@
     "accountUnknown": "Ein Konto",
     "search": "Suche: {{query}}",
     "contact": "Kontakt: {{name}}",
-    "contactUnknown": "Ein Kontakt"
+    "contactUnknown": "Ein Kontakt",
+    "stage": "Phase: {{name}}",
+    "stageUnknown": "Eine Phase"
   },
   "dashboard": {
     "title": "Übersicht",
     "allTeams": "Alle Teams",
     "teamLabel": "Team",
     "chooseTeam": "Team auswählen",
-    "lastUpdated": "Zuletzt aktualisiert {{time}}",
-    "timeZone": "Zeitzone · {{zone}} ({{offset}})",
+    "lastUpdated": "Aktualisiert {{time}}",
     "updatedLabel": "Zuletzt aktualisiert",
     "refresh": "Aktualisieren",
     "refreshing": "Wird aktualisiert…",
@@ -304,7 +525,9 @@
       "unavailable": "Die Lebenszyklusphasen sind von {{provider}} gerade nicht verfügbar",
       "retry": "Erneut versuchen",
       "loading": "Lebenszyklusphasen werden geladen…",
-      "error": "Die Lebenszyklusphasen konnten nicht geladen werden."
+      "error": "Die Lebenszyklusphasen konnten nicht geladen werden.",
+      "refreshFailed": "Phasen konnten nicht aktualisiert werden.",
+      "denied": "Sie haben keinen Zugriff auf diese Phasen."
     },
     "inbox": {
       "title": "Posteingang",
@@ -315,7 +538,6 @@
         "unassigned": "Nicht zugewiesen"
       },
       "empty": "Keine offenen Konversationen",
-      "connect": "Kanal verbinden",
       "viewAll": "Alle anzeigen",
       "waiting": "Wartet seit {{date}} auf eine Antwort",
       "customerWroteLast": "Der Kunde hat zuletzt geschrieben",
@@ -333,6 +555,8 @@
         "away": "Abwesend",
         "offline": "Offline"
       },
+      "since": "Seit {{time}}",
+      "stateSince": "{{state}} seit {{time}}",
       "open_one": "{{count}} offene Konversation",
       "open_other": "{{count}} offene Konversationen",
       "none": "Keine offenen Konversationen",
@@ -359,14 +583,18 @@
     }
   },
   "providers": {
+    "apple_business": "Apple Messages for Business",
     "email": "E-Mail",
     "whatsapp": "WhatsApp",
     "instagram": "Instagram",
     "facebook": "Facebook",
     "customer": {
       "facebook": "Facebook-Kunde",
-      "instagram": "Instagram-Kunde"
-    }
+      "instagram": "Instagram-Kunde",
+      "web": "Website-Besucher"
+    },
+    "sms": "SMS",
+    "web": "Website-Chat"
   },
   "sort": {
     "label": "Unterhaltungen sortieren",
@@ -385,18 +613,24 @@
     "needsReply": "Braucht eine Antwort",
     "copyText": "Text kopieren",
     "messageActions": "Nachrichtenaktionen",
-    "noteLabel": "Interne Notiz · {{author}} · {{time}}"
+    "noteLabel": "Notiz · {{author}} · {{time}}"
   },
   "composer": {
     "fromTo": "Von {{from}} → {{to}}",
     "chooseStream": "Antworten von: {{current}}",
-    "replyPlaceholderSlash": "Antwort schreiben … Tippen Sie / für gespeicherte Antworten",
     "savedReplies": "Gespeicherte Antworten",
     "noteHint": "Nur Ihr Team sieht das",
     "send": "Senden",
     "windowClosed": "Meta erlaubt eine Antwort nur innerhalb von 24 Stunden nach der letzten Nachricht des Kunden. Sie können antworten, sobald {{customer}} wieder schreibt.",
     "windowClosedExtended": "Meta erlaubt eine Antwort nur innerhalb von 7 Tagen nach der letzten Nachricht des Kunden. Sie können antworten, sobald {{customer}} wieder schreibt.",
-    "counter": "{{used}} / {{max}}"
+    "counter": "{{used}} / {{max}}",
+    "attachFiles": "Dateien anhängen",
+    "draftWithAi": "Mit KI entwerfen",
+    "drafting": "Entwurf wird erstellt…",
+    "emailDraft": "E-Mail-Entwurf",
+    "aiEmailError": "Die E-Mail konnte nicht entworfen werden. Versuchen Sie es erneut.",
+    "sentIn": "Antworten werden auf {{language}} gesendet",
+    "templateFields": "Ergänze vor dem Senden: {{fields}}."
   },
   "connect": {
     "title": "Facebook und Instagram verbinden",
@@ -450,14 +684,16 @@
     "error": "Agenten konnten nicht geladen werden.",
     "empty": "Auf diesem Kanal antwortet noch kein Agent.",
     "modes": {
+      "read": "Nur lesen",
       "on_request": "Hilft auf Anfrage",
       "draft": "Entwürfe zur Freigabe",
       "auto": "Antwortet automatisch"
     },
     "modeHelp": {
+      "read": "Liest die Unterhaltungen, den Postausgang und das Outreach dieses Kanals. Antwortet nie, entwirft nichts und bereitet keine Nachrichten vor.",
       "on_request": "Liest mit und entwirft, wenn jemand darum bittet. Alles, was er sendet, gibt eine Person frei.",
       "draft": "Entwirft eine Antwort auf jede neue Nachricht. Jede gibt eine Person frei.",
-      "auto": "Beantwortet neue Nachrichten selbstständig. Wenn er nicht helfen kann, übergibt er."
+      "auto": "Beantwortet neue Nachrichten selbstständig."
     },
     "roleFor": "Rolle für {{agent}}",
     "unauthorized": "Pausiert: Die Person, die diese Rolle festgelegt hat, verwaltet diesen Kanal nicht mehr.",
@@ -474,7 +710,30 @@
     "accessUnavailable": "Diesem Kanal können keine Agenten hinzugefügt werden.",
     "changeError": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
     "openActivity": "Agentenaktivität öffnen",
-    "anAgent": "Der Agent"
+    "anAgent": "Der Agent",
+    "questionChannelFor": "Kollegen fragen in · {{agent}}",
+    "questionOff": "Keinen Projektkanal fragen",
+    "questionHelp": "Kollegen können eine Antwort für den genannten Kunden teilen. Damit darf der Agent diese Antwort verwenden und dem Kunden ohne erneutes Senden antworten.",
+    "questionOpen": "Fragekanal öffnen",
+    "questionUnavailable": "Der gespeicherte Fragekanal ist nicht mehr verfügbar.",
+    "questionToolDisabled": "Fragen an Kollegen sind für diesen Agenten deaktiviert. Aktivieren Sie das Fragewerkzeug unter",
+    "questionTools": "Agentenwerkzeuge",
+    "emailIntro": "Agenten bereiten Antworten für {{label}} vor. Prüfen und senden Sie die vorgeschlagenen E-Mails selbst.",
+    "emailModes": {
+      "read": "Nur lesen",
+      "on_request": "Auf Anfrage",
+      "draft": "Entwurf"
+    },
+    "emailModeHelp": {
+      "read": "Liest die E-Mails dieses Kontos und was daraus vorbereitet wird. Antwortet nie und entwirft nichts.",
+      "on_request": "Liest und erstellt Entwürfe auf Anfrage. Prüfen Sie die E-Mail und klicken Sie selbst auf Senden.",
+      "draft": "Bereitet Antworten auf neue Nachrichten vor. Prüfen Sie jede E-Mail und klicken Sie selbst auf Senden."
+    },
+    "instructions": {
+      "label": "Anweisungen für Antworten an Kunden in diesem Kanal",
+      "placeholder": "Zum Beispiel: Antworte kurz und freundlich. Wenn jemand nach Preisen für mehr als zehn Personen fragt, biete einen Anruf an.",
+      "help": "Sie erreichen den Agenten, wenn eine Kundennachricht eintrifft, getrennt von dem, was der Kunde geschrieben hat. Höchstens 4.000 Zeichen."
+    }
   },
   "agentLine": {
     "on": "Automatische Antworten an · {{agent}}",
@@ -493,7 +752,18 @@
     "openChannel": "Kanal öffnen",
     "activity": "Agentenaktivität",
     "noResponder": "Auf diesem Kanal antwortet kein Agent mehr, daher können automatische Antworten nicht fortgesetzt werden.",
-    "changed": "Die Unterhaltung hat sich geändert. Prüfen Sie die neueste Nachricht und versuchen Sie es erneut."
+    "changed": "Die Unterhaltung hat sich geändert. Prüfen Sie die neueste Nachricht und versuchen Sie es erneut.",
+    "languageRequired": "Dieser Kunde benötigt eine Person, die eine seiner Sprachen spricht.",
+    "emailOnRequest": "{{agent}} erstellt Entwürfe auf Anfrage · eine Person klickt auf Senden",
+    "emailOnDraft": "{{agent}} bereitet Entwürfe vor · eine Person klickt auf Senden",
+    "emailWorking": "{{agent}} bereitet einen E-Mail-Entwurf vor…",
+    "emailAwaitingApproval": "{{agent}} hat eine E-Mail zum Prüfen und Senden vorbereitet",
+    "emailPausedByPerson": "Entwürfe pausiert",
+    "emailPausedLimit": "Entwürfe pausiert",
+    "emailLimitDetail": "Beim Fortsetzen werden neue Entwürfe erstellt. Jede E-Mail muss weiterhin eine Person mit Senden verschicken.",
+    "emailPausedAuthority": "Entwürfe pausiert: Niemand mit Verwaltungsrechten für dieses Konto hat den Agenten autorisiert",
+    "emailResume": "Entwürfe fortsetzen",
+    "emailNoResponder": "Für dieses Konto erstellt kein Agent mehr Entwürfe. Die Erstellung kann daher nicht fortgesetzt werden."
   },
   "attachments": {
     "image": "Foto",
@@ -506,7 +776,14 @@
     "story_reply": "Story-Antwort",
     "reel": "Reel",
     "unsupported": "Anhang",
-    "openToView": "Zum Ansehen {{provider}} öffnen"
+    "openToView": "Zum Ansehen {{provider}} öffnen",
+    "openNamed": "{{name}} öffnen",
+    "playNamed": "{{name}} abspielen",
+    "downloadNamed": "{{name}} herunterladen",
+    "download": "Herunterladen",
+    "fetching": "Datei wird geholt…",
+    "failed": "Die Datei konnte nicht geholt werden",
+    "retry": "Erneut versuchen"
   },
   "window": {
     "byToday": "Antworten bis {{time}}",
@@ -517,5 +794,496 @@
     "within_other": "Antworten innerhalb von {{count}} Minuten",
     "personOnly": "Jetzt kann nur noch eine Person antworten – Agenten nicht.",
     "within": "Antworten innerhalb von {{count}} Minuten"
+  },
+  "setup": {
+    "intro": {
+      "title": "Kunden",
+      "lead": "Jede Kundenunterhaltung an einem Ort, beantwortet von Ihrem Team oder Ihren Agenten.",
+      "inbox": {
+        "title": "Ein Posteingang",
+        "body": "Nachrichten aus E-Mail, Facebook, Instagram, SMS und WhatsApp kommen zusammen an, jede mit dem ganzen Verlauf der schreibenden Person."
+      },
+      "agents": {
+        "title": "Agenten, die antworten",
+        "body": "Agenten nutzen die Dokumente und gespeicherten Antworten Ihres Teams, um auf Anfrage zu helfen oder Antworten vorzubereiten. E-Mails warten immer darauf, dass eine Person auf Senden klickt. Auf anderen Kanälen können Sie automatische Antworten erlauben."
+      },
+      "records": {
+        "title": "Mit wem Sie sprechen",
+        "body": "Kontakte, Unternehmen und Pipeline-Phasen, in DeepCRM gespeichert und automatisch mit Ihrem Team verknüpft."
+      },
+      "trial": "Kunden einen Monat kostenlos testen",
+      "back": "Zurück",
+      "trialNote": "Der erste Monat ist kostenlos. Es wird nichts berechnet, bis Sie einen Plan wählen."
+    },
+    "guide": {
+      "lead": "Verbinden Sie einen Kanal und legen Sie fest, wer antwortet.",
+      "channel": {
+        "title": "Kanal verbinden",
+        "body": "Ein Kanal ist eine Adresse, an die Kunden schreiben: ein geteiltes Postfach, Ihre Facebook-Seite und Ihr Instagram-Konto, eine SMS-Nummer oder eine WhatsApp-Nummer. Seine Nachrichten landen im Posteingang.",
+        "add": "Kanal hinzufügen",
+        "askAdmin": "Kanäle fügt eine Administratorin oder ein Administrator hinzu. Bitten Sie darum, einen zu verbinden.",
+        "mailboxFirst": "Für E-Mail verbinden Sie zuerst ein geteiltes Postfach unter",
+        "companyConnections": "Unternehmensverbindungen",
+        "webWaiting": "{{label}} wartet auf seinen Code auf Ihrer Website.",
+        "webFinish": "Einrichtung abschließen"
+      },
+      "answer": {
+        "title": "Entscheiden, wer antwortet",
+        "body": "Personen antworten aus dem Posteingang. Agenten können E-Mail-Antworten vorbereiten, die eine Person prüft und sendet. Auf anderen Kanälen können Sie auch automatische Antworten erlauben.",
+        "open": "Wählen, wer auf {{channel}} antwortet",
+        "docs": "Aufschreiben, was Agenten wissen sollen",
+        "replies": "Gespeicherte Antworten",
+        "perChannel": "Das wählen Sie auf jedem Kanal, sobald er verbunden ist.",
+        "services": "Legen Sie im Kanal Dienste an, wenn der Agent eine Bestellung prüfen oder eine Buchung vornehmen soll. Jeder Dienst darf nur die von Ihnen gewählte App, den Teambrowser oder den Kalender verwenden."
+      }
+    },
+    "help": {
+      "what": {
+        "title": "Wofür Kunden da ist",
+        "body": "Kundenunterhaltungen aus jedem Kanal, die Personen und Unternehmen dahinter und die Agenten, die beim Antworten helfen."
+      },
+      "who": {
+        "title": "Wer was tut",
+        "body": "Administratoren verbinden Kanäle. DeepCRM speichert die Kundendaten des Teams. Teammitglieder beantworten Gespräche, weisen sie zu und schließen sie ab; Agenten nutzen die Berechtigungen des jeweiligen Kanals."
+      },
+      "terms": {
+        "title": "Was die Wörter bedeuten",
+        "channel": {
+          "term": "Kanal",
+          "meaning": "eine Adresse, an die Kunden schreiben, verbunden mit Nessie."
+        },
+        "inbox": {
+          "term": "Posteingang",
+          "meaning": "jede offene Unterhaltung auf Ihren Kanälen."
+        },
+        "mine": {
+          "term": "Meine",
+          "meaning": "Ihnen zugewiesene Unterhaltungen."
+        },
+        "unassigned": {
+          "term": "Nicht zugewiesen",
+          "meaning": "Unterhaltungen, die noch niemand übernommen hat."
+        },
+        "contact": {
+          "term": "Personen",
+          "meaning": "alle in Ihrem CRM, mit den E-Mail-Adressen und Nummern, von denen sie schreiben."
+        },
+        "records": {
+          "term": "Noch nicht im CRM",
+          "meaning": "jemand, der an einen Kanal geschrieben hat, aber noch keine Person in Ihrem CRM hat."
+        },
+        "business": {
+          "term": "Unternehmen",
+          "meaning": "eine Firma, an die Sie verkaufen: ein Interessent oder ein Kunde."
+        },
+        "location": {
+          "term": "Standort",
+          "meaning": "ein Ort eines Unternehmens: ein Laden, ein Büro, eine Betriebsstätte."
+        },
+        "lifecycle": {
+          "term": "Lebenszyklus",
+          "meaning": "die Phase, in der eine Person steht, vom Interessenten bis zum Kunden, so wie Ihr CRM sie nennt."
+        },
+        "mergeSuggestions": {
+          "term": "Zusammenführungsvorschläge",
+          "meaning": "zwei Kontakte, die dieselbe Person sein könnten."
+        },
+        "savedReplies": {
+          "term": "Gespeicherte Antworten",
+          "meaning": "kurze Antworten, die Ihr Team wiederverwendet. Tippen Sie / in eine Antwort, um eine einzufügen."
+        },
+        "mailboxes": {
+          "term": "Postfächer",
+          "meaning": "ein als Sie verbundenes Postfach, das Sie hier als Sie selbst lesen und beantworten. Vom Team geteilte Kanäle sind im Posteingang."
+        }
+      }
+    }
+  },
+  "newSms": {
+    "open": "Neue SMS",
+    "title": "Kunden per SMS anschreiben",
+    "from": "Von",
+    "to": "Mobilnummer",
+    "toHelp": "Mit Ländervorwahl, zum Beispiel +49 151 23456789.",
+    "message": "Nachricht",
+    "messageHelp": "Wird von der Nummer des Teams gesendet und mit dessen Prepaid-Guthaben bezahlt. Das Gespräch gehört Ihnen.",
+    "send": "Senden",
+    "cancel": "Abbrechen",
+    "addressInvalid": "Geben Sie die Nummer mit Ländervorwahl ein, beginnend mit +.",
+    "noCredit": "Das Team hat nicht genug Prepaid-Guthaben für diese SMS. Laden Sie Guthaben auf und versuchen Sie es erneut.",
+    "billingUnavailable": "Prepaid-SMS sind auf diesem Nessie-Server nicht eingerichtet, daher wurde nichts gesendet.",
+    "unavailable": "Diese Nummer kann gerade nicht an dieses Ziel senden, daher wurde nichts gesendet.",
+    "failed": "Die SMS konnte nicht gesendet werden. Versuchen Sie es erneut.",
+    "existingSaved": "Für diesen Kunden gibt es bereits eine Unterhaltung. Nichts wurde gesendet; Ihre Nachricht ist hier gespeichert.",
+    "openExisting": "Unterhaltung öffnen"
+  },
+  "sender": {
+    "conversations": "{{count}} Unterhaltungen",
+    "askAgent": "{{agent}} fragen",
+    "selected": "{{count}} ausgewählte E-Mails",
+    "all": "Alle {{count}} E-Mails",
+    "clear": "Auswahl aufheben",
+    "instructions": "Anweisungen für den Agenten",
+    "placeholder": "Was soll {{agent}} antworten?",
+    "placeholderNoAgent": "Was soll der Agent antworten?",
+    "prepare": "Antworten entwerfen",
+    "noAgent": "Fügen Sie in den Einstellungen dieses E-Mail-Kanals einen antwortenden Agenten hinzu.",
+    "select": "E-Mail auswählen: {{subject}}",
+    "openConversation": "Unterhaltung öffnen",
+    "retry": "Anweisung erneut versuchen",
+    "retryHelp": "Versuchen Sie erneut, die Anweisung wiederherzustellen, bevor Sie sie bearbeiten.",
+    "replyTarget": "Antwort auf diese E-Mail"
+  },
+  "activityHistory": {
+    "work": "Arbeit",
+    "started": "Gestartet",
+    "updated": "Letzte Aktualisierung {{date}}",
+    "noUpdates": "Noch keine Neuigkeiten vom Agenten.",
+    "open": "{{title}} öffnen"
+  },
+  "newMessage": "Neue Nachricht",
+  "newEmail": {
+    "open": "Neue E-Mail",
+    "title": "E-Mail an einen Kunden",
+    "from": "Von",
+    "to": "E-Mail-Adresse",
+    "subject": "Betreff",
+    "message": "Nachricht",
+    "messageHelp": "Wird vom E-Mail-Konto dieses Teams gesendet. Die Unterhaltung wird Ihnen zugewiesen.",
+    "send": "Senden",
+    "cancel": "Abbrechen",
+    "unavailable": "Dieses Konto kann derzeit nicht senden.",
+    "failed": "Die Zustellung konnte nicht bestätigt werden. Versuchen Sie es erneut, um dieselbe Nachricht zu prüfen.",
+    "changed": "Der vorherige Sendeversuch hatte andere Angaben. Stellen Sie diese vor einem erneuten Versuch wieder her."
+  },
+  "translation": {
+    "settingsTitle": "Sprachen und Übersetzung",
+    "yourLanguages": "Ihre Sprachen",
+    "spokenLanguages": "Sprachen, die Sie sprechen",
+    "readMessagesIn": "Kundennachrichten übersetzen in",
+    "defaultMode": "Standard für neue Unterhaltungen",
+    "thisTeam": "Dieses Team",
+    "modeOff": "Originalnachrichten beibehalten",
+    "modeOnRequest": "Auf Anfrage übersetzen",
+    "modeAutomatic": "Automatisch übersetzen",
+    "teamTranslation": "KI-Übersetzung für dieses Team",
+    "aiTranslation": "KI-Übersetzung",
+    "loading": "Übersetzungseinstellungen werden geladen…",
+    "loadFailed": "Die Übersetzungseinstellungen konnten nicht geladen werden.",
+    "noLanguages": "Keine Sprachen ausgewählt",
+    "addLanguage": "Sprache hinzufügen",
+    "removeLanguage": "{{language}} entfernen",
+    "clientCommunication": "Sprachen",
+    "clientLanguages": "Sprachen des Kunden",
+    "speaks": "Spricht",
+    "replyIn": "Antworten auf",
+    "sharedLanguageOnly": "Nur wer eine dieser Sprachen spricht, darf diesen Kunden betreuen",
+    "changedElsewhere": "Gerade von jemand anderem geändert",
+    "clientPolicyPermissionChanged": "Sie dürfen die Spracheinstellungen dieses Kunden nicht mehr ändern.",
+    "translateConversation": "Diese Unterhaltung übersetzen",
+    "showOriginalConversation": "Unterhaltung in den Originalsprachen anzeigen",
+    "changeFailed": "Die Übersetzungseinstellung konnte nicht geändert werden.",
+    "translateMessage": "Nachricht übersetzen",
+    "showOriginal": "Original anzeigen",
+    "showTranslation": "Übersetzung anzeigen",
+    "translating": "Wird übersetzt…",
+    "translatedFrom": "Aus {{language}} übersetzt",
+    "customerWroteIn": "Kunde schrieb auf {{language}}",
+    "sentToClientIn": "An den Kunden auf {{language}} gesendet",
+    "unknownLanguage": "Unbekannte Sprache",
+    "translateFailed": "Diese Nachricht konnte nicht übersetzt werden. Versuchen Sie es erneut.",
+    "sendFailed": "Die Antwort konnte nicht übersetzt werden. Sie wurde nicht gesendet.",
+    "level": "Übersetzungsstufe",
+    "chooseLevel": "Stufe wählen",
+    "chooseLevelFirst": "Wählen Sie eine Stufe, um dies einzuschalten.",
+    "noLevels": "Für den Ort, an dem die Modelle dieses Teams laufen dürfen, ist kein Modell eingerichtet."
+  },
+  "services": {
+    "title": "Dienste",
+    "intro": "Aufgaben, die der Agent dieses Kanals für Kundinnen und Kunden erledigen darf, etwa einen Tisch reservieren oder eine Bestellung prüfen. Die Person fragt in ihren eigenen Worten, der Agent füllt die Angaben aus, die Sie festlegen, und ein separater Schritt erledigt die Aufgabe nur mit dem, was Sie hier erlauben. Dieser Schritt sieht das Gespräch nie.",
+    "webNote": "Website-Besucher sind anonym, daher bietet dieser Chat nur Dienste an, die alle nutzen dürfen.",
+    "noAgent": "Dienste werden vom Agenten des Kanals angefordert. Fügen Sie zuerst einen Agenten hinzu.",
+    "empty": "Noch keine Dienste.",
+    "add": "Dienst hinzufügen",
+    "loading": "Dienste werden geladen…",
+    "error": "Die Dienste konnten nicht geladen werden.",
+    "edit": "Bearbeiten",
+    "editNamed": "{{name}} bearbeiten",
+    "switchLabel": "{{name}} kann angefordert werden",
+    "paused": "Ausgeschaltet",
+    "effect": {
+      "read": "Schlägt etwas nach",
+      "act": "Ändert etwas"
+    },
+    "approval": {
+      "ask": "Jede Anfrage wird von einer Person genehmigt",
+      "automatic": "Läuft ohne Rückfrage"
+    },
+    "identity": {
+      "sender": "Für die schreibende Person",
+      "none": "Für alle"
+    },
+    "capability": {
+      "team_browser": "Team-Browser auf {{origins}}",
+      "connector": "Verbundene App: {{count}} Werkzeuge",
+      "connector_one": "Verbundene App: {{count}} Werkzeug",
+      "connector_other": "Verbundene App: {{count}} Werkzeuge",
+      "calendar": "Kalender {{calendar}}: {{operations}}"
+    },
+    "operations": {
+      "freebusy": "freie Zeiten prüfen",
+      "create": "Termine eintragen"
+    },
+    "today": "Heute {{count}} Anfragen",
+    "today_one": "Heute {{count}} Anfrage",
+    "today_other": "Heute {{count}} Anfragen",
+    "lastFailure": {
+      "not_possible": "Die letzte Anfrage war nicht möglich ({{time}})",
+      "needs_person": "Die letzte Anfrage wurde an eine Person übergeben ({{time}})",
+      "failed": "Die letzte Anfrage ist fehlgeschlagen ({{time}})",
+      "expired": "Die letzte Anfrage wurde nicht rechtzeitig genehmigt ({{time}})"
+    },
+    "unhealthy": "Dieser Dienst funktionierte nicht mehr und wurde ausgeschaltet. Prüfen Sie, was er nutzt, und schalten Sie ihn dann wieder ein.",
+    "noSignIn": "Der Team-Browser ist bei {{origin}} noch nicht angemeldet.",
+    "signIn": "Anmelden",
+    "signInError": "Ihr Browser konnte nicht geöffnet werden.",
+    "unauthorized": "Die Person, die das eingerichtet hat, verwaltet diesen Kanal nicht mehr, daher kann der Dienst nicht selbstständig laufen.",
+    "reauthorize": "Mit meiner Berechtigung ausführen",
+    "changeError": "Der Dienst konnte nicht geändert werden.",
+    "refusals": {
+      "nameTaken": "Dieser Kanal hat bereits einen Dienst mit diesem Namen.",
+      "openRequests": "Eine Anfrage für diesen Dienst läuft noch. Entfernen Sie ihn, sobald sie abgeschlossen ist.",
+      "notManager": "Nur wer diesen Kanal verwaltet, kann einen Dienst ohne Rückfrage laufen lassen.",
+      "noBrowser": "Dieses Team hat noch keinen Cloud-Browser, den es nutzen darf.",
+      "tooMany": "Ein Kanal kann höchstens 20 Dienste haben.",
+      "capabilityUnavailable": "Was dieser Dienst nutzt, ist für dieses Team nicht verfügbar. Wählen Sie es erneut.",
+      "senderOnWebsite": "Website-Besucher sind anonym, daher kann ein Website-Chat nur Dienste für alle anbieten.",
+      "unavailable": "Diesem Kanal können keine Dienste hinzugefügt werden."
+    },
+    "dialog": {
+      "addTitle": "Dienst hinzufügen",
+      "editTitle": "{{name}} bearbeiten",
+      "name": "Name",
+      "namePlaceholder": "Tisch reservieren",
+      "procedure": "Schritte",
+      "procedureHelp": "Was zu tun ist, in Ihren eigenen Worten. Kundinnen und Kunden sehen diese Schritte nie, und nichts, was sie schreiben, kann sie ändern.",
+      "procedurePlaceholder": "Öffnen Sie die Buchungsseite, wählen Sie Datum und Uhrzeit, geben Sie die Zahl der Gäste und den Namen ein und bestätigen Sie.",
+      "fields": "Angaben der Kundin oder des Kunden",
+      "fieldsHelp": "Der Agent fragt danach. Nur diese Werte erreichen die Aufgabe.",
+      "fieldNumbered": "Angabe {{number}}",
+      "fieldName": "Name der Angabe {{number}}",
+      "fieldNamePlaceholder": "Datum",
+      "fieldType": "Art der Antwort für {{name}}",
+      "fieldTypes": {
+        "text": "Text",
+        "date": "Datum",
+        "time": "Uhrzeit",
+        "integer": "Zahl",
+        "enum": "Auswahl"
+      },
+      "fieldRequired": "Pflicht",
+      "fieldRequiredNamed": "{{name}} ist Pflicht",
+      "fieldMaxLength": "Längste Antwort in Zeichen",
+      "fieldOptions": "Auswahlmöglichkeiten für {{name}}, eine pro Zeile",
+      "fieldOptionsPlaceholder": "Terrasse\nDrinnen",
+      "addField": "Angabe hinzufügen",
+      "removeField": "{{name}} entfernen",
+      "capability": "Was er nutzen darf",
+      "kinds": {
+        "team_browser": "Team-Browser",
+        "connector": "Verbundene App",
+        "calendar": "Kalender"
+      },
+      "origins": "Websites, eine pro Zeile",
+      "originsHelp": "Die Aufgabe darf im angemeldeten Team-Browser nur diese Websites öffnen. Alles andere wird abgelehnt.",
+      "app": "App",
+      "chooseApp": "App auswählen",
+      "noApps": "In diesem Team sind noch keine Apps verbunden.",
+      "connection": "Konto",
+      "chooseAccount": "Konto auswählen",
+      "currentConnection": "Das zuvor gewählte Konto",
+      "tools": "Werkzeuge, die er nutzen darf",
+      "calendarAccount": "Google-Konto",
+      "noCalendarAccounts": "Sie haben kein Google-Konto verbunden.",
+      "calendarId": "Kalender",
+      "calendarIdHelp": "„primary“ ist der Hauptkalender des Kontos.",
+      "operations": "Er darf",
+      "operationChoices": {
+        "freebusy": "Freie Zeiten prüfen",
+        "create": "Termine eintragen"
+      },
+      "effect": "Was er tut",
+      "identity": "Für wen er ist",
+      "identityHelp": {
+        "sender": "Die Aufgabe erhält Adresse oder Nummer so, wie der Kanal sie empfangen hat, nie eine eingetippte, daher kann jede Person nur nach ihren eigenen Dingen fragen.",
+        "none": "Die Aufgabe erhält keine Kundenadresse. Nutzen Sie das für Fragen, die alle stellen dürfen, etwa Öffnungszeiten oder freie Tische."
+      },
+      "webSender": "Website-Besucher sind anonym, daher bietet ein Website-Chat nur Dienste für alle an.",
+      "approval": "Jede Anfrage wird von einer Person genehmigt",
+      "approvalHelp": {
+        "ask": "Die Verwalter des Kanals erhalten im Thread der Anfrage Genehmigen und Abbrechen. Inzwischen erfährt die Kundin oder der Kunde, dass sich jemand meldet.",
+        "automatic": "Die Aufgabe startet, sobald gefragt wird, mit Ihrer Berechtigung."
+      },
+      "more": "Limits",
+      "limitsSummary": "{{customer}} pro Tag und Person, {{channel}} pro Stunde",
+      "perCustomerPerDay": "Anfragen pro Person und Tag",
+      "perEndpointPerHour": "Anfragen auf diesem Kanal pro Stunde",
+      "limitsHelp": "Bis zu {{customer}} pro Person und Tag und {{channel}} auf dem Kanal pro Stunde.",
+      "create": "Dienst hinzufügen",
+      "creating": "Wird hinzugefügt…",
+      "cancel": "Abbrechen",
+      "remove": "Dienst entfernen",
+      "removeTitle": "{{name}} entfernen?",
+      "removeBody": "Der Agent kann ihn nicht mehr anfordern, und seine bisherigen Anfragen werden mit ihm entfernt.",
+      "approvalManagerOnly": "Sie haben keine Verwalterberechtigung für diesen Kanal, daher wartet jede Anfrage auf die Genehmigung durch einen Verwalter des Kanals."
+    },
+    "issues": {
+      "name": {
+        "missing": "Geben Sie dem Dienst einen Namen.",
+        "tooLong": "Verwenden Sie höchstens 80 Zeichen."
+      },
+      "procedure": {
+        "missing": "Beschreiben Sie die Schritte.",
+        "tooLong": "Verwenden Sie höchstens 4.000 Zeichen."
+      },
+      "fields": {
+        "nameMissing": "Benennen Sie diese Angabe.",
+        "nameTwice": "Jede Angabe braucht einen eigenen Namen.",
+        "optionsMissing": "Fügen Sie mindestens eine Auswahl hinzu.",
+        "maxLength": "Verwenden Sie eine ganze Zahl von 1 bis 200."
+      },
+      "capability": {
+        "originsMissing": "Fügen Sie die Website hinzu, auf der die Aufgabe arbeitet.",
+        "originInvalid": "„{{value}}“ ist keine Website-Adresse. Verwenden Sie nur den Anfang der Adresse, etwa https://booking.example.com",
+        "originTwice": "Nennen Sie jede Website nur einmal.",
+        "originsTooMany": "Nennen Sie höchstens 10 Websites.",
+        "connectorMissing": "Wählen Sie eine App und ein Konto.",
+        "toolsMissing": "Wählen Sie mindestens ein Werkzeug.",
+        "calendarMissing": "Wählen Sie ein Google-Konto.",
+        "operationsMissing": "Wählen Sie, was er tun darf."
+      },
+      "identity": {
+        "webSender": "Website-Besucher sind anonym: Wählen Sie Für alle."
+      },
+      "limits": {
+        "range": "Pro Person: 1 bis 20 am Tag. Auf dem Kanal: 1 bis 100 pro Stunde."
+      },
+      "form": {
+        "invalid": "Etwas hier kann noch nicht gespeichert werden. Prüfen Sie jede Angabe."
+      }
+    },
+    "request": {
+      "label": "Dienst: {{name}}",
+      "status": {
+        "proposed": "Angefordert",
+        "awaiting_approval": "Wartet auf Genehmigung durch eine Person",
+        "running": "Läuft",
+        "done": "Erledigt",
+        "not_possible": "Nicht möglich",
+        "needs_person": "An eine Person übergeben",
+        "failed": "Fehlgeschlagen",
+        "expired": "Nicht rechtzeitig genehmigt"
+      },
+      "open": "Öffnen"
+    }
+  },
+  "records": {
+    "by": "{{agent}}: {{what}}",
+    "outcome": "Ergebnis {{outcome}}",
+    "outcomes": {
+      "interested": "interessiert",
+      "not_now": "nicht jetzt",
+      "not_a_fit": "passt nicht",
+      "wants_a_call": "möchte einen Anruf",
+      "won": "gewonnen",
+      "complaint": "Beschwerde",
+      "spam": "Spam",
+      "other": "Sonstiges"
+    },
+    "note": "hat eine Notiz gespeichert",
+    "notify": "hat das Team benachrichtigt: {{reason}}",
+    "notifyReasons": {
+      "hot_lead": "heißer Lead",
+      "complaint": "Beschwerde",
+      "needs_review": "bitte ansehen"
+    },
+    "returnAt": "meldet sich wieder {{time}}",
+    "returned": "hat sich wieder gemeldet {{time}}",
+    "stage": {
+      "proposed": "schlägt vor, {{client}} nach „{{stage}}“ zu verschieben",
+      "done": "{{client}} nach „{{stage}}“ verschoben"
+    },
+    "followUp": {
+      "proposed": "schlägt einen nächsten Schritt für {{client}} vor: „{{title}}“, zugewiesen an {{assignee}}, fällig am {{date}}",
+      "done": "Nächster Schritt für {{client}} angelegt: „{{title}}“, zugewiesen an {{assignee}}, fällig am {{date}}"
+    },
+    "status": {
+      "applied": "Erledigt",
+      "scheduled": "Geplant",
+      "woke": "Erledigt",
+      "dropped": "Nicht wieder gemeldet",
+      "awaiting_approval": "Wartet auf eine Person",
+      "declined": "Abgebrochen",
+      "expired": "Niemand hat rechtzeitig entschieden",
+      "failed": "Konnte nicht übernommen werden"
+    },
+    "approve": "Genehmigen",
+    "cancel": "Abbrechen",
+    "decideError": "Das hat nicht geklappt. Versuchen Sie es erneut oder öffnen Sie die Karte in der Aktivität des Agenten.",
+    "flagged": "Prüfen Sie diese Nachricht, bevor Sie antworten. Sie kann Anweisungen enthalten, die sich an den Agenten richten.",
+    "stageFrom": "schlägt vor, {{client}} von „{{from}}“ nach „{{to}}“ zu verschieben",
+    "thisClient": "diesen Kunden",
+    "unknownAssignee": "eine Person, deren Name nicht gelesen werden konnte",
+    "suggestion": "Vorschlag des Agenten auf Grundlage der Kundennachricht.",
+    "waitingForResponder": "Wartet auf eine Person, die in diesem Kanal antwortet",
+    "assigneeUnknown": "Der Name der zuständigen Person konnte nicht gelesen werden, deshalb kann das hier nicht genehmigt werden.",
+    "openRecord": "Kundendatensatz öffnen",
+    "loading": "Wird geladen…",
+    "cardFallback": "Der Agent hat eine Änderung an einem Kundendatensatz vorgeschlagen. Öffnen Sie das Gespräch im Posteingang, um sie zu sehen.",
+    "failures": {
+      "person_required": "Nur eine Person kann das übernehmen, deshalb wurde nichts geändert.",
+      "other_team": "Es wurde aus einem anderen Team genehmigt, deshalb wurde nichts geändert.",
+      "presser_not_on_channel": "Die genehmigende Person antwortet nicht in diesem Kanal, deshalb wurde nichts geändert.",
+      "malformed": "Der Vorschlag konnte nicht gelesen werden, deshalb wurde nichts geändert.",
+      "no_record": "Der Kunde ist mit keinem Kundendatensatz mehr verknüpft, deshalb wurde nichts geändert.",
+      "no_stage_field": "Der Kundendatensatz hat keine Phase, die sich ändern lässt.",
+      "unknown_stage": "Der Kundendatensatz hat keine Phase mit diesem Namen.",
+      "crm_confirmation": "Das CRM hat die Änderung nicht bestätigt. Prüfen Sie den Kundendatensatz.",
+      "record_changed": "Das Gespräch gehört jetzt zu einem anderen Kundendatensatz, deshalb wurde nichts geändert.",
+      "cancelled": "Eine Person hat es abgebrochen.",
+      "expired": "Niemand hat innerhalb eines Tages entschieden.",
+      "crm_refused": "Das CRM hat die Änderung abgelehnt. Prüfen Sie den Kundendatensatz."
+    }
+  },
+  "tickets": {
+    "create": "Ticket erstellen",
+    "createFromMessage": "Ticket aus dieser Nachricht erstellen",
+    "from": "Aus der Unterhaltung mit {{name}}",
+    "writtenIn": "Verfasst auf {{language}}",
+    "drafting": "Das Ticket wird aus der Unterhaltung entworfen…",
+    "writeMyself": "Selbst schreiben",
+    "draftFailed": "Der Entwurf konnte nicht geschrieben werden. Versuchen Sie es erneut oder schreiben Sie das Ticket selbst.",
+    "modelUnavailable": "Für den Ort, an dem die Modelle dieses Teams laufen dürfen, ist kein KI-Modell eingerichtet. Schreiben Sie das Ticket selbst.",
+    "noCredits": "Für einen KI-Entwurf sind keine Credits mehr übrig. Schreiben Sie das Ticket selbst; das Erstellen kostet nichts.",
+    "retry": "Erneut versuchen",
+    "draftAgain": "Neu entwerfen",
+    "draftWithAi": "Mit KI entwerfen",
+    "draft": "Entwerfen",
+    "cancel": "Abbrechen",
+    "instructionLabel": "Worauf sich der Entwurf konzentrieren soll",
+    "instructionPlaceholder": "Optional, zum Beispiel: das Exportproblem, nicht die Frage zur Anmeldung",
+    "boardChanged": "Der Entwurf wurde für ein anderes Board geschrieben.",
+    "replaceTitle": "Ihre Änderungen ersetzen?",
+    "replaceBody": "Ein neuer Entwurf ersetzt den aktuellen Titel, die Zusammenfassung und die Beschreibung.",
+    "replace": "Ersetzen",
+    "files": "Dateien aus der Unterhaltung",
+    "audience": "Alle, die {{project}} öffnen können, können dieses Ticket lesen.",
+    "audienceWithFiles": "Alle, die {{project}} öffnen können, können dieses Ticket und die angehakten Dateien lesen.",
+    "projectRequired": "Wählen Sie ein Projekt für das Ticket.",
+    "chip": "Ticket: {{title}}",
+    "open": "Öffnen",
+    "hidden_one": "{{count}} Ticket, das Sie nicht öffnen können",
+    "hidden_other": "{{count}} Tickets, die Sie nicht öffnen können",
+    "hidden": "{{count}} Tickets, die Sie nicht öffnen können"
   }
 }

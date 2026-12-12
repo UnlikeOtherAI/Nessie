@@ -3,13 +3,16 @@ import { useTranslation } from 'react-i18next'
 import type { CommsEndpoint, CommsOverviewTeamMember } from '@nessie/schemas'
 import type { CommsTeam } from '../../../facades/comms/teams'
 import { FilterChipList } from './FilterChipList'
-import { COMMS_INBOX_ALL_STATES, type CommsInboxCriteria, type CommsInboxCriterion } from './inbox-criteria'
+import { COMMS_INBOX_ALL_STATES, type CommsInboxCriteria, type CommsInboxCriterion } from '../../../facades/comms/inbox-criteria'
 
 type ChipSources = {
   /** The filtered contact's name, read off the rows it narrowed the queue to. */
   contactLabel?: string
   endpoints: CommsEndpoint[]
   members: CommsOverviewTeamMember[]
+  /** The filtered lifecycle stage's name, as the team's CRM lists it. */
+  stageLabel?: string | undefined
+  lifecycleLabel?: string | undefined
   teams: CommsTeam[]
 }
 
@@ -49,7 +52,13 @@ export const CommsInboxChips = ({ criteria, onRemove, sources }: {
     chips.push({ key: 'contact', label: sources.contactLabel
       ? t('chips.contact', { name: sources.contactLabel }) : t('chips.contactUnknown') })
   }
+  if (criteria.stage) {
+    chips.push({ key: 'stage', label: sources.stageLabel
+      ? t('chips.stage', { name: sources.stageLabel }) : t('chips.stageUnknown') })
+  }
   if (criteria.search) chips.push({ key: 'search', label: t('chips.search', { query: criteria.search }) })
+  if (criteria.lifecycle) chips.push({ key: 'lifecycle', label: sources.lifecycleLabel
+    ? t('chips.stage', { name: sources.lifecycleLabel }) : t('chips.stageUnknown') })
   return (
     <FilterChipList
       chips={chips}

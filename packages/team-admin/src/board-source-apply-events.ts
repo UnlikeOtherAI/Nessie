@@ -40,7 +40,10 @@ export const recordInboundItemEvents = async (
     /** Null when the sync just created the ticket. */
     previous: InboundTaskState | null
     next: InboundTaskState
-    remoteStateId: string
+    remoteStateId: string | null
+    providerCreatedAt?: string
+    fromColumnId?: string | null
+    toColumnId?: string | null
   },
 ): Promise<void> => {
   const authorship = sourceEventAuthorship(input.source.id)
@@ -62,6 +65,7 @@ export const recordInboundItemEvents = async (
     // provider's change: it is recorded where it landed, and starts nothing.
     const placement = await placementOf(next)
     await record('created', {
+      ...(input.providerCreatedAt ? { providerCreatedAt: input.providerCreatedAt } : {}),
       assigneeUserId: next.assigneeUserId,
       boardId: placement?.boardId ?? null,
       columnId: placement?.columnId ?? null,
@@ -81,8 +85,9 @@ export const recordInboundItemEvents = async (
   await recordColumnEntered(tx, {
     taskId: input.taskId,
     scope,
-    fromColumnId: (await placementOf(previous))?.columnId ?? null,
-    toColumnId: (await placementOf(next))?.columnId ?? null,
+    fromColumnId: input.fromColumnId !== undefined
+      ? input.fromColumnId : (await placementOf(previous))?.columnId ?? null,
+    toColumnId: input.toColumnId !== undefined ? input.toColumnId : (await placementOf(next))?.columnId ?? null,
     authorship,
   })
   if (

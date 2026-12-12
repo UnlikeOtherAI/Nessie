@@ -23,3 +23,27 @@ test('agents are offered the complete workflow authoring lifecycle', () => {
   const type = trigger?.parameters.properties?.['type'] as { enum?: unknown[] } | undefined
   assert.deepEqual(type?.enum, ['manual', 'scheduled', 'interval', 'webhook', 'event'])
 })
+
+test('an agent is told how to write a classifier and the steps on its paths', () => {
+  const definitions = new Map(BUILTIN_TOOL_DEFINITIONS.map((definition) => [definition.id, definition]))
+
+  for (const id of ['workflow_create', 'workflow_update']) {
+    const graph = definitions.get(id)?.parameters.properties?.['graph'] as {
+      properties: { steps: { items: { properties: Record<string, {
+        description?: string
+        enum?: string[]
+        properties?: Record<string, unknown>
+        required?: string[]
+      }> } } }
+    }
+    const step = graph.properties.steps.items.properties
+
+    assert.ok(step['type']?.enum?.includes('classify'), `${id} offers the classify step`)
+    // Each answer type and what it needs, in the one place the model reads it.
+    for (const term of ['classify', 'choice', 'yes_no', 'score', 'options', 'levels', 'bands', 'stopOutcomes']) {
+      assert.ok(step['input']?.description?.includes(term), `${id} input describes ${term}`)
+    }
+    assert.deepEqual(Object.keys(step['branch']?.properties ?? {}), ['step', 'outcome'])
+    assert.deepEqual(step['branch']?.required, ['step', 'outcome'])
+  }
+})

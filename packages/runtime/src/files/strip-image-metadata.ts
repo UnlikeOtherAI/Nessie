@@ -1,8 +1,18 @@
 import { Readable } from 'node:stream'
 
 import sharp from 'sharp'
-
 import { type GeneratedThumbnail, renderImageThumbnail } from './thumbnail.js'
+
+/** Read the display dimensions from the stored raster header. */
+export const readRasterDimensions = async (bytes: Buffer): Promise<{ width: number; height: number } | null> => {
+  try {
+    const { autoOrient, pageHeight } = await sharp(bytes).metadata()
+    return autoOrient.width && autoOrient.height
+      ? { width: autoOrient.width, height: pageHeight ?? autoOrient.height } : null
+  } catch {
+    return null
+  }
+}
 
 /**
  * Privacy stripping for uploaded images, applied at the FileService store
@@ -46,7 +56,9 @@ export type PreparedImageUpload = {
   thumbnail?: GeneratedThumbnail | null
 }
 
-export const prepareImageUpload = async (body: Readable): Promise<PreparedImageUpload> => {
+export const prepareImageUpload = async (
+  body: Readable, mode: 'upload' | 'stored-copy' = 'upload',
+): Promise<PreparedImageUpload> => {
   // Buffer until EOF or the threshold. Pull via a manual iterator (never
   // `break` a for-await, which would destroy the source stream) so that on
   // oversize the buffered head can be replayed ahead of the still-open rest
@@ -80,6 +92,11 @@ export const prepareImageUpload = async (body: Readable): Promise<PreparedImageU
   }
 
   const original = Buffer.concat(chunks)
+  // A FileService copy already has canonical stored bytes. Derive its new preview without lossily
+  // re-encoding the original again; all ordinary uploads still take the privacy strip below.
+  if (mode === 'stored-copy') return {
+    body: Readable.from(original), width: null, height: null, thumbnail: await renderImageThumbnail(original),
+  }
   try {
     const format = (await sharp(original).metadata()).format
     const pipeline = sharp(original, { animated: true })
@@ -102,3 +119,9 @@ export const prepareImageUpload = async (body: Readable): Promise<PreparedImageU
     return { body: Readable.from(original), width: null, height: null }
   }
 }
+
+/** Decode bounded receipt pixels before private OCR or vision egress. Malformed photos never pass through. */
+export const renderReceiptScanJpeg = (bytes: Buffer): Promise<Buffer> =>
+  sharp(bytes, { limitInputPixels: 25_000_000 }).rotate()
+    .resize({ width: 3072, height: 3072, fit: 'inside', withoutEnlargement: true })
+    .flatten({ background: 'white' }).jpeg({ quality: 90 }).toBuffer()

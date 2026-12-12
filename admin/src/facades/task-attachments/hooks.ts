@@ -1,5 +1,7 @@
+import { AttachmentRecordSchema } from '@nessie/schemas'
 import { useCallback } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import {
   MESSAGE_UPLOAD_MAX_BYTES,
   type RemoveTaskAttachmentBody,
@@ -131,6 +133,7 @@ export const useStartTaskUpload = () => {
         file,
         onProgress: options.onProgress,
         path: '/api/v1/knowledge/uploads',
+        schema: AttachmentRecordSchema,
         token,
       })
       const taskId = options.taskId
@@ -152,7 +155,7 @@ export const useStartTaskUpload = () => {
 
 /**
  * The `MarkdownEditor`'s `onUploadImage` for a ticket: upload, link in edit
- * mode, and answer the id the editor writes as `![alt](/api/v1/knowledge/attachments/<id>)`.
+ * mode, and answer the id the editor writes as `![alt](/api/attachments/<id>)`.
  */
 export const useTaskImageUpload = (taskId?: string) => {
   const start = useStartTaskUpload()

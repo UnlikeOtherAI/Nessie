@@ -1,9 +1,13 @@
+import { resolveGranterViewers, disclosureGranterSourceKey, type DisclosureOriginalAuthority } from './disclosure-granters.js'
 import {
+  requiresDirectKnowledgeAccess,
   viewerSatisfiesBasis,
   type BasisScopeRow,
   type DisclosureViewer,
 } from './disclosure-predicate.js'
+import type { LiveEntitlements } from './uoa-live-entitlements.js'
 import type { UoaSessionIdentity } from '@nessie/schemas'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 import {
   resolveDisclosureViewer,
   type DisclosureAccessPrisma,
@@ -20,13 +24,26 @@ const liveGrantFilter = (now: Date) => ({
   OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
 })
 
-type MessageGrantRow = { grantedByUserId: string; messageId: string }
+type MessageGrantRow = { id?: string; grantActorContext?: unknown; grantedByUserId: string; messageId: string | null }
 export type DisclosureSource = {
   sourceAuthorUserId: string | null
   sourceChannelId: string
 }
 
+/**
+ * The private conversations a message was built from, as the channel scopes
+ * a person must hold to share it: whoever wrote in them, a person who can read
+ * them may share what came out of them
+ * (docs/standards/disclosure-boundaries/requester-authority.md).
+ */
+export const disclosureLineageScopes = (
+  sources: readonly Pick<DisclosureSource, 'sourceChannelId'>[],
+): BasisScopeRow[] => [...new Set(sources.map((source) => source.sourceChannelId))]
+  .map((scopeId) => ({ scopeType: 'channel', scopeId }))
+
 type ScopeGrantRow = {
+  id?: string
+  grantActorContext?: unknown
   agentId: string
   destinationChannelId?: string
   grantedByUserId: string
@@ -71,7 +88,7 @@ const fetchGrantRows = async (
             ] },
           ],
         },
-        select: { grantedByUserId: true, messageId: true },
+        select: { id: true, grantActorContext: true, grantedByUserId: true, messageId: true },
       })
       : Promise.resolve([]),
     input.agentIds.length > 0
@@ -85,7 +102,7 @@ const fetchGrantRows = async (
           ...liveGrantFilter(now),
         },
         select: {
-          agentId: true,
+          id: true, grantActorContext: true, agentId: true,
           destinationChannelId: true,
           grantedByUserId: true,
           sourceScopeId: true,
@@ -123,31 +140,14 @@ const readableGrantAudienceChannelIds = async (
   return [...input.viewerChannelIds, ...destinations.map((destination) => destination.id)]
 }
 
-/**
- * A grant is only as good as its granter's current access, so each granter is
- * re-resolved here — once per distinct granter rather than once per grant row,
- * which is what makes a page of restricted messages cost a bounded number of
- * queries instead of one resolution per row.
- */
-const resolveGranterViewers = async (
-  prisma: DisclosureAccessPrisma,
-  organizationId: string,
-  granterIds: readonly string[],
-): Promise<Map<string, DisclosureViewer>> => {
-  const distinct = [...new Set(granterIds)]
-  const resolved = await Promise.all(
-    distinct.map(async (userId) =>
-      [userId, await resolveDisclosureViewer(prisma, organizationId, userId, {
-        allowStoredUoaIdentity: true,
-      })] as const),
-  )
-  return new Map(resolved)
-}
-
 /** Rules that decide whether an old grant may lift this particular basis. */
 type GrantPolicy = {
-  /** A private-lineage message grant must have been made by this one author. */
-  messageGrantAuthorId?: string
+  /**
+   * The private conversations the message was built from. A message grant
+   * lifts it only while its granter can read each of them as well as the
+   * basis, whoever wrote in them; absent, there are none.
+   */
+  lineage?: readonly BasisScopeRow[]
   messageGrantsAllowed: boolean
   /** Standing grants must never publish private lineage. */
   scopeGrantsAllowed: boolean
@@ -177,25 +177,26 @@ const resolveGrantPolicies = async (
   for (const subject of subjects) {
     const sources = subject.disclosureSources ?? []
     const sourceChannelIds = new Set(sources.map((source) => source.sourceChannelId))
-    // A source record must account for every non-public channel scope. A
-    // partial legacy backfill is not consent for the private source it missed.
-    const hasUnattributedNonPublicChannel = subject.basis.some((scope) =>
-      scope.scopeType === 'channel'
-      && !sourceChannelIds.has(scope.scopeId)
-      && !publicChannelIds.has(scope.scopeId))
+    // Private spaces require direct access. A general grant also cannot cover
+    // a non-public channel missing from the message's recorded sources.
+    const requiresDirectAccess = subject.basis.some((scope) => requiresDirectKnowledgeAccess(scope)
+      || (scope.scopeType === 'channel' && !sourceChannelIds.has(scope.scopeId)
+        && !publicChannelIds.has(scope.scopeId)))
     if (sources.length > 0) {
-      const authorIds = new Set(sources.map((source) => source.sourceAuthorUserId))
-      const soleAuthor = authorIds.size === 1 && !authorIds.has(null)
+      // A granter who can read every conversation the message came from lifts
+      // it, whoever wrote there; an unknown author needs nothing more than
+      // that. Who may read them is decided at read time, so a granter who
+      // leaves one stops lifting it.
       policies.set(subject.messageId, {
-        ...(soleAuthor ? { messageGrantAuthorId: [...authorIds][0] ?? undefined } : {}),
-        messageGrantsAllowed: soleAuthor && !hasUnattributedNonPublicChannel,
+        lineage: disclosureLineageScopes(sources),
+        messageGrantsAllowed: !requiresDirectAccess,
         scopeGrantsAllowed: false,
       })
       continue
     }
     // A legacy basis with no source author is safe to grant only when every
     // channel it names is demonstrably public. Missing/renamed rows fail closed.
-    policies.set(subject.messageId, hasUnattributedNonPublicChannel
+    policies.set(subject.messageId, requiresDirectAccess
       ? { messageGrantsAllowed: false, scopeGrantsAllowed: false }
       : { messageGrantsAllowed: true, scopeGrantsAllowed: true })
   }
@@ -212,22 +213,18 @@ const grantedKeysForBasis = (input: {
 }): Set<string> => {
   const granted = new Set<string>()
   for (const grant of input.messageGrants) {
-    const granter = input.granterViewers.get(grant.grantedByUserId)
+    const granter = input.granterViewers.get(disclosureGranterSourceKey(grant))
     if (
       input.policy.messageGrantsAllowed
-      && (
-        input.policy.messageGrantAuthorId === undefined
-        || grant.grantedByUserId === input.policy.messageGrantAuthorId
-      )
       && granter
-      && viewerSatisfiesBasis(input.basis, granter)
+      && viewerSatisfiesBasis([...input.basis, ...(input.policy.lineage ?? [])], granter)
     ) {
       for (const scope of input.basis) granted.add(scopeKey(scope))
     }
   }
   if (!input.policy.scopeGrantsAllowed) return granted
   for (const grant of input.scopeGrants) {
-    const granter = input.granterViewers.get(grant.grantedByUserId)
+    const granter = input.granterViewers.get(disclosureGranterSourceKey(grant))
     if (
       granter
       && viewerSatisfiesBasis(
@@ -264,7 +261,7 @@ export type DisclosureGrantSubject = {
  */
 export const resolveGrantedScopeKeysForMessages = async (
   prisma: DisclosureAccessPrisma,
-  input: {
+  input: DisclosureOriginalAuthority & {
     channelId: string
     messages: readonly DisclosureGrantSubject[]
     organizationId: string
@@ -300,10 +297,12 @@ export const resolveGrantedScopeKeysForMessages = async (
   const granterViewers = await resolveGranterViewers(
     prisma,
     input.organizationId,
+    input.channelId,
     [
-      ...messageGrants.map((grant) => grant.grantedByUserId),
-      ...scopeGrants.map((grant) => grant.grantedByUserId),
+      ...messageGrants,
+      ...scopeGrants,
     ],
+    restricted.flatMap((message) => message.basis), input,
   )
 
   for (const message of restricted) {
@@ -327,7 +326,8 @@ export const resolveGrantedScopeKeysForMessages = async (
 /**
  * The messages shared into one room, and who shared each: a live message grant
  * whose audience is that channel, whose granter still reads everything the
- * message was built from, under the same author rule as every read. A shared
+ * message was built from, every private conversation behind it included, as
+ * on every read. A shared
  * post is the room's to read, so an agent in that room reads it — and builds
  * on it — as the room does (docs/standards/disclosure-boundaries.md → "A post
  * shared into a room is the room's"). A share to one person is not a share to
@@ -335,7 +335,7 @@ export const resolveGrantedScopeKeysForMessages = async (
  */
 export const resolveRoomSharedMessages = async (
   prisma: DisclosureAccessPrisma,
-  input: {
+  input: DisclosureOriginalAuthority & {
     channelId: string
     messages: readonly DisclosureGrantSubject[]
     organizationId: string
@@ -353,12 +353,13 @@ export const resolveRoomSharedMessages = async (
       organizationId: input.organizationId,
       ...liveGrantFilter(now),
     },
-    select: { grantedByUserId: true, messageId: true },
+    select: { id: true, grantActorContext: true, grantedByUserId: true, messageId: true },
   })
   if (grants.length === 0) return shared
   const [policies, granterViewers] = await Promise.all([
     resolveGrantPolicies(prisma, input.organizationId, restricted),
-    resolveGranterViewers(prisma, input.organizationId, grants.map((grant) => grant.grantedByUserId)),
+    resolveGranterViewers(prisma, input.organizationId, input.channelId,
+      grants, restricted.flatMap((message) => message.basis), input),
   ])
   for (const message of restricted) {
     const policy = policies.get(message.messageId)
@@ -386,7 +387,7 @@ export const resolveRoomSharedMessages = async (
  */
 export const resolveGrantedDisclosureScopeKeys = async (
   prisma: DisclosureAccessPrisma,
-  input: {
+  input: DisclosureOriginalAuthority & {
     agentId: string | null
     basis: readonly BasisScopeRow[]
     channelId: string
@@ -430,10 +431,12 @@ export const resolveGrantedDisclosureScopeKeys = async (
   const granterViewers = await resolveGranterViewers(
     prisma,
     input.organizationId,
+    input.channelId,
     [
-      ...messageGrants.map((grant) => grant.grantedByUserId),
-      ...scopeGrants.map((grant) => grant.grantedByUserId),
+      ...messageGrants,
+      ...scopeGrants,
     ],
+    input.basis, input,
   )
   return grantedKeysForBasis({
     basis: input.basis,
@@ -447,7 +450,7 @@ export const resolveGrantedDisclosureScopeKeys = async (
 /** Revalidates whether a user may see a message's restricted reply at send time. */
 export const canUserReadDisclosureBasis = async (
   prisma: DisclosureAccessPrisma,
-  input: {
+  input: DisclosureOriginalAuthority & {
     agentId: string | null
     basis: readonly BasisScopeRow[]
     channelId: string
@@ -458,12 +461,21 @@ export const canUserReadDisclosureBasis = async (
     organizationId: string
     /** Only queue delivery may revalidate its stored, scoped product link. */
     allowStoredUoaIdentity?: boolean
+    /** Fresh server-resolved reader proof; never a client or model assertion. */
+    liveEntitlements?: LiveEntitlements
     uoaIdentity?: UoaSessionIdentity
     userId: string
   },
 ): Promise<boolean> => {
+  // The reader is judged in the team of the room the reply is in.
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+    requiredScopes: input.basis, sourceActor: input.sourceActor,
     allowStoredUoaIdentity: input.allowStoredUoaIdentity,
+    liveEntitlements: input.liveEntitlements,
+    teamId: await resolveChannelOwningTeamId(prisma, {
+      channelId: input.channelId,
+      organizationId: input.organizationId,
+    }),
     uoaIdentity: input.uoaIdentity,
   })
   if (viewer.kind !== 'user') return false
@@ -479,7 +491,8 @@ export const canUserReadDisclosureBasis = async (
     viewerChannelIds: viewer.scopes
       .filter((scope) => scope.scopeType === 'channel')
       .map((scope) => scope.scopeId),
-    viewerUserId: viewer.userId,
+    viewerUserId: viewer.userId, sourceActor: input.sourceActor,
+    humanAuthorityAdmission: input.humanAuthorityAdmission,
   })
   return viewerSatisfiesBasis(input.basis, viewer, granted)
 }

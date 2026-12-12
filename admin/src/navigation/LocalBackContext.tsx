@@ -31,7 +31,7 @@ export const LocalBackProvider = ({ children }: { children: ReactNode }) => {
   )
 }
 
-const useLocalBackRegistry = (): LocalBackRegistry | null =>
+export const useLocalBackRegistry = (): LocalBackRegistry | null =>
   useContext(LocalBackRegistryContext)
 
 const emptySubscribe = () => () => undefined
@@ -85,6 +85,8 @@ export const useLocalBack = (options: UseLocalBackOptions): void => {
 // columns derive their precedence from their depth via columnBackPriority —
 // a pushed column carries it onto the stage its viewport registers for it.
 export const LOCAL_BACK_PRIORITY = {
+  // Beneath everything a surface Advanced opened can itself have open.
+  agentAdvancedSurface: 5,
   knowledgeFolder: 11,
   knowledgeDocument: 12,
   knowledgeEditor: 14,

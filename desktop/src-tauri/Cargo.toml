@@ -13,16 +13,26 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 # Direct downloads use Tauri's signed updater. Store and development builds do
 # not enable this feature, leaving the relevant store responsible for updates.
 direct-updater = ["dep:tauri-plugin-updater"]
+# The Mac App Store build. It tells the hosted admin it is an App Store app,
+# which then shows no purchases (App Store guideline 3.1.1).
+app-store = []
 
 [build-dependencies]
 tauri-build = { version = "2.6.2", features = [] }
 
+[profile.release]
+debug = 1
+
 [dependencies]
+nessie-dictation = { path = "../../native/dictation", features = ["capture"] }
+tauri-plugin-global-shortcut = "=2.3.2"
+arboard = { version = "3.6", default-features = false }
+sentry = "=0.49.5"
 base64 = "0.22"
-ed25519-dalek = { version = "2.2.0", features = ["rand_core"] }
+ed25519-dalek = { version = "3.0.0", features = ["rand_core"] }
 keyring = "4.2.0"
 libc = "0.2"
-rand_core = { version = "0.6", features = ["getrandom"] }
+getrandom = { version = "0.4", features = ["sys_rng"] }
 # The Windows release-provenance decision, shared with the executor service and
 # tray so all three binaries answer "is this a pinned release?" the same way.
 nessie-windows-provenance = { path = "../../executor/windows-provenance" }
@@ -32,21 +42,26 @@ sha2 = "0.10"
 # image-png decodes the bundled overlay-badge dot that Windows shows over the
 # taskbar button; every other desktop platform reports unread counts through
 # the window badge API instead.
-tauri = { version = "2.11.2", features = ["image-png"] }
+tauri = { version = "=2.13.0", features = ["image-png"] }
 tauri-plugin-deep-link = "2.4.9"
 tauri-plugin-dialog = "2.7.2"
 tauri-plugin-notification = "2.3.3"
 tauri-plugin-opener = "2.5.4"
-tauri-plugin-updater = { version = "2.11.0", optional = true }
-# Only the Win32 surface the executor companion still reaches for directly: the
-# process handle that answers whether a prior daemon is still tearing down.
+tauri-plugin-updater = { version = "2.14.1", optional = true }
+# Win32 process handles for the executor companion and native window icons.
 # Authenticode verification lives in nessie-windows-provenance, which owns the
 # WinTrust features that go with it.
 [target."cfg(windows)".dependencies]
 windows-sys = { version = "0.61.2", features = [
   "Win32_Foundation",
+  "Win32_Graphics_Gdi",
   "Win32_Security_Cryptography",
+  "Win32_System_LibraryLoader",
+  "Win32_System_JobObjects",
+  "Win32_Security",
   "Win32_System_Threading",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
 ] }
 
 # The deep-link feature hands a second launch's argv URL to the running

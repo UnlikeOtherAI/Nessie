@@ -1,14 +1,15 @@
+import { hasEmailBodyMedia } from './email-body-media.js'
 import { createHash, randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 import {
   buildOutboundMime,
   normalizeOutboundAddress,
-  sendFromMailbox,
-  SmtpError,
+  type OutboundAttachment,
+  type OutboundInlineImage,
 } from '@nessie/agent-mail'
 import { canonicalDraftFingerprintInput } from '@nessie/comms-google'
-import type { ConnectedMailboxSendInput } from '@nessie/schemas'
+import type { ConnectedMailboxSendInput, SignatureInlineImage } from '@nessie/schemas'
 
 import {
   ConnectedMailError,
@@ -18,15 +19,41 @@ import {
 } from './connected-mail.js'
 import {
   MailboxCredentialMissingError,
-  mailboxDialOptions,
   mailboxEndpointsFor,
   type MailboxConnectionRow,
 } from './mailbox-connection-endpoints.js'
 import { markMailboxNeedsReauthorization } from './mailbox-connection-access.js'
-import { mailboxConnectionTestFailure } from './mailbox-connections.js'
+import { isPrivateMailboxOwnershipCurrent } from './private-mailbox-transfer.js'
+import { signOutgoingMail } from './email-signature.js'
+import { loadSignatureInlineImages } from './email-signature-inline-images.js'
+import { holdMailboxSend } from './mailbox-held-sends.js'
+import { requireCommsDispatchClaim, type MailboxSendActionInput } from './mailbox-send-claim.js'
+import { transmitClaimedMailboxSend } from './mailbox-send-transport.js'
+import { signRichMail } from './rich-mail-body.js'
 
-const mailboxSendFingerprint = (input: ConnectedMailboxSendInput): string =>
-  createHash('sha256').update(canonicalDraftFingerprintInput(input)).digest('hex')
+export type { MailboxSendActionInput } from './mailbox-send-claim.js'
+
+/** The words, and — only when there are any — each attached file's name, type and bytes. */
+export const mailboxSendFingerprint = (
+  input: Pick<ConnectedMailboxSendInput, 'to' | 'cc' | 'bcc' | 'subject' | 'body' | 'inReplyTo'>,
+  attachments: readonly OutboundAttachment[] = [],
+  html?: string,
+  inlineImages: readonly SignatureInlineImage[] = [],
+  listUnsubscribe?: { url: string },
+): string => {
+  const hash = createHash('sha256').update(canonicalDraftFingerprintInput(input))
+  // Only a signed send has an HTML part, so an unsigned send keeps its old fingerprint.
+  if (html !== undefined) hash.update(`\0html\0${html}`)
+  // Likewise only a marketing email has a one-click unsubscribe header.
+  if (listUnsubscribe) hash.update(`\0unsubscribe\0${listUnsubscribe.url}`)
+  // The HTML names each picture by cid; the attachment behind it is immutable, so its bytes need no hash.
+  if (inlineImages.length) hash.update(`\0inline\0${JSON.stringify(inlineImages)}`)
+  for (const attachment of attachments) {
+    hash.update(`\0${attachment.filename}\0${attachment.contentType}\0`)
+      .update(createHash('sha256').update(attachment.content).digest('hex'))
+  }
+  return hash.digest('hex')
+}
 
 const normalizeMailboxRecipients = (values: string[] | undefined): string[] | undefined => {
   if (!values) return undefined
@@ -50,23 +77,23 @@ const preflightMailboxMime = (
   connection: MailboxConnectionRow,
   mail: ConnectedMailboxSendInput,
   messageId: string,
+  html?: string,
+  inlineImages: OutboundInlineImage[] = [],
+  listUnsubscribe?: { url: string },
 ): void => {
   try {
     buildOutboundMime({
       bcc: mail.bcc, cc: mail.cc, fromAddress: connection.address,
       inReplyTo: mail.inReplyTo, messageId,
       references: mail.inReplyTo ? [mail.inReplyTo] : undefined,
-      subject: mail.subject, text: mail.body, to: mail.to,
+      subject: mail.subject, text: mail.body, to: mail.to, ...(html !== undefined ? { html } : {}),
+      ...(inlineImages.length ? { inlineImages } : {}),
+      ...(listUnsubscribe ? { listUnsubscribe } : {}),
     })
   } catch {
     throw new ConnectedMailError('INVALID_RECIPIENT')
   }
 }
-
-const isDeterministicPreDataRejection = (error: unknown): boolean =>
-  error instanceof SmtpError
-  && !error.deliveryMayHaveStarted
-  && (error.kind === 'recipient' || (error.code !== null && error.code >= 500))
 
 /** Abandoned SMTP claims are ambiguous, and must never become sendable again. */
 export const MAILBOX_SEND_STALE_CLAIM_WINDOW_MS = 2 * 60 * 1000
@@ -87,103 +114,20 @@ export const resolveStaleMailboxSendDispatches = async (
   for (const candidate of candidates) {
     const result = await prisma.mailboxSendAction.updateMany({
       where: { id: candidate.id, state: 'dispatching', claimedAt: { lt: staleAt } },
-      data: { state: 'delivery_unknown', claimedAt: null },
+      data: { state: 'delivery_unknown', claimedAt: null, heldCiphertext: null },
     })
     if (result.count === 1) settled.push(candidate)
   }
   return settled
 }
 
-export type MailboxSendActionInput = {
-  clientRequestId: string
-  connection: MailboxConnectionRow
-  organizationId: string
-  ownerUserId: string
-  mail: ConnectedMailboxSendInput
-  /** Required when a shared mailbox has been enrolled as a Comms endpoint. */
-  commsDispatch?: {
-    conversationId: string
-    streamId: string
-    sendFenceRevision: number
-    /** Rechecks the requester's live UOA/team entitlement at dispatch. */
-    authorizeCurrentActor: () => Promise<boolean>
-  }
-}
-
 export type MailboxSendActionResult = {
   actionId: string
   messageId: string
-  status: 'dispatching' | 'sent'
-}
-
-const requireCommsDispatchClaim = async (
-  prisma: PrismaClient,
-  input: MailboxSendActionInput,
-  admitDispatch = false,
-): Promise<void> => {
-  const enrolled = await prisma.commsEndpoint.findUnique({
-    where: { mailboxConnectionId: input.connection.id },
-    select: { id: true },
-  })
-  if (!enrolled) {
-    if (input.commsDispatch) throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
-    return
-  }
-  const claim = input.commsDispatch
-  if (!claim) {
-    throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
-  }
-  if (!claim.authorizeCurrentActor || !await claim.authorizeCurrentActor()) {
-    throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
-  }
-  const admitted = await prisma.$transaction(async (tx) => {
-    // Grant changes and ingestion use this endpoint lock. Lock the rows used
-    // for the final decision so owner takeover and account disable serialize
-    // with admission, then update the durable stream claim in this transaction.
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${enrolled.id}))`
-    await tx.$queryRaw`SELECT id FROM comms_endpoints WHERE id = ${enrolled.id}::uuid FOR UPDATE`
-    await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${claim.conversationId}::uuid FOR UPDATE`
-    const [endpoint, stream, conversation, grant] = await Promise.all([
-      tx.commsEndpoint.findUnique({
-        where: { id: enrolled.id }, select: { status: true },
-      }),
-      tx.commsStream.findFirst({
-        where: {
-          id: claim.streamId,
-          endpointId: enrolled.id,
-          sendClaimId: input.clientRequestId,
-          sendClaimFenceRevision: claim.sendFenceRevision,
-          conversations: { some: { conversationId: claim.conversationId } },
-        },
-        select: { id: true },
-      }),
-      tx.commsConversation.findFirst({
-        where: {
-          id: claim.conversationId,
-          organizationId: input.organizationId,
-          sendFenceRevision: claim.sendFenceRevision,
-          assignedUserId: input.ownerUserId,
-        },
-        select: { id: true },
-      }),
-      tx.commsEndpointGrant.findUnique({
-        where: { endpointId_userId: {
-          endpointId: enrolled.id, userId: input.ownerUserId,
-        } },
-        select: { role: true },
-      }),
-    ])
-    if (endpoint?.status !== 'active' || !stream || !conversation || !grant) return false
-    if (admitDispatch) {
-      await tx.commsStream.update({
-        where: { id: stream.id }, data: { sendClaimedAt: new Date() },
-      })
-    }
-    return true
-  })
-  if (!admitted) {
-    throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
-  }
+  /** `held` and `cancelled` occur only for a send that asked for an Undo window. */
+  status: 'dispatching' | 'sent' | 'held' | 'cancelled'
+  sendAfter?: Date
+  replayed?: boolean
 }
 
 export const dispatchMailboxSendAction = async (
@@ -191,13 +135,18 @@ export const dispatchMailboxSendAction = async (
   input: MailboxSendActionInput,
   deps: ConnectedMailDeps,
 ): Promise<MailboxSendActionResult> => {
+  if (!await isPrivateMailboxOwnershipCurrent(prisma, input.connection)) throw new ConnectedMailError('NOT_FOUND')
   await requireCommsDispatchClaim(prisma, input)
   const mail = prepareMailboxSend(input.mail)
-  const fingerprint = mailboxSendFingerprint(mail)
+  const fingerprint = mailboxSendFingerprint(mail, input.attachments, input.html, input.inlineImages,
+    input.listUnsubscribe)
   const id = randomUUID()
   const domain = input.connection.address.split('@')[1]?.toLowerCase() ?? 'localhost'
   const messageId = `nessie-${id}@${domain}`
-  preflightMailboxMime(input.connection, mail, messageId)
+  // Read before anything is claimed: a picture that cannot be read refuses the send while it is still `ready`.
+  const inlineImages = await loadSignatureInlineImages(deps.files, { organizationId: input.organizationId,
+    html: input.html, images: input.inlineImages, db: prisma })
+  preflightMailboxMime(input.connection, mail, messageId, input.html, inlineImages, input.listUnsubscribe)
   const action = await prisma.mailboxSendAction.upsert({
     where: {
       connectionId_clientRequestId: {
@@ -207,21 +156,46 @@ export const dispatchMailboxSendAction = async (
     create: {
       id, organizationId: input.organizationId, ownerUserId: input.ownerUserId,
       connectionId: input.connection.id, clientRequestId: input.clientRequestId,
+      sourceRevision: input.connection.ownerUserId ? input.connection.ownershipRevision : null,
       contentFingerprint: fingerprint, messageId,
     },
     update: {},
   })
   if (action.ownerUserId !== input.ownerUserId) throw new ConnectedMailError('NOT_FOUND')
-  if (action.contentFingerprint !== fingerprint || action.state === 'delivery_unknown') {
+  if (action.state === 'delivery_unknown') {
+    throw new ConnectedMailError('DELIVERY_UNKNOWN', action.id)
+  }
+  if (action.contentFingerprint !== fingerprint) {
+    if (action.state === 'sent' || action.state === 'cancelled' || action.state === 'held') {
+      throw new ConnectedMailError('STALE_CURSOR', action.id)
+    }
     throw new ConnectedMailError('DELIVERY_UNKNOWN', action.id)
   }
   if (action.state === 'dispatching') {
     // An overlapping request sees the live claim, not a stale process. It
     // must neither dial SMTP again nor convert a potentially successful send
     // to unknown; the two-minute sweep owns that terminal transition.
-    return { status: 'dispatching', actionId: action.id, messageId: action.messageId }
+    return { status: 'dispatching', actionId: action.id, messageId: action.messageId, replayed: true }
   }
-  if (action.state === 'sent') return { status: 'sent', actionId: action.id, messageId: action.messageId }
+  if (action.state === 'sent') {
+    return { status: 'sent', actionId: action.id, messageId: action.messageId, replayed: true }
+  }
+  // A replay of a held or undone send never becomes a second one.
+  if (action.state === 'cancelled') {
+    return { status: 'cancelled', actionId: action.id, messageId: action.messageId, replayed: true }
+  }
+  if (action.state === 'held') {
+    return { status: 'held', actionId: action.id, messageId: action.messageId, replayed: true,
+      ...(action.sendAfter ? { sendAfter: action.sendAfter } : {}) }
+  }
+  if (action.sourceRevision !== null && action.sourceRevision !== input.connection.ownershipRevision) {
+    throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
+  }
+  if (input.holdMs && input.holdMs > 0 && !input.commsDispatch && !input.retainAcceptance && !deps.authorizeDispatch) {
+    const sendAfter = await holdMailboxSend(prisma, { ...input, mail, inlineImages, actionId: action.id,
+      holdMs: input.holdMs }, deps)
+    return { status: 'held', actionId: action.id, messageId: action.messageId, sendAfter }
+  }
   const claimedAt = new Date()
   const claimed = await prisma.mailboxSendAction.updateMany({
     where: { id: action.id, state: 'ready' }, data: { state: 'dispatching', claimedAt },
@@ -235,7 +209,7 @@ export const dispatchMailboxSendAction = async (
       await prisma.mailboxSendAction.updateMany({
         where: { id: action.id, state: 'dispatching' }, data: { state: 'ready', claimedAt: null },
       })
-      await markMailboxNeedsReauthorization(prisma, input.connection.id)
+      await markMailboxNeedsReauthorization(prisma, input.connection.id, input.connection)
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
     }
     throw error
@@ -243,7 +217,15 @@ export const dispatchMailboxSendAction = async (
   // The durable stream claim is the send boundary. A takeover or a newly
   // arrived message may advance the fence while credentials are resolving.
   try {
-    await requireCommsDispatchClaim(prisma, input, true)
+    await requireCommsDispatchClaim(prisma, input, action.messageId)
+    if (input.connection.ownerUserId) await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${input.connection.id}::uuid FOR UPDATE`
+      const current = await tx.mailboxConnection.findFirst({ where: {
+        id: input.connection.id, organizationId: input.organizationId, teamId: null, status: 'active',
+        ownerUserId: input.ownerUserId, ownershipRevision: input.connection.ownershipRevision,
+      }, select: { id: true } })
+      if (!current) throw new ConnectedMailError('NOT_FOUND')
+    })
   } catch (error) {
     await prisma.mailboxSendAction.updateMany({
       where: { id: action.id, state: 'dispatching' },
@@ -251,52 +233,12 @@ export const dispatchMailboxSendAction = async (
     })
     throw error
   }
-  try {
-    await (deps.sendMailbox ?? sendFromMailbox)(endpoints, {
-      bcc: mail.bcc, cc: mail.cc, inReplyTo: mail.inReplyTo, messageId: action.messageId,
-      references: mail.inReplyTo ? [mail.inReplyTo] : undefined,
-      subject: mail.subject, text: mail.body, to: mail.to,
-    }, mailboxDialOptions())
-  } catch (error) {
-    if (error instanceof MailboxCredentialMissingError || mailboxConnectionTestFailure(error) === 'credential_rejected') {
-      await prisma.mailboxSendAction.updateMany({
-        where: { id: action.id, state: 'dispatching' }, data: { state: 'ready', claimedAt: null },
-      })
-      await markMailboxNeedsReauthorization(prisma, input.connection.id)
-      throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
-    }
-    if (isDeterministicPreDataRejection(error)) {
-      await prisma.mailboxSendAction.updateMany({
-        where: { id: action.id, state: 'dispatching' }, data: { state: 'ready', claimedAt: null },
-      })
-      throw new ConnectedMailError('DELIVERY_REJECTED', action.id)
-    }
-    if (error instanceof SmtpError && !error.deliveryMayHaveStarted) {
-      await prisma.mailboxSendAction.updateMany({
-        where: { id: action.id, state: 'dispatching' }, data: { state: 'ready', claimedAt: null },
-      })
-      throw new ConnectedMailError('PROVIDER_FAILED', action.id)
-    }
-    const settled = await prisma.mailboxSendAction.updateMany({
-      where: { id: action.id, state: 'dispatching' }, data: { state: 'delivery_unknown', claimedAt: null },
-    })
-    throw new ConnectedMailError('DELIVERY_UNKNOWN', action.id, settled.count === 1)
-  }
-  try {
-    const settled = await prisma.mailboxSendAction.updateMany({
-      // A stale sweep may have made an in-flight provider call terminally
-      // unknown. Its terminal decision must never be overwritten by a late
-      // transport completion.
-      where: { id: action.id, state: 'dispatching', claimedAt },
-      data: { state: 'sent', sentAt: new Date(), claimedAt: null },
-    })
-    if (settled.count !== 1) throw new Error('mailbox send claim was terminalized')
-  } catch {
-    const settled = await prisma.mailboxSendAction.updateMany({
-      where: { id: action.id, state: 'dispatching' }, data: { state: 'delivery_unknown', claimedAt: null },
-    })
-    throw new ConnectedMailError('DELIVERY_UNKNOWN', action.id, settled.count === 1)
-  }
+  await transmitClaimedMailboxSend(prisma, {
+    action, claimedAt, connection: input.connection, endpoints, mail, html: input.html, inlineImages,
+    attachments: input.attachments, listUnsubscribe: input.listUnsubscribe,
+    autoSubmitted: input.automaticReply === true || input.commsDispatch?.author?.kind === 'agent',
+    retainAcceptance: input.retainAcceptance,
+  }, deps)
   return { status: 'sent', actionId: action.id, messageId: action.messageId }
 }
 
@@ -305,7 +247,7 @@ export const readMailboxSendAction = async (
   actor: Actor,
   connectionId: string,
   actionId: string,
-): Promise<{ id: string; state: 'ready' | 'dispatching' | 'sent' | 'delivery_unknown' }> => {
+): Promise<{ id: string; state: 'ready' | 'held' | 'dispatching' | 'sent' | 'delivery_unknown' | 'cancelled' }> => {
   await mailboxForActor(prisma, actor, connectionId)
   const action = await prisma.mailboxSendAction.findFirst({
     where: { connectionId, id: actionId, organizationId: actor.organizationId, ownerUserId: actor.userId },
@@ -322,11 +264,26 @@ export const sendConnectedMailboxMail = async (
   input: ConnectedMailboxSendInput,
   deps: ConnectedMailDeps,
   commsDispatch?: MailboxSendActionInput['commsDispatch'],
+  attachments?: readonly OutboundAttachment[],
+  prepareBodyMedia?: () => Promise<void>,
 ): Promise<MailboxSendActionResult> => {
   const connection = await mailboxForActor(prisma, actor, accountId)
+  const rich = input.format === 'rich'
+  if (!rich && prepareBodyMedia && hasEmailBodyMedia(input.body) && !await prisma.mailboxSendAction.findUnique({
+    where: { connectionId_clientRequestId: { connectionId: connection.id, clientRequestId: input.idempotencyKey } },
+    select: { id: true },
+  })) await prepareBodyMedia()
+  // A person's send: the mailbox's signature switch, or this email's own choice.
+  const signature = { organizationId: actor.organizationId, kind: 'mailbox' as const,
+    mailboxId: connection.id, address: connection.address, teamId: actor.teamId,
+    author: { kind: 'person' as const, userId: actor.userId, include: input.includeSignature }, body: input.body }
+  const signed = rich
+    ? await signRichMail(prisma, { ...signature, inlinePictures: true })
+    : await signOutgoingMail(prisma, { ...signature, documentLinks: deps.emailDocumentLinks,
+      mediaAuthority: deps.emailMediaAuthority ?? 'refuse' })
   return dispatchMailboxSendAction(prisma, {
-    clientRequestId: input.idempotencyKey, connection, mail: input,
-    organizationId: actor.organizationId, ownerUserId: actor.userId,
-    commsDispatch,
+    clientRequestId: input.idempotencyKey, connection, mail: { ...input, body: signed.text }, html: signed.html,
+    inlineImages: signed.inlineImages, organizationId: actor.organizationId, ownerUserId: actor.userId,
+    commsDispatch, attachments, holdMs: input.holdMs, holdActor: actor,
   }, deps)
 }

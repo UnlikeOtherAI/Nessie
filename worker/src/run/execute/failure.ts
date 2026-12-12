@@ -1,3 +1,7 @@
+import { publishClientsQuestionDelivery } from '../../control/clients-question-delivery.js'
+import { readAgentMessageNotice } from '@nessie/schemas'
+import { subscriptionReplacementCard, postSubscriptionReplacementCard } from './subscription-replacement-card.js'
+import { resolveRunSubscriptionBinding } from './subscription-binding.js'
 import type { Prisma } from '@prisma/client'
 import { DEEP_WATER_DELIVERY_PURPOSE, parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
 import { markDelegationStepFinished, markRunPlanFinished } from '../plans.js'
@@ -6,11 +10,14 @@ import { updateRunStatus, updateTaskStatus, setAgentStatus, applyRunReplyBookkee
 import { maybeContinueParentWorkflow } from './parent-workflow.js'
 import { publishAgentStatus, publishMessageCreated, publishRunUpdated, publishTaskUpdated } from './realtime.js'
 import { drainPendingThreadMessagesBestEffort } from '../thread-serialization.js'
-import { classifyError, userMessageForFailureReason, type FailoverReason } from '../error-classification.js'
+import { classifyError, failureNoticeKeyForReason, type FailoverReason } from '../error-classification.js'
+import { LocalInferenceDispatchError } from './local-inference-dispatch.js'
+import { WorkIdleError } from '../work-idle.js'
 import { isInteractiveRun } from './continuation.js'
 import { noteSubscriptionFailure } from './subscription-health.js'
 import { tellRequesterDeepWaterWakeFailed } from '../../control/deepwater-wake-failure.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
+import { hasInvestigation } from './investigation-receipts.js'
 import { createAgentMessage } from './agent-message.js'
 import { enqueueInteractiveReplyPush } from './reply-push.js'
 
@@ -68,19 +75,25 @@ export const handleRunExecutionFailure = async (
     terminalMessageMetadata?: Record<string, unknown>
   },
 ): Promise<void> => {
-  const messageText =
+  const selectedEvidence = hasInvestigation(context)
+  const messageText = selectedEvidence ? 'The investigation did not complete.' :
     input.error instanceof Error ? input.error.message : 'Run execution failed unexpectedly'
   const failureReason = classifyError(input.error)
+  let terminalMessageMetadata = failureReason === 'credits_exhausted'
+    ? { ...input.terminalMessageMetadata, orchestrationNotice: {
+      kind: 'credits_exhausted', triggerMessageId: payload.messageId,
+    } }
+    : input.terminalMessageMetadata
 
   // A run that failed on its owner's personal subscription should degrade the
   // subscription's visible health, so a repeatedly broken provider/model choice
   // is visible on Your settings › Connected accounts › AI plans instead of only in the worker log.
-  await noteSubscriptionFailure(deps, context, { error: input.error, messageText })
+  const modelRefused = await noteSubscriptionFailure(deps, context, { error: input.error, messageText })
 
   // Every run failure is logged, not only the unattended ones.
   //
   // The interactive path posts "the assistant service encountered an
-  // unexpected error […] ask a team owner to check the worker logs" — and then
+  // unexpected error […] ask a team owner or admin to check the worker logs" — and then
   // wrote nothing to the worker log, because the only console line here sat in
   // the `SkipTerminalMessage` branch that an interactive run never reaches. The
   // two records it does leave are both database-only with no read route: the
@@ -102,10 +115,31 @@ export const handleRunExecutionFailure = async (
   const fallbackMessageId = `run-error:${context.run.id}`
   let terminalMessageId = fallbackMessageId
   let terminalContent =
-    input.terminalMessage ?? userMessageForFailureReason(failureReason, {
-      model: context.agent.model ?? undefined,
-      provider: context.agent.provider ?? undefined,
-    })
+    (selectedEvidence ? undefined : input.terminalMessage) ?? (input.error instanceof LocalInferenceDispatchError
+      ? input.error.notice : failureNoticeKeyForReason(failureReason))
+  if (!input.terminalMessage || selectedEvidence) {
+    terminalMessageMetadata = { ...terminalMessageMetadata, agentFailureNotice: {
+      key: terminalContent,
+      ...(['provider_rejected', 'image_rejected'].includes(failureReason) ? {
+        ...(context.agent.provider ? { provider: context.agent.provider } : {}),
+        ...(context.agent.model ? { model: context.agent.model } : {}),
+      } : {}),
+      // "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minutes."
+      ...(!selectedEvidence && input.error instanceof WorkIdleError
+        ? { agent: context.agent.name, subject: input.error.subject, minutes: input.error.minutes } : {}),
+      ...(!selectedEvidence && input.error instanceof LocalInferenceDispatchError ? input.error.noticeDetail : {}),
+    } }
+  }
+  // A repaired service must have a doorway back to the original request.
+  // Reuse the authorized restart path; never change its provider or funding
+  // lane here, and never replay unattended or goal-owned work from a chat card.
+  if (isInteractiveRun(payload) && !context.run.goalOwnerId && (
+    failureReason === 'provider_connection_unavailable' || failureReason === 'billing_configuration'
+    || failureReason === 'billing'
+  )) {
+    terminalMessageMetadata = { ...terminalMessageMetadata,
+      runRestart: { restartable: true, runId: context.run.id } }
+  }
   let terminalCreatedAt = new Date().toISOString()
   let replyPushMessage: {
     content: string
@@ -140,13 +174,22 @@ export const handleRunExecutionFailure = async (
   try {
     if (!announceFailure) throw new SkipTerminalMessage('nobody was waiting')
     if (deepWaterTold) throw new SkipTerminalMessage('DeepWater told its requester instead')
+    const lane = modelRefused ? await resolveRunSubscriptionBinding(deps, context) : null
+    const replacement = lane?.kind === 'unavailable'
+      ? await subscriptionReplacementCard(deps, payload, context, lane.replacement) : undefined
+    if (replacement) {
+      replyPushMessage = await postSubscriptionReplacementCard(deps, context, replacement)
+      terminalMessageId = replyPushMessage.id
+      terminalContent = replyPushMessage.content
+      terminalMessageMetadata = undefined
+    } else {
     const errorMessage = await createAgentMessage(deps.prisma, context, {
       agentId: context.agent.id,
       content: terminalContent,
       role: 'assistant',
       threadId: context.run.threadId,
-      ...(input.terminalMessageMetadata
-        ? { metadata: input.terminalMessageMetadata as Prisma.InputJsonValue }
+      ...(terminalMessageMetadata
+        ? { metadata: terminalMessageMetadata as Prisma.InputJsonValue }
         : {}),
       ...(context.replyRootMessageId
         ? { rootMessageId: context.replyRootMessageId }
@@ -163,16 +206,19 @@ export const handleRunExecutionFailure = async (
     )
 
     await publishMessageCreated(deps.realtimeTransport, context, {
-      content: errorMessage.content,
+      content: readAgentMessageNotice(terminalMessageMetadata) ? '' : errorMessage.content,
       messageId: errorMessage.id,
       role: errorMessage.role,
       ...(reply ? { reply } : {}),
     })
     replyPushMessage = {
-      content: errorMessage.content,
-      contentVisibility: errorMessage.basis.length > 0 ? 'generic' : 'full',
+      content: readAgentMessageNotice(terminalMessageMetadata) ? '' : errorMessage.content,
+      contentVisibility: readAgentMessageNotice(terminalMessageMetadata) || errorMessage.basis.length > 0
+        ? 'generic' : 'full',
       id: errorMessage.id,
     }
+    }
+
   } catch (streamError) {
     if (streamError instanceof SkipTerminalMessage) {
       console.warn(
@@ -188,6 +234,7 @@ export const handleRunExecutionFailure = async (
       await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
         agentId: parseAgentId(context.agent.id),
         content: terminalContent,
+        ...(terminalMessageMetadata ? { metadata: terminalMessageMetadata } : {}),
         createdAt: terminalCreatedAt,
         messageId: terminalMessageId,
         ...(context.replyRootMessageId
@@ -255,6 +302,9 @@ export const handleRunExecutionFailure = async (
       taskId: context.task.id,
     },
   })
+
+  await publishClientsQuestionDelivery(deps.prisma, deps.realtimeTransport, context.run.id)
+    .catch(() => console.warn('[worker] question delivery notice could not be published'))
 
   // The failed run releases the (agent, thread) slot: pended messages are
   // delivered as one batched follow-up run (see thread-serialization.ts).

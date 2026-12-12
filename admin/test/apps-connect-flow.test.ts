@@ -8,6 +8,7 @@ import {
 import {
   CONNECT_AUTHORIZATION_TIMEOUT_MS,
   CONNECT_STILL_WAITING_MS,
+  authorizationLinkIsFresh,
   connectMarkerKey,
   connectReducer,
   connectShowsSlowProviderNote,
@@ -21,11 +22,6 @@ import {
   type ConnectEvent,
   type ConnectState,
 } from '../src/facades/apps/connect-flow.js'
-import {
-  authPopupFeatures,
-  createWindowAuthLauncher,
-  type ExternalAuthWindow,
-} from '../src/facades/apps/external-auth-launcher.js'
 
 /**
  * The connect flow's hard cases are all timing cases — a window closed before
@@ -357,9 +353,17 @@ test('an unreachable server is the listing, never the named company', () => {
   assert.match(fallback.message, /^Acme Docs didn’t accept the sign-in\./)
 })
 
+test('a provider access denial is distinct from a connection outage', () => {
+  const presentation = connectErrorPresentation('SERVER_ACCESS_DENIED', { appName: 'Linear' })
+  assert.match(presentation.message, /refused access/)
+  assert.match(presentation.message, /permissions/)
+  assert.doesNotMatch(presentation.message, /reach|saved/)
+})
+
 test('every code has a sentence with a next action and a tone', () => {
   const codes = [
-    'AUTH_CANCELLED', 'AUTH_EXPIRED', 'AUTH_FAILED', 'SERVER_UNREACHABLE', 'SERVER_INVALID',
+    'AUTH_CANCELLED', 'AUTH_EXPIRED', 'AUTH_FAILED', 'SERVER_UNREACHABLE',
+    'SERVER_ACCESS_DENIED', 'SERVER_INVALID',
     'MCP_INITIALIZATION_FAILED', 'CAPABILITY_DISCOVERY_FAILED', 'OAUTH_DISCOVERY_FAILED',
     'CLIENT_APPROVAL_REQUIRED', 'CLIENT_REGISTRATION_FAILED', 'CONNECTION_FAILED',
   ] as const
@@ -399,6 +403,14 @@ test('a marker older than a live sign-in is discarded, not resumed', () => {
   assert.equal(parseConnectMarker(raw, now - 1), null)
 })
 
+test('a closed-window link cannot reopen expired or clock-invalid OAuth state', () => {
+  const startedAt = 1_700_000_000_000
+  assert.equal(authorizationLinkIsFresh(startedAt, startedAt + 5_000), true)
+  assert.equal(authorizationLinkIsFresh(startedAt, startedAt + CONNECT_AUTHORIZATION_TIMEOUT_MS), false)
+  assert.equal(authorizationLinkIsFresh(startedAt, startedAt - 1), false)
+  assert.equal(authorizationLinkIsFresh(0, startedAt), false)
+})
+
 test('a corrupt or hostile marker never survives to be opened', () => {
   const now = 1_700_000_000_000
   assert.equal(parseConnectMarker(null, now), null)
@@ -412,72 +424,28 @@ test('a corrupt or hostile marker never survives to be opened', () => {
   assert.equal(parseConnectMarker(injected, now)?.authorizationUrl, null)
 })
 
-// ─── The sign-in window ─────────────────────────────────────────────────────
-
-const host = (overrides: Partial<{
-  opened: ExternalAuthWindow | null
-  outerHeight: number
-  outerWidth: number
-  screenX: number
-  screenY: number
-}> = {}) => {
-  const calls: { features: string; target: string; url: string }[] = []
-  const opened = 'opened' in overrides ? overrides.opened ?? null : { closed: false, close: () => {}, focus: () => {} }
-  return {
-    calls,
-    host: {
-      open: (url: string, target: string, features: string) => {
-        calls.push({ features, target, url })
-        return opened
-      },
-      outerHeight: overrides.outerHeight ?? 1000,
-      outerWidth: overrides.outerWidth ?? 1400,
-      screenX: overrides.screenX ?? 0,
-      screenY: overrides.screenY ?? 0,
-    },
-    opened,
-  }
-}
-
-test('the sign-in window is centred on the window the person is looking at', () => {
-  // A second monitor sits at x=1440; centring on the screen would open there.
-  const features = authPopupFeatures({
-    outerHeight: 1000,
-    outerWidth: 1400,
-    screenX: 1440,
-    screenY: 100,
-  })
-  assert.match(features, /width=600/)
-  assert.match(features, /height=760/)
-  assert.match(features, /left=1840/)
-  assert.match(features, /top=220/)
+test('an app that needs the person\'s own client waits for it, with the address to register', () => {
+  assert.deepEqual(
+    parseAppConnectResponse({ connectionId: 'conn-1', status: 'needs_client',
+      redirectUri: 'https://api.nessie.works/api/mcp/oauth/callback' }),
+    { connectionId: 'conn-1', redirectUri: 'https://api.nessie.works/api/mcp/oauth/callback', serviceAccount: false,
+      status: 'needs_client' },
+  )
+  // An address that is not http(s) is never offered to copy.
+  assert.deepEqual(
+    parseAppConnectResponse({ connectionId: 'conn-1', status: 'needs_client', redirectUri: 'javascript:alert(1)' }),
+    { connectionId: 'conn-1', redirectUri: null, serviceAccount: false, status: 'needs_client' },
+  )
+  // A service account has no redirect URI and says so.
+  assert.deepEqual(parseAppConnectResponse({ connectionId: 'conn-1', status: 'needs_client', serviceAccount: true }),
+    { connectionId: 'conn-1', redirectUri: null, serviceAccount: true, status: 'needs_client' })
+  const waiting = run([{ type: 'start' }, { type: 'server_result',
+    result: { connectionId: 'conn-1', redirectUri: 'https://api.nessie.works/cb', serviceAccount: false,
+      status: 'needs_client' } }])
+  assert.equal(waiting.phase, 'needs_client')
+  assert.equal(waiting.redirectUri, 'https://api.nessie.works/cb')
+  assert.deepEqual(connectSteps(waiting, 'ServiceNow'), [])
+  // Saving the client starts the sign-in like any other step.
+  assert.equal(run([{ type: 'start' }, authorize()], waiting).phase, 'awaiting_authorization')
 })
 
-test('a window smaller than the popup still opens on screen', () => {
-  const features = authPopupFeatures({
-    outerHeight: 400,
-    outerWidth: 400,
-    screenX: 0,
-    screenY: 0,
-  })
-  assert.match(features, /left=0/)
-  assert.match(features, /top=0/)
-})
-
-test('opening yields a handle that reports closure; a blocked open yields null', () => {
-  const popup = { closed: false, close: () => { popup.closed = true }, focus: () => {} }
-  const opener = host({ opened: popup })
-  const handle = createWindowAuthLauncher(opener.host).open('https://idp.example/authorize')
-  assert.ok(handle)
-  assert.equal(opener.calls[0]?.url, 'https://idp.example/authorize')
-  assert.equal(opener.calls[0]?.target, 'nessie-connect')
-  // Never `noopener`: it would return null and cut the callback's opener.
-  assert.doesNotMatch(opener.calls[0]?.features ?? '', /noopener/)
-
-  assert.equal(handle.isClosed(), false)
-  handle.close()
-  assert.equal(handle.isClosed(), true)
-
-  const blocked = createWindowAuthLauncher(host({ opened: null }).host)
-  assert.equal(blocked.open('https://idp.example/authorize'), null)
-})

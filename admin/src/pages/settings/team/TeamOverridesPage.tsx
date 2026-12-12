@@ -1,18 +1,28 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { resolveBrowserHomepage } from '@nessie/schemas'
+import {
+  DOCUMENT_PUBLIC_LINKS_SETTING_KEY, resolveBrowserHomepage, TIME_ZONE_SETTING_KEY, timeZoneInForce,
+} from '@nessie/schemas'
+import { documentPublicLinkPolicyKeys } from '../../../components/features/knowledge/DocumentPublicLinkSettings'
 
+import {
+  portraitStyleInForce,
+  portraitStyleName,
+} from '../../../components/features/agent-portraits/portrait-styles'
 import { localInferenceEnablementState } from '../../../components/features/local-inference/local-inference-enablement-state'
 import {
   teamInheritanceChips,
   type InheritanceChip,
 } from '../../../components/features/settings/setting-inheritance'
+import { Notice } from '../../../components/primitives/Notice'
 import { Pill } from '../../../components/primitives/Pill'
+import { SkeletonBlock } from '../../../components/primitives/Skeleton'
 import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { Row, RowList } from '../../../components/shared/RowList'
 import { SettingsPanel, type SettingsTabHostProps } from '../../../components/shared/SettingsPanel'
-import { useIsOrganizationAdmin, useIsOwner } from '../../../facades/auth/hooks'
-import { useModelTierSettings } from '../../../facades/inference-models/model-tiers'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
+import { residencyName } from '../../../components/features/model-tiers/tier-copy'
+import { useModelResidency, type ModelResidencySettings } from '../../../facades/inference-models/tiers'
 import { useMailboxConnections } from '../../../facades/mailbox-connections/hooks'
 import { useOrganizationAdministration } from '../../../facades/organization/hooks'
 import { useSecrets } from '../../../facades/secrets/hooks'
@@ -23,18 +33,36 @@ import {
   type SettingScope,
 } from '../../../facades/settings/hooks'
 import type { TeamRecord } from '../../../lib/api-client'
+import { timeZoneLabel } from '../../../lib/time-zones'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import {
-  connectionScopeOptions,
-  keyScopeOptions,
-  modelScopeOptions,
+  connectionsDoorway,
+  documentSharingDoorway,
+  keysDoorway,
+  modelsDoorway,
   ownComputersDoorway,
-  teamDoorway,
-  type ScopeDoorway,
-  type ScopeViewer,
-} from '../../admin/scope-entitlements'
+  portraitsDoorway,
+  timeZoneDoorway,
+  type SettingDoorway,
+} from './team-setting-doorways'
+
+/** Where the team runs and who decided: it follows the organisation, chose for itself, or is required to. */
+const residencyRowValue = (
+  settings: ModelResidencySettings | null,
+  t: (key: string, options?: Record<string, unknown>) => string,
+  tiersT: (key: string) => string,
+): string => {
+  if (!settings?.team) return residencyName(settings?.organisation.value ?? 'global', tiersT)
+  const residency = residencyName(settings.team.effective, tiersT)
+  const source = settings.team.source === 'organisation_required' ? 'required'
+    : settings.team.source === 'team' ? 'chosen' : 'follows'
+  return t(`team.overrides.residency.${source}`, { residency })
+}
 
 const BROWSER_KEYS = [SETTING_KEYS.browserConnection, SETTING_KEYS.browserHomepage]
 const POLICY_KEYS = [SETTING_KEYS.localInferenceEnabled]
+const PORTRAIT_KEYS = [SETTING_KEYS.agentAvatarStyle]
+const TIME_ZONE_KEYS = [TIME_ZONE_SETTING_KEY]
 
 /**
  * One setting as it stands for this team. The value and the chips sit under
@@ -44,15 +72,15 @@ const POLICY_KEYS = [SETTING_KEYS.localInferenceEnabled]
  */
 const Setting = ({ chips = [], target, title, value }: {
   chips?: readonly InheritanceChip[]
-  target: ScopeDoorway
+  target: SettingDoorway
   title: string
-  value: string
+  value: ReactNode
 }) => (
   <Row
     {...('href' in target ? { href: target.href } : { className: 'opacity-60', disabled: true })}
     title={title}
   >
-    <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">{value}</span>
+    <div className="mt-0.5 text-xs text-[color:var(--tx3)]">{value}</div>
     {chips.length > 0 ? (
       <span className="mt-1.5 flex flex-wrap gap-1">
         {chips.map((chip) => (
@@ -77,7 +105,9 @@ const once = (
   query: { isError: boolean; isLoading: boolean },
   sentence: () => string,
   t: (key: string) => string,
-): string => query.isLoading ? t('common.loading') : query.isError ? t('team.overrides.loadFailed') : sentence()
+): ReactNode => query.isLoading
+  ? <div aria-label={t('common.loading')} role="status"><SkeletonBlock className="h-3 w-32" /></div>
+  : query.isError ? t('team.overrides.loadFailed') : sentence()
 
 const browserAccountSentence = (lockedAt: SettingScope | null, t: (key: string) => string): string =>
   lockedAt === 'organization'
@@ -89,32 +119,62 @@ const browserAccountSentence = (lockedAt: SettingScope | null, t: (key: string) 
 /**
  * What this team sets over the organisation, read, not edited: each value in
  * force here, where it comes from and who locked it, and a row that opens the
- * page owning the setting with this team already chosen. The team page never
- * re-implements a setting (docs/plans/2026-09-26-admin-ux-overhaul.md §6.8).
+ * page owning the setting. The team page never re-implements a setting.
+ *
+ * It is drawn for the team the person is working in. Those pages show that
+ * team's values and no other's, so another team's tab says to switch to it
+ * rather than summarising settings its rows could not open.
  */
 export const TeamOverridesPage = ({ host, team }: { host?: SettingsTabHostProps; team: TeamRecord }) => {
+  const { me } = useAuthSession()
+  return me?.context.teamId === team.id
+    ? <WorkingTeamOverrides host={host} team={team} />
+    : <OtherTeamOverrides host={host} team={team} />
+}
+
+const OtherTeamOverrides = ({ host, team }: { host?: SettingsTabHostProps; team: TeamRecord }) => {
+  const { t } = useTranslation('settings')
+  return (
+    <SettingsPanel eyebrow={t('team.teams')} host={host} title={t('team.overrides.title')}>
+      <Notice data-testid="team-overrides-switch" tone="info">
+        {t('team.overrides.switchTeam', { team: team.name })}
+      </Notice>
+    </SettingsPanel>
+  )
+}
+
+const WorkingTeamOverrides = ({ host, team }: { host?: SettingsTabHostProps; team: TeamRecord }) => {
   const { t } = useTranslation('settings')
   const { t: tiersT } = useTranslation('modelTiers')
-  const viewer: ScopeViewer = { isOrganizationAdmin: useIsOrganizationAdmin(), isOwner: useIsOwner() }
-  const models = teamDoorway(modelScopeOptions(viewer, [team]), '/admin/models', team.id)
-  const connections = teamDoorway(connectionScopeOptions(viewer, [team]), '/admin/connections', team.id)
-  const keys = teamDoorway(keyScopeOptions(viewer, [team]), '/admin/keys', team.id)
+  const { t: documentsT } = useTranslation('knowledgeContent')
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const models = modelsDoorway(isOrganizationAdmin)
+  const connections = connectionsDoorway(isOrganizationAdmin)
+  const keys = keysDoorway(isOrganizationAdmin)
   // The own-computers policy is an administrator-authored key: its row is read,
   // and opens AI models, only with the organisation-administration standing.
-  const ownComputers = ownComputersDoorway(models, useOrganizationAdministration())
+  const administration = useOrganizationAdministration()
+  const ownComputers = ownComputersDoorway(models, administration)
+  const sharing = documentSharingDoorway(administration)
   const policyReadable = 'href' in ownComputers
-  // Read with the same standing that opens AI models at this team's scope.
-  const tiers = useModelTierSettings('team', team.id, 'href' in models)
-  const tiersValue = tiers.data?.resolved.value ?? null
-  const tiersOn = Boolean(tiersValue?.enabled && tiersValue.tiers.length > 0)
+  // Read with the same standing that opens AI models.
+  const residency = useModelResidency('team', team.id, 'href' in models)
   const browser = useScopedSettings('team', BROWSER_KEYS, team.id)
   const policy = useScopedSettings('team', policyReadable ? POLICY_KEYS : [], team.id)
+  const portraits = useScopedSettings('team', PORTRAIT_KEYS, team.id)
+  const timeZones = useScopedSettings('team', TIME_ZONE_KEYS, team.id)
+  const publicLinks = useScopedSettings('team', 'href' in sharing ? documentPublicLinkPolicyKeys : [], team.id)
   const mailboxes = useMailboxConnections()
-  const secrets = useSecrets(viewer.isOwner)
+  const secrets = useSecrets(isOrganizationAdmin)
 
   const policySetting = settingFor(policy.data, SETTING_KEYS.localInferenceEnabled)
   const connectionSetting = settingFor(browser.data, SETTING_KEYS.browserConnection)
   const homepageSetting = settingFor(browser.data, SETTING_KEYS.browserHomepage)
+  const portraitSetting = settingFor(portraits.data, SETTING_KEYS.agentAvatarStyle)
+  const sharingSetting = settingFor(publicLinks.data, DOCUMENT_PUBLIC_LINKS_SETTING_KEY)
+  const portraitStyle = portraitStyleInForce(portraitSetting)
+  const timeZoneSetting = settingFor(timeZones.data, TIME_ZONE_SETTING_KEY)
+  const timeZoneTarget = timeZoneDoorway(isOrganizationAdmin)
   const teamMailboxes = (mailboxes.data?.connections ?? [])
     .filter((row) => row.scope === 'team' && row.teamId === team.id)
   const ownKeys = (secrets.data ?? []).filter((secret) =>
@@ -129,29 +189,14 @@ export const TeamOverridesPage = ({ host, team }: { host?: SettingsTabHostProps;
       subtitle={t('team.overrides.description')}
       title={t('team.overrides.title')}
     >
-      <div className="grid gap-6">
+      <div className="settings-content-stack">
         <Group title={t('team.overrides.modelsGroup')}>
           <Setting
             target={models}
-            title={t('team.overrides.modelsTitle')}
-            value={t('team.overrides.modelsValue')}
-          />
-          <Setting
-            chips={tiers.data ? teamInheritanceChips({
-              canEdit: tiers.data.resolved.lockedAtScope !== 'organization',
-              key: 'inference.modelTiers',
-              lockedAtScope: tiers.data.resolved.lockedAtScope,
-              lockedHere: false,
-              setAtScope: tiers.data.resolved.setAtScope,
-              value: tiersValue,
-            }) : []}
-            target={models}
-            title={tiersT('overrides.title')}
+            title={t('team.overrides.residencyTitle')}
             value={'reason' in models
               ? models.reason
-              : once(tiers, () => tiersOn
-                ? tiersT('overrides.on', { count: tiersValue?.tiers.length ?? 0 })
-                : tiersT('overrides.off'), t)}
+              : once(residency, () => residencyRowValue(residency.data ?? null, t, tiersT), t)}
           />
           <Setting
             chips={policyReadable ? teamInheritanceChips(policySetting) : []}
@@ -162,6 +207,25 @@ export const TeamOverridesPage = ({ host, team }: { host?: SettingsTabHostProps;
               : once(policy, () => localInferenceEnablementState(policySetting).enabled
                 ? t('team.overrides.localComputersAllowed')
                 : t('team.overrides.localComputersDisabled'), t)}
+          />
+        </Group>
+
+        <Group title={t('team.overrides.agentsGroup')}>
+          <Setting
+            chips={teamInheritanceChips(portraitSetting)}
+            target={portraitsDoorway()}
+            title={t('team.overrides.portraitTitle')}
+            value={once(portraits, () => portraitStyle.preset === 'custom'
+              ? t('team.overrides.portraitCustom', { description: portraitStyle.custom })
+              : portraitStyleName(portraitStyle, t), t)}
+          />
+          <Setting
+            chips={teamInheritanceChips(timeZoneSetting)}
+            target={timeZoneTarget}
+            title={t('team.overrides.timeZoneTitle')}
+            value={'reason' in timeZoneTarget ? timeZoneTarget.reason : once(timeZones, () => timeZoneLabel(timeZoneInForce({
+              value: timeZoneSetting?.value ?? null, setAtScope: timeZoneSetting?.setAtScope ?? null,
+            }).timeZone), t)}
           />
         </Group>
 
@@ -186,6 +250,14 @@ export const TeamOverridesPage = ({ host, team }: { host?: SettingsTabHostProps;
               homepage: resolveBrowserHomepage(homepageSetting?.value ?? null),
             }), t)}
           />
+        </Group>
+
+        <Group title={documentsT('publicLinks.documents')}>
+          <Setting chips={teamInheritanceChips(sharingSetting)} target={sharing}
+            title={documentsT('publicLinks.documentSharing')}
+            value={'reason' in sharing ? sharing.reason : once(publicLinks, () => documentsT(
+              sharingSetting?.value === 'allowed' ? 'publicLinks.policyAllowed' : 'publicLinks.policyOff',
+            ), t)} />
         </Group>
 
         <Group title={t('team.overrides.keysGroup')}>

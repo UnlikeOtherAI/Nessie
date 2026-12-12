@@ -1,0 +1,238 @@
+{
+  "purpose": {
+    "title": "它的用途",
+    "text": "Nessie 中的软件工作在你连接的计算机上运行。你给予 CTO 角色的智能体可以在项目板上组织工单，接手分配的工作，并在它可使用的计算机上启动编码助手。从浏览器或手机打开已报告的会话，以跟进工作并处理你有权处理的请求。"
+  },
+  "where": {
+    "title": "在哪里找到它",
+    "items": [
+      "<strong>CTO 智能体：</strong>从<strong>智能体</strong>中打开它，或在它所属的项目频道中与它交谈。",
+      "<strong>工单工作流：</strong>打开项目的看板，然后选择<strong>配置 → 看板设置… → 借助项目经理设置</strong>。",
+      "<strong>开发中的工单：</strong>在主侧边栏打开 <strong>Dev</strong>。<strong>Work</strong>（工作）列出它们，每个工单页面列出它的编程会话。<dev>Dev</dev> 有说明。",
+      "<strong>自己启动一个编程会话：</strong>打开 <strong>Dev → Machines</strong>（机器），选择你的电脑并按 <strong>New session</strong>（新建会话）。此操作仅限连接该电脑的人。",
+      "<strong>谁可以使用某台电脑：</strong><strong>管理后台 › 电脑</strong> → 该电脑 → <strong>智能体</strong>和<strong>人员</strong>。项目会在<strong>设置 › 电脑</strong>下列出它的电脑。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "在工作应当运行的 Mac、PC 或 Linux 机器上安装 <strong>Nessie Computer</strong>，并将其连接到你的团队。<setup>设置指南</setup>会逐步介绍。",
+      "在该电脑上，以 Nessie Computer 运行所用的同一账户，安装并登录你希望智能体使用的编程助手——Claude Code、Codex 或任何其他命令行工具。在 macOS 和 Linux 上，终端会话还需要 tmux。",
+      "在该电脑上的 Nessie Computer 中，打开<strong>权限</strong>，并在<strong>文件夹</strong>下添加项目的文件夹。Claude Code、Codex 和 T3 Code 可以立即运行；其他任何程序都会先在电脑上询问你。",
+      "拥有一个用于该工作的带看板的项目。项目的任何成员都可以更改其看板设置。",
+      "配置编程会话时，如不想限制会话数量，可省略该设置。旧配置中已批准的会话数量会一直生效，直到你重新应用配置。编程的单轮不会因为时长或费用而被中止。"
+    ]
+  },
+  "repositories": {
+    "title": "使用 Git 仓库",
+    "checkout": "在 coding assistant 将运行的计算机上克隆仓库。在 Nessie Computer 中，打开 <strong>Access → Folders</strong>，并添加 checkout 或包含它的文件夹。如果任务涉及推送分支或打开 pull request，请检查计算机账户是否可以使用 Git remote，以及其 GitHub 账户是否具有所需的仓库访问权限。",
+    "issues": "要将 GitHub issues 带入 Nessie board，请在 <strong>Board settings… → Connected sources</strong> 下连接仓库。选择 <strong>Read only</strong> 以跟踪 issues，或 <strong>Read & write</strong> 以发送受支持的更改回去。<boardSources>Connect GitHub to a board</boardSources> 解释账户设置和权限。"
+  },
+  "cto": {
+    "title": "设置 CTO 智能体",
+    "intro": "CTO 是一个普通的 Nessie 智能体，由你创建并命名；Nessie 不会替你安装一个。用平实的语言交给它任务，它便会与你一起规划、编写工单并完成编码工作。",
+    "steps": [
+      "打开<strong>智能体</strong>，选择<strong>新建智能体</strong>，并向<strong>智能体设计师</strong>描述工作内容——例如：“一个 CTO，负责把我们的计划转化为网站看板上的工单，并在我们的构建用 Mac 上完成开发。”",
+      "将该智能体添加到项目频道，以便它可以阅读看板，并在那里与团队交流。",
+      "在电脑页面上打开<strong>智能体</strong>，启用 CTO。若还想让它暂停和恢复该电脑上的全部工作，打开它旁边的 <strong>May pause all work</strong>（可暂停全部工作）。更改立即保存。",
+      "在它的对话或项目频道中请它给出计划。它可以创建工单，编写其描述和清单，为其添加标签，并放入正确的列。"
+    ],
+    "operator": "若要让 CTO 也能为你设置项目、看板、列、标签和工单工作流，组织所有者或管理员可以授予它<strong>项目操作员</strong>权限——请询问智能体设计师或你的个人助理。之后，它将仅以与之交谈之人完全相同的权限行事，且仅限于它所在的项目频道中，绝不会按其自身计划或在工单工作中自行行动。它无法更改项目中的成员或谁可以使用某台电脑。"
+  },
+  "tickets": {
+    "title": "将工单发送到电脑",
+    "intro": "工单工作流会告诉智能体应处理哪些工单、如何处理，以及何时停止。项目经理会与你一起完成设置。",
+    "steps": [
+      "打开看板，然后选择<strong>配置 → 看板设置…</strong>，并按下<strong>借助项目经理设置</strong>。",
+      "告诉项目经理应当发生什么——例如：“当工单被指派给 CTO 时，在某台电脑上构建它，开启一个拉取请求，并将工单移至“审阅”。”它会设置该工作流，并向你复述一遍。",
+      "将工单指派给 CTO，或将其移入工作流接手的某一列。工作随即开始：该列会显示<strong>智能体工作流：CTO</strong>，工单上会显示智能体、其状态以及开始时间。",
+      "在 <strong>Dev → Work</strong> 中跟进工单。它的页面列出每个处理它的编程会话，以及它可以在哪里运行。"
+    ],
+    "rules": "新工作只有在有人指派工单或将其移入接手列时才会开始。智能体自己创建或移动的工单不会启动工作，因此 CTO 编写的计划会等待你来确认。将工单移入“完成”，或工作流所指定的最后一列，即结束工作。你也可以在智能体的页面上设置工作流：<strong>计划 → 自行添加触发器 → 工单变更</strong>。",
+    "computers": "要让工单在某一台机器上运行，请在 Dev 中该工单页面的 <strong>Where it runs</strong>（运行位置）下选择它，或在那里指定平台；<dev>Dev</dev> 有说明。在工单中或与 CTO 的对话中写明检出目录，并确认该机器的允许文件夹中包含它。智能体只在现在能接手的机器上开始工作。如果选定的机器离线或已满，工单会等它。",
+    "choice": "智能体会自行从电脑提供的编码智能体（Claude Code 或 Codex）中，选出最适合该工作的一个。如果其中一个已退出登录、失败或卡住，它会不经询问就切换到另一个。它还会从电脑所有者允许的模型和思考努力程度（thinking effort）中选择。此选择需要最新版 Nessie Computer；旧版本则使用电脑上设置的模型。",
+    "review": "拉取请求打开后，智能体可以启动第二个会话来审查它，最好使用另一个编码智能体或不同的模型。真正的审查发现会返回第一个会话。 将 GitHub 仓库连接到项目，并在拉取请求的说明中加入工单的准确链接。 代理授权将已审核的版本合并到 main。GitHub 确认合并后，代理决定何时将工单移至“已完成”并通知请求人。如果有人要求暂缓，或仍有未解决的审核意见，工单会留在审核阶段。 请在 AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>) 中指定审核者并发布。要暂缓交付，请在工单下评论“Hold merge”。 工单启用这些检查后，即使 AGENTS.md 发生更改，检查仍然有效。对于其他工单，请求者可以发表评论“Release merge hold”，解除自己设置的暂停。",
+    "missing": "如果智能体可以使用的电脑都不在线，或未经其所有者确认，或工单所在的电脑不提供编码会话，智能体会在工单中说明缺少什么，并在一小时内重试。"
+  },
+  "dev": {
+    "title": "找到一个 session 并查看其结果",
+    "intro": "在 <strong>Admin → Computers</strong> 中，打开 <strong>Computer sessions</strong> 以跨计算机查看，或选择一台计算机并打开其 <strong>Sessions</strong> 标签页。打开自己的 session 或与你共享的 session，阅读其 messages 和 reported tool results，或查看 terminal session 的实时屏幕。",
+    "first": "在 <strong>Dev</strong> 中，<strong>Work</strong> 列出智能体正在开发的工单；打开一个即可查看它的会话。没有工单就启动的会话在 Work 的 <strong>All coding sessions</strong>（全部编程会话）下，单台机器的会话在 <strong>Machines</strong> 中它的 <strong>Computer sessions</strong>（电脑会话）标签页上。<dev>Dev</dev> 介绍了每个页面。",
+    "grouping": "在 Dev 的菜单中，<strong>Needs you</strong>（需要你处理）列出等待你答复的工单。之后是你电脑上的编程会话；<strong>Working</strong> 显示正在运行或等待回应的会话。展开 <strong>Settled</strong> 可返回之前的会话。",
+    "sections": "使用 <strong>All</strong> 按 source 查看 reported sessions，或选择 <strong>Codex</strong> 或 <strong>Claude</strong> 来缩小列表。如果它出现，使用 <strong>Load more sessions</strong>。如果计算机尚未报告它们，较旧的 conversations 可能缺失。",
+    "rollout": "如果 <strong>T3</strong> 显示历史记录不可用，说明 Nessie 没有可在此显示的已授权 T3 历史。切换到 <strong>All</strong> 查看其他已报告的会话。",
+    "transcript": "在网页端或 iPhone 的 <strong>Dev</strong> 中打开一个 Nessie Computer 会话。更新后的电脑会实时显示消息、工具活动和文件更改。Nessie 会保留已报告的事件 30 天。连接电脑的人可以发送后续指令或中断当前轮次。获得共享权限的人可以阅读会话。T3 Code 会话在 Dev 中只读；请在 T3 Code 中回复。"
+  },
+  "start": {
+    "title": "自己启动 Codex 会话",
+    "intro": "你可以在自己连接的电脑上启动编程会话。你的 Personal Assistant 会向该电脑发送启动请求。",
+    "steps": [
+      "打开 <strong>Dev → Machines</strong>，选择包含该检出的机器。",
+      "按下页面顶部的<strong>新建会话</strong>。",
+      "如果电脑显示模型选项，请在新建会话窗口中选择模型和推理强度。可选项取决于当前登录的账户和访问设置。",
+      "选择一个<strong>文件夹</strong>——即你在 Nessie Computer 的<strong>权限</strong>中添加的文件夹——如果工作位于其更深的位置，再选择一个<strong>子文件夹</strong>，例如 <code>apps/web</code>。",
+      "在<strong>Codex 应当做什么？</strong>下描述任务，然后按下<strong>开始</strong>。",
+      "对话框会显示<strong>正在 … 上启动 Codex</strong>，然后打开该会话。与任何会话一样，你可以发送后续消息，按下<strong>中断</strong>以停止本轮，按下<strong>关闭</strong>以结束会话。"
+    ],
+    "assistant": "在 Personal Assistant 的 <strong>Settings → Model</strong> 下选择模型。如果模型在本地主机运行，请确认主机在线。启动对话框会在选定计算机上使用 Codex。如果启动需要批准，或 Nessie 无法确认 Codex 是否启动，请选择 <strong>Open the conversation</strong>，查看助手回复后再启动。",
+    "before": "在计算机的 <strong>Agents</strong> 下允许你的 Personal Assistant。如果 <strong>New session</strong> 不可用，请按照计算机页面上的消息操作。让离线计算机重新上线，在 Nessie Computer 中恢复暂停的计算机，或添加缺失的允许文件夹。如果启动请求未到达 Nessie 且对话框提供 <strong>Try again</strong>，请使用它重试同一请求。 如果电脑无法打开该文件夹，请修正子文件夹或选择其他文件夹，然后重新启动会话。"
+  },
+  "answer": {
+    "title": "回答会话提出的问题",
+    "intro": "编程助手在运行命令、更改文件、使用工具、需要回答或需要密钥之前，都会停下来询问。每个问题都是会话对话末尾的一张卡片。 电脑所有者启用 ticketQuestions 后，工单代理可以在自己的编程会话中回答技术问题。权限和机密信息请求仍由所有者处理。",
+    "steps": [
+      "打开标记为 <strong>Needs approval</strong>、<strong>Has a question</strong> 或 <strong>Asks for a secret</strong> 的会话。",
+      "阅读卡片：具体的命令和文件夹、通过<strong>查看更改</strong>查看的文件，或该问题本身。",
+      "按下助手提供的某个按钮。卡片会显示电脑何时接受了你的回答。",
+      "若要改为引导，请在消息框中输入并按下<strong>发送</strong>。在批准等待期间，按钮会显示为<strong>拒绝并发送</strong>：它会拒绝该请求，并将你的消息作为助手的下一条指令。"
+    ],
+    "headers": {
+      "asks": "何时请求",
+      "answer": "你可以"
+    },
+    "rows": [
+      {
+        "asks": "运行命令",
+        "answer": "<strong>批准</strong>、<strong>本次会话内批准</strong>、<strong>拒绝</strong>或<strong>停止本轮</strong>"
+      },
+      {
+        "asks": "更改文件",
+        "answer": "通过<strong>查看更改</strong>检查，然后像处理命令一样作答"
+      },
+      {
+        "asks": "使用工具",
+        "answer": "<strong>允许</strong>、<strong>本次会话内允许</strong>或<strong>拒绝</strong>"
+      },
+      {
+        "asks": "回答问题",
+        "answer": "选择或输入答案，使用<strong>上一个</strong>和<strong>下一个</strong>切换，然后<strong>提交</strong>"
+      },
+      {
+        "asks": "提供密钥，例如 API 密钥",
+        "answer": "将其粘贴到独立的字段中并保存。它会直接送到电脑，绝不会出现在对话中，Nessie 也不会保存它"
+      }
+    ],
+    "alerts": "当你身在别处时，你也会收到通知：当 Nessie 处于打开状态时，会显示一条带<strong>打开会话</strong>的提示；当你电脑上的某个会话等待你处理、完成本轮、失败或关闭时，你的通知铃中会出现一条记录。<strong>设置 › 通知 › 编程会话</strong>可以开启或关闭你设备上的推送通知。"
+  },
+  "words": {
+    "title": "各词语的含义",
+    "headers": {
+      "word": "屏幕上显示",
+      "meaning": "含义"
+    },
+    "rows": [
+      {
+        "word": "需要你处理",
+        "meaning": "会话正在等待你的回答或你的下一条消息。"
+      },
+      {
+        "word": "运行中",
+        "meaning": "正在启动或工作。无需任何操作。"
+      },
+      {
+        "word": "闲置",
+        "meaning": "一段已保存的对话，电脑无法得知其实时状态，通常是在 Nessie 之外启动的。"
+      },
+      {
+        "word": "已结束",
+        "meaning": "已中断、失败或已关闭。"
+      },
+      {
+        "word": "在 Codex 中等待批准",
+        "meaning": "该问题属于该电脑上程序自身的窗口。请在那里作答。"
+      },
+      {
+        "word": "在 Nessie 之外启动",
+        "meaning": "你或其他人直接在该电脑上启动了此会话。"
+      },
+      {
+        "word": "只读",
+        "meaning": "该会话与你共享。只有连接该电脑的人才能作答或发送输入。"
+      },
+      {
+        "word": "在电脑上已暂停",
+        "meaning": "其所有者在 Nessie Computer 中将其暂停。工作会等待，直到他们在那里将其恢复。"
+      },
+      {
+        "word": "已关闭",
+        "meaning": "已在 Nessie 中暂停。智能体在有人将其重新开启之前无法使用它。"
+      },
+      {
+        "word": "无响应",
+        "meaning": "电脑处于休眠状态，或 Nessie Computer 未在运行。回答会等待其重新连接。"
+      }
+    ]
+  },
+  "existing": {
+    "title": "电脑上已有的 Claude Code 和 Codex 会话",
+    "text": "当一台已连接的电脑报告你在那里启动的 Claude Code 或 Codex 对话时，在该电脑的 <strong>Sessions</strong> 下查找它。Nessie 会将其标记为 <strong>started outside Nessie</strong>。当电脑无法判断助手是否在工作时，它可能显示为 idle。",
+    "switch": "开关位于电脑上：在 Nessie Computer 中，选择<strong>权限 → 编程助手 → 允许智能体读取并向你的 Claude Code 和 Codex 对话发送消息</strong>。将其关闭不会停止这些对话的运行。",
+    "send": "向它们发送消息仍处于试验阶段：<strong>为 Codex 排队</strong>会将你的消息加入 Codex 队列，而<strong>发送给 Claude</strong>则会送达一个已设置为接收 Nessie 消息的 Claude Code 会话。Nessie 无法确认任何一方何时读取了消息。在此类程序中等待的请求，会在该程序中作答。"
+  },
+  "sharing": {
+    "title": "共享电脑",
+    "intro": "电脑最初只属于你一人。你可以在<strong>管理后台 › 电脑</strong>中的该电脑页面上共享，也可以在列表中该电脑旁边的<strong>权限</strong>菜单中共享。",
+    "steps": [
+      "在<strong>人员</strong>中，开启你团队中的<strong>所有人</strong>，或选择<strong>添加人员</strong>并为每个人分配<strong>可使用</strong>或<strong>管理员</strong>权限。",
+      "在<strong>项目</strong>下，选择<strong>添加项目</strong>，以允许该项目的成员为该项目的工作使用这台电脑。",
+      "在<strong>智能体</strong>中，开启每一个可以使用该电脑的智能体。"
+    ],
+    "who": "可以使用某台电脑的人，可以为了自己的工作启动该电脑上获准的任何智能体。<strong>管理员</strong>还可以管理其智能体、共享设置和生命周期。与团队或某个项目共享，也会让团队的管理员能够管理该电脑。使用某台电脑并不会打开其他人在该电脑上的对话。",
+    "drive": "如果会话头部提供 <strong>Share</strong>，打开它，输入查看者的邮箱并选择 <strong>Add viewer</strong>。查看者可以从 <strong>Computer sessions</strong> 或其链接打开该会话。查看者可以跟随输出和请求。控制该会话的人发送输入并回答请求。"
+  },
+  "pause": {
+    "title": "暂停或关闭电脑",
+    "headers": {
+      "action": "操作",
+      "where": "位置",
+      "effect": "作用"
+    },
+    "rows": [
+      {
+        "action": "<strong>暂停</strong> / <strong>恢复</strong>",
+        "where": "Nessie Computer，位于菜单栏或通知区域",
+        "effect": "智能体不会在这台电脑上启动任何新工作。已开始的工作会继续完成。Nessie 会显示<strong>在电脑上已暂停</strong>。你可以暂停一个团队，也可以暂停全部团队。"
+      },
+      {
+        "action": "<strong>Pause all work</strong>（暂停全部工作）/ <strong>Resume work</strong>（恢复工作）",
+        "where": "Nessie，<strong>Dev → Machines</strong> → 该电脑",
+        "effect": "正在运行的步骤立即停止，也不会开始任何新工作，持续一小时、到明天 08:00 或直到有人恢复。会话及其文件夹保留。Nessie 显示 <strong>All work paused</strong>（全部工作已暂停）。见 <dev>Dev</dev>。"
+      },
+      {
+        "action": "<strong>暂时关闭</strong> / <strong>开启</strong>",
+        "where": "Nessie，电脑的<strong>关闭或移除</strong>菜单",
+        "effect": "在重新开启之前，Nessie 不会向该电脑分配任何工作。"
+      },
+      {
+        "action": "<strong>断开连接</strong>或<strong>从 Nessie 中移除</strong>",
+        "where": "Nessie，同一菜单",
+        "effect": "永久结束连接。如需再次使用，请重新连接该电脑。"
+      }
+    ]
+  },
+  "good": {
+    "title": "值得了解的事项",
+    "items": [
+      "<strong>程序以你的身份运行。</strong>智能体启动的编程助手，会在电脑所有者的账户下运行，使用该账户的文件和登录状态。Nessie Computer 中的程序规则决定哪些程序可以启动；启动之后，它们能做什么，规则并不加以限制。",
+      "<strong>规则保存在电脑上。</strong>文件夹、程序、网站和本地应用都只在 Nessie Computer 中设置，别处均不设置。Nessie 决定团队中哪些人员和智能体可以使用该电脑。",
+      "<strong>终端只供观看，不能输入。</strong>普通的命令窗口会在 Nessie 中显示其实时画面；任何人都无法从 Nessie 向其中输入内容。",
+      "<strong>每个团队彼此独立。</strong>连接到某个团队的电脑，绝不会出现在另一个团队中，即使对同一个人而言也是如此。",
+      "<strong>Watching does not start anything.</strong> 打开会话以检查其状态。如果电脑没有响应，在发送输入前等待它重新连接。如果会话提供该选项且你想结束会话，请使用 <strong>Close</strong>。"
+    ],
+    "more": "关于跟进工单、机器和 T3 Code，请参阅 <dev>Dev</dev>。关于 Nessie Computer 如何保护机器安全，请参阅 <computers>Nessie Computer</computers>。安装方法见<setup>设置 Nessie Computer</setup>。更完整的介绍请阅读<article>使用 Nessie 进行软件开发</article>。"
+  },
+  "figures": {
+    "session": {
+      "alt": "Dev 中的一个编程会话：左侧是会话列表，右侧是 Claude Code 请求运行项目测试，并提供批准、本次会话内批准、拒绝和停止本轮按钮。",
+      "caption": "等待批准的会话。卡片会显示具体的命令以及它运行所在的文件夹。"
+    },
+    "phone": {
+      "alt": "手机上的同一张批准卡片，显示命令和四个按钮。",
+      "caption": "在手机上做出同样的回答。"
+    },
+    "people": {
+      "alt": "Nessie 中电脑的“人员”选项卡：团队中所有人的开关、所有者和一位拥有“可使用”权限的人员，以及一个项目。",
+      "caption": "“人员”决定谁可以使用这台电脑；“智能体”决定可以使用哪些智能体。"
+    }
+  }
+}

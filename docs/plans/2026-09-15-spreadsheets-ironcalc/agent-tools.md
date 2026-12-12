@@ -185,6 +185,12 @@ both; tools are Phase 5 candidates).
 
 ## Agent presence
 
+> **Historical (2026-11-03).** Agent presence now goes through the shared
+> collaboration publisher (`worker/src/run/pa-tools/collaboration-presence.ts`,
+> `collab.presence` frames, a per-run registry that leaves at run end);
+> `planAgentPresence` still plans the cell choreography described below. See
+> [collaboration presence](../../standards/collaboration-presence.md#agents).
+
 An agent editing must look like a person editing. The worker handlers
 publish presence frames through `publishDocumentEphemeral` with the agent
 actor; `planAgentPresence(batchPlan)` is a pure function with its own test:

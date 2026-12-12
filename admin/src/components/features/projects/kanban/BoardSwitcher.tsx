@@ -1,7 +1,7 @@
 import type { BoardRecord } from '../../../../facades/boards/hooks'
 import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../../primitives/TabBar'
-import { projectBoardName } from '../board-name-presentation'
+import { projectBoardName } from '../../../../facades/boards/board-name-presentation'
 
 type BoardSwitcherProps = {
   boards: BoardRecord[]

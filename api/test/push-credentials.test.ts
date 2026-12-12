@@ -5,7 +5,7 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { ApnsCredentials, PushPayload, PushResult, PushTarget } from '@nessie/push'
 
-import { createPushCredentialsService } from '../src/sections/billing-platform/services/push-credentials.js'
+import { createPushCredentialsService } from '../src/services/push-credentials.js'
 
 const p8 = (): string => {
   const { privateKey } = crypto.generateKeyPairSync('ec', {

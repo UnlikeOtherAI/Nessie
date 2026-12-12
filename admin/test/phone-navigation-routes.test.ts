@@ -274,16 +274,14 @@ test('a board’s settings return to wherever they were opened from', () => {
   assert.deepEqual(resolvePhoneNavigationBackAction(boardSettings, null), { mode: 'replace', to: settings })
 })
 
-test('admin: /admin depth0 and every admin page depth1 under it', () => {
+test('ordinary Admin homes keep depth1 and return to Admin', () => {
   assert.equal(getPhoneNavigationScreen('/admin')?.depth, 0)
   assert.equal(isPhoneTabRoot('/admin'), true)
   for (const pathname of [
     '/admin/agents', '/admin/apps', '/admin/computers', '/admin/automations',
     '/admin/people', '/admin/teams', '/admin/organisation', '/admin/models', '/admin/connections',
     '/admin/keys', '/admin/usage', '/admin/billing', '/admin/security',
-    '/admin/advanced/tools', '/admin/advanced/access-rules', '/admin/advanced/pricing',
-    '/admin/advanced/telemetry', '/admin/advanced/health', '/admin/advanced/push',
-    '/admin/advanced/debug',
+    '/admin/advanced/tools',
   ]) {
     assert.equal(getPhoneNavigationScreen(pathname)?.depth, 1, pathname)
     assert.equal(getPhoneNavigationScreen(pathname)?.section, 'admin', pathname)
@@ -527,11 +525,15 @@ test('the settings and security nested details push instead of swapping in place
   // Security's; a connected account is Connected accounts'.
   assert.deepEqual(getPhoneNavigationBackTarget('/settings/security/programs/p1'), {
     label: 'Back to Security',
-    pathname: '/settings/security',
+    pathname: '/settings/security?tab=programs',
+  })
+  assert.deepEqual(getPhoneNavigationBackTarget('/admin/security/audit/e1'), {
+    label: 'Back to Security',
+    pathname: '/admin/security?tab=audit',
   })
   assert.deepEqual(getPhoneNavigationBackTarget('/admin/security/programs/p1'), {
     label: 'Back to Security',
-    pathname: '/admin/security',
+    pathname: '/admin/security?tab=programs',
   })
   assert.deepEqual(getPhoneNavigationBackTarget('/settings/accounts/mailbox:c1'), {
     label: 'Back to Connected accounts',
@@ -544,6 +546,18 @@ test('the settings and security nested details push instead of swapping in place
     pathname: '/admin/connections',
   })
   assert.equal(getPhoneNavigationScreen('/admin/connections/mailbox:c1')?.depth, 2)
+  // The same address opened from Email addresses returns there, and its Add flow is a step in.
+  assert.deepEqual(getPhoneNavigationBackTarget('/admin/email-addresses/mailbox:c1'), {
+    label: 'Back to Email addresses',
+    pathname: '/admin/email-addresses',
+  })
+  assert.equal(getPhoneNavigationScreen('/admin/email-addresses/mailbox:c1')?.depth, 2)
+  assert.equal(getPhoneNavigationScreen('/admin/email-addresses/new')?.depth, 2)
+  assert.deepEqual(getPhoneNavigationBackTarget('/admin/email-addresses/new'), {
+    label: 'Back to Email addresses',
+    pathname: '/admin/email-addresses',
+  })
+  assert.equal(getPhoneNavigationScreen('/admin/email-addresses')?.depth, 1)
   assert.deepEqual(getPhoneNavigationBackTarget('/admin/apps/integrations/google-workspace'), {
     label: 'Apps',
     pathname: '/admin/apps',
@@ -664,4 +678,15 @@ test('a screen pushed from another section pops back to where it came from', () 
     resolvePhoneNavigationBackAction('/channels/c1', '/channels/c2'),
     { mode: 'replace', to: '/channels' },
   )
+})
+
+test('thread Details use the same registry with exact cold Back and one replacing section screen', () => {
+  const origin = '/channels/c1/threads/t1'
+  const details = `${origin}/info`
+  assert.equal(getPhoneNavigationScreen(details)?.depth, 3)
+  assert.equal(getPhoneNavigationScreen(`${details}/members/add`)?.depth, 4)
+  assert.deepEqual(getPhoneNavigationBackTarget(details), { label: 'Back to conversation', pathname: origin })
+  assert.deepEqual(getPhoneNavigationBackTarget(`${details}/members/add`),
+    { label: 'Back to People', pathname: `${details}/members` })
+  assert.equal(getPhoneNavigationDirection(details, `${details}/members`), null)
 })

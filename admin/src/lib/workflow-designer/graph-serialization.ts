@@ -1,3 +1,5 @@
+import type { WorkflowStepBranch } from '@nessie/schemas'
+
 import i18n from '../../i18n/i18n'
 import { getWorkflowRuntimeStepType } from './node-sources'
 import { analyzeWorkflowCanvasStructure, buildExecutableNodeConfig } from './canvas-structure'
@@ -11,10 +13,12 @@ export class WorkflowCanvasStructureError extends Error {
 }
 
 export type WorkflowPreservedStep = {
+  branch?: WorkflowStepBranch
   id: string
   input?: Record<string, unknown>
   title?: string
   type: string
+  when?: string
 }
 
 // Position in a loaded graph, for nodes that were on the canvas: used to keep
@@ -39,7 +43,7 @@ export const buildWorkflowGraph = (
   // W10: unknown/unrenderable steps never became canvas nodes; the caller
   // passes them in as `preservedSteps` and they are written back verbatim at
   // their original graph position. Steps that DID load onto the canvas must
-  // form exactly one connected chain (W11) — saving an unexecutable shape
+  // form exactly one connected tree (W11) — saving an unexecutable shape
   // is an explicit error, not a silent linearization that would run steps
   // the author disconnected.
   const canvasNodeIds = new Set(nodes.map((node) => node.id))
@@ -86,69 +90,72 @@ export const buildWorkflowGraph = (
     }
   }
 
-  const orderedIndexByNodeId = new Map(
-    (structure.kind === 'chain'
+  // Canvas order is execution order: the tree walked depth-first, or — for a
+  // loaded graph nobody has wired — the sequence it was saved in.
+  const orderedNodes =
+    structure.kind === 'tree'
       ? structure.orderedNodes
       : [...executableNodes].sort(
           (left, right) =>
             loadedCanvasIndex(loadedStepOrder, left.id) -
             loadedCanvasIndex(loadedStepOrder, right.id),
         )
-    ).map((node, index) => [node.id, index]),
-  )
 
-  const steps = executableNodes
-    .slice()
-    .sort(
-      (left, right) =>
-        (orderedIndexByNodeId.get(left.id) ?? 0) - (orderedIndexByNodeId.get(right.id) ?? 0),
-    )
-    .map((node) => {
-      const executableConfig = buildExecutableNodeConfig(node)
-      // W10: keys the canvas inspector doesn't edit survive the round trip —
-      // the input starts from the verbatim loaded step, not the stripped
-      // canvas view of it.
-      return {
-        id: node.id,
-        input: {
-          ...node.rawStepInput,
-          ...executableConfig,
-          workflowDesigner: {
-            config: executableConfig,
-            meta: node.meta,
-            outgoingNodeIds: connections
-              .filter((connection) => connection.fromNodeId === node.id)
-              .map((connection) => connection.toNodeId),
-            position: {
-              x: Math.round(node.x),
-              y: Math.round(node.y),
-            },
-            sourceId: node.sourceId,
+  const steps = orderedNodes.map((node) => {
+    const executableConfig = buildExecutableNodeConfig(node)
+    // The classifier outcome this node sits under, read off the connections.
+    const branch = structure.kind === 'tree' ? structure.branchByNodeId.get(node.id) : undefined
+    // W10: keys the canvas inspector doesn't edit survive the round trip —
+    // the input starts from the verbatim loaded step, not the stripped
+    // canvas view of it.
+    return {
+      ...(branch ? { branch } : {}),
+      id: node.id,
+      input: {
+        ...node.rawStepInput,
+        ...executableConfig,
+        workflowDesigner: {
+          config: executableConfig,
+          meta: node.meta,
+          outgoingNodeIds: connections
+            .filter((connection) => connection.fromNodeId === node.id)
+            .map((connection) => connection.toNodeId),
+          position: {
+            x: Math.round(node.x),
+            y: Math.round(node.y),
           },
+          sourceId: node.sourceId,
         },
-        title: node.label,
-        type: getWorkflowRuntimeStepType(node.type),
-      }
-    })
-
-  // Splice preserved steps back at their ORIGINAL positions: a step the
-  // designer cannot render (e.g. environment_launch) must not move. Walk the
-  // loaded graph's original order, emitting the canvas version when the step
-  // loaded or the verbatim copy when it did not; brand-new canvas steps
-  // append in chain order.
-  const preservedById = new Map(preservedSteps.map((step) => [step.id, step]))
-  const loadedById = new Map(steps.map((step) => [step.id, step]))
-  const originalOrder = loadedStepOrder.filter(
-    (stepId) => preservedById.has(stepId) || loadedById.has(stepId),
-  )
-  const result: Array<(typeof steps)[number] | WorkflowPreservedStep> = []
-  for (const stepId of originalOrder) {
-    result.push(preservedById.get(stepId) ?? loadedById.get(stepId)!)
-  }
-  for (const step of steps) {
-    if (!loadedStepOrderSet.has(step.id)) {
-      result.push(step)
+      },
+      title: node.label,
+      type: getWorkflowRuntimeStepType(node.type),
+      ...(node.when ? { when: node.when } : {}),
     }
+  })
+
+  // A step the designer cannot render (e.g. environment_launch) must not
+  // move: it goes back directly after the step it followed when loaded, or
+  // first when it led the graph. Canvas steps keep the canvas order, so a
+  // node wired into the middle of a loaded workflow runs where it was drawn.
+  const canvasStepIds = new Set(steps.map((step) => step.id))
+  const preservedById = new Map(preservedSteps.map((step) => [step.id, step]))
+  const preservedAfter = new Map<string | null, WorkflowPreservedStep[]>()
+  let anchor: string | null = null
+  for (const stepId of loadedStepOrder) {
+    if (canvasStepIds.has(stepId)) {
+      anchor = stepId
+      continue
+    }
+    const preserved = preservedById.get(stepId)
+    if (preserved) {
+      preservedAfter.set(anchor, [...(preservedAfter.get(anchor) ?? []), preserved])
+    }
+  }
+  const result: Array<(typeof steps)[number] | WorkflowPreservedStep> = [
+    ...(preservedAfter.get(null) ?? []),
+  ]
+  for (const step of steps) {
+    result.push(step, ...(preservedAfter.get(step.id) ?? []))
   }
 
   return { steps: result }

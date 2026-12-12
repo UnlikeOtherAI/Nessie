@@ -1,0 +1,373 @@
+import Combine
+import Foundation
+
+final class ChatAPI: ObservableObject {
+  @Published private(set) var sections: ChannelPanel?
+  @Published var accounts: [ChatValue] = []
+  private var preparation: Task<ChatDirectory, Error>?
+  private(set) var preparedDirectory: ChatDirectory?
+  private(set) var preparedTranscript: ChatTranscriptPage?
+  var readyForPresentation = false
+  var isActive: Bool {
+    credentialLock.lock()
+    defer { credentialLock.unlock() }
+    return !token.isEmpty
+  }
+  var preparationProblem: String?
+  var cachedHome: ChannelsHomeData?
+  @Published private(set) var credentialRevision = 0
+  private let children = NSHashTable<ChatAPI>.weakObjects()
+  let teams: [ChatValue]
+  private let teamDirectoryJSON: String
+  let owner: String
+  private(set) var path: String
+  private(set) var highlightMessageID: String?
+  let userID: String
+  let teamID: String
+  let organizationID: String
+  private let messageLinkEntry: URL?
+  let generation: String
+  let adminOrigin: URL?
+  let teamGoogleReviewURL: URL?
+  let endpoint: URL
+  let drafts: ChatDrafts
+  private let credentialLock = NSLock()
+  private var token: String
+  private let session: URLSession
+  var authorizationFailed: (() -> Void)?
+  init?(_ grant: [String: String], _ origin: String, drafts: ChatDrafts?) {
+    guard let origin = URL(string: origin), origin.user == nil, origin.password == nil,
+      origin.scheme == "https"
+        || (origin.scheme == "http"
+          && ["127.0.0.1", "localhost", "::1"].contains(origin.host ?? "")),
+      let owner = grant["owner"], let path = grant["path"], let user = grant["userId"],
+      let team = grant["teamId"], let organization = grant["organizationId"],
+      let generation = grant["generation"], !generation.isEmpty,
+      let token = grant["token"], !token.isEmpty
+    else { return nil }
+    self.sections = Self.sectionModel(grant)
+    teamDirectoryJSON = grant["teams"] ?? "[]"
+    self.teams =
+      (try? JSONDecoder().decode([ChatValue].self, from: Data(teamDirectoryJSON.utf8))) ?? []
+    self.owner = owner
+    self.path = path
+    self.highlightMessageID = grant["highlightMessageId"].flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
+    self.userID = user
+    self.teamID = team
+    let scope = ChatDraftScope(
+      endpoint: origin, generation: generation, user: user, organization: organization, team: team)
+    self.drafts = drafts.flatMap { $0.scope == scope ? $0 : nil } ?? ChatDrafts(scope: scope)
+    self.generation = generation
+    self.organizationID = organization
+    self.messageLinkEntry = grant["messageLinkEntry"].flatMap(URL.init(string:))
+    self.adminOrigin = grant["adminOrigin"].flatMap(URL.init(string:))
+    self.teamGoogleReviewURL = grant["teamGoogleReviewURL"].flatMap(URL.init(string:))
+    self.endpoint = origin
+    self.token = token
+    let config = URLSessionConfiguration.ephemeral
+    config.httpShouldSetCookies = false
+    config.urlCache = nil
+    self.session = URLSession(configuration: config, delegate: ChatRedirects(), delegateQueue: nil)
+  }
+  func messageLink(channelID: String, message: ChatValue) -> URL? {
+    let threadID = message["threadId"].text
+    let root = message["rootMessageId"].text
+    guard let entry = messageLinkEntry,
+      var target = URLComponents(url: entry, resolvingAgainstBaseURL: false),
+      target.scheme == "https" || target.scheme == "http",
+      target.host != nil, target.user == nil, target.password == nil, target.path.hasSuffix("/login"),
+      !organizationID.isEmpty, !teamID.isEmpty,
+      [channelID, threadID, message.id, root.isEmpty ? message.id : root].allSatisfy({ UUID(uuidString: $0) != nil })
+    else { return nil }
+    let room = "/channels/" + channelID + "/threads/" + threadID
+    let route = root.isEmpty ? room : room + "/replies/" + root
+    target.queryItems = [
+      .init(name: "org", value: organizationID),
+      .init(name: "team", value: teamID),
+      .init(name: "chat", value: route + "?message=" + message.id),
+    ]
+    return target.url
+  }
+
+  private static func sectionModel(_ grant: [String: String]) -> ChannelPanel? {
+    guard let value = grant["sections"], !value.isEmpty, let path = grant["path"] else { return nil }
+    let cleanPath = String(path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
+    guard let model = try? JSONDecoder().decode(ChannelPanel.self, from: Data(value.utf8)),
+      model.id == cleanPath else { return nil }
+    return model
+  }
+  func renew(_ grant: [String: String], _ origin: String) {
+    guard grant["generation"] == generation, grant["teamId"] == teamID, grant["userId"] == userID,
+      grant["organizationId"] == drafts.scope.organization,
+      let grantPath = grant["path"],
+      grantPath.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first
+        == path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first,
+      URL(string: origin) == endpoint, let replacement = grant["token"],
+      !replacement.isEmpty
+    else { return }
+    path = grantPath
+    highlightMessageID = grant["highlightMessageId"].flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
+    let next = Self.sectionModel(grant)
+    if next != sections { sections = next }
+    replaceToken(replacement)
+  }
+  func updatePath(_ nextPath: String) {
+    guard path != nextPath else { return }
+    path = nextPath
+    highlightMessageID = nil
+  }
+  /// All pages admitted by the home follow the same renewal and retirement.
+  func childPage(_ path: String) -> ChatAPI? {
+    credentialLock.lock()
+    defer { credentialLock.unlock() }
+    guard !token.isEmpty else { return nil }
+    var grant = ["owner": owner, "path": path, "generation": generation, "userId": userID,
+      "teamId": teamID, "organizationId": organizationID, "token": token,
+      "messageLinkEntry": messageLinkEntry?.absoluteString ?? "", "teams": teamDirectoryJSON]
+    grant["adminOrigin"] = adminOrigin?.absoluteString
+    grant["teamGoogleReviewURL"] = teamGoogleReviewURL?.absoluteString
+    guard let page = ChatAPI(grant, endpoint.absoluteString, drafts: drafts) else { return nil }
+    page.authorizationFailed = { [weak self] in self?.authorizationFailed?() }
+    children.add(page)
+    return page
+  }
+
+  /// A page opened from the native session takes each renewed access token directly.
+  func replaceToken(_ replacement: String) {
+    credentialLock.lock()
+    let changed = !token.isEmpty && !replacement.isEmpty && token != replacement
+    if changed { token = replacement }
+    credentialLock.unlock()
+    if changed {
+      for child in children.allObjects { child.replaceToken(replacement) }
+      credentialRevision += 1
+    }
+  }
+  /// `transcript: false` when the page is already on screen and its conversation reads its own messages.
+  @MainActor func preparePage(transcript: Bool = true) async throws -> ChatDirectory {
+    if let preparedDirectory { return preparedDirectory }
+    if let preparation { return try await preparation.value }
+    let task = Task { () throws -> ChatDirectory in
+      let directory = try await ChatDirectory.read(self)
+      if transcript, let target = directory.transcript(at: path) {
+        preparedTranscript = try await ChatTranscriptPage.read(self, thread: target.thread, root: target.root)
+      }
+      try Task.checkCancellation()
+      preparedDirectory = directory
+      return directory
+    }
+    preparation = task
+    defer { preparation = nil }
+    return try await task.value
+  }
+
+  func retire() {
+    preparation?.cancel()
+    for page in children.allObjects { page.retire() }
+    children.removeAllObjects()
+    cachedHome = nil
+    credentialLock.lock()
+    token = ""
+    credentialLock.unlock()
+    session.invalidateAndCancel()
+  }
+  private func request(_ path: String, _ method: String) throws -> URLRequest {
+    credentialLock.lock()
+    defer { credentialLock.unlock() }
+    guard !token.isEmpty, path.hasPrefix("/api/"),
+      let url = URL(string: path, relativeTo: endpoint)?.absoluteURL,
+      url.host == endpoint.host, url.scheme == endpoint.scheme, url.port == endpoint.port
+    else { throw CancellationError() }
+    var request = URLRequest(url: url)
+    request.httpMethod = method
+    if method != "GET" { request.setValue(endpoint.absoluteString, forHTTPHeaderField: "Origin") }
+    request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+    return request
+  }
+  private func check(
+    _ response: URLResponse, for request: URLRequest, _ data: Data = Data(), notifyRenewal: Bool = true
+  ) throws {
+    guard let response = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+    if response.statusCode == 401 && notifyRenewal {
+      DispatchQueue.main.async { [weak self] in
+        guard let self, self.isActive, self.usesCurrentBearer(request) else { return }
+        self.authorizationFailed?()
+      }
+    }
+    guard (200..<300).contains(response.statusCode) else {
+      let body = try? JSONDecoder().decode(ChatValue.self, from: data)
+      let detail = body?["error"]["message"].text
+      throw ChatFailure(
+        message: detail.flatMap { $0.isEmpty ? nil : $0 }
+          ?? HTTPURLResponse.localizedString(forStatusCode: response.statusCode),
+        status: response.statusCode, code: body?["error"]["code"].text ?? "", details: body?["error"]["details"] ?? .null)
+    }
+  }
+  private func usesCurrentBearer(_ request: URLRequest) -> Bool {
+    credentialLock.withLock {
+      request.value(forHTTPHeaderField: "Authorization") == "Bearer \(token)"
+    }
+  }
+
+  @MainActor private func waitForReplacement(of request: URLRequest) async -> Bool {
+    guard isActive, !Task.isCancelled else { return false }
+    if !usesCurrentBearer(request) { return true }
+    guard authorizationFailed != nil else { return false }
+    let revision = credentialRevision
+    return await withTaskGroup(of: Bool.self) { group in
+      group.addTask { @MainActor in
+        for await next in self.$credentialRevision.values where next != revision {
+          return self.isActive && !self.usesCurrentBearer(request)
+        }
+        return false
+      }
+      // An imported session or an unavailable refresh may never send a replacement.
+      group.addTask {
+        try? await Task.sleep(for: .seconds(5))
+        return false
+      }
+      let replaced = await group.next() ?? false
+      group.cancelAll()
+      return replaced
+    }
+  }
+
+  private func responseData(for request: URLRequest, path: String) async throws -> Data {
+    let (data, response) = try await session.data(for: request)
+    do {
+      try check(response, for: request, data)
+      return data
+    } catch let failure as ChatFailure where failure.status == 401 && request.httpMethod == "GET" {
+      // The signed-in shell may renew the exact same route grant. A write may
+      // request renewal for the next action, but is never dispatched here again.
+      let replaced = await waitForReplacement(of: request)
+      try Task.checkCancellation()
+      guard replaced else { throw failure }
+      let retry = try self.request(path, "GET")
+      guard retry.value(forHTTPHeaderField: "Authorization") != request.value(forHTTPHeaderField: "Authorization")
+      else { throw failure }
+      let (replacement, response) = try await session.data(for: retry)
+      try check(response, for: retry, replacement, notifyRenewal: false)
+      return replacement
+    }
+  }
+
+  func page(_ path: String, _ method: String = "GET", _ body: [String: Any]? = nil) async throws
+    -> ChatValue
+  {
+    var req = try request(path, method)
+    if let body {
+      req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+      req.httpBody = try JSONSerialization.data(withJSONObject: body)
+    }
+    let data = try await responseData(for: req, path: path)
+    guard !data.isEmpty else { return .null }
+    return try JSONDecoder().decode(ChatValue.self, from: data)
+  }
+  @discardableResult
+  func get(_ path: String, _ method: String = "GET", _ body: [String: Any]? = nil) async throws
+    -> ChatValue
+  {
+    try await page(path, method, body)["data"]
+  }
+  func directMessagePath(for user: String) async throws -> String {
+    guard UUID(uuidString: user) != nil else { throw ChatFailure(message: L("Conversation unavailable")) }
+    let room = try await get("/api/v1/messaging/dm/" + user, "POST", [:])
+    guard isActive, UUID(uuidString: room.id) != nil else {
+      throw ChatFailure(message: L("Conversation unavailable"))
+    }
+    return "/channels/" + room.id
+  }
+  func agentConversationPath(for agent: String) async throws -> String {
+    guard UUID(uuidString: agent) != nil else { throw ChatFailure(message: L("Conversation unavailable")) }
+    let room = try await get("/api/v1/messaging/channels/conversations", "POST", ["agentIds": [agent], "userIds": [String]()])
+    guard isActive, UUID(uuidString: room.id) != nil else {
+      throw ChatFailure(message: L("Conversation unavailable"))
+    }
+    return "/channels/" + room.id
+  }
+  func bytes(_ path: String) async throws -> Data {
+    try await responseData(for: request(path, "GET"), path: path)
+  }
+  func activitySocket() throws -> URLSessionWebSocketTask {
+    var request = try self.request("/api/v1/messaging/activity", "GET")
+    guard let source = request.url,
+      var components = URLComponents(url: source, resolvingAgainstBaseURL: false)
+    else { throw URLError(.badURL) }
+    components.scheme = source.scheme == "https" ? "wss" : "ws"
+    guard let socketURL = components.url else { throw URLError(.badURL) }
+    request.url = socketURL
+    request.timeoutInterval = 10
+    return session.webSocketTask(with: request)
+  }
+
+  func postEventStream(_ path: String, _ body: [String: Any]) async throws -> URLSession.AsyncBytes {
+    var req = try request(path, "POST")
+    req.setValue("text/event-stream", forHTTPHeaderField: "Accept")
+    req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    req.httpBody = try JSONSerialization.data(withJSONObject: body)
+    let (bytes, response) = try await session.bytes(for: req)
+    try check(response, for: req)
+    return bytes
+  }
+  func upload(_ bytes: Data, name: String, mime: String, path: String = "/api/v1/knowledge/uploads") async throws -> ChatValue {
+    let boundary = UUID().uuidString
+    let name = name.components(separatedBy: CharacterSet(charactersIn: "\"\\\r\n")).joined(
+      separator: "_")
+    var req = try request(path, "POST")
+    req.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+    var data = Data(
+      "--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"\(name)\"\r\nContent-Type: \(mime)\r\n\r\n"
+        .utf8)
+    data.append(bytes)
+    data.append(Data("\r\n--\(boundary)--\r\n".utf8))
+    let (result, response) = try await session.upload(for: req, from: data)
+    try check(response, for: req, result)
+    return try JSONDecoder().decode(ChatValue.self, from: result)["data"]
+  }
+  func stream(
+    _ thread: String, after: String, connected: (@MainActor () async -> Void)? = nil,
+    receive: @escaping @MainActor (String, String, ChatValue) async -> Void
+  ) async throws {
+    try await eventStream("/api/v1/messaging/threads/\(thread)/stream", after: after, connected: connected, receive: receive)
+  }
+
+  func channelEvents(
+    after: String, connected: @escaping @MainActor () async -> Void,
+    receive: @escaping @MainActor (String, String, ChatValue) async -> Void
+  ) async throws {
+    try await eventStream("/api/v1/messaging/events/stream", after: after, connected: connected, receive: receive)
+  }
+
+  private func eventStream(
+    _ path: String, after: String, connected: (@MainActor () async -> Void)? = nil,
+    receive: @escaping @MainActor (String, String, ChatValue) async -> Void
+  ) async throws {
+    var request = try request(path, "GET")
+    request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
+    if !after.isEmpty { request.setValue(after, forHTTPHeaderField: "Last-Event-ID") }
+    let (stream, response) = try await session.bytes(for: request)
+    try check(response, for: request)
+    try Task.checkCancellation()
+    await connected?()
+    var name = ""
+    var id = ""
+    for try await line in stream.lines {
+      try Task.checkCancellation()
+      if line.hasPrefix("event:") {
+        name = String(line.dropFirst(6)).trimmingCharacters(in: .whitespaces)
+      }
+      if line.hasPrefix("id:") {
+        id = String(line.dropFirst(3)).trimmingCharacters(in: .whitespaces)
+      }
+      // Nessie emits one JSON data line per event.
+      if line.hasPrefix("data:"),
+        let value = try? JSONDecoder().decode(ChatValue.self, from: Data(line.dropFirst(5).utf8))
+      {
+        await receive(name, id, value)
+        name = ""
+        id = ""
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
-import { ensurePersonalAssistantBootstrap } from '../src/sections/agents/services/personal-assistant.js'
+import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -17,7 +17,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
  *
  * That drift reached production on 2026-08-31: the agent-todos work added a
  * required `todosEnabled` to `AgentRecordSchema` and updated `toAgentRecord`,
- * but not this producer, so every `GET /api/personal-assistant` answered
+ * but not this producer, so every `GET /api/v1/messaging/personal-assistant` answered
  * `500 ZodError: agent.todosEnabled — expected boolean, received undefined`
  * and the assistant would not open at all.
  *
@@ -45,9 +45,10 @@ dbTest('the personal-assistant state parses its own contract, every required fie
       data: { name: 'Default Team', projectId: project.id },
     })
 
+    await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
     await ensurePersonalAssistantBootstrap(prisma, {
       organizationId,
-      projectId: project.id,
+      teamId: team.id,
       userId,
     })
 
@@ -63,6 +64,10 @@ dbTest('the personal-assistant state parses its own contract, every required fie
     assert.ok(state, 'the bootstrapped assistant must load')
     assert.ok(state.agent, 'the assistant must carry its agent')
     assert.equal(typeof state.agent.todosEnabled, 'boolean')
+    // Optional on the schema too, and read by the conversation's Browser
+    // doorway: without it nobody could watch or take over the assistant's
+    // browser. The assistant holds the browser like every builtin it may use.
+    assert.equal(state.agent.browserEnabled, true)
 
     // The same hand-assembly dropped `systemPrompt` outright: optional on the
     // schema, so `.parse` accepted the omission and nothing failed. It cost the

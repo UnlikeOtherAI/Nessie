@@ -1,17 +1,19 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { readTeamContentContext } from '../../lib/team-content-context'
 import i18n from '../../i18n/i18n'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import {
   useCreateWorkflowTemplate,
   useUpdateWorkflowTemplate,
   useWorkflowTemplate,
 } from '../../facades/workflows/hooks'
-import { useIsOwner } from '../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { workflowKeys } from '../../facades/workflows/keys'
 import { formErrorMessage } from '../../facades/forms/form-errors'
-import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import {
   CANVAS_NODE_INSERT_OFFSET,
   CANVAS_NODE_INSERT_STEPS,
@@ -36,7 +38,6 @@ import type {
 } from '../../lib/workflow-designer/types'
 
 type UseWorkflowGraphIoInput = {
-  canvasRef: MutableRefObject<HTMLDivElement | null>
   nextInsertOffsetRef: MutableRefObject<number>
   isDraggingNode: boolean
   connections: WorkflowConnection[]
@@ -49,7 +50,6 @@ type UseWorkflowGraphIoInput = {
 }
 
 export const useWorkflowGraphIo = ({
-  canvasRef,
   nextInsertOffsetRef,
   isDraggingNode,
   connections,
@@ -60,16 +60,17 @@ export const useWorkflowGraphIo = ({
   workflowName,
   setWorkflowName,
 }: UseWorkflowGraphIoInput) => {
-  const navigate = useNavigate()
+  const contentContext = useRef(readTeamContentContext()).current
+  const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const queryClient = useQueryClient()
   const location = useLocation()
   const { workflowTemplateId } = useParams<{ workflowTemplateId?: string }>()
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const {
     data: workflowTemplate,
     isLoading: isWorkflowTemplateLoading,
-  } = useWorkflowTemplate(workflowTemplateId, isOwner)
+  } = useWorkflowTemplate(workflowTemplateId, isOrganizationAdmin)
   const createWorkflowTemplate = useCreateWorkflowTemplate()
   const updateWorkflowTemplate = useUpdateWorkflowTemplate()
 
@@ -95,7 +96,6 @@ export const useWorkflowGraphIo = ({
   // validation error doesn't turn into a request loop; manual save always retries.
   const lastFailedSignatureRef = useRef<string | null>(null)
 
-  const [autoSaveDraft, setAutoSaveDraft] = useState(true)
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
 
@@ -166,7 +166,7 @@ export const useWorkflowGraphIo = ({
 
     hydratedWorkflowIdRef.current = 'draft'
 
-    const draft = loadWorkflowDraft(undefined)
+    const draft = loadWorkflowDraft(undefined, contentContext)
     if (!draft) {
       lastSavedWorkflowSignatureRef.current = null
       lastStoredDraftSignatureRef.current = JSON.stringify({
@@ -181,7 +181,7 @@ export const useWorkflowGraphIo = ({
     setConnections(draft.connections)
     setNodes(draft.nodes)
     setWorkflowName(draft.workflowName)
-    setSelectedNodeId(draft.nodes[0]?.id ?? null)
+    setSelectedNodeId(null)
     nextInsertOffsetRef.current =
       (draft.nodes.length % CANVAS_NODE_INSERT_STEPS) * CANVAS_NODE_INSERT_OFFSET
     lastSavedWorkflowSignatureRef.current = null
@@ -191,6 +191,7 @@ export const useWorkflowGraphIo = ({
       workflowName: draft.workflowName.trim(),
     })
   }, [
+    contentContext,
     nextInsertOffsetRef,
     setConnections,
     setNodes,
@@ -211,7 +212,6 @@ export const useWorkflowGraphIo = ({
     const parsedWorkflow = parseWorkflowTemplate(
       workflowTemplate.graph,
       workflowTemplate.triggers,
-      canvasRef.current,
     )
     preservedStepsRef.current = parsedWorkflow.preservedSteps
     loadedStepOrderRef.current = parsedWorkflow.loadedStepOrder
@@ -221,7 +221,7 @@ export const useWorkflowGraphIo = ({
     setConnections(parsedWorkflow.connections)
     setNodes(parsedWorkflow.nodes)
     setWorkflowName(workflowTemplate.name)
-    setSelectedNodeId(parsedWorkflow.nodes[0]?.id ?? null)
+    setSelectedNodeId(null)
     nextInsertOffsetRef.current =
       (parsedWorkflow.nodes.length % CANVAS_NODE_INSERT_STEPS) *
       CANVAS_NODE_INSERT_OFFSET
@@ -231,9 +231,9 @@ export const useWorkflowGraphIo = ({
       workflowName: workflowTemplate.name.trim(),
     })
     lastStoredDraftSignatureRef.current = null
-    clearWorkflowDraft(workflowTemplateId)
+    clearWorkflowDraft(workflowTemplateId, contentContext)
   }, [
-    canvasRef,
+    contentContext,
     nextInsertOffsetRef,
     setConnections,
     setNodes,
@@ -313,7 +313,7 @@ export const useWorkflowGraphIo = ({
         workflowName: workflowName.trim(),
       })
       lastStoredDraftSignatureRef.current = workflowSignature
-      clearWorkflowDraft(workflowTemplateId)
+      clearWorkflowDraft(workflowTemplateId, contentContext)
       setSaveMessage(mode === 'auto' ? i18n.t('draftSaved', { ns: 'workflows' }) : i18n.t('workflowSaved', { ns: 'workflows' }))
 
       if (!workflowTemplateId) {
@@ -326,6 +326,7 @@ export const useWorkflowGraphIo = ({
       return savedWorkflow
     },
     [
+      contentContext,
       connections,
       createWorkflowTemplate,
       hasWorkflowToSave,
@@ -355,7 +356,9 @@ export const useWorkflowGraphIo = ({
   }, [saveMessage])
 
   useEffect(() => {
-    if (!autoSaveDraft || isDraggingNode) {
+    // A workflow always saves as it changes (a new one into its local draft
+    // until Create); only a drag in progress waits for the drop.
+    if (isDraggingNode) {
       return
     }
 
@@ -364,7 +367,7 @@ export const useWorkflowGraphIo = ({
         nodes.length > 0 || workflowName.trim() !== DEFAULT_WORKFLOW_NAME
 
       if (!isMeaningfulDraft) {
-        clearWorkflowDraft(workflowTemplateId)
+        clearWorkflowDraft(workflowTemplateId, contentContext)
         lastStoredDraftSignatureRef.current = workflowSignature
         return
       }
@@ -381,6 +384,7 @@ export const useWorkflowGraphIo = ({
             workflowName,
           },
           workflowTemplateId,
+          contentContext,
         )
         lastStoredDraftSignatureRef.current = workflowSignature
         setSaveMessage(i18n.t('draftCached', { ns: 'workflows' }))
@@ -407,7 +411,7 @@ export const useWorkflowGraphIo = ({
       window.clearTimeout(timeoutId)
     }
   }, [
-    autoSaveDraft,
+    contentContext,
     connections,
     hasUnsavedChanges,
     isDraggingNode,
@@ -426,11 +430,11 @@ export const useWorkflowGraphIo = ({
     hydratedWorkflowIdRef.current = null
     lastFailedSignatureRef.current = null
     setVersionConflict(false)
-    clearWorkflowDraft(workflowTemplateId)
+    clearWorkflowDraft(workflowTemplateId, contentContext)
     void queryClient.invalidateQueries({
       queryKey: workflowKeys.template(workflowTemplateId),
     })
-  }, [queryClient, workflowTemplateId])
+  }, [contentContext, queryClient, workflowTemplateId])
 
   const keepMyWorkflow = useCallback(
     () => persistWorkflow('overwrite').catch(() => undefined),
@@ -438,8 +442,6 @@ export const useWorkflowGraphIo = ({
   )
 
   return {
-    autoSaveDraft,
-    setAutoSaveDraft,
     keepMyWorkflow,
     takeTheirWorkflow,
     versionConflict,

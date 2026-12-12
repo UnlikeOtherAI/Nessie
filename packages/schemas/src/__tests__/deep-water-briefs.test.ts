@@ -103,6 +103,7 @@ test('LedgerScopeResultSchema maps the wire onto camelCase and ignores unknown f
   assert.deepEqual(parsed.brief?.settings, {
     depth: 'deep',
     chapterDepth: 'detailed',
+    reportLength: 'standard',
     searchQuality: 'premium',
     languages: ['en', 'cs'],
     outputLanguage: 'cs',
@@ -282,6 +283,10 @@ test('the empty scope state is what both insert paths write', () => {
     turnAuthors: {},
     pendingAction: null,
     progress: null,
+    stages: null,
+    stagesAt: null,
+    outputTier: 'full',
+    summary: null,
   })
 })
 

@@ -28,13 +28,6 @@ export type DocumentTriggerFireOn = z.infer<typeof DocumentTriggerFireOnSchema>
 /** The quiet window, in seconds: saves inside it wake the agent once. */
 export const DOCUMENT_TRIGGER_QUIET_SECONDS = { default: 180, min: 10, max: 3_600 } as const
 
-/**
- * How many times one page may wake one trigger's agent in any 24 hours. A
- * review thread has no work record and so no wake limit of its own; this is
- * its ceiling, whatever loop or burst of saves might otherwise wake it.
- */
-export const DOCUMENT_TRIGGER_PAGE_WAKES_PER_DAY = 20
-
 export const DocumentTriggerKindsSchema = z
   .array(DocumentTriggerKindSchema)
   .min(1)
@@ -139,8 +132,8 @@ export const documentTriggerWatchesPage = (
  * the window hits this key and adds nothing. The handler releases the key
  * before it reads the page, so a save after that opens the next window.
  */
-export const documentTriggerPendingKey = (triggerId: string, pageId: string): string =>
-  `doc:${triggerId}:${pageId}:pending`
+export const documentTriggerPendingKey = (triggerId: string, pageId: string, revision?: string): string =>
+  `doc:${triggerId}:${pageId}:pending${revision ? `:${revision}` : ''}`
 
 /** Every delivery of this trigger for this page starts with this; the newest one is the marker. */
 export const documentTriggerDeliveryKeyPrefix = (triggerId: string, pageId: string): string =>
@@ -171,9 +164,8 @@ export const DocumentTriggerSkipReasonSchema = z.enum([
   // another agent — so its change is not reviewed; the trigger keeps
   // watching the rest, and is not paused.
   'page_not_readable',
-  // The page already woke the agent `DOCUMENT_TRIGGER_PAGE_WAKES_PER_DAY`
-  // times in the last day: the change is still owed (the marker does not
-  // move), and the first window after that reviews it with everything since.
+  // No longer written: a page once woke its agent at most twenty times a day.
+  // Kept so the deliveries skipped that way still read in the log.
   'wake_limit',
   // The stored configuration no longer parses: the trigger matches nothing.
   'config_invalid',

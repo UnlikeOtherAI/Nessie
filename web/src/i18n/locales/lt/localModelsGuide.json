@@ -1,0 +1,258 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Agento atsakymus parašo modelis. Paprastai tai modelis, kurį jūsų organizacija siūlo per „Nessie“ ir už kurį mokama komandos kreditais. Nessie Computer leidžia agentui naudoti DI iš jūsų kompiuterio: DI planą, už kurį jau mokate, arba modelį, veikiantį jūsų pačių aparatinėje įrangoje.",
+      "Agentas abiem atvejais lieka „Nessie“: jo instrukcijos, įrankiai, leidimai ir pokalbiai nekeliauja. Kitur vyksta tik kiekvieno atsakymo rašymas."
+    ]
+  },
+  "kinds": {
+    "title": "Kur veikia modelis",
+    "text": [
+      "Pasirinkite ryšį pagal tai, kur norite, kad modelis apdorotų jūsų užklausas."
+    ],
+    "terms": [
+      {
+        "term": "Jūsų pačių DI planas: Codex ar Claude Code",
+        "meaning": "Kompiuteryje įdiekite ir prisijunkite prie Codex arba Claude Code. Nessie Computer perduoda užklausas tai programai, kuri jas siunčia OpenAI arba Anthropic apdoroti pagal jūsų planą."
+      },
+      {
+        "term": "Modelis, kurį talpinate patys: Ollama ar kitas modelių serveris",
+        "meaning": "Savo aparatinėje įrangoje paleiskite Ollama arba su OpenAI suderinamą modelio serverį, pavyzdžiui, llama.cpp, LM Studio, vLLM ar Strata. Nessie Computer užklausas siunčia tiesiogiai į tą serverį – toje pačioje mašinoje arba vietiniame tinkle."
+      }
+    ],
+    "after": [
+      "Abiem atvejais „Nessie“ vis tiek sudaro užklausą, todėl agento kontekstas — pokalbis ir tai, ką jis perskaitė darbui — keliauja į tą kompiuterį, o su planu — toliau į OpenAI ar Anthropic."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Administravimas</strong> › <strong>DI modeliai</strong> › <strong>DI žmonių kompiuteriuose</strong>: ar žmonės apskritai gali naudoti DI savo kompiuteriuose. Tik organizacijos savininkai ir administratoriai.",
+      "Mac ir Windows kompiuteriuose atidarykite Nessie Computer, viršuje pasirinkite komandą, tada atidarykite skirtuką <strong>AI</strong>. Claude Code ir Codex raskite skiltyje <strong>Šiame kompiuteryje</strong>, o serverius – skiltyje <strong>Modelių serveriai</strong>.",
+      "Agento skirtukas <strong>Nustatymai</strong> › <strong>Modelis</strong>, skiltyje <strong>Jūsų kompiuteriai</strong>: kur jį pasirenkate.",
+      "<strong>Jūsų nustatymai</strong> › <strong>Prijungtos paskyros</strong> › <strong>DI inferencijos teikėjas</strong>: kiekvieno kompiuterio vietiniai modeliai su <strong>Pristabdyti vietinius modelius</strong> ir <strong>Atjungti vietinius modelius</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Nessie Computer įdiegta kompiuteryje ir pridėta prie komandos, su kuria dirbate. Žr. <setup>Nustatyti Nessie Computer</setup>.",
+      "Planui: Codex ar Claude Code įdiegta ir prisijungta tame kompiuteryje.",
+      "Jei modelis veikia jūsų aparatinėje įrangoje, prieš pridėdami jo adresą paleiskite Ollama arba modelio serverį ir įkelkite norimą modelį.",
+      "Agentas, kurį valdote. Tik kompiuterio savininkas gali pasirinkti jo DI savo agentams."
+    ]
+  },
+  "allow": {
+    "title": "Leiskite DI žmonių kompiuteriuose",
+    "text": [
+      "Organizacijos savininkas ar administratorius tai atlieka vieną kartą. Tai leidžia nustatymą ir nieko daugiau: niekieno kompiuterio ar modelio jis nepasirenka."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> › <strong>DI modeliai</strong>.",
+      "Skiltyje <strong>DI žmonių kompiuteriuose</strong> įjunkite <strong>Leisti žmonėms naudoti DI savo kompiuteriuose</strong>. Dabar rašoma <strong>Įjungta visiems</strong>.",
+      "Kad kiekviena komanda to nekeistų pati, įjunkite ir <strong>Užrakinti DI žmonių kompiuteriuose visoms komandoms</strong>."
+    ],
+    "after": [
+      "Eilutė po ja, pavadinta pagal komandą, kurioje dirbate, nustato tai tik tai komandai. Norėdami nustatyti kitai komandai, pirmiausia perjunkite į tą komandą. Komanda negali įjungti to, ką organizacija išjungė, o kai organizacija užrakina nustatymą, komandos eilutė nerodoma.",
+      "Jei „Nessie“ nepavyksta patikrinti nuostatos, jungiklis paslepiamas. Bandykite dar kartą toje pačioje eilutėje."
+    ]
+  },
+  "plan": {
+    "title": "Naudokite Codex ar Claude Code",
+    "steps": [
+      "Kompiuteryje vieną kartą prisijunkite prie Codex ar Claude Code: terminale paleiskite <code>codex</code> ar <code>claude</code>.",
+      "Atidarykite Nessie Computer, pasirinkite komandą ir atidarykite <strong>DI</strong>. Skiltyje <strong>Šiame kompiuteryje</strong> programa rodo paskyrą, prie kurios prisijungusi, ir jos jungiklis įjungtas.",
+      "„Nessie“ atidarykite agento <strong>Nustatymai</strong> › <strong>Modelis</strong>. Skiltyje <strong>Jūsų kompiuteriai</strong> pasirinkite <strong>Codex kompiuteryje</strong> arba <strong>Claude Code kompiuteryje</strong> ir kompiuterio pavadinimą.",
+      "Perskaitykite pastabą po lauku — jūsų užklausos ir atsakymai keliauja į OpenAI ar Anthropic pagal jūsų planą — ir išsaugokite."
+    ],
+    "after": [
+      "Daugiau informacijos, įskaitant tai, ką daryti, kai atsijungta: <agents>Paleiskite jį Codex ar Claude Code</agents>."
+    ],
+    "figure": {
+      "alt": "Nessie Computer DI skirtukas vienai komandai: Claude Code prisijungęs su įjungtu jungikliu, Codex neįdiegtas, nėra ChatGPT planų ir vienas modelio serveris Studio GPU, prisijungęs su savo nurodytu modeliu.",
+      "caption": "DI skirtukas rodo, ką šis kompiuteris siūlo pasirinktai komandai: Claude Code ir Codex su jų pačių prisijungimais ir jūsų pridėtus modelių serverius."
+    }
+  },
+  "server": {
+    "title": "Pridėkite modelių serverį",
+    "text": [
+      "Ollama savo įprastame prievade paties kompiuterio viduje randama savaime. Bet kurį kitą serverį — arba Ollama kitur — pridedate vieną kartą, pagal jo adresą."
+    ],
+    "steps": [
+      "Kompiuteryje atidarykite Nessie Computer, pasirinkite komandą ir atidarykite <strong>DI</strong>.",
+      "Skiltyje <strong>Modelių serveriai</strong> paspauskite <strong>Pridėti modelių serverį</strong>.",
+      "<strong>Pavadinimas</strong>: bet koks pavadinimas, kurį atpažinsite, pavyzdžiui „Studio GPU“. Tai pavadinimas agento modelių sąraše.",
+      "<strong>Serverio adresas</strong>: jo API adresas, paprastai baigiantis <code>/v1</code>. Serveris šiame kompiuteryje prievade 8080 yra <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Kur veikia</strong>: <strong>Šiame kompiuteryje</strong> arba <strong>Mano vietiniame tinkle</strong>, jei tai kita mašina.",
+      "<strong>API raktas (neprivaloma)</strong>: tik jei jūsų serveris jo reikalauja.",
+      "Paspauskite <strong>Išsaugoti serverį</strong>. Kai serveris atsako, jis rodo <strong>Prisijungęs</strong> su modeliais, kuriuos nurodo."
+    ],
+    "after": [
+      "<strong>Patikrinti ryšius</strong> kiekvieną serverį patikrina iš naujo. <strong>Tvarkyti</strong> serveryje pakeičia jo pavadinimą, adresą ar raktą arba jį pašalina.",
+      "„Nessie“ naudoja modelius, kuriuos serveris sako turintis, su konteksto dydžiu ir vaizdų palaikymu, kuriuos jis nurodo. Adresas turi būti tikras modelių serveris jūsų aparatinėje įrangoje, o ne tarpinis ryšys į debesies paslaugą; „Nessie“ skirtumo nepastebi.",
+      "Jei <strong>Patikrinti ryšius</strong> vis dar rodo <strong>Neprisijungęs</strong>, atidarykite modelio serverį ir patikrinkite, ar jo adresas ir prievadas sutampa. Jei serveris veikia kitame kompiuteryje, patikrinkite adresą iš mašinos, kurioje veikia Nessie Computer."
+    ],
+    "figure": {
+      "alt": "Nessie Computer DI skirtukas su atidaryta modelio serverio forma: Pavadinimas, Serverio adresas, Kur veikia nustatyta į Šiame kompiuteryje, ir neprivalomas API raktas.",
+      "caption": "Pridėkite modelių serverį vieną kartą kiekvienai komandai tame kompiuteryje. Agento modelių sąraše tuomet rodomas kiekvienas jo nurodytas modelis."
+    }
+  },
+  "network": {
+    "title": "Serveris kitoje mašinoje",
+    "text": [
+      "Pasirinkite <strong>Mano vietiniame tinkle</strong>, kai modelis veikia kitoje mašinoje, pavyzdžiui GPU dėžėje biure. Jo reikia tik kompiuteriui su Nessie Computer; serverio mašinai iš „Nessie“ nieko nereikia, bet ji turi klausytis adreso, kurį tas kompiuteris gali pasiekti, o ne tik savo loopback."
+    ],
+    "items": [
+      "Priimama: loopback, privatūs adresai (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) ir privatūs IPv6 adresai (<code>fc00::/7</code>), arba vardas, kuris išsprendžiamas tik į tuos adresus.",
+      "Atmetama: viešieji adresai, lokalieji saitų adresai ir VPN diapazonai už šių ribų, pavyzdžiui Tailscale <code>100.x.x.x</code>. Vardas, kuris išsprendžiamas į privačių ir viešųjų adresų mišinį, taip pat atmetamas.",
+      "Kompiuteris su Nessie Computer turi būti įjungtas ir prijungtas, kad agentas galėtų naudoti serverį."
+    ]
+  },
+  "choose": {
+    "title": "Pasirinkite jį agentui",
+    "steps": [
+      "Atidarykite agento skirtuką <strong>Nustatymai</strong> ir eikite į <strong>Modelis</strong>.",
+      "Atidarykite modelio lauką. Skiltyje <strong>Jūsų kompiuteriai</strong> pasirinkite modelį; modelis iš pridėto serverio pavadinamas pagal serverį, pavyzdžiui „Studio GPU · qwen3:8b“. Rašymas lauke ieško pagal bet kurį iš pavadinimų.",
+      "Išsaugokite. Tuomet agento puslapyje nurodoma, kur jis veikia."
+    ],
+    "after": [
+      "Kompiuteryje patvirtinimo nėra: pasirinkimas ir išsaugojimas ir yra patvirtinimas, ir tai gali padaryti tik kompiuterio savininkas."
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar veikia",
+    "steps": [
+      "Paklauskite agento ko nors trumpo jo pokalbyje.",
+      "Patikrinkite, ar jis atsako ir ar pokalbio antraštė arba jo puslapis nurodo kompiuterį, kuriame jis veikia.",
+      "Jei neatsako, perskaitykite žinutę po jo modelio lauku, kompiuterio <strong>DI, veikiantį šiame kompiuteryje</strong> skiltyje <strong>Administravimas</strong> › <strong>Kompiuteriai</strong> ir <strong>DI inferencijos teikėją</strong> savo nustatymuose. Žodžiai paaiškinti žemiau."
+    ],
+    "after": [
+      "Kompiuteris, rodomas kaip <strong>Prisijungęs</strong>, nereiškia, kad jo modeliai pasiekiami: ryšys ir modelių serveriai praneša atskirai. Kol Nessie Computer veikia, jis pats bando vėl prisijungti, todėl atidarykite jį, o ne atjunkite kompiuterį ar pridėkite jį iš naujo."
+    ]
+  },
+  "share": {
+    "title": "Leiskite komandai ja naudotis",
+    "text": [
+      "Komandos agentas, veikiantis jūsų kompiuteryje, atsako jūsų komandos draugams tik tol, kol bendrinate tą kompiuterį su visa komanda: <strong>Visiems iš</strong> jūsų komandos, kompiuterio meniu <strong>Prieiga</strong> kompiuterių sąraše arba jo skirtuke <strong>Žmonės</strong>. Jūsų komandos draugai tuomet mato „Veikia“ kompiuteryje, bendrinamame su jūsų komanda. Išjungus bendrinimą, jų kita žinutė laukia jūsų.",
+      "Visi dalijasi kompiuterio pajėgumais. Modelio serveris vienu metu atsako į vieną užklausą, nebent jo savininkas tai padidina. Codex ar Claude Code kompiuteryje atsako į keturias vienu metu, o ChatGPT planas — į dvi. Užklausos virš šio skaičiaus laukia savo eilės; niekas nepasitraukia į priekį."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Prisijungęs",
+        "meaning": "Modelių serveris atsakė ir nurodė savo modelius."
+      },
+      {
+        "term": "Neprisijungęs",
+        "meaning": "Nessie Computer ar modelių serveris neatsako. Trumpas ryšio nutrūkimas atsistato automatiškai, kai kompiuteris ir modelių serveris vėl pasiekiami; iš naujo jungtis ar rinktis modelį nereikia. Jei lieka neprisijungęs, atidarykite Nessie Computer tame kompiuteryje ir patikrinkite, ar serveris veikia."
+      },
+      {
+        "term": "Nenurodyta modelių",
+        "meaning": "Serveris atsakė, bet nepateikė jokio modelio. Įkelkite į jį modelį, tada paspauskite <strong>Patikrinti ryšius</strong>."
+      },
+      {
+        "term": "Vietinis modelis užimtas — naujos žinutės laukia eilėje",
+        "meaning": "Kažkieno kito užklausa vykdoma tame kompiuteryje. Jūsų vykdoma kita."
+      },
+      {
+        "term": "Vietinis modelis nebendrinamas su jūsų komanda",
+        "meaning": "Agentas veikia kolegos kompiuteryje, kurio jis nebendrino su komanda. Bendrinti gali tik jis pats."
+      },
+      {
+        "term": "Pasirinkite iš naujo",
+        "meaning": "Modelis pasikeitė arba pasitraukė iš serverio. Pasirinkite jį iš naujo agento modelio lauke ir išsaugokite."
+      },
+      {
+        "term": "Atsijungta, Išjungta kompiuteryje, Nėra kompiuteryje",
+        "meaning": "Codex ir Claude Code atveju: prisijunkite iš naujo, vėl įjunkite programą Nessie Computer skirtuke <strong>DI</strong> arba įdiegkite programą. Žr. <agents>Paleiskite jį Codex ar Claude Code</agents>."
+      },
+      {
+        "term": "Pristabdytas",
+        "meaning": "Kas nors paspaudė <strong>Pristabdyti vietinius modelius</strong>, arba kompiuterio savininkas jį pristabdė. Tęskite ten."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Agentas jūsų kompiuteryje niekada neperjungia į debesies modelį. Jei kompiuteris išjungtas, agentas pasako priežastį ir laukia.",
+      "Codex ir Claude Code nėra vietiniai modeliai. Jie veikia OpenAI ir Anthropic debesyje pagal jūsų planą.",
+      "Kompiuteris, pridėtas prie dviejų organizacijų, išlaiko atskirus modelių serverius ir leidimus kiekvienai.",
+      "Kiekvienai komandai kompiuteryje galima išsaugoti iki 32 modelių serverių.",
+      "Pakeitus serverio adresą ar jį pašalinus, reikia iš naujo pasirinkti agento modelį; jis niekada pats neperkeliamas į kitą serverį."
+    ]
+  },
+  "chatgpt": {
+    "title": "Prijunkite ChatGPT planą",
+    "text": [
+      "Jei jūsų įdiegta Nessie Computer siūlo <strong>Pridėti ChatGPT planą</strong>, galite prijungti jums priklausančią ChatGPT paskyrą savo agentams. Prisijungimas ir OpenAI užklausos lieka jūsų kompiuteryje. Priglobta Nessie suplanuoja darbą ir gauna atsakymus."
+    ],
+    "steps": [
+      "Atidarykite Nessie Computer, pasirinkite komandą ir atidarykite skirtuką <strong>DI</strong>.",
+      "Pasirinkite <strong>Pridėti ChatGPT planą</strong>. Suteikite ryšiui pažįstamą pavadinimą, pavyzdžiui, „ChatGPT OR Main“ arba „Darbo paskyra“.",
+      "Pasirinkite <strong>Prisijungti su ChatGPT</strong> ir vykdykite bet kokį jūsų įdiegtoje versijoje rodomą patvirtinimą.",
+      "Jūsų naršyklė atidaro OpenAI prisijungimą. Pasirinkite paskyrą su norimu planu ir baikite prisijungti.",
+      "Grįžkite į Nessie Computer. Kai planas rodo <strong>Prisijungta</strong>, atidarykite Nessie <strong>Jūsų nustatymai</strong> › <strong>Prijungtos paskyros</strong> › <strong>DI planai</strong>.",
+      "Raskite savo pavadintą ChatGPT ryšį ir pasirinkite jo <strong>Modelis</strong>. Sąrašas gaunamas iš kompiuteryje prisijungtos paskyros; pavyzdžiui, Sol, Terra ar Luna pasirodo tik tuo atveju, jei paskyra juos siūlo."
+    ],
+    "after": [
+      "Jei naršyklė neatsidaro, perskaitykite raudoną pranešimą dialogo lange. <strong>Patikrinti dar kartą</strong> išsaugo jūsų įvestą pavadinimą ir pakartoja patikrinimą. Kompiuterio atnaujinimo, serverio ryšio ir paskyros problemos turi skirtingus pranešimus.",
+      "Ryšys veikia ir su valdomu Nessie: valdomas Nessie neprisijungia prie OpenAI ir negauna jūsų ChatGPT prisijungimo duomenų. Jūsų kompiuteris turi likti įjungtas ir prijungtas.",
+      "Kiekvienas ryšys turi savo prisijungimą. Atsijungimas pašalina to ryšio prisijungimo duomenis iš šio kompiuterio. Fono darbai lieka išjungti, kol jį aiškiai leisite.",
+      "Modelio pasirinkimas taikomas jūsų privatiems agentams, jau naudojantiems šį ryšį, įskaitant jūsų Personal Assistant ir Designer pasirinkimus. Jei užduotis naudoja ryšį, palaukite, kol ji baigsis, ir pasirinkite iš naujo. Ryšys be modelio pasirinkimo išlaiko esamus kiekvieno agento pasirinkimus.",
+      "Tą patį modelio valdymą rasite skiltyje <strong>Admin</strong> › <strong>Kompiuteriai</strong>: atidarykite kompiuterį ir jo ChatGPT planus. Jūsų paskyros prisijungimo duomenys ir OpenAI užklausos lieka Nessie Computer, kai Nessie keičiate modelį."
+    ]
+  },
+  "dictation": {
+    "title": "Vietinis diktavimas anglų kalba",
+    "text": [
+      "Nessie programoje atidarykite <strong>Administravimas</strong> › <strong>AI modeliai</strong> › <strong>Balsas ir garsas</strong>. Jei jūsų įrenginyje galima <strong>Vietinis anglų kalbos diktavimas</strong>, atsisiųskite jo modelį ir pirmą kartą įrašydami leiskite naudoti mikrofoną. Pokalbyje naudokite mikrofoną diktuoti ir prieš siųsdami peržiūrėkite tekstą.",
+      "Mac ir Windows versijose, kurių avataro meniu yra <strong>Nessie Dictation</strong>, pasirinkite ją, kad atidarytumėte diktavimo langą. Mac taip pat galite rasti <strong>Nessie</strong> › <strong>Įrankiai</strong> skiltyje <strong>Diktavimas</strong>. Vietiniam diktavimui iš naršyklės nustatyti naudokite vietinę programą.",
+      "Atpažinimas vykdomas jūsų įrenginyje. Atsisiuntimas tęsiamas, kol programa atidaryta, ir atnaujinamas, kai ją atidarote iš naujo. Prieš pateikdama modelį programa patikrina failus."
+    ]
+  },
+  "article": {
+    "caption": "Angliškas įrašas tampa redaguojamu juodraščiu.",
+    "limits": "Programoje patikrinkite atsisiuntimo dydį ir įrenginio reikalavimus. Tai, ką siunčiate, vadovaujasi įprastomis pokalbio prieigos taisyklėmis.",
+    "guide": "Nustatyti vietinį diktavimą",
+    "cta": "Atsisiųsti Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Diktuokite į teksto lauką telefone",
+    "text": [
+      "Jei jūsų įdiegta Nessie programa diktavimo skiltyje siūlo <strong>Klaviatūros sąranka</strong>, pirmiausia atsisiųskite modelį ir leiskite Nessie naudoti mikrofoną. Atidarykite <strong>Klaviatūros sąranka</strong>, kad įjungtumėte klaviatūrą.",
+      "Android telefone įjunkite <strong>Nessie Dictation</strong> telefono klaviatūros nustatymuose ir pasirinkite ją teksto lauke. Palieskite <strong>Diktuoti</strong>, kalbėkite, tada palieskite <strong>Stabdyti ir įterpti</strong>. Jei matote <strong>Leisti mikrofoną</strong> arba <strong>Nustatyti diktavimą</strong>, atidarykite tai, kad užbaigtumėte sąranką Nessie.",
+      "iPhone telefone pridėkite <strong>Nessie Dictation</strong> skiltyje <strong>Nustatymai</strong> › <strong>Bendra</strong> › <strong>Klaviatūra</strong> › <strong>Klaviatūros</strong> ir įjunkite diktavimo <strong>Leisti visą prieigą</strong>. Įprastame teksto lauke pasirinkite ją gaublio klavišu. Pasirinkite <strong>Diktuoti Nessie</strong>, įrašykite Nessie, tada grįžkite ir per dvi minutes palieskite stenogramą, kad ją įterptumėte."
+    ]
+  },
+  "dictationAppearance": "Sistemose „Windows“ ir „Mac“ pasirinkite temą skiltyje Jūsų nustatymai → Išvaizda → Spalvos. Diktavimo langas ir įrašymo juosta atnaujinami, net kai yra atverti. Atidarius diktavimą iš „Nessie“ sistemoje „iOS“ arba „Android“, taip pat naudojama ta pati tema.",
+  "dictationLibrary": {
+    "title": "Pastabos, žodynas ir modeliai",
+    "items": [
+      "Mac arba Windows kompiuteryje atidarykite <strong>Pastabos</strong> › <strong>Nauja pastaba</strong>, kad transkribuotumėte, ką girdi mikrofonas. Pasirinkite <strong>Stabdyti ir išsaugoti</strong>, tada pervadinkite arba nukopijuokite pastabą. Pastabos lieka šiame kompiuteryje.",
+      "Atidarykite <strong>Žodynas</strong> ir pasirinkite <strong>Pridėti žodį</strong>. Įveskite pageidaujamą rašybą ir, jei reikia, rašybos variantus, kuriuos diktavimas paprastai sukuria. Diktavimas ir Pastabos naudoja šiuos pakeitimus šiame įrenginyje.",
+      "Skiltyje <strong>Nustatymai</strong> › <strong>Modeliai</strong> pasirinkite <strong>Jūsų kalbos</strong> ir palyginkite modelių įvertinimus. Brūkšnys reiškia, kad matavimo nėra. Suderinamam modeliui pasirinkite <strong>Atsisiųsti</strong>, tada <strong>Naudoti</strong>. Telefonai naudoja anglų kalbos modelį."
+    ],
+    "text": [
+      "Atidarykite diktavimo langą Mac arba Windows. Naudokite šiuos įrankius, kai jie rodomi šoninėje juostoje arba skiltyje <strong>Nustatymai</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Naudokite diktavimą kitose darbalaukio programose",
+    "steps": [
+      "Pirmą kartą pasirinkite <strong>Įjungti bet kurioje programoje</strong>, jei norite visuotinio sparčiojo klavišo, arba <strong>Tik Nessie</strong>. Vėliau pakeiskite skiltyje <strong>Nustatymai</strong> › <strong>Bendra</strong> › <strong>Naudoti diktavimą bet kurioje programoje</strong> diktavimo lange.",
+      "Mac kompiuteryje pasirinkite <strong>Atidaryti pritaikymo neįgaliesiems nustatymus</strong> ir leiskite Nessie rašyti į kitas programas. Jei įrašyti nepavyksta, sistemos nustatymuose patikrinkite prieigą prie mikrofono.",
+      "Įdėkite žymeklį į programą, kurioje norite rašyti, ir naudokite diktavimo nustatymuose rodomą spartųjį klavišą. Norėdami nustatyti tik modifikatoriaus spartųjį klavišą, pasirinkite <strong>Keisti</strong>, sistemoje Windows paspauskite Alt+Shift arba Mac sistemoje Option+Shift, tada atleiskite abu klavišus."
+    ],
+    "after": [
+      "Naudokite <strong>Istorija</strong>, kad rastumėte ir nukopijuotumėte stenogramą. Norėdami pakeisti, kiek laiko ji saugoma, atidarykite <strong>Nustatymai</strong>. Palaikomuose Apple leidimuose istorijos ekrane rodoma, ar tekstas sinchronizuojamas per iCloud. Ištrynimai taip pat sinchronizuojami. Garsas lieka įrenginyje.",
+      "Mac ir Windows suderinamos vietinės programos gali naudoti diktavimo paslaugą. Skiltyje <strong>Balsas ir garsas</strong> › <strong>Kitos programos</strong> išjunkite prieigą arba sukurkite naują raktą."
+    ],
+    "text": [
+      "Kai Mac arba Windows matote <strong>Įjungti bet kurioje programoje</strong>, galite nustatyti diktavimą programoje ties žymekliu."
+    ]
+  }
+}

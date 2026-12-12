@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { ModelConfigSchema } from '@nessie/config'
+
 import Fastify from 'fastify'
 
-import { registerInferenceModelCatalogRoutes } from '../src/sections/inference/routes/model-catalog.js'
+import { registerTeamModelCatalogRoutes } from '../src/routes/team-model-catalog.js'
 
 const catalogueResponse = () => new Response(JSON.stringify({
   data: [
@@ -38,6 +40,8 @@ const makePrisma = () => {
   let transactionOptions: unknown
   const client = {
     agent: { groupBy: async () => [] },
+    // No hosting-region rule here: every region allowed.
+    scopedSetting: { findMany: async () => [] },
     inferenceModel: {
       findMany: async () => [
         {
@@ -103,16 +107,16 @@ const withTeamCatalogueRoute = async (
 
   const app = Fastify({ logger: false })
   const prisma = makePrisma()
-  await app.register(async (scoped) => {
-    registerInferenceModelCatalogRoutes(scoped, {
-      config: { apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai' },
-      ledgerIdentity: null,
-      prisma: prisma as never,
-      requireActorContext: () => actorContext as never,
-      requireOrgAdmin: () => true,
-      requireOwner: () => true,
-    })
-  }, { prefix: '/api/v1/inference' })
+  registerTeamModelCatalogRoutes(app, {
+    config: { model: ModelConfigSchema.parse({
+      provider: 'openai', apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai',
+    }) },
+    ledgerIdentity: null,
+    prisma: prisma as never,
+    requireActorContext: () => actorContext as never,
+
+    requireOrgAdmin: () => true,
+  } as never)
 
   try {
     await callback(app, prisma)

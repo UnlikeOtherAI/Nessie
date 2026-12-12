@@ -1,56 +1,19 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { buildVisibleAgentWhere } from '@nessie/db'
+import { buildVisibleAgentWhere, projectInTeamWhere } from '@nessie/db'
 import {
   resolveDisclosureViewer,
   resolveGrantedDisclosureScopeKeys,
   resolveGrantedScopeKeysForMessages,
-  type DisclosureAccessPrisma,
 } from '../src/disclosure-access.js'
 import { viewerSatisfiesBasis } from '../src/disclosure-predicate.js'
-
-const buildPrisma = (
-  visibleAgentIds: readonly string[],
-  options: { agentExists?: boolean; liveMembership?: boolean } = {},
-) => {
-  const agentQueries: unknown[] = []
-  const prisma = {
-    agent: {
-      findFirst: async () => options.agentExists === false ? null : ({
-        bindings: [], id: 'agent-1', projectId: null, teamId: null,
-      }),
-      findMany: async (args: unknown) => {
-        agentQueries.push(args)
-        return visibleAgentIds.map((id) => ({ id }))
-      },
-    },
-    channel: { findMany: async () => [] },
-    channelMember: {
-      findMany: async () => [{ channelId: 'channel-1' }],
-    },
-    organization: {
-      findUnique: async () => ({ externalOrgId: null }),
-    },
-    organizationMember: {
-      findFirst: async () => options.liveMembership === false ? null : { id: 'membership-1' },
-    },
-    projectMember: {
-      findMany: async () => [{ projectId: 'project-1' }],
-    },
-    productAccountLink: { findUnique: async () => null },
-    team: { findMany: async () => [] },
-    teamMember: {
-      findMany: async () => [{ teamId: 'team-1' }],
-    },
-  } as unknown as DisclosureAccessPrisma
-  return { agentQueries, prisma }
-}
+import { buildGrantPrisma, buildPrisma } from './disclosure-access-fixture.js'
 
 test('resolved viewers carry agent scopes for exactly the agents they can see', async () => {
   const { agentQueries, prisma } = buildPrisma(['agent-1', 'agent-2'])
 
-  const viewer = await resolveDisclosureViewer(prisma, 'org-1', 'user-1')
+  const viewer = await resolveDisclosureViewer(prisma, 'org-1', 'user-1', { teamId: 'team-1' })
 
   assert.equal(viewer.kind, 'user')
   assert.deepEqual(
@@ -64,25 +27,32 @@ test('resolved viewers carry agent scopes for exactly the agents they can see', 
   )
   assert.deepEqual(agentQueries, [{
     select: { id: true },
-    where: buildVisibleAgentWhere({ organizationId: 'org-1', userId: 'user-1' }),
+    where: buildVisibleAgentWhere({ organizationId: 'org-1', teamId: 'team-1', userId: 'user-1' }),
   }])
 })
 
 test('an agent-scoped reply is visible only to a viewer who can see that agent', async () => {
   const basis = [{ scopeId: 'agent-1', scopeType: 'agent' }]
-  const entitled = await resolveDisclosureViewer(buildPrisma(['agent-1']).prisma, 'org-1', 'user-1')
-  const unentitled = await resolveDisclosureViewer(buildPrisma([]).prisma, 'org-1', 'user-2')
+  const entitled = await resolveDisclosureViewer(buildPrisma(['agent-1']).prisma, 'org-1', 'user-1', { teamId: 'team-1' })
+  const unentitled = await resolveDisclosureViewer(buildPrisma([]).prisma, 'org-1', 'user-2', { teamId: 'team-1' })
 
   assert.equal(viewerSatisfiesBasis(basis, entitled), true)
   assert.equal(viewerSatisfiesBasis(basis, unentitled), false)
+})
+
+test('installation ownership cannot become an ordinary human agent disclosure scope', async () => {
+  const { prisma } = buildPrisma(['agent-1', 'installation-agent'], { installationAgentIds: ['installation-agent'] })
+  const viewer = await resolveDisclosureViewer(prisma, 'org-1', 'user-1', { teamId: 'team-1' })
+  assert.equal(viewerSatisfiesBasis([{ scopeId: 'agent-1', scopeType: 'agent' }], viewer), true)
+  assert.equal(viewerSatisfiesBasis([{ scopeId: 'installation-agent', scopeType: 'agent' }], viewer), false)
 })
 
 test('a human with no current membership is denied and never queries agent visibility', async () => {
   const missing = buildPrisma(['agent-1'])
   const inactive = buildPrisma(['agent-1'], { liveMembership: false })
 
-  const withoutUser = await resolveDisclosureViewer(missing.prisma, 'org-1', null)
-  const withoutMembership = await resolveDisclosureViewer(inactive.prisma, 'org-1', 'user-1')
+  const withoutUser = await resolveDisclosureViewer(missing.prisma, 'org-1', null, { teamId: 'team-1' })
+  const withoutMembership = await resolveDisclosureViewer(inactive.prisma, 'org-1', 'user-1', { teamId: 'team-1' })
 
   assert.deepEqual(withoutUser, { kind: 'autonomous' })
   assert.deepEqual(withoutMembership, { kind: 'denied' })
@@ -95,7 +65,7 @@ test('a human with no current membership is denied and never queries agent visib
 test('an unknown autonomous agent is denied rather than treated as no-human automation', async () => {
   const { prisma } = buildPrisma([], { agentExists: false })
 
-  const viewer = await resolveDisclosureViewer(prisma, 'org-1', null, { agentId: 'missing-agent' })
+  const viewer = await resolveDisclosureViewer(prisma, 'org-1', null, { agentId: 'missing-agent', teamId: 'team-1' })
 
   assert.deepEqual(viewer, { kind: 'denied' })
   assert.equal(viewerSatisfiesBasis([], viewer), false)
@@ -111,12 +81,15 @@ test('a fresh entitlement proof is reusable only for its exact human and organiz
 
   const accepted = await resolveDisclosureViewer(prisma, 'org-1', 'user-1', {
     liveEntitlements: proof,
+    teamId: 'team-1',
   })
   const wrongUser = await resolveDisclosureViewer(prisma, 'org-1', 'user-2', {
     liveEntitlements: proof,
+    teamId: 'team-1',
   })
   const wrongOrg = await resolveDisclosureViewer(prisma, 'org-2', 'user-1', {
     liveEntitlements: proof,
+    teamId: 'team-1',
   })
 
   assert.equal(accepted.kind, 'user')
@@ -131,54 +104,6 @@ test('a fresh entitlement proof is reusable only for its exact human and organiz
  * two queries plus one resolution per *distinct granter*, so the cost stops
  * following the page size.
  */
-const buildGrantPrisma = (input: {
-  messageGrants?: Array<{ grantedByUserId: string; messageId: string }>
-  scopeGrants?: Array<{
-    agentId: string
-    grantedByUserId: string
-    sourceScopeId: string
-    sourceScopeType: string
-  }>
-  channels?: Array<{ id: string; visibility: string }>
-  publicDestination?: boolean
-} = {}) => {
-  const calls: string[] = []
-  const messageGrantQueries: unknown[] = []
-  const prisma = {
-    agent: { findMany: async () => [] },
-    channel: {
-      findMany: async () => {
-        calls.push('channel')
-        return input.channels ?? (input.publicDestination ? [{ id: 'channel-1', visibility: 'public' }] : [])
-      },
-    },
-    channelMember: { findMany: async () => { calls.push('channelMember'); return [{ channelId: 'channel-1' }, { channelId: 'private-channel' }, { channelId: 'public-channel' }] } },
-    organization: { findUnique: async () => ({ externalOrgId: null }) },
-    disclosureGrant: {
-      findMany: async (args: unknown) => {
-        calls.push('disclosureGrant')
-        messageGrantQueries.push(args)
-        return input.messageGrants ?? []
-      },
-    },
-    organizationMember: {
-      findFirst: async () => { calls.push('organizationMember'); return { id: 'membership-1' } },
-    },
-    // Every granter here is a live member of the project the basis names, so a
-    // grant they made genuinely lifts it.
-    projectMember: {
-      findMany: async () => { calls.push('projectMember'); return [{ projectId: 'project-1' }] },
-    },
-    productAccountLink: { findUnique: async () => null },
-    scopeDisclosureGrant: {
-      findMany: async () => { calls.push('scopeDisclosureGrant'); return input.scopeGrants ?? [] },
-    },
-    teamMember: { findMany: async () => { calls.push('teamMember'); return [] } },
-    team: { findMany: async () => [] },
-  } as unknown as DisclosureAccessPrisma
-  return { calls, messageGrantQueries, prisma }
-}
-
 const withheldPage = (count: number) =>
   Array.from({ length: count }, (_unused, index) => ({
     agentId: `agent-${index}`,
@@ -354,7 +279,10 @@ test('an unrestricted page and an autonomous viewer never query grants at all', 
 const privateLineage = [{ sourceAuthorUserId: 'author-1', sourceChannelId: 'private-channel' }]
 const privateBasis = [{ scopeId: 'private-channel', scopeType: 'channel' }]
 
-test('a message grant over private lineage needs the sole original author', async () => {
+// Requester authority (docs/standards/disclosure-boundaries/requester-authority.md):
+// a message grant lifts private lineage while its granter can read the
+// conversation it came from, whoever wrote there.
+test('a message grant over private lineage needs a granter who reads that conversation now', async () => {
   const input = {
     agentId: 'agent-1',
     basis: privateBasis,
@@ -365,15 +293,67 @@ test('a message grant over private lineage needs the sole original author', asyn
     viewerChannelIds: ['destination-channel'],
     viewerUserId: 'viewer-1',
   }
-  const authorGrant = await resolveGrantedDisclosureScopeKeys(buildGrantPrisma({
-    messageGrants: [{ grantedByUserId: 'author-1', messageId: 'message-1' }],
-  }).prisma, input)
-  const otherGrant = await resolveGrantedDisclosureScopeKeys(buildGrantPrisma({
-    messageGrants: [{ grantedByUserId: 'other-user', messageId: 'message-1' }],
-  }).prisma, input)
+  const grantBy = (grantedByUserId: string, channelMembers?: Record<string, string[]>) =>
+    resolveGrantedDisclosureScopeKeys(buildGrantPrisma({
+      messageGrants: [{ grantedByUserId, messageId: 'message-1' }],
+      ...(channelMembers ? { channelMembers } : {}),
+    }).prisma, input)
 
-  assert.deepEqual([...authorGrant], ['channel:private-channel'])
-  assert.deepEqual([...otherGrant], [])
+  assert.deepEqual([...await grantBy('author-1')], ['channel:private-channel'])
+  assert.deepEqual([...await grantBy('other-member')], ['channel:private-channel'],
+    'another member of the conversation shares it as its author would')
+  assert.deepEqual([...await grantBy('outsider', { outsider: ['channel-1'] })], [],
+    'a granter who never could read the conversation never lifts it')
+
+  // A granter who leaves the conversation stops lifting it on the next read.
+  const rooms: Record<string, string[]> = { leaver: ['channel-1', 'private-channel'] }
+  const { prisma } = buildGrantPrisma({
+    channelMembers: rooms, messageGrants: [{ grantedByUserId: 'leaver', messageId: 'message-1' }],
+  })
+  assert.deepEqual([...await resolveGrantedDisclosureScopeKeys(prisma, input)], ['channel:private-channel'])
+  rooms.leaver = ['channel-1']
+  assert.deepEqual([...await resolveGrantedDisclosureScopeKeys(prisma, input)], [])
+})
+
+test('a multi-author or unknown-author conversation is lifted by a granter who reads it', async () => {
+  const input = {
+    agentId: 'agent-1',
+    basis: privateBasis,
+    channelId: 'destination-channel',
+    disclosureSources: [
+      { sourceAuthorUserId: 'author-1', sourceChannelId: 'private-channel' },
+      { sourceAuthorUserId: 'author-2', sourceChannelId: 'private-channel' },
+      { sourceAuthorUserId: null, sourceChannelId: 'private-channel' },
+    ],
+    messageId: 'message-1',
+    organizationId: 'org-1',
+    viewerChannelIds: ['destination-channel'],
+    viewerUserId: 'viewer-1',
+  }
+  const granted = await resolveGrantedDisclosureScopeKeys(buildGrantPrisma({
+    messageGrants: [{ grantedByUserId: 'author-2', messageId: 'message-1' }],
+  }).prisma, input)
+  assert.deepEqual([...granted], ['channel:private-channel'])
+})
+
+test('the granter must read a conversation of the lineage even when the basis does not name it', async () => {
+  // The reply was posted into the conversation it came from, so its basis
+  // names only the project; the lineage still names the conversation.
+  const input = {
+    agentId: 'agent-1',
+    basis: [{ scopeId: 'project-1', scopeType: 'project' }],
+    channelId: 'destination-channel',
+    disclosureSources: [{ sourceAuthorUserId: 'author-1', sourceChannelId: 'private-channel' }],
+    messageId: 'message-1',
+    organizationId: 'org-1',
+    viewerChannelIds: ['destination-channel'],
+    viewerUserId: 'viewer-1',
+  }
+  const grantBy = (rooms: string[]) => resolveGrantedDisclosureScopeKeys(buildGrantPrisma({
+    channelMembers: { granter: rooms }, messageGrants: [{ grantedByUserId: 'granter', messageId: 'message-1' }],
+  }).prisma, input)
+  assert.deepEqual([...await grantBy(['channel-1', 'private-channel'])], ['project:project-1'])
+  assert.deepEqual([...await grantBy(['channel-1'])], [])
 })
 
 test('standing scope grants never lift private conversation lineage', async () => {
@@ -493,4 +473,26 @@ test('a partial private-lineage backfill cannot authorize an uncovered private b
   })
 
   assert.deepEqual([...granted], [])
+})
+
+
+test('autonomous disclosure uses live bound projects, never the configured project as a grant', async () => {
+  let live = true
+  let query: unknown
+  const { prisma } = buildPrisma([])
+  prisma.agent.findFirst = (async () => ({ id: 'agent-1', teamId: 'team-1',
+    projectId: 'unbound-project', bindings: [] })) as typeof prisma.agent.findFirst
+  prisma.project.findMany = (async (args: unknown) => {
+    query = args
+    return live ? [{ id: 'bound-project' }] : []
+  }) as typeof prisma.project.findMany
+  const viewer = await resolveDisclosureViewer(prisma, 'org-1', null, { agentId: 'agent-1', teamId: 'team-1' })
+  assert.equal(viewerSatisfiesBasis([{ scopeType: 'project', scopeId: 'bound-project' }], viewer), true)
+  assert.equal(viewerSatisfiesBasis([{ scopeType: 'project', scopeId: 'unbound-project' }], viewer), false)
+  assert.deepEqual(query, { where: { organizationId: 'org-1', deletedAt: null,
+    channels: { some: { deletedAt: null, archivedAt: null, agentBindings: { some: { agentId: 'agent-1' } } } },
+    AND: [projectInTeamWhere('team-1')] }, select: { id: true } })
+  live = false
+  const revoked = await resolveDisclosureViewer(prisma, 'org-1', null, { agentId: 'agent-1', teamId: 'team-1' })
+  assert.equal(viewerSatisfiesBasis([{ scopeType: 'project', scopeId: 'bound-project' }], revoked), false)
 })

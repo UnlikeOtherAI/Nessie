@@ -69,8 +69,8 @@ runDatabaseTest('a ticket.work run\'s ticket tools act as the agent, through its
     where: { taskId: task.id, eventType: 'column_entered' }, orderBy: { createdAt: 'desc' },
   })
   assert.equal((transitioned.payload as { by?: string }).by, `agent:${s.agentId}`)
-  // Its own move into Review parked its own work, in the move.
-  assert.equal((await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).status, 'parked')
+  // Review keeps work active so the written workflow decides the next step.
+  assert.equal((await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).status, 'active')
 
   // No binding, no reach: the run never falls back to a person's access.
   await prisma.agentBinding.deleteMany({ where: { agentId: s.agentId, channelId: s.channelId } })
@@ -162,7 +162,7 @@ runDatabaseTest('a ticket.work run\'s conversation is only the agent\'s own repl
     threadId: work.threadId,
     ...(ticketWorkAgentId ? { ticketWorkAgentId } : {}),
     viewer: { kind: 'autonomous' },
-  })
+  }).then((read) => read.turns)
   const admitted = await window(s.agentId)
   assert.deepEqual(admitted.map((message) => message.content), [own.content, steer.content])
   // Without the rule the same thread would hand the run everyone's words.

@@ -98,9 +98,19 @@ test('the accounts list is one credentialed read of every sign-in', async () => 
   const accounts = [{ slot: null }, { slot: OTHER }]
   await recordingFetch(() => Response.json({ data: { accounts } }), async (seen) => {
     assert.deepEqual(await api.listAccounts(), accounts)
-    assert.equal(seen[0]?.url, 'https://api.example.test/api/v1/identity/auth/accounts')
+    assert.equal(seen[0]?.url, 'https://api.example.test/api/auth/accounts')
     assert.equal(seen[0]?.credentials, 'include')
     // Reading the list is about every sign-in, so it names none of them.
     assert.equal(seen[0]?.slot, null)
+  })
+})
+
+test('confirmed family logout rejects upstream errors and preserves captured slot', async () => {
+  const api = createAuthSessionApi('https://api.example.test', { accountSlot: () => SLOT })
+  await recordingFetch(() => new Response(JSON.stringify({ error: { code: 'LOGOUT_UNAVAILABLE',
+    message: 'Retry logout' } }), { status: 503, headers: { 'content-type': 'application/json' } }), async seen => {
+    await assert.rejects(api.logout('source-bearer', { accountSlot: OTHER, requireConfirmation: true }))
+    assert.equal(seen[0]?.slot, OTHER)
+    assert.equal(seen[0]?.credentials, 'include')
   })
 })

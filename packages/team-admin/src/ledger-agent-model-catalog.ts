@@ -3,6 +3,8 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { type AgentModelOption, AgentModelOptionSchema } from '@nessie/schemas'
 import {
   attributionFromActorContext,
+  isLedgerEndpoint,
+  ledgerAgentEndpoint,
   type LedgerIdentityService,
   type PinnedFetch,
 } from '@nessie/runtime'
@@ -12,7 +14,7 @@ import { compareAgentModelOptions } from './agent-model-order.js'
 const DEFAULT_LEDGER_URL = 'https://ledger.unlikeotherai.com'
 const LEDGER_MODELS_PATH = '/v1/models'
 const LEDGER_MODELS_TIMEOUT_MS = 10_000
-const MAX_OUTPUT_TOKENS = 2_147_483_647
+const MAX_MODEL_TOKENS = 2_147_483_647
 
 const LedgerModelListSchema = z.object({
   data: z.array(z.object({
@@ -26,7 +28,8 @@ const LedgerModelListSchema = z.object({
     }).optional(),
     endpoints: z.array(z.string()).optional(),
     // Capability metadata is advisory. Keep a malformed provider value from
-    // invalidating otherwise usable model selection; the cap reader validates it.
+    // invalidating otherwise usable model selection; the limit reader validates it.
+    max_input_tokens: z.unknown().optional(),
     max_output_tokens: z.unknown().optional(),
     // The rates Ledger publishes for the model. Advisory for the same reason:
     // `listLedgerModelServicePrices` validates it and skips what it cannot read.
@@ -84,6 +87,8 @@ type ListLedgerAgentModelsOptions = {
   fetchImpl?: PinnedFetch
   ledgerPublicUrl?: string
   requestHeaders?: Record<string, string>
+  /** Aborts the catalogue request for a caller that stops waiting before it times out. */
+  signal?: AbortSignal
 }
 
 const trimmed = (value: string | undefined): string | undefined => {
@@ -168,7 +173,7 @@ const toAgentModelOptions = (
       || !serviceId
       || !serviceName
       || !model
-      || !entry.endpoints?.includes('chat/completions')
+      || !entry.endpoints?.includes(ledgerAgentEndpoint(serviceId))
     ) {
       continue
     }
@@ -207,12 +212,13 @@ const loadLedgerModelCatalog = async (
   const headers = new Headers(input.requestHeaders)
   headers.set('Authorization', `Bearer ${apiKey}`)
 
+  const timeout = AbortSignal.timeout(LEDGER_MODELS_TIMEOUT_MS)
   let response: Response
   try {
     response = await (input.fetchImpl ?? fetch)(endpoint, {
       headers,
       method: 'GET',
-      signal: AbortSignal.timeout(LEDGER_MODELS_TIMEOUT_MS),
+      signal: input.signal ? AbortSignal.any([input.signal, timeout]) : timeout,
     })
   } catch {
     throw new LedgerAgentModelCatalogError(
@@ -240,26 +246,62 @@ const loadLedgerModelCatalog = async (
   return parsed.data
 }
 
-/**
- * Read Ledger's advertised completion ceiling for one direct service model.
- * A missing field remains unknown; callers must retain their configured cap.
- */
-export const findLedgerModelOutputTokenCap = async (
-  input: ListLedgerAgentModelsOptions & { model: string; provider: string },
+type LedgerModelTokenLimitOptions = ListLedgerAgentModelsOptions & { model: string; provider: string }
+
+const findLedgerModelTokenLimit = async (
+  input: LedgerModelTokenLimitOptions,
+  field: 'max_input_tokens' | 'max_output_tokens',
 ): Promise<number | undefined> => {
   const catalog = await loadLedgerModelCatalog(input)
   const value = catalog.data.find((entry) => (
     entry.kind === 'service'
     && entry.id === input.model
     && entry.service?.id === input.provider
-  ))?.max_output_tokens
+  ))?.[field]
   return typeof value === 'number'
     && Number.isInteger(value)
     && value > 0
-    && value <= MAX_OUTPUT_TOKENS
+    && value <= MAX_MODEL_TOKENS
     ? value
     : undefined
 }
+
+/**
+ * Read Ledger's advertised completion ceiling for one direct service model.
+ * A missing field remains unknown; callers must retain their configured cap.
+ */
+export const findLedgerModelOutputTokenCap = (
+  input: LedgerModelTokenLimitOptions,
+): Promise<number | undefined> => findLedgerModelTokenLimit(input, 'max_output_tokens')
+
+/**
+ * Read Ledger's advertised input limit for one direct service model. A missing
+ * field remains unknown; callers must retain their own context window.
+ */
+export const findLedgerModelInputTokenLimit = (
+  input: LedgerModelTokenLimitOptions,
+): Promise<number | undefined> => findLedgerModelTokenLimit(input, 'max_input_tokens')
+
+/**
+ * One exact model's real completion capacity: Ledger's advertised ceiling for
+ * a model it hosts, otherwise the provider connector's capability snapshot.
+ * Never another model's limit, and never a context window. `undefined` means
+ * nobody published one, so the provider applies its own.
+ */
+export const resolveModelOutputTokenCap = async (input: {
+  apiKey?: string
+  baseUrl?: string
+  capabilityMaxOutputTokens?: number
+  model: string
+  provider: string
+  requestHeaders?: Record<string, string>
+}): Promise<number | undefined> => input.baseUrl && isLedgerEndpoint(input.baseUrl)
+  ? findLedgerModelOutputTokenCap({
+    config: { apiKey: input.apiKey, baseUrl: input.baseUrl },
+    ledgerPublicUrl: new URL(input.baseUrl).origin, model: input.model, provider: input.provider,
+    ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
+  })
+  : input.capabilityMaxOutputTokens
 
 /**
  * The token prices Ledger publishes for the models this deployment's key may
@@ -296,9 +338,12 @@ export const listLedgerModelServicePrices = async (
 }
 
 /**
- * Load only models that can power the agentic loop. Ledger also lists models
- * for embeddings, images, and incompatible protocols; those cannot service
- * Nessie's OpenAI chat-completions loop and are intentionally excluded.
+ * Load only models that can power the agentic loop: those whose service grants
+ * the endpoint agent turns are sent to (`ledgerAgentEndpoint` — Responses for
+ * OpenAI's services, the region-locked `openai-us` / `openai-eu` included;
+ * Messages for Anthropic's, `anthropic-us` and `bedrock-eu` included;
+ * chat/completions elsewhere). Ledger also lists models for
+ * embeddings, images, and incompatible protocols; those are excluded.
  */
 export const listLedgerAgentModels = async (
   input: ListLedgerAgentModelsOptions,
@@ -340,4 +385,18 @@ export const assertLedgerAgentModelSelection = async (input: {
       'Select a model from the available Ledger models.',
     )
   }
+}
+
+/** Fresh raw cards for the UOA advisory rater; never serialize these to the browser. */
+export const listLedgerAgentModelPriceCards = async (
+  input: ListLedgerAgentModelsOptions,
+): Promise<{ provider: string; model: string; pricing: unknown }[]> => {
+  const catalog = await loadLedgerModelCatalog(input)
+  const eligible = new Set(toAgentModelOptions(catalog).map(optionKey))
+  return catalog.data.flatMap((entry) => {
+    const provider = trimmed(entry.service?.id)
+    const model = trimmed(entry.id)
+    return provider && model && eligible.has(optionKey({ provider, model }))
+      ? [{ provider, model, pricing: entry.pricing ?? null }] : []
+  })
 }

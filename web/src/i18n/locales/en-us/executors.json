@@ -1,0 +1,263 @@
+{
+  "what": {
+    "heading": "What Nessie Computer is",
+    "agentHasNoComputer": "Nessie Computer lets agents you approve use folders, programs and AI you make available on a computer you control.",
+    "daemon": "Install it on the machine that will do the work and connect it to your Nessie team. The app connects out to Nessie over the internet.",
+    "isNot": "You decide what the team can use on that machine. Start with the folders and programs needed for the work.",
+    "development": "To give a computer coding work — tickets an agent develops, which you follow in Dev, and the coding sessions on your computers — see <development>Development</development>. To let your agents use AI from it — Codex, Claude Code or a model you host — see <localModels>AI models on your own computers</localModels>.",
+    "owner": {
+      "heading": "Who can use a computer",
+      "intro": "A computer belongs to the person who connected it, and it starts as theirs alone. They, or anyone they make an administrator, decide who else may use it on the computer’s <strong>People</strong> tab, and which agents on its <strong>Agents</strong> tab.",
+      "headers": {
+        "scope": "Who",
+        "invoke": "What they can do",
+        "manage": "How they get it"
+      },
+      "rows": [
+        {
+          "scope": "Owner",
+          "invoke": "Uses it, manages it, and answers and closes its coding sessions. Work uses the account and permissions set on the computer.",
+          "manage": "Connecting the computer. Ownership does not move to anyone else."
+        },
+        {
+          "scope": "A named person",
+          "invoke": "<strong>Can use</strong>: starts any agent allowed on it, for their own work. <strong>Admin</strong>: also manages its agents, sharing and lifecycle.",
+          "manage": "<strong>Add people</strong> on the People tab."
+        },
+        {
+          "scope": "A project",
+          "invoke": "Its members use it for that project’s work.",
+          "manage": "<strong>Add a project</strong> on the People tab."
+        },
+        {
+          "scope": "Everyone in the team",
+          "invoke": "Everyone in the team, now or later, can use it.",
+          "manage": "The <strong>Everyone in</strong> switch on the People tab."
+        }
+      ],
+      "lastAdmin": "Sharing with a project or the whole team also lets the team’s administrators manage the computer. Owning the organization gives no access to someone’s personal computer on its own, and a computer connected to one team never appears in another. Using a computer does not open anyone else’s conversations on it."
+    }
+  },
+  "ownerControl": {
+    "title": "Stay in control of your computer",
+    "text": [
+      "A computer you connected stays under your control while any of your sign-ins to Nessie is current. It does not depend on the sign-in you used to connect it, and while it is online it keeps its own connection renewed.",
+      "These still end your control: signing out everywhere, changing your password or two-factor sign-in, leaving the team and removing the computer."
+    ],
+    "steps": [
+      "Open the computer in <strong>Admin</strong> › <strong>Computers</strong>.",
+      "If its page says Nessie can’t confirm you still own it, select <strong>Confirm it’s mine</strong>."
+    ],
+    "after": [
+      "A computer connected before December 2026 needs this once. So does any computer after you sign out everywhere or change your password or two-factor sign-in. Only you, as its owner, see the button."
+    ]
+  },
+  "operations": {
+    "heading": "What an agent can actually do with one",
+    "intro": "The operation vocabulary is fixed in code, not configured per deployment. It divides in two, and the division decides what you need to install: some operations Nessie Computer serves from its own scratch directory with no virtual machine at all, and the rest need a per-session guest VM on the host.",
+    "headers": {
+      "operation": "Operation",
+      "does": "What it does",
+      "guest": "Guest VM"
+    },
+    "yes": "Yes",
+    "no": "No",
+    "rows": {
+      "fileRead": "List and read files in the folders shared with the selected team.",
+      "fileWrite": "Write into a copy-on-write draft of that workspace. It never opens the real root for writing.",
+      "review": "Report what the draft changed — up to 100 relative paths with kind and byte count, plus a manifest digest. It carries no file contents.",
+      "stop": "Tear down the session this run owns.",
+      "run": "Run one command as a shell-free argument vector in a guest with no egress. There is no shell string anywhere in this path.",
+      "browser": "Drive a browser inside the guest against an origin list configured on the machine. Observation returns a bounded accessibility tree and an optional downscaled image; actions are navigate, click, type, press and scroll against a node the agent has just observed — never a selector, a coordinate or a script.",
+      "coding": "Start a managed Codex session in the guest and read back typed lifecycle state. There is no terminal attach and no prompt channel: the agent learns whether the session is running, not what is on its screen.",
+      "promote": "Apply a reviewed draft to the real workspace. This is the only operation that writes to the host, and it is deliberately not offered to models at all."
+    },
+    "bundle": "The operations that need no guest are the <strong>workspace bundle</strong>. A host that cannot start a guest is not a broken computer: it connects normally, reports its sandbox backend as <code>none</code>, and offers the workspace bundle and nothing else. That is the state a Windows edition without Hyper-V, or a Linux machine whose user cannot use <code>/dev/kvm</code>, ends up in, and the interface names it rather than failing obscurely.",
+    "browserNote": "Browser work is never something an agent starts on its own initiative. The ordinary single-operation binding route refuses <code>browser.open</code> and <code>browser.observe</code> outright; a browser run is launched by a person from a channel, as one bundle of four operations on a fresh run, and no further binding can be added to it afterwards. Managed coding sessions work the same way.",
+    "unavailable": "Two further groups exist in the code and are deliberately unavailable. Operations for driving a Chrome tab you are already signed into have a complete local implementation and a native-messaging extension, but the control plane refuses to advertise them until the server can prove the originating conversation was private and record who disclosed what — the foundation is inert on purpose, and the extension is not shipped in either installer. And several coding operations — attach, prompt, interrupt and close — are named in the schema but have no implementation, so they cannot be granted."
+  },
+  "how": {
+    "heading": "How it works",
+    "outbound": {
+      "heading": "The connection is outbound, always",
+      "body": "Nessie Computer connects to your Nessie server. For that connection, you can leave inbound firewall ports closed and use the computer behind a home router or on a company VPN that allows access to Nessie.",
+      "https": "The API origin must be HTTPS. The single exception is a loopback address for people running Nessie on their own machine, behind its own environment variable; no ordinary flag turns a production origin into plain HTTP."
+    },
+    "pairing": {
+      "heading": "Connecting proves a machine, and a person confirms it",
+      "twoSided": "Connecting is a two-sided proof. Nessie Computer asks Nessie for an eight-digit pairing code, which lasts ten minutes and works once; Nessie keeps only what it needs to find that attempt. Code expiration does not disconnect an already paired computer.",
+      "machine": "On the machine, Nessie Computer generates an Ed25519 key pair, stores it in owner-only OS-protected storage, and writes the exact signed request to disk <em>before</em> it makes any network call — so a lost response can be retried with the same prepared key rather than quietly connecting twice. Nessie stores the public key and its fingerprint. It never stores the private key.",
+      "confirm": "Open <strong>Add a computer</strong> in <strong>Computers</strong>, or follow <strong>Open Nessie to finish</strong> from the app. Enter the code and check the computer and team shown before connecting.",
+      "lostKey": "A machine that loses its key cannot reclaim its record. It is disconnected and connected again as a new computer. Key rotation, by contrast, is a single transaction signed by both the old key and the new one."
+    },
+    "descriptor": {
+      "heading": "The descriptor is the machine’s signed claim about itself",
+      "claim": "A connected computer publishes a <strong>descriptor</strong>: a signed, monotonically revised statement of structural facts only — which operation schemas it supports, its resource and network limits, its platform, and a digest of its local policy. It carries no host paths and creates no authority in the cloud.",
+      "review": "A correctly signed revision takes effect as soon as it arrives; there is no separate review step. What the computer offers is still decided by its own local settings, and revisions only move forward, so an older claim cannot be replayed.",
+      "signature": "Be clear about what the signature proves. A descriptor signed by a connected computer’s key proves that key made the claim. It does not prove the host is uncompromised, and the interface is required to say so."
+    },
+    "dispatch": {
+      "heading": "Dispatch: candidate, binding, command, receipt",
+      "candidate": "An agent never names a computer. Before a run can use one, Nessie resolves the logical operation into an opaque, short-lived <em>availability candidate</em>. The response contains no computer id; the database keeps only a digest of the handle alongside who and what it was resolved for. Models and clients receive a handle, not a selectable machine.",
+      "resolver": "Availability is one resolver, used identically by the API, the worker, the UI and the assistant:",
+      "binding": "Consuming the candidate creates a <strong>binding</strong> under a database lock that rechecks every one of those gates a second time and advances a monotonic fence. Dispatch rechecks them again. The consequence is that a grant withdrawn, a policy narrowed or a computer disconnected between two steps stops the work rather than being noticed afterwards — and a retry can never land on a different machine than the one the run was bound to.",
+      "queue": "The command itself rides on Nessie’s ordinary queue job and tool-call lifecycle rather than a second one of its own. Nessie Computer asks for work over its authenticated control channel; it is never pushed to. A command moves through four receipts and no others:",
+      "frames": "Every frame binds the command id, the run provenance, the binding fence, the capability revision, an expiry, an idempotency key and digests of both the arguments and the payload. Nessie Computer refuses a mismatch, a stale policy, a replay, or a second result for a command it has already completed. Arguments and terminal results are encrypted with AES-256-GCM at rest; the database keeps bounded ciphertext and canonical digests, not content.",
+      "unknown": "If an acknowledgement is lost, Nessie does <em>not</em> assume success. The command is recorded as an unknown outcome and the run follows the normal recovery path; Nessie Computer, which journals each delivered command locally before it starts work, will not repeat the side effect. A late receipt can still resolve the ambiguity honestly."
+    },
+    "trust": {
+      "heading": "Trust boundary",
+      "headers": {
+        "principal": "Principal",
+        "can": "Can",
+        "cannot": "Cannot"
+      },
+      "rows": [
+        {
+          "principal": "Person",
+          "can": "Connect a computer, manage it when entitled, confirm access and policy changes, and pause it on the computer itself.",
+          "cannot": "Widen a policy the machine itself denies, or act without current entitlement."
+        },
+        {
+          "principal": "Agent, including the personal assistant",
+          "can": "Invoke an operation already available to it; prepare a proposed access change for the person who asked.",
+          "cannot": "Administer access, approve itself, pick a machine, change local policy, or apply a change it prepared."
+        },
+        {
+          "principal": "Nessie control plane",
+          "can": "Resolve availability, bind a run, lease commands, keep redacted audit facts.",
+          "cannot": "Dial the machine, widen local policy, reach host credentials, or treat terminal text as an authorization or an outcome."
+        },
+        {
+          "principal": "Nessie Computer",
+          "can": "Enforce local policy, connect outward, run the guest and gateway, acknowledge commands, and refuse all new work while its owner has paused it.",
+          "cannot": "Expand its own scope, accept stale or replayed work, expose the host workspace or credentials directly, or send raw local data into the audit trail."
+        },
+        {
+          "principal": "Guest VM and the tools inside it",
+          "can": "Work in a copy-on-write sandbox, reaching the network only through the gateway.",
+          "cannot": "Reach host files, host credentials, direct network or DNS, or promote a host change."
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Installing Nessie Computer and connecting a team",
+    "summary": "Download Nessie Computer for Apple silicon Mac or x64 Windows, or use the x64 Debian or Fedora packages. Each connected team has its own local settings. Use Nessie to manage who can use the computer, and Nessie Computer to manage which local resources they can use.",
+    "guide": "The <setup>installation guide</setup> has exact commands, the eight-digit code flow, local settings, startup, updates and removal.",
+    "proven": {
+      "heading": "How far each platform has actually been proven",
+      "body": "The state of the three guest sandboxes differs, and the difference is material. macOS is the backend with a working, exercised guest path. The Firecracker backend on Linux and the Hyper-V backend on Windows are implemented and covered by host-side tests — the launch sequence, the disk images, the control and egress transports, the draft protocol — but no guest has yet booted on real hardware in this project’s continuous integration, because that needs a machine with KVM or Hyper-V and the jobs that would prove it have never had one. The workspace bundle, which needs no guest, is exercised end to end on Windows against a real control loop. Treat guest-backed operations on Linux and Windows as unproven until you have proven them on your own hardware. The pairing screen in Nessie says the same thing in its own words."
+    }
+  },
+  "security": {
+    "heading": "Security and containment",
+    "root": {
+      "heading": "Folders you share from the computer",
+      "selection": "In Nessie Computer, choose the team and open <strong>Access</strong> › <strong>Folders</strong>. Share only folders the team needs. Sandboxed commands, coding sessions and the sandboxed browser require exactly one folder.",
+      "paths": "File operations accept relative paths only. They reject traversal and every symbolic-link component, re-check that the configured root is still an ordinary directory, and return bounded structured results containing no host path."
+    },
+    "writes": {
+      "heading": "Writes go to a copy, and only a person promotes them",
+      "draft": "An agent never writes to your files. <code>file.write</code> creates a bounded copy-on-write tree under Nessie Computer’s own state directory, keyed to the run, and later reads and listings for that run see the draft. Guest work, including coding sessions, uses the same copy-on-write scratch.",
+      "promote": "Applying a draft to the real workspace is a single operation — <code>workspace.promote</code> — and it is the only host write in the system. It has no model-facing schema at all: no agent, no assistant and no caller-supplied path can turn a draft into a host write. Instead a person opens <strong>Your reviewed drafts</strong>, presses <strong>Review promotion</strong>, and confirms with their current password. The server then rechecks the acknowledged review digest, the manifest digest, the originating run, user and agent, the authorization revision, the operation grant and the active local policy before it creates the command. On the machine, Nessie Computer rebuilds the manifest itself and refuses a digest that has changed — so an edit made after the review cannot ride in on the review’s approval.",
+      "apply": "The apply itself is descriptor-based and journalled. The native helper receives the workspace root and the draft as already-open directory descriptors, never as paths; it validates every component with no-follow operations, refuses symbolic links, hard links, special files and mount crossings, and keeps an all-or-recover journal so that a crash either finishes the validated manifest or restores the original before anything else runs."
+    },
+    "guest": {
+      "heading": "The guest has no network, and egress is forced",
+      "isolation": "When an operation does need a guest, it is a per-session Linux micro-VM with no host home, no Docker socket, no SSH agent, no inherited environment and no host mount other than the workspace share. The executable runtime mount is read-only; the writable workspace mount forbids execution, so anything that runs comes from the verified runtime payload rather than from something an agent wrote. The guest drops to an unprivileged identity before it opens any socket, and a root-owned share fails the boot rather than leaving a privileged workload running.",
+      "noNetwork": "Most importantly, the guest has no network interface. On Linux the launch sequence deliberately never configures one and no TAP device is created; on Windows the virtual network adapter Hyper-V adds by default is removed during setup. The guest’s only route off the machine is a loopback proxy inside it, tunneled over a virtual socket to a bridge on the host, which hands the bytes to Nessie Computer’s own gateway — an owner-only local socket listener with no TCP listener and no general forwarding mode. That gateway is where HTTP, CONNECT, WebSocket, redirect, origin, download and upload policy is enforced, using Nessie’s existing pinned-fetch machinery rather than a second implementation of the same rules. There is no NAT bridge and no direct DNS resolver: alternate DNS, raw TCP, QUIC and proxy bypass are all denied.",
+      "origins": "The website list that gateway enforces is set on the machine, by its owner, under Access › Websites, and is deliberately never uploaded. The interface names that absence rather than pretending Nessie is an origin-policy editor: to know which websites an agent may reach on a computer, ask the person who owns it."
+    },
+    "credentials": {
+      "heading": "Credentials",
+      "store": "No host credential store is ever mounted into a guest. Not the keychain, not <code>~/.codex</code> or <code>~/.claude</code>, not a global CLI token, not an environment variable carrying an API key. The only supported login for a managed coding session is an owner-private authentication file whose contents are read solely by the owner-controlled initrd builder — never by Nessie, never by the descriptor, never by a log or a command argument — and moved once into a private home inside the guest, which is destroyed with the VM. That guest can reach exactly one origin.",
+      "browser": "The guest browser is stricter still: each session gets a fresh private browser profile and refuses one prepared by the workspace, so it starts with no cookies, no extensions and no ambient signed-in state.",
+      "persisted": "Raw local data can reach a model provider only inside an explicit, bounded run. What Nessie persists is redacted manifests, argument and policy digests, result digests and structured status. File contents, terminal output, browser DOM, credentials and authentication factors are forbidden from database records, audit entries, logs, realtime events and error reports."
+    },
+    "grants": {
+      "heading": "What an operator grants, and how they take it back",
+      "exact": "Permission to use a computer is not one switch. An agent can invoke an operation only when it holds a grant for that <em>exact</em> computer and that <em>exact</em> operation, <em>and</em> the ordinary logical tool policy allows it, <em>and</em> the run’s scope matches, <em>and</em> the machine’s own local policy permits it. Granting one computer an operation therefore authorizes nothing on another, and nothing reaches further than what the machine’s owner allows on it.",
+      "immediate": "Agent access and sharing both take effect at once on the page itself, with no approval continuation, password prompt or fresh-authentication step. On the computer’s <strong>Agents</strong> tab a manager turns an agent’s access to the machine on or off directly; on <strong>People</strong> they give a person Can use or Admin, or extend use to a project or to everyone on the current team, the same way. In your own assistant conversation — only there, never in a shared channel, a scheduled job or another agent’s run — the assistant can prepare an agent-access or assignment change instead, which posts a confirmation card in that conversation; nothing changes until you press Allow access on it, and chat text is never a confirmation.",
+      "password": "Two changes still require you to re-enter your current password at the moment of confirmation: an assistant-prepared assignment that gives a person, rather than an agent, the machine; and a standing policy that lets colleagues start commands on it as its owner, the unattended ticket-work policy. Disconnecting or removing a machine deliberately asks for neither, since a kill switch must never be harder to reach than what it stops. Promotion of a reviewed draft always does. The audit trail records the acting person and the assistant’s involvement separately.",
+      "states": "A computer moves through a small, explicit set of states:",
+      "lifecycle": "Open <strong>Turn off or remove</strong> on the computer’s page. Use <strong>Turn off for now</strong> to stop new work and <strong>Turn on</strong> to resume. <strong>Disconnect</strong> ends the pairing. <strong>Remove from Nessie</strong> also removes the computer from the list. If you paused it on the computer, resume it there."
+    }
+  },
+  "operating": {
+    "heading": "Running Nessie Computer",
+    "health": {
+      "heading": "Checking it is healthy",
+      "liveness": "Nessie’s own answer is liveness. Nessie Computer signs a heartbeat, and a computer whose last authenticated activity is older than sixty seconds is durably marked offline before it can be listed, selected or dispatched to. A computer that shows as online has proven itself within the last minute.",
+      "noEndpoint": "There is no health endpoint on the machine — Nessie Computer listens on no operator-facing port at all, by design. On macOS and Linux, ask the CLI directly:",
+      "where": "On macOS, status reports each team’s launchd agent. The systemctl command is Linux-only. On Windows the notification-area icon is the at-a-glance answer, its menu names the reason, and the service log carries the detail. On every platform the computer’s <strong>Overview</strong> tab in Nessie shows what it allows, its data boundary and when it was last seen."
+    },
+    "logs": {
+      "heading": "Logs",
+      "headers": {
+        "platform": "Platform",
+        "where": "Where"
+      },
+      "linux": "<linuxLog/>; Nessie Computer keeps no log file of its own",
+      "windows": "<windowsLog/>, which <strong>Settings › Help › Open logs folder</strong> in Nessie Computer opens",
+      "refusals": "Every refusal a person can act on lands there: an unsigned or tampered runtime, a state directory that would not secure, a team that did not start at boot. What never lands there is a pairing code, a key, or a child process’s output. There is no log-level setting to raise, because there is nothing more verbose to turn on.",
+      "mac": "The Mac CLI writes each team’s service log to <macLog/>."
+    },
+    "upgrading": {
+      "heading": "Upgrading",
+      "body": "Upgrade the CLI through Homebrew, APT or DNF, then restart each team’s service with <code>disable</code> followed by <code>enable</code>. WinGet upgrades Nessie Computer for Windows. Direct Nessie Desktop installers offer signed in-app updates; MSI and Debian installs use their package manager. Connected teams and local permissions survive upgrades."
+    },
+    "removing": {
+      "heading": "Stopping and removing",
+      "stopping": "Stopping is a graceful path Nessie Computer owns, not a kill. It receives a termination signal, stops every guest session, releases its lease and exits. On Linux the unit waits fifteen seconds for a ten-second teardown budget and deliberately never escalates to an uncatchable kill — because a process killed mid-teardown strands a micro-VM and a workspace overlay with nothing left to clean them up. A stop that hangs is therefore visible in <code>systemctl --user status</code> rather than silent, and escalating is an explicit human decision.",
+      "linux": "To remove the Linux package:",
+      "windows": "On Windows, <code>msiexec /x</code> stops and removes the service, its registry entries and the startup entry. On both platforms the connection’s state is deliberately left behind — <linuxState/> on Linux and <windowsState/> on Windows. A connection is a machine key and a signed policy revision, and uninstalling a program is not a request to destroy them; reinstalling finds them where they were. Delete the directory by hand to forget a connection, and disconnect the computer in Nessie to end it from the other side.",
+      "forget": "To end a team’s access from the machine, select that team in Nessie Computer and choose <strong>Disconnect…</strong>. This removes the local connection and unapproved file changes. If the computer was offline, the old record can still appear in Nessie. Use <strong>Remove from Nessie</strong> on that record to take it off the list."
+    },
+    "failures": {
+      "heading": "Common failures",
+      "headers": {
+        "symptom": "Symptom",
+        "meaning": "What it means"
+      },
+      "rows": [
+        {
+          "symptom": "The computer connects but offers only file operations",
+          "meaning": "The host reported no usable sandbox backend. On Linux, check whether you can read and write <code>/dev/kvm</code> and whether you are in the <code>kvm</code> group — log out and back in after adding yourself. On Windows, the edition has no Hyper-V; it is an edition, not a setting."
+        },
+        {
+          "symptom": "Nessie Computer’s controls are missing entirely",
+          "meaning": "The build is not verifiably from the expected publisher. On Linux the runtime must be root-owned with no group or world write bit; on Windows and macOS the signature must match the publisher or team pinned into the build. Each of these refuses in words and names the remedy rather than hiding the controls."
+        },
+        {
+          "symptom": "The service runs but starts no team and refuses every command",
+          "meaning": "Something in the install was replaced after packaging. This is the intended behavior: a tampered install answers with the reason instead of disappearing, because a stopped service would make Nessie Computer name the wrong remedy."
+        },
+        {
+          "symptom": "A run ends with an unknown outcome",
+          "meaning": "A terminal acknowledgement was lost. Nessie will not report a result it did not receive: the command is marked unknown, the run takes the recovery path, and the side effect is not repeated. A late receipt from the computer can still resolve it."
+        },
+        {
+          "symptom": "An operation that worked yesterday is refused today",
+          "meaning": "A gate changed between binding and dispatch, and the checks are repeated at every step: a grant withdrawn, a descriptor revision awaiting review, a narrowed local policy, a scope that no longer matches the run, a pause on the computer, or a revocation. The refusal names which."
+        },
+        {
+          "symptom": "An agent asks for a browser and is told it cannot",
+          "meaning": "Browser and coding work are launched by a person from a channel as a whole bundle on a fresh run. The ordinary binding route refuses them by design, and no browser operation can be added to a run that is already doing something else."
+        }
+      ]
+    }
+  },
+  "computers": {
+    "title": "Find your computers",
+    "text": [
+      "Select your team, then open <strong>Admin</strong> › <strong>Computers</strong> or open your avatar menu and choose <strong>Your settings</strong> › <strong>Your computers</strong>. If you haven’t connected a computer, you’ll land on the install tab. Choose <strong>Computers</strong> to see machines already shared with you.",
+      "The list shows each computer’s status, when it was last seen, how you can use it and how many sessions you can open. <strong>Yours</strong> identifies a machine you connected. A shared computer names its owner, team or project where you have access to that information."
+    ],
+    "items": [
+      "Open a row for <strong>Overview</strong>, the computer’s connection status and what it can do. Use <strong>Sessions</strong> in the header to find sessions across your computers.",
+      "For a project’s computers, open that project’s <strong>Settings</strong> › <strong>Computers</strong>. If a local folder change needs your approval, use <strong>Review edits</strong> above the list.",
+      "<strong>Online</strong> means the machine is connected. Check <strong>People</strong> and <strong>Agents</strong> on the computer’s page for access. If the machine is <strong>Offline</strong> or <strong>Turned off</strong>, follow <recovery>Get a computer back online</recovery>."
+    ]
+  }
+}

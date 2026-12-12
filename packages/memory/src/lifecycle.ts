@@ -1,4 +1,7 @@
+import { retireMemoryDerivations } from './forget-derivations.js'
 import type { Pool } from 'pg'
+import { thoughtOfRecord } from './remember/thought-record.js'
+import { THOUGHT_TEAM_JOINS_SQL, thoughtInTeamSql } from './scopes.js'
 import { withTransaction } from './transaction.js'
 
 // --- Outcome Tracking ---
@@ -25,7 +28,7 @@ export const recordOutcome = async (
          AND tr.thought_id = t.id
          AND t.organization_id = $4::uuid
          AND tr.outcome = 'pending'
-       RETURNING id`,
+       RETURNING tr.id`,
       [
         input.outcome,
         input.outcomeNotes ?? null,
@@ -141,20 +144,24 @@ export type ExperienceStats = {
 export const getExperienceStats = async (
   organizationId: string,
   actorId: string | null,
+  /** The selected team: only decisions recorded on its thoughts are counted. */
+  teamId: string,
   pool: Pool,
 ): Promise<ExperienceStats> => {
   const whereClause = actorId
-    ? 'WHERE organization_id = $1 AND actor_id = $2'
-    : 'WHERE organization_id = $1'
-  const params = actorId ? [organizationId, actorId] : [organizationId]
+    ? `WHERE r.organization_id = $1 AND ${thoughtInTeamSql(2)} AND r.actor_id = $3`
+    : `WHERE r.organization_id = $1 AND ${thoughtInTeamSql(2)}`
+  const params = actorId ? [organizationId, teamId, actorId] : [organizationId, teamId]
 
   const result = await pool.query(
     `SELECT
-       count(*) FILTER (WHERE outcome != 'pending') AS total_decisions,
-       count(*) FILTER (WHERE outcome = 'successful') AS successful,
-       count(*) FILTER (WHERE outcome = 'failed') AS failed,
-       count(*) FILTER (WHERE outcome = 'pending') AS pending
-     FROM thought_reasonings
+       count(*) FILTER (WHERE r.outcome != 'pending') AS total_decisions,
+       count(*) FILTER (WHERE r.outcome = 'successful') AS successful,
+       count(*) FILTER (WHERE r.outcome = 'failed') AS failed,
+       count(*) FILTER (WHERE r.outcome = 'pending') AS pending
+     FROM thought_reasonings r
+     JOIN thoughts th ON th.id = r.thought_id
+     ${THOUGHT_TEAM_JOINS_SQL}
      ${whereClause}`,
     params,
   )
@@ -208,4 +215,57 @@ export const forgetMessageThoughts = async (
       [input.organizationId, input.messageId],
     ))
   return result.rowCount ?? 0
+}
+
+/**
+ * Forget the thought a forgotten memory was admitted from
+ * (docs/standards/agent-memories.md → "What a person can do").
+ *
+ * What an agent learns is a Nessie thought first and a memory-service record
+ * named by it (`thoughtRecordId`) second. Forgetting the record alone left the
+ * thought in recall, so the agent still knew what the person had just been
+ * told was forgotten. The thought is retired the way a superseded one is
+ * (`supersedeMemory`): `deleted_at` takes it out of recall, deduplication,
+ * merging and admission, and `remember_admission: forgotten` says why. It is
+ * one row whatever audience it was kept for, so retiring it reaches everyone.
+ *
+ * Only a thought of the person's organisation and selected team that was
+ * handed to the memory service by this agent (shared) or learned for this
+ * person (personal) is retired; whether they may forget the memory
+ * at all is decided before this is called. A record that names no thought, or
+ * whose thought is already gone, retires nothing. Returns how many were.
+ */
+export const forgetThoughtOfRecord = async (
+  input: {
+    cohortAgentId: string | null; organizationId: string; recordId: string; teamId: string; userId: string | null
+  },
+  db: Pick<Pool, 'query'>,
+): Promise<number> => {
+  const thoughtId = thoughtOfRecord(input.recordId)
+  if (!thoughtId) return 0
+  const retire = async (connection: Pick<Pool, 'query'>) => {
+    const result = await connection.query(
+      `UPDATE thoughts
+       SET deleted_at = now(),
+           metadata = COALESCE(metadata, '{}'::jsonb) || '{"remember_admission":"forgotten"}'::jsonb,
+           updated_at = now()
+       WHERE id IN (
+         SELECT th.id FROM thoughts th
+         ${THOUGHT_TEAM_JOINS_SQL}
+         WHERE th.id = $1::uuid AND th.organization_id = $2::uuid AND th.deleted_at IS NULL
+           AND th.metadata->>'remember_admission' IS NOT NULL
+           AND (($5::text IS NULL AND th.audience_type <> 'user' AND th.metadata->>'remember_agent_id' = $4)
+             OR (th.audience_type = 'user' AND th.audience_id::text = $5
+               AND th.metadata->>'remember_asker_id' = $5
+               AND ((jsonb_typeof(th.metadata->'card_slot') = 'string' AND $4::text IS NULL)
+                 OR (COALESCE(jsonb_typeof(th.metadata->'card_slot'), 'null') <> 'string'
+                   AND th.metadata->>'remember_agent_id' = $4))))
+           AND ${thoughtInTeamSql(3)}
+       )`,
+      [thoughtId, input.organizationId, input.teamId, input.cohortAgentId, input.userId],
+    )
+    if (result.rowCount) await retireMemoryDerivations(connection, thoughtId)
+    return result.rowCount ?? 0
+  }
+  return 'totalCount' in db ? withTransaction(db as Pool, retire) : retire(db)
 }

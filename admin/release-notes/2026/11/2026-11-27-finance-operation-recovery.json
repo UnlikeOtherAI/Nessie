@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Look up a saved Finance operation",
+  "changes": [
+    "People with the selected team's Finance operation recovery grant can check an operation key in Finance → Transactions.",
+    "A lookup shows when the operation was recorded and can open the underlying record when current permissions allow it."
+  ]
+}

@@ -1,22 +1,22 @@
-import { Link } from 'react-router-dom'
 import { faArrowLeft, faArrowRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useEffect, useRef, useState } from 'react'
-import { aiBand, docsUrl, pillars, quotePlaceholder, whatsNew, type Pillar } from './content'
+import { useRef } from 'react'
+import { Demo } from '../demos'
+import { Streaks } from './streaks'
+import { useAiBandCopy, useWhatsNewCopy } from './content'
 
 export function AiBand() {
+  const aiBand = useAiBandCopy()
   return (
     <section className="n-ai">
+      <Streaks />
       <div className="n-container">
         <h2 className="n-h2">{aiBand.title}</h2>
         <p className="n-lede">{aiBand.text}</p>
         <div className="n-ai-grid">
-          {aiBand.cards.map((card) => (
+          {aiBand.cards.map((card, i) => (
             <article className="n-ai-card" key={card.title}>
-              <div className="n-art">
-                <FontAwesomeIcon icon={card.icon} />
-              </div>
-              {card.tag && <span className="n-tag">{card.tag}</span>}
+              <Demo index={i} spec={card.demo} />
               <h3>{card.title}</h3>
               <p>{card.text}</p>
             </article>
@@ -28,6 +28,7 @@ export function AiBand() {
 }
 
 export function WhatsNew() {
+  const whatsNew = useWhatsNewCopy()
   const track = useRef<HTMLDivElement>(null)
   const scroll = (direction: number) => track.current?.scrollBy({ left: direction * 376, behavior: 'smooth' })
   return (
@@ -36,13 +37,10 @@ export function WhatsNew() {
         <div className="n-row-head">
           <h2 className="n-h2">{whatsNew.title}</h2>
           <div className="n-row-head-actions">
-            <a className="n-text-link" href={docsUrl}>
-              {whatsNew.link} <FontAwesomeIcon icon={faArrowRight} />
-            </a>
-            <button aria-label="Previous" className="n-round-btn" onClick={() => scroll(-1)} type="button">
+            <button aria-label={whatsNew.previous} className="n-round-btn" onClick={() => scroll(-1)} type="button">
               <FontAwesomeIcon icon={faArrowLeft} />
             </button>
-            <button aria-label="Next" className="n-round-btn" onClick={() => scroll(1)} type="button">
+            <button aria-label={whatsNew.next} className="n-round-btn" onClick={() => scroll(1)} type="button">
               <FontAwesomeIcon icon={faArrowRight} />
             </button>
           </div>
@@ -57,84 +55,6 @@ export function WhatsNew() {
               <h3>{item.title}</h3>
               <p>{item.text}</p>
             </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function PillarBlock({ pillar }: { pillar: Pillar }) {
-  return (
-    <div className="n-pillar" id={pillar.id}>
-      <p className="n-kicker">{pillar.label}</p>
-      <h2 className="n-h2">{pillar.title}</h2>
-      <p className="n-lede">{pillar.text}</p>
-      {pillar.rows.map((row, i) => (
-        <div className={i % 2 ? 'n-feature n-feature-flip' : 'n-feature'} key={row.title}>
-          <div className="n-feature-copy">
-            <h3>{row.title}</h3>
-            <p>{row.text}</p>
-            {row.cta && (
-              <Link className="n-text-link" to={row.cta.href}>
-                {row.cta.label} <FontAwesomeIcon icon={faArrowRight} />
-              </Link>
-            )}
-          </div>
-          <img alt={row.shot.alt} className="n-feature-img" loading="lazy" src={row.shot.src} />
-        </div>
-      ))}
-      {pillar.stat && (
-        <div className="n-stat n-placeholder">
-          <strong>{pillar.stat.value}</strong>
-          <span>{pillar.stat.text}</span>
-        </div>
-      )}
-      {pillar.quote && (
-        <blockquote className="n-quote n-placeholder">
-          <p>“{quotePlaceholder.text}”</p>
-          <cite>{quotePlaceholder.who}</cite>
-        </blockquote>
-      )}
-    </div>
-  )
-}
-
-export function Pillars() {
-  const [active, setActive] = useState(pillars[0]?.id ?? '')
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id)
-      },
-      { rootMargin: '-35% 0px -60% 0px' },
-    )
-    for (const pillar of pillars) {
-      const el = document.getElementById(pillar.id)
-      if (el) observer.observe(el)
-    }
-    return () => observer.disconnect()
-  }, [])
-
-  return (
-    <section className="n-pillars" id="pillars">
-      <div className="n-container n-pillars-inner">
-        <nav aria-label="Sections" className="n-pillar-nav">
-          {pillars.map((pillar) => (
-            <a
-              aria-current={active === pillar.id ? 'true' : undefined}
-              className="n-pillar-link"
-              href={`#${pillar.id}`}
-              key={pillar.id}
-            >
-              {pillar.label}
-            </a>
-          ))}
-        </nav>
-        <div className="n-pillar-body">
-          {pillars.map((pillar) => (
-            <PillarBlock key={pillar.id} pillar={pillar} />
           ))}
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { runDevControl, runDevMachines } from '../dev-machine-tools.js'
 import {
   runExecutorAgentAccessPrepareTool,
   runExecutorAgentGrantPrepareTool,
@@ -9,8 +10,9 @@ import {
   runExecutorPrivateAssignmentPrepareTool,
   runExecutorWorkspacePromotionPrepareTool,
 } from './executors.js'
-import { runExecutorStandingPolicyPrepareTool } from './provisioning-standing-policy.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { RETAINED_IMPORT_TOOL_OPERATIONS } from '@nessie/schemas'
+import { runRetainedImportTool } from './retained-import.js'
 
 type ExecutorToolThunk = () => Promise<ToolExecutionResult>
 
@@ -20,7 +22,15 @@ export const executorManagementTool = (
   args: Record<string, unknown>,
   context: BuiltinToolRuntimeContext,
 ): ExecutorToolThunk | null => {
+  if (RETAINED_IMPORT_TOOL_OPERATIONS.some(operation => operation.name === toolName)) {
+    return () => runRetainedImportTool(context, toolName, args)
+  }
   switch (toolName) {
+    case 'dev_pause':
+    case 'dev_resume':
+      return () => runDevControl(context, toolName, args)
+    case 'dev_machines':
+      return () => runDevMachines(context)
     case 'executor_list':
       return () => runExecutorListTool(context)
     case 'executor_inspect':
@@ -61,8 +71,6 @@ export const executorManagementTool = (
         principalKind: args.principalKind,
         role: args.role,
       })
-    case 'executor_standing_policy_prepare':
-      return () => runExecutorStandingPolicyPrepareTool(context, args)
     case 'executor_workspace_promotion_prepare':
       return () => runExecutorWorkspacePromotionPrepareTool(context, {
         reviewCommandId: args.reviewCommandId,

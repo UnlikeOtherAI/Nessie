@@ -1,0 +1,97 @@
+{
+  "intro": "A Nessie spreadsheetjei a Dokumentumokban élnek, mindennek mellett, amit a csapata ír. Több ember és ügynök is dolgozhat egyszerre ugyanabban a spreadsheetben, minden módosítás élőben látszik, a verziókat pedig Ön helyett elmenti a rendszer, így egy hiba soha nem végleges.",
+  "sections": {
+    "find": {
+      "title": "Hol találja",
+      "items": [
+        "Nyissa meg a bal oldali sávban a <strong>Dokumentumok</strong> részt, lépjen egy mappába, és nyisson meg egy spreadsheetet. A spreadsheetek rácsikont viselnek.",
+        "Egy projektben nyissa meg a <strong>Dokumentumok</strong> részt a projekt menüjéből.",
+        "Egy megnyitott spreadsheet alján lévő sáv tartalmazza a műveleteit: rendezés, szűrés, keresés, <strong>Verzió mentése</strong>, <strong>Előzmények</strong>, <strong>Exportálás</strong> és <strong>Teljes képernyő</strong>."
+      ]
+    },
+    "create": {
+      "title": "Spreadsheet létrehozása",
+      "steps": [
+        "Nyissa meg azt a mappát, ahová kerülnie kell.",
+        "Nyomja meg az <strong>Új</strong> → <strong>Spreadsheet</strong> gombot.",
+        "Írjon <strong>Címet</strong>, és nyomja meg a <strong>Létrehozás</strong> gombot. Megnyílik az üres rács."
+      ]
+    },
+    "import": {
+      "title": "Excel- vagy CSV-fájl importálása",
+      "steps": [
+        "Nyissa meg a mappát, és válassza az <strong>Új</strong> → <strong>Feltöltés…</strong> lehetőséget, vagy húzza a fájlt a mappába.",
+        "Válasszon egy .xlsx, .csv vagy .tsv fájlt. Itt szerkeszthető spreadsheetté válik.",
+        "Az import végén olvassa el a megjegyzést: <strong>Importálva, semmi nem veszett el.</strong>, vagy egy listát arról, amit ez a verzió nem tud átvinni."
+      ],
+      "after": [
+        "A régi .xls fájlok nem importálhatók. Nyissa meg őket az Excelben, mentse .xlsx formátumban, és ezt töltse fel.",
+        "Ha a táblázatot típusoszlopokat tartalmazó listaként szeretnéd használni, válaszd a <strong>Táblázat készítése ebből</strong> lehetőséget. A <tables>Táblázatokba importálás</tables> külön példányt készít a legutóbb mentett verzióból."
+      ]
+    },
+    "edit": {
+      "title": "Munka a rácsban",
+      "items": [
+        "<strong>Képletek és formázás.</strong> A képletek, a számformátumok, a betűtípusok, a színek, a szegélyek, a rögzített sorok és oszlopok, valamint több munkalap egy spreadsheetben mind működnek. A <strong>Formátum</strong> megjeleníti vagy elrejti a formázó eszköztárat.",
+        "<strong>Rendezés.</strong> Jelöljön ki egy tartományt, és nyomja meg a <strong>Rendezés…</strong> gombot. Rendezzen egy vagy több oszlop szerint, és jelölje be az <strong>Az adatoknak van fejléc-sora</strong> lehetőséget, hogy a címsorok felül maradjanak.",
+        "<strong>Szűrés.</strong> A <strong>Szűrés</strong> minden oszlophoz szűrőt ad. Szűrhet a bejelölt értékek, vagy egy feltétel szerint, például <strong>Nagyobb mint</strong> vagy <strong>Szöveg tartalmazza</strong>. A rács feletti sáv felsorolja a használt szűrőket; az <strong>Összes törlése</strong> eltávolítja őket.",
+        "<strong>Keresés &amp; csere.</strong> Kereshet ebben a munkalapon, az összes munkalapon vagy egy tartományban, a kis- és nagybetű egyezésének, a teljes cellák egyezésének, a képletekben való keresésnek vagy a reguláris kifejezések használatának beállításaival.",
+        "<strong>Teljes képernyő.</strong> Kitölti az ablakot a ráccsal."
+      ]
+    },
+    "together": {
+      "title": "Közös munka benne",
+      "text": [
+        "Mindenki, akinek meg van nyitva a táblázat, valós időben látja egymás módosításait, és felül látja, ki van benne. Ha megszakad a kapcsolatod, tovább gépelhetsz. A Nessie elküldi a sorba állított módosításaidat, amikor újra online leszel.",
+        "Ha valaki áthelyez vagy töröl sorokat, miközben egy szerkesztés várakozik, a Nessie megpróbálja a megfelelő helyen alkalmazni. Ha azt jelzi, hogy a szerkesztést nem lehetett újra alkalmazni, ellenőrizd az érintett sorokat, mielőtt újra beírod."
+      ]
+    },
+    "versions": {
+      "title": "Verziók és visszalépés",
+      "text": [
+        "A spreadsheetnek nincs piszkozata és nincs Közzététel gombja: amit beír, azonnal mentődik. A verziók a biztonsági hálója."
+      ],
+      "items": [
+        "A <strong>Verzió mentése</strong> egy elnevezett verziót ment, amelyhez visszatérhet.",
+        "A Nessie magától is készít verziót, mielőtt bármi pusztító történne, például sorok törlése előtt, egy néhány csendes perc után, és minden 200 szerkesztésnél. Egy szalag megnevezi, mi történt és ki tette, mellette a <strong>Visszaállítás</strong> gombbal.",
+        "Az <strong>Előzmények</strong> felsorolja a verziókat. Bármelyiket letöltheti .xlsx formátumban, vagy visszaállíthat egyet; az aktuális állapot előbb verzióként mentődik, így a visszaállítás soha nem veszít el semmit."
+      ]
+    },
+    "export": {
+      "title": "Letöltés",
+      "steps": [
+        "Nyomja meg az <strong>Exportálás</strong> gombot.",
+        "Válassza az <strong>Excel-munkafüzet (.xlsx) — minden munkalap</strong> lehetőséget, vagy a <strong>CSV (.csv) — egy munkalap, a megjelenített értékekkel</strong> lehetőséget, és a munkalapot.",
+        "Nyomja meg a <strong>Letöltés</strong> gombot."
+      ],
+      "after": [
+        "Az Excel-munkafüzetben a szűrő által elrejtett sorok rejtve maradnak. A munkafüzet nem őrzi meg a szűrőszabályokat.",
+        "A telepített telefonos alkalmazásban kövesd a <downloads>Dokumentumok többi letöltésénél használt mentési lépéseket</downloads>."
+      ]
+    },
+    "agents": {
+      "title": "Ügynökök spreadsheetekben",
+      "text": [
+        "Kérjen egy ügynöktől egy beszélgetésben, hogy töltsön ki, rendezzen vagy ellenőrizzen egy spreadsheetet. Ugyanabban az élő spreadsheetben dolgozik, amelyet Ön megnyitott, így látja, ahogy a cellák változnak. Az ügynök szerkesztéseit nem tartják jóváhagyásra: az automatikus verziók teszik lehetővé a visszavonásukat, a szalag pedig megmondja, melyik ügynök mit csinált."
+      ]
+    },
+    "good": {
+      "title": "Jó tudni",
+      "items": [
+        "Az importált fájlból származó egyesített cellák megmaradnak a fájlban, de nem egyesítettként jelennek meg. Az adatellenőrzés, a cellamegjegyzések, a diagramok, a képek és a kimutatástáblák még nem támogatottak.",
+        "Egy spreadsheet ugyanúgy követi annak a mappának a hozzáférését, amelyben van, mint bármely más dokumentum. Lásd: <documents>Ki mit láthat</documents>.",
+        "Egy spreadsheet módosítása nem ébreszt fel egy olyan ügynököt, amely a mappa változásait figyeli."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Egy spreadsheet szűrővel a Tulajdonos oszlopon, egy automatikus verzió szalagjával, a formázó eszköztárral és a műveleti sávval.",
+      "caption": "Használatban lévő szűrő, és a szalag egy olyan verzióhoz, amelyet a Nessie mentett, mielőtt egy ügynök sorokat törölt."
+    },
+    "phone": {
+      "alt": "Ugyanez a spreadsheet telefonon.",
+      "caption": "A spreadsheetek telefonon is működnek."
+    }
+  }
+}

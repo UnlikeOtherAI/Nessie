@@ -1,0 +1,408 @@
+{
+  "intro": "En agent är en AI-kollega med ett namn, instruktioner, en modell och de verktyg du tillåter den att använda. Du bestämmer vad den gör, vad den får använda och vem som får arbeta med den. Den arbetar sedan i dina konversationer, kanaler och projekt, och frågar en person innan något som kräver det.",
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "Välj ditt team och öppna sedan <strong>Admin</strong> → <strong>Agenter</strong>. Använd <strong>Mina</strong> för dina privata agenter, <strong>Delade</strong> för teamagenterna som du kan se och <strong>Inbyggda</strong> för agenter som ingår i Nessie.",
+      "<strong>Ny agent</strong> överst i listan, eller menyn <strong>Skapa</strong> → <strong>Agent</strong>, startar en ny.",
+      "Välj en agent i listan för att öppna dess sida. Om den erbjuder <strong>Öppna konversation</strong> använder du det för att prata med den. Byt till <strong>Agent Store</strong> från samma skärm för att hitta agenter som du kan lägga till i ditt team.",
+      "I en konversation med en agent öppnar <strong>Öppna agentsidan</strong> i namnraden dess sida. På en liten skärm finns den under <strong>Fler sidåtgärder</strong>."
+    ]
+  },
+  "kinds": {
+    "title": "De tre typerna av agent",
+    "items": [
+      "<strong>Din personliga assistent.</strong> Alla har en. Dess konversation är privat för dig, och där arbetar den med dina behörigheter: dina dokument, dina konton, dina projekt.",
+      "<strong>Inbyggda agenter.</strong> Markerade med <strong>Tillhandahålls av Nessie</strong> och likadana i varje team. Varje agent har en privat konversation med dig, arbetar med dina behörigheter där och ändras bara när Nessie uppdateras.",
+      "<strong>Dina egna agenter.</strong> De som ditt team skapar. En privat agent visas under <strong>Mina</strong>; en delad under <strong>Delade</strong>."
+    ],
+    "builtInIntro": "De inbyggda agenterna är:",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — designar och sätter upp agenter och team av agenter tillsammans med dig.",
+      "<strong>Delivery Manager</strong> — leder ett önskat resultat genom planering, specialiserat arbete, kontroll och leverans.",
+      "<strong>Project Manager</strong> — organiserar projekttavlor och bestämmer vilka agenter som arbetar med ärenden och hur.",
+      "<strong>Dashboard Designer</strong> — bygger instrumentpaneler utifrån dina data.",
+      "<strong>CFO</strong> — bygger upp och för ett företags bokföring från dess verkliga underlag, som utkast eller i sin helhet.",
+      "<strong>Wireframe Designer</strong> — redigerar klickbara wireframes.",
+      "<strong>App Release Agent</strong> — Tar över en befintlig process för appreleaser eller hjälper till att skapa en. Öppna samtalet från listan över inbyggda agenter. Välj självständiga rättelser eller ditt slutliga godkännande vid första användningen. Anslut nödvändiga konton och datorer. Agenten kontrollerar versionsinformation, skärmbilder, beskrivningar och API-kompatibilitet och följer överenskommen tidsplan och publiceringsbehörighet. Utgången åtkomst kan kräva ny inloggning."
+    ],
+    "hire": "<strong>Agent Store</strong> har också en hylla <strong>Tillhandahålls av Nessie</strong> med agenter som ditt team kan anlita, till exempel <strong>Säljchefen</strong>. En anlitad agent är inte inbyggd: Den kommer in i ditt team som en vanlig delad agent som du kan ändra. Se <hire>Anlita en agent som Nessie tillhandahåller</hire>."
+  },
+  "designer": {
+    "title": "Skapa en agent med Agent Designer",
+    "intro": "Det snabbaste sättet är att beskriva agenten och låta Agent Designer sätta upp den.",
+    "steps": [
+      "Öppna <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Ny agent</strong>. Fliken <strong>Skapa</strong> är öppen.",
+      "Beskriv agenten i chatten med egna ord: vad den är till för, vem den arbetar med och vad den aldrig får göra.",
+      "Agent Designer frågar vad den fortfarande behöver veta och fyller i <strong>Utkast</strong> bredvid chatten: namn, roll, instruktioner, modell, webbåtkomst och vem som får använda den.",
+      "Ändra något i utkastet med <strong>Redigera uppgifter</strong>, eller fortsätt prata. <strong>Börja om</strong> rensar det.",
+      "Tryck på <strong>Skapa agent</strong>. Ditt samtal med den nya agenten öppnas, och den är redo att arbeta. Om samtalet inte öppnas väljer du <strong>Öppna konversation</strong> för att försöka igen med agenten du redan har skapat."
+    ],
+    "continue": "<strong>Fortsätt i chatten</strong> flyttar konversationen till din egen konversation med Agent Designer, och utkastet följer med. Där kan den också sätta upp flera agenter som arbetar tillsammans och visa dig planen innan något sparas.",
+    "figureAlt": "Ny agent på fliken Skapa: Agent Designers chatt på ena sidan och utkastet till agenten på den andra",
+    "figureCaption": "Ny agent → Skapa. Utkastet fylls i när du beskriver agenten.",
+    "phoneAlt": "Ny agent i en telefon, med Agent Designers chatt"
+  },
+  "advanced": {
+    "title": "Ställ in varje alternativ själv",
+    "steps": [
+      "Öppna <strong>Ny agent</strong> och välj fliken <strong>Avancerat</strong>.",
+      "Under <strong>Identitet</strong> ger du den ett <strong>Namn</strong> och en <strong>Kort beskrivning</strong>, som visas bredvid dess namn.",
+      "Under <strong>Vad den gör</strong> skriver du dess <strong>Instruktioner</strong>: vad den är till för och hur den ska gå tillväga.",
+      "Under <strong>Modell</strong> väljer du hur kapabel den ska vara.",
+      "Under <strong>Åtkomst</strong> slår du på <strong>Delas med teamet</strong> för en agent som ditt team kan använda i kanaler, eller låter det vara avslaget så att bara du kan använda den.",
+      "Under <strong>Verktyg och appar</strong> slår du av det den inte ska använda, och trycker sedan på <strong>Skapa agent</strong>. Ditt samtal med den nya agenten öppnas."
+    ],
+    "note": "Inbyggda verktyg är på om du inte stänger av dem; anslutna appar och skyddade verktyg är av från början."
+  },
+  "hire": {
+    "advertising": "Anställ annonsagenten i agentbutiken och öppna samtalet. Fråga vilka kunder teamet har tillgång till med din UnlikeOtherAI-inloggning. Välj kund innan du frågar om en kampanj. Kontrollera konto, belopp och datum innan du godkänner en ändring. Om resultatet är oklart, be agenten kontrollera kampanjen innan du försöker igen. Kontrollera annonsmaterialet och den faktiska målgruppen före publicering. Kontrollera även produkten och budet på Amazon. Hos Amazon och Microsoft reserveras beloppet för perioden lokalt. Dagsutgifterna kan överstiga genomsnittet och leverantören har inte bekräftat något totalt tak. Öppna kundens material från den godkända begäran för att ladda upp en bild eller video. Be om teamets varningar och besluten i revisionsloggen. Begäran om godkännande innehåller en länk till plattformens officiella budgetregler. Om kampanjen ändras medan du granskar den, be agenten att visa den aktuella versionen och lägga fram ett nytt förslag. Be agenten hitta ett land eller språk för utkastet, redigera kampanjens uppgifter eller omslagsbild eller uppdatera texten för ett visst språk och en viss plattform.",
+    "title": "Anlita en agent som Nessie tillhandahåller",
+    "intro": "Nessie tillhandahåller agenter som är gjorda för ett jobb. Den första är <strong>Säljchefen</strong>: Den hittar jobb åt företaget och hjälper till att vinna dem enligt Nessies säljmetod. När du anlitar den kommer den in i ditt team som en delad agent som du äger. Du ändrar dess instruktioner, modell och verktyg som på vilken agent du än har gjort själv.",
+    "steps": [
+      "Välj med teamväljaren det team som agenten ska arbeta för.",
+      "Öppna <strong>Admin</strong> → <strong>Agent Store</strong>. En sökning efter “sälj” i storen visar också kortet.",
+      "Tryck på <strong>Anlita</strong> på kortet <strong>Säljchef</strong>. Agentens sida öppnas, med en lista <strong>Kom igång</strong> på fliken <strong>Om</strong>.",
+      "Gå igenom listan. Varje rad öppnar stället där steget ställs in."
+    ],
+    "doorway": "Du kan också börja från en Clients-kanal. När ingen på en kanal skriver utkast eller svarar, erbjuder kanalens agentväljare <strong>Eller anlita den Säljchef som Nessie tillhandahåller</strong>, och det gör även steget <strong>Vem svarar</strong> i en webbplatschatt. Efter anlitandet kommer du tillbaka till kanalen med Säljchefen vald. Välj dess roll och tryck på <strong>Lägg till agent</strong>.",
+    "rowsIntro": "Vad varje rad i <strong>Kom igång</strong> betyder:",
+    "rows": [
+      "<strong>Lägg till den i ett projekts konversation, så att teamet kan ge den arbete</strong> — ditt team ger Säljchefen arbete i ett projekts konversation. En organisationsägare eller administratör lägger till den där.",
+      "<strong>Ge den en roll på en Clients-kanal</strong> — med en roll på en kanal läser den kanalen, och med en roll som skriver utkast eller svarar svarar den kunder där. En chef för kanalen ger rollen. När raden säger att rollen behöver förnyas öppnar du kanalen och förnyar den.",
+      "<strong>Låt den göra research</strong> — låter den undersöka företag och marknader. En organisationsägare eller administratör tillåter det på forskningstjänstens sida. Är research inte påslagen för teamet säger raden att du först ska slå på den.",
+      "<strong>Anslut ditt teams kundposter</strong> — teamet väljer var dess kundposter sparas. Visas tills valet är gjort.",
+      "<strong>Låt den här agenten läsa kundposter</strong> — slår på verktyget som läser kundposter. En organisationsägare eller administratör gör det; raden öppnar reglaget under agentens Åtkomst."
+    ],
+    "rowsAfter": "En rad som du inte kan göra själv säger vem som kan, och har ingen länk. När alla rader är klara ersätts listan av en rad: <strong>Redo.</strong> <strong>Öppna dess projektkonversation för att ge den arbete.</strong>",
+    "notes": [
+      "Tills Nessie har publicerat den säljmetod som Säljchefen arbetar efter står det på dess kort <strong>Säljchefen är inte tillgänglig ännu. Nessie måste först publicera sin säljmetod.</strong> Den kan inte anlitas före dess.",
+      "Ett team har en Säljchef. När den är anlitad står det <strong>I det här teamet</strong> på kortet, och kortet öppnar den. Om en annan agent i teamet redan har dess namn, byt namn på den agenten och anlita igen.",
+      "Att anlita ger inget utöver det som kortet listar. Research, kunduppgifter och resten av <strong>Kom igång</strong> ges av de personer som alltid ger dem.",
+      "Den läser sin säljmetod i början av varje uppgift. Om metoden dras tillbaka kan den inte starta en uppgift förrän den publiceras igen.",
+      "En agent som Nessie tillhandahåller kan komma med egna underagenter. Kortet visar hur många det är, och när du anlitar agenten skapas alla, redan kopplade till den. Du hittar dem under agentens flik <strong>Underagenter</strong>.",
+      "En agent kan komma med anteckningar om hur man kommer igång. När den gör det öppnas din konversation med den så snart du anlitar den, och den går igenom dem med dig: vad som ska kopplas och vilka scheman som ska ställas in. Den ställer bara in ett schema efter att du har godkänt det. Båda anteckningarna finns kvar i dess dokument som <strong>INSTALL.md</strong> och <strong>IMPORT.md</strong>."
+    ],
+    "access": {
+      "title": "Vad en anlitad agent ber om",
+      "intro": "Vissa agenter som Nessie tillhandahåller behöver mer än sina egna verktyg: hålla ärenden på sitt projekts tavlor, läsa kalendrar så som var och en delar dem, ändra kalenderposter för den som ber om det, använda en webbläsare eller läsa e-posten för den som ber om det. Deras kort listar det under <strong>Att anlita den låter den också:</strong> innan du trycker på <strong>Anlita</strong>.",
+      "items": [
+        "<strong>Anlita</strong> ger allt på listan som du får ge. Ärenden på projektets tavlor får ges av alla som får ändra agenten; resten kräver en ägare eller administratör i organisationen.",
+        "Det du inte får ge är markerat <strong>(ges av en teamägare eller administratör)</strong>. Agenten ansluter utan det, och en ägare eller administratör kan slå på det senare i <strong>Kom igång</strong> på agentens flik <strong>Om</strong>.",
+        "Var och en har en egen brytare i <strong>Kom igång</strong> för den som får ge eller ta bort den."
+      ],
+      "note": "Säljchefen ber inte om något av detta."
+    }
+  },
+  "store": {
+    "title": "Hitta och dela kopior i Agent Store",
+    "intro": "Med Agent Store kan du lägga till en kopia av en agent som någon har publicerat eller förbereda en av dina egna agenter så att andra kan lägga till den. Kopian har egna inställningar och egen åtkomst i teamet som lägger till den.",
+    "install": {
+      "title": "Lägg till en agent som någon har publicerat",
+      "figureAlt": "En Agent Store-listning med fliken Checks öppen och knappen Add to my team synlig.",
+      "figureCaption": "Öppna Kontroller för att se när listningen kontrollerades och om Nessies personal granskade den.",
+      "steps": [
+        "Byt till teamet som behöver agenten. Öppna <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Agent Store</strong> → <strong>Bläddra</strong>. Sök efter namn eller begränsa resultaten med <strong>Vem den är till för</strong> och <strong>Kategori</strong>.",
+        "Öppna listningen och läs <strong>Vad som ingår</strong> för de exakta instruktionerna. Titta under <strong>Kontroller</strong> för att se vad som kontrollerades och om Nessies personal granskade det.",
+        "Välj <strong>Lägg till i mitt team</strong>. Ange namn, modell och <strong>Vem som kan använda den</strong>. Välj vilket valfritt material som ska ingå och vilka verktyg eller anslutna appar den får använda. Instruktionerna ingår alltid. Här väljer du om kopian ska vara privat eller delad.",
+        "Tryck på <strong>Lägg till agent</strong>. Öppna fliken <strong>Om</strong> och titta under <strong>Från Agent Store</strong> efter anslutningar eller behörigheter som fortfarande behövs. Om några av minnena du valde inte lästes in använder du <strong>Läs in resten</strong>."
+      ],
+      "after": "Utgivarens inloggningar, historik och behörigheter stannar hos originalet. Eventuella scheman som ingår är avstängda när de kommer fram. Om <strong>Se vad som ändrats</strong> visas finns en nyare version listad. Din kopia behåller sin aktuella version."
+    },
+    "publish": {
+      "title": "Publicera en kopia av din agent",
+      "steps": [
+        "Öppna en agent du hanterar och välj <strong>Publicera i Agent Store</strong>, eller öppna <strong>Agent Store</strong> och välj <strong>Publicera din agent</strong>.",
+        "Fyll i listningen. Under <strong>Vem kan lägga till den</strong> väljer du <strong>Ditt team</strong> eller <strong>Din organisation</strong>. En organisationsägare eller administratör kan också välja <strong>Offentlig</strong> för inloggade medlemmar i hela denna Nessie. Offentliga listningar måste granskas av Nessies personal.",
+        "Under <strong>Vad följer med</strong> väljer du materialet du vill dela och väljer sedan <strong>Förbered publicering</strong>. Båda instruktionsdokumenten ingår. Välj bara dokument och inlärt material som målgruppen får läsa.",
+        "Läs den förberedda texten. Redigera eller ta bort allt som kontrollerna kräver att du åtgärdar. När du ombeds fatta ett beslut granskar du avsnittet innan du godkänner det. Publicera när kontrollerna är klara, eller skicka en offentlig version för granskning."
+      ],
+      "after": "Gå tillbaka till <strong>Agent Store</strong> → <strong>Dina</strong> för att fortsätta ett utkast eller kontrollera en inskickad version. För en listad agent öppnar du <strong>Hantera</strong> för att publicera en ny version eller väljer <strong>Ta bort från butiken</strong>. Då stoppas nya installationer. Kopior som redan lagts till fortsätter fungera. Inbyggda agenter, tillfälliga hjälpare, externa produktagenter och agenter som använder en modell på din egen dator kan inte publiceras."
+    }
+  },
+  "page": {
+    "portrait": "Välj pennan på en agents porträtt för att ladda upp en bild eller rita en ny i ditt teams porträttstil, eller i en annan stil för just det porträttet. Förhandsgranska innan du sparar. En ny teckning debiteras teamet.",
+    "title": "Agentens sida",
+    "intro": "Allt om en agent finns på dess sida, i sex flikar. En person som hanterar agenten redigerar på plats, och varje ändring sparas när den görs; andra ser samma flikar skrivskyddade.",
+    "items": [
+      "<strong>Om</strong> — det som kräver uppmärksamhet, dess namn och korta beskrivning, dess instruktioner, dess modell och var den arbetar. En agent som anlitats från <strong>Tillhandahålls av Nessie</strong> visar också <strong>Kom igång</strong> här.",
+      "<strong>Färdigheter</strong> — de färdigheter som styr hur den arbetar.",
+      "<strong>Att göra</strong> — återanvändbara checklistor som den arbetar igenom, när att-göra-listor är på.",
+      "<strong>Underagenter</strong> — de agenter den kan lämna arbete till.",
+      "<strong>Utlösare</strong> — allt som väcker den: scheman, händelser, webhooks och manuella starter. Se <automations>utlösare och automatiseringar</automations>.",
+      "<strong>Avancerat</strong> — det du sällan öppnar: dess <strong>Dokument</strong>, dess <strong>Minnen</strong>, dess <strong>Åtkomst</strong> (vad den får använda och vem som får använda den) och dess <strong>Aktivitet</strong> (konversationer och körningar som misslyckades), följt av reglaget för att-göra-listor och att ta bort den."
+    ],
+    "header": "Överst på sidan finns <strong>Öppna konversation</strong> för agenter som du kan prata direkt med. Om du kan se en delad agent men inte redigera den använder du <strong>Skapa en egen kopia</strong> för att skapa din egen kopia. Under namnet, på varje flik, ser du vad agenten gör och vem som hanterar den. <strong>Stoppa</strong> visas medan den arbetar.",
+    "figureAlt": "En agents sida på fliken Om, med raden av flikar från Om till Avancerat",
+    "figureCaption": "En agents sida. Varje flik är en del av dess uppsättning.",
+    "assistantTitle": "Få hjälp att ändra en agent",
+    "assistant": "På en agent du hanterar öppnar du <strong>Assistent</strong> längst till höger i namnraden, eller från <strong>Fler sidåtgärder</strong> på en liten skärm. Välj <strong>Designassistenten</strong>. Be den ändra agentens instruktioner, namn, roll, modell eller verktyg. Du kan byta till <strong>Hjälp</strong> för skriftlig vägledning eller <strong>Assistent</strong> för allmän hjälp med sidan. På den här enheten minns panelen på alla sidor om den är öppen eller stängd och valet av Hjälp eller Assistent. När du lämnar designern visas den vanliga Assistenten. Samtalet och det ofärdiga meddelandet sparas. Designassistenten är tillgänglig när instruktionerna har laddats, utom på Färdigheter och Minnen."
+  },
+  "portraits": {
+    "title": "Välj hur dina agenter ser ut",
+    "intro": "Varje agent får ett gulligt porträtt, ritat i den stil ditt team väljer. Figuren antyder agentens jobb, personer får varierade ansikten, hårfärger och hudtoner, och varje agent behåller sin egen bakgrundsfärg.",
+    "steps": [
+      "Öppna <strong>Dina inställningar</strong>, välj <strong>Utseende</strong> och fliken <strong>Agentporträtt</strong>.",
+      "Välj en stil. Den sparas när du trycker på den och gäller alla porträtt som ritas från och med då. För <strong>Completely Custom</strong> beskriver du stilen med egna ord.",
+      "För att föra in de agenter du redan har i den nya stilen väljer du <strong>Rita om</strong> under <strong>Befintliga porträtt</strong>."
+    ],
+    "styles": [
+      "<strong>Friendly Professionals</strong> — illustrerade mänskliga kollegor.",
+      "<strong>Photorealistic Professionals</strong> — kollegor som ser ut som riktiga människor.",
+      "<strong>Woodland Guides</strong> — klippta skogsdjur i papper.",
+      "<strong>Retro Helpers</strong> — silkscreentryckta robotar.",
+      "<strong>Enchanted Desk</strong> — föremål från skrivbordet som kommer till liv.",
+      "<strong>Little Nessies</strong> — små sjövarelser.",
+      "<strong>Completely Custom</strong> — valfri stil som du beskriver."
+    ],
+    "notes": [
+      "Ägare och administratörer väljer teamets stil och kan ställa in en stil för alla team i organisationen. Alla andra ser stilen som används och vem de ska fråga.",
+      "Agenter från Agent Store och Säljchefen kommer med ett porträtt som redan är ritat i varje stil utom Completely Custom, så deras porträtt kostar ingenting. Alla andra teckningar debiteras ditt team.",
+      "En omritning behåller bilder som folk laddat upp och porträtt som redan finns i stilen."
+    ]
+  },
+  "instructions": {
+    "title": "Säg vad den ska göra",
+    "items": [
+      "<strong>Instruktioner</strong>, på fliken <strong>Om</strong>, är där varje körning startar. Säg vad agenten är till för, hur den ska arbeta och när den ska fråga. De sparas som agentens dokument <code>AGENTS.md</code>. Preferenser som agenten lär sig i ett samtal sparas i minnet. Redigera agentens fasta instruktioner här om du vill ändra dem.",
+      "Instruktionerna får vara så långa som arbetet kräver: agenten läser dem alltid i sin helhet. När de är långa säger <strong>Om</strong> det, eftersom kortare instruktioner lämnar mer utrymme för själva arbetet.",
+      "<strong>Fler alternativ</strong> under instruktionerna innehåller <strong>Röst och sätt</strong>: hur agenten talar med personer (välj en stil som <strong>Kort och rakt</strong>, och redigera sedan formuleringen) och rösten den talar med i ett samtal. Dess arbetssätt sparas i <code>personality.md</code>.",
+      "<strong>Avancerat</strong> → <strong>Dokument</strong> är agentens eget dokumentutrymme. Lägg referensmaterial där, så läser den det när den arbetar. Ett dokument kan delas snävare än agenten.",
+      "Om <strong>Om</strong> visar <strong>Återställ obligatoriska instruktioner</strong> har någon arkiverat en fil som agenten behöver. Den som hanterar agenten kan välja <strong>Återställ obligatorisk fil</strong> för att återställa den med sin sparade historik.",
+      "Lägg inte hemligheter i instruktioner eller dokument. Alla som kan läsa agentens dokument kan läsa dem."
+    ]
+  },
+  "skills": {
+    "title": "Ge den skills",
+    "intro": "En skill är en publicerad uppsättning instruktioner för en sorts jobb, till exempel Nessies säljmetod. Agentens flik <strong>Skills</strong> listar de skills den får använda, var och en med två reglage.",
+    "items": [
+      "<strong>… får använda den här</strong>, med agentens namn — agenten vet att skillen finns och öppnar den när en uppgift behöver den.",
+      "<strong>Läs den i början av varje uppgift</strong> — agenten får skillens huvudsida i början av varje uppgift. En skill kan ha fler sidor. Agenten får veta deras namn och läser en sida bara när uppgiften behöver den."
+    ],
+    "note": "En skill som läses i början av varje uppgift bör alltså ha det som varje uppgift behöver på sin huvudsida. Om en skill som är inställd på att läsas i början av varje uppgift dras tillbaka kan agenten inte starta en uppgift förrän den publiceras igen. Om huvudsidorna för dessa skills tillsammans är för långa för att få plats bredvid uppgiften läser agenten de som inte fick plats innan den börjar arbeta."
+  },
+  "access": {
+    "title": "Välj vad den får använda",
+    "intro": "Öppna agentens flik <strong>Avancerat</strong> och välj <strong>Åtkomst</strong>. Varje reglage sparas när du trycker på det, och ett avsnitts eget reglage slår på eller av hela avsnittet.",
+    "items": [
+      "<strong>Vem som får använda den</strong> — om agenten är privat eller delad med teamet, och vem som äger den.",
+      "<strong>Verktyg och appar</strong> — Nessies egna verktyg, som webbsökning, dokument och ärenden, och de appar ditt team har anslutit.",
+      "<strong>Kodningssessioner</strong> — separata behörigheter för att läsa och styra sessioner. Att aktivera en behörighet gör inte en åtgärd som inte stöds tillgänglig.",
+      "<strong>Molnwebbläsare</strong> — låter agenten använda webbplatser i teamets webbläsare. En ägare eller administratör i organisationen slår på det. Se <browsers>agenter med webbläsare</browsers>.",
+      "<strong>E-post</strong> — ger agenten en egen e-postadress.",
+      "<strong>Datorer, appar och forskning</strong> länkar till platserna där du ger åtkomst. Använd fliken <strong>Agenter</strong> på en dator, <strong>Agenter med åtkomst</strong> för en app eller forsknings­tjänstens sida. Om agenten ska få använda ett konto du anslutit följer du länken till <strong>Anslutna konton</strong> och hanterar åtkomsten på själva kontot.",
+      "<strong>Clients-kanaler</strong> — varje Clients-kanal som agenten finns på i det här teamet: dess typ, agentens roll där, om agenten har instruktioner för den, och för en webbplatschatt de mappar den svarar från och dagens automatiska svar. Varje rad öppnar kanalens sida, där roll och instruktioner ändras. Avsnittet säger också: “När den här agenten svarar webbplatsbesökare kan den bara använda de valda svarsmapparna och verktygen för kundsvar.”"
+    ],
+    "check": "Om du har systemadministratörsbehörighet i UnlikeOtherAI erbjuder <strong>Verktyg och appar</strong> <strong>Kontrollera åtkomst</strong>, där du ser vad agenten kan nå och varför.",
+    "protected": "Molnwebbläsaren, projektverktyg och andra skyddade verktyg är för en ägare eller administratör i organisationen att bevilja.",
+    "figureAlt": "En agents Åtkomst, öppnad från Avancerat, med reglage för dess verktyg och anslutna appar",
+    "figureCaption": "Åtkomst: varje reglage sparas när du trycker på det."
+  },
+  "email": {
+    "title": "Dess e-postadress",
+    "steps": [
+      "Varje agent har en egen adress. Öppna agentens flik <strong>Avancerat</strong>, välj <strong>Åtkomst</strong> och gå till <strong>E-post</strong> för att se adressen och namnet den skickar som: agentens namn och teamets namn.",
+      "Slå på <strong>Ta emot e-post</strong>. Personer i ditt team kan då skicka e-post till den. Jev kontrollerar varje meddelande först och håller kvar allt som försöker ta över agenten i <strong>Karantän</strong>.",
+      "Under <strong>När ett e-postmeddelande kommer</strong> skriver du vad agenten ska göra med sin post, till exempel öppna ett ärende för varje Sentry-avisering, och trycker på <strong>Spara instruktioner</strong>. Utan instruktioner behåller den posten i inkorgen och gör ingenting med den.",
+      "Vill du låta någon utanför teamet skicka e-post till agenten lägger du till personen under <strong>Tillåtna avsändare</strong>: en adress, eller @ och en domän för alla på den domänen. Personer som agenten skickar e-post till efter att du har tryckt på <strong>Skicka</strong> läggs till åt dig. Post från <strong>Blockerade avsändare</strong> hamnar direkt i <strong>Skräppost</strong>.",
+      "Slå på <strong>Kan skriva e-post som du skickar</strong> om agenten ska skriva e-post. Du trycker på <strong>Skicka</strong> på varje e-post.",
+      "Slå på <strong>Maila mig det den skickar</strong> för att få de e-postmeddelanden den skickar till personer som ber om dem, till exempel en veckorapport. Varje person slår på och av det för sig själv. En ägare eller administratör i teamet tillåter först agenten att skicka till dem, och ett e-postmeddelande som nämner något som en av läsarna kanske inte får se väntar på att agentens ägare trycker på <strong>Skicka</strong>.",
+      "<strong>Öppna inkorg</strong> för att läsa agentens post och hela konversationstrådar. Du kan inte skriva därifrån; be agenten i stället. Post i <strong>Skräppost</strong> eller <strong>Karantän</strong> raderas efter sju dagar. <strong>Återställ till inkorgen</strong> eller <strong>Släpp till inkorgen</strong> hämtar tillbaka ett meddelande, och <strong>Blockera avsändare</strong> stoppar någon för gott."
+    ],
+    "note": "E-post beror på hur din Nessie är installerat. Där det inte är gjort säger Åtkomst <strong>E-post är inte tillgänglig här ännu.</strong>"
+  },
+  "phone": {
+    "title": "Dess röst i telefon",
+    "text": "<strong>Om</strong> → <strong>Modell</strong> → <strong>Fler alternativ</strong> → <strong>Telefonröst</strong> väljer modellen och rösten som agenten talar med i ett telefonsamtal. Teamets telefonnummer i sig sätts upp i Clients; se <crm>telefonnummer och kundkanaler</crm>. Vid gästsamtal hälsar agenten på den som ringer utan att använda sina privata instruktioner."
+  },
+  "model": {
+    "title": "Välj dess modell",
+    "steps": [
+      "Öppna agentens flik <strong>Om</strong> och gå till <strong>Modell</strong>.",
+      "Under <strong>Hur kapabel ska den vara?</strong> väljer du en nivå, från <strong>Låg</strong> till <strong>Ultra</strong>. Varje visar modellen den körs på och ungefär hur många svar eller längre uppgifter ett antal krediter räcker till; en högre nivå kostar mer för samma arbete. En nivå du inte får välja är nedtonad och säger varför; se <levelAccess>Vem som kan välja en nivå</levelAccess>.",
+      "Under <strong>Tänkande</strong> behåller du <strong>Standard</strong>, eller väljer <strong>Snabb</strong> för snabbare svar eller <strong>Djup</strong> för mer noggranna; se <thinking>Tänkande</thinking>.",
+      "Öppna <strong>Fler alternativ</strong> för att i stället köra agenten på en av dina egna modeller, för att ställa in <strong>Ansträngning</strong> (hur hårt modellen tänker) på din egen modell, och för <strong>Arbetskontext</strong>, som kan låta agenten avgöra vad den ska komma ihåg i långa uppgifter."
+    ],
+    "notes": [
+      "Du väljer en nivå, aldrig en modell med namn. De som driver Nessie väljer modellen bakom varje nivå och hur hårt den tänker. När de byter den använder din agent den nya modellen från sin nästa körning.",
+      "Claude kan fortfarande tänka när resonemangsinsatsen är inställd på den lägsta nivån.",
+      "Vilken modell som ligger bakom en nivå beror också på var ditt teams modeller får köras; se <residency>Var modeller körs</residency>. Kör ditt team bara i en region säger raden under nivån det, till exempel „Behandlas i Europeiska unionen.“",
+      "För att köra en agent på en AI-plan du redan betalar för, koppla den under <strong>Anslutna konton</strong>. En agent kan också köras på en modell på din egen dator; se <localModels>AI-modeller på dina egna datorer</localModels>.",
+      "Om ingen modell är konfigurerad för var ditt teams modeller får köras, säger modellfältet det och nämner platsen. Välj en av dina egna modeller, eller be en ägare eller administratör välja en annan plats.",
+      "För att köra den på en modell du själv är värd, med Ollama eller en annan modellserver på din egen dator eller ditt lokala nätverk, se <localModels>AI-modeller på dina egna datorer</localModels>. Lokala modeller går aldrig över till en molnleverantör."
+    ],
+    "thinking": {
+      "title": "Tänkande",
+      "intro": "Tänkande anger hur länge agentens modell tänker före varje steg. Varje nivå är inställd på att tänka en viss mängd, och Tänkande gör agenten snabbare eller noggrannare än så. Det visas under modellfältet medan agenten står på en nivå.",
+      "words": [
+        "<strong>Snabb</strong> — tänker mindre före varje steg. Svaren kommer snabbare.",
+        "<strong>Standard</strong> — den mängd tänkande nivån är inställd på. Varje agent börjar här.",
+        "<strong>Djup</strong> — tänker längre före varje steg. Svaren tar längre tid, och en körning använder oftast 10–30 % fler krediter. Där Djup körs på modellens högsta inställning lägger fältet till att en lång uppgift kan ta 30 minuter eller mer."
+      ],
+      "notes": [
+        "Ett val som nivån inte erbjuder är nedtonat, och raden under det säger det.",
+        "De som driver Nessie bestämmer vad Standard och Djup betyder på varje nivå. Ditt val behåller sin betydelse när du flyttar agenten till en annan nivå.",
+        "Om en nivå slutar erbjuda agentens val, använder agenten Standard, och dess modellfält säger det.",
+        "Snabb eller Djup visas bredvid nivån på agentens flik <strong>Om</strong> och i en kanals agentpanel, till exempel <strong>Hög · Djupt tänkande</strong>. Standard lägger inte till något.",
+        "På en av dina egna modeller finns ingen reglering för Tänkande: <strong>Fler alternativ</strong> behåller <strong>Ansträngning</strong> på leverantörens egen skala."
+      ]
+    },
+    "residency": {
+      "title": "Var modeller körs",
+      "intro": "Ägare och administratörer väljer var förfrågningar till organisationens modeller behandlas. Varje agent på en nivå körs då bara på modeller som behandlas där. Det här gäller behandlingen: det ändrar inte var Nessie lagrar dina data.",
+      "steps": [
+        "Öppna <strong>Admin</strong> → <strong>AI-modeller</strong>.",
+        "Under <strong>Var modeller körs</strong> väljer du <strong>Var som helst</strong>, <strong>Endast USA</strong> eller <strong>Endast Europeiska unionen</strong>. Varje kort visar sitt pris och de modeller dess nivåer körs på.",
+        "Läs dialogrutan. Den visar vad som ändras: var förfrågningar behandlas, priset och varje nivå som körs på en annan modell där. Bekräfta med knappen som anger platsen, till exempel <strong>Använd endast Europeiska unionen</strong>.",
+        "För att alla team ska köra på den här platsen med organisationens nivåinställningar, slå på <strong>Kräv dessa inställningar för alla team</strong>. Med den avslagen är platsen bara en standard, och varje team kan välja sin egen.",
+        "För att välja för ett team medan reglaget är av, byt till det teamet. Under <strong>Var modeller körs för</strong> och teamets namn väljer du <strong>Följ organisationen</strong> eller en av de tre platserna, och bekräftar. Teamets egna ägare och administratörer kan också göra detta."
+      ],
+      "words": [
+        "<strong>Var som helst</strong> — varje leverantör behandlar en förfrågan i den region den väljer. <strong>Standardpris</strong>. En organisation som inte valt något använder detta.",
+        "<strong>Endast USA</strong> — varje förfrågan behandlas i USA. <strong>10 % mer</strong>.",
+        "<strong>Endast Europeiska unionen</strong> — varje förfrågan behandlas i Europeiska unionen. <strong>10 % mer</strong>.",
+        "<strong>Följ organisationen</strong> — teamet använder organisationens plats och ändras när organisationen ändrar den.",
+        "<strong>Inte tillgänglig</strong> — inga modeller är konfigurerade för den platsen på den här Nessie, så den kan inte väljas. Fråga den som driver din Nessie."
+      ],
+      "notes": [
+        "Ett team som kör i en region kostar 10 % mer än Var som helst. Modellleverantörerna tar ut detta för behandling i en region. Det går till dem, inte till Nessie.",
+        "Medan reglaget är av kan ett team välja vilken plats som helst, även Var som helst när organisationen valt en region. Ett team som inte valt följer organisationen.",
+        "Slår du på reglaget flyttas varje team till organisationens plats; dialogrutan säger hur många team som flyttas. Slår du av det igen får varje team tillbaka platsen det valde tidigare.",
+        "Varje agent byter vid sin nästa körning. Pågående körningar slutförs där de började. Agenter på en persons egen modell påverkas inte.",
+        "En nivå kan köras på en annan modell på en plats än på en annan, eftersom en modell bara erbjuds där dess leverantör kan behandla den. <strong>Nivåer som personer kan välja</strong> på samma sida visar vad varje nivå körs på för teamet.",
+        "Var som helst inkluderar inte Kina: Nessie erbjuder inga modeller från kinesiska leverantörer.",
+        "Alla andra ser under <strong>Admin</strong> → <strong>AI-modeller</strong> var deras teams modeller körs, vem som bestämde det, priset och vem de ska fråga. Teamets sida visar det också, under <strong>Åsidosättningar</strong>.",
+        "Valet omfattar de modeller din organisation betalar för. En modell på en persons egen dator förblir tillgänglig för den personen; <strong>AI på människors egna datorer</strong> på samma sida tillåter eller stoppar den uppsättningen."
+      ]
+    },
+    "levelAccess": {
+      "title": "Vem som kan välja en nivå",
+      "intro": "Ägare och administratörer bestämmer, nivå för nivå, vem som får välja den nivån för en agent.",
+      "words": [
+        "<strong>Alla</strong> — varje medlem som får ändra agentens modell. Varje nivå börjar så.",
+        "<strong>Endast administratörer</strong> — bara administratörer: organisationens ägare och administratörer, och ägarna och administratörerna för agentens team.",
+        "<strong>Ingen</strong> — nivån erbjuds inte i modellfältet."
+      ],
+      "steps": [
+        "Öppna <strong>Admin</strong> → <strong>AI-modeller</strong> och gå till <strong>Nivåer som personer kan välja</strong>.",
+        "Välj i slutet av en nivårad <strong>Alla</strong>, <strong>Endast administratörer</strong> eller <strong>Ingen</strong>. Kolumnen <strong>Organisation</strong> gäller för alla team; kolumnen under teamets namn gäller bara för det teamet. Teamets egna ägare och administratörer kan ändra teamets kolumn.",
+        "Om agenter finns på en nivå du satt till <strong>Ingen</strong>, visar en dialogruta hur många det är och på vilken nivå de kommer att köras. Bekräfta med <strong>Sluta erbjuda</strong> och nivåns namn."
+      ],
+      "notes": [
+        "Ett team kan göra en nivå strängare än organisationen, aldrig mildare. Dess lista börjar med <strong>Samma som organisationen</strong>.",
+        "Med <strong>Kräv dessa inställningar för alla team</strong> påslaget använder varje team organisationens inställningar, och varje nivå har ett val.",
+        "En agent som redan står på en nivå som blir <strong>Endast administratörer</strong> behåller den. Den som inte är administratör kan behålla den eller flytta agenten till en annan nivå, men kan inte flytta en agent dit.",
+        "En agent på en nivå som blir <strong>Ingen</strong> körs från sin nästa körning på den närmaste nivån under som fortfarande erbjuds, eller den lägsta nivån ovanför. Den behåller nivån som sitt sparade val och går tillbaka dit om nivån erbjuds igen.",
+        "Minst en nivå måste förbli tillgänglig.",
+        "Detta avgör vem som kan välja en nivå för en agent. Det avgör inte vem som kan prata med en agent.",
+        "Alla andra ser på samma sida vilka nivåer som bara administratörer kan välja och vilka som inte erbjuds."
+      ]
+    },
+    "computer": {
+      "title": "Kör den på Codex eller Claude Code på din dator",
+      "intro": "Om Codex eller Claude Code är installerat och inloggat på en dator du parkopplat med Nessie kan din agent svara med det. Din agent behåller sina instruktioner, verktyg och konversationer i Nessie; programmet på din dator skriver varje svar, med din egen OpenAI- eller Anthropic-plan.",
+      "before": "Innan du börjar: installera Nessie Computer på datorn och anslut den till teamet (se <computers>Nessie Computer</computers>), och logga in i Codex eller Claude Code där. Nessie Computer erbjuder varje inloggat program till teamet av sig självt; dess reglage i fliken AI är på om du inte har stängt av det.",
+      "steps": [
+        "Öppna agentens flik <strong>Om</strong> och gå till <strong>Modell</strong>.",
+        "Under <strong>Dina datorer</strong> väljer du <strong>Codex på</strong> eller <strong>Claude Code på</strong> följt av datorns namn.",
+        "Läs noteringen under fältet: den säger att prompter och svar går till OpenAI eller Anthropic under din plan. Spara."
+      ],
+      "wordsIntro": "När programmet inte kan svara visar agentens modellfält, datorns <strong>AI som körs på den här datorn</strong> och konversationen varför:",
+      "words": [
+        "<strong>Avstängt på</strong> datorn: du stängde av programmet i fliken AI i Nessie Computer där. Slå på det igen.",
+        "<strong>Utloggad</strong>: kör <code>codex</code> eller <code>claude</code> på den datorn och logga in.",
+        "<strong>Inte på</strong> datorn: programmet eller kontot du lade till finns inte längre. Installera det och logga in.",
+        "<strong>Offline</strong> eller <strong>Pausad</strong>: Nessie Computer körs inte där, eller så har du pausat det."
+      ],
+      "notes": [
+        "Prompter och svar stannar inte på din dator: de går till OpenAI (Codex) eller Anthropic (Claude Code) under din egen plan. Nessie tar ingen avgift för inferens och använder inga teamkrediter för dem.",
+        "Bara datorns ägare kan välja den, för sina egna agenter. På en teamagent kan teammedlemmar prata med agenten på din dator bara medan du delar den datorn med alla i teamet.",
+        "Programmet kör aldrig verktyg självt. Det föreslår dem, och Nessie kör dem med agentens egna behörigheter, precis som för alla andra modeller.",
+        "Du tillfrågas inte om ett kontextfönster: programmet sköter sitt eget."
+      ]
+    }
+  },
+  "sharing": {
+    "title": "Vem som kan använda den och vem som kan ändra den",
+    "items": [
+      "<strong>Privat</strong> — bara du kan se och skriva till agenten, och den arbetar bara i din privata konversation med den.",
+      "<strong>Delad</strong> — agenten kan arbeta i delade kanaler. Personer som kan se de kanalerna kan hitta den; personer som kan skriva där kan vända sig till den. Lägg till den i en kanal via kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>.",
+      "Om en agent är privat eller delad väljs när den skapas och kan inte ändras i efterhand."
+    ],
+    "ownershipIntro": "Öppna <strong>Avancerat</strong> → <strong>Åtkomst</strong> → <strong>Vem får ändra den</strong> för att se vem som hanterar agenten:",
+    "ownership": [
+      "<strong>Ägs av dig</strong> betyder att du kan ändra agenten. Organisationsägare och administratörer kan också ändra en delad agent som du äger.",
+      "<strong>Överlåt ägarskapet till teamet</strong> — alla som kan nå agenten genom en kanal kan då redigera dess instruktioner, modell, verktyg och gränser. Den visas som <strong>Ägs av teamet</strong>.",
+      "<strong>Ta över ägarskapet</strong> — gör en teamägd agent till din igen, så att bara du och ägare och administratörer i organisationen kan redigera den."
+    ],
+    "store": "Om du vill ge andra en kopia <store>publicerar du den i Agent Store</store>. Om du vill behålla agenten som en fil öppnar du <strong>Avancerat</strong> och väljer <strong>Ladda ner som paket</strong>. Paketet kan innehålla underagenter, instruktioner, inställningar, dokument, checklistor, färdigheter och bilder. Konversationer, minnen, kundposter, inloggningar och nycklar ingår inte i paketet.",
+    "figureAlt": "En agents Åtkomst, öppnad från Avancerat: vem som får använda den, vem som får ändra den och knappen Överlåt ägarskapet till teamet",
+    "figureCaption": "Åtkomst: vem som får använda agenten och vem som får ändra den."
+  },
+  "supervision": {
+    "title": "Välj vilka agenter en övervakad medlem får använda",
+    "items": [
+      "Teamadministratörer kan öppna <strong>Admin</strong> → <strong>Personer</strong> → <strong>Medlemmar</strong> i medlemmens team och välja personen. Under <strong>Agenter de får använda</strong> markerar du agenterna de får prata med. Lämna alla rutor omarkerade för att tillåta alla agenter de annars får använda. Deras personliga assistent förblir tillgänglig. Se <memberRules>vägledning, tider och tillåtna agenter</memberRules>.",
+      "När en konversation omfattas av övervakning ser medlemmen <strong>Administratörer i det här teamet kan läsa den här konversationen.</strong> Administratörer har skrivskyddad åtkomst via <strong>Läs konversationer</strong> på medlemmens sida. Medlemmens egna konversationer med den personliga assistenten förblir privata. Se <supervision>så fungerar övervakning</supervision>."
+    ]
+  },
+  "memories": {
+    "title": "Vad den minns",
+    "intro": "Agenter lär sig medan de arbetar: hur du vill bli tilltalad, stegen i ett jobb de gjorde bra, fakta om ditt arbete. <strong>Avancerat</strong> → <strong>Minnen</strong> visar vad en agent har lärt sig.",
+    "items": [
+      "<strong>Dina</strong> innehåller hur du vill bli bemött och vad agenten lärde sig med dig. <strong>Delat med teamet</strong> innehåller det den sparar åt alla.",
+      "Något du nämner om dig själv i förbifarten, till exempel en kost, de timmar du är borta eller en beloppsgräns, kommer agenten ihåg separat från uppgiften du frågade om. Agenten har det sedan i åtanke när du frågar om något annat, och bara när det är du som frågar.",
+      "Välj ett minne för att se var det lärdes in. För ett inlärt minne sparar <strong>Rätta</strong> vanligtvis ett utkast medan den aktuella versionen fortsätter användas. En rättelse av en overifierad lokal rutin måste kontrolleras igen. För ett minne du uttryckligen bad agenten spara ersätter <strong>Uppdatera minne</strong> den sparade versionen.",
+      "Stäng av <strong>Behåll minnen för den här agenten</strong> för att hindra den från att lära sig återanvändbara rutiner och använda minnestjänsten. Du kan fortfarande läsa eller glömma befintliga minnen. <strong>Sparade minnen</strong> som du bad den behålla är tillgängliga även när inlärda minnen är avstängda eller frånkopplade.",
+      "När du säger till en agent att något den lärt sig har ändrats, till exempel en ny rutin eller ett nytt värde, behåller den den nya versionen och slutar använda den gamla. Vill du se hur något var förr, fråga agenten; den kan lista de tidigare versionerna med datum för när de ändrades."
+    ],
+    "note": "Du ser bara minnen som lärts in på platser du kan öppna. Använd Glöm för att ta bort varje version för alla som minnet sparades åt. Meddelanden som redan skickats i konversationer finns kvar där.",
+    "figureAlt": "En agents Minnen, öppnad från Avancerat: reglaget Behåll minnen för den här agenten och listorna Dina och Delat med teamet",
+    "figureCaption": "Minnen: läs, rätta eller glöm vad agenten lärt sig."
+  },
+  "specialists": {
+    "title": "Ge den underagenter",
+    "intro": "En agent kan lämna delar av ett jobb till andra agenter, som kallas dess underagenter: en forskare, en granskare, en skribent. Varje underagent är en vanlig agent med egen modellnivå, egna instruktioner och egen åtkomst.",
+    "steps": [
+      "Öppna agentens flik <strong>Underagenter</strong>.",
+      "För en färdig underagent trycker du på <strong>Lägg till Researcher</strong>. Nessie skapar den och kopplar den. Researcher söker på webben och rapporterar tillbaka till agenten, på den billigaste nivån du får välja.",
+      "För att använda en agent du redan har trycker du på <strong>Lägg till underagent</strong>, eller på <strong>Använd en agent du redan har</strong> första gången. Välj den under <strong>Agent</strong>, skriv under <strong>Vad den gör för den här agenten</strong> när agenten ska lämna arbete till den och vad den ska skicka tillbaka, och tryck på <strong>Lägg till den här agenten</strong>.",
+      "Senare trycker du på <strong>Redigera</strong> för att ändra vad en underagent gör, eller stänger av <strong>Den här agenten får lämna arbete till den</strong>. Tryck på <strong>Ta bort</strong> för att sluta lämna arbete till den. Agenten i sig finns kvar när du tar bort."
+    ],
+    "notes": [
+      "Du kan också bara be om det. Säg till en agent att använda en underagent eller en billigare hjälpare för ett jobb, så lägger den till Researcher i sitt eget team, eller skapar en underagent för ett annat jobb som du beskriver. Den gör det bara för någon som får redigera den.",
+      "Agent Designer kan designa hela teamet tillsammans med dig i konversationen, och visar diagrammet innan det sparas.",
+      "Researcher börjar med webbsökning och läsning av sidor. Om den ska kunna använda en webbläsare eller djup forskning ger du behörigheten på dess <strong>Avancerat</strong> → <strong>Åtkomst</strong>-sida.",
+      "En agent lånar aldrig ut sin egen åtkomst. Varje underagent arbetar med sina egna inställningar och åtkomsten hos personen som bad om arbetet.",
+      "Diagrammet visar vem som lämnar arbete till vem. Under det visas agentens egna underagenter först, var och en med vad den gör och dess nivå.",
+      "För ett enskilt jobb kan en agent också starta en tillfällig hjälpare. Hjälpare visas under <strong>Avancerat</strong> → <strong>Aktivitet</strong> → <strong>Hjälpare den startade</strong> och sparas aldrig i teamet.",
+      "När ett jobb körs väljer du det under <strong>Visa</strong> för att se dess grenar. <strong>Stoppa jobbet</strong> stoppar det."
+    ],
+    "figureAlt": "Fliken Underagenter för en agent: ett diagram med agenten överst och de underagenter den lämnar arbete till under den",
+    "figureCaption": "Underagenter: diagrammet visar vem som lämnar arbete till vem."
+  },
+  "delete": {
+    "title": "Ta bort en agent",
+    "text": "Öppna <strong>Admin</strong> → <strong>Agenter</strong> i agentens team. Du kan ta bort dina egna agenter; ägare och administratörer i organisationen kan också ta bort delade agenter. Använd radens raderingsknapp, eller öppna agenten → <strong>Avancerat</strong> → <strong>Ta bort den här agenten</strong>. Bekräftelsen erbjuder <strong>Ladda ner ZIP</strong> så att du kan spara dess dokument först. ZIP-filen innehåller uppladdade filer, dokumenttext, spreadsheets och mappar, upp till 500 objekt och 60 MiB filinnehåll. Om nedladdningen misslyckas finns agenten och dess dokument kvar. Välj <strong>Ta bort agent</strong> för att ta bort agenten och dess dokumentmappar, radera dess utlösare och avbryta pågående körningar. Tidigare meddelanden och referenser finns kvar under <strong>Borttagen agent</strong>."
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "items": [
+      "<strong>Tillhandahålls av Nessie</strong> — på en agent: en inbyggd agent. Du kan läsa dess sida, men dess uppsättning ändras bara när Nessie uppdateras. I Agent Store: hyllan med agenter som ditt team kan anlita och som då blir teamets egna.",
+      "<strong>Privat</strong> / <strong>Delad</strong> — vem som kan se och använda agenten.",
+      "<strong>Ägs av dig</strong> / <strong>Ägs av teamet</strong> — vem som kan ändra den.",
+      "<strong>Hjälpare</strong> — en tillfällig agent som en annan agent startade för en del av sitt arbete.",
+      "<strong>Behöver uppmärksamhet</strong> — på fliken Om: något hindrar agenten från att arbeta som den ska, till exempel en modell som inte längre erbjuds eller en utlösare som stannat. Det länkar till åtgärden."
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "En agent tillhör ett team. Andra team i din organisation ser aldrig den, dess konversationer eller dess dokument.",
+      "Ingen annan ser dina privata agenter, inte heller ägare och administratörer i organisationen.",
+      "Varje e-postmeddelande en agent skriver väntar på att en person trycker på <strong>Skicka</strong>.",
+      "För att prata med agenter, styra deras arbete och svara på det de frågar, se <conversations>arbeta med en agent</conversations>.",
+      "En ansluten app som ChatGPT eller Claude kan ändra en agent åt dig när du tillåter <strong>Skapa och ändra agenter</strong>; se <connectAgents>Ändra en agent från en ansluten app</connectAgents>."
+    ]
+  }
+}

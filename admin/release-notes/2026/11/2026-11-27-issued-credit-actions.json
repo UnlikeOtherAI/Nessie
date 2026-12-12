@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Apply or refund an issued credit note",
+  "changes": [
+    "Open an issued credit note in Finance to apply available credit to an invoice or record a refund already paid.",
+    "Review the remaining credit and recorded activity on the same page."
+  ]
+}

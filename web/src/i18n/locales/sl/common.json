@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Razširite svojo ekipo z AI zaposlenimi",
+    "homeDescription": "Nessie vaši ekipi da AI zaposlene, ki delajo v istem klepetu kot vaši ljudje. Poiščejo nove posle, razvijajo programsko opremo na vaših računalnikih, vodijo trženje v lastnih brskalnikih in strankam odgovarjajo iz vaših dokumentov. Evropska alternativa Slacku; poslovne stranke jo lahko poganjajo tudi na lastni infrastrukturi, z našo podporo. Namestite Nessie Computer in povežite svoj računalnik.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Glavno",
+    "team": {
+      "label": "Vaša ekipa",
+      "items": {
+        "employees": {
+          "label": "AI zaposleni",
+          "summary": "Spremljajte, kako raziskujejo, odgovarjajo in poročajo."
+        },
+        "teamwork": {
+          "label": "Timsko delo",
+          "summary": "Ekipa agentov, ki dela kot prava ekipa."
+        },
+        "people": {
+          "label": "Vaši sodelavci",
+          "summary": "Več časa za stranke, osredotočenost in ustvarjalno delo."
+        },
+        "control": {
+          "label": "Nadzor",
+          "summary": "Večja ekipa. Popoln nadzor."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Rešitve",
+      "areas": {
+        "sales": {
+          "label": "Prodaja",
+          "summary": "Mi poiščemo posle. Vaši prodajniki sklenejo pogodbo."
+        },
+        "development": {
+          "label": "Razvoj",
+          "summary": "Naloge, napisane in izvedene na vaših računalnikih."
+        },
+        "marketing": {
+          "label": "Trženje",
+          "summary": "Agenti z brskalniki delajo v vaših računih."
+        },
+        "communication": {
+          "label": "Komunikacija",
+          "summary": "Ekipni klepet, v katerem delajo tudi agenti."
+        },
+        "support": {
+          "label": "Podpora",
+          "summary": "Odgovori iz vaših dokumentov, na vseh kanalih."
+        }
+      },
+      "items": {
+        "newBusiness": {
+          "label": "Novi posli in stranke",
+          "summary": "Spremljamo vsak razpis in vsakega kupca na vašem trgu; vaši prodajniki dobijo dogovorjene sestanke."
+        },
+        "sales": {
+          "label": "Prodajni oddelek"
+        },
+        "crm": {
+          "label": "CRM in komunikacijski kanali"
+        },
+        "development": {
+          "label": "Razvoj programske opreme"
+        },
+        "projectManagement": {
+          "label": "Vodenje projektov"
+        },
+        "localAi": {
+          "label": "Lastni modeli UI"
+        },
+        "marketing": {
+          "label": "Družbena omrežja in kampanje"
+        },
+        "browsers": {
+          "label": "Agenti z brskalnikom"
+        },
+        "communication": {
+          "label": "Ekipni klepet"
+        },
+        "agents": {
+          "label": "AI agenti"
+        },
+        "support": {
+          "label": "Podpora strankam"
+        },
+        "sharedDocuments": {
+          "label": "Skupni dokumenti"
+        },
+        "employees": {
+          "label": "Digitalni zaposleni"
+        },
+        "industries": {
+          "label": "Panoge",
+          "summary": "Sobe za pobeg, restavracije, arhitekti, gradbeniki, pivovarne in še več."
+        },
+        "teamFinance": {
+          "label": "Finance ekipe"
+        }
+      }
+    },
+    "pricing": "Cene",
+    "docs": "Dokumentacija",
+    "why": "Zakaj Nessie",
+    "download": "Prenos"
+  },
+  "header": {
+    "search": "Iskanje",
+    "menu": "Meni",
+    "signIn": "Prijava",
+    "account": "Vaš račun"
+  },
+  "language": {
+    "button": "Jezik: {{language}}",
+    "search": "Iskanje jezikov",
+    "list": "Jeziki",
+    "noMatch": "Noben jezik ne ustreza iskanju."
+  },
+  "cookie": {
+    "label": "Soglasje za piškotke",
+    "text": "Za delovanje tega spletnega mesta uporabljamo nujno potrebne piškotke. Z vašim dovoljenjem uporabljamo tudi analitične piškotke, da zvemo, katere strani ljudem pomagajo.",
+    "policy": "Politika piškotkov",
+    "essential": "<strong>Nujno potrebni</strong> Potrebni za prijavo in varnost. Vedno vklopljeni.",
+    "analytics": "<strong>Analitika</strong> Pomaga nam razumeti, katere strani so koristne.",
+    "save": "Shrani izbiro",
+    "preferences": "Nastavitve",
+    "reject": "Zavrni nenujne",
+    "accept": "Sprejmi vse"
+  },
+  "footer": {
+    "product": {
+      "title": "Izdelek",
+      "employees": "AI zaposleni",
+      "teamwork": "Timsko delo",
+      "people": "Vaši sodelavci",
+      "control": "Nadzor",
+      "pricing": "Cene",
+      "download": "Prenos"
+    },
+    "solutions": {
+      "title": "Rešitve",
+      "sales": "Prodajni oddelek",
+      "crm": "CRM in komunikacijski kanali",
+      "development": "Razvoj programske opreme",
+      "projectManagement": "Vodenje projektov",
+      "localAi": "Lastni modeli UI",
+      "marketing": "Družbena omrežja in kampanje",
+      "browsers": "Agenti z brskalnikom",
+      "communication": "Ekipni klepet",
+      "agents": "AI agenti",
+      "support": "Podpora strankam",
+      "sharedDocuments": "Skupni dokumenti",
+      "employees": "Digitalni zaposleni",
+      "industries": "Panoge",
+      "teamFinance": "Finance ekipe"
+    },
+    "documentation": {
+      "title": "Dokumentacija"
+    },
+    "why": {
+      "title": "Zakaj Nessie",
+      "eu": "Izdelano v EU in lokacija podatkov",
+      "contact": "Stik"
+    },
+    "privacy": "Zasebnost",
+    "terms": "Pogoji",
+    "cookiePreferences": "Nastavitve piškotkov",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "pages": {
+    "siteAgents": {
+      "navLabel": "Namestitev spletnega agenta",
+      "title": "Site Agent Toolbox",
+      "summary": "Kako se namesti digitalni zaposleni: izvor, skripta, kaj sme početi in kdo plačuje njegovo uporabo AI."
+    },
+    "eu": {
+      "navLabel": "Izdelano v EU in lokacija podatkov",
+      "title": "Izdelano v EU in kje so vaši podatki",
+      "summary": "Kje je Nessie izdelan, kje so vaši podatki in kaj nadzira namestitev za podjetja."
+    },
+    "contact": {
+      "navLabel": "Stik",
+      "title": "Kontaktirajte nas",
+      "summary": "Vprašajte nas karkoli o Nessie, od prvega vtisa do vodenja za celotno podjetje."
+    },
+    "terms": {
+      "navLabel": "Pogoji",
+      "title": "Splošni pogoji",
+      "summary": "Pogoji, s katerimi se strinjate, ko uporabljate Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Zasebnost",
+      "title": "Politika zasebnosti",
+      "summary": "Katere osebne podatke obdeluje Nessie, zakaj in kaj lahko od nas zahtevate v zvezi z njimi."
+    }
+  },
+  "legal": {
+    "translationNotice": "Ta stran je prevod, ki vam omogoča branje v vašem jeziku. Če se razlikuje od angleške različice, velja angleška različica."
+  },
+  "notFound": {
+    "title": "Te strani tukaj ni.",
+    "lede": "Naslov se je morda spremenil ali pa nikoli ni obstajal. Tu so strani, ki obstajajo.",
+    "home": "Domača stran"
+  }
+}

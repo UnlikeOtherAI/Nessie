@@ -51,6 +51,7 @@ test('every project board tool is off until the policy grants it, and says where
     catalogue,
     executors: [],
     models: null,
+    tiers: null,
     writeSurface: 'agent_tools',
   })
   const ticketCreate = rendered.split('\n').find((line) => line.startsWith('- ticket_create ('))

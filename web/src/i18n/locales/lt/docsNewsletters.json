@@ -1,0 +1,241 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Naujienlaiškis — tai vienas suprojektuotas laiškas, išsiųstas vieną kartą vienam kontaktų sąrašui iš jūsų pačių pašto dėžutės. Pradedate nuo vieno iš „Nessie“ paruoštų dizainų, paprasto išdėstymo ar savo laiško, keičiate jį redaktoriuje, išbandote savo gautuosiuose, išsiunčiate ar suplanuojate, o tada matote, kas jį atidarė, ką paspaudė ir kas atsisakė.",
+      "Prenumeratos formos ir kontaktų formos yra tai, kaip žmonės patenka į jūsų sąrašus iš jūsų svetainės. Agentas gali parengti kampaniją jums, bet siųsti ją gali tik žmogus."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Klientai</strong> › <strong>Naujienlaiškis</strong> turi keturias eilutes: <strong>Kampanijos</strong>, <strong>Rezultatai</strong>, <strong>Prenumeratos formos</strong> ir <strong>Nustatymai</strong>.",
+      "Paruošti dizainai atidaromi per <strong>Nauja kampanija</strong> › <strong>Pradėti nuo</strong> › <strong>Dizainai</strong>, o juodraštyje, kuriame dar nėra laiško, — per <strong>Rašyti laišką</strong>.",
+      "<strong>Klientai</strong> › <strong>Kontaktai</strong> › <strong>Kontaktų formos</strong> laiko formas, per kurias žmonės jums rašo.",
+      "Atidarykite kontaktų sąrašą ir paspauskite <strong>Siųsti naujienlaiškį šiam sąrašui</strong> arba <strong>Prenumeratos forma šiam sąrašui</strong> — sąrašas jau pasirinktas."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Komandos pašto dėžutė, iš kurios siųsti, prijungta skiltyje <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>. Atsakymai grįžta į ją.",
+      "Pasirinktos komandos kontaktų sąrašas. Žr. <lists>Kontaktai ir CRM</lists>. Prieš suplanuodami kampaniją patikrinkite, ar galite skaityti gavėjus ir siųsti iš pašto dėžutės.",
+      "Jūsų pašto adresas skiltyje <strong>Naujienlaiškis</strong> › <strong>Nustatymai</strong> › <strong>Siuntimas</strong>. Jis spausdinamas kiekvieno laiško poraštėje."
+    ]
+  },
+  "designs": {
+    "title": "Pradėkite nuo dizaino",
+    "text": [
+      "„Nessie“ turi 51 paruoštą laišką: naujienlaiškių, pasiūlymų, kvietimų, sveikinimų ir kitų. Kiekvienas turi savo paveikslėlius, spalvas ir šriftus, o visus žodžius vėliau keičiate patys."
+    ],
+    "steps": [
+      "Paspauskite <strong>Nauja kampanija</strong> arba juodraštyje — <strong>Rašyti laišką</strong>. Skiltyje <strong>Pradėti nuo</strong> pasirinkite <strong>Dizainai</strong> ir paspauskite <strong>Naršyti 51 dizainą</strong>.",
+      "Viršuje pasirinkite artimiausią sritį: <strong>Kelionės</strong>, <strong>Maistas ir gėrimai</strong>, <strong>Mada</strong> ir kitas, arba <strong>Mišri</strong>. Kiekvienas dizainas perpiešiamas su tos srities paveikslėliais. Kai jūsų komanda turės savų paveikslėlių, <strong>Jūsų</strong> rodys dizainus su jais.",
+      "Susiaurinkite sąrašą pagal <strong>Rūšį</strong> (<strong>Naujienlaiškiai</strong>, <strong>Pasiūlymai</strong>, <strong>Renginiai</strong> ir kitas) arba <strong>Ieškoti dizainų</strong>.",
+      "Paspauskite dizainą, kad jis atsidarytų didelis.",
+      "Paspauskite <strong>Naudoti šį dizainą</strong>. Grįžę į kampaniją, paspauskite <strong>Sukurti kampaniją</strong> arba <strong>Atidaryti redaktorių</strong>."
+    ],
+    "after": [
+      "Dizainas tampa kampanijos laišku su pasirinktomis spalvomis, šriftais ir paveikslėliais. Jis atneša ir temą bei peržiūros tekstą, kuriuos keičiate kampanijos puslapyje; juodraštyje jis užpildo tik tuos, kurių dar neparašėte. Norėdami pasirinkti iš naujo prieš sukurdami kampaniją, paspauskite <strong>Rinktis kitą dizainą</strong>."
+    ],
+    "figure": {
+      "alt": "Dizainų langas, kuriame eilėje pasirinkta sritis Maistas ir gėrimai, o rodomi keturi naujienlaiškių dizainai su kavinės paveikslėliais.",
+      "caption": "Pasirinkite sritį, ir kiekvienas dizainas bus rodomas su jos paveikslėliais."
+    }
+  },
+  "designPreview": {
+    "title": "Pasirinkite jo spalvas ir šriftus",
+    "text": [
+      "Atidarytas dizainas rodo šriftų poras eilute virš laiško, o spalvų schemos — stulpeliu taškų dešinėje. Paspauskite vieną ir pamatysite, kaip keičiasi laiškas. <strong>Paveikslėliai</strong> keičia sritį, o platesniame ekrane <strong>Kompiuteris</strong> ir <strong>Telefonas</strong> rodo laišką vienu ar kitu plotiu. <strong>Visi dizainai</strong> grąžina į sąrašą."
+    ],
+    "figure": {
+      "alt": "Atidarytas naujienlaiškio dizainas: virš jo keturios šriftų poros, dešiniajame krašte šeši spalvų taškai ir mygtukas Naudoti šį dizainą.",
+      "caption": "Šriftų poros virš laiško, spalvų schemos dešinėje."
+    }
+  },
+  "brand": {
+    "title": "Jūsų prekės ženklas",
+    "text": [
+      "Eikite į <strong>Naujienlaiškis</strong> › <strong>Nustatymai</strong> › <strong>Jūsų prekės ženklas</strong>. Tai, ką čia nustatote, taikoma kiekvienam dizainui, kad ir kurį pasirinktumėte."
+    ],
+    "items": [
+      "<strong>Jūsų sritis</strong>: dizainai rodomi su šios srities paveikslėliais, kol naudosite savus.",
+      "<strong>Jūsų puslapiai</strong>: jūsų svetainė, el. pašto adresas ir socialinių tinklų puslapiai. Socialinių tinklų piktogramos kiekviename dizaine veda čia. Kiekvienam paspauskite <strong>Pridėti puslapį</strong>.",
+      "<strong>Jūsų paveikslėliai</strong>: jūsų pačių paveikslėlis kiekvienai dizaino vietai, pavyzdžiui, pagrindinei scenai, baneriui ar asmeniui. Tuščia vieta rodo paveikslėlį iš jūsų srities. Paveikslėliai imami iš paveikslėlių aplanko, todėl pirmiausia pasirinkite tą aplanką skiltyje <strong>Nustatymai</strong> › <strong>Paveikslėliai</strong>."
+    ],
+    "after": [
+      "Dizainų parduotuvėje <strong>Naudoti savus paveikslėlius ir nuorodas</strong> veda čia."
+    ]
+  },
+  "campaign": {
+    "title": "Parašykite ir išsiųskite kampaniją",
+    "steps": [
+      "Eikite į <strong>Klientai</strong> › <strong>Naujienlaiškis</strong> › <strong>Kampanijos</strong> ir paspauskite <strong>Nauja kampanija</strong>.",
+      "Suteikite <strong>Pavadinimą</strong>, skirtą jūsų komandai, pasirinkite, kam <strong>Siųsti</strong>, ir skiltyje <strong>Pradėti nuo</strong> pasirinkite dizainą, išdėstymą, vieną iš savo šablonų ar ankstesnę kampaniją. Paspauskite <strong>Sukurti kampaniją</strong>.",
+      "Kampanijos puslapyje skiltyje <strong>Patikrinkite prieš siuntimą</strong> išvardyta, kas dar trūksta. Pasirinkite adresą <strong>Nuo</strong> ir parašykite <strong>Temą</strong> bei <strong>Peržiūros tekstą</strong>.",
+      "Paspauskite <strong>Rašyti laišką</strong>. Atsidaro redaktorius.",
+      "Pridėkite blokus iš sąrašo kairėje ir nustatykite šriftus bei spalvas skiltyje <strong>Laiško stilius</strong>. Jis išsaugomas dirbant. Paspauskite <strong>Atlikta</strong>, kad grįžtumėte.",
+      "Paspauskite <strong>Siųsti bandymą į mano gautuosius</strong> ir perskaitykite jį taip, kaip jį skaitys gavėjas.",
+      "Paspauskite <strong>Siųsti…</strong>. „Nessie“ perskaito sąrašą ir praneša, kas praleistas ir kodėl. Paspauskite <strong>Siųsti … žmonėms</strong> arba naudokite <strong>Planuoti…</strong>, kad pasirinktumėte laiką."
+    ],
+    "after": [
+      "Redaktoriuje atidarykite <strong>Asistentas</strong> pavadinimo juostoje arba skiltyje <strong>Daugiau puslapio veiksmų</strong>. Pasirinkite <strong>Naujienlaiškių kūrėjas</strong>: paprašykite jo parašyti, perstatyti ar sustiliuoti laišką. Jis žino visus blokus, todėl galite paprašyti, pavyzdžiui, „citatos iš patenkinto kliento po viršelio paveikslėliu“ arba „trijų planų šalia, vidurinis paryškintas“. <strong>Pagalba</strong> pateikia rašytines gaires, o <strong>Asistentas</strong> siūlo bendrą pagalbą puslapyje. Šiame įrenginyje skydelis visuose puslapiuose prisimena, ar yra atidarytas, ar uždarytas, ir Pagalbos arba Asistento pasirinkimą. Išėjus iš dizainerio rodomas bendrasis Asistentas. Pokalbis ir nebaigta žinutė išlieka.",
+      "Laiškai išeina maždaug dvidešimt per minutę. Išsiųsto laiško nebeatšauksite, o išsiųstos kampanijos keisti negalima; naudokite <strong>Dubliuoti</strong>, kad pradėtumėte naują iš jos."
+    ],
+    "figure": {
+      "alt": "Naujienlaiškio redaktorius su tuščiu laišku, blokai grupėmis kairėje ir laiško stiliaus nustatymai dešinėje.",
+      "caption": "Redaktorius: blokai grupėmis kairėje, laiškas viduryje, jo stilius dešinėje."
+    }
+  },
+  "blocks": {
+    "title": "Blokai",
+    "text": [
+      "Redaktoriuje yra 31 blokas šešiose grupėse. Vilkite bloką į laišką arba paspauskite jį, kad jis būtų pridėtas po pažymėto bloko. Pažymėję bloką laiške, galite pakeisti jo žodžius ir nustatymus."
+    ],
+    "terms": [
+      {
+        "term": "Rašyti",
+        "meaning": "<strong>Antraštė</strong> — pavadinimui ar skyriaus pavadinimui, <strong>Tekstas</strong> — pastraipai, <strong>Paveikslėlis</strong>, <strong>Mygtukas</strong> — išsiskiriančiai nuorodai, <strong>Komandos logotipas</strong> — jūsų komandos paveikslėliui ir <strong>Socialinių tinklų piktogramos</strong> — nuorodoms į jūsų puslapius."
+      },
+      {
+        "term": "Išdėstymas",
+        "meaning": "<strong>Juosta</strong> — spalvota laiško juosta, kurioje telpa blokai; <strong>Kortelė</strong> — savos spalvos dėžė blokams; <strong>Stulpeliai</strong> — iki keturių blokų greta; <strong>Skirtukas</strong> — plonas brūkšnys; ir <strong>Tarpas</strong>."
+      },
+      {
+        "term": "Rodyti",
+        "meaning": "<strong>Viršelio paveikslėlis</strong> — paveikslėlis su antrašte ir mygtuku virš jo; <strong>Galerija</strong> — keli paveikslėliai kartu; <strong>Vaizdo įrašas</strong> — filmo kadras su grojimo mygtuku; <strong>Savybė</strong> — simbolis, pavadinimas ir eilutė apie vieną dalyką; ir <strong>Etiketė</strong> — mažas žymeklis, pavyzdžiui, Naujas ar Išpardavimas."
+      },
+      {
+        "term": "Žmonės ir įrodymai",
+        "meaning": "<strong>Citata</strong> — ką kažkas pasakė ir kas tai pasakė; <strong>Asmuo</strong> — portretas su vardu ir pareigomis; <strong>Įvertinimas</strong> — žvaigždutės iš penkių; ir <strong>Skaičius</strong> — svarbi reikšmė ir tai, ką ji skaičiuoja."
+      },
+      {
+        "term": "Sąrašai ir detalės",
+        "meaning": "<strong>Žingsniai</strong> — dalykams eilės tvarka; <strong>Lentelė</strong> — eilutės su pavadinimais ir reikšmėmis, pavyzdžiui, kainomis; <strong>Klausimai</strong> su atsakymais; <strong>Data</strong> — rodoma kaip kalendoriaus lapas šalia to, kas vyks; <strong>Eiga</strong> — kiek kas nors nuveikta; ir <strong>Nuorodos</strong> — nuorodų eilė, pavyzdžiui, jūsų svetainės puslapiai."
+      },
+      {
+        "term": "Parduotuvė",
+        "meaning": "<strong>Produktas</strong> — vienas parduodamas daiktas su kaina ir mygtuku; <strong>Produktai</strong> — jų tinklelis; <strong>Kaina</strong> — kiek kainuoja ir kiek kainavo anksčiau; <strong>Planai</strong> greta pasirinkimui; ir <strong>Kuponas</strong> — kodas, kurį naudojate atsiskaitydami."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Nustatymai, kurių žmonės ieško",
+    "items": [
+      "<strong>Viršelio paveikslėlis</strong>: <strong>Žodžiai</strong> nustato, ar antraštė yra viršuje, viduryje ar apačioje, o <strong>Šydas</strong> patamsina arba paryškina paveikslėlį už žodžių.",
+      "<strong>Stulpeliai</strong>: <strong>Pločiai</strong> nustato du, tris ar keturis stulpelius. <strong>Telefone</strong> nusprendžia, ar jie eina vienas po kito, lieka greta ar eina po du.",
+      "<strong>Laiško stilius</strong> › <strong>Antraštės šriftas</strong> suteikia antraštėms atskirą šriftą; <strong>Kaip tekstas</strong> palieka vieną šriftą.",
+      "<strong>Laiško stilius</strong> › <strong>Mygtukų kampai</strong>: <strong>Kvadratiniai</strong>, <strong>Suapvalinti</strong> arba <strong>Kapsulė</strong>, visiems laiško mygtukams.",
+      "<strong>Laiško stilius</strong> › <strong>Laiško spalva</strong> yra pats laiškas; <strong>Fonas</strong> — erdvė aplink jį."
+    ]
+  },
+  "pictures": {
+    "title": "Paveikslėliai",
+    "text": [
+      "Paspauskite <strong>Pasirinkti paveikslėlį</strong> bet kuriame bloke, kuris jį turi. <strong>Jūsų paveikslėliai</strong> rodo komandos paveikslėlių aplanką, kur <strong>Įkelti</strong> prideda naują. <strong>Nessie paveikslėliai</strong> — tai stokiniai paveikslėliai, kuriuos galite naudoti, sugrupuoti pagal <strong>Sritį</strong>."
+    ]
+  },
+  "resume": {
+    "title": "Tęskite pristabdytą kampaniją",
+    "steps": [
+      "Atidarykite kampaniją skiltyje <strong>Naujienlaiškis</strong> › <strong>Kampanijos</strong>. Jei teikėjas paprašė pristabdyti, ataskaitoje rodoma, kada Nessie bandys dar kartą. Jei pašto dėžutę reikia prijungti iš naujo, patikrinkite ją skiltyje <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>.",
+      "Jei ataskaitoje rašoma, kad pradinio siuntimo leidimo nebėra, paspauskite <strong>Tęsti</strong>. Jums reikia prieigos prie likusių gavėjų ir leidimo siųsti iš pradinės pašto dėžutės.",
+      "Skiltyje <strong>Tęsti siuntimą</strong> patikrinkite el. laišką, siuntėją ir likusių gavėjų skaičių, tada paspauskite <strong>Patvirtinti ir tęsti</strong>. Jei peržiūros laikas baigiasi, patvirtinkite dar kartą. Jei prieigos patikra nepavyksta, jei reikia, prisijunkite dar kartą, patikrinkite prieigą prie sąrašo ir pašto dėžutės bei kartokite."
+    ],
+    "after": [
+      "Kampanija tęsiama su tuo pačiu el. laišku. Jau išsiųsti laiškai arba laiškai, kurių pristatymo rezultatas nežinomas, į pakartotinį siuntimą neįtraukiami."
+    ]
+  },
+  "report": {
+    "title": "Pažiūrėkite, kaip sekėsi kampanijai",
+    "text": [
+      "Atidarykite išsiųstą kampaniją. <strong>Apžvalga</strong> rodo, kiek atidarė, paspaudė, atsisakė ir kiek grįžo, kiekvieną palyginus su jūsų vidurkiu, pirmąsias 24 valandas, kurios nuorodos buvo paspaustos ir kodėl žmonės išėjo. <strong>Gavėjai</strong> išvardija kiekvieną asmenį ir ką jis padarė, o <strong>Rodyti</strong> susiaurina sąrašą, tarkime, iki visų, kurie neatidarė.",
+      "<strong>Siųsti iš naujo…</strong> išsiunčia kampaniją dar kartą žmonėms, kurie nuo tada prisijungė prie sąrašo, arba žmonėms, kurie jos neatidarė. <strong>Naujienlaiškis</strong> › <strong>Rezultatai</strong> palygina visas jūsų kampanijas pasirinktu laikotarpiu."
+    ],
+    "figure": {
+      "alt": "Išsiųstos kampanijos ataskaita su plytelėmis atidarymams, paspaudimams, atsisakymams ir grąžinimams bei pirmųjų 24 valandų diagrama.",
+      "caption": "Ataskaita lygina kiekvieną kampaniją su jūsų vidurkiu."
+    }
+  },
+  "followUp": {
+    "title": "Leiskite agentui sekti tolesnius veiksmus",
+    "text": [
+      "Kampanijoje <strong>Kas seka tolesnius veiksmus</strong> nurodo agentą arba <strong>Niekas</strong>. Agentas sužino, kas atidarė, paspaudė ar atsisakė, po dalį, ir gali jiems rašyti. Viskas, ką jis nori siųsti, laukia, kol žmogus tai patvirtins. Numatytąjį nustatymą visiems naujienlaiškiams arba po vieną kiekvienam sąrašui nustatykite skiltyje <strong>Nustatymai</strong> › <strong>Kas seka tolesnius veiksmus</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Rinkite prenumeratas savo svetainėje",
+    "steps": [
+      "Eikite į <strong>Naujienlaiškis</strong> › <strong>Prenumeratos formos</strong> ir paspauskite <strong>Nauja prenumeratos forma</strong>.",
+      "Skiltyje <strong>Žmonės prisijungia</strong> pasirinkite sąrašą, į kurį žmonės prisijungia — arba leiskite formai turėti savo naują sąrašą — ir <strong>Kalbą</strong>. Paspauskite <strong>Sukurti formą</strong>.",
+      "Skirtuke <strong>Forma</strong> parašykite, ką forma sako, pridėkite vardo ar pavardės lauką, jei norite, pasirinkite <strong>Išvaizdą</strong> ir pasirinkite pašto dėžutę, iš kurios ateina patvirtinimo laiškas.",
+      "Skiltyje <strong>Pridėti į savo svetainę</strong> paspauskite <strong>Kopijuoti kodą</strong> ir įklijuokite jį į savo svetainę arba bendrinkite <strong>Nuorodą į formą</strong>, kurią talpina „Nessie“."
+    ],
+    "after": [
+      "Kiekviena prenumerata patvirtinama el. paštu, kol ji įskaitoma, todėl niekas nepridedamas dėl to, kad kas nors kitas įvedė jo adresą. Skirtuke <strong>Prenumeratos</strong> rodoma kiekviena, pažymimos abejotinos ar įtartinos, ir patvirtinimą galima išsiųsti iš naujo."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Gaukite įspėjimus apie naujus prenumeratorius",
+    "steps": [
+      "Atidarykite <strong>Klientai</strong> › <strong>Naujienlaiškis</strong> › <strong>Nustatymai</strong> ir raskite <strong>Naujų prenumeratorių įspėjimai</strong>.",
+      "Skiltyje <strong>Pranešti man per</strong> pasirinkite <strong>Žinutė Nessie</strong>, <strong>El. paštas</strong> arba <strong>Neįspėti manęs</strong>. Tai jūsų pasirinkimas pasirinktai komandai. Įspėjimai skaičiuoja žmones po to, kai jie patvirtina savo adresą.",
+      "Naudokite <strong>Kaip dažnai</strong>, kad pasirinktumėte individualius įspėjimus arba suvestinę. Jei norite žinutės Nessie, naudokite <strong>Žinutė iš</strong> ir pasirinkite savo Asmeninį asistentą ar kitą agentą, su kuriuo galite kalbėtis šioje komandoje."
+    ],
+    "after": [
+      "Jei pasirinktas agentas tampa nepasiekiamas, pasirinkite pasiekiamą agentą žinutėms tęsti. El. pašto įspėjimai laukia prijungtos komandos pašto dėžutės ir automatiškai tęsiami, kai ji tampa pasiekiama."
+    ]
+  },
+  "contact": {
+    "title": "Priimkite žinutes kontaktų forma",
+    "steps": [
+      "Eikite į <strong>Kontaktai</strong> › <strong>Kontaktų formos</strong> ir paspauskite <strong>Nauja kontaktų forma</strong>.",
+      "Pasirinkite sąrašą, į kurį žmonės prisijungia, ir <strong>Kalbą</strong>, tada paspauskite <strong>Sukurti formą</strong>.",
+      "Skirtuke <strong>Forma</strong> nustatykite <strong>Laukus</strong> — el. paštą, vardą, telefoną, žinutę, pasirinkimus, žymimuosius langelius — ir skiltyje <strong>Pranešti šiai pašto dėžutei</strong> pasirinkite, kas gauna laišką apie kiekvieną žinutę.",
+      "Nukopijuokite kodą iš <strong>Pridėti į savo svetainę</strong> arba bendrinkite nuorodą."
+    ],
+    "after": [
+      "Kiekviena žinutė išsaugoma skirtuke <strong>Žinutės</strong>, o asmuo suderinamas su įrašu jūsų CRM arba įtraukiamas kaip naujas. Rinkodaros žymimasis langelis niekada nėra privalomas. Kas jį pažymi, gauna patvirtinimo laišką, o kampanijos pasiekia juos tik tada, kai jie patvirtina."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Juodraštis",
+        "meaning": "Rašoma kampanija. Ji išsaugo save, ir nieko neišsiunčiama."
+      },
+      {
+        "term": "Suplanuota",
+        "meaning": "Ji išeina nurodytu laiku. <strong>Atšaukti planavimą</strong> grąžina ją į juodraštį."
+      },
+      {
+        "term": "Siunčiama",
+        "meaning": "Išeina; rodoma, kiek jau išsiųsta."
+      },
+      {
+        "term": "Pristabdyta",
+        "meaning": "Ataskaitoje pateikiama priežastis ir nurodomas bandymo laikas arba veiksmas, kurį reikia atlikti."
+      },
+      {
+        "term": "Praleista",
+        "meaning": "Sąraše, bet neišsiųsta: atsisakė prenumeratos, atsisakė rinkodaros, anksčiau grįžo, nėra adreso ar adresas dubliuojasi."
+      },
+      {
+        "term": "Priima prenumeratas",
+        "meaning": "Prenumeratos forma veikia. Ji sustoja, kai neturi sąrašo ar pašto dėžutės patvirtinimui."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Kiekvienas laiškas turi poraštę su atsisakymo nuoroda tam sąrašui ir kiekvienam naujienlaiškiui iš jūsų komandos. Atsisakymas veikia iš karto.",
+      "Laiškas siunčiamas kalba, kuria jį rašote. Tik poraštė seka siuntėjui nustatytą kalbą.",
+      "Bet kas komandoje gali rašyti ir siųsti jos sąrašams iš pašto dėžutės, iš kurios leidžiama siųsti.",
+      "Jūsų paveikslėliai ateina iš vieno aplanko Dokumentuose, kurį pasirenkate skiltyje <strong>Nustatymai</strong> › <strong>Paveikslėliai</strong>. „Nessie“ stokiniams paveikslėliams aplankas nereikalingas.",
+      "Mygtukai, nuorodos, poraštė ir tekstas spalvotoje juostoje ar kortelėje įgauna spalvą, kuri gerai matoma prieš tai, kas yra už jų, nebent pasirinkote spalvą patys.",
+      "Kad jūsų formose nebūtų robotų, pridėkite Cloudflare Turnstile ar hCaptcha skiltyje <strong>Nustatymai</strong> › <strong>Apsauga nuo šlamšto</strong>."
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import type { FileService } from '@nessie/runtime'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { computeReplyBasis, createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import { mergeCurrentWorkerVersionDisclosure } from './knowledge-provider.js'
@@ -10,179 +11,8 @@ import {
   runKbSearchTool,
 } from './knowledge.js'
 
-const now = new Date('2026-01-01T00:00:00Z')
-
-type PageFixtureOverrides = Partial<{
-  id: string
-  spaceId: string
-  title: string
-  sensitivityTier: 'normal' | 'sensitive' | 'restricted'
-  privateToAgentId: string | null
-  attachmentId: string | null
-  body: string | null
-  publishedVersionId: string | null
-  taskId: string | null
-}>
-
-const buildPageRow = (overrides: PageFixtureOverrides = {}) => ({
-  id: overrides.id ?? 'page-1',
-  spaceId: overrides.spaceId ?? 'space-1',
-  title: overrides.title ?? 'Runbook',
-  summary: null,
-  metadata: null,
-  kind: 'document',
-  parentPageId: null,
-  position: 0,
-  status: 'published',
-  taskId: overrides.taskId ?? null,
-  labels: [],
-  versions: [
-    {
-      id: 'version-1',
-      pageId: overrides.id ?? 'page-1',
-      versionNumber: 1,
-      body: overrides.body === undefined ? '<p>Hello world</p>' : overrides.body,
-      bodyRef: null,
-      attachmentId: overrides.attachmentId ?? null,
-      authorType: 'user',
-      authorId: 'user-1',
-      changeComment: null,
-      createdAt: now,
-      basisScopes: [],
-      disclosureSources: [],
-    },
-  ],
-  publishedVersion: null,
-  publishedVersionId: overrides.publishedVersionId ?? null,
-  organizationId: 'org-1',
-  projectId: 'project-1',
-  teamId: null,
-  channelId: null,
-  threadId: null,
-  userId: null,
-  visibility: 'organization',
-  sensitivityTier: overrides.sensitivityTier ?? 'normal',
-  privateToAgentId: overrides.privateToAgentId ?? null,
-  createdBy: 'user-1',
-  deletedAt: null,
-  createdAt: now,
-  updatedAt: now,
-})
-
-type SpaceFixtureOverrides = Partial<{
-  id: string
-  userId: string | null
-  visibility: 'private' | 'channel' | 'team' | 'project' | 'organization'
-  teamId: string | null
-  sensitivityTier: 'normal' | 'sensitive' | 'restricted'
-  ownerAgentId: string | null
-}>
-
-const buildSpaceRow = (overrides: SpaceFixtureOverrides = {}) => ({
-  id: overrides.id ?? 'space-1',
-  name: 'Engineering',
-  description: null,
-  metadata: null,
-  writeRestricted: false,
-  members: [],
-  organizationId: 'org-1',
-  projectId: 'project-1',
-  teamId: overrides.teamId ?? null,
-  channelId: null,
-  threadId: null,
-  userId: overrides.userId ?? null,
-  visibility: overrides.visibility ?? 'organization',
-  sensitivityTier: overrides.sensitivityTier ?? 'normal',
-  privateToAgentId: null,
-  ownerAgentId: overrides.ownerAgentId ?? null,
-  createdBy: 'user-1',
-  deletedAt: null,
-  createdAt: now,
-  updatedAt: now,
-})
-
-type FakePrismaOptions = {
-  page?: ReturnType<typeof buildPageRow> | null
-  space?: ReturnType<typeof buildSpaceRow> | null
-  agents?: Array<{ id: string; organizationId: string; parentAgentId: string | null }>
-  agentBindings?: Array<{ channelId: string; channel: { teamId: string; projectId: string } }>
-  agentSpaceMemberships?: Array<{ spaceId: string }>
-  parentAgentId?: string | null
-  attachment?: { filename: string; mime: string; organizationId: string } | null
-  onListSpaces?: (args: { where: Record<string, unknown> }) => void
-  onQueryRaw?: (query: { sql: string }) => void
-}
-
-const buildFakePrisma = (options: FakePrismaOptions = {}) => {
-  const agents = options.agents ?? [
-    { id: 'agent-1', organizationId: 'org-1', parentAgentId: null },
-  ]
-  const prisma = {
-    agent: {
-      findFirst: async (args: {
-        where: { id: string; organizationId: string }
-      }) => {
-        const agent = agents.find(
-          (candidate) => candidate.id === args.where.id && candidate.organizationId === args.where.organizationId,
-        )
-        if (!agent) return null
-        return {
-          parentAgentId: agent.parentAgentId,
-          bindings: options.agentBindings ?? [],
-          knowledgeSpaceMemberships: options.agentSpaceMemberships ?? [],
-        }
-      },
-      findMany: async () => [],
-    },
-    organization: { findUnique: async () => ({ externalOrgId: null }) },
-    organizationMember: { findFirst: async () => ({ id: 'member-1' }) },
-    channelMember: { findMany: async () => [] },
-    teamMember: { findMany: async () => [] },
-    projectMember: { findMany: async () => [] },
-    knowledgePage: {
-      findFirst: async () => options.page ?? null,
-      findMany: async () => (options.page ? [options.page] : []),
-    },
-    knowledgePageVersion: {
-      findFirst: async (args: { where: { id: string } }) =>
-        options.page?.versions.find((version) => version.id === args.where.id) ?? null,
-      findMany: async () => options.page?.versions ?? [],
-    },
-    attachment: { findUnique: async () => options.attachment ?? null },
-    knowledgeSpace: {
-      count: async () => (options.space ? 1 : 0),
-      findFirst: async () => options.space ?? null,
-      findMany: async (args: { where: Record<string, unknown> }) => {
-        options.onListSpaces?.(args)
-        return options.space ? [options.space] : []
-      },
-    },
-    $queryRaw: async (query: { sql: string }) => {
-      options.onQueryRaw?.(query)
-      return []
-    },
-  }
-  return prisma as unknown as BuiltinToolRuntimeContext['prisma']
-}
-
-const makeContext = (
-  prisma: BuiltinToolRuntimeContext['prisma'],
-  overrides: Partial<BuiltinToolRuntimeContext> = {},
-): BuiltinToolRuntimeContext =>
-  ({
-    agentId: 'agent-1',
-    agentKind: 'shared',
-    actorContext: {
-      actor: { actorId: 'agent-1', actorType: 'agent', roles: [] },
-      actionContext: {},
-      tenant: { organizationId: 'org-1' },
-    },
-    channel: { id: 'channel-1', organizationId: 'org-1', systemChannelType: null },
-    prisma,
-    realtimeTransport: {} as BuiltinToolRuntimeContext['realtimeTransport'],
-    run: { id: 'run-1', messageId: 'message-1', threadId: 'thread-1' },
-    ...overrides,
-  }) as unknown as BuiltinToolRuntimeContext
+import { buildFakePrisma, buildPageRow, buildSpaceRow, makeContext } from './knowledge-fixture.js'
+import { prepareLocalFixtureActor } from '../local-human-authority.fixture.js'
 
 test('clampKbSearchLimit clamps to the 1-8 range and falls back to 5', () => {
   assert.equal(clampKbSearchLimit(undefined), 5)
@@ -219,6 +49,16 @@ test('kb_search degrades to lexical-only search when embed() throws', async () =
 
   assert.equal(result.toolName, 'kb_search')
   assert.match(result.outputPreview, /No knowledge-base pages matched/)
+})
+
+test('empty search distinguishes an unscoped search from a scoped miss without claiming absence', async () => {
+  const context = makeContext(buildFakePrisma())
+  const broad = await runKbSearchTool(context, { query: 'missing memo' })
+  assert.match(broad.outputPreview, /across spaces; no space, project or ticket filter/i)
+  assert.match(broad.outputPreview, /not proof that no document exists/)
+  const scoped = await runKbSearchTool(context, { query: 'missing memo', spaceId: 'space-1', taskId: 'task-1' })
+  assert.match(scoped.outputPreview, /filters: space, ticket/)
+  assert.doesNotMatch(scoped.outputPreview, /across spaces/)
 })
 
 test('kb_page_read denies an agent viewer when the page itself is restricted', async () => {
@@ -266,8 +106,8 @@ test('kb_page_read returns the page body when the agent is allowed to read it', 
 
   const result = await runKbPageReadTool(context, { pageId: 'page-1' })
 
-  assert.match(result.outputPreview, /Title: Runbook/)
-  assert.match(result.outputPreview, /link=\/knowledge-base\/spaces\/space-1\?pageId=page-1/)
+  assert.match(result.outputPreview, /Title: \[Runbook\]/)
+  assert.match(result.outputPreview, /\[Runbook\]\(\/knowledge-base\/spaces\/space-1\?pageId=page-1\)/)
   assert.match(result.outputPreview, /Restart the service, then check logs\./)
   assert.match(result.outputPreview, /versionId=version-1 versionNumber=1/)
 })
@@ -307,6 +147,23 @@ test('kb_page_read pins an exact version and continues by character offset', asy
   assert.doesNotMatch(result.outputPreview, /new revision/)
 })
 
+test('an explicit read action opens a native page and keeps versioned character pagination', async () => {
+  const prisma = buildFakePrisma({
+    page: buildPageRow({ body: '<p>First stable text</p>' }),
+    space: buildSpaceRow({ visibility: 'organization' }),
+    agentBindings: [{ channelId: 'channel-1', channel: { teamId: 'team-1', projectId: 'project-1' } }],
+  })
+  const result = await runKbPageReadTool(makeContext(prisma), {
+    pageId: 'page-1', versionId: 'version-1', action: 'read', offset: 6, limit: 6,
+  })
+  assert.match(result.outputPreview, /versionId=version-1/)
+  assert.match(result.outputPreview, /characters=6-12 of 17 nextOffset=12/)
+  assert.match(result.outputPreview, /stable/)
+  await assert.rejects(runKbPageReadTool(makeContext(prisma), {
+    pageId: 'page-1', action: 'research', question: 'Summarize the whole file',
+  }), /offset=0; omit action, section/)
+})
+
 test('kb_page_read explains when a stored file has no readable extraction', async () => {
   const page = buildPageRow({ attachmentId: 'attachment-pdf', body: null })
   const prisma = buildFakePrisma({
@@ -315,10 +172,11 @@ test('kb_page_read explains when a stored file has no readable extraction', asyn
     space: buildSpaceRow({ visibility: 'organization' }),
     agentBindings: [{ channelId: 'channel-1', channel: { teamId: 'team-1', projectId: 'project-1' } }],
   })
-  const result = await runKbPageReadTool(makeContext(prisma), { pageId: 'page-1' })
+  const result = await runKbPageReadTool(makeContext(prisma), { pageId: 'page-1' }, {
+    files: { openStream: async () => null } as unknown as FileService,
+  })
 
-  assert.match(result.outputPreview, /No extracted text is available for brief\.pdf/)
-  assert.match(result.outputPreview, /file-specific tool|text-readable version/)
+  assert.match(result.outputPreview, /Document attachment bytes are unavailable/)
 })
 
 test('kb_page_read lets a subtask child read its parent agent\'s space only', async () => {
@@ -390,7 +248,7 @@ test('kb_list lists a ticket\'s accessible documents when taskId is supplied', a
 
   assert.equal(result.toolName, 'kb_list')
   assert.match(result.outputPreview, /Design notes/)
-  assert.match(result.outputPreview, /link=\/knowledge-base\/spaces\/space-1\?pageId=page-1/)
+  assert.match(result.outputPreview, /\[Design notes\]\(\/knowledge-base\/spaces\/space-1\?pageId=page-1\)/)
 })
 
 test('kb_list hides ticket documents whose space the agent cannot read', async () => {
@@ -425,11 +283,12 @@ test('a bare kb_list catalogue leaves a following shared-channel reply unrestric
     actorContext: {
       actor: { actorId: 'user-1', actorType: 'user', roles: [] },
       actionContext: {},
-      tenant: { organizationId: 'org-1' },
+      tenant: { organizationId: 'org-1', teamId: 'team-1' },
     } as unknown as BuiltinToolRuntimeContext['actorContext'],
     consumedSources,
   })
 
+  context.actorContext = await prepareLocalFixtureActor(prisma, context.actorContext)
   const result = await runKbListTool(context, {})
 
   assert.match(result.outputPreview, /Engineering/)
@@ -452,10 +311,11 @@ test('a delegated bare kb_list catalogue includes the acting user\'s My Docs', a
     actorContext: {
       actor: { actorId: 'agent-1', actorType: 'agent', roles: [] },
       actionContext: { effectiveUserId: 'user-1' },
-      tenant: { organizationId: 'org-1' },
+      tenant: { organizationId: 'org-1', teamId: 'team-1' },
     } as unknown as BuiltinToolRuntimeContext['actorContext'],
   })
 
+  context.actorContext = await prepareLocalFixtureActor(prisma, context.actorContext)
   const result = await runKbListTool(context, {})
 
   assert.match(result.outputPreview, /Engineering/)

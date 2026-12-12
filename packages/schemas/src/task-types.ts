@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { LabelColorSchema } from './task-labels.js'
-import { NonEmptyStringSchema } from './schema-primitives.js'
+import { NonEmptyStringSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * Ticket types: what a ticket is on its board — Bug, Feature, Epic, or

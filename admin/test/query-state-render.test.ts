@@ -34,13 +34,13 @@ const render = (props: Partial<Props> = {}): string =>
     }),
   )
 
-// The three states are one geometry and two tones. Every page spelled these by
-// hand and they had drifted apart; the classes below are the whole contract.
-test('the loading line is the caller sentence at the one geometry', () => {
-  assert.equal(
-    render({ query: query({ isLoading: true }) }),
-    '<div class="py-8 text-center text-sm text-[color:var(--tx3)]">Loading tools…</div>',
-  )
+test('initial loading uses the shared skeleton and an accessible status label', () => {
+  const markup = render({ query: query({ isLoading: true }) })
+  assert.match(markup, /data-skeleton="list"/)
+  assert.match(markup, /aria-label="Loading tools…"/)
+  assert.match(markup, /role="status"/)
+  assert.doesNotMatch(markup, />Loading tools…</)
+  assert.match(render({ loadingVariant: 'detail', query: query({ isLoading: true }) }), /data-skeleton="detail"/)
 })
 
 test('the error block is the danger tone plus a Retry', () => {
@@ -51,7 +51,7 @@ test('the error block is the danger tone plus a Retry', () => {
   )
 })
 
-test('the empty line reuses the loading geometry and tone', () => {
+test('the empty line retains its existing geometry and tone', () => {
   assert.equal(
     render({ emptyLabel: 'No integrations registered.', isEmpty: true }),
     '<div class="py-8 text-center text-sm text-[color:var(--tx3)]">No integrations registered.</div>',
@@ -78,7 +78,7 @@ test('Retry calls the query own refetch, and nothing else does', () => {
   button.props.onClick()
   assert.equal(refetched, 1)
 
-  // The loading and empty lines are plain text — no button to press.
+  // Loading and empty states offer no retry button.
   assert.doesNotMatch(render({ query: query({ isLoading: true }) }), /<button/)
   assert.doesNotMatch(render({ emptyLabel: 'Nothing yet.', isEmpty: true }), /<button/)
 })
@@ -140,10 +140,8 @@ test('loading wins over error, and error wins over empty', () => {
  */
 test('className carries the vertical rhythm and nothing else', () => {
   const dense = render({ className: 'py-6', query: query({ isLoading: true }) })
-  assert.equal(
-    dense,
-    '<div class="py-6 text-center text-sm text-[color:var(--tx3)]">Loading tools…</div>',
-  )
+  assert.match(dense, /class="py-6 w-full"/)
+  assert.match(dense, /data-skeleton="list"/)
   assert.match(
     render({ className: 'py-6', query: query({ isError: true }) }),
     /^<div class="py-6 text-center text-sm text-\[color:var\(--danger-text\)\]">/,

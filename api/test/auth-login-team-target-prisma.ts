@@ -208,11 +208,41 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
   const toolRegistryEntryRows: Row[] = []
   const toolGrantRows: Row[] = []
 
+  const assurances = new Map<string, Row>()
   const prisma = {
+    // A team born here reads the creation ledger for the interface its creator
+    // chose (provisioned-team-interface.ts); this fixture created nothing in
+    // the product, so every team is `work`. Host and handoff answers read the
+    // team's interface setting the same way.
+    auditLog: { findFirst: async () => (record('auditLog.findFirst'), null) },
+    // Nobody here was invited as a supervised member, so entry marks nobody.
+    teamSectionRule: { findMany: async () => [] },
+    scopedSetting: { findFirst: async () => null, findMany: async () => (record('scopedSetting.findMany'), []) },
+    uoaAssuranceCredential: {
+      upsert: async ({ where, create }: { where: { id: string }; create: Row }) => {
+        if (!assurances.has(where.id)) assurances.set(where.id, { revokedAt: null, ...create })
+        return assurances.get(where.id)
+      },
+      findUnique: async ({ where }: { where: { id: string } }) => assurances.get(where.id) ?? null,
+    },
+    dashboardDataset: { findMany: async () => [] },
+    dashboardSourceMaterial: { findMany: async () => [] },
     // Advisory locks and the team/org bootstrap probes.
     $queryRaw: async () => [{ count: 0, slug: 'nessie' }],
-    $executeRaw: async () => 1,
+    $executeRaw: async (sql?: { strings?: readonly string[] }) => {
+      if (sql?.strings?.join('').includes('INSERT INTO "product_account_links"')) record('productAccountLink.sync')
+      return 1
+    },
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma),
+    userAlert: {
+      deleteMany: async ({ where }: { where: Row }) => {
+        record('userAlert.deleteMany')
+        if (!where.userId || where.kind !== 'team_invitation') {
+          throw new Error('Invite reconciliation must remain scoped to its recipient and kind')
+        }
+        return { count: 0 }
+      },
+    },
     organization: {
       findFirst: async () => (record('organization.findFirst'), orgs[0] ?? null),
       findUnique: async ({ where }: { where: Row }) => {
@@ -264,6 +294,12 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
       },
     },
     user: {
+      upsert: async ({ where }: { where: Row }) => {
+        record('user.upsert:subject')
+        const found = users.find(user => user.uoaSub === where.uoaSub)
+        if (!found) throw new Error('No original stable principal for this subject')
+        return userInclude(found)
+      },
       count: async () => (record('user.count'), users.length),
       create: async () => {
         record('user.create')
@@ -355,11 +391,21 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
         projects.push(row)
         return row
       },
+      // A new team's anchor project is stamped with the team that owns it.
+      update: async ({ where, data }: { where: Row; data: Row }) => {
+        record('project.update')
+        const row = projects.find((project) => project.id === where.id)
+        if (!row) throw new Error(`project ${String(where.id)} not found`)
+        Object.assign(row, data)
+        return row
+      },
       // The shared-channel root is resolved project first, oldest root wins.
       findFirst: async ({ where }: { where?: Row } = {}) => {
         record('project.findFirst')
         return projects.find((project) =>
           (where?.channelRoot === undefined || project.channelRoot === where.channelRoot)
+          // A channel root is per team.
+          && (where?.teamId === undefined || project.teamId === where.teamId)
           && (where?.organizationId === undefined
             || project.organizationId === where.organizationId)) ?? null
       },
@@ -374,6 +420,9 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
     taskType: {
       createMany: async ({ data }: { data: unknown[] }) => (record('taskType.createMany'), { count: data.length }),
     },
+    // The team interface read; nothing stored means work.
+    teamSectionRule: { findMany: async () => [] },
+    scopedSetting: { findFirst: async () => null, findMany: async () => [] },
     team: {
       create: async ({ data }: { data: Row }) => {
         record('team.create')
@@ -391,12 +440,13 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
         const found = teams.find((team) =>
           (where?.externalTeamId === undefined
             || team.externalTeamId === where.externalTeamId)
+          && (where?.externalOrgId === undefined || team.externalOrgId === where.externalOrgId)
           && (where?.name === undefined || team.name === where.name)
           && (where?.id === undefined || team.id === where.id)
           && (where?.projectId === undefined || team.projectId === where.projectId)
           && (where?.project?.organizationId === undefined
             || projectRow(team)?.organizationId === where.project.organizationId)
-          && (where?.systemManaged === undefined || team.systemManaged === where.systemManaged))
+          && (where?.systemManaged === undefined || (team.systemManaged ?? false) === where.systemManaged))
         if (!found) return null
         if (select?.project) {
           return { ...found, project: selectedProject(projectRow(found), select.project) }
@@ -428,7 +478,11 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
               ? (spec as Row).not === null ? value != null : true
               : spec === undefined || spec === value
           const memberOf = (where?.members as Row | undefined)?.some as Row | undefined
-          return notNull(where?.externalOrgId, team.externalOrgId)
+          // Organisation-wide teams are asked for by flag; none is seeded
+          // unless a row carries it.
+          return (where?.organizationWide === undefined
+              || (team.organizationWide ?? false) === where.organizationWide)
+            && notNull(where?.externalOrgId, team.externalOrgId)
             && notNull(where?.externalTeamId, team.externalTeamId)
             && (memberOf?.userId === undefined
               || teamMembers.some((member) =>

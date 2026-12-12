@@ -1,0 +1,55 @@
+{
+  "selection": {
+    "family": "crm",
+    "object": true
+  },
+  "path": "/comms/objects/deepcrm/88888888-8888-4888-8888-888888888888/obj-location",
+  "setup": null,
+  "generation": 1792784902342,
+  "descriptor": {
+    "layer": "comms:1:comms:crm-objects",
+    "bar": {
+      "title": "Locations",
+      "subtitle": null,
+      "leading": {
+        "kind": "back",
+        "label": "Back to Businesses"
+      },
+      "items": [
+        {
+          "id": "record-fields",
+          "label": "Fields",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 60,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "link",
+          "href": "/comms/fields/objects?team=88888888-8888-4888-8888-888888888888&object=obj-location",
+          "external": false
+        },
+        {
+          "id": "add-record",
+          "label": "Create record",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 100,
+          "collapse": "auto",
+          "primary": true,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        }
+      ]
+    },
+    "shell": null,
+    "path": "/comms/objects/deepcrm/88888888-8888-4888-8888-888888888888/obj-location"
+  }
+}

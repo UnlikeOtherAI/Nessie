@@ -12,11 +12,17 @@ import {
   PREWARM_TTL_MS,
   matchPrewarm,
   prewarmRowHandlers,
+  prewarmScreenCode,
 } from '../src/navigation/prewarm.js'
+import { registerConversationScreenCode } from '../src/navigation/screen-code.js'
+import { activateTeamContent, readTeamContentContext, retireTeamContent } from '../src/lib/team-content-context'
+import { createReadQueryCache } from '../src/lib/read-query-cache'
+import { deniedReadFamilies } from '../src/providers/read-cache-policy'
 import { agentKeys } from '../src/facades/agents/keys.js'
 import { appKeys } from '../src/facades/apps/keys.js'
 import { channelKeys } from '../src/facades/channels/keys.js'
 import { dashboardKeys } from '../src/facades/dashboards/keys.js'
+import { executorKeys } from '../src/facades/executors/keys.js'
 import { knowledgeKeys } from '../src/facades/knowledge/keys.js'
 import { projectKeys } from '../src/facades/projects/keys.js'
 import { threadKeys } from '../src/facades/threads/keys.js'
@@ -111,6 +117,8 @@ test('the registry maps each destination to its screen\'s own keys and fetchers'
   await runFor('/projects/proj-1/board', queryClient, apiClient)
   await runFor('/projects/proj-1/settings?section=boards', queryClient, apiClient)
   await runFor('/projects/proj-1/boards/board-1/settings?tab=watchers', queryClient, apiClient)
+  activateTeamContent({ apiOrigin: 'https://prewarm.test', userId: 'reader',
+    organizationId: 'organization', teamId: 'selected-team' })
   await runFor('/admin/agents/agent-1', queryClient, apiClient)
   await runFor('/knowledge-base/agents/agent-docs-1', queryClient, apiClient)
   await runFor('/projects/proj-1/dashboards/dash-1', queryClient, apiClient)
@@ -120,11 +128,11 @@ test('the registry maps each destination to its screen\'s own keys and fetchers'
   assert.deepEqual(calls, [
     'GET /api/v1/messaging/threads/thread-9/messages',
     'GET /api/v1/tasks/projects/proj-1/boards',
-    'GET /api/v1/agents/agent-1/status',
+    'GET /api/v1/agents/agent-1',
     'GET /api/v1/agents/agent-docs-1/docs',
     'GET /api/v1/integrations/dashboards/dash-1',
     'GET /api/v1/knowledge/spaces/space-1',
-    'GET /api/v1/knowledge/spaces/space-1/pages',
+    'GET /api/v1/knowledge/spaces/space-1/page-summaries',
     'GET /api/v1/integrations/apps/linear',
   ])
 
@@ -133,11 +141,11 @@ test('the registry maps each destination to its screen\'s own keys and fetchers'
   for (const key of [
     threadKeys.messages('thread-9'),
     projectKeys.boards('proj-1'),
-    agentKeys.status('agent-1'),
+    agentKeys.detail('agent-1', readTeamContentContext().generation),
     agentKeys.documents('agent-docs-1'),
     dashboardKeys.detail('dash-1'),
     knowledgeKeys.space('space-1'),
-    knowledgeKeys.pages('space-1'),
+    knowledgeKeys.pageSummaries('space-1'),
     appKeys.detail('linear'),
   ]) {
     assert.notEqual(
@@ -153,6 +161,24 @@ test('a channel with no cached record warms nothing rather than guessing', async
   const queryClient = new QueryClient()
   await runFor('/channels/unknown', queryClient, fakeApiClient(calls))
   assert.deepEqual(calls, [])
+})
+
+test('computer intent warms the access view through the screen’s fetcher', async () => {
+  const calls: string[] = []
+  const queryClient = new QueryClient()
+  const matched = matchPrewarm('/admin/computers/computer-1')
+  assert.ok(matched)
+  matched.entry.run(matched.id, { apiClient: fakeApiClient(calls), queryClient })
+
+  const queryKey = executorKeys.access('computer-1')
+  await queryClient.fetchQuery({
+    queryKey,
+    queryFn: () => assert.fail('the prewarm should already be fetching access'),
+    staleTime: PREWARM_TTL_MS,
+  })
+  assert.deepEqual(calls, ['GET /api/v1/executors/computer-1/access'])
+  assert.deepEqual(queryClient.getQueryData(queryKey), [])
+  queryClient.clear()
 })
 
 test('every project route warms the same board, and a screen with no id does not match', () => {
@@ -234,10 +260,11 @@ test('navigating rows prewarm before the click', () => {
     // asserted on its model in channels-menu-model.test.ts.
     'admin/src/components/shared/sidebar-menu/SidebarMenuRow.tsx',
     'admin/src/components/features/knowledge/finder/FinderRootColumn.tsx',
-    'admin/src/components/features/agents/AgentListRow.tsx',
-    'admin/src/components/features/executors/ExecutorListRow.tsx',
+    'admin/src/components/features/agents/AgentsTable.tsx',
+    'admin/src/components/features/executors/home/ComputersTable.tsx',
     'admin/src/components/features/apps/AppCard.tsx',
-    'admin/src/pages/project/ProjectDashboardsTab.tsx',
+    'admin/src/components/features/agent-store/AgentListingCard.tsx',
+    'admin/src/components/features/projects/DashboardPreviewTile.tsx',
     'admin/src/pages/project/settings/ProjectBoardsSection.tsx',
   ]
   const tracked = new Set(
@@ -250,10 +277,91 @@ test('navigating rows prewarm before the click', () => {
   for (const file of wiredRows) {
     assert.ok(tracked.has(file), `${file} is tracked`)
     const content = readFileSync(`${repoRoot}/${file}`, 'utf8')
-    assert.match(content, /prewarmRowHandlers\(/, `${file} wires prewarm onto its rows`)
+    assert.match(content, /(?:prewarmRowHandlers\(|onRowPrewarm=)/, `${file} wires prewarm onto its rows`)
   }
 })
 
 test('the registry is a small closed set, not a growing switch', () => {
-  assert.equal(PREWARM_REGISTRY.length, 9)
+  assert.equal(PREWARM_REGISTRY.length, 10)
+})
+
+test('agent-row intent warms the detail page without a forbidden built-in activity read', async () => {
+  activateTeamContent({ apiOrigin: 'https://prewarm.test', userId: 'reader',
+    organizationId: 'organization', teamId: 'selected-team' })
+  const content = readTeamContentContext()
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
+  const cache = createReadQueryCache({ queryClient, storage: () => ({
+    getItem: () => null, setItem: () => undefined, removeItem: () => undefined,
+  }), project: () => undefined, deniedFamilies: deniedReadFamilies })
+  cache.activate('selected-team')
+  cache.start()
+  const record = { id: 'assistant', name: 'Personal Assistant', systemManaged: true }
+  const calls: string[] = []
+  const apiClient = fakeApiClient(calls)
+  apiClient.get = async (path: string) => {
+    calls.push(path)
+    if (path.endsWith('/status')) throw Object.assign(new Error('Activity is private'), { status: 404 })
+    return record as never
+  }
+  try {
+    await runFor('/admin/agents/assistant?tab=settings', queryClient, apiClient)
+    assert.deepEqual(queryClient.getQueryData(agentKeys.detail('assistant', content.generation)), record)
+    assert.deepEqual(calls, ['/api/v1/agents/assistant'])
+    assert.equal(queryClient.getQueryState(agentKeys.status('assistant')), undefined)
+  } finally { cache.stop(); queryClient.clear() }
+})
+
+test('agent intent needs admitted team content and fences a late read after the team changes', async () => {
+  retireTeamContent()
+  const calls: string[] = []
+  const apiClient = fakeApiClient(calls)
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
+  try {
+    await runFor('/admin/agents/assistant', queryClient, apiClient)
+    assert.deepEqual(calls, [], 'signed-out intent cannot request an agent')
+    activateTeamContent({ apiOrigin: 'https://prewarm.test', userId: 'reader',
+      organizationId: 'organization', teamId: 'first-team' })
+    const content = readTeamContentContext()
+    let release!: () => void
+    apiClient.get = async () => new Promise(resolve => { release = () => resolve({ id: 'assistant' } as never) })
+    const matched = matchPrewarm('/admin/agents/assistant')!
+    matched.entry.run(matched.id, { apiClient, queryClient })
+    activateTeamContent({ apiOrigin: 'https://prewarm.test', userId: 'reader',
+      organizationId: 'organization', teamId: 'second-team' })
+    release()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    assert.equal(queryClient.getQueryData(agentKeys.detail('assistant', content.generation)), undefined)
+    assert.equal(queryClient.getQueryData(agentKeys.detail('assistant', readTeamContentContext().generation)), undefined)
+  } finally { queryClient.clear() }
+})
+
+test('intent to enter Channels starts the conversation screen, and no other intent does', () => {
+  // docs/standards/admin/first-load.md: the screen loads on demand, so a
+  // navigation into its section asks for its code before the push.
+  let starts = 0
+  registerConversationScreenCode(() => { starts += 1 })
+  try {
+    for (const to of [
+      '/channels', '/channels/channel-1', '/channels/channel-1?tab=files',
+      '/channels/channel-1/threads/thread-1', '/channels/new', '/threads', '/unread-messages',
+    ]) {
+      const before = starts
+      prewarmScreenCode(to)
+      assert.equal(starts, before + 1, to)
+    }
+    for (const to of ['/projects/project-1/board', '/admin/agents/agent-1', '/knowledge-base', '/login']) {
+      const before = starts
+      prewarmScreenCode(to)
+      assert.equal(starts, before, to)
+    }
+  } finally {
+    registerConversationScreenCode(() => undefined)
+  }
+  // Ahead of the TTL guard: the row's burst is cheap, and code that is here is never fetched again.
+  assert.match(
+    readSource('../src/navigation/prewarm.ts'),
+    /return useCallback\(\(to: string\) => \{\n {4}prewarmScreenCode\(to\)\n {4}const matched = matchPrewarm\(to\)/,
+  )
+  // The router's lazy-page module is what names the loader.
+  assert.match(readSource('../src/router-lazy-pages.ts'), /registerConversationScreenCode\(preloadChannelsPage\)/)
 })

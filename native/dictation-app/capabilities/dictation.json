@@ -1,0 +1,16 @@
+{
+  "identifier": "dictation",
+  "windows": [
+    "dictation",
+    "dictation-bar"
+  ],
+  "permissions": [
+    "core:default"
+  ],
+  "remote": {
+    "urls": [
+      "dictation://localhost/**",
+      "http://dictation.localhost/**"
+    ]
+  }
+}

@@ -91,6 +91,11 @@ const makePrisma = (options: {
   const sameRow = (row: LockRow, where: { catalogEntryId: string; organizationId: string }) =>
     row.catalogEntryId === where.catalogEntryId && row.organizationId === where.organizationId
   const prisma = {
+    // An unbound local organisation: personal scopes are checked against the local member resolver.
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    teamMember: { findMany: async () => [] },
+    channelMember: { findMany: async () => [] },
+    projectMember: { findMany: async () => [] },
     mcpCatalogEntry: {
       findFirst: async () => options.entry ?? lockedEntry,
       findMany: async (args: { where: unknown }) => {
@@ -135,9 +140,10 @@ const makePrisma = (options: {
     },
     user: {
       findUnique: async ({ where }: { where: { id: string } }) =>
-        ({ superAdmin: (options.superAdmins ?? []).includes(where.id) }),
+        ({ superAdmin: (options.superAdmins ?? []).includes(where.id), uoaSub: null }),
     },
     mcpServerInstance: {
+      findMany: async () => [],
       create: async (args: { data: Record<string, unknown> }) => {
         created.push(args.data)
         return { id: 'new-instance', ...args.data }

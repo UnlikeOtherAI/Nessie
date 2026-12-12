@@ -1,3 +1,6 @@
+import { investigationFollowup } from './investigation-followup.js'
+import { readAgentMessageNotice } from '@nessie/schemas'
+import { admitContextAgentCore } from './agent-core-admission.js'
 import {
   parseAgentId,
   parseRunId,
@@ -5,6 +8,7 @@ import {
 } from '@nessie/schemas'
 import { LedgerAttributionError } from '@nessie/runtime'
 
+import { settleGoalTurn } from '../outcome-jobs/goal-dispatch.js'
 import { enqueueRunMemoryConsolidation } from '../memory-consolidation.js'
 import { createMessageMentionAlerts } from '../mention-alerts.js'
 import { markDelegationStepFinished, markRunPlanFinished } from '../plans.js'
@@ -23,6 +27,7 @@ import { enqueueInteractiveReplyPush } from './reply-push.js'
 import { buildScopes } from './scopes.js'
 import type { ExecutionDependencies } from './types.js'
 import { publishReactionChanged } from './working-marker.js'
+import { prepareCompletionFollowupAuthority } from './completion-followup-authority.js'
 
 const eventKey = (
   payload: RunCompletionFollowupJobPayload,
@@ -43,10 +48,17 @@ export const executeRunCompletionFollowup = async (
   deps: ExecutionDependencies,
   payload: RunCompletionFollowupJobPayload,
 ): Promise<void> => {
+  const authority = await prepareCompletionFollowupAuthority(deps, payload.source)
+  payload = { ...payload, source: authority.source }
+  deps = { ...deps, assertHumanAuthority: authority.assertCurrent }
   const context = await loadRunContext(deps.prisma, payload.source)
   if (!context) {
     throw new Error(`completed run ${payload.source.runId} has no execution context`)
   }
+  await admitContextAgentCore(deps.prisma, payload.source, context)
+  context.assertHumanAuthority = authority.assertCurrent
+  context.uoaAssuranceResolver = deps.uoaAssuranceResolver
+  context.humanAuthorityAdmission = deps.humanAuthorityAdmission
   if (payload.delivery.kind === 'message' && payload.delivery.reply) {
     context.replyRootMessageId = payload.delivery.reply.rootMessageId
   }
@@ -57,7 +69,8 @@ export const executeRunCompletionFollowup = async (
     context.channel.id,
     suffix,
   )
-  const { delivery } = payload
+  const { delivery, needsEvidence, currentAnswer } = await investigationFollowup(deps, payload, context)
+  await authority.assertCurrent()
 
   if (delivery.kind === 'reaction' || delivery.kind === 'silent') {
     // No message was written, so the only thing owed to a watching client is
@@ -97,6 +110,7 @@ export const executeRunCompletionFollowup = async (
     await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
       agentId: parseAgentId(context.agent.id),
       content: delivery.restricted ? '' : delivery.content,
+      ...(!delivery.restricted && delivery.metadata ? { metadata: delivery.metadata } : {}),
       createdAt: delivery.createdAt,
       messageId: delivery.messageId,
       runId: parseRunId(context.run.id),
@@ -105,7 +119,7 @@ export const executeRunCompletionFollowup = async (
     }, { idempotencyKey: key('stream-done') })
     await publishMessageCreated(deps.realtimeTransport, context, {
       authoredByOwner: delivery.authoredByOwner,
-      content: delivery.content,
+      content: readAgentMessageNotice(delivery.metadata) ? '' : delivery.content,
       messageId: delivery.messageId,
       role: delivery.role,
       ...(delivery.restricted ? { restricted: true } : {}),
@@ -126,11 +140,14 @@ export const executeRunCompletionFollowup = async (
     }, { idempotencyKey: key('message-created'), timestamp: payload.completedAt })
 
     if (!delivery.restricted) {
+      await authority.assertCurrent()
       await createMessageMentionAlerts(
-        { prisma: deps.prisma, realtimeTransport: deps.realtimeTransport },
+        { prisma: deps.prisma, realtimeTransport: deps.realtimeTransport,
+          personDisplays: deps.personDisplays, uoaAssuranceResolver: deps.uoaAssuranceResolver },
         {
           organizationId: context.channel.organizationId,
           channelId: context.channel.id,
+          actorContext: payload.source.actorContext,
           threadId: context.run.threadId,
           messageId: delivery.messageId,
           messageCreatedAt: new Date(delivery.createdAt),
@@ -149,12 +166,16 @@ export const executeRunCompletionFollowup = async (
     }
   }
 
+  await authority.assertCurrent()
   await cleanupTerminalRun(deps.prisma, context.run.id, deps.realtimeTransport, {
     mode: 'required',
   })
 
   try {
-    await enqueueRunMemoryConsolidation(deps.prisma, payload.source)
+    await authority.assertCurrent()
+    if (!needsEvidence && context.run.personalInferenceSnapshot == null) {
+      await enqueueRunMemoryConsolidation(deps.prisma, payload.source)
+    }
   } catch (error) {
     // A run without the user/team attribution memory capture requires can
     // never become eligible on replay. Queue/storage failures are transient:
@@ -172,12 +193,12 @@ export const executeRunCompletionFollowup = async (
     planId: payload.planId,
     rootStepId: payload.rootStepId,
     success: true,
-    summary: payload.responseText.slice(0, 500),
+    summary: (await currentAnswer()).slice(0, 500),
   })
   await markDelegationStepFinished(deps.prisma, {
     artifacts: {
       iterations: payload.iterations,
-      responseText: payload.responseText,
+      responseText: await currentAnswer(),
       runId: context.run.id,
       taskId: context.task.id,
     },
@@ -187,13 +208,14 @@ export const executeRunCompletionFollowup = async (
   })
   await maybeContinueParentWorkflow(deps, payload.source, {
     output: {
-      responseText: payload.responseText,
+      responseText: await currentAnswer(),
       runId: context.run.id,
       taskId: context.task.id,
     },
     success: true,
   })
 
+  await authority.assertCurrent()
   await publishRunUpdated(
     deps.realtimeTransport,
     context,
@@ -224,15 +246,19 @@ export const executeRunCompletionFollowup = async (
     }, { idempotencyKey: key('agent-idle'), timestamp: payload.completedAt })
   }
 
+  await authority.assertCurrent()
   await drainPendingThreadMessagesBestEffort(deps.prisma, {
     agentId: context.agent.id,
     ...(context.run.principalUserId ? { principalUserId: context.run.principalUserId } : {}),
     threadId: context.run.threadId,
   })
+  await authority.assertCurrent()
+  await settleGoalTurn(deps.prisma, payload.source, { toolCalls: payload.toolCallsUsed })
+  await authority.assertCurrent()
   if (delivery.kind === 'message') {
     await enqueueInteractiveReplyPush(deps, payload.source, context, {
-      content: delivery.content,
-      contentVisibility: delivery.restricted ? 'generic' : 'full',
+      content: readAgentMessageNotice(delivery.metadata) ? '' : delivery.content,
+      contentVisibility: readAgentMessageNotice(delivery.metadata) || delivery.restricted ? 'generic' : 'full',
       id: delivery.messageId,
     }, { required: true })
   } else if (delivery.kind === 'reaction') {

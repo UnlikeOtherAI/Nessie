@@ -1,0 +1,51 @@
+{
+  "name": "collab-presence-agent",
+  "description": "An agent asks who is in a document before it edits, then edits one sentence under its Forecast heading — the agent half of the collaboration presence journey (admin/e2e/collab-presence/journey.mjs; docs/plans/2026-11-03-collaboration-presence/work-split.md, step 6). It first loads the two operations from its tool catalog, because a real run starts with neither active. The document is a markdown file node whose text contains `## Forecast` followed by the sentence `Q3 grows.`; the `__PAGE__` placeholder is filled in by whichever harness runs it. While the edit runs the agent is in the room as `writing “Forecast”`, and it leaves when the run ends.",
+  "defaults": {
+    "latencyMs": 0,
+    "model": "mock-model"
+  },
+  "turns": [
+    {
+      "text": "Loading the document tools.",
+      "toolCalls": [
+        {
+          "arguments": { "action": "load", "operationIds": ["kb_page_presence", "kb_document_edit"] },
+          "toolCallId": "collab-presence-load",
+          "toolName": "tool_catalog"
+        }
+      ],
+      "usage": { "inputTokens": 150, "outputTokens": 16 }
+    },
+    {
+      "text": "Checking who is in the document before I change it.",
+      "toolCalls": [
+        {
+          "arguments": { "pageId": "__PAGE__" },
+          "toolCallId": "collab-presence-who",
+          "toolName": "kb_page_presence"
+        }
+      ],
+      "usage": { "inputTokens": 180, "outputTokens": 18 }
+    },
+    {
+      "text": "Updating the forecast sentence.",
+      "toolCalls": [
+        {
+          "arguments": {
+            "pageId": "__PAGE__",
+            "changeComment": "Forecast growth figure",
+            "edits": [{ "find": "Q3 grows.", "replace": "Q3 grows by 4%." }]
+          },
+          "toolCallId": "collab-presence-edit",
+          "toolName": "kb_document_edit"
+        }
+      ],
+      "usage": { "inputTokens": 260, "outputTokens": 40 }
+    },
+    {
+      "text": "I updated the Forecast section; Dana was reading it and Alex was at the top, so I changed only the one sentence.",
+      "usage": { "inputTokens": 320, "outputTokens": 28 }
+    }
+  ]
+}

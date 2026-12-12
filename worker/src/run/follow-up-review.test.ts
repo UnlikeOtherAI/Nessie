@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { admitContextBlock, createContextManifest } from '@deep/agent'
+import { mapMessagesToResponses } from '@nessie/runtime/responses-input'
+import { projectProviderView, withContextOrigins } from './execute/context-message-origin.js'
 import type { InferenceResult, InvocationRecord, ProviderMessage } from '@nessie/runtime'
 import { runAgenticLoop } from './agentic-loop.js'
 import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
-import { CompletionReviewFormatError, FOLLOW_UP_LIMIT_MESSAGE, reviewFollowUp } from './follow-up-review.js'
+import { CompletionReviewFormatError, reviewFollowUp } from './follow-up-review.js'
 import { classifyError } from './error-classification.js'
 import type { LoopResumeState } from './loop-resume.js'
 
@@ -13,7 +16,7 @@ const response = (outputText: string, toolCalls: InferenceResult['toolCalls'] = 
 const base = () => ({
   budget: {
     maxIterations: 100, maxToolCalls: 100, maxWallclockMs: 100_000,
-    maxTokens: 100_000, maxCostCents: 100_000, toolTimeoutMs: 1_000,
+    maxTokens: 100_000, maxCostCents: 100_000, toolIdleLimitMs: 1_000,
   },
   callbacks: {
     onIterationStart: async () => {}, onTextDelta: async () => {}, onBudgetExhausted: async () => {},
@@ -96,24 +99,43 @@ test('empty-response recovery keeps tools and reviews a premature recovered answ
   assert.deepEqual(noTools, [false, false, false, false])
 })
 
-test('repeated premature answers stop after two corrections, including after crash resume', async () => {
+test('completion continues beyond two corrections, including after crash resume', async () => {
   const checkpoints: LoopResumeState[] = []
   const input = base()
-  const run = async (resume?: LoopResumeState) => runAgenticLoop({
-    ...input, ...(resume ? { resume } : {}),
-    callbacks: { ...input.callbacks, onCheckpoint: async (state) => { checkpoints.push(structuredClone(state)) } },
-    runInference: async () => response('I will do it.'),
-    reviewCompletion: async () => ({ needsFollowUp: true, reason: 'No action yet.', invocations: [] }),
-  })
+  const run = async (resume?: LoopResumeState) => {
+    let corrections = resume?.followUpAttempts ?? 0
+    let calls = 0
+    const result = await runAgenticLoop({
+      ...input, ...(resume ? { resume } : {}),
+      callbacks: { ...input.callbacks, onCheckpoint: async (state) => { checkpoints.push(structuredClone(state)) } },
+      runInference: async () => {
+        if (corrections < 4) return response('I will do it.')
+        if (calls === 0) return response('', [{ toolName: 'disk', toolCallId: 'disk-1', arguments: {} }])
+        return response('Disk: 1 TB.')
+      },
+      reviewCompletion: async () => {
+        const needsFollowUp = calls === 0
+        if (needsFollowUp) corrections += 1
+        return { needsFollowUp, reason: needsFollowUp ? 'No action yet.' : 'The disk was read.', invocations: [] }
+      },
+      executeTool: async () => {
+        calls += 1
+        return { success: true, inputSummary: 'disk', output: '1 TB' }
+      },
+    })
+    assert.equal(calls, 1)
+    assert.equal(result.toolCallsUsed, 1)
+    assert.equal(result.finalText, 'Disk: 1 TB.')
+    assert.equal(result.incompleteReason, null)
+    return result
+  }
   const first = await run()
-  assert.equal(first.incompleteReason, 'follow_up_limit')
-  assert.equal(first.iterations, 3)
-  assert.equal(first.finalText, FOLLOW_UP_LIMIT_MESSAGE)
+  assert.equal(first.iterations, 6)
   const checkpoint = checkpoints.find((state) => state.followUpAttempts === 2)
   assert.ok(checkpoint)
   const resumed = await run(checkpoint)
-  assert.equal(resumed.incompleteReason, 'follow_up_limit')
-  assert.equal(resumed.iterations, checkpoint.iterations + 1)
+  assert.equal(resumed.iterations, 6)
+  assert.ok(checkpoints.some((state) => state.followUpAttempts === 4))
 })
 
 test('review cancellation wins over a decision to finish', async () => {
@@ -135,27 +157,29 @@ test('approval suspension never asks the completion reviewer to bypass it', asyn
     runInference: async () => response('', [{ toolName: 'disk', toolCallId: 'disk-1', arguments: {} }]),
     executeTool: async () => ({
       success: false, inputSummary: 'disk', output: 'Approve access',
-      pendingApproval: { approvalId: 'approval', notice: 'Approve access', toolName: 'disk' },
+      pendingApproval: { approvalId: 'approval', notice: { version: 1, key: 'approval_tool', partial: false, toolName: 'disk' }, toolName: 'disk' },
     }),
     reviewCompletion: async () => { throw new Error('must not review a suspended run') },
   })
   assert.equal(result.pendingApproval?.approvalId, 'approval')
 })
 
-test('review spend stops continuation at the original run budget', async () => {
+test('review spend beyond the target does not prevent completion follow-ups', async () => {
+  let reviews = 0
   const result = await runAgenticLoop({
-    ...base(), runInference: async () => response('I will check.'),
+    ...base(), runInference: async () => response(reviews < 4 ? 'I will check.' : 'Disk: 1 TB.'),
     reviewCompletion: async () => ({
-      needsFollowUp: true, reason: 'Not done.',
+      needsFollowUp: reviews++ < 4, reason: 'Completion decision.',
       invocations: [{
         invocationId: 'review', requestId: 'review', provider: 'openai', model: 'test',
         operationType: 'chat', latencyMs: 0, usage: { totalTokens: 100_000 },
       }],
     }),
   })
-  assert.equal(result.exhaustedBudget, 'tokens')
-  assert.equal(result.iterations, 1)
-  assert.equal(result.totalTokensUsed, 100_000)
+  assert.equal(result.exhaustedBudget, null)
+  assert.equal(result.iterations, 5)
+  assert.equal(result.totalTokensUsed, 500_000)
+  assert.equal(result.finalText, 'Disk: 1 TB.')
 })
 
 test('the completion decision must be an actual boolean and a reason', async () => {
@@ -229,6 +253,8 @@ test('a repaired review can correct a false posting-tool refusal and finish the 
     runInference: async (messages) => {
       turns += 1
       if (turns === 1) return response('I cannot post without a sending tool.')
+      assert.equal(messages.at(-1)?.role, 'user')
+      assert.ok(!messages.some(message => message.role === 'system' && message.content.includes('Nessie delivers the answer automatically')))
       assert.match(messages.at(-1)?.content ?? '', /Nessie delivers the answer automatically/)
       return response('Proč kniha matematiky plakala? Měla příliš mnoho problémů.')
     },
@@ -245,7 +271,7 @@ test('a repaired review can correct a false posting-tool refusal and finish the 
   assert.equal(result.finalText, 'Proč kniha matematiky plakala? Měla příliš mnoho problémů.')
 })
 
-for (const stop of ['cancel', 'budget'] as const) {
+for (const stop of ['cancel'] as const) {
   test(`${stop} takes precedence before a malformed review can be retried`, async () => {
     let reviews = 0
     let cancelled = false
@@ -258,12 +284,11 @@ for (const stop of ['cancel', 'budget'] as const) {
         cancelled = stop === 'cancel'
         return { ...response('invalid'), invocations: [{ invocationId: 'review', requestId: 'test',
           provider: 'openai', model: 'test', operationType: 'chat', latencyMs: 0,
-          usage: { totalTokens: stop === 'budget' ? 100_000 : 1 } }] }
+          usage: { totalTokens: 1 } }] }
       }, messages, answer, sink, null, options),
     })
     assert.equal(reviews, 1)
-    if (stop === 'cancel') assert.equal(result.cancelled, true)
-    else assert.equal(result.exhaustedBudget, 'tokens')
+    assert.equal(result.cancelled, true)
   })
 }
 
@@ -387,4 +412,73 @@ test('completion review requests JSON mode and knows the platform delivers the a
     return response('{"needsFollowUp":false,"reason":"The reply is ready for automatic delivery."}')
   }, asked('Post a new joke here.'), 'A new joke.', [])
   assert.equal(result.needsFollowUp, false)
+})
+
+for (const continuation of [false, true]) {
+  test(`recurring amendment review requires a saved mutation in ${continuation ? 'continuation' : 'digest'} form`, async () => {
+    const transcript = asked('nah post free hdd spce evry 5 mins, first one now pls')
+    await reviewFollowUp(async (messages, _tools, options) => {
+      const instructions = messages.map(message => message.content ?? '').join('\n')
+      assert.match(instructions, /observed actions since that request contain a successful scheduling-tool result/)
+      assert.match(instructions, /A schedule created in the earlier conversation proves only the old instructions/)
+      assert.equal(options?.continuesMainCall, continuation ? true : undefined)
+      if (continuation) assert.deepEqual(messages.slice(0, transcript.length), transcript)
+      return response('{"needsFollowUp":true,"reason":"The amended schedule was not saved."}')
+    }, transcript, 'I will post disk readings every five minutes.', [], undefined,
+    continuation ? { continuation: { tools: [] } } : undefined)
+  })
+}
+
+// A message read while the run worked (`conversation_update`) is context:
+// another person's reply in another thread is never the request being judged.
+test('a conversation update is read as work, never as the person\'s newest request', async () => {
+  const transcript: ProviderMessage[] = [
+    ...asked('[#a3f9c1] Kolik stojí licence pro celý tým?'),
+    coverProviderInputComponent({ role: 'assistant', content: null,
+      toolCalls: [{ toolName: 'kb_search', toolCallId: 'kb-1', arguments: { q: 'licence' } }] }, 'assistant_output'),
+    coverProviderInputComponent({ role: 'tool', content: '14 seats', toolCallId: 'kb-1' }, 'tool_result'),
+    coverProviderInputComponent({ role: 'system', content: 'While you worked, new messages arrived.' }, 'loop_instruction'),
+    coverProviderInputComponent({ role: 'user', content: '[in #b7e2d4] a co faktura za brezen??' }, 'conversation_update'),
+  ]
+  await reviewFollowUp(async (messages) => {
+    const evidence = JSON.parse(messages[1]!.content!)
+    assert.equal(evidence.latestRequest.content, '[#a3f9c1] Kolik stojí licence pro celý tým?')
+    assert.ok(evidence.workThisTurn.some((turn: { content: string | null }) => turn.content?.includes('faktura')))
+    return response('{"needsFollowUp":false,"reason":"Licence count answered."}')
+  }, transcript, '14 seats for the whole team.', [])
+})
+
+test('a restored working view preserves the request and review evidence through Responses serialization', async () => {
+  const scope = { principal: 'fixture', team: 'fixture', work: 'fixture' }
+  const sources = [{ id: 'fixture', version: '1', hash: 'fixture' }]
+  const source = [
+    coverProviderInputComponent({ role: 'system', content: 'Agent configuration.' } as const, 'prompt_system'),
+    coverProviderInputComponent({ role: 'user', content: 'March totals.' } as const, 'conversation'),
+    coverProviderInputComponent({ role: 'user', content: 'A remembered preference.' } as const, 'memory'),
+    coverProviderInputComponent({ role: 'user', content: 'April totals.' } as const, 'steering_message'),
+    coverProviderInputComponent({ role: 'user', content: 'A room update.' } as const, 'conversation_update'),
+  ]
+  const blocks = source.map((message, index) => withContextOrigins(admitContextBlock({
+    id: String(index), scope, sources, messages: [message],
+    trust: index === 0 ? 'platform' : 'user', retention: index === 0 ? 'protected' : 'editable',
+    kind: index === 0 ? 'instructions' : 'exchange',
+  }), [message], index === 1 ? 0 : -1))
+  const legacyMemory = admitContextBlock({ id: 'group:fixture:memory:previous', messages: [
+    { role: 'user', content: 'An older remembered preference.' },
+  ], scope, sources, trust: 'user', retention: 'editable', kind: 'exchange' })
+  const manifest = createContextManifest({ scope, revision: 1, strategy: 'standard', policyRevision: '1',
+    blocks: [legacyMemory, ...blocks] })
+  const restored = projectProviderView(JSON.parse(JSON.stringify(manifest)))
+  await reviewFollowUp(async (messages) => {
+    const wire = mapMessagesToResponses(messages, { vision: false })
+    assert.doesNotMatch(wire.instructions ?? '', /April totals|March totals|room update/)
+    assert.equal(wire.input.length, 1)
+    const item = wire.input[0]!
+    assert.ok('role' in item && item.role === 'user')
+    const evidence = JSON.parse(String(item.content[0]!.text))
+    assert.equal(evidence.latestRequest.content, 'April totals.')
+    assert.deepEqual(evidence.conversationBeforeRequest.map((m: ProviderMessage) => m.content), ['March totals.'])
+    assert.deepEqual(evidence.workThisTurn.map((m: ProviderMessage) => m.content), ['A room update.'])
+    return response('{"needsFollowUp":false,"reason":"April totals provided."}')
+  }, restored, 'April totals provided.', [])
 })

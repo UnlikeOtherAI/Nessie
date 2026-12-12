@@ -6,8 +6,9 @@ import {
   useTestPush,
   useUploadFcm,
 } from '../../../facades/platform-push/hooks'
-import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
+import { FormField } from '../../../components/shared/FormField'
+import { Input } from '../../../components/shared/FormControls'
 import { PushResultBanner, PushStatusRow, type PushFeedback } from './push-status'
 import i18n from '../../../i18n/i18n'
 import { useLocalization } from '../../../providers/LocalizationProvider'
@@ -24,6 +25,7 @@ export const FcmCard = ({ status }: FcmCardProps) => {
   const remove = useDeletePushCredential()
 
   const [file, setFile] = useState<File | null>(null)
+  const [fileError, setFileError] = useState<string>()
   const [result, setResult] = useState<PushFeedback | null>(null)
   const [confirmingRemove, setConfirmingRemove] = useState(false)
 
@@ -31,12 +33,17 @@ export const FcmCard = ({ status }: FcmCardProps) => {
 
   const onFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     setFile(event.target.files?.[0] ?? null)
+    setFileError(undefined)
   }
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!file) return
     setResult(null)
+    if (!file) {
+      setFileError(t('push.fileRequired'))
+      return
+    }
+    setFileError(undefined)
     try {
       const outcome = await upload.mutateAsync({ file })
       setResult(outcome.ok ? 'saved' : 'saveFailed')
@@ -67,9 +74,7 @@ export const FcmCard = ({ status }: FcmCardProps) => {
   }
 
   return (
-    <section className="admin-card p-4">
-      <SectionLabel>{t('push.google')}</SectionLabel>
-
+    <section className="admin-form-surface p-4">
       {status?.configured && (
         <div className="mt-3 grid gap-1.5 rounded-md bg-[color:var(--main-hover)] p-3 text-sm">
           <div className="font-semibold text-[color:var(--accent)]">{t('push.configured')} ✓</div>
@@ -82,16 +87,15 @@ export const FcmCard = ({ status }: FcmCardProps) => {
         </div>
       )}
 
-      <form className="mt-4 grid gap-3" onSubmit={(event) => void onSubmit(event)}>
-        <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
-          <span>{t('push.serviceAccount')}</span>
-          <input accept=".json,application/json" onChange={onFileChange} type="file" />
-        </label>
+      <form className="mt-4 grid gap-3" noValidate onSubmit={(event) => void onSubmit(event)}>
+        <FormField error={fileError} label={t('push.serviceAccount')} required>
+          <Input accept=".json,application/json" onChange={onFileChange} type="file" />
+        </FormField>
 
         <div className="flex flex-wrap gap-2">
           <button
             className="admin-button admin-button-primary"
-            disabled={!file || upload.isPending}
+            disabled={upload.isPending}
             type="submit"
           >
             {upload.isPending ? t('common.saving') : t('push.save')}

@@ -1,73 +1,67 @@
 {
-  "levels": {
-    "1": {
-      "name": "Base",
-      "description": "Il costo più basso. Adatto a lavori semplici e di routine."
-    },
-    "2": {
-      "name": "Standard",
-      "description": "Un buon equilibrio tra costo e qualità per la maggior parte dei lavori."
-    },
-    "3": {
-      "name": "Avanzato",
-      "description": "Ragionamento più solido, a un costo maggiore."
-    },
-    "4": {
-      "name": "Esperto",
-      "description": "Per lavori complessi e impegnativi."
-    },
-    "5": {
-      "name": "Premium",
-      "description": "L’opzione più potente, e la più costosa."
-    }
-  },
-  "cost": "Costo: {{level}} su 5",
-  "runsOn": "Funziona con {{model}} · {{provider}}",
+  "cost": "Livello {{level}} di {{of}}",
   "picker": {
     "currentModel": "Modello attuale",
-    "noneAvailable": "Al momento non è possibile usare nessuna delle opzioni di modello della tua organizzazione. Chiedi a un amministratore."
+    "noneAvailable": "Non è configurato alcun modello per il luogo in cui possono funzionare i modelli di questo team. Scegli uno dei tuoi modelli, oppure chiedi a chi gestisce questo Nessie.",
+    "noneAvailableIn": "Non ci sono modelli configurati per {{residency}}, dove funzionano i modelli di questo team. Scegli uno dei tuoi modelli o chiedi a un proprietario o a un amministratore di scegliere un altro luogo."
   },
-  "settings": {
-    "title": "Scelta semplificata del modello",
-    "descriptionOrganisation": "Permetti alle persone di scegliere tra un massimo di cinque opzioni semplici, dalla più economica alla più potente, invece che tra nomi di modelli. Il modello dietro ogni opzione resta visibile in piccolo.",
-    "descriptionTeam": "Le opzioni che le persone di questo team vedono quando scelgono un modello per un agente, dalla più economica alla più potente. Il modello dietro ogni opzione resta visibile in piccolo.",
-    "teamSource": "Opzioni per questo team",
-    "useOrganisation": "Usa quelle dell’organizzazione",
-    "useOwn": "Imposta quelle di questo team",
-    "inheritedOn": "Questo team usa le {{count}} opzioni dell’organizzazione.",
-    "inheritedOn_one": "Questo team usa l’opzione dell’organizzazione.",
-    "inheritedOn_other": "Questo team usa le {{count}} opzioni dell’organizzazione.",
-    "inheritedOff": "L’organizzazione non ha attivato le opzioni semplici, quindi le persone di questo team vedono tutti i modelli.",
-    "noChoicesSet": "Non è stata impostata nessuna opzione.",
-    "offer": "Offri opzioni semplici",
-    "offerDetail": "Chi sceglie un modello per un agente seleziona una di queste opzioni. I suoi piani AI e computer restano elencati sotto.",
-    "turnOn": "Attiva la scelta semplificata del modello",
-    "turnOff": "Disattiva la scelta semplificata del modello",
-    "ladderLabel": "Opzioni, dalla più economica alla più potente",
-    "nameFor": "Nome visibile per il livello {{level}}",
-    "chooseModel": "Scegli un modello",
-    "noModelMatches": "Nessun modello disponibile corrisponde.",
-    "notOffered": "Non offerto",
-    "remove": "Rimuovi",
-    "removeLevel": "Non offrire più {{name}}",
-    "modelUnavailable": "Questo modello è disattivato o non è più offerto qui, quindi questa opzione non viene mostrata. Scegli un altro modello o rimuovilo.",
-    "catalogueUnavailable": "Impossibile leggere il catalogo dei modelli, quindi al momento non si possono scegliere modelli.",
-    "lock": "I team non possono impostare opzioni proprie",
-    "lockDetail": "Tutti i team usano queste opzioni. Altrimenti un proprietario o un amministratore può assegnarne di proprie a un team.",
-    "needsOne": "Scegli un modello per almeno un livello per attivare le opzioni.",
-    "save": "Salva le opzioni",
-    "saving": "Salvataggio…",
-    "discard": "Scarta le modifiche",
-    "saved": "Scelta semplificata del modello salvata.",
-    "saveFailed": "Impossibile salvare le opzioni. Non è stato modificato nulla.",
-    "loading": "Caricamento della scelta semplificata del modello…",
-    "loadFailed": "Impossibile caricare la scelta semplificata del modello."
+  "tiers": {
+    "low": {
+      "name": "Basso",
+      "description": "Lavoro rapido e di routine al costo più basso."
+    },
+    "medium": {
+      "name": "Medio",
+      "description": "Un buon equilibrio tra costo e qualità per la maggior parte del lavoro."
+    },
+    "high": {
+      "name": "Alto",
+      "description": "Ragionamento più solido per le domande difficili, a un costo più alto."
+    },
+    "xhigh": {
+      "name": "Molto alto",
+      "description": "Lavoro complesso che richiede una riflessione attenta in molti passaggi."
+    },
+    "max": {
+      "name": "Max",
+      "description": "I problemi più difficili. Più lento e più costoso."
+    },
+    "ultra": {
+      "name": "Ultra",
+      "description": "Il modello più capace al suo impegno massimo. Il più lento e il più costoso."
+    }
   },
-  "overrides": {
-    "title": "Scelta semplificata del modello",
-    "on": "Attiva: {{count}} opzioni",
-    "on_one": "Attiva: {{count}} opzione",
-    "on_other": "Attiva: {{count}} opzioni",
-    "off": "Disattivata: le persone vedono tutti i modelli"
+  "residency": {
+    "eu": {
+      "name": "Solo Unione europea",
+      "description": "Ogni richiesta viene elaborata nell’Unione europea.",
+      "processed": "Elaborato nell’Unione europea."
+    },
+    "global": {
+      "name": "Ovunque",
+      "description": "Ogni fornitore elabora una richiesta in una qualsiasi delle sue regioni."
+    },
+    "us": {
+      "name": "Solo Stati Uniti",
+      "description": "Ogni richiesta viene elaborata negli Stati Uniti.",
+      "processed": "Elaborato negli Stati Uniti."
+    },
+    "price": {
+      "standard": "Prezzo standard",
+      "surcharge": "{{percent}}% in più",
+      "unavailable": "Non disponibile"
+    }
+  },
+  "runsOnModel": "Funziona su {{model}}",
+  "runsOnModelIn": "Funziona con {{model}}. {{processed}}",
+  "chip": {
+    "quick": "{{level}} · Ragionamento rapido",
+    "deep": "{{level}} · Ragionamento approfondito"
+  },
+  "levelAccess": {
+    "adminsOnly": "Solo gli amministratori possono scegliere {{level}}.",
+    "keeps": "Solo gli amministratori possono scegliere {{level}}. Questo agente lo mantiene finché non scegli un altro livello.",
+    "noLonger": "{{level}} non è più offerto, quindi questo agente funziona con {{fallback}}.",
+    "allAdmins": "Qui solo gli amministratori possono scegliere un livello. Scegli uno dei tuoi modelli o chiedi a un proprietario o a un amministratore."
   }
 }

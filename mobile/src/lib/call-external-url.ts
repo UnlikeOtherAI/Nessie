@@ -9,7 +9,7 @@ type WebViewNavigation = {
   url: string
 }
 
-export type WebViewNavigationDisposition = 'allow' | 'externalize' | 'block'
+export type WebViewNavigationDisposition = 'allow' | 'externalize' | 'browse' | 'block'
 
 export type OpenExternalMessage = NativeShellMessage & {
   type: 'nessie:open-external'
@@ -77,10 +77,21 @@ const isPageCreatedDocument = (value: string): boolean => {
   return scheme === 'blob:' || scheme === 'data:' || scheme === 'filesystem:'
 }
 
+const isWebAddress = (value: string): boolean => {
+  try {
+    const { protocol } = new URL(value)
+    return protocol === 'https:' || protocol === 'http:'
+  } catch {
+    return false
+  }
+}
+
 /**
- * Only main-frame navigation may leave Nessie's admin origin. Provider origins
- * open in the system browser; every other top-level origin is blocked while
- * embedded content is left alone.
+ * Only main-frame navigation may leave Nessie's admin origin, and it never
+ * replaces the app. Provider origins open in the system browser (the meeting
+ * app takes the link); any other web address — a link in a chat message —
+ * opens in the in-app browser over the shell. Every other scheme is blocked,
+ * and embedded content is left alone.
  */
 export const webViewNavigationDisposition = (
   request: WebViewNavigation,
@@ -89,7 +100,8 @@ export const webViewNavigationDisposition = (
   if (!request.isTopFrame) return 'allow'
   if (isPageCreatedDocument(request.url)) return 'block'
   if (isAllowedCallExternalUrl(request.url, config)) return 'externalize'
-  return isAdminUrl(request.url, config.adminUrl) ? 'allow' : 'block'
+  if (isAdminUrl(request.url, config.adminUrl)) return 'allow'
+  return isWebAddress(request.url) ? 'browse' : 'block'
 }
 
 export const isOpenExternalMessage = (message: NativeShellMessage): message is OpenExternalMessage =>

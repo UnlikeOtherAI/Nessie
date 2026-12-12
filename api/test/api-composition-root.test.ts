@@ -17,11 +17,11 @@ import { promisify } from 'node:util'
  * and made every importer (a test wanting `buildApp`, a caller wanting
  * `createCorsOriginChecker`) inherit all of it.
  *
- * Two properties are pinned:
+ * The composition-root checks cover two properties:
  *  - importing the module with `DATABASE_URL` and `NESSIE_AUTH_SECRET` unset
  *    in `selfHosted` mode completes, in a child process, with exit code 0;
  *  - the missing-secret refusal is a thrown `ServerConfigurationError` that a
- *    caller can catch, which is what `startApiServer` does before exiting.
+ *    caller can catch, verified in organization-administration.test.ts.
  */
 
 const execFileAsync = promisify(execFile)
@@ -64,24 +64,4 @@ test('importing the API entrypoint has no side effects: no config load, no pool,
   )
 
   assert.match(stdout, /IMPORT_CLEAN/)
-})
-
-test('a missing auth secret in a hosted mode throws instead of exiting the process', async () => {
-  const script = [
-    "const { createServerContext, ServerConfigurationError } = await import('./src/lib/server-context.ts')",
-    'let thrown = null',
-    'try { createServerContext() } catch (error) { thrown = error }',
-    "if (!thrown) throw new Error('a missing NESSIE_AUTH_SECRET was accepted')",
-    "if (!(thrown instanceof ServerConfigurationError)) throw new Error('wrong error type: ' + thrown)",
-    "if (!/NESSIE_AUTH_SECRET/.test(thrown.message)) throw new Error('unhelpful message: ' + thrown.message)",
-    "console.log('THROWN_NOT_EXITED')",
-  ].join('\n')
-
-  const { stdout } = await execFileAsync(
-    process.execPath,
-    ['--import', 'tsx', '--input-type=module', '-e', script],
-    { cwd: apiDir, env: { ...childEnv(), DATABASE_URL: 'postgresql://unused:unused@127.0.0.1:1/unused' } },
-  )
-
-  assert.match(stdout, /THROWN_NOT_EXITED/)
 })

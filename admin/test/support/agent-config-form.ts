@@ -1,5 +1,4 @@
 import type { AgentConfigForm } from '../../src/components/features/agents/page/useAgentConfigForm.js'
-import { emptyRunLimitsForm } from '../../src/facades/designer/run-limits.js'
 import type { AgentDesignerActions, AgentFormState } from '../../src/facades/designer/types.js'
 
 /**
@@ -16,9 +15,9 @@ export const designerActions: AgentDesignerActions = {
   setModelSelection: noop,
   setName: noop,
   setRole: noop,
-  setRunLimit: noop,
   setSpeakingStyle: noop,
   setSystemPrompt: noop,
+  setThinking: noop,
   setTodosEnabled: noop,
   setVisibility: noop,
   setVoiceName: noop,
@@ -34,10 +33,10 @@ export const designerState = (overrides: Partial<AgentFormState> = {}): AgentFor
   name: 'Checklist agent',
   provider: '',
   role: 'assistant',
-  runLimits: emptyRunLimitsForm,
   speakingStyle: '',
   streamingField: null,
   systemPrompt: 'You check lists.',
+  thinking: 'standard',
   todosEnabled: false,
   tools: {},
   visibility: 'team',
@@ -45,26 +44,42 @@ export const designerState = (overrides: Partial<AgentFormState> = {}): AgentFor
   ...overrides,
 })
 
+const fieldEdits = {
+  commitName: noop,
+  commitRole: noop,
+  commitText: noop,
+  contextStrategy: noop,
+  effort: noop,
+  model: noop,
+  name: noop,
+  role: noop,
+  speakingStyle: noop,
+  systemPrompt: noop,
+  thinking: noop,
+  voiceName: noop,
+}
+
 export const fakeAgentConfigForm = (
   overrides: { isEdit?: boolean; state?: Partial<AgentFormState> } = {},
 ): AgentConfigForm => ({
   actions: designerActions,
+  assistantActions: designerActions,
   avatarAttachmentId: undefined,
   blocker: null,
-  canSave: false,
-  isDirty: false,
+  create: async () => null,
+  edit: fieldEdits,
+  isCreating: false,
   isEdit: overrides.isEdit ?? true,
-  isSaving: false,
-  localBindingId: null,
+  modelOnly: false,
   modelOptions: [],
   modelOptionsError: undefined,
   modelsLoading: false,
   onModelSelect: noop,
-  save: async () => null,
+  proposal: { apply: noop, discard: noop, fields: [] },
   saveError: null,
+  saveStatus: { error: null, onRetry: noop, state: 'idle' },
   selectedModel: null,
   setAvatarAttachmentId: noop,
-  setLocalBindingId: noop,
   state: designerState(overrides.state),
   toolCatalog: { groups: [], isError: false, isLoading: false, options: [] },
 } as unknown as AgentConfigForm)

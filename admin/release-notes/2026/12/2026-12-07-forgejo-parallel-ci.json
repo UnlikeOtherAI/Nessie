@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "title": "Three Linux checks can run at once on build-1",
+  "changes": ["Forgejo spreads CI jobs across waiting pull requests and reuses build dependencies between checks on the same branch."],
+  "pullRequest": 13
+}

@@ -1,3 +1,5 @@
+import { CLIENTS_RECORD_TOOL_ID, CLIENTS_SERVICE_REQUEST_TOOL_ID, CLIENTS_SERVICES_TOOL_ID,
+  TICKET_INHERITED_TOOL_IDS, ticketInheritedToolPolicyValue } from '@nessie/schemas'
 import { useMemo } from 'react'
 import {
   DEEP_CRM_PRODUCT_SLUG,
@@ -30,7 +32,7 @@ import { useTools } from '../tools/hooks'
  * shape even though it is a builtin.
  *
  * This hook merges the builtin descriptor feed (`/api/v1/integrations/tools`, any actor) with
- * the connector registry (`/api/v1/integrations/mcp/tools`, owner only) into one option list
+ * the connector registry (`/api/v1/integrations/mcp/tools`, owner or admin only) into one option list
  * carrying the correct policy key and default per tool.
  */
 
@@ -201,9 +203,10 @@ export const designerConnectorOptions = (
 export const useDesignerToolCatalog = (
   includeConnectors: boolean,
   includeProtectedExplicit = false,
+  enabled = true,
 ) => {
-  const builtinQuery = useTools()
-  const registryQuery = useMcpToolRegistry({}, includeConnectors)
+  const builtinQuery = useTools(enabled)
+  const registryQuery = useMcpToolRegistry({}, enabled && includeConnectors)
 
   const options = useMemo<DesignerToolOption[]>(() => {
     const explicitBuiltinRegistryIds = new Map(
@@ -228,6 +231,10 @@ export const useDesignerToolCatalog = (
         defaultEnabled: !tool.requiresExplicitGrant && !tool.projectDelegatedOnly,
         allowMode: tool.requiresExplicitGrant === true || tool.projectDelegatedOnly === true,
         group: groupForBuiltin(tool.category),
+        // A channel grants its services' two tools (docs/standards/clients-services.md) and the customer
+        // run's form (docs/standards/clients-records.md); no switch moves them.
+        ...(tool.id === CLIENTS_SERVICES_TOOL_ID || tool.id === CLIENTS_SERVICE_REQUEST_TOOL_ID
+          || tool.id === CLIENTS_RECORD_TOOL_ID ? { locked: true } : {}),
         ...(tool.requiresExplicitGrant ? {
           protectedExplicit: true,
           registryEntryId: explicitBuiltinRegistryIds.get(tool.id),
@@ -318,7 +325,15 @@ export type DesignerToolCatalogQuery = {
 export const isToolEnabled = (
   tool: DesignerToolOption,
   policy: Record<string, boolean>,
-): boolean => policy[tool.key] ?? tool.defaultEnabled
+): boolean => ticketInheritedToolPolicyValue(tool.key, policy) ?? tool.defaultEnabled
+
+/** An inherited Checklist or Evals grant is changed with its ticket access, never with a second switch. */
+export const isIncludedWithTicketAccess = (tool: DesignerToolOption, policy: Record<string, boolean>): boolean => {
+  if (tool.kind !== 'builtin' || !TICKET_INHERITED_TOOL_IDS.includes(tool.key) || policy[tool.key] === false) return false
+  const inherited = { ...policy }
+  delete inherited[tool.key]
+  return ticketInheritedToolPolicyValue(tool.key, inherited) === true
+}
 
 /**
  * Build the sparse `toolPolicy` payload the worker expects. Allow-mode tools
@@ -341,6 +356,20 @@ export const buildToolPolicy = (
   }
   return policy
 }
+
+/**
+ * The options the generic agent `PUT` may carry: every ordinary key, and
+ * DeepCRM's standard rows. Protected explicit grants are refused there — each
+ * goes through the registry writer — so no caller of that `PUT` builds a
+ * policy over anything but this list.
+ */
+export const ordinaryToolOptions = (
+  options: readonly DesignerToolOption[],
+  deepCrmOptions: readonly DesignerToolOption[],
+): DesignerToolOption[] => [
+  ...options.filter((option) => !option.protectedExplicit),
+  ...deepCrmOptions.filter((option) => option.deepCrm?.access === 'standard'),
+]
 
 /** Apply a model's all-or-nothing ordinary-tool selection without touching protected local state. */
 export const completeToolSelection = (

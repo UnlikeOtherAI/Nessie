@@ -13,19 +13,19 @@ import {
   conversationDisplayTitle,
   conversationRoomLabel,
   formatConversationTime,
-} from '../agents/conversations/conversation-presentation'
+} from '../../../facades/agents/conversations/conversation-presentation'
 import {
   conversationBodyLine,
   conversationStatus,
 } from '../agents/conversations/conversation-status'
-import { ChatCardShell } from './ChatCardShell'
+import { ChatCardShell } from '../../shared/ChatCardShell'
 
 /**
  * A live doorway into another conversation, in this one.
  *
  * The `agentHandoffDoorway` pattern generalised: the message metadata carries
  * a pointer (`conversationRef`, server-written only, never from model text)
- * and the card renders whatever `GET /api/threads/:threadId/conversation` says
+ * and the card renders whatever `GET /api/v1/agents/threads/:threadId/conversation` says
  * *right now*. It deliberately holds no state of its own — a status stored in
  * the metadata would be a snapshot that lies within a minute — and it resolves
  * nothing: pressing it goes to the conversation, which is where cancelling,

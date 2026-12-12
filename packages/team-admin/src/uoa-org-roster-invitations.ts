@@ -1,4 +1,4 @@
-import type { CreateTeamInvitationsRequest, TeamInviteResult } from '@nessie/schemas'
+import type { CreateTeamInvitationsRequest, TeamInvitationRecord, TeamInviteResult } from '@nessie/schemas'
 
 import {
   invitationRedirectUrl,
@@ -16,6 +16,7 @@ import {
   UoaInvitationOrgConflictError,
   type TeamInvitationReview,
 } from './uoa-org-roster.js'
+import { parseUoaInvitations } from './uoa-roster-response.js'
 
 const asRecord = (value: unknown): Record<string, unknown> | null =>
   value && typeof value === 'object' && !Array.isArray(value)
@@ -139,4 +140,33 @@ export const reviewTeamInvitation = async (
     { method: 'POST' },
     deps,
   )
+}
+
+/**
+ * One invitation by id, as UOA records it: whether it is pending, accepted
+ * (and by which subject), declined, revoked, replaced or expired. A read of
+ * the invitation's own team; with no subject assertion it is the domain's
+ * backend read, which is what a person joining — who manages nothing — needs
+ * for the supervised-invitation check (`supervised-invitations.ts`).
+ */
+export const readTeamInvitation = async (
+  team: UoaRosterTeam,
+  inviteId: string,
+  deps: UoaRosterDeps = {},
+): Promise<TeamInvitationRecord | null> => {
+  let payload: unknown
+  try {
+    payload = await rosterRequest(
+      requireSettings(),
+      `${teamPath(team)}/invitations/${encodeURIComponent(inviteId)}`,
+      { method: 'GET' },
+      deps,
+    )
+  } catch (error) {
+    if (error instanceof UoaRosterRejectedError && error.statusCode === 404) return null
+    throw error
+  }
+  const record = asRecord(payload)
+  return parseUoaInvitations({ data: record ? [record] : [] })
+    .find((invitation) => invitation.inviteId === inviteId) ?? null
 }

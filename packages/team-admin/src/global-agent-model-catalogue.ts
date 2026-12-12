@@ -1,62 +1,48 @@
-import type { AgentModelOption } from '@nessie/schemas'
+import { thinkingOptionsFor, type AgentModelOption } from '@nessie/schemas'
 import {
   listSubscriptionAdapters,
   SUBSCRIPTION_PROVIDER_PREFIX,
 } from '@nessie/model-subscriptions'
 
+import type { AdmittedModelTierOffers } from './model-tier-resolution.js'
+
 /**
  * The model half of the Agent Designer's generated design catalogue.
  *
- * Two sources, exactly as the model picker composes them
- * (`listAgentModelOptionsForUser`): the deployment's Ledger catalogue, and the
- * plans this person linked under Your settings › Connected accounts › AI plans — a personal
- * model connection, which is not a connector and appears in no connector
- * list. The Designer used to be handed the Ledger catalogue alone, so a person
- * who had just linked Kimi and asked for it was told, truthfully for what the
- * Designer held, that no such connector existed. Split out of
- * `global-agent-catalogue.ts` because that file is at the cap, and because the
- * two sources have different rules the block has to keep apart: a plan is
- * spent by its owner, goes only on an agent they own, and is never a default
- * nobody chose.
+ * Two sources, each with its own rule. The organisation's models are chosen by
+ * level (`modelTier`), from the levels the requester's team is offered
+ * (`listAdmittedModelTiers`), each with the model it runs on today, who may
+ * choose it and the Thinking it offers. A person's
+ * own linked plans (`listSubscriptionModelOptions`) are named by their exact
+ * pair, go only on an agent they own, and are never a default nobody chose.
  */
-
-const MODEL_SHORTLIST = 20
 
 const bullet = (line: string): string => `- ${line}`
 
 export type GlobalAgentModelCatalogueFacts = {
-  /**
-   * The models this person may put an agent on — the deployment's catalogue
-   * and their own linked plans (`source: 'subscription'`), exactly the list
-   * the model picker renders. Null when nothing could be read; never a stale
-   * guess.
-   */
+  /** The levels offered to the requester's team. Null when they could not be read; never a guess. */
+  tiers: Pick<AdmittedModelTierOffers, 'tiers'> | null
+  /** This person's own linked plans' models (`source: 'subscription'`); null when unreadable. */
   models: AgentModelOption[] | null
-  /**
-   * Set when the deployment's Ledger catalogue could not be read but the
-   * person's own plans still could: `models` then holds only those, and the
-   * block says which half is missing rather than "this deployment lists no
-   * models" — which would be a guess, and a wrong one.
-   */
-  ledgerCatalogueUnavailable?: boolean
 }
 
-/** The `provider + model` parameter, stated with both sources it may come from. */
+/** The model parameters, stated with both sources they may come from. */
 export const modelPairParameterLine = (): string =>
-  'provider + model — an exact pair from the models listed below, sent '
-  + 'together: one of the deployment catalogue\'s, or one of this person\'s '
-  + `own linked plans, whose provider is written ${SUBSCRIPTION_PROVIDER_PREFIX}<key>. `
-  + 'Omit both to run on the organisation\'s default.'
+  "modelTier — a level of the organisation's models, from the levels listed below; the default "
+  + "when omitted. thinking — quick, deep, or null for the level's standard; only an option the "
+  + "level lists, and only with a level. provider + model — only one of this person's own linked plans, whose provider "
+  + `is written ${SUBSCRIPTION_PROVIDER_PREFIX}<key>, sent together and never with modelTier.`
 
 /**
- * A person's own linked plan, written with its two fields named. The
- * deployment list writes `provider/model` because a Ledger service id can
- * never contain a slash; a plan's provider is `subscription/<key>`, so the
- * same shorthand would read as three segments with no way to split them.
+ * A person's own linked plan, written with its two fields named: a plan's
+ * provider is `subscription/<key>`, so a `provider/model` shorthand would read
+ * as three segments with no way to split them.
  */
 const describeOwnPlan = (option: AgentModelOption): string =>
   bullet(
     `provider ${option.provider}, model ${option.model} — ${option.displayName}`
+    + (option.contextWindowTokens ? `; context ${option.contextWindowTokens} tokens` : '; context unknown')
+    + (option.modelAvailability === 'unverified' ? '; access unverified' : '')
     + (option.accountLabel
       ? ` (account ${option.accountLabel}; modelSubscriptionId ${option.modelSubscriptionId})`
       : ''),
@@ -73,14 +59,16 @@ const ownPlansSection = (plans: AgentModelOption[]): string[] => {
       .map((adapter) => adapter.displayName)
       .join(', ')
     return [
-      'This person has linked no plan of their own. A person links one — '
+      'No selectable personal models appear in this catalogue. Check account_connections_list or Connected accounts '
+      + 'before concluding no plan is linked: discovery can fail for a linked account. A person links one — '
       + `${providers} — under Your settings › Connected accounts › AI plans (/settings/accounts?tab=ai), `
       + 'and it then appears here for the agents they own. The key or sign-in goes '
       + 'only into that settings form, never into this chat.',
     ]
   }
   return [
-    `This person's own linked plans (${plans.length}) — a personal model connection, `
+    `This person's own linked plans (${new Set(plans.map((plan) => plan.modelSubscriptionId ?? plan.provider)).size})`
+    + ' — a personal model connection, '
     + 'not a connector. The pair goes only on an agent this person owns, which then '
     + 'runs on their plan instead of the organisation\'s credits: put an agent on one '
     + 'when they ask for it, never as a default nobody chose. Written exactly as listed:',
@@ -94,34 +82,32 @@ const ownPlansSection = (plans: AgentModelOption[]): string[] => {
   ]
 }
 
-export const modelCatalogueSection = (facts: GlobalAgentModelCatalogueFacts): string[] => {
-  const { models } = facts
-  if (models === null) {
-    return [
-      'The model catalogue could not be read just now. Leave provider and model '
-      + 'unset so the agent runs on the organisation default, and say so.',
-    ]
+const describeTier = (offer: AdmittedModelTierOffers['tiers'][number]): string => bullet(
+  `${offer.tier} — runs on ${offer.displayName} (${offer.providerDisplayName}), effort ${offer.effort}`
+  + `; thinking: ${thinkingOptionsFor(offer).join(', ')}`
+  + (offer.deepEffort ? ` (deep runs at ${offer.deepEffort})` : '')
+  + (offer.access === 'admins' ? '; only organisation or team owners and admins may choose it' : ''),
+)
+
+const tierSection = (tiers: GlobalAgentModelCatalogueFacts['tiers']): string[] => {
+  if (tiers === null) {
+    return ['The levels could not be read just now. Leave modelTier unset so the agent runs at the default level, '
+      + 'and say so.']
   }
-  const deployment = models.filter((option) => option.source !== 'subscription')
-  const ownPlans = models.filter((option) => option.source === 'subscription')
-  const shown = deployment.slice(0, MODEL_SHORTLIST)
-  const deploymentLines = facts.ledgerCatalogueUnavailable
-    ? [
-        'The deployment\'s model catalogue could not be read just now. Leave '
-        + 'provider and model unset so the agent runs on the organisation default '
-        + '— or use one of this person\'s own plans below — and say so.',
-      ]
-    : deployment.length === 0
-      ? [
-          'This deployment lists no selectable models. Leave provider and model '
-          + 'unset; the agent runs on the organisation default.',
-        ]
-      : [
-          `Models available here (${deployment.length}${
-            deployment.length > shown.length ? `, first ${shown.length} shown` : ''
-          }); provider and model are one exact pair:`,
-          ...shown.map((option) =>
-            bullet(`${option.provider}/${option.model} — ${option.displayName}`)),
-        ]
-  return [...deploymentLines, '', ...ownPlansSection(ownPlans)]
+  if (tiers.tiers.length === 0) {
+    return ['No level is offered to this team: no model is set up for where its models run. '
+      + 'An organisation owner or admin chooses that under Admin › AI models.']
+  }
+  return [
+    "Levels of the organisation's models offered to this team, least to most capable:",
+    ...tiers.tiers.map(describeTier),
+  ]
 }
+
+export const modelCatalogueSection = (facts: GlobalAgentModelCatalogueFacts): string[] => [
+  ...tierSection(facts.tiers),
+  '',
+  ...(facts.models === null
+    ? ["This person's own linked plans could not be read just now."]
+    : ownPlansSection(facts.models.filter((option) => option.source === 'subscription'))),
+]

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Native columns on the iPad preview app",
+  "changes": [
+    "The iPad preview app (built with the native Channels preview switched on) now draws its navigation itself: the sections and the list of the section you are in stand in a column on the left, and the screen you opened is beside it with the system's own top bar, Back and swipe. The store app and Android tablets are unchanged.",
+    "Choosing another row replaces what is beside the list. Only a screen that sits deeper, such as a ticket inside a project, is pushed over it, and it goes back with the system's Back.",
+    "Conversations open natively beside the list, under their own name, as on the iPhone preview app.",
+    "The team switcher and your account are at the top of the sections column. Alerts, search and Focus are in its More menu, and the Channels list has a plus for a new message, channel, project or agent.",
+    "In a narrow window the list comes over the screen from the left edge instead of standing beside it."
+  ],
+  "pullRequest": 1946
+}

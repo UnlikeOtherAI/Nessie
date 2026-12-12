@@ -51,7 +51,11 @@ const pressWith = async (post: () => Promise<unknown>): Promise<unknown[]> => {
     const { ApiClientProvider } = await import('@nessie/client-core')
     const { useRespondToAgentCard } = await import('../src/facades/agent-cards/hooks')
 
-    const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
+    // No cache time: a finished mutation is otherwise collected on a
+    // five-minute timer that holds the process open after the test.
+    const queryClient = new QueryClient({
+      defaultOptions: { mutations: { gcTime: Infinity, retry: false }, queries: { gcTime: Infinity } },
+    })
     const invalidate = queryClient.invalidateQueries.bind(queryClient)
     queryClient.invalidateQueries = ((filters?: { queryKey?: unknown }) => {
       invalidated.push(filters?.queryKey)
@@ -92,11 +96,12 @@ test('a failed press still refreshes the card and its thread', async () => {
   })
   assert.deepEqual(invalidated, [
     ['agent-cards', CARD_ID],
+    ['agent-cards', 'waiting', THREAD_ID],
     ['threads', THREAD_ID, 'messages'],
   ])
 })
 
-test('a successful press refreshes the same two, once each', async () => {
+test('a successful press refreshes the card, waiting prompts and thread once each', async () => {
   const invalidated = await pressWith(async () => ({
     cardId: CARD_ID,
     responseMessageId: '99999999-9999-4999-8999-999999999999',
@@ -104,6 +109,7 @@ test('a successful press refreshes the same two, once each', async () => {
   }))
   assert.deepEqual(invalidated, [
     ['agent-cards', CARD_ID],
+    ['agent-cards', 'waiting', THREAD_ID],
     ['threads', THREAD_ID, 'messages'],
   ])
 })

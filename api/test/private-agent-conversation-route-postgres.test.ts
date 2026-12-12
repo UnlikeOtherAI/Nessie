@@ -12,12 +12,12 @@ import {
 } from '@nessie/schemas'
 
 import { sendApiError } from '../src/lib/api.js'
-import { registerChannelRoutes } from '../src/sections/messaging/routes/channels.js'
+import { registerChannelRoutes } from '../src/routes/channels.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 /**
- * `POST /api/channels/conversations` naming a private agent, through the real
+ * `POST /api/v1/messaging/channels/conversations` naming a private agent, through the real
  * route against real rows.
  *
  * What only the route can show is its order: the private-agent arm runs before
@@ -116,19 +116,17 @@ const buildApp = (context: Seed) => {
     },
   })
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerChannelRoutes(scoped, {
-      prisma: context.prisma,
-      requireActorContext: (request: FastifyRequest) => actorFor(String(request.headers['x-test-user'])),
-      requireOrgAdmin: (actorContext: AuthorizedActionContext, reply: FastifyReply) => {
-        const roles = actorContext.actor.roles ?? []
-        if (roles.includes('owner') || roles.includes('admin')) return true
-        sendApiError(reply, 403, 'FORBIDDEN', 'Owner or admin access required')
-        return false
-      },
-      requireUserActor: () => true,
-    } as unknown as Parameters<typeof registerChannelRoutes>[1])
-  }, { prefix: '/api/v1/messaging' })
+  registerChannelRoutes(app, {
+    prisma: context.prisma,
+    requireActorContext: (request: FastifyRequest) => actorFor(String(request.headers['x-test-user'])),
+    requireOrgAdmin: (actorContext: AuthorizedActionContext, reply: FastifyReply) => {
+      const roles = actorContext.actor.roles ?? []
+      if (roles.includes('owner') || roles.includes('admin')) return true
+      sendApiError(reply, 403, 'FORBIDDEN', 'Owner or admin access required')
+      return false
+    },
+    requireUserActor: () => true,
+  } as unknown as Parameters<typeof registerChannelRoutes>[1])
   return app
 }
 

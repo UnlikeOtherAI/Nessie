@@ -1,44 +1,27 @@
-import type {
-  InvocationRecord,
-  ProviderMessage,
-  ProviderToolCall,
-} from '@nessie/runtime'
+import { createDiscoveryContinuation } from './discovery-continuation.js'
+import { providerInputAdapterOf } from './execute/provenanced-provider-input.js'
+import { buildLoopResult } from './loop-result.js'
+import type { InvocationRecord, ProviderToolCall } from '@nessie/runtime'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import { resolveLoopCompletion } from './loop-completion.js'
 import { redactMessageContent } from './message-redaction.js'
-import {
-  createDrainGate,
-  createToolExecutionRecorder,
-  restoreCompactionGovernor,
-  type DrainGate,
-} from './loop-resume.js'
+import { appendClosedToolExchange, createLoopTranscript, persistMachineWaitContext, persistLoopTerminalContext }
+  from './loop-working-context.js'
+import { createLoopContextPressure } from './loop-context-pressure.js'
+import { createDrainGate, createToolExecutionRecorder, type DrainGate, type LoopResumeState } from './loop-resume.js'
 import { createRetryBudget } from './error-classification.js'
 import { callInferenceWithRetry } from './inference-retry.js'
-import {
-  estimateMessagesTokens,
-  estimateToolSchemaTokens,
-  trimConversationToFit,
-} from './context-management.js'
+import { estimateToolSchemaTokens } from './context-management.js'
 import { resolveOutputAdmission } from './output-admission.js'
 import {
   DEFAULT_CACHE_READ_WEIGHT,
   meterSpend,
   shouldWindDown,
-  stopAfterInference,
-  stopAfterToolBatch,
-  stopBeforeInference,
-  stopBeforeIteration,
   type BudgetExhaustionReason,
   type SpendTotals,
 } from './loop-budget.js'
-import {
-  buildContextPlan,
-  createCompactionGovernor,
-  MAX_COMPACTIONS_PER_RUN,
-} from './context-window.js'
+import { buildContextPlan } from './context-window.js'
 import { ToolCircuitBreaker } from './circuit-breaker.js'
-import { buildToolImagesMessage } from './tool-images.js'
-import { truncateToolResult } from './tool-util.js'
 import { restoreLoopCounts } from './tool-loop-detection.js'
 import {
   executeToolBatch,
@@ -47,15 +30,8 @@ import {
   type ToolApprovalSuspension,
 } from './tool-batch.js'
 import { type AgenticLoopInput, type LoopResult } from './agentic-loop-types.js'
-import { normalizeLegacyCompactionNotes } from './context-compaction.js'
-import {
-  coverCompactedProviderInput,
-  coverProviderInputComponent,
-  deriveProviderInputComponent,
-} from './execute/provenanced-provider-input.js'
-import {
-  restoreOutputFinalizationState,
-} from './output-finalization.js'
+import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
+import { restoreOutputFinalizationState } from './output-finalization.js'
 
 export {
   EMPTY_OUTPUT_FINALIZATION_INSTRUCTION,
@@ -69,20 +45,13 @@ export type { BudgetExhaustionReason, BudgetLimits } from './loop-budget.js'
 export type { LoopCallbacks, LoopResult } from './agentic-loop-types.js'
 
 export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResult> => {
-  const { budget, callbacks, executeTool, initialMessages, prepareTool } = input
+  const { budget, callbacks, executeTool, prepareTool } = input
   const cacheReadWeight = input.cacheReadWeight ?? DEFAULT_CACHE_READ_WEIGHT
   const resume = input.resume ?? null
-  const messages: ProviderMessage[] = normalizeLegacyCompactionNotes(
-    resume?.messages ?? initialMessages,
-  ).map((message) => {
-    const redacted = redactMessageContent(message)
-    return resume
-      ? coverProviderInputComponent(redacted, 'admitted_checkpoint')
-      : deriveProviderInputComponent(message, redacted, 'secret_redaction')
-  })
+  const messages = createLoopTranscript(input)
+  const discovery = createDiscoveryContinuation(resume?.discoveryContinuation, input.normalizeToolName)
   const allInvocations: InvocationRecord[] = input.invocationSink ?? []
   if (resume) allInvocations.push(...resume.invocations)
-  // Counts checkpointed under the old loop rule are dropped here.
   const signatureCounts = restoreLoopCounts(resume?.signatureCounts)
   const drainGate: DrainGate = createDrainGate(input.drainSignal)
   const retryBudget = createRetryBudget(6)
@@ -92,39 +61,23 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   circuitBreaker.restore(resume?.toolFailureCounts ?? {})
   let contextPlan = input.contextPlan
     ?? buildContextPlan({ model: null, toolSchemaTokens: initialToolSchemaTokens })
-  const compactionGovernor = createCompactionGovernor(contextPlan)
-  if (resume) restoreCompactionGovernor(compactionGovernor, resume)
 
   let iterations = resume?.iterations ?? 0
-  const followUp = { attempts: resume?.followUpAttempts ?? 0 }
+  // The streak is not checkpointed: a resumed run starts it again, which costs three reviews at most.
+  const followUp = { attempts: resume?.followUpAttempts ?? 0, withoutWork: 0 }
   let toolCallsUsed = resume?.toolCallsUsed ?? 0
   let pendingToolResults: ExecutedToolResult[] | null = null
   let totalToolMs = resume?.toolMs ?? 0
   let spend: SpendTotals = meterSpend(allInvocations, cacheReadWeight)
   let woundDown = resume?.woundDown ?? false
-  // Whether a tool has already put this turn into the conversation — today only
-  // `card_post`. It excuses an empty final answer from the empty-output
-  // recovery. Deliberately not checkpointed: a resumed run simply falls back to
-  // asking the model for a closing sentence, which is the older behaviour.
+  let resumeNoticePending = Boolean(input.resumeInstruction)
+  // A delivered card excuses an empty final answer; a resumed run may close it.
   let deliveredToConversation = false
-  // The batch that was dispatching when the previous executor died. Its
-  // assistant message is already in `messages`, so re-entering it is the only
-  // way back into the transcript that does not re-bill the inference that
-  // produced it.
+  // Re-enter the recorded pending batch without repeating its paid inference.
   let resumedToolCalls: ProviderToolCall[] | null = resume?.pendingToolCalls ?? null
-  // A pressed card button's prepared call enters exactly like that batch: its
-  // assistant turn is the one the agent wrote when it posted the card, and it
-  // runs before any inference. When every call succeeds the model is never
-  // asked; anything else continues into the ordinary loop with the results.
-  let preparedBatchPending = false
-  if (!resume && input.preparedToolCalls?.length) {
-    messages.push(coverProviderInputComponent(
-      { content: null, role: 'assistant', toolCalls: input.preparedToolCalls },
-      'prepared_action',
-    ))
-    resumedToolCalls = input.preparedToolCalls
-    preparedBatchPending = true
-  }
+  // A prepared call is part of the admitted transcript and runs before inference.
+  let preparedBatchPending = !resume && !!input.preparedToolCalls?.length
+  if (preparedBatchPending) resumedToolCalls = input.preparedToolCalls!
   // Mirror the governor state into checkpoints so a reclaimed run keeps both
   // the attempt ceiling and the two-iteration cooldown.
   let compactionAttempts = resume?.compactionAttempts ?? 0
@@ -132,9 +85,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   let budgetRecoveryAttempted = resume?.budgetRecoveryAttempted ?? false
   // New checkpoints retain legacy markers during a rolling worker deploy.
   const outputFinalization = restoreOutputFinalizationState(resume ?? {})
-  // The most recent assistant text seen. On a budget-cap stop this is the run's
-  // partial answer: the caller surfaces it (with a "stopped at the limit"
-  // notice) instead of posting nothing, so a capped run is never silent.
+  // Keep the partial answer for every budget/cancel exit.
   let lastAssistantText = resume?.lastAssistantText ?? ''
   const priorElapsedMs = resume?.elapsedMs ?? 0
   const startTime = Date.now()
@@ -156,36 +107,41 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     boundaryToolFailureCounts = circuitBreaker.snapshot()
   }
 
+  // The loop's whole working state, as a crash checkpoint records it.
+  const snapshot = (): LoopResumeState => ({
+    ...(input.getToolSnapshot ? { activeToolIds: input.getToolSnapshot().activeIds,
+      activeCatalogRevision: input.getToolSnapshot().revision } : {}),
+    ...(input.getLocalProgramSources ? { localProgramSources: input.getLocalProgramSources() } : {}),
+    ...(input.arrivals ? { conversationWatermark: input.arrivals.watermark() } : {}),
+    followUpAttempts: followUp.attempts,
+    ...(input.reviewDiscovery ? { discoveryContinuation: discovery.snapshot() } : {}),
+    budgetRecoveryAttempted,
+    compactionAttempts,
+    compactionLastIteration,
+    elapsedMs: elapsed(),
+    invocations: allInvocations,
+    iterations,
+    lastAssistantText,
+    outputFinalizationUsed: outputFinalization.used,
+    outputFinalizationPending: outputFinalization.pending,
+    outputFinalizationNoTools: outputFinalization.noTools,
+    outputFinalizationReason: outputFinalization.reason,
+    // Older rolling workers see the recovery as already spent too.
+    lengthFinalizationUsed: outputFinalization.used,
+    lengthFinalizationPending: outputFinalization.pending,
+    messages,
+    pendingToolCalls: inFlightToolCalls,
+    retriesUsed: retryBudget.total - retryBudget.remaining,
+    signatureCounts: boundarySignatureCounts,
+    toolCallsUsed,
+    toolFailureCounts: boundaryToolFailureCounts,
+    toolMs: totalToolMs,
+    toolResults: toolRecorder.recorded(),
+    woundDown,
+    ...pressure.snapshot(),
+  })
   const checkpoint = async (): Promise<void> => {
-    await callbacks.onCheckpoint?.({
-      ...(input.getToolSnapshot ? { activeToolIds: input.getToolSnapshot().activeIds,
-        activeCatalogRevision: input.getToolSnapshot().revision } : {}),
-      ...(input.getLocalProgramSources ? { localProgramSources: input.getLocalProgramSources() } : {}),
-      followUpAttempts: followUp.attempts,
-      budgetRecoveryAttempted,
-      compactionAttempts,
-      compactionLastIteration,
-      elapsedMs: elapsed(),
-      invocations: allInvocations,
-      iterations,
-      lastAssistantText,
-      outputFinalizationUsed: outputFinalization.used,
-      outputFinalizationPending: outputFinalization.pending,
-      outputFinalizationNoTools: outputFinalization.noTools,
-      outputFinalizationReason: outputFinalization.reason,
-      // Older rolling workers see the recovery as already spent too.
-      lengthFinalizationUsed: outputFinalization.used,
-      lengthFinalizationPending: outputFinalization.pending,
-      messages,
-      pendingToolCalls: inFlightToolCalls,
-      retriesUsed: retryBudget.total - retryBudget.remaining,
-      signatureCounts: boundarySignatureCounts,
-      toolCallsUsed,
-      toolFailureCounts: boundaryToolFailureCounts,
-      toolMs: totalToolMs,
-      toolResults: toolRecorder.recorded(),
-      woundDown,
-    })
+    await callbacks.onCheckpoint?.(snapshot())
   }
 
   // Tool results this run has already recorded, so a re-entered batch answers
@@ -199,84 +155,59 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   // open even when every write lands, are stated once at
   // `createToolExecutionRecorder` in ./loop-resume.ts.
   const toolRecorder = createToolExecutionRecorder({
-    executeTool,
+    executeTool: (name, args, id, signal) =>
+      Promise.resolve(discovery.deferred(name, args, id) ?? executeTool(name, args, id, signal)),
     onRecorded: () => checkpoint(),
-    ...(prepareTool ? { prepareTool } : {}),
+    ...(prepareTool ? { prepareTool: async (name, args, id) => {
+      const deferred = discovery.deferred(name, args, id)
+      return deferred ? { kind: 'execute' as const, execute: async () => deferred } : prepareTool(name, args, id)
+    } } : {}),
     ...(resume?.toolResults ? { restored: resume.toolResults } : {}),
   })
 
-  // Single construction point for every exit path, so the running totals
-  // (including per-stage timing) are captured identically whether the loop
-  // completes naturally, trips a budget cap, or is cancelled.
-  const finish = (
+  // Every exit saves the admitted working transcript and physical totals.
+  const finish = async (
     exhaustedBudget: BudgetExhaustionReason | null,
     finalText: string = lastAssistantText,
     cancelled = false,
     pendingApproval: ToolApprovalSuspension | null = null,
     pendingInput: AgentCardSuspension | null = null,
     incompleteReason: LoopResult['incompleteReason'] = null,
-  ): LoopResult => ({
-    cacheReadTokens: spend.cacheReadTokens,
-    cancelled,
-    effectiveTokensUsed: spend.effectiveTokensUsed,
-    exhaustedBudget,
-    incompleteReason,
-    finalText,
-    invocations: allInvocations,
-    iterations,
-    messages,
-    pendingApproval,
-    pendingInput,
-    toolCallsUsed,
-    toolMs: totalToolMs,
-    totalCostCents: spend.totalCostCents,
-    totalTokensUsed: spend.totalTokensUsed,
-    wallclockMs: elapsed(),
-    woundDown,
-  })
-
-  // A cooperative-cancel probe. Between iterations and after each tool batch the
-  // loop asks whether a cancel was requested; if so it stops with any partial
-  // answer already captured in `lastAssistantText`.
+  ): Promise<LoopResult> => {
+    await persistLoopTerminalContext(input, messages, finalText)
+    return buildLoopResult({ spend, invocations: allInvocations, iterations, messages,
+    toolCallsUsed, toolMs: totalToolMs, wallclockMs: elapsed(), woundDown },
+  exhaustedBudget, finalText, cancelled, pendingApproval, pendingInput, incompleteReason)
+  }
+  // Cooperative cancellation preserves the partial answer at every safe boundary.
   const cancellationRequested = async (): Promise<boolean> =>
     input.checkCancelled ? input.checkCancelled() : false
+  // Pause is read where cancel is, after it, so a cancel requested as well
+  // wins. The caller turns the exit into a checkpointed handover (`run-stop.ts`).
+  const pauseRequested = async (): Promise<boolean> =>
+    input.checkPaused ? input.checkPaused() : false
+  const paused = async (reason?: 'no_progress'): Promise<LoopResult> =>
+    ({ ...await finish(null), paused: true, ...(reason ? { pauseReason: reason } : {}) })
 
   const stop = async (reason: BudgetExhaustionReason): Promise<LoopResult> => {
     await callbacks.onBudgetExhausted(reason)
     return finish(reason)
   }
-
-  // Fold the elder transcript into a rolling work-state note. Safe here and
-  // only here: the previous tool batch has fully settled, so no group is open.
-  // A failed or unavailable compaction degrades to emergency truncation rather
-  // than letting the transcript grow into a provider overflow.
-  const maintainContext = async (
-    iteration: number,
-    force = false,
-    targetTokens = contextPlan.targetTokens,
-  ): Promise<void> => {
-    // The plan's thresholds already exclude the tool schemas, so only the
-    // transcript is measured against them.
-    const transcriptTokens = estimateMessagesTokens(messages)
-    if (!force && !compactionGovernor.shouldAttempt({
-      iteration, transcriptTokens, triggerTokens: contextPlan.triggerTokens,
-    })) return
-    if (force && compactionAttempts >= MAX_COMPACTIONS_PER_RUN) return
-    compactionGovernor.recordAttempt(iteration)
-    compactionAttempts += 1
-    compactionLastIteration = iteration
-    // Persist before utility work so a crash cannot repeat recovery spending.
-    await checkpoint()
-    const compacted = input.compactContext
-      ? await input
-        .compactContext({ messages, targetTokens })
-        .catch(() => null)
-      : null
-    const rebuilt = compacted ?? trimConversationToFit(messages, targetTokens)
-    const source = [...messages]
-    messages.length = 0
-    messages.push(...coverCompactedProviderInput(source, rebuilt))
+  // Stop or Pause aborts the model call in flight through `input.runSignal`.
+  // Whatever that call threw on its way out, the same flags the boundaries read
+  // decide the exit, so an interruption never reads as a failed run.
+  const interruptedExit = async (error: unknown): Promise<{ exit: LoopResult }> => {
+    if (input.runSignal?.aborted) {
+      if (await cancellationRequested()) return { exit: await finish(null, lastAssistantText, true) }
+      if (await pauseRequested()) return { exit: await paused() }
+    }
+    throw error
   }
+
+  const pressure = createLoopContextPressure(input, {
+    messages, getPlan: () => contextPlan, checkpoint, resume,
+    recordAttempt: iteration => { compactionAttempts += 1; compactionLastIteration = iteration },
+  })
 
   while (true) {
     // Drain before cancel: a stopping worker has already written this run's
@@ -286,16 +217,44 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       return finish(null, lastAssistantText, true)
     }
 
-    // The batch the previous executor was dispatching when it died, claimed
-    // once. Re-entering it must not push anything between the assistant
-    // message that requested those calls and their results, so the wind-down
-    // injection below is skipped on that pass.
+    if (await input.checkWorkSettled?.()) return finish(null)
+    // Re-enter recorded calls without inserting turns into their open exchange.
     const reenteredToolCalls = resumedToolCalls
     resumedToolCalls = null
+    // A pause keeps the run's place, so it waits for a re-entered batch to be
+    // answered first: that batch's calls are already in the transcript.
+    if (!reenteredToolCalls && await pauseRequested()) return paused()
 
-    // Wind-down first, stop second: on the iteration where the 80% band is
-    // entered the harder 90% boundary has not tripped yet, so the model gets
-    // the remaining slice to finish and hand over on its own terms.
+    // The iteration top, the one boundary where what reached the run joins it:
+    // the person's steers and every message that arrived in its conversation
+    // since it last read — after a settled batch, the completion review's
+    // `continuing` hop, or the setup before the first inference — so the next
+    // inference, and the compaction before it, holds them. Only once every stop
+    // above has passed, so a run about to end takes nothing it would not
+    // answer; never on a pass re-entering a batch, whose open exchange takes no
+    // turns, nor while provider-output recovery is pending. An advisory effort
+    // reminder never withholds new instructions.
+    if (!reenteredToolCalls && !outputFinalization.pending && input.arrivals) {
+      const turns = await drainGate.expiry(input.arrivals.deliver(
+        (turns) => ({ ...snapshot(), messages: [...messages, ...turns],
+          ...(turns.some(turn => providerInputAdapterOf(turn) === 'steering_message')
+            ? { discoveryContinuation: { ignoredThrough: Object.keys(toolRecorder.recorded()).at(-1),
+              reviews: 0, allowedThrough: 0 } } : {}) })))
+      messages.push(...turns)
+      if (turns.some(turn => providerInputAdapterOf(turn) === 'steering_message')) discovery.reset(toolRecorder.recorded())
+    }
+    // Delivery can settle during drain grace, including after a rolled-back
+    // append. Hand over before advancing the checkpoint or asking the model.
+    drainGate.assert()
+
+    // A takeover tells the model once, before the first turn it is asked for.
+    if (!reenteredToolCalls && resumeNoticePending) {
+      resumeNoticePending = false
+      messages.push(coverProviderInputComponent({ content: input.resumeInstruction!, role: 'user' },
+        'loop_instruction'))
+    }
+
+    // One advisory effort reminder; authorized work continues after the target.
     if (!reenteredToolCalls && input.windDownInstruction && !woundDown && shouldWindDown(budget, {
       effectiveTokensUsed: spend.effectiveTokensUsed,
       elapsedMs: elapsed(),
@@ -311,12 +270,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       input.onWindDown?.()
     }
 
-    const preIterationStop = stopBeforeIteration(budget, { elapsedMs: elapsed(), iterations })
-    if (preIterationStop) return stop(preIterationStop)
-
-    if (input.checkBudgetBlocked && (await input.checkBudgetBlocked())) {
-      return stop('org_budget_blocked')
-    }
+    input.assertRunHeld?.()
 
     let toolCalls: ProviderToolCall[]
     if (reenteredToolCalls) {
@@ -331,20 +285,19 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       iterations += 1
       await callbacks.onIterationStart(iterations)
 
-      await maintainContext(iterations)
+      if (input.contextController) {
+        const prepared = await input.contextController.prepare(messages)
+        messages.splice(0, messages.length, ...prepared)
+        await checkpoint()
+      }
+      const stalled = await pressure.beforeInference(iterations, toolSchemaTokens,
+        (toolSnapshot?.descriptors ?? input.tools).map(tool => tool.toolName)).catch(interruptedExit)
+      if (typeof stalled === 'object') return stalled.exit
+      if (stalled) return paused('no_progress')
       // Utility compaction is metered inference. Even a failed compaction call
       // may have usage in the shared sink, so re-check every budget dimension
       // before allowing the main model call.
       spend = meterSpend(allInvocations, cacheReadWeight)
-      const postCompactionSpendStop = stopAfterInference(budget, spend)
-      if (postCompactionSpendStop) return stop(postCompactionSpendStop)
-      const postCompactionTimeStop = stopBeforeIteration(budget, {
-        elapsedMs: elapsed(),
-        // This is an elapsed-time probe only: this iteration has already
-        // claimed its countable slot.
-        iterations: 0,
-      })
-      if (postCompactionTimeStop) return stop(postCompactionTimeStop)
 
       const finalizationPending = outputFinalization.pending
       const activeToolSchemaTokens = finalizationPending && outputFinalization.noTools ? 0 : toolSchemaTokens
@@ -364,21 +317,13 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         && (currentAdmission.requestedOutputTokens !== 0 || !budgetRecoveryAttempted)
         && compactionLastIteration !== iterations) {
         if (currentAdmission.requestedOutputTokens === 0) budgetRecoveryAttempted = true
-        await maintainContext(
-          iterations,
-          true,
-          currentAdmission.compactionTargetTokens ?? contextPlan.targetTokens,
-        )
+        const recovered = await pressure.condense(iterations,
+          currentAdmission.compactionTargetTokens ?? contextPlan.targetTokens).catch(interruptedExit)
+        if (typeof recovered === 'object') return recovered.exit
+        if (recovered) return paused('no_progress')
         // Re-admit the utility spend and rebuilt note before the main call.
         spend = meterSpend(allInvocations, cacheReadWeight)
         await checkpoint()
-        const forcedCompactionSpendStop = stopAfterInference(budget, spend)
-        if (forcedCompactionSpendStop) return stop(forcedCompactionSpendStop)
-        const forcedCompactionTimeStop = stopBeforeIteration(budget, {
-          elapsedMs: elapsed(),
-          iterations: 0,
-        })
-        if (forcedCompactionTimeStop) return stop(forcedCompactionTimeStop)
         currentAdmission = admission()
       }
       if (currentAdmission.requestedOutputTokens !== undefined
@@ -392,13 +337,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
 
       // Measured after compaction, so the gate judges the context that will
       // actually be sent rather than the one that was about to be folded away.
-      const preInferenceStop = stopBeforeInference(budget, {
-        effectiveTokensUsed: spend.effectiveTokensUsed,
-        projectedCallTokens: currentAdmission.projectedInputTokens,
-        projectedOutputTokens: currentAdmission.requestedOutputTokens,
-      })
-      if (preInferenceStop) return stop(preInferenceStop)
-
+      if (await input.checkWorkSettled?.()) return finish(null)
       const captured = pendingToolResults
         ? { toolResults: pendingToolResults }
         : undefined
@@ -417,8 +356,10 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
           toolSnapshot,
         ),
         retryBudget,
-        contextPlan.targetTokens,
-      ))
+        () => pressure.recoverOverflow(iterations),
+      )).catch(interruptedExit)
+      if ('exit' in result) return result.exit
+      pressure.recordCall(result.invocations, activeToolSchemaTokens)
       allInvocations.push(...result.invocations)
       spend = meterSpend(allInvocations, cacheReadWeight)
       const safeOutputText = redactDetectedSecrets(result.outputText)
@@ -426,19 +367,19 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         lastAssistantText = safeOutputText
       }
 
-      const spendStop = stopAfterInference(budget, spend)
-      if (spendStop) return stop(spendStop)
+      if (await cancellationRequested()) return finish(null, lastAssistantText, true)
+      if (await pauseRequested()) return paused()
+      if (await input.checkWorkSettled?.()) return finish(null)
 
       const completion = await drainGate.expiry(resolveLoopCompletion({
-        allInvocations, budget, cacheReadWeight, cancelled: cancellationRequested,
-        deliveredToConversation, elapsed, followUp, lastAssistantText, messages,
-        outputFinalization, result, safeOutputText, woundDown,
-        projectedInputTokens: currentAdmission.projectedInputTokens,
-        requestedOutputTokens: currentAdmission.requestedOutputTokens,
-        reviewCompletion: input.reviewCompletion,
-      }))
+        allInvocations, cancelled: cancellationRequested,
+        deliveredToConversation, followUp, lastAssistantText, messages,
+        outputFinalization, result, safeOutputText,
+        reviewCompletion: input.reviewCompletion && ((reviewed, answer, options) =>
+          input.reviewCompletion!(reviewed, answer, { ...options, tools: toolSnapshot?.descriptors ?? input.tools })),
+      })).catch(interruptedExit)
+      if ('exit' in completion) return completion.exit
       spend = meterSpend(allInvocations, cacheReadWeight)
-      if (completion.kind === 'budget') return stop(completion.reason)
       if (completion.kind === 'cancelled') return finish(null, lastAssistantText, true)
       if (completion.kind === 'continue') {
         await checkpoint()
@@ -447,19 +388,28 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       if (completion.kind === 'finish') {
         lastAssistantText = completion.text
         if (completion.text && !completion.incompleteReason) await callbacks.onTextDelta(completion.text)
-        return finish(null, completion.text, false, null, null, completion.incompleteReason)
+        const finished = await finish(null, completion.text, false, null, null, completion.incompleteReason)
+        return !completion.incompleteReason && result.notificationSummary
+          ? { ...finished, notificationSummary: result.notificationSummary }
+          : finished
       }
 
-      // The turn's reasoning travels with it: DeepSeek refuses the tool-result
-      // round (HTTP 400) unless every assistant turn's `reasoning_content` is
-      // passed back, and the connector drops it for dialects with no such field.
+      // Preserve reasoning required by the provider for the following tool-result round.
       messages.push(coverProviderInputComponent(redactMessageContent({
         content: safeOutputText || null,
         ...(result.reasoningText ? { reasoning: result.reasoningText } : {}),
+        ...(result.responsesContinuation ? { responsesContinuation: result.responsesContinuation } : {}),
         role: 'assistant',
         toolCalls: result.toolCalls,
       }), 'assistant_output'))
       toolCalls = result.toolCalls
+    }
+
+    if (input.reviewDiscovery && !preparedBatchPending) {
+      const reviewed = await drainGate.expiry(discovery.assess(toolCalls, toolRecorder.recorded(),
+        evidence => input.reviewDiscovery!(messages, evidence))).then(() => null, interruptedExit)
+      if (reviewed) return reviewed.exit
+      spend = meterSpend(allInvocations, cacheReadWeight)
     }
 
     // Immediately before dispatch, carrying the batch itself: a worker that
@@ -480,45 +430,46 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       signatureCounts,
       // The same cooperative probe, between the batch's in-order calls too.
       ...(input.checkCancelled ? { stopRequested: cancellationRequested } : {}),
+      // A steer waiting defers the queued calls behind it; the next iteration
+      // top takes it. Not on a re-entry pass, which takes nothing.
+      ...(input.arrivals?.steeringWaiting && !reenteredToolCalls && !outputFinalization.pending
+        ? { steeringWaiting: input.arrivals.steeringWaiting } : {}),
+      ...(input.checkWorkSettled ? { workSettled: () => input.checkWorkSettled!('effects') } : {}),
+      ...(input.runSignal ? { runSignal: input.runSignal } : {}),
+      ...(budget.toolIdleLimitMs !== undefined ? { idleLimitMs: budget.toolIdleLimitMs } : {}),
       toolCalls,
       toolTimeoutError: input.toolTimeoutError,
-      toolTimeoutMsFor: (toolName) => input.toolTimeoutMsFor?.(toolName) ?? budget.toolTimeoutMs,
+      ...(input.toolTimeoutMsFor ? { toolTimeoutMsFor: input.toolTimeoutMsFor } : {}),
     }))
     totalToolMs += batch.toolMs
     deliveredToConversation ||= batch.deliveredToConversation
     const toolResults = batch.results
 
     toolCallsUsed += toolResults.length
+    appendClosedToolExchange(messages, toolResults, { toolCallReceipts: input.toolCallReceipts === true,
+      saveTurnPreviewAt: pressure.previewAt() })
+    pressure.afterBatch()
     if (batch.pendingApproval) {
       return finish(null, lastAssistantText, false, batch.pendingApproval)
     }
-    // The card is posted and the person owes an answer; nothing further in this
-    // generation can usefully run, so the loop exits and the run parks.
-    if (batch.pendingInput) {
+    // Human waits exit now; machine waits first preserve the closed exchange.
+    const machineWait = batch.pendingInput
+      && ('workerAssignmentId' in batch.pendingInput || 'kelpieJobId' in batch.pendingInput) ? batch.pendingInput : null
+    if (batch.pendingInput && !machineWait) {
       return finish(null, lastAssistantText, false, null, batch.pendingInput)
     }
     pendingToolResults = toolResults.map(({ acknowledgeDelivery: _ack, ...rest }) => rest)
-
-    for (const tr of toolResults) {
-      // Single truncation chokepoint: every tool result — builtin, MCP, and
-      // `delegate` sub-agent output — is capped here before it enters context.
-      // Builtins pre-truncate in `tools.ts` (idempotent: the marker is
-      // detected and not re-applied); MCP and delegate results have no other
-      // cap, so this is what bounds them (audit F1).
-      messages.push(coverProviderInputComponent({
-        content: truncateToolResult(tr.output),
-        role: 'tool',
-        toolCallId: tr.toolCallId!,
-      }, 'tool_result'))
-      tr.acknowledgeDelivery?.()
-    }
-    // The batch's pictures, as references, in the one turn a provider takes
-    // them on. Its bytes are read in only when a provider input is built.
-    const toolImages = buildToolImagesMessage(toolResults)
-    if (toolImages) messages.push(coverProviderInputComponent(toolImages, 'tool_images'))
     // The batch is closed: every result is in the transcript, so from here a
     // snapshot resumes at the next iteration rather than re-entering this one.
     markDispatchBoundary(null)
+    // Context admission commits separately. Preserve this exact closed exchange
+    // first, including persisted ToolCall IDs, if admission or its next checkpoint fails.
+    await checkpoint()
+    if (await input.checkWorkSettled?.()) return finish(null, lastAssistantText, await cancellationRequested())
+    if (machineWait) {
+      await persistMachineWaitContext(input, messages, checkpoint)
+      return finish(null, lastAssistantText, false, null, machineWait)
+    }
 
     if (batch.loopNudge) {
       messages.push(coverProviderInputComponent({
@@ -527,25 +478,19 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       }, 'loop_instruction'))
     }
 
-    const batchStop = stopAfterToolBatch(budget, { elapsedMs: elapsed(), toolCallsUsed })
-    if (batchStop === 'tool_calls') return stop(batchStop)
+    // Cancellation is checked after every completed tool batch.
+    if (await cancellationRequested()) return finish(null, lastAssistantText, true)
 
-    // Cooperative cancel between tool-call batches: the just-completed tools have
-    // been recorded and their results incorporated, so stopping here is clean.
-    if (await cancellationRequested()) {
-      return finish(null, lastAssistantText, true)
-    }
-
-    if (batchStop) return stop(batchStop)
-
-    // After the same stop and cancel checks as any batch: a prepared call that
+    // After the same cancellation checks as any batch: a prepared call that
     // is confirmed to have done its job leaves nothing for the model.
     if (preparedBatchPending) {
       preparedBatchPending = false
       if (toolResults.every((result) => result.success)
         && await (input.confirmPrepared?.(toolCalls, toolResults) ?? false)) {
-        return { ...finish(null, ''), preparedCompleted: true }
+        return { ...await finish(null, ''), preparedCompleted: true }
       }
     }
+
+    if (await pauseRequested()) return paused()
   }
 }

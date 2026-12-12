@@ -4,6 +4,7 @@ import type { AgentRecord } from '../../lib/api-client'
 import { ChannelDecisionQuestionEditor } from './ChannelDecisionQuestionEditor'
 import { FormField } from './FormField'
 import { Input, Textarea } from './FormControls'
+import { SwitchRow } from './SwitchRow'
 
 type Props = {
   agents: AgentRecord[]
@@ -23,19 +24,12 @@ export const ChannelDecisionPolicyEditor = ({ agents, errors, onChange, policy }
     <p className="text-sm text-[color:var(--tx2)]">
       {t('decisions.intro')}
     </p>
-    <label className="flex items-center gap-3 text-sm font-semibold">
-      <input
-        checked={policy.enabled}
-        onChange={(event) => onChange({ ...policy, enabled: event.target.checked })}
-        type="checkbox"
-      />
-      {t('decisions.useJev')}
-    </label>
-    <p className="text-xs text-[color:var(--tx3)]">
-      {policy.enabled
-        ? t('decisions.enabledHelp')
-        : t('decisions.disabledHelp')}
-    </p>
+    <SwitchRow
+      checked={policy.enabled}
+      description={policy.enabled ? t('decisions.enabledHelp') : t('decisions.disabledHelp')}
+      label={t('decisions.useJev')}
+      onChange={(enabled) => onChange({ ...policy, enabled })}
+    />
     <FormField error={errors.instructions} label={t('decisions.guidance')}>
       <Textarea
         maxLength={4000}

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "title": "Nessie Computer recovers by itself after a refused update helper, a reused process ID or a failed check",
+  "changes": [
+    "On Windows, Nessie Computer no longer refuses every Documents, Claude Code, Codex and model-server check when Windows gives a finished helper's process ID to an unrelated program, and it releases the leases it used to keep forever, which would have blocked every launch after about three days.",
+    "On macOS, restarting the update helper waits until macOS has removed the old one before registering it again, and a refused registration or a helper that stays stuck is retried by itself, later each time, for as long as it takes. Try again and Restart updates only hurry it.",
+    "On macOS, a team whose details the installed runtime refuses stays in the Nessie Computer window instead of vanishing, so the window no longer opens Add another team over a team that exists.",
+    "A Nessie Computer tab that could not read its team (Access, or the AI tab's Claude Code, Codex and model-server checks) tries again by itself within a minute.",
+    "When the computer's background program refuses to start something, Nessie Computer says so in a sentence in all seven languages instead of showing its machine message.",
+    "On macOS, Nessie runs Nessie Computer's commands through the installed runtime and declares that it does, so Nessie Computer can finish an update while Nessie stays open.",
+    "Connecting a team now finishes instead of waiting forever, so the Mac app and the Windows service go on to start the team.",
+    "On macOS, a local app a team ran no longer makes every later Nessie Computer command report a refusal after it finished, which had kept the team from starting and later updates from being installed.",
+    "On macOS, a team keeps running when another app starts and ends many short-lived programs, instead of stopping seconds after each start, and an update installs without a restart after a team has used a local app."
+  ],
+  "pullRequest": 1660
+}

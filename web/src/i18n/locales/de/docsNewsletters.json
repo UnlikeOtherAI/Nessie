@@ -1,0 +1,241 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Ein Newsletter ist eine gestaltete E-Mail, die einmal an eine Kontaktliste gesendet wird, aus Ihrem eigenen Postfach. Sie beginnen mit einer fertigen Vorlage von Nessie, einem schlichten Layout oder einer eigenen E-Mail, ändern sie im Editor, testen sie in Ihrem eigenen Posteingang, senden oder planen sie und sehen, wer sie geöffnet hat, worauf geklickt wurde und wer sich abgemeldet hat.",
+      "Anmeldeformulare und Kontaktformulare sind der Weg, auf dem Menschen über Ihre Website in Ihre Listen kommen. Ein Agent kann eine Kampagne für Sie vorbereiten, aber nur eine Person sendet sie."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie es finden",
+    "items": [
+      "<strong>Clients</strong> › <strong>Newsletter</strong> hat vier Zeilen: <strong>Kampagnen</strong>, <strong>Leistung</strong>, <strong>Anmeldeformulare</strong> und <strong>Einstellungen</strong>.",
+      "Fertige Vorlagen öffnen Sie über <strong>Neue Kampagne</strong> › <strong>Beginnen mit</strong> › <strong>Vorlagen</strong> und über <strong>E-Mail schreiben</strong> bei einem Entwurf, der noch keine E-Mail hat.",
+      "<strong>Clients</strong> › <strong>Kontakte</strong> › <strong>Kontaktformulare</strong> enthält die Formulare, über die Menschen Ihnen schreiben.",
+      "Öffnen Sie eine Kontaktliste und drücken Sie <strong>Newsletter an diese Liste senden</strong> oder <strong>Anmeldeformular für diese Liste</strong>; die Liste ist dann bereits ausgewählt."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Ein Team-Postfach zum Senden, verbunden unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong>. Antworten gehen dorthin zurück.",
+      "Eine Kontaktliste im ausgewählten Team. Siehe <lists>Kontakte und das CRM</lists>. Prüfen Sie vor dem Planen einer Kampagne, ob Sie die Empfänger lesen und vom Postfach aus senden dürfen.",
+      "Ihre Postanschrift unter <strong>Newsletter</strong> › <strong>Einstellungen</strong> › <strong>Versand</strong>. Sie steht in der Fußzeile jeder E-Mail."
+    ]
+  },
+  "designs": {
+    "title": "Mit einer Vorlage beginnen",
+    "text": [
+      "Nessie hat 51 fertige E-Mails: Newsletter, Angebote, Einladungen, Willkommensmails und mehr. Jede bringt eigene Bilder, Farben und Schriften mit, und danach ändern Sie jedes Wort."
+    ],
+    "steps": [
+      "Drücken Sie <strong>Neue Kampagne</strong> oder bei einem Entwurf <strong>E-Mail schreiben</strong>. Wählen Sie unter <strong>Beginnen mit</strong> den Eintrag <strong>Designs</strong> und drücken Sie <strong>51 Vorlagen ansehen</strong>.",
+      "Wählen Sie oben die Branche, die Ihrer am nächsten kommt: <strong>Reisen</strong>, <strong>Essen und Trinken</strong>, <strong>Mode</strong> und so weiter, oder <strong>Gemischt</strong>. Jede Vorlage wird mit den Bildern dieser Branche neu gezeichnet. Sobald Ihr Team eigene Bilder hat, zeigt <strong>Eigene</strong> die Vorlagen mit ihnen.",
+      "Grenzen Sie die Liste mit <strong>Art</strong> (<strong>Newsletter</strong>, <strong>Angebote</strong>, <strong>Veranstaltungen</strong> und andere) oder mit <strong>Vorlagen durchsuchen</strong> ein.",
+      "Drücken Sie auf eine Vorlage, um sie groß zu öffnen.",
+      "Drücken Sie <strong>Diese Vorlage verwenden</strong>. Zurück in der Kampagne drücken Sie <strong>Kampagne erstellen</strong> oder <strong>Editor öffnen</strong>."
+    ],
+    "after": [
+      "Die Vorlage wird zur E-Mail der Kampagne, mit den Farben, Schriften und Bildern, die Sie gewählt haben. Sie bringt auch einen Betreff und einen Vorschautext mit, die Sie auf der Kampagnenseite ändern; bei einem Entwurf füllt sie nur die aus, die Sie noch nicht geschrieben haben. Um vor dem Erstellen der Kampagne neu zu wählen, drücken Sie <strong>Andere Vorlage wählen</strong>."
+    ],
+    "figure": {
+      "alt": "Das Fenster Vorlagen mit Essen und Trinken in der Reihe der Branchen und vier Newsletter-Vorlagen mit Café-Bildern.",
+      "caption": "Wählen Sie eine Branche, und jede Vorlage wird mit ihren Bildern gezeigt."
+    }
+  },
+  "designPreview": {
+    "title": "Farben und Schriften wählen",
+    "text": [
+      "Eine geöffnete Vorlage zeigt ihre Schriftpaare in einer Reihe über der E-Mail und ihre Farbschemata als Spalte von Punkten rechts. Drücken Sie auf eines, um zu sehen, wie sich die E-Mail ändert. <strong>Bilder</strong> wechselt die Branche, und auf einem breiten Bildschirm zeigen <strong>Desktop</strong> und <strong>Smartphone</strong> die E-Mail in der jeweiligen Breite. <strong>Alle Vorlagen</strong> führt zurück zur Liste."
+    ],
+    "figure": {
+      "alt": "Eine groß geöffnete Newsletter-Vorlage mit vier Schriftpaaren darüber, sechs Farbpunkten am rechten Rand und einer Schaltfläche Diese Vorlage verwenden.",
+      "caption": "Schriftpaare über der E-Mail, Farbschemata rechts davon."
+    }
+  },
+  "brand": {
+    "title": "Ihre Marke",
+    "text": [
+      "Gehen Sie zu <strong>Newsletter</strong> › <strong>Einstellungen</strong> › <strong>Ihre Marke</strong>. Was Sie hier festlegen, übernimmt jede Vorlage, mit welcher Sie auch beginnen."
+    ],
+    "items": [
+      "<strong>Ihre Branche</strong>: Die Vorlagen werden mit den Bildern dieser Branche gezeigt, bis Sie eigene verwenden.",
+      "<strong>Ihre Seiten</strong>: Ihre Website, E-Mail-Adresse und Social-Media-Seiten. Die Symbole für soziale Netzwerke in jeder Vorlage führen hierher. Drücken Sie für jede <strong>Seite hinzufügen</strong>.",
+      "<strong>Ihre Bilder</strong>: Ihr eigenes Bild für jeden Platz, den eine Vorlage hat, etwa eine Hauptszene, ein Banner oder eine Person. Ein leerer Platz zeigt ein Bild aus Ihrer Branche. Ihre Bilder stammen aus dem Bilderordner; wählen Sie diesen Ordner daher zuerst unter <strong>Einstellungen</strong> › <strong>Bilder</strong>."
+    ],
+    "after": [
+      "Im Vorlagenspeicher führt <strong>Eigene Bilder und Links verwenden</strong> hierher."
+    ]
+  },
+  "campaign": {
+    "title": "Eine Kampagne schreiben und senden",
+    "steps": [
+      "Gehen Sie zu <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Kampagnen</strong> und drücken Sie <strong>Neue Kampagne</strong>.",
+      "Geben Sie ihr unter <strong>Name</strong> einen Namen für Ihr Team, wählen Sie unter <strong>Senden an</strong>, an wen sie geht, und wählen Sie unter <strong>Beginnen mit</strong> ein Design, ein Layout, eine Ihrer Vorlagen oder eine frühere Kampagne. Drücken Sie <strong>Kampagne erstellen</strong>.",
+      "Die Kampagnenseite listet unter <strong>Vor dem Senden prüfen</strong> auf, was noch fehlt. Wählen Sie die Adresse <strong>Von</strong> und schreiben Sie den <strong>Betreff</strong> und den <strong>Vorschautext</strong>.",
+      "Drücken Sie <strong>E-Mail schreiben</strong>. Der Editor öffnet sich.",
+      "Fügen Sie Blöcke aus der Liste links hinzu und legen Sie Schriften und Farben unter <strong>E-Mail-Stil</strong> fest. Es wird während des Arbeitens gespeichert. Drücken Sie <strong>Fertig</strong>, um zurückzukehren.",
+      "Drücken Sie <strong>Testversand an mein Postfach</strong> und lesen Sie die E-Mail so, wie ein Empfänger sie liest.",
+      "Drücken Sie <strong>Senden…</strong>. Nessie liest die Liste und zeigt Ihnen, wer ausgelassen wird und warum. Drücken Sie <strong>An … Personen senden</strong> oder wählen Sie <strong>Planen…</strong>, um eine Uhrzeit festzulegen."
+    ],
+    "after": [
+      "Im Editor öffnen Sie <strong>Assistent</strong> in der Titelleiste oder unter <strong>Weitere Seitenaktionen</strong>. Wählen Sie <strong>Newsletter-Designer</strong>: Bitten Sie ihn, die E-Mail zu schreiben, umzuordnen oder zu gestalten. Er kennt jeden Block, Sie können also um „ein Zitat eines zufriedenen Kunden unter dem Titelbild“ oder „drei Tarife nebeneinander, der mittlere hervorgehoben“ bitten. <strong>Hilfe</strong> gibt schriftliche Anleitung, und <strong>Assistent</strong> bietet allgemeine Hilfe zur Seite. Auf diesem Gerät merkt sich der Bereich auf allen Seiten, ob er geöffnet oder geschlossen ist und ob Hilfe oder Assistent gewählt wurde. Beim Verlassen des Designers erscheint der allgemeine Assistent. Unterhaltung und Nachrichtenentwurf bleiben erhalten.",
+      "E-Mails gehen etwa zwanzig pro Minute hinaus. Eine gesendete E-Mail lässt sich nicht zurückholen, und eine gesendete Kampagne lässt sich nicht bearbeiten; verwenden Sie <strong>Duplizieren</strong>, um daraus eine neue zu beginnen."
+    ],
+    "figure": {
+      "alt": "Der Newsletter-Editor mit einer leeren E-Mail, den Blöcken in Gruppen links und den Einstellungen für den E-Mail-Stil rechts.",
+      "caption": "Der Editor: Blöcke in Gruppen links, die E-Mail in der Mitte, ihr Stil rechts."
+    }
+  },
+  "blocks": {
+    "title": "Die Blöcke",
+    "text": [
+      "Der Editor hat 31 Blöcke in sechs Gruppen. Ziehen Sie einen in die E-Mail oder drücken Sie darauf, um ihn nach dem gewählten Block einzufügen. Wählen Sie einen Block in der E-Mail, um seinen Text und seine Einstellungen zu ändern."
+    ],
+    "terms": [
+      {
+        "term": "Schreiben",
+        "meaning": "<strong>Überschrift</strong> für einen Titel oder einen Abschnittsnamen, <strong>Text</strong> für einen Absatz, <strong>Bild</strong>, <strong>Schaltfläche</strong> für einen auffälligen Link, <strong>Team-Logo</strong> für das Bild Ihres Teams und <strong>Soziale Netzwerke</strong>, die zu Ihren Seiten führen."
+      },
+      {
+        "term": "Anordnen",
+        "meaning": "<strong>Band</strong>, ein Farbstreifen quer durch die E-Mail, der Blöcke enthält; <strong>Karte</strong>, ein Kasten in eigener Farbe, der Blöcke enthält; <strong>Spalten</strong>, bis zu vier Blöcke nebeneinander; <strong>Trennlinie</strong>, eine dünne Linie; und <strong>Abstand</strong>."
+      },
+      {
+        "term": "Zeigen",
+        "meaning": "<strong>Titelbild</strong>, ein Bild mit einer Schlagzeile und einer Schaltfläche darüber; <strong>Galerie</strong> für mehrere Bilder zusammen; <strong>Video</strong>, ein Standbild aus einem Film mit Wiedergabetaste; <strong>Merkmal</strong>, ein Symbol, ein Titel und eine Zeile zu einer Sache; und <strong>Etikett</strong>, ein kleines Etikett wie Neu oder Sale."
+      },
+      {
+        "term": "Menschen und Belege",
+        "meaning": "<strong>Zitat</strong>, was jemand gesagt hat und wer es gesagt hat; <strong>Person</strong>, ein Porträt mit Name und Rolle; <strong>Bewertung</strong>, Sterne von fünf; und <strong>Zahl</strong>, eine wichtige Zahl und was sie zählt."
+      },
+      {
+        "term": "Listen und Angaben",
+        "meaning": "<strong>Schritte</strong> für Dinge in Reihenfolge, <strong>Tabelle</strong> für Zeilen aus Namen und Werten wie Preisen, <strong>Fragen</strong> mit ihren Antworten, <strong>Datum</strong> als Kalenderblatt neben dem, was stattfindet, <strong>Fortschritt</strong> dafür, wie weit etwas ist, und <strong>Links</strong>, eine Reihe von Links wie die Seiten Ihrer Website."
+      },
+      {
+        "term": "Shop",
+        "meaning": "<strong>Produkt</strong>, eine Ware mit Preis und Schaltfläche; <strong>Produkte</strong>, ein Raster davon; <strong>Preis</strong>, was es kostet und was es vorher kostete; <strong>Tarife</strong> nebeneinander zur Auswahl; und <strong>Gutschein</strong>, ein Code für die Kasse."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Einstellungen, nach denen man sucht",
+    "items": [
+      "<strong>Titelbild</strong>: <strong>Lage des Textes</strong> setzt die Schlagzeile oben, in die Mitte oder unten ins Bild, und <strong>Schleier</strong> dunkelt das Bild hinter dem Text ab oder hellt es auf.",
+      "<strong>Spalten</strong>: <strong>Breiten</strong> legt zwei, drei oder vier Spalten fest. <strong>Auf dem Smartphone</strong> bestimmt, ob sie untereinander stehen, nebeneinander bleiben oder zu zweit nebeneinander stehen.",
+      "<strong>E-Mail-Stil</strong> › <strong>Schrift der Überschriften</strong> gibt Überschriften eine eigene Schrift; <strong>Wie der Text</strong> behält eine einzige Schrift.",
+      "<strong>E-Mail-Stil</strong> › <strong>Ecken der Schaltflächen</strong>: <strong>Eckig</strong>, <strong>Abgerundet</strong> oder <strong>Pille</strong>, für jede Schaltfläche in der E-Mail.",
+      "<strong>E-Mail-Stil</strong> › <strong>Farbe der E-Mail</strong> ist die E-Mail selbst; <strong>Hintergrund</strong> ist der Raum um sie herum."
+    ]
+  },
+  "pictures": {
+    "title": "Bilder",
+    "text": [
+      "Drücken Sie bei jedem Block mit Bild auf <strong>Bild wählen</strong>. <strong>Ihre Bilder</strong> zeigt den Bilderordner des Teams, in dem <strong>Hochladen</strong> ein neues hinzufügt. <strong>Bilder von Nessie</strong> sind Archivbilder, die Sie verwenden dürfen, gruppiert nach <strong>Branche</strong>."
+    ]
+  },
+  "resume": {
+    "title": "Pausierte Kampagne fortsetzen",
+    "steps": [
+      "Öffnen Sie die Kampagne unter <strong>Newsletter</strong> › <strong>Kampagnen</strong>. Wenn Ihr Anbieter eine Pause angefordert hat, zeigt der Bericht, wann Nessie es erneut versucht. Muss das Postfach erneut verbunden werden, prüfen Sie es unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong>.",
+      "Wenn im Bericht steht, dass die ursprüngliche Sendeberechtigung nicht mehr verfügbar ist, wählen Sie <strong>Fortsetzen</strong>. Sie benötigen Zugriff auf die übrigen Empfänger und die Berechtigung, vom ursprünglichen Postfach aus zu senden.",
+      "Prüfen Sie unter <strong>Senden fortsetzen</strong> die E-Mail, den Absender und die verbleibende Empfängerzahl. Wählen Sie dann <strong>Bestätigen und fortsetzen</strong>. Läuft die Prüfung ab, bestätigen Sie erneut. Schlägt die Zugriffsprüfung fehl, melden Sie sich bei Bedarf erneut an, prüfen Sie Ihren Zugriff auf die Liste und das Postfach und versuchen Sie es erneut."
+    ],
+    "after": [
+      "Die Kampagne wird mit derselben E-Mail fortgesetzt. Bereits gesendete E-Mails und E-Mails mit unbekanntem Zustellstatus werden beim erneuten Versuch ausgeschlossen."
+    ]
+  },
+  "report": {
+    "title": "Sehen, wie eine Kampagne gelaufen ist",
+    "text": [
+      "Öffnen Sie eine gesendete Kampagne. <strong>Übersicht</strong> zeigt, wie viele sie geöffnet, angeklickt, abbestellt und zurückgewiesen haben, jeweils im Vergleich zu Ihrem Durchschnitt, die ersten 24 Stunden, welche Links angeklickt wurden und warum Menschen gegangen sind. <strong>Empfänger</strong> listet jede Person und ihre Aktionen auf, und <strong>Anzeigen</strong> engt das ein, etwa auf alle, die nicht geöffnet haben.",
+      "<strong>Erneut senden…</strong> schickt die Kampagne noch einmal an Personen, die seither der Liste beigetreten sind, oder an Personen, die sie nicht geöffnet haben. <strong>Newsletter</strong> › <strong>Leistung</strong> vergleicht alle Ihre Kampagnen über einen Zeitraum Ihrer Wahl."
+    ],
+    "figure": {
+      "alt": "Der Bericht einer gesendeten Kampagne mit Kacheln für geöffnet, angeklickt, abbestellt und zurückgewiesen sowie einem Diagramm der ersten 24 Stunden.",
+      "caption": "Der Bericht vergleicht jede Kampagne mit Ihrem Durchschnitt."
+    }
+  },
+  "followUp": {
+    "title": "Einen Agenten nachfassen lassen",
+    "text": [
+      "Bei einer Kampagne nennt <strong>Wer fasst nach</strong> einen Agenten oder <strong>Niemand</strong>. Der Agent erfährt, wer geöffnet, angeklickt oder sich abgemeldet hat, jeweils in einer Charge, und kann ihnen schreiben. Alles, was er senden möchte, wartet auf die Freigabe einer Person. Legen Sie einen Standard für jeden Newsletter oder einen pro Liste unter <strong>Einstellungen</strong> › <strong>Wer fasst nach</strong> fest."
+    ]
+  },
+  "signup": {
+    "title": "Anmeldungen auf Ihrer Website sammeln",
+    "steps": [
+      "Gehen Sie zu <strong>Newsletter</strong> › <strong>Anmeldeformulare</strong> und drücken Sie <strong>Neues Anmeldeformular</strong>.",
+      "Wählen Sie unter <strong>Personen treten bei</strong> die Liste, der die Menschen beitreten – oder lassen Sie das Formular eine eigene neue Liste anlegen – und die <strong>Sprache</strong>. Drücken Sie <strong>Formular erstellen</strong>.",
+      "Schreiben Sie auf dem Tab <strong>Formular</strong>, was das Formular sagt, fügen Sie gegebenenfalls ein Feld für Vor- oder Nachnamen hinzu, wählen Sie ein <strong>Aussehen</strong> und das Postfach, von dem die Bestätigungs-E-Mail kommt.",
+      "Drücken Sie unter <strong>Auf Ihre Website übernehmen</strong> auf <strong>Code kopieren</strong> und fügen Sie ihn in Ihre Website ein, oder teilen Sie den <strong>Link zum Formular</strong>, den Nessie hostet."
+    ],
+    "after": [
+      "Jede Anmeldung wird per E-Mail bestätigt, bevor sie zählt, sodass niemand von jemand anderem eingetragen werden kann, der Ihre Adresse tippt. Der Tab <strong>Anmeldungen</strong> zeigt jede einzeln, kennzeichnet Wegwerfadressen oder verdächtige und kann die Bestätigung erneut senden."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Benachrichtigungen über neue Abonnenten erhalten",
+    "steps": [
+      "Öffnen Sie <strong>Kunden</strong> › <strong>Newsletter</strong> › <strong>Einstellungen</strong> und suchen Sie nach <strong>Benachrichtigungen über neue Abonnenten</strong>.",
+      "Wählen Sie unter <strong>Wie möchten Sie benachrichtigt werden?</strong> <strong>Nachricht in Nessie</strong>, <strong>E-Mail</strong> oder <strong>Keine Benachrichtigung</strong>. Diese Einstellung gilt für das ausgewählte Team. Benachrichtigungen zählen Personen erst, nachdem sie ihre Adresse bestätigt haben.",
+      "Wählen Sie unter <strong>Wie oft?</strong>, ob Sie einzelne Benachrichtigungen oder eine Zusammenfassung erhalten möchten. Für Nachrichten in Nessie wählen Sie unter <strong>Nachricht von</strong> Ihren persönlichen Assistant oder einen anderen Agent, mit dem Sie in diesem Team chatten können."
+    ],
+    "after": [
+      "Wird der ausgewählte Agent nicht mehr angeboten, wählen Sie einen verfügbaren Agent, um Nachrichten wieder aufzunehmen. E-Mail-Benachrichtigungen warten auf ein verbundenes Team-Postfach und werden automatisch fortgesetzt, sobald eines verfügbar ist."
+    ]
+  },
+  "contact": {
+    "title": "Nachrichten über ein Kontaktformular annehmen",
+    "steps": [
+      "Gehen Sie zu <strong>Kontakte</strong> › <strong>Kontaktformulare</strong> und drücken Sie <strong>Neues Kontaktformular</strong>.",
+      "Wählen Sie die Liste, der die Menschen beitreten, und die <strong>Sprache</strong>, dann drücken Sie <strong>Formular erstellen</strong>.",
+      "Legen Sie auf dem Tab <strong>Formular</strong> die <strong>Felder</strong> fest – E-Mail, Name, Telefon, Nachricht, Auswahlen, Kontrollkästchen – und wählen Sie unter <strong>Dieses Postfach benachrichtigen</strong>, wer für jede Nachricht eine E-Mail erhält.",
+      "Kopieren Sie den Code unter <strong>Auf Ihre Website übernehmen</strong> oder teilen Sie den Link."
+    ],
+    "after": [
+      "Jede Nachricht wird auf dem Tab <strong>Nachrichten</strong> aufbewahrt, und die Person wird einem Datensatz in Ihrem CRM zugeordnet oder als neuer angelegt. Das Kontrollkästchen für Marketing ist nie Pflicht. Wer es ankreuzt, erhält eine Bestätigungs-E-Mail, und Kampagnen erreichen ihn erst, nachdem er bestätigt hat."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Entwurf",
+        "meaning": "Eine Kampagne, die gerade geschrieben wird. Sie speichert sich selbst, und nichts wird gesendet."
+      },
+      {
+        "term": "Geplant",
+        "meaning": "Sie geht zur angezeigten Zeit hinaus. <strong>Planung aufheben</strong> macht sie wieder zu einem Entwurf."
+      },
+      {
+        "term": "Wird gesendet",
+        "meaning": "Sie geht hinaus, mit der bisherigen Anzahl an Versendeten."
+      },
+      {
+        "term": "Pausiert",
+        "meaning": "Im Bericht stehen der Grund und entweder ein Zeitpunkt für den erneuten Versuch oder die erforderliche Aktion."
+      },
+      {
+        "term": "Ausgelassen",
+        "meaning": "Auf der Liste, aber nicht gesendet: abbestellt, Marketing abgelehnt, früher zurückgewiesen, keine Adresse oder eine doppelte Adresse."
+      },
+      {
+        "term": "Nimmt Anmeldungen an",
+        "meaning": "Das Anmeldeformular funktioniert. Es hört auf, wenn ihm für die Bestätigung keine Liste oder kein Postfach zur Verfügung steht."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Jede E-Mail trägt eine Fußzeile mit einem Abmeldelink für die Liste und für jeden Newsletter Ihres Teams. Die Abmeldung wirkt sofort.",
+      "Die E-Mail wird in der Sprache gesendet, in der Sie sie schreiben. Nur die Fußzeile folgt der Sprache, die für den Absender eingestellt ist.",
+      "Jede Person im Team kann an die Listen des Teams schreiben und sie versenden, von einem Postfach aus, von dem sie senden darf.",
+      "Ihre eigenen Bilder stammen aus einem Ordner unter Dokumente, den Sie unter <strong>Einstellungen</strong> › <strong>Bilder</strong> wählen. Die Archivbilder von Nessie brauchen keinen Ordner.",
+      "Schaltflächen, Links, die Fußzeile und Text auf einem farbigen Band oder einer Karte erhalten eine Farbe, die sich vom Hintergrund gut lesen lässt, solange Sie nicht selbst eine Farbe wählen.",
+      "Um Bots von Ihren Formularen fernzuhalten, fügen Sie unter <strong>Einstellungen</strong> › <strong>Spamschutz</strong> Cloudflare Turnstile oder hCaptcha hinzu."
+    ]
+  }
+}

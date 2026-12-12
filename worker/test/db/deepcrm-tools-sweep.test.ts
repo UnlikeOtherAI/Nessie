@@ -73,6 +73,7 @@ const sweep = async (
     const signer = recordingIdentity(input.refuse ? { refuse: input.refuse } : {})
     const result = await runDeepCrmToolsSweep({
       prisma: seed.prisma, pool, connection: { identity: signer.identity, mcpUrl: MCP_URL },
+      humanAuthorityAdmission: seed.authority.admission,
       probe: input.probe, now: () => input.at,
       ...(input.defaultNotifier ? { realtime: recordingRealtime } : { notify: recordingNotifier }),
     })
@@ -109,7 +110,8 @@ runDatabaseTest('an unchanged etag moves the timestamps and nothing else; a team
     assert.deepEqual(unchanged.calls, [{ knownEtag: 'build-1' }])
     const listed = signer.calls.find((call) => call.kind === 'list')?.call
     assert.equal(listed?.actor, 'human', 'the sweep signs as the sync identity, a person with no agent')
-    assert.deepEqual(listed?.identity, { subject: `uoa-${seed.personId}`, tokenVersion: 3 })
+    assert.deepEqual(listed?.identity, seed.authority.identity(seed.adminId),
+      'the exact original setup proof survives through provider signing')
     const state = await stateOf(seed)
     assert.equal(state.lastAttemptAt, later(7).toISOString())
     assert.equal(state.lastSyncedAt, later(7).toISOString())
@@ -202,13 +204,13 @@ runDatabaseTest('UOA refusing the sync identity needs reauthorization once, and 
   }
 })
 
-runDatabaseTest('the worker\'s notifier rings each owner once per build and per revision, and redraws open pages', async () => {
+runDatabaseTest('the worker\'s notifier rings each owner and admin once per build and per revision, and redraws open pages', async () => {
   const seed = await seedDeepCrmTeam({ now: SEEDED_AT })
   try {
     const alertsFor = () => seed.prisma.userAlert.findMany({
       where: { organizationId: seed.organizationId },
       select: { eventKey: true, kind: true, userId: true, productTeamEnablementId: true },
-      orderBy: { eventKey: 'asc' },
+      orderBy: [{ eventKey: 'asc' }, { userId: 'asc' }],
     })
     const enablement = await seed.prisma.productTeamEnablement.findUniqueOrThrow({
       where: { organizationId_teamId_productSlug: {
@@ -224,14 +226,12 @@ runDatabaseTest('the worker\'s notifier rings each owner once per build and per 
     // The same build read again after the interval: nothing new to say.
     await sweep(seed, { at: later(14), probe: probeAnswering({ descriptors: next, etag: 'build-2', guides: [] }).probe,
       defaultNotifier: true })
-    assert.deepEqual(await alertsFor(), [{
+    assert.deepEqual(await alertsFor(), [seed.ownerId, seed.adminId].sort().map((userId) => ({
       eventKey: `deep-crm-tools-changed:${seed.teamId}:build-2`,
-      kind: 'deep_crm_tools_changed',
-      userId: seed.ownerId,
-      productTeamEnablementId: enablement.id,
-    }], 'one row, for the one owner, for the one build')
+      kind: 'deep_crm_tools_changed', userId, productTeamEnablementId: enablement.id,
+    })), 'one row for each owner/admin and build')
     assert.deepEqual(refreshes(), [{
-      scopes: [{ kind: 'organization', organizationId: seed.organizationId }],
+      scopes: [{ kind: 'team', organizationId: seed.organizationId, teamId: seed.teamId }],
       event: 'integration.product.updated',
       data: { productSlug: 'deep-crm', teamId: seed.teamId },
     }], 'the re-projection redraws open pages; the unchanged tick does not')
@@ -243,8 +243,10 @@ runDatabaseTest('the worker\'s notifier rings each owner once per build and per 
       refuse, defaultNotifier: true })
     const alerts = await alertsFor()
     assert.deepEqual(alerts.map((alert) => [alert.kind, alert.eventKey, alert.userId]), [
-      ['deep_crm_sync_health', `deep-crm-sync:${seed.teamId}:1`, seed.ownerId],
-      ['deep_crm_tools_changed', `deep-crm-tools-changed:${seed.teamId}:build-2`, seed.ownerId],
+      ...[seed.ownerId, seed.adminId].sort().map((userId) => ['deep_crm_sync_health', `deep-crm-sync:${seed.teamId}:1`, userId]),
+      ...[seed.ownerId, seed.adminId].sort().map((userId) => [
+        'deep_crm_tools_changed', `deep-crm-tools-changed:${seed.teamId}:build-2`, userId,
+      ]),
     ])
     assert.equal(refreshes().length, 2)
   } finally {
@@ -287,4 +289,51 @@ runDatabaseTest('a Nessie without a DeepCRM caller does not sweep', async () => 
     await pool.end()
     await seed.cleanup()
   }
+})
+
+
+runDatabaseTest('saved sync refuses missing originals, demotion and revoked originals despite a healthy later login', async () => {
+  for (const failure of ['legacy', 'demoted', 'revoked'] as const) {
+    const seed = await seedDeepCrmTeam({ now: SEEDED_AT })
+    try {
+      const before = await stateOf(seed)
+      if (failure === 'legacy') {
+        const row = await seed.prisma.productTeamEnablement.findUniqueOrThrow({ where: {
+          organizationId_teamId_productSlug: { organizationId: seed.organizationId,
+            teamId: seed.teamId, productSlug: 'deep-crm' },
+        } })
+        const state = DeepCrmSyncStateSchema.parse(row.metadata)
+        delete state.sync.identity.authorizerOrigin
+        await seed.prisma.productTeamEnablement.update({ where: { id: row.id }, data: { metadata: state } })
+      } else if (failure === 'demoted') seed.authority.setRole(seed.adminId, 'member')
+      else {
+        const original = seed.authority.identity(seed.adminId)
+        await seed.prisma.uoaAssuranceCredential.update({ where: { id: original.assuranceCredentialId },
+          data: { revokedAt: new Date() } })
+        await seed.authority.issueSuccessor(seed.adminId, original.tokenVersion + 1)
+      }
+      const probe = probeAnswering({ descriptors: TOOLS, etag: 'unapproved-new-build', guides: [] })
+      const result = await sweep(seed, { at: later(7), probe: probe.probe })
+      assert.equal(result.outcome?.outcome, 'needs_reauthorization', failure)
+      assert.equal(probe.calls.length, 0, 'no provider request may borrow a later source')
+      assert.equal((await stateOf(seed)).toolListEtag, before.toolListEtag)
+      assert.equal(await seed.prisma.organizationMember.count({ where: { organizationId: seed.organizationId } }), 0)
+      assert.equal(await seed.prisma.teamMember.count({ where: { teamId: seed.teamId } }), 0)
+    } finally { await seed.cleanup() }
+  }
+})
+
+runDatabaseTest('saved sync authority outage leaves its original retryable without changing the tool projection', async () => {
+  const seed = await seedDeepCrmTeam({ now: SEEDED_AT })
+  try {
+    const before = await stateOf(seed)
+    seed.authority.setUnavailable(true)
+    const probe = probeAnswering({ descriptors: TOOLS, etag: 'new-build', guides: [] })
+    assert.equal((await sweep(seed, { at: later(7), probe: probe.probe })).outcome?.outcome, 'unavailable')
+    assert.equal(probe.calls.length, 0)
+    assert.deepEqual((await stateOf(seed)).identity, before.identity)
+    assert.equal((await stateOf(seed)).toolListEtag, before.toolListEtag)
+    seed.authority.setUnavailable(false)
+    assert.equal((await sweep(seed, { at: later(14), probe: probe.probe })).outcome?.outcome, 'synced')
+  } finally { await seed.cleanup() }
 })

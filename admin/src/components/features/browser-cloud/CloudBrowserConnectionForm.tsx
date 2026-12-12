@@ -1,42 +1,35 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { CloudBrowserScope } from '../../../lib/api-client'
-import { SectionLabel } from '../../primitives/SectionLabel'
 import { FormError, FormSuccess } from '../../shared/FormActions'
+import { FormField } from '../../shared/FormField'
+import { Input } from '../../shared/FormControls'
 import { useConnectCloudBrowser } from '../../../facades/browser-cloud/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 type CloudBrowserConnectionFormProps = {
-  scope: CloudBrowserScope
-  /** Required at team scope: which team the account belongs to. */
-  teamId?: string | null
   /** Shown above the fields; each scope explains itself differently. */
   blurb: string
   connected: boolean
+  initialProjectId?: string
   reconnect?: boolean
   onDone?: () => void
 }
 
-/**
- * The one connect form, used by both scopes.
- *
- * The scope is a prop rather than a control: which account a key belongs to is
- * decided by the surface that accepted it — the owner-only organisation or
- * team settings, or a person's own account settings — because Browserbase
- * authenticates by API key alone and nothing about a key says whose it is.
- */
+/** The instance superuser's encrypted provider credential form. */
 export const CloudBrowserConnectionForm = ({
-  scope,
-  teamId = null,
   blurb,
   connected,
+  initialProjectId = '',
   reconnect = false,
   onDone,
 }: CloudBrowserConnectionFormProps) => {
   const { t } = useTranslation('browserCloud')
+  const { t: commonText } = useTranslation('common')
   const connect = useConnectCloudBrowser()
   const [apiKey, setApiKey] = useState('')
+  const [projectId, setProjectId] = useState(initialProjectId)
+  const [keyError, setKeyError] = useState<string | undefined>()
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
@@ -44,11 +37,14 @@ export const CloudBrowserConnectionForm = ({
     event.preventDefault()
     setError(null)
     setNotice(null)
+    setKeyError(apiKey.trim() ? undefined : commonText('required'))
+    if (!apiKey.trim()) return
+    if (!projectId.trim()) { setError(commonText('required')); return }
     connect.mutate(
       {
         apiKey: apiKey.trim(),
-        scope,
-        ...(teamId ? { teamId } : {}),
+        scope: 'platform',
+        projectId: projectId.trim(),
       },
       {
         onError: (cause: unknown) => setError(formErrorMessage(cause, t('connection.keyFailed'))),
@@ -62,27 +58,27 @@ export const CloudBrowserConnectionForm = ({
   }
 
   return (
-    <form className="mt-4 grid gap-3" onSubmit={submit}>
+    <form className="mt-4 grid gap-3" noValidate onSubmit={submit}>
       <p className="text-sm text-[color:var(--tx2)]">{blurb}</p>
-      <label className="grid gap-1">
-        <SectionLabel as="span" size="xs">{t('connection.apiKey')}</SectionLabel>
-        <input
+      <FormField error={keyError} id="cloud-browser-api-key-platform" label={t('connection.apiKey')} required>
+        <Input
           autoComplete="off"
-          className="admin-input"
-          onChange={(event) => setApiKey(event.target.value)}
+          onChange={(event) => { setApiKey(event.target.value); setKeyError(undefined) }}
           placeholder={connected ? t('connection.replaceKeyPlaceholder') : reconnect ? t('connection.reconnectPlaceholder') : t('connection.keyPrefix')}
-          required
           type="password"
           value={apiKey}
         />
-      </label>
+      </FormField>
+      <FormField id="cloud-browser-project-id" label={t('platform.projectId')} required>
+        <Input value={projectId} onChange={(event) => setProjectId(event.target.value)} autoComplete="off" />
+      </FormField>
       <p className="text-xs text-[color:var(--tx3)]">
         {t('connection.storedKeyHelp')}
       </p>
       <div className="flex items-center gap-3">
         <button
           className="admin-button admin-button-primary admin-button-compact"
-          disabled={connect.isPending || apiKey.trim() === ''}
+          disabled={connect.isPending}
           type="submit"
         >
           {connect.isPending
@@ -90,7 +86,7 @@ export const CloudBrowserConnectionForm = ({
             : t(connected ? 'connection.replace' : reconnect ? 'connection.reconnect' : 'connection.connect')}
         </button>
         <span className="text-xs text-[color:var(--tx3)]">
-          {t('connection.verifyHelp')}
+          {t('platform.verifyHelp')}
         </span>
       </div>
       <FormError>{error}</FormError>

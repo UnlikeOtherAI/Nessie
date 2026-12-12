@@ -259,18 +259,18 @@ runDatabaseTest('an owner never sees or manages somebody else’s personal mailb
     const shared = await connect(prisma, { ...seeded, label: 'Support' })
 
     const asOwner = await listMailboxConnectionsForUser(prisma, {
-      actor: { role: 'owner', userId: seeded.personId },
+      actor: { role: 'owner', teamId: seeded.teamId, userId: seeded.personId },
       organizationId: seeded.organizationId,
     })
     assert.deepEqual(
       asOwner.map((row) => row.id),
       [shared.id],
-      'org-wide reach covers shared mailboxes, never a colleague’s own',
+      'an owner reaches the team’s shared mailboxes, never a colleague’s own',
     )
 
     await assert.rejects(
       loadManageableMailboxConnection(prisma, {
-        actor: { role: 'owner', userId: seeded.personId },
+        actor: { role: 'owner', teamId: seeded.teamId, userId: seeded.personId },
         connectionId: personal.id,
         organizationId: seeded.organizationId,
       }),
@@ -279,7 +279,7 @@ runDatabaseTest('an owner never sees or manages somebody else’s personal mailb
     )
 
     const asOwnerOfIt = await loadManageableMailboxConnection(prisma, {
-      actor: { role: 'member', userId: seeded.otherPersonId },
+      actor: { role: 'member', teamId: seeded.teamId, userId: seeded.otherPersonId },
       connectionId: personal.id,
       organizationId: seeded.organizationId,
     })
@@ -287,7 +287,7 @@ runDatabaseTest('an owner never sees or manages somebody else’s personal mailb
 
     await assert.rejects(
       loadManageableMailboxConnection(prisma, {
-        actor: { role: 'member', userId: seeded.personId },
+        actor: { role: 'member', teamId: seeded.teamId, userId: seeded.personId },
         connectionId: shared.id,
         organizationId: seeded.organizationId,
       }),
@@ -308,7 +308,7 @@ runDatabaseTest('a member sees a shared mailbox only for a team they belong to',
     const shared = await connect(prisma, { ...seeded, label: 'Support' })
 
     const before = await listMailboxConnectionsForUser(prisma, {
-      actor: { role: 'member', userId: seeded.personId },
+      actor: { role: 'member', teamId: seeded.teamId, userId: seeded.personId },
       organizationId: seeded.organizationId,
     })
     assert.deepEqual(before, [], 'a team mailbox is not team-wide')
@@ -317,7 +317,7 @@ runDatabaseTest('a member sees a shared mailbox only for a team they belong to',
       data: { teamId: seeded.teamId, userId: seeded.personId },
     })
     const after = await listMailboxConnectionsForUser(prisma, {
-      actor: { role: 'member', userId: seeded.personId },
+      actor: { role: 'member', teamId: seeded.teamId, userId: seeded.personId },
       organizationId: seeded.organizationId,
     })
     assert.deepEqual(after.map((row) => row.id), [shared.id])
@@ -325,6 +325,46 @@ runDatabaseTest('a member sees a shared mailbox only for a team they belong to',
       Object.prototype.hasOwnProperty.call(after[0] ?? {}, 'password'),
       false,
       'nothing on the presented shape carries a credential',
+    )
+  } finally {
+    await cleanup(prisma, seeded.organizationId)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('another team’s shared mailbox is missing, for an owner too', async () => {
+  const prisma = new PrismaClient()
+  const seeded = await seed(prisma)
+  try {
+    const project = await prisma.project.create({
+      data: { name: 'q', organizationId: seeded.organizationId },
+    })
+    const otherTeam = await prisma.team.create({ data: { name: 'u', projectId: project.id } })
+    const ours = await connect(prisma, { ...seeded, label: 'Ours' })
+    const theirs = await connect(prisma, { ...seeded, label: 'Theirs', teamId: otherTeam.id })
+    await prisma.teamMember.createMany({
+      data: [
+        { teamId: seeded.teamId, userId: seeded.personId },
+        { teamId: otherTeam.id, userId: seeded.personId },
+      ],
+    })
+
+    for (const role of ['owner', 'member']) {
+      const listed = await listMailboxConnectionsForUser(prisma, {
+        actor: { role, teamId: seeded.teamId, userId: seeded.personId },
+        organizationId: seeded.organizationId,
+      })
+      assert.deepEqual(listed.map((row) => row.id), [ours.id], `${role}: only the selected team`)
+    }
+    await assert.rejects(
+      loadManageableMailboxConnection(prisma, {
+        actor: { role: 'owner', teamId: seeded.teamId, userId: seeded.personId },
+        connectionId: theirs.id,
+        organizationId: seeded.organizationId,
+      }),
+      (error: unknown) =>
+        error instanceof MailboxConnectionError && error.refusal === 'connection_not_found',
+      'a sibling team’s mailbox answers exactly as a missing one',
     )
   } finally {
     await cleanup(prisma, seeded.organizationId)

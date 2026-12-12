@@ -83,6 +83,10 @@ export const sweepInboundRetention = async (
   let deleted = 0
   for (const message of stale) {
     if (!message.s3ObjectKey) continue
+    const younger = await deps.prisma.emailMessage.count({ where: {
+      s3ObjectKey: message.s3ObjectKey, createdAt: { gte: cutoff },
+    } })
+    if (younger) continue
     try {
       await deps.transport.deleteInboundObject(message.s3ObjectKey)
     } catch (error) {
@@ -96,9 +100,9 @@ export const sweepInboundRetention = async (
     }
     // Clearing the key is what marks the object reclaimed, so the sweep is
     // idempotent and never re-walks the same rows forever.
-    await deps.prisma.emailMessage.update({
+    await deps.prisma.emailMessage.updateMany({
       data: { s3ObjectKey: null },
-      where: { id: message.id },
+      where: { s3ObjectKey: message.s3ObjectKey, createdAt: { lt: cutoff } },
     })
     deleted += 1
   }

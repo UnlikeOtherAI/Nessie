@@ -1,0 +1,251 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": "Dev näitab sinu meeskonna tarkvaraarendust ühes kohas: milliseid pileteid agendid arendavad, millised vajavad sind, mida iga kodeerimisseanss tegi ja millised masinad saavad veel tööd võtta. Sina otsustad, kus pilet võib töötada, millal iga masin on saadaval ja mitu seanssi see korraga võtab, ning võid igal ajal kogu töö masinas peatada."
+  },
+  "where": {
+    "title": "Kust selle leiad",
+    "items": [
+      "Ava põhikülgribal <strong>Dev</strong>, jaotise <strong>Projects</strong> (Projektid) all. See avaneb lehel <strong>Work</strong> (Töö).",
+      "Devi menüüs on kolm lehte, <strong>Work</strong>, <strong>Machines</strong> (Masinad) ja <strong>Failing CI</strong> (Ebaõnnestuv CI), seejärel <strong>Needs you</strong> (Vajab sind) ja <strong>Tickets in progress</strong> (Töös olevad piletid), igal piletil oma rida. Nende järel on sinu arvutite kodeerimisseansid.",
+      "Telefonis avaneb Dev menüüga. Vali sealt <strong>Work</strong> või pilet.",
+      "Masina leht avaneb selle realt lehel <strong>Machines</strong>. Sellel on vahekaardid <strong>Monitor</strong> (Seire), <strong>Computer sessions</strong> (Arvutiseansid) ja <strong>Availability</strong> (Saadavus) ning üleval <strong>Pause all work</strong> (Peata kogu töö)."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Vähemalt ühes arvutis töötab <strong>Nessie Computer</strong> ja see on sinu meeskonnaga ühendatud. <setup>Seadistamisjuhend</setup> juhendab. Seni näitavad Work ja Machines, kuidas arvuti ühendada.",
+      "Mõni agent töötab piletitega, näiteks pileti töövooga CTO agent. <development>Arendus</development> selgitab, kuidas selline seadistada.",
+      "Et agendid töötaksid T3 Code'i kaudu, ühendab iga arendaja oma T3 Code'i. Vt allpool <connect>Ühenda T3 Code</connect>."
+    ]
+  },
+  "t3": {
+    "title": "Mis on T3 Code",
+    "intro": "T3 Code on avatud lähtekoodiga rakendus, mis käitab kodeerimisagente, näiteks Claude Code'i ja Codexit, arendaja enda masinas. Iga töö jookseb lõimena: vestlusena kodeerimisagendiga ühes projektikaustas. T3 Code'il on töölaua-, veebi- ja telefonirakendus, nii et arendaja saab oma lõimi jälgida ja neile vastata kus tahes.",
+    "items": [
+      "<strong>Iga arendaja paigaldab selle ja logib sisse ise.</strong> Nessie ei paigalda T3 Code'i, ei sisalda sellest midagi ega asenda seda.",
+      "<strong>Nessie ühendub sellega väljastpoolt, rakendusena</strong>, ja ainult siis, kui arendaja seda soovib. Arendaja kinnitab ühenduse T3 Code'is ja saab selle seal tühistada.",
+      "<strong>Lõim, mille Nessie pileti jaoks alustab, on tavaline T3 Code'i lõim.</strong> See kuvatakse T3 Code'i enda rakendustes arendaja teiste lõimede kõrval.",
+      "<strong>Lõimedele vastad ja neid juhid T3 Code'is.</strong> Dev näitab ainult lugemiseks, mida lõim tegi, ja avab selle T3 Code'is nupuga <strong>Open in T3 Code</strong> (Ava T3 Code'is).",
+      "<strong>Nessie loeb ainult lõimi, mida ta ise piletite jaoks alustas.</strong> Arendaja teisi T3 Code'i lõimi Nessie kunagi ei loetle ega loe."
+    ],
+    "native": "Kodeerimisseansid, mida Nessie Computer ise käitab, töötavad nagu enne: need on samades loendites ja omanik vastab neile seansi lehel Devis."
+  },
+  "work": {
+    "title": "Vaata, milliseid pileteid arendatakse",
+    "intro": "<strong>Work</strong> loetleb piletid, mida agendid arendavad; sind vajavad on esimesed.",
+    "steps": [
+      "Ava <strong>Dev → Work</strong>. Valitud on <strong>In progress</strong> (Töös). Vali <strong>Done</strong> (Valmis), et näha pileteid, mille arendus on lõppenud.",
+      "Loe iga rida: pileti võti, projekt ja pealkiri; selle <strong>Stage</strong> (Etapp) ja selle all, miks see seal on; kes on <strong>Working on it</strong> (Töötavad selle kallal), koos seansside arvu ja masinaga; ning selle <strong>Pull request</strong> (Pull request) koos kontrollide olekuga.",
+      "Vaata menüüs jaotist <strong>Needs you</strong> või loendis etappi <strong>Needs you</strong>. Need piletid ootavad vastust, mille saad anda ainult sina.",
+      "Ava rida, et näha selle pileti arendust."
+    ],
+    "allSessions": "Loendi all näitab <strong>All coding sessions</strong> (Kõik kodeerimisseansid) kõiki kodeerimisseansse arvutites, millele sul on ligipääs, ka neid, mis alustati ilma piletita.",
+    "figure": {
+      "alt": "Devi leht Work: piletite loend koos etapi, nende kallal töötava agendi ja seansside ning pull requestiga. Kaks ülemist piletit on märgitud Needs you.",
+      "caption": "Work loetleb arendatavad piletid. Sind vajavad on esimesed."
+    }
+  },
+  "ticket": {
+    "title": "Ava pilet ja loe, mida seanss tegi",
+    "steps": [
+      "Ava pilet lehelt <strong>Work</strong> või Devi menüüst.",
+      "Kui mõni seanss ootab sind, ütleb seda teade üleval. T3 Code'i seansi puhul vajuta <strong>Answer in T3 Code</strong> (Vasta T3 Code'is) ja vasta seal. Nessie Computeri seansi puhul vajuta <strong>Answer it</strong> (Vasta sellele), et vastata selle lehel Devis.",
+      "Jaotises <strong>Working on it</strong> on iga rida üks kodeerimisseanss: <strong>Main session</strong> (Põhiseanss), <strong>Review session</strong> (Ülevaatusseanss) või <strong>Helper session</strong> (Abiseanss), koos oleku, masina ja mudeliga.",
+      "Ava T3 Code'i seanss ja loe, mida see tegi: sinu juhised, agendi sõnumid ja iga käivitatud tööriist, tulemuse näitab <strong>Show output</strong> (Näita väljundit). Vanemate sammude jaoks vajuta <strong>Show earlier</strong> (Näita varasemaid).",
+      "Seansile vastamiseks või suuna muutmiseks vajuta <strong>Open in T3 Code</strong>.",
+      "<strong>What happened</strong> (Mis juhtus) all loetleb pileti sündmused, uusimad eespool. <strong>Open ticket</strong> (Ava pilet) ja <strong>Open work conversation</strong> (Ava töövestlus) üleval viivad piletini selle tahvlil ja agendi vestluseni sellest."
+    ],
+    "readOnly": "Seansi leht Devis on logi. Mitte midagi, mida seal teed, ei jõua seansini; vastad sellele T3 Code'is.",
+    "figure": {
+      "alt": "Pileti leht Devis: teade, et seanss ootab kinnitust, nupuga Answer in T3 Code, piletiga töötav seanss ja masinate loend, mis saaksid seda käitada.",
+      "caption": "Kinnitust ootav pilet. Vastus antakse T3 Code'is."
+    },
+    "log": {
+      "alt": "T3 Code'i seansi logi Devis: juhised, agendi sõnumid ja käsud olekutega Done, Failed ja Running ning nupp Open in T3 Code.",
+      "caption": "Seansi logi on ainult lugemiseks. Vastamiseks ava see T3 Code'is."
+    }
+  },
+  "placement": {
+    "title": "Vali, kus pilet töötab",
+    "intro": "Vaikimisi valib agent mis tahes masina, mis saab töö võtta. Seda saad kitsendada pileti lehel jaotises <strong>Where it runs</strong> (Kus see töötab).",
+    "steps": [
+      "Ava pilet Devis ja keri jaotiseni <strong>Where it runs</strong>.",
+      "Platvormi nõudmiseks vali see väljal <strong>Platform it needs</strong> (Vajalik platvorm): macOS, Windows või Linux.",
+      "Ainult ühe masina kasutamiseks vali see väljal <strong>Run only on</strong> (Käivita ainult masinas). Valitud masin on platvormist ülem. Vali <strong>Any machine that can take it</strong> (Mis tahes masin, mis saab selle võtta), et agent saaks taas ise valida.",
+      "Loe allolevat tabelit: iga masina kasutuses olevad <strong>Coding sessions</strong> (Kodeerimisseansid) ja kas see <strong>Can take it now</strong> (Saab selle kohe võtta). Kui ei saa, on põhjus kõrval koos ajaga, millal see muutub, kui see on teada."
+    ],
+    "rules": "Agendid alustavad tööd ainult masinas, mis saab selle võtta. Kui valitud masin on võrgust väljas või täis, ootab pilet seda; teise masinasse see ei liigu. Töötamise kohta saavad muuta ainult need, kes tohivad pileti tahvlit muuta."
+  },
+  "machines": {
+    "title": "Loe lehte Machines",
+    "intro": "<strong>Machines</strong> vastab, kuhu töö praegu mahub. <strong>Capacity</strong> (Mahutavus) rühmitab masinad:",
+    "groups": [
+      "<strong>Meeskonna masinad:</strong> meeskonna töö jaoks hoitud masinad. Piletid lähevad kõigepealt siia.",
+      "<strong>Sinu arvutid:</strong> sinu enda töö on esikohal. Meeskonna pileteid võtavad nad ainult siis, kui sa need laenad.",
+      "<strong>Sinuga jagatud:</strong> teiste inimeste arvutid, mida võid kasutada."
+    ],
+    "columns": "Iga rida näitab, mitu <strong>Coding sessions</strong> töötab masina lubatud arvust (<strong>4 of 6 in use</strong> (kasutusel 4/6)), ja selle all <strong>Taking work</strong> (Võtab tööd) või miks mitte; kas <strong>Builds</strong> (Järgud) on lubatud; ning selle <strong>Load</strong> (Koormus), protsessor ja mälu. Koormust loetakse, kuni leht on avatud; <strong>No reading</strong> (Näit puudub) tähendab, et masin pole viimase 30 sekundi jooksul teatanud, sageli sest see on võrgust väljas. Kõigi masinate reaalajanäitude jaoks vali <strong>Live load</strong> (Koormus reaalajas).",
+    "t3": "Jaotis <strong>T3 Code</strong> all loetleb T3 Code'i ühendused, mida Dev kasutab, kas igaüks on <strong>Connected</strong> (Ühendatud) ja arvuti, milles see <strong>Runs on</strong> (Töötab masinas).",
+    "figure": {
+      "alt": "Devi leht Machines: meeskonna masinad, sinu arvutid ja sinuga jagatud arvutid, igaühel kasutuses kodeerimisseansid, järgud ja koormus, seejärel T3 Code'i ühendused.",
+      "caption": "Capacity näitab, kui palju iga masin käitab ja miks mõni tööd ei võta."
+    }
+  },
+  "availability": {
+    "title": "Määra, millal ja kui palju masin töötab",
+    "intro": "Ava masin lehelt <strong>Machines</strong> ja vali vahekaart <strong>Availability</strong>. Muudatused salvestuvad tegemise käigus.",
+    "steps": [
+      "Jaotises <strong>What this machine is</strong> (Mis masin see on) vali <strong>A personal computer</strong> (Isiklik arvuti) (omaniku töö on esikohal) või <strong>A team machine</strong> (Meeskonna masin) (hoitud meeskonna töö jaoks; piletid lähevad kõigepealt siia).",
+      "Jaotises <strong>Coding sessions</strong> lülitab <strong>Agents may work on tickets here</strong> (Agendid võivad siin piletitega töötada) piletitöö sisse või välja.",
+      "Jaotises <strong>When</strong> (Millal) vali <strong>Any time</strong> (Igal ajal), <strong>Only during these hours</strong> (Ainult nendel kellaaegadel) või <strong>Not during these hours</strong> (Mitte nendel kellaaegadel), märgi päevad ning määra iga päeva kellaajad ja <strong>Time zone</strong> (Ajavöönd). Tööarvuti kasutamiseks öösiti ja nädalavahetustel vali <strong>Not during these hours</strong> ja sisesta oma tööaeg.",
+      "Jaotises <strong>How many at once</strong> (Mitu korraga) määra <strong>Sessions at once</strong> (Seansse korraga): suurim arv kodeerimisseansse, mis võivad masinas korraga töötada, abiseansid kaasa arvatud.",
+      "Isiklikus arvutis lülita sisse <strong>Lend to the team</strong> (Laena meeskonnale), et meeskonna piletid saaksid seal ülalmääratud aegadel töötada.",
+      "Jaotises <strong>Builds</strong> otsustavad <strong>Builds may run on this machine</strong> (Selles masinas võib järke käitada) ja selle enda ajad, kas meeskonna järgud ja testid võivad seal töötada."
+    ],
+    "rules": "Kui aeg lõpeb, ei alustata midagi uut; juba käiv töö lõpeb. Käivitus üle piiri <strong>Sessions at once</strong> lükatakse tagasi, nii et masinat ei saa üle koormata. Laenamine ei takista kunagi sinu enda tööd. Neid seadeid saavad muuta ainult arvuti ühendanud inimene, sellele Admin-ligipääsuga inimene või meeskonna masina puhul meeskonna administraator.",
+    "figure": {
+      "alt": "Arvuti vahekaart Availability: valitud isiklik arvuti, kodeerimisseansid sees väljaspool esmaspäeva kuni reedet 08.00–18.00 ajavööndis Europe/Prague, kaks seanssi korraga, Lend to the team väljas, järgud väljas.",
+      "caption": "Isiklik arvuti, mis võtab kodeerimisseansse väljaspool tööaega, kaks korraga."
+    }
+  },
+  "pause": {
+    "title": "Peata kogu töö masinas",
+    "intro": "Kasuta seda, kui masin peab kohe peatuma: vajad seda tagasi, midagi läheb valesti või seda hakatakse teisaldama.",
+    "steps": [
+      "Ava masin lehelt <strong>Machines</strong>.",
+      "Vajuta üleval <strong>Pause all work</strong> ja vali <strong>For 1 hour</strong> (1 tunniks), <strong>Until tomorrow at 08:00</strong> (Homme kella 08.00-ni) või <strong>Until I resume it</strong> (Kuni ma jätkan).",
+      "Käimasolevad sammud peatuvad. Seansid ja nende kaustad jäävad alles. Leht ütleb, kes masina peatas ja kui kauaks, näiteks „Marta paused all work on this machine until 7 Dec 2026, 11:00.“ (Marta peatas selles masinas kogu töö kuni 7. dets 2026 kell 11.00), masin kuvatakse lehel Machines olekus <strong>Paused</strong> (Peatatud) ja selle piletid lehel Work olekus <strong>Paused</strong>.",
+      "Uuesti alustamiseks vajuta <strong>Resume work</strong> (Jätka tööd). Tähtajaline peatamine lõpeb ka ise."
+    ],
+    "rules": "Masina saab peatada igaüks, kes saab muuta selle saadavust. Siinne peatamine on eraldi valikust <strong>Pause</strong> (Peata) Nessie Computeri enda menüüs arvutis, mida Dev näitab kui <strong>Paused on the computer</strong> (Arvutis peatatud), ja valikust <strong>Turn off for now</strong> (Lülita ajutiselt välja) kohas Admin › Computers, mida näidatakse kui <strong>Turned off</strong> (Välja lülitatud).",
+    "figure": {
+      "alt": "Masina leht teatega, et Marta peatas selles kogu töö kuni 7. dets 2026 kell 11.00, käimasolevad sammud peatati ja seansid säilitati, ning nupp Resume work.",
+      "caption": "Peatatud masin ütleb, kes selle peatas ja kui kauaks."
+    },
+    "agents": "Agent saab alati peatada kodeerimisseansi, mille ta ise alustas. Et agent saaks masinas kogu töö peatada ja jätkata, ava arvuti kohas <strong>Admin › Computers</strong> (Haldus › Arvutid), vali vahekaart <strong>Agents</strong> (Agendid) ja lülita agendi kõrval sisse <strong>May pause all work</strong> (Võib kogu töö peatada). Lüliti ilmub, kui agent tohib arvutit kasutada."
+  },
+  "connect": {
+    "title": "Ühenda T3 Code",
+    "intro": "Iga arendaja teeb seda oma T3 Code'i jaoks ühe korra. T3 Code peab olema sinu masinas paigaldatud ja sisse logitud ning masin Nessie Computeri kaudu Nessiega ühendatud.",
+    "steps": [
+      "Ava selle masina T3 Code'is <strong>Settings → Sharing & access</strong> (Seaded → Jagamine ja ligipääs) ja lülita sisse <strong>T3 Connect</strong>, et Nessie pääseks sinna interneti kaudu. Käsurealises hostis käivita <code>t3 up</code> ja vali T3 Connect.",
+      "Kopeeri keskkonna aadress: ava T3 Code'is <strong>Settings → Environments</strong> (Seaded → Keskkonnad), ava keskkonna menüü ja vali <strong>Copy MCP URL</strong> (Kopeeri MCP URL). Nessie vajab hosti osa, ilma <code>https://</code> ja <code>/mcp</code> osadeta.",
+      "Ava Nessies <strong>Dev → Machines</strong> ja vajuta jaotises <strong>T3 Code</strong> nuppu <strong>Connect T3 Code</strong> (Ühenda T3 Code). See avab T3 Code'i kohas <strong>Admin › Apps and connections</strong> (Haldus › Rakendused ja ühendused). Sisesta host ja ühenda.",
+      "T3 Code avab sisselogimislehe, millel on nimetatud Nessie. Kinnita see sidumiskoodiga kohast <strong>Settings → Sharing & access</strong> või brauserist, mis on juba T3 Code'i sisse logitud. Vali <strong>Supervised</strong> (Järelevalvega) või suurema ligipääsuga režiim: <strong>Read only</strong> (Ainult lugemiseks) ei lase Nessiel lõimi alustada.",
+      "Tagasi kohas <strong>Dev → Machines</strong> ütleb T3 Code'i jaotis, et sinu T3 Code on ühendatud, kuid Dev ei kasuta seda veel. Vajuta <strong>Use for Dev</strong> (Kasuta Devis).",
+      "Väljal <strong>Runs on</strong> vali arvuti, milles T3 Code töötab. Seejärel kehtivad selle arvuti ajad, seansipiir ja peatamine lõimedele, mida agendid seal alustavad.",
+      "Vali, millised agendid seda kasutada tohivad: ava kohas <strong>Admin › Apps and connections</strong> oma T3 Code ja lülita agendid sisse jaotises <strong>Agents with access</strong> (Ligipääsuga agendid). Seejärel loetleb lehe Machines T3 Code'i jaotis need."
+    ],
+    "states": "Veerg <strong>Connection</strong> (Ühendus) näitab <strong>Connected</strong>, <strong>Not answering</strong> (Ei vasta) (kontrolli, et T3 Code selles masinas töötab) või <strong>Signed out</strong> (Välja logitud) (ühenda uuesti). T3 Code'i sisselogimine Nessiele kehtib 30 päeva; seejärel ühenda uuesti. Nessie ligipääsu saad tühistada T3 Code'is kohas <strong>Settings → Sharing & access</strong>.",
+    "who": "Ainult sina näed oma T3 Code'i projekte ja saad muuta, kus see töötab. Teised meeskonnas näevad, kas see on ühendatud ja millised agendid seda kasutada tohivad.",
+    "agentPicks": "Rohkem agendil vaja pole. Ta näeb, millistes arvutites sinu T3 Code töötab ja milliseid projekte seal on, ning valib iga pileti projekti ise; sina ei sisesta talle projekti ega aadressi."
+  },
+  "apps": {
+    "title": "Dev iPhone’i ja iPadi rakendustes",
+    "intro": "iPhone’i ja iPadi rakendustes ava vaheleht <strong>More</strong> ja vali <strong>Dev</strong>. See avaneb oma menüül (<strong>Work</strong>, <strong>Machines</strong> ja <strong>Failing CI</strong>, seejärel piletid, mis vajavad sind, ja töös olevad piletid) ning igal ekraanil saad alla tõmmata, et seda uuesti lugeda.",
+    "items": [
+      "<strong>Work</strong>: lülitu vaadete <strong>In progress</strong> ja <strong>Done</strong> vahel ning ava pilet.",
+      "Pilet: loe selle etappi, selle kodeerimisseansse ja jaotist <strong>What happened</strong> ning vali platvorm või masin jaotises <strong>Where it runs</strong>. Kui seanss ootab sind, vajuta <strong>Answer in T3 Code</strong>.",
+      "Seansi logi: loe, mida T3 Code’i seanss tegi. Sellele vastamiseks vajuta <strong>Open in T3 Code</strong>.",
+      "<strong>Machines</strong>: loe <strong>Capacity</strong> meeskonna masinate, sinu arvutite ja sinuga jagatud arvutite kohta ning vaata T3 Code’i ühendusi.",
+      "Masin: jaotises <strong>Availability</strong> sea, mis masin see on, kodeerimisseansside ja järkude tunnid, <strong>Sessions at once</strong> ja <strong>Lend to the team</strong>, või vajuta <strong>Pause all work</strong> või <strong>Resume work</strong>. Iga valik salvestub, kui selle teed. Tunnid kasutavad päevade all näidatud ajavööndit."
+    ],
+    "pages": "Masina vahekaardid <strong>Monitor</strong> ja <strong>Sessions</strong>, <strong>Live load</strong> lehel <strong>Machines</strong>, <strong>Failing CI</strong> ja seanss, mida Nessie Computer ise käitab, avanevad rakenduses samade lehtedena, mida brauser näitab. Tagasi viib sind sinna, kus olid. Külgasendis hoitud telefon näitab kogu Devi lehtedena. Piletid, masinad ja see, kes neid muuta tohib, on samad mis brauseris.",
+    "android": "Androidis näitab rakendus Devi samade lehtedena nagu brauser."
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "headers": {
+      "word": "Ekraanil",
+      "meaning": "Mida see tähendab"
+    },
+    "rows": [
+      {
+        "word": "Waiting to start (Ootab alustamist)",
+        "meaning": "Ükski seanss ei tööta veel piletiga. Selle all olev rida ütleb, miks: <strong>Queued</strong> (Järjekorras), <strong>Waiting for a machine</strong> (Ootab masinat), <strong>Waiting for someone’s answer</strong> (Ootab kellegi vastust) või mis takistab selle masinal seda võtmast, näiteks <strong>No free slot on its machine</strong> (Selle masinas pole vaba kohta)."
+      },
+      {
+        "word": "In progress (Töös)",
+        "meaning": "Seanss töötab piletiga."
+      },
+      {
+        "word": "Needs you (Vajab sind)",
+        "meaning": "Seanss ootab vastust, mille saad anda ainult sina: <strong>Needs approval</strong> (Vajab kinnitust), <strong>Has a question</strong> (On küsimus) või <strong>Asks for a secret</strong> (Küsib saladust)."
+      },
+      {
+        "word": "In review (Ülevaatuses)",
+        "meaning": "Ülevaatusseanss kontrollib tööd või on pilet oma tahvlil ülevaatuses."
+      },
+      {
+        "word": "Checks before merge (Kontrollid enne liitmist)",
+        "meaning": "Pull request on avatud või <strong>Merged; waiting to be marked done</strong> (Liidetud; ootab valmis märkimist)."
+      },
+      {
+        "word": "Paused (Peatatud)",
+        "meaning": "Kogu töö pileti masinas on peatatud."
+      },
+      {
+        "word": "Blocked (Blokeeritud)",
+        "meaning": "Miski peatas töö: <strong>A session failed</strong> (Seanss ebaõnnestus), <strong>The work failed</strong> (Töö ebaõnnestus), <strong>Pull request checks fail</strong> (Pull requesti kontrollid ebaõnnestuvad) või <strong>Merge is on hold</strong> (Liitmine on ootel)."
+      },
+      {
+        "word": "Done (Valmis)",
+        "meaning": "Pileti arendus on lõppenud või pilet on <strong>Cancelled</strong> (Tühistatud)."
+      },
+      {
+        "word": "No free slot (Vaba kohta pole)",
+        "meaning": "Masinas töötab juba nii palju seansse, kui <strong>Sessions at once</strong> lubab."
+      },
+      {
+        "word": "Outside its hours (Väljaspool oma aegu)",
+        "meaning": "Masina saadavusajad ei luba praegu uut tööd. Kõrval olev aeg ütleb, millal see muutub."
+      },
+      {
+        "word": "Not lent to the team (Meeskonnale laenamata)",
+        "meaning": "Isiklik arvuti, mille omanik pole sisse lülitanud valikut <strong>Lend to the team</strong>."
+      },
+      {
+        "word": "Wrong platform (Vale platvorm)",
+        "meaning": "Pilet vajab teistsugust platvormi kui selle masina oma."
+      },
+      {
+        "word": "All work paused (Kogu töö peatatud)",
+        "meaning": "Keegi vajutas masinas <strong>Pause all work</strong>."
+      },
+      {
+        "word": "Paused on the computer (Arvutis peatatud)",
+        "meaning": "Omanik peatas Nessie Computeri masinas endas."
+      },
+      {
+        "word": "Turned off (Välja lülitatud)",
+        "meaning": "Arvuti on kohas Admin › Computers välja lülitatud."
+      },
+      {
+        "word": "Offline (Võrgust väljas)",
+        "meaning": "Arvuti magab või Nessie Computer ei tööta."
+      },
+      {
+        "word": "The agent cannot use it (Agent ei saa seda kasutada)",
+        "meaning": "Agendile pole seda masinat antud. Lülita see sisse arvuti vahekaardil <strong>Agents</strong> kohas Admin › Computers."
+      },
+      {
+        "word": "Another machine is chosen (Valitud on teine masin)",
+        "meaning": "Pilet on jaotises <strong>Where it runs</strong> määratud töötama ainult teises masinas."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "<strong>Iga meeskond on iseseisev.</strong> Dev näitab ainult valitud meeskonna pileteid, masinaid ja T3 Code'i ühendusi.",
+      "<strong>Kes näeb seansi logi.</strong> Igaüks, kes saab piletit lugeda, saab lugeda selle kallal töötavate T3 Code'i seansside logisid.",
+      "<strong>Isiklikud arvutid jäävad privaatseks.</strong> Teised näevad isikliku arvuti mahutavust, kuid mitte seda, mis seal töötab.",
+      "<strong>Piir on range.</strong> Agendid ei saa masinas alustada rohkem seansse, kui <strong>Sessions at once</strong> lubab, mida iganes nad ka otsustaksid.",
+      "<strong>Töö ei liigu iseenesest.</strong> Kui masinas vabaneb koht, ei anna Nessie sellele veel automaatselt järgmist ootavat piletit; agent alustab tööd, kui ta piletit järgmine kord vaatab.",
+      "<strong>Kasutust ja kulusid</strong> T3 Code'ist Nessies ei näidata. Limiit, mida Nessie Computer sinu kodeerimisrakendustest loeb, on kohas <strong>Live load</strong>."
+    ],
+    "more": "Agentide ja pileti töövoogude seadistamise kohta vaata <development>Arendus</development>. Arvutite endi kohta vaata <computers>Nessie Computer</computers>."
+  }
+}

@@ -166,11 +166,11 @@ Session overrides require no Prisma change — they are managed in the realtime 
 - `GET /api/orgs/{orgId}/language`
 - `PATCH /api/orgs/{orgId}/language`
   - set canonical organization language
-- `GET /api/v1/identity/users/{userId}/language`
-- `PATCH /api/v1/identity/users/{userId}/language`
+- `GET /api/users/{userId}/language`
+- `PATCH /api/users/{userId}/language`
   - set preferred delivery language
-- `GET /api/v1/identity/users/{userId}/profile`
-- `PATCH /api/v1/identity/users/{userId}/profile`
+- `GET /api/users/{userId}/profile`
+- `PATCH /api/users/{userId}/profile`
   - set preferred delivery language and pronouns/profile references
 - `PATCH /api/threads/{threadId}/language`
   - set or clear thread-level override

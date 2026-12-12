@@ -5,9 +5,10 @@ import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerPeopleRoutes } from '../src/sections/identity/routes/people.js'
-import { createUoaTeamMembershipDirectory } from '../src/sections/identity/services/uoa-team-memberships.js'
+import { registerPeopleRoutes } from '../src/routes/people.js'
+import { createUoaTeamMembershipDirectory } from '../src/services/uoa-team-memberships.js'
 import {
+  actorContextFor as originalActor,
   externalOrgId,
   json,
   organizationId,
@@ -75,7 +76,9 @@ const pick = (team: TeamRow) => ({
   externalOrgId: team.externalOrgId,
   externalTeamId: team.externalTeamId,
   id: team.id,
-  name: team.name,
+  name: team.externalTeamId ? null : team.name,
+  projectId: '00000000-0000-4000-8000-000000000002',
+  members: [], projects: [], createdAt: new Date(0), callProvider: 'none', organizationWide: false,
 })
 
 // Reads only: a delegate this route has no business calling is absent, so a
@@ -104,7 +107,7 @@ const actorContextFor = (overrides: { uoaIdentity?: boolean } = {}): AuthorizedA
     requestId: 'req-people',
     ...(overrides.uoaIdentity === false
       ? {}
-      : { uoaIdentity: { organizationId: externalOrgId, subject: 'usr_ada', teamId: 'team_design', tokenVersion: 7 } }),
+      : { uoaIdentity: originalActor(['member']).actionContext.uoaIdentity }),
   },
   tenant: { organizationId, projectId: null, teamId: workingTeamId },
 } as unknown as AuthorizedActionContext)
@@ -126,15 +129,36 @@ const teamRoster = (rows: Array<{ subject: string; teamRole: string }>) => ({
   total: rows.length,
 })
 
-type Options = { orgRole?: string; salesStatus?: number }
+type Options = {
+  orgRole?: string
+  /** Answer the organisation roster only once a team roster has been asked for. */
+  rosterAwaitsTeams?: boolean
+  salesStatus?: number
+}
 
 /** The provider, as far as these tests need it: `/org/me`, the organisation roster, two team rosters. */
-const provider = (calls: StubCall[], options: Options = {}) => teamRosterDeps(calls, (call) => {
+const provider = (calls: StubCall[], options: Options = {}) => {
+  let teamRosterAsked = () => {}
+  const teamRosterRead = new Promise<void>((resolve) => { teamRosterAsked = resolve })
+  return teamRosterDeps(calls, async (call) => {
   const path = new URL(call.url).pathname
+  if (/\/teams\/[^/]+\/members$/.test(path)) teamRosterAsked()
   if (path === '/org/me') {
-    return json({ ok: true, org: { org_id: externalOrgId, org_role: options.orgRole ?? 'admin' } })
+    return json({ ok: true, org: { org_id: externalOrgId, org_role: options.orgRole ?? 'admin',
+      teams: ['team_design', 'team_sales'], team_roles: { team_design: 'admin', team_sales: 'admin' } } })
   }
-  if (path === `/org/organisations/${externalOrgId}/members`) return json(orgMembers)
+  if (path === `/org/organisations/${externalOrgId}/members`) {
+    if (options.rosterAwaitsTeams) {
+      const asked = await Promise.race([teamRosterRead.then(() => true),
+        new Promise<false>((resolve) => setTimeout(() => resolve(false), 2_000))])
+      // A refusal rather than an outage, so a serial read fails at once instead of retrying.
+      if (!asked) return json({ error: 'ROSTER_READ_ALONE' }, 400)
+    }
+    return json(orgMembers)
+  }
+  const metadata = teams.find(team => team.externalTeamId && path ===
+    `/org/organisations/${externalOrgId}/teams/${team.externalTeamId}`)
+  if (metadata) return json({ id: metadata.externalTeamId, orgId: externalOrgId, name: metadata.name })
   if (path.endsWith('/teams/team_design/members')) {
     return json(teamRoster([{ subject: 'usr_ada', teamRole: 'admin' }, { subject: 'usr_grace', teamRole: 'member' }]))
   }
@@ -144,22 +168,26 @@ const provider = (calls: StubCall[], options: Options = {}) => teamRosterDeps(ca
       : json(teamRoster([{ subject: 'usr_grace', teamRole: 'admin' }]))
   }
   return json({ error: 'NOT_FOUND' }, 404)
-})
+  })
+}
 
+// Wired as `index.ts` wires it: the assurance resolver arrives on the route's
+// deps, never on the membership directory, which is built with defaults. Every
+// session here carries its own assurance, so a team read that asserts without
+// the route's resolver fails the roster.
 const makeApp = (actorContext: AuthorizedActionContext, calls: StubCall[], options: Options = {}) => {
-  const deps = provider(calls, options)
+  const { assuranceResolver, ...transport } = provider(calls, options)
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerPeopleRoutes(
-    scoped,
+  registerPeopleRoutes(
+    app,
     {
       prisma: makePrisma(),
       requireActorContext: () => actorContext,
+      uoaAssuranceResolver: assuranceResolver,
     } as unknown as Parameters<typeof registerPeopleRoutes>[1],
-    deps,
-    createUoaTeamMembershipDirectory({ rosterDeps: deps }),
+    transport,
+    createUoaTeamMembershipDirectory(),
   )
-  }, { prefix: '/api/v1/identity' })
   return app
 }
 
@@ -194,6 +222,19 @@ test('the organisation’s roster carries each person’s teams, for an organisa
     assert.ok(paths(calls).some((path) => path.endsWith('/teams/team_sales/members')))
     assert.equal(paths(calls).some((path) => path.endsWith('/teams/team_foreign/members')), false)
     assert.ok(calls.filter((call) => new URL(call.url).pathname !== '/org/me').every((call) => call.subjectAssertion))
+    await app.close()
+  })
+})
+
+test('the organisation’s roster and each person’s teams are read side by side', async () => {
+  // The provider holds the organisation roster until a team roster is asked
+  // for: read one after the other, the roster would answer alone and fail.
+  await withUoaEnv(async () => {
+    const calls: StubCall[] = []
+    const app = makeApp(actorContextFor(), calls, { rosterAwaitsTeams: true })
+    const res = await app.inject({ method: 'GET', url: '/api/v1/identity/people' })
+    assert.equal(res.statusCode, 200)
+    assert.equal((res.json() as Body).data.items.length, 2)
     await app.close()
   })
 })

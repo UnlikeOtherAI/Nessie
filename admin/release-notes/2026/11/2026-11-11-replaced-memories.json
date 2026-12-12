@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "A changed process replaces the old memory, and the old one stays readable on request",
+  "changes": [
+    "When a conversation says something an agent remembered has changed, such as a new process or a new value, the agent files the new version and stops recalling the old one. This now works for every kind of memory, not only learned procedures.",
+    "Ask an agent how something used to be and it can list the earlier versions a memory replaced, with the dates they were learned and replaced. Only versions you may open are shown, and a forgotten one never is."
+  ]
+}

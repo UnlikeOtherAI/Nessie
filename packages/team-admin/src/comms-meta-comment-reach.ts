@@ -95,13 +95,14 @@ const CHANNEL_SELECT = {
   metaPageConnection: { select: { id: true, status: true, grantedScopes: true } },
 } as const
 
-/** The connected Facebook and Instagram channels a run reaches, oldest first. */
+/** The connected Facebook and Instagram channels a run reaches inside its selected team, oldest first. */
 export const listSocialCommentChannels = async (
   client: Client,
-  input: { organizationId: string; reach: SocialCommentReach },
+  input: { organizationId: string; teamId: string; reach: SocialCommentReach },
 ): Promise<SocialCommentChannel[]> => {
   const where: Prisma.CommsEndpointWhereInput = {
     organizationId: input.organizationId,
+    teamId: input.teamId,
     provider: { in: [...META_PROVIDERS] },
     status: { not: 'disconnected' },
     metaPageConnectionId: { not: null },
@@ -143,6 +144,6 @@ export const listSocialCommentChannels = async (
 /** Whether a run reaches any channel's comments. */
 export const hasSocialCommentReach = async (
   client: Client,
-  input: { organizationId: string; reach: SocialCommentReach | null },
+  input: { organizationId: string; teamId: string; reach: SocialCommentReach | null },
 ): Promise<boolean> =>
   input.reach !== null && (await listSocialCommentChannels(client, { ...input, reach: input.reach })).length > 0

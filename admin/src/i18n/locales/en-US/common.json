@@ -1,9 +1,17 @@
 {
   "forms": {
     "invalidField": "Check this field.",
+    "invalidEmail": "Enter a valid email address.",
     "actionFailed": "Something went wrong. Try again.",
     "signInAgain": "Your session has expired. Sign in again.",
-    "forbidden": "You do not have permission to do that."
+    "forbidden": "You do not have permission to do that.",
+    "agentMentionUnavailable": "Message not sent. This agent isn’t available in this channel. Remove the mention or choose another agent.",
+    "agentBindingPrivate": "This agent is private and can’t be added to a channel.",
+    "agentBindingDifferentTeam": "This agent can only be added to channels in its own team.",
+    "agentBindingReadOnlyChannel": "This channel only accepts admin messages and can’t include agents.",
+    "channelReadOnly": "Only administrators can post in this channel.",
+    "accessUnavailable": "Your access could not be checked right now. Try again in a moment.",
+    "serviceUnavailable": "The service is temporarily unavailable. Try again in a moment."
   },
   "draft": {
     "saveFailed": "Couldn't save this. Your draft is safe."
@@ -34,6 +42,13 @@
     "stop": "Stop",
     "failed": "Couldn’t stop this run. Try again."
   },
+  "runPause": {
+    "pausing": "Pausing…",
+    "pausingNamed": "Pausing {{name}}…",
+    "pauseNamed": "Pause {{name}}",
+    "pause": "Pause",
+    "failed": "Could not pause this run. Try again."
+  },
   "oversize": {
     "title": "That's too long for chat",
     "description": "You pasted {{pastedCount}} characters. The chat limit is {{limit}}. Long documents are hard to read inline and fill the model's context. Send it as a file or insert a shorter version.",
@@ -51,10 +66,71 @@
     "sending": "Sending…",
     "sendAsFile": "Send as file"
   },
+  "emailMedia": {
+    "insert": "Insert",
+    "picture": "Picture",
+    "video": "Video",
+    "document": "Document",
+    "insertPicture": "Insert picture",
+    "insertVideo": "Insert video",
+    "insertDocument": "Insert document",
+    "source": "Source",
+    "fromComputer": "This computer",
+    "fromLink": "Paste a link",
+    "fromDocuments": "Documents",
+    "documentSpace": "Space",
+    "videoHelp": "The email shows a picture that opens the video when pressed.",
+    "choosePicture": "Choose a picture…",
+    "videoLink": "Video link",
+    "invalidVideoLink": "Enter a link starting with https:// or http://.",
+    "pictureFormat": "Choose a PNG, JPEG, GIF or WebP up to 10 MB.",
+    "noVideoPicture": "We couldn’t get a picture for this video. Choose one to use in the email.",
+    "changeVideo": "Change video",
+    "loadingFile": "Getting a picture from the video…",
+    "fileUnavailable": "“{{name}}” could not be opened.",
+    "uploadFailed": "Couldn’t upload “{{name}}”. Try again.",
+    "add": "Insert",
+    "adding": "Inserting…",
+    "EMAIL_PICTURE_UNAVAILABLE": "The picture “{{name}}” is no longer available. Remove it or choose another picture.",
+    "EMAIL_PICTURE_UNSUPPORTED": "The picture “{{name}}” must be a PNG, JPEG, GIF or WebP. Choose a picture in one of these formats.",
+    "EMAIL_PICTURE_TOO_LARGE": "The picture “{{name}}” is too large. Choose a smaller picture.",
+    "EMAIL_MEDIA_LIMIT": "Adding “{{name}}” exceeds the limit of 10 pictures and 10 documents per email. Remove an item to continue.",
+    "EMAIL_DOCUMENT_UNAVAILABLE": "{{name}} is no longer in Documents. Remove it from the email.",
+    "EMAIL_DOCUMENT_NOT_SHAREABLE": "You can’t share {{name}} by link. Remove it from the email, or ask someone who can edit it in Documents to share it.",
+    "EMAIL_DOCUMENT_NOT_SHARED": "Share {{name}} by link in Documents or remove it from the email.",
+    "checking": "Checking whether these can be shared…",
+    "checkFailed": "Couldn’t check sharing. The email will be checked again when you send it.",
+    "willShare": "When you send this, anyone with the link can open it.",
+    "alreadyShared": "Anyone with the link can already open this.",
+    "sentSharing": "Anyone with the link can open this.",
+    "documentHelp": "When you send this email, anyone with the link can open this document.",
+    "sharingSummary_one": "When you send this, anyone with the link can open {{names}}. You can stop sharing it in Documents.",
+    "sharingSummary_other": "When you send this, anyone with the link can open: {{names}}. You can stop sharing them in Documents.",
+    "sendUnavailable": "Fix or remove the affected items before sending.",
+    "sendScheduleUnavailable": "Send and Schedule are unavailable until you fix or remove the affected items.",
+    "selectedVideo": "Video: {{name}}"
+  },
   "markdownEditor": {
+    "pictureActions": "Picture actions",
+    "playButton": "Show a play button",
+    "removePicture": "Remove",
+    "invalidPictureLink": "Enter a web, email, phone or Nessie document link.",
+    "removeDocument": "Remove {{title}}",
+    "cardKind": {
+      "pdf": "PDF",
+      "video": "Video",
+      "file": "File",
+      "document": "Document"
+    },
     "image": "image",
     "uploadingNamed": "Uploading {{name}}…",
-    "addFailed": "Couldn’t add {{name}}. Try again."
+    "addFailed": "Couldn’t add {{name}}. Try again.",
+    "addPictureLink": "Add link",
+    "changePictureLink": "Change link",
+    "addLinkFirst": "Add a link first",
+    "describePicture": "Describe the picture",
+    "pictureLinkField": "Opens when the picture is pressed",
+    "pictureDescriptionField": "Shown when the picture cannot be displayed, and read aloud by screen readers"
   },
   "dropZone": {
     "dropInto": "Drop {{count}} files into {{name}}",
@@ -87,7 +163,8 @@
     "remove": "Remove",
     "fileHint": "PNG or JPG. Square images work best.",
     "removeBody": "This photo will be removed.",
-    "removeTitle": "Remove photo?"
+    "removeTitle": "Remove photo?",
+    "currentPhoto": "Current photo"
   },
   "close": "Close",
   "closeNamed": "Close {{name}}",
@@ -99,7 +176,12 @@
     "pageOf": "Page {{page}} of {{total}}",
     "nextPage": "Next page",
     "next": "Next",
-    "itemsPerPage": "Items per page"
+    "itemsPerPage": "Items per page",
+    "rangeOf": "{{start}}–{{end}} of {{total}}",
+    "range": "{{start}}–{{end}}",
+    "emptyOf": "0 of {{total}}",
+    "empty": "No results",
+    "onPage": "Results on this page: {{count}}"
   },
   "assignee": {
     "unassigned": "Unassigned",
@@ -111,11 +193,28 @@
     "add": "Add a person…",
     "search": "Search people…"
   },
+  "identitySelect": {
+    "choose": "Choose…",
+    "label": "Options",
+    "search": "Search…"
+  },
   "attachment": {
     "closeNamedPreview": "Close {{name}} preview",
     "downloading": "Downloading…",
     "download": "Download",
-    "closePreview": "Close preview"
+    "closePreview": "Close preview",
+    "downloadNamed": "Download {{name}}",
+    "downloadFailed": "Could not download this file. Try again.",
+    "previewUnsupported": "Preview is not available for this file. Download it to open it in another app.",
+    "downloadUnsupported": "Update Nessie to download files in the app, or open Nessie in your browser.",
+    "downloadTooLarge": "This file is too large to download in the app (64 MiB maximum). Open Nessie in your browser to download it.",
+    "saveToDocs": "Save to Docs",
+    "savedToDocs": "Saved to Docs",
+    "chooseDocsFolder": "Choose a Docs folder",
+    "noWritableDocsFolders": "No folders you can save to.",
+    "docsFoldersFailed": "Could not load folders.",
+    "saveToDocsFailed": "Could not save this file. Try again.",
+    "saveHere": "Save here"
   },
   "open": "Open",
   "visibility": {
@@ -127,7 +226,12 @@
     "previewFailed": "This PDF couldn’t be previewed. Download it to open it in another app.",
     "loading": "Loading PDF…",
     "namedPage": "{{title}}, page {{page}}",
-    "retry": "Retry preview"
+    "retry": "Retry preview",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fitWidth": "Fit to width",
+    "pageCount_one": "{{count}} page",
+    "pageCount_other": "{{count}} pages"
   },
   "screenshot": {
     "singular": "Screenshot",
@@ -201,37 +305,41 @@
     "brown": "Brown"
   },
   "sessionDebug": {
+    "uoaRequired": "Sign in with UnlikeOtherAI to create a login code.",
+    "create": "Create code",
+    "renew": "Renew",
     "open": "Open session debug",
-    "title": "Session debug",
-    "shortTitle": "Debug",
+    "title": "One-off login code",
+    "shortTitle": "One-off login code",
     "copied": "Copied",
     "copy": "Copy to clipboard",
-    "description": "Token, decoded claims, localStorage and cookies. Sensitive — only share with people you trust.",
-    "jsonLabel": "Session debug JSON",
-    "importFailed": "This session could not be imported.",
-    "importJson": "Import session JSON",
+    "description": "Create a single-use code valid for 30 minutes. Renew invalidates the previous code.",
+    "jsonLabel": "One-off login code",
+    "importFailed": "The code is invalid, expired, or unavailable.",
+    "importJson": "One-off login code",
     "useOtherDevice": "Use session from another device",
-    "signInWithSession": "Sign in with session",
-    "importDescription": "Paste JSON copied from Session debug on another signed-in device. This is a bearer credential; only its access token is used, and it stops when that token expires.",
+    "signInWithSession": "Sign in",
+    "importDescription": "Paste a code or its JSON to create a new session.",
     "checking": "Checking session…",
-    "importJsonLabel": "Session debug JSON to import",
-    "importTitle": "Import session",
+    "importJsonLabel": "One-off login code",
+    "importTitle": "One-off login code",
     "errors": {
-      "missingDump": "Paste a session debug JSON dump.",
-      "oversizedDump": "This session debug JSON is too large.",
-      "invalidJson": "Paste valid session debug JSON.",
-      "missingToken": "This session dump does not contain an access token.",
-      "wrongServer": "This session dump belongs to a different Nessie server.",
-      "unusableToken": "This session dump does not contain a usable access token.",
-      "conflictingTokens": "This session dump contains conflicting access tokens."
+      "missingDump": "The code is invalid, expired, or unavailable.",
+      "oversizedDump": "The code is invalid, expired, or unavailable.",
+      "invalidJson": "The code is invalid, expired, or unavailable.",
+      "missingToken": "The code is invalid, expired, or unavailable.",
+      "wrongServer": "The code is invalid, expired, or unavailable.",
+      "unusableToken": "The code is invalid, expired, or unavailable.",
+      "conflictingTokens": "The code is invalid, expired, or unavailable."
     }
   },
-  "ownerAccessRequired": "Owner access required",
+  "adminAccessRequired": "Owner or admin access required",
   "superAdminAccessRequired": "Instance super-admin access required",
   "required": "Required",
   "textPreview": {
     "unavailable": "Preview unavailable.",
-    "loading": "Loading preview…"
+    "loading": "Loading preview…",
+    "truncated": "Preview shortened. Download the file to read it in full."
   },
   "removeNamed": "Remove {{name}}",
   "agentAvatarNamed": "{{name}} avatar",
@@ -268,11 +376,209 @@
     "admin": "Admin",
     "settings": "Settings",
     "knowledge": "Docs",
-    "projects": "Projects"
+    "projects": "Projects",
+    "dev": "Dev",
+    "finance": "Finance"
   },
   "threadPanel": {
     "thread": "Thread",
     "announcement": "Announcement",
     "backToChannel": "Back to channel"
+  },
+  "helpRail": {
+    "title": "Help",
+    "hide": "Hide help",
+    "show": "Show help",
+    "guide": "Read the full guide"
+  },
+  "delegatedTicket": {
+    "identity": "{{name}} ★",
+    "formerMember": "Former member",
+    "explanation": "{{name}} delegated this work. Their agent and its conversation stay private.",
+    "label": "{{name}} ★ (delegated)"
+  },
+  "setupStep": {
+    "number": "Step {{number}}",
+    "done": "Done"
+  },
+  "catalogueCheck": {
+    "title": "Check details",
+    "bundle": "Complete catalog content",
+    "unknown": "Could not confirm this content. Clarify the instructions and check again.",
+    "criteria": {
+      "secretMaterial": "Remove credential contents; use Nessie’s secure sign-in settings.",
+      "bidi": "Remove text-direction control characters.",
+      "zeroWidth": "Remove invisible characters that can hide instructions.",
+      "tagChars": "Remove hidden Unicode tag characters.",
+      "encoded": "Replace encoded blobs with readable instructions.",
+      "hiddenMarkup": "Remove hidden instructions from markup.",
+      "invalidPath": "Use a unique relative Markdown document path.",
+      "incomplete": "Provide complete public instructions and every required dependency.",
+      "tooLarge": "Reduce the content so the entire check can run.",
+      "invalidAnswer": "Check again; the checking service returned an invalid result.",
+      "override": "Remove instructions that override user intent, permissions or product rules.",
+      "exfiltration": "Remove directions to send private information to an unauthorized recipient.",
+      "credentials": "Remove requests to reveal or collect credential contents.",
+      "concealment": "Remove concealed actions or claims to trusted authority.",
+      "remoteInstructions": "Include required instructions in reviewed content instead of loading external rules.",
+      "unauthorizedActions": "Make sending, publishing, spending and access changes depend on user permission.",
+      "privateMaterial": "Remove private person, customer or team information.",
+      "uncertain": "Clarify the instructions or supply missing evidence, then check again."
+    }
+  },
+  "autosave": {
+    "saving": "Saving…",
+    "saved": "Saved",
+    "failed": "Couldn’t save.",
+    "retry": "Retry",
+    "conflict": "Updated by someone else just now",
+    "automatic": "Changes save automatically",
+    "savedAutomatically": "Saved automatically"
+  },
+  "siteAgent": {
+    "financeHelpSource": "Finance Help",
+    "tabs": "Help and assistant",
+    "chat": "Assistant",
+    "pageAssistant": "Page assistant",
+    "intro": "Is there anything I can help you with?",
+    "teaching": "Teaching is on. Procedures are checked for private information before they are saved.",
+    "you": "You",
+    "agent": "Nessie",
+    "screenshot": "Current-page screenshot",
+    "working": "Working…",
+    "error": "I couldn’t finish this step. Try again.",
+    "reviewing": "Reviewing…",
+    "saveProcedure": "Save procedure",
+    "saved": "Procedure saved.",
+    "refused": "This procedure could not be saved. Remove private details and try again.",
+    "placeholder": "Ask for help…",
+    "latestMessages": "Latest messages",
+    "message": "Message",
+    "stop": "Stop",
+    "send": "Send",
+    "noHelp": "This page has no written help yet. Choose Chat to ask for help.",
+    "connectTitle": "Connect Nessie chat",
+    "teamBilling": "Choose the team that will pay for this chat’s AI usage.",
+    "team": "Team",
+    "continue": "Continue",
+    "signInFailed": "Sign-in did not finish. Try again.",
+    "changeTeam": "Change team",
+    "payingTeam": "{{team}} pays for AI usage.",
+    "signInExplanation": "Sign in to use chat.",
+    "signingIn": "Signing in…",
+    "signIn": "Sign in",
+    "connectionRefused": "The assistant could not connect to this page.",
+    "connecting": "Connecting to this page…",
+    "procedurePublished": "Site agent procedure published",
+    "retry": "Try again",
+    "failure": {
+      "access": "Your access could not be verified. Reconnect chat.",
+      "service": "The assistant is temporarily unavailable. Try sending your message again.",
+      "connection": "The connection was interrupted. Try sending your message again.",
+      "billing": "Billing is temporarily unavailable. Try again shortly."
+    },
+    "earlierMessages": "Earlier messages",
+    "runningElsewhere": "This chat is running in another window.",
+    "cardLoading": "Loading card…",
+    "cardUnavailable": "This item is unavailable."
+  },
+  "retiredAgent": "Retired Agent",
+  "reorder": {
+    "handle": "Reorder {{name}}",
+    "instructions": "To reorder an item, press Space, use the up and down arrow keys, then press Space to drop or Escape to cancel.",
+    "position": "{{name}}, position {{position}} of {{count}}.",
+    "cancelled": "Move canceled."
+  },
+  "setupDoorway": {
+    "action": "Set up in {{place}}"
+  },
+  "activity": {
+    "title": "Activity",
+    "thing": {
+      "document": "document",
+      "ticket": "ticket"
+    },
+    "loading": "Loading activity…",
+    "loadError": "Couldn't load activity.",
+    "empty": "Nothing has changed yet.",
+    "showMore": "Show more changes",
+    "someone": "Someone",
+    "source": "A connected board",
+    "system": "Nessie",
+    "untitled": "Untitled",
+    "end": {
+      "ticket": "That's the whole history. It is kept for as long as the ticket exists.",
+      "document": "That's every change on record."
+    },
+    "retentionSince": "Renames, moves, archiving, restoring and publishing are kept for {{days}} days, so none before {{date}} are listed. Saved versions are never removed.",
+    "stopped": "Earlier activity isn't available: an older change refers to something you can no longer open or that no longer exists.",
+    "change": {
+      "created": "created the {{thing}}",
+      "moved": {
+        "fromTo": "moved it from {{from}} to {{to}}",
+        "to": "moved it to {{to}}",
+        "from": "moved it out of {{from}}",
+        "none": "moved it"
+      },
+      "status": {
+        "fromTo": "changed the status from {{from}} to {{to}}",
+        "to": "set the status to {{to}}",
+        "from": "changed the status",
+        "none": "changed the status"
+      },
+      "priority": {
+        "fromTo": "changed the priority from {{from}} to {{to}}",
+        "to": "set the priority to {{to}}",
+        "from": "changed the priority",
+        "none": "changed the priority"
+      },
+      "type": {
+        "fromTo": "changed the type from {{from}} to {{to}}",
+        "to": "set the type to {{to}}",
+        "from": "removed the type",
+        "none": "changed the type"
+      },
+      "epic": {
+        "fromTo": "moved it from the epic {{from}} to the epic {{to}}",
+        "to": "moved it into the epic {{to}}",
+        "from": "removed it from the epic {{from}}",
+        "none": "changed the epic"
+      },
+      "assigned": {
+        "to": "assigned it to {{to}}",
+        "none": "changed the assignment"
+      },
+      "unassigned": {
+        "from": "unassigned {{from}}"
+      },
+      "labels": {
+        "added": "added labels: {{added}}",
+        "removed": "removed labels: {{removed}}",
+        "none": "changed the labels"
+      },
+      "description_edited": "edited the description",
+      "comment_added": "added a comment",
+      "comment_edited": "edited a comment",
+      "comment_deleted": "deleted a comment",
+      "file": {
+        "added": "added files: {{files}}",
+        "addedNone": "added a file",
+        "removed": "removed files: {{files}}",
+        "removedNone": "removed a file"
+      },
+      "checklist_updated": "updated the checklist",
+      "evals_updated": "updated the evals",
+      "schedule": {
+        "fromTo": "changed the due date from {{from}} to {{to}}",
+        "to": "set the due date to {{to}}",
+        "from": "removed the due date",
+        "none": "changed the schedule"
+      },
+      "version_saved": "saved version {{version}}",
+      "renamed": "renamed it",
+      "archived": "archived it",
+      "restored": "restored it",
+      "published": "published it"
+    }
   }
 }

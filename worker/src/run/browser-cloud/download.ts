@@ -3,7 +3,8 @@ import { Readable } from 'node:stream'
 import type { CdpClient } from '@nessie/browser-cloud'
 import { attributionFromActorContext } from '@nessie/runtime'
 
-import { fileServiceFor } from '../file-service.js'
+import { FETCHED_FILE_MAX_BYTES, fileServiceFor } from '../file-service.js'
+import { resolveEffectiveUserId } from '../pa-tools/access.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { originIsAuthenticated, type OriginGateState } from './origin-gate.js'
 
@@ -17,11 +18,12 @@ import { originIsAuthenticated, type OriginGateState } from './origin-gate.js'
  * script is ours and fixed, and the model supplies only a node id.
  *
  * Everything lands through the one `FileService`, so the download is
- * accounted, quota-gated and thumbnailed exactly like any upload.
+ * accounted, quota-gated and thumbnailed exactly like any upload. It is the
+ * pending upload of the person the run acts for (`resolveEffectiveUserId`, the
+ * person `send_message` and `attachment_read` act as), on every kind of run —
+ * so the same run can read it and send it. A run that acts for nobody stores
+ * it without an owner, and says that nothing can read or send it.
  */
-
-/** Big enough for reports and exports, small enough not to bloat a run. */
-const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024
 
 type DownloadOutcome = { output: string; success: boolean }
 
@@ -59,7 +61,7 @@ const hrefForNode = async (cdp: CdpClient, nodeId: number): Promise<string | nul
 export const downloadFromBrowser = async (
   cdp: CdpClient,
   context: BuiltinToolRuntimeContext,
-  input: { allowedOrigins?: readonly string[]; gate: OriginGateState | null; nodeId: number },
+  input: { gate: OriginGateState | null; nodeId: number },
 ): Promise<DownloadOutcome> => {
   const href = await hrefForNode(cdp, input.nodeId)
   if (!href) {
@@ -80,9 +82,6 @@ export const downloadFromBrowser = async (
   }
   if (!absolute.startsWith('https://')) {
     return { output: 'Only https downloads are allowed.', success: false }
-  }
-  if (input.allowedOrigins && !input.allowedOrigins.includes(new URL(absolute).origin)) {
-    return { output: 'That download is outside the private browser grant.', success: false }
   }
 
   // A signed-in browser must not be used to pull bytes off an unrelated
@@ -110,7 +109,9 @@ export const downloadFromBrowser = async (
       const response = await fetch(${JSON.stringify(absolute)}, { credentials: 'include' })
       if (!response.ok) return { error: 'status ' + response.status }
       const buffer = await response.arrayBuffer()
-      if (buffer.byteLength > ${MAX_DOWNLOAD_BYTES}) return { error: 'too large' }
+      if (buffer.byteLength > ${FETCHED_FILE_MAX_BYTES}) {
+        return { error: 'larger than ${FETCHED_FILE_MAX_BYTES / (1024 * 1024)} MiB' }
+      }
       let binary = ''
       const bytes = new Uint8Array(buffer)
       for (let index = 0; index < bytes.length; index += 1) {
@@ -145,19 +146,23 @@ export const downloadFromBrowser = async (
   const mime = typeof value.mime === 'string' ? value.mime.split(';')[0]!.trim() : 'application/octet-stream'
   const filename = filenameFrom(absolute, typeof value.disposition === 'string' ? value.disposition : null)
 
+  const ownerId = resolveEffectiveUserId(context)
   const { attachment } = await fileServiceFor(context.prisma).store({
     attribution: attributionFromActorContext(context.actorContext),
     body: Readable.from(bytes),
     filename,
     mime,
     organizationId: context.channel.organizationId,
-    uploaderId: context.run.principalUserId ?? null,
+    uploaderId: ownerId,
   })
 
   return {
     output: [
       `Downloaded ${attachment.filename} (${attachment.mime}, ${attachment.sizeBytes} bytes).`,
-      `attachment id=${attachment.id} — link it with send_message attachmentIds.`,
+      ownerId
+        ? `attachment id=${attachment.id} — read it with attachment_read, or send it with send_message attachmentIds.`
+        : `attachment id=${attachment.id} — this run acts for nobody, so the file has no owner: `
+          + 'it cannot be read with attachment_read or sent with send_message.',
     ].join('\n'),
     success: true,
   }

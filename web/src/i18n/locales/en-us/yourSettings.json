@@ -1,0 +1,178 @@
+{
+  "intro": "Open Your settings to change your profile, arrange the app and choose how Nessie notifies you.",
+  "sections": {
+    "where": {
+      "title": "Where to find it",
+      "text": [
+        "Open your account menu → <strong>Your settings</strong>."
+      ],
+      "items": [
+        "<strong>Profile</strong> — how you appear.",
+        "<strong>Connected accounts</strong> → <strong>Email</strong> — your mail and calendar accounts, and what your team sees of your calendar.",
+        "<strong>Appearance</strong> — colors, navigation, text size and other display settings.",
+        "<strong>Notifications</strong> — which notifications get delivered and when.",
+        "<strong>Security</strong> → <strong>Access keys</strong> — keys and logins saved for integrations."
+      ]
+    },
+    "appearance": {
+      "title": "Change how Nessie looks",
+      "items": [
+        "Open <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong> to choose a <strong>Theme</strong> for your account.",
+        "Under <strong>Styles</strong>, choose your <strong>Text size</strong> or <strong>Navigation style</strong>. <strong>Classic</strong> lists an agent’s conversations beside the chat. <strong>Tree</strong> lists them under the agent in the left menu and opens documents as a tree.",
+        "Where the app supports it, change the <strong>App icon</strong> under <strong>Styles</strong>."
+      ],
+      "after": [
+        "<strong>Agent portraits</strong> shows the team’s portrait settings. Organization owners and admins can change them for the team."
+      ]
+    },
+    "navigation": {
+      "title": "Reorder navigation and add project shortcuts",
+      "steps": [
+        "Open <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Sections</strong>.",
+        "Drag a section to move it, or use its move up and down controls.",
+        "Press <strong>Add project</strong>, choose a project and press <strong>Add shortcut</strong> to put it in your navigation. Use the remove control beside the shortcut when you no longer need it."
+      ],
+      "after": [
+        "Everyone in a work team can open <strong>Finance</strong> and <strong>Dev</strong> from the main navigation.",
+        "Your order and shortcuts are saved for this team and follow you across devices."
+      ]
+    },
+    "notifications": {
+      "title": "Choose which notifications reach you",
+      "text": [
+        "Open <strong>Your settings</strong> → <strong>Notifications</strong>. The same controls are on <strong>Profile</strong>. Changes save as you make them."
+      ],
+      "items": [
+        "Under <strong>Push</strong>, use <strong>Push enabled</strong> to control delivery. Under <strong>Notify me about</strong>, choose the kinds you want, such as <strong>Channel messages</strong> or <strong>Mentions</strong>. Turn off <strong>Show message text</strong> to keep message text out of push notifications. Direct message notifications show the conversation name only when it differs from the sender’s name.",
+        "When message text is shown, notifications for replies over 20 words can show a one-line summary written by the agent. Shorter replies show the message text.",
+        "Turn on <strong>Quiet hours</strong> and choose <strong>Start</strong>, <strong>End</strong> and <strong>Time zone</strong> to quiet delivery on a schedule.",
+        "For a pause across your Nessie devices, use <strong>Focus mode</strong> → <strong>Pause distractions</strong>. It pauses push notifications, app badges and unread emphasis until you turn it off.",
+        "On a supported browser, turn on <strong>Browser notifications</strong> and allow notifications when the browser asks. If you previously blocked them, change the permission in your browser settings."
+      ]
+    },
+    "muteConversation": {
+      "title": "Mute or unmute a conversation",
+      "steps": [
+        "Open the conversation and go to <strong>Details</strong> → <strong>Notifications</strong>.",
+        "Turn on <strong>Mute this conversation</strong>.",
+        "To undo it, return to the conversation’s settings or open <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong> and press <strong>Unmute</strong> beside it."
+      ]
+    },
+    "appear": {
+      "title": "How you appear",
+      "text": [
+        "Under <strong>Profile</strong> → <strong>How you appear</strong>, choose two things for this organization:"
+      ],
+      "items": [
+        "<strong>Your color</strong> — stands for you wherever your team is shown side by side, such as the team’s calendar. It saves when you press it.",
+        "<strong>What agents call you</strong> — a name or form of address, such as Tom or Mrs. Carter, in one line of up to 60 characters. Press <strong>Save</strong>. Every agent working for you uses it."
+      ],
+      "after": [
+        "Nessie shows your initials if your profile picture can’t load."
+      ]
+    },
+    "timeZone": {
+      "title": "Your time zone",
+      "text": [
+        "Under <strong>Profile</strong> → <strong>How you appear</strong>, <strong>Your time zone</strong> is the zone your agents read times in. Your working hours on the <strong>Calendar</strong> are in it too. It saves when you choose it."
+      ],
+      "items": [
+        "<strong>Automatic</strong> — the zone of the device you are using. Nessie sets it for you and changes it when your device changes zone, for example when you travel.",
+        "Any other zone you choose stays until you change it, wherever your device is.",
+        "Agents see the current date and time in your time zone and when each message was sent, so “at 3 p.m.” and “tomorrow” mean your 3 p.m. and your tomorrow."
+      ],
+      "after": [
+        "Owners and admins can set a default for the organization and for each team under <strong>Admin</strong> → <strong>Organization</strong> → <strong>Profile</strong> → <strong>Time zone</strong>. It is used for people who have not set their own and for scheduled agent work."
+      ]
+    },
+    "calendar": {
+      "title": "What your team sees of your calendar",
+      "text": [
+        "On <strong>Connected accounts</strong> → <strong>Email</strong>, <strong>What your team sees of your calendar</strong> sets how much of your connected calendar your teammates can see. It saves when you press it and covers every team in the organization."
+      ],
+      "items": [
+        "<strong>Titles, places and guests</strong> — event details, including guests.",
+        "<strong>Titles and places</strong> — event details without the guest list. Events you marked private show only as busy.",
+        "<strong>Only busy</strong> — when you are busy, and nothing about what it is. Everyone starts here.",
+        "<strong>Nothing</strong> — nothing of your calendar."
+      ],
+      "after": [
+        "You always see your own calendar in full. Nobody else can widen this for you, an owner or admin included."
+      ]
+    },
+    "microsoft": {
+      "title": "Connect a Microsoft calendar",
+      "text": [
+        "Your calendar can be Google or Microsoft. A Google calendar is connected on <strong>Calendar & Meet</strong>. For Microsoft:"
+      ],
+      "steps": [
+        "On <strong>Email</strong>, press <strong>Connect mailbox</strong>, choose <strong>Microsoft</strong> and sign in. The account is connected for email.",
+        "Under <strong>What your team sees of your calendar</strong>, press <strong>Allow calendar</strong> beside the account and agree in Microsoft.",
+        "To let agents change entries as well, press <strong>Allow changes</strong>."
+      ]
+    },
+    "agents": {
+      "title": "What an agent with calendar access reads",
+      "text": [
+        "An agent that may read calendars reads your own calendar and the team’s week. It never sees more than the person it works for would."
+      ],
+      "items": [
+        "It sees teammates’ calendars only as each of them chose under <strong>What your team sees of your calendar</strong>.",
+        "When it answers in a shared conversation, what it read from a calendar reaches only the people who could see it themselves.",
+        "It changes entries only on the calendar of the person who asks, and only when it may change calendar entries.",
+        "Your Personal Assistant can read calendars. For any other agent, an organization owner or admin switches it on."
+      ]
+    },
+    "health": {
+      "title": "When a connected account stops working",
+      "text": [
+        "When your Google or Microsoft account, or a mailbox you connected with its password, stops working, you get one entry in your bell. Nobody else is told. The entry says what to do:"
+      ],
+      "items": [
+        "<strong>Sign in again</strong> — the provider refused the saved sign-in, or the mailbox refused its password. Connect the account again; for a mailbox, use its current password.",
+        "<strong>Allow the calendar again</strong> — the account still signs in, but the provider no longer lets Nessie read its calendar. Press <strong>Allow calendar</strong> beside it."
+      ],
+      "after": [
+        "The entry opens <strong>Connected accounts</strong> → <strong>Email</strong>, where you fix it. It disappears once the account works again. A slow or briefly unavailable provider is not a failure and sends nothing."
+      ]
+    },
+    "keys": {
+      "title": "Access keys",
+      "text": [
+        "<strong>Security</strong> → <strong>Access keys</strong> lists the keys and logins saved for integrations: your own, and those of the organization, the team you are working in and its projects. Their values stay in the vault."
+      ]
+    },
+    "showKey": {
+      "title": "Show or copy a key",
+      "text": [
+        "You can show or copy the value of a key you may change: your own keys, every key on the page if you are an organization owner or admin, and a project’s keys if the project is protected (only its members can open it) and you are one of its members."
+      ],
+      "steps": [
+        "Press <strong>Show</strong> or <strong>Copy</strong> on the key’s row.",
+        "When <strong>Sign in again</strong> opens, prove it is you. On a Nessie account, enter the code Nessie emails you and, if you use one, your authenticator code. On a Nessie your organization hosts without a sign-in service, enter your password.",
+        "The value shows. It hides again after 30 seconds, or as soon as you leave the window."
+      ],
+      "after": [
+        "After you sign in again, you can show values in that browser for five minutes without being asked. Copy does not clear your clipboard afterwards. You can show 30 values in ten minutes. Every Show and Copy is recorded in the audit log. A supervised member cannot see values."
+      ]
+    },
+    "editKey": {
+      "title": "Edit a key",
+      "steps": [
+        "Press <strong>Edit</strong> on a key you may change.",
+        "Change its name, <strong>Description</strong>, <strong>User name</strong>, <strong>Web address</strong> or <strong>Note</strong>. To replace the value, type it in <strong>New value</strong>; left empty, the value stays as it is.",
+        "Press <strong>Save changes</strong>."
+      ],
+      "after": [
+        "Integrations look a key up by its name. Renaming a key changes that name, so update anything that uses the old one."
+      ]
+    },
+    "good": {
+      "title": "Good to know",
+      "items": [
+        "Your color, what agents call you and what your team sees of your calendar apply in one organization. In another organization you choose again.",
+        "A Google or Microsoft account belongs to the team you connected it in."
+      ]
+    }
+  }
+}

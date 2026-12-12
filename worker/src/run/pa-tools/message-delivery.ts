@@ -1,7 +1,8 @@
 import { Prisma } from '@prisma/client'
-import { grantMessageDisclosure, notificationPreview } from '@nessie/runtime'
+import { notificationPreview } from '@nessie/runtime'
 import { captureUserMessageMemory } from '@nessie/memory'
 import {
+  captureActorAuthorityReference,
   CHAT_MESSAGE_MAX_CHARS,
   redactDetectedSecrets,
   TICKET_WORK_STEER_METADATA_KEY,
@@ -12,7 +13,7 @@ import {
   parseThreadId,
   parseUserId,
 } from '@nessie/schemas'
-import { enqueueOrchestrateDecide } from '@nessie/db'
+import { enqueueOrchestrateDecide, isSelectedTeam } from '@nessie/db'
 import {
   canPostInTicketWorkThread,
   enqueueTicketWorkThreadMessage,
@@ -20,9 +21,10 @@ import {
   TICKET_WORK_THREAD_READ_ONLY_SENTENCE,
 } from '@nessie/team-admin'
 import { isDelegatedSystemDmChannelType } from '../delegated-identity.js'
+import { releaseWrite } from '../execute/requester-authority.js'
 import { createMessageMentionAlerts } from '../mention-alerts.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { requireActingUserId } from './access.js'
+import { requireActingUserId, resolveRunTeamId } from './access.js'
 import {
   buildRealtimeScopesForChannel,
   resolveMessageDestination,
@@ -52,16 +54,56 @@ const attachmentIdsForMessage = (value: unknown): string[] => {
   return ids
 }
 
-export const runSendMessageTool = async (
+type MessageDeliveryInput = {
+  attachmentIds?: unknown
+  channelId?: string
+  content: string
+  targetUserId?: string
+  threadId?: string
+}
+
+/**
+ * Who shares a `send_message` post into the room it goes to: the person whose
+ * own live turn the run serves, when they read that room and can, right now,
+ * read every source the run used (requester authority,
+ * docs/standards/disclosure-boundaries/requester-authority.md). The post keeps
+ * its stamp and they share it there, as the reply card's Share would. Nobody
+ * asking, somebody outside the room or a source they cannot read leaves it
+ * stamped and withheld in that room. Who wrote the sources and what the
+ * request said do not enter the share, and the read predicate lifts the post
+ * only while its granter can still read every source, private conversations
+ * included (`disclosure-access.ts`).
+ */
+const requesterShare = async (context: BuiltinToolRuntimeContext, channelId: string): Promise<string | null> => {
+  if (!context.consumedSources) return null
+  const release = await releaseWrite({
+    prisma: context.prisma, actorContext: context.actorContext, sources: context.consumedSources,
+    humanAuthorityAdmission: context.humanAuthorityAdmission, uoaAssuranceResolver: context.uoaAssuranceResolver,
+    destination: { organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context), channelId },
+    // The stamp keeps every private conversation, the Personal Assistant's own included.
+    releasesPrivateConversations: true,
+    agentId: context.agentId, runId: context.run.id, toolName: 'send_message',
+  })
+  return release.kind === 'released' ? release.requesterUserId : null
+}
+
+/** Explicit delegated send remains a human-authored ingress. */
+export const runSendMessageTool = (
+  context: BuiltinToolRuntimeContext, input: MessageDeliveryInput,
+): Promise<ToolExecutionResult> => deliverToolMessage(context, input, 'delegated_user')
+
+/** Generated artifacts are output of this agent, not a new human request. */
+export const postAgentArtifactMessage = (
+  context: BuiltinToolRuntimeContext, input: MessageDeliveryInput,
+): Promise<ToolExecutionResult> => deliverToolMessage(context, input, 'agent_artifact')
+
+const deliverToolMessage = async (
   context: BuiltinToolRuntimeContext,
-  input: {
-    attachmentIds?: unknown
-    channelId?: string
-    content: string
-    targetUserId?: string
-    threadId?: string
-  },
+  input: MessageDeliveryInput,
+  authorship: 'delegated_user' | 'agent_artifact',
 ): Promise<ToolExecutionResult> => {
+  const delegatedUser = authorship === 'delegated_user'
+  const role = delegatedUser ? 'user' : 'assistant'
   const userId = requireActingUserId(context)
   // Every human ingress refuses a credential before persistence; `send_message`
   // is the agent's ingress and had no such guard. Redacting rather than
@@ -109,6 +151,8 @@ export const runSendMessageTool = async (
   // were never implied. The destination's own chain decides: anything the run
   // consumed that this destination does not imply is stamped on the post.
   const destinationBasis = await resolveToolPostBasis(context, destination.channelId)
+  const sharedBy = delegatedUser && destinationBasis.length > 0
+    ? await requesterShare(context, destination.channelId) : null
 
   const message = await context.prisma.$transaction(async (tx) => {
     const created = await tx.message.create({
@@ -117,11 +161,17 @@ export const runSendMessageTool = async (
         metadata: {
           delegatedByAgentId: context.agentId,
           delegatedFromRunId: context.run.id,
-          ...(workThread ? { [TICKET_WORK_STEER_METADATA_KEY]: true } : {}),
+          ...(workThread && delegatedUser ? { [TICKET_WORK_STEER_METADATA_KEY]: true } : {}),
         } as Prisma.InputJsonValue,
-        role: 'user',
+        role,
         threadId: parseThreadId(destination.threadId),
-        userId: parseUserId(userId),
+        ...(delegatedUser ? { userId: parseUserId(userId) } : {
+          agentId: context.agentId,
+          // Only the verified PA presence carries this structural principal;
+          // a shared agent's effective upload owner is not PA authorship.
+          ...(context.agentKind === 'personal_assistant' && context.run.principalUserId
+            ? { onBehalfOfUserId: context.run.principalUserId } : {}),
+        }),
       },
       select: {
         id: true,
@@ -140,6 +190,8 @@ export const runSendMessageTool = async (
           messageId: null,
           // An executor command's image is the run's, not a pending upload.
           executorCommandId: null,
+          // A file sent to a Clients customer is that conversation's.
+          commsMessageId: null,
           organizationId: context.channel.organizationId,
           uploaderId: userId,
         },
@@ -160,9 +212,25 @@ export const runSendMessageTool = async (
       messageId: created.id,
       organizationId: String(context.channel.organizationId),
     })
+    // Shared in the post's own write, so no reader of the room sees it
+    // withheld first. It is the one-message grant the reply card's Share
+    // makes, re-checked on every read against its granter's current access
+    // and closed by an edit (`grantMessageDisclosure`).
+    if (sharedBy) {
+      await tx.disclosureGrant.create({
+        data: {
+          audienceId: destination.channelId,
+          audienceKind: 'channel',
+          grantActorContext: captureActorAuthorityReference(context.actorContext) as unknown as Prisma.InputJsonValue,
+          grantedByUserId: sharedBy,
+          messageId: created.id,
+          organizationId: String(context.channel.organizationId),
+        },
+      })
+    }
     // A steer wakes the thread's work record, decided by the worker as a
     // `thread_message` follow; enqueued with the message so neither lands alone.
-    if (workThread) {
+    if (workThread && delegatedUser) {
       await enqueueTicketWorkThreadMessage(tx, {
         organizationId: workThread.organizationId,
         messageId: created.id,
@@ -171,31 +239,14 @@ export const runSendMessageTool = async (
     return created
   })
 
-  // The authorization gate proved a model judgement over the live request;
-  // this shared service separately proves present-day source entitlement,
-  // original authorship and the exact destination before it creates the same
-  // one-message grant that the card route uses.
-  if (context.disclosureShareAuthorized && destinationBasis.length > 0) {
-    const grantedByUserId = context.run.originatingUserId
-    if (grantedByUserId) {
-      await grantMessageDisclosure(context.prisma, {
-        audienceId: destination.channelId,
-        audienceKind: 'channel',
-        // This row was created from `content` moments above. Binding the
-        // automatic share to that exact persisted text keeps it on the same
-        // stale-content boundary as the acknowledgement card.
-        expectedContent: content,
-        messageId: message.id,
-        organizationId: String(context.channel.organizationId),
-        userId: grantedByUserId,
-      })
-    }
-  }
-
   // Capture writes this content back as durable memory. A restricted post must
   // not become a memory that later recall serves without the restriction, so a
   // stamped post is not captured at all.
-  if (context.memoryCaptureConfig && destinationBasis.length === 0) {
+  // Filed in the run's team: a person's memory is recalled only there.
+  const memoryTeamId = delegatedUser && context.memoryCaptureConfig && destinationBasis.length === 0
+    ? resolveRunTeamId(context)
+    : null
+  if (delegatedUser && context.memoryCaptureConfig && destinationBasis.length === 0 && isSelectedTeam(memoryTeamId)) {
     await captureUserMessageMemory(
       {
         channelId: destination.channelId,
@@ -204,9 +255,7 @@ export const runSendMessageTool = async (
         messageId: message.id,
         organizationId: context.channel.organizationId,
         projectId: context.actorContext.tenant.projectId,
-        teamId:
-          context.actorContext.tenant.teamId
-          ?? context.actorContext.actionContext.teamId,
+        teamId: memoryTeamId,
         sourceAudience: destination.channelType === 'dm' ? 'dm' : 'channel',
         threadId: destination.threadId,
         userId,
@@ -233,7 +282,7 @@ export const runSendMessageTool = async (
     }),
     {
       data: {
-        agentId: undefined,
+        agentId: delegatedUser ? undefined : context.agentId,
         channelId: parseChannelId(destination.channelId),
         // Channel-wide push: a restricted post goes out content-free, since the
         // wire reaches every connected member regardless of entitlement.
@@ -241,7 +290,7 @@ export const runSendMessageTool = async (
           ? { restricted: true }
           : { contentPreview: notificationPreview(content, 200) }),
         messageId: message.id,
-        role: 'user',
+        role,
         threadId: parseThreadId(destination.threadId),
       },
       event: 'message.new',
@@ -251,13 +300,15 @@ export const runSendMessageTool = async (
   // Agent-authored @mentions (the PA posting as its owner) create the same
   // durable alerts as human-authored ones — but never for a restricted post,
   // which would hand a non-entitled recipient its existence and a way in.
-  if (destinationBasis.length === 0) {
+  if (delegatedUser && destinationBasis.length === 0) {
     await createMessageMentionAlerts(
-      { prisma: context.prisma, realtimeTransport: context.realtimeTransport },
+      { prisma: context.prisma, realtimeTransport: context.realtimeTransport,
+        personDisplays: context.personDisplays, uoaAssuranceResolver: context.uoaAssuranceResolver },
       {
         organizationId: context.channel.organizationId,
         channelId: destination.channelId,
         threadId: destination.threadId,
+        actorContext: context.actorContext,
         messageId: message.id,
         messageCreatedAt: message.createdAt,
         content,
@@ -275,7 +326,7 @@ export const runSendMessageTool = async (
   let queuedReplyCount = 0
   // A work thread's message starts no ordinary run: the job enqueued above is
   // the agent's only way to hear it.
-  if (destination.channelAgents.length > 0 && !workThread) {
+  if (delegatedUser && destination.channelAgents.length > 0 && !workThread) {
     // The shared chokepoint, not a raw enqueue: it resolves the destination
     // channel and stamps the delegated identity that destination implies. This
     // path used to stamp `effectiveUserId` unconditionally with the *current*
@@ -292,7 +343,7 @@ export const runSendMessageTool = async (
         channelId: parseChannelId(destination.channelId),
         content,
         messageId: message.id,
-        role: 'user',
+        role,
         threadId: parseThreadId(destination.threadId),
       },
       `orchestrate:${message.id}`,

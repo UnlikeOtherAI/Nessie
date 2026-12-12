@@ -13,6 +13,7 @@ const readyPrivate = (): ExecutorAvailabilityInput => ({
   localPolicyAllows: true,
   logicalToolAllowed: true,
   operationGrantState: 'allowed',
+  ownerPaused: false,
   scope: { agentAssigned: true, humanAssignment: 'use', kind: 'private' },
 })
 
@@ -59,6 +60,16 @@ test('project availability requires both entitlement and exact run project', () 
 test('availability fails closed before local execution for every missing gate', () => {
   assert.deepEqual(
     resolveExecutorAvailability({ ...readyPrivate(), executorStatus: 'paused' }),
+    { available: false, reason: 'executor_offline' },
+  )
+  // Connected but paused by its owner on the computer: nothing is routed to it.
+  assert.deepEqual(
+    resolveExecutorAvailability({ ...readyPrivate(), ownerPaused: true }),
+    { available: false, reason: 'owner_paused' },
+  )
+  // Offline wins: the pause is not what keeps work away then.
+  assert.deepEqual(
+    resolveExecutorAvailability({ ...readyPrivate(), executorStatus: 'offline', ownerPaused: true }),
     { available: false, reason: 'executor_offline' },
   )
   assert.deepEqual(

@@ -1,0 +1,39 @@
+{
+  "scenario": "tenant-switch-stale-lookup",
+  "width": 390,
+  "before": true,
+  "passed": true,
+  "documents": [
+    "https://rafiki.nessie.test/rafiki/channels",
+    "https://nessie.test/login"
+  ],
+  "counters": {
+    "sourceSwitches": 1,
+    "canonicalSwitches": 0,
+    "sourceHandoffs": 1,
+    "targetHandoffs": 0,
+    "sourceRedemptions": 1,
+    "targetRedemptions": 0,
+    "authorizations": 0,
+    "exchanges": 0,
+    "unrelatedReads": 7,
+    "revocations": 0,
+    "wrongTeamReads": 0,
+    "prematureTargetHandoffs": 0
+  },
+  "screenshots": [
+    "tenant-switch-stale-lookup-before-source-app-390.png",
+    "tenant-switch-stale-lookup-before-source-picker-390.png",
+    "tenant-switch-stale-lookup-before-source-opening-390.png",
+    "tenant-switch-stale-lookup-before-source-handoff-opening-390.png",
+    "tenant-switch-stale-lookup-before-canonical-restoring-source-390.png",
+    "tenant-switch-stale-lookup-before-canonical-opening-team-390.png",
+    "tenant-switch-stale-lookup-before-canonical-account-changed-390.png",
+    "tenant-switch-stale-lookup-before-stale-target-answer-ignored-390.png"
+  ],
+  "pendingResources": [],
+  "failedResources": [
+    "403 https://api.nessie.test/api/auth/uoa/team",
+    "403 https://api.nessie.test/api/auth/tenant-handoff"
+  ]
+}

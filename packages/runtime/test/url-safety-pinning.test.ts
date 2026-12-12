@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import { createServer, type Server } from 'node:http'
-import { AddressInfo } from 'node:net'
+import { AddressInfo, connect } from 'node:net'
 import { after, describe, it } from 'node:test'
+import { Agent, fetch as undiciFetch } from 'undici'
 
 import {
   assertSafeUrlPinned,
   createPinnedFetchAgent,
   pinnedConnect,
+  pinnedFetch,
   safeFetch,
   UrlSafetyError,
 } from '../src/url-safety.js'
@@ -83,9 +85,10 @@ describe('createPinnedFetchAgent', () => {
 
     const agent = createPinnedFetchAgent(['127.0.0.1'])
     await assert.rejects(
-      fetch(`http://public.test:${server.port}/`, {
+      undiciFetch(`http://public.test:${server.port}/`, {
         dispatcher: agent,
-      } as RequestInit & { dispatcher: unknown }),
+      }),
+      (error: unknown) => error instanceof Error && error.cause instanceof UrlSafetyError,
     )
     await agent.close()
     assert.equal(hits, 0, 'the loopback server must never be reached')
@@ -94,9 +97,10 @@ describe('createPinnedFetchAgent', () => {
   it('refuses when every pinned address is private', async () => {
     const agent = createPinnedFetchAgent(['10.0.0.5'])
     await assert.rejects(
-      fetch('http://example.test/', {
+      undiciFetch('http://example.test/', {
         dispatcher: agent,
-      } as RequestInit & { dispatcher: unknown }),
+      }),
+      (error: unknown) => error instanceof Error && error.cause instanceof UrlSafetyError,
     )
     await agent.close()
   })
@@ -149,6 +153,43 @@ describe('pinnedConnect', () => {
 })
 
 describe('safeFetch', () => {
+  it('uses a compatible fetch and dispatcher for real responses and redirects', async (t) => {
+    const paths: string[] = []
+    const server = await startServer((path) => {
+      paths.push(path)
+      return path === '/start'
+        ? { status: 302, headers: { location: '/end' } }
+        : { status: 200, headers: { 'content-type': 'application/json' }, body: '{"ok":true}' }
+    })
+    // Only replace the physical socket destination. Keep the production fetch
+    // and Undici dispatcher/handler exchange: injected fetches hid this outage.
+    const wireAgent = new Agent({
+      connect: (_options, callback) => {
+        const socket = connect({ host: '127.0.0.1', port: server.port })
+        socket.once('connect', () => callback(null, socket))
+        socket.once('error', (error) => callback(error, null))
+      },
+    })
+    const dispatch = Agent.prototype.dispatch
+    const replacement = t.mock.method(Agent.prototype, 'dispatch', function (options, handler) {
+      return dispatch.call(wireAgent, options, handler)
+    })
+    try {
+      const options = { resolveHost: async () => ['93.184.216.34'] }
+      const raw = await pinnedFetch('http://transport.test/start', {}, options)
+      assert.equal(raw.status, 302)
+      await raw.body?.cancel()
+      const response = await safeFetch('http://transport.test/start', {}, options)
+      assert.equal(response.status, 200)
+      assert.deepEqual(await response.json(), { ok: true })
+      assert.deepEqual(paths, ['/start', '/start', '/end'])
+    } finally {
+      replacement.mock.restore()
+      await wireAgent.close()
+      await server.close()
+    }
+  })
+
   // Every hop is validated before it is dialled, so the transport only ever sees
   // URLs that passed the guard. Recording them proves which hops were attempted.
   const recordingTransport = (

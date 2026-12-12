@@ -3,6 +3,7 @@ import type { Surface, SurfaceParent } from './page-types'
 import {
   toAdmin,
   toConnectedAccounts,
+  toOrganizationSecurity,
   toSettings,
   toSettingsSecurity,
   toStatus,
@@ -36,8 +37,8 @@ export const createAdminPersonalSettingsSurfaces = (adminRoot: string): Surface[
 const PERSONAL_PATTERNS = {
   settings: {
     page: {
-      pattern:
-      /^\/settings\/(?:profile|notifications|appearance|status|accounts|google|computers|keys|usage|security)$/,
+      // eslint-disable-next-line max-len -- The navigation totality gate requires a complete regex literal.
+      pattern: /^\/settings\/(?:profile|notifications|appearance|status|accounts|google|computers|keys|usage|security|hubspot)$/,
     },
     status: { pattern: /^\/settings\/status\/([^/]+)$/ },
     google: { pattern: /^\/settings\/google\/([^/]+)$/ },
@@ -46,8 +47,8 @@ const PERSONAL_PATTERNS = {
   },
   admin: {
     page: {
-      pattern:
-      /^\/admin\/personal\/(?:profile|notifications|appearance|status|accounts|google|computers|keys|usage|security)$/,
+      // eslint-disable-next-line max-len -- The navigation totality gate requires a complete regex literal.
+      pattern: /^\/admin\/personal\/(?:profile|notifications|appearance|status|accounts|google|computers|keys|usage|security|hubspot)$/,
     },
     status: { pattern: /^\/admin\/personal\/status\/([^/]+)$/ },
     google: { pattern: /^\/admin\/personal\/google\/([^/]+)$/ },
@@ -66,17 +67,20 @@ const createPersonalSettingsDetails = (root: string, context: 'settings' | 'admi
   })
   return [
     {
+      fillsViewport: true,
       depth: 1,
-      // `tab` is Connected accounts' strip (`mail` · `chat` · `tickets` ·
-      // `browsers` · `ai` · `apps`), `filter` Your computers' Mine · Shared with me,
-      // `status` Saved keys' Active · Revoked. `code` is Security's: a program's
-      // own verification link carries it, and it opens the pairing dialog on the
-      // decision before leaving the address. `connected`, `error` and `provider`
-      // are Connected accounts' OAuth return: its notice, on the tab the provider
-      // belongs to.
+      // `tab` is Security's Devices/Programs or Connected accounts' strip (`mail` · `chat` · `tickets` ·
+      // `browsers` · `ai` · `apps`) or Your computers' Install · Command line · Computers,
+      // `status` Saved keys' Active · Revoked. `code` and `authorize` are
+      // Security's: a program's own verification link carries the first, and
+      // Nessie's OAuth authorize endpoint sends ChatGPT or Claude's sign-in here
+      // with the second; each opens its decision before leaving the address.
+      // `connected`, `error` and `provider` are Connected accounts' OAuth
+      // return: its notice, on the tab the provider belongs to.
       intent: {
-        consume: ['code', 'connected', 'error', 'provider'],
-        state: ['tab', 'filter', 'status'],
+        consume: ['authorize', 'code', 'connected', 'error', 'provider'],
+        hash: ['telephoneChallenge'],
+        state: ['tab', 'filter', 'status', 'team'],
       },
       parent: admin ? undefined : 'origin',
       parentOf: admin ? toAdmin : toSettings,
@@ -89,6 +93,7 @@ const createPersonalSettingsDetails = (root: string, context: 'settings' | 'admi
       // Not `splitInline`: a status is its own route component, so a wide
       // layout pushes it like every other detail screen rather than the list
       // page rendering it in a second column of its own.
+      fillsViewport: true,
       depth: 2,
       identityOf: (match) => `status:${match[1]}`,
       keyScope: () => 'status',
@@ -99,6 +104,7 @@ const createPersonalSettingsDetails = (root: string, context: 'settings' | 'admi
       type: 'nested',
     },
     {
+      fillsViewport: true,
       depth: 2,
       identityOf: (match) => `connection:${match[1]}`,
       keyScope: () => 'connection',
@@ -112,6 +118,7 @@ const createPersonalSettingsDetails = (root: string, context: 'settings' | 'admi
       // One account of any kind, addressed `<kind>:<id>` (`mailbox:…`,
       // `comms:…`, `ai-plan:…`), pushed from its tab of Connected accounts; a
       // warm Back pops to that tab, and a cold link falls back to the page.
+      fillsViewport: true,
       depth: 2,
       identityOf: (match) => `connection:${match[1]}`,
       keyScope: () => 'connection',
@@ -123,10 +130,12 @@ const createPersonalSettingsDetails = (root: string, context: 'settings' | 'admi
     },
     {
       // One program signed in as you, pushed from Security.
+      fillsViewport: true,
       depth: 2,
       identityOf: (match) => `paired-agent:${match[1]}`,
       keyScope: () => 'paired-agent',
-      parentOf: () => parent(toSettingsSecurity()),
+      // Admin has one Security page; a person's own credential goes back to its Nessie MCP tab.
+      parentOf: () => (admin ? toOrganizationSecurity('programs') : toSettingsSecurity()),
       ...patterns.programs,
       root,
       section: 'admin',

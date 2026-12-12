@@ -48,11 +48,11 @@ databaseTest('channel decision policies keep channel authority, exact bindings, 
       } },
     ] }],
   }
-  const input = { organizationId, channelId: channel.id, userId: memberId }
+  const input = { organizationId, channelId: channel.id, teamId: team.id, userId: memberId }
   const localAuthority = { settings: null, uoaConfigured: false }
   const actorContext = AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: memberId },
-    tenant: { organizationId },
+    tenant: { organizationId, teamId: team.id },
     actionContext: { requestId: randomUUID() },
   })
 

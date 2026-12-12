@@ -58,7 +58,7 @@ export const resolveTriggerTargetChannel = async (
       visibility: true,
     },
   })
-  if (!channel) return refuse('no such channel in this organisation')
+  if (!channel || !channel.project || !channel.projectId) return refuse('no such channel in this organisation')
   const room = `#${channel.label}`
   if (channel.archivedAt) return refuse(`${room} is archived; pick a live channel`)
   if (channel.type !== 'standard' || channel.systemChannelType || channel.dmKey) {
@@ -74,5 +74,5 @@ export const resolveTriggerTargetChannel = async (
   }
   const bound = await tx.agentBinding.count({ where: { agentId: input.agent.id, channelId: channel.id } })
   if (bound === 0) return refuse(`${input.agent.name} is not in ${room}; add it to the channel first`)
-  return channel
+  return { ...channel, project: channel.project, projectId: channel.projectId }
 }

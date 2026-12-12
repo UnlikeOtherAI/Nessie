@@ -1,0 +1,37 @@
+{
+  "id": "kilomayo",
+  "business": "KiloMayo",
+  "url": "https://kilomayo.com",
+  "who": "Jakub, one of the founders. He writes in English.",
+  "research": true,
+  "opening": "Hey. We want 10,000 restaurants and pubs on KiloMayo, starting in the Czech Republic. I want the outreach to feel personal, not spam. Something like: 'five pubs near you closed this year, here are their names, maybe we can help you run a bit more efficiently.' Should the first touch be a text message? You tell me. Show me the whole road to 10,000 and get it going.",
+  "attachments": [],
+  "stages": [
+    {
+      "stage": 2,
+      "reply": "From Jakub, the next day:\n\nGo on your own assumptions for now. I can't pull numbers together this week. One thing from experience: nobody here reads email. Our best results so far come from talking to venues on Instagram. I've attached our venue database from SharpGrid, about 73,000 places. I approve every message.\n\nResearch is switched on. Use it for whatever you need to know properly and just tell me what went out. Show me the whole road: who they are, how many of them there are, where their details come from, what it costs us and what has to be true at each step.",
+      "attachments": [
+        {
+          "kind": "local",
+          "files": "sharpgrid-venues.csv",
+          "source": "~/Downloads/SharpGrid-restaurants.xlsx",
+          "note": "The owner's licensed venue list, converted to CSV. Never commit it."
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "reply": "From Jakub, three days later:\n\nA colleague cut the statistics office's register to food and drink businesses, with founding and end dates. It is attached. The research reports are in the Sales folder now. Build the first pool, show me what the data can and cannot tell us, bring me the first batch to approve, and set up a regular review so that I hear every week what has moved.",
+      "attachments": [
+        {
+          "kind": "download",
+          "files": "res-cinnosti-56.csv",
+          "source": "https://opendata.csu.gov.cz/soubory/od/od_org03/res_data.csv",
+          "note": "Rows whose NACE column starts with 56."
+        }
+      ],
+      "researchers": true
+    }
+  ],
+  "goal": "Judge the venue database honestly, make the owner's 'closed near you' idea true or say exactly what is missing, choose the channel from this market's evidence, and size the road to 10,000."
+}

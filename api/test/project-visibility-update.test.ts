@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify'
 import { PrismaClient } from '@prisma/client'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import {
   parseOrganizationId,
   parseTeamId,
@@ -11,7 +12,7 @@ import {
 
 import { sendApiError } from '../src/lib/api.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
-import { registerProjectRoutes } from '../src/sections/tasks/routes/projects.js'
+import { registerProjectRoutes } from '../src/routes/projects.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
@@ -60,33 +61,32 @@ const buildApp = async (prisma: PrismaClient) => {
         actorFor(userId)
     }
   })
-  await app.register(async (scopedApp) => {
-    registerProjectRoutes(scopedApp, {
-      prisma,
-      MEMBERSHIP_ROLES,
-      isProjectAccessibleToActor: helpers.isProjectAccessibleToActor,
-      requireActorContext: (request: FastifyRequest, reply: FastifyReply) => {
-        const context = (request as FastifyRequest & { actorContext?: AuthorizedActionContext })
-          .actorContext
-        if (context) return context
-        sendApiError(reply, 401, 'AUTH_REQUIRED', 'Authentication required')
-        return null
-      },
-      requireProjectModifier: async (
-        actorContext: AuthorizedActionContext,
-        projectId: string,
-        reply: FastifyReply,
-      ) => {
-        if (await helpers.canActorModifyProject(actorContext, projectId)) return true
-        sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
-        return false
-      },
-      resolveMembershipRole: (role: string | undefined) =>
-        role === undefined
-          ? 'member'
-          : (MEMBERSHIP_ROLES as readonly string[]).includes(role) ? role : null,
-    } as unknown as RouteDeps)
-  }, { prefix: '/api/v1/tasks' })
+  registerProjectRoutes(app, {
+    prisma,
+    personDisplays: createLivePersonDisplayResolver(),
+    MEMBERSHIP_ROLES,
+    isProjectAccessibleToActor: helpers.isProjectAccessibleToActor,
+    requireActorContext: (request: FastifyRequest, reply: FastifyReply) => {
+      const context = (request as FastifyRequest & { actorContext?: AuthorizedActionContext })
+        .actorContext
+      if (context) return context
+      sendApiError(reply, 401, 'AUTH_REQUIRED', 'Authentication required')
+      return null
+    },
+    requireProjectModifier: async (
+      actorContext: AuthorizedActionContext,
+      projectId: string,
+      reply: FastifyReply,
+    ) => {
+      if (await helpers.canActorModifyProject(actorContext, projectId)) return true
+      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
+      return false
+    },
+    resolveMembershipRole: (role: string | undefined) =>
+      role === undefined
+        ? 'member'
+        : (MEMBERSHIP_ROLES as readonly string[]).includes(role) ? role : null,
+  } as unknown as RouteDeps)
   await app.ready()
   return app
 }

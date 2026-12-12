@@ -82,6 +82,7 @@ dbTest('the four agent-document read implementations agree on one database fixtu
       organizationId: organization.id,
       ownerUserId: visibleUser.id,
       role: 'researcher',
+      teamId: team.id,
       bindings: { create: { channelId: channel.id } },
     },
   })
@@ -125,15 +126,15 @@ dbTest('the four agent-document read implementations agree on one database fixtu
     loadSpaceViewer(prisma, organization.id, {
       actorId: visibleUser.id,
       actorType: 'user',
-    }, { liveEntitlements: { kind: 'local', organizationId: organization.id, userId: visibleUser.id } }),
+    }, { liveEntitlements: { kind: 'local', organizationId: organization.id, userId: visibleUser.id }, teamId: team.id }),
     loadSpaceViewer(prisma, organization.id, {
       actorId: hiddenUser.id,
       actorType: 'user',
-    }, { liveEntitlements: { kind: 'local', organizationId: organization.id, userId: hiddenUser.id } }),
+    }, { liveEntitlements: { kind: 'local', organizationId: organization.id, userId: hiddenUser.id }, teamId: team.id }),
     loadSpaceViewer(prisma, organization.id, {
       actorId: agent.id,
       actorType: 'agent',
-    }),
+    }, { teamId: team.id }),
   ])
   const mappedSpace = mapSpace(space)
 
@@ -172,12 +173,14 @@ dbTest('the four agent-document read implementations agree on one database fixtu
     prisma.userAlert.findMany({
       where: visibleUserAlertWhere({
         organizationId: organization.id,
+        teamId: team.id,
         userId: visibleUser.id,
       }),
     }),
     prisma.userAlert.findMany({
       where: visibleUserAlertWhere({
         organizationId: organization.id,
+        teamId: team.id,
         userId: hiddenUser.id,
       }),
     }),
@@ -212,12 +215,16 @@ dbTest('a deactivated steward loses read access to an unbound agent home', async
   const project = await prisma.project.create({
     data: { name: `agent-doc-project-${suffix}`, organizationId: organization.id },
   })
+  const team = await prisma.team.create({
+    data: { name: `agent-doc-team-${suffix}`, projectId: project.id },
+  })
   const agent = await prisma.agent.create({
     data: {
       name: `Stewarded agent ${suffix}`,
       organizationId: organization.id,
       ownerUserId: user.id,
       role: 'assistant',
+      teamId: team.id,
     },
   })
   const space = await prisma.knowledgeSpace.create({
@@ -236,7 +243,7 @@ dbTest('a deactivated steward loses read access to an unbound agent home', async
   const before = await loadSpaceViewer(prisma, organization.id, {
     actorId: user.id,
     actorType: 'user',
-  }, { liveEntitlements: { kind: 'local', organizationId: organization.id, userId: user.id } })
+  }, { liveEntitlements: { kind: 'local', organizationId: organization.id, userId: user.id }, teamId: team.id })
   assert.equal(canReadSpace(mappedSpace, before), true)
 
   await prisma.organizationMember.update({
@@ -251,6 +258,6 @@ dbTest('a deactivated steward loses read access to an unbound agent home', async
   const after = await loadSpaceViewer(prisma, organization.id, {
     actorId: user.id,
     actorType: 'user',
-  }, { liveEntitlements: { kind: 'denied' } })
+  }, { liveEntitlements: { kind: 'denied' }, teamId: team.id })
   assert.equal(canReadSpace(mappedSpace, after), false)
 })

@@ -25,6 +25,8 @@ export type IntentValues<N extends string> = Readonly<Record<N, string | null>>
 export type IntentCapture<N extends string> = {
   serial: number
   values: IntentValues<N>
+  /** The shared deferred strip has not committed yet; do not replace its address. */
+  pending: boolean
 }
 
 export type IntentValue = {
@@ -116,7 +118,7 @@ export const useConsumedIntents = <N extends string>(
   const location = useLocation()
   const redirect = useRedirect()
   const enabled = options?.enabled ?? true
-  const [capture, setCapture] = useState<IntentCapture<N>>(() => ({
+  const [capture, setCapture] = useState<Omit<IntentCapture<N>, 'pending'>>(() => ({
     serial: 0,
     values: emptyValues(names),
   }))
@@ -136,7 +138,7 @@ export const useConsumedIntents = <N extends string>(
     scheduleStrip(redirect, { hash, key, pathname, search, state }, names, false)
   }, [enabled, hash, key, names, pathname, redirect, search, state])
 
-  return capture
+  return { ...capture, pending: enabled && hasValue(readIntentValues(search, names)) }
 }
 
 export const useConsumedIntent = (name: string, options?: ConsumeIntentOptions): IntentValue => {

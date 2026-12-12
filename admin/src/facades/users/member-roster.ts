@@ -1,10 +1,11 @@
 import { ApiClientError } from '@nessie/client-core'
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type {
   CreateMemberInvitationRequest,
+  CreateTeamInvitationBody,
   LocalPerson,
   LocalRosterPermissions,
-  MemberInvitationTarget,
   MemberTeamAccessResponse,
   MemberRosterPermissions,
   PeopleRosterTeam,
@@ -59,7 +60,7 @@ export const useMemberRoster = (
   enabled = true,
   teamId?: string,
 ) =>
-  usePagedList<ProviderPerson, ProviderRosterPage>({
+  usePagedList<ProviderPerson, ProviderRosterPage>({ preferenceKey: 'provider-people',
     enabled: enabled && (scope === 'organization' || Boolean(teamId)),
     items: (response) => response.items,
     params: rosterParams(scope, status, teamId),
@@ -78,7 +79,7 @@ export const useLocalRoster = (
   teamId?: string,
   options: { limit?: number; paramPrefix?: string } = {},
 ) =>
-  usePagedList<LocalPerson, LocalRosterPage>({
+  usePagedList<LocalPerson, LocalRosterPage>({ preferenceKey: 'local-people',
     enabled: enabled && (scope === 'organization' || Boolean(teamId)),
     items: (response) => response.items,
     ...(options.limit ? { limit: options.limit } : {}),
@@ -94,25 +95,14 @@ type InvitationPermissions = Pick<MemberRosterPermissions, 'addMember'> & {
 
 export const useMemberInvitations = (scope: MemberRosterScope, enabled = true, teamId?: string) =>
   usePagedList<TeamInvitationRecord, PagedRoster<TeamInvitationRecord, InvitationPermissions>>({
+    preferenceKey: 'member-invitations',
     enabled: enabled && (scope === 'organization' || Boolean(teamId)),
     items: (response) => response.items,
     params: scope === 'team' && teamId ? { team: teamId } : {},
-    path: scope === 'organization' ? '/api/v1/identity/organizations/member-invitations' : '/api/v1/identity/teams/invitations',
+    path: scope === 'organization' ? '/api/v1/identity/organization/member-invitations' : '/api/v1/identity/team/invitations',
     queryKey: scope === 'organization'
       ? organizationKeys.memberRoster('invitations')
       : teamKeys.memberRoster('invitations'),
-  })
-
-export const useInvitationTargets = (enabled: boolean) =>
-  usePagedList<MemberInvitationTarget, PagedRoster<MemberInvitationTarget, { createInvitation: boolean }>>({
-    enabled,
-    items: (response) => response.items,
-    // The invite form offers "Select all"; the largest page keeps every
-    // workspace a caller can administer on the one list it acts on.
-    limit: 100,
-    paramPrefix: 'invite-',
-    path: '/api/v1/identity/organizations/member-invitation-targets',
-    queryKey: organizationKeys.invitationTargets,
   })
 
 type CandidateEnvelope = PagedRoster<TeamMemberCandidate, {
@@ -129,7 +119,7 @@ export const useTeamMemberCandidates = (query: string, enabled: boolean, teamId?
     // roster is one team per mounted dialog, so this never crosses teams.
     placeholderData: keepPreviousData,
     queryFn: () => api.getPage<CandidateEnvelope>(withTeamTarget(
-      `/api/v1/identity/teams/members/candidates?q=${encodeURIComponent(search)}&limit=20`,
+      `/api/v1/identity/team/members/candidates?q=${encodeURIComponent(search)}&limit=20`,
       teamId,
     )),
     queryKey: teamKeys.memberCandidates(teamId ? `${teamId}:${search}` : search),
@@ -146,7 +136,7 @@ export const useMemberTeamAccess = (uoaSub: string | null, enabled: boolean) => 
         throw new Error('useMemberTeamAccess: queryFn ran without a uoaSub')
       }
       return api.getPage<MemberTeamAccessResponse>(
-        `/api/v1/identity/organizations/members/${encodeURIComponent(uoaSub)}/teams`,
+        `/api/v1/identity/organization/members/${encodeURIComponent(uoaSub)}/teams`,
       )
     },
     queryKey: organizationKeys.memberTeams(uoaSub ?? undefined),
@@ -185,36 +175,41 @@ const useRosterMutation = <TInput, TResult = unknown>(
   })
 }
 
+/**
+ * A team invitation may say the person joins supervised, with an optional age
+ * band (docs/standards/member-supervision.md → "Inviting a supervised member").
+ */
 export const useInviteMember = (scope: MemberRosterScope, teamId?: string) =>
-  useRosterMutation<CreateMemberInvitationRequest & { teamIds?: string[] }, MemberInvitationResult>((api, input) =>
+  useRosterMutation<CreateMemberInvitationRequest & { teamIds?: string[] } & Pick<CreateTeamInvitationBody, 'supervision'>,
+    MemberInvitationResult>((api, input) =>
     api.post<MemberInvitationResult>(
       scope === 'organization'
-        ? '/api/v1/identity/organizations/member-invitations'
-        : withTeamTarget('/api/v1/identity/teams/invitations', teamId),
+        ? '/api/v1/identity/organization/member-invitations'
+        : withTeamTarget('/api/v1/identity/team/invitations', teamId),
       input,
     ))
 
 export const useAddTeamMember = (teamId?: string) =>
   useRosterMutation<{ uoaSub: string }>((api, input) =>
-    api.post(withTeamTarget('/api/v1/identity/teams/members', teamId), input))
+    api.post(withTeamTarget('/api/v1/identity/team/members', teamId), input))
 
 export const useUpdateTeamMemberRole = (teamId?: string) =>
   useRosterMutation<{ role: string; uoaSub: string }>((api, input) =>
     api.put(
-      withTeamTarget(`/api/v1/identity/teams/members/${encodeURIComponent(input.uoaSub)}/role`, teamId),
+      withTeamTarget(`/api/v1/identity/team/members/${encodeURIComponent(input.uoaSub)}/role`, teamId),
       { role: input.role },
     ))
 
 export const useRemoveTeamMember = (teamId?: string) =>
   useRosterMutation<{ uoaSub: string }>((api, input) =>
-    api.delete(withTeamTarget(`/api/v1/identity/teams/members/${encodeURIComponent(input.uoaSub)}`, teamId)))
+    api.delete(withTeamTarget(`/api/v1/identity/team/members/${encodeURIComponent(input.uoaSub)}`, teamId)))
 
 /** Deactivation is organisation-wide upstream; the team only resolves which organisation. */
 export const useSetMemberActivation = (teamId?: string) =>
   useRosterMutation<{ deactivated: boolean; uoaSub: string }>((api, input) =>
     api.post(
       withTeamTarget(
-        `/api/v1/identity/teams/members/${encodeURIComponent(input.uoaSub)}/${input.deactivated ? 'deactivate' : 'reactivate'}`,
+        `/api/v1/identity/team/members/${encodeURIComponent(input.uoaSub)}/${input.deactivated ? 'deactivate' : 'reactivate'}`,
         teamId,
       ),
       {},
@@ -223,11 +218,11 @@ export const useSetMemberActivation = (teamId?: string) =>
 /** UOA owns the organisation role vocabulary; callers pass only a live option. */
 export const useUpdateOrganizationMemberRole = () =>
   useRosterMutation<{ role: string; uoaSub: string }>((api, input) =>
-    api.put(`/api/v1/identity/organizations/members/${encodeURIComponent(input.uoaSub)}/role`, { role: input.role }))
+    api.put(`/api/v1/identity/organization/members/${encodeURIComponent(input.uoaSub)}/role`, { role: input.role }))
 
 export const useUpdateMemberTeamAccess = () =>
   useRosterMutation<{ teamIds: string[]; uoaSub: string }>((api, input) =>
-    api.put(`/api/v1/identity/organizations/members/${encodeURIComponent(input.uoaSub)}/teams`, {
+    api.put(`/api/v1/identity/organization/members/${encodeURIComponent(input.uoaSub)}/teams`, {
       teamIds: input.teamIds,
     }))
 
@@ -235,10 +230,10 @@ export const useMemberInvitationAction = (scope: MemberRosterScope, teamId?: str
   useRosterMutation<{ action: 'resend' | 'revoke'; inviteId: string; teamId?: string }>((api, input) =>
     scope === 'team'
       ? api.post(
-        withTeamTarget(`/api/v1/identity/teams/invitations/${encodeURIComponent(input.inviteId)}/${input.action}`, teamId),
+        withTeamTarget(`/api/v1/identity/team/invitations/${encodeURIComponent(input.inviteId)}/${input.action}`, teamId),
         {},
       )
-      : api.post(`/api/v1/identity/organizations/member-invitations/${encodeURIComponent(input.inviteId)}/${input.action}`, {
+      : api.post(`/api/v1/identity/organization/member-invitations/${encodeURIComponent(input.inviteId)}/${input.action}`, {
           teamId: input.teamId,
         }))
 
@@ -253,3 +248,7 @@ export const useAddLocalTeamMember = (teamId: string) =>
       api.post(`/api/v1/identity/teams/${encodeURIComponent(teamId)}/members`, { role: 'member', userId: input.userId }),
     (error) => error instanceof ApiClientError && error.code === 'USER_ALREADY_IN_TEAM',
   )
+
+export const useTransferOrganizationOwnership = () =>
+  useRosterMutation<{ memberId: string }>((api, input) =>
+    api.post('/api/v1/identity/organization/ownership-transfer', input))

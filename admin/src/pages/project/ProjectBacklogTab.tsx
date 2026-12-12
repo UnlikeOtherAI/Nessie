@@ -3,6 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { isArchivedStatus, statusLabel } from '../../components/features/projects/kanban/kanban-config'
 import { NewTaskButton } from '../../components/features/projects/kanban/NewTaskButton'
 import { taskStatusTone } from '../../components/features/projects/kanban/task-status-presentation'
+import { Dialog } from '../../components/shared/Dialog'
+import { FormActions, FormError } from '../../components/shared/FormActions'
+import { FormField } from '../../components/shared/FormField'
+import { toFormErrors } from '../../facades/forms/form-errors'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { Input } from '../../components/shared/FormControls'
 import { PageBody, Section } from '../../components/shared/PageBody'
@@ -27,6 +31,7 @@ import { useCanModifyProject } from '../../facades/projects/administration'
 const PointsInput = ({ task }: { task: TaskRecord }) => {
   const { t } = useTranslation('projects')
   const update = useUpdateTaskPoints()
+  const writable = useCanModifyProject(task.projectId)
   const [value, setValue] = useState(task.storyPoints?.toString() ?? '')
   const commit = () => {
     const trimmed = value.trim()
@@ -39,6 +44,7 @@ const PointsInput = ({ task }: { task: TaskRecord }) => {
     <input
       aria-label={t('backlog.storyPoints')}
       className="admin-input admin-input-compact max-w-12 text-center"
+      disabled={!writable}
       onBlur={commit}
       onChange={(event) => setValue(event.target.value)}
       placeholder="–"
@@ -56,6 +62,7 @@ const TaskRow = ({
 }) => {
   const { t } = useTranslation('projects')
   const setIteration = useSetTaskIteration()
+  const writable = useCanModifyProject(task.projectId)
   // An epic is in no sprint (H8): its own points would count its tickets' work twice.
   const epic = task.type?.role === 'epic'
   const hintId = useId()
@@ -75,7 +82,7 @@ const TaskRow = ({
         aria-describedby={epic ? hintId : undefined}
         aria-label={t('backlog.moveToSprint')}
         className="admin-input admin-input-compact max-w-[150px]"
-        disabled={epic}
+        disabled={epic || !writable}
         onChange={(event) =>
           setIteration.mutate({ id: task.id, iterationId: event.target.value || null })
         }
@@ -191,6 +198,7 @@ type ProjectBacklogTabProps = {
 
 export const ProjectBacklogTab = ({ projectId }: ProjectBacklogTabProps) => {
   const { t } = useTranslation('projects')
+  const { t: commonT } = useTranslation('common')
   const canAdminister = useCanModifyProject(projectId)
   const iterationsQuery = useIterations(projectId)
   const tasksQuery = useTasks(projectId)
@@ -200,6 +208,8 @@ export const ProjectBacklogTab = ({ projectId }: ProjectBacklogTabProps) => {
   const tasks = tasksQuery.data ?? []
   const createIteration = useCreateIteration(projectId)
   const [newName, setNewName] = useState('')
+  const [nameRequiredError, setNameRequiredError] = useState(false)
+  const [createOpen, setCreateOpen] = useState(false)
 
   // Both queries feed every section on this tab, so a failure or an in-flight
   // fetch on either one is a fetch state for the whole tab, not just one list.
@@ -229,11 +239,16 @@ export const ProjectBacklogTab = ({ projectId }: ProjectBacklogTabProps) => {
 
   const handleCreate = () => {
     const trimmed = newName.trim()
-    if (!trimmed) return
-    createIteration.mutate({ name: trimmed }, { onSuccess: () => setNewName('') })
+    if (!trimmed) {
+      setNameRequiredError(true)
+      return
+    }
+    setNameRequiredError(false)
+    createIteration.mutate({ name: trimmed }, { onSuccess: () => { setNewName(''); setCreateOpen(false) } })
   }
 
   return (
+    <>
     <PageBody>
       <QueryState
         errorLabel={t('backlog.error')}
@@ -259,31 +274,15 @@ export const ProjectBacklogTab = ({ projectId }: ProjectBacklogTabProps) => {
                   ))}
                 </div>
               )}
-              {canAdminister ? (
-                <form
-                  className="flex items-center gap-2"
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    handleCreate()
-                  }}
-                >
-                  <Input
-                    aria-label={t('backlog.sprintName')}
-                    className="min-w-0 flex-1"
-                    onChange={(event) => setNewName(event.target.value)}
-                    placeholder={t('backlog.newSprintPlaceholder')}
-                    size="compact"
-                    value={newName}
-                  />
-                  <button
-                    className="admin-button admin-button-primary admin-button-compact"
-                    disabled={!newName.trim() || createIteration.isPending}
-                    type="submit"
-                  >
-                    {t('backlog.addSprint')}
-                  </button>
-                </form>
-              ) : null}
+              {canAdminister ? <button className="admin-button admin-button-primary justify-self-start"
+                onClick={() => {
+                  createIteration.reset()
+                  setNewName('')
+                  setNameRequiredError(false)
+                  setCreateOpen(true)
+                }} type="button">
+                {t('backlog.addSprint')}
+              </button> : null}
             </Section>
 
             <Section title={t('backlog.title', { count: backlogTasks.length })}>
@@ -316,5 +315,21 @@ export const ProjectBacklogTab = ({ projectId }: ProjectBacklogTabProps) => {
         )}
       </QueryState>
     </PageBody>
+    <Dialog dismissDisabled={createIteration.isPending} onClose={() => setCreateOpen(false)}
+      open={canAdminister && createOpen} title={t('backlog.addSprint')}>
+      <form className="grid gap-4" noValidate onSubmit={(event) => { event.preventDefault(); handleCreate() }}>
+        <FormField error={nameRequiredError ? commonT('required') : createIteration.isError ? toFormErrors(createIteration.error).fieldErrors.name : undefined}
+          label={t('backlog.sprintName')} required>
+          <Input onChange={(event) => { setNewName(event.target.value); setNameRequiredError(false) }}
+            placeholder={t('backlog.newSprintPlaceholder')} value={newName} />
+        </FormField>
+        <FormError>{createIteration.isError ? toFormErrors(createIteration.error).formError : null}</FormError>
+        <FormActions>
+          <button className="admin-button admin-button-primary"
+            disabled={createIteration.isPending} type="submit">{t('backlog.addSprint')}</button>
+        </FormActions>
+      </form>
+    </Dialog>
+    </>
   )
 }

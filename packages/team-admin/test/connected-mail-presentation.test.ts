@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import { getGoogleCapability } from '@nessie/schemas'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import type { HumanAuthorityAdmission, HumanAuthorityReceipt } from '@nessie/runtime'
+import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 
 import {
   ConnectedMailPresentationError,
@@ -10,11 +12,11 @@ import {
 } from '../src/connected-mail-presentation.js'
 
 const IDS = {
-  account: 'a1',
-  agent: 'a2',
-  organization: 'a3',
-  team: 'a4',
-  user: 'a5',
+  account: '00000000-0000-4000-8000-000000000001',
+  agent: '00000000-0000-4000-8000-000000000002',
+  organization: '00000000-0000-4000-8000-000000000003',
+  team: '00000000-0000-4000-8000-000000000004',
+  user: '00000000-0000-4000-8000-000000000005',
 }
 
 const sharedConnection = {
@@ -31,6 +33,14 @@ const gmailConnection = (capability: 'gmail.read' | 'gmail.compose') => ({
   ownerUserId: IDS.user,
 })
 
+const localMembership = (active = true) => ({
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  user: { findUnique: async () => ({ uoaSub: null }) },
+  team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
+  organizationMember: { findFirst: async () => active ? { id: 'member' } : null },
+  teamMember: { findUnique: async () => ({ id: 'team-member' }) },
+})
+
 const mailboxPrisma = (options: {
   access?: boolean
   connections?: typeof sharedConnection[]
@@ -39,12 +49,12 @@ const mailboxPrisma = (options: {
   visibleTeamIds?: string[]
 } = {}) =>
   ({
+    ...localMembership(),
+    agent: { findFirst: async () => ({ systemManaged: false }) },
     mailboxConnection: {
       findMany: async () => options.access === false ? [] : options.connections ?? [sharedConnection],
     },
-    organizationMember: {
-      findUnique: async () => ({ deactivatedAt: null, role: options.role ?? 'member' }),
-    },
+
     teamMember: {
       findUnique: async (args: { where: { teamId_userId: { teamId: string } } }) =>
         options.teamMember === false || (options.visibleTeamIds
@@ -63,6 +73,7 @@ test('mail presentation refuses a shared mailbox without a live team entitlement
       mode: 'account',
       organizationId: IDS.organization,
       source: 'mailbox',
+      teamId: IDS.team,
     }),
     (error: unknown) => error instanceof ConnectedMailPresentationError,
   )
@@ -77,6 +88,7 @@ test('mail presentation does not let an organization admin bypass live team memb
       mode: 'account',
       organizationId: IDS.organization,
       source: 'mailbox',
+      teamId: IDS.team,
     }),
     (error: unknown) => error instanceof ConnectedMailPresentationError,
   )
@@ -91,25 +103,27 @@ test('mail presentation still requires the per-connection access row', async () 
       mode: 'account',
       organizationId: IDS.organization,
       source: 'mailbox',
+      teamId: IDS.team,
     }),
     (error: unknown) => error instanceof ConnectedMailPresentationError,
   )
 })
 
-test('mail presentation ambiguity does not disclose inaccessible shared mailboxes', async () => {
-  const visibleOne = { ...sharedConnection, id: 'visible-1', label: 'Support', teamId: 'team-1' }
-  const visibleTwo = { ...sharedConnection, id: 'visible-2', label: 'Sales', teamId: 'team-2' }
+test('mail presentation ambiguity excludes other teams even when the viewer belongs to both', async () => {
+  const visibleOne = { ...sharedConnection, id: 'visible-1', label: 'Support', teamId: IDS.team }
+  const visibleTwo = { ...sharedConnection, id: 'visible-2', label: 'Sales', teamId: IDS.team }
   const hidden = { ...sharedConnection, id: 'secret-finance', label: 'Secret finance', teamId: 'team-3' }
   await assert.rejects(
     resolveConnectedMailPresentationAccess(mailboxPrisma({
       connections: [visibleOne, visibleTwo, hidden],
-      visibleTeamIds: ['team-1', 'team-2'],
+      visibleTeamIds: [IDS.team, 'team-3'],
     }), {
       agentId: IDS.agent,
       effectiveUserId: IDS.user,
       mode: 'account',
       organizationId: IDS.organization,
       source: 'mailbox',
+      teamId: IDS.team,
     }),
     (error: unknown) => {
       assert.ok(error instanceof Error)
@@ -120,8 +134,26 @@ test('mail presentation ambiguity does not disclose inaccessible shared mailboxe
   )
 })
 
+test('a named shared mailbox from another team cannot acquire a compose doorway', async () => {
+  const otherTeam = { ...sharedConnection, teamId: 'another-team' }
+  await assert.rejects(resolveConnectedMailPresentationAccess(mailboxPrisma({ connections: [otherTeam] }), {
+    accountId: IDS.account, agentId: IDS.agent, effectiveUserId: IDS.user, mode: 'compose',
+    organizationId: IDS.organization, source: 'mailbox', teamId: IDS.team,
+  }), error => error instanceof ConnectedMailPresentationError)
+})
+
+test('an entitled private owner mailbox remains reachable under its user scope in the selected team', async () => {
+  const personal = { ...sharedConnection, ownerUserId: IDS.user, teamId: null }
+  const access = await resolveConnectedMailPresentationAccess(mailboxPrisma({
+    connections: [personal] as unknown as typeof sharedConnection[],
+  }), { accountId: IDS.account, agentId: IDS.agent, effectiveUserId: IDS.user, mode: 'compose',
+    organizationId: IDS.organization, source: 'mailbox', teamId: IDS.team })
+  assert.deepEqual(access.basis, { scopeId: IDS.user, scopeType: 'user' })
+})
+
 test('mail presentation refuses a personal mailbox after its owner loses live membership', async () => {
   const prisma = {
+    agent: { findFirst: async () => ({ systemManaged: false }) },
     mailboxConnection: {
       findMany: async () => [{
         ...sharedConnection,
@@ -129,9 +161,7 @@ test('mail presentation refuses a personal mailbox after its owner loses live me
         teamId: null,
       }],
     },
-    organizationMember: {
-      findUnique: async () => ({ deactivatedAt: new Date(), role: 'member' }),
-    },
+    ...localMembership(false),
   } as unknown as PrismaClient
   await assert.rejects(
     resolveConnectedMailPresentationAccess(prisma, {
@@ -141,6 +171,7 @@ test('mail presentation refuses a personal mailbox after its owner loses live me
       mode: 'account',
       organizationId: IDS.organization,
       source: 'mailbox',
+      teamId: IDS.team,
     }),
     (error: unknown) => error instanceof ConnectedMailPresentationError,
   )
@@ -151,9 +182,7 @@ test('mail presentation proves that the current user owns the Google connection'
     commsConnection: {
       findFirst: async () => gmailConnection('gmail.read'),
     },
-    organizationMember: {
-      findUnique: async () => ({ deactivatedAt: null, role: 'member' }),
-    },
+    ...localMembership(),
   } as unknown as PrismaClient
   const access = await resolveConnectedMailPresentationAccess(prisma, {
     accountId: IDS.account,
@@ -162,6 +191,7 @@ test('mail presentation proves that the current user owns the Google connection'
     mode: 'account',
     organizationId: IDS.organization,
     source: 'gmail',
+    teamId: IDS.team,
   })
   assert.deepEqual(access.basis, { scopeId: IDS.user, scopeType: 'user' })
 })
@@ -171,7 +201,7 @@ test('mail presentation binds a Gmail compose doorway to the current owner draft
   const prisma = {
     commsConnection: { findFirst: async () => gmailConnection('gmail.compose') },
     gmailDraftAction: { findFirst: async (args: unknown) => { calls.push(args); return null } },
-    organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+    ...localMembership(),
   } as unknown as PrismaClient
   await assert.rejects(
     resolveConnectedMailPresentationAccess(prisma, {
@@ -182,6 +212,7 @@ test('mail presentation binds a Gmail compose doorway to the current owner draft
       mode: 'compose',
       organizationId: IDS.organization,
       source: 'gmail',
+      teamId: IDS.team,
     }),
     (error: unknown) => error instanceof ConnectedMailPresentationError,
   )
@@ -192,7 +223,7 @@ test('mail presentation binds a Gmail compose doorway to the current owner draft
 test('a Gmail account or thread doorway requires the Gmail read capability', async () => {
   const prisma = {
     commsConnection: { findFirst: async () => gmailConnection('gmail.compose') },
-    organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+    ...localMembership(),
   } as unknown as PrismaClient
   await assert.rejects(
     resolveConnectedMailPresentationAccess(prisma, {
@@ -202,6 +233,7 @@ test('a Gmail account or thread doorway requires the Gmail read capability', asy
       mode: 'thread',
       organizationId: IDS.organization,
       source: 'gmail',
+      teamId: IDS.team,
     }),
     (error: unknown) => error instanceof ConnectedMailPresentationError,
   )
@@ -215,7 +247,7 @@ test('a Gmail compose doorway requires an enabled Gmail compose capability', asy
         disabledCapabilities: ['gmail.compose'],
       }),
     },
-    organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+    ...localMembership(),
   } as unknown as PrismaClient
   await assert.rejects(
     resolveConnectedMailPresentationAccess(prisma, {
@@ -225,7 +257,51 @@ test('a Gmail compose doorway requires an enabled Gmail compose capability', asy
       mode: 'compose',
       organizationId: IDS.organization,
       source: 'gmail',
+      teamId: IDS.team,
     }),
     (error: unknown) => error instanceof ConnectedMailPresentationError,
   )
+})
+
+test('bound mail cards use the original UOA actor and recheck both membership and agent access at posting', async () => {
+  const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: IDS.user },
+    tenant: { organizationId: IDS.organization, teamId: IDS.team }, actionContext: { requestId: 'mail-card',
+      uoaIdentity: { subject: 'owner', organizationId: 'external-org', teamId: 'external-team',
+        tokenVersion: 1, assuranceCredentialId: IDS.user } } })
+  let member = true
+  let grant = true
+  const current = () => member ? { status: 'allowed' as const, recheckBy: new Date(Date.now() + 60_000),
+    entitlements: { kind: 'uoa' as const, userId: IDS.user, organizationId: IDS.organization,
+      organizationRole: 'member', teamIds: [IDS.team], teamRoles: { 'external-team': 'member' } } }
+    : { status: 'denied' as const, interactionRequired: true }
+  const admission = Object.assign(async () => current(), {
+    prepare: async (scope: { uoaIdentity?: unknown }) => {
+      assert.deepEqual(scope.uoaIdentity, actor.actionContext.uoaIdentity)
+      return { decision: current(), receipt: {} as HumanAuthorityReceipt }
+    },
+    consume: async () => current(),
+  }) as HumanAuthorityAdmission
+  const db = {
+    organization: { findUnique: async () => ({ externalOrgId: 'external-org' }) },
+    $queryRaw: async () => [{ id: IDS.account }],
+    commsConnection: { findFirst: async ({ where }: { where: Record<string, unknown> }) => {
+      assert.deepEqual(where.mailboxAgentAccess, { some: { agentId: IDS.agent, ownerUserId: IDS.user } })
+      assert.equal(where.ownerUserId, IDS.user)
+      assert.equal(where.teamId, IDS.team)
+      return grant ? gmailConnection('gmail.compose') : null
+    } },
+  } as unknown as PrismaClient
+  const input = { accountId: IDS.account, agentId: IDS.agent, effectiveUserId: IDS.user,
+    organizationId: IDS.organization, teamId: IDS.team, mode: 'compose' as const, source: 'gmail' as const }
+  const open = () => resolveConnectedMailPresentationAccess(db, input, { actor, admission })
+  await assert.rejects(resolveConnectedMailPresentationAccess(db, input), ConnectedMailPresentationError)
+  const access = await open()
+  await access.authorizePost(db)
+  grant = false
+  await assert.rejects(access.authorizePost(db), ConnectedMailPresentationError)
+  await assert.rejects(open(), ConnectedMailPresentationError)
+  grant = true
+  member = false
+  await assert.rejects(access.authorizePost(db), ConnectedMailPresentationError)
+  await assert.rejects(open(), ConnectedMailPresentationError)
 })

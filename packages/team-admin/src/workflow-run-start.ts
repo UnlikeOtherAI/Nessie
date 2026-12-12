@@ -1,3 +1,4 @@
+import { selectedTeamIdOf, workflowInstallationInTeamWhere } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import type { AuthorizedActionContext, WorkflowRunExecuteJobPayload } from '@nessie/schemas'
@@ -9,6 +10,7 @@ import {
   withWorkflowOverlapLock,
 } from './workflow-concurrency.js'
 import { resolveInstallationPinnedGraph } from './workflow-graph-pin.js'
+import { recordManualStartDelivery } from './manual-trigger-delivery.js'
 import {
   validateWorkflowRunReferences,
   type WorkflowRunReferenceInput,
@@ -29,6 +31,9 @@ export class WorkflowRunOverlapError extends Error {
   }
 }
 
+export const isManualWorkflowActor = (actor: AuthorizedActionContext): boolean =>
+  actor.actor.actorType === 'user' && !actor.actionContext.agentCredentialId && !actor.actionContext.machinePurpose
+
 /**
  * The manual-start action behind both the installation route and PA. The
  * queue row is written in the same transaction as the run, so either surface
@@ -39,12 +44,15 @@ export const startWorkflowRunForActor = async (
   actorContext: AuthorizedActionContext,
   installationId: string,
   input: WorkflowRunStartInput,
+  manualActionKey?: string,
 ) => {
+  if (manualActionKey !== undefined && !isManualWorkflowActor(actorContext)) return null
   return withWorkflowOverlapLock(prisma, installationId, async (tx) => {
     const installation = await tx.workflowInstallation.findFirst({
       where: {
         id: installationId,
         organizationId: actorContext.tenant.organizationId,
+        ...workflowInstallationInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
         active: true,
         status: { in: ['active', 'draft'] },
       },
@@ -52,7 +60,26 @@ export const startWorkflowRunForActor = async (
     })
     if (!installation) return null
 
-    await validateWorkflowRunReferences(tx, installation.organizationId, input)
+    await validateWorkflowRunReferences(tx, installation.organizationId, selectedTeamIdOf(actorContext.tenant), input)
+    const references = {
+      ...(input.parentRunId ? { parentRunId: input.parentRunId } : {}),
+      ...(input.planId ? { planId: input.planId } : {}),
+      ...(input.planStepId ? { planStepId: input.planStepId } : {}),
+      ...(input.triggerId ? { triggerId: input.triggerId } : {}),
+      ...(input.triggerDeliveryId ? { triggerDeliveryId: input.triggerDeliveryId } : {}),
+    }
+    const receipt = manualActionKey !== undefined
+      ? await recordManualStartDelivery(tx, actorContext, { workflowInstallationId: installation.id }, {
+        kind: 'workflow_start', subjectId: installation.id, actionKey: manualActionKey,
+        ...(Object.keys(references).length ? { binding: { requestedReferences: references } } : {}),
+      })
+      : undefined
+    if (receipt?.replay) {
+      return tx.workflowRun.findFirstOrThrow({
+        where: { installationId: installation.id, triggerDeliveryId: receipt.triggerDeliveryId,
+          retriedFromWorkflowRunId: null },
+      })
+    }
     const admission = await admitWorkflowRunUnderOverlap(tx, {
       concurrency: parseWorkflowConcurrency(installation.concurrency),
       installationId: installation.id,
@@ -64,11 +91,11 @@ export const startWorkflowRunForActor = async (
         installationId: installation.id,
         organizationId: installation.organizationId,
         graphSnapshot: await resolveInstallationPinnedGraph(tx, installation.id),
-        triggerId: input.triggerId,
-        triggerDeliveryId: input.triggerDeliveryId,
-        parentRunId: input.parentRunId,
-        planId: input.planId,
-        planStepId: input.planStepId,
+        triggerId: receipt?.triggerId ?? input.triggerId,
+        triggerDeliveryId: receipt?.triggerDeliveryId ?? input.triggerDeliveryId,
+        parentRunId: receipt ? undefined : input.parentRunId,
+        planId: receipt ? undefined : input.planId,
+        planStepId: receipt ? undefined : input.planStepId,
         originChannelId: input.originChannelId,
         originThreadId: input.originThreadId,
         originMessageId: input.originMessageId,
@@ -79,6 +106,9 @@ export const startWorkflowRunForActor = async (
           : {}),
         startedByActorType: actorContext.actor.actorType,
         startedByActorId: actorContext.actor.actorId,
+        executionActorContext: actorContext as Prisma.InputJsonValue,
+        admissionActorContext: actorContext as Prisma.InputJsonValue,
+        executionAdmittedAt: admission.kind === 'admit' ? new Date() : null,
       },
     })
 

@@ -7,7 +7,8 @@ Each agent gets **its own browser** that survives the run: a cloud Chromium
 "machine" from [Browserbase](https://www.browserbase.com) the agent can open,
 navigate, and act in — one durable browser per agent, so agents never clash
 over shared state, and the login state (cookies, localStorage) is retained
-per agent, so it can come back tomorrow still signed in.
+per agent, so it can come back tomorrow still signed in. (Superseded 2026-10-02
+for team agents, who share their team's one [team session](2026-10-01-personal-browser-grants-and-shared-profile.md).)
 
 Two decisions shape everything else (decided 2026-09-02):
 
@@ -50,7 +51,7 @@ Nessie already has agent browsing, running on the person's device:
   native-messaging bridge (`executor/chrome-extension/`). The connected
   variants are implemented but deliberately not advertised by the control
   plane yet — they need the run proven private and an owner-only disclosure
-  basis attached (`packages/schemas/src/executor.ts`, comment above those
+  basis attached (`executor/packages/protocol/src/executor.ts`, comment above those
   keys).
 - Logical tool descriptors and their human labels live in
   `packages/executor-manage/src/executor-logical-tools.ts`; registry rows
@@ -300,17 +301,16 @@ homes stay `/settings/organization` and `/settings/connections` (§4.7).
   platform-side session `timeout` to the §4.8 TTL so a dead worker's
   session dies remotely too. Browser-hours are money — nothing may leak an
   open session.
-- **Widening the agent's audience confronts the browser — today, not just
-  at future publishing.** The review pointed out that `agent:<id>` widens
-  whenever a workspace agent is bound into a public or newly-joined
-  channel, and `bindAgentToChannel` performs no browser guard. Phase 2
-  adds one shared guard at every audience-widening transition (channel
-  bind now; visibility publish when it ships): a browser carrying
-  `AgentBrowserLogin` rows refuses the widening with
-  `BROWSER_LOGINS_PRESENT` until the owner either resets the browser or
-  explicitly confirms, naming each signed-in service being handed to the
-  wider audience. The future publish flow inherits this guard instead of
-  being a documentation-only obligation.
+- **Widening the agent's audience confronted the browser** — retired
+  2026-10-02. Phase 2 refused a channel bind with `BROWSER_LOGINS_PRESENT`
+  while the agent's own browser held sign-ins. An agent no longer owns a
+  browser: a store is its team's team session or one person's personal
+  session, and which one a conversation reaches is decided on each call
+  (`chooseBrowserSession`; a personal session only in that person's private
+  conversation), so a bind widens no one's logins and the guard is gone —
+  see [team, personal and private sessions](2026-10-01-personal-browser-grants-and-shared-profile.md).
+  A future publish flow inherits nothing from it: what it would have
+  protected is now structural.
 
 ### 4.3 Toolset assembly and dispatch
 
@@ -338,7 +338,7 @@ homes stay `/settings/organization` and `/settings/connections` (§4.7).
   browser vocabulary whether the transport is the device or the cloud.
 - Model-facing tools (shared schemas, both transports):
   - `browser_open` `{ mode: 'mine' | 'ephemeral' }` — `'mine'` opens **the
-    agent's own browser** (its `AgentBrowser` context attached,
+    agent's own browser** (a team agent's: its team session; `AgentBrowser`,
     `persist: true`, created lazily on first use, subject to the §4.2
     single-session claim and connection rules); `'ephemeral'` opens a
     throwaway session with no context. No id to pass, so nothing to invent:
@@ -453,17 +453,16 @@ it.
   only runs its owner requested, and an unattended run has no requester, so
   it never spends an individual's browser-hours.
 
-### 4.6 Credentials — decided: no injection, ever
+### 4.6 Credentials — user entry without model access
 
-Decision (2026-09-02): **there is no credential storage or automated
-credential entry in this integration, in any phase.** The precedent is every
-"here's a browser" agent product — you get a browser; when a session expires
-you sign in again, in the browser, yourself. What matters is not avoiding
-the login, it's that once the person *is* logged in, the session outlives
-the browser process and follows them across devices — which Contexts give us
-for free, because the browser and its state are cloud-side and any of the
-person's devices can open the same live view and any run can attach the same
-context.
+The original no-injection decision was narrowed on 2026-10-05: a person may
+type a password on a secure-entry card for the worker to enter once into a
+password field on the named origin. It is sealed until use, never retained
+past the browser session, and never given to the model. See
+[secure entry](2026-10-05-finance-agent/handoff-and-secure-entry.md) and
+[step 6 as built](2026-10-01-personal-browser-grants-and-shared-profile.md).
+Ordinary sign-in remains a person taking the browser controls; the provider's
+saved context lets that signed-in session follow them across devices.
 
 **Session restore is server-side and involves no client storage.** Restarting
 the browser is the worker attaching the stored context id at session create
@@ -693,6 +692,14 @@ above, kept here rather than silently rewriting the spec.
   has eight call sites and no access to a secret resolver; a new argument
   would have put the obligation back on every caller. `setCloudBrowserReleaseHook`
   is registered once at worker startup.
+- **Origin-state writes share the gesture's control transaction.** A browser
+  action holds the session row lock while it revalidates access and drives
+  CDP. Saving the resulting origin gate uses that same transaction client;
+  writing through a second connection waits on the action's own lock and
+  turns a completed gesture into a ten-second unknown outcome. The socket
+  cache acknowledges persistence only after commit, so rollback does not
+  suppress the next save. Background tab capture starts after the lock is
+  released.
 - **Tabs come from the detail route, not `stream.browser.tabs`.** Phase 1
   polls `sessions.debug().pages` through the session detail endpoint. The
   worker-published SSE lane is worth building when the tab list needs to
@@ -793,13 +800,13 @@ than silently rewritten:
 - **Sign-out is all-or-nothing**, as §6a said it would be: reset clears every
   signer's login together, and the copy says so. Per-service cookie deletion
   stays phase 3.
-- **The channel-bind guard is built; the publish one still cannot be.**
-  Binding an agent whose browser holds sign-ins is refused with
-  `AGENT_BROWSER_LOGINS_PRESENT`, naming the services, until the caller
-  passes `confirmBrowserSharing`. A browser with nothing signed in binds
-  silently — asking would be noise. Private → workspace publishing still does
-  not exist in the codebase, so its guard remains an obligation on whoever
-  builds it (§4.2).
+- **The channel-bind guard was built, and retired 2026-10-02** with
+  per-agent stores (§4.2): binding refused with `AGENT_BROWSER_LOGINS_PRESENT`
+  until the caller passed `confirmBrowserSharing`. Since stores are the
+  team's or a person's and a personal session opens only in its person's
+  private conversation, binding an agent hands no one's sign-ins to the
+  room, so neither the refusal nor the confirmation exists any more. No
+  publish guard is owed either.
 - **The browser panel lives on the agent's Tools tab**, not a new tab: a
   browser is a tool, and an eighth tab is the drift Rule zero names.
 - **`browser_download` runs our own fixed script in the page** (a `fetch`
@@ -860,6 +867,9 @@ from allocation. An unsigned public agent run remains observable to the
 entitled thread audience; once a control claim or durable authenticated state
 exists, the persisted monotone audience rule applies. This replaces the older
 iframe and URL-minting prose in §4.9.
+
+**Several owners (2026-10-04):** one live browser per context is now the browser record, `cloud_browsers`, and
+session rows are its owners; see step 4 of [team, personal and private browser sessions](2026-10-01-personal-browser-grants-and-shared-profile.md).
 
 ## 6. Known risks — named, with owners in the phasing
 

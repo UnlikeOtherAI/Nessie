@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
-import { buildConfigJwt, loadUoaSettings } from '../src/sections/identity/services/uoa-auth.js'
-import { resolveUoaRosterTeam } from '../src/sections/identity/services/uoa-org-roster.js'
+import { buildConfigJwt, loadUoaSettings } from '../src/services/uoa-auth.js'
+import { resolveUoaRosterTeam } from '../src/services/uoa-org-roster.js'
 import {
   actorContextFor, externalOrgId, externalTeamId, forbidUpstream, json, localTeamId,
   makeApp, makePrisma, organizationId, otherOrganizationId, rosterDeps, teamId,
@@ -51,7 +51,7 @@ test('resolveUoaRosterTeam maps the session team to its UOA org + team', async (
   })
 })
 // The mutation matrix lives in uoa-team-members-mutations.test.ts.
-test('GET /api/v1/identity/teams/members relays one paged UOA team roster', async () => {
+test('GET /api/v1/identity/team/members relays one paged UOA team roster', async () => {
   await withUoaEnv(async () => {
     const calls: StubCall[] = []
     const app = await makeApp(
@@ -62,7 +62,7 @@ test('GET /api/v1/identity/teams/members relays one paged UOA team roster', asyn
     try {
       const response = await app.inject({
         method: 'GET',
-        url: '/api/v1/identity/teams/members?status=all&limit=25',
+        url: '/api/v1/identity/team/members?status=all&limit=25',
       })
 
       assert.equal(response.statusCode, 200)
@@ -133,11 +133,29 @@ test('the roster tolerates an unusable upstream shape without inventing members'
     )
 
     try {
-      const response = await app.inject({ method: 'GET', url: '/api/v1/identity/teams/members' })
+      const response = await app.inject({ method: 'GET', url: '/api/v1/identity/team/members' })
       assert.equal(response.statusCode, 200)
       assert.deepEqual(response.json().data.items, [])
     } finally {
       await app.close()
+    }
+  })
+})
+
+test('a malformed subject refuses the whole roster instead of exposing a partial directory', async () => {
+  await withUoaEnv(async () => {
+    for (const invalid of [{ teamRole: 'member' }, { subject: ' usr_ada' }, { subject: '' }]) {
+      const app = await makeApp(actorContextFor(['member']), rosterDeps([], () => json({
+        ...teamRoster, data: [...teamRoster.data, invalid],
+      })))
+      try {
+        const response = await app.inject({ method: 'GET', url: '/api/v1/identity/team/members' })
+        assert.equal(response.statusCode, 502)
+        assert.equal(response.json().error.code, 'UOA_DIRECTORY_UNAVAILABLE')
+        assert.equal(response.json().data, undefined)
+      } finally {
+        await app.close()
+      }
     }
   })
 })
@@ -151,7 +169,7 @@ test('a body that is not JSON is an outage, not an empty roster', async () => {
     )
 
     try {
-      const response = await app.inject({ method: 'GET', url: '/api/v1/identity/teams/members' })
+      const response = await app.inject({ method: 'GET', url: '/api/v1/identity/team/members' })
       assert.equal(response.statusCode, 502)
       assert.equal(response.json().error.code, 'UOA_DIRECTORY_UNAVAILABLE')
     } finally {
@@ -169,7 +187,7 @@ test('an upstream 5xx is reported as a directory outage', async () => {
     )
 
     try {
-      const response = await app.inject({ method: 'GET', url: '/api/v1/identity/teams/members' })
+      const response = await app.inject({ method: 'GET', url: '/api/v1/identity/team/members' })
       assert.equal(response.statusCode, 502)
       assert.equal(response.json().error.code, 'UOA_DIRECTORY_UNAVAILABLE')
     } finally {
@@ -190,14 +208,14 @@ test('an upstream refusal surfaces as a client error, not an outage', async () =
     try {
       const response = await app.inject({
         method: 'DELETE',
-        url: '/api/v1/identity/teams/members/usr_ghost',
+        url: '/api/v1/identity/team/members/usr_ghost',
       })
       assert.equal(response.statusCode, 404)
       assert.equal(response.json().error.code, 'TEAM_MEMBERS_REJECTED')
 
       const rejected = await app.inject({
         method: 'PUT',
-        url: '/api/v1/identity/teams/members/usr_ada/role',
+        url: '/api/v1/identity/team/members/usr_ada/role',
         payload: { role: 'admin' },
       })
       assert.equal(rejected.statusCode, 409)
@@ -217,10 +235,10 @@ test('a team with no UOA team 404s and never reaches UOA', async () => {
 
     try {
       for (const request of [
-        { method: 'GET' as const, url: '/api/v1/identity/teams/members' },
-        { method: 'GET' as const, url: '/api/v1/identity/teams/invitations' },
-        { method: 'DELETE' as const, url: '/api/v1/identity/teams/members/usr_ada' },
-        { method: 'POST' as const, url: '/api/v1/identity/teams/invitations/inv_1/revoke' },
+        { method: 'GET' as const, url: '/api/v1/identity/team/members' },
+        { method: 'GET' as const, url: '/api/v1/identity/team/invitations' },
+        { method: 'DELETE' as const, url: '/api/v1/identity/team/members/usr_ada' },
+        { method: 'POST' as const, url: '/api/v1/identity/team/invitations/inv_1/revoke' },
       ]) {
         const response = await app.inject(request)
         assert.equal(response.statusCode, 404, request.url)
@@ -241,7 +259,7 @@ test('the roster read is open to any member of the team', async () => {
     )
 
     try {
-      const response = await app.inject({ method: 'GET', url: '/api/v1/identity/teams/members' })
+      const response = await app.inject({ method: 'GET', url: '/api/v1/identity/team/members' })
       assert.equal(response.statusCode, 200)
       assert.equal(response.json().data.items.length, 2)
     } finally {

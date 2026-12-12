@@ -6,7 +6,6 @@ import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { useCanModifyProject } from '../../facades/projects/administration'
 import { useProjects } from '../../facades/projects/hooks'
-import { useConsumedIntents } from '../../navigation/intent'
 import {
   PROJECT_SETTINGS_SECTIONS,
 } from '../../navigation/project-sections'
@@ -16,10 +15,7 @@ import { ProjectBoardsSection } from './settings/ProjectBoardsSection'
 import { ProjectComputersSection } from './settings/ProjectComputersSection'
 import { ProjectGeneralSection } from './settings/ProjectGeneralSection'
 import { ProjectPeopleSection } from './settings/ProjectPeopleSection'
-import { SourcesSettingsSection } from './settings/SourcesSettingsSection'
-
-/** Declared on the project surface row in `navigation/surfaces.ts`. */
-const PROJECT_SETTINGS_INTENTS = ['connect'] as const
+import { LegacySourceSettings } from './settings/LegacySourceSettings'
 
 type ProjectSettingsPageProps = {
   projectId: string
@@ -33,8 +29,7 @@ type ProjectSettingsPageProps = {
  *
  *   General (name, description, picture, visibility, and Delete) · People ·
  *   Boards (the list; each board's own settings page is unchanged) · Fields ·
- *   Connected tools (`sources`, the value the app page's hand-off already
- *   carries) · Computers.
+ *   Computers. Connected sources belong to each board's settings.
  *
  * Labels are not here: a label belongs to a board, so they are managed on
  * Board → Settings → Labels.
@@ -43,16 +38,14 @@ export const ProjectSettingsPage = ({ projectId }: ProjectSettingsPageProps) => 
   const { t } = useTranslation('projects')
   // `source` belongs to Connected tools: switching away drops it in the same
   // replace, so a later visit opens on the first tool rather than a stale one.
-  const [section, selectSection] = useTabParam('section', PROJECT_SETTINGS_SECTIONS, 'general', {
+  const [section, selectSection] = useTabParam('section', [...PROJECT_SETTINGS_SECTIONS, 'sources'] as const, 'general', {
     clears: ['source'],
   })
   const canModify = useCanModifyProject(projectId)
   const projectsQuery = useProjects()
   const project = projectsQuery.data?.find((candidate) => candidate.id === projectId)
-  const intents = useConsumedIntents(PROJECT_SETTINGS_INTENTS)
-  const startWithConnect = Boolean(intents.values.connect)
 
-  // Fields and Connected tools save as they change; this line acknowledges
+  // Fields save as they change; this line acknowledges
   // each save and clears itself, so it never reads as a standing status.
   const [saveState, setSaveState] = useState<{
     status: 'error' | 'idle' | 'success'
@@ -100,19 +93,13 @@ export const ProjectSettingsPage = ({ projectId }: ProjectSettingsPageProps) => 
             projectId={projectId}
           />
         ) : section === 'sources' ? (
-          <SourcesSettingsSection
-            canAdminister={canModify}
-            onSaveError={onSaveError}
-            onSaved={onSaved}
-            projectId={projectId}
-            startWithConnect={startWithConnect}
-          />
+          <LegacySourceSettings projectId={projectId} />
         ) : section === 'boards' ? (
           <ProjectBoardsSection canModify={canModify} projectId={projectId} />
         ) : section === 'computers' ? (
           <ProjectComputersSection projectId={projectId} />
         ) : (
-          <QueryState
+          <QueryState loadingVariant="detail"
             errorLabel={t('projectSettings.loadError')}
             isEmpty={!project}
             emptyLabel={t('projectSettings.unavailable')}

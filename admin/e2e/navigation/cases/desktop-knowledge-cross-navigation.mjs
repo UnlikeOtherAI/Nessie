@@ -37,7 +37,9 @@ const openDestination = async (page, checks, destination, label) => {
   const reader = page.locator('.kb-reader h1').filter({ hasText: destination.page.title })
   await reader.waitFor()
 
-  checks.equal(`${label}: route`, new URL(page.url()).pathname, pathOf(destination))
+  const documentPath = `${pathOf(destination)}/items/${encodeURIComponent(destination.page.id)}`
+  await page.waitForURL((url) => url.pathname === documentPath)
+  checks.equal(`${label}: route`, new URL(page.url()).pathname, documentPath)
   checks.ok(`${label}: page detail rendered`, await reader.count() > 0)
 
   // An open document covers the browser on this layout, deliberately: the
@@ -50,6 +52,7 @@ const openDestination = async (page, checks, destination, label) => {
     .getByRole('button', { name: `Back from ${destination.page.title}`, exact: true })
     .first()
     .click()
+  await page.waitForURL((url) => url.pathname === pathOf(destination))
   await rootRow(page, destination).waitFor()
   checks.ok(`${label}: the document's Back uncovers the browser`, await rootRow(page, destination).isVisible())
 }

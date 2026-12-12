@@ -1,6 +1,6 @@
 import { Switch } from '../../../components/primitives/Switch'
-import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { useTranslation } from 'react-i18next'
+import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsRows'
 
 type PushPreferenceCardProps = {
   disabled: boolean
@@ -8,6 +8,8 @@ type PushPreferenceCardProps = {
   pushBudgetAlerts: boolean
   pushClientsAttention: boolean
   setPushClientsAttention: (value: boolean) => void
+  pushCodingSessions: boolean
+  setPushCodingSessions: (value: boolean) => void
   pushTriggerHealth: boolean
   setPushTriggerHealth: (value: boolean) => void
   pushEnabled: boolean
@@ -35,6 +37,8 @@ export const PushPreferenceCard = ({
   pushBudgetAlerts,
   pushClientsAttention,
   setPushClientsAttention,
+  pushCodingSessions,
+  setPushCodingSessions,
   pushTriggerHealth,
   setPushTriggerHealth,
   pushEnabled,
@@ -53,107 +57,93 @@ export const PushPreferenceCard = ({
 }: PushPreferenceCardProps) => {
   const { t } = useTranslation('settings')
   return (
-  <section className="admin-card p-4">
-    <SectionLabel>{t('notifications.push')}</SectionLabel>
-    <div className="mt-4 flex items-center justify-between gap-4">
-      <div>
-        <div className="font-semibold text-[color:var(--tx)]">{t('notifications.pushEnabled')}</div>
-        <div className="mt-1 text-sm text-[color:var(--tx2)]">
-          {pushEnabled ? t('common.enabled') : t('common.disabled')}
-        </div>
-      </div>
+  <SettingsGroup description={t('notifications.deliveryDescription')} title={t('notifications.push')}>
+    <SettingsRow layout="compact-action" description={pushEnabled ? t('common.enabled') : t('common.disabled')} title={t('notifications.pushEnabled')}>
       <Switch
         checked={pushEnabled}
         disabled={disabled}
         label={t('notifications.togglePush')}
         onChange={setPushEnabled}
       />
-    </div>
-    <div className="mt-5 border-t border-[color:var(--sep)] pt-4">
-      <div className="font-semibold text-[color:var(--tx)]">{t('notifications.notifyAbout')}</div>
-      <div className="mt-1 text-sm text-[color:var(--tx2)]">
-        {t('notifications.deliveryDescription')}
-      </div>
-      <div className="mt-4 grid gap-3">
-        {[
-          {
-            checked: pushMessages,
-            description: t('notifications.channelMessagesDescription'),
-            label: t('notifications.channelMessages'),
-            onChange: setPushMessages,
-          },
-          {
-            checked: pushMentions,
-            description: t('notifications.mentionsDescription'),
-            label: t('notifications.mentions'),
-            onChange: setPushMentions,
-          },
-          ...(showBudgetAlerts
-            ? [{
-              checked: pushBudgetAlerts,
-              description: t('notifications.budgetPushDescription'),
-              label: t('notifications.budgetAlerts'),
-              onChange: setPushBudgetAlerts,
-            }]
-            : []),
-          {
-            checked: pushTriggerHealth,
-            description: t('notifications.scheduledFailuresDescription'),
-            label: t('notifications.scheduledFailures'),
-            onChange: setPushTriggerHealth,
-          },
-          {
-            checked: pushAssignedWork,
-            description: t('notifications.assignedWorkDescription'),
-            label: t('notifications.assignedWork'),
-            onChange: setPushAssignedWork,
-          },
-          {
-            checked: pushPublishedKnowledge,
-            description: t('notifications.publishedKnowledgeDescription'),
-            label: t('notifications.publishedKnowledge'),
-            onChange: setPushPublishedKnowledge,
-          },
-          {
-            checked: pushClientsAttention,
-            description: t('notifications.clientsAttentionDescription'),
-            label: t('notifications.clientsAttention'),
-            onChange: setPushClientsAttention,
-          },
-        ].map((preference) => (
-          <div className="flex items-center justify-between gap-4" key={preference.label}>
-            <div>
-              <div className="font-medium text-[color:var(--tx)]">{preference.label}</div>
-              <div className="mt-0.5 text-sm text-[color:var(--tx2)]">
-                {preference.description}
-              </div>
-            </div>
-            <Switch
-              checked={preference.checked}
-              disabled={!pushEnabled || disabled}
-              label={t('notifications.toggleSpecific', { label: preference.label })}
-              onChange={preference.onChange}
-            />
-          </div>
-        ))}
-      </div>
-      <div className="mt-5 flex items-center justify-between gap-4 border-t border-[color:var(--sep)] pt-4">
-        <div>
-          <div className="font-medium text-[color:var(--tx)]">
-            {t('notifications.showMessagePreviews')}
-          </div>
-          <div className="mt-0.5 text-sm text-[color:var(--tx2)]">
-            {t('notifications.showMessagePreviewsDescription')}
-          </div>
-        </div>
+    </SettingsRow>
+    {[
+      {
+        checked: pushMessages,
+        description: t('notifications.channelMessagesDescription'),
+        label: t('notifications.channelMessages'),
+        onChange: setPushMessages,
+      },
+      {
+        checked: pushMentions,
+        description: t('notifications.mentionsDescription'),
+        label: t('notifications.mentions'),
+        onChange: setPushMentions,
+      },
+      ...(showBudgetAlerts
+        ? [{
+          checked: pushBudgetAlerts,
+          description: t('notifications.budgetPushDescription'),
+          label: t('notifications.budgetAlerts'),
+          onChange: setPushBudgetAlerts,
+        }]
+        : []),
+      {
+        checked: pushTriggerHealth,
+        description: t('notifications.scheduledFailuresDescription'),
+        label: t('notifications.scheduledFailures'),
+        onChange: setPushTriggerHealth,
+      },
+      {
+        checked: pushAssignedWork,
+        description: t('notifications.assignedWorkDescription'),
+        label: t('notifications.assignedWork'),
+        onChange: setPushAssignedWork,
+      },
+      {
+        checked: pushPublishedKnowledge,
+        description: t('notifications.publishedKnowledgeDescription'),
+        label: t('notifications.publishedKnowledge'),
+        onChange: setPushPublishedKnowledge,
+      },
+      {
+        checked: pushClientsAttention,
+        description: t('notifications.clientsAttentionDescription'),
+        label: t('notifications.clientsAttention'),
+        onChange: setPushClientsAttention,
+      },
+      {
+        checked: pushCodingSessions,
+        description: t('notifications.codingSessionsDescription'),
+        label: t('notifications.codingSessions'),
+        onChange: setPushCodingSessions,
+      },
+    ].map((preference) => (
+      <SettingsRow
+        description={preference.description}
+        key={preference.label}
+        layout="compact-action"
+        title={preference.label}
+      >
         <Switch
-          checked={pushShowMessagePreviews}
+          checked={preference.checked}
           disabled={!pushEnabled || disabled}
-          label={t('notifications.toggleMessagePreviews')}
-          onChange={setPushShowMessagePreviews}
+          label={t('notifications.toggleSpecific', { label: preference.label })}
+          onChange={preference.onChange}
         />
-      </div>
-    </div>
-  </section>
+      </SettingsRow>
+    ))}
+    <SettingsRow
+      description={t('notifications.showMessagePreviewsDescription')}
+      layout="compact-action"
+      title={t('notifications.showMessagePreviews')}
+    >
+      <Switch
+        checked={pushShowMessagePreviews}
+        disabled={!pushEnabled || disabled}
+        label={t('notifications.toggleMessagePreviews')}
+        onChange={setPushShowMessagePreviews}
+      />
+    </SettingsRow>
+  </SettingsGroup>
   )
 }

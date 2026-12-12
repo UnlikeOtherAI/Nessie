@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Rritni ekipin tuaj me punonjës AI",
+    "homeDescription": "Nessie i jep ekipit tuaj punonjës me AI që punojnë në të njëjtën bisedë me njerëzit tuaj. Ata gjejnë klientë dhe porosi të reja, ndërtojnë softuer në kompjuterët tuaj, drejtojnë marketingun përmes shfletuesve të tyre dhe u përgjigjen klientëve nga dokumentet tuaja. Një alternativë evropiane ndaj Slack; klientët e ndërmarrjeve mund ta ekzekutojnë edhe në infrastrukturën e tyre, me mbështetjen tonë. Instaloni Nessie Computer për të lidhur kompjuterin tuaj.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Kryesore",
+    "team": {
+      "label": "Ekipi juaj",
+      "items": {
+        "employees": {
+          "label": "Punonjësit AI",
+          "summary": "Shikojini ata duke kërkuar, duke u përgjigjur dhe duke raportuar."
+        },
+        "teamwork": {
+          "label": "Puna në ekip",
+          "summary": "Një ekip agjentësh që funksionon si ekip i vërtetë."
+        },
+        "people": {
+          "label": "Njerëzit tuaj",
+          "summary": "Më shumë kohë për klientët, përqendrim dhe punë krijuese."
+        },
+        "control": {
+          "label": "Kontrolli",
+          "summary": "Një ekip më i madh. Kontroll i plotë."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Zgjidhjet",
+      "areas": {
+        "sales": {
+          "label": "Shitjet",
+          "summary": "Ne gjejmë porositë. Shitësit tuaj e mbyllin marrëveshjen."
+        },
+        "development": {
+          "label": "Zhvillimi",
+          "summary": "Detyra të shkruara dhe të realizuara në kompjuterët tuaj."
+        },
+        "marketing": {
+          "label": "Marketingu",
+          "summary": "Agjentë me shfletues punojnë në llogaritë tuaja."
+        },
+        "communication": {
+          "label": "Komunikimi",
+          "summary": "Biseda e ekipit ku punojnë edhe agjentët tuaj."
+        },
+        "support": {
+          "label": "Mbështetja",
+          "summary": "Përgjigje nga dokumentet tuaja, në çdo kanal."
+        }
+      },
+      "items": {
+        "newBusiness": {
+          "label": "Klientë dhe porosi të reja",
+          "summary": "Ndjekim çdo tender dhe çdo blerës në tregun tuaj; shitësit tuaj marrin takime të caktuara."
+        },
+        "sales": {
+          "label": "Departamenti i shitjeve"
+        },
+        "crm": {
+          "label": "CRM dhe kanalet e klientëve"
+        },
+        "development": {
+          "label": "Zhvillim softueri"
+        },
+        "projectManagement": {
+          "label": "Menaxhimi i projekteve"
+        },
+        "localAi": {
+          "label": "Modelet tuaja të IA-së"
+        },
+        "marketing": {
+          "label": "Rrjete sociale dhe fushata"
+        },
+        "browsers": {
+          "label": "Agjentë me shfletues"
+        },
+        "communication": {
+          "label": "Biseda e ekipit"
+        },
+        "agents": {
+          "label": "Agjentë AI"
+        },
+        "support": {
+          "label": "Mbështetja e klientëve"
+        },
+        "sharedDocuments": {
+          "label": "Dokumentet e përbashkëta"
+        },
+        "employees": {
+          "label": "Punonjësit digjitalë"
+        },
+        "industries": {
+          "label": "Industritë",
+          "summary": "Dhoma arratisjeje, restorante, arkitektë, ndërtues, birrari dhe të tjera."
+        },
+        "teamFinance": {
+          "label": "Financat e ekipit"
+        }
+      }
+    },
+    "pricing": "Çmimet",
+    "docs": "Dokumentacioni",
+    "why": "Pse Nessie",
+    "download": "Shkarko"
+  },
+  "header": {
+    "search": "Kërko",
+    "menu": "Menyja",
+    "signIn": "Hyni",
+    "account": "Llogaria juaj"
+  },
+  "language": {
+    "button": "Gjuha: {{language}}",
+    "search": "Kërko gjuhët",
+    "list": "Gjuhët",
+    "noMatch": "Asnjë gjuhë nuk përputhet me këtë kërkim."
+  },
+  "cookie": {
+    "label": "Pëlqimi për cookie-t",
+    "text": "Përdorim cookie-t thelbësore që kjo faqe të funksionojë. Me lejen tuaj përdorim edhe cookie-t e analitikës, për të mësuar cilat faqe u bëjnë dobi njerëzve.",
+    "policy": "Politika e cookie-ve",
+    "essential": "<strong>Thelbësore</strong> Të nevojshme për hyrjen dhe sigurinë. Gjithmonë aktive.",
+    "analytics": "<strong>Analitika</strong> Na ndihmon të kuptojmë cilat faqe janë të dobishme.",
+    "save": "Ruaj zgjedhjet",
+    "preferences": "Preferencat",
+    "reject": "Refuzo ato jo thelbësore",
+    "accept": "Prano të gjitha"
+  },
+  "footer": {
+    "product": {
+      "title": "Produkti",
+      "employees": "Punonjësit AI",
+      "teamwork": "Puna në ekip",
+      "people": "Njerëzit tuaj",
+      "control": "Kontrolli",
+      "pricing": "Çmimet",
+      "download": "Shkarko"
+    },
+    "solutions": {
+      "title": "Zgjidhjet",
+      "sales": "Departamenti i shitjeve",
+      "crm": "CRM dhe kanalet e klientëve",
+      "development": "Zhvillim softueri",
+      "projectManagement": "Menaxhimi i projekteve",
+      "localAi": "Modelet tuaja të IA-së",
+      "marketing": "Rrjete sociale dhe fushata",
+      "browsers": "Agjentë me shfletues",
+      "communication": "Biseda e ekipit",
+      "agents": "Agjentë AI",
+      "support": "Mbështetja e klientëve",
+      "sharedDocuments": "Dokumentet e përbashkëta",
+      "employees": "Punonjësit digjitalë",
+      "industries": "Industritë",
+      "teamFinance": "Financat e ekipit"
+    },
+    "documentation": {
+      "title": "Dokumentacioni"
+    },
+    "why": {
+      "title": "Pse Nessie",
+      "eu": "Prodhuar në BE dhe vendndodhja e të dhënave",
+      "contact": "Kontakti"
+    },
+    "privacy": "Privatësia",
+    "terms": "Kushtet",
+    "cookiePreferences": "Preferencat e cookie-ve",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "pages": {
+    "siteAgents": {
+      "navLabel": "Konfigurimi i agjentit të faqes",
+      "title": "Site Agent Toolbox",
+      "summary": "Si instalohet një punonjës digjital: origjina, skripti, çfarë mund të bëjë dhe kush paguan për përdorimin e tij të AI."
+    },
+    "eu": {
+      "navLabel": "Prodhuar në BE dhe vendndodhja e të dhënave",
+      "title": "Prodhuar në BE, dhe ku ndodhen të dhënat tuaja",
+      "summary": "Ku ndërtohet Nessie, ku ndodhen të dhënat tuaja dhe çfarë kontrollon një vendosje për ndërmarrje."
+    },
+    "contact": {
+      "navLabel": "Kontakti",
+      "title": "Na kontaktoni",
+      "summary": "Pyesni çfarëdo për Nessie, nga një shikim i parë deri te përdorimi për gjithë kompaninë tuaj."
+    },
+    "terms": {
+      "navLabel": "Kushtet",
+      "title": "Kushtet dhe rregullat",
+      "summary": "Kushtet që pranoni kur përdorni Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Privatësia",
+      "title": "Politika e privatësisë",
+      "summary": "Çfarë të dhënash personale përpunon Nessie, pse, dhe çfarë mund të na kërkoni të bëjmë me to."
+    }
+  },
+  "legal": {
+    "translationNotice": "Kjo faqe është një përkthim, i ofruar që ta lexoni në gjuhën tuaj. Nëse ndryshon nga versioni në anglisht, vlen versioni në anglisht."
+  },
+  "notFound": {
+    "title": "Kjo faqe nuk ekziston këtu.",
+    "lede": "Adresa mund të ketë ndryshuar, ose mund të mos ketë ekzistuar kurrë. Këto janë faqet që ekzistojnë.",
+    "home": "Faqja kryesore"
+  }
+}

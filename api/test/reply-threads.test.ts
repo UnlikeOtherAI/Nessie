@@ -5,8 +5,8 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { unfollowReplyThread } from '@nessie/runtime'
 
-import { createThreadMessage } from '../src/sections/messaging/services/message-create.js'
-import { listThreadMessages } from '../src/sections/messaging/services/message-read-model.js'
+import { createThreadMessage } from '../src/services/message-create.js'
+import { listThreadMessages } from '../src/services/message-read-model.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 

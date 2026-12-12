@@ -1,6 +1,5 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
+import { PageNavigation } from '../../../shared/PageNavigation'
 
 /**
  * One Dashboard card: a titled panel with its controls on the title row and an
@@ -32,37 +31,13 @@ export const DashboardCard = ({
 /**
  * The card pager: ‹ › and "Page 1 of 30". A card is a five-row preview, and
  * its full, paged list is the queue its View all opens; so it offers no
- * page-size choice of its own.
+ * page-size choice of its own. One page needs no pager, so it draws nothing.
  */
 export const DashboardPager = ({ onPage, page, pageCount }: {
   onPage: (page: number) => void
   page: number
   pageCount: number
 }) => {
-  const { t } = useTranslation('common')
-  return (
-    <div className="flex items-center gap-1.5">
-      <button
-        aria-label={t('pagination.previousPage')}
-        className="admin-button admin-button-secondary admin-button-compact"
-        disabled={page <= 1}
-        onClick={() => onPage(page - 1)}
-        type="button"
-      >
-        <ChevronLeft aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} />
-      </button>
-      <button
-        aria-label={t('pagination.nextPage')}
-        className="admin-button admin-button-secondary admin-button-compact"
-        disabled={page >= pageCount}
-        onClick={() => onPage(page + 1)}
-        type="button"
-      >
-        <ChevronRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} />
-      </button>
-      <span aria-live="polite" className="ml-1 text-xs tabular-nums text-[color:var(--tx3)]">
-        {t('pagination.pageOf', { page, total: pageCount })}
-      </span>
-    </div>
-  )
+  if (pageCount <= 1) return null
+  return <PageNavigation layout="icons" page={page - 1} pageCount={pageCount} onPageChange={(next) => onPage(next + 1)} />
 }

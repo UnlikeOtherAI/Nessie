@@ -1,20 +1,33 @@
-import { type RefObject } from 'react'
+import { ActionMenu } from '../../lib/interface/catalogue.generated'
+import { ScreenSlots } from '../../components/shared/interface/ScreenSlots'
+import { type RefObject, Suspense, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import { Bell, Bug, CircleHelp, LogOut, MessageSquare, Newspaper, Settings } from 'lucide-react'
+import { Bell, Bug, CircleHelp, Download, LogOut, MessageSquare, Newspaper, Settings } from 'lucide-react'
 import type { MeUser } from '@nessie/schemas'
 import { Popover } from '../../components/overlays/Popover'
 import { UnreadBadge } from '../../components/primitives/UnreadBadge'
 import { useAttentionSummary } from '../../facades/alerts/hooks'
+import { alertsBadgeCount } from '../../facades/billing/access-view'
 import { useSignedInAccounts } from '../../facades/auth/accounts'
 import { otherSignedInAccounts } from '../../lib/signed-in-accounts'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFocusMode } from '../../providers/FocusModeProvider'
+import { useShellState } from '../../providers/ShellStateContext'
 import { AccountsSection } from './user-menu/AccountsSection'
 import { PresenceControl } from './user-menu/PresenceControl'
 import { StatusSection } from './user-menu/StatusSection'
-import { LANGUAGES } from '../../i18n/languages'
+import { DictationLauncher } from './user-menu/DictationLauncher'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
+import { isDesktopApp } from '../../lib/desktop'
+import { LanguageSelect } from '../../components/shared/LanguageSelect'
 import { useLocalization } from '../../providers/LocalizationProvider'
 import { useTranslation } from 'react-i18next'
+import { isReactNativeWebView } from '../../lib/native-shell'
+
+import { nativeAdminUpdateSnapshot, showNativeAdminUpdate, subscribeNativeAdminUpdate } from '../../lib/native-admin-cache'
+
+const OpenNativeKelpie = lazyDoorway(() =>
+  import('../../components/features/kelpie/OpenNativeKelpie').then((module) => module.OpenNativeKelpie))
 
 export type UserMenuPopoverPlacement = 'rail' | 'topbar'
 
@@ -60,9 +73,12 @@ export const UserMenuPopover = ({
 }: UserMenuPopoverProps) => {
   const { focusModeEnabled } = useFocusMode()
   const unreadAlerts = useAttentionSummary().data?.unreadCount ?? 0
+  const alertsBadge = alertsBadgeCount(unreadAlerts, useShellState()?.billingReminder)
   const { language, setLanguage } = useLocalization()
   const { t } = useTranslation('accountMenu')
   const { t: tCommon } = useTranslation('common')
+  const { t: tNative } = useTranslation('nativeShell')
+  const update = useSyncExternalStore(subscribeNativeAdminUpdate, nativeAdminUpdateSnapshot, nativeAdminUpdateSnapshot)
   const { me } = useAuthSession()
   // Signing out of one of several accounts continues as the next one, so the
   // row says which account it ends.
@@ -74,6 +90,7 @@ export const UserMenuPopover = ({
       anchorRef={anchorRef}
       className="admin-account-menu"
       label={t('accountMenu')}
+      layer={placement === 'topbar' && isReactNativeWebView() ? 'native' : undefined}
       onClose={onClose}
       open={open}
       placement={placement === 'topbar' ? 'bottom-end' : 'right'}
@@ -93,65 +110,83 @@ export const UserMenuPopover = ({
 
       <label className="flex items-center justify-between gap-3 px-2.5 py-2 text-sm text-[color:var(--tx)]">
         <span>{t('language')}</span>
-        <select
-          aria-label={t('language')}
-          className="max-w-[150px] rounded-md border border-[color:var(--sep)] bg-[color:var(--panel)] px-2 py-1 text-xs text-[color:var(--tx)]"
-          onChange={(event) => setLanguage(event.target.value as typeof language)}
-          value={language}
-        >
-          {LANGUAGES.map((option) => (
-            <option key={option.code} value={option.code}>
-              {option.emoji} {option.nativeName}
-            </option>
-          ))}
-        </select>
+        <LanguageSelect value={language} onChange={setLanguage} />
       </label>
 
       <div className="admin-account-menu-divider" />
 
-      <Link className="admin-account-menu-row" onClick={onClose} to="/alerts">
-        <Bell aria-hidden="true" strokeWidth={2} />
-        <span>{t('overhaul.alerts')}</span>
-        {unreadAlerts > 0 ? (
-          <span aria-label={t('overhaul.unreadAlerts', { count: unreadAlerts })} className="ml-auto">
-            <UnreadBadge muted={focusModeEnabled} value={unreadAlerts} />
-          </span>
-        ) : null}
-      </Link>
-
-      {/* Installed native shells with the original five tabs reach Clients here. */}
-      <Link className="admin-account-menu-row" onClick={onClose} to="/comms">
-        <MessageSquare aria-hidden="true" strokeWidth={2} />
-        <span>{t('overhaul.comms')}</span>
-      </Link>
-
-      <button className="admin-account-menu-row" onClick={() => { onClose(); onNews() }} type="button">
-        <Newspaper aria-hidden="true" strokeWidth={2} />
-        <span>{t('overhaul.news')}</span>
-        {newsUnreadCount > 0 ? (
-          <span aria-label={t('overhaul.unreadNewsArticles', { count: newsUnreadCount })}
-            className="news-unread-count ml-auto">{newsUnreadCount > 99 ? '99+' : newsUnreadCount}</span>
-        ) : null}
-      </button>
-
-      <Link className="admin-account-menu-row" onClick={onClose} to="/settings">
-        <Settings aria-hidden="true" strokeWidth={2} />
-        <span>{t('overhaul.yourSettings')}</span>
-      </Link>
-      <Link className="admin-account-menu-row" onClick={onClose} to="/feedback">
-        <CircleHelp aria-hidden="true" strokeWidth={2} />
-        <span>{t('overhaul.sendFeedback')}</span>
-      </Link>
-      <button
-        aria-haspopup="dialog"
-        className="admin-account-menu-row"
-        onClick={() => { onClose(); onDebug() }}
-        type="button"
-      >
-        <Bug aria-hidden="true" strokeWidth={2} />
-        <span>{tCommon('sessionDebug.shortTitle')}</span>
-      </button>
-
+      <ScreenSlots layout={ActionMenu}>{{
+        alerts: (
+          <Link className="admin-account-menu-row" onClick={onClose} to="/alerts">
+            <Bell aria-hidden="true" strokeWidth={2} />
+            <span>{t('overhaul.alerts')}</span>
+            {alertsBadge > 0 ? (
+              <span aria-hidden={unreadAlerts === 0 ? true : undefined} className="ml-auto"
+                aria-label={unreadAlerts > 0 ? t('overhaul.unreadAlerts', { count: unreadAlerts }) : undefined}>
+                <UnreadBadge muted={focusModeEnabled} value={alertsBadge} />
+              </span>
+            ) : null}
+          </Link>
+        ),
+        clients: (
+                <Link className="admin-account-menu-row" onClick={onClose} to="/comms">
+            <MessageSquare aria-hidden="true" strokeWidth={2} />
+            <span>{t('overhaul.comms')}</span>
+          </Link>
+        ),
+        news: (
+          <button className="admin-account-menu-row" onClick={() => { onClose(); onNews() }} type="button">
+            <Newspaper aria-hidden="true" strokeWidth={2} />
+            <span>{t('overhaul.news')}</span>
+            {newsUnreadCount > 0 ? (
+              <span aria-label={t('overhaul.unreadNewsArticles', { count: newsUnreadCount })}
+                className="news-unread-count ml-auto">{newsUnreadCount > 99 ? '99+' : newsUnreadCount}</span>
+            ) : null}
+          </button>
+        ),
+        update: (
+          update.availableRelease ? <button
+            aria-haspopup="dialog"
+            className="admin-account-menu-row"
+            disabled={update.updating}
+            style={{ minHeight: 44 }}
+            onClick={() => { onClose(); showNativeAdminUpdate() }}
+            type="button"
+          >
+            <Download aria-hidden="true" strokeWidth={2} />
+            <span>{tNative('adminUpdate.menuAction')}</span>
+          </button> : null
+        ),
+        dictation: (
+          <DictationLauncher onClose={onClose} />
+        ),
+        browser: isDesktopApp() ? (
+          <Suspense fallback={null}><OpenNativeKelpie onMenuClose={onClose} /></Suspense>
+        ) : null,
+        settings: (
+          <Link className="admin-account-menu-row" onClick={onClose} to="/settings">
+            <Settings aria-hidden="true" strokeWidth={2} />
+            <span>{t('overhaul.yourSettings')}</span>
+          </Link>
+        ),
+        feedback: (
+          <Link className="admin-account-menu-row" onClick={onClose} to="/feedback">
+            <CircleHelp aria-hidden="true" strokeWidth={2} />
+            <span>{t('overhaul.sendFeedback')}</span>
+          </Link>
+        ),
+        debug: (
+          user.superAdmin ? <button
+            aria-haspopup="dialog"
+            className="admin-account-menu-row"
+            onClick={() => { onClose(); onDebug() }}
+            type="button"
+          >
+            <Bug aria-hidden="true" strokeWidth={2} />
+            <span>{tCommon('sessionDebug.shortTitle')}</span>
+          </button> : null
+        ),
+      }}</ScreenSlots>
       <div className="admin-account-menu-divider" />
 
       <button

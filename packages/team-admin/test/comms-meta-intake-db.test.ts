@@ -57,6 +57,35 @@ databaseTest('a delivery replayed twice stores one message', async () => {
     assert.deepEqual([first.stored, second.stored], [1, 0])
     const stream = await streamOf(fixture, customerId)
     assert.equal(await fixture.prisma.commsMessage.count({ where: { streamId: stream.id } }), 1)
+    const identity = await fixture.prisma.commsContactIdentity.findUniqueOrThrow({
+      where: { id: stream.identityId! },
+    })
+    assert.deepEqual([identity.provider, identity.providerScope, identity.senderKey, identity.teamId],
+      ['facebook', fixture.pageId, customerId, fixture.teamId])
+    assert.equal(await fixture.prisma.commsContactIdentity.count({ where: { id: identity.id } }), 1)
+  })
+})
+
+databaseTest('Facebook and Instagram use distinct account-scoped identities for the same sender id', async () => {
+  await withMetaChannel(async (fixture) => {
+    const customerId = graphId()
+    await importCommsMetaEvents(fixture.prisma, { endpointId: fixture.facebookEndpointId,
+      events: [metaEvent(fixture, { customerId })], mode: 'live',
+      lookupCustomer: async () => ({ name: 'Marta Novak' }) })
+    const instagram = { ...fixture, pageId: fixture.instagramAccountId }
+    await importCommsMetaEvents(fixture.prisma, { endpointId: fixture.instagramEndpointId,
+      events: [metaEvent(instagram, { provider: 'instagram', customerId })], mode: 'history' })
+    const facebookStream = await streamOf(fixture, customerId)
+    const instagramStream = await streamOf(fixture, customerId, fixture.instagramEndpointId)
+    assert.notEqual(facebookStream.identityId, instagramStream.identityId)
+    const identities = await fixture.prisma.commsContactIdentity.findMany({
+      where: { id: { in: [facebookStream.identityId!, instagramStream.identityId!] } },
+    })
+    assert.deepEqual(identities.map((row) => [row.provider, row.providerScope]).sort(),
+      [['facebook', fixture.pageId], ['instagram', fixture.instagramAccountId]].sort())
+    assert.equal(identities.find((row) => row.provider === 'facebook')?.senderLabel, 'Marta Novak')
+    assert.equal((await conversationOf(fixture, customerId)).state, 'needs_reply')
+    assert.equal(instagramStream.conversations[0]?.conversation.state, 'resolved')
   })
 })
 
@@ -121,7 +150,14 @@ databaseTest('a live message needs a reply, advances the fences and wakes inside
     assert.equal(arrivals[0]!.conversationId, after.id)
     assert.equal(arrivals[0]!.organizationId, fixture.organizationId)
     const stored = await fixture.prisma.commsMessage.findUniqueOrThrow({ where: { id: arrivals[0]!.messageId } })
-    assert.deepEqual(stored.attachmentSummary, [{ kind: 'image' }])
+    // The photo is a file Nessie fetches: pending, with one sync job queued in the same transaction.
+    assert.deepEqual(stored.attachmentSummary, [{ kind: 'image', fetch: 'pending' }])
+    const sync = await fixture.prisma.queueJob.findUniqueOrThrow({
+      where: { idempotencyKey: `comms-attachments:${stored.id}:arrival` },
+    })
+    assert.equal(sync.topic, 'comms.attachments.sync')
+    assert.deepEqual(sync.payload, { messageId: stored.id })
+    await fixture.prisma.queueJob.delete({ where: { id: sync.id } })
 
     const refused = metaEvent(fixture, { customerId, text: 'ještě jedna otázka' })
     await assert.rejects(importCommsMetaEvents(fixture.prisma, {
@@ -276,6 +312,11 @@ databaseTest('an unsent message loses its body and its obligation', async () => 
     })
     assert.equal(row.body, '')
     assert.equal(row.attachmentSummary, null)
+    // Whatever the customer took back is freed by the same job.
+    const freed = await fixture.prisma.queueJob.deleteMany({
+      where: { idempotencyKey: { startsWith: `comms-attachments:${row.id}:` } },
+    })
+    assert.equal(freed.count, 2, 'one job fetched the voice message, one frees it')
     assert.equal(row.providerDeletedAt?.toISOString(), unsentAt)
     assert.ok(row.noReplyNeededAt)
     assert.equal((await conversationOf(fixture, customerId)).oldestNeedsReplyAt, null)
@@ -351,7 +392,7 @@ databaseTest('a new customer is named once, and a failed lookup stores the messa
       lookupCustomer: async (customerId) => {
         lookups += 1
         if (customerId === unnamed) throw new Error('Graph unavailable')
-        return 'Dana Whitfield'
+        return { name: 'Dana Whitfield' }
       },
     })
     await importCommsMetaEvents(fixture.prisma, {
@@ -361,7 +402,7 @@ databaseTest('a new customer is named once, and a failed lookup stores the messa
         metaEvent(fixture, { customerId: unnamed, text: 'Halo?' }),
       ],
       mode: 'live',
-      lookupCustomer: async () => { lookups += 1; return 'never asked' },
+      lookupCustomer: async () => { lookups += 1; return { name: 'never asked' } },
     })
     assert.equal(lookups, 2, 'a known name and a lookup checked today are not asked again')
     assert.equal((await streamOf(fixture, named)).customerDisplayName, 'Dana Whitfield')

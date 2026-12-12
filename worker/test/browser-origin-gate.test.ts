@@ -5,6 +5,7 @@ import {
   evaluateOriginGate,
   noteVisitedOrigin,
   originIsAuthenticated,
+  serialiseOriginGate,
   type OriginGateState,
 } from '../src/run/browser-cloud/origin-gate.js'
 
@@ -123,9 +124,26 @@ test('visiting a signed-in origin arms the gate and tracks the page', () => {
   noteVisitedOrigin(gate, 'https://news.example.org/')
   assert.equal(gate.touchedAuthenticated, false)
   // Tracked so the approval gate can decide without a second CDP round trip
-  // before every action.
-  assert.equal(gate.currentUrl, 'https://news.example.org/')
+  // before every action — by origin, which is all it decides on.
+  assert.equal(gate.currentUrl, 'https://news.example.org')
   noteVisitedOrigin(gate, 'https://mail.example.com/inbox')
   assert.equal(gate.touchedAuthenticated, true)
-  assert.equal(gate.currentUrl, 'https://mail.example.com/inbox')
+  assert.equal(gate.currentUrl, 'https://mail.example.com')
+})
+
+// The gate is persisted on the session row, so a page that put something in
+// its own address — a form sent by GET with a password a secure entry typed —
+// must not have that address kept there.
+test('the gate keeps only the origin of the page, never its address', () => {
+  const gate = gateWith(['https://shop.example'], false)
+  noteVisitedOrigin(gate, 'https://shop.example/signed-in?user=pat&password=Canary-in-the-query')
+  assert.equal(gate.currentUrl, 'https://shop.example')
+  assert.equal(JSON.stringify(serialiseOriginGate(gate)).includes('Canary'), false)
+  // An opaque origin stays opaque, so the gate judges it as it judged the address.
+  noteVisitedOrigin(gate, 'data:text/html,<p>Canary</p>')
+  assert.equal(gate.currentUrl, 'about:blank')
+  assert.equal(
+    evaluateOriginGate({ ...gate, touchedAuthenticated: true }, gate.currentUrl, { action: 'click', nodeId: 1 }).allowed,
+    false,
+  )
 })

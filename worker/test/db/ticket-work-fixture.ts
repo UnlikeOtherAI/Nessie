@@ -1,19 +1,22 @@
 import { randomUUID } from 'node:crypto'
+import { localFixtureAdmission, prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   TICKET_WORK_PURPOSE,
+  TICKET_WORK_STARTED_ACK_TOPIC,
   TICKET_WORK_THREAD_MESSAGE_TOPIC,
+  TicketWorkStartedAckJobPayloadSchema,
   TicketWorkThreadMessageJobPayloadSchema,
   TRIGGER_TICKET_DISPATCH_TOPIC,
   TriggerTicketDispatchJobPayloadSchema,
-  type AuthorizedActionContext,
   type StandingPolicyHostProfile,
   type TaskEventOrigin,
 } from '@nessie/schemas'
-import { createProjectTask, moveProjectTaskToColumn } from '@nessie/team-admin'
+import { captureScheduledLaunchOrigin, createProjectTask, moveProjectTaskToColumn } from '@nessie/team-admin'
 
 import { dispatchTicketThreadMessage } from '../../src/control/ticket-thread-message-dispatch.js'
+import { acknowledgeTicketWorkStarted } from '../../src/control/ticket-work-started-ack.js'
 import { dispatchTicketEvent } from '../../src/control/ticket-trigger-dispatch.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -54,6 +57,7 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
   // Only the editor is in the project, so only the editor can edit its board.
   await prisma.projectMember.create({ data: { projectId: project.id, userId: editor!.id } })
   const team = await prisma.team.create({ data: { name: `Engineering ${suffix}`, projectId: project.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: editor!.id } })
   const board = await prisma.board.create({
     data: { projectId: project.id, organizationId: organization.id, name: 'Engineering', isDefault: true, position: 0 },
   })
@@ -71,7 +75,9 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
     data: {
       name: `CTO ${suffix.slice(0, 6)}`,
       organizationId: organization.id,
-      toolPolicy: { ticket_read: true, ticket_comment_add: true, ticket_move: true, ticket_create: true },
+      teamId: team.id,
+      toolPolicy:
+ { ticket_read: true, ticket_comment_add: true, ticket_move: true, ticket_create: true },
     },
   })
   const channel = await prisma.channel.create({
@@ -87,10 +93,15 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
   const instructions = options.instructions === null
     ? undefined
     : options.instructions ?? {
-        general: 'Read the ticket, then comment what you will do.',
-        onPickup: 'Say hello on the ticket.',
-        onTicketChanged: 'Answer the change on the ticket.',
+        general: 'Read the ticket, then comment what you will do. Say hello on pickup. Answer changes on the ticket.',
       }
+  const actorContext = await prepareLocalFixtureActor(prisma, {
+    actor: { actorId: editor!.id, actorType: 'user', roles: ['member'] },
+    actionContext: { requestId: randomUUID(), teamId: team.id },
+    tenant: { organizationId: organization.id, teamId: team.id },
+  })
+  const capture = captureScheduledLaunchOrigin({ actorContext, ledgerSigningConfigured: false })
+  if (capture.kind !== 'captured') throw new Error('The fixture needs its actual selected-team editor')
   const trigger = await prisma.agentTrigger.create({
     data: {
       agentId: agent.id,
@@ -101,6 +112,7 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
       config: {
         boardId: board.id,
         pickup: { columnIds: [columns.inProgress], assignOnPickup: options.assignOnPickup ?? true },
+        endOn: [{ category: 'todo' }, { category: 'done' }],
         follow: {
           ...(options.followKinds ? { kinds: options.followKinds } : {}),
           includeSourceEvents: options.includeSourceEvents ?? false,
@@ -108,6 +120,7 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
         limits: { wakesPerTicket: options.wakesPerTicket ?? 30, startsPerDay: options.startsPerDay ?? 20 },
         ...(instructions ? { instructions } : {}),
         authorUserId: editor!.id,
+        authorizerOrigin: capture.launchOrigin,
       },
     },
   })
@@ -117,11 +130,6 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
         teamId: team.id, triggerId: trigger.id,
       })
     : null
-  const actorContext = {
-    actor: { actorId: editor!.id, actorType: 'user', roles: ['member'] },
-    actionContext: { requestId: randomUUID() },
-    tenant: { organizationId: organization.id },
-  } as unknown as AuthorizedActionContext
   return {
     organizationId: organization.id,
     projectId: project.id,
@@ -140,7 +148,12 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
       await prisma.$executeRaw(Prisma.sql`
         DELETE FROM queue_jobs
         WHERE payload->>'organizationId' = ${organization.id}
-           OR payload->'actorContext'->'tenant'->>'organizationId' = ${organization.id}`)
+           OR payload->'actorContext'->'tenant'->>'organizationId' = ${organization.id}
+           OR payload->>'messageId' IN (
+             SELECT m.id::text FROM messages m
+             JOIN threads t ON t.id = m.thread_id
+             JOIN channels c ON c.id = t.channel_id
+             WHERE c.organization_id = ${organization.id}::uuid)`)
       await prisma.organization.deleteMany({ where: { id: organization.id } })
       await prisma.user.deleteMany({ where: { id: { in: [editor!.id, outsider!.id] } } })
     },
@@ -150,7 +163,8 @@ export type TicketWorkSeed = Awaited<ReturnType<typeof seedTicketWork>>
 
 const grantMachineAccess = async (
   prisma: PrismaClient,
-  input: { agentId: string; authorUserId: string; organizationId: string; projectId: string; teamId: string; triggerId: string },
+  input: { agentId: string; authorUserId: string; organizationId: string; projectId: string;
+    teamId: string; triggerId: string },
 ): Promise<string> => {
   const executor = await prisma.executor.create({
     data: {
@@ -231,10 +245,23 @@ export const drainTicketJobs = async (prisma: PrismaClient, s: TicketWorkSeed, s
     if (seen.has(job.id)) continue
     seen.add(job.id)
     if (job.topic === TRIGGER_TICKET_DISPATCH_TOPIC) {
-      await dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload))
+      await dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload),
+        { humanAuthorityAdmission: localFixtureAdmission(prisma) })
     } else {
-      await dispatchTicketThreadMessage(prisma, TicketWorkThreadMessageJobPayloadSchema.parse(job.payload))
+      await dispatchTicketThreadMessage(prisma, TicketWorkThreadMessageJobPayloadSchema.parse(job.payload),
+        { humanAuthorityAdmission: localFixtureAdmission(prisma) })
     }
+  }
+  // A start those dispatches made queued the agent's acknowledgement to its
+  // starter: posted now, as the worker would right after the pickup commits.
+  const acks = await prisma.queueJob.findMany({
+    where: { topic: TICKET_WORK_STARTED_ACK_TOPIC, payload: { path: ['organizationId'], equals: s.organizationId } },
+    orderBy: { enqueuedAt: 'asc' },
+  })
+  for (const job of acks) {
+    if (seen.has(job.id)) continue
+    seen.add(job.id)
+    await acknowledgeTicketWorkStarted(prisma, TicketWorkStartedAckJobPayloadSchema.parse(job.payload))
   }
 }
 
@@ -254,7 +281,7 @@ export const ticketWorkToolContext = (
   actorContext: {
     actor: { actorId: s.agentId, actorType: 'agent', roles: ['system'] },
     actionContext: { purpose: TICKET_WORK_PURPOSE, requestId: randomUUID(), ticketWorkId: work.id },
-    tenant: { organizationId: s.organizationId },
+    tenant: { organizationId: s.organizationId, teamId: s.teamId },
   },
   agentId: s.agentId,
   agentKind: 'shared',

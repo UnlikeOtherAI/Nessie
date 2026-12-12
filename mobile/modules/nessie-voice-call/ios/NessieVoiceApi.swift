@@ -13,6 +13,26 @@ struct VoiceDeviceCredential {
     let refreshAfter: Date
     let installationId: String
     let apiBaseUrl: String
+    let agentId: String?
+    let threadId: String?
+
+    init(
+        token: String,
+        expiresAt: Date,
+        refreshAfter: Date,
+        installationId: String,
+        apiBaseUrl: String,
+        agentId: String? = nil,
+        threadId: String? = nil
+    ) {
+        self.token = token
+        self.expiresAt = expiresAt
+        self.refreshAfter = refreshAfter
+        self.installationId = installationId
+        self.apiBaseUrl = apiBaseUrl
+        self.agentId = agentId
+        self.threadId = threadId
+    }
 }
 
 enum NessieVoiceApiError: LocalizedError {
@@ -68,9 +88,18 @@ actor NessieVoiceApi {
     // MARK: - Calls
 
     func startSession() async throws -> VoiceSessionCredential {
-        try await post(
+        var body: [String: Any] = [
+            "installationId": credential.installationId,
+            "provider": "gemini",
+        ]
+        if let agentId = credential.agentId, !agentId.isEmpty,
+           let threadId = credential.threadId, !threadId.isEmpty {
+            body["agentId"] = agentId
+            body["threadId"] = threadId
+        }
+        return try await post(
             path: "/api/v1/messaging/voice/sessions",
-            body: ["installationId": credential.installationId]
+            body: body
         )
     }
 
@@ -78,17 +107,17 @@ actor NessieVoiceApi {
         try await post(path: "/api/v1/messaging/voice/sessions/\(voiceSessionId)/rotate", body: [:])
     }
 
-    func reportUsage(
-        voiceSessionId: String,
-        sequence: Int,
-        model: String,
-        usage: [String: Any]?,
-        complete: Bool
-    ) async throws {
-        var body: [String: Any] = ["sequence": sequence, "model": model]
-        body["usage"] = usage ?? NSNull()
-        if complete { body["complete"] = true }
-        _ = try await postRaw(path: "/api/v1/messaging/voice/sessions/\(voiceSessionId)/usage", body: body)
+    func reportUsage(_ report: VoiceUsageEnvelope) async throws {
+        var body: [String: Any] = ["sequence": report.sequence, "model": report.model,
+                                   "ledgerSessionId": report.ledgerSessionId]
+        if let data = report.usage { body["usage"] = try JSONSerialization.jsonObject(with: data) }
+        if report.complete { body["complete"] = true }
+        struct Acknowledgement: Decodable { let acceptedSequence: Int; let complete: Bool }
+        let ack: Acknowledgement = try await post(
+            path: "/api/v1/messaging/voice/sessions/\(report.voiceSessionId)/usage", body: body)
+        guard ack.acceptedSequence == report.sequence, !report.complete || ack.complete else {
+            throw NessieVoiceApiError.malformedResponse
+        }
     }
 
     func runTool(

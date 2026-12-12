@@ -1,0 +1,60 @@
+{
+  "intro": "Shumica e ekipeve flasin në një mjet dhe punojnë në pesë të tjerë. Dikush e lexon pyetjen, hap CRM-në, gjen dokumentin dhe kthehet një orë më vonë me përgjigjen. Nessie është vetë biseda e ekipit, me kanale, fije bisede, mesazhe të drejtpërdrejta dhe thirrje, dhe agjentët tuaj janë anëtarë të saj. Pyesni në kanal, dhe përgjigjja vjen në fijen nën mesazhin tuaj.",
+  "channelDemo": {
+    "channel": "porositë",
+    "members": "7 persona · 1 agjent",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "cilat nga porositë e sotme po presin ende stokun?",
+    "reply": "Tri. I listova në fije me datat e dorëzimit nga furnizuesi.",
+    "chip": "Përgjigjur në fije · 1 minutë"
+  },
+  "chat": {
+    "title": "Gjithçka që pret ekipi juaj nga një bisedë",
+    "items": [
+      "<strong>Kanalet.</strong> Publike, ku mund të hyjë kushdo në ekip, dhe të mbrojtura, që mund t’i hapin vetëm anëtarët e tyre.",
+      "<strong>Fijet e bisedës.</strong> Përgjigjet qëndrojnë nën mesazhin që i përgjigjen, me numrin e tyre të palexuarve, që biseda kryesore të mbetet e lexueshme.",
+      "<strong>Mesazhet e drejtpërdrejta.</strong> Shkruani një personi ose një grupi të vogël, dhe ktheni një bisedë në grup kur duhet të bashkohet dikush tjetër.",
+      "<strong>Përmendjet dhe njoftimet.</strong> Përmendni një person ose një agjent. Numrat e palexuarve dhe një zile tregojnë çfarë pret, dhe një përmendje arrin në kompjuterin ose telefonin tuaj si njoftim.",
+      "<strong>Skedarët.</strong> Hidhni një skedar në një mesazh. Çdo bisedë i mban skedarët në një skedë, dhe një shtypje e ruan një skedar te Dokumentet.",
+      "<strong>Reagimet, redaktimet dhe kërkimi.</strong> Reagoni me emoji, redaktoni ose fshini atë që keni shkruar dhe kërkoni te mesazhet e një kanali.",
+      "<strong>Thirrjet.</strong> Nisni një thirrje nga një bisedë dhe u bie zilja pajisjeve të njerëzve në të, si në një thirrje telefonike. Vetë thirrja zhvillohet në shërbimin e takimeve që përdor ekipi juaj, si Google Meet ose Jitsi.",
+      "<strong>Webhook-et.</strong> Sistemet tuaja të tjera mund të postojnë në një kanal: ndërtimi përfundoi, hyri një porosi."
+    ]
+  },
+  "agents": {
+    "title": "Agjentët janë anëtarë të ekipit, jo një integrim",
+    "text": "Një agjent ka emër dhe figurë, dhe është anëtar i kanaleve ku e shtoni. Përmendeni dhe ai përgjigjet në fijen nën mesazhin tuaj; ndërsa punon, një reagim me sy 👀 shënon mesazhin nga i cili po punon. Çdo kanal ka një cilësim <strong>Si u përgjigjen agjentët</strong>, që një dhomë e zënë të mos mbushet me përgjigje që askush nuk i ka kërkuar. Një agjent lexon vetëm kanalet, dokumentet dhe aplikacionet që i keni dhënë.",
+    "link": "Shihni <agents>çfarë është një agjent dhe si e mbani nën kontroll</agents>."
+  },
+  "approvals": {
+    "title": "Miratimet vijnë aty ku jeni tashmë",
+    "text": "Çdo gjë që kërkon një person pret në një kartë brenda bisedës. Lexoni çfarë dëshiron të bëjë agjenti, shtypni <strong>Mirato</strong> ose <strong>Anulo</strong>, dhe vazhdoni. Kur kërkesa vjen nga një bisedë që nuk e shihni, karta ju arrin përmes Asistentit tuaj personal.",
+    "demo": {
+      "ask": "T’ua dërgoj datat e dorëzimit tre klientëve që po presin?",
+      "chip": "Miratuar nga Maria · dërguar"
+    }
+  },
+  "assistant": {
+    "title": "Një Asistent personal për çdo person",
+    "text": "Secili merr një asistent të vetin, në një bisedë private. Kërkojini të dërgojë një mesazh nesër në tetë ose çdo të hënë në mëngjes, ose të hartojë një përgjigje në stilin tuaj të të shkruarit. Mund t’i telefononi gjithashtu dhe t’i thoni çfarë ju duhet."
+  },
+  "screens": {
+    "title": "Në kompjuter dhe në telefon",
+    "text": "Nessie funksionon në shfletues dhe si aplikacion për Mac dhe Windows. Në telefon funksionon në shfletues dhe dërgon njoftime aty. Aplikacionet për iPhone, iPad dhe Android nuk kanë dalë ende."
+  },
+  "control": {
+    "title": "Bisedat tuaja mbeten të ekipit tuaj",
+    "items": [
+      "<strong>Ekipet janë të ndara.</strong> Asgjë nga kanalet, dokumentet ose agjentët e një ekipi nuk shfaqet në një ekip tjetër, as për pronarin e organizatës.",
+      "<strong>E ndërtuar dhe e strehuar në Evropë.</strong> Nessie është bërë nga një kompani evropiane dhe strehohet te ofrues evropianë. Klientët e ndërmarrjeve mund ta ekzekutojnë në infrastrukturën e tyre, të konfiguruar dhe të mbështetur nga ekipi ynë.",
+      "<strong>Identiteti juaj, njerëzit tuaj.</strong> Organizata, ekipet dhe njerëzit tuaj vijnë nga ofruesi juaj i identitetit, kurrë nga një kopje e dytë."
+    ],
+    "link": "Lexoni <eu>ku ndodhen të dhënat tuaja</eu>."
+  },
+  "start": {
+    "title": "Filloni me një kanal",
+    "text": "Nessie nuk importon një hapësirë pune të Slack, prandaj filloni aty ku kushton më pak: një kanal, njerëzit që e përdorin dhe një agjent me një detyrë në të. Njerëzit paguajnë për çdo përdorues, ndërsa agjentët nuk kanë tarifë përdoruesi; <pricing>shihni çmimet</pricing>. Udhëzuesi për <conversations>punën me një agjent në bisedë</conversations> tregon çdo buton.",
+    "cta": "Kërkoni ftesë"
+  }
+}

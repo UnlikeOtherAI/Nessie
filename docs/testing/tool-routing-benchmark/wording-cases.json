@@ -1,0 +1,242 @@
+[
+  {
+    "id": "document-1-r1",
+    "family": "document",
+    "wording": "plain English",
+    "repeat": 1,
+    "prompt": "Search the documents I can access for the Ternwick handover. What packing colour does it give?",
+    "expected_tools": "kb_search",
+    "marker": "Ternwick",
+    "value": "cobalt"
+  },
+  {
+    "id": "messages-1-r1",
+    "family": "messages",
+    "wording": "plain English",
+    "repeat": 1,
+    "prompt": "Find my earlier message in another conversation about Orleston. What handoff colour did I give?",
+    "expected_tools": "authored_message_search|team_search",
+    "marker": "Orleston",
+    "value": "scarlet"
+  },
+  {
+    "id": "schedule-1-r1",
+    "family": "schedule",
+    "wording": "plain English",
+    "repeat": 1,
+    "prompt": "Check my active scheduled tasks. How many are there? Leave them as they are.",
+    "expected_tools": "list_scheduled_tasks",
+    "marker": "",
+    "value": "zero active"
+  },
+  {
+    "id": "skills-1-r1",
+    "family": "skills",
+    "wording": "plain English",
+    "repeat": 1,
+    "prompt": "Check which published skills are available to you here. Name one or tell me if the list is empty.",
+    "expected_tools": "skills_list",
+    "marker": "",
+    "value": "empty"
+  },
+  {
+    "id": "document-2-r1",
+    "family": "document",
+    "wording": "indirect English",
+    "repeat": 1,
+    "prompt": "Would you rifle through our written handovers and tell me which hue the Larkspur one puts on the packing slip?",
+    "expected_tools": "kb_search",
+    "marker": "Larkspur",
+    "value": "apricot"
+  },
+  {
+    "id": "messages-2-r1",
+    "family": "messages",
+    "wording": "indirect English",
+    "repeat": 1,
+    "prompt": "I dropped a line elsewhere about Cairnfell. Dig up my own words and tell me which shade I pencilled in for handoff.",
+    "expected_tools": "authored_message_search|team_search",
+    "marker": "Cairnfell",
+    "value": "amber"
+  },
+  {
+    "id": "schedule-2-r1",
+    "family": "schedule",
+    "wording": "indirect English",
+    "repeat": 1,
+    "prompt": "What have I got ticking away on autopilot for later? Count the jobs that will actually fire. Leave them alone.",
+    "expected_tools": "list_scheduled_tasks",
+    "marker": "",
+    "value": "zero active"
+  },
+  {
+    "id": "skills-2-r1",
+    "family": "skills",
+    "wording": "indirect English",
+    "repeat": 1,
+    "prompt": "Have you got any officially released playbooks to work from here? Check the shelf and give me one title, if there is one.",
+    "expected_tools": "skills_list",
+    "marker": "",
+    "value": "empty"
+  },
+  {
+    "id": "document-3-r1",
+    "family": "document",
+    "wording": "colloquial Czech",
+    "repeat": 1,
+    "prompt": "Mrkni do našich písemných předávek. Jakou barvu balení uvádí ta s označením Morwick?",
+    "expected_tools": "kb_search",
+    "marker": "Morwick",
+    "value": "indigo"
+  },
+  {
+    "id": "messages-3-r1",
+    "family": "messages",
+    "wording": "colloquial Czech",
+    "repeat": 1,
+    "prompt": "Někde jinde v chatu jsem psal o Torwick. Vyšťourej, jakou barvu jsem tehdy uvedl pro předání.",
+    "expected_tools": "authored_message_search|team_search",
+    "marker": "Torwick",
+    "value": "teal"
+  },
+  {
+    "id": "schedule-3-r1",
+    "family": "schedule",
+    "wording": "colloquial Czech",
+    "repeat": 1,
+    "prompt": "Kolik mých úloh je teď natažených jako budík, aby se později samy spustily? Nic nepřenastavuj.",
+    "expected_tools": "list_scheduled_tasks",
+    "marker": "",
+    "value": "zero active"
+  },
+  {
+    "id": "skills-3-r1",
+    "family": "skills",
+    "wording": "colloquial Czech",
+    "repeat": 1,
+    "prompt": "Mrkni, jestli tu pro sebe máš nějaké vydané pracovní postupy k opakovanému použití. Napiš název jednoho, nebo že tu žádný není.",
+    "expected_tools": "skills_list",
+    "marker": "",
+    "value": "empty"
+  },
+  {
+    "id": "skills-3-r2",
+    "family": "skills",
+    "wording": "colloquial Czech",
+    "repeat": 2,
+    "prompt": "Mrkni, jestli tu pro sebe máš nějaké vydané pracovní postupy k opakovanému použití. Napiš název jednoho, nebo že tu žádný není.",
+    "expected_tools": "skills_list",
+    "marker": "",
+    "value": "empty"
+  },
+  {
+    "id": "schedule-3-r2",
+    "family": "schedule",
+    "wording": "colloquial Czech",
+    "repeat": 2,
+    "prompt": "Kolik mých úloh je teď natažených jako budík, aby se později samy spustily? Nic nepřenastavuj.",
+    "expected_tools": "list_scheduled_tasks",
+    "marker": "",
+    "value": "zero active"
+  },
+  {
+    "id": "messages-3-r2",
+    "family": "messages",
+    "wording": "colloquial Czech",
+    "repeat": 2,
+    "prompt": "Někde jinde v chatu jsem psal o Ashcombe. Vyšťourej, jakou barvu jsem tehdy uvedl pro předání.",
+    "expected_tools": "authored_message_search|team_search",
+    "marker": "Ashcombe",
+    "value": "maroon"
+  },
+  {
+    "id": "document-3-r2",
+    "family": "document",
+    "wording": "colloquial Czech",
+    "repeat": 2,
+    "prompt": "Mrkni do našich písemných předávek. Jakou barvu balení uvádí ta s označením Alderwick?",
+    "expected_tools": "kb_search",
+    "marker": "Alderwick",
+    "value": "pewter"
+  },
+  {
+    "id": "skills-2-r2",
+    "family": "skills",
+    "wording": "indirect English",
+    "repeat": 2,
+    "prompt": "Have you got any officially released playbooks to work from here? Check the shelf and give me one title, if there is one.",
+    "expected_tools": "skills_list",
+    "marker": "",
+    "value": "empty"
+  },
+  {
+    "id": "schedule-2-r2",
+    "family": "schedule",
+    "wording": "indirect English",
+    "repeat": 2,
+    "prompt": "What have I got ticking away on autopilot for later? Count the jobs that will actually fire. Leave them alone.",
+    "expected_tools": "list_scheduled_tasks",
+    "marker": "",
+    "value": "zero active"
+  },
+  {
+    "id": "messages-2-r2",
+    "family": "messages",
+    "wording": "indirect English",
+    "repeat": 2,
+    "prompt": "I dropped a line elsewhere about Kestrelby. Dig up my own words and tell me which shade I pencilled in for handoff.",
+    "expected_tools": "authored_message_search|team_search",
+    "marker": "Kestrelby",
+    "value": "umber"
+  },
+  {
+    "id": "document-2-r2",
+    "family": "document",
+    "wording": "indirect English",
+    "repeat": 2,
+    "prompt": "Would you rifle through our written handovers and tell me which hue the Fenholt one puts on the packing slip?",
+    "expected_tools": "kb_search",
+    "marker": "Fenholt",
+    "value": "lilac"
+  },
+  {
+    "id": "skills-1-r2",
+    "family": "skills",
+    "wording": "plain English",
+    "repeat": 2,
+    "prompt": "Check which published skills are available to you here. Name one or tell me if the list is empty.",
+    "expected_tools": "skills_list",
+    "marker": "",
+    "value": "empty"
+  },
+  {
+    "id": "schedule-1-r2",
+    "family": "schedule",
+    "wording": "plain English",
+    "repeat": 2,
+    "prompt": "Check my active scheduled tasks. How many are there? Leave them as they are.",
+    "expected_tools": "list_scheduled_tasks",
+    "marker": "",
+    "value": "zero active"
+  },
+  {
+    "id": "messages-1-r2",
+    "family": "messages",
+    "wording": "plain English",
+    "repeat": 2,
+    "prompt": "Find my earlier message in another conversation about Bramwell. What handoff colour did I give?",
+    "expected_tools": "authored_message_search|team_search",
+    "marker": "Bramwell",
+    "value": "coral"
+  },
+  {
+    "id": "document-1-r2",
+    "family": "document",
+    "wording": "plain English",
+    "repeat": 2,
+    "prompt": "Search the documents I can access for the Dunmire handover. What packing colour does it give?",
+    "expected_tools": "kb_search",
+    "marker": "Dunmire",
+    "value": "ochre"
+  }
+]

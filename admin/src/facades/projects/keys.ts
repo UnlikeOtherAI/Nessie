@@ -48,6 +48,8 @@ export const projectKeys = {
   // list so attaching or removing one reaches the detail too.
   source: (projectId: string, sourceId?: string) =>
     ['projects', projectId, 'sources', sourceId ?? 'none'] as const,
+  linearBoardSetup: (projectId: string, sourceId: string) =>
+    ['projects', projectId, 'sources', sourceId, 'linear-boards'] as const,
   // Deliberately NOT nested (see the header). Insights is a velocity/burndown
   // report built from one query per completed iteration plus a task-event scan,
   // and nothing that invalidates `projects` — rename, delete, membership, board

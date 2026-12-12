@@ -30,6 +30,8 @@ import { downloadWorkflowExport } from './workflow-transfer'
  */
 
 type WorkflowTemplateDetailProps = {
+  /** Whether the visual designer can open here; a phone offers no way into it. */
+  canEdit: boolean
   installations: WorkflowInstallationRecord[]
   isInstalling: boolean
   onInstall: () => void
@@ -49,6 +51,7 @@ const STEP_TYPE_ICONS: Record<string, IconDefinition> = {
 }
 
 export const WorkflowTemplateDetail = ({
+  canEdit,
   installations,
   isInstalling,
   onInstall,
@@ -86,13 +89,15 @@ export const WorkflowTemplateDetail = ({
             >
               {isInstalling ? t('installing') : t('install')}
             </button>
-            <button
-              className="admin-button admin-button-secondary"
-              onClick={onEdit}
-              type="button"
-            >
-              {t('openDesigner')}
-            </button>
+            {canEdit ? (
+              <button
+                className="admin-button admin-button-secondary"
+                onClick={onEdit}
+                type="button"
+              >
+                {t('openDesigner')}
+              </button>
+            ) : null}
             <button
               className="admin-button admin-button-secondary"
               onClick={() => downloadWorkflowExport(template)}

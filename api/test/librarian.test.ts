@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { ensureLibrarianAgent, LIBRARIAN_NAME } from '../src/sections/knowledge/services/librarian.js'
+import { ensureLibrarianAgent, LIBRARIAN_NAME } from '../src/services/librarian.js'
 
 /**
  * ensureLibrarianAgent mirrors ensurePersonalAssistantAgent's upsert-by-kind

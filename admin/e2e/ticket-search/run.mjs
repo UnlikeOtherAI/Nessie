@@ -32,7 +32,7 @@ const main = async () => {
   const prisma = new PrismaClient()
   let browser; let connectionId; let context; let page; let project
   try {
-    const me = await api('/api/v1/identity/auth/me', { token: seed.token })
+    const me = await api('/api/auth/me', { token: seed.token })
     project = await api('/api/v1/tasks/projects', {
       body: { name: `Search fixture ${runId}`, teamId: seed.team.id }, method: 'POST', token: seed.token,
     })

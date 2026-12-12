@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Plan research, follow progress and inspect sources",
+  "changes": [
+    "Research depth, report detail and report language stay visible while you plan. Dissertation adds exhaustive chapters with extended composition and evidence review; its length depends on the question and evidence. Full report and summary only remain separate output choices, and summary only skips final composition.",
+    "Research cards show stage details in the conversation, and progress refresh recovers the current run after a connection gap.",
+    "The research report reader makes cited sources easier to inspect. Published-only document readers keep their safe document view without gaining access to private research artifacts.",
+    "Research usage handling preserves requester attribution and keeps operational connector records separate from commercial billing totals.",
+    "Cancellation, import recovery and access checks preserve the original research and its permissions rather than silently starting a replacement or broadening access.",
+    "The Documents guide covers planning, Dissertation, languages, progress, sources and recovery in all 41 website languages."
+  ]
+}

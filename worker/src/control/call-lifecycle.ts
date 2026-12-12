@@ -30,7 +30,7 @@ export const handleCallRingTimeout = async (
         channelId: true,
         id: true,
         invites: { select: { id: true, state: true, userId: true } },
-        startedBy: { select: { displayName: true, id: true } },
+        startedBy: { select: { id: true } },
         status: true,
       },
     })
@@ -54,7 +54,7 @@ export const handleCallRingTimeout = async (
       where: { id: call.channelId },
       select: { id: true, organizationId: true, systemChannelType: true },
     })
-    const content = `Missed call from ${call.startedBy.displayName}`
+    const content = 'Missed call'
     const message = await tx.message.create({
       data: {
         content,

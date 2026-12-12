@@ -1,5 +1,6 @@
+import { hasInvestigation } from './investigation-receipts.js'
 import { Prisma } from '@prisma/client'
-import { parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
+import { readAgentMessageNotice, parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
 import type { InvocationRecord } from '@nessie/runtime'
 
 import { persistInvocationLedgerEvents } from '../inference.js'
@@ -7,6 +8,7 @@ import { createAgentMessage, runReplyBasis } from './agent-message.js'
 import { persistRunCheckpoint } from './checkpoint.js'
 import {
   applyRunReplyBookkeeping,
+  parkRunInTransaction,
   setAgentStatus,
   updateRunStatus,
   updateTaskStatus,
@@ -32,7 +34,8 @@ import type { ExecutionDependencies, RunContext } from './types.js'
  * from the other; each composes them with its own reason and notice.
  */
 
-export type SuspendReason = 'approval_required' | 'card_response' | 'access_required'
+export type SuspendReason = 'approval_required' | 'card_response' | 'access_required' | 'capability_required'
+  | 'kelpie_result'
 
 /**
  * The same checkpoint shape a budget stop writes, classified by why the run
@@ -51,14 +54,18 @@ export const persistSuspensionCheckpoint = async (
     messages: Parameters<typeof generateCheckpointNote>[2]['messages']
     priorGeneration: number
     reason: SuspendReason
+    /** Bounded machine-owned wait needs no paid summary: the exact working view is durable. */
+    workingNote?: string
   },
 ): Promise<string> => {
-  const { note, sources } = await generateCheckpointNote(input.inference, input.invocationSink, {
+  const { note, sources } = input.workingNote !== undefined ? { note: input.workingNote, sources: [] }
+    : await generateCheckpointNote(input.inference, input.invocationSink, {
     goal: input.goal,
     lastAssistantText: input.lastAssistantText,
     messages: input.messages,
   })
   const checkpointId = await persistRunCheckpoint(deps.prisma, {
+    investigation: context,
     agentId: context.agent.id,
     basis: runReplyBasis(context),
     disclosureSources: context.consumedSources.privateConversationSources(),
@@ -96,7 +103,19 @@ export const postSuspensionNotice = async (
   context: RunContext,
   input: { content: string; metadata?: Prisma.InputJsonValue },
 ): Promise<void> => {
-  const message = await createAgentMessage(deps.prisma, context, {
+  await context.assertInvestigationCurrent?.()
+  const announce = await writeSuspensionNotice(deps.prisma, deps, context, input)
+  await announce()
+}
+
+/** A card can write its model text with the park and publish it only after commit. */
+export const writeSuspensionNotice = async (
+  prisma: ExecutionDependencies['prisma'] | Prisma.TransactionClient,
+  deps: ExecutionDependencies,
+  context: RunContext,
+  input: { content: string; metadata?: Prisma.InputJsonValue },
+): Promise<() => Promise<void>> => {
+  const message = await createAgentMessage(prisma, context, {
     agentId: context.agent.id,
     content: input.content,
     role: 'assistant',
@@ -105,25 +124,28 @@ export const postSuspensionNotice = async (
     ...(context.replyRootMessageId ? { rootMessageId: context.replyRootMessageId } : {}),
   })
   const reply = context.replyRootMessageId
-    ? await applyRunReplyBookkeeping(deps.prisma, context, message.createdAt)
+    ? await applyRunReplyBookkeeping(prisma, context, message.createdAt)
     : undefined
-  const restricted = message.basis.length > 0
-  await publishMessageCreated(deps.realtimeTransport, context, {
-    content: message.content,
-    messageId: message.id,
-    role: message.role,
-    ...(restricted ? { restricted: true } : {}),
-    ...(reply ? { reply } : {}),
-  })
-  await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
-    agentId: parseAgentId(context.agent.id),
-    content: restricted ? '' : message.content,
-    createdAt: message.createdAt.toISOString(),
-    messageId: message.id,
-    runId: parseRunId(context.run.id),
-    ...(restricted ? { restricted: true } : {}),
-    ...(context.replyRootMessageId ? { rootMessageId: context.replyRootMessageId } : {}),
-  })
+  return async () => {
+    const restricted = hasInvestigation(context) || message.basis.length > 0
+    await publishMessageCreated(deps.realtimeTransport, context, {
+      content: readAgentMessageNotice(input.metadata) ? '' : message.content,
+      messageId: message.id,
+      role: message.role,
+      ...(restricted ? { restricted: true } : {}),
+      ...(reply ? { reply } : {}),
+    })
+    await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
+      agentId: parseAgentId(context.agent.id),
+      content: restricted ? '' : message.content,
+      ...(!restricted && input.metadata ? { metadata: input.metadata } : {}),
+      createdAt: message.createdAt.toISOString(),
+      messageId: message.id,
+      runId: parseRunId(context.run.id),
+      ...(restricted ? { restricted: true } : {}),
+      ...(context.replyRootMessageId ? { rootMessageId: context.replyRootMessageId } : {}),
+    })
+  }
 }
 
 /**
@@ -146,6 +168,8 @@ export const applySuspendedState = async (
     agentStatus: 'waiting_approval' | 'waiting_input'
     invocations: InvocationRecord[]
     runStatus: 'waiting_approval' | 'waiting_input'
+    taskStatus?: 'in_progress' | 'awaiting_approval'
+    bindCard?: (tx: Prisma.TransactionClient) => Promise<boolean>
   },
 ): Promise<void> => {
   await persistInvocationLedgerEvents(deps.prisma, {
@@ -154,17 +178,31 @@ export const applySuspendedState = async (
     invocations: input.invocations,
     runId: context.run.id,
   })
-  await updateRunStatus(deps.prisma, context.run.id, input.runStatus, deps.realtimeTransport)
   // The task-level meaning of both suspensions is the same — a person owes
   // this work an answer — so they share the one task status.
-  await updateTaskStatus(deps.prisma, context.task.id, 'awaiting_approval')
-  await setAgentStatus(deps.prisma, context.agent.id, input.agentStatus)
+  const taskStatus = input.taskStatus ?? 'awaiting_approval'
+  if (input.bindCard) {
+    const bindCard = input.bindCard
+    const finish = await deps.prisma.$transaction(async tx => {
+      if (!await bindCard(tx)) return null
+      const afterCommit = await parkRunInTransaction(tx, deps.prisma, context.run.id, input.runStatus)
+      await tx.task.update({ where: { id: context.task.id }, data: { status: taskStatus } })
+      await tx.agent.update({ where: { id: context.agent.id }, data: { status: input.agentStatus } })
+      return afterCommit
+    })
+    if (!finish) return
+    await finish()
+  } else {
+    await updateRunStatus(deps.prisma, context.run.id, input.runStatus, deps.realtimeTransport)
+    await updateTaskStatus(deps.prisma, context.task.id, taskStatus)
+    await setAgentStatus(deps.prisma, context.agent.id, input.agentStatus)
+  }
   await publishRunUpdated(deps.realtimeTransport, context, input.runStatus)
   await publishTaskUpdated(
     deps.realtimeTransport,
     buildScopes(context),
     context.task.id,
-    'awaiting_approval',
+    taskStatus,
   )
   await publishAgentStatus(deps.realtimeTransport, context, {
     currentRunId: context.run.id,

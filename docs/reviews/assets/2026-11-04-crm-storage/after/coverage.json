@@ -1,0 +1,226 @@
+[
+  {
+    "name": "crm-settings",
+    "device": "desktop",
+    "width": 1280,
+    "height": 1000,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "crm-mapping",
+    "device": "desktop",
+    "width": 1280,
+    "height": 1000,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "your-settings",
+    "device": "desktop",
+    "width": 1280,
+    "height": 1000,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "crm-settings-member",
+    "device": "desktop",
+    "width": 1280,
+    "height": 1000,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "crm-settings-unbound",
+    "device": "desktop",
+    "width": 1280,
+    "height": 1000,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "clients-intro",
+    "device": "desktop",
+    "width": 1280,
+    "height": 1000,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "clients-setup",
+    "device": "desktop",
+    "width": 1280,
+    "height": 1000,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "clients-help",
+    "device": "desktop",
+    "width": 1280,
+    "height": 1000,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "contact-import",
+    "device": "desktop",
+    "width": 1280,
+    "height": 1000,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "deepcrm-app-owner",
+    "device": "desktop",
+    "width": 1280,
+    "height": 1000,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "deepcrm-app-member",
+    "device": "desktop",
+    "width": 1280,
+    "height": 1000,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "deepcrm-access-owner",
+    "device": "desktop",
+    "width": 1280,
+    "height": 1000,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "deepcrm-access-member",
+    "device": "desktop",
+    "width": 1280,
+    "height": 1000,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "legacy-hubspot-address",
+    "device": "desktop",
+    "width": 1280,
+    "height": 1000,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "crm-settings",
+    "device": "phone",
+    "width": 390,
+    "height": 844,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "crm-mapping",
+    "device": "phone",
+    "width": 390,
+    "height": 844,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "your-settings",
+    "device": "phone",
+    "width": 390,
+    "height": 844,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "crm-settings-member",
+    "device": "phone",
+    "width": 390,
+    "height": 844,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "crm-settings-unbound",
+    "device": "phone",
+    "width": 390,
+    "height": 844,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "clients-intro",
+    "device": "phone",
+    "width": 390,
+    "height": 844,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "clients-setup",
+    "device": "phone",
+    "width": 390,
+    "height": 844,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "clients-help",
+    "device": "phone",
+    "width": 390,
+    "height": 844,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "contact-import",
+    "device": "phone",
+    "width": 390,
+    "height": 844,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "deepcrm-app-owner",
+    "device": "phone",
+    "width": 390,
+    "height": 844,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "deepcrm-app-member",
+    "device": "phone",
+    "width": 390,
+    "height": 844,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "deepcrm-access-owner",
+    "device": "phone",
+    "width": 390,
+    "height": 844,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "deepcrm-access-member",
+    "device": "phone",
+    "width": 390,
+    "height": 844,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  },
+  {
+    "name": "legacy-hubspot-address",
+    "device": "phone",
+    "width": 390,
+    "height": 844,
+    "sourceRevision": "b45829ec4965c4f128a297379ac5709b55a21e72",
+    "revision": "after"
+  }
+]

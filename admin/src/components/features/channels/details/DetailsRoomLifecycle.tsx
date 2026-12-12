@@ -1,6 +1,8 @@
+import { ChannelActionButton } from '../../../shared/interface/ChannelActionButton'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useArchiveChannel, useDeleteChannel } from '../../../../facades/channels/hooks'
 import type { ChannelRecord } from '../../../../lib/api-client'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
@@ -18,7 +20,7 @@ type Pending = 'archive' | 'delete' | null
  */
 export const DetailsRoomLifecycle = ({ canManage, channel }: { canManage: boolean; channel: ChannelRecord }) => {
   const { t } = useTranslation('channels')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const archiveChannel = useArchiveChannel()
   const deleteChannel = useDeleteChannel()
   const [pending, setPending] = useState<Pending>(null)
@@ -57,22 +59,22 @@ export const DetailsRoomLifecycle = ({ canManage, channel }: { canManage: boolea
       >
         <FormError>{error ?? undefined}</FormError>
         <div className="flex flex-wrap gap-2">
-          <button
+          <ChannelActionButton
             className="admin-button admin-button-secondary"
             disabled={!canManage || busy}
             onClick={() => (isArchived ? void setArchived(false) : setPending('archive'))}
             type="button"
           >
             {isArchived ? t('overhaul.unarchive') : t('overhaul.archive')}
-          </button>
-          <button
+          </ChannelActionButton>
+          <ChannelActionButton
             className="admin-button admin-button-secondary admin-button-danger"
             disabled={!canManage || busy}
             onClick={() => setPending('delete')}
             type="button"
           >
             {t('overhaul.delete')}
-          </button>
+          </ChannelActionButton>
         </div>
       </Section>
       <ConfirmDialog

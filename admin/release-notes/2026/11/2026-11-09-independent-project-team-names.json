@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Rename projects independently of their team",
+  "changes": [
+    "Renaming a team's original project now changes only the project name. Team names remain independently editable in the team's General settings."
+  ]
+}

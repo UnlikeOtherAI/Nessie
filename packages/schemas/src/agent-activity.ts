@@ -1,9 +1,10 @@
+import { AgentMessageNoticeSchema } from './agent-run-notice.js'
 import { z } from 'zod'
 
-import { AgentIdSchema, RunIdSchema, TaskIdSchema, ThreadIdSchema } from './ids.js'
+import { AgentIdSchema, RunIdSchema, TaskIdSchema, ThreadIdSchema } from '@nessie/executor-protocol/ids'
 import { AgentStatusSchema, RunStatusSchema } from './lifecycle.js'
-import { MessageRoleSchema } from './messaging.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { MessageRoleSchema } from '@nessie/executor-protocol/messaging'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * One image a tool call returned, as a person reads the call: the attachment
@@ -99,6 +100,7 @@ export const AgentMessageSchema = z.object({
   messageId: NonEmptyStringSchema,
   role: MessageRoleSchema,
   contentPreview: z.string(),
+  notice: AgentMessageNoticeSchema.optional(),
   fullContent: z.string(),
   threadId: ThreadIdSchema,
   timestamp: TimestampSchema,
@@ -122,6 +124,11 @@ export const AgentChildSchema = z.object({
 })
 export type AgentChild = z.infer<typeof AgentChildSchema>
 
+export const RestoreAgentCoreDocumentBodySchema = z.object({
+  role: z.enum(['identity', 'working_rules']), pageId: z.string().uuid(),
+  expectedPublishedVersionId: z.string().uuid(),
+}).strict()
+
 export const AgentDocumentsResponseSchema = z.object({
   space: z.discriminatedUnion('canRead', [
     z.object({ canRead: z.literal(false) }),
@@ -131,11 +138,13 @@ export const AgentDocumentsResponseSchema = z.object({
       name: NonEmptyStringSchema,
     }),
   ]).nullable(),
-  core: z.object({
-    estimatedTokens: z.number().int().nonnegative(),
-    state: z.enum(['active', 'oversized']),
-    tokenBudget: z.number().int().positive().optional(),
-  }).optional(),
+  core: z.discriminatedUnion('state', [
+    z.object({ state: z.enum(['active', 'long']) }),
+    z.object({ state: z.literal('restore_required'), canRestore: z.boolean(), files: z.array(z.object({
+      role: z.enum(['identity', 'working_rules']), pageId: z.string().uuid(),
+      versionId: z.string().uuid(), filename: z.enum(['AGENTS.md', 'personality.md']),
+    })).min(1) }),
+  ]).optional(),
   // The exact published core versions that the Designer and chat edit. They
   // are returned only after the normal agent-home/document read decision.
   coreDocuments: z.array(z.object({

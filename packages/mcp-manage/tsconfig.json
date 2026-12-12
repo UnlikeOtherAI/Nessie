@@ -5,7 +5,13 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "rootDir": "src",
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["src/**/*.ts"]
+  "include": [
+    "src/**/*.ts",
+    "src/providers/google-analytics-discovery.json",
+    "src/providers/stripe-discovery.json"
+  ]
 }

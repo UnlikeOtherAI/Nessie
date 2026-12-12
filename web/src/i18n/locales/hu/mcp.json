@@ -1,0 +1,441 @@
+{
+  "whatIs": {
+    "heading": "Mi az MCP",
+    "body": "A Model Context Protocol (Modellkörnyezet-protokoll) egy kicsi, nyílt megállapodás arra, hogyan írjunk le eszközöket egy nyelvi modell számára, és hogyan hívjuk meg őket. Egy kiszolgáló megmondja, mire képes — nevesített eszközök listáját, mindegyikhez a paramétereinek JSON-sémájával —, egy kliens pedig felfedezi ezt a listát, és a modell nevében meghívja őket. Szándékosan unalmas: az érték az, hogy egy egyszer megírt integráció minden modellel és minden olyan termékkel működik, amely beszéli."
+  },
+  "bothSides": {
+    "heading": "A Nessie mindkét oldalon ott van",
+    "intro": "Érdemes pontosan fogalmazni, mert a két fél könnyen összekeverhető, és szándékosan különböző útvonalakon élnek.",
+    "items": [
+      "<strong>Kimenő.</strong> A Nessie MCP-<em>kliens</em>. Olyan kiszolgálókat csatlakoztat, amelyeket valaki más üzemeltet, és az általuk kínált eszközök az ügynökei által használhatók lesznek. A kezelőfelület a <code>/api/v1/integrations/mcp/*</code>.",
+      "<strong>Bejövő.</strong> A Nessie MCP-<em>kiszolgáló</em> is. Egy máshol futó ügynök — például a Claude Code vagy a Codex egy fejlesztő gépén — hívhatja az Ön tábláit és dokumentumait. Ez a végpont a <code>POST /mcp</code>, szándékosan a <code>/api</code> rész kívül, hogy a két ellentétes jelentés ne essen egymás mellé egyetlen útvonal-szegmensben."
+    ]
+  },
+  "connectService": {
+    "title": "Szolgáltatás csatlakoztatása az Alkalmazásokban",
+    "steps": [
+      "Nyisd meg az <strong>Alkalmazások › Nyilvános áruház</strong> menüt, és keress rá a szolgáltatásra. Ha egy megbízható szolgáltató távoli MCP-címet adott, válaszd az <strong>Egyéni alkalmazás hozzáadása</strong> lehetőséget, illeszd be a HTTPS-URL-t az <strong>Alkalmazás címe</strong> mezőbe, majd válaszd az <strong>Alkalmazás hozzáadása</strong> lehetőséget.",
+      "Az alkalmazás listáján válaszd a <strong>Csatlakoztatás magadnak</strong> lehetőséget a saját beszélgetéseidben való használathoz. Ha az alkalmazás felajánlja a <strong>Csatlakoztatás projekthez vagy csatornához</strong> lehetőséget, válaszd ezt az adott projekt vagy csatorna kapcsolatának beállításához.",
+      "Nézd át a kapcsolatot, és fejezd be a szolgáltató bejelentkezését. Ha az alkalmazás kulcsot kér, válaszd a <strong>Kulcs hozzáadása</strong> lehetőséget, és add meg az <strong>API-kulcs vagy jogkivonat</strong> mezőben. A Nessie titkosítva tárolja, és többé nem jeleníti meg.",
+      "Projekt- vagy csatornakapcsolatnál a <strong>Hozzáféréssel rendelkező ügynökök</strong> segítségével válaszd ki, mely ügynökök használhatják."
+    ]
+  },
+  "reconnectService": {
+    "title": "Szolgáltatás javítása vagy leválasztása",
+    "items": [
+      "Ha a szolgáltató ablaka blokkolva volt, válaszd a <strong>Bejelentkezés megnyitása ↗</strong> lehetőséget a kapcsolat párbeszédpaneljén. Jelentkezz be azzal a fiókkal, amelyet csatlakoztatni szerettél volna.",
+      "Ha a kapcsolat szerint <strong>Újracsatlakozás szükséges</strong>, nyisd meg az alkalmazás oldalán, és válaszd az <strong>Újracsatlakozás</strong> lehetőséget. Fejezd be a szolgáltató bejelentkezését, vagy kérésre adj meg új kulcsot.",
+      "A fiók jövőbeli használatának leállításához az alkalmazáson keresztül nyisd meg a kapcsolatot, és válaszd a <strong>Leválasztás</strong> lehetőséget."
+    ]
+  },
+  "outbound": {
+    "heading": "MCP-kiszolgáló csatlakoztatása a Nessie-hez",
+    "objects": {
+      "heading": "Katalógusbejegyzések és példányok",
+      "intro": "Két objektum van, és a különbség számít:",
+      "items": [
+        "A <strong>katalógusbejegyzés</strong> egy kiszolgáló definíciója — neve, átviteli módja, hitelesítési módja. Egyszer íródik meg, és megosztható.",
+        "A <strong>példány</strong> az a bejegyzés, amely egy hatókörben telepítve van, az eléréséhez szükséges hitelesítő adatokkal. Bármely alkalmazáshoz annyi példányt csatlakoztathatsz, amennyire csak szükséged van — akár csapatokon átívelve, akár ugyanazon közönségen belül."
+      ],
+      "appStore": "Nyisd meg az <strong>Alkalmazások</strong> részt egy lista megkereséséhez és kapcsolatainak kezeléséhez. Az üzemeltetők az alapul szolgáló bejegyzéseket és példányokat a <code>/api/v1/integrations/mcp/catalog</code> és <code>/api/v1/integrations/mcp/instances</code> útvonalon olvashatják.",
+      "discovery": "Ha egy kiszolgáló még nincs a katalógusban, a <code>POST /api/v1/integrations/mcp/discover</code> egy URL-t kap, és visszaadja, mit mond magáról a kiszolgáló; a <code>POST /api/v1/integrations/mcp/library/import</code> pedig bejegyzést húz be a nyilvános kiszolgálókönyvtárból. Első indításkor egy kapcsolat közvetlenül egy URL-ből is létrehozható a <code>POST /api/v1/integrations/apps/custom</code> végponttal."
+    },
+    "transports": {
+      "heading": "Átviteli módok",
+      "http": "A Nessie távoli kiszolgálókhoz HTTP-n csatlakozik. Két átviteli mód működik: a streamelt HTTP (az aktuális MCP-átvitel) és a régebbi HTTP+SSE átvitel. Válassza a <code>http</code> értéket, hacsak a kiszolgáló csak <code>sse</code>-t nem kínál.",
+      "stdio": "<strong>A <code>stdio</code> átvitel az Ön által írt összekötőknél nem engedélyezett.</strong> A stdio azt jelenti, hogy az MCP-kiszolgáló egy helyi folyamat, amelyet a gazdagép indít, és tetszőleges programok futtatását a Nessie-szerveren belül egy üzemeltető nem tudja értelmesen átvizsgálni. Az ugyanezen okból csak helyi futtatásra csomagként közzétett kiszolgálók kimaradnak a könyvtári importokból. A protokoll mezőjében van egy <code>ws</code> érték, de ez nincs megvalósítva — az ezt használó kapcsolat hibázik, amikor a Nessie megpróbálja megnyitni."
+    },
+    "authentication": {
+      "heading": "Hogyan hitelesíti magát a Nessie a kiszolgálónál",
+      "methods": "Egy katalógusbejegyzés öt módszer egyikét határozza meg: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> vagy <code>oauth2</code>.",
+      "apiKey": "Az <code>api_key</code> fejléc-beillesztés, a bejegyzés pedig megmondja, melyik fejlécet és milyen előtagot használja — így az <code>Authorization: Bearer …</code>, az <code>X-API-Key: …</code> és az <code>X-Auth-Token: Token …</code> mind ugyanaz a módszer, csak másként beállítva. A kulcsot a <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> végponton egyszer illesztik be, és soha többé nem olvasható; a példány-útvonalak egyetlen válasza sem tartalmaz hitelesítő adat-hivatkozást.",
+      "oauth": "Az <code>oauth2</code> két formában jöhet. Rögzített végpontokkal rendelkező kiszolgáló ezeket a katalógusbejegyzésében tartja. Szabványos metaadatokat közzétevő kiszolgálónak semmit sem kell beállítani: a Nessie beolvassa a védett erőforrás és az engedélyező kiszolgáló dokumentumait, és dinamikus kliensregisztrációval vagy az saját well-known útvonalán közzétett kliensazonosító-metaadat-dokumentummal magának hoz létre klienst. Mindkét esetben a kézfogás a <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>, majd a szolgáltató átirányítása vissza a <code>GET /api/mcp/oauth/callback</code> címre. Az állapot-token egyszer használható, az adatbázisban tárolódik, és tíz percig érvényes; a PKCE mindig használatban van.",
+      "personal": "Egy szabály meglepi az embereket: még egy szervezeti tulajdonos sem csatolhat személyes vagy OAuth-tokent valaki másnak. Közös hitelesítő adat csak olyan API-kulcsos bejegyzéshez lehetséges, amelyet annak validáltak; minden más elutasításra kerül. Egy személyhez tartozó hitelesítő adat az marad, ami: annak a személynek a hitelesítő adata."
+    },
+    "credentials": {
+      "heading": "Hol vannak a hitelesítő adatok",
+      "body": "Az összekötő titkai és az OAuth-tokencsomagok a saját Postgres-adatbázisában tárolódnak, célhoz kötött AES-256-GCM borítékokban, a telepítés önállóan verziózott titkosítási kulcskészlete alatt, és csak átlátszatlan <code>secret_*</code> hivatkozásokon keresztül érhetők el. Szándékosan <em>nincsenek</em> abban a külső titkostárban, amely a Nessie többi titkát tartja. Egy éles telepítés, amely nem állította be a titkosított tárat, nem indul el, ahelyett hogy befejezne egy OAuth-kézfogást, amelyet utána elveszítene."
+    },
+    "reach": {
+      "heading": "Hová ér el egy kapcsolat",
+      "scopes": "Egy példány hat hatókör egyikén van telepítve: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> vagy <code>user</code>. Ez a hatókör kemény felső korlát arra, mely futások használhatják, a jogosultságok pedig csak szűkíthetik, soha nem bővíthetik — így az Ön saját fiókjával telepített összekötő nem válhat csendben szervezetszintűvé.",
+      "who": "Ki telepíthet hol, ugyanazt az alakot követi: a szervezet tulajdonosai és adminisztrátorai bármely hatókörben kezelik a telepítéseket; mindenki más az Önnek megfelelő <code>user</code> hatókörben telepít összekötőket, és láthatja azokat a megosztott telepítéseket, amelyekhez hozzáférése van."
+    },
+    "tools": {
+      "heading": "Eszköz adása egy ügynöknek",
+      "projection": "Egy kiszolgáló csatlakoztatása nem adja át az eszközeit senkinek. Amikor egy példányt telepítenek, a Nessie megvizsgálja, és minden általa hirdetett eszközt az eszközregiszterbe vetít, amelyet az adminisztráció a <code>/admin/advanced/tools</code> oldalon mutat — beépített eszközök, MCP-eszközök, csomageszközök és számítógép-eszközök egy listában, mindegyik a forrásával és állapotával.",
+      "status": "Egy vetített eszköz három állapot egyikében lehet: <code>active</code>, <code>pending_review</code> vagy <code>disabled</code>. A megosztott hatókörű telepítés eszközei <code>pending_review</code> állapotban érkeznek, és ezt az oldalt használva kell jóváhagyni, mielőtt egy ügynök látná őket; a saját <code>user</code> hatókörű telepítésének eszközei azonnal aktív állapotúak, mert az egyetlen érintett személy Ön. Az átnézés nem egyszeri formalitás: ha egy későbbi vizsgálat azt találja, hogy egy eszköz leírása vagy sémája eltért, az vissza kerül a <code>pending_review</code> állapotba, és addig nem kínálják, amíg valaki meg nem nézi a változást.",
+      "whoMayCall": "Hogy mely ügynökök hívhatnak meg egy aktív eszközt, kétféleképpen dől el:",
+      "callItems": [
+        "Az alkalmazásboltból létrehozott kapcsolat <strong>kifejezett jogosultságot igényel</strong>. Egy ügynök csak akkor kapja meg az eszközt, ha egy jogosultság megnevezi, és a jogosultságot az eszköz aktuális ujjlenyomatához ellenőrzik, így egy megváltozott eszközhöz friss döntés kell.",
+        "Egyébként az eszköz alapértelmezetten be van kapcsolva a hatókörének elérhető ügynökei számára, az egyes ügynökök pedig az eszköz részletező paneljén kapcsolhatók ki."
+      ],
+      "grants": "Egy jogosultság pontosan egy szereplőt nevez meg — egy szerepkört vagy egy ügynököt, soha nem mindkettőt —, és a tiltás felülírja az engedélyezést. Egy <code>user</code> hatókörű kapcsolatnál a kérdés fel sem merül: bármely ügynök, amellyel az a személy beszél, használhatja, és csak a kifejezett kikapcsolás tartja vissza.",
+      "wrongPlace": "Egy dolog, amelyet könnyű rossz helyen keresni: az adminban a <code>/settings/accounts</code> a <em>csatlakoztatott fiókok</em> — a Slack, a postafiókok, a modellelőfizetések és a Linearhez, a Jirához, a GitHubhoz és a Trellóhoz vezető OAuth-kapcsolatok, amelyek a külső táblákat szolgálják ki. Az MCP-összekötők a <code>/admin/apps</code> alatt vannak, az általuk létrehozott eszközök pedig a <code>/admin/advanced/tools</code> alatt."
+    },
+    "approvals": {
+      "heading": "Jóváhagyási kapuk az eszközhívásoknál",
+      "body": "Egyes eszközhívások megállnak, és egy személyre várnak. Amikor ez történik, a futás nem hibázik: a hívás befagyasztódik — az eszköz neve, paramétereinek hash-e és az újraindításhoz elegendő állapot —, és egy jóváhagyási kérés jelenik meg a <code>/api/v1/workflows/approvals</code> alatt, hogy valaki válaszoljon rá. Az újraindítás idempotens, így egy duplikált jóváhagyás nem futtathatja kétszer a hívást. A döntést hozó személy a kért dolog korlátozott összefoglalóját látja; a pontos paraméterek és az eredeti futás a szerveroldalon maradnak.",
+      "intro": "Két külön kapu van, és különbözőképpen állíthatók be.",
+      "items": [
+        "A <strong>szerkezeti kapuk</strong> bizonyos beépített eszközök tulajdonsága, és nem állíthatók be. E módon kapuzott: e-mail küldése egy ügynök saját postafiókjából vagy egy csatlakoztatottból, Gmail-piszkozat küldése, egy postafiók-fiók lecsatlakoztatása, naptáresemény létrehozása, módosítása vagy lemondása, valamint olyan böngészőművelet, amely olyan oldalra írna, ahová a böngésző nincs bejelentkezve. Ezeknek 24 órás válaszidő jut a megszokott 30 perc helyett.",
+        "A <strong>szabályzati kapuk</strong> a <code>tool</code>/<code>invoke</code> párra vonatkozó szabályzati szabályokból jönnek. Egy engedélyező szabály hordozhatja a <code>requiresApproval</code> jelzést, és ellenőrzött jóváhagyás nélkül a kiértékelés <code>APPROVAL_REQUIRED</code> értéket ad vissza, nem fut le. A szabályokat tiltás-első sorrendben, hatókör szerint rendezve értékelik ki."
+      ],
+      "gap": "Melyik adminképernyő hozza létre egy eszközre vonatkozó <code>requiresApproval</code> szabályzati szabályt — az adatmodell és az érvényesítés is készen van, de nem tudtuk megerősíteni azt a képernyőt, amely ilyen szabályt ír."
+    }
+  },
+  "officialConnectors": {
+    "heading": "Hivatalos csatlakozók",
+    "intro": "A Nessie hivatalos csatlakozókat kínál néhány szolgáltatáshoz. Ezeket az <strong>Apps</strong> részben találhatod meg és kezelheted; ezek a lépések a Google, az Odoo, a Google Analytics, a Brave Search, a Discord, a Freshdesk, a Zendesk, a Telegram, a WordPress.com, a WooCommerce, a Shopify, a Square, a QuickBooks Online, a Mailchimp, a Vercel, a BambooHR, a LinkedIn, a Slack, a Twilio, a WhatsApp Business és a Google Ads beállítását írják le.",
+    "supported": {
+      "heading": "Minden alkalmazás, amelyet a Nessie támogat",
+      "body": "Nyisd meg az <strong>Apps</strong> részt, és válaszd a <strong>Verified by Nessie</strong> lehetőséget. Az <strong>Every app Nessie supports</strong> részben minden szolgáltatásra rákereshetsz, amelyhez a Nessie csatlakozik; a <strong>Load more</strong> a lista többi részét mutatja. A <strong>Made by Nessie</strong> olyan alkalmazást jelöl, amelyet a Nessie maga futtat, a <strong>Built into Nessie</strong> a Nessie egyik saját összekötőjét, a <strong>Reviewed by Nessie</strong> pedig egy szolgáltató saját összekötőjét: a Nessie ellenőrizte, hogy a szolgáltató közzéteszi, és hogyan jelentkezel be, de valódi fiókkal nem próbálta ki.",
+      "audience": "Az alkalmazás csatlakoztatásakor válaszd ki, ki használhatja a fiókot. Az egyéni beállítással személyeket, projekteket vagy az összes projektet hozzáadhatod. A hozzáférést később az alkalmazás Fiókok lapján módosíthatod.",
+      "accounts": "Bármely alkalmazás annyi csatlakoztatott fiókot tarthat, amennyire szükséged van, akár ugyanazon közönségen belül is. Csatlakoztatáskor adj meg egy választható fiókcímkét — például Teszt vagy Éles —, vagy módosítsd később a Közönség szerkesztése lehetőséggel. Az Odoo, a Google Analytics, a Stripe és a Fermentea esetében minden fióknál az <strong>Accounts</strong> alatt egy kapcsoló is van a <strong>Basic tools</strong> és a <strong>Full toolset</strong> között: a Basic a mindennapi eszközöket adja az ügynököknek, a Full pedig hozzáadja a szolgáltatás minden dokumentált műveletét.",
+      "required": "Minden tag a saját fiókját csatlakoztatja minden kötelező alkalmazáshoz. A csapatadminisztrátorok a csapatnak, a szervezeti adminisztrátorok a teljes szervezetnek vagy egy projektnek is kötelezővé tehetik az alkalmazást. Bejelentkezéskor vagy az oldal frissítése után válaszd a Csatlakozás gombot minden kötelező alkalmazás mellett. A kisebb prioritási számú elemek jelennek meg először."
+    },
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Az ügynökök a fiókja jogosultságaival olvashatnak, létrehozhatnak, módosíthatnak és törölhetnek Odoo-rekordokat. Minden módosítást Ön hagy jóvá.",
+      "where": "Nyissa meg az <strong>Apps</strong> részt, keresse meg a <strong>Verified by Nessie</strong> polcot, és válassza az <strong>Odoo</strong> lehetőséget. Nézze át a részleteket, válassza ki, ki használhatja a kapcsolatot, majd erősítse meg a <strong>Connect Odoo</strong> műveletet.",
+      "before": "Használjon Odoo 19-es vagy újabb verziót külső API-hozzáféréssel. Az Odoo Online használatához Custom csomag szükséges. Hozzon létre API-kulcsot a <strong>Preferences → Account Security → New API Key</strong> helyen. Lásd az <odooApi>Odoo külső JSON-2 API-útmutatóját</odooApi>. Készítse elő az Odoo-webhely HTTPS-címét. Az adatbázis nevét csak akkor adja meg, ha a kiszolgáló kéri.",
+      "steps": [
+        "Válassza az <strong>Add the key</strong> lehetőséget.",
+        "Projekt- vagy csatornakapcsolatnál válassza a <strong>Shared key</strong> lehetőséget, hogy a hozzáférést kapott ügynökök használhassák. A <strong>Personal key</strong> csak az Ön nevében futó munkamenetekben működik. Adja meg az Odoo-webhely HTTPS-címét, szükség esetén az adatbázis nevét és az API-kulcsot, majd válassza a <strong>Save key</strong> lehetőséget.",
+        "Miután a Nessie ellenőrizte a kapcsolatot, az a kiválasztott kör számára használatra kész."
+      ],
+      "goodToKnow": "Az API-kulcsot csak a maszkolt mezőbe írja be, beszélgetésbe soha. Az <strong>Accounts</strong> részben újracsatlakozhat, frissíthet vagy leválaszthatja a fiókot. A személyes kapcsolat az Ön futásaiban elérhető az ügynököknek, kivéve, ha megtagadja a hozzáférést. Projekt- vagy csatornakapcsolat esetén az <strong>Agents with access</strong> részen adjon hozzáférést az egyes ügynököknek."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets és Slides",
+      "purpose": "Csatlakoztasd a Google-fiókodat, hogy az ügynökök, akikkel beszélsz, dolgozhassanak a Gmaileddel, a Google Calendarral, a Meettel, a névjegyeiddel, a Drive-val, a Docsszal, a Sheetsszel és a Slidesszal. Minden engedélyt te választasz ki, és az ügynökök csak a saját beszélgetéseidben használják a fiókodat.",
+      "where": "A beállításaidban válaszd a <strong>Google</strong> lehetőséget. Az <strong>Apps</strong> részben a Gmail, a Google Drive, a Google Docs, a Google Sheets és a Google Slides is ide vezet: válaszd a <strong>Connect</strong>, majd a <strong>Manage Google services</strong> lehetőséget.",
+      "before": "A saját Google-fiókodat használd. Google Workspace-szervezetben a rendszergazda dönti el, milyen engedélyeket adhatnak meg az emberek.",
+      "steps": [
+        "A <strong>Permissions</strong> részben kapcsold be, mit tehetnek az ügynökök, például <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> vagy <strong>Add and change rows in your Google Sheets</strong>.",
+        "Válaszd a <strong>Grant selected permissions</strong> lehetőséget, vagy a teljes listához a <strong>Grant all permissions</strong> lehetőséget.",
+        "Hagyd jóvá az engedélyeket a Google hozzájárulási képernyőjén. Visszakerülsz a Nessie-be, ahol megjelenik a fiókod.",
+        "Ha később engedélyt adnál hozzá, nyisd meg a fiókot, és válaszd mellette a <strong>Grant</strong> lehetőséget. Ha egyet a kapcsolat bontása nélkül állítanál le, válaszd a <strong>Block</strong> lehetőséget."
+      ],
+      "goodToKnow": "Az ügynökök a nevedben dolgoznak, és csak azt látják, amit a Google-fiókod meg tud nyitni. Mielőtt egy ügynök Google-dokumentumot hoz létre, szöveget ad hozzá, vagy módosít egy Google-táblázatot, a Nessie megmutatja a pontos szöveget vagy minden cellát, és megvárja a jóváhagyásodat. Az ügynökök nem módosítanak, nem helyeznek át, nem osztanak meg és nem törölnek fájlokat a Drive-on. Ha egy ügynöknek olyan engedélyre van szüksége, amelyet nem adtál meg, gombot tesz a Google-beállításaidhoz a személyes asszisztenseddel folytatott beszélgetésbe. A <strong>Not available yet</strong> jelölésű engedély még nincs bekapcsolva a Nessie-telepítésedben; aki üzemelteti, engedélyezheti."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Olvasson GA4-jelentéseket, és kezelje a tulajdonokat, adatfolyamokat, kulcseseményeket és egyéni definíciókat.",
+      "where": "Nyissa meg az <strong>Apps</strong> részt, keresse meg a <strong>Verified by Nessie</strong> polcot, és válassza a <strong>Google Analytics</strong> lehetőséget. Nézze át a részleteket, válassza ki, ki használhatja a kapcsolatot, majd erősítse meg a <strong>Connect Google Analytics</strong> műveletet.",
+      "before": "Jelentkezzen be olyan Google-fiókkal, amely olvashatja a szükséges GA4-tulajdonságokat. Ha a bejelentkezés nem érhető el, kérje meg a Nessie-rendszergazdát a Google Analytics-kapcsolat beállítására.",
+      "steps": [
+        "Jelentkezzen be a Google-ba, és ellenőrizze az engedélyeket. A szerkesztéshez csatlakoztassa újra a csak olvasásra jogosult fiókot.",
+        "Miután a Nessie ellenőrizte a kapcsolatot, az a kiválasztott kör számára használatra kész."
+      ],
+      "goodToKnow": "Az <strong>Accounts</strong> részben frissítheti a hozzáférést vagy leválaszthatja a fiókot. A személyes kapcsolat az Ön futásaiban elérhető az ügynököknek, kivéve, ha megtagadja a hozzáférést. Projekt- vagy csatornakapcsolat esetén az <strong>Agents with access</strong> részen adjon hozzáférést az egyes ügynököknek. A projekt- vagy csatornakapcsolat nem osztja meg az Ön Google-bejelentkezését; mindenkinek, akinek a futása használja, a saját Google-fiókját kell csatlakoztatnia."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Csatlakoztass egy Brave Search API-kulcsot, hogy egy ügynök kereshessen a weben, a hírekben és a képek között. A kapcsolat csak keresési találatokat olvas.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: Brave Search. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "Hozz létre egy API-kulcsot a Brave Search API irányítópultján. Minden keresés, a kapcsolat ellenőrzését is beleértve, beleszámít a Brave-csomagodba.",
+      "steps": [
+        "Válaszd az <strong>Add the key</strong> lehetőséget.",
+        "Illeszd be a kulcsot az <strong>API key or token</strong> mezőbe. Projekt- vagy csatornakapcsolatnál válaszd a <strong>Shared key</strong> lehetőséget, hogy a hozzáféréssel rendelkező ügynökök használhassák. A <strong>Personal key</strong> csak a nevedben futó futtatásokban működik. Válaszd a <strong>Save key</strong> lehetőséget.",
+        "A Nessie egy kéréssel ellenőrzi a kulcsot ennél: Brave Search. Ha az ellenőrzés sikeres, a kapcsolat készen áll a kiválasztott közönség számára."
+      ],
+      "goodToKnow": "A kulcsot csak a maszkolt űrlapon add meg, beszélgetésben soha. Személyes kapcsolatot a beszélgetéseidben azok az ügynökök használhatnak, akikkel beszélsz, hacsak a hozzáférésüket meg nem tagadták. Projekt- vagy csatornakapcsolatot csak az ott dolgozó ügynökök használhatnak, miután az <strong>Agents with access</strong> részben hozzáférést kaptak. Az <strong>Accounts</strong> részben újra összekapcsolhatod, frissítheted vagy leválaszthatod a fiókot."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Csatlakoztass egy Discord-botot, hogy egy ügynök kilistázhassa a bot által látott szervereket és csatornákat, olvashassa a legutóbbi üzeneteket, és üzeneteket tehessen közzé a bot nevében.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: Discord. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "A Discord Developer Portalon hozz létre egy alkalmazást bottal, és másold ki a bot tokenjét. Hívd meg a botot a szerveredre a csatornák megtekintéséhez, az üzenetelőzmények olvasásához és az üzenetküldéshez szükséges engedélyekkel. Az üzenetek szövegének olvasásához kapcsold be a bot Message Content intent beállítását.",
+      "steps": [
+        "Válaszd az <strong>Add the key</strong> lehetőséget.",
+        "Illeszd be a kulcsot az <strong>API key or token</strong> mezőbe. Projekt- vagy csatornakapcsolatnál válaszd a <strong>Shared key</strong> lehetőséget, hogy a hozzáféréssel rendelkező ügynökök használhassák. A <strong>Personal key</strong> csak a nevedben futó futtatásokban működik. Válaszd a <strong>Save key</strong> lehetőséget.",
+        "A Nessie egy kéréssel ellenőrzi a kulcsot ennél: Discord. Ha az ellenőrzés sikeres, a kapcsolat készen áll a kiválasztott közönség számára."
+      ],
+      "goodToKnow": "Mielőtt egy ügynök üzenetet tesz közzé, megkérdez a beszélgetésben, és az üzenet csak a jóváhagyásod után jelenik meg. Ez az ügynök saját jóváhagyási beállításaitól függetlenül érvényes. A kulcsot csak a maszkolt űrlapon add meg, beszélgetésben soha. Személyes kapcsolatot a beszélgetéseidben azok az ügynökök használhatnak, akikkel beszélsz, hacsak a hozzáférésüket meg nem tagadták. Projekt- vagy csatornakapcsolatot csak az ott dolgozó ügynökök használhatnak, miután az <strong>Agents with access</strong> részben hozzáférést kaptak. Az <strong>Accounts</strong> részben újra összekapcsolhatod, frissítheted vagy leválaszthatod a fiókot."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Csatlakoztass egy Freshdesk-fiókot, hogy egy ügynök olvashassa a jegyeket, azok beszélgetéseit és a kapcsolatokat, válaszolhasson az ügyfeleknek és privát megjegyzéseket adhasson hozzá.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: Freshdesk. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "Készítsd elő a Freshdesk-aldomainedet: a címed első részét, például yourcompany a yourcompany.freshdesk.com címben. Másold ki az API-kulcsodat a Freshdesk-profilod beállításaiból. Az ügynök annak a Freshdesk-felhasználónak a jogosultságaival dolgozik, akinek a kulcsát használod.",
+      "steps": [
+        "Válaszd az <strong>Add the key</strong> lehetőséget.",
+        "Add meg ezt: <strong>Freshdesk subdomain</strong>. Illeszd be a kulcsot az <strong>API key or token</strong> mezőbe. Válaszd a <strong>Save key</strong> lehetőséget.",
+        "A Nessie egy kéréssel ellenőrzi a kulcsot ennél: Freshdesk. Ha az ellenőrzés sikeres, a kapcsolat készen áll a kiválasztott közönség számára."
+      ],
+      "goodToKnow": "Mielőtt az ügynök válaszol egy ügyfélnek vagy megjegyzést ad hozzá, megkérdez téged a beszélgetésben, és semmi sem megy el, amíg jóvá nem hagyod. A Freshdesk-kulcs személyes: projekt- vagy csatornakapcsolatnál mindenki a sajátját adja meg. A kulcsot csak a takart űrlapon add meg, soha ne beszélgetésben."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Csatlakoztass egy Zendesk-fiókot, hogy egy ügynök olvashassa és kereshesse a jegyeket, azok megjegyzéseit és a felhasználókat, és nyilvános választ vagy belső megjegyzést adhasson egy jegyhez.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: Zendesk. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "Készítsd elő a Zendesk-aldomainedet: a címed első részét, például yourcompany a yourcompany.zendesk.com címben. A Zendesk OAuth-tal léptet be. Ha a Nessie a saját OAuth-kliensedet kéri, egy Zendesk-rendszergazda létrehozza az Admin Centerben, az Apps and integrations → APIs → OAuth clients részen, a Nessie által mutatott átirányítási címmel.",
+      "steps": [
+        "Add meg ezt: <strong>Zendesk subdomain</strong>, majd válaszd ezt: <strong>Connect Zendesk</strong>.",
+        "Jelentkezz be a Zendeskbe a megnyíló ablakban, és engedélyezd a hozzáférést. Amikor a Zendesk visszairányít, a kapcsolat kész.",
+        "Ha a Nessie-nek a saját OAuth-kliensedre van szüksége, inkább egy beszélgetésből kapcsolódj: amikor egy ügynök felajánlja a Zendesket, válaszd ezt: <strong>Connect Zendesk</strong>, add meg az aldomaint, válaszd ezt: <strong>Continue to Zendesk sign-in</strong>, majd add meg a kliens azonosítóját és titkos kulcsát."
+      ],
+      "goodToKnow": "Mielőtt az ügynök megjegyzést ad hozzá, megkérdez téged a beszélgetésben, és semmi sem megy el, amíg jóvá nem hagyod. Az ügynök a bejelentkezett Zendesk-felhasználó jogosultságaival dolgozik. Az <strong>Accounts</strong> részen újracsatlakoztathatod vagy leválaszthatod a fiókot."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Csatlakoztass egy Telegram-botot, hogy egy ügynök olvashassa a botnak küldött üzeneteket, megnézhessen egy csevegést, és üzeneteket küldhessen a bot nevében.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: Telegram. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "A Telegramban nyisd meg a @BotFather-t, hozz létre egy botot a /newbot paranccsal, és másold ki a kapott tokent. Add hozzá a botot azokhoz a csoportokhoz vagy csatornákhoz, ahol dolgoznia kell. A Nessie a botra váró frissítéseket olvassa, ezért a botnak nem lehet webhookja.",
+      "steps": [
+        "Válaszd az <strong>Add the key</strong> lehetőséget.",
+        "Illeszd be a kulcsot az <strong>API key or token</strong> mezőbe. Válaszd a <strong>Save key</strong> lehetőséget.",
+        "A Nessie egy kéréssel ellenőrzi a kulcsot ennél: Telegram. Ha az ellenőrzés sikeres, a kapcsolat készen áll a kiválasztott közönség számára."
+      ],
+      "goodToKnow": "Mielőtt az ügynök üzenetet küld, megkérdez téged a beszélgetésben, és semmi sem megy el, amíg jóvá nem hagyod. A Telegram 24 órán át őrzi egy bot frissítéseit, és az olvasás nem jelöli őket kezeltnek. A bottoken személyes: projekt- vagy csatornakapcsolatnál mindenki a sajátját adja meg. A tokent csak a takart űrlapon add meg, soha ne beszélgetésben."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Kapcsold össze a WordPress.com-ot, hogy egy ügynök olvashassa a webhelyeid bejegyzéseit és oldalait, új piszkozatokat írhasson és közzétehessen egy piszkozatot.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: WordPress.com. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "Jelentkezz be azzal a WordPress.com-fiókkal, amely a webhelyet kezeli. A Jetpackkel a WordPress.com-hoz kapcsolt webhelyek is működnek; a Jetpack nélküli, saját tárhelyen futó webhely nem.",
+      "steps": [
+        "Válaszd ezt: <strong>Connect WordPress.com</strong>.",
+        "Jelentkezz be a megnyíló ablakban, és engedélyezd a hozzáférést. Amikor visszatérsz a Nessie-be, a kapcsolat kész."
+      ],
+      "goodToKnow": "Az ügynök kérdezés nélkül menthet piszkozatot, mert a piszkozatot közzétételig senki sem látja. Közzététel előtt megkérdez a beszélgetésben, és semmi sem jelenik meg, amíg jóvá nem hagyod."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Kapcsolj össze egy WooCommerce-áruházat, hogy egy ügynök olvashassa a rendeléseket, azok megjegyzéseit, a termékeket és a vásárlókat, és megjegyzést fűzhessen egy rendeléshez.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: WooCommerce. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "A WordPressben nyisd meg a felhasználói profilodat, és hozz létre egy alkalmazásjelszót. Készítsd elő az áruház domainjét, például shop.example.com, és a WordPress-felhasználóneved. Az ügynök ennek a felhasználónak a jogosultságaival dolgozik.",
+      "steps": [
+        "Válaszd az <strong>Add the key</strong> lehetőséget.",
+        "Add meg ezt: <strong>Store domain</strong> és <strong>WooCommerce user name</strong>. Illeszd be az alkalmazásjelszót az <strong>API key or token</strong> mezőbe. Válaszd a <strong>Save key</strong> lehetőséget.",
+        "A Nessie egy kéréssel ellenőrzi a kulcsot ennél: WooCommerce. Ha az ellenőrzés sikeres, a kapcsolat készen áll a kiválasztott közönség számára."
+      ],
+      "goodToKnow": "Mielőtt az ügynök megjegyzést ad hozzá, megkérdez a beszélgetésben, és semmi sem kerül be, amíg jóvá nem hagyod. A vásárlónak szóló megjegyzést a WooCommerce e-mailben elküldi neki. A jelszó személyes: projekt- vagy csatornakapcsolatnál mindenki a sajátját adja meg."
+    },
+    "shopifyAdmin": "Az alkalmazások között nyisd meg a Shopify Admin felületét, és válaszd a személyes kapcsolódást. A Shopify Dev Dashboard felületén tedd közzé a szervezeted alkalmazását a szükséges engedélyekkel, majd telepítsd az áruházba. Add meg a Nessie-ben az áruház aldomainjét, az ügyfélazonosítót és az ügyfél titkos kulcsát. Kérd meg az ügynököt, hogy ellenőrizze a jogosultságait vagy olvassa ki az áruház adatait. Minden módosítást a beszélgetésben hagyhatsz jóvá.",
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Kapcsolj össze egy Shopify-áruházat, hogy egy ügynök olvashassa a rendeléseket, termékeket és vásárlókat, és lecserélhesse egy rendelés megjegyzését.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: Shopify. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "Készítsd elő az áruház aldomainjét: a .myshopify.com előtti részt. Amíg a Nessie-nek nincs saját Shopify-alkalmazása, az áruház tulajdonosa létrehoz egy alkalmazást a Shopify Dev Dashboardban a Nessie által mutatott átirányítási címmel, és megadja az ügyfél-azonosítóját és titkát, amikor egy ügynök beszélgetésben felajánlja a Shopifyt.",
+      "steps": [
+        "Add meg ezt: <strong>Shopify subdomain</strong>, majd válaszd ezt: <strong>Connect Shopify</strong>.",
+        "Jelentkezz be a megnyíló ablakban, és engedélyezd a hozzáférést. Amikor visszatérsz a Nessie-be, a kapcsolat kész."
+      ],
+      "goodToKnow": "Mielőtt az ügynök megváltoztatja egy rendelés megjegyzését, megkérdez a beszélgetésben, és semmi sem változik, amíg jóvá nem hagyod. Az új megjegyzés a régit váltja fel."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Kapcsold össze a Square-t, hogy egy ügynök olvashassa a telephelyeidet, fizetéseidet, rendeléseidet, vásárlóidat és számláidat, rendelést hozhasson létre és számlapiszkozatot készíthessen hozzá.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: Square. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "A Square Developer Console-ban nyisd meg az alkalmazásodat, válaszd a Production lehetőséget, és másold ki a hozzáférési tokenjét. A token a teljes Square-fiókodhoz hozzáfér.",
+      "steps": [
+        "Válaszd az <strong>Add the key</strong> lehetőséget.",
+        "Illeszd be a kulcsot az <strong>API key or token</strong> mezőbe. Válaszd a <strong>Save key</strong> lehetőséget.",
+        "A Nessie egy kéréssel ellenőrzi a kulcsot ennél: Square. Ha az ellenőrzés sikeres, a kapcsolat készen áll a kiválasztott közönség számára."
+      ],
+      "goodToKnow": "Mielőtt az ügynök rendelést hoz létre, megkérdez a beszélgetésben. Számlapiszkozatot kérdezés nélkül készíthet, mert a Square semmit sem küld a vásárlónak, amíg közzé nem teszed a számlát a Square-ben. A token személyes: projekt- vagy csatornakapcsolatnál mindenki a sajátját adja meg."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Kapcsold össze a QuickBooks Online-t, hogy egy ügynök kikereshessen vásárlókat, számlákat, bejövő számlákat és más rekordokat, lefuttathassa az eredménykimutatást, a mérleget és a cash flow-kimutatást, és számlát hozhasson létre.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: QuickBooks Online. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "Készítsd elő a QuickBooks cégazonosítódat; a QuickBooks a céged fiókbeállításaiban mutatja. Amíg a Nessie-nek nincs saját Intuit-alkalmazása, használj egy alkalmazást az Intuit Developer portálról a Nessie által mutatott átirányítási címmel.",
+      "steps": [
+        "Add meg ezt: <strong>QuickBooks Online company ID</strong>, majd válaszd ezt: <strong>Connect QuickBooks Online</strong>.",
+        "Jelentkezz be a megnyíló ablakban, és engedélyezd a hozzáférést. Amikor visszatérsz a Nessie-be, a kapcsolat kész."
+      ],
+      "goodToKnow": "A QuickBooksban nincsenek számlapiszkozatok, így a jóváhagyott számla azonnal a könyvelésbe kerül. Mielőtt az ügynök létrehoz egyet, megkérdez a beszélgetésben, és a Nessie soha nem küldi el e-mailben."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Kapcsold össze a Mailchimpet, hogy egy ügynök olvashassa a közönségeidet, kapcsolataidat és kampányeredményeidet, és kapcsolatot adhasson hozzá egy közönséghez.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: Mailchimp. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "Hozz létre egy API-kulcsot a Mailchimp-fiókod API Keys részében. A kulcs a teljes Mailchimp-fiókodhoz hozzáfér.",
+      "steps": [
+        "Válaszd az <strong>Add the key</strong> lehetőséget.",
+        "Illeszd be a kulcsot az <strong>API key or token</strong> mezőbe. Válaszd a <strong>Save key</strong> lehetőséget.",
+        "A Nessie egy kéréssel ellenőrzi a kulcsot ennél: Mailchimp. Ha az ellenőrzés sikeres, a kapcsolat készen áll a kiválasztott közönség számára."
+      ],
+      "goodToKnow": "Mielőtt az ügynök kapcsolatot ad hozzá, megkérdez a beszélgetésben, és semmi sem kerül be, amíg jóvá nem hagyod. A pending állapottal hozzáadott kapcsolat a Mailchimptől megerősítő e-mailt kap. A kulcs személyes: projekt- vagy csatornakapcsolatnál mindenki a sajátját adja meg."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Kapcsold össze a Vercelt, hogy egy ügynök olvashassa a csapataidat, projektjeidet, telepítéseidet és buildnaplóidat, és újratelepíthessen egy meglévő telepítést.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: Vercel. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "Hozz létre egy hozzáférési tokent a Vercel-fiókod beállításaiban, hozzáféréssel azokhoz a csapatokhoz, amelyeket az ügynöknek látnia kell.",
+      "steps": [
+        "Válaszd az <strong>Add the key</strong> lehetőséget.",
+        "Illeszd be a kulcsot az <strong>API key or token</strong> mezőbe. Válaszd a <strong>Save key</strong> lehetőséget.",
+        "A Nessie egy kéréssel ellenőrzi a kulcsot ennél: Vercel. Ha az ellenőrzés sikeres, a kapcsolat készen áll a kiválasztott közönség számára."
+      ],
+      "goodToKnow": "Mielőtt az ügynök újratelepít, megkérdez a beszélgetésben, és semmi sem épül fel, amíg jóvá nem hagyod. Az éles környezetbe történő újratelepítés megváltoztatja, amit a látogatóid látnak. A token személyes: projekt- vagy csatornakapcsolatnál mindenki a sajátját adja meg."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Kapcsold össze a BambooHR-t, hogy egy ügynök olvashassa a céges névjegyzéket, egy munkatárs adatait, a szabadságkérelmeket és azt, hogy ki van távol.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: BambooHR. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "Készítsd elő a céged domainjét: a BambooHR-címedben a .bamboohr.com előtti részt. API-kulcs létrehozásához válaszd ki a neved a BambooHR-ben, majd az API Keys lehetőséget. Az ügynök csak azt látja, amit ez a felhasználó láthat.",
+      "steps": [
+        "Válaszd az <strong>Add the key</strong> lehetőséget.",
+        "Add meg ezt: <strong>BambooHR subdomain</strong>. Illeszd be a kulcsot az <strong>API key or token</strong> mezőbe. Válaszd a <strong>Save key</strong> lehetőséget.",
+        "A Nessie egy kéréssel ellenőrzi a kulcsot ennél: BambooHR. Ha az ellenőrzés sikeres, a kapcsolat készen áll a kiválasztott közönség számára."
+      ],
+      "goodToKnow": "A kapcsolat csak olvas: az ügynökök semmit sem módosíthatnak a BambooHR-ben. A kulcs személyes: projekt- vagy csatornakapcsolatnál mindenki a sajátját adja meg."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Kapcsold össze a LinkedInt, hogy egy ügynök olvashassa az általad kezelt céges oldalakat és azok bejegyzéseit, és bejegyzést tehessen közzé.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: LinkedIn. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "Jelentkezz be azzal a LinkedIn-fiókkal, amely az oldalakat kezeli. A LinkedInnek jóvá kell hagynia azt az alkalmazást, amellyel a Nessie bejelentkezik, mielőtt hozzáférést ad az oldalakhoz; addig a LinkedIn elutasítja a bejelentkezést.",
+      "steps": [
+        "Válaszd ezt: <strong>Connect LinkedIn</strong>.",
+        "Jelentkezz be a megnyíló ablakban, és engedélyezd a hozzáférést. Amikor visszatérsz a Nessie-be, a kapcsolat kész."
+      ],
+      "goodToKnow": "Mielőtt az ügynök közzétesz egy bejegyzést, megkérdez a beszélgetésben, és semmi sem jelenik meg, amíg jóvá nem hagyod. A LinkedInen nincsenek piszkozatok, így a jóváhagyott bejegyzés azonnal nyilvános."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Kapcsold össze a saját Slack-fiókodat, hogy az ügynökök, akikkel beszélsz, kereshessenek a Nessie által neked importált Slack-üzenetekben, teljes szálakat olvashassanak, és a jóváhagyásod után a nevedben posztolhassanak.",
+      "where": "Nyisd meg az <strong>Apps</strong> oldalt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá a Slackre. A Connect gomb a Slack oldalát nyitja meg, ahol bejelentkezel.",
+      "before": "Mindenki a saját Slack-fiókját kapcsolja össze. Lehet, hogy a Slack-munkaterület rendszergazdájának előbb engedélyeznie kell a Nessie Slack-alkalmazását.",
+      "steps": [
+        "Válaszd a <strong>Connect Slack</strong> lehetőséget, jelentkezz be a Slackbe a megnyíló ablakban, és engedélyezd a hozzáférést.",
+        "Az <strong>Accounts</strong> alatt nyisd meg a Slack-fiókot, és kapcsold be azokat a csatornákat és közvetlen üzeneteket, amelyeket a Nessie-nek importálnia kell. A csatornák eleinte be vannak kapcsolva, a közvetlen üzenetek ki."
+      ],
+      "goodToKnow": "Az ügynökök csak azt olvassák, amit a Nessie importált, és csak akkor, ha kérdezel, vagy az általad beállított ütemezés szerint. A személyi asszisztensed azonnal használhatja; egy másik ügynöknél be kell kapcsolni a Slack-eszközöket. Mielőtt egy ügynök a nevedben posztol, megmutatja a pontos szöveget, és semmi sem kerül ki, amíg jóvá nem hagyod. A posztolás bevezetése előtt összekapcsolt fiókot előbb újra össze kell kapcsolni. Az ügynökök semmire sem reagálhatnak, és semmit sem szerkeszthetnek vagy törölhetnek a Slackben. A közzétételt először a Nessie üzemeltetőjének kell bekapcsolnia; addig a Slack oldalán az áll, hogy még nem érhető el."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Kapcsold össze a saját Twilio-fiókodat, hogy egy ügynök olvashassa az üzeneteit, hívásait és telefonszámait, SMS-t küldhessen és hívást indíthasson.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: Twilio. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "A Twilio Console-ban másold ki a fiókod irányítópultjáról az Account SID-t és az Auth Tokent. A token a teljes Twilio-fiókodhoz hozzáfér.",
+      "steps": [
+        "Válaszd az <strong>Add the key</strong> lehetőséget.",
+        "Írd be az AC-vel kezdődő Account SID-t a <strong>Twilio account ID</strong> mezőbe. Illeszd be az Auth Tokent a <strong>API key or token</strong> mezőbe. Válaszd a <strong>Save key</strong> lehetőséget.",
+        "A Nessie egy kéréssel ellenőrzi a kulcsot ennél: Twilio. Ha az ellenőrzés sikeres, a kapcsolat készen áll a kiválasztott közönség számára."
+      ],
+      "goodToKnow": "Mielőtt SMS-t küld vagy hívást indít, az ügynök megkérdez a beszélgetésben, és semmi sem megy el, amíg jóvá nem hagyod. A Twilio mindegyikért a fiókodat terheli. Egy hívás az ügynök által megadott címen lévő TwiML-utasításokat követi. A Nessie saját ügynöki telefonszámai nem ezt a fiókot használják. A token személyes: projekt- vagy csatornakapcsolatnál mindenki a sajátját adja hozzá."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Kapcsolj össze egy WhatsApp Business-számot a Meta Cloud API-ján keresztül, hogy egy ügynök olvashassa a szám adatait és az üzenetsablonjaidat, és WhatsApp-üzeneteket küldhessen.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: WhatsApp Business. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "A Meta Business Settingsben hozz létre egy rendszerfelhasználót a WhatsApp Business-fiókodhoz, és készítsd el a tokenjét a whatsapp_business_messaging és a whatsapp_business_management engedéllyel. Másold ki a telefonszám-azonosítót és a WhatsApp Business-fiókazonosítót az alkalmazásod WhatsApp API Setup oldaláról.",
+      "steps": [
+        "Válaszd az <strong>Add the key</strong> lehetőséget.",
+        "Írd be a két azonosítót a <strong>WhatsApp Business phone number ID</strong> és a <strong>WhatsApp Business account ID</strong> mezőbe. Illeszd be a tokent a <strong>API key or token</strong> mezőbe. Válaszd a <strong>Save key</strong> lehetőséget.",
+        "A Nessie egy kéréssel ellenőrzi a kulcsot ennél: Meta. Ha az ellenőrzés sikeres, a kapcsolat készen áll a kiválasztott közönség számára."
+      ],
+      "goodToKnow": "Mielőtt üzenetet küld, az ügynök megkérdez a beszélgetésben, és semmi sem megy el, amíg jóvá nem hagyod. Jóváhagyott sablon bármikor küldhető; szabad szöveg csak a címzett neked küldött utolsó üzenete után 24 órán belül jut el hozzá. A Meta az üzenetekért a fiókodat terheli. Ettől a WhatsApp nem kerül be a <strong>Clients</strong> részbe, ahol még nem érhető el. A token személyes: projekt- vagy csatornakapcsolatnál mindenki a sajátját adja hozzá."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Kapcsold össze a Google Adst, hogy egy ügynök felsorolhassa az elérhető hirdetési fiókjaidat, és beszámolhasson a kampányokról, kulcsszavakról, költségkeretekről és eredményeikről. A kapcsolat csak olvas.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: Google Ads. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "Jelentkezz be azzal a Google-fiókkal, amely a hirdetéseidet kezeli. Ha a fiókot egy kezelői fiókon keresztül éred el, előbb írd be annak 10 jegyű azonosítóját a <strong>Google Ads manager account ID</strong> mezőbe. A Google csak akkor válaszol valódi hirdetési fiókokra, ha a Nessie bejelentkezése mögötti Google-projekt legalább Explorer szintű hozzáféréssel rendelkezik a Google Ads API-hoz.",
+      "steps": [
+        "Válaszd ezt: <strong>Connect Google Ads</strong>.",
+        "Jelentkezz be a megnyíló ablakban, és engedélyezd a hozzáférést. Amikor visszatérsz a Nessie-be, a kapcsolat kész."
+      ],
+      "goodToKnow": "Az ügynökök nem módosíthatnak kampányt, ajánlatot vagy költségkeretet, és a Google a bejelentkezett fiók engedélyeit alkalmazza. Mondd meg, melyik időszakra és kampányokra gondolsz, például kattintások és költség kampányonként az elmúlt 30 napban."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Az alkalmazások között nyissa meg a Stripe-t, és adjon hozzá egy korlátozott kulcsot. A Stripe-ban való létrehozáshoz nyissa meg a <strong>Developers → API keys → Create secret key</strong> útvonalat, válassza a <strong>Sharing with a third-party service</strong> lehetőséget, és állítsa be a jogosultságait. A Nessie minden módosításhoz, így a visszatérítésekhez is jóváhagyást kér. Éles kulccsal a Nessie csak olvas, ezért módosításhoz használjon tesztkörnyezeti kulcsot."
+    }
+  },
+  "inbound": {
+    "teamAvatar": {
+      "heading": "A csapat avatarjának cseréje",
+      "consent": "Nyissa meg a csapatot, majd csatlakoztassa vagy csatlakoztassa újra a programot. A Nessie jóváhagyó képernyőjén válassza ki az aktuális csapatot, és engedélyezze az avatar cseréjét. Az engedély visszavonásához szüntesse meg a program kapcsolatát a biztonsági beállításokban.",
+      "upload": "Kérje meg a programot az avatar cseréjére. A <code>nessie_team_avatar_upload</code> eszköz legfeljebb 1 MiB-os PNG, JPEG vagy WebP képet fogad Base64-kódolással a <code>contentBase64</code> mezőben."
+    },
+    "heading": "Külső ügynök csatlakoztatása a Nessie-hez",
+    "intro": "A másik irány. A Nessie saját MCP-kiszolgálót futtat a <code>POST /mcp</code> címen, streamelt HTTP-n, és állapotmentes: minden hívás hordozza a saját hitelesítő adatát, és feloldja a saját szereplőjét, így nincs munkamenet, amelyhez egy kliens egy replikához köthetne. A ChatGPT, a Claude, a Claude Code, a Codex vagy egy ügynök valakinek a laptopján dolgozhat az Ön tábláin, dokumentumain és ügyfelein belül bármely olyan eszközből, amelyet az illető már használ. Az egyes alkalmazások lépésről lépésre: <connect>ChatGPT, Claude és más MI-alkalmazások csatlakoztatása</connect>.",
+    "credential": {
+      "heading": "Mi valójában a párosított hitelesítő adat",
+      "intro": "Ezt helyesen kell érteni, mert a kézenfekvő mentális modell — egy API-kulcs, amelyhez jogosultságok vannak csatolva — a rossz.",
+      "notIdentity": "Egy párosított hitelesítő adat azonosítja azt a személyt, aki engedélyezte. Minden hívás ellenőrzi a megadott hatóköröket és a személy jelenlegi hozzáférését. Egyes műveletekhez egy személy jóváhagyása is szükséges.",
+      "liveness": "Az élő állapotot minden egyes hívásnál újra olvassák, és sosem a tokenből veszik: visszavonás, lejárat, a felhasználó tokenverziója, szervezeti tagsága és aktuális szerepe. Egy visszaminősítés, egy deaktiválás vagy egy „jelentkeztess ki mindenhol” az ügynök következő hívásán érvényesül, nem a hitelesítő adat lejártakor.",
+      "token": "A token átlátszatlan, <code>nag1_</code> előtaggal, és csak SHA-256 hash-ként tárolódik. A frissíthető kapcsolat addig érvényes, amíg vissza nem vonják, vagy amíg 90 napig nem használják; a nem frissíthető kapcsolat az engedélyező bejelentkezésének végéig él. Minden olyan útvonalon, amely nem az MCP-végpont, egy konkrét <code>403</code> válasszal utasítják el — másutt való bemutatása nem részleges siker, amelyet újra kellene próbálni, ettől nem jelent „kölcsönadtam egy ügynöknek a tábláimat” azt, hogy „kölcsönadtam neki a fiókomat”."
+    },
+    "connect": {
+      "heading": "Kétféle csatlakozás",
+      "browser": "Egy böngészőt megnyitni képes alkalmazás — ChatGPT, Claude, Claude Code, Codex — az MCP-hitelesítési profilt használja: OAuth 2.1 PKCE-vel (S256), dinamikus kliensregisztráció a <code>POST /mcp/oauth/register</code> címen, megújító tokenek és erőforrás-mutatók. Az alkalmazás a személyt a <code>/settings/security</code> oldalra küldi, ő kiválasztja, mit tehet és melyik csapatai érhetők el, a böngésző pedig egy kóddal visszaviszi az alkalmazáshoz. A hozzáférési tokene egy óráig érvényes, minden megújító token egyszer használható; a kapcsolat addig marad érvényben, amíg vissza nem vonják, vagy 90 napig nem használják.",
+      "device": "Egy parancssori ügynök nem vezérel böngészőt, és visszahívási URL-t sem tud fogadni, ezért helyette az eszközös engedélyezési megadással (RFC 8628) párosít.",
+      "steps": [
+        "Az ügynök meghívja a <code>POST /mcp/auth/device</code> végpontot egy <code>clientName</code>-mel és a kért <code>scopes</code>-okkal. Kap egy <code>device_code</code>-ot, egy rövid <code>user_code</code>-ot, egy <code>verification_uri</code>-t és egy <code>verification_uri_complete</code>-et, amelynek lekérdezésében már benne van a kód, valamint a lekérdezési <code>interval</code>-t és egy <code>expires_in</code>-t. Kiírja az URI-t.",
+        "A személy bejelentkezve megnyitja ezt az URI-t a <code>/settings/security</code> oldalon. Látja, melyik ügynök kéri, kinek a fiókjával dolgozna, meddig, és pontosan mit tehetne — majd kiválasztja az <strong>Engedélyezés</strong> vagy a <strong>Nem engedélyezem</strong> lehetőséget.",
+        "Az ügynök lekérdezi a <code>POST /mcp/auth/token</code> végpontot a <code>deviceCode</code>-dal, figyelembe véve az <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> és <code>access_denied</code> válaszokat. Sikeresen a <code>{ access_token, token_type, scope, expires_at }</code> objektumot kapja. Az ügynök, amely a <code>\"refresh\": true</code> beállítással indult, <code>refresh_token</code> és <code>expires_in</code> értéket is kap, ugyanezen az útvonalon frissít, és amíg használják, megtartja a kapcsolatát."
+      ],
+      "humanStep": "Kezdetben minden kért engedély ki van jelölve. Törölje a jelölést az egyenkénti kiválasztáshoz, vagy jelölje ki az összeset, majd törölje a nem kívánt engedélyek jelölését. Egyenkénti kiválasztáskor kezdetben nincs bejelölve egyetlen engedély sem. Mindkét esetben van emberi lépés, mert a hitelesítő adat a személy jogosultságait örökli, így egy személynek kell úgy döntenie, hogy kölcsönadja. Itt semmi sem ad hozzáférést a semmiből. A csatlakozás szervezet egészére is kikapcsolható a <code>/admin/security?tab=programs</code> oldalon, és ezt a választ akkor ellenőrzik, amikor valaki engedélyez egy kapcsolatot, nem akkor, amikor egy ügynök elindít egyet."
+    },
+    "discovery": {
+      "heading": "Felfedezés",
+      "chain": "Egy hitelesítés nélküli <code>POST /mcp</code> <code>401</code> választ ad egy <code>WWW-Authenticate</code> fejléccel, amely a <code>/.well-known/oauth-protected-resource</code> (RFC 9728) címre mutat; ez a dokumentum ezt az origint nevezi meg engedélyező kiszolgálóként. Metaadatai a <code>/.well-known/oauth-authorization-server</code> (RFC 8414) címen vannak, és a regisztrációs, engedélyezési, token- és visszavonási végpontokat nevezik meg. Ez a lánc mindent megad, amire egy kliensnek szüksége van, miután megvan a cím. Ha egy ügynök egy domainből keresi a címet, a <code>/.well-known/ai-catalog.json</code> dokumentumot olvassa, amely a <code>/mcp/server-card</code> címen lévő kiszolgálókártyát nevezi meg (MCP Server Cards, SEP-2127). Az eszközös megadás végpontjait a védett erőforrás-dokumentum sorolja fel az <code>x-nessie-device-authorization</code> alatt.",
+      "alias": "Egy telepítés egy második, rövidebb címen is válaszolhat: a Nessie Cloud <code>https://nessie.works/mcp</code> címe az API-hoz van átirányítva, és az így érkező kliens ezt a címet kapja vissza erőforrásként, a bejelentkezés pedig az API-n marad. Átirányítás nem működne, mert egy kliens elutasít minden metaadatot, amely a megkapott címtől eltérő címet nevez meg. Az üzemeltető a <code>NESSIE_MCP_ALIAS_ORIGINS</code> értékben sorolja fel ezeket az originöket."
+    },
+    "scopes": {
+      "outboxSender": "A Clients › Kimenő üzenetek › Ellenőrzésre alatt a Clients írási jogosultságával rendelkező párosított alkalmazás kiválaszthatja a csatlakoztatott privát e-mail-címét a Feladó mezőben. A piszkozatot Ön küldheti el a Kimenő üzenetek közül.",
+      "heading": "Hatókörök és eszközök",
+      "intro": "A <strong>Saját beállítások › Biztonság › Nessie MCP</strong> menüben tekintsd át egy program hozzáférését, és add hozzá az aktuális csapatodat. Az <strong>Összes csapatom</strong> a később csatlakozó csapatokat is tartalmazza. A <code>nessie_team_list</code> segítségével megtekintheted a kapcsolt csapatokat, a <code>nessie_team_target</code> segítségével pedig megkereshetsz egy csapatot.",
+      "scopeHeader": "Hatókör",
+      "reachesHeader": "Elér",
+      "htmlEdit": "A Dokumentumok között lévő HTML-fájl szerkesztéséhez adjon meg az asszisztensnek egy olyan szövegrészletet, amely csak egyszer szerepel a fájlban, és az azt helyettesítő szöveget.",
+      "archiveUpload": "Kérje meg a csatlakoztatott asszisztenst, hogy töltsön fel egy ZIP-fájlt a Dokumentumok közé. Megőrizheti az archívumot, kibonthatja egy mappába, vagy szerkeszthető drótvázként importálhat egy <code>.wf.zip</code>-fájlt.",
+      "rows": {
+        "boardsRead": "Projektek, táblák és jegyek a megjegyzéseikkel, fájljaikkal, címkéikkel, típusaikkal és ellenőrzőlistáikkal",
+        "boardsWrite": "Jegyzetek létrehozása, szerkesztése és áthelyezése. Nessie jegyzetek végleges törlése, ellenőrzőlisták pontjainak vagy teljes ellenőrzőlistáknak az eltávolítása.",
+        "documentsRead": "Hozzáférhető tudásterek, dokumentumok, táblázatok és táblázatok olvasása.",
+        "documentsWrite": "Csapat dokumentumterek létrehozása, valamint dokumentumok és táblázatok szerkesztése. Táblázatok módosítása, sorok, oszlopok vagy táblázatok törlése. A megosztási szabályzat kezelése és a nyilvános hivatkozások visszavonása ott, ahol ez engedélyezett.",
+        "clientsRead": "Hozzáféréseddel rendelkező beszélgetések, névjegyzékek, hírlevelek, kézbesítési jelentések és csatornabeállítások olvasása.",
+        "clientsWrite": "Beszélgetések, névjegyzékek, mentett válaszok, csatornák, csatorna-ügynökök és e-mail-aláírások kezelése. Importok és hírlevelek előkészítése, piskozatok törlése és ütemezett küldések megszüntetése. Újraküldési piszkozatok előkészítése hírlevelekhez.",
+        "clientsSend": "Üzenetek és ellenőrzött kapcsolatfelvételek küldése. Hírlevelek küldése, ütemezése, tesztelése vagy újraindítása. A célközönséget a küldés vagy ütemezés előtt meg kell határozni.",
+        "websiteTools": "A csapata regisztrált weboldalának oldaleszközei, egy felhőböngészőben működtetve, amelyet Ön irányíthat.",
+        "agentsRead": "Az Ön által látható ügynökök, azok beállításai és az, hogy melyik al-ügynöknek adnak munkát",
+        "agentsWrite": "Ügynökök létrehozása és kezelése, készségek, alügynökök, csatornák, kiváltók és eszközök beleértve. Az aktuálisan szerkeszthető ügynökök <code>AGENTS.md</code> és <code>personality.md</code> fájljainak szerkesztése. A közzététel jóváhagyást igényel.",
+        "calendarRead": "A csapat naptára annyiban, amennyit mindenki megmutat belőle, a közös szabad idősávok, valamint az Ön munkaideje és szabadsága",
+        "calendarWrite": "Elérhetőség és láthatóság módosítása, vendégek meghívásával járó meetingek ütemezése, valamint Nessie-ben tárolt naptárak és események létrehozása, szerkesztése vagy törlése.",
+        "codingSessionsRead": "Kódolási beszélgetések és engedélyezett fájlok olvasása csatlakoztatott számítógépeken, az egyes beszélgetésekhez való hozzáférés feltételeivel.",
+        "codingSessionsExecute": "Kódolási munkálatok indítása és irányítása, megőrzött importok kérése以及 import-engedélyek visszavonása, ahol ez engedélyezett. A kódolási munkálatok fájlokat módosíthatnak vagy parancsokat futtathatnak. Az előzmények olvasásához saját engedély szükséges.",
+        "financeRead": "A kiválasztott csapat Pénzügyi nyilvántartásainak, jelentéseinek és pénznemváltási előnézeteinek olvasása a saját engedélyein belül. Az ügyfél-adatokhoz az Ügyfelek olvasása jogosultság szükséges. Banki CSV-fájlok előnézete, egyező bizonylatok keresése és mentett jelentések letöltése.",
+        "financeWrite": "Pénzügyi nyilvántartások elkészítése, valamint jelentési beállítások, exportok és számlapiszkozatok mentése. Egy személy továbbra is importálja a kivonatokat, és jóváhagyja a pénzügyi műveleteket.",
+        "mailRead": "Keressen és olvasson élő e-maileket azokon a postaládákon, amelyeket Ön hagyott jóvá, illetve amelyeket a fiókhöz való hozzáférés beállítása tesz elérhetővé.",
+        "mailWrite": "Levelek rendezése ezekben a postafiókokban, piszkozatok és e-mailhez kötött műveletek",
+        "mailSend": "Küldés ezekből a postafiókokból kérdés nélkül. Minden e-mail 15 másodpercig visszavonható",
+        "channelsRead": "Az olvasatlanok összesítője, szálak, csatornák és közvetlen üzenetek",
+        "channelsWrite": "Beszélgetések olvasottnak jelölése és üzenetek közzététele az Ön nevében"
+      },
+      "missingScope": "Egy hívás, amelyhez nincs meg a szükséges hatókör, eszközeredményként érkezik vissza, amely megnevezi a kérendő hatókört, nem átviteli hibaként, így a modell hasznos dolgot jelenthet ahelyett, hogy egy falba ütközve újrapróbálkozna.",
+      "trackers": "Külső követőkhöz nincs külön eszközcsalád. Egy tábla akkor is tábla, ha a feladatai a Nessie-ben keletkeztek, vagy a Linearből, a Jiráról, a GitHubról vagy a Trellóról tükröződnek, így egy eszközkészlet mindkettőt lefedi, és minden feladat megmondja, melyik. Az írás az, ami különbözik: egy csak olvasható forrásból tükrözött tábla szavakban elutasít egy írást, megmondva az ügynöknek, hogy a jegyet a másik rendszer birtokolja, és az újrapróbálkozás nem segít."
+    },
+    "inheritance": {
+      "heading": "Párosított alkalmazások hozzáférése (Let paired apps use my access)",
+      "body": "Kapcsolja be a Beállítások › Biztonság › Nessie MCP menüpontban. A meglévő és a jövőben párosított eszközalkalmazások, amelyek nem korlátozzák a tokeneket vagy az erőforrásokat, felhasználhatják jelenlegi jogosultságait azokon a csapatokon belül, amelyeket elérni jogosultak. Az OAuth-alkalmazások megtartják a jelenlegi tokenjükön és annak kiállítására szolgáló végponton szereplő hatóköröket. A specificus csapatvégponthoz párosított alkalmazások megőrzik eredeti engedélyeiket.",
+      "limits": "A tagságra és az egyes erőforrásokhoz való hozzáférésre továbbra is érvényesek a szabályok. A <code>mail_read</code> segítségével a jogosult alkalmazások elolvashatják az Önhöz csatlakoztatott postaládáját, valamint bármely olyan megosztott postaládát, amelyet az adott engedélyezett csapatban el tud érni. Kapcsolja ki ezt a beállítást itt, hogy visszaállítsa az egyes alkalmazások eredeti hatókörét és postalívaválasztásait, vagy vonja meg az egyes alkalmazások engedélyét."
+    },
+    "publishing": {
+      "heading": "Dokumentum közzététele jóváhagyás, nem hatókör",
+      "rule": "Egy személy jóváhagyja a dokumentumot és a verziót, mielőtt azt közzétennék.",
+      "approval": "A <code>nessie_doc_publish</code> jóváhagyást indít, és a <code>{ status: \"awaiting_approval\", approvalId }</code> választ adja vissza. Az azonos piszkozatra vonatkozó ismételt kérés a meglévő jóváhagyást adja vissza.",
+      "noScope": "A <code>nessie_doc_publish</code> jóváhagyás kérelmezéséhez <code>documents_write</code> szükséges.",
+      "identities": "Két szereplő rögzül a kérésen, és a különbség teherhordó. A <strong>kérelmező a hitelesítő adat</strong>, soha nem az az ember, akinek a nevében cselekszik. A <strong>szükséges jóváhagyó az az ember</strong>, és csak ő válaszolhat. Ha a kérés a személyt nevezte volna meg kérelmezőként, az a szabály, amely megakadályozza, hogy valaki a saját kérését hagyja jóvá, kizárná az egyetlen személyt, aki jogosult dönteni."
+    },
+    "revoking": {
+      "heading": "Mi van párosítva, és visszavonása",
+      "list": "Nyisd meg a <strong>Saját beállítások › Biztonság › Nessie MCP</strong> menüt a saját kapcsolataid megtekintéséhez és visszavonásához. A szervezet tulajdonosai és adminisztrátorai a szervezeti kapcsolatokat az <strong>Admin › Biztonság › Nessie MCP</strong> menüben tekinthetik meg és vonhatják vissza.",
+      "audit": "Egy hitelesítő adaton keresztül végzett írásokat a kölcsönvevő emberhez rendelik, és a hitelesítő adat azonosítóját az audit-metaadatokban hordozzák, így a napló meg tudja különböztetni a személy saját szerkesztését attól, amelyet az ügynöke végzett helyette."
+    },
+    "gaps": {
+      "heading": "Engedélyek és jóváhagyások",
+      "intro": "Néhány műveletnek külön követelményei vannak.",
+      "items": [
+        "A privát kiváltók csak a tulajdonosuknak láthatók, és általában annak a személynek a nevében futnak. A csapatra kiterjedő kiváltók általában az ügynök nevében futnak. A Sentry webhookoknak és a munkafolyamat-kiváltóknak saját jogosultságai vannak. Az MCP-kiváltók módosítása emellett organisation owner vagy admin hozzáférést is igényel.",
+        "A hírlevél-jelentések csak olvashatók. Az újraküldés előtt oldja meg az új célközönséget.",
+        "Dokumentumok Nessie-ben történő közzétételének jóváhagyása. A Pénzügyi műveletek, mint a pénz könyvelése, kimutatások jóváhagyása, valamint számlák kiállítása vagy elküldése, továbbra is személyt igényelnek."
+      ]
+    }
+  }
+}

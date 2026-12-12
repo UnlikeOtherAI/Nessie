@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "title": "Open a teammate’s chat from their @mention",
+  "changes": ["Click or tap a highlighted teammate’s @name in a chat message to open a direct conversation on the web, iPhone or Android."],
+  "pullRequest": 1915
+}

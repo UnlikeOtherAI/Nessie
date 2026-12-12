@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import ts from 'typescript'
 
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
@@ -106,23 +107,32 @@ test('a pushed column browser column owns Back through its stage, registered onc
   assert.doesNotMatch(navigation, /useColumnBackContext/)
 })
 
-// Triggers and Tools both left the column browser: each is its own route now
-// (`/admin/automations/triggers/:triggerId`, `/admin/advanced/tools/:toolId`), so their Back is
-// the surface registry's rather than a column's. Workflows is the one stateful
-// column browser left, and it owns four.
-test('every stateful column-browser detail column owns exactly one Back action', () => {
-  const workflows = readSource('../src/pages/WorkflowsPage.tsx')
-  // Template, installation, its run, and the cold-linked failed-run detail
-  // each own one Back; the failed-runs list extracted to its own file (06-F7)
-  // owns its own return doorway.
-  assert.equal((workflows.match(/^        showBack$/gm) ?? []).length, 4, workflows)
-  assert.match(
-    workflows,
-    new RegExp(
-      'if \\(showFailedRuns && selectedRunId && !selectedInstallation\\)[\\s\\S]*?'
-        + 'onBack=\\{\\(\\) => setSelectedRunId\\(undefined\\)\\}',
-    ),
-  )
-  const failedRunsColumn = readSource('../src/components/features/workflows/WorkflowFailedRunsColumn.tsx')
-  assert.match(failedRunsColumn, /showBack/)
+test('every workflow detail column declares its shared Back action', () => {
+  for (const path of [
+    '../src/pages/WorkflowsPage.tsx',
+    '../src/components/features/workflows/WorkflowFailedRunsColumn.tsx',
+  ]) {
+    const source = ts.createSourceFile(path, readSource(path), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+    const columns: ts.JsxAttributes[] = []
+    const visit = (node: ts.Node): void => {
+      if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node))
+        && node.tagName.getText(source) === 'ColumnBrowserColumn') {
+        columns.push(node.attributes)
+      }
+      ts.forEachChild(node, visit)
+    }
+    visit(source)
+    assert.ok(columns.length > 0, `expected workflow detail columns in ${path}`)
+    for (const column of columns) {
+      const props = column.properties.filter(ts.isJsxAttribute)
+      const showBack = props.filter((prop) => prop.name.getText(source) === 'showBack')
+      assert.equal(showBack.length, 1, `missing or duplicate showBack in ${path}`)
+      const visible = showBack[0]?.initializer
+      assert.ok(!visible || (ts.isJsxExpression(visible) && visible.expression?.kind === ts.SyntaxKind.TrueKeyword),
+        `workflow detail must expose Back in ${path}`)
+      const handlers = props.filter((prop) => prop.name.getText(source) === 'onBack')
+      assert.equal(handlers.length, 1, `missing or duplicate onBack in ${path}`)
+      assert.ok(handlers[0]?.initializer, `missing Back handler in ${path}`)
+    }
+  }
 })

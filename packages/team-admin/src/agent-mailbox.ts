@@ -1,440 +1,218 @@
+import { randomUUID } from 'node:crypto'
+import { assertMailboxWriteAuthority, type MailboxWriteAuthority } from './agent-mailbox-write-authority.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { STANDALONE_CHANNEL_TEAM_NAME } from './channel-create.js'
-import {
-  buildAddress,
-  localPartRejectionMessage,
-  normalizeDomain,
-  suggestLocalParts,
-  validateLocalPart,
-} from '@nessie/agent-mail'
+import { agentWorkingInTeamWhere, channelInTeamWhere } from '@nessie/db'
+import { agentMailAddress } from '@nessie/agent-mail'
+import { ensureSharedChannelRootInTransaction } from './channel-create.js'
+import { ensurePersonalAssistantHomeInTransaction } from './personal-assistant-home.js'
+import { ensurePrivateAgentHome } from './private-agent-home.js'
 
-/**
- * Hosted agent mailbox lifecycle — the one implementation the API routes call,
- * so a future personal-assistant tool mirrors the route rather than forking it.
- *
- * Claiming an address mints an externally visible identity for the whole
- * organisation, so the lifecycle is owner-gated. Eligibility is deliberately
- * narrow (§3 of the plan): a non-system, inference-mode, org-bound,
- * team-visible agent. Private agents are excluded because the private-agent
- * placement guard permits runs only in the exact home DM or the agent's own
- * trigger thread — a mailbox channel would be refused before inference, and
- * widening that guard is its own decision rather than a side effect of this one.
- */
-
-export type MailboxRefusal =
-  | 'agent_not_found'
-  | 'agent_ineligible_system'
-  | 'agent_ineligible_private'
-  | 'agent_ineligible_external'
-  | 'agent_ineligible_child'
-  | 'already_has_mailbox'
-  | 'address_taken'
-  | 'invalid_local_part'
-  | 'domain_not_verified'
-  | 'not_owner'
-
+export type MailboxRefusal = 'agent_not_found' | 'agent_ineligible_child' | 'not_owner'
+  | 'agent_ineligible_external' | 'invalid_sender'
 export class AgentMailboxError extends Error {
-  constructor(
-    readonly refusal: MailboxRefusal,
-    message: string,
-    readonly suggestions: string[] = [],
-  ) {
+  constructor(readonly refusal: MailboxRefusal, message: string) {
     super(message)
     this.name = 'AgentMailboxError'
   }
 }
-
 export type MailboxAgent = {
-  id: string
-  name: string
-  organizationId: string | null
-  systemManaged: boolean
-  agentKind: string
-  visibility: string
-  executionMode: string
-  parentAgentId: string | null
-  projectId: string | null
-  teamId: string | null
+  id: string; name: string; organizationId: string | null; systemManaged: boolean
+  agentKind: string; visibility: string; executionMode: string; parentAgentId: string | null
+  projectId: string | null; teamId: string | null
 }
-
-/**
- * Structural eligibility. Refuses in words rather than hiding the option, so a
- * person asking "why can't this agent have an address" gets an answer.
- */
 export const assertMailboxEligible = (agent: MailboxAgent): void => {
-  if (agent.systemManaged || agent.agentKind === 'personal_assistant' || !agent.organizationId) {
-    throw new AgentMailboxError(
-      'agent_ineligible_system',
-      'System-managed agents and the personal assistant act as people, not as their own '
-      + 'correspondents, so they cannot hold an address.',
-    )
+  if (!agent.organizationId) throw new AgentMailboxError('agent_not_found', 'Agent not found.')
+  if (agent.parentAgentId) throw new AgentMailboxError('agent_ineligible_child',
+    'Delegated workers use their parent’s authorised mail work and cannot hold a lasting address.')
+}
+export type EnsureMailboxInput = {
+  agentId: string; organizationId: string; teamId: string | null
+  /** The deployment's mail domain; the address is `{mailboxId}@agent.{baseDomain}`. */
+  baseDomain: string
+  /** The person whose read allocated the address. It grants them nothing. */
+  createdByUserId: string
+  principalUserId?: string | null
+}
+export type MailboxRecord = {
+  id: string; agentId: string; teamId: string; principalUserId: string | null
+  enabled: boolean; canSend: boolean; canManage?: boolean; address: string; channelId: string
+  status: string; statusReason: string | null; sendPolicy: string; displayName: string | null
+  incomingInstructions: string | null; domain: string; createdAt: Date
+}
+export const MAILBOX_SELECT = {
+  id: true, agentId: true, teamId: true, principalUserId: true, enabled: true, canSend: true,
+  address: true, channelId: true, status: true, statusReason: true, sendPolicy: true,
+  displayName: true, incomingInstructions: true, createdAt: true,
+} satisfies Prisma.AgentMailboxSelect
+export const mailboxRecord = <T extends Omit<MailboxRecord, 'domain'>>(row: T): T & { domain: string } =>
+  ({ ...row, domain: row.address.slice(row.address.lastIndexOf('@') + 1) })
+
+const activeMailboxWhere = (input: { agentId: string; organizationId: string; teamId: string;
+  principalUserId: string | null }) => ({
+  agentId: input.agentId, organizationId: input.organizationId, teamId: input.teamId,
+  principalUserId: input.principalUserId, retiredAt: null, deletedAt: null,
+})
+
+/** The private room a mailbox's run reports and send reviews live in. */
+const ensureMailboxRoom = async (
+  tx: Prisma.TransactionClient,
+  agent: { id: string; name: string; agentKind: string; visibility: string; executionMode: string;
+    ownerUserId: string | null },
+  input: { organizationId: string; teamId: string; principalUserId: string | null; address: string },
+): Promise<string> => {
+  if (agent.executionMode === 'external_mcp') {
+    const home = input.principalUserId ? await tx.channel.findFirst({ where: {
+      organizationId: input.organizationId, deletedAt: null, archivedAt: null,
+      systemChannelType: 'external_agent', type: 'dm', visibility: 'private',
+      ...channelInTeamWhere(input.teamId), members: { some: { userId: input.principalUserId } },
+      agentBindings: { some: { agentId: agent.id } },
+    }, select: { id: true } }) : null
+    if (!home) throw new AgentMailboxError('agent_ineligible_external',
+      'Connect this agent’s external account in this team before using its email.')
+    return home.id
   }
-  if (agent.executionMode !== 'inference') {
-    throw new AgentMailboxError(
-      'agent_ineligible_external',
-      'This agent runs on an external product, so Nessie does not compose its replies and '
-      + 'cannot hold a mailbox for it.',
-    )
+  if (agent.agentKind === 'personal_assistant') {
+    if (!input.principalUserId) throw new AgentMailboxError('not_owner', 'A Personal Assistant needs its person.')
+    return (await ensurePersonalAssistantHomeInTransaction(tx, {
+      agentId: agent.id, organizationId: input.organizationId, teamId: input.teamId, userId: input.principalUserId,
+    })).channelId
   }
   if (agent.visibility === 'private') {
-    throw new AgentMailboxError(
-      'agent_ineligible_private',
-      'A private agent may only run in its own home conversation, so it cannot yet own a '
-      + 'mailbox. Publish the agent to the team first.',
-    )
-  }
-  if (agent.parentAgentId) {
-    throw new AgentMailboxError(
-      'agent_ineligible_child',
-      'Delegated sub-agents are transient and cannot hold a lasting address.',
-    )
-  }
-}
-
-export type CreateMailboxInput = {
-  agentId: string
-  organizationId: string
-  localPart: string
-  /** Verified custom domain, or null for the deployment's default domain. */
-  domainId?: string | null
-  defaultDomain: string
-  displayName?: string | null
-  createdByUserId: string
-}
-
-export type MailboxRecord = {
-  id: string
-  agentId: string
-  address: string
-  channelId: string
-  status: string
-  statusReason: string | null
-  sendPolicy: string
-  displayName: string | null
-  domain: string
-  createdAt: Date
-}
-
-const CHANNEL_LABEL = (agentName: string, address: string): string =>
-  `${agentName} — ${address}`
-
-/**
- * A standard channel must carry a slug (`channels_standard_slug_required`).
- * Derived from the address so the room is findable by the name people already
- * know it by, and suffixed with the mailbox's own uniqueness rather than a
- * retry loop — the address is already unique per deployment.
- */
-const channelSlugForAddress = (address: string): string =>
-  `mail-${address.replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase()}`
-
-/**
- * Create the mailbox, its backing channel and that channel's default thread in
- * one transaction. A half-made mailbox — an address with no room to work in, or
- * a channel nothing routes to — is not a state anything should have to handle.
- */
-export const createAgentMailbox = async (
-  prisma: PrismaClient,
-  input: CreateMailboxInput,
-): Promise<MailboxRecord> => {
-  const validated = validateLocalPart(input.localPart)
-  if (!validated.ok) {
-    throw new AgentMailboxError('invalid_local_part', localPartRejectionMessage(validated.reason))
-  }
-
-  const agent = await prisma.agent.findFirst({
-    where: { id: input.agentId, organizationId: input.organizationId },
-    select: {
-      agentKind: true,
-      executionMode: true,
-      id: true,
-      mailbox: { select: { id: true } },
-      name: true,
-      organizationId: true,
-      parentAgentId: true,
-      projectId: true,
-      systemManaged: true,
-      teamId: true,
-      visibility: true,
-    },
-  })
-  if (!agent) {
-    throw new AgentMailboxError('agent_not_found', 'Agent not found.')
-  }
-  assertMailboxEligible(agent as MailboxAgent)
-  if (agent.mailbox) {
-    throw new AgentMailboxError(
-      'already_has_mailbox',
-      'This agent already has an address. One mailbox per agent — a second agent is cheap.',
-    )
-  }
-
-  let domainName = normalizeDomain(input.defaultDomain)
-  if (input.domainId) {
-    const domain = await prisma.emailDomain.findFirst({
-      where: { id: input.domainId, organizationId: input.organizationId },
-      select: { domain: true, status: true },
-    })
-    if (!domain || domain.status !== 'verified') {
-      throw new AgentMailboxError(
-        'domain_not_verified',
-        'That domain is not verified for sending yet.',
-      )
+    if (!agent.ownerUserId || agent.ownerUserId !== input.principalUserId) {
+      throw new AgentMailboxError('not_owner', 'Only the private agent’s owner can use its mailbox.')
     }
-    domainName = domain.domain
+    return ensurePrivateAgentHome(tx, { agentId: agent.id, label: agent.name,
+      organizationId: input.organizationId, teamId: input.teamId, ownerUserId: agent.ownerUserId })
   }
-
-  const address = buildAddress(validated.localPart, domainName)
-
-  // A retired address keeps its row precisely so this check still sees it: a
-  // recycled local part must never inherit an old correspondent's trust.
-  const taken = await prisma.agentMailbox.findUnique({
-    where: { address },
-    select: { id: true },
+  // A shared agent's room starts without members: the person who turns
+  // receiving or sending on joins it then (`updateAgentMailbox`).
+  const scope = await ensureSharedChannelRootInTransaction(tx, {
+    organizationId: input.organizationId, teamId: input.teamId,
   })
-  if (taken) {
-    const siblings = await prisma.agentMailbox.findMany({
-      where: { address: { endsWith: `@${domainName}` } },
-      select: { address: true },
-    })
-    const takenLocalParts = new Set(
-      siblings.map((row) => row.address.slice(0, row.address.lastIndexOf('@'))),
-    )
-    throw new AgentMailboxError(
-      'address_taken',
-      `${address} is already claimed on this deployment.`,
-      suggestLocalParts(validated.localPart, takenLocalParts).map((part) =>
-        buildAddress(part, domainName),
-      ),
-    )
-  }
-
-  const { projectId, teamId } = await resolveMailboxScope(prisma, agent)
-
-  try {
-    return await prisma.$transaction(async (tx) => {
-      const channel = await tx.channel.create({
-        data: {
-          description:
-            'Run reports, approval gates and the human conversation about this mailbox. '
-            + 'The mail itself lives in the mailbox view.',
-          label: CHANNEL_LABEL(agent.name, address),
-          organizationId: input.organizationId,
-          projectId,
-          slug: channelSlugForAddress(address),
-          systemChannelType: 'agent_email',
-          teamId,
-          // Team-visible agents only (see assertMailboxEligible), so the
-          // operations room matches the agent's own reach. There is no
-          // "team-visible" channel entitlement to invent here.
-          visibility: 'public',
-        },
-        select: { id: true },
-      })
-      await tx.thread.create({
-        // The room's own thread: `agentId` stays NULL so `ensureDefaultThread`
-        // resolves it as General, never a conversation started in this room.
-        data: { agentId: null, channelId: channel.id, title: 'Mailbox' },
-      })
-      await tx.agentBinding.create({
-        data: { agentId: agent.id, channelId: channel.id },
-      })
-      const mailbox = await tx.agentMailbox.create({
-        data: {
-          address,
-          agentId: agent.id,
-          channelId: channel.id,
-          createdByUserId: input.createdByUserId,
-          displayName: input.displayName ?? agent.name,
-          domainId: input.domainId ?? null,
-          organizationId: input.organizationId,
-        },
-        select: {
-          address: true,
-          agentId: true,
-          channelId: true,
-          createdAt: true,
-          displayName: true,
-          id: true,
-          sendPolicy: true,
-          status: true,
-          statusReason: true,
-        },
-      })
-      return { ...mailbox, domain: domainName }
-    })
-  } catch (error) {
-    // Two owners claiming the same name at once: the unique index decides, and
-    // the loser is told rather than shown a stack trace.
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      throw new AgentMailboxError(
-        'address_taken',
-        `${address} was claimed a moment ago. Pick another name.`,
-      )
-    }
-    throw error
-  }
+  const channel = await tx.channel.create({ data: {
+    description: 'Run reports and the human conversation about this mailbox.',
+    label: `${agent.name} — ${input.address}`, organizationId: input.organizationId, ...scope,
+    slug: `mail-${input.address.replace(/[^a-z0-9]+/g, '-')}`, systemChannelType: 'agent_email',
+    visibility: 'private',
+  }, select: { id: true } })
+  await tx.thread.create({ data: { agentId: null, channelId: channel.id, title: 'Mailbox' } })
+  await tx.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
+  return channel.id
 }
 
 /**
- * Where the mailbox channel lives. An agent bound to a team keeps its
- * correspondence there; an unbound agent falls back to the organisation's
- * channel-root project, the same home standalone channels use.
+ * Every agent a person can use has an address. It is allocated the first time
+ * somebody entitled to the agent reads its mailbox, keyed by the mailbox's own
+ * id, and starts with receiving and sending off: a new address is a routing
+ * record, not a grant, so nothing reaches the agent until somebody who manages
+ * it turns receiving on. Idempotent under concurrency — one lock per
+ * (agent, team, person) key, then a re-read.
  */
-const resolveMailboxScope = async (
-  prisma: PrismaClient,
-  agent: { organizationId: string | null; projectId: string | null; teamId: string | null },
-): Promise<{ projectId: string; teamId: string }> => {
-  if (agent.projectId && agent.teamId) {
-    return { projectId: agent.projectId, teamId: agent.teamId }
-  }
-  // By name: the root also holds the other system teams (`ensureSystemTeam`),
-  // and a mailbox belongs beside the standalone channels, not in the Personal
-  // Assistant's team.
-  const team = await prisma.team.findFirst({
-    where: {
-      name: STANDALONE_CHANNEL_TEAM_NAME,
-      project: { channelRoot: true, organizationId: agent.organizationId ?? undefined },
-      systemManaged: true,
-    },
-    orderBy: { createdAt: 'asc' },
-    select: { id: true, projectId: true },
+export const ensureAgentMailbox = async (
+  prisma: PrismaClient, input: EnsureMailboxInput, authority: MailboxWriteAuthority = {},
+): Promise<MailboxRecord & { allocated: boolean }> => {
+  if (!input.teamId) throw new AgentMailboxError('agent_not_found', 'Select a team first.')
+  const teamId = input.teamId
+  const principalUserId = input.principalUserId ?? null
+  const key = { agentId: input.agentId, organizationId: input.organizationId, teamId, principalUserId }
+  const existing = await prisma.agentMailbox.findFirst({ where: activeMailboxWhere(key), select: MAILBOX_SELECT })
+  if (existing) return { ...mailboxRecord(existing), allocated: false }
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${
+      `agent-mail:${input.agentId}:${teamId}:${principalUserId ?? ''}`}, 0))`
+    const raced = await tx.agentMailbox.findFirst({ where: activeMailboxWhere(key), select: MAILBOX_SELECT })
+    if (raced) return { ...mailboxRecord(raced), allocated: false }
+    if (!await assertMailboxWriteAuthority(tx, { organizationId: input.organizationId, teamId,
+      agentId: input.agentId, principalUserId, createdByUserId: input.createdByUserId }, authority, 'read')) {
+      throw new AgentMailboxError('not_owner', 'Agent not found.')
+    }
+    const agent = await tx.agent.findFirst({ where: { id: input.agentId, organizationId: input.organizationId,
+      deletedAt: null, AND: [agentWorkingInTeamWhere(teamId)] } })
+    if (!agent) throw new AgentMailboxError('agent_not_found', 'Agent not found.')
+    assertMailboxEligible(agent)
+    const id = randomUUID()
+    const address = agentMailAddress(id, input.baseDomain)
+    const channelId = await ensureMailboxRoom(tx, agent, { organizationId: input.organizationId, teamId,
+      principalUserId, address })
+    return { ...mailboxRecord(await tx.agentMailbox.create({ data: {
+      id, address, agentId: agent.id, teamId, principalUserId, channelId, enabled: false, canSend: false,
+      sendPolicy: 'approval', createdByUserId: input.createdByUserId, organizationId: input.organizationId,
+    }, select: MAILBOX_SELECT })), allocated: true }
   })
-  if (team) return { projectId: team.projectId, teamId: team.id }
-
-  const fallback = await prisma.team.findFirst({
-    where: { project: { organizationId: agent.organizationId ?? undefined } },
-    orderBy: { createdAt: 'asc' },
-    select: { id: true, projectId: true },
-  })
-  if (!fallback) {
-    throw new AgentMailboxError(
-      'agent_not_found',
-      'This organisation has no team to host the mailbox conversation.',
-    )
-  }
-  return { projectId: fallback.projectId, teamId: fallback.id }
 }
 
 export const loadAgentMailbox = async (
   prisma: PrismaClient,
-  input: { agentId: string; organizationId: string },
+  input: { agentId: string; organizationId: string; teamId: string | null; principalUserId?: string | null },
 ): Promise<MailboxRecord | null> => {
-  const mailbox = await prisma.agentMailbox.findFirst({
-    where: {
-      agentId: input.agentId,
-      organizationId: input.organizationId,
-      retiredAt: null,
-    },
-    select: {
-      address: true,
-      agentId: true,
-      channelId: true,
-      createdAt: true,
-      displayName: true,
-      id: true,
-      sendPolicy: true,
-      status: true,
-      statusReason: true,
-    },
-  })
-  if (!mailbox) return null
-  return { ...mailbox, domain: mailbox.address.slice(mailbox.address.lastIndexOf('@') + 1) }
+  if (!input.teamId) return null
+  const row = await prisma.agentMailbox.findFirst({ where: activeMailboxWhere({ ...input, teamId: input.teamId,
+    principalUserId: input.principalUserId ?? null }), select: MAILBOX_SELECT })
+  return row ? mailboxRecord(row) : null
 }
-
 export type UpdateMailboxInput = {
-  mailboxId: string
-  organizationId: string
-  sendPolicy?: 'approval' | 'auto_reply' | 'auto'
-  displayName?: string | null
+  mailboxId: string; organizationId: string; teamId: string | null
+  enabled?: boolean; canSend?: boolean; sendPolicy?: 'approval' | 'auto_reply' | 'auto'; displayName?: string | null
+  incomingInstructions?: string | null
+  inferenceOrigin?: Prisma.InputJsonValue
+  /** The person making the change; turning mail on puts them in the mailbox's room. */
+  actorUserId?: string
 }
-
 export const updateAgentMailbox = async (
-  prisma: PrismaClient,
-  input: UpdateMailboxInput,
+  prisma: PrismaClient, input: UpdateMailboxInput, authority: MailboxWriteAuthority = {},
 ): Promise<MailboxRecord | null> => {
-  const updated = await prisma.agentMailbox.updateMany({
-    data: {
-      ...(input.sendPolicy ? { sendPolicy: input.sendPolicy } : {}),
-      ...(input.displayName !== undefined ? { displayName: input.displayName } : {}),
-    },
-    where: { id: input.mailboxId, organizationId: input.organizationId, retiredAt: null },
-  })
-  if (updated.count === 0) return null
-  const mailbox = await prisma.agentMailbox.findUnique({
-    where: { id: input.mailboxId },
-    select: { agentId: true, organizationId: true },
-  })
-  if (!mailbox) return null
-  return loadAgentMailbox(prisma, {
-    agentId: mailbox.agentId,
-    organizationId: mailbox.organizationId,
-  })
-}
+  if (!input.teamId) return null
+  const teamId = input.teamId
+  return prisma.$transaction(async (tx) => {
+    const where = { id: input.mailboxId, organizationId: input.organizationId,
+      teamId, retiredAt: null, deletedAt: null }
+    await tx.$queryRaw`SELECT id FROM agent_mailboxes WHERE id = ${input.mailboxId}::uuid
+      AND organization_id = ${input.organizationId}::uuid AND team_id = ${input.teamId}::uuid FOR UPDATE`
+    const mailbox = await tx.agentMailbox.findFirst({ where: { id: input.mailboxId,
+      organizationId: input.organizationId, teamId },
+      select: { agentId: true, principalUserId: true, channelId: true, agent: { select: { agentKind: true } },
+        channel: { select: { systemChannelType: true } } } })
+    if (!mailbox || !await assertMailboxWriteAuthority(tx, { ...mailbox,
+      organizationId: input.organizationId, teamId, consentOrigin: input.inferenceOrigin }, authority)) return null
 
-/**
- * Retire a mailbox. The row and the whole correspondence are kept — read-only —
- * and the address stays off the market permanently. The backing channel is
- * archived rather than deleted, so the discussion about the mail survives too.
- */
-export const retireAgentMailbox = async (
-  prisma: PrismaClient,
-  input: { mailboxId: string; organizationId: string },
-): Promise<boolean> =>
-  prisma.$transaction(async (tx) => {
-    const claimed = await tx.agentMailbox.updateMany({
-      data: { retiredAt: new Date(), status: 'suspended', statusReason: 'Mailbox deleted.' },
-      where: { id: input.mailboxId, organizationId: input.organizationId, retiredAt: null },
-    })
-    if (claimed.count === 0) return false
-    const mailbox = await tx.agentMailbox.findUnique({
-      where: { id: input.mailboxId },
-      select: { channelId: true },
-    })
-    if (mailbox) {
-      await tx.channel.update({
-        data: { archivedAt: new Date() },
-        where: { id: mailbox.channelId },
+    if (input.canSend === true && input.enabled !== true) {
+      const current = await tx.agentMailbox.findFirst({ where, select: { enabled: true } })
+      if (!current?.enabled || input.enabled === false) {
+        throw new AgentMailboxError('not_owner', 'Turn on receiving email before allowing sends.')
+      }
+    }
+    const instructions = input.incomingInstructions === undefined ? undefined
+      : input.incomingInstructions?.trim() || null
+    const changed = await tx.agentMailbox.updateMany({ where, data: {
+      ...((input.enabled === true || input.canSend === true) && input.inferenceOrigin
+        ? { inferenceOrigin: input.inferenceOrigin } : {}),
+      ...(input.enabled !== undefined ? { enabled: input.enabled } : {}),
+      ...(input.enabled === false ? { canSend: false } : input.canSend !== undefined ? { canSend: input.canSend } : {}),
+      ...(input.sendPolicy ? { sendPolicy: input.sendPolicy } : {}),
+      ...(input.displayName !== undefined && mailbox.agent.agentKind !== 'personal_assistant'
+        ? { displayName: input.displayName } : {}),
+      ...(instructions !== undefined ? { incomingInstructions: instructions } : {}),
+    } })
+    if (!changed.count) return null
+    if ((input.enabled === true || input.canSend === true) && input.actorUserId
+      && mailbox.channel.systemChannelType === 'agent_email') {
+      await tx.channelMember.upsert({
+        where: { channelId_userId: { channelId: mailbox.channelId, userId: input.actorUserId } },
+        create: { channelId: mailbox.channelId, userId: input.actorUserId }, update: {},
       })
     }
-    return true
+    if (input.enabled === false || input.canSend === false) await tx.emailMessage.updateMany({
+      where: { mailboxId: input.mailboxId, organizationId: input.organizationId, direction: 'outbound',
+        OR: [{ deliveryState: 'queued' }, { deliveryState: null }] },
+      data: { deliveryState: 'cancelled' },
+    })
+    const row = await tx.agentMailbox.findFirst({ where, select: MAILBOX_SELECT })
+    return row ? mailboxRecord(row) : null
   })
-
-/**
- * Resolve the mailbox an inbound envelope recipient names. Retired, suspended
- * and soft-deleted mailboxes resolve to null: mail to a retired address is
- * dropped rather than delivered to whoever holds the agent now.
- *
- * `deletedAt` is the agent-delete arm. Deleting an agent soft-deletes its
- * mailbox and HOLDS the address rather than releasing it, so nothing new can
- * ever be bound to it — but the row itself survives, so this is the one place
- * that stops mail addressed to somebody's deleted agent from waking it. It is a
- * single chokepoint on purpose: every inbound envelope recipient is routed
- * through this function, so the refusal cannot be forgotten at a call site.
- */
-export const resolveMailboxByAddress = async (
-  prisma: PrismaClient,
-  address: string,
-): Promise<{
-  id: string
-  organizationId: string
-  agentId: string
-  channelId: string
-  address: string
-  sendPolicy: string
-} | null> =>
-  prisma.agentMailbox.findFirst({
-    where: {
-      address: address.toLowerCase(),
-      deletedAt: null,
-      retiredAt: null,
-      status: 'active',
-    },
-    select: {
-      address: true,
-      agentId: true,
-      channelId: true,
-      id: true,
-      organizationId: true,
-      sendPolicy: true,
-    },
-  })
+}
+export const resolveMailboxByAddress = async (prisma: PrismaClient, address: string) =>
+  prisma.agentMailbox.findFirst({ where: { address: address.toLowerCase(), deletedAt: null,
+    retiredAt: null, status: 'active', enabled: true, agent: { deletedAt: null } },
+  select: { id: true, organizationId: true, agentId: true, channelId: true, address: true,
+    teamId: true, principalUserId: true, enabled: true, canSend: true, sendPolicy: true,
+    inferenceOrigin: true, createdByUserId: true } })

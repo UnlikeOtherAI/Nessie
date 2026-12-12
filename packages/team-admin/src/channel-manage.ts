@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import { randomUUID } from 'node:crypto'
-import { writeAuditEntryInTransaction } from '@nessie/db'
+import { channelInTeamWhere, writeAuditEntryInTransaction } from '@nessie/db'
 import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import type { AuthorizedActionContext, ChannelRecord, ChannelDecisionPolicy } from '@nessie/schemas'
 
@@ -42,6 +42,8 @@ export const updateChannel = async (
   input: {
     userId: string
     organizationId: string
+    /** See `ChannelModifier.teamId`. */
+    teamId: string
     channelId: string
     /** See `ChannelModifier.isOrganizationAdmin`. */
     isOrganizationAdmin?: boolean
@@ -70,9 +72,9 @@ export const updateChannel = async (
     || input.decisionPolicy !== undefined
   const manage = await canModifyChannel(prisma, input)
   const channel = manage?.channel ?? (changingAnnouncements
-    ? await prisma.channel.findUnique({ where: { id: input.channelId } })
+    ? await prisma.channel.findFirst({ where: { id: input.channelId, ...channelInTeamWhere(input.teamId) } })
     : null)
-  if (!channel || channel.organizationId !== input.organizationId || channel.deletedAt
+  if (!channel || !channel.projectId || channel.organizationId !== input.organizationId || channel.deletedAt
     || (changingOrdinaryFields && !manage)) {
     return null
   }
@@ -239,6 +241,8 @@ export const setChannelArchived = async (
   input: {
     userId: string
     organizationId: string
+    /** See `ChannelModifier.teamId`. */
+    teamId: string
     channelId: string
     archived: boolean
     /** See `ChannelModifier.isOrganizationAdmin`. */
@@ -246,7 +250,7 @@ export const setChannelArchived = async (
   },
 ): Promise<ChannelRecord | null> => {
   const manage = await canModifyChannel(prisma, input)
-  if (!manage) {
+  if (!manage || !manage.channel.projectId) {
     return null
   }
 
@@ -312,6 +316,8 @@ export const deleteChannel = async (
   input: {
     userId: string
     organizationId: string
+    /** See `ChannelModifier.teamId`. */
+    teamId: string
     channelId: string
     /** See `ChannelModifier.isOrganizationAdmin`. */
     isOrganizationAdmin?: boolean

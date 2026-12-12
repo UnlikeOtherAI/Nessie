@@ -1,0 +1,251 @@
+{
+  "purpose": {
+    "title": "Waar het voor is",
+    "text": "Dev toont de softwareontwikkeling van je team op één plek: welke tickets agents ontwikkelen, welke op jou wachten, wat elke codesessie heeft gedaan en welke machines nog werk aankunnen. Jij bepaalt waar een ticket mag draaien, wanneer elke machine beschikbaar is en hoeveel sessies hij tegelijk aanneemt, en je kunt op elk moment al het werk op een machine stoppen."
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "Open <strong>Dev</strong> in de hoofdzijbalk, onder <strong>Projects</strong> (Projecten). Het opent op <strong>Work</strong> (Werk).",
+      "Het menu van Dev heeft drie pagina’s, <strong>Work</strong>, <strong>Machines</strong> en <strong>Failing CI</strong> (Mislukte CI), daarna <strong>Needs you</strong> (Wacht op jou) en <strong>Tickets in progress</strong> (Tickets in uitvoering) met één rij per ticket. Daaronder staan de codesessies op je computers.",
+      "Op een telefoon opent Dev op het menu. Kies daar <strong>Work</strong> of een ticket.",
+      "De pagina van een machine open je via de rij onder <strong>Machines</strong>. Die heeft de tabbladen <strong>Monitor</strong> (Monitoring), <strong>Computer sessions</strong> (Computersessies) en <strong>Availability</strong> (Beschikbaarheid), met bovenaan <strong>Pause all work</strong> (Al het werk pauzeren)."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Op minstens één computer draait <strong>Nessie Computer</strong>, verbonden met je team. De <setup>installatiegids</setup> loopt het met je door. Tot dan tonen Work en Machines hoe je er een verbindt.",
+      "Een agent werkt aan tickets, bijvoorbeeld een CTO-agent met een ticketworkflow. <development>Ontwikkeling</development> legt uit hoe je die instelt.",
+      "Om agents via T3 Code te laten werken, verbindt elke ontwikkelaar zijn eigen T3 Code. Zie <connect>T3 Code verbinden</connect> hieronder."
+    ]
+  },
+  "t3": {
+    "title": "Wat T3 Code is",
+    "intro": "T3 Code is een opensource-app die codeeragents zoals Claude Code en Codex op de eigen machine van een ontwikkelaar draait. Elk stuk werk loopt als een thread: een gesprek met een codeeragent in één projectmap. T3 Code heeft apps voor desktop, web en telefoon, zodat een ontwikkelaar zijn threads overal kan volgen en beantwoorden.",
+    "items": [
+      "<strong>Elke ontwikkelaar installeert het zelf en meldt zich zelf aan.</strong> Nessie installeert T3 Code niet, bevat er niets van en vervangt het niet.",
+      "<strong>Nessie maakt er van buitenaf verbinding mee, als app</strong>, en alleen als de ontwikkelaar dat kiest. De ontwikkelaar keurt de verbinding goed in T3 Code en kan die daar intrekken.",
+      "<strong>Een thread die Nessie voor een ticket start, is een gewone T3 Code-thread.</strong> Hij verschijnt in de eigen apps van T3 Code naast de andere threads van de ontwikkelaar.",
+      "<strong>Je beantwoordt en stuurt threads in T3 Code.</strong> Dev toont alleen-lezen wat een thread heeft gedaan en opent hem in T3 Code met <strong>Open in T3 Code</strong> (Openen in T3 Code).",
+      "<strong>Nessie leest alleen de threads die het voor tickets heeft gestart.</strong> Andere T3 Code-threads van een ontwikkelaar worden in Nessie nooit getoond of gelezen."
+    ],
+    "native": "Codesessies die Nessie Computer zelf uitvoert, werken zoals voorheen: ze staan in dezelfde lijsten en de eigenaar beantwoordt ze op hun eigen pagina in Dev."
+  },
+  "work": {
+    "title": "Zien welke tickets worden ontwikkeld",
+    "intro": "<strong>Work</strong> toont de tickets die agents ontwikkelen, met die op jou wachten bovenaan.",
+    "steps": [
+      "Open <strong>Dev → Work</strong>. <strong>In progress</strong> (In uitvoering) is geselecteerd. Kies <strong>Done</strong> (Klaar) voor de tickets waarvan de ontwikkeling is afgerond.",
+      "Lees elke rij: de sleutel, het project en de titel van het ticket; de <strong>Stage</strong> (Fase) met daaronder waarom het daar staat; wie er <strong>Working on it</strong> (Mee bezig) is, met het aantal sessies en de machine; en de <strong>Pull request</strong> met de stand van de controles.",
+      "Kijk in het menu bij <strong>Needs you</strong>, of naar de fase <strong>Needs you</strong> in de lijst. Die tickets wachten op een antwoord dat alleen jij kunt geven.",
+      "Open een rij om de ontwikkeling van dat ticket te zien."
+    ],
+    "allSessions": "Onder de lijst toont <strong>All coding sessions</strong> (Alle codesessies) elke codesessie op de computers die je kunt bereiken, ook die zonder ticket zijn gestart.",
+    "figure": {
+      "alt": "De pagina Work van Dev: een lijst tickets met hun fase, de agent en sessies die eraan werken en hun pull request. Twee tickets bovenaan zijn gemarkeerd als Needs you.",
+      "caption": "Work toont de tickets in ontwikkeling. Die op jou wachten staan eerst."
+    }
+  },
+  "ticket": {
+    "title": "Een ticket openen en lezen wat een sessie deed",
+    "steps": [
+      "Open het ticket via <strong>Work</strong> of via het menu van Dev.",
+      "Wacht een sessie op jou, dan staat dat in een melding bovenaan. Druk bij een T3 Code-sessie op <strong>Answer in T3 Code</strong> (Antwoorden in T3 Code) en antwoord daar. Druk bij een Nessie Computer-sessie op <strong>Answer it</strong> (Beantwoorden) om op haar pagina in Dev te antwoorden.",
+      "Onder <strong>Working on it</strong> is elke rij één codesessie: een <strong>Main session</strong> (Hoofdsessie), een <strong>Review session</strong> (Reviewsessie) of een <strong>Helper session</strong> (Hulpsessie), met status, machine en model.",
+      "Open een T3 Code-sessie om te lezen wat ze deed: je instructies, de berichten van de agent en elk uitgevoerd hulpmiddel, met <strong>Show output</strong> (Uitvoer tonen) voor het resultaat. Druk op <strong>Show earlier</strong> (Eerdere tonen) voor oudere stappen.",
+      "Om de sessie te antwoorden of bij te sturen, druk je op <strong>Open in T3 Code</strong>.",
+      "<strong>What happened</strong> (Wat er gebeurde) onderaan toont de gebeurtenissen van het ticket, nieuwste eerst. <strong>Open ticket</strong> (Ticket openen) en <strong>Open work conversation</strong> (Werkgesprek openen) bovenaan brengen je naar het ticket op zijn bord en naar het gesprek van de agent erover."
+    ],
+    "readOnly": "De sessiepagina in Dev is een logboek. Niets wat je daar doet bereikt de sessie; je antwoordt in T3 Code.",
+    "figure": {
+      "alt": "De pagina van een ticket in Dev: een melding dat een sessie op goedkeuring wacht met een knop Answer in T3 Code, de sessie die eraan werkt en de lijst machines die het kunnen draaien.",
+      "caption": "Een ticket dat op goedkeuring wacht. Het antwoord geef je in T3 Code."
+    },
+    "log": {
+      "alt": "Het logboek van een T3 Code-sessie in Dev: instructies, berichten van de agent en opdrachten met Done, Failed en Running, en een knop Open in T3 Code.",
+      "caption": "Het logboek van een sessie is alleen-lezen. Open haar in T3 Code om te antwoorden."
+    }
+  },
+  "placement": {
+    "title": "Kiezen waar een ticket draait",
+    "intro": "Standaard kiest een agent een willekeurige machine die het werk aankan. Dat beperk je op de pagina van het ticket onder <strong>Where it runs</strong> (Waar het draait).",
+    "steps": [
+      "Open het ticket in Dev en scroll naar <strong>Where it runs</strong>.",
+      "Wil je een platform eisen, kies het dan onder <strong>Platform it needs</strong> (Vereist platform): macOS, Windows of Linux.",
+      "Wil je maar één machine gebruiken, kies die dan onder <strong>Run only on</strong> (Alleen draaien op). Een gekozen machine gaat vóór het platform. Kies <strong>Any machine that can take it</strong> (Elke machine die het aankan) om de keuze weer aan de agent te laten.",
+      "Lees de tabel eronder: per machine de bezette <strong>Coding sessions</strong> (Codesessies) en of ze <strong>Can take it now</strong> (Nu kan aannemen). Kan dat niet, dan staat de reden ernaast, met het moment waarop dat verandert als dat bekend is."
+    ],
+    "rules": "Agents starten alleen werk op een machine die het aankan. Is de gekozen machine offline of vol, dan wacht het ticket erop; het verhuist niet naar een andere. Alleen wie het bord van het ticket mag bewerken, kan wijzigen waar het draait."
+  },
+  "machines": {
+    "title": "De pagina Machines lezen",
+    "intro": "<strong>Machines</strong> beantwoordt waar werk nu heen kan. <strong>Capacity</strong> (Capaciteit) groepeert de machines:",
+    "groups": [
+      "<strong>Team machines (Teammachines):</strong> machines die voor het werk van het team zijn. Tickets gaan eerst hierheen.",
+      "<strong>Your computers (Jouw computers):</strong> je eigen werk gaat voor. Ze nemen alleen teamtickets aan als je ze uitleent.",
+      "<strong>Shared with you (Met jou gedeeld):</strong> computers van anderen die je mag gebruiken."
+    ],
+    "columns": "Elke rij toont hoeveel <strong>Coding sessions</strong> draaien van het aantal dat de machine toestaat (<strong>4 of 6 in use</strong>, dus 4 van 6 in gebruik) met daaronder <strong>Taking work</strong> (Neemt werk aan) of waarom niet; of er <strong>Builds</strong> mogen draaien; en de <strong>Load</strong> (Belasting), CPU en geheugen. De belasting wordt gelezen zolang de pagina open is; <strong>No reading</strong> (Geen meting) betekent dat de machine de afgelopen 30 seconden niets heeft gemeld, vaak omdat ze offline is. Kies <strong>Live load</strong> (Live belasting) voor de actuele metingen van alle machines.",
+    "t3": "Het onderdeel <strong>T3 Code</strong> onderaan toont de T3 Code-verbindingen die Dev gebruikt, of elk <strong>Connected</strong> (Verbonden) is en op welke computer ze draait (<strong>Runs on</strong>, Draait op).",
+    "figure": {
+      "alt": "De pagina Machines van Dev: teammachines, jouw computers en met jou gedeelde computers, elk met bezette codesessies, builds en belasting, daarna de T3 Code-verbindingen.",
+      "caption": "Capaciteit toont hoeveel elke machine draait en waarom er een geen werk aanneemt."
+    }
+  },
+  "availability": {
+    "title": "Instellen wanneer en hoeveel een machine werkt",
+    "intro": "Open de machine via <strong>Machines</strong> en kies het tabblad <strong>Availability</strong>. Wijzigingen worden meteen opgeslagen.",
+    "steps": [
+      "Kies onder <strong>What this machine is</strong> (Wat deze machine is) <strong>A personal computer</strong> (Een persoonlijke computer; het werk van de eigenaar gaat voor) of <strong>A team machine</strong> (Een teammachine; voor teamwerk, tickets gaan eerst hierheen).",
+      "Onder <strong>Coding sessions</strong> zet <strong>Agents may work on tickets here</strong> (Agents mogen hier aan tickets werken) het ticketwerk aan of uit.",
+      "Kies onder <strong>When</strong> (Wanneer) <strong>Any time</strong> (Altijd), <strong>Only during these hours</strong> (Alleen tijdens deze uren) of <strong>Not during these hours</strong> (Niet tijdens deze uren), vink dan de dagen aan en stel per dag de tijden en de <strong>Time zone</strong> (Tijdzone) in. Wil je een werkcomputer ’s nachts en in het weekend gebruiken, kies dan <strong>Not during these hours</strong> en voer je werktijden in.",
+      "Stel onder <strong>How many at once</strong> (Hoeveel tegelijk) <strong>Sessions at once</strong> (Sessies tegelijk) in: het maximale aantal codesessies dat samen op de machine mag draaien, hulpsessies inbegrepen.",
+      "Zet op een persoonlijke computer <strong>Lend to the team</strong> (Aan het team uitlenen) aan, zodat teamtickets er tijdens bovenstaande uren op mogen draaien.",
+      "Onder <strong>Builds</strong> bepalen <strong>Builds may run on this machine</strong> (Builds mogen op deze machine draaien) en de eigen uren of de builds en tests van het team daar mogen draaien."
+    ],
+    "rules": "Zijn de uren voorbij, dan start er niets nieuws; lopend werk wordt afgemaakt. Een start boven <strong>Sessions at once</strong> wordt geweigerd, dus de machine kan niet overbelast raken. Uitlenen blokkeert nooit je eigen werk. Alleen wie de computer heeft verbonden, iemand met beheerderstoegang of, bij een teammachine, een teambeheerder kan deze instellingen wijzigen.",
+    "figure": {
+      "alt": "Het tabblad Availability van een computer: persoonlijke computer geselecteerd, codesessies buiten maandag tot en met vrijdag 08:00–18:00 in Europe/Prague, twee sessies tegelijk, Lend to the team uit, builds uit.",
+      "caption": "Een persoonlijke computer die buiten werktijd codesessies aanneemt, twee tegelijk."
+    }
+  },
+  "pause": {
+    "title": "Al het werk op een machine pauzeren",
+    "intro": "Gebruik dit als een machine nu moet stoppen: je hebt haar nodig, er gaat iets mis of ze wordt verplaatst.",
+    "steps": [
+      "Open de machine via <strong>Machines</strong>.",
+      "Druk bovenaan op <strong>Pause all work</strong> en kies <strong>For 1 hour</strong> (1 uur), <strong>Until tomorrow at 08:00</strong> (Tot morgen 08:00) of <strong>Until I resume it</strong> (Tot ik het hervat).",
+      "Lopende stappen stoppen. Sessies en hun mappen blijven bewaard. De pagina zegt wie de machine heeft gepauzeerd en tot wanneer, bijvoorbeeld ‘Marta paused all work on this machine until 7 Dec 2026, 11:00.’ (Marta heeft al het werk op deze machine gepauzeerd tot 7 december 2026, 11:00), de machine toont <strong>Paused</strong> (Gepauzeerd) onder Machines en haar tickets tonen <strong>Paused</strong> onder Work.",
+      "Druk op <strong>Resume work</strong> (Werk hervatten) om weer te beginnen. Een pauze met eindtijd stopt ook vanzelf."
+    ],
+    "rules": "Wie de beschikbaarheid van de machine mag wijzigen, kan haar pauzeren. Deze pauze staat los van <strong>Pause</strong> (Pauzeren) in het eigen menu van Nessie Computer op de computer, dat Dev toont als <strong>Paused on the computer</strong> (Gepauzeerd op de computer), en van <strong>Turn off for now</strong> (Voorlopig uitzetten) in Admin › Computers, getoond als <strong>Turned off</strong> (Uitgezet).",
+    "figure": {
+      "alt": "De pagina van een machine met de melding dat Marta al het werk heeft gepauzeerd tot 7 december 2026, 11:00, dat lopende stappen zijn gestopt en sessies bewaard, en een knop Resume work.",
+      "caption": "Een gepauzeerde machine zegt wie haar pauzeerde en tot wanneer."
+    },
+    "agents": "Een agent kan een codesessie die hij zelf heeft gestart altijd pauzeren. Wil je een agent al het werk op een machine laten pauzeren en hervatten, open dan de computer in <strong>Admin › Computers</strong> (Beheer › Computers), kies het tabblad <strong>Agents</strong> en zet naast die agent <strong>May pause all work</strong> (Mag al het werk pauzeren) aan. De schakelaar verschijnt zodra de agent de computer mag gebruiken."
+  },
+  "connect": {
+    "title": "T3 Code verbinden",
+    "intro": "Elke ontwikkelaar doet dit één keer voor de eigen T3 Code. Je hebt T3 Code nodig, geïnstalleerd en aangemeld op je machine, en die machine verbonden met Nessie via Nessie Computer.",
+    "steps": [
+      "Open in T3 Code op die machine <strong>Settings → Sharing & access</strong> en zet <strong>T3 Connect</strong> aan, zodat Nessie het via internet kan bereiken. Op een opdrachtregelhost voer je <code>t3 up</code> uit en kies je T3 Connect.",
+      "Kopieer het adres van de omgeving: open in T3 Code onder <strong>Settings → Environments</strong> het menu van de omgeving en kies <strong>Copy MCP URL</strong>. Nessie heeft het hostdeel nodig, zonder <code>https://</code> en <code>/mcp</code>.",
+      "Open in Nessie <strong>Dev → Machines</strong> en druk in het onderdeel <strong>T3 Code</strong> op <strong>Connect T3 Code</strong> (T3 Code verbinden). T3 Code opent in <strong>Admin › Apps and connections</strong> (Beheer › Apps en verbindingen). Voer de host in en verbind.",
+      "T3 Code opent een aanmeldpagina die Nessie noemt. Keur die goed met een koppelcode uit <strong>Settings → Sharing & access</strong>, of vanuit een browser die al bij T3 Code is aangemeld. Kies <strong>Supervised</strong> of een modus met meer toegang: met <strong>Read only</strong> kan Nessie geen threads starten.",
+      "Terug in <strong>Dev → Machines</strong> meldt het onderdeel T3 Code dat je T3 Code verbonden is, maar dat Dev het nog niet gebruikt. Druk op <strong>Use for Dev</strong> (Voor Dev gebruiken).",
+      "Kies onder <strong>Runs on</strong> de computer waarop T3 Code draait. De uren, sessielimiet en pauze van die computer gelden dan voor de threads die agents daar starten.",
+      "Kies welke agents het mogen gebruiken: open in <strong>Admin › Apps and connections</strong> je T3 Code en zet de agents aan onder <strong>Agents with access</strong> (Agents met toegang). Het onderdeel T3 Code onder Machines noemt ze daarna."
+    ],
+    "states": "De kolom <strong>Connection</strong> (Verbinding) zegt <strong>Connected</strong>, <strong>Not answering</strong> (Reageert niet; controleer of T3 Code op die machine draait) of <strong>Signed out</strong> (Afgemeld; verbind opnieuw). De aanmelding van Nessie bij T3 Code geldt 30 dagen; verbind daarna opnieuw. Je kunt de toegang van Nessie intrekken in T3 Code onder <strong>Settings → Sharing & access</strong>.",
+    "who": "Alleen jij ziet de projecten van je T3 Code en kunt wijzigen waar het draait. Anderen in het team zien of het verbonden is en welke agents het mogen gebruiken.",
+    "agentPicks": "Meer heeft een agent niet nodig. Hij ziet op welke computers jouw T3 Code draait en welke projecten erin staan, en kiest zelf het project bij elk ticket; je voert daarvoor geen project of adres in."
+  },
+  "apps": {
+    "title": "Dev in de iPhone- en iPad-apps",
+    "intro": "Open in de iPhone- en iPad-apps het tabblad <strong>More</strong> en kies <strong>Dev</strong>. Het opent met het menu (<strong>Work</strong>, <strong>Machines</strong> en <strong>Failing CI</strong>, daarna tickets die op jou wachten en tickets in uitvoering). Op elk scherm kun je omlaag trekken om het opnieuw te lezen.",
+    "items": [
+      "<strong>Work</strong>: wissel tussen <strong>In progress</strong> en <strong>Done</strong> en open een ticket.",
+      "Een ticket: lees de fase, de codesessies en <strong>What happened</strong>, en kies het platform of de machine onder <strong>Where it runs</strong>. Wacht een sessie op jou, druk dan op <strong>Answer in T3 Code</strong>.",
+      "Het logboek van een sessie: lees wat een T3 Code-sessie deed. Om te antwoorden druk je op <strong>Open in T3 Code</strong>.",
+      "<strong>Machines</strong>: lees de <strong>Capacity</strong> van de teammachines, je computers en computers die met je gedeeld zijn, en bekijk de T3 Code-verbindingen.",
+      "Een machine: stel onder <strong>Availability</strong> in wat de machine is, de uren voor codesessies en builds, <strong>Sessions at once</strong> en <strong>Lend to the team</strong>, of druk op <strong>Pause all work</strong> of <strong>Resume work</strong>. Elke keuze wordt direct opgeslagen. De uren gebruiken de tijdzone onder de dagen."
+    ],
+    "pages": "De tabbladen <strong>Monitor</strong> en <strong>Sessions</strong> van een machine, <strong>Live load</strong> bij <strong>Machines</strong>, <strong>Failing CI</strong> en een sessie die Nessie Computer zelf uitvoert openen in de app als dezelfde pagina’s als in de browser. Terug brengt je naar waar je was. Een telefoon die je horizontaal houdt toont heel Dev als pagina’s. De tickets, de machines en wie ze mag wijzigen zijn hetzelfde als in de browser.",
+    "android": "Op Android toont de app Dev als dezelfde pagina’s als de browser."
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "headers": {
+      "word": "Op het scherm",
+      "meaning": "Wat het betekent"
+    },
+    "rows": [
+      {
+        "word": "Waiting to start (Wacht op de start)",
+        "meaning": "Er werkt nog geen sessie aan het ticket. De regel eronder zegt waarom: <strong>Queued</strong> (In de wachtrij), <strong>Waiting for a machine</strong> (Wacht op een machine), <strong>Waiting for someone’s answer</strong> (Wacht op iemands antwoord), of wat de machine belet het aan te nemen, bijvoorbeeld <strong>No free slot on its machine</strong> (Geen vrije plek op de machine)."
+      },
+      {
+        "word": "In progress (In uitvoering)",
+        "meaning": "Een sessie werkt aan het ticket."
+      },
+      {
+        "word": "Needs you (Wacht op jou)",
+        "meaning": "Een sessie wacht op een antwoord dat alleen jij kunt geven: <strong>Needs approval</strong> (Goedkeuring nodig), <strong>Has a question</strong> (Heeft een vraag) of <strong>Asks for a secret</strong> (Vraagt een geheim)."
+      },
+      {
+        "word": "In review (In review)",
+        "meaning": "Een reviewsessie controleert het werk, of het ticket staat op zijn bord in review."
+      },
+      {
+        "word": "Checks before merge (Controles vóór het samenvoegen)",
+        "meaning": "Er staat een pull request open, of <strong>Merged; waiting to be marked done</strong> (Samengevoegd; wacht tot het als klaar wordt gemarkeerd)."
+      },
+      {
+        "word": "Paused (Gepauzeerd)",
+        "meaning": "Al het werk op de machine van het ticket is gepauzeerd."
+      },
+      {
+        "word": "Blocked (Geblokkeerd)",
+        "meaning": "Iets heeft het werk gestopt: <strong>A session failed</strong> (Een sessie is mislukt), <strong>The work failed</strong> (Het werk is mislukt), <strong>Pull request checks fail</strong> (De controles van de pull request falen) of <strong>Merge is on hold</strong> (Samenvoegen staat stil)."
+      },
+      {
+        "word": "Done (Klaar)",
+        "meaning": "De ontwikkeling van het ticket is afgerond, of het ticket is <strong>Cancelled</strong> (Geannuleerd)."
+      },
+      {
+        "word": "No free slot (Geen vrije plek)",
+        "meaning": "De machine draait al zoveel sessies als <strong>Sessions at once</strong> toestaat."
+      },
+      {
+        "word": "Outside its hours (Buiten de uren)",
+        "meaning": "De beschikbare uren van de machine staan nu geen nieuw werk toe. De tijd ernaast zegt wanneer dat verandert."
+      },
+      {
+        "word": "Not lent to the team (Niet aan het team uitgeleend)",
+        "meaning": "Een persoonlijke computer waarvan de eigenaar <strong>Lend to the team</strong> niet heeft aangezet."
+      },
+      {
+        "word": "Wrong platform (Verkeerd platform)",
+        "meaning": "Het ticket heeft een ander platform nodig dan dat van deze machine."
+      },
+      {
+        "word": "All work paused (Al het werk gepauzeerd)",
+        "meaning": "Iemand heeft op de machine op <strong>Pause all work</strong> gedrukt."
+      },
+      {
+        "word": "Paused on the computer (Gepauzeerd op de computer)",
+        "meaning": "De eigenaar heeft Nessie Computer op de machine zelf gepauzeerd."
+      },
+      {
+        "word": "Turned off (Uitgezet)",
+        "meaning": "De computer is uitgezet in Admin › Computers."
+      },
+      {
+        "word": "Offline",
+        "meaning": "De computer slaapt of Nessie Computer draait niet."
+      },
+      {
+        "word": "The agent cannot use it (De agent kan haar niet gebruiken)",
+        "meaning": "De agent heeft deze machine niet gekregen. Zet hem aan op het tabblad <strong>Agents</strong> van de computer in Admin › Computers."
+      },
+      {
+        "word": "Another machine is chosen (Er is een andere machine gekozen)",
+        "meaning": "Het ticket mag volgens <strong>Where it runs</strong> alleen op een andere machine draaien."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "<strong>Elk team staat op zichzelf.</strong> Dev toont alleen de tickets, machines en T3 Code-verbindingen van het gekozen team.",
+      "<strong>Wie het logboek van een sessie ziet.</strong> Wie een ticket mag lezen, mag ook de logboeken lezen van de T3 Code-sessies die eraan werken.",
+      "<strong>Persoonlijke computers blijven privé.</strong> Anderen zien de capaciteit van een persoonlijke computer, maar niet wat erop draait.",
+      "<strong>De limiet is hard.</strong> Agents kunnen op een machine niet meer sessies starten dan <strong>Sessions at once</strong> toestaat, wat ze ook besluiten.",
+      "<strong>Werk verhuist niet vanzelf.</strong> Komt een machine vrij, dan geeft Nessie haar nog niet automatisch het volgende wachtende ticket; de agent start het werk wanneer hij het ticket weer bekijkt.",
+      "<strong>Gebruik en kosten</strong> uit T3 Code toont Nessie niet. Het tegoed dat Nessie Computer uit je codeerapps leest, staat onder <strong>Live load</strong>."
+    ],
+    "more": "Voor het instellen van agents en ticketworkflows, zie <development>Ontwikkeling</development>. Voor de computers zelf, zie <computers>Nessie Computer</computers>."
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "catalogId": "40a48f77-4ad4-4eab-b68e-c081cfc5111e",
+  "slug": "calendly",
+  "kind": "connector",
+  "name": "nessie-calendly",
+  "metadata": {
+    "name": "calendly",
+    "displayName": "Calendly",
+    "description": "List event types, find open slots, book and cancel events, and create scheduling links in Calendly.",
+    "vendor": "Calendly",
+    "websiteUrl": "https://calendly.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developer.calendly.com/docs/mcp/calendly-mcp-server",
+    "categories": [
+      "productivity"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.calendly.com",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Calendly account. Personal access tokens are not accepted.",
+        "scopes": [
+          "mcp:scheduling:read",
+          "mcp:scheduling:write"
+        ]
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Calendly account. Personal access tokens are not accepted.",
+    "aliases": [
+      "calendly",
+      "scheduling",
+      "booking"
+    ]
+  }
+}

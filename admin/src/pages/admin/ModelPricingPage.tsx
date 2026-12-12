@@ -6,28 +6,17 @@ import { Notice } from '../../components/primitives/Notice'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { DataTable, type DataTableColumn } from '../../components/shared/DataTable'
 import { FormError } from '../../components/shared/FormActions'
-import { OwnerGate } from '../../components/shared/OwnerGate'
-import { PageBody, Section } from '../../components/shared/PageBody'
+import { SuperAdminGate, useIsSuperAdmin } from '../../components/shared/SuperAdminGate'
+import { PageBody, PageFooter } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
-import { Row, RowList } from '../../components/shared/RowList'
+import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
-import { useIsOwner } from '../../facades/auth/hooks'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useDeletePricingProfile, usePricingProfiles, useRepricePastUsage, useSyncModelServicePricing } from '../../facades/usage/hooks'
 import type { PricingProfile } from '../../facades/usage/types'
 
 const rate = (value: number | null): string => (value == null ? '—' : `$${value}`)
-
-const describeRates = (
-  profile: PricingProfile,
-  translate: (key: string, options?: Record<string, string>) => string,
-): string =>
-  translate('pricing.rateSummary', {
-    input: rate(profile.inputPerMillion),
-    output: rate(profile.outputPerMillion),
-    cache: rate(profile.cacheReadPerMillion ?? profile.cachedInputPerMillion),
-  })
 
 const modelName = (profile: PricingProfile, everyModel: string) => (
   <span className="break-words font-mono text-xs">
@@ -41,12 +30,12 @@ type DialogState = { open: boolean; replacing: PricingProfile | null; serial: nu
  * Advanced › Model pricing (`/admin/advanced/pricing`): the prices every local
  * estimate is made at. The model service's published prices are the default,
  * so an estimate is never $0.00 for want of a typed rate; an owner's own price
- * wins over the published one for the models it names. Owner-only.
+ * wins over the published one for the models it names. Instance operator only.
  */
 export const ModelPricingPage = () => {
   const { t } = useTranslation('opsBudget')
-  const isOwner = useIsOwner()
-  const profiles = usePricingProfiles(isOwner)
+  const isSuperAdmin = useIsSuperAdmin()
+  const profiles = usePricingProfiles(isSuperAdmin)
   const sync = useSyncModelServicePricing()
   const reprice = useRepricePastUsage()
   const remove = useDeletePricingProfile()
@@ -55,31 +44,9 @@ export const ModelPricingPage = () => {
   const openDialog = (replacing: PricingProfile | null) =>
     setDialog((current) => ({ open: true, replacing, serial: current.serial + 1 }))
 
-  const all = profiles.data ?? []
-  const own = all.filter((profile) => profile.source !== 'provider_default')
-  const published = all
-    .filter((profile) => profile.source === 'provider_default')
-    .sort((left, right) =>
-      left.provider.localeCompare(right.provider) || left.modelPattern.localeCompare(right.modelPattern))
-
-  const actions: PageHeaderAction[] = isOwner
+  const actions: PageHeaderAction[] = isSuperAdmin
     ? [
       { icon: 'plus', id: 'add-price', label: t('pricing.addPrice'), onSelect: () => openDialog(null), primary: true, priority: 100 },
-      {
-        disabled: sync.isPending,
-        id: 'update-published',
-        label: sync.isPending ? t('pricing.updating') : t('pricing.updatePublished'),
-        onSelect: () => sync.mutate(),
-        priority: 80,
-      },
-      {
-        disabled: reprice.isPending,
-        id: 'reprice',
-        label: reprice.isPending ? t('pricing.repricing') : t('pricing.reprice'),
-        onSelect: () => reprice.mutate(),
-        priority: 60,
-        title: t('pricing.repriceTitle'),
-      },
     ]
     : []
 
@@ -90,31 +57,36 @@ export const ModelPricingPage = () => {
       render: (row) => (
         <>
           {modelName(row, t('pricing.everyModel'))}
-          {/* Input and Output are dropped on a phone; their rates move here. */}
-          <span className="mt-0.5 block text-xs text-[color:var(--tx3)] sm:hidden">
+          <span className="mt-1 block text-xs text-[color:var(--tx3)]">
+            {t(row.source === 'provider_default' ? 'pricing.publishedTitle' : 'pricing.ownPrices')}
+          </span>
+          <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">
             {t('pricing.inputOutputRates', { input: rate(row.inputPerMillion), output: rate(row.outputPerMillion) })}
           </span>
+          {([
+            ['cachedInputRate', row.cachedInputPerMillion],
+            ['cachedOutputRate', row.cachedOutputPerMillion],
+            ['cacheReadRate', row.cacheReadPerMillion],
+            ['cacheWriteRate', row.cacheWritePerMillion],
+          ] as const).map(([label, value]) => value == null ? null : (
+            <span className="block text-xs text-[color:var(--tx3)]" key={label}>
+              {t(`pricing.${label}`)}: {rate(value)}
+            </span>
+          ))}
         </>
       ),
-    },
-    { align: 'right', header: t('pricing.inputRate'), key: 'input', render: (row) => rate(row.inputPerMillion), secondary: true, width: '7rem' },
-    { align: 'right', header: t('pricing.outputRate'), key: 'output', render: (row) => rate(row.outputPerMillion), secondary: true, width: '7rem' },
-    {
-      align: 'right',
-      header: t('pricing.cacheReadRate'),
-      key: 'cached',
-      render: (row) => rate(row.cacheReadPerMillion),
-      secondary: true,
-      width: '9rem',
     },
     {
       align: 'right',
       header: '',
       key: 'action',
-      render: (row) => (
+      render: (row) => row.source === 'provider_default' ? (
         <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => openDialog(row)} type="button">
           {t('pricing.setYourOwn')}
         </button>
+      ) : (
+        <button className="admin-button admin-button-secondary admin-button-compact" disabled={remove.isPending}
+          onClick={() => { remove.reset(); setPendingDelete(row) }} type="button">{t('delete')}</button>
       ),
       width: '10rem',
     },
@@ -123,8 +95,19 @@ export const ModelPricingPage = () => {
   return (
     <section className="flex h-full min-h-0 flex-col">
       <ScreenHeader actions={actions} eyebrow={t('pricing.advanced')} title={t('pricing.title')} />
-      <OwnerGate>
+      <SuperAdminGate>
         <PageBody>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <button className="admin-button admin-button-secondary admin-button-compact"
+              disabled={sync.isPending} onClick={() => sync.mutate()} type="button">
+              {sync.isPending ? t('pricing.updating') : t('pricing.updatePublished')}
+            </button>
+            <button className="admin-button admin-button-secondary admin-button-compact"
+              disabled={reprice.isPending} onClick={() => reprice.mutate()} title={t('pricing.repriceTitle')}
+              type="button">
+              {reprice.isPending ? t('pricing.repricing') : t('pricing.reprice')}
+            </button>
+          </div>
           {sync.isSuccess ? (
             <Notice role="status" tone="info">
               {t('pricing.syncSuccess', { count: sync.data.publishedModels, added: sync.data.added, updated: sync.data.updated, ownerPriced: sync.data.ownerPriced, events: sync.data.repricedEvents })}
@@ -146,61 +129,16 @@ export const ModelPricingPage = () => {
                 : null}
           </FormError>
 
-          <QueryState errorLabel={t('pricing.loadFailed')} loadingLabel={t('pricing.loading')} query={profiles}>
-            {() => (
-              <>
-                <Section
-                  description={t('pricing.ownDescription')}
-                  title={t('pricing.ownPrices')}
-                >
-                  {own.length === 0 ? (
-                    <p className="text-sm text-[color:var(--tx3)]">
-                      {t('pricing.noOwnPrices')}
-                    </p>
-                  ) : (
-                    <RowList label={t('pricing.ownPrices')}>
-                      {own.map((profile) => (
-                        <Row
-                          key={profile.profileId}
-                          title={modelName(profile, t('pricing.everyModel'))}
-                          trailing={(
-                            <button
-                              className="admin-button admin-button-secondary admin-button-compact"
-                              disabled={remove.isPending}
-                              onClick={() => setPendingDelete(profile)}
-                              type="button"
-                            >
-                              {t('delete')}
-                            </button>
-                          )}
-                        >
-                          <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">{describeRates(profile, t)}</span>
-                        </Row>
-                      ))}
-                    </RowList>
-                  )}
-                </Section>
-                <Section
-                  description={t('pricing.publishedDescription')}
-                  title={t('pricing.publishedTitle')}
-                >
-                  <DataTable
-                    columns={publishedColumns}
-                    empty={t('pricing.noPublishedPrices')}
-                    expandable={false}
-                    label={t('pricing.publishedPrices')}
-                    layout="fixed"
-                    rowKey={(row) => row.profileId}
-                    rows={published}
-                  />
-                </Section>
-              </>
-            )}
+          <QueryState errorLabel={t('pricing.loadFailed')} loadingLabel={t('pricing.loading')} query={profiles.query}>
+            {() => <DataTable columns={publishedColumns} empty={t('pricing.noPrices')}
+              expandable={false} label={t('pricing.title')} layout="fixed"
+              rowKey={(row) => row.profileId} rows={profiles.items} />}
           </QueryState>
           {remove.isError
             ? <FormError>{formErrorMessage(remove.error, t('pricing.deleteFailed'))}</FormError>
             : null}
         </PageBody>
+        <PageFooter><PaginationFooter {...profiles} /></PageFooter>
 
         <PricingDialog
           onClose={() => setDialog((current) => ({ ...current, open: false }))}
@@ -209,8 +147,10 @@ export const ModelPricingPage = () => {
           serial={dialog.serial}
         />
         <ConfirmDialog
+          cancelLabel={t('pricing.cancel')}
           body={pendingDelete
-            ? t('pricing.deleteBody')
+            ? <>{t('pricing.deleteBody')}<FormError>{remove.isError
+              ? formErrorMessage(remove.error, t('pricing.deleteFailed')) : null}</FormError></>
             : undefined}
           confirmLabel={t('pricing.delete')}
           destructive
@@ -221,15 +161,14 @@ export const ModelPricingPage = () => {
               // Saving the owner's exact price replaced the published one for
               // that model; reading the published prices again now brings it
               // back, rather than whenever unpriced usage next asks for it.
-              onSuccess: () => sync.mutate(),
-              onSettled: () => setPendingDelete(null),
+              onSuccess: () => { setPendingDelete(null); sync.mutate() },
             })
           }}
           open={pendingDelete !== null}
           pending={remove.isPending}
           title={t('pricing.deleteTitle')}
         />
-      </OwnerGate>
+      </SuperAdminGate>
     </section>
   )
 }

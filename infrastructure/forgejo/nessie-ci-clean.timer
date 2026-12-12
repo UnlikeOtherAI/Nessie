@@ -1,0 +1,10 @@
+[Unit]
+Description=Clean up after the Nessie CI on build-1
+
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=10min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

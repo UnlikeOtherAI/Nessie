@@ -7,10 +7,25 @@
 !pnpm-workspace.yaml
 !tsconfig.base.json
 !turbo.json
+!eslint.config.js
 
 !packages
 !packages/push
 !packages/push/**
+!packages/knowledge
+!packages/knowledge/patches
+!packages/knowledge/patches/**
+!packages/wireframes
+!packages/wireframes/patches
+!packages/wireframes/patches/**
+
+!api
+!api/patches
+!api/patches/**
+
+!mobile
+!mobile/patches
+!mobile/patches/**
 
 !gateway
 !gateway/**

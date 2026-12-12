@@ -1,23 +1,21 @@
+import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DEFAULT_PAGE_LIMIT } from '@nessie/schemas'
 
-import {
-  CreateSecretDialog,
-  secretCreationScopes,
-} from '../../components/features/settings/CreateSecretDialog'
+import { CreateSecretDialog } from '../../components/features/settings/CreateSecretDialog'
+import { EditSecretDialog } from '../../components/features/settings/EditSecretDialog'
 import {
   resolveSecretRows,
   secretMatchesTab,
   SecretMetadataTable,
-  type SecretPageScope,
+  type SecretRow,
   type SecretsTab,
 } from '../../components/features/settings/SecretMetadataTable'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
-import { TabBar, type TabBarItem } from '../../components/primitives/TabBar'
-import { useIsOwner } from '../../facades/auth/hooks'
+import { InlineSwitch } from '../../components/shared/InlineSwitch'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useProjects } from '../../facades/projects/hooks'
 import {
@@ -33,16 +31,8 @@ import { SettingsPanel, type SettingsTabHostProps } from '../../components/share
 const SECRETS_TABS = ['active', 'revoked'] as const
 
 type SecretsPanelProps = {
-  /** The screen hosting this panel: Keys, whose scope switch owns the header's strip. */
+  /** The screen hosting this panel, whose own strip takes the header's. */
   host?: SettingsTabHostProps
-  scope: SecretPageScope
-  /**
-   * The team a team-scope panel reads and writes. Named explicitly by the page
-   * that shows the team — Keys at `?scope=team:<id>` — never taken from the
-   * session's current team: a team's keys are that team's, whichever team the
-   * person is working in.
-   */
-  teamId?: string
 }
 
 export type SecretsPageWindow = {
@@ -84,13 +74,19 @@ export const secretsPageWindow = (
 }
 
 /**
- * The single Secrets page, used at personal, team and organisation scope — laid
+ * The one Secrets page, Security › Access keys: every key that reaches the
+ * person — the organisation's, the team's they are working in, their
+ * project's and their own — in one list that says whose each is. It is laid
  * out like the Agents list, which is the admin's reference for a tabbed list:
- * one header carrying the title, the description, the action and the tab strip
- * with its counts; the bare table alone in the scroll area; and the shared
- * `PaginationFooter` pinned under it. The three differ only in which rows they
- * show, which scope "New secret" writes into, and whether a Scope column earns
- * its place.
+ * one header carrying the title, the description, the action and the tab
+ * strip with its counts; the bare table alone in the scroll area; and the
+ * shared `PaginationFooter` pinned under it.
+ *
+ * There is no organisation's copy of the page and no choice of whose keys to
+ * show. "Add a key" asks who the key is for and offers what the viewer's role
+ * may save: their own for anybody, and a project's, the team's or the whole
+ * organisation's for an organisation owner or admin. Another team's keys are
+ * reached by switching team.
  *
  * **Paging is client-side, as it is on Agents.** `GET /api/v1/workflows/secrets` returns
  * every secret the viewer can see in one response and must: precedence is
@@ -98,53 +94,37 @@ export const secretsPageWindow = (
  * which of them is the effective one. The footer still carries the shared
  * contract — Page X of Y, the result range and the 10/25/50/100 picker.
  */
-export const SecretsPanel = ({ host, scope, teamId: namedTeamId }: SecretsPanelProps) => {
+export const SecretsPanel = ({ host }: SecretsPanelProps) => {
   const { t } = useTranslation('settings')
   const { data: secrets = [], isLoading } = useSecrets()
   const { data: projects = [] } = useProjects()
   const { me } = useAuthSession()
   const userId = me?.user.id ?? ''
-  // Keys names its team in the address; the personal page resolves the
-  // cascade that reaches the person, through the team they are working in.
-  const teamId = (scope === 'team' ? namedTeamId : undefined) ?? me?.context.teamId ?? ''
+  // The cascade is resolved through the team the person is working in.
+  const teamId = me?.context.teamId ?? ''
   const projectId = me?.context.projectId ?? ''
   const createSecret = useCreateSecret()
   const revokeSecret = useRevokeSecret()
-  // `status`, not `tab`: the strip narrows the list rather than switching a
-  // section, and a host keeps `tab` (and Keys `scope`) for its own strip.
+  // `status`, not `tab`: "Show revoked" narrows the list rather than switching
+  // a section, and a host keeps `tab` for its own strip.
   const [tab, setTab] = useTabParam('status', SECRETS_TABS, 'active')
   const [createOpen, setCreateOpen] = useState(false)
   const [feedback, setFeedback] = useState<SettingsFeedback | null>(null)
   const [pendingRevoke, setPendingRevoke] = useState<string | null>(null)
+  const [editing, setEditing] = useState<SecretRow | null>(null)
   // Per tab, so switching strips does not land a reader on page 4 of a list
   // that has one page, and returning to a tab keeps the page they left on.
   const [pageByTab, setPageByTab] = useState<Record<SecretsTab, number>>({ active: 0, revoked: 0 })
-  const [pageSize, setPageSize] = useState<number>(DEFAULT_PAGE_LIMIT)
-  const copy = {
-    cascade: t(`secrets.cascade.${scope}`),
-    eyebrow: t(scope === 'personal' ? 'common.user' : scope === 'team' ? 'team.team' : 'organization.organisation'),
-    intro: t(`secrets.intro.${scope}`),
-    title: t('secrets.title'),
-  }
-  const viewerIsOwner = useIsOwner()
-  // Nothing this viewer may write here means no "New secret" at all: the
-  // upper pages are owner doorways, but their addresses still open for anyone.
-  const canCreate = secretCreationScopes(scope, { viewerIsOwner }).length > 0
-  // The level this page writes into. Personal needs none — the API binds a
-  // personal secret to the caller — and a project secret names its own.
-  const pageScopeId = scope === 'team'
-    ? teamId
-    : scope === 'organization'
-      ? me?.context.organizationId ?? ''
-      : ''
+  const [pageSize, setPageSize] = usePageSizePreference('access-keys')
+  const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
 
   const rowsByTab = useMemo(() => {
-    const resolved = resolveSecretRows(secrets, scope, { projectId, teamId, userId })
+    const resolved = resolveSecretRows(secrets, { projectId, teamId, userId })
     return {
       active: resolved.filter((secret) => secretMatchesTab(secret, 'active')),
       revoked: resolved.filter((secret) => secretMatchesTab(secret, 'revoked')),
     }
-  }, [projectId, scope, secrets, teamId, userId])
+  }, [projectId, secrets, teamId, userId])
 
   const tabRows = rowsByTab[tab]
   const { end, page, pageCount, start } = secretsPageWindow(
@@ -165,27 +145,24 @@ export const SecretsPanel = ({ host, scope, teamId: namedTeamId }: SecretsPanelP
     }
   }
 
-  const tabItems: ReadonlyArray<TabBarItem<SecretsTab>> = SECRETS_TABS.map((value) => ({
-    count: rowsByTab[value].length,
-    label: t(`secrets.tabs.${value}`),
-    value,
-  }))
-  const statusStrip = (
-    <TabBar
-      ariaLabel="Key status"
-      idPrefix={`secrets-${scope}`}
-      items={tabItems}
-      onChange={setTab}
-      value={tab}
-    />
+  // Revoked keys are rarely looked at: one switch at the end of the tab row, not a tab of their own.
+  const tabsRow = (
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      {host?.tabs ?? <span />}
+      <InlineSwitch
+        checked={tab === 'revoked'}
+        label={t('secrets.showRevoked')}
+        onChange={(checked) => setTab(checked ? 'revoked' : 'active')}
+      />
+    </div>
   )
 
   return (
     <SettingsPanel
-      actions={canCreate ? [
+      actions={[
         {
           id: 'new-secret',
-          label: 'Add a key',
+          label: t('secrets.addKey'),
           onSelect: () => {
             setFeedback(null)
             setCreateOpen(true)
@@ -193,9 +170,9 @@ export const SecretsPanel = ({ host, scope, teamId: namedTeamId }: SecretsPanelP
           primary: true,
           priority: 100,
         } satisfies PageHeaderAction,
-      ] : []}
-      eyebrow={copy.eyebrow}
-      host={host}
+      ]}
+      eyebrow={t('common.user')}
+      host={{ ...host, tabs: tabsRow, title: host?.title ?? t('secrets.title') }}
       footer={
         // Always visible, as on Agents: an empty or single-page tab keeps its
         // size control, and the table above it does not jump as pages change.
@@ -215,52 +192,55 @@ export const SecretsPanel = ({ host, scope, teamId: namedTeamId }: SecretsPanelP
       }
       subtitle={
         <div className="grid gap-1">
-          <p className="text-sm text-[color:var(--tx2)]">{copy.intro}</p>
+          <p className="text-sm text-[color:var(--tx2)]">{t('secrets.intro')}</p>
           <p className="text-sm text-[color:var(--tx3)]">{t('secrets.metadataNotice')}</p>
-          <p className="text-sm text-[color:var(--tx3)]">{copy.cascade}</p>
+          <p className="text-sm text-[color:var(--tx3)]">{t('secrets.cascade')}</p>
         </div>
       }
-      tabs={statusStrip}
-      title={copy.title}
+      tabs={tabsRow}
+      title={t('secrets.title')}
     >
       <div className="space-y-5">
-        {/* A host's own strip takes the header's tabs slot; the status strip
-            then leads the body instead of stacking a second bar up there. */}
-        {host?.tabs ? statusStrip : null}
         <FeedbackBanner feedback={feedback} />
         {/* The table owns its own frame and is never wrapped in a card
             (docs/standards/design-system.md → no nesting), which is also what
             gives the empty state room to breathe rather than pinning it to a
             card's inner edge. */}
-        <section
-          aria-labelledby={`secrets-${scope}-tab-${tab}`}
-          id={`secrets-${scope}-tabpanel-${tab}`}
-          role="tabpanel"
-        >
+        <section>
           <SecretMetadataTable
             isLoading={isLoading}
+            onEdit={(secret) => {
+              setFeedback(null)
+              setEditing(secret)
+            }}
             onRevoke={(reference) => setPendingRevoke(reference)}
-            pageScope={scope}
             revokingReference={revokeSecret.isPending ? revokeSecret.variables : null}
             rows={pageRows}
             tab={tab}
           />
         </section>
       </div>
-      {canCreate ? (
-        <CreateSecretDialog
-          onClose={() => setCreateOpen(false)}
-          onCreate={(input) => createSecret.mutateAsync(input)}
+      <CreateSecretDialog
+        onClose={() => setCreateOpen(false)}
+        onCreate={(input) => createSecret.mutateAsync(input)}
+        onSaved={() => {
+          setCreateOpen(false)
+          setFeedback({ kind: 'success', message: t('secrets.saved') })
+        }}
+        open={createOpen}
+        pending={createSecret.isPending}
+        projects={projects}
+        scopeIds={{ organization: me?.context.organizationId ?? '', team: teamId }}
+        viewerIsOrganizationAdmin={viewerIsOrganizationAdmin}
+      />
+      {editing ? (
+        <EditSecretDialog
+          onClose={() => setEditing(null)}
           onSaved={() => {
-            setCreateOpen(false)
-            setFeedback({ kind: 'success', message: t('secrets.saved') })
+            setEditing(null)
+            setFeedback({ kind: 'success', message: t('secrets.updated') })
           }}
-          open={createOpen}
-          pageScope={scope}
-          pending={createSecret.isPending}
-          projects={projects}
-          scopeId={pageScopeId}
-          viewerIsOwner={viewerIsOwner}
+          secret={editing}
         />
       ) : null}
       <ConfirmDialog

@@ -1,0 +1,127 @@
+import { routeParams } from '../lib/request-input.js'
+import type { FastifyInstance, FastifyReply } from 'fastify'
+import { AgentDoneTriggerListQuerySchema, AgentDoneTriggerRecordSchema, AgentTriggerActivityRecordSchema,
+  AgentTriggerListQuerySchema, AgentTriggerRecordSchema, PaginationParamsSchema,
+  type AuthorizedActionContext } from '@nessie/schemas'
+import { z } from 'zod'
+import { EmailTriggerSetupError, listAgentTriggers } from '@nessie/team-admin'
+import { admitAgentTriggerRead, AgentTriggerWriteError } from '../services/agent-trigger-writes.js'
+import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { listAgentTriggerActivity, listDoneAgentTriggerRows } from '../services/triggers.js'
+import { listTriggerDeliveryHistory } from '../services/trigger-history.js'
+import { createManagedRunSourceReader } from '../services/managed-run-source.js'
+import { createTriggerReader } from './trigger-readable.js'
+import type { RouteDeps } from './types.js'
+
+/**
+ * The owning history and bounded activity previews share the trigger's reader gate.
+ * An agent's list is read in two parts: everything live at once (`state=live`),
+ * and its done one-off schedules a page at a time, behind the same holder.
+ */
+export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  const reader = createTriggerReader(deps)
+  const readableTrigger = async (actor: AuthorizedActionContext, id: string, reply: FastifyReply) => {
+    try { return await reader(actor, id) }
+    catch (error) {
+      if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
+        sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'Your team access could not be confirmed. Try again.')
+        return null
+      }
+      if (!(error instanceof EmailTriggerSetupError)) throw error
+      sendApiError(reply, error.status, error.code, error.message)
+      return null
+    }
+  }
+  // The same admission the MCP `nessie_agent_triggers_list` tool reads through.
+  const holderForRead = async (actor: AuthorizedActionContext, agentId: string, reply: FastifyReply) => {
+    try {
+      return await admitAgentTriggerRead(deps, actor, agentId)
+    } catch (error) {
+      if (!(error instanceof AgentTriggerWriteError)) throw error
+      sendApiError(reply, error.status, error.code, error.message)
+      return null
+    }
+  }
+  const AgentParams = z.object({ agentId: z.string().uuid() })
+  app.get('/api/v1/workflows/agents/:agentId/managed-run-sources', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const params = parseInput(AgentParams, request.params, reply, 'params')
+    if (!params) return reply
+    reply.header('Cache-Control', 'private, no-store')
+    return createApiResponse(await createManagedRunSourceReader(deps, actor).forAgent(params.agentId))
+  })
+  app.get('/api/v1/workflows/agents/:agentId/triggers', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor) return reply
+    const params = parseInput(AgentParams, request.params, reply, 'params')
+    if (!params) return reply
+    const query = parseInput(AgentTriggerListQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+    const holder = await holderForRead(actor, params.agentId, reply)
+    if (!holder) return reply
+    return createApiResponse(AgentTriggerRecordSchema.array().parse(
+      await listAgentTriggers(deps.prisma, params.agentId, holder, query)))
+  })
+  app.get('/api/v1/workflows/agents/:agentId/triggers/done', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor) return reply
+    const params = parseInput(AgentParams, request.params, reply, 'params')
+    if (!params) return reply
+    const query = parseInput(AgentDoneTriggerListQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+    const holder = await holderForRead(actor, params.agentId, reply)
+    if (!holder) return reply
+    const page = await listDoneAgentTriggerRows(deps.prisma, params.agentId, holder, query)
+    return createApiResponse(AgentDoneTriggerRecordSchema.array().parse(page.data), page.meta)
+  })
+  app.get('/api/v1/workflows/agents/:agentId/triggers/activity', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor) return reply
+    const params = parseInput(AgentParams, request.params, reply, 'params')
+    if (!params) return reply
+    const query = parseInput(AgentTriggerListQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+    const holder = await holderForRead(actor, params.agentId, reply)
+    if (!holder) return reply
+    return createApiResponse(AgentTriggerActivityRecordSchema.array().parse(
+      await listAgentTriggerActivity(deps.prisma, params.agentId, holder, query)))
+  })
+  app.get('/api/v1/workflows/triggers/:triggerId', async (request, reply) => {
+    const actorContext = deps.requireActorContext(request, reply)
+    if (!actorContext) {
+      return reply
+    }
+
+    const { triggerId } = routeParams(request.params, 'triggerId')
+    const readable = await readableTrigger(actorContext, triggerId, reply)
+    if (reply.sent) return reply
+    if (!readable) {
+      sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
+      return reply
+    }
+    if (readable.record.privateManualStart) reply.header('Cache-Control', 'private, no-store')
+    return createApiResponse(AgentTriggerRecordSchema.parse(readable.record))
+  })
+
+  app.get('/api/v1/workflows/triggers/:triggerId/history', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor) return reply
+    const { triggerId } = routeParams(request.params, 'triggerId')
+    const readable = await readableTrigger(actor, triggerId, reply)
+    if (reply.sent) return reply
+    if (!readable) {
+      sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
+      return reply
+    }
+    const query = parseInput(PaginationParamsSchema, request.query, reply, 'query')
+    if (!query) return reply
+    if (readable.record.privateManualStart) reply.header('Cache-Control', 'private, no-store')
+    const page = await listTriggerDeliveryHistory(deps.prisma, readable.scope, query)
+    if (!page) {
+      sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
+      return reply
+    }
+    return createApiResponse(page.data, page.meta)
+  })
+}

@@ -9,7 +9,7 @@ import { claimRunForExecution, RunFencedError, withRunExecutorFence } from '../r
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 databaseTest('two workers claim one sequential item; provider receipts replay and stale commits are fenced', async (t) => {
-  const { prisma, second, create } = await seed(t)
+  const { prisma, second, createAdmitted: create } = await seed(t)
   const set = await create()
   const claims = await Promise.all([prisma, second].map((client) => claimTaskSetItem(client, set.id)))
   const claim = claims[0]
@@ -38,7 +38,7 @@ databaseTest('two workers claim one sequential item; provider receipts replay an
 })
 
 databaseTest('three slots allow three sets, never a fourth; a missing dependency cannot jump the cursor', async (t) => {
-  const { prisma, create } = await seed(t)
+  const { prisma, createAdmitted: create } = await seed(t)
   const capacityKey = randomUUID()
   const sets = await Promise.all(Array.from({ length: 4 }, () => create({ capacityKey, maxParallelRequests: 3 })))
   const outcomes = await Promise.allSettled(sets.map((set) => claimTaskSetItem(prisma, set.id)))
@@ -53,7 +53,7 @@ databaseTest('three slots allow three sets, never a fourth; a missing dependency
 })
 
 databaseTest('a hosted request with a lost outcome blocks recovery; a local durable receipt can recover', async (t) => {
-  const { prisma, create } = await seed(t)
+  const { prisma, createAdmitted: create } = await seed(t)
   const claim = await claimTaskSetItem(prisma, (await create()).id)
   assert.ok(claim && !('blocked' in claim))
   const execution = await claimRunForExecution(prisma, claim.attempt.runId)

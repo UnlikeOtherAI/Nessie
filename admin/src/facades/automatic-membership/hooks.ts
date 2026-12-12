@@ -16,7 +16,8 @@
  * every mutation invalidates and re-reads rather than guessing.
  */
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type { AutomaticMembershipResponse } from '@nessie/schemas'
 
 import { automaticMembershipKeys } from './keys'
@@ -25,8 +26,8 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 
 export type AutomaticMembershipScope = 'organization' | 'team'
 
-const ORG_PATH = '/api/v1/identity/organizations/automatic-membership'
-const TEAM_PATH = '/api/v1/identity/teams/automatic-membership'
+const ORG_PATH = '/api/v1/identity/organization/automatic-membership'
+const TEAM_PATH = '/api/v1/identity/team/automatic-membership'
 
 const basePath = (scope: AutomaticMembershipScope, teamId: string | undefined): string =>
   scope === 'organization' ? ORG_PATH : withTeamTarget(TEAM_PATH, teamId)

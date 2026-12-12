@@ -1,0 +1,163 @@
+{
+  "purpose": {
+    "title": "Waarvoor projecten dienen",
+    "text": [
+      "Een project brengt de borden, tickets, documenten, gesprekken en dashboards voor één stuk werk samen."
+    ]
+  },
+  "where": {
+    "title": "Waar je ze vindt",
+    "items": [
+      "<strong>Projecten</strong> in de hoofdnavigatie toont de projecten van je team. Klap er één uit om bij zijn <strong>Overzicht</strong>, <strong>Borden</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> en <strong>Instellingen</strong> te komen.",
+      "<strong>Alle projecten bekijken</strong> onder de lijst toont projecten in je huidige team, inclusief openbare projecten waarvan je geen lid bent.",
+      "<strong>Nieuw project</strong>, onder de lijst, en <strong>Nieuw aanmaken</strong> → <strong>Project</strong> starten er allebei een.",
+      "Gebruik op een telefoon het uitgevouwen project in <strong>Projecten</strong> om de sectie te kiezen."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "text": [
+      "Je moet bij een team zijn aangemeld. Een project hoort bij het team waarin je werkt, en niets erin wordt aan andere teams getoond.",
+      "Open de uitnodigingsmail, accepteer de uitnodiging en ga door naar Nessie. Meld je aan als daarom wordt gevraagd; Nessie opent het team dat je heeft uitgenodigd."
+    ]
+  },
+  "create": {
+    "title": "Een project aanmaken",
+    "steps": [
+      "Kies in <strong>Projecten</strong> de optie <strong>Nieuw project</strong>.",
+      "Geef het een <strong>Naam</strong>.",
+      "Kies de <strong>Zichtbaarheid</strong>: <strong>Openbaar</strong> of <strong>Beschermd</strong>. Dit kun je later wijzigen.",
+      "Kies <strong>Project aanmaken</strong>."
+    ],
+    "after": [
+      "Het nieuwe project heeft één bord, <strong>Hoofdbord</strong>, met de kolommen Te doen, Bezig, Controleren en Klaar, en de tickettypen Bug, Feature en Epic. Hernoem of wijzig ze naar wens; zie <boards>Borden en tickets</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Het overzicht",
+    "text": [
+      "<strong>Overzicht</strong> is de voorpagina van het project. De tegels openen <strong>Borden</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Kanalen</strong>, <strong>Mensen</strong> en <strong>Instellingen</strong>."
+    ]
+  },
+  "people": {
+    "title": "Personen en zichtbaarheid",
+    "text": [
+      "Leden zijn de mensen die aan het project werken. Elk lid, en elke eigenaar of beheerder van de organisatie, kan het project wijzigen: de instellingen, personen, borden, kolommen en velden."
+    ]
+  },
+  "addPeople": {
+    "title": "Personen toevoegen of verwijderen",
+    "steps": [
+      "Open de <strong>Instellingen</strong> van het project en kies <strong>Personen</strong>. <strong>Leden</strong> bovenaan de meeste projectpagina’s opent dezelfde lijst.",
+      "Zoek onder <strong>Aan dit project toevoegen</strong> de persoon en kies <strong>Toevoegen</strong>.",
+      "Wil je iemand verwijderen, kies dan <strong>Uit project verwijderen</strong> naast zijn naam."
+    ],
+    "after": [
+      "Als het project een team van je aanmeldprovider spiegelt, worden de personen daar beheerd, en de lijst zegt dat."
+    ]
+  },
+  "visibility": {
+    "title": "Openbaar of beschermd",
+    "items": [
+      "<strong>Openbaar</strong> geeft mensen in het huidige team toegang tot het project, afhankelijk van hun machtigingen voor de inhoud.",
+      "<strong>Beveiligd</strong> geeft toegang aan projectleden en eigenaren en beheerders van de organisatie in het huidige team. Ben je geen lid, gebruik dan <strong>Zoeken</strong> om het project op naam te vinden. Het resultaat kan de naam, beschrijving en leden tonen zodat je weet aan wie je het moet vragen."
+    ],
+    "after": [
+      "Wijzig dit onder <strong>Instellingen</strong> → <strong>Algemeen</strong> → <strong>Zichtbaarheid</strong>. De pagina zegt wat de wijziging betekent zodra je hem maakt."
+    ]
+  },
+  "agents": {
+    "title": "Agents in een project",
+    "text": [
+      "Agents zijn geen leden; ze werken in een project via wat je hun geeft. Wijs een ticket toe aan een agent, voeg een agent toe aan een van de kanalen van het project, of laat de Project Manager een bord instellen zodat agents zelfstandig werk oppakken. <boards>Borden en tickets</boards> legt elk uit.",
+      "Codewerk dat agents op je computers doen, staat onder <development>Ontwikkeling</development>. Computers die met het project zijn gedeeld, staan onder <strong>Instellingen</strong> → <strong>Computers</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Docs, gesprekken en dashboards",
+    "items": [
+      "Kies <strong>Docs</strong> onder het project in de zijbalk of vanuit de tegel <strong>Overzicht</strong> om de notities, spreadsheets, bestanden en mappen te bekijken. Zie <documents>Documenten</documents> voor het werken ermee.",
+      "<strong>Kanalen</strong> op het overzicht opent het drukste gesprek van het project. Om er een toe te voegen, ga je in de hoofdnavigatie naar <strong>Kanalen</strong>, open je het menu op de rij van het project en kies je <strong>Kanaal aan project toevoegen</strong>.",
+      "<strong>Dashboards</strong> toont live cijfers van de diensten die het project koppelt. Start er een vanaf een <strong>Leeg dashboard</strong>, of beschrijf wat je wilt met <strong>Dashboard Designer vragen</strong>; zie <dashboards>Dashboards</dashboards>."
+    ]
+  },
+  "general": {
+    "title": "Naam, beschrijving en afbeelding",
+    "text": [
+      "Wijzig onder <strong>Instellingen</strong> → <strong>Algemeen</strong> de <strong>Naam</strong>, <strong>Beschrijving</strong> of <strong>Projectafbeelding</strong> van het project. Kies een emoji of upload een afbeelding. Wijzigingen worden meteen opgeslagen."
+    ]
+  },
+  "shortcut": {
+    "title": "Een snelkoppeling toevoegen",
+    "steps": [
+      "Open de <strong>Instellingen</strong> → <strong>Algemeen</strong> van het project.",
+      "Zet <strong>Toevoegen aan zijbalk/tabbalk</strong> aan."
+    ],
+    "after": [
+      "Het project krijgt een eigen ingang in je zijbalk of telefoontabbalk. Schakel de optie uit om hem te verwijderen of wijzig de volgorde via <strong>Uiterlijk</strong> → <strong>Secties</strong>. Controleer op een telefoon <strong>Meer</strong> als de tabbalk vol is.",
+      "Iedereen die het project kan openen, kan een eigen snelkoppeling instellen. Een gearchiveerd project of een project waartoe je geen toegang meer hebt, verdwijnt uit je navigatie."
+    ]
+  },
+  "archive": {
+    "title": "Een project archiveren",
+    "steps": [
+      "Open in <strong>Projecten</strong> het menu op de rij van het project.",
+      "Kies <strong>Project archiveren</strong>, en bevestig met <strong>Project archiveren</strong>."
+    ],
+    "after": [
+      "Een gearchiveerd project verhuist naar <strong>Gearchiveerde projecten</strong> onderaan de lijst. Alles erin kan nog steeds worden gelezen, maar niemand kan het bewerken of documenten, borden of dashboards toevoegen, en de dashboards behouden de gegevens die ze hadden. Om het terug te zetten, open je daar het menu op de rij en kies je <strong>Herstellen</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Een project verwijderen",
+    "steps": [
+      "Open de <strong>Instellingen</strong> → <strong>Algemeen</strong> van het project.",
+      "Kies onder <strong>Project verwijderen</strong> de optie <strong>Project verwijderen</strong>, en daarna <strong>Verwijderen</strong>."
+    ],
+    "after": [
+      "Verwijderen kan niet ongedaan worden gemaakt. Nessie weigert zolang het project nog documenten bevat of computers heeft die ermee zijn gedeeld, en linkt je naar elk ervan, zodat er niets per ongeluk verloren gaat. Een project dat een team spiegelt, kan niet worden verwijderd. Wil je het alleen uit het zicht hebben, archiveer het dan. Verplaats of verwijder de resterende documenten en probeer het project daarna opnieuw te verwijderen."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "items": [
+      "<strong>Lid</strong>: een persoon die aan het project is toegevoegd. Leden kunnen het wijzigen.",
+      "<strong>Openbaar</strong> en <strong>Beschermd</strong>: wie het project kan openen, zoals hierboven.",
+      "<strong>Met ster</strong>: projecten die je met een ster hebt gemarkeerd, bovenaan je lijst bewaard.",
+      "<strong>Gearchiveerd</strong>: alleen-lezen totdat iemand het herstelt."
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Een project hoort bij één team. Teams in een organisatie zijn gescheiden: een ander team ziet je projecten nooit, ook de beheerders niet.",
+      "Alleen leden, en eigenaars en beheerders van de organisatie, kunnen een project wijzigen. Iedereen anders die het kan openen, kan het lezen en werken aan de tickets die hij krijgt."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Het overzicht van een project: de lijst Projecten links met het project uitgeklapt naar Overzicht, Borden, Docs, Dashboards en Instellingen, en rechts tegels voor Borden, Docs, Dashboards, Kanalen, Personen en Instellingen boven het werk van de persoon en de recente documenten.",
+      "caption": "Het overzicht van een project, met zijn onderdelen in de lijst Projecten."
+    },
+    "create": {
+      "alt": "Het venster Project aanmaken met een veld Naam, een keuze voor Zichtbaarheid op Openbaar en een knop Project aanmaken.",
+      "caption": "Een project aanmaken."
+    },
+    "people": {
+      "alt": "De instellingen Personen van het project: drie leden met hun e-mailadressen en een verwijderknop, en daaronder Aan dit project toevoegen met een knop Toevoegen.",
+      "caption": "Instellingen → Personen."
+    },
+    "archive": {
+      "alt": "Een venster met de titel Launch van het Lente-menu archiveren? dat uitlegt dat alles nog steeds kan worden bekeken maar niemand het kan bewerken, met knoppen Annuleren en Project archiveren.",
+      "caption": "Archiveren houdt alles leesbaar."
+    }
+  },
+  "activity": {
+    "title": "Recent werk en documenten vinden",
+    "items": [
+      "Open <strong>Overzicht</strong> en kijk onder de tegels. <strong>Jouw werk</strong> toont open tickets die aan jou zijn toegewezen. Heb je er geen, dan toont de lijst eerst <strong>Te doen</strong>-tickets als die er zijn en daarna <strong>Open werk</strong>.",
+      "Kies een ticket om het op zijn eigen bord te openen. Gebruik de bordnamen boven de lijst om de rest van het werk te zien. De aantallen <strong>Verlopen</strong>, <strong>Urgent</strong>, <strong>Mislukt</strong> en <strong>Wacht op goedkeuring</strong> markeren werk dat aandacht nodig heeft.",
+      "<strong>Recente documenten</strong> toont de recentst gewijzigde documenten. Kies er een om het te openen, of kies <strong>Docs</strong> om de projectmappen te bekijken."
+    ]
+  }
+}

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { createModelClient } from '../src/model.js'
 import { createConnectorRegistry } from '../src/inference/connectors/registry.js'
+import { mapMessagesToOpenAi } from '../src/inference/connectors/openai-chat-protocol.js'
 import {
   applyReasoningDialect,
   resolveReasoningDialect,
@@ -12,6 +14,12 @@ import type {
   ProviderMessage,
   ProviderStreamEvent,
 } from '../src/inference/types.js'
+import { beforeEach as beforeInferenceTest } from 'node:test'
+import { mockInferenceTransport } from './mock-inference-transport.js'
+
+// Provider requests travel on the inference transport; this file stands its
+// fake provider in for `globalThis.fetch`.
+beforeInferenceTest(mockInferenceTransport)
 
 /**
  * The thinking switch, the output-cap field and the reasoning replay are
@@ -71,6 +79,14 @@ const turnWithReasoning: ProviderMessage[] = [
 
 const assistantOnWire = (body: Record<string, unknown>): Record<string, unknown> =>
   (body.messages as Record<string, unknown>[]).find((m) => m.role === 'assistant')!
+
+test('historical assistant provenance leaves ordinary OpenAI mapping unchanged', () => {
+  const [mapped] = mapMessagesToOpenAi([{ role: 'assistant', content: 'Earlier reply.',
+    historicalContext: 'assistant' }])
+  assert.equal(mapped?.role, 'assistant')
+  assert.equal(mapped?.content, 'Earlier reply.')
+  assert.equal('historicalContext' in mapped!, false)
+})
 
 test('the dialect is resolved from the provider and the Ledger service id only', () => {
   assert.equal(resolveReasoningDialect({ provider: 'deepseek' }), 'deepseek')
@@ -212,4 +228,47 @@ test('`none` switches thinking off in every dialect and never travels as an effo
   const openai = applyReasoningDialect('openai', body)
   assert.equal('reasoning_effort' in openai, false)
   assert.equal('thinking' in openai, false)
+})
+
+
+test('DeepSeek omits automatic and explicit OpenAI cache hints on chat, stream and raw completion', async () => {
+  const config: ModelProviderConfig = {
+    apiKey: 'lk', baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek', provider: 'deepseek', serviceId: 'deepseek',
+  }
+  const client = createModelClient({ ...config, modelName: 'deepseek-v4-flash' })
+  const connector = createConnectorRegistry().getConfigured(config)
+  const messages = [{ role: 'system' as const, content: 'Research companies.' }, { role: 'user' as const, content: 'Start.' }]
+  try {
+    const { bodies } = await withFetch(
+      (body) => {
+        // Simulate strict admission, rather than silently accepting unknown fields.
+        const allowed = new Set(['messages', 'model', 'thinking', 'stream', 'stream_options'])
+        assert.deepEqual(Object.keys(body).filter((key) => !allowed.has(key)), [])
+        return body.stream === true
+          ? sse([{ choices: [{ delta: { content: 'ok' }, finish_reason: 'stop' }] }])
+          : new Response(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: 'ok' } }] }))
+      },
+      async () => {
+        assert.equal(await client.chat(messages), 'ok')
+        const chunks: string[] = []
+        for await (const chunk of client.stream(messages)) chunks.push(chunk)
+        assert.equal(chunks.join(''), 'ok')
+        await connector.invoke({ messages, model: 'deepseek-v4-flash', requestId: 'cache', promptCacheKey: 'explicit' })
+        await connector.fetchCompletion({ messages, model: 'deepseek-v4-flash', prompt_cache_key: 'raw-explicit' })
+      },
+    )
+    assert.equal(bodies.length, 4)
+    assert.deepEqual(bodies[1]?.stream_options, { include_usage: true })
+  } finally {
+    client.close()
+  }
+})
+
+test('OpenAI-shaped providers retain explicit cache hints, while DeepSeek normalization leaves caller data intact', () => {
+  const original = { messages: [], model: 'm', prompt_cache_key: 'keep-for-supported-provider' }
+  for (const dialect of ['openai', 'dashscope'] as const) {
+    assert.equal(applyReasoningDialect(dialect, original).prompt_cache_key, original.prompt_cache_key)
+  }
+  assert.equal('prompt_cache_key' in applyReasoningDialect('deepseek', original), false)
+  assert.equal(original.prompt_cache_key, 'keep-for-supported-provider')
 })

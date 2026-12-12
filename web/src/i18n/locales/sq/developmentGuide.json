@@ -1,0 +1,238 @@
+{
+  "purpose": {
+    "title": "Për çfarë është",
+    "text": "Puna me softuer në Nessie zhvillohet në kompjuterët që lidhni. Një agjent të cilit i jepni rolin CTO mund të organizojë bileta në një tabelë projekti, të marrë punën e caktuar dhe të nisë një asistent kodimi në një kompjuter që mund të përdorë. Hapni një seancë të raportuar nga shfletuesi ose telefoni për të ndjekur punën dhe për t’iu përgjigjur kërkesave që keni leje t’i trajtoni."
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Agjenti CTO:</strong> hapeni nga <strong>Agjentët</strong>, ose flisni me të në një kanal projekti ku është.",
+      "<strong>Rrjedhat e punës për biletat:</strong> hapni tabelën e projektit, pastaj <strong>Konfiguro → Cilësimet e tabelës… → Konfiguro me Menaxherin e projektit</strong>.",
+      "<strong>Biletat në zhvillim:</strong> hapni <strong>Dev</strong> në shiritin kryesor anësor. <strong>Puna</strong> i rendit, dhe faqja e çdo bilete rendit seancat e saj të kodimit. <dev>Dev</dev> e shpjegon.",
+      "<strong>Nisni vetë një seancë kodimi:</strong> hapni <strong>Dev → Makinat</strong>, zgjidhni kompjuterin tuaj dhe shtypni <strong>Seancë e re</strong>. Ky veprim është për personin që lidhi kompjuterin.",
+      "<strong>Kush mund të përdorë një kompjuter:</strong> <strong>Admin › Kompjuterët</strong> → kompjuteri → <strong>Agjentët</strong> dhe <strong>Personat</strong>. Një projekt liston kompjuterat e vet nën <strong>Cilësimet › Kompjuterët</strong>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Instaloni <strong>Nessie Computer</strong> në Mac-un, PC-në ose makinën Linux ku duhet të punojë puna, dhe lidheni me ekipin tuaj. <setup>udhëzuesi i konfigurimit</setup> e shpjegon.",
+      "Instaloni dhe hyni në asistentët e kodimit që doni të përdorin agjentët — Claude Code, Codex ose çdo mjet tjetër me rresht komandash — në atë kompjuter, nën të njëjtën llogari me të cilën punon Nessie Computer. Në macOS dhe Linux, seancat e terminalit kanë nevojë edhe për tmux.",
+      "Në Nessie Computer në atë kompjuter, hapni <strong>Qasja</strong> dhe shtoni dosjen e projektit te <strong>Dosjet</strong>. Claude Code, Codex dhe T3 Code mund të punojnë menjëherë; çdo program tjetër ju pyet së pari në kompjuter.",
+      "Keni një projekt me një tabelë për punën. Çdo anëtar i projektit mund t’i ndryshojë cilësimet e tabelës.",
+      "Kur konfiguroni seancat e programimit, mos përcaktoni numrin e seancave nëse nuk doni ta kufizoni. Konfigurimet e mëparshme ruajnë numrin e miratuar derisa t’i zbatoni sërish. Një radhë programimi nuk ndalet kurrë për shkak të kohëzgjatjes ose kostos së saj."
+    ]
+  },
+  "repositories": {
+    "title": "Përdorni një depo Git",
+    "checkout": "Klononi depon në kompjuterin ku do të ekzekutohet asistenti i kodimit. Në Nessie Computer, hapni <strong>Qasja → Dosjet</strong> dhe shtoni checkout-in ose një dosje që e përmban. Nëse detyra përfshin dërgimin e një dege ose hapjen e një kërkese tërheqjeje, kontrolloni që llogaria e kompjuterit mund të përdorë remote-in Git dhe që llogaria e tij GitHub ka qasjen e kërkuar në depo.",
+    "issues": "Për të sjellë çështjet e GitHub-it në një tabelë Nessie, lidhni depon te <strong>Cilësimet e tabelës… → Burimet e lidhura</strong>. Zgjidhni <strong>Vetëm lexim</strong> për të ndjekur çështjet ose <strong>Lexim dhe shkrim</strong> për të dërguar ndryshime të mbështetura mbrapsht. <boardSources>Lidhni GitHub me një tabelë</boardSources> shpjegon konfigurimin e llogarisë dhe lejet."
+  },
+  "cto": {
+    "title": "Konfiguroni agjentin CTO",
+    "intro": "CTO është një agjent i zakonshëm i Nessie që ju e krijoni dhe e emërtoni; Nessie nuk e instalon një të tillë për ju. Jepini punën me fjalë të thjeshta dhe ai planifikon me ju, shkruan bileta dhe kryen punën e kodimit.",
+    "steps": [
+      "Hapni <strong>Agjentët</strong>, zgjidhni <strong>Agjent i ri</strong> dhe përshkruajeni punën te <strong>Dizajnuesi i agjentëve</strong> — për shembull, “Një CTO që i shndërron planet tona në bileta te tabela e Faqes së internetit dhe i ndërton në Mac-un tonë të ndërtimit.”",
+      "Shtojeni agjentin në kanalin e projektit, që të mund ta lexojë tabelën dhe të flasë me ekipin aty.",
+      "Te faqja e kompjuterit, hapni <strong>Agjentët</strong> dhe aktivizoni CTO-në. Për ta lejuar edhe të vërë në pauzë dhe të vazhdojë gjithë punën në atë kompjuter, ndizni pranë tij <strong>Mund të pauzojë gjithë punën</strong>. Ndryshimet ruhen menjëherë.",
+      "Kërkojini një plan në bisedën e tij ose në kanalin e projektit. Ai mund të krijojë bileta, të shkruajë përshkrimet dhe listat e kontrollit, t’i etiketojë dhe t’i vendosë në kolonën e duhur."
+    ],
+    "operator": "Për ta lejuar CTO-në të konfigurojë edhe projekte, tabela, kolona, etiketa dhe rrjedha pune për biletat për ju, një pronar ose administrator i organizatës mund t’i japë lejen <strong>operator i projektit</strong> — kërkojani Dizajnuesit të agjentëve ose asistentit tuaj personal. Atëherë vepron me të drejtat saktësisht të personit që flet me të, vetëm në një kanal projekti ku është, dhe kurrë sipas orarit të vet ose në punën e biletave. Nuk mund të ndryshojë kush është në një projekt ose kush mund të përdorë një kompjuter."
+  },
+  "tickets": {
+    "title": "Dërgoni bileta te një kompjuter",
+    "intro": "Një rrjedhë pune për biletat i thotë agjentit cilat bileta të punojë, si t’i punojë dhe kur të ndalojë. Menaxheri i projektit e konfiguron me ju.",
+    "steps": [
+      "Hapni tabelën, pastaj <strong>Konfiguro → Cilësimet e tabelës…</strong>, dhe shtypni <strong>Konfiguro me Menaxherin e projektit</strong>.",
+      "Thuajini Menaxherit të projektit çfarë duhet të ndodhë — për shembull, “Kur një biletë i caktohet CTO-së, ndërtoje në një kompjuter, hap një pull request dhe zhvendose biletën te Shqyrtim.” Ai e konfiguron rrjedhën e punës dhe ua lexon përsëri.",
+      "Caktoni një biletë te CTO, ose zhvendoseni në një kolonë nga e merr rrjedha e punës. Puna nis atje dhe që atëherë: kolona shfaq <strong>Rrjedha e punës së agjentit: CTO</strong>, dhe biletë shfaq agjentin, gjendjen e tij dhe kur nisi.",
+      "Ndiqeni biletën te <strong>Dev → Puna</strong>. Faqja e saj rendit çdo seancë kodimi që punon me të dhe ku mund të ekzekutohet."
+    ],
+    "rules": "Puna e re nis vetëm kur një person cakton një biletë ose e zhvendos në një kolonë marrjeje. Biletat që krijon ose zhvendos vetë një agjent nuk nisin punë, kështu që një plan që shkruan CTO pret ju. Zhvendosja e biletës në E kryer — ose në kolonën përfundimtare që emëron rrjedha e punës — e jep fund punës. Mund ta konfiguroni një rrjedhë pune edhe nga faqja e agjentit: <strong>Orari → Shto vetë një aktivizues → Ndryshim biletë</strong>.",
+    "computers": "Për ta ekzekutuar një biletë në një makinë, zgjidheni te <strong>Ku ekzekutohet</strong> në faqen e biletës te Dev, ose kërkoni aty një platformë; <dev>Dev</dev> e shpjegon. Përmendeni checkout-in në biletë ose në bisedën me CTO-në dhe sigurohuni që ajo makinë e ka në dosjet e lejuara. Agjenti nis punën vetëm në një makinë që mund ta marrë tani. Nëse makina e zgjedhur është jashtë linje ose plot, bileta e pret.",
+    "choice": "Agjenti vetë zgjedh agjentin e kodimit: Claude Code ose Codex, nga ata që ofron kompjuteri, sipas asaj që i përshtatet punës. Nëse njëri është i shkyçur, dështon ose bllokohet, kalon te tjetri pa pyetur. Gjithashtu zgjedh modelin dhe përpjekjen e të menduarit nga ato që lejon pronari i kompjuterit. Ky zgjedhje kërkon Nessie Computer më të fundit; versionet e vjetra përdorin modelin e vendosur në kompjuter.",
+    "review": "Sapo hapet pull request-i, agjenti mund të nisë një seancë të dytë për ta rishikuar, de preferuar me agjentin tjetër të kodimit ose me një model tjetër. Gjetjet e vërteta kthehen në seancën e parë. Lidhe depon e GitHub me projektin dhe vendose lidhjen e saktë të tiketës në përshkrimin e pull request-it. Agjenti miraton bashkimin e versionit të shqyrtuar në main. Pasi GitHub konfirmon bashkimin, agjenti vendos kur ta përfundojë kërkesën dhe të njoftojë kërkuesin. Nëse bashkimi është pezulluar ose ka vërejtje të pazgjidhura, kërkesa mbetet në shqyrtim. Përcaktoni shqyrtuesin në AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Për të pezulluar dorëzimin, shtoni komentin “Hold merge” te kërkesa. Pasi aktivizohen për një kërkesë, kontrollet mbeten në fuqi edhe nëse ndryshon AGENTS.md. Për kërkesat e tjera, kërkuesi mund ta heqë pezullimin që ka vendosur duke komentuar “Release merge hold”.",
+    "missing": "Nëse asnjë nga kompjuterët që agjenti mund t’i përdorë nuk është online dhe i konfirmuar nga pronari i tij, ose kompjuteri i biletës nuk ofron seanca kodimi, agjenti shkruan në biletë se çfarë mungon dhe provon përsëri brenda orës."
+  },
+  "dev": {
+    "title": "Gjeni një seancë dhe shihni rezultatet e saj",
+    "intro": "Te <strong>Administrimi → Kompjuterët</strong>, hapni <strong>Seancat e kompjuterëve</strong> për të parë kompjuterët ose zgjidhni një kompjuter dhe hapni skedën <strong>Seancat</strong>. Hapni seancën tuaj ose një të ndarë me ju për të lexuar mesazhet dhe rezultatet e mjeteve të raportuara, ose shihni ekranin drejtpërdrejt për një seancë terminali.",
+    "first": "Te <strong>Dev</strong>, <strong>Puna</strong> rendit biletat që po zhvillojnë agjentët; hapni një për të parë seancat e saj. Seancat e nisura pa biletë janë te <strong>Të gjitha seancat e kodimit</strong> në Puna, dhe seancat e një makine janë te skeda <strong>Seancat e kompjuterit</strong> nën <strong>Makinat</strong>. <dev>Dev</dev> përshkruan çdo faqe.",
+    "grouping": "Në menunë e Dev, <strong>Kanë nevojë për ju</strong> rendit biletat që presin përgjigjen tuaj. Vijojnë seancat e kodimit në kompjuterët tuaj; <strong>Working</strong> rendit seancat që po ekzekutohen ose presin hyrje. Zgjeroni <strong>Settled</strong> për të rihapur një seancë të mëparshme.",
+    "sections": "Përdorni <strong>Të gjitha</strong> për të parë seancat e raportuara sipas burimit ose zgjidhni <strong>Codex</strong> ose <strong>Claude</strong> për ta ngushtuar listën. Përdorni <strong>Ngarko më shumë seanca</strong> nëse shfaqet. Bisedat më të vjetra mund të mungojnë nëse kompjuteri ende nuk i ka raportuar.",
+    "rollout": "Nëse <strong>T3</strong> thotë se historiku nuk është i disponueshëm, Nessie nuk ka historik T3 të autorizuar për t’ju shfaqur atje. Kaloni te <strong>Të gjitha</strong> për të parë seancat e tjera të raportuara.",
+    "transcript": "Hapni një seancë Nessie Computer te <strong>Dev</strong> në ueb ose iPhone. Kompjuterët e përditësuar shfaqin mesazhet, veprimtarinë e mjeteve dhe ndryshimet e skedarëve ndërsa ndodhin. Nessie ruan ngjarjet e raportuara për 30 ditë. Personi që lidhi kompjuterin mund të dërgojë një mesazh vijues ose të ndërpresë radhën. Shikuesit me qasje të ndarë mund të lexojnë. Një seancë T3 Code është vetëm për lexim te Dev; përgjigjuni në T3 Code."
+  },
+  "start": {
+    "title": "Nisni vetë një seancë Codex",
+    "intro": "Mund të nisni një seancë kodimi në një kompjuter që keni lidhur. Asistenti juaj personal dërgon kërkesën e nisjes në atë kompjuter.",
+    "steps": [
+      "Hapni <strong>Dev → Makinat</strong> dhe zgjidhni makinën me checkout-in.",
+      "Shtypni <strong>Seancë e re</strong> në krye të faqes.",
+      "Nëse kompjuteri shfaq modele, zgjidh modelin dhe nivelin e arsyetimit në dritaren e sesionit të ri. Zgjedhjet varen nga llogaria që ka hyrë dhe nga cilësimet e qasjes.",
+      "Zgjidhni një <strong>Dosje</strong> — dosjet që keni shtuar te <strong>Qasja</strong> e Nessie Computer — dhe, nëse puna është më thellë brenda saj, një <strong>Nën-dosje</strong> si <code>apps/web</code>.",
+      "Përshkruani detyrën nën <strong>Çfarë duhet të bëjë Codex?</strong> dhe shtypni <strong>Nis</strong>.",
+      "Dialogu shfaq <strong>Duke nisur Codex në …</strong>, pastaj hap seancën. Dërgoni vazhdime, shtypni <strong>Ndërpre</strong> për të ndaluar një radhë, dhe <strong>Mbyll</strong> për ta përfunduar, si me çdo seancë tjetër."
+    ],
+    "assistant": "Zgjidhni modelin e Asistentit personal te <strong>Cilësimet → Modeli</strong> i tij. Nëse ai model funksionon në një host lokal, kontrolloni që hosti të jetë në linjë. Dialogu i nisjes përdor Codex në kompjuterin e zgjedhur. Nëse nisja kërkon miratim ose Nessie nuk mund të tregojë nëse Codex filloi, zgjidhni <strong>Hap bisedën</strong> dhe kontrolloni përgjigjen e asistentit para se të provoni përsëri.",
+    "before": "Lejoni Asistentin tuaj personal në kompjuter te <strong>Agjentët</strong>. Nëse <strong>Seancë e re</strong> nuk është e disponueshme, ndiqni mesazhin në faqen e kompjuterit. Riktheni në linjë një kompjuter jashtë linje, rifilloni një kompjuter të pezulluar në Nessie Computer ose shtoni një dosje të lejuar nëse mungon. Nëse kërkesa e nisjes nuk arriti te Nessie dhe dialogu ofron <strong>Provo përsëri</strong>, përdoreni për të riprovuar të njëjtën kërkesë. Nëse kompjuteri nuk mund ta hapë dosjen, korrigjoni nëndosjen ose zgjidhni një dosje tjetër dhe niseni seancën përsëri."
+  },
+  "answer": {
+    "title": "Përgjigjuni asaj që pyet një seancë",
+    "intro": "Asistentët e kodimit ndalen dhe pyesin përpara se të ekzekutojnë një komandë, të ndryshojnë skedarë, të përdorin një mjet, të kenë nevojë për një përgjigje ose për një çelës. Çdo pyetje është një kartelë në fund të bisedës së seancës. Nëse pronari i kompjuterit aktivizon ticketQuestions, agjenti i çështjes mund t’u përgjigjet pyetjeve teknike në seancën e vet të programimit. Kërkesat për leje dhe të dhëna sekrete vazhdojnë t’i dërgohen pronarit.",
+    "steps": [
+      "Hapni seancën e shënuar <strong>Kërkon miratim</strong>, <strong>Ka një pyetje</strong> ose <strong>Kërkon një sekret</strong>.",
+      "Lexoni kartelën: komandën e saktë dhe dosjen, skedarët me <strong>Shfaq ndryshimet</strong>, ose pyetjen.",
+      "Shtypni një nga butonat që ofron asistenti. Kartela thotë kur kompjuteri ka pranuar përgjigjen tuaj.",
+      "Për të drejtuar në vend të kësaj, shkruani në fushën e mesazhit dhe shtypni <strong>Dërgo</strong>. Ndërsa një miratim pret, butoni thotë <strong>Refuzo dhe dërgo</strong>: refuzon kërkesën dhe i jep asistentit mesazhin tuaj si udhëzimin e radhës."
+    ],
+    "headers": {
+      "asks": "Kur kërkon të",
+      "answer": "Ju mund"
+    },
+    "rows": [
+      {
+        "asks": "Ekzekutojë një komandë",
+        "answer": "<strong>Miro</strong>, <strong>Mirato për këtë seancë</strong>, <strong>Refuzo</strong> ose <strong>Ndalo radhën</strong>"
+      },
+      {
+        "asks": "Ndryshojë skedarë",
+        "answer": "Kontrolloni me <strong>Shfaq ndryshimet</strong>, pastaj përgjigjuni si për një komandë"
+      },
+      {
+        "asks": "Përdorë një mjet",
+        "answer": "<strong>Lejo</strong>, <strong>Lejo për këtë seancë</strong> ose <strong>Refuzo</strong>"
+      },
+      {
+        "asks": "Përgjigjet pyetjeve",
+        "answer": "Zgjidhni ose shkruani një përgjigje, lëvizni me <strong>Mbrapa</strong> dhe <strong>Përpara</strong>, pastaj <strong>Dërgo</strong>"
+      },
+      {
+        "asks": "Ka një sekret, si një çelës API",
+        "answer": "Ngjiteni në fushën e vet dhe ruajeni. Shkon drejt e te kompjuteri, nuk shfaqet kurrë në bisedë, dhe Nessie nuk e mban"
+      }
+    ],
+    "alerts": "E dini kur jeni diku tjetër: një njoftim me <strong>Hap seancën</strong> ndërsa Nessie është e hapur, dhe një hyrje në zilen tuaj kur një seancë në kompjuterin tuaj pret ju, përfundon radhën, dështon ose mbyllet. <strong>Cilësimet › Njoftimet › Seancat e kodimit</strong> i ndez ose fik njoftimet push në pajisjet tuaja."
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "headers": {
+      "word": "Në ekran",
+      "meaning": "Çfarë do të thotë"
+    },
+    "rows": [
+      {
+        "word": "Ka nevojë për ju",
+        "meaning": "Seanca pret përgjigjen tuaj ose mesazhin tuaj të radhës."
+      },
+      {
+        "word": "Në punë",
+        "meaning": "Duke nisur ose duke punuar. Nuk ka çfarë të bëni."
+      },
+      {
+        "word": "Joaktive",
+        "meaning": "Një bisedë e ruajtur, gjendja e drejtpërdrejtë e së cilës kompjuteri nuk mund ta shohë, shpesh e nisur jashtë Nessie."
+      },
+      {
+        "word": "E përfunduar",
+        "meaning": "E ndërprerë, e dështuar ose e mbyllur."
+      },
+      {
+        "word": "Në pritje të miratimit në Codex",
+        "meaning": "Pyetja i përket dritares së vetë programit në atë kompjuter. Përgjigjuni atje."
+      },
+      {
+        "word": "e nisur jashtë Nessie",
+        "meaning": "Ju ose dikush tjetër e nisi këtë seancë në vetë kompjuterin."
+      },
+      {
+        "word": "Vetëm lexim",
+        "meaning": "Seanca është ndarë me ju. Vetëm personi që e ka lidhur kompjuterin mund të përgjigjet ose të dërgojë të dhëna."
+      },
+      {
+        "word": "Në pauzë në kompjuter",
+        "meaning": "Pronari e ka vënë në pauzë në Nessie Computer. Puna pret deri sa ta rifillojë atje."
+      },
+      {
+        "word": "Fikur",
+        "meaning": "Në pauzë në Nessie. Agjentët nuk mund ta përdorin deri sa dikush ta ndezë sërish."
+      },
+      {
+        "word": "Nuk përgjigjet",
+        "meaning": "Kompjuteri është në gjumë ose Nessie Computer nuk po funksionon. Përgjigjet presin deri sa të rilidhet."
+      }
+    ]
+  },
+  "existing": {
+    "title": "Seancat e Claude Code dhe Codex që janë tashmë në kompjuterin tuaj",
+    "text": "Kur një kompjuter i lidhur raporton një bisedë Claude Code ose Codex që e nisët atje, kërkojeni te <strong>Seancat</strong> e atij kompjuteri. Nessie e shënon <strong>nisur jashtë Nessie</strong>. Mund të shfaqet si joaktive kur kompjuteri nuk mund të tregojë nëse asistenti po punon.",
+    "switch": "Ndërruesi është në kompjuter: në Nessie Computer, <strong>Qasja → Asistentët e kodimit → Lejo agjentët të lexojnë dhe t’u shkruajnë bisedave tuaja të Claude Code dhe Codex</strong>. Fikja e tij i lë bisedat të vazhdojnë.",
+    "send": "Dërgimi për to është eksperimental: <strong>Vendos në radhë për Codex</strong> shton mesazhin tuaj në radhën e Codex, dhe <strong>Dërgo te Claude</strong> arrin te një seancë Claude Code e konfiguruar të marrë mesazhe nga Nessie. Nessie nuk mund të konfirmojë kur lexon njëra ose tjetra. Një kërkesë që pret në një program të tillë përgjigjet në atë program."
+  },
+  "sharing": {
+    "title": "Ndani një kompjuter",
+    "intro": "Një kompjuter fillon vetëm i juaji. Ndajeni nga faqja e tij në <strong>Admin › Kompjuterët</strong>, ose nga menuja <strong>Qasja</strong> pranë tij në listë.",
+    "steps": [
+      "Te <strong>Personat</strong>, ndizni <strong>Të gjithë në</strong> ekipin tuaj, ose zgjidhni <strong>Shto persona</strong> dhe i jepni çdo personi <strong>Mund ta përdorë</strong> ose <strong>Admin</strong>.",
+      "Te <strong>Projektet</strong>, zgjidhni <strong>Shto një projekt</strong> për t’i lejuar anëtarët e tij ta përdorin kompjuterin për punën e atij projekti.",
+      "Te <strong>Agjentët</strong>, aktivizoni çdo agjent që mund ta përdorë."
+    ],
+    "who": "Personat që mund të përdorin një kompjuter mund të nisin çdo agjent të lejuar në të, për punën e tyre. Një <strong>Admin</strong> menaxhon edhe agjentët, ndarjen dhe ciklin e jetës së tij. Ndarja me ekipin ose me një projekt i lejon edhe administratorët e ekipit ta menaxhojnë. Përdorimi i një kompjuteri nuk hap bisedat e askujt tjetër në të.",
+    "drive": "Nëse kreu i seancës ofron <strong>Ndaj</strong>, hapeni, vendosni emailin e shikuesit dhe zgjidhni <strong>Shto shikues</strong>. Shikuesi mund ta hapë seancën nga <strong>Seancat e kompjuterëve</strong> ose nga lidhja e saj. Shikuesit mund të ndjekin daljen dhe kërkesat. Personi që kontrollon seancën dërgon të dhëna dhe u përgjigjet kërkesave."
+  },
+  "pause": {
+    "title": "Vendoseni një kompjuter në pauzë ose fikeni",
+    "headers": {
+      "action": "Veprimi",
+      "where": "Ku",
+      "effect": "Çfarë bën"
+    },
+    "rows": [
+      {
+        "action": "<strong>Pauzo</strong> / <strong>Vazhdo</strong>",
+        "where": "Nessie Computer, në shiritin e menusë ose në zonën e njoftimeve",
+        "effect": "Agjentët nuk nisin asgjë të re në këtë kompjuter. Puna që ka nisur përfundon. Nessie shfaq <strong>Në pauzë në kompjuter</strong>. Mund ta vini në pauzë një ekip ose të gjithë ata."
+      },
+      {
+        "action": "<strong>Pauzo gjithë punën</strong> / <strong>Vazhdo punën</strong>",
+        "where": "Nessie, <strong>Dev → Makinat</strong> → kompjuteri",
+        "effect": "Hapat në ekzekutim ndalen menjëherë dhe asgjë e re nuk nis, për një orë, deri nesër në 08:00 ose derisa dikush ta vazhdojë. Seancat dhe dosjet e tyre ruhen. Nessie shfaq <strong>Gjithë puna në pauzë</strong>. Shihni <dev>Dev</dev>."
+      },
+      {
+        "action": "<strong>Fik për momentin</strong> / <strong>Ndiz</strong>",
+        "where": "Nessie, menuja <strong>Fik ose hiq</strong> e kompjuterit",
+        "effect": "Nessie nuk i dërgon kompjuterit asnjë punë deri sa të ndizet sërish."
+      },
+      {
+        "action": "<strong>Shkëpute</strong> ose <strong>Hiq nga Nessie</strong>",
+        "where": "Nessie, e njëjta menu",
+        "effect": "Mbyll lidhjen përgjithmonë. Lidheni sërish kompjuterin për ta përdorur."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "<strong>Programet punojnë në emrin tuaj.</strong> Një asistent kodimi që nis një agjent ekzekutohet me llogarinë e pronarit të kompjuterit, me skedarët dhe hyrjet e asaj llogarie. Rregullat e programeve në Nessie Computer vendosin cilët programe mund të nisen; nuk kufizojnë atë që bën një program pasi të nisë.",
+      "<strong>Rregullat jetojnë në kompjuter.</strong> Dosjet, programet, faqet e internetit dhe aplikacionet lokale caktohen në Nessie Computer dhe askund tjetër. Nessie vendos cilët persona dhe agjentë të ekipit mund të përdorin kompjuterin.",
+      "<strong>Terminalet shikohen, jo shkruhen.</strong> Një dritare e thjeshtë komandash shfaq ekranin e saj të drejtpërdrejtë në Nessie; askush nuk mund të shkruajë në të nga Nessie.",
+      "<strong>Çdo ekip qëndron vetë.</strong> Një kompjuter i lidhur me një ekip nuk shfaqet kurrë në një tjetër, edhe për të njëjtin person.",
+      "<strong>Shikimi nuk nis asgjë.</strong> Hapni seancën për të kontrolluar statusin. Nëse kompjuteri nuk përgjigjet, prisni të rilidhet para se të dërgoni të dhëna. Përdorni <strong>Mbyll</strong> nëse seanca e ofron dhe dëshironi ta përfundoni."
+    ],
+    "more": "Për ndjekjen e biletave, makinave dhe T3 Code, shihni <dev>Dev</dev>. Si e mban Nessie Computer një makinë të sigurt, shihni <computers>Nessie Computer</computers>. Për instalimin, shihni <setup>Konfiguroni Nessie Computer</setup>. Për pamjen e plotë, lexoni <article>Zhvillimi i softuerit me Nessie</article>."
+  },
+  "figures": {
+    "session": {
+      "alt": "Një seancë kodimi në Zhvillimi: lista e seancave në të majtë, dhe në të djathtë Claude Code që kërkon të ekzekutojë testet e projektit, me Miro, Mirato për këtë seancë, Refuzo dhe Ndalo radhën.",
+      "caption": "Një seancë që pret miratim. Kartela shfaq komandën e saktë dhe dosjen ku ekzekutohet."
+    },
+    "phone": {
+      "alt": "E njëjta kartelë miratimi në telefon, me komandën dhe katër butonat.",
+      "caption": "E njëjta përgjigje nga një telefon."
+    },
+    "people": {
+      "alt": "Skeda Personat e një kompjuteri në Nessie: një ndërrues për gjithë ekipin, pronari dhe një person me Mund ta përdorë, dhe një projekt.",
+      "caption": "Personat vendos kush mund ta përdorë kompjuterin; Agjentët vendos cilët agjentë."
+    }
+  }
+}

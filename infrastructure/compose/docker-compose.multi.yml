@@ -67,7 +67,7 @@ services:
       dockerfile: infrastructure/docker/Dockerfile.app
     image: ${NESSIE_APP_IMAGE:-nessie-app:latest}
     command: >
-      pnpm --filter @nessie/api exec prisma migrate deploy --schema prisma/schema.prisma
+      pnpm --filter @nessie/api prisma:migrate:deploy
     environment:
       DATABASE_URL: postgresql://nessie:nessie@postgres:5432/nessie?schema=public
     depends_on:
@@ -88,6 +88,7 @@ services:
       NESSIE_API_HOST: 0.0.0.0
       NESSIE_API_PORT: "5554"
       NESSIE_API_TRUSTED_PROXY_HOPS: "1"
+      NESSIE_API_TRUSTED_PROXY_PEERS: dns:proxy
       NESSIE_AUTH_SECRET: ${NESSIE_MULTI_AUTH_SECRET:-nessie-multi-instance-development-secret}
       NESSIE_MODE: ${NESSIE_MULTI_MODE:-local}
       NESSIE_MODEL_API_KEY: ${NESSIE_MODEL_API_KEY:-nessie-multi-instance}
@@ -100,13 +101,17 @@ services:
       NESSIE_STORAGE_BUCKET: nessie
       NESSIE_STORAGE_ACCESS_KEY_ID: nessie
       NESSIE_STORAGE_SECRET_ACCESS_KEY: nessie-multi-instance
+      # The standalone workers hold one internal channel to every API replica
+      # for local-model reply frames; `api` is the alias both replicas carry.
+      NESSIE_API_INTERNAL_ORIGINS: http://api:5554
+      NESSIE_INTERNAL_SERVICE_SECRET: ${NESSIE_MULTI_INTERNAL_SECRET:-nessie-multi-instance-internal-channel-secret}
     depends_on:
       migrate:
         condition: service_completed_successfully
       minio:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5554/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5554/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 10s
       timeout: 5s
       retries: 10

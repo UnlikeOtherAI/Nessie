@@ -1,3 +1,4 @@
+import { testBrowserBilling, testBrowserPayer } from './browser-funding-fixture.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -58,8 +59,8 @@ test('a viewport becomes browserSettings.viewport; without one the key is absent
 const CONNECTION = {
   connectionId: 'conn-1',
   id: 'conn-1',
-  scope: 'organization',
-  projectId: null,
+  scope: 'platform',
+  projectId: '00000000-0000-4000-8000-000000000001',
   apiKeyRef: 'ref-1',
   userId: null,
 }
@@ -77,14 +78,22 @@ const fakePrisma = (): PrismaClient => {
     $executeRaw: async () => 0,
     $queryRaw: async () => [CONNECTION],
     agentBrowser: { count: async () => 1 },
+    cloudBrowser: {
+      count: async () => 0,
+      create: async () => ({ id: 'browser-row-1' }),
+      findFirst: async () => null,
+      updateMany: async () => ({ count: 1 }),
+    },
     cloudBrowserSession: {
       count: async () => 0,
       create: async () => ({ id: 'session-row-1' }),
+      updateMany: async () => ({ count: 1 }),
     },
   }
   return {
     $transaction: async (fn: (client: typeof tx) => Promise<string>) => fn(tx),
     agentBrowser: { update: async () => ({}) },
+    cloudBrowser: tx.cloudBrowser,
     cloudBrowserConnection: {
       findFirst: async () => CONNECTION,
       findMany: async () => [CONNECTION],
@@ -101,6 +110,7 @@ const openWith = async (
 ): Promise<void> => {
   const deps: CloudBrowserDeps = {
     prisma: fakePrisma(),
+    billing: testBrowserBilling,
     resolveSecret: async () => 'bb-key',
     clientFactory: (credentials) =>
       createBrowserbaseClient(credentials, { fetchImpl: collectingFetch(bodies) }),
@@ -112,7 +122,8 @@ const openWith = async (
     agentId: 'agent-1',
     encryptionSecret: 'test-secret',
     originGate: { authenticatedOrigins: [], touchedAuthenticated: false, currentUrl: null },
-    teamId: null,
+    teamId: 'team-1',
+    billingPayer: testBrowserPayer('user-1', 'org-1', 'team-1'),
     requestedByUserId: 'user-1',
     ...(agentBrowser ? { agentBrowser } : {}),
   })
@@ -146,24 +157,35 @@ test('a throwaway session opens at the same laptop window a fresh browser gets',
 /**
  * Measured against the real service on 2026-09-06: a resumed session ended two
  * seconds after it started, at exactly the moment the restore closed its CDP
- * socket. Browserbase stops a session when its last connection drops, so the
- * panel then polled a session that was already gone and showed "the browser is
- * starting up" forever — and it only ever *appeared* to work when the live
- * view's iframe won the race to reconnect.
+ * socket — Browserbase stops a `keepAlive=false` session when its opener's
+ * connection drops, and on 2026-10-02 it did so even with another connection
+ * still attached. So a person's browser, and every browser on a saved login —
+ * which other owners share and which must outlive whoever opened it — asks to
+ * be kept alive, and ends only through Nessie's release or the reaper.
  *
- * A run is safe without this because the worker holds the socket from open to
- * close, and asking for it there would keep a stray browser billing after a
- * crash; the difference between the two lifetimes is the whole point.
+ * A run's private browser is safe without this, because its worker holds the
+ * socket from open to close, and asking for it there would keep a stray
+ * browser billing after a crash.
  */
-test('a session a person opened is kept alive; a run’s session is not', async () => {
+test('a person’s browser and every saved-login browser are kept alive; a run’s private one is not', async () => {
   const personBodies: Array<Record<string, unknown>> = []
   await openWith(personBodies, undefined, null)
   assert.equal(personBodies[0].keepAlive, true)
+
+  const sharedBodies: Array<Record<string, unknown>> = []
+  await openWith(sharedBodies, {
+    id: 'browser-1',
+    connectionId: 'conn-1',
+    browserbaseContextId: 'ctx-1',
+    hasLogins: false,
+    viewport: { ...DEFAULT_BROWSER_VIEWPORT },
+  }, 'run-1')
+  assert.equal(sharedBodies[0].keepAlive, true)
 
   const runBodies: Array<Record<string, unknown>> = []
   await openWith(runBodies, undefined, 'run-1')
   assert.ok(
     !Object.hasOwn(runBodies[0], 'keepAlive'),
-    `a run's session must not ask to outlive its worker, got ${JSON.stringify(runBodies[0].keepAlive)}`,
+    `a run's private session must not ask to outlive its worker, got ${JSON.stringify(runBodies[0].keepAlive)}`,
   )
 })

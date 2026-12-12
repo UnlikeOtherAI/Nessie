@@ -1,0 +1,325 @@
+{
+  "intro": "Sign in to your team, accept an invitation or switch to another team you can access. Open People to see who is in the current team and, if you manage it, give or remove access.",
+  "figures": {
+    "calendar": {
+      "alt": "The Calendar page with one row per person: busy blocks, hatched time away and outside working hours, three rows that say why no calendar is shown, and a green free block in the first row.",
+      "caption": "Free for all shows when everyone whose calendar can be checked is working and free."
+    },
+    "nessieCalendars": {
+      "alt": "The Calendar page with a team calendar as a row above the people, holding one event, and the same event on the row of a person it names.",
+      "caption": "A team calendar is a row above the people. Its events take time from the people they name."
+    }
+  },
+  "sections": {
+    "signIn": {
+      "title": "Sign in to your team",
+      "steps": [
+        "Open the team address your organisation gave you. If you were invited by email, start with the link in that email.",
+        "Press <strong>Get in</strong> when offered and follow the sign-in steps. If your organisation provides a separate sign-in option, use that option.",
+        "If you are asked to choose a team, select the one you want to open. If your device offers <strong>Continue in browser</strong>, finish signing in there."
+      ],
+      "after": [
+        "If you cannot open the team, check that you used the account your organisation expects. If you still cannot get in, ask the team administrator to check your access."
+      ]
+    },
+    "switchTeams": {
+      "title": "Switch teams or accounts",
+      "steps": [
+        "Open the current team’s name or picture to open <strong>Teams</strong>.",
+        "Select the team you want. The chooser can include teams from other accounts already signed in on this device.",
+        "To sign in with another account, open your account menu and choose <strong>Add another account</strong>."
+      ],
+      "after": [
+        "If Nessie asks for further verification when you switch, sign in again for that team. After switching, check the team name before opening People or sharing work."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Accept an invitation",
+      "steps": [
+        "Open the invitation email and follow its link. Sign in with the email address that received it.",
+        "If you are already signed in with that account, you can also open <strong>Teams</strong> → <strong>Invitations</strong> and press <strong>Accept</strong> beside the team.",
+        "Check the team name when Nessie opens it."
+      ],
+      "after": [
+        "If an invitation is no longer valid, ask the person who invited you to check <strong>Pending invitations</strong> or send a fresh invitation."
+      ]
+    },
+    "where": {
+      "title": "Where to find it",
+      "items": [
+        "<strong>Admin</strong> in the left rail → <strong>People</strong>.",
+        "<strong>Admin</strong> → <strong>Overview</strong>: when invitations are waiting, their row opens People on <strong>Pending invitations</strong>."
+      ],
+      "after": [
+        "The page always shows the team you are working in. To see another team’s people, switch to that team with the team switcher and open People again."
+      ]
+    },
+    "team": {
+      "title": "See who is in your team",
+      "text": [
+        "<strong>Members</strong> lists everyone in the team with their email address and their role in the team."
+      ],
+      "steps": [
+        "Press a person to open them.",
+        "Choose a <strong>Role</strong> to save it immediately, or press <strong>Remove from team</strong> and confirm. Removal applies to this team only."
+      ],
+      "after": [
+        "You get these controls only when you are allowed to change the team’s members."
+      ]
+    },
+    "invite": {
+      "title": "Invite someone",
+      "steps": [
+        "Press <strong>Invite people</strong>.",
+        "Choose <strong>From your organisation</strong> and search for a name, or choose <strong>Invite by email</strong> and enter the address.",
+        "Select an existing member to add them to this team, or press <strong>Send invitation</strong> to email a new person a link to join."
+      ],
+      "after": [
+        "Open the team switcher to accept or decline an invitation sent to you.",
+        "Open the invitation under <strong>Pending invitations</strong> to check its team and expiry date when shown. If you manage that invitation, press <strong>Resend</strong> or <strong>Cancel invitation</strong>.",
+        "If Nessie asks for payment or says no seats are available, see <billing>Seats and invitations</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Give people automatic team access",
+      "text": [
+        "If <strong>Automatic team access after sign-in</strong> appears under <strong>Admin</strong> → <strong>People</strong>, you can use a verified company email domain to add people to teams when they sign in."
+      ],
+      "steps": [
+        "As an organisation administrator, press <strong>Add a domain</strong> and enter a domain your organisation controls.",
+        "Add the TXT record Nessie gives you to your DNS. Press <strong>Check DNS now</strong>, then check again at least ten minutes later.",
+        "Choose <strong>Teams to add people to</strong>. Turn on <strong>Add people from [domain] automatically</strong> and confirm with <strong>Turn on and add people</strong>."
+      ],
+      "after": [
+        "People join as members of the chosen teams. Existing members who match are added in the background when you turn it on. Pausing the rule stops new people being added. People who already joined keep their access."
+      ]
+    },
+    "organisation": {
+      "title": "Manage everyone in the organisation",
+      "text": [
+        "Organisation owners and admins get one more tab, <strong>Everyone in the organisation</strong>. It lists every person with their organisation role and the teams they are in."
+      ],
+      "steps": [
+        "Open <strong>Everyone in the organisation</strong> and press a person.",
+        "Change their <strong>Organisation role</strong>, or choose from the teams you manage under <strong>Team access</strong>. Each change saves as you make it.",
+        "Press <strong>Deactivate in organisation</strong> to pause their access to every team. You can reactivate them later."
+      ],
+      "after": [
+        "For owners and admins, <strong>Pending invitations</strong> lists the invitations of every team in the organisation, each with its team’s name."
+      ]
+    },
+    "accessLevels": {
+      "title": "Choose the right access level",
+      "text": [
+        "In Admin → People, open Team section defaults to choose the sections members can use. Open a member to allow or deny a section for that person. Team default follows later changes and applies to new members. Docs and Channels are always available. Finance keeps its separate permissions.",
+        "Use <strong>Role</strong> on <strong>Members</strong> to change access in this team. Use <strong>Organisation role</strong> on <strong>Everyone in the organisation</strong> for organisation-wide responsibilities. The available roles and actions depend on your permissions."
+      ],
+      "items": [
+        "<strong>Owner</strong> and <strong>Admin</strong> are management roles. Organisation owners and admins can administer the organisation and, for hosted billing, manage its payments. A team management role applies to that team.",
+        "<strong>Member</strong> is the ordinary role for someone working in the team. <strong>Viewer</strong>, where offered, grants more limited access.",
+        "<strong>Organisation-wide</strong> teams include everyone in the organisation, including future members. Their owners and admins come from the organisation, so People has no separate membership list for that team."
+      ],
+      "after": [
+        "Switch to the team the work belongs to before opening it. Within that team, what someone can open still depends on their access to the project, conversation or other item."
+      ]
+    },
+    "inactive": {
+      "title": "Show inactive people",
+      "text": [
+        "People whose access is paused are left out of the lists. To see them, turn on <strong>Show inactive</strong> at the end of the tab row, on <strong>Members</strong> or <strong>Everyone in the organisation</strong>. The list then shows the deactivated people in place of the active ones.",
+        "To give someone their access back, an owner or admin turns the switch on, opens the person on <strong>Everyone in the organisation</strong> and presses <strong>Reactivate in organisation</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "See who is free and schedule a meeting",
+      "text": [
+        "<strong>Calendar</strong> shows your team's time on one page: a row for each person, with the hours of the day across. A coloured block is time that person is busy. Hatched time is time they are away or not working. A green block in the first row, <strong>Free for all</strong>, is time when everyone on screen is working and free.",
+        "Each person chooses what the team sees of their calendar: <strong>Titles, places and guests</strong>, <strong>Titles and places</strong>, <strong>Only busy</strong> or <strong>Nothing</strong>. Nobody can change that choice for someone else, an owner or admin included. Working hours and time off always show."
+      ],
+      "steps": [
+        "Open <strong>Clients</strong> and press <strong>Overview</strong> under <strong>Calendars</strong>. Under <strong>Your calendar</strong>, press <strong>Connect Google Calendar</strong> or <strong>Connect Outlook</strong> so your own time shows too. Your account is then listed under <strong>Calendars</strong>: press it to open your own week.",
+        "Choose <strong>Day</strong> or <strong>Week</strong>. Press <strong>Everyone</strong> to pick the people to show, or press a name to see that person's week.",
+        "Check <strong>Your working hours</strong>. They start as Monday to Friday, 09:00 to 17:00: change the times, or untick a day you do not work. Add holidays under <strong>Time off</strong>. Working hours are in your time zone.",
+        "Choose how long the meeting is, <strong>30 min</strong>, <strong>1 h</strong> or <strong>2 h</strong>, then press a green block in <strong>Free for all</strong> or press <strong>Schedule a meeting</strong>.",
+        "Give the meeting a title, check the guests and press <strong>Create and invite</strong>. The meeting goes on your own calendar, and your calendar sends the invitations."
+      ],
+      "after": [
+        "A row that says <strong>No calendar connected</strong>, <strong>Calendar can't be read right now</strong> or <strong>Shows the team nothing of their calendar</strong> is never counted as free. You can still invite that person.",
+        "Agents see the team's calendar only as far as each person shows it, and only for the person they are working for. An agent asks before it sends invitations."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Keep a calendar in Nessie",
+      "text": [
+        "Some things are on nobody’s Google or Outlook calendar: company holidays, an on-call rota, a meeting room, a launch. Keep them on a calendar in Nessie. A <strong>Team calendar</strong> is for everyone in the team, and a <strong>Project calendar</strong> is for the people of one project.",
+        "An event takes time only from the people it names. Tick <strong>Everyone in the team</strong> for a company holiday, or tick nobody for a date that is only a reminder. Nothing is sent to anybody."
+      ],
+      "steps": [
+        "On <strong>Calendar</strong>, scroll to <strong>Calendars kept in Nessie</strong>. Type a name under <strong>New calendar</strong>, choose <strong>The whole team</strong> or a project, and press <strong>Create calendar</strong>.",
+        "The calendar appears as a row above the people. Press the plus beside its name to add an event. It is also listed under <strong>Calendars</strong> in the menu: press it there to see that calendar alone.",
+        "Give the event a title and a time, tick the people it takes time from, and press <strong>Save event</strong>. Tick <strong>They are away for it, such as a holiday</strong> to show those people as away.",
+        "Press an event to change or remove it. Beside a calendar’s name, <strong>Rename</strong> gives it a new name and <strong>Remove</strong> removes it with its events."
+      ],
+      "after": [
+        "No Google or Outlook calendar? Press <strong>Keep your calendar in Nessie</strong>. Your team then sees when you are busy, as far as you choose, and you count in <strong>Free for all</strong>."
+      ]
+    },
+    "supervised": {
+      "title": "Supervised members",
+      "text": [
+        "A team’s admins can mark an ordinary member as supervised. The team’s admins can then read that member’s conversations with agents, word for word, without taking part. The member is told: each of those conversations shows <strong>Admins of this team can read this conversation.</strong>",
+        "Only conversations with an agent in them can be read: the member’s own conversations with agents, and groups an agent is in. Conversations between people only stay private. In a group that gained an agent later, only what was said after the agent joined can be read. Conversations with their own Personal Assistant are not included."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Mark a member supervised",
+      "steps": [
+        "On <strong>Members</strong>, press the person.",
+        "Under <strong>Supervision</strong>, turn on <strong>Supervised</strong>.",
+        "Choose their <strong>Age</strong> if you want to. Agents use it to pitch their answers."
+      ],
+      "after": [
+        "On a Nessie your organisation hosts without a sign-in service, choose <strong>Supervision</strong> from the menu on the person’s row instead.",
+        "Only the team’s admins can do this, and never for themselves. Owners and admins cannot be supervised."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Invite someone as a supervised member",
+      "steps": [
+        "Press <strong>Invite people</strong> and choose <strong>Invite by email</strong>.",
+        "Enter the address, tick <strong>Invite as a supervised member</strong> and choose their age if you want to.",
+        "Press <strong>Send invitation</strong>."
+      ],
+      "after": [
+        "They are supervised from the moment they join. If Nessie cannot send that person an invitation, for example because they can already join without one, add them first and then mark them supervised."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Read their conversations",
+      "steps": [
+        "On <strong>Members</strong>, press the person, then <strong>Read conversations</strong>.",
+        "Choose a conversation under <strong>Conversations with agents</strong>."
+      ],
+      "after": [
+        "You only read. You cannot write or answer anything there, and you never appear in the conversation. <strong>What agents remembered</strong> lists what agents learned in these conversations.",
+        "<strong>Not checked</strong> on a conversation means Nessie could not check its latest replies for anything you should know. Read it yourself.",
+        "The member’s newest messages appear once Nessie has checked the agent’s reply, or after two minutes when no agent answers."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "What a supervised member cannot do",
+      "items": [
+        "Add, remove or change agents.",
+        "Connect an app or an account.",
+        "Invite or remove people.",
+        "Answer an approval, or press a card button that acts for them, such as <strong>Send</strong> on an email draft.",
+        "Change supervision, guidance or hours.",
+        "Show or copy the value of an access key."
+      ],
+      "after": [
+        "Agents working for a supervised member cannot use email, calls, social media, Clients, newsletters, a browser or connected apps, and cannot design agents. They can still read the member’s own calendar and the team’s week."
+      ]
+    },
+    "memberRules": {
+      "title": "Guidance, hours and agents for one member",
+      "text": [
+        "In the same window, below <strong>Supervision</strong>, a team’s admins shape how agents work for one member. Guidance and hours are for any ordinary member. Choosing their agents is for supervised members."
+      ]
+    },
+    "guidance": {
+      "title": "Guidance",
+      "text": [
+        "Guidance is instructions in your own words that agents follow when they work for this member, such as “Give hints, not answers.” A line is for every agent or for one."
+      ],
+      "steps": [
+        "Under <strong>Guidance</strong>, write the line.",
+        "Under <strong>For</strong>, choose <strong>Every agent</strong> or one agent.",
+        "Press <strong>Add</strong>."
+      ],
+      "after": [
+        "<strong>For every supervised member</strong> holds lines that apply to all the team’s supervised members at once.",
+        "The member can see that there is guidance, but not what it says. A change applies from the next answer an agent starts. You can also ask your Personal Assistant to add a line for a member."
+      ]
+    },
+    "hours": {
+      "title": "Hours",
+      "steps": [
+        "Under <strong>Hours</strong>, turn on <strong>Only answer at set times</strong>.",
+        "Choose the <strong>Days</strong>, the times <strong>From</strong> and <strong>Until</strong>, and the <strong>Time zone</strong>."
+      ],
+      "after": [
+        "Outside those times the member’s agents do not answer, and nothing is charged. When the member writes, the agent replies once to say when it is back. Hours that end before they start run past midnight."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agents they may use",
+      "text": [
+        "For a supervised member, <strong>Agents they may use</strong> lists the team’s agents. Tick the ones they may talk to. With none ticked, they can use every agent. Their own Personal Assistant is always available.",
+        "An agent that is not ticked is not offered to them and does not answer them, in a group conversation either."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Alerts about a supervised member",
+      "text": [
+        "After each reply to a supervised member, Nessie judges whether the conversation has turned to something the team’s admins should know. If it has, each admin gets an entry in their bell: <strong>Something to know about</strong> the member, with one line saying why. It opens the conversation. The member is never alerted. Alerts come only from conversations the admins can read."
+      ],
+      "steps": [
+        "Open your account menu → <strong>Your settings</strong> → <strong>Notifications</strong>.",
+        "Under <strong>Supervised members</strong>, choose the kinds of alert you want."
+      ],
+      "items": [
+        "<strong>Safety</strong> — someone may be in danger, hurt or treated badly, or is asked for what should not be asked of them. Always on.",
+        "<strong>Distress</strong> — they are deeply unhappy or frightened, and it is not passing.",
+        "<strong>Your guidance</strong> — something the guidance you wrote says should come to you.",
+        "<strong>Getting round a rule</strong> — they keep trying to get round a rule after being told it stands."
+      ],
+      "after": [
+        "Until you choose, you get Safety, Distress and Your guidance. The link <strong>Choose which alerts you get.</strong> beside a member’s conversations opens the same settings. Muted notifications and quiet hours silence your devices, never the entry in your bell."
+      ]
+    },
+    "safeguarding": {
+      "title": "When a supervised member says an admin may be harming them",
+      "text": [
+        "Sometimes the person a supervised member says is harming them is one of the team’s admins. Telling the admins could then put the member at risk. When Nessie judges that an admin may be the source of harm:"
+      ],
+      "items": [
+        "Nobody in the team is alerted or told anything.",
+        "The conversation is withheld from the team’s admins: it is no longer there when they read the member’s conversations.",
+        "The conversation goes to a safeguarding reviewer at Nessie, from outside your organisation."
+      ],
+      "after": [
+        "The member’s own conversation does not change. No admin can switch this off.",
+        "Nessie is not an emergency service. If someone is in danger now, call the local emergency number."
+      ]
+    },
+    "words": {
+      "title": "What the words mean",
+      "items": [
+        "<strong>Members</strong> — the people in the team you are working in.",
+        "<strong>Pending invitations</strong> — invitations nobody has accepted yet.",
+        "<strong>Everyone in the organisation</strong> — every person in every team. Owners and admins only.",
+        "<strong>Show inactive</strong> — lists the deactivated people in place of the active ones.",
+        "<strong>Deactivated</strong> — the person cannot use any team in the organisation until they are reactivated.",
+        "<strong>Owner</strong>, <strong>Admin</strong>, <strong>Member</strong>, <strong>Viewer</strong> — a person’s role, in the team or in the organisation.",
+        "<strong>Supervised</strong> — the team’s admins can read this member’s conversations with agents, and the member is told. Conversations with their own Personal Assistant are not included.",
+        "<strong>Not checked</strong> — Nessie could not check a conversation’s latest replies for anything an admin should know."
+      ]
+    },
+    "good": {
+      "title": "Good to know",
+      "items": [
+        "Teams are separate. People shows one team at a time, and only owners and admins see the whole organisation.",
+        "Removing someone from a team does not remove them from the organisation.",
+        "The organisation’s owner cannot be deactivated.",
+        "Supervision belongs to one team. A member supervised in your team is not supervised in the organisation’s other teams.",
+        "If a supervised member becomes an owner or admin, nobody can read their conversations any more."
+      ]
+    },
+    "enterprise": {
+      "title": "Use your own team address",
+      "steps": [
+        "In Admin → Enterprise, save your domain, add the DNS records shown and select Test DNS. Your original team address still works."
+      ]
+    }
+  }
+}

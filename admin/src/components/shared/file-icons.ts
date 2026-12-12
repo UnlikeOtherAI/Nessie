@@ -94,7 +94,7 @@ const EXTENSION_ICONS: Record<string, IconDefinition> = {
   log: faFileLines,
 }
 
-const fileExtension = (filename: string): string | undefined =>
+export const fileExtension = (filename: string): string | undefined =>
   filename.includes('.') ? filename.split('.').pop()?.toLowerCase() : undefined
 
 const MARKDOWN_EXT = new Set(['md', 'markdown', 'mdown', 'mkd', 'mdx'])
@@ -106,31 +106,11 @@ export const isMarkdownFilename = (filename: string): boolean => {
   return ext ? MARKDOWN_EXT.has(ext) : false
 }
 
-export const isZipFilename = (filename: string): boolean => fileExtension(filename) === 'zip'
+export const isArchiveFilename = (filename: string): boolean =>
+  /\.(zip|rar|tar|gz|tgz|tbz2?|txz|7z|tar\.(?:bz2|xz))$/i.test(filename)
 
-/**
- * Whether a file node's bytes can become a live spreadsheet, and — where they
- * cannot — whether that is worth saying out loud.
- *
- * `.xls` is its own answer rather than a plain "no": the engine cannot read
- * OLE2, and an `.xls` and a corrupt zip fail identically, so a doorway that
- * simply refused would look like a bug in the file. It is offered disabled
- * with the reason instead, which is the design system's cure for a control
- * nobody can explain (menus-and-dialogs.md §2).
- */
-export type SpreadsheetSourceVerdict = 'convertible' | 'legacy-xls' | 'no'
-
-const SPREADSHEET_SOURCE_EXT = new Set(['csv', 'tsv', 'xlsx'])
-
-export const spreadsheetSourceFor = (filename: string): SpreadsheetSourceVerdict => {
-  const ext = fileExtension(filename)
-  if (!ext) return 'no'
-  if (SPREADSHEET_SOURCE_EXT.has(ext)) return 'convertible'
-  return ext === 'xls' ? 'legacy-xls' : 'no'
-}
-
-export const isSpreadsheetSourceFilename = (filename: string): boolean =>
-  spreadsheetSourceFor(filename) === 'convertible'
+export { spreadsheetSourceFor, isSpreadsheetSourceFilename } from '../../lib/spreadsheet-source'
+export type { SpreadsheetSourceVerdict } from '../../lib/spreadsheet-source'
 
 export const iconForFilename = (filename: string): IconDefinition => {
   const ext = fileExtension(filename)
@@ -210,6 +190,7 @@ export type FileFamily =
    * make the Kind column say the same thing about two rows that do different
    * things when you open them.
    */
+  | 'wireframe'
   | 'spreadsheet'
   | 'pdf'
   | 'word'
@@ -261,6 +242,7 @@ export const familyForFilename = (filename: string): FileFamily => {
 export const familyLabel: Record<FileFamily, string> = {
   folder: 'Folder',
   document: 'Document',
+  wireframe: 'Wireframe',
   spreadsheet: 'Spreadsheet',
   pdf: 'PDF document',
   word: 'Word document',
@@ -286,6 +268,7 @@ export const familyLabel: Record<FileFamily, string> = {
 export const familyTone: Record<FileFamily, string> = {
   folder: '--accent',
   document: '--accent',
+  wireframe: '--accent',
   spreadsheet: '--success',
   pdf: '--danger',
   word: '--info',
@@ -306,6 +289,7 @@ const FAMILY_ICONS: Record<FileFamily, IconDefinition> = {
   folder: faFolder,
   document: faFileLines,
   // A grid, not a file card: the page is the rows and columns themselves.
+  wireframe: faFileCode,
   spreadsheet: faTable,
   pdf: faFilePdf,
   word: faFileWord,

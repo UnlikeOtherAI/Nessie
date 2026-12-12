@@ -15,7 +15,7 @@ test('UOA refuses unauthorized mutations regardless of the projected local role'
       )
       try {
         const response = await app.inject({
-          method: 'POST', url: '/api/v1/identity/teams/members', payload: { uoaSub: 'usr_grace' },
+          method: 'POST', url: '/api/v1/identity/team/members', payload: { uoaSub: 'usr_grace' },
         })
         assert.equal(response.statusCode, 403)
         assert.equal(response.json().error.code, 'TEAM_MEMBERS_REJECTED')
@@ -58,13 +58,13 @@ test('UOA-authorized users drive the member and invitation mutations', async () 
         upstream: { method: string; url: string; body?: string }
       }[] = [
         {
-          request: { method: 'GET', url: '/api/v1/identity/teams/invitations' },
+          request: { method: 'GET', url: '/api/v1/identity/team/invitations' },
           upstream: { method: 'GET', url: `${base}/teams/${externalTeamId}/member-invitations${query}` },
         },
         {
           request: {
             method: 'POST',
-            url: '/api/v1/identity/teams/invitations',
+            url: '/api/v1/identity/team/invitations',
             payload: { email: ' new@acme.test ', teamRole: 'member' },
           },
           upstream: {
@@ -82,7 +82,7 @@ test('UOA-authorized users drive the member and invitation mutations', async () 
         {
           request: {
             method: 'POST',
-            url: '/api/v1/identity/teams/members',
+            url: '/api/v1/identity/team/members',
             payload: { uoaSub: 'usr_grace', teamRole: 'member' },
           },
           upstream: {
@@ -92,7 +92,7 @@ test('UOA-authorized users drive the member and invitation mutations', async () 
           },
         },
         {
-          request: { method: 'POST', url: '/api/v1/identity/teams/invitations/inv_1/resend' },
+          request: { method: 'POST', url: '/api/v1/identity/team/invitations/inv_1/resend' },
           upstream: {
             method: 'POST',
             url: `${base}/teams/${externalTeamId}/invitations/inv_1/resend${query}`,
@@ -100,24 +100,24 @@ test('UOA-authorized users drive the member and invitation mutations', async () 
           },
         },
         {
-          request: { method: 'POST', url: '/api/v1/identity/teams/invitations/inv_1/revoke' },
+          request: { method: 'POST', url: '/api/v1/identity/team/invitations/inv_1/revoke' },
           upstream: {
             method: 'DELETE',
             url: `${base}/teams/${externalTeamId}/invitations/inv_1${query}`,
           },
         },
         {
-          request: { method: 'POST', url: '/api/v1/identity/teams/invitations/inv_1/approve' },
+          request: { method: 'POST', url: '/api/v1/identity/team/invitations/inv_1/approve' },
           upstream: { method: 'POST', url: `${base}/invitations/inv_1/approve${query}` },
         },
         {
-          request: { method: 'POST', url: '/api/v1/identity/teams/invitations/inv_1/deny' },
+          request: { method: 'POST', url: '/api/v1/identity/team/invitations/inv_1/deny' },
           upstream: { method: 'POST', url: `${base}/invitations/inv_1/deny${query}` },
         },
         {
           request: {
             method: 'PUT',
-            url: '/api/v1/identity/teams/members/usr_ada/role',
+            url: '/api/v1/identity/team/members/usr_ada/role',
             payload: { role: 'admin' },
           },
           upstream: {
@@ -127,18 +127,18 @@ test('UOA-authorized users drive the member and invitation mutations', async () 
           },
         },
         {
-          request: { method: 'DELETE', url: '/api/v1/identity/teams/members/usr_ada' },
+          request: { method: 'DELETE', url: '/api/v1/identity/team/members/usr_ada' },
           upstream: {
             method: 'DELETE',
             url: `${base}/teams/${externalTeamId}/members/usr_ada${query}`,
           },
         },
         {
-          request: { method: 'POST', url: '/api/v1/identity/teams/members/usr_ada/deactivate' },
+          request: { method: 'POST', url: '/api/v1/identity/team/members/usr_ada/deactivate' },
           upstream: { method: 'POST', url: `${base}/members/usr_ada/deactivate${query}` },
         },
         {
-          request: { method: 'POST', url: '/api/v1/identity/teams/members/usr_ada/reactivate' },
+          request: { method: 'POST', url: '/api/v1/identity/team/members/usr_ada/reactivate' },
           upstream: { method: 'POST', url: `${base}/members/usr_ada/reactivate${query}` },
         },
       ]
@@ -184,7 +184,7 @@ test('revoking an accepted invitation answers 409, not the generic refusal', asy
     try {
       const response = await app.inject({
         method: 'POST',
-        url: '/api/v1/identity/teams/invitations/inv_taken/revoke',
+        url: '/api/v1/identity/team/invitations/inv_taken/revoke',
       })
       // "Too late, they are a member now" is a different answer from "no such
       // invitation", and the person is told which one it is.
@@ -194,7 +194,7 @@ test('revoking an accepted invitation answers 409, not the generic refusal', asy
       // Other conflicts retain their status without claiming acceptance.
       const generic = await app.inject({
         method: 'POST',
-        url: '/api/v1/identity/teams/invitations/inv_1/resend',
+        url: '/api/v1/identity/team/invitations/inv_1/resend',
       })
       assert.equal(generic.statusCode, 409)
       assert.equal(generic.json().error.code, 'TEAM_MEMBERS_REJECTED')
@@ -215,7 +215,7 @@ test('an invitation request with no usable email is refused before any relay', a
       for (const payload of [{ invites: [] }, { invites: [{ email: 'not-an-email' }] }, {}]) {
         const response = await app.inject({
           method: 'POST',
-          url: '/api/v1/identity/teams/invitations',
+          url: '/api/v1/identity/team/invitations',
           payload,
         })
         assert.equal(response.statusCode, 400)
@@ -224,7 +224,7 @@ test('an invitation request with no usable email is refused before any relay', a
 
       const badRole = await app.inject({
         method: 'PUT',
-        url: '/api/v1/identity/teams/members/usr_ada/role',
+        url: '/api/v1/identity/team/members/usr_ada/role',
         payload: { role: 'owner' },
       })
       assert.equal(badRole.statusCode, 400)
@@ -243,7 +243,7 @@ test('team member routes are inert when UOA is not configured', async () => {
   )
 
   try {
-    const response = await app.inject({ method: 'GET', url: '/api/v1/identity/teams/members' })
+    const response = await app.inject({ method: 'GET', url: '/api/v1/identity/team/members' })
     assert.equal(response.statusCode, 404)
     assert.equal(response.json().error.code, 'TEAM_NOT_LINKED')
   } finally {
@@ -273,11 +273,11 @@ test('role edits and existing-person adds satisfy UOA request schemas', async ()
     }))
     try {
       assert.equal((await app.inject({
-        method: 'PUT', url: '/api/v1/identity/teams/members/usr_grace/role', payload: { role: 'admin' },
+        method: 'PUT', url: '/api/v1/identity/team/members/usr_grace/role', payload: { role: 'admin' },
       })).statusCode, 200)
       assert.equal(assignedRole, 'admin')
       assert.equal((await app.inject({
-        method: 'POST', url: '/api/v1/identity/teams/members', payload: { uoaSub: 'usr_grace' },
+        method: 'POST', url: '/api/v1/identity/team/members', payload: { uoaSub: 'usr_grace' },
       })).statusCode, 200)
       assert.equal(addedSubject, 'usr_grace')
       assert.deepEqual(JSON.parse(calls[1]?.body ?? '{}'), { userId: 'usr_grace' })
@@ -296,11 +296,11 @@ test('missing, old, and cross-organisation subjects never fall back to backend m
       const app = await makeApp(actor, forbidUpstream('invalid subjects must fail before egress'))
       try {
         for (const request of [
-          { method: 'PUT' as const, url: '/api/v1/identity/teams/members/usr_grace/role', payload: { role: 'admin' } },
-          { method: 'POST' as const, url: '/api/v1/identity/teams/invitations', payload: { email: 'new@acme.test' } },
-          { method: 'POST' as const, url: '/api/v1/identity/teams/invitations/inv_1/resend' },
-          { method: 'POST' as const, url: '/api/v1/identity/teams/invitations/inv_1/revoke' },
-          { method: 'DELETE' as const, url: '/api/v1/identity/teams/members/usr_grace' },
+          { method: 'PUT' as const, url: '/api/v1/identity/team/members/usr_grace/role', payload: { role: 'admin' } },
+          { method: 'POST' as const, url: '/api/v1/identity/team/invitations', payload: { email: 'new@acme.test' } },
+          { method: 'POST' as const, url: '/api/v1/identity/team/invitations/inv_1/resend' },
+          { method: 'POST' as const, url: '/api/v1/identity/team/invitations/inv_1/revoke' },
+          { method: 'DELETE' as const, url: '/api/v1/identity/team/members/usr_grace' },
         ]) {
           const response = await app.inject(request)
           assert.equal(response.statusCode, 403)
@@ -313,6 +313,36 @@ test('missing, old, and cross-organisation subjects never fall back to backend m
   })
 })
 
+for (const [code, status, expectedCode] of [
+  ['SEAT_CAPACITY_EXCEEDED', 409, 'SEAT_CAPACITY_EXCEEDED'],
+  ['SEAT_PAYMENT_REQUIRED', 409, 'SEAT_PAYMENT_REQUIRED'],
+  ['BILLING_SEAT_PAYMENT_REQUIRED', 402, 'SEAT_PAYMENT_REQUIRED'],
+  ['NESSIE_BILLING_SETUP_REQUIRED', 402, 'BILLING_SETUP_REQUIRED'],
+  [undefined, 402, 'MEMBER_BILLING_REQUIRED'],
+  ['PRIVATE_PROVIDER_DETAIL', 402, 'MEMBER_BILLING_REQUIRED'],
+] as const) {
+  test(`UOA ${code} reaches invite and member forms without exposing provider details`, async () => {
+    await withUoaEnv(async () => {
+      const app = await makeApp(actorContextFor(['owner']), rosterDeps([], () =>
+        json({ code, error: 'private contract details' }, status)))
+      try {
+        for (const request of [
+          { url: '/api/v1/identity/team/members', payload: { uoaSub: 'usr_grace' } },
+          { url: '/api/v1/identity/team/invitations', payload: { email: 'new@acme.test' } },
+          { url: '/api/v1/identity/team/invitations/inv_1/resend', payload: {} },
+        ]) {
+          const response = await app.inject({ method: 'POST', ...request })
+          assert.equal(response.statusCode, status)
+          assert.equal(response.json().error.code, expectedCode)
+          assert.doesNotMatch(response.body, /private contract details/)
+        }
+      } finally {
+        await app.close()
+      }
+    })
+  })
+}
+
 test('upstream failures identify the remedy without exposing provider response content', async () => {
   await withUoaEnv(async () => {
     for (const [status, expectedStatus, message] of [
@@ -323,7 +353,7 @@ test('upstream failures identify the remedy without exposing provider response c
         json({ code: 'PRIVATE_PROVIDER_DETAIL', message: 'secret account metadata' }, status)))
       try {
         const response = await app.inject({
-          method: 'PUT', url: '/api/v1/identity/teams/members/usr_grace/role', payload: { role: 'admin' },
+          method: 'PUT', url: '/api/v1/identity/team/members/usr_grace/role', payload: { role: 'admin' },
         })
         assert.equal(response.statusCode, expectedStatus)
         assert.match(response.json().error.message, message)

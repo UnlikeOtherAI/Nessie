@@ -35,11 +35,11 @@
     "readiness": {
       "teamOffTitle": "DeepWater is off",
       "teamOffOwner": "DeepWater is off for this team. Turn it on to start research from any conversation.",
-      "teamOffMember": "DeepWater is off for this team. Ask a team owner to turn it on.",
+      "teamOffMember": "DeepWater is off for this team. Ask a team owner or admin to turn it on.",
       "teamOffReason": "it’s off for this team",
       "updateTitle": "DeepWater needs updating",
       "updateOwner": "DeepWater needs updating for this team before research can start. Updating takes a moment.",
-      "updateMember": "DeepWater needs updating for this team. Ask a team owner to update it.",
+      "updateMember": "DeepWater needs updating for this team. Ask a team owner or admin to update it.",
       "updateReason": "it needs updating for this team",
       "accountNotLinkedTitle": "Sign in to use DeepWater",
       "accountNotLinkedMessage": "Your sign-in isn’t linked to your organization’s account for this team. Sign in again with your organization account to start research.",
@@ -56,6 +56,13 @@
     "notLinkedPrefix": "DeepWater is on for this team. {{message}}",
     "readyReason": "it’s ready",
     "researchButtonReason": "Research with DeepWater — {{reason}}"
+  },
+  "plans": {
+    "compare": "Compare research plans",
+    "working": "Working plan",
+    "section": "Single-section study",
+    "dates": "Alternative date range",
+    "suggest": "Suggest a different approach"
   },
   "brief": {
     "continue": "Continue the brief",
@@ -123,7 +130,7 @@
     "notAnswer": "Nessie didn’t answer. Check your connection, then try again.",
     "openResearch": "A research is still open for this team. It has to finish, or be canceled from its conversation, before DeepWater can be changed.",
     "notConfigured": "DeepWater isn’t set up on this Nessie server yet, so it can’t be turned on. Whoever runs your Nessie server can finish setting it up.",
-    "ownerOnly": "Only a team owner can change DeepWater for this team.",
+    "ownerOnly": "Only a team owner or admin can change DeepWater for this team.",
     "changeFailed": "DeepWater couldn’t be changed just now. Try again.",
     "turnOffTitle": "Turn off DeepWater for this team?",
     "turningOff": "Turning off…",
@@ -175,13 +182,13 @@
     "requester": {
       "destination": "Its page in Documents was deleted or changed before the result could be saved. Retry import puts it back.",
       "unavailable": "DeepWater couldn’t hand the report over just now. Retry import to try again.",
-      "identityChanged": "Your sign-in has changed since this research was asked for. Sign in again, then choose Retry."
+      "identityChanged": "Start a new research brief to continue. The permission for this one is no longer valid."
     },
     "reportExpired": "The report is no longer available to import.",
     "reportUnreadable": "The report couldn’t be read.",
     "others": {
       "destination": "The result couldn’t be saved to Documents yet. The person who asked for it can retry.",
-      "identityChanged": "This research is waiting for the person who asked for it to sign in again."
+      "identityChanged": "The permission for this research is no longer valid. The requester needs to start a new brief."
     },
     "retry": "Retry",
     "retryImport": "Retry import"
@@ -197,14 +204,14 @@
     "percentDone": "{{percent}}% of this step done"
   },
   "settings": {
-    "chapterDepth": "Chapter detail",
+    "chapterDepth": "Report detail",
     "depth": "How thorough",
     "languages": "Source languages",
     "outputLanguage": "Report language",
     "recency": "Sources from",
     "searchQuality": "Source search",
     "writingStyle": "Writing style",
-    "anyLanguage": "Any language",
+    "anyLanguage": "English only",
     "complexity": {
       "high": "High",
       "low": "Low",
@@ -213,7 +220,7 @@
     },
     "title": "Settings",
     "yourChoice": "Your choice",
-    "deepWaterChooses": "DeepWater chooses",
+    "deepWaterChooses": "Suggested by DeepWater",
     "notSent": "Not sent yet",
     "letDeepWaterChoose": "Let DeepWater choose",
     "removeLanguage": "Remove {{language}}",
@@ -226,7 +233,7 @@
       },
       "standard": {
         "label": "Standard",
-        "description": "A full report for most decisions."
+        "description": "Balanced coverage for most questions."
       },
       "deep": {
         "label": "Deep",
@@ -241,7 +248,8 @@
       "brief": "Brief",
       "standard": "Standard",
       "detailed": "Detailed",
-      "exhaustive": "Exhaustive"
+      "exhaustive": "Exhaustive",
+      "dissertation": "Dissertation"
     },
     "searchQualityOptions": {
       "standard": "Standard",
@@ -263,7 +271,14 @@
       "narrative": "Narrative",
       "explanatory": "Explanatory",
       "executive": "Executive"
-    }
+    },
+    "advanced": "Advanced settings",
+    "chapterDepthHelp": "Controls the detail in each chapter, not how much research is done.",
+    "sourceLanguagesHelp": "English sources are always searched. Add other languages to search in as well. This does not change the report language.",
+    "releaseChoice": "Let DeepWater choose: {{setting}}",
+    "choiceHelp": "The planner may change your choices and will explain why.",
+    "reportLength": "Report composition",
+    "dissertationHelp": "Dissertation uses extended composition and evidence review. It can take longer; length depends on the question and evidence."
   },
   "startBar": {
     "publish": "Publish on research.deepwater.live",
@@ -279,7 +294,13 @@
     "discard": "Discard",
     "stop": "Stop research",
     "keep": "Keep it",
-    "start": "Start research"
+    "output": "Report format",
+    "fullReport": "Full report",
+    "summaryOnly": "Summary only",
+    "startFull": "Start full report",
+    "startSummary": "Start summary",
+    "publicNotice": "Will be published on research.deepwater.live.",
+    "summaryHelp": "Summary only skips final report composition, including Dissertation."
   },
   "conversation": {
     "plannerFailed": "DeepWater’s research planner couldn’t answer.",
@@ -289,7 +310,8 @@
     "replyTo": "Reply to {{planner}}",
     "placeholder": "Answer the questions, or say what to change.",
     "sendWhenReplied": "You can send this once {{planner}} has replied.",
-    "replying": "{{planner}} is replying…"
+    "replying": "{{planner}} is replying…",
+    "title": "Plan with DeepWater"
   },
   "analysis": {
     "complexity": "Complexity",
@@ -332,8 +354,10 @@
   "newBrief": {
     "topicHelp": "Ask the question you want answered. DeepWater’s research planner will reply with questions and a plan.",
     "topicLabel": "What do you want to research?",
+    "topicInvalid": "Enter a research question between 3 and 20,000 characters.",
     "backgroundHelp": "Optional: who it’s for, what you already know, or what to leave out.",
     "backgroundLabel": "Background",
+    "contextTooLong": "Use 50,000 characters or fewer.",
     "plan": "Plan with DeepWater"
   },
   "outcome": {
@@ -347,6 +371,41 @@
     "openDocument": "Open the {{report}} in Documents",
     "startAgain": "Start again",
     "resultElsewhere": "DeepWater is researching. The result will come back to the conversation it was asked in.",
-    "resultHere": "DeepWater is researching. The result will come back to this conversation."
+    "resultHere": "DeepWater is researching. The result will come back to this conversation.",
+    "openSummary": "Open summary"
+  },
+  "stages": {
+    "labels": {
+      "setup": "Setup",
+      "search": "Search",
+      "research": "Research",
+      "summary": "Compile summary",
+      "final_report": "Compile final report"
+    },
+    "states": {
+      "pending": "Pending",
+      "active": "In progress",
+      "completed": "Completed",
+      "failed": "Failed",
+      "stopped": "Stopped",
+      "skipped": "Skipped"
+    },
+    "active": {
+      "setup": "Setting up",
+      "search": "Searching",
+      "research": "Researching",
+      "summary": "Compiling summary",
+      "final_report": "Compiling final report"
+    }
+  },
+  "reader": {
+    "sources": "Sources",
+    "hint": "Hover a paragraph to see its sources. Click to pin them.",
+    "tapHint": "Tap a paragraph or reference to see its sources.",
+    "unpin": "Unpin sources",
+    "sourceNumber": "Source {{number}}",
+    "unavailable": "Source details are not included in this report.",
+    "table": "Report table",
+    "close": "Close"
   }
 }

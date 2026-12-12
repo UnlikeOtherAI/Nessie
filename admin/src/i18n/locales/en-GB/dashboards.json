@@ -29,14 +29,9 @@
   "backToChannel": "Back to channel",
   "editLayout": "Edit layout",
   "done": "Done",
-  "saving": "Saving…",
   "closeWorkspace": "Close dashboard workspace",
   "revision": "Revision {{revision}} · {{status}}",
   "loadingDashboard": "Loading dashboard",
-  "conflict": "This dashboard changed while you were editing. Your layout draft is still here.",
-  "saveError": "The dashboard layout could not be saved. Your layout draft is still here.",
-  "reloadLayout": "Reload current layout",
-  "keepRetry": "Keep and retry",
   "dashboardUnavailable": "This dashboard is unavailable. Check your access or return to the conversation and try again.",
   "sourceNotes": "Source notes",
   "staticImport": "static import",
@@ -205,5 +200,28 @@
       "debtDetail": "Your account is in debt. Review billing to restore service.",
       "topUpDetail": "Automatic top-up needs your attention before it can run."
     }
-  }
+  },
+  "delete": {
+    "action": "Delete dashboard",
+    "title": "Delete “{{title}}”?",
+    "body": "This permanently deletes the dashboard, its shared conversation and scheduled updates.",
+    "failed": "Could not delete the dashboard. Try again.",
+    "cancel": "Cancel"
+  },
+  "designer": {
+    "title": "Dashboard Designer",
+    "shared": "Shared with everyone who can access this dashboard",
+    "back": "Back to dashboard",
+    "loading": "Loading conversation…",
+    "error": "Could not load the dashboard conversation.",
+    "follow": "Follow changes",
+    "scheduleLoading": "Loading dashboard schedules…",
+    "scheduleError": "Could not load dashboard schedules.",
+    "schedules": "Ask in this conversation to schedule dashboard updates, review their instructions, or cancel your scheduled work."
+  },
+  "total": "Total",
+  "other": "Other",
+  "stat_trend": "Trend over the period",
+  "change_up": "Up {{change}}",
+  "change_down": "Down {{change}}"
 }

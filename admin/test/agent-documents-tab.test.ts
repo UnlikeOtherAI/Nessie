@@ -10,6 +10,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
 
 import { AgentDocumentsTab } from '../src/components/features/agents/AgentDocumentsTab.js'
 import { buildAgentOpenAction } from '../src/components/features/knowledge/finder/finder-toolbar-actions.js'
@@ -23,13 +24,13 @@ const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
 
 test('the agent page mounts its documents through the shared knowledge team seam', () => {
-  const instructions = readSource('../src/components/features/agents/page/AgentInstructionsTab.tsx')
+  const page = readSource('../src/components/features/agents/page/AgentPage.tsx')
   const documents = readSource('../src/components/features/agents/AgentDocumentsTab.tsx')
   const projectDocs = readSource('../src/pages/project/ProjectDocsTab.tsx')
 
-  // The Instructions tab holds the agent's documents, in a bounded frame so
-  // the workspace scrolls inside itself beneath the instruction fields.
-  assert.match(instructions, /<AgentDocumentsTab agent=\{agent\} \/>/)
+  // Advanced opens the agent's documents as a surface of their own, in a
+  // frame that takes the height left so the workspace scrolls inside itself.
+  assert.match(page, /<AgentDocumentsTab agent=\{agent\} \/>/)
   assert.match(documents, /<KnowledgeProvider agentId=\{agent\.id\} spaceId=\{space\.id\}>/)
   // Both mounts are the same Finder, parameterised by scope: the agent's tab
   // starts inside the agent's own folder, the project's inside the project's.
@@ -134,9 +135,10 @@ test('the agent Documents tab renders the honest unreadable state', () => {
       createElement(
         ApiClientProvider,
         { client: apiClient },
-        createElement(AgentDocumentsTab, {
+        // Documents | Memories keeps its choice in the address.
+        createElement(MemoryRouter, null, createElement(AgentDocumentsTab, {
           agent: { id: agentId, name: 'Researcher' } as AgentRecord,
-        }),
+        })),
       ),
     ),
   )

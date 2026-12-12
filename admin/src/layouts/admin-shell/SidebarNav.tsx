@@ -2,11 +2,14 @@ import { useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SidebarMenu } from '../../components/shared/sidebar-menu';
+import { useBulkRead } from '../../facades/threads/bulk-read';
+import { useLockedChannelDoors } from '../../facades/channels/hooks';
 import { useNavigationStyle } from '../../facades/auth/hooks';
 import type { AgentRecord, ChannelRecord } from '../../lib/api-client';
 import { parseThreadIdFromPath } from '../../lib/channel-route';
 import { NATIVE_LIST_SURFACE_EVENT } from '../../lib/native-chrome-theme';
 import { isReactNativeWebView } from '../../lib/native-shell';
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
 import { useAuthSession } from '../../providers/AuthSessionProvider';
 import { usePresenceLookup } from '../../providers/PresenceProvider';
 import { agentOfRoom, buildChannelsMenuModel } from './channels-menu/buildChannelsMenuModel';
@@ -69,7 +72,7 @@ type SidebarNavProps = {
   visibleStarredEntries: VisibleStarredEntry[];
   standaloneChannels: ChannelRecord[];
   threadsUnreadCount: number;
-  unreadDirectMessageCount: number;
+  unreadMessageCount: number;
 };
 
 /**
@@ -78,6 +81,8 @@ type SidebarNavProps = {
  * `useChannelsMenuExpansion`'s, and how a row is drawn is the component's.
  */
 export const SidebarNav = (props: SidebarNavProps) => {
+  const { t: inbox } = useTranslation('inbox');
+  const bulkRead = useBulkRead();
   const { t: shell } = useTranslation('shell');
   const { t: agents } = useTranslation('agents');
   const { t: common } = useTranslation('common');
@@ -85,6 +90,7 @@ export const SidebarNav = (props: SidebarNavProps) => {
   const { pathname } = useLocation();
   const { token } = useAuthSession();
   const navigationStyle = useNavigationStyle();
+  const navigation = usePhoneNavigation();
   const getPresence = usePresenceLookup();
   const {
     channelsCollapsed,
@@ -132,8 +138,18 @@ export const SidebarNav = (props: SidebarNavProps) => {
     sidebarProjectsLoaded,
   });
 
+  const { data: lockedChannels } = useLockedChannelDoors();
   const model = buildChannelsMenuModel({
     ...shown,
+    lockedChannels,
+    markReadAction: (scope, count) => ({
+      disabled: bulkRead.isPending || count === 0,
+      icon: 'check',
+      id: 'mark-all-read',
+      label: inbox('markAllRead'),
+      onPress: () => bulkRead.markAllRead(scope),
+    }),
+    openFromMenu: (to, state) => navigation?.openFromMenu(to, state),
     collapsedProjectIds,
     getPresence,
     navigationStyle,

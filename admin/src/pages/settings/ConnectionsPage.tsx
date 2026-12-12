@@ -1,13 +1,17 @@
+import { GmailTransferRequests } from '../../components/features/mailbox-connections/GmailTransferRequests'
+import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { readIntentValues } from '../../navigation/intent'
 import { RedirectRoute } from '../../navigation/RedirectRoute'
 import type { AccountRecord } from '@nessie/schemas'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 import { AccountsList } from '../../components/features/accounts/AccountsList'
+import { CalendarSharingPanel } from '../../components/features/calendar-sharing/CalendarSharingPanel'
 import { CloudBrowserPanel } from '../../components/features/browser-cloud/CloudBrowserPanel'
+import { KelpiePanel } from '../../components/features/kelpie/KelpiePanel'
 import { MyBrowserLoginsPanel } from '../../components/features/browser-cloud/MyBrowserLoginsPanel'
 import { MailboxConnectionForm } from '../../components/features/mailbox-connections/MailboxConnectionForm'
 import { TabBar } from '../../components/primitives/TabBar'
@@ -18,16 +22,17 @@ import type { PageHeaderAction } from '../../components/shared/ResponsivePageHea
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { createListPageStore } from '../../components/shared/list-page-state'
 import { useAccounts } from '../../facades/accounts/hooks'
-import { useStartCommsConnection } from '../../facades/connections/hooks'
+import { useAuthorizeCommsConnection } from '../../facades/connections/authorization'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
   CONNECTION_TABS,
   DEFAULT_CONNECTION_TAB,
   type ConnectionTab,
-} from './connections/connection-tabs'
-import { LocalOllamaSection } from './connections/LocalOllamaSection'
+} from '../../facades/connections/connection-tabs'
+import { LocalOllamaSection } from '../../components/features/local-inference/LocalOllamaSection'
 import { ModelSubscriptionSection } from './connections/ModelSubscriptionSection'
+import { PersonalChatgptSection } from '../../components/features/local-inference/PersonalChatgptSection'
 import { ProjectToolConnections } from './connections/ProjectToolConnections'
 import { useConnectionLanding } from './connections/useConnectionLanding'
 
@@ -67,13 +72,12 @@ const TAB_COPY: Record<ConnectionTab, { description: string; label: string }> = 
  * yourself from the catalogue.
  */
 const ConnectedAccounts = () => {
-  const navigate = useNavigate()
   const settingsPath = usePersonalSettingsPath()
   const { t } = useTranslation('settingsConnections')
   const { t: settingsT } = useTranslation('settings')
   const { me } = useAuthSession()
   const accounts = useAccounts('me')
-  const start = useStartCommsConnection()
+  const start = useAuthorizeCommsConnection()
   const [tab, setTab] = useTabParam('tab', CONNECTION_TABS, DEFAULT_CONNECTION_TAB)
   const { notice, showNotice } = useConnectionLanding(tab, setTab)
 
@@ -85,15 +89,14 @@ const ConnectedAccounts = () => {
 
   const connectSlack = async () => {
     try {
-      const result = await start.mutateAsync('slack')
-      window.location.assign(result.authorizeUrl)
+      await start.authorize({ provider: 'slack' })
     } catch {
       showNotice({ message: t('page.slackConnectFailed'), tab: 'chat' })
     }
   }
 
   const [initialState] = useState(accountsListStore.load)
-  const [pageSize, setPageSize] = useState(initialState.pageSize)
+  const [pageSize, setPageSize] = usePageSizePreference('connections')
   const [requestedPage, setRequestedPage] = useState(initialState.page)
   const totalPages = Math.max(1, Math.ceil(rows.length / pageSize))
   const page = Math.min(requestedPage, totalPages - 1)
@@ -102,8 +105,8 @@ const ConnectedAccounts = () => {
   const rangeEnd = Math.min((page + 1) * pageSize, rows.length)
 
   useEffect(() => {
-    accountsListStore.save({ page, pageSize })
-  }, [page, pageSize])
+    accountsListStore.save({ page })
+  }, [page])
 
   // Each lane brings its own ways in, so the header's actions are the ones
   // that belong to what is on screen rather than a row of every connect button.
@@ -133,12 +136,6 @@ const ConnectedAccounts = () => {
                 scope="user"
               />
             ),
-          },
-          {
-            id: 'connect-google-workspace',
-            label: t('googlePage.manage'),
-            onSelect: () => void navigate(settingsPath('/settings/google')),
-            priority: 90,
           },
         ]
       : []
@@ -189,10 +186,12 @@ const ConnectedAccounts = () => {
 
         {tab === 'mail' ? (
           <>
+            <GmailTransferRequests />
             {list(t('page.mailAccountsLabel'), t('page.emailEmpty'))}
             <p className="max-w-3xl text-sm text-[color:var(--tx2)]">
               <Link className="text-[color:var(--lnk)] hover:underline" to={settingsPath('/settings/google')}>{t('googlePage.manage')}</Link>
             </p>
+            <CalendarSharingPanel />
           </>
         ) : null}
 
@@ -208,9 +207,10 @@ const ConnectedAccounts = () => {
             the key, the home page and Disconnect live. */}
         {tab === 'browsers' ? (
           <>
+            <KelpiePanel />
             {accounts.isLoading || accounts.isError || rows.length > 0
               ? list(t('page.browserAccountLabel'), '')
-              : <CloudBrowserPanel scope="user" teamId={me?.context.teamId ?? null} />}
+              : <CloudBrowserPanel levels={[{ scope: 'user', teamId: me?.context.teamId ?? null }]} />}
             <MyBrowserLoginsPanel />
           </>
         ) : null}
@@ -218,6 +218,7 @@ const ConnectedAccounts = () => {
         {tab === 'ai' ? (
           <>
             <ModelSubscriptionSection accounts={rows} loading={accounts.isLoading} />
+            <PersonalChatgptSection />
             <LocalOllamaSection />
           </>
         ) : null}

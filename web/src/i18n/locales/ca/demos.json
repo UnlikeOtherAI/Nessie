@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "Per a <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Re: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Esperant la teva aprovació",
+    "approve": "Aprova",
+    "approved": "Aprovat",
+    "decline": "Rebutja"
+  },
+  "cost": {
+    "auditLog": "Registre d’auditoria"
+  }
+}

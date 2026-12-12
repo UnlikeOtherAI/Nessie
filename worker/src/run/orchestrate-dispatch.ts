@@ -1,3 +1,4 @@
+import { admitConversationMessage, recordChannelPolicyDelivery } from '@nessie/db'
 import { type OrchestratorDecision, type PgRealtimeTransport } from '@nessie/runtime'
 import {
   type OrchestrateDecideJobPayload, parseAgentId, parseRunId,
@@ -5,10 +6,11 @@ import {
   parseTaskId, parseThreadId, withActionContext,
 } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import { z } from 'zod'
 import { ChannelDecisionPolicyError, resolveChannelPolicyAuthorizer } from '@nessie/team-admin'
 import { enqueueRunExecution } from '../queue.js'
 import { isDelegatedSystemDmChannelType } from './delegated-identity.js'
-import { claimThreadRunOrPend } from './thread-serialization.js'
+import { claimThreadRunOrPend, lockThreadRunSlot } from './thread-serialization.js'
 import { acknowledgeDecision, logReplyDecision, publishReplyRunStarted } from './orchestrate-publications.js'
 import { runActorContextForCandidate } from './orchestrate-candidates.js'
 import { postOrchestrationNotice } from './orchestration-notice.js'
@@ -16,15 +18,29 @@ import { ensureChannelPolicyKickoff } from './orchestrate-kickoff.js'
 
 const isSingleAgentSystemDm = isDelegatedSystemDmChannelType
 
-/** Applies decisions through the existing reaction and serialized run write paths. */
+const channelLaunchSource = z.object({
+  delegatedByAgentId: z.string().uuid(),
+  delegatedFromRunId: z.string().uuid(),
+})
+const assistantLaunchSource = z.object({ postedByRunId: z.string().uuid() })
+
+/**
+ * Applies decisions through the existing reaction and serialized run write paths.
+ * `decideClaimedAt` is when the `orchestrate.decide` job that made them was
+ * claimed; with the instant the decisions arrive here it is stamped on every
+ * run this creates, so `run.stages` can time the decide hop.
+ */
 export const dispatchOrchestratorDecisions = async (
   deps: { prisma: PrismaClient; realtimeTransport: PgRealtimeTransport },
   payload: OrchestrateDecideJobPayload,
   channel: { systemChannelType: string | null; visibility?: string },
   decisions: OrchestratorDecision[],
   policyAuthorizer: AuthorizedActionContext | null = null,
+  decideClaimedAt: Date | null = null,
 ): Promise<void> => {
-  const { actorContext, channelAgents, channelId, content, messageId, role, threadId } = payload
+  const decidedAt = new Date()
+  const { actorContext, channelAgents, channelId, content, messageId, role, threadId,
+    creditBudgetIntent } = payload
   const channelOnly = isSingleAgentSystemDm(channel.systemChannelType)
     || (channel.visibility !== undefined && channel.visibility !== 'public')
   const scopes =
@@ -93,6 +109,7 @@ export const dispatchOrchestratorDecisions = async (
         async (tx): Promise<
           | { kind: 'pended' }
           | { kind: 'duplicate' }
+          | { kind: 'denied' }
           | {
               kind: 'claimed'
               run: { agentId: string; id: string; status: string; threadId: string }
@@ -101,6 +118,36 @@ export const dispatchOrchestratorDecisions = async (
         > => {
         const triggerMessageId = isPolicyWork
           ? await ensureChannelPolicyKickoff(tx, payload, decision) : messageId
+        const source = await tx.message.findUniqueOrThrow({
+          where: { id: messageId, threadId, thread: { channelId } },
+          select: { agentId: true, metadata: true, role: true },
+        })
+        const delegated = channelLaunchSource.safeParse(source.metadata)
+        const posted = assistantLaunchSource.safeParse(source.metadata)
+        const sourceRun = delegated.success
+          ? { id: delegated.data.delegatedFromRunId, agentId: delegated.data.delegatedByAgentId }
+          : posted.success && source.role === 'assistant' && source.agentId
+            ? { id: posted.data.postedByRunId, agentId: source.agentId }
+            : null
+        const launchParentRunId = sourceRun
+          ? (await tx.run.findUnique({ where: sourceRun, select: { id: true } }))?.id
+          : undefined
+        if (sourceRun && !launchParentRunId) throw new Error('CONVERSATION_PARENT_REQUIRED')
+        const interactive = !isPolicyWork && !sourceRun && actorContext.actor.actorType === 'user'
+        // Drain and ingress acquire these locks in the same order.
+        await lockThreadRunSlot(tx, { agentId: candidate.id, threadId,
+          ...(candidate.principalUserId ? { principalUserId: candidate.principalUserId } : {}) })
+        const receipt = isPolicyWork && !sourceRun
+          ? await recordChannelPolicyDelivery(tx, actorContext, runActorContext, {
+            agentId: candidate.id, principalUserId: candidate.principalUserId, channelId, threadId, messageId,
+            kickoffId: triggerMessageId,
+          })
+          : !isPolicyWork && !sourceRun ? await admitConversationMessage(tx, actorContext, {
+            agentId: candidate.id, principalUserId: candidate.principalUserId, channelId, threadId, messageId,
+          }) : undefined
+        if (isPolicyWork && !sourceRun && !receipt) return { kind: 'denied' }
+        if (receipt?.replay) return { kind: 'duplicate' }
+        const delivery = receipt && { triggerId: receipt.triggerId, triggerDeliveryId: receipt.triggerDeliveryId }
         const claim = await claimThreadRunOrPend(tx, {
           agentId: decision.agentId,
           ...(candidate.principalUserId
@@ -108,12 +155,16 @@ export const dispatchOrchestratorDecisions = async (
             : {}),
           threadId,
           pending: {
+            ...delivery,
             actorContext: runActorContext,
+            ...(creditBudgetIntent ? { creditBudgetIntent,
+              creditBudgetAuthorizerContext: actorContext } : {}),
             channelId,
             // Same rule as the run payload below: a live human chat turn is
             // interactive, an agent-authored trigger is automation.
-            interactive: !isPolicyWork && actorContext.actor.actorType === 'user',
+            interactive,
             messageId: triggerMessageId,
+            ...(launchParentRunId ? { launchParentRunId } : {}),
             ...(decision.promptOverride ? { promptOverride: decision.promptOverride } : {}),
             ...(decision.replyPlacement ? { replyPlacement: decision.replyPlacement } : {}),
           },
@@ -127,6 +178,7 @@ export const dispatchOrchestratorDecisions = async (
         // for the retry to trip over.
         const createdRun = await tx.run.create({
           data: {
+            ...delivery,
             agentId: decision.agentId,
             principalUserId: candidate.principalUserId ?? null,
             // threadId is ThreadId-branded; Prisma's generated types accept branded strings
@@ -136,10 +188,14 @@ export const dispatchOrchestratorDecisions = async (
             // Backlink to the user message that started this run. Enables the
             // cancel handoff-guard and restart replay (see api/src/services/runs.ts).
             triggerMessageId,
+            launchParentRunId: launchParentRunId ?? null,
             // Pre-run reply-placement judgement (model-made, or structural for
             // @mentions/PA DMs). Null keeps the historical threaded default.
             replyPlacement: decision.replyPlacement ?? null,
             promptOverride: decision.promptOverride ?? null,
+            // Wall-clock stamps for `run.stages`; never read by execution.
+            decideClaimedAt,
+            decidedAt,
           },
           select: { agentId: true, id: true, status: true, threadId: true },
         })
@@ -165,13 +221,15 @@ export const dispatchOrchestratorDecisions = async (
               taskId: parseTaskId(createdTask.id),
               threadId: parseThreadId(createdRun.threadId),
             }),
+            ...(creditBudgetIntent ? { creditBudgetIntent,
+              creditBudgetAuthorizerContext: actorContext } : {}),
             agentId: parseAgentId(createdRun.agentId),
             ...(candidate.principalUserId
               ? { principalUserId: candidate.principalUserId }
               : {}),
             // A reply to a human chat message is a live interactive turn; an agent
             // posting in a channel is automation. Drives budget human-exemption.
-            interactive: !isPolicyWork && actorContext.actor.actorType === 'user',
+            interactive,
             ...(decision.promptOverride ? { promptOverride: decision.promptOverride } : {}),
             messageId: triggerMessageId,
             runId: parseRunId(createdRun.id),
@@ -200,7 +258,7 @@ export const dispatchOrchestratorDecisions = async (
         )
         continue
       }
-      if (outcome.kind === 'duplicate') {
+      if (outcome.kind === 'duplicate' || outcome.kind === 'denied') {
         // At-least-once redelivery of a decide job that already committed:
         // the run (or pending marker) for this exact message exists, so this
         // delivery must not reply again.

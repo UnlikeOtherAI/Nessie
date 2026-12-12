@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
+import { useMutation } from '../../../providers/useContentMutation'
 import { useTranslation } from 'react-i18next'
 
 import type { AgentRecord } from '../../../lib/api-client'
@@ -82,7 +83,7 @@ export const ChromeCookieImportDialog = ({ agent, onClose, open, threadId }: Pro
       size="lg"
       title={t('import.title')}
     >
-      <div className="grid gap-4 p-4">
+      <div className="grid gap-4">
         <div className="grid gap-1 text-sm text-[color:var(--tx2)]">
           <span>{t('import.destination', { agent: agent.name })}</span>
           <span>{t('import.retention')}</span>

@@ -1,15 +1,35 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
+import { cacheSentThreadMessage } from '../messages/sent-message-cache'
 import { AgentRecordSchema } from '@nessie/schemas'
 import type {
+  AgentAvatarStyle,
+  AgentEffort,
+  AgentModelTier,
   AgentAvatarBackgroundColor,
   AgentConversationRecord,
-  AgentRunLimits,
+  RestoreAgentCoreDocumentBodySchema,
+  StoredAgentThinking,
 } from '@nessie/schemas'
+import type { z } from 'zod'
 import type { AgentRecord, ThreadMessageRecord } from '../../lib/api-client'
 import { agentKeys } from './keys'
+import { refreshAgentRecord } from './record-realtime'
+import { knowledgeKeys } from '../knowledge/keys'
 import { channelKeys } from '../channels/keys'
 import { threadKeys } from '../threads/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+
+export const useRestoreAgentCoreDocument = (agentId: string) => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: z.infer<typeof RestoreAgentCoreDocumentBodySchema>) =>
+      apiClient.post<void>(`/api/v1/agents/${agentId}/core-documents/restore`, input),
+    onError: () => undefined, // The restore action owns its inline error.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: agentKeys.documents(agentId) }),
+  })
+}
 
 export const useCreateAgent = () => {
   const apiClient = useApiClient()
@@ -18,8 +38,17 @@ export const useCreateAgent = () => {
   return useMutation({
     mutationFn: (input: {
       avatarAttachmentId?: string
-      effort?: 'none' | 'low' | 'medium' | 'high' | 'xhigh'
+      effort?: AgentEffort
+      contextStrategy?: 'standard' | 'agent_managed'
+      executorModelSelection?: { hostId: string; modelName: string; manifestDigest: string }
       model?: string
+      /**
+       * The tier of the organisation's models the agent runs on. Sent instead
+       * of a `provider`/`model` pair, which only a person's own model carries.
+       */
+      modelTier?: AgentModelTier
+      /** Thinking on the tier, relative to it: `quick`, `deep`, or `null` for Standard. */
+      thinking?: StoredAgentThinking
       /**
        * Which linked personal subscription a `subscription/<key>` model spends.
        * `null` — the value a Ledger model sends — leaves the agent on the
@@ -31,8 +60,7 @@ export const useCreateAgent = () => {
       parentAgentId?: string
       provider?: string
       role: string
-      // Omitted leaves the agent on the deployment backstop only.
-      runLimits?: AgentRunLimits
+      defaultRunCreditCap?: string | null
       systemPrompt?: string
       todosEnabled?: boolean
       // `null` on either is the explicit "no choice": the deployment default
@@ -43,8 +71,8 @@ export const useCreateAgent = () => {
       visibility?: AgentRecord['visibility']
     }) =>
       apiClient.post<AgentRecord>('/api/v1/agents', input, undefined, AgentRecordSchema),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: agentKeys.all })
+    onSuccess: (agent) => {
+      return refreshAgentRecord(queryClient, apiClient, agent.id, {}).catch(() => undefined)
     },
   })
 }
@@ -56,8 +84,13 @@ export const useUpdateAgent = () => {
   return useMutation({
     mutationFn: (input: {
       agentId: string
-      effort?: 'none' | 'low' | 'medium' | 'high' | 'xhigh'
+      effort?: AgentEffort
+      contextStrategy?: 'standard' | 'agent_managed'
       model?: string
+      /** See `useCreateAgent`: the organisation's tier, in place of a pair. */
+      modelTier?: AgentModelTier
+      /** See `useCreateAgent`: Thinking on the tier. */
+      thinking?: StoredAgentThinking
       /** See `useCreateAgent`: which linked account the model spends. */
       modelSubscriptionId?: string | null
       name?: string
@@ -69,13 +102,15 @@ export const useUpdateAgent = () => {
       ownerUserId?: string | null
       provider?: string
       role?: string
-      // Omitted leaves the stored limits untouched; `null` clears them.
-      runLimits?: AgentRunLimits | null
+      defaultRunCreditCap?: string | null
       systemPrompt?: string
       todosEnabled?: boolean
       voiceName?: string | null
       speakingStyle?: string | null
       toolPolicy?: Record<string, boolean>
+      advertisingToolChanges?: Record<string, boolean>
+      /** Seals the instructions version an autosave sitting left open (docs/standards/agent-documents.md). */
+      instructionsVersion?: true
     }) => {
       const { agentId, ...body } = input
       return apiClient.put<AgentRecord>(
@@ -85,8 +120,11 @@ export const useUpdateAgent = () => {
         AgentRecordSchema,
       )
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: agentKeys.all })
+    onSuccess: (agent, input) => {
+      if (input.systemPrompt !== undefined || input.speakingStyle !== undefined || input.instructionsVersion) {
+        void queryClient.invalidateQueries({ queryKey: agentKeys.documents(agent.id), exact: true })
+      }
+      return refreshAgentRecord(queryClient, apiClient, agent.id, {}).catch(() => undefined)
     },
   })
 }
@@ -123,6 +161,8 @@ export const useGenerateAgentAvatar = () => {
       role?: string
       systemPrompt?: string
       instructions?: string
+      /** One portrait in another style; absent, it is drawn in the team's. */
+      style?: AgentAvatarStyle
     }) => {
       const { agentId, ...body } = input
       return apiClient.post<{
@@ -209,7 +249,8 @@ export const useStartAgentConversation = () => {
         body,
       )
     },
-    onSuccess: (_result, input) => {
+    onSuccess: (result, input) => {
+      if (result.message) cacheSentThreadMessage(queryClient, result.message)
       void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(input.agentId) })
       void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
@@ -252,13 +293,15 @@ export const useDeleteAgent = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (agentId: string) => apiClient.delete<void>(`/api/v1/agents/${agentId}`),
+    mutationFn: (agentId: string) => apiClient.delete<void>(`/api/v1/agents/${agentId}?deleteDocuments=true`),
     onSuccess: async () => {
       // Channels too, not only agents: the delete removed every binding, so a
       // cached channel record still lists the agent as a participant.
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: agentKeys.all }),
         queryClient.invalidateQueries({ queryKey: channelKeys.all }),
+        queryClient.invalidateQueries({ queryKey: knowledgeKeys.spaces }),
+        queryClient.invalidateQueries({ queryKey: knowledgeKeys.rootNavigation }),
       ])
     },
   })

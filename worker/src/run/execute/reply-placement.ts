@@ -16,6 +16,10 @@ import type { DeepWaterHandoffRunLocator } from '@nessie/runtime'
  *    standalone contribution to the room, not an answer owed to the trigger.
  * 5. Otherwise the reply threads under the trigger message (#233 default,
  *    which is also what a null/absent judgement means).
+ *
+ * It decides where the answer lands, not what the run reads: every run reads
+ * its room, and a run with a root reads that whole exchange besides
+ * (`loadConversation`).
  */
 export const resolveReplyRootMessageId = (
   triggerMessage: { id: string; rootMessageId: string | null },
@@ -29,21 +33,6 @@ export const resolveReplyRootMessageId = (
   if (replyPlacement === 'channel') return undefined
   return triggerMessage.id
 }
-
-/**
- * Where a run's *reading* is scoped, which is not the same question as where
- * its reply lands.
- *
- * A run answering **inside** an existing reply thread reads that thread: the
- * exchange it is continuing is the replies under the root, not the room. A run
- * whose trigger is a top-level message is not inside a reply thread — it is
- * about to start one — so its conversation is the channel thread. Scoping that
- * run to its own trigger message would leave it a window of exactly one
- * message: no history, and no sight of a photo posted a moment earlier.
- */
-export const resolveConversationRootMessageId = (
-  triggerMessage: { rootMessageId: string | null },
-): string | undefined => triggerMessage.rootMessageId ?? undefined
 
 /**
  * Persist the resolved anchor onto the run row so REST readers (the thinking

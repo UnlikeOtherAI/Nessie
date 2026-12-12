@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerMcpCredentialRoutes } from '../src/sections/integrations/routes/mcp/credentials.js'
+import { registerMcpCredentialRoutes } from '../src/routes/mcp/credentials.js'
 import { RateLimiter } from '../src/services/rate-limit.js'
 
 const ORGANIZATION_ID = '11111111-1111-4111-8111-111111111111'
@@ -32,6 +32,12 @@ test('credential route stores plaintext once and never exposes its opaque ref', 
   let authMethod: 'api_key' | 'oauth2' = 'api_key'
   let authConfig: unknown = { method: 'api_key', headerName: 'X-API-Key', valuePrefix: '' }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    teamMember: { findMany: async () => [] },
+    channelMember: { findMany: async () => [] },
+    projectMember: { findMany: async () => [] },
     mcpServerInstance: {
       findFirst: async (args: { where: { catalogEntry?: unknown } }) =>
         args.where.catalogEntry
@@ -96,23 +102,21 @@ test('credential route stores plaintext once and never exposes its opaque ref', 
   }
 
   const app = Fastify()
-  await app.register(async (scoped) => {
-    registerMcpCredentialRoutes(scoped, {
-      mcpSecretStore: {
-        put: async ({ accessToken }) => {
-          storedSecrets.push(accessToken)
-          return 'secret_mcp_server_minted'
-        },
+  registerMcpCredentialRoutes(app, {
+    mcpSecretStore: {
+      put: async ({ accessToken }) => {
+        storedSecrets.push(accessToken)
+        return 'secret_mcp_server_minted'
       },
-      oauthSecretStore: {} as never,
-      prisma,
-      config,
-      rateLimiter,
-      requireActorContext: () => actorContext,
-      requireOwner: () => true,
-      secretResolver: {} as never,
-    })
-  }, { prefix: '/api/v1/integrations' })
+    },
+    oauthSecretStore: {} as never,
+    prisma,
+    config,
+    rateLimiter,
+    requireActorContext: () => actorContext,
+    requireOrgAdmin: () => true,
+    secretResolver: {} as never,
+  })
   await app.ready()
 
   try {

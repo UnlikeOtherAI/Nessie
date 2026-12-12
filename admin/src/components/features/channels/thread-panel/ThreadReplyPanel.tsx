@@ -1,3 +1,5 @@
+import { WaitingOnYou } from '../WaitingOnYou'
+import { Skeleton } from '../../../primitives/Skeleton'
 import {
   useCallback,
   useEffect,
@@ -12,12 +14,14 @@ import type { PendingStreamMessage } from '../../../../facades/threads/thinking'
 import type { useReplyThread } from '../useReplyThread'
 import { useFileDrop } from '../../../../hooks/useFileDrop'
 import { useStickToBottom } from '../../../../hooks/useStickToBottom'
-import { SidePanelShell } from '../side-panel/SidePanelShell'
+import { SidePanelShell } from '../../../shared/SidePanelShell'
 import { DropZoneOverlay } from '../../../shared/DropZoneOverlay'
 import { OversizePasteDialog } from '../../../shared/OversizePasteDialog'
 import type { MentionEntity } from '../../../shared/MentionInput'
 import type { AvatarSources } from '../../../shared/UserAvatar'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { useMessageJump } from '../useMessageJump'
+import { AlsoSendToChannel } from '../AlsoSendToChannel'
 import { ChannelComposer } from '../ChannelComposer'
 import { ChannelMessageFeed } from '../ChannelMessageFeed'
 import { buildFeedItems } from '../channel-feed'
@@ -26,12 +30,17 @@ import { replyComposerDraftKey } from '../composer-draft'
 import { useChannelComposer } from '../useChannelComposer'
 import { useResearchComposerButton } from '../../deep-water/useResearchComposerButton'
 import { useChannelMessageActions } from '../useChannelMessageActions'
+import { useFeedSteering } from '../useFeedSteering'
 import { ExecutorLeaseIndicator } from '../../executors/ExecutorLeaseIndicator'
+import { useArrivalComposerFocus } from './useArrivalComposerFocus'
 
-interface ThreadReplyPanelProps {
+export interface ThreadReplyPanelProps {
   activeChannel: ChannelRecord
   agentMap: Map<string, AgentRecord>
   channelUsers: UserRecord[]
+  // Every live run of the conversation: a one-on-one room's agent working on
+  // another exchange is what this composer's "after it finishes" says.
+  conversationPendingMessages: PendingStreamMessage[]
   // Structural fact from the page: the channel has at least one agent that
   // could pick a reply up, so the ambient liveness hint is worth showing.
   hasRespondingAgent: boolean
@@ -65,6 +74,7 @@ export const ThreadReplyPanel = ({
   activeChannel,
   agentMap,
   channelUsers,
+  conversationPendingMessages,
   hasRespondingAgent,
   isPersonalAssistantConversation,
   isExternalAgentConversation,
@@ -108,6 +118,7 @@ export const ThreadReplyPanel = ({
     setOversizePaste,
     mentionRef,
     isSendPending,
+    hasUnresolvedAttempt,
     sendError,
     attachments,
     insertEmoji,
@@ -129,7 +140,6 @@ export const ThreadReplyPanel = ({
     // resolves it from the route, so a reply inside a conversation posts into
     // that conversation rather than into the room's General thread.
     activeThreadId,
-    threadMessages: replies,
     currentUserId: meUserId,
     // A reply thread is its own conversation, so its draft is keyed by the root
     // message — closing the panel keeps the half-written reply.
@@ -141,7 +151,7 @@ export const ThreadReplyPanel = ({
   // Disabled while there is no composer to stage them in.
   const replyDrop = useFileDrop(attachments.addFiles,
     !root || Boolean(root.deletedAt) || root.requiresConfirmation === true
-    || activeChannel.viewerCanPost === false)
+    || activeChannel.viewerCanPost === false || isSendPending || hasUnresolvedAttempt)
   const {
     addReaction,
     cancelEdit,
@@ -159,7 +169,7 @@ export const ThreadReplyPanel = ({
   // Escape belongs to the input/mention menu.
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') {
+      if (event.key !== 'Escape' || event.defaultPrevented || mentionInvite.prompt) {
         return
       }
       const target = event.target as HTMLElement | null
@@ -170,7 +180,7 @@ export const ThreadReplyPanel = ({
     }
     window.addEventListener('keydown', closeOnEscape)
     return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [closeThread])
+  }, [closeThread, mentionInvite.prompt])
 
   // Render the root and replies as one continuous conversation. Rendering them
   // as separate feeds created a reply-count separator directly above the date
@@ -205,7 +215,39 @@ export const ThreadReplyPanel = ({
     pageCount: repliesQuery.pageCount,
   })
 
+  const messageJump = useMessageJump({
+    container: threadScroll.container,
+    enabled: Boolean(activeThreadId) && !isClosing,
+    loaded: rootQuery.isSuccess && repliesQuery.pageCount > 0,
+    messages: threadMessages,
+    scopeKey: `${activeThreadId}:${openRootMessageId}`,
+    releasePin: threadScroll.releasePin,
+    history: {
+      failed: repliesQuery.isFetchNextPageError,
+      hasMore: Boolean(repliesQuery.hasNextPage),
+      isLoading: repliesQuery.isFetching,
+      itemCount: replies.length,
+      loadMore: () => repliesQuery.fetchNextPage({ cancelRefetch: false, throwOnError: true }),
+      pageCount: repliesQuery.pageCount,
+    },
+  })
   const rootDeleted = Boolean(root?.deletedAt)
+  const replyCanPost = Boolean(root) && !rootDeleted && !root?.requiresConfirmation
+    && activeChannel.viewerCanPost !== false
+  const focusReplyComposer = useCallback(() => mentionRef.current?.focus(), [mentionRef])
+  // Opened from the main chat's "Open thread" row: the caret is in the composer.
+  useArrivalComposerFocus(focusReplyComposer, replyCanPost)
+  const roomAgents = useMemo(
+    () => [...agentMap.values()].filter((agent) => agent.channelIds.includes(activeChannel.id)),
+    [activeChannel.id, agentMap],
+  )
+  // The main chat's steering predicate on this reply thread's exchange.
+  const steering = useFeedSteering({
+    activeChannel, activeThreadId, agents: roomAgents, canPost: replyCanPost, currentUserId: meUserId,
+    exchangeRootId: openRootMessageId ?? null,
+    idlePlaceholder: t('thread.replyPlaceholder'), jumpHere: messageJump.jumpToMessage, messages: threadMessages,
+    openThread: thread.openThread, pending: conversationPendingMessages, users: channelUsers,
+  })
   // A room's local-apps launch carries into its own reply thread, so this is
   // the composer its holder keeps using: their lease sits in its toolbar,
   // exactly as the main composer's does. The server answers anyone else with
@@ -220,6 +262,7 @@ export const ThreadReplyPanel = ({
   return (
     <>
       <SidePanelShell
+      fill={Boolean(activeChannel.dashboardId)}
         ariaLabel={root?.requiresConfirmation ? t('overhaul.announcement') : t('overhaul.thread')}
         containerProps={replyDrop.dropHandlers}
         isClosing={isClosing}
@@ -236,7 +279,7 @@ export const ThreadReplyPanel = ({
           subtitle={channelLabel(activeChannel)} />
 
         {rootQuery.isLoading ? (
-          <div className="p-5 text-sm text-[color:var(--tx3)]">{t('thread.loading')}</div>
+          <Skeleton className="p-5" label={t('thread.loading')} variant="feed" />
         ) : rootQuery.isError || !root ? (
           <div className="flex flex-col items-start gap-3 p-5">
             <p className="text-sm text-[color:var(--tx2)]">
@@ -263,9 +306,11 @@ export const ThreadReplyPanel = ({
                     {t('thread.deletedRoot')}
                   </div>
                 ) : null}
-                <ChannelMessageFeed
+                <ChannelMessageFeed key={openRootMessageId}
+                  readOnly={activeChannel.viewerCanPost === false}
                   channelAdminOnlyPosting={activeChannel.adminOnlyPosting}
                   viewerCanConfigureAnnouncements={activeChannel.viewerCanConfigureAnnouncements}
+                  channel={activeChannel}
                   channelId={activeChannel.id}
                   agentById={agentMap}
                   agentMap={agentMap}
@@ -274,6 +319,7 @@ export const ThreadReplyPanel = ({
                   editingContent={editingContent}
                   editingMessageId={editingMessageId}
                   feedItems={threadFeedItems}
+                  revealMessageId={messageJump.revealMessageId}
                   historyStatus={{
                     hasOlder: Boolean(repliesQuery.hasNextPage),
                     isLoadingOlder: repliesQuery.isFetchingNextPage,
@@ -289,6 +335,7 @@ export const ThreadReplyPanel = ({
                   pendingMessages={pendingMessages}
                   renderContent={renderContent}
                   showLivenessHint={liveness.visible}
+                  steering={steering.feed}
                   thinkingSurface="thread"
                   threadId={activeThreadId}
                   token={token}
@@ -311,7 +358,7 @@ export const ThreadReplyPanel = ({
               <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
                 {t('overhaul.confirmAnnouncement')}
               </div>
-            ) : activeChannel.viewerCanPost === false ? (
+            ) : activeChannel.scope === 'clients' ? null : activeChannel.viewerCanPost === false ? (
               <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
                 {activeChannel.adminOnlyPosting
                   ? t('overhaul.adminsReplyOnly')
@@ -319,24 +366,26 @@ export const ThreadReplyPanel = ({
               </div>
             ) : (
               <>
-                <label className="flex flex-shrink-0 items-center gap-2 px-5 pb-1 text-xs text-[color:var(--tx2)]">
-                  <input
-                    checked={alsoSendToChannel}
-                    className="accent-[var(--accent)]"
-                    onChange={(event) => setAlsoSendToChannel(event.target.checked)}
-                    type="checkbox"
-                  />
-                  {t('thread.alsoSendTo', { channel: channelLabel(activeChannel) })}
-                </label>
+                {activeThreadId && openRootMessageId ? <WaitingOnYou channelId={activeChannel.id}
+                  threadId={activeThreadId} rootMessageId={openRootMessageId}
+                  onJump={({ messageId }) => messageJump.jumpToMessage(messageId)} /> : null}
+                <AlsoSendToChannel
+                  checked={alsoSendToChannel}
+                  disabled={isSendPending || hasUnresolvedAttempt}
+                  label={t('thread.alsoSendTo', { channel: channelLabel(activeChannel) })}
+                  className="flex-shrink-0"
+                  onChange={setAlsoSendToChannel}
+                />
                 <ChannelComposer
                   attachments={attachments}
                   executorLeaseIndicator={executorLeaseIndicator}
                   isSendPending={isSendPending}
+                  hasUnresolvedAttempt={hasUnresolvedAttempt}
                   sendError={sendError}
                   mentionEntities={mentionEntities}
                   mentionRef={mentionRef}
                   message={message}
-                  placeholder={t('thread.replyPlaceholder')}
+                  placeholder={steering.placeholder}
                   onChangeMessage={setMessage}
                   onInsertAtSign={() => mentionRef.current?.insertAtSign()}
                   onInsertEmoji={insertEmoji}

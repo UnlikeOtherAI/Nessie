@@ -1,0 +1,8 @@
+{
+  "url": "https://github.com/a2ui-project/a2ui.git",
+  "plugin": {
+    "packageIdentity": "a2ui",
+    "targetName": "A2UISchemaGeneratorPlugin",
+    "fingerprint": "0c08d86cc0437474d860533096a1fe127f133e71"
+  }
+}

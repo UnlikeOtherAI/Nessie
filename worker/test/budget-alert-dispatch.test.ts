@@ -54,7 +54,8 @@ type FakeState = {
   teamMembers: ScopeMember[]
   projectMembers: ScopeMember[]
   users: Array<{ id: string; preferences: unknown; uoaSub?: string | null }>
-  tokens: Array<{ id: string; userId: string; token: string; platform: 'ios' | 'android' }>
+  tokens: Array<{ id: string; userId: string; token: string; platform: 'ios' | 'android';
+    organizationId: string; inactiveAt: Date | null; uoaIdentity: null; apnsEnvironment: null }>
 }
 
 const makeFakePrisma = (state: FakeState): BudgetAlertDispatchPrisma =>
@@ -63,6 +64,7 @@ const makeFakePrisma = (state: FakeState): BudgetAlertDispatchPrisma =>
     // the losing side is proved against the real unique index in
     // `test/db/push-dispatch-idempotency.test.ts`.
     $executeRaw: async () => 1,
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     budgetAlert: {
       findUnique: async ({
         where,
@@ -112,17 +114,28 @@ const makeFakePrisma = (state: FakeState): BudgetAlertDispatchPrisma =>
       findMany: async ({
         where,
       }: {
-        where: { deactivatedAt: null; role: 'owner' }
+        where: { deactivatedAt: null; role: { in: string[] } }
       }) =>
         state.orgMembers
-          .filter((m) => m.deactivatedAt === null && m.role === where.role)
+          .filter((m) => m.deactivatedAt === null && where.role.in.includes(m.role))
           .map((m) => ({ userId: m.userId })),
+      findFirst: async ({ where }: { where: { userId: string } }) => {
+        const member = state.orgMembers.find((m) => m.userId === where.userId && m.deactivatedAt === null)
+        return member ? { id: `member-${member.userId}`, role: member.role } : null
+      },
+    },
+    team: {
+      findFirst: async ({ where }: { where: { id: string } }) =>
+        where.id === 'team-1' ? { id: 'team-1' } : null,
     },
     teamMember: {
       findMany: async ({ where }: { where: { role: { in: string[] } } }) =>
         state.teamMembers
           .filter((m) => where.role.in.includes(m.role))
           .map((m) => ({ userId: m.userId })),
+      findFirst: async ({ where }: { where: { userId: string } }) =>
+        state.teamMembers.some((m) => m.userId === where.userId)
+          ? { id: `team-member-${where.userId}` } : null,
     },
     projectMember: {
       findMany: async ({ where }: { where: { role: { in: string[] } } }) =>
@@ -133,6 +146,10 @@ const makeFakePrisma = (state: FakeState): BudgetAlertDispatchPrisma =>
     user: {
       findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
         state.users.filter((u) => where.id.in.includes(u.id)),
+      findUnique: async ({ where }: { where: { id: string } }) => {
+        const user = state.users.find((u) => u.id === where.id)
+        return user ? { uoaSub: user.uoaSub ?? null } : null
+      },
     },
     deviceToken: {
       findMany: async ({
@@ -141,6 +158,8 @@ const makeFakePrisma = (state: FakeState): BudgetAlertDispatchPrisma =>
         where: { organizationId: string; userId: { in: string[] } }
       }) =>
         state.tokens.filter((t) => where.userId.in.includes(t.userId)),
+      findUnique: async ({ where }: { where: { id: string } }) =>
+        state.tokens.find((t) => t.id === where.id) ?? null,
       deleteMany: async () => ({ count: 0 }),
     },
     pushDelivery: {
@@ -195,9 +214,13 @@ const tok = (userId: string): FakeState['tokens'][number] => ({
   userId,
   token: `device-${userId}`,
   platform: 'ios',
+  organizationId: 'org-1',
+  inactiveAt: null,
+  uoaIdentity: null,
+  apnsEnvironment: null,
 })
 
-test('notifies only active organisation owners for a team budget', async () => {
+test('notifies active organisation owners and admins for a team budget', async () => {
   const state: FakeState = {
     orgMembers: [
       { userId: 'owner-1', role: 'owner', deactivatedAt: null },
@@ -207,6 +230,7 @@ test('notifies only active organisation owners for a team budget', async () => {
     ],
     teamMembers: [
       { userId: 'owner-1', role: 'admin' }, // also an org owner — must dedupe
+      { userId: 'admin-1', role: 'admin' },
       { userId: 'team-mgr', role: 'admin' },
       { userId: 'team-plain', role: 'member' },
     ],
@@ -226,8 +250,8 @@ test('notifies only active organisation owners for a team budget', async () => {
   )
 
   const notified = apnsCalls.map((c) => c.token).sort()
-  assert.deepEqual(notified, ['device-owner-1'])
-  assert.equal(summary.sent, 1)
+  assert.deepEqual(notified, ['device-admin-1', 'device-owner-1'])
+  assert.equal(summary.sent, 2)
 })
 
 test('respects push preferences (pushEnabled=false is suppressed)', async () => {
@@ -251,7 +275,7 @@ test('respects push preferences (pushEnabled=false is suppressed)', async () => 
   assert.deepEqual(apnsCalls.map((c) => c.token), [])
 })
 
-test('org-scoped budget notifies owners', async () => {
+test('org-scoped budget notifies owners and admins', async () => {
   const state: FakeState = {
     orgMembers: [
       { userId: 'owner-1', role: 'owner', deactivatedAt: null },
@@ -273,7 +297,7 @@ test('org-scoped budget notifies owners', async () => {
     { ...teamPayload(), scopeType: 'organization', scopeId: 'org-1', scopeLabel: 'Acme' },
   )
 
-  assert.deepEqual(apnsCalls.map((c) => c.token), ['device-owner-1'])
+  assert.deepEqual(apnsCalls.map((c) => c.token).sort(), ['device-admin-1', 'device-owner-1'])
 })
 
 test('budget alerts include the Ops usage deep link in native payloads', async () => {
@@ -301,7 +325,10 @@ test('budget push copy follows local-account language and never reads a UOA pref
       { userId: 'uoa-owner', role: 'owner', deactivatedAt: null },
       { userId: 'invalid-owner', role: 'owner', deactivatedAt: null },
     ],
-    teamMembers: [],
+    teamMembers: [
+      { userId: 'local-owner', role: 'admin' },
+      { userId: 'invalid-owner', role: 'admin' },
+    ],
     projectMembers: [],
     users: [
       { id: 'local-owner', preferences: { language: 'cs' } },
@@ -319,10 +346,9 @@ test('budget push copy follows local-account language and never reads a UOA pref
 
   assert.match(apnsPayloads[0]?.title ?? '', /Upozornění na rozpočet/u)
   assert.match(apnsPayloads[0]?.body ?? '', /tento měsíc/u)
+  assert.equal(apnsPayloads.length, 2, 'a UOA identity cannot borrow a local organisation membership')
   assert.match(apnsPayloads[1]?.title ?? '', /^Budget alert — Team Squad/u)
   assert.match(apnsPayloads[1]?.body ?? '', /this month/u)
-  assert.equal(apnsPayloads[2]?.title, apnsPayloads[1]?.title)
-  assert.equal(apnsPayloads[2]?.body, apnsPayloads[1]?.body)
 })
 
 // Plan §10.9: budget alerts reach the bell. The row is written for every active
@@ -346,7 +372,7 @@ const ownersState = (over: Partial<FakeState> = {}): FakeState => ({
     { userId: 'owner-gone', role: 'owner', deactivatedAt: new Date() },
     { userId: 'admin-1', role: 'admin', deactivatedAt: null },
   ],
-  teamMembers: [],
+  teamMembers: [{ userId: 'owner-2', role: 'admin' }],
   projectMembers: [],
   users: [
     { id: 'owner-1', preferences: { pushEnabled: false } },
@@ -356,7 +382,7 @@ const ownersState = (over: Partial<FakeState> = {}): FakeState => ({
   ...over,
 })
 
-test('every active owner gets a bell row, even with pushes off and no devices', async () => {
+test('every active owner and admin gets a bell row, even with pushes off and no devices', async () => {
   const state = ownersState({ noPushCredentials: true })
   const summary = await handleBudgetAlertDispatch(
     { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, retryDelayMs: () => 0 },
@@ -366,7 +392,10 @@ test('every active owner gets a bell row, even with pushes off and no devices', 
   assert.equal(summary.sent, 0)
   assert.deepEqual(
     (state.alerts ?? []).map((row) => [row.userId, row.kind, row.budgetAlertId]).sort(),
-    [['owner-1', 'budget_alert', 'marker-1'], ['owner-2', 'budget_alert', 'marker-1']],
+    [
+      ['admin-1', 'budget_alert', 'marker-1'],
+      ['owner-1', 'budget_alert', 'marker-1'], ['owner-2', 'budget_alert', 'marker-1'],
+    ],
   )
   assert.deepEqual(
     [...new Set((state.alerts ?? []).map((row) => row.eventKey))],
@@ -381,7 +410,7 @@ test('a redelivered job writes no second row, and the push goes only where allow
   await handleBudgetAlertDispatch(deps, { ...teamPayload(), periodStart: PERIOD_START })
   await handleBudgetAlertDispatch(deps, { ...teamPayload(), periodStart: PERIOD_START })
 
-  assert.equal(state.alerts?.length, 2)
+  assert.equal(state.alerts?.length, 3)
   // owner-1 turned pushes off: a bell row, no push. owner-2 is pushed.
   assert.ok(apnsCalls.length > 0)
   assert.ok(apnsCalls.every((call) => call.token === 'device-owner-2'))

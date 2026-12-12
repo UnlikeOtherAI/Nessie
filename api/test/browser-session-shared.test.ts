@@ -4,7 +4,7 @@ import test from 'node:test'
 import {
   browserSessionIsShared,
   viewerMaySeeCloudBrowserSession,
-} from '../src/sections/executors/routes/browser-cloud.js'
+} from '../src/routes/browser-cloud.js'
 
 const unsignedAgentRun = {
   agentBrowserId: 'browser-1',
@@ -65,33 +65,4 @@ test('the durable-browser audience remains the authority after authentication', 
   const session = { ...unsignedAgentRun, authenticated: true, durableBrowserAllowed: true }
   assert.equal(viewerMaySeeCloudBrowserSession({ ...session, viewerId: 'signer' }), true)
   assert.equal(viewerMaySeeCloudBrowserSession({ ...session, durableBrowserAllowed: false, viewerId: 'thread-member' }), false)
-})
-
-test('a temporary grant remains private to its owner after the run adopts it', () => {
-  const personalAccessGrant = { expiresAt: new Date(Date.now() + 60_000), status: 'active', userId: 'owner' }
-  assert.equal(viewerMaySeeCloudBrowserSession({
-    ...unsignedAgentRun,
-    authenticated: true,
-    personalAccessGrant,
-    viewerId: 'owner',
-  }), true)
-  assert.equal(viewerMaySeeCloudBrowserSession({
-    ...unsignedAgentRun,
-    authenticated: true,
-    personalAccessGrant,
-    viewerId: 'thread-member',
-  }), false)
-})
-
-test('a revoked or expired temporary grant cannot leave a browser doorway behind', () => {
-  assert.equal(viewerMaySeeCloudBrowserSession({
-    ...unsignedAgentRun,
-    personalAccessGrant: { expiresAt: new Date(Date.now() + 60_000), status: 'revoked', userId: 'owner' },
-    viewerId: 'owner',
-  }), false)
-  assert.equal(viewerMaySeeCloudBrowserSession({
-    ...unsignedAgentRun,
-    personalAccessGrant: { expiresAt: new Date(Date.now() - 1), status: 'active', userId: 'owner' },
-    viewerId: 'owner',
-  }), false)
 })

@@ -1,7 +1,12 @@
 import { z } from 'zod'
 
+import { ConnectionHealthAlertMetadataSchema } from './connection-health.js'
 import { CommsEndpointProviderSchema } from './customer-comms.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { COMMS_CUSTOMER_ATTENTION_REASONS } from './customer-comms-meta.js'
+import { FolderSyncHealthReasonSchema } from '@nessie/executor-protocol/executor-folder-sync'
+import { ExecutorSessionAlertSummarySchema } from './executor-session-alerts.js'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
+import { SafeguardingCaseAlertSummarySchema, SupervisorConcernAlertSummarySchema } from './supervision-outcomes.js'
 
 /**
  * Persistent recipient-private attention. Every kind is revalidated against
@@ -16,6 +21,7 @@ import { TimestampSchema } from './schema-primitives.js'
 export const UserAlertKindSchema = z.enum([
   'mention',
   'task_assigned',
+  'task_due',
   'knowledge_published',
   // A scheduled trigger became non-runnable. Durable rather than push-only: the
   // failure this surfaces was previously invisible unless somebody opened the
@@ -75,8 +81,55 @@ export const UserAlertKindSchema = z.enum([
   // (`deep-crm-sync:<team>:<revision>`), to the organisation's owners, and
   // revalidated against the team's live sync health so a repair clears it.
   'deep_crm_sync_health',
+  // Customer-billing alerts carry source-owned status, scoped to one team.
+  'billing_attention',
+  'billing_funding_request',
+  // The Agent Store: a reviewer's decision on a listing, or its removal, for
+  // the people behind it (`agent-store:<versionId>:<decision>`), and a public
+  // submission waiting, for every super-admin (`agent-store:submitted:<versionId>`).
+  // Written in the deploy that adds it: no realtime frame carries it, only the
+  // recipient's next bell read.
+  'agent_store',
+  // A number application's provider decision, for the person who submitted it
+  // (`sms-application-decision:<application>:<status>`). Written in the deploy
+  // that adds it: no realtime frame carries it, only the recipient's next bell read.
+  'sms_application_decision',
+  // Folder sync on a private computer, for its owner: a health transition
+  // (`folder-sync-health:<executor>:<revision>`) or a reported conflict row
+  // (`folder-sync-conflict:<row>`). The bell surfaces it to that owner while
+  // the computer still syncs and the cause stands, and opens its Sync tab.
+  'executor_folder_sync',
+  // A coding session on a private computer, for its pairing owner: it started
+  // waiting on them (`executor-session:<executor>:<session>:waiting:<since>`),
+  // or a running session finished a turn, failed or closed. The bell shows a
+  // wait only while the session still waits, and opens the session's page.
+  'executor_session',
+  // A supervised member's conversation was judged to be one a supervisor
+  // should know about (`supervisor-concern:<concernId>`), for each of the
+  // team's admins who takes that kind. Opens the conversation in the
+  // supervisors' reader. No realtime frame carries it.
+  'supervisor_concern',
+  // A safeguarding case is waiting (`safeguarding-case:<caseId>`), for each
+  // safeguarding reviewer outside the case's organisation, in the reviewer's
+  // own bell. Names nothing but the case. No realtime frame carries it.
+  'safeguarding_case',
+  // A person's own mail or calendar connection stopped working
+  // (`connection-health:<source>:<connection>:<revision>`), for that person
+  // alone, once per change of its health. It names the remedy (reconnect, or
+  // allow the calendar) and stops surfacing once the connection works again.
+  // No realtime frame carries it, only the owner's next bell read.
+  'connection_health',
 ])
 export type UserAlertKind = z.infer<typeof UserAlertKindSchema>
+
+export const BillingAttentionKindSchema = z.enum([
+  'low_credits',
+  'credits_exhausted',
+  'payment_action_required',
+  'card_expired',
+  'auto_top_up_paused',
+])
+export type BillingAttentionKind = z.infer<typeof BillingAttentionKindSchema>
 
 /**
  * What a `budget_alert` row says: which budget, what happened, how far along.
@@ -99,7 +152,8 @@ export type BudgetAlertSummary = z.infer<typeof BudgetAlertSummarySchema>
  * channel or customer reads by its current name.
  */
 export const ClientsAttentionSummarySchema = z.object({
-  reason: z.enum(['channel_needs_reconnecting', 'agent_needs_help', 'auto_replies_paused']),
+  reason: z.enum(['channel_needs_reconnecting', 'agent_needs_help', 'auto_replies_paused', 'service_paused',
+    'website_chat_busy', ...COMMS_CUSTOMER_ATTENTION_REASONS]),
   provider: CommsEndpointProviderSchema,
   channelLabel: z.string(),
   /** Null for a channel alert. */
@@ -108,6 +162,46 @@ export const ClientsAttentionSummarySchema = z.object({
   agentName: z.string().nullable(),
 })
 export type ClientsAttentionSummary = z.infer<typeof ClientsAttentionSummarySchema>
+
+/** What an `sms_application_decision` row says: which application, for which country, decided how. */
+export const SmsApplicationDecisionSummarySchema = z.object({
+  applicationId: z.string().uuid(),
+  country: z.string().regex(/^[A-Z]{2}$/),
+  status: z.enum(['approved', 'rejected', 'expired']),
+})
+export type SmsApplicationDecisionSummary = z.infer<typeof SmsApplicationDecisionSummarySchema>
+
+/**
+ * What an `executor_folder_sync` row says, from its own metadata: a health
+ * transition with its reason, or a conflict a person must decide. Neither the
+ * computer's name nor a file name travels: the bell can reach a lock screen,
+ * and both belong on the computer's owner-only Sync tab, which the row opens.
+ */
+export const ExecutorFolderSyncAlertSummarySchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('health'), reason: FolderSyncHealthReasonSchema }),
+  z.object({ type: z.literal('conflict') }),
+])
+export type ExecutorFolderSyncAlertSummary = z.infer<typeof ExecutorFolderSyncAlertSummarySchema>
+
+/** Why an `agent_store` row was written. Also the last segment of its `eventKey`. */
+export const AGENT_STORE_ALERT_REASONS = ['submitted', 'approved', 'changes_requested', 'rejected', 'removed'] as const
+export const AgentStoreAlertReasonSchema = z.enum(AGENT_STORE_ALERT_REASONS)
+export type AgentStoreAlertReason = z.infer<typeof AgentStoreAlertReasonSchema>
+
+/**
+ * What an `agent_store` row says, read when the bell is, so a renamed listing
+ * reads by its current name. `submitted` is a super-admin's (it links to the
+ * submission); every other reason is for the people behind the listing (it
+ * links to the listing's Manage tab). A reviewer is never named.
+ */
+export const AgentStoreAlertSummarySchema = z.object({
+  reason: AgentStoreAlertReasonSchema,
+  slug: z.string().min(1),
+  listingName: z.string(),
+  versionId: z.string().uuid(),
+  versionNumber: z.number().int().positive(),
+})
+export type AgentStoreAlertSummary = z.infer<typeof AgentStoreAlertSummarySchema>
 
 export const TeamInvitationAlertMetadataSchema = z.object({
   inviteId: z.string().min(1),
@@ -119,9 +213,10 @@ export const TeamInvitationAlertMetadataSchema = z.object({
   // row still name where the invitation came from.
   organizationId: z.string().min(1),
   teamId: z.string().min(1),
-  teamName: z.string().min(1),
-  orgName: z.string().min(1).optional(),
-  invitedBy: z.string().min(1).optional(),
+  // Missing current labels do not erase the stable invitation/action references.
+  teamName: z.string().min(1).nullable(),
+  orgName: z.string().min(1).nullable().optional(),
+  invitedBy: z.string().min(1).nullable().optional(),
   expiresAt: TimestampSchema.optional(),
 }).strict()
 export type TeamInvitationAlertMetadata = z.infer<
@@ -169,6 +264,28 @@ export const UserAlertRecordSchema = z.object({
   // The team a DeepCRM alert is about, by its current name. Present only on
   // the two DeepCRM kinds; optional so the previous build's rows still parse.
   deepCrmTeamName: z.string().nullable().optional(),
+  billingTeamId: z.string().uuid().nullable().optional(),
+  billingAttention: BillingAttentionKindSchema.nullable().optional(),
+  // Present only on an `agent_store` row; optional so the previous build's
+  // rows still parse.
+  agentStore: AgentStoreAlertSummarySchema.nullable().optional(),
+  // Present only on an `sms_application_decision` row; optional for the same reason.
+  smsApplicationDecision: SmsApplicationDecisionSummarySchema.nullable().optional(),
+  // Present only on an `executor_folder_sync` row: the computer it opens and
+  // what happened. Optional so the previous build's rows still parse.
+  executorId: z.string().uuid().nullable().optional(),
+  executorFolderSync: ExecutorFolderSyncAlertSummarySchema.nullable().optional(),
+  // Present only on an `executor_session` row; optional so the previous
+  // build's rows still parse.
+  executorSession: ExecutorSessionAlertSummarySchema.nullable().optional(),
+  // Present only on a `supervisor_concern` row; optional so the previous
+  // build's rows still parse.
+  supervisorConcern: SupervisorConcernAlertSummarySchema.nullable().optional(),
+  // Present only on a `safeguarding_case` row; optional for the same reason.
+  safeguardingCase: SafeguardingCaseAlertSummarySchema.nullable().optional(),
+  // Present only on a `connection_health` row: which of the person's own
+  // accounts stopped working and why. Optional so the previous build's rows still parse.
+  connectionHealth: ConnectionHealthAlertMetadataSchema.nullable().optional(),
   metadata: TeamInvitationAlertMetadataSchema.nullable(),
   actorUserId: z.string().uuid().nullable(),
   actorAgentId: z.string().uuid().nullable(),

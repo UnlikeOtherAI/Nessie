@@ -254,7 +254,7 @@ dbTest("an agent run's first write takes a version, and its second does not", as
     const version = await seed.prisma.knowledgePageVersion.findUniqueOrThrow({
       where: { id: first.safetyNetVersionId as string },
     })
-    assert.equal(version.changeComment, 'before: Analyst started editing')
+    assert.equal(version.changeComment, 'Before editing')
 
     const second = await write(
       service, seed, page.id, client, 1,
@@ -475,6 +475,33 @@ dbTest('an imported page catches up: its marker batch parses on the wire', async
     assert.ok(announced, 'the import announced itself on the page lane')
     SpreadsheetAppliedBatchSchema.parse(announced.data)
     assert.equal((announced.data as { diffs: unknown }).diffs, null)
+  } finally {
+    await seed.teardown()
+  }
+})
+
+dbTest('an older snapshot finishing last cannot replace a newer published workbook', async () => {
+  const seed = await seedSpreadsheetFixture('snapshot-order')
+  try {
+    const service = createTestService(seed)
+    const page = await newPage(seed, service, 'Two saves')
+    const input = { organizationId: seed.organizationId, pageId: page.id, actor: userActor(seed),
+      attribution: attributionFor(seed), reason: 'named' as const, changeComment: 'Named version' }
+    const client = createEmptyWorkbook('Sheet1')
+    await write(service, seed, page.id, client, 0, () => client.model.setUserInput(0, 1, 1, 'first'))
+    let newerId: string | undefined
+    const slow = { ...service, addFileVersion: async (version: Parameters<typeof service.addFileVersion>[0]) => {
+      await write(service, seed, page.id, client, 1, () => client.model.setUserInput(0, 1, 1, 'second'))
+      newerId = (await createSpreadsheetSnapshot(service, input)).versionId
+      return service.addFileVersion(version)
+    } }
+    await assert.rejects(createSpreadsheetSnapshot(slow, input), /newer workbook snapshot/)
+    const head = await seed.prisma.spreadsheetHead.findUniqueOrThrow({ where: { pageId: page.id } })
+    assert.equal(head.snapshotSeq, 2n)
+    assert.equal(head.snapshotVersionId, newerId)
+    assert.equal(head.batchesSinceSnapshot, 0)
+    const saved = await seed.prisma.knowledgePage.findUniqueOrThrow({ where: { id: page.id } })
+    assert.equal(saved.publishedVersionId, newerId)
   } finally {
     await seed.teardown()
   }

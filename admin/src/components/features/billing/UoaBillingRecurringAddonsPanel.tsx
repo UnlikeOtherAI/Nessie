@@ -1,9 +1,11 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { BillingOrganisationFinancialScopeV1 } from '@unlikeotherai/billing-statement-protocol'
 import type {
-  BillingRecurringAddonCancellationConfirmationV1,
-  BillingRecurringAddonCancellationPreviewV1,
-} from '@unlikeotherai/billing-statement-protocol'
+  OrganisationAddonCancellationConfirmation,
+  OrganisationAddonCancellationPreview,
+} from '../../../facades/billing/organisation-types'
 
 import {
   useUoaBillingCapability,
@@ -12,25 +14,38 @@ import {
   useUoaBillingRecurringAddonCheckout,
   useUoaBillingRecurringAddons,
 } from '../../../facades/billing/hooks'
+import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
+import { isAppStoreApp } from '../../../lib/app-store-app'
 import { Dialog } from '../../shared/Dialog'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { Row } from '../../shared/RowList'
+import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
+import { teamsFromMe } from '../../../lib/teams'
 
-export const UoaBillingRecurringAddonsPanel = () => {
+export const UoaBillingRecurringAddonsPanel = ({ financialScope }: {
+  financialScope: BillingOrganisationFinancialScopeV1
+}) => {
   const { t } = useTranslation('billing')
+  const me = useOptionalAuthSession()?.me
   // Every billing read waits for the capability grant. When that read fails
   // the add-ons query never runs, so this list says why it is empty instead of
   // sitting under its heading with nothing in it.
   const capability = useUoaBillingCapability()
-  const addons = useUoaBillingRecurringAddons()
+  const addons = useUoaBillingRecurringAddons(financialScope)
   const checkout = useUoaBillingRecurringAddonCheckout()
   const cancellationPreview = useUoaBillingRecurringAddonCancellationPreview()
   const cancellationConfirm = useUoaBillingRecurringAddonCancellationConfirm()
   const [preview, setPreview] =
-    useState<BillingRecurringAddonCancellationPreviewV1 | null>(null)
+    useState<OrganisationAddonCancellationPreview | null>(null)
   const [confirmation, setConfirmation] =
-    useState<BillingRecurringAddonCancellationConfirmationV1 | null>(null)
+    useState<OrganisationAddonCancellationConfirmation | null>(null)
   const data = addons.data
+  const targetTeam = data?.subject.team_id
+    ? teamsFromMe(me ?? null).find((team) => team.teamId === data.subject.team_id) : undefined
+  // An App Store app sells nothing: it lists only the add-ons the team already
+  // has, with cancelling as their one action, and no heading when there are none.
+  const sells = !isAppStoreApp()
+  const offers = (sells ? data?.offers : data?.offers.filter((offer) => offer.subscription !== null)) ?? []
   const actionPending = checkout.isPending
     || cancellationPreview.isPending
     || cancellationConfirm.isPending
@@ -40,41 +55,46 @@ export const UoaBillingRecurringAddonsPanel = () => {
     cancellationConfirm.error,
   ].find((value): value is Error => value instanceof Error)
 
+  if (!sells && data && offers.length === 0) return null
+  if (addons.isSuccess && offers.length === 0) return null
+
   return (
     <section data-testid="uoa-billing-recurring-addons">
-      <h3 className="mb-1 text-sm font-medium text-[color:var(--tx3)]">
-        {t('addons.title')}
-      </h3>
-      <ul className="divide-y divide-[color:var(--sep)]" aria-label={t('addons.title')}>
+      <h2 className="admin-section-heading mb-3">
+        {targetTeam ? t('addons.forTeam', { name: targetTeam.label }) : t('addons.title')}
+      </h2>
+      {data?.description && <p className="mb-3 text-sm text-[color:var(--tx2)]">{data.description}</p>}
+      <ul className="record-list-frame divide-y divide-[color:var(--sep)]" aria-label={t('addons.title')}>
         {capability.isError ? (
-          <li className="py-3 text-sm text-[color:var(--tx3)]">
+          <li className="px-5 py-4 text-sm text-[color:var(--tx3)]">
             {t('addons.capabilityUnavailable')}{' '}
             <button className="underline" onClick={() => void capability.refetch()} type="button">
               {t('addons.retry')}
             </button>
           </li>
         ) : addons.isLoading ? (
-          <li className="py-3 text-sm text-[color:var(--tx3)]">
-            {t('addons.loading')}
+          <li className="px-5 py-4">
+            <Skeleton label={t('addons.loading')} variant="list" />
           </li>
         ) : addons.isError ? (
-          <li className="py-3 text-sm text-[color:var(--danger-text)]">
+          <li className="px-5 py-4 text-sm text-[color:var(--danger-text)]">
             {t('addons.unavailable')}{' '}
             <button className="underline" onClick={() => void addons.refetch()} type="button">
               {t('addons.retry')}
             </button>
           </li>
-        ) : data?.offers.map((offer) => (
+        ) : data && offers.map((offer) => (
           <Row
             key={offer.id}
             subtitle={offer.description}
             title={offer.name}
             trailing={
-              <span className="text-[color:var(--tx2)]">
+              <span className="hidden text-[color:var(--tx2)] sm:inline">
                 {offer.monthly_price.display}
               </span>
             }
           >
+            <p className="mt-1 text-sm text-[color:var(--tx2)] sm:hidden">{offer.monthly_price.display}</p>
             <p className="mt-1 text-xs text-[color:var(--tx2)]">
               {offer.entitlement.display_status} · {offer.entitlement.description}
             </p>
@@ -87,24 +107,21 @@ export const UoaBillingRecurringAddonsPanel = () => {
             )}
             {data.viewer.role === 'billing_manager' && (
               <div className="mt-3 flex flex-wrap gap-2">
-                {offer.actions.map((action) => (
+                {offer.actions.filter((action) => (sells || action.id === 'cancel')
+                  && (action.id !== 'subscribe' || !offer.subscription || action.enabled)).map((action) => (
                   <button
-                    className={action.id === 'subscribe'
-                      ? 'admin-button admin-button-primary admin-button-compact'
-                      : 'admin-button admin-button-secondary admin-button-compact'}
+                    className={`admin-button max-w-full whitespace-normal ${action.id === 'subscribe'
+                      ? 'admin-button-primary' : 'admin-button-secondary'}`}
                     disabled={!action.enabled || actionPending}
                     key={action.id}
                     onClick={() => {
                       if (action.id === 'subscribe') {
-                        checkout.mutate(offer.id, {
-                          onSuccess: (result) => {
-                            window.location.assign(result.redirect_url)
-                          },
-                        })
+                        checkout.mutate({ offerId: offer.id, billing_context: action.request.body.billing_context })
                         return
                       }
                       cancellationPreview.mutate(
-                        action.request.body.subscription_id,
+                        { subscriptionId: action.request.body.subscription_id,
+                          billing_context: action.request.body.billing_context },
                         {
                           onSuccess: (result) => {
                             setConfirmation(null)
@@ -126,13 +143,13 @@ export const UoaBillingRecurringAddonsPanel = () => {
       </ul>
       {actionError && !preview && (
         <div className="mt-4 text-sm text-[color:var(--danger-text)]">
-          {actionError.message}
+          {billingActionErrorMessage(actionError)}
         </div>
       )}
       {preview && (
         <AddonCancellationDialog
           confirmation={confirmation}
-          error={actionError?.message ?? null}
+          error={billingActionErrorMessage(actionError)}
           onClose={() => {
             if (cancellationConfirm.isPending) return
             setPreview(null)
@@ -165,12 +182,12 @@ const AddonCancellationDialog = ({
   pending,
   preview,
 }: {
-  confirmation: BillingRecurringAddonCancellationConfirmationV1 | null
+  confirmation: OrganisationAddonCancellationConfirmation | null
   error: string | null
   onClose: () => void
   onConfirm: () => void
   pending: boolean
-  preview: BillingRecurringAddonCancellationPreviewV1
+  preview: OrganisationAddonCancellationPreview
 }) => {
   const { t, i18n } = useTranslation('billing')
   return (

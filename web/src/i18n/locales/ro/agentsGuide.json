@@ -1,0 +1,408 @@
+{
+  "intro": "Un agent este un coleg AI cu nume, instrucțiuni, model și instrumentele pe care i le permiteți. Dumneavoastră decideți ce face, ce poate folosi și cine lucrează cu el. Apoi lucrează în conversațiile, canalele și proiectele dvs. și întreabă o persoană înainte de orice acțiune care are nevoie de una.",
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "Selectați echipa, apoi deschideți <strong>Admin</strong> → <strong>Agenți</strong>. Folosiți <strong>Ale mele</strong> pentru agenții dvs. privați, <strong>Partajate</strong> pentru agenții echipei pe care îi puteți vedea și <strong>Încorporat</strong> pentru agenții incluși în Nessie.",
+      "<strong>Agent nou</strong> din partea de sus a listei, sau meniul <strong>Creați</strong> → <strong>Agent</strong>, pornește unul nou.",
+      "Selectați un agent din listă pentru a-i deschide pagina. Dacă oferă <strong>Deschideți conversația</strong>, folosiți opțiunea pentru a vorbi cu el. Comutați la <strong>Agent Store</strong> din același ecran pentru a găsi agenți pe care îi puteți adăuga echipei.",
+      "Într-o conversație cu un singur agent, <strong>Deschideți pagina agentului</strong> din bara de titlu deschide pagina lui. Pe un ecran mic se află sub <strong>Mai multe acțiuni pe pagină</strong>."
+    ]
+  },
+  "kinds": {
+    "title": "Cele trei tipuri de agenți",
+    "items": [
+      "<strong>Asistentul dvs. personal.</strong> Îl are fiecare. Conversația lui vă este privată, iar acolo lucrează cu permisiunile dvs.: documentele, conturile și proiectele dvs.",
+      "<strong>Agenții încorporați.</strong> Sunt marcați cu <strong>Furnizat de Nessie</strong> și sunt la fel în fiecare echipă. Fiecare are o conversație privată cu dvs., lucrează acolo cu permisiunile dvs. și se modifică doar când Nessie este actualizată.",
+      "<strong>Agenții proprii.</strong> Cei pe care îi creează echipa dvs. Un agent privat apare sub <strong>Ale mele</strong>; unul partajat, sub <strong>Partajate</strong>."
+    ],
+    "builtInIntro": "Agenții încorporați sunt:",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — proiectează și configurează, împreună cu dvs., agenți și echipe de agenți.",
+      "<strong>Delivery Manager</strong> — conduce un rezultat solicitat prin planificare, lucru de specialitate, verificare și livrare.",
+      "<strong>Project Manager</strong> — organizează panourile de proiect și decide ce agenți lucrează tichetele și cum.",
+      "<strong>Dashboard Designer</strong> — construiește tablouri de bord din datele dvs.",
+      "<strong>CFO</strong> — reface și ține la zi contabilitatea unei companii din evidențele ei reale, ca ciorne sau în întregime.",
+      "<strong>Wireframe Designer</strong> — editează machete interactive de tip wireframe.",
+      "<strong>App Release Agent</strong> — Preia un proces existent de lansare a aplicațiilor sau ajută la crearea unuia. Deschideți conversația din lista agenților integrați. La prima utilizare, alegeți corecții autonome sau aprobarea dumneavoastră finală. Conectați conturile și calculatoarele necesare. Agentul verifică notele versiunii, capturile, descrierile și compatibilitatea API și respectă programul și permisiunile convenite. Dacă accesul expiră, poate fi necesară o nouă autentificare."
+    ],
+    "hire": "<strong>Agent Store</strong> are și un raft <strong>Furnizat de Nessie</strong> cu agenți pe care echipa dvs. îi poate angaja, cum este <strong>Directorul de vânzări</strong>. Un agent angajat nu este încorporat: se alătură echipei dvs. ca un agent partajat obișnuit pe care îl puteți modifica. Vedeți <hire>Angajați un agent furnizat de Nessie</hire>."
+  },
+  "designer": {
+    "title": "Creați un agent cu Agent Designer",
+    "intro": "Cel mai rapid mod este să descrieți agentul și să lăsați Agent Designer să-l configureze.",
+    "steps": [
+      "Deschideți <strong>Admin</strong> → <strong>Agenți</strong> → <strong>Agent nou</strong>. Fila <strong>Creați</strong> este deschisă.",
+      "În chat, descrieți agentul cu propriile cuvinte: pentru ce este, cu cine lucrează și ce nu trebuie să facă niciodată.",
+      "Agent Designer vă întreabă ce mai trebuie să știe și completează <strong>Ciornă</strong>-ul de lângă chat: nume, rol, instrucțiuni, model, acces la web și cine îl poate folosi.",
+      "Modificați orice în ciornă cu <strong>Editați detaliile</strong> sau continuați discuția. <strong>Începeți din nou</strong> o golește.",
+      "Apăsați <strong>Creați agent</strong>. Se deschide conversația dvs. cu noul agent, iar acesta este gata să lucreze. Dacă conversația nu se deschide, alegeți <strong>Deschide conversația</strong> pentru a încerca din nou cu agentul deja creat."
+    ],
+    "continue": "<strong>Continuați în chat</strong> mută conversația în propria conversație cu Agent Designer, cu ciorna preluată. Acolo poate configura și mai mulți agenți care lucrează împreună și vă poate arăta planul înainte ca ceva să fie salvat.",
+    "figureAlt": "Agent nou pe fila Creați: chatul Agent Designer pe o parte și agentul din ciornă pe cealaltă",
+    "figureCaption": "Agent nou → Creați. Ciorna se completează pe măsură ce descrieți agentul.",
+    "phoneAlt": "Agent nou pe un telefon, cu chatul Agent Designer"
+  },
+  "advanced": {
+    "title": "Setați singur fiecare opțiune",
+    "steps": [
+      "Deschideți <strong>Agent nou</strong> și alegeți fila <strong>Avansat</strong>.",
+      "La <strong>Identitate</strong>, dați-i un <strong>Nume</strong> și o <strong>Descriere scurtă</strong>, care se afișează lângă numele lui.",
+      "La <strong>Ce face</strong>, scrieți <strong>Instrucțiuni</strong>: pentru ce este și cum trebuie să lucreze.",
+      "La <strong>Model</strong>, alegeți cât de capabil trebuie să fie.",
+      "La <strong>Acces</strong>, activați <strong>Partajat cu echipa</strong> pentru un agent pe care echipa îl poate folosi în canale sau lăsați-l dezactivat, ca doar dumneavoastră să-l folosiți.",
+      "La <strong>Instrumente și aplicații</strong>, dezactivați tot ce nu trebuie să folosească, apoi apăsați <strong>Creați agent</strong>. Se deschide conversația dvs. cu noul agent."
+    ],
+    "note": "Instrumentele încorporate sunt pornite, dacă nu le dezactivați; aplicațiile conectate și instrumentele protejate sunt dezactivate implicit."
+  },
+  "hire": {
+    "advertising": "Angajează agentul de publicitate din magazinul de agenți și deschide conversația. Întreabă la ce clienți are acces echipa prin autentificarea ta UnlikeOtherAI. Alege clientul înainte de a întreba despre o campanie. Verifică contul, suma și datele înainte de a aproba o modificare. Dacă rezultatul nu este clar, cere verificarea campaniei înainte de a încerca din nou. Înainte de publicare, verificați conținutul reclamei și direcționarea efectivă. Pe Amazon verificați și produsul și oferta. Pe Amazon și Microsoft, suma pentru perioada programată este rezervată local. Cheltuielile zilnice pot depăși media, iar furnizorul nu a confirmat un plafon total. Pentru a încărca o imagine sau un videoclip, deschideți materialele clientului din cererea aprobată. Cere alertele echipei și deciziile consemnate în jurnalul ei de audit. Cererea de aprobare include un link către politica oficială a platformei privind bugetul. Dacă se modifică o campanie în timpul verificării, cere-i agentului să îți arate versiunea actuală și să facă o nouă propunere. Cereți agentului să caute o țară sau o limbă pentru schiță, să modifice detaliile sau imaginea de copertă a campaniei ori să actualizeze textul pentru o anumită limbă și platformă.",
+    "title": "Angajați un agent furnizat de Nessie",
+    "intro": "Nessie furnizează agenți făcuți pentru o singură treabă. Primul este <strong>Directorul de vânzări</strong>: găsește de lucru pentru firmă și ajută la câștigarea lui, după metoda de vânzări a Nessie. Angajarea lui îl adaugă în echipa dvs. ca agent partajat al cărui responsabil sunteți. Îi schimbați instrucțiunile, modelul și instrumentele ca la orice agent creat de dvs.",
+    "steps": [
+      "Folosiți selectorul de echipă ca să alegeți echipa pentru care va lucra agentul.",
+      "Deschideți <strong>Admin</strong> → <strong>Agent Store</strong>. O căutare după „sales” în magazin arată și cardul.",
+      "Pe cardul <strong>Directorului de vânzări</strong>, apăsați <strong>Angajați</strong>. Se deschide pagina agentului, cu o listă <strong>Primii pași</strong> în fila lui <strong>Despre</strong>.",
+      "Parcurgeți lista. Fiecare rând deschide locul în care se setează acel pas."
+    ],
+    "doorway": "Puteți începe și dintr-un canal Clienți. Când nimeni de pe un canal nu redactează și nu răspunde, selectorul de agenți al canalului oferă <strong>Sau angajați Directorul de vânzări furnizat de Nessie</strong>, la fel ca pasul <strong>Cine răspunde</strong> al unui chat de site web. După angajare, vă întoarceți la canal cu Directorul de vânzări ales. Alegeți-i rolul și apăsați <strong>Adăugați agent</strong>.",
+    "rowsIntro": "Ce înseamnă fiecare rând din <strong>Primii pași</strong>:",
+    "rows": [
+      "<strong>Adăugați-l la conversația unui proiect, ca echipa să îi poată da de lucru</strong> — echipa dvs. îi dă de lucru Directorului de vânzări în conversația unui proiect. Un proprietar sau administrator al organizației îl adaugă acolo.",
+      "<strong>Dați-i un rol pe un canal Clienți</strong> — cu un rol pe un canal, citește canalul respectiv; cu un rol care redactează sau răspunde, răspunde acolo clienților. Rolul îl dă un manager al canalului. Când rândul spune că rolul trebuie reînnoit, deschideți canalul și reînnoiți-l.",
+      "<strong>Permiteți-i să facă cercetări</strong> — îi permite să cerceteze firme și piețe. Un proprietar sau administrator al organizației îl permite pe pagina serviciului de cercetare. Când cercetarea nu este activată pentru echipă, rândul spune să o activați mai întâi.",
+      "<strong>Conectați fișele de client ale echipei dvs.</strong> — echipa alege unde se păstrează fișele ei de client. Apare până când se face această alegere.",
+      "<strong>Permiteți acestui agent să citească fișele de client</strong> — activează instrumentul care citește fișele de client. O face un proprietar sau administrator al organizației; rândul deschide comutatorul din Accesul agentului."
+    ],
+    "rowsAfter": "Un rând pe care nu îl puteți face singur spune cine îl poate face și nu are link. Când toate rândurile sunt făcute, lista este înlocuită cu o singură linie: <strong>Gata.</strong> <strong>Deschideți conversația proiectului lui ca să îi dați de lucru.</strong>",
+    "notes": [
+      "Până când Nessie publică metoda de vânzări după care lucrează Directorul de vânzări, cardul lui spune <strong>Directorul de vânzări nu este încă disponibil. Nessie trebuie să își publice metoda de vânzări.</strong> Până atunci nu poate fi angajat.",
+      "O echipă are un singur Director de vânzări. După angajare, cardul spune <strong>În această echipă</strong> și îl deschide. Dacă alt agent din echipă are deja numele lui, redenumiți acel agent și angajați din nou.",
+      "Angajarea nu acordă nimic în plus față de ce arată cardul. Cercetarea, înregistrările clienților și restul din <strong>Primii pași</strong> le acordă persoanele care le acordă mereu.",
+      "Își citește metoda de vânzări la începutul fiecărei sarcini. Dacă metoda este retrasă, nu poate începe nicio sarcină până când este publicată din nou.",
+      "Un agent furnizat de Nessie poate veni cu proprii subagenți. Cardul lui spune câți sunt, iar angajarea lui îi creează pe toți, deja conectați la el. Îi găsiți în fila <strong>Subagenți</strong> a agentului.",
+      "Un agent poate veni cu note pentru început. Dacă da, conversația dvs. cu el se deschide imediat ce îl angajați, iar el parcurge notele împreună cu dvs.: ce trebuie conectat și ce programe să configurați. Configurează un program doar după ce sunteți de acord. Ambele note rămân în documentele lui, ca <strong>INSTALL.md</strong> și <strong>IMPORT.md</strong>."
+    ],
+    "access": {
+      "title": "Ce cere un agent angajat",
+      "intro": "Unii agenți oferiți de Nessie au nevoie de mai mult decât propriile instrumente: să țină tichete pe panourile proiectului lor, să citească calendare așa cum le partajează fiecare, să modifice intrări din calendar pentru cel care cere, să folosească un browser sau să citească e-mailul celui care cere. Cardul lor arată asta la <strong>Dacă îl angajați, îi permiteți și să:</strong> înainte să apăsați <strong>Angajați</strong>.",
+      "items": [
+        "<strong>Angajați</strong> acordă tot ce puteți acorda din listă. Tichetele de pe panourile proiectului le poate acorda oricine poate modifica agentul; restul necesită un proprietar sau administrator al organizației.",
+        "Ce nu puteți acorda este marcat <strong>(acordat de un proprietar sau administrator al echipei)</strong>. Agentul intră fără asta, iar un proprietar sau administrator îl poate activa mai târziu în <strong>Primii pași</strong>, pe fila <strong>Despre</strong> a agentului.",
+        "Fiecare are propriul comutator în <strong>Primii pași</strong>, pentru cine îl poate acorda sau retrage."
+      ],
+      "note": "Directorul de vânzări nu cere nimic din toate acestea."
+    }
+  },
+  "store": {
+    "title": "Găsiți și partajați copii în Agent Store",
+    "intro": "Agent Store vă permite să adăugați o copie a unui agent publicat de altcineva sau să pregătiți unul dintre agenții dvs. pentru ca alții să îl adauge. Copia are propriile setări și propriul acces în echipa care o adaugă.",
+    "install": {
+      "title": "Adăugați un agent publicat de altcineva",
+      "figureAlt": "O listare din Agent Store cu fila Verificări deschisă și butonul Adăugați în echipa mea vizibil.",
+      "figureCaption": "Deschide Verificări pentru a vedea când a fost verificată lista și dacă personalul Nessie a verificat-o.",
+      "steps": [
+        "Treceți la echipa care are nevoie de agent. Deschideți <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>. Căutați după nume sau restrângeți rezultatele cu <strong>Cui este </strong> și <strong>Category</strong>.",
+        "Deschideți lista și citiți <strong>Ce este în interior</strong> pentru instrucțiunile exacte. Uitați-vă la <strong>Checks</strong> pentru a vedea ce a fost verificat și dacă personalul Nessie l-a revizuit.",
+        "Alegeți <strong>Adăugați în echipa mea</strong>. Setați numele, modelul și <strong>Cine îl poate folosi</strong>. Alegeți ce material opțional să includeți și ce instrumente sau aplicații conectate poate folosi. Instrucțiunile sunt întotdeauna incluse. La acest pas, alegeți dacă copia este privată sau partajată.",
+        "Apăsați <strong>Adăugați agent</strong>. Deschideți fila <strong>About</strong> și căutați sub <strong>Din Magazinul de agenți</strong> conexiuni sau granturi de care mai are nevoie. Dacă unele dintre memoriile pe care le-ați selectat nu s-au încărcat, utilizați <strong>Încărcați restul</strong>."
+      ],
+      "after": "Acreditările, istoricul și subvențiile editorului rămân cu originalul. Orice program inclus sosește oprit. Dacă apare <strong>Vezi ce s-a schimbat</strong>, este afișată o versiune mai nouă. Copia dvs. își păstrează versiunea actuală."
+    },
+    "publish": {
+      "title": "Publicați o copie a agentului dvs",
+      "steps": [
+        "Deschideți un agent pe care îl gestionați și alegeți <strong>Publish în Agent Store</strong> sau deschideți <strong>Agent Store</strong> și alegeți <strong>Publish agent</strong>.",
+        "Completați lista. Sub <strong>Cine îl poate adăuga</strong>, alegeți <strong>Echipa dvs.</strong> sau <strong>Organizația dvs.</strong>. Proprietarul sau administratorul unei organizații poate alege și <strong>Public</strong> pentru membrii conectați din acest Nessie. Listările publice necesită o revizuire de către personalul Nessie.",
+        "Sub <strong>What travels</strong>, alegeți materialul pe care doriți să-l partajați, apoi alegeți <strong>Prepare for publishing</strong>. Sunt incluse ambele documente de instrucțiuni. Alegeți numai documente și materiale învățate pe care publicul dvs. le poate citi.",
+        "Citiți textul pregătit. Editați sau excludeți orice lucru pe care verificările vă solicită să remediați. Acolo unde vi se cere să decideți, revizuiți pasajul înainte de a-l aproba. Publicați când verificările sunt finalizate sau trimiteți o versiune publică pentru revizuire."
+      ],
+      "after": "Reveniți la <strong>Agent Store</strong> → <strong>Yours</strong> pentru a continua o schiță sau a verifica o trimitere. Pe un agent listat, deschideți <strong>Manage</strong> pentru a publica o nouă versiune sau alegeți <strong>Withdraw din magazin</strong>. Retragerea oprește noile instalări. Copiile deja adăugate continuă să funcționeze. Agenții încorporați, asistenții temporari, agenții externi de produs și agenții care utilizează un model pe propriul computer nu pot fi publicați."
+    }
+  },
+  "page": {
+    "portrait": "Selectați creionul de pe portretul unui agent ca să încărcați o imagine sau să desenați una nouă în stilul de portret al echipei dvs., ori într-un alt stil doar pentru acel portret. Previzualizați-l înainte de salvare. Un desen nou se facturează echipei.",
+    "title": "Pagina agentului",
+    "intro": "Tot ce ține de un agent se află pe pagina lui, în șase file. Persoana care gestionează agentul editează direct, iar fiecare modificare se salvează pe măsură ce este făcută; oricine altcineva vede aceleași file, doar pentru citire.",
+    "items": [
+      "<strong>Despre</strong> — ce necesită atenție, numele și descrierea scurtă, instrucțiunile, modelul și locul unde lucrează. Un agent angajat din <strong>Furnizat de Nessie</strong> arată aici și <strong>Primii pași</strong>.",
+      "<strong>Competențe</strong> — abilitățile care ghidează modul în care lucrează.",
+      "<strong>Sarcini</strong> — liste de verificare reutilizabile pe care le parcurge, când to-do-urile sunt activate.",
+      "<strong>Subagenți</strong> — agenții cărora le poate da lucru.",
+      "<strong>Declanșatoare</strong> — tot ce îl trezește: programe, evenimente, webhook-uri și porniri manuale. Vedeți <automations>declanșatoare și automatizări</automations>.",
+      "<strong>Avansat</strong> — ce deschideți rar: <strong>Documentele</strong> lui, <strong>Amintirile</strong> lui, <strong>Accesul</strong> (ce poate folosi și cine îl poate folosi) și <strong>Activitatea</strong> (conversațiile și rulările eșuate), apoi comutatorul pentru to-do-uri și ștergerea lui."
+    ],
+    "header": "În partea de sus a paginii, <strong>Open conversation</strong> este disponibil pentru agenții cu care puteți vorbi direct. Dacă puteți vizualiza un agent partajat, dar nu îl puteți edita, utilizați <strong>Creați o copie pe care o dețineți</strong> pentru a face propria copie. Sub nume, în fiecare filă, puteți vedea ce face agentul și cine îl gestionează. <strong>Stop</strong> apare în timp ce funcționează.",
+    "figureAlt": "Pagina unui agent pe fila Despre, cu rândul de file de la Despre până la Avansat",
+    "figureCaption": "Pagina unui agent. Fiecare filă este o parte a configurării lui.",
+    "assistantTitle": "Obțineți ajutor pentru modificarea unui agent",
+    "assistant": "Pentru un agent pe care îl gestionați, deschideți <strong>Asistent</strong> din dreapta extremă a barei de titlu sau din <strong>Mai multe acțiuni pe pagină</strong> pe un ecran mic. Selectați <strong>Design Assistant</strong>. Cereți-i să schimbe instrucțiunile, numele, rolul, modelul sau instrumentele agentului. Puteți comuta la <strong>Ajutor</strong> pentru ghidaj scris sau la <strong>Asistent</strong> pentru ajutor general pe pagină. Pe acest dispozitiv, panoul reține pe toate paginile dacă este deschis sau închis și alegerea Ajutor sau Asistent. Când părăsiți designerul, apare Asistentul general. Conversația și mesajul nefinalizat se păstrează. Design Assistant este disponibil după încărcarea instrucțiunilor, cu excepția paginilor Competențe și Amintiri."
+  },
+  "portraits": {
+    "title": "Alegeți cum arată agenții dvs.",
+    "intro": "Fiecare agent primește un portret drăguț, desenat în stilul ales de echipa dvs. Personajul sugerează rolul agentului, oamenii au fețe, păr și tonuri de piele variate, iar fiecare agent își păstrează propria culoare de fundal.",
+    "steps": [
+      "Deschideți <strong>Setările dvs.</strong>, alegeți <strong>Aspect</strong>, apoi fila <strong>Portrete ale agenților</strong>.",
+      "Alegeți un stil. Se salvează când îl apăsați și se aplică tuturor portretelor desenate de atunci încolo. Pentru <strong>Complet personalizat</strong>, descrieți stilul cu propriile cuvinte.",
+      "Ca să aduceți agenții pe care îi aveți deja în noul stil, alegeți <strong>Redesenați</strong> sub <strong>Portrete existente</strong>."
+    ],
+    "styles": [
+      "<strong>Profesioniști prietenoși</strong> — colegi umani ilustrați.",
+      "<strong>Profesioniști fotorealiști</strong> — colegi care arată ca oameni reali.",
+      "<strong>Ghizii pădurii</strong> — animale de pădure decupate din hârtie.",
+      "<strong>Ajutoare retro</strong> — roboți serigrafiați.",
+      "<strong>Biroul fermecat</strong> — obiecte de birou care prind viață.",
+      "<strong>Mici Nessies</strong> — mici creaturi de lac.",
+      "<strong>Complet personalizat</strong> — orice stil descrieți."
+    ],
+    "notes": [
+      "Proprietarii și administratorii aleg stilul echipei și pot seta un stil pentru toate echipele din organizație. Ceilalți văd stilul folosit și cui să i-l ceară.",
+      "Agenții din Agent Store și Directorul de vânzări vin cu un portret deja desenat în fiecare stil, cu excepția Complet personalizat, deci portretul lor nu costă nimic. Orice alt desen se facturează echipei dvs.",
+      "Redesenarea păstrează imaginile încărcate de oameni și portretele care sunt deja în stil."
+    ]
+  },
+  "instructions": {
+    "title": "Spuneți-i ce să facă",
+    "items": [
+      "<strong>Instrucțiunile</strong>, de pe fila <strong>Despre</strong>, sunt punctul de plecare al fiecărei rulări. Spuneți la ce servește agentul, cum trebuie să lucreze și când trebuie să întrebe. Sunt salvate ca documentul <code>AGENTS.md</code> al agentului. Preferințele pe care agentul le învață într-o conversație rămân în memorie. Pentru a-i schimba instrucțiunile permanente, editați-le aici.",
+      "Instrucțiunile pot fi atât de lungi cât cere munca: agentul le citește mereu integral. Când sunt lungi, <strong>Despre</strong> semnalează acest lucru, pentru că instrucțiunile mai scurte lasă mai mult loc pentru munca propriu-zisă.",
+      "<strong>Mai multe opțiuni</strong> de sub instrucțiuni conține <strong>Ton și stil</strong>: cum vorbește agentul cu oamenii (alegeți un stil, cum ar fi <strong>Concis și direct</strong>, apoi modificați formularea) și vocea în care vorbește la un apel. Stilul său de lucru este păstrat în <code>personality.md</code>.",
+      "<strong>Avansat</strong> → <strong>Documente</strong> este spațiul de documente propriu al agentului. Puneți acolo materialul de referință, iar el îl citește când lucrează. Un document poate fi partajat mai restrâns decât agentul.",
+      "Dacă <strong>About</strong> afișează <strong>Restore required instructions</strong>, cineva a arhivat un fișier de care agentul are nevoie. Persoana care gestionează agentul poate alege <strong>Restore required file</strong> pentru a-l restaura cu istoricul salvat.",
+      "Păstrați secretele în instrucțiuni și documente. Oricine poate citi documentele agentului le poate citi."
+    ]
+  },
+  "skills": {
+    "title": "Dați-i competențe",
+    "intro": "O competență este un set de instrucțiuni publicat pentru un anumit fel de muncă, cum este metoda de vânzări a Nessie. Fila <strong>Competențe</strong> a agentului listează competențele pe care le poate folosi, fiecare cu două comutatoare.",
+    "items": [
+      "<strong>… o poate folosi</strong>, cu numele agentului — agentul știe că există competența și o deschide când o sarcină are nevoie de ea.",
+      "<strong>O citește la începutul fiecărei sarcini</strong> — agentul primește pagina principală a competenței la începutul fiecărei sarcini. O competență poate avea și alte pagini. Agentul le primește numele și citește o pagină doar când sarcina are nevoie de ea."
+    ],
+    "note": "Așadar, o competență citită la începutul fiecărei sarcini ar trebui să aibă pe pagina principală ce are nevoie fiecare sarcină. Dacă o competență setată să fie citită la începutul fiecărei sarcini este retrasă, agentul nu poate începe nicio sarcină până când este publicată din nou. Dacă paginile principale ale acestor competențe sunt împreună prea lungi ca să încapă lângă sarcină, agentul le citește pe cele care nu au încăput înainte să înceapă lucrul."
+  },
+  "access": {
+    "title": "Alegeți ce poate folosi",
+    "intro": "Deschideți fila <strong>Avansat</strong> a agentului și alegeți <strong>Acces</strong>. Fiecare comutator se salvează la apăsare, iar comutatorul unei secțiuni pornește sau oprește întreaga secțiune.",
+    "items": [
+      "<strong>Cine îl poate folosi</strong> — dacă agentul este privat sau partajat cu echipa și cine îl deține.",
+      "<strong>Instrumente și aplicații</strong> — instrumentele proprii ale Nessie, cum ar fi căutarea pe web, documentele și tichetele, și aplicațiile pe care echipa dvs. le-a conectat.",
+      "<strong>Sesiuni de programare</strong> — permisiuni separate pentru citirea și controlul sesiunilor. Activarea unei permisiuni nu face disponibilă o operație neacceptată.",
+      "<strong>Răsfoițir în cloud</strong> — permite agentului să folosească site-uri web în browserul echipei. Un proprietar sau administrator al organizației îl activează. Vedeți <browsers>agenții cu browsere</browsers>.",
+      "<strong>E-mail</strong> — îi dă agentului o adresă de e-mail proprie.",
+      "<strong>Computere, aplicații și cercetare</strong> linkuri către locul în care acordați acces. Utilizați fila <strong>Agents</strong> a unui computer, <strong>Agents a unei aplicații cu acces</strong> sau pagina serviciului de cercetare. Pentru a permite agentului să folosească un cont pe care l-ați conectat, urmați linkul către <strong>Conturi conectate</strong> și gestionați accesul la contul însuși.",
+      "<strong>Canale Clienți</strong> — fiecare canal Clienți pe care se află agentul în această echipă: tipul lui, rolul agentului acolo, dacă agentul are instrucțiuni pentru el și, pentru un chat de site web, dosarele din care răspunde și răspunsurile automate de azi. Fiecare rând deschide pagina canalului, unde se schimbă rolul și instrucțiunile. Secțiunea mai spune: „Când răspunde vizitatorilor site-ului, acest agent poate folosi doar dosarele de răspuns selectate și instrumentele de răspuns către clienți.”"
+    ],
+    "check": "Dacă aveți acces de administrator de sistem UnlikeOtherAI, <strong>Tools și aplicații</strong> oferă <strong>Check access</strong> pentru a vedea la ce poate ajunge agentul și de ce.",
+    "protected": "Browser în cloud, proiectele și alte instrumente protejate sunt acordate de un proprietar sau administrator al organizației.",
+    "figureAlt": "Accesul unui agent, deschis din Avansat, cu comutatoare pentru instrumentele și aplicațiile conectate",
+    "figureCaption": "Acces: fiecare comutator se salvează imediat ce îl apăsați."
+  },
+  "email": {
+    "title": "Adresa de e-mail a agentului",
+    "steps": [
+      "Fiecare agent are propria adresă. Deschideți fila <strong>Avansat</strong> a agentului, alegeți <strong>Acces</strong> și mergeți la <strong>E-mail</strong> ca să o vedeți, împreună cu numele din care trimite: numele agentului și al echipei dumneavoastră.",
+      "Activați <strong>Primește e-mailuri</strong>. Oamenii din echipa dumneavoastră îi pot scrie acum. Jev verifică mai întâi fiecare mesaj și ține în <strong>Carantină</strong> orice încearcă să preia agentul.",
+      "Sub <strong>Când sosește un e-mail</strong>, scrieți ce trebuie să facă cu poșta sa, de exemplu să deschidă un tichet pentru fiecare alertă Sentry, și apăsați <strong>Salvează instrucțiunile</strong>. Fără instrucțiuni, păstrează poșta în căsuța de intrare și nu face nimic cu ea.",
+      "Ca să-i poată scrie cineva din afara echipei, adăugați persoana la <strong>Expeditori permiși</strong>: o adresă, sau @ și un domeniu pentru toți cei de acolo. Persoanele cărora le scrie după ce apăsați <strong>Trimite</strong> sunt adăugate pentru dumneavoastră. Poșta de la <strong>Expeditori blocați</strong> merge direct în <strong>Spam</strong>.",
+      "Activați <strong>Poate scrie e-mailuri pe care să le trimiteți</strong> dacă trebuie să scrie e-mailuri. Apăsați dumneavoastră <strong>Trimite</strong> la fiecare.",
+      "Activați <strong>Trimiteți-mi ce trimite</strong> ca să primiți e-mailurile pe care le trimite oamenilor care le cer, de exemplu un raport săptămânal. Fiecare persoană îl activează și îl dezactivează pentru sine. Un proprietar sau administrator al echipei îi permite mai întâi agentului să le trimită, iar un e-mail care menționează ceva ce unul dintre cititorii săi s-ar putea să nu vadă așteaptă ca proprietarul agentului să apese <strong>Trimite</strong>.",
+      "<strong>Deschideți căsuța de intrare</strong> ca să citiți poșta și conversațiile întregi. De acolo nu puteți scrie; cereți agentului. Poșta din <strong>Spam</strong> sau <strong>Carantină</strong> se șterge după șapte zile. <strong>Restaurați în căsuța de intrare</strong> sau <strong>Eliberați în căsuța de intrare</strong> readuce un mesaj, iar <strong>Blocați expeditorul</strong> oprește pe cineva definitiv."
+    ],
+    "note": "E-mailul depinde de modul în care este configurat Nessie. Acolo unde nu este configurat, Accesul spune <strong>E-mailul nu este disponibil încă aici.</strong>"
+  },
+  "phone": {
+    "title": "Vocea lui la telefon",
+    "text": "<strong>Despre</strong> → <strong>Model</strong> → <strong>Mai multe opțiuni</strong> → <strong>Voce telefonică</strong> alege modelul și vocea cu care agentul vorbește la un apel telefonic. Numerele de telefon ale echipei se configurează în Clients; vedeți <crm>numere de telefon și canale pentru clienți</crm>. În apelurile cu invitați, agentul salută apelantul fără să folosească instrucțiunile sale private."
+  },
+  "model": {
+    "title": "Alegeți modelul",
+    "steps": [
+      "Deschideți fila <strong>Despre</strong> a agentului și mergeți la <strong>Model</strong>.",
+      "Sub <strong>Cât de capabil ar trebui să fie?</strong>, alegeți un nivel, de la <strong>Scăzut</strong> la <strong>Ultra</strong>. Fiecare arată modelul pe care rulează și aproximativ câte răspunsuri sau sarcini mai lungi cumpără un anumit număr de credite; un nivel mai înalt costă mai mult pentru aceeași muncă. Un nivel pe care nu îl puteți alege apare estompat și spune de ce; vedeți <levelAccess>Cine poate alege un nivel</levelAccess>.",
+      "Sub <strong>Gândire</strong>, păstrați <strong>Standard</strong> sau alegeți <strong>Rapid</strong> pentru răspunsuri mai rapide ori <strong>Profund</strong> pentru unele mai atente; vedeți <thinking>Gândire</thinking>.",
+      "Deschideți <strong>Mai multe opțiuni</strong> ca să rulați agentul pe unul dintre propriile modele, ca să setați <strong>Efortul</strong> (cât de mult gândește modelul) pentru modelul propriu și <strong>Contextul de lucru</strong>, care poate lăsa agentul să decidă ce să țină minte la sarcinile lungi."
+    ],
+    "notes": [
+      "Alegeți un nivel, niciodată un model după nume. Cei care administrează Nessie aleg modelul din spatele fiecărui nivel și cât de mult gândește. Când îl schimbă, agentul dvs. folosește noul model de la rularea următoare.",
+      "Claude poate gândi chiar și la cea mai mică setare a efortului de raționament.",
+      "Modelele din spatele nivelurilor depind și de locul unde organizația dvs. permite rularea modelelor; vedeți <residency>Unde rulează modelele</residency>. Când echipa dvs. rulează într-o singură regiune, rândul de sub nivel o spune, de exemplu „Procesat în Uniunea Europeană.“",
+      "Pentru a rula un agent pe un abonament AI pe care îl plătiți deja, conectați-l în <strong>Conturi conectate</strong>. Un agent poate rula și pe un model de pe propriul computer; vedeți <localModels>modelele AI de pe propriile computere</localModels>.",
+      "Dacă nu este configurat niciun model pentru locul în care pot rula modelele echipei dvs., câmpul pentru model o spune și numește locul. Alegeți unul dintre propriile modele sau cereți unui proprietar ori administrator să aleagă alt loc.",
+      "Pentru a-l rula pe un model pe care îl găzduiți, cu Ollama sau alt server de modele pe propriul computer ori în rețeaua locală, vedeți <localModels>modelele AI de pe propriile computere</localModels>. Modelele locale nu trec niciodată la un furnizor din cloud."
+    ],
+    "thinking": {
+      "title": "Gândire",
+      "intro": "Gândirea stabilește cât timp gândește modelul agentului înainte de fiecare pas. Fiecare nivel este setat să gândească o anumită cantitate, iar Gândirea face agentul mai rapid sau mai atent decât atât. Apare sub câmpul modelului cât timp agentul este pe un nivel.",
+      "words": [
+        "<strong>Rapid</strong> — gândește mai puțin înainte de fiecare pas. Răspunsurile sosesc mai repede.",
+        "<strong>Standard</strong> — cantitatea de gândire pentru care este setat nivelul. Fiecare agent pornește de aici.",
+        "<strong>Profund</strong> — gândește mai mult înainte de fiecare pas. Răspunsurile sunt mai lente, iar o rulare consumă de obicei cu 10–30% mai multe credite. Acolo unde Profund rulează la cea mai înaltă setare a modelului, câmpul adaugă că o sarcină lungă poate dura 30 de minute sau mai mult."
+      ],
+      "notes": [
+        "O alegere pe care nivelul nu o oferă apare estompată, iar rândul de sub ea o spune.",
+        "Cei care administrează Nessie decid ce înseamnă Standard și Profund pentru fiecare nivel. Alegerea dvs. își păstrează sensul când mutați agentul pe alt nivel.",
+        "Dacă un nivel nu mai oferă alegerea agentului, agentul folosește Standard, iar câmpul modelului o spune.",
+        "Rapid sau Profund apare lângă nivel pe fila <strong>Despre</strong> a agentului și în panoul agentului dintr-un canal, de exemplu <strong>Ridicat · Gândire profundă</strong>. Standard nu adaugă nimic.",
+        "Pe un model propriu nu există control pentru Gândire: <strong>Mai multe opțiuni</strong> păstrează <strong>Efortul</strong>, pe scala furnizorului."
+      ]
+    },
+    "residency": {
+      "title": "Unde rulează modelele",
+      "intro": "Proprietarii și administratorii aleg unde pot rula modelele organizației. Fiecare agent de pe un nivel folosește apoi doar modele găzduite acolo.",
+      "steps": [
+        "Deschideți <strong>Admin</strong> → <strong>Modele AI</strong>.",
+        "Sub <strong>Unde rulează modelele</strong>, alegeți <strong>Doar Uniunea Europeană</strong>, <strong>Doar Statele Unite</strong> sau <strong>Oriunde</strong>. Fiecare card arată prețul și modelele pe care rulează nivelurile sale.",
+        "Citiți dialogul. Enumeră ce se schimbă: unde sunt procesate cererile, prețul și orice nivel care rulează pe alt model acolo. Confirmați cu butonul care numește locul, de exemplu <strong>Folosește doar Uniunea Europeană</strong>.",
+        "Ca fiecare echipă să ruleze în acest loc cu setările de nivel ale organizației, activați <strong>Cere aceste setări pentru fiecare echipă</strong>. Dacă este dezactivat, locul este doar implicit, iar fiecare echipă își poate alege propriul.",
+        "Ca să alegeți pentru o singură echipă cât timp comutatorul este dezactivat, comutați la acea echipă. Sub <strong>Unde rulează modelele pentru</strong> și numele echipei, alegeți <strong>Urmează organizația</strong> sau unul dintre cele trei locuri și confirmați. Proprietarii și administratorii echipei pot face și ei asta."
+      ],
+      "words": [
+        "<strong>Oriunde</strong> — fiecare furnizor procesează cererea în oricare dintre regiunile pe care le alege. <strong>Preț standard</strong>. O organizație care n-a ales nimic folosește această opțiune.",
+        "<strong>Doar Statele Unite</strong> — fiecare cerere este procesată în Statele Unite. <strong>10% mai mult</strong>.",
+        "<strong>Doar Uniunea Europeană</strong> — fiecare cerere este procesată în Uniunea Europeană. <strong>10% mai mult</strong>.",
+        "<strong>Urmează organizația</strong> — echipa folosește locul organizației și se schimbă când organizația îl schimbă.",
+        "<strong>Indisponibil</strong> — pe acest Nessie nu sunt configurate modele pentru acest loc, deci nu poate fi ales. Întrebați persoanele care administrează Nessie-ul dvs."
+      ],
+      "notes": [
+        "O echipă care rulează într-o singură regiune costă cu 10% mai mult decât Oriunde. Furnizorii de modele taxează asta pentru procesarea într-o singură regiune. Banii merg la ei, nu la Nessie.",
+        "Cât timp comutatorul este dezactivat, o echipă poate alege orice loc, inclusiv Oriunde, chiar dacă organizația a ales o regiune. O echipă care n-a ales nimic urmează organizația.",
+        "Activarea comutatorului mută fiecare echipă în locul organizației; dialogul spune câte echipe se mută. Dezactivarea îi returnează fiecărei echipe locul pe care îl alesese înainte.",
+        "Fiecare agent se schimbă la următoarea rulare. Rulările în curs se termină acolo unde au început. Agenții pe modelul propriu al unei persoane nu sunt afectați.",
+        "Un nivel poate rula pe un model diferit într-un loc față de altul, deoarece un model este oferit doar acolo unde furnizorul său îl poate procesa. <strong>Niveluri din care aleg oamenii</strong> de pe aceeași pagină arată pe ce rulează fiecare nivel pentru echipă.",
+        "Oriunde nu include China: Nessie nu oferă modele de la furnizori chinezi.",
+        "Ceilalți văd în <strong>Admin</strong> → <strong>Modele AI</strong> unde rulează modelele echipei lor, cine a decis, prețul și pe cine să întrebe. Pagina echipei o arată și ea, sub <strong>Suprascrieri</strong>.",
+        "Alegerea acoperă modelele pe care organizația dvs. le plătește. Un model de pe calculatorul unei persoane rămâne disponibil pentru ea; <strong>AI pe calculatoarele oamenilor</strong> de pe aceeași pagină permite sau oprește această configurare."
+      ]
+    },
+    "levelAccess": {
+      "title": "Cine poate alege un nivel",
+      "intro": "Proprietarii și administratorii decid, nivel cu nivel, cine poate alege acel nivel pentru un agent.",
+      "words": [
+        "<strong>Toată lumea</strong> — orice membru care poate schimba modelul agentului. Fiecare nivel pornește de aici.",
+        "<strong>Doar administratorii</strong> — doar administratorii: proprietarii și administratorii organizației și proprietarii și administratorii echipei agentului.",
+        "<strong>Nimeni</strong> — nivelul nu este oferit în câmpul modelului."
+      ],
+      "steps": [
+        "Deschideți <strong>Admin</strong> → <strong>Modele AI</strong> și mergeți la <strong>Niveluri din care aleg oamenii</strong>.",
+        "La capătul rândului unui nivel, alegeți <strong>Toată lumea</strong>, <strong>Doar administratorii</strong> sau <strong>Nimeni</strong>. Coloana <strong>Organizație</strong> acoperă fiecare echipă; coloana de sub numele echipei acoperă doar acea echipă. Proprietarii și administratorii echipei pot schimba coloana echipei.",
+        "Dacă agenții sunt pe un nivel pe care l-ați setat la <strong>Nimeni</strong>, un dialog spune câți sunt și pe ce nivel vor rula. Confirmați cu <strong>Încetează oferirea</strong> și numele nivelului."
+      ],
+      "notes": [
+        "O echipă poate face un nivel mai strict decât organizația, niciodată mai permisiv. Lista ei începe cu <strong>La fel ca organizația</strong>.",
+        "Cu <strong>Cere aceste setări pentru fiecare echipă</strong> activat, fiecare echipă folosește setările organizației, iar fiecare nivel are o singură alegere.",
+        "Un agent deja pe un nivel care devine <strong>Doar administratorii</strong> îl păstrează. Cineva care nu este administrator îl poate păstra sau muta agentul pe alt nivel, dar nu îl poate muta pe acesta.",
+        "Un agent pe un nivel care devine <strong>Nimeni</strong> rulează, de la următoarea rulare, pe cel mai apropiat nivel inferior încă oferit sau pe cel mai de jos dintre cele de deasupra. Păstrează nivelul ca alegere salvată și revine la el dacă nivelul este oferit din nou.",
+        "Cel puțin un nivel trebuie să rămână disponibil.",
+        "Asta decide cine poate alege un nivel pentru un agent. Nu decide cine poate vorbi cu un agent.",
+        "Ceilalți văd pe aceeași pagină ce niveluri pot alege doar administratorii și care nu sunt oferite."
+      ]
+    },
+    "computer": {
+      "title": "Rulați-l cu Codex sau Claude Code de pe computerul dvs.",
+      "intro": "Dacă Codex sau Claude Code este instalat și autentificat pe un computer pe care l-ați asociat cu Nessie, agentul dvs. poate răspunde prin el. Agentul își păstrează instrucțiunile, instrumentele și conversațiile în Nessie; programul de pe computerul dvs. scrie fiecare răspuns, folosind propriul plan OpenAI sau Anthropic.",
+      "before": "Înainte de a începe: instalați Nessie Computer pe acel computer și conectați-l la această echipă (vedeți <computers>Nessie Computer</computers>) și autentificați-vă în Codex sau Claude Code acolo. Nessie Computer oferă singur fiecare program autentificat echipei; comutatorul din fila AI este activat, dacă nu l-ați dezactivat.",
+      "steps": [
+        "Deschideți fila <strong>Despre</strong> a agentului și mergeți la <strong>Model</strong>.",
+        "La <strong>Computerele dvs.</strong>, alegeți <strong>Codex pe</strong> sau <strong>Claude Code pe</strong>, urmat de numele computerului.",
+        "Citiți nota de sub câmp: spune că solicitările și răspunsurile merg la OpenAI sau Anthropic, conform planului dvs. Salvați."
+      ],
+      "wordsIntro": "Când programul nu poate răspunde, câmpul de model al agentului, <strong>AI care rulează pe acest computer</strong> de pe computer și conversația spun de ce:",
+      "words": [
+        "<strong>Dezactivat pe</strong> computerul: ați dezactivat programul din fila AI a Nessie Computer de acolo. Activați-l din nou.",
+        "<strong>Deconectat</strong>: rulați <code>codex</code> sau <code>claude</code> pe acel computer și autentificați-vă.",
+        "<strong>Dezactivat</strong> computerul: programul sau contul pe care l-ați adăugat nu mai există. Instalați-l și autentificați-vă.",
+        "<strong>Offline</strong> sau <strong>Pus pe pauză</strong>: Nessie Computer nu rulează acolo sau l-ați pus pe pauză."
+      ],
+      "notes": [
+        "Solicitările și răspunsurile nu rămân pe computerul dvs.: merg la OpenAI (Codex) sau Anthropic (Claude Code), conform propriului dvs. plan. Nessie nu adaugă nicio taxă de inferență și nu folosește credite de echipă pentru ele.",
+        "Doar proprietarul computerului îl poate alege, pentru propriii agenți. Pentru un agent de echipă, colegii pot vorbi cu agentul pe computerul dvs. doar cât timp partajați acel computer cu toți membrii echipei.",
+        "Programul nu rulează niciodată singur instrumente. Le propune, iar Nessie le rulează cu permisiunile agentului, ca la orice alt model.",
+        "Nu vi se cere o fereastră de context: programul o gestionează singur."
+      ]
+    }
+  },
+  "sharing": {
+    "title": "Cine îl poate folosi și cine îl poate modifica",
+    "items": [
+      "<strong>Privat</strong> — doar dumneavoastră puteți vedea agentul și îi puteți scrie, iar el lucrează doar în conversația dvs. privată cu el.",
+      "<strong>Partajate</strong> — agentul poate lucra în canalele partajate. Persoanele care pot vedea aceste canale îl pot găsi; cele care pot posta acolo îi pot scrie direct. Adăugați-l într-un canal din <strong>Detalii</strong> → <strong>Agenți</strong> al canalului.",
+      "Dacă un agent este privat sau partajat se alege la creare și nu mai poate fi schimbat ulterior."
+    ],
+    "ownershipIntro": "Deschideți <strong>Advanced</strong> → <strong>Access</strong> → <strong>Cine îl poate schimba</strong> pentru a vedea cine administrează agentul:",
+    "ownership": [
+      "<strong>Deținut de you</strong> înseamnă că puteți schimba agentul. Proprietarii și administratorii organizațiilor pot schimba, de asemenea, un agent partajat pe care îl dețineți.",
+      "<strong>Transferați proprietatea echipei</strong> — oricine poate ajunge la agent printr-un canal poate modifica apoi instrucțiunile, modelul, instrumentele și limitele lui. Apare ca <strong>Deținut de echipă</strong>.",
+      "<strong>Preiați proprietatea</strong> — redă un agent deținut de echipă în proprietatea dumneavoastră, astfel încât să-l puteți modifica doar dumneavoastră și proprietarii și administratorii organizației."
+    ],
+    "store": "Pentru a oferi altora o copie, <store>publicați-o în Agent Store</store>. Pentru a păstra un agent ca fișier, deschideți <strong>Advanced</strong> și alegeți <strong>Descărcare ca pachet</strong>. Pachetul poate include subagenții săi, instrucțiuni, setări, documente, liste de verificare, abilități și imagini. Conversațiile, amintirile, înregistrările clienților, autentificarea și cheile rămân în afara pachetului.",
+    "figureAlt": "Accesul unui agent, deschis din Avansat: cine îl poate folosi, cine îl poate modifica și butonul Transferați proprietatea echipei",
+    "figureCaption": "Acces: cine poate folosi agentul și cine îl poate modifica."
+  },
+  "supervision": {
+    "title": "Alegeți ce agenți poate folosi un membru supravegheat",
+    "items": [
+      "Administratorii echipei pot deschide <strong>Admin</strong> → <strong>People</strong> → <strong>Members</strong> în echipa membrului și selectează persoana. Sub <strong>Agenți pe care îi pot folosi</strong>, bifați agenții cu care pot vorbi. Lăsați fiecare cutie liberă pentru a permite toți agenții pe care îi pot folosi altfel. Asistentul lor personal rămâne disponibil. Consultați <memberRules>ghidare, orele și agenții autorizați</memberRules>.",
+      "Acolo unde o conversație se află sub supraveghere, membrul vede <strong>Adminii acestei echipe pot citi această conversație.</strong> Administratorii au acces numai în citire prin <strong>Citiți conversațiile</strong> pe pagina membrului. Conversațiile cu Asistentul personal ale membrului rămân private. Vedeți <supervision>cum funcționează supravegherea</supervision>."
+    ]
+  },
+  "memories": {
+    "title": "Ce ține minte",
+    "intro": "Agenții învață pe parcurs: cum doriți să fiți adresat, pașii unei sarcini pe care i-au făcut bine, fapte despre munca dvs. <strong>Avansat</strong> → <strong>Amintiri</strong> arată ce a învățat un agent.",
+    "items": [
+      "<strong>Ale dvs.</strong> conține cum doriți să fiți tratat și ce a învățat agentul împreună cu dvs. <strong>Partajat cu echipa</strong> conține ce păstrează pentru toată lumea.",
+      "Ceva ce menționați în treacăt despre dumneavoastră, de exemplu o dietă, orele în care lipsiți sau o limită de cheltuieli, este ținut minte separat de sarcina despre care întrebați. Agentul ține apoi cont de asta când întrebați despre altceva și numai când întrebați dumneavoastră.",
+      "Selectați o memorie pentru a vedea unde a fost învățată. Pentru o memorie învățată, <strong>Correct</strong> salvează de obicei o schiță în timp ce versiunea curentă rămâne în uz. O corectare a unei proceduri locale neverificate trebuie verificată din nou. Pentru o memorie pe care i-ați cerut în mod explicit agentului să o salveze, <strong>Update memory</strong> înlocuiește versiunea salvată.",
+      "Dezactivați <strong>Păstrați memoriile pentru acest agent</strong> pentru a-l opri să învețe proceduri reutilizabile și să folosească serviciul de memorie. Încă puteți citi sau uita amintirile existente. <strong>Amintiri salvate</strong> i-ați cerut să rămână disponibil atunci când memoria învățată este oprită sau deconectată.",
+      "Când îi spuneți unui agent că ceva ce a învățat s-a schimbat, de exemplu un proces nou sau o valoare nouă, el păstrează versiunea nouă și încetează să o folosească pe cea veche. Ca să vedeți cum era ceva înainte, întrebați agentul; el poate enumera versiunile anterioare, cu datele la care s-au schimbat."
+    ],
+    "note": "Vezi doar amintiri învățate în locuri pe care le poți deschide. Folosiți Forget pentru a elimina fiecare versiune pentru toți pentru care a fost păstrată. Mesajele deja trimise în conversații rămân acolo.",
+    "figureAlt": "Amintirile unui agent, deschise din Avansat: comutatorul Păstrează amintirile pentru acest agent și listele Ale dvs. și Partajate cu echipa",
+    "figureCaption": "Amintiri: citiți, corectați sau uitați ce a învățat agentul."
+  },
+  "specialists": {
+    "title": "Dați-i subagenți",
+    "intro": "Un agent poate da părți dintr-o sarcină altor agenți, numiți subagenții săi: un cercetător, un revizor, un redactor. Fiecare subagent este un agent obișnuit, cu propriul nivel de model, propriile instrucțiuni și propriul acces.",
+    "steps": [
+      "Deschideți fila <strong>Subagenți</strong> a agentului.",
+      "Pentru unul gata făcut, apăsați <strong>Adăugați Researcher</strong>. Nessie îl creează și îl conectează. Researcher caută informații pe web și raportează agentului, la cel mai ieftin nivel pe care îl puteți alege.",
+      "Pentru a folosi un agent pe care îl aveți deja, apăsați <strong>Adăugați subagent</strong>, sau <strong>Folosiți un agent pe care îl aveți deja</strong> prima dată. Alegeți-l la <strong>Agent</strong>, spuneți la <strong>Ce face pentru acest agent</strong> când să-i dea lucru și ce trebuie să returneze, apoi apăsați <strong>Adăugați acest agent</strong>.",
+      "Mai târziu, apăsați <strong>Editați</strong> ca să schimbați ce face un subagent sau ca să dezactivați <strong>Acest agent îi poate da lucru</strong>, ori <strong>Elimină</strong> ca să nu-i mai dea lucru. Eliminarea nu șterge agentul în sine."
+    ],
+    "notes": [
+      "Puteți și doar să cereți. Spuneți unui agent să folosească un subagent sau un ajutor mai ieftin pentru o sarcină, iar el adaugă Researcher în propria echipă sau creează un subagent pentru altă sarcină pe care o descrieți. Face asta doar pentru cine îl poate edita.",
+      "Agent Designer poate proiecta împreună cu dvs. întreaga echipă, în conversația sa, și arată diagrama înainte de salvare.",
+      "Researcher începe cu căutare pe web și citirea paginilor. Ca să poată folosi un browser sau cercetare aprofundată, acordați-le pe pagina lui, la <strong>Avansat</strong> → <strong>Acces</strong>.",
+      "Un agent nu își împrumută niciodată propriul acces. Fiecare subagent lucrează cu propria configurare și cu accesul persoanei care a cerut lucrul.",
+      "Diagrama arată cine dă lucru cui. Dedesubt, subagenții agentului vin primii, fiecare cu ce face și cu nivelul său.",
+      "Pentru o singură sarcină, un agent poate porni și un ajutor temporar. Ajutoarele apar sub <strong>Avansat</strong> → <strong>Activitate</strong> → <strong>Ajutoarele pornite</strong> și nu se salvează niciodată în echipă.",
+      "Când o sarcină rulează, alegeți-o la <strong>Afișează</strong> ca să vedeți ramurile; <strong>Oprește lucrarea</strong> o oprește."
+    ],
+    "figureAlt": "Fila Subagenți a unui agent: un grafic cu agentul sus și subagenții cărora le dă lucru dedesubt",
+    "figureCaption": "Subagenți: graficul arată cine dă lucru cui."
+  },
+  "delete": {
+    "title": "Ștergeți un agent",
+    "text": "Deschideți <strong>Admin</strong> → <strong>Agenți</strong> în echipa agentului. Vă puteți șterge propriii agenți; proprietarii și administratorii organizației pot șterge și agenții partajați. Folosiți butonul de ștergere de pe rând sau deschideți agentul → <strong>Avansat</strong> → <strong>Șterge acest agent</strong>. Confirmarea oferă <strong>Descarcă ZIP</strong>, ca să vă păstrați întâi documentele. ZIP-ul include fișierele încărcate, textul documentelor, spreadsheet-urile și dosarele, până la 500 de elemente și 60 MiB de conținut de fișiere. Un download eșuat lasă agentul și documentele lui la locul lor. Alegeți <strong>Șterge agentul</strong> ca să eliminați agentul și dosarele lui de documente, să ștergeți declanșatoarele lui și să anulați rulările curente. Mesajele vechi și referințele rămân sub <strong>Retired Agent</strong>."
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "items": [
+      "<strong>Furnizat de Nessie</strong> — la un agent: un agent încorporat. Îi puteți citi pagina, dar configurarea lui se modifică doar când Nessie este actualizată. În Agent Store: raftul cu agenți pe care echipa dvs. îi poate angaja și care devin apoi ai echipei.",
+      "<strong>Privat</strong> / <strong>Partajate</strong> — cine poate vedea și folosi agentul.",
+      "<strong>Deținut de dvs.</strong> / <strong>Deținut de echipă</strong> — cine îl poate modifica.",
+      "<strong>Ajutor</strong> — un agent temporar pe care alt agent l-a pornit pentru o parte a lucrului său.",
+      "<strong>Necesită atenție</strong> — pe fila Despre: ceva oprește agentul să lucreze cum trebuie, de exemplu un model care nu mai este oferit sau un declanșator care s-a oprit. Trimite la remediere."
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Un agent aparține unei singure echipe. Celelalte echipe din organizația dvs. nu văd niciodată agentul, conversațiile sau documentele lui.",
+      "Nimeni altcineva nu vede agenții dvs. privați, inclusiv proprietarii și administratorii organizației.",
+      "Fiecare e-mail scris de un agent așteaptă ca o persoană să apese <strong>Trimite</strong>.",
+      "Pentru a vorbi cu agenții, a le direcționa lucrul și a răspunde la ce vă cer, vedeți <conversations>lucrul cu un agent</conversations>.",
+      "O aplicație conectată, precum ChatGPT sau Claude, vă poate modifica un agent după ce permiteți <strong>Creați și modificați agenți</strong>; vedeți <connectAgents>Modificați un agent dintr-o aplicație conectată</connectAgents>."
+    ]
+  }
+}

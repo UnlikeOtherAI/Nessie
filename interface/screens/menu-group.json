@@ -1,0 +1,4 @@
+{
+  "component": "MenuGroup",
+  "slots": ["header", "items"]
+}

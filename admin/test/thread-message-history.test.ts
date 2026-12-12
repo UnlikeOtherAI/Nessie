@@ -120,7 +120,7 @@ test('a streamed completion creates the first cache page when history has not ar
 
 test('every message scroller is wired to the shared older-history loader', async () => {
   const surfaces = [
-    ['../src/pages/ChannelsPage.tsx', 'fetchOlderThreadMessages({ cancelRefetch: false })'],
+    ['../src/components/features/channels/workspace/ChannelWorkspace.tsx', 'fetchOlderThreadMessages({ cancelRefetch: false })'],
     [
       '../src/components/features/channels/thread-panel/ThreadReplyPanel.tsx',
       'repliesQuery.fetchNextPage({ cancelRefetch: false })',

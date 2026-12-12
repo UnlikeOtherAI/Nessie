@@ -6,11 +6,11 @@ import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
 
-import { registerMailboxRoutes } from '../src/sections/comms/routes/mailbox.js'
-import { registerPlanRoutes } from '../src/sections/agents/routes/plans.js'
-import { registerToolRoutes } from '../src/sections/integrations/routes/tools.js'
-import { registerExecutionEnvironmentRoutes } from '../src/sections/executors/routes/execution-environments.js'
-import { registerCapabilityRoutes } from '../src/sections/integrations/routes/capabilities.js'
+import { registerMailboxRoutes } from '../src/routes/mailbox.js'
+import { registerPlanRoutes } from '../src/routes/plans.js'
+import { registerToolRoutes } from '../src/routes/tools.js'
+import { registerExecutionEnvironmentRoutes } from '../src/routes/execution-environments.js'
+import { registerCapabilityRoutes } from '../src/routes/capabilities.js'
 
 /**
  * S2-F4: `mailbox.ts`, `plans.ts`, `tools.ts`, and `execution-environments.ts`
@@ -25,12 +25,12 @@ import { registerCapabilityRoutes } from '../src/sections/integrations/routes/ca
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-type Seed = { channelId: string; organizationId: string; threadId: string; userId: string }
+type Seed = { teamId: string; channelId: string; organizationId: string; threadId: string; userId: string }
 
 const actorFor = (s: Seed): AuthorizedActionContext => ({
   actionContext: { requestId: `typed-domain-errors-${randomUUID()}` },
   actor: { actorId: s.userId, actorType: 'user', roles: ['owner'] },
-  tenant: { organizationId: s.organizationId },
+  tenant: { organizationId: s.organizationId, teamId: s.teamId },
 })
 
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
@@ -56,6 +56,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     data: { displayName: 'Owner', email: `owner-${randomUUID()}@example.com` },
   })
   return {
+    teamId: team.id,
     channelId: channel.id,
     organizationId: organization.id,
     threadId: thread.id,
@@ -79,42 +80,26 @@ const cleanup = async (prisma: PrismaClient, s: Seed): Promise<void> => {
   await prisma.user.deleteMany({ where: { id: s.userId } })
 }
 
-const requireOwner = () => true
+const requireOrgAdmin = () => true
 
 const buildApp = <T extends (app: FastifyInstance, deps: unknown) => void>(
   register: T,
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
-  prefix?: string,
 ): FastifyInstance => {
   const app = Fastify({ logger: false })
-  const deps = {
+  register(app, {
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner,
-  }
-  if (prefix) {
-    void app.register(async (scoped) => {
-      register(scoped, deps)
-    }, { prefix })
-  } else {
-    register(app, deps)
-  }
+    requireOrgAdmin,
+  })
   return app
 }
 
 dbTest('mailbox: a message for a thread outside the org maps to 404 MAILBOX_THREAD_NOT_FOUND', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
-  const app = buildApp(
-    (instance, deps) => {
-      void instance.register(async (scoped) => {
-        registerMailboxRoutes(scoped, deps as never)
-      }, { prefix: '/api/v1/comms' })
-    },
-    prisma,
-    actorFor(s),
-  )
+  const app = buildApp(registerMailboxRoutes, prisma, actorFor(s))
   try {
     const response = await app.inject({
       method: 'POST',
@@ -136,15 +121,7 @@ dbTest('mailbox: a message for a thread outside the org maps to 404 MAILBOX_THRE
 dbTest('mailbox: a channelId that does not match the thread maps to 400 MAILBOX_THREAD_CHANNEL_MISMATCH', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
-  const app = buildApp(
-    (instance, deps) => {
-      void instance.register(async (scoped) => {
-        registerMailboxRoutes(scoped, deps as never)
-      }, { prefix: '/api/v1/comms' })
-    },
-    prisma,
-    actorFor(s),
-  )
+  const app = buildApp(registerMailboxRoutes, prisma, actorFor(s))
   try {
     const response = await app.inject({
       method: 'POST',
@@ -166,7 +143,7 @@ dbTest('mailbox: a channelId that does not match the thread maps to 400 MAILBOX_
 dbTest('tools: an org entry reusing a builtin id maps to 409 BUILTIN_TOOL_ID_RESERVED', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
-  const app = buildApp(registerToolRoutes, prisma, actorFor(s), '/api/v1/integrations')
+  const app = buildApp(registerToolRoutes, prisma, actorFor(s))
   try {
     const toolId = `reserved-${randomUUID()}`
     await prisma.toolRegistryEntry.create({
@@ -201,7 +178,7 @@ dbTest('tools: an org entry reusing a builtin id maps to 409 BUILTIN_TOOL_ID_RES
 dbTest('execution-environments: a channelId outside the org maps to 404 EXECUTION_ENVIRONMENT_CHANNEL_NOT_FOUND', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
-  const app = buildApp(registerExecutionEnvironmentRoutes, prisma, actorFor(s), '/api/v1/executors')
+  const app = buildApp(registerExecutionEnvironmentRoutes, prisma, actorFor(s))
   try {
     const response = await app.inject({
       method: 'POST',
@@ -211,7 +188,7 @@ dbTest('execution-environments: a channelId outside the org maps to 404 EXECUTIO
         name: 'template',
         provider: 'docker',
       },
-      url: '/api/v1/executors/environments/templates',
+      url: '/api/v1/executors/execution-environment-templates',
     })
     assert.equal(response.statusCode, 404)
     assert.equal(
@@ -228,15 +205,7 @@ dbTest('execution-environments: a channelId outside the org maps to 404 EXECUTIO
 dbTest('plans: two steps racing for the same sequence leave one PLAN_STEP_SEQUENCE_CONFLICT', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
-  const app = buildApp(
-    (instance, deps) => {
-      void instance.register(async (scoped) => {
-        registerPlanRoutes(scoped, deps)
-      }, { prefix: '/api/v1/agents' })
-    },
-    prisma,
-    actorFor(s),
-  )
+  const app = buildApp(registerPlanRoutes, prisma, actorFor(s))
   try {
     const created = await app.inject({
       method: 'POST',
@@ -275,7 +244,7 @@ dbTest('plans: two steps racing for the same sequence leave one PLAN_STEP_SEQUEN
 dbTest('capabilities: a session naming no scope maps to 400 TEMP_CONTEXT_SCOPE_REQUIRED', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
-  const app = buildApp(registerCapabilityRoutes, prisma, actorFor(s), '/api/v1/integrations')
+  const app = buildApp(registerCapabilityRoutes, prisma, actorFor(s))
   try {
     const response = await app.inject({
       method: 'POST',
@@ -297,7 +266,7 @@ dbTest('capabilities: a session naming no scope maps to 400 TEMP_CONTEXT_SCOPE_R
 dbTest('capabilities: an owner cannot create a session for another person’s private agent', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
-  const app = buildApp(registerCapabilityRoutes, prisma, actorFor(s), '/api/v1/integrations')
+  const app = buildApp(registerCapabilityRoutes, prisma, actorFor(s))
   const privateOwner = await prisma.user.create({
     data: { displayName: 'Private owner', email: `private-owner-${randomUUID()}@example.com` },
   })

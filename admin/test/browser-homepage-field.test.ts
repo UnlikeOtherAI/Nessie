@@ -214,6 +214,9 @@ test('an address the browser must not be sent to is refused before anything is s
     saveBody.indexOf('setInvalid(decision.message)') < saveBody.indexOf('commit('),
     'the refusal is handled before any commit',
   )
+  // It saves when the person leaves the box or presses Enter, never on every key.
+  assert.match(field, /onBlur=\{save\}/)
+  assert.doesNotMatch(field, />\{t\('common\.save'\)\}</)
 })
 
 test('an empty box clears the override rather than failing validation', () => {
@@ -236,11 +239,12 @@ test('neither half of the row is dropped by writing the other', () => {
   // Save releasing the lock, are the same one-line mistake.
   const field = readSource('../src/components/features/browser-cloud/BrowserHomepageField.tsx')
 
-  assert.match(field, /commit\(decision\.value, state\.lockedHere, t\('homepage\.saved'\)\)/)
-  assert.match(field, /commit\(null, state\.lockedHere, t\('homepage\.cleared'\)\)/)
-  // The lock toggle resends the address the server holds, never the box —
-  // flipping a checkbox must not commit an edit nobody pressed Save on.
-  assert.match(field, /onChange=\{\(locked\) => commit\(state\.ownValue \|\| null, locked, t\('homepage\.saved'\)\)\}/)
+  // Every write sends the whole row this level holds, with one half changed.
+  assert.match(field, /held\.current = \{ \.\.\.held\.current, \.\.\.change \}\n\s+autosave\.save\(held\.current\)/)
+  assert.match(field, /key: SETTING_KEYS\.browserHomepage, locked: row\.locked, scope, teamId, value: row\.value,/)
+  // The lock changes only the lock: it resends the address held, never the box —
+  // pressing it must not commit an address nobody finished typing.
+  assert.match(field, /onChange=\{\(locked\) => commit\(\{ locked \}\)\}/)
 })
 
 test('the field is a real label pointing at a real control, with an empty box over the placeholder', () => {
@@ -265,7 +269,7 @@ test('the field is a real label pointing at a real control, with an empty box ov
   // Inherited, so: nothing in the box, the address behind it, and no Clear.
   assert.match(html, /placeholder="https:\/\/intranet\.example\.com\/start"/)
   assert.doesNotMatch(html, /value="https:\/\/intranet\.example\.com\/start"/)
-  assert.doesNotMatch(html, />Clear</)
+  assert.doesNotMatch(html, /aria-label="Clear the home page"/)
 })
 
 test('a level with an override of its own is offered the way back to the level above', () => {
@@ -275,7 +279,7 @@ test('a level with an override of its own is offered the way back to the level a
   )
 
   assert.match(html, /value="https:\/\/example\.com\/start"/)
-  assert.match(html, />Clear</)
+  assert.match(html, /aria-label="Clear the home page"/)
   // A personal setting locks nobody, so the lock never appears at that level.
   assert.doesNotMatch(html, /Prevent overrides below/)
 })

@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   assessStandingPolicyMachine,
   endStandingPolicyInTransaction,
@@ -96,13 +97,13 @@ export const confirmStandingPolicyInTransaction = async (
   for (const row of policy.executors) {
     const pinnedRevision = change.executors.find((entry) => entry.executorId === row.executorId)
     const machine = await assessStandingPolicyMachine(tx, {
+      actorContext,
       allowAnyCommand: profile.data.allowAnyCommand,
       allowedRootNames: profile.data.allowedRootNames,
       authorUserId,
       executorId: row.executorId,
       organizationId,
       requireOnline: false,
-      ticketUsd: pinned.data.limits.ticketUsd,
     })
     if (!machine.ok) throw stale(machine.sentence)
     if (!pinnedRevision || machine.authorizationRevision !== pinnedRevision.authorizationRevision
@@ -129,6 +130,7 @@ export const confirmStandingPolicyInTransaction = async (
     })
     await applyExecutorAgentPolicyChange(tx, {
       actorUserId: authorUserId,
+      actorTeamId: selectedTeamIdOf(actorContext.tenant),
       change: { agentId: policy.agentId, kind: 'agent_executor_grant', state: 'allowed' },
       executorId: row.executorId,
       organizationId,

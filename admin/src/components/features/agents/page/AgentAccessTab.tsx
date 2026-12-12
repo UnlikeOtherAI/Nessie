@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { useIsOwner } from '../../../../facades/auth/hooks'
+import { useAccessCheckCapability } from '../../../../facades/accounts/hooks'
 import {
-  CRM_SETTINGS_PATH,
   DEEP_CRM_APP_PATH,
   useDeepCrmAgentTools,
   useDeepCrmReadiness,
@@ -15,9 +14,12 @@ import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { isDeepCrmNotConfigured } from '../../deep-crm/deep-crm-readiness-copy'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { CheckAccessDialog } from '../../accounts/CheckAccessDialog'
+import { AgentBrowserGrantSwitch } from '../../browser-cloud/AgentBrowserGrantSwitch'
 import { AgentBrowserPanel } from '../../browser-cloud/AgentBrowserPanel'
 import { AgentAvailableTools } from '../AgentAvailableTools'
+import { AgentClientsChannels } from './AgentClientsChannels'
 import { AgentEmailSection } from '../AgentEmailSection'
+import { AgentOwnershipState } from '../AgentOwnershipState'
 import { ToolPicker } from '../designer/ToolPicker'
 import { BuiltInAgentNote } from './BuiltInAgentNote'
 import type { AgentConfigForm } from './useAgentConfigForm'
@@ -78,7 +80,7 @@ const DeepCrmAccessRows = ({ agent }: { agent: AgentRecord }) => {
       <li data-testid="agent-access-deep-crm-doorway">
         {tc('access.notOn', { team: sessionTeamName })}{' '}
         {readiness.viewer.canConfigure ? (
-          <Link className={linkClass} to={CRM_SETTINGS_PATH}>{tc('access.chooseInSettings')}</Link>
+          <Link className={linkClass} to={DEEP_CRM_APP_PATH}>{tc('access.chooseInSettings')}</Link>
         ) : tc('access.askAdmin')}
       </li>
     )
@@ -106,7 +108,8 @@ type AgentAccessTabProps = {
 }
 
 /**
- * Access: everything this agent may use, one kind per section — the tools and
+ * Access, opened from Advanced: who may use this agent and who owns it, then
+ * everything it may use, one kind per section — the tools and
  * apps it may call (grouped by category, every group closed at rest), its
  * cloud browser, its email address, and where the grants that live on another
  * object are made: a computer's own Agents tab, an app's Agents with access,
@@ -115,25 +118,34 @@ type AgentAccessTabProps = {
  */
 export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps) => {
   const { t } = useTranslation('agentPage')
-  // Claiming, changing and deleting an agent's address are the organisation
-  // owner's (the mailbox routes' `requireOwner`), whoever else may edit it.
-  const isOwner = useIsOwner()
+  const diagnosticCapability = useAccessCheckCapability()
+  const canCheckAccess = diagnosticCapability.data?.allowed === true && !diagnosticCapability.isError
   const [checkOpen, setCheckOpen] = useState(false)
+  const hasCapabilityGrants = !builtIn
+    || ['dashboard-designer', 'cfo', 'app-release-agent'].includes(agent.systemSlug ?? '')
   return (
     <PageBody>
-      {builtIn ? <BuiltInAgentNote /> : null}
+      {builtIn && !hasCapabilityGrants ? <BuiltInAgentNote /> : null}
+      {builtIn ? null : (
+        <>
+          <Section title={t('access.whoMayUse')}>
+            <p className="text-sm text-[color:var(--tx2)]" data-testid="agent-access-people">
+              {t(agent.visibility === 'private' ? 'access.privateAgent' : 'access.sharedAgent')}{' '}
+              {t('access.visibilityFixed')}
+            </p>
+          </Section>
+          <Section title={t('access.whoMayChange')}>
+            <AgentOwnershipState agent={agent} />
+          </Section>
+        </>
+      )}
       <Section
-        // "Why can't it reach …?" answered step by step, with the page that fixes each.
-        actions={(
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            data-testid="agent-check-access"
-            onClick={() => setCheckOpen(true)}
-            type="button"
-          >
+        actions={canCheckAccess ? (
+          <button className="admin-button admin-button-secondary admin-button-compact"
+            data-testid="agent-check-access" onClick={() => setCheckOpen(true)} type="button">
             {t('access.checkAccess')}
           </button>
-        )}
+        ) : undefined}
         description={canEdit
           ? t('access.editDescription')
           : t('access.readDescription')}
@@ -143,27 +155,36 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
             a reader and an editor never see two different catalogues. */}
         <AgentAvailableTools agent={agent} editable={!builtIn} />
       </Section>
-      <CheckAccessDialog agentId={agent.id} onClose={() => setCheckOpen(false)} open={checkOpen} />
+      {canCheckAccess ? (
+        <CheckAccessDialog agentId={agent.id} onClose={() => setCheckOpen(false)} open={checkOpen} />
+      ) : null}
 
-      {builtIn ? null : (
+      {!hasCapabilityGrants ? null : (
         <Section title={t('access.cloudBrowser')}>
-          {agent.browserEnabled ? (
-            <AgentBrowserPanel agent={agent} heading={false} />
-          ) : (
-            <p className="text-sm text-[color:var(--tx2)]">
-              {t('access.noBrowser')}
-            </p>
-          )}
+          <div className="grid gap-3">
+            <AgentBrowserGrantSwitch agent={agent} />
+            {agent.browserEnabled && !builtIn ? <AgentBrowserPanel agent={agent} heading={false} /> : null}
+            {!agent.browserEnabled ? (
+              <p className="text-sm text-[color:var(--tx2)]">
+                {t('access.noBrowser')}
+              </p>
+            ) : null}
+          </div>
         </Section>
       )}
 
-      {builtIn ? null : (
-        <Section title={t('access.emailAddress')}>
-          <AgentEmailSection agentId={agent.id} canManage={isOwner} />
+      <Section title={t('access.email')}>
+        <AgentEmailSection agentId={agent.id} key={agent.id} />
+      </Section>
+
+      {/* A Clients channel takes a team agent, or its owner's Personal Assistant on a personal number. */}
+      {builtIn || (agent.visibility !== 'team' && agent.agentKind !== 'personal_assistant') ? null : (
+        <Section description={t('access.clientsChannels.intro')} title={t('access.clientsChannels.title')}>
+          <AgentClientsChannels agentId={agent.id} />
         </Section>
       )}
 
-      {builtIn ? null : (
+      {!hasCapabilityGrants ? null : (
         <Section title={t('access.computersAppsResearch')}>
           <ul className="grid gap-2 text-sm text-[color:var(--tx2)]">
             <li>
@@ -175,10 +196,14 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
               <Link className={linkClass} to="/admin/apps">{t('access.openApps')}</Link>
             </li>
             <li>
+              {t('access.accountGrant')}{' '}
+              <Link className={linkClass} to="/settings/accounts">{t('access.openAccounts')}</Link>
+            </li>
+            <li>
               {t('access.researchGrant')}{' '}
               <Link className={linkClass} to="/admin/apps/deep-water?tab=agents">{t('access.openResearch')}</Link>
             </li>
-            <DeepCrmAccessRows agent={agent} />
+            {!builtIn ? <DeepCrmAccessRows agent={agent} /> : null}
           </ul>
         </Section>
       )}

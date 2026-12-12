@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { registerAuditLogRoutes } from '../../src/sections/workflows/routes/audit-log.js'
+import { registerAuditLogRoutes } from '../../src/routes/audit-log.js'
 import { IDS, foreignOwner, localOwner, makeApp, seedTenants } from './harness.js'
 import { TenantStore } from './tenant-store.js'
 
@@ -37,7 +37,7 @@ const seedAudit = (store: TenantStore) => {
 test('GET /api/v1/workflows/audit-log never lists another org\'s entries', async () => {
   const store = new TenantStore()
   seedAudit(store)
-  const app = makeApp(registerAuditLogRoutes, store, foreignOwner(), { prefix: '/api/v1/workflows' })
+  const app = makeApp(registerAuditLogRoutes, store, foreignOwner())
 
   const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log' })
   assert.equal(res.statusCode, 200)
@@ -48,7 +48,7 @@ test('GET /api/v1/workflows/audit-log never lists another org\'s entries', async
 test('GET /api/v1/workflows/audit-log/:id 404s on another org\'s entry', async () => {
   const store = new TenantStore()
   seedAudit(store)
-  const app = makeApp(registerAuditLogRoutes, store, foreignOwner(), { prefix: '/api/v1/workflows' })
+  const app = makeApp(registerAuditLogRoutes, store, foreignOwner())
 
   const res = await app.inject({ method: 'GET', url: `/api/v1/workflows/audit-log/${IDS.auditA}` })
   assert.equal(res.statusCode, 404)
@@ -58,7 +58,7 @@ test('GET /api/v1/workflows/audit-log/:id 404s on another org\'s entry', async (
 test('GET /api/v1/workflows/audit-log/verify only walks the caller\'s own chain', async () => {
   const store = new TenantStore()
   seedAudit(store)
-  const app = makeApp(registerAuditLogRoutes, store, foreignOwner(), { prefix: '/api/v1/workflows' })
+  const app = makeApp(registerAuditLogRoutes, store, foreignOwner())
 
   // orgB has no audit entries: verification is trivially valid and scans zero
   // rows. Critically it does NOT touch — or leak the tamper state of — orgA's
@@ -77,7 +77,7 @@ test('GET /api/v1/workflows/audit-log/verify only walks the caller\'s own chain'
 test('GET /api/v1/workflows/audit-log?from=banana answers 400, not 500', async () => {
   const store = new TenantStore()
   seedAudit(store)
-  const app = makeApp(registerAuditLogRoutes, store, foreignOwner(), { prefix: '/api/v1/workflows' })
+  const app = makeApp(registerAuditLogRoutes, store, foreignOwner())
 
   const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log?from=banana' })
   assert.equal(res.statusCode, 400)
@@ -88,7 +88,7 @@ test('GET /api/v1/workflows/audit-log?from=banana answers 400, not 500', async (
 test('GET /api/v1/workflows/audit-log/summary?to=banana answers 400, not 500', async () => {
   const store = new TenantStore()
   seedAudit(store)
-  const app = makeApp(registerAuditLogRoutes, store, foreignOwner(), { prefix: '/api/v1/workflows' })
+  const app = makeApp(registerAuditLogRoutes, store, foreignOwner())
 
   const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/summary?to=banana' })
   assert.equal(res.statusCode, 400)
@@ -99,7 +99,7 @@ test('GET /api/v1/workflows/audit-log/summary?to=banana answers 400, not 500', a
 test('GET /api/v1/workflows/audit-log/summary?groupBy= outside the whitelist answers 400', async () => {
   const store = new TenantStore()
   seedAudit(store)
-  const app = makeApp(registerAuditLogRoutes, store, foreignOwner(), { prefix: '/api/v1/workflows' })
+  const app = makeApp(registerAuditLogRoutes, store, foreignOwner())
 
   const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/summary?groupBy=metadata' })
   assert.equal(res.statusCode, 400)
@@ -112,7 +112,7 @@ test('GET /api/v1/workflows/audit-log/summary?groupBy= outside the whitelist ans
 test('GET /api/v1/workflows/audit-log with a valid date filter still answers 200', async () => {
   const store = new TenantStore()
   seedAudit(store)
-  const app = makeApp(registerAuditLogRoutes, store, localOwner(), { prefix: '/api/v1/workflows' })
+  const app = makeApp(registerAuditLogRoutes, store, localOwner())
 
   const res = await app.inject({
     method: 'GET',

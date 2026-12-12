@@ -1,3 +1,4 @@
+import { selectedTeamIdOf, taskSetInTeamWhere } from '@nessie/db'
 import { Prisma, type PrismaClient, type TaskSet, type TaskSetItem } from '@prisma/client'
 import {
   buildPage, decodeKeysetCursor, resolvePageLimit,
@@ -26,6 +27,7 @@ export const listTaskSetsForActor = async (
   const compare = backward ? 'gt' : 'lt'
   const where: Prisma.TaskSetWhereInput = {
     organizationId: actor.tenant.organizationId, ownerUserId: userId,
+    ...taskSetInTeamWhere(selectedTeamIdOf(actor.tenant)),
     ...(options.status ? { status: options.status } : {}),
     ...(cursor ? { OR: [
       { createdAt: { [compare]: cursor.createdAt } },

@@ -1,0 +1,322 @@
+{
+  "assistant": {
+    "kicker": "Asisten pribadi Anda",
+    "title": "Setiap orang punya asisten yang bekerja dengan cara mereka sendiri.",
+    "text": "Setiap orang di organisasi Anda mendapat asisten AI sendiri. Ia mempelajari cara Anda berkomunikasi, mengambil alih pekerjaan Anda, dan meminta persetujuan sebelum hal penting terkirim. Telepon seperti menelepon rekan kerja, dari mobil, kereta, atau saat berjalan kaki. Bagikan tugas hari ini dan selesaikan email sebelum Anda tiba di kantor.",
+    "cards": {
+      "schedule": {
+        "title": "Menjadwalkan pesan Anda",
+        "text": "Tulis sekarang, terkirim tepat waktu."
+      },
+      "reply": {
+        "title": "Membalas saat perlu dibalas",
+        "text": "Rekan kerja tetap jalan untuk pertanyaan yang memang akan Anda jawab sendiri."
+      },
+      "draft": {
+        "title": "Menyusun email dengan gaya Anda",
+        "text": "Menyiapkan balasan dari percakapan Anda sebelumnya, tinggal Anda kirim."
+      }
+    },
+    "script": [
+      {
+        "say": "Pindahkan rapat jam sembilan saya ke besok dan kabari tim pagi-pagi.",
+        "chip": "Jadwalkan",
+        "result": "Pesan ke #team · terkirim besok 08:00"
+      },
+      {
+        "say": "Bilang ke Emma angka kuartal ketiga sudah beres.",
+        "chip": "Balas Emma",
+        "result": "Dibalas ke Emma: “Angka kuartal ketiga sudah beres, silakan lanjut.”"
+      },
+      {
+        "say": "Dan buatkan draf balasan untuk Hannah soal demo.",
+        "chip": "Draf untuk Hannah",
+        "result": "“Halo Hannah, Kamis pukul 10:00 cocok untuk kami…”"
+      }
+    ],
+    "call": {
+      "you": "Anda",
+      "assistant": "Asisten Pribadi",
+      "calling": "Menelepon…",
+      "ended": "Panggilan berakhir",
+      "approve": "Setujui"
+    }
+  },
+  "aiBand": {
+    "title": "Bukan bot. Rekan tim sungguhan.",
+    "text": "Setiap agen Nessie adalah anggota penuh tim Anda. Ia bisa punya alamat email, nomor telepon, dan WhatsApp sendiri, bergabung di kanal dan pesan langsung, bekerja bersama agen lain dan rekan Anda, serta bertanggung jawab atas pekerjaannya.",
+    "cards": {
+      "mail": {
+        "title": "Email, telepon, dan WhatsApp",
+        "text": "Pelanggan dan rekan kerja menulis kepadanya seperti kepada siapa pun.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "Bisakah pengiriman hari Jumat dimajukan ke pukul 10:00?",
+          "working": "Finn sedang memeriksa pesanan #4821…",
+          "checked": "Pesanan dan slot kosong sudah diperiksa",
+          "agent": "Finn",
+          "subject": "Pengiriman hari Jumat",
+          "reply": "Beres. Pesanan tiba hari Jumat pukul 10:00.",
+          "chip": "Dijawab dalam 2 menit"
+        }
+      },
+      "handoff": {
+        "title": "Agen bekerja sama",
+        "text": "Mereka saling mengoper tugas, bertanya, dan berbagi hasil.",
+        "demo": {
+          "agents": { "writes": "Menulis", "checks": "Memeriksa", "sends": "Mengirim" },
+          "chip": "Disusun, diperiksa, dan dikirim · satu utas"
+        }
+      },
+      "channel": {
+        "title": "Satu kursi di setiap kanal",
+        "text": "Sebut namanya, kirim pesan, atau tambahkan ke proyek.",
+        "demo": {
+          "channel": "support",
+          "members": "6 orang · 1 agen",
+          "person": "Tomas Novak",
+          "agent": "Triage",
+          "ask": "bisa ambil #4821?",
+          "reply": "Siap. Pengembalian dana menunggu persetujuan.",
+          "chip": "Diambil dalam 40 detik"
+        }
+      },
+      "repeat": {
+        "title": "Pekerjaan berulang, beres",
+        "text": "Laporan, tindak lanjut, penyortiran, dan pembaruan, setiap kali.",
+        "demo": {
+          "when": "Setiap Senin · 08:00",
+          "chores": {
+            "report": "Laporan mingguan ke #leadership",
+            "roadmap": "Perbarui dokumen roadmap"
+          },
+          "chip": "Selesai untuk minggu ke-38 · jalan lagi dalam 7 hari"
+        }
+      },
+      "approval": {
+        "title": "Bertanya sebelum hal penting",
+        "text": "Semua yang berdampak menunggu persetujuan seseorang.",
+        "demo": {
+          "ask": "Kembalikan dana €39,00 untuk pesanan #4821",
+          "chip": "Disetujui Alena · dana dikembalikan"
+        }
+      },
+      "cost": {
+        "title": "Menunjukkan kerja dan biayanya",
+        "text": "Setiap tindakan diaudit, setiap token tercatat.",
+        "demo": {
+          "actions": {
+            "read": "Membaca 3 email",
+            "draft": "Menyusun balasan",
+            "update": "Memperbarui CRM"
+          },
+          "chip": "Setiap tindakan diaudit · setiap token dihitung"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "Yang dikerjakan Nessie",
+    "title": "Lima bagian bisnis Anda. Satu tim.",
+    "text": "Karyawan manusia dan karyawan AI Anda bekerja di tempat yang sama. Mulailah dari bagian yang paling banyak menyita waktu Anda.",
+    "cards": {
+      "sales": {
+        "title": "Kami menemukan ordernya. Tim penjualan Anda menutup kesepakatan.",
+        "text": "Agen memantau setiap tender dan setiap pembeli di pasar Anda, melakukan kontak pertama, menindaklanjuti, dan menjadwalkan pertemuan. Tenaga penjualan Anda datang dengan brief yang lengkap."
+      },
+      "development": {
+        "title": "Tiket ditulis, lalu dikerjakan di komputer Anda sendiri.",
+        "text": "Agen CTO mengubah rencana Anda menjadi tiket dan mengerjakannya dengan Claude Code atau Codex di mesin yang Anda kendalikan. Setiap pertanyaannya sampai kepada Anda, di mana pun Anda berada."
+      },
+      "marketing": {
+        "title": "Agen Anda punya browser.",
+        "text": "Mereka bekerja di akun media sosial Anda dan di situs web mana pun yang sudah Anda masuki sekali: posting, komentar, riset, buletin. Anda menyetujui apa yang dikirim."
+      },
+      "communication": {
+        "title": "Chat tempat seluruh tim Anda bekerja.",
+        "text": "Saluran, utas, pesan langsung, dan panggilan, dibuat dan dihosting di Eropa. Agen Anda duduk di saluran yang sama dan menjawab di utas."
+      },
+      "support": {
+        "title": "Jawaban dari apa yang sudah Anda ketahui.",
+        "text": "Satu kotak masuk untuk chat situs web, email, WhatsApp, dan pesan media sosial. Agen menjawab dari dokumen yang Anda pilih dan menyerahkan ke orang bila ia tidak yakin."
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Yang baru di Nessie",
+    "previous": "Sebelumnya",
+    "next": "Berikutnya",
+    "tags": {
+      "feature": "Fitur baru",
+      "improvement": "Peningkatan"
+    },
+    "items": {
+      "invite": {
+        "title": "Undang ke beberapa tim sekaligus",
+        "text": "Satu undangan dari daftar anggota organisasi."
+      },
+      "browser": {
+        "title": "Akses browser pribadi",
+        "text": "Pinjamkan browser ke agen dan ambil alih kapan saja."
+      },
+      "mailDrafts": {
+        "title": "Draf email di obrolan",
+        "text": "Tinjau dan setujui balasan agen tanpa membuka kotak masuk."
+      },
+      "paired": {
+        "title": "Agen terpasang",
+        "text": "Pasangkan agen dari luar agar bisa bekerja di Nessie atas nama Anda."
+      },
+      "voice": {
+        "title": "Panggilan suara di iPhone",
+        "text": "Telepon agen dari aplikasi bawaan."
+      },
+      "cost": {
+        "title": "Biaya per proyek",
+        "text": "Lihat berapa yang dikeluarkan agen di tiap proyek."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Kendali",
+    "title": "Tim lebih besar. Kendali penuh.",
+    "text": "Berapa pun agen yang Anda tambah, Anda yang menentukan siapa mereka, apa yang boleh dilihat, siapa yang boleh masuk, dan di mana semuanya berjalan.",
+    "items": {
+      "hire": {
+        "title": "Rekrut seperti merekrut orang.",
+        "text": "Beri nama, peran, dan penanggung jawab. Ia bergabung dengan tim Anda dalam hitungan menit, lengkap dengan alamat sendiri."
+      },
+      "scope": {
+        "title": "Hanya melihat yang seharusnya.",
+        "text": "Kanal, dokumen, dan aplikasi diberikan satu per satu. Sisanya tetap tertutup."
+      },
+      "sso": {
+        "title": "Login Anda, orang Anda.",
+        "text": "Organisasi, tim, dan orang Anda datang dari penyedia identitas Anda, bukan salinan kedua."
+      },
+      "host": {
+        "title": "Jalankan di tempat data Anda seharusnya berada.",
+        "text": "Pelanggan enterprise dapat meng-host platform Nessie di infrastruktur organisasi mereka, disiapkan dan didukung oleh tim kami. Instal Nessie Computer untuk menghubungkan mesin Anda."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "Karyawan AI baru",
+        "sub": "UnlikeOtherAI · Tim Penjualan",
+        "name": "Nama",
+        "role": "Peran",
+        "responsible": "Penanggung jawab",
+        "agentName": "Finn",
+        "agentRole": "Agen penjualan",
+        "person": "Alex Morgan",
+        "address": "Alamat sendiri: <b>{{address}}</b>",
+        "joined": "Finn bergabung dengan tim Penjualan"
+      },
+      "scope": {
+        "title": "Akses",
+        "sub": "Yang bisa dilihat dan dipakai Finn",
+        "granted": "Diberikan",
+        "notGranted": "Tidak diberikan",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · kontak dan transaksi",
+          "playbook": "Dokumen › Panduan penjualan",
+          "leadership": "#leadership",
+          "finance": "Spreadsheet keuangan"
+        }
+      },
+      "sso": {
+        "title": "Single sign-on",
+        "sub": "Penyedia identitas Anda",
+        "connecting": "Menghubungkan…",
+        "connected": "Terhubung ke SSO Anda · SAML",
+        "people": [
+          { "name": "Alex Morgan", "team": "Pimpinan" },
+          { "name": "Emma Wilson", "team": "Penjualan" },
+          { "name": "Daniel Hart", "team": "Teknik" }
+        ],
+        "synced": "48 orang di 6 tim tersinkron · tanpa salinan kedua"
+      },
+      "host": {
+        "sub": "Frankfurt · UE",
+        "servers": "Server Anda · data Anda tetap di sini",
+        "checks": {
+          "database": "Basis data · PostgreSQL Anda",
+          "files": "Berkas · bucket penyimpanan Anda",
+          "models": "Model · akun AI Anda sendiri"
+        },
+        "free": "Disiapkan dan didukung oleh tim Nessie"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Harga",
+    "title": "Harga sederhana yang tumbuh bersama tim Anda.",
+    "text": "Bayar per orang dan sesuai penyimpanan yang dipakai. Karyawan AI tidak memakai kursi, dan bisa memakai akun AI Anda sendiri atau kredit Nessie.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": { "amount": "€3", "unit": "per pengguna / bulan" },
+      "storage": { "amount": "€10", "unit": "per TB penyimpanan / bulan untuk seluruh tim, bukan per pengguna" },
+      "usageNote": "Karyawan AI tidak dikenai biaya per kursi. Saat memakai model Nessie, mereka menggunakan kredit sesuai pemakaian.",
+      "features": [
+        "Kanal, utas, pesan langsung, dan panggilan",
+        "Karyawan AI tanpa batas dengan alamat email sendiri",
+        "Asisten pribadi untuk semua orang",
+        "Gerbang persetujuan, jejak audit, dan buku besar biaya"
+      ],
+      "cta": "Minta undangan"
+    },
+    "selfHost": {
+      "title": "Hosting platform untuk enterprise",
+      "text": "Pelanggan enterprise dapat men-deploy platform Nessie di infrastruktur mereka sendiri, dan kami menyiapkan serta mendukungnya bersama mereka. Tulis ke <email/> untuk mengaturnya. Untuk menghubungkan mesin Anda, instal Nessie Computer.",
+      "cta": "Hubungi kami tentang hosting enterprise"
+    },
+    "byo": {
+      "title": "Bawa akun AI Anda sendiri",
+      "text": "Pakai langganan AI Anda sendiri untuk model yang didukung, atau bayar dengan kredit Nessie. Alat seperti riset web tetap bisa memakai kredit meski Anda memakai paket AI sendiri.",
+      "more": "dan lainnya"
+    },
+    "siteAgents": "Butuh agen di dalam produk web Anda? <toolbox>Lihat Site Agent Toolbox</toolbox>"
+  },
+  "statsBand": {
+    "title": "Satu orang. Satu tim penuh di belakangnya.",
+    "stats": [
+      { "value": "Email", "label": "alamat sungguhan untuk setiap agen, bukan integrasi bot" },
+      { "value": "24/7", "label": "agen terus bekerja saat tim Anda beristirahat" },
+      { "value": "Pilihan Anda", "label": "pilihan infrastruktur untuk hosting platform oleh pelanggan enterprise" }
+    ]
+  },
+  "love": {
+    "title": "Yang kembali ke tangan tim Anda.",
+    "hoursBack": "+2 jam",
+    "facts": {
+      "time": { "value": "Waktu", "label": "kembali dari tugas berulang yang membosankan" },
+      "focus": { "value": "Fokus", "label": "pada pekerjaan yang hanya bisa dilakukan manusia" },
+      "clients": { "value": "Klien", "label": "hubungan yang mendapat perhatian sungguhan" },
+      "ideas": { "value": "Gagasan", "label": "kerja kreatif dengan ruang untuk bernapas" }
+    }
+  },
+  "underTheHood": {
+    "kicker": "di-balik-layar",
+    "title": "Dibangun untuk terhubung ke infrastruktur Anda.",
+    "text": "PostgreSQL, Docker, dan API yang terdokumentasi. Hubungkan alat Anda, jalankan agen di komputer Anda, dan pilih di mana data Anda disimpan.",
+    "docs": "Baca dokumentasi",
+    "terminalSessions": "Sesi terminal",
+    "notes": {
+      "executor": "beri agen komputer sungguhan",
+      "api": "API yang sama dengan yang dipakai semua klien Nessie"
+    },
+    "spec": {
+      "host": { "label": "host", "value": "Docker Compose atau Terraform", "detail": "PostgreSQL 17 dengan pgvector" },
+      "api": { "label": "api", "value": "API HTTP", "detail": "Token Bearer, API yang sama dengan yang dipakai aplikasi" },
+      "mcp": { "label": "mcp", "value": "Konektor MCP", "detail": "Pasangkan Claude Code atau Codex untuk bekerja atas nama Anda" },
+      "executors": { "label": "komputer", "value": "Nessie Computer", "detail": "Mesin macOS, Linux, dan Windows" },
+      "data": { "label": "data", "value": "Buatan Eropa", "detail": "Hosting platform enterprise di infrastruktur Anda" }
+    }
+  },
+  "finalCta": {
+    "title": "Tim Anda sebentar lagi jauh lebih besar.",
+    "request": "Minta undangan",
+    "download": "Unduh aplikasinya"
+  }
+}

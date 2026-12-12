@@ -2,6 +2,7 @@ import type { AppSummaryRecord } from '@nessie/schemas'
 import { APP_CATEGORY_LABELS } from '@nessie/schemas'
 import { appCardMeta } from './app-card-presentation'
 import { appText } from '../../../i18n/apps'
+import { CATALOGUE_SEARCH_MIN_LENGTH } from '../../shared/catalogue/CatalogueHighlight'
 
 /**
  * Presentation for search results. **The server decides what matches and in
@@ -22,7 +23,7 @@ import { appText } from '../../../i18n/apps'
  */
 
 /** Below this the catalogue view stays; one letter matches half the store. */
-export const APP_SEARCH_MIN_LENGTH = 2
+export const APP_SEARCH_MIN_LENGTH = CATALOGUE_SEARCH_MIN_LENGTH
 
 export const isAppSearchActive = (query: string): boolean =>
   query.trim().length >= APP_SEARCH_MIN_LENGTH
@@ -117,33 +118,3 @@ export const describeSearchResults = (
 
 export const searchResultsLabel = (count: number, query: string): string =>
   appText('catalogue.searchResults', { count, query: query.trim() })
-
-// ─── Highlighting ───────────────────────────────────────────────────────────
-
-export type HighlightSegment = { match: boolean; text: string }
-
-/**
- * Splits a string around every case-insensitive occurrence of the query, so the
- * renderer can mark the matched runs without building a regex from user input.
- */
-export const highlightSegments = (text: string, query: string): HighlightSegment[] => {
-  const needle = query.trim().toLowerCase()
-  if (!isAppSearchActive(needle)) return [{ match: false, text }]
-
-  const segments: HighlightSegment[] = []
-  const haystack = text.toLowerCase()
-  let cursor = 0
-
-  for (
-    let found = haystack.indexOf(needle);
-    found !== -1;
-    found = haystack.indexOf(needle, cursor)
-  ) {
-    if (found > cursor) segments.push({ match: false, text: text.slice(cursor, found) })
-    segments.push({ match: true, text: text.slice(found, found + needle.length) })
-    cursor = found + needle.length
-  }
-
-  if (cursor < text.length) segments.push({ match: false, text: text.slice(cursor) })
-  return segments.length > 0 ? segments : [{ match: false, text }]
-}

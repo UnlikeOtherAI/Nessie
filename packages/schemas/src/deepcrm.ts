@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
 
 /**
  * DeepCRM as a source of agent tools (docs/plans/2026-09-28-deepcrm-agent-tools).
@@ -117,6 +118,8 @@ export const DeepCrmSyncStateSchema = z.object({
       organizationId: z.string().min(1),
       teamId: z.string().min(1),
       capturedAt: z.string().datetime(),
+      /** Exact original setup/sync source; old rows require explicit Sync as me. */
+      authorizerOrigin: AuthorizedActionContextSchema.optional(),
     }).strict(),
     toolListEtag: z.string().nullable(),
     lastSyncedAt: z.string().datetime().nullable(),
@@ -143,13 +146,13 @@ export type DeepCrmSyncState = z.infer<typeof DeepCrmSyncStateSchema>
 export const DeepCrmAgentToolsResponseSchema = z.object({
   agentId: z.string().uuid(),
   agentKind: z.enum(['personal_assistant', 'shared']),
-  /** The caller is an organisation owner: explicit rows may be written. */
+  /** The caller is an organisation owner or admin: explicit rows may be written. */
   viewerCanGrant: z.boolean(),
   /** The caller may edit the agent: standard rows may be switched. */
   viewerCanEdit: z.boolean(),
   teams: z.array(z.object({
     teamId: z.string().uuid(),
-    teamName: z.string(),
+    teamName: z.string().nullable(),
     instanceId: z.string().uuid(),
     lastSyncedAt: z.string().datetime().nullable(),
     counts: z.object({
@@ -175,6 +178,8 @@ export const DeepCrmAgentToolsResponseSchema = z.object({
         description: z.string(),
         access: DeepCrmToolAccessSchema,
         enabled: z.boolean(),
+        /** Provider-declared, pinned descriptor annotation; missing annotations never establish readback. */
+        readOnly: z.boolean().optional(),
         /** Explicit only: a grant exists but its fingerprint is stale. Drawn as off, with why. */
         stale: z.boolean(),
       }).strict()),
@@ -193,7 +198,7 @@ export type DeepCrmAgentToolsResponse = z.infer<typeof DeepCrmAgentToolsResponse
 export const DeepCrmToolGroupsResponseSchema = z.object({
   team: z.object({
     teamId: z.string().uuid(),
-    teamName: z.string(),
+    teamName: z.string().nullable(),
     lastSyncedAt: z.string().datetime().nullable(),
     counts: z.object({
       tools: z.number().int().nonnegative(),
@@ -254,7 +259,8 @@ export type DeepCrmApprovalKind = z.infer<typeof DeepCrmApprovalKindSchema>
 
 /**
  * `ApprovalRequest.context.deepCrm` — what the card shows a person. DeepCRM's
- * words verbatim; people by display name, never an email or a UOA subject.
+ * words verbatim. Person and team names are response-only live projections;
+ * persisted requests retain their stable references and null labels.
  */
 export const DeepCrmApprovalContextSchema = z.object({
   kind: DeepCrmApprovalKindSchema,
@@ -264,10 +270,10 @@ export const DeepCrmApprovalContextSchema = z.object({
   exposedName: z.string().min(1),
   requiredRole: z.enum(['admin', 'owner']).nullable(),
   requesterUserId: z.string().uuid(),
-  requesterName: z.string(),
+  requesterName: z.string().nullable(),
   agentName: z.string(),
   teamId: z.string().uuid(),
-  teamName: z.string(),
+  teamName: z.string().nullable(),
   /** The run log's own summary of the arguments. */
   argumentsSummary: z.string(),
 }).strict()

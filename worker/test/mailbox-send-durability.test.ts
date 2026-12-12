@@ -9,6 +9,7 @@ import {
   runMailboxSendTool,
 } from '../src/run/pa-tools/mailbox-tools.js'
 import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
+import { createMailboxReachDelegates } from '../src/run/pa-tools/mailbox-reach.fixture.js'
 
 const ids = {
   agent: '00000000-0000-4000-8000-000000000201',
@@ -48,15 +49,21 @@ const connection = {
   username: 'support@example.test',
 }
 
+const mailboxDelegates = () => createMailboxReachDelegates({
+  agent: { id: ids.agent, organizationId: ids.organization }, connections: () => [connection],
+  grants: () => [{ connectionId: ids.connection, agentId: ids.agent, grantedByUserId: ids.owner }],
+})
+
 const buildContext = (prisma: PrismaClient): BuiltinToolRuntimeContext => ({
   actorContext: {
     actionContext: { effectiveUserId: null, requestId: 'request-1' },
     actor: { actorId: ids.agent, actorType: 'agent' },
-    tenant: { organizationId: ids.organization },
+    tenant: { organizationId: ids.organization, teamId: connection.teamId },
   },
   agentId: ids.agent,
   agentKind: 'shared',
-  channel: { id: ids.channel, organizationId: ids.organization, systemChannelType: null },
+  channel: { id: ids.channel, organizationId: ids.organization,
+    owningTeamId: connection.teamId, systemChannelType: null },
   ledgerIdentity: null,
   prisma,
   realtimeTransport: {} as never,
@@ -69,7 +76,7 @@ test('agent mailbox_send replays one stable Message-ID and never resends an ambi
   let credentialReads = 0
   const creates: Record<string, unknown>[] = []
   const prisma = {
-    mailboxConnection: { findMany: async () => [connection] },
+    ...mailboxDelegates(),
     commsEndpoint: { findUnique: async () => null },
     mailboxConnectionCredential: {
       findUnique: async () => {
@@ -77,6 +84,9 @@ test('agent mailbox_send replays one stable Message-ID and never resends an ambi
         return { secretCiphertext: sealSecret(encryptionRing, 'password', 'mailbox.credential') }
       },
     },
+    // No signature settings stored: these sends carry none.
+    mailboxSignatureSetting: { findUnique: async () => null },
+    emailSignatureTemplate: { findUnique: async () => null },
     mailboxSendAction: {
       upsert: async ({ create }: { create: Record<string, unknown> }) => {
         creates.push(create)
@@ -129,8 +139,11 @@ test('the mailbox-send execution identity is stable per run and tool call', () =
 
 test('an agent reports a live SMTP action as checking, never as sent', async () => {
   const prisma = {
-    mailboxConnection: { findMany: async () => [connection] },
+    ...mailboxDelegates(),
     commsEndpoint: { findUnique: async () => null },
+    // No signature settings stored: these sends carry none.
+    mailboxSignatureSetting: { findUnique: async () => null },
+    emailSignatureTemplate: { findUnique: async () => null },
     mailboxSendAction: { upsert: async ({ create }: { create: Record<string, unknown> }) => ({
       ...create, state: 'dispatching',
     }) },

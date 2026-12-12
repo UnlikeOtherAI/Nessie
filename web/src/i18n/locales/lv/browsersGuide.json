@@ -1,0 +1,140 @@
+{
+  "intro": "Kad aģents izmanto pārlūkprogrammu — lai rezervētu, pasūtītu, publicētu vai meklētu kaut ko tīmekļa vietnē —, jūs varat vērot katru soli no sarunas, turēt pārlūkprogrammu atsevišķā logā, kamēr darāt ko citu, un jebkurā brīdī pārņemt vadību. Aģents gaida, kamēr jūs vadāt, un turpina, kad atdodat vadību atpakaļ.",
+  "desktop": {
+    "title": "Lietojiet Kelpie savā datorā",
+    "text": "Atstājiet Nessie atvērtu un pieteiktu savā Mac vai Windows datorā, lai aģents tur varētu izmantot Kelpie. Pieprasījumu varat nosūtīt no citas ierīces, arī tālruņa. Mac datorā Kelpie varat atvērt arī no Window → Open Browser. Datora lietotnes konta izvēlnē pārlūka atvēršanas komanda ir blakus diktēšanai. Mac datorā abas komandas ir arī izvēlnē Nessie → Rīki."
+  },
+  "computer": {
+    "steps": [
+      "Ziņas laukā atveriet <strong>Choose a browser</strong> un blakus savam datoram nospiediet <strong>Use</strong>. Pirms pieprasījuma nosūtīšanas pārbaudiet atlasīto pārlūkprogrammu. Izvēle attiecas uz ziņām, ko sūtāt šajā sarunā.",
+      "Ja jūsu datora nav, tas ir bezsaistē vai no tā izrakstīts, atveriet tajā Nessie vai Kelpie un piesakieties ar to pašu UnlikeOtherAI kontu. Atveriet izvēli vēlreiz, lai pārbaudītu, vai dators ir pieejams. Lai iegūtu informāciju ar vietējo AI, aģentam šajā datorā nepieciešams gatavs teksta modelis.",
+      "Lai mainītu datoru, atveriet izvēli vēlreiz un izvēlieties citu. <strong>Clear browser choice</strong> noņem izvēli turpmākajām ziņām. Izmantojiet <strong>Activity in this conversation</strong>, lai pārbaudītu pārlūkprogrammas darbu, vai nospiediet <strong>Stop</strong>, kamēr tas darbojas."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Sarunā.</strong> Kamēr aģents izmanto savu pārlūkprogrammu, tās dzīvs attēls atrodas sarunas apakšējā labajā stūrī, virs ziņu lodziņa.",
+      "<strong>Pārlūkprogrammas kolonna.</strong> Nospiediet <strong>Pārlūkprogramma</strong> joslā sarunas labajā pusē ar aģentu. Tālrunī <strong>Pārlūkprogramma</strong> atrodas sarunas galvenē.",
+      "<strong>Jūsu pašu pārlūkprogramma.</strong> Atveriet savu sarunu ar sevi un nospiediet <strong>Pārlūkprogramma</strong>. Šeit pieteicieties kontos, ko izmanto jūsu aģenti.",
+      "<strong>Kas drīkst izmantot pārlūkprogrammu.</strong> Atveriet aģentu, pēc tam <strong>Piekļuve</strong> un atrodiet slēdzi <strong>Pārlūkprogramma</strong> sadaļā <strong>Mākoņa pārlūkprogramma</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "steps": [
+      "Visas Nessie instances superlietotājs iestata kopīgo Browserbase kontu sadaļā <strong>Superlietotāji → Mākoņa pārlūkprogrammas</strong>. API atslēga nav vajadzīga. Priekšapmaksas atlikumu skatiet sadaļā <strong>Norēķini</strong>. Pārlūka laiks tiek apmaksāts par katru iesākto minūti pēc pārlūka iestatījumos norādītās cenas. Fiksēto mēneša abonementu apmaksā Nessie.",
+      "Ja pārlūks norāda, ka norēķiniem jāpievērš uzmanība, izvēlieties <strong>Atvērt norēķinus</strong> vai sazinieties ar savas organizācijas administratoru.",
+      "Ieslēdziet <strong>Pārlūkprogramma</strong> aģenta cilnē <strong>Piekļuve</strong>. Aģents bez tās nekad neatver pārlūkprogrammu.",
+      "Vienreiz pieteicieties kontos, ko aģentam vajadzētu izmantot, kā aprakstīts sadaļā <signIn>Pieteikšanās un paroles</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Vērojiet, kā tas strādā",
+    "text": "Attēls stūrī ir aģenta pārlūkprogramma tiešraidē. Zem tā viena rinda norāda, kas vada — <strong>Ada vada</strong>, kamēr aģents strādā — ar pogu <strong>Pārņemt vadību</strong> blakus. Nospiediet attēlu, lai atvērtu pārlūkprogrammu kolonnā Pārlūkprogramma, kur tā ir lielāka.",
+    "alt": "Sarunā ar aģentu Ada. Apakšējā labajā stūrī neliels tiešraides attēls no viņas pārlūkprogrammas aviokompānijas vietnē, zem tā “Ada vada” un poga Pārņemt vadību.",
+    "caption": "Ada rezervē lidojumu; saruna stūrī rāda viņas pārlūkprogrammu."
+  },
+  "dot": {
+    "title": "Paslēpiet, samaziniet vai izņemiet atsevišķi",
+    "text": "Uzvelciet kursoru uz mazā punkta attēla augšējā labajā stūrī, un tas izvēršas trīs pogās:",
+    "items": [
+      "<strong>Sarkana — Paslēpt priekšskatījumu.</strong> Paslēpj attēlu šai pārlūkprogrammai. Aģents turpina, un nākamā atvērtā pārlūkprogramma parādās atkal. Lai redzētu šo, nospiediet <strong>Pārlūkprogramma</strong> joslā.",
+      "<strong>Dzeltena — Samazināt priekšskatījumu.</strong> Salokā attēlu mazā kapsulā tajā pašā stūrī. Nospiediet kapsulu, lai attēlu atkal parādītu.",
+      "<strong>Zaļa — Atvērt savā logā.</strong> Pārvieto pārlūkprogrammu logā, ko varat novietot jebkur ekrānā."
+    ],
+    "alt": "Pārlūkprogrammas attēls ar stūra punktu, izvērstu sarkanā, dzeltenā un zaļā pogā.",
+    "caption": "Punkts izvēršas par Paslēpt priekšskatījumu, Samazināt priekšskatījumu un Atvērt savā logā."
+  },
+  "window": {
+    "title": "Turiet to atsevišķā logā",
+    "text": "Logs paliek virs jūsu citiem logiem, tāpēc varat turpināt vērot, kamēr strādājat citā lietotnē. Nessie Desktop tas ir lietotnes logs; Chrome un Edge tas ir pārlūkprogrammas pašas attēla attēla (picture-in-picture) logs. Safari un Firefox to nevar izveidot, tāpēc tur izmantojiet pārlūkprogrammas kolonnu. Kamēr logs ir atvērts, attēls stūrī paliek malā; tas atgriežas, kad logu aizverat.",
+    "videoLabel": "Persona vēro, kā aģents Ada rezervē lidojumu, pārvieto savu pārlūkprogrammu atsevišķā logā, palielina logu, pārņem vadību, lai izvēlētos sēdvietu, un atdod to atpakaļ.",
+    "videoCaption": "Aģenta darbības šajā video ir iepriekš sagatavotas izdomātas aviokompānijas tīmekļa vietnē.",
+    "sizesTitle": "Kas parādās katrā izmērā",
+    "sizes": [
+      "<strong>Mazs:</strong> tikai lapa. Uzvelciet kursoru, lai redzētu, kas vada, un pogu <strong>Pārņemt vadību</strong>.",
+      "<strong>Platāks:</strong> <strong>Atpakaļ</strong>, <strong>Uz priekšu</strong>, <strong>Pārlādēt</strong>, lapas adrese un tas, kas vada.",
+      "<strong>Lielāks:</strong> arī aģenta cilnes augšā. Josla iegūst tās lapas krāsu, ko tā rāda."
+    ],
+    "sizesAlt": "Tas pats pārlūkprogrammas logs trijos izmēros: tikai lapa; lapa ar atpakaļ, uz priekšu, pārlādēšanu un adresi; un lapa ar cilnēm arī augšā."
+  },
+  "take": {
+    "title": "Pārņemiet vadību un atdodiet atpakaļ",
+    "steps": [
+      "Nospiediet <strong>Pārņemt vadību</strong> — attēlā stūrī, pārlūkprogrammas kolonnā vai logā. No stūra pārlūkprogramma atveras pilnekrāna režīmā.",
+      "Rindā tagad ir teikts <strong>Jūs vadāt</strong>, un zaļa kontūra ap logu rāda, ka lapa ir jūsu. Noklikšķiniet, ritiniet un rakstiet kā savā pārlūkprogrammā; lielākais logs jums dod arī adresi, cilnes un Atpakaļ, Uz priekšu un Pārlādēt.",
+      "Aģents gaida: viss, ko tas mēģina pārlūkprogrammā, tiek noraidīts, līdz atdodat vadību atpakaļ. Tas joprojām lasa sarunu, tāpēc pastāstiet tam, ko mainījāt.",
+      "Nospiediet <strong>Atdot Adai vadību</strong>. Aģents turpina no lapas tieši tur, kur to atstājāt."
+    ],
+    "alt": "Pārlūkprogrammas logs ar “Jūs vadāt” un pogu Atdot Adai vadību, zaļa kontūra ap logu un izvēlēta sēdvieta 12A aviokompānijas lapā.",
+    "someone": "Ja rindā ir teikts <strong>Vada kāds cits</strong>, pārlūkprogrammu izmanto cita persona. <strong>Pārņemt vadību</strong> paliek pelēka, kamēr viņi nedod vadību atpakaļ."
+  },
+  "recovery": {
+    "title": "Atjaunojiet vadīklas, ja savienojums pārtrūkst",
+    "items": [
+      "Ja vadības savienojums apstājas, nospiediet <strong>Reconnect</strong>. Pirms pēdējā klikšķa vai teksta atkārtošanas pārbaudiet lapu. Nessie to neatkārto automātiski.",
+      "Ja vadība beidzās, vēlreiz nospiediet <strong>Take control</strong>. Ja vadību tur jūsu cits logs, nospiediet <strong>Take control here</strong>, lai to pārvietotu."
+    ]
+  },
+  "handoff": {
+    "title": "Piesakieties, kad aģents nodod jums pārlūkprogrammu",
+    "steps": [
+      "Aģenta pieteikšanās kartītē tērzēšanā izvēlieties <strong>Open computer</strong>. Tiek atvērta aģenta <strong>Browser</strong>, kurā uzskaitītas vietnes, kurās jums jāpiesakās.",
+      "Piesakieties katrā norādītajā vietnē. Paroles un kodus ievadiet tieši lapā.",
+      "Izvēlieties pogu <strong>Hand back to</strong> ar sava aģenta vārdu. Tādējādi kartīte tiek atbildēta un aģents var turpināt darbu."
+    ]
+  },
+  "signIn": {
+    "title": "Pieteikšanās un paroles",
+    "items": [
+      "<strong>Pieteicieties vienreiz.</strong> Atveriet savu sarunu ar sevi, nospiediet <strong>Pārlūkprogramma</strong>, izvēlieties <strong>Komanda</strong> un pieteicieties kontā, kā parasti. Nessie lūdz apstiprināt, ka pieteikšanās ir koplietota ar visu komandu. No tā brīža aģenti ar piekļuvi pārlūkprogrammai strādā šajā kontā.",
+      "<strong>Personīgais paliek personīgs.</strong> Izvēlieties <strong>Personīgs</strong> saviem kontiem. Tie tiek izmantoti tikai jūsu privātajās sarunās ar jūsu pašu aģentiem.",
+      "<strong>Paroles paliek pie cilvēkiem.</strong> Kad lapai nepieciešama parole vai kods, aģents jums to lūdz ar kartīti sarunā. Ko ierakstāt, nonāk tieši lapas laukā; aģents to nekad neredz, un tas netiek glabāts sarunā."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "note": "Ada apzīmē aģenta vārdu.",
+    "items": [
+      {
+        "term": "Ada vada",
+        "meaning": "Aģents strādā pārlūkprogrammā. Jūs varat vērot vai pārņemt vadību."
+      },
+      {
+        "term": "Jūs vadāt",
+        "meaning": "Jūs izmantojat pārlūkprogrammu. Aģents gaida, līdz atdodat vadību atpakaļ."
+      },
+      {
+        "term": "Jūs vadāt citā logā",
+        "meaning": "Jūs pārņēmāt vadību citā logā vai cilnē. <strong>Pārņemt vadību šeit</strong> to pārceļ uz šo."
+      },
+      {
+        "term": "Vada kāds cits",
+        "meaning": "Cita persona izmanto pārlūkprogrammu. Jūs varat vērot, līdz viņi atdod vadību atpakaļ."
+      },
+      {
+        "term": "Nevada neviens",
+        "meaning": "Pārlūkprogramma ir atvērta, un neviens to neizmanto."
+      },
+      {
+        "term": "Tikai skatīt",
+        "meaning": "Jūs varat vērot šo pārlūkprogrammu, bet nevarat to izmantot; to var tikai tās privātais īpašnieks."
+      },
+      {
+        "term": "Pārlūkprogramma aizvērta",
+        "meaning": "Aģents ir pabeidzis darbu ar pārlūkprogrammu. Logs, kas ir atsevišķs, aizveras pats pēc brīža."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Attēls stūrī atjaunojas ik pusotru sekundi; pārlūkprogrammas kolonna un atsevišķs logs atjaunojas biežāk.",
+      "Attēls stūrī tikai vēro. Ja aizverat logu, kurā strādājāt, jūsu vadība beidzas pati, un aģents var turpināt.",
+      "Tālrunī vai tad, kad saruna ir ļoti šaura, stūrī attēla nav; izmantojiet <strong>Pārlūkprogramma</strong> sarunas galvenē.",
+      "Ekrānuzņēmumi un faili, ko aģents lejupielādē, tiek saglabāti Dokumentos, kur jūsu komanda tos var redzēt.",
+      "Nessie Browser, pārlūkprogramma, kas iebūvēta Nessie jūsu pašu datorā, jau atveras kā atsevišķs logs. Sarunā tā vēl nerāda attēlu."
+    ]
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Fás do fhoireann le fostaithe intleachta shaorga",
+    "homeDescription": "Tugann Nessie fostaithe intleachta saorga d’fhoireann a oibríonn sa chomhrá céanna le do chuid daoine. Faigheann siad custaiméirí nua duit, tógann siad bogearraí ar do ríomhairí féin, reáchtálann siad do mhargaíocht trí bhrabhsálaithe dá gcuid féin agus freagraíonn siad do chustaiméirí as do dhoiciméid. Malairt Eorpach ar Slack é; is féidir le custaiméirí fiontair é a rith ar a mbonneagar féin freisin, lenár dtacaíocht. Suiteáil Nessie Computer chun do mheaisín féin a nascadh.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Príomh",
+    "team": {
+      "label": "Do fhoireann",
+      "items": {
+        "employees": {
+          "label": "Fostaithe intleachta shaorga",
+          "summary": "Féach orthu ag déanamh taighde, ag freagairt agus ag tuairisciú ar ais."
+        },
+        "teamwork": {
+          "label": "Obair fhoirne",
+          "summary": "Gníomhairí i bhfoireann a oibríonn mar fhoireann."
+        },
+        "people": {
+          "label": "Do chuid daoine",
+          "summary": "Níos mó ama do chustaiméirí, díriú agus obair chruthaitheach."
+        },
+        "control": {
+          "label": "Rialú",
+          "summary": "Foireann níos mó. Rialú iomlán."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Réitigh",
+      "areas": {
+        "sales": {
+          "label": "Díolacháin",
+          "summary": "Faighimid an obair. Dúnann do dhíoltóirí an margadh."
+        },
+        "development": {
+          "label": "Forbairt",
+          "summary": "Ticéid scríofa agus tógtha ar do ríomhairí féin."
+        },
+        "marketing": {
+          "label": "Margaíocht",
+          "summary": "Oibríonn gníomhairí le brabhsálaithe i do chuntais féin."
+        },
+        "communication": {
+          "label": "Cumarsáid",
+          "summary": "An comhrá foirne ina n-oibríonn do ghníomhairí freisin."
+        },
+        "support": {
+          "label": "Tacaíocht",
+          "summary": "Freagraí as do dhoiciméid féin, ar gach cainéal."
+        }
+      },
+      "items": {
+        "newBusiness": {
+          "label": "Custaiméirí nua a bhuachan",
+          "summary": "Déanaimid faire ar gach tairiscint agus ar gach ceannaitheoir i do mhargadh; faigheann do dhíoltóirí cruinnithe in áirithe."
+        },
+        "sales": {
+          "label": "Roinn díolacháin"
+        },
+        "crm": {
+          "label": "CRM agus cainéil custaiméirí"
+        },
+        "development": {
+          "label": "Forbairt bogearraí"
+        },
+        "projectManagement": {
+          "label": "Bainistíocht tionscadail"
+        },
+        "localAi": {
+          "label": "Do mhúnlaí IS féin"
+        },
+        "marketing": {
+          "label": "Meáin shóisialta agus feachtais"
+        },
+        "browsers": {
+          "label": "Gníomhairí le brabhsálaithe"
+        },
+        "communication": {
+          "label": "Comhrá foirne"
+        },
+        "agents": {
+          "label": "Gníomhairí AI"
+        },
+        "support": {
+          "label": "Tacaíocht custaiméirí"
+        },
+        "sharedDocuments": {
+          "label": "Cáipéisí roinnte"
+        },
+        "employees": {
+          "label": "Fostaithe digiteacha"
+        },
+        "industries": {
+          "label": "Tionscail",
+          "summary": "Seomraí éalaithe, bialanna, ailtirí, tógálaithe, grúdlanna agus go leor eile."
+        },
+        "teamFinance": {
+          "label": "Airgeadas na foirne"
+        }
+      }
+    },
+    "pricing": "Praghsanna",
+    "docs": "Doiciméid",
+    "why": "Cén fáth Nessie",
+    "download": "Íosluchtaigh"
+  },
+  "header": {
+    "search": "Cuardach",
+    "menu": "Roghchlár",
+    "signIn": "Logáil isteach",
+    "account": "Do chuntas"
+  },
+  "language": {
+    "button": "Teanga: {{language}}",
+    "search": "Cuardaigh teangacha",
+    "list": "Teangacha",
+    "noMatch": "Níl aon teanga a mheaitseálann leis an gcuardach sin."
+  },
+  "cookie": {
+    "label": "Toiliú fianán",
+    "text": "Úsáidimid fianáin riachtanacha chun an suíomh seo a reáchtáil. Le do chead úsáidimid fianáin anailíse freisin, chun a fhoghlaim cé na leathanaigh atá úsáideach do dhaoine.",
+    "policy": "Polasaí fianán",
+    "essential": "<strong>Riachtanach</strong> Ag teastáil le haghaidh logála isteach agus slándála. Ar siúl i gcónaí.",
+    "analytics": "<strong>Anailís</strong> Cabhraíonn sé linn a thuiscint cé na leathanaigh atá úsáideach.",
+    "save": "Sábháil do roghanna",
+    "preferences": "Roghanna",
+    "reject": "Diúltaigh do na neamhriachtanacha",
+    "accept": "Glac leo go léir"
+  },
+  "footer": {
+    "product": {
+      "title": "Táirge",
+      "employees": "Fostaithe intleachta shaorga",
+      "teamwork": "Obair fhoirne",
+      "people": "Do chuid daoine",
+      "control": "Rialú",
+      "pricing": "Praghsanna",
+      "download": "Íosluchtaigh"
+    },
+    "solutions": {
+      "title": "Réitigh",
+      "sales": "Roinn díolacháin",
+      "crm": "CRM agus cainéil custaiméirí",
+      "development": "Forbairt bogearraí",
+      "projectManagement": "Bainistíocht tionscadail",
+      "localAi": "Do mhúnlaí IS féin",
+      "marketing": "Meáin shóisialta agus feachtais",
+      "browsers": "Gníomhairí le brabhsálaithe",
+      "communication": "Comhrá foirne",
+      "agents": "Gníomhairí AI",
+      "support": "Tacaíocht custaiméirí",
+      "sharedDocuments": "Cáipéisí roinnte",
+      "employees": "Fostaithe digiteacha",
+      "industries": "Tionscail",
+      "teamFinance": "Airgeadas na foirne"
+    },
+    "documentation": {
+      "title": "Doiciméadú"
+    },
+    "why": {
+      "title": "Cén fáth Nessie",
+      "eu": "Déanta san AE agus áit chónaithe sonraí",
+      "contact": "Teagmháil"
+    },
+    "privacy": "Príobháideachas",
+    "terms": "Téarmaí",
+    "cookiePreferences": "Roghanna fianán",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "pages": {
+    "siteAgents": {
+      "navLabel": "Socrú gníomhaire suímh",
+      "title": "Site Agent Toolbox",
+      "summary": "Conas a shuiteáiltear fostaí digiteach: an bunadh, an script, cad is féidir leis a dhéanamh agus cé a íocann as a úsáid intleachta shaorga."
+    },
+    "eu": {
+      "navLabel": "Déanta san AE agus áit chónaithe sonraí",
+      "title": "Déanta san AE, agus cá bhfuil do shonraí",
+      "summary": "Cá dtógtar Nessie, cá bhfuil do shonraí, agus cad a rialaíonn imscaradh fiontair."
+    },
+    "contact": {
+      "navLabel": "Teagmháil",
+      "title": "Déan teagmháil linn",
+      "summary": "Fiafraigh dínn faoi Nessie, ó chéad amharc go dtí é a reáchtáil don chuideachta ar fad."
+    },
+    "terms": {
+      "navLabel": "Téarmaí",
+      "title": "Téarmaí agus coinníollacha",
+      "summary": "Na téarmaí a aontaíonn tú leo nuair a úsáideann tú Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Príobháideachas",
+      "title": "Beartas príobháideachais",
+      "summary": "Cé na sonraí pearsanta a phróiseálann Nessie, cén fáth, agus cad is féidir leat a iarraidh orainn a dhéanamh leo."
+    }
+  },
+  "legal": {
+    "translationNotice": "Is aistriúchán é an leathanach seo, a cuireadh ar fáil ionas gur féidir leat é a léamh i do theanga. Má tá sé difriúil ón leagan Béarla, is é an leagan Béarla a bhíonn i bhfeidhm."
+  },
+  "notFound": {
+    "title": "Níl an leathanach sin anseo.",
+    "lede": "B'fhéidir gur athraíodh an seoladh, nó b'fhéidir nach raibh riamh ann. Seo iad na leathanaigh atá ann.",
+    "home": "Príomhleathanach"
+  }
+}

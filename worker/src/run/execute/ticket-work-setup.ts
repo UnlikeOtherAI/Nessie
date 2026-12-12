@@ -1,10 +1,16 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
-  bindStandingPolicyExecutor,
+  bindTicketExecutors,
   recordTicketWorkRunCost,
-  type StandingPolicyBinding,
 } from '@nessie/executor-manage'
-import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { ensureTicketWorkCheckBack } from '@nessie/team-admin'
+import {
+  BUILTIN_TOOL_DEFINITIONS,
+  CHANNELS_INBOX_TOOL_DEFINITIONS,
+  GOOGLE_FILE_TOOL_DEFINITIONS,
+  MAIL_BRIDGE_TOOL_DEFINITIONS,
+  MICROSOFT_TOOL_DEFINITIONS,
+} from '@nessie/runtime'
 import {
   TICKET_WORK_LIVE_STATUSES,
   TICKET_WORK_PURPOSE,
@@ -12,9 +18,8 @@ import {
   type AuthorizedActionContext,
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
-import { canMemberEditProjectBoards, ticketInWorkFlow } from '@nessie/team-admin'
 
-import { loadTicketWorkCodingScope, type TicketWorkCodingScope } from '../ticket-work-coding-sessions.js'
+import { loadTicketWorkCodingScopes, type TicketWorkCodingScope } from '../ticket-work-coding-sessions.js'
 
 const LIVE = new Set<string>(TICKET_WORK_LIVE_STATUSES)
 
@@ -42,13 +47,15 @@ const LIVE = new Set<string>(TICKET_WORK_LIVE_STATUSES)
 /**
  * The project tools a `ticket.work` run may be lent. Each has an agent task
  * actor path; the rest of the peer set needs a person (a ticket's creator or
- * assigner is checked against one, a checklist template is a person's to copy,
+ * assigner is checked against one,
  * a file is someone's upload), and creating boards or labels is a setup verb
  * for a live requester.
  */
 export const TICKET_WORK_PROJECT_TOOL_IDS: ReadonlySet<string> = new Set([
   'ticket_list', 'ticket_read', 'ticket_board_read', 'ticket_update', 'ticket_move', 'ticket_transition',
-  'ticket_checklist_read', 'ticket_labels_read', 'ticket_comment_list', 'ticket_comment_add',
+  'ticket_checklist_read', 'ticket_checklist_apply', 'ticket_checklist_step_update', 'ticket_labels_read', 'ticket_comment_list', 'ticket_comment_add',
+  'ticket_evals_read', 'ticket_evals_update',
+  'ticket_research_ready',
   'ticket_attachment_list',
 ])
 
@@ -56,21 +63,29 @@ export const TICKET_WORK_PROJECT_TOOL_IDS: ReadonlySet<string> = new Set([
  * Withheld from a `ticket.work` run and refused if called: without a person
  * behind the run they would fall back to the agent's own authority, which is
  * exactly the authority a ticket must not widen — an unattended schedule, a
- * mailbox granted to the agent, a person's Google account. `card_post` too: an
+ * mailbox granted to the agent, a person's Google or Microsoft account. `card_post` too: an
  * unattended run's card is answerable by anyone who reads the channel, and an
  * answer would steer the work from outside the board's editors, so the agent
  * asks through the ticket's comments instead.
  */
 export const TICKET_WORK_PERSON_TOOL_IDS: ReadonlySet<string> = new Set([
   'card_post',
-  'schedule_task', 'list_scheduled_tasks', 'cancel_scheduled_task',
-  'email_list', 'email_read', 'email_send', 'email_account_list', 'email_account_connect',
+  'schedule_message', 'schedule_task', 'list_scheduled_tasks', 'cancel_scheduled_task',
+  'email_list', 'email_search', 'email_read', 'email_send', 'email_account_list', 'email_account_connect',
   'email_account_check', 'email_account_disconnect', 'email_account_agent_access',
   'gmail_search', 'gmail_thread_read', 'gmail_message_read', 'gmail_draft_create', 'gmail_draft_update',
-  'gmail_draft_send', 'gmail_labels_list', 'gmail_organise', 'gmail_attachment_read',
+  'gmail_draft_send', 'gmail_accounts_list', 'gmail_labels_list', 'gmail_organise', 'gmail_attachment_read', 'gmail_attachment_save',
   'calendar_list', 'calendar_events_list', 'calendar_freebusy', 'calendar_event_create',
   'calendar_event_update', 'calendar_event_cancel', 'calendar_event_respond', 'contacts_search',
-  'mailbox_search', 'mailbox_read', 'mailbox_compose', 'mailbox_send', 'mail_present',
+  'mailbox_accounts_list', 'mailbox_folders_list', 'mailbox_search', 'mailbox_read',
+  'mailbox_attachment_read', 'mailbox_attachment_save', 'mailbox_mark_read', 'mailbox_organise',
+  'mailbox_compose', 'mailbox_send', 'mail_present',
+  'slack_conversations_list', 'slack_messages_search', 'slack_thread_read', 'slack_message_post',
+  // A person's Google Drive and Microsoft 365 accounts, like their Gmail.
+  ...GOOGLE_FILE_TOOL_DEFINITIONS.map((tool) => tool.id),
+  ...MICROSOFT_TOOL_DEFINITIONS.map((tool) => tool.id),
+  ...MAIL_BRIDGE_TOOL_DEFINITIONS.map((tool) => tool.id),
+  ...CHANNELS_INBOX_TOOL_DEFINITIONS.map((tool) => tool.id),
 ])
 
 /** Structural, from the run's own action purpose. A context-less caller (a partial fixture) is no ticket work. */
@@ -139,6 +154,7 @@ export const ticketWorkHostOutputRefusal = (
   : null
 
 export type TicketWorkRunFacts = {
+  boardResearch?: boolean
   /** The record has started a coding session, ever: what its machine answered is in its history. */
   heldSessions: boolean
   live: boolean
@@ -164,10 +180,11 @@ export const loadTicketWorkRunFacts = async (
   if (!isTicketWorkRun(input.actorContext) || !workId) return null
   const work = await prisma.agentTicketWork.findFirst({
     where: { id: workId, agentId: input.agentId, threadId: input.threadId },
-    select: { projectId: true, sessionIds: true, taskId: true, status: true },
+    select: { projectId: true, sessionIds: true, taskId: true, status: true, boardResearchAuthorization: true },
   })
   return work
     ? {
+        ...(work.boardResearchAuthorization ? { boardResearch: true } : {}),
         heldSessions: work.sessionIds.length > 0,
         live: LIVE.has(work.status),
         projectId: work.projectId,
@@ -177,44 +194,22 @@ export const loadTicketWorkRunFacts = async (
     : null
 }
 
-/**
- * The machine a `ticket.work` run may use: its record's pinned machine, bound
- * afresh under the trigger's standing policy with every check run again
- * (`bindStandingPolicyExecutor`, docs/standards/ticket-work-machine-access.md).
- * The author's right to edit the board, and whether the ticket is still in
- * the trigger's flow, are team-admin's rules, handed in. A failure to bind is
- * an outcome the run is told of, never a failed run: the binder turns an
- * unexpected error into a `bind_failed` refusal, and one before it has read
- * the record leaves the run with no machine, as a refusal does.
- */
-export type TicketWorkMachine = { binding: StandingPolicyBinding; coding: TicketWorkCodingScope | null }
+/** Bind the available Computers grants afresh and scope coding sessions per machine. */
+export type TicketWorkMachine = { bound: boolean; coding: TicketWorkCodingScope[] }
 
 export const bindTicketWorkMachine = async (
   prisma: PrismaClient,
   input: { job: RunExecuteJobPayload; runId: string; workId: string },
-): Promise<TicketWorkMachine | undefined> => {
-  try {
-    const binding = await bindStandingPolicyExecutor(prisma, { job: input.job, runId: input.runId }, {
-      workId: input.workId,
-    }, {
-      canEditBoard: (check) => canMemberEditProjectBoards(prisma, check),
-      ticketInFlow: (check) => ticketInWorkFlow(prisma, check),
-    })
-    const bound = binding.kind === 'bound' || binding.kind === 'already_bound'
-    return {
-      binding,
-      coding: bound ? await loadTicketWorkCodingScope(prisma, { runId: input.runId, workId: input.workId }) : null,
-    }
-  } catch (error) {
-    console.warn('[worker] the standing machine access bind failed for run', input.runId, error)
-    return undefined
-  }
+): Promise<TicketWorkMachine> => {
+  await bindTicketExecutors(prisma, input)
+  const bound = await prisma.executorBinding.count({ where: { runId: input.runId, ticketWorkId: input.workId } }) > 0
+  return { bound, coding: await loadTicketWorkCodingScopes(prisma, input) }
 }
 
 /**
  * A `ticket.work` run's own Nessie cost, once its ledger rows are written: it
- * counts against its ticket's `ticketUsd` and its policy's `dailyUsd` beside
- * the coding cost. Never fails the run it describes.
+ * is retained beside coding cost as history, without a ticket-level stop.
+ * Never fails the run it describes.
  */
 export const recordTicketWorkRunSpend = async (
   prisma: PrismaClient,
@@ -224,6 +219,22 @@ export const recordTicketWorkRunSpend = async (
   if (!isTicketWorkRun(input.actorContext) || !workId) return
   await recordTicketWorkRunCost(prisma, { runId: input.runId, workId }).catch((error: unknown) => {
     console.warn('[worker] could not add the run\'s cost to its ticket\'s work', input.runId, error)
+  })
+}
+
+/**
+ * After a `ticket.work` run finishes or fails: live work with no pending
+ * reminder gets an hourly one, so an assigned ticket is never left unchecked
+ * (`ensureTicketWorkCheckBack`). Never fails the run it follows.
+ */
+export const armTicketWorkCheckBack = async (
+  prisma: PrismaClient,
+  input: { actorContext: Pick<AuthorizedActionContext, 'actionContext'>; runId: string },
+): Promise<void> => {
+  const workId = input.actorContext.actionContext.ticketWorkId
+  if (!isTicketWorkRun(input.actorContext) || !workId) return
+  await ensureTicketWorkCheckBack(prisma, { workId, runId: input.runId }).catch((error: unknown) => {
+    console.warn('[worker] could not arm the ticket\'s hourly check', input.runId, error)
   })
 }
 

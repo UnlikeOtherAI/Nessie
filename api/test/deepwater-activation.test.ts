@@ -9,8 +9,8 @@ import {
   LedgerDeepWaterActiveRunsError,
   NESSIE_LEDGER_APP_API_KEY_ENV,
   removeDeepWaterTeamInstance,
-} from '../src/sections/integrations/services/deepwater-activation.js'
-import { getIntegrationPluginManifest } from '../src/sections/integrations/services/integration-plugin-manifests.js'
+} from '../src/services/deepwater-activation.js'
+import { getIntegrationPluginManifest } from '../src/services/integration-plugin-manifests.js'
 import {
   asDeepWaterActivationPrisma as asPrisma,
   DEEP_WATER_CATALOG_ID,
@@ -35,7 +35,7 @@ const MANIFEST_TOOLS = (getIntegrationPluginManifest('deep-water')?.mcp?.tools ?
 process.env.LEDGER_DEEPWATER_MCP_URL = DEEP_WATER_URL
 process.env.LEDGER_PROXY_TOKEN = 'nessie-ledger-app-api-key'
 process.env.UOA_DOMAIN = 'api.nessie.works'
-process.env.UOA_CONFIG_URL = 'https://api.nessie.works/api/v1/identity/auth/sso/config'
+process.env.UOA_CONFIG_URL = 'https://api.nessie.works/api/auth/sso/config'
 process.env.UOA_CONFIG_JWT_KID = 'nessie-test'
 process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 = Buffer.from('private-key').toString('base64')
 process.env.UOA_CLIENT_SECRET = 'uoa-client-secret'
@@ -101,7 +101,9 @@ test('enabling DeepWater twice is idempotent (no duplicate instance)', async () 
 test('re-enable preserves a current probe schema but enforces the Ledger app key', async () => {
   const seed = { organizationId: randomUUID(), teamId: randomUUID() }
   const instanceId = randomUUID()
-  const probedSchema = { type: 'object', properties: { q: { type: 'string' } } }
+  const schemas = Object.fromEntries((getIntegrationPluginManifest('deep-water')?.mcp.tools ?? [])
+    .map((tool) => [tool.name, tool.inputSchema]))
+  const probedSchema = { ...schemas.research_scope_start, description: 'Richer adapter description' }
   const ledgerTools = MANIFEST_TOOLS
   const fake = makeFake({
     ...seed,
@@ -117,7 +119,7 @@ test('re-enable preserves a current probe schema but enforces the Ledger app key
         transportConfig: { transport: 'http', url: 'https://legacy.example.org/mcp' },
         discoveredTools: ledgerTools.map((name) => ({
           name,
-          inputSchema: name === 'research_scope_start' ? probedSchema : { type: 'object' },
+          inputSchema: name === 'research_scope_start' ? probedSchema : schemas[name],
         })),
       },
     ],
@@ -128,7 +130,7 @@ test('re-enable preserves a current probe schema but enforces the Ledger app key
         toolId: `mcp:${instanceId}:${name}`,
         label: name,
         description: 'probed',
-        inputSchema: name === 'research_scope_start' ? probedSchema : { type: 'object' },
+        inputSchema: name === 'research_scope_start' ? probedSchema : schemas[name],
         outputSchema: null,
         status: 'active',
         metadata: {},

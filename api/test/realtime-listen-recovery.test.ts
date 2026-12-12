@@ -133,13 +133,15 @@ const threadEvent = (threadId: string, sequence: number): ThreadStreamEvent => (
   ts: new Date().toISOString(),
 })
 
+const organizationId = parseOrganizationId(randomUUID())
+const recipient = parseUserId(randomUUID())
 const userEvent = (id: bigint): RealtimeReplayEvent => ({
   channelId: null,
   createdAt: new Date(),
   eventType: 'alert.created',
   id,
   payload: { data: {}, event: 'alert.created', ts: new Date().toISOString(), type: 'event' },
-  recipientUserId: null,
+  recipientUserId: recipient,
 })
 
 const buildHub = async () =>
@@ -147,7 +149,12 @@ const buildHub = async () =>
     databaseUrl: DATABASE_URL,
     poolMax: 1,
     poolMin: 0,
-    prisma: {} as unknown as PrismaClient,
+    prisma: {
+      organization: { findUnique: async ({ where }: { where: { id: string } }) =>
+        where.id === organizationId ? { externalOrgId: null } : null },
+      organizationMember: { count: async ({ where }: { where: { organizationId: string; userId: string } }) =>
+        Number(where.organizationId === organizationId && where.userId === recipient) },
+    } as unknown as PrismaClient,
   })
 
 test('a LISTEN reconnect re-reads the thread backlog for a connection already registered', async () => {
@@ -219,9 +226,9 @@ test('a LISTEN reconnect re-reads the user backlog from that connection watermar
         {
           kind: 'user',
           channelIds: [],
-          organizationId: parseOrganizationId(randomUUID()),
-          scopes: [],
-          userId: parseUserId(randomUUID()),
+          organizationId,
+          scopes: [{ kind: 'user', organizationId, userId: recipient }],
+          userId: recipient,
         },
         recorder.sink,
       )
@@ -294,9 +301,9 @@ test('a truncated user replay writes a gap frame that carries no id', async () =
         {
           kind: 'user',
           channelIds: [],
-          organizationId: parseOrganizationId(randomUUID()),
-          scopes: [],
-          userId: parseUserId(randomUUID()),
+          organizationId,
+          scopes: [{ kind: 'user', organizationId, userId: recipient }],
+          userId: recipient,
         },
         recorder.sink,
       )

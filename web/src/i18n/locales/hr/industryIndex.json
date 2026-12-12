@@ -1,0 +1,96 @@
+{
+  "home": {
+    "kicker": "Djelatnosti",
+    "title": "U kojoj djelatnosti poslujete?",
+    "text": "Dodirnite svoju djelatnost i pogledajte što tim agenata radi tijekom dana, što radi i bez ičije zamolbe te gdje vaši ljudi ostaju zaduženi.",
+    "other": "Ostale djelatnosti"
+  },
+  "suite": {
+    "sales": "Prodajni odjel",
+    "research": "Istraživanje i praćenje natječaja",
+    "crm": "CRM",
+    "phone": "Telefonski brojevi, WhatsApp i SMS",
+    "mailboxes": "Zajednički poštanski sandučići",
+    "newsletter": "Newsletteri i kampanje",
+    "social": "Društvene mreže",
+    "support": "Podrška kupcima iz vaših dokumenata",
+    "translation": "Svi jezici",
+    "documents": "Vaši dokumenti",
+    "employees": "Digitalni zaposlenici u vašem softveru",
+    "browser": "Agenti s preglednicima"
+  },
+  "items": {
+    "breweries": {
+      "label": "Pivovare i proizvođači pića",
+      "subtitle": "Svaki pub u zemlji pronađen, kontaktiran i dalje praćen.",
+      "title": "Pivovara koja dopire do svakog puba s craft pivom u zemlji",
+      "summary": "Agenti koji sastavljaju popis svakog puba vrijednog opskrbe, započinju razgovor putem SMS-a ili e-pošte, prate ga bez zaborava i nude samo pivo koje imate na zalihi."
+    },
+    "escapeRooms": {
+      "label": "Escape roomovi i atrakcije",
+      "subtitle": "Rezervacije, pitanja i newsletteri na jeziku svakog posjetitelja.",
+      "title": "Escape room koji odgovara svakom posjetitelju na jeziku koji govori",
+      "summary": "Kontakt obrazac, kalendar rezervacija i popis za newsletter, sve vode agenti koji pamte svakog posjetitelja i pišu mu na njegovom jeziku."
+    },
+    "hotels": {
+      "label": "Hoteli i iznajmljivanje apartmana",
+      "subtitle": "Gostima se odgovara danju i noću, na njihovom jeziku.",
+      "title": "Recepcija koja nikad ne zatvara",
+      "summary": "Agenti koji odgovaraju gostima putem e-pošte, WhatsAppa i telefona, na njihovom jeziku, prema onome što ste im rekli o sobama, okolici i pravilima kuće."
+    },
+    "restaurants": {
+      "label": "Restorani i kafići",
+      "subtitle": "Zalihe, rezervacije, recenzije i narudžba za srijedu.",
+      "title": "Restoran koji naruči prije nego što police ostanu prazne",
+      "summary": "Agenti koji vide vaš sustav zaliha, vaše rezervacije i vaše recenzije te srijedom pitaju želite li poslati narudžbu da vam ne nedostaje robe vikendom."
+    },
+    "accountants": {
+      "label": "Računovođe i savjetnici",
+      "subtitle": "Dokumenti prikupljeni, rokovi ispoštovani, klijenti uvedeni u posao.",
+      "title": "Ured u kojem se svaki rok prati prije nego što bude prekasno",
+      "summary": "Agenti koji podsjećaju klijente na dokumente koje čekate, drže svaki rok za predaju u pregledu, uvode novog klijenta u posao i odgovaraju na pitanja koja klijenti postavljaju svakog kvartala."
+    },
+    "charities": {
+      "label": "Dobrotvorne i neprofitne organizacije",
+      "subtitle": "Potpore pronađene i pripremljene, donatori zahvaljeni, volonteri organizirani.",
+      "title": "Dobrotvorna organizacija s pet prijava za potpore spremnih do jutra",
+      "summary": "Agenti koji pronalaze svaku potporu za koju ispunjavate uvjete, pripremaju prijavu iz vaših dokumenata, zahvaljuju svakom donatoru i drže volontere obaviještenima."
+    },
+    "clinics": {
+      "label": "Klinike, saloni i studiji",
+      "subtitle": "Kalendar pun, podsjetnici poslani, izostali termini ponovno popunjeni.",
+      "title": "Kalendar koji se sam popunjava i ostaje pun",
+      "summary": "Agenti koji zakazuju termine kroz bilo koji kanal, šalju podsjetnike, popunjavaju otkazani termin s liste čekanja i odgovaraju na pitanja koja svakodnevno dobivate."
+    },
+    "recruiters": {
+      "label": "Agencije za zapošljavanje",
+      "subtitle": "Kandidati pronađeni, provjereni i zakazani za razgovor; klijenti stalno u kontaktu.",
+      "title": "Agencija koja traži kandidate dok vi plasirate kandidate",
+      "summary": "Agenti koji pronalaze kandidate, obavljaju prvi pregled, zakazuju razgovore i prate svakog klijenta i kandidata, pa savjetnici cijeli dan provode plasirajući kandidate."
+    },
+    "architects": {
+      "label": "Arhitektonski studiji",
+      "subtitle": "Gradske uprave i veliki klijenti koje navedete, praćeni zbog sljedećeg natječaja.",
+      "title": "Arhitektonski studio s četiri prijedloga spremna svako jutro",
+      "summary": "Recite agentu da prati sve gradske uprave i najveće tvrtke zbog arhitektonskih poslova, a ponude će biti pripremljene prije vašeg dolaska."
+    },
+    "builders": {
+      "label": "Graditelji i obrtnici",
+      "subtitle": "Natječaji pronađeni, ponude pripremljene, klijenti obaviješteni.",
+      "title": "Građevinska tvrtka koja se javlja na svaki posao koji bi trebala",
+      "summary": "Agenti koji prate javne natječaje i privatne upite, pripremaju predračune iz vašeg cjenika i drže svakog klijenta obaviještenim o tome što se događa na gradilištu."
+    },
+    "estateAgents": {
+      "label": "Agencije za nekretnine i najam",
+      "subtitle": "Razgledavanja zakazana, kupci praćeni, iznajmljivači obaviješteni.",
+      "title": "Agencija za nekretnine u kojoj se nijedno razgledavanje ne zaboravlja",
+      "summary": "Agenti koji odgovaraju na svaki upit s portala, zakazuju razgledavanja, prate svakog kupca i drže iznajmljivače i prodavatelje obaviještenima, a da makler ne podigne slušalicu."
+    },
+    "shops": {
+      "label": "Trgovine i internetske trgovine",
+      "subtitle": "Obavijesti stalnim kupcima o novoj robi, podrška iz vaših dokumenata, kampanje.",
+      "title": "Trgovina čiji stalni kupci uvijek znaju što je novo stiglo",
+      "summary": "Agenti koji stalnim kupcima putem WhatsAppa ili SMS-a jave što je upravo stiglo, odgovaraju na upite podrške iz vaših dokumenata i vode kampanje koje vaš tim odobri."
+    }
+  }
+}

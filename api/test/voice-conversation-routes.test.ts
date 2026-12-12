@@ -1,13 +1,20 @@
+import { startVoiceSession, rotateVoiceSession } from '../src/services/voice/voice-session.js'
+import { seed, teardown, actorContextFor, type Seed } from './fixtures/voice-conversation-seed.js'
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
+import { prepareActorHumanAuthority } from '@nessie/runtime'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import Fastify, { type FastifyInstance } from 'fastify'
 import { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, GEMINI_DEFAULT_MODEL, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerVoiceConversationRoutes } from '../src/sections/messaging/routes/voice-conversation.js'
-import { runVoiceToolCall } from '../src/sections/messaging/services/voice/voice-tools.js'
+import { registerVoiceConversationRoutes } from '../src/routes/voice-conversation.js'
+import { loadVoiceSeedTurns } from '../src/services/voice/voice-context.js'
+import { requireVoiceThreadWriteAccess } from '../src/services/voice/voice-record-access.js'
+import { runVoiceToolCall } from '../src/services/voice/voice-tools.js'
 
 /**
  * The call's conversation bridge, which is the only way a *native* call can
@@ -28,117 +35,6 @@ import { runVoiceToolCall } from '../src/sections/messaging/services/voice/voice
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-type Seed = {
-  agentId: string
-  channelId: string
-  organizationId: string
-  prisma: PrismaClient
-  projectId: string
-  published: { event: string; data: Record<string, unknown> }[]
-  sessionId: string
-  teamId: string
-  threadId: string
-  userId: string
-}
-
-const actorContextFor = (seed: Seed): AuthorizedActionContext =>
-  AuthorizedActionContextSchema.parse({
-    actor: { actorId: seed.userId, actorType: 'user', roles: ['owner'] },
-    tenant: { organizationId: seed.organizationId, projectId: seed.projectId, teamId: seed.teamId },
-    actionContext: { requestId: randomUUID() },
-  })
-
-const seed = async (label: string): Promise<Seed> => {
-  const prisma = new PrismaClient()
-  const organizationId = randomUUID()
-  const userId = randomUUID()
-
-  await prisma.organization.create({
-    data: { id: organizationId, name: `${label}-${organizationId}` },
-  })
-  await prisma.user.create({
-    data: { displayName: 'Caller', email: `${userId}@voice.test`, id: userId },
-  })
-  await prisma.organizationMember.create({ data: { organizationId, role: 'owner', userId } })
-  const project = await prisma.project.create({
-    data: { name: `${label} project`, organizationId },
-  })
-  const team = await prisma.team.create({ data: { name: `${label} team`, projectId: project.id } })
-
-  const agent = await prisma.agent.create({
-    data: {
-      agentKind: 'personal_assistant',
-      delegationMode: 'act_as_requesting_user',
-      name: 'Personal Assistant',
-      organizationId,
-      surfacePolicy: 'dm_only',
-      systemManaged: true,
-      teamId: team.id,
-    },
-  })
-  const channel = await prisma.channel.create({
-    data: {
-      dmKey: `pa:${organizationId}:${userId}`,
-      label: 'Personal Assistant',
-      members: { create: { userId } },
-      organizationId,
-      projectId: project.id,
-      systemChannelType: 'personal_assistant',
-      teamId: team.id,
-      threads: { create: { title: 'Personal Assistant' } },
-      type: 'dm',
-      visibility: 'private',
-    },
-    select: { id: true, threads: { select: { id: true } } },
-  })
-  // The PA's own DM carries a plain binding — a per-user *presence* is for a
-  // shared channel, and the database refuses one on a system channel.
-  await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
-  const installation = await prisma.voiceInstallation.create({
-    data: { organizationId, platform: 'ios', userId },
-  })
-  const session = await prisma.voiceSession.create({
-    data: {
-      agentId: agent.id,
-      channelId: channel.id,
-      credentialExpiresAt: new Date(Date.now() + 1_800_000),
-      installationId: installation.id,
-      ledgerSessionId: `ledger-${randomUUID()}`,
-      maxDurationMs: 1_800_000,
-      maxToolCalls: 3,
-      model: 'gemini-live-test',
-      organizationId,
-      threadId: channel.threads[0]!.id,
-      userId,
-    },
-  })
-
-  return {
-    agentId: agent.id,
-    channelId: channel.id,
-    organizationId,
-    prisma,
-    projectId: project.id,
-    published: [],
-    sessionId: session.id,
-    teamId: team.id,
-    threadId: channel.threads[0]!.id,
-    userId,
-  }
-}
-
-const teardown = async (seeded: Seed): Promise<void> => {
-  // Scoped to this seed's own rows. `queue_jobs` has no tenant column, so the
-  // jobs are matched on the thread inside their own payload — never a `LIKE`
-  // over a shared key prefix, which would delete another suite's work.
-  await seeded.prisma.$executeRaw`
-    DELETE FROM queue_jobs WHERE payload->>'threadId' = ${seeded.threadId}
-  `
-  await seeded.prisma.organization.deleteMany({ where: { id: seeded.organizationId } })
-  await seeded.prisma.user.deleteMany({ where: { id: seeded.userId } })
-  await seeded.prisma.$disconnect()
-}
-
 /**
  * The real routes on real deps.
  *
@@ -148,26 +44,31 @@ const teardown = async (seeded: Seed): Promise<void> => {
  */
 const appFor = async (seeded: Seed, actor?: AuthorizedActionContext): Promise<FastifyInstance> => {
   const app = Fastify()
-  const actorContext = actor ?? actorContextFor(seeded)
-  await app.register(async (scoped) => {
-    registerVoiceConversationRoutes(
-      scoped,
-      {
-        buildChannelRealtimeScopes: (input: { channelId: string }) =>
-          [{ kind: 'channel', channelId: input.channelId }],
-        messageMemoryCaptureConfig: null,
-        prisma: seeded.prisma,
-        realtimeHub: {
-          publishWs: async (_scopes: unknown, input: { data: unknown; event: string }) => {
-            seeded.published.push({ data: input.data as Record<string, unknown>, event: input.event })
-          },
+  let actorContext = actor ?? actorContextFor(seeded)
+  const authority = createLocalHumanAuthorityFixture(seeded.prisma)
+  app.addHook('preHandler', async () => {
+    const prepared = await prepareActorHumanAuthority(authority.humanAuthority, actorContext, { fresh: true })
+    actorContext = prepared.actorContext ?? actorContext
+  })
+  registerVoiceConversationRoutes(
+    app,
+    {
+      buildChannelRealtimeScopes: (input: { channelId: string }) =>
+        [{ kind: 'channel', channelId: input.channelId }],
+      personDisplays: createLivePersonDisplayResolver(),
+      humanAuthority: authority.humanAuthority,
+      messageMemoryCaptureConfig: null,
+      prisma: seeded.prisma,
+      realtimeHub: {
+        publishWs: async (_scopes: unknown, input: { data: unknown; event: string }) => {
+          seeded.published.push({ data: input.data as Record<string, unknown>, event: input.event })
         },
-        requireActorContext: () => actorContext,
-        requireUserActor: () => true,
-      } as never,
-      { config: { voiceCredential: true } },
-    )
-  }, { prefix: '/api/v1/messaging' })
+      },
+      requireActorContext: () => actorContext,
+      requireUserActor: () => true,
+    } as never,
+    { config: { voiceCredential: true } },
+  )
   await app.ready()
   return app
 }
@@ -191,6 +92,55 @@ const queuedKinds = async (prisma: PrismaClient, threadId: string): Promise<stri
   `
   return rows.map((row) => row.idempotency_key.split(':')[0]!).sort()
 }
+
+dbTest('a signed-in call can load a prior human message in its selected team', async () => {
+  const s = await seed('voice-history')
+  try {
+    await s.prisma.message.create({
+      data: { threadId: s.threadId, userId: s.userId, role: 'user', content: 'Our meeting is on Friday.' },
+    })
+    const people = createLivePersonDisplayResolver()
+    const resolve = test.mock.method(people, 'resolve')
+    const turns = await loadVoiceSeedTurns(s.prisma, {
+      organizationId: s.organizationId, threadId: s.threadId, viewerUserId: s.userId,
+      viewer: { actor: actorContextFor(s), personDisplays: people },
+    })
+    assert.deepEqual(turns, [{ role: 'user', text: 'Our meeting is on Friday.' }])
+    assert.deepEqual(resolve.mock.calls[0]?.arguments[1].userIds, [s.userId])
+    assert.equal(resolve.mock.calls[0]?.arguments[1].teamId, s.teamId)
+  } finally {
+    await teardown(s)
+  }
+})
+
+dbTest('saving a call requires its original selected team and an open conversation', async () => {
+  const seeded = await seed('voice-record-access')
+  try {
+    const { prisma } = seeded
+    const session = await prisma.voiceSession.findUniqueOrThrow({ where: { id: seeded.sessionId } })
+    const sibling = await prisma.team.create({ data: { projectId: seeded.projectId, name: 'Sibling team' } })
+    await prisma.teamMember.create({ data: { teamId: sibling.id, userId: seeded.userId } })
+    const original = actorContextFor(seeded)
+    const other = actorContextFor({ ...seeded, teamId: sibling.id })
+    const authorize = (actor: AuthorizedActionContext) => requireVoiceThreadWriteAccess(prisma, actor, session, 'assistant')
+    assert.equal((await authorize(original)).id, seeded.threadId)
+    await assert.rejects(authorize(other), { code: 'VOICE_SESSION_NOT_FOUND' })
+    const app = await appFor(seeded, other)
+    try {
+      const response = await app.inject({
+        method: 'GET', url: `/api/v1/messaging/voice/sessions/${session.id}/replies?after=${randomUUID()}`,
+      })
+      assert.equal(response.statusCode, 404)
+      assert.equal(response.json().error.code, 'VOICE_SESSION_NOT_FOUND')
+    } finally {
+      await app.close()
+    }
+    await prisma.channel.update({ where: { id: seeded.channelId }, data: { archivedAt: new Date() } })
+    await assert.rejects(authorize(original), { code: 'VOICE_SESSION_NOT_FOUND' })
+  } finally {
+    await teardown(seeded)
+  }
+})
 
 dbTest('a hand-off posts as the person and starts the run a typed message would', async () => {
   const seeded = await seed('voice-pa-send')
@@ -236,6 +186,37 @@ dbTest('a hand-off posts as the person and starts the run a typed message would'
   }
 })
 
+dbTest('a voice call opens and rotates on one occurrence, then refuses dispatch after withdrawal', async () => {
+  const seeded = await seed('voice-occurrence')
+  const { prisma } = seeded
+  let starts = 0
+  try {
+    const installation = await prisma.voiceInstallation.findFirstOrThrow({ where: { userId: seeded.userId } })
+    const request = { actorContext: actorContextFor(seeded), authSecret: 'synthetic', ledgerIdentity: null,
+      env: { LEDGER_PUBLIC_URL: 'https://ledger.test', LEDGER_PROXY_TOKEN: 'fixture' } as NodeJS.ProcessEnv,
+      fetchImpl: async () => {
+        starts += 1
+        const expiresAt = new Date(Date.now() + 60_000).toISOString()
+        return Response.json({ sessionId: `local-${starts}`, model: GEMINI_DEFAULT_MODEL, accessToken: `auth_tokens/voice-fixture-${starts}`,
+          expiresAt, newSessionExpiresAt: expiresAt })
+      } }
+    const { session } = await startVoiceSession(prisma, { ...request, installation,
+      agentId: seeded.agentId, threadId: seeded.threadId, channelId: seeded.channelId })
+    assert.equal(starts, 1)
+    const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: session.id } })
+    assert.equal(delivery.source, 'realtime_voice')
+    const longCall = await prisma.voiceSession.update({ where: { id: session.id }, data: { rotationCount: 10_000 } })
+    const next = await rotateVoiceSession(prisma, { ...request, session: longCall })
+    assert.equal(next.session.rotationCount, 10_001)
+    assert.equal(starts, 2)
+    assert.equal(next.session.id, delivery.id)
+    await prisma.agentTrigger.update({ where: { id: delivery.triggerId }, data: { enabled: false } })
+    await assert.rejects(rotateVoiceSession(prisma, { ...request, session: next.session }),
+      (error: unknown) => (error as { code?: string }).code === 'VOICE_SESSION_AUTHORITY_REQUIRED')
+    assert.equal(starts, 2)
+  } finally { await teardown(seeded) }
+})
+
 dbTest('concurrent catalog loads serialize on the real voice row and replay exactly once', async () => {
   const seeded = await seed('catalog-concurrency')
   const second = new PrismaClient()
@@ -268,6 +249,11 @@ dbTest('concurrent catalog loads serialize on the real voice row and replay exac
     assert.equal((await seeded.prisma.voiceSession.findUniqueOrThrow({
       where: { id: seeded.sessionId },
     })).toolCallCount, 2)
+    await seeded.prisma.agentTriggerDelivery.update({ where: { id: session.id }, data: { status: 'skipped' } })
+    const count = await seeded.prisma.voiceToolCall.count({ where: { voiceSessionId: session.id } })
+    await assert.rejects(runVoiceToolCall(second, input('after-revocation', 'web_search')),
+      (error: unknown) => (error as { code?: string }).code === 'VOICE_SESSION_AUTHORITY_REQUIRED')
+    assert.equal(await seeded.prisma.voiceToolCall.count({ where: { voiceSessionId: session.id } }), count)
   } finally {
     await second.$disconnect()
     await teardown(seeded)
@@ -304,7 +290,7 @@ dbTest('a retried hand-off is one message, one run and one unit of budget', asyn
   }
 })
 
-dbTest('the call cannot start unbounded work: the tool budget covers hand-offs', async () => {
+dbTest('the call can hand off work beyond its advisory tool target', async () => {
   const seeded = await seed('voice-pa-send-budget')
   const app = await appFor(seeded)
   try {
@@ -312,10 +298,9 @@ dbTest('the call cannot start unbounded work: the tool budget covers hand-offs',
       data: { toolCallCount: 3 },
       where: { id: seeded.sessionId },
     })
-    const refused = await paSend(app, seeded.sessionId, 'One more thing')
-    assert.equal(refused.statusCode, 429)
-    assert.equal(refused.json().error.code, 'VOICE_TOOL_LIMIT')
-    assert.equal(await seeded.prisma.message.count({ where: { threadId: seeded.threadId } }), 0)
+    const accepted = await paSend(app, seeded.sessionId, 'One more thing')
+    assert.equal(accepted.statusCode, 201)
+    assert.equal(await seeded.prisma.message.count({ where: { threadId: seeded.threadId } }), 1)
   } finally {
     await app.close()
     await teardown(seeded)
@@ -429,7 +414,7 @@ dbTest('the reply poll finds the answer wherever the run chose to put it', async
       method: 'GET',
       url: `/api/v1/messaging/voice/sessions/${seeded.sessionId}/replies?after=${messageId}`,
     })
-    assert.equal(response.statusCode, 200)
+    assert.equal(response.statusCode, 200, response.body)
     const { replies } = response.json().data as {
       replies: { messageId: string; text: string }[]
     }

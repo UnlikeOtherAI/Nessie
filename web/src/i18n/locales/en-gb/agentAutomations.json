@@ -1,0 +1,167 @@
+{
+  "intro": "A trigger wakes an agent without anybody asking: every weekday at nine, every fifteen minutes, when an email arrives, when a ticket moves to a column or a document is saved. The agent does the job, posts what it found where you chose, and keeps quiet when there is nothing new.",
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Ask in the conversation.</strong> Tell an agent what to do and when — “every Monday at 8:00, summarise last week’s tickets” — and it saves the schedule itself.",
+      "An agent’s page → <strong>Triggers</strong>: everything that wakes this agent, with one-off schedules that have already run listed under <strong>Done</strong>. <strong>Ask … for a new schedule</strong> opens your conversation with the agent, which can set up a schedule itself; <strong>Add a trigger yourself</strong> opens the form for any kind of trigger.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong> — triggers you can access, with filters by agent, project, type and status.",
+      "Your <strong>Personal Assistant</strong> conversation → <strong>Triggers</strong>: the triggers you set up for your own assistant. Only you see them.",
+      "In a channel, open <strong>Details</strong> → <strong>Automations</strong> to see what is set up for that channel.",
+      "A project board’s column settings, a document folder and a mailbox’s email settings offer the triggers that belong there: ticket change, document change and email received."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "A trigger on a shared agent is set up and changed by an organisation owner or admin. Anybody can ask an agent in conversation to schedule something for them.",
+      "The agent must already be in the channel a trigger posts to. Ticket and document triggers post to a public project channel, so everyone who can read the work can read the agent’s thread about it."
+    ]
+  },
+  "types": {
+    "title": "What can wake an agent",
+    "items": [
+      "<strong>Schedule</strong> — once at a set time, or on a repeating schedule such as <strong>Weekdays 9:00</strong>, in the timezone you choose.",
+      "<strong>Interval</strong> — every so many minutes, from a first run you choose, optionally until a <strong>Stop after</strong> time.",
+      "<strong>Event</strong> — when something happens in Nessie, such as a task changing state, a workflow finishing, a new comment on the team’s Facebook Page or Instagram account, or recipients opening a newsletter.",
+      "<strong>Webhook</strong> — when another service calls Nessie with this trigger’s own key.",
+      "<strong>Ticket change</strong> — when a person assigns a ticket to the agent or moves it into a start-work column. Each ticket gets its own work thread, and the agent sends that person a <strong>Started work</strong> card in their conversation with it.",
+      "<strong>Document change</strong> — after a person saves a project document the agent watches. It reviews the change in a thread.",
+      "<strong>Email received</strong> — when mail arrives in a mailbox: <strong>Review email</strong>, <strong>Prepare a reply</strong> or <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — only when somebody presses <strong>Run now</strong>."
+    ]
+  },
+  "ticketTriggerStatus": {
+    "title": "Ticket trigger status",
+    "text": "A red X next to a trigger on an assigned ticket marks an inactive rule. The status beside it says why."
+  },
+  "inboxReaders": {
+    "title": "Inbox readers",
+    "items": [
+      "Open the connected email account. Under <strong>Folder actions</strong>, choose one or more agents in <strong>Inbox readers</strong>.",
+      "If the inbox inherits its action, each selected agent reads new mail it has access to. An explicit inbox action takes priority. Clear the list to restore the mailbox default.",
+      "The owner of a private mailbox chooses its readers. Team admins choose the readers for a shared mailbox.",
+      "Automatic replies need separate permission. To change who replies to private mail, stop automatic replies on the current trigger and grant permission to its replacement. In a Clients conversation, use Take over to answer yourself. Resume replies when you want to hand it back."
+    ]
+  },
+  "schedule": {
+    "title": "Put an agent on a schedule",
+    "steps": [
+      "Open the agent’s page → <strong>Triggers</strong> → <strong>Add a trigger yourself</strong>. To have the agent set it up instead, see <strong>Schedule from a conversation</strong> below.",
+      "Give it a <strong>Trigger name</strong>, such as “Morning delivery check”, and under <strong>Trigger type</strong> choose <strong>Schedule</strong>.",
+      "Check the <strong>Agent</strong> and choose the <strong>Channel</strong> it posts to.",
+      "Under <strong>Schedule mode</strong>, choose <strong>One-off</strong> and a time under <strong>Run at</strong>, or <strong>Cron</strong> for a repeating schedule.",
+      "For a repeating schedule, pick one under <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> or <strong>Monthly 1st 9:00</strong> — and check the <strong>Timezone</strong>. <strong>Advanced</strong> takes any other timing. The line under the choices says when it runs.",
+      "For a check that usually finds nothing, switch on <strong>Roll quiet runs into one status message</strong>: a run with nothing new edits its last message instead of adding one.",
+      "Press <strong>Create trigger</strong>."
+    ],
+    "instructions": "Each time it wakes, the agent works from its own instructions. Say in them what a scheduled run should do, or ask the agent in conversation, which saves the task together with the schedule. Open your private weekly schedule and turn on the calendar count to post the number of events that started on your personal calendar in the preceding 168 hours. Turning it off stops future posts. Earlier totals stay in the selected channel. Choose a protected channel. If Nessie misses a weekly count entirely and the next scheduled time arrives, it skips that count. Nessie posts each week’s count only once. For agent runs that repeat at fixed times, Nessie skips a wholly missed run once the next one is due. Work already queued can still run if access is still allowed. If you turn off the weekly count while Nessie is preparing it, Nessie skips that count if your change takes effect before it is posted. To turn weekly calendar counts on or off, go to: An agent’s page → Triggers.",
+    "figureAlt": "Creating a trigger: a Cron schedule repeating on weekdays at 9:00 in the Europe/London timezone",
+    "figureCaption": "A schedule: when it repeats, in which timezone, and whether quiet runs stay quiet."
+  },
+  "visibility": {
+    "title": "Private or team-wide",
+    "items": [
+      "On a shared agent, choose <strong>Private</strong> or <strong>Team-wide</strong> when <strong>Who it is for</strong> appears. Catalogue events and Sentry webhooks are always team-wide. The default is Private for schedules and intervals. Generic webhooks, open events and manual triggers start as Team-wide. You can change the choice later in the trigger’s editor.",
+      "<strong>Private</strong> — only you see the trigger and only you can change it. It runs as you, so the agent can use the files and connected accounts you can.",
+      "<strong>Team-wide</strong> — automatic runs and <strong>Run now</strong> use the agent’s access in this team.",
+      "Organisation owners and admins see team-wide triggers they can access and their own private triggers in the trigger lists. Nobody else sees a private trigger, not even an organisation owner or admin.",
+      "A Personal Assistant’s triggers are always private. <strong>Ticket change</strong> and <strong>Document change</strong> triggers are always team-wide.",
+      "Making a generic webhook private replaces its API key. For unsigned requests, update the intended sender with the new key. For signed requests, enter a different signing secret when you save and configure that secret on the sender."
+    ]
+  },
+  "chat": {
+    "title": "Schedule from a conversation",
+    "items": [
+      "Ask any agent to do something later or on repeat. It reads times in your time zone, set under <strong>Your settings</strong> → <strong>Profile</strong>.",
+      "For a reminder or a team note, give the exact text, destination, time and timezone. For example, ask it to post “Please send your updates” here every Friday at 15:00 Europe/London. Everyone in a shared channel gets the same post at the same time.",
+      "Ask “what have you scheduled?” to check the saved text and next delivery. The schedules also appear under the agent’s triggers. To change the wording of an exact message, ask the agent to cancel it and save the replacement."
+    ]
+  },
+  "manage": {
+    "title": "Run, pause or fix a trigger",
+    "items": [
+      "<strong>Run now</strong> starts it at once. Press the trigger’s name to open its page, where the run appears under <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> stops it until you press <strong>Resume</strong>. <strong>Edit</strong> changes it. Pausing a document trigger stops queued reviews from starting. When a schedule ends at its set time, its last scheduled run can still go ahead.",
+      "A schedule set to run once moves under <strong>Done</strong> when its time has passed: one line with when it ran and how it ended. Press the line to open it. To run it again, press <strong>Edit</strong> on its page and give it a new time; it goes back among the live schedules.",
+      "On an agent’s <strong>Triggers</strong> tab, live triggers appear above completed schedules. Change pages at the bottom of the completed list. In <strong>Automations</strong>, use <strong>Done</strong> to filter for completed schedules you can access.",
+      "Deleting a ticket trigger stops the automation and keeps the ticket’s work history. Use <strong>Pause</strong> for other triggers with delivery history. After resuming a ticket trigger, open an already assigned ticket and select <strong>Run now</strong> next to that trigger to start work. Assignments made while it was paused do not start work on their own.",
+      "When a schedule stops by itself, its page says why and what to do. <strong>Reauthorise</strong> starts it again once you have fixed the cause."
+    ]
+  },
+  "history": {
+    "title": "Check why a trigger did or didn’t run",
+    "steps": [
+      "Open the trigger by name. For a schedule or interval, check <strong>Next run</strong>. A trigger can be <strong>On</strong> even when its last run failed, so check the latest outcome too.",
+      "Under <strong>Recent deliveries</strong>, find the time and source of the attempt. <strong>Delivered</strong> means a run started. Check its run status and the destination conversation for the result. <strong>Failed</strong> on a delivery means the run could not start. <strong>Skipped</strong> can mean there was nothing to do or the earlier run was still going. Read the reason beside the result when one appears.",
+      "For an older attempt, use <strong>Next page</strong> or change <strong>Items per page</strong>. If the trigger needs attention, follow the instructions on its page before trying it again.",
+      "Open the thought log in the conversation to see which trigger started the run, if you can access it."
+    ]
+  },
+  "connectedSourceDoorways": "If you have access to a connected source, open it from the agent’s Triggers tab or from Started by on the run.",
+  "oneTimeStarts": {
+    "title": "One-time starts",
+    "text": "Starting a to-do or an installed workflow records a one-time delivery in Admin → Automations. Only the person who started it can see the receipt in that team. Open the manual trigger to see the delivery. Follow the original run for its result and any work it started. Sending an ordinary chat message needs no trigger."
+  },
+  "subscriptions": {
+    "title": "Get an agent’s updates by email",
+    "steps": [
+      "On a shared agent’s page, open <strong>Access</strong> and switch on <strong>Email me what it sends</strong>. The switch is available for agents allowed to email subscribers.",
+      "When the agent sends an update to subscribers, it comes from the agent’s own email address. If the update uses material subscribers cannot all read, the agent asks for a review in the conversation before sending.",
+      "Return to <strong>Access</strong> and turn the switch off to stop your updates. Each teammate manages their own subscription."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "items": [
+      "<strong>On</strong> — it will run at its next time or event.",
+      "<strong>Turned off</strong> — somebody paused it, or a repeating schedule passed its <strong>Stop after</strong> time.",
+      "<strong>Done</strong> — it was set to run once and that time has passed. It will not run again unless you give it a new time.",
+      "<strong>Error</strong> — it has stopped running; its page says why.",
+      "<strong>Needs attention</strong> — Nessie could not verify the trigger’s authorisation. Open it to reauthorise it.",
+      "<strong>Running</strong>, <strong>Succeeded</strong>, <strong>Failed</strong>, <strong>Cancelled</strong> — what its latest run is doing, or how it ended."
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "A scheduled run reports by exception. When there is nothing new, the agent may finish without posting.",
+      "Triggers on your Personal Assistant are yours alone and post only in your own conversation with it.",
+      "Built-in agents hold no triggers of their own; ask your Personal Assistant or one of your agents instead.",
+      "Workflows and batch jobs live beside triggers in <strong>Admin</strong> → <strong>Automations</strong>. Run the workflow in the designer to refresh the sample step outputs for your selected team. Open a batch job in the team where you created it. The workflow catalogue counts the installations you can see in the selected team.",
+      "If a workflow reaches a blocked step, it waits. An administrator can open the run and unblock or skip that step. Cancelling the run stops pending steps from starting.",
+      "If an event starts a workflow that needs a person to run an agent step, the run fails. Open the run to see the reason. Start a new run manually to use your own permissions.",
+      "For conversations, approvals and stopping a run, see <conversations>working with an agent</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Turn Sentry issues into bug tickets",
+    "steps": [
+      "Create three epics on your project board for the areas you monitor, such as Bugs - Admin, Bugs - API and Bugs - Apps. Create an agent for triage and choose its model.",
+      "Open the agent’s page → <strong>Triggers</strong> → <strong>Add a trigger yourself</strong>. Choose <strong>Webhook</strong>, then <strong>Sentry</strong> under <strong>Webhook source</strong>.",
+      "Choose the <strong>Nessie project</strong>, <strong>Board</strong> and Bug <strong>Ticket type</strong>. Under <strong>Route Sentry projects to epics</strong>, enter each Sentry project slug and choose its epic.",
+      "Keep <strong>New and regressed issues</strong> to limit traffic. <strong>Every error event</strong> requires Sentry Business or Enterprise and an error webhook subscription.",
+      "In Sentry, create an internal integration. Paste its client secret into <strong>Sentry client secret</strong>, then press <strong>Create trigger</strong>. Copy the resulting <strong>Webhook URL</strong> into Sentry and subscribe to issue webhooks.",
+      "In Nessie <strong>Apps</strong>, connect a project-shared read-only Sentry integration token and grant the agent its reviewed read tools. In the agent’s <strong>Access</strong> tab, enable <strong>Read Ticket</strong> and <strong>Update Ticket</strong>. Use a channel of the destination project and tell the agent to preserve the existing description when appending findings."
+    ],
+    "limits": "Each Sentry issue gets one ticket and initial analysis. Repeat events update its receipt without another model run; regressions allow one follow-up per issue per UTC day. Human changes to the ticket stay in place. Many distinct issues can still cause many analyses, so use your agent and team spending controls where needed.",
+    "recovery": "Check delivery history on the trigger if a ticket does not appear. Restore access or repair its destination and the saved delivery can retry. Test from Sentry; Run now is unavailable. To rotate the secret, paste the replacement and press Save client secret. The saved secret is never shown again."
+  },
+  "boardResearch": {
+    "title": "Research one company at a time from a board",
+    "steps": [
+      "Open the researcher’s page → <strong>About</strong> and select its own admitted local model. Use two separate, person-owned agents visible to the selected team, both in the board’s public project channel.",
+      "On the coordinator’s <strong>Triggers</strong> tab, choose <strong>Add a trigger yourself → Ticket change</strong> and create a rule that picks up the board’s <strong>Review</strong> column. Keep the coordinator’s existing model and access.",
+      "On the researcher’s <strong>Triggers → Add a trigger yourself → Ticket change</strong>, choose the same board, its research pickup columns and <strong>Assign on pickup</strong>. The Review column must neither start nor end the researcher’s work.",
+      "Enable <strong>sponsored company research</strong>. Choose the exact coordinator, Review column, receiving rule and permitted CRM tools. Select provider-declared read-only tools for readback. Existing tool access still applies: grant the researcher’s <strong>ticket_research_ready</strong> action through its existing <strong>Advanced → Access</strong> controls. Save as the person sponsoring this work.",
+      "Give the researcher a durable research Checklist and instructions to save sourced CRM research and a full dossier linked from the ticket and CRM. The coordinator can now place company tickets in the selected pickup columns. The researcher keeps one whole company until it explicitly hands over its saved evidence; the board supplies the next company."
+    ],
+    "limits": [
+      "The saved sponsor is separate from the agent actor. Every effect rechecks the original sponsor’s current team, board, source, document and CRM rights. Pause the rule or turn off sponsorship to stop further work. Missing authority requires the original person; an unavailable authority service holds the company for retry.",
+      "A finished reply or a move to Review does not complete research. The researcher must read back the full saved dossier and CRM evidence, finish the research Checklist and use the explicit research-ready action. The coordinator then receives the evidence in its own ticket work thread to review and prepare unsent outreach.",
+      "A CRM action with an uncertain result holds that company and the researcher’s next pickup, even after a restart or deletion of its old run. Approved readback remains available. Automatic reconciliation or replay of uncertain native CRM writes is not supported by this release; a generic success or transport error cannot clear the hold.",
+      "This workflow’s dossier save omits automatic AI embedding enqueue. The full dossier remains available through its ticket/CRM document links and direct reads. Text chunks and deterministic document links are still stored; semantic search and automatic recall that need the omitted embeddings are not promised. This is an operation-specific limitation, not a permanent ban on separately authorised indexing.",
+      "Generative work uses the researcher’s admitted local lane without a cloud fallback. Deployment embeddings and indexing are a separate processing boundary. Sponsorship gives the researcher no mail or Outbox send rights, and it inherits none of the coordinator’s private corrections or memory."
+    ]
+  }
+}

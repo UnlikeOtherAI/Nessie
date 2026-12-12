@@ -1,0 +1,33 @@
+{
+  "locale": "de",
+  "states": {
+    "open": {
+      "title": "Zahlung noch nicht abgeschlossen",
+      "message": "Öffnen Sie die Zahlung erneut, um sie abzuschließen."
+    },
+    "processing": {
+      "title": "Zahlung wird geprüft",
+      "message": "Wir prüfen Ihre Zahlung noch."
+    },
+    "requires_action": {
+      "title": "Zahlung bestätigen",
+      "message": "Ihre Bank benötigt eine Bestätigung. Kehren Sie zur Zahlungsseite zurück, um die Zahlung abzuschließen."
+    },
+    "succeeded": {
+      "title": "Zahlung bestätigt",
+      "message": "Ihre Zahlung ist bestätigt. Credits wurden gutgeschrieben."
+    },
+    "failed": {
+      "title": "Zahlung fehlgeschlagen",
+      "message": "Prüfen Sie Ihre Kartendaten oder wenden Sie sich an Ihre Bank. Versuchen Sie anschließend die Zahlung erneut."
+    },
+    "expired": {
+      "title": "Zahlung abgelaufen",
+      "message": "Diese Zahlung kann nicht mehr abgeschlossen werden. Beginnen Sie erneut, wenn Sie bereit sind."
+    },
+    "needs_review": {
+      "title": "Zahlungsstatus nicht verfügbar",
+      "message": "Wir können die Zahlung gerade nicht prüfen. Versuchen Sie es in Kürze erneut."
+    }
+  }
+}

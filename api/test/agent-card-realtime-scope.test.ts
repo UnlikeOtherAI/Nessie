@@ -7,7 +7,7 @@ import type { AuthorizedActionContext, WsScope } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
-import { registerAgentCardRoutes } from '../src/sections/agents/routes/agent-cards.js'
+import { registerAgentCardRoutes } from '../src/routes/agent-cards.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
@@ -119,6 +119,7 @@ const seedCard = async (
     cardId: card.id,
     channelId: channelRow.id,
     organizationId: organization.id,
+    teamId: team.id,
     userId: user.id,
   }
 }
@@ -133,32 +134,30 @@ const pressCard = async (prisma: PrismaClient, seed: Seed): Promise<WsScope[][]>
   const actorContext = {
     actionContext: { requestId: `card-scope-${seed.cardId}` },
     actor: { actorId: seed.userId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: seed.organizationId },
+    tenant: { organizationId: seed.organizationId, teamId: seed.teamId },
   } as unknown as AuthorizedActionContext
 
   const app = Fastify()
-  await app.register(async (scoped) => {
-    registerAgentCardRoutes(scoped, {
-      // The real rule, not a stand-in: this test is about the route reaching it.
-      buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes,
-      dashboardCredentials: {},
-      mcpSecretStore: {},
-      messageMemoryCaptureConfig: null,
-      prisma,
-      realtimeHub: {
-        publishWs: async (scopes: WsScope[]) => {
-          scopeSets.push(scopes)
-          return undefined
-        },
+  registerAgentCardRoutes(app, {
+    // The real rule, not a stand-in: this test is about the route reaching it.
+    buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes,
+    dashboardCredentials: {},
+    mcpSecretStore: {},
+    messageMemoryCaptureConfig: null,
+    prisma,
+    realtimeHub: {
+      publishWs: async (scopes: WsScope[]) => {
+        scopeSets.push(scopes)
+        return undefined
       },
-      requireActorContext: () => actorContext,
-    } as unknown as Parameters<typeof registerAgentCardRoutes>[1])
-  }, { prefix: '/api/v1/agents' })
+    },
+    requireActorContext: () => actorContext,
+  } as unknown as RouteDeps & { dashboardCredentials: unknown })
 
   const response = await app.inject({
     method: 'POST',
     payload: { actionKey: 'approve' },
-    url: `/api/v1/agents/cards/${seed.cardId}/respond`,
+    url: `/api/v1/agents/agent-cards/${seed.cardId}/respond`,
   })
   assert.equal(response.statusCode, 200, response.body)
   await app.close()

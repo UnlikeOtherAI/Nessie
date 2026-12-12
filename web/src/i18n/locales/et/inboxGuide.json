@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "<strong>Postkast</strong> koondab su e-posti ja lugemata Nessie vestlused. Saad posti lugeda, sorteerida ja sellele vastata, vastustega järje peale saada ning sõnumist tööülesande teha ilma tööriista vahetamata."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "Ava <strong>Kanalid</strong>. <strong>Postkast</strong> on menüü esimene jaotis, jaotiste <strong>Tärniga</strong>, <strong>Projektid</strong>, <strong>Kanalid</strong> ja <strong>Otsesõnumid</strong> kohal.",
+      "<strong>Lõimed</strong> ja lugemata sõnumid on nüüd <strong>Postkastis</strong>, mitte eraldi ridadel menüü ülaosas. Vanad lingid postile, lõimedele ja lugemata sõnumitele avanevad seal.",
+      "Vali <strong>Sinu seaded</strong> → <strong>Ühendatud kontod</strong> või <strong>Haldus</strong> → <strong>E-posti aadressid</strong> all <strong>Ava post</strong>."
+    ]
+  },
+  "connect": {
+    "title": "E-posti konto ühendamine",
+    "steps": [
+      "Vajuta <strong>Postkasti</strong> kõrval <strong>+</strong> ja vali <strong>Ühenda postkast</strong>.",
+      "Vali Gmail, Microsoft 365 või muu aadress. Gmaili ja Microsoft 365 puhul logid sisse teenusepakkuja juures. Muud aadressid kasutavad oma IMAP- ja SMTP-servereid ning parooli.",
+      "Postkast ilmub jaotise <strong>Postkast</strong> alla. Selle <strong>⋯</strong> menüüs on <strong>Postkasti seaded</strong> ja <strong>Sünkrooni kohe</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Isiklikud ja meeskonna postkastid",
+    "items": [
+      "Isiklikul postkastil on lukk ja märge <strong>Ainult sina</strong>. Kolleegid ei näe selle posti, faile, mustandeid, otsingutulemusi ega lugemata kirjade arvu.",
+      "Meeskonna postkast on avatud valitud meeskonna liikmetele, kellel on sellele ligipääs.",
+      "Kliendikanalitele ja isiklikust postkastist saadetud Väljaminevate kirjade vastustele vastatakse jaotises <clients>Kliendid › Postkast</clients>, et vastused oleksid määratud ja jälgitavad; muu isiklik post jääb privaatseks.",
+      "Enne kui midagi <strong>Ainult sina</strong> postkastist kopeeritakse sinna, kus meeskond seda näeb, küsib Nessie kinnitust."
+    ]
+  },
+  "organise": {
+    "title": "Posti lugemine ja korrastamine",
+    "items": [
+      "Kahe või enama postkasti korral näitab <strong>Kõik postkastid</strong> kirju koos, uuemad eespool. Vestluse avamisel on uusim kiri kõige üleval.",
+      "Postkasti nool avab kaustad: <strong>Saabunud</strong>, <strong>Lipuga</strong>, <strong>Mustandid</strong>, <strong>Saadetud</strong>, <strong>Arhiiv</strong>, <strong>Rämpspost</strong>, <strong>Prügikast</strong> ning sinu kaustad või sildid. Vastuseta saadetud kirjad jäävad kausta Saadetud seni, kuni keegi vastab.",
+      "Näita <strong>Kõiki</strong>, <strong>Lugemata</strong>, <strong>Lipuga</strong> või <strong>Failidega</strong> kirju. Otsingut kitsendavad <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> või <code>since:2026-01-31</code>.",
+      "Vali mitu vestlust, et märkida need korraga loetuks, lisada lipp, arhiivida, teisaldada või kustutada."
+    ]
+  },
+  "shortcuts": {
+    "title": "Kiirklahvid",
+    "text": [
+      "Need töötavad arvutis ja iPadiga ühendatud klaviatuuril."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Järgmine või eelmine vestlus"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Vasta, vasta kõigile, edasta"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Arhiivi, vii prügikasti"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Lipp, loetud või lugemata, teisalda kausta"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Uus kiri, otsing"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Saada"
+      },
+      {
+        "term": "Tühik",
+        "meaning": "Valitud faili eelvaade"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Tühista valik või sulge"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Nessie vestlustega järje peale",
+    "items": [
+      "<strong>Lõimed</strong> näitab jälgitavaid vastuste lõimi. See jääb menüüsse ka siis, kui lugemata pole midagi.",
+      "Iga lugemata sõnumitega projekti ning <strong>Otse-</strong> ja <strong>Jagatud</strong> kanalite jaoks ilmub rida. See kaob, kui kõik on loetud.",
+      "Ava rida, et näha lugemata vestlusi loetava kõrval, alates esimesest lugemata sõnumist. Vasta samas.",
+      "Rea märgid loetuks paremklõpsu või pika vajutusega."
+    ]
+  },
+  "compose": {
+    "title": "Kirjutamine ja saatmine",
+    "steps": [
+      "Vali <strong>Uus kiri</strong> või sõnumil <strong>Vasta</strong>, <strong>Vasta kõigile</strong> või <strong>Edasta</strong>.",
+      "Kontrolli välja <strong>Saatja</strong>, lisa saajad ja kirjuta. Saad teksti vormindada, lisada pilte ja allkirja või dikteerida.",
+      "Faili lisamiseks lohista see, vali seadmest või kasuta valikut <strong>Lisa Nessie dokumentidest</strong>. Manusta koopia või lisa dokumendi link.",
+      "Vajuta <strong>Saada</strong>. 15 sekundi jooksul saad vajutada <strong>Võta tagasi</strong>, mis toob mustandi tagasi."
+    ]
+  },
+  "files": {
+    "title": "Failid ja välised pildid",
+    "items": [
+      "Ava manus eelvaateks. iPhone’is ja iPadis avaneb see Quick Lookis, Androidis süsteemi vaaturis.",
+      "Laadi fail alla või vali <strong>Salvesta dokumentidesse</strong>, et panna koopia jaotise <documents>Dokumendid</documents> kausta.",
+      "Teiste saadetud kirjade välised pildid on blokeeritud, et saatja ei teaks, et avasid kirja; kui usaldad teda, vali <strong>Laadi pildid</strong>. Sinu enda saadetud kirjad näitavad pilte alati."
+    ]
+  },
+  "actions": {
+    "title": "Tee e-kirjast töö",
+    "terms": [
+      {
+        "term": "Loo pilet",
+        "meaning": "Loob pileti teema, kokkuvõtte, kirja lingi ja valitud failidega."
+      },
+      {
+        "term": "Saada Finantsi",
+        "meaning": "Annab arve või kviitungi Finantsile ülevaatamiseks. Selleks on vaja meeskonnas Finantsi ligipääsu."
+      },
+      {
+        "term": "Nõustu, Võib-olla, Keeldu",
+        "meaning": "Vastab kalendrikutsele (.ics-fail) ja näitab, kas see kattub sinu kalendriga."
+      },
+      {
+        "term": "Jaga kanalis",
+        "meaning": "Postitab kanalisse või otsesõnumisse kirja lingi või sinu kinnitatud väljavõtte."
+      },
+      {
+        "term": "Küsi agendilt",
+        "meaning": "Palub postkastile ligipääsuga agendilt kokkuvõtet, vastuse mustandit või tegevuste loendit."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Postkast Claude’is või Codexis",
+    "text": [
+      "Ühendatud tehisaru rakendus saab kasutada kaht tööriistajaotist, <strong>Mail</strong> ja <strong>Channels · Inbox</strong>. Ta ulatub ainult sinna, kuhu sinagi, õiguste ja postkastidega, mille märgid jaotises <strong>Sinu seaded</strong> → <strong>Turvalisus</strong> → <strong>Nessie MCP</strong>. Lugemine, muutmine ja saatmine on eraldi õigused.",
+      "Saatmisõigusega rakendus ei küsi iga kord. Iga kiri ootab 15 sekundit, mille jooksul saab selle tagasi võtta. Vaata <connect>tehisaru rakenduse ühendamine</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Telefonis ja arvutis",
+    "items": [
+      "iPhone ja iPad: omakeelsed postivaated pühkimistoimingute ja Quick Lookiga. iPad näitab menüüd, loendit ja kirja kõrvuti.",
+      "Android: omakeelsed vaated pühkimise ja tagasivõtmisega, laiadel ekraanidel loend ja kiri kõrvuti ning süsteemi failivaatur ja salvestamine.",
+      "Arvutirakendus: menüü <strong>Mail</strong> kiirklahvidega uue kirja, vastamise, kõigile vastamise, arhiivimise ja kõigi postkastide sünkroonimise jaoks."
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Agent loeb postkasti alles pärast seda, kui talle on sellele ligipääs antud.",
+      "Seda, mida agent loeb <strong>Ainult sina</strong> postkastist, kolleegidele ei näidata.",
+      "Kustutamise saab tagasi võtta <strong>Prügikastist</strong>."
+    ]
+  }
+}

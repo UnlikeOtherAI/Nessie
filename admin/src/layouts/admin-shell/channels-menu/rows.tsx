@@ -1,12 +1,11 @@
+import { AgentAvailability } from '../../../components/shared/AgentAvailability'
+import type { AgentRecord } from '../../../lib/api-client'
 import type { ReactNode } from 'react'
 
-import {
-  SidebarConversationsBranch,
-} from '../../../components/features/agents/conversations/SidebarConversationsBranch'
-import { agentDisplayName } from '../../../components/features/agents/agent-display-name'
+import { agentDisplayName } from '../../../facades/agents/agent-display-name'
 import { IdentityTile } from '../../../components/primitives/IdentityTile'
 import { Icon } from '../../../components/primitives/icons'
-import { ProjectAvatar } from '../../../components/primitives/ProjectAvatar'
+import { ProjectAvatar } from '../../../components/shared/ProjectAvatar'
 import { UserStatusEmoji } from '../../../components/primitives/UserStatusEmoji'
 import { AgentAvatar } from '../../../components/shared/AgentAvatar'
 import { isProtectedRoom } from '../../../components/shared/RoomVisibilityGlyph'
@@ -16,6 +15,7 @@ import {
   type SidebarMenuRow,
 } from '../../../components/shared/sidebar-menu'
 import { UserAvatar } from '../../../components/shared/UserAvatar'
+import { countUnreadChannelMessages as unreadIn } from '../../../facades/channels/unread-count'
 import type { ChannelRecord } from '../../../lib/api-client'
 import { GroupDmSidebarLabel } from '../GroupDmSidebarLabel'
 import type {
@@ -28,6 +28,7 @@ import type {
   VisibleStarredEntry,
 } from '../types'
 import type { ChannelsMenuInput } from './input'
+import { SidebarConversationsBranch } from './SidebarConversationsBranch'
 import { agentExpansionId, projectExpansionId } from './useChannelsMenuExpansion'
 
 /**
@@ -37,6 +38,9 @@ import { agentExpansionId, projectExpansionId } from './useChannelsMenuExpansion
  */
 export const channelsMenuRows = (input: ChannelsMenuInput) => {
   const { currentChannelId, picture, selectedThreadId, t, token } = input
+
+  const markChannelRead = (channelId: string, count = input.unreadCountByChannelId.get(channelId) ?? 0) =>
+    input.markReadAction({ kind: 'messages', channelIds: [channelId] }, count)
 
   const star = (type: StarredItem['type'], id: string, name: string, starred: boolean) => ({
     label: t.shell(starred ? 'sidebar.unstar' : 'sidebar.star', { name }),
@@ -56,6 +60,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       : { icon: 'channel' })
 
   const channelRow = (channel: ChannelRecord, starred: boolean, prefix = ''): SidebarMenuRow => ({
+    contextAction: markChannelRead(channel.id, channel.unreadCount),
     id: `${prefix}channel:${channel.id}`,
     kind: 'row',
     label: channel.label,
@@ -81,7 +86,8 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     /** What the row is called, where that is not the agent's name. */
     label?: string
     labelNode?: ReactNode
-    leading: SidebarMenuRow['leading']
+    localInference?: Pick<AgentRecord, 'provider' | 'localInferenceBindingId' | 'systemManaged'>
+    leading: ReactNode
     name: string
     onSelect: () => void
     /** Where the row leads when the agent has no DM to warm. */
@@ -94,26 +100,42 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
      * page resolves no agent and draws neither the column nor the home.
      */
     treeInClassic?: boolean
+    accessories?: SidebarMenuRow['accessories']
     trailing?: ReactNode
     unread: number | undefined
   }): SidebarMenuRow => {
     const { agentId, channelId, name } = options
     const selected = Boolean(channelId && channelId === currentChannelId)
     return {
+      contextAction: channelId ? markChannelRead(channelId, options.unread) : undefined,
       id: options.id,
       kind: 'row',
       label: options.label ?? name,
       labelNode: options.labelNode,
-      leading: options.leading,
+      leading: agentId && options.localInference ? (
+        <span className="relative inline-flex shrink-0">
+          {options.leading}
+          <AgentAvailability
+            agentId={agentId} canRepair={false} compact
+            className={[
+              'absolute -bottom-px -right-px rounded-full',
+              input.touch ? 'ring-[3px] ring-[color:var(--sb)]' : 'ring-2 ring-[color:var(--panel)]',
+            ].join(' ')}
+            provider={options.localInference.provider} localBindingId={options.localInference.localInferenceBindingId}
+            systemManaged={options.localInference.systemManaged}
+          />
+        </span>
+      ) : options.leading,
       onSelect: options.onSelect,
       prewarm: channelId ? `/channels/${channelId}` : options.prewarm,
       selection: roomSelection(channelId),
       star: options.star,
+      accessories: options.accessories,
       trailing: options.trailing,
       unread: options.unread,
       ...(agentId && channelId && (input.navigationStyle === 'tree' || options.treeInClassic) ? {
         children: sidebarBranch(SidebarConversationsBranch, {
-          agentId, agentName: name, channelId, selected,
+          agentId, agentName: name, channelId, selected, openFromMenu: input.openFromMenu,
         }),
         childrenDomId: `sidebar-agent-sessions-${agentId}`,
         expansion: {
@@ -133,10 +155,14 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     const presence = input.getPresence(person.id)
     const active = Boolean(person.dmChannelId && input.activeDmChannelId === person.dmChannelId)
     return {
+      contextAction: person.dmChannelId ? markChannelRead(person.dmChannelId) : undefined,
       hint: person.isViewer ? t.shell('sidebar.you') : undefined,
       id: `${prefix}user:${person.id}`,
       kind: 'row',
       label: person.label,
+      accessories: presence?.statusEmoji
+        ? [{ label: presence.statusLabel || presence.statusEmoji, text: presence.statusEmoji }]
+        : undefined,
       labelSuffix: (
         <UserStatusEmoji statusEmoji={presence?.statusEmoji} statusLabel={presence?.statusLabel} />
       ),
@@ -178,18 +204,26 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     />
   )
 
-  const unreadIn = (channels: readonly ChannelRecord[]): number =>
-    channels.reduce((total, channel) => total + (channel.unreadCount ?? 0), 0)
+  const projectUnread = (project: SidebarProject): number =>
+    unreadIn(project.channels) + (input.attentionCountByProjectId.get(project.id) ?? 0)
+
+  const roomRows = (channels: ChannelRecord[], projectId: string | null): SidebarMenuRow[] => {
+    const listed = new Set(channels.map(channel => channel.id))
+    return [...channels.map(channel => channelRow(channel, input.starredChannelIds.has(channel.id))),
+      ...(input.lockedChannels ?? [])
+        .filter(room => room.projectId === projectId && !listed.has(room.id)).map(room => ({
+        kind: 'row' as const, id: `channel:${room.id}`, label: room.label,
+        leading: <Icon name="lock" title={t.common('visibility.protectedChannel')} />,
+        onSelect: () => input.onNavigateChannel(room.id), selection: roomSelection(room.id),
+      }))]
+  }
 
   const projectRow = (project: SidebarProject): SidebarMenuRow => {
+    const rooms = roomRows(project.channels, project.id)
     const collapsed = input.collapsedProjectIds.has(project.id)
-    const waiting = unreadIn(project.channels) + (input.attentionCountByProjectId.get(project.id) ?? 0)
     return {
       children: {
-        items: project.channels.length === 0
-          ? [{ id: 'empty', kind: 'note', text: t.shell('projects.noChannels'), tone: 'quiet' }]
-          : project.channels.map((channel) =>
-            channelRow(channel, input.starredChannelIds.has(channel.id))),
+        items: rooms.length ? rooms : [{ id: 'empty', kind: 'note', text: t.shell('projects.noChannels'), tone: 'quiet' }],
         status: 'ready',
       },
       childrenDomId: `sidebar-project-${project.id}-channels`,
@@ -203,6 +237,10 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
         mode: 'toggle',
         startsExpanded: true,
       },
+      contextAction: input.markReadAction(
+        { kind: 'messages', projectIds: [project.id] },
+        unreadIn(project.channels),
+      ),
       id: `project:${project.id}`,
       kind: 'row',
       label: project.name,
@@ -234,7 +272,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       star: star('project', project.id, project.name, input.starredProjectIds.has(project.id)),
       // What is waiting inside a closed project is said on the project; an
       // open one says it on the channels themselves.
-      unread: collapsed ? waiting : undefined,
+      unread: collapsed ? projectUnread(project) : undefined,
     }
   }
 
@@ -251,6 +289,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       agentId: agent?.id,
       channelId: input.personalAssistantChannelId,
       id: 'assistant',
+      localInference: agent ?? undefined,
       label: assistantTitle,
       // Drawn in the same box before the assistant's own record has loaded,
       // so the row does not change shape as it resolves.
@@ -271,6 +310,9 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       star: agent ? star('agent', agent.id, assistantTitle, false) : undefined,
       // While the assistant is being set up the row says so, in the place its
       // count would stand.
+      accessories: input.personalAssistantBootstrapping
+        ? [{ label: t.common('loading'), progress: true }]
+        : undefined,
       trailing: input.personalAssistantBootstrapping ? (
         <span className="h-4 w-4 animate-spin rounded-full border border-[var(--overlay-strong)] border-t-[var(--on-accent)]" />
       ) : undefined,
@@ -307,6 +349,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       agentId: agent.agentId,
       channelId: agent.dmChannelId,
       id: `agent:${agent.id}`,
+      localInference: agent.localInference,
       leading: (
         <AgentAvatar
           agent={{ id: agent.id, name, role: '' }}
@@ -322,6 +365,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
   }
 
   const groupDmRow = (group: SidebarGroupDm): SidebarMenuRow => ({
+    contextAction: markChannelRead(group.dmChannelId),
     id: `group:${group.dmChannelId}`,
     kind: 'row',
     label: group.label,
@@ -362,18 +406,21 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     return personRow(person, true)
   }
 
+  const starredAgentRoom = (agent: Extract<VisibleStarredEntry, { type: 'agent' }>['agent']) =>
+    agent.agentKind === 'personal_assistant'
+      ? input.personalAssistantChannelId
+      : agent.homeChannelId ?? input.sidebarAgentDms.find((dm) => dm.agentId === agent.id)?.dmChannelId
+
   const starredEntry = (entry: VisibleStarredEntry): SidebarMenuItem => {
     if (entry.type === 'agent') {
       const { agent } = entry
       const name = agentDisplayName(agent, t.agents)
-      const channelId = agent.agentKind === 'personal_assistant'
-        ? input.personalAssistantChannelId
-        : agent.homeChannelId
-          ?? input.sidebarAgentDms.find((dm) => dm.agentId === agent.id)?.dmChannelId
+      const channelId = starredAgentRoom(agent)
       return agentRow({
         agentId: channelId ? agent.id : null,
         channelId,
         id: `starred:agent:${agent.id}`,
+        localInference: agent,
         leading: <AgentAvatar agent={{ ...agent, name }} size={picture} token={token} />,
         name,
         onSelect: () => (channelId ? input.onNavigateChannel(channelId) : input.onNavigateAgent(agent.id)),
@@ -397,11 +444,16 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       const { channels, project } = entry
       return {
         children: {
-          items: channels.map((channel) => channelRow(channel, true, `starred:${project.id}:`)),
+          items: channels.map((channel) =>
+            channelRow(channel, input.starredChannelIds.has(channel.id), `starred:${project.id}:`)),
           status: 'ready',
         },
         emphasis: 'strong',
         expansion: { mode: 'open' },
+        contextAction: input.markReadAction(
+          { kind: 'messages', channelIds: channels.map((channel) => channel.id) },
+          unreadIn(channels),
+        ),
         id: `starred:project:${project.id}`,
         kind: 'row',
         label: project.name,
@@ -417,14 +469,39 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     return personRow(entry.person, true, 'starred:')
   }
 
+  const starredRooms = (): Map<string, number> => {
+    // A conversation can be starred by its room or by the person or agent in it.
+    const rooms = new Map<string, number>()
+    const include = (id: string | undefined, fallback?: number) => {
+      if (id) rooms.set(id, input.unreadCountByChannelId.get(id) ?? fallback ?? rooms.get(id) ?? 0)
+    }
+    for (const entry of input.visibleStarredEntries) {
+      if (entry.type === 'project') {
+        for (const channel of entry.channels) include(channel.id, channel.unreadCount)
+      } else if (entry.type === 'channel') {
+        include(entry.channel.id, entry.channel.unreadCount)
+      } else if (entry.type === 'user') {
+        include(entry.person.dmChannelId)
+      } else {
+        include(starredAgentRoom(entry.agent), entry.agent.agentKind === 'personal_assistant'
+          ? input.personalAssistantUnreadCount : undefined)
+      }
+    }
+    return rooms
+  }
+
   return {
     agentDmRow,
     channelRow,
     groupDmRow,
+    roomRows,
     personRow,
     personalAssistantRow,
     productAssistantRow,
     projectRow,
+    projectUnread,
     starredEntry,
+    starredRooms,
+    unreadIn,
   }
 }

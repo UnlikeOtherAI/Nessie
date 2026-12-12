@@ -45,7 +45,7 @@ export const surfaceScreen = (
 
 // The screens a cold start seeds beneath a route, nearest first
 // (docs/navigation/overview.md §8): the registry's parent chain up to the section
-// root, with a `parent: 'origin'` row seeding only its section root (its real
+// root, with an origin row following its declared fallback (its real
 // origin is unknowable on a cold link). On `split` the chain keeps only
 // strictly shallower screens — a root shares the floor with its detail there
 // and would be a swap, not a layer beneath. Roots seed nothing.
@@ -60,9 +60,8 @@ export const surfaceSeedChain = (
   while (screen) {
     const matched = matchSurface(cursor)
     if (!matched || matched.surface.type === 'root') break
-    const next = matched.surface.parent === 'origin'
-      ? matched.surface.root
-      : matched.surface.parentOf?.(matched.match).pathname
+    const next = matched.surface.parentOf?.(matched.match).pathname
+      ?? (matched.surface.parent === 'origin' ? matched.surface.root : undefined)
     if (!next || seen.has(next)) break
     seen.add(next)
     const nextScreen = surfaceScreen(next, layout)

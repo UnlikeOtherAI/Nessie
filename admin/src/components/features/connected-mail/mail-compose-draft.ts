@@ -1,11 +1,45 @@
-import { ConnectedMailComposeInputSchema } from '@nessie/schemas'
+import {
+  ConnectedMailComposeInputSchema,
+  ConnectedMailForwardedAttachmentSchema,
+  ConnectedMailSourceSchema,
+  mailReplyRecipients,
+  type ConnectedMailForwardedAttachment,
+  type ConnectedMailMessage,
+  type ConnectedMailSource,
+  type MailReplyMode,
+  type MailComposeCardRecord,
+} from '@nessie/schemas'
+import type { MailAddress } from '../../../facades/mail/hooks'
+import type { StagedAttachment } from '../channels/useComposerAttachments'
+
+export type AttachedDocumentRef = {
+  id: string
+  spaceId: string
+  title: string
+}
+
+export type ForwardedMailAttachmentDraft = ConnectedMailForwardedAttachment & {
+  filename: string
+  sizeBytes: number
+}
+
+export const providerDraftFiles = (
+  files: { filename: string; sizeBytes: number; fingerprint?: string }[],
+): StagedAttachment[] =>
+  files.flatMap((file) => file.fingerprint ? [{ clientId: `gmail:${file.fingerprint}`, filename: file.filename,
+    sizeBytes: file.sizeBytes, emailFileFingerprint: file.fingerprint, pct: 100, status: 'done' as const }] : [])
 
 export type MailComposeDraft = {
+  attachedDocuments?: AttachedDocumentRef[]
+  attachments?: StagedAttachment[]
   bcc: string
   body: string
   cc: string
+  forwardedAttachments?: ForwardedMailAttachmentDraft[]
   /** Durable action identity for a provider draft created by this composer. */
   gmailDraftId?: string
+  /** Universal held-send state across Gmail, Microsoft 365, and SMTP/IMAP. */
+  heldSend?: { actionId: string; draftId?: string; sendAfter: string; source: ConnectedMailSource }
   /** Persisted before a create/send so a reload can replay the same action. */
   requestId?: string
   /** Content-free SMTP action identity for an unconfirmed-delivery recovery. */
@@ -14,11 +48,59 @@ export type MailComposeDraft = {
   mailboxSendNeedsCheck?: boolean
   /** Gmail's held-send identity survives reloads until Undo or dispatch. */
   gmailHeldSend?: { draftId: string; sendAfter: string }
+  /** This email's company-signature choice; absent means the mailbox's setting. */
+  includeSignature?: boolean
   subject: string
   to: string
 }
 
 export const emptyDraft: MailComposeDraft = { bcc: '', body: '', cc: '', subject: '', to: '' }
+export const initialMailReplyDraft = (
+  message: ConnectedMailMessage, ownAddress: string, mode: MailReplyMode,
+): MailComposeDraft => {
+  const planned = mailReplyRecipients(message, ownAddress, mode)
+  return { ...emptyDraft, to: planned.to.join(', '), cc: planned.cc.join(', '),
+    subject: /^Re:/iu.test(message.subject) ? message.subject : `Re: ${message.subject}` }
+}
+export const initialMailForwardDraft = (
+  message: ConnectedMailMessage,
+  address: MailAddress,
+): MailComposeDraft => {
+  const quoteText = message.bodyFormat === 'text'
+    ? message.body
+    : message.body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+  const quoted = [
+    '',
+    '---------- Forwarded message ---------',
+    `From: ${message.from ?? ''}`,
+    `Date: ${message.receivedAt ?? ''}`,
+    `Subject: ${message.subject}`,
+    `To: ${message.to.join(', ')}`,
+    '',
+    quoteText,
+  ].join('\n')
+  return {
+    ...emptyDraft,
+    body: quoted,
+    forwardedAttachments: message.attachments.map((file, attachmentIndex) => ({
+      accountId: address.accountId,
+      attachmentIndex,
+      filename: file.filename,
+      ...(address.folder ? { folder: address.folder } : {}),
+      messageId: message.id,
+      sizeBytes: file.sizeBytes,
+      source: address.source,
+      threadId: message.threadId,
+    })),
+    subject: /^Fwd:/iu.test(message.subject) ? message.subject : `Fwd: ${message.subject}`,
+  }
+}
+export const mailComposeReplyHeaders = (
+  message?: ConnectedMailMessage, frozen?: Pick<MailComposeCardRecord, 'inReplyTo' | 'threadId'>,
+) => ({
+  inReplyTo: frozen?.inReplyTo ?? message?.messageId ?? undefined,
+  providerThreadId: frozen?.threadId ?? message?.threadId,
+})
 export const recipients = (value: string): string[] => value.split(',').map((part) => part.trim()).filter(Boolean)
 export type RecipientField = 'to' | 'cc' | 'bcc'
 export type RecipientErrors = Partial<Record<RecipientField, string>>
@@ -59,14 +141,63 @@ export const reviveMailComposeDraft = (stored: unknown): MailComposeDraft | null
     && isValidDate((held as { sendAfter: string }).sendAfter)
     ? { draftId: (held as { draftId: string }).draftId, sendAfter: (held as { sendAfter: string }).sendAfter }
     : undefined
+  const heldAny = record.heldSend
+  const heldSend = heldAny && typeof heldAny === 'object' && !Array.isArray(heldAny)
+    && isUuid((heldAny as { actionId?: unknown }).actionId)
+    && typeof (heldAny as { sendAfter?: unknown }).sendAfter === 'string'
+    && isValidDate((heldAny as { sendAfter: string }).sendAfter)
+    && ConnectedMailSourceSchema.safeParse((heldAny as { source?: unknown }).source).success
+    ? {
+        actionId: (heldAny as { actionId: string }).actionId,
+        ...(isUuid((heldAny as { draftId?: unknown }).draftId)
+          ? { draftId: (heldAny as { draftId: string }).draftId }
+          : {}),
+        sendAfter: (heldAny as { sendAfter: string }).sendAfter,
+        source: (heldAny as { source: ConnectedMailSource }).source,
+      }
+    : undefined
   return hasFields
     ? {
+      ...(Array.isArray(record.attachedDocuments) ? {
+        attachedDocuments: record.attachedDocuments.flatMap((entry): AttachedDocumentRef[] => {
+          if (!entry || typeof entry !== 'object') return []
+          const doc = entry as Partial<AttachedDocumentRef>
+          if (!isUuid(doc.id) || typeof doc.spaceId !== 'string' || typeof doc.title !== 'string') return []
+          return [{ id: doc.id, spaceId: doc.spaceId, title: doc.title }]
+        }),
+      } : {}),
+      ...(Array.isArray(record.attachments) ? { attachments: record.attachments.flatMap((entry): StagedAttachment[] => {
+        if (!entry || typeof entry !== 'object') return []
+        const file = entry as Partial<StagedAttachment>
+        if (!isUuid(file.attachmentId) || typeof file.clientId !== 'string' || typeof file.filename !== 'string'
+          || typeof file.sizeBytes !== 'number') return []
+        return [{ attachmentId: file.attachmentId, clientId: file.clientId, filename: file.filename,
+          sizeBytes: file.sizeBytes, pct: 100, status: 'done' }]
+      }) } : {}),
       bcc: String(record.bcc), body: String(record.body), cc: String(record.cc),
+      ...(Array.isArray(record.forwardedAttachments) ? {
+        forwardedAttachments: record.forwardedAttachments.flatMap((entry): ForwardedMailAttachmentDraft[] => {
+          if (!entry || typeof entry !== 'object') return []
+          const item = entry as Partial<ForwardedMailAttachmentDraft>
+          const parsedBase = ConnectedMailForwardedAttachmentSchema.safeParse({
+            accountId: item.accountId,
+            attachmentIndex: item.attachmentIndex,
+            ...(item.folder ? { folder: item.folder } : {}),
+            messageId: item.messageId,
+            source: item.source,
+            threadId: item.threadId,
+          })
+          if (!parsedBase.success || typeof item.filename !== 'string' || typeof item.sizeBytes !== 'number') return []
+          return [{ ...parsedBase.data, filename: item.filename, sizeBytes: item.sizeBytes }]
+        }),
+      } : {}),
       ...(isUuid(record.gmailDraftId) ? { gmailDraftId: record.gmailDraftId } : {}),
       ...(gmailHeldSend ? { gmailHeldSend } : {}),
+      ...(heldSend ? { heldSend } : {}),
       ...(isUuid(record.mailboxSendActionId) ? { mailboxSendActionId: record.mailboxSendActionId } : {}),
       ...(record.mailboxSendNeedsCheck === true ? { mailboxSendNeedsCheck: true } : {}),
       ...(isUuid(record.requestId) ? { requestId: record.requestId } : {}),
+      ...(typeof record.includeSignature === 'boolean' ? { includeSignature: record.includeSignature } : {}),
       subject: String(record.subject), to: String(record.to),
     }
     : null

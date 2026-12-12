@@ -6,7 +6,7 @@ import { UOA_SUBJECT_FORBIDDEN_CODE, UoaDelegatedIdentityError } from '@nessie/r
 import { TICKET_WORK_PURPOSE } from '@nessie/schemas'
 
 import {
-  actorContext,
+  prepareDeepCrmTestActor as actorContext,
   AGENT,
   answeringDeepCrm,
   ATTRIBUTION,
@@ -63,7 +63,7 @@ const build = async (input: {
 }) => {
   const db = fakeDeepCrmDb(input.rows ?? ROWS)
   const identity = input.identity === undefined ? recordingIdentity().identity : input.identity
-  const toolset = await buildMcpToolset(db.prisma, ORG, null, actorContext(input.actor), {
+  const toolset = await buildMcpToolset(db.prisma, ORG, null, await actorContext(input.actor), {
     agentId: AGENT, agentKind: input.agentKind ?? 'shared', channelId: CHANNEL,
   }, ATTRIBUTION, {
     deepCrm: runOptions({ identity, ...(input.callTool ? { callTool: input.callTool } : {}) }),
@@ -89,28 +89,29 @@ test('a person\'s own run, a schedule with its author, a specialist assignment a
     const { toolset } = await build({ actor, agentKind })
     assert.deepEqual(names(toolset), HELD, label)
     assert.equal(toolset.deepCrm?.personName, 'Ondrej', label)
-    assert.equal(toolset.deepCrm?.teamName, 'Sales', label)
+    assert.equal(toolset.deepCrm?.teamName, 'the selected team', label)
     assert.equal(toolset.deepCrmRefusal, null, label)
   }
 })
 
 test('a run with no person, a presence answering somebody else, no sign-in or another team holds none, and says why', async () => {
-  const withheld: Array<[string, Parameters<typeof actorContext>[0], RegExp]> = [
+  const withheld: Array<[string, Parameters<typeof actorContext>[0], RegExp | null]> = [
     ['ticket work', { actor: 'agent', purpose: TICKET_WORK_PURPOSE, identity: null }, /this run has none/],
     ['a document review', { actor: 'agent', identity: null }, /started by a ticket, a document change or an event/],
     ['an event fire', { actor: 'agent', identity: signedIn() }, /DeepCRM acts for a person/],
     ['a PA presence answering a colleague', { actor: 'user', actorId: COLLEAGUE, effectiveUserId: PERSON },
-      /DeepCRM would act for Ondrej, but Jana asked/],
+      null],
     ['a session without a token version', { actor: 'user', identity: signedIn({ tokenVersion: null }) },
       /DeepCRM needs Ondrej to be signed in with UnlikeOtherAI/],
     ['an identity for another team', { actor: 'user', identity: signedIn({ teamId: 'uoa-team-support' }) },
-      /Ondrej is signed in to another team; DeepCRM here belongs to Sales/],
+      /Ondrej is signed in to another team; DeepCRM here belongs to the selected team/],
   ]
   for (const [label, actor, sentence] of withheld) {
     const { toolset } = await build({ actor })
     assert.deepEqual(names(toolset), [], label)
     assert.equal(toolset.deepCrm, null, label)
-    assert.match(toolset.deepCrmRefusal ?? '', sentence, label)
+    if (sentence) assert.match(toolset.deepCrmRefusal ?? '', sentence, label)
+    else assert.equal(toolset.deepCrmRefusal, null, 'a conflicting human never reaches connector metadata')
   }
 })
 
@@ -133,11 +134,11 @@ test('one DeepCRM team per run: the team the person is signed in to', async () =
     { id: '20000000-0000-4000-8000-000000000009', name: 'crm_search', access: 'standard', teamId: OTHER_TEAM },
   ]
   const db = fakeDeepCrmDb(rows, { enabledTeams: [TEAM, OTHER_TEAM] })
-  const toolset = await buildMcpToolset(db.prisma, ORG, null, actorContext({ actor: 'user' }), {
+  const toolset = await buildMcpToolset(db.prisma, ORG, null, await actorContext({ actor: 'user' }), {
     agentId: AGENT, agentKind: 'shared', channelId: CHANNEL,
   }, ATTRIBUTION, { deepCrm: runOptions({ identity: recordingIdentity().identity }) })
   assert.equal(toolset.entries.some((entry) => entry.originalToolName === 'crm_search'), false)
-  assert.equal(toolset.deepCrm?.teamName, 'Sales')
+  assert.equal(toolset.deepCrm?.teamName, 'the selected team')
 })
 
 test('a complete answer is DeepCRM\'s structured content, and the call is signed for the person with the agent\'s provenance', async () => {
@@ -221,7 +222,8 @@ test('a transport failure says DeepCRM did not answer; a UOA refusal of the pers
   const gone = await build({ actor: { actor: 'user' }, identity: refused.identity, callTool: deepCrm.callTool })
   const answer = await gone.toolset.dispatch('mcp_crm_record_get', {}, 'call-2')
   assert.equal(answer.success, false)
-  assert.match(answer.output, /Ondrej's sign-in no longer lets them use DeepCRM in Sales; ask them to sign in again/)
+  assert.match(answer.output,
+    /Ondrej's sign-in no longer lets them use DeepCRM in the selected team; ask them to sign in again/)
   assert.equal(deepCrm.calls.length, 0)
 })
 
@@ -258,7 +260,7 @@ test('the Task follow-ups call tasks/get|result|cancel signed for the person, an
   const signer = recordingIdentity()
   const tasks: Array<{ method: string; taskId: string }> = []
   const db = fakeDeepCrmDb(ROWS)
-  const toolset = await buildMcpToolset(db.prisma, ORG, null, actorContext({ actor: 'user' }), {
+  const toolset = await buildMcpToolset(db.prisma, ORG, null, await actorContext({ actor: 'user' }), {
     agentId: AGENT, agentKind: 'shared', channelId: CHANNEL,
   }, ATTRIBUTION, {
     deepCrm: runOptions({
@@ -317,7 +319,7 @@ test('a private connector naming a DeepCRM tool is the one suffixed, never the m
       },
     }, ...rows]
   }
-  const toolset = await buildMcpToolset(db.prisma, ORG, null, actorContext({ actor: 'user' }), {
+  const toolset = await buildMcpToolset(db.prisma, ORG, null, await actorContext({ actor: 'user' }), {
     agentId: AGENT, agentKind: 'shared', channelId: CHANNEL,
   }, ATTRIBUTION, {
     deepCrm: runOptions({ identity: recordingIdentity().identity }),

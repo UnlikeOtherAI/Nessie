@@ -12,12 +12,14 @@ import test from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 
+import './support/catalogs'
+
 import { Header } from '../src/home/header'
 import { accountUrl, signInUrl } from '../src/home/content'
 import { LandingTeamsContext } from '../src/signed-in-teams/use-landing-teams'
 import type { LandingTeamsState } from '../src/signed-in-teams/use-landing-teams'
 
-const team = { active: true, href: 'https://general.acme.nessie.works/channels', label: 'General' }
+const team = { active: true, href: 'https://general.acme.nessie.works/channels', entryHref: null, label: 'General' }
 
 const headerWith = (state: LandingTeamsState): string =>
   renderToStaticMarkup(
@@ -30,8 +32,8 @@ const headerWith = (state: LandingTeamsState): string =>
 
 test('before the read settles the top bar offers no door at all', () => {
   const html = headerWith({ settled: false, signedIn: false, teams: [] })
-  assert.ok(!html.includes('Sign in'), 'a signed-in visitor must not glimpse "Sign in"')
-  assert.ok(!html.includes('Your account'))
+  assert.ok(!html.includes(`href="${signInUrl}"`), 'a signed-in visitor must not glimpse the sign-in link')
+  assert.ok(!html.includes(`href="${accountUrl}"`))
 })
 
 test('signed out, the top bar offers Sign in', () => {

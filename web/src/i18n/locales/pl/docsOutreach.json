@@ -1,0 +1,164 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Dwa sposoby pisania do wielu klientów bez wpisywania tej samej wiadomości czterdzieści razy. <strong>Partia wysyłkowa</strong> to jedna krótka wiadomość do wszystkich z listy kontaktów, w jednym kanale SMS lub e-mail, sprawdzona i wysłana raz. <strong>Skrzynka wychodząca</strong> zawiera wiadomości, które agent napisał po jednej dla każdej osoby, na przykład wprowadzenie dla każdej znalezionej kawiarni, a ty sprawdzasz je jedną po drugiej.",
+      "Osoba przegląda i wysyła lub planuje każdą partię lub wiadomość Outbox w Clients. Dla zaprojektowanego e-maila do całej listy, użyj a <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Clients</strong> › <strong>Wysyłka zbiorcza</strong> › <strong>Partie</strong> wymienia każdą partię, z <strong>Nowa partia</strong> na górze.",
+      "<strong>Clients</strong> › <strong>Wysyłka zbiorcza</strong> › <strong>Szablony</strong> zawiera treści, których zespół używa ponownie.",
+      "Otwórz listę kontaktów w sekcji <strong>Kontakty</strong> i naciśnij <strong>Napisz do tej listy…</strong>, by zacząć dla niej partię. Na wąskim ekranie jest w sekcji <strong>Więcej</strong>.",
+      "<strong>Clients</strong> › <strong>Skrzynka wychodząca</strong> znajduje się nad skrzynką odbiorczą: <strong>Do sprawdzenia</strong>, <strong>Zaplanowane</strong>, <strong>U agenta</strong>, <strong>Wysłane</strong> i <strong>Pominięte</strong>.",
+      "Gdy agent przygotował wiadomości, jego karta w twojej rozmowie ma <strong>Sprawdź w skrzynce wychodzącej</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Aktywny kanał tekstowy lub e-mailowy w Twoim wybranym zespole. Aby wysłać, potrzebujesz uprawnienia do odpowiadania lub zarządzania tym kanałem. Zobacz <channels>Customer channels</channels>.",
+      "Menedżerowie kanałów oraz właściciele lub administratorzy organizacji mogą tworzyć serie i edytować szablony. Członkowie zespołu mogą je czytać. Wysyłanie nadal wymaga dostępu do kanału.",
+      "Lista kontaktów z osobami, do których chcesz dotrzeć. Zobacz <lists>Kontakty i CRM</lists>.",
+      "Dla wiadomości marketingowych zgoda potwierdzona na rekordzie każdej osoby. Osoby bez niej są pomijane. Aby przetłumaczyć serię, Twój zespół musi mieć skonfigurowane tłumaczenie."
+    ]
+  },
+  "batch": {
+    "title": "Wyślij wiadomość do listy",
+    "steps": [
+      "Przejdź do <strong>Clients</strong> › <strong>Wysyłka zbiorcza</strong> i naciśnij <strong>Nowa partia</strong>.",
+      "Nadaj jej <strong>Nazwę</strong>. Widzi ją tylko twój zespół.",
+      "W sekcji <strong>Wyślij z</strong> wybierz kanał, a w sekcji <strong>Do</strong> — listę kontaktów.",
+      "Wybierz <strong>Cel</strong>. <strong>Marketing</strong> dociera tylko do osób, których zgoda marketingowa jest potwierdzona. <strong>Obsługa</strong> dotyczy czegoś, o czym ludzie muszą wiedzieć, na przykład zamknięcia, i nigdy nie trafia do tych, którzy odpisali STOP.",
+      "Wybierz szablon albo wybierz <strong>Napisz własną wiadomość</strong>. E-mail również wymaga <strong>Temat</strong>. Dodaj pole, takie jak pierwsze imię, aby spersonalizować wiadomość. Osoba, która nie ma wymaganego pola, jest pomijana.",
+      "Naciśnij <strong>Utwórz szkic</strong>. Otworzy się strona partii i zapisuje każdą zmianę w trakcie.",
+      "Aby dotrzeć do każdej osoby w jej własnym języku, włącz <strong>Tłumacz dla każdej osoby</strong>. W sekcji <strong>Kiedy</strong> wybierz <strong>Gdy tylko naciśnę Wyślij</strong> albo <strong>O wybranej przeze mnie godzinie</strong>.",
+      "Naciśnij <strong>Przejrzyj…</strong>. Nessie odczytuje listę i pokazuje, kto ją dostanie, kto nie i dlaczego, po jednej próbce w każdym języku oraz szacowany koszt.",
+      "Naciśnij <strong>Wyślij do … osób</strong> albo <strong>Zaplanuj dla … osób</strong>, jeśli wybrałeś godzinę."
+    ],
+    "after": [
+      "Wiadomości wychodzą po kilka na minutę, a ty możesz opuścić stronę. Każda z nich jest zwykłą rozmową, więc odpowiedź trafia do skrzynki Clients, oznaczona partią, z której pochodzi."
+    ],
+    "figure": {
+      "alt": "Okno Przegląd i wysyłka dla partii, z kanałem, odbiorcami, osobami pominiętymi i przykładową wiadomością w każdym języku.",
+      "caption": "Przegląd pokazuje dokładnie, co każdy język powie i kto zostaje pominięty, zanim cokolwiek wyjdzie."
+    }
+  },
+  "approval": {
+    "title": "Zatwierdź serię zaproponowaną przez agenta",
+    "steps": [
+      "Jeśli agent zaproponuje serię, wybrany do jej zatwierdzenia menedżer kanału otrzymuje kartę w rozmowie lub w rozmowie z <strong>Personal Assistant</strong>, jeśli nie może otworzyć tego pokoju.",
+      "Otwórz kartę jako ten menedżer. Poczekaj, aż odbiorcy się załadują, a potem sprawdź sformułowanie, przykłady i kto ją otrzyma. Naciśnij <strong>Wyślij</strong>, aby zatwierdzić przejrzana serię, albo <strong>Anuluj</strong>, aby ją odrzucić.",
+      "Jeśli lista lub szkic zmieniła się, przejrzyj bieżącą wersję przed wysłaniem. Otwórz serię z rozwiązanej karty, aby sprawdzić dostawę. Jeśli karta mówi, że przejrzana seria nie mogła zostać wysłana, otwórz serię i przejrzyj ją ponownie."
+    ]
+  },
+  "delivery": {
+    "title": "Śledź partię podczas wysyłki",
+    "text": [
+      "Otwórz partię z <strong>Partii</strong>. Strona liczy, ile wysłano, na ile odpowiedziano, ile się nie udało, ile nie wysłano i ile jest niepotwierdzonych; <strong>Odbiorcy</strong> wymienia każdą osobę i to, co się z nią stało. <strong>Pokaż odbiorców</strong> zawęża listę, a wiersz otwiera rozmowę tej osoby.",
+      "Jeśli kredyt SMS się wyczerpie, użyj <strong>Top up</strong> i naciśnij <strong>Resume</strong>. Jeśli oryginalny nadawca stracił dostęp, ktoś, kto może wysyłać z kanału, może nacisnąć <strong>Resume</strong>. Strona pokazuje czas ponownej próby, gdy dostawca prosi Nessie o spowolnienie lub kanał jest tymczasowo niedostępny.",
+      "Aby zatrzymać serię już wychodzącą, wybierz <strong>More</strong> › <strong>Stop sending</strong>. Wiadomości już przekazane dostawcy mogą nadal się zakończyć. Aby zatrzymać zaplanowaną serię przed jej rozpoczęciem, wybierz <strong>More</strong> › <strong>Cancel batch</strong>. Utwórz nową serię, jeśli chcesz wysłać inne sformułowanie."
+    ]
+  },
+  "templates": {
+    "title": "Trzymaj treści w szablonach",
+    "steps": [
+      "Przejdź do <strong>Clients</strong> › <strong>Wysyłka zbiorcza</strong> › <strong>Szablony</strong> i naciśnij <strong>Nowy szablon</strong>.",
+      "Wypełnij <strong>Nazwę</strong>, <strong>Do czego służy</strong> i <strong>Najpierw napisany w</strong>, a potem naciśnij <strong>Utwórz szablon</strong>.",
+      "Napisz treść dla każdego kanału. SMS może mieć do 1600 znaków; e-mail ma temat i wiadomość.",
+      "Naciśnij <strong>Dodaj język</strong> albo użyj <strong>Przetłumacz…</strong> przy pierwszym języku, by dodać pozostałe.",
+      "W przypadku WhatsApp otwórz menu treści i wybierz <strong>Wyślij do zatwierdzenia</strong>. Meta sprawdza każdą treść WhatsApp, zanim będzie można nią otworzyć rozmowę."
+    ],
+    "after": [
+      "Szablon można też wstawić do odpowiedzi w Skrzynce przez <strong>Wstaw szablon</strong>."
+    ]
+  },
+  "outbox": {
+    "title": "Sprawdź, co przygotował agent",
+    "steps": [
+      "Poproś menedżera kanału, aby dodał Twojego wspólnego agenta do kanału e-mail z <strong>On request</strong> lub do kanału SMS z <strong>Helps when asked</strong>. W rozmowie z tym agentem poproś go, aby przygotował wiadomości do przejrzenia.",
+      "Agent publikuje kartę z liczbą przygotowanych wiadomości. Naciśnij <strong>Sprawdź w skrzynce wychodzącej</strong> albo otwórz <strong>Clients</strong> › <strong>Skrzynka wychodząca</strong> › <strong>Do sprawdzenia</strong>.",
+      "Otwórz wiadomość. Najpierw jest sama wiadomość, z tym, do kogo jest i od kogo. Poniżej <strong>Dlaczego ta wiadomość</strong> pokazuje, dlaczego agent wybrał tych ludzi, co znalazł i jakie ma dowody.",
+      "Skończyłeś z częścią rozumowania? Naciśnij jej nagłówek, by ją zwinąć. Pozostaje zwinięta dla każdej wiadomości, którą otworzysz na tym urządzeniu; naciśnij ponownie, by ją rozwinąć.",
+      "W e-mailu wybierz w polu <strong>Od</strong> połączoną skrzynkę, z której możesz wysyłać wiadomości. Zmień lub dodaj adresy w polu <strong>Do</strong> i kliknij <strong>DW</strong>, aby wysłać kopię innym osobom. Oddziel adresy przecinkami. Możesz tu wybrać swoją prywatną skrzynkę. Tylko Ty możesz z niej wysyłać wiadomości. Prosząc o przygotowanie wersji roboczych, możesz podać swój prywatny adres e-mail jako adres nadawcy. Gdy zwrócisz wersję roboczą agentowi do poprawy, wybrany adres nadawcy zostanie zachowany.",
+      "Jeśli chcesz, edytuj temat lub tekst. <strong>Cofnij moje zmiany</strong> przywraca wersję agenta.",
+      "Naciśnij <strong>Wyślij e-mail</strong> albo <strong>Wyślij SMS</strong>, albo <strong>Zaplanuj…</strong>, by wysłać później. Otworzy się następna wiadomość."
+    ],
+    "after": [
+      "W Skrzynce nadawczej → Wysłane filtruj e-maile według wyniku. Rozmowy kontaktu pokazują zwrócone wiadomości i przyczynę zwrotu.",
+      "Śledzenie otwarć jest domyślnie włączone. Wyłącz je obok nagłówka wiadomości dla jednego e-maila lub w ustawieniach klientów dla całego zespołu. W wysłanych wiadomościach widać czas wczytania obrazu. Program pocztowy może go wczytać automatycznie.",
+      "Coś nie tak? <strong>Odeślij do agenta…</strong> prosi o przepisanie z twoją notatką. Zaznacz opcję, aby objąć wszystkie oczekujące wiadomości z tego samego żądania, lub poproś w notatce o sprawdzenie wszystkich pozostałych z tej partii; gdy twoja uwaga ustala ogólną zasadę dotyczącą treści, agent zachowuje ją na przyszłość i sprawdza także pozostałe oczekujące szkice. <strong>Pomiń</strong> odkłada jedną na bok; <strong>Przejrzyj ponownie</strong> ją przywraca.",
+      "Aby skonfigurować agenta, który bada listę firm i przygotowuje wiadomość dla każdej z nich, zobacz <salesAgent>Skonfiguruj agenta badań sprzedaży</salesAgent>.",
+      "Skrzynkę wychodzącą może czytać każdy w zespole. Wysłanie wiadomości wymaga osoby, która odpowiada na jej kanale. Edytowanie, pomijanie i odsyłanie wymagają tego samego albo bycia osobą, która poprosiła agenta o wiadomości. Pozostali widzą każdą wiadomość z wierszem <strong>Możesz czytać te wiadomości. Zmieniać i wysyłać je może ktoś, kto odpowiada na tym kanale.</strong>",
+      "Gdy prosisz agenta o wiadomości do skrzynki wychodzącej, może on użyć wszystkiego, co sam możesz przeczytać, w tym Twojej bezpośredniej rozmowy z nim i dokumentów, które tylko Ty możesz otworzyć. Skrzynkę wychodzącą może czytać każdy w zespole, dlatego sprawdź, co mówią wiadomości. Przy harmonogramie lub innym automatycznym uruchomieniu agent używa tylko tego, co może przeczytać cały zespół.",
+      "Agent na kanale czyta Skrzynkę wychodzącą także, we wszystkich listach: co czeka na sprawdzenie, co jest zaplanowane, co zostało wysłane i co pominięte. Przy wysłanej wiadomości widzi, czy została dostarczona i przeczytana oraz czy klient od tego czasu napisał."
+    ],
+    "figure": {
+      "alt": "Skrzynka wychodząca z listą przygotowanych e-maili do sprawdzenia i jednym otwartym obok: najpierw e-mail, potem dlaczego agent wybrał tę osobę.",
+      "caption": "Każda przygotowana wiadomość zawiera powody agenta i dowody, dzięki czemu decydujesz szybko."
+    }
+  },
+  "followUp": {
+    "title": "Przygotuj odpowiedź w Outbox",
+    "steps": [
+      "Otwórz rozmowę klienta w <strong>Clients</strong>. Wybierz kanał odpowiedzi e-mail lub SMS i napisz swoją odpowiedź.",
+      "Dla rozmowy spełniającej warunki, naciśnij <strong>Prepare in Outbox</strong>. To otwiera szkic w <strong>To review</strong>, gdzie możesz go sprawdzić przed wysłaniem.",
+      "Jeśli Nessie mówi, że szkic może już istnieć, naciśnij <strong>Check prepared draft</strong>. Jeśli rozmowa się zmieniła, przeczytaj najnowszą wiadomość i sprawdź swoją odpowiedź przed ponowną próbą."
+    ],
+    "after": [
+      "Jeśli przycisk jest niedostępny, sprawdź, że napisałeś odpowiedź, wypełniłeś wszystkie pola szablonu i usunąłeś wszelkie załączniki."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Szkic",
+        "meaning": "Partia w trakcie przygotowania. Nic nie jest wysyłane."
+      },
+      {
+        "term": "Zaproponowana",
+        "meaning": "Agent napisał partię i czeka, aż osoba ją zatwierdzi."
+      },
+      {
+        "term": "Zaplanowana",
+        "meaning": "Batch wychodzi o wskazanej godzinie. Anulowanie kończy ten batch."
+      },
+      {
+        "term": "Wysyłanie",
+        "meaning": "Wiadomości wychodzą po kilka na minutę."
+      },
+      {
+        "term": "Wstrzymana",
+        "meaning": "Wysyłka się zatrzymała. Strona mówi, czy czeka na ciebie, czy wznowi się sama."
+      },
+      {
+        "term": "Nie wysłano",
+        "meaning": "Osoba z listy została pominięta, z powodem: odpisała STOP, brak zgody, brak numeru albo partia w ciągu ostatnich 24 godzin."
+      },
+      {
+        "term": "Niepotwierdzona",
+        "meaning": "Dostawca przyjął wiadomość, ale nigdy nie powiedział, czy dotarła. Nie jest wysyłana ponownie, więc nikt nie dostaje jej dwa razy."
+      },
+      {
+        "term": "Do sprawdzenia",
+        "meaning": "Przygotowana wiadomość czekająca na osobę w Skrzynce wychodzącej."
+      },
+      {
+        "term": "U agenta",
+        "meaning": "Wiadomość, którą odesłałeś z notatką, czekająca na przepisanie przez agenta."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Partia dociera najwyżej do 500 osób, a nikt nie dostaje więcej niż jednej partii w ciągu 24 godzin.",
+      "Wiadomości tekstowe marketingowe otrzymują linię rezygnacji, a e-maile marketingowe link do wypisania się, dodawane za ciebie.",
+      "Możesz konfigurować partie WhatsApp i uzyskiwać zatwierdzenie ich szablonów, ale partie WhatsApp nie są jeszcze dostarczane. Na razie używaj SMS-ów lub e-maili.",
+      "Skrzynka wychodząca działa dla kanałów SMS i e-mail. Osobisty asystent nie przygotowuje wiadomości do skrzynki wychodzącej; robi to agent na kanale."
+    ]
+  }
+}

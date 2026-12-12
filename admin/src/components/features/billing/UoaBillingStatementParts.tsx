@@ -10,10 +10,3 @@ export const FlatList = ({ children }: { children: ReactNode }) => (
 export const EmptyLine = ({ children }: { children: string }) => (
   <p className="text-sm text-[color:var(--tx2)]">{children}</p>
 )
-
-export const MetricTile = ({ label, value }: { label: string; value: string }) => (
-  <div className="rounded-md bg-[color:var(--overlay-weak)] p-3">
-    <div className="text-sm font-semibold text-[color:var(--tx)]">{value}</div>
-    <div className="text-xs text-[color:var(--tx2)]">{label}</div>
-  </div>
-)

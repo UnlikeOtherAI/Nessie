@@ -29,14 +29,9 @@
   "backToChannel": "Retour au canal",
   "editLayout": "Modifier la disposition",
   "done": "Terminé",
-  "saving": "Enregistrement…",
   "closeWorkspace": "Fermer l'espace de travail du tableau de bord",
   "revision": "Révision {{revision}} · {{status}}",
   "loadingDashboard": "Chargement du tableau de bord",
-  "conflict": "Ce tableau de bord a changé pendant que vous le modifiez. Votre brouillon de mise en page est toujours là.",
-  "saveError": "La mise en page du tableau de bord n'a pas pu être enregistrée. Votre brouillon de mise en page est toujours là.",
-  "reloadLayout": "Recharger la disposition actuelle",
-  "keepRetry": "Conserver et réessayer",
   "dashboardUnavailable": "Ce tableau de bord n'est pas disponible. Vérifiez votre accès ou revenez à la conversation et réessayez.",
   "sourceNotes": "Notes sur les sources",
   "staticImport": "importation statique",
@@ -205,5 +200,28 @@
       "debtDetail": "Votre compte présente un solde dû. Consultez la facturation pour rétablir le service.",
       "topUpDetail": "Le rechargement automatique nécessite votre attention avant de pouvoir continuer."
     }
-  }
+  },
+  "delete": {
+    "action": "Supprimer le tableau de bord",
+    "title": "Supprimer « {{title}} » ?",
+    "body": "Le tableau de bord, sa conversation partagée et ses mises à jour programmées seront définitivement supprimés.",
+    "failed": "Impossible de supprimer le tableau de bord. Réessayez.",
+    "cancel": "Annuler"
+  },
+  "designer": {
+    "title": "Concepteur de tableaux de bord",
+    "shared": "Partagé avec toutes les personnes ayant accès à ce tableau de bord",
+    "back": "Retour au tableau de bord",
+    "loading": "Chargement de la conversation…",
+    "error": "Impossible de charger la conversation du tableau de bord.",
+    "follow": "Suivre les modifications",
+    "scheduleLoading": "Chargement des mises à jour planifiées…",
+    "scheduleError": "Impossible de charger les mises à jour planifiées.",
+    "schedules": "Demandez dans cette conversation de planifier les mises à jour du tableau de bord, de consulter leurs consignes ou d’annuler vos tâches planifiées."
+  },
+  "total": "Total",
+  "other": "Autres",
+  "stat_trend": "Tendance sur la période",
+  "change_up": "En hausse de {{change}}",
+  "change_down": "En baisse de {{change}}"
 }

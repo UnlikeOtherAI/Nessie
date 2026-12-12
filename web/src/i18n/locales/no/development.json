@@ -1,0 +1,74 @@
+{
+  "intro": "Programvareteam mister hele dager i avstanden mellom en plan og fungerende kode: å gjøre planen om til saker, sette opp hver oppgave og vente på en kodeassistent som stoppet for to timer siden for å stille et spørsmål ingen så. I Nessie skriver en agent du kaller CTO sakene og utvikler dem på dine egne maskiner, og Dev viser hver sak under utvikling, med dem som venter på deg øverst.",
+  "plan": {
+    "title": "CTO-en gjør en plan om til saker",
+    "text": "Si til CTO-en hva du vil bygge, i samtalen eller prosjektkanalen. Den spør hva den må vite, og skriver deretter sakene på prosjekttavlen din – beskrivelser, sjekklister, etiketter og riktig kolonne – for at du skal lese dem før noe starter. Med tillatelsen til prosjektoperatør setter den også opp nye tavler, kolonner og arbeidsflyter for saker sammen med deg, med nøyaktig dine rettigheter og ikke mer."
+  },
+  "machines": {
+    "title": "Sakene går til dine egne maskiner",
+    "text": "Arbeidet starter når du sier det. Tildel en sak til CTO-en, eller flytt den inn i kolonnen arbeidsflyten plukker opp fra, og den starter en kodeøkt for saken på en av maskinene dine: bygge-Macen på kontoret, en Linux-boks, din egen bærbare. Økten kjører i T3 Code, appen med åpen kildekode som hver utvikler installerer og logger inn på selv, eller i Nessie Computer, og jobber i repositoriet ditt med maskinens verktøy og innlogginger. En sak kan ha flere økter, én som skriver koden og en annen som gjennomgår den, og CTO-en følger arbeidsflyten Project Manager skrev sammen med deg.",
+    "steps": [
+      "<strong>Planlegg.</strong> Du beskriver arbeidet; CTO-en skriver sakene.",
+      "<strong>Tildel.</strong> Du tildeler en sak, eller drar den inn i kolonnen for plukking.",
+      "<strong>Bygg.</strong> CTO-en starter en kodeøkt for saken på en maskin som kan ta den.",
+      "<strong>Svar.</strong> Når en økt trenger godkjenning eller har et spørsmål, svarer du i T3 Code, eller i Dev for en Nessie Computer-økt.",
+      "<strong>Gjennomgang.</strong> Saken flyttes til Gjennomgang, og du sjekker resultatet."
+    ]
+  },
+  "dev": {
+    "title": "Hver sak under utvikling, og dem som venter på deg",
+    "text": "Dev tar utgangspunkt i saken, ikke økten. Arbeid lister hver sak som utvikles med stadium, øktene som jobber med den, maskinen de kjører på og pull requesten, med sakene som venter på svaret ditt øverst. Hver sak sier hvorfor den er der den er: ingen ledig plass på maskinen, en mislykket økt, sjekker som feiler. Åpne en sak for å lese hva hver økt gjorde, trinn for trinn. En T3 Code-økt åpnes i T3 Code med én knapp, og der svarer du og styrer den, på datamaskin, nett eller telefon. Økter Nessie Computer kjører selv, besvares i Dev, med et varsel på datamaskinen eller telefonen når en venter på deg, blir ferdig eller feiler."
+  },
+  "computers": {
+    "title": "Maskinene dine, reglene dine",
+    "text": "Siden Maskiner i Dev viser hvor det er plass til arbeid nå: teammaskiner satt av til teamets arbeid, dine egne datamaskiner og datamaskiner delt med deg, hver med økter i bruk, belastning og årsaken til at den ikke tar arbeid. Nessie Computer, den lille appen som kobler en Mac, PC eller Linux-maskin til Nessie, kobler seg ut, så ingenting når inn i nettverket ditt.",
+    "items": [
+      "<strong>En hard grense på hver maskin.</strong> Du angir hvor mange kodeøkter en maskin kjører samtidig. En start utover det avvises, uansett hva en agent bestemmer, så en maskin kan ikke overbelastes.",
+      "<strong>Timer og utlån for personlige datamaskiner.</strong> Si når en maskin tar arbeid, for eksempel bare om natten og i helgene. En personlig datamaskin tar teamets saker bare mens eieren låner den ut, og eierens eget arbeid kommer alltid først.",
+      "<strong>Du velger hvor en sak kjører.</strong> Krev en plattform, eller velg én maskin på sakens side. Agenter starter arbeid bare på en maskin som kan ta det; er den valgte opptatt, venter saken på den.",
+      "<strong>Sett alt arbeid på pause.</strong> Én knapp stopper trinnene som kjører på en maskin, i en time, til neste morgen eller til noen gjenopptar det. Øktene og mappene deres beholdes, og maskinen sier hvem som satte den på pause og hvor lenge.",
+      "<strong>Du velger hva den får røre, og hvem.</strong> Mapper, programmer og nettsteder settes på selve datamaskinen. Du velger hvilke personer og agenter som får bruke den, og hvilke agenter som får sette alt arbeid på den på pause."
+    ]
+  },
+  "today": {
+    "title": "Hva som virker i dag, og hva som ikke gjør det ennå",
+    "now": "<strong>I dag:</strong> CTO-en som skriver og jobber med saker, arbeidsflyter for saker satt opp med Project Manager, Devs sider Arbeid, sak og Maskiner, kodeøkter gjennom T3 Code og Nessie Computer på Mac, Windows og Linux, øktgrenser, timer, utlån, valg av hvor en sak kjører og Sett alt arbeid på pause.",
+    "coming": "<strong>Ikke ennå:</strong> en maskin som får ledig plass, tar ikke selv neste ventende sak; CTO-en starter arbeidet neste gang den ser på saken. Nessie viser ikke bruk eller kostnader fra T3 Code. CTO-en er en agent du oppretter og beskriver selv; det finnes ingen ferdig en ennå."
+  },
+  "start": {
+    "title": "Kom i gang",
+    "text": "Installer Nessie Computer på maskinen arbeidet skal kjøre på, koble til T3 Code hvis utviklerne dine bruker den, opprett CTO-en din og sett opp tavlens arbeidsflyt. <guide>Utviklingsveiledningen</guide> går gjennom hvert trinn, <dev>Dev</dev> forklarer Arbeid, Maskiner og T3 Code, og <setup>Sett opp Nessie Computer</setup> dekker installasjonen.",
+    "cta": "Be om en invitasjon"
+  },
+  "figure": {
+    "alt": "Devs side Arbeid: en liste over saker med stadium, agenten og øktene som jobber med dem, maskinen og pull requesten. To saker øverst venter på deg.",
+    "caption": "Arbeid lister sakene som utvikles, med dem som venter på deg øverst."
+  },
+  "flow": {
+    "label": "Fra en plan til gjennomgått kode",
+    "you": "Du",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Du beskriver arbeidet."
+      },
+      {
+        "title": "Saker",
+        "text": "CTO-en skriver dem på tavlen."
+      },
+      {
+        "title": "Økt",
+        "text": "Claude Code eller Codex jobber på datamaskinen din."
+      },
+      {
+        "title": "Godkjenning",
+        "text": "Du svarer på spørsmålene dens i T3 Code eller Dev."
+      },
+      {
+        "title": "Gjennomgang",
+        "text": "Du sjekker resultatet."
+      }
+    ]
+  }
+}

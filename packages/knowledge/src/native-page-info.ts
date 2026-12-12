@@ -6,7 +6,8 @@ import type {
 } from '@nessie/schemas'
 
 import type { SpaceViewer } from './access.js'
-import { ancestorPathsFor, buildKnowledgeHome } from './native-latest-pages.js'
+import { pageAncestorPaths } from './page-shares.js'
+import { buildKnowledgeHome } from './native-latest-pages.js'
 import { indexingStatesFor } from './native-indexing-status.js'
 import { pageRowFactsFor } from './native-list-enrichment.js'
 import type {
@@ -365,7 +366,7 @@ export const getKnowledgePageInfo = async (
   const [sizes, indexing, ancestors, homeFacts, shareCount, facts] = await Promise.all([
     sizesFor(prisma, pageIds),
     indexingTripleFor(prisma, rows),
-    ancestorPathsFor(prisma, [input.page.id]),
+    pageAncestorPaths(prisma, { organizationId: input.organizationId, viewer: input.viewer, pageIds: [input.page.id] }),
     spaceHomeFacts(prisma, input.space),
     prisma.knowledgePageShare.count({ where: { pageId: input.page.id } }),
     pageRowFactsFor(prisma, [{ id: input.page.id, kind: input.page.kind }]),

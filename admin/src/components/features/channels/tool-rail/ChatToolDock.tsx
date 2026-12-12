@@ -10,32 +10,50 @@ import {
 } from '../../../../facades/browser-cloud/hooks'
 import { useViewport } from '../../../../hooks/useViewport'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
-import { AgentScreenPanel } from '../../browser-cloud/AgentScreenPanel'
+import { LazyAgentScreenPanel, preloadAgentScreenPanel } from '../../browser-cloud/LazyAgentScreenPanel'
 import { AgentConversationsPanel } from '../../agents/conversations/AgentConversationsPanel'
+import { ChatBrowserPip } from './ChatBrowserPip'
 import { ChatToolRail } from './ChatToolRail'
 import {
   anyConversationRunning,
   availableChatTools,
   chatToolAgentsToWatch,
+  chatToolColumnCrowded,
   chatToolDoorway,
   hasOtherRunningConversation,
   type ChatToolId,
 } from './chat-tools'
 
-type ChatToolDockProps = {
+export type ChatToolDockProps = {
+  allowCookieImport?: boolean
+  /** An owning drawer puts tool doorways in its header and tools fill it. */
+  embedded?: boolean
   /**
    * The agents whose tools this room offers (`resolveChatToolAgents`), in the
    * order they were bound.
    */
   agents: readonly AgentRecord[]
   hideConversations: boolean
-  /** Which of them the column is about; the rail's state is keyed on it. */
-  selectedAgent: AgentRecord
+  /**
+   * Which of them the column is about; the rail's state is keyed on it. Null
+   * only in the viewer's conversation with themselves (`selfBrowser`).
+   */
+  selectedAgent: AgentRecord | null
+  /**
+   * The viewer's own conversation with themselves: the rail carries the
+   * Browser alone, for the person's direct use with no agent involved.
+   */
+  selfBrowser?: boolean
   onSelectAgent: (agentId: string) => void
   /** The room the reader is standing in — where a new conversation is started. */
   activeChannelId: string | null
   /** The conversation on screen, so its own row is never the reason for a dot. */
   activeThreadId: string | null
+  /**
+   * A run is working in this conversation — when an agent is most likely to
+   * open a browser, so the miniature looks for one sooner.
+   */
+  agentWorking?: boolean
   onClose: () => void
   onToggle: (tool: ChatToolId) => void
   openTool: ChatToolId | null
@@ -44,6 +62,8 @@ type ChatToolDockProps = {
    * column.
    */
   otherPanelOpen: boolean
+  /** Where the conversation sets aside room for the browser's miniature. */
+  pipSlot?: HTMLElement | null
   /**
    * This tool is open because the URL says so, not because the rail was
    * pressed — the single-column doorway. A screen the reader navigated to is
@@ -86,6 +106,11 @@ const ConversationRunWatcher = ({
   return null
 }
 
+/** The Browser column is the one tool whose code is not already here. */
+const preloadChatToolColumn = (tool: ChatToolId) => {
+  if (tool === 'browser') preloadAgentScreenPanel()
+}
+
 /**
  * The tool rail and the column it opens, as two siblings of the conversation.
  *
@@ -97,8 +122,11 @@ const ConversationRunWatcher = ({
  * becomes a full screen with its own Back.
  */
 export const ChatToolDock = ({
+  allowCookieImport = true,
+  embedded = false,
   activeChannelId,
   activeThreadId,
+  agentWorking = false,
   agents,
   hideConversations,
   onClose,
@@ -106,53 +134,78 @@ export const ChatToolDock = ({
   onToggle,
   openTool,
   otherPanelOpen,
+  pipSlot = null,
   routed,
   selectedAgent,
+  selfBrowser = false,
   threadId,
 }: ChatToolDockProps) => {
   const { t } = useTranslation('channels')
-  const single = useNavigationLayout() === 'single'
+  const layout = useNavigationLayout()
+  const single = embedded || layout === 'single'
   const { atLeast } = useViewport()
   // This is the API's projection of the explicit browser_open grant, stated
   // once in the tool table: the Browser dock must use the same fact as the
   // Tools page — a missing grant is an unavailable capability, never a browser
   // read that failed. In a room with several agents there is no browser at
   // all, because there is no answer to "whose".
-  const tools = useMemo(() => availableChatTools(agents, hideConversations), [agents, hideConversations])
+  const tools = useMemo(
+    () => availableChatTools(agents, hideConversations, selfBrowser),
+    [agents, hideConversations, selfBrowser],
+  )
   const browserEnabled = tools.some((tool) => tool.id === 'browser')
   const conversationsEnabled = tools.some((tool) => tool.id === 'conversations')
-  // Two 400px panels plus the shell's own 389px of chrome leave a 1280px
-  // window 91px of conversation, and below `xl` they are not columns at all —
-  // each is a layer over the chat, so a second one means two scrims and a
-  // covered panel. Narrower than `2xl`, then, a thread and a tool cannot both
-  // stand: the rail says so and stays pressable the moment there is room. It
-  // does *not* close the tool, because a window resize is not a decision and
-  // must not erase what the reader chose.
-  const crowded = otherPanelOpen && !atLeast['2xl'] && !routed
-  const browserOpen = browserEnabled && openTool === 'browser' && !crowded
+  // A thread and a tool cannot both stand in a narrow window
+  // (`chatToolColumnCrowded`): the rail says so and stays pressable the moment
+  // there is room. It does *not* close the tool, because a window resize is
+  // not a decision and must not erase what the reader chose.
+  const crowded = chatToolColumnCrowded({ otherPanelOpen, roomForBoth: atLeast['2xl'], routed })
+  // Full screen covers everything, so it never needs the column's room: a
+  // request from the miniature (Take control, or opening it while the column
+  // is crowded out) and a full screen already open both hold the panel up.
+  const [fullscreenRequest, setFullscreenRequest] = useState<{ claim: boolean; sessionId: string } | null>(null)
+  const [panelFullscreen, setPanelFullscreen] = useState(false)
+  const browserOpen = browserEnabled && openTool === 'browser'
+    && (!crowded || panelFullscreen || fullscreenRequest !== null)
+  // Retired only once full screen is up, so a crowded column is never
+  // dropped in the moment between the request and the full screen.
+  useEffect(() => {
+    if (panelFullscreen) setFullscreenRequest(null)
+  }, [panelFullscreen])
+  const clearFullscreenRequest = useCallback(() => setFullscreenRequest(null), [])
   // Existing conversation links keep working after the DM doorway moves.
-  const conversationsOpen = (conversationsEnabled || routed) && openTool === 'conversations' && !crowded
+  const conversationsOpen = selectedAgent !== null
+    && (conversationsEnabled || routed) && openTool === 'conversations' && !crowded
 
   // Watching wants a fresh answer; a rail dot does not, and a layout with no
   // rail wants none at all. Both callers share one query key, so a
   // conversation with the column open polls once, quickly.
+  // While a run works here, the miniature has to appear when its browser
+  // does; at rest the rail's dot can afford to be a little behind.
   const sessions = useThreadBrowserSessions(threadId, {
     enabled: browserEnabled && (browserOpen || !single),
-    refetchInterval: browserOpen ? WATCHING_POLL_MS : RAIL_POLL_MS,
+    refetchInterval: browserOpen || agentWorking ? WATCHING_POLL_MS : RAIL_POLL_MS,
   })
   // This agent's session, not the newest in the thread: the panel is per
   // agent, and a room with several agents must not hand one agent's browser
   // to another's panel — or claim it for a person who resumed a different one.
+  // In the self-conversation it is the person's own, the one with no agent.
+  const ownerAgentId = selfBrowser ? null : selectedAgent?.id
   const liveSessionId =
-    sessions.data?.sessions.find((row) => row.agentId === selectedAgent.id)?.id ?? null
+    sessions.data?.sessions.find((row) => row.agentId === ownerAgentId)?.id ?? null
+  // A live browser is one press from its panel — the miniature's Open and Take
+  // control — so the panel's code is fetched as soon as there is one.
+  useEffect(() => {
+    if (liveSessionId !== null) preloadAgentScreenPanel()
+  }, [liveSessionId])
 
   // "Something is happening *elsewhere*", for every agent the rail names — a
   // room's second agent running a job is exactly what the dot is for. Past
   // `CHAT_TOOL_AGENT_WATCH_LIMIT` only the selected agent is polled: the dot is
   // a hint, and a dozen agents must not become a dozen requests per tick.
   const watched = useMemo(
-    () => conversationsEnabled ? chatToolAgentsToWatch(agents, selectedAgent.id) : [],
-    [agents, conversationsEnabled, selectedAgent.id],
+    () => conversationsEnabled && selectedAgent ? chatToolAgentsToWatch(agents, selectedAgent.id) : [],
+    [agents, conversationsEnabled, selectedAgent],
   )
   const [runningByAgentId, setRunningByAgentId] = useState<Record<string, boolean>>({})
   const reportRunning = useCallback((agentId: string, running: boolean) => {
@@ -181,7 +234,7 @@ export const ChatToolDock = ({
           refetchInterval={conversationsOpen ? WATCHING_POLL_MS : RAIL_POLL_MS}
         />
       ))}
-      {conversationsOpen ? (
+      {conversationsOpen && selectedAgent ? (
         <AgentConversationsPanel
           activeChannelId={activeChannelId}
           activeThreadId={activeThreadId}
@@ -192,11 +245,32 @@ export const ChatToolDock = ({
         />
       ) : null}
       {browserOpen ? (
-        <AgentScreenPanel
+        <LazyAgentScreenPanel
+          allowCookieImport={allowCookieImport}
+          embedded={embedded}
           agent={selectedAgent}
+          fullscreenRequest={fullscreenRequest}
           onClose={onClose}
+          onFullscreenChange={setPanelFullscreen}
+          onFullscreenRequestHandled={clearFullscreenRequest}
           sessionId={liveSessionId}
           threadId={threadId}
+        />
+      ) : null}
+      {browserEnabled && !single ? (
+        <ChatBrowserPip
+          agentName={selfBrowser ? null : selectedAgent?.name ?? null}
+          liveSessionId={liveSessionId}
+          onOpen={() => {
+            if (liveSessionId !== null && crowded) setFullscreenRequest({ claim: false, sessionId: liveSessionId })
+            if (openTool !== 'browser') onToggle('browser')
+          }}
+          onTakeControl={(sessionId) => {
+            setFullscreenRequest({ claim: true, sessionId })
+            if (openTool !== 'browser') onToggle('browser')
+          }}
+          panelOpen={browserOpen}
+          slot={pipSlot}
         />
       ) : null}
       {/*
@@ -208,6 +282,7 @@ export const ChatToolDock = ({
         <ChatToolRail
           blockedReason={crowded ? t('child.toolRail.crowdedReason') : null}
           liveTools={liveTools}
+          onPreload={preloadChatToolColumn}
           onToggle={onToggle}
           openTool={crowded ? null : openTool}
           tools={tools}

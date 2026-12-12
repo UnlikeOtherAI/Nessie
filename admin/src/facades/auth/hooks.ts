@@ -1,9 +1,8 @@
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-  type QueryClient,
-} from '@tanstack/react-query'
+import { createAuthSessionApi } from '@nessie/client-core'
+import { isAdminRole } from '@nessie/schemas'
+import { getBaseUrl } from '../../lib/api-client'
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { useCallback, useEffect } from 'react'
 import type { MeResponse, SessionSummary, UserPreferences } from '@nessie/schemas'
 import type { AuthProviderDescriptor } from '../../lib/api-client'
@@ -22,45 +21,20 @@ const bumpMyAvatarRevision = (queryClient: QueryClient): void => {
 
 export type { SessionSummary } from '@nessie/schemas'
 
-/**
- * The derivation itself, over a session that may not exist yet. A signed-out
- * session is not an owner — the `?? false` every call site carried.
- *
- * `roleIds` is dereferenced without a second `?.`, matching 25 of the 29
- * call sites this replaces. Four disagreed (`roleIds?.includes`), and that
- * chain was unreachable defence rather than a guard someone needs back: all
- * four render inside `AdminShellLayout`, whose `useAdminShell` reads
- * `me?.user.roleIds.includes('owner')` *unguarded* on the same object before
- * any of them mounts. A session that could reach them with no `roleIds` has
- * already crashed one level up. Nothing feeds a partial session either — the
- * provider persists only the bearer token and re-fetches `me` from
- * `/api/v1/identity/auth/me` on every mount, and the debug-session import deliberately
- * discards the pasted user and re-fetches too. The field is required by
- * `MeUserSchema` and set unconditionally by `buildMeResponse`.
- */
-export const isOwnerSession = (me: MeResponse | null): boolean =>
-  me?.user.roleIds.includes('owner') ?? false
-
-/** The same question, asked from a component or a hook. */
-export const useIsOwner = (): boolean => isOwnerSession(useAuthSession().me)
-
-/**
- * Organisation owner **or** admin — the pair (`ORGANIZATION_ADMIN_ROLES`) that
- * reaches a project or channel the person is not a member of. A render gate
- * only; the server re-resolves the role from the live membership row.
- */
+/** Render/query management gate. The API rechecks the live membership on each call. */
 export const isOrganizationAdminSession = (me: MeResponse | null): boolean =>
-  me?.user.roleIds.some((role) => role === 'owner' || role === 'admin') ?? false
+  me?.user.roleIds.some(isAdminRole) ?? false
 
 export const useIsOrganizationAdmin = (): boolean =>
   isOrganizationAdminSession(useAuthSession().me)
 
-export const useAuthProviders = () => {
-  const apiClient = useApiClient()
+/** A menu that only needs providers once opened passes `enabled: open`. */
+export const useAuthProviders = ({ enabled = true }: { enabled?: boolean } = {}) => {
 
   return useQuery<AuthProviderDescriptor[]>({
     queryKey: authKeys.providers,
-    queryFn: () => apiClient.get('/api/v1/identity/auth/providers'),
+    queryFn: () => createAuthSessionApi(getBaseUrl()).fetchProviders(),
+    enabled,
     staleTime: 60_000,
   })
 }
@@ -84,7 +58,7 @@ export const useSessionMe = () => {
 
   const query = useQuery<MeResponse>({
     queryKey: authKeys.me,
-    queryFn: () => apiClient.get<MeResponse>('/api/v1/identity/auth/me'),
+    queryFn: () => apiClient.get<MeResponse>('/api/auth/me'),
     enabled: Boolean(me),
     // The session provider has already read `/me` to get here, so seeding the
     // entry with it — fresh for one interval — keeps this from firing a second
@@ -98,7 +72,7 @@ export const useSessionMe = () => {
 
   const { data } = query
   useEffect(() => {
-    if (data) applyMeResponse(data)
+    if (data) void applyMeResponse(data)
   }, [applyMeResponse, data])
 
   return query
@@ -111,7 +85,7 @@ export const useUpdatePreferences = () => {
 
   return useMutation<MeResponse, Error, UserPreferences>({
     mutationFn: (preferences) =>
-      apiClient.patch<MeResponse>('/api/v1/identity/auth/me/preferences', preferences),
+      apiClient.patch<MeResponse>('/api/auth/me/preferences', preferences),
     // One write at a time, in the order they were asked for. Each answer is the
     // whole account and seeds `/me` when it lands, so two writes in flight can
     // land in the wrong order and leave the screen on the earlier choice while
@@ -123,11 +97,11 @@ export const useUpdatePreferences = () => {
     // republish the preference the person just changed. Cancelling it is what
     // the provider's bespoke request-version counter used to do by hand.
     onMutate: () => queryClient.cancelQueries({ queryKey: authKeys.me }),
-    onSuccess: (me) => {
+    onSuccess: async (me) => {
       // The echo is newer than anything the poll holds, so it seeds the entry
       // rather than waiting to be overwritten by the next interval.
       queryClient.setQueryData(authKeys.me, me)
-      applyMeResponse(me)
+      await applyMeResponse(me)
     },
   })
 }
@@ -178,6 +152,29 @@ export const useNavigationStyleSetting = () => {
   }
 }
 
+export type AgentSetupMode = NonNullable<UserPreferences['agentSetupMode']>
+
+/**
+ * Which agent setup the person last used, and the way to change it: Simple
+ * asks a few questions, Advanced shows every option. Absent reads as Simple.
+ *
+ * Shaped like {@link useNavigationStyleSetting}: `mode` answers at once while
+ * the write is in flight and rolls back by itself when it fails, and `setMode`
+ * writes only a change, so a tab strip can call it on every press.
+ */
+export const useAgentSetupModeSetting = () => {
+  const { me } = useAuthSession()
+  const { isPending, mutate, variables } = useUpdatePreferences()
+  const saved = me?.user.preferences?.agentSetupMode
+  const chosen: AgentSetupMode | undefined = isPending ? variables?.agentSetupMode ?? saved : saved
+
+  const setMode = useCallback((next: AgentSetupMode) => {
+    if (next !== (chosen ?? 'simple')) mutate({ agentSetupMode: next })
+  }, [chosen, mutate])
+
+  return { mode: chosen ?? 'simple', setMode }
+}
+
 // The signed-in user's active sessions (one per device/login), with the current
 // one flagged so the UI can label it and avoid surprising self-logout.
 export const useSessions = () => {
@@ -185,7 +182,7 @@ export const useSessions = () => {
 
   return useQuery<SessionSummary[]>({
     queryKey: authKeys.sessions,
-    queryFn: () => apiClient.get('/api/v1/identity/auth/sessions'),
+    queryFn: () => apiClient.get('/api/auth/sessions'),
   })
 }
 
@@ -195,7 +192,7 @@ export const useRevokeSession = () => {
 
   return useMutation({
     mutationFn: (sessionId: string) =>
-      apiClient.delete<{ revoked: number }>(`/api/v1/identity/auth/sessions/${sessionId}`),
+      apiClient.delete<{ revoked: number }>(`/api/auth/sessions/${sessionId}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: authKeys.sessions })
     },
@@ -206,7 +203,7 @@ export const useChangePassword = () => {
   const apiClient = useApiClient()
 
   return useMutation<{ ok: boolean }, Error, { currentPassword: string; newPassword: string }>({
-    mutationFn: (input) => apiClient.post('/api/v1/identity/auth/password', input),
+    mutationFn: (input) => apiClient.post('/api/auth/password', input),
   })
 }
 
@@ -219,10 +216,8 @@ export const useUpdateMyAvatar = () => {
 
   return useMutation<MeResponse, Error, string | null>({
     mutationFn: (avatarAttachmentId) =>
-      apiClient.patch<MeResponse>('/api/v1/identity/auth/me/avatar', { avatarAttachmentId }),
-    onSuccess: (me) => {
-      applyMeResponse(me)
-    },
+      apiClient.patch<MeResponse>('/api/auth/me/avatar', { avatarAttachmentId }),
+    onSuccess: (me) => applyMeResponse(me),
   })
 }
 
@@ -261,7 +256,10 @@ export const useRemoveMyUoaAvatar = () => {
   const queryClient = useQueryClient()
 
   return useMutation<{ ok: boolean }, Error, void>({
-    mutationFn: () => apiClient.delete<{ ok: boolean }>('/api/v1/identity/auth/me/avatar/uoa'),
+    mutationFn: () => apiClient.delete<{ ok: boolean }>('/api/auth/me/avatar/uoa'),
     onSuccess: () => bumpMyAvatarRevision(queryClient),
   })
 }
+
+export const isSuperAdminSession = (me: MeResponse | null): boolean => me?.user.superAdmin ?? false
+export const useIsSuperAdmin = (): boolean => isSuperAdminSession(useAuthSession().me)

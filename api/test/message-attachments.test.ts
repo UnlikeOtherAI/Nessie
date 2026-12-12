@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { CreateThreadMessageBodySchema } from '../src/sections/messaging/contracts/messaging.js'
+import { CreateThreadMessageBodySchema } from '../src/contracts/messaging.js'
 import { storeFile, withHarness } from './message-attachment-harness.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -128,7 +128,7 @@ runDatabaseTest('the uploader can delete their own unlinked attachment', async (
 
       const response = await app.inject({
         method: 'DELETE',
-        url: `/api/v1/knowledge/attachments/${attachment.id}`,
+        url: `/api/attachments/${attachment.id}`,
       })
 
       assert.equal(response.statusCode, 204)
@@ -157,7 +157,7 @@ runDatabaseTest('a linked attachment cannot be deleted', async () => {
 
       const response = await app.inject({
         method: 'DELETE',
-        url: `/api/v1/knowledge/attachments/${attachment.id}`,
+        url: `/api/attachments/${attachment.id}`,
       })
 
       assert.equal(response.statusCode, 404)
@@ -174,7 +174,7 @@ runDatabaseTest('another member cannot delete an attachment they did not upload'
 
       const response = await app.inject({
         method: 'DELETE',
-        url: `/api/v1/knowledge/attachments/${attachment.id}`,
+        url: `/api/attachments/${attachment.id}`,
       })
 
       assert.equal(response.statusCode, 404)

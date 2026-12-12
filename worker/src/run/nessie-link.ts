@@ -1,12 +1,9 @@
-import { buildNessieResourcePath } from '@nessie/schemas'
+import { formatNessieResourceLink } from './nessie-resource-link.js'
 import type { AgenticToolResult } from './tools.js'
 
 export const runNessieLink = (args: Record<string, unknown>): AgenticToolResult => {
   try {
-    if (typeof args.name !== 'string' || !args.name.trim()) throw new Error('name is required.')
-    const path = buildNessieResourcePath(args)
-    const label = args.name.replace(/[\\[\]]/g, '\\$&').replace(/[\r\n]/g, ' ')
-    return { inputSummary: String(args.kind), output: `[${label}](${path})`, success: true }
+    return { inputSummary: String(args.kind), output: formatNessieResourceLink(args), success: true }
   } catch (error) {
     return {
       inputSummary: String(args.kind ?? ''), success: false, correctable: true,

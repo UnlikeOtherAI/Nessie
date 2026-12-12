@@ -1,10 +1,16 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { captureActorAuthorityReference, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
+import { captureSavedActorAuthority } from './saved-actor-authority.js'
+import { channelInTeamWhere, resolveChannelOwningTeamId } from '@nessie/db'
 import {
+  disclosureLineageScopes,
   resolveGrantedDisclosureScopeKeys,
   resolveDisclosureViewer,
 } from './disclosure-access.js'
-import { viewerSatisfiesBasis, type DisclosureViewer } from './disclosure-predicate.js'
+import { requiresDirectKnowledgeAccess, viewerSatisfiesBasis, type DisclosureViewer } from './disclosure-predicate.js'
+
+const grantOrigin = (actor?: AuthorizedActionContext) => actor
+  ? captureActorAuthorityReference(actor) as unknown as Prisma.InputJsonValue : Prisma.JsonNull
 
 /**
  * Grants lift a restriction. Two kinds, both evaluated at read time:
@@ -41,18 +47,29 @@ export const canGrantDisclosure = async (
   input: {
     basis: readonly { scopeType: string; scopeId: string }[]
     organizationId: string
+    /** The granter's selected team; their reach is judged inside it. */
+    teamId: string | null
     uoaIdentity?: UoaSessionIdentity
+    sourceActor?: AuthorizedActionContext
     userId: string
   },
 ): Promise<boolean> => {
-  if (input.basis.length === 0) {
+  if (input.sourceActor && (input.sourceActor.actor.actorType !== 'user'
+    || input.sourceActor.actionContext.agentId || input.sourceActor.actionContext.agentCredentialId)) return false
+  if (input.basis.length === 0 || input.basis.some(requiresDirectKnowledgeAccess)) {
     return false
   }
+  const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
+    select: { externalOrgId: true } })
+  const current = input.sourceActor && input.teamId ? await captureSavedActorAuthority(prisma,
+    { organizationId: input.organizationId, teamId: input.teamId, userId: input.userId }, input.sourceActor) : null
+  if (organization?.externalOrgId && current?.decision.status !== 'allowed') return false
   const viewer: DisclosureViewer = await resolveDisclosureViewer(
     prisma,
     input.organizationId,
     input.userId,
-    { uoaIdentity: input.uoaIdentity },
+    { teamId: input.teamId, uoaIdentity: input.uoaIdentity, requiredScopes: input.basis,
+      ...(current?.decision.status === 'allowed' ? { liveEntitlements: current.decision.entitlements } : {}) },
   )
   return viewerSatisfiesBasis(input.basis, viewer)
 }
@@ -73,7 +90,7 @@ export type GrantDuration = (typeof ALLOWED_GRANT_DURATIONS)[number]
 export const allowedDurationsForBasis = (
   basis: readonly { scopeType: string }[],
 ): GrantDuration[] =>
-  basis.some((scope) => scope.scopeType === 'user')
+  basis.some((scope) => scope.scopeType === 'user' || requiresDirectKnowledgeAccess(scope))
     ? []
     : [...ALLOWED_GRANT_DURATIONS]
 
@@ -124,14 +141,16 @@ type GrantableMessage = {
 }
 
 /**
- * Loads the message a grant would be about, and checks the two things every
- * grant needs regardless of kind: the granter is in the room the message was
- * posted in, the message is actually restricted, and the granter currently
- * satisfies its full basis themselves.
+ * Loads the message a grant would be about, and checks what every grant needs
+ * regardless of kind: the granter is in the room the message was posted in,
+ * the message is actually restricted, and the granter currently satisfies its
+ * full basis themselves and can read every private conversation it was built
+ * from, whoever wrote there (the read rule in `disclosure-access.ts`).
  */
 const loadGrantableMessage = async (
   prisma: DisclosureGrantPrisma,
-  input: { organizationId: string; uoaIdentity?: UoaSessionIdentity; userId: string; messageId: string },
+  input: { organizationId: string; uoaIdentity?: UoaSessionIdentity; sourceActor?: AuthorizedActionContext;
+    userId: string; messageId: string },
 ): Promise<GrantableMessage> => {
   // Organisation scope alone is not enough to be *in the room*. Satisfying a
   // message's basis (a team scope, say) does not imply membership of the
@@ -172,9 +191,13 @@ const loadGrantableMessage = async (
   }
 
   const entitled = await canGrantDisclosure(prisma, {
-    basis: message.basisScopes,
+    basis: [...message.basisScopes, ...disclosureLineageScopes(message.disclosureSources)],
     organizationId: input.organizationId,
-    uoaIdentity: input.uoaIdentity,
+    teamId: await resolveChannelOwningTeamId(prisma, {
+      channelId: message.thread.channelId,
+      organizationId: input.organizationId,
+    }),
+    uoaIdentity: input.uoaIdentity, sourceActor: input.sourceActor,
     userId: input.userId,
   })
   if (!entitled) {
@@ -187,16 +210,51 @@ const loadGrantableMessage = async (
   return message
 }
 
+type ShareableMessage = {
+  basisScopes: readonly { scopeType: string; scopeId: string }[]
+  disclosureSources: readonly { sourceChannelId: string }[]
+}
+
 /**
- * Reaching a private conversation is not authority to export it. The person
- * whose words made it into the reply must grant that exact disclosure. A reply
- * with several authors therefore needs a separate consent path; one author
- * cannot turn a card intended for another author's material into a blanket
- * release. Old restricted rows have no lineage, so their manual share fails
- * closed instead of treating a missing author as a permit.
+ * Every private channel a message carries is recorded as a source, so the
+ * read rule knows which conversations a granter must read. Old restricted
+ * rows have no lineage, so their manual share fails closed rather than lift a
+ * conversation nobody can name.
  */
-const assertOriginalPrivateConversationAuthor = (
-  message: GrantableMessage,
+const disclosureSourcesRecorded = (message: ShareableMessage): boolean => {
+  const sourceChannels = new Set(message.disclosureSources.map((source) => source.sourceChannelId))
+  return message.basisScopes.every((scope) => scope.scopeType !== 'channel' || sourceChannels.has(scope.scopeId))
+}
+
+const assertDisclosureSourcesRecorded = (message: ShareableMessage): void => {
+  if (!disclosureSourcesRecorded(message)) {
+    throw new DisclosureGrantError(
+      'DISCLOSURE_SOURCE_UNRECORDED',
+      'This reply cannot be shared because the conversation it came from is not recorded.',
+      409,
+    )
+  }
+}
+
+/**
+ * Whether a person who reads a restricted message on their own entitlement
+ * may share it, as `grantMessageDisclosure` decides: its sources are recorded
+ * and they can read every private conversation it was built from, whoever
+ * wrote there (docs/standards/disclosure-boundaries/requester-authority.md).
+ */
+export const viewerMayShareDisclosure = (message: ShareableMessage, viewer: DisclosureViewer): boolean =>
+  !message.basisScopes.some(requiresDirectKnowledgeAccess) && disclosureSourcesRecorded(message)
+  && viewerSatisfiesBasis(disclosureLineageScopes(message.disclosureSources), viewer)
+
+/**
+ * A published document body's share with its project
+ * (`project-body-disclosure.ts`, docs/standards/document-body-sharing.md)
+ * still needs the one recorded author of any private conversation behind it.
+ * A reply's share does not: its granter needs only to read that conversation
+ * (`viewerMayShareDisclosure`).
+ */
+export const assertDisclosureOriginalAuthor = (
+  message: Pick<GrantableMessage, 'basisScopes' | 'disclosureSources'>,
   userId: string,
 ): void => {
   if (message.disclosureSources.some((source) => !source.sourceAuthorUserId)) {
@@ -232,10 +290,13 @@ export type GrantMessageDisclosureInput = {
   expectedContent: string
   organizationId: string
   uoaIdentity?: UoaSessionIdentity
+  sourceActor?: AuthorizedActionContext
   userId: string
   messageId: string
   audienceKind?: 'user' | 'channel'
   audienceId?: string
+  /** Server-owned canonical audience receipt, consumed inside the share transaction. */
+  audienceMember?: (tx: Prisma.TransactionClient, userId: string) => Promise<boolean>
   duration?: GrantDuration
 }
 
@@ -268,7 +329,7 @@ export const grantMessageDisclosure = async (
         409,
       )
     }
-    assertOriginalPrivateConversationAuthor(message, input.userId)
+    assertDisclosureSourcesRecorded(message)
 
     // A shared reply stays shared with the room it was shared into: the room
     // reads what was posted, as it would a person's own post. It still ends
@@ -279,13 +340,19 @@ export const grantMessageDisclosure = async (
     const audienceKind = input.audienceKind ?? 'channel'
     const expiresAt = expiryForDuration(duration, new Date())
     const audienceId = input.audienceId ?? message.thread.channelId
+    const audienceTeamId = await resolveChannelOwningTeamId(tx, {
+      channelId: message.thread.channelId, organizationId: input.organizationId,
+    })
 
     // The audience was accepted as any uuid. A share is only as bounded as the
     // audience it names, so an unchecked one lets a granter widen a
     // restriction to a room they are not in, or to a stranger. Both are
     // resolved against the granter's own reach, never merely the organisation.
+    const audienceOrganization = audienceKind === 'user' ? await tx.organization.findUnique({
+      where: { id: input.organizationId }, select: { externalOrgId: true } }) : null
     const audienceExists = audienceKind === 'user'
-      ? await tx.organizationMember.findFirst({
+      ? audienceOrganization?.externalOrgId ? await input.audienceMember?.(tx, audienceId)
+      : await tx.organizationMember.findFirst({
         where: {
           deactivatedAt: null,
           organizationId: input.organizationId,
@@ -297,6 +364,7 @@ export const grantMessageDisclosure = async (
         where: {
           id: audienceId,
           organizationId: input.organizationId,
+          ...channelInTeamWhere(audienceTeamId ?? ''),
           OR: [
             { visibility: 'public' },
             { members: { some: { userId: input.userId } } },
@@ -327,15 +395,17 @@ export const grantMessageDisclosure = async (
         audienceKind,
         // A one-off share expires like a standing rule does.
         ...(expiresAt ? { expiresAt } : {}),
+        grantActorContext: grantOrigin(input.sourceActor),
         grantedByUserId: input.userId,
         messageId: message.id,
         organizationId: input.organizationId,
       },
       update: {
         ...(expiresAt ? { expiresAt } : { expiresAt: null }),
-        // Re-approval replaces a legacy reader-approved grant with the current
-        // original author's authority, which the read predicate verifies.
+        // Re-approval records the current granter's authority, which the read
+        // predicate verifies on every read.
         grantedByUserId: input.userId,
+        grantActorContext: grantOrigin(input.sourceActor),
         revokedAt: null,
       },
       select: { id: true },
@@ -347,6 +417,7 @@ export const grantMessageDisclosure = async (
 export type GrantScopeDisclosureInput = {
   organizationId: string
   uoaIdentity?: UoaSessionIdentity
+  sourceActor?: AuthorizedActionContext
   userId: string
   messageId: string
   duration?: GrantDuration
@@ -362,9 +433,12 @@ export type GrantScopeDisclosureInput = {
 export const grantScopeDisclosure = async (
   prisma: PrismaClient,
   input: GrantScopeDisclosureInput,
-): Promise<{ ids: string[] }> => {
-  const message = await loadGrantableMessage(prisma, input)
-  assertOriginalPrivateConversationAuthor(message, input.userId)
+): Promise<{ ids: string[] }> => prisma.$transaction(async tx => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(
+    hashtextextended(${`disclosure-message:${input.messageId}`}::text, 0)
+  )`
+  const message = await loadGrantableMessage(tx, input)
+  assertDisclosureSourcesRecorded(message)
 
   if (message.disclosureSources.length > 0) {
     throw new DisclosureGrantError(
@@ -395,9 +469,8 @@ export const grantScopeDisclosure = async (
 
   const expiresAt = expiryForDuration(duration, new Date())
   const agentId = message.agentId
-  const created = await prisma.$transaction(
-    message.basisScopes.map((scope) =>
-      prisma.scopeDisclosureGrant.upsert({
+  const created = await Promise.all(message.basisScopes.map((scope) =>
+      tx.scopeDisclosureGrant.upsert({
         where: {
           sourceScopeType_sourceScopeId_destinationChannelId_agentId: {
             sourceScopeType: scope.scopeType,
@@ -410,6 +483,7 @@ export const grantScopeDisclosure = async (
           agentId,
           destinationChannelId: message.thread.channelId,
           ...(expiresAt ? { expiresAt } : {}),
+          grantActorContext: grantOrigin(input.sourceActor),
           grantedByUserId: input.userId,
           organizationId: input.organizationId,
           sourceScopeId: scope.scopeId,
@@ -417,10 +491,11 @@ export const grantScopeDisclosure = async (
         },
         update: {
           ...(expiresAt ? { expiresAt } : { expiresAt: null }),
+          grantedByUserId: input.userId,
+          grantActorContext: grantOrigin(input.sourceActor),
           revokedAt: null,
         },
         select: { id: true },
-      })),
-  )
+      })))
   return { ids: created.map((row: { id: string }) => row.id) }
-}
+})

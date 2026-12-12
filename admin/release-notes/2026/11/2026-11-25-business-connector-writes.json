@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Approve changes in Odoo, Google Analytics and Stripe",
+  "changes": [
+    "Create, update or delete Odoo records. Run GA4 reports and manage properties, data streams, key events and custom definitions.",
+    "Connect Stripe with a restricted key to read live data, manage sandbox billing records and issue sandbox refunds. Existing Stripe accounts can reconnect from their app page. Each write needs your approval and permission from the connected service."
+  ]
+}

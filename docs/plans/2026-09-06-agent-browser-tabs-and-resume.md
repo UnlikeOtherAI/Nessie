@@ -23,11 +23,16 @@ now stale; the invariants that did not change are still stated there.
   open a second column and never closes the other panel.
 - **The panel exists without a session.** Idle it shows where the browser
   left off: `agent_browser_tabs` (position, URL, title, a JPEG in the row,
-  `captured_at`), rewritten as a set after `browser_open`, after every
-  `browser_act` (scheduled, single-flight per session), at `browser_close`,
-  on the run's terminal transition, and when a resumed session is handed back
-  or released. The window is always there — a drawn browser when there is no
-  picture — and tapping it is the resume.
+  `captured_at`), keyed by owner agent and session since 2026-10-02 so no
+  agent sees tabs another left in a team session, rewritten as a set after
+  `browser_open`, after every `browser_act` (scheduled, single-flight per
+  session), at `browser_close`, on the run's terminal transition, when a
+  resumed session is handed back, and before every other stop Nessie makes
+  (the release path captures any session that did not capture over its own
+  socket, the idle reaper included). The window is always there under a play
+  button — the agent's last screenshot, the committed start-page picture for
+  a browser that has never run while the start page is the default Google
+  page, otherwise a plain surface — and pressing it is the resume.
 - **The worker no longer owns every CDP connection.** A run's session is
   captured over the pool's socket (a second automation connection can end the
   session). A *resumed* session has no worker: the API dials it to restore

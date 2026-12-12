@@ -10,8 +10,8 @@ import {
   buildCompactionMessages,
   compactCallTranscript,
   COMPACTION_MAX_CHARS,
-} from '../src/sections/messaging/services/voice/voice-compaction.js'
-import { writeVoiceCallRecord } from '../src/sections/messaging/services/voice/voice-transcript.js'
+} from '../src/services/voice/voice-compaction.js'
+import { writeVoiceCallRecord } from '../src/services/voice/voice-transcript.js'
 
 const actorContext: AuthorizedActionContext = {
   actionContext: { requestId: 'request-voice-1' },
@@ -97,6 +97,8 @@ const writeRecord = async (modelClient: ModelClient | null) => {
   const failures: unknown[] = []
   const result = await writeVoiceCallRecord(prisma, {
     actorContext,
+    authorizeWrite: async () => {},
+    agentKind: 'personal_assistant',
     agentName: 'Ada',
     durationMs: 12_000,
     fileService: fakeFileService(),

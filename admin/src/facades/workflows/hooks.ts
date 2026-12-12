@@ -1,4 +1,5 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { MAX_PAGE_LIMIT } from '@nessie/schemas'
 import type {
   AgentTriggerRecord,
@@ -114,21 +115,40 @@ export const useWorkflowInstallations = (enabled = true, channelId?: string) => 
     queryFn: () =>
       apiClient.get(
         channelId
-          ? `/api/v1/workflows/installations?channelId=${encodeURIComponent(channelId)}`
+          ? `/api/v1/workflows/workflow-installations?channelId=${encodeURIComponent(channelId)}`
             + `&limit=${MAX_PAGE_LIMIT}`
-          : `/api/v1/workflows/installations?limit=${MAX_PAGE_LIMIT}`,
+          : `/api/v1/workflows/workflow-installations?limit=${MAX_PAGE_LIMIT}`,
       ),
     enabled,
   })
 }
 
+/** Resolve a linked installation independently of the page the reader last visited. */
+export const useWorkflowInstallation = (id: string | undefined, enabled: boolean) => {
+  const api = useApiClient()
+  return useQuery({
+    queryKey: workflowKeys.installation(id),
+    enabled: Boolean(id) && enabled,
+    queryFn: async () => {
+      if (!id) return null
+      const rows = await api.get<WorkflowInstallationRecord[]>(
+        `/api/v1/workflows/workflow-installations?installationId=${encodeURIComponent(id)}`,
+      )
+      return rows.find((row) => row.id === id) ?? null
+    },
+  })
+}
+
 // W29: cross-installation "what failed" feed for the triage surface.
-export const useFailedWorkflowRuns = (enabled = true) => {
+export const useFailedWorkflowRunCount = (enabled = true) => {
   const apiClient = useApiClient()
 
-  return useQuery<WorkflowRunRecord[]>({
-    queryKey: workflowKeys.failedRuns,
-    queryFn: () => apiClient.get('/api/v1/workflows/runs?status=failed'),
+  return useQuery({
+    queryKey: workflowKeys.failedRunCount,
+    queryFn: async () => {
+      const page = await apiClient.getPage<WorkflowRunRecord[]>('/api/v1/workflows/workflow-runs?status=failed&countOnly=true')
+      return page.meta?.total ?? page.data.length
+    },
     enabled,
   })
 }
@@ -144,7 +164,7 @@ export const useUpdateWorkflowInstallation = () => {
     }) => {
       const { installationId, ...body } = input
       return apiClient.patch<WorkflowInstallationRecord>(
-        `/api/v1/workflows/installations/${installationId}`,
+        `/api/v1/workflows/workflow-installations/${installationId}`,
         body,
       )
     },
@@ -190,7 +210,7 @@ export const useWorkflowInstallationRuns = (
     placeholderData: keepPreviousData,
     queryKey: workflowKeys.installationRuns(installationId),
     queryFn: () =>
-      apiClient.get(`/api/v1/workflows/installations/${installationId}/runs`),
+      apiClient.get(`/api/v1/workflows/workflow-installations/${installationId}/runs`),
     enabled: enabled && Boolean(installationId),
   })
 }
@@ -257,7 +277,7 @@ export const useWorkflowInstallationTriggers = (
     placeholderData: keepPreviousData,
     queryKey: workflowKeys.installationTriggers(installationId),
     queryFn: () =>
-      apiClient.get(`/api/v1/workflows/installations/${installationId}/triggers`),
+      apiClient.get(`/api/v1/workflows/workflow-installations/${installationId}/triggers`),
     enabled: enabled && Boolean(installationId),
   })
 }
@@ -272,7 +292,7 @@ export const useWorkflowRun = (
   return useQuery<WorkflowRunDetail>({
     placeholderData: keepPreviousData,
     queryKey: workflowKeys.run(workflowRunId),
-    queryFn: () => apiClient.get(`/api/v1/workflows/runs/${workflowRunId}`),
+    queryFn: () => apiClient.get(`/api/v1/workflows/workflow-runs/${workflowRunId}`),
     enabled: enabled && Boolean(workflowRunId),
     refetchInterval: pollWhileActive
       ? (query) => {
@@ -293,7 +313,7 @@ export const useStartWorkflowRun = () => {
       input?: Record<string, unknown>
     }) =>
       apiClient.post<WorkflowRunRecord>(
-        `/api/v1/workflows/installations/${input.installationId}/run`,
+        `/api/v1/workflows/workflow-installations/${input.installationId}/run`,
         { input: input.input },
       ),
     onSuccess: (_data, variables) => {
@@ -311,7 +331,7 @@ export const useCancelWorkflowRun = () => {
   return useMutation({
     mutationFn: (input: { workflowRunId: string; reason?: string }) =>
       apiClient.post<WorkflowRunRecord>(
-        `/api/v1/workflows/runs/${input.workflowRunId}/cancel`,
+        `/api/v1/workflows/workflow-runs/${input.workflowRunId}/cancel`,
         { reason: input.reason },
       ),
     onSuccess: (_data, variables) => {
@@ -330,7 +350,7 @@ export const useRetryWorkflowRun = () => {
   return useMutation({
     mutationFn: (input: { workflowRunId: string; reason?: string }) =>
       apiClient.post<WorkflowRunRecord>(
-        `/api/v1/workflows/runs/${input.workflowRunId}/retry`,
+        `/api/v1/workflows/workflow-runs/${input.workflowRunId}/retry`,
         { reason: input.reason },
       ),
     onSuccess: (_data, variables) => {
@@ -355,7 +375,7 @@ export const useSkipWorkflowStepRun = () => {
   return useMutation({
     mutationFn: (input: StepActionInput) =>
       apiClient.post(
-        `/api/v1/workflows/step-runs/${input.workflowStepRunId}/skip`,
+        `/api/v1/workflows/workflow-step-runs/${input.workflowStepRunId}/skip`,
         { reason: input.reason },
       ),
     onSuccess: (_data, variables) => {
@@ -373,7 +393,7 @@ export const useBlockWorkflowStepRun = () => {
   return useMutation({
     mutationFn: (input: StepActionInput) =>
       apiClient.post(
-        `/api/v1/workflows/step-runs/${input.workflowStepRunId}/block`,
+        `/api/v1/workflows/workflow-step-runs/${input.workflowStepRunId}/block`,
         { reason: input.reason },
       ),
     onSuccess: (_data, variables) => {
@@ -391,7 +411,7 @@ export const useUnblockWorkflowStepRun = () => {
   return useMutation({
     mutationFn: (input: StepActionInput) =>
       apiClient.post(
-        `/api/v1/workflows/step-runs/${input.workflowStepRunId}/unblock`,
+        `/api/v1/workflows/workflow-step-runs/${input.workflowStepRunId}/unblock`,
         { reason: input.reason },
       ),
     onSuccess: (_data, variables) => {

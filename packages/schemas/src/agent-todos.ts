@@ -8,8 +8,9 @@ import {
   TaskIdSchema,
   ThreadIdSchema,
   UserIdSchema,
-} from './ids.js'
-import { TimestampSchema } from './schema-primitives.js'
+} from '@nessie/executor-protocol/ids'
+import { PaginationMetaSchema } from '@nessie/executor-protocol/api'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 // Schema-shape bounds live here so every writer and reader shares one contract.
 export const AGENT_TODO_MAX_STEPS = 50
@@ -156,6 +157,7 @@ export const AgentTodoTemplateRecordSchema = z.object({
   id: z.string().uuid(),
   organizationId: OrganizationIdSchema,
   agentId: AgentIdSchema,
+  visibility: z.enum(['private', 'team']).default('team'),
   name: z.string().max(AGENT_TODO_TEMPLATE_NAME_MAX),
   description: z.string().max(AGENT_TODO_TEMPLATE_DESCRIPTION_MAX).nullable(),
   steps: AgentTodoTemplateStepsSchema,
@@ -169,6 +171,34 @@ export const AgentTodoTemplateRecordSchema = z.object({
 })
 export type AgentTodoTemplateRecord = z.infer<typeof AgentTodoTemplateRecordSchema>
 
+export const AGENT_TODO_STEP_PROGRESS_MAX = 1_000_000
+export const AGENT_TODO_STEP_PROGRESS_UNIT_MAX = 24
+
+/**
+ * How far a step has got, as counts. A count is a structural fact about the
+ * work — "37 of 61, 3 failed" — where a note is prose about it.
+ */
+export const AgentTodoStepProgressSchema = z.object({
+  done: z.number().int().min(0).max(AGENT_TODO_STEP_PROGRESS_MAX),
+  total: z.number().int().min(0).max(AGENT_TODO_STEP_PROGRESS_MAX).optional(),
+  failed: z.number().int().min(0).max(AGENT_TODO_STEP_PROGRESS_MAX).optional(),
+  /** What is counted, in the person's language: "found", "invoices". */
+  unit: z.string().trim().min(1).max(AGENT_TODO_STEP_PROGRESS_UNIT_MAX).optional(),
+}).strict()
+export type AgentTodoStepProgress = z.infer<typeof AgentTodoStepProgressSchema>
+
+/** Omission preserves measured counts; null explicitly clears them. */
+export const AgentTodoStepProgressUpdateSchema = AgentTodoStepProgressSchema
+  .nullable().optional().superRefine((progress, issue) => {
+    if (!progress || progress.total === undefined) return
+    if (progress.done > progress.total || (progress.failed ?? 0) > progress.total) {
+      issue.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `progress counts more than its total: done and failed must each be at most ${progress.total}.`,
+      })
+    }
+  })
+
 export const AgentTodoStepRecordSchema = z.object({
   id: z.string().uuid(),
   todoId: z.string().uuid(),
@@ -178,6 +208,8 @@ export const AgentTodoStepRecordSchema = z.object({
   instructions: z.string().max(AGENT_TODO_STEP_INSTRUCTIONS_MAX),
   status: AgentTodoStepStatusSchema,
   note: z.string().max(AGENT_TODO_STEP_NOTE_MAX).nullable(),
+  /** Absent from a server that predates counted steps. */
+  progress: AgentTodoStepProgressSchema.nullable().optional(),
   updatedByActorType: AgentTodoActorTypeSchema.nullable(),
   updatedByActorId: z.string().uuid().nullable(),
   completedAt: TimestampSchema.nullable(),
@@ -188,6 +220,7 @@ export const AgentTodoRecordSchema = z.object({
   id: z.string().uuid(),
   organizationId: OrganizationIdSchema,
   agentId: AgentIdSchema,
+  visibility: z.enum(['private', 'team']).default('team'),
   templateId: z.string().uuid().nullable(),
   templateVersion: z.number().int().positive().nullable(),
   title: z.string(),
@@ -202,6 +235,23 @@ export const AgentTodoRecordSchema = z.object({
   steps: z.array(AgentTodoStepRecordSchema),
 })
 export type AgentTodoRecord = z.infer<typeof AgentTodoRecordSchema>
+
+/** A single row in the agent's combined to-do and template catalogue. */
+export const AgentTodoListItemSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('todo'), todo: AgentTodoRecordSchema }),
+  z.object({ kind: z.literal('template'), template: AgentTodoTemplateRecordSchema }),
+])
+export type AgentTodoListItem = z.infer<typeof AgentTodoListItemSchema>
+
+export const AgentTodoListPaginationMetaSchema = PaginationMetaSchema.extend({
+  total: z.number().int().nonnegative(),
+})
+export type AgentTodoListPaginationMeta = z.infer<typeof AgentTodoListPaginationMetaSchema>
+
+export const AgentTodoListResponseSchema = z.object({
+  data: AgentTodoListItemSchema.array(),
+  meta: AgentTodoListPaginationMetaSchema,
+})
 
 /**
  * Server-authored provenance on the hidden kickoff message for a Run now
@@ -232,3 +282,9 @@ export const AgentTodoRunResultSchema = z.object({
   threadId: ThreadIdSchema,
 })
 export type AgentTodoRunResult = z.infer<typeof AgentTodoRunResultSchema>
+
+/** Built-in definitions share configuration, never personal working state. */
+export const hasPersonalAgentTodoScope = (agent: {
+  agentKind?: string | null
+  systemSlug?: string | null
+}): boolean => agent.agentKind === 'personal_assistant' || agent.systemSlug != null

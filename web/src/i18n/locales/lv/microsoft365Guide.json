@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Pievienojiet savu Microsoft 365 kontu, un aģenti, ar kuriem runājat, varēs jūsu vārdā strādāt ar Outlook, Teams, OneDrive, SharePoint un Excel: lasīt jūsu kalendāru un atrast brīvu laiku, lasīt jūsu tērzēšanas un kanālus, atrast un lasīt failus un lasīt darbgrāmatas. Kad aģents vēlas izveidot notikumu, nosūtīt ziņojumu vai mainīt darbgrāmatu, Nessie vispirms jautā jums."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: pierakstieties un izvēlieties, ko aģenti drīkst. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint un Microsoft Excel sadaļā <strong>Apps</strong> atver to pašu lapu.",
+      "Jūsu konta lapa — no saraksta tajā lapā vai no <strong>Jūsu iestatījumi</strong> → <strong>Savienotie konti</strong>: tās <strong>Atļaujas</strong>.",
+      "Sarunā: kad aģentam vajag atļauju, kuru neesat piešķīris, tas publicē karti ar pogu uz Microsoft 365 lapu."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Jūsu Nessie jābūt iestatītai pierakstīšanās ar Microsoft. Ja lapā rakstīts, ka Microsoft nav iestatīts, jautājiet administratoram.",
+      "Teams, SharePoint un Excel vajag darba vai mācību iestādes kontu. Personiskais Microsoft konts var izmantot Outlook un OneDrive.",
+      "Lai lasītu Teams kanālu ziņojumus, jūsu Microsoft 365 administratoram jāapstiprina Nessie jūsu organizācijai. Dažas organizācijas pieprasa šo apstiprinājumu katrai atļaujai."
+    ]
+  },
+  "connect": {
+    "title": "Pievienojiet savu kontu",
+    "steps": [
+      "Atveriet <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Ieslēdziet vajadzīgās atļaujas. Tās, kas atzīmētas ar <strong>Nepieciešams administratora apstiprinājums</strong>, sākumā ir izslēgtas.",
+      "Izvēlieties <strong>Piešķirt atlasītās atļaujas</strong> vai <strong>Piešķirt visu, ko varat piešķirt paši</strong>.",
+      "Pierakstieties Microsoft un piekrītiet. Jūs atgriežaties Nessie, un jūsu konts parādās sadaļā <strong>Konti</strong>."
+    ],
+    "after": [
+      "Lai vēlāk mainītu piekļuvi, atveriet konta <strong>Permissions</strong>. Izvēlieties <strong>Grant</strong>, lai pieprasītu atļauju no Microsoft, vai <strong>Block</strong>, lai to izslēgtu Nessie."
+    ]
+  },
+  "products": {
+    "title": "Ko aģenti var katrā lietotnē",
+    "items": [
+      "<strong>Outlook Calendar</strong>: rādīt un lasīt jūsu notikumus, redzēt, kad esat aizņemti, izveidot, mainīt un atcelt notikumus un atbildēt uz ielūgumiem.",
+      "<strong>Microsoft Teams</strong>: rādīt jūsu tērzēšanas, komandas un kanālus, lasīt to jaunākos ziņojumus un nosūtīt ziņojumu tērzēšanā vai kanālā. Jūsu personiskais asistents var arī izveidot Teams sapulces saiti vai ar to sākt zvanu.",
+      "<strong>OneDrive</strong>: meklēt jūsu OneDrive, rādīt tā mapes un lasīt dokumentu, PDF, spreadsheet vai teksta failu.",
+      "<strong>SharePoint</strong>: atrast vietnes, kuras varat atvērt, rādīt to dokumentu bibliotēkas un lasīt to failus.",
+      "<strong>Microsoft Excel</strong>: lasīt darbgrāmatas šūnas, pievienot rindas un mainīt šūnas."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie jautā, pirms kaut kas mainās",
+    "text": [
+      "Outlook notikuma izveide, Teams ziņojuma nosūtīšana, publicēšana kanālā, rindu pievienošana un šūnu maiņa gaida jūsu apstiprinājumu. Kartē redzams, kas tiks nosūtīts vai ierakstīts, un apstiprinājums izpilda tieši to. Ja atteiksiet vai pieprasījumam beigsies termiņš, nekas netiks nosūtīts vai mainīts. Pirms apstiprināt ziņu Teams kanālā, kartītē pārbaudiet gan komandu, gan kanālu."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Piešķirts",
+        "meaning": "Microsoft to atļauj, un aģenti to var izmantot."
+      },
+      {
+        "term": "Bloķēts šeit",
+        "meaning": "Microsoft to atļauj, bet jūs to izslēdzāt Nessie. Lai to noņemtu arī Microsoft, atvienojiet kontu un noņemiet Nessie no sava Microsoft konta."
+      },
+      {
+        "term": "Nepieciešams administratora apstiprinājums",
+        "meaning": "Jūsu Microsoft 365 administratoram jāapstiprina Nessie, pirms varat to piešķirt."
+      },
+      {
+        "term": "Microsoft nepiešķīra",
+        "meaning": "Nessie to pieprasīja, un Microsoft to nepiešķīra. Izvēlieties Pieprasīt vēlreiz vai jautājiet administratoram."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Jūsu konts tiek izmantots tikai jūsu pašu sarunās, kad to lūdzat, vai pēc grafika, ko iestatījāt paši. To, ko aģents no tā izlasa, redzat tikai jūs.",
+      "Faili tiek lasīti, nevis kopēti uz Nessie, un fails, kas lielāks par 20 MB, netiek lasīts.",
+      "Aģenti maina tikai jūsu OneDrive darbgrāmatas. SharePoint darbgrāmatas var lasīt, bet ne mainīt.",
+      "Sadaļā <strong>Kanāli › Iesūtne</strong> varat lasīt, kārtot un sūtīt Outlook pastu. Aģentam vajag piekļuvi pastkastei, un pirms sūtīšanas tas pajautā."
+    ]
+  },
+  "recovery": {
+    "title": "Atjaunojiet piekļuvi vai mainiet Microsoft kontus",
+    "items": [
+      "Ja jūsu kontā redzams <strong>Needs reauthorization</strong>, atveriet to sadaļā <strong>Your settings › Connected accounts</strong>. Sadaļā <strong>Status and data</strong> izvēlieties <strong>Sign in to Microsoft again</strong> un izmantojiet to pašu kontu.",
+      "Ja atļauja norāda <strong>Needs administrator approval</strong>, lūdziet Microsoft 365 administratoram apstiprināt Nessie jūsu organizācijai. Pēc tam atgriezieties sadaļā <strong>Permissions</strong> un pieprasiet to vēlreiz.",
+      "Atļaujas ar atzīmi <strong>Blocked here</strong> paliek bloķētas arī pēc citas Microsoft pieteikšanās. Izvēlieties <strong>Unblock</strong>, lai aģenti to atkal varētu izmantot.",
+      "Lai pievienotu citu kontu, atveriet <strong>Apps › Microsoft 365</strong> un izvēlieties <strong>Sign in with another Microsoft account</strong>.",
+      "Lai noņemtu savienojumu, atveriet kontu sadaļā <strong>Your settings › Connected accounts</strong> un sadaļā <strong>Status and data</strong> izvēlieties <strong>Disconnect</strong>. Lai arī Microsoft atsauktu Nessie atļauju, noņemiet Nessie no sava Microsoft konta."
+    ]
+  }
+}

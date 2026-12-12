@@ -181,6 +181,18 @@ test('a person’s own subscriptions lead the list, under a heading of their own
   }
 })
 
+test('model choices omit raw context capacity readouts', async () => {
+  const options = OPTIONS.map((option) => option.source === 'subscription'
+    ? { ...option, contextWindowTokens: 1_048_576 } : option)
+  const picker = await mount(options)
+  try {
+    await picker.open()
+    assert.doesNotMatch(picker.lines().join(' '), /1,048,576|tokens of context/u)
+  } finally {
+    await picker.close()
+  }
+})
+
 test('a deployment with no linked subscriptions gets no section headings at all', async () => {
   const picker = await mount(OPTIONS.filter((option) => option.source === 'ledger'))
   try {
@@ -251,4 +263,22 @@ test('a picked model is reported once and then shown in the field', async () => 
   } finally {
     await picker.close()
   }
+})
+
+ test('a greyed current assignment cannot be selected with mouse or Enter', async () => {
+  const foreign = { ...OPTIONS[0]!, selectionDisabled: true }
+  const picker = await mount([foreign, ...OPTIONS.slice(1)])
+  try {
+    await picker.open()
+    const row = picker.row('GPT-5.2')
+    assert.equal(row.getAttribute('aria-disabled'), 'true')
+    await picker.press(row)
+    await act(async () => {
+      picker.input().dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    })
+    assert.deepEqual(picker.picked, [])
+    assert.equal(picker.input().getAttribute('aria-expanded'), 'true')
+    await picker.press(picker.row('GPT-5 mini'))
+    assert.equal(picker.picked[0]?.model, 'gpt-5-mini')
+  } finally { await picker.close() }
 })

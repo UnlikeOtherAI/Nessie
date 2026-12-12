@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Anna jokaiselle tuotteelle oma sivuagentti",
+    "text": "Site Agent Toolbox yhdistää agentin verkkotuotteeseen, jota tiimisi käyttää. Nessie Adminissa luot tuotteelle asennuksen, määrität sen yhteyden ja kopioit sen oman koodipätkän sivustolle. Voit lisätä toisen asennuksen toiselle tuotteelle jakamatta sen yhteyttä, asetusmuistiinpanoja tai sivustopääsyä."
+  },
+  "can": {
+    "title": "Mitä agentti voi tehdä",
+    "inspect": "Kun henkilö on kirjautunut yhdistettyyn sivustoon ja hänellä on oikeus toimia, agentti voi tarkastella nykyistä sivua, seurata näkyvää linkkiä, täyttää lomakkeen ja käyttää sen säätimiä. Se näkee sivun, jolla henkilö on, ja käyttää sivuston olemassa olevia oikeuksia. Chat pysyy nykyisessä selainistunnossa. Nessie ei tallenna tämän sivuavustajan keskustelutranskriptiä tai ajohistoriaa.",
+    "teach": "Asennuksen ylläpitäjä voi opettaa chatissa uudelleen käytettävän sivumenettelyn. Jev tarkistaa jokaisen ehdotetun muistin. Henkilöön tai tiimiin liittyvät tiedot poistetaan ja tarkistetaan uudelleen, ennen kuin menettely voidaan tallentaa. Opetustietueet kuvaavat sivun säätimiä ja vaiheita, eivät asiakkaita tai tiimin sisältöä."
+  },
+  "pays": {
+    "title": "Kirjautunut tiimisi maksaa tekoälyn käytön",
+    "signIn": "Ihmiset kirjautuvat UnlikeOtherAI:lla Nessien chatissa ja valitsevat tiimin, joka maksaa päättelystä. Käyttö noudattaa kyseisen tiimin olemassa olevia malli- ja hyvityssääntöjä. Asennus ei aktivoi tilausta tai kokeilua; toistuvia asennusmaksuja ja kokeiluja ei ole vielä saatavilla.",
+    "frame": "Verkkosivusto saa sivutyökalun yhteyden. Nessie-kehys pitää kirjautumisen, tiimin valinnan ja päättelypyynnöt Nessien originilla."
+  },
+  "start": {
+    "title": "Aloittaminen",
+    "text": "Avaa Nessie Adminissa valitun tiimin Sivuagentit, rekisteröi sivuston tarkka suojattu origin ja kopioi sen asennusskripti. Lisää tämä yksi skripti sivustolle, jolloin chat tulee näkyviin. Nessie käyttää samaa integraatiota Ohje-paneelissaan, jossa ihmiset voivat vaihtaa sivuohjeen ja Keskustelun välillä.",
+    "setUp": "Ota sivuagentti käyttöön"
+  }
+}

@@ -15,7 +15,7 @@ const callRealtimeSelect = {
   meetingUri: true,
   revision: true,
   ringExpiresAt: true,
-  startedBy: { select: { avatarUrl: true, displayName: true, id: true } },
+  startedBy: { select: { id: true } },
   status: true,
 } as const
 
@@ -38,7 +38,6 @@ const publishChannelUpdate = async (
     data: {
       callId: call.id,
       channelId: call.channel.id,
-      meetingUri: call.meetingUri,
       revision: call.revision,
       status: call.status as 'ringing' | 'active' | 'ended' | 'missed' | 'declined' | 'cancelled',
     },
@@ -74,14 +73,6 @@ export const publishCallStartedRealtime = async (
       data: {
         callId: call.id,
         channelId: parseChannelId(call.channel.id),
-        channelName: call.channel.label,
-        caller: {
-          id: parseUserId(call.startedBy.id),
-          displayName: call.startedBy.displayName,
-          avatarUrl: call.startedBy.avatarUrl ?? null,
-        },
-        meetingUri: call.meetingUri,
-        expiresAt: call.ringExpiresAt.toISOString(),
         revision: call.revision,
       },
     })

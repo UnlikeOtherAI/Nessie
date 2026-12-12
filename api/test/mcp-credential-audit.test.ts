@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerMcpCredentialRoutes } from '../src/sections/integrations/routes/mcp/credentials.js'
+import { registerMcpCredentialRoutes } from '../src/routes/mcp/credentials.js'
 import { RateLimiter } from '../src/services/rate-limit.js'
 
 /**
@@ -17,6 +17,7 @@ import { RateLimiter } from '../src/services/rate-limit.js'
 
 const ORGANIZATION_ID = '55555555-5555-4555-8555-555555555551'
 const USER_ID = '55555555-5555-4555-8555-555555555552'
+const TEAM_ID = '55555555-5555-4555-8555-555555555555'
 const INSTANCE_ID = '55555555-5555-4555-8555-555555555553'
 const CATALOG_ENTRY_ID = '55555555-5555-4555-8555-555555555554'
 const SECRET = 'sk-live-do-not-log-this'
@@ -24,7 +25,7 @@ const SECRET = 'sk-live-do-not-log-this'
 const actorContext: AuthorizedActionContext = {
   actor: { actorId: USER_ID, actorType: 'user', roles: ['owner'] },
   actionContext: { requestId: 'credential-audit-test' },
-  tenant: { organizationId: ORGANIZATION_ID },
+  tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
 } as AuthorizedActionContext
 
 type AuditRow = {
@@ -58,8 +59,19 @@ const makeApp = () => {
     },
   }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    teamMember: { findMany: async () => [{ teamId: TEAM_ID }] },
+    channelMember: { findMany: async () => [] },
+    projectMember: { findMany: async () => [] },
+    team: { findFirst: async () => null, findMany: async () => [{ id: TEAM_ID }] },
+    agent: { findMany: async () => [] },
+    project: { findMany: async () => [] },
+    channel: { findMany: async () => [] },
     $transaction: async <T>(callback: (tx: typeof auditTx) => Promise<T>) => callback(auditTx),
     mcpServerInstance: {
+      findMany: async () => [],
       findFirst: async (args: { where: { catalogEntry?: unknown } }) =>
         args.where.catalogEntry
           ? null
@@ -86,31 +98,29 @@ const makeApp = () => {
   } as unknown as PrismaClient
 
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerMcpCredentialRoutes(scoped, {
-      prisma,
-      config: {
-        api: {
-          rateLimit: {
-            mcpSecretWriteIp: { max: 100, windowMs: 60_000 },
-            mcpSecretWriteAccount: { max: 100, windowMs: 60_000 },
-          },
+  registerMcpCredentialRoutes(app, {
+    prisma,
+    config: {
+      api: {
+        rateLimit: {
+          mcpSecretWriteIp: { max: 100, windowMs: 60_000 },
+          mcpSecretWriteAccount: { max: 100, windowMs: 60_000 },
         },
-      } as never,
-      rateLimiter: new RateLimiter(
-        {
-          $queryRaw: async () => [{ count: 1 }],
-          $executeRaw: async () => 0,
-          $transaction: async <T>(callback: (tx: typeof auditTx) => Promise<T>) => callback(auditTx),
-        } as unknown as PrismaClient,
-        { error: () => {} },
-      ),
-      requireActorContext: () => actorContext,
-      requireOwner: () => true,
-      mcpSecretStore: { put: async () => 'secret_ref_1' },
-      oauthSecretStore: {} as never,
-    } as never)
-  }, { prefix: '/api/v1/integrations' })
+      },
+    } as never,
+    rateLimiter: new RateLimiter(
+      {
+        $queryRaw: async () => [{ count: 1 }],
+        $executeRaw: async () => 0,
+        $transaction: async <T>(callback: (tx: typeof auditTx) => Promise<T>) => callback(auditTx),
+      } as unknown as PrismaClient,
+      { error: () => {} },
+    ),
+    requireActorContext: () => actorContext,
+    requireOrgAdmin: () => true,
+    mcpSecretStore: { put: async () => 'secret_ref_1' },
+    oauthSecretStore: {} as never,
+  } as never)
   return { app, audited }
 }
 
@@ -124,7 +134,7 @@ test('storing a credential override writes an audit row without the secret', asy
   })
   await app.close()
 
-  assert.equal(response.statusCode, 200)
+  assert.equal(response.statusCode, 200, response.body)
   assert.equal(audited.length, 1, 'a credential write is audited')
   const entry = audited[0]!
   assert.equal(entry.action, 'mcp.credential.written')
@@ -150,7 +160,7 @@ test('deleting a credential override is audited', async () => {
   })
   await app.close()
 
-  assert.equal(response.statusCode, 204)
+  assert.equal(response.statusCode, 204, response.body)
   assert.equal(audited.length, 1)
   assert.equal(audited[0]!.action, 'mcp.credential.deleted')
   assert.deepEqual(audited[0]!.metadata, {

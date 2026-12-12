@@ -4,7 +4,7 @@ import {
   PAGE_SIZE_OPTIONS,
   type PaginationDirection,
   type PaginationMeta,
-} from './api.js'
+} from '@nessie/executor-protocol/api'
 
 export { PAGE_SIZE_OPTIONS }
 

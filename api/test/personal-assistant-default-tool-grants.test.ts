@@ -11,7 +11,7 @@ import {
 import {
   reconcilePersonalAssistantDefaultToolGrants,
   reconcilePersonalAssistantDefaultToolGrantsAtStartup,
-} from '../src/sections/agents/services/personal-assistant-default-tool-grants.js'
+} from '../src/services/personal-assistant-default-tool-grants.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const agentId = '00000000-0000-4000-8000-000000000002'

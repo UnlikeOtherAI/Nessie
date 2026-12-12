@@ -4,7 +4,11 @@ Task Sets live at **Admin › Automations › Batch jobs** (`/admin/automations?
 file version has a **Process with task set** entry. The same set detail owns
 configuration, its paginated Items table, progress, processor availability,
 Pause/Resume/Cancel/Retry/Skip and the saved output link. Health alerts link
-back to this detail. A receiver is optional.
+back to this detail. A receiver is optional. An unfinished set's configuration
+and its items save as they change — a choice at once, typed words and the
+field mappings when typing rests — sending only what differs, and a set or
+item that does not validate is held with its rules on their fields; creating
+a set or adding an item keeps its button.
 
 ## Execution contract
 
@@ -30,7 +34,12 @@ recovers stranded work; it never imports a whole dataset into queue payloads.
 
 The step journal saves model and tool results. A completed step replays its
 receipt. Local generation is additionally idempotent by its durable invocation
-identity. A hosted call or executor search whose outcome was lost after
+identity. An answer cut off at the model's output capacity is continued in the
+next step and the pieces are joined into the one committed result; a cut-off
+tool call is incomplete and is never dispatched. An item has no step count and
+no total time. It blocks as `processor_no_progress` only when three steps in a
+row add nothing new — the same call with the same result, or no new answer text
+(`worker/src/task-sets/progress.ts`). A hosted call or executor search whose outcome was lost after
 dispatch blocks as `processor_outcome_unknown`; an explicit Retry is needed
 because the provider may already have performed the request. Nessie promises
 one committed item result, not exactly one remote execution without a receipt.
@@ -93,12 +102,17 @@ Desktop-only hosts without that executor bridge report setup required.
 Missing search does not invoke Nessie's paid search.
 
 Input is checked against the processor context before every inference,
-including tool results. Overflow blocks as `input_too_large`: no truncation,
-extra summarizer or substituted model. Purpose-specific result headroom is
-bounded; an output-length stop is a failure, never a committed partial answer.
-Organization budget admission and the deployment run backstop still apply.
-A budget policy requesting a different model blocks rather than changing the
-pinned processor.
+including tool results, with room left for an answer to start. Overflow blocks
+as `input_too_large`: no truncation, extra summarizer or substituted model. The
+window is the local binding's or the subscription's, else what the provider
+reports, else the per-model figure every agent run plans against. Task Sets set
+no output ceiling of their own: the model's output capacity applies, and a
+cut-off answer is continued, never committed partial. Each call streams to
+nobody and is ended only by the shared idle limit when it shows no sign of
+life; there is no per-call wall clock.
+Organization usage targets and the deployment run targets are advisory. They
+never block the next item or tool call, or change the pinned processor. Usage
+accounting and actual provider credit availability still apply.
 
 ## Recovery and health
 
@@ -110,9 +124,10 @@ Losing the HTTP poll response replays the exact poll token and admission.
 
 Temporary offline/capacity waits do not consume the item's failure allowance.
 Actual processor failures retry with bounded delay up to the configured
-attempt allowance. Explicit Retry starts a new allowance without renumbering
+attempt allowance: error recovery for a failing item, not a budget on its work. Explicit Retry starts a new allowance without renumbering
 history. Unknown termination, revoked authority, unusable search, dependency
-failure, context overflow and exhausted retries have durable remedy states.
+failure, context overflow, no progress and exhausted retries have durable remedy
+states.
 Alerts are deduplicated per health transition. Continuous unpaused offline
 waiting alerts after 30 minutes; routine capacity waits and intentional pauses
 do not alert.
@@ -120,8 +135,8 @@ do not alert.
 ## Verification
 
 `worker/src/task-sets/*.test.ts` exercises competing database clients, shared
-capacity, ordered dependencies, fence takeover, receipt replay and health
-transitions. Run it through Turbo with `DATABASE_URL`:
+capacity, ordered dependencies, fence takeover, receipt replay, continuation of
+cut-off answers, the no-progress guard and health transitions. Run it through Turbo with `DATABASE_URL`:
 `pnpm exec turbo run test:task-sets --filter=@nessie/worker`.
 The normal worker suite also discovers these tests.
 

@@ -49,6 +49,10 @@
     "paused": {
       "label": "Turned off",
       "sentence": "Turned off: resume it to run again."
+    },
+    "done": {
+      "label": "Done",
+      "sentence": "Done: it was set to run once and that time has passed. Give it a new time to run it again."
     }
   },
   "delivery": {
@@ -142,7 +146,7 @@
     },
     "pending_pairing": {
       "label": "Not finished",
-      "sentence": "Not finished: confirm the pairing on the computer."
+      "sentence": "Not finished: keep Nessie Computer open on it until it connects."
     },
     "revoked": {
       "label": "Disconnected",
@@ -193,7 +197,8 @@
     "policy_suspended": "its standing access was suspended",
     "ticket_left_flow": "its ticket reached an end column",
     "trigger_changed": "its trigger was changed or turned off",
-    "work_limit": "it reached one of its work limits"
+    "work_limit": "it reached one of its work limits",
+    "goal_completed": "its explicit goal was completed"
   },
   "companion": {
     "awaiting_confirmation": "Waiting for you to confirm it on this computer",
@@ -206,6 +211,7 @@
     "descriptor_unreviewed": "its owner has not approved this on the computer yet",
     "executor_not_discoverable": "no computer is shared with this agent here",
     "executor_offline": "the computers it could use are offline",
+    "owner_paused": "its owner paused the computer it would use",
     "local_policy_denied": "the computer’s own settings do not allow it",
     "logical_tool_ungranted": "the agent has not been given this tool",
     "operation_ungranted": "the agent may not do this on any computer",

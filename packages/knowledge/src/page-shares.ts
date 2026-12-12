@@ -1,6 +1,12 @@
+import { readableKnowledgePageVersionsWhere } from './version-disclosure-where.js'
+import { readableSpaceIdsSqlForViewer } from './native-search-access.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { knowledgeSpaceInTeamWhere, NO_SELECTED_TEAM_ID } from '@nessie/db'
 
 import { pageSharedWithUser, type KnowledgePageShareAccessLevel, type SpaceViewer } from './access.js'
+import {
+  recordKnowledgeChange, SYSTEM_KNOWLEDGE_CHANGE_ACTOR, type KnowledgeChangeActor,
+} from './change-journal.js'
 
 /**
  * Person-to-person page shares: the data layer under
@@ -80,20 +86,22 @@ export const mapPageShare = (row: ShareRecord): KnowledgePageShareRow => ({
  * rather than bypassing it.
  */
 export const viewerHoldsPageShare = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, '$queryRaw'>,
   input: {
     organizationId: string
     actorType: 'user' | 'agent' | 'service'
-    page: { id: string; status: string; deletedAt: string | null }
+    page: { id: string; projectId: string; status: string; deletedAt: string | null }
     viewer: SpaceViewer
     minimum: KnowledgePageShareAccessLevel
   },
 ): Promise<boolean> => {
   // Agents never hold shares, and a viewer without a live organization proof
   // holds nothing at all — a share can only narrow an entitlement, never stand
-  // in for one.
+  // in for one. Nor does a share reach across teams: the page must be in the
+  // viewer's selected team, like the space it lives in.
   if (input.actorType !== 'user') return false
   if (input.viewer.baseEntitled === false) return false
+  if (!input.viewer.team?.projectIds.has(input.page.projectId)) return false
   const userId = input.viewer.userId
   if (userId === null) return false
   // Archiving hides a shared page from its recipients: this check runs before
@@ -107,6 +115,24 @@ export const viewerHoldsPageShare = async (
     minimum: input.minimum,
   })
 }
+
+const inTransaction = <T>(
+  client: PrismaClient | Prisma.TransactionClient,
+  run: (tx: Prisma.TransactionClient) => Promise<T>,
+): Promise<T> => (typeof (client as Partial<PrismaClient>).$transaction === 'function'
+  ? (client as PrismaClient).$transaction(run)
+  : run(client))
+
+const shareActor = (userId: string | undefined): KnowledgeChangeActor =>
+  userId ? { type: 'user', id: userId } : SYSTEM_KNOWLEDGE_CHANGE_ACTOR
+
+/** A grant, level change or revocation changes who may read the space's pages. */
+const journalShareChange = (
+  tx: Prisma.TransactionClient,
+  organizationId: string,
+  share: { spaceId: string },
+  actor: KnowledgeChangeActor,
+) => recordKnowledgeChange(tx, { organizationId, spaceId: share.spaceId, kind: 'access_changed', actor })
 
 /** Every share on one page, oldest first, so the dialog's list is stable. */
 export const listPageShares = async (
@@ -122,7 +148,7 @@ export const listPageShares = async (
 }
 
 export const findPageShare = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: { organizationId: string; pageId: string; granteeUserId: string },
 ): Promise<KnowledgePageShareRow | null> => {
   const row = await prisma.knowledgePageShare.findFirst({
@@ -145,7 +171,7 @@ export const findPageShare = async (
  * with an unchanged level.
  */
 export const upsertPageShare = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: {
     organizationId: string
     pageId: string
@@ -160,29 +186,31 @@ export const upsertPageShare = async (
   previousAccess: KnowledgePageShareAccessLevel | null
 }> => {
   const existing = await findPageShare(prisma, input)
-  if (existing) {
-    if (existing.access === input.access) {
-      return { share: existing, created: false, previousAccess: existing.access }
-    }
-    const updated = await prisma.knowledgePageShare.update({
-      where: { id: existing.id },
-      data: { access: input.access },
-      select: shareSelect,
-    })
-    return { share: mapPageShare(updated), created: false, previousAccess: existing.access }
+  if (existing?.access === input.access) {
+    return { share: existing, created: false, previousAccess: existing.access }
   }
-  const created = await prisma.knowledgePageShare.create({
-    data: {
-      organizationId: input.organizationId,
-      pageId: input.pageId,
-      spaceId: input.spaceId,
-      granteeUserId: input.granteeUserId,
-      grantedByUserId: input.grantedByUserId,
-      access: input.access,
-    },
-    select: shareSelect,
+  const actor = { type: 'user' as const, id: input.grantedByUserId }
+  return inTransaction(prisma, async (tx) => {
+    const row = existing
+      ? await tx.knowledgePageShare.update({
+        where: { id: existing.id },
+        data: { access: input.access },
+        select: shareSelect,
+      })
+      : await tx.knowledgePageShare.create({
+        data: {
+          organizationId: input.organizationId,
+          pageId: input.pageId,
+          spaceId: input.spaceId,
+          granteeUserId: input.granteeUserId,
+          grantedByUserId: input.grantedByUserId,
+          access: input.access,
+        },
+        select: shareSelect,
+      })
+    await journalShareChange(tx, input.organizationId, row, actor)
+    return { share: mapPageShare(row), created: !existing, previousAccess: existing?.access ?? null }
   })
-  return { share: mapPageShare(created), created: true, previousAccess: null }
 }
 
 export const setPageShareAccess = async (
@@ -192,6 +220,8 @@ export const setPageShareAccess = async (
     pageId: string
     granteeUserId: string
     access: KnowledgePageShareAccessLevel
+    /** Who changed it, for the change journal. */
+    actorUserId?: string
   },
 ): Promise<{
   share: KnowledgePageShareRow
@@ -202,27 +232,34 @@ export const setPageShareAccess = async (
   if (existing.access === input.access) {
     return { share: existing, previousAccess: existing.access }
   }
-  const updated = await prisma.knowledgePageShare.update({
-    where: { id: existing.id },
-    data: { access: input.access },
-    select: shareSelect,
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.knowledgePageShare.update({
+      where: { id: existing.id },
+      data: { access: input.access },
+      select: shareSelect,
+    })
+    await journalShareChange(tx, input.organizationId, updated, shareActor(input.actorUserId))
+    return { share: mapPageShare(updated), previousAccess: existing.access }
   })
-  return { share: mapPageShare(updated), previousAccess: existing.access }
 }
 
 export const removePageShare = async (
   prisma: PrismaClient,
-  input: { organizationId: string; pageId: string; granteeUserId: string },
+  input: { organizationId: string; pageId: string; granteeUserId: string; actorUserId?: string },
 ): Promise<KnowledgePageShareRow | null> => {
   const existing = await findPageShare(prisma, input)
   if (!existing) return null
-  // Delete by id under the same organization fence the read used, so a
-  // concurrent revoke resolves to "already gone" rather than to a delete that
-  // could ever address another tenant's row.
-  const deleted = await prisma.knowledgePageShare.deleteMany({
-    where: { id: existing.id, organizationId: input.organizationId },
+  return prisma.$transaction(async (tx) => {
+    // Delete by id under the same organization fence the read used, so a
+    // concurrent revoke resolves to "already gone" rather than to a delete that
+    // could ever address another tenant's row.
+    const deleted = await tx.knowledgePageShare.deleteMany({
+      where: { id: existing.id, organizationId: input.organizationId },
+    })
+    if (deleted.count === 0) return null
+    await journalShareChange(tx, input.organizationId, existing, shareActor(input.actorUserId))
+    return existing
   })
-  return deleted.count > 0 ? existing : null
 }
 
 /** How many people a page is shared with; the row's `faUserGroup` glyph. */
@@ -254,6 +291,8 @@ export const listSharesForGrantee = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
+    /** The selected team; a share on another team's page is not listed. */
+    teamId: string | null
     userId: string
     cursor: { createdAt: Date; id: string } | null
     take: number
@@ -266,7 +305,10 @@ export const listSharesForGrantee = async (
       page: {
         deletedAt: null,
         status: { not: 'archived' },
-        space: { deletedAt: null },
+        space: {
+          deletedAt: null,
+          ...knowledgeSpaceInTeamWhere(input.teamId ?? NO_SELECTED_TEAM_ID),
+        },
       },
       ...(input.cursor
         ? {
@@ -333,42 +375,45 @@ export const sharedSubtreePageIds = async (
  */
 export const pageAncestorPaths = async (
   prisma: PrismaClient,
-  input: { organizationId: string; pageIds: readonly string[] },
+  input: { organizationId: string; pageIds: readonly string[]; viewer: SpaceViewer },
 ): Promise<Map<string, { id: string; title: string }[]>> => {
   const paths = new Map<string, { id: string; title: string }[]>()
-  if (input.pageIds.length === 0) return paths
-  const rows = await prisma.$queryRaw<{
-    origin_id: string
-    id: string
-    title: string
-    depth: number
-  }[]>(Prisma.sql`
-    WITH RECURSIVE chain AS (
-      SELECT id AS origin_id, id, parent_page_id, title, 0 AS depth
-        FROM knowledge_pages
-       WHERE id IN (${Prisma.join(input.pageIds.map((id) => Prisma.sql`${id}::uuid`))})
-         AND organization_id = ${input.organizationId}::uuid
-         AND deleted_at IS NULL
-      UNION ALL
-      SELECT chain.origin_id, p.id, p.parent_page_id, p.title, chain.depth + 1
-        FROM knowledge_pages p
-        JOIN chain ON p.id = chain.parent_page_id
-       WHERE chain.depth < 64
-         AND p.organization_id = ${input.organizationId}::uuid
-         AND p.deleted_at IS NULL
-    )
-    SELECT origin_id, id, title, depth
-      FROM chain
-     WHERE depth > 0
-     ORDER BY origin_id, depth DESC
-  `)
+  const { viewer, organizationId } = input
+  if (!input.pageIds.length || (!viewer.bypass && (!viewer.baseEntitled || !viewer.team))) return paths
+  const spaces = readableSpaceIdsSqlForViewer(organizationId, viewer)
+  // Each origin was already admitted. A share on an ancestor covers that
+  // ancestor and its descendants only. Walk inside the origin's own space.
+  const { rows, titles } = await prisma.$transaction(async tx => {
+    const rows = await tx.$queryRaw<{ origin: string; id: string; readable: boolean }[]>(Prisma.sql`
+      WITH RECURSIVE chain AS (
+        SELECT id AS origin, id, parent_page_id, space_id, 0 AS depth FROM knowledge_pages
+         WHERE id = ANY(${[...input.pageIds]}::uuid[]) AND organization_id = ${organizationId}::uuid
+           AND deleted_at IS NULL
+        UNION ALL
+        SELECT c.origin, p.id, p.parent_page_id, p.space_id, c.depth + 1
+          FROM chain c JOIN knowledge_pages p ON p.id = c.parent_page_id AND p.space_id = c.space_id
+         WHERE c.depth < 64 AND p.organization_id = ${organizationId}::uuid AND p.deleted_at IS NULL
+           AND p.status <> 'archived'
+      )
+      SELECT c.origin, c.id, (${spaces ? Prisma.sql`c.space_id IN (${spaces})` : Prisma.sql`TRUE`}
+        OR EXISTS (SELECT 1 FROM chain a JOIN knowledge_page_shares s ON s.page_id = a.id
+           WHERE a.origin = c.origin AND a.depth >= c.depth AND s.organization_id = ${organizationId}::uuid
+             AND s.grantee_user_id = ${viewer.agent ? null : viewer.userId}::uuid)) AS readable
+        FROM chain c WHERE c.depth > 0 ORDER BY c.origin, c.depth DESC
+    `)
+    const summaries = await tx.knowledgePage.findMany({
+      where: { AND: [{ organizationId, id: { in: rows.filter(row => row.readable).map(row => row.id) } },
+        readableKnowledgePageVersionsWhere(viewer.disclosureViewer ?? (viewer.bypass ? undefined : { kind: 'autonomous' }))] },
+      select: { id: true, title: true },
+    })
+    return { rows, titles: new Map(summaries.map(page => [page.id, page.title])) }
+  }, { isolationLevel: 'RepeatableRead' })
   for (const row of rows) {
-    const path = paths.get(row.origin_id) ?? []
-    path.push({ id: row.id, title: row.title })
-    paths.set(row.origin_id, path)
-  }
-  for (const pageId of input.pageIds) {
-    if (!paths.has(pageId)) paths.set(pageId, [])
+    const title = row.readable ? titles.get(row.id) : undefined
+    if (title === undefined) { paths.delete(row.origin); continue }
+    const path = paths.get(row.origin) ?? []
+    path.push({ id: row.id, title })
+    paths.set(row.origin, path)
   }
   return paths
 }

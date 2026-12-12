@@ -20,3 +20,7 @@ export const formatRelativeTime = (value: string, locale: string): string => {
   }
   return new Date(timestamp).toLocaleDateString(locale)
 }
+
+/** A readable date and local time without seconds, using the active UI locale. */
+export const formatDateTime = (value: string, locale: string): string =>
+  new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))

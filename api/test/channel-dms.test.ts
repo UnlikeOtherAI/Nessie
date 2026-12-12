@@ -7,7 +7,7 @@ import {
   findOrCreateAgentDmChannel,
   findOrCreateDmChannel,
   findOrCreatePrivateConversationChannel,
-} from '../src/sections/messaging/services/channel-dms.js'
+} from '../src/services/channel-dms.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'

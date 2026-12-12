@@ -1,3 +1,4 @@
+import { AttachmentRecordSchema } from '@nessie/schemas'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MESSAGE_ATTACHMENT_LIMIT, MESSAGE_UPLOAD_MAX_BYTES } from '@nessie/schemas'
@@ -15,6 +16,8 @@ export type StagedAttachment = {
   status: 'uploading' | 'done' | 'error'
   attachmentId?: string
   error?: string
+  /** A Gmail draft's captured provider file; its bytes remain provider-owned. */
+  emailFileFingerprint?: string
 }
 
 export type ComposerAttachments = {
@@ -88,6 +91,8 @@ export const useComposerAttachments = (): ComposerAttachments => {
           file,
           token,
           ({ pct }) => patchStaged(clientId, { pct }),
+          undefined,
+          AttachmentRecordSchema,
         )
         if (abandoned.current.delete(clientId)) {
           await discard(attachment.id).catch(() => undefined)

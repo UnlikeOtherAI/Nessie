@@ -12,6 +12,11 @@ const streamResponse = (chunks: unknown[]): Response => {
       for (const chunk of chunks) {
         controller.enqueue(encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`))
       }
+      const hasFinish = (chunks as Array<{ choices?: Array<{ finish_reason?: string }> }>)
+        .some(chunk => chunk.choices?.some(choice => choice.finish_reason))
+      if (!hasFinish) {
+        controller.enqueue(encoder.encode('data: {"choices":[{"finish_reason":"tool_calls"}]}\n\n'))
+      }
       controller.enqueue(encoder.encode('data: [DONE]\n\n'))
       controller.close()
     },

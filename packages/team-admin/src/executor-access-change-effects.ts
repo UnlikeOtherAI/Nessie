@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import { suspendStandingPolicyInTransaction, type ExecutorAccessChange } from '@nessie/executor-manage'
 import { ExecutorCapabilityDescriptorSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
@@ -78,7 +79,8 @@ export const applyExecutorAccessChangeEffects = async (
     return
   }
   await applyExecutorAgentPolicyChange(tx, {
-    actorUserId: actorContext.actor.actorId, change, executorId, organizationId: actorContext.tenant.organizationId,
+    actorUserId: actorContext.actor.actorId, actorTeamId: selectedTeamIdOf(actorContext.tenant),
+    change, executorId, organizationId: actorContext.tenant.organizationId,
   })
 }
 

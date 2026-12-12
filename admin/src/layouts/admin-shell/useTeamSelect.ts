@@ -1,15 +1,24 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useCallback, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { openTeamSession } from '../../lib/open-team-session'
+
 import { useTranslation } from 'react-i18next'
 
 import { importedSessionScopeMessage } from '../../lib/imported-session-policy'
+import { readTenantHandoffUrl } from '../../lib/browser-handoff'
+import { createExternalAuthAttempt, ExternalAuthLaunchError } from '../../lib/external-auth-diagnostics'
 import { startTeamSwitchReauthorization } from '../../lib/external-auth'
-import { teamKey, type Team } from '../../lib/teams'
-import { useTeamSwitchNavigation } from '../../facades/team/navigation'
+import type { Team } from '../../lib/teams'
+import { isNativeShell } from '../../lib/tenant-navigation'
+import { useTeamSwitchNavigation } from '../../providers/useTeamSwitchNavigation'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTheme } from '../../providers/ThemeProvider'
-import { recoverTeamSwitchFailure } from './team-switch-recovery'
-import { teamSwitchFailureMessage } from './team-switch-message'
+import { recoverTeamSwitchFailure } from '../../lib/team-switch-recovery'
+import { teamSwitchFailureMessage } from '../../lib/team-switch-message'
+import type { TeamDeparture } from './useTeamOpening'
+import { useSharedTeamOpening } from './TeamOpeningProvider'
+
+type TeamSelectionSource = { userId: string | undefined; slot: string | null }
 
 /**
  * Choosing a row in the team switcher.
@@ -25,31 +34,57 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
   onDone: () => void
 }) => {
   const { t } = useTranslation('shell')
-  const { me, reconcileSession, sessionMode, switchAccount, switchContext, switchUoaTeam } =
-    useAuthSession()
+  const { me, readCurrentAccountSlot, readCurrentUserId, reconcileSession, recoveryExchange,
+    sessionMode, switchAccount, switchContext, switchUoaTeam } = useAuthSession()
   const landInTeam = useTeamSwitchNavigation()
   const { signInTheme } = useTheme()
-  const navigate = useNavigate()
-  const [busyTeamKey, setBusyTeamKey] = useState<string | null>(null)
+  const navigate = useOpenRoute()
+  const { openingTeam, begin, complete, isCurrent: isAttemptCurrent } = useSharedTeamOpening()
   const [error, setError] = useState<string | null>(null)
+  const sourceMatches = useCallback((source: TeamSelectionSource): boolean =>
+    readCurrentAccountSlot() === source.slot && readCurrentUserId() === source.userId,
+  [readCurrentAccountSlot, readCurrentUserId])
 
-  const land = useCallback(async (team: Team): Promise<void> => {
+  const land = useCallback(async (team: Team, isCurrent: () => boolean,
+    tenantHandoffUrl: string | null = null): Promise<TeamDeparture | undefined> => {
+    if (!isCurrent()) return
     // On a deployment that routes tenants by hostname the address bar has to
     // follow the switch, otherwise somebody lands in a different team while
     // the URL still names the old one and copying that link sends a colleague
     // to the wrong place. A local session has no tenant address to follow and
     // cannot be on a tenant host, so it simply routes.
     if (team.uoaTeam) {
-      await landInTeam(team.teamId)
-      return
+      const departure = await landInTeam(team.teamId, undefined, isCurrent, tenantHandoffUrl)
+      if (!departure || !isCurrent()) return
+      onDone()
+      return departure
     }
     void navigate('/channels', { replace: true })
-  }, [landInTeam, navigate])
+    onDone()
+    return 'route'
+  }, [landInTeam, navigate, onDone])
 
-  const switchTeam = useCallback(async (team: Team, providerId: string | undefined) => {
+  const switchTeam = useCallback(async (
+    team: Team, providerId: string | undefined, source: TeamSelectionSource, attempt: number,
+  ): Promise<TeamDeparture | undefined> => {
+    const isCurrent = () => isAttemptCurrent(attempt) && sourceMatches(source)
+    if (!isCurrent()) return
+    const diagnostics = createExternalAuthAttempt()
+    diagnostics.stage('switch')
     try {
+      let tenantHandoffUrl: string | null = null
       if (team.uoaTeam) {
-        await switchUoaTeam({ organizationId: team.organizationId, teamId: team.teamId })
+        // UOA issues the target's session from the sign-in this session already
+        // holds, with no browser; only the session's own UOA team is a plain
+        // rotation. Either answer carries the team's address and a ready
+        // handoff, so landing does not ask for either (lib/browser-handoff.ts).
+        const target = { organizationId: team.organizationId, teamId: team.teamId }
+        const opened = source.userId
+          ? await openTeamSession(() => recoveryExchange({ teamSession: true, activeTeamHandoff: true },
+            target, source.userId!), isCurrent)
+          : null
+        tenantHandoffUrl = readTenantHandoffUrl(opened
+          ?? await switchUoaTeam({ ...target, browserHandoff: true }))
       } else {
         await switchContext({
           organizationId: team.organizationId,
@@ -57,52 +92,79 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
           teamId: team.teamId,
         })
       }
-      onDone()
-      await land(team)
+      if (!isCurrent()) return
+      return await land(team, isCurrent, tenantHandoffUrl)
     } catch (switchError) {
+      if (!isCurrent()) return
+      diagnostics.observe('switch', switchError)
       const recovery = await recoverTeamSwitchFailure({
         currentTeam: null,
         error: switchError,
-        reconcileSession,
+        reconcileSession: async () => {
+          diagnostics.stage('reconcile')
+          try {
+            const payload = await reconcileSession()
+            diagnostics.observe('reconcile', undefined, !payload)
+            if (!payload) diagnostics.fail(new ExternalAuthLaunchError('reconcile', 'session-required'))
+            return payload
+          } catch (error) {
+            diagnostics.observe('reconcile', error)
+            diagnostics.fail(error)
+            throw error
+          }
+        },
         targetTeam: team,
         translate: (key, values) => t(key, values),
       })
+      if (!isCurrent()) return
       if (recovery.outcome === 'switched') {
         // The switch had in fact landed: the same arrival as the happy path.
-        onDone()
-        await land(team)
-        return
+        return land(team, isCurrent)
       }
       if (recovery.outcome === 'failed') {
+        diagnostics.fail(switchError)
         setError(recovery.message)
         return
       }
       // Target proof is missing/non-renewable: re-enter SSO hinted at the
-      // exact target. The current session is untouched; the always-mounted
+      // exact target. Server authority may have ended the source session; the
       // external-auth bridge completes the callback in place.
       const reauthenticate = teamSwitchFailureMessage({
         state: 'reauthenticate',
         targetTeam: team.label,
         translate: (key, values) => t(key, values),
       })
-      if (!providerId) {
+      if (!providerId || !source.userId) {
+        diagnostics.fail(new ExternalAuthLaunchError('provider-launch', 'session-required'))
         setError(reauthenticate)
         return
       }
       try {
         await startTeamSwitchReauthorization({
+          attempt: diagnostics,
           providerId,
+          sourceUserId: source.userId,
+          isCurrent,
           targetTeam: { organizationId: team.organizationId, teamId: team.teamId },
           theme: signInTheme,
         })
+        if (!isCurrent()) return
         onDone()
-      } catch {
-        setError(reauthenticate)
+        return isNativeShell() ? 'route' : 'document'
+      } catch (launchError) {
+        if (isCurrent()) setError(launchError instanceof ExternalAuthLaunchError
+          && launchError.reason === 'session-required' ? reauthenticate : teamSwitchFailureMessage({
+            state: launchError instanceof ExternalAuthLaunchError && launchError.reason === 'target-unavailable'
+              ? 'target-unavailable' : 'unknown', targetTeam: team.label, translate: (key, values) => t(key, values),
+          }))
       }
     }
-  }, [land, onDone, reconcileSession, signInTheme, switchContext, switchUoaTeam, t])
+  }, [isAttemptCurrent, land, onDone, reconcileSession, recoveryExchange, signInTheme, sourceMatches,
+    switchContext, switchUoaTeam, t])
 
   const select = useCallback(async (team: Team): Promise<void> => {
+    const source: TeamSelectionSource = { userId: me?.user.id, slot: readCurrentAccountSlot() }
+    if (!team.account && !sourceMatches(source)) return
     const isCurrent = !team.account && (team.active || team.teamId === activeTeamId)
     if (isCurrent) {
       onDone()
@@ -115,28 +177,40 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
       return
     }
     setError(null)
-    setBusyTeamKey(teamKey(team))
+    const attempt = begin(team)
+    if (attempt === null) return
+    let owner = source
+    const isCurrentSelection = () => isAttemptCurrent(attempt) && sourceMatches(owner)
+    let departure: TeamDeparture | undefined
     try {
       if (!team.account) {
-        await switchTeam(team, me?.auth.providerId)
+        departure = await switchTeam(team, me?.auth.providerId, source, attempt)
         return
       }
+      const account = { ...team.account }
       try {
-        await switchAccount(team.account.slot)
+        await switchAccount(account.slot)
       } catch {
-        setError(t('accounts.switchFailed', { email: team.account.email }))
+        if (isCurrentSelection()) setError(t('accounts.switchFailed', { email: account.email }))
         return
       }
-      if (team.account.landsHere) {
-        onDone()
-        await land(team)
+      owner = { userId: account.userId, slot: account.slot }
+      if (!isCurrentSelection()) return
+      if (account.landsHere) {
+        departure = await land(team, isCurrentSelection)
         return
       }
-      await switchTeam({ ...team, account: undefined }, team.account.providerId)
+      departure = await switchTeam(
+        { ...team, account: undefined }, account.providerId, owner, attempt,
+      )
+    } catch {
+      if (isCurrentSelection()) setError(teamSwitchFailureMessage({ state: 'unknown', targetTeam: team.label,
+        translate: (key, values) => t(key, values) }))
     } finally {
-      setBusyTeamKey(null)
+      complete(attempt, departure)
     }
-  }, [activeTeamId, land, me?.auth.providerId, onDone, sessionMode, switchAccount, switchTeam, t])
+  }, [activeTeamId, begin, complete, isAttemptCurrent, land, me?.auth.providerId, me?.user.id,
+    onDone, readCurrentAccountSlot, sessionMode, sourceMatches, switchAccount, switchTeam, t])
 
-  return { busyTeamKey, error, select, setError }
+  return { busyTeamKey: openingTeam?.key ?? null, openingTeam, error, select, setError }
 }

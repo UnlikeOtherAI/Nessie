@@ -1,0 +1,74 @@
+{
+  "intro": "Ekipet e softuerit humbin ditë të tëra në hapësirën mes planit dhe kodit që punon: duke e kthyer planin në bileta, duke përgatitur çdo detyrë dhe duke pritur një asistent kodimi që u ndal dy orë më parë për të bërë një pyetje që askush nuk e pa. Në Nessie, një agjent që e quani CTO i shkruan biletat dhe i zhvillon në makinat tuaja, dhe Dev shfaq çdo biletë në zhvillim, me ato që kanë nevojë për ju në krye.",
+  "plan": {
+    "title": "CTO e shndërron planin në bileta",
+    "text": "Thuajini CTO-së çfarë doni të ndërtohet, në bisedën e tij ose në kanalin e projektit. Ai pyet çfarë i duhet të dijë, pastaj shkruan biletat në tabelën e projektit tuaj — përshkrimet, listat e kontrollit, etiketat dhe kolonën e duhur — që ju t’i lexoni përpara se të nisë diçka. Me lejen e operatorit të projektit, ai gjithashtu konfiguron me ju tabela, kolona dhe rrjedha pune të reja për biletat, me të drejtat tuaja saktësisht dhe asgjë më shumë."
+  },
+  "machines": {
+    "title": "Biletat shkojnë te kompjuterat tuaj",
+    "text": "Puna nis kur ju thoni. Caktojini një biletë CTO-së, ose zhvendoseni në kolonën nga e merr rrjedha e tij e punës, dhe ai nis një seancë kodimi për atë biletë në një nga makinat tuaja: Mac-un e build-eve në zyrë, një kuti Linux ose laptopin tuaj. Seanca ekzekutohet në T3 Code, aplikacionin me kod të hapur që çdo zhvillues e instalon dhe hyn vetë në të, ose në Nessie Computer, dhe punon në depon tuaj me mjetet dhe hyrjet e asaj makine. Një biletë mund të ketë disa seanca, njëra që shkruan kodin dhe tjetra që e rishikon, dhe CTO ndjek rrjedhën e punës që Menaxheri i projektit shkroi me ju.",
+    "steps": [
+      "<strong>Plan.</strong> Ju e përshkruani punën; CTO shkruan biletat.",
+      "<strong>Cakto.</strong> Ju caktoni një biletë, ose e tërhiqni në kolonën e marrjes.",
+      "<strong>Ndërtim.</strong> CTO nis një seancë kodimi për biletën në një makinë që mund ta marrë.",
+      "<strong>Përgjigje.</strong> Kur një seancë kërkon miratim ose ka një pyetje, i përgjigjeni në T3 Code, ose te Dev për një seancë Nessie Computer.",
+      "<strong>Shqyrto.</strong> Biletë kalon në Shqyrtim, dhe ju kontrolloni rezultatin."
+    ]
+  },
+  "dev": {
+    "title": "Çdo biletë në zhvillim dhe ato që kanë nevojë për ju",
+    "text": "Dev niset nga bileta, jo nga seanca. Puna rendit çdo biletë në zhvillim me fazën e saj, seancat që punojnë me të, makinën ku ekzekutohen dhe pull request-in, me biletat që presin përgjigjen tuaj në krye. Çdo biletë tregon pse ndodhet aty: pa vend të lirë në makinën e saj, një seancë e dështuar, kontrolle që dështojnë. Hapni një biletë për të lexuar hap pas hapi çfarë bëri çdo seancë. Një seancë T3 Code hapet në T3 Code me një buton, dhe aty i përgjigjeni dhe e drejtoni, në desktop, ueb ose telefon. Seancave që Nessie Computer i ekzekuton vetë u përgjigjeni te Dev, me njoftim në kompjuter ose telefon kur ndonjëra ka nevojë për ju, përfundon ose dështon."
+  },
+  "computers": {
+    "title": "Makinat tuaja, rregullat tuaja",
+    "text": "Faqja Makinat te Dev tregon ku mund të shkojë puna tani: makina ekipi të mbajtura për punën e ekipit, kompjuterët tuaj dhe kompjuterë të ndarë me ju, secili me seancat në përdorim, ngarkesën dhe arsyen pse nuk pranon punë. Nessie Computer, aplikacioni i vogël që lidh një Mac, PC ose makinë Linux me Nessie, lidhet nga brenda jashtë, prandaj asgjë nuk hyn në rrjetin tuaj.",
+    "items": [
+      "<strong>Kufi i prerë në çdo makinë.</strong> Ju caktoni sa seanca kodimi ekzekuton një makinë njëherësh. Një nisje përtej tij refuzohet, çfarëdo që të vendosë agjenti, prandaj makina nuk mund të mbingarkohet.",
+      "<strong>Orare dhe huazim për kompjuterët personalë.</strong> Thoni kur një makinë pranon punë, për shembull vetëm natën dhe në fundjavë. Një kompjuter personal merr bileta të ekipit vetëm sa kohë pronari e huazon, dhe puna e pronarit vjen gjithmonë e para.",
+      "<strong>Ju zgjidhni ku ekzekutohet një biletë.</strong> Kërkoni një platformë ose zgjidhni një makinë në faqen e biletës. Agjentët nisin punën vetëm në një makinë që mund ta marrë; nëse e zgjedhura është e zënë, bileta e pret.",
+      "<strong>Pauzimi i gjithë punës.</strong> Një buton i ndal hapat në ekzekutim në një makinë për një orë, deri mëngjesin tjetër ose derisa dikush ta vazhdojë. Seancat dhe dosjet e tyre ruhen, dhe makina tregon kush e vuri në pauzë dhe deri kur.",
+      "<strong>Ju zgjidhni çfarë mund të prekë dhe kush.</strong> Dosjet, programet dhe faqet e internetit caktohen në vetë kompjuterin. Ju zgjidhni cilët persona dhe agjentë mund ta përdorin dhe cilët agjentë mund të pauzojnë gjithë punën në të."
+    ]
+  },
+  "today": {
+    "title": "Çfarë funksionon sot dhe çfarë jo ende",
+    "now": "<strong>Sot:</strong> CTO që shkruan dhe punon biletat, rrjedhat e punës për biletat të konfiguruara me Menaxherin e projektit, faqet Puna, bileta dhe Makinat te Dev, seanca kodimi përmes T3 Code dhe Nessie Computer në Mac, Windows dhe Linux, kufij seancash, orare, huazim, zgjedhja e vendit ku ekzekutohet një biletë dhe Pauzo gjithë punën.",
+    "coming": "<strong>Jo ende:</strong> një makinë ku lirohet një vend nuk e merr vetë biletën tjetër në pritje; CTO nis punën herën tjetër që e shikon biletën. Nessie nuk shfaq përdorimin apo kostot nga T3 Code. CTO është një agjent që e krijoni dhe e përshkruani vetë; ende nuk ka një të gatshëm."
+  },
+  "start": {
+    "title": "Filloni",
+    "text": "Instaloni Nessie Computer në makinën ku duhet të ekzekutohet puna, lidhni T3 Code nëse zhvilluesit tuaj e përdorin, krijoni CTO-në tuaj dhe konfiguroni rrjedhën e punës së tabelës. <guide>Udhëzuesi i zhvillimit</guide> kalon çdo hap, <dev>Dev</dev> shpjegon Puna, Makinat dhe T3 Code, dhe <setup>Konfiguroni Nessie Computer</setup> mbulon instalimin.",
+    "cta": "Kërkoni një ftesë"
+  },
+  "figure": {
+    "alt": "Faqja Puna e Dev: listë biletash me fazën e tyre, agjentin dhe seancat që punojnë me to, makinën dhe pull request-in. Dy bileta në krye kanë nevojë për ju.",
+    "caption": "Puna rendit biletat në zhvillim, me ato që kanë nevojë për ju në krye."
+  },
+  "flow": {
+    "label": "Nga plani te kodi i shqyrtuar",
+    "you": "Ju",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plani",
+        "text": "Ju e përshkruani punën."
+      },
+      {
+        "title": "Biletat",
+        "text": "CTO i shkruan në tabelë."
+      },
+      {
+        "title": "Seanca",
+        "text": "Claude Code ose Codex punon në kompjuterin tuaj."
+      },
+      {
+        "title": "Miratimi",
+        "text": "Ju iu përgjigjeni pyetjeve të tij në T3 Code ose Dev."
+      },
+      {
+        "title": "Shqyrtimi",
+        "text": "Ju e kontrolloni rezultatin."
+      }
+    ]
+  }
+}

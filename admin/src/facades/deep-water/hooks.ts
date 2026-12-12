@@ -15,7 +15,7 @@ import {
 } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { useIsOwner } from '../auth/hooks'
+import { useIsOrganizationAdmin } from '../auth/hooks'
 import { useIntegratedProducts } from '../integrations/hooks'
 import { usePagedList } from '../pagination/usePagedList'
 import { deepWaterKeys, type DeepWaterViewerScope } from './keys'
@@ -83,29 +83,22 @@ export const useResearchBrief = (runId: string | null) => {
   })
 }
 
-const listItems = (list: DeepWaterResearchRunList) => list.items
-const listMeta = (list: DeepWaterResearchRunList) => list.meta
+type ResearchPage = Pick<DeepWaterResearchRunList, 'items'>
+const listItems = (list: ResearchPage) => list.items
 
 /**
- * Knowledge › Research: every research this viewer may see, newest first,
- * paged. The list's data is `{items, meta}` (nessie.md §7.1), so its cursors
- * are read from inside it, and every page is read through its schema: a body
- * of any other shape is the list's error, never rows. The server keeps only
- * the rows this viewer may see, so it pages forwards only (`prevCursor` is
- * always null); Previous walks back along the cursors kept in the address.
- * It reads a bounded number of rows per request, so a page can be short, or
- * empty, while `hasMore` is true.
+ * Research pages forward through visible rows. A page can be empty and
+ * still carry a next cursor. Previous follows the trail in the address.
  */
 export const useResearchRunList = () => {
   const scope = useDeepWaterViewerScope()
-  return usePagedList<DeepWaterResearchRunView, DeepWaterResearchRunList>({
+  return usePagedList<DeepWaterResearchRunView, ResearchPage>({ preferenceKey: 'research-runs',
     backward: 'trail',
     enabled: scope !== null,
     items: listItems,
-    meta: listMeta,
     path: RESEARCH_RUNS_PATH,
     queryKey: scope ? deepWaterKeys.list(scope) : deepWaterKeys.lists,
-    schema: DeepWaterResearchRunListSchema,
+    schema: DeepWaterResearchRunListSchema.pick({ items: true }),
   })
 }
 
@@ -143,7 +136,7 @@ export type DeepWaterReadiness = {
    * and the not-ready screen's way to do that — is offered on this alone.
    * `viewerCanChangeTeam` (owners and admins) is the cancel standing only.
    */
-  viewerIsOwner: boolean
+  viewerIsOrganizationAdmin: boolean
 }
 
 /** The verdict as read from one state of the products query, before the hook adds its actions. */
@@ -191,7 +184,7 @@ export const readDeepWaterReadiness = (products: {
 /** The verdict for this viewer (`readDeepWaterReadiness`), with a way to read it again; failures are logged. */
 export const useDeepWaterReadiness = (): DeepWaterReadiness => {
   const products = useIntegratedProducts()
-  const viewerIsOwner = useIsOwner()
+  const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
   const { data, error, isError, isPending, refetch } = products
   const read = useMemo(() => readDeepWaterReadiness({ data, isError, isPending }), [data, isError, isPending])
   const { issues, product } = read
@@ -211,6 +204,6 @@ export const useDeepWaterReadiness = (): DeepWaterReadiness => {
     retry: () => void refetch(),
     state: read.state,
     viewerCanChangeTeam: read.viewerCanChangeTeam,
-    viewerIsOwner,
-  }), [read, refetch, viewerIsOwner])
+    viewerIsOrganizationAdmin,
+  }), [read, refetch, viewerIsOrganizationAdmin])
 }

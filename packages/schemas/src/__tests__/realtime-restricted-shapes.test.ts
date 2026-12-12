@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { StreamDoneEventSchema } from '../realtime-sse.js'
+import { StreamDocumentTargetEventSchema, StreamDoneEventSchema } from '../realtime-sse.js'
 import { WsEventSchema } from '../realtime-ws.js'
 
 /**
@@ -104,4 +104,15 @@ test('agent.todo.updated accepts only the id-only invalidation payload', () => {
   if (!parsed.success) return
   assert.deepEqual(parsed.data.data, { agentId: AGENT_ID, todoId })
   assert.doesNotMatch(JSON.stringify(parsed.data.data), /step|title|note|content/i)
+})
+
+test('document target notifications retain only the content-free restricted identity', () => {
+  const identity = { restricted: true, runId: RUN_ID, sessionId: CHANNEL_ID }
+  assert.deepEqual(StreamDocumentTargetEventSchema.parse({
+    ...identity, spaceId: THREAD_ID, spaceName: 'Private destination', parentTitle: 'Private parent',
+  }), identity)
+  assert.equal(StreamDocumentTargetEventSchema.safeParse({ runId: RUN_ID, sessionId: CHANNEL_ID }).success, false)
+  assert.equal(StreamDocumentTargetEventSchema.safeParse({
+    runId: RUN_ID, sessionId: CHANNEL_ID, spaceId: THREAD_ID,
+  }).success, true)
 })

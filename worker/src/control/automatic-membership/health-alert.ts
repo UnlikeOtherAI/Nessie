@@ -15,22 +15,6 @@
 
 import type { PrismaClient } from '@prisma/client'
 
-/** Who can actually repair it: the organisation's active owners and admins. */
-const repairers = async (
-  prisma: PrismaClient,
-  organizationId: string,
-): Promise<string[]> => {
-  const members = await prisma.organizationMember.findMany({
-    select: { userId: true },
-    where: {
-      deactivatedAt: null,
-      organizationId,
-      role: { in: ['owner', 'admin'] },
-    },
-  })
-  return members.map((member) => member.userId)
-}
-
 /**
  * Alert once per health revision. The revision is in the event key, so a rule
  * that lapses, is repaired and lapses again alerts twice, while a long
@@ -42,13 +26,17 @@ export const alertAutomaticMembershipHealth = async (
     organizationId: string
     ruleId: string
     healthRevision: number
-    teamName: string
+    teamId: string
+    authorizedByUoaSub: string
     reason: string
   },
 ): Promise<number> => {
   try {
-    const userIds = await repairers(prisma, input.organizationId)
-    if (userIds.length === 0) return 0
+    // Product rule provenance identifies its author; copied organization roles
+    // cannot choose recipients after the original proof has lost authority.
+    const author = await prisma.user.findUnique({ where: { uoaSub: input.authorizedByUoaSub }, select: { id: true } })
+    if (!author) return 0
+    const userIds = [author.id]
 
     const eventKey = `automatic-membership:rule:${input.ruleId}:${input.healthRevision}`
     const created = await prisma.userAlert.createMany({
@@ -61,7 +49,7 @@ export const alertAutomaticMembershipHealth = async (
         metadata: {
           reason: input.reason.slice(0, 500),
           ruleId: input.ruleId,
-          teamName: input.teamName,
+          teamId: input.teamId,
         },
         organizationId: input.organizationId,
         userId,

@@ -1,43 +1,41 @@
+import type { StoredAgentThinking } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
-import type { ModelTier } from '../../../facades/inference-models/model-tiers'
+import type { AgentModelTier } from '../../../facades/inference-models/tiers'
+import { PersonalPlanUsage } from '../local-inference/PersonalPlanUsage'
 import { CostMeter } from './CostMeter'
-import { findTier, tierName } from './tier-copy'
+import { modelTierName } from './tier-copy'
 
 type ModelTierLabelProps = {
-  /** The model's own name, shown as it is when it is not one of the choices. */
-  displayName: string
-  model: string
-  provider: string
-  /** The provider's name for the small line; the service id when unknown. */
-  providerDisplayName?: string
-  tiers: readonly ModelTier[] | null
+  /** A person's own model, by its own name. Ignored when `tier` is set. */
+  displayName?: string
+  provider?: string
+  /** What the tier runs on for this team; absent when it is offered no model. */
+  runsOn?: string
+  /** Quick or Deep thinking on the tier; Standard adds nothing. */
+  thinking?: StoredAgentThinking
+  /** The tier, when the agent runs on the organisation's models. */
+  tier: AgentModelTier | null
 }
 
 /**
- * A model as people are shown it. With simple choices on and this model one
- * of them, that is the choice's name and cost, with the model it runs on in
- * small type underneath; otherwise it is the model's own name.
+ * A model as people are shown it. One of the organisation's is its tier's
+ * name and meter, with the model it runs on in small type underneath; a
+ * person's own model is its own name.
  */
-export const ModelTierLabel = ({
-  displayName,
-  model,
-  provider,
-  providerDisplayName,
-  tiers,
-}: ModelTierLabelProps) => {
+export const ModelTierLabel = ({ displayName, provider, runsOn, thinking = null, tier }: ModelTierLabelProps) => {
   const { t } = useTranslation('modelTiers')
-  const tier = tiers ? findTier(tiers, { model, provider }) : null
+  if (provider === 'executor/chatgpt') return <PersonalPlanUsage />
   if (!tier) return <>{displayName}</>
   return (
     <span className="inline-grid gap-0.5">
       <span className="inline-flex items-center gap-2">
-        <span>{tierName(tier, t)}</span>
-        <CostMeter level={tier.level} />
+        <span>{thinking ? t(`chip.${thinking}`, { level: modelTierName(tier, t) }) : modelTierName(tier, t)}</span>
+        <CostMeter tier={tier} />
       </span>
-      <span className="text-[10px] leading-4 text-[color:var(--tx3)]">
-        {t('runsOn', { model: displayName, provider: providerDisplayName ?? provider })}
-      </span>
+      {runsOn ? (
+        <span className="text-[10px] leading-4 text-[color:var(--tx3)]">{t('runsOnModel', { model: runsOn })}</span>
+      ) : null}
     </span>
   )
 }

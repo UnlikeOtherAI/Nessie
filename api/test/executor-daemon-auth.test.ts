@@ -9,7 +9,7 @@ import {
 import {
   issueExecutorDaemonChallenge,
   verifyExecutorDaemonChallenge,
-} from '../src/sections/executors/public.js'
+} from '../src/services/executor-daemon-auth.js'
 
 const SECRET = 'test-secret'
 const EXECUTOR_ID = '11111111-1111-4111-8111-111111111111'

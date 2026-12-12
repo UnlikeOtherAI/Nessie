@@ -303,6 +303,33 @@ test('a route pushed over open stages returns to the topmost stage on Back', () 
   assert.equal(back.entries.length, 4, 'the outgoing info screen is retained for its slide')
 })
 
+test('Docs item addresses retain stage order within one owner and release it when the owner changes', () => {
+  for (const [owner, otherOwner] of [
+    ['/knowledge-base/spaces/s', '/knowledge-base/spaces/other'],
+    ['/knowledge-base/agents/a', '/knowledge-base/agents/other'],
+    ['/projects/p/docs/spaces/s', '/projects/p/docs/spaces/other'],
+  ]) {
+    const folder = `${owner}/items/f`
+    const document = `${folder}/d`
+    const stack = pushPhoneNavigationStage(
+      pushPhoneNavigationStage(stackAt(folder), 'folder', 'folder payload'),
+      'document', 'document payload',
+    )
+    const opened = advancePhoneNavigationStack(stack, document, 'document route payload')
+    assert.deepEqual(keys(opened), keys(stack))
+    assert.equal(opened.currentIndex, stack.currentIndex)
+    assert.equal(committedPhoneNavigationRoute(opened).pathname, document)
+    assert.equal(opened.entries[1], stack.entries[1])
+    assert.equal(opened.entries[2], stack.entries[2])
+    const back = advancePhoneNavigationStack(popPhoneNavigationStage(opened, 'document'), folder, 'folder route payload')
+    assert.equal(currentPhoneNavigationEntry(back).key, 'stage:folder')
+    assert.equal(committedPhoneNavigationRoute(back).pathname, folder)
+    const switched = advancePhoneNavigationStack(opened, `${otherOwner}/items/d`, 'other owner')
+    assert.equal(hasPhoneNavigationStage(switched, 'folder'), false)
+    assert.equal(hasPhoneNavigationStage(switched, 'document'), false)
+  }
+})
+
 test('with a seed, a fresh stack carries the parent chain as render-only entries beneath the route', () => {
   const seed = (pathname: string) => `seed:${pathname}`
   const cold = createPhoneNavigationStack('/channels/channel_a/info', 'payload:info', 'single', seed)
@@ -333,4 +360,60 @@ test('a push that crosses sections seeds its origin beneath the route, where Bac
   // A real cold start into the same route seeds the registry chain instead.
   const cold = createPhoneNavigationStack('/channels/c1', 'payload:channel', 'single', seed)
   assert.deepEqual(cold.entries.map((entry) => entry.pathname), ['/channels', '/channels/c1'])
+})
+
+test('a tree-menu conversation keeps the menu as its swipe underlay on every layout', () => {
+  const seed = (pathname: string) => `seed:${pathname}`
+  const conversation = '/channels/c1/threads/t1'
+  for (const layout of ['single', 'split'] as const) {
+    for (const start of ['/admin/agents/a1', '/channels/c1', '/channels/c2/threads/t2']) {
+      const from = createPhoneNavigationStack(start, `payload:${start}`, layout, seed)
+      const opened = advancePhoneNavigationStack(from, conversation, 'payload:thread', layout, seed, '/channels')
+      assert.deepEqual(opened.entries.map((entry) => entry.pathname),
+        layout === 'single' ? ['/channels', conversation] : [conversation])
+      if (layout === 'single') assert.equal(opened.entries[0]?.payload, 'seed:/channels')
+      const returned = advancePhoneNavigationStack(opened, '/channels', 'payload:menu', layout, seed)
+      assert.equal(returned.currentIndex, 0)
+      assert.equal(returned.entries[0]?.payload, 'payload:menu')
+      const reopened = advancePhoneNavigationStack(
+        createPhoneNavigationStack(conversation, 'payload:thread', layout, seed),
+        conversation, 'payload:thread-again', layout, seed, '/channels',
+      )
+      assert.deepEqual(reopened.entries.map((entry) => entry.pathname),
+        layout === 'single' ? ['/channels', conversation] : [conversation])
+    }
+  }
+})
+
+
+test('a reply flow retains the same-depth mail thread and returns to its captured layer', () => {
+  const thread = '/mail/gmail/account/threads/thread'
+  const compose = '/mail/gmail/account/compose'
+  const opened = advancePhoneNavigationStack(createPhoneNavigationStack(thread, 'thread payload'), compose, 'compose payload')
+  assert.equal(opened.entries.length, 2)
+  assert.equal(opened.entries[0]?.pathname, thread)
+  assert.equal(opened.entries[0]?.payload, 'thread payload')
+  const returned = advancePhoneNavigationStack(opened, thread, 'updated thread payload')
+  assert.equal(returned.currentIndex, 0)
+  assert.equal(returned.entries[1]?.pathname, compose, 'outgoing flow survives until its Back transition settles')
+})
+
+test('Back onto a retained origin screen returns to its layer rather than pushing a second copy', () => {
+  // The conversation is `parent: 'origin'`; Customer details is its nested
+  // child. Back must land on the conversation layer that holds the draft.
+  const conversation = '/comms/conversations/conversation_a'
+  const details = stackAt('/comms', '/comms/inbox', conversation, `${conversation}/client`)
+  assert.equal(details.currentIndex, 3)
+  const conversationLayer = details.entries[2]?.layerKey
+  const back = advancePhoneNavigationStack(details, conversation, 'payload:conversation-refreshed')
+  assert.equal(back.currentIndex, 2)
+  assert.equal(back.entries.length, 4, 'Customer details stays retained until its slide-out completes')
+  assert.equal(back.entries[2]?.layerKey, conversationLayer)
+  assert.equal(back.entries[2]?.payload, 'payload:conversation-refreshed')
+  assert.equal(new Set(layers(back)).size, back.entries.length, 'two layers share one React key')
+  assert.deepEqual(dropPhoneNavigationEntriesAboveCurrent(back).entries.map((entry) => entry.pathname), [
+    '/comms',
+    '/comms/inbox',
+    conversation,
+  ])
 })

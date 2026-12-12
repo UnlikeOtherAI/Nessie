@@ -99,7 +99,6 @@ test('every compact form selector reaches the shared sliding strip', () => {
     ['../src/layouts/admin-shell/user-menu/PresenceControl.tsx', '<TabBar'],
     ['../src/components/features/deep-water/BriefSettingsEditor.tsx', '<ChoiceGroup'],
     ['../src/components/features/knowledge/VersionHistory.tsx', '<ChoiceGroup'],
-    ['../src/components/features/projects/kanban/BoardCreateDialog.tsx', '<ChoiceGroup'],
   ]
 
   for (const [file, expected] of hosts) {
@@ -111,4 +110,26 @@ test('the sliding pill is absent until the client has measured it', () => {
   // Server markup has no layout to measure, so painting a pill at offset 0
   // would flash it in the wrong place before hydration corrects it.
   assert.doesNotMatch(render(), /tabbar-indicator/)
+})
+
+test('an icon-only strip shows pictures and keeps each label as the name and the tooltip', () => {
+  const html = render({
+    iconOnly: true,
+    role: 'radiogroup',
+    value: 'full',
+    items: [
+      { icon: createElement('svg', { 'data-icon': 'desktop' }), label: 'Full width', value: 'full' },
+      { icon: createElement('svg', { 'data-icon': 'phone' }), label: 'Phone', value: 'phone' },
+    ],
+  })
+  assert.match(html, /aria-label="Full width"[^>]*title="Full width"/)
+  assert.match(html, /aria-label="Phone"[^>]*title="Phone"/)
+  assert.match(html, /data-icon="phone"/)
+  assert.doesNotMatch(html, />Full width</)
+  assert.doesNotMatch(html, />Phone</)
+})
+
+test('an icon-only strip still writes the label of an item that has no picture', () => {
+  const html = render({ iconOnly: true, items: [{ label: 'Prospects', value: 'prospects' }], value: 'prospects' })
+  assert.match(html, />Prospects</)
 })

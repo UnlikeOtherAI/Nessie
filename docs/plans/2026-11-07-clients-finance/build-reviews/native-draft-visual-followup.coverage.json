@@ -1,0 +1,1955 @@
+{
+  "schemaVersion": 1,
+  "artifactType": "independent_image_review_coverage",
+  "reviewDate": "2026-11-08",
+  "reviewerHost": "Minis",
+  "reviewerPlatform": "Windows",
+  "worktree": {
+    "path": "C:/Users/ondre/.t3/worktrees/Nessie/t3-1f670f52",
+    "branch": "t3/native-draft-visual-review",
+    "initialHead": "9a3cbf3c7bf6165a4754d4b303befed7fd2d764f",
+    "initialStatus": "clean",
+    "toolPrepared": true
+  },
+  "report": "native-draft-visual-followup.md",
+  "scope": "Post-fix draft images only; no native ledger, issuance, country-rule, provider or central acceptance.",
+  "inputIndex": {
+    "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/review-index.json",
+    "expectedSha256": "5b928c59500b7d0582a99738065cb73477fe35bbad66ce9ce5975d635fd5dc68",
+    "verifiedSha256": "5b928c59500b7d0582a99738065cb73477fe35bbad66ce9ce5975d635fd5dc68",
+    "untouched": true
+  },
+  "capture": {
+    "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+    "host": "Maxis",
+    "integratedAdminInputFence": "27f82302ac",
+    "fullIntegratedAdminInputFence": "27f82302ac8fe9efc995b4904e02a627d6aedb20",
+    "adminSourceComparison": {
+      "paths": [
+        "admin/src"
+      ],
+      "captureToFence": "no differences",
+      "fenceToInitialHead": "no differences",
+      "applicationReexecutedByReviewer": false
+    }
+  },
+  "runtimeManifest": {
+    "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/evidence.json",
+    "sha256": "8a3de0db09dcd624456c53d4d659333d868765b10146748630c64d9f84f7b534",
+    "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+    "host": "Maxis",
+    "fixture": "finance-drafts-real-router-v1",
+    "completed": true,
+    "evidenceEntryCount": 60,
+    "failureCount": 0,
+    "readOnly": true,
+    "executedByReviewer": false,
+    "ownership": "parent runtime evidence"
+  },
+  "method": {
+    "tool": "view_image",
+    "detail": "original",
+    "individualOriginalOpens": 55,
+    "contactSheetUsed": false,
+    "ocrUsed": false,
+    "sourceImageWrites": false,
+    "sourceHashCheck": "all indexed SHA-256 values matched source bytes",
+    "dimensionCheck": "PNG IHDR width/height matched all index entries",
+    "reviewPerspectives": [
+      "naive first-time person: meaning and next action",
+      "returning person: saved/current state and recovery"
+    ],
+    "grading": "Inspection findings are visual observations, not product acceptance."
+  },
+  "counts": {
+    "indexed": 55,
+    "individuallyInspected": 55,
+    "unopened": 0,
+    "uniquePaths": 55,
+    "desktop1280x900": 21,
+    "phone390x900": 27,
+    "enlarged390x1800": 7,
+    "protectedMaskImages": 0,
+    "modalBlurBackgroundImages": 10
+  },
+  "findingDefinitions": {
+    "F01": {
+      "severity": "minor",
+      "scope": "reviewed conflict fixes",
+      "title": "Internal words and editing helper obscure read-only conflict recovery",
+      "images": [
+        2,
+        23
+      ]
+    },
+    "F02": {
+      "severity": "minor",
+      "scope": "reviewed View-only fix",
+      "title": "View-only retains editing instructions",
+      "images": [
+        47
+      ]
+    },
+    "F03": {
+      "severity": "minor",
+      "scope": "reviewed form presentation",
+      "title": "Desktop fields have uneven control positions",
+      "images": [
+        2,
+        12,
+        15,
+        18,
+        19,
+        20,
+        21
+      ]
+    },
+    "P-V05": {
+      "severity": "major",
+      "priorFinding": "V05",
+      "scope": "unchanged pending draft evidence work",
+      "title": "Same-name file choice and linked-file confirmation remain ambiguous",
+      "images": [
+        6,
+        7,
+        10,
+        27,
+        28,
+        31
+      ]
+    },
+    "P-S06": {
+      "severity": "minor",
+      "priorFinding": "S06",
+      "scope": "unchanged pending draft evidence work",
+      "title": "Selection and metadata refusals need distinct remedies/copy",
+      "images": [
+        8,
+        29,
+        33,
+        34
+      ]
+    },
+    "P-S03": {
+      "severity": "minor",
+      "priorFinding": "S03",
+      "scope": "unchanged pending inventory work; client contexts not reviewed",
+      "title": "Filter identity and local reset remain unclear",
+      "images": [
+        32,
+        37
+      ]
+    },
+    "P-S05": {
+      "severity": "minor",
+      "priorFinding": "S05",
+      "scope": "unchanged pending draft selector work",
+      "title": "Selectors need persistent labels and role-specific actions",
+      "images": [
+        1,
+        16,
+        22,
+        41
+      ]
+    },
+    "P-S01": {
+      "severity": "minor",
+      "priorFinding": "S01",
+      "scope": "remaining home/Help/new-status copy",
+      "title": "Help and new-draft status retain implementation vocabulary",
+      "images": [
+        4,
+        5,
+        11,
+        14,
+        16,
+        17,
+        41
+      ]
+    },
+    "P-S07": {
+      "severity": "minor",
+      "priorFinding": "S07",
+      "scope": "unchanged pending unfiltered draft empty-state copy",
+      "title": "Empty state implies an unexplained view restriction",
+      "images": [
+        5,
+        26
+      ]
+    },
+    "P-O01": {
+      "severity": "optional_preference",
+      "priorFinding": "O01",
+      "scope": "unchanged inventory",
+      "title": "Constant Draft intent status can become Draft",
+      "images": [
+        14,
+        32,
+        39
+      ]
+    }
+  },
+  "observationDefinitions": {
+    "R-V01": "Visible enlarged draft body wraps; lower actions and pending client-context reflow remain unreviewed.",
+    "R-V02": "Displayed line fields have individual corrective feedback and a visible first-error action; behavior is not proved.",
+    "R-V03": "Conflict continuation precedes the previous copy; storage failure has a visible retry action; runtime safety remains separate.",
+    "R-S01": "Draft introduction explains autosave and lack of an issued invoice or amount due.",
+    "R-S02": "Delete confirmation and known tombstones explain retained history and provide the appropriate next action.",
+    "R-S04": "Current and saved names, explicit copy destination, retained-details explanation and View-only notice visibly improve orientation.",
+    "R-O02": "Payment terms is a readable multiline field for the supplied sample; no persistence claim.",
+    "R-SELECTOR": "Same-name clients have readable disambiguating permitted emails; exact identity/selection is runtime evidence.",
+    "R-EVIDENCE": "Captured linked-file/source/refusal state is readable; exact ACLs, bytes and writes require runtime evidence.",
+    "R-HOME": "Draft/client doorways and fictional-demo separation are visible; capability behavior is not inferred.",
+    "R-INVENTORY": "Inventory rows and navigation affordances are readable; current identity and saved document content remain distinct concepts.",
+    "R-PARTIES": "Independent party roles or the visible bill-to region were inspected; lower results are not inferred.",
+    "R-RECOVERY": "Recovered-looking saved status and sample text are visible; no worker persistence or reconciliation test.",
+    "R-ACCESS": "Finance refusal visually withholds the protected editor; no authorization proof.",
+    "E02": "Only the captured region was reviewed; offscreen text and controls are not graded."
+  },
+  "pendingEvidence": {
+    "commit": "0948212604",
+    "additionalConflictContinuationImageCount": 4,
+    "inThisIndex": false,
+    "executedOrCaptured": false,
+    "independentReviewCompleted": false,
+    "obligation": "Parent must execute and capture failed recovery-copy storage, verified retry, continuation and separately preserved previous-copy states; independent image review remains required.",
+    "waitedOrPolled": false
+  },
+  "limitations": [
+    "No keyboard, focus transition/restoration, screen-reader, permission, persistence, money, idempotency or provider behavior is proved by still images.",
+    "No native ledger, issuance, country-rule or provider acceptance is inferred. Xero is optional and never a native Finance prerequisite.",
+    "No client-context, Apps/Xero, modal-Help or private AttachmentViewer follow-up set was supplied; pending findings for those surfaces remain separate.",
+    "The three protected masked JPGs from the original review are not in this index and remain unreviewable. No protected pixels were unmasked.",
+    "No product or central acceptance case was completed; no product source, build, server, database, native app or live financial effect was changed/run."
+  ],
+  "images": [
+    {
+      "id": 1,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-bill-to-picker.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "a927aae8a8d4b89dade7dc29652371f9b7730c2684054143abf6383af4ded997",
+      "reviewId": "I001",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Client picker fits the desktop dialog; same-name businesses have distinct visible emails, but type/search rely on their value/placeholder and the title omits the bill-to role.",
+        "findingIds": [
+          "P-S05"
+        ],
+        "observationIds": [
+          "R-SELECTOR"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [
+          "Underlying page is intentionally blurred/dimmed by the modal; only the unobscured dialog was reviewed."
+        ],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 2,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-competing-tab-conflict.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "c0808b1d5b29ef1e8fd8f6b2b36fa16a69249ecd81173965fa75135e2a6c5e32",
+      "reviewId": "I002",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Conflict continuation is visible before the previous copy. Check outcome and local words remain vague; faded previous-copy fields retain an editing helper, and their desktop input tops are uneven.",
+        "findingIds": [
+          "F01",
+          "F03"
+        ],
+        "observationIds": [
+          "R-V03"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 3,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-delete-confirmation.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "2be4d40da981d7bddf94a4296d096fece22470ddff72e515a9cb21791e76efaa",
+      "reviewId": "I003",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Delete confirmation explicitly says active-list removal, no restoration and retained history. Cancel and Delete draft are legible and separated. No foreground overlap.",
+        "findingIds": [],
+        "observationIds": [
+          "R-S02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [
+          "Underlying page is intentionally blurred/dimmed by the modal; only the unobscured dialog was reviewed."
+        ],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 4,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-deleted-through-header-after-reload.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "819fe590c34a075a8f61db51ba70a839ffc0c30b8da9cd3e7a42543f14c8b203",
+      "reviewId": "I004",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Known deletion has retained-history text and Back to invoice drafts; editor and uncertain-outcome actions are absent from the visible body. Help still discusses editing and recovery.",
+        "findingIds": [
+          "P-S01"
+        ],
+        "observationIds": [
+          "R-S02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 5,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-empty-inventory.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "9471d608dd7f7d6e20c515e81e9434b7900653beba5d12a8c94801d927a47060",
+      "reviewId": "I005",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Empty inventory has a visible New invoice draft action and clearer autosave introduction. In this view remains vague with no visible filter; Help still explains editor mechanics.",
+        "findingIds": [
+          "P-S01",
+          "P-S07"
+        ],
+        "observationIds": [
+          "R-S01"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 6,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-evidence-current-source-files.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "94f15b4674ae2a12e2972ea33f4c4febc6cd91d61059d01b897c8b2dbde8018e",
+      "reviewId": "I006",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "File dialog fits; Source and Search filenames have persistent labels. Two same-evidence.txt rows differ only by 12/34 bytes and show no preview/source-opening action.",
+        "findingIds": [
+          "P-V05"
+        ],
+        "observationIds": [
+          "R-EVIDENCE"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [
+          "Underlying page is intentionally blurred/dimmed by the modal; only the unobscured dialog was reviewed."
+        ],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 7,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-evidence-linked-exact-file.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "859743bd8b9febfa384b71098b9d5e9ca987a9ee2e1b8ca2610add4e7e4ac2e9",
+      "reviewId": "I007",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Linked evidence shows same-evidence.txt, Download and Remove link; source, size and preview are not visible, so the earlier ambiguous choice cannot be confirmed here.",
+        "findingIds": [
+          "P-V05"
+        ],
+        "observationIds": [
+          "R-EVIDENCE"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 8,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-evidence-selection-denied.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "3fddc39c04750c67a7713f7444806a9ba9c09f4bfa0dae4bb350eb179fef2dea",
+      "reviewId": "I008",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Selection refusal remains readable below two same-name rows, but Check the source has no visible source-opening action.",
+        "findingIds": [
+          "P-S06"
+        ],
+        "observationIds": [
+          "R-EVIDENCE"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [
+          "Underlying page is intentionally blurred/dimmed by the modal; only the unobscured dialog was reviewed."
+        ],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 9,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-evidence-selection-retired-after-hidden.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "1063d5d9b3579d01de198ff861761f2b2f1ba522bb4bb7a466ede32bb3354c25",
+      "reviewId": "I009",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "After the indexed retired-selection state the picker is closed and the editor says no evidence is linked. The still does not establish why it closed or any absence of writes.",
+        "findingIds": [],
+        "observationIds": [
+          "R-EVIDENCE"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 10,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-evidence-source-reopened.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "bb090419f3e9d7899e317521cbde5451d172af1738ee436a39fee2caaad43ed6",
+      "reviewId": "I010",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Reopened file chooser is readable with labelled source/search and the same ambiguous two-file list. No file preview or source-opening control is visible.",
+        "findingIds": [
+          "P-V05"
+        ],
+        "observationIds": [
+          "R-EVIDENCE"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [
+          "Underlying page is intentionally blurred/dimmed by the modal; only the unobscured dialog was reviewed."
+        ],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 11,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-finance-home.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "13c7aa8f7a75b60f25135807efd5eea6e9e1cdcad5a8697dfb0b95eb65c74562",
+      "reviewId": "I011",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Finance home has Invoice drafts, a client doorway and an explicitly fictional demo. Intro/Help still describe Finance context and broadly unavailable records rather than the reachable draft task.",
+        "findingIds": [
+          "P-S01"
+        ],
+        "observationIds": [
+          "R-HOME"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 12,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-historic-vs-current.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "dde3f3950767338812052174853feca47beb9072f09089adb333c22d3b8db087",
+      "reviewId": "I012",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Current Clients name and Accepted historic correction are clearly separated; Copy current name to this draft names the destination. Name/registration input tops are uneven.",
+        "findingIds": [
+          "F03"
+        ],
+        "observationIds": [
+          "R-S04"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 13,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-invalid-line-preserved.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "03cd262f34794e3e5a71e3b8e488550d7afb5292085fd1cc502a483da3931f5d",
+      "reviewId": "I013",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Invalid 12,50 remains visible. Unit price, Discount and Tax calculation have red borders and specific corrective text; status and Go to first error explain recovery. Focus appearance is visible but movement/ARIA behavior is not proved.",
+        "findingIds": [],
+        "observationIds": [
+          "R-V02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 14,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-inventory.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "166980d428f91f8fba49f30056d69a51ae901c26ec1d616d441e77b59e5de400",
+      "reviewId": "I014",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Desktop inventory has a readable bill-to name, last-saved time and row chevron. Constant Draft intent adds jargon; Help remains editor-focused.",
+        "findingIds": [
+          "P-S01",
+          "P-O01"
+        ],
+        "observationIds": [
+          "R-INVENTORY"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 15,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-local-storage-refusal.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "e201ab4d17f69c1828437b455fb908d8c62169f1af6744c95dd2b9f93f52d204",
+      "reviewId": "I015",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Storage refusal explains recovery-copy failure and keeping the page open; Try saving again is immediately visible. Payment terms is multiline with all sample words visible. Desktop paired controls have uneven input tops.",
+        "findingIds": [
+          "F03"
+        ],
+        "observationIds": [
+          "R-V03",
+          "R-O02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 16,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-new-draft-before-client.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "d03170e17e73aded3a8c71d9d6edc2f95c10e93d5304d057248fdc4df9c79514",
+      "reviewId": "I016",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "First-use editor explains autosave/no invoice or amount due and shows three distinct party sections. Status still says Valid intent; all role actions say Choose client.",
+        "findingIds": [
+          "P-S01",
+          "P-S05"
+        ],
+        "observationIds": [
+          "R-S01",
+          "R-PARTIES"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 17,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-permanent-tombstone.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "6523a019691f28a871880106ea483d3819094ffefd19a844cd021637e7e98192",
+      "reviewId": "I017",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Permanent-tombstone capture shows retained-history wording and Back to invoice drafts with no editor or Check outcome. Help still discusses editing/recovery.",
+        "findingIds": [
+          "P-S01"
+        ],
+        "observationIds": [
+          "R-S02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 18,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-receipt-recovered-after-reload.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "a69d9b7db30665b9452f5050fbcabeb7efcbf7d1eb36eb33991e0c08f450f65f",
+      "reviewId": "I018",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Recovered capture visibly says Saved to Finance and shows multiline Payment terms with sample text retained. Desktop paired fields have uneven input tops. Neither recovery nor persistence is inferred from the still.",
+        "findingIds": [
+          "F03"
+        ],
+        "observationIds": [
+          "R-O02",
+          "R-RECOVERY"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 19,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-retained-during-crm-denial.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "fee8df33e4f54a19e1b8cc7d57df55a8e03d65ebba6f3412098152d956862f6e",
+      "reviewId": "I019",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "CRM refusal with Retry precedes the explicit saved-details explanation; retained name and Explicitly copied from Clients provenance remain readable. Desktop name/registration input tops are uneven.",
+        "findingIds": [
+          "F03"
+        ],
+        "observationIds": [
+          "R-S04"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 20,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-retained-editor.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "8bb495270cf3d7118d8bb792891b9230cd9c3c8f577fe03e35f4a705482ec2ba",
+      "reviewId": "I020",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Live Harbour Studio is visibly current; Retained legal debtor is the saved draft name with a draft-only helper and explicit copy action. Desktop name/registration input tops are uneven.",
+        "findingIds": [
+          "F03"
+        ],
+        "observationIds": [
+          "R-S04"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 21,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/1280-separate-parties.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 1280,
+      "height": 900,
+      "sha256": "18d629289a17760a66f97a1cfd9ab45252b21aa92d3c73f8c80c4dbf244b406d",
+      "reviewId": "I021",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Indexed separate-parties capture shows only the bill-to region and blank saved name under the current CRM name; lower optional-party selections are outside the frame. Desktop paired inputs are uneven.",
+        "findingIds": [
+          "F03"
+        ],
+        "observationIds": [
+          "R-PARTIES",
+          "E02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": [
+          "Resulting payer and delivery selections are below the supplied frame."
+        ]
+      }
+    },
+    {
+      "id": 22,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-bill-to-picker.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "7a7168c7b26b59b588b964188ccf1a7affe8a42a0c11e98f69dd22ac8d72054a",
+      "reviewId": "I022",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Phone client dialog fits with both same-name rows and disambiguating emails readable. Record type/search lack persistent labels and title omits the bill-to role.",
+        "findingIds": [
+          "P-S05"
+        ],
+        "observationIds": [
+          "R-SELECTOR"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [
+          "Underlying page is intentionally blurred/dimmed by the modal; only the unobscured dialog was reviewed."
+        ],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 23,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-competing-tab-conflict.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "c2b9eb0a1cc22c68d067b369ef6a7c1b1641b4dfa1b361d08f6cb5dff84eb7be",
+      "reviewId": "I023",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Phone continuation is readable in the first viewport before previous-copy fields; the previous copy is clearly separated. Check outcome/local words and the read-only editing helper remain imprecise.",
+        "findingIds": [
+          "F01"
+        ],
+        "observationIds": [
+          "R-V03"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 24,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-delete-confirmation.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "7534bf5e8d12d12c607fad1b410f291240f75c2acb1e4cfaeb542c89716163c1",
+      "reviewId": "I024",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Phone deletion confirmation fits within the viewport; retained-history/no-restore copy, Cancel and Delete draft are all readable.",
+        "findingIds": [],
+        "observationIds": [
+          "R-S02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [
+          "Underlying page is intentionally blurred/dimmed by the modal; only the unobscured dialog was reviewed."
+        ],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 25,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-deleted-through-header-after-reload.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "2499c49568450356cf3b46699d0eb0103cc9aad3128d5243c56b8a7a8f88de55",
+      "reviewId": "I025",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Phone post-header-deletion capture shows retained history and Back to invoice drafts, with no editor or uncertain-outcome action.",
+        "findingIds": [],
+        "observationIds": [
+          "R-S02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 26,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-empty-inventory.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "22aa5dab135cd4a0cd5c2e95da4bbf0cbe58d41b6af1ef0d14b108a51e758b4a",
+      "reviewId": "I026",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Phone empty inventory has a visible New invoice draft action and explanatory introduction; in this view still implies an unexplained restriction.",
+        "findingIds": [
+          "P-S07"
+        ],
+        "observationIds": [
+          "R-S01"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 27,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-evidence-current-source-files.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "92858592f68c856fb9592c19087b7d52614c74ef4afcc683b02a7866f9f2be48",
+      "reviewId": "I027",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Phone evidence chooser reflows Source/Search filenames above both same-name rows; type/size are readable. No preview or source-opening action is visible.",
+        "findingIds": [
+          "P-V05"
+        ],
+        "observationIds": [
+          "R-EVIDENCE"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [
+          "Underlying page is intentionally blurred/dimmed by the modal; only the unobscured dialog was reviewed."
+        ],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 28,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-evidence-linked-exact-file.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "1e108d03c21cbfbdc00ed9777f1fefb92172be2a8a30542881815c7be411805d",
+      "reviewId": "I028",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Phone linked evidence shows filename, Download and Remove link without overlap; it omits the size/source needed to distinguish the same-name files.",
+        "findingIds": [
+          "P-V05"
+        ],
+        "observationIds": [
+          "R-EVIDENCE"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 29,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-evidence-selection-denied.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "cd3908f954b1ae11631c049696fa1bddd808bf5ebe6fd405c3700157bffdc67a",
+      "reviewId": "I029",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Phone selection-denied text wraps and keeps both file choices visible. It asks the person to check the source without a visible source-opening control.",
+        "findingIds": [
+          "P-S06"
+        ],
+        "observationIds": [
+          "R-EVIDENCE"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [
+          "Underlying page is intentionally blurred/dimmed by the modal; only the unobscured dialog was reviewed."
+        ],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 30,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-evidence-selection-retired-after-hidden.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "4eea1c3d364e5062109476a4554300212dbbd27e2a834f04123058c65598f34b",
+      "reviewId": "I030",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Indexed retired-selection phone capture has no open picker and says no evidence is linked; no runtime retirement or write behavior is inferred.",
+        "findingIds": [],
+        "observationIds": [
+          "R-EVIDENCE"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 31,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-evidence-source-reopened.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "92858592f68c856fb9592c19087b7d52614c74ef4afcc683b02a7866f9f2be48",
+      "reviewId": "I031",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Reopened phone file chooser is readable with persistent source/search labels; identical supplied bytes to I027 were nonetheless individually opened. Same-name selection remains ambiguous.",
+        "findingIds": [
+          "P-V05"
+        ],
+        "observationIds": [
+          "R-EVIDENCE"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [
+          "Underlying page is intentionally blurred/dimmed by the modal; only the unobscured dialog was reviewed."
+        ],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 32,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-explicit-client-filter.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "ab19d86838199e19841c99e76499041694f9fed04a914fe95b60db1cf2c0f403",
+      "reviewId": "I032",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Explicit filter offers Show all drafts but says exact selected client without identifying the current permitted client. The row carries a retained document name and Draft intent.",
+        "findingIds": [
+          "P-S03",
+          "P-O01"
+        ],
+        "observationIds": [
+          "R-INVENTORY"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 33,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-file-bytes-denied.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "1ee74f39a2929f94ff7bfeaab57aa7106c710c6ee9f8afbcd441e1384ef6075b",
+      "reviewId": "I033",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Byte-denied phone capture keeps the filename and link controls with a download-specific refusal. The wording does not reassure that draft/link are unchanged.",
+        "findingIds": [
+          "P-S06"
+        ],
+        "observationIds": [
+          "R-EVIDENCE"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 34,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-file-metadata-denied.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "5fac2f8233b51da50f9354ffa101cfc0a5754d310e27a5737f5ad77e8953c98c",
+      "reviewId": "I034",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Metadata-denied phone capture withholds the filename and offers Retry/Remove link, but calls the failure a download refusal.",
+        "findingIds": [
+          "P-S06"
+        ],
+        "observationIds": [
+          "R-EVIDENCE"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 35,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-finance-home.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "39e78b2860db0c4d613afc31f6d22259535fdfea8760a31d7269c8c2853171f5",
+      "reviewId": "I035",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Phone Finance menu clearly separates live client/draft doorways from DEMO - FICTIONAL DATA. This frame is the menu, not the desktop home body/Help.",
+        "findingIds": [],
+        "observationIds": [
+          "R-HOME"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 36,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-historic-vs-current.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "1fe7228b59de4f63b3e6da1edc738aed02da9ef8721500750c9245fb7f12190e",
+      "reviewId": "I036",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Phone current CRM name wraps above an explicit Copy current name to this draft action; saved Accepted historic correction and draft-only helper are distinct. No visible action clipping.",
+        "findingIds": [],
+        "observationIds": [
+          "R-S04"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 37,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-invalid-client-filter.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "d872147a424e010b3e77c08c4d8f44cf8c97b89d56ef9730ef4e7fdf2c43b120",
+      "reviewId": "I037",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Invalid-filter phone state names an incomplete or invalid address/filter but offers no local Show all drafts or Choose client remedy; header Back remains visible.",
+        "findingIds": [
+          "P-S03"
+        ],
+        "observationIds": [
+          "R-INVENTORY"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 38,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-invalid-line-preserved.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "91cfc45784e89e232da04770fe764e41ea424b0ba728b6bbcdc097c6b70534bb",
+      "reviewId": "I038",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Scrolled phone line editor shows exact invalid 12,50, individual red errors for price/discount/tax, Go to first error and Add line. The cropped header/summary top is a frame limitation, not diagnosed reflow failure.",
+        "findingIds": [],
+        "observationIds": [
+          "R-V02",
+          "E02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": [
+          "Scrolled capture excludes the header and top of the save-status summary."
+        ]
+      }
+    },
+    {
+      "id": 39,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-inventory.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "af253c8ae14d57cb522b20f2f8831a173ff9b192ec74c29656559f32028b28db",
+      "reviewId": "I039",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Phone inventory presents retained document name, last save and chevron legibly. Draft intent remains a redundant status.",
+        "findingIds": [
+          "P-O01"
+        ],
+        "observationIds": [
+          "R-INVENTORY"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 40,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-local-storage-refusal.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "33dfd4b7a614483240b8eba190f47e2ac128149df18b69015b5e81b071809e37",
+      "reviewId": "I040",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Phone storage refusal and Try saving again fit before document fields. Multiline Payment terms shows the sample words; currency remains unselected. No outcome behavior is inferred.",
+        "findingIds": [],
+        "observationIds": [
+          "R-V03",
+          "R-O02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 41,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-new-draft-before-client.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "d431eb3e969abb7aed0c7a826d8fac8421f5abc72fe067842bd1a0f3955a0972",
+      "reviewId": "I041",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Phone first-use editor shows all three empty roles and explains optional payer/delivery contact. Autosave status still says Valid intent and each action says Choose client.",
+        "findingIds": [
+          "P-S01",
+          "P-S05"
+        ],
+        "observationIds": [
+          "R-S01",
+          "R-PARTIES"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 42,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-permanent-tombstone.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "2499c49568450356cf3b46699d0eb0103cc9aad3128d5243c56b8a7a8f88de55",
+      "reviewId": "I042",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Permanent-tombstone phone image individually opened despite identical bytes to I025: retained-history message and Back to invoice drafts, no editor.",
+        "findingIds": [],
+        "observationIds": [
+          "R-S02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 43,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-receipt-recovered-after-reload.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "1890d311aab7c3897651e35795f69730a7c749c09a84ee957467348e76424b4d",
+      "reviewId": "I043",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Recovered phone image says Saved to Finance and shows all sample terms in the multiline Payment terms field. Empty currency and issuer fields are legible; persistence is outside still-image proof.",
+        "findingIds": [],
+        "observationIds": [
+          "R-O02",
+          "R-RECOVERY"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 44,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-retained-during-crm-denial.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "4b8152563d64926c47b78c412ded0fd97783d1f8011c61cb1f7f74ae14b49392",
+      "reviewId": "I044",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Phone CRM denial keeps a truthful refusal, Retry and explicit saved-details explanation. Retained name and copied-from-Clients provenance remain distinct from a current record.",
+        "findingIds": [],
+        "observationIds": [
+          "R-S04"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 45,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-retained-editor.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "124bfc006c4cd426f2f8ca6855302ca9a06494db3e2020fb4fe32f90620dedb5",
+      "reviewId": "I045",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Phone current Live Harbour Studio and retained legal debtor are clearly separate, with explicit draft-only copy action and helper. Lower address fields extend below the capture.",
+        "findingIds": [],
+        "observationIds": [
+          "R-S04"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 46,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-separate-parties.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "670af24cc5013e986099e937ec802ca0904abc89fc0ccf2b42bf0e4449f466da",
+      "reviewId": "I046",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Indexed separate-parties phone frame covers only bill-to/current name/blank saved name. Payer and delivery selections are below the captured region, so their resulting values are unreviewed.",
+        "findingIds": [],
+        "observationIds": [
+          "R-PARTIES",
+          "E02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": [
+          "Resulting payer and delivery selections are below the supplied frame."
+        ]
+      }
+    },
+    {
+      "id": 47,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-view-only.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "913882f109f494c01f4f5867aa614703651404d581af4da38fe71c100bb07304",
+      "reviewId": "I047",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_with_findings",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "View only notice is explicit and party-change/copy actions are absent, but Bill to still says Choose and the faded saved-name field still says Changing this field updates only this draft.",
+        "findingIds": [
+          "F02"
+        ],
+        "observationIds": [
+          "R-S04"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 48,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-view-revoked.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 900,
+      "sha256": "edc9996311759d1f98ae55d6179d6c3319fdf2f9dd09922df308b969dea58f93",
+      "reviewId": "I048",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Finance-view refusal leaves a generic Invoice draft title, access message and Retry with no protected editor content visible. This is visual state evidence only.",
+        "findingIds": [],
+        "observationIds": [
+          "R-ACCESS"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": []
+      }
+    },
+    {
+      "id": 49,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-zoom-cs.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 1800,
+      "sha256": "824aa4cff11b7d48871bb77b01dc29567bd5351149bf09cb50a8d89701362717",
+      "reviewId": "I049",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Czech 390 px/200% capture wraps introduction, party heading, chooser label and visible long current-name fragment inside the frame. Copy action, saved-name fields, country hint and full name ending are below it.",
+        "findingIds": [],
+        "observationIds": [
+          "R-V01",
+          "E02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": [
+          "Capture ends inside the long current name. Lower copy actions, saved fields, country hint and full name ending are outside the supplied frame.",
+          "Only a document icon is visible in the header region; native/browser chrome and navigation are not established."
+        ]
+      }
+    },
+    {
+      "id": 50,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-zoom-de.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 1800,
+      "sha256": "a0148d1d5c13bc0a5588149e9345f8a074c4c03de747cc079a8b07cfe2490a0c",
+      "reviewId": "I050",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "German 390 px/200% capture wraps introduction/current-name fragment; long Rechnungsempfänger heading fits the image and chooser label is readable. Copy action and saved fields are outside the frame.",
+        "findingIds": [],
+        "observationIds": [
+          "R-V01",
+          "E02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": [
+          "Capture ends inside the long current name. Lower copy actions, saved fields, country hint and full name ending are outside the supplied frame.",
+          "Only a document icon is visible in the header region; native/browser chrome and navigation are not established."
+        ]
+      }
+    },
+    {
+      "id": 51,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-zoom-en-GB.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 1800,
+      "sha256": "1582a7947a2e8d1f2b70b668f97f3a5930eed5ef89482c6a29dd6fd3832ed67b",
+      "reviewId": "I051",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "en-GB 390 px/200% capture has readable wrapped introduction, Choose client and long current-name fragment without visible horizontal clipping. Copy action and saved fields are below the frame.",
+        "findingIds": [],
+        "observationIds": [
+          "R-V01",
+          "E02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": [
+          "Capture ends inside the long current name. Lower copy actions, saved fields, country hint and full name ending are outside the supplied frame.",
+          "Only a document icon is visible in the header region; native/browser chrome and navigation are not established."
+        ]
+      }
+    },
+    {
+      "id": 52,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-zoom-en-US.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 1800,
+      "sha256": "15bffb79b350c091d0ae67a28cd9e53b925e59b12ce3640e319464b6f5917abe",
+      "reviewId": "I052",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "en-US 390 px/200% capture has readable wrapped introduction, Choose client and long current-name fragment. No visible horizontal clipping; lower copy action and saved fields are outside the frame.",
+        "findingIds": [],
+        "observationIds": [
+          "R-V01",
+          "E02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": [
+          "Capture ends inside the long current name. Lower copy actions, saved fields, country hint and full name ending are outside the supplied frame.",
+          "Only a document icon is visible in the header region; native/browser chrome and navigation are not established."
+        ]
+      }
+    },
+    {
+      "id": 53,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-zoom-es.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 1800,
+      "sha256": "cb7923ad6b5f16283d728d95963fa5f8f091b4d7bf833f83910a73d98e066ed4",
+      "reviewId": "I053",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Spanish 390 px/200% capture wraps its two-line party heading, introduction and long current-name fragment; Elegir cliente fits. Lower copy action and saved fields are outside the frame.",
+        "findingIds": [],
+        "observationIds": [
+          "R-V01",
+          "E02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": [
+          "Capture ends inside the long current name. Lower copy actions, saved fields, country hint and full name ending are outside the supplied frame.",
+          "Only a document icon is visible in the header region; native/browser chrome and navigation are not established."
+        ]
+      }
+    },
+    {
+      "id": 54,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-zoom-fr.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 1800,
+      "sha256": "c901240401884ba3140677afb35a214ed89bde32d77048ed0082bfe5f7d817d7",
+      "reviewId": "I054",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "French 390 px/200% capture wraps introduction, two-line party heading and long current-name fragment; Choisir un client fits. Lower copy action and saved fields are outside the frame.",
+        "findingIds": [],
+        "observationIds": [
+          "R-V01",
+          "E02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": [
+          "Capture ends inside the long current name. Lower copy actions, saved fields, country hint and full name ending are outside the supplied frame.",
+          "Only a document icon is visible in the header region; native/browser chrome and navigation are not established."
+        ]
+      }
+    },
+    {
+      "id": 55,
+      "path": "C:/Users/ondre/.nessie/testing/clients-finance-build/bfed48d83a3919af1c8a8e0376df06f87ca01f75/draft-review-21/draft-shots/390-zoom-it.png",
+      "revision": "bfed48d83a3919af1c8a8e0376df06f87ca01f75",
+      "width": 390,
+      "height": 1800,
+      "sha256": "977212516dc8cc6a24feff058e5c5913275c84ab17cf417358e3a8f2a2ea2749",
+      "reviewId": "I055",
+      "sourceVerification": {
+        "sha256Verified": true,
+        "pngSignatureVerified": true,
+        "dimensionsVerified": true,
+        "bytesUnmodified": true
+      },
+      "inspection": {
+        "status": "individually_inspected_observation_only",
+        "tool": "view_image",
+        "detail": "original",
+        "openedOriginal": true,
+        "observedState": "Italian 390 px/200% capture wraps introduction, two-line party heading and long current-name fragment; Scegli cliente fits. Lower copy action and saved fields are outside the frame.",
+        "findingIds": [],
+        "observationIds": [
+          "R-V01",
+          "E02"
+        ],
+        "protectedMasks": [],
+        "unreviewableRegions": [],
+        "frameLimitations": [
+          "Capture ends inside the long current name. Lower copy actions, saved fields, country hint and full name ending are outside the supplied frame.",
+          "Only a document icon is visible in the header region; native/browser chrome and navigation are not established."
+        ]
+      }
+    }
+  ]
+}

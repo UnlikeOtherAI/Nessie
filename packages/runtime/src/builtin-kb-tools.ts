@@ -1,4 +1,7 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
+import { WIREFRAME_TOOL_DEFINITIONS } from './builtin-wireframe-tools.js'
+import { DOCUMENT_READ_CONTROL_DESCRIPTION, DOCUMENT_READ_CONTROL_PROPERTIES } from './builtin-document-controls.js'
+import { REPEAT_READ_FRESH_PROPERTY, repeatReadSentence } from './builtin-repeat-reads.js'
 
 // Read-only knowledge-base discovery tools shared by every agent (not gated
 // behind personalAssistantOnly): search, read a single page's full content,
@@ -12,11 +15,17 @@ export const KB_SEARCH_TOOL_DEFINITION: BuiltinToolDefinition = {
   label: 'KB Search',
   description:
     'Search the knowledge base (hybrid semantic + keyword). Returns compact ' +
-    'hits; use kb_page_read for full content.',
+    'hits; use kb_page_read for full content. Without scope filters this searches accessible spaces; ' +
+    'listing those spaces does not broaden the search. For a missing named document, use a focused ' +
+    'query and at most one useful alternate. If neither finds it, report that you could not find it in ' +
+    'the searched sources and ask for a link or location. Continue searching only with a concrete new ' +
+    'lead from the results or the person. A search miss does not prove that the document does not exist.',
   parameters: {
     type: 'object',
     properties: {
       query: { type: 'string', description: 'The search query' },
+      present: { type: 'boolean', description: 'Show these documents as a list the person can open in chat.' },
+      publishedOnly: { type: 'boolean', description: 'Search published versions without consuming pending draft metadata.' },
       spaceId: {
         type: 'string',
         description: 'Optional knowledge-base space id to scope the search to',
@@ -48,11 +57,17 @@ export const KB_PAGE_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
   label: 'KB Page Read',
   description:
     "Read a knowledge page's text. The result pins a versionId and returns a "
-    + 'nextOffset when more text remains; pass both back to continue without mixing revisions.',
+    + 'nextOffset when more text remains; pass both back to continue without mixing revisions. '
+    + 'Publication retains source restrictions. A person can review and share the exact published body '
+    + 'with its project from the document’s Let <project> read this button. Agents cannot approve this release.'
+    + DOCUMENT_READ_CONTROL_DESCRIPTION + repeatReadSentence('Reading the same exact versionId'),
   parameters: {
     type: 'object',
     properties: {
       pageId: { type: 'string', description: 'Knowledge-base page id' },
+      ...REPEAT_READ_FRESH_PROPERTY,
+      ...DOCUMENT_READ_CONTROL_PROPERTIES,
+      publishedOnly: { type: 'boolean', description: 'Read only the published version and its caption, without draft metadata.' },
       versionId: {
         type: 'string',
         description: 'Exact version to continue reading; omit on the first call',
@@ -74,6 +89,58 @@ export const KB_PAGE_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
   safe: true,
 }
 
+/**
+ * Who is in a document right now — the agent's view of the participant strip
+ * a person sees at the top of the page. A tool rather than injected context:
+ * presence matters at one moment, before writing into a page somebody is in.
+ * docs/standards/collaboration-presence.md
+ */
+export const KB_PAGE_PRESENCE_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'kb_page_presence',
+  category: 'knowledge',
+  label: 'Who is in a document',
+  summary: 'List who is in a document or spreadsheet now, and where each one is.',
+  description:
+    'Call before editing a page somebody may be working in. Returns one line per participant: name, '
+    + 'person or agent, and their location (section, sheet and cells) as text. Nothing is stored; the '
+    + 'answer is who announced themselves within the last moment.',
+  parameters: {
+    type: 'object',
+    properties: {
+      pageId: { type: 'string', description: 'Knowledge-base page id' },
+    },
+    required: ['pageId'],
+  },
+  safe: true,
+}
+
+export const KB_WORKBOOK_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'kb_workbook_read', category: 'knowledge', label: 'KB Workbook Read', safe: true,
+  summary: 'Read selected original Excel rows without importing the workbook.',
+  description: 'Read a saved original XLSX file through the Documents preview reader. Omit columns to discover '
+    + 'worksheet/header names only; no data cells are returned until you explicitly choose columns. '
+    + 'Choose only fields needed for the task; do not select credentials or token-bearing links. '
+    + 'Pass the returned versionId and worksheet on subsequent calls. Each row comes back with its Excel row '
+    + '`number`, which counts the header row; when you cite or save a row, copy that number from the result '
+    + 'beside the row\'s own key value instead of working it out. '
+    + 'This reads literal/cached values, never evaluates formulas or follows cell links.',
+  parameters: {
+    type: 'object', required: ['pageId'], properties: {
+      pageId: { type: 'string', description: 'Documents page id of the original XLSX file.' },
+      versionId: { type: 'string', description: 'Exact saved version. Omit only on the first call to pin the latest.' },
+      worksheet: { type: 'string', description: 'Exact worksheet name; omitted discovery starts at the first sheet.' },
+      headerRow: { type: 'integer', minimum: 1, maximum: 1048576,
+        description: 'Excel row containing field names (default 1).' },
+      firstRow: { type: 'integer', minimum: 1, maximum: 1048576,
+        description: 'Original one-based Excel row (default 1).' },
+      limit: { type: 'integer', minimum: 1, maximum: 25, description: 'Maximum original rows to read (default 5).' },
+      columns: { type: 'array', minItems: 1, maxItems: 16,
+        items: { anyOf: [{ type: 'string' }, { type: 'integer', minimum: 1, maximum: 512 }] },
+        description: 'Explicit exact header names or one-based indices, up to 16. Omit for header discovery only.' },
+    },
+  },
+}
+
 export const KB_PAGE_DIFF_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'kb_page_diff',
   category: 'knowledge',
@@ -82,7 +149,7 @@ export const KB_PAGE_DIFF_TOOL_DEFINITION: BuiltinToolDefinition = {
   description:
     'What changed in a knowledge page between two versions, as line-diff hunks (- removed, + added), '
     + 'at most 12000 characters. A document-change wake names the pageId and both versionIds; read the '
-    + 'change with this before you act on it.',
+    + 'change with this before you act on it. Without version ids, list them with kb_page_versions.',
   parameters: {
     type: 'object',
     properties: {
@@ -91,6 +158,32 @@ export const KB_PAGE_DIFF_TOOL_DEFINITION: BuiltinToolDefinition = {
       toVersionId: { type: 'string', description: 'The newer version, the one the change ends at' },
     },
     required: ['pageId', 'fromVersionId', 'toVersionId'],
+  },
+  safe: true,
+}
+
+/**
+ * The history a person opens beside a document, for an agent asked what
+ * changed and when. It is how a run finds the two `versionId`s `kb_page_diff`
+ * compares (docs/standards/agent-documents.md).
+ */
+export const KB_PAGE_VERSIONS_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'kb_page_versions',
+  category: 'knowledge',
+  summary: 'List a document\'s saved versions, newest first: when and by whom it changed.',
+  label: 'Document version history',
+  description:
+    "List a document's saved versions, newest first, 50 per call. Use it to see when and by whom a document "
+    + 'changed, or to find an earlier version. Each line gives versionId, versionNumber, time, author and the '
+    + 'name given to the change. Pass the returned cursor for older versions. Compare two with '
+    + 'kb_page_diff(pageId, fromVersionId, toVersionId); read one with kb_page_read(pageId, versionId).',
+  parameters: {
+    type: 'object',
+    properties: {
+      pageId: { type: 'string', description: 'Knowledge-base page id' },
+      cursor: { type: 'string', description: 'nextCursor from the previous call, for older versions' },
+    },
+    required: ['pageId'],
   },
   safe: true,
 }
@@ -106,6 +199,7 @@ export const KB_LIST_TOOL_DEFINITION: BuiltinToolDefinition = {
   parameters: {
     type: 'object',
     properties: {
+      publishedOnly: { type: 'boolean', description: 'List published documents only; omit pending drafts and their metadata.' },
       spaceId: {
         type: 'string',
         description:
@@ -129,11 +223,14 @@ export const KB_LIST_TOOL_DEFINITION: BuiltinToolDefinition = {
 export const KB_DRAFT_WRITE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'kb_draft_write',
   category: 'knowledge',
-  summary: 'Create a rich-text page draft or a new draft version for review.',
+  summary: 'Amend an existing rich-text page with a draft version, or create a new page.',
   label: 'KB Draft Write',
   description:
-    'Create a knowledge page or add a new draft version to an existing page. ' +
-    'Drafts only — a human reviews and publishes.',
+    'Amend an existing rich-text knowledge page (kind=document) by supplying its pageId and complete revised HTML body. '
+    + 'Read the existing page first and preserve its identity; this appends a draft version, even when it is published. '
+    + 'For a project amendment, pass its publishedVersionId as baseVersionId and write only the revised body; '
+    + 'this preserves other pending drafts without inheriting their unread content. '
+    + 'Omit pageId only to create a new page. Drafts only — a human reviews and publishes.',
   parameters: {
     type: 'object',
     properties: {
@@ -145,6 +242,10 @@ export const KB_DRAFT_WRITE_TOOL_DEFINITION: BuiltinToolDefinition = {
         type: 'string',
         description:
           'Existing page id — when set, adds a new draft version to this page instead of creating a new one',
+      },
+      baseVersionId: {
+        type: 'string',
+        description: 'Current publishedVersionId to amend. Requires pageId; body only, no title/summary/labels edits.',
       },
       title: { type: 'string', description: 'Page title (required when creating a new page)' },
       body: { type: 'string', description: 'Draft body as an HTML string' },
@@ -193,7 +294,8 @@ export const KB_DOCUMENT_COMPOSE_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'Live-write a complete markdown document as a new knowledge-base file.',
   label: 'KB Document Compose',
   description:
-    'Write a complete markdown document and save it as a .md file in the knowledge base. '
+    'Create a new Markdown document as a .md file in the knowledge base. This does not amend an existing page. '
+    + 'For an existing rich-text page (kind=document), use kb_draft_write with its pageId if that tool is enabled. '
     + 'Agree the destination with the person first (use kb_list to resolve names to ids). '
     + 'The person watches the document appear live as you write it, so put the finished '
     + 'document in `markdown` with no preamble, commentary, or wrapper fences.',
@@ -280,6 +382,23 @@ export const KB_DOCUMENT_EDIT_TOOL_DEFINITION: BuiltinToolDefinition = {
   safe: false,
 }
 
+export const KB_FOLDER_CREATE_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'kb_folder_create', category: 'knowledge', label: 'Create Documents Folder',
+  summary: 'Create or reuse one named Documents folder.',
+  description: 'Create one folder inside an accessible Documents space or parent folder. Reuses the exact same '
+    + 'live folder name in that parent on retries. Resolve space and parent ids with kb_list; supply one folder '
+    + 'name, not a path. Returns pageId to use as parentPageId in kb_document_compose. '
+    + 'Do not pre-create empty folders for tickets, agents or planned work. Create a folder only when the person '
+    + 'explicitly asks for one or when filing actual documents into it. '
+    + 'Conflicting files or duplicate folders require resolution in Documents.',
+  parameters: { type: 'object', properties: {
+    spaceId: { type: 'string', description: 'Documents space id' },
+    parentPageId: { type: 'string', description: 'Optional existing parent folder id; omitted means space root' },
+    title: { type: 'string', minLength: 1, maxLength: 200, description: 'One folder name without path separators' },
+  }, required: ['spaceId', 'title'] },
+  safe: false,
+}
+
 export const KB_FILE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'kb_file',
   category: 'knowledge',
@@ -319,20 +438,53 @@ export const KB_PUBLISH_REQUEST_TOOL_DEFINITION: BuiltinToolDefinition = {
     properties: {
       pageId: { type: 'string', description: 'Knowledge-base page id' },
       reason: { type: 'string', description: 'Optional short justification shown to the reviewer' },
+      publishedOnly: {
+        type: 'boolean',
+        description: 'Review a published-base amendment without consuming unrelated private page metadata or history.',
+      },
     },
     required: ['pageId'],
   },
   safe: false,
 }
 
+export const KB_PAGE_ACTIVITY_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'kb_page_activity',
+  category: 'knowledge',
+  summary: 'Read what changed on a knowledge page and who changed it.',
+  label: 'KB Page Activity',
+  description:
+    'List a document’s changes, newest first, each with who made it and when: every saved version (with its number '
+    + 'and what its author called the save), and its renames, moves, archiving, restoring and publishing. It holds no '
+    + 'document text: read a version with kb_page_read. Saved versions stay for as long as the document exists; the '
+    + 'other changes are kept for a limited time, and the last line says from which date on it can answer. Pass its '
+    + 'before back for older changes.',
+  parameters: {
+    type: 'object',
+    properties: {
+      pageId: { type: 'string', description: 'Knowledge-base page id' },
+      before: { type: 'string', description: 'The before value the last page ended with' },
+      limit: { type: 'integer', description: 'Changes to return (1-50, default 20)', minimum: 1, maximum: 50 },
+    },
+    required: ['pageId'],
+  },
+  safe: true,
+}
+
 export const KB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  ...WIREFRAME_TOOL_DEFINITIONS,
   KB_SEARCH_TOOL_DEFINITION,
   KB_PAGE_READ_TOOL_DEFINITION,
+  KB_PAGE_PRESENCE_TOOL_DEFINITION,
+  KB_WORKBOOK_READ_TOOL_DEFINITION,
   KB_PAGE_DIFF_TOOL_DEFINITION,
+  KB_PAGE_VERSIONS_TOOL_DEFINITION,
+  KB_PAGE_ACTIVITY_TOOL_DEFINITION,
   KB_LIST_TOOL_DEFINITION,
   KB_DRAFT_WRITE_TOOL_DEFINITION,
   KB_DOCUMENT_COMPOSE_TOOL_DEFINITION,
   KB_DOCUMENT_EDIT_TOOL_DEFINITION,
+  KB_FOLDER_CREATE_TOOL_DEFINITION,
   KB_FILE_TOOL_DEFINITION,
   KB_PUBLISH_REQUEST_TOOL_DEFINITION,
 ]

@@ -4,7 +4,7 @@ import test from 'node:test'
 import {
   isConversationReadReady,
   shouldMarkThreadRead,
-} from '../src/pages/channels/thread-read-marker.js'
+} from '../src/components/features/channels/workspace/thread-read-marker.js'
 
 test('acknowledges a new message only while the Messages surface is visible', () => {
   const input = {

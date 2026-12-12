@@ -3,9 +3,10 @@ import {
   type SecretResolver,
 } from '@nessie/mcp-manage'
 import { DEEPSIGNAL_MCP_CREDENTIAL_REF } from '@nessie/runtime'
-import type {
-  McpTransportConfig,
-  RunExecuteJobPayload,
+import {
+  externalAgentProductSlugOf,
+  type McpTransportConfig,
+  type RunExecuteJobPayload,
 } from '@nessie/schemas'
 
 import { readConversationId } from './external-conversation-store.js'
@@ -32,13 +33,6 @@ const effectiveUserIdOf = (payload: RunExecuteJobPayload): string | null =>
     ? payload.actorContext.actor.actorId
     : null)
 
-/** dmKey shape: `extagent:<slug>:<orgId>:<userId>`. */
-const productSlugFromDmKey = (dmKey: string | null): string | null => {
-  if (!dmKey) return null
-  const parts = dmKey.split(':')
-  return parts[0] === 'extagent' && parts[1] ? parts[1] : null
-}
-
 /**
  * Resolve a DM channel to its user-scoped connector and authenticated
  * transport. DeepSignal's first-party instance must use the deployment app
@@ -54,7 +48,7 @@ export const resolveExternalConversationTarget = async (
     where: { id: context.channel.id },
     select: { dmKey: true, label: true },
   })
-  const slug = productSlugFromDmKey(channel?.dmKey ?? null)
+  const slug = externalAgentProductSlugOf(channel?.dmKey)
   if (!slug) {
     return null
   }

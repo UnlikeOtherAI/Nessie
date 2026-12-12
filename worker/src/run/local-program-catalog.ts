@@ -1,11 +1,34 @@
 import { createHash } from 'node:crypto'
-import type { CatalogOperation, ToolCatalog } from '@nessie/runtime'
+import { TOOL_CATALOG_NAME, capabilityPurposeBrief, type CatalogOperation, type ToolCatalog } from '@nessie/runtime'
 import type { ExecutorMcpTool } from '@nessie/schemas'
 import type { ExecutorToolset } from './executor-toolset.js'
 import type { LoopResumeState } from './loop-resume.js'
+import { runInterruptionOf } from './execute/run-control.js'
 
 export type LocalProgramSource = { server: string; executorId?: string }
 export type LocalProgramCall = LocalProgramSource & { tool: string; schemaRevision: string }
+
+/** An omitted/blank optional server searches Nessie's own computer tools. */
+export const isLocalProgramInspection = (args: Record<string, unknown>): boolean => (
+  (args.action === 'open' || args.action === 'search') && args.capabilityId === 'local-computers'
+  && typeof args.server === 'string' && args.server.trim().length > 0
+)
+
+/** Strict provider schemas may fill an unused group with an empty string. */
+export const computerCatalogArguments = (args: Record<string, unknown>): Record<string, unknown> => (
+  args.capabilityId === 'local-computers' && typeof args.groupId === 'string' && !args.groupId.trim()
+    ? { ...args, groupId: undefined } : args
+)
+
+/** Resolve the transport before reserving time, just as dispatch resolves it. */
+export const localProgramTimingName = (name: string, args: Record<string, unknown>,
+  calls: ReadonlyMap<string, LocalProgramCall>): string => {
+  if (calls.has(name)) return 'executor_mcp_call'
+  if (name === TOOL_CATALOG_NAME && isLocalProgramInspection(args)) {
+    return 'executor_mcp_tools'
+  }
+  return name
+}
 
 const digest = (value: unknown): string => createHash('sha256')
   .update(JSON.stringify(value)).digest('hex')
@@ -20,12 +43,14 @@ export const localProgramOperation = (
   const schemaRevision = digest({ description: tool.description, inputSchema: tool.inputSchema })
   const identity = digest({ ...source, tool: tool.name, schemaRevision })
   // OpenAI-compatible function names are limited to 64 characters. The
-  // readable prefix is only a hint; the 128-bit digest binds the full source.
-  const toolName = `local_${segment(source.server, 8)}_${segment(tool.name, 12)}`
+  // nessie_ identifies a public operation to secret redaction; the full name
+  // uses at most 61 characters. The 128-bit digest binds the full source.
+  const toolName = `nessie_${segment(source.server, 8)}_${segment(tool.name, 12)}`
     + `_${identity.slice(0, 32)}`
   return {
     operation: {
       capabilityId: 'local-computers',
+      sourceToolName: tool.name,
       capabilityLabel: 'Local computers',
       capabilityBrief: 'Use paired computers, their approved programs, terminals, coding sessions, and browsers. '
         + 'Open this capability with a reviewed server to inspect its program operations.',
@@ -44,7 +69,7 @@ export const localProgramOperation = (
   }
 }
 
-export const localProgramServers = (toolset: ExecutorToolset): string[] => {
+export const localProgramServers = (toolset: Pick<ExecutorToolset, 'descriptors'>): string[] => {
   const descriptor = toolset.descriptors.find((item) => item.toolName === 'executor_mcp_call')
   const schema = descriptor?.inputSchema as { properties?: { server?: { enum?: unknown } } } | undefined
   return Array.isArray(schema?.properties?.server?.enum)
@@ -60,10 +85,15 @@ export const inspectLocalProgram = async (
   source: LocalProgramSource,
   callId: string,
   cursor = 0,
+  query?: unknown,
+  signal?: AbortSignal,
 ): Promise<{ output: string; success: boolean; toolCallRecordId?: string }> => {
-  const answer = await toolset.mcpCatalog(source.server, callId, source.executorId)
+  const answer = await toolset.mcpCatalog(source.server, callId, source.executorId, signal)
+  signal?.throwIfAborted()
   if ('failure' in answer) return answer.failure
   const entries = answer.tools.map((tool) => localProgramOperation(source, tool))
+  const groupBrief = capabilityPurposeBrief(answer.purposeDescriptor, answer.catalogueRevision, answer.tools)
+  for (const entry of entries) entry.operation.groupBrief = groupBrief
   const current = new Set(entries.map((entry) => entry.operation.descriptor.toolName))
   const old = [...calls].filter(([name, call]) => call.server === source.server
     && call.executorId === source.executorId && !current.has(name))
@@ -71,8 +101,8 @@ export const inspectLocalProgram = async (
   for (const [name] of old) calls.delete(name)
   catalog.addOperations(entries.map((entry) => entry.operation))
   for (const entry of entries) calls.set(entry.operation.descriptor.toolName, entry.call)
-  const opened = catalog.execute({ action: 'open', capabilityId: 'local-computers',
-    groupId: `${source.executorId ?? 'bound'}:${source.server}`, cursor })
+  const opened = catalog.execute({ action: 'search', capabilityId: 'local-computers',
+    groupId: `${source.executorId ?? 'bound'}:${source.server}`, cursor, query })
   return { ...opened,
     ...(answer.toolCallRecordId ? { toolCallRecordId: answer.toolCallRecordId } : {}) }
 }
@@ -83,6 +113,7 @@ export const createLocalProgramRun = async (input: {
   toolset: ExecutorToolset
   resume?: LoopResumeState
   selectedOperationIds: ReadonlySet<string> | null
+  signal?: AbortSignal
 }) => {
   const calls = new Map<string, LocalProgramCall>()
   const sources: LocalProgramSource[] = []
@@ -94,8 +125,16 @@ export const createLocalProgramRun = async (input: {
       if (!servers.includes(source.server)) continue
       if (input.toolset.machines?.length && !input.toolset.machines.some((machine) =>
         machine.executorId === source.executorId && machine.toolNames.has('executor_mcp_call'))) continue
-      const result = await inspectLocalProgram(input.catalog, input.toolset, calls, source,
-        `catalog-restore-${index}`)
+      let result: Awaited<ReturnType<typeof inspectLocalProgram>>
+      try {
+        result = await inspectLocalProgram(input.catalog, input.toolset, calls, source,
+          `catalog-restore-${index}`, 0, undefined, input.signal)
+      } catch (error) {
+        // Restore runs before the loop's lifecycle boundary. An interrupted
+        // read must reach that Stop/Pause boundary, not the run-failure path.
+        if (input.signal?.aborted || runInterruptionOf(undefined, error)) break
+        throw error
+      }
       if (result.toolCallRecordId) await input.toolset.finishCatalogRead(
         result.toolCallRecordId, result.success, source.executorId)
       if (result.success) sources.push(source)
@@ -116,8 +155,9 @@ export const createLocalProgramRun = async (input: {
     }
     return { server, ...(executorId ? { executorId } : {}) }
   }
-  const inspect = async (source: LocalProgramSource, callId: string, cursor: number) => {
-    const result = await inspectLocalProgram(input.catalog, input.toolset, calls, source, callId, cursor)
+  const inspect = async (source: LocalProgramSource, callId: string, cursor: number,
+    query?: unknown, signal?: AbortSignal) => {
+    const result = await inspectLocalProgram(input.catalog, input.toolset, calls, source, callId, cursor, query, signal)
     if (result.success && !sources.some((item) =>
       item.server === source.server && item.executorId === source.executorId)) sources.push(source)
     return result

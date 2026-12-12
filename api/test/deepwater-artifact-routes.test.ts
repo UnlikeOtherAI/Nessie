@@ -11,7 +11,7 @@ import Fastify, { type FastifyReply } from 'fastify'
 import {
   registerDeepWaterArtifactRoutes,
   type DeepWaterArtifactRouteDeps,
-} from '../src/sections/integrations/routes/integrations/deep-water-artifacts.js'
+} from '../src/routes/integrations/deep-water-artifacts.js'
 
 /**
  * A finished research's artifacts (Water plan nessie.md §7.9, amendments N6)
@@ -57,6 +57,9 @@ const seed = async (): Promise<Seed> => {
   })
   const project = await prisma.project.create({ data: { name: `dw-art-${suffix}`, organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: `dw-art-${suffix}`, projectId: project.id } })
+  await prisma.teamMember.createMany({ data: [requester.id, member.id].map((userId) => ({
+    teamId: team.id, userId, role: 'member',
+  })) })
   const base = { organizationId: organization.id, projectId: project.id, teamId: team.id, type: 'standard' as const }
   const publicChannel = await prisma.channel.create({
     data: { ...base, label: `research-${suffix}`, slug: `research-${suffix}`, visibility: 'public' },
@@ -138,6 +141,7 @@ const seedRun = async (s: Seed, shape: RunShape) => {
     channelId: privateOrigin ? s.privateChannelId : s.publicChannelId,
     threadId: privateOrigin ? s.privateThreadId : s.publicThreadId,
     identity: { subject: `uoa|${s.requesterId}`, organizationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 1 },
+    sourceActor: actorFor(s, s.requesterId),
     input: {
       schemaVersion: 1,
       topic: 'Heat pumps in older houses',
@@ -204,20 +208,18 @@ const buildApp = async (s: Seed, actor: () => AuthorizedActionContext) => {
       return attachment && body ? { stream: Readable.from([body]), attachment } : null
     },
   }
-  await app.register(async (scoped) => {
-    registerDeepWaterArtifactRoutes(scoped, {
-      prisma: s.prisma,
-      fileService,
-      requireActorContext: () => actor(),
-      requireUserActor: (context: AuthorizedActionContext, reply: FastifyReply) => {
-        if (context.actor.actorType === 'user') return true
-        void reply.code(403).send({ error: { code: 'FORBIDDEN' } })
-        return false
-      },
-      // A local organisation: membership is the live entitlement.
-      resolveLiveEntitlements: (prisma, input) => resolveLiveEntitlements(prisma, input, { uoaConfigured: false }),
-    } as unknown as DeepWaterArtifactRouteDeps)
-  }, { prefix: '/api/v1/integrations' })
+  registerDeepWaterArtifactRoutes(app, {
+    prisma: s.prisma,
+    fileService,
+    requireActorContext: () => actor(),
+    requireUserActor: (context: AuthorizedActionContext, reply: FastifyReply) => {
+      if (context.actor.actorType === 'user') return true
+      void reply.code(403).send({ error: { code: 'FORBIDDEN' } })
+      return false
+    },
+    // A local organisation: membership is the live entitlement.
+    resolveLiveEntitlements: (prisma, input) => resolveLiveEntitlements(prisma, input, { uoaConfigured: false }),
+  } as unknown as DeepWaterArtifactRouteDeps)
   await app.ready()
   return app
 }
@@ -236,13 +238,15 @@ dbTest('the requester downloads the exact report and sources, and copies the mar
   assert.equal(report.statusCode, 200)
   assert.equal(report.body, REPORT)
   assert.equal(report.headers['content-type'], 'text/markdown')
-  assert.equal(report.headers['content-disposition'], 'attachment; filename="heat-pumps-in-older-houses.md"')
+  assert.equal(report.headers['content-disposition'],
+    'attachment; filename="heat-pumps-in-older-houses.md"; filename*=UTF-8\'\'heat-pumps-in-older-houses.md')
   assert.equal(report.headers['x-content-type-options'], 'nosniff')
 
   const sources = await app.inject({ method: 'GET', url: path(runId, 'sources.csv') })
   assert.equal(sources.statusCode, 200)
   assert.equal(sources.body, SOURCES)
-  assert.equal(sources.headers['content-disposition'], 'attachment; filename="heat-pumps-in-older-houses.csv"')
+  assert.equal(sources.headers['content-disposition'],
+    'attachment; filename="heat-pumps-in-older-houses.csv"; filename*=UTF-8\'\'heat-pumps-in-older-houses.csv')
 
   const copy = await app.inject({ method: 'GET', url: path(runId, 'report') })
   assert.equal(copy.statusCode, 200)

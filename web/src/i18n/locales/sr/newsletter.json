@@ -1,0 +1,14 @@
+{
+  "label": "Prijava na newsletter",
+  "title": "Primajte novosti o Nessie-ju",
+  "description": "Novosti i ažuriranja proizvoda Nessie.",
+  "requiredNote": "označava obavezno polje",
+  "emailLabel": "Imejl adresa",
+  "submit": "Pretplatite se na newsletter",
+  "success": "Skoro gotovo. Poslali smo vam imejl – potvrdite adresu klikom na vezu u njemu.",
+  "errors": {
+    "email": "Unesite ispravnu imejl adresu.",
+    "failed": "Nešto nije u redu. Pokušajte ponovo.",
+    "required": "Ovo polje je obavezno."
+  }
+}

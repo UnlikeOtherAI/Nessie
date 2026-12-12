@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Keep dialog inputs reachable by keyboard",
+  "changes": [
+    "Dialog and sheet keyboard navigation now includes rich-text message editors, disclosure controls and embedded documents, while skipping disabled controls.",
+    "Creating a label no longer moves focus away from another field or clears a newer search.",
+    "Dialogs retain keyboard focus when WebKit removes the active field.",
+    "Added browser checks for native input types, representative product forms, and clicking and typing in Add number through draft recovery, document selection and resume."
+  ]
+}

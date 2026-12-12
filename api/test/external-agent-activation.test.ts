@@ -9,7 +9,7 @@ import {
   deactivateExternalAgentProduct,
   ExternalAgentActivationError,
   type ExternalAgentActivationContext,
-} from '../src/sections/integrations/services/external-agent-activation.js'
+} from '../src/services/external-agent-activation.js'
 import {
   asPrisma,
   makeExternalAgentPrismaFake,

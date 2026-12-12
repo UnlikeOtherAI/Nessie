@@ -9,6 +9,8 @@ import type { CheckpointSource } from './checkpoint.js'
 const TRANSCRIPT_MESSAGES = 24
 const TRANSCRIPT_TOOL_OUTPUT_CHARS = 1_200
 const MECHANICAL_NOTE_CHARS = 4_000
+/** The note call's output ceiling: the next run reads the note whole, so it is bounded where it is written. */
+export const CHECKPOINT_NOTE_OUTPUT_TOKENS = 1_500
 
 const SOURCES_HEADING = /^##\s*sources\s*$/i
 
@@ -37,8 +39,8 @@ export const buildCheckpointNotePrompt = (input: {
 }): string =>
   [
     'This agent run is stopping at a limit before the work is finished. Write the',
-    'handover note the next run will start from. It is the ONLY thing that',
-    'survives — anything you leave out has to be re-discovered and re-paid for.',
+    'handover note the next run will start from. The protected assignment and',
+    'retained context evidence survive separately; this note guides recovery.',
     '',
     'Output exactly these two sections and nothing else:',
     '',

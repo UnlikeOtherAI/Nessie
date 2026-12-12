@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Conversation sections in the iPhone preview",
+  "changes": [
+    "Tap Messages to open Files, Automations or another section available in that conversation.",
+    "Open Members to reach the room’s Details. From there you can change notifications, manage members and use the webhook controls your role allows."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Help pages cover agent editing from apps, ticket work and staying in control of your computer",
+  "changes": [
+    "The Connect and MCP pages say what a connected app can change on an agent with Create and change agents, and what stays in Nessie.",
+    "The Boards page explains the Started work card, that an assigned agent checks the ticket at least hourly, and what it says when it has no computer to use.",
+    "The Development and Computers pages explain how an agent picks Claude Code or Codex, the model and effort, and how you keep control of a paired computer.",
+    "The approval screen for Create and change agents now lists everything a program can change."
+  ]
+}

@@ -8,15 +8,22 @@ import {
   type NessieMode,
   type RuntimeCapabilities,
   RuntimeCapabilitiesSchema,
+  DEFAULT_AGENT_STORE_REVIEW_MODEL,
   DEFAULT_DEEPCRM_MCP_URL,
 } from './config-schema.js'
 import { assertLocalOnlyCapability, FILESYSTEM_STORAGE } from './local-only.js'
 import { parseEncryptionKeyRingEnv } from './encryption-key-ring.js'
 import { parseOriginAllowlist } from './origin-allowlist.js'
+import { applyTeamDataEnv, DEFAULT_TEAM_DATA_CONFIG, TEAM_DATA_ENV_MAP } from './team-data-config.js'
 
 export const ConfigEnvMap = {
   NESSIE_MODE: 'mode',
+  NESSIE_SITE_AGENT_PILOT_INSTALLATION_ID: 'integrations.siteAgentPilotInstallationId',
   NESSIE_DEEPCRM_MCP_URL: 'integrations.deepCrmMcpUrl',
+  NESSIE_OPENAI_APPS_CHALLENGE: 'integrations.openAiAppsChallenge',
+  NESSIE_GLAMA_CLAIM: 'integrations.glamaClaim',
+  NESSIE_GOOGLE_APPROVED_CAPABILITIES: 'integrations.googleApprovedCapabilities',
+  NESSIE_SLACK_POSTING_ENABLED: 'integrations.slackPostingEnabled',
   NESSIE_AUTH_AUTO_REDIRECT: 'auth.autoRedirectToSso',
   NESSIE_AUTH_SECRET: 'auth.secret',
   NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: 'encryption.activeKeyVersion',
@@ -26,13 +33,15 @@ export const ConfigEnvMap = {
   NESSIE_DB_URL: 'database.url',
   // Postgres pool sizing per process. Until these existed only
   // `nessie.config.json` could move them, so a containerised deployment was
-  // pinned to the 10/2 defaults; at ~21 connections per API replica
-  // (`poolMax * 2 + 1` — the arithmetic is spelled out in `api/src/index.ts`,
+  // pinned to the 10/2 defaults; at ~22 connections per API replica
+  // (`poolMax * 2 + 2` — the arithmetic is spelled out in `api/src/index.ts`,
   // which owns it) that is what makes the connection ceiling scale with
   // replica count.
   NESSIE_DB_POOL_MAX: 'database.poolMax',
   NESSIE_DB_POOL_MIN: 'database.poolMin',
+  NESSIE_DB_SLOW_QUERY_MS: 'database.slowQueryMs',
   NESSIE_SHUTDOWN_TIMEOUT_MS: 'shutdownTimeoutMs',
+  NESSIE_SLOW_REQUEST_MS: 'slowRequestMs',
   NESSIE_STORAGE_PROVIDER: 'storage.provider',
   NESSIE_STORAGE_BUCKET: 'storage.bucket',
   NESSIE_STORAGE_LOCAL_PATH: 'storage.localPath',
@@ -42,6 +51,7 @@ export const ConfigEnvMap = {
   NESSIE_STORAGE_ACCESS_KEY_ID: 'storage.accessKeyId',
   NESSIE_STORAGE_SECRET_ACCESS_KEY: 'storage.secretAccessKey',
   NESSIE_STORAGE_PUBLIC_ENDPOINT: 'storage.publicEndpoint',
+  NESSIE_STORAGE_PUBLIC_ASSET_URL: 'storage.publicAssetUrl',
   NESSIE_MAX_UPLOAD_BYTES: 'storage.maxUploadBytes',
   NESSIE_STORAGE_SIGNED_DOWNLOAD_MIN_BYTES: 'storage.signedDownloadMinBytes',
   NESSIE_QUEUE_PROVIDER: 'queue.provider',
@@ -59,9 +69,11 @@ export const ConfigEnvMap = {
   NESSIE_EMBEDDING_BASE_URL: 'embedding.baseUrl',
   NESSIE_EMBEDDING_MODEL: 'embedding.modelName',
   NESSIE_EMBEDDING_SERVICE_ID: 'embedding.serviceId',
+  NESSIE_AGENT_STORE_REVIEW_MODEL: 'agentStore.reviewModel',
   NESSIE_API_HOST: 'api.host',
   NESSIE_API_PORT: 'api.port',
   NESSIE_API_TRUSTED_PROXY_HOPS: 'api.trustedProxyHops',
+  NESSIE_API_TRUSTED_PROXY_PEERS: 'api.trustedProxyPeers',
   NESSIE_RATE_LIMIT_LOGIN_IP_MAX: 'api.rateLimit.loginIp.max',
   NESSIE_RATE_LIMIT_LOGIN_IP_WINDOW_MS: 'api.rateLimit.loginIp.windowMs',
   NESSIE_RATE_LIMIT_LOGIN_ACCOUNT_MAX: 'api.rateLimit.loginAccount.max',
@@ -80,10 +92,14 @@ export const ConfigEnvMap = {
   NESSIE_RATE_LIMIT_MCP_SECRET_WRITE_ACCOUNT_WINDOW_MS: 'api.rateLimit.mcpSecretWriteAccount.windowMs',
   NESSIE_RATE_LIMIT_EXECUTOR_DAEMON_IP_MAX: 'api.rateLimit.executorDaemonIp.max',
   NESSIE_RATE_LIMIT_EXECUTOR_DAEMON_IP_WINDOW_MS: 'api.rateLimit.executorDaemonIp.windowMs',
+  NESSIE_RATE_LIMIT_LOCAL_INFERENCE_CHALLENGE_IP_MAX: 'api.rateLimit.localInferenceChallengeIp.max',
+  NESSIE_RATE_LIMIT_LOCAL_INFERENCE_CHALLENGE_IP_WINDOW_MS: 'api.rateLimit.localInferenceChallengeIp.windowMs',
   NESSIE_RATE_LIMIT_STEP_UP_IP_MAX: 'api.rateLimit.stepUpIp.max',
   NESSIE_RATE_LIMIT_STEP_UP_IP_WINDOW_MS: 'api.rateLimit.stepUpIp.windowMs',
   NESSIE_RATE_LIMIT_STEP_UP_ACCOUNT_MAX: 'api.rateLimit.stepUpAccount.max',
   NESSIE_RATE_LIMIT_STEP_UP_ACCOUNT_WINDOW_MS: 'api.rateLimit.stepUpAccount.windowMs',
+  NESSIE_RATE_LIMIT_SECRET_REVEAL_ACCOUNT_MAX: 'api.rateLimit.secretRevealAccount.max',
+  NESSIE_RATE_LIMIT_SECRET_REVEAL_ACCOUNT_WINDOW_MS: 'api.rateLimit.secretRevealAccount.windowMs',
   NESSIE_RATE_LIMIT_SSO_AUTHORIZE_IP_MAX: 'api.rateLimit.ssoAuthorizeIp.max',
   NESSIE_RATE_LIMIT_SSO_AUTHORIZE_IP_WINDOW_MS: 'api.rateLimit.ssoAuthorizeIp.windowMs',
   NESSIE_RATE_LIMIT_THREAD_MESSAGE_IP_MAX: 'api.rateLimit.threadMessageIp.max',
@@ -104,14 +120,26 @@ export const ConfigEnvMap = {
   NESSIE_RATE_LIMIT_COMMS_WEBHOOK_IP_WINDOW_MS: 'api.rateLimit.commsWebhookIp.windowMs',
   NESSIE_RATE_LIMIT_BOARD_SOURCE_WEBHOOK_IP_MAX: 'api.rateLimit.boardSourceWebhookIp.max',
   NESSIE_RATE_LIMIT_BOARD_SOURCE_WEBHOOK_IP_WINDOW_MS: 'api.rateLimit.boardSourceWebhookIp.windowMs',
+  NESSIE_RATE_LIMIT_CHANNEL_WEBHOOK_IP_MAX: 'api.rateLimit.channelWebhookIp.max',
+  NESSIE_RATE_LIMIT_CHANNEL_WEBHOOK_IP_WINDOW_MS: 'api.rateLimit.channelWebhookIp.windowMs',
+  NESSIE_RATE_LIMIT_CHANNEL_WEBHOOK_HOOK_MAX: 'api.rateLimit.channelWebhookHook.max',
+  NESSIE_RATE_LIMIT_CHANNEL_WEBHOOK_HOOK_WINDOW_MS: 'api.rateLimit.channelWebhookHook.windowMs',
   NESSIE_RATE_LIMIT_AGENT_EMAIL_INBOUND_IP_MAX: 'api.rateLimit.agentEmailInboundIp.max',
   NESSIE_RATE_LIMIT_AGENT_EMAIL_INBOUND_IP_WINDOW_MS: 'api.rateLimit.agentEmailInboundIp.windowMs',
   NESSIE_RATE_LIMIT_EXECUTOR_DAEMON_SESSION_IP_MAX: 'api.rateLimit.executorDaemonSessionIp.max',
   NESSIE_RATE_LIMIT_EXECUTOR_DAEMON_SESSION_IP_WINDOW_MS: 'api.rateLimit.executorDaemonSessionIp.windowMs',
   NESSIE_RATE_LIMIT_EXECUTOR_ATTACHMENT_IP_MAX: 'api.rateLimit.executorAttachmentIp.max',
   NESSIE_RATE_LIMIT_EXECUTOR_ATTACHMENT_IP_WINDOW_MS: 'api.rateLimit.executorAttachmentIp.windowMs',
+  NESSIE_RATE_LIMIT_EXECUTOR_SYNC_IP_MAX: 'api.rateLimit.executorSyncIp.max',
+  NESSIE_RATE_LIMIT_EXECUTOR_SYNC_IP_WINDOW_MS: 'api.rateLimit.executorSyncIp.windowMs',
+  NESSIE_RATE_LIMIT_EXECUTOR_SYNC_DOWNLOAD_IP_MAX: 'api.rateLimit.executorSyncDownloadIp.max',
+  NESSIE_RATE_LIMIT_EXECUTOR_SYNC_DOWNLOAD_IP_WINDOW_MS: 'api.rateLimit.executorSyncDownloadIp.windowMs',
+  NESSIE_RATE_LIMIT_EXECUTOR_SYNC_BYTES_IP_MAX: 'api.rateLimit.executorSyncBytesIp.max',
+  NESSIE_RATE_LIMIT_EXECUTOR_SYNC_BYTES_IP_WINDOW_MS: 'api.rateLimit.executorSyncBytesIp.windowMs',
   NESSIE_RATE_LIMIT_PUBLIC_ROUTE_IP_MAX: 'api.rateLimit.publicRouteIp.max',
   NESSIE_RATE_LIMIT_PUBLIC_ROUTE_IP_WINDOW_MS: 'api.rateLimit.publicRouteIp.windowMs',
+  NESSIE_RATE_LIMIT_AGENT_CLIENT_REGISTRATION_IP_MAX: 'api.rateLimit.agentClientRegistrationIp.max',
+  NESSIE_RATE_LIMIT_AGENT_CLIENT_REGISTRATION_IP_WINDOW_MS: 'api.rateLimit.agentClientRegistrationIp.windowMs',
   NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_IP_MAX: 'api.rateLimit.subscriptionDeviceIp.max',
   NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_IP_WINDOW_MS: 'api.rateLimit.subscriptionDeviceIp.windowMs',
   NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_ACCOUNT_MAX: 'api.rateLimit.subscriptionDeviceAccount.max',
@@ -120,6 +148,38 @@ export const ConfigEnvMap = {
   NESSIE_RATE_LIMIT_VOICE_TRANSCRIPTION_IP_WINDOW_MS: 'api.rateLimit.voiceTranscriptionIp.windowMs',
   NESSIE_RATE_LIMIT_VOICE_TRANSCRIPTION_ACCOUNT_MAX: 'api.rateLimit.voiceTranscriptionAccount.max',
   NESSIE_RATE_LIMIT_VOICE_TRANSCRIPTION_ACCOUNT_WINDOW_MS: 'api.rateLimit.voiceTranscriptionAccount.windowMs',
+  NESSIE_RATE_LIMIT_TELEPHONE_VERIFICATION_IP_MAX: 'api.rateLimit.telephoneVerificationIp.max',
+  NESSIE_RATE_LIMIT_TELEPHONE_VERIFICATION_IP_WINDOW_MS: 'api.rateLimit.telephoneVerificationIp.windowMs',
+  NESSIE_RATE_LIMIT_TELEPHONE_VERIFICATION_ACCOUNT_MAX: 'api.rateLimit.telephoneVerificationAccount.max',
+  NESSIE_RATE_LIMIT_TELEPHONE_VERIFICATION_ACCOUNT_WINDOW_MS: 'api.rateLimit.telephoneVerificationAccount.windowMs',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_IP_MAX: 'api.rateLimit.newsletterSubscribeIp.max',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_IP_WINDOW_MS: 'api.rateLimit.newsletterSubscribeIp.windowMs',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_FORM_MAX: 'api.rateLimit.newsletterSubscribeForm.max',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_FORM_WINDOW_MS: 'api.rateLimit.newsletterSubscribeForm.windowMs',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SIGNUP_ADDRESS_MAX: 'api.rateLimit.newsletterSignupAddress.max',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SIGNUP_ADDRESS_WINDOW_MS: 'api.rateLimit.newsletterSignupAddress.windowMs',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_PLAIN_IP_MAX: 'api.rateLimit.newsletterSubscribePlainIp.max',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_PLAIN_IP_WINDOW_MS: 'api.rateLimit.newsletterSubscribePlainIp.windowMs',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SIGNUP_ADDRESS_DAY_MAX: 'api.rateLimit.newsletterSignupAddressDay.max',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SIGNUP_ADDRESS_DAY_WINDOW_MS: 'api.rateLimit.newsletterSignupAddressDay.windowMs',
+  NESSIE_RATE_LIMIT_NEWSLETTER_CHALLENGE_IP_MAX: 'api.rateLimit.newsletterChallengeIp.max',
+  NESSIE_RATE_LIMIT_NEWSLETTER_CHALLENGE_IP_WINDOW_MS: 'api.rateLimit.newsletterChallengeIp.windowMs',
+  NESSIE_RATE_LIMIT_CONTACT_SUBMIT_IP_MAX: 'api.rateLimit.contactSubmitIp.max',
+  NESSIE_RATE_LIMIT_CONTACT_SUBMIT_IP_WINDOW_MS: 'api.rateLimit.contactSubmitIp.windowMs',
+  NESSIE_RATE_LIMIT_CONTACT_SUBMIT_PLAIN_IP_MAX: 'api.rateLimit.contactSubmitPlainIp.max',
+  NESSIE_RATE_LIMIT_CONTACT_SUBMIT_PLAIN_IP_WINDOW_MS: 'api.rateLimit.contactSubmitPlainIp.windowMs',
+  NESSIE_RATE_LIMIT_CONTACT_SUBMIT_FORM_MAX: 'api.rateLimit.contactSubmitForm.max',
+  NESSIE_RATE_LIMIT_CONTACT_SUBMIT_FORM_WINDOW_MS: 'api.rateLimit.contactSubmitForm.windowMs',
+  NESSIE_RATE_LIMIT_CONTACT_MARKETING_ADDRESS_MAX: 'api.rateLimit.contactMarketingAddress.max',
+  NESSIE_RATE_LIMIT_CONTACT_MARKETING_ADDRESS_WINDOW_MS: 'api.rateLimit.contactMarketingAddress.windowMs',
+  NESSIE_RATE_LIMIT_CONTACT_MARKETING_ADDRESS_DAY_MAX: 'api.rateLimit.contactMarketingAddressDay.max',
+  NESSIE_RATE_LIMIT_CONTACT_MARKETING_ADDRESS_DAY_WINDOW_MS: 'api.rateLimit.contactMarketingAddressDay.windowMs',
+  NESSIE_RATE_LIMIT_CONTACT_CHALLENGE_IP_MAX: 'api.rateLimit.contactChallengeIp.max',
+  NESSIE_RATE_LIMIT_CONTACT_CHALLENGE_IP_WINDOW_MS: 'api.rateLimit.contactChallengeIp.windowMs',
+  NESSIE_RATE_LIMIT_SHARED_DOCUMENT_IP_MAX: 'api.rateLimit.sharedDocumentIp.max',
+  NESSIE_RATE_LIMIT_SHARED_DOCUMENT_IP_WINDOW_MS: 'api.rateLimit.sharedDocumentIp.windowMs',
+  NESSIE_RATE_LIMIT_SHARED_DOCUMENT_TOKEN_MAX: 'api.rateLimit.sharedDocumentToken.max',
+  NESSIE_RATE_LIMIT_SHARED_DOCUMENT_TOKEN_WINDOW_MS: 'api.rateLimit.sharedDocumentToken.windowMs',
   NESSIE_API_PUBLIC_URL: 'api.publicUrl',
   NESSIE_GITHUB_TOKEN: 'github.token',
   NESSIE_GITHUB_OWNER: 'github.owner',
@@ -140,6 +200,7 @@ export const ConfigEnvMap = {
   NESSIE_AGENT_MAIL_MAX_SENDS_PER_HOUR: 'email.maxSendsPerHour',
   NESSIE_AUTOMATIC_MEMBERSHIP_ENABLED: 'automaticMembership.enabled',
   NESSIE_AGENT_MAIL_MAX_INBOUND_BYTES: 'email.maxInboundBytes',
+  ...TEAM_DATA_ENV_MAP,
 } as const
 
 export type LoadConfigOptions = {
@@ -187,8 +248,9 @@ const DEFAULT_LOCAL_DATABASE_URL =
 
 const DEFAULT_CONFIG: NessieConfig = {
   mode: 'local',
-  integrations: { deepCrmMcpUrl: DEFAULT_DEEPCRM_MCP_URL },
+  integrations: { deepCrmMcpUrl: DEFAULT_DEEPCRM_MCP_URL, slackPostingEnabled: false },
   shutdownTimeoutMs: 25_000,
+  slowRequestMs: 500,
   auth: {
     providers: [],
     autoRedirectToSso: false,
@@ -202,6 +264,7 @@ const DEFAULT_CONFIG: NessieConfig = {
     url: DEFAULT_LOCAL_DATABASE_URL,
     poolMin: 2,
     poolMax: 10,
+    slowQueryMs: 250,
   },
   storage: {
     provider: 'filesystem',
@@ -219,6 +282,7 @@ const DEFAULT_CONFIG: NessieConfig = {
     backends: [],
   },
   embedding: {},
+  agentStore: { reviewModel: { ...DEFAULT_AGENT_STORE_REVIEW_MODEL } },
   api: {
     host: '0.0.0.0',
     port: 5454,
@@ -233,12 +297,31 @@ const DEFAULT_CONFIG: NessieConfig = {
       mcpSecretWriteIp: { max: 20, windowMs: 10 * 60_000 },
       mcpSecretWriteAccount: { max: 10, windowMs: 10 * 60_000 },
       executorDaemonIp: { max: 60, windowMs: 10 * 60_000 },
+      localInferenceChallengeIp: { max: 600, windowMs: 10 * 60_000 },
       stepUpIp: { max: 10, windowMs: 10 * 60_000 },
       stepUpAccount: { max: 5, windowMs: 10 * 60_000 },
+      secretRevealAccount: { max: 30, windowMs: 10 * 60_000 },
+      agentClientRegistrationIp: { max: 60, windowMs: 10 * 60_000 },
       subscriptionDeviceIp: { max: 240, windowMs: 10 * 60_000 },
       subscriptionDeviceAccount: { max: 120, windowMs: 10 * 60_000 },
-      voiceTranscriptionIp: { max: 30, windowMs: 10 * 60_000 },
-      voiceTranscriptionAccount: { max: 20, windowMs: 10 * 60_000 },
+      voiceTranscriptionIp: { max: 90, windowMs: 10 * 60_000 },
+      voiceTranscriptionAccount: { max: 60, windowMs: 10 * 60_000 },
+      telephoneVerificationIp: { max: 30, windowMs: 15 * 60_000 },
+      telephoneVerificationAccount: { max: 5, windowMs: 15 * 60_000 },
+      newsletterSubscribeIp: { max: 20, windowMs: 60_000 },
+      newsletterSubscribeForm: { max: 600, windowMs: 60 * 60_000 },
+      newsletterSignupAddress: { max: 1, windowMs: 5 * 60_000 },
+      newsletterSubscribePlainIp: { max: 5, windowMs: 60_000 },
+      newsletterSignupAddressDay: { max: 5, windowMs: 24 * 60 * 60_000 },
+      newsletterChallengeIp: { max: 60, windowMs: 60_000 },
+      contactSubmitIp: { max: 20, windowMs: 60_000 },
+      contactSubmitPlainIp: { max: 5, windowMs: 60_000 },
+      contactSubmitForm: { max: 600, windowMs: 60 * 60_000 },
+      contactMarketingAddress: { max: 1, windowMs: 5 * 60_000 },
+      contactMarketingAddressDay: { max: 5, windowMs: 24 * 60 * 60_000 },
+      contactChallengeIp: { max: 60, windowMs: 60_000 },
+      sharedDocumentIp: { max: 300, windowMs: 60_000 },
+      sharedDocumentToken: { max: 1_200, windowMs: 60_000 },
       ssoAuthorizeIp: { max: 20, windowMs: 10 * 60_000 },
       threadMessageIp: { max: 60, windowMs: 60_000 },
       mailboxDiscoverIp: { max: 30, windowMs: 60_000 },
@@ -249,12 +332,18 @@ const DEFAULT_CONFIG: NessieConfig = {
       triggerWebhookIp: { max: 120, windowMs: 60_000 },
       commsWebhookIp: { max: 600, windowMs: 60_000 },
       boardSourceWebhookIp: { max: 600, windowMs: 60_000 },
+      channelWebhookIp: { max: 600, windowMs: 60_000 },
+      channelWebhookHook: { max: 60, windowMs: 60_000 },
       agentEmailInboundIp: { max: 600, windowMs: 60_000 },
       executorDaemonSessionIp: { max: 6_000, windowMs: 60_000 },
       executorAttachmentIp: { max: 120, windowMs: 60_000 },
+      executorSyncIp: { max: 300, windowMs: 60_000 },
+      executorSyncDownloadIp: { max: 1_200, windowMs: 60_000 },
+      executorSyncBytesIp: { max: 120, windowMs: 60_000 },
       publicRouteIp: { max: 1_200, windowMs: 60_000 },
     },
     landingOrigins: [],
+    mcpAliasOrigins: [],
   },
   github: {
     owner: 'UnlikeOtherAI',
@@ -271,12 +360,16 @@ const DEFAULT_CONFIG: NessieConfig = {
   automaticMembership: {
     enabled: false,
   },
+  teamData: DEFAULT_TEAM_DATA_CONFIG,
 }
 
 const isJsonObject = (value: unknown): value is JsonObject =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const coerceScalar = (value: string): boolean | number | string => {
+const coerceScalar = (path: string, value: string): boolean | number | string => {
+  // Key labels and key material are opaque strings, including labels such as "001".
+  if (path.startsWith('encryption.')) return value
+
   if (value === 'true') {
     return true
   }
@@ -353,7 +446,7 @@ const loadEnvOverrides = (env: NodeJS.ProcessEnv): JsonObject => {
     // `undefined` marks a variable unset, and an empty string would fail the
     // schema's `min(1)` checks and crash every process that loads config.
     if (value !== undefined && value !== '') {
-      setByPath(overrides, configPath, coerceScalar(value))
+      setByPath(overrides, configPath, coerceScalar(configPath, value))
     }
   }
 
@@ -363,6 +456,7 @@ const loadEnvOverrides = (env: NodeJS.ProcessEnv): JsonObject => {
   // root lengths. The value is never logged or reflected in diagnostics.
   const keyRing = parseEncryptionKeyRingEnv(env.NESSIE_ENCRYPTION_KEY_RING)
   if (keyRing) setByPath(overrides, 'encryption.keys', keyRing)
+  applyTeamDataEnv(env, (path, value) => setByPath(overrides, path, value))
 
   if (
     (env.NESSIE_DB_URL === undefined || env.NESSIE_DB_URL === '') &&
@@ -382,7 +476,7 @@ const loadEnvOverrides = (env: NodeJS.ProcessEnv): JsonObject => {
     env.PORT !== undefined &&
     env.PORT !== ''
   ) {
-    setByPath(overrides, 'api.port', coerceScalar(env.PORT))
+    setByPath(overrides, 'api.port', coerceScalar('api.port', env.PORT))
   }
 
   const firstNonEmpty = (...values: Array<string | undefined>): string | undefined =>
@@ -449,7 +543,7 @@ const loadCliOverrides = (argv: string[]): JsonObject => {
 
     const path = arg.slice(2, equalsIndex)
     const value = arg.slice(equalsIndex + 1)
-    setByPath(overrides, path, coerceScalar(value))
+    setByPath(overrides, path, coerceScalar(path, value))
   }
 
   return overrides
@@ -481,6 +575,10 @@ export const loadConfig = (options: LoadConfigOptions = {}): NessieConfig => {
   // malformed entry refuses to start rather than silently never matching.
   if (env.NESSIE_LANDING_ORIGIN !== undefined) {
     setByPath(merged, 'api.landingOrigins', parseOriginAllowlist(env.NESSIE_LANDING_ORIGIN, 'NESSIE_LANDING_ORIGIN'))
+  }
+  if (env.NESSIE_MCP_ALIAS_ORIGINS !== undefined) {
+    setByPath(merged, 'api.mcpAliasOrigins',
+      parseOriginAllowlist(env.NESSIE_MCP_ALIAS_ORIGINS, 'NESSIE_MCP_ALIAS_ORIGINS'))
   }
 
   const config = NessieConfigSchema.parse(merged)

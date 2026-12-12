@@ -6,7 +6,6 @@ import type { PrismaClient } from '@prisma/client'
 import {
   bindStandingPolicyExecutor,
   endStandingPolicyInTransaction,
-  enforceTicketWorkLimitsInTransaction,
   executorCodingSessionOwnerKey,
   placeTicketWorkOnMachineInTransaction,
   suspendStandingPolicyInTransaction,
@@ -92,13 +91,14 @@ dbTest('an edit of the agent suspends its live policy, whatever part of its defi
   await withoutUoaDeployment(() => withWorld(async (world, prisma) => {
     const edits: Array<[string, () => Promise<unknown>]> = [
       ['its model', () => updateAgentRecord(prisma, world.agentId, author(world), {
-        model: 'a-different-model', organizationId: world.organizationId,
+        modelTier: 'ultra', organizationId: world.organizationId,
       })],
       ['its role', () => updateAgentRecord(prisma, world.agentId, author(world), {
         organizationId: world.organizationId, role: 'Merges anything',
       })],
       ['its tool policy', () => setAgentToolPolicyKeys(prisma, {
-        actorUserId: world.authorId, agentId: world.agentId, enabled: true, organizationId: world.organizationId,
+        actorUserId: world.authorId, actorTeamId: world.teamId, agentId: world.agentId, enabled: true,
+        organizationId: world.organizationId,
         policyKeys: ['web_search'],
       })],
     ]
@@ -218,7 +218,7 @@ dbTest('the bound audit names the real origin of the move that started the work'
   })
 })
 
-dbTest('the heartbeat charges each ticket for its own sessions, and stops one past its ticketUsd', async () => {
+dbTest('the heartbeat charges each ticket for its own sessions, and never stops one past its ticketUsd target', async () => {
   await withWorld(async (world, prisma) => {
     const policyId = await confirmPolicy(world, [world.minis])
     const taskId = await world.task('Fix login redirect')
@@ -250,8 +250,8 @@ dbTest('the heartbeat charges each ticket for its own sessions, and stops one pa
     await heartbeat(prisma, { executorId: world.minis, key, localMcp: report(3) })
     assert.deepEqual(await spent(), [3, 3, 'active'], 'the same total is counted once')
     const answer = await heartbeat(prisma, { executorId: world.minis, key, localMcp: report(25) })
-    assert.deepEqual(await spent(), [25, 25, 'failed'])
-    assert.deepEqual(answer.codingSessionClose, [{ ownerKey, reason: 'work_limit', sessionId }])
+    assert.deepEqual(await spent(), [25, 25, 'active'], 'past its $20 target: metered, and still working')
+    assert.equal(answer.codingSessionClose, undefined, 'no session is closed over a target')
   })
 })
 
@@ -312,24 +312,24 @@ dbTest('returning work goes back to its own machine while it could take it, and 
   })
 })
 
-dbTest('a spent day queues new work, and fails only work that is running', async () => {
+dbTest('a spent day stops no running work and queues no new work', async () => {
   await withWorld(async (world, prisma) => {
     const studio = await world.machine({ label: 'Studio' })
     const policyId = await confirmPolicy(world, [world.minis, studio])
     const running = await world.work({ executorId: world.minis, policyId, status: 'active', taskId: await world.task('A') })
     const waiting = await world.work({ policyId, status: 'queued', taskId: await world.task('B') })
-    const parked = await world.work({ executorId: studio, policyId, status: 'parked', taskId: await world.task('C') })
     await prisma.executorStandingPolicyDailySpend.create({ data: { costUsd: 60, day: utcDay(new Date()), policyId } })
-    await prisma.$transaction((tx) => enforceTicketWorkLimitsInTransaction(tx, { where: { policyId } }))
+    // The running machine's heartbeat, past the day's $60 target, leaves its work running.
+    const key = await pairKey(prisma, world.minis)
+    await heartbeat(prisma, { executorId: world.minis, key, localMcp: bridgeReport([]) })
     const status = async (id: string) => (await prisma.agentTicketWork.findUniqueOrThrow({
       where: { id }, select: { stateReason: true, status: true },
     }))
-    assert.deepEqual(await status(running.id), { stateReason: 'limit_cost', status: 'failed' })
-    assert.deepEqual((await status(waiting.id)).status, 'queued', 'never ran: not failed')
-    assert.deepEqual((await status(parked.id)).status, 'parked')
+    assert.deepEqual((await status(running.id)).status, 'active')
+    // Queued work takes the free machine the same day.
     const placed = await prisma.$transaction((tx) => placeTicketWorkOnMachineInTransaction(tx, { workId: waiting.id }))
-    assert.deepEqual([placed.kind, placed.kind === 'queued' ? placed.reason : null], ['queued', 'queued_daily_limit'])
-    assert.deepEqual(await status(waiting.id), { stateReason: 'queued_daily_limit', status: 'queued' })
+    assert.deepEqual(placed.kind === 'assigned' ? placed.executorId : placed.kind, studio)
+    assert.deepEqual(await status(waiting.id), { stateReason: null, status: 'active' })
   })
 })
 

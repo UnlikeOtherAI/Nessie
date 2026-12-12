@@ -1,4 +1,4 @@
-import { McpClientManager, type McpToolDescriptor } from '@nessie/mcp-client'
+import { McpAuthError, McpClientManager, type McpToolDescriptor } from '@nessie/mcp-client'
 import {
   McpTransportConfigSchema,
   type McpTransportConfig,
@@ -7,6 +7,7 @@ import {
 import { applyAuthSecretToTransport } from './auth-apply.js'
 import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from './mcp-instance-errors.js'
 import { assertMcpTransportSafe } from './mcp-security.js'
+import { credentialForRemoteAddress } from './remote-address.js'
 import { EnvSecretResolver, type SecretResolver } from './secret-resolver.js'
 import type { McpInstanceRow } from './mcp-instances.js'
 
@@ -61,6 +62,18 @@ export const transportToConnectionSpec = (
         MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
         'ws transport is not yet supported by the MCP client',
       )
+    case 'first_party':
+      // Nothing to open: a first-party connector's tools run in-process.
+      throw new McpInstanceError(
+        MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
+        'A first-party connector has no MCP connection; its tools run inside Nessie',
+      )
+    case 'builtin':
+      // Nothing to open: a built-in app connects on its Integrations page.
+      throw new McpInstanceError(
+        MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
+        'A built-in app has no MCP connection; it connects on its Integrations page',
+      )
     default: {
       const _never: never = config
       void _never
@@ -96,7 +109,8 @@ export const resolveProbeTransport = async (
     return transport
   }
   const secret = await secretResolver.resolve(instance.credentialRef)
-  return applyAuthSecretToTransport(transport, catalogEntry.authConfig, secret)
+  return applyAuthSecretToTransport(transport, catalogEntry.authConfig,
+    credentialForRemoteAddress(catalogEntry.defaultTransportConfig, transport, secret))
 }
 
 /**
@@ -110,6 +124,8 @@ export const resolveProbeTransport = async (
 export type McpProbeResult = {
   ok: boolean
   error?: string
+  /** Only a typed HTTP response can establish that credentials or access were refused. */
+  authStatusCode?: 401 | 403
   latencyMs: number
   toolCount?: number
   descriptors?: McpToolDescriptor[]
@@ -156,6 +172,9 @@ export const probeConnection = async (
     return {
       ok: false,
       error: stringifyError(error),
+      ...(error instanceof McpAuthError && (error.statusCode === 401 || error.statusCode === 403)
+        ? { authStatusCode: error.statusCode }
+        : {}),
       latencyMs: Date.now() - startedAt,
     }
   } finally {

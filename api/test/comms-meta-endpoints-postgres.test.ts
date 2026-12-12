@@ -4,9 +4,9 @@ import test from 'node:test'
 
 import { importCommsMetaEvents } from '@nessie/team-admin'
 
-import { registerCustomerCommsEndpointLifecycleRoutes } from '../src/sections/comms/routes/customer-comms-endpoint-lifecycle.js'
-import { registerCustomerCommsEndpointRoutes } from '../src/sections/comms/routes/customer-comms-endpoints.js'
-import { registerCustomerCommsReplyRoutes } from '../src/sections/comms/routes/customer-comms-replies.js'
+import { registerCustomerCommsEndpointLifecycleRoutes } from '../src/routes/customer-comms-endpoint-lifecycle.js'
+import { registerCustomerCommsEndpointRoutes } from '../src/routes/customer-comms-endpoints.js'
+import { registerCustomerCommsReplyRoutes } from '../src/routes/customer-comms-replies.js'
 import {
   fakeMetaRuntime,
   graphId,
@@ -22,11 +22,9 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 const endpointApp = (fixture: MetaFixture, meta = fakeMetaRuntime()) => {
   const app = metaApp()
   const deps = metaRouteDeps(fixture, fixture.memberId)
-  void app.register(async (scoped) => {
-    registerCustomerCommsEndpointRoutes(scoped, deps)
-    registerCustomerCommsEndpointLifecycleRoutes(scoped, deps, meta)
-    registerCustomerCommsReplyRoutes(scoped, deps, meta)
-  }, { prefix: '/api/v1/comms' })
+  registerCustomerCommsEndpointRoutes(app, deps)
+  registerCustomerCommsEndpointLifecycleRoutes(app, deps, meta)
+  registerCustomerCommsReplyRoutes(app, deps, meta)
   return app
 }
 
@@ -180,6 +178,40 @@ databaseTest('the reply route sends a Facebook reply, maps a refusal to its code
       assert.equal(meta.callsTo('sendText').length, 1)
     } finally {
       await app.close()
+    }
+  })
+})
+
+databaseTest('the seen route tells Meta once per batch, and only for the person who may reply', async () => {
+  await withMetaFixture(async (fixture) => {
+    const meta = fakeMetaRuntime()
+    const app = endpointApp(fixture, meta)
+    const outsiderApp = metaApp()
+    registerCustomerCommsReplyRoutes(outsiderApp, metaRouteDeps(fixture, fixture.outsiderId), meta)
+    const unconfigured = metaApp()
+    registerCustomerCommsReplyRoutes(unconfigured, metaRouteDeps(fixture, fixture.memberId), null)
+    try {
+      const target = await conversationFor(fixture, 'bonjour, vous livrez en Belgique ?')
+      const seen = (on: typeof app, messageId: string) =>
+        on.inject(mutation('POST', `/api/v1/comms/conversations/${target.conversation.id}/seen`, { messageId }))
+      const nobody = await seen(unconfigured, target.inboundId)
+      assert.deepEqual([nobody.statusCode, nobody.json().data], [200, { marked: false }], 'no Meta app, nobody to tell')
+      const outsider = await seen(outsiderApp, target.inboundId)
+      assert.notDeepEqual(outsider.json().data, { marked: true }, 'someone who may not reply tells nobody')
+      assert.equal(meta.callsTo('senderAction').length, 0)
+      const told = await seen(app, target.inboundId)
+      assert.deepEqual([told.statusCode, told.json().data], [200, { marked: true }], told.body)
+      assert.deepEqual(meta.callsTo('senderAction').map((call) => call.input), [{
+        pageId: fixture.pageId, pageToken: fixture.pageToken, customerId: target.customerId, action: 'mark_seen',
+      }])
+      assert.deepEqual((await seen(app, target.inboundId)).json().data, { marked: false }, 'once per batch')
+      const unknown = await app.inject(mutation('POST', `/api/v1/comms/conversations/${target.conversation.id}/seen`, {
+        messageId: target.inboundId, extra: true,
+      }))
+      assert.equal(unknown.statusCode, 400, 'the body is exactly the message id')
+      assert.equal(meta.callsTo('senderAction').length, 1)
+    } finally {
+      await Promise.all([app.close(), outsiderApp.close(), unconfigured.close()])
     }
   })
 })

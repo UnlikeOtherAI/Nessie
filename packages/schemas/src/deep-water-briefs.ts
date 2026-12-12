@@ -1,6 +1,7 @@
+import { DeepWaterOutputTierSchema, DeepWaterResearchStagesSchema } from './deep-water-stages.js'
 import { z } from 'zod'
 
-import { PaginationMetaSchema } from './api.js'
+import { PaginationMetaSchema } from '@nessie/executor-protocol/api'
 import {
   DeepWaterBriefContextSchema,
   DeepWaterBriefMessageSchema,
@@ -113,6 +114,9 @@ export const DeepWaterResearchRunViewSchema = z
      * delivery not blocked, and before DeepWater has said anything.
      */
     progress: DeepWaterResearchProgressSchema.nullable(),
+    stages: DeepWaterResearchStagesSchema.nullable().default(null),
+    outputTier: DeepWaterOutputTierSchema.default('full'),
+    summary: z.object({ spaceId: uuid, pageId: uuid }).strict().nullable().default(null),
     viewer: DeepWaterResearchRunViewerSchema,
   })
   .strict()
@@ -290,7 +294,7 @@ export const DeepWaterBriefReplyRequestSchema = z
   .object({
     actionId: uuid,
     message: DeepWaterBriefMessageSchema,
-    baseRevision: z.number().int().nonnegative().optional(),
+    baseRevision: z.number().int().nonnegative().safe().optional(),
     pillars: DeepWaterBriefPillarsSchema.optional(),
     settings: DeepWaterBriefSettingsEditSchema.optional(),
   })
@@ -308,10 +312,11 @@ export type DeepWaterBriefReplyRequest = z.infer<typeof DeepWaterBriefReplyReque
 export const StartDeepWaterBriefRequestSchema = z
   .object({
     actionId: uuid,
-    revision: z.number().int().nonnegative(),
+    revision: z.number().int().nonnegative().safe(),
     pillars: DeepWaterBriefPillarsSchema.optional(),
     settings: DeepWaterBriefSettingsEditSchema.optional(),
     public: z.boolean().optional(),
+    outputTier: DeepWaterOutputTierSchema.optional(),
   })
   .strict()
 export type StartDeepWaterBriefRequest = z.infer<typeof StartDeepWaterBriefRequestSchema>

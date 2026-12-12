@@ -13,9 +13,9 @@ import {
 import { WorkflowReferenceError } from '@nessie/team-admin'
 import Fastify, { type FastifyInstance } from 'fastify'
 
-import { registerWorkflowInstallationRoutes } from '../src/sections/workflows/routes/workflows/installations.js'
-import { WORKFLOW_REFERENCE_ERROR_CODES } from '../src/sections/workflows/services/workflow-references.js'
-import { installWorkflowTemplate } from '../src/sections/workflows/services/workflow-templates.js'
+import { registerWorkflowInstallationRoutes } from '../src/routes/workflows/installations.js'
+import { WORKFLOW_REFERENCE_ERROR_CODES } from '../src/services/workflow-references.js'
+import { installWorkflowTemplate } from '../src/services/workflow-templates.js'
 
 // S2-errors F4 (sibling to workflow-installation-channel-error.test.ts): the
 // run-start path's reference checks (`@nessie/team-admin`'s
@@ -99,12 +99,10 @@ const cleanup = async (prisma: PrismaClient, seed: Seed) => {
 
 const buildApp = (prisma: PrismaClient, actorContext: AuthorizedActionContext): FastifyInstance => {
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerWorkflowInstallationRoutes(scoped, {
-      prisma,
-      requireActorContext: () => actorContext,
-    } as unknown as Parameters<typeof registerWorkflowInstallationRoutes>[1])
-  }, { prefix: '/api/v1/workflows' })
+  registerWorkflowInstallationRoutes(app, {
+    prisma,
+    requireActorContext: () => actorContext,
+  } as unknown as Parameters<typeof registerWorkflowInstallationRoutes>[1])
   return app
 }
 
@@ -130,7 +128,7 @@ runDatabaseTest(
     const response = await app.inject({
       method: 'POST',
       payload: { parentRunId: randomUUID() },
-      url: `/api/v1/workflows/installations/${installation.id}/run`,
+      url: `/api/v1/workflows/workflow-installations/${installation.id}/run`,
     })
 
     assert.equal(response.statusCode, 404)
@@ -161,7 +159,7 @@ runDatabaseTest(
     const response = await app.inject({
       method: 'POST',
       payload: { triggerId: randomUUID() },
-      url: `/api/v1/workflows/installations/${installation.id}/run`,
+      url: `/api/v1/workflows/workflow-installations/${installation.id}/run`,
     })
 
     assert.equal(response.statusCode, 404)

@@ -6,7 +6,7 @@ import {
   EXECUTOR_LOCAL_DEVELOPMENT_ORIGIN,
   EXECUTOR_PAIRING_PRESETS,
   executorPairingOriginLabel,
-} from '../executor-pairing-origins.js'
+} from '@nessie/executor-protocol/executor-pairing-origins'
 
 test('a preset resolves to its pinned origin and names the service', () => {
   assert.deepEqual(

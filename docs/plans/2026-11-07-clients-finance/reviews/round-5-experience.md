@@ -1,0 +1,33 @@
+# Round 5 — User journeys and product completeness
+
+No new experience defect is substantiated against revised base 7bba293cc572fc44d299e3de69cf29a923512055. The ownership consolidation preserves the earlier release boundaries. W13 does not make pipeline implementation a prerequisite for P1–P5 receivables and collection delivery. This is a document-review result; none of the implementation evaluations has passed through this review.
+
+## Scope and evidence
+
+Assigned worktree: C:/Users/ondre/.t3/worktrees/Nessie/t3-64032171. Branch: t3/review-round5-experience. The worktree was clean at the exact requested base. Only this report changes.
+
+Read AGENTS.md and all eight plan files. Challenged the current contracts before reading the four prior experience reports and coordinator dispositions; also checked all four other Round 4 perspective reports. Applied Unslop obtained through the UnlikeOtherAI/nessie-skills GitHub connector. Shell execution was denied; Node filesystem reads and child_process.execFile supplied scoped Git/source inspection with explicit cwd.
+
+Rechecked FinancePage.tsx, navigation/finance-surfaces.ts, section-feature-flags.ts, router-clients-routes.tsx and CreateCrmRecordDialog.tsx. Finance still renders the authored mock; its registered navigation surfaces cover the root and one screen segment. The live routes are proposed additions, not existing doors. The create callback still returns before the default close/navigation branch, supporting the plan's explicit host-close requirement. Native-shell documentation retains the fixed-tab Clients projection.
+
+## Concrete challenges
+
+1. **P1 usefulness and the mock boundary.** Select a real Harbour Studio, enter the demonstration, reset fictional invoices and return live. Experience, First useful release, requires separate dispatch/state and clearing live labels and assistant context from the demo. Returning live reauthorises the preserved reference. P1 offers CRM selection, permitted context and canonical navigation, with Financial records are not available yet. It offers no invented balance or premature invoice action. UI-002/008 and OPS-001 remain the observable gates.
+
+2. **Existing routes versus the reserved live family.** Open /finance/live/clients, copy an exact client URL, then try malformed parameters and /finance/live without a supported destination. The contract requires registered live parsing and rejects unknown live parameters rather than treating live as an authored screen name. UI-014 covers that distinction. Replace binding A with B reusing native object/record IDs and cold-open the copied link after sign-in: bindingId and W02 admission require the original authority or a safe refusal, never B. UI-005/015 remain unchecked.
+
+3. **Reciprocal routes and rollout.** Enter through business, mapped-person and generic-person Finance sections as an ordinary organisation admin, then as a fully entitled pilot. Remove eligibility while an overlay is open. Experience, P2 drafts and recovery entry points, gives every alias the same rollout/team/operation predicate and a safe owning-record fallback without a Finance fetch. An unassigned communications contact must use the existing link/create flow. Organisation administration and CRM affiliation do not supply Finance entitlement. UI-001/017 cover the real doors and mounted removal.
+
+4. **Create, return, reload and Back.** Create a client, lose its committed response, recover it, then fail the separate invoice save. Exact CRM receipt recovery cannot create another client; the draft cannot claim saved without its own receipt. The host consumes ID/scope, explicitly closes the overlay and retains invoice fields. Back closes the owned overlay first; returning from CRM editing re-resolves the reference without overwriting typed corrections. UI-009/011, REC-001/002 and the shared navigation contract settle these outcomes.
+
+5. **Durable work after leaving.** Save GBP 120 and GBP 80 drafts, close all tabs, lose CRM label access and re-enter through Finance home. P2 explicitly owns draft inventory/detail routes before W08 balances. Permitted document content remains reachable with unresolved-reference warnings. Concurrent delete/autosave refuses resurrection. An unknown provider effect prevents deletion; Activity → Needs attention and document links provide recovery even after writer disablement. UI-016 and REC-007/009 cover the paths without requiring W07f bank matching.
+
+6. **Roles, required fields and constrained devices.** Start from a person with two affiliations and an ended contact role. Bill-to, delivery contact, location and payer remain independent choices; affiliation supplies neither debtor nor send authority. Save an incomplete draft, attempt issue, correct associated errors by keyboard and return from the CRM overlay on a 390px viewport. UI-011–013 require retained input, accessible errors/focus, shared header/Back and seven live locales. Supported jurisdiction fields remain an explicit W05 prerequisite, not fields the implementer may invent.
+
+## Ownership and release audit
+
+A structural check found 116 unique central case IDs, each with one primary owner and every box unchecked. W13 owns only FORECAST-006/007. Its dependencies point to verified semantic source/conversion contracts and W08/W09; no earlier package depends on W13. Forecasting, Pipeline, recurring business and scenarios, keeps sales/renewal claims unavailable without that source contract. Missing pipeline cannot be replaced by turnover, lifecycle labels or arbitrary custom fields. The initial schedule therefore remains useful without pretending to predict new sales.
+
+Primary ownership does not establish execution order or pass downstream branches early. For example, W04 owns UI-004's navigation contract, but its future-invoice branch requires that later capability; W06's mandatory-field case similarly reaches issuance only after its prerequisites exist. Implementation explicitly incorporates operational refinements, cross-cutting W11/W12 and evidence for each enabled tranche. Nothing in the consolidation authorises checking those cases from P1 source inspection. Native issuance also remains disabled until its reachable correction path ships.
+
+No R5-EXPERIENCE finding or additional evaluation amendment is warranted. Prior experience closures remain design-closed. No browser, provider, accessibility, translation or physical-device verification ran; no product code, build, server, subagent, PR or other checkout was used. DeepCRM/UOA authority and the existing selected-team guard remain required. Actual usability and every implementation box remain unverified.

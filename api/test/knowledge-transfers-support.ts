@@ -1,14 +1,15 @@
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 
+import { projectTaskVisibilityFor } from '@nessie/team-admin'
 import Fastify, { type FastifyInstance } from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { collectStream, createFileService, type FileService, type Storage } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerKnowledgeTransferRoutes } from '../src/sections/knowledge/routes/knowledge-transfers.js'
-import { seedDefaultPolicies } from '../src/sections/workflows/services/policy-seed.js'
+import { registerKnowledgeTransferRoutes } from '../src/routes/knowledge-transfers.js'
+import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 /**
  * The world a cross-space transfer needs, seeded with real rows: an
@@ -100,6 +101,9 @@ export const seedTransferWorld = async (): Promise<TransferSeed> => {
   const team = await prisma.team.create({
     data: { projectId: project.id, name: 'Core' },
   })
+  // Both projects are the team's: a transfer between them stays inside it.
+  await prisma.project.update({ where: { id: otherProject.id }, data: { teamId: team.id } })
+
   const channel = await prisma.channel.create({
     data: {
       organizationId,
@@ -110,6 +114,7 @@ export const seedTransferWorld = async (): Promise<TransferSeed> => {
       visibility: 'private',
     },
   })
+  await prisma.channelMember.create({ data: { channelId: channel.id, userId: ownerId } })
   await seedDefaultPolicies(prisma, organizationId, ownerId)
 
   const space = (input: {
@@ -188,18 +193,21 @@ export const buildTransferApp = (seeded: TransferSeed): FastifyInstance => {
     ['owner', contextFor(seeded, seeded.ownerId, 'owner')],
     ['outsider', contextFor(seeded, seeded.outsiderId, 'member')],
   ])
-  void app.register(async (scoped) => {
-    registerKnowledgeTransferRoutes(scoped, {
-      prisma: seeded.prisma,
-      fileService: seeded.fileService,
-      sharedModelClient: null,
-      knowledgeProvider: createNativeKnowledgeProvider(seeded.prisma),
-      requireActorContext: (request: { headers: Record<string, unknown> }) => {
-        const actor = request.headers['x-transfer-actor']
-        return typeof actor === 'string' ? actors.get(actor) : undefined
-      },
-    } as unknown as Parameters<typeof registerKnowledgeTransferRoutes>[1])
-  }, { prefix: '/api/v1/knowledge' })
+  registerKnowledgeTransferRoutes(app, {
+    prisma: seeded.prisma,
+    fileService: seeded.fileService,
+    sharedModelClient: null,
+    requireUserActor: () => true,
+    taskVisibilityFor: async (context: AuthorizedActionContext) => projectTaskVisibilityFor(seeded.prisma, {
+      organizationId: context.tenant.organizationId, userId: context.actor.actorId,
+      teamId: seeded.teamId, isOrganizationAdmin: context.actor.roles.includes('owner'),
+    }),
+    knowledgeProvider: createNativeKnowledgeProvider(seeded.prisma),
+    requireActorContext: (request: { headers: Record<string, unknown> }) => {
+      const actor = request.headers['x-transfer-actor']
+      return typeof actor === 'string' ? actors.get(actor) : undefined
+    },
+  } as unknown as Parameters<typeof registerKnowledgeTransferRoutes>[1])
   return app
 }
 

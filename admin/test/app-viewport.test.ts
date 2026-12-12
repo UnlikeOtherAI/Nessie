@@ -89,6 +89,27 @@ test('leaving the authenticated shell restores CSS defaults and detaches every l
   h.window.close()
 })
 
+test('the iOS native shell owns the viewport, so a floating keyboard never resizes or pans the page', () => {
+  const h = harness()
+  Object.assign(h.window, { ReactNativeWebView: {}, __nessieNativeShell: { platform: 'ios' } })
+  const detach = h.attach()
+  Object.assign(h.viewport, { height: 480, offsetTop: 64 })
+  h.fire()
+  h.fire('scroll')
+  assert.deepEqual(h.bounds(), ['', ''])
+  detach()
+  h.window.close()
+})
+
+test('the Android native shell still fits the page to its visible viewport', () => {
+  const h = harness()
+  Object.assign(h.window, { ReactNativeWebView: {}, __nessieNativeShell: { platform: 'android' } })
+  const detach = h.attach()
+  assert.deepEqual(h.bounds(), ['0px', '800px'])
+  detach()
+  h.window.close()
+})
+
 test('without visualViewport the CSS viewport sizing remains in charge', () => {
   const { window } = new JSDOM('<!doctype html><html><body></body></html>')
   const detach = attachAppViewport(window as unknown as Window)

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { createConsumedSourceSink } from './execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
+import type { RunContext } from './execute/types.js'
 
 /** In-memory write boundary: no inference, private reads or global polling. */
 export const temporaryWorkerFixture = () => {
@@ -17,6 +18,7 @@ export const temporaryWorkerFixture = () => {
     runLimits: { maxTokens: 80_000 }, visibility: 'private',
   }
   const parentRun = {
+    modelSubscriptionId: null as string | null,
     id: runId, agentId, delegationRootRunId: null as string | null, delegationDepth: 0,
     delegationInvocationId: null, cancelRequestedAt: null, status: 'running', createdAt: new Date(), agent: parent,
   }
@@ -61,10 +63,15 @@ export const temporaryWorkerFixture = () => {
       actor: { actorId: ownerUserId, actorType: 'user', roles: ['member'] },
       tenant: { organizationId }, actionContext: { requestId: randomUUID(), effectiveUserId: ownerUserId },
     },
-    channel: { id: randomUUID(), organizationId, projectId: parent.projectId, teamId: parent.teamId }, consumedSources,
+    channel: {
+      id: randomUUID(), organizationId, owningTeamId: parent.teamId, projectId: parent.projectId, teamId: parent.teamId,
+    }, consumedSources,
     prisma: prisma as unknown as PrismaClient,
     run: { id: runId, messageId: randomUUID(), threadId: randomUUID() },
     toolCallId: 'worker-call',
+    runContext: { run: parentRun, workerModelSnapshot: { version: 1, lane: 'cloud',
+      provider: 'openai', model: 'economical', effort: 'low', contextStrategy: 'standard',
+      contextPolicyRevision: null } } as unknown as RunContext,
   } as BuiltinToolRuntimeContext
   return { assignments, children, consumedSources, context, parent, parentRun, prisma }
 }

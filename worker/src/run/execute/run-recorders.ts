@@ -1,12 +1,21 @@
-import { resolveDisclosureViewer, resolveLiveEntitlements } from '@nessie/runtime'
+import { hasInvestigation } from './investigation-receipts.js'
+import { resolveDisclosureViewer } from '@nessie/runtime'
+import { resolveDisclosureViewer as resolveRunViewer } from './disclosure-viewer.js'
+import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
 import { readMarkdownDocument } from '../pa-tools/knowledge-document-io.js'
 import { persistRunBasis, runReplyBasis, runReplyIsRestricted } from './agent-message.js'
+import { createCardPreviewRecorder } from './card-preview.js'
 import { createDocumentStreamRecorder, type DocumentStreamRecorder } from './document-stream.js'
 import { currentExecutorToken } from './lifecycle.js'
 import { createThinkingRecorder, type ThinkingRecorder } from './thinking-recorder.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { resolveRunTeamId } from '../pa-tools/access.js'
+import {
+  createAgentPresenceRegistry,
+  type AgentPresenceRegistry,
+} from '../pa-tools/collaboration-presence-registry.js'
 
 /**
  * The two live recorders a run writes into, built together because they are
@@ -29,6 +38,8 @@ export type RunRecorders = {
    * them being handed a second parameter.
    */
   executionDeps: ExecutionDependencies
+  /** Collaboration presence: the pages this run is on, left together at its end. */
+  presence: AgentPresenceRegistry
   thinkingRecorder: ThinkingRecorder
 }
 
@@ -42,12 +53,17 @@ export const createRunRecorders = (
     ?? (actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null)
   let documentDisclosureViewer: ReturnType<typeof resolveDisclosureViewer> | null = null
   const resolveDocumentDisclosureViewer = () => {
+    if (actorContext.actor.actorType === 'user' && effectiveUserId !== actorContext.actor.actorId) {
+      return resolveRunViewer(deps.prisma, { actorContext }, organizationId,
+        resolveRunTeamId({ actorContext, channel: context.channel }))
+    }
     if (documentDisclosureViewer) return documentDisclosureViewer
     documentDisclosureViewer = (async () => {
       const liveEntitlements = effectiveUserId
-        ? await resolveLiveEntitlements(deps.prisma, {
+        ? await resolveRunLiveEntitlements(deps.prisma, {
             organizationId,
             userId: effectiveUserId,
+            actorContext: actorContext,
             uoaIdentity: actorContext.actionContext.uoaIdentity,
           })
         : undefined
@@ -55,7 +71,9 @@ export const createRunRecorders = (
         deps.prisma,
         organizationId,
         effectiveUserId,
-        effectiveUserId ? { liveEntitlements } : { agentId: context.agent.id },
+        effectiveUserId
+          ? { liveEntitlements, teamId: resolveRunTeamId({ actorContext, channel: context.channel }) }
+          : { agentId: context.agent.id, teamId: resolveRunTeamId({ actorContext, channel: context.channel }) },
       )
     })()
     return documentDisclosureViewer
@@ -63,7 +81,16 @@ export const createRunRecorders = (
   // The thought log and a document are the run's records, read against its
   // whole basis — a share into this room lifts neither — so their live lanes
   // close on the whole basis too, not on what restricts the reply in its room.
-  const restrictedRecord = (): boolean => runReplyIsRestricted(context) || runReplyBasis(context).length > 0
+  const restrictedRecord = (): boolean =>
+    hasInvestigation(context) || runReplyIsRestricted(context) || runReplyBasis(context).length > 0
+
+  context.cardPreviews = createCardPreviewRecorder({
+    isRestricted: () => Boolean(context.mailAutomation || context.emailTriggerReply) || restrictedRecord(),
+    runId: context.run.id,
+    publish: async (event) => {
+      await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.thinking.tool', event)
+    },
+  })
 
   // Durable thought log + coalesced live thinking events.
   const thinkingRecorder = createThinkingRecorder({
@@ -106,5 +133,14 @@ export const createRunRecorders = (
     },
   })
 
-  return { documentStream, executionDeps: { ...deps, documentStream }, thinkingRecorder }
+  // Every page this run announced itself on, so its end takes it off them —
+  // settled wherever the document stream closes.
+  const presence = createAgentPresenceRegistry({
+    prisma: deps.prisma,
+    publish: async (event, input) => {
+      await deps.realtimeTransport.publishDocumentEphemeral(input.pageId, input.organizationId, event, input.data)
+    },
+  })
+
+  return { documentStream, executionDeps: { ...deps, documentStream, presence }, presence, thinkingRecorder }
 }

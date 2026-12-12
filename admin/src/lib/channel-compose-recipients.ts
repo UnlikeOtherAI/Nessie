@@ -1,6 +1,12 @@
+import { userDisplayLabel } from './user-display-label'
 import type { AgentVisibility } from '@nessie/schemas'
 
 import type { AgentRecord, UserRecord } from './api-client'
+
+/** A person from either Nessie's user list or the live UOA team roster. */
+export type RecipientUser = Pick<UserRecord, 'id' | 'displayName'>
+  & Partial<Pick<UserRecord, 'email' | 'avatarUrl' | 'avatarAttachmentId'>>
+  & { uoaSub?: string }
 
 /**
  * The "New message" address book.
@@ -29,9 +35,9 @@ export type Recipient = {
 export type RecipientOption = Recipient & {
   agentVisibility?: AgentVisibility
   category: 'person' | 'private agent' | 'shared agent'
-  detail: string
+  detail?: string
   label: string
-  user?: UserRecord
+  user?: RecipientUser
 }
 
 export const recipientKey = (recipient: Recipient): string =>
@@ -45,7 +51,7 @@ export const matchesRecipientQuery = (
   if (!term) {
     return true
   }
-  return `${option.label} ${option.detail} ${option.category}`.toLowerCase().includes(term)
+  return `${option.label} ${option.detail ?? ''} ${option.category}`.toLowerCase().includes(term)
 }
 
 /**
@@ -79,14 +85,16 @@ export const buildRecipientOptions = (input: {
   limit: number
   query: string
   selectedKeys: Set<string>
-  users: UserRecord[]
+  /** The reader, when they are offered too, and the label that marks them. */
+  self?: { label: string; userId: string } | null
+  users: RecipientUser[]
 }): RecipientOption[] => {
   const userOptions: RecipientOption[] = input.users.map((user) => ({
     category: 'person',
-    detail: user.email,
+    detail: user.email ?? undefined,
     id: user.id,
     kind: 'user',
-    label: user.displayName,
+    label: input.self?.userId === user.id ? input.self.label : userDisplayLabel(user.displayName),
     user,
   }))
   const agentOptions: RecipientOption[] = input.agents.map((agent) => ({

@@ -41,7 +41,7 @@ packages' tests; the whole repository's `pnpm lint` (29 tasks) and
 
 | Piece | Where |
 | --- | --- |
-| Descriptor `platform {os, architecture, osMajorVersion}` with minimums (macOS 15, Linux kernel major 5, Windows build 19045), `supervisor`, `sandboxBackend`; protocol version stays 1 | `packages/schemas/src/executor-platform.ts`, `executor.ts` |
+| Descriptor `platform {os, architecture, osMajorVersion}` with minimums (macOS 15, Linux kernel major 5, Windows build 19045), `supervisor`, `sandboxBackend`; protocol version stays 1 | `executor/packages/protocol/src/executor-platform.ts`, `executor.ts` |
 | Host detection with injectable probe (`/dev/kvm` → `firecracker`; `vmms.exe` → `hyperv`; else `none`) | `executor/src/host-platform.ts`, `descriptor.ts` |
 | Workspace-only degradation without virtualization | `executor/src/pair.ts` (configure refusal), descriptor profiles |
 | Server persistence/presenter (`Executor.platformFacts` JSON, no migration) | `packages/executor-manage/src/executor-daemon.ts`, `executor-records.ts` |

@@ -18,8 +18,14 @@ import { deepWaterText } from './deep-water-text'
  * model, price or infrastructure name (nessie.md §7.2).
  */
 
-export const researchStatusLabel = (status: DeepWaterResearchRunViewStatus): string =>
-  deepWaterText(`status.${({ cancelled: 'cancelled', completed: 'finished', drafting: 'drafting', failed: 'failed', running: 'researching', starting: 'starting' })[status]}`)
+export const researchStatusLabel = (
+  status: DeepWaterResearchRunViewStatus,
+  stages: DeepWaterResearchRunView['stages'] = null,
+): string => {
+  const active = stages?.filter((stage) => stage.state === 'active').at(-1)
+  if (active && (status === 'running' || status === 'starting')) return deepWaterText(`stages.active.${active.id}`)
+  return deepWaterText(`status.${({ cancelled: 'cancelled', completed: 'finished', drafting: 'drafting', failed: 'failed', running: 'researching', starting: 'starting' })[status]}`)
+}
 
 export const STATUS_TONE: Record<DeepWaterResearchRunViewStatus, PillTone> = {
   cancelled: 'muted',
@@ -91,9 +97,6 @@ export const reportNoun = (kind: DeepWaterReportKind | null): string =>
 export const downloadReportLabel = (kind: DeepWaterReportKind | null): string =>
   deepWaterText(kind === 'summary' ? 'report.downloadSummary' : 'report.download')
 
-/** The one line a summary carries everywhere it is shown (card, reply, list). */
-export const SUMMARY_NOTE = deepWaterText('report.summaryNote')
-
 export const sourcesLabel = (count: number | null): string | null =>
   count === null ? null : deepWaterText('sources.count', { count })
 
@@ -132,6 +135,10 @@ export const blockedReasonCopy = (
     || (run.requestedByUserId !== null && run.requestedByUserId === meUserId)
   return (requester ? BLOCKED_REASON_COPY_FOR_REQUESTER : BLOCKED_REASON_COPY_FOR_OTHERS)[reason]
 }
+
+/** A withdrawn original source needs an explicit new brief with fresh authority. */
+export const requiresNewResearchBrief = (run: Pick<DeepWaterResearchRunView, 'delivery'>): boolean =>
+  run.delivery.state === 'blocked' && run.delivery.blockedReason === 'requester_identity_changed'
 
 /** The one remedy a retryable block names, as its button. */
 export const retryDeliveryLabel = (reason: DeepWaterDeliveryBlockedReason | null): string =>
@@ -174,7 +181,8 @@ export const WRITING_STYLE_OPTIONS = [
 ] as const
 
 export const SETTING_LABEL = {
-  chapterDepth: 'Chapter detail',
+  chapterDepth: 'Report detail',
+  reportLength: 'Report composition',
   depth: 'How thorough',
   languages: 'Source languages',
   outputLanguage: 'Report language',
@@ -227,19 +235,17 @@ export type ReadinessCopy = {
 }
 
 /**
- * `viewerIsOwner`: the viewer holds the owner role, the only standing that may
- * turn DeepWater on, off or update it (the team-enablement route is
- * owner-only, nessie.md §7.7). An admin reads the member copy, because the
- * remedy is not theirs to apply.
+ * `viewerIsOrganizationAdmin`: owners and admins may turn DeepWater on, off or
+ * update it. Both see the management remedy; other members see who can act.
  */
 export const readinessCopy = (
   state: Exclude<DeepWaterResearchReadinessState, 'ready'>,
-  viewerIsOwner: boolean,
+  viewerIsOrganizationAdmin: boolean,
 ): ReadinessCopy => {
   switch (state) {
     case 'team_off':
       return {
-        message: viewerIsOwner
+        message: viewerIsOrganizationAdmin
           ? deepWaterText('status.readiness.teamOffOwner')
           : deepWaterText('status.readiness.teamOffMember'),
         reason: deepWaterText('status.readiness.teamOffReason'),
@@ -247,7 +253,7 @@ export const readinessCopy = (
       }
     case 'contract_outdated':
       return {
-        message: viewerIsOwner
+        message: viewerIsOrganizationAdmin
           ? deepWaterText('status.readiness.updateOwner')
           : deepWaterText('status.readiness.updateMember'),
         reason: deepWaterText('status.readiness.updateReason'),
@@ -287,11 +293,11 @@ export const READINESS_UNREAD_COPY = {
  */
 export const researchButtonTitle = (
   state: DeepWaterResearchReadinessState | null,
-  viewerIsOwner: boolean,
+  viewerIsOrganizationAdmin: boolean,
 ): string =>
   state === null || state === 'ready'
     ? deepWaterText('status.buttonTitle')
-    : deepWaterText('status.buttonTitleReason', { reason: readinessCopy(state, viewerIsOwner).reason })
+    : deepWaterText('status.buttonTitleReason', { reason: readinessCopy(state, viewerIsOrganizationAdmin).reason })
 
 // ── Time ─────────────────────────────────────────────────────────────────────
 

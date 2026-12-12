@@ -35,7 +35,7 @@ export const installTriggerPageSession = (viewer: string) => {
   window.localStorage.setItem('nessie.admin.token', 'agent-triggers-e2e')
   const passThrough = window.fetch.bind(window)
   window.fetch = async (input, init) =>
-    new URL(requestUrl(input), window.location.origin).pathname === '/api/v1/identity/auth/me'
+    new URL(requestUrl(input), window.location.origin).pathname === '/api/auth/me'
       ? Response.json({ data: me })
       : passThrough(input, init)
 }

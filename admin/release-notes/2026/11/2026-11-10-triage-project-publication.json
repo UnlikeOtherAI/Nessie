@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Let issue-arrival triage apply permitted board changes",
+  "changes": [
+    "Issue-arrival agents can publish their label, priority, comment and duplicate-closure decisions when their instruction sources are already readable by the selected team.",
+    "Private instruction sources and sources from another team remain restricted; unattended runs do not borrow a person’s directory identity."
+  ]
+}

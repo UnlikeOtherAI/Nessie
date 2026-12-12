@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Clarify pull request readiness and ownership",
+  "changes": [
+    "Agents may open draft pull requests while work or testing is unfinished. Non-draft pull requests are ready for review and may be merged once checks pass and review findings are resolved.",
+    "The orchestrator label transfers ownership. Other agents leave the pull request alone unless an orchestrator reclaims it after three hours without pull request or verification activity."
+  ]
+}

@@ -4,22 +4,91 @@
 
 > **Voice layer note:** The brief references both Minimax (in the voice mode section) and OpenAI Realtime API (in the architecture section) — this contradiction reflects the exploratory state of the original brief. The shipping codebase uses OpenAI Realtime API in the legacy macOS client only; voice is not implemented in the `api/` server stack.
 
+## Shared team archive (2026-11-07)
+
+Advanced → Danger archives the selected shared UOA team across connected
+products after two confirmations. Billing stops and access is revoked;
+permanent deletion remains on hold. UOA owns the lifecycle and archive intent.
+The [team archive contract](testing/team-archives.md) describes authority,
+signed-out recovery and the upstream deployment prerequisite.
+
+## Public MCP catalog (2026-10-13)
+
+Public MCP discovery now uses the separate public Nessie source catalog, with
+independent approval and authorship evidence. Its operating contract is
+[public catalog](standards/mcp-public-catalog.md); the other repository-improvement
+tracks remain research proposals.
+
+## Agent email direction (2026-10-13, revised 2026-11-23)
+
+Every persistent agent has its own address, `{mailboxId}@agent.nessie.works`,
+sending as `{agent name} - {team name}`. Receiving is off until a manager turns
+it on and then admits only the team and the senders the mailbox allows; Jev
+screens every received message for prompt injection before anything reads it,
+and holds flagged mail in Quarantine. Permission to send is separate, and every
+agent email waits for a person's Send. Jev applies user-authored instructions
+before an incoming email wakes the main agent. Inbox text is searchable through
+embeddings. Spam and Quarantine have no embeddings and expire after seven days. [Email](emails.md) owns the complete
+contract, infrastructure decisions and delivery status.
+
+## Personal Kelpie research direction (2026-10-11)
+
+Kelpie installations signed into the same UOA account should appear automatically
+in Nessie's selected team, including phones used remotely from an iPad web shell.
+An outbound authenticated connection supports visible browser control and exact
+device selection without an executor. Research prefers a ready personal Kelpie;
+an available on-device model may collect bounded facts asynchronously and resume
+the originating conversation. Availability, pause, cancellation and source/team
+privacy remain explicit. See the [implementation plan](plans/2026-10-11-kelpie-account-connect.md)
+and [connectivity contract](standards/kelpie-connectivity.md) for delivery status.
+
+Kelpie also supplies a reusable native SDK with its complete browser UI, tabs,
+settings, profiles, automation and six existing C++ libraries. Standalone apps
+own only their platform launch, branding, permissions and packaging. Nessie embeds
+that SDK on macOS, iOS, Android and Windows, sharing only its current UOA session;
+Linux retains a separate standalone UI sharing the C++ core. Window/scene ownership
+and production verification follow the [embedding plan](plans/2026-11-08-embedded-kelpie.md).
+
 ## Customer communication direction (2026-09-28)
 
 Clients is the planned home for shared customer conversations,
 channel accounts and numbers, staff/agent ownership, grounded automatic replies,
 knowledge learning and broadcasts, with a permanent doorway to the existing
 live Mailboxes surface. Customer records use the existing DeepCRM headless
-service or a selected external CRM such as HubSpot, through one customer UI;
+service, linked automatically to the selected UOA team through one customer UI;
 Nessie does not create a competing CRM store. Existing Tasks, agents, documents,
 dashboards and navigation remain the owning systems. The
 [Clients plan](plans/2026-09-28-comms/overview.md) records the inspected Respond.io
 workflow, interface, integration boundaries and delivery gates. This is planned
 work, not a claim that the section or DeepCRM bridge has shipped.
-The revised menu is Inbox, Customers, Broadcasts, Mailboxes and Reports, with
-Settings for setup; knowledge and agent tools stay in their existing homes.
+The Clients menu has standalone Dashboard, Businesses, Locations and Channels
+items. Inbox and Contacts are disclosure sections; Mailboxes is a section of
+its own, one row per mailbox the reader has connected. Knowledge and agent tools stay in their existing homes.
+The [completed rich profile brief](done/2026-09-30-rich-client-profiles.md) records the shared
+CRM editor for native business/location structures, affiliations, hours, financial
+observations, addresses, socials and custom schemas, preserving provider authority.
 The [navigation review](plans/2026-09-28-comms/navigation-review.md) records the
 user-job audit, independent reviews and their concrete corrections.
+
+Customer services let a channel manager define a typed job that runs separately
+from the customer's conversation, using only its named app, browser origins or
+calendar. Outreach lets a manager review one frozen audience and message per
+language before sending a batch on a channel. WhatsApp template approval is
+prepared here; WhatsApp delivery remains a separate channel integration. The
+[services standard](standards/clients-services.md) and
+[outreach standard](standards/outreach.md) own these contracts and their gates.
+
+DeepCRM is the only CRM storage provider. There is no CRM onboarding or provider
+choice. HubSpot remains an agent connector: agents may orchestrate authorized
+transfers between it and DeepCRM. The dedicated HubSpot sync page, runtime routes
+and direct import/consent paths are retired; historical data is retained.
+[HubSpot](hubspot-sync.md) records this boundary.
+
+Personal record watches use an eye in each DeepCRM record header. People choose
+all, structural, significant or custom saved changes and direct matches to their
+Personal Assistant conversation or an eligible agent. DeepCRM supplies the native
+record event feed; Nessie owns personal criteria and delivery inside the selected
+team. [Record watches](standards/crm-record-watches.md) defines the contract.
 
 ## Knowledge-work cooperation direction (2026-09-28)
 
@@ -45,18 +114,25 @@ has separate resource permissions stored only on the computer; Nessie controls
 access within the team. [Installation](running-the-apps/executor-cli.md) and
 [release operations](releasing-executor-packages.md) own the details.
 
+Executor source and standalone releases belong to the public
+[`UnlikeOtherAI/nessie-computer`](https://github.com/UnlikeOtherAI/nessie-computer)
+repository under the existing FSL-1.1-ALv2 licence. Nessie consumes a pinned
+source revision and remains private. The [repository and update plan](plans/2026-11-05-executor-public-repository.md)
+defines default-on automatic updates, a persistent local opt-out and new-version
+prompts. Automatic installation and its local controls are not released yet.
+
 ## Current SSO identity invariant
 
 For every deployment that uses UnlikeOtherAI (UOA) SSO, UOA is the sole
-authority and durable store for human identity, authentication factors,
+authority and durable server-side store for human identity, authentication factors,
 profiles, organisation and team membership, and invitations.
 
 - Nessie must use the SSO API to read team directories and to create, resend,
   revoke, approve, decline, and accept invitations. Team matching is by the
   UOA subject and the UOA organisation/team identifiers returned by that API.
 - Nessie must not create local-password accounts or persist duplicate UOA
-  emails, display names, avatars, profiles, memberships, or invitation state.
-  It may retain only the stable UOA subject/reference, genuinely
+  emails, display names, avatars, profiles, memberships, or invitation state
+  on its servers. It may retain server-side only the stable UOA subject/reference, genuinely
   product-specific extension data, and an encrypted scoped rotating UOA
   refresh token or opaque session handle when required as an OAuth relying
   party. That material is not a local credential or identity authority.
@@ -67,18 +143,24 @@ profiles, organisation and team membership, and invitations.
   own and live inside a team
   ([standards/team-model.md](standards/team-model.md)). Flattening
   several UOA organisations into one local container — or keeping any second
-  local copy of the org hierarchy — is the same violation as duplicating
+  server-side copy of the org hierarchy — is the same violation as duplicating
   identity rows, and gets the same remedy: an API-backed refactor and a data
   migration, never a compatibility copy. A local install with no IdP keeps one
   unbound organisation (`externalOrgId` null). Model and migration:
   [plans/2026-08-15-uoa-org-tenancy.md](./plans/2026-08-15-uoa-org-tenancy.md).
-- A bounded in-memory cache of SSO responses is permitted only as a
+- Server-side reuse of SSO responses is limited to a bounded in-memory,
   non-authoritative performance cache; it must honour SSO revocation and
   freshness requirements.
+- Client-side persistence on the person's computer is allowed, including
+  localStorage snapshots of UOA-owned profiles, organisation/team information
+  and memberships for startup display or other client caching. These snapshots
+  are non-authoritative, must reconcile with UOA-backed responses, and must
+  never grant access or override revocation. The prohibition concerns duplicate
+  identity stores between servers, not client-side caching.
 - UOA owns the ecosystem-wide `global.locale` user setting for SSO accounts.
   Nessie reads and writes it through the UOA settings API and keeps no durable
-  local copy; see [localization](standards/localization.md).
-- Any agent that finds a duplicate identity path, local membership authority,
+  server-side copy; see [localization](standards/localization.md).
+- Any agent that finds a duplicate server-side identity store, local membership authority,
   or proposed compatibility copy must flag it to the developer and plan an
   API-backed refactor and migration instead of extending the duplicate store.
 
@@ -113,6 +195,29 @@ disable the feature; no additional session grants or consent flow. Codex uses
 its native queue; Claude Push requires its native channel connection. Unsupported
 controls remain explicit. See [existing coding sessions](plans/2026-09-26-existing-coding-sessions/overview.md)
 and the [native verification matrix](plans/2026-09-26-existing-coding-sessions/verification.md).
+
+## Personal ChatGPT agents direction (2026-10-13)
+
+The approved [executor ChatGPT plan](plans/2026-10-13-executor-chatgpt.md) moves
+ChatGPT authentication and inference onto the person's computer for their private
+agents and sole-reader personal assistant. Team/shared agents cannot spend that
+personal allowance. OpenAI performs the cloud inference; Nessie adds no inference
+fee. Activation in local, self-hosted and hosted deployments requires verified
+native launch and credential custody, complete disclosure/accounting consumers
+and reachable UI. New named connections use the personal Codex/OpenClaw OAuth
+flow clarified on 10 November: the computer owns a fresh grant and all OpenAI
+requests; the Nessie server schedules work and receives replies. A signed-in
+plan and the terminals, coding tools and custom programs agents start share the
+computer: through Nessie Computer 1.0.40 a plan kept them off it, and that fence
+was removed (Ondrej, 11 November 2026; the executor's `SECURITY.md`). Server-side Codex authentication is retired without changing the
+other personal provider connections.
+
+The installed Linux mock journey passed on 2026-10-14, including a private
+streamed answer, personal attribution with zero inference fee, crash/restart
+without replay, unknown usage, original receipt recovery, disconnect and unpair.
+Windows/macOS activation, background authorization and real OpenAI login remain
+unverified scope; see the plan and its installed evidence before treating this
+as a completed multiplatform capability.
 
 ## Local model agents direction (2026-09-20)
 
@@ -393,3 +498,7 @@ runToolUse(toolUse, context)
 - Tool schema format — Zod vs JSON Schema for tool input validation
 - Progress reporting — streaming progress vs polling for long-running tools
 - Hotword engine — Apple Speech framework, ANE, or Porcupine/brownie for local wake word?
+
+## Customer billing
+
+One organisation billing page must show the bill accrued as of now, confirmed credits, top-up and automatic top-up together, with subscription actions and history reachable there. UOA admits active organisation owners/admins to organisation billing and owns one LIVE/Sandbox policy per organisation. Team-only admins receive their own selected team’s read-only usage; ordinary members retain only nonfinancial Ask for credits recovery. See [organisation billing](standards/organisation-billing.md).

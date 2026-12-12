@@ -1,10 +1,11 @@
 import { generateKeyPairSync, randomUUID, sign, type KeyObject } from 'node:crypto'
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { bindStandingPolicyExecutor, reportExecutorHeartbeat } from '@nessie/executor-manage'
 import {
   AuthorizedActionContextSchema,
   canonicalExecutorPayload,
+  ExecutorCapabilityDescriptorSchema,
   TICKET_WORK_PURPOSE,
   type ExecutorLocalMcpReport,
   type RunExecuteJobPayload,
@@ -28,7 +29,8 @@ export const confirmPolicy = async (world: StandingPolicyWorld, executorIds: str
 
 /** The author stands in a team of the project, as a signed-in session does. */
 export const seatAuthor = (prisma: PrismaClient, world: StandingPolicyWorld) =>
-  prisma.teamMember.create({ data: { role: 'member', teamId: world.teamId, userId: world.authorId } })
+  prisma.teamMember.upsert({ where: { teamId_userId: { teamId: world.teamId, userId: world.authorId } },
+    create: { role: 'member', teamId: world.teamId, userId: world.authorId }, update: {} })
 
 export type Wake = { job: RunExecuteJobPayload; kickoffId: string; runId: string }
 
@@ -124,6 +126,7 @@ export const bridgeReport = (
     reason?: string
     sessionId: string
     status?: string
+    ticketQuestionId?: string
     title?: string
     totalCostUsd?: number
     turn?: number
@@ -135,9 +138,23 @@ export const bridgeReport = (
     agent: 'claude', ownerKey: session.ownerKey, root: 'nessie', sessionId: session.sessionId,
     status: session.status ?? 'working', title: session.title ?? 'Fix login redirect', updatedAt: observedAt.toISOString(),
     ...(session.reason ? { reason: session.reason } : {}),
+    ...(session.ticketQuestionId ? { ticketQuestionId: session.ticketQuestionId } : {}),
     ...(session.turn === undefined ? {} : { lastTurnEndedAt: null, turn: session.turn }),
     ...(session.totalCostUsd === undefined ? {} : { totalCostUsd: session.totalCostUsd }),
   })),
   observedAt: observedAt.toISOString(),
   server: 'coding-sessions',
 }] as ExecutorLocalMcpReport
+
+/** Opt a confirmed test machine into ticket questions in its reviewed capability fixture. */
+export const enableTicketQuestionWakeGrant = async (prisma: PrismaClient, machineId: string): Promise<void> => {
+  const latest = await prisma.executorCapabilityRevision.findFirstOrThrow({
+    where: { executorId: machineId }, orderBy: { revision: 'desc' },
+  })
+  const descriptor = ExecutorCapabilityDescriptorSchema.parse(latest.descriptor)
+  if (!descriptor.codingSessions || latest.reviewStatus !== 'active') throw new Error('Fixture needs a reviewed coding bridge')
+  await prisma.executorCapabilityRevision.update({ where: { id: latest.id }, data: {
+    descriptor: { ...descriptor,
+      codingSessions: { ...descriptor.codingSessions, ticketQuestions: true } } as Prisma.InputJsonValue,
+  } })
+}

@@ -4,19 +4,16 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { DEFAULT_CACHE_READ_WEIGHT } from './loop-budget.js'
 import {
-  createDelegateGate,
   DELEGATE_BUDGET,
   parseAgentRunLimits,
-  resolveAutoContinuations,
   resolveCacheReadWeight,
   resolveCacheReadWeightFromEnv,
   resolveEffectiveRunBudget,
-  resolveMaxDelegatesPerRun,
   RUN_BACKSTOP_DEFAULTS,
-  TICKET_WORK_RUN_CEILING,
 } from './run-budget.js'
+import { resolveWorkIdleLimitMs, WORK_IDLE_LIMIT_MS } from '@nessie/runtime'
 
-test('an agent with no explicit limits runs on the deployment backstop', () => {
+test('an agent with no configured limits has no technical execution caps', () => {
   const budget = resolveEffectiveRunBudget(null, {})
   assert.equal(budget.maxTokens, RUN_BACKSTOP_DEFAULTS.maxTokens)
   assert.equal(budget.maxToolCalls, RUN_BACKSTOP_DEFAULTS.maxToolCalls)
@@ -33,28 +30,23 @@ test('explicit run limits win per dimension; absent keys keep the backstop', () 
   assert.equal(budget.maxCostCents, RUN_BACKSTOP_DEFAULTS.maxCostCents)
 })
 
-test('a ticket.work run is clamped to the platform ceiling, whatever the agent\'s own limits say', () => {
-  const generous = { maxCostCents: 100_000, maxTokens: 9_000_000, maxWallclockMs: 36_000_000 }
-  const clamped = resolveEffectiveRunBudget(generous, {}, 'ticket.work')
-  assert.equal(clamped.maxCostCents, TICKET_WORK_RUN_CEILING.maxCostCents)
-  assert.equal(clamped.maxTokens, TICKET_WORK_RUN_CEILING.maxTokens)
-  assert.equal(clamped.maxWallclockMs, TICKET_WORK_RUN_CEILING.maxWallclockMs)
-  assert.equal(clamped.maxToolCalls, TICKET_WORK_RUN_CEILING.maxToolCalls)
-  assert.equal(clamped.maxIterations, TICKET_WORK_RUN_CEILING.maxIterations)
-  // A tighter limit of the agent's own still wins; other purposes are untouched.
-  assert.equal(resolveEffectiveRunBudget({ maxTokens: 10_000 }, {}, 'ticket.work').maxTokens, 10_000)
-  assert.equal(resolveEffectiveRunBudget(generous, {}, 'agent.peer_delegation').maxCostCents, 100_000)
+test('ordinary and ticket work have the same uncapped defaults and retain explicit limits', () => {
+  for (const purpose of [undefined, 'ticket.work', 'agent.peer_delegation']) {
+    const { toolIdleLimitMs, ...caps } = resolveEffectiveRunBudget(null, {}, purpose)
+    assert.deepEqual(JSON.parse(JSON.stringify(caps)), {})
+    assert.equal(toolIdleLimitMs, WORK_IDLE_LIMIT_MS, 'the idle limit is not a cap on work that moves')
+    assert.equal(resolveEffectiveRunBudget({ maxTokens: 10_000 }, {}, purpose).maxTokens, 10_000)
+  }
 })
 
-test('backstop env overrides are applied, and junk values fall back to defaults', () => {
-  const configured = resolveEffectiveRunBudget(null, {
-    NESSIE_RUN_BACKSTOP_MAX_TOKENS: '900000',
-    NESSIE_RUN_BACKSTOP_MAX_TOOL_CALLS: 'not-a-number',
-    NESSIE_RUN_BACKSTOP_MAX_ITERATIONS: '0',
-  })
-  assert.equal(configured.maxTokens, 900_000)
-  assert.equal(configured.maxToolCalls, RUN_BACKSTOP_DEFAULTS.maxToolCalls)
-  assert.equal(configured.maxIterations, RUN_BACKSTOP_DEFAULTS.maxIterations)
+test('the smaller configured target is the advice, and a malformed one is ignored', () => {
+  const env = { NESSIE_RUN_BACKSTOP_MAX_TOKENS: '900000', NESSIE_RUN_BACKSTOP_MAX_COST_CENTS: '1200' }
+  assert.equal(resolveEffectiveRunBudget(null, env).maxTokens, 900_000)
+  assert.equal(resolveEffectiveRunBudget({ maxTokens: 1_000_000 }, env).maxTokens, 900_000)
+  assert.equal(resolveEffectiveRunBudget({ maxTokens: 100 }, env).maxTokens, 100)
+  for (const raw of ['not-a-number', '0', '-1', 'Infinity', '1.5', '']) {
+    assert.equal(resolveEffectiveRunBudget(null, { NESSIE_RUN_BACKSTOP_MAX_TOKENS: raw }).maxTokens, undefined)
+  }
 })
 
 test('effort no longer feeds the run budget: identical agents resolve identically', () => {
@@ -64,7 +56,7 @@ test('effort no longer feeds the run budget: identical agents resolve identicall
   )
 })
 
-test('malformed Agent.runLimits is treated as "no explicit limits"', () => {
+test('malformed advisory Agent.runLimits is ignored rather than failing the run', () => {
   assert.equal(parseAgentRunLimits(null), null)
   assert.equal(parseAgentRunLimits({ maxTokens: -5 }), null)
   assert.equal(parseAgentRunLimits({ nope: 1 }), null)
@@ -79,29 +71,16 @@ test('delegate sub-agents run on the fixed small envelope', () => {
   assert.equal(DELEGATE_BUDGET.maxCostCents, 100)
 })
 
-test('the per-run delegate gate opens exactly max times, then refuses clearly', () => {
-  const gate = createDelegateGate(2)
-  assert.equal(gate.tryAcquire(), true)
-  assert.equal(gate.tryAcquire(), true)
-  assert.equal(gate.tryAcquire(), false)
-  assert.equal(gate.tryAcquire(), false)
-  assert.match(gate.overLimitMessage(), /already used its 2 sub-agents/)
-})
-
-test('a wound-down gate refuses new sub-agents with the wind-down message', () => {
-  const gate = createDelegateGate(5)
-  assert.equal(gate.tryAcquire(), true)
-  gate.closeForWindDown()
-  assert.equal(gate.tryAcquire(), false)
-  assert.match(gate.overLimitMessage(), /winding down/)
-})
-
-test('delegate and continuation counts read their env with sane defaults', () => {
-  assert.equal(resolveMaxDelegatesPerRun({}), 16)
-  assert.equal(resolveMaxDelegatesPerRun({ NESSIE_MAX_DELEGATES_PER_RUN: '3' }), 3)
-  assert.equal(resolveMaxDelegatesPerRun({ NESSIE_MAX_DELEGATES_PER_RUN: '0' }), 0)
-  assert.equal(resolveAutoContinuations({}), 2)
-  assert.equal(resolveAutoContinuations({ NESSIE_RUN_AUTO_CONTINUATIONS: '5' }), 5)
+test('the idle limit is thirty minutes unless a deployment sets its own', () => {
+  assert.equal(WORK_IDLE_LIMIT_MS, 30 * 60_000)
+  assert.equal(resolveWorkIdleLimitMs({}), WORK_IDLE_LIMIT_MS)
+  assert.equal(resolveWorkIdleLimitMs({ NESSIE_WORK_IDLE_LIMIT_MS: '' }), WORK_IDLE_LIMIT_MS)
+  assert.equal(resolveEffectiveRunBudget(null, { NESSIE_WORK_IDLE_LIMIT_MS: '7200000' }).toolIdleLimitMs, 7_200_000)
+  for (const raw of ['soon', '0', '-1', '1.5', 'Infinity']) {
+    assert.throws(() => resolveWorkIdleLimitMs({ NESSIE_WORK_IDLE_LIMIT_MS: raw }), /NESSIE_WORK_IDLE_LIMIT_MS/)
+  }
+  // A sub-agent's calls are bounded by its own small envelope, not the idle limit.
+  assert.equal(DELEGATE_BUDGET.toolIdleLimitMs, undefined)
 })
 
 // --- Cache-read weight ---

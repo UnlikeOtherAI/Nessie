@@ -12,12 +12,12 @@ import { buildRepositoryHookBody } from '../src/adapter.js'
 
 test('the hook is signed with the secret this deployment offered', () => {
   const body = buildRepositoryHookBody({
-    url: 'https://nessie.example/api/v1/tasks/board-sources/webhooks/github/tok',
+    url: 'https://nessie.example/api/board-sources/webhooks/github/tok',
     secret: 'a-32-byte-hex-secret',
   })
   const config = body.config as Record<string, unknown>
   assert.equal(config.secret, 'a-32-byte-hex-secret')
-  assert.equal(config.url, 'https://nessie.example/api/v1/tasks/board-sources/webhooks/github/tok')
+  assert.equal(config.url, 'https://nessie.example/api/board-sources/webhooks/github/tok')
   // JSON, not form encoding: `verifyWebhook` hashes the raw body and GitHub's
   // form encoding would not be the bytes the adapter parses.
   assert.equal(config.content_type, 'json')

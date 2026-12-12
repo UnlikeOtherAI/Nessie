@@ -3,8 +3,8 @@ import { z } from 'zod'
 import {
   McpServerInstanceIdSchema,
 } from './mcp.js'
-import { ImplementedExecutorOperationKeySchema } from './executor.js'
-import { AgentIdSchema } from './ids.js'
+import { ImplementedExecutorOperationKeySchema } from '@nessie/executor-protocol/executor'
+import { AgentIdSchema } from '@nessie/executor-protocol/ids'
 
 /**
  * Tool registry contracts for the MCP universal connector (Slice B).
@@ -134,7 +134,7 @@ export type ToolGrantSource = z.infer<typeof ToolGrantSourceSchema>
 /**
  * Minimal owner-facing agent projection for targeted tool-policy edits.
  *
- * This is deliberately separate from `GET /api/agents`: the ordinary agent
+ * This is deliberately separate from `GET /api/v1/agents`: the ordinary agent
  * list excludes the organization-wide, system-managed Personal Assistant so
  * its private DM bindings and activity never leak into shared agent surfaces.
  * The tool-policy surface needs only identity + policy state.

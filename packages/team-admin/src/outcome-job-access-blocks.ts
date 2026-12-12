@@ -1,3 +1,4 @@
+import type { PrepareCheckpointEvidence, VerifyCheckpointEvidence } from './run-checkpoint-claim.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -33,6 +34,7 @@ export const recordOutcomeJobAccessBlock = async (
     throw new OutcomeJobError('OUTCOME_JOB_ACCESS_DESCRIPTOR_INVALID', 'Access target is invalid.', 400)
   }
   return prisma.$transaction(async (tx) => {
+    await requireOutcomeJob(tx, context, job.id)
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`outcome-job:${job.id}`}, 0))`
     const current = await tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
     if ((current.currentSetupRevisionId && !current.approvedSetupRevisionId)
@@ -91,6 +93,7 @@ export const claimOutcomeJobAccessContinuation = async <T>(
   outcomeJobId: string,
   blockId: string,
   callbacks: {
+    prepareEvidence?: PrepareCheckpointEvidence
     verify: (tx: Prisma.TransactionClient, block: {
       agentId: string
       resourceKind: string
@@ -109,14 +112,20 @@ export const claimOutcomeJobAccessContinuation = async <T>(
       completedEffects: Prisma.JsonValue
       resourceKind: string
       resourceId: string
-    }) => Promise<T>
+    }, evidence?: VerifyCheckpointEvidence) => Promise<T>
   },
 ) => {
   const { job } = await requireOutcomeJob(prisma, context, outcomeJobId)
   if (!['working', 'needs_access'].includes(job.status)) {
     throw new OutcomeJobError('OUTCOME_JOB_NOT_ACTIVE', 'The job is not active.', 409)
   }
+  const source = callbacks.prepareEvidence && await prisma.outcomeJobAccessBlock.findFirst({
+    where: { id: blockId, outcomeJobId: job.id, status: 'waiting' }, select: { runId: true },
+  })
+  const evidence = source?.runId && callbacks.prepareEvidence
+    ? await callbacks.prepareEvidence(source.runId, context) : undefined
   return prisma.$transaction(async (tx) => {
+    await requireOutcomeJob(tx, context, job.id)
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`outcome-job:${job.id}`}, 0))`
     const current = await tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
     if (!['working', 'needs_access'].includes(current.status)) {
@@ -138,7 +147,7 @@ export const claimOutcomeJobAccessContinuation = async <T>(
     if (claimed.count !== 1) {
       throw new OutcomeJobError('OUTCOME_JOB_ACCESS_NOT_WAITING', 'Access wait is already claimed.', 409)
     }
-    const resumed = await callbacks.resume(tx, block)
+    const resumed = await callbacks.resume(tx, block, source?.runId === block.runId ? evidence : undefined)
     await tx.outcomeJobAccessBlock.update({
       where: { id: block.id }, data: { status: 'resolved', resolvedAt: new Date() },
     })

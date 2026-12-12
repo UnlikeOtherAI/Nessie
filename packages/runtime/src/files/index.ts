@@ -1,37 +1,42 @@
 import { randomUUID } from 'node:crypto'
-import type { Readable } from 'node:stream'
+import { Readable } from 'node:stream'
+import { lockAttachmentOwnershipInTransaction } from '@nessie/db'
 
 import type { Attachment, PrismaClient } from '@prisma/client'
 
 import type { BudgetScope } from '../budget.js'
 import {
   currentStorageUsageBytes,
-  type LedgerAttribution,
   recordStorageStored,
   type StorageUsageScope,
 } from '../ledger.js'
 import {
   checkStorageQuota,
-  type StorageQuotaDecision,
   withStorageAdmission,
 } from '../storage-quota.js'
-import type { AdmissionPrismaClient } from '../admission-lock.js'
+import { ArchivedAttachmentPageError, FileTooLargeError, QuotaExceededError, ReferencedAttachmentError, kindFromMime,
+  type FileScope, type FileService, type StoreFileInput } from './file-service-contract.js'
+export { ArchivedAttachmentPageError, FileTooLargeError, QuotaExceededError, ReferencedAttachmentError, kindFromMime,
+  type FileScope, type StoreFileInput, type FileService } from './file-service-contract.js'
 import type { Storage } from '../storage/index.js'
 import {
   createThumbnailOps,
   type SetThumbnailInput,
   thumbnailColumns,
   thumbnailStorageKey,
-  type ThumbnailOps,
 } from './attachment-thumbnails.js'
 import {
-  type AttachmentDownload,
   resolveAttachmentDownload,
   SIGNED_DOWNLOAD_MIN_BYTES,
 } from './download.js'
 import { isStrippableImageMime, prepareImageUpload } from './strip-image-metadata.js'
 import type { GeneratedThumbnail } from './thumbnail.js'
-import { createFileTransferOps, type FileTransferOps } from './transfer.js'
+import { releasePageAttachment } from './page-file-purge.js'
+import { createFileTransferOps } from './transfer.js'
+import { createPublicObjectOps } from './public-objects.js'
+import { createMultipartStoreOps, sha256PassThrough } from './multipart-store.js'
+export { MultipartDigestMismatchError, MultipartPartMissingError, type MultipartStoreOps } from './multipart-store.js'
+export { assertPublicObjectKey, PUBLIC_OBJECT_CACHE_CONTROL, PublicObjectKeyError } from './public-objects.js'
 
 /**
  * The single chokepoint for blob file work. Everything that stores, streams,
@@ -59,72 +64,6 @@ import { createFileTransferOps, type FileTransferOps } from './transfer.js'
  * through this service, so nothing can leak a thumbnail by forgetting about it.
  */
 
-export class QuotaExceededError extends Error {
-  constructor(
-    message: string,
-    readonly usedBytes: bigint,
-    readonly limitBytes: bigint | null,
-  ) {
-    super(message)
-    this.name = 'QuotaExceededError'
-  }
-}
-
-export class FileTooLargeError extends Error {
-  constructor(
-    readonly bytesWritten: number,
-    readonly maxBytes: number,
-  ) {
-    super(`File exceeds the ${maxBytes}-byte upload limit (${bytesWritten} bytes)`)
-    this.name = 'FileTooLargeError'
-  }
-}
-
-// Derive a coarse attachment `kind` from the MIME type for cheap UI branching
-// (inline preview vs. download) without re-parsing MIME everywhere.
-export const kindFromMime = (mime: string): string => {
-  if (mime.startsWith('image/')) return 'image'
-  if (mime.startsWith('video/')) return 'video'
-  if (mime.startsWith('audio/')) return 'audio'
-  if (mime === 'application/pdf') return 'pdf'
-  if (mime.startsWith('text/')) return 'text'
-  return 'file'
-}
-
-export type FileScope = {
-  projectId?: string | null
-  teamId?: string | null
-  spaceId?: string | null
-}
-
-export type StoreFileInput = {
-  attribution: LedgerAttribution
-  organizationId: string
-  uploaderId: string | null
-  filename: string
-  mime: string
-  body: Readable
-  scope?: FileScope
-  messageId?: string | null
-  knowledgePageId?: string | null
-  // A hosted-mailbox email's MIME part. Inbound attachments hang off the email
-  // rather than off the compact chat reference message, so chat visibility
-  // never becomes an email attachment's authority.
-  emailMessageId?: string | null
-  // An image a local program returned in an executor command's result, named
-  // by the digest and decoded size the daemon uploaded it with (the stored
-  // bytes may differ once metadata is stripped).
-  executorCommand?: { id: string; contentDigest: string; contentByteLength: number } | null
-  // The caller's own admission rule, run in the quota's transaction and under
-  // its organisation lock just before the row is written, so a cap across
-  // several concurrent uploads holds exactly. Throwing refuses the upload and
-  // discards its objects.
-  admit?: (tx: AdmissionPrismaClient) => Promise<void>
-  width?: number | null
-  height?: number | null
-  abortSignal?: AbortSignal
-}
-
 export type { SetThumbnailInput }
 
 // The download decision and the header vocabulary that goes with it. Exported
@@ -136,57 +75,6 @@ export {
   SIGNED_DOWNLOAD_EXPIRY_SECONDS,
   SIGNED_DOWNLOAD_MIN_BYTES,
 } from './download.js'
-
-// `FileTransferOps` (copy, reassignScope) is declared in ./transfer.ts and is
-// part of this service, not a second one: a transfer's bytes and its ledger
-// events belong at the same chokepoint as every other file operation.
-export type FileService = ThumbnailOps & FileTransferOps & {
-  store(input: StoreFileInput): Promise<{ attachment: Attachment; bytesWritten: number }>
-  openStream(
-    attachmentId: string,
-    organizationId: string,
-  ): Promise<{ stream: Readable; attachment: Attachment } | null>
-  /**
-   * What a download route serves: the same tenancy check `openStream` makes,
-   * and then either a stream or a signed URL depending on the object's size and
-   * whether the backend can mint one (./download.ts).
-   *
-   * **This is the only place a signed URL is minted, and it is downstream of
-   * every authorisation check.** The route decides whether the caller may read
-   * the attachment; this decides how the bytes travel. The key is never taken
-   * from the request — it comes off the row read here by id, which is refused
-   * outright when it belongs to another organisation — so there is no input a
-   * caller can shape into a URL for an object they were not already cleared
-   * for.
-   */
-  openDownload(
-    attachmentId: string,
-    organizationId: string,
-  ): Promise<AttachmentDownload | null>
-  delete(
-    attachmentId: string,
-    organizationId: string,
-    attribution: LedgerAttribution,
-    scope?: FileScope,
-  ): Promise<boolean>
-  // Free every stored object a knowledge page owns (its file-node version
-  // attachments + drawer attachments) and decrement usage. Used when a page is
-  // archived/deleted so storage accounting stays correct.
-  purgeKnowledgePageFiles(
-    pageId: string,
-    organizationId: string,
-    attribution: LedgerAttribution,
-  ): Promise<void>
-  /** Retention deletion for a hosted-mailbox email's stored MIME parts. */
-  purgeEmailMessageFiles(
-    emailMessageId: string,
-    organizationId: string,
-    attribution: LedgerAttribution,
-  ): Promise<void>
-  checkQuota(scope: BudgetScope, addBytes: number | bigint): Promise<StorageQuotaDecision>
-  currentUsage(scope: BudgetScope): Promise<{ usedBytes: bigint; limitBytes: bigint | null }>
-  usageForScope(scope: StorageUsageScope): Promise<bigint>
-}
 
 export const createFileService = (deps: {
   prisma: PrismaClient
@@ -272,7 +160,9 @@ export const createFileService = (deps: {
     return { organizationId: attachment.organizationId, uploaderId: attachment.uploaderId }
   }
 
-  const store: FileService['store'] = async (input) => {
+  const storeFile = async (
+    input: StoreFileInput, preserveStoredBytes = false,
+  ): ReturnType<FileService['store']> => {
     const scope = budgetScope(input.organizationId, input.scope)
     // Advisory pre-check: rejects when already over the cap before we read bytes.
     const pre = await checkStorageQuota(prisma, scope, 0)
@@ -290,8 +180,9 @@ export const createFileService = (deps: {
     // Preview derived from the same buffered bytes the strip step already
     // holds — no second decode, no queued job for the common chat photo.
     let thumbnail: GeneratedThumbnail | null = null
-    if (isStrippableImageMime(input.mime) && (await shouldStripImageMetadata(input.organizationId))) {
-      const prepared = await prepareImageUpload(body)
+    if (isStrippableImageMime(input.mime)
+      && (preserveStoredBytes || await shouldStripImageMetadata(input.organizationId))) {
+      const prepared = await prepareImageUpload(body, preserveStoredBytes ? 'stored-copy' : 'upload')
       body = prepared.body
       thumbnail = prepared.thumbnail ?? null
       if (prepared.width !== null) {
@@ -301,9 +192,10 @@ export const createFileService = (deps: {
     }
 
     const storageKey = `${input.organizationId}/${randomUUID()}`
+    const hashed = input.computeDigest ? sha256PassThrough(body) : null
     let bytesWritten: number
     try {
-      const result = await storage.putStream(storageKey, body, {
+      const result = await storage.putStream(storageKey, hashed?.stream ?? body, {
         mime: input.mime,
         abortSignal: input.abortSignal,
       })
@@ -363,14 +255,26 @@ export const createFileService = (deps: {
         scope,
         bytesWritten + thumbnailBytes,
         async (tx) => {
-          await input.admit?.(tx)
+          if (input.knowledgePageId) {
+            const rows = await tx.$queryRaw<{ space_id: string }[]>`
+              SELECT space_id FROM knowledge_pages
+              WHERE id = ${input.knowledgePageId}::uuid AND organization_id = ${input.organizationId}::uuid
+                AND status <> 'archived' AND deleted_at IS NULL FOR SHARE`
+            if (!rows[0] || (input.scope?.spaceId && rows[0].space_id !== input.scope.spaceId)) {
+              throw new ArchivedAttachmentPageError()
+            }
+          }
+          const attachmentId = randomUUID()
+          await input.admit?.(tx, attachmentId)
           const attachment = await tx.attachment.create({
             data: {
+              id: attachmentId,
               organizationId: input.organizationId,
               uploaderId: input.uploaderId,
               messageId: input.messageId ?? null,
               knowledgePageId: input.knowledgePageId ?? null,
               emailMessageId: input.emailMessageId ?? null,
+              commsMessageId: input.commsMessageId ?? null,
               executorCommandId: input.executorCommand?.id ?? null,
               contentDigest: input.executorCommand?.contentDigest ?? null,
               contentByteLength: input.executorCommand?.contentByteLength ?? null,
@@ -405,8 +309,10 @@ export const createFileService = (deps: {
               attachmentId: attachment.id,
             })
           }
+          await input.onStored?.(tx, attachment, hashed ? { contentDigest: hashed.digest() } : {})
           return attachment
         },
+        input.admissionTimeoutMs,
       )
     } catch (error) {
       await discardObjects()
@@ -422,7 +328,7 @@ export const createFileService = (deps: {
       )
     }
 
-    return { attachment: admission.value, bytesWritten }
+    return { attachment: admission.value, bytesWritten, ...(hashed ? { contentDigest: hashed.digest() } : {}) }
   }
 
   // The tenancy gate both download entry points share: an attachment id that
@@ -436,12 +342,18 @@ export const createFileService = (deps: {
     return attachment && attachment.organizationId === organizationId ? attachment : null
   }
 
-  const openStream: FileService['openStream'] = async (attachmentId, organizationId) => {
+  const openStream: FileService['openStream'] = async (attachmentId, organizationId, range) => {
     const attachment = await readOwnAttachment(attachmentId, organizationId)
     if (!attachment) {
       return null
     }
-    const stream = await storage.getStream(attachment.storageKey)
+    if (range && (!Number.isSafeInteger(range.start) || !Number.isSafeInteger(range.end)
+      || range.start < 0 || range.end < range.start)) throw new RangeError('Invalid attachment byte range')
+    if (range && BigInt(range.start) >= attachment.sizeBytes) {
+      return { stream: Readable.from([]), attachment }
+    }
+    const stream = await storage.getStream(attachment.storageKey,
+      range ? { start: range.start, end: Math.min(range.end, Number(attachment.sizeBytes) - 1) } : undefined)
     if (!stream) {
       return null
     }
@@ -458,49 +370,64 @@ export const createFileService = (deps: {
     })
   }
 
-  const deleteFile: FileService['delete'] = async (
-    attachmentId,
-    organizationId,
-    attribution,
-    scope,
+  const deleteFile = async (
+    attachmentId: string, organizationId: string, attribution: Parameters<FileService['delete']>[2],
+    scope?: FileScope, options?: { onlyUnreferenced?: boolean; archivedPageId?: string;
+      archive?: { operationId: string; before?: Date } },
   ) => {
     const attachment = await prisma.attachment.findUnique({ where: { id: attachmentId } })
     if (!attachment || attachment.organizationId !== organizationId) {
       return false
     }
-    const usageScope = await deriveScope(attachment, scope)
-    // Delete the row first so a re-delete is a clean no-op, then the objects
-    // (best-effort — a missing object is harmless), then the negative deltas.
-    // The thumbnail is freed here and nowhere else: every caller that deletes
-    // attachment bytes goes through this function, so one place covers them all.
-    await prisma.attachment.delete({ where: { id: attachment.id } })
-    await storage.delete(attachment.storageKey).catch(() => undefined)
-    if (attachment.thumbnailKey) {
-      await storage.delete(attachment.thumbnailKey).catch(() => undefined)
-    }
-    await recordStorageStored(prisma, {
-      attribution,
-      scope: usageScope,
-      deltaBytes: -attachment.sizeBytes,
-      operation: 'delete',
-      attachmentId: attachment.id,
-    })
-    if (attachment.thumbnailKey && attachment.thumbnailSizeBytes) {
-      await recordStorageStored(prisma, {
+    // Keep removal and accounting uncommitted until both objects are gone.
+    // A storage failure or interrupted transaction retains the keys for retry.
+    return prisma.$transaction(async tx => {
+      if (options?.archivedPageId) {
+        if (options.archive && !(await tx.$queryRaw<{ id: string }[]>`
+          SELECT id FROM knowledge_pages WHERE id = ${options.archivedPageId}::uuid
+            AND organization_id = ${organizationId}::uuid AND status = 'archived'
+            AND archive_operation_id = ${options.archive.operationId}::uuid
+            AND (${options.archive.before ?? null}::timestamp IS NULL
+              OR archived_at < ${options.archive.before ?? null}::timestamp)
+            FOR SHARE`).length) return false
+        if (!await releasePageAttachment(tx, organizationId, options.archivedPageId, attachmentId)) return false
+      }
+      if (options?.onlyUnreferenced) {
+        const [locked] = await lockAttachmentOwnershipInTransaction(tx, organizationId, [attachmentId])
+        if (!locked) return false
+        if (await tx.knowledgePageVersion.count({ where: { attachmentId } }) > 0) {
+          throw new ReferencedAttachmentError()
+        }
+      }
+      const removed = await tx.attachment.delete({ where: { id: attachment.id } })
+      const usageScope = await deriveScope(removed, scope)
+      await storage.delete(removed.storageKey)
+      if (removed.thumbnailKey) await storage.delete(removed.thumbnailKey)
+      await recordStorageStored(tx, {
         attribution,
         scope: usageScope,
-        deltaBytes: -attachment.thumbnailSizeBytes,
-        operation: 'delete.thumbnail',
-        attachmentId: attachment.id,
+        deltaBytes: -removed.sizeBytes,
+        operation: 'delete',
+        attachmentId: removed.id,
       })
-    }
-    return true
+      if (removed.thumbnailKey && removed.thumbnailSizeBytes) {
+        await recordStorageStored(tx, {
+          attribution,
+          scope: usageScope,
+          deltaBytes: -removed.thumbnailSizeBytes,
+          operation: 'delete.thumbnail',
+          attachmentId: removed.id,
+        })
+      }
+      return true
+    }, { timeout: 30_000 })
   }
 
   const purgeKnowledgePageFiles: FileService['purgeKnowledgePageFiles'] = async (
     pageId,
     organizationId,
     attribution,
+    archive,
   ) => {
     const page = await prisma.knowledgePage.findUnique({
       where: { id: pageId },
@@ -514,7 +441,7 @@ export const createFileService = (deps: {
       select: { id: true },
     })
     for (const attachment of pageAttachments) {
-      await deleteFile(attachment.id, organizationId, attribution, scope)
+      await deleteFile(attachment.id, organizationId, attribution, scope, { archivedPageId: pageId, archive })
     }
     const versions = await prisma.knowledgePageVersion.findMany({
       where: { pageId, attachmentId: { not: null } },
@@ -522,7 +449,7 @@ export const createFileService = (deps: {
     })
     for (const version of versions) {
       if (version.attachmentId) {
-        await deleteFile(version.attachmentId, organizationId, attribution, scope)
+        await deleteFile(version.attachmentId, organizationId, attribution, scope, { archivedPageId: pageId, archive })
       }
     }
   }
@@ -553,8 +480,13 @@ export const createFileService = (deps: {
     // rebuilding one: the quota gate, the `store` ledger event and the
     // thumbnail are all inside it, and a second way to reach them is precisely
     // what the chokepoint exists to prevent.
-    ...createFileTransferOps({ prisma, storage, store }),
-    store,
+    ...createFileTransferOps({ prisma, storage, store: (input) => storeFile(input, true) }),
+    // Public copies under the store's `public/` prefix, in ./public-objects.ts.
+    ...createPublicObjectOps({ prisma, storage }),
+    // Numbered parts stored as one file, in ./multipart-store.ts, through this
+    // service's own `store` for the same reason `copy` is.
+    ...createMultipartStoreOps({ storage, store: (input) => storeFile(input) }),
+    store: (input) => storeFile(input),
     openDownload,
     openStream,
     delete: deleteFile,

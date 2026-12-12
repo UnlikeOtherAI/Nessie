@@ -9,14 +9,14 @@ import {
   inspectUpload,
   isXlsxParsingEnabled,
 } from '@nessie/knowledge'
-import { SPREADSHEET_COMPACT_TOPIC } from '../src/sections/knowledge/routes/knowledge-spreadsheets-context.js'
+import { SPREADSHEET_COMPACT_TOPIC } from '../src/routes/knowledge-spreadsheets-context.js'
 import {
   SPREADSHEET_COMPACT_TOPIC as WORKER_COMPACT_TOPIC,
 } from '../../worker/src/control/spreadsheet-compact.js'
 import {
   SPREADSHEET_IMPORT_TOPIC as WORKER_IMPORT_TOPIC,
 } from '../../worker/src/control/spreadsheet-import.js'
-import { SPREADSHEET_IMPORT_TOPIC } from '../src/sections/knowledge/routes/knowledge-spreadsheets-io.js'
+import { SPREADSHEET_IMPORT_TOPIC } from '../src/services/spreadsheet-import.js'
 
 import {
   createSpreadsheetVia,

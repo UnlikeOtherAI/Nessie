@@ -1,4 +1,5 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type { AgentConversationRecord, AgentMention } from '@nessie/schemas'
 import type { MessageSearchResult, ThreadMessageRecord } from '../../lib/api-client'
 import { uploadAttachment, type AttachmentRecord } from '../../lib/uploads'
@@ -7,11 +8,21 @@ import { channelKeys } from '../channels/keys'
 import { threadKeys } from '../threads/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { cacheSentThreadMessage } from './sent-message-cache'
+import { observeProductOperation } from '../../lib/product-usage'
 
 /** An agent @mentioned in a message that is not a member of the channel. */
 export interface PendingAgentInvite {
   id: string
   name: string
+}
+
+/** Local composer context added after the API response identifies the invite. */
+export interface ChannelPendingAgentInvite extends PendingAgentInvite {
+  /** The exact channel whose binding requires the person's confirmation. */
+  channelLabel: string
+  /** Binding is an organisation-admin action; false shows the required next step. */
+  canBind: boolean
 }
 
 /** Response of POST /api/v1/messaging/threads/:threadId/messages. */
@@ -48,6 +59,14 @@ export const applyConversationTitle = <Record extends { title: string; titleIsDe
 
 /** Extra routing fields for posting a reply into a message thread (#233). */
 export interface SendMessageThreadExtras {
+  channelMentionUserIds?: string[]
+  ticketReference?: import('@nessie/schemas').TicketReferenceIntent
+  investigation?: import('@nessie/schemas').InvestigationSelection
+  pagedEvidence?: import('@nessie/schemas').PagedSearchEvidence
+  wireframeContext?: import('@nessie/schemas').WireframeAuthoringContext
+  kelpieDeviceId?: string
+  nativeBrowserClientId?: string
+  nativeBrowserInstallationId?: string
   rootMessageId?: string
   alsoSendToChannel?: boolean
   requiresConfirmation?: boolean
@@ -62,12 +81,16 @@ export const useSendMessage = (threadId?: string) => {
       content: string
       attachmentIds?: string[]
       agentMentions?: AgentMention[]
+      creditBudgetIntent?: { limitCredits: string }
+      explicitGoalIntent?: true
       // Idempotency key for this unsent draft: a retried send resolves to the
       // message the first attempt created instead of posting a second one.
       clientMessageId?: string
     } & SendMessageThreadExtras) =>
-      apiClient.post<SendMessageResponse>(`/api/v1/messaging/threads/${threadId}/messages`, input),
+      observeProductOperation('chat_send', () =>
+        apiClient.post<SendMessageResponse>(`/api/v1/messaging/threads/${threadId}/messages`, input)),
     onSuccess: (response) => {
+      cacheSentThreadMessage(queryClient, response.message)
       void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
       void queryClient.invalidateQueries({ queryKey: threadKeys.replies(threadId) })
       // Stronger than the invalidation the naming case below would otherwise
@@ -107,19 +130,47 @@ export const useSendMessageToThread = () => {
     mutationFn: (input: {
       agentMentions?: AgentMention[]
       attachmentIds?: string[]
+      clientMessageId?: string
       content: string
+      directTextRecipientId?: string
+      creditBudgetIntent?: { limitCredits: string }
+      explicitGoalIntent?: true
+      /**
+       * Set when this message opens a conversation with an agent. A
+       * conversation is listed only once something is said in it, so the
+       * agent's lists are read again; and the record the start door returned,
+       * named by this message, is what the header reads on arrival — instead
+       * of the room's name until a read of its own lands.
+       */
+      opening?: { agentId: string; conversation?: AgentConversationRecord }
       threadId: string
     }) =>
-      apiClient.post<SendMessageResponse>(`/api/v1/messaging/threads/${input.threadId}/messages`, {
+      observeProductOperation('chat_send', () => apiClient.post<SendMessageResponse>(`/api/v1/messaging/threads/${input.threadId}/messages`, {
         agentMentions: input.agentMentions,
         attachmentIds: input.attachmentIds,
+        clientMessageId: input.clientMessageId,
         content: input.content,
-      }),
-    onSuccess: (_message, input) => {
+        ...(input.directTextRecipientId ? { directTextRecipientId: input.directTextRecipientId } : {}),
+        ...(input.creditBudgetIntent ? { creditBudgetIntent: input.creditBudgetIntent } : {}),
+        ...(input.explicitGoalIntent ? { explicitGoalIntent: true } : {}),
+      })),
+    onSuccess: (response, input) => {
+      cacheSentThreadMessage(queryClient, response.message)
       void queryClient.invalidateQueries({
         queryKey: threadKeys.messages(input.threadId),
       })
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+      if (input.opening) {
+        const { agentId, conversation } = input.opening
+        if (conversation) {
+          queryClient.setQueryData<AgentConversationRecord>(
+            threadKeys.conversation(input.threadId),
+            applyConversationTitle(conversation, response.conversationTitle),
+          )
+        }
+        void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(agentId) })
+        void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
+      }
     },
   })
 }
@@ -166,8 +217,12 @@ export const useAddMessageReaction = (threadId?: string) => {
         `/api/v1/messaging/threads/${threadId}/messages/${input.messageId}/reactions`,
         { emoji: input.emoji },
       ),
-    onSuccess: () => {
+    onSuccess: (_response, input) => {
+      // The same message is also read separately by the reply panel. Human
+      // reactions publish over WebSocket, not the thread's agent SSE stream.
       void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
+      void queryClient.invalidateQueries({ queryKey: threadKeys.replies(threadId) })
+      void queryClient.invalidateQueries({ queryKey: threadKeys.message(threadId, input.messageId) })
     },
   })
 }
@@ -203,7 +258,7 @@ export const useDiscardAttachment = () => {
   const apiClient = useApiClient()
   return useMutation({
     mutationFn: (attachmentId: string) =>
-      apiClient.delete<null>(`/api/v1/knowledge/attachments/${attachmentId}`),
+      apiClient.delete<null>(`/api/attachments/${attachmentId}`),
   })
 }
 

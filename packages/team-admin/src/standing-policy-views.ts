@@ -1,3 +1,4 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import {
   assessStandingPolicyMachine,
@@ -9,7 +10,6 @@ import {
   ExecutorStandingPolicyEndedReasonSchema,
   ExecutorStandingPolicyStatusSchema,
   ExecutorStandingPolicySuspendedReasonSchema,
-  STANDING_POLICY_LIMIT_CEILINGS,
   StandingPolicyHostProfileSchema,
   StandingPolicyPinnedTermsSchema,
   TICKET_WORK_LIVE_STATUSES,
@@ -22,7 +22,8 @@ import {
   type TriggerMachineAccessView,
 } from '@nessie/schemas'
 
-import { isProjectAccessibleToUser } from './project-structure.js'
+import type { TicketPersonNames } from './ticket-actor-display.js'
+import { isProjectAccessibleToUser, projectOwningTeamId } from './project-structure.js'
 import { agentTriggerScopeWhere } from './trigger-lifecycle.js'
 import { ticketWorkThreadTitle } from './ticket-work-thread.js'
 
@@ -54,7 +55,7 @@ const stateOf = (status: string | null): TriggerMachineAccessState => {
 const POLICY_SELECT = {
   authorUserId: true, confirmedAt: true, createdAt: true, endedAt: true, endedReason: true, hostProfile: true,
   id: true, pinnedTerms: true, status: true, suspendedReason: true,
-  endedBy: { select: { displayName: true } },
+  endedBy: { select: { id: true } },
   executors: { orderBy: { position: 'asc' as const }, select: { executor: { select: { id: true, label: true } } } },
 } as const
 
@@ -83,7 +84,7 @@ const cardLocationOf = async (
 /** A ticket trigger's machine access, for someone who may read its page; null when it is no ticket trigger here. */
 export const loadTriggerMachineAccess = async (
   prisma: PrismaClient,
-  input: { organizationId: string; triggerId: string; viewerUserId: string },
+  input: { organizationId: string; triggerId: string; viewerUserId: string; personNames?: TicketPersonNames },
 ): Promise<TriggerMachineAccessView | null> => {
   const trigger = await prisma.agentTrigger.findFirst({
     where: agentTriggerScopeWhere({ organizationId: input.organizationId, triggerId: input.triggerId }),
@@ -91,9 +92,6 @@ export const loadTriggerMachineAccess = async (
   })
   if (!trigger || trigger.type !== 'ticket_changed') return null
   const authorUserId = authorOf(trigger.config)
-  const author = authorUserId
-    ? await prisma.user.findUnique({ where: { id: authorUserId }, select: { displayName: true, id: true } })
-    : null
   const policies = await prisma.executorStandingPolicy.findMany({
     where: { organizationId: input.organizationId, triggerId: trigger.id },
     orderBy: { createdAt: 'desc' },
@@ -123,13 +121,15 @@ export const loadTriggerMachineAccess = async (
       task: { select: { externalLink: { select: { externalKey: true } }, title: true } },
     },
   })
+  const names = await input.personNames?.([...new Set([authorUserId,shown?.endedBy?.id]
+    .filter((id):id is string=>Boolean(id)))])
   const status = shown ? ExecutorStandingPolicyStatusSchema.parse(shown.status) : null
   const suspended = ExecutorStandingPolicySuspendedReasonSchema.safeParse(shown?.suspendedReason)
   const ended = ExecutorStandingPolicyEndedReasonSchema.safeParse(shown?.endedReason)
   return {
     triggerId: trigger.id,
     state: stateOf(status),
-    author: author ? { name: author.displayName, userId: author.id } : null,
+    author: authorUserId ? { name: names?.get(authorUserId) ?? null,userId:authorUserId } : null,
     viewerIsAuthor,
     policy: shown && status ? {
       id: shown.id,
@@ -137,7 +137,7 @@ export const loadTriggerMachineAccess = async (
       suspendedReason: suspended.success ? suspended.data : null,
       endedReason: ended.success ? ended.data : null,
       endedAt: shown.endedAt?.toISOString() ?? null,
-      endedByName: shown.endedBy?.displayName ?? null,
+      endedByName: shown.endedBy ? names?.get(shown.endedBy.id) ?? null : null,
       confirmedAt: shown.confirmedAt?.toISOString() ?? null,
       createdAt: shown.createdAt.toISOString(),
       machineCount: Math.min(2, Math.max(1, shown.executors.length)),
@@ -177,13 +177,13 @@ export const loadTriggerMachineAccess = async (
 /**
  * The private machines the author paired in this organisation, each with the
  * refusal it has whatever they choose, and the facts the setup form checks as
- * they change the bypass tick, `ticketUsd` or the roots. Assessed as the most
+ * they change the bypass tick or the roots. Assessed as the most
  * permissive choice would be, so that only what no option can fix is refused
  * here; prepare checks the real choice again.
  */
 export const listStandingPolicyMachineOptions = async (
   prisma: PrismaClient,
-  input: { authorUserId: string; organizationId: string },
+  input: { authorUserId: string; organizationId: string; actorContext?: AuthorizedActionContext },
 ): Promise<StandingPolicyMachineOption[]> => {
   const executors = await prisma.executor.findMany({
     where: {
@@ -196,13 +196,13 @@ export const listStandingPolicyMachineOptions = async (
   const options: StandingPolicyMachineOption[] = []
   for (const executor of executors) {
     const assessed = await assessStandingPolicyMachine(prisma, {
+      actorContext: input.actorContext,
       allowAnyCommand: true,
       allowedRootNames: null,
       authorUserId: input.authorUserId,
       executorId: executor.id,
       organizationId: input.organizationId,
       requireOnline: true,
-      ticketUsd: STANDING_POLICY_LIMIT_CEILINGS.ticketUsd,
     })
     const facts = assessed.ok ? assessed.facts : await reviewedFactsOf(prisma, executor.id)
     options.push({
@@ -214,7 +214,6 @@ export const listStandingPolicyMachineOptions = async (
         mergeCommands: facts.mergeCommands ?? [],
         permissionMode: facts.permissionMode.claude ?? 'default',
         rootNames: facts.rootNames,
-        turnBudgetUsd: facts.maxBudgetUsd?.claude ?? null,
         unaskedCommands: facts.unaskedCommands ?? null,
       } : null,
     })
@@ -244,8 +243,14 @@ export const loadExecutorHoldingTicket = async (
     },
   })
   if (!record || (record.status !== 'active' && record.status !== 'waiting_machine')) return null
-  const readable = await isProjectAccessibleToUser(prisma, {
-    isOrganizationAdmin: input.isOrganizationAdmin, organizationId: input.organizationId, userId: input.viewerUserId,
+  // Executor views are not yet team-bounded, so the ticket is asked about in
+  // its own project's team; the person still needs that project's entitlement.
+  const teamId = await projectOwningTeamId(prisma, record.projectId)
+  const readable = teamId !== null && await isProjectAccessibleToUser(prisma, {
+    isOrganizationAdmin: input.isOrganizationAdmin,
+    organizationId: input.organizationId,
+    teamId,
+    userId: input.viewerUserId,
   }, record.projectId)
   return {
     policyId: record.policyId,

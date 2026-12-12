@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Choose where local dictation works",
+  "changes": [
+    "On first use in bundled Nessie on a computer, choose Enable in any app for the global dictation shortcut, or Only in Nessie. The choice is saved on that computer and can be changed in Dictation → Settings → General. Standalone Nessie Dictation always works across apps and has no toggle.",
+    "Enabling does not start the microphone. Mac users can open Accessibility settings from Dictation to allow typing in other apps.",
+    "Save Alt+Shift on Windows or Option+Shift on Mac without a letter by pressing and releasing both keys. The shortcut activates once after release and ignores longer key combinations."
+  ]
+}

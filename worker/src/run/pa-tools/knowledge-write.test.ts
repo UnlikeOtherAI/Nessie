@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { runKbDraftWriteTool, runKbFileTool, runKbPublishRequestTool } from './knowledge-write.js'
+import { prepareLocalFixtureActor } from '../local-human-authority.fixture.js'
 
 const now = new Date('2026-01-01T00:00:00Z')
 
@@ -22,6 +23,7 @@ const buildPageRow = (overrides: PageFixtureOverrides = {}) => ({
   id: overrides.id ?? 'page-1',
   spaceId: overrides.spaceId ?? 'space-1',
   title: overrides.title ?? 'Runbook',
+  revision: 1,
   summary: null,
   metadata: null,
   kind: overrides.kind ?? 'document',
@@ -124,7 +126,7 @@ const buildApprovalRow = (row: { id: string } & Record<string, unknown>) => ({
   toolCallId: null,
   toolName: null,
   updatedAt: now,
-  action: 'knowledge.page.publish',
+  action: 'knowledge.page.publish.v2',
   reason: 'reason',
   ...row,
 })
@@ -171,7 +173,12 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
     // Every worker save announces its version to the document triggers of its
     // page's project; this fake's project has none.
     agentTrigger: { findMany: async () => [] },
+    project: { findMany: async () => [{ id: 'project-1' }] },
     agent: {
+      findUnique: async (args: { where: { id: string } }) => {
+        const agent = agents.find((candidate) => candidate.id === args.where.id)
+        return agent ? { ...agent, visibility: 'shared' } : null
+      },
       findFirst: async (args: {
         where: { id: string; organizationId: string }
       }) => {
@@ -207,6 +214,12 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
           }>
         }
       }) => {
+        // The run's team: every agent of the organisation is in it.
+        if ((args.where as { teamId?: string }).teamId !== undefined && !args.where.AND && !args.where.OR) {
+          return agents
+            .filter((agent) => agent.organizationId === args.where.organizationId)
+            .map((agent) => ({ id: agent.id }))
+        }
         const ownerFilters = [
           ...(args.where.OR ?? []),
           ...(args.where.AND?.flatMap((condition) => condition.OR ?? []) ?? []),
@@ -242,7 +255,11 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
         movePageCalls.push(args)
         return { count: 1 }
       },
-      count: async () => 0,
+      aggregate: async (args: unknown) => {
+        assert.deepEqual(args, { where: { spaceId: options.space?.id ?? 'space-1',
+          parentPageId: null, deletedAt: null }, _max: { position: true } })
+        return { _max: { position: 7 } }
+      },
       create: async (args: { data: Record<string, unknown> }) => {
         createPageCalls.push(args.data)
         return { id: options.page?.id ?? 'page-new', title: args.data['title'] }
@@ -271,11 +288,14 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
     },
     knowledgeSpace: {
       findFirst: async () => options.space ?? null,
+      findMany: async () => [],
     },
     // A personal assistant delegated to a person resolves that person's live
     // entitlement: an unbound local organisation with an active membership.
     channelMember: { findMany: async () => [] },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'member' }) },
     teamMember: { findMany: async () => [] },
     projectMember: {
@@ -317,7 +337,8 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
     // Wikilink title-resolution (resolveLinksToPage) issues a raw UPDATE on
     // title changes; these fixtures carry no pending links.
     $executeRaw: async () => 0,
-    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma),
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>): Promise<unknown> =>
+      fn(Object.fromEntries(Object.entries(prisma).filter(([key]) => key !== '$transaction'))),
   }
   return {
     prisma: prisma as unknown as BuiltinToolRuntimeContext['prisma'],
@@ -344,7 +365,7 @@ const makeContext = (
       },
       tenant: { organizationId: 'org-1', teamId: 'team-1' },
     },
-    channel: { id: 'channel-1', organizationId: 'org-1', systemChannelType: null },
+    channel: { id: 'channel-1', organizationId: 'org-1', owningTeamId: 'team-1', systemChannelType: null },
     prisma,
     realtimeTransport: {} as BuiltinToolRuntimeContext['realtimeTransport'],
     run: {
@@ -406,6 +427,7 @@ test('kb_file preserves its authorship limit when a PA is delegated to a user', 
       tenant: { organizationId: 'org-1', teamId: 'team-1' },
     } as unknown as BuiltinToolRuntimeContext['actorContext'],
   })
+  context.actorContext = await prepareLocalFixtureActor(prisma, context.actorContext)
 
   await assert.rejects(
     () => runKbFileTool(context, { pageId: 'page-1', parentPageId: 'folder-1', title: 'Takeover' }),
@@ -503,6 +525,7 @@ test('kb_draft_write binds a newly created page to its ticket via taskId', async
   assert.equal(result.toolName, 'kb_draft_write')
   assert.equal(createPageCalls.length, 1)
   assert.equal(createPageCalls[0]?.['taskId'], 'task-1')
+  assert.equal(createPageCalls[0]?.['position'], 8, 'append after the highest live sibling position')
   assert.match(result.outputPreview, /Created draft page "Design notes"/)
 })
 
@@ -535,6 +558,7 @@ test('kb_draft_write defaults taskId to null on a new page when not supplied', a
 
   assert.equal(createPageCalls.length, 1)
   assert.equal(createPageCalls[0]?.['taskId'], null)
+  assert.equal(createPageCalls[0]?.['position'], 8)
 })
 
 test('a delegating personal assistant writes with user access but agent authorship', async () => {
@@ -552,6 +576,7 @@ test('a delegating personal assistant writes with user access but agent authorsh
       tenant: { organizationId: 'org-1', teamId: 'team-1' },
     } as unknown as BuiltinToolRuntimeContext['actorContext'],
   })
+  context.actorContext = await prepareLocalFixtureActor(prisma, context.actorContext)
 
   await runKbDraftWriteTool(context, {
     spaceId: 'space-1',
@@ -561,6 +586,7 @@ test('a delegating personal assistant writes with user access but agent authorsh
 
   assert.equal(createPageCalls.length, 1)
   assert.equal(createPageCalls[0]?.['createdBy'], 'agent-1')
+  assert.equal(createPageCalls[0]?.['position'], 8)
   assert.equal(createVersionCalls.length, 1)
   assert.equal(createVersionCalls[0]?.['authorType'], 'agent')
   assert.equal(createVersionCalls[0]?.['authorId'], 'agent-1')
@@ -598,7 +624,7 @@ test('kb_publish_request returns the existing pending approval instead of creati
   const { prisma, approvalCreateCalls } = buildFakePrisma({
     page,
     space,
-    pendingApprovals: [{ id: 'approval-existing', context: { pageId: 'page-1', versionId: 'version-1' } }],
+    pendingApprovals: [{ id: 'approval-existing', context: { pageId: 'page-1', versionId: 'version-1', spaceId: page.spaceId, revision: page.revision } }],
   })
   const context = makeContext(prisma)
 

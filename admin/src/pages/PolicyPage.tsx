@@ -1,45 +1,24 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { PolicyAction, PolicyResourceType } from '@nessie/schemas'
+import { useIsSuperAdmin } from '../facades/auth/hooks'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pill } from '../components/primitives/Pill'
-import { Card } from '../components/shared/Card'
+import { Dialog } from '../components/shared/Dialog'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { FormActions, FormError } from '../components/shared/FormActions'
 import { FormField } from '../components/shared/FormField'
 import { Select } from '../components/shared/FormControls'
-import { PageBody, Section } from '../components/shared/PageBody'
+import { Section } from '../components/shared/PageBody'
+import { SettingsPanel } from '../components/shared/SettingsPanel'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { QueryState } from '../components/shared/QueryState'
-import { Row, RowList } from '../components/shared/RowList'
-import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { OwnerGate } from '../components/shared/OwnerGate'
-import { useIsOwner } from '../facades/auth/hooks'
+import { DataTable } from '../components/shared/DataTable'
+import { SuperAdminGate } from '../components/shared/SuperAdminGate'
 import { EMPTY_FORM_ERRORS, toFormErrors } from '../facades/forms/form-errors'
-import { policyKeys } from '../lib/query-keys'
-import { useApiClient } from '../providers/ApiClientProvider'
-import { useAuthSession } from '../providers/AuthSessionProvider'
-import { usePagedList } from '../facades/pagination/usePagedList'
 
-type PolicyRule = {
-  id: string
-  scope: string
-  scopeId: string
-  resourceType: string
-  action: string
-  effect: string
-  priority: number
-  conditions: Record<string, unknown> | null
-  bindings: Array<{ id: string; actorType: string; actorId: string }>
-  /**
-   * A rule every organisation starts with: `restored` comes back with the next
-   * update if deleted; `protected` cannot be deleted (the API refuses).
-   */
-  defaultRule: 'protected' | 'restored' | null
-  createdAt: string
-}
+import { usePolicyRules, useCreatePolicyRule, useDeletePolicyRule, type PolicyRule } from '../facades/policy/hooks'
 
-const RESOURCE_TYPES = ['agent', 'channel', 'project', 'tool', 'session', 'task', 'admin']
-const ACTIONS = ['view', 'invoke', 'create', 'edit', 'bind', 'admin', 'approve']
+import { POLICY_RESOURCE_TYPES, POLICY_FORM_ACTIONS, policyActionsFor, isNativeFinanceRule } from '../facades/policy/form'
 
 // A binding names a role; `*` is every role. The picker offers exactly the
 // roles a member can hold, so a rule can no longer be bound to a typo that
@@ -55,54 +34,17 @@ const bindingPhrase = (rule: PolicyRule, rolePhrase: Record<string, string>, nob
 
 export const PolicyPage = () => {
   const { t } = useTranslation('operations')
-  const { me } = useAuthSession()
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  // Still the page's own flag: the rules query below must stay disabled for a
-  // non-owner, exactly as before OwnerGate wrapped the render.
-  const isOwner = useIsOwner()
-
-  const [newResourceType, setNewResourceType] = useState('agent')
-  const [newAction, setNewAction] = useState('view')
-  const [newEffect, setNewEffect] = useState('allow')
+  const isSuperAdmin = useIsSuperAdmin()
+  const [createOpen, setCreateOpen] = useState(false)
+  const [newResourceType, setNewResourceType] = useState<PolicyResourceType>('agent')
+  const [newAction, setNewAction] = useState<PolicyAction>('view')
+  const [newEffect, setNewEffect] = useState<'allow' | 'deny'>('allow')
   const [newRole, setNewRole] = useState<(typeof ROLES)[number]>('*')
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
 
-  // Not a raw key: `policyKeys.rules` is the factory; 'page' only distinguishes
-  // this hook's own cache entry. See AuditLogPage's identical note.
-  const cacheKey = [...policyKeys.rules, 'page']
-
-  const rows = usePagedList<PolicyRule>({
-    enabled: isOwner,
-    path: '/api/v1/workflows/policy/rules',
-    queryKey: cacheKey,
-  })
-
-  const createRule = useMutation({
-    mutationFn: (input: {
-      resourceType: string
-      action: string
-      effect: string
-      bindings: Array<{ actorType: string; actorId: string }>
-    }) =>
-      apiClient.post('/api/v1/workflows/policy/rules', {
-        scope: 'organization',
-        scopeId: me?.context.organizationId,
-        ...input,
-        priority: 100,
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: policyKeys.rules })
-    },
-  })
-
-  const deleteRule = useMutation({
-    mutationFn: (ruleId: string) => apiClient.delete(`/api/v1/workflows/policy/rules/${ruleId}`),
-    onSuccess: () => {
-      setPendingDeleteId(null)
-      void queryClient.invalidateQueries({ queryKey: policyKeys.rules })
-    },
-  })
+  const rows = usePolicyRules()
+  const createRule = useCreatePolicyRule()
+  const deleteRule = useDeletePolicyRule()
 
   const handleCreate = (e: FormEvent) => {
     e.preventDefault()
@@ -111,17 +53,18 @@ export const PolicyPage = () => {
       action: newAction,
       effect: newEffect,
       bindings: [{ actorType: 'role', actorId: newRole }],
-    })
+    }, { onSuccess: () => setCreateOpen(false) })
   }
 
   const createErrors = createRule.isError ? toFormErrors(createRule.error) : EMPTY_FORM_ERRORS
   const deleteErrors = deleteRule.isError ? toFormErrors(deleteRule.error) : EMPTY_FORM_ERRORS
   const pendingDeleteRule = rows.items.find((rule) => rule.id === pendingDeleteId) ?? null
   const resourceLabels: Record<string, string> = Object.fromEntries(
-    RESOURCE_TYPES.map((resource) => [resource, t(`policy.resource.${resource}`)]),
+    POLICY_RESOURCE_TYPES.map((resource) => [resource, t(`policy.resource.${resource}`)]),
   )
+  const availableActions = policyActionsFor(newResourceType)
   const actionLabels: Record<string, string> = Object.fromEntries(
-    ACTIONS.map((action) => [action, t(`policy.action.${action}`)]),
+    POLICY_FORM_ACTIONS.map((action) => [action, t(`policy.action.${action}`)]),
   )
   const roleLabels: Record<string, string> = Object.fromEntries(
     ROLES.map((role) => [role, t(`policy.role.${role === '*' ? 'all' : role}`)]),
@@ -134,33 +77,109 @@ export const PolicyPage = () => {
     <section className="flex h-full min-h-0 flex-col">
       {/* The header is always rendered: a refusal is a state of this screen,
           not a screen of its own, so Back never disappears with it. */}
-      <ScreenHeader eyebrow={t('rootPages.advanced')} title={t('rootPages.accessRulesTitle')} />
-      <OwnerGate>
-        <PageBody>
-          <Section title={t('policy.createTitle')}>
-            <Card variant="section">
+      <SettingsPanel
+        actions={isSuperAdmin ? [{ id: 'create-rule', label: t('policy.createTitle'), priority: 100, primary: true,
+          onSelect: () => { createRule.reset(); setCreateOpen(true) } }] : []}
+        eyebrow={t('rootPages.advanced')}
+        footer={isSuperAdmin ? (
+          <PaginationFooter
+                    canNext={rows.canNext}
+                    canPrevious={rows.canPrevious}
+                    label={rows.label}
+                    onPageChange={rows.onPageChange}
+                    onPageSizeChange={rows.onPageSizeChange}
+                    page={rows.page}
+                    pageCount={rows.pageCount}
+                    pageSize={rows.pageSize}
+                  />
+        ) : undefined}
+        title={t('rootPages.accessRulesTitle')}
+      >
+      <SuperAdminGate>
+
+          <Section
+            description={t('policy.defaultRulesDescription')}
+            title={t('policy.rules')}
+          >
+            <FormError>{deleteErrors.formError}</FormError>
+
+            <QueryState
+              emptyLabel={t('rootPages.noAccessRules')}
+              errorLabel={t('rootPages.accessRulesLoadFailed')}
+              isEmpty={rows.items.length === 0}
+              loadingLabel={t('rootPages.accessRulesLoading')}
+              query={rows.query}
+            >
+              {() => (
+                <>
+                  <DataTable
+                    columns={[
+                      { key: 'rule', header: t('policy.rules'), render: (rule) => <>
+                        {isNativeFinanceRule(rule.resourceType)
+                          ? <span>{resourceLabels[rule.resourceType]} · {actionLabels[rule.action]}</span>
+                          : <code>{rule.resourceType}.{rule.action}</code>}
+                        <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">
+                          {t('policy.ruleApplies', {
+                            roles: bindingPhrase(rule, rolePhrases, t('policy.nobody')),
+                            scope: rule.scope === 'organization' ? t('policy.wholeOrganisation')
+                              : t('policy.scopeNamed', { scope: rule.scope, id: rule.scopeId.slice(0, 8) }),
+                            priority: rule.priority,
+                          })}
+                        </span>
+                      </> },
+                      { key: 'effect', header: t('policy.effect'), render: (rule) => <span className="flex flex-wrap gap-2">
+                        <Pill radius="chip" size="sm" tone={rule.effect === 'allow' ? 'success' : 'danger'}>
+                          {rule.effect === 'allow' ? t('policy.allow') : t('policy.deny')}
+                        </Pill>
+                        {rule.defaultRule ? <Pill radius="chip" size="sm" tone="muted" uppercase={false}>
+                          {t('policy.default')}
+                        </Pill> : null}
+                      </span> },
+                      { key: 'delete', header: t('policy.delete'), align: 'right', render: (rule) =>
+                        rule.defaultRule === 'protected'
+                          ? <span className="text-xs text-[color:var(--tx3)]">{t('policy.cannotDelete')}</span>
+                          : <button className="admin-button admin-button-secondary admin-button-compact admin-button-danger"
+                            onClick={() => setPendingDeleteId(rule.id)} type="button">{t('policy.delete')}</button> },
+                    ]}
+                    expandable={false} label={t('rootPages.accessRulesTitle')} rowKey={(rule) => rule.id} rows={rows.items}
+                  />
+                </>
+              )}
+            </QueryState>
+          </Section>
+        <Dialog dismissDisabled={createRule.isPending} onClose={() => setCreateOpen(false)} open={createOpen} title={t('policy.createTitle')}>
               <form className="grid gap-3" onSubmit={handleCreate}>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+                {isNativeFinanceRule(newResourceType) ? <p className="text-sm text-[color:var(--tx2)]">
+                  {t(newResourceType === 'finance_cash' ? 'policy.financeCashReceiptScope'
+                    : newResourceType === 'finance_cash_recovery' ? 'policy.financeCashRecoveryScope'
+                      : 'policy.financeNativeScope')}</p> : null}
+                {newResourceType === 'finance_draft' || newResourceType === 'finance_books' ? <p className="text-sm text-[color:var(--tx2)]">
+                  {t(newResourceType === 'finance_books' ? 'policy.financeBooksScope' : 'policy.financeDraftScope')}</p> : null}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <FormField error={createErrors.fieldErrors.resourceType} label={t('policy.resourceType')} required>
-                    <Select onChange={(e) => setNewResourceType(e.target.value)} value={newResourceType}>
-                      {RESOURCE_TYPES.map((t) => (
+                    <Select onChange={(e) => {
+                      const resource = e.target.value as PolicyResourceType
+                      setNewResourceType(resource)
+                      if (!policyActionsFor(resource).includes(newAction)) setNewAction('view')
+                    }} value={newResourceType}>
+                      {POLICY_RESOURCE_TYPES.map((t) => (
                         <option key={t} value={t}>
-                          {resourceLabels[t] ?? t}
+                          {resourceLabels[t]}
                         </option>
                       ))}
                     </Select>
                   </FormField>
                   <FormField error={createErrors.fieldErrors.action} label={t('policy.actionLabel')} required>
-                    <Select onChange={(e) => setNewAction(e.target.value)} value={newAction}>
-                      {ACTIONS.map((a) => (
+                    <Select onChange={(e) => setNewAction(e.target.value as PolicyAction)} value={newAction}>
+                      {availableActions.map((a) => (
                         <option key={a} value={a}>
-                          {actionLabels[a] ?? a}
+                          {actionLabels[a]}
                         </option>
                       ))}
                     </Select>
                   </FormField>
                   <FormField error={createErrors.fieldErrors.effect} label={t('policy.effect')} required>
-                    <Select onChange={(e) => setNewEffect(e.target.value)} value={newEffect}>
+                    <Select onChange={(e) => setNewEffect(e.target.value as 'allow' | 'deny')} value={newEffect}>
                       <option value="allow">{t('policy.allow')}</option>
                       <option value="deny">{t('policy.deny')}</option>
                     </Select>
@@ -187,84 +206,8 @@ export const PolicyPage = () => {
                   </button>
                 </FormActions>
               </form>
-            </Card>
-          </Section>
+        </Dialog>
 
-          <Section
-            description={t('policy.defaultRulesDescription')}
-            title={t('policy.rules')}
-          >
-            <FormError>{deleteErrors.formError}</FormError>
-
-            <QueryState
-              emptyLabel={t('rootPages.noAccessRules')}
-              errorLabel={t('rootPages.accessRulesLoadFailed')}
-              isEmpty={rows.items.length === 0}
-              loadingLabel={t('rootPages.accessRulesLoading')}
-              query={rows.query}
-            >
-              {() => (
-                <>
-                  <RowList label={t('rootPages.accessRulesTitle')}>
-                    {rows.items.map((rule) => (
-                      <Row
-                        key={rule.id}
-                        title={
-                          <span className="flex flex-wrap items-center gap-2">
-                            <Pill radius="chip" size="sm" tone={rule.effect === 'allow' ? 'success' : 'danger'}>
-                              {rule.effect === 'allow' ? t('policy.allow') : t('policy.deny')}
-                            </Pill>
-                            <span className="font-mono text-[color:var(--tx)]">
-                              {rule.resourceType}.{rule.action}
-                            </span>
-                            {rule.defaultRule ? (
-                                <Pill radius="chip" size="sm" tone="muted" uppercase={false}>{t('policy.default')}</Pill>
-                            ) : null}
-                          </span>
-                        }
-                        trailing={
-                          rule.defaultRule === 'protected' ? (
-                            <span className="text-xs text-[color:var(--tx3)]">{t('policy.cannotDelete')}</span>
-                          ) : (
-                            <button
-                              className="admin-button admin-button-secondary admin-button-compact admin-button-danger"
-                              onClick={() => setPendingDeleteId(rule.id)}
-                              type="button"
-                            >
-                              {t('policy.delete')}
-                            </button>
-                          )
-                        }
-                      >
-                        {/* A sentence, so it wraps on a phone rather than being cut off. */}
-                        <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">
-                          {t('policy.ruleApplies', {
-                            roles: bindingPhrase(rule, rolePhrases, t('policy.nobody')),
-                            scope: rule.scope === 'organization'
-                              ? t('policy.wholeOrganisation')
-                              : t('policy.scopeNamed', { scope: rule.scope, id: rule.scopeId.slice(0, 8) }),
-                            priority: rule.priority,
-                          })}
-                        </span>
-                      </Row>
-                    ))}
-                  </RowList>
-                  <PaginationFooter
-                    canNext={rows.canNext}
-                    canPrevious={rows.canPrevious}
-                    hideWhenSinglePage
-                    label={rows.label}
-                    onPageChange={rows.onPageChange}
-                    onPageSizeChange={rows.onPageSizeChange}
-                    page={rows.page}
-                    pageCount={rows.pageCount}
-                    pageSize={rows.pageSize}
-                  />
-                </>
-              )}
-            </QueryState>
-          </Section>
-        </PageBody>
 
         <ConfirmDialog
           body={
@@ -283,13 +226,14 @@ export const PolicyPage = () => {
           destructive
           onCancel={() => setPendingDeleteId(null)}
           onConfirm={() => {
-            if (pendingDeleteId) deleteRule.mutate(pendingDeleteId)
+            if (pendingDeleteId) deleteRule.mutate(pendingDeleteId, { onSuccess: () => setPendingDeleteId(null) })
           }}
           open={pendingDeleteId !== null}
           pending={deleteRule.isPending}
           title={t('rootPages.deleteAccessRuleTitle')}
         />
-      </OwnerGate>
+      </SuperAdminGate>
+      </SettingsPanel>
     </section>
   )
 }

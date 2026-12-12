@@ -10,9 +10,10 @@ import { DEEP_CRM_CAPABILITY_ID } from '../tool-catalog-adapter.js'
 // never points the model at one it cannot call.
 
 export type DeepCrmRoutingFacts =
-  | { held: DeepCrmToolsetFacts }
+  | { held: DeepCrmToolsetFacts; clientsTools?: readonly string[] }
   /** DeepCRM tools were in reach but the run holds none: the one sentence saying why. */
-  | { refusal: string }
+  | { refusal: string; clientsTools?: readonly string[] }
+  | { clientsTools: readonly string[] }
 
 const READ_TOOLS = ['crm_record_get', 'crm_records_query', 'crm_search'] as const
 
@@ -28,12 +29,32 @@ const CORE_TOOLS = [
 export const deepCrmRoutingFacts = (toolset: {
   deepCrm?: DeepCrmToolsetFacts | null
   deepCrmRefusal?: string | null
-}): DeepCrmRoutingFacts | null =>
-  toolset.deepCrm ? { held: toolset.deepCrm } : toolset.deepCrmRefusal ? { refusal: toolset.deepCrmRefusal } : null
+}, heldBuiltinIds: ReadonlySet<string> = new Set()): DeepCrmRoutingFacts | null => {
+  const clientsTools = ['clients_crm_read', 'clients_crm_record_write', 'clients_crm_schema_write']
+    .filter(id => heldBuiltinIds.has(id))
+  const clients = clientsTools.length > 0 ? { clientsTools } : {}
+  return toolset.deepCrm ? { held: toolset.deepCrm, ...clients }
+    : toolset.deepCrmRefusal ? { refusal: toolset.deepCrmRefusal, ...clients }
+      : clientsTools.length > 0 ? { clientsTools } : null
+}
+
+const clientsRouting = (tools: readonly string[]) => {
+  const lines: string[] = []
+  if (tools.length === 0) return lines
+  lines.push(`- Clients (including opening hours): load directly with ${TOOL_CATALOG_NAME}, capabilityId "clients", operationIds ${JSON.stringify(tools)}.`)
+  if (tools.includes('clients_crm_read')) lines.push('clients_crm_read catalogue/schema/list/get resolves live ids and revisions.')
+  if (tools.includes('clients_crm_record_write')) lines.push('clients_crm_record_write saves typed values. Preserve other fields; read back the saved record.')
+  if (tools.includes('clients_crm_schema_write')) lines.push('Use clients_crm_schema_write for a single typed field. The exact schema change requires human approval.')
+  lines.push('Private input requires exact own-source authorization. Unknown or other private authors remain blocked.')
+  return lines
+}
 
 export const buildDeepCrmRoutingBlock = (facts: DeepCrmRoutingFacts | null | undefined): string | null => {
   if (!facts) return null
-  if ('refusal' in facts) return ['DeepCRM:', `- ${facts.refusal}`].join('\n')
+  const clientsTools = facts.clientsTools ?? []
+  const product = clientsRouting(clientsTools)
+  if ('refusal' in facts) return ['DeepCRM:', `- ${facts.refusal}`, ...product].join('\n')
+  if (!('held' in facts)) return ['Client records:', ...product].join('\n')
   const { held } = facts
   const name = (tool: string) => held.tools.get(tool)
   const lines = [
@@ -41,7 +62,8 @@ export const buildDeepCrmRoutingBlock = (facts: DeepCrmRoutingFacts | null | und
     `- You act in DeepCRM as ${held.personName} (${held.teamName}); DeepCRM applies their role and what they may see.`,
   ]
   // Straight to the call: every list/open round trip before it is a model turn.
-  const core = CORE_TOOLS.flatMap((tool) => name(tool) ?? [])
+  const core = CORE_TOOLS.filter(tool => !clientsTools.includes('clients_crm_record_write')
+    || tool !== 'crm_record_create' && tool !== 'crm_record_update').flatMap((tool) => name(tool) ?? [])
   if (core.length > 0) {
     lines.push(`- Load DeepCRM operations directly: ${TOOL_CATALOG_NAME} with action "load", capabilityId`
       + ` "${DEEP_CRM_CAPABILITY_ID}" and operationIds naming the ones you will call (${core.join(', ')});`
@@ -53,6 +75,13 @@ export const buildDeepCrmRoutingBlock = (facts: DeepCrmRoutingFacts | null | und
       + ' UNKNOWN_ATTRIBUTE re-read it once, then retry once.')
     lines.push(`- Before the first write to an object type, read its detail (${schemaGet} with object_type):`
       + ' each attribute carries an example value to copy.')
+    // A venue's shared inbox was saved as a named person's email, and a
+    // company's registration date as the day that person started there: the
+    // only fields that would take them. Neither was what its field means.
+    lines.push('- A field states one fact about that record. Fill it only when a source states that fact about'
+      + ' that record: a shared inbox or switchboard belongs to the business, not to a named person, and a'
+      + ' registration or founding date is not the date a person joined. When no field fits, leave fields empty'
+      + ' and put the detail and its source in a note linked to the record.')
   }
   const reads = READ_TOOLS.flatMap((tool) => name(tool) ?? [])
   lines.push(reads.length > 0
@@ -70,7 +99,10 @@ export const buildDeepCrmRoutingBlock = (facts: DeepCrmRoutingFacts | null | und
     lines.push(`- Bulk upserts, duplicate scans and exports return a task: poll it with ${taskGet}, read the`
       + ` result with ${taskResult}, and do not start a second one for the same work.`)
   }
-  lines.push('- If a DeepCRM tool is refused because this conversation is private, do not retry; answer without'
-    + ' DeepCRM.')
+  lines.push(...product)
+  lines.push('- If a raw native DeepCRM tool refuses private conversation input, do not retry or bypass that refusal.'
+    + (product.length > 0 ? ' Held product actions may continue only if their exact own-request authorization'
+      + ' permits it.'
+      : ' Answer without DeepCRM.'))
   return lines.join('\n')
 }

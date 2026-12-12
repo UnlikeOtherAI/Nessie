@@ -14,7 +14,7 @@ Install with `pnpm install --frozen-lockfile`, generate Prisma, apply migrations
 then build the API, worker, executor and UI workspace dependencies through Turbo.
 Build `@nessie/client-core` and `@nessie/sign-in-surface`, not the admin bundle.
 Set the worktree's fixed ports, `NESSIE_MODE=local`, database URL and a random
-local authentication secret. Start `pnpm dev`. Verify `/api/v1/health` returns 200
+local authentication secret. Start `pnpm dev`. Verify `/api/health` returns 200
 and the admin HTML includes `@vite/client`.
 
 For real personal-model calls without a development vault, explicitly set

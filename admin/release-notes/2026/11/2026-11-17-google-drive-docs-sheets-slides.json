@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Agents can work in your Google Drive, Docs, Sheets and Slides",
+  "changes": [
+    "Personal › Google lists permissions for Google Drive, Docs, Sheets and Slides beside Gmail, Calendar, Meet and Contacts, each granted separately.",
+    "With Drive allowed, the agents you talk to can search your Drive and shared drives, see a file's details and read Google Docs, Sheets, Slides, PDFs, Office and text files. Nothing in Drive is changed.",
+    "With Docs, Sheets or Slides allowed, agents can read a document, spreadsheet or presentation you link to. With writing allowed, they can create a Google Doc, add text to the end of one, add rows to a Google Sheet or replace the values in a range.",
+    "Every change to a Google Doc or Sheet, an Excel workbook, a Teams message or a Slack post waits for you: the approval card shows the exact text, every cell or the whole message, open.",
+    "Google Drive, Google Docs, Google Sheets and Google Slides are listed in Apps as built into Nessie.",
+    "Each installation offers only the Google permissions its operator has approved for its Google sign-in (NESSIE_GOOGLE_APPROVED_CAPABILITIES). The others read Not available yet in Personal › Google and on their Apps rows, and are never requested, so Gmail sign-in keeps working while Google reviews the new ones."
+  ]
+}

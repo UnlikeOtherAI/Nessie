@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Wireframe Authoring includes the table-link import guide",
+  "changes": ["The bundled guide shows how to link table cells to sitemap routes and check the destination after import."]
+}

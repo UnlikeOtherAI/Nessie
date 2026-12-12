@@ -49,7 +49,61 @@ and `accessSpaceForPageCreate` for creating or importing one.
   the summary travels to the write door as a separate argument the access layer
   never sees.
 
+Spreadsheet inference provenance resolves the owning team through
+`resolveKnowledgeSpaceTeamId`, just as document access does: the owner agent
+or the project owns the space. A nullable page or space `teamId` is a visibility
+field, not evidence that the document has no team. Import, edits, restore and
+snapshots use the same scope check and still reject another team's attribution.
+Each uploaded CSV creates its own spreadsheet in the selected folder and keeps
+its original file attachment.
+
+## Publication is the live workbook
+
+Spreadsheets, including CSV/TSV/XLSX imports, are published from creation. They
+have no separate draft or Publish action: human and agent edits already change
+the same live workbook. Import progress still reports parsing separately; a
+published state does not mean parsing has finished. Every durable workbook
+snapshot atomically updates the published-version pointer through the existing
+version writer. Metadata edits keep the page published. Save version records a
+recovery point, not a publication request.
+
+The migration repairs existing non-deleted draft spreadsheets with a workbook
+head, using that head's saved version when present. It leaves archived pages,
+ordinary documents, access grants and version disclosure unchanged. An empty
+workbook can be published without a saved snapshot and still reports unsaved
+indexing state. Existing version-created/indexed events remain the notification
+path; this does not manufacture human publication approvals.
+
+Verify through `test:spreadsheet-publication` on `@nessie/knowledge` with
+`DATABASE_URL` exported, including import, snapshots, metadata and migration.
+
 ## One write door, one lock, one order
+
+`sheet_export` stores its generated attachment for the run's effective requester,
+resolved by the same actor-context convention as `send_message`; model arguments
+never select its uploader. A run with no person still exports with no uploader,
+but cannot post as an invented person. Requested `postTo` delivery reuses the
+canonical message doorway, including selected-team visibility, source disclosure
+and the transactional claim of that requester's own still-unlinked upload. It
+does not admit another person's, an already-linked, or an executor-owned file.
+Upload ownership and message authorship are different facts: the export post is
+an assistant message attributed to the actual producing agent, with its original
+run/source lineage retained. An effective requester does not become its author,
+nor a shared agent's PA presence principal. Only an actual Personal Assistant's
+existing verified presence principal may populate `onBehalfOfUserId`.
+Generated artifact output creates no new human wake, ticket steer, mention alert
+or user-authored memory capture. Explicit delegated `send_message` retains its
+existing human-message behavior through the same delivery implementation.
+
+A refused requested post is a correctable failed tool result, even though the
+export was saved. Its exact cause, attachment ID and download path remain in the
+result so the model can correct the destination without claiming delivery.
+The focused real-database and IronCalc gate is
+`DATABASE_URL=… pnpm exec turbo run test:sheet-export --filter=@nessie/worker --concurrency=2`.
+
+`sheet_structure` resize sizes are pixels for both rows and columns. Its tool
+description must state the unit: Excel-style character widths such as 12 or 34
+produce unreadably narrow columns here. A single resize can cover an axis span.
 
 `applySpreadsheetBatch` (`packages/knowledge/src/spreadsheet/apply.ts`) is the
 only way a spreadsheet changes — browser, worker builtin, MCP tool, import,
@@ -71,7 +125,7 @@ Inside it, per batch:
 
 The model cache is closure state of `createSpreadsheetService`, never module
 scope. It is a cache and never an authority: `packages/knowledge/test/spreadsheet-cache.test.ts`
-and `api/test/spreadsheet-multi-instance.test.ts` both exist to keep it that
+and `api/test/knowledge-multi-instance.test.ts` both exist to keep it that
 way, the second across two real replicas.
 
 ### Concurrency
@@ -218,12 +272,16 @@ replica rejects a whole subscribe frame.
 
 ### Presence is stateless
 
-The server validates, stamps and forwards; nothing is persisted. A replica that
-never saw a frame is not missing state. A joining pane publishes
-`sheet.presence.request` and its peers re-announce; agents publish the same
-frames from the worker with their own identity and colour. The per-replica
-frame budget is a cache, not an authority — a person on another replica simply
-gets their own bucket.
+Spreadsheet presence is collaboration presence — one layer shared with
+documents, whose invariants live in
+[collaboration presence](collaboration-presence.md): the `collab.*` events, the
+publish door, the lane, the strip, the agent publisher and `kb_page_presence`.
+What stays here is about cells: the anchor is `{kind: 'cells', sheet,
+selection, cursor}` with a `sheetName` the server stamps from the head; the
+`spreadsheet` detail carries a `draft` that only a write grant may show; the
+grid overlay draws peers' selections and ghosted drafts; and an agent's write
+plays `planAgentPresence`'s bounded cell-by-cell draft choreography (at most
+20 cells, 2.5 s) through the shared publisher.
 
 ## Versions, compaction and the sweeps
 
@@ -238,10 +296,28 @@ housekeeping bounds is replay cost and index staleness, never history.
 - Automatic versions fire every `compactEveryBatches` (200) batches, after
   `compactAfterIdleMs` (5 min) of quiet with unsaved batches, before every
   destructive operation by anyone, at an agent run's first write to a page,
-  after an import and after a restore.
+  after an import and after a restore. Creating a page writes no version (no
+  xlsx write on the request path); the idle sweep gives a page that has none
+  and no unsaved batches — created and never edited — its first version on its
+  next tick, because no batch ever would. Until then the page has no xlsx of
+  record, and folder sync, which mirrors versions, has nothing to put on disk.
 - **Search is stale between versions**, bounded by those two triggers. The
   pane's find and `sheet_find` read the live model, so a person never sees the
   stale projection; retrieval can.
+- The write door stores the saving request's scoped inference origin on the
+  spreadsheet head in the same transaction as its new sequence. The snapshot
+  reads that origin and the workbook under one page lock, then gives it to the
+  shared version-indexing hook. Background compaction therefore uses the
+  author who saved those bytes, even when another person or a worker takes the
+  snapshot later. A write without admitted UOA identity clears the preceding
+  origin; missing or legacy origins do not authorize automatic paid embedding.
+  The shared indexing hook receives explicit null for such a snapshot, so a
+  later saver cannot be substituted as the writer. An import
+  carries its staged author's origin to the parsed head only after checking
+  the actor and refusing a page edited before parsing. An unattended engine
+  migration clears it. Indexing still
+  checks the saved page's current team and the normal admission/revocation
+  path before calling a provider; the stored claim is never a credential.
 - `worker/src/control/spreadsheet-sweeps.ts` runs three bounded passes under one
   `withSweepLock` tick every 60 s, each isolating its errors per page:
   **idle compaction** (enqueues `spreadsheet.compact`, keyed by head seq, not by
@@ -256,6 +332,22 @@ housekeeping bounds is replay cost and index staleness, never history.
 - `'restore'` is one of `SPREADSHEET_STRUCTURAL_KINDS`. It has to be: the
   restore path publishes it, and the event schema throws after the restore has
   already landed otherwise.
+
+## Large binary snapshots and diffs
+
+The shared spreadsheet schemas validate base64 with a single alphabet/padding
+scan and a separate four-character length check. Do not replace this with
+Zod's grouped `.base64()` expression: valid multi-megabyte snapshots exhaust
+WebKit's regexp limit or V8's regexp stack before the grid can open. Empty
+payloads and both padding lengths retain the existing wire contract; invalid
+characters, misplaced padding and truncated quartets remain rejected.
+
+`test:collab-presence` on `@nessie/schemas` covers large snapshots, journal diffs
+and malformed payloads. The local headless admin
+`test:e2e:spreadsheet-bootstrap` journey opens a real workbook with a snapshot
+over 8.7 million base64 characters at desktop and phone widths, and exercises
+Retry after an invalid response. It uses synthetic records, needs no database,
+and writes comparison screenshots to `SPREADSHEET_EVIDENCE_DIR`.
 
 ## Serving it: the admin CSP must carry `'wasm-unsafe-eval'`
 
@@ -284,6 +376,20 @@ spreadsheets down with it.
 - The marketing site (`web-nginx.conf`) serves no workbook and keeps the strict
   `script-src 'self'`.
 
+## GBP number-format literals
+
+The pinned engines parse bare `£#,##0.00` as an invalid display format even
+when the underlying numeric input or formula is valid. Explicit `num_fmt`
+mutations share a bounded GBP literal guard: bare unquoted/unescaped `£` is
+refused before style mutation, with quoting guidance. Quoted `"£"#,##0.00`,
+escaped `\£#,##0.00` and bracketed currency forms remain unchanged. Quoted
+labels, doubled quotes, outside-string escapes and spacing tokens retain the
+pinned parser's meaning. Formatting actions validate before an optional clear
+or any durable batch; no value, formula or existing journal is normalized.
+This is a demonstrated currency-literal guard, not comprehensive number-format
+validation, an engine upgrade or a repair of historical imported workbooks.
+The paired raw-binding regression lives in `packages/spreadsheet/test/number-format.test.ts`.
+
 ## Engine pinning, and an upgrade is a data migration
 
 `SPREADSHEET_ENGINE_VERSION` pins one exact version across the API, the worker
@@ -295,8 +401,11 @@ alias, no format shim and no compatibility layer.
 Bumping the pin, in order:
 
 1. **From the previous release, as the last step of its own deploy:** snapshot
-   every page with `batches_since_snapshot > 0`. Producing an xlsx from the old
-   bytes needs the old engine, so this cannot wait for the swap.
+   every live page without a version or with `snapshot_seq < head_seq`. Hold
+   writes during the final pass and verify the saved version covers the head
+   before switching the engine. The old engine can render outstanding edits
+   from its hot snapshot and journal. A missed page stays read-only on the new
+   engine until the old engine has exported that head.
 2. The new release rebuilds each page from that xlsx:
    `UserModel.fromXlsx` → new `hotSnapshot`, new `engineVersion`, `headSeq + 1`
    with a `restore` batch, older batches pruned, caches evicted. This is the
@@ -308,6 +417,14 @@ Bumping the pin, in order:
    filter model is ours and lives on the head, so it survives untouched.
 
 ## The UI: wrap, do not fork
+
+CSV imports and workbooks use the documents' shared floating bottom action bar,
+including its responsive More menu. Sort, filter, find, history, export and the
+phone formatting toggle use labelled icons; fullscreen and Save version retain
+visible text. Find and filter keep live button anchors for their popovers.
+The grid reserves bottom space so the bar does not cover sheet tabs. Find steps
+by matched cell coordinates, so presence updates cannot reselect the same match
+in a render loop.
 
 - **Nothing in the repo modifies the library.** All three IronCalc packages are
   plain version references (`@ironcalc/workbook` 0.8.3, `@ironcalc/wasm` 0.8.4,
@@ -364,14 +481,55 @@ Bumping the pin, in order:
   root.
 - **An empty send queue flushes as one `0x00` byte**, so a naive flush loop
   burns a `seq` per microtask. `isEmptyDiffPayload` is the guard.
-- `darkThemeVariables` does not exist in the published package; one token
-  mapping covers all eleven admin themes, plus four CSS rules iOS needs because
-  it answers a long press with its own text selection.
+- **The workbook stays classic white in every app theme.** The grid wrapper
+  scopes the existing Daylight palette to the canvas, row/column headers,
+  formula bar, formatting controls, sheet tabs and column filter buttons.
+  `WorkbookHost` resolves IronCalc's variables from that local surface rather
+  than the document root. The surrounding page and Nessie dialogs keep the
+  selected theme, including uploaded and organisation palettes. Theme changes
+  with identical workbook variables preserve an in-progress cell edit.
   `--palette-common-black` is a **foreground** token — mapping it to a surface
   erased the toolbar, and only a screenshot caught it.
 - The grid chunk is lazy: 667 kB JS (173 kB gzipped) + 72 kB CSS + 1.97 MB wasm
   (675 kB gzipped), proven lazy on a production build. `LiveSpreadsheetPane` is
   the lazy entry point.
+
+## Current-page Site agent
+
+`WorkbookHost` registers `workbook_inspect`, `workbook_select`, `workbook_write`
+and `workbook_format` through the shared Site agent capability registry. This
+also works when the browser has no native `document.modelContext` API. The
+registry indexes only generic tool metadata; sheet names, cell values and
+selection data remain ephemeral current-page results.
+
+Inspection returns at most 100 fully visible cells and 12 KiB of cell data from
+the selected sheet. Hidden sheets, zero-height rows, zero-width columns and
+offscreen cells are excluded. Only the selected cell's formula-bar input is
+returned; truncation is explicit. Selecting a visible tab or an explicit A1
+range is navigation, followed by another inspection before any edit.
+
+Writes and formatting require the observation from that inspection. The adapter
+rechecks the active workbook, viewport, selection and observed cell contents and
+styles. A changed document, hidden grid, revoked write permission or pending
+cell/formula-bar draft refuses the action. It never commits or discards a
+person's draft. IronCalc's always-visible formula-bar textarea is a read
+surface while idle; draft detection uses the cell editor's rendered edit-state
+class, which reflects an active edit from either editor even after focus moves.
+Formatting reuses the existing currency-literal guard
+through the browser-safe `@nessie/spreadsheet/engine` export.
+
+Edits call the mounted model through `applyIntent`, with evaluation paused,
+then use its existing journal bridge, flush and repaint. A result says
+completion only after IronCalc's React render/effects and the next animation
+frame, so the next inspection observes the new viewport rather than racing its
+redraw. An edit result says
+`applied_locally` with `persisted: false`; the ordinary live lane still owns
+server admission, retry, conflict handling and durable completion. No new API
+or workbook cache is introduced. The local-only Site agent workbook fixture
+checks the actual IronCalc host and this shared registry at 1280 and 390 px;
+focused unit tests use the real wasm engine and journal bridge. The browser
+fixture applies a CSP permitting WebAssembly while forbidding JavaScript code
+generation; argument validation uses the SDK's shared interpreted validator.
 
 ## Honest feature gaps
 
@@ -419,8 +577,8 @@ the answer in the plan's `decisions.md`.
   into the wrong database and said nothing about it. The suite raises its own
   API's login rate limit, or a local re-run fails at 10 sign-ins per IP per
   10 minutes.
-- `api/test/spreadsheet-multi-instance.test.ts` — two replicas over one
-  database: ops cross, presence re-announces, the cache is fast-forwarded.
+- `api/test/knowledge-multi-instance.test.ts` — two replicas over one
+  database: ops cross, collaboration presence crosses and re-announces, the cache is fast-forwarded.
 - `worker/test/db/spreadsheet-sweeps.test.ts` — the three sweeps against real
   rows.
 - `api/test/spreadsheet-sharing.test.ts` — the sharing matrix above, end to
@@ -452,3 +610,9 @@ the answer in the plan's `decisions.md`.
   is the adversarial case: nothing rate-limits an agent calling
   `nessie_sheet_export` in a loop against a large sheet. Revisit with the
   numbers above when there is a workbook big enough to make it matter.
+
+A format call that clears formatting and then applies a style uses separate,
+deterministic operation IDs for those two batches. The clear step cannot cause
+the style step to be mistaken for its replay. Replaying the complete call adds
+neither batch and preserves the final style; a clear-only call keeps its
+original operation ID. Number-format preflight still precedes the clear.

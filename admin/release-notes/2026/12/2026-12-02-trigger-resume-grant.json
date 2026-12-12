@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Resuming a scheduled trigger",
+  "changes": [
+    "Resuming a schedule checks that the person who authorized it still has access to its team and destination."
+  ]
+}

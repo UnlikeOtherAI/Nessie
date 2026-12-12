@@ -1,4 +1,7 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
+import { CONVERSATION_TOOL_DEFINITIONS } from './builtin-conversation-tools.js'
+export { AGENT_CONVERSATION_START_TOOL_ID, AGENT_CONVERSATIONS_LIST_TOOL_ID } from './builtin-conversation-tools.js'
+
 import { AGENT_AVATAR_TOOL_DEFINITIONS } from './builtin-agent-avatar-tools.js'
 
 /**
@@ -8,7 +11,7 @@ import { AGENT_AVATAR_TOOL_DEFINITIONS } from './builtin-agent-avatar-tools.js'
  *
  * Each mirrors one REST route's authorization. `agent_list` and `agent_create`
  * are open to any member (their routes carry only authentication);
- * `agent_bind_channel` and `agent_trigger_create` are owner-only and say so
+ * `agent_bind_channel` and `agent_trigger_create` require organisation owner or admin access and say so
  * when a member asks, rather than pretending the capability does not exist.
  *
  * `agent_list` is what makes the other two usable on an agent the user merely
@@ -29,10 +32,29 @@ import { AGENT_AVATAR_TOOL_DEFINITIONS } from './builtin-agent-avatar-tools.js'
  * shared `canEditAgent` predicate the PUT route uses, so a conversation and a
  * form cannot disagree about who may rewrite an agent.
  */
-export const AGENT_CONVERSATION_START_TOOL_ID = 'agent_conversation_start'
-export const AGENT_CONVERSATIONS_LIST_TOOL_ID = 'agent_conversations_list'
+import {
+  AGENT_MODEL_TIERS,
+  AGENT_THINKING,
+  AGENT_TOOL_POLICY_BATCH_LIMIT,
+  AGENT_TRIGGER_INPUT_TYPES,
+  TRIGGER_CREATE_VISIBILITY_DESCRIPTION,
+} from '@nessie/schemas'
 
-import { AGENT_TOOL_POLICY_BATCH_LIMIT, AGENT_TRIGGER_INPUT_TYPES } from '@nessie/schemas'
+/** The organisation's models are chosen by level; a person's own model by its exact pair. */
+const modelTierParameter = {
+  type: 'string',
+  enum: [...AGENT_MODEL_TIERS],
+  description: 'Level of the organisation\'s models, from the levels in your catalogue. '
+    + 'Never sent with provider or model.',
+}
+
+/** Thinking on a level, relative to its standard; only an option the catalogue lists for that level. */
+const thinkingParameter = {
+  type: 'string',
+  enum: [...AGENT_THINKING],
+  description: 'How long the agent thinks on its level: quick, standard (the level\'s own setting) or deep, '
+    + 'as your catalogue lists for the level. Only with a level of the organisation\'s models.',
+}
 
 import { AGENT_TRIGGER_CONFIG_PROSE, LIFECYCLE_TOOL_DEFINITIONS } from './builtin-agent-lifecycle-tools.js'
 
@@ -56,7 +78,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'agent_bind_channel and agent_trigger_create take. The last path segment of '
       + 'a channel\'s link is the channelId that agent_bind_channel takes, and '
       + 'agent_trigger_create\'s targetChannelId; never pass one as the other. '
-      + 'Owners see every team-visible agent, including ones sitting in no channel, '
+      + 'Owners and admins see every team-visible agent, including ones sitting in no channel, '
       + 'plus private agents they own; everybody else sees the agents working in '
       + 'channels they can see.',
     parameters: {
@@ -83,7 +105,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       'Create a new team-visible or private agent — a colleague with its own instructions, model, '
       + 'and tool policy — the same record the Agent Designer writes. The agent '
       + 'gets an owner-only home conversation when private; a team agent starts '
-      + 'in no channel and an owner puts it to work with agent_bind_channel. '
+      + 'in no channel and an owner or admin puts it to work with agent_bind_channel. '
       + 'Any member can do this. Explicit-grant tools (browser, research, '
       + 'DeepWater, mailbox) are not toolPolicy keys: create the agent, then '
       + 'grant each one with agent_tool_access_set. The result links the new agent '
@@ -102,17 +124,16 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'string',
           description: 'The standing instructions that define how this agent works.',
         },
+        modelTier: modelTierParameter,
+        thinking: thinkingParameter,
         model: {
           type: 'string',
-          description:
-            'Model id from the models listed in your catalogue — the deployment catalogue '
-            + 'or one of the person\'s own linked plans. Must be sent together with provider.',
+          description: 'One of the person\'s own linked plans\' models, as your catalogue lists it. '
+            + 'Sent with provider; omit both for the organisation\'s models.',
         },
         provider: {
           type: 'string',
-          description:
-            'Provider/service id for the model, exactly as the catalogue writes it — a '
-            + 'person\'s own plan is subscription/<key>. Must be sent together with model.',
+          description: 'The plan\'s provider, subscription/<key>, as your catalogue lists it. Sent with model.',
         },
         modelSubscriptionId: {
           type: 'string',
@@ -123,7 +144,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         effort: {
           type: 'string',
           enum: ['low', 'medium', 'high', 'xhigh'],
-          description: 'Reasoning effort. Carries no spend meaning.',
+          description: 'Reasoning effort on the owner\'s own model; a level brings its own.',
         },
         visibility: {
           type: 'string',
@@ -139,14 +160,15 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         runLimits: {
           type: 'object',
           description:
-            'Optional explicit per-run caps (tokens, tool calls, iterations, wall clock, cost). '
-            + 'Omit to use the deployment backstop.',
+            'Optional advisory per-run effort targets (tokens, tool calls, iterations, wall clock, cost). '
+            + 'They only suggest proportionate effort and never stop a run. Omit for none.',
         },
         toolPolicy: {
           type: 'object',
           description:
-            'Optional per-tool allow/deny map, e.g. {"web_search": true}. '
-            + 'Explicit-grant tools are rejected here; grant them with '
+            'Optional per-tool overrides; omitted keys keep their catalogue defaults. '
+            + 'Enabling web_search does not disable other tools. Use agent_tool_catalog '
+            + 'and explicit false entries to narrow access. Explicit-grant tools are rejected here; grant them with '
             + 'agent_tool_access_set once the agent exists.',
         },
       },
@@ -186,12 +208,13 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     personalAssistantOnly: true,
     identityDelegatedOnly: true,
     description:
-      'Change an existing agent: its name, role, instructions, model, effort, '
+      'Change an existing agent: its name, role, instructions, model level or own model, effort, '
       + 'subscription, voice, exact consented local model binding, run limits, or tool policy. Read it with agent_read first and send only '
       + 'the fields that change — everything you omit is left exactly as it is, '
       + 'and toolPolicy is merged rather than replaced. Who may edit follows the '
-      + 'agent: a private or person-owned agent is its owner’s (plus '
-      + 'organisation owners); a team-owned one is editable by anyone who can '
+      + 'agent: a private agent belongs only to its owner; a person-owned shared '
+      + 'agent may be edited by its owner or organisation owners and admins; '
+      + 'a team-owned one is editable by anyone who can '
       + 'reach it. Visibility cannot be changed after creation, explicit-grant '
       + 'tools (research, DeepWater, browser, mailbox) are refused here and '
       + 'granted one at a time with agent_tool_access_set, and Nessie-managed '
@@ -207,17 +230,16 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'string',
           description: 'Replacement standing instructions, in full.',
         },
+        modelTier: modelTierParameter,
+        thinking: thinkingParameter,
         model: {
           type: 'string',
-          description:
-            'Model id from the models listed in your catalogue — the deployment catalogue '
-            + 'or one of the owner\'s own linked plans. Send together with provider.',
+          description: 'One of the owner\'s own linked plans\' models, as your catalogue lists it. '
+            + 'Sent with provider; to move onto the organisation\'s models send modelTier instead.',
         },
         provider: {
           type: 'string',
-          description:
-            'Provider/service id, exactly as the catalogue writes it — a person\'s own '
-            + 'plan is subscription/<key>. Send together with model.',
+          description: 'The plan\'s provider, subscription/<key>, as your catalogue lists it. Sent with model.',
         },
         modelSubscriptionId: {
           type: 'string',
@@ -233,32 +255,32 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         effort: {
           type: 'string',
           enum: ['low', 'medium', 'high', 'xhigh'],
-          description: 'Reasoning effort. Carries no spend meaning.',
+          description: 'Reasoning effort on the owner\'s own model; a level brings its own.',
         },
         runLimits: {
           type: 'object',
           description:
-            'Explicit per-run caps (tokens, tool calls, iterations, wall clock, cost). '
-            + 'Send null to fall back to the deployment backstop.',
+            'Advisory per-run effort targets (tokens, tool calls, iterations, wall clock, cost). '
+            + 'They only suggest proportionate effort and never stop a run. Send null to clear them.',
         },
         toolPolicy: {
           type: 'object',
           description:
-            'Per-tool allow/deny map merged into the current policy, e.g. '
-            + '{"web_search": true, "http_fetch": false}. Use agent_tool_catalog '
-            + 'for the keys. Explicit-grant tools are rejected.',
+            'Per-tool overrides merged into the current policy; omitted keys are unchanged. '
+            + 'Use agent_tool_catalog for keys and defaults, and explicit false entries '
+            + 'to disable tools. Explicit-grant tools are rejected.',
         },
         todosEnabled: {
           type: 'boolean',
           description:
-            'Turn the agent’s to-do capability on or off. Organisation owners '
+            'Turn the agent’s to-do capability on or off. Organisation owners and admins '
             + 'only — say who can do it when refused.',
         },
         ownerUserId: {
           type: 'string',
           description:
             'Hand the agent to a different person, or send null to make it '
-            + 'team-owned. Only its current owner or an organisation owner may; '
+            + 'team-owned. Only its current owner or an organisation owner or admin may; '
             + 'private agents cannot be transferred at all.',
         },
         voiceName: {
@@ -304,7 +326,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     label: 'Set Agent Protected Tool Access',
     personalAssistantOnly: true,
     identityDelegatedOnly: true,
-    description: 'Grant or revoke protected builtin or connected-app tools using the requester\'s current authority. Inspect the agent and catalogue first. Name exactly one of toolRegistryEntryId (one tool) or toolRegistryEntryIds (up to 100 at once, all granted or none — a DeepCRM group, for instance). Deep Water research tools are granted through this verb like any other protected tool, to any agent the requester may administer; agent_deepwater_access_set is the shortcut that moves the whole ready bundle at once. project_operator is granted the same way: a capability, not a tool, that lets an agent such as a CTO set up projects and flows for the person talking to it, as that person.',
+    description: 'Grant or revoke protected builtin or connected-app tools using the requester\'s current authority. Inspect the agent and catalogue first. Name exactly one of toolRegistryEntryId (one tool) or toolRegistryEntryIds (up to 100 at once, all granted or none — a DeepCRM group, for instance). Deep Water research tools are granted through this verb like any other protected tool, to any agent the requester may administer; agent_deepwater_access_set is the shortcut that moves the whole ready bundle at once. project_operator is granted the same way: a capability, not a tool, that lets an agent such as a CTO set up projects and flows for the person talking to it, as that person; project_creator is its narrow sibling, which only creates a new project for that person.',
     parameters: {
       type: 'object',
       properties: {
@@ -328,7 +350,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     },
     safe: false,
   },
-  { id: 'agent_tool_access_inspect', category: 'agents', summary: 'Inspect protected tool access for an agent.', label: 'Inspect Agent Protected Tool Access', personalAssistantOnly: true, identityDelegatedOnly: true, description: 'Shows protected builtin and active connector tools, and the project_operator capability with what it lets an agent do, each with its exact registry id and whether the target agent currently has that grant.', parameters: { type: 'object', properties: { agentId: { type: 'string' } }, required: ['agentId'] }, safe: true },
+  { id: 'agent_tool_access_inspect', category: 'agents', summary: 'Inspect protected tool access for an agent.', label: 'Inspect Agent Protected Tool Access', personalAssistantOnly: true, identityDelegatedOnly: true, description: 'Shows protected builtin and active connector tools, and the project_operator and project_creator capabilities with what each lets an agent do, each with its exact registry id and whether the target agent currently has that grant.', parameters: { type: 'object', properties: { agentId: { type: 'string' } }, required: ['agentId'] }, safe: true },
   { id: 'agent_deepwater_access_set', category: 'agents', summary: 'Grant or revoke the complete DeepWater bundle.', label: 'Set Agent DeepWater Access', personalAssistantOnly: true, identityDelegatedOnly: true, description: 'Moves the whole ready DeepWater bundle for one agent and team in a single call. This is a convenience, not the only path: agent_tool_access_set grants or revokes an individual DeepWater tool, and revoking one is refused while another still depends on it.', parameters: { type: 'object', properties: { agentId: { type: 'string' }, teamId: { type: 'string' }, enabled: { type: 'boolean' } }, required: ['agentId', 'teamId', 'enabled'] }, safe: false },
   ...AGENT_AVATAR_TOOL_DEFINITIONS,
   {
@@ -339,7 +361,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     personalAssistantOnly: true,
     description:
       'Put an agent to work in a channel, so it reads and answers there. '
-      + 'Organisation owners only, and only in a channel the owner is a member '
+      + 'Organisation owners and admins only, and only in a channel the requester is a member '
       + 'of; a Personal Assistant DM cannot take another agent. Use channel_find '
       + 'for the channelId, and agent_list for the agentId of an agent the user '
       + 'named.',
@@ -379,15 +401,19 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     label: 'Create Agent Trigger',
     personalAssistantOnly: true,
     projectOperator: true,
+    requiresLiveRequester: true,
     description:
       'Give an agent a trigger, one of the types in config below, acting as the person asking you '
-      + 'with exactly their rights. Organisation owners only, and '
-      + 'the agent must already be bound to the target channel. An agent working in a project channel '
+      + 'with exactly their rights. Organisation owners and admins only, and '
+      + 'the agent must already be bound to the target channel. '
+      + 'Create private triggers in the person’s own conversation. '
+      + 'An agent working in a project channel '
       + 'may set up triggers only in that project: for itself, or for an agent in one of its channels. '
+      + 'In a direct conversation a project operator may manage only its own triggers, while the person is asking. '
       + 'A ticket_changed or document_changed trigger is checked '
       + 'field by field, and a refusal names the field and what exists instead. Get the agentId '
       + 'from agent_list when the user named the agent. To schedule a one-off '
-      + 'reminder for yourself instead, use schedule_task — that needs no owner rights. The '
+      + 'reminder for yourself instead, use schedule_task — that needs no organisation management rights. The '
       + 'result links the trigger as [Name](/admin/automations/triggers/<triggerId>), the '
       + 'agent it fires as [Name](/admin/agents/<agentId>) and the channel it posts '
       + 'into as [#label](/channels/<channelId>): the triggerId agent_trigger_update '
@@ -407,6 +433,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'boolean',
           description: 'Create it paused with false (default true).',
         },
+        visibility: { type: 'string', enum: ['private', 'team'], description: TRIGGER_CREATE_VISIBILITY_DESCRIPTION },
         config: { type: 'object', description: AGENT_TRIGGER_CONFIG_PROSE },
         nextRunAt: {
           type: 'string',
@@ -426,77 +453,5 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     safe: false,
   },
   ...LIFECYCLE_TOOL_DEFINITIONS,
-  {
-    id: AGENT_CONVERSATION_START_TOOL_ID,
-    category: 'agents',
-    summary: 'Start a separate conversation with an agent and give it a job.',
-    label: 'Start Agent Conversation',
-    personalAssistantOnly: true,
-    description:
-      'Start a NEW, separate conversation with another agent and send it a job. The '
-      + 'conversation is its own chat with its own context, so it runs on its own while '
-      + 'this one carries on — use it for work that should go away and happen (a piece '
-      + 'of research, a report, a long task) or for a topic that deserves its own thread '
-      + 'with that agent, rather than making the person wait here. Name the agent as the '
-      + 'person named it; call agent_list first if you do not already hold its id. '
-      + 'Write `message` as the job itself, addressed to that agent. Optionally give a '
-      + '`title` (otherwise the first line of the message names it) and a `channel` '
-      + '(otherwise it goes to your own conversation with that agent, or the room you '
-      + 'both work in). A live card for the new conversation appears in this chat the '
-      + 'moment it starts, showing its status, what it is doing now and a way in — so '
-      + 'point the person at the card instead of describing progress you cannot see.',
-    parameters: {
-      type: 'object',
-      properties: {
-        agent: {
-          type: 'string',
-          description: 'The agent to talk to, by name or agentId.',
-        },
-        message: {
-          type: 'string',
-          description:
-            'The opening message: the job, written to that agent. It is posted in the '
-            + 'new conversation and is what starts its run.',
-        },
-        title: {
-          type: 'string',
-          description:
-            'Optional short name for the conversation. Omit to name it after the first '
-            + 'line of the message.',
-        },
-        channel: {
-          type: 'string',
-          description:
-            'Optional room to hold the conversation, by name or channelId. Must be one '
-            + 'you can post in that the agent works in.',
-        },
-      },
-      required: ['agent', 'message'],
-    },
-    safe: false,
-  },
-  {
-    id: AGENT_CONVERSATIONS_LIST_TOOL_ID,
-    category: 'agents',
-    summary: 'List the conversations you can see with one agent.',
-    label: 'List Agent Conversations',
-    personalAssistantOnly: true,
-    description:
-      'List the conversations with one agent that you can see, newest activity first, '
-      + 'each with where it lives, whether it is running and its thread id. This is the '
-      + 'answer to "what is X working on?" and it is how a conversation NAME becomes the '
-      + 'thread id conversation_reference takes — call it rather than guessing an id. '
-      + 'It shows only what the person you are acting for may read.',
-    parameters: {
-      type: 'object',
-      properties: {
-        agent: {
-          type: 'string',
-          description: 'The agent whose conversations to list, by name or agentId.',
-        },
-      },
-      required: ['agent'],
-    },
-    safe: true,
-  },
+  ...CONVERSATION_TOOL_DEFINITIONS,
 ]

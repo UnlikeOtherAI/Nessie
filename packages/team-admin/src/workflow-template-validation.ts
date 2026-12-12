@@ -1,12 +1,19 @@
 import type { PrismaClient } from '@prisma/client'
 import { WORKFLOW_TOOL_IDS } from '@nessie/runtime'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import {
+  WORKFLOW_CLASSIFY_STEP_TYPE,
+  WORKFLOW_EXECUTABLE_STEP_TYPE_IDS,
+  type AuthorizedActionContext,
+} from '@nessie/schemas'
 
 import { isAgentAccessibleToActor } from './access-checks.js'
 import { collectWorkflowStepReferences, parseWorkflowBindingTemplate } from './workflow-binding-grammar.js'
+import { resolveWorkflowStepPaths, validateWorkflowClassifierInput } from './workflow-branch-validation.js'
 import { compileWorkflowJmespath } from './workflow-jmespath.js'
 
 export type WorkflowStepForValidation = {
+  /** The classifier outcome this step runs on; validated here, so any shape may arrive. */
+  branch?: unknown
   id: string
   input?: Record<string, unknown>
   title?: string
@@ -19,15 +26,7 @@ export type WorkflowGraphForValidation = { steps: WorkflowStepForValidation[] }
 // This is the complete set of workflow step executors in the worker. It is
 // shared by workflow authoring paths so no caller can save a graph that the
 // execution engine would reject later.
-export const WORKFLOW_EXECUTABLE_STEP_TYPES = new Set([
-  'agent',
-  'agent_task',
-  'environment_launch',
-  'message_send',
-  'tool',
-  'tool_call',
-  'transform',
-])
+export const WORKFLOW_EXECUTABLE_STEP_TYPES: ReadonlySet<string> = new Set(WORKFLOW_EXECUTABLE_STEP_TYPE_IDS)
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -113,10 +112,13 @@ export const validateWorkflowGraph = async (
   const seenStepIds = new Set<string>()
   const allStepIds = new Set(graph.steps.map((step) => step.id))
   const literalAgentIds = new Set<string>()
+  const stepPaths = resolveWorkflowStepPaths(graph.steps)
 
-  for (const step of graph.steps) {
+  for (const [index, step] of graph.steps.entries()) {
     const label = step.title?.trim() || step.id
     const priorStepIds = new Set(seenStepIds)
+    const path = stepPaths[index]!
+    issues.push(...path.issues)
     for (const { key, template } of collectStepBindingTemplates(step.input)) {
       if (template.kind === 'invalid') {
         issues.push(`Step "${label}" has an invalid binding in "${key}": ${template.error}.`)
@@ -129,6 +131,10 @@ export const validateWorkflowGraph = async (
             allStepIds.has(token.reference.stepId)
               ? `Step "${label}" references "${token.reference.stepId}" before it has run — steps can only bind earlier steps' output.`
               : `Step "${label}" references unknown step "${token.reference.stepId}" in "${key}".`,
+          )
+        } else if (!path.sees(token.reference.stepId)) {
+          issues.push(
+            `Step "${label}" references "${token.reference.stepId}" in "${key}", which is on a different path and will not have run.`,
           )
         }
       }
@@ -154,7 +160,7 @@ export const validateWorkflowGraph = async (
       issues.push(
         step.type === 'trigger'
           ? `Step "${label}" has type "trigger", which is not executable — scheduling is authored on the installation's Triggers page, not in the graph.`
-          : `Step "${label}" has unsupported type "${step.type}". Supported: tool, agent, environment_launch, message_send, transform.`,
+          : `Step "${label}" has unsupported type "${step.type}". Supported: tool, agent, environment_launch, message_send, transform, classify.`,
       )
       continue
     }
@@ -200,6 +206,10 @@ export const validateWorkflowGraph = async (
 
     if (step.type === 'message_send' && !readStepInputString(step.input, 'body')) {
       issues.push(`Message step "${label}" is missing body.`)
+    }
+
+    if (step.type === WORKFLOW_CLASSIFY_STEP_TYPE) {
+      issues.push(...validateWorkflowClassifierInput(label, step.input))
     }
   }
 

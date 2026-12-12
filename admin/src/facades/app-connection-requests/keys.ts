@@ -5,5 +5,6 @@
 
 /** Viewer-scoped, durable card state; the message itself contains only its id. */
 export const appConnectionRequestKeys = {
+  all: ['app-connection-requests'] as const,
   card: (requestId?: string) => ['app-connection-requests', requestId ?? null] as const,
 }

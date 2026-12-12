@@ -1,0 +1,74 @@
+{
+  "intro": "Tim perangkat lunak kehilangan hari demi hari di jarak antara rencana dan kode yang berjalan: mengubah rencana menjadi tiket, menyiapkan setiap tugas, dan menunggu asisten coding yang berhenti dua jam lalu untuk mengajukan satu pertanyaan yang tidak dilihat siapa pun. Di Nessie, agen yang Anda sebut CTO menulis tiket dan mengembangkannya di mesin Anda sendiri, dan Dev menampilkan setiap tiket yang sedang dikembangkan, dengan yang memerlukan Anda di urutan pertama.",
+  "plan": {
+    "title": "CTO mengubah rencana menjadi tiket",
+    "text": "Beri tahu CTO apa yang ingin dibangun, di percakapannya atau di saluran proyek. Ia menanyakan apa yang perlu diketahuinya, lalu menulis tiket di papan proyek Anda — deskripsi, daftar periksa, label, dan kolom yang tepat — untuk Anda baca sebelum pekerjaan dimulai. Dengan izin operator proyek, ia juga menyiapkan papan, kolom, dan alur kerja tiket baru bersama Anda, dengan hak yang sama persis dengan hak Anda dan tidak lebih."
+  },
+  "machines": {
+    "title": "Tiket diteruskan ke komputer Anda sendiri",
+    "text": "Pekerjaan dimulai saat Anda memintanya. Tugaskan tiket kepada CTO, atau pindahkan ke kolom tempat alur kerjanya mengambilnya, lalu CTO memulai sesi coding untuk tiket itu di salah satu mesin Anda: Mac build di kantor, mesin Linux, atau laptop Anda sendiri. Sesi berjalan di T3 Code, aplikasi sumber terbuka yang dipasang dan dimasuki sendiri oleh setiap pengembang, atau di Nessie Computer, dan bekerja di repositori Anda dengan alat serta sesi masuk di mesin itu. Satu tiket bisa memiliki beberapa sesi, satu menulis kode dan satu lagi meninjaunya, dan CTO mengikuti alur kerja yang ditulis Manajer Proyek bersama Anda.",
+    "steps": [
+      "<strong>Rencanakan.</strong> Anda menjelaskan pekerjaannya; CTO menulis tiketnya.",
+      "<strong>Tugaskan.</strong> Anda menugaskan tiket, atau menyeretnya ke kolom pengambilan.",
+      "<strong>Bangun.</strong> CTO memulai sesi coding untuk tiket di mesin yang bisa menerimanya.",
+      "<strong>Jawab.</strong> Saat sesi memerlukan persetujuan atau punya pertanyaan, Anda menjawabnya di T3 Code, atau di Dev untuk sesi Nessie Computer.",
+      "<strong>Tinjau.</strong> Tiket dipindahkan ke Tinjauan, dan Anda memeriksa hasilnya."
+    ]
+  },
+  "dev": {
+    "title": "Setiap tiket yang dikembangkan, dan yang memerlukan Anda",
+    "text": "Dev berawal dari tiket, bukan sesi. Pekerjaan mencantumkan setiap tiket yang sedang dikembangkan beserta tahapnya, sesi yang mengerjakannya, mesin tempatnya berjalan, dan pull request-nya, dengan tiket yang menunggu jawaban Anda di urutan pertama. Setiap tiket menjelaskan mengapa ia ada di sana: tidak ada slot kosong di mesinnya, sesi gagal, pemeriksaan gagal. Buka tiket untuk membaca langkah demi langkah apa yang dilakukan setiap sesi. Sesi T3 Code dibuka di T3 Code dengan satu tombol, dan Anda menjawab serta mengarahkannya di sana, di desktop, web, atau ponsel. Sesi yang dijalankan Nessie Computer sendiri dijawab di Dev, dengan pemberitahuan di desktop atau ponsel Anda saat sebuah sesi memerlukan Anda, selesai, atau gagal."
+  },
+  "computers": {
+    "title": "Mesin Anda, aturan Anda",
+    "text": "Halaman Mesin di Dev menunjukkan ke mana pekerjaan bisa pergi sekarang: mesin tim yang disediakan untuk pekerjaan tim, komputer Anda sendiri, dan komputer yang dibagikan dengan Anda, masing-masing dengan sesi terpakai, beban, dan alasan ia tidak menerima pekerjaan. Nessie Computer, aplikasi kecil yang menghubungkan Mac, PC, atau mesin Linux ke Nessie, membuat koneksi ke luar, jadi tidak ada yang menjangkau ke dalam jaringan Anda.",
+    "items": [
+      "<strong>Batas tegas di setiap mesin.</strong> Anda menentukan berapa sesi coding yang dijalankan mesin sekaligus. Memulai melebihi batas itu ditolak, apa pun keputusan agen, sehingga mesin tidak bisa kelebihan beban.",
+      "<strong>Jam dan peminjaman untuk komputer pribadi.</strong> Tentukan kapan mesin menerima pekerjaan, misalnya hanya malam hari dan akhir pekan. Komputer pribadi menerima tiket tim hanya selama pemiliknya meminjamkannya, dan pekerjaan pemiliknya selalu didahulukan.",
+      "<strong>Anda memilih di mana tiket berjalan.</strong> Wajibkan platform, atau pilih satu mesin di halaman tiket. Agen hanya memulai pekerjaan di mesin yang bisa menerimanya; jika yang dipilih sibuk, tiket menunggunya.",
+      "<strong>Jeda semua pekerjaan.</strong> Satu tombol menghentikan langkah yang berjalan di mesin selama satu jam, sampai keesokan pagi, atau sampai seseorang melanjutkannya. Sesi dan foldernya dipertahankan, dan mesin menyebut siapa yang menjedanya dan sampai kapan.",
+      "<strong>Anda memilih apa yang boleh disentuhnya, dan oleh siapa.</strong> Folder, program, dan situs web diatur di komputer itu sendiri. Anda memilih orang dan agen mana yang boleh menggunakannya, dan agen mana yang boleh menjeda semua pekerjaan di sana."
+    ]
+  },
+  "today": {
+    "title": "Yang sudah berfungsi, dan yang belum",
+    "now": "<strong>Saat ini:</strong> CTO menulis dan mengerjakan tiket, alur kerja tiket yang disiapkan bersama Manajer Proyek, halaman Pekerjaan, tiket, dan Mesin di Dev, sesi coding lewat T3 Code dan Nessie Computer di Mac, Windows, dan Linux, batas sesi, jam, peminjaman, memilih di mana tiket berjalan, serta Jeda semua pekerjaan.",
+    "coming": "<strong>Belum ada:</strong> mesin yang slotnya kosong tidak mengambil sendiri tiket berikutnya yang menunggu; CTO memulai pekerjaan saat melihat tiket itu berikutnya. Nessie tidak menampilkan pemakaian atau biaya dari T3 Code. CTO adalah agen yang Anda buat dan jelaskan sendiri; belum ada yang siap pakai."
+  },
+  "start": {
+    "title": "Mulai",
+    "text": "Pasang Nessie Computer di mesin tempat pekerjaan seharusnya berjalan, hubungkan T3 Code jika pengembang Anda memakainya, buat CTO Anda, dan siapkan alur kerja papan Anda. <guide>Panduan pengembangan</guide> menjelaskan setiap langkah, <dev>Dev</dev> menjelaskan Pekerjaan, Mesin, dan T3 Code, dan <setup>Siapkan Nessie Computer</setup> membahas pemasangannya.",
+    "cta": "Minta undangan"
+  },
+  "figure": {
+    "alt": "Halaman Pekerjaan di Dev: daftar tiket dengan tahapnya, agen dan sesi yang mengerjakannya, mesin, dan pull request. Dua tiket teratas memerlukan Anda.",
+    "caption": "Pekerjaan mencantumkan tiket yang sedang dikembangkan, dengan yang memerlukan Anda di urutan pertama."
+  },
+  "flow": {
+    "label": "Dari rencana hingga kode yang ditinjau",
+    "you": "Anda",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Rencana",
+        "text": "Anda menjelaskan pekerjaannya."
+      },
+      {
+        "title": "Tiket",
+        "text": "CTO menuliskannya di papan."
+      },
+      {
+        "title": "Sesi",
+        "text": "Claude Code atau Codex bekerja di komputer Anda."
+      },
+      {
+        "title": "Persetujuan",
+        "text": "Anda menjawab pertanyaannya di T3 Code atau Dev."
+      },
+      {
+        "title": "Tinjauan",
+        "text": "Anda memeriksa hasilnya."
+      }
+    ]
+  }
+}

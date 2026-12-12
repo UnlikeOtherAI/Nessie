@@ -1,282 +1,35 @@
-import {
-  useCallback,
-  useState,
-} from 'react'
 import { useTranslation } from 'react-i18next'
-import type {
-  BillingCancellationConfirmationV1,
-  BillingCancellationPreviewV1,
-  BillingCancellationSelection,
-  BillingStatementAction,
-} from '@unlikeotherai/billing-statement-protocol'
-import {
-  useUoaBillingCancellationConfirm,
-  useUoaBillingCancellationPreview,
-  useUoaBillingHostedAction,
-  useUoaBillingStatement,
-} from '../../../facades/billing/hooks'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { Pill } from '../../primitives/Pill'
+import { useUoaBillingStatement } from '../../../facades/billing/hooks'
 import { QueryState } from '../../shared/QueryState'
-import { UoaBillingCancellationDialog } from './UoaBillingCancellationDialog'
 import { UoaBillingStatementDetails } from './UoaBillingStatementDetails'
+import { UoaBillingSubscriptionControls } from './UoaBillingSubscriptionControls'
 
-const BILLING_ACTION_FALLBACK = 'Something went wrong. Try again.'
-
-// A mutation with no error carries `null`, not the fallback sentence — the
-// panel only renders an error block when there is one to show.
-const mutationErrorMessage = (error: unknown): string | null =>
-  error ? formErrorMessage(error, BILLING_ACTION_FALLBACK) : null
-
-const actionButtonClass = (
-  action: BillingStatementAction,
-): string =>
-  action.id === 'upgrade'
-    ? 'admin-button admin-button-primary admin-button-compact'
-    : 'admin-button admin-button-secondary admin-button-compact'
-
-/**
- * The "Your plan" box, on the usage view. Reads the same
- * `useUoaBillingStatement()` query `UoaBillingStatementPanel` uses (same
- * cache key, so switching between the usage and statement views never
- * double-fetches). Its one action is the billing service's own `upgrade`,
- * under the label the service gives it.
- */
+/** Legacy statement consumers share the overview's subscription controls. */
 export const UoaBillingPlanSummary = () => {
   const { t } = useTranslation('billing')
   const statement = useUoaBillingStatement()
-  const hostedAction = useUoaBillingHostedAction()
-  const data = statement.data
-  const upgrade = data?.actions.find((action) => action.id === 'upgrade')
-
-  if (statement.isLoading || statement.isError || !data) return null
-
-  const runUpgrade = () => {
-    if (!upgrade?.enabled) return
-    hostedAction.mutate('upgrade', {
-      onSuccess: (result) => {
-        window.location.assign(result.redirect_url)
-      },
-    })
-  }
-
-  return (
-    <section data-testid="uoa-billing-plan-summary">
-        <h2 className="mb-3.5 text-[17px] font-semibold text-[color:var(--tx)]">{t('statement.yourPlan')}</h2>
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[color:var(--overlay-weak)] px-6 py-5">
-        <div>
-          <div className="text-xl font-semibold tracking-tight text-[color:var(--tx)]">
-            {data.plan.display_name}
-          </div>
-          <div className="mt-1 text-[color:var(--tx2)]">
-            {t('statement.planTerms', {
-              monthly: data.plan.monthly_subscription.display,
-              markup: data.plan.markup_display,
-            })}
-          </div>
-        </div>
-        {upgrade && (
-          <div className="flex flex-none items-center gap-3">
-            <button
-              className="admin-button admin-button-primary"
-              disabled={!upgrade.enabled || hostedAction.isPending}
-              onClick={runUpgrade}
-              title={upgrade.disabled_reason ?? undefined}
-              type="button"
-            >
-              {upgrade.label}
-            </button>
-          </div>
-        )}
-      </div>
-      {hostedAction.error instanceof Error && (
-        <div className="mt-3 text-xs text-[color:var(--danger-text)]">
-          {hostedAction.error.message}
-        </div>
-      )}
-    </section>
-  )
+  return <QueryState query={statement} errorLabel={t('statement.unavailable')}
+    loadingLabel={t('statement.loading')}>
+    {() => statement.data && <UoaBillingSubscriptionControls subscription={statement.data} summary />}
+  </QueryState>
 }
 
 export const UoaBillingStatementPanel = () => {
   const { t } = useTranslation('billing')
   const statement = useUoaBillingStatement()
-  const hostedAction = useUoaBillingHostedAction()
-  const previewAction = useUoaBillingCancellationPreview()
-  const confirmAction = useUoaBillingCancellationConfirm()
-  const [preview, setPreview] =
-    useState<BillingCancellationPreviewV1 | null>(null)
-  const [confirmation, setConfirmation] =
-    useState<BillingCancellationConfirmationV1 | null>(null)
-  const confirmationPending = confirmAction.isPending
-  const resetConfirmation = confirmAction.reset
-
-  const closeDialog = useCallback(() => {
-    if (confirmationPending) return
-    setPreview(null)
-    setConfirmation(null)
-    resetConfirmation()
-  }, [confirmationPending, resetConfirmation])
-
-  const runAction = async (action: BillingStatementAction) => {
-    if (!action.enabled) return
-    if (action.id === 'cancel') {
-      const result = await previewAction.mutateAsync()
-      setConfirmation(null)
-      setPreview(result)
-      return
-    }
-    const result = await hostedAction.mutateAsync(action.id)
-    window.location.assign(result.redirect_url)
-  }
-
-  const confirmCancellation = async (
-    selection: BillingCancellationSelection | null,
-  ) => {
-    if (!preview) return
-    const result = await confirmAction.mutateAsync({
-      preview_token: preview.preview_token,
-      idempotency_key: preview.confirm_action.idempotency_key,
-      selection,
-    })
-    setConfirmation(result)
-  }
-
-  const data = statement.data
-  const actionError =
-    mutationErrorMessage(hostedAction.error)
-    ?? mutationErrorMessage(previewAction.error)
-  const actionPending =
-    hostedAction.isPending
-    || previewAction.isPending
-    || confirmationPending
-  const primaryTotal = data && data.totals.length === 1 ? data.totals[0] : null
-
-  return (
-    <section data-testid="uoa-billing-statement" className="grid gap-8">
-      <div>
-        <div className="flex flex-wrap items-start justify-end gap-4">
-          {data && (
-            <Pill tone="outline">
-              {data.period.key} · {data.period.state}
-            </Pill>
-          )}
-        </div>
-
-        <QueryState
-          className="mt-4 py-6"
-          errorLabel={t('statement.unavailable')}
-          loadingLabel={t('statement.loading')}
-          query={statement}
-        >
-          {() => data && (
-            <>
-              <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <div className="text-[color:var(--tx2)]">{t('statement.totalDue')}</div>
-                  <div className="mt-1 text-[36px] font-semibold tracking-tight text-[color:var(--tx)]">
-                    {primaryTotal?.total_due.display
-                      ?? (data.totals.length > 0 ? t('statement.currencyTotals', { count: data.totals.length }) : t('statement.totalUnavailable'))}
-                  </div>
-                </div>
-                {primaryTotal && (
-                  <div className="text-right text-sm text-[color:var(--tx2)]">
-                    {t('statement.chargesBreakdown', { monthly: primaryTotal.monthly.display, usage: primaryTotal.usage.display, addons: primaryTotal.add_ons.display, credits: primaryTotal.credits.display })}
-                  </div>
-                )}
-              </div>
-
-              {data.totals.length > 1 && (
-                <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-                  {data.totals.map((total) => (
-                    <li className="text-sm text-[color:var(--tx2)]" key={total.currency}>
-                      <span className="font-medium text-[color:var(--tx)]">
-                        {t('statement.amountDue', { amount: total.total_due.display })}
-                      </span>{' '}
-                      — {t('statement.chargesBreakdown', { monthly: total.monthly.display, usage: total.usage.display, addons: total.add_ons.display, credits: total.credits.display })}
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              <div className="mt-5 grid gap-6 border-t border-[color:var(--sep)] pt-5 sm:grid-cols-3">
-                <div>
-                  <div className="text-sm text-[color:var(--tx2)]">{t('statement.plan')}</div>
-                  <div className="mt-0.5 font-medium text-[color:var(--tx)]">{data.plan.display_name}</div>
-                  <div className="mt-0.5 text-sm text-[color:var(--tx2)]">{t('statement.markup', { amount: data.plan.markup_display })}</div>
-                </div>
-                <div>
-                  <div className="text-sm text-[color:var(--tx2)]">{t('statement.monthly')}</div>
-                  <div className="mt-0.5 font-medium text-[color:var(--tx)]">{data.plan.monthly_subscription.display}</div>
-                  <div className="mt-0.5 text-sm text-[color:var(--tx2)]">{t(data.plan.assignment.scope === 'team' ? 'statement.teamAssignment' : 'statement.organisationAssignment')}</div>
-                </div>
-                <div>
-                  <div className="text-sm text-[color:var(--tx2)]">{t('statement.subscription')}</div>
-                  <div className="mt-0.5 font-medium text-[color:var(--tx)]">{data.subscription?.display_status ?? t('statement.notSubscribed')}</div>
-                  <div className="mt-0.5 text-sm text-[color:var(--tx2)]">
-                    {data.subscription?.cancel_at_period_end
-                      ? t('statement.cancellationScheduled')
-                      : data.subscription
-                        ? t('statement.managedBySso')
-                        : t('statement.noDirectSubscription')}
-                  </div>
-                </div>
-              </div>
-
-              <UoaBillingStatementDetails statement={data} />
-
-              <div className="mt-8">
-                <h2 className="mb-1 text-[17px] font-semibold text-[color:var(--tx)]">{t('statement.actions')}</h2>
-                <ul className="divide-y divide-[color:var(--sep)]">
-                  {data.actions.map((action) => (
-                    <li className="flex flex-wrap items-center justify-between gap-3 py-3.5" key={action.id}>
-                      <div className="min-w-0">
-                        <div className="font-medium text-[color:var(--tx)]">{action.label}</div>
-                        <div className="mt-0.5 text-sm text-[color:var(--tx2)]">
-                          {action.description}
-                          {!action.enabled && action.disabled_reason && (
-                            <span className="text-[color:var(--tx3)]"> — {action.disabled_reason}</span>
-                          )}
-                        </div>
-                      </div>
-                      <button
-                        className={actionButtonClass(action)}
-                        data-testid={`uoa-billing-action-${action.id}`}
-                        disabled={!action.enabled || actionPending}
-                        onClick={() => {
-                          void runAction(action)
-                        }}
-                        type="button"
-                      >
-                        {action.label}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </>
-          )}
-        </QueryState>
-
-        {actionError && (
-          <div className="mt-4 text-sm text-[color:var(--danger-text)]">
-            {actionError}
-          </div>
-        )}
-      </div>
-
-      {(preview || confirmation) && (
-        <UoaBillingCancellationDialog
-          confirmation={confirmation}
-          error={mutationErrorMessage(confirmAction.error)}
-          onClose={closeDialog}
-          onConfirm={(selection) => {
-            void confirmCancellation(selection)
-          }}
-          pending={confirmationPending}
-          preview={preview}
-        />
-      )}
-    </section>
-  )
+  return <section data-testid="uoa-billing-statement">
+    <QueryState query={statement} errorLabel={t('statement.unavailable')} loadingLabel={t('statement.loading')}>
+      {() => statement.data && <div className="grid min-w-0 gap-8">
+        <section>
+          <h2 className="admin-section-heading">{t('statement.totalDue')}</h2>
+          {statement.data.totals.length === 0 ? <p>{t('statement.totalUnavailable')}</p>
+            : statement.data.totals.map((total) => <p className="mt-2 text-2xl font-semibold" key={total.currency}>
+              {total.total_due.display}
+            </p>)}
+        </section>
+        <UoaBillingStatementDetails statement={statement.data} />
+        <UoaBillingSubscriptionControls subscription={statement.data} />
+      </div>}
+    </QueryState>
+  </section>
 }

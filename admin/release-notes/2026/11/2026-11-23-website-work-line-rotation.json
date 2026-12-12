@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "nessie.works: the day's work tabs play one after another",
+  "changes": [
+    "On the homepage's departments section and the \"A day's work\" section of every industry page, the tabs are now a row of large cards above the line they play. On a phone, three tabs form a list and six sit two to a row, so no name shrinks or runs off the screen.",
+    "The playing tab is dark and wears a bar that fills while its line plays. When the bar is full, the next tab starts, and the last tab hands back to the first.",
+    "Choosing a tab or pressing a stage stops the rotation for good. The line holds still while a mouse moves over it or keyboard focus is inside it, and never plays off screen. With reduced motion the line shows every stage lit and never rotates.",
+    "Nothing changes inside the Nessie app."
+  ]
+}

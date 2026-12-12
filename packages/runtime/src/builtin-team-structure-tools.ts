@@ -11,8 +11,8 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
  *
  * Any organisation member may create a project, in a team they are a member of
  * (`createProjectForUser`; an organisation owner or admin may place one in any
- * team). Creating a team stays an organisation-owner action (`POST /api/teams`
- * is `requireOwner`). Like the connector tools, both stay VISIBLE to everybody
+ * team). Creating a team stays an organisation-owner action (`POST /api/v1/identity/teams`
+ * is `requireOrgAdmin`). Like the connector tools, both stay VISIBLE to everybody
  * and refuse in words naming who can do it, rather than letting an agent claim
  * it has no such capability. `project_list` mirrors `GET /api/v1/tasks/projects`, which
  * any member may call.
@@ -95,8 +95,10 @@ export const TEAM_STRUCTURE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       'Create a new project in the current organisation, acting as the person '
       + 'asking you with exactly their rights. They become its '
       + 'only member; nobody else is added. Any member may create one in a team '
-      + 'they belong to. Resolve an existing team with project_list and pass its '
-      + 'teamId. The project starts with its own #general channel; do not create '
+      + 'they belong to. It is created in the team you are working in, so a name is '
+      + 'all it needs; teamId, when you pass one, must be that team. When the person '
+      + 'may already have a project by that name, check project_list first. The '
+      + 'project starts with its own #general channel; do not create '
       + 'another channel for it unless the person asked for one. It also starts with '
       + 'one board, whose columns the result lists by id: rename and recategorise '
       + 'them with ticket_board_column_update, and add any with '
@@ -114,11 +116,29 @@ export const TEAM_STRUCTURE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         },
         teamId: {
           type: 'string',
-          description: 'The existing team the project belongs to, from project_list.',
+          description: 'Optional: the team you are working in, from project_list; omitted, that team.',
         },
       },
-      required: ['name', 'teamId'],
+      required: ['name'],
     },
+    safe: false,
+  },
+  {
+    id: 'project_delete',
+    category: 'projects',
+    summary: 'Soft-delete a project and its ordinary channels as the requesting person.',
+    label: 'Delete Project',
+    personalAssistantOnly: true,
+    requiresLiveRequester: true,
+    description: 'Delete the named project only on the person’s live request in your private conversation. '
+      + 'Resolve projectId with project_list. This uses the person’s current selected-team rights, '
+      + 'soft-deletes the project and its ordinary channels, and retains their history. '
+      + 'Knowledge spaces or pages, executors and UOA-bound teams can block deletion; report every '
+      + 'returned block without deleting those resources or bypassing it. Never delete a project '
+      + 'to hide a failed run. This is unavailable to ordinary agents and unattended work.',
+    parameters: { type: 'object', properties: {
+      projectId: { type: 'string', description: 'The exact project, resolved with project_list.' },
+    }, required: ['projectId'] },
     safe: false,
   },
   {
@@ -131,7 +151,7 @@ export const TEAM_STRUCTURE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description:
       'Create a team inside a project, acting as the person asking you with '
       + 'exactly their rights. They become its only member and its '
-      + 'owner; nobody else is added. Organisation owners only. Channels attach '
+      + 'owner; nobody else is added. Organisation owners and admins only. Channels attach '
       + 'to a team, so this is what makes a project able to hold one — pass the '
       + 'returned teamId to channel_create. Resolve projectId with project_list, '
       + 'or read it from the /projects/… link project_create returned (its last '
@@ -146,10 +166,15 @@ export const TEAM_STRUCTURE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         },
         projectId: {
           type: 'string',
-          description: 'The project this team belongs to.',
+          description: 'The project this team belongs to. Not used with organizationWide.',
+        },
+        organizationWide: {
+          type: 'boolean',
+          description: 'Make it an organisation-wide team: everyone in the organisation is in '
+            + 'it, in its own new project. Only when asked for one.',
         },
       },
-      required: ['name', 'projectId'],
+      required: ['name'],
     },
     safe: false,
   },

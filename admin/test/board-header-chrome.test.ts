@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { catalogText } from './support/localization-assertions.js'
 
 const source = (path: string): string => readFileSync(
   fileURLToPath(new URL(`../src/${path}`, import.meta.url)),
@@ -69,6 +70,26 @@ test('Configure carries the view, the archived toggle and Members', () => {
   assert.match(view, /\.\.\.\(canAdminister/)
 })
 
+test('Archive all done sits directly under Show archived, as one group, and says what it does', () => {
+  // Jakub, 2026-10-21: the archive rows were at the foot of Configure and
+  // Show archived near the top, so the pair that is one idea — tuck done
+  // work away, see it again — read as two unrelated settings. The rows are
+  // spread straight after the switch, then the separator, then Members.
+  assert.match(view, new RegExp([
+    "id: 'show-archived',[\\s\\S]*?title: t\\('boardView\\.showArchivedHelp'\\),\\s*\\},",
+    '\\s*\\.\\.\\.archiveItems,',
+    "\\s*\\{ id: 'archive-separator', kind: 'separator' \\} as const,",
+    '\\s*\\.\\.\\.\\(project',
+  ].join('')))
+  // A ticket archived this way keeps its Done status; the help says so, so
+  // nobody reads "Archive" as "delete".
+  assert.match(view, /title: t\('board\.archiveDoneHelp'\)/)
+  assert.equal(
+    catalogText('projects', 'board.archiveDoneHelp'),
+    'Moves finished tickets out of Done; they stay done and come back with Show archived',
+  )
+})
+
 test('the board tab draws no toolbar of its own any more', () => {
   assert.doesNotMatch(boardTab, /<TabBar/, 'the view strip moved into Configure')
   assert.doesNotMatch(boardTab, /<BoardAssigneeFilter/, 'the filter moved into the header')
@@ -81,7 +102,13 @@ test('the board tab draws no toolbar of its own any more', () => {
   assert.match(sourceMenu, /useProjectSources\(active \? projectId : undefined, boardId\)/)
   assert.match(sourceMenu, /sourceStatusDetail\(source\)/)
   // A source whose health names a remedy navigates to it rather than syncing.
-  assert.match(sourceMenu, /\$\{projectSettingsPath\(projectId, 'sources'\)\}&source=\$\{source\.id\}/)
+  // Remedies stay in the displayed board's settings. Mutations retain the
+  // source's original project anchor when an aggregate board displays it.
+  assert.match(
+    sourceMenu,
+    /\/projects\/\$\{projectId\}\/boards\/\$\{boardId\}\/settings\?tab=sources&source=\$\{source\.id\}/,
+  )
+  assert.match(sourceMenu, /sourceProjectId: source\.projectId/)
 })
 
 test('one piece of state behind the header and the board', () => {
@@ -89,8 +116,8 @@ test('one piece of state behind the header and the board', () => {
   // the page, and not two copies that can disagree.
   // Other project sections keep the same hook order without fetching hidden cards.
   assert.match(view,
-    /const chrome = useBoardChrome\(onBoard \? projectId : undefined, onBoard \? board\?\.id : undefined\)/)
-  assert.match(boardTab, /const chrome = useBoardChrome\(projectId, board\?\.id\)/)
+    /useBoardChrome\(onBoard \? projectId : undefined, onBoard \? board\?\.id : undefined, canAdminister\)/)
+  assert.match(boardTab, /const chrome = useBoardChrome\(projectId, board\?\.id, canModifyProject\)/)
   // Above the `projectId` guard, with every other hook.
   assert.ok(
     view.indexOf('const chrome = useBoardChrome(') < view.indexOf('if (!projectId) return null'),
@@ -114,11 +141,8 @@ test('archived work is the last column, and nothing can be dropped in it', () =>
   )
   assert.match(kanban, /droppable=\{false\}/)
   assert.match(kanban, /itemIds=\{\[\]\}/)
-  // It is not one of `columns`, so no drag can resolve to it: the drop model
-  // — `baseItems` and `findColumn` — is built from the real columns only,
-  // while `drawnColumns` decides nothing but what is painted.
-  assert.match(kanban, /for \(const column of columns\) map\[column\.id\]/)
-  assert.match(kanban, /return columns\.find\(\(column\) => map\[column\.id\]\?\.includes\(id\)\)\?\.id/)
+  // The pure drop-model tests cover the real-column-only container boundary.
+  assert.match(kanban, /kanbanDragContainers\(columns, byColumn\)/)
   assert.match(column, /useDroppable\(\{ disabled: !droppable, id: columnId \}\)/)
   assert.match(column, /data-kanban-dropzone=\{droppable \? columnId : undefined\}/)
 })

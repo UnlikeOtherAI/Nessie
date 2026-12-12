@@ -3,7 +3,7 @@ import { z } from 'zod'
 import type { MemberRosterPermissions, TeamMemberRecord } from './uoa-roster.js'
 
 /**
- * The people read model, `GET /api/people[?team=<id>]`: the organisation's
+ * The people read model, `GET /api/v1/identity/people[?team=<id>]`: the organisation's
  * roster with each person's teams and role, or one team's roster.
  *
  * Two sources answer it, and the page says which (`source`), because what a
@@ -56,16 +56,14 @@ export type LocalPerson = {
   userId: string
 }
 
-/**
- * What the local roster lets the caller do. Every local membership write is the
- * owner's (`requireOwner` on each route), so an administrator reads the same
- * roster with these off and the screen says who can.
- */
+/** Owners and admins manage people equally; only an owner may hand over ownership. */
 export type LocalRosterPermissions = {
+  manageSections?: boolean
   addMember: boolean
   addToTeam: boolean
   changeActivation: boolean
   changeRole: boolean
+  transferOwnership: boolean
 }
 
 /** The team a team-scoped roster is, named so the screen never guesses. */

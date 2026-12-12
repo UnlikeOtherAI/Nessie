@@ -1,0 +1,402 @@
+/* The area pages' step diagrams and bar charts that are not flows: the
+   development steps, who holds the tickets, the two local AI routes, which
+   websites each browser reaches, what an agent reaches and a salesperson's
+   day. The shared parts and colours are in visuals.css. */
+
+/* ---------------------------------------------- the development steps --- */
+
+.n-av-steps ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.n-av-steps-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+}
+
+/* The line from one step's mark to the next. */
+.n-av-steps-item:not(:last-child)::after {
+  position: absolute;
+  top: 19px;
+  inset-inline: 48px -10px;
+  height: 2px;
+  background: var(--n-line);
+  content: '';
+}
+
+.n-av-steps-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.n-av-by-cto .n-av-steps-mark {
+  background: var(--n-av-agent);
+  color: #fff;
+}
+
+.n-av-by-you .n-av-steps-mark {
+  border: 1px solid #e8dcc8;
+  background: var(--n-av-person-soft);
+  color: var(--n-av-person);
+}
+
+.n-av-by-you .n-av-chip {
+  background: var(--n-av-person-soft);
+  color: var(--n-av-person);
+}
+
+.n-av-steps .n-av-heading {
+  font-size: 15px;
+}
+
+/* ------------------------------------------ who holds the tickets ------ */
+
+.n-av-hrows {
+  display: grid;
+  gap: 10px;
+}
+
+.n-av-hrow {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+
+.n-av-hrow-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.n-av-hrow-bar {
+  display: flex;
+  width: var(--n-av-share);
+  gap: 2px;
+}
+
+.n-av-hrow-bar i {
+  display: block;
+  flex-basis: 0;
+  min-width: 18px;
+  padding: 4px 0;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 700;
+  text-align: center;
+}
+
+.n-av-people {
+  background: var(--n-av-person);
+}
+
+.n-av-agents {
+  background: var(--n-av-agent);
+}
+
+.n-av-keys .n-av-people,
+.n-av-keys .n-av-agents {
+  border-radius: 3px;
+}
+
+/* ------------------------------------------------- the local AI routes - */
+
+.n-av-routes {
+  display: grid;
+  gap: 14px;
+}
+
+.n-av-route {
+  padding: 16px 18px;
+  border: 1px solid var(--n-line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.n-av-route-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.n-av-route-node {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: var(--n-foam);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.n-av-route-node svg {
+  color: var(--n-sea);
+}
+
+.n-av-route-outside {
+  border: 1px solid var(--n-line);
+  background: #fff;
+}
+
+/* Your computer or office network: what is inside the dashed line stays there. */
+.n-av-route-network {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px 10px;
+  border: 2px dashed #9cc2fb;
+  border-radius: 12px;
+}
+
+.n-av-route-network-name {
+  color: var(--n-sea);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.n-av-route-network-nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.n-av .n-av-route-note {
+  margin-top: 10px;
+  color: var(--n-muted);
+  font-size: 13.5px;
+}
+
+.n-av-route-hosted .n-av-route-note::before {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background: var(--n-av-done);
+  content: '';
+  vertical-align: 1px;
+}
+
+.n-av-route-plan .n-av-route-note::before {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background: var(--n-av-back);
+  content: '';
+  vertical-align: 1px;
+}
+
+/* ----------------------------------------- which websites each reaches - */
+
+.n-av .n-av-checks {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--n-line);
+}
+
+.n-av-checks li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  font-size: 14px;
+}
+
+.n-av-yes svg {
+  color: var(--n-av-done);
+}
+
+.n-av-no {
+  color: var(--n-muted);
+}
+
+.n-av-no svg {
+  color: #b8bfca;
+}
+
+.n-av-reach-computer {
+  border-color: transparent;
+  background: var(--n-foam);
+}
+
+
+/* ------------------------------------------------ what an agent reaches - */
+
+.n-av-agent-reach {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.n-av-agent-reach figcaption {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+/* Level with the switches, which sit under their own heading. */
+.n-av-default {
+  margin-top: 30px;
+  border-color: transparent;
+  background: var(--n-foam);
+}
+
+
+.n-av-switches > .n-av-heading {
+  margin-bottom: 10px;
+  font-size: 13.5px;
+}
+
+.n-av-switches ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.n-av-switch {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--n-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.n-av-switch-words {
+  display: grid;
+  gap: 2px;
+  font-size: 13.5px;
+}
+
+/* A switch, drawn on: the agent's Access saves each one as it is pressed. */
+.n-av-toggle {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 999px;
+  background: var(--n-av-agent);
+}
+
+.n-av-toggle::after {
+  position: absolute;
+  top: 3px;
+  inset-inline-end: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  content: '';
+}
+
+/* --------------------------------------------- a salesperson's day ----- */
+
+.n-av-day-rows {
+  display: grid;
+  gap: 14px;
+}
+
+.n-av-day-row {
+  display: grid;
+  gap: 6px;
+}
+
+.n-av-day-row .n-av-heading {
+  font-size: 14px;
+}
+
+.n-av-day-bar {
+  display: flex;
+  gap: 2px;
+}
+
+.n-av-day-part {
+  display: grid;
+  flex: var(--n-av-hours) 1 0;
+  place-items: center;
+  min-width: 0;
+  height: 34px;
+  border-radius: 5px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.n-av-part-legwork {
+  background: #b6c0ce;
+  color: var(--n-ink);
+}
+
+.n-av-part-approve {
+  background: #8db5f7;
+  color: var(--n-ink);
+}
+
+.n-av-part-talk {
+  background: var(--n-av-done);
+}
+
+@media (max-width: 700px) {
+  .n-av-steps ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  /* On a phone the steps run down, each mark beside its words. */
+  .n-av-steps-item {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 2px 14px;
+    padding-bottom: 16px;
+  }
+
+  .n-av-steps-mark {
+    grid-row: span 3;
+    margin-bottom: 0;
+  }
+
+  .n-av-steps-item:not(:last-child)::after {
+    top: 44px;
+    bottom: 2px;
+    inset-inline: 19px auto;
+    width: 2px;
+    height: auto;
+  }
+
+  .n-av-agent-reach,
+  .n-av-switches ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .n-av-default {
+    margin-top: 0;
+  }
+
+  .n-av-hrow {
+    grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr);
+    gap: 10px;
+  }
+}

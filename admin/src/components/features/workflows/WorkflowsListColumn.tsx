@@ -35,6 +35,8 @@ const summarizeInstallations = (
 }
 
 type WorkflowsListColumnProps = {
+  /** Whether the visual designer can open here; the empty line points elsewhere when it cannot. */
+  designerAvailable: boolean
   failedRunsCount: number
   filteredTemplates: WorkflowTemplateRecord[]
   onImported: (template: WorkflowTemplateRecord) => void
@@ -53,6 +55,7 @@ type WorkflowsListColumnProps = {
  * header and its New workflow action, so this column is a section of it.
  */
 export const WorkflowsListColumn = ({
+  designerAvailable,
   failedRunsCount,
   filteredTemplates,
   onImported,
@@ -66,7 +69,18 @@ export const WorkflowsListColumn = ({
 }: WorkflowsListColumnProps) => {
   const { t } = useTranslation('workflows')
   return (
-    <ColumnBrowserColumn
+    <ColumnBrowserColumn footer={<PaginationFooter
+                  canNext={templatesList.canNext}
+                  canPrevious={templatesList.canPrevious}
+                  compact
+
+                  label={templatesList.label}
+                  onPageChange={templatesList.onPageChange}
+                  onPageSizeChange={templatesList.onPageSizeChange}
+                  page={templatesList.page}
+                  pageCount={templatesList.pageCount}
+                  pageSize={templatesList.pageSize}
+                />}
       key="workflows"
       title={t('workflowCount', { count: templatesList.total ?? sortedTemplatesCount })}
     >
@@ -109,7 +123,7 @@ export const WorkflowsListColumn = ({
           <QueryState
             emptyLabel={
               sortedTemplatesCount === 0
-                ? t('noWorkflows')
+                ? t(designerAvailable ? 'noWorkflows' : 'noWorkflowsSmallScreen')
                 : t('noSearchResults')
             }
             errorLabel={t('loadWorkflowsError')}
@@ -153,18 +167,7 @@ export const WorkflowsListColumn = ({
                     )
                   })}
                 </RowList>
-                <PaginationFooter
-                  canNext={templatesList.canNext}
-                  canPrevious={templatesList.canPrevious}
-                  className="mt-3"
-                  hideWhenSinglePage
-                  label={templatesList.label}
-                  onPageChange={templatesList.onPageChange}
-                  onPageSizeChange={templatesList.onPageSizeChange}
-                  page={templatesList.page}
-                  pageCount={templatesList.pageCount}
-                  pageSize={templatesList.pageSize}
-                />
+
               </>
             )}
           </QueryState>

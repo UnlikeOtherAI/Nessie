@@ -58,11 +58,15 @@ permissions:
   id-token: write
 
 env:
+  NESSIE_COMPUTER_SENTRY_DSN: ${{ secrets.NESSIE_COMPUTER_SENTRY_DSN }}
+  NESSIE_DESKTOP_SENTRY_DSN: ${{ secrets.NESSIE_DESKTOP_SENTRY_DSN }}
   # The WiX major this repository's authoring targets. Both its schema and its
   # CLI change between majors, so it is pinned rather than "whatever installs".
   # WiX 7 additionally requires accepting its OSMF EULA; changing that legal
   # commitment is an owner decision, not something a CI job may do implicitly.
   WIX_VERSION: "5.0.2"
+  # This workflow still distributes Desktop's pinned companion under its own release.
+  NESSIE_EXECUTOR_RELEASE_REPOSITORY: UnlikeOtherAI/Nessie
   NESSIE_ARTIFACT_SIGNING_ENDPOINT: ${{ vars.WINDOWS_ARTIFACT_SIGNING_ENDPOINT }}
   NESSIE_ARTIFACT_SIGNING_ACCOUNT: ${{ vars.WINDOWS_ARTIFACT_SIGNING_ACCOUNT }}
   NESSIE_ARTIFACT_SIGNING_PROFILE: ${{ vars.WINDOWS_ARTIFACT_SIGNING_PROFILE }}
@@ -82,6 +86,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           ref: ${{ inputs.source_ref || github.sha }}
 
       - name: Toolchain
@@ -114,6 +119,7 @@ jobs:
       - name: Upload the guest kernel
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 2
           name: guest-kernel-${{ github.sha }}
           path: ${{ runner.temp }}/kernel/
           if-no-files-found: error
@@ -136,6 +142,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           ref: ${{ inputs.source_ref || github.sha }}
           # lint:migrations compares the delivery ref against main, and build
           # numbers count main's history, so the build needs the full
@@ -150,7 +157,7 @@ jobs:
         with:
           # The packaged executor runtime is a copy of the build host's Node, so
           # the host must run the version the bundle targets.
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - name: Setup Rust
@@ -183,6 +190,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       # The bundle is a release artifact, so do not bypass the repository's
       # lint gate when invoking Tauri directly below.
@@ -357,13 +365,20 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Setup Artifact Signing .NET runtime
+        if: steps.signing.outputs.signed == 'true'
+        timeout-minutes: 5
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
       - name: Install Artifact Signing client tools
         if: steps.signing.outputs.signed == 'true'
+        timeout-minutes: 5
         shell: pwsh
         run: |
-          winget install --exact --id Microsoft.Azure.ArtifactSigningClientTools `
-            --silent --disable-interactivity `
-            --accept-package-agreements --accept-source-agreements
+          & scripts/prepare-windows-signing.ps1 `
+            -DestinationDirectory (Join-Path $env:RUNNER_TEMP 'nessie-artifact-signing-client')
 
       - name: Build the desktop bundles
         shell: pwsh
@@ -463,11 +478,24 @@ jobs:
         if: steps.signing.outputs.signed == 'true'
         shell: pwsh
         run: |
-          Get-ChildItem dist -Filter 'NessieExecutor_*_x64.msi' | ForEach-Object {
+          Get-ChildItem executor/dist -Filter 'NessieExecutor_*_x64.msi' | ForEach-Object {
             $command = $env:WINDOWS_SIGN_COMMAND -replace '%1', "`"$($_.FullName)`""
             Invoke-Expression $command
             if ($LASTEXITCODE -ne 0) { throw "signing $($_.Name) failed" }
           }
+
+      - name: Upload native debug symbols
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}
+        run: |
+          if (-not $env:SENTRY_AUTH_TOKEN) {
+            Write-Output 'Native symbol upload is not configured.'
+            exit 0
+          }
+          pnpm exec sentry-cli debug-files upload --org unlikeotherai --project nessie-desktop desktop/src-tauri/target/release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm exec sentry-cli debug-files upload --org unlikeotherai --project nessie-computer executor/service-windows/target/release executor/tray-windows/src-tauri/target/release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Collect artifacts
         shell: pwsh
@@ -478,7 +506,7 @@ jobs:
           if ('${{ inputs.enable_direct_updater }}' -eq 'true') {
             Copy-Item desktop/src-tauri/target/release/bundle/nsis/*.exe.sig artifacts/
           }
-          Copy-Item dist/NessieExecutor_*.msi artifacts/
+          Copy-Item executor/dist/NessieExecutor_*.msi artifacts/
           # The three binaries the MSI carries, as built and signed. They travel
           # beside the installers so the signature gate below covers every
           # executable a person can right-click, not only the installers.
@@ -585,6 +613,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 2
           name: desktop-windows-${{ github.sha }}
           path: artifacts/
           if-no-files-found: error
@@ -632,6 +661,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           ref: ${{ inputs.source_ref || github.sha }}
 
       - name: Hyper-V is present and usable by this runner
@@ -655,7 +685,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - name: Setup Go
@@ -668,6 +698,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Build shared packages
         run: pnpm exec turbo run build --filter=@nessie/executor...

@@ -1,6 +1,14 @@
 # Executor package distribution
 
-The public installation home is [Install an executor](https://nessie.works/docs/executor-setup),
+Standalone source and candidate builds now live in
+[`UnlikeOtherAI/nessie-computer`](https://github.com/UnlikeOtherAI/nessie-computer).
+Nessie's `executor/` directory is a pinned submodule. Initialize it before a
+build; make standalone changes and release candidates in the public repository.
+The instructions below describe existing package formats; the extraction and
+automatic-update rollout remains in progress under
+[the migration plan](plans/2026-11-05-executor-public-repository.md).
+
+The public installation home is [Install Nessie Computer](https://nessie.works/docs/executor-setup),
 linked from the website's documentation navigation and executor guide.
 The [README](../README.md) links there and to the
 [repository installation guide](running-the-apps/executor-cli.md).
@@ -8,20 +16,36 @@ Those pages use the final package names and commands.
 
 ## Package contract
 
-| Package | Delivery | Runtime |
-| --- | --- | --- |
-| `nessie-executor` CLI | `UnlikeOtherAI/homebrew-tap`, formula `nessie-executor` | macOS 15+, Apple Silicon |
-| Nessie desktop app | Same tap, cask `nessie` | macOS 15+, Apple Silicon |
-| Nessie executor app | Same tap, cask `nessie-executor-app` | macOS 15+, Apple Silicon |
-| `nessie-executor` CLI | Signed APT and RPM repositories at `packages.nessie.works` | Linux x86_64 with systemd |
-| Nessie Windows executor | WinGet `UnlikeOtherAI.NessieExecutor` | Signed x64 WiX MSI |
+The public installation instructions use downloadable packages from
+[`nessie-computer` Releases](https://github.com/UnlikeOtherAI/nessie-computer/releases).
+Mac DMGs install the menu bar app and, after helper approval, the
+`nessie-computer` command. Windows MSIs install the tray app and command.
+Linux DEB/RPM packages include that command and systemd user services.
+`nessie-executor` remains an installed compatibility alias and package identifier.
 
-Linux targets Debian 12+, Ubuntu 22.04+, Fedora, Rocky Linux 9+ and AlmaLinux
-9+. The official Node 22 runtime has a glibc 2.28 baseline; the release
+Homebrew, WinGet and `packages.nessie.works` are publication mechanisms described
+below, not currently provisioned installation channels. Do not advertise their
+commands until the published manifests and actual installs have been verified.
+
+Linux targets Debian 12+, Ubuntu 22.04+ and Fedora. Rocky Linux 9 and AlmaLinux
+9 lack the required `webkit2gtk4.1` dependency for local Settings and are not
+supported RPM targets. The official Node 22 runtime has a glibc 2.28 baseline; the release
 workflow builds the Rust helper with musl and Go guest tools with CGO disabled.
 The package declares glibc 2.31 or later. No Linux Homebrew formula is offered:
 the executor's Linux trust boundary requires administrator-owned files under
 `/usr/lib`. Both native packages install the identical payload there.
+
+Linux payloads use `/usr/lib/nessie-executor/releases/<manifest-sha256>` with
+readonly release contents. The public CLI selects that exact release's native
+launcher, which executes its verified Node file descriptor and bundled entry.
+`current` is a convenience symlink, not execution authority. Post-install invokes
+only that trusted native helper to establish the persistent root-owned
+`/var/lib/nessie-executor/custody-admission.lock` inode. This lock and public root
+runtime journals are durable state outside package contents: upgrades verify the
+existing inode and uninstall never removes it. Existing runtimes retain their
+creation release; an unavailable or old release requires a supported restart.
+The [managed custody contract](executor-protocol/managed-runtime-custody.md)
+states the native process inventory and elevated-runtime limits.
 
 Package-manager manifests reference immutable release assets and their exact
 SHA-256 digests. Never point a Homebrew formula, cask or WinGet manifest at
@@ -29,14 +53,17 @@ SHA-256 digests. Never point a Homebrew formula, cask or WinGet manifest at
 
 ## Build candidates without publishing
 
-**Build Executor CLI** (`.github/workflows/executor-cli.yml`) is manually
+**Build Executor CLI** (`UnlikeOtherAI/nessie-computer` → `.github/workflows/executor-cli.yml`) is manually
 dispatched with a stable three-part version. Its default builds Linux with a
-temporary verification key. `macos=true` includes the signed Mac CLI;
+temporary verification key. `macos=true` builds signed CLI archives for Apple
+silicon on macOS 15+ and Intel on macOS 12+. Each Mac job installs its own
+archive before the workflow assembles the Homebrew formula. The Intel job builds
+Node from pinned source and checks both native executables' deployment targets.
 `release_signing=true` selects the production Linux repository key.
 The workflow has read-only repository permission and uploads artifacts only.
 
 ```sh
-gh workflow run executor-cli.yml --ref main -f version=1.0.0
+gh workflow run executor-cli.yml --repo UnlikeOtherAI/nessie-computer --ref main -f version=1.0.0
 ```
 
 It produces DEB, RPM, a repository archive and candidate provenance. The Mac
@@ -49,16 +76,18 @@ configuration. Checkout's temporary home does not carry that setting into shell
 steps; without it, Go's VCS stamping and candidate provenance cannot read the
 source revision. Keep this check before builds and preserve VCS stamping.
 
-For a native Linux build, use Node 22, pnpm, Go 1.24+, Rust with the
+The following standalone commands run in a public executor checkout. For a
+native Linux build, use Node 22, pnpm, Go 1.24+, Rust with the
 `x86_64-unknown-linux-musl` target, musl-tools, GnuPG, apt-utils, rpm and
 createrepo-c. Install the checksum-pinned nFPM using
-`sh executor/packaging/linux/install-nfpm.sh /path/to/tools`.
-After dependency installation and Prisma generation, lint/typecheck/build
-`@nessie/executor...` through Turbo, then build the Rust helper with
-`cargo build --release --target x86_64-unknown-linux-musl --manifest-path executor/native/Cargo.toml`.
+`sh packaging/linux/install-nfpm.sh /path/to/tools`.
+After dependency installation, lint/typecheck/build through
+`pnpm exec turbo run lint typecheck build --root-turbo-json=scripts/turbo.public.json`,
+then build the Rust helper with
+`cargo build --release --target x86_64-unknown-linux-musl --manifest-path native/Cargo.toml`.
 Set `NESSIE_EXECUTOR_NATIVE_HELPER_PATH` to that binary and
 `NESSIE_EXECUTOR_VERSION` to the release version, then run
-`node executor/packaging/linux/build-packages.mjs`.
+`node packaging/linux/build-packages.mjs`. No private checkout or Prisma is needed.
 The legacy `build-deb.mjs` entry point still produces the existing desktop
 workflow's DEB path.
 
@@ -69,6 +98,15 @@ a GnuPG keyring holding that signing key. nFPM takes the private key through
 key, signs APT and RPM metadata, exports only the public key, then signs
 `SHA256SUMS`. Each build replaces its staging snapshot; do not append stale
 packages or metadata from another version.
+
+The local SIWC installed journey builds a separate, unsigned mock-provider RPM
+with `node test/fixtures/build-installed-personal-chatgpt.mjs` in the public checkout. It uses
+the same immutable Linux payload producer, with the fixture entry selected only
+at build time. It runs only in a dedicated `nessie-chatgpt-fixture-*` OS account;
+never publish it, sign it with production keys, or install it over another
+person's executor. A native GNU helper is acceptable for this Fedora verification
+candidate only and does not establish portable Linux release coverage. See
+[personal inference verification](testing/executor-personal-inference.md).
 
 ## One-time release configuration
 
@@ -101,8 +139,20 @@ Keep a recoverable offline backup of the signing key. Never commit it or copy
 it into a package artifact. Only production candidates may use it; verification
 runs generate and delete their own one-day key.
 
-The Apple jobs share `.github/actions/setup-apple-signing` and the existing
-`direct-download-release` configuration:
+The owner approved a new Linux publisher before general distribution on
+12 November 2026 after Maxis could no longer decrypt the old key's saved
+passphrase. Its fingerprint is `18C55D26575E8B13AB9C4D98818563E10A787D82`.
+Each development computer keeps an owner-only private export and persistent
+environment variables naming its keyring, private export and fingerprint.
+Recovery imports another machine's export; it does not depend on Windows
+DPAPI. The production workflow proves signing against the embedded public key
+before compiling. Follow the public
+[publisher and recovery guide](../executor/packaging/linux/keys/README.md).
+
+The Apple jobs use `.github/actions/setup-apple-signing` and a
+`direct-download-release` environment in their owning repository. The public
+repository needs its own main-only environment before receiving signing
+material; Nessie's environment configuration is not inherited:
 
 - Variables: `MACOS_DEVELOPER_ID_SIGNING_IDENTITY`,
   `MACOS_DEVELOPER_ID_TEAM_ID`, `APP_STORE_CONNECT_API_KEY_ID`,
@@ -128,9 +178,14 @@ Allow the protected Apple environment to build the selected trusted main
 revision for manually dispatched CLI candidates as well as the existing
 release tags. Do not broaden it to arbitrary branches.
 
-Windows reuses PR #737's Azure Artifact Signing OIDC path and publisher pin.
-No additional signing account, private key or browser login is needed.
-`desktop-windows.yml` signs the executor, verifies every executable and the
+Windows retains the existing UnlikeOtherAI Azure Artifact Signing account,
+certificate profile and publisher pin. Minis can sign a verified candidate
+using its existing Azure CLI identity; there is no exportable certificate key.
+Nessie's `desktop-windows.yml` continues to build the pinned public source as
+its companion release during the transition. Its existing OIDC boundary stays
+in Nessie; do not copy that federated credential to the public repository.
+Unattended public signing requires separately scoped repository federation.
+The companion workflow signs the executor, verifies every executable and the
 MSI, reads the MSI's real ProductVersion/ProductCode, generates the WinGet
 manifests and runs `winget validate` for stable release tags. Edge publication
 keeps its existing behavior and never submits a stable WinGet package.
@@ -152,28 +207,32 @@ updates as separate actions.
    an upgrade that preserves local state.
 3. Create the immutable `executor-v<version>` tag at that exact source commit.
    Push the tag, then run:
-   `NESSIE_EXECUTOR_VERSION=<version> node executor/packaging/cli/publish.mjs /path/to/candidates`.
+   `NESSIE_EXECUTOR_VERSION=<version> node packaging/cli/publish.mjs /path/to/candidates` in the public checkout.
    The publisher verifies each manifest's GitHub artifact attestation against
    the CLI build workflow on `main`, the exact source commit and GitHub-hosted
    runners. Only production builds attest their manifests; changing a local
    signing label or payload invalidates this proof. It also checks unchanged
-   payload hashes, the matching tag, and successful main CI plus Desktop CI.
-   It sets `--latest=false` so it cannot replace the desktop updater's latest release.
+   payload hashes, the matching tag, and successful main CI in the public repository.
+   It sets `--latest=false`; publishing metadata never enables an automatic update channel.
 4. Deploy the signed repository snapshot. Commit the generated formula to the
    tap through a PR; run `brew audit --strict`, install it and run `brew test`.
    Merge after verification.
 
-For apps, the existing `v*` release workflow builds signed/notarized Mac
+For companion apps, Nessie's existing `v*` release workflow builds signed/notarized Mac
 installers and signed Windows installers. It attaches
 `package-manager-manifests.tar.gz` with `Casks/` and `winget/`.
 The generators run on the native OS and reject incorrect publishers,
 missing notarization, unsigned installers and moving release tags.
-They also work locally:
+They also work locally from the public executor checkout. Executor artifacts
+default to immutable releases in the public repository; Desktop artifacts
+remain in Nessie. Transitional companion workflows explicitly set
+`NESSIE_EXECUTOR_RELEASE_REPOSITORY=UnlikeOtherAI/Nessie` when the executor
+artifact is still published with Nessie:
 
 ```sh
-node executor/packaging/cli/generate-app-manifests.mjs desktop v1.0.0 /path/to/Nessie-macOS-Apple-Silicon.dmg
-node executor/packaging/cli/generate-app-manifests.mjs executor v1.0.0 /path/to/Nessie-Executor-macOS-Apple-Silicon.dmg
-node executor/packaging/cli/generate-app-manifests.mjs winget v1.0.0 /path/to/Nessie-Executor-Windows.msi
+node packaging/cli/generate-app-manifests.mjs desktop v1.0.0 /path/to/Nessie-macOS-Apple-Silicon.dmg
+node packaging/cli/generate-app-manifests.mjs executor executor-v1.0.0 /path/to/Nessie-Executor-macOS-Apple-Silicon.dmg
+node packaging/cli/generate-app-manifests.mjs winget executor-v1.0.0 /path/to/Nessie-Executor-Windows.msi
 ```
 
 For the local Windows command, set `WINDOWS_SIGNER_EKU` and
@@ -187,3 +246,13 @@ directory through a PR to `microsoft/winget-pkgs`; Microsoft validates and
 reviews that submission. Run `winget validate --manifest <directory>` and test
 installation/upgrade/uninstall before submitting. No manifest is submitted
 automatically, and all pairing state survives ordinary uninstall.
+
+## Permanent public download links
+
+For the website and README, each stable GitHub release also carries identical-byte
+`Nessie-Computer-macOS-Apple-Silicon.dmg` and `Nessie-Computer-Windows-x64.msi` assets
+and matching `.sha256` files. Mark a verified, non-prerelease version as latest
+only after uploading and checking those aliases. Human download links use
+`https://github.com/UnlikeOtherAI/nessie-computer/releases/latest/download/<name>`.
+GitHub redirects to a versioned release. Updaters and package-manager manifests
+keep immutable versioned URLs and hashes. Never replace an existing release asset.

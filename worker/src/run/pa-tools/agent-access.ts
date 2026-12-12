@@ -1,14 +1,17 @@
+import { agentRealtimeScopes, channelInTeamWhere, projectInTeamWhere } from '@nessie/db'
 import {
   fingerprintMcpToolDescriptor,
   isCurrentAllowedMcpToolGrant,
   listInstancesVisibleToUser,
+  mcpRoleFromRoles,
+  resolveMcpUserAccess,
   mcpToolDescriptorAnnotationsFromMetadata,
   setAgentExplicitToolAccess,
   setAgentExplicitToolAccessEntries,
   setDeepWaterAgentAccess,
 } from '@nessie/mcp-manage'
 import { agentHoldsExplicitBuiltin, CAPABILITY_GRANT_DEFINITIONS } from '@nessie/runtime'
-import { AGENT_TOOL_POLICY_BATCH_LIMIT, parseAgentId, parseOrganizationId } from '@nessie/schemas'
+import { AGENT_TOOL_POLICY_BATCH_LIMIT, parseAgentId } from '@nessie/schemas'
 import {
   AgentToolPolicyError,
   listAgentToolPolicyTargets,
@@ -20,7 +23,8 @@ import { describeDeepCrmAccess, isDeepCrmCatalogEntry } from './agent-access-dee
 
 import { emitWorkerAuditEvent } from '../execute/policy.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { requireOwnerMember, resolveActingMember } from './access.js'
+import { requireOrganizationAdminMember, resolveActingMember, resolveLiveActingMember,
+  type ActingMember } from './access.js'
 
 /**
  * One registry id, or several at once — "give it the whole Records group" is
@@ -48,12 +52,36 @@ const AgentDeepWaterAccessSetInputSchema = z.object({
 
 const visibleMcpInstanceIds = async (
   context: BuiltinToolRuntimeContext,
-  member: Awaited<ReturnType<typeof resolveActingMember>>,
+  member: ActingMember,
 ): Promise<Set<string>> => {
+  const organization = await context.prisma.organization.findUnique({
+    where: { id: member.organizationId }, select: { externalOrgId: true },
+  })
+  if (!organization) return new Set()
+  // Bound membership was admitted live; only genuine local mode reads local team membership.
+  if (organization.externalOrgId === null && !await context.prisma.teamMember.findFirst({
+    where: { teamId: member.teamId, userId: member.userId,
+      team: { project: { organizationId: member.organizationId } } }, select: { teamId: true },
+  })) return new Set()
+  const [access, projects, channels] = await Promise.all([
+    resolveMcpUserAccess(context.prisma, member.organizationId, member.userId,
+      member.teamId, mcpRoleFromRoles([member.role]), member.actorContext),
+    context.prisma.projectMember.findMany({ where: { userId: member.userId,
+      project: { organizationId: member.organizationId, ...projectInTeamWhere(member.teamId) } },
+    select: { projectId: true } }),
+    context.prisma.channelMember.findMany({ where: { userId: member.userId,
+      channel: { organizationId: member.organizationId, ...channelInTeamWhere(member.teamId) } },
+    select: { channelId: true } }),
+  ])
+  // Managing a selected team's connectors does not grant another person's private connection.
+  const projectIds = new Set(projects.map(project => project.projectId))
+  const channelIds = new Set(channels.map(channel => channel.channelId))
   const instances = await listInstancesVisibleToUser(
     context.prisma,
     member.organizationId,
     member.userId,
+    { ...access, projectIds: access.projectIds.filter(id => projectIds.has(id)),
+      channelIds: access.channelIds.filter(id => channelIds.has(id)) },
   )
   return new Set(instances.map((instance) => instance.id))
 }
@@ -67,6 +95,7 @@ const readToolPolicyTarget = async (
     context.prisma,
     member.organizationId,
     member.userId,
+    member.teamId,
   )).find((candidate) => candidate.id === agentId)
   if (!target) {
     throw new Error('Agent not found, or you cannot inspect its protected access.')
@@ -80,13 +109,7 @@ const publishAgentUpdated = async (
 ): Promise<void> => {
   const parsedAgentId = parseAgentId(agentId)
   await context.realtimeTransport.publishWs(
-    [
-      {
-        kind: 'organization',
-        organizationId: parseOrganizationId(context.channel.organizationId),
-      },
-      { kind: 'agent', agentId: parsedAgentId },
-    ],
+    await agentRealtimeScopes(context.prisma, { agentId, organizationId: context.channel.organizationId }),
     { event: 'agent.updated', data: { agentId: parsedAgentId } },
   )
 }
@@ -96,8 +119,8 @@ export const runAgentToolAccessSetTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = AgentToolAccessSetInputSchema.parse(input)
-  const member = await resolveActingMember(context)
-  requireOwnerMember(member, 'change protected agent tool access')
+  const member = await resolveLiveActingMember(context)
+  requireOrganizationAdminMember(member, 'change protected agent tool access')
   const ids = args.toolRegistryEntryIds ?? (args.toolRegistryEntryId ? [args.toolRegistryEntryId] : [])
 
   const requested = await context.prisma.toolRegistryEntry.findMany({
@@ -123,6 +146,7 @@ export const runAgentToolAccessSetTool = async (
   const writer = {
     agentId: args.agentId,
     actorUserId: member.userId,
+    actorTeamId: member.teamId,
     enabled: args.enabled,
     organizationId: member.organizationId,
   }
@@ -195,8 +219,8 @@ export const runAgentToolAccessInspectTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const { agentId } = z.object({ agentId: z.string().uuid() }).parse(input)
-  const member = await resolveActingMember(context)
-  requireOwnerMember(member, 'inspect protected agent tool access')
+  const member = await resolveLiveActingMember(context)
+  requireOrganizationAdminMember(member, 'inspect protected agent tool access')
   const agent = await readToolPolicyTarget(context, member, agentId)
 
   const candidates = await context.prisma.toolRegistryEntry.findMany({
@@ -308,7 +332,7 @@ export const runAgentDeepWaterAccessSetTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = AgentDeepWaterAccessSetInputSchema.parse(input)
   const member = await resolveActingMember(context)
-  requireOwnerMember(member, 'change DeepWater agent access')
+  requireOrganizationAdminMember(member, 'change DeepWater agent access')
   const target = await readToolPolicyTarget(context, member, args.agentId)
   const team = await context.prisma.team.findFirst({
     where: {

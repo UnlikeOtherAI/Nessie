@@ -84,7 +84,6 @@ type ProjectNavigationTilesInput = {
   canManageMembers: boolean
   /** When the project's knowledge was last written to, already formatted ("2h"). */
   documentsUpdatedAge: string | null
-  isScrum: boolean
   memberCount: number
   /** Everything still open on the project's boards. */
   openWorkCount: number
@@ -139,7 +138,7 @@ export const projectNavigationTiles = (
   // No counts passed to `projectSections`: it bakes an assigned-work total into
   // its label for the sidebar, and a tile carries its own, so `Boards (3)`
   // beside `12 open` would read as two different numbers for one thing.
-  const sections = projectSections({ isScrum: input.isScrum, projectId: input.projectId })
+  const sections = projectSections({ projectId: input.projectId })
     .filter((section) => section.id !== 'overview')
     .map((section): ProjectNavigationTile => {
       const id = section.id as ProjectTileSectionId

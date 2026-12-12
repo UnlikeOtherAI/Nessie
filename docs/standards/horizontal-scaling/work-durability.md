@@ -63,6 +63,55 @@ instances mint N different idempotency keys and N reconcile jobs.
   registry walk takes the worker's (`worker/src/index.ts`) — rather than
   opening another pool on the same URL.
 
+### A queue consumer claims because it was told, never on a clock
+
+**The claim loop does not poll.** Every write that makes a job claimable
+announces its topic on `nessie_queue` in the same statement or transaction, so
+the announcement is delivered at commit and never before the row can be read:
+`enqueueQueueJob` and `enqueueRunExecution` (`RETURNING pg_notify(...)`), a
+`nack` back to `pending` (the provider's own statement), and `notifyQueueTopic`
+(`@nessie/db`) for the writers that create or re-pend a row through Prisma. A
+`PgQueueProvider` subscription (`packages/runtime/src/queue-subscription.ts`)
+claims at start, on an announcement of its topic, on a reconnect of the
+process's one `LISTEN` connection (`pg-listener.ts`, `onReconnect`), when the
+topic's earliest delayed job falls due (a timer armed from the database clock,
+so a worker whose clock runs ahead never spins), and after every claim that
+found a job, so a burst drains without waiting. A claim that finds nothing
+leaves it idle. The one-second empty-claim sleep this replaced was the floor
+under every message's latency, twice (`orchestrate.decide`, then
+`run.execute`).
+
+The real PostgreSQL notification regression waits for both a live LISTEN and
+an observed empty startup claim before inserting an unannounced row. LISTEN
+readiness alone cannot establish an idle consumer: startup and reconnect drains
+are asynchronous and may legitimately claim work inserted while they run. The
+observation wraps the real pool query, retaining actual SQL and notifications,
+without a readiness-only production API or a timing sleep. Its no-early-claim,
+notification latency and explicit reconciliation bounds remain strict. Run the
+focused notification, wake, concurrent claim, drain and settle checks through
+`DATABASE_URL=… pnpm exec turbo run test:queue-notify --filter=@nessie/runtime --concurrency=1`.
+
+**What a lost announcement leaves behind is found by a sweep, not by the
+pace.** Announcements are lost only while the `LISTEN` connection is down, and
+its reconnect already claims; the connection probes itself every 30 s so a
+silently dead socket is noticed. `PgQueueProvider.reconcile()` — run by every
+worker every 60 s (`startQueueReconcileSweep`, `worker/src/lifecycle.ts`, beside
+the dead-letter sweep) — wakes each subscribed topic holding a due `pending` job
+or a `processing` job past its lock with attempts left. The second case is a
+holder that died without a drain: its job is re-claimed at most a minute after
+its five-minute lock expires, where the old loop took a second. It reads, and
+wakes only this process's own subscriptions, so it needs no claim of its own.
+**A new writer that makes a job claimable without announcing it waits for this
+sweep** — a minute, not a second — so it calls `notifyQueueTopic` on the
+client that wrote the row.
+
+**A subscription holds up to `concurrency` jobs.** Each held job keeps its own
+lock renewal, drain signal and single settle, and the loop claims only while a
+slot is free; a slot freeing after a full claim claims again at once.
+`run.execute` and `orchestrate.decide` run `NESSIE_WORKER_RUN_CONCURRENCY`
+(default 4) per worker process — one worker used to execute one agent run at a
+time for the whole deployment. Every other topic keeps one.
+
 ## 3. Every enqueue carries an idempotency key
 
 **Or the handler's writes are idempotent through a unique constraint, and the
@@ -101,7 +150,7 @@ bound to no channel are still the 409s they were; the DeepSignal receiver
 resolves the payload's enabled team, one indexed lookup, and answers
 `accepted: false` when it names none — and only the fan-out is queued. What the
 caller loses is what the ack cannot honestly carry: an id for a row that does not
-exist yet. `POST /api/v1/workflows/triggers/webhook` returns the `dedupeKey` its delivery will
+exist yet. `POST /api/triggers/webhook` returns the `dedupeKey` its delivery will
 be keyed by instead of the delivery record and `runId` it used to return, and the
 insight receiver returns `insightId` and `existing` instead of a `delivered`
 count.
@@ -175,7 +224,17 @@ executing.
 **Corollary, as built.** `runs.executor_token` is set by
 `claimRunForExecution` in a conditional `UPDATE` (pending, or a stale
 heartbeat) and carried on every terminal write, so a stale executor's write
-matches no row. Beside it:
+matches no row. The claim is a true compare-and-set (`claimRunExecution` in
+`@nessie/db`, `run-claim.ts`): its CTE locks the run row `FOR UPDATE` and its
+conditions are on `runs.*`, so a claim that waited on the row lock decides on
+the row the other writer committed. The statement it replaced decided on a
+pre-wait snapshot and re-claimed a run cancelled or claimed meanwhile. A
+claimable run whose Stop was already requested is refused with
+`cancel_requested` and ended without executing (`cancelRunAtClaim`), except for
+a task set, which admits it and settles its attempt as paused. The claim's
+predicates and the takeover window (`EXECUTOR_TAKEOVER_MS`) live in
+`@nessie/db`'s `run-recovery.ts` with the rest of the run-liveness state table
+([plan](../../plans/2026-10-12-run-liveness-and-ownership.md)). Beside it:
 
 - **The crash checkpoint** (`worker/src/run/execute/crash-checkpoint.ts`) is
   written at every loop-iteration boundary, immediately before each tool batch,
@@ -390,8 +449,16 @@ matches no row. Beside it:
   `runAgenticLoop`; when it fires, the in-flight inference or tool batch has
   `NESSIE_RUN_DRAIN_GRACE_MS` (default 5 s) to land, then the loop throws
   `RunDrainedError`. The run stays `running`, its token and heartbeat are
-  cleared so the next worker claims it on its next poll rather than waiting out
+  cleared so the next worker claims it at once — the nack announces the topic —
+  rather than waiting out
   the takeover window, and the job is nacked with reason `worker_drain`.
+- **What the stopped worker left is adopted, not a failure.** A call still in
+  flight when the old process exits keeps its invocation lease until it lapses;
+  the successor waits that out, then closes the call unknown with its full
+  reserved liability and resumes. An inference is asked again as a new request; a
+  tool is never dispatched again and answers the model that its outcome is
+  unknown. Only an unknown the live execution observed stops the run
+  ([run budgets](../tech-and-run-budgets.md)).
 - **An intentional retry hands the run claim back before it nacks the job.** A
   non-final `FatalToolExecutionError` keeps the run `running`, along with its
   crash checkpoint and tool-effect rows, but stops the heartbeat and clears the

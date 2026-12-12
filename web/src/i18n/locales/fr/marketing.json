@@ -1,0 +1,73 @@
+{
+  "intro": "Dans une petite entreprise, le marketing, c’est une personne et une liste qui ne raccourcit jamais : les publications de la semaine, la newsletter, les commentaires restés sans réponse, les nouveaux tarifs d’un concurrent. Presque tout cela se passe sur des sites qu’aucun outil ne relie. Les agents de Nessie ont des navigateurs : ils font le travail là où il se fait, connectés à vos comptes, et vous approuvez tout ce qui part.",
+  "socialDemo": {
+    "network": "Votre Instagram · compte professionnel",
+    "post": "Nouveau à la pression cette semaine : le porter d’automne.",
+    "person": "Luca Bianchi",
+    "comment": "Vous livrez à Milan ?",
+    "reply": "Oui. Les commandes passées avant jeudi arrivent pour le week-end.",
+    "chip": "Publié et répondu · vous avez approuvé la publication"
+  },
+  "browsers": {
+    "title": "Les agents travaillent dans vos comptes, via un navigateur",
+    "text": "Facebook, Instagram et TikTok n’offrent à une petite entreprise aucune connexion qu’un agent puisse utiliser. Un navigateur n’en demande aucune. Une personne connecte une fois le compte de l’entreprise au navigateur de l’équipe, puis un agent qui y a accès travaille comme vous le feriez : il publie ce que vous avez approuvé, répond aux commentaires dans votre style et rend compte de ce qui s’est passé. Le mot de passe va directement dans la page ; l’agent ne le voit jamais. Vous pouvez suivre le navigateur pendant que l’agent travaille et en prendre les commandes à tout moment.",
+    "link": "Comment cela fonctionne, et ce que cela permet d’atteindre d’autre : <browsers>des agents avec navigateur</browsers>."
+  },
+  "jobs": {
+    "title": "Ce que fait un agent marketing en une semaine",
+    "items": [
+      "<strong>Publications.</strong> Il rédige les publications de la semaine à partir de ce que vous avez lancé, vous les montre dans le canal et publie celles que vous approuvez.",
+      "<strong>Commentaires.</strong> Il lit les commentaires sur vos pages et répond à ceux qu’il peut ; les autres, il vous les soumet.",
+      "<strong>Recherche.</strong> Il fait des recherches sur le web, lit les sites et les tarifs des concurrents dans son navigateur et consigne ce qui a changé dans un document.",
+      "<strong>Le rapport du lundi.</strong> Au rythme que vous avez fixé, il lit votre compte Google Analytics connecté et indique au canal quels chiffres ont bougé."
+    ],
+    "after": "Nessie ne génère pas d’images pour les publications. L’agent utilise les photos et les visuels que vous conservez dans Documents."
+  },
+  "newsletters": {
+    "title": "Des newsletters depuis votre propre boîte mail",
+    "text": "Composez une newsletter avec des blocs : un titre, du texte, une image, un bouton. Envoyez un test à votre propre boîte, puis envoyez ou programmez-la vers une liste de contacts depuis l’adresse de votre équipe. Le rapport montre qui l’a ouverte, qui a cliqué, qui s’est désabonné ou dont l’adresse a rebondi, par rapport à votre moyenne. Un agent peut relancer les personnes qui ont cliqué, et une personne approuve ce qu’il envoie. Les nouveaux abonnés s’inscrivent par un formulaire qu’ils confirment par e-mail.",
+    "guide": "Toutes les étapes : <guide>Newsletters et formulaires</guide>."
+  },
+  "outreach": {
+    "title": "Un court message à beaucoup de monde",
+    "text": "Par exemple : « Le magasin est fermé lundi ; la nouvelle carte commence vendredi. » Un lot de prospection envoie un court message de ce genre, par SMS ou par e-mail, à une liste, traduit pour chacun dans la langue de sa fiche de contact, et vous relisez un échantillon dans chaque langue avant l’envoi. Seules les personnes qui ont accepté de recevoir des messages marketing en reçoivent un. Quand un agent écrit à chaque personne séparément, chaque message attend dans la Boîte d’envoi, avec les raisons de l’agent, jusqu’à ce qu’une personne l’envoie.",
+    "guide": "Toutes les étapes : <guide>Prospection et Boîte d’envoi</guide>."
+  },
+  "lists": {
+    "title": "Une seule liste de contacts",
+    "text": "Importez vos contacts depuis un spreadsheet, un texte collé, une audience Mailchimp ou vos relations LinkedIn. Toute personne qui vous écrit est ajoutée elle aussi. Les listes, les consentements et chaque conversation se trouvent sur une seule fiche du <crm>CRM</crm>, partagée avec les ventes et l’assistance."
+  },
+  "control": {
+    "title": "Rien ne part sans avoir été lu",
+    "items": [
+      "Une personne approuve chaque publication, newsletter et lot de prospection avant son envoi.",
+      "Avant que le navigateur d’un agent n’ouvre un site que personne ne lui a demandé de consulter, l’agent demande.",
+      "Chaque publication et chaque message figurent dans le canal ou sur la fiche du contact, lisibles par toute l’équipe."
+    ]
+  },
+  "start": {
+    "title": "Commencez avec un seul compte",
+    "text": "Connectez un compte de réseau social au navigateur de l’équipe, donnez à un agent l’accès au navigateur et demandez-lui les publications de la semaine prochaine. Voyez comment une <brewery>brasserie</brewery>, un <restaurant>restaurant</restaurant> ou un <shop>commerce</shop> l’utilise, ou comment les <sales>ventes</sales> s’appuient sur les mêmes contacts.",
+    "cta": "Demander une invitation"
+  },
+  "week": {
+    "title": "Un agent marketing, une semaine type",
+    "posts": "Publications",
+    "drafted": "Rédigées par l’agent",
+    "approved": "Approuvées par vous",
+    "published": "Publiées",
+    "comments": "Commentaires, jour par jour",
+    "answered": "Traités par l’agent",
+    "brought": "Transmis à vous",
+    "days": [
+      "Lun",
+      "Mar",
+      "Mer",
+      "Jeu",
+      "Ven",
+      "Sam",
+      "Dim"
+    ],
+    "note": "Un exemple, pas une mesure."
+  }
+}

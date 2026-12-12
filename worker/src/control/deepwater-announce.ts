@@ -1,9 +1,11 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { consumeDeepWaterSource, type DeepWaterSourceDeps } from './deepwater-source-authority.js'
 import { publishMessageEnvelope, type DeepWaterBriefRun, type PgRealtimeTransport } from '@nessie/runtime'
 import {
   isDelegatedSystemDmChannelType,
   parseChannelId,
   parseOrganizationId,
+  parseTeamId,
   parseThreadId,
   parseUserId,
   type WsScope,
@@ -23,7 +25,7 @@ import {
 
 export type DeepWaterRealtime = Pick<PgRealtimeTransport, 'publishWs'>
 
-export type DeepWaterAnnounceDeps = {
+export type DeepWaterAnnounceDeps = DeepWaterSourceDeps & {
   prisma: PrismaClient
   realtime: DeepWaterRealtime
 }
@@ -53,6 +55,7 @@ type AnnouncedAlert = {
 }
 
 type AnnouncedRun = {
+  teamId: string
   organizationId: string
   runId: string
   requesterUserId: string | null
@@ -62,7 +65,7 @@ type AnnouncedRun = {
 
 export type DeepWaterRunAnnouncement = Pick<
   DeepWaterBriefRun,
-  'id' | 'organizationId' | 'requestedByUserId' | 'channelId' | 'cardMessageId' | 'originKind'
+  'id' | 'organizationId' | 'teamId' | 'requestedByUserId' | 'channelId' | 'cardMessageId' | 'originKind'
 >
 
 /** The collector a DeepWater transaction writes its announcements into. */
@@ -84,6 +87,7 @@ export class DeepWaterAnnouncements {
     const channelVisible = run.cardMessageId !== null || run.originKind === 'agent'
     this.runs.set(run.id, {
       organizationId: run.organizationId,
+      teamId: run.teamId,
       runId: run.id,
       requesterUserId: run.requestedByUserId,
       channelId: channelVisible ? run.channelId : null,
@@ -107,7 +111,8 @@ const roomScopes = async (prisma: PrismaClient, channelIds: string[]): Promise<M
   })
   return new Map(channels.map((channel) => [channel.id, [
     { kind: 'channel' as const, channelId: parseChannelId(channel.id) },
-    ...(channel.visibility === 'public' && !isDelegatedSystemDmChannelType(channel.systemChannelType)
+    ...(channel.visibility === 'public' && channel.systemChannelType !== 'client_channel'
+      && !isDelegatedSystemDmChannelType(channel.systemChannelType)
       ? [{ kind: 'organization' as const, organizationId: parseOrganizationId(channel.organizationId) }]
       : []),
   ]]))
@@ -172,6 +177,7 @@ const publishRun = async (realtime: DeepWaterRealtime, run: AnnouncedRun) => {
       kind: 'user',
       organizationId: parseOrganizationId(run.organizationId),
       userId: parseUserId(run.requesterUserId),
+      teamId: parseTeamId(run.teamId),
     }], { data, event: 'integration.run.updated' })
   }
   if (run.channelId) {
@@ -222,7 +228,10 @@ export const runDeepWaterTransaction = async <T>(
   work: (tx: Prisma.TransactionClient, announce: DeepWaterAnnouncements) => Promise<T>,
 ): Promise<T> => {
   const announce = new DeepWaterAnnouncements()
-  const result = await deps.prisma.$transaction((tx) => work(tx, announce))
+  const result = await deps.prisma.$transaction(async (tx) => {
+    if (deps.sourceAuthority) await consumeDeepWaterSource(tx, deps.sourceAuthority)
+    return work(tx, announce)
+  })
   await publishDeepWaterAnnouncements(deps, announce)
   return result
 }

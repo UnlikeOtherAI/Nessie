@@ -32,6 +32,8 @@ export type ExecutorAvailabilityInput = {
   localPolicyAllows: boolean
   logicalToolAllowed: boolean
   operationGrantState: ExecutorAgentOperationGrantState | null
+  /** The computer's owner paused this team on the computer (`Executor.ownerPausedAt`). */
+  ownerPaused: boolean
   scope: ScopeAvailability
 }
 
@@ -72,6 +74,9 @@ export const resolveExecutorAvailability = (
   input: ExecutorAvailabilityInput,
 ): ExecutorAvailabilityDecision => {
   if (input.executorStatus !== 'online') return unavailable('executor_offline')
+  // Connected, but its owner paused it there: the computer refuses new work
+  // itself, and Nessie routes nothing to it rather than sending work to refuse.
+  if (input.ownerPaused) return unavailable('owner_paused')
   if (!input.descriptorApproved) return unavailable('descriptor_unreviewed')
   if (!scopeAllows(input.scope)) return unavailable(scopeReason(input.scope))
   if (input.operationGrantState !== 'allowed') return unavailable('operation_ungranted')

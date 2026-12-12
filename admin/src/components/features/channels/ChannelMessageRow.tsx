@@ -1,4 +1,4 @@
-import { useEffect, useState, type Dispatch, type KeyboardEvent, type MouseEvent,
+import { useEffect, useRef, useState, type Dispatch, type KeyboardEvent, type MouseEvent,
   type PointerEvent, type ReactNode, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord, PersonalAssistantPresenceParticipant, ThreadMessageRecord } from '../../../lib/api-client'
@@ -7,6 +7,7 @@ import { readWatchStatusSummary } from '../../../facades/channels/watch-status'
 import { useReducedMotion } from '../../../navigation/reduced-motion'
 import { useAgentIdentityLookup } from '../../../providers/AgentIdentityProvider'
 import type { PresenceView } from '../../../providers/PresenceProvider'
+import type { AgentAvatarSource } from '../../shared/AgentAvatar'
 import type { AvatarSources } from '../../shared/UserAvatar'
 import { UserStatusEmoji } from '../../primitives/UserStatusEmoji'
 import { ChannelMessageBody } from './ChannelMessageBody'
@@ -16,8 +17,14 @@ import type { DisclosureDuration } from './RestrictedMessageCard'
 import { formatClock, getDisplayName } from './channel-feed'
 import { personalAssistantDisplayName } from './personal-assistant-presence'
 import { type ChannelAgentParticipant, type MessageUserIdentity } from './channel-participants'
+import { postedRunOf, type PostedRun } from './posted-run'
 import type { ThreadParticipant } from './thread-panel/thread-replies'
-import { isAgentCardResponseMessage, isResearchRunRefMessage } from '@nessie/schemas'
+import { preloadThoughtProcessDialog } from './useThoughtProcessDialog'
+import {
+  isAgentCardResponseMessage,
+  isResearchRunRefMessage,
+  readChannelWebhookMessageMetadata,
+} from '@nessie/schemas'
 
 const SpeechBubbleIcon = () => (
   <svg fill="none" height="13" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="13">
@@ -33,7 +40,15 @@ export const StatusBadge = ({ presence }: { presence: PresenceView | null }) => 
 }
 
 interface ChannelMessageRowProps {
+  /** A historical reader can inspect this message without acting on its resources. */
+  projectedReceipt?: boolean
+  readOnly?: boolean
+  authorIdentities?: ReadonlyMap<string, AgentAvatarSource>
   message: ThreadMessageRecord
+  /** Long text folds behind "Show all". */
+  folded?: boolean
+  /** The viewer's own message while a working agent will read it: when it will (`steering-reach.ts`). */
+  steeringNote?: string
   channelAdminOnlyPosting?: boolean
   agentMap: Map<string, AgentRecord>
   meDisplayName: string
@@ -62,6 +77,8 @@ interface ChannelMessageRowProps {
   onConfirmDelete: (messageId: string, requiresConfirmation?: boolean) => void
   onOpenThread?: (rootMessageId: string) => void
   onOpenAttachment?: (attachment: AttachmentRecord) => void
+  /** The thought process of the run that posted a message, where the feed owns that dialog. */
+  onOpenThoughtProcess?: (run: PostedRun) => void
   onSelectAgent?: (agent: ChannelAgentParticipant) => void
   onSelectUser?: (user: MessageUserIdentity) => void
   resolveReactorName: ResolveReactorName
@@ -74,19 +91,23 @@ interface ChannelMessageRowProps {
 // One feed row owns focus and author identity. Cards, attachments and reply
 // actions are message payload, so they live in ChannelMessageBody.
 export const ChannelMessageRow = ({
-  message, agentMap, meDisplayName, meUserId, meAvatar, token,
+  projectedReceipt = false,
+  readOnly = false,
+  authorIdentities,
+  message, folded, steeringNote, agentMap, meDisplayName, meUserId, meAvatar, token,
   channelAdminOnlyPosting,
   viewerCanConfigureAnnouncements,
   assistantFallbackName, personalAssistantPresence, isDedicatedAgentConversation,
   isExternalAgentConversation, renderContent, editingMessageId, editingContent,
   updatePending, onStartEdit, shareRestrictedMessage, onChangeEditingContent,
   onSubmitEdit, onCancelEdit, onAddReaction, onConfirmDelete, onOpenThread,
-  onOpenAttachment, onSelectAgent, onSelectUser, resolveReactorName,
+  onOpenAttachment, onOpenThoughtProcess, onSelectAgent, onSelectUser, resolveReactorName,
   resolveThreadParticipant, getPresence, activeActionMessageId,
   setActiveActionMessageId,
 }: ChannelMessageRowProps) => {
   const { t } = useTranslation('channels')
   const reducedMotion = useReducedMotion()
+  const touchPress = useRef(false)
   const touchActionsOpen = activeActionMessageId === message.id
   const [actionsFading, setActionsFading] = useState(false)
   const [actionInteraction, setActionInteraction] = useState(0)
@@ -116,9 +137,14 @@ export const ChannelMessageRow = ({
   }
 
   const watchStatus = readWatchStatusSummary(message.metadata)
+  // A tool posting through one of the room's webhooks: named, and badged so a
+  // webhook called after a person never reads as that person.
+  const webhookSender = !message.userId && !message.agentId
+    ? readChannelWebhookMessageMetadata(message.metadata) : null
   const lookupAgentIdentity = useAgentIdentityLookup()
   const authoringAgent = message.role === 'assistant'
-    ? agentMap.get(message.agentId ?? '') ?? lookupAgentIdentity(message.agentId)
+    ? authorIdentities?.get(message.agentId ?? '')
+      ?? agentMap.get(message.agentId ?? '') ?? lookupAgentIdentity(message.agentId)
     : null
   const assistantPresenceName = personalAssistantPresence
     ? personalAssistantDisplayName(personalAssistantPresence, meUserId, t('child.personalAssistantName'))
@@ -130,7 +156,16 @@ export const ChannelMessageRow = ({
     assistantFallbackName,
     assistantPresenceName,
   )
-  const canManageOwnMessage = message.role === 'user' && message.userId === meUserId
+  // The run's thought process stays reachable from what it posted once the
+  // run has ended: the person's rows in it say who directed the agent.
+  const postedRun = onOpenThoughtProcess ? postedRunOf(message, readOnly) : null
+  const thoughtProcess = postedRun && onOpenThoughtProcess
+    ? { label: t('thinking.viewProcess', { name: displayName }), onOpen: () => onOpenThoughtProcess(postedRun) }
+    : undefined
+  // The action that opens it is drawn once the row is hovered, focused or
+  // tapped, so the dialog's code starts loading with the first of those.
+  const preloadThoughtProcess = thoughtProcess ? preloadThoughtProcessDialog : undefined
+  const canManageOwnMessage = !readOnly && message.role === 'user' && message.userId === meUserId
     && (!channelAdminOnlyPosting || viewerCanConfigureAnnouncements === true)
   // A research card is the server's pointer, not the person's words: editing
   // it is refused (`MESSAGE_IMMUTABLE_RESEARCH_CARD`), so it is never offered.
@@ -147,12 +182,14 @@ export const ChannelMessageRow = ({
     : null
   const assistantAvatar = personalAssistantPresence
     ? {
-        avatarAttachmentId: personalAssistantPresence.avatarAttachmentId,
         id: personalAssistantPresence.agentId,
         name: assistantPresenceName ?? personalAssistantPresence.displayName,
+        personalAssistantPrincipalId: personalAssistantPresence.principalUserId,
         role: 'Personal Assistant',
       }
-    : authoringAgent ?? undefined
+    : authoringAgent && message.onBehalfOfUserId
+      ? { ...authoringAgent, personalAssistantPrincipalId: message.onBehalfOfUserId }
+      : authoringAgent ?? undefined
   const authorIdentity = message.role === 'user' && message.userId && onSelectUser
     ? {
         avatarAttachmentId: message.author?.avatarAttachmentId
@@ -175,7 +212,17 @@ export const ChannelMessageRow = ({
     if (personalAssistantPresence) onSelectAgent?.(personalAssistantPresence)
   }
   const openThreadOnKey = (event: KeyboardEvent<HTMLElement>) => {
-    if ((event.key !== 't' && event.key !== 'T') || !onOpenThread || message.requiresConfirmation) return
+    if (event.target === event.currentTarget) {
+      const context = event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)
+      if (context || event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        setActionsFading(false)
+        setActionInteraction((current) => current + 1)
+        setActiveActionMessageId((current) => context || current !== message.id ? message.id : null)
+        return
+      }
+    }
+    if ((event.key !== 't' && event.key !== 'T') || readOnly || !onOpenThread || message.requiresConfirmation) return
     if ((event.target as HTMLElement).closest('input, textarea, [contenteditable="true"]')) return
     event.preventDefault()
     onOpenThread(threadRootMessageId)
@@ -190,14 +237,34 @@ export const ChannelMessageRow = ({
       data-actions-fading={touchActionsOpen && actionsFading}
       data-actions-open={touchActionsOpen}
       data-message-id={message.id}
+      data-nessie-site-agent-context-only=""
+      data-nessie-site-agent-gestures="context"
       onClickCapture={recordActionInteraction}
+      onContextMenu={(event) => {
+        if ((event.target as Element).closest(
+          'button, a, input, textarea, select, [role="button"], [contenteditable="true"]',
+        )) return
+        event.preventDefault()
+        event.stopPropagation()
+        setActionsFading(false)
+        setActionInteraction((current) => current + 1)
+        setActiveActionMessageId(message.id)
+      }}
+      onFocus={preloadThoughtProcess}
       onKeyDown={openThreadOnKey}
       onPointerDownCapture={recordActionInteraction}
-      onPointerDown={(event) => {
-        if (event.pointerType !== 'mouse') {
-          setActionsFading(false)
-          setActiveActionMessageId((current) => (current === message.id ? null : message.id))
-        }
+      onPointerEnter={preloadThoughtProcess}
+      onPointerDown={(event) => { touchPress.current = event.pointerType !== 'mouse' }}
+      onClick={(event) => {
+        // Reveal the toolbar after the tap lands. Moving a button under the
+        // finger on pointerdown can activate it with the same tap.
+        if (!touchPress.current || !event.detail) return
+        touchPress.current = false
+        if ((event.target as Element).closest(
+          'button, a, input, textarea, select, [role="button"], [contenteditable="true"]',
+        )) return
+        setActionsFading(false)
+        setActiveActionMessageId((current) => current === message.id ? null : message.id)
       }}
       tabIndex={0}
     >
@@ -230,11 +297,16 @@ export const ChannelMessageRow = ({
               onClick={personalAssistantPresence ? selectPersonalAssistant : messageAgent ? selectAgent : selectAuthor}
               type="button"
             >
-              {displayName}
+              <strong className="text-sm font-bold">{displayName}</strong>
             </button>
           ) : <span className="text-sm font-bold text-[var(--tx)]">{displayName}</span>}
-          {message.role === 'user' ? <StatusBadge presence={getPresence(message.userId)} /> : null}
-          {message.role === 'assistant' && !isDedicatedAgentConversation ? (
+          {message.role === 'user' && !webhookSender ? <StatusBadge presence={getPresence(message.userId)} /> : null}
+          {webhookSender ? (
+            <span className="inline-flex items-center rounded border border-[var(--sep)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--tx2)]">
+              {t('messageFeed.webhookRole')}
+            </span>
+          ) : null}
+          {message.role === 'assistant' && !isDedicatedAgentConversation && !readOnly ? (
             <span className="inline-flex items-center gap-1 rounded border border-[var(--accent)] bg-[var(--accent-soft)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--thinking)]">
               {personalAssistantPresence ? 'PA' : t('messageFeed.agentRole')}
             </span>
@@ -248,6 +320,9 @@ export const ChannelMessageRow = ({
           ) : message.editedAt ? <span className="text-xs italic text-[color:var(--tx3)]">{t('messageFeed.edited')}</span> : null}
         </div>
         <ChannelMessageBody
+          allowCardText
+          projectedReceipt={projectedReceipt}
+          readOnly={readOnly}
           viewerCanConfigureAnnouncements={viewerCanConfigureAnnouncements}
           canDelete={canManageOwnMessage}
           canEdit={canEditOwnMessage}
@@ -256,10 +331,12 @@ export const ChannelMessageRow = ({
           isExternalAgentConversation={isExternalAgentConversation}
           meUserId={meUserId}
           message={message}
+          folded={folded}
           resolveReactorName={resolveReactorName}
           resolveThreadParticipant={resolveThreadParticipant}
           renderContent={renderContent}
           shareRestrictedMessage={shareRestrictedMessage}
+          thoughtProcess={thoughtProcess}
           token={token}
           touchActionsOpen={touchActionsOpen}
           updatePending={updatePending}
@@ -267,11 +344,17 @@ export const ChannelMessageRow = ({
           onCancelEdit={onCancelEdit}
           onChangeEditingContent={onChangeEditingContent}
           onConfirmDelete={onConfirmDelete}
-          onOpenAttachment={onOpenAttachment}
+          onOpenAttachment={onOpenAttachment ? (attachment) => {
+            setActiveActionMessageId(null)
+            onOpenAttachment(attachment)
+          } : undefined}
           onOpenThread={onOpenThread}
           onStartEdit={onStartEdit}
           onSubmitEdit={onSubmitEdit}
         />
+        {steeringNote ? (
+          <p className="mt-0.5 text-xs text-[color:var(--tx3)]" data-testid="steering-sub-line">{steeringNote}</p>
+        ) : null}
       </div>
     </article>
   )

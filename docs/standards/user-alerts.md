@@ -5,6 +5,43 @@ it is read when the work touches alerts rather than loaded into every session.
 `AGENTS.md` → "Web Push & user alerts" carries the one-line summary and points
 here; **this file is the rule.**
 
+## Current invitation display
+
+Bell list, attention counts and mark-read consume the request's existing
+application-owned human receipt for the exact recipient, organisation and
+selected team. UOA-bound predicates use only the resulting canonical role and
+team facts; stale local organisation/team memberships never authorize them.
+The default predicate is explicitly limited to unbound local organisations and
+unbound local users. Mark-read repeats consumption inside its effect transaction,
+without upstream HTTP. Every resource's existing product grant/lifecycle checks
+remain, with the selected team applied independently of organisation admin role.
+Personal/organisation-only notices retain their declared scope. Native global
+badge totals remain omitted for UOA endpoints; local badge calculation happens
+only after endpoint admission and its raw SQL excludes bound organisations.
+
+After recipient, organisation and selected-team admission, an invitation page
+projects its labels from one complete `/org/me` read using the original
+recipient's signed subject, original organisation/team and credential epoch.
+It does not switch to the inviting organisation, reconcile rows, write profiles
+or use cached invitation labels. It uses the shared `readUoaOrgMe`: concurrent
+reads of the same original subject/org/team/credential epoch share only the
+request in flight; settlement removes it and a later read asks again. The full
+raw pending-invitation list and existing refusal/outage classification survive
+this coalescing. Genuine unbound local mode keeps its local
+metadata. A bound recipient with missing/replaced proof fails closed (403);
+unavailable, malformed, incomplete, duplicate or conflicting target data fails
+the whole page (503). Both success and failure use `private, no-store`.
+
+`teamName`, `orgName` and `invitedBy` may be null. A complete valid response
+without an invitation retains the admitted row, stable invitation/org/team ids
+and expiry with null labels. Missing stored labels never erase valid action
+references. The bell is the owning surface and invitation row its doorway;
+consumers must render nullable labels without inventing a person or name.
+This read-only projection is separate from the existing invitation lifecycle
+reconciliation described below.
+
+## Durable alerts and lifecycle
+
 Direct @mentions write durable per-recipient `UserAlert` rows in the
 message-create transaction (self skipped, broadcast none, agent-authored
 identical; mute suppresses push, never the row) and surface via
@@ -21,29 +58,100 @@ needs reconnecting, an agent that handed a customer back, or a customer's
 paused automatic replies is a `clients_attention` row for the channel's
 managers or monitor, shown while they hold a grant and the cause stands, with
 its own `pushClientsAttention` switch; its rules are in
-[capability-health-alerts.md](capability-health-alerts.md). The bell stands on the
+[capability-health-alerts.md](capability-health-alerts.md). A coding session
+that starts waiting on its owner, finishes a turn, fails or closes is an
+`executor_session` row for the computer's pairing owner, opening the session's
+Dev page, with its own `pushCodingSessions` switch; its rules are in
+[live sessions](../executor-protocol/live-sessions.md#alerts) and its bell
+row in [the Dev section](dev-section.md#the-bell-and-the-push-switch). The bell stands on the
 desktop top bar and a phone browser's home header, and the account menu every
 shell opens carries an Alerts row
 ([native-shell.md](../navigation/native-shell.md) §10).
 
+Customer billing uses two team-scoped kinds. `billing_attention` is reconciled
+from the current recipient's verified UOA credits projection and contains only
+a typed source attention kind. An omitted source field makes no claim and
+leaves existing rows untouched; an explicitly empty list clears resolved rows
+for that exact team. Overlapping credits reads reserve a per-recipient/team
+generation before the upstream call; only a response holding the current
+generation may reconcile rows, so a late older response is ignored. A failed
+newest read leaves the previous alert state in place.
+The cursor contains no billing data and does not grant visibility: reads still
+require active membership in the selected team. `billing_funding_request` is written only after UOA
+authorizes the request and returns its exact recipients; Nessie maps those
+subjects to linked local accounts with active membership in the same
+organisation and team. Both use the existing `(user_id, event_key)`
+deduplication and a `billing_team_id` relation. Visibility checks the selected
+team and live membership, so billing notices never follow a person into a
+different team. Their bell copy contains no amount, card detail, or UOA reason
+text; the shared Usage and billing screen owns the remedy.
+
+## Watched tickets
+
+`board_ticket_changed` tells a board's watchers that a ticket on it changed
+(`notifyBoardWatchers`, one row per ticket for a webhook and one per board for
+a sweep, bell only). Its arm in `visibleUserAlertWhere` asks the live rows what
+the writer asked before writing: the ticket is in this organisation and not
+archived, its project is not deleted, and the recipient is a member of that
+project or an organisation owner or admin. `userAlertTeamWhere` scopes it to
+the ticket's own team. The kind had no arm in either until 16 November 2026, so
+every row the watch wrote was invisible and a board watch told nobody anything.
+The row opens the ticket on its board (`?task=`), or the board for a sweep row
+that names none. Coverage: `packages/db/test/user-alert-visibility-postgres.test.ts`
+(`test:alerts`).
+
+## Reading the bell
+
+The bell polls `GET /api/v1/messaging/alerts?limit=8` and `GET /api/v1/messaging/alerts/summary`, so
+each read is kept to one pass over the visibility predicate:
+
+- **One admission per request.** `admitAlertReader` consumes the request's
+  human-authority receipt once; the same decision gives `visibleUserAlertWhere`
+  its current authority and the announcement filter its team. Mark-read still
+  repeats consumption inside its own transaction.
+- **The total is opt-in.** `meta.total` counts every matching record, a second
+  full pass, so it is returned only for `includeTotal=true`. The Alerts page
+  asks for it ("26–50 of 134"); the bell does not.
+  Query booleans accept `true`/`false` and `1`/`0`; malformed booleans,
+  non-integer limits and unknown pagination directions return 400.
+- **The page's limit never meets the predicate.** The predicate compiles to
+  about 115 joins; Postgres plans it in about a tenth of a second, but with a
+  `LIMIT` its planner searched for 8–9 s locally. `readVisibleAlertPage` takes
+  the limit on the recipient's own rows (one index range), applies the
+  predicate to that window by id, and widens the window until the page is full
+  or the rows run out, so the page is the one a single limited query returns.
+- **The summary is one query.** Every unread visible row is read once by id,
+  kind and project; its length is `unreadCount` and the Board/Docs sections
+  come from the same rows.
+- **Every predicate arm names a tenant.** Each arm filters its resource by the
+  resource's own `organizationId`, or — where the resource has none (triggers,
+  calls, automatic-membership rules, Agent Store versions) — by the reader's
+  own alert rows in this organisation (`readerAlertsWhere`), which the tested
+  row always satisfies, so who sees what is unchanged. Together with the
+  windowed page read, the list's visibility statement looks resources up by
+  key instead of scanning every organisation's triggers, calls, approvals and
+  workflow runs.
+
 ## Who a mention can address
 
-**Anyone active in the organisation can be @mentioned; only somebody who can
-read the room is ever notified.** Candidates are people with an active
-`OrganizationMember` row — they accepted their invitation and have a Nessie
-principal. A UOA roster entry with no local user, a pending invitation and a
-deactivated member are never candidates, in the composer or on the server.
+**Anyone active in the selected team can be @mentioned; only somebody who can
+read the room is ever notified.** UOA candidates come from the current team
+roster under the original human proof and resolve to stable Nessie principal
+references. An unbound local install reads active local team members. Pending
+invitations, removed people and entries without a product principal are never
+candidates. A context-free machine run does not acquire a human directory.
 
 - **The composer offers everyone.** `useChannelParticipants` hands
   `useChannelMentions` the whole active directory (`mentionableUsers`, from
-  `GET /api/v1/identity/users`), not the room's participants.
+  `GET /api/v1/identity/users`) inside the selected team, not just the room's participants.
 - **The server resolves against the room's audience.** `resolveMessageMentions`
   matches against the channel's members plus, for an **open** channel,
-  `listOpenChannelMentionCandidates` — every active organisation member.
+  the current selected-team directory. The local-install adapter is
+  `listOpenChannelMentionCandidates`; UOA-backed API and worker paths reuse
+  their owning application's live roster and profile readers.
   `isOpenMentionChannel` (`@nessie/runtime`) is the one definition: public, not
-  a DM, not a system conversation. The API's message create and the worker's
-  agent-authored `createMessageMentionAlerts` both use it, so a person and an
-  agent address exactly the same people.
+  a DM, not a system conversation. A person's channel composer further narrows
+  delivery to the IDs admitted for that send.
 - **A private or protected channel addresses members only.** A non-member named
   there is not in `metadata.mentions.userIds`, so they get no `UserAlert` row,
   no reply-thread follow, no `alert.created`, and — because push recipients are
@@ -52,7 +160,7 @@ deactivated member are never candidates, in the composer or on the server.
   `mention` row surfaces only while its recipient is a member of the channel or
   the channel is open, so even a stray row stays hidden.
 - **An open channel rings a non-member.** `handlePushDispatch` adds the active
-  organisation members in `mentionUserIds` who never joined an open channel,
+  selected-team members in `mentionUserIds` who never joined an open channel,
   framed as a mention; a private channel never widens its recipients. A job
   with explicit `recipientUserIds` (a DeepWater result naming its requester)
   follows the same rule for the mentioned people it addresses, and never rings
@@ -63,21 +171,32 @@ deactivated member are never candidates, in the composer or on the server.
   (`deep-water-<kind>:<runId>`), follows the reply thread and queues the push in
   the notice's own transaction, and publishes `alert.created` after commit —
   never by parsing an `@` out of the text.
-- **Invite before sending.** Before a draft that @mentions people is posted in
-  a standard channel, the composer (`useMentionInviteGate`) asks
-  `GET /api/v1/messaging/channels/:channelId/mention-audience?userIds=…` which of them cannot
-  read the room (`resolveChannelMentionAudience`). The server answers: an open
-  channel, a DM and a system conversation have no outsiders (no prompt — DM
-  membership is fixed); a private or protected channel's outsiders are the
-  named active members with no `ChannelMember` row; an unknown id is dropped,
-  and a reader who cannot see the channel gets `404 CHANNEL_NOT_FOUND`.
-  `viewerCanAddMembers` is `canModifyChannel`, the gate
-  `POST /api/v1/messaging/channels/:channelId/members` applies, so the dialog never offers
-  an invite the write would refuse — it says so and offers only "Send without
-  inviting". **Invite and send** adds each person through that member write,
-  then posts; **Send without inviting** posts unchanged; **Cancel** puts the
-  draft back. Project membership plays no part: a channel's readers are decided
-  by its visibility and membership alone (`getVisibleChannel`).
+- **A person chooses how to reach a nonmember.** The channel and reply composers
+  send the selected teammate IDs to `GET /api/v1/messaging/channels/:channelId/mention-audience`.
+  The read checks current team membership and channel membership in public and
+  protected channels. A sender-only A2UI choice card appears before posting.
+  Its three actions all keep the original post or reply. Direct delivery also
+  sends just the authored text to each person's one-to-one DM. Files stay on the
+  original post. Adding people uses the normal membership write and grants
+  access to channel history. Only a sender with membership-management rights
+  sees that option. Posting here alone omits outsiders from mention alerts.
+  Dismissing the card keeps the draft and files. The client retains a separate
+  idempotency key for each DM until delivery is acknowledged.
+- **The selected IDs narrow the channel post's alerts.** The message writer
+  checks current team and channel membership. The audience decision and DM
+  recipients stay out of shared message metadata. Older senders and
+  agent-authored messages retain the open-channel resolution above.
+
+- **An agent's mention rings as a person's does.** The API queues the push
+  with a person's message; an agent's message is written by the worker, where
+  only a live turn's own requester was rung (`enqueueInteractiveReplyPush`).
+  `alertRecipients` (`worker/src/run/mention-alerts.ts`) now queues
+  `push.dispatch` for exactly the people it just alerted — the ones an agent
+  @mentioned, or a card named as respondents — under `push:mention:<message>`.
+  The dispatch applies the same mute, preferences, visible-surface and
+  per-recipient disclosure checks, and its per-device `push:message:<id>` claim
+  rings a requester who is also named once. A failure to queue is logged and
+  never loses the bell row or `alert.created`.
 
 Coverage: `api/test/org-wide-mentions-postgres.test.ts`,
 `worker/test/mention-alerts.test.ts`, `worker/test/push-dispatch.test.ts`,
@@ -94,11 +213,11 @@ own organisation travels in the row's metadata (`organizationId`, and `orgName`
 when UOA supplies it), which is what the switcher, bell and `/alerts` name on
 the row so two organisations that both own a "General" can be told apart.
 Acceptance posts that metadata organisation to
-`POST /api/v1/identity/teams/invitations/:inviteId/accept`, which never reads the session's
+`POST /api/v1/identity/team/invitations/:inviteId/accept`, which never reads the session's
 active organisation.
 
 The verified read that reconciles these rows is no longer only login and token
-rotation. `GET /api/v1/identity/auth/me` re-reads `/org/me` when the cached directory is
+rotation. `GET /api/auth/me` re-reads `/org/me` when the cached directory is
 older than `DIRECTORY_FRESH_MS` (60 s, beside the 30-minute `DIRECTORY_TTL_MS`
 in `api/src/services/uoa-directory-cache.ts`). Two bounds keep that off the
 critical path, and both are needed: one in-flight read per user collapses
@@ -133,8 +252,10 @@ audience for a project channel, in `AnnouncementDelivery` rows. A
 confirmation-required post in a read-only channel uses the same audience even
 when the mandatory setting is off. The author is excluded. UOA recipients are
 keyed by subject, including those without a Nessie principal; their bell row
-materialises when they sign in. No channel join is required to receive the
-alert or read the public post.
+materialises on their first bell read after they sign in. That backfill asks
+only for deliveries with no `announcement:<message>` row for the reader, so a
+read with nothing missing writes nothing and needs no second authority check.
+No channel join is required to receive the alert or read the public post.
 
 `UserAlert.isAnnouncement` distinguishes the durable bell row from an ordinary
 mention while preserving the `mention` wire kind for older clients. The alert
@@ -153,3 +274,53 @@ unacknowledged, and unseen people. The author can manually request one direct
 message reminder to each currently eligible person who has not acknowledged;
 the reminder is authored by the original sender and links to the exact post. Queue
 retries use the receipt's `reminderMessageId` to avoid duplicate DMs.
+
+## Agent Store review alerts
+
+`agent_store` alerts notify super-admins of submissions and publication
+managers of decisions or removal. Their event keys deduplicate retries. Review
+alerts are visible only to a current super-admin; manager alerts require the
+publishing team and current management authority. See [Agent Store](agent-store.md).
+
+## SMS application decisions
+
+`sms_application_decision` tells the person who submitted a number application
+(the actor of its latest `submission` operation) that the provider approved,
+rejected or expired it. It is written by `alertSmsApplicationDecision` inside
+the transaction that records the new status, whichever path saw it first: the
+worker's review sweep, Check status or the provider's signed callback. The event
+key `sms-application-decision:<application>:<status>` makes one decision one
+row; another status is a new transition and a new row. The row points at the
+application (`sms_application_id`, deleted with it) and is visible while its
+recipient is still an owner or admin of that organisation, in any of its teams,
+because applications are the organisation's. Its line names the country and
+the next step, and it opens the application's page. No push or realtime frame
+carries it.
+
+## Supervisor concerns
+
+`supervisor_concern` tells a team's admins that a supervised member's
+conversation turned to something a supervisor should know
+([safeguarding review](safeguarding-review.md#tell-a-supervisor)). A run's
+completion records one `SupervisorConcern` (kind and reason line) and queues
+`supervisor.concern.deliver`; the job reads the team's admins live and writes,
+under the conversation's lock, one row per admin who takes the concern's kind
+(`supervisor-concern:<concernId>`: one per admin per outcome, never one per
+message), with the member as `actorUserId`. The member is never a recipient. A
+row is not written while a safeguarding case withholds the conversation. Each
+row queues `supervisor.concern.push`, whose generic copy names nobody; push
+off, focus and quiet hours suppress the ring, never the row. Its arm in
+`visibleUserAlertWhere` asks only that the reader is still an admin and the
+concern is this organisation's; `userAlertTeamWhere` scopes it to the
+concern's team. It deliberately does not ask whether the conversation is still
+readable: a case opened later must not change the bell, its count or its list.
+The row opens `/admin/people/:userId/conversations?conversation=<thread>`.
+
+`safeguarding_case` tells a safeguarding reviewer that a case is waiting
+(`safeguarding-case:<caseId>`). It is written in the case's own transaction for
+every super user who holds the safeguarding flag and has no membership in the
+member's organisation, filed in the reviewer's own organisation, and is visible
+only to a current reviewer while the case is open and is not the
+organisation being read. It names only the case and has no ring. No realtime
+frame carries either kind. Coverage: `test:supervisor-outcomes`
+([gates](../testing/focused-gates/family-outcomes.md)).

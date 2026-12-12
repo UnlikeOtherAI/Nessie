@@ -7,8 +7,8 @@ import {
   RunIdSchema,
   ThreadIdSchema,
   type ThreadId,
-} from './ids.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+} from '@nessie/executor-protocol/ids'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 // SSE half of the realtime catalog: chat/thread streaming only. Agent activity
 // and presence belong on the WebSocket (see realtime-ws.ts). Import from
@@ -27,6 +27,10 @@ export const DOCUMENT_STREAM_ERROR_REASONS = [
   'access_required',
   /** The run suspended waiting for a person to press a button on a card. */
   'card_response',
+  /** A generic worker needs its parent to extend permitted discovery. */
+  'capability_required',
+  /** An account-owned browser is collecting a durable asynchronous result. */
+  'kelpie_result',
   'invalid_args',
   'truncated',
   'superseded',
@@ -41,24 +45,49 @@ export const DOCUMENT_STREAM_ERROR_REASONS = [
 export const DocumentStreamErrorReasonSchema = z.enum(DOCUMENT_STREAM_ERROR_REASONS)
 export type DocumentStreamErrorReason = (typeof DOCUMENT_STREAM_ERROR_REASONS)[number]
 
+// The server reserves the real card id before publication. A preview has no
+// card spec, actions, links or field values. Revisions only move forward.
+export const StreamCardPreviewEventSchema = z.object({
+  runId: RunIdSchema,
+  cardId: z.string().uuid(),
+  content: z.literal(''),
+  preview: z.discriminatedUnion('phase', [
+    z.object({ phase: z.literal('preparing') }).strict(),
+    z.object({
+      phase: z.literal('display'), title: z.string().min(1).max(120),
+      detail: z.string().min(1).max(300).optional(),
+    }).strict(),
+    z.object({ phase: z.literal('closed') }).strict(),
+  ]),
+}).strict()
+export type StreamCardPreviewEvent = z.infer<typeof StreamCardPreviewEventSchema>
+
 export type SseEventMap = {
   // `rootMessageId` is the resolved reply anchor for this run (null = the reply
   // lands top-level in the channel), so a client can place the live "thinking"
   // surface where the answer will actually appear.
+  // `steeringRequesterUserId` is the run's stored `Run.steeringRequesterUserId`:
+  // who it takes steers from mid-run, null when it takes nothing.
   'stream.start': {
     runId: RunId
     threadId: ThreadId
     agentId: AgentId
     rootMessageId?: string | null
+    steeringRequesterUserId?: string | null
   }
   // `chunkId` is the durable `RunThinkingChunk` id (stringified BigInt) — set
   // when the chunk was persisted, and used by clients to dedupe live events
   // against the REST thought log.
   'stream.reasoning': { runId: RunId; content: string; chunkId?: string }
   // One tool invocation line of the thought process (`toolName: inputSummary`).
-  'stream.thinking.tool': { runId: RunId; content: string; chunkId?: string }
+  'stream.thinking.tool': { runId: RunId; content: string; chunkId?: string } | StreamCardPreviewEvent
   // Human-readable platform activity, distinct from model reasoning.
   'stream.thinking.status': { runId: RunId; content: ThinkingStatus; chunkId?: string }
+  // A message the run read mid-run, as its durable chunk. Never the text: the
+  // thread stream has no viewer to filter for, and the words are read through
+  // the thought log's gates. `messageId` names the chat message it was, and is
+  // absent for a thought steer.
+  'stream.thinking.message': { runId: RunId; chunkId: string; messageId?: string | null }
   'stream.delta': { runId: RunId; content: string }
   // `messageId` is absent when the run answered with a reaction: the
   // terminator still fires (clearing the bubble) but there is no message.
@@ -67,6 +96,7 @@ export type SseEventMap = {
     messageId?: string
     agentId?: AgentId
     content?: string
+    metadata?: Record<string, unknown>
     createdAt?: string
     rootMessageId?: string
     // Set when the finished message is disclosure-restricted: content is
@@ -132,14 +162,16 @@ export type SseEventMap = {
     reason: DocumentStreamErrorReason
     restricted?: true
   }
-  'stream.document.target': {
-    runId: RunId
-    sessionId: string
-    spaceId: string
-    spaceName?: string
-    parentPageId?: string
-    parentTitle?: string
-  }
+  'stream.document.target':
+    | { restricted: true; runId: RunId; sessionId: string }
+    | {
+        runId: RunId
+        sessionId: string
+        spaceId: string
+        spaceName?: string
+        parentPageId?: string
+        parentTitle?: string
+      }
   // An edit begins: `removeLength` code units at `offset` are being replaced,
   // and the write cursor moves there. Sent before the replacement text streams,
   // so a viewer can move to the edit site before there is anything to show. A
@@ -160,6 +192,9 @@ export const StreamStartEventSchema = z.object({
   threadId: ThreadIdSchema,
   // Resolved reply anchor: a root message id, or null for a top-level reply.
   rootMessageId: z.string().uuid().nullish(),
+  // Who the run takes steers from mid-run (`Run.steeringRequesterUserId`).
+  // Optional: a publisher from before it existed sends none.
+  steeringRequesterUserId: z.string().uuid().nullish(),
 })
 export type StreamStartEvent = z.infer<typeof StreamStartEventSchema>
 export const StreamDeltaEventSchema = z.object({
@@ -174,17 +209,30 @@ export const StreamReasoningEventSchema = z.object({
   chunkId: NonEmptyStringSchema.optional(),
 })
 export type StreamReasoningEvent = z.infer<typeof StreamReasoningEventSchema>
-export const StreamThinkingToolEventSchema = z.object({
+const StreamToolLineEventSchema = z.object({
   runId: RunIdSchema,
   content: z.string(),
   chunkId: NonEmptyStringSchema.optional(),
 })
+// Older replicas accept the content-free tool update and ignore its extra
+// fields. A malformed preview cannot fall back to an ordinary tool line.
+export const StreamThinkingToolEventSchema = z.union([StreamCardPreviewEventSchema,
+  StreamToolLineEventSchema.extend({ preview: z.never().optional(), cardId: z.never().optional() })])
 export type StreamThinkingToolEvent = z.infer<typeof StreamThinkingToolEventSchema>
 export const ThinkingStatusSchema = z.enum(['checking_completion', 'continuing'])
 export type ThinkingStatus = z.infer<typeof ThinkingStatusSchema>
-export const StreamThinkingStatusEventSchema = StreamThinkingToolEventSchema.extend({ content: ThinkingStatusSchema })
+export const StreamThinkingStatusEventSchema = StreamToolLineEventSchema.extend({ content: ThinkingStatusSchema })
 export type StreamThinkingStatusEvent = z.infer<typeof StreamThinkingStatusEventSchema>
+// No `content` key on purpose: zod strips an undeclared one, so a publisher
+// that handed over the text would still put nothing of it on the wire.
+export const StreamThinkingMessageEventSchema = z.object({
+  runId: RunIdSchema,
+  chunkId: NonEmptyStringSchema,
+  messageId: z.string().uuid().nullish(),
+})
+export type StreamThinkingMessageEvent = z.infer<typeof StreamThinkingMessageEventSchema>
 export const StreamDoneEventSchema = z.object({
+  metadata: z.record(z.unknown()).optional(),
   agentId: AgentIdSchema.optional(),
   content: z.string().optional(),
   createdAt: TimestampSchema.optional(),
@@ -288,14 +336,17 @@ export const StreamDocumentErrorEventSchema = z.object({
 })
 export type StreamDocumentErrorEvent = z.infer<typeof StreamDocumentErrorEventSchema>
 
-export const StreamDocumentTargetEventSchema = z.object({
-  parentPageId: z.string().uuid().optional(),
-  parentTitle: z.string().optional(),
-  runId: RunIdSchema,
-  sessionId: SessionIdSchema,
-  spaceId: z.string().uuid(),
-  spaceName: z.string().optional(),
-})
+export const StreamDocumentTargetEventSchema = z.union([
+  z.object({ restricted: z.literal(true), runId: RunIdSchema, sessionId: SessionIdSchema }),
+  z.object({
+    parentPageId: z.string().uuid().optional(),
+    parentTitle: z.string().optional(),
+    runId: RunIdSchema,
+    sessionId: SessionIdSchema,
+    spaceId: z.string().uuid(),
+    spaceName: z.string().optional(),
+  }),
+])
 export type StreamDocumentTargetEvent = z.infer<typeof StreamDocumentTargetEventSchema>
 
 export const StreamDocumentEditEventSchema = z.object({
@@ -312,6 +363,7 @@ export const SseEventNameSchema = z.enum([
   'stream.reasoning',
   'stream.thinking.tool',
   'stream.thinking.status',
+  'stream.thinking.message',
   'stream.delta',
   'stream.done',
   'message.reaction',
@@ -353,6 +405,10 @@ export const SseEventSchema = z.discriminatedUnion('event', [
   z.object({
     event: z.literal('stream.thinking.status'),
     data: StreamThinkingStatusEventSchema,
+  }),
+  z.object({
+    event: z.literal('stream.thinking.message'),
+    data: StreamThinkingMessageEventSchema,
   }),
   z.object({
     event: z.literal('stream.delta'),

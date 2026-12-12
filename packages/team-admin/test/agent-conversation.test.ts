@@ -3,8 +3,9 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { sharedAgentDmKey } from '@nessie/schemas'
 
-import { agentDmKey, resolveAgentConversation } from '../src/agent-conversation.js'
+import { resolveAgentConversation } from '../src/agent-conversation.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -89,7 +90,7 @@ runDatabaseTest('a shared agent is reachable in its DM with the person who added
     })
     assert.equal(
       channel?.dmKey,
-      agentDmKey({
+      sharedAgentDmKey({
         agentId: seeded.sharedAgentId,
         organizationId: seeded.organizationId,
         teamId: seeded.teamId,
@@ -192,7 +193,7 @@ runDatabaseTest('the DM key is the session team, not a team this layer chose', a
     })
     assert.equal(
       channel?.dmKey,
-      agentDmKey({
+      sharedAgentDmKey({
         agentId: seeded.sharedAgentId,
         organizationId: seeded.organizationId,
         teamId: second.id,

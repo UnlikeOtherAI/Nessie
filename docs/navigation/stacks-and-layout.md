@@ -4,6 +4,15 @@ Chapter of [Navigation — how it is done](overview.md). §4–§6: the surface
 registry and the one controller that pushes, the single Back resolver behind
 every doorway, the `single | split` layout decision, and nested stages.
 
+An automated page action can ask the same Back controller to omit its own
+assistant rail owner. Other active owners keep their precedence, so a page
+dialog closes before the route changes.
+
+Conversation Details retain the originating thread in their route when opened
+from a conversation: `/channels/:channelId/threads/:threadId/info`, with the
+same People and Add people suffixes. Their cold Back returns to that exact
+thread; channel General Details keeps its existing channel route.
+
 ## 4. Registry, controller and Back — **built** (steps 3–4)
 
 ### 4.1 The surface registry — `admin/src/navigation/surfaces.ts`
@@ -80,13 +89,17 @@ what the native tab bar and compose button clear and what pull-to-refresh reads.
   `parent: 'origin'`, with `/settings/status/:id`, `/settings/accounts/:accountId`
   (an account of any kind, addressed `<kind>:<id>`),
   `/settings/google/:accountId` (Google as its cold-link parent) and
-  `/settings/security/programs/:id` at 2. Connected
-  mail is `/mail` 1 (the entitled account chooser),
-  `/mail/:source/:accountId` 2, `/mail/:source/:accountId/threads/:threadId` 3
-  (a nested screen on `single`, the inline reading pane on `split`), and
-  `/mail/:source/:accountId/compose` a Flow at 3. `/mail` is deliberately not a
-  rail item: it is a contextual work surface reached from Connected accounts,
-  an agent's chat doorway, or a Gmail draft card. A project's
+  `/settings/security/programs/:id` at 2. Channels Inbox is `/channels/inbox` at 1
+  (parent `/channels`, unifying connected email and unread channels), with
+  `/channels/inbox/all`, `/channels/inbox/unread`, `/channels/inbox/direct`,
+  `/channels/inbox/shared`, `/channels/inbox/projects/:projectId`,
+  `/channels/inbox/threads`, `/channels/inbox/mail/:source/:accountId`, and
+  `/channels/inbox/mail/compose` at depth 2,
+  `/channels/inbox/mail/:source/:accountId/threads/:threadId` at 3 (a nested screen
+  on `single`, `splitInline` on `split`), and
+  `/channels/inbox/mail/:source/:accountId/compose` as an origin-parented Flow at 3;
+  legacy `/mail/...`, `/threads`, and `/unread-messages` addresses redirect into
+  `/channels/inbox/...`. A project's
   seven section routes are one `tabHost` identity, so switching sections never
   animates.
 - **`parent: 'origin'`** (`/alerts`, `/feedback` and the Your settings
@@ -141,7 +154,14 @@ authenticated shell; the name follows in a later rename). It owns:
   because asking the one resolver would answer with that surface itself.
 - **History controls are not Back.** The top bar and the iPad toolbar walk
   the ledger across sections, which Back never does; they consult the
-  registry first so they never pop a route under an open owner.
+  registry first so they never pop a route under an open owner. A contextual
+  menu selection uses `openFromMenu()` to put its menu root immediately behind
+  the destination in browser history and carries `returnToMenu` in router state.
+  The menu root carries `holdMenuRoot` when seeded under a selection so the
+  wide Channels default-room redirect does not replace it.
+  For that entry these controls and route Back use the menu root; the phone stack
+  seeds that root beneath the selection, so a swipe reveals the same destination. A route
+  opened from its room without this state retains the registry parent.
 - **`back({ returnTo, returnToState, fallback })`** is the shared smart Back:
   an explicit return address wins, else a real previous entry pops, else the
   fallback replaces. New agent and the workflow designer use it; nobody reads
@@ -152,7 +172,11 @@ authenticated shell; the name follows in a later rename). It owns:
   stack to settle (`transition-state.ts`), and is dropped if the location
   moved on. The first-channel and first-status auto-selects, the session
   redirects, the call, message-highlight and DeepWater intent consumers and
-  the landscape rotation redirect all use it.
+  the landscape rotation redirect all use it. Legacy trigger selection forwards
+  the incoming state through this path. Dashboard tile-animation cleanup replaces
+  the same pathname, query and fragment, removing only the spent `expandFrom`
+  rectangle so other route context survives. On phone the stack owns the motion;
+  the unused rectangle is consumed after settlement without a tile expansion.
 - **`useStackSettled()`** tells a screen when its slide has landed.
 
 - **`RedirectRoute`** (`navigation/RedirectRoute.tsx`) is the only
@@ -220,6 +244,15 @@ filters; when a real predecessor exists — the Inbox or, because the row is
 `parent: 'origin'`, the Clients Dashboard that opened it — the shared ledger
 pops to it exactly.
 
+In the native iPad shell (`PadColumns` and `PadSecondaryContainer`), Channels
+Inbox uses an adaptive 3-column composition (`primary sidebar | mail thread list |
+mail reader`) whenever the secondary region measures at least 620pt wide. The
+12pt hit splitter between supplementary list and detail reader clamps width to
+`280pt...min(460pt, secondaryWidth - 320pt)` and persists it in
+`UserDefaults` (`nessie.pad.mailListWidth`); rotating across the 620pt
+threshold re-reconciles the active Inbox route between 3-column split and single
+stacked detail without losing selection.
+
 For an explicitly identified native iPad, the tablet lane uses the available
 width (at least 600px), never the current height. The iOS wrapper shortens its
 WebView when a keyboard opens or moves; that must not switch navigation trees,
@@ -243,7 +276,7 @@ differently there (`surfaceScreen(pathname, layout)`):
   exactly as on a phone.
 - A nested row whose parent page renders it itself on split declares
   `splitInline: true` (a conversation's Details and its reply thread, a
-  status's detail) and classifies as its parent's screen there, so it neither
+  Docs agent home) and classifies as its parent's screen there, so it neither
   pushes nor animates. Declared per row, never inferred.
 - No edge swipe arms on split: the column has no edge of its own, and on
   iPad the native swipe stays on until step 9.
@@ -311,7 +344,7 @@ registration (the stage's, or its own local-back owner for a Back-owning column
 `useLocalBack` and `PhoneNavigationButton` no longer reads the column context,
 because a retained column is no longer rendered at all; on `split` it keeps its
 multi-column track, now moved with `var(--nav-duration)`/`var(--nav-easing)`
-rather than a `transition-transform duration-300` utility. `ExecutorsPage`'s `ExecutorCreatePanel` (`executors:create`) and
+rather than a `transition-transform duration-300` utility.
 `DashboardDetailPage`'s `AddWidgetPanel` / `DashboardVersionsPanel`
 (`dashboard:add-widget`, `dashboard:versions`) are `NestedStage`s — a phone
 full screen, today's fixed-width side panel unchanged on `split`.
@@ -355,10 +388,40 @@ Tree and column views all preserve that same ancestry.
 On `single`, each route owns its base Finder column and only a folder or
 document opened beneath that route becomes a nested stage; retained route
 instances must suspend their local Back owners while covered by a newer route.
+On `split` the agent home row is `splitInline`: the one Finder composes the
+agent beside its tree or columns, so opening an agent selects it in place
+instead of sliding a second Finder over the first. Every Docs route is then
+one floor of the split stack (`desktop-knowledge-agent-tree`).
 
 **`AgentDetailPage` is built.** It registers no local Back: `/admin/agents/:id` is a
 real depth-2 route whose parent is Agents, so the shared route Back returns
 there. Its old `columnBase` registration outranked every Knowledge stage
-inside the agent's documents (now Its documents on the Instructions tab), so
+inside the agent's documents (now Documents, opened from the page's Advanced tab), so
 Back left the agent instead of unwinding the open document. Wider layouts keep
 the page's own Back button beside the title.
+
+**Editor-owned conversations use `WorkspaceDrawer`.** The first adopter is
+`/projects/:projectId/dashboards/:dashboardId/designer`, reached from the
+dashboard header or **Ask the designer** in the project's Dashboards tab.
+Its route is a full screen on `single`, a resizable right column when the
+allocated workspace can retain 480px for its content and 320px for the drawer,
+and the shared right `Sheet` otherwise. Nested Browser and reply routes unwind
+to the conversation, then to the dashboard, through the existing route Back.
+The drawer owns no second history stack. Its conversation reuses
+`ChannelWorkspace`, including the thread's persisted composer draft; switching
+tabs restores the editor even when its owning draft hook remains mounted.
+
+### Same-depth origin screens
+
+An origin-owned route can open from a screen at the same semantic depth. The
+phone stack retains that predecessor rather than replacing it as a sibling.
+On return it selects the retained route and keeps the outgoing screen available
+for the reverse transition. Mail thread-to-compose is covered by the stack
+regression and the actual connected-mail Back/Forward browser journey.
+
+Arriving at an origin-owned route whose layer the stack still retains beneath
+the current screen is a return, not a new opening: Back from a Clients
+conversation's Customer details selects the retained conversation layer, so
+its component state — the reply being written — is the one on screen, and no
+two layers ever share a React key. The stack regression and the phone step of
+the Clients browser suite (`test:e2e:comms`) cover it.

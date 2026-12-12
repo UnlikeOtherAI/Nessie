@@ -1,4 +1,4 @@
-import type { BoardTaskRecord } from '../../../../facades/boards/hooks'
+import type { BoardCardDisplayRecord } from '@nessie/schemas'
 import type { AssignableUser } from '../../../../facades/tasks/hooks'
 import type { BoardSourceProvider } from '../../../../facades/board-sources/hooks'
 
@@ -26,6 +26,15 @@ export type AssigneeFilter =
 
 export const ALL_ASSIGNEES: AssigneeFilter = 'all'
 
+/** Saved cards cannot answer filters that require unsaved external-assignee facts. */
+export const boardCardReadState = ({ filter, hasLive, hasSaved, isLoading, isError }: {
+  filter: AssigneeFilter; hasLive: boolean; hasSaved: boolean; isLoading: boolean; isError: boolean
+}): 'ready' | 'loading' | 'unavailable' => {
+  const unknown = hasSaved && !hasLive && (filter === 'unassigned' || filter.startsWith('remote:'))
+  if (unknown && isError) return 'unavailable'
+  return isLoading && (!hasSaved || unknown) ? 'loading' : 'ready'
+}
+
 /**
  * `remoteAssigneeDisplay` is written by the sync only when no identity link
  * resolved (`board-source-apply.ts`), so a non-null display name *is* the
@@ -33,7 +42,7 @@ export const ALL_ASSIGNEES: AssigneeFilter = 'all'
  * already draws. A mapped remote person carries an `assigneeUserId` instead
  * and belongs under their Nessie entry, never in both.
  */
-const unmappedAssignee = (task: BoardTaskRecord) => {
+const unmappedAssignee = (task: BoardCardDisplayRecord) => {
   const link = task.externalLink
   if (!link?.remoteAssigneeDisplay) return null
   return {
@@ -66,7 +75,7 @@ export type RemoteAssigneeOption = {
  * with nothing on this board is an option that would filter to nothing.
  */
 export const assigneeFilterOptions = (
-  tasks: BoardTaskRecord[],
+  tasks: BoardCardDisplayRecord[],
   people: AssignableUser[],
 ): { people: AssignableUser[]; remote: RemoteAssigneeOption[] } => {
   const remote = new Map<string, RemoteAssigneeOption>()
@@ -91,13 +100,16 @@ export const assigneeFilterOptions = (
  * cannot resolve them.
  */
 export const matchesAssigneeFilter = (
-  task: BoardTaskRecord,
+  task: BoardCardDisplayRecord,
   filter: AssigneeFilter,
   currentUserId: string | null,
 ): boolean => {
   if (filter === 'all') return true
   if (filter === 'me') return Boolean(currentUserId) && task.assigneeUserId === currentUserId
   if (filter === 'unassigned') {
+    // A saved card omits external profile data. The board holds this filter
+    // until its live read; never label an unresolved external assignment free.
+    if (task.externalLink === undefined) return false
     return !task.assigneeUserId && !task.assigneeAgentId && !unmappedAssignee(task)
   }
   if (filter.startsWith('user:')) return task.assigneeUserId === filter.slice('user:'.length)

@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { registerCommsMetaWebhookRoutes } from '../src/sections/comms/routes/comms-meta-webhooks.js'
+import { registerCommsMetaWebhookRoutes } from '../src/routes/comms-meta-webhooks.js'
 import { resolveGlobalRateLimitBucket } from '../src/routes/auth-rate-limit.js'
 import { fakeMetaRuntime, META_APP, metaApp } from './comms-meta-fixture.js'
 
@@ -30,9 +30,7 @@ const withWebhookApp = async (
 ) => {
   const prisma = new PrismaClient()
   const app = metaApp()
-  await app.register(async (scoped) => {
-    registerCommsMetaWebhookRoutes(scoped, { prisma } as never, meta)
-  }, { prefix: '/api/v1/comms' })
+  registerCommsMetaWebhookRoutes(app, { prisma } as never, meta)
   try {
     await run(app, prisma)
   } finally {
@@ -46,12 +44,12 @@ databaseTest('an unsigned or wrongly signed delivery is refused and nothing is q
     const body = deliveryBody()
     try {
       const unsigned = await app.inject({
-        method: 'POST', url: '/api/v1/comms/webhooks/meta', payload: body,
+        method: 'POST', url: '/api/comms/webhooks/meta', payload: body,
         headers: { 'content-type': 'application/json' },
       })
       assert.equal(unsigned.statusCode, 403)
       const wrong = await app.inject({
-        method: 'POST', url: '/api/v1/comms/webhooks/meta', payload: body,
+        method: 'POST', url: '/api/comms/webhooks/meta', payload: body,
         headers: { 'content-type': 'application/json', 'x-hub-signature-256': sign(body, 'someone-elses-secret') },
       })
       assert.equal(wrong.statusCode, 403)
@@ -68,7 +66,7 @@ databaseTest('a signed delivery is queued once, however often Meta sends it', as
     try {
       for (let attempt = 0; attempt < 2; attempt += 1) {
         const accepted = await app.inject({
-          method: 'POST', url: '/api/v1/comms/webhooks/meta', payload: body,
+          method: 'POST', url: '/api/comms/webhooks/meta', payload: body,
           headers: { 'content-type': 'application/json', 'x-hub-signature-256': sign(body) },
         })
         assert.equal(accepted.statusCode, 200)
@@ -88,13 +86,13 @@ databaseTest('the subscription handshake echoes the challenge as plain text, and
   await withWebhookApp(fakeMetaRuntime(), async (app) => {
     const answered = await app.inject({
       method: 'GET',
-      url: `/api/v1/comms/webhooks/meta?hub.mode=subscribe&hub.verify_token=${META_APP.webhookVerifyToken}&hub.challenge=1158201444`,
+      url: `/api/comms/webhooks/meta?hub.mode=subscribe&hub.verify_token=${META_APP.webhookVerifyToken}&hub.challenge=1158201444`,
     })
     assert.equal(answered.statusCode, 200)
     assert.equal(answered.body, '1158201444')
     assert.match(String(answered.headers['content-type']), /^text\/plain/)
     const refused = await app.inject({
-      method: 'GET', url: '/api/v1/comms/webhooks/meta?hub.mode=subscribe&hub.verify_token=guess&hub.challenge=1',
+      method: 'GET', url: '/api/comms/webhooks/meta?hub.mode=subscribe&hub.verify_token=guess&hub.challenge=1',
     })
     assert.equal(refused.statusCode, 403)
   })
@@ -104,15 +102,15 @@ databaseTest('an unconfigured deployment has no Meta webhook', async () => {
   await withWebhookApp(null, async (app) => {
     const body = deliveryBody()
     assert.equal((await app.inject({
-      method: 'POST', url: '/api/v1/comms/webhooks/meta', payload: body,
+      method: 'POST', url: '/api/comms/webhooks/meta', payload: body,
       headers: { 'content-type': 'application/json', 'x-hub-signature-256': sign(body) },
     })).statusCode, 404)
-    assert.equal((await app.inject({ method: 'GET', url: '/api/v1/comms/webhooks/meta?hub.mode=subscribe' })).statusCode, 404)
+    assert.equal((await app.inject({ method: 'GET', url: '/api/comms/webhooks/meta?hub.mode=subscribe' })).statusCode, 404)
   })
 })
 
 test('the Meta webhook shares the comms webhook rate-limit bucket', () => {
   assert.equal(resolveGlobalRateLimitBucket({
-    isPublic: true, method: 'POST', routePath: '/api/v1/comms/webhooks/meta',
+    isPublic: true, method: 'POST', routePath: '/api/comms/webhooks/meta',
   }), 'commsWebhookIp')
 })

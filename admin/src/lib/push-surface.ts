@@ -1,3 +1,4 @@
+import { appRoutePath } from './team-path'
 import {
   ChannelIdSchema,
   ProjectIdSchema,
@@ -60,7 +61,7 @@ export const resolveReportedPushSurface = (
  */
 export const reportPushSurface = (
   surface: PushSurface | null,
-  route: PushSurfaceRoute = { pathname: window.location.pathname, search: window.location.search },
+  route: PushSurfaceRoute = { pathname: appRoutePath(window.location.pathname), search: window.location.search },
 ): void => {
   latestPushSurfaceReport = { ...route, surface }
   window.dispatchEvent(new CustomEvent<PushSurfaceReport>(PUSH_SURFACE_CHANGE_EVENT, {
@@ -79,7 +80,7 @@ const PROJECT_BOARD_PATH = new RegExp(
 )
 
 /** Maps only concrete, push-targetable routes to the structured API contract. */
-const KNOWLEDGE_SPACE_PATH = /^\/knowledge-base\/spaces\/([^/]+)\/?$/
+const KNOWLEDGE_SPACE_PATH = /^\/knowledge-base\/spaces\/([^/]+)(?:\/items\/.+)?\/?$/
 
 /**
  * `tab` is the route's `?tab=` state, the one query value that changes which
@@ -117,3 +118,11 @@ export const resolvePushSurface = (pathname: string, tab: string | null = null):
   }
   return pathname === '/admin/usage' ? { kind: 'ops_usage' } : null
 }
+
+/**
+ * Identity of one presence heartbeat: the surface it reports (null in the
+ * background) under the token it carries. A render that would send the same
+ * key again sends nothing; only the heartbeat interval repeats it.
+ */
+export const pushSurfaceHeartbeatKey = (surface: PushSurface | null, token: string): string =>
+  JSON.stringify([surface, token])

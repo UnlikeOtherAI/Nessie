@@ -82,6 +82,7 @@ test('the embedded desktop build pins the production API before packaging', () =
   )
   assert.match(embeddedBuild, /const productionApiUrl = 'https:\/\/api\.nessie\.works'/)
   assert.match(embeddedBuild, /VITE_API_BASE_URL: productionApiUrl/)
+  assert.match(embeddedBuild, /VITE_ADMIN_PUBLIC_URL: productionAdminUrl/)
   assert.match(embeddedBuild, /adminBundle\.includes\(productionApiUrl\)/)
   assert.match(embeddedBuild, /frontendDist: '\.\.\/\.\.\/admin\/dist'/)
   assert.match(embeddedBuild, /const pnpmCliCandidates = \[/)

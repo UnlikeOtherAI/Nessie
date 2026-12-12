@@ -1,0 +1,178 @@
+{
+  "intro": "Apri Le tue impostazioni per cambiare il tuo profilo, organizzare l'app e scegliere come Nessie ti notifica.",
+  "sections": {
+    "where": {
+      "title": "Dove trovarle",
+      "text": [
+        "Apri il menu del tuo account → <strong>Le tue impostazioni</strong>."
+      ],
+      "items": [
+        "<strong>Profilo</strong> — come appari.",
+        "<strong>Account collegati</strong> → <strong>E-mail</strong> — i tuoi account di posta e calendario, e cosa vede il tuo team del tuo calendario.",
+        "<strong>Aspetto</strong> — colori, navigazione, dimensione del testo e altre impostazioni di visualizzazione.",
+        "<strong>Notifiche</strong> — quali notifiche vengono consegnate e quando.",
+        "<strong>Sicurezza</strong> → <strong>Chiavi di accesso</strong> — chiavi e credenziali salvate per le integrazioni."
+      ]
+    },
+    "appearance": {
+      "title": "Cambia come Nessie appare",
+      "items": [
+        "Apri <strong>Le tue impostazioni</strong> → <strong>Aspetto</strong> → <strong>Colori</strong> per scegliere un <strong>Tema</strong> per il tuo account.",
+        "In <strong>Stili</strong>, scegli la tua <strong>Dimensione del testo</strong> o <strong>Stile di navigazione</strong>. <strong>Classico</strong> elenca le conversazioni di un agente accanto alla chat. <strong>Tree</strong> le elenca sotto l'agente nel menu a sinistra e apre i documenti come un albero.",
+        "Dove l'app lo supporta, cambia l'<strong>Icona dell'app</strong> in <strong>Stili</strong>."
+      ],
+      "after": [
+        "<strong>Ritratti degli agenti</strong> mostra le impostazioni dei ritratti del team. I proprietari e gli amministratori dell'organizzazione possono cambiarle per il team."
+      ]
+    },
+    "navigation": {
+      "title": "Riordina la navigazione e aggiungi scorciatoie per i progetti",
+      "steps": [
+        "Apri <strong>Le tue impostazioni</strong> → <strong>Aspetto</strong> → <strong>Sezioni</strong>.",
+        "Trascina una sezione per spostarla, o usa i controlli di spostamento su e giù.",
+        "Premi <strong>Aggiungi progetto</strong>, scegli un progetto e premi <strong>Aggiungi scorciatoia</strong> per metterlo nella tua navigazione. Usa il controllo di rimozione accanto allo scorciatoia quando non ne hai più bisogno."
+      ],
+      "after": [
+        "Tutti i membri di un gruppo di lavoro possono aprire <strong>Finanze</strong> e <strong>Dev</strong> dal menu principale.",
+        "La tua ordine e i tuoi scorciatoie vengono salvati per questo team e ti seguono su tutti i dispositivi."
+      ]
+    },
+    "notifications": {
+      "title": "Scegli quali notifiche ti raggiungono",
+      "text": [
+        "Apri <strong>Le tue impostazioni</strong> → <strong>Notifiche</strong>. Gli stessi controlli sono su <strong>Profilo</strong>. Le modifiche vengono salvate mentre le fai."
+      ],
+      "items": [
+        "In <strong>Push</strong>, usa <strong>Push abilitato</strong> per controllare la consegna. In <strong>Avvisami su</strong>, scegli i tipi che vuoi, come <strong>Messaggi di canale</strong> o <strong>Menzioni</strong>. Disattiva <strong>Mostra testo del messaggio</strong> per tenere il testo del messaggio fuori dalle notifiche push. Nelle notifiche dei messaggi diretti, il nome della conversazione compare solo se è diverso dal nome del mittente.",
+        "Quando è attiva la visualizzazione del testo dei messaggi, le notifiche per le risposte di oltre 20 parole possono mostrare un riepilogo di una riga scritto dall’agente. Per le risposte più brevi viene mostrato il testo del messaggio.",
+        "Attiva <strong>Ore di silenzio</strong> e scegli <strong>Inizio</strong>, <strong>Fine</strong> e <strong>Fuso orario</strong> per silenziarne la consegna secondo una programmazione.",
+        "Per una pausa sui tuoi dispositivi Nessie, usa <strong>Modalità Focus</strong> → <strong>Pausa distrazioni</strong>. Pausa le notifiche push, i badge dell'app e l'enfasi dei non letti finché non la disattivi.",
+        "Su un browser supportato, attiva <strong>Notifiche del browser</strong> e consenti le notifiche quando il browser chiede. Se le hai bloccate in precedenza, cambia la permisiione nelle impostazioni del browser."
+      ]
+    },
+    "muteConversation": {
+      "title": "Silenzia o riattiva una conversazione",
+      "steps": [
+        "Apri la conversazione e vai a <strong>Dettagli</strong> → <strong>Notifiche</strong>.",
+        "Attiva <strong>Silenzia questa conversazione</strong>.",
+        "Per annullarlo, torna alle impostazioni della conversazione o apri <strong>Le tue impostazioni</strong> → <strong>Notifiche</strong> → <strong>Conversazioni silenziate</strong> e premi <strong>Annulla silenziamento</strong> accanto ad essa."
+      ]
+    },
+    "appear": {
+      "title": "Come appari",
+      "text": [
+        "In <strong>Profilo</strong> → <strong>Come appari</strong>, scegli due cose per questa organizzazione:"
+      ],
+      "items": [
+        "<strong>Il tuo colore</strong> — ti rappresenta ovunque il tuo team sia mostrato fianco a fianco, come nel calendario del team. Si salva quando fai clic.",
+        "<strong>Come ti chiamano gli agenti</strong> — un nome o una formula, come Tom o la signora Carter, in una riga di massimo 60 caratteri. Fai clic su <strong>Salva</strong>. Ogni agente che lavora per te lo usa."
+      ],
+      "after": [
+        "Nessie mostra le tue iniziali se la foto del profilo non si carica."
+      ]
+    },
+    "timeZone": {
+      "title": "Il tuo fuso orario",
+      "text": [
+        "In <strong>Profilo</strong> → <strong>Come appari</strong>, <strong>Il tuo fuso orario</strong> è il fuso in cui i tuoi agenti leggono gli orari. Anche il tuo orario di lavoro nel <strong>Calendario</strong> è in questo fuso. Si salva appena lo scegli."
+      ],
+      "items": [
+        "<strong>Automatico</strong> — il fuso del dispositivo che stai usando. Nessie lo imposta per te e lo cambia quando il dispositivo cambia fuso, per esempio quando viaggi.",
+        "Qualsiasi altro fuso che scegli resta finché non lo cambi, ovunque si trovi il dispositivo.",
+        "Gli agenti vedono la data e l’ora attuali nel tuo fuso orario e quando è stato inviato ogni messaggio, quindi «alle 15» e «domani» significano le tue 15 e il tuo domani."
+      ],
+      "after": [
+        "I proprietari e gli amministratori possono impostare un fuso predefinito per l’organizzazione e per ogni team in <strong>Admin</strong> → <strong>Organizzazione</strong> → <strong>Profilo</strong> → <strong>Fuso orario</strong>. Vale per chi non ha scelto il proprio e per il lavoro pianificato degli agenti."
+      ]
+    },
+    "calendar": {
+      "title": "Cosa vede il tuo team del tuo calendario",
+      "text": [
+        "In <strong>Account collegati</strong> → <strong>E-mail</strong>, <strong>Cosa vede il tuo team del tuo calendario</strong> stabilisce quanto del tuo calendario collegato possono vedere i colleghi. Si salva quando fai clic e vale per tutti i team dell’organizzazione."
+      ],
+      "items": [
+        "<strong>Titoli, luoghi e ospiti</strong> — dettagli dell’evento, inclusi gli ospiti.",
+        "<strong>Titoli e luoghi</strong> — dettagli dell’evento senza l’elenco degli ospiti. Gli eventi che hai contrassegnato come privati mostrano solo come occupati.",
+        "<strong>Solo occupato</strong> — quando sei occupato, e nulla su cosa sia. Tutti partono da qui.",
+        "<strong>Niente</strong> — niente del tuo calendario."
+      ],
+      "after": [
+        "Il tuo calendario lo vedi sempre per intero. Nessun altro può ampliare questa scelta al posto tuo, nemmeno un proprietario o un amministratore."
+      ]
+    },
+    "microsoft": {
+      "title": "Collegare un calendario Microsoft",
+      "text": [
+        "Il tuo calendario può essere Google o Microsoft. Un calendario Google si collega in <strong>Calendar e Meet</strong>. Per Microsoft:"
+      ],
+      "steps": [
+        "In <strong>E-mail</strong>, fai clic su <strong>Connetti la casella di posta</strong>, scegli <strong>Microsoft</strong> e accedi. L’account viene collegato per la posta.",
+        "In <strong>Cosa vede il tuo team del tuo calendario</strong>, fai clic su <strong>Consenti calendario</strong> accanto all’account e accetta in Microsoft.",
+        "Per permettere agli agenti di modificare anche le voci, fai clic su <strong>Consenti modifiche</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Cosa legge un agente con accesso al calendario",
+      "text": [
+        "Un agente che può leggere i calendari legge il tuo calendario e la settimana del team. Non vede mai più di quanto vedrebbe la persona per cui lavora."
+      ],
+      "items": [
+        "Vede i calendari dei colleghi solo come ognuno ha scelto in <strong>Cosa vede il tuo team del tuo calendario</strong>.",
+        "Quando risponde in una conversazione condivisa, ciò che ha letto da un calendario arriva solo alle persone che potrebbero vederlo da sé.",
+        "Modifica le voci solo nel calendario della persona che lo chiede, e solo se può modificare le voci del calendario.",
+        "Il tuo assistente personale può leggere i calendari. Per qualsiasi altro agente, lo attiva un proprietario o un amministratore dell’organizzazione."
+      ]
+    },
+    "health": {
+      "title": "Quando un account collegato smette di funzionare",
+      "text": [
+        "Quando il tuo account Google o Microsoft, o una casella di posta collegata con la sua password, smette di funzionare, ricevi una voce nella campanella. Nessun altro viene avvisato. La voce dice cosa fare:"
+      ],
+      "items": [
+        "<strong>Accedi di nuovo</strong> — il fornitore ha rifiutato l’accesso salvato, oppure la casella di posta ha rifiutato la password. Collega di nuovo l’account; per una casella di posta, con la password attuale.",
+        "<strong>Consenti di nuovo il calendario</strong> — l’account accede ancora, ma il fornitore non permette più a Nessie di leggerne il calendario. Fai clic su <strong>Consenti calendario</strong> accanto."
+      ],
+      "after": [
+        "La voce apre <strong>Account collegati</strong> → <strong>E-mail</strong>, dove risolvi il problema. Scompare quando l’account torna a funzionare. Un fornitore lento o non disponibile per poco non è un guasto e non invia nulla."
+      ]
+    },
+    "keys": {
+      "title": "Chiavi di accesso",
+      "text": [
+        "<strong>Sicurezza</strong> → <strong>Chiavi di accesso</strong> elenca le chiavi e le credenziali salvate per le integrazioni: le tue e quelle dell’organizzazione, del team in cui lavori e dei suoi progetti. I loro valori restano nella cassaforte."
+      ]
+    },
+    "showKey": {
+      "title": "Mostrare o copiare una chiave",
+      "text": [
+        "Puoi mostrare o copiare il valore di una chiave che puoi modificare: le tue chiavi, ogni chiave della pagina se sei proprietario o amministratore dell’organizzazione, e le chiavi di un progetto se il progetto è protetto (solo i suoi membri possono aprirlo) e tu ne sei membro."
+      ],
+      "steps": [
+        "Fai clic su <strong>Mostra</strong> o <strong>Copia</strong> nella riga della chiave.",
+        "Quando si apre <strong>Accedi di nuovo</strong>, dimostra che sei tu. Con un account Nessie, inserisci il codice che Nessie ti manda via email e, se ne usi una, il codice della tua app di autenticazione. Su un Nessie che la tua organizzazione ospita senza servizio di accesso, inserisci la tua password.",
+        "Il valore compare. Si nasconde di nuovo dopo 30 secondi o appena lasci la finestra."
+      ],
+      "after": [
+        "Dopo aver effettuato di nuovo l’accesso, in quel browser puoi mostrare valori per cinque minuti senza che ti venga richiesto. Copia non svuota gli appunti dopo. Puoi mostrare 30 valori in dieci minuti. Ogni Mostra e Copia viene registrato nel registro di controllo. Un membro supervisionato non può vedere i valori."
+      ]
+    },
+    "editKey": {
+      "title": "Modificare una chiave",
+      "steps": [
+        "Fai clic su <strong>Modifica</strong> su una chiave che puoi modificare.",
+        "Cambia il nome, la <strong>Descrizione</strong>, il <strong>Nome utente</strong>, l’<strong>Indirizzo web</strong> o la <strong>Nota</strong>. Per sostituire il valore, scrivilo in <strong>Nuovo valore</strong>; se lo lasci vuoto, il valore resta com’è.",
+        "Fai clic su <strong>Salva modifiche</strong>."
+      ],
+      "after": [
+        "Le integrazioni cercano una chiave per nome. Rinominarla cambia quel nome, quindi aggiorna tutto ciò che usa quello vecchio."
+      ]
+    },
+    "good": {
+      "title": "Buono a sapersi",
+      "items": [
+        "Il tuo colore, come ti chiamano gli agenti e cosa vede il tuo team del tuo calendario valgono in un’organizzazione. In un’altra organizzazione scegli di nuovo.",
+        "Un account Google o Microsoft appartiene al team in cui l’hai collegato."
+      ]
+    }
+  }
+}

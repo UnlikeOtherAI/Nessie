@@ -1,12 +1,15 @@
-import type {
-  SidebarMenuGroup,
-  SidebarMenuItem,
-  SidebarMenuModel,
-  SidebarMenuRow,
+import { SectionList } from '../../../lib/interface/catalogue.generated'
+import {
+  type SidebarMenuCount,
+  type SidebarMenuGroup,
+  type SidebarMenuModel,
+  type SidebarMenuRow,
 } from '../../../components/shared/sidebar-menu'
 import type { SidebarPerson } from '../types'
+import { buildChannelsMenuInboxGroup } from './buildChannelsMenuInboxGroup'
 import type { ChannelsMenuInput } from './input'
 import { channelsMenuRows } from './rows'
+import { readLiveInboxMenuContext } from './useChannelsMenuExpansion'
 
 export type { ChannelsMenuInput } from './input'
 
@@ -55,14 +58,22 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
   const { t } = input
   const {
     agentDmRow,
-    channelRow,
     groupDmRow,
     personRow,
     personalAssistantRow,
     productAssistantRow,
     projectRow,
+    projectUnread,
     starredEntry,
+    starredRooms,
+    unreadIn,
+    roomRows,
   } = channelsMenuRows(input)
+  const sharedRooms = roomRows(input.standaloneChannels, null)
+
+  const unreadBadge = (count: number): SidebarMenuCount | undefined => count > 0
+    ? { label: t.shell('sidebar.unreadCount', { count }), text: String(count) }
+    : undefined
 
   const isStarredPerson = (person: SidebarPerson): boolean =>
     input.starredUserIds.has(person.id)
@@ -76,54 +87,48 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
     || (input.personalAssistantChannelId && input.starredChannelIds.has(input.personalAssistantChannelId)),
   )
 
-  const directMessages: SidebarMenuItem[] = [
+  const productAssistants = input.sidebarProductAssistants
+    .filter((assistant) => !input.starredChannelIds.has(assistant.dmChannelId))
+  const agentDms = input.sidebarAgentDms.filter((agent) =>
+    !input.starredAgentIds.has(agent.id) && !input.starredChannelIds.has(agent.dmChannelId))
+  const groupDms = input.sidebarGroupDms.filter((group) => !input.starredChannelIds.has(group.dmChannelId))
+
+  const directMessages: SidebarMenuRow[] = [
     ...(assistantStarred ? [] : [personalAssistantRow()]),
     ...people(viewer ? [viewer] : []),
-    ...input.sidebarProductAssistants
-      .filter((assistant) => !input.starredChannelIds.has(assistant.dmChannelId))
-      .map(productAssistantRow),
-    ...input.sidebarAgentDms
-      .filter((agent) =>
-        !input.starredAgentIds.has(agent.id) && !input.starredChannelIds.has(agent.dmChannelId))
-      .map(agentDmRow),
-    ...input.sidebarGroupDms
-      .filter((group) => !input.starredChannelIds.has(group.dmChannelId))
-      .map(groupDmRow),
+    ...productAssistants.map(productAssistantRow),
+    ...agentDms.map(agentDmRow),
+    ...groupDms.map(groupDmRow),
     ...people(input.sidebarPeople.filter((person) => !person.isViewer)),
   ]
+  const starred = starredRooms()
+  const starredUnread = [...starred.values()].reduce((sum, count) => sum + count, 0)
+  const dmChannelIds = [
+    ...(assistantStarred ? [] : [input.personalAssistantChannelId]),
+    ...productAssistants.map((item) => item.dmChannelId),
+    ...agentDms.map((item) => item.dmChannelId),
+    ...groupDms.map((item) => item.dmChannelId),
+    ...input.sidebarPeople.filter((person) => !isStarredPerson(person)).map((person) => person.dmChannelId),
+  ].filter((id): id is string => Boolean(id))
+  const directUnread = directMessages.reduce((sum, row) => sum + (row.unread ?? 0), 0)
 
-  const groups: SidebarMenuGroup[] = [
-    {
-      id: 'top',
-      items: {
-        items: [
-          {
-            id: 'threads',
-            kind: 'row',
-            label: t.shell('sidebar.threads'),
-            onSelect: () => input.onNavigateThreads(),
-            selection: input.pathname === '/threads' ? 'current' : undefined,
-            unread: input.threadsUnreadCount,
-          },
-          {
-            id: 'unread-messages',
-            kind: 'row',
-            label: t.shell('sidebar.unreadMessages'),
-            onSelect: () => input.onNavigateUnreadMessages(),
-            selection: input.pathname === '/unread-messages' ? 'current' : undefined,
-            unread: input.unreadDirectMessageCount,
-          },
-        ],
-        status: 'ready',
-      },
-    },
-    ...(input.visibleStarredEntries.length === 0 ? [] : [{
+  const liveInbox = input.inbox ?? readLiveInboxMenuContext(input.collapsedProjectIds)
+
+  const sections: Record<typeof SectionList[number], SidebarMenuGroup | undefined> = {
+    inbox: buildChannelsMenuInboxGroup({ input, liveInbox, unreadBadge }),
+    starred: input.visibleStarredEntries.length === 0 ? undefined : {
       domId: 'sidebar-nav-starred',
-      header: { icon: 'star' as const, label: t.shell('sidebar.starred') },
+      header: {
+        icon: 'star' as const,
+        label: t.shell('sidebar.starred'),
+        contextAction: input.markReadAction({ kind: 'messages', channelIds: [...starred.keys()] }, starredUnread),
+        unreadWhenCollapsed: unreadBadge(starredUnread),
+      },
       id: 'starred',
+      starActions: 'menu' as const,
       items: { items: input.visibleStarredEntries.map(starredEntry), status: 'ready' as const },
-    }]),
-    {
+    },
+    projects: {
       domId: 'sidebar-nav-projects',
       header: {
         action: {
@@ -132,7 +137,13 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
           label: t.shell('projects.create'),
           onPress: input.onOpenCreateProject,
         },
+        contextAction: input.markReadAction({
+          kind: 'messages', projectIds: input.visibleSidebarProjects.map((project) => project.id),
+        }, input.visibleSidebarProjects.reduce((sum, project) => sum + unreadIn(project.channels), 0)),
         label: t.shell('navigation.projects'),
+        unreadWhenCollapsed: unreadBadge(input.visibleSidebarProjects.reduce(
+          (sum, project) => sum + projectUnread(project), 0,
+        )),
       },
       id: 'projects',
       items: {
@@ -142,7 +153,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
         status: 'ready',
       },
     },
-    {
+    channels: {
       domId: 'sidebar-nav-channels',
       header: {
         action: {
@@ -151,18 +162,19 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
           label: t.shell('sidebar.createChannel'),
           onPress: () => input.onOpenCreateChannel({ scope: 'standalone' }),
         },
+        contextAction: input.markReadAction({
+          kind: 'messages', channelIds: input.standaloneChannels.map((channel) => channel.id),
+        }, unreadIn(input.standaloneChannels)),
         label: t.shell('sidebar.sharedChannels'),
+        unreadWhenCollapsed: unreadBadge(unreadIn(input.standaloneChannels)),
       },
       id: 'channels',
       items: {
-        items: input.standaloneChannels.length === 0
-          ? [{ id: 'empty', kind: 'note', text: t.shell('sidebar.noSharedChannels'), tone: 'quiet' }]
-          : input.standaloneChannels.map((channel) =>
-            channelRow(channel, input.starredChannelIds.has(channel.id))),
+        items: sharedRooms.length ? sharedRooms : [{ id: 'empty', kind: 'note', text: t.shell('sidebar.noSharedChannels'), tone: 'quiet' }],
         status: 'ready',
       },
     },
-    {
+    dms: {
       domId: 'sidebar-nav-direct-messages',
       header: {
         action: {
@@ -171,12 +183,15 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
           label: t.shell('sidebar.startNewChat'),
           onPress: input.onNavigateNewConversation,
         },
+        contextAction: input.markReadAction({ kind: 'messages', channelIds: dmChannelIds }, directUnread),
         label: t.shell('sidebar.directMessages'),
+        unreadWhenCollapsed: unreadBadge(directUnread),
       },
       id: 'dms',
       items: { items: directMessages, status: 'ready' },
     },
-  ]
+  }
+  const groups = SectionList.flatMap(slot => sections[slot] ?? [])
 
   return {
     frame: 'aside',

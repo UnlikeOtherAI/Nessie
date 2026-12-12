@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { ModelConfigSchema } from '@nessie/config'
+
 import Fastify from 'fastify'
 
-import { registerAgentRoutes } from '../src/sections/agents/routes/agents.js'
-import { listLocalInferenceModelOptions } from '../src/sections/inference/public.js'
+import { registerAgentRoutes } from '../src/routes/agents.js'
+import { listLocalInferenceModelOptions } from '../src/services/local-inference-model-options.js'
 
 const actorContext = {
   actionContext: { requestId: 'request-1' },
@@ -29,7 +31,13 @@ test('an editing agent id resolves its own team, and a foreign agent is not disc
   const seenTeamIds: Array<string | null> = []
   const app = Fastify({ logger: false })
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+    user: { findUnique: async () => ({ displayName: 'Person' }) },
+    team: { findFirst: async () => ({ name: 'Agent team' }) },
+    modelSubscriptionAgentGrant: { findUnique: async () => null },
     agent: {
+      findUnique: async () => ({ systemManaged: false }),
       findFirst: async ({ where }: { where: { id: string } }) => {
         if (where.id === '11111111-1111-4111-8111-111111111111') {
           return { id: where.id, teamId: 'team-agent' }
@@ -39,32 +47,30 @@ test('an editing agent id resolves its own team, and a foreign agent is not disc
     },
     inferenceModel: { findMany: async () => [] },
     modelSubscription: { findMany: async () => [] },
+    // The person's own local options are read for the resolved team.
     scopedSetting: {
-      findMany: async () => [],
-    },
-    teamInferenceModelAvailability: {
-      findMany: async ({ where }: { where: { teamId: string } }) => {
-        seenTeamIds.push(where.teamId)
+      findMany: async ({ where }: { where: { OR?: Array<{ scope: string; teamId?: string }> } }) => {
+        for (const level of where.OR ?? []) if (level.scope === 'team') seenTeamIds.push(level.teamId ?? null)
         return []
       },
     },
   }
-  await app.register(async (scoped) => {
-    registerAgentRoutes(scoped, {
-      config: { model: { apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai' } },
-      isAgentAccessibleToActor: async () => true,
-      ledgerIdentity: null,
-      prisma: prisma as never,
-      requireActorContext: () => actorContext as never,
-    } as never)
-  }, { prefix: '/api/v1/agents' })
+  registerAgentRoutes(app, {
+    config: { model: ModelConfigSchema.parse({
+      provider: 'openai', apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai',
+    }) },
+    isAgentAccessibleToActor: async () => true,
+    ledgerIdentity: null,
+    prisma: prisma as never,
+    requireActorContext: () => actorContext as never,
+  } as never)
 
   try {
     const editing = await app.inject({
       method: 'GET',
       url: '/api/v1/agents/models?agentId=11111111-1111-4111-8111-111111111111',
     })
-    assert.equal(editing.statusCode, 200)
+    assert.equal(editing.statusCode, 200, editing.body)
     assert.deepEqual(seenTeamIds, ['team-agent'])
 
     const foreign = await app.inject({

@@ -1,0 +1,14 @@
+{
+  "label": "Aanmelding nieuwsbrief",
+  "title": "Ontvang updates van Nessie",
+  "description": "Productnieuws en updates van Nessie.",
+  "requiredNote": "geeft een verplicht veld aan",
+  "emailLabel": "E-mailadres",
+  "submit": "Aanmelden voor de nieuwsbrief",
+  "success": "Bijna klaar. We hebben je een e-mail gestuurd – bevestig je adres door op de link erin te klikken.",
+  "errors": {
+    "email": "Vul een geldig e-mailadres in.",
+    "failed": "Er ging iets mis. Probeer het opnieuw.",
+    "required": "Dit veld is verplicht."
+  }
+}

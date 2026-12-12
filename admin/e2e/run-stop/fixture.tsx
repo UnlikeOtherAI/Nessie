@@ -1,6 +1,7 @@
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 
@@ -8,6 +9,12 @@ import { AgentIdentityBlock } from '../../src/components/features/agents/AgentId
 import { ChannelLiveStreamTail } from '../../src/components/features/channels/ChannelLiveStreamTail'
 import { AgentLivenessHint } from '../../src/components/features/channels/AgentLivenessHint'
 import { useAgentLivenessHint } from '../../src/components/features/channels/useAgentLivenessHint'
+import { ToastProvider } from '../../src/providers/ToastProvider'
+import { ChannelComposer } from '../../src/components/features/channels/ChannelComposer'
+import { NO_MENTION_INVITE } from '../../src/components/features/channels/useMentionInviteGate'
+import { steeringReach } from '../../src/components/features/channels/steering-reach'
+import type { MentionInputHandle } from '../../src/components/shared/MentionInput'
+import { RunStopContinue } from '../../src/components/features/channels/RunStopContinue'
 import { ThinkingBubble } from '../../src/components/features/channels/ThinkingBubble'
 import type { AgentIdentity } from '../../src/components/shared/agent-identity'
 import { agentKeys } from '../../src/facades/agents/keys'
@@ -44,6 +51,8 @@ const initialEntries: PendingStreamMessage[] = [
     content: '',
     rootMessageId: null,
     runId: RUN_CHANNEL,
+    // The person the working composer is drawn for started this run.
+    steeringRequesterUserId: 'fixture-person',
     thinking: [
       { content: 'Reading the open tickets on the board.', id: '1', kind: 'reasoning' },
       { content: 'executor_mcp_call kelpie navigate', id: '2', kind: 'tool' },
@@ -102,6 +111,35 @@ const LivenessFixture = () => {
       isDedicatedAgentConversation={false} onOpenThoughtProcess={() => undefined}
       pendingMessages={pending} renderContent={(text) => text}
       resolveAgentIdentity={() => ({ agent: cto, name: cto.name })} thinkingSurface="channel" token={null}
+    />
+  </section>
+}
+
+const WorkingComposerFixture = ({ pending }: { pending: PendingStreamMessage[] }) => {
+  const { t } = useTranslation('channels')
+  const mentionRef = useRef<MentionInputHandle | null>(null)
+  const [message, setMessage] = useState('')
+  const reach = steeringReach({
+    channel: { type: 'dm' }, users: [{ id: 'fixture-person' }], currentUserId: 'fixture-person',
+    agents: [cto], pending, rootMessageId: null,
+  })
+  const recipient = reach?.reach === 'next_step' ? reach.agent.name : null
+  return <section aria-label="Working composer">
+    <ChannelComposer
+      attachments={{ staged: [], error: null, isUploading: false, attachmentIds: [],
+        addFiles: () => undefined, removeStaged: () => undefined, clearStaged: () => undefined,
+        restoreStaged: () => undefined }}
+      mentionRef={mentionRef} mentionEntities={[]} mentionInvite={NO_MENTION_INVITE}
+      placeholder={recipient
+        ? t('channels.messageWorkingAgent', { recipient }) : t('channels.messageRecipient', { recipient: cto.name })}
+      message={message} onChangeMessage={setMessage} isSendPending={false} hasUnresolvedAttempt={false}
+      sendError={null} pendingAgentInvites={[]} invitingAgentId={null} inviteErrors={{}} secretCapture={null}
+      onConfirmSecretCapture={async () => undefined} onDismissSecretCapture={() => undefined}
+      onInvitePendingAgent={() => undefined} onDismissPendingAgent={() => undefined}
+      onOversizePaste={() => undefined} onSubmitText={() => undefined}
+      onSubmitForm={(event) => event?.preventDefault()}
+      onInsertHashSign={() => mentionRef.current?.insertHashSign()}
+      onInsertAtSign={() => mentionRef.current?.insertAtSign()} onInsertEmoji={() => undefined}
     />
   </section>
 }
@@ -182,6 +220,16 @@ const Fixture = () => {
         />
       </section>
 
+      <section aria-label="Paused run" className="px-5">
+        <p>Paused. Continue, or reply to carry on.</p>
+        <RunStopContinue metadata={{ runStop: {
+          runId: RUN_THREAD, stopReason: 'paused',
+          checkpointId: '00000000-0000-4000-8000-0000000000c1', continuable: true,
+        } }} />
+      </section>
+
+      <WorkingComposerFixture pending={entries} />
+
       <LivenessFixture />
 
       <section aria-label="Agent page" className="flex items-start gap-3 px-5">
@@ -208,7 +256,7 @@ createRoot(root).render(
     <ApiClientProvider client={client}>
       <BrowserRouter>
         <LocalBackProvider>
-          <Fixture />
+          <ToastProvider><Fixture /></ToastProvider>
         </LocalBackProvider>
       </BrowserRouter>
     </ApiClientProvider>

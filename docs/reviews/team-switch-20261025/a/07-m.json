@@ -1,0 +1,38 @@
+{
+  "scenario": "tenant-switch-stale-lookup",
+  "width": 390,
+  "before": false,
+  "passed": true,
+  "documents": [
+    "https://rafiki.nessie.test/rafiki/channels",
+    "https://nessie.test/login"
+  ],
+  "counters": {
+    "sourceSwitches": 1,
+    "canonicalSwitches": 0,
+    "sourceHandoffs": 1,
+    "targetHandoffs": 0,
+    "sourceRedemptions": 1,
+    "targetRedemptions": 0,
+    "authorizations": 0,
+    "exchanges": 0,
+    "unrelatedReads": 6,
+    "revocations": 0,
+    "wrongTeamReads": 0,
+    "prematureTargetHandoffs": 0
+  },
+  "screenshots": [
+    "tenant-switch-stale-lookup-after-source-app-390.png",
+    "tenant-switch-stale-lookup-after-source-picker-390.png",
+    "tenant-switch-stale-lookup-after-source-opening-390.png",
+    "tenant-switch-stale-lookup-after-source-handoff-opening-390.png",
+    "tenant-switch-stale-lookup-after-canonical-restoring-source-390.png",
+    "tenant-switch-stale-lookup-after-canonical-opening-team-390.png",
+    "tenant-switch-stale-lookup-after-canonical-account-changed-390.png",
+    "tenant-switch-stale-lookup-after-stale-target-answer-ignored-390.png"
+  ],
+  "pendingResources": [],
+  "failedResources": [
+    "403 https://api.nessie.test/api/auth/uoa/team"
+  ]
+}

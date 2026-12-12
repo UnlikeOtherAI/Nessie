@@ -1,0 +1,427 @@
+{
+  "intro": "Dokumentit on paikka, jonne tiimisi kirjaa asiansa: suunnitelmat, muistiinpanot, spreadsheetit, wireframet ja jokainen lataamasi tiedosto. Ihmiset ja agentit työskentelevät samoissa dokumenteissa samoilla käyttöoikeussäännöillä, ja jokainen muutos tallentuu versiona, johon voit palata.",
+  "sections": {
+    "find": {
+      "title": "Mistä sen löytää",
+      "items": [
+        "<strong>Docs</strong> vasemmasta reunasta avaa Dokumentit siihen tiimiin, jossa olet. Puhelimella se on <strong>Docs</strong> alareunan palkissa.",
+        "Projektin dokumentit ovat myös projektissa: avaa <strong>Projektit</strong>, valitse projekti ja avaa <strong>Docs</strong>.",
+        "Agentin omat dokumentit ovat Dokumenteissa kohdassa <strong>Agentit</strong>.",
+        "Linkki dokumenttiin, jonka joku lähettää sinulle, avaa sen suoraan, jos saat nähdä sen."
+      ]
+    },
+    "before": {
+      "title": "Ennen kuin aloitat",
+      "text": [
+        "Mitään ei tarvitse asettaa. Jokaisella henkilöllä on alusta lähtien <strong>Omat dokumentit</strong>, ja jokaisella projektilla on oma kansionsa. Näet vain tiimisi dokumentit, jossa olet; vaihda tiimiä nähdäksesi toisen tiimin dokumentit."
+      ]
+    },
+    "browse": {
+      "title": "Selaa dokumenttejasi",
+      "text": [
+        "Vasen sarake listaa paikat, joissa dokumentit ovat. Avaa yksi, ja sen kansiot ja dokumentit ilmestyvät sen viereen. Valitse, miten näet ne, <strong>Näytä</strong>-valikosta työkalupalkissa:"
+      ],
+      "items": [
+        "<strong>Sarakkeet</strong> — jokainen kansio avautuu uuteen sarakkeeseen oikealle, joten näet aina, mistä tulit.",
+        "<strong>Puu</strong> — jokainen kansio yhdessä puussa vasemmalla, ja avoin dokumentti sen vieressä.",
+        "<strong>Lista</strong> — yksi kansio kerrallaan, ja jokaisen kohteen muokkauspäivä, koko ja tyyppi."
+      ],
+      "after": [
+        "Avaa dokumentti napsauttamalla tai napauttamalla sitä kerran dokumenttipuussa tai projektin <strong>Docs</strong>-valikossa.",
+        "<strong>Lajittele</strong> järjestää kansion nimen, muokkauspäivän, luontipäivän, koon tai tyypin mukaan. Alareunan palkki laskee kansion sisällön ja näyttää, kuinka paljon organisaatiosi tallennustilaa on käytössä."
+      ]
+    },
+    "search": {
+      "title": "Etsi asiakirja",
+      "steps": [
+        "Avaa <strong>Haku</strong> yläpalkista ja kirjoita vähintään kaksi merkkiä.",
+        "Valitse <strong>Koko teksti</strong> etsiäksesi kirjoittamiasi sanoja tai <strong>Semanttinen</strong>, jos haluat sisällyttää osumia merkityksen mukaan, jos mahdollista.",
+        "Avaa asiakirja <strong>Tieto-tuloksista</strong>. Haku käyttää valittua tiimiä ja pääsyäsi."
+      ],
+      "after": [
+        "Jos ladattu tiedosto puuttuu tuloksista, napsauta sen riviä hiiren kakkospainikkeella ja avaa <strong>Hae tietoja</strong>. <strong>Haettavissa</strong> näyttää, onko Nessie indeksoinut sen vai miksi se ei ole voinut."
+      ]
+    },
+    "places": {
+      "title": "Viimeisimmät, Jaettu minulle, Omat dokumentit, Tietotaulut, Agentit ja tilat",
+      "items": [
+        "<strong>Viimeisimmät</strong> — mitä sinä ja tiimisi muokkasitte viimeksi, uusin ensin.",
+        "<strong>Jaettu minulle</strong> — dokumentit, jotka muut jakoivat suoraan sinulle. Sen vieressä oleva luku laskee ne.",
+        "<strong>Omat dokumentit</strong> — omat dokumenttisi. Vain sinä näet ne ja ne, joille jaat ne.",
+        "<strong>Tietotaulut</strong> — tiimisi luettelot, joissa jokaiselle tiedolle on oma sarake. Ne ovat erillään kansioista. Katso <tables>tietotaulut</tables>.",
+        "<strong>Projektit</strong> — yksi kansio jokaista projektia kohden, johon kuulut. Kaikki projektissa näkevät sen. Organisaation omistajat ja ylläpitäjät voivat myös lukea valitun tiimin projektikansioita liittymättä projektiin.",
+        "<strong>Agentit</strong> — jokaisen agentin säilyttämät dokumentit. Ihmiset, jotka voivat nähdä agentin, voivat lukea ne.",
+        "<strong>Tilat</strong> — jaetut kansiot ihmisryhmälle, kuten yksi koko yritykselle."
+      ]
+    },
+    "spaces": {
+      "title": "Luo tila",
+      "text": [
+        "Tila on jaettu kansio omilla käyttöoikeuksillaan. Käytä sitä dokumenteille, jotka kuuluvat ryhmälle eivätkä yhdelle projektille tai yhdelle henkilölle."
+      ],
+      "steps": [
+        "Avaa Dokumentit ja valitse <strong>Uusi</strong> → <strong>Tila…</strong>, tai paina puussa <strong>Tilat</strong>-kohdan vieressä <strong>+</strong>.",
+        "Anna sille <strong>Nimi</strong>.",
+        "Valitse sen <strong>Näkyvyys</strong>. <strong>Organisaatio</strong> avaa tilan kaikille tiimissä, ja <strong>Projekti</strong> kaikille yhdessä projektissa. <strong>Yksityinen</strong>, <strong>Tiimi</strong> ja <strong>Kanava</strong> -tilat ovat avoinna vain niille henkilöille ja agenteille, jotka lisäät.",
+        "Rastita ne <strong>Agentit</strong>, joiden pitää voida lukea ja kirjoittaa siihen.",
+        "Paina <strong>Luo tila</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Vaihda, kuka on tilassa",
+      "text": [
+        "Avaa tila ja paina <strong>Jakaminen ja asetukset</strong> (työkalupalkin liukusäätönappi), tai valitse <strong>Jakaminen ja asetukset…</strong> sen valikosta. Siellä voit vaihtaa sen nimen, kuvauksen ja näkyvyyden, lisätä tai poistaa <strong>Käyttöoikeuden omaavat henkilöt</strong> ja <strong>Käyttöoikeuden omaavat agentit</strong>, ja kytkeä päälle <strong>Rajoita muokkausta</strong>, jotta vain luettelemasi henkilöt voivat muuttaa mitään; kaikki muut voivat yhä lukea. Jokainen muutos tallentuu, kun teet sen."
+      ]
+    },
+    "create": {
+      "title": "Luo dokumentti, spreadsheet, tietotaulu tai wireframe",
+      "steps": [
+        "Avaa kansio, johon sen pitää tulla.",
+        "Paina <strong>Uusi</strong> ja valitse <strong>Kansio</strong>, <strong>Dokumentti</strong>, <strong>Spreadsheet</strong>, <strong>Tietotaulu</strong>, <strong>Wireframe</strong> tai <strong>Lataa…</strong>.",
+        "Kirjoita nimi. Uusi dokumentti avautuu editoriin; spreadsheet tai wireframe avautuu valmiina käytettäväksi."
+      ],
+      "after": [
+        "Napsauttamalla hiiren oikealla kansion tyhjää kohtaa saat samat vaihtoehdot. Tyhjä kansio näyttää myös painikkeet niille, jotka sinne kuuluvat.",
+        "Tietotaulua ei tallenneta kansioon: se avautuu kohtaan <strong>Tietotaulut</strong>, ja projektin kansiossa luotu tietotaulu kuuluu siihen projektiin."
+      ]
+    },
+    "write": {
+      "title": "Kirjoita ja julkaise dokumentti",
+      "steps": [
+        "Avaa dokumentti ja paina <strong>Muokkaa</strong>.",
+        "Kirjoita. Otsikot, luettelot, taulukot, linkit ja kuvat toimivat kaikki, ja muutoksesi tallentuvat kirjoittaessasi.",
+        "Paina <strong>Julkaise</strong>, kun se on valmis muille, tai pidä se luonnoksena. Paina <strong>Valmis</strong> lopettaaksesi muokkaamisen."
+      ],
+      "items": [
+        "Voit julkaista tavallisia asiakirjoja omistamasi agentin Asiakirjat-osiossa organisaatiosi hyväksyntäsääntöjen mukaisesti. Avaa keskustelussa hyväksyntäkortti nähdäksesi, julkaistiinko tarkistettu versio. Jos asiakirja on muuttunut tai pääsysi on päättynyt, kortti kertoo, miksi julkaiseminen pysähtyi. Tarkista asiakirja ja oma pääsysi ennen uuden tarkistuksen pyytämistä.",
+        "<strong>Luonnokset.</strong> Dokumentti, joka on merkitty <strong>Luonnos</strong>, ei ole vielä julkaistu. Haku löytää sen vasta, kun se on julkaistu.",
+        "<strong>Tunnisteet.</strong> Kirjoita tunnisteet tekstin alle; pilkku tai välilyönti muuttaa jokaisen tageiksi, joilla dokumentteja voi etsiä.",
+        "<strong>Linkit dokumenttien välillä.</strong> Kirjoita <strong>[[</strong> ja otsikon alku linkittääksesi toisen dokumentin. Jos sitä ei ole vielä olemassa, Nessie tarjoaa luomista. Dokumentti listaa dokumentit, jotka linkittävät siihen, kohdassa <strong>Linkitetty täältä</strong>.",
+        "<strong>Liitteet.</strong> <strong>Lisää liite</strong> dokumentin alareunassa lisää siihen tiedoston, sijoittamatta sitä kansioon.",
+        "<strong>Avustaja.</strong> Oikean yläreunan <strong>Avustaja</strong>-painike avaa agentin dokumentin viereen. Se lukee dokumentin, jolla olet, ja voi muokata sitä puolestasi samalla Muokkaa- ja tallennustavalla, jota käytät itse."
+      ]
+    },
+    "files": {
+      "title": "Lataa tiedostoja ja avaa ne",
+      "steps": [
+        "Avaa kansio ja valitse <strong>Uusi</strong> → <strong>Lataa…</strong>, tai vedä tiedostoja tietokoneeltasi kansioon.",
+        "Seuraa latauksen edistymistä kansion alareunassa. Voit ladata kerralla enintään 500 tiedostoa ja 5 Gt."
+      ],
+      "items": [
+        "<strong>Esikatselut.</strong> PDF-tiedostot, kuvat, videot, ääni ja tekstitiedostot avautuvat Dokumenteissa. Muut Office-tiedostot, kirjat ja pitkät tiedostot avautuvat haettavana tekstiesikatseluna; lataa tiedosto nähdäksesi alkuperäisen asettelun.",
+        "<strong>Word-asiakirjat.</strong> Lataa .docx-tiedosto, niin sen teksti ja perusrakenne tuodaan muokattavaan Nessie-asiakirjaan. Muotoilu voi poiketa alkuperäisestä. Alkuperäinen tiedosto on ladattavissa myös asiakirjan muokkaamisen jälkeen.",
+        "<strong>Spreadsheet-tiedostot.</strong> Ladattu .xlsx-, .csv- tai .tsv-tiedosto muuttuu spreadsheetiksi, jota voit muokata täällä. Katso <spreadsheets>Spreadsheets</spreadsheets>.",
+        "<strong>Tekstitiedostot.</strong> Markdown-, HTML- ja pelkkä teksti -tiedostoja voi muokata paikan päällä painikkeilla <strong>Muokkaa Markdownia</strong>, <strong>Muokkaa HTML:ää</strong> tai <strong>Muokkaa tekstitiedostoa</strong>.",
+        "<strong>Tiedoston uusi versio.</strong> Jos muokkaat tiedostoa toisessa sovelluksessa, valitse tiedoston valikosta <strong>Lähetä uusi versio…</strong> ja valitse tarkistettu tiedosto. Sen linkki ja versiohistoria pysyvät mukana.",
+        "<strong>Arkistot.</strong> .zip- tai muu arkisto näyttää sisältönsä kohdalla <strong>View archive contents</strong>. <strong>Unarchive</strong> asettaa sisällön uuteen kansioon sen viereen. Voit säilyttää ZIP-tiedoston myöhempää lataamista varten. Alkuperäinen arkisto säilyy paikallaan purkamisen jälkeen."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Tallenna tiedosto keskustelusta",
+      "steps": [
+        "Avaa liite keskustelussa ja paina <strong>Tallenna asiakirjoihin</strong>.",
+        "Valitse kansio, johon voit kirjoittaa. Tallennettu tiedosto ottaa kyseisen kansion käyttöoikeussäännöt, joten tarkista, kuka voi lukea sen ennen tallentamista."
+      ]
+    },
+    "htmlMockups": {
+      "title": "HTML-mallit",
+      "text": [
+        "Lataa erillinen HTML-tiedosto, jos sinulla on jo suunniteltu sivu. Valitse rautalankamalli, jos haluat hahmotella useita sivuja, joilla on yhteisiä komponentteja; sen sivut kirjoitetaan YAML-muodossa. Agentti voi muokata kumpaa tahansa puolestasi.",
+        "Dokumentit näyttää HTML-mallit ja rautalankamallit upotetussa esikatselussa. HTML-tiedostolla on kolme näkymää: <strong>Preview</strong> näyttää sivun, <strong>Code</strong> näyttää sen HTML-koodin editorissa ja <strong>Side by side</strong> näyttää molemmat, ja sivu päivittyy kirjoittaessasi. Valitse <strong>Phone</strong> nähdäksesi sivun puhelimen leveydellä.",
+        "Jos haluat muuttaa sanamuotoja koskematta koodiin, paina Preview-näkymässä <strong>Edit text</strong> -painiketta ja kirjoita suoraan sivulle. Kaikki muutoksesi, sivulla tai koodissa, tallentuvat samalla kun teet niitä, ja tiedoston sulkeminen sulkee tämän version. JavaScript on pois päältä, kunnes kytket päälle <strong>Interactive preview</strong> -tilan, joka suorittaa itsenäisen HTML-tiedoston, jotta voit kokeilla sen toimintoja.",
+        "Jos haluat agentin muuttavan sivua, kirjoita, mitä haluat, sen vieressä olevaan chatiin. Leveällä näytöllä chat on auki vasemmalla; <strong>Chat</strong> piilottaa tai näyttää sen. Keskustelu on sinulle yksityinen. Agentti tallentaa jokaisen muutoksen uutena versiona, ja kaikki, jotka voivat avata tiedoston, näkevät sen.",
+        "Kun muilla on tiedosto auki, heidän profiilikuvansa näkyvät sen yläpuolella olevassa palkissa sekä sen henkilön nimi, joka muuttaa tiedostoa, agentti mukaan lukien. Muutokset näkyvät, kun ne tallennetaan. Jos kirjoitatte samaan aikaan, molemmat muutokset säilyvät; jos muutitte samoja sanoja, sinun muutoksesi jäävät ja muiden muutokset säilyvät versiohistoriassa.",
+        "Päivitä olemassa oleva malli valitsemalla tiedoston valikosta <strong>Upload new version…</strong> ja sitten muokattu HTML-tiedosto. Linkki ja versiohistoria säilyvät."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframe-mallit",
+      "text": [
+        "Valitse <strong>Uusi</strong> → <strong>Wireframe</strong> luonnostellaksesi verkkosivuston tai sovelluksen. Seuraa esikatselussa olevia linkkejä tai siirry sivulle käyttämällä <strong>Tiedostot</strong>. Kun muutat <strong>Wireframe style</strong> -tyylin <strong>Cards</strong>- tai <strong>Lines</strong>-muotoon, se muuttaa sen kaikille, jotka avaavat metallikehyksen.",
+        "Paina <strong>Muokkaa agentin kanssa</strong> ja sano, mitä haluat muuttaa. Keskustelu on sinulle yksityinen. Tallennetut muokkaukset näkyvät kaikille, jotka voivat avata rautalankakehyksen."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Tuo rautalankamallipaketti",
+      "text": [
+        "Siirrä kopio valitsemalla <strong>Download .wf.zip</strong>. Valitse kohdekansiosta <strong>New</strong> → <strong>Upload…</strong> ja valitse paketti. Tuotu teräskehys on muokattavissa ja sisältää sen jaetut komponentit."
+      ]
+    },
+    "versions": {
+      "title": "Palaa aiempaan versioon",
+      "steps": [
+        "Avaa dokumentin valikko ja valitse <strong>Versiohistoria</strong>, tai paina avoimen dokumentin alareunan kellopainiketta.",
+        "Valitse versio. Kaksi saraketta näyttävät, mitä se sanoi ja mitä dokumentti sanoo nyt, erot merkittyinä.",
+        "Paina <strong>Palauta uutena versiona</strong> tuodaksesi sen takaisin. Nykyinen teksti säilyy myös historiassa, joten mitään ei katoa."
+      ],
+      "after": [
+        "<strong>Nimeä tämä versio…</strong> dokumentin muokkausvalikossa antaa nykyiselle versiolle nimen, jotta luettelo on mielekäs kuukauden päästä. Tiedoston historiasta voit ladata minkä tahansa aiemman version."
+      ]
+    },
+    "comments": {
+      "title": "Kommentit ja muistiinpanot",
+      "items": [
+        "<strong>Kommentit</strong> ovat dokumentin alla. Kirjoita kohtaan <strong>Lisää kommentti…</strong>, vastaa, reagoi ja <strong>Ratkaise</strong> ketju, kun se on valmis; <strong>Avaa uudelleen</strong> tuo sen takaisin.",
+        "<strong>Muistiinpanot</strong> kuuluvat tiettyyn kohtaan. Valitse teksti ja paina <strong>Lisää muistiinpano</strong>; kohta pysyy korostettuna. Jos joku poistaa tekstin myöhemmin, muistiinpano pysyy listassa merkittynä orpona."
+      ],
+      "after": [
+        "Agentit lukevat kommentteja ja muistiinpanoja ja voivat kirjoittaa niitä, joten voit jättää agentille muistiinpanon juuri siihen lauseeseen, jonka tarkoitat."
+      ]
+    },
+    "sharing": {
+      "title": "Kuka näkee mitä",
+      "text": [
+        "Se, missä dokumentti sijaitsee, päättää, kuka sen voi nähdä. Avaa <strong>Tiedot</strong> tai valikon <strong>Jakaminen…</strong>, nähdäksesi vastauksen mistä tahansa dokumentista selkeästi sanoin."
+      ],
+      "items": [
+        "<strong>Omat dokumentit</strong> — vain sinä, ja ne, joille jaat dokumentin.",
+        "<strong>Projektin Docs</strong> — kaikki projektissa. Jos haluat muuttaa, kuka ne näkee, muuta projektin jäseniä; erillistä jakamista ei ole.",
+        "<strong>Tila</strong> — ne ihmiset, joille sen näkyvyys ja asetukset sallivat.",
+        "<strong>Agentin dokumentit</strong> — ihmiset, jotka voivat nähdä tuon agentin."
+      ]
+    },
+    "share": {
+      "title": "Jaa dokumentti omista dokumenteistasi",
+      "steps": [
+        "Napsauta dokumenttia, tiedostoa tai kansiota hiiren oikealla ja valitse <strong>Jakaminen…</strong>.",
+        "Valitse henkilö kohdasta <strong>Lisää henkilö…</strong>.",
+        "Valitse <strong>Voi katsella</strong>, jotta hän voi lukea ja ladata sen, tai <strong>Voi muokata</strong>, jotta hän voi muuttaa sitä myös.",
+        "Paina <strong>Valmis</strong>. He näkevät sen heti kohdassa <strong>Jaettu minulle</strong>; kenenkään ei tarvitse hyväksyä sitä."
+      ],
+      "after": [
+        "Joka voi muokata dokumenttiasi, ei silti voi jakaa, siirtää, julkaista tai poistaa sitä. Heidän muutoksensa tallentuvat versioina heidän nimissään, ja sinä julkaiset ne. Kansion jakaminen kattaa myös myöhemmin lisättävät kohteet. Hallitse jakoa siinä tiimissä, jolle asiakirja kuuluu. Vastaanottajat näkevät vain asiakirjat ja kansioiden nimet, joihin heillä on käyttöoikeus. Jaetut dokumentit eivät näy toisen henkilön haussa.",
+        "Jos jaat asiakirjan suoraan jonkun kanssa, hänen puolestaan suoritettava tavoite voi lukea asiakirjan tekstin niin kauan kuin jako on voimassa. Vastaanottaja voi lukea tallennetun vastauksen tavoitteen keskustelussa niin kauan kuin jako on voimassa ja hänellä on pääsy muihin lähteisiin."
+      ]
+    },
+    "links": {
+      "title": "Lähetä linkki",
+      "text": [
+        "<strong>Kopioi linkki</strong> dokumentin valikossa kopioi sen osoitteen. <strong>Jaa linkki</strong> avoimen dokumentin yläreunassa tekee saman, ja puhelimella se avaa puhelimen oman jakovalikon. Vastaanottajan täytyy kirjautua sisään, ja hänellä täytyy jo olla pääsy dokumenttiin."
+      ]
+    },
+    "publicLinks": {
+      "title": "Dokumentin jakaminen linkillä",
+      "text": [
+        "Jaa dokumentti tai tiedosto henkilölle, jolla ei ole Nessie-tiliä. Voit jakaa tiimin tai projektin dokumentin, jota voit avata ja muokata, tai oman dokumentin kohdasta <strong>Omat dokumentit</strong>, jos tiimisi sallii jakamisen linkillä. Arkaluonteisia dokumentteja ja agentille yksityisiä dokumentteja ei voi jakaa näin."
+      ],
+      "steps": [
+        "Napsauta tiedostoa hiiren kakkospainikkeella Asiakirjoissa tai agentin tiedostoissa ja valitse Jaa.",
+        "Rajoita latausten määrää (oletuksena kolme), aseta päättymisaika tai salli käyttö kaikille linkin saaneille tai yhdelle vastaanottajalle. Yksi vastaanottaja tarvitsee sähköpostitse lähetetyn koodin. Linkki vanhenee tunnin kuluttua ensimmäisestä latauksesta.",
+        "Luo linkki ja kopioi se tai lähetä se sähköpostitse. Vastaanottaja avaa sivun ja valitsee Lataa. Voit lopettaa jakamisen samassa ikkunassa."
+      ],
+      "after": [
+        "Linkki voi näyttää asiakirjan uudemmat versiot. Se pysähtyy, jos asiakirja arkistoidaan, poistetaan tai tehdään arkaluonteiseksi. Asiakirjan siirtäminen toiseen tiimiin peruuttaa linkin.",
+        "Organisaation omistaja tai järjestelmänvalvoja voi avata <strong>Turvallisuus</strong> → <strong>Asiakirjan jakaminen</strong> valitussa tiimissä. Linkkien jakamisen poistaminen käytöstä estää olemassa olevat linkit, kun asetus on pois päältä. Jos haluat poistaa tietyn URL-osoitteen pysyvästi käytöstä, valitse linkin kohdalla <strong>Lopeta jakaminen</strong>. Asiakirjan jakaminen uudelleen luo uuden URL-osoitteen."
+      ]
+    },
+    "organise": {
+      "title": "Nimeä uudelleen, siirrä ja poista",
+      "text": [
+        "Napsauta mitä tahansa dokumenttia tai kansiota hiiren oikealla — tai paina sen <strong>⋯</strong>-painiketta, tai pidä sitä painettuna kosketusnäytöllä — saadaksesi sen valikon."
+      ],
+      "items": [
+        "<strong>Nimeä uudelleen</strong> (F2) muuttaa sen nimen paikan päällä.",
+        "<strong>Siirrä…</strong> avaa kansionvalitsimen. Voit myös vetää kohteita kansioon. Jos siirto muuttaisi sitä, kuka sen näkee, Nessie kertoo, kuka sen näkee sen jälkeen, ja kysyy ensin.",
+        "<strong>Poista</strong> kysyy kerran yhden dokumentin tai pienen kansion kohdalla. Kansion poistaminen, jossa on enemmän sisältöä, tai useiden kohteiden poistaminen kerralla kysyy toisen kerran, koska se poistaa kaiken sisällä kaikilta. Poistamista ei voi perua."
+      ]
+    },
+    "bulk": {
+      "title": "Lataa, siirrä tai poista useita kerralla",
+      "steps": [
+        "Avaa varsinainen kansio ja paina <strong>Valitse asiakirjat</strong>. Tarkista puhelimessa sen <strong>Lisää</strong>-valikko. Siirry <strong>Viimeisin</strong>- tai <strong>Jaettu minun kanssani</strong> -kohdassa ensin kohteen kansioon.",
+        "Rastita halutut kohteet tai valitse <strong>Valitse kaikki</strong>.",
+        "Paina <strong>Lataa ZIP</strong>, <strong>Siirrä…</strong> tai <strong>Poista</strong>."
+      ],
+      "after": [
+        "Voit ladata kohteita, joita voit lukea. Niiden siirtäminen tai poistaminen vaatii kirjoitusoikeudet. Jos kohteen siirtäminen tai poistaminen epäonnistuu, voit yrittää uudelleen keskeneräisiä kohteita samasta kansiosta.",
+        "ZIP-korttiin mahtuu jopa 500 kohdetta ja 60 MiB. Se sisältää valittujen kansioiden sisällön, joita voit lukea. Asiakirjat saapuvat Markdown- tai HTML-muodossa, laskentataulukot .xlsx-muodossa, lankakehykset .wf.zip-muodossa ja tiedostot alkuperäisessä muodossaan. Jos valikoima on liian suuri, lataa se pienemmissä erissä."
+      ]
+    },
+    "phone": {
+      "title": "Puhelimellasi",
+      "text": [
+        "Dokumentit toimii puhelimella samalla tavalla. Kansiot avautuvat yksi kerrallaan; <strong>Uusi</strong> → <strong>Lataa…</strong> lisää kuvia ja tiedostoja puhelimesta kansioon, jossa olet, ja <strong>Jaa linkki</strong> lähettää dokumentin puhelimen jakovalikon kautta."
+      ]
+    },
+    "download": {
+      "title": "Lataa tiedosto laitteellesi",
+      "steps": [
+        "Avaa ladattu tiedosto <strong>Docsista</strong> tai projektin <strong>Docsista</strong> ja paina sitten <strong>Lataa</strong>. Voit myös valita tiedoston rivivalikosta <strong>Lataa</strong>.",
+        "Valitse Android-sovelluksessa kohdekansio. Valitse iPhone- tai iPad-sovelluksen jakotaulukosta <strong>Tallenna tiedostoihin</strong>. Selaimessa tiedosto kulkee selaimesi lataukset läpi."
+      ],
+      "after": [
+        "Jos sovellus pyytää sinua päivittämään latauksia, asenna päivitys tai avaa Nessie selaimessasi. Käytä selainta tiedostoille, joiden koko on yli 64 MiB."
+      ]
+    },
+    "project": {
+      "title": "Projektin Docs",
+      "text": [
+        "Jokaisella projektilla on oma dokumenttikansionsa, joka näkyy projektissa kohdassa <strong>Docs</strong> ja Dokumenteissa kohdassa <strong>Projektit</strong>. Se on sama kansio molemmissa paikoissa. Kaikki projektissa voivat lukea ja kirjoittaa siihen, ja samoin voivat projektissa työskentelevät agentit. Sen yläreunassa oleva <strong>Tietotaulut</strong> luettelee projektiin kuuluvat tietotaulut."
+      ]
+    },
+    "linkedTickets": {
+      "title": "Katso dokumenttiin linkitetyt tiketit",
+      "text": [
+        "Tiketti voi linkittää dokumentteja ja kansioita omasta <strong>Dokumentit</strong>-osiostaan; katso <boards>Taulut ja tiketit</boards>. Jokainen linkitetty dokumentti listaa nämä tiketit tämän jälkeen kohdassa <strong>Linkitetyt tiketit</strong> tekstinsä alla.",
+        "Samanlainen luettelo näkyy vielä kahdessa paikassa. Tiketissä <strong>Esitelty täällä</strong> listaa viestit, joissa agentti esitteli sen. Asiakkaan sivulla Asiakkaat-osiossa <strong>Tiketit</strong> listaa tiketit, jotka on tehty hänen keskusteluistaan."
+      ],
+      "steps": [
+        "Avaa dokumentti ja vieritä sen tekstin alle.",
+        "Valitse tiketti avataksesi sen omalla taululla. <strong>Takaisin</strong> palauttaa sinut dokumenttiin."
+      ],
+      "after": [
+        "Näet vain tiketit, jotka voit avata, ja vain niin kauan kuin tiketin projekti voi vielä lukea dokumenttia. Muut tiketit jätetään pois eikä niitä lasketa. <strong>Näytä lisää tikettejä</strong> lataa seuraavat."
+      ]
+    },
+    "activity": {
+      "title": "Katso, mitä asiakirjassa on muuttunut",
+      "text": [
+        "Tekstin alla jokaisella asiakirjalla on <strong>Toiminta</strong>-ryhmä. Se vastaa yhteen kysymykseen: mikä muuttui ja kuka muutti."
+      ],
+      "steps": [
+        "Avaa asiakirja ja vieritä tekstin alapuolelle.",
+        "Paina <strong>Toiminta</strong>, niin luettelo näkyy uusin ensin: milloin asiakirja luotiin, jokainen tallennettu versio tekijöineen ja muistiinpanoineen sekä nimeämiset, siirrot, arkistoinnit, palautukset ja julkaisut.",
+        "Paina <strong>Näytä lisää</strong> nähdäksesi vanhemmat muutokset."
+      ],
+      "after": [
+        "Tallennetut versiot ja luominen säilyvät niin kauan kuin asiakirja on olemassa. Nimeämiset, siirrot, arkistoinnit ja julkaisut säilytetään 31 päivää, ja luettelo kertoo, mistä päivästä alkaen se voi vastata. Lyhennetty luettelo sanoo sen; se ei koskaan näytä täydelliseltä."
+      ]
+    },
+    "agents": {
+      "title": "Agentit ja dokumentit",
+      "text": [
+        "Agentit käyttävät Dokumentteja kuten ihmiset, eivätkä koskaan näe enempää kuin saavat: agentti lukee tilan vain silloin, kun tilan näkyvyys tai asetukset päästävät sen sisään."
+      ]
+    },
+    "agentsRead": {
+      "title": "Pyydä agenttia lukemaan tai kirjoittamaan",
+      "text": [
+        "Pyydä agenttia keskustelussa etsimään, lukemaan, tiivistämään tai kirjoittamaan dokumentti. Se hakee dokumentit, jotka se voi lukea, avaa ne ja vastaa niiden perusteella. Kun se kirjoittaa uutta dokumenttia, ikkuna näyttää tekstin saapuvan agentin kirjoittaessa; paina <strong>Piilota</strong>, jos haluat jatkaa työtä sen valmistuessa, tai <strong>Pysäytä — mitään ei tallenneta</strong> peruaksesi. Kun se on tallennettu, <strong>Avaa dokumentti</strong> vie sinut siihen."
+      ]
+    },
+    "agentsReview": {
+      "title": "Tarkista, mitä agentti muutti",
+      "text": [
+        "Agentin luonnostelema dokumentti on merkitty <strong>Agentin luonnos</strong>, ja kansion työkalupalkki näyttää <strong>Tarvitsee tarkistusta</strong> sekä odottavien määrän. Avaa yksi ja paina <strong>Tarkista muutokset</strong> nähdäksesi, mitä muuttui, <strong>Pyydä muutoksia</strong> kertoaksesi agentille kommentilla, tai <strong>Julkaise</strong>. Jokainen agentin muokkaus on versio, joten voit aina palauttaa aiemman."
+      ]
+    },
+    "agentsLive": {
+      "title": "Näe, kuka on dokumentissa",
+      "text": [
+        "Kun muut — ihmiset tai agentit — ovat avanneet saman dokumentin tai spreadsheetin, heidän kuvansa ilmestyvät yläreunaan, ja heidän paikkansa tekstissä on merkitty. Vie hiiri kuvan päälle nähdäksesi, missä he ovat."
+      ]
+    },
+    "triggers": {
+      "title": "Kerro agentille, kun dokumentti muuttuu",
+      "text": [
+        "Agentti voi tarkistaa projektin dokumentit aina, kun joku tallentaa ne — tarkistaen sopimuksen, päivittäen yhteenvedon tai kertoen kanavalle, mikä muuttui."
+      ],
+      "steps": [
+        "Projektin Docs-kohdassa tai tilassa, jonka kaikki organisaatiossa näkevät, napsauta kansiota, dokumenttia tai tiedostoa hiiren oikealla ja valitse <strong>Kerro agentille, kun tämä muuttuu…</strong>.",
+        "Valitse agentti ja kanava, johon se raportoi.",
+        "Valitse, mikä sen herättää: dokumentit, tiedostot tai molemmat, <strong>Jokaisella tallennuksella</strong> tai vain <strong>Julkaisussa</strong>.",
+        "Aseta <strong>Hiljainen ikkuna</strong>: kuinka kauan agentti odottaa ensimmäisen tallennuksen jälkeen, jotta muokkausten sarja muuttuu yhdeksi tarkistukseksi.",
+        "Kirjoita agentin <strong>Ohjeet</strong> ja tallenna."
+      ],
+      "after": [
+        "Dokumentissa näkyy sitten <strong>Lähetetty</strong> agentille tarkistettavaksi, ja <strong>Tarkistanut</strong>, kun se on katsonut; valikon <strong>Avaa tarkistuksen ketju</strong> avaa keskustelun. Keskeytät tai muutat sen kohdassa <strong>Ylläpito</strong> → <strong>Automaatiot</strong>. Agentti ei koskaan herää omiin muokkauksiinsa, eikä spreadsheetit herätä sitä."
+      ]
+    },
+    "sync": {
+      "title": "Pidä kopio tietokoneellasi",
+      "text": [
+        "Nessie Computer -sovelluksella tietokoneesi kansio voi pitää kopion tiimisi dokumenteista, joka pysyy ajan tasalla molempiin suuntiin. Katso <folderSync>Synkronoi dokumentit tietokoneellesi</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Mitä sanat tarkoittavat",
+      "items": [
+        "<strong>Luonnos</strong> — ei vielä julkaistu. Haku löytää sen, kun se on julkaistu.",
+        "<strong>Agentin luonnos</strong> — agentti kirjoitti tai muutti sitä, eikä henkilö ole vielä tarkistanut sitä.",
+        "<strong>Tarvitsee tarkistusta</strong> — tämän kansion agentin luonnokset, jotka odottavat sinua.",
+        "<strong>Haettavissa</strong> — haku voi löytää sen. <strong>Indeksoidaan…</strong> tarkoittaa, että sitä luetaan; <strong>Ei indeksoitu</strong> kertoo, miksi sitä ei voi löytää.",
+        "<strong>Voi katsella</strong> / <strong>Voi muokata</strong> — mitä henkilö, jonka kanssa jaoit, saa tehdä.",
+        "<strong>Synkronoitu kohteeseen</strong> — kopio näistä dokumenteista säilytetään tietokoneella."
+      ]
+    },
+    "good": {
+      "title": "Hyvä tietää",
+      "items": [
+        "Dokumentit kuuluvat yhteen tiimiin. Mikään toisesta tiimistä ei näy täällä, ei edes organisaation omistajille ja ylläpitäjille.",
+        "Poistettua dokumenttia ei voi palauttaa. Arkistoitu dokumentti on poistunut kansiostaan, mutta sen versiot säilytetään.",
+        "Agentit noudattavat samoja käyttöoikeuksia kuin ihmiset. Agentti, jota ei päästetä tilaan, ei voi lukea sen sisältöä, kuka tahansa pyytääkin.",
+        "Yhdistetyt tekoälysovellukset, kuten ChatGPT ja Claude, voivat lukea ja muokata dokumenttejasi sinun nimissäsi. Katso <connect>Yhdistä ChatGPT ja Claude</connect>."
+      ]
+    },
+    "research": {
+      "title": "Tutkimus DeepWaterilla",
+      "text": [
+        "Avaa <strong>Tutkimus</strong> keskustelun tai vastausketjun viestikentän vierestä tai <strong>Asiakirjat</strong>-osiosta. Jos toiminto ei ole käytettävissä, noudata asennusohjetta; organisaation omistaja tai ylläpitäjä voi ottaa sen käyttöön tiimille."
+      ],
+      "steps": [
+        "Kirjoita kysymys ja taustatiedot ja suunnittele DeepWaterin kanssa. Tarkenna lukuja vastaamalla suunnittelijalle. Tarkista ehdotukset ennen aloittamista.",
+        "Valitse tutkimuksen syvyys, lukujen yksityiskohtaisuus ja raportin kieli. Lisäasetuksissa ovat haun laatu, lähdekielet, ajantasaisuus ja kirjoitustyyli. Syvyys määrää tutkimustyön laajuuden; lukujen yksityiskohtaisuus ei määritä tarkkaa sanamäärää. Muutokset lähetetään seuraavan vastauksen tai käynnistyksen yhteydessä.",
+        "Valitse koko raportti tai pelkkä yhteenveto ja aloita. Tutkimuskortti päivittyy keskustelussa. Voit avata tallennetun yhteenvedon koko raportin valmistelun aikana. Avaa tulos Asiakirjoissa tarkistaaksesi lähdeviitteet tai lataa raportti ja lähteet."
+      ],
+      "items": [
+        "Peruutus pyytää pysäyttämään työn; odota vahvistusta. Pysäytettyä tutkimusta ei voi jatkaa. Tuonnin uusi yritys tallentaa olemassa olevan tuloksen uudelleen, ei toista tutkimusta. Jos käyttöoikeutesi on muuttunut, aloita uusi tutkimus viestin ohjeiden mukaan.",
+        "Aloittamaton tutkimuspyyntösi on yksityinen. Julkaiseminen osoitteessa research.deepwater.live on oletuksena pois käytöstä; sen käyttöönotto tekee valmiista raportista julkisen.",
+        "Raportin yksityiskohtaisuusvalinta Väitöskirja tarkoittaa kattavia lukuja, laajempaa kirjoittamista ja näytön tarkastelua. Se voi kestää kauemmin, eikä pituus ole kiinteä. Tutkimuksen syvyys valitaan erikseen. Vain yhteenveto ohittaa loppuraportin, myös väitöskirjan. Anna DeepWaterin valita palauttaa molemmat yksityiskohtaisuusasetukset suunnittelijalle."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Dokumentit Sarakkeet-näkymässä: Selaa, Omat dokumentit ja Spring menu launch -kansio vierekkäin.",
+      "caption": "Sarakkeet: jokainen kansio avautuu sen viereen, josta tulit."
+    },
+    "tree": {
+      "alt": "Dokumentit Puu-näkymässä, ja Launch plan -dokumentti auki kansiopuun vieressä.",
+      "caption": "Puu: jokainen kansio vasemmalla, avoin dokumentti oikealla."
+    },
+    "list": {
+      "alt": "Kansion Lista-näkymä, jossa on kunkin kohteen muokkauspäivä, koko ja tyyppi.",
+      "caption": "Lista: yksi kansio, päivämäärät, koot ja tyypit."
+    },
+    "newSpace": {
+      "alt": "Luo tila -ikkuna, jossa on Nimi, näkyvyysvalinnat ja Agentit.",
+      "caption": "Luo tila: nimi, kuka sen näkee ja mitkä agentit voivat työskennellä siinä."
+    },
+    "newMenu": {
+      "alt": "Uusi-valikko: Kansio, Dokumentti, Spreadsheet, Wireframe ja Lataa.",
+      "caption": "Uusi lisää kansion, dokumentin, spreadsheetin tai wireframen, tai lataa tiedostoja."
+    },
+    "archive": {
+      "alt": "Arkiston sisältö luetteloituna ikkunassa, ja painike Pura arkisto.",
+      "caption": "Katso arkiston sisälle, ja pura se sitten viereiseen kansioon."
+    },
+    "versions": {
+      "alt": "Versiohistoria, joka vertaa Launch planin aiempaa versiota nykyiseen.",
+      "caption": "Versiohistoria merkitsee, mikä muuttui. Palauta uutena versiona tuo aiempi takaisin."
+    },
+    "share": {
+      "alt": "Launch planin Jaa-ikkuna, jossa yksi henkilö voi muokata.",
+      "caption": "Jaa Omat dokumentit -kohdasta: valitse henkilö ja se, voiko hän katsella vai muokata."
+    },
+    "menu": {
+      "alt": "Dokumentin valikko: Avaa, Muokkaa, Tiedot, Jakaminen, Versiohistoria, Nimeä uudelleen, Siirrä, Kopioi linkki ja Poista.",
+      "caption": "Napsauta mitä tahansa dokumenttia tai kansiota hiiren oikealla nähdäksesi sen valikon."
+    },
+    "select": {
+      "alt": "Kansion kohteiden valinta: kaksi kohdetta rastitettuna ja painikkeet Lataa ZIP, Siirrä ja Poista.",
+      "caption": "Valitse dokumentit: lataa ZIP, siirrä tai poista useita kerralla."
+    },
+    "phoneFolder": {
+      "alt": "Dokumenttikansio puhelimella.",
+      "caption": "Kansio puhelimella."
+    },
+    "phoneDocument": {
+      "alt": "Dokumentti auki puhelimella, ylhäällä Jaa linkki ja alhaalla Muokkaa.",
+      "caption": "Dokumentti puhelimella, jossa on Jaa linkki."
+    },
+    "project": {
+      "alt": "Projektin Docs, jonka kansiot ovat projektivalikossa ja tyhjä kansio valmiina tiedostoille.",
+      "caption": "Projektin Docs: sama kansio kuin Dokumenteissa, projektin sisällä."
+    }
+  }
+}

@@ -32,6 +32,7 @@ import { ResearchRunOutcome } from './ResearchRunOutcome'
  */
 
 export const ResearchBriefDialog = ({
+  freshForRunId,
   initialTopic,
   onClose,
   onCreated,
@@ -40,6 +41,7 @@ export const ResearchBriefDialog = ({
   runId,
   screenOrigin,
 }: {
+  freshForRunId?: string
   initialTopic: string
   onClose: () => void
   onCreated: (runId: string) => void
@@ -64,7 +66,9 @@ export const ResearchBriefDialog = ({
   const title = runId ? (shown ? researchName(shown) : t('common.research')) : t('common.newResearch')
   const description = shown ? (
     <span className="flex flex-wrap items-center gap-2">
-      <Pill size="sm" tone={STATUS_TONE[shown.status]} uppercase={false}>{researchStatusLabel(shown.status)}</Pill>
+      <Pill size="sm" tone={STATUS_TONE[shown.status]} uppercase={false}>
+        {researchStatusLabel(shown.status, shown.stages)}
+      </Pill>
       {shown.title && shown.title.trim() !== shown.topic.trim() ? (
         <span className="text-[color:var(--tx3)]">{shown.topic}</span>
       ) : null}
@@ -92,7 +96,7 @@ export const ResearchBriefDialog = ({
           <ResearchReadinessScreen
             onClose={onClose}
             state={readiness.state}
-            viewerIsOwner={readiness.viewerIsOwner}
+            viewerIsOrganizationAdmin={readiness.viewerIsOrganizationAdmin}
           />
         )
       }
@@ -103,10 +107,12 @@ export const ResearchBriefDialog = ({
           </p>
         )
       }
-      return <ResearchBriefNewForm initialTopic={initialTopic} onCreated={onCreated} origin={origin} />
+      return <ResearchBriefNewForm freshForRunId={freshForRunId}
+        initialTopic={initialTopic} onCreated={onCreated} origin={origin} />
     }
     if (brief && me) {
-      return <BriefWorkspace brief={brief} meUserId={me.user.id} onStartAgain={onStartAgain} shownIn={shownIn} />
+      return <BriefWorkspace key={brief.id} brief={brief} meUserId={me.user.id}
+        onStartAgain={onStartAgain} shownIn={shownIn} />
     }
     if (runWithoutBrief) {
       return (
@@ -130,7 +136,7 @@ export const ResearchBriefDialog = ({
   }
 
   return (
-    <Dialog description={description} onClose={onClose} open size="xl" title={title}>
+    <Dialog description={description} onClose={onClose} open size={runId ? 'xl' : 'lg'} title={title}>
       <div data-testid="research-brief-dialog">{body()}</div>
     </Dialog>
   )

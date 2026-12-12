@@ -1,14 +1,20 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { parseOrganizationId, parseUserId } from '@nessie/schemas'
-import { AGENT_DESIGNER_SLUG, globalAgentHomeDmKey } from '@nessie/team-admin'
+import { parseOrganizationId, parseUserId, globalAgentHomeKey } from '@nessie/schemas'
+import { AGENT_DESIGNER_SLUG } from '@nessie/team-admin'
 
+import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import {
   runExecutorDescriptorReviewPrepareTool,
+  runExecutorInspectTool,
+  runExecutorListTool,
   runExecutorPairTool,
   runExecutorWorkspacePromotionPrepareTool,
 } from './executors.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+
+/** The team a home is in: every home key names one. */
+const HOME_TEAM = '77777777-7777-4777-8777-777777777777'
 
 /**
  * Which surface an executor tool may act on.
@@ -29,9 +35,10 @@ const USER_ID = '11111111-1111-4111-8111-111111111111'
 const ORGANIZATION_ID = '33333333-3333-4333-8333-333333333333'
 const OTHER_ORGANIZATION_ID = '99999999-9999-4999-8999-999999999999'
 
-const DESIGNER_HOME_DM_KEY = globalAgentHomeDmKey({
+const DESIGNER_HOME_DM_KEY = globalAgentHomeKey({
   organizationId: ORGANIZATION_ID,
   slug: AGENT_DESIGNER_SLUG,
+  teamId: HOME_TEAM,
   userId: USER_ID,
 })
 
@@ -202,4 +209,18 @@ test('workspace-promotion preparation is limited to an exact reviewed command an
     }), { reviewCommandId: 'not-a-uuid' }),
     /reviewCommandId must be a UUID/,
   )
+})
+
+test('the executor inventory reads record the person before anything is read', async () => {
+  // The database is unreachable here: each read throws, and the run still
+  // knows it consumed this person's reach.
+  const prisma = new Proxy({}, { get: () => { throw new Error('database unreachable') } }) as never
+  for (const read of [
+    (context: BuiltinToolRuntimeContext) => runExecutorListTool(context),
+    (context: BuiltinToolRuntimeContext) => runExecutorInspectTool(context, { executorId: USER_ID }),
+  ]) {
+    const sink = createConsumedSourceSink()
+    await assert.rejects(read(makeContext({ consumedSources: sink, prisma })), /database unreachable/)
+    assert.deepEqual(sink.list(), [{ scopeId: USER_ID, scopeType: 'user' }])
+  }
 })

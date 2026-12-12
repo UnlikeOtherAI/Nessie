@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Ne işe yarar",
+    "text": [
+      "<strong>Gelen Kutusu</strong>, e-postanızı ve okunmamış Nessie konuşmalarınızı bir araya getirir. Araç değiştirmeden postayı okur, düzenler ve yanıtlar, yanıtlara yetişir ve bir iletiyi işe dönüştürürsünüz."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Kanallar</strong>'ı açın. <strong>Gelen Kutusu</strong> menünün ilk bölümüdür; <strong>Yıldızlı</strong>, <strong>Projeler</strong>, <strong>Kanallar</strong> ve <strong>Doğrudan mesajlar</strong>'ın üzerindedir.",
+      "<strong>İleti dizileri</strong> ve okunmamış mesajlar artık menünün tepesindeki ayrı satırlarda değil, <strong>Gelen Kutusu</strong> içindedir. Posta, dizi ve okunmamışlara giden eski bağlantılar orada açılır.",
+      "<strong>Ayarlarınız</strong> → <strong>Bağlı hesaplar</strong> veya <strong>Yönetim</strong> → <strong>E-posta adresleri</strong> altında <strong>Postayı aç</strong>'ı seçin."
+    ]
+  },
+  "connect": {
+    "title": "E-posta hesabı bağlama",
+    "steps": [
+      "<strong>Gelen Kutusu</strong>'nun yanındaki <strong>+</strong> düğmesine basıp <strong>Posta kutusu bağla</strong>'yı seçin.",
+      "Gmail, Microsoft 365 veya başka bir adres seçin. Gmail ve Microsoft 365 sağlayıcıda oturum açmanızı ister. Diğer adresler IMAP ve SMTP sunucularını ve parolayı kullanır.",
+      "Posta kutusu <strong>Gelen Kutusu</strong> altında görünür. <strong>⋯</strong> menüsünde <strong>Posta kutusu ayarları</strong> ve <strong>Şimdi eşitle</strong> bulunur."
+    ]
+  },
+  "privacy": {
+    "title": "Kişisel ve ekip posta kutuları",
+    "items": [
+      "Kişisel posta kutusunda kilit ve <strong>Yalnızca siz</strong> ibaresi görünür. Ekip arkadaşlarınız postasını, dosyalarını, taslaklarını, arama sonuçlarını ve okunmamış sayılarını görmez.",
+      "Ekip posta kutusu, seçili ekipte erişimi olan kişilere açıktır.",
+      "Müşteri kanalları ve kişisel bir posta kutusundan gönderilen Giden Kutusu iletilerine gelen yanıtlar, yanıtlar atanıp izlensin diye <clients>Müşteriler › Gelen Kutusu</clients> bölümünde yanıtlanır; ilgisiz kişisel postalar gizli kalır.",
+      "<strong>Yalnızca siz</strong> kutusundan bir şey ekibin göreceği bir yere kopyalanmadan önce Nessie onay ister."
+    ]
+  },
+  "organise": {
+    "title": "Postayı okuma ve düzenleme",
+    "items": [
+      "İki veya daha fazla posta kutusunda <strong>Tüm gelen kutuları</strong> postaları en yeniden başlayarak birlikte gösterir. Bir konuşmayı açtığınızda en yeni ileti en üstte görünür.",
+      "Posta kutusunun oku klasörleri açar: <strong>Gelen Kutusu</strong>, <strong>İşaretli</strong>, <strong>Taslaklar</strong>, <strong>Gönderilenler</strong>, <strong>Arşiv</strong>, <strong>İstenmeyen</strong>, <strong>Çöp</strong> ve kendi klasör ya da etiketleriniz. Yanıt gelmeyen gönderdiğiniz iletiler biri yanıtlayana kadar Gönderilenler’de kalır.",
+      "<strong>Tümü</strong>, <strong>Okunmamış</strong>, <strong>İşaretli</strong> veya <strong>Dosyalar</strong>'ı gösterin. Aramayı <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> veya <code>since:2026-01-31</code> ile daraltın.",
+      "Birden çok konuşmayı seçip birlikte okundu yapın, işaretleyin, arşivleyin, taşıyın veya çöpe atın."
+    ]
+  },
+  "shortcuts": {
+    "title": "Klavye kısayolları",
+    "text": [
+      "Bilgisayarda ve iPad'e bağlı klavyeyle çalışır."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Sonraki veya önceki konuşma"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Yanıtla, tümünü yanıtla, ilet"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Arşivle, çöpe taşı"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "İşaretle, okundu veya okunmadı yap, klasöre taşı"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Yeni e-posta, ara"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Gönder"
+      },
+      {
+        "term": "Boşluk",
+        "meaning": "Seçili dosyayı önizle"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Seçimi temizle veya kapat"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Nessie konuşmalarına yetişme",
+    "items": [
+      "<strong>İleti dizileri</strong> takip ettiğiniz yanıt dizilerini listeler. Okunmamış olmasa da menüde kalır.",
+      "Okunmamış mesajı olan her proje ile <strong>Doğrudan</strong> ve <strong>Paylaşılan</strong> kanallar için bir satır görünür. Hepsini okuyunca kaybolur.",
+      "Bir satırı açınca okunmamış konuşmalar, okuduğunuzun yanında ilk okunmamış mesajdan başlayarak görünür. Orada yanıtlayın.",
+      "Satırı okundu yapmak için sağ tıklayın veya uzun basın."
+    ]
+  },
+  "compose": {
+    "title": "Yazma ve gönderme",
+    "steps": [
+      "<strong>Yeni e-posta</strong>'yı ya da bir iletide <strong>Yanıtla</strong>, <strong>Tümünü yanıtla</strong> veya <strong>İlet</strong>'i seçin.",
+      "<strong>Kimden</strong> alanını kontrol edin, alıcıları ekleyip yazın. Metni biçimlendirebilir, resim ve imza ekleyebilir veya sesle yazdırabilirsiniz.",
+      "Dosya eklemek için sürükleyin, cihazınızdan seçin ya da <strong>Nessie Belgelerinden ekle</strong>'yi kullanın. Kopyasını ekleyebilir veya belgeye bağlantı koyabilirsiniz.",
+      "<strong>Gönder</strong>'e basın. Taslağı geri getiren <strong>Geri al</strong> için 15 saniyeniz vardır."
+    ]
+  },
+  "files": {
+    "title": "Dosyalar ve uzak resimler",
+    "items": [
+      "Önizlemek için eki açın. iPhone ve iPad'de Hızlı Bakış'ta, Android'de sistem görüntüleyicisinde açılır.",
+      "Dosyayı indirin veya <documents>Belgeler</documents>'deki bir klasöre kopyasını koymak için <strong>Belgelere kaydet</strong>'i seçin.",
+      "Başkalarından gelen e-postalardaki uzak resimler, gönderen iletiyi açtığınızı anlamasın diye engellenir; güveniyorsanız <strong>Resimleri yükle</strong>’yi seçin. Kendi gönderdiğiniz e-postalar resimlerini her zaman gösterir."
+    ]
+  },
+  "actions": {
+    "title": "E-postayı işe dönüştürün",
+    "terms": [
+      {
+        "term": "Bilet oluştur",
+        "meaning": "Konu, özet, e-postaya bağlantı ve seçtiğiniz dosyalarla bir bilet oluşturur."
+      },
+      {
+        "term": "Finansa gönder",
+        "meaning": "Faturayı veya fişi incelenmek üzere Finans'a iletir. Ekipte Finans erişimi gerekir."
+      },
+      {
+        "term": "Kabul et, Belki, Reddet",
+        "meaning": "Takvim davetini (.ics dosyası) yanıtlar ve takviminizle çakışıp çakışmadığını gösterir."
+      },
+      {
+        "term": "Kanalda paylaş",
+        "meaning": "Bir kanala veya doğrudan mesaja e-postanın bağlantısını ya da onayladığınız alıntıyı gönderir."
+      },
+      {
+        "term": "Aracıya sor",
+        "meaning": "Bu posta kutusuna erişimi olan bir aracıdan özet, yanıt taslağı veya yapılacaklar listesi ister."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Gelen kutusunu Claude veya Codex'ten kullanma",
+    "text": [
+      "Bağlı bir yapay zekâ uygulaması iki araç bölümünü kullanabilir: <strong>Mail</strong> ve <strong>Channels · Inbox</strong>. Yalnızca sizin ulaştıklarınıza, <strong>Ayarlarınız</strong> → <strong>Güvenlik</strong> → <strong>Nessie MCP</strong> altında işaretlediğiniz izin ve posta kutularıyla ulaşır. Okuma, değiştirme ve gönderme ayrı izinlerdir.",
+      "Gönderme izni olan uygulama her seferinde sormaz. Her e-posta 15 saniye bekler ve bu sürede geri alınabilir. Bkz. <connect>yapay zekâ uygulaması bağlama</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Telefonda ve masaüstünde",
+    "items": [
+      "iPhone ve iPad: kaydırma işlemli ve Hızlı Bakış'lı yerel posta ekranları. iPad menüyü, listeyi ve iletiyi yan yana gösterir.",
+      "Android: kaydırma ve geri alma içeren yerel ekranlar, geniş ekranlarda yan yana liste ve ileti, sistemin dosya görüntüleme ve kaydetme ekranları.",
+      "Masaüstü uygulaması: yeni e-posta, yanıtla, tümünü yanıtla, arşivle ve tüm kutuları eşitle kısayollarıyla bir <strong>Mail</strong> menüsü."
+    ]
+  },
+  "good": {
+    "title": "Bilmekte fayda var",
+    "items": [
+      "Bir aracı posta kutusunu ancak ona erişim verildikten sonra okur.",
+      "Aracının <strong>Yalnızca siz</strong> kutusundan okudukları ekip arkadaşlarınıza gösterilmez.",
+      "Çöpe atma <strong>Çöp</strong> klasöründen geri alınabilir."
+    ]
+  }
+}

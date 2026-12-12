@@ -24,10 +24,10 @@ export const standingAccessStateLine = (row: StateRow, t: TFunction<'executors'>
       const reason = row.suspendedReason
         ? t(SUSPENDED_BECAUSE[row.suspendedReason])
         : t('standing.reason.fallback')
-      return t('standing.state.suspendedLine', { reason, author: row.authorName })
+      return t('standing.state.suspendedLine', { reason, author: row.authorName ?? t('common:unknownUser') })
     }
     case 'preparing':
-      return t('standing.state.preparingLine', { author: row.authorName })
+      return t('standing.state.preparingLine', { author: row.authorName ?? t('common:unknownUser') })
     case 'live':
     case 'ended':
       return null
@@ -54,7 +54,7 @@ export const standingAccessEndCopy = (
   t: TFunction<'executors'>,
 ) => ({
   body: t(row.trigger ? 'standing.end.bodyNamed' : 'standing.end.bodyDeleted', {
-    author: row.authorName,
+    author: row.authorName ?? t('common:unknownUser'),
     trigger: row.trigger?.name ?? '',
   }),
   confirmLabel: t('standing.end.confirm'),

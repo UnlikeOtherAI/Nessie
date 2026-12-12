@@ -10,8 +10,8 @@ import Fastify from 'fastify'
 
 import { hashPassword } from '../src/auth/password.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
-import { registerExecutorRoutes } from '../src/sections/executors/routes/executors.js'
-import type { ExecutorsSectionDeps } from '../src/sections/executors/deps.js'
+import { registerExecutorRoutes } from '../src/routes/executors.js'
+import type { RouteDeps } from '../src/routes/types.js'
 
 /**
  * Confirming a workspace promotion from its review card, through the real
@@ -36,6 +36,7 @@ type World = {
   organizationId: string
   promotionId: string
   threadId: string
+  teamId: string
   userId: string
 }
 
@@ -86,6 +87,7 @@ const seedWorld = async (prisma: PrismaClient, suffix: string, secret: string): 
       lastSeenAt: new Date(),
       organizationId: organization.id,
       pairingOwnerUserId: user.id,
+      pairingTeamId: team.id,
       privateAssignments: {
         create: [
           { principalKind: 'user', role: 'admin', userId: user.id },
@@ -186,7 +188,7 @@ const seedWorld = async (prisma: PrismaClient, suffix: string, secret: string): 
   const actor = AuthorizedActionContextSchema.parse({
     actionContext: { requestId: randomUUID() },
     actor: { actorId: user.id, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: organization.id },
+    tenant: { organizationId: organization.id, teamId: team.id },
   })
   const prepared = await prepareExecutorWorkspacePromotion(prisma, secret, actor, { reviewCommandId: command.id })
   const message = await prisma.message.create({
@@ -220,7 +222,7 @@ const seedWorld = async (prisma: PrismaClient, suffix: string, secret: string): 
     messageId: message.id,
     organizationId: organization.id,
     promotionId: prepared.promotionId,
-    threadId: thread.id,
+    threadId: thread.id, teamId: team.id,
     userId: user.id,
   }
 }
@@ -236,7 +238,9 @@ runDatabaseTest('confirming a workspace promotion tells every open screen its ca
       where: { binding: { executor: { organization: { name: organizationName } } } },
       select: { queueJobId: true },
     })
-    await prisma.executorCommand.deleteMany({ where: { binding: { executor: { organization: { name: organizationName } } } } })
+    await prisma.executorCommand.deleteMany({
+      where: { binding: { executor: { organization: { name: organizationName } } } },
+    })
     await prisma.executorBinding.deleteMany({ where: { executor: { organization: { name: organizationName } } } })
     await prisma.queueJob.deleteMany({ where: { id: { in: queueJobs.map((job) => job.queueJobId) } } })
     await prisma.executor.deleteMany({ where: { organization: { name: organizationName } } })
@@ -248,39 +252,43 @@ runDatabaseTest('confirming a workspace promotion tells every open screen its ca
 
   const published: Published[] = []
   const app = Fastify()
-  await app.register(async (scoped) => {
-    registerExecutorRoutes(scoped, {
-      buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes,
-      config: { api: { rateLimit: {} } },
-      encryptionKeyRing: secret,
-      prisma,
-      rateLimiter: { guard: async () => ({ allowed: true }) },
-      realtimeHub: {
-        publishWs: async (scopes: unknown[], input: { data: Record<string, unknown>; event: string }) => {
-          published.push({ data: input.data, event: input.event, scopes })
-          return { ...input, ts: new Date().toISOString(), type: 'event' }
-        },
+  registerExecutorRoutes(app, {
+    buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes,
+    config: { api: { rateLimit: {} }, storage: { maxUploadBytes: 5 * 1024 ** 3 } },
+    encryptionKeyRing: secret,
+    prisma,
+    rateLimiter: { guard: async () => ({ allowed: true }) },
+    realtimeHub: {
+      publishWs: async (scopes: unknown[], input: { data: Record<string, unknown>; event: string }) => {
+        published.push({ data: input.data, event: input.event, scopes })
+        return { ...input, ts: new Date().toISOString(), type: 'event' }
       },
-      requireActorContext: () => AuthorizedActionContextSchema.parse({
-        actionContext: { requestId: randomUUID() },
-        actor: { actorId: world.userId, actorType: 'user', roles: ['member'] },
-        tenant: { organizationId: world.organizationId },
-      }),
-      requireUserActor: () => true,
-    } as unknown as ExecutorsSectionDeps)
-  }, { prefix: '/api/v1/executors' })
+    },
+    requireActorContext: () => AuthorizedActionContextSchema.parse({
+      actionContext: { requestId: randomUUID() },
+      actor: { actorId: world.userId, actorType: 'user', roles: ['member'] },
+      tenant: { organizationId: world.organizationId, teamId: world.teamId },
+    }),
+    requireUserActor: () => true,
+  } as unknown as RouteDeps)
   t.after(() => app.close())
 
   const response = await app.inject({
     method: 'POST',
     payload: { confirmationToken: world.confirmationToken, currentPassword: PASSWORD },
-    url: `/api/v1/executors/workspace-promotions/${world.promotionId}/confirm`,
+    url: `/api/v1/executors/executor-workspace-promotions/${world.promotionId}/confirm`,
   })
   assert.equal(response.statusCode, 200, response.body)
   const body = JSON.parse(response.body) as { data: Record<string, unknown> }
   assert.equal(body.data.promotionId, world.promotionId)
   assert.equal(body.data.executorId, world.executorId)
   assert.ok(typeof body.data.commandId === 'string', 'the promotion was queued as a command')
+  const command = await prisma.executorCommand.findUniqueOrThrow({
+    where: { id: body.data.commandId as string },
+  })
+  const source = command.humanAuthority as { actor: { actorId: string }; actionContext: Record<string, unknown> }
+  assert.equal(source.actor.actorId, world.userId, 'promotion keeps the actual prepared caller')
+  assert.equal('roles' in source.actionContext, false)
   assert.equal('closedReviewCards' in body.data, false, 'the closed cards are the route’s to announce, not to return')
 
   const promotion = await prisma.executorContinuation.findUniqueOrThrow({ where: { id: world.promotionId } })

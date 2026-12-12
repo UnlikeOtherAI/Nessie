@@ -7,7 +7,7 @@ import { isResearchNotFound, useResearchRun } from '../../../facades/deep-water/
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Pill } from '../../primitives/Pill'
 import { SkeletonBlock } from '../../primitives/Skeleton'
-import { ChatCardShell } from '../channels/ChatCardShell'
+import { ChatCardShell } from '../../shared/ChatCardShell'
 import { researchStatusLabel, STATUS_TONE, researchName } from './research-presentation'
 import { useResearchBriefDoorway } from './ResearchBriefHost'
 import { ResearchRunBody } from './ResearchRunBody'
@@ -40,16 +40,18 @@ const Withheld = ({ children }: { children: string }) => (
   </div>
 )
 
-export const ResearchRunCard = ({ metadata }: { metadata: Record<string, unknown> | undefined }) => {
+export const ResearchRunCard = ({
+  metadata, projectedReceipt = false
+}: { metadata: Record<string, unknown> | undefined; projectedReceipt?: boolean }) => {
   const runId = readResearchRunRef(metadata)
-  return runId ? <ResolvedResearchRunCard runId={runId} /> : null
+  return runId ? <ResolvedResearchRunCard projectedReceipt={projectedReceipt} key={runId} runId={runId} /> : null
 }
 
-const ResolvedResearchRunCard = ({ runId }: { runId: string }) => {
+const ResolvedResearchRunCard = ({ runId, projectedReceipt }: { runId: string; projectedReceipt: boolean }) => {
   const { t } = useTranslation('deepWater')
   const { me } = useAuthSession()
   const query = useResearchRun(runId)
-  const run = query.data && query.data.id === runId ? query.data : null
+  const run = !isResearchNotFound(query.error) && query.data?.id === runId ? query.data : null
   const meUserId = me?.user.id ?? null
 
   if (!run && query.isPending) {
@@ -73,13 +75,15 @@ const ResolvedResearchRunCard = ({ runId }: { runId: string }) => {
   return (
     <ChatCardShell testId="research-card">
       <div className="flex flex-col gap-2" data-status={run.status}>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-[11px] font-semibold uppercase text-[color:var(--tx3)]">{t('run.label')}</span>
-          <Pill size="sm" tone={STATUS_TONE[run.status]} uppercase={false}>{researchStatusLabel(run.status)}</Pill>
+          <Pill size="sm" tone={STATUS_TONE[run.status]} uppercase={false}>
+            {researchStatusLabel(run.status, run.stages)}
+          </Pill>
         </div>
-        <p className="text-sm font-semibold text-[color:var(--tx)]">{researchName(run)}</p>
+        <p className="break-words text-sm font-semibold text-[color:var(--tx)]">{researchName(run)}</p>
         {/* A research card is posted in the conversation its research was asked in. */}
-        <ResearchRunBody meUserId={meUserId} run={run} shownIn="its_conversation" />
+        <ResearchRunBody projectedReceipt={projectedReceipt} meUserId={meUserId} run={run} shownIn="its_conversation" />
       </div>
     </ChatCardShell>
   )
@@ -91,26 +95,29 @@ const ResolvedResearchRunCard = ({ runId }: { runId: string }) => {
  * blocked delivery its Retry, a failed research its Start again — read live
  * from the run, so an action that no longer applies is gone.
  */
-export const ResearchNoticeActions = ({ metadata }: { metadata: Record<string, unknown> | undefined }) => {
+export const ResearchNoticeActions = ({
+  metadata, projectedReceipt = false
+}: { metadata: Record<string, unknown> | undefined; projectedReceipt?: boolean }) => {
   const parsed = DeepWaterNoticeMessageMetadataSchema.safeParse(
     metadata?.deepWaterNotice === undefined ? null : { deepWaterNotice: metadata.deepWaterNotice },
   )
   if (!parsed.success) return null
   const { kind, runId } = parsed.data.deepWaterNotice
   if (kind !== 'result' && kind !== 'blocked' && kind !== 'failed') return null
-  return <ResolvedNoticeActions runId={runId} />
+  return <ResolvedNoticeActions projectedReceipt={projectedReceipt} key={runId} runId={runId} />
 }
 
-const ResolvedNoticeActions = ({ runId }: { runId: string }) => {
+const ResolvedNoticeActions = ({ runId, projectedReceipt }: { runId: string; projectedReceipt: boolean }) => {
   const { me } = useAuthSession()
   const doorway = useResearchBriefDoorway()
   const query = useResearchRun(runId)
-  const run = query.data && query.data.id === runId ? query.data : null
+  const run = !isResearchNotFound(query.error) && query.data?.id === runId ? query.data : null
   if (!run) return null
   return (
     <div className="mt-2" data-testid="research-notice-actions">
       <ResearchRunOutcome
         actionsOnly
+        projectedReceipt={projectedReceipt}
         meUserId={me?.user.id ?? null}
         onStartAgain={doorway.openNew}
         run={run}

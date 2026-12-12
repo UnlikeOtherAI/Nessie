@@ -1,12 +1,23 @@
+import { userMessageForFailureReason } from './failure-notice-test-copy.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
   classifyError,
   resolveRecovery,
-  userMessageForFailureReason,
 } from './error-classification.js'
 import { ProviderInvocationError } from '@nessie/runtime'
+import { AgentFailureNoticeKeySchema } from '@nessie/schemas'
+import { readFileSync } from 'node:fs'
+
+test('budget notices are no longer produced, but messages that already carry them still display', () => {
+  const catalog = JSON.parse(readFileSync(new URL('../../../admin/src/i18n/locales/en-GB/channels.json',
+    import.meta.url), 'utf8')) as { agentFailure: Record<string, string> }
+  for (const key of ['root_usage_unknown', 'root_allowance_exhausted', 'root_input_allowance']) {
+    assert.equal(AgentFailureNoticeKeySchema.parse(key), key)
+    assert.ok(catalog.agentFailure[key])
+  }
+})
 import { EmptyProviderResponseError, ProviderOutputLimitError } from './output-finalization.js'
 
 test('an exhausted empty-provider recovery is terminal', () => {
@@ -14,7 +25,6 @@ test('an exhausted empty-provider recovery is terminal', () => {
   assert.equal(classifyError(error), 'empty_response')
   assert.deepEqual(resolveRecovery('empty_response', 0, { remaining: 6, total: 6 }), {
     action: 'surface_error',
-    userMessage: userMessageForFailureReason('empty_response'),
   })
 })
 
@@ -22,7 +32,7 @@ test('a repeated provider output limit remains distinct from an empty response',
   const error = new ProviderOutputLimitError()
   assert.equal(classifyError(error), 'provider_output_limit')
   assert.deepEqual(resolveRecovery('provider_output_limit', 0, { remaining: 6, total: 6 }), {
-    action: 'surface_error', userMessage: userMessageForFailureReason('provider_output_limit'),
+    action: 'surface_error',
   })
 })
 
@@ -41,16 +51,59 @@ test('missing model credentials tell the user how to resolve the problem', () =>
   assert.equal(classifyError(error), 'credentials_missing')
   assert.equal(
     userMessageForFailureReason(classifyError(error)),
-    'No API key is configured for the model provider. Ask a team owner to add the provider credential, then try again.',
+    'No API key is configured for the model provider. Ask a team owner or admin to add the provider credential, then try again.',
   )
   assert.deepEqual(
     resolveRecovery(classifyError(error), 0, { remaining: 6, total: 6 }),
     {
       action: 'surface_error',
-      userMessage:
-        'No API key is configured for the model provider. Ask a team owner to add the provider credential, then try again.',
     },
   )
+})
+
+test('known Ledger billing configuration refusals stop without retrying or blaming the provider', () => {
+  for (const detail of [
+    'Ledger reservation runtime key is unavailable for nessie',
+    'Ledger reservation runtime keys are misconfigured',
+    'DeepSeek paid dispatch requires current verified tariff and bounded text-chat evidence',
+    'UOA requires a provable prepaid cost bound',
+  ]) {
+    const message = `deepseek chat request failed with HTTP 503: ${detail}`
+    for (const error of [new Error(message), providerFailure(message, 503)]) {
+      assert.equal(classifyError(error), 'billing_configuration')
+      for (const remaining of [6, 0]) {
+        assert.deepEqual(resolveRecovery(classifyError(error), 0, { remaining, total: 6 }), {
+          action: 'fail_run',
+        })
+      }
+      assert.match(userMessageForFailureReason(classifyError(error)), /service administrator to repair/)
+      assert.doesNotMatch(userMessageForFailureReason(classifyError(error)), /overloaded|provider account/)
+    }
+  }
+  assert.equal(classifyError(new Error('deepseek chat request failed with HTTP 503: Service unavailable')), 'overloaded')
+  assert.equal(classifyError(new Error('deepseek chat request failed with HTTP 503: UOA reservation is unavailable')), 'overloaded')
+  assert.equal(classifyError(new Error('deepseek chat request failed with HTTP 503: DeepSeek tariff service unavailable')), 'overloaded')
+  assert.equal(classifyError(new Error('deepseek chat request failed with HTTP 503: UOA prepaid service unavailable')), 'overloaded')
+})
+
+test('typed Ledger no-key refusal is terminal and does not blame customer credits or provider load', () => {
+  const error = new ProviderInvocationError(
+    'openai-compatible chat request failed with HTTP 503',
+    {
+      invocationId: 'invocation-no-key', latencyMs: 1, model: 'deepseek-v4-flash',
+      operationType: 'chat', provider: 'openai-compatible', requestId: 'request-no-key', usage: {},
+    },
+    undefined,
+    { providerCode: 'ledger_upstream_key_unavailable', statusCode: 503 },
+  )
+  const reason = classifyError(error)
+  assert.equal(reason, 'provider_connection_unavailable')
+  assert.deepEqual(resolveRecovery(reason, 0, { remaining: 6, total: 6 }), { action: 'fail_run' })
+  assert.deepEqual(resolveRecovery(reason, 0, { remaining: 0, total: 6 }), { action: 'fail_run' })
+  assert.match(userMessageForFailureReason(reason), /provider connection.*service administrator/)
+  assert.doesNotMatch(userMessageForFailureReason(reason), /overloaded|team.*credits|expired/i)
+  assert.equal(classifyError(providerFailure('openai-compatible chat request failed with HTTP 503', 503)), 'overloaded')
+  assert.equal(resolveRecovery('overloaded', 0, { remaining: 6, total: 6 }).action, 'retry')
 })
 
 test('rejected model credentials give a safe, actionable error', () => {
@@ -59,7 +112,7 @@ test('rejected model credentials give a safe, actionable error', () => {
   assert.equal(classifyError(error), 'auth_permanent')
   assert.equal(
     userMessageForFailureReason(classifyError(error)),
-    'The model provider rejected its API key. Ask a team owner to update the provider credential, then try again.',
+    'The model provider rejected its API key. Ask a team owner or admin to update the provider credential, then try again.',
   )
 })
 
@@ -73,8 +126,6 @@ test('an unsafe provider scope tells the user which configuration must change', 
     resolveRecovery(classifyError(error), 0, { remaining: 6, total: 6 }),
     {
       action: 'surface_error',
-      userMessage:
-        'The team AI service credential is not permitted to use the configured model. Ask a team owner to update its allowed model scope, then try again.',
     },
   )
 })
@@ -161,7 +212,6 @@ test('a Ledger 403 is a permission refusal, not an unexpected error', () => {
     resolveRecovery(classifyError(error), 0, { remaining: 6, total: 6 }),
     {
       action: 'surface_error',
-      userMessage: userMessageForFailureReason('provider_forbidden'),
     },
   )
 })
@@ -211,7 +261,6 @@ test('a provider 404 is a model-availability failure, not an unexpected error', 
     resolveRecovery(classifyError(error), 0, { remaining: 6, total: 6 }),
     {
       action: 'surface_error',
-      userMessage: userMessageForFailureReason('model_not_found'),
     },
   )
 })
@@ -251,7 +300,6 @@ test('a provider 400 is a terminal request rejection, not an unexpected error', 
 
   const recovery = resolveRecovery(classifyError(error), 0, { remaining: 6, total: 6 })
   assert.equal(recovery.action, 'surface_error')
-  assert.match(recovery.userMessage, /model configuration/)
 })
 
 test('a 400 that explains context length still classifies as context_overflow', () => {
@@ -371,4 +419,22 @@ test('other 400s and 404s keep their own reasons', () => {
     classifyError(providerFailure('openai chat request failed with HTTP 400: maximum context length exceeded, including images', 400)),
     'context_overflow',
   )
+})
+
+import { LocalInferenceDispatchError } from './execute/local-inference-dispatch.js'
+
+test('a local host\'s failure is surfaced with the sentence naming that computer, or retried when the server may have been restarting', () => {
+  const stuck = new LocalInferenceDispatchError('endpoint_protocol_error')
+  assert.equal(classifyError(stuck), 'local_inference')
+  assert.deepEqual(resolveRecovery('local_inference', 0, { remaining: 6, total: 6 }), {
+    action: 'surface_error',
+  })
+  assert.equal(stuck.notice, 'local_endpoint_protocol')
+  assert.match(userMessageForFailureReason('local_inference', { localInferenceNotice: stuck.notice }), /could not read/)
+  assert.match(userMessageForFailureReason('local_inference'), /local model on your computer/)
+  const restarting = new LocalInferenceDispatchError('endpoint_unavailable')
+  assert.equal(classifyError(restarting), 'transient')
+  assert.equal(resolveRecovery('transient', 0, { remaining: 6, total: 6 }).action, 'retry')
+  assert.equal(new LocalInferenceDispatchError('endpoint_model_changed').notice, 'local_configuration')
+  assert.equal(new LocalInferenceDispatchError('something_else').notice, 'local_inference')
 })

@@ -52,12 +52,21 @@ test('the inventory line names every file so an image-only turn is not empty', (
   ])
   assert.equal(
     note,
-    '[attached: gallus.png (image/png, 812 KB, id=att-1); notes.pdf (application/pdf, 4 KB, id=att-2)]',
+    '[attached: gallus.png (image/png, 812 KB, id=att-1); notes.pdf (application/pdf, 4 KB, id=att-2)]'
+    + '\nNon-image file contents are not loaded. Use attachment_read when needed; text supports offset/limit ranges.',
   )
 })
 
 test('a message with no files gets no inventory line', () => {
   assert.equal(describeAttachments([]), null)
+})
+
+test('a large pasted file names the exact on-demand read reference without loading content', () => {
+  const note = describeAttachments([attachment({
+    id: 'pasted-file-id', filename: 'pasted-text.txt', mime: 'text/plain', kind: 'file', sizeBytes: 72_000n,
+  })])
+  assert.equal(note, '[attached: pasted-text.txt (text/plain, 70 KB, id=pasted-file-id)]'
+    + '\nNon-image file contents are not loaded. Use attachment_read when needed; text supports offset/limit ranges.')
 })
 
 test('a directly decodable image is inlined from the original bytes', async () => {
@@ -97,13 +106,16 @@ test('an oversized original falls back to the preview rather than base64-ing 20 
   assert.deepEqual(calls, [{ id: 'att-1', source: 'thumbnail' }])
 })
 
-test('a non-image file is never inlined', async () => {
+test('large text and PDF files remain inventory only without reading their stored bytes', async () => {
   const { files, calls } = makeFiles()
   const images = await loadInlineImages(
     files,
     ORGANIZATION_ID,
     ['m1'],
-    new Map([['m1', [attachment({ mime: 'application/pdf' })]]]),
+    new Map([['m1', [
+      attachment({ filename: 'notes.pdf', mime: 'application/pdf' }),
+      attachment({ id: 'att-2', filename: 'pasted-text.txt', mime: 'text/plain', sizeBytes: 2_000_000n }),
+    ]]]),
   )
   assert.equal(calls.length, 0)
   assert.equal(images.size, 0)

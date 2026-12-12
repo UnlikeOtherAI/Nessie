@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -7,13 +8,22 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Check, Copy, Pencil, Reply, Smile, Trash2 } from 'lucide-react'
+import { Brain, Check, Copy, Link2, MessageSquareDot, Pencil, Reply, Smile, Trash2 } from 'lucide-react'
+import { notifyMutationError } from '../../../providers/ToastProvider'
+import { useFeedConversation } from './feed-conversation'
+import type { MenuMessage } from './useFeedMessageMenu'
 import type { MessageReaction } from '../../../lib/api-client'
 import { EmojiReactionButton } from '../../shared/EmojiReactionButton'
 import { SharedActionButton, SharedActionToolbar } from '../../shared/ActionToolbar'
 import { ReactionPills, type ResolveReactorName } from './ReactionPills'
 
+/** "View Fin's thought process" on a message a run posted (`postedRunOf`). */
+export type MessageThoughtProcessAction = { label: string; onOpen: () => void }
+
 type ChannelMessageActionsProps = {
+  /** A projected exchange can be copied, but has no message mutations. */
+  menuMessage?: MenuMessage
+  readOnly?: boolean
   canDelete: boolean
   canEdit: boolean
   content: string
@@ -22,6 +32,8 @@ type ChannelMessageActionsProps = {
   requiresConfirmation?: boolean
   reactions: MessageReaction[]
   resolveReactorName: ResolveReactorName
+  /** The thought process of the run that posted this message, reopened after it ended. */
+  thoughtProcess?: MessageThoughtProcessAction
   touchActionsOpen?: boolean
   onAddReaction: (messageId: string, emoji: string) => void
   onConfirmDelete: (messageId: string, requiresConfirmation?: boolean) => void
@@ -39,6 +51,7 @@ const stopRowToggle = (
 }
 
 export const ChannelMessageActions = ({
+  menuMessage, readOnly = false,
   canDelete,
   canEdit,
   content,
@@ -47,6 +60,7 @@ export const ChannelMessageActions = ({
   requiresConfirmation,
   reactions,
   resolveReactorName,
+  thoughtProcess,
   touchActionsOpen = false,
   onAddReaction,
   onConfirmDelete,
@@ -55,7 +69,34 @@ export const ChannelMessageActions = ({
 }: ChannelMessageActionsProps) => {
   const { t } = useTranslation('channels')
   const copiedTimer = useRef<number | null>(null)
-  const [copied, setCopied] = useState(false)
+  const menu = useFeedConversation()?.menu
+  const [done, setDone] = useState<'text' | 'link' | 'unread' | null>(null)
+  const copied = done === 'text'
+  const toolbarAnchor = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const anchor = toolbarAnchor.current
+    const row = anchor?.closest('.admin-msg-row')
+    const toolbar = anchor?.querySelector<HTMLElement>('.admin-msg-actions')
+    if (!touchActionsOpen || !anchor || !row || !toolbar) return
+
+    const fitToolbar = () => {
+      const bounds = row.getBoundingClientRect()
+      const left = Math.max(bounds.left, 24)
+      const right = Math.min(bounds.right, document.documentElement.clientWidth - 24)
+      anchor.style.setProperty('--action-row-width', `${Math.max(0, right - left)}px`)
+      const room = right - anchor.getBoundingClientRect().left
+      toolbar.style.setProperty('--action-offset', `${Math.min(0, room - toolbar.getBoundingClientRect().width)}px`)
+    }
+
+    fitToolbar()
+    const observer = new ResizeObserver(fitToolbar)
+    observer.observe(row)
+    observer.observe(anchor)
+    observer.observe(toolbar)
+    observer.observe(document.documentElement)
+    return () => observer.disconnect()
+  }, [touchActionsOpen])
 
   useEffect(
     () => () => {
@@ -68,29 +109,31 @@ export const ChannelMessageActions = ({
 
   const addReaction = (emoji: string) => onAddReaction(messageId, emoji)
 
-  const copyMessage = () => {
-    void navigator.clipboard.writeText(content).then(
-      () => {
-        setCopied(true)
-        if (copiedTimer.current !== null) {
-          window.clearTimeout(copiedTimer.current)
-        }
-        copiedTimer.current = window.setTimeout(() => {
-          setCopied(false)
-        }, 1400)
-      },
-      () => undefined,
-    )
+  const acknowledge = (action: 'text' | 'link' | 'unread') => {
+    setDone(action)
+    if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current)
+    copiedTimer.current = window.setTimeout(() => setDone(null), 1400)
+  }
+
+  const copyMessage = async (link: boolean) => {
+    if (!navigator.clipboard) return notifyMutationError(t('child.call.copyUnavailable'))
+    try {
+      const text = link && menu && menuMessage ? menu.linkFor(menuMessage) : content
+      await navigator.clipboard.writeText(text)
+      acknowledge(link ? 'link' : 'text')
+    } catch {
+      notifyMutationError(t(link ? 'child.call.copyFailed' : 'child.call.copyUnavailable'))
+    }
   }
 
   return (
-    <>
-      <ReactionPills
+    <div ref={toolbarAnchor}>
+      {!readOnly ? <ReactionPills
         currentUserId={currentUserId}
         reactions={reactions}
         resolveReactorName={resolveReactorName}
         onToggle={addReaction}
-      />
+      /> : null}
 
       <SharedActionToolbar
         data-testid="message-actions"
@@ -99,20 +142,33 @@ export const ChannelMessageActions = ({
       >
         <SharedActionButton
           aria-label={copied ? t('messageActions.copied') : t('messageActions.copy')}
-          onClick={copyMessage}
+          onClick={() => void copyMessage(false)}
           title={copied ? t('messageActions.copiedShort') : t('messageActions.copy')}
           type="button"
         >
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
         </SharedActionButton>
-        <EmojiReactionButton
+        {menu && menuMessage ? <>
+          <SharedActionButton aria-label={t(done === 'link' ? 'child.call.linkCopied' : 'messageActions.copyLink')}
+            title={t('messageActions.copyLink')}
+            type="button" onClick={() => void copyMessage(true)}>
+            {done === 'link' ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
+          </SharedActionButton>
+          {menu.canMarkUnread && <SharedActionButton aria-label={t('messageActions.markUnread')}
+            title={t('messageActions.markUnread')}
+            type="button"
+            onClick={() => void menu.markUnread(menuMessage).then(() => acknowledge('unread'), () => undefined)}>
+            {done === 'unread' ? <Check aria-hidden="true" /> : <MessageSquareDot aria-hidden="true" />}
+          </SharedActionButton>}
+        </> : null}
+        {!readOnly ? <EmojiReactionButton
           // Reset the touch menu's picker when its owning menu is dismissed.
           key={touchActionsOpen ? 'touch' : 'hover'}
           icon={<Smile aria-hidden="true" />}
           onSelect={addReaction}
           title={t('messageActions.addReaction')}
-        />
-        {onReply ? (
+        /> : null}
+        {!readOnly && onReply ? (
           <SharedActionButton
             aria-label={t('messageActions.reply')}
             onClick={onReply}
@@ -122,7 +178,18 @@ export const ChannelMessageActions = ({
             <Reply aria-hidden="true" />
           </SharedActionButton>
         ) : null}
-        {canEdit ? (
+        {thoughtProcess ? (
+          <SharedActionButton
+            aria-label={thoughtProcess.label}
+            data-testid="message-thought-process"
+            onClick={thoughtProcess.onOpen}
+            title={thoughtProcess.label}
+            type="button"
+          >
+            <Brain aria-hidden="true" />
+          </SharedActionButton>
+        ) : null}
+        {!readOnly && canEdit ? (
           <SharedActionButton
             aria-label={t('messageActions.edit')}
             onClick={() => onStartEdit(messageId, content)}
@@ -132,7 +199,7 @@ export const ChannelMessageActions = ({
             <Pencil aria-hidden="true" />
           </SharedActionButton>
         ) : null}
-        {canDelete ? (
+        {!readOnly && canDelete ? (
           <SharedActionButton
             aria-label={t('overhaul.deleteMessage')}
             onClick={() => onConfirmDelete(messageId, requiresConfirmation)}
@@ -143,6 +210,6 @@ export const ChannelMessageActions = ({
           </SharedActionButton>
         ) : null}
       </SharedActionToolbar>
-    </>
+    </div>
   )
 }

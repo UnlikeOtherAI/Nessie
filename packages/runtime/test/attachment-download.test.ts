@@ -183,3 +183,12 @@ test('no URL is minted for an attachment belonging to another organisation', asy
   assert.equal(storage.signed.length, 0)
   assert.equal(storage.streamed.length, 0)
 })
+
+for (const mime of ['audio/mp4', 'audio/mpeg', 'video/mp4']) {
+  test(mime + ' streams from a signed URL below the download threshold', async () => {
+    const storage = fakeStorage('signs')
+    const result = await resolveAttachmentDownload(storage, attachmentRow({ mime, sizeBytes: 100n }), { minBytes: 1024 })
+    assert.equal(result?.kind, 'redirect')
+    assert.equal(storage.streamed.length, 0)
+  })
+}

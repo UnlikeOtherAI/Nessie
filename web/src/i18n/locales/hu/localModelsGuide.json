@@ -1,0 +1,258 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "Egy ügynök válaszait egy modell írja. Általában ez egy olyan modell, amelyet a szervezete a Nessie-n keresztül kínál, és csapatkreditből fizet. A Nessie Computer lehetővé teszi, hogy egy ügynök az Ön egyik számítógépéről használjon MI-t: egy MI-előfizetésről, amelyet már fizet, vagy egy saját hardveren futó modellről.",
+      "Az ügynök így is, úgy is a Nessie-ben marad: utasításai, eszközei, jogosultságai és beszélgetései nem mozognak. Csak az egyes válaszok megírása történik máshol."
+    ]
+  },
+  "kinds": {
+    "title": "Hol fut a modell",
+    "text": [
+      "A kapcsolatot annak alapján válaszd ki, hogy hol szeretnéd feldolgoztatni a kéréseidet a modellel."
+    ],
+    "terms": [
+      {
+        "term": "Saját MI-előfizetés: Codex vagy Claude Code",
+        "meaning": "Telepítsd és jelentkezz be a Codexbe vagy a Claude Code-ba a számítógépeden. A Nessie Computer átadja a kéréseket ennek a programnak, amely a csomagod szerint továbbítja őket feldolgozásra az OpenAI-nak vagy az Anthropicnak."
+      },
+      {
+        "term": "Saját üzemeltetésű modell: Ollama vagy más modellszerver",
+        "meaning": "Futtass Ollamát vagy OpenAI-kompatibilis modellszervert, például llama.cpp-t, LM Studio-t, vLLM-et vagy Stratát a saját hardvereden. A Nessie Computer közvetlenül erre a szerverre küldi a kéréseket ugyanazon a gépen vagy a helyi hálózaton."
+      }
+    ],
+    "after": [
+      "Mindkét esetben a Nessie továbbra is felépíti a kérést, így az ügynök kontextusa — a beszélgetés és az, amit a feladathoz olvasott — eljut arra a számítógépre, előfizetés esetén pedig tovább az OpenAI-hoz vagy az Anthropichez."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "<strong>Admin</strong> › <strong>MI-modellek</strong> › <strong>MI az emberek saját számítógépein</strong>: hogy az emberek használhatnak-e egyáltalán MI-t a saját számítógépeiken. Csak a szervezet tulajdonosai és adminisztrátorai.",
+      "Macen és Windowson nyisd meg a Nessie Computert, válaszd ki felül a csapatot, majd nyisd meg az <strong>MI</strong> lapot. A Claude Code-ot és a Codexet a <strong>Ezen a számítógépen</strong>, a szervereket pedig a <strong>Modellszerverek</strong> alatt találod.",
+      "Az ügynök <strong>Beállítások</strong> lapja › <strong>Modell</strong>, az <strong>Az Ön számítógépei</strong> alatt: itt választja ki.",
+      "<strong>Az Ön beállításai</strong> › <strong>Csatlakoztatott fiókok</strong> › <strong>MI-szolgáltató</strong>: az egyes számítógépek helyi modelljei, a <strong>Helyi modellek szüneteltetése</strong> és a <strong>Helyi modellek leválasztása</strong> gombokkal."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "items": [
+      "A Nessie Computer telepítve van a számítógépen, és hozzáadva ahhoz a csapathoz, amellyel dolgozik. Lásd: <setup>Nessie Computer beállítása</setup>.",
+      "Előfizetéshez: a Codex vagy a Claude Code telepítve van és be van jelentkezve azon a számítógépen.",
+      "Saját hardveren futó modellhez indítsd el az Ollamát vagy a modellszervert, és a cím hozzáadása előtt töltsd be a kívánt modellt.",
+      "Egy ügynök, amely az Öné. Csak a számítógép tulajdonosa választhat MI-t a saját ügynökeinek."
+    ]
+  },
+  "allow": {
+    "title": "MI engedélyezése az emberek saját számítógépein",
+    "text": [
+      "Ezt a szervezet tulajdonosa vagy adminisztrátora egyszer teszi meg. Csak a beállítást engedélyezi, többet nem: senki számítógépét vagy modelljét nem választja ki."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> › <strong>MI-modellek</strong> menüpontot.",
+      "Az <strong>MI az emberek saját számítógépein</strong> részben kapcsolja be az <strong>Emberek használhatnak MI-t a saját számítógépeiken</strong> lehetőséget. Most ez áll: <strong>Mindenki számára bekapcsolva</strong>.",
+      "Hogy minden csapat ne változtassa meg magának, kapcsolja be a <strong>MI az emberek saját számítógépein zárolása minden csapatra</strong> lehetőséget is."
+    ],
+    "after": [
+      "Az alatta lévő sor, amely annak a csapatnak a nevét viseli, amelyben éppen dolgozik, csak arra a csapatra állítja be. Ha másik csapatra szeretné beállítani, először váltson arra a csapatra. Egy csapat nem kapcsolhat be olyat, amit a szervezet kikapcsolt, és ha a szervezet zárolja a beállítást, a csapat sora nem jelenik meg.",
+      "Ha a Nessie nem tudja ellenőrizni a beállítást, a kapcsoló eltűnik. Ugyanabban a sorban újra megpróbálhatja az ellenőrzést."
+    ]
+  },
+  "plan": {
+    "title": "Codex vagy Claude Code használata",
+    "steps": [
+      "A számítógépen egyszer jelentkezzen be a Codexbe vagy a Claude Code-ba: futtassa a <code>codex</code> vagy a <code>claude</code> parancsot egy terminálban.",
+      "Nyissa meg a Nessie Computert, válassza ki a csapatot, és nyissa meg az <strong>MI</strong> lapot. Az <strong>Ezen a számítógépen</strong> alatt a program megmutatja, melyik fiókba van bejelentkezve, és a kapcsoló be van kapcsolva.",
+      "A Nessie-ben nyissa meg az ügynök <strong>Beállítások</strong> › <strong>Modell</strong> lapját. Az <strong>Az Ön számítógépei</strong> alatt válassza a <strong>Codex ezen</strong> vagy a <strong>Claude Code ezen</strong> lehetőséget, és a számítógép nevét.",
+      "Olvassa el a mező alatti megjegyzést — a kérései és válaszai az Ön előfizetése szerint az OpenAI-hoz vagy az Anthropichez kerülnek —, majd mentsen."
+    ],
+    "after": [
+      "Részletesebben, beleértve azt is, mit kell tenni, ha kijelentkezett: <agents>Futtatás a Codexen vagy a Claude Code-on</agents>."
+    ],
+    "figure": {
+      "alt": "A Nessie Computer MI lapja egy csapathoz: a Claude Code bejelentkezve, a kapcsoló bekapcsolva, a Codex nincs telepítve, nincs ChatGPT-csomag, és egy modellszerver, a Studio GPU, online, a jelentett modellel.",
+      "caption": "Az MI lap mutatja, mit kínál ez a számítógép a kiválasztott csapatnak: a Claude Code-ot és a Codexet a saját bejelentkezésükkel, valamint az Ön által hozzáadott modellszervereket."
+    }
+  },
+  "server": {
+    "title": "Modellszerver hozzáadása",
+    "text": [
+      "Az Ollamát a szokásos portján, magán a számítógépen a rendszer magától megtalálja. Bármely más szervert — vagy az Ollamát máshol — egyszer ad hozzá a címével."
+    ],
+    "steps": [
+      "A számítógépen nyissa meg a Nessie Computert, válassza ki a csapatot, és nyissa meg az <strong>MI</strong> lapot.",
+      "A <strong>Modellszerverek</strong> alatt nyomja meg a <strong>Modellszerver hozzáadása</strong> gombot.",
+      "<strong>Név</strong>: bármilyen név, amelyre emlékezni fog, például „Studio GPU”. Ez a név az ügynök modelllistájában jelenik meg.",
+      "<strong>Szerver címe</strong>: az API címe, általában <code>/v1</code>-re végződik. Egy erre a számítógépre, a 8080-as porton futó szerver címe: <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Hol fut</strong>: az <strong>Ezen a számítógépen</strong>, vagy a <strong>A helyi hálózatomon</strong>, ha egy másik gépen van.",
+      "<strong>API-kulcs (nem kötelező)</strong>: csak akkor, ha a szerver kéri.",
+      "Nyomja meg a <strong>Szerver mentése</strong> gombot. Amikor a szerver válaszol, az <strong>Online</strong> állapotot mutatja a jelentett modellekkel együtt."
+    ],
+    "after": [
+      "A <strong>Kapcsolatok ellenőrzése</strong> minden szervert újra megkérdez. Egy szerveren a <strong>Kezelés</strong> megváltoztatja a nevét, címét vagy kulcsát, vagy eltávolítja.",
+      "A Nessie azokat a modelleket használja, amelyeket a szerver állít, hogy van neki, a jelentett kontextusmérettel és képtámogatással. A címnek valódi, az Ön hardverén futó modellszervernek kell lennie, nem egy felhőszolgáltatóhoz vezető átjátszónak; a Nessie ezt nem tudja megkülönböztetni.",
+      "Ha a <strong>Kapcsolatok ellenőrzése</strong> továbbra is <strong>Offline</strong> állapotot mutat, nyisd meg a modellszervert, és ellenőrizd, hogy a címe és portja megegyezik-e. Másik számítógépen futó szervernél ellenőrizd a címet azon a gépen, amelyen a Nessie Computer fut."
+    ],
+    "figure": {
+      "alt": "A Nessie Computer MI lapja a Modellszerver űrlappal: Név, Szerver címe, Hol fut beállítva Ezen a számítógépen, és egy nem kötelező API-kulcs.",
+      "caption": "Modellszervert egyszer adjon hozzá csapatonként azon a számítógépen. Az ügynök modelllistája ezután mutatja a jelentett modelleket."
+    }
+  },
+  "network": {
+    "title": "Szerver egy másik gépen",
+    "text": [
+      "Válassza az <strong>A helyi hálózatomon</strong> lehetőséget, ha a modell egy másik gépen fut, például egy GPU-s gép az irodában. Csak a Nessie Computerrel rendelkező számítógépnek van rá szüksége; a szervergépnek semmire sincs szüksége a Nessie-től, de olyan címen kell figyelnie, amelyet az a számítógép elér, nem csak a saját loopback-címén."
+    ],
+    "items": [
+      "Elfogadott: loopback, privát címek (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) és privát IPv6-címek (<code>fc00::/7</code>), vagy olyan név, amely csak ezekre oldódik fel.",
+      "Elutasított: nyilvános címek, link-local címek és ezeken kívüli VPN-tartományok, például a Tailscale <code>100.x.x.x</code> tartománya. Az olyan nevet, amely privát és nyilvános címekre vegyesen oldódik fel, szintén elutasítjuk.",
+      "Ahhoz, hogy az ügynök használhassa a szervert, a Nessie Computerrel rendelkező számítógépnek be kell lennie kapcsolva és csatlakoztatva."
+    ]
+  },
+  "choose": {
+    "title": "Válassza ki egy ügynöknek",
+    "steps": [
+      "Nyissa meg az ügynök <strong>Beállítások</strong> lapját, és lépjen a <strong>Modell</strong> részre.",
+      "Nyissa meg a modellmezőt. Az <strong>Az Ön számítógépei</strong> alatt válassza ki a modellt; a hozzáadott szerverről származó modell a szerver nevét viseli, például „Studio GPU · qwen3:8b”. A mezőbe írva bármelyik névvel lehet keresni.",
+      "Mentés. Az ügynök oldala ezután megmutatja, hol fut."
+    ],
+    "after": [
+      "A számítógépen nincs külön jóváhagyás: a kiválasztás és a mentés maga a jóváhagyás, és ezt csak a számítógép tulajdonosa teheti meg."
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy működik",
+    "steps": [
+      "Kérdezzen az ügynöktől valami rövidet a beszélgetésében.",
+      "Ellenőrizze, hogy válaszol-e, és hogy a beszélgetés fejléce vagy az oldala megnevezi azt a számítógépet, amelyen fut.",
+      "Ha nem válaszol, olvassa el a modellmezője alatti üzenetet, a számítógép <strong>Ezen a számítógépen futó MI</strong> részét az <strong>Admin</strong> › <strong>Számítógépek</strong> alatt, és a beállításaiban az <strong>MI-szolgáltató</strong> részt. A szavakat lentebb magyarázzuk."
+    ],
+    "after": [
+      "Az, hogy egy számítógép <strong>Online</strong>, nem azt jelenti, hogy a modelljei elérhetők: a kapcsolat és a modellszerverek külön jelentenek. Amíg a Nessie Computer fut, magától próbál újracsatlakozni, ezért nyissa meg, ahelyett hogy leválasztaná a számítógépet vagy újra hozzáadná."
+    ]
+  },
+  "share": {
+    "title": "Engedje, hogy a csapata használja",
+    "text": [
+      "A csapat egy ügynöke, amely az Ön számítógépén fut, csak akkor válaszol a csapattársainak, ha megosztja azt a számítógépet a csapat minden tagjával: <strong>Mindenki számára</strong> a csapatában, a számítógép <strong>Hozzáférés</strong> menüjében a Számítógépek listában, vagy a <strong>Személyek</strong> lapján. A csapattársai ekkor látják a számítógépet a „Fut itt:” alatt, a csapattal megosztva. Ha kikapcsolja a megosztást, a következő üzenetük Önre vár.",
+      "Mindenki ugyanazt a számítógépes kapacitást osztja meg. Egy modellszerver általában egyszerre egy kérésre válaszol, hacsak a tulajdonosa nem emeli ezt. Egy számítógépen a Claude Code vagy a Codex négyet, egy ChatGPT-csomag kettőt válaszol egyszerre. Az ezen felüli kérések sorban várnak; senki sem kerül előre."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Online",
+        "meaning": "A modellszerver válaszolt, és jelentette a modelljeit."
+      },
+      {
+        "term": "Offline",
+        "meaning": "A Nessie Computer vagy a modellszerver nem válaszol. A rövid kapcsolati hiba automatikusan helyreáll, amint a számítógép és a modellszerver ismét elérhető; nem kell újra csatlakoznia, és nem kell újra kiválasztania a modellt. Ha az állapot nem változik, nyissa meg a Nessie Computert azon a számítógépen, és ellenőrizze, hogy a szerver fut-e."
+      },
+      {
+        "term": "Nem jelentett modelleket",
+        "meaning": "A szerver válaszolt, de nem sorolt fel modellt. Töltsön be rá egy modellt, majd nyomja meg a <strong>Kapcsolatok ellenőrzése</strong> gombot."
+      },
+      {
+        "term": "A helyi modell foglalt — az új üzenetek sorban várnak",
+        "meaning": "Valaki más kérése fut azon a számítógépen. Az Öné következik."
+      },
+      {
+        "term": "A helyi modell nincs megosztva a csapatával",
+        "meaning": "Az ügynök egy csapattárs számítógépén fut, amelyet nem osztott meg a csapattal. Csak ő oszthatja meg."
+      },
+      {
+        "term": "Válassza újra",
+        "meaning": "A modell megváltozott, vagy eltávolították a szerverről. Válassza ki újra az ügynök modellmezőjében, és mentse."
+      },
+      {
+        "term": "Kijelentkezve, Kikapcsolva ezen, Nincs fenn",
+        "meaning": "A Codexhez és a Claude Code-hoz: jelentkezzen be újra, kapcsolja vissza a programot a Nessie Computer <strong>MI</strong> lapján, vagy telepítse a programot. Lásd: <agents>Futtatás a Codexen vagy a Claude Code-on</agents>."
+      },
+      {
+        "term": "Szüneteltetve",
+        "meaning": "Valaki megnyomta a <strong>Helyi modellek szüneteltetése</strong> gombot, vagy a számítógép tulajdonosa szüneteltette. Ott folytassa."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A számítógépén lévő ügynök soha nem tér vissza felhőbeli modellre. Ha a számítógép ki van kapcsolva, az ügynök megmondja, miért, és vár.",
+      "A Codex és a Claude Code nem helyi modellek. Az Ön csomagja szerint az OpenAI és az Anthropic felhőjében futnak.",
+      "Két szervezethez csatlakoztatott számítógép szervezetenként külön modellszervereket és jogosultságokat tart meg.",
+      "Egy számítógépen csapatonként legfeljebb 32 modellszerver menthető.",
+      "Egy szerver címének megváltoztatása vagy eltávolítása azt jelenti, hogy újra ki kell választani az ügynök modelljét; az soha nem költözik magától másik szerverre."
+    ]
+  },
+  "chatgpt": {
+    "title": "ChatGPT-csomag csatlakoztatása",
+    "text": [
+      "Ha a telepített Nessie Computer felajánlja a <strong>ChatGPT-csomag hozzáadása</strong> lehetőséget, csatlakoztathatod saját ChatGPT-fiókodat a saját ügynökeidhez. A bejelentkezés és az OpenAI-kérések a számítógépeden maradnak. A hosztolt Nessie ütemezi a munkát, és fogadja a válaszokat."
+    ],
+    "steps": [
+      "Nyissa meg a Nessie Computert, válassza ki a csapatot, majd nyissa meg az <strong>MI</strong> lapot.",
+      "Válassza a <strong>ChatGPT-csomag hozzáadása</strong> lehetőséget. Adjon a kapcsolatnak olyan nevet, amelyet felismer, például „ChatGPT OR Main” vagy „Munkafiók”.",
+      "Válaszd a <strong>Bejelentkezés ChatGPT-vel</strong> lehetőséget, és kövesd a telepített verziód által megjelenített megerősítést.",
+      "A böngészőben megnyílik az OpenAI bejelentkezési oldala. Válassza ki azt a fiókot, amelyben a használni kívánt csomag van, és fejezze be a bejelentkezést.",
+      "Térjen vissza a Nessie Computerhez. Amikor a csomag <strong>Bejelentkezve</strong> állapotot mutat, nyissa meg a Nessie-ben a következőt: <strong>Az Ön beállításai</strong> › <strong>Csatlakoztatott fiókok</strong> › <strong>MI-csomagok</strong>.",
+      "Keresse meg a nevesített ChatGPT-kapcsolatát, és állítsa be a <strong>Modell</strong> mezőt. A lista az Ön számítógépén bejelentkezett fiókból származik; például a Sol, a Terra vagy a Luna csak akkor jelenik meg, ha az a fiók kínálja őket."
+    ],
+    "after": [
+      "Ha a böngésző nem nyílik meg, olvassa el a párbeszédablakban a piros üzenetet. Az <strong>Újraellenőrzés</strong> megtartja az Ön által beírt nevet, és újra elvégzi az ellenőrzést. A számítógép-frissítés, a szerverkapcsolat és a fiókprobléma eltérő üzenetet ad.",
+      "A kapcsolat a gazdaszolgáltatott Nessie-val is működik: a gazdaszolgáltatott Nessie nem jelentkezik be az OpenAI-ba, és nem kapja meg a ChatGPT-hitelesítő adatait. A számítógépnek bekapcsolva és kapcsolódva kell maradnia.",
+      "Minden kapcsolatnak saját bejelentkezése van. A kijelentkezés eltávolítja az adott kapcsolat hitelesítő adatait erről a számítógépről. A háttérmunka kikapcsolva marad, amíg kifejezetten nem engedélyezi.",
+      "A modellválasztás a már ezt a kapcsolatot használó privát ügynökeire vonatkozik, beleértve a saját Személyi asszisztens- és Designer-beállításait is. Ha egy feladat használja a kapcsolatot, várja meg, amíg befejeződik, és válasszon újra. A modellválasztás nélküli kapcsolat megtartja az ügynökönkénti meglévő beállításokat.",
+      "Ugyanezt a modellvezérlést megtalálja az <strong>Admin</strong> › <strong>Számítógépek</strong> menüpontban: nyissa meg a számítógépet és annak ChatGPT-csomagjait. A fiókhitelesítő adatai és az OpenAI-kérések a Nessie Computeren maradnak, amikor a modellt a Nessie-ben módosítja."
+    ]
+  },
+  "dictation": {
+    "title": "Helyi angol diktálás",
+    "text": [
+      "A natív Nessie-alkalmazásban nyisd meg az <strong>Admin</strong> › <strong>MI-modellek</strong> › <strong>Hang és hanganyag</strong> menüt. Ha az eszközödön elérhető a <strong>Helyi angol diktálás</strong>, töltsd le a modellt, és első felvételkor engedélyezd a mikrofonhozzáférést. Diktáláshoz használd a mikrofont egy beszélgetésben, és küldés előtt nézd át a szöveget.",
+      "A Mac- és Windows-verziókban, amelyek avatármenüjében megtalálható a <strong>Nessie Diktálás</strong>, válaszd ezt a diktálóablak megnyitásához. Macen a <strong>Nessie</strong> › <strong>Eszközök</strong> alatt is megtalálod a <strong>Diktálás</strong> lehetőséget. A helyi diktálás beállításához használj natív alkalmazást a böngészőből.",
+      "A felismerés az eszközödön fut. A letöltés az alkalmazás megnyitva tartása közben folytatódik, és újranyitáskor folytatódik. Az alkalmazás ellenőrzi a fájlokat, mielőtt elérhetővé tenné a modellt."
+    ]
+  },
+  "article": {
+    "caption": "Egy angol felvétel szerkeszthető piszkozattá válik.",
+    "limits": "Az alkalmazásban ellenőrizd a letöltés méretét és az eszközkövetelményeket. Az általad küldött tartalomra a beszélgetés szokásos hozzáférési szabályai vonatkoznak.",
+    "guide": "Helyi diktálás beállítása",
+    "cta": "Nessie letöltése"
+  },
+  "phoneKeyboard": {
+    "title": "Diktálás szövegmezőbe telefonon",
+    "text": [
+      "Ha a telepített Nessie-alkalmazás Diktálás alatt felajánlja a <strong>Billentyűzet beállítása</strong> lehetőséget, először töltsd le a modellt, és engedélyezd a mikrofonhozzáférést a Nessie-ben. A billentyűzet engedélyezéséhez nyisd meg a <strong>Billentyűzet beállítása</strong> lehetőséget.",
+      "Androidon engedélyezd a <strong>Nessie Diktálás</strong> lehetőséget a telefon billentyűzetbeállításaiban, és válaszd ki egy szövegmezőben. Koppints a <strong>Diktálás</strong> gombra, beszélj, majd koppints a <strong>Leállítás és beszúrás</strong> gombra. Ha a <strong>Mikrofon engedélyezése</strong> vagy a <strong>Diktálás beállítása</strong> jelenik meg, nyisd meg a Nessie beállításának befejezéséhez.",
+      "iPhone-on add hozzá a <strong>Nessie Diktálás</strong> lehetőséget a <strong>Beállítások</strong> › <strong>Általános</strong> › <strong>Billentyűzet</strong> › <strong>Billentyűzetek</strong> alatt, és a diktáláshoz kapcsold be a <strong>Teljes hozzáférés engedélyezése</strong> lehetőséget. Normál szövegmezőben a földgömbbillentyűvel válaszd ki. Válaszd a <strong>Diktálás a Nessie-ben</strong> lehetőséget, rögzíts a Nessie-ben, majd térj vissza, és két percen belül koppints az átiratra a beszúráshoz."
+    ]
+  },
+  "dictationAppearance": "Windows és Mac gépen a Saját beállítások → Megjelenés → Színek alatt választhatsz témát. A diktálási ablak és a felvételi sáv nyitott állapotban is frissül. Az iOS-es vagy androidos Nessie alkalmazásból megnyitott diktálás is ugyanezt a témát használja.",
+  "dictationLibrary": {
+    "title": "Jegyzetek, szótár és modellek",
+    "items": [
+      "Macen vagy Windowson nyisd meg a <strong>Jegyzetek</strong> › <strong>Új jegyzet</strong> menüt a mikrofon által hallottak átírásához. Válaszd a <strong>Leállítás és mentés</strong> lehetőséget, majd nevezd át vagy másold a jegyzetet. A jegyzetek ezen a számítógépen maradnak.",
+      "Nyisd meg a <strong>Szótár</strong> részt, és válaszd a <strong>Szó hozzáadása</strong> lehetőséget. Add meg a kívánt írásmódot, és szükség esetén azokat az írásmódokat is, amelyeket a diktálás általában létrehoz. A diktálás és a Jegyzetek ezen az eszközön ezeket a cseréket használják.",
+      "A <strong>Beállítások</strong> › <strong>Modellek</strong> alatt válaszd a <strong>Saját nyelveid</strong> lehetőséget, és hasonlítsd össze a modellek minősítését. A kötőjel azt jelenti, hogy nincs mérés. Válassz egy kompatibilis modellt a <strong>Letöltés</strong> lehetőséggel, majd a <strong>Használat</strong> gombot. A telefonok az angol modellt használják."
+    ],
+    "text": [
+      "Nyisd meg a diktálóablakot Macen vagy Windowson. Használd ezeket az eszközöket, amikor megjelennek az oldalsávban vagy a <strong>Beállítások</strong> alatt."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Diktálás használata más asztali alkalmazásokban",
+    "steps": [
+      "Első használatkor válaszd a <strong>Engedélyezés bármely alkalmazásban</strong> lehetőséget a globális billentyűparancshoz, vagy a <strong>Csak a Nessie-ben</strong> lehetőséget. Később a diktálóablak <strong>Beállítások</strong> › <strong>Általános</strong> › <strong>Diktálás használata bármely alkalmazásban</strong> menüjében módosíthatod.",
+      "Macen válaszd a <strong>Kisegítő lehetőségek beállításainak megnyitása</strong> lehetőséget, és engedélyezd a Nessie számára, hogy gépeljen más alkalmazásokba. Ha a rögzítés sikertelen, ellenőrizd a mikrofon hozzáférését a rendszerbeállításokban.",
+      "Helyezd a kurzort abba az alkalmazásba, amelybe gépelni szeretnél, és használd a Diktálás beállításaiban látható billentyűparancsot. Csak módosítóbillentyűkből álló parancshoz válaszd a <strong>Módosítás</strong> lehetőséget, nyomd meg Windows alatt az Alt+Shift, Macen az Option+Shift billentyűket, majd engedd fel mindkettőt."
+    ],
+    "after": [
+      "Az átirat megkereséséhez és másolásához használd az <strong>Előzmények</strong> lehetőséget. A megőrzési idő módosításához nyisd meg a <strong>Beállítások</strong> menüt. Támogatott Apple-verziókon az előzmények oldala megmutatja, hogy a szöveg az iCloudon keresztül szinkronizálódik-e. A törlések is szinkronizálódnak. A hanganyag az eszközön marad.",
+      "Macen és Windowson a kompatibilis helyi alkalmazások használhatják a diktálási szolgáltatást. A <strong>Hang és hanganyag</strong> › <strong>Más alkalmazások</strong> alatt kapcsold ki a hozzáférést, vagy hozz létre új kulcsot."
+    ],
+    "text": [
+      "Amikor Macen vagy Windowson megjelenik az <strong>Engedélyezés bármely alkalmazásban</strong> lehetőség, a kurzor alatt lévő alkalmazásban is beállíthatod a diktálást."
+    ]
+  }
+}

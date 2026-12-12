@@ -1,0 +1,263 @@
+{
+  "what": {
+    "heading": "Kas yra Nessie Computer",
+    "agentHasNoComputer": "Nessie Computer leidžia jūsų patvirtintiems agentams naudoti aplankus, programas ir jūsų pasiekiamą AI jūsų valdomame kompiuteryje.",
+    "daemon": "Įdiekite jį mašinoje, kuri atliks darbą, ir prijunkite prie savo Nessie komandos. Programa prie Nessie jungiasi internetu.",
+    "isNot": "Jūs nusprendžiate, ką komanda gali naudoti toje mašinoje. Pradėkite nuo darbui reikalingų aplankų ir programų.",
+    "development": "Kad suteiktumėte kompiuteriui kodavimo darbą — užduotis, kurias kuria agentas ir kurias sekate skiltyje Dev, bei jūsų kompiuterių kodavimo seansus — žr. <development>Programinės įrangos kūrimas</development>. Kad leistumėte savo agentams naudoti DI iš jo — Codex, Claude Code ar jūsų talpinamą modelį —, žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>.",
+    "owner": {
+      "heading": "Kas gali naudoti kompiuterį",
+      "intro": "Kompiuteris priklauso asmeniui, kuris jį prijungė, ir iš pradžių yra tik jo. Jis arba kiekvienas, kurį jis paskirs administratoriumi, nusprendžia, kas dar gali juo naudotis, kompiuterio skirtuke <strong>Žmonės</strong>, ir kurie agentai — skirtuke <strong>Agentai</strong>.",
+      "headers": {
+        "scope": "Kas",
+        "invoke": "Ką jie gali daryti",
+        "manage": "Kaip jie tai gauna"
+      },
+      "rows": [
+        {
+          "scope": "Savininkas",
+          "invoke": "Naudoja, tvarko, atsako į kodavimo seansus ir juos uždaro. Darbas naudoja kompiuteryje nustatytą paskyrą ir leidimus.",
+          "manage": "Kompiuterio prijungimas. Nuosavybė niekam kitam neperkeliama."
+        },
+        {
+          "scope": "Įvardytas asmuo",
+          "invoke": "<strong>Gali naudoti</strong>: pradeda bet kurį agentą, leistą jame, savo darbui. <strong>Administratorius</strong>: taip pat tvarko jo agentus, bendrinimą ir gyvavimo ciklą.",
+          "manage": "<strong>Pridėti žmonių</strong> skirtuke Žmonės."
+        },
+        {
+          "scope": "Projektas",
+          "invoke": "Jo nariai naudoja jį to projekto darbui.",
+          "manage": "<strong>Pridėti projektą</strong> skirtuke Žmonės."
+        },
+        {
+          "scope": "Visi komandoje",
+          "invoke": "Visi komandoje, dabar ar vėliau, gali juo naudotis.",
+          "manage": "Jungiklis <strong>Visiems iš</strong> skirtuke Žmonės."
+        }
+      ],
+      "lastAdmin": "Bendrinimas su projektu ar visa komanda taip pat leidžia komandos administratoriams tvarkyti kompiuterį. Vien organizacijos nuosavybė nesuteikia prieigos prie kieno nors asmeninio kompiuterio, o kompiuteris, prijungtas prie vienos komandos, niekada nepasirodo kitoje. Kompiuterio naudojimas neatveria kieno nors kito pokalbių jame."
+    }
+  },
+  "ownerControl": {
+    "title": "Išlaikykite kontrolę savo kompiuteriu",
+    "text": [
+      "Prijungtas kompiuteris lieka jūsų kontroliuojamas, kol galioja bet kuris jūsų prisijungimas prie Nessie. Tai nepriklauso nuo prisijungimo, kuriuo jį prijungėte, o kol jis prisijungęs, savo ryšį atnaujina pats.",
+      "Šie veiksmai vis tiek nutraukia jūsų kontrolę: atsijungimas visur, slaptažodžio ar dviejų veiksnių prisijungimo keitimas, išėjimas iš komandos ir kompiuterio pašalinimas."
+    ],
+    "steps": [
+      "Atidarykite kompiuterį skiltyje <strong>Administravimas</strong> › <strong>Kompiuteriai</strong>.",
+      "Jei jo puslapyje rašoma, kad Nessie negali patvirtinti, jog jis vis dar jums priklauso, pasirinkite <strong>Patvirtinti, kad tai mano</strong>."
+    ],
+    "after": [
+      "Kompiuteriui, prijungtam prieš 2026 m. gruodį, to reikia vieną kartą. Tą patį reikia bet kuriam kompiuteriui po atsijungimo visur arba slaptažodžio ar dviejų veiksnių prisijungimo keitimo. Mygtuką mato tik jūs kaip savininkas."
+    ]
+  },
+  "operations": {
+    "heading": "Ką agentas iš tikrųjų gali su juo daryti",
+    "intro": "Operacijų žodynas yra fiksuotas kode, o ne konfigūruojamas kiekviename diegime. Jis skyla į dvi dalis, ir ši dalis lemia, ką reikia įdiegti: kai kurias operacijas Nessie Computer aptarnauja iš savo laikino katalogo be jokios virtualios mašinos, o likusios reikalauja vieno seanso svečio VM ant serverio.",
+    "headers": {
+      "operation": "Operacija",
+      "does": "Ką ji daro",
+      "guest": "Svečio VM"
+    },
+    "yes": "Taip",
+    "no": "Ne",
+    "rows": {
+      "fileRead": "Išvardykite ir skaitykite failus aplankuose, bendrinamuose su pasirinkta komanda.",
+      "fileWrite": "Rašyti į to darbo aplanko kopijavimo-rašant juodraštį. Jis niekada neatveria tikro aplanko rašymui.",
+      "review": "Pranešti, ką pakeitė juodraštis — iki 100 santykinių kelių su tipu ir baitų skaičiumi, plius manifesto suvestinė. Failų turinio nėra.",
+      "stop": "Nutraukti seansą, kurį valdo šis vykdymas.",
+      "run": "Paleisti vieną komandą kaip argumentų vektorių be apvalkalo svečio aplinkoje be išėjimo. Šiame kelyje visur nėra jokios apvalkalo eilutės.",
+      "browser": "Valdyti naršyklę svečio viduje pagal kompiuteryje sukonfigūruotų šaltinių sąrašą. Stebėjimas grąžina ribotą prieinamumo medį ir pasirinktinai sumažintą vaizdą; veiksmai yra eiti, spustelėti, įvesti, paspausti ir slinkti prieš mazgą, kurį agentas ką tik stebėjo — niekada ne selektorius, koordinatė ar scenarijus.",
+      "coding": "Pradėti valdomą Codex sesiją svečio viduje ir nuskaityti tipizuotą gyvavimo ciklo būseną. Terminalo prijungimo ir užklausų kanalo nėra: agentas sužino, ar sesija vykdoma, bet ne tai, kas rodoma jos ekrane.",
+      "promote": "Pritaikyti peržiūrėtą juodraštį tikram darbo aplankui. Tai vienintelė operacija, kuri rašo į serverį, ir ji tyčia modeliams visai nesiūloma."
+    },
+    "bundle": "Operacijos, kurioms svečio nereikia, sudaro <strong>darbo aplanko paketą</strong>. Serveris, kuris negali paleisti svečio, nėra sugedęs kompiuteris: jis prisijungia įprastai, praneša, kad jo smėlio dėžės vykdyklė yra <code>none</code>, ir siūlo tik darbo aplanko paketą ir nieko daugiau. Būtent tokioje būsenoje atsiduria Windows leidimas be Hyper-V arba Linux mašina, kurios naudotojas negali naudoti <code>/dev/kvm</code>; sąsaja tai įvardija, o ne nepavyksta nesuprantamai.",
+    "browserNote": "Naršyklės darbą agentas niekada pats savo iniciatyva nepradeda. Įprastas vienos operacijos susiejimo kelias atmeta <code>browser.open</code> ir <code>browser.observe</code> visiškai; naršyklės vykdymą iš kanalo paleidžia žmogus kaip vieną keturių operacijų paketą naujame vykdyme, ir jokio tolesnio susiejimo prie jo vėliau pridėti negalima. Valdomos kodavimo sesijos veikia taip pat.",
+    "unavailable": "Kodo viduje yra dar dvi operacijų grupės, ir jos tyčia nepasiekiamos. Operacijos, skirtos valdyti Chrome skirtuką, kuriame jau esate prisijungę, turi išsamų vietinį įgyvendinimą ir native-messaging plėtinį, tačiau valdymo plokštuma atsisako jas skelbti, kol serveris negali įrodyti, kad pradinis pokalbis buvo privatus, ir įrašyti, kas ką atskleidė; pamatas tyčia neveikia, o plėtinys nėra pateikiamas nė viename diegimo pakete. Be to, kelios kodavimo operacijos — prijungimas, užklausa, pertraukimas ir uždarymas — įvardytos schemoje, bet neįgyvendintos, todėl negali būti suteiktos."
+  },
+  "how": {
+    "heading": "Kaip tai veikia",
+    "outbound": {
+      "heading": "Ryšys visada išeinantis",
+      "body": "Nessie Computer jungiasi prie jūsų Nessie serverio. Šiam ryšiui galite palikti įeinančios ugniasienės prievadus uždarytus ir naudoti kompiuterį už namų maršrutizatoriaus arba įmonės VPN, leidžiančio pasiekti Nessie.",
+      "https": "API šaltinis turi būti HTTPS. Vienintelė išimtis — loopback adresas žmonėms, kurie „Nessie“ paleidžia savo kompiuteryje, pagal atskirą aplinkos kintamąjį; joks įprastas žymeklis negali gamybinio šaltinio paversti paprastu HTTP."
+    },
+    "pairing": {
+      "heading": "Prijungimas patvirtina mašiną, o asmuo — patvirtina ją",
+      "twoSided": "Prijungimas yra dvipusis įrodymas. Nessie Computer prašo „Nessie“ aštuonženklio susiejimo kodo, kuris galioja dešimt minučių ir veikia vieną kartą; „Nessie“ saugo tik tai, ko reikia tam bandymui rasti. Pasibaigus kodo galiojimui, jau susieto kompiuterio ryšys nenutrūksta.",
+      "machine": "Mašinoje Nessie Computer sugeneruoja Ed25519 raktų porą, saugo ją saugykloje, apsaugotoje OS ir pasiekiamoje tik savininkui, ir įrašo tiksliai pasirašytą užklausą į diską <em>prieš</em> bet kokį tinklo kvietimą — todėl prarastas atsakymas gali būti kartojamas su tuo pačiu paruoštu raktu, o ne tyliai prisijungiama du kartus. „Nessie“ saugo viešąjį raktą ir jo pirštų atspaudą. Privataus rakto ji niekada nesaugo.",
+      "confirm": "Atidarykite <strong>Pridėti kompiuterį</strong> skiltyje <strong>Kompiuteriai</strong> arba programoje vykdykite <strong>Atidaryti Nessie ir užbaigti</strong>. Įveskite kodą ir prieš prijungdami patikrinkite rodomą kompiuterį bei komandą.",
+      "lostKey": "Mašina, kuri praranda savo raktą, negali atgauti savo įrašo. Ji atjungiama ir vėl prijungiama kaip naujas kompiuteris. Raktų keitimas, priešingai, yra vienas sandoris, pasirašytas tiek senuoju, tiek naujuoju raktu."
+    },
+    "descriptor": {
+      "heading": "Aprašas yra mašinos pasirašytas teiginys apie save",
+      "claim": "Prijungtas kompiuteris skelbia <strong>aprašą</strong>: pasirašytą, monotoniškai peržiūrėtą struktūrinių faktų pareiškimą — kurias operacijų schemas palaiko, jo išteklių ir tinklo ribas, platformą ir jo vietinės politikos suvestinę. Jame nėra kelių host pusėje ir jis nesukuria jokios galios debesyje.",
+      "review": "Teisingai pasirašyta peržiūra įsigalioja, kai tik atkeliauja; atskiro peržiūros žingsnio nėra. Tai, ką kompiuteris siūlo, vis dar nusprendžia jo paties vietiniai nustatymai, o peržiūros eina tik į priekį, todėl senas teiginys negali būti pakartotas.",
+      "signature": "Būkite aiškūs, ką įrodo parašas. Prijungto kompiuterio raktu pasirašytas aprašas įrodo, kad tas raktas padarė teiginį. Jis neįrodo, kad serveris nepažeistas, ir sąsaja privalo tai pasakyti."
+    },
+    "dispatch": {
+      "heading": "Siuntimas: kandidatas, susiejimas, komanda, kvitas",
+      "candidate": "Agentas niekada nenurodo kompiuterio. Kol vykdymas gali jį naudoti, „Nessie“ loginę operaciją paverčia nepermatomu, trumpalaikiu <em>prieinamumo kandidatu</em>. Atsakyme nėra kompiuterio identifikatoriaus; duomenų bazė saugo tik rankenos suvestinę kartu su tuo, kas ir kam ji buvo išspręsta. Modeliai ir klientai gauna rankeną, o ne pasirenkamą mašiną.",
+      "resolver": "Prieinamumą vykdo vienas sprendiklis, vienodai naudojamas API, darbuotojo, sąsajos ir asistento:",
+      "binding": "Suvartojus kandidatą, sukuriamas <strong>susiejimas</strong> po duomenų bazės užraktu, kuris dar kartą patikrina visus šiuos vartus ir pakelia monotonišką barjerą. Siuntimas juos tikrina dar kartą. Pasekmė — atšauktas leidimas, susiaurinta politika ar atjungtas kompiuteris tarp dviejų žingsnių sustabdo darbą, o ne būna pastebėtas vėliau — ir pakartotinis bandymas niekada negali pasiekti kitos mašinos nei ta, su kuria vykdymas buvo susietas.",
+      "queue": "Pati komanda remiasi įprasta „Nessie“ eilės darbu ir įrankio kvietimo gyvavimo ciklu, o ne atskiru savu. Nessie Computer prašo darbo per savo autentifikuotą valdymo kanalą; jam niekada nestumiama. Komanda eina per keturis kvitus ir jokių kitų:",
+      "frames": "Kiekvienas kadras susieja komandos identifikatorių, vykdymo kilmę, susiejimo barjerą, galimybės peržiūros numerį, galiojimo pabaigą, idempotencijos raktą ir argumentų bei naudingosios apkrovos suvestines. Nessie Computer atmeta neatitikimą, pasenusią politiką, pakartojimą ar antrą rezultatą komandai, kurią jau užbaigė. Argumentai ir galutiniai rezultatai saugomi šifruoti AES-256-GCM; duomenų bazė laiko ribotą šifruotą tekstą ir kanoninės suvestines, o ne turinį.",
+      "unknown": "Jei patvirtinimas dingsta, „Nessie“ <em>nedaro</em> prielaidos apie sėkmę. Komanda įrašoma kaip nežinomas rezultatas, o vykdymas eina įprastu atkūrimo keliu; Nessie Computer, kuris kiekvieną pristatytą komandą prieš pradėdamas darbą įrašo vietiniame žurnale, nepakartos šalutinio poveikio. Vėlyvas kvitas vis tiek gali sąžiningai išspręsti neaiškumą."
+    },
+    "trust": {
+      "heading": "Pasitikėjimo riba",
+      "headers": {
+        "principal": "Veikėjas",
+        "can": "Gali",
+        "cannot": "Negali"
+      },
+      "rows": [
+        {
+          "principal": "Asmuo",
+          "can": "Prijungti kompiuterį, jį tvarkyti, kai turi teisę, patvirtinti prieigą ir politikos pakeitimus bei pristabdyti jį pačiame kompiuteryje.",
+          "cannot": "Išplėsti politiką, kurios pati mašina neleidžia, arba veikti be dabartinės teisės."
+        },
+        {
+          "principal": "Agentas, įskaitant asmeninį asistentą",
+          "can": "Kviesti operaciją, kuri jam jau prieinama; paruošti siūlomą prieigos pakeitimą asmeniui, kuris paprašė.",
+          "cannot": "Administruoti prieigą, patvirtinti save, pasirinkti mašiną, keisti vietinę politiką ar pritaikyti pakeitimą, kurį pats paruošė."
+        },
+        {
+          "principal": "„Nessie“ valdymo plokštuma",
+          "can": "Išspręsti prieinamumą, susieti vykdymą, skirti komandas, saugoti redaguotus audito faktus.",
+          "cannot": "Pasiekti mašinos, išplėsti vietinę politiką, pasiekti serverio kredencialų ar traktuoti terminalo tekstą kaip leidimą ar rezultatą."
+        },
+        {
+          "principal": "Nessie Computer",
+          "can": "Vykdyti vietinę politiką, jungtis išorėn, valdyti svečią ir tarpinį serverį, patvirtinti komandas ir atmesti visą naują darbą, kol jo savininkas jį pristabdė.",
+          "cannot": "Plėsti savo paties apimties, priimti pasenusį ar pakartotą darbą, tiesiogiai atskleisti serverio darbo aplanko ar kredencialų arba siųsti neapdorotus vietinius duomenis į audito pėdsaką."
+        },
+        {
+          "principal": "Svečio VM ir jame esantys įrankiai",
+          "can": "Dirbti kopijavimo-rašant smėlio dėžėje, pasiekti tinklą tik per tarpinį serverį.",
+          "cannot": "Pasiekti serverio failų, serverio kredencialų, tiesioginio tinklo ar DNS arba paskatinti serverio pakeitimą."
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Nessie Computer diegimas ir komandos prijungimas",
+    "summary": "Atsisiųskite Nessie Computer Apple silicon Mac arba x64 Windows, arba naudokite x64 Debian ar Fedora paketus. Kiekviena prijungta komanda turi savo vietinius nustatymus. Nessie naudokite tvarkyti, kas gali naudoti kompiuterį, o Nessie Computer – kokius vietinius išteklius jie gali naudoti.",
+    "guide": "<setup>Diegimo vadove</setup> pateikiamos tikslios komandos, aštuonženklio kodo eiga, vietiniai nustatymai, paleidimas, atnaujinimai ir pašalinimas.",
+    "proven": {
+      "heading": "Kiek kiekviena platforma iš tikrųjų patikrinta",
+      "body": "Trijų svečio smėlio dėžių būsena skiriasi, ir skirtumas esminis. macOS yra vykdyklė su veikiančiu, išbandytu svečio keliu. Linux Firecracker vykdyklė ir Windows Hyper-V vykdyklė yra įgyvendintos ir padengtos serverio pusės testais — paleidimo seka, diskų vaizdai, valdymo ir išėjimo transportai, juodraščio protokolas —, bet nė vienas svečias dar nebuvo paleistas tikrame įrenginyje šio projekto nuolatinėje integracijoje, nes tam reikia mašinos su KVM ar Hyper-V, o darbai, kurie tai įrodytų, tokios niekada neturėjo. Darbo aplanko paketas, kuriam svečio nereikia, veikia nuo galo iki galo Windows sistemoje su tikra valdymo kilpa. Linux ir Windows svečiu paremtas operacijas laikykite neįrodytomis, kol neįrodysite savo įrangoje. Susiejimo ekranas „Nessie“ sako tą patį savais žodžiais."
+    }
+  },
+  "security": {
+    "heading": "Saugumas ir izoliacija",
+    "root": {
+      "heading": "Aplankai, kuriuos bendrinate iš kompiuterio",
+      "selection": "Nessie Computer pasirinkite komandą ir atidarykite <strong>Prieiga</strong> › <strong>Aplankai</strong>. Bendrinkite tik komandai reikalingus aplankus. Smėlio dėžės komandoms, kodavimo seansams ir smėlio dėžės naršyklei reikia tiksliai vieno aplanko.",
+      "paths": "Failų operacijos priima tik santykinius kelius. Jos atmeta perėjimus ir kiekvieną simbolinės nuorodos komponentą, iš naujo patikrina, ar sukonfigūruota šaknis vis dar yra įprastas katalogas, ir grąžina ribotus struktūrinius rezultatus be serverio kelio."
+    },
+    "writes": {
+      "heading": "Rašymai eina į kopiją, o paskatina juos tik asmuo",
+      "draft": "Agentas niekada nerašo į jūsų failus. <code>file.write</code> sukuria ribotą kopijavimo-rašant medį po Nessie Computer savo būsenos katalogu, susietą su vykdymu, o vėlesni to vykdymo skaitymai ir sąrašai mato juodraštį. Svečio darbas, įskaitant kodavimo sesijas, naudoja tą patį kopijavimo-rašant laikiną katalogą.",
+      "promote": "Juodraščio pritaikymas tikram darbo aplankui yra viena operacija — <code>workspace.promote</code> — ir tai vienintelis rašymas serveryje sistemoje. Jai nėra jokios schemos, skirtos modeliui: joks agentas, joks asistentas ir joks iškvietėjo nurodytas kelias negali paversti juodraščio serverio rašymu. Vietoj to asmuo atidaro <strong>Jūsų peržiūrėti juodraščiai</strong>, paspaudžia <strong>Peržiūrėti paskatinimą</strong> ir patvirtina dabartiniu slaptažodžiu. Tada serveris patikrina patvirtintą peržiūros suvestinę, manifesto suvestinę, kilmės vykdymą, naudotoją ir agentą, autorizacijos peržiūrą, operacijos leidimą ir aktyvią vietinę politiką prieš sukurdamas komandą. Mašinoje Nessie Computer pats perkuria manifestą ir atmeta suvestinę, kuri pasikeitė — todėl po peržiūros atliktas redagavimas negali įsmukti su peržiūros patvirtinimu.",
+      "apply": "Pats pritaikymas yra pagrįstas deskriptoriais ir įrašomas žurnale. Vietinis pagalbininkas gauna darbo aplanko šaknį ir juodraštį kaip jau atidarytus katalogų deskriptorius, o ne kaip kelius; jis tikrina kiekvieną komponentą operacijomis be nuorodų sekimo, atmeta simbolines nuorodas, kietąsias nuorodas, specialiuosius failus ir kertamas montavimo ribas, ir laiko visą-arba-atkurti žurnalą, todėl gedimas arba pabaigia patikrintą manifestą, arba atkuria pradinį prieš bet ką kitą paleidžiant."
+    },
+    "guest": {
+      "heading": "Svečias neturi tinklo, o išėjimas yra priverstinis",
+      "isolation": "Kai operacijai iš tikrųjų reikia svečio, tai yra Linux mikro VM vienam seansui be serverio namų katalogo, be Docker lizdo, be SSH agento, be paveldėtos aplinkos ir be jokio serverio montavimo, išskyrus darbo aplanko bendrinimą. Vykdomasis vykdymo laiko montavimas yra tik skaitomas; rašomas darbo aplanko montavimas draudžia vykdymą, todėl bet kas, kas paleidžiama, ateina iš patikrinto vykdymo laiko paketo, o ne iš to, ką parašė agentas. Svečias, prieš atverdamas bet kokį lizdą, nukrenta į neprivilegijuotą tapatybę, o aplankas, priklausantis root, nepaleidžia nesėkmingai — o ne palieka veikti privilegijuotą darbą.",
+      "noNetwork": "Svarbiausia — svečias neturi tinklo sąsajos. Linux paleidimo seka tyčia niekada jos nekonfigūruoja ir TAP įrenginys nesukuriamas; Windows sistemoje virtualus tinklo adapteris, kurį Hyper-V pridedą pagal numatytuosius nustatymus, pašalinamas diegimo metu. Vienintelis svečio kelias į mašinos išorę yra loopback tarpinis serveris viduje, tuneliuojamas per virtualų lizdą į tiltą serveryje, kuris baitus perduoda Nessie Computer savo vartams — savininkui pasiekiamam vietiniam lizdo klausytojui be TCP klausytojo ir be bendro peradresavimo režimo. Būtent tuose vartuose vykdoma HTTP, CONNECT, WebSocket, peradresavimo, šaltinio, atsisiuntimo ir įkėlimo politika, naudojant esamą „Nessie“ prisegto gavimo mechanizmą, o ne antrą tų pačių taisyklių įgyvendinimą. Nėra NAT tilto ir nėra tiesioginio DNS sprendiklio: alternatyvus DNS, neapdorotas TCP, QUIC ir tarpinio serverio apėjimas visi uždrausti.",
+      "origins": "Svetainių sąrašą, kurį tie vartai vykdo, nustato mašinoje jos savininkas, skiltyje Prieiga › Svetainės, ir tyčia niekada neįkeliamas. Sąsaja šį trūkumą įvardija, o ne apsimeta, kad „Nessie“ yra šaltinio politikos redaktorius: norėdami sužinoti, į kurias svetaines agentas gali patekti kompiuteryje, paklauskite jį turinčio asmens."
+    },
+    "credentials": {
+      "heading": "Kredencialai",
+      "store": "Joks serverio kredencialų saugykla niekada neprijungiama prie svečio. Nei raktų pakabukas, nei <code>~/.codex</code> ar <code>~/.claude</code>, nei bendras CLI žetonas, nei aplinkos kintamasis su API raktu. Vienintelis palaikomas prisijungimas valdomai kodavimo sesijai yra savininko privatus autentifikavimo failas, kurio turinį skaito tik savininko valdomas initrd kūrėjas — niekada „Nessie“, niekada aprašas, niekada žurnalas ar komandos argumentas — ir kartą perkeliamas į privatų namų katalogą svečio viduje, kuris sunaikinamas kartu su VM. Tas svečias gali pasiekti tiksliai vieną šaltinį.",
+      "browser": "Svečio naršyklė yra dar griežtesnė: kiekvienas seansas gauna naują privatų naršyklės profilį ir atmeta tą, kurį paruošė darbo aplankas, todėl jis prasideda be slapukų, be plėtinių ir be jokios prisijungimo būsenos aplinkoje.",
+      "persisted": "Neapdoroti vietiniai duomenys gali pasiekti modelio tiekėją tik aiškiame, ribotame vykdyme. Tai, ką „Nessie“ išsaugo, yra redaguoti manifestai, argumentų ir politikos suvestinės, rezultatų suvestinės ir struktūrinė būsena. Failų turinys, terminalo išvestis, naršyklės DOM, kredencialai ir autentifikavimo veiksniai uždrausti duomenų bazės įrašuose, audito įrašuose, žurnaluose, realaus laiko įvykiuose ir klaidų pranešimuose."
+    },
+    "grants": {
+      "heading": "Ką suteikia operatorius ir kaip jis tai atima",
+      "exact": "Leidimas naudoti kompiuterį nėra vienas jungiklis. Agentas gali kviesti operaciją tik tada, kai turi leidimą tam <em>tiksliam</em> kompiuteriui ir tai <em>tiksliai</em> operacijai, <em>ir</em> įprasta loginė įrankio politika tai leidžia, <em>ir</em> vykdymo apimtis sutampa, <em>ir</em> paties mašinos vietinė politika tai leidžia. Vienam kompiuteriui suteikta operacija todėl nieko neleidžia kitame, ir niekas nesiekia toliau nei tai, ką mašinos savininkas tame leidžia.",
+      "immediate": "Agento prieiga ir bendrinimas įsigalioja iš karto pačiame puslapyje, be patvirtinimo tęsinio, slaptažodžio užklausos ar naujo autentifikavimo žingsnio. Kompiuterio skirtuke <strong>Agentai</strong> valdytojas tiesiogiai įjungia ar išjungia agento prieigą mašinai; skirtuke <strong>Žmonės</strong> jie suteikia asmeniui Gali naudoti ar Administratorius, arba išplečia naudojimą projektui ar visiems dabartinėje komandoje tuo pačiu būdu. Savo asmeninio asistento pokalbyje — tik ten, niekada bendrame kanale, planuotame darbe ar kito agento vykdyme — asistentas gali vietoj to paruošti agento prieigos ar priskyrimo pakeitimą, o tai paskelbia patvirtinimo kortelę tame pokalbyje; nieko nesikeičia, kol nepaspausite ant jos Suteikti prieigą, o pokalbio tekstas niekada nėra patvirtinimas.",
+      "password": "Du pakeitimai vis dar reikalauja, kad patvirtinimo momentu iš naujo įvestumėte dabartinį slaptažodį: asistento paruoštas priskyrimas, kuris mašiną suteikia asmeniui, o ne agentui; ir nuolatinė politika, leidžianti kolegoms paleisti komandas jame kaip jo savininkui — be priežiūros užduočių darbo politika. Kompiuterio atjungimas ar pašalinimas tyčia nieko nereikalauja, nes avarinis jungiklis niekada neturi būti sunkiau pasiekiamas nei tai, ką jis sustabdo. Peržiūrėto juodraščio paskatinimas visada reikalauja. Audito pėdsakas atskirai įrašo veikiantį asmenį ir asistento dalyvavimą.",
+      "states": "Kompiuteris juda per nedidelį, aiškų būsenų rinkinį:",
+      "lifecycle": "Kompiuterio puslapyje atidarykite <strong>Išjungti arba pašalinti</strong>. Naudokite <strong>Išjungti dabar</strong>, kad sustabdytumėte naują darbą, ir <strong>Įjungti</strong>, kad tęstumėte. <strong>Atjungti</strong> užbaigia susiejimą. <strong>Pašalinti iš Nessie</strong> taip pat pašalina kompiuterį iš sąrašo. Jei jį pristabdėte kompiuteryje, tęskite ten."
+    }
+  },
+  "operating": {
+    "heading": "Nessie Computer valdymas",
+    "health": {
+      "heading": "Patikrinimas, ar jis sveikas",
+      "liveness": "„Nessie“ pati atsako gyvybingumu. Nessie Computer pasirašo gyvybės signalą, o kompiuteris, kurio paskutinė autentifikuota veikla senesnė nei šešiasdešimt sekundžių, patvariai pažymimas kaip neprisijungęs, kol gali būti išvardytas, pasirinktas ar gautas siuntimas. Kompiuteris, rodomas kaip prisijungęs, įrodė save per paskutinę minutę.",
+      "noEndpoint": "Mašinoje sveikatos galinio taško nėra — Nessie Computer dėl konstrukcijos neklauso jokio prievado, skirto operatoriui. macOS ir Linux sistemose paklauskite CLI tiesiogiai:",
+      "where": "macOS sistemoje būsena parodo kiekvienos komandos launchd agentą. systemctl komanda yra tik Linux. Windows sistemoje pranešimų srities piktograma yra greitas atsakymas, jos meniu nurodo priežastį, o paslaugos žurnale yra išsami informacija. Visose platformose kompiuterio skirtukas <strong>Apžvalga</strong> „Nessie“ rodo, ką jis leidžia, jo duomenų ribą ir kada jis paskutinį kartą buvo matytas."
+    },
+    "logs": {
+      "heading": "Žurnalai",
+      "headers": {
+        "platform": "Platforma",
+        "where": "Kur"
+      },
+      "linux": "<linuxLog/>; Nessie Computer neturi savo žurnalo failo",
+      "windows": "<windowsLog/>, kurį atveria <strong>Nustatymai › Pagalba › Atverti žurnalų aplanką</strong> Nessie Computer",
+      "refusals": "Ten patenka kiekvienas atmetimas, kurį žmogus gali pataisyti: nepasirašyta ar suklastota vykdyklė, būsenos katalogas, kurio nepavyktų apsaugoti, komanda, kuri nepradėjo paleidimo metu. Ten niekada nepatenka susiejimo kodas, raktas ar vaiko proceso išvestis. Nėra žurnalo lygio nustatymo, kurį reikėtų padidinti, nes nėra nieko išsamesnio įjungti.",
+      "mac": "Mac CLI kiekvienos komandos paslaugos žurnalą rašo į <macLog/>."
+    },
+    "upgrading": {
+      "heading": "Atnaujinimas",
+      "body": "Atnaujinkite CLI per Homebrew, APT ar DNF, tada iš naujo paleiskite kiekvienos komandos paslaugą su <code>disable</code>, o po to <code>enable</code>. WinGet atnaujina Nessie Computer Windows sistemai. Tiesioginiai Nessie Desktop diegimo paketai siūlo pasirašytus atnaujinimus programoje; MSI ir Debian diegimai naudoja savo paketų tvarkyklę. Prijungtos komandos ir vietiniai leidimai išlieka po atnaujinimų."
+    },
+    "removing": {
+      "heading": "Sustabdymas ir pašalinimas",
+      "stopping": "Sustabdymas yra tvarkingas kelias, kurį valdo Nessie Computer, o ne nužudymas. Jis gauna pabaigos signalą, sustabdo kiekvieną svečio seansą, atleidžia savo nuomą ir išeina. Linux sistemoje vienetas laukia penkiolika sekundžių dešimties sekundžių išvalymo biudžeto ir tyčia niekada neeskaluoja iki nepagaunamo nužudymo — nes procesas, nužudytas išvalymo metu, palieka mikro VM ir darbo aplanko perdangą be nieko, kas ją išvalytų. Sustojimas, kuris užstringa, todėl matomas <code>systemctl --user status</code>, o ne tyliai, o eskalavimas yra aiškus žmogaus sprendimas.",
+      "linux": "Norėdami pašalinti Linux paketą:",
+      "windows": "Windows sistemoje <code>msiexec /x</code> sustabdo ir pašalina paslaugą, jos registro įrašus ir paleidimo įrašą. Abiejose platformose ryšio būsena tyčia paliekama — <linuxState/> Linux ir <windowsState/> Windows. Ryšys yra mašinos raktas ir pasirašyta politikos peržiūra, o programos pašalinimas nėra prašymas juos sunaikinti; įdiegus iš naujo jie randami ten, kur buvo. Norėdami pamiršti ryšį, ištrinkite katalogą rankiniu būdu, o norėdami jį baigti iš kitos pusės, atjunkite kompiuterį „Nessie“.",
+      "forget": "Norėdami nutraukti komandos prieigą iš mašinos, Nessie Computer pasirinkite tą komandą ir pasirinkite <strong>Atjungti…</strong>. Taip pašalinamas vietinis ryšys ir nepatvirtinti failų pakeitimai. Jei kompiuteris buvo neprisijungęs, senas įrašas vis tiek gali būti rodomas Nessie. Tame įraše naudokite <strong>Pašalinti iš Nessie</strong>, kad pašalintumėte jį iš sąrašo."
+    },
+    "failures": {
+      "heading": "Dažniausi gedimai",
+      "headers": {
+        "symptom": "Simptomas",
+        "meaning": "Ką tai reiškia"
+      },
+      "rows": [
+        {
+          "symptom": "Kompiuteris prisijungia, bet siūlo tik failų operacijas",
+          "meaning": "Serveris pranešė, kad nėra tinkamos smėlio dėžės vykdyklės. Linux sistemoje patikrinkite, ar galite skaityti ir rašyti į <code>/dev/kvm</code> ir ar esate <code>kvm</code> grupėje — pridėję save, atsijunkite ir vėl prisijunkite. Windows sistemoje leidimas neturi Hyper-V; tai leidimas, o ne nustatymas."
+        },
+        {
+          "symptom": "Nessie Computer valdymo elementų visiškai nėra",
+          "meaning": "Kūrinys nėra patikimai iš numatyto leidėjo. Linux sistemoje vykdymo laikas turi priklausyti root ir neturėti grupės ar pasaulinio rašymo bito; Windows ir macOS sistemose parašas turi atitikti leidėją ar komandą, prisegtą prie kūrinio. Kiekvienas iš jų atmeta žodžiais ir nurodo pataisymą, o ne slepia valdymo elementus."
+        },
+        {
+          "symptom": "Paslauga veikia, bet nepradeda jokios komandos ir atmeta kiekvieną komandą",
+          "meaning": "Kažkas diegime buvo pakeista po supakavimo. Tai numatytas elgesys: suklastotas diegimas atsako priežastimi, o ne pasitraukia, nes sustabdyta paslauga priverstų Nessie Computer nurodyti neteisingą pataisymą."
+        },
+        {
+          "symptom": "Vykdymas baigiasi nežinomu rezultatu",
+          "meaning": "Galutinis patvirtinimas dingo. „Nessie“ nepraneš rezultato, kurio negavo: komanda pažymima kaip nežinoma, vykdymas eina atkūrimo keliu, o šalutinis poveikis nekartojamas. Vėlyvas kvitas iš kompiuterio vis tiek gali tai išspręsti."
+        },
+        {
+          "symptom": "Operacija, kuri vakar veikė, šiandien atmetama",
+          "meaning": "Vartai pasikeitė tarp susiejimo ir siuntimo, o patikros kartojamos kiekviename žingsnyje: atšauktas leidimas, aprašo peržiūra, laukianti patvirtinimo, susiaurinta vietinė politika, apimtis, kuri nebeatitinka vykdymo, pristabdymas kompiuteryje ar atšaukimas. Atmetimas nurodo, kuris."
+        },
+        {
+          "symptom": "Agentas prašo naršyklės ir jam sakoma, kad negali",
+          "meaning": "Naršyklės ir kodavimo darbą paleidžia žmogus iš kanalo kaip visą paketą naujame vykdyme. Įprastas susiejimo kelias juos tyčia atmeta, ir jokia naršyklės operacija negali būti pridėta prie vykdymo, kuris jau kažką daro."
+        }
+      ]
+    }
+  },
+  "computers": {
+    "title": "Raskite savo kompiuterius",
+    "text": [
+      "Pasirinkite komandą, tada atidarykite <strong>Administravimas</strong> › <strong>Kompiuteriai</strong> arba atidarykite savo avataro meniu ir pasirinkite <strong>Jūsų nustatymai</strong> › <strong>Jūsų kompiuteriai</strong>. Jei dar neprijungėte kompiuterio, pateksite į diegimo skirtuką. Pasirinkite <strong>Kompiuteriai</strong>, kad pamatytumėte su jumis jau bendrinamas mašinas.",
+      "Sąraše rodoma kiekvieno kompiuterio būsena, kada jis paskutinį kartą buvo matomas, kaip galite jį naudoti ir kiek seansų galite atidaryti. <strong>Jūsų</strong> nurodo jūsų prijungtą mašiną. Bendrinamame kompiuteryje nurodomas jo savininkas, komanda arba projektas, kurio informaciją galite matyti."
+    ],
+    "items": [
+      "Atidarykite eilutę, kad pamatytumėte <strong>Apžvalgą</strong>, kompiuterio ryšio būseną ir ką jis gali atlikti. Naudokite antraštės <strong>Seansai</strong>, kad rastumėte seansus visuose savo kompiuteriuose.",
+      "Projekto kompiuteriams atidarykite projekto <strong>Nustatymai</strong> › <strong>Kompiuteriai</strong>. Jei vietinio aplanko pakeitimui reikia jūsų patvirtinimo, virš sąrašo naudokite <strong>Peržiūrėti pakeitimus</strong>.",
+      "<strong>Prisijungęs</strong> reiškia, kad mašina prijungta. Kompiuterio puslapyje patikrinkite <strong>Žmonės</strong> ir <strong>Agentai</strong>, kad sužinotumėte apie prieigą. Jei mašina yra <strong>Neprisijungusi</strong> arba <strong>Išjungta</strong>, vykdykite <recovery>Grąžinti kompiuterį į tinklą</recovery>."
+    ]
+  }
+}

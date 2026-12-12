@@ -1,0 +1,5 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": { "strict": true, "noUnusedLocals": true, "noUnusedParameters": true, "jsx": "react-jsx" },
+  "include": ["../../mobile/dictation-entry.tsx"]
+}

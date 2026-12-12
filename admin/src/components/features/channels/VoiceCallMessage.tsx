@@ -1,13 +1,19 @@
+import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useTranslation } from 'react-i18next'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { faDownload } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { downloadAuthedPath, type AttachmentRecord } from '../../../lib/uploads'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
+import { useMessageAttachmentSource } from '../../shared/message-attachment-source'
+import { attachmentPath, downloadAuthedPath, type AttachmentRecord } from '../../../lib/uploads'
 import { formatBytes } from '../../../lib/upload-xhr'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { HoverHint } from '../../primitives/HoverHint'
-import { MessageMarkdown } from './MessageMarkdown'
-import { VoiceTranscriptDialog } from './VoiceTranscriptDialog'
+import { MessageMarkdown } from '../../shared/MessageMarkdown'
+
+// The transcript reader loads when a transcript is first opened.
+const VoiceTranscriptDialog = lazyDoorway(() => import('./VoiceTranscriptDialog')
+  .then((module) => module.VoiceTranscriptDialog))
 
 /**
  * A finished voice call, in the feed.
@@ -46,7 +52,7 @@ const splitTurn = (line: string): { speaker: string; text: string } | null => {
 /** The fallback record: spoken turns, folded. */
 const SpokenTurns = ({ body }: { body: string[] }) => {
   const { t } = useTranslation('channels')
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useTranscriptRowState('voice:turns-expanded', false)
   const hidden = Math.max(0, body.length - COLLAPSED_TURNS)
   const shown = expanded ? body : body.slice(0, COLLAPSED_TURNS)
   // Count only lines that read as a spoken turn: the body also carries the
@@ -96,34 +102,13 @@ const SpokenTurns = ({ body }: { body: string[] }) => {
   )
 }
 
-export type VoiceCallRecord = {
-  compacted: boolean
-  transcriptAttachmentId: string | null
-}
-
-/**
- * Reads the server-written `metadata.voiceCall`, or null when the message is
- * not a call record.
- *
- * Structural, never a reading of the text: the API writes this key itself when
- * it records a hang-up. Records written before compaction shipped carry no
- * `compacted` flag and read as the fallback shape, which is exactly what they
- * are.
- */
-export const readVoiceCallRecord = (metadata: unknown): VoiceCallRecord | null => {
-  const voiceCall = (metadata as { voiceCall?: unknown } | undefined)?.voiceCall
-  if (!voiceCall || typeof voiceCall !== 'object') return null
-  const record = voiceCall as { compacted?: unknown; transcriptAttachmentId?: unknown }
-  return {
-    compacted: record.compacted === true,
-    transcriptAttachmentId:
-      typeof record.transcriptAttachmentId === 'string' ? record.transcriptAttachmentId : null,
-  }
-}
-
 export type VoiceCallMessageProps = {
   /** True when the body is a generated compaction rather than raw turns. */
   compacted: boolean
+  /** True when the call ended before all streamed transcript batches arrived. */
+  partial?: boolean
+  /** Set when the app ended the call because the organisation ran out of credits. */
+  endedFor?: 'credits_exhausted' | null
   /** The message content: the summary line, then the body. */
   content: string
   /** Null for a call too short to store one; then there is nothing to open. */
@@ -132,15 +117,22 @@ export type VoiceCallMessageProps = {
   transcriptAttachment?: AttachmentRecord
 }
 
-const TranscriptDownload = ({ attachment }: { attachment: AttachmentRecord }) => {
+const TranscriptDownload = ({
+  attachment,
+  partial = false,
+}: {
+  attachment: AttachmentRecord
+  partial?: boolean
+}) => {
   const { t } = useTranslation('channels')
   const { token } = useAuthSession()
+  const source = useMessageAttachmentSource()
   const [downloading, setDownloading] = useState(false)
   const size = formatBytes(Number(attachment.sizeBytes))
 
   const download = () => {
     setDownloading(true)
-    downloadAuthedPath(`/api/v1/knowledge/attachments/${attachment.id}`, attachment.filename, token)
+    downloadAuthedPath(source?.filePath(attachment.id) ?? attachmentPath(attachment.id), attachment.filename, token)
       .catch(() => undefined)
       .finally(() => setDownloading(false))
   }
@@ -149,7 +141,7 @@ const TranscriptDownload = ({ attachment }: { attachment: AttachmentRecord }) =>
     <HoverHint
       className="h-6 w-6 rounded text-xs text-[color:var(--accent)] hover:bg-[color:var(--accent-soft)]"
       description={size}
-      label={t('child.voice.downloadTranscript')}
+      label={t(partial ? 'child.voice.downloadPartialTranscript' : 'child.voice.downloadTranscript')}
       onClick={download}
     >
       <FontAwesomeIcon icon={faDownload} spin={downloading} />
@@ -159,12 +151,17 @@ const TranscriptDownload = ({ attachment }: { attachment: AttachmentRecord }) =>
 
 export const VoiceCallMessage = ({
   compacted,
+  partial = false,
+  endedFor = null,
   content,
   transcriptAttachmentId,
   transcriptAttachment,
 }: VoiceCallMessageProps) => {
   const { t } = useTranslation('channels')
   const [transcriptOpen, setTranscriptOpen] = useState(false)
+  // Mounted by the first open and kept from then on, as it always was once
+  // drawn: closing has to leave the dialog in place to play its close motion.
+  const [transcriptMounted, setTranscriptMounted] = useState(false)
 
   const lines = content.split('\n')
   // The first non-empty line is the summary the server wrote
@@ -178,6 +175,9 @@ export const VoiceCallMessage = ({
       <span className="text-sm font-medium" style={{ color: 'var(--tx)' }}>
         {header}
       </span>
+      {endedFor ? (
+        <span className="text-xs" style={{ color: 'var(--tx2)' }}>{t('child.voice.endedForCredits')}</span>
+      ) : null}
 
       {compacted ? (
         <div className="text-sm" style={{ color: 'var(--tx2)' }}>
@@ -194,19 +194,30 @@ export const VoiceCallMessage = ({
           <div className="flex w-fit items-center gap-1">
             <button
               className="text-sm"
-              onClick={() => setTranscriptOpen(true)}
+              onClick={() => {
+                setTranscriptMounted(true)
+                setTranscriptOpen(true)
+              }}
+              onFocus={VoiceTranscriptDialog.preload}
+              onPointerEnter={VoiceTranscriptDialog.preload}
               style={{ color: 'var(--accent)' }}
               type="button"
             >
-              {t('child.voice.fullTranscript')}
+              {t(partial ? 'child.voice.fullTranscriptPartial' : 'child.voice.fullTranscript')}
             </button>
-            {transcriptAttachment ? <TranscriptDownload attachment={transcriptAttachment} /> : null}
+            {transcriptAttachment ? (
+              <TranscriptDownload attachment={transcriptAttachment} partial={partial} />
+            ) : null}
           </div>
-          <VoiceTranscriptDialog
-            attachmentId={transcriptAttachmentId}
-            onClose={() => setTranscriptOpen(false)}
-            open={transcriptOpen}
-          />
+          {transcriptMounted ? (
+            <Suspense fallback={null}>
+              <VoiceTranscriptDialog
+                attachmentId={transcriptAttachmentId}
+                onClose={() => setTranscriptOpen(false)}
+                open={transcriptOpen}
+              />
+            </Suspense>
+          ) : null}
         </>
       ) : null}
     </div>

@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { createUserForOrganization } from '../src/sections/identity/services/users.js'
+import { createUserForOrganization } from '../src/services/users.js'
 
 /**
  * Where `POST /api/v1/identity/users` places a new member. Only standard rooms: never a

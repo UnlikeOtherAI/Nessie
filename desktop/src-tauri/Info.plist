@@ -11,5 +11,18 @@
        permission prompt. -->
   <key>NSMicrophoneUsageDescription</key>
   <string>Nessie uses the microphone for voice dictation and calls with your Personal Assistant.</string>
+  <!-- Nessie Computer's sealed consumer floor (executor
+       native/src/macos_provenance.rs). Once its protected root exists, this app
+       runs every executor command through the installed factory's
+       managed-runtime and never its own bundled Node
+       (executor_companion/runtime/managed_launch.rs). A signed Developer ID
+       build carrying these keys may stay open while Nessie Computer swaps in a
+       new runtime; without them that swap waited for Nessie to quit. -->
+  <key>NessieExecutorManagedLaunchProtocol</key>
+  <integer>1</integer>
+  <key>NessieExecutorPersonalInferenceGuardVersion</key>
+  <integer>2</integer>
+  <key>NessieExecutorIndependentRuntime</key>
+  <integer>1</integer>
 </dict>
 </plist>

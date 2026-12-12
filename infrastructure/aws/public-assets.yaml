@@ -1,0 +1,87 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Serves the Nessie storage bucket's public/ prefix (email-signature pictures)
+  through CloudFront with Origin Access Control, so the bucket keeps every
+  Block Public Access setting on. Set NESSIE_STORAGE_PUBLIC_ASSET_URL to the
+  PublicAssetUrl output. See docs/deployment/configuration.md, "Public
+  signature pictures".
+Parameters:
+  BucketName:
+    Type: String
+    Description: The existing bucket NESSIE_STORAGE_BUCKET names.
+    AllowedPattern: '[a-z0-9.-]{3,63}'
+  AliasDomain:
+    Type: String
+    Default: ''
+    Description: Optional custom hostname (e.g. assets.nessie.works); needs AcmCertificateArn.
+  AcmCertificateArn:
+    Type: String
+    Default: ''
+    Description: us-east-1 ACM certificate covering AliasDomain; empty with no alias.
+Conditions:
+  HasAlias: !Not [!Equals [!Ref AliasDomain, '']]
+Resources:
+  OriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${BucketName}-public-assets'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: Nessie public assets (public/ prefix only)
+        HttpVersion: http2and3
+        Aliases: !If [HasAlias, [!Ref AliasDomain], !Ref 'AWS::NoValue']
+        ViewerCertificate: !If
+          - HasAlias
+          - AcmCertificateArn: !Ref AcmCertificateArn
+            SslSupportMethod: sni-only
+            MinimumProtocolVersion: TLSv1.2_2021
+          - CloudFrontDefaultCertificate: true
+        Origins:
+          - Id: storage
+            DomainName: !Sub '${BucketName}.s3.${AWS::Region}.amazonaws.com'
+            OriginAccessControlId: !GetAtt OriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: storage
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: false
+          # Managed CachingOptimized: honours the objects' own Cache-Control.
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+  # Grants CloudFront — this distribution only — GetObject under public/ and
+  # nothing else, so every other key still answers 403. A service principal is
+  # not public access, so BlockPublicPolicy and RestrictPublicBuckets stay on.
+  # NOTE: AWS::S3::BucketPolicy REPLACES any policy the bucket already has;
+  # merge this statement into the existing policy instead if there is one.
+  BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref BucketName
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: CloudFrontReadsPublicPrefix
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub 'arn:${AWS::Partition}:s3:::${BucketName}/public/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+Outputs:
+  PublicAssetUrl:
+    Description: Set NESSIE_STORAGE_PUBLIC_ASSET_URL to this (no bucket in the path behind CloudFront).
+    Value: !If [HasAlias, !Sub 'https://${AliasDomain}', !Sub 'https://${Distribution.DomainName}']
+  DistributionDomain:
+    Description: Point AliasDomain's DNS (CNAME) here when an alias is used.
+    Value: !GetAtt Distribution.DomainName

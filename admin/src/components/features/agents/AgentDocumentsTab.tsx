@@ -3,10 +3,11 @@ import { KnowledgeWorkspace } from '../knowledge/KnowledgeWorkspace'
 import { useAgentDocuments } from '../../../facades/agents/hooks'
 import type { AgentRecord } from '../../../lib/api-client'
 import { Notice } from '../../primitives/Notice'
+import { Skeleton } from '../../primitives/Skeleton'
 import { Pill } from '../../primitives/Pill'
 import { EmptyState } from '../../shared/EmptyState'
 import { QueryState } from '../../shared/QueryState'
-import { useIsOwner } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import type { AgentDocumentsResponse } from '@nessie/schemas'
 
 const ProjectedCoreDocuments = ({
@@ -41,20 +42,18 @@ const AgentDocumentsTeam = ({
   core,
 }: {
   agentId: string
-  core?: { estimatedTokens: number; state: 'active' | 'oversized'; tokenBudget?: number }
+  core?: AgentDocumentsResponse['core']
 }) => {
   const { t } = useTranslation('agents')
-  const isOwner = useIsOwner()
-  const { selectedSpace, spacesLoaded, spacesLoadFailed } = useKnowledge()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const { selectedSpace, spacesLoaded, spacesLoadFailed, spaceReadPending } = useKnowledge()
 
   if (spacesLoadFailed) {
     return <EmptyState>{t('documents.spaceUnavailable')}</EmptyState>
   }
   if (!spacesLoaded || !selectedSpace) {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-[color:var(--tx3)]">
-        {t('documents.loading')}
-      </div>
+      <Skeleton className="p-4" label={t('documents.loading')} variant="list" />
     )
   }
 
@@ -63,16 +62,16 @@ const AgentDocumentsTeam = ({
       <div className="border-b border-[color:var(--sep)] p-3">
         <Notice className="flex flex-wrap items-center gap-2" size="sm" tone="warning">
           <span>
-            {core?.state === 'oversized'
-              ? t('documents.overTokenLimit', { estimated: core.estimatedTokens, limit: core.tokenBudget })
+            {core?.state === 'long'
+              ? t('documents.longAdvice')
               : t('documents.guidance')}
           </span>
-          {!selectedSpace.canWrite ? <Pill tone="warning">{t('documents.readOnly')}</Pill> : null}
+          {!spaceReadPending && !selectedSpace.canWrite ? <Pill tone="warning">{t('documents.readOnly')}</Pill> : null}
         </Notice>
       </div>
       <div className="min-h-0 flex-1">
         <KnowledgeWorkspace
-          canManageSpace={isOwner}
+          canManageSpace={isOrganizationAdmin}
           scope={{ agentId, kind: 'agent', spaceId: selectedSpace.id }}
         />
       </div>
@@ -80,13 +79,13 @@ const AgentDocumentsTeam = ({
   )
 }
 
-export const AgentDocumentsTab = ({ agent }: { agent: AgentRecord }) => {
+const AgentDocumentsContent = ({ agent }: { agent: AgentRecord }) => {
   const { t } = useTranslation('agents')
   const documentsQuery = useAgentDocuments(agent.id)
 
   return (
     <QueryState
-      className="flex h-full items-center justify-center"
+      className="p-4"
       errorLabel={t('documents.loadFailed')}
       loadingLabel={t('documents.loading')}
       query={documentsQuery}
@@ -123,3 +122,9 @@ export const AgentDocumentsTab = ({ agent }: { agent: AgentRecord }) => {
   )
 }
 import { useTranslation } from 'react-i18next'
+
+/**
+ * The agent's documents use the shared Knowledge workspace. Memories have
+ * their own tab on the agent profile.
+ */
+export const AgentDocumentsTab = ({ agent }: { agent: AgentRecord }) => <AgentDocumentsContent agent={agent} />

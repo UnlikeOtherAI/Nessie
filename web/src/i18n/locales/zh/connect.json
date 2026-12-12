@@ -1,0 +1,130 @@
+{
+  "codingLaunch": "要从已连接的应用启动编程会话，请打开你的设置 → 安全 → Nessie MCP。选择应用、T3 环境和 Nessie 智能体，然后确认授权。你可以在同一页面撤销权限。",
+  "address": {
+    "heading": "地址",
+    "intro": "Claude 和其他自定义客户端请使用通用 MCP 地址。",
+    "summary": "对于支持远程 MCP 和 OAuth 的 AI 应用，复制此地址。Nessie 会打开一个登录和批准屏幕，显示应用以及你将返回的位置。",
+    "apiAddress": "你也可以使用 <code>{{apiEndpoint}}</code>。对于企业部署，在 <strong>Your settings › Security › Nessie MCP</strong> 中复制服务器地址。"
+  },
+  "chatgpt": {
+    "scope": "使用平时的 Nessie 账户登录，选择团队，并核对授予 ChatGPT 的权限。在该团队内，你可以让它查找项目、更新工单、列出并阅读文档、创建或编辑文档草稿、编辑电子表格、查找客户记录、阅读客户收件箱中的消息或起草简报。你还可以在发件箱中准备后续跟进消息，或查找渠道及团队现有的电话号码。",
+    "dev": "如果你授予 ChatGPT 读取 Dev 数据的权限，就可以查看编程会话的状态，或询问“哪台机器正在处理哪个工单？”。要启动或更改会话，请打开 Nessie。",
+    "limits": "ChatGPT 应用无法发送客户拓展消息、购买电话号码、付款，也无法启动编程会话或运行智能体。要自行连接，请在 ChatGPT 中添加新的自定义服务器。",
+    "steps": [
+      "打开 <plugins>ChatGPT 插件</plugins>，点击加号按钮，然后选择<strong>添加自定义 MCP 服务器</strong>。",
+      "将其命名为 <strong>Nessie</strong>，并在<strong>连接</strong>下输入 <code>{{endpoint}}</code>。",
+      "身份验证选择 OAuth。ChatGPT 会自行向 Nessie 注册，无需填写其他内容。",
+      "确认关于自定义服务器的提醒，然后选择<strong>创建为插件</strong>。",
+      "从你的插件中安装 Nessie，并在对话中通过输入 <code>@</code> 选择它。当 ChatGPT 打开 Nessie 时，如果被要求，请登录，查看它可能做的事情，并选择 <strong>Allow</strong>。"
+    ],
+    "plans": "你能否添加自定义服务器，取决于你的 ChatGPT 套餐；在企业工作区中，还取决于其管理员允许的范围。OpenAI 会不时调整这些控件；如果你看到的界面不同，请结合上面的地址，按照 <openai>OpenAI 当前的步骤</openai>操作。"
+  },
+  "claude": {
+    "intro": "在网页版 Claude 或 Claude Desktop 中：",
+    "steps": [
+      "在 <strong>Customize › Connectors</strong> 下，选择 <strong>Add</strong>，并选择自定义网页连接器选项。",
+      "为连接器命名为 <strong>Nessie</strong>, 输入 <code>{{endpoint}}</code> 作为其 URL 并选择 <strong>Continue</strong>.",
+      "查看检测到的设置。为 OAuth 客户端选择 <strong>Sign in now</strong> 和 <strong>Register automatically</strong>.",
+      "完成添加连接器。当 Claude 打开 Nessie 时，查看访问并选择 <strong>Allow</strong>."
+    ],
+    "teamPlans": "在 Team 或 Enterprise 套餐中，所有者只需在<strong>组织设置 › 连接器</strong>下添加一次该连接器，然后每个人再使用自己的 Nessie 账户进行连接。Anthropic 的指南：<anthropic>添加目录中没有的连接器</anthropic>。"
+  },
+  "claudeCode": {
+    "afterAdd": "然后在会话中运行 <code>/mcp</code>，选择进行身份验证；Claude Code 会打开你的浏览器。请勿自行添加 <code>Authorization</code> 请求头。"
+  },
+  "other": {
+    "heading": "任何其他 MCP 客户端",
+    "body": "Nessie 支持可流式传输的 HTTP 以及 MCP 授权规范：采用 PKCE（S256）的 OAuth 2.1、动态客户端注册、刷新令牌和资源指示符。支持带 OAuth 的远程服务器的客户端只需要该地址。无法打开浏览器的命令行智能体则改用短代码进行配对；请参阅 <mcp>MCP 与已连接的工具</mcp>。"
+  },
+  "decide": {
+    "heading": "连接时由你决定的事项",
+    "intro": "在浏览器中，根据组织名称以及团队图片或名称首字母选择团队。 在 <strong>Connect a program</strong>, 检查账户、团队和返回地址。仅当你刚在该应用中开始连接时才 Continue.",
+    "items": [
+      "<strong>它可以做什么。</strong> 默认选中所有请求的权限。取消勾选后可以逐项选择，也可以先全选，再取消不想授予的权限。 发布文档从来都不是一项权限：应用只能提出请求，每一项都需要你批准。",
+      "<strong>Which teams.</strong> 对于提供选择的连接，从你当前的团队开始，或选择 <strong>All my teams</strong>。这包括你之后加入的团队。应用一次只在一个团队中工作，每个团队的规则适用。"
+    ],
+    "lifetime": "连接会一直有效，直到你撤销它，或者应用连续 90 天未使用它。应用每次使用该连接，90 天都会重新计算。"
+  },
+  "can": {
+    "heading": "它能做什么",
+    "items": [
+      "<strong>工单：</strong>查找项目和看板，创建、编辑和移动工单，发表评论，附加文件，链接你可以读取的文档，并管理标签、工单类型和清单。",
+      "<strong>文档：</strong>读取你的知识库空间，起草和编辑文档与 spreadsheet，并请你发布其中的某一份。",
+      "<strong>Clients:</strong> 读取被允许的客户对话和联系人，管理对话和列表，并准备新闻通讯或外联。客户回复和外联发送需要 <strong>Message customers</strong>。新闻通讯发送仍由人负责。",
+      "<strong>智能体：</strong>读取你可以看到的智能体以及它们的设置方式。开启<strong>创建和更改智能体</strong>后，还可以创建智能体，并更改你有权编辑的智能体。"
+    ],
+    "phoneVerification": "要验证您的电话号码，请打开已连接应用提供的链接，然后在 Nessie 中输入短信验证码。",
+    "start": "可以这样开始对话：“列出我的 Nessie 项目”。"
+  },
+  "tools": {
+    "heading": "应用如何找到工具",
+    "body": "Nessie 将工具分为若干部分，例如项目和工单、文档、邮件和财务。应用连接时，会收到关于每个部分的一行说明。随后它打开某个部分查看其中工具的名称，并只读取所需工具的输入参数。每个回复都保持简短，让应用有空间处理你的工作。",
+    "skills": "每个部分都附有一份简短指南，应用会先读它：这个部分的用途、所需的每个 ID 从哪里获得，以及哪些步骤由你本人完成，例如审批、密码和付款。指南不授予任何权限：每个工具仍然只以你的访问权限和你勾选的权限运行。"
+  },
+  "agents": {
+    "title": "通过已连接的应用更改智能体",
+    "text": [
+      "连接时勾选<strong>创建和更改智能体</strong>，应用就可以像 Nessie 中的智能体页面一样，更改你有权编辑的任何智能体。用平常的话提出要求即可，例如“给 Copywriter 我们的销售技能，并让它每个工作日 9:00 唤醒”。"
+    ],
+    "items": [
+      "<strong>设置：</strong>名称、职务、指令、个性、模型级别和思考、努力程度（effort）、工作上下文、通话时使用的语音、待办事项，以及每次运行的默认积分目标（仅为建议，从不停止工作）。",
+      "<strong>AGENTS.md 和 personality.md：</strong>应用通过文档工具读取并保存这些文件。它们保留原名，只有有权编辑该智能体的人才能保存。",
+      "<strong>技能、子智能体、记忆、团队房间和触发器：</strong>它使用哪些技能、把工作交给哪些子智能体、是否保留记忆、它所在的团队房间，以及由什么唤醒它。",
+      "<strong>工具、云浏览器和电脑：</strong>智能体可以使用什么（如其<strong>访问</strong>所示），以及它可以在哪些电脑上工作。"
+    ],
+    "after": [
+      "每项更改都需要与智能体页面相同的权限。受保护的工具、云浏览器、团队房间和待办事项开关，需要组织所有者或管理员。让智能体使用某台电脑，需要管理该电脑的人。",
+      "智能体的头像、Webhook 的签名密钥、转移智能体和删除智能体，仍然在 Nessie 中操作。"
+    ]
+  },
+  "mail": {
+    "heading": "询问你的邮件",
+    "intro": "应用可以使用您连接到 Nessie 的邮箱，回答诸如“修订后的报价发到了哪个收件箱？”之类的问题。请在<strong>您的设置 › 安全 › Nessie MCP</strong> 中设置。在您允许之前，应用不会读取任何邮件：",
+    "items": [
+      "<strong>每个邮箱都由你勾选。</strong>在批准页面勾选<strong>读取所选邮箱</strong>，再勾选应用可以读取的每个邮箱。你会看到每个邮箱的地址，以及它是你自己的还是与团队共享的。一开始什么都没有勾选，每个额外的团队都要单独选择。",
+      "<strong>Change the mailbox list.</strong> 打开 <strong>Your settings › Security › Nessie MCP</strong>，撤销该程序并用新的选择重新连接。新连接的邮箱保持未勾选。",
+      "<strong>修改和发送是单独的权限。</strong>读取权限让应用无需每次询问即可搜索所选邮箱。只有您同时允许时，它才能整理邮件、起草或发送。发送可在 15 秒内撤销。",
+      "<strong>客户中的邮件渠道是分开的。</strong>应用使用<strong>读取客户</strong>权限读取渠道的对话，并且只能读取客户已收到的内容。"
+    ],
+    "retention": "应用已读取的邮件会按照该应用自己的隐私和保留规则留在该应用中。撤销会停止后续读取，但不会删除应用已保存的内容。"
+  },
+  "manage": {
+    "heading": "查看并断开你所连接的内容",
+    "body": "打开 <strong>Your settings › Security › Nessie MCP</strong>，选择该程序以查看其权限和团队。选择 <strong>Revoke</strong> 以结束其访问。组织所有者和管理员可以在 <strong>Admin › Security › Nessie MCP</strong> 中管理组织连接。"
+  },
+  "trouble": {
+    "heading": "如果出现问题",
+    "items": [
+      "<strong>“请重新连接 Nessie。”</strong>应用连续 90 天未使用该连接，连接已被撤销，或你已在所有设备上登出。请在应用中移除 Nessie，然后重新添加。",
+      "<strong>“此连接请求已过期或已被回复。”</strong>授权页面会等待十分钟。请在应用中重新开始连接。 关闭此消息即可返回 Nessie 的安全设置。",
+      "<strong>工具提示缺少权限。</strong>你在允许该应用时没有勾选此项。请撤销连接，然后重新连接并勾选该项。",
+      "<strong>“此连接已无法访问该团队……”</strong>你已离开该团队。该连接的其他团队仍可正常工作；如需将其重新加入，请重新连接。",
+      "如果批准后登录失败，请从同一应用重新发起连接。使用 Claude Code 时，请在运行 Claude Code 的电脑上完成登录。"
+    ]
+  },
+  "externalServices": {
+    "title": "为 Nessie 中的智能体连接服务",
+    "text": [
+      "要让 Nessie 内的智能体使用外部服务，请打开 <strong>Apps</strong>。按照 <mcp>service connection steps</mcp> 连接账户或添加远程 MCP 服务器。"
+    ]
+  },
+  "discover": {
+    "heading": "面向发现服务器的智能体与工具",
+    "intro": "Nessie 发布智能体会查找的标准文档：",
+    "catalogs": "<code>{{catalog}}</code> 和 <code>{{apiCatalog}}</code>——AI 目录，其中在 <code>{{serverCard}}</code> 处指明服务器卡片（MCP 服务器卡片，SEP-2127）。",
+    "oauth": "<code>{{protectedResource}}</code> 和 <code>{{authorizationServer}}</code>——如何登录（RFC 9728 和 RFC 8414）。对 MCP 端点的未身份验证调用会指向前者。",
+    "registry": "<code>{{registryName}}</code>，位于官方 MCP 注册表中。",
+    "llms": "<code>{{llms}}</code>——本页面及其余文档，供语言模型阅读。"
+  },
+  "teamAccess": {
+    "title": "将团队添加到已连接的程序",
+    "steps": [
+      "切换到你想要添加的团队。",
+      "打开 <strong>Your settings › Security › Nessie MCP</strong>，打开程序并选择该团队的 <strong>Add</strong> 按钮。",
+      "你只需为所有团队授权一次。要共享其他团队的邮箱，请在该团队中打开程序，选择要共享的邮箱，再确认。"
+    ],
+    "after": [
+      "为包含你可以使用的所有团队，在你连接它的团队中打开程序，并在可用时选择 <strong>Allow all teams</strong>。"
+    ]
+  }
+}

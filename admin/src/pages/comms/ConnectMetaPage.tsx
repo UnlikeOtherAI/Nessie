@@ -1,14 +1,16 @@
+import { Skeleton } from '../../components/primitives/Skeleton'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useEffect } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import type { CommsMetaConnectSession } from '@nessie/schemas'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useCommsMetaConnectSession } from '../../facades/comms/meta'
-import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { useRedirect } from '../../navigation/redirect'
 import { ConnectMetaForm } from './ConnectMetaForm'
-import { useMetaConnectFlow } from './useMetaConnectFlow'
+import { useMetaConnectFlow } from '../../components/features/comms/useMetaConnectFlow'
 
 const CHANNELS_PATH = '/comms/accounts'
 
@@ -86,7 +88,7 @@ export const CommsConnectMetaPage = () => {
   const sessionId = params.get('session')
   const session = useCommsMetaConnectSession(sessionId)
   const navigation = usePhoneNavigation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const cancel = () => {
     if (navigation) navigation.back({ fallback: CHANNELS_PATH })
     else void navigate(CHANNELS_PATH)
@@ -96,7 +98,7 @@ export const CommsConnectMetaPage = () => {
   const body = () => {
     if (!sessionId) return <Ending onCancel={cancel} outcome="expired" />
     if (session.isLoading) {
-      return <p className="text-sm text-[color:var(--tx3)]" role="status">{t('connect.loading')}</p>
+      return <Skeleton label={t('connect.loading')} variant="list" />
     }
     if (missing) return <Ending onCancel={cancel} outcome="not_found" />
     if (session.isError || !session.data) {

@@ -1,0 +1,25 @@
+diff --git a/scripts/updatedb.js b/scripts/updatedb.js
+--- a/scripts/updatedb.js
++++ b/scripts/updatedb.js
+@@ -395,8 +395,8 @@
+ 			bsz = 10
+ 
+ 			rngip = new Address4(fields[0])
+-			sip = parseInt(rngip.startAddress().bigInteger(),10)
+-			eip = parseInt(rngip.endAddress().bigInteger(),10)
++			sip = Number(rngip.startAddress().bigInt())
++			eip = Number(rngip.endAddress().bigInt())
+ 
+ 			if (preEip + 1 !== sip && !addFakeData) {
+ 				preCC = null
+@@ -630,8 +630,8 @@
+ 			bsz = ipv4Size
+ 
+ 			rngip = new Address4(fields[0])
+-			sip = parseInt(rngip.startAddress().bigInteger(),10)
+-			eip = parseInt(rngip.endAddress().bigInteger(),10)
++			sip = Number(rngip.startAddress().bigInt())
++			eip = Number(rngip.endAddress().bigInt())
+ 
+ 			if(!isNew && !addFakeData){
+ 				if(preEip + 1 !== sip){

@@ -6,7 +6,6 @@ import {
   type BoardFilter,
   BoardFilterSchema,
   type BoardRecord,
-  type BoardStyle,
   type ColumnCategory,
   DEFAULT_BOARD_FILTER,
   DEFAULT_BOARD_NAME,
@@ -17,6 +16,7 @@ import {
 
 import { endStandingPoliciesForScopeInTransaction } from './standing-policy-fences.js'
 import { seedBoardTaskTypes } from './task-types.js'
+import { withEditableBoardColumns } from './board-column-authority.js'
 
 /**
  * Boards and their columns — the shared implementation behind the API routes,
@@ -86,7 +86,7 @@ export const seedDefaultBoard = async (
 // ─── Reads ────────────────────────────────────────────────────────────────
 
 const boardInclude = {
-  columns: { orderBy: { position: 'asc' } },
+  columns: { orderBy: { position: 'asc' }, include: { _count: { select: { placements: true } } } },
 } satisfies Prisma.BoardInclude
 
 type BoardWithColumns = Prisma.BoardGetPayload<{ include: typeof boardInclude }>
@@ -105,18 +105,22 @@ export const mapBoardColumn = (column: {
   id: string
   boardId: string
   name: string
+  iconEmoji: string | null
   systemNameKey: 'todo' | 'in_progress' | 'review' | 'done' | null
   category: ColumnCategory
   position: number
   stateBindings: unknown
+  sourceStateRetired?: boolean
 }): BoardColumnRecord => ({
   id: parseBoardColumnId(column.id),
   boardId: parseBoardId(column.boardId),
   name: column.name,
+  iconEmoji: column.iconEmoji,
   systemNameKey: column.systemNameKey,
   category: column.category,
   position: column.position,
   stateBindings: parseStateBindings(column.stateBindings),
+  ...(column.sourceStateRetired ? { sourceStateRetired: true } : {}),
 })
 
 export const mapBoard = (board: BoardWithColumns): BoardRecord => ({
@@ -125,12 +129,14 @@ export const mapBoard = (board: BoardWithColumns): BoardRecord => ({
   name: board.name,
   systemNameKey: board.systemNameKey,
   iconEmoji: board.iconEmoji,
-  style: board.style,
   isDefault: board.isDefault,
   archivedAt: board.archivedAt?.toISOString() ?? null,
   position: board.position,
   filter: parseFilter(board.filter),
-  columns: board.columns.map(mapBoardColumn),
+  managedSourceId: board.managedSourceId ?? null,
+  createdAt: board.createdAt.toISOString(),
+  columns: board.columns.filter(column => !board.managedSourceId || !column.sourceStateRetired
+    || parseStateBindings(column.stateBindings).length > 0 || (column._count?.placements ?? 0) > 0).map(mapBoardColumn),
 })
 
 /**
@@ -139,7 +145,7 @@ export const mapBoard = (board: BoardWithColumns): BoardRecord => ({
  * prewarm and `ticket_board_read` all share.
  *
  * Strictly read-only: discovery must not seed a board while inspecting setup.
- * `listBoards` retains the UI's historical lazy seed around this shared read.
+ * Legacy callers that provision a board on first use still call `listBoards`.
  */
 export const readExistingBoards = async (
   prisma: PrismaClient,
@@ -160,7 +166,7 @@ export const readExistingBoards = async (
   return boards.map(mapBoard)
 }
 
-/** The UI read retains its historical lazy seed; discovery never calls it. */
+/** Compatibility for callers that provision a default board on first use. */
 export const listBoards = async (
   prisma: PrismaClient,
   project: { id: string; organizationId: string },
@@ -196,11 +202,67 @@ export type BoardMutationError =
   | { error: 'BOARD_NOT_FOUND' | 'BOARD_ARCHIVED' | 'BOARD_TARGET_INVALID' }
   | { error: 'BOARD_LAST' }
   | { error: 'BOARD_DEFAULT_REPLACEMENT_REQUIRED' }
-  | { error: 'COLUMN_NOT_FOUND' }
+  | { error: 'COLUMN_NOT_FOUND' | 'COLUMN_MANAGED' }
   | { error: 'SOURCE_STATE_UNKNOWN'; detail: string }
 
 const isError = <T>(value: T | BoardMutationError): value is BoardMutationError =>
   typeof value === 'object' && value !== null && 'error' in value
+
+/** A column a new board is created with: its name, category and built-in key, if any. */
+export type NewBoardColumn = {
+  name: string
+  category: ColumnCategory
+  systemNameKey?: 'todo' | 'in_progress' | 'review' | 'done' | null
+  iconEmoji?: string | null
+  stateBindings?: Prisma.InputJsonValue
+}
+
+/**
+ * A new board after the project's others, with its columns and ticket types,
+ * in the caller's transaction: `createBoard` runs it in its own, a team's
+ * starting set in the one that creates the team (`team-starting-set.ts`).
+ */
+export const createBoardInTransaction = async (
+  tx: Prisma.TransactionClient,
+  project: { id: string; organizationId: string },
+  input: {
+    name: string
+    iconEmoji?: string | null
+    columns?: readonly NewBoardColumn[]
+    createdByUserId?: string
+    /** The board whose ticket types the new one starts with; the built-in three otherwise. */
+    copyTypesFromBoardId?: string
+  },
+): Promise<BoardWithColumns> => {
+  const columns: Prisma.BoardColumnUncheckedCreateWithoutBoardInput[] = input.columns
+    ? input.columns.map((column, index) => ({
+        organizationId: project.organizationId,
+        name: column.name,
+        iconEmoji: column.iconEmoji ?? null,
+        category: column.category,
+        systemNameKey: column.systemNameKey ?? null,
+        position: index,
+        ...(column.stateBindings === undefined ? {} : { stateBindings: column.stateBindings }),
+      }))
+    : defaultColumnRows(project.organizationId)
+  const last = await tx.board.aggregate({ where: { projectId: project.id }, _max: { position: true } })
+  const position = (last._max.position ?? -1) + 1
+  const created = await tx.board.create({
+    data: {
+      projectId: project.id,
+      organizationId: project.organizationId,
+      name: input.name,
+      systemNameKey: null,
+      iconEmoji: input.iconEmoji ?? null,
+      position,
+      createdByUserId: input.createdByUserId ?? null,
+      columns: { create: columns },
+    },
+    include: boardInclude,
+  })
+  await seedBoardTaskTypes(tx, created, input.copyTypesFromBoardId ? { id: input.copyTypesFromBoardId } : null)
+  return created
+}
 
 export const createBoard = async (
   prisma: PrismaClient,
@@ -208,12 +270,11 @@ export const createBoard = async (
   input: {
     name: string
     iconEmoji?: string | null
-    style?: BoardStyle
     copyColumnsFromBoardId?: string
     createdByUserId?: string
   },
 ): Promise<BoardRecord | BoardMutationError> => {
-  let columns: Prisma.BoardColumnUncheckedCreateWithoutBoardInput[] = defaultColumnRows(project.organizationId)
+  let columns: NewBoardColumn[] | undefined
   if (input.copyColumnsFromBoardId) {
     const source = await prisma.board.findFirst({
       where: { id: input.copyColumnsFromBoardId, projectId: project.id },
@@ -222,42 +283,23 @@ export const createBoard = async (
     if (!source) return { error: 'BOARD_NOT_FOUND' }
     // Column state bindings name a source attached to this project, so they
     // copy across boards unchanged.
-    columns = source.columns.map((column, index) => ({
-      organizationId: project.organizationId,
+    columns = source.columns.map((column) => ({
       name: column.name,
+      iconEmoji: column.iconEmoji,
       category: column.category,
       systemNameKey: column.systemNameKey,
-      position: index,
       stateBindings: column.stateBindings as Prisma.InputJsonValue,
     }))
   }
-  const position =
-    ((
-      await prisma.board.aggregate({
-        where: { projectId: project.id },
-        _max: { position: true },
-      })
-    )._max.position ?? -1) + 1
   // The board and its ticket types commit together: a board made from another
   // starts with that board's vocabulary, any other with the built-in three.
-  const board = await prisma.$transaction(async (tx) => {
-    const created = await tx.board.create({
-      data: {
-        projectId: project.id,
-        organizationId: project.organizationId,
-        name: input.name,
-        systemNameKey: null,
-        iconEmoji: input.iconEmoji ?? null,
-        style: input.style ?? 'kanban',
-        position,
-        createdByUserId: input.createdByUserId ?? null,
-        columns: { create: columns },
-      },
-      include: boardInclude,
-    })
-    await seedBoardTaskTypes(tx, created, input.copyColumnsFromBoardId ? { id: input.copyColumnsFromBoardId } : null)
-    return created
-  })
+  const board = await prisma.$transaction((tx) => createBoardInTransaction(tx, project, {
+    name: input.name,
+    iconEmoji: input.iconEmoji,
+    createdByUserId: input.createdByUserId,
+    ...(columns ? { columns } : {}),
+    ...(input.copyColumnsFromBoardId ? { copyTypesFromBoardId: input.copyColumnsFromBoardId } : {}),
+  }))
   return mapBoard(board)
 }
 
@@ -270,7 +312,6 @@ export const updateBoard = async (
     // `null` clears the emoji, back to the shared board icon, so `undefined`
     // (absent) and `null` (cleared) have to stay distinguishable here.
     iconEmoji?: string | null
-    style?: BoardStyle
     filter?: BoardFilter
     position?: number
     isDefault?: true
@@ -278,9 +319,10 @@ export const updateBoard = async (
 ): Promise<BoardRecord | BoardMutationError> => {
   const existing = await prisma.board.findFirst({
     where: { id: boardId, projectId, archivedAt: null },
-    select: { id: true },
+    select: { id: true, managedSourceId: true },
   })
   if (!existing) return { error: 'BOARD_NOT_FOUND' }
+  if (input.isDefault && existing.managedSourceId) return { error: 'BOARD_TARGET_INVALID' }
 
   const board = await prisma.$transaction(async (tx) => {
     // One default per project is a partial unique index, so the demotion has
@@ -296,6 +338,8 @@ export const updateBoard = async (
         WHERE "id" = ${projectId}::uuid
         FOR UPDATE
       `)
+      const target = await tx.board.findUnique({ where: { id: boardId }, select: { managedSourceId: true } })
+      if (!target || target.managedSourceId) return { error: 'BOARD_TARGET_INVALID' as const }
       const currentDefault = await tx.board.findFirst({
         where: { projectId, isDefault: true, NOT: { id: boardId } },
         select: { id: true },
@@ -322,7 +366,6 @@ export const updateBoard = async (
         ...(input.name !== undefined ? { name: input.name } : {}),
         ...(input.name !== undefined ? { systemNameKey: null } : {}),
         ...(input.iconEmoji !== undefined ? { iconEmoji: input.iconEmoji } : {}),
-        ...(input.style !== undefined ? { style: input.style } : {}),
         ...(input.filter !== undefined
           ? { filter: input.filter as unknown as Prisma.InputJsonValue }
           : {}),
@@ -332,7 +375,7 @@ export const updateBoard = async (
       include: boardInclude,
     })
   })
-  return mapBoard(board)
+  return isError(board) ? board : mapBoard(board)
 }
 
 export { removeBoard } from './board-lifecycle.js'
@@ -344,24 +387,26 @@ export const createBoardColumn = async (
   board: { id: string; organizationId: string },
   input: {
     name: string
+    iconEmoji?: string | null
     category: ColumnCategory
     position?: number
     stateBindings?: BoardColumnStateBinding[]
   },
-): Promise<BoardColumnRecord> => {
+): Promise<BoardColumnRecord | BoardMutationError> => withEditableBoardColumns(prisma, board.id, async tx => {
   const position =
     input.position ??
     ((
-      await prisma.boardColumn.aggregate({
+      await tx.boardColumn.aggregate({
         where: { boardId: board.id },
         _max: { position: true },
       })
     )._max.position ?? -1) + 1
-  const column = await prisma.boardColumn.create({
+  const column = await tx.boardColumn.create({
     data: {
       boardId: board.id,
       organizationId: board.organizationId,
       name: input.name,
+      iconEmoji: input.iconEmoji ?? null,
       systemNameKey: null,
       category: input.category,
       position,
@@ -369,7 +414,7 @@ export const createBoardColumn = async (
     },
   })
   return mapBoardColumn(column)
-}
+})
 
 export const updateBoardColumn = async (
   prisma: PrismaClient,
@@ -377,24 +422,44 @@ export const updateBoardColumn = async (
   columnId: string,
   input: {
     name?: string
+    iconEmoji?: string | null
     category?: ColumnCategory
     position?: number
     stateBindings?: BoardColumnStateBinding[]
   },
-): Promise<BoardColumnRecord | BoardMutationError> => {
-  const existing = await prisma.boardColumn.findFirst({
+): Promise<BoardColumnRecord | BoardMutationError> => withEditableBoardColumns(prisma, boardId, async tx => {
+  const existing = await tx.boardColumn.findFirst({
     where: { id: columnId, boardId },
     select: { id: true, category: true },
   })
-  if (!existing) return { error: 'COLUMN_NOT_FOUND' }
-  const column = await prisma.$transaction(async (tx) => {
+  if (!existing) return { error: 'COLUMN_NOT_FOUND' as const }
+  // A move is one transaction, not two position swaps whose intermediate
+  // result can be read (or left behind after a failed second request).
+  let position: number | undefined
+  if (input.position !== undefined) {
+    const ordered = await tx.boardColumn.findMany({
+      where: { boardId },
+      orderBy: [{ position: 'asc' }, { id: 'asc' }],
+      select: { id: true, position: true },
+    })
+    const [moving] = ordered.splice(ordered.findIndex((column) => column.id === columnId), 1)
+    position = Math.min(input.position, ordered.length)
+    ordered.splice(position, 0, moving!)
+    for (const [index, column] of ordered.entries()) {
+      if (column.id !== columnId && column.position !== index) {
+        await tx.boardColumn.update({ where: { id: column.id }, data: { position: index } })
+      }
+    }
+  }
+  const column = await (async () => {
     const updated = await tx.boardColumn.update({
       where: { id: columnId },
       data: {
         ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.iconEmoji !== undefined ? { iconEmoji: input.iconEmoji } : {}),
         ...(input.name !== undefined ? { systemNameKey: null } : {}),
         ...(input.category !== undefined ? { category: input.category } : {}),
-        ...(input.position !== undefined ? { position: input.position } : {}),
+        ...(position !== undefined ? { position } : {}),
         ...(input.stateBindings !== undefined
           ? { stateBindings: input.stateBindings as unknown as Prisma.InputJsonValue }
           : {}),
@@ -408,9 +473,9 @@ export const updateBoardColumn = async (
       await tx.taskBoardPlacement.deleteMany({ where: { columnId } })
     }
     return updated
-  })
+  })()
   return mapBoardColumn(column)
-}
+})
 
 export const deleteBoardColumn = async (
   prisma: PrismaClient,
@@ -418,17 +483,17 @@ export const deleteBoardColumn = async (
   columnId: string,
   /** Who deleted it, named on the machine access it ends. */
   actorUserId?: string,
-): Promise<{ ok: true } | BoardMutationError> => {
-  const count = await prisma.$transaction(async (tx) => {
+): Promise<{ ok: true } | BoardMutationError> => withEditableBoardColumns(prisma, boardId, async tx => {
+  const count = await (async () => {
     const result = await tx.boardColumn.deleteMany({ where: { id: columnId, boardId } })
     // A start-work column gone: the machine access that pinned it ends.
     if (result.count > 0) {
       await endStandingPoliciesForScopeInTransaction(tx, { actor: { userId: actorUserId ?? null }, columnId })
     }
     return result.count
-  })
-  if (count === 0) return { error: 'COLUMN_NOT_FOUND' }
-  return { ok: true }
-}
+  })()
+  if (count === 0) return { error: 'COLUMN_NOT_FOUND' as const }
+  return { ok: true as const }
+})
 
 export const isBoardMutationError = isError

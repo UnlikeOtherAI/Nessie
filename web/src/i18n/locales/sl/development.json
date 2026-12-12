@@ -1,0 +1,74 @@
+{
+  "intro": "Programerske ekipe izgubljajo cele dneve v prostoru med načrtom in delujočo kodo: pri pretvarjanju načrta v naloge, pripravi vsakega opravila in čakanju na programerskega pomočnika, ki se je pred dvema urama ustavil, da bi vprašal nekaj, česar ni nihče opazil. V Nessie agent, ki ga imenujete CTO, napiše naloge in jih razvija na vaših napravah, Dev pa pokaže vsako nalogo v razvoju, najprej tiste, ki potrebujejo vas.",
+  "plan": {
+    "title": "CTO pretvori načrt v naloge",
+    "text": "CTO povejte, kaj želite zgraditi, v njegovem pogovoru ali v kanalu projekta. Vpraša, kaj mora vedeti, nato za vas napiše naloge na projektni tabli – opise, kontrolne sezname, oznake in pravi stolpec –, da jih preberete, preden se karkoli začne. Če ima pooblastilo vodje projekta, s vami nastavi tudi nove table, stolpce in delovne tokove nalog, z natanko vašimi pravicami in nič več."
+  },
+  "machines": {
+    "title": "Naloge gredo na vaše lastne računalnike",
+    "text": "Delo se začne, ko to rečete. Nalogo dodelite CTO-ju ali jo premaknite v stolpec, iz katerega jo prevzame njegov delovni tok, in ta zanjo začne programersko sejo na eni od vaših naprav: na Macu za gradnje v pisarni, računalniku z Linuxom ali vašem prenosniku. Seja teče v T3 Code, aplikaciji z odprto kodo, ki jo vsak razvijalec sam namesti in se vanjo prijavi, ali v Nessie Computer, in dela v vašem repozitoriju z orodji in prijavami te naprave. Naloga ima lahko več sej, ena piše kodo, druga jo pregleduje, CTO pa sledi delovnemu toku, ki ga je z vami napisal Vodja projekta.",
+    "steps": [
+      "<strong>Načrtujte.</strong> Opišete delo; CTO napiše naloge.",
+      "<strong>Dodelite.</strong> Nalogo dodelite ali jo povlečete v stolpec za prevzem.",
+      "<strong>Gradnja.</strong> CTO začne programersko sejo za nalogo na napravi, ki jo lahko sprejme.",
+      "<strong>Odgovor.</strong> Ko seja potrebuje odobritev ali ima vprašanje, ji odgovorite v T3 Code, pri seji Nessie Computer pa v razdelku Dev.",
+      "<strong>Pregledajte.</strong> Naloga se premakne v Pregled, vi pa preverite rezultat."
+    ]
+  },
+  "dev": {
+    "title": "Vsaka naloga v razvoju in tiste, ki potrebujejo vas",
+    "text": "Dev izhaja iz naloge, ne iz seje. Stran Delo našteje vsako nalogo v razvoju z njeno fazo, sejami, ki delajo na njej, napravo, na kateri tečejo, in njenim pull requestom, najprej naloge, ki čakajo na vaš odgovor. Vsaka naloga pove, zakaj je tam, kjer je: na njeni napravi ni prostega mesta, seja ni uspela, preverjanja ne uspejo. Odprite nalogo in korak za korakom preberite, kaj je naredila vsaka seja. Seja T3 Code se z enim gumbom odpre v T3 Code, kjer ji odgovarjate in jo usmerjate na računalniku, v spletu ali telefonu. Na seje, ki jih Nessie Computer poganja sam, odgovorite v razdelku Dev, obvestilo na računalniku ali telefonu pa dobite, ko katera potrebuje vas, konča ali ne uspe."
+  },
+  "computers": {
+    "title": "Vaše naprave, vaša pravila",
+    "text": "Stran Naprave v razdelku Dev pokaže, kam gre lahko delo zdaj: naprave ekipe, namenjene delu ekipe, vaši računalniki in računalniki v skupni rabi z vami, vsak z zasedenimi sejami, obremenitvijo in razlogom, zakaj ne sprejema dela. Nessie Computer, majhna aplikacija, ki z Nessie poveže Mac, PC ali napravo z Linuxom, se poveže navzven, zato nič ne vstopa v vaše omrežje.",
+    "items": [
+      "<strong>Trda omejitev na vsaki napravi.</strong> Vi določite, koliko programerskih sej naprava poganja hkrati. Zagon nad to mejo je zavrnjen, karkoli se agent odloči, zato naprave ni mogoče preobremeniti.",
+      "<strong>Ure in posojanje za osebne računalnike.</strong> Povejte, kdaj naprava sprejema delo, na primer samo ponoči in ob koncih tedna. Osebni računalnik sprejema naloge ekipe samo, dokler ga lastnik posoja, lastnikovo delo pa ima vedno prednost.",
+      "<strong>Vi izberete, kje se naloga izvaja.</strong> Zahtevajte platformo ali na strani naloge izberite eno napravo. Agenti začnejo delo samo na napravi, ki ga lahko sprejme; če je izbrana zasedena, naloga čaka nanjo.",
+      "<strong>Začasna zaustavitev vsega dela.</strong> En gumb ustavi tekoče korake na napravi za eno uro, do naslednjega jutra ali dokler kdo ne nadaljuje. Seje in njihove mape ostanejo, naprava pa pove, kdo jo je ustavil in do kdaj.",
+      "<strong>Vi izberete, česa se sme dotakniti in kdo.</strong> Mape, programe in spletna mesta nastavite na samem računalniku. Vi izberete, katere osebe in agenti ga smejo uporabljati in kateri agenti smejo na njem začasno ustaviti vse delo."
+    ]
+  },
+  "today": {
+    "title": "Kaj deluje danes in kaj še ne",
+    "now": "<strong>Danes:</strong> CTO piše naloge in jih dela, delovni tokovi nalog, nastavljeni z Vodjo projekta, strani Delo, naloga in Naprave v razdelku Dev, programerske seje prek T3 Code in Nessie Computer na računalnikih Mac, Windows in Linux, omejitve sej, ure, posojanje, izbira, kje se naloga izvaja, in Začasno ustavi vse delo.",
+    "coming": "<strong>Še ne:</strong> naprava, na kateri se sprosti mesto, si sama ne vzame naslednje čakajoče naloge; CTO začne delo, ko naslednjič pogleda nalogo. Nessie ne prikazuje porabe ali stroškov iz T3 Code. CTO je agent, ki ga ustvarite in opišete sami; pripravljenega še ni."
+  },
+  "start": {
+    "title": "Začnite",
+    "text": "Namestite Nessie Computer na napravo, na kateri naj teče delo, povežite T3 Code, če ga uporabljajo vaši razvijalci, ustvarite svojega CTO-ja in nastavite delovni tok table. <guide>Vodič za razvoj</guide> vas popelje skozi vsak korak, <dev>Dev</dev> pojasni strani Delo in Naprave ter T3 Code, <setup>Nastavite Nessie Computer</setup> pa pojasni namestitev.",
+    "cta": "Zahtevajte povabilo"
+  },
+  "figure": {
+    "alt": "Stran Delo v razdelku Dev: seznam nalog z njihovo fazo, agentom in sejami, ki delajo na njih, napravo in pull requestom. Dve nalogi na vrhu potrebujeta vas.",
+    "caption": "Stran Delo našteje naloge v razvoju, najprej tiste, ki potrebujejo vas."
+  },
+  "flow": {
+    "label": "Od načrta do pregledane kode",
+    "you": "Vi",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Načrt",
+        "text": "Opišete delo."
+      },
+      {
+        "title": "Naloge",
+        "text": "CTO jih zapiše na tablo."
+      },
+      {
+        "title": "Seja",
+        "text": "Claude Code ali Codex dela na vašem računalniku."
+      },
+      {
+        "title": "Odobritev",
+        "text": "Na njegova vprašanja odgovorite v T3 Code ali Dev."
+      },
+      {
+        "title": "Pregled",
+        "text": "Preverite rezultat."
+      }
+    ]
+  }
+}

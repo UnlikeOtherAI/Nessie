@@ -1,3 +1,4 @@
+import { admitFixtureChatRun } from '../../packages/db/test/admitted-chat-run.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -5,9 +6,9 @@ import Fastify from 'fastify'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type RunExecuteJobPayload } from '@nessie/schemas'
 import { captureChannelPolicyAuthorizer } from '@nessie/team-admin'
-import { registerRunRoutes } from '../src/sections/agents/routes/runs.js'
-import { continueRun } from '../src/sections/agents/services/run-continuation.js'
-import { restartRun } from '../src/sections/agents/services/runs.js'
+import { registerRunRoutes } from '../src/routes/runs.js'
+import { continueRun } from '../src/services/run-continuation.js'
+import { restartRun } from '../src/services/runs.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const PROMPT = 'Record the agreed decision in the channel documentation.'
@@ -30,11 +31,11 @@ const fixture = async (prisma: PrismaClient) => {
     },
   })
   await prisma.channelMember.createMany({ data: users.map((user) => ({ channelId: channel.id, userId: user.id })) })
-  const agent = await prisma.agent.create({ data: { name: 'Recorder', organizationId: org.id, visibility: 'team' } })
+  const agent = await prisma.agent.create({ data: { name: 'Recorder', organizationId: org.id, teamId: team.id, visibility: 'team' } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   const contextFor = (userId: string) => AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-    tenant: { organizationId: org.id }, actionContext: { requestId: randomUUID() },
+    tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() },
   })
   const savedAuthorizer = captureChannelPolicyAuthorizer(contextFor(authorizer!.id), {
     userId: authorizer!.id, channelId: channel.id, organizationId: org.id,
@@ -53,10 +54,12 @@ const fixture = async (prisma: PrismaClient) => {
   const run = await prisma.run.create({
     data: { agentId: agent.id, threadId: thread.id, triggerMessageId: message.id, status: 'failed', promptOverride: PROMPT },
   })
+  await admitFixtureChatRun(prisma, run.id)
   await prisma.runCheckpoint.create({
     data: {
       runId: run.id, agentId: agent.id, threadId: thread.id, organizationId: org.id,
       generation: 1, note: 'The decision was confirmed.', reason: 'token_limit',
+      sources: { version: 1, links: [], investigationReceipts: [] },
     },
   })
   const cleanup = async () => {
@@ -115,11 +118,9 @@ for (const operation of ['restart', 'continue'] as const) {
       where: { organizationId_userId: { organizationId: f.org.id, userId: f.authorizer.id } },
       data: { deactivatedAt: new Date() },
     })
-    await app.register(async (scoped) => {
-      registerRunRoutes(scoped, {
-        prisma, requireActorContext: () => f.clicker,
-      } as unknown as Parameters<typeof registerRunRoutes>[1])
-    }, { prefix: '/api/v1/agents' })
+    registerRunRoutes(app, {
+      prisma, requireActorContext: () => f.clicker,
+    } as unknown as Parameters<typeof registerRunRoutes>[1])
     const response = await app.inject({ method: 'POST', url: `/api/v1/agents/runs/${f.run.id}/${operation}` })
     assert.equal(response.statusCode, 403)
     assert.match(response.body, /RUN_POLICY_AUTHORITY_UNAVAILABLE/)

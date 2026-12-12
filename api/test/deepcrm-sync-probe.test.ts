@@ -8,7 +8,7 @@ import {
   DeepCrmSyncFailure,
   probeDeepCrmTeam,
   type DeepCrmProbeInput,
-} from '../src/sections/integrations/services/deepcrm-sync.js'
+} from '../src/services/deepcrm-sync.js'
 
 /**
  * The probe that reads DeepCRM's list and guides as one person
@@ -79,6 +79,7 @@ const identity = (
     appCredentialHeaders: () => ({ Authorization: 'Bearer dck_test' }),
     humanToolCallHeaders: async () => { throw new Error('a sync never calls a tool') },
     agentToolCallHeaders: async () => { throw new Error('a sync never calls a tool') },
+    subjectToolCallHeaders: () => { throw new Error('a sync never calls a tool') },
     listCallHeaders: async (call) => {
       asked.push(call)
       return listCallHeaders(call)

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { AgentStatus } from '@nessie/schemas'
 
-import { agentDisplayName, agentDisplayRole, agentStatusLabel } from '../src/components/features/agents/agent-display-name.js'
+import { agentDisplayName, agentDisplayRole, agentStatusLabel } from '../src/facades/agents/agent-display-name.js'
 
 test('fixed global blueprint names and roles are localized by structural identity', () => {
   const labels: Record<string, string> = {
@@ -12,9 +12,20 @@ test('fixed global blueprint names and roles are localized by structural identit
     'identity.roles.dashboardDesigner': 'Diseñador de paneles',
     'identity.roles.personalAssistant': 'Asistente personal',
     'personalAssistant.title': 'Asistente personal',
+    'identity.blueprints.appReleaseAgent': 'Agente de publicación de aplicaciones',
+    'identity.roles.appReleaseAgent': 'Gestión de publicaciones de aplicaciones',
   }
   const translate = (key: string) => labels[key] ?? key
   const identities = [
+    {
+      agentKind: 'shared' as const,
+      name: 'App Release Agent',
+      role: 'app release management',
+      systemManaged: true,
+      systemSlug: 'app-release-agent',
+      nameLabel: 'Agente de publicación de aplicaciones',
+      roleLabel: 'Gestión de publicaciones de aplicaciones',
+    },
     {
       agentKind: 'shared' as const,
       name: 'Agent Designer',

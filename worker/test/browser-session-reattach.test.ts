@@ -12,6 +12,7 @@ import {
   acquireCdp,
   originGateFor,
   saveOriginGate,
+  writeOriginGate,
 } from '../src/run/browser-cloud/session-pool.js'
 import type { RunContext } from '../src/run/execute/types.js'
 
@@ -75,7 +76,14 @@ const fakePrisma = (row: Row | null) => {
     findFirst: async (args: { where: { id?: string; runId?: string } }) => {
       if (args.where.id !== undefined) {
         if (args.where.id !== SESSION_ID) return null
-        return row && row.status === 'active' ? row : null
+        // The owner's gate and deadline, and its browser's capability.
+        return row && row.status === 'active'
+          ? {
+            originGate: row.originGate,
+            expiresAt: row.expiresAt,
+            browser: { connectCapabilityCiphertext: row.connectCapabilityCiphertext, expiresAt: row.expiresAt },
+          }
+          : null
       }
       if (args.where.runId !== RUN_ID || !row) return null
       return {
@@ -87,6 +95,22 @@ const fakePrisma = (row: Row | null) => {
         controlledByUserId: null,
         authenticated: true,
       }
+    },
+    // The owner's tabs, for the attach to land on its own page.
+    findUnique: async () => ({ browserId: 'browser-1', selectedTargetId: 'page-1', tabHandles: { 'page-1': 'tab_aaaaaaaa' } }),
+    // A run's live browsers, one of each kind at most.
+    findMany: async (args: { where: { runId?: string } }) => {
+      if (args.where.runId !== RUN_ID || !row) return []
+      return [{
+        id: SESSION_ID,
+        sessionKind: 'team',
+        browserbaseSessionId: 'bb-1',
+        connectionId: 'conn-1',
+        status: row.status,
+        expiresAt: row.expiresAt,
+        controlledByUserId: null,
+        authenticated: true,
+      }]
     },
     updateMany: async (args: unknown) => {
       writes.push(args)
@@ -103,7 +127,8 @@ const fakeCdp = (): CdpClient => ({
   call: async () => ({}),
   pageSessionId: () => 'page-1',
   attachToPage: async () => 'page-1',
-  targets: async () => [],
+  activatePage: async () => undefined,
+  targets: async () => [{ targetId: 'page-1', type: 'page', title: 'Inbox', url: 'https://mail.example.com/inbox' }],
   close: () => undefined,
   closed: new Promise<void>(() => undefined),
 })
@@ -186,4 +211,23 @@ test('the act gate escalates when no gate can be read, instead of passing', asyn
 
   assert.equal(verdict?.escalate, true, 'an unreadable gate must ask a person, not wave it through')
   assert.equal(verdict?.requiredApproverUserId, USER_ID)
+})
+
+test('a rolled-back gate write is not remembered as durable in the socket cache', async () => {
+  __testing.pool.clear()
+  const { prisma, writes } = fakePrisma(activeRow())
+  await acquireCdp({ prisma, connect: async () => fakeCdp() }, SESSION_ID)
+  const gate = await originGateFor({ prisma }, SESSION_ID)
+  if (!gate) assert.fail('the pool must rebuild the gate from the row')
+  gate.currentUrl = 'https://vendor.example.org/form'
+
+  // A transaction writes the row but then rolls back, so its receipt is not
+  // confirmed. The same state must still be written on the next attempt.
+  await writeOriginGate({ prisma }, SESSION_ID, gate)
+  assert.equal(writes.length, 1)
+  const confirm = await writeOriginGate({ prisma }, SESSION_ID, gate)
+  assert.equal(writes.length, 2)
+  confirm()
+  await saveOriginGate({ prisma }, SESSION_ID, gate)
+  assert.equal(writes.length, 2, 'a committed state costs no further write')
 })

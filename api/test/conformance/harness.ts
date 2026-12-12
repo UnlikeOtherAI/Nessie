@@ -1,6 +1,7 @@
+import { isAdminActor } from '@nessie/schemas'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import Fastify, { type FastifyInstance } from 'fastify'
 import {
-  isAdminActor,
   parseOrganizationId,
   parseProjectId,
   parseTeamId,
@@ -11,6 +12,7 @@ import { createRequestHelpers } from '../../src/lib/request-helpers.js'
 import { sendApiError } from '../../src/lib/api.js'
 import type { RouteDeps } from '../../src/routes/types.js'
 import { TenantStore } from './tenant-store.js'
+import { createLocalHumanAuthorityFixture } from '../fixtures/local-human-authority.js'
 
 /**
  * Two fully-separate tenants. Every conformance case seeds a resource under
@@ -87,6 +89,10 @@ export const localOwner = (): AuthorizedActionContext =>
  * membership fallbacks would grant access, turning the conformance case red.
  */
 export const seedTenants = (store: TenantStore): void => {
+  store.seed('organization', [
+    { id: IDS.orgA, externalOrgId: null },
+    { id: IDS.orgB, externalOrgId: null },
+  ])
   store.seed('organizationMember', [
     { id: `${IDS.userA}-om`, organizationId: IDS.orgA, userId: IDS.userA, role: 'owner', deactivatedAt: null },
     { id: `${IDS.userB}-om`, organizationId: IDS.orgB, userId: IDS.userB, role: 'owner', deactivatedAt: null },
@@ -100,8 +106,8 @@ export const seedTenants = (store: TenantStore): void => {
     { id: `${IDS.userB}-pm`, projectId: IDS.projectB, userId: IDS.userB },
   ])
   store.seed('user', [
-    { id: IDS.userA, superAdmin: false },
-    { id: IDS.userB, superAdmin: false },
+    { id: IDS.userA, superAdmin: false, uoaSub: null },
+    { id: IDS.userB, superAdmin: false, uoaSub: null },
   ])
 }
 
@@ -110,7 +116,7 @@ export const seedTenants = (store: TenantStore): void => {
  * `createRequestHelpers` runs against the fake prisma so accessibility gates
  * (`isAgentAccessibleToActor`, `getChannelIfMember`, `isTriggerAccessibleToActor`,
  * …) exercise their genuine `organizationId` filters. `requireActorContext`,
- * `requireOwner`, and `requireUserActor` mirror the production guards exactly.
+ * `requireOrgAdmin`, and `requireUserActor` mirror the production guards exactly.
  */
 export const buildDeps = (store: TenantStore): RouteDeps => {
   const prisma = store.client
@@ -123,12 +129,6 @@ export const buildDeps = (store: TenantStore): RouteDeps => {
     if (request.actorContext) return request.actorContext
     sendApiError(reply as never, 401, 'AUTH_REQUIRED', 'Authentication required')
     return null
-  }
-
-  const requireOwner = (ctx: AuthorizedActionContext, reply: unknown): boolean => {
-    if (ctx.actor.roles?.includes('owner')) return true
-    sendApiError(reply as never, 403, 'FORBIDDEN', 'Owner access required')
-    return false
   }
 
   // Owner **or** admin, exactly as `createServerContext` defines it. The agent
@@ -168,7 +168,6 @@ export const buildDeps = (store: TenantStore): RouteDeps => {
     authSecret: 'test-conformance-secret',
     requireActorContext,
     requireOrgAdmin,
-    requireOwner,
     requireUserActor,
     requireSuperAdmin,
     realtimeHub,
@@ -177,6 +176,7 @@ export const buildDeps = (store: TenantStore): RouteDeps => {
     thoughtService: null,
     deepSignalMcpIdentity: null,
     fileService: {},
+    personDisplays: createLivePersonDisplayResolver(),
   } as unknown as RouteDeps
 }
 
@@ -189,24 +189,15 @@ export const makeApp = (
   register: (app: FastifyInstance, deps: RouteDeps) => void,
   store: TenantStore,
   actor: AuthorizedActionContext,
-  options?: { prefix?: string },
+  options: { prepareLocalHuman?: boolean } = {},
 ): FastifyInstance => {
   const app = Fastify({ logger: false })
   app.decorateRequest('actorContext', null)
-  app.addHook('onRequest', (request, _reply, done) => {
-    ;(request as { actorContext: AuthorizedActionContext }).actorContext = actor
-    done()
+  const fixture = options.prepareLocalHuman ? createLocalHumanAuthorityFixture(store.client) : null
+  app.addHook('onRequest', async (request) => {
+    ;(request as { actorContext: AuthorizedActionContext }).actorContext =
+      fixture ? await fixture.prepare(actor) : actor
   })
-  const deps = buildDeps(store)
-  if (options?.prefix) {
-    void app.register(
-      async (scopedApp) => {
-        register(scopedApp, deps)
-      },
-      { prefix: options.prefix },
-    )
-  } else {
-    register(app, deps)
-  }
+  register(app, buildDeps(store))
   return app
 }

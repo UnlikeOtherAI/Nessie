@@ -1,0 +1,10 @@
+[Unit]
+Description=Roll out the verified Nessie main release
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/bin/python3 /opt/nessie-promotion/consume.py
+TimeoutStartSec=2h

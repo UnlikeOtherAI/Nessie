@@ -12,11 +12,17 @@ UOA-owned profile or membership data.
 
 The operator writes a short plain-text message, optionally gives it an internal
 path (for example `/projects`) or an HTTP(S) link, and switches it on. The
-entire text area is the link. The strip is at the top of the authenticated app,
-before the page or the mobile menu. Its X stores the current revision in that
+entire text area is the link. The strip stays at the top of the authenticated
+app, before the global top bar, page or mobile menu. On Windows and Linux,
+the authenticated shell sits above the frame's background drag layer so its
+link and X receive clicks in that original position. Plain banner text and
+the top bar's existing empty zones are explicit drag regions; window controls
+keep their own higher layer. Its X stores the current revision in that
 device's local storage. Closing it on one device does not close it elsewhere;
-editing and saving creates a new revision that can be shown again. A dismissed
-revision has no retrieval surface for the reader.
+editing creates a new revision that can be shown again. The editor saves as it
+changes — the text and link when each is left, **Show this banner to
+everyone** when it is pressed — so a revision is one committed change, never
+a keystroke. A dismissed revision has no retrieval surface for the reader.
 
 ## News
 
@@ -28,7 +34,10 @@ served only to signed-in readers after publication. News is a chronological
 article list. If an article has a YouTube link, its image (or YouTube thumbnail)
 is a preview button. The YouTube player is loaded only when the reader taps it.
 The editor keeps the selected article in the page URL so returning from News
-restores the article being edited.
+restores the article being edited. An article that exists saves as it changes:
+its fields when each is left, an image when it is picked, **Published for
+everyone** when it is pressed; its dialog has Delete and Close. A new article
+exists once **Create article** is pressed.
 
 **News** is in the account menu. On a single-column mobile layout it opens a
 full page with the navigation framework's Back to the actual origin. On wider
@@ -51,16 +60,16 @@ refreshes on focus.
 
 ## Routes and storage
 
-- `GET /api/v1/billing-platform/announcements/banner`: active strip for a signed-in human.
-- `GET /api/v1/billing-platform/news`, `POST /api/v1/billing-platform/news/read` with `throughVersion` from the visible
-  feed, and `PATCH /api/v1/billing-platform/news/preferences`: published News, account read marker,
+- `GET /api/announcements/banner`: active strip for a signed-in human.
+- `GET /api/news`, `POST /api/news/read` with `throughVersion` from the visible
+  feed, and `PATCH /api/news/preferences`: published News, account read marker,
   and notification preference. A publication arriving between the feed request
   and read acknowledgement stays unread.
-- `GET /api/v1/billing-platform/news/{id}/image`: an authenticated published article's uploaded
+- `GET /api/news/{id}/image`: an authenticated published article's uploaded
   image. Draft images are not readable from this route.
-- `GET /api/v1/billing-platform/announcements`, `PUT /api/v1/billing-platform/announcements/banner`,
-  the create/update/delete `/api/v1/billing-platform/news` routes, and
-  `POST /api/v1/billing-platform/news/{id}/image`: super-admin-only editing.
+- `GET /api/platform/announcements`, `PUT /api/platform/announcements/banner`,
+  the create/update/delete `/api/platform/announcements/news` routes, and
+  `POST /api/platform/announcements/news/{id}/image`: super-admin-only editing.
 - `platform_banners` has one `current` row. `platform_news_articles` contains
   drafts and published articles. `platform_news_images` holds the optional
   uploaded image bytes, cascading with its article. `platform_news_read_states` is keyed by the
@@ -76,3 +85,13 @@ The headless `pnpm --filter @nessie/admin test:e2e:announcements` suite drives
 two accounts on an isolated install, uploads a preview image, checks the desktop
 dialog and phone page, and verifies that an iPad shell retires the channel
 creation column while News is open.
+
+The headless `pnpm --filter @nessie/admin test:e2e:announcement-strip` suite
+uses the authenticated app with mock API responses and the desktop shell's web
+contract. It verifies pointer dismissal, dismissal after reload, a new revision,
+keyboard dismissal and the strip link on Windows, Linux, macOS, web and phone
+layouts. Screenshots are saved outside the checkout under
+`~/.nessie/testing/announcement-strip` (override with `ANNOUNCEMENT_STRIP_SHOTS_DIR`).
+It also pins the original banner position and checks that window controls and
+the plain-text drag area remain reachable. This checks browser hit targets;
+it does not build or launch native binaries.

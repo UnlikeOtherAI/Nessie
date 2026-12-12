@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { useProjectDocumentsMenu } from '../../../components/features/knowledge/finder/project-documents-menu'
+import { useProjectDocumentsMenu } from '../../../components/shared/project-documents-menu'
 import type { SidebarBranchAdapter } from '../../../components/shared/sidebar-menu'
 import { useProjectBoards } from '../../../facades/boards/hooks'
 import { useCanModifyProject } from '../../../facades/projects/administration'

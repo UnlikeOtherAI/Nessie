@@ -1,0 +1,102 @@
+import { admitNarrativeInvestigations } from './narrative-investigation.js'
+import { admitContextInvestigations } from './context-investigations.js'
+import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
+import { inheritRunContextFields, pinnedRunCloudModelFields, resumeOrdinaryRootPause } from '@nessie/team-admin'
+import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { admitContextPredecessor } from './context-predecessor-admission.js'
+import { loadRunCheckpointForRun } from './checkpoint.js'
+import { resolveDisclosureViewer } from './disclosure-viewer.js'
+import { authorizeContextSources } from './context-source-authority.js'
+import { readContextView, ContextDurabilityError } from './context-state-store.js'
+import { receiptsForContextBlocks } from './context-source-dependencies.js'
+import { carriedRunContextBlocks, runContextScope } from './context-assignment.js'
+import type { ExecutionDependencies, RunContext } from './types.js'
+import { resolveRunLiveEntitlements, RunAuthorityUnavailableError } from '../run-live-authority.js'
+
+/** A live reply resumes the exact claimed predecessor before funding or setup can spend. */
+export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
+  payload: RunExecuteJobPayload, context: RunContext): Promise<void> => {
+  if (!payload.interactive || payload.actorContext.actor.actorType !== 'user'
+    || context.run.continuationOfRunId || context.run.restartOfRunId
+    || context.run.delegationInvocationId) return
+  const userId = payload.actorContext.actionContext.effectiveUserId ?? payload.actorContext.actor.actorId
+  const entitlements = await resolveRunLiveEntitlements(deps.prisma, {
+    organizationId: context.channel.organizationId, userId,
+    actorContext: payload.actorContext,
+    uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
+  })
+  const viewer = await resolveDisclosureViewer(deps.prisma, payload, context.channel.organizationId,
+    context.channel.owningTeamId ?? context.channel.teamId, entitlements)
+  if (viewer.kind === 'denied') return
+  const staged = { ...context }
+  const fields = await deps.prisma.$transaction(async tx => {
+    const admitted = await tx.run.findUniqueOrThrow({ where: { id: context.run.id }, select: {
+      status: true, resumedFromAgentCard: { select: { responseMessageId: true } },
+    } })
+    // A fresh delivery of the card's own answer must never adopt a prior note or working context.
+    if (admitted.status !== 'pending' || admitted.resumedFromAgentCard?.responseMessageId === payload.messageId) {
+      return null
+    }
+    const checkpoint = await loadRunCheckpointForRun(tx as PrismaClient, {
+      agentId: context.agent.id, principalUserId: context.run.principalUserId ?? null,
+      authorizeInvestigations: receipts => admitNarrativeInvestigations(deps, payload, staged, receipts),
+      resumer: viewer, rootMessageId: context.replyRootMessageId ?? null,
+      runId: context.run.id, threadId: context.run.threadId, ordinaryReplyOnly: true,
+    })
+    if (!checkpoint) return null
+    const scope = runContextScope(payload, context)
+    const source = await tx.run.findFirstOrThrow({ where: { id: checkpoint.sourceRunId,
+      agentId: context.agent.id, principalUserId: context.run.principalUserId ?? null,
+      threadId: context.run.threadId, replyRootMessageId: context.replyRootMessageId ?? null,
+      thread: { channel: channelInTeamWhere(scope.team) },
+    } })
+    if (source.id === context.run.id) throw new ContextDurabilityError('A reply cannot resume itself')
+    const rootRunId = source.goalBudgetRootRunId ?? source.delegationRootRunId ?? source.id
+    const root = await tx.run.findFirstOrThrow({ where: { id: rootRunId,
+      thread: { channel: channelInTeamWhere(scope.team) } },
+      select: { goalOwnerKind: true, goalOwnerId: true } })
+    if (root.goalOwnerKind || root.goalOwnerId || context.run.goalBudgetRootRunId
+      && context.run.goalBudgetRootRunId !== rootRunId) {
+      throw new ContextDurabilityError('Reply checkpoint requires its original ordinary technical root')
+    }
+    if (source.goalOwnerKind || source.goalOwnerId) {
+      throw new ContextDurabilityError('A Goal checkpoint requires its explicit owner resume')
+    }
+    const view = await readContextView(tx as PrismaClient, source.id)
+    if (view) {
+      await admitContextPredecessor({ prisma: tx as PrismaClient, sourceRunId: source.id,
+        successorRunId: context.run.id, scope, view, pendingClaim: true })
+      try {
+        await admitContextInvestigations(deps, payload, staged, view, carriedRunContextBlocks(view, true))
+        await authorizeContextSources(deps, payload, context,
+          receiptsForContextBlocks(view, carriedRunContextBlocks(view, true)))
+      } catch (error) {
+        if (error instanceof RunAuthorityUnavailableError) throw error
+        throw new ContextDurabilityError('Reply predecessor sources are no longer readable')
+      }
+    }
+    const inherited = { ...inheritRunContextFields(source, source.id), continuationOfRunId: source.id }
+    const updated = await tx.run.updateMany({ where: { id: context.run.id,
+      continuationOfRunId: null, status: 'pending' }, data: inherited })
+    if (updated.count !== 1) {
+      const current = await tx.run.findUniqueOrThrow({ where: { id: context.run.id } })
+      if (current.continuationOfRunId !== source.id || current.goalBudgetRootRunId !== rootRunId) {
+        throw new ContextDurabilityError('Reply predecessor binding lost its admission race')
+      }
+    }
+    if (checkpoint.reason === 'paused') await resumeOrdinaryRootPause(tx, rootRunId, source.id)
+    return inherited
+  }).catch(error => {
+    if (error instanceof ContextDurabilityError) return null
+    throw error
+  })
+  if (fields) {
+    Object.assign(context.run, fields)
+    context.investigationCitations = staged.investigationCitations
+    context.inheritedInvestigationReceipts = staged.inheritedInvestigationReceipts
+    // loadRunContext ran before the reply acquired its predecessor. Apply the
+    // same existing cloud-route projection before funding or provider setup.
+    Object.assign(context.agent, pinnedRunCloudModelFields(fields))
+  }
+}

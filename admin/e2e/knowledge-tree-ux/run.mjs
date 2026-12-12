@@ -9,7 +9,7 @@ const apiUrl = `http://127.0.0.1:${api}`
 const adminUrl = `http://127.0.0.1:${admin}`
 const rowSelector = (id) => `[data-finder-tree-row="true"][data-finder-row="${id}"]`
 
-const loginResponse = await fetch(`${apiUrl}/api/v1/identity/auth/dev-login`)
+const loginResponse = await fetch(`${apiUrl}/api/auth/dev-login`)
 assert.equal(loginResponse.status, 200, 'local dev login is available')
 const token = (await loginResponse.json()).data.token
 const read = async (path) => {

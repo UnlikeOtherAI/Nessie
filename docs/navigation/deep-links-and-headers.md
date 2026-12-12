@@ -8,15 +8,17 @@ renders.
 
 Agents can format the canonical product destinations through `nessie_link`,
 using names and IDs already obtained from lookup tools. Shared resource paths
-live in `packages/schemas/src/resource-links.ts`; message links reuse
-`buildChannelMessagePath`. This creates links only: the existing navigation
-framework handles arrival, and destination readers enforce access as usual.
+and their inverse (`parseEntityPath`, for pasted links) live in
+`packages/schemas/src/entity-ref.ts` as the exhaustive `KINDS` record; message
+links reuse `buildChannelMessagePath`. This creates links only: the existing
+navigation framework handles arrival, and destination readers enforce access
+as usual.
 
 A cold start — a push notification, an auth return, a pasted link — lands on
 a screen with no stack beneath it. **The stack seeds the registry's parent
 chain** (`surfaceSeedChain`: `parentOf` up to the section root; a
-`parent: 'origin'` row seeds only its root, since its real predecessor is
-unknowable) as render-only layers beneath the landed route, so Back and the
+`parent: 'origin'` row follows its declared fallback parent when present,
+otherwise its section root, since its real predecessor is unknowable) as render-only layers beneath the landed route, so Back and the
 edge swipe reveal exactly the screens a real navigation would have. On
 `split` only strictly shallower screens are seeded, because a root shares
 the floor with its details there.
@@ -34,7 +36,9 @@ the floor with its details there.
   a project, a result opened from Search: the screen the person came from is
   seeded beneath the route instead of the registry's chain, and Back pops to
   it (the control says only "Back"), so the swipe reveals exactly what Back
-  lands on. Within a section the declared parent still decides.
+  lands on. Within a section, an origin-owned screen also retains its actual predecessor,
+  including a same-depth reader opening a compose screen. Returning to that
+  retained predecessor preserves the outgoing layer for the reverse transition.
 - Pinned by `admin/test/cold-start-seeding.test.ts`,
   `admin/test/phone-navigation-stack.test.ts` and
   `admin/test/navigation-layout.test.ts`.
@@ -51,10 +55,25 @@ message, accept this call, review this change, announce this checkout. Each
 registry row lists what its route reads beyond the path under `intent`
 (`page-types.ts` `SurfaceIntent`):
 
+Unauthenticated entry screens retain their outside-stack classification and
+declare consumed parameters in `OUTSIDE_STACK_INTENTS`. Login's organisation
+`sso_intent` and existing `launch` hint use the same capture/strip owner as
+in-app screens. Organisation intents then enter the existing PKCE flow;
+[enterprise sign-in](../testing/enterprise-sso-ui.md) owns that contract.
+
+Clients Contacts declares `importId` as retained route state. It references a
+person-owned import without carrying any source data. A cold link or reload
+opens Add contacts onto it, reads it back under fresh authority and requires
+an explicit Resume before another row is written. Account or organization
+switching clears the active reference and dialog. `list` is retained state
+too, naming the team's list on screen, and `add` is consumed once: it is how
+the Clients menu asks the page for its Add contacts dialog.
+
 - **`consume`** — a one-shot instruction in the search string (`messageId`,
   `incomingCall`, `acceptCall`, `spaceId`, `pageId`, `connect`, `create`,
-  `scopeProjectId`, `uoa_billing`, the pairing link's `code`, and Connected
-  accounts' OAuth return `connected`, `error` and `provider`) and **`hash`** — the same in the fragment
+  `scopeProjectId`, `uoa_billing`, the pairing link's `code`, Connected
+  accounts' OAuth return `connected`, `error` and `provider`, and Customer
+  records' `provider`, which opens it with HubSpot chosen) and **`hash`** — the same in the fragment
   (`#trigger-<id>`, `#confirmationToken=`). A screen reads these only through
   `navigation/intent.ts`: `useConsumedIntent(name)` / `useConsumedIntents(names)`
   / `useConsumedHashIntent(name, parse)` capture the value into component state
@@ -142,7 +161,10 @@ loading and not-found branches — so a phone standing on one had no Back.
   into the lane. A Flow that returns to an address the registry cannot know
   (wherever New agent was opened, the compose flow's `returnTo`) declares
   `flowOwnsBack` and owns the control on both layouts; it is still one
-  control, never a second doorway beside the shared one.
+  control, never a second doorway beside the shared one. A standalone document
+  window may keep the screen-role header while hiding section and route
+  navigation because that window has no parent screen; its nested editor stage
+  still publishes its own Back action.
 - **Every screen has exactly one `h1`, and it is the header's title.** The
   settle focuses it and the live region announces it (§12), so a screen with
   no `h1` — or with two, as the Agents root had on a phone — silently loses
@@ -207,3 +229,95 @@ once, and both renderers dispatch through the resulting handler map.
 The contract and constant-height invariant are in
 [the native shell contract](native-shell.md) §10. The standalone contract is
 [`packages/screen-bar/schema/screen-bar.json`](../../packages/screen-bar/schema/screen-bar.json).
+
+### Help and chat
+
+`ScreenHeader` owns the one trailing assistant action on every screen. Page
+rails contribute `onOpen` through `HelpRailLayout`; they do not draw body or
+tab-row Help buttons. An enabled site agent supplies Chat on screens without
+written guidance, and Help and chat on screens with guidance. The shared
+measured overflow moves the action into More when the title bar is narrow.
+The same descriptor carries its callback to native screen bars. Inbox and
+connected mail keep their shared header on desktop as well as phones; their
+list/reader headings are subordinate to that owning title.
+
+### Ordinary visible Back controls
+
+`ScreenHeader` preserves each page's existing visible Back affordance. Its
+ordinary wide and phone controls dispatch the same resolved Back as native
+hardware and swipe: browser predecessor when valid, then the registry fallback.
+The label describes that resolved destination. Explicit local flow and panel
+owners retain their supplied action and label; outside the shell a supplied
+action remains usable when no resolver exists.
+
+Connected mail compose declares an origin parent with an account fallback.
+Replying from a phone thread returns to that thread, then its chat origin; a
+cold compose link returns to the account while preserving account filter and
+page-size state. The phone account owns the message list; reading owns its
+separate thread route. Split layouts retain the list and reader together.
+
+Generated document receipts use `/knowledge-base/spaces/<spaceId>?pageId=<pageId>`.
+Existing `/knowledge-base/pages/<pageId>` bookmarks replace their route with
+Knowledge's shared `?pageId=` intent. The ordinary authorized lookup resolves
+the current home, so a saved chat link also survives moving the document.
+Like the landing redirect, this resolves outside the shell: a redirect has no
+screen for the navigation stack to retain.
+The root directory clears the prior selection on entry; it preserves the
+authorized page-only intent's subsequent document selection.
+
+### Documents and folder paths
+
+Docs records its drill path at `/knowledge-base/spaces/:spaceId/items/:ancestorId/.../:pageId`.
+Each folder and the selected document is part of the URL. Project Docs retains
+`/projects/:projectId/docs/spaces/:spaceId/items/...`; agent homes retain
+`/knowledge-base/agents/:agentId/items/...`. Stable IDs survive title changes.
+The shared Finder restores the leaf and resolves its current ancestors from the
+entitled space listing, replacing stale ancestry after a move. Reload and browser
+Back/Forward restore the same folder or reader. These paths keep the owning
+screen's identity: the existing nested stages still own phone motion and Back.
+Old `?pageId=&spaceId=` and `?folder=` links upgrade to the durable path.
+An in-pane exit to an ancestor replaces the current detail entry, because these
+Finder panes share one registered screen and a cold link has no known folder
+predecessor to pop. Browser Back after closing never reopens the closed document.
+On phones, item-path changes inside the same space, agent home or project space
+retain the Finder's stage order. The routed selection opens and closes those
+stages; changing the owning space or agent releases them as a sibling route.
+Legacy page intents resolve the entitled ancestor chain before opening the
+reader, so a phone's folder stages are beneath the document from its first render.
+Seeded Knowledge directory pages retain their browser; only the addressed Docs
+owner activates its document stage from the shared selection.
+
+Document query intents wait for the shared deferred strip to commit before
+replacing the directory address with its canonical item path. The intent hook
+exposes `pending` for this ordering; a canonical upgrade cannot race the strip's
+old pathname. If an item is missing from a still-fresh visited directory, the
+shared document restoration re-reads that entitled list once per arrival. A
+refused read keeps the document closed and uses the existing query error state.
+
+
+### Mention alert arrivals
+
+The bell and Alerts page use the same alert link: the conversation's canonical
+reply-root address plus `?messageId=` for the exact mentioning message. The
+owning feed consumes that intent, loads older pages until the message is
+available, expands its date group, releases the bottom pin and scrolls it into
+view. A five-second accent background and leading rule identify the message,
+including with reduced motion enabled. A repeated click starts a new arrival;
+the channel feed never highlights behind an open reply panel. Reopening the same
+root cancels any pending close animation so it cannot override the arrival.
+Both alert surfaces commit their router navigation synchronously: React must
+observe the new arrival before an outgoing close timer can run.
+
+Agent-card alerts record the posting agent. Existing alerts with a missing actor
+resolve it from their linked message at read time; names are never copied into
+alert metadata. Human alert names use the shared organization-person lookup:
+UOA's bounded live directory in SSO organizations, local names only in unbound
+installs. This repairs the alert read path without adding an identity store or
+requiring an alert-data migration. Deleted or inaccessible roots retain the
+conversation panel's unavailable state.
+
+Missing or deleted target messages show a translated unavailable notice; a
+failed older-page read asks the person to open the alert again. The local
+headless `pnpm --filter @nessie/admin test:e2e:conversation-ui --mentions-only`
+journey checks named alerts, failed-page retry, paginated replies, collapsed dates, repeated
+arrivals, duplicate roots in two panes and desktop/phone screenshots.

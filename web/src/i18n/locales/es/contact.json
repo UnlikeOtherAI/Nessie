@@ -1,0 +1,25 @@
+{
+  "formLabel": "Formulario de contacto",
+  "writeTo": "Escribe a <mail>{{email}}</mail> y te responderemos en un día laborable.",
+  "next": {
+    "title": "Qué pasa después",
+    "text": "Una persona del equipo de Nessie lee cada mensaje y responde por correo. Si pides recibir novedades, te enviamos primero un único correo para confirmar la dirección y no recibirás nada más hasta que lo hagas.",
+    "direct": "También puedes escribir directamente a <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Contacta con nosotros",
+    "description": "Cuéntanos en qué podemos ayudarte. Te responderemos por correo.",
+    "required": "indica campo obligatorio",
+    "email": "Dirección de correo",
+    "firstName": "Nombre",
+    "lastName": "Apellidos",
+    "message": "Mensaje",
+    "marketing": "Quiero recibir novedades y ofertas por correo. Puedo darme de baja en cualquier momento.",
+    "send": "Enviar mensaje",
+    "success": "¡Gracias! Tu mensaje se ha enviado.",
+    "invalidEmail": "Introduce una dirección de correo válida.",
+    "failed": "No se ha podido enviar tu mensaje. Inténtalo de nuevo en unos instantes.",
+    "requiredField": "Este campo es obligatorio.",
+    "tooLong": "Es demasiado largo."
+  }
+}

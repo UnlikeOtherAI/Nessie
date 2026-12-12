@@ -8,10 +8,10 @@ import { createFileService } from '@nessie/runtime'
 import type { SignedDownloadRequest, Storage } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerUploadRoutes } from '../src/sections/knowledge/routes/uploads.js'
+import { registerUploadRoutes } from '../src/routes/uploads.js'
 
 /**
- * Plan row 5.7 / audit 6.4: `GET /api/v1/knowledge/attachments/:id` proxied every byte, so a
+ * Plan row 5.7 / audit 6.4: `GET /api/attachments/:id` proxied every byte, so a
  * multi-GiB download was pinned to one API process and died with it. Past a
  * threshold the API now answers a redirect and the client fetches the object
  * directly.
@@ -33,10 +33,9 @@ import { registerUploadRoutes } from '../src/sections/knowledge/routes/uploads.j
 
 const organizationId = '00000000-0000-4000-8000-0000000005a0'
 const projectId = '00000000-0000-4000-8000-0000000005a1'
+const channelId = '00000000-0000-4000-8000-0000000005b1'
 const memberId = '00000000-0000-4000-8000-0000000005aa'
 const outsiderId = '00000000-0000-4000-8000-0000000005ab'
-const channelId = '00000000-0000-4000-8000-0000000005b0'
-const threadId = '00000000-0000-4000-8000-0000000005b1'
 const messageId = '00000000-0000-4000-8000-0000000005b2'
 const attachmentId = '00000000-0000-4000-8000-0000000005c0'
 const storageKey = `${organizationId}/big-object`
@@ -81,6 +80,7 @@ const makeApp = (options: {
   userId: string
   mode: 'signs' | 'throws' | 'cannot-sign'
   sizeBytes: bigint
+  filename?: string
 }) => {
   const usageEvents: unknown[] = []
   const attachment = {
@@ -92,7 +92,7 @@ const makeApp = (options: {
     emailMessageId: null,
     kind: 'file',
     mime: 'application/zip',
-    filename: 'archive.zip',
+    filename: options.filename ?? 'archive.zip',
     sizeBytes: options.sizeBytes,
     storageKey,
     width: null,
@@ -110,6 +110,30 @@ const makeApp = (options: {
   // fails `canAccessMessageAttachment` exactly the way a stranger does in
   // production.
   const prisma = {
+    dashboardDataset: { findMany: async () => [] },
+    dashboardSourceMaterial: { findMany: async () => [] },
+    // No Clients customer picture is any of these files.
+    commsStream: { findUnique: async () => null },
+    // None of these files is a built-in tool's image, so the run-scoped
+    // tool-image arm never answers.
+    toolImageAttachment: {
+      findUnique: async (query: { where: { attachmentId: string } }) => {
+        assert.equal(typeof query.where.attachmentId, 'string')
+        return null
+      },
+      count: async (query: { where: { attachmentId: string } }) => {
+        assert.equal(typeof query.where.attachmentId, 'string')
+        return 0
+      },
+    },
+    toolImageAttachmentRun: { findMany: async () => [] },
+    smsDocument: {
+      findFirst: async (query: { where: { attachmentId: string }; select: unknown }) => {
+        assert.deepEqual(query, { where: { attachmentId },
+          select: { business: { select: { organizationId: true } } } })
+        return null
+      },
+    },
     attachment: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         (where.id === attachmentId ? attachment : null),
@@ -127,7 +151,13 @@ const makeApp = (options: {
         const asks = where.thread.channel.OR.some(
           (clause) => clause.members?.some.userId === memberId,
         )
-        return asks ? { id: messageId, threadId, channelId } : null
+        return asks ? {
+          id: messageId,
+          agentId: null,
+          basisScopes: [],
+          disclosureSources: [],
+          thread: { channel: { id: channelId, dashboardId: null } },
+        } : null
       },
     },
     connectorUsageEvent: {
@@ -140,26 +170,24 @@ const makeApp = (options: {
 
   const storage = recordingStorage(options.mode)
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerUploadRoutes(scoped, {
+  registerUploadRoutes(app, {
+    prisma,
+    requireActorContext: () => actorContextFor(options.userId),
+    fileService: createFileService({
+      maxUploadBytes: 5_000_000_000,
       prisma,
-      requireActorContext: () => actorContextFor(options.userId),
-      fileService: createFileService({
-        maxUploadBytes: 5_000_000_000,
-        prisma,
-        // A small threshold so the fixture does not have to carry a real 8 MiB.
-        signedDownloadMinBytes: 1024,
-        storage,
-      }),
-    } as unknown as Parameters<typeof registerUploadRoutes>[1])
-  }, { prefix: '/api/v1/knowledge' })
+      // A small threshold so the fixture does not have to carry a real 8 MiB.
+      signedDownloadMinBytes: 1024,
+      storage,
+    }),
+  } as unknown as Parameters<typeof registerUploadRoutes>[1])
   return { app, storage, usageEvents }
 }
 
 test('a download past the threshold redirects instead of streaming through the API', async () => {
   const { app, storage } = makeApp({ mode: 'signs', sizeBytes: 4096n, userId: memberId })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/v1/knowledge/attachments/${attachmentId}` })
+    const response = await app.inject({ method: 'GET', url: `/api/attachments/${attachmentId}` })
 
     assert.equal(response.statusCode, 302)
     assert.equal(
@@ -177,7 +205,7 @@ test('a download past the threshold redirects instead of streaming through the A
 test('the redirect is never cached and never leaks through Referer', async () => {
   const { app } = makeApp({ mode: 'signs', sizeBytes: 4096n, userId: memberId })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/v1/knowledge/attachments/${attachmentId}` })
+    const response = await app.inject({ method: 'GET', url: `/api/attachments/${attachmentId}` })
 
     // The attachment's own year-long `immutable` cache-control would outlive a
     // 60-second signature by a factor of half a million.
@@ -195,7 +223,7 @@ test('no signed URL is minted for an attachment the caller may not read', async 
     userId: outsiderId,
   })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/v1/knowledge/attachments/${attachmentId}` })
+    const response = await app.inject({ method: 'GET', url: `/api/attachments/${attachmentId}` })
 
     assert.equal(response.statusCode, 404)
     // A 404 that had already minted a URL would be a 404 in name only: the
@@ -215,7 +243,7 @@ test('a download under the threshold is still proxied, with its metering labelle
     userId: memberId,
   })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/v1/knowledge/attachments/${attachmentId}` })
+    const response = await app.inject({ method: 'GET', url: `/api/attachments/${attachmentId}` })
 
     assert.equal(response.statusCode, 200)
     assert.equal(response.body, BODY)
@@ -230,7 +258,7 @@ test('a download under the threshold is still proxied, with its metering labelle
 test('a redirected download is still metered, and says which route carried it', async () => {
   const { app, usageEvents } = makeApp({ mode: 'signs', sizeBytes: 4096n, userId: memberId })
   try {
-    await app.inject({ method: 'GET', url: `/api/v1/knowledge/attachments/${attachmentId}` })
+    await app.inject({ method: 'GET', url: `/api/attachments/${attachmentId}` })
 
     assert.equal(usageEvents.length, 1)
     const usage = usageEvents[0] as { units: number; metadata: Record<string, unknown> }
@@ -247,7 +275,7 @@ test('a client that already holds the bytes gets a 304, not a capability', async
     const response = await app.inject({
       headers: { 'if-none-match': `"${attachmentId}-4096"` },
       method: 'GET',
-      url: `/api/v1/knowledge/attachments/${attachmentId}`,
+      url: `/api/attachments/${attachmentId}`,
     })
 
     assert.equal(response.statusCode, 304)
@@ -268,7 +296,7 @@ test('a backend that cannot sign serves the download over the proxy', async () =
     userId: memberId,
   })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/v1/knowledge/attachments/${attachmentId}` })
+    const response = await app.inject({ method: 'GET', url: `/api/attachments/${attachmentId}` })
 
     assert.equal(response.statusCode, 200)
     assert.equal(response.body, BODY)
@@ -281,12 +309,30 @@ test('a backend that cannot sign serves the download over the proxy', async () =
 test('a signer that fails serves the download over the proxy', async () => {
   const { app, storage } = makeApp({ mode: 'throws', sizeBytes: 4096n, userId: memberId })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/v1/knowledge/attachments/${attachmentId}` })
+    const response = await app.inject({ method: 'GET', url: `/api/attachments/${attachmentId}` })
 
     assert.equal(response.statusCode, 200)
     assert.equal(response.body, BODY)
     assert.equal(storage.signed.length, 1)
     assert.deepEqual(storage.streamed, [storageKey])
+  } finally {
+    await app.close()
+  }
+})
+
+test('a Unicode research filename downloads through the real HTTP header path', async () => {
+  const filename = 'UK Hotel Linen Laundry Services — Short Comparison.md'
+  const { app } = makeApp({ mode: 'cannot-sign', sizeBytes: BigInt(BODY.length), userId: memberId, filename })
+  try {
+    const origin = await app.listen({ host: '127.0.0.1', port: 0 })
+    const response = await fetch(`${origin}/api/attachments/${attachmentId}`)
+    assert.equal(response.status, 200)
+    assert.equal(await response.text(), BODY)
+    const header = response.headers.get('content-disposition') ?? ''
+    const encoded = header.split("filename*=UTF-8''")[1]
+    assert.ok(encoded)
+    assert.equal(decodeURIComponent(encoded), filename)
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
   } finally {
     await app.close()
   }

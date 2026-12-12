@@ -10,7 +10,8 @@ dbTest('presence follows private assignments, live membership and organization b
   const prisma = leaseTestPrisma()
   const world = await seedLeaseWorld(prisma, { scope: 'private' })
   try {
-    const input = { executorId: world.executorId, organizationId: world.organizationId }
+    const input = { executorId: world.executorId, organizationId: world.organizationId,
+      teamId: world.holderContext.tenant.teamId }
     const read = (userId: string) => canReadExecutorStatus(prisma, { ...input, userId })
     assert.equal(await read(world.holderId), true)
     assert.equal(await read(world.memberId), false)

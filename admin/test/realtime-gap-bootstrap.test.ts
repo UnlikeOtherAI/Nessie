@@ -1,20 +1,17 @@
 // What the client does with a truncated replay (horizontal-scaling audit 2.9).
 //
 // The server caps how many events one replay may carry and now says so, with a
-// `realtime.gap` frame at the end of a replay it had to cut short. A marker
-// nothing acts on is not a fix, so this pins all three halves of the answer:
-// the name the client watches for is the name the server writes, the frame
-// really does trigger a REST bootstrap (against a real query client, not a
-// spy), and the recovery is actually mounted in the shell.
+// `realtime.gap` frame after truncated or unclassified legacy replay. This
+// pins the canonical wire name/reasons and the actual SSE-reader-to-REST-cache
+// behavior. API formatter tests pin the producing side independently, without
+// coupling this client test to the location or syntax of the server function.
 
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { fileURLToPath } from 'node:url'
 
-import { QueryClient } from '@tanstack/react-query'
+import { QueryClient, QueryObserver } from '@tanstack/react-query'
 
-import type { SseFrame } from '../src/lib/sse.js'
+import { readSseStream, type SseFrame } from '../src/lib/sse.js'
 import {
   createRealtimeGapBootstrap,
   handleRealtimeGapFrame,
@@ -22,26 +19,29 @@ import {
   REALTIME_GAP_EVENT,
 } from '../src/facades/realtime/realtime-gap.js'
 
-const readSource = (relativePath: string): string =>
-  readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
-
 const frame = (event: string): SseFrame => ({ data: '{}', event, id: '' })
 
-test('the client watches for the event name the API actually writes', () => {
-  // Two files, one wire contract. A rename on either side turns the gap signal
-  // back into the silent truncation it replaced, and nothing else would notice.
-  const api = readSource('../../api/src/realtime/notification-delivery.ts')
-
-  assert.match(
-    api,
-    new RegExp(`REALTIME_GAP_EVENT = '${REALTIME_GAP_EVENT}'`),
-    'the admin and the API must agree on the gap event name',
-  )
-  assert.match(
-    api,
-    /formatRealtimeGapEvent = \(\) =>\s*`event: \$\{REALTIME_GAP_EVENT\}/,
-    'and the frame must be written under that name',
-  )
+test('the canonical SSE gap contract preserves its reason without advancing the replay watermark', async () => {
+  for (const reason of ['replay_truncated', 'replay_scope_missing', 'replay_unavailable']) {
+    const wire = 'id: 41\nevent: alert.created\ndata: {}\n\n'
+      + 'event: realtime.gap\ndata: ' + JSON.stringify({ reason }) + '\n\n'
+    const bytes = new TextEncoder().encode(wire)
+    const body = new ReadableStream<Uint8Array>({ start(controller) {
+      for (let index = 0; index < bytes.length; index += 7) controller.enqueue(bytes.slice(index, index + 7))
+      controller.close()
+    } })
+    let watermark = ''
+    let bootstraps = 0
+    await readSseStream(body, (parsed) => {
+      if (parsed.id !== undefined) watermark = parsed.id
+      if (handleRealtimeGapFrame(parsed, () => { bootstraps += 1 })) {
+        assert.equal(parsed.id, undefined)
+        assert.deepEqual(JSON.parse(parsed.data ?? '{}'), { reason })
+        assert.equal(watermark, '41', 'a generic gap is not a replayable event')
+      }
+    })
+    assert.equal(bootstraps, 1)
+  }
 })
 
 test('a gap frame triggers the bootstrap and nothing else does', () => {
@@ -90,15 +90,28 @@ test('the bootstrap really invalidates the cached REST reads, not a filtered sli
   }
 })
 
-test('the recovery is mounted once, in the shell', () => {
-  // Rule zero: a capability nobody reaches is unfinished, and a gap handler
-  // that is never mounted is exactly that.
-  const shell = readSource('../src/layouts/AdminShellLayout.tsx')
-
-  assert.match(shell, /useRealtimeGapRecovery\(\);/, 'the shell must mount the gap recovery')
-  assert.equal(
-    shell.match(/useRealtimeGapRecovery\(\);/g)?.length,
-    1,
-    'exactly once — one gap must not cost one full cache refetch per subscriber',
-  )
+test('a legacy replay scope gap refreshes active REST reads and marks dormant reads stale', async () => {
+  const queryClient = new QueryClient({ defaultOptions: { queries: {
+    retry: false, gcTime: Infinity, staleTime: Infinity,
+  } } })
+  const activeKey = ['channels', 'selected-team']
+  const dormantKey = ['threads', 'activity']
+  queryClient.setQueryData(activeKey, ['Previously authorized view'])
+  queryClient.setQueryData(dormantKey, { seeded: true })
+  let reads = 0
+  const observer = new QueryObserver(queryClient, { queryKey: activeKey, staleTime: Infinity,
+    queryFn: async () => { reads += 1; return ['Canonical currently authorized view'] },
+  })
+  const unsubscribe = observer.subscribe(() => undefined)
+  try {
+    assert.equal(reads, 0, 'the starting cache is fresh')
+    const wire = 'event: realtime.gap\ndata: {"reason":"replay_scope_missing"}\n\n'
+    await readSseStream(new ReadableStream<Uint8Array>({ start(controller) {
+      controller.enqueue(new TextEncoder().encode(wire)); controller.close()
+    } }), (parsed) => { handleRealtimeGapFrame(parsed, createRealtimeGapBootstrap(queryClient)) })
+    await new Promise((done) => setTimeout(done, 0))
+    assert.equal(reads, 1)
+    assert.deepEqual(queryClient.getQueryData(activeKey), ['Canonical currently authorized view'])
+    assert.equal(queryClient.getQueryState(dormantKey)?.isInvalidated, true)
+  } finally { unsubscribe(); queryClient.clear() }
 })

@@ -1,0 +1,36 @@
+{
+  "intro": "Ritheann formhór na gcuideachtaí ar bhogearraí atá níos sine ná na daoine a úsáideann iad: painéal riaracháin, córas áirithinte, uirlis inmheánach a dhéanann an obair agus nach n-athrófar i mbliana. Is gníomhaire Nessie é fostaí digiteach a chónaíonn taobh istigh de na bogearraí sin. Greamaigh blúire amháin den chód ar an leathanach, agus osclaítear comhrá in aice leis — cúntóir ar nós ChatGPT a theastaigh ón bhfoireann san uirlis sin, gan an uirlis a atógáil.",
+  "how": {
+    "title": "Conas a oibríonn sé",
+    "items": [
+      "<strong>Blúire amháin.</strong> In Nessie Admin, cláraíonn tú seoladh an tsuímh agus cóipeálann tú a script suiteála. Cuir an script amháin sin le d’fheidhmchlár gréasáin nó le do phainéal riaracháin, agus beidh an comhrá ar gach leathanach.",
+      "<strong>Feiceann sé an leathanach atá os comhair an duine.</strong> Léann an gníomhaire an méid atá ar an scáileán — an fhoirm, an tábla, na naisc — agus oibríonn sé le ceadanna an duine féin sa chóras sin. Ní fhaigheann sé níos mó rochtana ná atá ag an duine.",
+      "<strong>Déanann sé rudaí.</strong> Le cead an duine, líonann sé an fhoirm, leanann sé an nasc agus úsáideann sé na rialtáin: déantar abairt amháin den obair a thógfadh fiche cliceáil.",
+      "<strong>Cuimhníonn sé ar an gcaoi.</strong> Is féidir le riarthóir nós imeachta in-athúsáidte a mhúineadh dó ón gcomhrá — conas aisíocaíocht a phróiseáil sa chóras seo, nó conas áirithint a bhogadh. Déantar athbhreithniú ar an nós imeachta sula gcoinnítear é, agus baintear aon sonraí a bhaineann le duine nó le custaiméir.",
+      "<strong>Ceartaíonn tú é uair amháin.</strong> Abair leis cad nár thaitin leat, agus ní tharlóidh sé arís."
+    ],
+    "demo": {
+      "channel": "Do chóras áirithinte · cúntóir leathanaigh",
+      "members": "Duine amháin · gníomhaire amháin",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "bog áirithint seomra Pharaoh do theaghlach Tanaka go dtí Dé Domhnaigh ag 16:00",
+      "reply": "Déanta — aistríodh go dtí Dé Domhnaigh ag 16:00 í agus tá an ríomhphost deimhnithe réidh le do cheadú.",
+      "chip": "Trí scáileán, abairt amháin"
+    }
+  },
+  "team": {
+    "title": "Oibríonn sé le d’fhoireann ar fad, ní ina hionad",
+    "text": "Tá fostaí digiteach ar an bhfoireann Nessie chéanna le do dhaoine agus le do ghníomhairí eile. Tá an méid a fhoghlaimíonn sé faoi nós imeachta i do phainéal riaracháin ar fáil don ghníomhaire tacaíochta atá ag freagairt ríomhphoist agus don ghníomhaire díolacháin atá ag nuashonrú an CRM. Glacann sé páirt i gcainéil, is féidir ceist a chur air i snáithe, agus bíonn an duine atá ag úsáid na huirlise i gceannas ar gach gníomh a dhéanann sé thar a cheann."
+  },
+  "suite": {
+    "title": "Cuid den iomlán",
+    "text": "Oibríonn fostaithe digiteacha taobh leis an gcuid eile de Nessie: an <crm>CRM agus na cainéil chustaiméirí</crm>, an <sales>rannóg díolacháin</sales>, agus na gníomhairí a bhfuil a seoltaí ríomhphoist agus a n-uimhreacha teileafóin féin acu. Seiceálann gníomhaire bialainne an stoc sa chóras stoic agus fiafraíonn sé Dé Céadaoin ar cheart an t-ordú a chur; déanann gníomhaire clinice áirithint sa chóras dialainne a tugadh dó. Féach ar leathanaigh na <restaurant>bialainne</restaurant>, na <clinic>clinice</clinic> agus na <estateAgents>gníomhaireachta eastáit</estateAgents>."
+  },
+  "start": {
+    "title": "Tús a chur leis",
+    "text": "Síníonn daoine isteach le UnlikeOtherAI sa chomhrá agus roghnaíonn siad an fhoireann a íocann as tátal, faoi rialacha samhla agus creidmheasa na foirne sin. Tá an socrú teicniúil — an bunús cruinn, an script agus an tarraiceán Cabhrach a úsáideann an comhtháthú céanna — ar an leathanach <siteAgents>socraithe gníomhairí suímh</siteAgents>.",
+    "setUp": "Socraigh fostaí digiteach",
+    "talk": "Labhair linn ar dtús"
+  }
+}

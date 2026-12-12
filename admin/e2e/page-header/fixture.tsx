@@ -144,9 +144,12 @@ const Board = ({ theme }: { theme: string }) => {
             callStarting={false}
             channelUsers={[]}
             chatToolAgents={[]}
+            conversationAgent={null}
+            onOpenRoute={() => undefined}
             hideConversations={false}
             conversation={{ eyebrow: 'Project room', title: 'Channel with agent' }}
-            conversationRename={null}
+            conversationRename={{ conversation: { isGeneral: false, startedByUserId: 'owner' }, editing: null,
+              viewerUserId: 'owner', viewerCanManageChannel: false, onRename: () => undefined }}
             externalAgentIdentity={null}
             isExternalAgentConversation={false}
             isPersonalAssistantConversation={false}

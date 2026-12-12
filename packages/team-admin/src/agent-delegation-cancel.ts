@@ -10,11 +10,14 @@ export const cancelAgentDelegations = async (
     organizationId: string
     cancelledByUserId: string | null
     runId?: string
+    goalBudgetRootRunId?: string
     relationshipId?: string
     agentId?: string
   },
 ): Promise<{ cancelled: number; runIds: string[] }> => {
-  if (!input.runId && !input.relationshipId && !input.agentId) return { cancelled: 0, runIds: [] }
+  if (!input.runId && !input.goalBudgetRootRunId && !input.relationshipId && !input.agentId) {
+    return { cancelled: 0, runIds: [] }
+  }
   const run = input.runId ? await tx.run.findFirst({
     where: { id: input.runId, agent: { organizationId: input.organizationId } },
     select: { id: true, delegationInvocationId: true, delegationRootRunId: true },
@@ -23,6 +26,7 @@ export const cancelAgentDelegations = async (
   const initial = await tx.agentDelegation.findMany({
     where: {
       organizationId: input.organizationId,
+      ...(input.goalBudgetRootRunId ? { parentRun: { goalBudgetRootRunId: input.goalBudgetRootRunId } } : {}),
       ...(input.relationshipId ? { relationshipId: input.relationshipId } : {}),
       ...(input.agentId ? { OR: [{ coordinatorAgentId: input.agentId }, { targetAgentId: input.agentId }] } : {}),
       ...(run ? run.delegationInvocationId

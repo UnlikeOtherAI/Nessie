@@ -1,26 +1,29 @@
-import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
-import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 
 import type {
   MailboxConnectionDiagnosis,
+  MailboxConnectionRecord,
   MailboxConnectionScope,
   MailboxDiscoveryResult,
-  MailboxTransportSecurity,
 } from '../../../lib/api-client'
-import { connectionAnchorId } from '../../../lib/connection-anchor'
-import { useCommsProviders, useStartCommsConnection } from '../../../facades/connections/hooks'
-import { useConnectMailbox, useDiscoverMailbox } from '../../../facades/mailbox-connections/hooks'
-import { useTeams } from '../../../facades/projects/hooks'
+import { useCommsProviders } from '../../../facades/connections/hooks'
+import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
+import {
+  useAdoptClientsMailbox, useConnectMailbox, useDiscoverMailbox,
+} from '../../../facades/mailbox-connections/hooks'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import {
   commsOAuthProvider,
   failingLeg,
   hasTrustedMailboxConfiguration,
+  isKnownGmailAddress,
   isUsableEmailAddress,
+  mailboxConnectFailureMessage,
   mailboxConnectionDiagnosis,
   mailboxErrorCode,
   mailboxErrorMessage,
+  existingMailboxPath,
   mailboxTechnicalDetails,
   nextMailboxOnboardingStep,
   nextStepAfterConnectFailure,
@@ -28,114 +31,59 @@ import {
   type MailboxLeg,
   type MailboxOnboardingStep,
 } from './mailbox-onboarding'
+import {
+  createFormValues, discoveryKey, portFields, securityFields,
+  type DiscoveryCacheEntry, type DiscoveryInFlight, type FormValues,
+} from './mailbox-connection-form-values'
 
 export type MailboxConnectionFormProps = {
   scope: MailboxConnectionScope
-  /** A page that names one team shares the mailbox with it: the only choice, chosen. */
+  clientsOnly?: boolean
+  /** Explicit administrative scope; ordinary team doorways use the authenticated team. */
   teamId?: string
-  onConnected?: () => void
+  /**
+   * The stored connection, before the dialog closes — so a flow that continues
+   * past connecting (Email addresses' next steps) knows the close that follows
+   * is a success, not a cancel.
+   */
+  onConnected?: (connection: MailboxConnectionRecord) => void
+  /** What the doorway was on its way to do, as a query for the existing account's page (Team: the share review). */
+  existingQuery?: string | undefined
+  /** Opens straight onto the address step, for a flow chosen in another dialog. */
+  googleReturnTo?: string | undefined
+  initialProvider?: 'icloud'
+  startOpen?: boolean
+  /** Every way the dialog closes: cancel, connected, or handed to Google. */
+  onClose?: () => void
 }
-
-/**
- * Ports and transports are strings, and they start empty.
- *
- * Empty has to be expressible, because the route treats a present field as an
- * instruction: a port input defaulted to 993 posts 993, the server cannot tell
- * that from a chosen value, and the sweep it would otherwise have run never
- * happens. That is not hypothetical — the browser suite caught exactly this,
- * with the leg step posting a 587 nobody had typed.
- *
- * So blank means "work it out" on every screen, the advanced form included.
- * That also makes the advanced form a genuine superset rather than an
- * alternative: somebody who knows only their hostname can give just that.
- */
-type FormValues = {
-  address: string
-  imapHost: string
-  imapPort: string
-  imapSecurity: MailboxTransportSecurity | ''
-  label: string
-  password: string
-  server: string
-  smtpHost: string
-  smtpPort: string
-  smtpSecurity: MailboxTransportSecurity | ''
-  teamId: string
-  username: string
-}
-
-type DiscoveryCacheEntry = {
-  key: string
-  result: MailboxDiscoveryResult
-}
-
-type DiscoveryInFlight = {
-  key: string
-  promise: Promise<MailboxDiscoveryResult | null>
-}
-
-const createFormValues = (teamId = ''): FormValues => ({
-  address: '',
-  imapHost: '',
-  imapPort: '',
-  imapSecurity: '',
-  label: '',
-  password: '',
-  server: '',
-  smtpHost: '',
-  smtpPort: '',
-  smtpSecurity: '',
-  teamId,
-  username: '',
-})
-
-/** A port the server should honour, or nothing at all — never a placeholder. */
-const statedPort = (value: string): number | undefined => {
-  const port = Number(value.trim())
-  return Number.isInteger(port) && port > 0 && port <= 65_535 ? port : undefined
-}
-
-/** Present only when the person typed a usable port, so blank stays blank. */
-const portFields = (leg: MailboxLeg, value: string) => {
-  const port = statedPort(value)
-  if (port === undefined) return {}
-  return leg === 'imap' ? { imapPort: port } : { smtpPort: port }
-}
-
-/** Same rule for the transport: "Automatic" is the absence of an instruction. */
-const securityFields = (leg: MailboxLeg, value: MailboxTransportSecurity | '') => {
-  if (!value) return {}
-  return leg === 'imap' ? { imapSecurity: value } : { smtpSecurity: value }
-}
-
-const discoveryKey = (input: {
-  address: string
-  scope: MailboxConnectionScope
-  teamId?: string
-}): string => [input.address, input.scope, input.teamId ?? ''].join('|')
 
 /**
  * One address-first entry point, parameterised by connection scope. Discovery
  * decides where credentials may go; this component never promotes an inferred
  * host to a password form on its own.
  */
-export const useMailboxConnection = ({ scope, teamId: namedTeamId, onConnected }: MailboxConnectionFormProps) => {
-  const navigate = useNavigate()
-  const settingsPath = usePersonalSettingsPath()
+export const useMailboxConnection = ({
+  scope, clientsOnly = false, teamId: namedTeamId, onConnected, onClose, initialProvider, googleReturnTo,
+  existingQuery, startOpen = false,
+}: MailboxConnectionFormProps) => {
   const { t } = useTranslation('mailConnections')
   const connect = useConnectMailbox()
+  const adopt = useAdoptClientsMailbox()
   const { mutateAsync: discoverMailbox } = useDiscoverMailbox()
-  const startComms = useStartCommsConnection()
+  const authorization = useAuthorizeCommsConnection()
+  const openRoute = useOpenRoute()
   const commsProviders = useCommsProviders()
-  const teams = useTeams()
-  const teamChoices = (teams.data ?? []).filter((team) => !namedTeamId || team.id === namedTeamId)
-  const [open, setOpen] = useState(false)
+  const [open, setOpenState] = useState(startOpen)
+  const setOpen = useCallback((next: boolean) => {
+    setOpenState(next)
+    if (!next) onClose?.()
+  }, [onClose])
   const [form, setForm] = useState<FormValues>(() => createFormValues(namedTeamId))
   const [screen, setScreen] = useState<MailboxOnboardingStep>('start')
   const [discovery, setDiscovery] = useState<MailboxDiscoveryResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [errorCode, setErrorCode] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(() => initialProvider === 'icloud' ? t('setup.icloudNotice') : null)
   const [helpOpen, setHelpOpen] = useState(false)
   const [isDiscovering, setIsDiscovering] = useState(false)
   const [isSubmittingDiscovery, setIsSubmittingDiscovery] = useState(false)
@@ -195,7 +143,7 @@ export const useMailboxConnection = ({ scope, teamId: namedTeamId, onConnected }
   const close = useCallback(() => {
     setOpen(false)
     reset()
-  }, [reset])
+  }, [reset, setOpen])
 
   const discoverAddress = useCallback((address: string): Promise<MailboxDiscoveryResult | null> => {
     const teamId = scope === 'team' ? form.teamId || undefined : undefined
@@ -270,15 +218,18 @@ export const useMailboxConnection = ({ scope, teamId: namedTeamId, onConnected }
    * place every route out of here is still reachable.
    */
   const beginOAuth = async (provider: 'google' | 'microsoft', loginHint?: string) => {
-    if (provider === 'google') {
-      setOpen(false)
-      void navigate(settingsPath('/settings/google'))
-      return
-    }
     clearFeedback()
     try {
-      const result = await startComms.mutateAsync({ provider, ...(loginHint ? { loginHint } : {}) })
-      window.location.assign(result.authorizeUrl)
+      if (provider === 'google') {
+        await authorization.authorize({
+          provider,
+          ...(googleReturnTo ? { returnTo: googleReturnTo } : {}),
+          capabilities: ['gmail.read', 'gmail.compose', 'gmail.send', 'gmail.modify'],
+          ...(loginHint && isUsableEmailAddress(loginHint) ? { loginHint } : {}),
+        })
+        return
+      }
+      await authorization.authorize({ provider, ...(loginHint ? { loginHint } : {}) })
     } catch (cause) {
       setScreen('start')
       failWith(cause, t('setup.connectionRetry'))
@@ -287,17 +238,22 @@ export const useMailboxConnection = ({ scope, teamId: namedTeamId, onConnected }
   }
 
   const continueWithDiscovery = async (result: MailboxDiscoveryResult, confirmed = false) => {
-    if (result.existingConnection) {
+    if (result.existingConnection && (!clientsOnly || result.existingConnection.scope === 'team')) {
       setScreen('existing')
       return
     }
-    const oauthProvider = commsOAuthProvider(result, scope)
+    if (clientsOnly && result.provider === 'google' && isKnownGmailAddress(result.email)) {
+      setScreen('password')
+      return
+    }
+    const oauthProvider = clientsOnly ? null : commsOAuthProvider(result, scope)
     if (oauthProvider && (!result.ui.requiresProviderConfirmation || confirmed)) {
       await beginOAuth(oauthProvider, form.address.trim())
       return
     }
 
-    let next = nextMailboxOnboardingStep(result, scope)
+    let next = nextMailboxOnboardingStep(clientsOnly ? { ...result, existingConnection: undefined,
+      authentication: { ...result.authentication, available: false } } : result, scope)
     if (next === 'confirmation') {
       if (!confirmed) {
         setScreen('confirmation')
@@ -357,11 +313,13 @@ export const useMailboxConnection = ({ scope, teamId: namedTeamId, onConnected }
     const settings = screen === 'password' ? discovery?.trustedImapSmtp : undefined
     const base = {
       address,
+      ...(clientsOnly ? { clientsOnly: true as const } : {}),
       label: form.label.trim() || address,
       password: form.password,
       scope,
       teamId: scope === 'team' ? form.teamId || null : null,
     }
+    if (clientsOnly && discovery?.provider === 'google' && isKnownGmailAddress(address) && screen === 'password') return base
 
     // A trusted discovered configuration is a complete answer; it also decides
     // the username, which is the one thing an address cannot always give.
@@ -415,6 +373,7 @@ export const useMailboxConnection = ({ scope, teamId: namedTeamId, onConnected }
 
   const connectMailbox = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (scope === 'team' && !form.teamId) return
     const from = screen
     clearFeedback()
     connect.mutate(connectPayload(from), {
@@ -427,28 +386,43 @@ export const useMailboxConnection = ({ scope, teamId: namedTeamId, onConnected }
         if (detail) {
           setNotice(null)
           setErrorCode(mailboxErrorCode(cause))
-          setError(mailboxErrorMessage(cause, t('setup.genericConnectError'), (key) => t(key)))
+          setError(mailboxConnectFailureMessage(cause, detail, t('setup.genericConnectError'), (key) => t(key)))
         } else {
           failWith(cause, t('setup.genericConnectError'))
         }
         const next = nextStepAfterConnectFailure(from, detail)
         if (next !== from) setScreen(next)
       },
-      onSuccess: () => {
+      onSuccess: (connection) => {
+        onConnected?.(connection)
         close()
-        onConnected?.()
       },
     })
   }
 
-  const revealExisting = () => {
-    const id = discovery?.existingConnection?.id
+  /**
+   * "Open existing" opens the account. It used to scroll to an anchor that only
+   * the account's own page carries, so from chat, Clients and settings alike it
+   * closed the dialog and showed nothing.
+   */
+  const openExisting = () => {
+    const existing = discovery?.existingConnection
     close()
-    if (id) {
-      window.requestAnimationFrame(() => {
-        document.getElementById(connectionAnchorId(id))?.scrollIntoView({ block: 'center' })
-      })
-    }
+    if (existing) void openRoute(existingMailboxPath(existing) + (existingQuery ?? ''))
+  }
+
+  /** Their own Clients-only address becomes their private mailbox too, and the flow goes on as a connect does. */
+  const adoptExisting = () => {
+    const existing = discovery?.existingConnection
+    if (!existing?.adoptable) return
+    clearFeedback()
+    adopt.mutate(existing.id, {
+      onError: (cause) => failWith(cause, t('setup.adoptFailed')),
+      onSuccess: (connection) => {
+        onConnected?.(connection)
+        close()
+      },
+    })
   }
 
   const showManual = () => {
@@ -483,8 +457,9 @@ export const useMailboxConnection = ({ scope, teamId: namedTeamId, onConnected }
   return {
     beginOAuth, clearError, close, connect, connectMailbox, continueFromAddress,
     continueWithDiscovery, diagnosis, discovery, emailInput, error, form, helpOpen,
-    isDiscovering, isSubmittingDiscovery, legToFix, notice, open, providerAvailability,
-    returnToAddress, revealExisting, screen, set, setHelpOpen, setNotice, setOpen,
-    showManual, t, teamChoices, technicalDetails
+    isDiscovering, isSubmittingDiscovery: isSubmittingDiscovery || authorization.isPending,
+    legToFix, notice, open, providerAvailability, adoptExisting, isAdopting: adopt.isPending,
+    openExisting, returnToAddress, screen, set, setHelpOpen, setNotice, setOpen,
+    showManual, t, technicalDetails
   }
 }

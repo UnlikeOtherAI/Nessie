@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Find Gmail, Google Calendar, Google Meet and Outlook Mail on Apps",
+  "changes": [
+    "Gmail, Google Calendar, Google Meet and Outlook Mail are now apps on Apps, so searching for one finds it. Connect opens the Google Workspace or Microsoft 365 page, which signs you in as before.",
+    "A built-in app shows as connected when you already have that Google or Microsoft account in the team you are working in.",
+    "Agents can offer these apps in a conversation. The card's Connect button opens the same page, and the agent carries on without waiting.",
+    "When an agent searches Apps, a service's own app that Nessie lists in its catalogue now counts as supported. Its trust label still says Not reviewed until Nessie has tested it."
+  ]
+}

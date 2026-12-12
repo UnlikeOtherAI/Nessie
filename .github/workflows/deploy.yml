@@ -85,6 +85,7 @@ jobs:
       - name: Checkout gate policy
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           persist-credentials: false
           ref: main
 
@@ -168,6 +169,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           ref: ${{ needs.gate.outputs.sha }}
 
       # Older verified ancestors predate CI image artifacts. Only those commits
@@ -221,6 +223,8 @@ jobs:
       - name: Build and push legacy revision
         if: steps.contract.outputs.artifacts == 'false'
         uses: docker/build-push-action@v6
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
         with:
           context: .
           file: ${{ matrix.dockerfile }}
@@ -228,9 +232,12 @@ jobs:
           build-args: |
             ${{ matrix.build-args }}
             VITE_SENTRY_DSN=${{ matrix.name == 'admin' && secrets.NESSIE_SENTRY_DSN || '' }}
+            VITE_SENTRY_RELEASE=${{ needs.gate.outputs.sha }}
           tags: ${{ steps.repo.outputs.prefix }}-${{ matrix.name }}:${{ needs.gate.outputs.sha }}
           secrets: |
             "deep_agent_read_token=${{ secrets.DEEP_AGENT_READ_TOKEN }}"
+            "remember_read_token=${{ secrets.REMEMBER_READ_TOKEN }}"
+            "sentry_auth_token=${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}"
           # Scoped per image so the three matrix legs don't evict each other.
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
@@ -257,6 +264,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           ref: ${{ needs.gate.outputs.sha }}
 
       - name: Set up SSH
@@ -320,6 +328,41 @@ jobs:
           RETRY
           bash -n "$RUNNER_TEMP/ssh-retry.sh"
 
+      # The selected ancestor can predate these helpers. Install from the
+      # current trusted workflow revision, never from candidate release files.
+      - name: Checkout protected promotion policy
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          ref: ${{ github.workflow_sha }}
+          path: .deployment-policy
+
+      - name: Install persistent promotion guard once
+        run: |
+          for source_helper in credential-authority-guard.sh promote-compatible.sh; do
+            helper="${source_helper%.sh}-v2.sh"
+            PROMOTION_HELPER_CONTENT="$(cat ".deployment-policy/infrastructure/compose/$source_helper" && printf .)"
+            PROMOTION_HELPER_CONTENT="${PROMOTION_HELPER_CONTENT%.}"
+            export PROMOTION_HELPER_CONTENT
+            bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var PROMOTION_HELPER_CONTENT -- \
+              ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
+                "set -e; install -d -m 700 /var/lib/nessie-deployment; exec 9>/var/lock/nessie-redeploy.lock; flock -w 1800 9; if [ ! -f /var/lib/nessie-deployment/$helper ]; then if [ '$helper' = credential-authority-guard-v2.sh ] && [ -e /var/lib/nessie-deployment/compatibility-floor ]; then if [ \"\$(cat /var/lib/nessie-deployment/compatibility-floor)\" != 1 ] || [ ! -f /var/lib/nessie-deployment/credential-authority-guard.sh ]; then echo 'Missing guard beside existing floor' >&2; exit 1; fi; fi; cat > /var/lib/nessie-deployment/$helper.pending; chmod 700 /var/lib/nessie-deployment/$helper.pending; sync -f /var/lib/nessie-deployment/$helper.pending; mv /var/lib/nessie-deployment/$helper.pending /var/lib/nessie-deployment/$helper; sync -f /var/lib/nessie-deployment; else cat > /dev/null; fi" \
+              </dev/null
+          done
+
+      # This policy lives in the CURRENT workflow, before checking out/syncing
+      # any older candidate's deployment scripts. The host guard is protected
+      # outside releases and refuses pre-retirement source on every promotion.
+      - name: Enforce persistent host compatibility floor
+        run: |
+          version=0
+          if [ -f infrastructure/compose/deployment-compatibility ]; then
+            version="$(cat infrastructure/compose/deployment-compatibility)"
+          fi
+          printf '%s\n' "$version" | bash "$RUNNER_TEMP/ssh-retry.sh" -- \
+            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
+              'if [ -f /var/lib/nessie-deployment/credential-authority-guard-v2.sh ]; then bash /var/lib/nessie-deployment/credential-authority-guard-v2.sh check-source; elif [ -e /var/lib/nessie-deployment/compatibility-floor ]; then echo "Missing persistent compatibility guard" >&2; exit 1; fi'
+
       - name: Sync source to host
         # Mirror the tree with --delete so files REMOVED from the repo don't
         # linger on the host and get compiled into the image. Without it, the
@@ -334,6 +377,7 @@ jobs:
             --exclude '**/node_modules' \
             --exclude '**/dist' \
             --exclude '.worktrees' \
+            --exclude '.deployment-policy' \
             --exclude '.turbo' \
             --exclude '*.tsbuildinfo' \
             --exclude '/*.png' \
@@ -357,11 +401,12 @@ jobs:
         env:
           UOA_BILLING_APP_KEY_NESSIE: ${{ secrets.UOA_BILLING_APP_KEY_NESSIE }}
           UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE: ${{ secrets.UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE }}
+          UOA_BROWSER_RUNTIME_APP_KEY_NESSIE: ${{ secrets.UOA_BROWSER_RUNTIME_APP_KEY_NESSIE }}
         run: |
           test -n "$UOA_BILLING_APP_KEY_NESSIE"
           test -n "$UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE"
           node infrastructure/compose/validate-uoa-billing-credentials.mjs
-          UOA_BILLING_STDIN="$UOA_BILLING_APP_KEY_NESSIE"$'\n'"$UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE"
+          UOA_BILLING_STDIN="$UOA_BILLING_APP_KEY_NESSIE"$'\n'"$UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE"$'\n'"$UOA_BROWSER_RUNTIME_APP_KEY_NESSIE"
           export UOA_BILLING_STDIN
           bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var UOA_BILLING_STDIN -- \
             ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
@@ -375,6 +420,26 @@ jobs:
           bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var DEEPSIGNAL_MCP_APP_KEY -- \
             ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
               'cd /srv/nessie && bash infrastructure/compose/set-deepsignal-app-key.sh'
+
+      - name: Configure the memory service secret
+        # The secret this Nessie shares with its memory service; remember.ninja
+        # holds the same value (docs/standards/agent-memories.md, "Pairing").
+        # Required: the memory service's address is pinned in
+        # docker-compose.prod.yml, and an API or worker that has the address
+        # without the secret does not start. The gate can promote a verified
+        # tree older than this pairing, which has no installer and reads no
+        # such secret: there is nothing to configure then, and the step says so.
+        env:
+          NESSIE_REMEMBER_SECRET: ${{ secrets.NESSIE_REMEMBER_SECRET }}
+        run: |
+          if [ ! -f infrastructure/compose/set-remember-secret.sh ]; then
+            echo "::notice::This verified tree predates the memory service pairing; no secret to install."
+            exit 0
+          fi
+          test -n "$NESSIE_REMEMBER_SECRET"
+          bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var NESSIE_REMEMBER_SECRET -- \
+            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
+              'cd /srv/nessie && bash infrastructure/compose/set-remember-secret.sh'
 
       - name: Configure DeepWater research events key
         # Optional, unlike the keys above: DeepWater pushes research status
@@ -397,6 +462,53 @@ jobs:
             ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
               'cd /srv/nessie && bash infrastructure/compose/set-deepwater-events-secret.sh'
 
+      - name: Configure server error reporting
+        env:
+          NESSIE_SERVER_SENTRY_DSN: ${{ secrets.NESSIE_SERVER_SENTRY_DSN }}
+        run: |
+          if [ ! -f infrastructure/compose/set-sentry-dsn.mjs ]; then
+            echo "::notice::This verified tree predates server error reporting configuration."
+            exit 0
+          fi
+          bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var NESSIE_SERVER_SENTRY_DSN -- \
+            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
+              'cd /srv/nessie && node infrastructure/compose/set-sentry-dsn.mjs'
+
+      - name: Configure GitHub board-source credentials
+        env:
+          NESSIE_BOARD_GITHUB_CLIENT_ID: ${{ secrets.NESSIE_BOARD_GITHUB_CLIENT_ID }}
+          NESSIE_BOARD_GITHUB_CLIENT_SECRET: ${{ secrets.NESSIE_BOARD_GITHUB_CLIENT_SECRET }}
+        run: |
+          if [ ! -f infrastructure/compose/set-github-board-credentials.mjs ]; then
+            echo "::notice::This verified tree predates GitHub board credential installation."
+            exit 0
+          fi
+          GITHUB_BOARD_CREDENTIALS="$NESSIE_BOARD_GITHUB_CLIENT_ID"$'\n'"$NESSIE_BOARD_GITHUB_CLIENT_SECRET"
+          export GITHUB_BOARD_CREDENTIALS
+          bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var GITHUB_BOARD_CREDENTIALS -- \
+            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
+              'cd /srv/nessie && node infrastructure/compose/set-github-board-credentials.mjs'
+
+      - name: Configure Companies House API key
+        # Optional, like the DeepWater key above: Nessie reads the UK company
+        # register with it to prefill a number application's legal name and
+        # registered office (docs/deployment/configuration.md, "Business
+        # registers"). With the secret set it is installed; without it the host
+        # key is removed and UK registration numbers are simply not looked up.
+        # An absent secret never fails the deploy; a malformed one does, in the
+        # validator. A verified tree older than the lookup has no installer, and
+        # the step says so.
+        env:
+          NESSIE_COMPANIES_HOUSE_API_KEY: ${{ secrets.NESSIE_COMPANIES_HOUSE_API_KEY }}
+        run: |
+          if [ ! -f infrastructure/compose/set-companies-house-api-key.sh ]; then
+            echo "::notice::This tree predates the business register lookup; no Companies House key to install."
+            exit 0
+          fi
+          bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var NESSIE_COMPANIES_HOUSE_API_KEY -- \
+            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
+              'cd /srv/nessie && bash infrastructure/compose/set-companies-house-api-key.sh'
+
       - name: Deploy prebuilt images
         env:
           # Short-lived, repo-scoped, and valid only for this job: the host
@@ -418,4 +530,4 @@ jobs:
               "docker login ghcr.io -u '$REGISTRY_USER' --password-stdin"
           bash "$RUNNER_TEMP/ssh-retry.sh" -- \
             ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
-              "cd /srv/nessie && NESSIE_IMAGE_REPO='$IMAGE_REPO' NESSIE_IMAGE_TAG='$IMAGE_TAG' bash infrastructure/compose/redeploy.sh"
+              "set -e; export NESSIE_IMAGE_REPO='$IMAGE_REPO' NESSIE_IMAGE_TAG='$IMAGE_TAG'; bash /var/lib/nessie-deployment/promote-compatible-v2.sh /srv/nessie"

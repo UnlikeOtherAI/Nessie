@@ -12,6 +12,8 @@ export const recordMcpConnectorUsage = async (
     latencyMs: number
     operation: string
     success: boolean
+    deepWater?: boolean
+    toolCallId?: string
   },
 ): Promise<void> => {
   await recordConnectorUsage(prisma, {
@@ -23,6 +25,10 @@ export const recordMcpConnectorUsage = async (
       operation: input.operation,
       success: input.success,
       latencyMs: input.latencyMs,
+      metadata: {
+        ...(input.deepWater ? { productSlug: 'deep-water', metering: 'operational_only' } : {}),
+        ...(input.toolCallId ? { toolCallId: input.toolCallId } : {}),
+      },
     },
   }).catch(() => {
     // Best-effort operational telemetry must not break connector dispatch.

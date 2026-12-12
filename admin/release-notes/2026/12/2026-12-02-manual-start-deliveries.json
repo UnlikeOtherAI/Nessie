@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Record explicit starts in run history",
+  "changes": [
+    "Record a single-use receipt when someone starts a to-do, workflow, computer run, task set, integration handoff, or Project Manager from board settings."
+  ]
+}

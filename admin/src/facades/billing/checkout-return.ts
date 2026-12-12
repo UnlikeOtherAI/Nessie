@@ -9,6 +9,21 @@ const checkoutReturnValues: ReadonlySet<string> = new Set([
   'checkout_cancelled',
 ])
 
+/**
+ * A number's monthly subscription checkout (UOA's recurring add-on) returns with one of these. It is its own
+ * kind: the payment it belongs to is a phone number's, finished on Phone numbers, never the credit top-up page.
+ */
+export type UoaRecurringAddonReturn = 'recurring_addon_success' | 'recurring_addon_cancel'
+const recurringAddonReturnValues: ReadonlySet<string> = new Set(['recurring_addon_success', 'recurring_addon_cancel'])
+
+export const parseUoaRecurringAddonReturn = (value: string | null | undefined): UoaRecurringAddonReturn | null =>
+  value && recurringAddonReturnValues.has(value) ? value as UoaRecurringAddonReturn : null
+
+export const readUoaRecurringAddonReturn = (search: string): UoaRecurringAddonReturn | null => {
+  const values = new URLSearchParams(search).getAll(UOA_BILLING_CHECKOUT_RETURN_PARAMETER)
+  return values.length === 1 ? parseUoaRecurringAddonReturn(values[0]) : null
+}
+
 const normaliseSearch = (search: string): string => {
   if (!search) return ''
   return search.startsWith('?') ? search : `?${search}`
@@ -40,4 +55,6 @@ export const resolveRootLandingPath = (
   pendingPushPath
     ?? (readUoaBillingCheckoutReturn(search)
       ? `/admin/billing${normaliseSearch(search)}`
-      : '/channels')
+      : readUoaRecurringAddonReturn(search)
+        ? `/admin/phone-numbers${normaliseSearch(search)}`
+        : '/channels')

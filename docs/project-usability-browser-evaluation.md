@@ -12,7 +12,7 @@ phone strip without a provider credential. CI runs it after the project-
 usability lifecycle in the same fixed server session; provider sync and webhook
 delivery stay covered at the API and worker boundary.
 
-Authentication uses the existing navigation seed: `/api/v1/identity/auth/dev-login` on a
+Authentication uses the existing navigation seed: `/api/auth/dev-login` on a
 database with an owner, with bootstrap as the fallback for a fresh database.
 The seed reuses an entitled project, creates board A through the project's
 Configure → New board doorway, creates board B through the public board route,
@@ -23,7 +23,7 @@ out. The test verifies persisted placement through the board read after the
 Column control is saved, which keeps the durable check tied to the same API the
 person uses.
 
-The board's Column choice is a draft until Save changes, and the card's
+The ticket's Column choice saves when it is picked, and the card's
 labelled drag handle is the touch affordance while the card body remains a
 scrollable surface. Task labels and custom fields remain project-scoped across
 boards pending the product approval that changes that contract; this

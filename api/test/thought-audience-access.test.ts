@@ -4,7 +4,7 @@ import test from 'node:test'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { checkThoughtAudienceAccess } from '../src/sections/agents/services/thought-audience-access.js'
+import { checkThoughtAudienceAccess } from '../src/services/thought-audience-access.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const memberId = '00000000-0000-4000-8000-000000000002'
@@ -17,36 +17,96 @@ const memberTeamId = '00000000-0000-4000-8000-000000000008'
 const foreignTeamId = '00000000-0000-4000-8000-000000000009'
 const memberProjectId = '00000000-0000-4000-8000-00000000000a'
 const foreignProjectId = '00000000-0000-4000-8000-00000000000b'
+const siblingTeamProjectId = '00000000-0000-4000-8000-00000000000c'
+const siblingTeamChannelId = '00000000-0000-4000-8000-00000000000d'
+const clientsChannelId = '00000000-0000-4000-8000-00000000000e'
+const legacyClientsChannelId = '00000000-0000-4000-8000-00000000000f'
+const siblingPrivateChannelId = '00000000-0000-4000-8000-000000000010'
 
+// Every audience below is in the member's selected team except the foreign
+// ones, which belong to a sibling team of the same organisation.
 const actorCtx = (actorId: string, roles: string[] = []): AuthorizedActionContext =>
   ({
     actor: { actorType: 'user', actorId, roles },
-    tenant: { organizationId },
+    tenant: { organizationId, teamId: memberTeamId },
   }) as unknown as AuthorizedActionContext
 
-const channels = [
-  { id: memberChannelId, organizationId, visibility: 'private', members: [memberId] },
-  { id: privateChannelId, organizationId, visibility: 'private', members: [strangerId] },
-  { id: publicChannelId, organizationId, visibility: 'public', members: [] },
+const projects = [
+  { id: memberProjectId, organizationId, teamId: memberTeamId, members: [memberId], teams: [] as string[] },
+  { id: foreignProjectId, organizationId, teamId: memberTeamId, members: [] as string[], teams: [] as string[] },
+  { id: siblingTeamProjectId, organizationId, teamId: foreignTeamId, members: [memberId], teams: [] as string[] },
 ]
-const teamMembers = [{ teamId: memberTeamId, userId: memberId }]
-const projectMembers = [{ projectId: memberProjectId, userId: memberId }]
+const ordinaryChannels = [
+  { id: memberChannelId, projectId: memberProjectId, visibility: 'private', members: [memberId] },
+  { id: privateChannelId, projectId: memberProjectId, visibility: 'private', members: [strangerId] },
+  { id: publicChannelId, projectId: memberProjectId, visibility: 'public', members: [] },
+  { id: siblingTeamChannelId, projectId: siblingTeamProjectId, visibility: 'public', members: [memberId] },
+  { id: siblingPrivateChannelId, projectId: siblingTeamProjectId, visibility: 'private', members: [memberId] },
+].map((channel) => ({ ...channel, organizationId, teamId: null, systemChannelType: null }))
+const channels = [
+  ...ordinaryChannels,
+  // Public and joined deliberately: neither visibility nor stale membership
+  // may admit a Clients-owned room to the ordinary memory-capture path.
+  ...[null, memberProjectId].map((projectId, index) => ({
+    id: index === 0 ? clientsChannelId : legacyClientsChannelId,
+    organizationId, teamId: memberTeamId, projectId,
+    systemChannelType: 'client_channel', visibility: 'public', members: [memberId],
+  })),
+]
+const teamMembers = [{ teamId: memberTeamId, userId: memberId }, { teamId: foreignTeamId, userId: memberId }]
+
+type ProjectFixture = typeof projects[number]
+type ChannelFixture = typeof channels[number]
+const conjunctions = <T>(value: T | T[]): T[] => Array.isArray(value) ? value : [value]
+
+const matchesProject = (project: ProjectFixture, where: Prisma.ProjectWhereInput): boolean =>
+  Object.entries(where).every(([key, value]) => {
+    switch (key) {
+      case 'AND': return conjunctions(value as Prisma.ProjectWhereInput).every((part) => matchesProject(project, part))
+      case 'OR': return (value as Prisma.ProjectWhereInput[]).some((part) => matchesProject(project, part))
+      case 'id': return project.id === value
+      case 'organizationId': return project.organizationId === value
+      case 'teamId': return project.teamId === value
+      case 'deletedAt': return value === null
+      case 'members': return project.members.includes((value as { some: { userId: string } }).some.userId)
+      case 'teams': return project.teams.includes((value as { some: { id: string } }).some.id)
+      default: throw new Error(`Unmodelled project predicate: ${key}`)
+    }
+  })
+
+const matchesChannel = (channel: ChannelFixture, where: Prisma.ChannelWhereInput): boolean =>
+  Object.entries(where).every(([key, value]) => {
+    switch (key) {
+      case 'AND': return conjunctions(value as Prisma.ChannelWhereInput).every((part) => matchesChannel(channel, part))
+      case 'OR': return (value as Prisma.ChannelWhereInput[]).some((part) => matchesChannel(channel, part))
+      case 'id': return channel.id === value
+      case 'organizationId': return channel.organizationId === value
+      case 'projectId': return channel.projectId === value
+      case 'teamId': return channel.teamId === value
+      case 'visibility': return channel.visibility === value
+      case 'members': return channel.members.includes((value as { some: { userId: string } }).some.userId)
+      case 'systemChannelType': {
+        if (value === null || typeof value === 'string') return channel.systemChannelType === value
+        assert.deepEqual(Object.keys(value as object), ['not'])
+        // Prisma's nullable scalar NOT excludes SQL NULL; the explicit null
+        // alternative in the ordinary-room predicate admits those rooms.
+        return channel.systemChannelType !== null
+          && channel.systemChannelType !== (value as { not: string }).not
+      }
+      case 'project': {
+        const relation = value as { is: Prisma.ProjectWhereInput }
+        assert.deepEqual(Object.keys(relation), ['is'])
+        const project = projects.find((entry) => entry.id === channel.projectId)
+        return project !== undefined && matchesProject(project, relation.is)
+      }
+      default: throw new Error(`Unmodelled channel predicate: ${key}`)
+    }
+  })
 
 const prisma = {
   channel: {
-    count: async ({ where }: { where: Prisma.ChannelWhereInput }) => {
-      const channel = channels.find((entry) => entry.id === where.id)
-      if (!channel || channel.organizationId !== where.organizationId) return 0
-      const alternatives = (where.OR ?? []) as Array<Record<string, unknown>>
-      const ok = alternatives.some((alternative) => {
-        if ('visibility' in alternative) return channel.visibility === 'public'
-        const wanted = (
-          alternative.members as { some?: { userId?: string } } | undefined
-        )?.some?.userId
-        return wanted !== undefined && channel.members.includes(wanted)
-      })
-      return ok ? 1 : 0
-    },
+    count: async ({ where }: { where: Prisma.ChannelWhereInput }) =>
+      channels.filter((channel) => matchesChannel(channel, where)).length,
   },
   teamMember: {
     count: async ({ where }: { where: Prisma.TeamMemberWhereInput }) =>
@@ -54,11 +114,9 @@ const prisma = {
         (entry) => entry.teamId === where.teamId && entry.userId === where.userId,
       ).length,
   },
-  projectMember: {
-    count: async ({ where }: { where: Prisma.ProjectMemberWhereInput }) =>
-      projectMembers.filter(
-        (entry) => entry.projectId === where.projectId && entry.userId === where.userId,
-      ).length,
+  project: {
+    count: async ({ where }: { where: Prisma.ProjectWhereInput }) =>
+      projects.filter((project) => matchesProject(project, where)).length,
   },
 } as unknown as PrismaClient
 
@@ -82,14 +140,22 @@ test('a public channel is a legitimate memory audience for any member', async ()
   assert.equal(await check(memberId, 'channel', publicChannelId), null)
 })
 
-test('team memories require team membership', async () => {
+test('team memories are the selected team’s alone, for a member of both', async () => {
   assert.equal(await check(memberId, 'team', memberTeamId), null)
   assert.equal(await check(memberId, 'team', foreignTeamId), 'AUDIENCE_FORBIDDEN')
 })
 
-test('project memories require project membership', async () => {
+test('project memories require project membership inside the selected team', async () => {
   assert.equal(await check(memberId, 'project', memberProjectId), null)
   assert.equal(await check(memberId, 'project', foreignProjectId), 'AUDIENCE_FORBIDDEN')
+  assert.equal(await check(memberId, 'project', siblingTeamProjectId), 'AUDIENCE_FORBIDDEN')
+})
+
+test('another team’s channel is no memory audience, though public and joined', async () => {
+  assert.equal(await check(memberId, 'channel', siblingTeamChannelId), 'AUDIENCE_FORBIDDEN')
+  assert.equal(await check(memberId, 'channel', siblingPrivateChannelId), 'AUDIENCE_FORBIDDEN')
+  assert.equal(await check(ownerId, 'channel', siblingPrivateChannelId, ['owner']), 'AUDIENCE_FORBIDDEN')
+  assert.equal(await check(ownerId, 'channel', siblingTeamChannelId, ['owner']), 'AUDIENCE_FORBIDDEN')
 })
 
 test('a private memory can only be filed against the actor themselves', async () => {
@@ -105,7 +171,16 @@ test('an organization memory must name the actor own organization', async () => 
   )
 })
 
-test('an owner is not blocked from any audience in their organization', async () => {
+test('an owner reaches ordinary audiences of the selected team, and none of a sibling team', async () => {
   assert.equal(await check(ownerId, 'channel', privateChannelId, ['owner']), null)
   assert.equal(await check(ownerId, 'project', foreignProjectId, ['owner']), null)
+  assert.equal(await check(ownerId, 'project', siblingTeamProjectId, ['owner']), 'AUDIENCE_FORBIDDEN')
+  assert.equal(await check(ownerId, 'team', foreignTeamId, ['owner']), 'AUDIENCE_FORBIDDEN')
+})
+
+test('Clients-owned rooms are not arbitrary channel-memory audiences, even for an owner', async () => {
+  for (const channelId of [clientsChannelId, legacyClientsChannelId]) {
+    assert.equal(await check(memberId, 'channel', channelId), 'AUDIENCE_FORBIDDEN')
+    assert.equal(await check(ownerId, 'channel', channelId, ['owner']), 'AUDIENCE_FORBIDDEN')
+  }
 })

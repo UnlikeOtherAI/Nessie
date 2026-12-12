@@ -7,18 +7,18 @@ import type { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 
 import { issueSessionToken } from '../src/auth/session.js'
-import { registerAuthLogoutRoute } from '../src/sections/identity/routes/auth-logout.js'
+import { registerAuthLogoutRoute } from '../src/routes/auth-logout.js'
 import {
   hasActiveUserSession,
   revokeUserSession,
-} from '../src/sections/identity/services/refresh-session-management.js'
+} from '../src/services/refresh-session-management.js'
 
 const AUTH_SECRET = 'logout-test-secret'
 const USER_ID = randomUUID()
 const SESSION_A = randomUUID()
 const SESSION_B = randomUUID()
 
-const bearerFor = (sessionId: string, ttlSeconds = 3600): string => issueSessionToken({
+const bearerFor = async (sessionId: string, ttlSeconds = 3600): Promise<string> => (await issueSessionToken({
   org: randomUUID(),
   proj: randomUUID(),
   providerId: 'uoa',
@@ -27,7 +27,7 @@ const bearerFor = (sessionId: string, ttlSeconds = 3600): string => issueSession
   sub: USER_ID,
   team: randomUUID(),
   tv: 1,
-}, AUTH_SECRET, ttlSeconds, sessionId).token
+}, AUTH_SECRET, ttlSeconds, sessionId)).token
 
 const buildLogoutApp = async (operations: {
   clearPresence: (prisma: unknown, userId: string) => Promise<void>
@@ -36,8 +36,7 @@ const buildLogoutApp = async (operations: {
 }) => {
   const app = Fastify({ logger: false })
   await app.register(cookie)
-  void app.register(async (scoped) => {
-    registerAuthLogoutRoute(scoped, {
+  registerAuthLogoutRoute(app, {
     authSecret: AUTH_SECRET,
     getAuthorizationToken: (request) => {
       const header = request.headers.authorization
@@ -45,7 +44,6 @@ const buildLogoutApp = async (operations: {
     },
     prisma: {} as PrismaClient,
   }, operations as never)
-  }, { prefix: '/api/v1/identity' })
   await app.ready()
   return app
 }
@@ -70,9 +68,9 @@ test('logout accepts expired signed A and revokes only A', async () => {
 
   const response = await app.inject({
     method: 'DELETE',
-    url: '/api/v1/identity/auth/session',
+    url: '/api/auth/session',
     headers: {
-      authorization: `Bearer ${bearerFor(SESSION_A, -1)}`,
+      authorization: `Bearer ${(await bearerFor(SESSION_A, -1))}`,
       cookie: `nessie_refresh=${SESSION_B}`,
     },
   })
@@ -91,7 +89,7 @@ test('logout accepts expired signed A and revokes only A', async () => {
 test('with no usable bearer, logout revokes the family the presented cookie names', async () => {
   // The failing case FO3-4 named: an SPA that has already discarded its
   // 30-minute access token still holds a 30-day refresh cookie. Logout used to
-  // answer 204 having done nothing at all, so the next POST /api/v1/identity/auth/refresh
+  // answer 204 having done nothing at all, so the next POST /api/auth/refresh
   // minted a fresh session.
   for (const authorization of [undefined, 'Bearer invalid']) {
     const revokedRawTokens: string[] = []
@@ -113,7 +111,7 @@ test('with no usable bearer, logout revokes the family the presented cookie name
 
     const response = await app.inject({
       method: 'DELETE',
-      url: '/api/v1/identity/auth/session',
+      url: '/api/auth/session',
       headers: {
         ...(authorization ? { authorization } : {}),
         cookie: `nessie_refresh=${SESSION_B}`,
@@ -143,7 +141,7 @@ test('logout with neither bearer nor cookie is still an inert 204', async () => 
     },
   })
 
-  const response = await app.inject({ method: 'DELETE', url: '/api/v1/identity/auth/session' })
+  const response = await app.inject({ method: 'DELETE', url: '/api/auth/session' })
   assert.equal(response.statusCode, 204)
   assert.equal(revocations, 0)
   assert.equal(response.headers['set-cookie'], undefined)
@@ -203,4 +201,23 @@ test('revoking A immediately denies A while the newer session B stays active', a
   // The AuthSession row for the targeted sid is revoked in the same transaction,
   // so its access JWT dies immediately rather than at TTL expiry (S9/SB-04).
   assert.deepEqual(revokedAuthSessions, [{ sessionId: SESSION_A, userId: USER_ID }])
+})
+
+test('failed upstream family logout leaves local session and refresh rows untouched', async () => {
+  let localWrites = 0
+  let upstreamAttempts = 0
+  const tx = { $queryRaw: async () => [],
+    refreshToken: { findMany: async () => [{ familyId: 'source-family' }], count: async () => 1,
+      updateMany: async () => { localWrites += 1; return { count: 1 } } },
+    uoaSessionCredential: { deleteMany: async () => { localWrites += 1; return { count: 1 } } },
+    authSession: { updateMany: async () => { localWrites += 1; return { count: 1 } } },
+  }
+  const prisma = { $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(tx) } as unknown as PrismaClient
+  await assert.rejects(revokeUserSession(prisma, USER_ID, SESSION_A, async (_locked, familyId) => {
+    assert.equal(familyId, 'source-family')
+    upstreamAttempts += 1
+    throw new Error('temporary upstream outage')
+  }))
+  assert.equal(upstreamAttempts, 1)
+  assert.equal(localWrites, 0)
 })

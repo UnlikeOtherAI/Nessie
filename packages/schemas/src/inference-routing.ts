@@ -22,15 +22,15 @@ import {
   type ProviderInvocationResult,
   type ProviderStreamEvent,
   type ToolCallIntent,
-} from './inference-core.js'
+} from '@nessie/executor-protocol/inference-core'
 import {
   InferenceCredentialBindingIdSchema,
   InferenceModelIdSchema,
   InferenceProviderIdSchema,
   InferenceRoutingProfileIdSchema,
   OrganizationIdSchema,
-} from './ids.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+} from '@nessie/executor-protocol/ids'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 export const StageExecutionStatusSchema = z.enum([
   'started',

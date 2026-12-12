@@ -1,3 +1,7 @@
+import type { TicketAuthorizerPeople } from './ticket-authorizer-people.js'
+import type { PreparedBoardResearchSponsor } from '@nessie/team-admin'
+import type { PrivateTicketOwnerGrant } from '@nessie/runtime'
+import type { ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import type {
   TicketChangedStoredConfig,
@@ -23,6 +27,11 @@ import type {
  * back, and the dispatcher records a failed, retryable delivery.
  */
 export type TicketWorkTrigger = {
+  boardResearchSponsor?: PreparedBoardResearchSponsor
+  ownerOrigin?: ScheduledTriggerLaunchOrigin
+  ownerPeople?: TicketAuthorizerPeople
+  ownerGrant?: PrivateTicketOwnerGrant
+  ownerPreparationError?: unknown
   id: string
   agentId: string
   organizationId: string
@@ -46,7 +55,7 @@ export type TicketWorkEvent = {
    * own coding sessions ending a turn, interrupted, failed or closed
    * (`session`, T5).
    */
-  kind?: 'thread_message' | 'reminder' | 'quiet' | 'document' | 'session'
+  kind?: 'thread_message' | 'reminder' | 'document' | 'session' | 'workflow'
   /**
    * A document change as its dispatcher already told it: metadata only, the
    * document named by title only where every reader of the channel may read
@@ -60,7 +69,7 @@ export type TicketWorkEvent = {
    * event and its thread row, so a wait of the agent's own that reads that turn
    * while the wake still pends withdraws it.
    */
-  session?: { sessionId: string; turn: number }
+  session?: { questionId?: string; sessionId: string; turn: number }
   /** The event's `TaskEvent.by`: who a resume or an end it causes names. */
   by?: string | null
 }
@@ -70,7 +79,7 @@ export type TicketWorkStartInput = {
   task: { id: string; projectId: string }
   event: TicketWorkEvent
   /** The person whose own move or create started the work. */
-  startedByUserId: string
+  startedByUserId: string | null
   deliveryId: string
 }
 
@@ -98,6 +107,7 @@ export type TicketWorkWakeInput = {
    */
   resumes: boolean
   deliveryId: string
+  deliveryTriggerId?: string
 }
 
 export type TicketWorkSeamOutcome =
@@ -105,6 +115,7 @@ export type TicketWorkSeamOutcome =
   | { outcome: 'refused'; reason: TicketTriggerSkipReason }
 
 export type TicketWorkSeam = {
+  prepare?: (input: { trigger: TicketWorkTrigger; workId?: string }) => Promise<TicketWorkTrigger>
   startTicketWork: (
     tx: Prisma.TransactionClient,
     input: TicketWorkStartInput,

@@ -15,6 +15,8 @@ export type ConversationRoutingFacts = {
   hasStartTool: boolean
   /** True when `agent_conversations_list` survived toolset assembly. */
   hasListTool: boolean
+  hasSendTool?: boolean
+  hasCommunicationsTool?: boolean
   /** True when `conversation_reference` survived toolset assembly. */
   hasReferenceTool: boolean
 }
@@ -22,30 +24,15 @@ export type ConversationRoutingFacts = {
 export const buildConversationRoutingBlock = (
   facts: ConversationRoutingFacts,
 ): string | null => {
-  const lines: string[] = []
-  if (facts.hasStartTool) {
-    lines.push(
-      'Conversations with other agents:',
-      '- When a job should go away and happen on its own — a piece of research, a'
-      + ' report, a long task — or when a topic deserves its own thread with an agent,'
-      + ' call agent_conversation_start instead of relaying the work yourself. It is a'
-      + ' fresh chat with that agent, running while this one carries on.',
-      '- Starting one puts a live card in this chat: it shows whether the conversation'
-      + ' is running, what it is doing now, and opens it when pressed. Say what you'
-      + ' asked for and point at the card; never narrate a status you were not told.',
-    )
-  }
-  if (facts.hasListTool) {
-    lines.push(
-      '- agent_conversations_list answers "what is X working on?" — the conversations'
-      + ' with that agent this person can see, and their thread ids.',
-    )
-  }
-  if (facts.hasReferenceTool && facts.hasListTool) {
-    lines.push(
-      '- conversation_reference shows any one of them here as the same live card, for'
-      + ' when someone asks about work that is already under way elsewhere.',
-    )
-  }
-  return lines.length > 0 ? lines.join('\n') : null
+  return [
+    facts.hasStartTool ? 'agent_conversation_start opens a fresh chat for independent work. '
+      + 'Its live card opens the work. Never invent status.' : '',
+    facts.hasListTool ? 'agent_conversations_list finds prior work (omit agent for yours). '
+      + 'Read message_history by returned threadId before repeating work or claiming completion.' : '',
+    facts.hasSendTool ? 'agent_conversation_send updates an existing chat, including your own. Only requestReply wakes it. '
+      + 'Check its messages for results.' : '',
+    facts.hasCommunicationsTool ? 'agent_communications_list/agent_communication_read show requester-visible exchanges. '
+      + 'Seeing an agent grants no access to its private conversations.' : '',
+    facts.hasReferenceTool && facts.hasListTool ? 'conversation_reference posts the existing live card here.' : '',
+  ].filter(Boolean).join('\n') || null
 }

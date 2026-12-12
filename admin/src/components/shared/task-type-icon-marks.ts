@@ -9,7 +9,7 @@ import type { IconName } from '../primitives/icons'
  * place a meaning becomes a drawing. It is exhaustive by type, so a new mark
  * fails to compile rather than drawing nothing.
  */
-export const TASK_TYPE_ICON_MARKS: Record<TaskTypeIcon, IconName> = {
+export const TASK_TYPE_ICON_MARKS = {
   bug: 'debug',
   feature: 'sparkles',
   epic: 'zap',
@@ -22,4 +22,4 @@ export const TASK_TYPE_ICON_MARKS: Record<TaskTypeIcon, IconName> = {
   research: 'flaskConical',
   design: 'penTool',
   release: 'rocket',
-}
+} as const satisfies Record<TaskTypeIcon, IconName>

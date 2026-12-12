@@ -1,3 +1,4 @@
+import { agentMessageDisplayText } from '../../../i18n/agent-failure-notice'
 import type { AgentMessage } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Card } from '../../shared/Card'
@@ -33,7 +34,10 @@ export const AgentMessagePreview = ({ messages }: AgentMessagePreviewProps) => {
             <span>{new Date(message.timestamp).toLocaleString(i18n.resolvedLanguage ?? i18n.language)}</span>
           </div>
           <div className="mt-3 text-sm leading-6 text-[color:var(--tx2)]">
-            {compactPreview(message.contentPreview)}
+            {compactPreview(agentMessageDisplayText({
+              content: message.contentPreview, role: message.notice ? 'assistant' : message.role,
+              ...(message.notice ? { metadata: { agentPresentationNotice: message.notice } } : {}),
+            }))}
           </div>
         </Card>
       ))

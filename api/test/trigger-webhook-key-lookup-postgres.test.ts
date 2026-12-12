@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 
 /**
- * How `POST /api/v1/workflows/triggers/webhook` finds the trigger a bearer key belongs to
+ * How `POST /api/triggers/webhook` finds the trigger a bearer key belongs to
  * (2026-09-05 review, FO3-7).
  *
  * It used to load EVERY webhook trigger in the deployment — no tenant filter —
@@ -20,7 +20,7 @@ import Fastify from 'fastify'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-const { registerTriggerIntakeRoutes } = await import('../src/sections/workflows/routes/trigger-intake.js')
+const { registerTriggerIntakeRoutes } = await import('../src/routes/trigger-intake.js')
 
 const seedWebhookTrigger = async (
   prisma: PrismaClient,
@@ -53,19 +53,17 @@ const seedWebhookTrigger = async (
 
 const buildIntakeApp = async (prisma: PrismaClient) => {
   const app = Fastify({ logger: false })
-  await app.register(async (scoped) => {
-    registerTriggerIntakeRoutes(scoped, {
-      prisma,
-      requireActorContext: () => null,
-      requireOwner: () => false,
-      readWebhookApiKey: (request) => {
-        const header = request.headers.authorization
-        return typeof header === 'string' ? header.replace(/^Bearer /, '') : undefined
-      },
-      isJsonContentType: () => true,
-      readFirstHeader: () => undefined,
-    } as never)
-  }, { prefix: '/api/v1/workflows' })
+  registerTriggerIntakeRoutes(app, {
+    prisma,
+    requireActorContext: () => null,
+    requireOrgAdmin: () => false,
+    readWebhookApiKey: (request) => {
+      const header = request.headers.authorization
+      return typeof header === 'string' ? header.replace(/^Bearer /, '') : undefined
+    },
+    isJsonContentType: () => true,
+    readFirstHeader: () => undefined,
+  } as never)
   await app.ready()
   return app
 }
@@ -75,7 +73,7 @@ const fire = (
   apiKey: string,
 ) => app.inject({
   method: 'POST',
-  url: '/api/v1/workflows/triggers/webhook',
+  url: '/api/triggers/webhook',
   headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
   payload: JSON.stringify({ event: 'ping' }),
 })

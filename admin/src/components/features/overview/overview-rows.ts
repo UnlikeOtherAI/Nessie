@@ -1,10 +1,6 @@
 import type { AdminOverviewItem, AdminOverviewUncheckable } from '@nessie/schemas'
-import type {
-  BillingCreditsManagerV1,
-  BillingCreditsV1,
-} from '@unlikeotherai/billing-statement-protocol'
+import type { BillingOrganisationOverviewV1 } from '@unlikeotherai/billing-statement-protocol'
 
-import { teamScopedPath } from '../../../lib/admin-scope'
 
 export type OverviewTone = 'attention' | 'stopped'
 
@@ -36,7 +32,8 @@ export const overviewRow = (item: AdminOverviewItem, teamName: TeamNames): Overv
         detail: item.awaitingApproval > 0
           ? copy('overview.invitations.approvalWaiting', { count: item.awaitingApproval })
           : copy('overview.invitations.manage'),
-        href: '/admin/people?scope=organisation&tab=pending',
+        // The organisation's invitations: Pending, on People, for whoever administers it.
+        href: '/admin/people?tab=pending',
         id: 'invitations',
         title: copy(item.capped ? 'overview.invitations.capped' : 'overview.invitations.title', {
           count: item.count,
@@ -66,7 +63,7 @@ export const overviewRow = (item: AdminOverviewItem, teamName: TeamNames): Overv
     case 'accounts_need_attention':
       return {
         detail: copy('overview.accounts.detail', { count: item.count }),
-        href: item.teamId ? teamScopedPath('/admin/connections', item.teamId) : '/admin/connections',
+        href: '/admin/connections',
         id: `accounts:${item.teamId ?? 'organisation'}`,
         title: copy(item.teamId ? 'overview.accounts.teamTitle' : 'overview.accounts.companyTitle', {
           count: item.count,
@@ -78,8 +75,8 @@ export const overviewRow = (item: AdminOverviewItem, teamName: TeamNames): Overv
       return {
         detail: copy('overview.automaticAccess.detail'),
         href: item.ruleId
-          ? `/admin/people?scope=organisation&tab=automatic&automaticMembershipRule=${encodeURIComponent(item.ruleId)}`
-          : '/admin/people?scope=organisation&tab=automatic',
+          ? `/admin/people?tab=automatic&automaticMembershipRule=${encodeURIComponent(item.ruleId)}`
+          : '/admin/people?tab=automatic',
         id: 'automatic-access',
         title: copy('overview.automaticAccess.title', { count: item.count }),
         tone: 'stopped',
@@ -97,7 +94,7 @@ export const overviewRow = (item: AdminOverviewItem, teamName: TeamNames): Overv
     case 'models_disabled_in_use':
       return {
         detail: copy('overview.models.detail'),
-        href: item.teamId ? teamScopedPath('/admin/models', item.teamId) : '/admin/models',
+        href: '/admin/models',
         id: `models:${item.teamId ?? 'organisation'}`,
         title: copy(item.teamId ? 'overview.models.teamTitle' : 'overview.models.title', {
           agentCount: item.agents,
@@ -121,31 +118,18 @@ export const uncheckedCopy = (unavailable: readonly AdminOverviewUncheckable[]):
   return copy(key)
 }
 
-const isManagerProjection = (credits: BillingCreditsV1): credits is BillingCreditsManagerV1 =>
-  credits.viewer.role === 'billing_manager'
-
-/** Billing state is mapped to localized UI copy; service prose stays out of the UI. */
-export const creditsRow = (credits: BillingCreditsV1 | undefined): OverviewRow | null => {
-  if (!credits || !isManagerProjection(credits)) return null
-  const balance = credits.credit_balance
-  if (balance.state === 'zero' || balance.state === 'debt') {
-    return {
-      detail: copy(balance.state === 'zero' ? 'overview.credits.zeroDetail' : 'overview.credits.debtDetail'),
-      href: '/admin/billing',
-      id: 'credits',
-      title: copy(balance.state === 'zero' ? 'overview.credits.zero' : 'overview.credits.debt'),
-      tone: 'stopped',
-    }
+/** Only UOA's current organisation attention creates a financial recovery doorway. */
+export const creditsRow = (
+  section: BillingOrganisationOverviewV1['sections']['attention'],
+): OverviewRow | null => {
+  if (section?.state !== 'confirmed') return null
+  if (section.data.some((item) => item.kind === 'credits_exhausted')) return {
+    detail: copy('overview.credits.zeroDetail'), href: '/admin/billing', id: 'credits',
+    title: copy('overview.credits.zero'), tone: 'stopped',
   }
-  const topUp = credits.automatic_top_up
-  if (topUp.state === 'requires_action' || topUp.state === 'needs_review') {
-    return {
-      detail: copy('overview.credits.topUpDetail'),
-      href: '/admin/billing',
-      id: 'credits',
-      title: copy('overview.credits.topUp'),
-      tone: 'attention',
-    }
+  if (section.data.some((item) => ['payment_action_required', 'card_expired', 'auto_top_up_paused'].includes(item.kind))) {
+    return { detail: copy('overview.credits.topUpDetail'), href: '/admin/billing', id: 'credits',
+      title: copy('overview.credits.topUp'), tone: 'attention' }
   }
   return null
 }

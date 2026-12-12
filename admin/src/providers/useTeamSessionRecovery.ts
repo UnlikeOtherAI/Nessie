@@ -14,9 +14,11 @@ import {
   type SwitchUoaTeamInput,
 } from '@nessie/client-core'
 import { importedSessionScopeMessage } from '../lib/imported-session-policy'
+import { isNativeShell } from '../lib/tenant-navigation'
 import type { AmbientRefreshGateHost } from './ambient-refresh-gate-host'
 
 type UseTeamSessionRecoveryInput = {
+  accountSlotRef: { current: string | null }
   ambientRefreshGate: AmbientRefreshGateHost
   authApi: ReturnType<typeof createAuthSessionApi>
   // The bearer that a pasted debug dump installed, if the live one is it. A
@@ -35,6 +37,7 @@ type UseTeamSessionRecoveryInput = {
  * closures — nothing here holds session state of its own.
  */
 export const useTeamSessionRecovery = ({
+  accountSlotRef,
   ambientRefreshGate,
   authApi,
   importedSessionTokenRef,
@@ -43,10 +46,12 @@ export const useTeamSessionRecovery = ({
   tokenRef,
 }: UseTeamSessionRecoveryInput) => {
   const recoveryExchange = useCallback(async (
-    input: ExternalLoginInput,
+    // A browser code, or `teamSession`: UOA issues the target from this session's own sign-in.
+    input: ExternalLoginInput | { teamSession: true; activeTeamHandoff?: true },
     expectedTeam: ExpectedTeamTarget,
+    sourceUserId: string,
   ): Promise<SessionPayload> => {
-    if (input.providerId !== 'uoa') {
+    if (!('teamSession' in input) && input.providerId !== 'uoa') {
       throw new Error(i18n.t('teamRecovery.uoaOnly', { ns: 'auth' }))
     }
     // The bearer AND the source session are captured lexically inside the
@@ -60,6 +65,7 @@ export const useTeamSessionRecovery = ({
     // This binding is per CALL, deliberately. Hoisting it to a ref would let
     // a second concurrent recovery overwrite the source the first one is
     // about to classify against — the exact race this shape avoids.
+    const sourceSlot = accountSlotRef.current
     let capturedSource: ReturnType<typeof captureTeamSessionSource> = null
     const recovered = sessionMutations.runGuarded(
       () => {
@@ -75,15 +81,27 @@ export const useTeamSessionRecovery = ({
         if (!source) {
           throw new Error(i18n.t('teamRecovery.uoaOnly', { ns: 'auth' }))
         }
-        capturedSource = source
-        const recoveryInput: RecoverTeamSessionInput = {
-          code: input.code,
-          codeVerifier: input.codeVerifier,
-          expectedTeam,
-          providerId: 'uoa',
-          redirectUri: input.redirectUri,
-          ...(input.theme === undefined ? {} : { theme: input.theme }),
+        // Compare inside the mutation queue, before exchanging the code or
+        // rotating cookies. Another tab may have selected an account while
+        // this document was at the provider or while this mutation waited.
+        if (!sourceUserId || source.userId !== sourceUserId || accountSlotRef.current !== sourceSlot) {
+          throw new Error(i18n.t('teamRecovery.unverifiedRenewal', { ns: 'auth' }))
         }
+        capturedSource = source
+        const recoveryInput: RecoverTeamSessionInput = 'teamSession' in input
+          ? { expectedTeam, providerId: 'uoa', teamSession: true,
+              ...(input.activeTeamHandoff ? { activeTeamHandoff: input.activeTeamHandoff } : {}) }
+          : {
+              code: input.code,
+              codeVerifier: input.codeVerifier,
+              expectedTeam,
+              providerId: 'uoa',
+              redirectUri: input.redirectUri,
+              ...(input.organizationId ? { organizationId: input.organizationId } : {}),
+              ...(input.theme === undefined ? {} : { theme: input.theme }),
+              ...(input.browserHandoff ? { browserHandoff: input.browserHandoff } : {}),
+              ...(input.activeTeamHandoff ? { activeTeamHandoff: input.activeTeamHandoff } : {}),
+            }
         return authApi.recoverTeamSession(currentToken, recoveryInput)
       },
       (payload) => {
@@ -114,7 +132,7 @@ export const useTeamSessionRecovery = ({
     // refresh; a rejected non-switch or foreign payload never does.
     ambientRefreshGate.reopen()
     return payload
-  }, [ambientRefreshGate, authApi, meRef, sessionMutations, tokenRef])
+  }, [accountSlotRef, ambientRefreshGate, authApi, meRef, sessionMutations, tokenRef])
 
   const assertReScopable = useCallback((): void => {
     if (tokenRef.current && importedSessionTokenRef.current === tokenRef.current) {
@@ -122,15 +140,42 @@ export const useTeamSessionRecovery = ({
     }
   }, [importedSessionTokenRef, tokenRef])
 
-  const switchContext = useCallback(async (input: SwitchContextInput): Promise<void> => {
+  // Bind queued work to the invoking account, while allowing its bearer to
+  // rotate in a predecessor. Read the imported-session marker again at dequeue.
+  const captureSwitchSource = useCallback(() => {
     assertReScopable()
-    await sessionMutations.run(() => authApi.switchContext(tokenRef.current, input))
-  }, [assertReScopable, authApi, sessionMutations, tokenRef])
+    const userId = meRef.current?.user.id
+    const slot = accountSlotRef.current
+    return () => {
+      assertReScopable()
+      if (!userId || meRef.current?.user.id !== userId || accountSlotRef.current !== slot
+        || !tokenRef.current) {
+        throw new Error(i18n.t('teamRecovery.unverifiedRenewal', { ns: 'auth' }))
+      }
+    }
+  }, [accountSlotRef, assertReScopable, meRef, tokenRef])
 
-  const switchUoaTeam = useCallback(async (input: SwitchUoaTeamInput): Promise<void> => {
-    assertReScopable()
-    await sessionMutations.run(() => authApi.switchUoaTeam(tokenRef.current, input))
-  }, [assertReScopable, authApi, sessionMutations, tokenRef])
+  const switchContext = useCallback(async (input: SwitchContextInput): Promise<void> => {
+    const assertSource = captureSwitchSource()
+    await sessionMutations.run(() => {
+      assertSource()
+      return authApi.switchContext(tokenRef.current, input)
+    })
+  }, [captureSwitchSource, authApi, sessionMutations, tokenRef])
+
+  const switchUoaTeam = useCallback(async (
+    input: SwitchUoaTeamInput,
+  ): Promise<SessionPayload> => {
+    const assertSource = captureSwitchSource()
+    // A native shell never follows a team address, so it never asks for one.
+    const { browserHandoff, ...target } = input
+    const request: SwitchUoaTeamInput = browserHandoff && !isNativeShell()
+      ? { ...target, browserHandoff: true } : target
+    return sessionMutations.run(() => {
+      assertSource()
+      return authApi.switchUoaTeam(tokenRef.current, request)
+    })
+  }, [captureSwitchSource, authApi, sessionMutations, tokenRef])
 
   return { recoveryExchange, switchContext, switchUoaTeam }
 }

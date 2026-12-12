@@ -1,0 +1,382 @@
+import { routeParams } from '../lib/request-input.js'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { isAdminActor, MESSAGE_UPLOAD_MAX_BYTES } from '@nessie/schemas'
+import {
+  type AttachmentDownload,
+  attachmentDisposition,
+  fileContentDisposition,
+  attributionFromActorContext,
+  ArchivedAttachmentPageError,
+  FileTooLargeError,
+  type LedgerAttribution,
+  QuotaExceededError,
+  ReferencedAttachmentError,
+  recordStorageTransferUsage,
+} from '@nessie/runtime'
+
+import { createApiResponse, sendApiError } from '../lib/api.js'
+import { readStreamCapped } from '../lib/markdown.js'
+import { toAttachmentRecord } from '../contracts/messaging.js'
+import { selectedTeamIdOf } from '@nessie/db'
+import { canAccessAttachment, canAccessMessageAttachment } from '@nessie/dashboard'
+import { MessageUploadError, storeMessageUpload } from '../services/message-upload.js'
+import type { RouteDeps } from './types.js'
+
+// Chat/avatar uploads keep a 25 MB ceiling even though the global multipart
+// limit is the (much larger) configured max — large files belong in the KB.
+// Shared with the admin composer's pre-flight check via @nessie/schemas.
+const MESSAGE_UPLOAD_BYTES = MESSAGE_UPLOAD_MAX_BYTES
+
+// Attachment bytes are immutable: an id is minted per stored object and its
+// content never changes (an "edit" is a fresh upload with a fresh id). So the
+// browser HTTP cache may keep them forever, which is what stops a chat feed
+// re-transferring every image on each render. `private` because the bytes are
+// tenant-scoped and must never land in a shared proxy cache — verified to still
+// be stored by the browser even though these requests carry a bearer token, and
+// `immutable` keeps a manual reload from revalidating them.
+export const ATTACHMENT_CACHE_CONTROL = 'private, max-age=31536000, immutable'
+
+// Strong validator over the only two facts that identify the exact bytes: the
+// attachment id and its stored size. Both are fixed at store time.
+const attachmentETag = (attachment: { id: string; sizeBytes: bigint }): string =>
+  `"${attachment.id}-${attachment.sizeBytes.toString()}"`
+
+// RFC 9110: a client may send a list, and `*` matches any current
+// representation. Weak comparison is the required function for If-None-Match.
+const matchesETag = (header: string | undefined, etag: string): boolean => {
+  if (!header) return false
+  return header
+    .split(',')
+    .map((value) => value.trim().replace(/^W\//, ''))
+    .some((value) => value === '*' || value === etag)
+}
+
+// Who is downloading and where from, so the shared helper can write the
+// transfer-usage event itself — and skip it on a 304, where no bytes move.
+export type AttachmentTransferUsage = {
+  prisma: RouteDeps['prisma']
+  attribution: LedgerAttribution
+  startedAt: number
+  // Route identifier recorded on the usage event (e.g. `api.attachments`).
+  source: string
+}
+
+// Answer one attachment download. Shared by every download route so the
+// disposition/length/caching/accounting behaviour stays identical, and so the
+// choice between proxying the bytes and redirecting to a signed URL is made in
+// exactly one place. Returns a 304 without transferring (or metering) when the
+// client already holds these exact bytes; on that path a signed URL may have
+// been computed upstream and is simply dropped, which costs nothing — signing
+// is a local HMAC with no round trip — and hands the client nothing.
+export const sendAttachmentDownload = (
+  request: FastifyRequest,
+  reply: FastifyReply,
+  download: AttachmentDownload,
+  usage: AttachmentTransferUsage,
+): FastifyReply => {
+  const { attachment } = download
+  const etag = attachmentETag(attachment)
+  reply.header('etag', etag)
+  reply.header('last-modified', attachment.createdAt.toUTCString())
+  if (matchesETag(request.headers['if-none-match'], etag)) {
+    if (download.kind === 'stream') {
+      download.stream.destroy()
+    }
+    reply.header('cache-control', ATTACHMENT_CACHE_CONTROL)
+    return reply.code(304).send()
+  }
+  // Metered on both arms and for the same bytes: a redirected transfer is still
+  // this tenant's egress, and dropping it would make the ledger read as though
+  // large files were free. `delivery` records which route carried them.
+  void recordStorageTransferUsage(usage.prisma, {
+    attribution: usage.attribution,
+    bytes: Number(attachment.sizeBytes),
+    latencyMs: Date.now() - usage.startedAt,
+    metadata: {
+      attachmentId: attachment.id,
+      delivery: download.kind === 'redirect' ? 'signed-url' : 'proxy',
+      source: usage.source,
+    },
+    operation: 'download',
+  }).catch(() => undefined)
+  if (download.kind === 'redirect') {
+    // The 302 carries a bearer capability in its query string, so it is not
+    // content and must not be treated as any: `no-store` keeps it out of every
+    // cache (the immutable year above would otherwise outlive the signature by
+    // a factor of half a million), and `no-referrer` keeps the URL out of the
+    // Referer header of anything the fetched document goes on to load.
+    reply.header('cache-control', 'private, no-store')
+    reply.header('referrer-policy', 'no-referrer')
+    return reply.redirect(download.url, 302)
+  }
+  reply.header('cache-control', ATTACHMENT_CACHE_CONTROL)
+  reply.header('content-type', attachment.mime)
+  reply.header('content-length', attachment.sizeBytes.toString())
+  // Never let the browser sniff a download into active content.
+  reply.header('x-content-type-options', 'nosniff')
+  // Defence in depth for anything served inline (today: PDFs). A sandboxed,
+  // origin-less document cannot run scripts, load subresources or reach the
+  // admin origin even if a file's declared type is wrong or a viewer is
+  // exploitable — the bytes here are user-uploaded.
+  reply.header('content-security-policy', "default-src 'none'; sandbox")
+  reply.header(
+    'content-disposition',
+    fileContentDisposition(attachmentDisposition(attachment.mime), attachment.filename),
+  )
+  return reply.send(download.stream)
+}
+
+// A row this service does not model still points at the attachment; deleting
+// the bytes would orphan it, so the caller gets a 409 instead.
+const isForeignKeyViolation = (error: unknown): boolean =>
+  typeof error === 'object'
+  && error !== null
+  && (error as { code?: unknown }).code === 'P2003'
+
+// Map FileService errors to HTTP. Returns true when it handled the error.
+export const sendFileServiceError = (reply: FastifyReply, error: unknown): boolean => {
+  if (error instanceof ArchivedAttachmentPageError) {
+    sendApiError(reply, 409, 'KNOWLEDGE_MUTATION_CONFLICT', error.message)
+    return true
+  }
+  if (error instanceof ReferencedAttachmentError) {
+    sendApiError(reply, 409, 'ATTACHMENT_IN_USE', error.message)
+    return true
+  }
+  if (error instanceof QuotaExceededError) {
+    sendApiError(reply, 507, 'STORAGE_QUOTA_EXCEEDED', error.message)
+    return true
+  }
+  if (error instanceof FileTooLargeError) {
+    sendApiError(reply, 413, 'FILE_TOO_LARGE', error.message)
+    return true
+  }
+  return false
+}
+
+export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  const { prisma, requireActorContext, fileService } = deps
+
+  app.post('/api/v1/knowledge/uploads', async (request, reply) => {
+    const startedAt = Date.now()
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) {
+      return reply
+    }
+
+    const file = await request.file({ limits: { fileSize: MESSAGE_UPLOAD_BYTES } })
+    if (!file) {
+      sendApiError(reply, 400, 'NO_FILE', 'No file part found in the upload')
+      return reply
+    }
+
+    const mime = file.mimetype || 'application/octet-stream'
+    const filename = file.filename || 'upload.bin'
+    const upload = await readStreamCapped(file.file, MESSAGE_UPLOAD_BYTES)
+    if (!upload || file.file.truncated) {
+      sendApiError(reply, 413, 'FILE_TOO_LARGE', `File exceeds the ${MESSAGE_UPLOAD_BYTES} byte upload limit`)
+      return reply
+    }
+    try {
+      const stored = await storeMessageUpload(deps, actorContext, {
+        bytes: upload, filename, mime, source: 'api.uploads', startedAt,
+      })
+      return reply.code(201).send(createApiResponse(toAttachmentRecord(stored)))
+    } catch (error) {
+      if (error instanceof MessageUploadError) return sendApiError(reply, 422, error.code, error.message)
+      if (sendFileServiceError(reply, error)) {
+        return reply
+      }
+      throw error
+    }
+  })
+
+  app.get('/api/v1/knowledge/messages/:messageId/attachments', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) {
+      return reply
+    }
+
+    const { messageId } = routeParams(request.params, 'messageId')
+    const canAccess = await canAccessMessageAttachment(prisma, {
+      sourceActor: actorContext,
+      messageId,
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+    })
+    if (!canAccess) {
+      sendApiError(reply, 404, 'MESSAGE_NOT_FOUND', 'Message not found')
+      return reply
+    }
+
+    const attachments = await prisma.attachment.findMany({
+      where: { messageId, organizationId: actorContext.tenant.organizationId },
+      orderBy: { createdAt: 'asc' },
+    })
+
+    return createApiResponse(attachments.map(toAttachmentRecord))
+  })
+
+  app.get('/api/attachments/:id', async (request, reply) => {
+    const startedAt = Date.now()
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) {
+      return reply
+    }
+
+    const { id } = routeParams(request.params, 'id')
+    const attachment = await prisma.attachment.findUnique({ where: { id } })
+    if (
+      !attachment ||
+      !(await canAccessAttachment(prisma, attachment, {
+        allowDocumentFileVersions: true,
+        sourceActor: actorContext,
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        userId: actorContext.actor.actorId,
+        isOrganizationAdmin: isAdminActor(actorContext),
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+        uoaTeamRoles: actorContext.actionContext.uoaTeamRoles,
+      }))
+    ) {
+      sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
+      return reply
+    }
+
+    // Only now, past the ACL above, does the FileService decide how the bytes
+    // travel — and only then can a signed URL exist for them.
+    const download = await fileService.openDownload(id, actorContext.tenant.organizationId)
+    if (!download) {
+      sendApiError(reply, 404, 'ATTACHMENT_BYTES_MISSING', 'Attachment bytes not found')
+      return reply
+    }
+
+    return sendAttachmentDownload(request, reply, download, {
+      attribution: attributionFromActorContext(actorContext),
+      prisma,
+      source: 'api.attachments',
+      startedAt,
+    })
+  })
+
+  // Cheap inline preview of an attachment: a small WebP derivative generated at
+  // the FileService chokepoint (images) or by the `attachment.thumbnail` worker
+  // job (PDF first page, oversized/animated images). Same ACL and immutable
+  // caching as the original. 404 when there is no thumbnail so the client
+  // falls back to the original (or a download chip).
+  app.get('/api/attachments/:id/thumbnail', async (request, reply) => {
+    const startedAt = Date.now()
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) {
+      return reply
+    }
+
+    const { id } = routeParams(request.params, 'id')
+    const attachment = await prisma.attachment.findUnique({ where: { id } })
+    if (
+      !attachment ||
+      !(await canAccessAttachment(prisma, attachment, {
+        allowDocumentFileVersions: true,
+        sourceActor: actorContext,
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        userId: actorContext.actor.actorId,
+        isOrganizationAdmin: isAdminActor(actorContext),
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+        uoaTeamRoles: actorContext.actionContext.uoaTeamRoles,
+      }))
+    ) {
+      sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
+      return reply
+    }
+
+    // Always proxied, and deliberately so: a thumbnail is a few tens of KB by
+    // construction, which is three orders of magnitude below the threshold a
+    // signed URL exists for.
+    const opened = await fileService.openThumbnailStream(
+      id,
+      actorContext.tenant.organizationId,
+    )
+    if (!opened) {
+      sendApiError(reply, 404, 'THUMBNAIL_NOT_FOUND', 'Attachment has no thumbnail')
+      return reply
+    }
+
+    return sendAttachmentDownload(request, reply, { kind: 'stream', ...opened }, {
+      attribution: attributionFromActorContext(actorContext),
+      prisma,
+      source: 'api.attachments.thumbnail',
+      startedAt,
+    })
+  })
+
+  // Discard a staged-then-removed composer upload. Deliberately narrow: only
+  // the uploader's own attachment, and only while nothing references it yet.
+  // Anything already attached to a message, KB page, logo, avatar, or feedback
+  // item is not deletable here (its owning surface deletes it). A file on a
+  // ticket is removed through the task's own route, which audits and publishes.
+  // A file sent in a Clients reply is the conversation's from then on.
+  // An executor command's image is the command's, although its uploader is
+  // the person the command ran for: a run's result still references it.
+  app.delete('/api/attachments/:id', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) {
+      return reply
+    }
+
+    const { id } = routeParams(request.params, 'id')
+    const organizationId = actorContext.tenant.organizationId
+    const deletable = await prisma.attachment.findFirst({
+      where: {
+        id,
+        organizationId,
+        uploaderId: actorContext.actor.actorId,
+        messageId: null,
+        knowledgePageId: null,
+        commsMessageId: null,
+        taskId: null,
+        taskCommentId: null,
+        executorCommandId: null,
+        logoForOrganizations: { none: {} },
+        avatarForUsers: { none: {} },
+        avatarForAgents: { none: {} },
+        feedbackItems: { none: {} },
+        // A published signature picture is served to recipients (and may have
+        // a public copy in the store); the template keeps it until it drops it.
+        emailSignatureImages: { none: {} },
+        emailBodyImageRenditions: { none: {} },
+      },
+      select: { id: true },
+    })
+    if (!deletable) {
+      sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
+      return reply
+    }
+
+    try {
+      // The FileService is the chokepoint: it removes the row, the object, and
+      // writes the -bytes StorageUsageEvent in one place.
+      const deleted = await fileService.delete(
+        id,
+        organizationId,
+        attributionFromActorContext(actorContext),
+        undefined,
+        { onlyUnreferenced: true },
+      )
+      if (!deleted) {
+        sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
+        return reply
+      }
+    } catch (error) {
+      if (sendFileServiceError(reply, error)) return reply
+      if (isForeignKeyViolation(error)) {
+        sendApiError(reply, 409, 'ATTACHMENT_IN_USE', 'Attachment is still referenced')
+        return reply
+      }
+      throw error
+    }
+
+    return reply.code(204).send()
+  })
+}

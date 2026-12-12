@@ -1,82 +1,144 @@
+import { useEffect, useRef, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ChannelRecord } from '../../../../lib/api-client'
-import { SectionLabel } from '../../../primitives/SectionLabel'
+import { useHref } from 'react-router-dom'
+import { useAgentDocuments } from '../../../../facades/agents/hooks'
+import { useChannelFiles } from '../../../../facades/channels/files'
+import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { useAuthSession } from '../../../../providers/AuthSessionProvider'
+import { Icon } from '../../../primitives/icons'
+import { useAttachmentViewer } from '../../../shared/AttachmentViewer'
+import { PaginationFooter } from '../../../shared/PaginationFooter'
+import { QueryState } from '../../../shared/QueryState'
+import { agentDocumentsPath, hasDocumentsHome } from './channel-files-doorway'
+import { ChannelFileTile } from './ChannelFileTile'
+import { ChannelFilesSkeleton, FILES_GRID, FILES_PANE } from './ChannelFilesSkeleton'
+
+/** The way to the agent's documents: a link in name and behaviour, opened through the navigation framework. */
+const AgentDocumentsLink = ({ label, to }: { label: string; to: string }) => {
+  const href = useHref(to)
+  const navigate = useOpenRoute()
+  const open = (event: MouseEvent<HTMLAnchorElement>) => {
+    // A modified click is the browser's: a new tab, a new window, a download.
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    void navigate(to)
+  }
+  return (
+    <a
+      className={[
+        'ml-auto inline-flex min-h-11 items-center gap-1 text-sm text-[color:var(--lnk)]',
+        'underline-offset-2 hover:underline',
+      ].join(' ')}
+      data-testid="channel-files-agent-documents"
+      href={href}
+      onClick={open}
+    >
+      {label}
+      <Icon name="chevronRight" size="sm" />
+    </a>
+  )
+}
 
 /**
- * The Files section, shown on every conversation. Attachment upload is the
- * next backend step; until it lands this states that honestly rather than
- * pretending to an empty list.
+ * A conversation's Files tab: every file sent in it, by people and by agents,
+ * newest first, as a grid of tiles that open the shared viewer.
+ *
+ * In a direct conversation with an agent the grid covers all of that
+ * conversation's threads, and the top line says so, because a tile carries no
+ * date or sender to tell it by. Where the conversation is with one agent whose
+ * documents this reader may open, the same line links to them.
  */
 export const ChannelFilesPanel = ({
-  activeChannel,
-  isConversationSurface,
-  isPersonalAssistantConversation,
+  agent,
+  channel,
 }: {
-  activeChannel: ChannelRecord | null
-  isConversationSurface: boolean
-  isPersonalAssistantConversation: boolean
+  /** The one agent this conversation is with, when there is one. */
+  agent: AgentRecord | null
+  channel: ChannelRecord | null
 }) => {
   const { t } = useTranslation('channels')
+  const { t: common } = useTranslation('common')
+  const { token } = useAuthSession()
+  const files = useChannelFiles(channel?.id)
+  const viewer = useAttachmentViewer(token)
+  const keepsDocuments = Boolean(agent && hasDocumentsHome(agent))
+  const documents = useAgentDocuments(keepsDocuments ? agent?.id : undefined)
+  // Another agent's answer, kept on screen while this one's loads, decides nothing here.
+  const documentsPath = agent && !documents.isPlaceholderData ? agentDocumentsPath(agent, documents.data) : null
+  const withAgentAlone = Boolean(agent && channel?.type === 'dm' && !channel.isGroupDm && !channel.dmUserId)
+
+  // A new page starts at its first tile, not where the pager was pressed.
+  const top = useRef<HTMLElement>(null)
+  const shownPage = useRef(files.page)
+  useEffect(() => {
+    if (shownPage.current === files.page) return
+    shownPage.current = files.page
+    top.current?.scrollIntoView({ block: 'start' })
+  }, [files.page])
+
+  const loading = files.query.isPending
+  const empty = !loading && files.items.length === 0 && !files.canNext && !files.canPrevious
+  const paged = files.canNext || files.canPrevious
+
   return (
-  <div className="grid gap-4 p-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-    <section className="admin-card p-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <SectionLabel>{t('files.title')}</SectionLabel>
-          <p className="mt-2 text-sm leading-6 text-[color:var(--tx2)]">
-            {t('files.description', { surface: isConversationSurface ? t('files.conversation') : t('files.channel') })}
-          </p>
+    <section
+      aria-label={t('tabs.files')}
+      className={FILES_PANE}
+      data-testid="channel-files-panel"
+      ref={top}
+    >
+      {/* Held open while the first page or the documents read loads, so nothing
+          drops when the caption or the link arrives. */}
+      {loading || files.items.length > 0 || documentsPath || (keepsDocuments && documents.isPending) ? (
+        <div className="flex min-h-11 flex-wrap items-center gap-x-4">
+          {files.items.length > 0 ? (
+            <p className="py-2 text-sm text-[color:var(--tx2)]" data-testid="channel-files-caption">
+              {withAgentAlone && agent ? t('files.captionWithAgent', { name: agent.name }) : t('files.caption')}
+            </p>
+          ) : null}
+          {documentsPath && agent ? (
+            <AgentDocumentsLink label={t('files.agentDocuments', { name: agent.name })} to={documentsPath} />
+          ) : null}
         </div>
-        <span className="rounded-full border border-[color:var(--sep)] bg-[var(--scrim-weak)] px-3 py-1 text-xs font-semibold text-[color:var(--tx3)]">
-          {t('files.uploadBackendNext')}
-        </span>
-      </div>
+      ) : null}
 
-      <div className="mt-5 rounded-xl border border-dashed border-[color:var(--sep)] bg-[var(--scrim-weak)] p-8 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--overlay-weak)] text-[color:var(--tx2)]">
-          <svg
-            className="h-6 w-6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            viewBox="0 0 24 24"
-          >
-            <path
-              d="M15.172 7 8.586 13.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656L5.757 10.757a6 6 0 108.486 8.486L20.5 13"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
-        <div className="mt-4 text-sm font-semibold text-[var(--tx)]">{t('files.empty')}</div>
-        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[color:var(--tx3)]">
-          {t('files.emptyDescription')}
-        </p>
-      </div>
+      {loading ? <ChannelFilesSkeleton label={common('loading')} /> : (
+        <QueryState
+          emptyLabel={withAgentAlone && agent ? t('files.emptyWithAgent', { name: agent.name }) : t('files.empty')}
+          errorLabel={t('files.loadError')}
+          isEmpty={empty}
+          loadingLabel={common('loading')}
+          query={{ isError: files.query.isError, isLoading: false, refetch: files.query.refetch }}
+        >
+          {() => (
+            <>
+              <ul className={FILES_GRID} data-testid="channel-files-grid">
+                {files.items.map((file) => (
+                  <li className="min-w-0" key={file.id}>
+                    <ChannelFileTile file={file} onOpen={viewer.openAttachment} token={token} />
+                  </li>
+                ))}
+              </ul>
+              {paged ? (
+                <PaginationFooter
+                  canNext={files.canNext}
+                  canPrevious={files.canPrevious}
+                  className="mt-4"
+                  label={files.label}
+                  onPageChange={files.onPageChange}
+                  onPageSizeChange={files.onPageSizeChange}
+                  page={files.page}
+                  pageCount={files.pageCount}
+                  pageSize={files.pageSize}
+                  showPageSize={false}
+                />
+              ) : null}
+            </>
+          )}
+        </QueryState>
+      )}
+      {viewer.attachmentViewer}
     </section>
-
-    <aside className="admin-card p-4">
-      <SectionLabel>{t('files.scope')}</SectionLabel>
-      <div className="mt-4 grid gap-3 text-sm">
-        <div className="rounded-lg border border-[color:var(--sep)] bg-[var(--scrim-weak)] p-3">
-          <div className="text-[color:var(--tx3)]">{t('files.surface')}</div>
-          <div className="mt-1 font-semibold text-[var(--tx)]">
-            {isConversationSurface ? t('files.conversation') : t('files.channel')}
-          </div>
-        </div>
-        <div className="rounded-lg border border-[color:var(--sep)] bg-[var(--scrim-weak)] p-3">
-          <div className="text-[color:var(--tx3)]">{t('files.owner')}</div>
-          <div className="mt-1 font-semibold text-[var(--tx)]">
-            {isPersonalAssistantConversation
-              ? t('files.personalAssistantDm')
-              : activeChannel?.label ?? t('files.currentChannel')}
-          </div>
-        </div>
-        <div className="rounded-lg border border-[color:var(--sep)] bg-[var(--scrim-weak)] p-3 text-[color:var(--tx2)]">
-          {t('files.scopeDescription')}
-        </div>
-      </div>
-    </aside>
-  </div>
   )
 }

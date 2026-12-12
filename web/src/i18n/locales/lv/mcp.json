@@ -1,0 +1,441 @@
+{
+  "whatIs": {
+    "heading": "Kas ir MCP",
+    "body": "Model Context Protocol ir neliela, atvērta konvencija, kā aprakstīt rīkus valodas modelim un tos izsaukt. Serveris deklarē, ko tas var darīt — nosaukto rīku sarakstu, katram ar JSON shēmu tā argumentiem —, un klients atklāj šo sarakstu un izsauc rīkus modeļa vārdā. Tas ir apzināti vienkāršs: vērtība ir tajā, ka viena reiz uzrakstīta integrācija darbojas ar katru modeli un katru produktu, kas to runā."
+  },
+  "bothSides": {
+    "heading": "Nessie atrodas abās pusēs",
+    "intro": "To vērts precīzi pateikt, jo abas puses ir viegli sajaukt, un tās dzīvo apzināti dažādos ceļos.",
+    "items": [
+      "<strong>Izejoši.</strong> Nessie ir MCP <em>klients</em>. Jūs savienojat serverus, ko kāds cits darbina, un rīki, ko tie piedāvā, kļūst par rīkiem, ko jūsu aģenti var izmantot. Pārvaldības virsma ir <code>/api/v1/integrations/mcp/*</code>.",
+      "<strong>Ienākoši.</strong> Nessie ir arī MCP <em>serveris</em>. Aģents, kas darbojas citur — Claude Code vai Codex izstrādātāja datorā —, var piekļūt jūsu dēļiem un dokumentiem. Šis galapunkts ir <code>POST /mcp</code>, apzināti ārpus <code>/api</code>, lai abas pretējās nozīmes nebūtu viens ceļa segments vienu no otra."
+    ]
+  },
+  "connectService": {
+    "title": "Pievienojiet pakalpojumu sadaļā Apps",
+    "steps": [
+      "Atveriet <strong>Apps › Public store</strong> un meklējiet pakalpojumu. Ja uzticams nodrošinātājs ir devis attālu MCP adresi, izvēlieties <strong>Add a custom app</strong>, ielīmējiet HTTPS URL laukā <strong>App address</strong> un atlasiet <strong>Add app</strong>.",
+      "Lietotnes ierakstā izvēlieties <strong>Connect for you</strong>, lai to izmantotu savās sarunās. Ja lietotne piedāvā <strong>Connect for a project or channel</strong>, izvēlieties to, lai iestatītu savienojumu šim projektam vai kanālam.",
+      "Pārskatiet savienojumu un pabeidziet nodrošinātāja pieteikšanos. Ja lietotne pieprasa atslēgu, izvēlieties <strong>Add the key</strong> un ievadiet to laukā <strong>API key or token</strong>. Nessie to glabā šifrētu un vairs neparāda.",
+      "Projekta vai kanāla savienojumam izmantojiet <strong>Agents with access</strong>, lai izvēlētos, kuri aģenti to var izmantot."
+    ]
+  },
+  "reconnectService": {
+    "title": "Labojiet vai atvienojiet pakalpojumu",
+    "items": [
+      "Ja nodrošinātāja logs tika bloķēts, savienojuma dialogā atlasiet <strong>Open sign-in ↗</strong>. Piesakieties ar kontu, kuru paredzējāt pievienot.",
+      "Ja savienojums norāda <strong>Needs reconnecting</strong>, atveriet to lietotnes lapā un atlasiet <strong>Reconnect</strong>. Pabeidziet nodrošinātāja pieteikšanos vai, ja tiek prasīts, ievadiet jaunu atslēgu.",
+      "Lai pārtrauktu turpmāku konta izmantošanu caur lietotni, atveriet savienojumu un izvēlieties <strong>Disconnect</strong>."
+    ]
+  },
+  "outbound": {
+    "heading": "MCP servera savienošana ar Nessie",
+    "objects": {
+      "heading": "Kataloga ieraksti un instances",
+      "intro": "Ir divi objekti, un atšķirība ir svarīga:",
+      "items": [
+        "<strong>Kataloga ieraksts</strong> ir servera definīcija — tā nosaukums, transports, autentifikācijas veids. To raksta vienreiz, un to var koplietot.",
+        "<strong>Instance</strong> ir šis ieraksts, uzstādīts vienā darbības jomā ar akreditācijas datiem, kas tam piekļūst. Jebkurai lietotnei varat pievienot tik daudz instanču, cik nepieciešams — dažādās komandās vai vienā auditorijā."
+      ],
+      "appStore": "Atveriet <strong>Apps</strong>, lai atrastu ierakstu un pārvaldītu savienojumus. Operatori var lasīt pamatierakstus un instances adresēs <code>/api/v1/integrations/mcp/catalog</code> un <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Ja servera vēl nav katalogā, <code>POST /api/v1/integrations/mcp/discover</code> pieņem URL un atgriež to, ko serveris par sevi saka, un <code>POST /api/v1/integrations/mcp/library/import</code> ieved ierakstu no publiskās serveru bibliotēkas. Pirmā palaišanas savienojumu var izveidot arī tieši no URL ar <code>POST /api/v1/integrations/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "Transporti",
+      "http": "Nessie savienojas ar attāliem serveriem pa HTTP. Darbojas divi transporti: straumējamais HTTP (pašreizējais MCP transports) un vecākais HTTP+SSE transports. Izvēlieties <code>http</code>, ja serveris nepiedāvā tikai <code>sse</code>.",
+      "stdio": "<strong>Transports <code>stdio</code> ir liegts jūsu izveidotajiem savienotājiem.</strong> stdio nozīmē, ka MCP serveris ir lokāls process, ko palaiž resursdators, un patvaļīgu programmu palaišanu Nessie serverī operators nevar jēgpilni pārskatīt. Serveri, kas publicēti tikai kā pakotne lokālai palaišanai, bibliotēku importos tāpēc tiek izmesti. Protokola laukā pastāv vērtība <code>ws</code>, bet tā nav realizēta — savienojums, kas to izmanto, neizdodas, kad Nessie mēģina to atvērt."
+    },
+    "authentication": {
+      "heading": "Kā Nessie autentificējas serverī",
+      "methods": "Kataloga ierakstā ir deklarēta viena no piecām metodēm: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> vai <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> ir galvenes injekcija, un ierakstā ir teikts, kura galvene un kāds priedēklis — tātad <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> un <code>X-Auth-Token: Token …</code> ir visas viena un tā pati metode, kas konfigurēta citādi. Pati atslēga tiek ievietota vienreiz ar <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> un nekad vairs nav nolasāma; neviena atbilde no instances maršrutiem nenes akreditācijas datu atsauci.",
+      "oauth": "<code>oauth2</code> ir divās formās. Serverim ar fiksētiem galapunktiem tie ir tā kataloga ierakstā. Serverim, kas publicē standarta metadatus, nekas nav jākonfigurē: Nessie nolasa aizsargātā resursa un autorizācijas servera dokumentus un pats izveido klientu caur dinamisku klienta reģistrāciju vai caur klienta ID metadatu dokumentu, ko tas publicē savā well-known ceļā. Abos gadījumos rokasspiediens ir <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>, kam seko pakalpojumu sniedzēja novirzīšana atpakaļ uz <code>GET /api/mcp/oauth/callback</code>. Stāvokļa marķieris ir vienreizējs, glabāts datubāzē un derīgs desmit minūtes, un PKCE vienmēr tiek izmantots.",
+      "personal": "Viens noteikums pārsteidz cilvēkus: pat organizācijas īpašnieks nevar piesaistīt personisku vai OAuth marķieri kādam citam. Kopīga akreditācija ir iespējama tikai API atslēgas ierakstam, kas ir apstiprināts kā tāds; viss cits tiek noraidīts. Akreditācija, kas pieder personai, paliek akreditācija, kas pieder šai personai."
+    },
+    "credentials": {
+      "heading": "Kur atrodas akreditācijas dati",
+      "body": "Savienotāju noslēpumi un OAuth marķieru komplekti tiek glabāti jūsu pašas Postgres datubāzē, ar nolūkam piesaistītiem AES-256-GCM aploksnēm zem izvietojuma neatkarīgi versijotas šifrēšanas atslēgu gredzena, un tie tiek adresēti tikai ar necaurspīdīgām <code>secret_*</code> atsaucēm. Tie apzināti <em>nav</em> ārējā noslēpumu glabātuvē, kurā atrodas citi Nessie noslēpumi. Ražošanas izvietojums, kas nav konfigurējis šifrēto krātuvi, atsakās startēt, nevis pabeigt OAuth rokasspiedienu, ko tad nomestu uz grīdas."
+    },
+    "reach": {
+      "heading": "Kur savienojums sasniedz",
+      "scopes": "Instance ir uzstādīta vienā no sešām darbības jomām: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> vai <code>user</code>. Šī darbības joma ir stingra robeža tam, kuri palaidumi to var izmantot, un piešķīrumi var to tikai sašaurināt, nekad paplašināt — tāpēc savienotājs, ko uzstādījāt ar savu kontu, nevar klusi kļūt par visas organizācijas.",
+      "who": "Kas drīkst uzstādīt kur, seko tai pašai formai: organizācijas īpašnieki un administratori pārvalda uzstādīšanas jebkurā darbības jomā; visi pārējie uzstāda savienotājus savā <code>user</code> darbības jomā un var redzēt kopīgās uzstādīšanas, kurām viņiem ir tiesības piekļūt."
+    },
+    "tools": {
+      "heading": "Aģenta rīka piešķiršana",
+      "projection": "Servera savienošana nenodod tā rīkus nevienam. Kad instance ir uzstādīta, Nessie to pārbauda un projicē katru rīku, ko tā piedāvā, rīku reģistrā — to administrācija rāda adresē <code>/admin/advanced/tools</code>: iebūvētie rīki, MCP rīki, komplekta rīki un datora rīki vienā sarakstā, katrs ar savu avotu un statusu.",
+      "status": "Projicētajam rīkam ir viens no trim statusiem: <code>active</code>, <code>pending_review</code> vai <code>disabled</code>. Rīki no koplietotas darbības jomas uzstādīšanas nonāk kā <code>pending_review</code> un tie jāapstiprina šajā lapā, pirms aģents tos redz; rīki no jūsu pašu <code>user</code> darbības jomas uzstādīšanas ir aktīvi uzreiz, jo vienīgā persona, kas tiem pakļauta, esat jūs. Pārskatīšana ir atkārtota, nevis vienreizējs ceremoniāls solis: ja vēlāka pārbaude atklāj, ka rīka apraksts vai shēma ir mainījusies, tas atgriežas <code>pending_review</code> un tiek piedāvāts vairs, kamēr kāds neapskata izmaiņu.",
+      "whoMayCall": "Kuri aģenti pēc tam drīkst izsaukt aktīvu rīku, izlemj divos veidos:",
+      "callItems": [
+        "Savienojums, kas izveidots caur lietotņu veikalu, <strong>prasa skaidru piešķīrumu</strong>. Aģents iegūst rīku tikai tad, kad piešķīrums to nosauc, un piešķīrums tiek pārbaudīts pret rīka pašreizējo pirkstu nospiedumu, tāpēc mainīts rīks prasa jaunu lēmumu.",
+        "Citādi rīks pēc noklusējuma ir ieslēgts aģentiem, kas sasniedzami tā darbības jomā, un atsevišķi aģenti tiek izslēgti rīka detalizētajā panelī."
+      ],
+      "grants": "Piešķīrums nosauc tieši vienu pilnvarotāju — lomu vai aģentu, nekad abus —, un liegums uzvar atļauju. <code>user</code> darbības jomas savienojumam jautājums nerodas: jebkurš aģents, ar ko šī persona runā, to var izmantot, un vienīgā lieta, kas to aiztur, ir skaidrs izslēgums.",
+      "wrongPlace": "Viena lieta, ko viegli meklēt nepareizā vietā: <code>/settings/accounts</code> administrācijā ir <em>savienotie konti</em> — Slack, pasti, MI plānu abonementi un OAuth saites uz Linear, Jira, GitHub un Trello, kas balsta ārējos dēļus. MCP savienotāji atrodas <code>/admin/apps</code>, un rīki, ko tie rada, atrodas <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Apstiprinājuma vārti rīku izsaukumos",
+      "body": "Daži rīku izsaukumi apstājas un gaida personu. Kad tas notiek, palaidums neizdodas: izsaukums tiek iesaldēts — rīka nosaukums, tā argumentu jaukājs un pietiekams stāvoklis, lai atsāktu — un apstiprinājuma pieprasījums parādās <code>/api/v1/workflows/approvals</code>, lai kāds to atbildētu. Atsākšana ir idempotenta, tāpēc dublēts apstiprinājums nevar izpildīt izsaukumu divreiz. Persona, kas lemj, redz ierobežotu kopsavilkumu par to, kas tiek prasīts; precīzie argumenti un izcelsmes palaidums paliek serverī.",
+      "intro": "Ir divi atšķirīgi vārti, un tie ir konfigurēti atšķirīgi.",
+      "items": [
+        "<strong>Struktūras vārti</strong> ir dažu iebūvētu rīku īpašība un nav konfigurējami. Sūtīšana no aģenta pastkastes vai no savienotas, Gmail melnraksta sūtīšana, kontu atvienošana, kalendāra notikuma izveide, mainīšana vai atcelšana, un pārlūkprogrammas darbība, kas rakstītu vietnē, kurā pārlūkprogramma nav pieteikta, ir visi vārtoti šādi. Tiem ir 24 stundu logs, lai uz tiem atbildētu, nevis parastās 30 minūtes.",
+        "<strong>Politikas vārti</strong> nāk no politikas noteikumiem pārī <code>tool</code>/<code>invoke</code>. Noteikums, kas atļauj izsaukumu, var saturēt <code>requiresApproval</code>, un bez pārbaudīta apstiprinājuma novērtējums atgriež <code>APPROVAL_REQUIRED</code>, nevis izpildās. Noteikumus novērtē vispirms liegumi un kārto pēc darbības jomas."
+      ],
+      "gap": "Kura administrācijas ekrāns raksta <code>requiresApproval</code> politikas noteikumu rīkam — datu modelis un piespiešana abi ir vietā, bet mēs nevarējām apstiprināt ekrānu, kas šādu noteikumu raksta."
+    }
+  },
+  "officialConnectors": {
+    "heading": "Oficiālie savienotāji",
+    "intro": "Nessie piedāvā oficiālus savienotājus dažiem pakalpojumiem. Tos var atrast un pārvaldīt sadaļā <strong>Apps</strong>; šie soļi aptver Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business un Google Ads.",
+    "supported": {
+      "heading": "Visas lietotnes, ko atbalsta Nessie",
+      "body": "Atveriet <strong>Apps</strong> un izvēlieties <strong>Verified by Nessie</strong>. Sadaļā <strong>Every app Nessie supports</strong> varat meklēt katru pakalpojumu, ko Nessie savieno; <strong>Load more</strong> parāda pārējo sarakstu. <strong>Made by Nessie</strong> apzīmē lietotni, ko Nessie darbina pati, <strong>Built into Nessie</strong> — vienu no Nessie savienotājiem, bet <strong>Reviewed by Nessie</strong> — paša piegādātāja savienotāju: Nessie pārbaudīja, ka piegādātājs to publicē un kā pieteikties, taču nav to izmēģinājusi ar īstu kontu.",
+      "audience": "Pievienojot lietotni, izvēlieties, kas var izmantot kontu. Pielāgotajā atlasē var pievienot cilvēkus, projektus vai visus projektus. Piekļuvi vēlāk var mainīt lietotnes kontu cilnē.",
+      "accounts": "Jebkura lietotne var uzturēt tik daudz pievienotu kontu, cik nepieciešams, pat vienas auditorijas ietvaros. Pievienojot ievadiet neobligātu konta nosaukumu — piemēram, Tests vai Ražošana — vai mainiet to vēlāk sadaļā Rediģēt auditoriju. Odoo, Google Analytics, Stripe un Fermentea gadījumā katram kontam sadaļā <strong>Accounts</strong> ir arī pārslēgs starp <strong>Basic tools</strong> un <strong>Full toolset</strong>: Basic dod aģentiem ikdienas rīkus, bet Full pievieno katru darbību, ko dokumentē pakalpojums.",
+      "required": "Katrs dalībnieks katrai obligātajai lietotnei pievieno savu kontu. Komandas administratori var noteikt lietotni par obligātu komandai, bet organizācijas administratori arī visai organizācijai vai projektam. Pēc pierakstīšanās vai lapas atsvaidzināšanas pie katras obligātās lietotnes izvēlieties Savienot. Vispirms parādās mazākie prioritātes skaitļi."
+    },
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Aģenti var lasīt, izveidot, mainīt un dzēst Odoo ierakstus atbilstoši jūsu konta tiesībām. Jūs apstiprināt katru izmaiņu.",
+      "where": "Atveriet <strong>Apps</strong>, atrodiet plauktu <strong>Verified by Nessie</strong> un izvēlieties <strong>Odoo</strong>. Pārskatiet informāciju, izvēlieties, kas drīkst izmantot savienojumu, un apstipriniet <strong>Connect Odoo</strong>.",
+      "before": "Izmantojiet Odoo 19 vai jaunāku versiju ar ārējā API piekļuvi. Odoo Online nepieciešams Custom plāns. Izveidojiet API atslēgu sadaļā <strong>Preferences → Account Security → New API Key</strong>. Skatiet <odooApi>Odoo ārējā JSON-2 API ceļvedi</odooApi>. Sagatavojiet Odoo vietnes HTTPS adresi. Datu bāzes nosaukumu pievienojiet tikai tad, ja to pieprasa serveris.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Projekta vai kanāla savienojumam izvēlieties <strong>Shared key</strong>, lai to varētu izmantot aģenti, kuriem piešķirta piekļuve. <strong>Personal key</strong> darbojas tikai izpildēs jūsu vārdā. Ievadiet Odoo vietnes HTTPS adresi, neobligāto datu bāzes nosaukumu un API atslēgu, pēc tam izvēlieties <strong>Save key</strong>.",
+        "Kad Nessie būs pārbaudījusi savienojumu, tas būs gatavs izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "API atslēgu ievadiet tikai maskētajā laukā, nekad sarunā. Sadaļā <strong>Accounts</strong> varat atjaunot savienojumu, atsvaidzināt vai pārtraukt konta savienojumu. Personiskais savienojums ir pieejams aģentiem jūsu izpildēs, ja vien piekļuve nav liegta. Projekta vai kanāla savienojumam piešķiriet piekļuvi katram aģentam sadaļā <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets un Slides",
+      "purpose": "Pievienojiet savu Google kontu, lai aģenti, ar kuriem runājat, varētu strādāt ar jūsu Gmail, Google Calendar, Meet, kontaktpersonām, Drive, Docs, Sheets un Slides. Katru atļauju izvēlaties jūs, un aģenti jūsu kontu izmanto tikai jūsu pašu sarunās.",
+      "where": "Iestatījumos izvēlieties <strong>Google</strong>. Sadaļā <strong>Apps</strong> uz turieni ved arī Gmail, Google Drive, Google Docs, Google Sheets un Google Slides: izvēlieties <strong>Connect</strong> un pēc tam <strong>Manage Google services</strong>.",
+      "before": "Izmantojiet savu Google kontu. Google Workspace organizācijā administrators nosaka, kādas atļaujas drīkst piešķirt.",
+      "steps": [
+        "Sadaļā <strong>Permissions</strong> ieslēdziet, ko aģenti drīkst darīt, piemēram, <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> vai <strong>Add and change rows in your Google Sheets</strong>.",
+        "Izvēlieties <strong>Grant selected permissions</strong> vai <strong>Grant all permissions</strong> visam sarakstam.",
+        "Apstipriniet atļaujas Google piekrišanas ekrānā. Jūs atgriežaties Nessie, kur ir redzams jūsu konts.",
+        "Lai vēlāk pievienotu atļauju, atveriet kontu un blakus tai izvēlieties <strong>Grant</strong>. Lai apturētu kādu, neatvienojot kontu, izvēlieties <strong>Block</strong>."
+      ],
+      "goodToKnow": "Aģenti darbojas jūsu vārdā un redz tikai to, ko var atvērt jūsu Google konts. Pirms aģents izveido Google dokumentu, pievieno tam tekstu vai maina Google izklājlapu, Nessie parāda precīzo tekstu vai katru šūnu un gaida jūsu apstiprinājumu. Aģenti nemaina, nepārvieto, nekopīgo un nedzēš failus Drive. Ja aģentam vajag atļauju, ko neesat piešķīris, tas ieliek pogu uz jūsu Google iestatījumiem jūsu sarunā ar personīgo asistentu. Atļauja ar atzīmi <strong>Not available yet</strong> jūsu Nessie instalācijā vēl nav ieslēgta; to var ieslēgt tas, kurš instalāciju uztur."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Lasiet GA4 pārskatus un pārvaldiet īpašumus, datu straumes, galvenos notikumus un pielāgotās definīcijas.",
+      "where": "Atveriet <strong>Apps</strong>, atrodiet plauktu <strong>Verified by Nessie</strong> un izvēlieties <strong>Google Analytics</strong>. Pārskatiet informāciju, izvēlieties, kas drīkst izmantot savienojumu, un apstipriniet <strong>Connect Google Analytics</strong>.",
+      "before": "Pierakstieties Google kontā, kas var lasīt vajadzīgos GA4 īpašumus. Ja pierakstīšanās nav pieejama, lūdziet Nessie administratoram konfigurēt Google Analytics savienojumu.",
+      "steps": [
+        "Pierakstieties Google kontā un pārskatiet atļaujas. Lai atļautu izmaiņas, atkārtoti pievienojiet tikai lasāmu kontu.",
+        "Kad Nessie būs pārbaudījusi savienojumu, tas būs gatavs izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Sadaļā <strong>Accounts</strong> varat atsvaidzināt piekļuvi vai pārtraukt savienojumu. Personiskais savienojums ir pieejams aģentiem jūsu izpildēs, ja vien piekļuve nav liegta. Projekta vai kanāla savienojumam piešķiriet piekļuvi katram aģentam sadaļā <strong>Agents with access</strong>. Projekta vai kanāla savienojums nekopīgo jūsu Google pieteikšanās datus; katrai personai, kuras izpildēs tas tiek izmantots, jāpievieno savs Google konts."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Pievienojiet Brave Search API atslēgu, lai aģents varētu meklēt tīmeklī, ziņās un attēlos. Savienojums tikai lasa meklēšanas rezultātus.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Brave Search. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Izveidojiet API atslēgu Brave Search API informācijas panelī. Katra meklēšana, ieskaitot savienojuma pārbaudi, tiek ieskaitīta jūsu Brave plānā.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Projekta vai kanāla savienojumam izvēlieties <strong>Shared key</strong>, lai to varētu izmantot aģenti ar piekļuvi. <strong>Personal key</strong> darbojas tikai izpildēs, kas notiek jūsu vārdā. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Brave Search. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Ievadiet atslēgu tikai maskētajā veidlapā, nekad sarunā. Personīgo savienojumu jūsu sarunās var izmantot aģenti, ar kuriem runājat, ja vien viņiem nav liegta piekļuve. Projekta vai kanāla savienojumu var izmantot tikai tur strādājošie aģenti pēc tam, kad viņiem piešķirta piekļuve sadaļā <strong>Agents with access</strong>. Sadaļā <strong>Accounts</strong> varat kontu atkārtoti savienot, atsvaidzināt vai atvienot."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Pievienojiet Discord botu, lai aģents varētu redzēt serveru un kanālu sarakstu, ko redz bots, lasīt nesenās ziņas un publicēt ziņas bota vārdā.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Discord. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Discord Developer Portal izveidojiet lietotni ar botu un nokopējiet bota marķieri. Uzaiciniet botu uz savu serveri ar atļauju redzēt kanālus, lasīt ziņu vēsturi un sūtīt ziņas. Lai bots varētu lasīt ziņu tekstu, ieslēdziet tā Message Content intent.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Projekta vai kanāla savienojumam izvēlieties <strong>Shared key</strong>, lai to varētu izmantot aģenti ar piekļuvi. <strong>Personal key</strong> darbojas tikai izpildēs, kas notiek jūsu vārdā. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Discord. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms ziņas publicēšanas aģents jums jautā sarunā, un ziņa tiek publicēta tikai pēc jūsu apstiprinājuma. Tas attiecas neatkarīgi no paša aģenta apstiprināšanas iestatījumiem. Ievadiet atslēgu tikai maskētajā veidlapā, nekad sarunā. Personīgo savienojumu jūsu sarunās var izmantot aģenti, ar kuriem runājat, ja vien viņiem nav liegta piekļuve. Projekta vai kanāla savienojumu var izmantot tikai tur strādājošie aģenti pēc tam, kad viņiem piešķirta piekļuve sadaļā <strong>Agents with access</strong>. Sadaļā <strong>Accounts</strong> varat kontu atkārtoti savienot, atsvaidzināt vai atvienot."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Pievienojiet Freshdesk kontu, lai aģents varētu lasīt pieteikumus, to sarunas un kontaktus, atbildēt klientiem un pievienot privātas piezīmes.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Freshdesk. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Sagatavojiet savu Freshdesk apakšdomēnu: adreses pirmo daļu, piemēram, yourcompany adresē yourcompany.freshdesk.com. Nokopējiet API atslēgu no sava Freshdesk profila iestatījumiem. Aģents strādā ar tā Freshdesk lietotāja atļaujām, kura atslēgu izmantojat.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ievadiet <strong>Freshdesk subdomain</strong>. Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Freshdesk. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms aģents atbild klientam vai pievieno piezīmi, tas jums pajautā sarunā, un nekas netiek nosūtīts, kamēr neapstiprināt. Freshdesk atslēga ir personīga: projekta vai kanāla savienojumā katrs pievieno savu. Ievadiet atslēgu tikai maskētajā veidlapā, nekad sarunā."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Pievienojiet Zendesk kontu, lai aģents varētu lasīt un meklēt pieteikumus, to komentārus un lietotājus, kā arī pievienot pieteikumam publisku atbildi vai iekšēju piezīmi.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Zendesk. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Sagatavojiet savu Zendesk apakšdomēnu: adreses pirmo daļu, piemēram, yourcompany adresē yourcompany.zendesk.com. Zendesk jūs pieraksta ar OAuth. Ja Nessie prasa jūsu pašu OAuth klientu, Zendesk administrators to izveido Admin Center sadaļā Apps and integrations → APIs → OAuth clients ar Nessie parādīto novirzīšanas adresi.",
+      "steps": [
+        "Ievadiet <strong>Zendesk subdomain</strong> un izvēlieties <strong>Connect Zendesk</strong>.",
+        "Atvērtajā logā pierakstieties Zendesk un atļaujiet piekļuvi. Kad Zendesk jūs nosūta atpakaļ, savienojums ir gatavs.",
+        "Ja Nessie vajag jūsu pašu OAuth klientu, savienojieties no sarunas: kad aģents piedāvā Zendesk, izvēlieties <strong>Connect Zendesk</strong>, ievadiet apakšdomēnu, izvēlieties <strong>Continue to Zendesk sign-in</strong> un pēc tam ievadiet klienta identifikatoru un noslēpumu."
+      ],
+      "goodToKnow": "Pirms aģents pievieno komentāru, tas jums pajautā sarunā, un nekas netiek nosūtīts, kamēr neapstiprināt. Aģents strādā ar pierakstītā Zendesk lietotāja atļaujām. Sadaļā <strong>Accounts</strong> varat kontu savienot no jauna vai atvienot."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Pievienojiet Telegram robotu, lai aģents varētu lasīt ziņas, ko cilvēki sūta robotam, apskatīt tērzēšanu un sūtīt ziņas robota vārdā.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Telegram. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Telegram atveriet @BotFather, izveidojiet robotu ar /newbot un nokopējiet saņemto pilnvaru. Pievienojiet robotu grupām vai kanāliem, kuros tam jāstrādā. Nessie lasa robotam gaidošos atjauninājumus, tāpēc robotam nedrīkst būt iestatīts webhook.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Telegram. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms aģents nosūta ziņu, tas jums pajautā sarunā, un nekas netiek nosūtīts, kamēr neapstiprināt. Telegram glabā robota atjauninājumus 24 stundas, un to nolasīšana neatzīmē tos kā apstrādātus. Robota pilnvara ir personīga: projekta vai kanāla savienojumā katrs pievieno savu. Ievadiet pilnvaru tikai maskētajā veidlapā, nekad sarunā."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Savienojiet WordPress.com, lai aģents varētu lasīt jūsu vietņu ierakstus un lapas, rakstīt jaunus melnrakstus un publicēt melnrakstu.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet WordPress.com. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Pierakstieties ar WordPress.com kontu, kas pārvalda vietni. Darbojas arī ar Jetpack savienotas vietnes; pašmitināta vietne bez Jetpack nedarbojas.",
+      "steps": [
+        "Izvēlieties <strong>Connect WordPress.com</strong>.",
+        "Pierakstieties logā, kas atveras, un atļaujiet piekļuvi. Kad esat atpakaļ Nessie, savienojums ir gatavs."
+      ],
+      "goodToKnow": "Aģents var saglabāt melnrakstu, nejautājot, jo melnrakstu neviens neredz, kamēr tas nav publicēts. Pirms publicēšanas tas jums pajautā sarunā, un nekas netiek publicēts, kamēr neapstiprināt."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Savienojiet WooCommerce veikalu, lai aģents varētu lasīt pasūtījumus, to piezīmes, produktus un klientus un pievienot pasūtījumam piezīmi.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet WooCommerce. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "WordPress atveriet savu lietotāja profilu un izveidojiet lietotnes paroli. Sagatavojiet veikala domēnu, piemēram, shop.example.com, un savu WordPress lietotājvārdu. Aģents strādā ar šī lietotāja atļaujām.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ievadiet <strong>Store domain</strong> un <strong>WooCommerce user name</strong>. Ielīmējiet lietotnes paroli laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz WooCommerce. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms piezīmes pievienošanas aģents jums pajautā sarunā, un nekas netiek pievienots, kamēr neapstiprināt. Klientam paredzētu piezīmi WooCommerce viņam nosūta e-pastā. Parole ir personīga: projekta vai kanāla savienojumā katrs pievieno savu."
+    },
+    "shopifyAdmin": "Lietotņu sadaļā atveriet Shopify Admin un izvēlieties personīgo savienojumu. Shopify Dev Dashboard publicējiet savas organizācijas lietotni ar vajadzīgajām atļaujām un instalējiet to veikalā. Ievadiet Nessie veikala apakšdomēnu, klienta ID un klienta slepeno atslēgu. Lūdziet aģentam pārbaudīt atļaujas vai nolasīt veikala datus. Katru izmaiņu apstipriniet sarunā.",
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Savienojiet Shopify veikalu, lai aģents varētu lasīt pasūtījumus, produktus un klientus un aizstāt pasūtījuma piezīmi.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Shopify. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Sagatavojiet veikala apakšdomēnu: daļu pirms .myshopify.com. Kamēr Nessie nav savas Shopify lietotnes, veikala īpašnieks Shopify Dev Dashboard izveido lietotni ar Nessie parādīto novirzīšanas adresi un ievada tās klienta ID un noslēpumu, kad aģents sarunā piedāvā Shopify.",
+      "steps": [
+        "Ievadiet <strong>Shopify subdomain</strong> un izvēlieties <strong>Connect Shopify</strong>.",
+        "Pierakstieties logā, kas atveras, un atļaujiet piekļuvi. Kad esat atpakaļ Nessie, savienojums ir gatavs."
+      ],
+      "goodToKnow": "Pirms pasūtījuma piezīmes maiņas aģents jums pajautā sarunā, un nekas nemainās, kamēr neapstiprināt. Jaunā piezīme aizstāj veco."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Savienojiet Square, lai aģents varētu lasīt jūsu atrašanās vietas, maksājumus, pasūtījumus, klientus un rēķinus, izveidot pasūtījumu un sagatavot tam rēķina melnrakstu.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Square. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Square Developer Console atveriet savu lietotni, izvēlieties Production un nokopējiet tās piekļuves pilnvaru. Pilnvara dod piekļuvi visam jūsu Square kontam.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Square. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms pasūtījuma izveides aģents jums pajautā sarunā. Rēķina melnrakstu tas var sagatavot, nejautājot, jo Square klientam neko nesūta, kamēr nepublicējat rēķinu Square. Pilnvara ir personīga: projekta vai kanāla savienojumā katrs pievieno savu."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Savienojiet QuickBooks Online, lai aģents varētu meklēt klientus, rēķinus, piegādātāju rēķinus un citus ierakstus, sagatavot peļņas vai zaudējumu aprēķinu, bilanci un naudas plūsmas pārskatu un izveidot rēķinu.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet QuickBooks Online. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Sagatavojiet QuickBooks uzņēmuma ID; QuickBooks to rāda uzņēmuma konta iestatījumos. Kamēr Nessie nav savas Intuit lietotnes, izmantojiet lietotni no Intuit Developer portāla ar Nessie parādīto novirzīšanas adresi.",
+      "steps": [
+        "Ievadiet <strong>QuickBooks Online company ID</strong> un izvēlieties <strong>Connect QuickBooks Online</strong>.",
+        "Pierakstieties logā, kas atveras, un atļaujiet piekļuvi. Kad esat atpakaļ Nessie, savienojums ir gatavs."
+      ],
+      "goodToKnow": "QuickBooks nav rēķinu melnrakstu, tāpēc apstiprināts rēķins uzreiz nonāk grāmatvedībā. Pirms rēķina izveides aģents jums pajautā sarunā, un Nessie to nekad nesūta e-pastā."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Savienojiet Mailchimp, lai aģents varētu lasīt jūsu auditorijas, kontaktus un kampaņu rezultātus un pievienot auditorijai kontaktu.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Mailchimp. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Izveidojiet API atslēgu sava Mailchimp konta sadaļā API Keys. Atslēga dod piekļuvi visam jūsu Mailchimp kontam.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Mailchimp. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms kontakta pievienošanas aģents jums pajautā sarunā, un nekas netiek pievienots, kamēr neapstiprināt. Kontakts, kas pievienots kā pending, saņem no Mailchimp e-pastu apstiprināšanai. Atslēga ir personīga: projekta vai kanāla savienojumā katrs pievieno savu."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Savienojiet Vercel, lai aģents varētu lasīt jūsu komandas, projektus, izvietojumus un būvēšanas žurnālus un atkārtoti izvietot esošu izvietojumu.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Vercel. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Izveidojiet piekļuves pilnvaru sava Vercel konta iestatījumos ar piekļuvi komandām, kuras aģentam jāredz.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Vercel. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms atkārtotas izvietošanas aģents jums pajautā sarunā, un nekas netiek būvēts, kamēr neapstiprināt. Atkārtota izvietošana produkcijā maina to, ko redz apmeklētāji. Pilnvara ir personīga: projekta vai kanāla savienojumā katrs pievieno savu."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Savienojiet BambooHR, lai aģents varētu lasīt uzņēmuma darbinieku katalogu, darbinieka datus, atvaļinājuma pieprasījumus un to, kurš nav darbā.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet BambooHR. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Sagatavojiet uzņēmuma domēnu: daļu pirms .bamboohr.com jūsu BambooHR adresē. Lai izveidotu API atslēgu, BambooHR izvēlieties savu vārdu un pēc tam API Keys. Aģents redz tikai to, ko drīkst redzēt šis lietotājs.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ievadiet <strong>BambooHR subdomain</strong>. Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz BambooHR. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Savienojums tikai lasa: aģenti BambooHR neko nevar mainīt. Atslēga ir personīga: projekta vai kanāla savienojumā katrs pievieno savu."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Savienojiet LinkedIn, lai aģents varētu lasīt jūsu pārvaldītās uzņēmumu lapas un to ierakstus un publicēt ierakstu.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet LinkedIn. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Pierakstieties ar LinkedIn kontu, kas pārvalda lapas. LinkedIn ir jāapstiprina lietotne, ar kuru pierakstās Nessie, pirms tas atļauj piekļuvi lapām; līdz tam LinkedIn pierakstīšanos noraida.",
+      "steps": [
+        "Izvēlieties <strong>Connect LinkedIn</strong>.",
+        "Pierakstieties logā, kas atveras, un atļaujiet piekļuvi. Kad esat atpakaļ Nessie, savienojums ir gatavs."
+      ],
+      "goodToKnow": "Pirms ieraksta publicēšanas aģents jums pajautā sarunā, un nekas netiek publicēts, kamēr neapstiprināt. LinkedIn nav melnrakstu, tāpēc apstiprināts ieraksts uzreiz ir publisks."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Pievienojiet savu Slack kontu, lai aģenti, ar kuriem runājat, varētu meklēt Slack ziņās, ko Nessie jums importē, lasīt veselus pavedienus un pēc jūsu apstiprinājuma publicēt jūsu vārdā.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Slack. Tā poga Connect atver Slack lapu, kurā pierakstāties.",
+      "before": "Katrs pievieno savu Slack kontu. Iespējams, Slack darbvietas administratoram vispirms būs jāatļauj Nessie Slack lietotne.",
+      "steps": [
+        "Izvēlieties <strong>Connect Slack</strong>, atvērtajā logā pierakstieties Slack un atļaujiet piekļuvi.",
+        "Sadaļā <strong>Accounts</strong> atveriet Slack kontu un ieslēdziet katru kanālu vai tiešo ziņu, ko Nessie jāimportē. Sākumā kanāli ir ieslēgti, tiešās ziņas izslēgtas."
+      ],
+      "goodToKnow": "Aģenti lasa tikai to, ko Nessie importēja, un tikai tad, kad jautājat, vai pēc jūsu iestatīta grafika. Jūsu personīgais asistents to var izmantot uzreiz; citam aģentam jābūt ieslēgtiem Slack rīkiem. Pirms publicēšanas jūsu vārdā aģents parāda precīzu tekstu, un nekas netiek publicēts, līdz apstiprināt. Kontu, kas pievienots pirms publicēšanas ieviešanas, vispirms jāpievieno vēlreiz. Aģenti Slack nevar uz neko reaģēt, neko rediģēt vai dzēst. Publicēšana vispirms jāieslēdz Nessie operatoram; līdz tam Slack lapā ir norādīts, ka tā vēl nav pieejama."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Pievienojiet savu Twilio kontu, lai aģents varētu lasīt tā ziņas, zvanus un tālruņa numurus, sūtīt SMS un veikt zvanu.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Twilio. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Twilio Console konta pārskatā nokopējiet Account SID un Auth Token. Pilnvara dod piekļuvi visam jūsu Twilio kontam.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ievadiet Account SID, kas sākas ar AC, laukā <strong>Twilio account ID</strong>. Ielīmējiet Auth Token laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Twilio. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms SMS sūtīšanas vai zvana aģents jums pajautā sarunā, un nekas netiek sūtīts, līdz apstiprināt. Twilio par katru iekasē maksu no jūsu konta. Zvans izpilda TwiML norādes adresē, ko norāda aģents. Paša Nessie aģentu tālruņa numuri šo kontu neizmanto. Pilnvara ir personiska: projekta vai kanāla savienojumā katrs pievieno savu."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Pievienojiet WhatsApp Business numuru, izmantojot Meta Cloud API, lai aģents varētu lasīt numura datus un jūsu ziņu veidnes un sūtīt WhatsApp ziņas.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet WhatsApp Business. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Meta Business Settings izveidojiet sistēmas lietotāju savam WhatsApp Business kontam un ģenerējiet tā pilnvaru ar atļaujām whatsapp_business_messaging un whatsapp_business_management. Nokopējiet tālruņa numura ID un WhatsApp Business konta ID no savas lietotnes lapas WhatsApp API Setup.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ievadiet abus ID laukos <strong>WhatsApp Business phone number ID</strong> un <strong>WhatsApp Business account ID</strong>. Ielīmējiet pilnvaru laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Meta. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms ziņas sūtīšanas aģents jums pajautā sarunā, un nekas netiek sūtīts, līdz apstiprināt. Apstiprinātu veidni var sūtīt jebkurā laikā; brīvs teksts sasniedz cilvēku tikai 24 stundu laikā pēc viņa pēdējās ziņas jums. Meta par ziņām iekasē maksu no jūsu konta. Tas nepievieno WhatsApp sadaļai <strong>Clients</strong>, kur tas vēl nav pieejams. Pilnvara ir personiska: projekta vai kanāla savienojumā katrs pievieno savu."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Pievienojiet Google Ads, lai aģents varētu uzskaitīt jums pieejamos reklāmas kontus un sniegt pārskatus par kampaņām, atslēgvārdiem, budžetiem un to rezultātiem. Savienojums tikai lasa.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Google Ads. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Pierakstieties ar Google kontu, kas pārvalda jūsu reklāmas. Ja kontam piekļūstat caur pārvaldnieka kontu, vispirms ievadiet tā 10 ciparu ID laukā <strong>Google Ads manager account ID</strong>. Google atbild par īstiem reklāmas kontiem tikai tad, ja Google projektam aiz Nessie pierakstīšanās ir Explorer vai augstāka piekļuve Google Ads API.",
+      "steps": [
+        "Izvēlieties <strong>Connect Google Ads</strong>.",
+        "Pierakstieties logā, kas atveras, un atļaujiet piekļuvi. Kad esat atpakaļ Nessie, savienojums ir gatavs."
+      ],
+      "goodToKnow": "Aģenti nevar mainīt kampaņu, likmi vai budžetu, un Google piemēro pierakstījušās konta atļaujas. Pasakiet, kuri datumi un kampaņas jums domātas, piemēram, klikšķi un izmaksas pa kampaņām pēdējās 30 dienās."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Lietotnēs atveriet Stripe un pievienojiet ierobežotu atslēgu. Lai to izveidotu pakalpojumā Stripe, atveriet <strong>Developers → API keys → Create secret key</strong>, izvēlieties <strong>Sharing with a third-party service</strong> un iestatiet tās tiesības. Nessie prasa apstiprināt katru izmaiņu, arī naudas atmaksu. Ar ražošanas vides atslēgu Nessie tikai lasa, tāpēc izmaiņām lietojiet testa vides atslēgu."
+    }
+  },
+  "inbound": {
+    "teamAvatar": {
+      "heading": "Komandas avatāra aizstāšana",
+      "consent": "Atveriet komandu un pievienojiet programmu vai savienojiet to atkārtoti. Nessie apstiprinājuma ekrānā atlasiet pašreizējo komandu un atļaujiet avatāra aizstāšanu. Lai atsauktu atļauju, drošības iestatījumos atsauciet programmas savienojumu.",
+      "upload": "Lūdziet programmai aizstāt avatāru. Rīks <code>nessie_team_avatar_upload</code> laukā <code>contentBase64</code> pieņem Base64 kodētu PNG, JPEG vai WebP attēlu līdz 1 MiB."
+    },
+    "heading": "Ārēja aģenta savienošana ar Nessie",
+    "intro": "Otrs virziens. Nessie darbina pats savu MCP serveri adresē <code>POST /mcp</code>, pa straumējamo HTTP, un tas ir bezstāvokļa: katrs izsaukums nes savu akreditāciju un pats atrisina savu aktoru, tāpēc nav sesijas, kas piesaistītu klientu vienai replikai. ChatGPT, Claude, Claude Code, Codex vai aģents uz kāda klēpjdatora var strādāt ar jūsu dēļiem, dokumentiem un klientiem no jebkura rīka, ko šī persona jau lieto. Soli pa solim katrai lietotnei skatiet <connect>Savienot ChatGPT, Claude un citas MI lietotnes</connect>.",
+    "credential": {
+      "heading": "Kas patiesībā ir sapārota akreditācija",
+      "intro": "To jāsaprot pareizi, jo acīmredzamais mentālais modelis — API atslēga ar piešķirtām tiesībām — ir nepareizs.",
+      "notIdentity": "Sapārotas atļaujas liecība identificē personu, kas to pilnvarojošusi. Katrs izsaukums pārbauda piešķirtos tvērumus un personas pašreizējo piekļuvi. Dažām darbībām ir nepieciešama arī personas apstiprināšana.",
+      "liveness": "Dzīvotspēja tiek pārlasīta katrā atsevišķā izsaukumā un nekad netiek uzticēta no marķiera: atsaukums, derīguma termiņš, lietotāja marķiera versija, viņa dalība organizācijā un pašreizējā loma. Pazemināšana, deaktivizēšana vai “izrakstīt mani visur” nonāk aģenta nākamajā izsaukumā, nevis pie akreditācijas derīguma termiņa beigām.",
+      "token": "Marķieris ir necaurspīdīgs, ar priedēkli <code>nag1_</code>, un glabāts tikai kā SHA-256 jaukājs. Savienojums, kas tiek atjaunots, ilgst līdz tā atsaukšanai vai līdz 90 dienām bez lietošanas; savienojums, kas netiek atjaunots, ilgst līdz apstiprinātāja pierakstīšanās beigām. Tas tiek noraidīts ar specifisku <code>403</code> jebkurā maršrutā, izņemot MCP galapunktu — ieskaitot, ka to uzrādot citur, nav daļējs panākums, ko mēģināt atkārtoti; tieši tas neļauj “es aizdevu aģentam savus dēļus” nozīmēt “es aizdevu tam savu kontu”."
+    },
+    "connect": {
+      "heading": "Divi veidi, kā savienoties",
+      "browser": "Lietotne, kas var atvērt pārlūkprogrammu — ChatGPT, Claude, Claude Code, Codex —, izmanto MCP autorizācijas profilu: OAuth 2.1 ar PKCE (S256), dinamisku klienta reģistrāciju adresē <code>POST /mcp/oauth/register</code>, atjaunošanas marķierus un resursu indikatorus. Lietotne nosūta personu uz <code>/settings/security</code>, tā izvēlas, ko tā drīkst darīt un kurām no savām komandām tā sasniedz, un pārlūkprogramma atgriežas lietotnē ar kodu. Tās piekļuves marķieris ilgst stundu, un katrs atjaunošanas marķieris darbojas tikai vienreiz; savienojums ilgst, līdz to atsauc vai 90 dienas neizmanto.",
+      "device": "Komandrindas aģents nekontrolē pārlūkprogrammu un nevar mitināt atzvanīšanas URL, tāpēc tas tā vietā savienojas ar ierīces autorizācijas piešķiršanu (RFC 8628).",
+      "steps": [
+        "Aģents izsauc <code>POST /mcp/auth/device</code> ar <code>clientName</code> un <code>scopes</code>, ko tas vēlas. Tas saņem atpakaļ <code>device_code</code>, īsu <code>user_code</code>, <code>verification_uri</code> un <code>verification_uri_complete</code> ar kodu jau vaicājumā, kā arī aptaujas <code>interval</code> un <code>expires_in</code>. Tas izdrukā URI.",
+        "Persona atver šo URI, pieteikusies, adresē <code>/settings/security</code>. Viņa redz, kurš aģents jautā, kura konta vārdā tas strādātu, līdz kuram laikam un tieši ko tas varētu darīt — un izvēlas <strong>Atļaut</strong> vai <strong>Neatļaut</strong>.",
+        "Aģents aptaujā <code>POST /mcp/auth/token</code> ar <code>deviceCode</code>, ievērojot <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> un <code>access_denied</code>. Veiksmes gadījumā tas saņem <code>{ access_token, token_type, scope, expires_at }</code>. Aģents, kas sācis ar <code>\"refresh\": true</code>, saņem arī <code>refresh_token</code> un <code>expires_in</code>, atjauno pa to pašu maršrutu un saglabā savienojumu, kamēr to izmanto."
+      ],
+      "humanStep": "Sākumā ir atlasītas visas pieprasītās atļaujas. Noņemiet atzīmi, lai tās izvēlētos pa vienai, vai atlasiet visas un noņemiet nevēlamās. Izvēloties atļaujas pa vienai, sākumā nav atzīmēta neviena. Abos gadījumos ir cilvēka solis, jo akreditācija manto personas tiesības, tāpēc personai jāizvēlas tās aizdot. Nekas šeit neveido piekļuvi no nekā. Savienošanu var arī izslēgt visai organizācijai adresē <code>/admin/security?tab=programs</code>, un šī atbilde tiek pārbaudīta, kad kāds atļauj savienojumu, nevis kad aģents to sāk."
+    },
+    "discovery": {
+      "heading": "Atklāšana",
+      "chain": "Neautentificēts <code>POST /mcp</code> atbild ar <code>401</code> un galveni <code>WWW-Authenticate</code>, kas norāda uz <code>/.well-known/oauth-protected-resource</code> (RFC 9728), kas nosauc šo izcelsmi kā autorizācijas serveri; tā metadati adresē <code>/.well-known/oauth-authorization-server</code> (RFC 8414) nosauc reģistrācijas, autorizācijas, marķiera un atsaukšanas galapunktus. Šī ķēde ir viss, kas klientam vajadzīgs, kad tam ir adrese. Lai no domēna atrastu adresi, aģents lasa <code>/.well-known/ai-catalog.json</code>, kas nosauc servera karti adresē <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Ierīces piešķiršanas galapunkti ir uzskaitīti aizsargātā resursa dokumentā zem <code>x-nessie-device-authorization</code>.",
+      "alias": "Izvietojums var atbildēt arī otrā, īsākā adresē: Nessie mākoņa <code>https://nessie.works/mcp</code> tiek pārsūtīts uz API, un klientam, kas ienāca šādi, šī adrese tiek atdota atpakaļ kā resurss, bet pieteikšanās paliek API. Pāradresācija nederētu, jo klients noraida metadatus, kas nosauc citu adresi, nekā tā, kuru tas saņēma. Operators uzskaita šīs izcelsmes <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "outboxSender": "Sadaļā Clients › Izsūtne › Pārskatīšanai sapārota lietotne ar rakstīšanas atļauju pakalpojumā Clients laukā No var izvēlēties jūsu pieslēgto privāto e-pasta adresi. Nosūtiet melnrakstu no izsūtnes paši.",
+      "heading": "Darbības jomas un rīki",
+      "intro": "Izmantojiet <strong>Your settings › Security › Nessie MCP</strong>, lai pārskatītu programmas piekļuvi un pievienotu pašreizējo komandu. <strong>All my teams</strong> ietver komandas, kurām pievienosieties vēlāk. Izmantojiet <code>nessie_team_list</code>, lai redzētu pievienotās komandas, un <code>nessie_team_target</code>, lai atrastu komandu.",
+      "scopeHeader": "Darbības joma",
+      "reachesHeader": "Sasniedz",
+      "htmlEdit": "Lai sadaļā Dokumenti rediģētu HTML failu, norādiet asistentam frāzi, kas failā sastopama tikai vienu reizi, un tekstu, ar ko to aizstāt.",
+      "archiveUpload": "Palūdziet pievienotajam asistentam augšupielādēt ZIP failu sadaļā Dokumenti. Tas var saglabāt arhīvu, izpakot to mapē vai importēt <code>.wf.zip</code> kā rediģējamu saskarnes skici.",
+      "rows": {
+        "boardsRead": "Projektus, dēļus un uzdevumus, ar to komentāriem, failiem, etiķetēm, veidiem un kontrolsaraksti",
+        "boardsWrite": "Izveidot, rediģēt un pārvietot biļetes. Paliegti dzēst Nessie biļetes un noņemt kontrolsaraksta vienumus vai visus kontrolsarakstus.",
+        "documentsRead": "Lasīt pieejamās zināšanu telpas, dokumentus, izklājlapas un tabulas.",
+        "documentsWrite": "Izveidot komandas dokumentu telpas un rediģēt dokumentus un izklājlapas. Mainīt tabulas un dzēst rindas, kolonnas vai tabulas. Pārvaldīt koplietošanas politiku un atsaukt publiskās saites, kur tas ir atļauts.",
+        "clientsRead": "Lasīt sarunas, kontaktus, ziņu izlaidumus, piegādes pārskatus un kanālu iestatījumus, kuriem jums ir piekļuve.",
+        "clientsWrite": "Pārvaldīt sarunas, kontaktus, saglabātās atbildes, kanālus, kanālu aģentus un e-pasta parakstus. Sagatavot importu un ziņu izlaidumus, dzēst melnrakstus un atcelt ieplānotas nosūtīšanas. Sagatavot jaunumu vēstuļu atkārtotas nosūtīšanas melnrakstus.",
+        "clientsSend": "Nosūtīt ziņas un pārskatītos izejošos ziņojumus. Nosūtīt, ieplānot, testēt vai atsākt ziņu izlaidumus. Pirms nosūtīšanas vai ieplānošanas nosakiet auditoriju.",
+        "websiteTools": "Jūsu komandas reģistrētās tīmekļa vietnes lapas rīki, ko darbina mitināta pārlūkprogramma, kuru varat kontrolēt.",
+        "agentsRead": "Aģenti, ko redzat, to iestatījumi un apakšaģenti, kuriem tie nodod darbu",
+        "agentsWrite": "Izveidot un pārvaldīt aģentus, tostarp iemaņas, apakšagentus, kanālus, trigerus un rīkus. Rediģēt <code>AGENTS.md</code> un <code>personality.md</code> tiem aģentiem, kurus pašlaik drīkstat rediģēt. Publicēšanai ir nepieciešama apstiprināšana.",
+        "calendarRead": "Jūsu komandas kalendārs, cik katrs cilvēks to rāda, laiki, kad cilvēki ir kopā brīvi, un jūsu pašu darba laiks un prombūtne",
+        "calendarWrite": "Mainīt pieejamību un redzamību, ieplānot sapulces, kurās aicināti viesi, kā arī izveidot, rediģēt vai dzēst Nessie glabātās kalendārus un notikumus.",
+        "codingSessionsRead": "Lasīt kodēšanas sarunas un atļautās datnes savienotajos datoros, ievērojot piekļuvi katrai sarunai atsevišķi.",
+        "codingSessionsExecute": "Sākt un vadīt kodēšanas darbu, pieprasīt saglabātos importus un atsaukt importu piešķīrumus, kur tas ir atļauts. Kodēšanas darbs var mainīt datnes vai izpildīt komandas. Vēstures lasīšanai ir nepieciešama atsevišķa atļauja.",
+        "financeRead": "Lasīt izvēlētās komandas Finanšu ierakstus, atskaites un valūtas konversijas priekšskatījumus saskaņā ar jūsu tiesībām. Klientu detaļām ir nepieciešama arī Lasīt klientus. Priekšskatīt bankas CSV datnes, atrast atbilstošās kvītis un lejupielādēt saglabātās atskaites.",
+        "financeWrite": "Sagatavot Finanšu ierakstus un saglabāt atskaišu iestatījumus, eksportus un rēķinu melnrakstus. Persona joprojām importē izrakstus un apstiprina finanšu darbības.",
+        "mailRead": "Meklējiet lasiet reāllaika e-pastu pasta kastītēs, kuras esat apstiprinājuši vai kuras piekļuves konta iestatījums padara pieejamu.",
+        "mailWrite": "Pasta kārtošana šajās pastkastēs, melnraksti un darbības ar vēstuli",
+        "mailSend": "Sūtīšana no šīm pastkastēm, neprasot katru reizi. Katru vēstuli var atsaukt 15 sekundes",
+        "channelsRead": "Nelasītā kopsavilkums, pavedieni, kanāli un tiešās ziņas",
+        "channelsWrite": "Sarunu atzīmēšana kā lasītas un ziņu publicēšana jūsu vārdā"
+      },
+      "missingScope": "Izsaukums bez nepieciešamās darbības jomas atgriežas kā rīka rezultāts, kas nosauc darbības jomu, kas jāprasa, nevis kā transporta kļūda, tāpēc modelis var ziņot par noderīgu lietu, nevis mēģināt atkārtoti līdz sienai.",
+      "trackers": "Ārējiem izsekotājiem nav atsevišķas rīku saimes. Dēlis ir dēlis neatkarīgi no tā, vai tā uzdevumi radušies Nessie vai atspoguļoti no Linear, Jira, GitHub vai Trello, tāpēc viena rīku kopa aptver abus, un katrs uzdevums norāda, kas tas ir. Atšķiras rakstīšana: dēlis, kas atspoguļots no tikai lasāma avota, noraida rakstīšanu vārdos, aģentam sakot, ka uzdevumu pieder cita sistēma un ka atkārtošana nepalīdzēs."
+    },
+    "inheritance": {
+      "heading": "Savienoto lietotņu piekļuve (Let paired apps use my access)",
+      "body": "Ieslēdziet to savos iestatījumos ‹ Drošība › Nessie MCP. Līdzšinējām un turpmākajām ierīcēm sapārotajām lietotnēm, kurām nav pilnvaru vai resursu ierobežojumu, var izmantot jūsu pašreizējās atļaujas tās komandās, kurās tām ir piešķirtas pilnvaras. OAuth lietotnes saglabā savā pašreizējā marķierī noteiktos apjomus (scopes) un galapunktu, kuram tas izdots. Lietotnēm, kas sapārotas ar konkrētu komandas galapunktu, saglabājas to sākotnējās piešķirtās pilnvaras.",
+      "limits": "Vēl ir jāievēro dalība komandā un piekļuve katram resursam. Ar <code>mail_read</code> atbilstošās lietotnes var lasīt jūsu pašu savienoto pasta kastīti un jebkuru koplietoto pasta kastīti, kuru varat lasīt pilnvarotajā komandā. Izslēdziet šo iestatījumu šeit, lai atjaunotu katras lietotnes sākotnējos apjomus (scopes) un pasta kastīšu izvēli, vai atsaukt atsevišķu lietotni."
+    },
+    "publishing": {
+      "heading": "Dokumenta publicēšana ir apstiprinājums, nekad darbības joma",
+      "rule": "Persona apstiprina dokumentu un versiju pirms tā publicēšanas.",
+      "approval": "<code>nessie_doc_publish</code> atver apstiprinājumu un atgriež <code>{ status: \"awaiting_approval\", approvalId }</code>. Atkārtots pieprasījums tam pašam melnrakstam atgriež esošo apstiprinājumu.",
+      "noScope": "<code>nessie_doc_publish</code> prasa <code>documents_write</code>, lai pieprasītu apstiprinājumu.",
+      "identities": "Pieprasījumā tiek ierakstītas divas identitātes, un atšķirība ir nesošā. <strong>Pieprasītājs ir akreditācija</strong>, nekad cilvēks, kura vārdā tā darbojas. <strong>Nepieciešamais apstiprinātājs ir šis cilvēks</strong>, un tikai viņš drīkst atbildēt. Ja pieprasījumā par pieprasītāju būtu nosaukta persona, noteikums, kas aptur kādu apstiprināt savu pašu pieprasījumu, diskvalificētu vienīgo personu, kam ir tiesības lemt."
+    },
+    "revoking": {
+      "heading": "Sapārotā redzēšana un atsaukšana",
+      "list": "Atveriet <strong>Your settings › Security › Nessie MCP</strong>, lai skatītu un atsauktu savus savienojumus. Organizācijas īpašnieki un administratori organizācijas savienojumus var skatīt un atsaukt sadaļā <strong>Admin › Security › Nessie MCP</strong>.",
+      "audit": "Rakstījumi, kas veikti caur akreditāciju, tiek pierakstīti aizņemtajam cilvēkam un nes akreditācijas id revīzijas metadatos, tāpēc žurnāls var atšķirt personas paša rediģēšanu no tās, ko viņas aģents veica viņas vietā."
+    },
+    "gaps": {
+      "heading": "Atļaujas un apstiprinājumi",
+      "intro": "Dažām darbībām ir atsevišķas prasības.",
+      "items": [
+        "Privātie trigeri ir redzami tikai to īpašniekam un parasti darbojas no šīs personas vārda. Komandas mēroga trigeri parasti darbojas no aģenta vārda. Sentry tīmekļa āķiem un darba plūsmas trigeriem ir savas pilnvaras. MCP trigeru izmaiņām ir nepieciešama arī organizācijas īpašnieka vai administratora piekļuve.",
+        "Ziņošanas vēstules ir tikai lasāmas. Pirms piegādes atrisiniet jauno auditoriju.",
+        "Apstiprināt dokumentu publicēšanu Nessie. Finanšu darbības, piemēram, naudas reģistrēšana, apstiprinājumu parakstīšana un rēķinu izsniegšana vai nosūtīšana, joprojām prasa personu."
+      ]
+    }
+  }
+}

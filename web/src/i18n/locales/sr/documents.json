@@ -1,0 +1,427 @@
+{
+  "intro": "Dokumenti su mesto na kome vaš tim čuva ono što zapisuje: planove, beleške, spreadsheete, wireframe-ove i svaki fajl koji otpremite. Ljudi i agenti rade u istim dokumentima, sa istim pravilima pristupa, a svaka izmena se čuva kao verzija na koju se možete vratiti.",
+  "sections": {
+    "find": {
+      "title": "Gde ga pronaći",
+      "items": [
+        "<strong>Docs</strong> na levoj traci otvara Dokumente za tim u kome ste. Na telefonu je to <strong>Docs</strong> na traci pri dnu.",
+        "Dokumenti projekta su i u samom projektu: otvorite <strong>Projekti</strong>, izaberite projekat i otvorite <strong>Docs</strong>.",
+        "Sopstveni dokumenti agenta nalaze se pod <strong>Agenti</strong> u Dokumentima.",
+        "Link koji vam neko pošalje do dokumenta otvara ga direktno, ako smete da ga vidite."
+      ]
+    },
+    "before": {
+      "title": "Pre nego što počnete",
+      "text": [
+        "Ništa ne treba podešavati. Svaka osoba od početka ima <strong>Moje dokumente</strong>, a svaki projekat ima sopstvenu fasciklu. Vidite samo dokumente tima u kome ste; promenite tim da vidite dokumente drugog."
+      ]
+    },
+    "browse": {
+      "title": "Pregledajte svoje dokumente",
+      "text": [
+        "Leva kolona navodi mesta na kojima dokumenti žive. Otvorite jedno i njegove fascikle i dokumenti se pojavljuju pored njega. Izaberite kako ih vidite pomoću <strong>Prikaz</strong> u traci sa alatkama:"
+      ],
+      "items": [
+        "<strong>Kolone</strong> — svaka fascikla se otvara u novoj koloni desno, pa uvek vidite odakle ste došli.",
+        "<strong>Stablo</strong> — svaka fascikla u jednom stablu levo, sa otvorenim dokumentom pored.",
+        "<strong>Lista</strong> — jedna fascikla u isto vreme, sa datumom izmene, veličinom i vrstom svake stavke."
+      ],
+      "after": [
+        "Da otvorite dokument iz stabla dokumenata ili iz menija <strong>Docs</strong> u projektu, kliknite ili dodirnite dokument jednom.",
+        "<strong>Sortiraj</strong> razvrstava fasciklu po imenu, datumu izmene, datumu kreiranja, veličini ili vrsti. Traka na dnu broji šta je u fascikli i prikazuje koliko se od skladišta vaše organizacije koristi."
+      ]
+    },
+    "search": {
+      "title": "Pronađite dokument",
+      "steps": [
+        "Otvorite <strong>Pretraži</strong> na gornjoj traci i upišite najmanje dva znaka.",
+        "Izaberite <strong>Puni tekst</strong> da biste tražili unesene riječi ili <strong>Semantički</strong> da biste uključili podudaranja prema značenju gde je dostupno.",
+        "Otvorite dokument iz rezultata <strong>Znanje</strong>. Pretraživanje koristi izabrani tim i vaš pristup."
+      ],
+      "after": [
+        "Ako prenesena datoteka nedostaje u rezultatima, desnom tipkom miša kliknite njezin redak i otvorite <strong>Informacije</strong>. <strong>Pretraživo</strong> prikazuje je li je Nessie indeksirao ili zašta nije mogla."
+      ]
+    },
+    "places": {
+      "title": "Najnovije, Podeljeno sa mnom, Moji dokumenti, Tabele, Agenti i prostori",
+      "items": [
+        "<strong>Najnovije</strong> — ono što ste vi i vaš tim najskorije menjali, najnovije prvo.",
+        "<strong>Podeljeno sa mnom</strong> — dokumenti koje su drugi direktno podelili sa vama. Broj pored toga broji ih.",
+        "<strong>Moji dokumenti</strong> — vaši sopstveni dokumenti. Vidite ih samo vi i osobe s kojima ih delite.",
+        "<strong>Tabele</strong> — spiskovi vašeg tima sa kolonom za svaku činjenicu, odvojeni od fascikli. Pogledajte <tables>tabele</tables>.",
+        "<strong>Projekti</strong> — jedna fascikla za svaki projekat u kome ste. Svi u projektu je vide. Власници и администратори организације могу да читају и фасцикле пројеката у изабраном тиму без придруживања пројекту.",
+        "<strong>Agenti</strong> — dokumenti koje svaki agent čuva. Ljudi koji mogu da vide agenta mogu da ih čitaju.",
+        "<strong>Prostori</strong> — deljene fascikle za grupu ljudi, na primer jednu za celu firmu."
+      ]
+    },
+    "spaces": {
+      "title": "Napravite prostor",
+      "text": [
+        "Prostor je deljena fascikla sa sopstvenim pristupom. Koristite ga za dokumente koji pripadaju grupi, a ne jednom projektu ili jednoj osobi."
+      ],
+      "steps": [
+        "Otvorite Dokumente i izaberite <strong>Novo</strong> → <strong>Prostor…</strong>, ili pritisnite <strong>+</strong> pored <strong>Prostori</strong> u stablu.",
+        "Dajte mu <strong>Naziv</strong>.",
+        "Izaberite njegovu <strong>Vidljivost</strong>. <strong>Organizacija</strong> ga otvara svima u timu, a <strong>Projekat</strong> svima u jednom projektu. Prostori <strong>Privatni</strong>, <strong>Tim</strong> i <strong>Kanal</strong> su otvoreni samo ljudima i agentima koje dodate.",
+        "Označite sve <strong>Agente</strong> koji treba da mogu da čitaju i pišu u njemu.",
+        "Pritisnite <strong>Napravi prostor</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Promenite ko je u prostoru",
+      "text": [
+        "Otvorite prostor i pritisnite <strong>Deljenje i podešavanja</strong> (dugme sa klizačima u traci sa alatkama), ili izaberite <strong>Deljenje i podešavanja…</strong> iz njegovog menija. Tu menjate njegov naziv, opis i vidljivost, dodajete ili uklanjate <strong>Osobe sa pristupom</strong> i <strong>Agente sa pristupom</strong>, i uključujete <strong>Ograniči uređivanje</strong> tako da samo osobe koje navedete mogu nešto da menjaju; svi ostali i dalje mogu da čitaju. Svaka izmena se čuva čim je napravite."
+      ]
+    },
+    "create": {
+      "title": "Napravite dokument, spreadsheet, tabelu ili wireframe",
+      "steps": [
+        "Otvorite fasciklu u koju treba da ide.",
+        "Pritisnite <strong>Novo</strong> i izaberite <strong>Fascikla</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabela</strong>, <strong>Wireframe</strong> ili <strong>Otpremi…</strong>.",
+        "Ukucajte naslov. Novi dokument se otvara u uređivaču; spreadsheet ili wireframe se otvara spreman za upotrebu."
+      ],
+      "after": [
+        "Desni klik na prazan deo fascikle nudi iste izbore. Prazna fascikla takođe prikazuje dugmad za one koji u nju spadaju.",
+        "Tabela se ne čuva u fascikli: otvara se u odeljku <strong>Tabele</strong>, a ona napravljena u fascikli projekta pripada tom projektu."
+      ]
+    },
+    "write": {
+      "title": "Napišite i objavite dokument",
+      "steps": [
+        "Otvorite dokument i pritisnite <strong>Izmeni</strong>.",
+        "Pišite. Naslovi, liste, tabele, linkovi i slike svi rade, a vaše izmene se čuvaju dok kucate.",
+        "Pritisnite <strong>Objavi</strong> kada je spreman za druge, ili ga ostavite kao nacrt. Pritisnite <strong>Gotovo</strong> da prestanete da menjate."
+      ],
+      "items": [
+        "Обичне документе можете да објавите из одељка Документи агента чији сте власник, у складу с правилима одобравања ваше организације. У разговору отворите картицу за одобравање да бисте видели да ли је прегледана верзија објављена. Ако је документ промењен или је ваш приступ престао, картица објашњава зашто је објављивање заустављено. Проверите документ и свој приступ пре него што затражите нови преглед.",
+        "<strong>Nacrti.</strong> Dokument označen sa <strong>Nacrt</strong> još nije objavljen. Pretraga ga nalazi tek kada bude objavljen.",
+        "<strong>Oznake.</strong> Ukucajte oznake ispod teksta; zarez ili razmak pretvara svaku u etiketu po kojoj možete tražiti dokumente.",
+        "<strong>Veze između dokumenata.</strong> Ukucajte <strong>[[</strong> i početak naslova da povežete drugi dokument. Ako ne postoji, Nessie nudi da ga napravi. Dokument navodi dokumente koji vode do njega pod <strong>Povezano iz</strong>.",
+        "<strong>Prilozi.</strong> <strong>Dodaj prilog</strong> na dnu dokumenta dodaje fajl u njega, bez stavljanja u fasciklu.",
+        "<strong>Asistent.</strong> Dugme <strong>Asistent</strong> u gornjem desnom uglu otvara agenta pored dokumenta. On čita dokument na kome ste i može ga menjati za vas, kroz isti Izmeni i čuvanje koje koristite vi."
+      ]
+    },
+    "files": {
+      "title": "Otpremite fajlove i otvorite ih",
+      "steps": [
+        "Otvorite fasciklu i izaberite <strong>Novo</strong> → <strong>Otpremi…</strong>, ili prevucite fajlove sa računara na fasciklu.",
+        "Pratite napredak otpremanja pri dnu fascikle. Možete otpremiti do 500 fajlova, i do 5 GB, odjednom."
+      ],
+      "items": [
+        "<strong>Pregledi.</strong> PDF-ovi, slike, video, zvuk i tekstualne datoteke otvaraju se u Dokumentima. Ostale Office datoteke, knjige i duge datoteke otvaraju se kao čitljiv tekstualni pregled koji možete pretraživati; preuzmite datoteku za njen izvorni raspored.",
+        "<strong>Word dokumenti.</strong> Otpremite .docx datoteku da biste njen tekst i osnovnu strukturu uvezli u Nessie dokument koji možete uređivati. Formatiranje se može razlikovati. Originalna datoteka ostaje dostupna za preuzimanje i nakon uređivanja dokumenta.",
+        "<strong>Fajlovi spreadsheeta.</strong> Otpremljen .xlsx, .csv ili .tsv fajl postaje spreadsheet koji ovde možete menjati. Pogledajte <spreadsheets>Spreadsheeti</spreadsheets>.",
+        "<strong>Tekstualni fajlovi.</strong> Markdown, HTML i obični tekstualni fajlovi mogu se menjati na mestu sa <strong>Izmeni Markdown</strong>, <strong>Izmeni HTML</strong> ili <strong>Izmeni tekstualni fajl</strong>.",
+        "<strong>Nova verzija datoteke.</strong> Ako izmenite datoteku u drugoj aplikaciji, iz izbornika datoteke izaberite <strong>Učitaj novu verziju…</strong> i izaberite izmijenjenu datoteku. Njezina poveznica i istorija verzija ostaju uz nju.",
+        "<strong>Arhive.</strong> Fajl .zip ili druga arhiva prikazuje svoj sadržaj sa <strong>View archive contents</strong>. <strong>Unarchive</strong> ih smešta u novu fasciklu pored nje. ZIP možete da sačuvate za kasnije preuzimanje. Originalna arhiva ostaje na mestu posle raspakivanja."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Spremite datoteku iz razgovora",
+      "steps": [
+        "Otvorite privitak u razgovoru i pritisnite <strong>Spremi u Dokumente</strong>.",
+        "Izaberite mapu u koju možete pisati. Spremljena datoteka preuzima pravila pristupa te mape, zato prije spremanja proverite ko je može čitati."
+      ]
+    },
+    "htmlMockups": {
+      "title": "HTML makete",
+      "text": [
+        "Otpremite samostalnu HTML datoteku ako već imate oblikovanu stranicu. Izaberite wireframe da skicirate više stranica koje dele komponente; njegove stranice pišu se u YAML-u. Agent može umesto vas da uredi bilo koju od te dve stvari.",
+        "Dokumenti prikazuju HTML makete i wireframeove u ugrađenom okviru za pregled. HTML fajl ima tri prikaza: <strong>Preview</strong> prikazuje stranicu, <strong>Code</strong> prikazuje njen HTML u uređivaču, a <strong>Side by side</strong> prikazuje oba, pri čemu se stranica ažurira dok kucate. Izaberite <strong>Phone</strong> da vidite stranicu u širini telefona.",
+        "Da biste promenili tekst bez diranja koda, pritisnite <strong>Edit text</strong> u Preview i kucajte direktno na stranici. Sve što promenite, na stranici ili u kodu, čuva se dok radite, a napuštanje fajla zatvara tu verziju. JavaScript ostaje isključen dok ne uključite <strong>Interactive preview</strong>, koji pokreće samostalan HTML fajl kako biste isprobali njegove kontrole.",
+        "Da agent promeni stranicu, napišite šta želite u chatu pored nje. Na širokom ekranu chat je otvoren levo; <strong>Chat</strong> ga sakriva ili prikazuje. Razgovor je privatan za vas. Agent svaku izmenu čuva kao novu verziju, a svako ko može da otvori datoteku to vidi.",
+        "Kada drugi imaju fajl otvoren, njihove profilne slike pojavljuju se u traci iznad njega, zajedno s imenom onoga ko ga menja, uključujući agenta. Njihove izmene se prikazuju čim se sačuvaju. Ako oboje kucate istovremeno, zadržavaju se obe izmene; tamo gde ste promenili iste reči, ostaju vaše, a njihove ostaju u istoriji verzija.",
+        "Da ažurirate postojeću maketu, u meniju fajla izaberite <strong>Upload new version…</strong>, pa izaberite izmenjeni HTML fajl. Link i istorija verzija ostaju sačuvani."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframe-ovi",
+      "text": [
+        "Izaberite <strong>Nova</strong> → <strong>Wireframe</strong> da biste skicirali web-mesto ili aplikaciju. Slijedite poveznice u pretpregledu ili koristite <strong>Datoteke</strong> za skok na stranicu. Promjena <strong>Stila wireframea</strong> na <strong>Kartice</strong> ili <strong>Linije</strong> mijenja ga za sve koji otvore wireframe.",
+        "Pritisnite <strong>Uredi s agentom</strong> i recite šta treba promijeniti. Razgovor je privatan za vas. Spremljene izmjene pojavljuju se svima koji mogu otvoriti wireframe."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Uvoz wireframe paketa",
+      "text": [
+        "Da biste premjestili kopiju, izaberite <strong>Download .wf.zip</strong>. U odredišnoj mapi izaberite <strong>New</strong> → <strong>Upload…</strong> i izaberite paket. Uvezeni wireframe može se uređivati i sadrži zajedničke komponente."
+      ]
+    },
+    "versions": {
+      "title": "Vratite se na raniju verziju",
+      "steps": [
+        "Otvorite meni dokumenta i izaberite <strong>Istorija verzija</strong>, ili pritisnite dugme sa satom na dnu otvorenog dokumenta.",
+        "Izaberite verziju. Dve kolone prikazuju šta je ona govorila i šta dokument sada kaže, sa označenim razlikama.",
+        "Pritisnite <strong>Vrati kao novu verziju</strong> da je vratite. Tekst koji je trenutno u upotrebi ostaje i u istoriji, pa se ništa ne gubi."
+      ],
+      "after": [
+        "<strong>Imenuj ovu verziju…</strong> u meniju za uređivanje dokumenta daje trenutnoj verziji ime, pa spisak i mesec dana kasnije ima smisla. Istorija fajla vam omogućava da preuzmete bilo koju raniju verziju."
+      ]
+    },
+    "comments": {
+      "title": "Komentari i beleške",
+      "items": [
+        "<strong>Komentari</strong> stoje ispod dokumenta. Pišite u <strong>Dodaj komentar…</strong>, odgovarajte, reagujte i <strong>Reši</strong> nit kada je završena; <strong>Ponovo otvori</strong> je vraća.",
+        "<strong>Beleške</strong> pripadaju odlomku. Izaberite tekst i pritisnite <strong>Dodaj belešku</strong>; odlomak ostaje istaknut. Ako neko kasnije obriše taj tekst, beleška ostaje na spisku, označena kao siroče."
+      ],
+      "after": [
+        "Agenti čitaju komentare i beleške i mogu ih pisati, pa možete ostaviti belešku za agenta na tačno onoj rečenici koju mislite."
+      ]
+    },
+    "sharing": {
+      "title": "Ko šta može da vidi",
+      "text": [
+        "Mesto na kome dokument živi odlučuje ko ga može videti. Otvorite <strong>Informacije</strong>, ili <strong>Deljenje…</strong> u njegovom meniju, da za svaki dokument vidite odgovor jednostavnim rečima."
+      ],
+      "items": [
+        "<strong>Moji dokumenti</strong> — samo vi, plus svako s kim delite dokument.",
+        "<strong>Docs projekta</strong> — svi u projektu. Da menjate ko ih vidi, menjate članove projekta; nema zasebnog deljenja.",
+        "<strong>Prostor</strong> — osobe koje njegova vidljivost i podešavanja dozvoljavaju.",
+        "<strong>Dokumenti agenta</strong> — osobe koje mogu da vide tog agenta."
+      ]
+    },
+    "share": {
+      "title": "Podelite dokument iz Mojih dokumenata",
+      "steps": [
+        "Desnim klikom na dokument, fajl ili fasciklu, izaberite <strong>Deljenje…</strong>.",
+        "Izaberite osobu pod <strong>Dodaj osobu…</strong>.",
+        "Izaberite <strong>Može da pregleda</strong> da im dozvolite da ga čitaju i preuzmu, ili <strong>Može da menja</strong> da im dozvolite da ga i menjaju.",
+        "Pritisnite <strong>Gotovo</strong>. Odmah ga vide pod <strong>Podeljeno sa mnom</strong>; niko ne mora da ga odobri."
+      ],
+      "after": [
+        "Osoba koja može da menja vaš dokument i dalje ne može da ga deli, premešta, objavljuje ili briše. Njene izmene se čuvaju kao verzije na njeno ime, a vi ih objavljujete. Deljenje fascikle obuhvata i sadržaj koji dodate kasnije. Deljenjem upravljate u timu kojem dokument pripada. Primaoci vide samo dokumente i nazive fascikli kojima imaju pristup. Podeljeni dokumenti se ne pojavljuju u pretrazi druge osobe.",
+        "Ako dokument podelite direktno sa nekim, cilj koji se izvršava u ime te osobe može da čita tekst dokumenta dok je deljenje aktivno. Прималац може да прочита сачувани одговор у разговору о циљу док дељење важи и има приступ осталим изворима."
+      ]
+    },
+    "links": {
+      "title": "Pošaljite link",
+      "text": [
+        "<strong>Kopiraj link</strong> u meniju dokumenta kopira njegovu adresu. <strong>Podeli link</strong> na vrhu otvorenog dokumenta radi isto, a na telefonu otvara sopstveni meni za deljenje telefona. Primalac mora da se prijavi i već da ima pristup."
+      ]
+    },
+    "publicLinks": {
+      "title": "Deljenje dokumenta linkom",
+      "text": [
+        "Podelite dokument ili fajl sa osobom koja nema Nessie nalog. Možete podeliti dokument tima ili projekta koji možete da otvorite i uređujete, ili dokument koji je vaš u <strong>Mojim dokumentima</strong>, ako vaš tim dozvoljava deljenje linkom. Osetljivi dokumenti i dokumenti privatni za agenta ne mogu se na ovaj način deliti."
+      ],
+      "steps": [
+        "У Документима или датотекама агента кликните десним тастером на датотеку и изаберите Дели.",
+        "Ограничите број преузимања (подразумевано три), одредите рок или дозволите приступ свима са везом или једном примаоцу. Прималац мора да унесе код из е-поште. Веза истиче сат времена после првог преузимања.",
+        "Направите везу и копирајте је или је пошаљите е-поштом. Прималац отвара страницу и бира Преузми. Дељење можете прекинути у истом прозору."
+      ],
+      "after": [
+        "Poveznica može prikazivati kasnije verzije dokumenta. Prestaje se otvarati ako je dokument arhiviran, izbrisan ili označen kao osjetljiv. Premještanje dokumenta u drugi tim opoziva poveznicu.",
+        "Vlasnik ili administrator organizacije može otvoriti <strong>Sigurnost</strong> → <strong>Dijeljenje dokumenata</strong> u odabranom timu. Isključivanje dijeljenja poveznica ondje blokira postojeće poveznice dok je postavka isključena. Da biste trajno povukli određeni URL, izaberite <strong>Zaustavi dijeljenje</strong> za tu poveznicu. Ponovno dijeljenje dokumenta stvara novi URL."
+      ]
+    },
+    "organise": {
+      "title": "Preimenujte, premestite i obrišite",
+      "text": [
+        "Desnim klikom na bilo koji dokument ili fasciklu — ili pritisnite njihovo dugme <strong>⋯</strong>, ili ga držite na ekranu osetljivom na dodir — dobijate njihov meni."
+      ],
+      "items": [
+        "<strong>Preimenuj</strong> (F2) menja ime na mestu.",
+        "<strong>Premesti u…</strong> otvara izbor fascikle. Stavke možete i prevući na fasciklu. Ako bi premeštanje promenilo ko ih može videti, Nessie vam kaže ko će ih videti posle i pita pre nego što nastavi.",
+        "<strong>Obriši</strong> pita jednom za jedan dokument ili malu fasciklu. Brisanje fascikle sa više stavki unutra, ili nekoliko stavki odjednom, pita drugi put, jer briše sve unutra za sve. Brisanje se ne može poništiti."
+      ]
+    },
+    "bulk": {
+      "title": "Preuzmite, premestite ili obrišite više odjednom",
+      "steps": [
+        "Otvorite stvarnu mapu i pritisnite <strong>Odaberi dokumente</strong>. Na telefonu proverite njegov izbornik <strong>Više</strong>. Iz odjeljka <strong>Najnovije</strong> ili <strong>Podijeljeno sa mnom</strong> prvo pređite u mapu stavke.",
+        "Označite stavke koje želite, ili <strong>Izaberi sve</strong>.",
+        "Pritisnite <strong>Preuzmi ZIP</strong>, <strong>Premesti u…</strong> ili <strong>Obriši</strong>."
+      ],
+      "after": [
+        "Možete preuzeti stavke koje možete čitati. Za premještanje ili brisanje potreban je pristup za pisanje. Ako premještanje ili brisanje stavke ne uspije, nedovršene stavke možete ponovo pokušati iz iste mape.",
+        "ZIP sadrži do 500 stavki i 60 MiB. Uključuje sadržaj izabranih mapa koje možete čitati. Dokumenti dolaze kao Markdown ili HTML, proračunske tablice kao .xlsx, wireframei kao .wf.zip, a datoteke u izvornom formatu. Ako je odabir prevelik, preuzmite ga u manjim grupama."
+      ]
+    },
+    "phone": {
+      "title": "Na telefonu",
+      "text": [
+        "Dokumenti rade isto na telefonu. Fascikle se otvaraju jedna po jedna; <strong>Novo</strong> → <strong>Otpremi…</strong> dodaje fotografije i fajlove sa telefona u fasciklu u kojoj ste, a <strong>Podeli link</strong> šalje dokument preko menija za deljenje telefona."
+      ]
+    },
+    "download": {
+      "title": "Preuzmite datoteku na svoj uređaj",
+      "steps": [
+        "Otvorite prenesenu datoteku iz <strong>Dokumenata</strong> ili projektovih <strong>Dokumenata</strong>, zatim pritisnite <strong>Preuzmi</strong>. Možete odabrati i <strong>Preuzmi</strong> iz izbornika retka datoteke.",
+        "U aplikaciji za Android izaberite odredišnu mapu. U aplikaciji za iPhone ili iPad izaberite <strong>Spremi u Datoteke</strong> na listu dijeljenja. U pregledniku datoteka prolazi kroz preuzimanja preglednika."
+      ],
+      "after": [
+        "Ako aplikacija traži ažuriranje za preuzimanja, instalirajte ažuriranje ili otvorite Nessie u pregledniku. Za datoteke veće od 64 MiB koristite preglednik."
+      ]
+    },
+    "project": {
+      "title": "Docs projekta",
+      "text": [
+        "Svaki projekat ima sopstvenu fasciklu dokumenata, prikazanu u projektu pod <strong>Docs</strong> i u Dokumentima pod <strong>Projekti</strong>. To je ista fascikla na oba mesta. Svi u projektu mogu da čitaju i pišu u njoj, kao i agenti koji rade u projektu. <strong>Tabele</strong>, na vrhu, prikazuju tabele koje pripadaju projektu."
+      ]
+    },
+    "linkedTickets": {
+      "title": "Pogledajte zadatke povezane sa dokumentom",
+      "text": [
+        "Zadatak može povezati dokumente i fascikle iz svog odeljka <strong>Dokumenti</strong>; pogledajte <boards>Table i zadaci</boards>. Svaki povezani dokument zatim navodi te zadatke pod <strong>Povezani zadaci</strong>, ispod svog teksta.",
+        "Isti takav spisak pojavljuje se na još dva mesta. Na zadatku <strong>Prikazano u</strong> navodi poruke u kojima ga je agent prikazao. Na stranici klijenta u Klijentima <strong>Zadaci</strong> navodi zadatke koji su nastali iz njegovih razgovora."
+      ],
+      "steps": [
+        "Otvorite dokument i pomerite se ispod njegovog teksta.",
+        "Izaberite zadatak da ga otvorite na njegovoj tabli. <strong>Nazad</strong> vas vraća na dokument."
+      ],
+      "after": [
+        "Vidite samo zadatke koje možete da otvorite, i to samo dok projekat zadatka još može da čita dokument. Ostali zadaci se izostavljaju i ne broje se. <strong>Prikaži još zadataka</strong> učitava sledeće."
+      ]
+    },
+    "activity": {
+      "title": "Погледајте шта се променило у документу",
+      "text": [
+        "Испод текста сваки документ има групу <strong>Активност</strong>. Одговара на једно питање: шта се променило и ко је то променио."
+      ],
+      "steps": [
+        "Отворите документ и померите се испод текста.",
+        "Притисните <strong>Активност</strong> за списак од најновијег: када је документ направљен, свака сачувана верзија са аутором и белешком, као и преименовања, премештања, архивирања, враћања и објављивања.",
+        "Притисните <strong>Прикажи више</strong> за старије промене."
+      ],
+      "after": [
+        "Сачуване верзије и прављење остају док документ постоји. Преименовања, премештања, архивирање и објављивање чувају се 31 дан, а списак каже од ког датума може да одговори. Скраћени списак то каже; никад не изгледа потпуно."
+      ]
+    },
+    "agents": {
+      "title": "Agenti i dokumenti",
+      "text": [
+        "Agenti koriste Dokumente kao što to rade ljudi, i nikada ne vide više nego što smeju: agent čita prostor samo kada ih vidljivost ili podešavanja prostora puste unutra."
+      ]
+    },
+    "agentsRead": {
+      "title": "Zamolite agenta da čita ili piše",
+      "text": [
+        "U razgovoru, zamolite agenta da pronađe, pročita, sažme ili napiše dokument. Pretražuje dokumente koje može da čita, otvara ih i odgovara iz njih. Kada piše novi dokument, prozor prikazuje tekst kako stiže dok ga agent piše; pritisnite <strong>Sakrij</strong> da nastavite da radite dok završava, ili <strong>Zaustavi — ništa se ne čuva</strong> da otkažete. Kada se sačuva, <strong>Otvori dokument</strong> vas vodi do njega."
+      ]
+    },
+    "agentsReview": {
+      "title": "Pregledajte šta je agent promenio",
+      "text": [
+        "Dokument koji je agent napisao kao nacrt označen je sa <strong>Nacrt agenta</strong>, a traka sa alatkama fascikle prikazuje <strong>Potrebno pregledati</strong> sa brojem koji čeka. Otvorite jedan i pritisnite <strong>Pregledaj izmene</strong> da vidite šta se promenilo, <strong>Zatraži izmene</strong> da kažete agentu u komentaru, ili <strong>Objavi</strong>. Svaka izmena koju agent napravi je verzija, pa uvek možete vratiti raniju."
+      ]
+    },
+    "agentsLive": {
+      "title": "Pogledajte ko je u dokumentu",
+      "text": [
+        "Kada drugi — ljudi ili agenti — imaju otvoren isti dokument ili spreadsheet, njihove slike se pojavljuju pri vrhu, a njihovo mesto u tekstu je označeno. Pređite mišem preko slike da vidite gde su."
+      ]
+    },
+    "triggers": {
+      "title": "Recite agentu kada se dokument promeni",
+      "text": [
+        "Agent može pregledati dokumente projekta svaki put kada ih neko sačuva — proveravajući ugovor, osvežavajući rezime ili javljajući kanalu šta se promenilo."
+      ],
+      "steps": [
+        "U Docs projekta, ili u prostoru koji svi u organizaciji mogu da vide, desnim klikom na fasciklu, dokument ili fajl izaberite <strong>Javi agentu kada se ovo promeni…</strong>.",
+        "Izaberite agenta i kanal u koji izveštava.",
+        "Izaberite šta ga budi: dokumente, fajlove ili oboje, na <strong>Svako čuvanje</strong> ili samo na <strong>Objavljivanje</strong>.",
+        "Podesite <strong>Period tišine</strong>: koliko agent čeka posle prvog čuvanja, da bi serija izmena postala jedan pregled.",
+        "Napišite agentova <strong>Uputstva</strong> i sačuvajte."
+      ],
+      "after": [
+        "Dokument tada prikazuje <strong>Poslato</strong> agentu na pregled, a <strong>Pregledao</strong> kada ga pogleda; <strong>Otvori nit pregleda</strong> u njegovom meniju otvara razgovor. Pauzirate ili menjate ga u <strong>Admin</strong> → <strong>Automatizacije</strong>. Agent se nikada ne budi zbog sopstvenih izmena, a spreadsheeti ga ne bude."
+      ]
+    },
+    "sync": {
+      "title": "Čuvajte kopiju na svom računaru",
+      "text": [
+        "Uz aplikaciju Nessie Computer, fascikla na vašem računaru može sadržati kopiju dokumenata vašeg tima koja ostaje usklađena u oba smera. Pogledajte <folderSync>Sinhronizacija dokumenata sa računarom</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Šta znače reči",
+      "items": [
+        "<strong>Nacrt</strong> — još nije objavljen. Pretraga ga nalazi kada bude objavljen.",
+        "<strong>Nacrt agenta</strong> — agent ga je napisao ili promenio, a osoba ga još nije pregledala.",
+        "<strong>Potrebno pregledati</strong> — nacrti agenata u ovoj fascikli koji čekaju vas.",
+        "<strong>Pretraživo</strong> — pretraga ga može pronaći. <strong>Indeksira se…</strong> znači da se čita; <strong>Nije indeksirano</strong> kaže zašto se ne može pronaći.",
+        "<strong>Može da pregleda</strong> / <strong>Može da menja</strong> — šta osoba s kojom ste delili mogu da rade.",
+        "<strong>Sinhronizovano sa</strong> — kopija ovih dokumenata se čuva na računaru."
+      ]
+    },
+    "good": {
+      "title": "Dobro je znati",
+      "items": [
+        "Dokumenti pripadaju jednom timu. Ništa iz drugog tima se ovde ne pojavljuje, ni za vlasnike i administratore organizacije.",
+        "Obrisani dokument se ne može vratiti. Arhivirani dokument nestaje iz svoje fascikle, ali se njegove verzije čuvaju.",
+        "Agenti prate isti pristup kao ljudi. Agent kome nije dozvoljen ulaz u prostor ne može da čita šta je u njemu, ko god to traži.",
+        "Povezane AI aplikacije kao što su ChatGPT i Claude mogu da čitaju i menjaju vaše dokumente kao vi. Pogledajte <connect>Povežite ChatGPT i Claude</connect>."
+      ]
+    },
+    "research": {
+      "title": "Istraživanje uz DeepWater",
+      "text": [
+        "Otvorite <strong>Istraživanje</strong> pored polja za poruku u razgovoru ili niti odgovora ili u <strong>Dokumentima</strong>. Ako nije dostupno, pratite uputstva za podešavanje; vlasnik ili administrator organizacije može ga uključiti za tim."
+      ],
+      "steps": [
+        "Unesite pitanje i kontekst pa planirajte uz DeepWater. Odgovarajte planeru kako biste precizirali poglavlja. Proverite predloge pre pokretanja.",
+        "Izaberite dubinu istraživanja, detaljnost poglavlja i jezik izveštaja. Napredna podešavanja obuhvataju kvalitet pretrage, jezike izvora, aktuelnost i stil pisanja. Dubina određuje obim istraživanja; detaljnost poglavlja ne određuje tačan broj reči. Promene se šalju uz sledeći odgovor ili pri pokretanju.",
+        "Izaberite potpuni izveštaj ili samo sažetak i pokrenite istraživanje. Kartica se ažurira u razgovoru. Sačuvani sažetak možete otvoriti dok se priprema potpuni izveštaj. Otvorite rezultat u Dokumentima da pregledate citate ili preuzmite izveštaj i izvore."
+      ],
+      "items": [
+        "Otkazivanje šalje zahtev za zaustavljanje; sačekajte potvrdu. Zaustavljeno istraživanje ne može da se nastavi. Ponovni uvoz ponovo čuva postojeći rezultat, bez ponavljanja istraživanja. Ako se pristup promenio, pratite uputstva za pokretanje novog istraživanja.",
+        "Nepokrenuti nacrt istraživanja je privatan. Objavljivanje na research.deepwater.live podrazumevano je isključeno; uključivanjem završeni izveštaj postaje javan.",
+        "У детаљима извештаја Дисертација бира исцрпна поглавља са опширнијом обрадом и провером доказа. Може потрајати дуже, без одређене дужине. Дубина истраживања остаје независна. Само сажетак прескаче завршни извештај, укључујући дисертацију. Препусти избор DeepWater-у враћа оба подешавања детаља планеру."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Dokumenti u prikazu Kolone: Pregled, Moji dokumenti i fascikla Proleće jelovnik lansiranje jedna pored druge.",
+      "caption": "Kolone: svaka fascikla se otvara pored one iz koje dolazite."
+    },
+    "tree": {
+      "alt": "Dokumenti u prikazu Stablo, sa otvorenim dokumentom Plan lansiranja pored stabla fascikli.",
+      "caption": "Stablo: svaka fascikla levo, otvoreni dokument desno."
+    },
+    "list": {
+      "alt": "Prikaz Lista fascikle, sa datumom izmene, veličinom i vrstom za svaku stavku.",
+      "caption": "Lista: jedna fascikla, sa datumima, veličinama i vrstama."
+    },
+    "newSpace": {
+      "alt": "Dijalog Napravi prostor sa Naziv, izborima Vidljivost i Agenti.",
+      "caption": "Napravite prostor: naziv, ko ga može videti i koji agenti mogu u njemu da rade."
+    },
+    "newMenu": {
+      "alt": "Meni Novo: Fascikla, Dokument, Spreadsheet, Wireframe i Otpremi.",
+      "caption": "Novo dodaje fasciklu, dokument, spreadsheet ili wireframe, ili otprema fajlove."
+    },
+    "archive": {
+      "alt": "Sadržaj arhive naveden u dijalogu, sa dugmetom Raspakuj.",
+      "caption": "Pogledajte unutrašnjost arhive, pa je raspakujte u fasciklu pored nje."
+    },
+    "versions": {
+      "alt": "Istorija verzija koja upoređuje raniju verziju Plana lansiranja sa trenutnom.",
+      "caption": "Istorija verzija označava šta se promenilo. Vrati kao novu verziju vraća raniju."
+    },
+    "share": {
+      "alt": "Dijalog Deljenje za Plan lansiranja, sa jednom osobom koja može da menja.",
+      "caption": "Delite iz Mojih dokumenata: izaberite osobu i da li može da pregleda ili menja."
+    },
+    "menu": {
+      "alt": "Meni za dokument: Otvori, Izmeni, Informacije, Deljenje, Istorija verzija, Preimenuj, Premesti u, Kopiraj link i Obriši.",
+      "caption": "Desni klik na bilo koji dokument ili fasciklu za njegov meni."
+    },
+    "select": {
+      "alt": "Izbor stavki u fascikli, sa dve označene stavke i dugmadima Preuzmi ZIP, Premesti u i Obriši.",
+      "caption": "Izaberite dokumente: preuzmite ZIP, premestite ili obrišite više odjednom."
+    },
+    "phoneFolder": {
+      "alt": "Fascikla dokumenata na telefonu.",
+      "caption": "Fascikla na telefonu."
+    },
+    "phoneDocument": {
+      "alt": "Dokument otvoren na telefonu, sa Podeli link na vrhu i Izmeni na dnu.",
+      "caption": "Dokument na telefonu, sa Podeli link."
+    },
+    "project": {
+      "alt": "Docs projekta, sa njegovim fasciklama u meniju projekta i praznom fasciklom spremnom za fajlove.",
+      "caption": "Docs projekta: ista fascikla kao u Dokumentima, unutar projekta."
+    }
+  }
+}

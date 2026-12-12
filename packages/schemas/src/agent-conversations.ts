@@ -1,3 +1,4 @@
+import { AgentMessageNoticeSchema } from './agent-run-notice.js'
 import { z } from 'zod'
 
 import {
@@ -6,9 +7,9 @@ import {
   RunIdSchema,
   ThreadIdSchema,
   UserIdSchema,
-} from './ids.js'
+} from '@nessie/executor-protocol/ids'
 import { RunStatusSchema, SystemChannelTypeSchema } from './lifecycle.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { DocumentReviewThreadRefSchema } from './document-triggers.js'
 import { TicketWorkThreadRefSchema } from './ticket-work-view.js'
 
@@ -110,6 +111,7 @@ export const AgentConversationRecordSchema = z.object({
    * reveal that something newer exists.
    */
   lastMessagePreview: z.string().nullable(),
+  lastMessageNotice: AgentMessageNoticeSchema.optional(),
   unreadCount: z.number().int().nonnegative(),
   activeRun: AgentConversationActiveRunSchema.nullable(),
   /**
@@ -135,7 +137,7 @@ export const AgentConversationRecordSchema = z.object({
 export type AgentConversationRecord = z.infer<typeof AgentConversationRecordSchema>
 
 /**
- * `POST /api/agents/:agentId/conversations`.
+ * `POST /api/v1/agents/:agentId/conversations`.
  *
  * Every field is optional and every one is `undefined`-or-present, never
  * `null`: `.strict().optional()` rejects an explicit `null`, so a client that
@@ -151,14 +153,14 @@ export const StartAgentConversationBodySchema = z.object({
 }).strict()
 export type StartAgentConversationBody = z.infer<typeof StartAgentConversationBodySchema>
 
-/** `PATCH /api/threads/:threadId` — renaming a conversation. */
+/** `PATCH /api/v1/agents/threads/:threadId` — renaming a conversation. */
 export const RenameThreadBodySchema = z.object({
   title: z.string().trim().min(1).max(CONVERSATION_TITLE_MAX_CHARS),
 }).strict()
 export type RenameThreadBody = z.infer<typeof RenameThreadBodySchema>
 
 /**
- * `PATCH /api/channels/:channelId/conversation-start` — whether pressing this
+ * `PATCH /api/v1/agents/channels/:channelId/conversation-start` — whether pressing this
  * agent DM's entry opens its latest conversation instead of its home. The
  * reader's own, per DM (`channel_members.start_with_latest_conversation`).
  */
@@ -171,5 +173,10 @@ export type SetConversationStartBody = z.infer<typeof SetConversationStartBodySc
 export const AgentConversationSuggestionsSchema = z.object({
   questions: z.array(z.string().trim().min(1).max(180)).max(3),
   generatedAt: TimestampSchema.nullable(),
+  /**
+   * A worker is making fresh questions for an attempt claimed moments ago, so
+   * the home asks again soon instead of waiting for its ordinary poll.
+   */
+  refreshing: z.boolean().default(false),
 })
 export type AgentConversationSuggestions = z.infer<typeof AgentConversationSuggestionsSchema>

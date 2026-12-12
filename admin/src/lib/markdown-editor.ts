@@ -53,7 +53,7 @@ const editorTextLength = (node: Node): number => {
   return extractEditorText(node, false).length
 }
 
-const collectMentionRanges = (editor: HTMLElement): MentionRange[] => {
+export const collectMentionRanges = (editor: HTMLElement): MentionRange[] => {
   const ranges: MentionRange[] = []
   let offset = 0
 

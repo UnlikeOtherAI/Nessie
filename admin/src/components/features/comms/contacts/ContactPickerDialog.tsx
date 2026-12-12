@@ -67,7 +67,9 @@ export const ContactPickerDialog = ({ contact, onClose, onPick, open }: {
                 {found.map((row) => (
                   <Row
                     key={row.id}
-                    leading={<CustomerIdentityTile name={row.label} seed={row.seed} size={30} />}
+                    leading={(
+                      <CustomerIdentityTile name={row.label} pictureUrl={row.pictureUrl} seed={row.seed} size={30} />
+                    )}
                     onClick={() => {
                       setDraft('')
                       setQuery('')

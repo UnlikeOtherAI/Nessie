@@ -6,7 +6,7 @@ import test from 'node:test'
 import websocket from '@fastify/websocket'
 import Fastify from 'fastify'
 
-import { registerBrowserCloudViewerRoutes } from '../src/sections/executors/routes/browser-cloud-viewer.js'
+import { registerBrowserCloudViewerRoutes } from '../src/routes/browser-cloud-viewer.js'
 
 const sessionId = '11111111-1111-4111-8111-111111111111'
 const actorContext = {
@@ -24,8 +24,6 @@ const activeSession = {
   endedAt: null,
   expiresAt: new Date(Date.now() + 60_000),
   id: sessionId,
-  personalAccess: false,
-  personalAccessGrantId: null,
   runId: null,
   shared: false,
   startedAt: new Date(),
@@ -46,25 +44,23 @@ test('a screenshot captured before a browser grant revoke is never returned', as
   const capture = deferred<string | null>()
   let grantActive = true
   let grantChecks = 0
-  await app.register(async (scoped) => {
-    registerBrowserCloudViewerRoutes(scoped, {
-      authSecret: 'test-secret',
-      authenticateRequest: async () => ({ actorContext }),
-      browserViewerOperations: {
-        agentHasBrowserOpenGrant: async () => {
-          grantChecks += 1
-          return grantActive
-        },
-        captureLiveBrowserScreenshot: async () => {
-          started.release()
-          return capture.promise
-        },
-        loadViewableSession: async () => activeSession,
+  registerBrowserCloudViewerRoutes(app, {
+    authSecret: 'test-secret',
+    authenticateRequest: async () => ({ actorContext }),
+    browserViewerOperations: {
+      agentHasBrowserOpenGrant: async () => {
+        grantChecks += 1
+        return grantActive
       },
-      prisma: {},
-      requireActorContext: () => actorContext,
-    } as never)
-  }, { prefix: '/api/v1/executors' })
+      captureLiveBrowserScreenshot: async () => {
+        started.release()
+        return capture.promise
+      },
+      loadViewableSession: async () => activeSession,
+    },
+    prisma: {},
+    requireActorContext: () => actorContext,
+  } as never)
   await app.ready()
   try {
     const response = app.inject({ method: 'GET', url: `/api/v1/executors/browser-sessions/${sessionId}/screenshot` })
@@ -87,25 +83,23 @@ test('a screenshot captured before its bearer is revoked is never returned', asy
   const capture = deferred<string | null>()
   let revoked = false
   let authenticationChecks = 0
-  await app.register(async (scoped) => {
-    registerBrowserCloudViewerRoutes(scoped, {
-      authSecret: 'test-secret',
-      authenticateRequest: async () => {
-        authenticationChecks += 1
-        return revoked ? null : { actorContext }
+  registerBrowserCloudViewerRoutes(app, {
+    authSecret: 'test-secret',
+    authenticateRequest: async () => {
+      authenticationChecks += 1
+      return revoked ? null : { actorContext }
+    },
+    browserViewerOperations: {
+      agentHasBrowserOpenGrant: async () => true,
+      captureLiveBrowserScreenshot: async () => {
+        started.release()
+        return capture.promise
       },
-      browserViewerOperations: {
-        agentHasBrowserOpenGrant: async () => true,
-        captureLiveBrowserScreenshot: async () => {
-          started.release()
-          return capture.promise
-        },
-        loadViewableSession: async () => activeSession,
-      },
-      prisma: {},
-      requireActorContext: () => actorContext,
-    } as never)
-  }, { prefix: '/api/v1/executors' })
+      loadViewableSession: async () => activeSession,
+    },
+    prisma: {},
+    requireActorContext: () => actorContext,
+  } as never)
   await app.ready()
   try {
     const response = app.inject({ method: 'GET', url: `/api/v1/executors/browser-sessions/${sessionId}/screenshot` })
@@ -124,12 +118,10 @@ test('a screenshot captured before its bearer is revoked is never returned', asy
 
 test('the removed HTTP input endpoint is not an alternate control path', async () => {
   const app = Fastify()
-  await app.register(async (scoped) => {
-    registerBrowserCloudViewerRoutes(scoped, {
-      prisma: {},
-      requireActorContext: () => actorContext,
-    } as never)
-  }, { prefix: '/api/v1/executors' })
+  registerBrowserCloudViewerRoutes(app, {
+    prisma: {},
+    requireActorContext: () => actorContext,
+  } as never)
   await app.ready()
   try {
     const result = await app.inject({
@@ -143,7 +135,7 @@ test('the removed HTTP input endpoint is not an alternate control path', async (
   }
 })
 
-import { registerBrowserCloudCanvasRoutes } from '../src/sections/executors/routes/browser-cloud-canvas.js'
+import { registerBrowserCloudCanvasRoutes } from '../src/routes/browser-cloud-canvas.js'
 
 test('a Home navigation queued behind a lock is dropped when access changes', async () => {
   const app = Fastify()
@@ -170,27 +162,31 @@ test('a Home navigation queued behind a lock is dropped when access changes', as
     ;(request as unknown as { actorContext: typeof actorContext }).actorContext = actorContext
     done()
   })
-  await app.register(async (scoped) => {
-    registerBrowserCloudCanvasRoutes(scoped, {
-      authSecret: 'test-secret',
-      authenticateRequest: async () => ({ actorContext }),
-      browserCanvasOperations: {
-        agentHasBrowserOpenGrant: async () => access,
-        claimSessionControl: async () => true,
-        connectCdp: async () => cdp,
-        dispatchHumanBrowserInput: async () => { dispatched += 1 },
-        loadSessionCapability: async () => ({ connectUrl: 'wss://example.test/cdp' }),
-        loadViewableSession: async () => access ? phoneSession : null,
-        touchResumedSession: async () => undefined,
-        withCloudBrowserSessionControlLock: async (_prisma, _input, drive) => {
-          lockEntered.release()
-          await unlock.promise
-          return drive({} as never)
-        },
+  registerBrowserCloudCanvasRoutes(app, {
+    authSecret: 'test-secret',
+    authenticateRequest: async () => ({ actorContext }),
+    browserCanvasOperations: {
+      agentHasBrowserOpenGrant: async () => access,
+      attachOwnedPage: async () => 'page',
+      liveTabs: async () => [],
+      claimSessionControl: async (_database, input) => {
+        assert.equal(input.sourceActor, actorContext, 'canvas gestures retain the freshly admitted original')
+        assert.equal(input.teamId, actorContext.tenant.teamId)
+        return true
       },
-      prisma: {},
-    } as never)
-  }, { prefix: '/api/v1/executors' })
+      connectCdp: async () => cdp,
+      dispatchHumanBrowserInput: async () => { dispatched += 1 },
+      loadSessionCapability: async () => ({ connectUrl: 'wss://example.test/cdp' }),
+      loadViewableSession: async () => access ? phoneSession : null,
+      touchResumedSession: async () => undefined,
+      withCloudBrowserSessionControlLock: async (_prisma, _input, drive) => {
+        lockEntered.release()
+        await unlock.promise
+        return drive({} as never)
+      },
+    },
+    prisma: {},
+  } as never)
   await app.listen({ host: '127.0.0.1', port: 0 })
   const { port } = app.server.address() as AddressInfo
   const socket = new WebSocket(`ws://127.0.0.1:${port}/api/v1/executors/browser-sessions/${sessionId}/canvas`)
@@ -207,6 +203,69 @@ test('a Home navigation queued behind a lock is dropped when access changes', as
     const [close] = await once(socket, 'close') as [{ code: number }]
     assert.equal(close.code, 1011)
     assert.equal(dispatched, 0)
+  } finally {
+    socket.close()
+    await app.close()
+  }
+})
+
+test('a watch-only canvas frames the browser but never claims or drives it', async () => {
+  const app = Fastify()
+  await app.register(websocket)
+  let claims = 0
+  let dispatched = 0
+  const cdp = {
+    activatePage: async () => undefined,
+    attachToPage: async () => 'page',
+    call: async (method: string) => {
+      if (method === 'Page.captureScreenshot') return { data: 'frame' }
+      if (method === 'Runtime.evaluate') return { result: { value: 'https://example.test' } }
+      return {}
+    },
+    close: () => undefined,
+    closed: Promise.resolve(),
+    pageSessionId: () => 'page',
+    targets: async () => [],
+  }
+  app.addHook('onRequest', (request, _reply, done) => {
+    ;(request as unknown as { actorContext: typeof actorContext }).actorContext = actorContext
+    done()
+  })
+  registerBrowserCloudCanvasRoutes(app, {
+    authSecret: 'test-secret',
+    authenticateRequest: async () => ({ actorContext }),
+    browserCanvasOperations: {
+      agentHasBrowserOpenGrant: async () => true,
+      attachOwnedPage: async () => 'page',
+      liveTabs: async () => [],
+      claimSessionControl: async () => { claims += 1; return true },
+      connectCdp: async () => cdp,
+      dispatchHumanBrowserInput: async () => { dispatched += 1 },
+      loadSessionCapability: async () => ({ connectUrl: 'wss://example.test/cdp' }),
+      // The viewer holds control: a full canvas would accept this gesture.
+      loadViewableSession: async () => activeSession,
+      touchResumedSession: async () => undefined,
+      withCloudBrowserSessionControlLock: async (_prisma, _input, drive) => drive({} as never),
+    },
+    prisma: {},
+  } as never)
+  await app.listen({ host: '127.0.0.1', port: 0 })
+  const { port } = app.server.address() as AddressInfo
+  const socket = new WebSocket(`ws://127.0.0.1:${port}/api/v1/executors/browser-sessions/${sessionId}/canvas?watch=1`)
+  try {
+    await once(socket, 'open')
+    const [frame] = await once(socket, 'message') as [{ data: string }]
+    assert.equal(JSON.parse(frame.data).type, 'frame')
+    socket.send(JSON.stringify({ type: 'input', input: { type: 'reload' } }))
+    let refusal: { code?: string; type?: string } = {}
+    while (refusal.type !== 'error') {
+      const [message] = await once(socket, 'message') as [{ data: string }]
+      refusal = JSON.parse(message.data) as typeof refusal
+    }
+    assert.equal(refusal.code, 'WATCH_ONLY')
+    assert.equal(dispatched, 0, 'a watch-only canvas never reaches CDP with a gesture')
+    assert.equal(claims, 0, 'a watch-only canvas never renews or takes control')
+    assert.equal(socket.readyState, WebSocket.OPEN, 'a refused gesture leaves the picture running')
   } finally {
     socket.close()
     await app.close()

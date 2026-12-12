@@ -1,0 +1,161 @@
+import { LineDiffView } from '../../shared/LineDiffView'
+import type { AgentTemplateDetail } from '@nessie/schemas/agent-packages'
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { Notice } from '../../primitives/Notice'
+import { CatalogContentCheckDetails } from '../../shared/CatalogContentCheckDetails'
+import { Section } from '../../shared/PageBody'
+import { diffChanged, lineDiff } from '../../shared/line-diff'
+import {
+  agentTemplateAgentPath,
+  agentTemplatePath,
+  agentTemplatePublishBlock,
+  checkedPart,
+  checkedTextPaths,
+  type AgentTemplateChange,
+} from './agent-template-view'
+
+/**
+ * The safety check of the working copy: what it is, how it stands, and where
+ * anything it found is. It is asked for from here or from the page's next
+ * step; an uploaded package's check starts by itself.
+ */
+export const TemplateCheckTab = ({ checking, detail, onCheck }: {
+  checking: boolean
+  detail: AgentTemplateDetail
+  onCheck: () => void
+}) => {
+  const { t } = useTranslation('agentStore')
+  const navigate = useOpenRoute()
+  const block = agentTemplatePublishBlock(detail)
+  const running = block === 'checking'
+  const state = detail.revision === 0 ? 'shipped' : !detail.check ? 'none' : running ? 'running'
+    : detail.check.state === 'clean' ? 'clean' : 'found'
+  const paths = checkedTextPaths(detail.draft)
+  const missingSkills = detail.skills.filter((skill) => !skill.published)
+
+  return (
+    <Section description={t('templates.check.description')} title={t('templates.tabs.check')}>
+      <div className="grid max-w-2xl gap-4" data-testid="template-check">
+        {/* While changes wait, the page's next step above already says how the check stands. */}
+        {block === 'nothing_to_publish' ? (
+          <Notice data-testid={`template-check-${state}`} tone={state === 'clean' ? 'success' : 'neutral'}>
+            {t(`templates.check.state.${state}`)}
+          </Notice>
+        ) : <span data-testid={`template-check-${state}`} hidden />}
+        <CatalogContentCheckDetails
+          documentPaths={paths}
+          onDocument={(path) => {
+            const part = checkedPart(path, detail.draft)
+            if (part?.agentId) void navigate(agentTemplateAgentPath(detail.key, part.agentId))
+            else if (part) void navigate(`${agentTemplatePath(detail.key)}?tab=after`)
+          }}
+          // Named as the editor names it: whose text, and which one.
+          pathLabel={(path) => {
+            const part = checkedPart(path, detail.draft)
+            if (!part) return path === 'bundle' ? t('templates.check.wholePackage') : undefined
+            const agent = part.agentId
+              ? detail.draft.agents.find((candidate) => candidate.id === part.agentId)?.name : undefined
+            const what = 'name' in part && part.name ? part.name : t(`templates.check.parts.${part.kind}`)
+            return [agent, what].filter(Boolean).join(' · ')
+          }}
+          review={detail.check}
+        />
+        {detail.revision > 0 && !running ? (
+          <div>
+            <button className="admin-button admin-button-secondary" data-testid="template-check-again"
+              disabled={checking} onClick={onCheck} type="button">
+              {t(detail.check ? 'templates.check.again' : 'templates.check.run')}
+            </button>
+          </div>
+        ) : null}
+        {/* Only when something is missing: a skill that is published needs nothing from anybody. */}
+        {missingSkills.length > 0 ? (
+          <div className="grid gap-2" data-testid="template-skills">
+            <h3 className="text-sm font-medium text-[color:var(--tx)]">{t('templates.check.skillsTitle')}</h3>
+            <p className="text-sm text-[color:var(--tx2)]">{t('templates.check.skillsMissing')}</p>
+            <ul className="grid gap-1 text-sm">
+              {missingSkills.map((skill) => (
+                <li className="flex flex-wrap items-center gap-2" key={skill.slug}>
+                  <code className="text-xs text-[color:var(--tx2)]">{skill.slug}</code>
+                  <span className="text-[color:var(--tx3)]">
+                    {t(skill.required ? 'templates.check.skillNotPublished' : 'templates.check.skillOptional')}
+                  </span>
+                  <Link className="text-[color:var(--lnk)] hover:underline" to={skill.skillId
+                    ? `/admin/advanced/skills/${encodeURIComponent(skill.skillId)}` : '/admin/advanced/skills'}>
+                    {t('templates.check.openSkill')}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </div>
+    </Section>
+  )
+}
+
+/** One text as teams have it against the working copy, line by line. */
+const TextChange = ({ after, before }: { after: string; before: string }) => {
+  const lines = useMemo(() => lineDiff(before, after), [before, after])
+  if (!diffChanged(lines)) return null
+  return (
+    <LineDiffView lines={lines} />
+  )
+}
+
+/**
+ * What publishing would change for teams: the working copy against what they
+ * are offered now. Short changes first, then each changed text.
+ */
+export const TemplateChangesTab = ({ changes, detail }: {
+  changes: readonly AgentTemplateChange[]
+  detail: AgentTemplateDetail
+}) => {
+  const { t } = useTranslation('agentStore')
+  const none = !detail.hasUnpublishedChanges || changes.length === 0
+  return (
+    <Section description={t(detail.livePackage ? 'templates.changes.description' : 'templates.changes.descriptionNew')}
+      title={t('templates.tabs.changes')}>
+      {none ? (
+        <p className="text-sm text-[color:var(--tx3)]" data-testid="template-changes-none">
+          {t('templates.changes.none')}
+        </p>
+      ) : (
+        <ul className="grid max-w-3xl gap-4" data-testid="template-changes">
+          {changes.map((change, index) => (
+            <li className="grid gap-2 text-sm" key={`${change.kind}-${index}`}>
+              {change.kind === 'agent_added' ? <span>{t('templates.changes.agentAdded', { name: change.name })}</span>
+                : change.kind === 'agent_removed'
+                  ? <span>{t('templates.changes.agentRemoved', { name: change.name })}</span>
+                  : change.kind === 'setting' ? (
+                    <span>
+                      <span className="font-medium text-[color:var(--tx)]">
+                        {[change.agentName, t(`templates.changes.fields.${change.field}`)].filter(Boolean).join(' · ')}
+                      </span>
+                      <span className="mt-1 block text-[color:var(--tx3)] line-through">
+                        {change.before || t('templates.changes.empty')}
+                      </span>
+                      <span className="block text-[color:var(--tx2)]">
+                        {change.after || t('templates.changes.empty')}
+                      </span>
+                    </span>
+                  ) : (
+                    <>
+                      <span className="font-medium text-[color:var(--tx)]">
+                        {[change.agentName, change.name ?? t(`templates.check.parts.${change.which}`)]
+                          .filter(Boolean).join(' · ')}
+                      </span>
+                      <TextChange after={change.after} before={change.before} />
+                    </>
+                  )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
+  )
+}

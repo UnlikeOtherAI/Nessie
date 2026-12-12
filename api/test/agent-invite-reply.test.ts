@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 import type { AgentRecord, AuthorizedActionContext, OrchestrateDecideJobPayload } from '@nessie/schemas'
-import { enqueueInvitedAgentMentionReplay } from '../src/sections/agents/services/agent-invite-reply.js'
+import { enqueueInvitedAgentMentionReplay } from '../src/services/agent-invite-reply.js'
 
 const agentId = '00000000-0000-4000-8000-000000000001'
 const channelId = '00000000-0000-4000-8000-000000000002'
@@ -43,6 +43,7 @@ test('replays the exact pending mention after its agent is invited', async () =>
         messageWhere = where
         return {
           content: '@Hardware Watch\u00a0all good?',
+          metadata: { mentions: { agentMentions: [{ type: 'agent', agentId }] } },
           id: messageId,
           role: 'user',
           threadId,

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { registerAgentRoutes } from '../../src/sections/agents/routes/agents.js'
+import { registerAgentRoutes } from '../../src/routes/agents.js'
 import { IDS, foreignOwner, makeApp, seedTenants } from './harness.js'
 import { TenantStore } from './tenant-store.js'
 
@@ -31,19 +31,10 @@ const seedAgent = (store: TenantStore) => {
   ])
 }
 
-const registerScopedAgentRoutes = (
-  app: Parameters<typeof registerAgentRoutes>[0],
-  deps: Parameters<typeof registerAgentRoutes>[1],
-) => {
-  void app.register(async (scoped) => {
-    registerAgentRoutes(scoped, deps)
-  }, { prefix: '/api/v1/agents' })
-}
-
 test('GET /api/v1/agents never lists another org\'s agents', async () => {
   const store = new TenantStore()
   seedAgent(store)
-  const app = makeApp(registerScopedAgentRoutes, store, foreignOwner())
+  const app = makeApp(registerAgentRoutes, store, foreignOwner())
 
   const res = await app.inject({ method: 'GET', url: '/api/v1/agents' })
   assert.equal(res.statusCode, 200)
@@ -54,7 +45,7 @@ test('GET /api/v1/agents never lists another org\'s agents', async () => {
 test('PUT /api/v1/agents/:id rejects updating another org\'s agent', async () => {
   const store = new TenantStore()
   const rows = seedAgent(store)
-  const app = makeApp(registerScopedAgentRoutes, store, foreignOwner())
+  const app = makeApp(registerAgentRoutes, store, foreignOwner())
 
   const res = await app.inject({
     method: 'PUT',
@@ -69,7 +60,7 @@ test('PUT /api/v1/agents/:id rejects updating another org\'s agent', async () =>
 test('POST /api/v1/agents/:id/bindings rejects binding to another org\'s channel', async () => {
   const store = new TenantStore()
   seedAgent(store)
-  const app = makeApp(registerScopedAgentRoutes, store, foreignOwner())
+  const app = makeApp(registerAgentRoutes, store, foreignOwner())
 
   const res = await app.inject({
     method: 'POST',
@@ -85,7 +76,7 @@ test('POST /api/v1/agents/:id/bindings rejects binding to another org\'s channel
 test('GET /api/v1/agents/:id/status 404s on another org\'s agent', async () => {
   const store = new TenantStore()
   seedAgent(store)
-  const app = makeApp(registerScopedAgentRoutes, store, foreignOwner())
+  const app = makeApp(registerAgentRoutes, store, foreignOwner())
 
   const res = await app.inject({ method: 'GET', url: `/api/v1/agents/${IDS.agentA}/status` })
   assert.equal(res.statusCode, 404)

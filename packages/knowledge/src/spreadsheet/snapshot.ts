@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream'
 
-import { Prisma } from '@prisma/client'
 import type { LedgerAttribution } from '@nessie/runtime'
+import type { KnowledgeInferenceOrigin } from '@nessie/schemas'
 import { canonicalHash, projectWorkbook } from '@nessie/spreadsheet'
 
 import { exportXlsxBytes } from './engine.js'
@@ -12,6 +12,7 @@ import {
   modelAtHead,
 } from './head.js'
 import type { SpreadsheetServiceDeps, SpreadsheetWriteActor } from './deps.js'
+import { readSpreadsheetInferenceOrigin, spreadsheetInferenceScope } from './inference-origin.js'
 
 /**
  * Durable versions — the safety net the whole design leans on.
@@ -60,11 +61,11 @@ export type SnapshotResult = {
 
 type RenderedWorkbook = {
   seq: number
-  batchesAtSnapshot: number
   bytes: Buffer
   xlsx: Buffer
   body: string
   sourceContentHash: string
+  inferenceOrigin?: KnowledgeInferenceOrigin
 }
 
 const renderAtHead = async (
@@ -76,9 +77,12 @@ const renderAtHead = async (
     const head = await loadHead(tx as never, input.organizationId, input.pageId)
     assertEngineMatches(head)
     const workbook = await modelAtHead(deps, tx as never, head)
+    const page = await tx.knowledgePage.findFirstOrThrow({
+      where: { id: input.pageId, organizationId: input.organizationId },
+      select: { organizationId: true, spaceId: true },
+    })
     return {
       seq: Number(head.headSeq),
-      batchesAtSnapshot: head.batchesSinceSnapshot,
       bytes: Buffer.from(workbook.model.toBytes()),
       // Synchronous in the binding, and ~4 s for a million cells — which is
       // why a large export belongs on the worker. At Nessie's caps this is
@@ -88,6 +92,9 @@ const renderAtHead = async (
       // Never a hash of the bytes: `toBytes()` is not byte-deterministic, so
       // an unchanged workbook would hash differently on every save.
       sourceContentHash: canonicalHash(workbook.model),
+      inferenceOrigin: readSpreadsheetInferenceOrigin(
+        head.inferenceOrigin, await spreadsheetInferenceScope(tx, page), Number(head.headSeq),
+      ),
     }
   })
 
@@ -135,17 +142,22 @@ export const createSpreadsheetSnapshot = async (
       trust: 'explicitly_confirmed',
       body: rendered.body,
       sourceContentHash: rendered.sourceContentHash,
+      // Explicit null keeps a later snapshot caller from supplying authority
+      // for earlier bytes whose head writer had no admitted identity.
+      inferenceOrigin: rendered.inferenceOrigin ?? null,
+      spreadsheetSnapshotSeq: rendered.seq,
     })
   } catch (error) {
-    // Never leave a blob behind that no row points at.
+    // A committed version can outlive a lost acknowledgement. Only staged
+    // bytes are ours to release; a saved source still belongs to its version.
     await deps.fileService
-      .delete(xlsxAttachment.attachment.id, input.organizationId, input.attribution, scope)
+      .delete(xlsxAttachment.attachment.id, input.organizationId, input.attribution, scope, { onlyUnreferenced: true })
       .catch(() => undefined)
     throw error
   }
   if (!version) {
     await deps.fileService
-      .delete(xlsxAttachment.attachment.id, input.organizationId, input.attribution, scope)
+      .delete(xlsxAttachment.attachment.id, input.organizationId, input.attribution, scope, { onlyUnreferenced: true })
       .catch(() => undefined)
     throw new Error('Spreadsheet version could not be written')
   }
@@ -166,21 +178,6 @@ export const createSpreadsheetSnapshot = async (
     rendered.bytes,
     true,
   ).catch(() => undefined)
-
-  await deps.prisma.$transaction(async (tx) => {
-    await lockSpreadsheetPage(tx as never, input.pageId)
-    // Batches that landed while the xlsx was being written still count as
-    // unsaved, so the decrement is by what was pending when the model was
-    // read rather than a reset to zero.
-    await tx.$executeRaw(Prisma.sql`
-      UPDATE spreadsheet_heads
-      SET snapshot_version_id = ${version.id}::uuid,
-          snapshot_seq = ${BigInt(rendered.seq)},
-          batches_since_snapshot = GREATEST(0, batches_since_snapshot - ${rendered.batchesAtSnapshot}),
-          updated_at = now()
-      WHERE page_id = ${input.pageId}::uuid
-    `)
-  })
 
   if (deps.publish) {
     await deps.publish('sheet.snapshot', {

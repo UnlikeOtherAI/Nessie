@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { uploadFileWithProgress } from '../../lib/upload-xhr'
@@ -57,13 +58,14 @@ export const useBanner = () => {
   })
 }
 
-export const useNews = () => {
+/** `enabled: false` holds the read back, e.g. a badge that can wait for idle. */
+export const useNews = ({ enabled = true }: { enabled?: boolean } = {}) => {
   const apiClient = useApiClient()
   const { me } = useAuthSession()
   return useQuery<NewsFeed>({
     queryKey: keys.newsForUser(me?.user.id),
     queryFn: () => apiClient.get('/api/v1/billing-platform/news'),
-    enabled: Boolean(me?.user.id),
+    enabled: enabled && Boolean(me?.user.id),
     refetchInterval: 30_000,
   })
 }
@@ -74,8 +76,7 @@ export const useMarkNewsRead = () => {
   const { me } = useAuthSession()
   const queryKey = keys.newsForUser(me?.user.id)
   return useMutation({
-    mutationFn: (throughVersion: number) =>
-      apiClient.post('/api/v1/billing-platform/news/read', { throughVersion }),
+    mutationFn: (throughVersion: number) => apiClient.post('/api/v1/billing-platform/news/read', { throughVersion }),
     onMutate: async () => {
       await cache.cancelQueries({ queryKey })
       const previous = cache.getQueryData<NewsFeed>(queryKey)
@@ -116,7 +117,7 @@ export const useOperatorAnnouncements = (enabled: boolean) => {
   const apiClient = useApiClient()
   return useQuery<OperatorAnnouncements>({
     queryKey: keys.operator,
-    queryFn: () => apiClient.get('/api/v1/billing-platform/announcements'),
+    queryFn: () => apiClient.get('/api/v1/billing-platform/platform/announcements'),
     enabled,
   })
 }
@@ -126,7 +127,7 @@ export const useSaveBanner = () => {
   const cache = useQueryClient()
   return useMutation({
     mutationFn: (input: Pick<Banner, 'text' | 'linkUrl' | 'active'>) =>
-      apiClient.put<Banner>('/api/v1/billing-platform/announcements/banner', input),
+      apiClient.put<Banner>('/api/v1/billing-platform/platform/announcements/banner', input),
     onSuccess: () => {
       void cache.invalidateQueries({ queryKey: keys.operator })
       void cache.invalidateQueries({ queryKey: keys.banner })
@@ -140,8 +141,8 @@ export const useSaveArticle = () => {
   return useMutation({
     mutationFn: ({ id, input }: { id: string | null; input: ArticleInput }) =>
       id
-        ? apiClient.put<NewsArticle>(`/api/v1/billing-platform/news/${id}`, input)
-        : apiClient.post<NewsArticle>('/api/v1/billing-platform/news', input),
+        ? apiClient.put<NewsArticle>(`/api/v1/billing-platform/platform/announcements/news/${id}`, input)
+        : apiClient.post<NewsArticle>('/api/v1/billing-platform/platform/announcements/news', input),
     onSuccess: () => {
       void cache.invalidateQueries({ queryKey: keys.operator })
       void cache.invalidateQueries({ queryKey: keys.news })
@@ -155,7 +156,7 @@ export const useUploadNewsImage = () => {
   return useMutation({
     mutationFn: ({ id, file }: { id: string; file: File }) =>
       uploadFileWithProgress<{ imageUrl: string }>(
-        `/api/v1/billing-platform/news/${id}/image`, file, token,
+        `/api/v1/billing-platform/platform/announcements/news/${id}/image`, file, token,
       ),
     onSuccess: () => {
       void cache.invalidateQueries({ queryKey: keys.operator })
@@ -168,7 +169,7 @@ export const useDeleteArticle = () => {
   const apiClient = useApiClient()
   const cache = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) => apiClient.delete(`/api/v1/billing-platform/news/${id}`),
+    mutationFn: (id: string) => apiClient.delete(`/api/v1/billing-platform/platform/announcements/news/${id}`),
     onSuccess: () => {
       void cache.invalidateQueries({ queryKey: keys.operator })
       void cache.invalidateQueries({ queryKey: keys.news })

@@ -8,13 +8,13 @@ import {
   type AgentConversationRecord,
 } from '@nessie/schemas'
 
-import { conversationPath } from '../src/components/features/agents/conversations/AgentConversationList'
+import { conversationPath } from '../src/lib/conversation-path'
 import {
   conversationDisplayTitle,
   conversationRoomEyebrow,
   conversationRoomLabel,
   formatConversationTime,
-} from '../src/components/features/agents/conversations/conversation-presentation'
+} from '../src/facades/agents/conversations/conversation-presentation'
 import {
   conversationBodyLine,
   conversationStatus,
@@ -23,8 +23,8 @@ import {
 import {
   focusComposerState,
   readFocusComposerIntent,
-} from '../src/components/features/agents/conversations/conversation-intent'
-import { unlistedStandingConversation } from '../src/components/features/agents/conversations/standing-conversation'
+} from '../src/facades/agents/conversations/conversation-intent'
+import { unlistedStandingConversation } from '../src/facades/agents/conversations/standing-conversation'
 import { applyConversationTitle } from '../src/facades/messages/hooks'
 import {
   fullScreenSidePanelOpen,

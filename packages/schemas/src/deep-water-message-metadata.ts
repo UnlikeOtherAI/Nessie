@@ -92,7 +92,7 @@ export const DeepWaterNoticeKindSchema = z.enum([
   'start_identity_changed',
   /** The agent that asked could not be woken, so the person is told instead. */
   'wake_unreachable',
-  /** The agent working on the brief has been woken as often as a brief allows. */
+  /** The agent working on the brief is still going back and forth with the planner; it carries on. */
   'wake_cap',
 ])
 export type DeepWaterNoticeKind = z.infer<typeof DeepWaterNoticeKindSchema>

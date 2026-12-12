@@ -10,13 +10,21 @@ this document.
 
 ## Table of Contents
 
+- [Threat model and verification](threat-model-and-verification.md)
+
 - [Protocol and threat model](#1-scope-and-non-goals)
 - [Sandbox, forced egress, and credentials](sandbox-forced-egress-and-credentials.md)
 - [Conversation leases](conversation-leases.md) — how a person's own follow-ups keep local apps
 - [Host coding sessions: the `coding-sessions` bridge](host-coding-sessions.md)
 - [Live terminal sessions](terminal-sessions.md) — tmux/ConPTY, read-only viewers, sharing, setup and verification
+- [Live coding sessions](live-sessions.md) — the daemon doorbell socket, session change push, owner alerts and answers
+- [Computer monitoring](computer-monitoring.md) — on-demand readings and a locally cached minute of history
 - [Host coding sessions: containment and teardown, per supervisor](host-coding-sessions-containment.md)
 - [Command attachments](command-attachments.md) — the images a result references, uploaded before its receipt
+- [Command cancellation](command-cancellation.md) — signed Stop/Pause delivery and process teardown
+- [Managed runtime custody](managed-runtime-custody.md) — native process admission and installed release proof
+- [Personal inference sign-in](personal-inference-auth.md) — local OAuth, profile authority and credential custody
+- [Folder sync](folder-sync.md) — the signed `sync` lane that mirrors a private computer owner's Documents
 
 ## 1. Scope and non-goals
 
@@ -72,9 +80,15 @@ An `ExecutorPrivateAssignment` is valid only for `private`. A user has `use`
 or `admin`; an agent has `use` only. At least one active human private admin is
 required while the executor is usable. Direct removal of the final admin fails.
 If an offboarding transaction leaves none, the executor stops new work, drains,
-and revokes. An organization owner can perform revocation-only break-glass
-without seeing private roster, sessions, or content; private access is never
-silently transferred.
+and revokes. A current organization owner or admin can perform revocation-only
+break-glass (`revoke` or `remove`) within the selected team without seeing private
+roster, sessions, or content; private access is never silently transferred.
+Prepare, confirm and the lifecycle mutation share the same action-specific
+authority. Bound roles come from fresh canonical UOA admission and locked current
+custody, never a local membership mirror or caller role claim. Local installations
+use active local membership and reject UOA-bound user substitution. Pause, resume
+and drain still require ordinary computer-management authority. Disconnect and
+remove retain ordinary confirmation without requiring an additional factor.
 
 Paginated agent lists, atomic agent access changes, and actionable policy
 counts are specified in [Executor management](management.md).
@@ -122,51 +136,14 @@ executor ID. Consuming a handle creates the binding transactionally.
 
 ### 4.2 Machine-first pairing
 
-1. The machine enters pairing mode in Nessie Executor or its interactive CLI.
-   It prepares an Ed25519 key and signed descriptor in owner-only local state
-   before asking for a code. The private key and selected workspace stay local.
-2. A signed start request registers the machine before any organisation is
-   chosen. The server returns **eight digits**, including any leading zero,
-   with a ten-minute lifetime. The code locates this attempt; it cannot
-   authenticate a daemon or replace the registered public key.
-3. In **Admin › Computers › Pair a computer**, a signed-in person enters the
-   code. It shows
-   the machine and fingerprint, asks for organisation/team and existing access
-   scope, and requires fingerprint confirmation before the claim.
-4. Claiming atomically consumes the code and creates an executor in
-   `pending_pairing`. Private scope initially assigns the claimant as its
-   human administrator. Project and organisation scopes keep their existing
-   entitlement rules. Team selection does not invent a new team access scope.
-5. Signed machine polling returns the claiming organisation and team in words.
-   The person at that machine confirms or declines. Confirmation signs the
-   exact displayed claim digest, including its organisation/team, and is
-   checked against expiry and current claim state before the public key binds.
-   A web claim by itself can never activate the executor.
-6. On confirmation, the machine durably saves paired state before discarding
-   its preparation record. A lost response can be retried with the same key
-   and attempt. The executor becomes offline until normal signed daemon
-   presence succeeds; only then is it online.
-
-Minting is rate-limited by source, and preview/claim share per-account and
-per-source limits backed by the distributed rate limiter. Codes are single-use;
-concurrent claims cannot produce two executors. Polling and decisions require
-fresh domain-separated machine proofs. See the authoritative request/response
-schemas in `packages/schemas/src/executor-pairing-code.ts`.
-
-An existing local pairing is shown by its organisation and team before a
-replacement is offered. Replacement requires explicit local agreement and a
-proof from the old machine key; it revokes the old executor instead of leaving
-an abandoned active row. Several teams on one machine remain deferred.
-
-Organisation and team names are live projections from UOA for SSO-bound
-installs. Only stable references are retained; pairing creates no duplicate
-identity, membership, or organisation hierarchy store. An unbound install uses
-its existing local organisation and team authority.
-
-The older enrollment endpoints remain an operator/older-client protocol;
-the current website, tray and menu bar no longer present invitations or shell
-commands. Legacy confirmation cannot activate a code claim because it has no
-`ExecutorEnrollment` record.
+The machine registers a key and gets an eight-digit, ten-minute, single-use
+code; a signed-in person enters it in Nessie, and **that claim is the whole
+pairing** — it binds the machine key and activates the executor, with no
+confirmation on the machine. The machine's next signed poll saves the
+connection, starts the daemon and names the team that took it, with a
+one-click Remove. The full contract — claim transaction, legacy decision
+endpoints, the security trade-off of having no machine-side consent, and
+code-row retention — is in [code pairing](code-pairing.md).
 
 ### 4.3 Phase 1 daemon presence
 
@@ -195,6 +172,10 @@ and never starts any. Every HTTP control request has a 15-second client
 deadline and is cancelled during daemon shutdown. A heartbeat still in flight
 suppresses the next interval, so network delay cannot accumulate overlapping
 liveness or reconnect requests.
+
+The owner's pause on the computer (heartbeat `ownerPaused`) is in
+[owner pause](owner-pause.md); the computer's connectionless read of its
+teams' names is in [team names](team-names.md).
 
 While it owns the current connection epoch, a daemon may submit a higher
 descriptor revision. The descriptor's own `nessie.executor.descriptor.v1`
@@ -416,9 +397,15 @@ capability revision, expiry, idempotency key, canonical argument digest, and
 payload digest. The daemon rejects mismatches, stale policy, replay, and a
 completed command with another digest. It emits structured results only.
 
-The daemon polls `/api/v1/executors/daemon/commands/poll` with a fresh signed
+The daemon polls `/api/executor-daemon/commands/poll` with a fresh signed
 `poll` payload; this signature domain is separate from claim, heartbeat, and
-receipt. A command is released only while its existing queue job is processing.
+receipt. This Nessie hands out one command at a time: a concurrent poll
+(`concurrency: 1` with `capacity`, `activeCommands`, `waiting`,
+`stoppedSessions`; executor `docs/sessions-and-concurrency.md`) is refused with
+`400 VALIDATION_ERROR` naming those fields, and the daemon then polls one
+command at a time for the rest of that connection epoch. Its signature is never
+checked against the old fields, which the daemon could not tell from a real
+refusal. A command is released only while its existing queue job is processing.
 Signature, liveness, connection epoch, and binding-fence checks are linearized
 in the same executor-locked transaction as command selection. Duplicate polls
 for a still-leased command recover the same idempotency-keyed envelope; they
@@ -450,6 +437,24 @@ its place and sends that, with its own digest; a lost response replays the
 replacement, never the refused result. Images a terminal result references are
 kept beside the journal and uploaded before its receipt, under their own signed
 `attachment` domain ([command-attachments.md](command-attachments.md)).
+
+Folder sync is a separate lane beside the command poll, not a command. On a
+`private` executor whose owner allowed it in Nessie, the daemon's sync engine
+calls `/api/executor-daemon/sync/*` with JSON bodies signed under one domain,
+`nessie.executor.daemon.sync.v1`, whose signed `operation` field keeps one
+request from being replayed as another; the two byte routes carry the same
+envelope in headers. Every request re-prepares the owner's captured authority
+live, and toggling sync is never a descriptor revision. The wire is
+[folder-sync.md](folder-sync.md); the semantics are
+[the folder sync standard](../standards/folder-sync.md).
+
+Stop and Pause persist cancellation of the exact dispatched command and new
+daemons collect it through a separate signed `cancel` check on this same poll
+endpoint while execution is busy. They stop the command's process tree and
+journal a cancelled result through the existing terminal receipt. Older
+daemons keep their original response shape and TTL behavior. Neither Stop nor
+Pause waits for acknowledgement; the complete wire, fencing and recovery
+contract is [command cancellation](command-cancellation.md).
 
 The initial local backend has `file.list`, `file.read`, `file.write`,
 `team.review`, and `sandbox.stop`. It can execute a server-authored
@@ -497,7 +502,7 @@ for the local-apps pair only, by a later message of their own in the same
 conversation while their lease is live, under the structural definition in
 [conversation-leases.md](conversation-leases.md). Each such run is bound afresh
 and every check runs again. The user-facing launch endpoint
-`POST /api/v1/executors/threads/:threadId/runs` creates the human message, pending
+`POST /api/v1/executors/threads/:threadId/executor-runs` creates the human message, pending
 run, task, bindings, and `run.execute` job in one transaction for one selected
 bound channel agent. It accepts an agent id, one opaque candidate handle,
 content, and a small exact operation bundle—but never an executor id. Every
@@ -928,7 +933,7 @@ operations reject it. New nested paths must already have a safe host parent;
 this primitive does not create host directories.
 
 `team.promote` has no model-facing worker schema. Instead, **Your reviewed
-drafts** (also a computer's Changes to review) shows only reviews from runs the
+drafts** (also a computer's Waiting for your approval, on its Activity tab) shows only reviews from runs the
 current user originated. That person prepares a single-use continuation, then
 supplies a fresh password before confirmation. The server rechecks the exact
 acknowledged review result digest, manifest digest, originating run/user/agent,
@@ -957,7 +962,10 @@ pending_pairing → online ↔ offline
                        error
 ```
 
-`paused` is an online executor with command acceptance disabled. `draining`
+`paused` is an online executor with command acceptance disabled (Nessie's
+own pause, **Turned off**). The owner's pause on the computer is not a state:
+it is `ownerPausedAt` beside an `online` status, and availability answers
+`owner_paused`. `draining`
 accepts no new binding and sends cancellation to active commands. `revoked`
 invalidates client certificates and all candidate handles. `error` exposes a
 sanitized reason but no raw machine diagnostics.
@@ -981,19 +989,4 @@ executor, other users, local paths, credentials, or raw output.
 
 ## 11. Threat model and mandatory verification
 
-| Threat | Required control |
-| --- | --- |
-| Stolen pairing link or key replay | Short-lived single-use code, rate-limited mint/claim, proof of possession, human fingerprint confirmation, local confirmation of the claiming organisation/team, certificate/key rotation fencing. |
-| Confused deputy through shared agent | Exact private human **and** agent assignment plus exact operation grant and immutable run context. |
-| Browser/CLI SSRF or DNS bypass | Guest-only forced gateway, no direct DNS/UDP/QUIC, pinned fetch on every route/redirect. |
-| Guest writes host team | COW only; daemon-owned `team.promote` with no-follow manifest validation, approval, fencing, journaled recovery. |
-| Lost command acknowledgement | Durable receipts and `unknown_outcome` mapped to existing `needs_setup`, never presumed success. |
-| PA prompt injection mutates access | Prepare/structural-confirm/step-up flow in PA DM only; actor user rechecked at commit. |
-| Host credential exfiltration | No host CLI home/keychain mount; an owner-private Codex source is copied only through a transient root-only initrd leaf into the conformance-gated guest home; no broker/server copy or raw-data retention. |
-| Terminal spoofing | Typed lifecycle events are authoritative; terminal/ANSI output is display-only. |
-
-Contract tests must cover enrollment replay and race, descriptor rollback, dual
-connection fencing, availability and roster non-leakage, final-admin
-offboarding, grant/revoke during binding, stale candidate handles, receipt-loss
-recovery, forced egress bypasses, future broker revocation, hostile promotion
-manifests, interrupted promotion, and PA confirmation/step-up replay.
+See [the focused guide](threat-model-and-verification.md).

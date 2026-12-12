@@ -4,8 +4,8 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { WsScope } from '@nessie/schemas'
 
-import { loadAgentStatus } from '../src/sections/agents/services/agent-read-model.js'
-import { buildSnapshotForScopes } from '../src/sections/agents/services/agent-read-snapshot.js'
+import { loadAgentStatus } from '../src/services/agent-read-model.js'
+import { buildSnapshotForScopes } from '../src/services/agent-read-snapshot.js'
 
 /**
  * The agent header offers Stop from the status read's `currentRunId`, so the

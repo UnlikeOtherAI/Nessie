@@ -127,7 +127,7 @@ guarded by revision, then the activity row):
    and on the merged contact (`detail: { survivorId }`).
 
 Record-link writes take `withCustomerAuthorityLock`
-(`api/src/services/comms/customer-authority-lock.ts`, used at
+(`packages/team-admin/src/comms-customer-authority-lock.ts`, used at
 `customer-links.ts:93`) so an authority change cannot interleave.
 
 **As built:** the transaction first row-locks both contacts in id order, so

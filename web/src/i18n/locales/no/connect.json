@@ -1,0 +1,130 @@
+{
+  "codingLaunch": "For å starte kodeøkter fra en tilkoblet app, åpne Dine innstillinger → Sikkerhet → Nessie MCP. Velg appen, et T3-miljø og en Nessie-agent, og bekreft tillatelsen. Du kan trekke den tilbake på samme side.",
+  "address": {
+    "heading": "Adressen",
+    "intro": "Bruk den generelle MCP-adressen for Claude og andre tilpassede klienter.",
+    "summary": "For en KI-app som støtter ekstern MCP med OAuth, kopierer du denne adressen. Nessie åpner en innloggings- og godkjenningsside som viser appen og hvor du kommer tilbake.",
+    "apiAddress": "Du kan også bruke <code>{{apiEndpoint}}</code>. For en bedriftsdistribusjon kopierer du serveradressen i <strong>Dine innstillinger › Sikkerhet › Nessie MCP</strong>."
+  },
+  "chatgpt": {
+    "scope": "Logg inn med den vanlige Nessie-kontoen din, velg et team og se gjennom tillatelsene du gir ChatGPT. I det teamet kan du be den finne et prosjekt, oppdatere en sak, vise en liste over dokumenter og lese dem, opprette eller redigere et dokumentutkast, redigere et regneark, slå opp en kunde, lese innkommende kundemeldinger eller skrive et utkast til et nyhetsbrev. Du kan også klargjøre en oppfølgingsmelding i utboksen eller finne en kanal eller et telefonnummer teamet allerede bruker.",
+    "dev": "Hvis du gir ChatGPT lesetilgang til Dev, kan du sjekke statusen for en kodeøkt eller spørre: «Hvilken maskin jobber med hvilken sak?» Åpne Nessie for å starte eller endre en økt.",
+    "limits": "ChatGPT-appen kan ikke sende oppsøkende meldinger, kjøpe telefonnumre, foreta betalinger eller starte kodeøkter eller agenter. For å koble den til selv legger du til en ny tilpasset server i ChatGPT.",
+    "steps": [
+      "Åpne <plugins>ChatGPT Plugins</plugins>, velg pluss-knappen, og deretter <strong>Add custom MCP server</strong>.",
+      "Gi den navnet <strong>Nessie</strong>, og skriv inn <code>{{endpoint}}</code> under <strong>Connection</strong>.",
+      "Velg OAuth for autentisering. ChatGPT registrerer seg selv hos Nessie; det er ikke noe mer å fylle ut.",
+      "Bekreft advarselen om egendefinerte servere, og velg <strong>Create as a plugin</strong>.",
+      "Installer Nessie fra programtilleggene dine og velg den i en samtale ved å skrive <code>@</code>. Når ChatGPT åpner Nessie, logger du inn hvis du blir spurt, går gjennom hva den kan gjøre og velger <strong>Tillat</strong>."
+    ],
+    "plans": "Om du kan legge til en egendefinert server, avhenger av ChatGPT-abonnementet ditt og, i en arbeidsflate for selskapet, av hva administratorene tillater. OpenAI endrer disse innstillingene av og til; hvis dine ser annerledes ut, følg <openai>OpenAIs gjeldende steg</openai> med adressen over."
+  },
+  "claude": {
+    "intro": "I Claude på nettet eller i Claude Desktop:",
+    "steps": [
+      "Under <strong>Tilpass › Tilkoblinger</strong> velger du <strong>Legg til</strong> og velger alternativet for en egendefinert nettforbindelse.",
+      "Gi tilkoblingen navnet <strong>Nessie</strong>, skriv inn <code>{{endpoint}}</code> som URL og velg <strong>Fortsett</strong>.",
+      "Gå gjennom de oppdagede innstillingene. Velg <strong>Logg inn nå</strong> og <strong>Registrer automatisk</strong> for OAuth-klienten.",
+      "Fullfør tilleggingen av tilkoblingen. Når Claude åpner Nessie, går du gjennom tilgangen og velger <strong>Tillat</strong>."
+    ],
+    "teamPlans": "På et Team- eller Enterprise-abonnement legger en eier til koblingen én gang, under <strong>Organization settings › Connectors</strong>, og hver person kobler den så til med sin egen Nessie-konto. Anthropics veiledning: <anthropic>Legg til en tilkobling som ikke er i katalogen</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Kjør deretter <code>/mcp</code> i en økt og velg å autentisere; Claude Code åpner nettleseren din. Ikke legg til en <code>Authorization</code>-header selv."
+  },
+  "other": {
+    "heading": "Enhver annen MCP-klient",
+    "body": "Nessie snakker streamable HTTP og MCP-autorisasjonsprofilen: OAuth 2.1 med PKCE (S256), dynamisk klientregistrering, fornyelsestokener og ressursindikatorer. En klient som støtter eksterne servere med OAuth, trenger bare adressen. En kommandolinjeagent som ikke kan åpne en nettleser, parer seg i stedet med en kort kode; se <mcp>MCP og tilkoblede verktøy</mcp>."
+  },
+  "decide": {
+    "heading": "Hva du bestemmer når du kobler til",
+    "intro": "Velg teamet ditt i nettleseren ved hjelp av organisasjonens navn og teamets bilde eller initialer. På <strong>Koble til et program</strong> kontrollerer du kontoen, teamet og returadressen. Fortsett bare hvis du nettopp startet tilkoblingen i den appen.",
+    "items": [
+      "<strong>Hva den får lov til.</strong> Alle de forespurte tillatelsene er valgt. Fjern avmerkingen for å velge dem enkeltvis, eller merk alle og fjern dem du ikke vil gi. Å publisere et dokument er aldri en tillatelse: appen kan bare be om det, og du godkjenner hvert enkelt.",
+      "<strong>Hvilke team.</strong> For tilkoblinger som tilbyr et valg, begynner du med det gjeldende teamet eller velger <strong>Alle teamene mine</strong>. Det inkluderer team du blir med i senere. Appen arbeider i ett team om gangen, og reglene til hvert team gjelder."
+    ],
+    "lifetime": "En kobling varer til du trekker den tilbake, eller til appen ikke har brukt den på 90 dager. Hver gang appen bruker den, starter de 90 dagene på nytt."
+  },
+  "can": {
+    "heading": "Hva den kan gjøre",
+    "items": [
+      "<strong>Saker:</strong> finne prosjekter og tavler, opprette, redigere og flytte saker, kommentere, legge ved filer, koble til dokumenter du kan lese, og administrere etiketter, sakstyper og sjekklister.",
+      "<strong>Dokumenter:</strong> lese kunnskapsområdene dine, utarbeide og redigere dokumenter og spreadsheets, og be deg publisere ett.",
+      "<strong>Clients:</strong> les tillatte kundesamtaler og kontakter, administrer samtaler og lister, og klargjør nyhetsbrev eller utsendinger. Kundesvar og utsendinger trenger <strong>Meldinger til kunder</strong>. Nyhetsbrev må fortsatt sendes av en person.",
+      "<strong>Agenter:</strong> les agentene du kan se, og hvordan hver er satt opp. Med <strong>Opprett og endre agenter</strong> kan du også opprette agenter og endre dem du har lov til å redigere."
+    ],
+    "phoneVerification": "Bekreft telefonnummeret ditt ved å åpne lenken fra appen og skrive inn SMS-koden i Nessie.",
+    "start": "Start en samtale med noe som «list mine Nessie-prosjekter»."
+  },
+  "tools": {
+    "heading": "Slik finner en app verktøyene",
+    "body": "Nessie samler verktøyene sine i seksjoner, som Prosjekter og saker, Dokumenter, E-post og Økonomi. Når en app kobler til, får den én linje om hver seksjon. Den åpner en seksjon for å se navnene på verktøyene og leser bare inndataene til verktøyene den trenger. Hvert svar holdes kort, så appen har plass til arbeidet ditt.",
+    "skills": "Hver seksjon har en kort veiledning som appen leser først: hva seksjonen er til, hvor hver ID den trenger kommer fra, og hvilke trinn som er dine, for eksempel godkjenninger, passord og betaling. En veiledning gir ingen tilgang: hvert verktøy kjører fortsatt med din tilgang og tillatelsene du krysset av for."
+  },
+  "agents": {
+    "title": "Endre en agent fra en tilkoblet app",
+    "text": [
+      "Kryss av for <strong>Opprett og endre agenter</strong> når du kobler til, så kan appen endre enhver agent du har lov til å redigere, slik agentens side i Nessie gjør. Be om det med vanlige ord, for eksempel «Gi Copywriter vårt salgsskill og vekk den hver ukedag kl. 9.00»."
+    ],
+    "items": [
+      "<strong>Innstillinger:</strong> navn, jobb, instruksjoner, personlighet, modellnivå og tenking, innsats, arbeidskontekst, stemmen den snakker med på en samtale, oppgaver og standard kredittmål for hver kjøring (veiledende, stopper aldri arbeidet).",
+      "<strong>AGENTS.md og personality.md:</strong> appen leser og lagrer disse filene med sine dokumentverktøy. De beholder navnene sine, og bare den som har lov til å redigere agenten, kan lagre dem.",
+      "<strong>Skills, underagenter, minner, teamrom og utløsere:</strong> hvilke skills den bruker, hvem den overlater arbeid til, om den beholder minner, hvilke teamrom den er i, og hva som vekker den.",
+      "<strong>Verktøy, skybrowser og datamaskiner:</strong> hva agenten kan bruke, slik <strong>Tilgang</strong> viser det, og hvilke datamaskiner den kan arbeide på."
+    ],
+    "after": [
+      "Hver endring krever samme rettighet som på agentens side. Beskyttede verktøy, skybrowseren, teamrom og oppgavebryteren krever en organisasjonseier eller administrator. Å la en agent bruke en datamaskin krever noen som administrerer den datamaskinen.",
+      "En agents portrett, et webhooks signeringshemmelighet, overføring av en agent og sletting av den blir i Nessie."
+    ]
+  },
+  "mail": {
+    "heading": "Spør om e-posten din",
+    "intro": "En app kan arbeide med postboksene du har koblet til Nessie, og svare på spørsmål som «Hvilken innboks fikk det reviderte tilbudet?». Sett det opp under <strong>Dine innstillinger › Sikkerhet › Nessie MCP</strong>. Appen leser ingen e-post før du tillater det:",
+    "items": [
+      "<strong>Du huker av hver postkasse.</strong> På godkjenningsskjermen huker du av for <strong>Les valgte postkasser</strong> og deretter hver postkasse appen kan lese. Du ser adressen til hver og om den er din eller delt med teamet. Ingenting er avhuket i starten, og hvert ekstra team får sitt eget valg.",
+      "<strong>Endre postkasselisten.</strong> Åpne <strong>Dine innstillinger › Sikkerhet › Nessie MCP</strong>, tilbakekall programmet og koble det til igjen med det nye valget. Nye tilkoblede postkasser er ikke avkrysset.",
+      "<strong>Endring og sending er egne tillatelser.</strong> Lesing lar appen søke i valgte postbokser uten å spørre hver gang. Den kan bare sortere, lage utkast eller sende hvis du også tillater det. En sending kan angres i 15 sekunder.",
+      "<strong>E-postkanaler i Clients er atskilt.</strong> Appen leser samtalene i en kanal med tillatelsen <strong>Les Clients</strong>, og bare det Clients har mottatt."
+    ],
+    "retention": "E-post appen allerede har lest, blir værende hos appen etter dens egne regler for personvern og lagring. Tilbakekalling stopper videre lesing, men sletter ikke det appen har beholdt."
+  },
+  "manage": {
+    "heading": "Se og koble fra det du har koblet til",
+    "body": "Åpne <strong>Dine innstillinger › Sikkerhet › Nessie MCP</strong> og velg programmet for å gå gjennom tillatelsene og teamene. Velg <strong>Tilbakekall</strong> for å avslutte tilgangen. Organisasjonseiere og administratorer kan administrere organisasjonstilkoblinger under <strong>Admin › Sikkerhet › Nessie MCP</strong>."
+  },
+  "trouble": {
+    "heading": "Hvis noe går galt",
+    "items": [
+      "<strong>«Connect Nessie again.»</strong> Appen har ikke brukt koblingen på 90 dager, koblingen ble tilbakekalt, eller du logget av overalt. Fjern Nessie fra appen og legg den til igjen.",
+      "<strong>«This connection request has expired or was already answered.»</strong> Godkjenningsskjermen venter i ti minutter. Start tilkoblingen på nytt fra appen. Lukk meldingen for å gå tilbake til sikkerhetsinnstillingene i Nessie.",
+      "<strong>Et verktøy sier at en tillatelse mangler.</strong> Du huket den ikke av da du godkjente appen. Tilbakekall koblingen og koble til på nytt, og hak av den.",
+      "<strong>«This connection can no longer reach the team…»</strong> Du har forlatt teamet. Koblingens andre team fungerer fortsatt; koble til på nytt for å legge det til igjen.",
+      "Hvis innloggingen mislykkes etter godkjenningen, start tilkoblingen på nytt fra samme app. For Claude Code fullfører du innloggingen på datamaskinen der Claude Code kjører."
+    ]
+  },
+  "externalServices": {
+    "title": "Koble til en tjeneste for agenter i Nessie",
+    "text": [
+      "Hvis du vil la agenter inne i Nessie bruke en ekstern tjeneste, åpner du <strong>Apper</strong>. Følg <mcp>trinnene for tjenestetilkobling</mcp> for å koble til en konto eller legge til en ekstern MCP-server."
+    ]
+  },
+  "discover": {
+    "heading": "For agenter og verktøy som finner servere",
+    "intro": "Nessie publiserer standarddokumentene en agent ser etter:",
+    "catalogs": "<code>{{catalog}}</code> og <code>{{apiCatalog}}</code> — AI-katalogen, som nevner Server Card på <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> og <code>{{authorizationServer}}</code> — hvordan du logger inn (RFC 9728 og RFC 8414). Et uautentisert kall til MCP-endepunktet peker til den første.",
+    "registry": "<code>{{registryName}}</code> i det offisielle MCP-registeret.",
+    "llms": "<code>{{llms}}</code> — denne siden og resten av dokumentasjonen, for at en språkmodell skal kunne lese den."
+  },
+  "teamAccess": {
+    "title": "Legg et team til i et tilkoblet program",
+    "steps": [
+      "Bytt til teamet du vil legge til.",
+      "Åpne <strong>Dine innstillinger › Sikkerhet › Nessie MCP</strong>, åpne programmet og velg <strong>Legg til</strong>-knappen for det teamet.",
+      "Du godkjenner tilgangen én gang for alle teamene dine. Vil du dele postbokser i et annet team, åpner du programmet i det teamet og velger postboksene før du bekrefter."
+    ],
+    "after": [
+      "Hvis du vil inkludere alle teamene du kan bruke, åpner du programmet i teamet der du koblet det til, og velger <strong>Tillat alle team</strong> når det er tilgjengelig."
+    ]
+  }
+}

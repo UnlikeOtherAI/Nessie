@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Download an agent’s documents before deleting it",
+  "changes": [
+    "Fixed a permission error when deleting an agent you own while signed in through UnlikeOtherAI.",
+    "Agent deletion now removes its document folders. Download ZIP in the confirmation saves its files first; a failed download does not delete anything.",
+    "Retained messages and references identify deleted agents as Retired Agent. Built-in agents and agents in other teams remain protected."
+  ]
+}

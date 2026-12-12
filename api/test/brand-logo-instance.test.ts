@@ -6,11 +6,11 @@ import { Readable } from 'node:stream'
 import { fileURLToPath } from 'node:url'
 
 import type { PrismaClient } from '@prisma/client'
+import { isRelinkableAttachment } from '@nessie/dashboard'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerOrganizationRoutes } from '../src/sections/identity/routes/organizations.js'
-import { isRelinkableAttachment } from '../src/sections/knowledge/services/attachments.js'
+import { registerOrganizationRoutes } from '../src/routes/organizations.js'
 
 /**
  * `GET /api/v1/identity/brand/logo` paints the unauthenticated sign-in screen, so it is
@@ -49,6 +49,8 @@ const makeApp = (
 ) => {
   const updates: Array<Record<string, unknown>> = []
   const prisma = {
+    dashboardDataset: { findMany: async () => [] },
+    dashboardSourceMaterial: { findMany: async () => [] },
     attachment: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         attachments.find((attachment) => attachment.id === where.id) ?? null,
@@ -94,8 +96,7 @@ const makeApp = (
   } as unknown as PrismaClient
 
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerOrganizationRoutes(scoped, {
+  registerOrganizationRoutes(app, {
     prisma,
     fileService: {
       openStream: async (id: string, orgId: string) => ({
@@ -116,7 +117,6 @@ const makeApp = (
       }) as unknown as AuthorizedActionContext,
     requireUserActor: () => true,
   } as unknown as Parameters<typeof registerOrganizationRoutes>[1])
-  }, { prefix: '/api/v1/identity' })
   return { app, updates }
 }
 
@@ -198,24 +198,35 @@ test('a local program\'s screenshot cannot become the logo the sign-in screen se
   assert.equal(updates.length, 0)
 })
 
-test('every re-link path asks the same question of an executor command\'s image', () => {
+test('every re-link path refuses executor and run-scoped tool images', async () => {
   // The logo above, the user, agent and project avatars and feedback all ask
   // this beside canAccessAttachment, which only answers who may read a file.
-  assert.equal(isRelinkableAttachment({ executorCommandId: '00000000-0000-4000-8000-0000000000c6' }), false)
-  assert.equal(isRelinkableAttachment({ executorCommandId: null }), true)
+  const prisma = {
+    toolImageAttachment: { count: async ({ where }: { where: { attachmentId: string } }) =>
+      where.attachmentId === 'tool-image' ? 1 : 0 },
+    personalAssistantPortrait: { count: async () => 0 },
+    financeNativeArtifactOutput: { count: async () => 0 },
+    financeCashReceipt: { count: async () => 0 },
+    financeCashStatement: { count: async () => 0 },
+  } as unknown as PrismaClient
+  assert.equal(await isRelinkableAttachment(prisma, { id: 'executor-image',
+    executorCommandId: '00000000-0000-4000-8000-0000000000c6' }), false)
+  assert.equal(await isRelinkableAttachment(prisma, { id: 'tool-image', executorCommandId: null }), false)
+  assert.equal(await isRelinkableAttachment(prisma, { id: 'normal-image', executorCommandId: null }), true)
 })
 
 test('the migration backfills the single-organisation instance and nothing else', () => {
   const migrationSql = readFileSync(
     resolve(
       dirname(fileURLToPath(import.meta.url)),
-      '../prisma/migrations/20260816100000_organization_instance_brand/migration.sql',
+      '../prisma/historical-test-fixtures/20260816100000_organization_instance_brand/migration.sql',
     ),
     'utf8',
   )
   assert.match(migrationSql, /ADD COLUMN "instance_brand" BOOLEAN NOT NULL DEFAULT false/)
   assert.match(
     migrationSql,
-    /UPDATE "organizations"[\s\S]*SET "instance_brand" = true[\s\S]*WHERE \(SELECT count\(\*\) FROM "organizations"\) = 1/,
+    new RegExp('UPDATE "organizations"[\\s\\S]*SET "instance_brand" = true[\\s\\S]*WHERE '
+      + '\\(SELECT count\\(\\*\\) FROM "organizations"\\) = 1'),
   )
 })

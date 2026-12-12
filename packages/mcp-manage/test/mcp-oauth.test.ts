@@ -1,31 +1,42 @@
+import {
+  actorContext,
+  baseInstance,
+  CIMD_URL,
+  completeOAuth,
+  makePrismaStub,
+  MCP_ENDPOINT,
+  noneCatalogEntry,
+  oauthCatalogEntry,
+  offlineProbe,
+  ORG_A,
+  publicResolver,
+  startOAuth,
+  TEAM_A,
+  USER_A,
+} from './mcp-oauth-fixture.js'
+import { localOAuthStanding } from './oauth-local-authority-fixture.js'
+import { beforeEach as beforeTransportTest } from 'node:test'
+import { mockPinnedFetch } from '../../runtime/test/mock-pinned-fetch.js'
+
+beforeTransportTest(mockPinnedFetch)
+
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import test from 'node:test'
 
-import type {
-  McpClientManager,
-  McpConnectionId,
-  McpToolDescriptor,
-} from '@nessie/mcp-client'
+import type { McpToolDescriptor } from '@nessie/mcp-client'
 import {
   McpOAuth2AuthConfigSchema,
   McpServerAuthConfigSchema,
-  type AuthorizedActionContext,
 } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
-
-import type { McpCatalogEntryRow } from '../src/index.js'
-import type { McpInstanceRow } from '../src/index.js'
 
 import {
   MCP_OAUTH_ERROR_CODES,
   McpOAuthError,
-  completeOAuth,
   createInMemoryStateStore,
   defaultTokenExchange,
   generateState,
-  startOAuth,
-  type ManagerFactory,
   type SecretStore,
   type TokenExchangeFn,
 } from '../src/index.js'
@@ -42,191 +53,6 @@ import {
  * Authorization/token URLs keep their hostnames — those checks take
  * `publicResolver`.
  */
-
-const ORG_A = '00000000-0000-4000-8000-00000000000a'
-const USER_A = '00000000-0000-4000-8000-00000000000c'
-const CIMD_URL = 'https://api.example/.well-known/oauth-client'
-const MCP_ENDPOINT = 'https://93.184.216.34/mcp'
-const publicResolver = async (): Promise<string[]> => ['93.184.216.34']
-
-/**
- * A probe that never opens a socket. Every completion test needs one, because
- * storing the token is no longer the last thing `completeOAuth` does.
- */
-const offlineProbe = (
-  behaviour: { descriptors?: McpToolDescriptor[]; failWith?: string } = {},
-): ManagerFactory => () =>
-  ({
-    open: async () => 'connection-1' as McpConnectionId,
-    listTools: async () => {
-      if (behaviour.failWith) throw new Error(behaviour.failWith)
-      return behaviour.descriptors ?? []
-    },
-    close: async () => undefined,
-    closeAll: async () => undefined,
-  }) as unknown as McpClientManager
-
-const actorContext: AuthorizedActionContext = {
-  tenant: {
-    organizationId: ORG_A,
-    organizationName: 'test-org',
-  },
-  actor: {
-    actorId: USER_A,
-    actorType: 'user',
-    actorEmail: 'a@example.com',
-    actorName: 'A',
-  },
-  actionContext: {},
-} as unknown as AuthorizedActionContext
-
-const baseInstance: McpInstanceRow = {
-  id: 'instance-1',
-  catalogEntryId: 'catalog-1',
-  organizationId: ORG_A,
-  scopeType: 'organization',
-  scopeId: ORG_A,
-  credentialRef: null,
-  transportConfig: {},
-  discoveredTools: [],
-  lifecycleState: 'pending_setup',
-  healthLastCheckedAt: null,
-  healthFailureCount: 0,
-  installedBy: USER_A,
-  createdAt: new Date(),
-  updatedAt: new Date(),
-}
-
-const oauthCatalogEntry: McpCatalogEntryRow = {
-  id: 'catalog-1',
-  organizationId: ORG_A,
-  name: 'oauth-server',
-  label: 'OAuth Server',
-  description: '',
-  protocol: 'http',
-  authMethod: 'oauth2',
-  authConfig: {
-    method: 'oauth2',
-    authorizationUrl: 'https://provider.example/auth',
-    tokenUrl: 'https://provider.example/token',
-    clientId: 'test-client-id',
-    clientSecret: 'test-client-secret',
-    scopes: ['read:repo'],
-  },
-  defaultTransportConfig: { transport: 'http', url: MCP_ENDPOINT },
-  iconUrl: null,
-  vendor: null,
-  sourceUrl: null,
-  signature: null,
-  status: 'published',
-  createdBy: USER_A,
-  createdAt: new Date(),
-  updatedAt: new Date(),
-}
-
-const noneCatalogEntry: McpCatalogEntryRow = {
-  ...oauthCatalogEntry,
-  authMethod: 'none',
-  authConfig: { method: 'none' },
-}
-
-type StubOptions = {
-  instance?: McpInstanceRow | null
-  catalogEntry?: McpCatalogEntryRow | null
-}
-
-type CredentialUpsert = {
-  instanceId: string
-  principalType: string
-  principalId: string
-  credentialRef: string
-}
-
-const makePrismaStub = (options: StubOptions = {}): {
-  prisma: PrismaClient
-  upserts: CredentialUpsert[]
-  /** Every `mcpServerInstance.update` the flow wrote, in order. */
-  instanceUpdates: Record<string, unknown>[]
-} => {
-  const upserts: CredentialUpsert[] = []
-  const instanceUpdates: Record<string, unknown>[] = []
-  // Mutable: the credential this flow stores has to be readable by the probe
-  // that follows it. A stub answering the pre-callback row would let a probe
-  // pass while resolving nothing.
-  let current = options.instance === undefined ? baseInstance : options.instance
-  const catalogEntry = options.catalogEntry === undefined ? oauthCatalogEntry : options.catalogEntry
-
-  const applyUpdate = (data: Record<string, unknown>): McpInstanceRow => {
-    instanceUpdates.push(data)
-    const plain = { ...data }
-    // `healthFailureCount: { increment: 1 }` is a Prisma atomic op, not a value.
-    delete plain.healthFailureCount
-    current = { ...(current ?? baseInstance), ...plain } as McpInstanceRow
-    return current
-  }
-
-  const prisma = {
-    mcpServerInstance: {
-      findFirst: async () => current,
-      findUnique: async () => current && { ...current, catalogEntry },
-      update: async ({ data }: { data: Record<string, unknown> }) => applyUpdate(data),
-    },
-    mcpCatalogEntry: {
-      // `isManagedIntegrationCatalogEntry` is the only reader that filters by
-      // name; answering null there keeps these fixtures user-managed.
-      findFirst: async (args: { where?: { name?: unknown } }) =>
-        args?.where?.name === undefined ? catalogEntry : null,
-    },
-    mcpServerCredentialOverride: {
-      findUnique: async (args: {
-        where: { instanceId_principalType_principalId: Record<string, string> }
-      }) => {
-        const key = args.where.instanceId_principalType_principalId
-        return (
-          upserts.find(
-            (row) =>
-              row.instanceId === key.instanceId
-              && row.principalType === key.principalType
-              && row.principalId === key.principalId,
-          ) ?? null
-        )
-      },
-      upsert: async ({ create }: { create: Record<string, string> }) => {
-        upserts.push({
-          instanceId: create.instanceId,
-          principalType: create.principalType,
-          principalId: create.principalId,
-          credentialRef: create.credentialRef,
-        })
-        return { id: 'override-1', ...create, createdAt: new Date(), updatedAt: new Date() }
-      },
-    },
-    $transaction: async <T>(fn: (tx: unknown) => Promise<T>): Promise<T> =>
-      fn({
-        $queryRaw: async () => [{ id: current?.id }],
-        mcpCatalogEntry: {
-          findFirst: async () => catalogEntry,
-        },
-        mcpServerInstance: {
-          findFirst: async () => current,
-          findUnique: async () => current && { ...current, catalogEntry },
-          update: async ({ data }: { data: Record<string, unknown> }) => applyUpdate(data),
-          updateMany: async ({ data }: { data: Record<string, unknown> }) => {
-            applyUpdate(data)
-            return { count: 1 }
-          },
-          findUniqueOrThrow: async () => current,
-        },
-        mcpServerCredentialOverride: prisma.mcpServerCredentialOverride,
-        toolRegistryEntry: {
-          findMany: async () => [],
-          upsert: async () => ({}),
-          updateMany: async () => ({ count: 0 }),
-        },
-      }),
-  }
-  return { prisma: prisma as unknown as PrismaClient, upserts, instanceUpdates }
-}
 
 // ─── generateState ──────────────────────────────────────────────────────────
 
@@ -249,7 +75,7 @@ test('startOAuth returns an authorization URL with state, scope, redirect_uri, c
     store,
     instanceId: 'instance-1',
     actorContext,
-    callbackUrl: 'https://app.example/api/v1/integrations/mcp/oauth/callback',
+    callbackUrl: 'https://app.example/api/mcp/oauth/callback',
     resolveHost: publicResolver,
   })
   const url = new URL(result.authorizationUrl)
@@ -258,7 +84,7 @@ test('startOAuth returns an authorization URL with state, scope, redirect_uri, c
   assert.equal(url.searchParams.get('response_type'), 'code')
   assert.equal(
     url.searchParams.get('redirect_uri'),
-    'https://app.example/api/v1/integrations/mcp/oauth/callback',
+    'https://app.example/api/mcp/oauth/callback',
   )
   assert.equal(url.searchParams.get('scope'), 'read:repo')
   // RFC 6749 §4.1.1 — `client_id` is REQUIRED on the authorization request.
@@ -274,7 +100,7 @@ test('startOAuth stores the state with a 10-minute TTL for callback verification
     store,
     instanceId: 'instance-1',
     actorContext,
-    callbackUrl: 'https://app.example/api/v1/integrations/mcp/oauth/callback',
+    callbackUrl: 'https://app.example/api/mcp/oauth/callback',
     resolveHost: publicResolver,
   })
   const record = await store.take(result.state)
@@ -299,7 +125,7 @@ test('startOAuth static mode authorizes with PKCE S256 bound to the stored verif
     store,
     instanceId: 'instance-1',
     actorContext,
-    callbackUrl: 'https://app.example/api/v1/integrations/mcp/oauth/callback',
+    callbackUrl: 'https://app.example/api/mcp/oauth/callback',
     resolveHost: publicResolver,
   })
 
@@ -326,7 +152,7 @@ test('startOAuth static mode binds the token to the MCP server (RFC 8707 resourc
     store,
     instanceId: 'instance-1',
     actorContext,
-    callbackUrl: 'https://app.example/api/v1/integrations/mcp/oauth/callback',
+    callbackUrl: 'https://app.example/api/mcp/oauth/callback',
     resolveHost: publicResolver,
   })
 
@@ -354,7 +180,7 @@ test('startOAuth static mode omits the resource when the endpoint is not an HTTP
     store: createInMemoryStateStore(),
     instanceId: 'instance-1',
     actorContext,
-    callbackUrl: 'https://app.example/api/v1/integrations/mcp/oauth/callback',
+    callbackUrl: 'https://app.example/api/mcp/oauth/callback',
     resolveHost: publicResolver,
   })
   const url = new URL(result.authorizationUrl)
@@ -433,7 +259,8 @@ test('startOAuth uses the published client metadata document instead of register
   // the document URL as its client_id, and no client row is minted for it.
   const registered: string[] = []
   const prisma = {
-    mcpServerInstance: { findFirst: async () => baseInstance },
+    ...localOAuthStanding(ORG_A, USER_A, TEAM_A),
+    mcpServerInstance: { findMany: async () => [], findFirst: async () => baseInstance },
     mcpCatalogEntry: {
       findFirst: async () => ({
         ...oauthCatalogEntry,
@@ -486,7 +313,7 @@ test('startOAuth uses the published client metadata document instead of register
     store,
     instanceId: 'instance-1',
     actorContext,
-    callbackUrl: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
+    callbackUrl: 'https://api.example/api/mcp/oauth/callback',
     resolveHost: publicResolver,
     discovery: { fetchImpl },
     clientResolution: {
@@ -636,7 +463,7 @@ test('completeOAuth rejects an unknown state token', async () => {
 test('completeOAuth rejects unsafe OAuth token URLs before exchange', async () => {
   const store = createInMemoryStateStore()
   const state = generateState()
-  store.put(state, {
+  store.put(state, { teamId: TEAM_A,
     instanceId: 'instance-1',
     organizationId: ORG_A,
     actorId: USER_A,
@@ -730,7 +557,7 @@ test('completeOAuth rejects an expired state token', async () => {
   // wait 10 minutes in a unit test.
   const store = createInMemoryStateStore()
   const token = generateState()
-  store.put(token, {
+  store.put(token, { teamId: TEAM_A,
     instanceId: 'instance-1',
     organizationId: ORG_A,
     actorId: USER_A,
@@ -935,7 +762,7 @@ test('completeOAuth probes with the stored credential so a sign-in ends connecte
   // `pending_setup` — which the App Store renders as "connecting". The person
   // who just authorised successfully watches the poll exhaust and is told
   // nothing was saved, and no tools are ever projected.
-  const { prisma, instanceUpdates } = makePrismaStub()
+  const { prisma, instanceUpdates, requestUpdates } = makePrismaStub()
   const store = createInMemoryStateStore()
   const start = await startOAuth({
     prisma,
@@ -944,6 +771,7 @@ test('completeOAuth probes with the stored credential so a sign-in ends connecte
     actorContext,
     callbackUrl: 'https://app.example/cb',
     resolveHost: publicResolver,
+    requestBinding: { requestId: 'request-1', attemptRevision: 1 },
   })
   const secret = makeSecretStore()
   const dialledWith: string[] = []
@@ -976,6 +804,8 @@ test('completeOAuth probes with the stored credential so a sign-in ends connecte
   // The probe dialled with the credential this callback just minted, rather
   // than with whatever happened to be on the row before.
   assert.deepEqual(dialledWith, ['secret_test_ref_1'])
+  assert.deepEqual(requestUpdates, [{ status: 'awaiting_grant' }],
+    'only the exact successful card attempt proceeds to its grant')
 })
 
 test('completeOAuth keeps the credential when the probe fails, and records the failure', async () => {
@@ -983,7 +813,7 @@ test('completeOAuth keeps the credential when the probe fails, and records the f
   // failing the callback here would tell the person the opposite of what
   // happened. `testInstance` writes the failure onto the row instead, which is
   // where the connections surface reads it from.
-  const { prisma, upserts, instanceUpdates } = makePrismaStub()
+  const { prisma, upserts, instanceUpdates, requestUpdates, requestWheres } = makePrismaStub()
   const store = createInMemoryStateStore()
   const start = await startOAuth({
     prisma,
@@ -992,6 +822,7 @@ test('completeOAuth keeps the credential when the probe fails, and records the f
     actorContext,
     callbackUrl: 'https://app.example/cb',
     resolveHost: publicResolver,
+    requestBinding: { requestId: 'request-1', attemptRevision: 1 },
   })
   const secret = makeSecretStore()
 
@@ -1013,6 +844,23 @@ test('completeOAuth keeps the credential when the probe fails, and records the f
     instanceUpdates.map((update) => update.lifecycleState),
     ['error'],
   )
+  assert.deepEqual(requestUpdates, [{ status: 'failed', failureCode: 'oauth_probe_failed' }])
+  assert.equal(requestWheres[0]?.id, 'request-1')
+  assert.equal(requestWheres[0]?.connectAttemptRevision, 1)
+})
+
+test('a replaced card attempt cannot install an older OAuth callback credential', async () => {
+  const { prisma, upserts, instanceUpdates } = makePrismaStub({ staleBoundRequest: true })
+  const store = createInMemoryStateStore()
+  const started = await startOAuth({ prisma, store, instanceId: 'instance-1', actorContext,
+    callbackUrl: 'https://app.example/cb', resolveHost: publicResolver,
+    requestBinding: { requestId: 'request-1', attemptRevision: 1 } })
+  await assert.rejects(completeOAuth({ prisma, store, secretStore: makeSecretStore().store,
+    tokenExchange: stubTokenExchange(), state: started.state, code: 'auth-code-123',
+    callbackUrl: 'https://app.example/cb', resolveHost: publicResolver,
+  }), (error: unknown) => error instanceof McpOAuthError && error.code === MCP_OAUTH_ERROR_CODES.STATE_INVALID)
+  assert.deepEqual(upserts, [], 'a stale callback replaced the later credential')
+  assert.deepEqual(instanceUpdates, [], 'a stale callback changed connector lifecycle')
 })
 
 test('defaultTokenExchange POSTs client_id + client_secret in the form body', async () => {
@@ -1125,3 +973,147 @@ test('McpServerAuthConfigSchema discriminated union accepts dynamic oauth2 confi
   })
   assert.equal(parsed.method, 'oauth2')
 })
+
+test('fixed endpoints without a client ask for an own app instead of discovery', async () => {
+  const { prisma } = makePrismaStub({ catalogEntry: { ...oauthCatalogEntry,
+    authConfig: { method: 'oauth2', authorizationUrl: 'https://login.xero.com/identity/connect/authorize',
+      tokenUrl: 'https://identity.xero.com/connect/token', scopes: [],
+      clientSource: 'operator_or_instance', resourceIndicator: false },
+    defaultTransportConfig: { transport: 'first_party', provider: 'xero' },
+  } })
+  await assert.rejects(startOAuth({ prisma, actorContext, instanceId: baseInstance.id,
+    callbackUrl: 'https://nessie.example/callback', resolveHost: publicResolver }),
+  (error: unknown) => error instanceof McpOAuthError && error.code === 'oauth_needs_client')
+})
+
+test('instance client outranks operator and is referenced sealed in one-shot state', async () => {
+  const store = createInMemoryStateStore()
+  const { prisma } = makePrismaStub({ instance: { ...baseInstance, transportConfig: { oauthClientRef: 'sealed-own' } },
+    catalogEntry: { ...oauthCatalogEntry,
+      authConfig: { method: 'oauth2', authorizationUrl: 'https://login.xero.com/identity/connect/authorize',
+        tokenUrl: 'https://identity.xero.com/connect/token', scopes: ['accounting.invoices'],
+        clientSource: 'operator_or_instance', resourceIndicator: false },
+      defaultTransportConfig: { transport: 'first_party', provider: 'xero' },
+    } })
+  const written: unknown[] = []
+  const result = await startOAuth({ prisma, actorContext, instanceId: baseInstance.id,
+    callbackUrl: 'https://nessie.example/callback', store, resolveHost: publicResolver,
+    secretResolver: { resolve: async () => JSON.stringify({ clientId: 'own-app', clientSecret: 'own-secret' }) },
+    secretStore: { put: async (secret) => { written.push(secret); return 'sealed-client' } },
+    clientResolution: { operatorClients: [{ issuer: 'https://identity.xero.com', clientId: 'operator-app' }] },
+  })
+  const url = new URL(result.authorizationUrl)
+  assert.equal(url.searchParams.get('client_id'), 'own-app')
+  assert.equal(url.searchParams.has('resource'), false)
+  assert.equal(url.searchParams.has('client_secret'), false)
+  const state = await store.take(result.state)
+  assert.equal(state?.clientSecretRef, 'sealed-client')
+  assert.equal(state?.resource, undefined)
+  assert.equal(JSON.stringify(state).includes('own-secret'), false)
+  assert.deepEqual(written, [{ accessToken: 'own-secret' }])
+})
+
+test('operator client is available to fixed endpoint entries with no catalogue client', async () => {
+  const { prisma } = makePrismaStub({ catalogEntry: { ...oauthCatalogEntry,
+    authConfig: { method: 'oauth2', authorizationUrl: 'https://login.xero.com/identity/connect/authorize',
+      tokenUrl: 'https://identity.xero.com/connect/token', scopes: [], clientSource: 'operator_or_instance' },
+    defaultTransportConfig: { transport: 'first_party', provider: 'xero' },
+  } })
+  const flow = await startOAuth({ prisma, actorContext, instanceId: baseInstance.id,
+    callbackUrl: 'https://nessie.example/callback', resolveHost: publicResolver,
+    clientResolution: { operatorClients: [{ issuer: 'https://identity.xero.com', clientId: 'operator-app' }] },
+  })
+  assert.equal(new URL(flow.authorizationUrl).searchParams.get('client_id'), 'operator-app')
+})
+
+test('Google Analytics uses the configured Google client with offline consent, PKCE and no resource', async () => {
+  const store = createInMemoryStateStore()
+  const { prisma } = makePrismaStub({ instance: { ...baseInstance, catalogEntryId: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000006', fullToolset: true }, catalogEntry: { ...oauthCatalogEntry,
+    id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000006',
+    authConfig: { method: 'oauth2',
+      authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent',
+      tokenUrl: 'https://oauth2.googleapis.com/token', scopes: ['https://www.googleapis.com/auth/analytics.readonly', 'https://www.googleapis.com/auth/analytics.edit'],
+      clientSource: 'operator_or_instance', resourceIndicator: false },
+    defaultTransportConfig: { transport: 'first_party', provider: 'google-analytics' },
+  } })
+  const flow = await startOAuth({ prisma, actorContext, instanceId: baseInstance.id, store,
+    callbackUrl: 'https://nessie.example/callback', resolveHost: publicResolver,
+    clientResolution: { operatorClients: [{ issuer: 'https://oauth2.googleapis.com', clientId: 'google-app', clientSecret: 'synthetic-client-secret' }] },
+  })
+  const url = new URL(flow.authorizationUrl)
+  assert.equal(url.origin + url.pathname, 'https://accounts.google.com/o/oauth2/v2/auth')
+  assert.equal(url.searchParams.get('client_id'), 'google-app')
+  assert.equal(url.searchParams.get('access_type'), 'offline')
+  assert.equal(url.searchParams.get('prompt'), 'consent')
+  const scopeNames = ['analytics.readonly', 'analytics.edit', 'analytics.manage.users', 'analytics.chatbot.read']
+  assert.deepEqual(url.searchParams.get('scope')?.split(' ').sort(),
+    scopeNames.map(name => 'https://www.googleapis.com/auth/' + name).sort())
+  assert.equal(url.searchParams.get('code_challenge_method'), 'S256')
+  assert.equal(url.searchParams.has('resource'), false)
+  assert.equal(url.searchParams.has('client_secret'), false)
+  const state = await store.take(flow.state)
+  assert.deepEqual(state?.requestedAnalyticsScopes, url.searchParams.get('scope')?.split(' '))
+  assert.ok(state?.requestedAnalyticsScopes?.includes('https://www.googleapis.com/auth/analytics.manage.users'))
+  assert.equal(state?.tokenEndpoint, 'https://oauth2.googleapis.com/token')
+  assert.equal(JSON.stringify(state).includes('synthetic-client-secret'), false)
+  assert.ok(state)
+  await store.put(flow.state, state)
+  const secrets = makeSecretStore()
+  const readonly = 'https://www.googleapis.com/auth/analytics.readonly'
+  await completeOAuth({ prisma, store, state: flow.state, code: 'code',
+    callbackUrl: 'https://nessie.example/callback', resolveHost: publicResolver,
+    secretStore: secrets.store, managerFactory: offlineProbe(),
+    tokenExchange: stubTokenExchange({ accessToken: 'consented-token', scope: readonly }),
+  })
+  assert.deepEqual((secrets.lastInput as { analyticsScopes: string[] }).analyticsScopes, [readonly])
+})
+
+test('token endpoint invalid_client has a classified failure without reflecting provider text', async () => {
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async () => new Response(JSON.stringify({ error: 'invalid_client',
+    error_description: 'untrusted provider diagnostic' }), { status: 400 })
+  try {
+    await assert.rejects(defaultTokenExchange({ tokenUrl: 'https://provider.example/token',
+      code: 'code', redirectUri: 'https://nessie.example/callback', clientId: 'app', resolveHost: publicResolver }),
+    (error: unknown) => error instanceof McpOAuthError && error.code === 'oauth_invalid_client'
+      && !error.message.includes('untrusted'))
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
+for (const count of [0, 1, 2]) {
+  test(`Xero callback with ${count} organisations stores only authorised selections`, async () => {
+    const store = createInMemoryStateStore()
+    const own = { ...baseInstance, scopeType: 'user' as const, scopeId: USER_A,
+      transportConfig: { oauthClientRef: 'sealed-own' } }
+    const { prisma, instanceUpdates } = makePrismaStub({ instance: own, catalogEntry: {
+      ...oauthCatalogEntry, defaultTransportConfig: { transport: 'first_party', provider: 'xero' },
+    } })
+    await store.put('xero-state', { teamId: TEAM_A, actorId: USER_A, organizationId: ORG_A, instanceId: own.id,
+      mode: 'dynamic', redirectUri: 'https://nessie.example/callback', expiresAt: Date.now() + 60_000,
+      clientId: 'own-app', tokenEndpoint: 'https://identity.xero.com/connect/token' })
+    const tenants = ['00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002']
+      .slice(0, count).map((tenantId, index) => ({ tenantId, tenantName: `Company ${index}` }))
+    const complete = () => completeOAuth({ prisma, store, state: 'xero-state', code: 'code',
+      callbackUrl: 'https://nessie.example/callback', secretStore: { put: async () => 'sealed-token' },
+      secretResolver: { resolve: async () => 'access-token' },
+      tokenExchange: async () => ({ accessToken: 'access-token', refreshToken: 'refresh-token' }),
+      xeroHttp: { resolveHost: publicResolver, fetchImpl: async (url) => new Response(JSON.stringify(
+        url.toString().endsWith('/connections') ? tenants : { Organisations: [{ Name: 'Company 0' }] },
+      ), { status: 200 }) },
+    })
+    if (count === 0) {
+      await assert.rejects(complete(), (error: unknown) => error instanceof McpOAuthError
+        && error.code === 'oauth_no_organisation')
+      return
+    }
+    await complete()
+    const config = instanceUpdates.find((update) => update.transportConfig)?.transportConfig as Record<string, unknown>
+    assert.equal(config.oauthClientRef, 'sealed-own')
+    if (count === 1) assert.deepEqual(config.tenant, { id: tenants[0]!.tenantId, name: 'Company 0' })
+    else assert.deepEqual(config.resources, tenants.map((tenant) => ({ id: tenant.tenantId, name: tenant.tenantName })))
+    await assert.rejects(complete(), (error: unknown) => error instanceof McpOAuthError
+      && error.code === MCP_OAUTH_ERROR_CODES.STATE_INVALID)
+  })
+}

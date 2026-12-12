@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Dismiss Help from the question-mark button",
+  "changes": [
+    "Press the header Help or Assistant button again to close its drawer.",
+    "The Clients trial popup covers the entire page, including an open Help or Assistant drawer."
+  ]
+}

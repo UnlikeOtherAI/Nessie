@@ -1,10 +1,13 @@
+import { userDisplayLabel } from '../../lib/user-display-label'
 import {
   isExternalAgentChannel,
   isGlobalAgentChannel,
   isPersonalAssistantChannel,
   isUserDmChannel,
 } from '../../facades/personal-assistant/channel-kinds'
-import type { AgentRecord, ChannelRecord, MeResponse, UserRecord } from '../../lib/api-client'
+import type { ChannelRecord, MeResponse } from '../../lib/api-client'
+import type { UserNavigationRecord } from '../../lib/navigation-read-projections'
+import type { AgentDmNavigationRecord, AgentMenuRecord } from '@nessie/schemas'
 import type { SidebarAgentDm, SidebarPerson } from './types'
 
 /**
@@ -18,7 +21,7 @@ import type { SidebarAgentDm, SidebarPerson } from './types'
  * makes its own row vanish underneath them.
  */
 export const isStartedConversation = (
-  channel: ChannelRecord,
+  channel: Pick<ChannelRecord, 'id' | 'lastMessageAt'>,
   currentChannelId?: string,
 ): boolean => Boolean(channel.lastMessageAt) || channel.id === currentChannelId
 
@@ -47,7 +50,7 @@ type PersonDmVisibility = {
  * Only the *row* goes when it ages out. The channel, its whole history and its
  * URL are untouched, and messaging that person again — the section's `+`, a
  * project's member row, any surface that calls `useNavigateToDm` — resolves
- * that same DM server-side (`POST /api/v1/messaging/direct-messages/:userId`) and brings the row back
+ * that same DM server-side (`POST /api/v1/messaging/dm/:userId`) and brings the row back
  * with everything in it. Nothing is archived and nothing is deleted.
  *
  * Two facts outrank the window, both because hiding the row would cost the
@@ -88,7 +91,7 @@ export const isListedPersonDm = (
  */
 export const resolvePeopleDirectory = (
   me: MeResponse | null,
-  users: UserRecord[],
+  users: UserNavigationRecord[],
   channels: ChannelRecord[],
 ): SidebarPerson[] => {
   if (!me) return []
@@ -97,7 +100,7 @@ export const resolvePeopleDirectory = (
   const people = [
     {
       id: me.user.id,
-      label: me.user.displayName,
+      label: userDisplayLabel(me.user.displayName),
       avatarUrl: currentUser?.avatarUrl ?? me.user.avatarUrl ?? null,
       avatarAttachmentId: currentUser?.avatarAttachmentId ?? me.user.avatarAttachmentId ?? null,
       isViewer: true,
@@ -106,7 +109,7 @@ export const resolvePeopleDirectory = (
       .filter((user) => user.id !== me.user.id)
       .map((user) => ({
         id: user.id,
-        label: user.displayName,
+        label: userDisplayLabel(user.displayName),
         avatarUrl: user.avatarUrl,
         avatarAttachmentId: user.avatarAttachmentId,
       })),
@@ -130,7 +133,7 @@ export const resolvePeopleDirectory = (
  * quiet —
  * it is where a person keeps notes to themselves, and nobody else's activity
  * ever surfaces it. Selecting the row provisions the channel if it does not
- * exist yet (`POST /api/v1/messaging/direct-messages/:userId` with the viewer's own id).
+ * exist yet (`POST /api/v1/messaging/dm/:userId` with the viewer's own id).
  */
 export const resolvePeopleWithConversations = (
   peopleDirectory: SidebarPerson[],
@@ -152,10 +155,10 @@ export const resolvePeopleWithConversations = (
 ]
 
 type ResolveAgentDmsInput = {
-  agents: AgentRecord[]
-  channels: ChannelRecord[]
+  agents: AgentMenuRecord[]
+  channels: Array<AgentDmNavigationRecord & { label?: string }>
   currentChannelId?: string
-  displayAgentName?: (agent: AgentRecord) => string
+  displayAgentName?: (agent: AgentMenuRecord) => string
   pinnedChannelIds: Set<string>
   /**
    * Starred rooms. A starred agent DM resolves before anything is said in it,
@@ -163,7 +166,7 @@ type ResolveAgentDmsInput = {
    * agent's picture and conversations. Direct messages skips it either way.
    */
   starredChannelIds?: ReadonlySet<string>
-  systemAgents: AgentRecord[]
+  systemAgents: AgentMenuRecord[]
 }
 
 export const resolveAgentDms = ({
@@ -191,6 +194,9 @@ export const resolveAgentDms = ({
           id: agent.id,
           agentId: agent.id,
           label: displayAgentName?.(agent) ?? agent.name,
+          ...(agent.provider === 'local/ollama' || agent.localInferenceBindingId ? { localInference: {
+            provider: agent.provider, localInferenceBindingId: agent.localInferenceBindingId,
+          } } : {}),
           ...(agent.systemManaged && agent.systemSlug
             ? { displayIdentity: {
               agentKind: agent.agentKind,
@@ -203,7 +209,7 @@ export const resolveAgentDms = ({
       // External agents (DeepSignal, ...) bind a system-managed `Agent` row
       // that the general agent list excludes, so it never resolves above —
       // fall back to the channel's own label, keyed by channel id.
-      if (isExternalAgentChannel(channel)) {
+      if (isExternalAgentChannel(channel) && channel.label !== undefined) {
         return [{ dmChannelId: channel.id, id: channel.id, agentId: null, label: channel.label }]
       }
       // A global agent (the Agent Designer, ...) is system-managed too, so it
@@ -214,13 +220,18 @@ export const resolveAgentDms = ({
         const globalAgent = systemAgents.find((candidate) =>
           candidate.channelIds.includes(channel.id),
         )
+        if (!globalAgent && channel.label === undefined) return []
         return [{
           dmChannelId: channel.id,
           id: globalAgent?.id ?? channel.id,
           agentId: globalAgent?.id ?? null,
+          ...(globalAgent && (globalAgent.provider === 'local/ollama' || globalAgent.localInferenceBindingId)
+            ? { localInference: {
+            provider: globalAgent.provider, localInferenceBindingId: globalAgent.localInferenceBindingId,
+          } } : {}),
           label: globalAgent
             ? displayAgentName?.(globalAgent) ?? globalAgent.name
-            : channel.label,
+            : channel.label!,
           ...(globalAgent?.systemManaged && globalAgent.systemSlug
             ? { displayIdentity: {
               agentKind: globalAgent.agentKind,

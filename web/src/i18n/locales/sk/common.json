@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Rozšírte svoj tím s AI zamestnancami",
+    "homeDescription": "Nessie dáva vášmu tímu AI zamestnancov, ktorí pracujú v tom istom chate ako vaši ľudia. Hľadajú nové zákazky, vyvíjajú softvér na vašich vlastných počítačoch, vedú váš marketing vo svojich prehliadačoch a odpovedajú zákazníkom z vašich dokumentov. Európska alternatíva k Slacku; podnikoví zákazníci ju môžu prevádzkovať aj na vlastnej infraštruktúre, s našou podporou. Na pripojenie vlastného počítača si nainštalujte Nessie Computer.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Hlavná navigácia",
+    "team": {
+      "label": "Váš tím",
+      "items": {
+        "employees": {
+          "label": "AI zamestnanci",
+          "summary": "Sledujte, ako hľadajú informácie, odpovedajú a podávajú správy."
+        },
+        "teamwork": {
+          "label": "Tímová spolupráca",
+          "summary": "Tím agentov, ktorý funguje ako skutočný tím."
+        },
+        "people": {
+          "label": "Vaši ľudia",
+          "summary": "Viac času pre zákazníkov, sústredenie a tvorivú prácu."
+        },
+        "control": {
+          "label": "Kontrola",
+          "summary": "Väčší tím. Plná kontrola."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Riešenia",
+      "areas": {
+        "sales": {
+          "label": "Predaj",
+          "summary": "My nájdeme zákazky. Vaši obchodníci uzavrú obchod."
+        },
+        "development": {
+          "label": "Vývoj",
+          "summary": "Tikety napísané a spracované na vašich vlastných počítačoch."
+        },
+        "marketing": {
+          "label": "Marketing",
+          "summary": "Agenti s prehliadačmi pracujú vo vašich vlastných účtoch."
+        },
+        "communication": {
+          "label": "Komunikácia",
+          "summary": "Tímový chat, v ktorom pracujú aj vaši agenti."
+        },
+        "support": {
+          "label": "Podpora",
+          "summary": "Odpovede z vašich vlastných dokumentov, na každom kanáli."
+        }
+      },
+      "items": {
+        "newBusiness": {
+          "label": "Nové zákazky a zákazníci",
+          "summary": "Sledujeme každý tender a každého kupujúceho na vašom trhu; vaši obchodníci dostanú dohodnuté stretnutia."
+        },
+        "sales": {
+          "label": "Obchodné oddelenie"
+        },
+        "crm": {
+          "label": "CRM a zákaznícke kanály"
+        },
+        "development": {
+          "label": "Vývoj softvéru"
+        },
+        "projectManagement": {
+          "label": "Riadenie projektov"
+        },
+        "localAi": {
+          "label": "Vlastné modely AI"
+        },
+        "marketing": {
+          "label": "Sociálne siete a kampane"
+        },
+        "browsers": {
+          "label": "Agenti s prehliadačmi"
+        },
+        "communication": {
+          "label": "Tímový chat"
+        },
+        "agents": {
+          "label": "AI agenti"
+        },
+        "support": {
+          "label": "Zákaznícka podpora"
+        },
+        "sharedDocuments": {
+          "label": "Zdieľané dokumenty"
+        },
+        "teamFinance": {
+          "label": "Financie tímu"
+        },
+        "employees": {
+          "label": "Digitálni zamestnanci"
+        },
+        "industries": {
+          "label": "Odvetvia",
+          "summary": "Únikové miestnosti, reštaurácie, architekti, stavbári, pivovary a ďalšie."
+        }
+      }
+    },
+    "pricing": "Cenník",
+    "docs": "Dokumentácia",
+    "why": "Prečo Nessie",
+    "download": "Stiahnuť"
+  },
+  "header": {
+    "search": "Hľadať",
+    "menu": "Menu",
+    "signIn": "Prihlásiť sa",
+    "account": "Váš účet"
+  },
+  "language": {
+    "button": "Jazyk: {{language}}",
+    "search": "Hľadať jazyky",
+    "list": "Jazyky",
+    "noMatch": "Žiadny jazyk nezodpovedá hľadaniu."
+  },
+  "cookie": {
+    "label": "Súhlas s cookies",
+    "text": "Na prevádzku tejto stránky používame nevyhnutné cookies. S vaším súhlasom používame aj analytické cookies, aby sme zistili, ktoré stránky ľuďom pomáhajú.",
+    "policy": "Zásady používania cookies",
+    "essential": "<strong>Nevyhnutné</strong> Potrebné na prihlásenie a bezpečnosť. Vždy zapnuté.",
+    "analytics": "<strong>Analytické</strong> Pomáha nám pochopiť, ktoré stránky sú užitočné.",
+    "save": "Uložiť voľby",
+    "preferences": "Nastavenia",
+    "reject": "Odmietnuť nepotrebné",
+    "accept": "Prijať všetko"
+  },
+  "footer": {
+    "product": {
+      "title": "Produkt",
+      "employees": "AI zamestnanci",
+      "teamwork": "Tímová spolupráca",
+      "people": "Vaši ľudia",
+      "control": "Kontrola",
+      "pricing": "Cenník",
+      "download": "Stiahnuť"
+    },
+    "solutions": {
+      "title": "Riešenia",
+      "sales": "Obchodné oddelenie",
+      "crm": "CRM a zákaznícke kanály",
+      "development": "Vývoj softvéru",
+      "projectManagement": "Riadenie projektov",
+      "localAi": "Vlastné modely AI",
+      "marketing": "Sociálne siete a kampane",
+      "browsers": "Agenti s prehliadačmi",
+      "communication": "Tímový chat",
+      "agents": "AI agenti",
+      "support": "Zákaznícka podpora",
+      "sharedDocuments": "Zdieľané dokumenty",
+      "teamFinance": "Financie tímu",
+      "employees": "Digitálni zamestnanci",
+      "industries": "Odvetvia"
+    },
+    "documentation": {
+      "title": "Dokumentácia"
+    },
+    "why": {
+      "title": "Prečo Nessie",
+      "eu": "Vyrobené v EÚ a miesto uloženia údajov",
+      "contact": "Kontakt"
+    },
+    "privacy": "Ochrana súkromia",
+    "terms": "Podmienky",
+    "cookiePreferences": "Nastavenia cookies",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "pages": {
+    "siteAgents": {
+      "navLabel": "Nastavenie agenta pre web",
+      "title": "Site Agent Toolbox",
+      "summary": "Ako sa inštaluje digitálny zamestnanec: povolená doména, skript, čo smie robiť a kto platí za jeho používanie AI."
+    },
+    "eu": {
+      "navLabel": "Vyrobené v EÚ a miesto uloženia údajov",
+      "title": "Vyrobené v EÚ a miesto, kde sú vaše údaje",
+      "summary": "Kde sa Nessie vyvíja, kde sú uložené vaše údaje a čo kontroluje podnikové nasadenie."
+    },
+    "contact": {
+      "navLabel": "Kontakt",
+      "title": "Kontaktujte nás",
+      "summary": "Opýtajte sa na čokoľvek o Nessie, od prvého pohľadu až po prevádzku pre celú vašu firmu."
+    },
+    "terms": {
+      "navLabel": "Podmienky",
+      "title": "Všeobecné podmienky",
+      "summary": "Podmienky, s ktorými súhlasíte pri používaní Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Ochrana súkromia",
+      "title": "Zásady ochrany osobných údajov",
+      "summary": "Aké osobné údaje Nessie spracúva, prečo, a čo môžete od nás požadovať, aby sme s nimi urobili."
+    }
+  },
+  "legal": {
+    "translationNotice": "Táto stránka je preklad, ktorý vám umožňuje čítať ju vo vašom jazyku. Ak sa líši od anglickej verzie, rozhodujúca je anglická verzia."
+  },
+  "notFound": {
+    "title": "Táto stránka tu nie je.",
+    "lede": "Adresa sa mohla zmeniť, alebo nikdy neexistovala. Tu sú stránky, ktoré existujú.",
+    "home": "Domovská stránka"
+  }
+}

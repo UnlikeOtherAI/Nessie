@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "title": "People shows your team, without an Organisation or team drop-down",
+  "changes": [
+    "Admin › People opens on the people in the team you are working in. The Scope drop-down is gone; to see another team's people, switch to that team.",
+    "Organisation administrators get one more tab, Everyone in the organisation, with the whole roster. Organisation roles, a person's teams and handing over ownership are there.",
+    "Inactive people are no longer a tab. A Show inactive switch at the end of the tab row shows them instead of the active people.",
+    "Pending invitations and Automatic team access are one tab each. Organisation administrators see the organisation's invitations and rules there; a team's administrator sees the team's.",
+    "Access keys has a Show revoked switch in place of its Active and Revoked tabs.",
+    "Links from the Overview and from alerts open the right tab of the one page. A team's page links to People only for the team you are working in."
+  ],
+  "pullRequest": 1765
+}

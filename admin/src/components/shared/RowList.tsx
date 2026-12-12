@@ -1,6 +1,7 @@
 import type {
   DragEventHandler,
   FocusEventHandler,
+  HTMLAttributes,
   KeyboardEventHandler,
   MouseEventHandler,
   PointerEventHandler,
@@ -62,7 +63,7 @@ export const RowList = ({
         finder ? 'finder-rows' : 'divide-y divide-[color:var(--sep)]',
         finder || insideCard
           ? ''
-          : 'overflow-hidden rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)]',
+          : 'record-list-frame',
         className ?? '',
       ]
         .filter(Boolean)
@@ -91,6 +92,7 @@ export type RowProps = {
    * ("Open folder Designs" against a row reading "Designs").
    */
   ariaLabel?: string
+  ariaExpanded?: boolean
   /** `role="option"`'s state. Paints the selection with `selectionStyle`. */
   ariaSelected?: boolean
   /**
@@ -112,6 +114,12 @@ export type RowProps = {
   dropTarget?: boolean
   /** The rendered control, for roving focus and for anchoring a menu. */
   elementRef?: Ref<HTMLButtonElement>
+  /**
+   * A context menu's gesture set (`useContextMenu().triggerProps`) — the
+   * right-click, keyboard and long-press handlers, spread as one. The row's
+   * own `onContextMenu`/`onKeyDown`, when given, take precedence.
+   */
+  gestures?: HTMLAttributes<HTMLElement>
   onContextMenu?: MouseEventHandler<HTMLElement>
   onDoubleClick?: MouseEventHandler<HTMLElement>
   onKeyDown?: KeyboardEventHandler<HTMLElement>
@@ -157,6 +165,9 @@ export type RowProps = {
   /** A tree depth, indented 18px per level — the knowledge browser's step. */
   depth?: number
   href?: string
+  /** Gesture handlers from the shared context-menu trigger. */
+  interaction?: Pick<HTMLAttributes<HTMLElement>, 'onClickCapture' | 'onPointerDown'
+    | 'onPointerMove' | 'onPointerUp' | 'onPointerCancel'>
   onClick?: MouseEventHandler<HTMLButtonElement>
   /**
    * The accent-marked current row of a browsable list. It is a left border
@@ -167,6 +178,8 @@ export type RowProps = {
   selected?: boolean
   subtitle?: ReactNode
   title: ReactNode
+  /** Wrap a record title when its complete value is needed for a decision. */
+  wrapTitle?: boolean
 }
 
 const bodyClass = [
@@ -197,6 +210,7 @@ const selectedClass = 'bg-[color:var(--accent-soft)]'
  */
 export const Row = ({
   ariaLabel,
+  ariaExpanded,
   ariaSelected,
   children,
   className,
@@ -209,9 +223,11 @@ export const Row = ({
   dragging,
   dropTarget,
   elementRef,
+  gestures,
   gridCells,
   gridTemplate,
   href,
+  interaction,
   leading,
   onClick,
   onContextMenu,
@@ -227,6 +243,7 @@ export const Row = ({
   tabIndex,
   title,
   trailing,
+  wrapTitle = false,
 }: RowProps) => {
   const interactive = Boolean(href || onClick)
   const finder = size === 'finder' || selectionStyle === 'pill'
@@ -249,7 +266,9 @@ export const Row = ({
         <span className="finder-row-icon flex shrink-0 items-center">{leading}</span>
       ) : null}
       <span className="min-w-0 flex-1">
-        <span className="finder-row-title block truncate text-[color:var(--tx)]">
+        <span className={[
+          'finder-row-title block text-[color:var(--tx)]', wrapTitle ? 'whitespace-normal break-words' : 'truncate',
+        ].join(' ')}>
           {title}
         </span>
         {subtitle ? (
@@ -295,16 +314,21 @@ export const Row = ({
   const shared = {
     'aria-disabled': disabled || undefined,
     'aria-label': ariaLabel,
+    'aria-expanded': ariaExpanded,
     'aria-selected': ariaSelected,
     'data-dragging': dragging ? 'true' : undefined,
     'data-drop-target': dropTarget ? 'true' : undefined,
     'data-column-active': finder ? String(columnActive) : undefined,
-    onContextMenu,
+    'data-nessie-site-agent-gestures': [onDoubleClick ? 'double' : '', onContextMenu || gestures ? 'context' : '']
+      .filter(Boolean).join(' ') || undefined,
+    ...gestures,
+    ...(onContextMenu ? { onContextMenu } : {}),
     onDoubleClick,
-    onKeyDown,
+    ...(onKeyDown ? { onKeyDown } : {}),
     onMouseDown,
     role,
     ...prewarm,
+    ...interaction,
     ...data,
     ...(draggable ? { draggable: true, ...dragHandlers } : dragHandlers ?? {}),
   }

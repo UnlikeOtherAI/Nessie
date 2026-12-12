@@ -1,0 +1,149 @@
+import { Prisma } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
+import { channelReferenceProjectSelect, qualifiedChannelLabel, type ChannelReferenceSource } from './channel-reference.js'
+import { formatChannelRef } from './pa-tools/tool-output.js'
+import { getChannelSlug, getScopedChannelSlug, parseScopedChannelTarget, toChannelSlug } from './channel-slugs.js'
+import { resolveRunTeamId } from './pa-tools/access.js'
+import type { BuiltinToolRuntimeContext } from './tool-types.js'
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+// The run's team first (`resolveRunTeamId`): a public channel is public
+// within its own team, so another team's is never a schedule target.
+const visibleChannelWhere = (
+  organizationId: string,
+  userId: string | null,
+  teamId: string,
+): Prisma.ChannelWhereInput =>
+  userId
+    ? {
+        organizationId,
+        AND: [channelInTeamWhere(teamId), { OR: [
+          { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+        ] }],
+        OR: [{ visibility: 'public' }, { members: { some: { userId } } }],
+      }
+    : { organizationId, visibility: 'public', AND: [channelInTeamWhere(teamId), { OR: [
+      { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+    ] }] }
+
+type ResolvedTarget = {
+  channelId: string
+  label: string
+  threadId: string
+}
+
+type ChannelTargetRow = ChannelReferenceSource & {
+  id: string
+  label: string
+  slug: string | null
+  team: {
+    name: string | null
+  } | null
+}
+
+const formatChannelTarget = (channel: ChannelTargetRow): string =>
+  formatChannelRef(channel)
+  + ` channelId=${channel.id} slug=${getScopedChannelSlug(channel)}`
+
+const resolveNamedChannelTarget = async (
+  context: BuiltinToolRuntimeContext,
+  target: string,
+  userId: string | null,
+): Promise<ChannelTargetRow> => {
+  const scopedTarget = parseScopedChannelTarget(target)
+  const channelSlug = scopedTarget?.channelSlug ?? toChannelSlug(target.replace(/^#/, ''))
+  const candidates = await context.prisma.channel.findMany({
+    where: {
+      AND: [
+        visibleChannelWhere(context.channel.organizationId, userId, resolveRunTeamId(context)),
+        { archivedAt: null },
+        {
+          OR: [
+            { label: { equals: target.replace(/^#/, ''), mode: 'insensitive' } },
+            { slug: channelSlug },
+          ],
+        },
+      ],
+    },
+    select: {
+      id: true,
+      label: true,
+      slug: true,
+      ...channelReferenceProjectSelect,
+      team: { select: { name: true } },
+    },
+  })
+
+  const matches = scopedTarget
+    ? candidates.filter(
+        (channel) =>
+          getChannelSlug(channel) === scopedTarget.channelSlug
+          && getScopedChannelSlug(channel) === `${scopedTarget.projectSlug}/${scopedTarget.channelSlug}`,
+      )
+    : candidates
+
+  if (matches.length === 1) {
+    return matches[0]!
+  }
+
+  if (matches.length > 1) {
+    throw new Error(
+      `Channel "${target}" is ambiguous. Use channelId or a scoped slug:\n`
+      + matches.map(formatChannelTarget).join('\n'),
+    )
+  }
+
+  throw new Error(
+    `Could not find a channel "${target}" you have access to. Use channel_find, then pass channelId or a scoped slug like project/general.`,
+  )
+}
+
+/**
+ * Resolve where the scheduled task should report. Defaults to the conversation
+ * the tool was called in; otherwise looks up a channel by id or label that the
+ * requesting user can see, and uses its default (oldest) thread.
+ */
+export const resolveScheduleTarget = async (
+  context: BuiltinToolRuntimeContext,
+  targetArg: string | undefined,
+  userId: string | null,
+): Promise<ResolvedTarget> => {
+  if (!targetArg || targetArg.trim().length === 0) {
+    return {
+      channelId: context.channel.id,
+      label: 'this conversation',
+      threadId: context.run.threadId,
+    }
+  }
+
+  const target = targetArg.trim()
+  const channel = UUID_PATTERN.test(target)
+    ? await context.prisma.channel.findFirst({
+        where: {
+          AND: [
+            visibleChannelWhere(context.channel.organizationId, userId, resolveRunTeamId(context)),
+            { id: target },
+          ],
+        },
+        select: { id: true, label: true, ...channelReferenceProjectSelect },
+      })
+    : await resolveNamedChannelTarget(context, target, userId)
+
+  if (!channel) {
+    throw new Error(
+      `Could not find a channel "${target}" you have access to. Use channel_find, then pass channelId or a scoped slug like project/general.`,
+    )
+  }
+
+  const thread = await context.prisma.thread.findFirst({
+    where: { channelId: channel.id },
+    orderBy: { createdAt: 'asc' },
+    select: { id: true },
+  })
+  if (!thread) {
+    throw new Error(`Channel "${channel.label}" has no thread to post into yet.`)
+  }
+
+  return { channelId: channel.id, label: `#${qualifiedChannelLabel(channel)}`, threadId: thread.id }
+}
+

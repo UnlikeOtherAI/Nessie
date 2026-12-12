@@ -7,7 +7,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PinnedFetch } from '@nessie/runtime'
 
 import { issueSessionToken } from '../src/auth/session.js'
-import { registerTeamInvitationAcceptanceRoute } from '../src/sections/identity/routes/team-invitations.js'
+import { registerTeamInvitationAcceptanceRoute } from '../src/routes/team-invitations.js'
 
 const AUTH_SECRET = 'team-invite-route-secret'
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -45,7 +45,7 @@ const actorContext: AuthorizedActionContext = {
   actionContext: { requestId: 'team-invite-accept' },
 }
 
-const sessionToken = (providerType: 'oidc' | 'uoa'): string => issueSessionToken({
+const sessionToken = async (providerType: 'oidc' | 'uoa'): Promise<string> => (await issueSessionToken({
   org: organizationId,
   proj: projectId,
   providerId: providerType,
@@ -61,7 +61,7 @@ const sessionToken = (providerType: 'oidc' | 'uoa'): string => issueSessionToken
       tokenVersion: 4,
     },
   } : {}),
-}, AUTH_SECRET, 300).token
+}, AUTH_SECRET, 300)).token
 
 type UpstreamCall = {
   body?: string
@@ -77,7 +77,7 @@ const makeApp = async (input: {
 }) => {
   const calls: UpstreamCall[] = []
   const deleted: unknown[] = []
-  const token = sessionToken(input.providerType)
+  const token = (await sessionToken(input.providerType))
   const prisma = {
     user: {
       findUnique: async () => ({ uoaSub: input.uoaSub }),
@@ -100,8 +100,7 @@ const makeApp = async (input: {
     return input.respond()
   }) as PinnedFetch
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerTeamInvitationAcceptanceRoute(scoped, {
+  registerTeamInvitationAcceptanceRoute(app, {
     authSecret: AUTH_SECRET,
     getAuthorizationToken: () => token,
     prisma,
@@ -110,14 +109,13 @@ const makeApp = async (input: {
     fetchImpl,
     resolveHost: async () => ['93.184.216.34'],
   })
-  }, { prefix: '/api/v1/identity' })
   return { app, calls, deleted }
 }
 
 const request = {
   method: 'POST' as const,
   payload: { organizationId: 'uoa-invited-org', teamId: 'uoa-invited-team' },
-  url: '/api/v1/identity/teams/invitations/invite-1/accept',
+  url: '/api/v1/identity/team/invitations/invite-1/accept',
 }
 
 test('acceptance refuses non-UOA sessions and users with no durable subject', async () => {
@@ -164,39 +162,41 @@ test('ORG_CONFLICT_ON_DOMAIN becomes the named invitation conflict', async () =>
   })
 })
 
-test('successful acceptance uses backend mode and deletes the matching alert', async () => {
-  await withUoaEnv(async () => {
-    const { app, calls, deleted } = await makeApp({
-      providerType: 'uoa',
-      respond: () => new Response(JSON.stringify({
-        ok: true,
-        orgId: 'uoa-invited-org',
-        teamId: 'uoa-invited-team',
-      }), { status: 200 }),
-      uoaSub: 'uoa-subject',
-    })
-    try {
-      const response = await app.inject(request)
-      assert.equal(response.statusCode, 200)
-      assert.deepEqual(response.json().data, {
-        ok: true,
-        organizationId: 'uoa-invited-org',
-        teamId: 'uoa-invited-team',
+for (const action of ['accept', 'decline'] as const) {
+  test(`successful ${action} uses backend mode and deletes the matching alert`, async () => {
+    await withUoaEnv(async () => {
+      const { app, calls, deleted } = await makeApp({
+        providerType: 'uoa',
+        respond: () => new Response(JSON.stringify({
+          ok: true,
+          orgId: 'uoa-invited-org',
+          teamId: 'uoa-invited-team',
+        }), { status: 200 }),
+        uoaSub: 'uoa-subject',
       })
-      assert.equal(calls.length, 1)
-      assert.equal(calls[0]?.method, 'POST')
-      assert.equal(calls[0]?.hasAccessToken, false)
-      assert.match(calls[0]?.url ?? '', /\/invitations\/invite-1\/accept\?/)
-      assert.deepEqual(JSON.parse(calls[0]?.body ?? '{}'), { userId: 'uoa-subject' })
-      assert.deepEqual(deleted, [{
-        where: {
-          eventKey: 'team-invite:invite-1',
-          kind: 'team_invitation',
-          userId,
-        },
-      }])
-    } finally {
-      await app.close()
-    }
+      try {
+        const response = await app.inject({ ...request, url: `/api/v1/identity/team/invitations/invite-1/${action}` })
+        assert.equal(response.statusCode, 200)
+        assert.deepEqual(response.json().data, {
+          ok: true,
+          organizationId: 'uoa-invited-org',
+          teamId: 'uoa-invited-team',
+        })
+        assert.equal(calls.length, 1)
+        assert.equal(calls[0]?.method, 'POST')
+        assert.equal(calls[0]?.hasAccessToken, false)
+        assert.ok(new URL(calls[0]!.url).pathname.endsWith(`/invitations/invite-1/${action}`))
+        assert.deepEqual(JSON.parse(calls[0]?.body ?? '{}'), { userId: 'uoa-subject' })
+        assert.deepEqual(deleted, [{
+          where: {
+            eventKey: 'team-invite:invite-1',
+            kind: 'team_invitation',
+            userId,
+          },
+        }])
+      } finally {
+        await app.close()
+      }
+    })
   })
-})
+}

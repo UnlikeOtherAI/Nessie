@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "The Sales Director checks which numbers can take a text before choosing a channel",
+  "changes": [
+    "The Sales Director's guidance on first contact now has it find the numbering rules of the country it works in, mark each phone number in its prospect pool as mobile, landline or unknown, and send a text only to a number marked mobile. It does this before choosing how to approach anyone."
+  ]
+}

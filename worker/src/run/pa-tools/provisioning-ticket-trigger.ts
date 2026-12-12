@@ -76,6 +76,7 @@ export const describeTicketTriggerScope = async (
       id: true,
       name: true,
       projectId: true,
+      taskTypes: { select: { id: true, name: true } },
     },
   })
   if (!board) return []
@@ -105,7 +106,11 @@ export const describeTicketTriggerScope = async (
       ? `Starts work when a person who can edit ${formatBoardMarkdownLink(board)} moves a ticket into `
         + `${pickup.map(column).join(' or ')}`
         + (config.pickup?.assignOnPickup ? ', and assigns an unassigned ticket to the agent' : '')
-      : `Starts no work itself; it follows work on ${formatBoardMarkdownLink(board)}`,
+      : `Board: ${formatBoardMarkdownLink(board)}`,
+    ...(config.onAssignment ? [`Also starts when a board editor assigns a ticket to ${agent?.name ?? 'the agent'}`] : []),
+    ...(config.typeIds.length > 0
+      ? [`Ticket types: ${board.taskTypes.filter((type) => config.typeIds.includes(type.id)).map((type) => type.name).join(', ')}`]
+      : []),
     `Ends the work in ${ends.length > 0 ? ends.map(column).join(', ') : 'no column on this board'}`,
     `Wakes the agent on: ${config.follow.kinds.join(', ')}`
     + (config.follow.includeSourceEvents ? ' (the connected board\'s own changes too)' : ''),

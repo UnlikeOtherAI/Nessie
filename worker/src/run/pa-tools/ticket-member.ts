@@ -1,9 +1,10 @@
+import { privateTicketOwnerGrantForActor } from '@nessie/runtime'
 import type { AgentTaskActor } from '@nessie/team-admin'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { BOARD_ISSUE_ARRIVED_PURPOSE, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { isTicketWorkRun } from '../execute/ticket-work-setup.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { resolveActingMember, type ActingMember } from './access.js'
+import { resolveActingMember, resolveRunTeamId, type ActingMember } from './access.js'
 
 /**
  * Who a ticket tool acts as (docs/standards/ticket-work.md → "A `ticket.work`
@@ -25,7 +26,9 @@ export type AgentTicketMember = {
   userId: null
   agentId: string
   organizationId: string
-  isOwner: false
+  /** The run's team: the agent's bindings reach only that team's projects. */
+  teamId: string
+
   isOrganizationAdmin: false
   actorContext: AuthorizedActionContext
 }
@@ -33,12 +36,14 @@ export type AgentTicketMember = {
 export type TicketMember = ActingMember | AgentTicketMember
 
 export const resolveTicketMember = async (context: BuiltinToolRuntimeContext): Promise<TicketMember> =>
-  isTicketWorkRun(context.actorContext)
+  (isTicketWorkRun(context.actorContext)
+    || context.actorContext.actionContext.purpose === BOARD_ISSUE_ARRIVED_PURPOSE)
     ? {
         userId: null,
         agentId: context.agentId,
         organizationId: context.channel.organizationId,
-        isOwner: false,
+        teamId: resolveRunTeamId(context),
+
         isOrganizationAdmin: false,
         actorContext: context.actorContext,
       }
@@ -50,9 +55,11 @@ export const agentTaskActorFor = (
   member: AgentTicketMember,
 ): AgentTaskActor => ({
   organizationId: member.organizationId,
+  teamId: member.teamId,
   userId: null,
   isOrganizationAdmin: false,
   agentId: member.agentId,
   unattended: true,
+  ownerGrant: privateTicketOwnerGrantForActor(context.actorContext),
   origin: { kind: 'agent', agentId: member.agentId, runId: context.run.id },
 })

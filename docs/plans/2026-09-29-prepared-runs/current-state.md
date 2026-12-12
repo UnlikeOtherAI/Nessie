@@ -1,231 +1,108 @@
-# Current state, verified
+# Current state, verified on 2026-10-12
 
-Every line reference is against Nessie `75449fec2` (the tree this plan was
-written on; the code is that of `origin/main` at `09bc94e7f`), deep.agent
-`origin/main` at `1fd3d43`, and Ledger `origin/main` at `399e51c`. Nessie pins
-deep.agent at `9a746c62` (`worker/package.json:30`), seven commits behind:
-learning proposals and sealed skill artifacts, nothing in compaction.
+The September observations are [archived](../../done/2026-09-29-prepared-runs/current-state.md).
+The review snapshot used main `96dde695df3a012f4d89622dc0a00769733bccca` and
+the parallel revisions below. A post-review refresh checked the PR #1212 merge
+at `f93ef848e46f90966dddd8c7e8c9e5a81ddaa5df`. Open branches and merged
+source are not proof of deployed behavior.
 
-## What a run sees
+## Hosted Maxis sample
 
-**Across runs.** A person's message starts a run; `prepareRunExecution`
-(`worker/src/run/execute/run-setup.ts:84-504`) loads the conversation
-(`:299-310`) and hands it to `buildModelPrompt` (`:439`). The conversation is
-the thread's `Message` rows minus `system` ones, scoped to the reply root when
-the run answers in a reply thread and by `ticketWorkConversationWhere` for
-ticket work (`worker/src/run/execute/prompt.ts:434-441`, `run-setup.ts:305`),
-newest first, cut to `conversationWindowSize(total)` (`prompt.ts:444-468`):
-whole up to 20 messages, then 20 to 39, the first message moving 20 at a time
-(`worker/src/run/execute/conversation-window.ts:17-25`). What falls out is
-**dropped**, never summarised
-([2026-09-27 plan](../2026-09-27-history-lookup-and-cache-stable-context.md)
-→ "Decisions taken", `:124-128`). Older messages are reachable through
-`message_history`, `message_search`, a `history_lookup` sub-agent
-(`worker/src/run/history-lookup.ts`, budget at `run-budget.ts:122`) and recall,
-which admits at most 4,000 tokens (`worker/src/run/execute/history-recall.ts:33`).
+The read-only audit selected the older **General** conversation, created on
+October 9, and excluded the newer **Hey** conversation. Its 40 human-triggered
+runs through October 11 included 15 runs with tool calls; all 15 called
+`tool_catalog`. Across them, 102 of 205 tool calls were catalogue calls, with
+a median of six and a maximum of twelve per tool-using run; sixteen failed.
+There were also seventeen executor program-catalogue reads and sixty-six
+executor program calls, thirteen unsuccessful.
 
-`loadConversation` has no `deletedAt` predicate; a delete blanks `content` and
-sets `deletedAt` (`api/src/services/message-edit.ts:129`), so a deleted
-message is an empty turn that still counts toward the window.
+There were no saved specialists or delegation assignments for Maxis in the
+audited state. Across its 58 recorded runs, `delegate`, `spawn_subtask` and
+`specialist_delegate` were unused. A single handoff to another agent's chat is
+not an isolated helper returning a result to the originating run.
 
-**Within a run.** The transcript is the prompt plus every assistant turn and
-tool result. Only the posted reply survives as a `Message`; tool calls and
-results live in the crash checkpoint (`worker/src/run/execute/crash-checkpoint.ts:36`,
-4,000,000 characters) and as `ToolCall` rows holding a redacted input summary
-and an output preview (`worker/src/run/execute/run-loop-lifecycle.ts:131-159`,
-`api/prisma/schema.prisma:6148-6176`).
+The bound model was `qwen3.8-flash-next-gsq-rco-iq3_s`, Standard context, with
+`num_ctx=262144`. The name does not establish the model's parameter count.
+The worker image inspected was `2b99cf5bf917382d14ed0f07a18cb1a16ce609a4`.
+The sample spans deployments and changes to compact search; it is historical
+evidence of repeated discovery, not a controlled comparison of current code.
 
-**A stored turn as the model sees it.** A person's message is a `user` turn
-with its images; the acting agent's replies are unprefixed `assistant` turns;
-another agent's replies are prefixed with that agent's live name
-(`prompt.ts:107-131`, the name joined at `:456-459`). A turn the viewer may not
-read is a fixed placeholder (`prompt.ts:476`, `:534-541`); a run no person is
-live in also withholds a turn whose lineage would restrict its reply
-(`:492-500`; `readsRoomHistoryAsRoom`, `worker/src/run/execute/memory.ts:214-219`).
+Calls, inference rounds, schema changes, local prefix reuse and provider cache
+misses are different quantities. `search` can work without a capability ID;
+`search` followed by `load` may suffice, and several tool calls may share one
+inference response. Neither a universal two/three-round minimum nor a miss on
+every load is established by this audit.
 
-## The prefix and what breaks it
+The parent repeated the scoped read-only aggregate on October 12 and reproduced
+40 runs, 15 tool-using runs, 205 tool calls, 102 catalogue calls, sixteen catalogue
+failures, median six/maximum twelve, and the seventeen/sixty-six program counts.
+The query selects only Maxis and the older thread with `runs.created_at` before
+October 12, joins `tool_calls` by `run_id`, and aggregates by run/tool name and
+success. It reads no prompt, output or credential fields and runs inside
+`BEGIN READ ONLY`/`ROLLBACK` with a 15-second statement timeout. Exact SQL/output
+are retained in the audit artifacts; the model reviewers received counts and
+source facts, without independently querying production.
 
-**Order** (`prompt.ts:209-347`): the stable anchor as one `system` message
-(`:209-249`); the conversation (`:257-272`); memory (`:274-279`), checkpoint
-notes (`:282-287`), the approval instruction, the email conversation, the clock
-rounded to the hour (`:303-317`), machine reach and the reply plan (`:322-333`);
-the delivery fact and the current turn (`:337-340`). Pinned by
-`prompt.test.ts:531`, `:547`, `:630`.
+## Merged source
 
-**Key.** `buildPromptCacheKey` hashes the model, the sorted tool names and the
-first message (`packages/runtime/src/inference/prompt-cache.ts:11-23`), per
-stage (`worker/src/run/inference-stage.ts:238-242`).
-
-**What breaks the prefix, most often first:**
-
-1. **A `tool_catalog` load or release.** Tools precede the system prompt in
-   every provider's cache order and the key hashes their names. The active set
-   starts empty on every run (`packages/runtime/src/tool-catalog.ts:110`, a new
-   catalog per run at `worker/src/run/tool-catalog-adapter.ts:175-180`),
-   restored only across a crash resume (`:184-189`); every `load` is a full
-   miss and `release` shrinks the set at once (`tool-catalog.ts:321-328`).
-2. **The window advance**, every 20 messages.
-3. **An in-run compaction** replaces the whole array (`worker/src/run/agentic-loop.ts:276-278`).
-4. **A seventh image.** `MAX_IMAGES_PER_PROMPT = 6`
-   (`worker/src/run/message-attachments.ts:51`) is spent newest first
-   (`:182-189`, `:340-349`), so a new image removes the bytes of the oldest
-   image turn still in the window.
-5. **A withheld turn** renders per viewer (`prompt.ts:534-541`).
-6. **Provider cache lifetime**, minutes to an hour.
-
-## Lanes and cache markers
-
-Five lanes (`worker/src/run/inference-provider.ts:57-75`): `openai`,
-`openai-compatible`, `kimi`, `deepseek`, `codex-subscription`.
-
-| Lane | Marker sent | Cache reporting |
+| Area | Verified behavior | Remaining gap |
 | --- | --- | --- |
-| `kimi` (Anthropic Messages shape) | three `cache_control` breakpoints when a key is present: the first system block, the last block before the first later `system` entry, the final message (`packages/runtime/src/inference/connectors/kimi-messages.ts:62-69`, `:85-97`; enabled at `kimi.ts:201-203`) | `cached_tokens` as a subset (`kimi-anthropic-protocol.ts:89-102`) |
-| `openai`, `openai-compatible`, `deepseek` (Chat Completions shape) | `prompt_cache_key` (`openai.ts:129`) | `cached_tokens` subset (`openai-chat-protocol.ts:138-144`) |
-| `codex-subscription` (Responses shape) | none (`codex.ts:59-91`, `store: false` at `:86`) | `cached_tokens` (`codex-responses-protocol.ts:133-134`) |
-| local models | none | none (`model-capabilities.ts:32-40`) |
+| Lazy catalogue | `ToolCatalog` exposes `list/open/search/load/release`; schema allowance is 24,000 bytes and 6,000 estimated tokens; active descriptors are sorted | A fresh normal run does not retain its predecessor's selections |
+| Capability directory | `snapshot().instructions` builds an unpaged scoped string with per-brief truncation and a 24 KB guard outside the gateway schema; voice consumes it | Typed `agent-loop.ts` omits it; R1 needs a new bounded/paged projection, not a verbatim insertion |
+| Existing automatic loading | Concrete launched executor operations, required context operations and explicit Goal entry are loaded at their existing sites | There is no general September preparation implementation; DeepCRM routing only names IDs and asks the model to load them |
+| Crash restore | Checkpoints contain active IDs and reviewed local program sources; programs are inspected again on resume | `restoreRunCatalog` uses a whole-catalog availability fingerprint, so unrelated changes can invalidate the whole selection |
+| Local programs | `local-program-catalog.ts` creates operation identities from executor/server/tool/schema and maintains per-run mappings | IDs alone cannot recreate a fresh run's source mappings; ordinary turns do not carry previous source hints |
+| Generic workers | `delegate` is isolated and inherits the task lane; `spawn_subtask` persists assignments, reports and interaction/resume | Defaults may expose broad capability discovery unless an explicit projection is supplied; no evidence Maxis chose these tools |
+| Capability workers after PR #1212 | `capability_use` and per-run group sessions with crash-surviving working views are now merged at `f93ef848e` | Static planning still misses dynamically inspected local-program groups; exact child discovery projection remains R3 work |
+| Product awareness | Compact concepts and live yes/no/partial access facts were merged on October 12 | This neither supplies the exact capability directory nor preloads schemas |
+| Working context | Protected assignments/amendments, source gates, durable evidence, fenced views and wire receipts are present | Structural proof is not a completed paired real-model quality/economics gate |
+| Conversation history | Ordinary `conversation-window.ts` still uses the stepped 20–39-message loader | Ordinary cross-turn checkpoints from September are not generally delivered |
+| Context arithmetic | Nessie's `context-window.ts` still exists; actual configured local windows enter its plan | Do not claim the September upstream arithmetic migration or 0.75/0.5 thresholds shipped |
+| Cache key | The current helper hashes model, sorted tool names and first-message content | Equal names/keys do not prove equal schemas, serialized prefixes or backend cache reuse |
 
-**Ledger never adds cache markers.** It passes bodies through and records
-what the provider reports (`ledger/api/src/services/provider-usage.ts:58`,
-`:103-104`). It exposes both shapes: `/v1/chat/completions` and
-`/v1/messages`, and per purpose `/v1/purpose/:id/messages`
-(`ledger/api/src/routes/purpose-gateway-routes.ts:350-355`,
-`fusion-gateway.ts:36`). Nessie reaches Ledger only through the Chat
-Completions shape, so a Claude model behind Ledger carries no `cache_control`
-and caches nothing today.
+> **2026-11-10:** the lazy catalogue's schema allowance is now 64,000 bytes and
+> 16,000 estimated tokens, capped at a quarter of the model's context window and
+> never below 6,000 tokens; see the dated note in
+> [tool-preloading.md](tool-preloading.md#budget-and-release).
 
-Kimi's discovered `context_length` becomes `maxInputTokens`
-(`kimi.ts:107-116`) but is skipped when routed through Ledger (`:70`) and read
-only by the Task Set processor (`worker/src/task-sets/processor.ts:203-204`),
-never by the run's context plan.
+Source anchors: `packages/runtime/src/tool-catalog.ts`,
+`worker/src/run/tool-catalog-adapter.ts`, `worker/src/run/local-program-catalog.ts`,
+`worker/src/run/execute/agent-loop.ts`, `worker/src/run/execute/product-awareness.ts`,
+`api/src/services/voice/voice-context.ts`, and
+[working context](../../standards/working-context.md).
 
-The ledger writes `cacheReadTokens` and `cacheWriteTokens` per invocation
-(`packages/runtime/src/ledger.ts:308-314`; `schema.prisma:6959`);
-Admin › Usage and limits shows the share
-(`admin/src/components/features/usage/LocalUsageSection.tsx:161-165`).
-`run.timing` carries no token data and no event records a compaction.
+## Parallel work at the freeze
 
-## Compaction and budgets today
+| Work | Exact revision/status | Consequence for this plan |
+| --- | --- | --- |
+| [PR #1212](https://github.com/UnlikeOtherAI/Nessie/pull/1212) — local inference and capability workers | Open; `e12d128c60304009fd6d4ba684e22913481f5f4d` | Owns `capability_use`, per-run helper sessions and local transport improvements. Do not rebuild them here |
+| PR #1212 dynamic group boundary | Same frozen head | The planner reads static `runCatalogMembers(catalogInput)`, missing dynamically inspected parent program groups. Child program discovery also needs an exact admitted projection |
+| PR #1212 test correction | `e12d128c6`, after first reviews at `a5bdd89ae` | Removes the obsolete gate spy/assertion. The earlier stale-test finding is superseded; this rebase did not execute that branch's suite |
+| [PR #1197](https://github.com/UnlikeOtherAI/Nessie/pull/1197) — unified browser control | Open; `32832341178db0bd225fa3144823d9ce347cadb7` | Reuse its cloud/executor/Kelpie target and session contracts; no separate browser worker router |
+| Platform skills | Local integration branch `codex/platform-skills`, `2b3c0062eb62868990a117d149123c38284497ea`; runtime `f250f92f1a1925a2fe99d6c6e023116623728a9a` | Published metadata and on-demand readers replace the old skill registry/picker proposal; preview approval remained pending in its plan |
+| [PR #1228](https://github.com/UnlikeOtherAI/Nessie/pull/1228) — system tool feedback | Open; `5cd190169bd27790e9fed68f35fea6034a4fcb8c` | Its intrinsic feedback operation must survive restrictive helper projections and count toward the mandatory schema reserve |
 
-- The window per model is a prefix table with a 100k default
-  (`worker/src/run/context-window.ts:11`, `:22-36`) × 0.85 (`:15`); available
-  = window − schemas, floored at a quarter (`:65`); trigger 0.8, target 0.6
-  (`:17-18`); at least two iterations between attempts, at most six per run
-  (`:75-76`). **The same file exists in deep.agent**
-  (`packages/agent/src/context-window.ts:13-16`, `:60`).
-- Output admission takes `availableTokens − transcriptTokens` as the answer's
-  room (`worker/src/run/output-admission.ts:33`, `:55-57`); there is no output
-  reserve, and one taken out of `availableTokens` would be counted twice.
-- Tokens are `chars / 4` (`worker/src/run/context-management.ts:5-6`), images
-  1,500 or 2,300 (`:18`, `:25`); the measured `inputTokens` and
-  `cacheReadTokens` every call returns are never used to calibrate.
-- `maintainContext` (`agentic-loop.ts:253-279`) calls the utility model once
-  through Nessie's wrapper (`worker/src/run/context-compaction.ts:59-71`)
-  around deep.agent's `compactContext` (`packages/agent/src/context-compaction.ts:292-317`):
-  elder groups become a two-section note, the tail stays, the rebuild is
-  `[system…, fenced note as a user turn, tail]` (`:275-285`). A null note
-  falls to `trimConversationToFit` (`worker/src/run/context-management.ts:110-139`),
-  which has no person-turn predicate, can drop the newest group when it alone
-  exceeds the budget (`:131-136`), and hoists every `system` message ahead of
-  the conversation (`:138`). Provider overflow trims the same way, twice at
-  most (`worker/src/run/inference-retry.ts:44-56`).
-- The Jev completion judge needs the newest person turn
-  (`packages/runtime/src/run-decisions.ts:57-73`); a compaction that folds it
-  into the note makes `completionDigest` null and every later answer pays the
-  generative review.
+Refresh these heads before implementation. Integrate through their owners and
+the repository PR workflow; no parallel session's worktree is changed here.
+ChatterBox was unavailable in this audit session, so these are read-only Git/PR
+observations rather than claims that the other sessions agreed to changes.
+These branch heads start from different earlier main revisions; none of the
+frozen pending heads contains the whole `96dde695d` baseline. Validate integrated
+behavior after merging dependencies rather than assuming identical shared code.
 
-## Jev today
+## Post-freeze refresh
 
-`DecisionModelClient.evaluate({ state, questions, usage, timeoutMs })`
-(`packages/runtime/src/decision-model.ts:24-36`), created by
-`createLedgerDecisionClient` (`:96-156`; refuses a non-Ledger endpoint
-`:103-105`; `POST …/vercel/evaluate`, model `typesafe-ai/jev`, `:112-118`). One
-question type, `choice`, answered with a probability per option (`:11-21`).
-Caps: 255 options, 24,000 UTF-8 bytes per question with the state, 48,000 per
-request (`:52-55`) — **plain consts, not exported** — measured by
-`serializeDecisionRequest` (`:60-79`), which throws `DecisionInputLimitError`
-(`:38-48`). A reply must name offered options and sum to one within 0.02
-(`:140-151`). About 370 ms and $0.00003 a call
-(`docs/standards/channel-decision-policy.md:199-201`). `excerpt`
-(`decision-questions.ts:16-17`) is a UTF-16 slice.
+PR #1212 merged at 01:50:49 UTC on October 12 as `f93ef848e`. Its directory
+omission and static dynamic-group planning gap were rechecked at the merge;
+R3 now extends merged code rather than waiting for the adapter. This is source
+status, not a claim that the hosted worker was promoted or Maxis used it.
+PR #1228 advanced to `a2ed41842d00ccfd4c71e5b46745bcd809c81092`, still open;
+its later changes affect admin queries/tests and one standards line, without
+changing the intrinsic operation/projection contract reviewed here.
 
-Seven callers, each with its own threshold, timeout, byte budget and fallback:
-room engagement (`engagement-decisions.ts:23-26`, `:88-92`), channel policy
-(`channel-decisions.ts:85-100`, no fallback by design,
-`channel-decision-policy.md:59-61`), the one-on-one turn
-(`one-on-one-decisions.ts:48-55`, `:131-202`; pinned on
-`Message.channelDecision`, `worker/src/run/orchestrate-one-on-one.ts:256-268`),
-completion, watch and prepared outcome (`run-decisions.ts:23-33`, `:135-229`),
-and two memory gates (`packages/memory/src/extraction-gate.ts:23-26`,
-`:65-151`). The in-run handle is `RunInference.decide`
-(`worker/src/run/execute/run-inference.ts:322-324`), null on a
-personal-subscription or local-model run (`:82-87`, `:123`). A builtin sees no
-Jev handle (`worker/src/run/tool-types.ts:80-186`); the only client in reach
-is the memory capture's, unattributed (`builtin-runtime-context.ts:68-72`).
-
-## The tool catalog today
-
-`createRunToolCatalog` builds one `ToolCatalog` per run from builtins, the
-MCP toolset and executor descriptors (`tool-catalog-adapter.ts:130-181`). The
-gateway carries one 600-character brief per capability
-(`tool-catalog.ts:50-51`, `:135-142`); `load` takes at most 20 operation ids or
-one group, refused as `schema_budget` over 24,000 bytes / 6,000 tokens
-(`:40-41`, `:298-330`, `:343-370`). Dispatch refuses an operation not loaded
-(`worker/src/run/execute/catalog-dispatch.ts:29-36`) and authorizes every call
-as before — **loading grants nothing** (`:37-42`). DeepCRM's routing block
-names its core ids and tells the model to `load` them
-(`worker/src/run/execute/deepcrm-routing.ts:23-26`, `:44-48`): a hand-written
-preload that still costs one round. Every other capability costs two rounds
-(`open`, then `load`), each a full-prefix miss. Measured sizes: 181 builtins
-in 19 categories; the gateway is 5,196 bytes; the median operation 566 bytes;
-sensible opening sets (seven project tools, 3,611 bytes; four Designer verbs,
-5,320 bytes) fit, whole capabilities mostly do not.
-
-## Skills today
-
-No `skill` model, route, builtin or `SKILL.md` reader exists. `docs/skills.md`
-is an aspirational marketplace design; the 2026-08-31 learn-by-demonstration
-plan's ban on "a separate skills artifact" was written against a *replayable*
-artifact (`docs/done/2026-08-31-learn-by-demonstration.md:69-71`, `:105`) and
-is retired (`:3-9`). deep.agent already ships a sealed, closed skill-artifact
-contract — `promoteSkill`, `loadSkillArtifact`, `materializeSkillArtifact`,
-`MaterializedSkillInstructions` (`packages/agent/src/skill-artifact.ts`,
-`materialized-skill.ts:21-27`, `:106-121`) — and its docs put the registry in
-the product (`deep.agent/docs/self-improving.md` → "Where the contract is
-enforced"). The Agent Designer's catalogue is the precedent for prompt text
-after the anchor (`worker/src/run/execute/run-job.ts:494-515`), and the
-pinned core documents for pinning at admission
-(`docs/standards/agent-documents.md:61-73`).
-
-## Disclosure facts this plan rests on
-
-- `agent:<id>` names the people who pass the live agent-visibility predicate
-  (`docs/standards/disclosure-boundaries.md:97-98`;
-  `packages/db/src/agent-visibility.ts:54-83`: bound to a channel the viewer
-  is in, or owned).
-- A destination implies its org, project, team and channel, its sole reader,
-  and **its bound agents** (`impliedByDestination`,
-  `packages/runtime/src/disclosure-reply-basis.ts:187-198`), loaded once at
-  run start from live `AgentBinding` rows (`worker/src/run/execute/lifecycle.ts:465-469`,
-  `:502`). An agent can be unbound (`packages/team-admin/src/agent-bindings.ts:214-251`;
-  `DELETE /api/agents/:agentId/bindings/:channelId`).
-- Basis rows are written in a message's birth transaction, and two edit paths
-  add rows later (`worker/src/run/pa-tools/agent-messages.ts:187-207`,
-  `agent-message.ts:391-442`), both bumping `editedAt`; nothing removes rows.
-- `viewerSatisfiesBasis` passes an empty basis for everyone but a denied
-  viewer (`packages/runtime/src/disclosure-predicate.ts:52-54`); a
-  `RunCheckpoint` note is admitted against its stored basis alone
-  (`worker/src/run/execute/checkpoint.ts:154-156`, `run-setup.ts:396-399`).
-- `Message` has `editedAt` and `deletedAt` but no `updatedAt`
-  (`schema.prisma:3319-3320`); `metadata` is written without `editedAt` by
-  `worker/src/run/external-conversation-store.ts:58-61`; secret redaction sets
-  `editedAt` (`api/src/services/agent-card-secret-placement.ts:401-410`).
-- The thread run slot is per (agent, principal, thread)
-  (`packages/db/src/thread-serialization.ts:141`), so a Personal Assistant
-  acting for two presence owners can run twice in one thread.
-
-## Parallel work
-
-`origin/main` has nothing in the compaction, window, prompt, decision or
-catalog files since `716a37f24` (2026-09-27); `gh pr list` is empty. The
-unified catalog landed 2026-09-28 (`docs/done/2026-09-28-unified-tool-catalog.md`).
+A later read-only container check found the hosted worker image tagged
+`d4a5c67879a3a4a2d339805333ba8861b2b8e274`, newer than the initial `2b99cf5`
+audit image but preceding the `f93ef848e` capability-worker merge. The historical
+Maxis counts are unchanged audit evidence; no controlled rerun was performed on
+that newer image. Do not infer that Maxis has received or used `capability_use`
+merely because its implementation is on main.

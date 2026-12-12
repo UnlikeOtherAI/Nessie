@@ -26,7 +26,7 @@ export type TransferProgressRowProps = {
   onDismiss: () => void
 }
 
-const BAR_CLASS = 'h-1 w-24 shrink-0 overflow-hidden rounded-full bg-[color:var(--overlay)]'
+const BAR_CLASS = 'h-2 w-24 shrink-0 overflow-hidden rounded-full bg-[color:var(--overlay)]'
 
 const CONTROL_CLASS = [
   'flex h-6 items-center gap-1 rounded-[var(--radius-sm)] px-1.5',

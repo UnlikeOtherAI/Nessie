@@ -1,9 +1,13 @@
+import { createLedgerDecisionClient, isLedgerEndpoint, recordInferenceUsage } from '@nessie/runtime'
+import { startAgentEmailSweeps } from './control/agent-email/sweeps.js'
 import {
   createAgentMailTransport,
   resolveAgentMailReadiness,
 } from '@nessie/agent-mail'
 import { registerBoardSourceAdaptersFromEnv } from '@nessie/board-source-providers'
-import { publishTaskActivity } from '@nessie/team-admin'
+import {
+  deliverTicketPriorityNotification, projectOwningTeamId, publishTaskActivity, teamScope, TICKET_PRIORITY_NOTIFY_TOPIC,
+} from '@nessie/team-admin'
 import { registerCommsConnectorsFromEnv } from '@nessie/comms-providers'
 import {
   BOARD_SOURCE_HEALTH_ALERT_TOPIC,
@@ -29,7 +33,6 @@ import {
   CommsSyncIncrementalJobPayloadSchema,
   CommsSyncInitialJobPayloadSchema,
   CommsWebhookProcessJobPayloadSchema,
-  parseOrganizationId,
   AGENT_EMAIL_INBOUND_TOPIC,
   AGENT_EMAIL_RETENTION_TOPIC,
   AGENT_EMAIL_SEND_TOPIC,
@@ -37,13 +40,17 @@ import {
   AgentEmailRetentionJobPayloadSchema,
   AgentEmailSendJobPayloadSchema,
   TICKET_WORK_SESSION_TOPIC,
+  TICKET_WORK_STARTED_ACK_TOPIC,
   TICKET_WORK_SWEEP_TOPIC,
   TICKET_WORK_THREAD_MESSAGE_TOPIC,
   TicketWorkSessionJobPayloadSchema,
+  TicketWorkStartedAckJobPayloadSchema,
   TicketWorkSweepJobPayloadSchema,
   TicketWorkThreadMessageJobPayloadSchema,
   TRIGGER_DOCUMENT_DISPATCH_TOPIC,
   TRIGGER_TICKET_DISPATCH_TOPIC,
+  BOARD_RESEARCH_DISPATCH_TOPIC,
+  BoardResearchDispatchJobSchema,
   TriggerDocumentDispatchJobPayloadSchema,
   TriggerTicketDispatchJobPayloadSchema,
 } from '@nessie/schemas'
@@ -67,9 +74,13 @@ import {
   type AgentEmailJobDeps,
 } from './control/agent-email/jobs.js'
 import { dispatchDocumentChange } from './control/document-trigger-dispatch.js'
+import { dispatchBoardIssueArrived } from './control/board-issue-arrived.js'
 import { dispatchTicketEvent } from './control/ticket-trigger-dispatch.js'
+import { dispatchBoardResearch } from './control/board-research-dispatch.js'
+import { dispatchBoardResearchHandoff } from './control/board-research-handoff.js'
 import { dispatchTicketThreadMessage } from './control/ticket-thread-message-dispatch.js'
 import { dispatchTicketWorkSession } from './control/ticket-work-session-wake.js'
+import { acknowledgeTicketWorkStarted } from './control/ticket-work-started-ack.js'
 import { runTicketWorkSweep } from './control/ticket-work-sweep.js'
 import { enqueueBoardSourceHealthAlert } from './queue.js'
 import { registerExecutionRunners } from './control/execution.js'
@@ -84,6 +95,9 @@ export const registerWorkerIntegrationSubscriptions = async (
     config,
     encryptionKeyRing,
     fileService,
+    modelClient,
+    ledgerIdentity,
+    pool,
     prisma,
     realtimeTransport,
     runnerLabelPrefix,
@@ -95,7 +109,8 @@ export const registerWorkerIntegrationSubscriptions = async (
 // connection, resolve its connector (typed error when none is registered),
 // run the sync phase, and persist normalized events idempotently.
 const commsSyncDeps = {
-  prisma,
+  prisma, humanAuthorityAdmission: deps.humanAuthorityAdmission,
+  realtimeTransport,
   encryptionSecret: encryptionKeyRing,
 }
 
@@ -120,20 +135,19 @@ console.log(
 )
 
 const boardSourceDeps = {
-  prisma,
+  prisma, humanAuthority: deps.humanAuthorityAdmission,
   encryptionSecret: encryptionKeyRing,
   publicApiUrl: config.api.publicUrl ?? null,
   enqueueHealthAlert: async (payload: { sourceId: string; revision: number }) => {
     await enqueueBoardSourceHealthAlert(prisma, payload)
   },
+  // A source sync has no session; the board's own project names its team.
   publishBoardUpdated: async (input: { organizationId: string; projectId: string }) => {
     if (!realtimeTransport) return
-    const scope = {
-      kind: 'organization' as const,
-      organizationId: parseOrganizationId(input.organizationId),
-    }
+    const teamId = await projectOwningTeamId(prisma, input.projectId)
+    if (!teamId) return
     await realtimeTransport
-      .publishWs([scope], {
+      .publishWs([teamScope(input.organizationId, teamId)], {
         event: 'board.updated',
         data: { projectId: input.projectId },
       })
@@ -142,7 +156,10 @@ const boardSourceDeps = {
   fileService,
   publishTaskActivity: async (input: { organizationId: string; projectId: string; taskId: string }) => {
     if (!realtimeTransport) return
-    await publishTaskActivity(realtimeTransport, input).catch(() => undefined)
+    const teamId = await projectOwningTeamId(prisma, input.projectId)
+    if (!teamId) return
+    // A sync's job brings comments and the files hanging off them.
+    await publishTaskActivity(realtimeTransport, { ...input, teamId, changes: ['comments', 'files'] }).catch(() => undefined)
   },
 }
 
@@ -184,6 +201,11 @@ subscribe(
   { signal: abortSignal },
 )
 
+// The priority and its notification job commit together. A transport failure retries
+// through the ordinary queue without reporting a failed edit or writing another event.
+subscribe(TICKET_PRIORITY_NOTIFY_TOPIC, job => deliverTicketPriorityNotification(realtimeTransport, job.payload),
+  { signal: abortSignal })
+
 // Ticket triggers: one TaskEvent, decided for every ticket_changed trigger
 // that can see it. Board sources are its busiest producer, beside every
 // person's and agent's ticket change (docs/standards/ticket-work.md).
@@ -191,10 +213,18 @@ subscribe(
   TRIGGER_TICKET_DISPATCH_TOPIC,
   async (job) => {
     const payload = TriggerTicketDispatchJobPayloadSchema.parse(job.payload)
-    await dispatchTicketEvent(prisma, payload)
+    await dispatchBoardIssueArrived(prisma, payload, { humanAuthorityAdmission: deps.humanAuthorityAdmission })
+    await dispatchTicketEvent(prisma, payload, { humanAuthorityAdmission: deps.humanAuthorityAdmission })
   },
   { signal: abortSignal },
 )
+
+subscribe(BOARD_RESEARCH_DISPATCH_TOPIC, async job => {
+  const payload = BoardResearchDispatchJobSchema.parse(job.payload)
+  if (payload.readyEventId) await dispatchBoardResearchHandoff(prisma,
+    { ...payload, readyEventId: payload.readyEventId }, deps.humanAuthorityAdmission)
+  await dispatchBoardResearch(prisma, payload, deps.humanAuthorityAdmission)
+}, { signal: abortSignal })
 
 // Document triggers: the end of one quiet window for one page, decided as one
 // review — in the page's ticket's live work, or the page's own thread.
@@ -202,7 +232,7 @@ subscribe(
   TRIGGER_DOCUMENT_DISPATCH_TOPIC,
   async (job) => {
     const payload = TriggerDocumentDispatchJobPayloadSchema.parse(job.payload)
-    await dispatchDocumentChange(prisma, payload)
+    await dispatchDocumentChange(prisma, payload, { humanAuthorityAdmission: deps.humanAuthorityAdmission })
   },
   { signal: abortSignal },
 )
@@ -213,7 +243,7 @@ subscribe(
   TICKET_WORK_THREAD_MESSAGE_TOPIC,
   async (job) => {
     const payload = TicketWorkThreadMessageJobPayloadSchema.parse(job.payload)
-    await dispatchTicketThreadMessage(prisma, payload)
+    await dispatchTicketThreadMessage(prisma, payload, { humanAuthorityAdmission: deps.humanAuthorityAdmission })
   },
   { signal: abortSignal },
 )
@@ -224,20 +254,29 @@ subscribe(
   TICKET_WORK_SESSION_TOPIC,
   async (job) => {
     const payload = TicketWorkSessionJobPayloadSchema.parse(job.payload)
-    await dispatchTicketWorkSession(prisma, payload)
+    await dispatchTicketWorkSession(prisma, payload, { humanAuthorityAdmission: deps.humanAuthorityAdmission })
   },
   { signal: abortSignal },
 )
 
-// The periodic ticket-work sweep, one job a minute by its bucket, and the
-// pool dispatcher every transaction that may free a machine enqueues: quiet
-// wakes, work over its limits, lost dispatch jobs recovered, work resumed on
-// a machine that came back or moved off one that stayed away, and the dequeue.
+// A person's own assignment or move started ticket work: the agent tells them
+// so in their conversation with it, as its own message.
+subscribe(
+  TICKET_WORK_STARTED_ACK_TOPIC,
+  async (job) => {
+    await acknowledgeTicketWorkStarted(prisma, TicketWorkStartedAckJobPayloadSchema.parse(job.payload))
+  },
+  { signal: abortSignal },
+)
+
+// One ticket-work sweep per minute recovers lost deliveries and drains the
+// historical machine queue. Old machinesOnly jobs remain valid recovery jobs.
 subscribe(
   TICKET_WORK_SWEEP_TOPIC,
   async (job) => {
     const payload = TicketWorkSweepJobPayloadSchema.parse(job.payload)
-    await runTicketWorkSweep(prisma, payload.machinesOnly ? { machinesOnly: true } : {})
+    await runTicketWorkSweep(prisma, { ...(payload.machinesOnly ? { machinesOnly: true } : {}),
+      humanAuthorityAdmission: deps.humanAuthorityAdmission })
   },
   { signal: abortSignal },
 )
@@ -263,7 +302,9 @@ subscribe(
   COMMS_ENDPOINT_SYNC_TOPIC,
   async (job) => {
     await syncEnrolledCommsEndpoint({
-      prisma,
+      prisma, humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      assuranceResolver: deps.uoaAssuranceResolver,
+      realtimeTransport,
       encryptionSecret: encryptionKeyRing,
       threadTokenSecret: config.auth.secret,
     }, CommsEndpointSyncJobPayloadSchema.parse(job.payload))
@@ -312,13 +353,25 @@ subscribe(
 // nothing, and the public inbound route already answers 503 in that state.
 const agentMailReadiness = resolveAgentMailReadiness(config.email)
 if (agentMailReadiness.ready) {
+  const decisionClient = config.model.baseUrl && config.model.apiKey && isLedgerEndpoint(config.model.baseUrl)
+    ? createLedgerDecisionClient({ baseUrl: config.model.baseUrl, apiKey: config.model.apiKey,
+        requestHeaders: ledgerIdentity
+          ? (attribution) => ledgerIdentity.requestHeaders(attribution, { requireUoaIdentity: true }) : undefined,
+        recordUsage: (invocations, attribution) => recordInferenceUsage(prisma, { attribution, invocations }),
+      }) : undefined
   const agentEmailDeps: AgentEmailJobDeps = {
+    humanAuthorityAdmission: deps.humanAuthorityAdmission,
     config: agentMailReadiness.config,
+    modelClient,
+    decisionClient,
+    pool,
     files: fileService,
     prisma,
     realtimeTransport,
     transport: createAgentMailTransport(agentMailReadiness.config),
   }
+
+  startAgentEmailSweeps({ ...agentEmailDeps, abortSignal })
 
   subscribe(
     AGENT_EMAIL_INBOUND_TOPIC,

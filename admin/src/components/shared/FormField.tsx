@@ -70,12 +70,12 @@ export const FormField = ({
   const generatedId = useId()
   const id = pinnedId ?? generatedId
   const helpId = `${id}-help`
-  const describedBy = [help ? helpId : null, error ? fieldErrorId(id) : null]
+  const describedBy = [error ? fieldErrorId(id) : null, help ? helpId : null]
     .filter(Boolean)
     .join(' ')
 
   return (
-    <div className={['grid gap-1.5', className ?? ''].filter(Boolean).join(' ')}>
+    <div className={['grid content-start gap-1.5', className ?? ''].filter(Boolean).join(' ')}>
       <FieldLabel htmlFor={id} required={required}>
         {label}
       </FieldLabel>
@@ -86,13 +86,14 @@ export const FormField = ({
         {children}
       </FormFieldContext.Provider>
 
+      {renderFieldError(id, error)}
+
       {help ? (
-        <div className="text-xs text-[color:var(--tx3)]" id={helpId}>
+        <div className="form-field-help text-xs text-[color:var(--tx3)]" id={helpId}>
           {help}
         </div>
       ) : null}
 
-      {renderFieldError(id, error)}
     </div>
   )
 }

@@ -1,8 +1,12 @@
 import i18n from '../i18n/i18n'
 import { triggerText } from './trigger-text'
 
-/** A repeating schedule's timing in words, shared by trigger and agent surfaces. */
-export const CUSTOM_SCHEDULE_WORDS = triggerText('schedule.custom')
+/**
+ * A repeating schedule's timing in words, shared by trigger and agent surfaces.
+ * Read at use: a constant would be worded in whatever language was loaded when
+ * this module happened to be imported.
+ */
+export const customScheduleWords = (): string => triggerText('schedule.custom')
 
 const DAY_KEYS = [
   'schedule.days.sunday', 'schedule.days.monday', 'schedule.days.tuesday',
@@ -97,7 +101,7 @@ export const isCustomScheduleExpression = (expression: string): boolean => {
 export const describeRepeatingSchedule = (expression: string, timezone?: string): string => {
   const fields = expression.trim().split(/\s+/u)
   const words = fields.length === 5 ? describeFields(fields) : CUSTOM_SENTINEL
-  const schedule = words === CUSTOM_SENTINEL ? triggerText('schedule.custom') : words
+  const schedule = words === CUSTOM_SENTINEL ? customScheduleWords() : words
   const zone = timezone?.trim()
   return zone ? triggerText('schedule.withTimezone', { schedule, timezone: zone }) : schedule
 }

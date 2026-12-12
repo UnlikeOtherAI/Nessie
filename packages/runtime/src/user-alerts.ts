@@ -1,3 +1,4 @@
+import { isAdminRole } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 
 // ─── mention resolution ──────────────────────────────────────────────────────
@@ -14,9 +15,8 @@ const escapeRegExp = (value: string): string =>
   value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 // Matches a @name token, allowing the name itself to contain spaces (members
-// and agents can have multi-word display names). Same boundary rule the agent
-// orchestrator uses, so resolution is identical on both sides.
-const mentionMatches = (content: string, name: string): boolean => {
+// can have multi-word display names). This is for human notification delivery.
+const mentionMatches = (content: string, name: string | null): boolean => {
   if (!name) return false
   const re = new RegExp(`@${escapeRegExp(name)}(?:\\s|$|[^\\w])`, 'i')
   return re.test(content)
@@ -24,7 +24,7 @@ const mentionMatches = (content: string, name: string): boolean => {
 
 export const resolveMessageMentions = (
   content: string,
-  input: { members: Array<{ userId: string; displayName: string }> },
+  input: { members: MentionCandidate[] },
 ): MessageMentions => {
   const userIds: string[] = []
   let broadcast: MessageMentions['broadcast'] = null
@@ -52,7 +52,7 @@ export const resolveMessageMentions = (
 // ─── mention audience ────────────────────────────────────────────────────────
 // Who an @name in a channel can address. A channel member always can. In an
 // *open* channel — public, not a DM, not a system conversation — every active
-// organisation member already reads the room, so every active member is
+// selected-team member already reads the room, so every active member is
 // addressable too. In a private or protected channel a non-member is not: the
 // author is asked to invite them before sending (the admin composer), and a
 // send without inviting must not hand them an alert, a push, or a snippet.
@@ -61,27 +61,31 @@ export const resolveMessageMentions = (
 
 export type MentionAudienceChannel = {
   organizationId: string
+  /** Work team selected by the owning app, not a hidden DM container. */
+  teamId?: string | null
   systemChannelType?: string | null
   type?: string | null
   visibility?: string | null
 }
 
-export type MentionCandidate = { userId: string; displayName: string }
+export type MentionCandidate = { userId: string; displayName: string | null }
 
 export const isOpenMentionChannel = (channel: MentionAudienceChannel): boolean =>
   channel.visibility === 'public' && channel.type !== 'dm' && !channel.systemChannelType
 
 /**
- * The active organisation members an open channel adds to its mention
- * candidates; nobody for any other channel, whose candidates stay its members.
+ * The active local-install members of the selected team an open channel adds
+ * to its mention candidates. UOA-owned people come from the owning app reader;
+ * other channels add no candidates beyond their explicit members.
  */
 export const listOpenChannelMentionCandidates = async (
   prisma: Pick<PrismaClient, 'organizationMember'>,
   channel: MentionAudienceChannel,
 ): Promise<MentionCandidate[]> => {
-  if (!isOpenMentionChannel(channel)) return []
+  if (!isOpenMentionChannel(channel) || !channel.teamId) return []
   const rows = await prisma.organizationMember.findMany({
-    where: { organizationId: channel.organizationId, deactivatedAt: null },
+    where: { organizationId: channel.organizationId, deactivatedAt: null,
+      user: { uoaSub: null, teamMembers: { some: { teamId: channel.teamId } } } },
     select: { user: { select: { id: true, displayName: true } } },
   })
   return rows.map((row) => ({ userId: row.user.id, displayName: row.user.displayName }))
@@ -92,15 +96,6 @@ export const mergeMentionCandidates = (
 ): MentionCandidate[] => [
   ...new Map(lists.flat().map((candidate) => [candidate.userId, candidate])).values(),
 ]
-
-export const mentionedAgentIdsFromContent = (
-  content: string,
-  agents: Array<{ id: string; name: string }>,
-): string[] => {
-  if (!content.includes('@')) return []
-  const ids = agents.filter((a) => mentionMatches(content, a.name)).map((a) => a.id)
-  return [...new Set(ids)]
-}
 
 // ─── mention alert persistence ───────────────────────────────────────────────
 // One `mention` UserAlert row per directly @mentioned user. Self-mentions are
@@ -208,7 +203,9 @@ export const createApprovalUserAlerts = async (
         where: {
           deactivatedAt: null,
           organizationId: input.organizationId,
-          role: input.requiredApproverRole as never,
+          role: isAdminRole(input.requiredApproverRole)
+            ? { in: ['owner', 'admin'] }
+            : input.requiredApproverRole as never,
         },
       })).map((member) => member.userId)
       : []

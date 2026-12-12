@@ -238,10 +238,10 @@ All endpoint paths in this section are logical names. The actual HTTP mount path
 - `GET /teams/{teamId}/channels` with privacy-aware search
 - `GET /projects/{projectId}/members?roleOnly=true`
 - `GET /projects/{projectId}/agents?search=...`
-- `GET /api/v1/identity/teams/{teamId}/agents?search=...`
-- `GET /api/v1/messaging/channels/{channelId}/members?roleOnly=true`
-- `POST /api/v1/messaging/channels/{channelId}/members`
-- `POST /api/v1/messaging/channels/{channelId}/agents`
+- `GET /api/teams/{teamId}/agents?search=...`
+- `GET /api/channels/{channelId}/members?roleOnly=true`
+- `POST /api/channels/{channelId}/members`
+- `POST /api/channels/{channelId}/agents`
 - `GET /api/agents/search`
   - query filters: `orgId`, `teamId`, `channelId`, `teamScope`, `toolIds`, `role`, `search`, `tag`
   - pagination: deterministic cursor
@@ -253,8 +253,8 @@ All endpoint paths in this section are logical names. The actual HTTP mount path
 ### 5.2 Policy reads (for organizer + UI)
 
 - `GET /api/orgs/{orgId}/policy/effective?teamId=&channelId=&agentId=&toolId=`
-- `GET /api/v1/identity/teams/{teamId}/policy`
-- `GET /api/v1/messaging/channels/{channelId}/policy`
+- `GET /api/teams/{teamId}/policy`
+- `GET /api/channels/{channelId}/policy`
 - `GET /api/agents/{agentId}/policy`
 - `GET /api/tools/{toolId}/policy`
 - `GET /api/remote-workers`
@@ -264,12 +264,12 @@ All endpoint paths in this section are logical names. The actual HTTP mount path
 - `GET /api/access/check`
   - input includes actor, resource, action, scope
   - deterministic allow/deny response
-- `POST /api/v1/workflows/secrets/access/check`
+- `POST /api/secrets/access/check`
   - secret-specific access check for pre-execution path
   - reason codes aligned to secret runtime contract
-- `POST /api/v1/tasks/projects/{projectId}/safety/preflight`
+- `POST /api/projects/{projectId}/safety/preflight`
   - deterministic impact graph for destructive or credential-changing actions before approval
-- `POST /api/v1/tasks/projects/{projectId}/safety/degrade`
+- `POST /api/projects/{projectId}/safety/degrade`
   - force project into safe mode (deploy and write actions blocked)
 - `POST /projects/{projectId}/safety/restore`
   - restore project from safe mode after approval
@@ -318,7 +318,7 @@ Every governance action in the table above must also be callable from chat by pa
 
 ### 5.3 Audit and incident visibility
 
-- `GET /api/v1/workflows/audit-log?organizationId=&actorId=&resourceId=` with immutable event records.
+- `GET /api/audit-log?organizationId=&actorId=&resourceId=` with immutable event records.
 - Full implementation spec: [audit-trail-spec.md](./audit-trail-spec.md) (Phase 2).
 - Event fields:
   - `actor`, `actorType`,
@@ -412,8 +412,8 @@ Required invariants:
 > **Member lifecycle & account security (implemented 2026-06-14).** The admin
 > settings surface now manages organisation membership and account security:
 > - **Member management** (`/admin/people`, owner-only): change a member's
->   org role (`owner`/`admin`/`member`/`viewer`) via `PATCH /api/v1/identity/users/:id`, and
->   **deactivate/reactivate** members (`POST /api/v1/identity/users/:id/deactivate` |
+>   org role (`owner`/`admin`/`member`/`viewer`) via `PATCH /api/users/:id`, and
+>   **deactivate/reactivate** members (`POST /api/users/:id/deactivate` |
 >   `/reactivate`). Removal is **deactivate-only and reversible** — the
 >   `OrganizationMember` row + audit history are kept (`deactivatedAt`), never
 >   hard-deleted. Guards: you cannot change your own role or deactivate yourself,
@@ -425,12 +425,12 @@ Required invariants:
 > - **Account security** (`/settings/security`): a paged, screen-bounded table
 >   for active sessions with a visible revoke action; labels distinguish native
 >   Nessie apps from Safari and other desktop/mobile browsers
->   (`GET`/`DELETE /api/v1/identity/auth/sessions[/:id]`, RefreshToken-backed) and change the
->   password for local accounts (`POST /api/v1/identity/auth/password`; SSO accounts manage
+>   (`GET`/`DELETE /api/auth/sessions[/:id]`, RefreshToken-backed) and change the
+>   password for local accounts (`POST /api/auth/password`; SSO accounts manage
 >   credentials at their IdP). Changing a password evicts the user's other
 >   sessions.
 > - **Organisation profile** (`/admin/organisation`, owner/admin): rename the
->   org and set its logo (`PATCH /api/v1/identity/organizations/current`).
+>   org and set its logo (`PATCH /api/organizations/current`).
 > - **Approvals** are actionable by any signed-in member (the approvals API is
 >   ungated by design); other governance surfaces (audit, token usage, policy,
 >   health) remain owner-only.

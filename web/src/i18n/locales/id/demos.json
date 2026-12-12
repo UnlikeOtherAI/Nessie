@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "Kepada <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Re: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Menunggu persetujuan Anda",
+    "approve": "Setujui",
+    "approved": "Disetujui",
+    "decline": "Tolak"
+  },
+  "cost": {
+    "auditLog": "Log audit"
+  }
+}

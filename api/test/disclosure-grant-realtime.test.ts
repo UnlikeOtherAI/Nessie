@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { publishMessageDisclosureChanged } from '../src/sections/workflows/services/disclosure-grant-realtime.js'
+import { publishMessageDisclosureChanged } from '../src/services/disclosure-grant-realtime.js'
 
 const MESSAGE = '11111111-1111-4111-8111-111111111111'
 const THREAD = '22222222-2222-4222-8222-222222222222'

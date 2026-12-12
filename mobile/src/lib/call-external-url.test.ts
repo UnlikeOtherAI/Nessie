@@ -42,8 +42,15 @@ test('keeps WebView top-level navigation on the admin origin', () => {
   }, navigationConfig), 'externalize')
   assert.equal(webViewNavigationDisposition({
     isTopFrame: true,
-    url: 'https://outside.example',
-  }, navigationConfig), 'block')
+    url: 'https://outside.example/article',
+  }, navigationConfig), 'browse')
+  assert.equal(webViewNavigationDisposition({
+    isTopFrame: true,
+    url: 'http://outside.example/article',
+  }, navigationConfig), 'browse')
+  for (const url of ['javascript:alert(1)', 'file:///etc/hosts', 'intent://scan#Intent;end', 'not a url']) {
+    assert.equal(webViewNavigationDisposition({ isTopFrame: true, url }, navigationConfig), 'block', url)
+  }
   assert.equal(webViewNavigationDisposition({
     isTopFrame: false,
     url: 'https://embedded.example',

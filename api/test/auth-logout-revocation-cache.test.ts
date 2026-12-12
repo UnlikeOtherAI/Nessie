@@ -9,15 +9,15 @@ import type { RealtimeNotificationPayload } from '@nessie/runtime'
 
 import { issueSessionToken } from '../src/auth/session.js'
 import { createWsNotificationDelivery } from '../src/realtime/notification-delivery.js'
-import { registerAuthLogoutRoute } from '../src/sections/identity/routes/auth-logout.js'
+import { registerAuthLogoutRoute } from '../src/routes/auth-logout.js'
 import { createAuthSessionRevocationChecker } from '../src/services/auth-session-registry.js'
 
 /**
  * Logout and the session-revocation cache (horizontal-scaling audit 1.8).
  *
  * Every API replica memoises the `auth_sessions` lookup for 30 s.
- * `DELETE /api/v1/identity/auth/sessions/:sessionId` has always dropped the revoked sid
- * from the handling replica's cache; `DELETE /api/v1/identity/auth/session` (logout) did
+ * `DELETE /api/auth/sessions/:sessionId` has always dropped the revoked sid
+ * from the handling replica's cache; `DELETE /api/auth/session` (logout) did
  * not, and leaned on the live refresh-row check that happens to run per
  * request. These tests pin both halves of the fix against the real checker,
  * so they measure the cached verdict rather than a callback having fired:
@@ -29,7 +29,7 @@ const AUTH_SECRET = 'revocation-cache-test-secret'
 const USER_ID = randomUUID()
 const SESSION_ID = randomUUID()
 
-const bearerFor = (sessionId: string): string => issueSessionToken({
+const bearerFor = async (sessionId: string): Promise<string> => (await issueSessionToken({
   org: randomUUID(),
   proj: randomUUID(),
   providerId: 'uoa',
@@ -38,7 +38,7 @@ const bearerFor = (sessionId: string): string => issueSessionToken({
   sub: USER_ID,
   team: randomUUID(),
   tv: 1,
-}, AUTH_SECRET, 3600, sessionId).token
+}, AUTH_SECRET, 3600, sessionId)).token
 
 /**
  * The shared `auth_sessions` table both replicas read. `revokedAt` starts null
@@ -65,8 +65,7 @@ test('logout drops the revoked sid from the handling replica and every listening
 
   const app = Fastify({ logger: false })
   await app.register(cookie)
-  void app.register(async (scoped) => {
-    registerAuthLogoutRoute(scoped, {
+  registerAuthLogoutRoute(app, {
     authSecret: AUTH_SECRET,
     getAuthorizationToken: (request) => {
       const header = request.headers.authorization
@@ -91,7 +90,6 @@ test('logout drops the revoked sid from the handling replica and every listening
       return 1
     },
   } as never)
-  }, { prefix: '/api/v1/identity' })
   await app.ready()
 
   // Both replicas served a request on this session moments before the logout,
@@ -101,8 +99,8 @@ test('logout drops the revoked sid from the handling replica and every listening
 
   const response = await app.inject({
     method: 'DELETE',
-    url: '/api/v1/identity/auth/session',
-    headers: { authorization: `Bearer ${bearerFor(SESSION_ID)}` },
+    url: '/api/auth/session',
+    headers: { authorization: `Bearer ${(await bearerFor(SESSION_ID))}` },
   })
   assert.equal(response.statusCode, 204)
 
@@ -179,8 +177,7 @@ test('a broadcast failure never fails the logout', async () => {
 
   const app = Fastify({ logger: false })
   await app.register(cookie)
-  void app.register(async (scoped) => {
-    registerAuthLogoutRoute(scoped, {
+  registerAuthLogoutRoute(app, {
     authSecret: AUTH_SECRET,
     getAuthorizationToken: (request) => {
       const header = request.headers.authorization
@@ -199,13 +196,12 @@ test('a broadcast failure never fails the logout', async () => {
       return 1
     },
   } as never)
-  }, { prefix: '/api/v1/identity' })
   await app.ready()
 
   const response = await app.inject({
     method: 'DELETE',
-    url: '/api/v1/identity/auth/session',
-    headers: { authorization: `Bearer ${bearerFor(SESSION_ID)}` },
+    url: '/api/auth/session',
+    headers: { authorization: `Bearer ${(await bearerFor(SESSION_ID))}` },
   })
 
   // The session is durably revoked either way; the notification only removes

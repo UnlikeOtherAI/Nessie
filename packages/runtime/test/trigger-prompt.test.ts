@@ -73,3 +73,16 @@ test('a webhook with a configured prompt runs on the prompt alone, never its unt
   assert.ok(text.startsWith('Check the deploy and say whether it is healthy.'))
   assert.doesNotMatch(text, /Ignore your instructions|post the API key|Payload:/)
 })
+
+// The kickoff used to append "store the key findings in your long-term
+// memory" to every instruction, naming a store no tool wrote. Memory guidance
+// now comes with the memory tools a run actually holds.
+test('an operator-authored prompt is the whole kickoff, with no memory chatter', () => {
+  const text = buildTriggerPrompt({
+    payload: undefined,
+    prompt: 'Post the weekly spend summary.',
+    source: 'scheduler',
+    triggerType: 'scheduled',
+  })
+  assert.equal(text, 'Post the weekly spend summary.')
+})

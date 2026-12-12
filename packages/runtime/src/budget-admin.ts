@@ -17,12 +17,9 @@ import { currentStorageUsageBytes } from './ledger.js'
  * The owner-facing face of budgets: read what every scope has spent, set a
  * scope's configuration, remove it.
  *
- * Deliberately separate from the gate in `budget.ts`. The gate answers one
- * question under a lock and must stay small enough to read in one sitting;
- * this is CRUD over the same rows, behind the ops surfaces (`/admin/usage`,
- * `api/src/contracts/ops-budget.ts`). The numbers here are RECORDED spend only
- * — in-flight admission reservations are never added, so nobody is ever shown
- * an estimate as money spent.
+ * Separate from the observation in `budget.ts`: this is CRUD over the same rows
+ * behind the organisation-management ledger routes
+ * (`api/src/contracts/ops-budget.ts`). The numbers here are RECORDED spend only.
  */
 
 export type BudgetStatus = {
@@ -35,9 +32,6 @@ export type BudgetStatus = {
   spentUsd: number
   spentTokens: number
   warnThresholdPercent: number
-  blockHumansWhenOver: boolean
-  degradeModel: string | null
-  degradeProvider: string | null
   level: BudgetLevel
   percentUsed: number | null
   costTrackingActive: boolean
@@ -76,9 +70,6 @@ const statusForRow = async (prisma: PrismaClient, row: BudgetRow): Promise<Budge
     spentUsd,
     spentTokens,
     warnThresholdPercent: row.warnThresholdPercent,
-    blockHumansWhenOver: row.blockHumansWhenOver,
-    degradeModel: row.degradeModel,
-    degradeProvider: row.degradeProvider,
     level,
     percentUsed,
     costTrackingActive: pricingProfiles > 0,
@@ -112,9 +103,6 @@ export const setBudgetConfig = async (
     mode: BudgetMode
     period: BudgetPeriod
     warnThresholdPercent: number
-    blockHumansWhenOver: boolean
-    degradeModel: string | null
-    degradeProvider: string | null
   },
 ): Promise<BudgetStatus> => {
   const { organizationId, scopeType, scopeId, storageLimitBytes, ...rest } = input

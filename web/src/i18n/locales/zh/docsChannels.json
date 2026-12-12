@@ -1,0 +1,261 @@
+{
+  "purpose": {
+    "title": "它的用途",
+    "text": [
+      "渠道是客户写信所用的地址：你网站上的聊天气泡、你的 Facebook 主页或 Instagram 账户、电子邮箱地址、手机号码，或 WhatsApp Business 号码。只需连接一次，无论是为你自己还是为团队，它的消息都会进入“客户”收件箱，由你、你的团队以及你安排在该渠道上的智能体进行回复。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到它",
+    "items": [
+      "<strong>管理后台</strong> › <strong>客户</strong> › <strong>渠道</strong>列出所有渠道，顶部有<strong>添加渠道</strong>。",
+      "在“客户”菜单中，每个渠道在<strong>收件箱</strong> › <strong>账户</strong>下都有自己的一行，你的个人渠道标有<strong>只有你</strong>。<strong>收件箱</strong>旁边的 + 也可以打开<strong>添加渠道</strong>。",
+      "手机号码位于<strong>管理后台</strong> › <strong>电话号码</strong>下，共享电子邮箱地址位于<strong>管理后台</strong> › <strong>电子邮箱地址</strong>下。 打开电子邮件地址列表中的个人地址，即可管理其设置。只有组织所有者和管理员可以管理团队电子邮件地址和电话号码。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "团队中的任何人都可以添加网站聊天、电子邮箱地址、手机号码或 WhatsApp 号码。Facebook 和 Instagram 需要组织所有者或管理员来添加。",
+      "对于 Facebook 和 Instagram：你需要管理一个 Facebook 主页并具有“消息”任务权限；若要使用 Instagram，则需要一个关联到该主页的专业账户。",
+      "电子邮箱：你可以登录的地址。组织所有者和管理员还可以添加在<strong>管理后台</strong> › <strong>电子邮箱地址</strong>下连接的团队邮箱。",
+      "手机号码：组织所有者或管理员在<strong>管理后台</strong> › <strong>电话号码</strong>下为你或团队添加的号码。",
+      "WhatsApp：你在使用 Meta 登录时可以验证的 WhatsApp Business 号码。"
+    ]
+  },
+  "audience": {
+    "title": "个人还是团队",
+    "text": [
+      "添加电子邮箱地址、手机号码或 WhatsApp 号码时，Nessie 会询问<strong>这是给谁的？</strong>连接前请先选择。"
+    ],
+    "items": [
+      "<strong>个人</strong>，默认选中：只有你可以阅读和回复。该渠道会标有<strong>只有你</strong>。",
+      "<strong>团队</strong>：团队中的每个人都可以阅读和回复，无论对话指派给谁。指派对话会说明由谁负责处理。"
+    ],
+    "after": [
+      "点击<strong>为我连接</strong>或<strong>为</strong>并选择你的团队名称。对于 WhatsApp，按钮为<strong>连接</strong>。",
+      "其他人都无法打开你的个人渠道：包括对话被指派的人，以及组织所有者或管理员。只有你可以管理它。",
+      "团队渠道由连接它的人以及团队中的组织所有者和管理员管理。他们可以重新连接或断开连接，并选择其智能体。断开连接会停止新消息，但团队已有的内容仍归团队所有。",
+      "网站聊天、Facebook 和 Instagram 始终属于团队。对于这些渠道，以及从<strong>管理后台</strong> › <strong>电子邮箱地址</strong>添加的团队邮箱，<strong>谁可以回复</strong>下列出的人员负责回复。",
+      "你之后可以与团队共享个人渠道。团队渠道不能变为个人渠道。参阅<share>与团队共享渠道</share>。"
+    ]
+  },
+  "websiteChat": {
+    "title": "在你的网站上放置聊天",
+    "steps": [
+      "前往<strong>渠道</strong>，按下<strong>添加渠道</strong>，然后选择<strong>添加网站聊天</strong>。",
+      "为其填写<strong>名称</strong>，如有需要可添加你的网站，然后按下<strong>创建</strong>。设计页面会打开并显示实时预览。",
+      "在<strong>个性化设置</strong>中，选择颜色、图标、角落位置、按钮文字和欢迎语。",
+      "打开<strong>语言和翻译</strong>。选择<strong>在 Nessie 中</strong>，按语言填写翻译，包括表单标签和提示；或选择<strong>在我的网站上</strong>，映射现有的翻译键。连接示例会向开发者说明如何接入网站的翻译功能。自动语言优先跟随页面，其次是浏览器；缺少的翻译使用备用语言或内置文本。",
+      "在<strong>在他们发消息之前</strong>中，决定是否要求填写姓名和电子邮箱，以及访客是否必须同意你的条款。",
+      "在<strong>由谁回复</strong>中添加负责回复的人员，选择回答访客的智能体，并在<strong>使用这些文件夹中的内容回答</strong>下，选择智能体可以作答所依据的“文档”文件夹。该智能体针对此聊天的指令也在这里设置。若不选择任何文件夹，每次聊天都会转交给你的团队。",
+      "在<strong>安全设置</strong>中，将你的网站添加到<strong>允许的网站</strong>，并设定每天自动回复达到多少条时通知聊天的管理员。智能体会继续回复。",
+      "在<strong>放到你的网站上</strong>中，按下<strong>复制代码</strong>，并将这一行粘贴到你网站的 body 结束标签之前。"
+    ],
+    "after": [
+      "一旦气泡在你的网站上加载完成，页面会显示<strong>上线于 …</strong>。消息将进入“客户”收件箱。",
+      "在 <strong>Show on</strong> 中选择手机、平板电脑和/或桌面电脑。默认三项全部勾选；取消全部勾选可在所有屏幕上隐藏聊天。分类取决于浏览器宽度：手机小于 768 px，平板电脑为 768–1023 px，桌面电脑为 1024 px 及以上。设计预览始终可见。",
+      "在 iPhone 上，编辑文本后轻点<strong>Save</strong>。在网页版中，更改会自动保存。稍后要修改该聊天，可从<strong>渠道</strong>中打开，或在收件箱仅显示该聊天时，按下<strong>渠道设置</strong>。",
+      "要从你的网站上移除气泡，请在<strong>放到你的网站上</strong>中关闭<strong>在你的网站上显示</strong>。几分钟内它就会消失，其对话仍保留在收件箱中。",
+      "在没有智能体回答访客期间，页面状态会显示<strong>还没有智能体回答访客</strong>，每个聊天都由你的团队在收件箱中回答。"
+    ],
+    "figure": {
+      "alt": "网站聊天的设计页面：左侧是各个步骤，右侧是聊天气泡和面板的实时预览。",
+      "caption": "设计气泡并以访客所见的方式预览，然后复制一行代码。"
+    }
+  },
+  "meta": {
+    "title": "连接 Facebook 和 Instagram",
+    "steps": [
+      "在<strong>添加渠道</strong>中，在 <strong>Facebook 与 Instagram</strong> 上按下<strong>连接</strong>，并使用 Facebook 登录。",
+      "回到 Nessie 中，为你想要的每个主页勾选 <strong>Facebook 消息</strong>和 <strong>Instagram 消息</strong>。",
+      "保持<strong>从 Nessie 发送回复</strong>开启，以便从收件箱中回复。如果只想暂时阅读，请将其关闭——并且，如果其他工具已在回复这些账户，请先将那个工具关闭，以免客户收到两条回复。",
+      "按下统计你所勾选渠道数量的按钮，例如<strong>连接 2 个渠道</strong>。第一个渠道的页面随即打开。"
+    ],
+    "after": [
+      "对于 Instagram，请在 Instagram 应用的“消息控制”中开启<strong>允许访问消息</strong>，否则将收不到任何消息。Nessie 只处理私信，不处理帖子或评论。"
+    ]
+  },
+  "email": {
+    "title": "连接电子邮箱地址",
+    "steps": [
+      "在<strong>添加渠道</strong>中，点击<strong>电子邮件</strong>下的<strong>添加电子邮箱地址</strong>。",
+      "在<strong>这是给谁的？</strong>下选择<strong>个人</strong>或<strong>团队</strong>，然后点击<strong>为我连接</strong>或<strong>为</strong>并选择你的团队名称。",
+      "在<strong>连接电子邮件</strong>中输入地址并点击<strong>继续</strong>。Gmail 或 Google Workspace 地址会打开 Google 登录页面；选择 Google 则无需输入地址即可打开该页面。对于其他地址，Nessie 会查找其安全设置并要求你输入密码。",
+      "对于团队渠道，该地址的设置随后会打开到<strong>共享给</strong>和你的团队名称。请按<share>与团队共享渠道</share>中的说明在那里完成设置。"
+    ],
+    "after": [
+      "在邮箱设置中打开收件操作，选择接收新邮件的智能体。若要亲自回复，请在“客户”中打开会话并接管。",
+      "对于电子邮件，智能体会准备回复，并始终由人按下发送。",
+      "如果有可添加的团队邮箱，选择<strong>团队</strong>后会在<strong>邮箱</strong>下列出它们。选择一个并点击<strong>添加邮箱</strong>，或点击<strong>添加电子邮箱地址</strong>以连接新邮箱。",
+      "以这种方式添加的团队邮箱起初为<strong>只读</strong>。当该地址不再有其他任何工具回复时，请填写<strong>开始从 Nessie 发送</strong>，然后点击<strong>启用发送</strong>。在<strong>以谁的身份读取来信</strong>下，选择一位会留在团队中的人；Nessie 将以此人的权限读取该邮箱。",
+      "与团队共享的电子邮箱地址可以立即发送回复。"
+    ]
+  },
+  "sms": {
+    "title": "添加电话号码",
+    "text": [
+      "组织所有者或管理员可在<strong>管理后台</strong> › <strong>电话号码</strong> › <strong>添加号码</strong>下添加号码。选择要申请号码的国家和提出申请的企业。",
+      "按国家名称搜索。每项结果都列出国旗和提供的号码类型，并用带文字说明的图标标明是否支持通话或短信。默认只显示至少有一种号码类型接受企业当前地址的国家。打开列表上方的<strong>显示所有国家</strong>，即可查看要求当地地址或规则尚未确认的国家。",
+      "如果有同时支持通话和短信的号码，系统会默认选中这一用途。你也可以按供应情况选择仅通话或仅短信，再从可用的手机号码、本地号码、全国号码和免费拨打号码中选择类型。",
+      "查看该国家对这类号码的企业地址和证明文件要求。填写企业实际经营地址。如需提供地址证明，请单独上传证明文件。如果所选国家接受，可以重复使用同一企业已有的注册文件。",
+      "审批前，<strong>号码预览</strong>最多显示三个示例。预览不会预留号码。完成所需审批后，购买时可从当时符合条件的全部可用号码中选择，并在确认前核对月费。",
+      "通话最初处于关闭状态。要使用通话，请另行选择接听者并授权收取通话费用。如果号码支持接收短信，请选择团队，然后在<strong>来信应发送到哪里？</strong>下选择<strong>客户收件箱</strong>或智能体。"
+    ],
+    "steps": [
+      "在<strong>添加渠道</strong>中，点击<strong>短信</strong>下的<strong>连接</strong>。",
+      "在<strong>这是给谁的？</strong>下，为分配给你的号码选择<strong>个人</strong>，为团队的号码之一选择<strong>团队</strong>。",
+      "在<strong>号码</strong>下选择它，然后点击<strong>为我连接</strong>或<strong>为</strong>并选择你的团队名称。"
+    ],
+    "after": [
+      "只会列出你可以使用的号码。如果没有可用号码，对话框会说明组织所有者或管理员需要在<strong>管理后台</strong> › <strong>电话号码</strong>中添加号码。",
+      "个人号码会打开其对话列表，并标有<strong>只有你</strong>。",
+      "团队号码上的短信费用从团队的预付积分中扣除。你的服务器必须已设置短信功能；如果没有设置，对话框会说明此事。",
+      "团队号码上的通话从团队的预付额度中支付，只要额度足够就会持续，最长四小时。额度用完时，来电者会在结束前约一分钟听到三声短促的提示音，随后智能体道别。该号码的<strong>通话</strong>列表会显示<strong>已结束：额度用完</strong>。"
+    ]
+  },
+  "whatsapp": {
+    "title": "连接 WhatsApp",
+    "text": [
+      "回复发送到你的 WhatsApp Business 号码的客户。你使用 Meta 登录，Nessie 会在任何消息到达之前检查该号码。"
+    ],
+    "steps": [
+      "在<strong>添加渠道</strong>中，点击<strong>WhatsApp</strong>下的<strong>连接</strong>。",
+      "在<strong>这是给谁的？</strong>下选择<strong>个人</strong>或<strong>团队</strong>，然后点击<strong>为我连接</strong>或<strong>为</strong>并选择你的团队名称。",
+      "点击<strong>使用 Meta 继续</strong>，并按照 Meta 的步骤选择你的企业和号码。",
+      "回到 Nessie，检查号码。它会显示为<strong>尾号为</strong>后跟后四位数字，旁边是你选择的<strong>个人</strong>或<strong>团队</strong>。",
+      "如果 Meta 需要注册该号码，Nessie 会要求输入其六位数的<strong>WhatsApp PIN</strong>。如果该号码还没有 PIN，请现在设置一个。再次点击按钮即可完成。"
+    ],
+    "after": [
+      "渠道会打开，发送到该号码的新消息将进入收件箱。",
+      "如果 PIN 不匹配，Nessie 会告知并提供<strong>打开 WhatsApp Manager</strong>，你可以在那里重置它。",
+      "如果 Nessie 显示<strong>正在完成设置</strong>，请点击<strong>重试</strong>。在 Meta 确认该号码之前，回复功能保持关闭。",
+      "Meta 登录有效期为 15 分钟。之后请重新使用 Meta 登录。",
+      "你可以在客户最后一条消息之后的 24 小时内回复，文本最多 4,096 个字符。之后，你的草稿会保留在回复框中，但在客户再次发消息之前，<strong>发送</strong>按钮不可用。",
+      "客户发送的照片、语音消息、视频和文件会与其消息一并保存。回复仅限文本。",
+      "Nessie 绝不会重复发送回复。如果 WhatsApp 未确认回复已送达，该消息会显示<strong>投递未确认</strong>。",
+      "智能体只在以<strong>团队</strong>身份连接的 WhatsApp 号码上工作。"
+    ]
+  },
+  "share": {
+    "title": "与团队共享渠道",
+    "text": [
+      "个人电子邮箱地址、手机号码或 WhatsApp 号码可以变为团队的。共享是单向的：渠道无法再变回个人渠道。"
+    ],
+    "steps": [
+      "打开该渠道。对于电子邮箱地址，请在<strong>收件箱</strong> › <strong>账户</strong>下打开其菜单并选择<strong>打开邮箱设置</strong>，或从<strong>你的设置</strong> › <strong>已连接账户</strong>中打开。对于手机号码或 WhatsApp 号码，请在<strong>收件箱</strong> › <strong>账户</strong>下打开。",
+      "点击<strong>共享给</strong>并选择你的团队名称。",
+      "阅读团队将获得的内容：早前和之后的消息、其中的文件和联系人，以及回复的权利。你之前的私人备注、草稿和审批仍归你所有。",
+      "再次点击<strong>共享给</strong>并选择你的团队名称以确认。点击<strong>取消</strong>则渠道保持为个人渠道。"
+    ],
+    "after": [
+      "对于 Gmail，Nessie 可能会先要求你点击<strong>使用 Google 继续</strong>，以允许读取和发送邮件。团队渠道随后通过你的 Google 连接运行。你的标签、与智能体的对话、云端硬盘和日历保持私密。",
+      "对于其他电子邮箱地址，请输入<strong>团队连接的密码</strong>并点击<strong>发送验证邮件</strong>。Nessie 会向该地址发送一封邮件，并从该地址发送一封。两封都送达后，点击<strong>检查投递</strong>，然后点击<strong>共享给</strong>并选择你的团队名称。",
+      "共享邮箱会关闭你在其上的私人传入操作。",
+      "共享手机号码会将其短信，以及你的助手对外部发件人的回复（包括其提供的任何可用时间），与团队共享。你与助手之间的对话仍然私密。此后由团队支付回复费用，因此需要预付积分以及一个负责回复该号码的团队智能体。如果缺少其中任何一项，对话框会要求你在<strong>管理后台</strong> › <strong>电话号码</strong>中进行设置。",
+      "如果你的团队已有该电子邮箱地址的渠道，对话框会改为提供<strong>打开团队渠道</strong>，你自己的副本仍保持私密。",
+      "如果回复仍在发送中，请等待其状态更新后再共享。"
+    ]
+  },
+  "agents": {
+    "title": "选择由谁回复",
+    "text": [
+      "在渠道的页面上，<strong>可以回复的人</strong>列出了相关人员：<strong>响应者</strong>可以阅读并回复，<strong>管理者</strong>还可以决定谁有访问权限以及渠道如何设置。按下<strong>添加人员</strong>，选择一个<strong>角色</strong>，然后按下<strong>添加权限</strong>。",
+      "在 <strong>Agents</strong> 下，按 <strong>Choose an agent</strong>，选择其角色并按 <strong>Add agent</strong>。每个频道一个 agent 负责起草或回复；该频道上的其他 agent 在被要求时帮助，或只读取。能在频道上回答的人可以在对话中使用 <strong>Take over</strong>。",
+      "渠道上的每个智能体都可以阅读该渠道：渠道的对话、它在发件箱每个列表中的消息（包括已发送的），以及它的外联批次。它在有人要求时和在计划任务中读取。<strong>只读</strong>的智能体到此为止。其他角色还会提供帮助、起草或回复。",
+      "当渠道上没有人起草或回复时，智能体选择器会显示<strong>或聘用 Nessie 提供的销售总监</strong>。请参阅<hire>聘用 Nessie 提供的智能体</hire>。"
+    ],
+    "figure": {
+      "alt": "渠道页面的“智能体”部分：一个智能体被设为自动回复，并列出可供选择的三种角色。",
+      "caption": "渠道上的每个智能体只有一个角色，从应要求提供帮助到自动回复不等。"
+    }
+  },
+  "instructions": {
+    "title": "告诉智能体在此渠道上如何作答",
+    "text": [
+      "在渠道上起草或回复的智能体，其角色下方有一个框：<strong>在此渠道上回复客户的指令</strong>。在这里写下只适用于此渠道的内容，例如语气、要提供什么，以及何时转交。智能体自己的指令仍然适用。"
+    ],
+    "steps": [
+      "打开渠道的页面，在<strong>智能体</strong>下找到该智能体。在网站聊天中，它位于<strong>由谁回复</strong>步骤。",
+      "给它<strong>待批准的草稿</strong>或<strong>自动回复</strong>，电子邮件则是<strong>草稿</strong>。角色下方会出现这个框。",
+      "在 iPhone 上，编辑文本后轻点<strong>Save</strong>。在网页版中，更改会自动保存。"
+    ],
+    "after": [
+      "每当此渠道上收到客户的消息，智能体都会收到这些指令，并与客户所写的内容分开。在其他任何地方它都收不到。",
+      "最多 4,000 个字符。清空这个框即可删除。",
+      "智能体的<strong>权限</strong>中的<strong>客户渠道</strong>列出它参与的每个渠道，以及它在那里是否有指令。"
+    ]
+  },
+  "services": {
+    "title": "让客户提出请求",
+    "text": [
+      "服务是客户可以要求渠道智能体去做的事情，例如订位或查询订单。在<strong>服务</strong>下，按下<strong>添加服务</strong>，为其命名，填写其<strong>步骤</strong>，列出<strong>客户需提供的详细信息</strong>，并选择它可以使用的内容，以及它是只进行查询还是会更改内容。勾选<strong>每个请求都需要人工批准</strong>，即可在运行前查看每一项请求。该渠道必须先设置一个智能体。"
+    ]
+  },
+  "words": {
+    "title": "各词语的含义",
+    "terms": [
+      {
+        "term": "应要求提供帮助",
+        "meaning": "智能体在有人请求时阅读并起草。它发送的任何内容都需要由人批准。"
+      },
+      {
+        "term": "待批准的草稿",
+        "meaning": "智能体为每条新消息起草一份回复。每份回复都需要由人批准。"
+      },
+      {
+        "term": "自动回复",
+        "meaning": "智能体自行回复新消息。"
+      },
+      {
+        "term": "按需 · 草稿",
+        "meaning": "电子邮件上的两种角色。智能体准备回复；由人审阅并按下发送。"
+      },
+      {
+        "term": "只读",
+        "meaning": "消息会送达，但目前还无人能从 Nessie 中回复。"
+      },
+      {
+        "term": "需要重新连接",
+        "meaning": "该服务已停止接受 Nessie 的访问权限。请按下<strong>重新连接</strong>。"
+      },
+      {
+        "term": "只读",
+        "meaning": "智能体会读取渠道的对话、发件箱中的消息和外联。它从不作答、起草或准备消息。"
+      },
+      {
+        "term": "只有你",
+        "meaning": "个人渠道。只有连接它的人可以阅读和回复。"
+      },
+      {
+        "term": "正在完成设置",
+        "meaning": "Meta 尚未确认新的 WhatsApp 号码。在其确认之前，回复功能保持关闭。点击<strong>重试</strong>可再次检查。"
+      }
+    ]
+  },
+  "good": {
+    "title": "值得了解的事项",
+    "items": [
+      "你在此连接的 WhatsApp 号码用于对话。它不会出现在<strong>提交审批</strong>下的 Outreach 模板中。",
+      "客户最后一条消息后的 24 小时内可回复 WhatsApp。对于 Facebook 和 Instagram，请在频道页面查看 <strong>Replies</strong>，它会显示团队成员最多可回复七天的时间。",
+      "网站聊天智能体只读取你选定的文件夹，无论它在其他地方还可能看到什么。",
+      "一个智能体对同一段对话每小时最多发送 8 条自动回复，每天最多 30 条。",
+      "你以<strong>个人</strong>身份连接的电子邮箱地址仍是你自己的邮件，标有<strong>只有你</strong>。只有在你共享它之后，它才会成为团队渠道。",
+      "要重命名邮箱地址或为它设置新密码，请选择<strong>打开邮箱设置</strong>，或打开它所在的渠道，然后点击<strong>编辑</strong>。不会断开任何连接，为该地址所做的设置都保持不变。",
+      "仅为“客户”连接的地址也可以成为你的私人邮箱。在<strong>连接邮箱</strong>中输入该地址，然后选择<strong>用作我的私人邮箱</strong>。Nessie 使用已保存的密码，“客户”中的渠道保持不变。"
+    ]
+  },
+  "recovery": {
+    "title": "消息停止后恢复频道",
+    "text": [
+      "打开 <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong>，选择受影响的频道。如果缺少恢复控件，请让管理该频道的人检查。"
+    ],
+    "items": [
+      "<strong>Email.</strong> 在共享邮箱中检查 <strong>Incoming mail</strong>。如果显示 <strong>Catching up</strong>，说明还有邮件排队。若提供 <strong>Sync now</strong>，请使用它。对于 <strong>Inbox monitor needs attention</strong>，在 <strong>Reads incoming mail as</strong> 下选择拥有当前邮箱访问权限的人，或让当前监控者重新登录。如果共享的 Google 连接需要重新连接，请让共享它的人重新连接 Google 账户。对于其他共享邮箱，若有 <strong>Open mailbox settings</strong>，请使用它。",
+      "<strong>Facebook and Instagram.</strong> 检查 <strong>Incoming messages</strong>。如果无法联系提供方或频道需要处理，请使用 <strong>Try again</strong>。如果显示 <strong>Needs reconnecting</strong>，请使用 <strong>Reconnect</strong>。显示 <strong>Receiving messages</strong> 后，如需导入近期消息，请使用 <strong>Import recent conversations</strong>。",
+      "<strong>WhatsApp.</strong> 如果设置被中断，请打开该号码并选择 <strong>Finish setup</strong>。如果现有频道显示 <strong>Needs reconnecting</strong>，请选择 <strong>Reconnect</strong>，并在 Meta 中选择相同号码以保留频道历史记录。",
+      "<strong>SMS.</strong> 在 <strong>Admin</strong> › <strong>Phone numbers</strong> 中打开号码并查看其 <strong>Details</strong>。如果消息设置被中断，出现 <strong>Continue setup</strong> 时使用它。如果提供方尚未确认结果，请在重试前使用 <strong>Check status</strong>。如果团队短信因预付余额不足而失败，请先为指定团队充值。",
+      "<strong>Website chat.</strong> 打开聊天设计页面，在 <strong>Put it on your website</strong> 下检查 <strong>Show on your website</strong>。如果已开启但访客仍看不到聊天，请使用 <strong>Copy code</strong> 检查网站是否嵌入了此聊天。打开已发布页面发送测试消息，并在该聊天账户下的 <strong>Clients</strong> › <strong>Inbox</strong> 中确认消息出现。"
+    ]
+  }
+}

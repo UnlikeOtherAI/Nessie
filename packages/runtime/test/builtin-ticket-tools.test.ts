@@ -79,3 +79,15 @@ test('ticket removal is a reversible status transition, not a destructive tool',
   assert.match(transition.description, /cancelled/)
   assert.match(transition.description, /restore/)
 })
+
+test('Checklist is a task-owned operation family with no private template arguments', () => {
+  const family = SYSTEM_TOOL_DEFINITIONS.filter((tool) =>
+    ['ticket_checklist_read', 'ticket_checklist_apply', 'ticket_checklist_step_update'].includes(tool.id))
+  assert.equal(family.length, 3)
+  assert.equal(family[0]?.label, 'Checklist')
+  for (const tool of family) {
+    assert.equal(tool.projectDelegatedOnly, true)
+    assert.equal(tool.personalAssistantOnly, true)
+    assert.doesNotMatch(JSON.stringify(tool.parameters), /templateId|agentId/)
+  }
+})

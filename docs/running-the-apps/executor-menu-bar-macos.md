@@ -1,16 +1,17 @@
-# Nessie Executor for macOS
+# Nessie Computer for macOS
 
 Chapter of [Running the Native Apps](overview.md).
 
 ## Pairing and unpairing
 
-1. Install **Nessie Executor.app** in `/Applications` and open it. Normal
+1. Install **Nessie Computer.app** in `/Applications` and open it. Normal
    releases require Developer ID signing and notarization; another certificate
    or a development build requires an explicit operator decision.
 2. Open its menu bar panel, choose **Pair this Mac**, select **Nessie** and
    **Choose folder…**, then **Get pairing code**.
-3. Complete the [two-sided pairing flow](../executor-pairing.md#complete-both-halves)
-   in the website and the Mac panel. Check the organisation, team and fingerprint.
+3. Enter the code in the website ([pair a computer](../executor-pairing.md#pair-a-computer));
+   that completes the pairing. Check the fingerprint there, and the team the
+   Mac says it connected to.
 4. Enable **Start at login** in the app's settings and verify the executor is
    Online in Nessie. The menu bar app owns the daemon: quitting it stops the
    daemon; merely closing its panel does not.
@@ -37,7 +38,7 @@ remove that exact plist to prevent the next login from registering it again.
 
 ## Application and distribution
 
-The Nessie Executor menu bar app is how a Mac becomes an executor without
+The Nessie Computer menu bar app is how a Mac becomes an executor without
 anybody opening a terminal. It installs from a downloaded disk image, lives as
 an icon in the status bar, and from that icon a person reaches the three things
 that decide what the machine will do on an agent's behalf: its settings, **where
@@ -94,7 +95,7 @@ Nessie Desktop's Developer ID build carries a copy of this app inside its own
 bundle, at `Contents/Library/LoginItems/Nessie Executor.app` — the location
 macOS intends for a menu bar helper, and the only one `SMAppService` can
 register for launch at login. A Mac with that Desktop installed needs no second
-download: **Admin › Computers** has an **Open Nessie Executor** button, and
+download: **Admin › Computers** has an **Open Nessie Computer** button, and
 clicking it puts the icon in the status bar.
 
 The DMG above is still the right download for two Macs: one that runs only the
@@ -122,16 +123,17 @@ for the lease. A daemon Desktop started itself stays Desktop's to stop.
 In the menu bar app, choose **Add team**, choose the folder this Mac may read,
 and click **Get pairing code**. The app displays eight digits in large black
 text with a Copy button and countdown, followed by its name and fingerprint.
-In Nessie, open **Admin › Computers › Pair a computer** and enter those digits.
+In Nessie, open **Admin › Computers › Add a computer** and enter those digits.
 Check the current team and review the machine fingerprint.
 
-The Mac then names that organisation and team beside its machine fingerprint.
-Click **Confirm and connect** on the Mac only when those names match the
-destination you chose. Confirmation is bound to the exact claim displayed;
-the runtime refuses a changed claim. Polling never confirms a connection.
-Expired codes cannot be confirmed, and **Cancel pairing** cancels the pending
-attempt through the same runtime that created it. Closing the window leaves
-the attempt available until it expires, including after reopening the app.
+That claim completes the pairing; the Mac asks nothing. Its next status
+check (every three seconds) saves the connection, starts the executor, closes
+the dialog and says **Connected to** that organisation and team, which is now
+selected in **Paired teams**. If it is not the team you meant, **Remove** it
+there: the Mac signs off and Nessie shows it as Disconnected. **Cancel
+pairing** cancels the pending attempt through the same runtime that created
+it. Closing the window leaves the attempt available until it expires,
+including after reopening the app.
 
 An already paired Mac shows connections in the menu and **Paired teams** tab.
 **Add team** creates another while existing connections keep running.
@@ -143,15 +145,15 @@ Windows's; see [local executor controls](../executor-local-controls.md).
 The pairing form accepts the Nessie API address and defaults to production.
 Development builds also permit a local API; releases require HTTPS.
 Origin validation remains shared with the CLI contract in
-`packages/schemas/src/executor-pairing-origins.ts`, with Swift tests checking
+`executor/packages/protocol/src/executor-pairing-origins.ts`, with Swift tests checking
 the pinned hosted choices. No copied command, enrollment credential, state
 path, or server address appears as the identity of a paired organisation.
 
-The app uses the bundled runtime's JSON `pairing-start`, `pairing-status`,
-`pairing-confirm`, and `pairing-cancel` commands. The selected folder and
-replacement choice travel on stdin. Keys and pairing state belong exclusively
-to that runtime. Once confirmed, the executor starts automatically; reviewed
-policy still decides which work it can perform.
+The app uses the bundled runtime's JSON `pairing-start`, `pairing-status` and
+`pairing-cancel` commands. The selected folder and replacement choice travel
+on stdin. Keys and pairing state belong exclusively to that runtime. The status
+check that finds an open attempt paired starts the executor; reviewed policy
+still decides which work it can perform.
 
 The CLI the app runs is inside the app, at
 `/Applications/Nessie Executor.app/Contents/Resources/executor-runtime/`, next
@@ -166,7 +168,7 @@ The app supervises the daemon it starts: it spawns
 `nessie-executor serve --parent-liveness-stdin` and holds the pipe, so quitting
 the app ends the daemon rather than leaving one running with no visible owner.
 Opening the app starts an already paired executor after checking its local
-state and daemon lease. **Open Nessie Executor when I log in** therefore starts
+state and daemon lease. **Open Nessie Computer when I log in** therefore starts
 the paired executor at login too. Stopping it from the menu keeps it stopped
 for that app session; status refreshes do not restart it. A daemon that exits
 without being stopped — killed, crashed — is started again after a short,
@@ -307,8 +309,30 @@ described as an installer. macOS will refuse to open the app inside it. The
 release workflow cannot produce this build, and its publish step fails if a file
 with that marker reaches it.
 
-The build host's Node is the Node that ships, so build on Node 22 — the version
+The build host's Node is the Node that ships, so build on Node 24 — the version
 the bundle targets — or the packaged runtime will pin a different one.
+
+The app now bundles the native custody helper. Runtime preparation requires
+Cargo and compiles its publisher pin from `NESSIE_DESKTOP_SIGNING_TEAM_ID`.
+Inside-out signing rewrites the helper and Node hashes before sealing the app.
+For personal ChatGPT custody, the menu bar controller selects the exact matching
+root-owned immutable release and invokes its native creator for every CLI operation
+and daemon. The current DMG installs that release through its approved app-bundled
+helper, using the existing Developer ID Application identity; no Installer certificate
+is required. See the public [Mac helper contract](../../executor/docs/macos-update-helper.md).
+Without the installed release, personal authentication refuses the unverified context.
+
+The older machine-only `node executor/packaging/macos/build-custody-package.mjs
+<prepared-runtime> <output> <version>` recipe assembles a separate custody payload
+and never installs it. It is not needed for the current DMG/helper installation.
+Its release output additionally requires a matching `NESSIE_EXECUTOR_INSTALLER_SIGNING_IDENTITY`
+of type Developer ID Installer, notarization and Gatekeeper install assessment.
+Use the finalized runtime under the built app's `Contents/Resources/executor-runtime`,
+not the intermediate pre-signing runtime. Development DMGs finalize that layout
+without signing; native publisher checks still categorically reject activation.
+The existing unsigned-development opt-in produces a conspicuously marked candidate
+that must not be installed or published. The Application and Installer certificates
+are external prerequisites for successful signed installed verification.
 
 ### In CI
 

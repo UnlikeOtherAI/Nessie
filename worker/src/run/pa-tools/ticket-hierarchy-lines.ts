@@ -1,3 +1,5 @@
+import { ticketLinesFor } from './ticket-display.js'
+import { privateTicketAuthorityFor } from './private-ticket-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   countEpicTickets,
@@ -10,7 +12,7 @@ import {
 } from '@nessie/team-admin'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { canTicketMemberReadRunDerived, projectTicketFor, ticketLine } from './ticket-context.js'
+import { canTicketMemberReadRunDerived, projectTicketFor, ticketRunAdmissionSql } from './ticket-context.js'
 import type { TicketMember } from './ticket-member.js'
 
 /**
@@ -57,6 +59,7 @@ export const ticketEpicLines = async (
   member: TicketMember,
   ticket: ProjectTaskRecord,
 ): Promise<string[]> => {
+  if (await privateTicketAuthorityFor(context)) return []
   if (!ticket.projectId) return []
   const home = await resolveTaskHomeBoard(context.prisma, ticket)
   const board = home ? await loadEpicBoard(context.prisma, home.id) : null
@@ -70,12 +73,16 @@ export const ticketEpicLines = async (
     context.prisma,
     member.organizationId,
     { parentTaskId: ticket.id, includeArchived: true, limit: EPIC_TICKETS_READ_LIMIT },
-    { projectIds: [ticket.projectId], isReadable: (task) => isReadable(task) },
+    {
+      projectIds: [ticket.projectId],
+      runAdmission: ticketRunAdmissionSql(member),
+      isReadable: (task) => isReadable(task),
+    },
   )
   const held = await countEpicTickets(context.prisma, { id: ticket.id, projectId: ticket.projectId }, { isReadable })
   return [
     `Tickets in this epic: ${progress.done} of ${progress.total} done`,
-    ...page.data.map(ticketLine),
+    ...(await ticketLinesFor(context, member, page.data)),
     ...(held > page.data.length
       ? [`…and ${held - page.data.length} more: ticket_search with parentTicketId=${ticket.id} lists them all.`]
       : []),

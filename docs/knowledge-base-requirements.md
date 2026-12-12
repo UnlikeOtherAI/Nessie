@@ -229,28 +229,36 @@ interface KnowledgeBaseToolInput {
 
 Preferred interface is per-action endpoints. A shared action body schema is acceptable when client transport is constrained.
 
-- `POST /api/v1/knowledge/link`
-- `POST /api/v1/knowledge/reindex`
-- `POST /api/v1/knowledge/summarize`
-- `POST /api/v1/knowledge/search`
+- `POST /api/knowledge-base/link`
+- `POST /api/knowledge-base/reindex`
+- `POST /api/knowledge-base/summarize`
+- `POST /api/knowledge-base/search`
   - accepts `query`, `labels`, `projectId`, `spaceId`, `limit`, `cursor`, and
     `mode: 'keyword' | 'hybrid'` (defaults to `hybrid` when query text is
     present, `keyword` otherwise).
   - **keyword** mode: case-insensitive substring (`ILIKE '%q%'`) over page
     **title**, **summary**, and **label** names, backed by `pg_trgm` GIN
     trigram indexes (`native-search.ts`). Page `metadata` is not searched.
-  - **hybrid** mode (implemented): RRF fusion of a lexical `tsvector`
-    (`websearch_to_tsquery` + `ts_rank_cd`, GIN) channel and a semantic
-    pgvector cosine channel (HNSW) over `knowledge_page_chunks`
-    (`native-search-hybrid.ts`), restricted to each page's latest version.
-    Hits carry matched `passages` (content + plain-text offsets + score) and a
-    match-windowed `snippet`. Degrades to lexical-only when no query embedding
-    is available. Query embeddings come from the org model client
-    (`text-embedding-3-small`), cached 15 min per normalized query and billed
-    to the token ledger.
-  - Both modes enforce viewer access with an in-SQL readable-spaces pre-filter
-    (`readableSpaceIdsSql`, mirrors `canReadSpace`) — no post-filtering.
-- `GET /api/v1/knowledge/recent-pages` (implemented,
+  - **hybrid** mode (implemented): the shared search's document generator
+    (`document-search-generator.ts` over `native-search-hybrid.ts`; the same
+    one `GET /api/search`, `nessie_doc_search` and `kb_search` use). RRF
+    fusion of a lexical channel over the chunks' stored `english` vector,
+    queried with every word in any script as a required prefix
+    (`buildLexicalTsQuery`, no `OR` or quoted phrases), and a semantic pgvector
+    cosine channel (HNSW, cosine ≥ 0.3) over `knowledge_page_chunks`, held to
+    the version this viewer reads: the latest when every version is readable,
+    otherwise an authorised published one. A pasted page id is an exact
+    match under the same admission. Hits carry matched `passages` (content +
+    plain-text offsets + score) and a match-windowed `snippet`; a restricted
+    page is found but has no snippet or passages. Degrades to lexical-only
+    when no query embedding is available. Query embeddings come from the org
+    model client, cached 15 min per normalized query and billed to the token
+    ledger.
+  - Both modes enforce viewer access inside SQL: the readable-spaces filter
+    (`readableSpaceIdsSql`, mirrors `canReadSpace`), page privacy and the
+    readable version are admitted before any rank or limit, and the hits are
+    read again under the same admission — no post-filtering.
+- `GET /api/knowledge-base/recent-pages` (implemented,
   `api/src/routes/knowledge-recent-pages.ts`)
   - query: `projectId` (**required**, UUID), `limit` (optional; defaults to 5,
     clamped server-side to 20 — an over-large ask is capped, not rejected).
@@ -275,14 +283,14 @@ Preferred interface is per-action endpoints. A shared action body schema is acce
     `GET /spaces/:id/pages` per space (1 + N, N unbounded), each returning full
     page lists only to keep five rows, re-deriving access filtering the server
     already owns.
-- `POST /api/v1/knowledge/read`
+- `POST /api/knowledge-base/read`
   - accepts `docId`, `projectId`, `accessContext`
-- `POST /api/v1/knowledge/search-summary` (or `search.summary`)
+- `POST /api/knowledge-base/search-summary` (or `search.summary`)
   - returns compact cited summary
-- `POST /api/v1/knowledge/projects/{projectId}/share`
+- `POST /api/knowledge-base/projects/{projectId}/share`
   - source-level grant: `{ accessContext, targetProjectId, sourceId, actions: ['search','read'], expiresAt }`
   - shares an entire knowledge source to the target project; document-level sharing is not supported in Phase 3
-- `POST /api/v1/knowledge/projects/{projectId}/preflight`
+- `POST /api/knowledge-base/projects/{projectId}/preflight`
   - evaluates cross-project visibility and returns actionable deny reasons.
 
 ## 4) Deterministic behavior contract
@@ -330,7 +338,7 @@ Preferred interface is per-action endpoints. A shared action body schema is acce
   members of its own project. Space access changes (visibility, sensitivity,
   write restriction, and members) are owner/creator actions; agents cannot
   initiate a widening or a membership change. The
-  space list (`GET /api/v1/knowledge/spaces`), search, and summarize are
+  space list (`GET /api/knowledge-base/spaces`), search, and summarize are
   organization-wide and narrow only when the caller passes an explicit
   `projectId`; they never fall back to the session's `proj` claim, which is just
   the caller's oldest `ProjectMember` row (`session-issuers.ts`) and has nothing
@@ -456,24 +464,32 @@ that column):
     enough scroll clearance that the final comment is never covered.
   - **Editor** (`PageEditor`) and **version History** are full-width. The editor
     fills the whole main area as a borderless writing canvas: the title and body
-    are edited in place with descriptive placeholders, labels and the optional
-    change comment sit below the body, and there is no separate Summary field.
+    are edited in place with descriptive placeholders, labels sit below the
+    body, and there is no separate Summary field.
     While editing, its header shows a non-interactive, truncated location trail
     from the space through ancestor folders to the current draft title, after
-    the **Edit document** heading.
-    **Cancel** and **Save version** sit in the floating bottom action bar while
-    editing, including after scrolling through a long document. On creation,
-    the same bar holds **Cancel**, **Save as draft**, and **Publish**.
+    the **Edit document** heading, and the one save status line beside it.
+    An existing document saves as it is typed: the body after a pause, the
+    title and labels when the person leaves them or presses Enter, each with
+    the page revision as `If-Match`; a save somebody else beat reloads the page
+    and the status line says "Updated by someone else just now". The floating
+    bottom action bar holds **Done**, **Publish** for a page not yet
+    published, and a More menu with **Name this version…**, which asks for a
+    comment; there is no Save or Cancel. A version is minted when the person
+    publishes, names one, leaves the editor or stops for ten minutes, never per
+    save. On creation, the same bar holds **Cancel**, **Save as draft**, and
+    **Publish**, with the optional change comment below the labels.
     Typing a comma or space commits a label into a removable chip beside the
-    input, matching its saved appearance. An unfinished label is included when
-    the document is saved; previously saved labels containing spaces remain intact.
+    input, matching its saved appearance, and leaving the field commits an
+    unfinished one; previously saved labels containing spaces remain intact.
     On creation its Location picker chooses the space root or an existing folder
     as the parent. **New document** is available at the space root and inside
     folders, never on an open document. Creation offers **Publish** as its
-    primary action and **Save as draft** as the secondary choice. The document
-    owner saving an edit to an already published document publishes that new
-    version in the same transaction; the page stays published. An agent or a
-    recipient with edit access saves a draft for the owner to publish.
+    primary action and **Save as draft** as the secondary choice. While the
+    document owner edits an already published document it stays published and
+    readers keep the published text; leaving the editor, or naming a version,
+    publishes what the sitting wrote. An agent or a recipient with edit access
+    saves a draft for the owner to publish.
     title is visually distinct from body copy through a
     larger serif treatment; formatting controls use the same restrained icon
     language as the channel composer. Page previews show clickable
@@ -538,7 +554,10 @@ example page (`example-page.ts`) is authored as HTML and demonstrates the editor
 
 Page bodies are stored as HTML. Editing uses a **TipTap** (ProseMirror) WYSIWYG —
 `RichTextEditor` (StarterKit + Placeholder; toolbar for bold/italic/headings/
-lists/quote/code/link). Rendering uses `RichTextContent`, a **read-only** TipTap
+lists/quote/code/link). The document toolbar stays at the top of the editor's
+scrolling viewport while the body scrolls, with an opaque themed background;
+its controls wrap on narrow screens. This applies to the shared document editor
+opened from Documents or a project's Docs tab. Rendering uses `RichTextContent`, a **read-only** TipTap
 instance: parsing through the ProseMirror schema drops scripts, event handlers and
 unknown tags, so stored HTML cannot execute as markup — the content never reaches
 the DOM as a raw HTML string, so no separate sanitizer is needed. Editor and
@@ -627,14 +646,14 @@ cap), are gated by `Budget.storageLimitBytes` (per org/project/team), and every
 store/delete keeps per-scope usage accurate. REST surface
 (`api/src/routes/knowledge-base-files.ts`):
 
-- `POST /api/v1/knowledge/spaces/:spaceId/files` — create a file node
-- `POST /api/v1/knowledge/pages/:pageId/file-version` — upload a new version
-- `GET /api/v1/knowledge/pages/:pageId/versions/:versionId/download`
-- `GET|POST /api/v1/knowledge/pages/:pageId/attachments`
-- `GET /api/v1/knowledge/attachments/:id/download`, `DELETE …/attachments/:id`
-- `POST /api/v1/knowledge/pages/:pageId/convert-to-document` — turn a markdown
+- `POST /api/knowledge-base/spaces/:spaceId/files` — create a file node
+- `POST /api/knowledge-base/pages/:pageId/file-version` — upload a new version
+- `GET /api/knowledge-base/pages/:pageId/versions/:versionId/download`
+- `GET|POST /api/knowledge-base/pages/:pageId/attachments`
+- `GET /api/knowledge-base/attachments/:id/download`, `DELETE …/attachments/:id`
+- `POST /api/knowledge-base/pages/:pageId/convert-to-document` — turn a markdown
   file node into a document (see below)
-- `GET /api/v1/knowledge/pages/:pageId/versions/:versionId/zip` — list a zip's
+- `GET /api/knowledge-base/pages/:pageId/versions/:versionId/zip` — list a zip's
   entries from its central directory (no extraction to disk), and
   `…/zip/entry?path=` to peek a single text entry (see below)
 
@@ -644,34 +663,135 @@ and backfill, the native writer reads those bytes through `FileService`, writes
 the exact UTF-8 body projection plus `sourceContentHash` onto the append-only
 version, then indexes that same body in the enclosing transaction. The reader
 uses the hash to recognize canonical Markdown even if the display title is
-renamed without a `.md` suffix. Its Edit action downloads the pinned version,
-and Save uploads a new attachment using that version id as the CAS base; a
-second writer therefore cannot overwrite an editor's opened bytes silently.
-The attachment remains the download source for every version, while the body is
-the searchable/renderable projection rather than a second source of truth.
+renamed without a `.md` suffix. Its Edit action downloads the pinned version
+and saves as it is typed: each upload is a new attachment using the version it
+edited as the CAS base, so a second writer cannot overwrite an editor's opened
+bytes silently, and the server collapses a sitting's uploads into one version
+(deleting the replaced bytes through `FileService`), sealed when the dialog
+closes or after ten quiet minutes. An upload somebody else beat reloads the
+newest version and the dialog's status line says so; the dialog has **Done**,
+not Save or Cancel. The attachment remains the download source for every
+version, while the body is the searchable/renderable projection rather than a
+second source of truth. The Markdown file editor uses the shared inset
+full-size dialog: a visible viewport margin remains on desktop and phone,
+the source field fills the space between the fixed header and action row,
+and long source text scrolls inside the field. Done and save feedback remain
+visible without scrolling the document.
 
 **Verification.** `admin/e2e/knowledge-markdown/run.mjs` starts the local API
 and Vite admin, checks their real readiness, then uses an authenticated browser
 to upload, edit, download, rename, reopen, and concurrently edit a Markdown
-file. It asserts byte/hash/projection equality and that the stale editor keeps
-its draft after the server rejects its pinned base version. The run captures the
-conflict dialog at `e2e/screenshots/knowledge-markdown/canonical-flow.png`.
+file. It asserts byte/hash/projection equality, that a sitting's autosaves are
+one version, and that the stale editor reloads the newest version after the
+server rejects its pinned base. The run captures the conflict at
+`e2e/screenshots/knowledge-markdown/canonical-flow.png`.
+The focused `test:e2e:knowledge-markdown-layout` browser journey checks the
+inset editor's desktop and phone geometry, scrolling, reachable actions,
+loading/refusal/save/conflict states, and save/reopen behavior using synthetic
+file responses. It runs locally and headless, outside CI; it does not replace
+the real API byte/version journey above.
 
 **Type-aware file viewer.** Non-markdown file nodes keep the file-node path, with
 the viewer inferred from the filename (`previewKindForFilename`): **images** and
-**PDFs** preview via an authed object URL; **video** (mp4/webm/mov/…) and **audio**
-(mp3/wav/ogg/flac/…) play inline via `<video>`/`<audio>` (which, like `<img>`,
-can't execute scripts — only the PDF iframe needs a pinned MIME); **text/config**
-(yaml, json, csv, a broad set of code/markup extensions + common extension-less
-files like `Dockerfile`/`README`) render as a themed `<pre>` of the fetched bytes
-(never an iframe, so a text/HTML file can't run scripts), capped at 512 KiB; **zip**
-archives show a browsable entry list (`ZipContents.tsx`) where text entries can be
-peeked inline; everything else (Office documents, other binaries) shows a typed
-**Download to view** card. Zip listing reads the
-whole archive into memory (`adm-zip`, capped at `ZIP_LIST_MAX_BYTES` = 64 MiB —
-larger archives stay download-only); peeking decompresses only the requested
-entry (capped at `ZIP_ENTRY_PEEK_MAX_BYTES` = 256 KiB).
-- `GET /api/v1/knowledge/storage-usage?scopeType=&scopeId=`
+**PDFs** preview from an authed object URL in the same canvas-based `PdfPreview`
+used by chat attachments. Its page, zoom and retry controls and its framed
+surface are shared; Documents gives it a page-sized region, while chat gives it
+the attachment dialog's available height. The PDF blob MIME is pinned to
+`application/pdf`. **Video** (mp4/webm/mov/…) and **audio**
+(mp3/wav/ogg/flac/…) play inline via `<video>`/`<audio>`; **text/config**
+(yaml, json, csv, code extensions + common extension-less files like
+`Dockerfile`/`README`) render as a themed `<pre>` of the fetched bytes, capped
+at 512 KiB. **HTML** (`.html`/`.htm`) takes the whole pane as a workbench
+(`components/features/knowledge/html/HtmlWorkbench.tsx`) with one bar and three
+views kept in the address (`htmlView`): **Preview** draws the page, **Code**
+shows its source in a code editor, and **Side by side** shows both, with the
+page drawn again 350 ms after the typing stops and scrolled back to where it
+was. The two panes stack when the workbench is narrower than 46rem. Preview
+draws edge to edge at the pane's full width, or as a 390 px phone on a stage
+(`htmlWidth`, an icon-only choice), and the header's eye action opens the same
+preview in a full-size dialog. The file is worked on in the whole pane, so its
+actions sit in the screen header, as a wireframe's do, rather than in the
+floating bar other files use; **Comments** there scrolls to the comments below
+the workbench. The bar is one row: **Chat**, the three views, the width and
+the **Interactive** switch on the left; who is editing, the presence strip,
+the version or the save line, and **Edit text** on the right. A note about the page itself, such as the Edit
+text hint, is shown on the page. The editor is CodeMirror,
+loaded when Code is first opened: line numbers, colours for HTML, CSS and
+JavaScript taken from the palette in use, find and replace, undo, tag
+completion, and Ctrl/Cmd+S to save at once. It draws only the lines on screen, so a file near
+the 8 MiB limit opens like a small one. A reader without write access gets the
+same views with a read-only editor.
+A writer changes the file in the code or with **Edit text**, which makes the
+page itself editable in Preview, and saves nothing by hand
+(`html/useHtmlAutosave.ts`). A change is saved a second after the typing rests,
+at once on Ctrl/Cmd+S, when the cursor leaves the code and when the person
+turns to the chat; the bar says "Saving…" and "Saved", then shows the version
+again. The saves of one sitting fold into one version through the
+file-version route's `version` field, as the Markdown editor's do
+(`version-collapse.ts`), and leaving the file seals it. A page edit replaces the inside of the
+source's `<body>` and leaves every other byte as written, scripts and event
+attributes included (`replaceHtmlBody`); a file whose body tags cannot be found
+in its text is written whole from the parsed document. A version somebody else
+saved, a colleague or the designer, arrives in place the moment it is saved
+(`html/html-session.ts`): the editor keeps its cursor, scroll position and undo
+history, and a page being typed on holds still. What the person typed since
+their own last save goes on top of it. Each change is read as the stretch of
+text it replaced; when the two stretches are apart both are kept
+(`html/html-merge.ts`), and when they meet the person's own words stand and
+the other version stays in the history. Everybody in the file is on its live
+lane and in the bar's presence strip; a writer typing in the code or on the
+page is named as editing in their presence colour, and so is the designer
+while it saves ([collaboration presence](standards/collaboration-presence.md)).
+A writer in a browser has the designer's chat on the left of the file
+(`HtmlFileViewer.tsx`, `.html-studio`): the person's own conversation with the
+Wireframe Designer, the same `DesignConversation` a wireframe package opens.
+It has no header of its own: the file's screen already has the title and the
+one Back. It is there whenever the pane is at least 800 px wide, unless the
+person put it away with **Chat** in the bar, which is remembered on that
+device. It starts 336 px wide and is dragged between 280 px and 560 px, never
+past 45% of the pane (`ColumnEdgeResizer`), which is remembered too. In a
+narrower pane **Chat** opens it over the file, which stays mounted
+underneath, with a close button of its own.
+The designer saves exact text edits as the file's next version, which arrives
+in place like any other; the chat is not touched. What the person just typed
+is saved the moment they put the cursor in the chat's message box, so the
+designer starts from what they see
+([document agent editing](standards/document-agent-editing.md#the-designers-conversation)).
+Relative CSS, image, font and other file references resolve against the HTML
+file's folder hierarchy, using only readable file nodes in the same space and
+authenticated version downloads, fetched once per folder listing.
+Linked files are bounded to 64 assets of 8 MiB each; unresolved references stay
+unavailable. The rendered document has scripts, event handlers, forms and
+embedded frames removed, and its iframe blocks scripts and external network
+requests. **Interactive preview** is a switch that runs the draft's own scripts
+in the sealed prototype frame instead; linked files do not load there. The
+local headless `test:e2e:knowledge-html` journey uploads an HTML
+file with a stylesheet in a subfolder, checks the rendered style and preview,
+edits text on the page and replaces text in the code editor, both saved by
+themselves into one version, and checks that it retains its stylesheet link,
+scripts and edits and that the save did not reload the editor. Two colleagues
+then type in one file at once: each sees the other and who is editing, and
+both changes are kept. The
+`test:e2e:knowledge-html-visual` fixture exercises the same workbench without
+an API database: the three views, phone width, Edit text, the interactive
+switch, autosave, Ctrl/Cmd+S, Undo, the seal on leaving, find, a read-only reader and the stacked phone layout. It
+writes its screenshots to `~/.nessie/testing/knowledge-html`
+(`KNOWLEDGE_HTML_SHOTS_DIR`) and launches the Chromium named by
+`CHROMIUM_PATH`. **ZIP, RAR, TAR, TAR.GZ/TGZ, TAR.BZ2/TBZ/TBZ2, TAR.XZ/TXZ,
+GZ and 7z** open a contents dialog from the Documents row. The dialog keeps
+the archive distinct from a normal folder and offers Unarchive to editors;
+the file menu offers the same action by right click or touch long press. The
+dialog names the destination folder and explains read-only access. Text entries
+show a Preview action. Unarchive retains the source and creates a sibling folder
+named after the archive, with its file and folder hierarchy. The new folder
+opens after extraction and the toast confirms its name. A conflicting sibling name
+is refused with a message naming the existing folder. Archive reads are limited
+to 64 MiB of compressed bytes, 1,000 entries, 64 MiB per member and 128 MiB expanded in
+total. Links, special files, unsafe paths and duplicate paths are refused. The
+server image includes `libarchive-tools` for the container formats; standalone
+GZ uses Node's gzip decoder. Text entries may be previewed in the dialog.
+Other binaries (including Office documents) show a typed **Download to view** card.
+- `GET /api/knowledge-base/storage-usage?scopeType=&scopeId=`
 
 Agent/MCP built-in tools for the new file surface are a follow-up (agent parity).
 
@@ -734,7 +854,7 @@ other kind here:
   and the agents' `sheet_find` read the live model instead, so a person never
   sees the stale projection.
 
-The live lane is `GET /api/v1/knowledge/pages/:pageId/live`, a hijacked SSE
+The live lane is `GET /api/knowledge-base/pages/:pageId/live`, a hijacked SSE
 route on the new `document` realtime kind. Nothing durable rides it: ops are
 recoverable by `seq` from the catch-up route, and presence is not recoverable
 and need not be.
@@ -769,6 +889,9 @@ tools:
   unreadable, but also when the **page itself** is `sensitivityTier =
   restricted` or `privateToAgentId` names a different agent — a page can be
   more restrictive than its space.
+- `kb_page_versions` — a page's saved versions newest first (versionId,
+  number, time, author, change name), fifty a call with a version-number
+  cursor; the version list route's reader, recorded as read.
 - `kb_page_diff` — what changed in one page between two of its versions, as
   unified line-diff hunks capped at 12,000 characters; `kb_page_read`'s gates
   for the page and for each version, both recorded as read
@@ -783,7 +906,7 @@ comment tools) — there is no bypass for agents, matching
 §3.3/§6.1.
 
 `ensureLibrarianAgent` (`api/src/services/librarian.ts`,
-`POST /api/v1/knowledge/librarian`) idempotently seeds one shared,
+`POST /api/knowledge-base/librarian`) idempotently seeds one shared,
 system-managed **Librarian** agent per organization (mirrors
 `ensurePersonalAssistantAgent`'s advisory-lock upsert-by-kind pattern) and
 grants it `kb_search`/`kb_page_read`/`kb_list`/`send_message`. Like every
@@ -807,3 +930,16 @@ This spec targets **Phase 3**.
 - [shared-type-contracts-spec.md](./shared-type-contracts-spec.md)
 - [implementation-phases.md](./implementation-phases.md)
 - [functionality.md](./functionality.md)
+
+## Wireframe packages
+
+The `package` page kind is a versioned logical collection of text files. Its
+wireframe format stores YAML under `content/`, renders clickable pages with the
+shared wireframes engine, and downloads as a normal lowercase `.wf.zip` archive.
+The ZIP exists only during import/export. Documents and Project Docs share the
+same New → Wireframe doorway, uploader, viewer and live presence strip.
+
+Cards/Lines is package state shared by all viewers. One private editing
+conversation per person and package uses the standard multi-turn runtime;
+its explicitly authorized saved edits are shared with package readers.
+See the [delivery and privacy contract](plans/2026-11-04-wireframe-packages.md).

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { markGmailMessagesRead } from '../src/gmail/read-state.js'
 import { getGmailMessage, getGmailThread, searchGmailThreads } from '../src/gmail/read.js'
-import { GmailReadLimitError } from '../src/gmail/read-budget.js'
 
 const message = {
   id: 'gmail-message-1', threadId: 'gmail-thread-1', internalDate: '0',
@@ -33,7 +33,7 @@ test('Gmail read results expose RFC Message-ID separately from provider ids', as
   assert.equal(threadMessage?.rfcMessageId, '<parent@example.com>')
 })
 
-test('Gmail agent reads bound hostile MIME, headers, attachments, and addresses', async () => {
+test('Gmail agent reads accept deep MIME, large headers and recipient lists', async () => {
   const nested: { mimeType: string; parts?: unknown[] } = { mimeType: 'multipart/mixed' }
   let cursor = nested
   for (let index = 0; index <= 20; index += 1) {
@@ -41,22 +41,46 @@ test('Gmail agent reads bound hostile MIME, headers, attachments, and addresses'
     cursor.parts = [child]
     cursor = child
   }
-  await assert.rejects(
-    getGmailMessage(async () => response({ ...message, payload: nested }), 'token', message.id),
-    GmailReadLimitError,
-  )
-  await assert.rejects(
-    getGmailMessage(async () => response({ ...message, payload: {
+  await getGmailMessage(async () => response({ ...message, payload: nested }), 'token', message.id)
+  await getGmailMessage(async () => response({ ...message, payload: {
       headers: [{ name: 'To', value: Array.from({ length: 51 }, (_, index) => `p${index}@example.test`).join(',') }],
       mimeType: 'text/plain', body: { data: Buffer.from('Hello').toString('base64url') },
-    } }), 'token', message.id),
-    GmailReadLimitError,
-  )
-  await assert.rejects(
-    getGmailMessage(async () => response({ ...message, payload: {
+    } }), 'token', message.id)
+  await getGmailMessage(async () => response({ ...message, payload: {
       headers: Array.from({ length: 101 }, () => ({ name: 'X', value: 'y' })),
       mimeType: 'text/plain', body: { data: Buffer.from('Hello').toString('base64url') },
-    } }), 'token', message.id),
-    GmailReadLimitError,
-  )
+    } }), 'token', message.id)
+})
+
+
+test('agent thread reads return every body beyond former byte and message allowances', async () => {
+  const body = 'Complete evidence. '.repeat(40_000)
+  const messages = Array.from({ length: 101 }, (_, index) => ({
+    ...message, id: `message-${index}`, payload: {
+      ...message.payload,
+      body: { data: Buffer.from(index === 100 ? body : 'Earlier message').toString('base64url') },
+    },
+  }))
+  const raw = JSON.stringify({ messages })
+  assert(raw.length > 512 * 1024)
+  const thread = await getGmailThread(async () => new Response(raw), 'token', message.threadId)
+  assert.equal(thread.length, 101)
+  assert.equal(thread[100]?.body, body)
+})
+
+test('human open removes UNREAD only from displayed Gmail messages; agent GET stays read-only', async () => {
+  const calls: { url: string; method?: string; body?: string }[] = []
+  const fetch = async (url: string, init?: { method?: string; body?: string }) => {
+    calls.push({ url, ...init })
+    return response(message)
+  }
+  await getGmailMessage(fetch, 'token', message.id)
+  assert.equal(calls.length, 1)
+  assert.notEqual(calls[0]?.method, 'POST')
+  await markGmailMessagesRead(fetch, 'token', [message.id])
+  assert.equal(calls[1]?.method, 'POST')
+  assert.match(calls[1]?.url ?? '', /messages\/batchModify$/u)
+  assert.deepEqual(JSON.parse(calls[1]?.body ?? '{}'), { ids: [message.id], removeLabelIds: ['UNREAD'] })
+  await assert.rejects(markGmailMessagesRead(fetch, 'token', [message.id, message.id]))
+  assert.equal(calls.length, 2)
 })

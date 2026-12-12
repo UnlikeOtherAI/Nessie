@@ -17,7 +17,7 @@ import {
   type ExecutorCapabilityDescriptor,
 } from '@nessie/schemas'
 
-import { ExecutorAccessViewSchema } from '../src/sections/executors/contracts/executors.js'
+import { ExecutorAccessViewSchema } from '../src/contracts/executors.js'
 
 /**
  * The permitted-program list travels on the signed capability descriptor. This
@@ -119,6 +119,7 @@ const seed = async (prisma: PrismaClient) => {
       machinePublicKey,
       organizationId: orgId,
       pairingOwnerUserId: ownerUserId,
+      pairingTeamId: teamId,
       profiles: ['workspace_sandbox'],
       scopeKind: 'organization',
       status: 'online',

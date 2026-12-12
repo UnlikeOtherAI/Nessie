@@ -74,9 +74,9 @@ const source = (path: string): string => readFileSync(fileURLToPath(new URL(`../
 test('each of those screens mounts the one brief host', () => {
   // The conversation, its threads and reply threads are all ChannelsPage; the inbox is ThreadsPage.
   const router = source('router.tsx')
-  assert.match(router, /path: '\/channels',\s*element: <ChannelsPage \/>/)
+  assert.match(router, /path: '\/channels',\s*element: lazyElement\(ChannelsPage, 'feed'\)/)
   assert.match(router, /path: '\/threads', element: lazyElement\(ThreadsPage/)
-  assert.match(source('pages/ChannelsPage.tsx'), /<ResearchBriefHost origin=\{researchOrigin\}>/)
+  assert.match(source('components/features/channels/workspace/ChannelWorkspace.tsx'), /<ResearchBriefHost origin=\{researchOrigin\}>/)
   assert.match(source('pages/ThreadsPage.tsx'), /<ResearchBriefHost origin=\{null\}>/)
   // Knowledge › Research is the product view the Knowledge views route renders.
   assert.match(router, /path: '\/knowledge-base\/views\/:productView'/)
@@ -87,7 +87,7 @@ test('each of those screens mounts the one brief host', () => {
 test('every composer a person posts from carries the Research button, coming back where it posts', () => {
   const composers: Array<{ file: string; place: RegExp }> = [
     // The conversation's own composer: the screen's thread.
-    { file: 'pages/channels/ChannelConversationSurface.tsx', place: /useResearchComposerButton\(composer\.message\)/ },
+    { file: 'components/features/channels/workspace/ConversationSurfaceComposer.tsx', place: /useResearchComposerButton\(composer\.message\)/ },
     // A reply thread: under its root.
     {
       file: 'components/features/channels/thread-panel/ThreadReplyPanel.tsx',
@@ -112,6 +112,14 @@ test('every composer a person posts from carries the Research button, coming bac
   for (const { file, place } of composers) {
     const text = source(file)
     assert.match(text, place, `${file} opens a brief for the place it posts to`)
-    assert.match(text, /<ChannelComposer[\s\S]*?researchButton=\{researchButton\}/, `${file} gives its composer the button`)
+    // A brief comes back to a conversation, so the agent home's box — whose
+    // send is what opens one — carries none, like the package editor's.
+    if (file.endsWith('/ConversationSurfaceComposer.tsx')) {
+      assert.match(text, /const conversationTools = !packageEditor && !home && !plain\n/)
+    }
+    const button = file.endsWith('/ConversationSurfaceComposer.tsx')
+      ? /<ChannelComposer[\s\S]*?researchButton=\{conversationTools \? researchButton : undefined\}/
+      : /<ChannelComposer[\s\S]*?researchButton=\{researchButton\}/
+    assert.match(text, button, `${file} gives ordinary conversations the button; the package editor stays confined`)
   }
 })

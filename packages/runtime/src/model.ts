@@ -7,9 +7,11 @@ import {
 import { buildPromptCacheKey } from './inference/prompt-cache.js'
 import { createInferenceService } from './inference/service.js'
 import type {
+  CapabilityResolution,
   InferenceService,
   ModelProviderConfig,
   NormalizedFinishReason,
+  ProviderImage,
   ProviderMessage,
 } from './inference/types.js'
 import type { LedgerAttribution, LedgerInvocation } from './ledger.js'
@@ -17,6 +19,7 @@ import { completeLedgerAttribution } from './ledger-attribution.js'
 import { ModelUsageTracker } from './usage.js'
 
 export type { ModelProviderConfig, ModelProviderName } from './inference/types.js'
+export { resolveDirectModelSelection, resolveModelName, resolveRuntimeProvider } from './inference/model-selection.js'
 export type {
   EmbeddingProviderOverride,
   ResolvedEmbeddingProvider,
@@ -29,6 +32,8 @@ export {
 export type ModelMessage = {
   role: 'system' | 'user' | 'assistant'
   content: string
+  /** Pictures sent with a user turn. A caller checks `supportsVision` first: other connectors send the text alone. */
+  images?: ProviderImage[]
 }
 
 // When `usage` is set on a call, the client records the invocation(s) to the
@@ -45,6 +50,8 @@ export type ModelOptions = {
   promptCacheKey?: string
   // Sent to OpenAI-compatible providers as `reasoning_effort` when set.
   reasoningEffort?: ProviderReasoningEffort
+  /** Aborts the in-flight chat call. */
+  signal?: AbortSignal
   usage?: LedgerAttribution
 }
 
@@ -115,15 +122,16 @@ export interface ModelClient {
     body: Record<string, unknown>,
     options?: FetchCompletionOptions,
   ): Promise<Response>
+  /** What the chat connector publishes about a model, such as its output capacity. */
+  getCapabilities(model?: string): Promise<CapabilityResolution>
   close(): void
   readonly usage: ModelUsageTracker
 }
 
 const toProviderMessages = (messages: ModelMessage[]): ProviderMessage[] =>
-  messages.map((message) => ({
-    content: message.content,
-    role: message.role,
-  }))
+  messages.map((message) => (message.role === 'user' && message.images?.length
+    ? { content: message.content, images: message.images, role: message.role }
+    : { content: message.content, role: message.role }))
 
 const recordUsageFromModel = (
   tracker: ModelUsageTracker,
@@ -244,6 +252,7 @@ export const createModelClient = (
       reasoningEffort: options?.reasoningEffort,
       responseFormat: options?.responseFormat,
       requestHeaders: headers,
+      signal: options?.signal,
       temperature: options?.temperature,
     })
 
@@ -368,6 +377,7 @@ export const createModelClient = (
         await resolveHeaders(attribution, requestHeaders),
       )
     },
+    getCapabilities: (model) => inferenceService.getCapabilities(model),
     stream,
     usage: usageTracker,
   }

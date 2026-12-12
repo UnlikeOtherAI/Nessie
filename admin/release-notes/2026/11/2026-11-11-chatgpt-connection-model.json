@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Choose a ChatGPT connection’s model in Nessie",
+  "changes": [
+    "Choose the model on your named ChatGPT connection from Connected accounts → AI plans or the computer’s details. The choices come from the account signed in on Nessie Computer.",
+    "The choice updates your private agents using that connection. Tasks already using it must finish before switching. Credentials and OpenAI requests stay on the computer."
+  ]
+}

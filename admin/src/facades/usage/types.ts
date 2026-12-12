@@ -1,47 +1,6 @@
-// What the owner-only ledger routes answer (`api/src/routes/ledger.ts`). The
+// What the organisation-management ledger routes answer (`api/src/routes/ledger.ts`). The
 // local usage read has a shared schema (`LocalUsageResponse`, `@nessie/schemas`);
 // these are the older reads, typed here once for the three pages that show them.
-
-export type BudgetMode = 'off' | 'warn' | 'enforce' | 'degrade' | 'unlimited'
-export type BudgetScopeType = 'organization' | 'project' | 'team'
-export type BudgetPeriod = 'weekly' | 'monthly' | 'yearly'
-
-export type BudgetStatus = {
-  scopeType: BudgetScopeType
-  scopeId: string
-  /** The organisation's, team's or project's name; null once it is gone. */
-  scopeName: string | null
-  mode: BudgetMode
-  period: BudgetPeriod
-  costLimitUsd: number | null
-  tokenLimit: number | null
-  spentUsd: number
-  spentTokens: number
-  warnThresholdPercent: number
-  blockHumansWhenOver: boolean
-  degradeModel: string | null
-  degradeProvider: string | null
-  level: 'ok' | 'warn' | 'over'
-  percentUsed: number | null
-  costTrackingActive: boolean
-  storageLimitBytes: string | null
-  storageUsedBytes: string
-}
-
-/** The body `PUT /api/v1/billing-platform/ledger/budget` takes. */
-export type BudgetInput = {
-  scopeType: BudgetScopeType
-  scopeId: string
-  mode: BudgetMode
-  period: BudgetPeriod
-  costLimitUsd: number | null
-  tokenLimit: number | null
-  storageLimitBytes: number | null
-  warnThresholdPercent: number
-  blockHumansWhenOver: boolean
-  degradeModel: string | null
-  degradeProvider: string | null
-}
 
 export type PricingProfile = {
   profileId: string
@@ -138,4 +97,51 @@ export type FileUsageSummary = {
   uploadBytes: number
   downloadBytes: number
   breakdowns: Array<{ key: string; bytes: number; events: number }>
+}
+
+/**
+ * One model call of a run as its `run.stages` record holds it. Every `…Ms` is
+ * an offset from the moment the person's message was saved. `purpose` is
+ * absent for a local call that never returned.
+ */
+export type RunStageAttempt = {
+  purpose?: 'main' | 'utility' | 'reviewer' | 'follow_up_review' | 'worker'
+  lane: 'local' | 'cloud' | 'subscription'
+  dispatchedMs: number
+  leasedMs?: number
+  acceptedMs?: number
+  firstFrameMs?: number
+  resultMs: number
+  /** Local: the host's own model time, from its receipt. */
+  generationMs?: number
+  promptTokensByAdapter?: Record<string, number>
+  /** Main calls: the memory block's budget for the run's model window. */
+  memoryBudgetTokens?: number
+}
+
+/** Where one run's time went, stage by stage (`GET /api/v1/billing-platform/ledger/runs/timing`). */
+export type RunStageTiming = {
+  version: 1
+  triggerMessageAt: string
+  decideClaimedMs?: number
+  decidedMs?: number
+  runCreatedMs?: number
+  runClaimedMs: number
+  setupDoneMs?: number
+  attempts: RunStageAttempt[]
+  deliveredMs: number
+}
+
+export type RunTimingRow = {
+  runId: string | null
+  taskId: string
+  outcome: string | null
+  queueWaitMs: number | null
+  totalMs: number | null
+  inferenceMs: number | null
+  inferenceCount: number | null
+  toolMs: number | null
+  toolCount: number | null
+  stages: RunStageTiming | null
+  recordedAt: string
 }

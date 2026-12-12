@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider, createMemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { ConversationDetails } from '../../src/components/features/channels/details/ConversationDetails'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import { detailsPath } from '../../src/components/features/channels/details/details-sections'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import type { AgentRecord, ChannelRecord } from '../../src/lib/api-client'
@@ -125,6 +126,9 @@ router.subscribe((state) => {
   window.history.replaceState(null, '', `?at=${encodeURIComponent(at)}`)
 })
 
+// The panel's words come from the catalogue, as in the app: without it every
+// label is its key and nothing in the panel can be found by name.
+await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>

@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://app.nessie.works">Open Nessie</a> &middot;
+  <a href="https://nessie.works/login">Open Nessie</a> &middot;
   <a href="https://nessie.works">Website</a> &middot;
   <a href="docs/deployment.md">Self-host</a> &middot;
   <a href="https://github.com/UnlikeOtherAI/Nessie/releases">Downloads</a>
@@ -27,14 +27,6 @@
 Nessie brings people, AI agents, and everyday work into one shared workspace. Discuss an idea, turn it into a project, give agents the tools to help, and follow the result — with your conversations, clients, and knowledge in the same place.
 
 **Built for development. Useful across your business.** Ship software, research a market, prepare a client response, organise operations, or keep your documentation current. Your agents work alongside the people who know the business.
-
-<p align="center">
-  <a href="web/public/screenshots/hero-brief.png">
-    <img src="web/public/screenshots/hero-brief.png" width="100%" alt="People and an agent working through a customer renewal in a Nessie channel">
-  </a>
-</p>
-
-*Product screenshots use demonstration data.*
 
 ## Build the team you need
 
@@ -50,8 +42,6 @@ Start with Nessie's built-in agents:
 Then create **your own specialists**: a development coordinator, sales researcher, account assistant, operations analyst, or editor. Give each a role, personality, instructions, knowledge, model, and tools. Talk to them privately or bring them into your team's channels.
 
 For bigger jobs, agents can delegate to specialists and temporary helpers, collect their results, and carry the work forward. You can see who is working on what and step in when needed.
-
-[![Two Nessie agents handing off a month-end reconciliation and returning the result for review](web/public/screenshots/teamwork-handoff.png)](web/public/screenshots/teamwork-handoff.png)
 
 [Explore agent teams →](docs/standards/specialist-teams.md)
 
@@ -93,7 +83,7 @@ Use **hosted Nessie** or **self-host on your own infrastructure**. Start with on
 
 ## Start with something you want done
 
-1. **[Open Nessie](https://app.nessie.works)** and meet your Personal Assistant.
+1. **[Open Nessie](https://nessie.works/login)** and meet your Personal Assistant.
 2. **Create a project** and bring in your people, documents, and tickets.
 3. **Ask Agent Designer for help** building the specialist you need.
 4. **Connect your tools** — a mailbox, CRM, or computer — and get to work.

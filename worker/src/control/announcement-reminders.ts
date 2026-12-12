@@ -1,15 +1,15 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { enqueueQueueJob } from '@nessie/db'
-import { notificationPreview, publishMessageEnvelope, resolveLiveEntitlementDecision,
+import { channelRoomTeamId, enqueueQueueJob } from '@nessie/db'
+import { notificationPreview, publishMessageEnvelope, prepareSavedActorAuthority, resolveLiveEntitlementDecision,
+  type HumanAuthorityAdmission,
   type MessageEnvelopePublisher } from '@nessie/runtime'
-import { isAdminRole, parseChannelId,
+import { isAdminRole, parseChannelId, personDmKey,
   type AnnouncementReminderJobPayload } from '@nessie/schemas'
-import { ensureDefaultThread, isAnnouncementAdministrator } from '@nessie/team-admin'
+import { ensureDefaultThread, isAnnouncementAdministrator, prepareTeamMembershipSnapshot,
+  consumeTeamMembershipSnapshot } from '@nessie/team-admin'
 
-type ReminderDeps = { prisma: PrismaClient; realtimeTransport: MessageEnvelopePublisher | null }
-
-const liveEntitlement = (prisma: PrismaClient, organizationId: string, userId: string) =>
-  resolveLiveEntitlementDecision(prisma, { allowStoredIdentity: true, organizationId, userId })
+type ReminderDeps = { prisma: PrismaClient; realtimeTransport: MessageEnvelopePublisher | null;
+  humanAuthorityAdmission?: HumanAuthorityAdmission }
 
 export const handleAnnouncementReminders = async (
   deps: ReminderDeps,
@@ -25,7 +25,7 @@ export const handleAnnouncementReminders = async (
       thread: { select: { channel: { select: {
         id: true, organizationId: true, projectId: true, teamId: true,
         type: true, systemChannelType: true,
-        project: { select: { channelRoot: true } },
+        project: { select: { teamId: true, team: { select: { externalTeamId: true } } } },
         organization: { select: { externalOrgId: true } },
         team: { select: { externalTeamId: true } },
       } } } },
@@ -33,6 +33,11 @@ export const handleAnnouncementReminders = async (
   })
   if (!message) return
   const channel = message.thread.channel
+  if (!channel.projectId) return
+  // The room's team — its project's; a shared room's `Channel.teamId` is a
+  // hidden system team.
+  const roomTeamId = channelRoomTeamId(channel)
+  const scope = { organizationId: payload.organizationId, teamId: roomTeamId, userId: payload.senderUserId }
   const markOutstandingError = async (reason: string): Promise<void> => {
     await prisma.announcementDelivery.updateMany({
       where: { messageId: message.id, acknowledgedAt: null, reminderMessageId: null,
@@ -40,11 +45,24 @@ export const handleAnnouncementReminders = async (
       data: { reminderError: reason },
     })
   }
+  const sourceUnavailable = async (error: unknown): Promise<never> => {
+    await markOutstandingError('Administrator membership could not be verified')
+    throw error
+  }
+  const sourceAuthority = await prepareSavedActorAuthority(prisma, { ...scope, origin: payload.sourceActorContext },
+    deps.humanAuthorityAdmission).catch(sourceUnavailable)
+  const bound = Boolean(channel.organization.externalOrgId)
+  const audience = bound && sourceAuthority.actorContext
+    ? await prepareTeamMembershipSnapshot(prisma, sourceAuthority.actorContext,
+      deps.humanAuthorityAdmission?.assuranceResolver).catch(sourceUnavailable) : null
+  const recipients = audience
+    ? await consumeTeamMembershipSnapshot(prisma, audience, scope).catch(sourceUnavailable) : []
+  const recipientIds = new Set(recipients.map(member => member.userId))
   const senderCanRemind = async (): Promise<boolean> => {
     if (!(await prisma.channelMember.count({ where: {
       channelId: channel.id, userId: payload.senderUserId,
     } }))) return false
-    const senderDecision = await liveEntitlement(prisma, payload.organizationId, payload.senderUserId)
+    const senderDecision = await sourceAuthority.consume(prisma, payload.sourceActorContext)
     if (senderDecision.status === 'unavailable') {
       await markOutstandingError('Administrator membership could not be verified')
       throw new Error('UOA unavailable for reminder sender')
@@ -55,7 +73,7 @@ export const handleAnnouncementReminders = async (
         channelType: channel.type, systemChannelType: channel.systemChannelType,
         isOrganizationAdmin: isAdminRole(senderDecision.entitlements.organizationRole),
         externalOrgId: channel.organization.externalOrgId,
-        externalTeamId: channel.team.externalTeamId,
+        externalTeamId: channel.project?.team?.externalTeamId ?? channel.team.externalTeamId,
         uoaTeamRoles: senderDecision.entitlements.teamRoles,
       })
     }
@@ -112,28 +130,12 @@ export const handleAnnouncementReminders = async (
     const recipientUserId = receipt.recipientUserId
       ?? (receipt.recipientUoaSub ? userBySubject.get(receipt.recipientUoaSub) : undefined)
     if (!recipientUserId || recipientUserId === payload.senderUserId) continue
-    const decision = await liveEntitlement(prisma, payload.organizationId, recipientUserId)
-    if (decision.status === 'unavailable') {
-      await prisma.announcementDelivery.updateMany({
-        where: { id: receipt.id, acknowledgedAt: null, reminderMessageId: null },
-        data: { reminderError: 'Recipient membership could not be verified' },
-      })
-      throw new Error('UOA unavailable for reminder recipient')
-    }
-    if (decision.status !== 'allowed') {
-      await prisma.announcementDelivery.updateMany({
-        where: { id: receipt.id, acknowledgedAt: null, reminderMessageId: null },
-        data: { reminderError: 'Recipient is no longer in scope' },
-      })
-      continue
-    }
-    const eligible = channel.project.channelRoot
-      ? true
-      : decision.entitlements.kind === 'uoa'
-        ? decision.entitlements.teamIds.includes(channel.teamId)
-        : (await prisma.teamMember.count({
-          where: { teamId: channel.teamId, userId: recipientUserId },
-        })) > 0
+    const decision = bound ? null : await resolveLiveEntitlementDecision(prisma, {
+      organizationId: payload.organizationId, userId: recipientUserId,
+    })
+    if (decision?.status === 'unavailable') throw new Error('UOA unavailable for reminder recipient')
+    const eligible = bound ? recipientIds.has(recipientUserId) : decision?.status === 'allowed'
+      && (await prisma.teamMember.count({ where: { teamId: roomTeamId, userId: recipientUserId } })) > 0
     if (!eligible) {
       await prisma.announcementDelivery.updateMany({
         where: { id: receipt.id, acknowledgedAt: null, reminderMessageId: null },
@@ -144,6 +146,14 @@ export const handleAnnouncementReminders = async (
 
     try {
       const sent = await prisma.$transaction(async (tx) => {
+        if ((await sourceAuthority.consume(tx, payload.sourceActorContext)).status !== 'allowed') {
+          throw new Error('Reminder sender authority is unavailable')
+        }
+        if (audience && !(await consumeTeamMembershipSnapshot(tx, audience, scope))
+          .some(member => member.userId === recipientUserId)) throw new Error('Reminder recipient is no longer in scope')
+        if (!await tx.channelMember.count({ where: { channelId: channel.id, userId: payload.senderUserId } })) {
+          throw new Error('Reminder sender is no longer in the channel')
+        }
         await tx.$queryRaw(Prisma.sql`
           SELECT id FROM announcement_deliveries WHERE id = ${receipt.id}::uuid FOR UPDATE
         `)
@@ -158,12 +168,14 @@ export const handleAnnouncementReminders = async (
         })
         if (!current || current.acknowledgedAt || current.reminderMessageId
           || !current.reminderClaimedAt) return null
-        const dmKey = [payload.organizationId, channel.teamId,
-          ...[payload.senderUserId, recipientUserId].sort()].join(':')
+        const dmKey = personDmKey({
+          organizationId: payload.organizationId, teamId: roomTeamId,
+          userIds: [payload.senderUserId, recipientUserId],
+        })
         const dm = await tx.channel.upsert({
           where: { dmKey },
           create: { dmKey, label: 'Direct Message', type: 'dm', visibility: 'private',
-            organizationId: payload.organizationId, teamId: channel.teamId,
+            organizationId: payload.organizationId, teamId: roomTeamId,
             projectId: channel.projectId,
             members: { create: [payload.senderUserId, recipientUserId].map((userId) => ({ userId })) },
           },

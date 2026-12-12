@@ -1,19 +1,27 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback } from 'react'
+import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import {
   CommsAssigneeListResponseSchema,
   CommsConversationDetailSchema,
+  EmailDraftPreviewSchema,
   CommsConversationListResponseSchema,
   CommsMessageListResponseSchema,
   CommsEndpointListResponseSchema,
+  SmsConversationStartResultSchema,
+  CommsConversationStartResultSchema,
   type CommsConversationDetail,
   type CommsConversationListResponse,
   type CommsMessageListResponse,
   type CommsConversationState,
   type CommsConversationSummary,
+  type CommsReplyTranslationSource,
+  type CommsTypingInput,
 } from '@nessie/schemas'
 import { z } from 'zod'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { customerCommsKeys } from './keys'
+import { withConversationUnread } from './unread'
 
 const RevisionSchema = z.object({ revision: z.number().int().positive() })
 
@@ -28,11 +36,16 @@ export type CommsReplyInput = {
   inReplyToMessageId: string
   idempotencyKey: string
   body: string
+  /** Finished uploads sent with the words; email and Facebook only. */
+  attachmentIds?: string[]
+  /** Operator-language source retained beside a translated client-facing body. */
+  translationSource?: CommsReplyTranslationSource
 }
 
-export const useCommsEndpoints = () => {
+export const useCommsEndpoints = (enabled = true) => {
   const api = useApiClient()
   return useQuery({
+    enabled,
     queryKey: customerCommsKeys.endpoints(),
     queryFn: async () => CommsEndpointListResponseSchema.parse(await api.get('/api/v1/comms/endpoints')),
     refetchInterval: (query) => query.state.data?.endpoints.some((endpoint) =>
@@ -71,13 +84,25 @@ export const useCommsConversations = (filters: Record<string, string>) => {
 
 export const useCommsConversation = (id: string | undefined) => {
   const api = useApiClient()
+  const client = useQueryClient()
   return useQuery({
     enabled: Boolean(id),
     queryKey: customerCommsKeys.conversation(id ?? ''),
     refetchInterval: 10_000,
-    queryFn: async () => CommsConversationDetailSchema.parse(await api.get(
-      `/api/v1/comms/conversations/${encodeURIComponent(id ?? '')}`,
-    )),
+    queryFn: async () => {
+      // Reading the conversation is opening it: the server moves this
+      // person's read marker, and every cached list row takes the count it
+      // answers with (inbox.md §2).
+      const detail = CommsConversationDetailSchema.parse(await api.get(
+        `/api/v1/comms/conversations/${encodeURIComponent(id ?? '')}`,
+      ))
+      void client.invalidateQueries({ queryKey: customerCommsKeys.accountAttention })
+      client.setQueriesData<InfiniteData<CommsConversationListResponse>>(
+        { queryKey: customerCommsKeys.conversationLists },
+        (data) => withConversationUnread(data, detail.conversation.id, detail.conversation.unreadCount),
+      )
+      return detail
+    },
   })
 }
 
@@ -102,6 +127,17 @@ export const useCommsAssignees = (id: string | undefined, enabled: boolean) => {
     queryFn: async () => CommsAssigneeListResponseSchema.parse(await api.get(
       `/api/v1/comms/assignees?conversationId=${encodeURIComponent(id ?? '')}`,
     )),
+  })
+}
+
+export const useRetryCommsFiles = () => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (messageId: string) => api.post<{ retried: number }>(
+      `/api/v1/comms/messages/${encodeURIComponent(messageId)}/attachments/retry`, {},
+    ),
+    onSuccess: () => client.invalidateQueries({ queryKey: customerCommsKeys.all }),
   })
 }
 
@@ -138,6 +174,8 @@ export const useCommsMutation = (id: string) => {
       mutationFn: (body: string) => api.post(`${base}/notes`, { body }),
       onSuccess: refresh,
     }),
+    /** Asks again for a customer's files whose download was given up on. */
+    retryFiles: useRetryCommsFiles(),
     claim: useMutation({
       mutationFn: (expectedRevision: number) => api.post(`${base}/claim`, { expectedRevision }),
       onSuccess: refresh,
@@ -156,4 +194,53 @@ export const useCommsMutation = (id: string) => {
       onError: refresh,
     }),
   }
+}
+
+/**
+ * The typing bubble a Facebook or Instagram customer sees. A signal is
+ * advisory: one that fails leaves nothing to put right and nobody to tell —
+ * Meta drops the bubble by itself — so it is neither retried nor shown.
+ */
+export const useCommsTypingSignal = (conversationId: string) => {
+  const api = useApiClient()
+  return useCallback((input: CommsTypingInput) => {
+    void api.post(`/api/v1/comms/conversations/${encodeURIComponent(conversationId)}/typing`, input)
+      .catch(() => undefined)
+  }, [api, conversationId])
+}
+
+/** Text a customer first from an SMS channel; the result names the conversation it opened or already had. */
+export const useStartSmsConversation = () => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: { endpointId: string; to: string; body: string; idempotencyKey: string }) =>
+      SmsConversationStartResultSchema.parse(await api.post('/api/v1/comms/sms/conversations', input)),
+    // The dialog says what was refused, in place; a toast would say it twice, and vaguer.
+    onError: () => undefined,
+    onSettled: async () => { await client.invalidateQueries({ queryKey: customerCommsKeys.all }) },
+  })
+}
+
+export const useStartEmailConversation = () => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: { endpointId: string; to: string; subject: string; body: string;
+      attachmentIds: string[]; idempotencyKey: string }) =>
+      CommsConversationStartResultSchema.parse(await api.post('/api/v1/comms/email/conversations', input)),
+    onError: () => undefined,
+    onSettled: async () => { await client.invalidateQueries({ queryKey: customerCommsKeys.all }) },
+  })
+}
+
+/** The exact pinned Inbox draft, without a channel-membership or cached-body fallback. */
+export const useCommsDraftApproval = (conversationId: string) => {
+  const api = useApiClient()
+  return useQuery({
+    queryKey: customerCommsKeys.draftApproval(conversationId),
+    queryFn: async () => EmailDraftPreviewSchema.parse(
+      await api.get(`/api/v1/comms/conversations/${conversationId}/draft-approval`)),
+    placeholderData: undefined, gcTime: 0, staleTime: 0, retry: false,
+  })
 }

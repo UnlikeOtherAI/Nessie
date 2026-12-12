@@ -1,0 +1,107 @@
+{
+  "revision": "13a700451c",
+  "before": true,
+  "evidence": [
+    {
+      "width": 1280,
+      "name": "person",
+      "url": "http://127.0.0.1:5755/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 1280,
+      "name": "person-details",
+      "url": "http://127.0.0.1:5755/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 1280,
+      "name": "relationships",
+      "url": "http://127.0.0.1:5755/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1?section=relationships&relationship=employment%3Afrom"
+    },
+    {
+      "width": 390,
+      "name": "person",
+      "url": "http://127.0.0.1:5755/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 390,
+      "name": "person-details",
+      "url": "http://127.0.0.1:5755/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 390,
+      "name": "relationships",
+      "url": "http://127.0.0.1:5755/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1?section=relationships&relationship=employment%3Afrom"
+    },
+    {
+      "width": 1280,
+      "name": "admin-clients",
+      "url": "http://127.0.0.1:5755/comms/accounts"
+    },
+    {
+      "width": 1280,
+      "name": "fields",
+      "url": "http://127.0.0.1:5755/comms/fields/contacts?team=88888888-8888-4888-8888-888888888888&object=obj-person"
+    },
+    {
+      "width": 1280,
+      "name": "dashboard",
+      "url": "http://127.0.0.1:5755/comms/dashboard"
+    },
+    {
+      "width": 1280,
+      "name": "profile-setup",
+      "url": "http://127.0.0.1:5755/comms/profile-model/deepcrm/88888888-8888-4888-8888-888888888888"
+    },
+    {
+      "width": 1280,
+      "name": "storage-settings",
+      "url": "http://127.0.0.1:5755/comms/crm-settings"
+    },
+    {
+      "width": 1280,
+      "name": "connection-app",
+      "url": "http://127.0.0.1:5755/e2e/deepcrm-tools/index.html?scenario=app&viewer=owner&state=not_selected&teams=0"
+    },
+    {
+      "width": 1280,
+      "name": "connection-access",
+      "url": "http://127.0.0.1:5755/e2e/deepcrm-tools/index.html?scenario=access&viewer=owner&state=not_selected&teams=0"
+    },
+    {
+      "width": 390,
+      "name": "admin-clients",
+      "url": "http://127.0.0.1:5755/comms/accounts"
+    },
+    {
+      "width": 390,
+      "name": "fields",
+      "url": "http://127.0.0.1:5755/comms/fields/contacts?team=88888888-8888-4888-8888-888888888888&object=obj-person"
+    },
+    {
+      "width": 390,
+      "name": "dashboard",
+      "url": "http://127.0.0.1:5755/comms/dashboard"
+    },
+    {
+      "width": 390,
+      "name": "profile-setup",
+      "url": "http://127.0.0.1:5755/comms/profile-model/deepcrm/88888888-8888-4888-8888-888888888888"
+    },
+    {
+      "width": 390,
+      "name": "storage-settings",
+      "url": "http://127.0.0.1:5755/comms/crm-settings"
+    },
+    {
+      "width": 390,
+      "name": "connection-app",
+      "url": "http://127.0.0.1:5755/e2e/deepcrm-tools/index.html?scenario=app&viewer=owner&state=not_selected&teams=0"
+    },
+    {
+      "width": 390,
+      "name": "connection-access",
+      "url": "http://127.0.0.1:5755/e2e/deepcrm-tools/index.html?scenario=access&viewer=owner&state=not_selected&teams=0"
+    }
+  ],
+  "revisionEvidence": "Verified owning Maxis worktree HEAD before browser run"
+}

@@ -1,0 +1,32 @@
+{
+  "intro": "Kupac plati dio fakture, a vi zatim izdate knjižno odobrenje. Prije nego pošaljete podsjetnik, koliko još treba platiti? Otvorite fakturu u Finansijama da vidite uplatu, odobrenje i preostali iznos.",
+  "rollout": "Finansije su u ograničenoj ponudi. Ako imate pristup, odaberite svoj tim i otvorite Finansije. Vaša prava određuju koje zapise tog tima možete vidjeti i mijenjati.",
+  "example": {
+    "title": "Isprobajte primjer fakture",
+    "invoice": "Iznos fakture",
+    "entries": "Uključi u saldo",
+    "payment": "Primljena uplata",
+    "credit": "Knjižno odobrenje",
+    "balance": "Još se duguje"
+  },
+  "receipts": {
+    "title": "Pronađite račun za trošak",
+    "text": "Kolega je već evidentirao kartu za voz. Povežite račun s tim troškom i originalna datoteka ostaje uz unos. Ako ponovo učitate original koji ste sami sačuvali, možete otvoriti račun dok god mu imate pristup. Za račun dobavljača plaćen u ratama otvorite račun da vidite svaku uplatu i iznos koji još treba platiti."
+  },
+  "bank": {
+    "title": "Zatvorite knjige prema bankovnom izvodu",
+    "text": "Uvezite CSV datoteku banke i uskladite njene stavke s transakcijama na vašem gotovinskom računu. Kada se salda slažu i sve stavke su obračunate, možete zatvoriti izvod. Ako kasnije stigne ispravka, ponovo ga otvorite uz razlog. Ranije zatvaranje ostaje u historiji."
+  },
+  "accounting": {
+    "title": "Računovodstveni izvještaji",
+    "text": "Otvorite <strong>Finansije → Izvještaji → Računovodstveni izvještaji</strong> i izaberite period. Bruto bilans, bilans uspjeha i bilans stanja obuhvataju samo proknjižene stavke. Odaberite <strong>Zadrži ovu verziju u vezi</strong> ili preuzmite verziju kao CSV ili JSON."
+  },
+  "schedules": {
+    "title": "Odlučite kada ćete evidentirati stanarinu za sljedeći mjesec",
+    "text": "Raspored stanarinu prikazuje na pregled na dan dospijeća. Neko iz tima provjerava unos i potvrđuje ga prije nego se stanje računa promijeni. Kada je period spreman, sačuvajte datirani izvještaj za svog računovođu. Brojevi ostaju isti kada ga ponovo preuzmete."
+  },
+  "start": {
+    "text": "Sa bilo koje stranice Finansija možete pitati Nessie Assistant kako da obavite zadatak. <guide>Vodič za finansije tima</guide> prolazi kroz račune, konta, usklađivanje i rasporede.",
+    "cta": "Pitajte o pristupu Finansijama"
+  }
+}

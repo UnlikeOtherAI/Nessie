@@ -1,0 +1,164 @@
+{
+  "intro": "Una tabella è un elenco con una colonna per ogni dato: clienti, locali, scorte, candidati. Tu e i tuoi agenti potete filtrarla, contarla e tenerla aggiornata, per quanto cresca. Le tabelle di ogni team sono conservate nel database di quel team, separato da quello di tutti gli altri.",
+  "sections": {
+    "find": {
+      "title": "Dove trovarla",
+      "items": [
+        "Apri <strong>Docs</strong> e scegli <strong>Tabelle</strong> nella prima colonna. Le tabelle di un progetto si trovano nel progetto: apri i suoi <strong>Docs</strong> e scegli <strong>Tabelle</strong> in alto.",
+        "In Docs, uno spreadsheet, un file CSV o Excel aperto ha <strong>Creane una tabella</strong> tra le sue azioni. Apre l’importazione con quel file già scelto.",
+        "Quando un agente crea o modifica una tabella in una conversazione, pubblica una scheda con <strong>Apri la tabella</strong>."
+      ]
+    },
+    "choose": {
+      "title": "Una tabella o uno spreadsheet",
+      "text": [
+        "Usa una tabella per un elenco che filtri, conti o aggiorni riga per riga, e per tutto ciò che un agente tiene aggiornato tra un’esecuzione e l’altra. Usa uno <spreadsheets>spreadsheet</spreadsheets> per formule, formattazione e impaginazione libera. Uno spreadsheet può diventare una tabella, e una tabella può essere esportata in Excel."
+      ]
+    },
+    "create": {
+      "title": "Crea una tabella",
+      "steps": [
+        "In <strong>Docs</strong>, scegli <strong>Nuovo</strong> → <strong>Tabella</strong>, oppure apri <strong>Tabelle</strong> e premi <strong>Nuova tabella</strong>. Quando non ce ne sono ancora, il pulsante è <strong>Inizia una tabella vuota</strong>, oppure <strong>Crea la prima tabella</strong> in un progetto.",
+        "Scrivi un <strong>Nome</strong> e, sotto <strong>Che cos’è una riga?</strong>, di’ cosa rappresenta ogni riga, per esempio “Un locale a cui potremmo vendere”. Gli agenti lo leggono per primo.",
+        "Sotto <strong>Chi può vederla e modificarla</strong>, lascia <strong>Tutto il team</strong> oppure scegli <strong>Un solo progetto</strong>. Una tabella creata nei Docs di un progetto appartiene a quel progetto, a meno che tu non la cambi qui.",
+        "Premi <strong>Crea tabella</strong>. La tabella si apre con tre colonne che puoi rinominare o rimuovere: Nome, Note e Fatto."
+      ],
+      "after": [
+        "La prima tabella del tuo team richiede qualche secondo in più mentre Nessie mostra <strong>Stiamo preparando le Tabelle per il tuo team…</strong>. Non serve premere nulla."
+      ]
+    },
+    "import": {
+      "title": "Importa uno spreadsheet o un CSV",
+      "steps": [
+        "Apri <strong>Tabelle</strong> in Docs e premi <strong>Importa</strong>, oppure usa <strong>Creane una tabella</strong> su un file in Docs.",
+        "Sotto <strong>Dov’è l’elenco?</strong>, scegli <strong>Carica un file</strong> per un CSV o un Excel, oppure <strong>Scegli da Documenti</strong>. Per un Excel con più fogli, sceglierne uno sotto <strong>Quale foglio?</strong>.",
+        "Sotto <strong>Controlla le colonne</strong>, guarda ogni colonna: se includerla, il suo nome e il suo tipo, con tre valori di esempio. Nessie propone un tipo in base ai valori e ne spiega il motivo, per esempio “Tutti i valori sono date, quindi si può ordinare per data.” Correggi ciò che non va. <strong>Includi tutte</strong>, <strong>Non includere nessuna</strong> e <strong>Trova una colonna</strong> aiutano con i file larghi. Se il file non ha una riga di intestazione, disattiva <strong>La prima riga contiene le intestazioni</strong>. La prima riga viene allora importata come riga e le colonne si chiamano Colonna 1, Colonna 2 e così via finché non le rinomini.",
+        "Dai il <strong>Nome della tabella</strong>, scegli chi può vederla e modificarla, e premi il pulsante <strong>Import</strong> che mostra il numero di righe. Controlla il pubblico della tabella prima di importare da un documento riservato.",
+        "Puoi lasciare la pagina durante l’importazione. Se perdi l’accesso al team, l’importazione si interrompe. Le righe già importate restano nella tabella."
+      ],
+      "after": [
+        "Quando l'importazione finisce, verifica quante righe sono state importate o saltate, poi scegli <strong>Apri tabella</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Correggi e riprova le righe saltate",
+      "steps": [
+        "Nel risultato dell'importazione, scegli <strong>Vedi perché</strong> per verificare quali valori non hanno adattato le loro colonne. <strong>Scarica le righe saltate</strong> ti dà gli errori segnalati come CSV.",
+        "Correggi i record salati nella tua fonte. Salva un file contenente solo quei record e le intestazioni delle colonne. Le righe già importate restano nella tabella.",
+        "Apri la tabella e scegli <strong>Altro</strong> → <strong>Importa righe</strong>. Controlla quale colonna della tabella ogni colonna della fonte va in. Scegli <strong>Non importare</strong> per lasciare una colonna fuori o <strong>Nuova colonna</strong> per aggiungerne una."
+      ],
+      "after": [
+        "Se il risultato mostra solo le prime righe saltate, usa il file originale per verificare ulteriori errori prima di riprovare."
+      ]
+    },
+    "edit": {
+      "title": "Modifica righe e colonne",
+      "items": [
+        "<strong>Celle.</strong> Clicca su una cella per selezionarla. Scrivi, premi Invio o fai doppio clic per modificarla. Invio salva e scende, Tab salva e va a destra, Esc la lascia com’era. Copia e incolla funzionano per una cella e per un blocco di celle.",
+        "<strong>Righe.</strong> <strong>Aggiungi riga</strong> aggiunge una riga e porta il cursore nella sua prima cella. Seleziona le righe nel margine a sinistra per eliminarle o esportarle insieme.",
+        "<strong>Colonne.</strong> Il <strong>+</strong> alla fine dell’intestazione aggiunge una colonna. Il menu di ogni colonna ordina, filtra, nasconde, inserisce una colonna accanto, la modifica o la rimuove. Trascina un’intestazione per spostare una colonna, o il suo bordo per allargarla.",
+        "<strong>Tipi.</strong> Una colonna è Testo, Testo lungo, Numero, Numero intero, Sì/No, Data, Data e ora, Scelta, Email, Link o Telefono. <strong>Non può essere vuota</strong> e <strong>Nessun duplicato</strong> sono due interruttori nelle impostazioni della colonna.",
+        "<strong>Un valore che non entra</strong> lascia la cella aperta con il motivo sotto, per esempio “Non è un numero.”",
+        "<strong>Cambiare il tipo di una colonna</strong> ti dice prima se ogni valore si converte, o quanti verrebbero svuotati; con <strong>Mostra queste righe</strong> puoi vederli.",
+        "<strong>Qualcun altro ha cambiato prima la riga.</strong> La cella mostra il valore più recente e un messaggio dice chi l’ha cambiato. <strong>Usa la mia</strong> rimette il tuo valore."
+      ]
+    },
+    "filter": {
+      "title": "Filtra, ordina e riepiloga",
+      "text": [
+        "La barra sopra la griglia ha quattro pulsanti. Ciò che imposti è ciò che mostra la griglia, e ciò che conserva una vista salvata."
+      ],
+      "items": [
+        "<strong>Filtra</strong> tiene le righe che corrispondono a tutte o a una delle tue condizioni, come “Città è York” o “Email è compilata”. Una condizione può anche controllare un’altra tabella: <strong>è in una colonna di un’altra tabella</strong> o <strong>non è in una colonna di un’altra tabella</strong>, per esempio per escludere account elencati altrove. Le condizioni di testo ignorano le maiuscole a meno che tu non spunti <strong>Distingui le maiuscole</strong>.",
+        "<strong>Ordina</strong> ordina le righe per un massimo di tre colonne.",
+        "<strong>Colonne</strong> mostra e nasconde le colonne.",
+        "<strong>Riepiloga</strong> raggruppa le righe per una a tre colonne e mostra, per ogni gruppo, il <strong>Numero di righe</strong> e, se vuoi, totali, medie, il valore più basso o più alto, o quanti valori diversi ha una colonna. Clicca su un gruppo per vederne le righe.",
+        "<strong>Cerca in questa tabella</strong> trova le righe in cui una colonna di testo contiene ciò che scrivi.",
+        "La riga sotto la griglia può mostrare un totale per ogni colonna: <strong>Aggiungi un totale</strong>, poi scegli Compilate, Vuoto, Valori diversi, Totale, Media, Minimo o Massimo. Conta le righe che mostrano il filtro e la ricerca."
+      ]
+    },
+    "ask": {
+      "title": "Fai una domanda con parole tue",
+      "steps": [
+        "Apri una tabella e premi <strong>Fai una domanda</strong>.",
+        "Scrivi cosa vuoi sapere, in qualsiasi lingua, per esempio “Quanti ristoranti a York hanno un’email?”, e premi <strong>Chiedi</strong>.",
+        "Leggi la frase che torna, come “Questo conterà le righe in cui Categoria è Ristorazione, Città è York ed Email è compilata.” Non è stato eseguito ancora nulla.",
+        "Premi <strong>Esegui</strong>. Un conteggio o un totale viene mostrato nel pannello; il resto compare nella griglia."
+      ],
+      "after": [
+        "Se la frase non è quella che intendevi, premi <strong>Modifica</strong> e regola le condizioni cliccando. <strong>Componi a mano</strong> apre lo stesso costruttore senza chiedere nulla. Una domanda legge soltanto la tabella, quindi non cambia mai una riga.",
+        "Nessie usa il modello di IA del tuo team per trasformare la domanda in una query. Al modello invia le colonne di questa tabella e delle tue altre tabelle, mai le righe."
+      ]
+    },
+    "views": {
+      "title": "Salva una vista",
+      "text": [
+        "Quando un filtro, un ordinamento o un riepilogo è attivo, nella barra compare <strong>Salva come vista</strong>. Dai alla vista un nome, per esempio “Da ricercare”. Compare come scheda sopra la griglia, accanto a <strong>Tutte le righe</strong>, per chiunque possa vedere la tabella. Il menu di una vista la rinomina, la aggiorna con ciò che è visualizzato, o la elimina. Eliminare una vista non elimina mai righe."
+      ]
+    },
+    "export": {
+      "title": "Esporta",
+      "steps": [
+        "Apri il menu <strong>Altro</strong> della tabella e scegli <strong>Esporta</strong>, oppure premi <strong>Esporta queste righe</strong> dopo una domanda.",
+        "Scegli le righe visualizzate o l’intera tabella, e Excel o CSV.",
+        "Premi <strong>Esporta</strong>. Il file viene scaricato; se è grande, prima compare <strong>Preparazione del file…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Chi può vedere una tabella",
+      "items": [
+        "Una tabella appartiene a tutto il team, a meno che tu non la limiti a un progetto. In quel caso la vede chi può vedere quel progetto: tutto il team per un progetto pubblico, i membri del progetto e i proprietari e gli amministratori dell’organizzazione per uno protetto.",
+        "Chiunque possa vedere una tabella può anche modificarne righe e colonne. Cronologia e annulla sono la rete di sicurezza.",
+        "Per cambiare chi può vedere una tabella, apri il suo menu <strong>Altro</strong>, scegli <strong>Impostazioni della tabella</strong> e cambia <strong>Chi può vederla e modificarla</strong>. Aprire a tutto il team la tabella di un progetto viene proposto solo a chi può modificare quel progetto, e solo una persona può farlo, mai un agente.",
+        "Una tabella che qualcuno non può vedere non compare nel suo elenco. I team non vedono mai le tabelle degli altri team."
+      ]
+    },
+    "agents": {
+      "title": "Tabelle e agenti",
+      "text": [
+        "Chiedi a un agente in qualsiasi conversazione, per esempio “Controlla la tabella Locali e trova quelli senza email.” Un agente può elencare e descrivere le tabelle, filtrarle, contarle e riepilogarle, crearne di nuove, aggiungere e modificare colonne, e aggiungere, modificare ed eliminare righe. Può tenere le sue note di lavoro nella tabella, per esempio cosa ha controllato e quando, così la prossima esecuzione riprende da dove si era fermata questa.",
+        "Un agente deve avere <strong>Tabelle</strong> attivato tra i suoi strumenti: <strong>Agenti</strong> → l’agente → <strong>Avanzate</strong> → <strong>Accesso</strong>. Vedi <agents>agenti</agents>. Quando un agente lavora su una tabella che hai aperto, una riga sopra la griglia lo segnala, con <strong>Vedi cosa è cambiato</strong>.",
+        "Quando chiedi qualcosa a un agente, può usare ciò che puoi leggere tu stesso. Può mettere righe di un documento di un progetto protetto, o di una conversazione privata a cui partecipi, in una tabella che vedi, come potresti aggiungerle tu.",
+        "In una pianificazione o in un’altra esecuzione automatica nessuno lo chiede, quindi l’agente mette in una tabella solo ciò che possono leggere tutti quelli che vedono la tabella.",
+        "I programmi di IA che colleghi a Nessie, come ChatGPT o Claude, ricevono gli stessi strumenti per le tabelle tramite <mcp>il server MCP di Nessie</mcp>, con il tuo accesso."
+      ]
+    },
+    "undo": {
+      "title": "Annulla e cronologia",
+      "items": [
+        "Le righe eliminate, le colonne rimosse e le tabelle cancellate vengono conservate per 30 giorni e possono essere ripristinate, che a eliminarle sia stata una persona o un agente.",
+        "<strong>Cronologia</strong>, nel menu <strong>Altro</strong> della tabella, elenca ogni modifica, la più recente per prima: chi ha cambiato cosa e quando. Una voce di righe eliminate o di colonna rimossa ha <strong>Ripristina</strong>. Per vedere le modifiche precedenti, usa il pulsante in fondo alla cronologia.",
+        "<strong>Eliminate di recente</strong>, sotto l’elenco delle Tabelle quando contiene qualcosa, elenca le tabelle eliminate con <strong>Ripristina</strong>. I proprietari e gli amministratori dell’organizzazione possono anche scegliere <strong>Elimina tutto definitivamente</strong>, che non si può annullare."
+      ]
+    },
+    "good": {
+      "title": "Da sapere",
+      "items": [
+        "Una tabella contiene fino a 250.000 righe e 300 colonne, e un team fino a 200 tabelle. La persona che gestisce il tuo Nessie può modificare questi limiti.",
+        "Non ci sono formule né collegamenti tra righe di tabelle diverse. L’unica ricerca tra tabelle è il filtro <strong>è in una colonna di un’altra tabella</strong>.",
+        "“Questa settimana”, “il mese scorso” e “negli ultimi 30 giorni” si calcolano in UTC.",
+        "Uno spreadsheet importato da Docs viene letto nell’ultima versione salvata.",
+        "Su telefono una tabella funziona come elenco: cerca, apri una riga per modificarne i campi, o scegli <strong>Mostra come tabella</strong> per la griglia intera.",
+        "Se chi gestisce il tuo Nessie disattiva le Tabelle, scompare la sezione Tabelle e con essa gli strumenti per le tabelle degli agenti e dei programmi di IA collegati."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "La finestra Nuova tabella: un nome, che cos'è una riga e chi può vedere e modificare la tabella.",
+      "caption": "Nuova tabella: un nome, che cos'è una riga e chi può usarla."
+    },
+    "import": {
+      "alt": "Controlla le colonne: ogni colonna del file con il suo interruttore, il nome, il tipo suggerito e tre suoi valori.",
+      "caption": "Controlla le colonne prima di importare."
+    },
+    "filter": {
+      "alt": "Il riquadro Filtra sopra una tabella di locali, che tiene quelli non ancora studiati.",
+      "caption": "Un filtro restringe le righe mentre lo costruisci."
+    },
+    "history": {
+      "alt": "La Cronologia accanto a una tabella: chi ha cambiato cosa e quando, con Ripristina e Mostra queste righe.",
+      "caption": "Cronologia: ogni modifica, la più recente in cima."
+    }
+  }
+}

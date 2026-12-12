@@ -13,6 +13,7 @@ import {
   orgPath,
   requireSettings,
   rosterRequest,
+  toRosterError,
   type UoaRosterDeps,
 } from './uoa-org-request.js'
 import {
@@ -67,20 +68,20 @@ export type UoaMemberTeamAccess = {
  * operation. The exact team, where one is selected, is authorized by UOA's
  * target route — the subject assertion binds the caller only to this org.
  */
-export const withUoaOrgRosterSubjectAssertion = (
+export const withUoaOrgRosterSubjectAssertion = async (
   orgId: string,
   identity: UoaSessionIdentity | undefined,
   deps: UoaRosterDeps = {},
-): UoaRosterDeps => {
+): Promise<UoaRosterDeps> => {
   const assertionIdentity = requireOrgSessionIdentity(orgId, identity)
-  const settings = delegatedSettings()
+  const settings = delegatedSettings(deps.assuranceResolver)
   return {
     ...deps,
-    subjectAssertion: createUoaSubjectAssertion(
+    subjectAssertion: await createUoaSubjectAssertion(
       settings,
       assertionIdentity,
       `${settings.authBaseUrl}/org`,
-    ),
+    ).catch(error => { throw toRosterError(error) }),
   }
 }
 
@@ -117,6 +118,7 @@ export const listOrganisationMembers = async (
       deactivateMember: permissions?.deactivateMember === true,
       reactivateMember: permissions?.reactivateMember === true,
       viewMemberEmail: permissions?.viewMemberEmail === true,
+      transferOwnership: permissions?.transferOwnership === true,
       ...(Array.isArray(permissions?.orgRoleOptions)
         ? {
             orgRoleOptions: permissions.orgRoleOptions.flatMap((role) =>
@@ -238,4 +240,15 @@ export const updateOrganisationMemberRole = async (
     { method: 'PUT', body: { role } },
     deps,
   )
+}
+
+/** Ownership is a separate provider transaction, never an ordinary role edit. */
+export const transferOrganisationOwnership = async (
+  orgId: string,
+  uoaSub: string,
+  deps: UoaRosterDeps = {},
+): Promise<void> => {
+  await rosterRequest(requireSettings(), `${orgPath({ externalOrgId: orgId })}/transfer-ownership`, {
+    method: 'POST', body: { newOwnerId: uoaSub, previousOwnerRole: 'admin' },
+  }, deps)
 }

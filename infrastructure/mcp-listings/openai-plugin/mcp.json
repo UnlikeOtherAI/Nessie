@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "nessie": {
+      "type": "streamable-http",
+      "url": "https://api.nessie.works/mcp/chatgpt",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://api.nessie.works/mcp/oauth/authorize",
+            "tokenUrl": "https://api.nessie.works/mcp/oauth/token",
+            "registrationUrl": "https://api.nessie.works/mcp/oauth/register",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
+    }
+  }
+}

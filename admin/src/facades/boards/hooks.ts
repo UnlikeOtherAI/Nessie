@@ -1,10 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type {
   RemoveBoardBody,
   BoardColumnRecord,
   BoardFilter,
   BoardRecord,
-  BoardStyle,
   BoardTasksResponse,
   ColumnCategory,
 } from '@nessie/schemas'
@@ -21,7 +21,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
  * would make the switcher wait on a second round trip to draw its own tabs.
  */
 
-export type { BoardColumnRecord, BoardFilter, BoardRecord, BoardStyle, ColumnCategory }
+export type { BoardColumnRecord, BoardFilter, BoardRecord, ColumnCategory }
 export type { BoardTaskRecord, BoardTasksResponse } from '@nessie/schemas'
 
 /** Shared with `navigation/prewarm.ts`; see `fetchThreadMessages` for why. */
@@ -75,7 +75,6 @@ export const useCreateBoard = (projectId: string) => {
     mutationFn: (input: {
       name: string
       iconEmoji?: string | null
-      style?: BoardStyle
       copyColumnsFromBoardId?: string
     }) => apiClient.post<BoardRecord>(`/api/v1/tasks/projects/${projectId}/boards`, input),
     onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
@@ -93,7 +92,6 @@ export const useUpdateBoard = (projectId: string) => {
       // `null` clears it, back to the shared board icon, so `undefined` and
       // `null` have to stay distinguishable all the way to the request body.
       iconEmoji?: string | null
-      style?: BoardStyle
       filter?: BoardFilter
       position?: number
       isDefault?: true
@@ -129,7 +127,7 @@ export const useCreateColumn = (projectId: string, boardId: string) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: { name: string; category: ColumnCategory }) =>
+    mutationFn: (input: { name: string; category: ColumnCategory; iconEmoji?: string | null }) =>
       apiClient.post<BoardColumnRecord>(
         `/api/v1/tasks/projects/${projectId}/boards/${boardId}/columns`,
         input,
@@ -143,9 +141,11 @@ export const useUpdateColumn = (projectId: string, boardId: string) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
+    scope: { id: `board-column-update:${projectId}:${boardId}` },
     mutationFn: (input: {
       id: string
       name?: string
+      iconEmoji?: string | null
       category?: ColumnCategory
       position?: number
       stateBindings?: { sourceId: string; externalStateId: string }[]
@@ -157,7 +157,15 @@ export const useUpdateColumn = (projectId: string, boardId: string) => {
       )
     },
     onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
-    onSuccess: () => invalidateBoards(queryClient, projectId),
+    onSuccess: async (updated) => {
+      queryClient.setQueryData<BoardRecord[]>(projectKeys.boards(projectId), (boards) =>
+        boards?.map((board) => board.id === boardId ? {
+          ...board, columns: board.columns.map((column) => column.id === updated.id ? updated : column),
+        } : board),
+      )
+      void queryClient.invalidateQueries({ queryKey: taskKeys.all })
+      await queryClient.invalidateQueries({ queryKey: projectKeys.boards(projectId) })
+    },
   })
 }
 

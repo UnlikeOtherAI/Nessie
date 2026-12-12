@@ -1,0 +1,167 @@
+{
+  "intro": "Wyzwalacz budzi agenta bez niczyjej prośby: w każdy dzień roboczy o dziewiątej, co piętnaście minut, gdy przyjdzie e-mail, gdy zgłoszenie przejdzie do kolumny albo gdy zapisany zostanie dokument. Agent wykonuje zadanie, publikuje wyniki tam, gdzie wybrałeś, i milczy, gdy nie ma nic nowego.",
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Zapytaj w rozmowie.</strong> Powiedz agentowi, co ma robić i kiedy — „w każdy poniedziałek o 8:00 podsumuj zgłoszenia z zeszłego tygodnia” — a sam zapisze harmonogram.",
+      "Strona agenta → <strong>Wyzwalacze</strong>: wszystko, co budzi tego agenta; jednorazowe harmonogramy, które już się wykonały, są na liście pod <strong>Zakończone</strong>. <strong>Zapytaj … o nowy harmonogram</strong> otwiera rozmowę z agentem, który może sam ustawić harmonogram; <strong>Dodaj wyzwalacz samodzielnie</strong> otwiera formularz dla dowolnego rodzaju wyzwalacza.",
+      "<strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Harmonogramy i wyzwalacze</strong> — wyzwalacze, do których masz dostęp, z filtrami według agenta, projektu, typu i statusu.",
+      "Rozmowa z twoim <strong>Osobistym asystentem</strong> → <strong>Wyzwalacze</strong>: wyzwalacze, które ustawiłeś dla swojego asystenta. Widzisz je tylko ty.",
+      "Na kanale otwórz <strong>Szczegóły</strong> → <strong>Automatyzacje</strong>, aby zobaczyć, co jest skonfigurowane dla tego kanału.",
+      "Ustawienia kolumn tablicy projektu, folder dokumentów i ustawienia e-mail skrzynki oferują wyzwalacze, które tam pasują: zmianę zgłoszenia, zmianę dokumentu i otrzymanie wiadomości."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Wyzwalacz na wspólnym agencie ustawia i zmienia właściciel organizacji lub administrator. Każdy może poprosić agenta w rozmowie, by coś dla niego zaplanował.",
+      "Agent musi już być w kanale, do którego publikuje wyzwalacz. Wyzwalacze zgłoszeń i dokumentów publikują w publicznym kanale projektu, więc każdy, kto może czytać pracę, może czytać wątek agenta o niej."
+    ]
+  },
+  "types": {
+    "title": "Co może obudzić agenta",
+    "items": [
+      "<strong>Harmonogram</strong> — jednorazowo, o ustalonej godzinie, albo cyklicznie, na przykład <strong>Dni robocze 9:00</strong>, w wybranej przez ciebie strefie czasowej.",
+      "<strong>Interwał</strong> — co określoną liczbę minut, od pierwszego uruchomienia, które wybierzesz, opcjonalnie do czasu <strong>Zatrzymaj po</strong>.",
+      "<strong>Zdarzenie</strong> — gdy w Nessie coś się wydarzy, na przykład zmieni się stan zadania, zakończy się przepływ pracy, pojawi się nowy komentarz na stronie Facebook lub koncie Instagram zespołu albo odbiorcy otworzą newsletter.",
+      "<strong>Webhook</strong> — gdy inna usługa wywoła Nessie kluczem tego wyzwalacza.",
+      "<strong>Zmiana zgłoszenia</strong> — gdy osoba przypisze zgłoszenie agentowi albo przeniesie je do kolumny rozpoczęcia pracy. Każde zgłoszenie dostaje własny wątek pracy, a agent wysyła tej osobie w ich rozmowie kartę <strong>Rozpoczęta praca</strong>.",
+      "<strong>Zmiana dokumentu</strong> — po zapisaniu przez osobę dokumentu projektu, który agent obserwuje. Agent sprawdza zmianę w wątku.",
+      "<strong>Otrzymanie e-maila</strong> — gdy wiadomość przychodzi do skrzynki: <strong>Sprawdź e-mail</strong>, <strong>Przygotuj odpowiedź</strong> lub <strong>Odpowiedz automatycznie</strong>.",
+      "<strong>Ręczny</strong> — tylko wtedy, gdy ktoś naciśnie <strong>Uruchom teraz</strong>."
+    ]
+  },
+  "ticketTriggerStatus": {
+    "title": "Stan wyzwalacza zgłoszenia",
+    "text": "Czerwony znak × przy wyzwalaczu przypisanego zgłoszenia oznacza, że reguła jest nieaktywna. Widoczny obok stan podaje przyczynę."
+  },
+  "inboxReaders": {
+    "title": "Czytelnicy skrzynki odbiorczej",
+    "items": [
+      "Otwórz połączone konto pocztowe. W sekcji <strong>Działania dla folderów</strong> wybierz co najmniej jednego agenta w polu <strong>Czytelnicy skrzynki odbiorczej</strong>.",
+      "Jeśli skrzynka odbiorcza dziedziczy działanie, każdy wybrany agent czyta nowe wiadomości, do których ma dostęp. Działanie ustawione osobno dla skrzynki odbiorczej ma pierwszeństwo. Wyczyść listę, aby przywrócić domyślne działanie skrzynki pocztowej.",
+      "Właściciel prywatnej skrzynki wybiera jej czytelników. Administratorzy zespołu wybierają czytelników wspólnej skrzynki.",
+      "Automatyczne odpowiedzi wymagają osobnego zezwolenia. Aby zmienić agenta odpowiadającego na prywatną pocztę, zatrzymaj automatyczne odpowiedzi obecnego wyzwalacza i zezwól na nie jego następcy. Przejmij rozmowę w sekcji Klienci, aby odpowiedzieć samodzielnie. Wznów odpowiedzi, aby oddać rozmowę agentowi."
+    ]
+  },
+  "schedule": {
+    "title": "Ustaw agentowi harmonogram",
+    "steps": [
+      "Otwórz stronę agenta → <strong>Wyzwalacze</strong> → <strong>Dodaj wyzwalacz samodzielnie</strong>. Aby agent ustawił go za ciebie, zobacz poniżej <strong>Planowanie z poziomu rozmowy</strong>.",
+      "Nadaj mu <strong>Nazwę wyzwalacza</strong>, na przykład „Poranna kontrola dostaw”, a w polu <strong>Typ wyzwalacza</strong> wybierz <strong>Harmonogram</strong>.",
+      "Sprawdź <strong>Agenta</strong> i wybierz <strong>Kanał</strong>, do którego publikuje.",
+      "W polu <strong>Tryb harmonogramu</strong> wybierz <strong>Jednorazowo</strong> i godzinę w polu <strong>Uruchom o</strong>, albo <strong>Cron</strong> dla harmonogramu cyklicznego.",
+      "Przy cyklicznym harmonogramie wybierz powtarzanie w polu <strong>Powtarza się</strong> — <strong>Co godzinę</strong>, <strong>Codziennie 9:00</strong>, <strong>Dni robocze 9:00</strong>, <strong>Co tydzień, pon. 9:00</strong> lub <strong>Co miesiąc, 1. dnia 9:00</strong> — i sprawdź <strong>Strefę czasową</strong>. <strong>Zaawansowane</strong> pozwala ustawić dowolny inny czas. Wiersz pod wyborami mówi, kiedy wyzwalacz się uruchomi.",
+      "Przy sprawdzaniu, które zwykle niczego nie znajduje, włącz <strong>Zwijaj ciche uruchomienia do jednej wiadomości statusu</strong>: uruchomienie bez nowości zmienia ostatnią wiadomość zamiast dodawać nową.",
+      "Naciśnij <strong>Utwórz wyzwalacz</strong>."
+    ],
+    "instructions": "Za każdym razem, gdy się obudzi, agent pracuje według własnych instrukcji. Zapisz w nich, co ma robić zaplanowane uruchomienie, albo poproś agenta w rozmowie — wtedy zadanie zapisze się razem z harmonogramem. Otwórz prywatny harmonogram tygodniowy i włącz zliczanie wydarzeń, aby publikować liczbę wydarzeń z kalendarza osobistego, które rozpoczęły się w ciągu poprzednich 168 godzin. Wyłączenie zatrzymuje kolejne publikacje. Wcześniejsze wyniki pozostają na wybranym kanale. Wybierz kanał chroniony. Jeśli Nessie całkowicie pominie tygodniowe zliczanie i nadejdzie kolejny zaplanowany termin, nie publikuje zaległego wyniku. Nessie publikuje wynik za każdy tydzień tylko raz. Gdy agent działa o stałych porach, Nessie pomija całkowicie przegapione uruchomienie, gdy nadejdzie termin kolejnego. Zadanie, które już jest w kolejce, może się wykonać, jeśli dostęp jest nadal dozwolony. Jeśli wyłączysz tygodniowe zliczanie, gdy Nessie je przygotowuje, wynik zostanie pominięty, jeśli zmiana zacznie obowiązywać przed publikacją. Publikowanie tygodniowej liczby wydarzeń w kalendarzu możesz włączyć lub wyłączyć tutaj: Strona agenta → Wyzwalacze.",
+    "figureAlt": "Tworzenie wyzwalacza: harmonogram Cron powtarzany w dni robocze o 9:00 w strefie Europe/London",
+    "figureCaption": "Harmonogram: kiedy się powtarza, w jakiej strefie czasowej i czy ciche uruchomienia pozostają ciche."
+  },
+  "visibility": {
+    "title": "Prywatny czy dla całego zespołu",
+    "items": [
+      "Wybierz widoczność, gdy pojawi się pole <strong>Dla kogo jest</strong>. Zdarzenia z katalogu i webhooki Sentry mają stałą widoczność. Nowy harmonogram zaczyna jako <strong>prywatny</strong>; webhook, zdarzenie lub ręczny wyzwalacz zaczyna jako <strong>zespołowy</strong>. Wybór możesz później zmienić w edytorze wyzwalacza.",
+      "<strong>Prywatny</strong> — wyzwalacz widzisz tylko ty i tylko ty możesz go zmieniać. Działa w twoim imieniu, więc agent może korzystać z plików i połączonych kont, do których masz dostęp.",
+      "<strong>Dla całego zespołu</strong> — działa z własnym dostępem agenta w zespole, nigdy z twoimi osobistymi plikami. Dotyczy to również uruchomienia przyciskiem <strong>Uruchom</strong>.",
+      "Właściciele i administratorzy organizacji widzą na listach dostępne dla nich wyzwalacze zespołowe oraz własne wyzwalacze prywatne. Prywatnego wyzwalacza nie widzi nikt inny, nawet właściciel organizacji ani administrator.",
+      "Wyzwalacze Osobistego asystenta są zawsze prywatne. Wyzwalacze <strong>Zmiana zgłoszenia</strong> i <strong>Zmiana dokumentu</strong> są zawsze dla całego zespołu.",
+      "Gdy ustawisz zwykły webhook jako prywatny, jego klucz API zostanie wymieniony. W przypadku niepodpisanych żądań ustaw nowy klucz w integracji wysyłającej żądania. W przypadku podpisanych żądań podaj przy zapisie inny sekret podpisu i ustaw go u nadawcy."
+    ]
+  },
+  "chat": {
+    "title": "Planowanie z poziomu rozmowy",
+    "items": [
+      "Poproś dowolnego agenta, by coś zrobił później lub cyklicznie. Odczytuje godziny w Twojej strefie czasowej ustawionej w sekcji <strong>Twoje ustawienia</strong> → <strong>Profil</strong>.",
+      "W przypadku przypomnienia lub notatki dla zespołu podaj dokładny tekst, miejsce docelowe, godzinę i strefę czasową. Na przykład poproś o opublikowanie tutaj co piątek o 15:00 czasu Europe/London wiadomości „Prześlijcie swoje aktualizacje”. Wszyscy w udostępnionym kanale zobaczą ten sam wpis o tej samej porze.",
+      "Zapytaj „co masz zaplanowane?”, aby sprawdzić zapisany tekst i następne dostarczenie. Harmonogramy są też widoczne w sekcji wyzwalaczy agenta. Aby zmienić treść dokładnej wiadomości, poproś agenta o jej anulowanie i zapisanie zastępczej wersji."
+    ]
+  },
+  "manage": {
+    "title": "Uruchamianie, wstrzymywanie i naprawa wyzwalacza",
+    "items": [
+      "<strong>Uruchom teraz</strong> startuje go od razu. Naciśnij nazwę wyzwalacza, aby otworzyć jego stronę, na której uruchomienie pojawia się w sekcji <strong>Ostatnie dostarczenia</strong>.",
+      "<strong>Wstrzymaj</strong> zatrzymuje go, aż naciśniesz <strong>Wznów</strong>. <strong>Edytuj</strong> zmienia jego ustawienia. Wstrzymanie wyzwalacza dokumentu blokuje rozpoczęcie przeglądów oczekujących w kolejce. Gdy harmonogram dobiegnie końca w wyznaczonym terminie, ostatnie zaplanowane zadanie nadal może się wykonać.",
+      "Harmonogram ustawiony na jednorazowe uruchomienie przechodzi do <strong>Zakończone</strong>, gdy minie jego czas: jedna linia z informacją, kiedy się wykonał i jak się zakończył. Naciśnij linię, aby ją otworzyć. Aby uruchomić go ponownie, naciśnij na jego stronie <strong>Edytuj</strong> i podaj nowy czas; wróci wtedy wśród aktywnych harmonogramów.",
+      "Na karcie <strong>Wyzwalacze</strong> agenta aktywne wyzwalacze są zawsze wszystkie widoczne, nad zakończonymi. Lista zakończonych jest podzielona na strony; zmieniasz je na dole. W <strong>Automatyzacjach</strong> filtr <strong>Zakończone</strong> pokazuje zakończone wyzwalacze, do których masz dostęp.",
+      "Usunięcie wyzwalacza zgłoszeń zachowuje historię pracy. <strong>Wstrzymaj</strong> pozostałe wyzwalacze, które mają historię dostarczeń. Po wznowieniu otwórz już przypisane zgłoszenie i wybierz „<strong>Uruchom teraz</strong>” obok wyzwalacza. Przypisania dokonane podczas wstrzymania nie rozpoczynają pracy automatycznie.",
+      "Gdy harmonogram zatrzyma się sam, jego strona podaje powód i to, co zrobić. <strong>Ponownie autoryzuj</strong> uruchamia go znowu, gdy usuniesz przyczynę."
+    ]
+  },
+  "history": {
+    "title": "Sprawdź, dlaczego wyzwalacz się uruchomił albo nie uruchomił",
+    "steps": [
+      "Otwórz wyzwalacz według nazwy. W przypadku harmonogramu lub interwału sprawdź <strong>Następne uruchomienie</strong>. Wyzwalacz może być <strong>Włączony</strong>, nawet gdy jego ostatnie uruchomienie się nie powiodło, dlatego sprawdź też najnowszy wynik.",
+      "W sekcji <strong>Ostatnie dostarczenia</strong> znajdź godzinę i źródło próby. <strong>Dostarczono</strong> oznacza, że uruchomienie się rozpoczęło. Sprawdź jego status oraz rozmowę docelową, aby zobaczyć wynik. <strong>Niepowodzenie</strong> dostarczenia oznacza, że uruchomienie nie mogło się rozpocząć. <strong>Pominięto</strong> może oznaczać, że nie było nic do zrobienia albo wcześniejsze uruchomienie wciąż trwało. Gdy pojawi się uzasadnienie, przeczytaj je obok wyniku.",
+      "W przypadku starszej próby użyj opcji <strong>Następna strona</strong> albo zmień ustawienie <strong>Elementów na stronę</strong>. Jeśli wyzwalacz wymaga uwagi, przed ponowną próbą wykonaj instrukcje na jego stronie.",
+      "Otwórz dziennik rozumowania w rozmowie, aby sprawdzić, który wyzwalacz rozpoczął wykonanie, jeśli masz do niego dostęp."
+    ]
+  },
+  "connectedSourceDoorways": "Jeśli masz dostęp do źródła, otwórz je na karcie Wyzwalacze agenta lub w sekcji Uruchomione przez w przebiegu.",
+  "oneTimeStarts": {
+    "title": "Jednorazowe uruchomienia",
+    "text": "Uruchomienie zadania lub zainstalowanego przepływu pracy zapisuje jednorazowe dostarczenie w sekcji Administracja → Automatyzacje. Pokwitowanie uruchomienia w tym zespole widzi tylko osoba, która je rozpoczęła. Otwórz ręczny wyzwalacz, aby je zobaczyć. Wynik oraz rozpoczęte prace znajdziesz w pierwotnym uruchomieniu. Zwykła wiadomość na czacie nie wymaga wyzwalacza."
+  },
+  "subscriptions": {
+    "title": "Otrzymuj aktualizacje agenta e-mailem",
+    "steps": [
+      "Na stronie udostępnionego agenta otwórz <strong>Dostęp</strong> i włącz opcję <strong>Wysyłaj mi e-mailem to, co wysyła</strong>. Przełącznik jest dostępny dla agentów, którzy mogą wysyłać wiadomości do subskrybentów.",
+      "Gdy agent wyśle aktualizację do subskrybentów, wiadomość będzie pochodzić z jego własnego adresu e-mail. Jeśli aktualizacja zawiera materiały, których nie wszyscy subskrybenci mogą odczytać, agent poprosi o sprawdzenie w rozmowie przed wysłaniem.",
+      "Wróć do sekcji <strong>Dostęp</strong> i wyłącz przełącznik, aby zatrzymać swoje aktualizacje. Każdy członek zespołu zarządza własną subskrypcją."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "items": [
+      "<strong>Włączony</strong> — uruchomi się przy następnym czasie lub zdarzeniu.",
+      "<strong>Wyłączony</strong> — ktoś go wstrzymał albo powtarzany harmonogram przekroczył czas <strong>Zatrzymaj po</strong>.",
+      "<strong>Zakończony</strong> — miał się wykonać jednorazowo, a ten czas już minął. Nie uruchomi się ponownie, dopóki nie podasz nowego czasu.",
+      "<strong>Błąd</strong> — przestał działać; jego strona wyjaśnia dlaczego.",
+      "<strong>Wymaga uwagi</strong> — Nie udało się zweryfikować autoryzacji wyzwalacza. Otwórz go, aby ponownie go autoryzować.",
+      "<strong>Uruchomiony</strong>, <strong>Zakończony sukcesem</strong>, <strong>Nieudany</strong>, <strong>Anulowany</strong> — co robi jego ostatnie uruchomienie lub jak się zakończyło."
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Zaplanowane uruchomienie zgłasza tylko wyjątki. Gdy nic nowego nie ma, agent może zakończyć pracę bez publikacji.",
+      "Wyzwalacze w twoim Osobistym asystencie należą wyłącznie do ciebie i publikują tylko w twojej rozmowie z nim.",
+      "Wbudowani agenci nie mają własnych wyzwalaczy; poproś o nie swojego Osobistego asystenta albo jednego z twoich agentów.",
+      "Przepływy pracy i zadania wsadowe znajdują się obok wyzwalaczy w <strong>Administracja</strong> → <strong>Automatyzacje</strong>. Uruchom przepływ pracy w edytorze, aby odświeżyć przykładowe wyniki kroków dla wybranego zespołu. Otwórz zadanie wsadowe w zespole, w którym zostało utworzone. Katalog przepływów pracy zlicza instalacje, które możesz zobaczyć w wybranym zespole.",
+      "Gdy przepływ pracy dotrze do zablokowanego kroku, czeka. Administrator może otworzyć szczegóły uruchomienia i odblokować lub pominąć ten krok. Po anulowaniu uruchomienia oczekujące kroki już się nie rozpoczną.",
+      "Jeśli zdarzenie uruchomi przepływ pracy z krokiem agenta, który musi uruchomić człowiek, wykonanie zakończy się niepowodzeniem. Otwórz szczegóły wykonania, aby poznać przyczynę. Uruchom nowy przebieg ręcznie z własnymi uprawnieniami.",
+      "Informacje o rozmowach, zatwierdzeniach i zatrzymywaniu uruchomienia znajdziesz w części <conversations>praca z agentem</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Zamieniaj problemy z Sentry w zgłoszenia błędów",
+    "steps": [
+      "Utwórz na tablicy projektu trzy epiki dla obszarów, które monitorujesz, na przykład Błędy - Administracja, Błędy - API i Błędy - Aplikacje. Utwórz agenta do selekcji i wybierz jego model.",
+      "Otwórz stronę agenta → <strong>Wyzwalacze</strong> → <strong>Dodaj wyzwalacz samodzielnie</strong>. Wybierz <strong>Webhook</strong>, a następnie <strong>Sentry</strong> w polu <strong>Źródło webhooka</strong>.",
+      "Wybierz <strong>Projekt Nessie</strong>, <strong>Tablicę</strong> i <strong>Typ zgłoszenia</strong> Błąd. W polu <strong>Kieruj projekty Sentry do epików</strong> wpisz identyfikator każdego projektu Sentry i wybierz jego epik.",
+      "Ustaw <strong>Nowe i ponownie otwarte problemy</strong>, aby ograniczyć ruch. <strong>Każde zdarzenie błędu</strong> wymaga planu Sentry Business lub Enterprise oraz subskrypcji webhooka błędów.",
+      "W Sentry utwórz integrację wewnętrzną. Wklej jej sekret klienta w pole <strong>Sekret klienta Sentry</strong>, a potem naciśnij <strong>Utwórz wyzwalacz</strong>. Skopiuj powstały <strong>Adres URL webhooka</strong> do Sentry i zasubskrybuj webhooki problemów.",
+      "W <strong>Aplikacjach</strong> w Nessie połącz współdzielony w projekcie token integracji Sentry tylko do odczytu i przydziel agentowi sprawdzone narzędzia do odczytu. Na karcie <strong>Dostęp</strong> agenta włącz <strong>Odczyt zgłoszenia</strong> i <strong>Aktualizacja zgłoszenia</strong>. Użyj kanału projektu docelowego i poleć agentowi, by przy dopisywaniu ustaleń zachował dotychczasowy opis."
+    ],
+    "limits": "Każdy problem Sentry dostaje jedno zgłoszenie i wstępną analizę. Powtarzające się zdarzenia aktualizują jego potwierdzenie bez kolejnego uruchomienia modelu; ponowne otwarcie problemu pozwala na jedną kolejną analizę dziennie (czas UTC). Zmiany ludzi w zgłoszeniu pozostają na miejscu. Wiele różnych problemów nadal może spowodować wiele analiz, dlatego w razie potrzeby użyj limitów wydatków agenta i zespołu.",
+    "recovery": "Jeśli zgłoszenie się nie pojawia, sprawdź historię dostarczeń na wyzwalaczu. Przywróć dostęp lub napraw miejsce docelowe, a zapisane dostarczenie może zostać ponowione. Testuj z poziomu Sentry; opcja Uruchom teraz jest niedostępna. Aby zmienić sekret, wklej nowy i naciśnij Zapisz sekret klienta. Zapisany sekret nie jest już nigdy pokazywany."
+  },
+  "boardResearch": {
+    "title": "Badaj jedną firmę naraz z tablicy",
+    "steps": [
+      "Otwórz stronę badacza → <strong>O agencie</strong> i wybierz jego własny dopuszczony lokalny model. Użyj dwóch osobnych agentów należących do osób, widocznych dla wybranego zespołu, obu na publicznym kanale projektu tablicy.",
+      "Na karcie <strong>Wyzwalacze</strong> koordynatora wybierz <strong>Dodaj wyzwalacz samodzielnie → Zmiana zgłoszenia</strong> i utwórz regułę, która podejmuje kolumnę <strong>Przegląd</strong> tablicy. Zachowaj dotychczasowy model i dostęp koordynatora.",
+      "W <strong>Wyzwalacze → Dodaj wyzwalacz samodzielnie → Zmiana zgłoszenia</strong> na stronie badacza wybierz tę samą tablicę, jej kolumny podjęcia badań i <strong>Przypisz przy podjęciu</strong>. Kolumna Przegląd nie może ani rozpocząć, ani zakończyć pracy badacza.",
+      "Włącz <strong>sponsorowane badanie firm</strong>. Wybierz dokładnego koordynatora, kolumnę Przegląd, regułę odbiorczą i dozwolone narzędzia CRM. Wybierz narzędzia tylko do odczytu zadeklarowane przez dostawcę do ponownego odczytu. Istniejący dostęp do narzędzi nadal obowiązuje: przyznaj badaczowi akcję <strong>ticket_research_ready</strong> przez istniejące opcje <strong>Zaawansowane → Dostęp</strong>. Zapisz jako osoba sponsorująca tę pracę.",
+      "Daj badaczowi trwałą listę kontrolną badania oraz instrukcje zapisywania źródłowych wyników CRM i pełnego dossier połączonego ze zgłoszeniem i CRM. Koordynator może teraz umieszczać zgłoszenia firm w wybranych kolumnach podjęcia. Badacz przetrzymuje jedną całą firmę, dopóki wyraźnie nie przekaże zapisanych dowodów; tablica dostarcza następną firmę."
+    ],
+    "limits": [
+      "Zapisany sponsor jest odrębny od agenta wykonującego działania. Każdy efekt ponownie sprawdza bieżące prawa oryginalnego sponsora w zespole, tablicy, źródle, dokumentach i CRM. Wstrzymaj regułę lub wyłącz sponsorowanie, aby zatrzymać dalszą pracę. Brak uprawnień wymaga oryginalnej osoby; niedostępna usługa uprawnień wstrzymuje firmę do ponowienia.",
+      "Zakończona odpowiedź lub przeniesienie do Przeglądu nie kończy badania. Badacz musi odczytać pełne zapisane dossier i dowody CRM, dokończyć listę kontrolną badania i użyć wyraźnej akcji gotowości badania. Koordynator otrzymuje wtedy dowody w wątku pracy nad zgłoszeniem, aby je przejrzeć i przygotować niewysłane kontakty.",
+      "Akcja CRM o niepewnym wyniku wstrzymuje tę firmę i następne podjęcie przez badacza, nawet po ponownym uruchomieniu lub usunięciu jego starego uruchomienia. Zatwierdzony odczyt zwrotny pozostaje dostępny. Automatyczne uzgadnianie lub ponawianie niepewnych natywnych zapisów CRM nie jest w tym wydaniu obsługiwane; ogólny sukces lub błąd transportu nie może zdjąć wstrzymania.",
+      "Zapis dossier w tym przepływie pomija automatyczne kolejkowanie osadzeń AI. Pełne dossier pozostaje dostępne przez linki do dokumentów przy zgłoszeniu i w CRM oraz przez bezpośrednie odczyty. Fragmenty tekstu i deterministyczne linki do dokumentów są nadal zapisywane; wyszukiwanie semantyczne i automatyczne przywoływanie, które wymagają pominiętych osadzeń, nie są obiecane. To ograniczenie dotyczy tej operacji, a nie trwałego zakazu osobno autoryzowanego indeksowania.",
+      "Generowanie korzysta z dopuszczonego lokalnego toru badacza bez zapasowego przejścia do chmury. Osadzenia i indeksowanie na poziomie wdrożenia to osobna granica przetwarzania. Sponsorowanie nie daje badaczowi praw wysyłki poczty ani Skrzynki wychodzącej i nie dziedziczy prywatnych poprawek ani pamięci koordynatora."
+    ]
+  }
+}

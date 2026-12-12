@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const migrationDir = resolve(
   dirname(fileURLToPath(import.meta.url)),
-  '../prisma/migrations',
+  '../prisma/historical-test-fixtures',
 )
 
 const productSql = readFileSync(

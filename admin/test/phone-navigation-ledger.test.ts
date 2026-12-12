@@ -192,3 +192,35 @@ test('selecting the tab whose root carries URL state replaces, never duplicates'
   )
   assert.deepEqual(resolvePhoneTabSelect(fromDetail, '/channels'), { type: 'pop' })
 })
+
+test('reselecting a project shortcut at home preserves its existing URL state', () => {
+  const ledger = ledgerOf(['POP', 'restored', '/projects/project_a/?tab=overview#top'])
+  assert.deepEqual(resolvePhoneTabSelect(ledger, '/projects/project_a'), { type: 'none' })
+})
+
+test('reselecting a project shortcut pops from a nested page to its existing home', () => {
+  const ledger = ledgerOf(
+    ['PUSH', 'channels', '/channels'],
+    ['PUSH', 'project', '/projects/project_a?tab=overview'],
+    ['PUSH', 'detail', '/projects/project_a/dashboards?sort=title#list'],
+  )
+  assert.deepEqual(resolvePhoneTabSelect(ledger, '/projects/project_a'), { type: 'pop' })
+})
+
+test('reselecting a project shortcut replaces a detail whose predecessor is not its home', () => {
+  const ledger = ledgerOf(
+    ['PUSH', 'channels', '/channels'],
+    ['PUSH', 'detail', '/projects/project_a/settings?section=people'],
+  )
+  assert.deepEqual(resolvePhoneTabSelect(ledger, '/projects/project_a'), {
+    type: 'replace', root: '/projects/project_a',
+  })
+})
+
+test('switching project shortcuts pushes the new project and respects path boundaries', () => {
+  for (const path of ['/projects/project_b/docs', '/projects/project_a_other/docs']) {
+    assert.deepEqual(resolvePhoneTabSelect(ledgerOf(['PUSH', 'detail', path]), '/projects/project_a'), {
+      type: 'push', root: '/projects/project_a',
+    })
+  }
+})

@@ -14,7 +14,7 @@ import assert from 'node:assert/strict'
  *   offered to replace it. Shots 50–51.
  * - `type-field`: the dialog's Type field on a Bug — the board's types with
  *   their marks and never the other board's, *Manage types…* to this board's
- *   tab, a change posted with Save; the Create menu's ticket offering the
+ *   tab, a change posted as it is picked; the Create menu's ticket offering the
  *   chosen board's types, starting the type over when the board changes and
  *   posting it with the create; and that ticket waiting for a board when its
  *   board is not known. Shots 42–44.
@@ -97,8 +97,11 @@ export const runTypeProofs = async ({ browser, calls, open, routeBytes, settled,
       await typeRow(page, 'Maintenance').waitFor()
       assert.deepEqual((await lastCall(calls, page, 'PATCH', `/types/a0000000-0000-4000-8000-000000000004`))?.body, { name: 'Maintenance' })
 
-      // Order is buttons, reachable by keyboard and on a phone.
-      await page.getByRole('button', { name: 'Move Epic up' }).click()
+      // The shared handle supports keyboard ordering as well as touch.
+      await page.getByRole('button', { name: 'Reorder Epic', exact: true }).focus()
+      await page.keyboard.press('Space')
+      await page.keyboard.press('ArrowUp')
+      await page.keyboard.press('Space')
       await page.waitForFunction(() =>
         document.querySelectorAll('ul[aria-label="Types"] > li')[1]?.querySelector('.admin-type-mark')?.getAttribute('aria-label') === 'Epic')
       assert.deepEqual((await lastCall(calls, page, 'PATCH', `/types/${TYPE.epic}`))?.body, { position: 1 })
@@ -212,9 +215,8 @@ export const runTypeProofs = async ({ browser, calls, open, routeBytes, settled,
       await page.keyboard.press('ArrowDown')
       await page.keyboard.press('Enter')
       await trigger.locator('.admin-type-mark[aria-label="Feature"]').waitFor()
-      await dialog.getByRole('button', { name: 'Save changes' }).click()
       const saved = await waitForCall(calls, page, 'PATCH', '/api/v1/tasks/10000000-0000-4000-8000-000000000006')
-      assert.equal(saved.body?.typeId, TYPE.feature, 'the Type field saves with the dialog')
+      assert.equal(saved.body?.typeId, TYPE.feature, 'the Type field saves when it is picked')
       await page.close()
     }
 

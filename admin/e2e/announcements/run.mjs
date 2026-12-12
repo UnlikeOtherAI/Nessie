@@ -47,9 +47,9 @@ try {
   if (process.env.ANNOUNCEMENTS_E2E_ALLOW_REUSE === '1') {
     await prisma.rateLimitBucket.deleteMany({ where: { bucket: { startsWith: 'auth.login.' } } })
   }
-  const me = await call('/api/v1/identity/auth/me', { token: seed.token })
+  const me = await call('/api/auth/me', { token: seed.token })
   await prisma.user.update({ where: { id: me.user.id }, data: { superAdmin: true } })
-  const elevated = await call('/api/v1/identity/auth/me', { token: seed.token })
+  const elevated = await call('/api/auth/me', { token: seed.token })
   assert.equal(elevated.user.superAdmin, true)
   await prisma.platformNewsReadState.deleteMany()
   await prisma.platformNewsArticle.deleteMany()
@@ -63,10 +63,10 @@ try {
       method: 'POST', token: seed.token,
     })
   }
-  const member = await call('/api/v1/identity/auth/session', {
+  const member = await call('/api/auth/session', {
     body: { email: memberEmail, password: memberPassword }, method: 'POST',
   })
-  const denied = await fetch(`${API_URL}/api/v1/billing-platform/announcements`, {
+  const denied = await fetch(`${API_URL}/api/v1/billing-platform/platform/announcements`, {
     headers: { authorization: `Bearer ${member.token}` },
   })
   assert.equal(denied.status, 403, 'a member cannot open the operator editor')
@@ -86,17 +86,18 @@ try {
       await page.screenshot({ path: resolve(shots, 'operator-load-failure.png') })
       throw error
     }
+    // The strip saves as it changes: its words when left, showing it when the switch is pressed.
     await page.getByLabel('Strip text').fill('Scheduled maintenance')
     await page.getByLabel('Link (optional)').fill('/projects')
     await page.getByLabel('Show this strip to everyone').check()
-    await page.getByRole('button', { name: 'Save strip' }).click()
-    await page.getByText('The strip is saved for this installation.').waitFor()
+    assert.equal(await page.getByRole('button', { name: /^Save/ }).count(), 0, 'the strip has no Save')
     await page.getByRole('region', { name: 'Announcement' }).getByRole('link', {
       name: 'Scheduled maintenance',
     }).waitFor()
     await page.screenshot({ path: resolve(shots, 'operator-strip.png'), fullPage: true })
 
     await page.getByRole('tab', { name: 'News' }).click()
+    await page.getByRole('button', { name: 'New article', exact: true }).click()
     await page.getByLabel('Header').fill('Release notes')
     await page.getByLabel('Text').fill('A short update and a video preview.')
     await page.getByLabel('Image file (optional)').setInputFiles({
@@ -104,22 +105,24 @@ try {
     })
     await page.getByLabel('YouTube link (optional)').fill('https://youtu.be/dQw4w9WgXcQ')
     await page.getByLabel('Published for everyone').check()
-    await page.getByRole('button', { name: 'Save article' }).click()
+    await page.getByRole('button', { name: 'Create article' }).click()
     await page.getByText('Article published.').waitFor()
-    await page.getByRole('button', { name: /Release notes.*Published/ }).waitFor()
+    await page.getByRole('row').filter({ hasText: 'Release notes' }).waitFor()
     await page.getByRole('button', { name: /New in News.*Release notes/ }).click()
     const operatorNews = page.getByRole('dialog', { name: 'News' })
     await operatorNews.getByRole('heading', { name: 'Release notes' }).waitFor()
     await operatorNews.getByRole('button', { name: 'Close' }).click()
     await page.waitForFunction(() => location.pathname === '/admin/advanced/announcements')
+    await page.getByRole('row').filter({ hasText: 'Release notes' }).getByRole('button', { name: 'Edit article' }).click()
     assert.equal(await page.getByLabel('Header').inputValue(), 'Release notes',
       'closing News restores the article being edited')
     const firstPublication = await call('/api/v1/billing-platform/news', { token: seed.token })
+    // An article that exists saves as it changes: the text when left, a new image when picked.
     await page.getByLabel('Text').fill('The release notes now have an updated preview.')
+    await page.getByLabel('Text').blur()
     await page.getByLabel('Image file (optional)').setInputFiles({
       name: 'updated-release.png', mimeType: 'image/png', buffer: png,
     })
-    await page.getByRole('button', { name: 'Save article' }).click()
     let editedPublication
     for (let attempt = 0; attempt < 20; attempt += 1) {
       editedPublication = await call('/api/v1/billing-platform/news', { token: seed.token })
@@ -159,7 +162,7 @@ try {
     assert.equal(await readerPage.getByRole('region', { name: 'Announcement' }).count(), 0)
     assert.equal(await page.getByRole('region', { name: 'Announcement' }).count(), 1)
 
-    await call('/api/v1/billing-platform/news', {
+    await call('/api/v1/billing-platform/platform/announcements/news', {
       body: articleInput('Second publication'), method: 'POST', token: seed.token,
     })
     await readerPage.reload()
@@ -223,7 +226,7 @@ try {
     }
 
     const visibleFeed = await call('/api/v1/billing-platform/news', { token: member.token })
-    await call('/api/v1/billing-platform/news', {
+    await call('/api/v1/billing-platform/platform/announcements/news', {
       body: articleInput('Published during reading'), method: 'POST', token: seed.token,
     })
     await call('/api/v1/billing-platform/news/read', {
@@ -241,7 +244,7 @@ try {
       name: 'image-only.png', mimeType: 'image/png', buffer: png,
     })
     await page.getByLabel('Published for everyone').check()
-    await page.getByRole('button', { name: 'Save article' }).click()
+    await page.getByRole('button', { name: 'Create article' }).click()
     await page.getByText('Article published.').waitFor()
     const mediaOnly = await call('/api/v1/billing-platform/news', { token: member.token })
     assert.equal(mediaOnly.articles[0].title, 'Image-only update')

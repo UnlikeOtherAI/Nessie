@@ -1,0 +1,77 @@
+{
+  "access": {
+    "title": "Kdo může vidět fakturaci",
+    "text": [
+      "Otevřete <strong>Administrace</strong> → <strong>Kredity a fakturace</strong> nebo postupujte podle odkazu na fakturaci v upozornění či oznámení o přístupu.",
+      "Vlastníci a administrátoři organizace mohou zobrazit účet, kredity, předplatná a historii plateb všech týmů v organizaci. Pokud spravujete jen tým, přepněte se do něj a otevřete <strong>Kredity a fakturace</strong>, kde uvidíte jeho <strong>Využití týmu</strong>. Sdílený zůstatek a platby mohou zobrazit pouze správci fakturace organizace."
+    ]
+  },
+  "setup": {
+    "title": "Nastavení fakturace",
+    "steps": [
+      "Jako vlastník nebo administrátor organizace otevřete <strong>Kredity a fakturace</strong>. Pokud budete vyzváni, nastavte <strong>Oblast fakturace</strong>. Tím určíte měnu a později ji už nelze změnit.",
+      "V části <strong>Váš plán</strong> zkontrolujte cenu, co se účtuje zvlášť a jaké akce můžete provést. Pokud se zobrazí <strong>Počet míst k zakoupení</strong>, zadejte počet míst, než budete pokračovat.",
+      "Použijte dostupnou platební akci k přidání karty nebo schválení platby. Po návratu počkejte, až Nessie platbu zkontroluje. Pokud je potřeba další kontrola, použijte <strong>Zkontrolovat znovu</strong>."
+    ],
+    "after": [
+      "Používáte-li verzi Nessie z App Storu, otevřete svůj tým ve webovém prohlížeči a proveďte platbu."
+    ]
+  },
+  "seats": {
+    "title": "Místa a pozvánky",
+    "text": [
+      "Požadavky na místa závisí na vašem plánu. U plánu s pevným počtem míst může pozvánka vyžadovat volné místo. Pokud Nessie oznámí, že žádné není, zrušte nepoužitou pozvánku nebo požádejte podporu o další místa.",
+      "Pokud odeslání nebo opětovné odeslání vyžaduje platbu, postupujte podle dalšího kroku v pozvánce. Vlastník nebo administrátor organizace může otevřít <strong>Kredity a fakturace</strong>, dokončit platbu, vrátit se a pozvánku znovu odeslat."
+    ]
+  },
+  "credits": {
+    "title": "Předplacená spotřeba",
+    "text": [
+      "Kredity hradí měřenou práci, například AI a cloudové prohlížeče. Před zahájením placené práce zkontrolujte <strong>Stav kreditů</strong>. Telefonní čísla mají samostatné předplatné. Vlastní účty poskytovatelů a místní modely mají vlastní financování.",
+      "Když kredity dojdou, práce, která je potřebuje, se pozastaví. Pokud je k dispozici, použijte <strong>Požádat o kredity</strong> a upozorněte správce fakturace nebo kontaktujte týmového administrátora. Jakmile budou kredity k dispozici, akci zopakujte sami."
+    ]
+  },
+  "creditBudgets": {
+    "title": "Kreditové rozpočty",
+    "text": [
+      "Kreditové rozpočty nikdy nezastavují placenou práci; zastaví ji jen to, když dojdou kredity. Cíl kreditů nastavený pro jeden běh nebo jako výchozí hodnota agenta je doporučení: agent se ho snaží držet a práci přesto dokončí.",
+      "Vlastníci, administrátoři a správci fakturace vidí každý rozpočet a jeho čerpání v <strong>Administrace</strong> → <strong>Provozní využití</strong>. Pokud starší rozpočet uvádí, že při limitu zastavuje placenou práci, vyberte v jeho řádku jiné pravidlo nebo stiskněte <strong>Smazat</strong>."
+    ]
+  },
+  "topUp": {
+    "title": "Kupte kredity nebo nastavte automatické dobíjení",
+    "steps": [
+      "V části <strong>Kredity a fakturace</strong> stiskněte <strong>Koupit kredity</strong> a vyberte dostupnou nabídku.",
+      "Dokončete nákup v prohlížeči. Až Nessie platbu potvrdí, před opakováním práce zkontrolujte <strong>Stav kreditů</strong>.",
+      "Je-li možnost dostupná, otevřete <strong>Automatické dobíjení</strong> a vyberte, kdy se kredity přidají, kolik se jich přidá a jaký bude měsíční limit."
+    ],
+    "after": [
+      "Pokud se nabídka změnila, stiskněte <strong>Prohlédnout aktualizované možnosti</strong> a vyberte znovu. Když se automatické dobíjení zastaví, zkontrolujte platební metodu a fakturační upozornění, kde najdete další krok."
+    ]
+  },
+  "history": {
+    "title": "Prohlédněte fakturační období nebo stáhněte fakturu",
+    "steps": [
+      "Otevřete <strong>Kredity a fakturace</strong> → <strong>Historie fakturace</strong>.",
+      "Stiskněte <strong>Zobrazit fakturační období</strong> a otevřete měsíc, abyste viděli poplatky za předplatné, využití a kredity za dané období.",
+      "Záznamy plateb a právní dokumenty otevřete volbou <strong>Faktury a platby</strong>. Vyberte <strong>Měsíc účtování</strong>, otevřete <strong>Zobrazit fakturu</strong> a pokud je k dispozici, stiskněte <strong>Stáhnout právní fakturu PDF</strong>."
+    ],
+    "after": [
+      "Pokud se historie stále zpracovává, stiskněte <strong>Obnovit historii</strong> a zkontrolujte ji znovu. Pokud vidíte oddělenou historii <strong>Živá fakturace</strong> a <strong>Sandbox · testovací platby</strong>, vyberte tu, kterou potřebujete."
+    ]
+  },
+  "addOns": {
+    "title": "Spravujte předplatná a doplňky",
+    "text": [
+      "Když se v části <strong>Kredity a fakturace</strong> zobrazí <strong>Předplatná a doplňky</strong>, vlastníci a administrátoři organizace mohou projít dostupné nabídky a aktuální předplatná. Pokud doplněk zrušíte, zkontrolujte <strong>Končí</strong> a potom stiskněte <strong>Potvrdit zrušení</strong>."
+    ]
+  },
+  "recovery": {
+    "title": "Obnovení přístupu",
+    "text": [
+      "Otevřete <strong>Upozornění</strong> z nabídky účtu nebo použijte zvonek a prohlédněte si připomínky zkušební doby, termíny plateb a varování před vyčerpáním kreditů.",
+      "Pokud je předplatné nezaplacené a přístup pozastavený, otevřete adresu svého týmu a přejděte na oznámení. Práce týmu je uložená. Pokud spravujete fakturaci, proveďte zobrazenou akci, například <strong>Aktualizovat platební metodu</strong> nebo <strong>Schválit platbu</strong>. Stiskněte <strong>Zkontrolovat znovu</strong> a po obnovení přístupu se vraťte k práci.",
+      "Pokud fakturaci nespravujete, požádejte vlastníka nebo administrátora organizace o obnovení přístupu."
+    ]
+  }
+}

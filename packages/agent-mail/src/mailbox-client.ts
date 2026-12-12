@@ -1,9 +1,16 @@
+import type { ConnectedMailCalendarInvite } from '@nessie/schemas'
+
 import { ImapError, ImapSession, type ImapPart } from './imap.js'
 import { imapAttachmentParts, imapTextParts } from './imap-bodystructure.js'
+import { decodeImapTransferEncoding } from './imap-transfer-encoding.js'
 import { uidWindowEndingAt, withinUidWindow } from './imap-uid-window.js'
 import { buildOutboundMime, parseInboundEmail, type OutboundEmail } from './mime.js'
 import { htmlToText } from './sanitize-html.js'
-import { closeSmtpSession, openSmtpSession, sendOverSmtp } from './smtp.js'
+import {
+  closeSmtpSession, deliverOverSmtp, openSmtpSession, sendOverSmtp,
+  type SmtpDelivery, type SmtpDeliveryOptions, type SmtpSession,
+} from './smtp.js'
+import type { DeliveryReport } from './delivery-report.js'
 import type { DialOptions, MailEndpoint } from './dial.js'
 
 export { mailboxThreadToken } from './mailbox-thread-token.js'
@@ -25,7 +32,16 @@ export type MailboxSearchQuery = {
   subject?: string
   text?: string
   since?: Date
+  before?: Date
+  to?: string
+  flaggedOnly?: boolean
   unseenOnly?: boolean
+  /**
+   * Match only messages an external reader may see: never a draft and never a
+   * message already marked for deletion (`UNDRAFT UNDELETED`), so a hit cannot
+   * be produced by text that only exists in either.
+   */
+  admittedOnly?: boolean
   limit: number
 }
 
@@ -40,10 +56,17 @@ export type MailboxSummary = {
 }
 
 export type MailboxMessage = MailboxSummary & {
+  uidValidity: number
   cc: string[]
   text: string
   attachments: { filename: string; contentType: string; bytes: number }[]
   truncated: boolean
+  replySafety?: {
+    fromAddressCount: number
+    replyToAddress: string | null
+    classification: string
+    conversationId?: string
+  }
 }
 
 export type MailboxMailThreadPage = {
@@ -56,25 +79,45 @@ export type MailboxMailThreadPage = {
     unread: boolean
     hasAttachments: boolean
     messageCount: number
+    flagged?: boolean
+    replied?: boolean
+    forwarded?: boolean
+    /** The folder these UIDs and the signed thread id belong to. */
+    folder?: string
   }>
   nextCursor?: string
 }
 
 export type MailboxMailConversation = {
   id: string
+  /** Pins a subsequent attachment read to the same provider UID epoch. */
+  uidValidity?: number
   messages: Array<{
     id: string
     threadId: string
     from: string | null
     to: string[]
     cc: string[]
+    replyTo?: string | null
     subject: string
     receivedAt: string | null
     body: string
     bodyFormat: 'text' | 'html'
     blockedRemoteContent: boolean
-    attachments: { filename: string; contentType: string; sizeBytes: number }[]
+    automated?: boolean
+    /** A delivery-status notification's own fields, when the message is one. */
+    deliveryReport?: DeliveryReport
+    arrivedAt?: string | null
+    attachments: {
+      filename: string; contentType: string; sizeBytes: number
+      /** The MIME section, for a direct `BODY.PEEK[...]` read. */
+      partId?: string
+      contentId?: string
+      inline?: boolean
+    }[]
+    calendarInvite?: ConnectedMailCalendarInvite
     messageId: string | null
+    references?: string[]
     inReplyTo: string | null
   }>
   earlierMessagesMayExist: boolean
@@ -106,8 +149,10 @@ const IMAP_MONTHS = [
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ]
 
-const imapDate = (value: Date): string =>
-  `${String(value.getUTCDate()).padStart(2, '0')}-${IMAP_MONTHS[value.getUTCMonth()]}-${value.getUTCFullYear()}`
+const imapDate = (value: Date): string => {
+  if (!Number.isFinite(value.getTime())) throw new ImapError('The mail search date is invalid.', 'protocol')
+  return `${String(value.getUTCDate()).padStart(2, '0')}-${IMAP_MONTHS[value.getUTCMonth()]}-${value.getUTCFullYear()}`
+}
 
 export const buildCriteria = (query: MailboxSearchQuery): ImapPart[] => {
   const parts: ImapPart[] = []
@@ -117,12 +162,19 @@ export const buildCriteria = (query: MailboxSearchQuery): ImapPart[] => {
     parts.push(`${keyword} `, { literal: value })
   }
   if (query.unseenOnly) parts.push('UNSEEN')
+  if (query.admittedOnly) parts.push(...(parts.length > 0 ? [' '] : []), 'UNDRAFT UNDELETED')
+  if (query.flaggedOnly) parts.push(...(parts.length > 0 ? [' '] : []), 'FLAGGED')
   push('FROM', query.from)
+  push('TO', query.to)
   push('SUBJECT', query.subject)
   push('TEXT', query.text)
   if (query.since) {
     if (parts.length > 0) parts.push(' ')
     parts.push(`SINCE ${imapDate(query.since)}`)
+  }
+  if (query.before) {
+    if (parts.length > 0) parts.push(' ')
+    parts.push(`BEFORE ${imapDate(query.before)}`)
   }
   return parts.length > 0 ? parts : ['ALL']
 }
@@ -138,13 +190,20 @@ export const summarize = (uid: number, parsed: Awaited<ReturnType<typeof parseIn
   uid,
 })
 
-export type MailboxClientOptions = DialOptions & {
+export type MailboxClientOptions = DialOptions & Pick<SmtpDeliveryOptions, 'onAccepted'> & {
   maxBufferBytes?: number
   /** Server secret used to authenticate opaque list-issued thread tokens. */
   threadTokenSecret?: string
+  /**
+   * A read on behalf of a program outside Nessie: folders open with EXAMINE,
+   * so no flag changes, and the thread surface admits only delivered mail
+   * (never `\Draft` or `\Deleted`). Human and sync reads leave this unset.
+   */
+  externalReader?: boolean
 }
 
 export type MailboxSearchResult = {
+  uidValidity: number
   items: MailboxSummary[]
   /** Older mailbox UIDs may contain more matches than this bounded scan found. */
   truncated: boolean
@@ -160,6 +219,7 @@ export const withImap = async <T>(
     { password: endpoints.password, username: endpoints.username },
     {
       ...options,
+      readOnlyFolders: options.externalReader === true,
       maxBufferBytes: Math.min(
         options.maxBufferBytes ?? MAX_CONNECTED_IMAP_LITERAL_BYTES,
         MAX_CONNECTED_IMAP_LITERAL_BYTES,
@@ -199,7 +259,7 @@ export const searchMailbox = async (
   options: MailboxClientOptions,
 ): Promise<MailboxSearchResult> => withImap(endpoints, options, async (session) => {
   const selected = await session.selectFolder(query.folder?.trim() || DEFAULT_FOLDER)
-  if (selected.uidNext === null) {
+  if (selected.uidNext === null || selected.uidValidity === null) {
     throw new ImapError('The mail server did not provide a safe mailbox UID window.', 'protocol')
   }
   const { truncated, uids } = await searchMailboxUids(
@@ -210,6 +270,7 @@ export const searchMailbox = async (
     summarize(message.uid, await parseInboundEmail(message.raw))))
   const rank = new Map(uids.map((uid, index) => [uid, index]))
   return {
+    uidValidity: selected.uidValidity,
     items: summaries.sort((left, right) => (rank.get(left.uid) ?? 0) - (rank.get(right.uid) ?? 0)),
     truncated,
   }
@@ -217,10 +278,22 @@ export const searchMailbox = async (
 
 export const readMailboxMessage = async (
   endpoints: MailboxEndpoints,
-  input: { uid: number; folder?: string },
+  input: { uid: number; folder?: string; uidValidity?: number },
   options: MailboxClientOptions,
-): Promise<MailboxMessage | null> => withImap(endpoints, options, async (session) => {
-  await session.selectFolder(input.folder?.trim() || DEFAULT_FOLDER)
+): Promise<MailboxMessage | null> => withImap(endpoints, options, session => readSelectedMailboxMessage(session, input))
+
+/** Protocol half: a reply reference is read from its exact folder and UID epoch. */
+export const readSelectedMailboxMessage = async (
+  session: ImapSession,
+  input: { uid: number; folder?: string; uidValidity?: number },
+): Promise<MailboxMessage | null> => {
+  const selected = await session.selectFolder(input.folder?.trim() || DEFAULT_FOLDER)
+  if (selected.uidValidity === null) throw new ImapError(
+    'The mail server did not provide a safe mailbox UIDVALIDITY.', 'protocol',
+  )
+  if (input.uidValidity !== undefined && selected.uidValidity !== input.uidValidity) throw new ImapError(
+    'The mailbox UIDVALIDITY changed. Read the current message references again.', 'protocol',
+  )
   const [fetched] = await session.fetchMessages([input.uid])
   if (!fetched) return null
   const parsed = await parseInboundEmail(fetched.raw)
@@ -229,7 +302,7 @@ export const readMailboxMessage = async (
   const payload = textPart
     ? await session.fetchBodySection(fetched.uid, textPart.section, MAX_IMAP_TEXT_SECTION_BYTES)
     : null
-  const decoded = payload && textPart ? decodeImapTextPart(payload, textPart.encoding) : Buffer.alloc(0)
+  const decoded = payload && textPart ? decodeImapTransferEncoding(payload, textPart.encoding) : Buffer.alloc(0)
   const text = textPart?.textKind === 'html'
     ? htmlToText(decodeImapText(decoded, textPart.charset))
     : decodeImapText(decoded, textPart?.charset ?? null)
@@ -237,6 +310,7 @@ export const readMailboxMessage = async (
     || payload?.byteLength === MAX_IMAP_TEXT_SECTION_BYTES
   return {
     ...summarize(fetched.uid, parsed),
+    uidValidity: selected.uidValidity,
     attachments: imapAttachmentParts(fetched.bodyStructure).map((attachment) => ({
       bytes: attachment.bytes,
       contentType: attachment.contentType,
@@ -245,22 +319,10 @@ export const readMailboxMessage = async (
     cc: parsed.ccAddresses,
     text: text.slice(0, MAX_BODY_CHARS),
     truncated,
+    replySafety: { fromAddressCount: parsed.fromAddressCount, replyToAddress: parsed.replyToAddress,
+      classification: parsed.classification,
+      conversationId: parsed.references[0] ?? parsed.inReplyTo ?? parsed.rfcMessageId ?? undefined },
   }
-})
-
-const decodeImapTextPart = (input: Buffer, encoding: string | null): Buffer => {
-  const normalized = encoding?.toUpperCase()
-  if (normalized === 'BASE64') return Buffer.from(input.toString('ascii').replace(/\s/g, ''), 'base64')
-  if (normalized !== 'QUOTED-PRINTABLE') return input
-  const value = input.toString('latin1').replace(/=\r?\n/g, '')
-  const bytes: number[] = []
-  for (let index = 0; index < value.length; index += 1) {
-    if (value[index] === '=' && /^[0-9a-f]{2}$/i.test(value.slice(index + 1, index + 3))) {
-      bytes.push(Number.parseInt(value.slice(index + 1, index + 3), 16))
-      index += 2
-    } else bytes.push(value.charCodeAt(index))
-  }
-  return Buffer.from(bytes)
 }
 
 const decodeImapText = (input: Buffer, charset: string | null): string => {
@@ -289,11 +351,58 @@ export const sendFromMailbox = async (
       from: endpoints.address,
       mime,
       recipients: [...email.to, ...(email.cc ?? []), ...(email.bcc ?? [])],
-    })
+    }, { onAccepted: options.onAccepted })
   } finally {
     closeSmtpSession(session)
   }
 }
+
+/** One message's fate on a sending session; `invalid` never reached the wire. */
+export type MailboxDelivery = SmtpDelivery | { outcome: 'invalid'; error: unknown }
+
+export type MailboxSendSession = {
+  deliver(email: Omit<OutboundEmail, 'fromAddress'>): Promise<MailboxDelivery>
+  close(): void
+}
+
+/** The protocol half of a sending session, on a session already signed in. */
+export const mailboxSendSessionOver = (
+  session: SmtpSession,
+  address: string,
+  options: SmtpDeliveryOptions = {},
+): MailboxSendSession => ({
+  close: () => closeSmtpSession(session),
+  deliver: async (email) => {
+    let mime: string
+    try {
+      mime = buildOutboundMime({ ...email, fromAddress: address })
+    } catch (error) {
+      return { error, outcome: 'invalid' }
+    }
+    return deliverOverSmtp(session, {
+      from: address,
+      mime,
+      recipients: [...email.to, ...(email.cc ?? []), ...(email.bcc ?? [])],
+    }, options)
+  },
+})
+
+/**
+ * One signed-in session that carries many messages, for a sender of a batch:
+ * a provider counts sign-ins as well as messages, and a batch is one sign-in.
+ */
+export const openMailboxSendSession = async (
+  endpoints: MailboxEndpoints,
+  options: MailboxClientOptions & SmtpDeliveryOptions,
+): Promise<MailboxSendSession> => mailboxSendSessionOver(
+  await openSmtpSession(
+    endpoints.smtp,
+    { password: endpoints.password, username: endpoints.username },
+    { ...options, clientName: endpoints.address.split('@')[1] ?? 'localhost' },
+  ),
+  endpoints.address,
+  { bodyAnswerTimeoutMs: options.bodyAnswerTimeoutMs },
+)
 
 export const testMailboxConnection = async (
   endpoints: MailboxEndpoints,

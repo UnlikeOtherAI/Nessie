@@ -1,3 +1,5 @@
+import { KINDS, OBJECT_KINDS, type ObjectKind } from '@nessie/schemas'
+
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 export const CONVERSATION_REFERENCE_TOOL_ID = 'conversation_reference'
@@ -9,7 +11,7 @@ export const CONVERSATION_REFERENCE_TOOL_ID = 'conversation_reference'
  * no `personalAssistantOnly`, no explicit grant. Pointing at a conversation is
  * a better-shaped message, not a wider permission — what a viewer then sees is
  * decided per viewer by the card's own read
- * (`GET /api/threads/:threadId/conversation`), and the handler bounds which
+ * (`GET /api/v1/agents/threads/:threadId/conversation`), and the handler bounds which
  * conversations may be pointed at: the acting person's own visibility, or, for
  * a run with nobody asking, its own channel.
  *
@@ -48,25 +50,30 @@ export const CONVERSATION_REFERENCE_TOOL_DEFINITION: BuiltinToolDefinition = {
   safe: false,
 }
 
+const NESSIE_LINK_KINDS: readonly string[] = [
+  ...OBJECT_KINDS.filter((kind): kind is ObjectKind => KINDS[kind].path !== null),
+  'executor',
+]
+
 export const NESSIE_LINK_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'nessie_link', category: 'conversation', label: 'Link to Nessie',
   summary: 'Create a named link to a looked-up Nessie resource.', safe: true,
   description: 'Create a Markdown link using a name and identifiers already returned by a lookup tool. '
     + 'Use this when that result has no link. This formats a route; it does not discover resources, '
-    + 'verify existence or grant access. A document needs its spaceId; a ticket or board needs projectId; '
-    + 'a conversation needs channelId; a message needs channelId and threadId; a terminal needs executorId; '
-    + 'an email account (connection) needs the accountKind the account list gave it. '
+    + 'verify existence or grant access. A document needs its spaceId; a ticket, board or dashboard needs projectId; '
+    + 'a conversation needs channelId; a message needs channelId and threadId; a terminal needs computerId '
+    + '(executorId is also accepted); a mail_message needs agentId and conversationId; a mail_thread needs source '
+    + 'and accountId; an email account (connection) needs the accountKind the account list gave it. '
     + 'For a message reply, supply its rootMessageId too. IDs belong in tool arguments, not visible prose.',
   parameters: {
     type: 'object',
     properties: {
-      kind: { type: 'string', enum: [
-        'agent', 'executor', 'terminal', 'trigger', 'task_set', 'channel', 'conversation', 'message',
-        'project', 'board', 'ticket', 'dashboard', 'space', 'document', 'app', 'connection',
-      ] },
+      kind: { type: 'string', enum: NESSIE_LINK_KINDS },
       id: { type: 'string', minLength: 1 }, name: { type: 'string', minLength: 1 },
       projectId: { type: 'string' }, channelId: { type: 'string' }, threadId: { type: 'string' },
-      spaceId: { type: 'string' }, executorId: { type: 'string' }, rootMessageId: { type: 'string' },
+      spaceId: { type: 'string' }, computerId: { type: 'string' }, executorId: { type: 'string' },
+      rootMessageId: { type: 'string' }, agentId: { type: 'string' }, conversationId: { type: 'string' },
+      source: { type: 'string' }, accountId: { type: 'string' },
       accountKind: { type: 'string', enum: ['provider', 'mailbox'] },
     },
     required: ['kind', 'id', 'name'],

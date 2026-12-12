@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Faster API integration tests",
+  "changes": ["API tests spend less time waiting for polling windows and building fixtures for finance reports and customer conversations."]
+}

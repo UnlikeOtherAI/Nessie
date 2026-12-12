@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 import { queueTriggerRun } from '../src/control/trigger-run.js'
@@ -21,6 +21,7 @@ const DELIVERY_ID = '10000000-0000-4000-8000-000000000009'
 const MESSAGE_ID = '10000000-0000-4000-8000-00000000000a'
 const RUN_ID = '10000000-0000-4000-8000-00000000000b'
 const TASK_ID = '10000000-0000-4000-8000-00000000000c'
+const LAUNCH_REVISION = '00000000000000000000'
 
 const createSchedule = async (): Promise<Record<string, unknown>> => {
   let savedConfig: Record<string, unknown> | null = null
@@ -73,6 +74,7 @@ type TriggerPrismaHarness = {
   teamQueries: Array<Record<string, unknown>>
   transactionCount: number
   triggerUpdates: Array<Record<string, unknown>>
+  saveConfig: (config: Record<string, unknown>) => void
   prisma: PrismaClient
 }
 
@@ -90,17 +92,35 @@ const createTriggerHarness = (
   const triggerUpdates: Array<Record<string, unknown>> = []
   const teamQueries: Array<Record<string, unknown>> = []
   let transactionCount = 0
+  let authorizationOrigin: unknown = null
+  let savedConfig: Record<string, unknown> | undefined
+  let deliveredTriggerId: string | undefined
+  let createdRun: Prisma.RunUncheckedCreateInput | undefined
+  let admittedRunId: string | undefined
 
   const tx = {
+    channel: { findFirst: async () => ({ projectId: PROJECT_ID, teamId: TEAM_ID, systemChannelType: null }) },
+    project: {
+      findUnique: async ({ where }: { where: { id: string } }) =>
+        teamScopeValid && where.id === PROJECT_ID ? { teamId: TEAM_ID, teams: [] } : null,
+    },
+    agentTicketWork: { findMany: async () => [] },
+    executorStandingPolicy: { findMany: async () => [] },
     agentTriggerDelivery: {
-      create: async () => ({ id: DELIVERY_ID }),
+      create: async ({ data }: { data: { triggerId: string } }) => {
+        deliveredTriggerId = data.triggerId
+        return { id: DELIVERY_ID }
+      },
       update: async () => ({}),
     },
     message: {
       create: async () => ({ id: MESSAGE_ID }),
     },
     run: {
-      create: async () => ({ id: RUN_ID }),
+      create: async ({ data }: { data: Prisma.RunUncheckedCreateInput }) => {
+        createdRun = data
+        return { id: RUN_ID }
+      },
       // The per-(agent, thread) slot claim: no active run, so the fire claims.
       findFirst: async () => null,
     },
@@ -119,12 +139,63 @@ const createTriggerHarness = (
     // clause decides whether this failure is new — so it cannot go through the
     // Prisma model API. Capture its bound values in the order the SQL binds
     // them: detail, reason, status.
-    $queryRaw: async (query: { values?: unknown[] }) => {
-      const [healthDetail, healthReason, status] = query.values ?? []
+    $queryRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
+      const sql = query.strings?.join('') ?? ''
+      const values = query.values ?? []
+      if (sql.includes('AS "taskSetParentCurrent"')) {
+        const [runId, agentId, threadId] = values.slice(-3)
+        const allowed = runId === RUN_ID && createdRun?.agentId === agentId && createdRun?.threadId === threadId
+          && deliveredTriggerId === TRIGGER_ID && createdRun?.triggerId === deliveredTriggerId
+          && createdRun?.triggerDeliveryId === DELIVERY_ID
+        admittedRunId = allowed ? RUN_ID : undefined
+        return [{ allowed, taskSetParentCurrent: true }]
+      }
+      if (sql.includes('INSERT INTO independent_run_admission_receipts')) {
+        return admittedRunId && values.includes(admittedRunId) ? [{ run_id: admittedRunId }] : []
+      }
+      if (sql.includes('FROM agent_triggers') && sql.includes('launch_revision') && !sql.includes('config IS NOT DISTINCT')) {
+        return values[0] === TRIGGER_ID && values[1] === LAUNCH_REVISION ? [{ id: TRIGGER_ID }] : []
+      }
+      if (sql.includes('SELECT id FROM agent_triggers')) {
+        const [id, revision, type, agentId, channelId, threadId, config] = values
+        return id === TRIGGER_ID && revision === LAUNCH_REVISION && type === 'interval' && agentId === PA_AGENT_ID
+          && channelId === CHANNEL_ID && threadId === THREAD_ID && config === JSON.stringify(savedConfig)
+          ? [{ id: TRIGGER_ID }] : []
+      }
+      if (sql.includes('FROM threads t')) {
+        const [agentId, threadId, channelId, organizationId] = values
+        return agentId === PA_AGENT_ID && threadId === THREAD_ID
+          && channelId === CHANNEL_ID && organizationId === ORGANIZATION_ID
+          ? [{ id: CHANNEL_ID, hosted: false }] : []
+      }
+      if (sql.includes('FROM agent_bindings')) {
+        return agentBound && values[0] === PA_AGENT_ID && values[1] === CHANNEL_ID ? [{ id: 'binding' }] : []
+      }
+      if (sql.includes('FROM channel_members')) {
+        return values[1] === CHANNEL_ID && channelMembers.includes(String(values[0])) ? [{ id: 'channel-member' }] : []
+      }
+      if (sql.includes('FROM organization_members')) {
+        return organizationMemberActive && teamScopeValid && values[0] === ORGANIZATION_ID
+          && values[1] === USER_ID && values[2] === TEAM_ID ? [{ id: 'organization-member' }] : []
+      }
+      if (sql.includes('SELECT r.authorization_origin')) {
+        return [{ authorization_origin: authorizationOrigin, external_org_id: null,
+          organization_id: ORGANIZATION_ID, team_id: TEAM_ID, project_id: PROJECT_ID,
+          agent_id: PA_AGENT_ID, thread_id: THREAD_ID }]
+      }
+      if (sql.includes('default_run_credit_cap')) return [{ default_run_credit_cap: null }]
+      assert.match(sql, /UPDATE "agent_triggers"/)
+      const [healthDetail, healthReason, status] = values
       triggerUpdates.push({ healthDetail, healthReason, status })
       return [{ healthRevision: 1 }]
     },
     $executeRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
+      if (query.strings?.join('').includes('SET authorization_origin')) {
+        const encoded = query.values?.find((value): value is string =>
+          typeof value === 'string' && value.includes('"captured-authority"'))
+        authorizationOrigin = encoded ? JSON.parse(encoded) : null
+        return 1
+      }
       // The thread-run claim's advisory lock is not a queue enqueue.
       if (query.strings?.some((sql) => sql.includes('pg_advisory_xact_lock'))) {
         return 0
@@ -133,11 +204,17 @@ const createTriggerHarness = (
         (value): value is string =>
           typeof value === 'string' && value.includes('"actorContext"'),
       )
-      if (encoded) queuePayloads.push(JSON.parse(encoded))
+      if (encoded) {
+        const payload = JSON.parse(encoded)
+        assert.equal(payload.runId, admittedRunId)
+        queuePayloads.push(payload)
+      }
       return 1
     },
   }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     agentBinding: {
       findFirst: async () => agentBound ? { id: 'binding' } : null,
     },
@@ -167,6 +244,7 @@ const createTriggerHarness = (
         return teamScopeValid ? { id: TEAM_ID } : null
       },
     },
+    project: { findFirst: async () => teamScopeValid ? { id: PROJECT_ID } : null },
     thread: {
       findUnique: async () => ({
         channelId: CHANNEL_ID,
@@ -200,6 +278,7 @@ const createTriggerHarness = (
     queuePayloads,
     teamQueries,
     triggerUpdates,
+    saveConfig: (config) => { savedConfig = config },
     prisma: prisma as unknown as PrismaClient,
   }
 }
@@ -218,21 +297,25 @@ const fireSchedule = async (
     projectId: null,
     teamId: null,
   },
-): Promise<void> => queueTriggerRun(harness.prisma, {
-  admissionPolicy: 'scheduled_fail_closed',
-  dedupeKey: 'scheduled:one',
-  payload: { scheduledFor: '2026-07-19T10:00:00.000Z' },
-  source: 'scheduler',
-  trigger: {
-    agent,
-    agentId: PA_AGENT_ID,
-    config,
-    id: TRIGGER_ID,
-    targetChannelId: CHANNEL_ID,
-    targetThreadId: THREAD_ID,
-    type: 'interval',
-  },
-})
+): Promise<void> => {
+  harness.saveConfig(config)
+  await queueTriggerRun(harness.prisma, {
+    admissionPolicy: 'scheduled_fail_closed',
+    dedupeKey: 'scheduled:one',
+    payload: { scheduledFor: '2026-07-19T10:00:00.000Z' },
+    source: 'scheduler',
+    trigger: {
+      agent,
+      agentId: PA_AGENT_ID,
+      config,
+      id: TRIGGER_ID,
+      launchRevision: LAUNCH_REVISION,
+      targetChannelId: CHANNEL_ID,
+      targetThreadId: THREAD_ID,
+      type: 'interval',
+    },
+  })
+}
 
 test('schedule_task to PA firing preserves exact launch scope through memory', async () => {
   const config = await createSchedule()
@@ -309,9 +392,7 @@ test('revoked team member fails before a scheduled PA run is enqueued', async ()
   const harness = createTriggerHarness(false)
 
   await assert.rejects(fireSchedule(harness, config), /no longer a member/)
-  assert.deepEqual(harness.teamQueries[0]?.['members'], {
-    some: { userId: USER_ID },
-  })
+  assert.deepEqual(harness.teamQueries[0]?.['members'], { some: { userId: USER_ID } })
   // One transaction, and it is the health transition — which commits its own
   // alert enqueue atomically, so a crash cannot leave a dead schedule with no
   // alert. `queuePayloads` below is what proves no RUN was dispatched.
@@ -391,9 +472,7 @@ test('deactivated organization member fails before run enqueue', async () => {
     organizationId: ORGANIZATION_ID,
     userId: USER_ID,
   }])
-  assert.deepEqual(harness.teamQueries[0]?.['members'], {
-    some: { userId: USER_ID },
-  })
+  assert.deepEqual(harness.teamQueries[0]?.['members'], { some: { userId: USER_ID } })
   // One transaction, and it is the health transition — which commits its own
   // alert enqueue atomically, so a crash cannot leave a dead schedule with no
   // alert. `queuePayloads` below is what proves no RUN was dispatched.

@@ -1,0 +1,136 @@
+import { randomUUID } from 'node:crypto'
+import { createFirstEmail } from './first-email.mjs'
+import { createClientJourneys } from './journeys.mjs'
+
+const timestamp = '2026-11-04T10:30:00.000Z'
+const form = {
+  blocked: null, buttonLabel: 'Send', challenge: false, channel: true, counts: { total: 0, unread: 0 },
+  createdAt: timestamp, description: 'Contact our studio', id: 'c0000000-0000-4000-8000-000000000001',
+  fields: [{ help: '', kind: 'email', label: 'Email', options: [], propertyKey: 'email', required: true, tag: 'EMAIL' }],
+  installation: null, language: 'en-GB', listId: '50000000-0000-4000-8000-000000000001',
+  name: 'Studio enquiries', notify: null, redirectUrl: null, style: 'classic', successMessage: '',
+  title: 'Contact the studio', updatedAt: timestamp,
+}
+
+export function createNativeClientsFixture() {
+  let journeys = createClientJourneys()
+  let marker = randomUUID()
+  let firstEmail = createFirstEmail(marker, journeys.base.ids)
+  let sessionOrganization
+  const grants = new Set()
+  const recordGrant = (grant, origin) => {
+    const { ids } = journeys.base
+    if (grant.fixtureToken === true && grant.apiOrigin === origin
+      && grant.teamId === ids.team && grant.userId === ids.user && sessionOrganization && grant.organizationId === sessionOrganization
+      && /^[a-f0-9-]{36}$/i.test(grant.owner) && grant.routeKey && grant.generation
+      && /^\/(?:comms|compose|mail|calendar|channels\/inbox\/(?:all|mail))(?:[/?]|$)/.test(grant.path)) grants.add(grant.path)
+  }
+  let denied = false
+  let replies = 0
+  let dashboardQueueReads = 0
+  let failNextDashboardQueue = false
+  const control = (method, action) => {
+    if (method === 'POST' && action === 'reset') {
+      journeys = createClientJourneys()
+      marker = randomUUID()
+      firstEmail = createFirstEmail(marker, journeys.base.ids)
+      grants.clear()
+      denied = false
+      replies = 0
+      dashboardQueueReads = 0
+      failNextDashboardQueue = false
+    } else if (method === 'POST' && action === 'fail-next-dashboard-queue') {
+      failNextDashboardQueue = true
+    } else if (method === 'POST' && ['deny-forms', 'allow-forms'].includes(action)) {
+      denied = action === 'deny-forms'
+    } else if (method === 'POST' && action === 'advance-outbox') {
+      journeys.advance()
+    } else if (method !== 'GET' && !(method === 'POST' && firstEmail.control(action))) return { status: 400, data: {} }
+    return { status: 200, data: { marker, replies, denied, dashboardQueueReads, grants: [...grants],
+      firstEmail: firstEmail.state(), ...journeys.state() } }
+  }
+  const respond = async (route, request) => {
+    const { pathname, searchParams } = new URL(request.url())
+    const method = request.method()
+    const { base } = journeys
+    const { ids } = base
+    const json = data => route.fulfill({ json: { data } })
+    const error = (status, code, message) => route.fulfill({ status, json: { error: { code, message } } })
+    const isProtected = pathname === '/api/auth/me' || /^\/api\/v1\/(?:identity\/accounts|comms|messaging\/threads)(\/|$)/.test(pathname)
+    if (isProtected && request.headers().authorization !== 'Bearer connected-mail-e2e-token') {
+      return error(401, 'UNAUTHORIZED', 'Fixture sign-in required')
+    }
+    // Count the native team's projection separately from the embedded admin's fetches.
+    if (method === 'GET' && pathname === '/api/v1/comms/overview/queue' && searchParams.get('teamId') === ids.team
+      && !request.headers()['sec-fetch-mode'] && !request.headers().referer) {
+      dashboardQueueReads++
+      if (failNextDashboardQueue) {
+        failNextDashboardQueue = false
+        return error(503, 'DASHBOARD_QUEUE_UNAVAILABLE', 'The queue is temporarily unavailable')
+      }
+    }
+    const shared = async transform => base.respond({ fulfill: options => {
+      const { data } = JSON.parse(options.body)
+      return json(transform(data))
+    } }, request)
+    if (pathname === '/api/v1/comms/email/conversations') return method === 'POST'
+      ? firstEmail.post(request.postDataJSON(), json, error) : error(405, 'METHOD_NOT_ALLOWED', 'POST required')
+    if (firstEmail.active() && pathname === '/api/v1/comms/endpoints' && method === 'GET') return shared(firstEmail.endpoints)
+    if (await journeys.handle(route, request, shared) !== false) return
+    if (pathname === '/api/auth/me') return shared(me => {
+      const { teamId, organizationId, projectId } = me.context
+      sessionOrganization = organizationId
+      return { ...me, context: { ...me.context, teamInterface: 'work' },
+        user: { ...me.user, preferences: { navigationSections: { [teamId]: ['comms', 'channels', 'admin'] } } },
+        memberships: [{ organizationId, organizationName: 'Example Studio', role: 'owner',
+          projects: [{ projectId, projectName: 'Launch', teams: [
+            { teamId, teamName: 'Support and Studio Operations', interface: 'work' },
+          ] }] }] }
+    })
+    if (pathname === '/api/v1/identity/statuses') return json([])
+    if (pathname === '/api/v1/comms/outbox/lifecycle' && method === 'GET') return json({
+      canManage: true, version: 1, stages: [
+        { key: 'uncontacted', label: 'New enquiry', instruction: 'The team has not reached out.',
+          mark: 'uncontacted', color: '#829b9e' },
+        { key: 'cold', label: 'Waiting for a reply', instruction: 'The team has sent an introduction.',
+          mark: 'cold', color: '#598ead' },
+      ],
+    })
+    if (pathname === '/api/v1/comms/calendar/team-week' && method === 'GET') {
+      const roster = [{ userId: ids.user, displayName: 'Alex Example', self: true, colour: null },
+        { userId: ids.colleague, displayName: 'Sofia Rossi', self: false, colour: null }]
+      return json({ from: searchParams.get('from'), to: searchParams.get('to'), roster,
+        people: roster.map(person => ({ ...person, sharing: 'busy', calendar: 'not_connected', events: [],
+          workingHours: null, timeOff: [] })), items: [], calendars: [] })
+    }
+    if (pathname === '/api/v1/comms/contact-forms' && method === 'GET') return denied
+      ? error(403, 'FORBIDDEN', 'Access to contact forms was denied') : json({ forms: [form] })
+    if (pathname === '/api/v1/comms/contact-lists' && method === 'GET') return json({
+      lists: [{ id: form.listId, name: form.name, count: 0, consentRequired: true, createdAt: timestamp }],
+    })
+    if (pathname === '/api/v1/comms/newsletter/settings' && method === 'GET') return json({
+      brand: { industry: null, ownPictures: {}, socialLinks: [] }, challenge: null, followUp: { byList: {}, defaultAgentId: null },
+      picturesFolder: null, postalAddress: 'Studio House',
+    })
+    if (method === 'GET' && ['/api/v1/comms/newsletter/agents', '/api/v1/comms/newsletter/subscriber-alerts/agents'].includes(pathname)) return json({ agents: [] })
+    if (method === 'GET' && pathname === '/api/v1/comms/newsletter/senders') return json({ senders: [] })
+    if (method === 'GET' && pathname === '/api/v1/comms/newsletter/subscriber-alerts') return json({
+      agentId: null, channel: 'off', cadence: 'daily', timezone: 'Europe/London', agentUnavailable: false, emailUnavailable: false,
+    })
+    const reader = '/api/v1/comms/conversations/' + ids.conversation
+    if (pathname === reader && method === 'GET') return shared(data => ({
+      ...data, messages: data.messages.map(row => row.id === ids.inbound
+        ? { ...row, body: 'Fixture receipt ' + marker } : row),
+    }))
+    if (pathname === reader + '/replies' && method === 'POST') {
+      const body = request.postDataJSON()
+      if (body.streamId !== ids.stream || body.inReplyToMessageId !== ids.inbound
+        || body.expectedSendFenceRevision !== 1 || body.expectedRevision !== 1 + replies
+        || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(body.idempotencyKey ?? '')
+        || body.body !== 'Fixture reply ' + marker) return error(409, 'STALE_REPLY', 'Reply does not match this fixture')
+      replies++
+    }
+    return base.respond(route, request)
+  }
+  return { control, recordGrant, respond }
+}

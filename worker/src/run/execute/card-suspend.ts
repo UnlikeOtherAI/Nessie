@@ -1,3 +1,4 @@
+import { reconcileParkedCardBestEffort } from '../../parked-card.js'
 import { type RunExecuteJobPayload } from '@nessie/schemas'
 import type { InvocationRecord } from '@nessie/runtime'
 import { Prisma } from '@prisma/client'
@@ -6,6 +7,7 @@ import {
   applySuspendedState,
   persistSuspensionCheckpoint,
   postSuspensionNotice,
+  writeSuspensionNotice,
 } from './run-suspend.js'
 import { generateCheckpointNote } from './run-stop.js'
 import type { RunInference } from './run-inference.js'
@@ -14,6 +16,7 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 export type CardSuspendPlan = {
   cardId: string
   checkpointId: string
+  appConnection?: boolean
 }
 
 /**
@@ -29,6 +32,7 @@ export const prepareCardSuspend = async (
   context: RunContext,
   input: {
     cardId: string
+    appConnection?: boolean
     goal: string
     inference: RunInference
     invocationSink: InvocationRecord[]
@@ -47,7 +51,7 @@ export const prepareCardSuspend = async (
     priorGeneration: input.priorGeneration,
     reason: 'card_response',
   })
-  return { cardId: input.cardId, checkpointId }
+  return { cardId: input.cardId, checkpointId, appConnection: input.appConnection }
 }
 
 export const suspendRunForCard = async (
@@ -60,28 +64,51 @@ export const suspendRunForCard = async (
   },
 ): Promise<void> => {
   const responseText = input.responseText.trim()
-  if (responseText) {
+  let announceNotice: (() => Promise<void>) | undefined
+  if (responseText && !input.appConnection) await context.assertInvestigationCurrent?.()
+  if (responseText && input.appConnection) {
     await postSuspensionNotice(deps, context, { content: responseText })
   }
 
-  // The row carries what the press needs to bring this run back: which run to
-  // resume, and the enqueue-time actor context to resume it as. Both are
-  // server-authored, exactly as `ApprovalRequest.resumeState` is.
-  await deps.prisma.agentCard.updateMany({
-    data: {
-      resumeState: {
-        actorContext: payload.actorContext,
-        interactive: payload.interactive ?? false,
-        messageId: payload.messageId,
-      } as Prisma.InputJsonValue,
-      waitRunId: context.run.id,
-    },
-    where: { id: input.cardId, status: 'open', waitRunId: null },
-  })
-
   await applySuspendedState(deps, payload, context, {
+    // The answer may already be on the card. Complete its wait binding and
+    // park the run under one card-row lock, whichever operation won first.
+    bindCard: input.appConnection ? undefined : async tx => {
+      const result = await tx.agentCard.updateMany({
+        where: {
+          id: input.cardId, runId: context.run.id, resumeState: { equals: Prisma.DbNull },
+          run: { status: 'running' },
+          OR: [{ waitRunId: null }, { waitRunId: context.run.id }],
+        },
+        data: {
+          waitRunId: context.run.id,
+          resumeState: {
+            actorContext: payload.actorContext,
+            interactive: payload.interactive ?? false,
+            messageId: payload.messageId,
+          } as Prisma.InputJsonValue,
+        },
+      })
+      if (result.count === 1) {
+        if (responseText) announceNotice = await writeSuspensionNotice(tx, deps, context, { content: responseText })
+        return true
+      }
+      // A replay after parking or cancellation needs no more writes. A live
+      // run with a different or missing card must fail visibly.
+      const settled = await tx.agentCard.findFirst({
+        where: { id: input.cardId, runId: context.run.id, run: { status: { not: 'running' } } }, select: { id: true },
+      })
+      if (!settled) throw new Error('The running job could not bind its waiting card.')
+      return false
+    },
     agentStatus: 'waiting_input',
     invocations: input.invocations,
     runStatus: 'waiting_input',
   })
+  await announceNotice?.()
+  if (!input.appConnection) {
+    // The press can commit while the checkpoint note is being generated.
+    // Retry through API maintenance if the process stops or admission is temporarily unavailable.
+    await reconcileParkedCardBestEffort(deps.prisma, input.cardId, deps.humanAuthorityAdmission)
+  }
 }

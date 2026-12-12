@@ -1,0 +1,5 @@
+Nessie — macOS
+
+Apple macOS 0.1.3 (2) is in the beta workflow. No fresh native Mac screenshot or signed-in journey was verified here.
+
+A web reference is not evidence of a native platform run. Original image dimensions are retained.

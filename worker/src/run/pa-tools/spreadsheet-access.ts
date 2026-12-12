@@ -1,17 +1,20 @@
+import { toolPersonReader } from '../person-displays.js'
 import {
   canReadSpace,
   canWriteSpace,
   createSpreadsheetService,
+  ensureMyDocsSpace,
   type KnowledgePageRecord,
   type KnowledgeSpaceRecord,
   type SpreadsheetWriteActor,
 } from '@nessie/knowledge'
 import { attributionFromActorContext, type LedgerAttribution } from '@nessie/runtime'
-import { fallbackAgentBackgroundColor } from '@nessie/schemas'
+import { fallbackAgentBackgroundColor, parseSystemHomeKey } from '@nessie/schemas'
 
+import { runDelegatesToRequestingPerson } from '../delegated-identity.js'
 import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { buildSpaceViewerPrincipal } from './access.js'
+import { buildSpaceViewerPrincipal, resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
 import {
   canReadPageVersions,
@@ -56,6 +59,7 @@ export const spreadsheetServiceFor = (
   const provider = createWorkerKnowledgeProvider(context)
   return createSpreadsheetService({
     prisma: context.prisma,
+    personNames: toolPersonReader(context),
     fileService: fileServiceFor(context.prisma),
     // The run's own provider, so a version an agent's edit produces carries the
     // run's disclosure basis and is indexed exactly as any other page's is.
@@ -157,7 +161,7 @@ export const openSpreadsheetPage = async (
   // from and by every retained version's own basis, so anything the run says
   // afterwards inherits that boundary.
   recordKnowledgeSpaceRead(context, [space])
-  recordPageVersionRead(context, page)
+  await recordPageVersionRead(context, page)
 
   return { page, space, canWrite: mode === 'write' || canWriteSpace(space, viewer) }
 }
@@ -183,4 +187,33 @@ export const openSpreadsheetSpace = async (
   }
   recordKnowledgeSpaceRead(context, [space])
   return space
+}
+
+/** An omitted destination means My Docs only in the requesting person's own home. */
+export const defaultSpreadsheetSpaceId = async (context: BuiltinToolRuntimeContext): Promise<string> => {
+  const runContext = context.runContext
+  const userId = resolveEffectiveUserId(context)
+  const home = parseSystemHomeKey(runContext?.channel.dmKey)
+  const teamId = resolveRunTeamId(context)
+  if (!runContext || !context.channel.projectId || !userId || home?.userId !== userId || home.teamId !== teamId
+    || !runDelegatesToRequestingPerson({
+      agentKind: runContext.agent.agentKind,
+      systemSlug: runContext.agent.systemSlug,
+      organizationId: String(context.channel.organizationId),
+      systemChannelType: runContext.channel.systemChannelType,
+      dmKey: runContext.channel.dmKey,
+    })) {
+    throw new Error('spaceId is required outside your private home conversation.')
+  }
+  const { viewer } = await resolveKnowledgeAccessViewers(context)
+  if (!viewer.baseEntitled || viewer.userId !== userId || viewer.team?.teamId !== teamId) {
+    throw new Error('My Docs is not available to this requester in the current team.')
+  }
+  const { spaceId } = await ensureMyDocsSpace(context.prisma, {
+    organizationId: String(context.channel.organizationId),
+    projectId: context.channel.projectId,
+    teamId,
+    userId,
+  })
+  return spaceId
 }

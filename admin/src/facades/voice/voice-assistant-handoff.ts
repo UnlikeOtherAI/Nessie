@@ -32,6 +32,8 @@ export const createAssistantHandoff = (deps: {
   api: VoiceApi
   /** Speaks a delivered reply through the model, in its own voice. */
   speak: (text: string) => void
+  /** Notifies the UI whenever a user message or agent reply enters the main chat. */
+  onChatUpdated?: () => void
   voiceSessionId: string
 }): AssistantHandoff => {
   let stopped = false
@@ -63,6 +65,7 @@ export const createAssistantHandoff = (deps: {
         const replies = await deps.api.repliesAfter(deps.voiceSessionId, afterMessageId)
         const reply = replies.find((message) => message.text.trim().length > 0)
         if (reply) {
+          deps.onChatUpdated?.()
           if (!stopped) deps.speak(reply.text)
           return
         }
@@ -77,6 +80,7 @@ export const createAssistantHandoff = (deps: {
     dispatch: async (text, providerCallId) => {
       try {
         const created = await deps.api.sendToAssistant(deps.voiceSessionId, text, providerCallId)
+        deps.onChatUpdated?.()
         void awaitReply(created.messageId)
         return {
           status: 'working',

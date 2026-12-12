@@ -42,7 +42,9 @@ test('the knowledge document and editor keep their nested stage ids and prioriti
 
 test('knowledge stages and the history dialog own Back through navigation primitives', () => {
   assert.doesNotMatch(team, /useLocalBack/)
-  assert.match(team, /<Dialog[\s\S]*title=\{t\('versionHistory'\)\}/)
+  assert.match(team, /<KnowledgeHistoryDialog/)
+  const history = readSource('../src/components/features/knowledge/KnowledgeHistoryDialog.tsx')
+  assert.match(history, /<Dialog[\s\S]*onClose=\{closeHistory\}/)
   // The document stage is inactive on split/desktop layouts. Mounting the
   // dialog there hid it despite the History action updating navigation state.
   assert.match(team, /const historyInDocumentStage = stacked && documentOpen/)
@@ -105,7 +107,9 @@ test('inner knowledge surfaces render or publish the stage Back from one action'
 
   const pane = readSource('../src/components/features/knowledge/KnowledgePane.tsx')
   assert.match(pane, /onBack\?: \(\) => void/)
-  assert.match(pane, /<ScreenHeader role=\"panel\" active=\{isStage\}/)
+  assert.match(pane, /role=\{screen \? 'screen' : 'panel'\} active=\{screen \|\| isStage\}/)
+  assert.match(pane, /flowOwnsBack=\{!screen\}/)
+  assert.match(pane, /back\?\.onBack \?\? onBack/)
 
   for (const path of [
     '../src/components/features/knowledge/PagePreview.tsx',
@@ -120,7 +124,7 @@ test('an inline host delegates document placement to the active Finder view', ()
   // full-surface detail. History remains an overlay over either Finder view.
   assert.match(
     team,
-    /const documentOpen = Boolean\(current\) && \(stacked \|\| !editorOpen\)/,
+    /const documentOpen = ownsKnowledgeDocumentStage\(pathname\) && Boolean\(current\) && \(stacked \|\| !editorOpen\)/,
   )
   assert.match(
     team,

@@ -1,0 +1,14 @@
+{
+  "label": "订阅电子报",
+  "title": "获取 Nessie 动态",
+  "description": "Nessie 的产品新闻与更新。",
+  "requiredNote": "表示必填",
+  "emailLabel": "电子邮件地址",
+  "submit": "订阅电子报",
+  "success": "就差一步。我们已向你发送一封邮件，请点击其中的链接确认你的邮箱地址。",
+  "errors": {
+    "email": "请输入有效的电子邮件地址。",
+    "failed": "出了点问题，请重试。",
+    "required": "此项为必填。"
+  }
+}

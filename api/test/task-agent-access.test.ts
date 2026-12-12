@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createAgentRecord, listAgentsForUser } from '@nessie/team-admin'
 
-import { assignTask, createHumanTask } from '../src/sections/tasks/public.js'
+import { assignTask, createHumanTask } from '../src/services/tasks.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -14,10 +14,11 @@ const actorFor = (
   organizationId: string,
   userId: string,
   role: 'member' | 'owner',
+  teamId: string,
 ): AuthorizedActionContext => ({
   actionContext: { requestId: `task-agent-access-${role}` },
   actor: { actorId: userId, actorType: 'user', roles: [role] },
-  tenant: { organizationId },
+  tenant: { organizationId, teamId },
 }) as AuthorizedActionContext
 
 const seed = async (prisma: PrismaClient) => {
@@ -88,7 +89,7 @@ dbTest('a member cannot assign another member’s private agent to a task', asyn
       },
       'the private agent home belongs to this test fixture’s organization, project, and team',
     )
-    const actorContext = actorFor(fixture.organizationId, fixture.memberId, 'member')
+    const actorContext = actorFor(fixture.organizationId, fixture.memberId, 'member', fixture.teamId)
 
     const created = await createHumanTask(prisma, {
       actorContext,
@@ -103,6 +104,7 @@ dbTest('a member cannot assign another member’s private agent to a task', asyn
       data: {
         createdByUserId: fixture.memberId,
         organizationId: fixture.organizationId,
+        projectId: fixture.projectId,
         title: 'Existing task',
       },
       select: { id: true },
@@ -124,9 +126,10 @@ dbTest('an owner can assign an unbound team agent offered by their picker', asyn
       organizationId: fixture.organizationId,
       ownerUserId: fixture.privateOwnerId,
       role: 'assistant',
+      teamId: fixture.teamId,
     })
-    const actorContext = actorFor(fixture.organizationId, fixture.ownerId, 'owner')
-    const pickerAgents = await listAgentsForUser(prisma, fixture.ownerId, fixture.organizationId, true)
+    const actorContext = actorFor(fixture.organizationId, fixture.ownerId, 'owner', fixture.teamId)
+    const pickerAgents = await listAgentsForUser(prisma, fixture.ownerId, fixture.organizationId, fixture.teamId, true)
     assert.equal(pickerAgents.some((agent) => agent.id === teamAgent.id), true)
 
     const created = await createHumanTask(prisma, {
@@ -143,6 +146,7 @@ dbTest('an owner can assign an unbound team agent offered by their picker', asyn
       data: {
         createdByUserId: fixture.ownerId,
         organizationId: fixture.organizationId,
+        projectId: fixture.projectId,
         title: 'Owner can reassign an unbound team agent',
       },
       select: { id: true },
@@ -155,5 +159,23 @@ dbTest('an owner can assign an unbound team agent offered by their picker', asyn
     })
     assert.ok(!('error' in assigned))
     assert.equal(assigned.assigneeAgentId, teamAgent.id)
+  })
+})
+
+// An orphan has neither a canonical project nor a product-specific selected-team binding.
+dbTest('an unscoped task is unavailable to selected-team assignment', async () => {
+  await withDb(async (prisma, fixture) => {
+    const task = await prisma.task.create({ data: {
+      organizationId: fixture.organizationId, createdByUserId: fixture.ownerId, title: 'Unscoped task',
+    } })
+    const agent = await createAgentRecord(prisma, {
+      name: 'Selected-team agent', organizationId: fixture.organizationId, teamId: fixture.teamId,
+      ownerUserId: fixture.ownerId, role: 'assistant',
+    })
+    const assigned = await assignTask(prisma, {
+      actorContext: actorFor(fixture.organizationId, fixture.ownerId, 'owner', fixture.teamId),
+      assigneeAgentId: agent.id, organizationId: fixture.organizationId, taskId: task.id,
+    })
+    assert.deepEqual(assigned, { error: 'NOT_FOUND' })
   })
 })

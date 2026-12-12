@@ -1,0 +1,31 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000104",
+  "slug": "outlook-mail",
+  "kind": "builtin",
+  "listing": {
+    "name": "nessie-builtin-outlook-mail",
+    "displayName": "Outlook Mail",
+    "vendor": "Microsoft",
+    "integration": "microsoft-365",
+    "authMethod": "oauth2",
+    "shortDescription": "Your assistant reviews new Outlook mail. Nessie reads your mail and never sends it.",
+    "longDescription": "Sign in with Microsoft on the Microsoft 365 page. Nessie then imports your new mail every few minutes, and an Email received trigger can wake your Personal Assistant to review a message when it arrives.\n\nNessie only reads your mail. It does not send, move or delete anything in Outlook.",
+    "websiteUrl": "https://outlook.office.com",
+    "primaryCategory": "communication",
+    "secondaryCategories": [],
+    "tags": [
+      "email",
+      "inbox",
+      "microsoft 365"
+    ],
+    "aliases": [
+      "outlook",
+      "outlook mail",
+      "microsoft mail",
+      "exchange",
+      "email",
+      "office 365",
+      "microsoft 365"
+    ]
+  }
+}

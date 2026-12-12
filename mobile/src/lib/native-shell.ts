@@ -1,6 +1,6 @@
 import type { AppIconVariant } from '../../modules/nessie-app-icon'
 import { IPHONE_TAB_BAR_HEIGHT } from './iphone-tab-bar'
-import { TABS } from './tabs'
+import { SCREEN_SECTIONS } from './navigation-tabs'
 
 export type NativeShellInfo = {
   /**
@@ -8,18 +8,50 @@ export type NativeShellInfo = {
    * (nessie-app-icon). Published with every load, because a reload starts a
    * page that has never heard the answer to an earlier switch.
    */
+  chatApiOrigin?: string
+  teamPicker?: boolean
+  channelsHome?: boolean
+  chatPreview?: boolean
+  /**
+   * This build presents the page's screens in a system navigation stack: all
+   * of them on a phone, the detail beside its own list column on an iPad.
+   */
+  nativeStack?: boolean
+  /**
+   * The Clients sections this build draws natively (`ClientsSection` in
+   * modules/nessie-chat/ios/Clients/ClientsRoute.swift). The page routes only these.
+   */
+  nativeClients?: string[]
+  /**
+   * The Dev screens this build draws natively (`DevSection` in
+   * modules/nessie-chat/ios/DevRoute.swift, and android-ui/dev). On iOS they ride
+   * the same handoff as Clients, so a build offers them only where it offers
+   * Clients in a stack. Android draws them over the page, in the chat preview.
+   */
+  nativeDev?: string[]
   appIcon: AppIconVariant | null
   bottomInset: number
   clientId: string
-  formFactor: 'ipad' | 'large-phone-landscape' | 'phone'
+  formFactor: 'ipad' | 'tablet' | 'large-phone-landscape' | 'phone'
   platform: string
   pendingPushPath: string | null
+  sideTabs?: boolean
   /**
    * Whether this build can place a CallKit call. The admin asks before it
    * offers the call button a native path, because an older installed build has
    * the button and not the module.
    */
   voiceCall: boolean
+  /** This shell reports whether the OS accepted a hosted authorization URL. */
+  connectorAuthorizationAcknowledgement: boolean
+  fileExport: boolean
+  /**
+   * This app's own sign-in return (`AUTH_CALLBACK_URL`). The admin asks the
+   * provider to return there, since each app owns only its own scheme.
+   */
+  authCallbackUrl: string
+  /** Which app this build is (`APP_VARIANT.id`: `nessie` or `family`); the family app's page routes under `/app`. */
+  app: string
 }
 
 /**
@@ -27,6 +59,41 @@ export type NativeShellInfo = {
  * sentinel on its own line: a builder may end in an expression or IIFE without
  * a terminator, where a space would change the JavaScript grammar.
  */
+const CLIENTS_SECTION = /^[a-zA-Z][a-zA-Z0-9]{0,31}$/
+
+/** The module's advertised Clients or Dev sections, kept to well-formed names and at most 32 of them. */
+export const readNativeClientsSections = (value: unknown): string[] => Array.isArray(value)
+  ? [...new Set(value.filter((item): item is string => typeof item === 'string' && CLIENTS_SECTION.test(item)))]
+    .slice(0, 32)
+  : []
+
+/** Both the initial document and later display updates advertise the same capabilities. */
+export const nativeChatShellCapabilities = ({
+  formFactor, chatPreview, hasNativeStack, hasClientsLandscape, nativeClients, nativeDev = [], chatApiOrigin,
+}: {
+  formFactor: NativeShellInfo['formFactor']; chatPreview: boolean; hasNativeStack: boolean
+  hasClientsLandscape?: boolean; nativeClients: string[]; nativeDev?: string[]; chatApiOrigin?: string
+}) => {
+  const hasStackLayout = hasNativeStack && (formFactor === 'phone' || formFactor === 'ipad')
+  const clientsLandscape = hasNativeStack && hasClientsLandscape && formFactor === 'large-phone-landscape'
+  return {
+    chatPreview: chatPreview && formFactor !== 'tablet', chatApiOrigin,
+    nativeStack: chatPreview && hasStackLayout,
+    nativeClients: hasStackLayout || clientsLandscape ? nativeClients : [],
+    // Dev has no landscape column of its own, so a turned phone shows it on the page. A phone
+    // without the stack (Android) draws Dev where it draws its other native pages: in the preview.
+    nativeDev: (hasStackLayout && nativeClients.length > 0) || (chatPreview && !hasNativeStack && formFactor === 'phone')
+      ? nativeDev : [],
+  }
+}
+
+/** The document must confirm the build's scope and API even when the chat preview is enabled. */
+export const claimsNativeClientsStack = (
+  capabilities: Pick<NativeShellInfo, 'nativeClients' | 'chatApiOrigin'>,
+  destination: { clientsStack?: boolean; apiOrigin?: string },
+): boolean => Boolean(capabilities.nativeClients?.length && capabilities.chatApiOrigin
+  && destination.clientsStack === true && destination.apiOrigin === capabilities.chatApiOrigin)
+
 export const wrapNativeWebViewScript = (script: string): string => `${script}\ntrue;`
 
 export const createNativePushSurfaceClientId = (): string => {
@@ -40,12 +107,31 @@ export const createNativePushSurfaceClientId = (): string => {
 // The hosted admin projects a screen onto an older installed shell's last
 // accepted section. Publish this build's actual tab set before web content
 // loads so it can send `comms` directly to shells that have the sixth tab.
-export const nativeShellInfoScript = (info: NativeShellInfo): string => `
-window.__nessieNativeShell = { appIcon: ${JSON.stringify(info.appIcon !== null)}, bottomInset: ${
+export const nativeShellInfoScript = (info: NativeShellInfo): string => {
+  // An iPad that draws its own sections and list column needs neither the page's rail nor its toolbar.
+  const padStack = info.nativeStack === true && info.formFactor === 'ipad'
+  const sidebar = !padStack && (info.formFactor === 'ipad' || info.formFactor === 'tablet')
+  const sections = readNativeClientsSections(info.nativeClients)
+  const clients = info.platform === 'ios' && info.app === 'nessie'
+    && (info.formFactor === 'phone' || info.formFactor === 'ipad' || info.formFactor === 'large-phone-landscape')
+    && sections.length > 0 && info.chatApiOrigin
+  const devSections = readNativeClientsSections(info.nativeDev)
+  const previewPages = info.platform === 'android' && info.app === 'nessie' && info.formFactor === 'phone'
+    && info.chatPreview && info.chatApiOrigin
+  const dev = ((clients && info.formFactor !== 'large-phone-landscape') || previewPages) && devSections.length > 0
+  const chatCapabilities = {
+    ...(info.nativeStack ? { nativeStack: 1 } : {}),
+    ...(info.chatPreview ? { chatPreview: 2, menuColumns: 1, channelPanels: 1 } : {}),
+    ...(info.chatPreview || clients ? { chatApiOrigin: info.chatApiOrigin } : {}),
+    ...(clients ? { nativeClients: sections } : {}),
+    ...(dev ? { nativeDev: devSections } : {}),
+  }
+  return `
+window.__nessieLocalDictation = true;
+window.__nessieNativeDictationControls = true;
+window.__nessieNativeShell = { ...${JSON.stringify(chatCapabilities)}, ${info.channelsHome ? 'channelsHome: 1, ' : ''}${info.teamPicker ? 'teamPicker: 1, ' : ''}appIcon: ${JSON.stringify(info.appIcon !== null)}, ${info.sideTabs ? 'sideTabs: true, ' : ''}bottomInset: ${
   JSON.stringify(info.bottomInset)
-}, platform: ${JSON.stringify(info.platform)}, formFactor: ${JSON.stringify(info.formFactor)}, voiceCall: ${
-  JSON.stringify(info.voiceCall)
-}, screenSections: ${JSON.stringify(TABS.map((tab) => tab.key))} };
+}, tabletToolbar: ${JSON.stringify(sidebar)}, navigation: ${JSON.stringify(sidebar ? 'sidebar' : 'tabs')}, platform: ${JSON.stringify(info.platform)}, formFactor: ${JSON.stringify(info.formFactor)}, voiceCall: false, scopedVoiceCall: ${JSON.stringify(info.voiceCall)}, connectorAuthorizationAcknowledgement: ${JSON.stringify(info.connectorAuthorizationAcknowledgement)}, fileExport: ${JSON.stringify(info.fileExport)}, authCallbackUrl: ${JSON.stringify(info.authCallbackUrl)}, app: ${JSON.stringify(info.app)}, consentReturn: true, linkShare: true, projectShortcuts: true, navigationTabs: true, screenSections: ${JSON.stringify(SCREEN_SECTIONS)} };
 window.__nessieNativeAppForeground = true;
 ${info.appIcon ? `window.__nessieNativeAppIcon = ${JSON.stringify(info.appIcon)};` : ''}
 window.__nessiePushSurfaceClientId = ${JSON.stringify(info.clientId)};
@@ -58,13 +144,16 @@ ${info.pendingPushPath ? `try {
 } catch (e) {}` : ''}
 true;
 `
+}
 
 // While the keyboard is up the WebView frame ends at its top edge, above the
 // tab bar and the home indicator, so there is nothing left to clear — keeping
 // the clearance would open a tab-bar-sized gap between composer and keyboard.
-export const nativePhoneTabBarClearanceScript = (bottomInset: number, keyboardOpen = false): string => {
+export const nativePhoneTabBarClearanceScript = (
+  bottomInset: number, keyboardOpen = false, sideTabs = false,
+): string => {
   const safeBottomInset = Number.isFinite(bottomInset) ? Math.max(0, bottomInset) : 0
-  const clearance = keyboardOpen ? 0 : IPHONE_TAB_BAR_HEIGHT + safeBottomInset
+  const clearance = keyboardOpen ? 0 : (sideTabs ? 0 : IPHONE_TAB_BAR_HEIGHT) + safeBottomInset
   return `
 try {
   document.documentElement.style.setProperty(

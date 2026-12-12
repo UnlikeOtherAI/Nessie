@@ -1,0 +1,36 @@
+{
+  "intro": "A maior parte das empresas funciona com software mais antigo do que as pessoas que o usam: um painel de administração, um sistema de reservas, uma ferramenta interna que faz o trabalho e não será substituída este ano. Um colaborador digital é um agente do Nessie que vive dentro desse software. Cole um único fragmento de código na página, e abre-se um chat ao lado — o assistente à maneira do ChatGPT que a sua equipa desejava que essa ferramenta tivesse, sem reconstruir a ferramenta.",
+  "how": {
+    "title": "Como funciona",
+    "items": [
+      "<strong>Um só fragmento.</strong> No Admin do Nessie, regista o endereço do site e copia o seu script de instalação. Acrescente esse único script à sua aplicação Web ou ao seu painel de administração, e o chat está presente em todas as páginas.",
+      "<strong>Vê a página em que a pessoa está.</strong> O agente lê o que está no ecrã — o formulário, a tabela, as ligações — e trabalha com as permissões da própria pessoa nesse sistema. Não obtém mais acesso do que a pessoa tem.",
+      "<strong>Faz coisas.</strong> Com a permissão da pessoa, preenche o formulário, segue a ligação, usa os controlos: a tarefa de vinte cliques passa a ser uma frase.",
+      "<strong>Lembra-se de como.</strong> Um administrador pode ensinar-lhe, a partir do chat, um procedimento reutilizável — como se processa um reembolso neste sistema, como se altera uma reserva. O procedimento é revisto antes de ser guardado, e tudo o que seja específico de uma pessoa ou de um cliente é retirado.",
+      "<strong>Corrige-o uma vez.</strong> Diga-lhe o que não gostou e não volta a acontecer."
+    ],
+    "demo": {
+      "channel": "O seu sistema de reservas · assistente da página",
+      "members": "1 pessoa · 1 agente",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "mude a reserva da sala Faraó da família Tanaka para domingo às 16:00",
+      "reply": "Feito — mudada para domingo às 16:00 e o email de confirmação está em fila para a sua aprovação.",
+      "chip": "Três ecrãs, uma frase"
+    }
+  },
+  "team": {
+    "title": "Trabalha com toda a equipa, em vez de a substituir",
+    "text": "Um colaborador digital é membro da mesma equipa do Nessie que as suas pessoas e os seus outros agentes. O que aprende sobre um procedimento no painel de administração fica disponível para o agente de apoio que responde a um email e para o agente comercial que atualiza o CRM. Entra nos canais, pode ser questionado num fio, e a pessoa que usa a ferramenta continua a mandar em cada ação que o agente executa em seu nome."
+  },
+  "suite": {
+    "title": "Parte do todo",
+    "text": "Os colaboradores digitais integram-se com o resto do Nessie: o <crm>CRM e os canais de clientes</crm>, o <sales>departamento comercial</sales> e os agentes com os seus próprios endereços de email e números de telefone. O agente de um restaurante verifica o stock no sistema de stock e pergunta na quarta-feira se deve fazer a encomenda; uma clínica regista as marcações no sistema de agenda que lhe foi dado. Veja as páginas do <restaurant>restaurante</restaurant>, da <clinic>clínica</clinic> e da <estateAgents>agência imobiliária</estateAgents>."
+  },
+  "start": {
+    "title": "Como começar",
+    "text": "As pessoas iniciam sessão com a UnlikeOtherAI dentro do chat e escolhem a equipa que paga a inferência, segundo as regras de modelo e de créditos já existentes dessa equipa. A configuração técnica — a origem exata, o script, a gaveta de Ajuda que usa a mesma integração — está na página de <siteAgents>configuração do agente de site</siteAgents>.",
+    "setUp": "Configurar um colaborador digital",
+    "talk": "Fale connosco primeiro"
+  }
+}

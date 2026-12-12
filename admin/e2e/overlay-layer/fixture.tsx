@@ -18,14 +18,15 @@ import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDi
 import { Dialog } from '../../src/components/shared/Dialog'
 import { useProjectBoards } from '../../src/facades/boards/hooks'
 import { useProjects } from '../../src/facades/projects/hooks'
-import { PhoneNavigationProvider, usePhoneNavigation } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
+import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../src/navigation/PhoneNavigationContext'
 import { PhoneNavigationViewport } from '../../src/layouts/admin-shell/PhoneNavigationViewport'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { useNavigationLayout } from '../../src/navigation/mobile-shell'
 import { NestedStage } from '../../src/navigation/NestedStage'
 import { BoardSettingsPage } from '../../src/pages/project/BoardSettingsPage'
 import { ChannelConversationComposePage } from '../../src/pages/ChannelConversationComposePage'
-import { useConversationDetails } from '../../src/pages/channels/useConversationDetails'
+import { useConversationDetails } from '../../src/components/features/channels/workspace/useConversationDetails'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { initializeLocalization } from '../../src/i18n/i18n'
@@ -128,7 +129,7 @@ const get = async (path: string) => {
   if (route === '/api/v1/identity/users' || route === '/api/v1/tasks/assignees') {
     return [{ displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: PERSON }]
   }
-  if (route === '/api/v1/agents/personal-assistant') return null
+  if (route === '/api/v1/messaging/personal-assistant') return null
   if (route === '/api/v1/tasks/projects') return [{ id: PROJECT, memberCount: 1, name: 'Checkout', organizationId: ORG }]
   if (route === `/api/v1/tasks/projects/${PROJECT}/boards`) return [board]
   if (route === `/api/v1/tasks/projects/${PROJECT}/labels`) return { labels }
@@ -294,7 +295,9 @@ const StageScreen = () => {
  * a button, and Details is composed exactly as the Channels page composes it.
  */
 const ConversationScreen = () => {
+  const navigation = usePhoneNavigation()
   const details = useConversationDetails({
+    onClose: () => navigation?.performRouteBack(),
     activeChannel: channel,
     agents: [],
     allUsers: [person],

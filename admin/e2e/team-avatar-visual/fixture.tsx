@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
 
-import { TeamAvatar } from '../../src/components/primitives/TeamAvatar'
+import { TeamAvatar } from '../../src/components/shared/TeamAvatar'
 import '../../src/styles.css'
 
 const icon = `data:image/svg+xml,${encodeURIComponent(`

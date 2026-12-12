@@ -4,7 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { checkNativeCatalogs, checkRustNativeKeys, checkTranslations, checkWindowsInstallerLocales, LOCALES } from './lint-translations.mjs';
+import {
+  checkAppleStringCatalog, checkClientsStringCatalogs, checkNativeCatalogs, checkRustNativeKeys, checkTranslations, checkWebCatalogs, checkWindowsInstallerLocales, LOCALES,
+  webLocaleCodes,
+} from './lint-translations.mjs';
 
 async function fixture(t, { catalogs = {}, source = "const { t } = useTranslation('accountMenu'); t('greeting', { name });" } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'nessie-i18n-'));
@@ -14,17 +17,10 @@ async function fixture(t, { catalogs = {}, source = "const { t } = useTranslatio
   await mkdir(i18n, { recursive: true });
   await mkdir(sourceRoot, { recursive: true });
   await writeFile(join(i18n, 'namespaces.ts'), "export const translationNamespaces = ['accountMenu'] as const\n");
-  const registry = LOCALES.map((locale, index) =>
-    `import locale${index} from './locales/${locale}/catalog'\n`).join('')
-    + 'export const catalogs = {\n'
-    + LOCALES.map((locale, index) => `  '${locale}': locale${index},\n`).join('')
-    + '}\n';
-  await writeFile(join(i18n, 'catalogs.ts'), registry);
+  await writeFile(join(i18n, 'catalogs.ts'), 'export const loadCatalog = async (language) => language\n');
   await writeFile(join(sourceRoot, 'page.tsx'), source);
   for (const locale of LOCALES) {
     await mkdir(join(i18n, 'locales', locale), { recursive: true });
-    await writeFile(join(i18n, 'locales', locale, 'catalog.ts'),
-      "import accountMenu from './accountMenu.json'\nexport default {\n  accountMenu,\n}\n");
     const values = catalogs[locale] ?? catalogs.default ?? { greeting: 'Hello {{name}}' };
     await writeFile(join(i18n, 'locales', locale, 'accountMenu.json'), JSON.stringify(values));
   }
@@ -56,12 +52,47 @@ test('requires the Czech few form for pluralized strings', async (t) => {
   assert.ok(errors.some((error) => error.includes('cs/accountMenu.json: missing Czech few form items_few')));
 });
 
+test('accepts i18next plural base calls only when both English forms exist', async (t) => {
+  const paths = await fixture(t, {
+    catalogs: { default: { items_one: '{{count}} item', items_other: '{{count}} items' } },
+    source: "const { t } = useTranslation('accountMenu'); t('items', { count: 2 });",
+  });
+  assert.deepEqual(await checkTranslations(paths.i18n, paths.sourceRoot), []);
+  const english = join(paths.i18n, 'locales/en-GB/accountMenu.json');
+  await writeFile(english, JSON.stringify({ items_one: '{{count}} item' }));
+  const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
+  assert.ok(errors.some((error) => error.includes('missing translation key accountMenu.items')));
+});
+
 test('allows a Czech-only few form in the completeness check', async (t) => {
   const base = { greeting: 'Hello {{name}}', items_one: '{{count}} item', items_other: '{{count}} items' };
   const paths = await fixture(t, {
     catalogs: { default: base, cs: { ...base, items_few: '{{count}} položky' } },
   });
   assert.deepEqual(await checkTranslations(paths.i18n, paths.sourceRoot), []);
+});
+
+test('accepts locale-specific many forms and validates their interpolation', async (t) => {
+  const base = { items_one: '{{count}} item', items_other: '{{count}} items' };
+  const catalogs = { default: base };
+  for (const locale of ['cs', 'fr', 'it', 'es']) {
+    catalogs[locale] = { ...base, items_many: '{{count}} conversations' };
+  }
+  const paths = await fixture(t, { catalogs, source: '' });
+  assert.deepEqual(await checkTranslations(paths.i18n, paths.sourceRoot), []);
+  await writeFile(join(paths.i18n, 'locales/fr/accountMenu.json'),
+    JSON.stringify({ ...catalogs.fr, items_many: '{{number}} conversations' }));
+  const errors = await checkTranslations(paths.i18n, paths.sourceRoot, { advanced: true });
+  assert.ok(errors.some(error => error.includes('fr/accountMenu.json: items_many interpolation tokens differ')));
+});
+
+test('rejects plural categories absent from the locale and plural keys without an English base', async (t) => {
+  const base = { items_one: '{{count}} item', items_other: '{{count}} items' };
+  const paths = await fixture(t, { source: '', catalogs: { default: base,
+    de: { ...base, items_many: '{{count}} Dinge' }, fr: { ...base, missing_many: '{{count}} choses' } } });
+  const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
+  assert.ok(errors.some(error => error.includes('de/accountMenu.json: unexpected key items_many')));
+  assert.ok(errors.some(error => error.includes('fr/accountMenu.json: unexpected key missing_many')));
 });
 
 test('rejects English prose left in non-English catalogs but permits stable examples', async (t) => {
@@ -87,22 +118,22 @@ test('reports incomplete catalogs, namespace registration drift, and missing sou
   assert.ok(errors.some((error) => error.includes('missing translation key accountMenu.missing')));
 });
 
-test('rejects missing or wrongly wired runtime locale catalogs', async (t) => {
+test('rejects missing runtime loader, undeclared locale directories, and retired catalog.ts files', async (t) => {
   const paths = await fixture(t);
-  const path = join(paths.i18n, 'locales/cs/catalog.ts');
-  await writeFile(path, (await readFile(path, 'utf8')).replace('  accountMenu,', '  accountMenu: wrongLocale,'));
-  await rm(join(paths.i18n, 'locales/fr/catalog.ts'));
+  await writeFile(join(paths.i18n, 'catalogs.ts'), 'export const helper = true\n');
+  await writeFile(join(paths.i18n, 'locales/cs/catalog.ts'), 'export default {}\n');
+  await mkdir(join(paths.i18n, 'locales/xx'), { recursive: true });
   const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
-  assert.ok(errors.some((error) => error.includes('cs/accountMenu maps wrongLocale instead of accountMenu')));
-  assert.ok(errors.some((error) => error.includes('locales/fr/catalog.ts: runtime catalog registry is missing')));
+  assert.ok(errors.some((error) => error.includes('catalogs.ts: missing exported loadCatalog runtime loader')));
+  assert.ok(errors.some((error) => error.includes('locales/cs/catalog.ts: compiled catalog registry is retired')));
+  assert.ok(errors.some((error) => error.includes('locales/xx: not a declared admin language')));
 });
 
-test('rejects an aggregate that maps one locale to another locale registry', async (t) => {
+test('rejects a missing catalogs.ts runtime loader file', async (t) => {
   const paths = await fixture(t);
-  const path = join(paths.i18n, 'catalogs.ts');
-  await writeFile(path, (await readFile(path, 'utf8')).replace("'cs': locale2", "'cs': locale0"));
+  await rm(join(paths.i18n, 'catalogs.ts'));
   const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
-  assert.ok(errors.some((error) => error.includes('missing runtime catalog map for cs')));
+  assert.ok(errors.some((error) => error.includes('catalogs.ts: runtime catalog loader is missing')));
 });
 
 test('checks literal keys translated by a non-React presentation helper', async (t) => {
@@ -147,6 +178,58 @@ test('checks native wrapper catalog keys and values, with optional placeholder r
   assert.ok(errors.some((error) => error.includes('it/native.json: missing key action')));
   const advanced = await checkNativeCatalogs(root, 'mobile', { advanced: true });
   assert.ok(advanced.some((error) => error.includes('fr/native.json: prompt interpolation tokens differ')));
+});
+
+test('checks Swift string catalogue coverage, placeholder types and literal source keys', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'nessie-apple-i18n-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const file = join(root, 'NativeChat.xcstrings');
+  const key = '%lld replies';
+  const unit = (value) => ({ stringUnit: { state: 'translated', value } });
+  const localizations = Object.fromEntries(['en', ...LOCALES].map((locale) => [locale, { variations: { plural: {
+    one: unit('%lld reply'),
+    ...(locale === 'cs' ? { few: unit('%lld odpovědi') } : {}),
+    other: unit(key),
+  } } }]));
+  const save = () => writeFile(file, JSON.stringify({ sourceLanguage: 'en', strings: { [key]: { localizations } } }));
+  await save();
+  await writeFile(join(root, 'Sample.swift'), 'Text(L("%lld replies"))');
+  assert.deepEqual(await checkAppleStringCatalog(file, 'mobile'), []);
+
+  delete localizations.cs.variations.plural.few;
+  delete localizations.it;
+  localizations.de.variations.plural.other = unit('%@ Antworten');
+  await save();
+  await writeFile(join(root, 'Sample.swift'), 'Text(L("Missing button"))');
+  const errors = await checkAppleStringCatalog(file, 'mobile');
+  assert.ok(errors.some((error) => error.includes('cs: %lld replies is missing plural forms')));
+  assert.ok(errors.some((error) => error.includes('it: %lld replies is missing a translation')));
+  assert.ok(errors.some((error) => error.includes('de: %lld replies format placeholders differ')));
+  assert.ok(errors.some((error) => error.includes('Sample.swift uses missing key Missing button')));
+});
+
+test('checks each native Clients catalogue and the table every LC key names', async (t) => {
+  const ios = await mkdtemp(join(tmpdir(), 'nessie-clients-i18n-'));
+  t.after(() => rm(ios, { recursive: true, force: true }));
+  const root = join(ios, 'Clients');
+  const unit = (value) => ({ stringUnit: { state: 'translated', value } });
+  const entry = (value) => ({ localizations: Object.fromEntries(['en', ...LOCALES].map((locale) => [locale, unit(value)])) });
+  const catalogue = (strings) => JSON.stringify({ sourceLanguage: 'en', strings, version: '1.0' });
+  await mkdir(join(root, 'Outbox'), { recursive: true });
+  await writeFile(join(root, 'ClientsStrings.swift'), 'enum ClientsTable: String {\n  case shared = "ClientsShared"\n  case outbox = "ClientsOutbox"\n}');
+  await writeFile(join(root, 'ClientsShared.xcstrings'), catalogue({ 'Try again': entry('Try again') }));
+  await writeFile(join(root, 'Outbox', 'ClientsOutbox.xcstrings'), catalogue({}));
+  const chat = join(ios, 'NativeChat.xcstrings');
+  await writeFile(chat, catalogue({ Cancel: entry('Cancel') }));
+  await writeFile(join(root, 'Outbox', 'View.swift'), 'Text(LC(.shared, "Try again")); Text(L("Cancel"))');
+  assert.deepEqual(await checkClientsStringCatalogs(root, chat, 'mobile/Clients'), []);
+
+  await writeFile(join(root, 'Outbox', 'View.swift'),
+    'Text(LC(.outbox, "Send")); Text(LCF(.inbox, "%lld new", n)); Text(L("Missing"))');
+  const errors = await checkClientsStringCatalogs(root, chat, 'mobile/Clients');
+  assert.ok(errors.some((error) => error.includes('uses missing key Send in ClientsOutbox')));
+  assert.ok(errors.some((error) => error.includes('uses unknown table .inbox')));
+  assert.ok(errors.some((error) => error.includes('uses missing key Missing in NativeChat')));
 });
 
 test('checks Windows installer locale files and required Czech NSIS strings', async (t) => {
@@ -223,4 +306,158 @@ test('pins generic Windows release assets to en-US and validates every MSI cultu
   assert.match(desktopCi, /\$cultures = @\('en-US', 'cs-CZ', 'de-DE', 'fr-FR', 'it-IT', 'es-ES'\)/);
   assert.match(desktopCi, /foreach \(\$culture in \$cultures\)/);
   assert.match(desktopCi, /wix msi validate \$package\.FullName/);
+});
+
+async function webFixture(t, catalogs) {
+  const base = await mkdtemp(join(tmpdir(), 'nessie-web-i18n-'));
+  t.after(() => rm(base, { recursive: true, force: true }));
+  const root = join(base, 'locales');
+  for (const [code, files] of Object.entries(catalogs)) {
+    await mkdir(join(root, code), { recursive: true });
+    for (const [file, value] of Object.entries(files)) await writeFile(join(root, code, file), JSON.stringify(value));
+  }
+  return root;
+}
+
+const webSource = {
+  'common.json': { title: 'See the <link>policy</link>, {{name}}', list: ['One reason to read', 'Two'] },
+  'routes.json': { sales: 'sales', docs: 'docs' },
+};
+
+test('accepts website catalogs with the same shape, placeholders, tags and valid slugs', async (t) => {
+  const root = await webFixture(t, {
+    'en-gb': webSource,
+    ja: {
+      'common.json': { title: '{{name}}、<link>ポリシー</link>をご覧ください', list: ['読む理由その一', '二'] },
+      'routes.json': { sales: '営業', docs: 'ドキュメント' },
+    },
+  });
+  assert.deepEqual(await checkWebCatalogs(root, ['en-gb', 'ja']), []);
+});
+
+test('requires a site\'s catalogs and addresses only in the languages it is published in', async (t) => {
+  const sites = { family: { catalogs: ['family'], locales: ['en-gb', 'cs'], routeSegments: ['start'] } };
+  const source = {
+    ...webSource,
+    'family.json': { title: 'Your family' },
+    'routes.json': { ...webSource['routes.json'], start: 'start' },
+  };
+  const german = {
+    'common.json': { title: 'Siehe <link>Richtlinie</link>, {{name}}', list: ['Ein Grund zu lesen', 'Zwei'] },
+    'routes.json': { sales: 'vertrieb', docs: 'doku' },
+  };
+  const czech = {
+    'common.json': { title: 'Viz <link>zásady</link>, {{name}}', list: ['Jeden důvod ke čtení', 'Dva'] },
+    'routes.json': { sales: 'prodej', docs: 'dokumentace' },
+  };
+  const complete = await webFixture(t, {
+    'en-gb': source,
+    cs: { ...czech, 'family.json': { title: 'Vaše rodina' }, 'routes.json': { ...czech['routes.json'], start: 'zacit' } },
+    de: german,
+  });
+  assert.deepEqual(await checkWebCatalogs(complete, ['en-gb', 'cs', 'de'], { sites }), []);
+  assert.ok((await checkWebCatalogs(complete, ['en-gb', 'cs', 'de'])).includes('web/de/family.json: missing catalog'),
+    'without the declaration every language owes the catalog');
+
+  const incomplete = await webFixture(t, { 'en-gb': source, cs: czech, de: german });
+  assert.deepEqual(await checkWebCatalogs(incomplete, ['en-gb', 'cs', 'de'], { sites }), [
+    'web/cs/family.json: missing catalog',
+    'web/cs/routes.json: missing start',
+  ]);
+
+  const partial = await webFixture(t, {
+    'en-gb': source,
+    cs: { ...czech, 'family.json': { title: 'Vaše rodina' }, 'routes.json': { ...czech['routes.json'], start: 'zacit' } },
+    de: { ...german, 'family.json': {} },
+  });
+  assert.deepEqual(await checkWebCatalogs(partial, ['en-gb', 'cs', 'de'], { sites }),
+    ['web/de/family.json: missing title'], 'a catalog that is present is held to the source');
+
+  assert.deepEqual(
+    await checkWebCatalogs(complete, ['en-gb', 'cs', 'de'], { sites: { family: { catalogs: ['absent'], locales: ['cs', 'xx'] } } }),
+    [
+      'web/site-languages.json: family must be published in en-gb',
+      'web/site-languages.json: family names xx, which is not a declared language',
+      'web/site-languages.json: no absent.json catalog in en-gb',
+      'web/de/family.json: missing catalog',
+      'web/de/routes.json: missing start',
+    ],
+  );
+});
+
+test('rejects website catalogs that drift from British English', async (t) => {
+  const root = await webFixture(t, {
+    'en-gb': webSource,
+    de: {
+      'common.json': { title: 'Siehe <a>Richtlinie</a>, {{person}}', list: ['Ein Grund'], extra: 'x' },
+      'routes.json': { sales: 'Vertrieb', docs: 'vertrieb' },
+    },
+    xx: webSource,
+  });
+  const errors = await checkWebCatalogs(root, ['en-gb', 'de']);
+  for (const expected of [
+    'web/de/common.json: missing list[1]',
+    'web/de/common.json: unexpected extra',
+    'web/de/common.json: title placeholders differ from en-gb',
+    'web/de/common.json: title markup tags differ from en-gb',
+    'web/de/routes.json: sales → "Vertrieb" is not a lowercase slug',
+    'web/xx: not a declared language',
+  ]) assert.ok(errors.includes(expected), `${expected}\n${errors.join('\n')}`);
+});
+
+test('rejects two website pages sharing one address', async (t) => {
+  const root = await webFixture(t, {
+    'en-gb': webSource,
+    cs: { 'common.json': { title: 'Viz <link>zásady</link>, {{name}}', list: ['Jeden důvod', 'Dva'] },
+      'routes.json': { sales: 'prodej', docs: 'prodej' } },
+  });
+  assert.deepEqual(await checkWebCatalogs(root, ['en-gb', 'cs']), [
+    'web/cs/routes.json: "prodej" is used by both sales and docs',
+  ]);
+});
+
+test('flags English left in a website translation only in the advanced audit, never for US English', async (t) => {
+  const root = await webFixture(t, { 'en-gb': webSource, 'en-us': webSource, fr: webSource });
+  assert.deepEqual(await checkWebCatalogs(root, ['en-gb', 'en-us', 'fr']), []);
+  const advanced = await checkWebCatalogs(root, ['en-gb', 'en-us', 'fr'], { advanced: true });
+  assert.ok(advanced.includes('web/fr/common.json: list[0] is still the English sentence'));
+  assert.ok(!advanced.some((error) => error.startsWith('web/en-us/')));
+});
+
+test('requires every website catalog in every language', async (t) => {
+  const guide = { 'guide.json': { intro: 'Watch the agent work.' } };
+  const root = await webFixture(t, { 'en-gb': { ...webSource, ...guide }, cs: webSource });
+  assert.ok((await checkWebCatalogs(root, ['en-gb', 'cs'])).includes('web/cs/guide.json: missing catalog'));
+});
+
+test('reads the website language list from its registry', async () => {
+  const codes = await webLocaleCodes(new URL('../web/src/i18n/locales.ts', import.meta.url));
+  assert.equal(codes[0], 'en-gb');
+  assert.ok(codes.includes('ar') && codes.includes('zh') && codes.includes('en-us'));
+  assert.equal(new Set(codes).size, codes.length);
+});
+
+test('checks concatenated literal prefixes against a real catalog subtree', async (t) => {
+  const paths = await fixture(t, { catalogs: { default: { states: { pending: 'Pending', denied: 'Denied' } } },
+    source: "const { t } = useTranslation('accountMenu'); t('states.' + state);" });
+  assert.deepEqual(await checkTranslations(paths.i18n, paths.sourceRoot), []);
+  await writeFile(join(paths.sourceRoot, 'page.tsx'),
+    "const { t } = useTranslation('accountMenu'); t('state.' + state);");
+  assert.ok((await checkTranslations(paths.i18n, paths.sourceRoot))
+    .some((error) => error.includes('missing translation prefix accountMenu.state.')));
+});
+
+test('a literal trailing dot and a dynamic prefix without children remain missing', async (t) => {
+  const paths = await fixture(t, { catalogs: { default: { states: { pending: 'Pending' } } },
+    source: "const { t } = useTranslation('accountMenu'); t('states.'); t('states.pending.' + detail);" });
+  const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
+  assert.ok(errors.some((error) => error.includes('missing translation key accountMenu.states.')));
+  assert.ok(errors.some((error) => error.includes('missing translation prefix accountMenu.states.pending.')));
+});
+
+test('dynamic prefix admission never permits missing locale leaves', async (t) => {
+  const paths = await fixture(t, { catalogs: { default: { states: { pending: 'Pending' } }, cs: { states: {} } },
+    source: "const { t } = useTranslation('accountMenu'); t('states.' + state);" });
+  assert.ok((await checkTranslations(paths.i18n, paths.sourceRoot))
+    .some((error) => error.includes('cs/accountMenu.json: missing key states.pending')));
 });

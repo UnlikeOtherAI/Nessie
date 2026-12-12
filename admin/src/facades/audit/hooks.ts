@@ -7,7 +7,7 @@ import { auditLogKeys } from './keys'
 
 /**
  * The audit trail behind Admin › Security. Every read here is the owner's
- * (`GET /api/v1/workflows/audit-log*` is `requireOwner`), so each hook takes `enabled` and
+ * (`GET /api/v1/workflows/audit-log*` is `requireOrgAdmin`), so each hook takes `enabled` and
  * the page passes the same owner flag its gate asks, rather than issuing a
  * request the server is going to refuse.
  */
@@ -47,6 +47,7 @@ export const useAuditLog = (params: Record<string, string | undefined>, enabled:
     enabled,
     params,
     path: '/api/v1/workflows/audit-log',
+    preferenceKey: 'audit-log',
     queryKey: auditLogKeys.entries,
   })
 

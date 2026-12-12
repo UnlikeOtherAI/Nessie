@@ -1,6 +1,6 @@
-import { CLIENTS_REPLY_TOOL_ID, STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
+import { CLIENTS_REPLY_TOOL_ID, CLIENTS_TEXT_TOOL_ID, isPersonApprovedTool } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { APPROVAL_ACTIONS, type AuthorizedActionContext } from '@nessie/schemas'
+import { APPROVAL_ACTIONS, FrozenTicketCommentPublicationSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import {
   APPROVAL_EXPIRY_EXTERNAL_ACCOUNT_MS,
   APPROVAL_EXPIRY_SUSPENDED_RUN_MS,
@@ -9,6 +9,7 @@ import {
 
 import { hashJsonValue, summarizeToolInput } from '../tool-util.js'
 import { createAgentMessage } from './agent-message.js'
+import { describeProviderWrite } from './provider-write-approval.js'
 import type { RunContext } from './types.js'
 
 // Thirty minutes when the run is simply parked; a day when the tool acts as
@@ -16,7 +17,7 @@ import type { RunContext } from './types.js'
 // is the account's owner and they may not be watching right now. Both values
 // are the shared ladder's, named there.
 const approvalExpiryFor = (toolName: string): number =>
-  STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(toolName)
+  isPersonApprovedTool(toolName)
     ? APPROVAL_EXPIRY_EXTERNAL_ACCOUNT_MS
     : APPROVAL_EXPIRY_SUSPENDED_RUN_MS
 
@@ -33,12 +34,14 @@ const mailboxSendAudience = (args: Record<string, unknown>): string => {
 const describeGatedAction = (
   toolName: string,
   args: Record<string, unknown>,
-): { headline: string; audience: string } => {
+): { headline: string; audience: string; inputSummary?: string; contentPreview?: true } => {
   const guests = Array.isArray(args.attendees) ? args.attendees.length : 0
   const guestLine = guests > 0
     ? `${guests} ${guests === 1 ? 'guest' : 'guests'} will be emailed`
     : 'Nobody outside is contacted'
   const title = typeof args.title === 'string' ? args.title : null
+  const providerWrite = describeProviderWrite(toolName, args)
+  if (providerWrite) return providerWrite
 
   if (toolName === 'calendar_event_create') {
     return { headline: title ? `Create “${title}”` : 'Create a calendar event', audience: guestLine }
@@ -52,17 +55,20 @@ const describeGatedAction = (
   if (toolName === 'calendar_event_cancel') {
     return { headline: 'Cancel a calendar event', audience: 'Guests on the event will be told it is cancelled' }
   }
-  if (toolName === 'gmail_draft_send') {
+  if (toolName === 'gmail_draft_send' || toolName === 'm365_send') {
     return { headline: 'Send an email as you', audience: 'The recipients will receive it' }
   }
   if (toolName === 'mailbox_send') {
     return { audience: mailboxSendAudience(args), headline: 'Send an email from a connected mailbox' }
   }
+  if (toolName === 'mail_calendar_rsvp') {
+    return { headline: 'Respond to a calendar invitation', audience: 'The organizer will receive your RSVP' }
+  }
   return { headline: `Run ${toolName}`, audience: 'This acts on your account' }
 }
 
 const allowedRuleReceipt = (toolName: string): { headline: string; audience: string } => {
-  if (toolName === 'gmail_draft_send') return { headline: 'Sent an email as you', audience: 'Mail sent' }
+  if (toolName === 'gmail_draft_send' || toolName === 'm365_send') return { headline: 'Sent an email as you', audience: 'Mail sent' }
   if (toolName === 'mailbox_send') return { headline: 'Sent an email from a connected mailbox', audience: 'Mail sent' }
   return { headline: `Ran ${toolName}`, audience: 'Completed under your standing rule' }
 }
@@ -107,6 +113,8 @@ export type CreateToolApprovalRequestInput = {
   toolCallId: string
   toolName: string
   boundaryReason?: string
+  /** Checkpoint and parked state commit with the frozen approval before alerts. */
+  prepare?: (tx: Prisma.TransactionClient) => Promise<void>
 }
 
 const stringList = (value: unknown): string[] =>
@@ -136,7 +144,30 @@ export const createToolApprovalRequest = async (
   prisma: PrismaClient,
   input: CreateToolApprovalRequestInput,
 ): Promise<{ id: string }> => {
-  const approvalContext = input.toolName === 'mailbox_send'
+  const publication = input.toolName === 'ticket_comment_add'
+    ? FrozenTicketCommentPublicationSchema.safeParse(input.args) : null
+  const exactPublication = publication?.success === true
+  if (exactPublication && (publication.data.ownerUserId !== input.requiredApproverUserId
+    || publication.data.agentId !== input.context.agent.id || publication.data.runId !== input.context.run.id)) {
+    throw new Error('This ticket publication has no exact accountable approver.')
+  }
+  const approvalContext = exactPublication
+    ? { publicationPreview: true, toolName: input.toolName,
+        headline: 'Post a comment to this ticket',
+        audience: 'People who can read this ticket in Nessie or Linear will see the comment and screenshots.' }
+    : input.toolName === 'email_send'
+      ? { headline: 'Review an email before sending', audience: 'The recipients will receive it',
+          externalDisclosureSources: stringList(input.contextExtra?.externalDisclosureSources),
+          ...(typeof input.contextExtra?.emailConversationId === 'string'
+            ? { emailConversationId: input.contextExtra.emailConversationId } : {}) }
+    : input.toolName === 'email_subscribers_send'
+      ? { headline: 'Review an email to the people who asked for this agent’s emails',
+          audience: typeof input.contextExtra?.recipientCount === 'number'
+            ? `${input.contextExtra.recipientCount} people in the team who switched its emails on will receive it`
+            : 'The people in the team who switched its emails on will receive it',
+          externalDisclosureSources: stringList(input.contextExtra?.externalDisclosureSources),
+          boundaryReason: input.boundaryReason ?? null, toolName: input.toolName }
+    : input.toolName === 'mailbox_send'
     ? {
         audience: mailboxSendAudience(input.args),
         externalDisclosureSources: Array.isArray(input.contextExtra?.externalDisclosureSources)
@@ -149,7 +180,7 @@ export const createToolApprovalRequest = async (
           ? { mailboxConnectionId: input.contextExtra.mailboxConnectionId }
           : {}),
       }
-    : input.toolName === 'gmail_draft_send'
+    : input.toolName === 'gmail_draft_send' || input.toolName === 'm365_send'
       ? {
           audience: 'The recipients will receive it',
           externalDisclosureSources: Array.isArray(input.contextExtra?.externalDisclosureSources)
@@ -164,6 +195,9 @@ export const createToolApprovalRequest = async (
         }
       : input.toolName === CLIENTS_REPLY_TOOL_ID
         ? clientsReplyCardContext(input)
+      : input.toolName === CLIENTS_TEXT_TOOL_ID
+        ? { ...clientsReplyCardContext(input), headline: `Text a customer first on ${
+          typeof input.contextExtra?.clientsChannel === 'string' ? input.contextExtra.clientsChannel : 'an SMS channel'}` }
         : {
           approvalActionType: input.approvalActionType ?? null,
           boundaryReason: input.boundaryReason ?? null,
@@ -207,24 +241,27 @@ export const createToolApprovalRequest = async (
       lockKey: `tool-invoke:${input.context.channel.organizationId}:${input.context.agent.id}`,
       matches: (pending) => pending.toolCallId === input.toolCallId,
       projectId: input.context.channel.projectId,
-      teamId: input.context.channel.teamId,
+      teamId: input.toolName.startsWith('adgoes_') ? input.context.channel.owningTeamId : input.context.channel.teamId,
       reason: input.toolName === 'mailbox_send'
         ? 'Approval is required before sending from a connected mailbox.'
         : input.toolName === CLIENTS_REPLY_TOOL_ID
           ? 'Approval is required before replying to a customer.'
           : input.reason ?? `Tool ${input.toolName} requires approval before it can run.`,
       requiredApproverUserId:
-        STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(input.toolName)
+        input.toolName.startsWith('adgoes_') || exactPublication || isPersonApprovedTool(input.toolName)
           ? input.requiredApproverUserId
             ?? input.actorContext.actionContext.effectiveUserId
             ?? null
           : null,
       requester: { agentId: input.context.agent.id },
+      ...(input.prepare ? { prepare: input.prepare } : {}),
       resumeState: {
         actorContext: input.actorContext,
         args: input.args,
         interactive: input.interactive,
         messageId: input.messageId,
+        ...(input.toolName === 'mailbox_send' && input.contextExtra?.signedMail
+          ? { signedMail: input.contextExtra.signedMail } : {}),
       } as Prisma.InputJsonValue,
       runId: input.context.run.id,
       taskId: input.context.task.id,

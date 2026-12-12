@@ -1,7 +1,7 @@
 // To-do prompt facts (agent todos plan §3).
 //
-// This block contains only bounded, durable database facts and resolved-tool
-// state. It never reads message content or decides whether the user asked to
+// This block contains bounded, durable database facts and a capability pointer.
+// It never reads message content or decides whether the user asked to
 // execute a checklist; that meaning remains the model's judgment.
 
 import {
@@ -12,6 +12,8 @@ import {
 import type { AgentTodoPromptFacts } from '@nessie/team-admin'
 
 const TODO_FACTS_HEADING = 'To-do facts:'
+export const TODO_CAPABILITY_POINTER = 'Use To-dos through `tool_catalog` to track actual unfinished deliverables, '
+  + 'keep missing inputs pending, preserve stated dependencies and complete only delivered steps.'
 const ACTIVE_TEMPLATES_HEADING = 'Active templates:'
 const OPEN_INSTANCES_HEADING = 'Open instances:'
 const PROPOSAL_DRAFTS_HEADING = 'Proposal drafts:'

@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 
 import { PrismaClient } from '@prisma/client'
+import { globalAgentHomeKey } from '@nessie/schemas'
 import { AGENT_HANDOFF_TOOL_ID, BUILTIN_TOOL_DEFINITIONS, viewerSatisfiesBasis } from '@nessie/runtime'
 import { resolveDisclosureViewer } from '@nessie/runtime'
 import {
   AGENT_DESIGNER_BLUEPRINT,
   AGENT_DESIGNER_SLUG,
-  globalAgentHomeDmKey,
 } from '@nessie/team-admin'
 
 import { runAgentHandoffTool } from '../../src/run/pa-tools/agent-handoff.js'
@@ -36,13 +36,31 @@ runDatabaseTest('a handoff writes one brief, one doorway and one run — and a r
     await prisma.$disconnect()
   })
 
+  if (process.env.NESSIE_NESTED_RESOURCE_EVIDENCE) {
+    const { seedAdmittedChat } = await import('../../../packages/db/test/chat-launch-fixture.js')
+    const { assertRunAdmission, captureRunAuthorityOrigin } = await import('@nessie/db')
+    const { actorContext } = buildContext(prisma, team)
+    const kickoff = await prisma.message.create({ data: { threadId: team.threadId, role: 'user',
+      userId: team.ownerId, content: 'Delegate a document review.' } })
+    const parent = await prisma.run.create({ data: { agentId: team.agentId, threadId: team.threadId,
+      triggerMessageId: kickoff.id, status: 'running' } })
+    await prisma.$transaction(tx => seedAdmittedChat(tx, {
+      ...team, actorContext, runId: parent.id, messageId: kickoff.id,
+    }))
+    await captureRunAuthorityOrigin(prisma, parent.id, actorContext)
+    await assertRunAdmission(prisma, { ...team, actorContext, runId: parent.id })
+    team.runId = parent.id
+  }
   const context = buildContext(prisma, team, {
     // A privileged source the requester themselves satisfies: this is exactly
     // what the subtraction exists for.
     consumed: [{ scopeId: team.ownerId, scopeType: 'user' }],
   })
+  const pages = process.env.NESSIE_NESTED_RESOURCE_EVIDENCE
+    ? await (await import('../../test-harness/nested-resource-comparison.js'))
+      .prepareNestedPages(t, prisma, { ...team, userId: team.ownerId }) : null
   const first = await runAgentHandoffTool(context, {
-    brief: 'They want an agent that triages inbound support mail every morning.',
+    brief: pages?.assignment ?? 'They want an agent that triages inbound support mail every morning.',
     target: AGENT_DESIGNER_SLUG,
   })
   const firstOutput = JSON.parse(first.outputPreview) as { status: string; channelId: string }
@@ -81,6 +99,7 @@ runDatabaseTest('a handoff writes one brief, one doorway and one run — and a r
     prisma,
     team.organizationId,
     team.ownerId,
+    { teamId: team.teamId },
   )
   assert.equal(viewerSatisfiesBasis(briefBasis, viewer), true)
 
@@ -100,6 +119,11 @@ runDatabaseTest('a handoff writes one brief, one doorway and one run — and a r
     where: { organizationId: team.organizationId, systemSlug: AGENT_DESIGNER_SLUG },
     select: { id: true, systemSlug: true, toolPolicy: true },
   })
+  if (pages) {
+    const { compareNestedPage } = await import('../../test-harness/nested-resource-comparison.js')
+    const child = await prisma.run.findFirstOrThrow({ where: { agentId: designerAgent.id, threadId: homeThreadId } })
+    await compareNestedPage(prisma, pages, child.id, '13.01')
+  }
   assert.equal(
     await prisma.run.count({ where: { agentId: designerAgent.id, threadId: homeThreadId } }),
     1,
@@ -177,7 +201,7 @@ runDatabaseTest('a PA-presence handoff opens the ASKING member\'s DM, not the ef
   assert.equal(
     await prisma.channel.count({
       where: {
-        dmKey: globalAgentHomeDmKey({
+        dmKey: globalAgentHomeKey({
           organizationId: team.organizationId,
           slug: AGENT_DESIGNER_SLUG,
           userId: team.ownerId,
@@ -256,6 +280,7 @@ runDatabaseTest('a busy Designer DM pends the brief instead of double-running th
   const home = await ensureGlobalAgentBootstrap(prisma, {
     blueprint: AGENT_DESIGNER_BLUEPRINT,
     organizationId: team.organizationId,
+    teamId: team.teamId,
     userId: team.ownerId,
   })
   const busy = await prisma.run.create({

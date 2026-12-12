@@ -1,25 +1,88 @@
+import { Suspense, useEffect, type ComponentProps } from 'react'
+import { lazyDoorway, preloadWhenIdle } from '../../../hooks/lazy-doorway'
 import type {
   AgentRecord,
   ChannelRecord,
   PersonalAssistantPresenceParticipant,
 } from '../../../lib/api-client'
-import { ChannelAutomationsPanel } from './ChannelAutomationsPanel'
-import { AgentTriggerPanel } from '../agents/AgentTriggerPanel'
-import { AgentTodosTab } from '../agents/todos/AgentTodosTab'
-import { ChannelAgentPanel } from './panels/ChannelAgentPanel'
-import { ChannelAgentsPanel } from './panels/ChannelAgentsPanel'
-import { ChannelFilesPanel } from './panels/ChannelFilesPanel'
+import type { SkeletonVariant } from '../../primitives/Skeleton'
+import { RouteLoading } from '../../shared/RouteLoading'
+import { ChannelTabBar } from './ChannelTabBar'
 import type { ChannelTab } from './channel-tabs'
+import { ChannelFilesPlaceholder } from './panels/ChannelFilesSkeleton'
+
+// Each section's code loads when its tab is opened, not with the conversation
+// (docs/standards/admin/first-load.md). Messages is the conversation itself
+// and stays in the surface.
+const ChannelAutomationsPanel = lazyDoorway(() =>
+  import('./ChannelAutomationsPanel').then((module) => module.ChannelAutomationsPanel))
+const ChannelFilesPanel = lazyDoorway(() =>
+  import('./panels/ChannelFilesPanel').then((module) => module.ChannelFilesPanel))
+const AgentTodosTab = lazyDoorway(() =>
+  import('../agents/todos/AgentTodosTab').then((module) => module.AgentTodosTab))
+const AgentTriggerPanel = lazyDoorway(() =>
+  import('../agents/AgentTriggerPanel').then((module) => module.AgentTriggerPanel))
+const ChannelAgentsPanel = lazyDoorway(() =>
+  import('./panels/ChannelAgentsPanel').then((module) => module.ChannelAgentsPanel))
+
+const PANEL_BY_TAB: Partial<Record<ChannelTab, { preload: () => void }>> = {
+  agents: ChannelAgentsPanel,
+  automations: ChannelAutomationsPanel,
+  files: ChannelFilesPanel,
+  'to-dos': AgentTodosTab,
+  triggers: AgentTriggerPanel,
+}
+
+/**
+ * The conversation's tab strip. Reaching it with the pointer or with focus
+ * starts loading the panels it offers, so a press finds its panel's code
+ * already there; the arrow keys select as they move, so a keyboard needs every
+ * offered panel, not only the tab it landed on. Files (in every conversation)
+ * and To-dos (what a conversation with an agent is opened for) also load in
+ * the background once the conversation is up, for a touch screen, which has no
+ * hover to announce a press.
+ */
+export const ChannelTabStrip = (props: ComponentProps<typeof ChannelTabBar>) => {
+  const { showAgentsTab, showAutomationsTab, showTodosTab, showTriggersTab } = props
+  useEffect(() => { preloadWhenIdle(ChannelFilesPanel) }, [])
+  useEffect(() => {
+    if (showTodosTab) preloadWhenIdle(AgentTodosTab)
+  }, [showTodosTab])
+  const preloadOffered = () => {
+    ChannelFilesPanel.preload()
+    if (showTodosTab) AgentTodosTab.preload()
+    if (showTriggersTab) AgentTriggerPanel.preload()
+    if (showAutomationsTab) ChannelAutomationsPanel.preload()
+    if (showAgentsTab) ChannelAgentsPanel.preload()
+  }
+  return (
+    // No box of its own: the strip stays the column's child it always was.
+    <div className="contents" onFocus={preloadOffered} onPointerEnter={preloadOffered}>
+      <ChannelTabBar {...props} />
+    </div>
+  )
+}
+
+/**
+ * A section's pane while its code loads: the shared loading skeleton at the
+ * inset the panel draws its own first read at, so nothing moves when the panel
+ * takes over.
+ */
+const PanelLoading = ({ className, variant = 'list' }: { className: string; variant?: SkeletonVariant }) => (
+  <div className={className}>
+    <RouteLoading variant={variant} />
+  </div>
+)
 
 interface ChannelTabPanelsProps {
   visibleActiveTab: ChannelTab
-  isConversationSurface: boolean
   isPersonalAssistantConversation: boolean
   activeChannel: ChannelRecord | null
+  activeThreadId: string | null
   boundAgents: AgentRecord[]
-  // The single agent this conversation is with, when there is one. Its Agent,
-  // To-dos and Triggers sections all hang off it, and its presence is what
-  // replaces the Agents roster with the Agent section.
+  // The single agent this conversation is with, when there is one. Its To-dos
+  // and Triggers sections hang off it, and a conversation that has one has no
+  // Agents roster.
   conversationAgent: AgentRecord | null
   personalAssistantPresences: PersonalAssistantPresenceParticipant[]
   currentUserId: string
@@ -29,64 +92,76 @@ interface ChannelTabPanelsProps {
 /**
  * Routes the conversation's non-message sections to their panel. Each section
  * is its own file: they answer different questions, and the agent-shaped ones
- * (Agent, To-dos, Triggers) render the very components `/admin/agents/:id` renders
+ * (To-dos, Triggers) render the very components `/admin/agents/:id` renders
  * rather than a channel-flavoured copy.
+ *
+ * Every panel stands in a `Suspense` of its own that is mounted with its tab,
+ * so opening a tab shows that tab's pane at once (its placeholder until the
+ * code is there) and never holds the previous tab on screen.
  */
 export const ChannelTabPanels = ({
   visibleActiveTab,
-  isConversationSurface,
   isPersonalAssistantConversation,
   activeChannel,
+  activeThreadId,
   boundAgents,
   conversationAgent,
   personalAssistantPresences,
   currentUserId,
   onCreateAgent,
-}: ChannelTabPanelsProps) => (
-  <>
-    {visibleActiveTab === 'automations' && activeChannel ? (
-      <ChannelAutomationsPanel channelId={activeChannel.id} />
-    ) : null}
+}: ChannelTabPanelsProps) => {
+  // A section the address names (a link, a reload, Back) starts loading with
+  // the conversation rather than once its channel and agent have been read.
+  useEffect(() => { PANEL_BY_TAB[visibleActiveTab]?.preload() }, [visibleActiveTab])
 
-    {visibleActiveTab === 'files' ? (
-      <ChannelFilesPanel
-        activeChannel={activeChannel}
-        isConversationSurface={isConversationSurface}
-        isPersonalAssistantConversation={isPersonalAssistantConversation}
-      />
-    ) : null}
+  return (
+    <>
+      {visibleActiveTab === 'automations' && activeChannel ? (
+        <Suspense fallback={<PanelLoading className="p-5" />}>
+          <ChannelAutomationsPanel channelId={activeChannel.id} />
+        </Suspense>
+      ) : null}
 
-    {visibleActiveTab === 'agent' && conversationAgent ? (
-      <ChannelAgentPanel
-        activeChannel={activeChannel}
-        agent={conversationAgent}
-        currentUserId={currentUserId}
-        isPersonalAssistantConversation={isPersonalAssistantConversation}
-        personalAssistantPresences={personalAssistantPresences}
-      />
-    ) : null}
+      {visibleActiveTab === 'files' ? (
+        <Suspense fallback={<ChannelFilesPlaceholder />}>
+          <ChannelFilesPanel agent={conversationAgent} channel={activeChannel} />
+        </Suspense>
+      ) : null}
 
-    {visibleActiveTab === 'to-dos' && conversationAgent ? (
-      <div className="p-5" data-testid="channel-todos-panel">
-        <AgentTodosTab agent={conversationAgent} />
-      </div>
-    ) : null}
+      {visibleActiveTab === 'to-dos' && conversationAgent ? (
+        <div className="flex h-full min-h-0 flex-1 flex-col" data-testid="channel-todos-panel">
+          {/* The panel is a page body, which holds a `detail` placeholder at
+              this inset while its first read is in flight (`PageArrival`). */}
+          <Suspense fallback={<PanelLoading className="px-[var(--page-gutter)] py-5" variant="detail" />}>
+            <AgentTodosTab agent={conversationAgent}
+              privateHome={activeChannel?.type === 'dm' && activeChannel.visibility === 'private'
+                && !activeChannel.isGroupDm && !activeChannel.dmUserId} />
+          </Suspense>
+        </div>
+      ) : null}
 
-    {visibleActiveTab === 'triggers' && conversationAgent ? (
-      <div className="p-5" data-testid="channel-triggers-panel">
-        <AgentTriggerPanel agent={conversationAgent} channelId={activeChannel?.id} />
-      </div>
-    ) : null}
+      {visibleActiveTab === 'triggers' && conversationAgent ? (
+        <div className="p-5" data-testid="channel-triggers-panel">
+          <Suspense fallback={<PanelLoading className="py-8" />}>
+            <AgentTriggerPanel agent={conversationAgent} channelId={activeChannel?.id}
+              threadId={activeThreadId ?? undefined}
+              dashboardId={activeChannel?.dashboardId ?? undefined} />
+          </Suspense>
+        </div>
+      ) : null}
 
-    {visibleActiveTab === 'agents' ? (
-      <ChannelAgentsPanel
-        activeChannel={activeChannel}
-        boundAgents={boundAgents}
-        currentUserId={currentUserId}
-        isPersonalAssistantConversation={isPersonalAssistantConversation}
-        personalAssistantPresences={personalAssistantPresences}
-        onCreateAgent={onCreateAgent}
-      />
-    ) : null}
-  </>
-)
+      {visibleActiveTab === 'agents' ? (
+        <Suspense fallback={<PanelLoading className="p-5" />}>
+          <ChannelAgentsPanel
+            activeChannel={activeChannel}
+            boundAgents={boundAgents}
+            currentUserId={currentUserId}
+            isPersonalAssistantConversation={isPersonalAssistantConversation}
+            personalAssistantPresences={personalAssistantPresences}
+            onCreateAgent={onCreateAgent}
+          />
+        </Suspense>
+      ) : null}
+    </>
+  )
+}

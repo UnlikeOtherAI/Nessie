@@ -18,9 +18,9 @@ const HttpsOrHttpUrlSchema = z.string().url().refine(
  * One team on the public landing's "Your teams" section
  * (`GET /api/auth/landing-teams`).
  *
- * Deliberately only what the section draws: no ids, no email, no role. The
- * landing is a different origin from the app, and whatever this carries is
- * readable there, so anything not on screen stays out of the wire.
+ * Labels and verified navigation only: no email, role or credentials. The
+ * signed entry selector contains nonsecret session/team references and still
+ * requires the exact source cookie at the canonical app origin.
  */
 export const LandingTeamSchema = z.object({
   label: z.string().min(1),
@@ -28,8 +28,10 @@ export const LandingTeamSchema = z.object({
   avatarImageUrl: HttpsOrHttpUrlSchema.optional(),
   /** The team the person's session is on right now. */
   active: z.boolean(),
-  /** Where pressing the entry goes: the team's own address, or the app. */
-  href: HttpsOrHttpUrlSchema,
+  /** The verified team address; null keeps an unaddressable membership visible without a false link. */
+  href: HttpsOrHttpUrlSchema.nullable(),
+  /** Canonical entry bound to the source cookie and exact team; never an access credential. */
+  entryHref: HttpsOrHttpUrlSchema.nullable(),
 })
 export type LandingTeam = z.infer<typeof LandingTeamSchema>
 

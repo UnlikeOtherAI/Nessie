@@ -1,4 +1,4 @@
-import { parseRgb } from './webview-inject'
+import { parseRgb } from './native-colour'
 
 export type IpadNativeChromeTheme = {
   activeBackgroundColor: string

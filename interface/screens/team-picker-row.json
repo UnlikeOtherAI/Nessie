@@ -1,0 +1,12 @@
+{
+  "component": "TeamPickerRow",
+  "fields": {
+    "id": "string",
+    "title": "string",
+    "detail": "string?",
+    "image": "string?",
+    "organizationMarker": "string?",
+    "selected": "boolean",
+    "busy": "boolean"
+  }
+}

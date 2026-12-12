@@ -46,6 +46,7 @@ export const IncomingCallDialog = ({
   presentation,
 }: IncomingCallDialogProps) => {
   const { t } = useTranslation('channels')
+  const { t: commonT } = useTranslation('common')
   const nativeShell = isNativeShell()
   const title = presentation === 'ringing'
     ? t('incomingCall.incoming')
@@ -60,7 +61,7 @@ export const IncomingCallDialog = ({
       {call ? (
         <div className="grid gap-4">
           <div className="grid gap-1">
-            <p className="text-sm font-medium text-[color:var(--tx)]">{t('incomingCall.started', { name: call.caller.displayName })}</p>
+            <p className="text-sm font-medium text-[color:var(--tx)]">{t('incomingCall.started', { name: call.caller.displayName ?? commonT('unknownUser') })}</p>
             <p className="text-sm text-[color:var(--tx2)]">{t('incomingCall.inChannel', { channel: call.channelName })}</p>
           </div>
 

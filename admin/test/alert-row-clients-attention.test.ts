@@ -104,3 +104,16 @@ test('a Clients alert opens the place its cause is fixed', () => {
   assert.deepEqual(getAlertLink(clientsAlert(null)), { to: '/comms' })
   assert.deepEqual(getAlertLink(clientsAlert(null, { commsConversationId: CONVERSATION_ID })), { to: '/comms' })
 })
+
+test('a watched ticket\'s alert opens that ticket on its board', () => {
+  const PROJECT_ID = '44444444-4444-4444-8444-444444444444'
+  const TASK_ID = '55555555-5555-4555-8555-555555555555'
+  const watched = (taskId: string | null): UserAlertRecord => ({
+    ...clientsAlert(null), clientsAttention: null, commsEndpointId: null,
+    kind: 'board_ticket_changed', projectId: PROJECT_ID, taskId,
+  })
+
+  assert.deepEqual(getAlertLink(watched(TASK_ID)), { to: `/projects/${PROJECT_ID}/board?task=${TASK_ID}` })
+  // A sweep's row may name no single ticket: the board is where to look.
+  assert.deepEqual(getAlertLink(watched(null)), { to: `/projects/${PROJECT_ID}/board` })
+})

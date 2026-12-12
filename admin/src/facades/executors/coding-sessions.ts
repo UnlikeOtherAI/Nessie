@@ -1,14 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import {
   ExecutorCodingSessionCloseAcceptedSchema,
   ExecutorCodingSessionListResponseSchema,
-  ExecutorSessionViewResponseSchema,
   type ExecutorCodingSessionCloseBody,
   type ExecutorCodingSessionListResponse,
 } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { executorKeys } from './keys'
+import { createExecutorSessionTransport } from './session-transport'
 
 // The coding sessions open on one machine, listed in its Local apps section
 // (docs/executor-protocol/host-coding-sessions.md → "The executor page"). The
@@ -29,20 +30,20 @@ export const useExecutorSessionView = (executorId: string, sessionId: string) =>
   const apiClient = useApiClient()
   return useQuery({
     queryKey: executorKeys.sessionView(executorId, sessionId),
-    queryFn: () => apiClient.get(
-      `/api/v1/executors/${executorId}/coding-sessions/${sessionId}/view`, ExecutorSessionViewResponseSchema,
-    ),
+    queryFn: () => createExecutorSessionTransport(apiClient, executorId, sessionId).view(),
     enabled: Boolean(executorId && sessionId),
     placeholderData: undefined,
     gcTime: 0,
     retry: false,
-    refetchInterval: 1_000,
+    refetchInterval: (query) => query.state.data?.transcriptVersion === 2 ? 5_000 : 1_000,
   })
 }
 
-export const useExecutorCodingSessions = (executorId: string) => {
+/** `enabled` is the reader's standing: only the machine's administrators are answered. */
+export const useExecutorCodingSessions = (executorId: string, enabled = true) => {
   const apiClient = useApiClient()
   return useQuery({
+    enabled,
     // One machine's sessions are never listed, or closed, from another's page.
     placeholderData: undefined,
     queryKey: executorKeys.codingSessions(executorId),

@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Separate team loading from sign-in",
+  "changes": ["The team entry screen shows progress while checking access. If you need to sign in or retry, the progress bar disappears."]
+}

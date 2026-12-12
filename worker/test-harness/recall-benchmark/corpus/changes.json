@@ -1,0 +1,103 @@
+{
+  "note": "Processes and facts that changed. Versions run oldest to newest. A 'current' or 'task' question wants the newest only; a 'history' question wants the whole chain.",
+  "chains": [
+    { "id": "expense-approval", "change": "detail", "about": "expense approvals",
+      "versions": [
+        { "ageDays": 300, "text": "Expenses over 500 euros need approval from the team lead before purchase." },
+        { "ageDays": 40, "text": "Since the September policy update, expenses over 200 euros need approval from the team lead and from finance before purchase." }
+      ],
+      "q": [["current", "What is the approval limit for expenses?"], ["task", "I want to buy a 350 euro monitor, what do I need first?"], ["history", "What was the expense approval threshold before the policy changed?"]] },
+    { "id": "release-process", "change": "rewrite", "about": "release process",
+      "versions": [
+        { "ageDays": 380, "text": "Releases are cut by hand: a developer tags the commit, builds locally and uploads the artefact to the release bucket." },
+        { "ageDays": 25, "text": "Releases are now fully automated: merging to main triggers the pipeline, which builds, signs and publishes. Nobody builds release artefacts on their own machine any more." }
+      ],
+      "q": [["current", "How do we cut a release?"], ["task", "Cut the 4.2 release."], ["history", "How were releases made before the pipeline existed?"]] },
+    { "id": "standup", "change": "detail", "about": "daily standup",
+      "versions": [
+        { "ageDays": 250, "text": "Daily standup is at 9:30 on Zoom." },
+        { "ageDays": 18, "text": "Daily standup moved to 10:15 and is now on Google Meet; the Zoom room was retired." }
+      ],
+      "q": [["current", "What time is standup?"], ["task", "Add me to today's standup call."], ["history", "Where did standup use to be held?"]] },
+    { "id": "support-hours", "change": "detail", "about": "customer support hours",
+      "versions": [
+        { "ageDays": 330, "text": "Customer support is staffed 9 to 17 Central European Time on weekdays." },
+        { "ageDays": 55, "text": "Support now covers 7 to 22 CET every day, with the evening shift handled by the Lisbon team." }
+      ],
+      "q": [["current", "When is customer support available?"], ["task", "A customer wrote at 20:00 on Saturday, will someone answer tonight?"], ["history", "What were support hours before the Lisbon team joined?"]] },
+    { "id": "review-approvals", "change": "reversal", "about": "pull request approvals",
+      "versions": [
+        { "ageDays": 290, "text": "Every pull request needs two approvals before merge." },
+        { "ageDays": 30, "text": "One approval is enough to merge now; the two-approval rule was dropped because it stalled small fixes. Changes to the payment code still need two." }
+      ],
+      "q": [["current", "How many approvals does a pull request need?"], ["task", "My fix has one approval, merge it."], ["history", "Why did we stop requiring two approvals on every pull request?"]] },
+    { "id": "refunds", "change": "rewrite", "about": "customer refunds",
+      "versions": [
+        { "ageDays": 310, "text": "Refunds are issued by support agents directly in the payment dashboard, up to 100 euros without asking anyone." },
+        { "ageDays": 35, "text": "Support no longer issues refunds in the payment dashboard. Every refund is requested through the refund form, and finance processes them in a batch on Tuesdays and Fridays." }
+      ],
+      "q": [["current", "How do we issue a refund?"], ["task", "Refund this customer's 40 euro order."], ["history", "How did support handle refunds before the refund form?"]] },
+    { "id": "password-rotation", "change": "reversal", "about": "service account credentials",
+      "versions": [
+        { "ageDays": 360, "text": "Service account passwords must be rotated every 90 days." },
+        { "ageDays": 45, "text": "The 90-day rotation for service accounts is abolished; credentials are rotated only after a suspected leak or when someone with access leaves." }
+      ],
+      "q": [["current", "How often do we rotate service account passwords?"], ["task", "Is the staging service account due for rotation?"], ["history", "What was the old rotation schedule for service accounts?"]] },
+    { "id": "starter-laptop", "change": "detail", "about": "new starter laptops",
+      "versions": [
+        { "ageDays": 270, "text": "New starters get a MacBook Pro 14 ordered through the IT form two weeks before their start date." },
+        { "ageDays": 28, "text": "New starters now choose between a MacBook Air and a ThinkPad; the order must be placed four weeks ahead because of supplier delays." }
+      ],
+      "q": [["current", "How do we order a laptop for a new starter?"], ["task", "Zuzana starts in three weeks, sort out her laptop."], ["history", "What laptop did new hires get before the choice was introduced?"]] },
+    { "id": "postmortems", "change": "rewrite", "about": "incident postmortems",
+      "versions": [
+        { "ageDays": 340, "text": "After an incident the on-call writes a postmortem in the wiki within a week using the long template." },
+        { "ageDays": 50, "text": "Postmortems are now a 30-minute recorded review within two working days; the long written template is no longer used, only a five-line summary in the incident ticket." }
+      ],
+      "q": [["current", "What do we do after an incident?"], ["task", "The outage is resolved, do the postmortem."], ["history", "How were postmortems written before the recorded reviews?"]] },
+    { "id": "translations", "change": "rewrite", "about": "interface translations",
+      "versions": [
+        { "ageDays": 320, "text": "New interface strings are sent to the translation agency in a spreadsheet every other Friday." },
+        { "ageDays": 22, "text": "Interface strings are translated automatically on merge by the localisation bot and reviewed by a native speaker inside the pull request; the agency spreadsheet is retired." }
+      ],
+      "q": [["current", "How do new interface strings get translated?"], ["task", "I added three new strings, get them translated."], ["history", "How did translations work when we used the agency?"]] },
+    { "id": "holiday", "change": "detail", "about": "holiday requests",
+      "versions": [
+        { "ageDays": 280, "text": "Holiday requests go to your manager by email at least two weeks ahead." },
+        { "ageDays": 33, "text": "Holiday is requested in the HR portal now, at least three weeks ahead; email requests are not accepted." }
+      ],
+      "q": [["current", "How do I request holiday?"], ["task", "Book me off the first week of December."], ["history", "How did we ask for holiday before the HR portal?"]] },
+    { "id": "db-migrations", "change": "rewrite", "about": "production database migrations",
+      "versions": [
+        { "ageDays": 350, "text": "To run a production database migration, connect to the bastion, take a manual snapshot, then run the migrate script by hand and watch the logs." },
+        { "ageDays": 27, "text": "Production migrations run only through the migration job in the deploy pipeline, which snapshots first and rolls back on failure; nobody runs the migrate script from the bastion any more." }
+      ],
+      "q": [["current", "How do I run a production database migration?"], ["task", "Apply the new schema migration to production."], ["history", "How were production migrations run before the pipeline job?"]] },
+    { "id": "data-export", "change": "detail", "about": "customer data exports",
+      "versions": [
+        { "ageDays": 300, "text": "Customer data exports are sent as a CSV attachment by email." },
+        { "ageDays": 60, "text": "Customer data exports must be shared as an expiring download link from the secure file service, never as an email attachment, since the March security review." }
+      ],
+      "q": [["current", "How do we send a customer their data export?"], ["task", "Send Acme Freight their data export."], ["history", "How were exports delivered before the security review?"]] },
+    { "id": "interviews", "change": "rewrite", "about": "engineering interviews",
+      "versions": [
+        { "ageDays": 370, "text": "Engineering candidates do a take-home task over a weekend, then one on-site day with four interviews." },
+        { "ageDays": 42, "text": "The take-home task is gone: candidates do a 90-minute paired exercise and two interviews, all remote, within one week." }
+      ],
+      "q": [["current", "What is the interview process for engineers?"], ["task", "Set up the interview loop for the backend candidate."], ["history", "What did the engineering interview process look like before?"]] },
+    { "id": "starter-price", "change": "detail", "about": "Starter plan price",
+      "versions": [
+        { "ageDays": 400, "text": "The Starter plan costs 19 euros a month." },
+        { "ageDays": 200, "text": "Starter went up to 24 euros a month in the spring." },
+        { "ageDays": 20, "text": "Starter is now 29 euros a month, or 290 a year; the monthly price changed again in October." }
+      ],
+      "q": [["current", "How much is the Starter plan?"], ["task", "Quote the Starter plan price to this lead."], ["history", "How has the Starter price changed over time?"]] },
+    { "id": "backup-retention", "change": "detail", "about": "database backup retention",
+      "versions": [
+        { "ageDays": 390, "text": "Database backups are kept for 7 days." },
+        { "ageDays": 180, "text": "Backups are kept for 30 days after the audit asked for longer retention." },
+        { "ageDays": 15, "text": "Backup retention is now 90 days for production and 14 days for staging." }
+      ],
+      "q": [["current", "How long do we keep database backups?"], ["task", "Can we restore the production database from six weeks ago?"], ["history", "What was the backup retention before the audit?"]] }
+  ]
+}

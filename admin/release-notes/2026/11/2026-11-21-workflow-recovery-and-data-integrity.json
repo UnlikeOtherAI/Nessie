@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "title": "Workflow recovery, batch jobs in the selected team and spreadsheet saves",
+  "changes": [
+    "A workflow waits at a blocked step until you unblock it. Cancelling a run stops pending steps from launching an environment.",
+    "After a worker restart, workflows can resume from a completed environment launch and deliver their final status to the channel.",
+    "Connecting a board account returns you to the project where you started. Jira and Trello retry temporary service limits, and larger Trello imports can resume from the last saved page.",
+    "In a table’s History, Show earlier changes now picks up where the previous page ended.",
+    "The local CLI uses the API’s built-in worker and keeps uploaded files in the configured storage directory across checkouts.",
+    "Batch jobs appear in the team where you created them. Editing an item’s instructions preserves its input, including false and zero.",
+    "Opening a workflow from its channel takes you to the selected installation or run. Returning from Designer keeps the workflow you were editing.",
+    "Ticket assignments use the selected team’s member list. Assignment alerts open the ticket on its current board.",
+    "Edits to a connected ticket show the values confirmed by the provider. Read-only boards also keep control of cancellation and restoration.",
+    "Retrying family setup after a lost response can recover the family you already created. If ownership cannot be confirmed, the request stays pending.",
+    "A spreadsheet upgrade waits until every saved edit is present in the workbook snapshot. Emptying the table bin preserves a table restored while cleanup was starting.",
+    "Deleting a folder preserves files that have moved out of it and attachments still used by another document or dashboard.",
+    "Large document transfers recheck access as they run. A table import stops if you lose team access and keeps the rows already imported."
+  ]
+}

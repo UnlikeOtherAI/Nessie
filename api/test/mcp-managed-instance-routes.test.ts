@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerMcpInstanceRoutes } from '../src/sections/integrations/routes/mcp/instances.js'
+import { registerMcpInstanceRoutes } from '../src/routes/mcp/instances.js'
 
 const INSTANCE_ID = '11111111-1111-4111-8111-111111111111'
 const CATALOG_ID = '22222222-2222-4222-8222-222222222222'
@@ -29,6 +29,12 @@ test('generic lifecycle routes return 409 for managed DeepWater without mutation
     update: 0,
   }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
+    teamMember: { findMany: async () => [] },
+    projectMember: { findMany: async () => [] },
+    channelMember: { findMany: async () => [] },
     mcpCatalogEntry: {
       findFirst: async () => ({
         integratedProducts: [{ slug: 'deep-water' }],
@@ -60,16 +66,14 @@ test('generic lifecycle routes return 409 for managed DeepWater without mutation
     },
   } as unknown as PrismaClient
   const app = Fastify()
-  await app.register(async (scoped) => {
-    registerMcpInstanceRoutes(scoped, {
-      mcpSecretStore: {} as never,
-      oauthSecretStore: {} as never,
-      prisma,
-      requireActorContext: () => actorContext,
-      requireOwner: () => true,
-      secretResolver: {} as never,
-    })
-  }, { prefix: '/api/v1/integrations' })
+  registerMcpInstanceRoutes(app, {
+    mcpSecretStore: {} as never,
+    oauthSecretStore: {} as never,
+    prisma,
+    requireActorContext: () => actorContext,
+    requireOrgAdmin: () => true,
+    secretResolver: {} as never,
+  })
   await app.ready()
 
   try {
@@ -82,7 +86,7 @@ test('generic lifecycle routes return 409 for managed DeepWater without mutation
 
     for (const request of requests) {
       const response = await app.inject(request)
-      assert.equal(response.statusCode, 409, response.body)
+      assert.equal(response.statusCode, 409, `${request.url}: ${response.body}`)
       assert.equal(
         response.json().error.code,
         'MCP_INSTANCE_MANAGED_BY_INTEGRATION',
@@ -102,26 +106,24 @@ test('public instance creation rejects every caller-supplied credential ref befo
   let secretStoreCalls = 0
   let resolverCalls = 0
   const app = Fastify()
-  await app.register(async (scoped) => {
-    registerMcpInstanceRoutes(scoped, {
-      mcpSecretStore: {
-        put: async () => {
-          secretStoreCalls += 1
-          return 'secret_should_not_exist'
-        },
+  registerMcpInstanceRoutes(app, {
+    mcpSecretStore: {
+      put: async () => {
+        secretStoreCalls += 1
+        return 'secret_should_not_exist'
       },
-      oauthSecretStore: {} as never,
-      prisma: {} as PrismaClient,
-      requireActorContext: () => actorContext,
-      requireOwner: () => true,
-      secretResolver: {
-        resolve: async () => {
-          resolverCalls += 1
-          return 'must-not-resolve'
-        },
+    },
+    oauthSecretStore: {} as never,
+    prisma: {} as PrismaClient,
+    requireActorContext: () => actorContext,
+    requireOrgAdmin: () => true,
+    secretResolver: {
+      resolve: async () => {
+        resolverCalls += 1
+        return 'must-not-resolve'
       },
-    })
-  }, { prefix: '/api/v1/integrations' })
+    },
+  })
   await app.ready()
 
   try {

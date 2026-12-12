@@ -1,0 +1,119 @@
+import runpy
+import sqlite3
+import unittest
+from pathlib import Path
+from uuid import UUID
+
+selector = runpy.run_path(str(Path(__file__).with_name("next-ci-job.py")))
+next_job, superseded = selector["next_job"], selector["superseded"]
+QUEUE = "refs/heads/queue/main"
+
+
+class QueueSelection(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.addCleanup(self.db.close)
+        self.db.executescript("""
+            CREATE TABLE repository(id, owner_name, lower_name);
+            CREATE TABLE action_run(id, repo_id, workflow_id, ref, commit_sha, trigger_event,
+                                    is_fork_pull_request, need_approval);
+            CREATE TABLE action_run_job(id, run_id, handle, runs_on, status, task_id, job_id);
+            INSERT INTO repository VALUES (1, 'UnlikeOtherAI', 'nessie'), (2, 'other', 'nessie');
+        """)
+        self.jobs = 0
+
+    def run_for(self, number, ref=QUEUE, sha="candidate", event="push", workflow="ci.yml", repo=1, fork=False):
+        self.db.execute("INSERT INTO action_run VALUES (?, ?, ?, ?, ?, ?, ?, 0)",
+                        (number, repo, workflow, ref, sha, event, fork))
+
+    def job(self, run, name="lint", platform="ubuntu-latest", status=5, task=0):
+        self.jobs += 1
+        handle = UUID(int=self.jobs)
+        self.db.execute("INSERT INTO action_run_job VALUES (?, ?, ?, ?, ?, ?, ?)",
+                        (self.jobs, run, str(handle), f'["{platform}"]', status, task, name))
+        return handle
+
+    def pick(self, slot=3, reserved=(), heads=None):
+        return next_job(self.db, {QUEUE: "candidate"} if heads is None else heads, slot, reserved)
+
+    def test_at_most_four_compiling_jobs_run_at_once(self):
+        self.run_for(1)
+        for name in ("typecheck", "build", "images"):
+            self.job(1, name, status=6, task=1)
+        claimed = self.job(1, "prepare-api-tests")
+        image, lint = self.job(1, "images"), self.job(1, "lint")
+        self.assertEqual(self.pick(), claimed)
+        self.assertEqual(self.pick(reserved={str(claimed)}), lint)
+        self.db.execute("UPDATE action_run_job SET status = 1 WHERE job_id = 'typecheck'")
+        self.assertEqual(self.pick(reserved={str(claimed)}), image)
+
+    def test_a_stopped_job_of_a_replaced_candidate_does_not_count_as_compiling(self):
+        self.run_for(1, sha="replaced")
+        self.run_for(2)
+        for name in ("typecheck", "build", "images", "images"):
+            self.job(1, name, status=6, task=1)
+        build = self.job(2, "build")
+        self.assertEqual(self.pick(), build)
+
+    def test_only_the_current_candidate_and_the_nightly_audit_ever_run(self):
+        self.run_for(1, ref="refs/heads/feature")
+        self.run_for(2, ref="refs/heads/main")
+        self.run_for(3, sha="superseded")
+        self.run_for(4, workflow="desktop-ci.yml")
+        self.run_for(5, repo=2)
+        self.run_for(6, fork=True)
+        for run in range(1, 7):
+            self.job(run)
+        self.run_for(7)
+        self.job(7, platform="windows-latest")
+        self.job(7, status=6)
+        self.job(7, task=9)
+        self.assertIsNone(self.pick())
+        self.assertIsNone(self.pick(heads={}))
+
+    def test_a_candidate_starts_the_jobs_others_wait_for_first(self):
+        self.run_for(1)
+        lint = self.job(1, "lint")
+        legs = self.job(1, "test-legs")
+        images = self.job(1, "images")
+        build = self.job(1, "build")
+        prepare = self.job(1, "prepare-api-tests")
+        order = []
+        while (handle := self.pick(reserved={str(taken) for taken in order})):
+            order.append(handle)
+        self.assertEqual(order, [prepare, build, images, lint, legs])
+
+    def test_a_running_job_is_superseded_once_its_queue_branch_moves_on(self):
+        self.run_for(1, sha="replaced")
+        self.run_for(2)
+        self.run_for(3, ref="refs/heads/main", sha="tip", event="schedule")
+        old, current, audit = (self.job(run, status=6, task=1) for run in (1, 2, 3))
+        heads = {QUEUE: "candidate"}
+        self.assertEqual([superseded(self.db, heads, str(job)) for job in (old, current, audit)],
+                         [True, False, False])
+        self.assertTrue(superseded(self.db, {}, str(current)))
+        self.assertFalse(superseded(self.db, heads, "no such job"))
+
+    def test_two_slots_cannot_claim_the_same_job(self):
+        self.run_for(1)
+        first, second = self.job(1), self.job(1)
+        self.assertEqual(self.pick(), first)
+        self.assertEqual(self.pick(reserved={str(first)}), second)
+        self.assertIsNone(self.pick(reserved={str(first), str(second)}))
+
+    def test_the_nightly_audit_yields_to_the_queue_and_leaves_two_slots_free(self):
+        self.run_for(1, ref="refs/heads/main", sha="old", event="schedule")
+        self.run_for(2, ref="refs/heads/main", sha="tip", event="schedule")
+        self.job(1)
+        audit = self.job(2)
+        self.assertEqual(self.pick(slot=3), audit)
+        self.assertIsNone(self.pick(slot=1))
+        self.assertIsNone(self.pick(slot=2))
+        self.run_for(3)
+        candidate = self.job(3)
+        self.assertEqual(self.pick(slot=3), candidate)
+        self.assertEqual(self.pick(slot=1), candidate)
+
+
+if __name__ == "__main__":
+    unittest.main()

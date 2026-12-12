@@ -1,0 +1,25 @@
+{
+  "formLabel": "Contactformulier",
+  "writeTo": "Mail naar <mail>{{email}}</mail> en we antwoorden binnen één werkdag.",
+  "next": {
+    "title": "Wat er daarna gebeurt",
+    "text": "Een mens in het Nessie-team leest elk bericht en antwoordt per e-mail. Als je om nieuws vraagt, krijg je eerst één e-mail om het adres te bevestigen, en niets meer tot je dat doet.",
+    "direct": "Je kunt ook rechtstreeks mailen naar <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Neem contact met ons op",
+    "description": "Vertel ons waarmee we je kunnen helpen. We antwoorden per e-mail.",
+    "required": "geeft een verplicht veld aan",
+    "email": "E-mailadres",
+    "firstName": "Voornaam",
+    "lastName": "Achternaam",
+    "message": "Bericht",
+    "marketing": "Stuur me nieuws en aanbiedingen per e-mail. Ik kan me op elk moment afmelden.",
+    "send": "Bericht versturen",
+    "success": "Bedankt! Je bericht is verzonden.",
+    "invalidEmail": "Voer een geldig e-mailadres in.",
+    "failed": "Je bericht kon niet worden verzonden. Probeer het over een moment opnieuw.",
+    "requiredField": "Dit veld is verplicht.",
+    "tooLong": "Dit is te lang."
+  }
+}

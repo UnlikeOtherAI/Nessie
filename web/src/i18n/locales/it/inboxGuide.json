@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "<strong>Posta in arrivo</strong> riunisce la tua email e le conversazioni Nessie non lette. Leggi, ordini e rispondi alla posta, recuperi le risposte e trasformi un messaggio in lavoro senza cambiare strumento."
+    ]
+  },
+  "where": {
+    "title": "Dove si trova",
+    "items": [
+      "Apri <strong>Canali</strong>. <strong>Posta in arrivo</strong> è la prima sezione del menu, sopra <strong>Preferiti</strong>, <strong>Progetti</strong>, <strong>Canali</strong> e <strong>Messaggi diretti</strong>.",
+      "Le <strong>Discussioni</strong> e i messaggi non letti ora sono in <strong>Posta in arrivo</strong>, non in righe separate in cima al menu. I vecchi link a posta, discussioni e non letti si aprono lì.",
+      "In <strong>Le tue impostazioni</strong> → <strong>Account collegati</strong>, o <strong>Amministrazione</strong> → <strong>Indirizzi email</strong>, scegli <strong>Apri posta</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Collegare un account email",
+    "steps": [
+      "Accanto a <strong>Posta in arrivo</strong>, premi <strong>+</strong> e scegli <strong>Collega casella</strong>.",
+      "Scegli Gmail, Microsoft 365 o un altro indirizzo. Gmail e Microsoft 365 richiedono l’accesso presso il fornitore. Gli altri indirizzi usano i propri server IMAP e SMTP e una password.",
+      "La casella compare sotto <strong>Posta in arrivo</strong>. Il menu <strong>⋯</strong> offre <strong>Impostazioni casella</strong> e <strong>Sincronizza ora</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Caselle personali e di team",
+    "items": [
+      "Una casella personale mostra un lucchetto e <strong>Solo tu</strong>. I colleghi non vedono posta, file, bozze, risultati di ricerca né conteggi dei non letti.",
+      "Una casella di team è aperta alle persone del team selezionato che vi hanno accesso.",
+      "I canali clienti e le risposte ai messaggi della Posta in uscita inviati da una casella personale si gestiscono in <clients>Clienti › Posta in arrivo</clients>, così le risposte vengono assegnate e seguite; la restante posta personale resta privata.",
+      "Prima di copiare qualcosa da una casella <strong>Solo tu</strong> dove il team può vederlo, Nessie ti chiede conferma."
+    ]
+  },
+  "organise": {
+    "title": "Leggere e organizzare la posta",
+    "items": [
+      "Con due o più caselle, <strong>Tutte le caselle</strong> riunisce la posta, dalla più recente. Aprendo una conversazione, il messaggio più recente compare in cima.",
+      "La freccia di una casella mostra le cartelle: <strong>Posta in arrivo</strong>, <strong>Contrassegnati</strong>, <strong>Bozze</strong>, <strong>Inviati</strong>, <strong>Archivio</strong>, <strong>Spam</strong>, <strong>Cestino</strong> e le tue cartelle o etichette. I messaggi inviati senza risposta restano in Inviati finché qualcuno non risponde.",
+      "Mostra <strong>Tutti</strong>, <strong>Non letti</strong>, <strong>Contrassegnati</strong> o <strong>File</strong>. Nella ricerca restringi con <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> o <code>since:2026-01-31</code>.",
+      "Seleziona più conversazioni per segnarle come lette, contrassegnarle, archiviarle, spostarle o cestinarle insieme."
+    ]
+  },
+  "shortcuts": {
+    "title": "Scorciatoie da tastiera",
+    "text": [
+      "Funzionano sul computer e con una tastiera collegata a un iPad."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Conversazione successiva o precedente"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Rispondi, rispondi a tutti, inoltra"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Archivia, sposta nel cestino"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Contrassegna, segna letto o non letto, sposta in una cartella"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Nuova email, cerca"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Invia"
+      },
+      {
+        "term": "Spazio",
+        "meaning": "Anteprima del file selezionato"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Annulla la selezione o chiudi"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Recuperare le conversazioni Nessie",
+    "items": [
+      "<strong>Discussioni</strong> elenca le discussioni che segui. Resta nel menu anche senza nulla da leggere.",
+      "Compare una riga per ogni progetto con messaggi non letti e per i canali <strong>Diretti</strong> e <strong>Condivisi</strong>. Scompare quando hai letto tutto.",
+      "Apri una riga per vedere le conversazioni non lette accanto a quella che stai leggendo, dal primo messaggio non letto. Rispondi lì.",
+      "Fai clic destro o tieni premuta una riga per segnarla come letta."
+    ]
+  },
+  "compose": {
+    "title": "Scrivere e inviare",
+    "steps": [
+      "Scegli <strong>Nuova email</strong>, oppure <strong>Rispondi</strong>, <strong>Rispondi a tutti</strong> o <strong>Inoltra</strong> su un messaggio.",
+      "Controlla <strong>Da</strong>, aggiungi i destinatari e scrivi. Puoi formattare il testo, aggiungere immagini e firma o dettare.",
+      "Per allegare un file trascinalo, sceglilo dal dispositivo o usa <strong>Allega dai Documenti Nessie</strong>. Puoi allegare una copia o inserire un link al documento.",
+      "Premi <strong>Invia</strong>. Hai 15 secondi per premere <strong>Annulla</strong>, che riporta la bozza."
+    ]
+  },
+  "files": {
+    "title": "File e immagini remote",
+    "items": [
+      "Apri un allegato per l’anteprima. Su iPhone e iPad si apre in Visualizzazione rapida, su Android nel visualizzatore di sistema.",
+      "Scarica il file o scegli <strong>Salva nei Documenti</strong> per metterne una copia in una cartella di <documents>Documenti</documents>.",
+      "Le immagini remote nelle email altrui sono bloccate, così il mittente non sa che hai aperto il messaggio; scegli <strong>Carica immagini</strong> se ti fidi. Le tue email inviate mostrano sempre le immagini."
+    ]
+  },
+  "actions": {
+    "title": "Trasformare un’email in lavoro",
+    "terms": [
+      {
+        "term": "Crea ticket",
+        "meaning": "Crea un ticket con oggetto, riepilogo, link all’email e i file che scegli."
+      },
+      {
+        "term": "Invia a Finanza",
+        "meaning": "Passa una fattura o una ricevuta a Finanza per la verifica. Ti serve l’accesso a Finanza nel team."
+      },
+      {
+        "term": "Accetta, Forse, Rifiuta",
+        "meaning": "Risponde a un invito di calendario (file .ics) e mostra se si sovrappone ai tuoi impegni."
+      },
+      {
+        "term": "Condividi nel canale",
+        "meaning": "Pubblica in un canale o messaggio diretto un link all’email, o un estratto che confermi."
+      },
+      {
+        "term": "Chiedi a un agente",
+        "meaning": "Chiede a un agente con accesso a questa casella un riepilogo, una bozza di risposta o l’elenco delle azioni."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Usare la posta da Claude o Codex",
+    "text": [
+      "Un’app di IA collegata può usare due sezioni di strumenti, <strong>Mail</strong> e <strong>Channels · Inbox</strong>. Raggiunge solo ciò che puoi raggiungere tu, con i permessi e le caselle che spunti in <strong>Le tue impostazioni</strong> → <strong>Sicurezza</strong> → <strong>Nessie MCP</strong>. Leggere, modificare e inviare sono permessi separati.",
+      "Un’app autorizzata a inviare non chiede ogni volta. Ogni email attende 15 secondi, durante i quali si può annullare. Vedi <connect>collegare un’app di IA</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Su telefono e computer",
+    "items": [
+      "iPhone e iPad: schermate di posta native con azioni a scorrimento e Visualizzazione rapida. L’iPad mostra menu, elenco e messaggio affiancati.",
+      "Android: schermate native con scorrimento e annullamento, elenco e messaggio affiancati sugli schermi larghi, visualizzatore e salvataggio file di sistema.",
+      "App desktop: un menu <strong>Mail</strong> con scorciatoie per nuova email, rispondi, rispondi a tutti, archivia e sincronizza tutte le caselle."
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Un agente legge una casella solo dopo avervi ricevuto accesso.",
+      "Ciò che un agente legge da una casella <strong>Solo tu</strong> non è mostrato ai colleghi.",
+      "Lo spostamento nel cestino si può annullare dal <strong>Cestino</strong>."
+    ]
+  }
+}

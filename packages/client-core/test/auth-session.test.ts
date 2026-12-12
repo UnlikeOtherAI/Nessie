@@ -45,7 +45,7 @@ const withMockFetch = async (
   }
 }
 
-test('refresh returns null only for an explicit 401', async (t) => {
+test('refresh returns null for a session that needs sign-in', async (t) => {
   await t.test('200 returns the renewed session', async () => {
     await withMockFetch(
       async (_input, init) => {
@@ -108,6 +108,49 @@ test('refresh returns null only for an explicit 401', async (t) => {
   })
 })
 
+test('explicit UOA proof refusals end restoration; unknown 403 and outages stay retryable', async () => {
+  for (const code of ['UOA_SESSION_REQUIRED', 'SSO_TEAM_REAUTH_REQUIRED']) {
+    for (const status of [403, 503]) {
+      await withMockFetch(async () => Response.json({ error: { code, message: 'Sign in again' } }, { status }), async () => {
+        const api = createAuthSessionApi('https://api.example.test')
+        if (status === 403) {
+          assert.equal(await api.refresh(), null)
+          assert.deepEqual(await api.fetchSession('stale-token'), { kind: 'unauthenticated', code })
+        } else {
+          await assert.rejects(api.refresh(), { code, status })
+          await assert.rejects(api.fetchSession('stale-token'), { code, status })
+        }
+        // An explicit team-switch refusal retains its source session and code.
+        await assert.rejects(api.switchUoaTeam('source', { organizationId: 'org', teamId: 'team' }), { code, status })
+      })
+    }
+  }
+  await withMockFetch(async () => Response.json({ error: { code: 'ORIGIN_FORBIDDEN' } }, { status: 403 }), async () => {
+    await assert.rejects(createAuthSessionApi('https://api.example.test').refresh(), { code: 'ORIGIN_FORBIDDEN', status: 403 })
+  })
+})
+
+test('refresh respects Retry-After before another cookie rotation attempt', async () => {
+  let requests = 0
+  await withMockFetch(async () => {
+    requests += 1
+    return Response.json({ error: { code: 'RATE_LIMITED', message: 'Too many requests' } }, {
+      status: 429, headers: { 'retry-after': '420' },
+    })
+  }, async () => {
+    const api = createAuthSessionApi('https://api.example.test')
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await assert.rejects(api.refresh(), (error: unknown) => {
+        assert.ok(error instanceof AuthSessionApiError)
+        assert.equal(error.status, 429)
+        assert.equal(error.retryAfterSeconds, 420)
+        return true
+      })
+    }
+    assert.equal(requests, 1)
+  })
+})
+
 test('session mutation requests identify a native shell without changing browser defaults', async () => {
   await withMockFetch(
     async (_input, init) => {
@@ -142,7 +185,7 @@ test('provider discovery surfaces failures to its independent retry owner', asyn
 test('UOA team switching sends the exact external target with both session proofs', async () => {
   await withMockFetch(
     async (input, init) => {
-      assert.equal(input, 'https://api.example.test/api/v1/identity/auth/uoa/team')
+      assert.equal(input, 'https://api.example.test/api/auth/uoa/team')
       assert.equal(init?.method, 'POST')
       assert.equal(init?.credentials, 'include')
       const headers = new Headers(init?.headers)
@@ -249,10 +292,10 @@ test('sessionMatchesExpectedTeam requires the exact active UOA org and team', ()
   )
 })
 
-test('recoverTeamSession sends the bearer proof and exact expected team to POST /api/v1/identity/auth/session', async () => {
+test('recoverTeamSession sends the bearer proof and exact expected team to POST /api/auth/session', async () => {
   await withMockFetch(
     async (input, init) => {
-      assert.equal(input, 'https://api.example.test/api/v1/identity/auth/session')
+      assert.equal(input, 'https://api.example.test/api/auth/session')
       assert.equal(init?.method, 'POST')
       assert.equal(init?.credentials, 'include')
       const headers = new Headers(init?.headers)
@@ -317,7 +360,7 @@ test('recoverTeamSession refuses a missing or empty bearer locally', async () =>
 test('ordinary login stays bearer-free even on the same session route', async () => {
   await withMockFetch(
     async (input, init) => {
-      assert.equal(input, 'https://api.example.test/api/v1/identity/auth/session')
+      assert.equal(input, 'https://api.example.test/api/auth/session')
       assert.equal(init?.method, 'POST')
       const headers = new Headers(init?.headers)
       assert.equal(headers.get('authorization'), null)
@@ -342,7 +385,7 @@ test('ordinary login stays bearer-free even on the same session route', async ()
 test('logout is bound to the bearer and never sends the ambient refresh cookie', async () => {
   await withMockFetch(
     async (input, init) => {
-      assert.equal(input, 'https://api.example.test/api/v1/identity/auth/session')
+      assert.equal(input, 'https://api.example.test/api/auth/session')
       assert.equal(init?.method, 'DELETE')
       assert.equal(init?.credentials, 'omit')
       assert.equal(

@@ -1,14 +1,13 @@
 import type { KnowledgeRoot, KnowledgeRootSpace } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
-import type { MouseEvent } from 'react'
 
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import type { IconName } from '../../../primitives/icons'
 import { Pill } from '../../../primitives/Pill'
-import { ProjectAvatar } from '../../../primitives/ProjectAvatar'
+import { ProjectAvatar } from '../../../shared/ProjectAvatar'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
-import { familyForFilename } from '../../../shared/file-icons'
-import { MiddleTruncate } from '../../../shared/MiddleTruncate'
+import { documentDisplayName } from '../../../../lib/document-name'
+import { FilenameLabel } from '../../../shared/FilenameLabel'
 import type {
   SidebarMenuChildren,
   SidebarMenuGroup,
@@ -16,11 +15,16 @@ import type {
   SidebarMenuModel,
   SidebarMenuRow,
 } from '../../../shared/sidebar-menu'
-import { agentDocumentsSpaceDisplayName } from './agent-space-name'
+import { sidebarBranch } from '../../../shared/sidebar-menu'
+import { WireframeFileBranch } from '../wireframe/WireframeFileBranch'
+import { agentDocumentsSpaceDisplayName } from '../../../../lib/document-name'
+import type { FinderRowMenus } from './finder-menu-types'
 import type { FinderRootRow } from './FinderRootColumn'
-import { finderClickOpens, finderRowOpenGesture, type FinderRowProps } from './FinderRow'
+import { documentsTreeIcon, found, namedWith, openOnTreePress } from './documents-tree-rows'
 import { NewFolderRow } from './NewFolderRow'
-import { pageExpansionId } from './useDocumentsTreeExpansion'
+import { TablesIcon } from '../../tables/TablesIcon'
+import { pageExpansionId } from '../../../shared/useDocumentsTreeExpansion'
+import { SharedByLinkMark } from '../SharedByLinkMark'
 
 type ReadState = 'loading' | 'failed' | 'ready'
 
@@ -30,9 +34,14 @@ export type DocumentsTreeInput = {
   browseTo: (path: string[]) => void
   createFolderColumnKey: string | null
   createFolderPending: boolean
-  /** Inside the desktop shell, where a document opens on the second tap. */
-  desktop: boolean
   expandedPageIds: ReadonlySet<string>
+  /**
+   * The Finder's one menu, on a document or folder row: the same items a
+   * column row gets, behind the row's "⋯" and its right-click, Shift+F10 and
+   * long press. Absent where the host has no menus (a project's Docs row in
+   * the Projects menu).
+   */
+  menus?: FinderRowMenus
   onCancelFolder: () => void
   /** Closes the open space by hand, or opens the one named. */
   onCloseSpace: (spaceId: string) => void
@@ -63,18 +72,13 @@ export type DocumentsTreeInput = {
   rootState: ReadState
   rowsIn: (parentPageId: string | null) => KnowledgePageRecord[]
   selectedSpaceId?: string
+  /** A private scoped tree reads its selected space, never the org root. */
+  scopedSpaceId?: string
+  sharedByLinkLabel: string
   t: TFunction<'knowledgeFinder'>
+  /** The Tables row, absent where the deployment has Tables off. */
+  tables: boolean
   token: string | null
-}
-
-type Kind = NonNullable<FinderRowProps['kind']>
-
-/** A document's mark by what it is; a file's by what its name says it is. */
-export const documentsTreeIcon = (page: Pick<KnowledgePageRecord, 'kind' | 'title'>): IconName => {
-  if (page.kind === 'folder') return 'folder'
-  if (page.kind === 'spreadsheet') return 'spreadsheet'
-  if (page.kind === 'file' && familyForFilename(page.title) === 'image') return 'fileImage'
-  return 'fileText'
 }
 
 export type DocumentsTreePagesInput = Pick<
@@ -82,36 +86,19 @@ export type DocumentsTreePagesInput = Pick<
   | 'browseTo'
   | 'createFolderColumnKey'
   | 'createFolderPending'
-  | 'desktop'
   | 'expandedPageIds'
+  | 'menus'
   | 'onCancelFolder'
   | 'onOpenDocument'
   | 'onSubmitFolder'
   | 'onTogglePage'
   | 'rowsIn'
+  | 'sharedByLinkLabel'
   | 't'
 > & {
   /** The row on screen: the open document, else the deepest folder browsed to. */
   selectedPageId: string | undefined
 }
-
-// Every click selects; which click *opens* is the row's gesture, and a click
-// that extends a selection opens nothing (`finderClickOpens`).
-const pressedWith = (desktop: boolean) => (kind: Kind, open: () => void) => (event: MouseEvent<HTMLElement>) => {
-  if (finderClickOpens(event, finderRowOpenGesture(kind, desktop))) open()
-}
-
-const found = (id: string, kind: Kind, variant: 'item' | 'root'): SidebarMenuRow['data'] => ({
-  'data-finder-kind': kind,
-  'data-finder-row': id,
-  'data-finder-tree-row': 'true',
-  'data-finder-variant': variant,
-})
-
-const namedWith = (t: TFunction<'knowledgeFinder'>) => (name: string) => ({
-  collapse: t('collapseRow', { name }),
-  expand: t('expandRow', { name }),
-})
 
 /**
  * A space's folders and documents under `parentPath`, with an open folder's
@@ -123,7 +110,6 @@ const namedWith = (t: TFunction<'knowledgeFinder'>) => (name: string) => ({
  */
 export const documentsTreePages = (input: DocumentsTreePagesInput) => {
   const { selectedPageId, t } = input
-  const pressed = pressedWith(input.desktop)
   const named = namedWith(t)
 
   const newFolder = (columnKey: string): SidebarMenuItem[] =>
@@ -145,19 +131,30 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
     ...newFolder(columnKey),
     ...input.rowsIn(parentPath.at(-1) ?? null).map((page): SidebarMenuRow => {
       const path = [...parentPath, page.id]
-      const kind: Kind = page.kind
-      const holds = input.rowsIn(page.id).length > 0
+      // A folder a new folder is being named in holds that field, empty or not.
+      const holds = page.kind === 'package' || input.createFolderColumnKey === `folder:${page.id}` || input.rowsIn(page.id).length > 0
       const open = holds && input.expandedPageIds.has(page.id)
       const draft = page.status === 'draft' && (page.kind === 'document' || page.kind === 'spreadsheet')
+      const rowMenu = input.menus
+        ? {
+          gestures: input.menus.rowProps(page).gestures,
+          menu: {
+            label: t('rowActions', { name: page.title }),
+            nativeItems: input.menus?.rowActions?.(page),
+            onOpen: (button: HTMLElement) => input.menus?.rowMenuButton(page).onPress(button),
+          },
+        }
+        : {}
       return {
-        data: found(page.id, kind, 'item'),
+        ...rowMenu,
+        data: found(page.id, page.kind, 'item'),
         emphasis: page.kind === 'folder' ? 'strong' : undefined,
         id: `page:${page.id}`,
         kind: 'row',
-        label: page.title,
-        labelNode: <MiddleTruncate text={page.title} />,
+        label: documentDisplayName(page.title, page.kind),
+        labelNode: <FilenameLabel text={documentDisplayName(page.title, page.kind)} />,
         leading: { icon: documentsTreeIcon(page) },
-        onSelect: pressed(kind, () => {
+        onSelect: openOnTreePress(() => {
           if (holds) {
             input.onTogglePage(page.id)
             if (page.id === selectedPageId) return
@@ -165,15 +162,24 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
           if (page.kind === 'folder') input.browseTo(path)
           else input.onOpenDocument(page, path)
         }),
-        selection: page.id === selectedPageId ? 'current' : undefined,
+        selection: page.id === selectedPageId ? (page.kind === 'package' ? 'ancestor' : 'current') : undefined,
         // Published is the quiet default; a draft says so.
-        trailing: draft ? (
-          <Pill radius="chip" size="sm" title={t('draftNotPublished')} tone="warning" uppercase={false}>
-            {t('draft')}
-          </Pill>
+        accessories: draft || page.sharedByLink ? [
+          ...(draft ? [{ label: t('draftNotPublished'), text: t('draft'), warning: true }] : []),
+          ...(page.sharedByLink ? [{ label: input.sharedByLinkLabel, text: input.sharedByLinkLabel }] : []),
+        ] : undefined,
+        trailing: draft || page.sharedByLink ? (
+          <span className="flex items-center gap-1">
+            {draft ? <Pill radius="chip" size="sm" title={t('draftNotPublished')} tone="warning" uppercase={false}>
+              {t('draft')}
+            </Pill> : null}
+            {page.sharedByLink ? <SharedByLinkMark /> : null}
+          </span>
         ) : undefined,
         ...(holds ? {
-          children: { items: open ? pages(path, `folder:${page.id}`) : [], status: 'ready' as const },
+          children: page.kind === 'package'
+            ? sidebarBranch(WireframeFileBranch, { packageId: page.id, spaceId: page.spaceId, documentPath: path })
+            : { items: open ? pages(path, `folder:${page.id}`) : [], status: 'ready' as const },
           expansion: {
             id: pageExpansionId(page.id),
             labels: named(page.title),
@@ -198,6 +204,19 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
   const frame = { frame: 'pane', id: 'documents', label: t('documents') } as const
   const selectedPageId = input.activePageId ?? input.pagePath.at(-1)
 
+  if (input.scopedSpaceId) {
+    const rowsIn = (parentId: string | null) => input.rowsIn(parentId)
+      .filter((page) => page.spaceId === input.scopedSpaceId)
+    const state: SidebarMenuChildren = input.pagesState === 'loading'
+      ? { label: t('loadingDocuments'), status: 'loading' }
+      : input.pagesState === 'failed'
+        ? { message: t('couldNotLoadTheseDocuments'), onRetry: input.onRetryPages,
+          retryLabel: input.retryLabel, status: 'error' }
+        : { items: documentsTreePages({ ...input, rowsIn, selectedPageId })([], `space:${input.scopedSpaceId}`),
+          status: 'ready' }
+    return { ...frame, groups: [{ id: 'scoped-documents', items: state }] }
+  }
+
   if (!root) {
     const state: SidebarMenuChildren = input.rootState === 'failed'
       ? {
@@ -210,7 +229,6 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
     return { ...frame, groups: [{ id: 'top', items: state }] }
   }
 
-  const pressed = pressedWith(input.desktop)
   const named = namedWith(t)
   const pages = documentsTreePages({ ...input, selectedPageId })
 
@@ -236,9 +254,23 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
     kind: 'row',
     label,
     leading: { icon },
-    onSelect: pressed('virtual', () => input.onOpenRoot(row)),
+    onSelect: openOnTreePress(() => input.onOpenRoot(row)),
     selection: row.id === activeRootRowId ? 'current' : undefined,
   })
+
+  // A root folder's own menu — Open, Get Info, Sharing — the same one its row
+  // gets in the Columns view's root column, behind a right-click, Shift+F10, a
+  // long press and the row's "⋯".
+  const rootMenu = (row: Extract<FinderRootRow, { kind: 'space' }>, label: string) => (input.menus
+    ? {
+      gestures: input.menus.rowProps({ kind: 'root', row }).gestures,
+      menu: {
+        label: t('rowActions', { name: label }),
+        nativeItems: input.menus?.rowActions?.({ kind: 'root', row }),
+        onOpen: (button: HTMLElement) => input.menus?.rowMenuButton({ kind: 'root', row }).onPress(button),
+      },
+    }
+    : {})
 
   const space = (
     row: Extract<FinderRootRow, { kind: 'space' }>,
@@ -254,6 +286,7 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
       input.onOpenRoot(row)
     }
     return {
+      ...rootMenu(row, label),
       children: documentsOf(spaceId, t('couldNotLoadYourDocuments')),
       data: found(row.id, 'space', 'root'),
       emphasis: 'strong',
@@ -266,14 +299,13 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
       id: `space:${spaceId}`,
       kind: 'row',
       label,
-      labelNode: <MiddleTruncate text={label} />,
+      labelNode: <FilenameLabel text={label} />,
       leading,
-      onSelect: pressed('space', open),
+      onSelect: openOnTreePress(open),
       selection: held(row.id === activeRootRowId),
     }
   }
 
-  const agentsOpen = activeRootRowId === 'virtual:agents'
   const agentHomes = (root.agentHomes ?? []).flatMap((home): SidebarMenuRow[] => {
     const agentId = home.ownerAgentId
     if (!agentId) return []
@@ -284,6 +316,7 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
       input.onOpenAgent(home)
     }
     return [{
+      ...rootMenu({ id: home.spaceId, kind: 'space', role: 'agent', space: home }, label),
       children: documentsOf(home.spaceId, t('couldNotLoadAgentDocuments')),
       data: found(home.spaceId, 'space', 'item'),
       expansion: {
@@ -295,13 +328,13 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
       id: `space:${home.spaceId}`,
       kind: 'row',
       label,
-      labelNode: <MiddleTruncate text={label} />,
+      labelNode: <FilenameLabel text={label} />,
+      emphasis: 'strong',
       leading: <AgentAvatar agentId={agentId} size={picture} token={token} />,
-      onSelect: pressed('space', open),
+      onSelect: openOnTreePress(open),
       selection: held(selected),
     }]
   })
-  const agentSelected = agentHomes.some((home) => home.selection !== undefined)
 
   const groups: SidebarMenuGroup[] = [
     {
@@ -319,6 +352,8 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
             t('myDocuments'),
             { icon: 'home' },
           ),
+          ...(input.tables ? [{ ...virtual({ id: 'virtual:tables', kind: 'tables' }, t('tables'), 'rows'),
+            leading: <TablesIcon className="h-4 w-4" /> }] : []),
         ],
         status: 'ready',
       },
@@ -331,34 +366,27 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
         items: (root.projects ?? []).map(({ space: projectSpace }) => space(
           { id: projectSpace.spaceId, kind: 'space', role: 'project', space: projectSpace },
           projectSpace.projectName ?? projectSpace.name,
-          <ProjectAvatar size={picture} token={token} />,
+          <ProjectAvatar
+            avatarAttachmentId={projectSpace.projectAvatarAttachmentId}
+            avatarEmoji={projectSpace.projectAvatarEmoji}
+            size={picture}
+            token={token}
+          />,
         )),
         status: 'ready',
       },
     },
     {
+      domId: 'finder-agents',
+      header: { label: t('agents') },
       id: 'agents',
       items: {
-        items: [{
-          ...virtual({ id: 'virtual:agents', kind: 'agents' }, t('agents'), 'bot'),
-          children: {
-            items: [
-              ...agentHomes,
-              ...(root.agentHomesTruncated
-                ? [{ id: 'limit', kind: 'note' as const, text: t('agentsLimit'), tone: 'quiet' as const }]
-                : []),
-            ],
-            status: 'ready',
-          },
-          // Open on its own route: the route decides, and the chevron goes there.
-          expansion: {
-            expanded: agentsOpen,
-            labels: named(t('agents')),
-            mode: 'controlled',
-            onToggle: () => input.onOpenRoot({ id: 'virtual:agents', kind: 'agents' }),
-          },
-          selection: agentsOpen ? (agentSelected ? 'ancestor' : 'current') : undefined,
-        }],
+        items: [
+          ...agentHomes,
+          ...(root.agentHomesTruncated
+            ? [{ id: 'limit', kind: 'note' as const, text: t('agentsLimit'), tone: 'quiet' as const }]
+            : []),
+        ],
         status: 'ready',
       },
     },
@@ -439,7 +467,6 @@ export const buildProjectDocumentsChildren = (input: ProjectDocumentsInput): Sid
   const [only] = spaces
   if (only && spaces.length === 1) return documentsOf(only.id)
 
-  const pressed = pressedWith(input.desktop)
   const named = namedWith(t)
   return {
     items: spaces.map((space): SidebarMenuRow => {
@@ -458,12 +485,14 @@ export const buildProjectDocumentsChildren = (input: ProjectDocumentsInput): Sid
         id: `space:${space.id}`,
         kind: 'row',
         label: space.name,
-        labelNode: <MiddleTruncate text={space.name} />,
+        labelNode: <FilenameLabel text={space.name} />,
         leading: { icon: 'layers' },
-        onSelect: pressed('space', open),
+        onSelect: openOnTreePress(open),
         selection: space.id === selectedSpaceId ? (selectedPageId ? 'ancestor' : 'current') : undefined,
       }
     }),
     status: 'ready',
   }
 }
+
+export { documentsTreeIcon } from './documents-tree-rows'

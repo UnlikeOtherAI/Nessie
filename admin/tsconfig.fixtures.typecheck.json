@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.typecheck.json",
+  "compilerOptions": {
+    "incremental": true,
+    "tsBuildInfoFile": "./.artifacts/fixtures-typecheck.tsbuildinfo"
+  },
+  "include": [
+    "e2e/**/*.ts",
+    "e2e/**/*.tsx",
+    "src/**/*.d.ts"
+  ],
+  "exclude": []
+}

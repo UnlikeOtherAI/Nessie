@@ -84,11 +84,12 @@ test('the menu draws the compact guided tree in its own measures', () => {
 test('focus mode transitions every menu background through one palette owner', () => {
   const styles = readSource('../src/styles.css')
   const transitionStart = styles.indexOf('/* The value changes happen on the palette scopes')
-  const transitionEnd = styles.indexOf('/* Nessie\'s navy navigation.', transitionStart)
+  const transitionEnd = styles.indexOf(':root[data-theme="nessie"] {', transitionStart)
 
   assert.notEqual(transitionStart, -1)
   assert.notEqual(transitionEnd, -1)
   const transitionRule = styles.slice(transitionStart, transitionEnd)
+  assert.match(transitionRule, /\.phone-contextual-root,/)
   assert.match(
     transitionRule,
     /\.admin-frame \.phone-navigation-screen aside\[class~='bg-\[color:var\(--sb\)\]'\]/,
@@ -110,12 +111,14 @@ test('the Documents tree is the one sidebar menu, standing in the Finder’s own
 
   assert.match(knowledgeSidebar, /<SidebarMenu/)
   assert.match(menu, /sidebar-tree-panel knowledge-sidebar-tree-panel sidebar-menu-pane/)
-  assert.match(knowledgePane, /<BrowserColumnResizeHandle/)
+  assert.match(knowledgePane, /<ColumnEdgeResizer/)
   const panelRuleStart = styles.indexOf('.knowledge-sidebar-tree-panel {')
   const panelRule = styles.slice(panelRuleStart, styles.indexOf('}', panelRuleStart))
   assert.doesNotMatch(panelRule, /#[0-9a-fA-F]{3,8}/)
-  const knowledgeChromeSelector = ':where([data-theme="nessie"]) .knowledge-sidebar-tree-panel'
-  assert.ok(styles.includes(`${knowledgeChromeSelector}:not(.focus-mode *):not(.overlays-focus-mode *)`))
+  const navigationStart = styles.indexOf(':where([data-theme="nessie"], [data-theme="nebula"], [data-theme^="custom:"])')
+  const navigationScope = styles.slice(navigationStart, styles.indexOf(' {', navigationStart))
+  assert.match(navigationScope, /\.knowledge-sidebar-tree-panel/)
+  assert.match(navigationScope, /\.focus-mode, \.focus-mode \*, \.overlays-focus-mode, \.overlays-focus-mode \*/)
 })
 
 test('a row’s menu is drawn in the icon-row treatment, from what the row was given', () => {
@@ -180,6 +183,7 @@ test('the new-message surface excludes the sender and keeps recipients available
   // with the board watchers editor. What it must keep doing is asserted there;
   // what the compose screen must keep doing is asserted here.
   const recipientBar = readSource('../src/components/shared/RecipientBar.tsx')
+  const addressBook = readSource('../src/components/features/channels/useChannelConversationAddressBook.ts')
   // Clicking anywhere in the chip row focuses the field and opens the list.
   assert.match(recipientBar, /setFocused\(true\)/)
   // Browser contact/email autofill must not cover the address book.
@@ -197,7 +201,8 @@ test('the new-message surface excludes the sender and keeps recipients available
   assert.match(source, /agents=\{agents\}/)
   assert.match(source, /users=\{users\}/)
   assert.doesNotMatch(source, /role="tablist"|role="tabpanel"|useTabParam/)
-  assert.match(source, /allUsers\.filter\(\(user\) => user\.id !== me\?\.user\.id\)/)
+  assert.match(source, /useChannelConversationAddressBook\(\s*me\?\.user\.id,\s*recipients,?\s*\)/)
+  assert.match(addressBook, /allUsers\.filter\(\(user\) => user\.id !== viewerId\)/)
   // Selecting somebody does not close the list: the bar keeps offering whoever
   // is left, which is what makes addressing several people one gesture. Also
   // moved into RecipientBar with the rest of the address bar.
@@ -213,7 +218,7 @@ test('the compose route retains the channel team and hides mobile navigation chr
   const shell = readSource('../src/layouts/AdminShellLayout.tsx')
   const nativeShell = readSource('../../mobile/src/components/NativeShellFrame.tsx')
 
-  assert.match(router, /path: '\/channels',\n        element: <ChannelsPage \/>/)
+  assert.match(router, /path: '\/channels',\n        element: lazyElement\(ChannelsPage, 'feed'\)/)
   // Route-level code splitting (05-pages-routing.md F1): the compose screen
   // is lazy-loaded through the shared `lazyElement` Suspense wrapper rather
   // than a static import, so the element is no longer a bare JSX literal.

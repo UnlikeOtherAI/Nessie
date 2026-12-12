@@ -13,6 +13,7 @@ import type {
   SwitchContextInput,
   SwitchUoaTeamInput,
 } from './auth-session.js'
+import { isAdmissionRefusal, type AdmissionRefusalCode } from './request-admission.js'
 import { SessionMutationLoss } from './session-mutation-errors.js'
 
 export class AuthSessionApiError extends Error {
@@ -20,18 +21,26 @@ export class AuthSessionApiError extends Error {
     message: string,
     public readonly code: string | undefined,
     public readonly status: number,
+    public readonly retryAfterSeconds?: number,
   ) {
     super(message)
     this.name = 'AuthSessionApiError'
   }
 }
 
+// These delivered refusals require a new interactive UOA proof. Retrying the
+// same cookie cannot supply it; only outages and unknown failures are retryable.
+const requiresInteractiveSession = (error: AuthSessionApiError): boolean =>
+  error.status === 403 && (error.code === 'UOA_SESSION_REQUIRED' || error.code === 'SSO_TEAM_REAUTH_REQUIRED')
+
 // Result of fetching the current session: either an authenticated user, the
-// bootstrap flow, or unauthenticated.
+// bootstrap flow, unauthenticated, or a bearer request admission refused
+// (request-admission.ts) — which no retry with that bearer will change.
 export type SessionSnapshot =
   | { kind: 'authenticated'; me: MeResponse }
   | { kind: 'bootstrap'; bootstrap: BootstrapModeResponse }
-  | { kind: 'unauthenticated' }
+  | { kind: 'refused'; code: AdmissionRefusalCode }
+  | { kind: 'unauthenticated'; code?: string }
 
 export type AuthSessionApi = {
   bootstrap: (input: BootstrapInput, choice?: AccountSlotChoice) => Promise<SessionPayload>
@@ -45,7 +54,7 @@ export type AuthSessionApi = {
    */
   listAccounts: () => Promise<SignedInAccount[]>
   login: (input: LoginInput, choice?: AccountSlotChoice) => Promise<SessionPayload>
-  logout: (token: string | null, choice?: AccountSlotChoice) => Promise<void>
+  logout: (token: string | null, choice?: AccountSlotChoice & { requireConfirmation?: boolean }) => Promise<void>
   // Reauthorize an already-authenticated session onto an exact external
   // team. `token` is read at call time and sent as the current Bearer
   // proof beside the PKCE exchange. An HTTP refusal is typed
@@ -91,12 +100,16 @@ const parseResponse = async <TData>(response: Response): Promise<TData> => {
 }
 
 const parseApiError = async (response: Response): Promise<AuthSessionApiError> => {
+  const retryAfter = Number(response.headers.get('retry-after'))
+  const retryAfterSeconds = response.status === 429 && Number.isFinite(retryAfter) && retryAfter > 0
+    ? retryAfter : undefined
   const text = await response.text()
   if (!text) {
     return new AuthSessionApiError(
       `${response.status} ${response.statusText}`,
       undefined,
       response.status,
+      retryAfterSeconds,
     )
   }
   try {
@@ -105,9 +118,10 @@ const parseApiError = async (response: Response): Promise<AuthSessionApiError> =
       payload.error?.message ?? text,
       payload.error?.code,
       response.status,
+      retryAfterSeconds,
     )
   } catch {
-    return new AuthSessionApiError(text, undefined, response.status)
+    return new AuthSessionApiError(text, undefined, response.status, retryAfterSeconds)
   }
 }
 
@@ -116,6 +130,22 @@ export const createAuthSessionApi = (
   options: AuthSessionApiOptions = {},
 ): AuthSessionApi => {
   const resolvedBaseUrl = normaliseBaseUrl(baseUrl)
+  const refreshLimits = new Map<string | null | undefined, {
+    until: number; error: AuthSessionApiError
+  }>()
+  const checkRefreshLimit = (slot: string | null | undefined): void => {
+    const limit = refreshLimits.get(slot)
+    if (limit && Date.now() < limit.until) throw limit.error
+  }
+  const parseRefreshError = async (
+    response: Response, slot: string | null | undefined,
+  ): Promise<AuthSessionApiError> => {
+    const error = await parseApiError(response)
+    if (error.status === 429) {
+      refreshLimits.set(slot, { until: Date.now() + (error.retryAfterSeconds ?? 600) * 1_000, error })
+    }
+    return error
+  }
   const sessionClientHeaders = (): Record<string, string> => {
     const clientType = options.sessionClient?.()
     return clientType ? { 'x-nessie-session-client': clientType } : {}
@@ -130,7 +160,7 @@ export const createAuthSessionApi = (
     slot === undefined ? payload : { ...payload, accountSlot: slot }
 
   const fetchProviders = async (): Promise<AuthProviderDescriptor[]> => {
-    const response = await fetch(`${resolvedBaseUrl}/api/v1/identity/auth/providers`, {
+    const response = await fetch(`${resolvedBaseUrl}/api/auth/providers`, {
       credentials: 'include',
     })
     if (!response.ok) {
@@ -141,17 +171,21 @@ export const createAuthSessionApi = (
 
   const fetchSession = async (token: string | null): Promise<SessionSnapshot> => {
     const headers = token ? { authorization: `Bearer ${token}` } : undefined
-    const response = await fetch(`${resolvedBaseUrl}/api/v1/identity/auth/me`, {
+    const response = await fetch(`${resolvedBaseUrl}/api/auth/me`, {
       headers,
       credentials: 'include',
     })
 
     if (response.status === 401) {
-      return { kind: 'unauthenticated' }
+      const error = await parseApiError(response)
+      return { kind: 'unauthenticated', ...(error.code ? { code: error.code } : {}) }
     }
 
     if (!response.ok) {
-      throw new Error(await response.text())
+      const error = await parseApiError(response)
+      if (requiresInteractiveSession(error)) return { kind: 'unauthenticated', code: error.code }
+      if (isAdmissionRefusal(response.status, error.code)) return { kind: 'refused', code: error.code }
+      throw error
     }
 
     const payload = (await response.json()) as { data: BootstrapModeResponse | MeResponse }
@@ -198,7 +232,9 @@ export const createAuthSessionApi = (
     }
 
     try {
-      return withSlot(await parseResponse<SessionPayload>(response), slot)
+      const payload = withSlot(await parseResponse<SessionPayload>(response), slot)
+      refreshLimits.delete(slot)
+      return payload
     } catch (error: unknown) {
       throw new SessionMutationLoss('The session response body could not be read.', error)
     }
@@ -230,10 +266,10 @@ export const createAuthSessionApi = (
   }
 
   return {
-    bootstrap: (input, choice) => postSession('/api/v1/identity/auth/bootstrap', input, resolveSlot(choice)),
+    bootstrap: (input, choice) => postSession('/api/auth/bootstrap', input, resolveSlot(choice)),
     devLogin: async (choice) => {
       const slot = resolveSlot(choice)
-      const response = await fetch(`${resolvedBaseUrl}/api/v1/identity/auth/dev-login`, {
+      const response = await fetch(`${resolvedBaseUrl}/api/auth/dev-login`, {
         headers: { ...sessionClientHeaders(), ...slotHeaders(slot) },
         credentials: 'include',
       })
@@ -245,7 +281,7 @@ export const createAuthSessionApi = (
     fetchProviders,
     fetchSession,
     listAccounts: async () => {
-      const response = await fetch(`${resolvedBaseUrl}/api/v1/identity/auth/accounts`, {
+      const response = await fetch(`${resolvedBaseUrl}/api/auth/accounts`, {
         credentials: 'include',
       })
       if (!response.ok) {
@@ -254,10 +290,10 @@ export const createAuthSessionApi = (
       return (await parseResponse<{ accounts: SignedInAccount[] }>(response)).accounts
     },
     // Ordinary login stays bearer-free: the caller has no session to prove.
-    login: (input, choice) => postSession('/api/v1/identity/auth/session', input, resolveSlot(choice)),
+    login: (input, choice) => postSession('/api/auth/session', input, resolveSlot(choice)),
     logout: async (token, choice) => {
       const slot = resolveSlot(choice)
-      await fetch(`${resolvedBaseUrl}/api/v1/identity/auth/session`, {
+      const response = await fetch(`${resolvedBaseUrl}/api/auth/session`, {
         method: 'DELETE',
         headers: {
           ...slotHeaders(slot),
@@ -269,7 +305,11 @@ export const createAuthSessionApi = (
         // cookie is sent — letting the server revoke it without a bearer —
         // and the response that forgets it can be stored.
         credentials: slot ? 'include' : 'omit',
-      }).catch(() => undefined)
+      }).catch((error: unknown) => {
+        if (choice?.requireConfirmation) throw error
+        return undefined
+      })
+      if (choice?.requireConfirmation && response && !response.ok) throw await parseApiError(response)
     },
     // Team-switch reauthorization goes to the same session route but is
     // a distinct, authenticated operation: the expectedTeam discriminant
@@ -279,11 +319,12 @@ export const createAuthSessionApi = (
       if (typeof token !== 'string' || token.length === 0) {
         throw new Error('Team session recovery requires an authenticated bearer token.')
       }
-      return postSession('/api/v1/identity/auth/session', input, resolveSlot(), token)
+      return postSession('/api/auth/session', input, resolveSlot(), token)
     },
     refresh: async (choice) => {
       const slot = resolveSlot(choice)
-      const response = await fetch(`${resolvedBaseUrl}/api/v1/identity/auth/refresh`, {
+      checkRefreshLimit(slot)
+      const response = await fetch(`${resolvedBaseUrl}/api/auth/refresh`, {
         method: 'POST',
         headers: { ...sessionClientHeaders(), ...slotHeaders(slot) },
         credentials: 'include',
@@ -292,13 +333,16 @@ export const createAuthSessionApi = (
         return null
       }
       if (!response.ok) {
-        throw await parseApiError(response)
+        const error = await parseRefreshError(response, slot)
+        if (requiresInteractiveSession(error)) return null
+        throw error
       }
       return withSlot(await parseResponse<SessionPayload>(response), slot)
     },
     refreshWithLocale: async (locale) => {
       const slot = resolveSlot()
-      const response = await fetch(`${resolvedBaseUrl}/api/v1/identity/auth/refresh`, {
+      checkRefreshLimit(slot)
+      const response = await fetch(`${resolvedBaseUrl}/api/auth/refresh`, {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
@@ -308,11 +352,11 @@ export const createAuthSessionApi = (
         body: JSON.stringify({ locale }),
         credentials: 'include',
       })
-      if (!response.ok) throw await parseApiError(response)
+      if (!response.ok) throw await parseRefreshError(response, slot)
       return withSlot(await parseResponse<SessionPayload>(response), slot)
     },
     // Rotate the refresh cookie to the newly scoped session.
-    switchContext: (token, input) => postScoped('/api/v1/identity/auth/switch-context', token, input),
-    switchUoaTeam: (token, input) => postScoped('/api/v1/identity/auth/uoa/team', token, input),
+    switchContext: (token, input) => postScoped('/api/auth/switch-context', token, input),
+    switchUoaTeam: (token, input) => postScoped('/api/auth/uoa/team', token, input),
   }
 }

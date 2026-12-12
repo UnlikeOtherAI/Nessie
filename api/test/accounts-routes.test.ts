@@ -59,7 +59,8 @@ runDatabaseTest('a person’s own accounts, from every store, in one row shape',
   assert.equal(google.status.word, 'connected')
   assert.deepEqual(google.capabilities, ['Read your email'])
   assert.ok(google.actions.includes('open_mail'))
-  assert.equal(google.agents.rule, 'requester')
+  assert.equal(google.agents.rule, 'listed')
+  assert.equal(google.agents.count, 0)
 
   const jira = byId.get(`tickets:${h.ids.tickets}`)!
   assert.equal(jira.purpose, 'tickets')
@@ -69,7 +70,7 @@ runDatabaseTest('a person’s own accounts, from every store, in one row shape',
 
   const plan = byId.get(`ai-plan:${h.ids.plan}`)!
   assert.equal(plan.purpose, 'ai')
-  assert.equal(plan.agents.rule, 'owned_agents')
+  assert.equal(plan.agents.rule, 'assigned_agents')
   assert.equal(plan.agents.count, 1, 'the agent pinned to the plan')
 
   const mailbox = byId.get(`mailbox:${h.ids.mailboxPersonal}`)!
@@ -108,25 +109,15 @@ runDatabaseTest('a team’s and the organisation’s accounts are read by an own
   })
   assert.equal(shared.status.word, 'needs_attention')
   assert.equal(shared.agents.count, 1)
-  // The team's own cloud browser account — which the cloud browser list
-  // never returned — is on its team's page.
-  const browser = teamAccounts.find((account) => account.id === `browser:${h.ids.browserTeam}`)!
-  assert.equal(browser.scope, 'team')
-  assert.equal(browser.integration, 'cloud-browser')
-  // Its key is the owner's to change, so an admin is offered no action.
-  assert.deepEqual(browser.actions, [])
-
-  const organisation = AccountListResponseSchema.parse(
-    (await get(h, '/api/v1/identity/accounts?scope=organisation')).body.data,
-  ).accounts
-  assert.deepEqual(organisation.map((account) => account.id), [`browser:${h.ids.browserOrganisation}`])
-  assert.equal(organisation[0]!.status.remedy, 'replace_key')
-
-  h.as('owner')
-  const owned = AccountListResponseSchema.parse(
-    (await get(h, '/api/v1/identity/accounts?scope=organisation')).body.data,
-  ).accounts
-  assert.deepEqual(owned[0]!.actions, ['reconnect', 'disconnect'])
+  // Retired tenant credentials never appear as accounts a team administrator can manage.
+  assert.ok(!teamAccounts.some(account => account.integration === 'cloud-browser'))
+  for (const role of ['admin', 'owner'] as const) {
+    h.as(role)
+    const organisation = AccountListResponseSchema.parse(
+      (await get(h, '/api/v1/identity/accounts?scope=organisation')).body.data,
+    ).accounts
+    assert.deepEqual(organisation, [])
+  }
 
   // A team the address cannot name, or another organisation's team, is an
   // error — never a fall-back to the viewer's own team.
@@ -230,6 +221,30 @@ runDatabaseTest('agents with access: the mailbox’s own rows, both decisions si
   )
 })
 
+runDatabaseTest('Gmail belongs to the owner until they grant a specific agent access', async (t) => {
+  const prisma = new PrismaClient()
+  const h = await createAccountsHarness(prisma)
+  t.after(async () => {
+    await h.close()
+    await prisma.$disconnect()
+  })
+  const account = `/api/v1/identity/accounts/comms:${h.ids.comms}/agents`
+  const agent = `${account}/${h.ids.agentShared}`
+  h.as('member')
+  const initial = AccountAgentGrantsSchema.parse((await get(h, account)).body.data)
+  assert.equal(initial.canManage, true)
+  assert.ok(initial.agents.every((entry) => entry.allowed === false))
+  assert.equal((await put(h, agent, { allowed: true })).status, 200)
+  const granted = AccountAgentGrantsSchema.parse((await get(h, account)).body.data)
+  assert.deepEqual(granted.agents.filter((entry) => entry.allowed).map((entry) => entry.agentId), [h.ids.agentShared])
+  h.as('admin')
+  assert.equal((await get(h, account)).status, 404)
+  assert.equal((await put(h, agent, { allowed: false })).status, 404)
+  h.as('member')
+  assert.equal((await put(h, agent, { allowed: false })).status, 200)
+  assert.equal(await prisma.gmailMailboxAgentAccess.count({ where: { connectionId: h.ids.comms } }), 0)
+})
+
 runDatabaseTest('every kind without a per-agent switch is refused, saying where its decision lives', async (t) => {
   const prisma = new PrismaClient()
   const h = await createAccountsHarness(prisma)
@@ -239,7 +254,7 @@ runDatabaseTest('every kind without a per-agent switch is refused, saying where 
   })
 
   h.as('member')
-  for (const id of [`ai-plan:${h.ids.plan}`, `tickets:${h.ids.tickets}`, `comms:${h.ids.comms}`]) {
+  for (const id of [`ai-plan:${h.ids.plan}`, `tickets:${h.ids.tickets}`]) {
     const refused = await put(h, `/api/v1/identity/accounts/${id}/agents/${h.ids.agentShared}`, { allowed: true })
     assert.equal(refused.status, 409, id)
     assert.equal(refused.body.error?.code, 'ACCOUNT_NOT_GRANTABLE')
@@ -247,7 +262,7 @@ runDatabaseTest('every kind without a per-agent switch is refused, saying where 
   const planGrants = AccountAgentGrantsSchema.parse(
     (await get(h, `/api/v1/identity/accounts/ai-plan:${h.ids.plan}/agents`)).body.data,
   )
-  assert.equal(planGrants.rule, 'owned_agents')
+  assert.equal(planGrants.rule, 'assigned_agents')
   assert.deepEqual(
     planGrants.agents.map((agent) => [agent.name, agent.allowed]),
     [['Diary', true], ['Scout', false]],

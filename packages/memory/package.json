@@ -10,18 +10,23 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "test:clients-ownership": "node --test --test-concurrency=1 --import tsx test/scopes.test.ts",
+    "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
     "test": "node --test --import tsx test/**/*.test.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "test:remember-protocol": "node --test --test-concurrency=1 --import tsx test/remember-maintenance.test.ts test/remember-connection.test.ts test/remember-local-pipe.test.ts",
+    "test:agent-data-boundaries": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/consolidation-writes.test.ts test/consolidate.test.ts",
+    "test:memory-outcomes": "node --test --test-concurrency=1 --import tsx test/recalls.test.ts test/consolidate.test.ts",
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json --incremental --tsBuildInfoFile .artifacts/typecheck.tsbuildinfo"
   },
   "dependencies": {
     "@nessie/retrieval": "workspace:*",
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
-    "pg": "^8.16.3"
+    "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#ad037a89a4f0d0d6511ce9e75d2db732606baa3f&path:packages/learning",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@types/pg": "^8.15.5"
+    "@types/pg": "^8.23.1"
   }
 }

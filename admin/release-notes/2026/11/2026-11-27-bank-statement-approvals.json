@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Approve bank statement changes from connected programs",
+  "changes": [
+    "A connected program can prepare a statement import, close, reopen or correction for you to approve or decline in Bank reconciliation.",
+    "The approval shows the exact lines or balances, and is refused if they have changed since."
+  ]
+}

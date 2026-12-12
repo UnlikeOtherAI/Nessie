@@ -1,4 +1,8 @@
+import { recoverClosedLocalRuns } from './run/local-inference-run-recovery.js'
+import { startMailArrivalEvents } from './control/mail-arrival-events.js'
+import { dispatchMailboxArrival } from './control/mailbox-arrivals.js'
 import { startExecutorStatusSweep } from './control/executor-status-sweep.js'
+import { startExecutorSessionAnswerSweep } from './control/executor-session-answer-sweep.js'
 import { withSweepLock } from '@nessie/db'
 import { expireExecutorConversationLeases, publishExecutorLeaseChanges } from '@nessie/executor-manage'
 import { expireDeadQueueJobs } from '@nessie/runtime'
@@ -7,7 +11,6 @@ import {
   BOARD_SOURCE_WEBHOOKS_RENEW_TOPIC,
   COMMS_ENDPOINT_SWEEP_TOPIC,
 } from '@nessie/schemas'
-import { sweepSettledBudgetReservations } from './control/budget-reservation-sweep.js'
 import {
   PUSH_SEND_CLAIM_SWEEP_INTERVAL_MS,
   sweepExpiredPushSendClaims,
@@ -59,13 +62,25 @@ import type { WorkerSweepDeps } from './worker-runtime-types.js'
 import { startTaskSetSweep } from './task-sets/register.js'
 import { sweepDueAgentReminders } from './control/agent-reminder-fire.js'
 import { startTicketWorkSweep } from './control/ticket-work-sweep.js'
+import { startSmsApplicationReviewSweep } from './control/sms-application-review-sweep.js'
+import { startSmsNumberRecoverySweep } from './control/sms-number-recovery-sweep.js'
+import { startUoaRevocationSweep } from './control/uoa-revocation-sweep.js'
+import { startExecutorOwnerGrantSweep } from './control/executor-owner-grant-sweep.js'
+import { startEntityLinkBackfill } from './control/entity-link-backfill.js'
 
 export const startWorkerSweeps = (
   deps: WorkerSweepDeps,
 ): { stop: () => void } => {
+  const mailArrivalEvents = startMailArrivalEvents({ ...deps, onArrival: dispatchMailboxArrival })
   const stopExecutorStatusSweep = startExecutorStatusSweep(deps)
+  const stopExecutorSessionAnswerSweep = startExecutorSessionAnswerSweep(deps)
   const stopTaskSetSweep = startTaskSetSweep(deps)
   const stopTicketWorkSweep = startTicketWorkSweep(deps)
+  const stopSmsApplicationReviewSweep = startSmsApplicationReviewSweep(deps)
+  const stopSmsNumberRecoverySweep = startSmsNumberRecoverySweep(deps)
+  const stopUoaRevocationSweep = startUoaRevocationSweep(deps)
+  const stopExecutorOwnerGrantSweep = startExecutorOwnerGrantSweep(deps)
+  const stopEntityLinkBackfill = startEntityLinkBackfill(deps)
   const {
     abortSignal,
     automaticMembershipEnabled,
@@ -87,6 +102,7 @@ const triggerSweepInterval = setInterval(async () => {
   triggerSweepInFlight = true
   try {
     await sweepDueScheduledTriggers(prisma, {
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
       limit: 20,
     })
   } catch (error) {
@@ -95,7 +111,7 @@ const triggerSweepInterval = setInterval(async () => {
   // The same tick delivers due `check_back_in` reminders, each claimed with
   // FOR UPDATE SKIP LOCKED (docs/standards/ticket-work.md).
   try {
-    await sweepDueAgentReminders(prisma, { limit: 20 })
+    await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: deps.humanAuthorityAdmission })
   } catch (error) {
     console.error('[worker.reminder-sweep] failed', error)
   } finally {
@@ -152,8 +168,8 @@ const dashboardSweepInterval = setInterval(async () => {
     for (const source of claimed) {
       // One queued attempt per source: a slow fetch must not pile up.
       await enqueueQueueJob(prisma, {
-        idempotencyKey: `dashboard:refresh:${source.sourceId}`,
-        payload: { sourceId: source.sourceId },
+        idempotencyKey: `dashboard:refresh:${source.sourceId}:${source.attemptId}`,
+        payload: source,
         topic: DASHBOARD_REFRESH_TOPIC,
       })
     }
@@ -176,15 +192,21 @@ const boardSourceSweepInterval = setInterval(async () => {
     for (const source of claimed) {
       await enqueueBoardSourceSync(
         prisma,
-        { sourceId: source.sourceId },
+        { sourceId: source.sourceId, authorityEpochId: source.authorityEpochId ?? undefined },
         source.claimedAt,
       )
     }
     // A webhook due inside three days is renewed now. The idempotency key is
     // bucketed by day, so ticking every 30 seconds still queues one job.
+    const renewalSources = await prisma.boardSource.findMany({ where: {
+      webhookExpiresAt: { not: null, lte: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000) },
+      healthState: { notIn: ['paused', 'owner_inactive'] } }, take: 50,
+      select: { id: true, connection: { select: { currentAuthorityEpochId: true } } } })
+    const sourceEpochs = Object.fromEntries(renewalSources.flatMap(source => source.connection.currentAuthorityEpochId
+      ? [[source.id, source.connection.currentAuthorityEpochId]] : []))
     await enqueueQueueJob(prisma, {
       idempotencyKey: `board-source:webhooks-renew:${new Date().toISOString().slice(0, 10)}`,
-      payload: { withinMs: 3 * 24 * 60 * 60 * 1000 },
+      payload: { withinMs: 3 * 24 * 60 * 60 * 1000, sourceEpochs },
       topic: BOARD_SOURCE_WEBHOOKS_RENEW_TOPIC,
     })
   } catch (error) {
@@ -231,24 +253,6 @@ const workflowStepReapInterval = setInterval(async () => {
     workflowStepReapInFlight = false
   }
 }, 15_000)
-
-// Budget reservations left by runs that finished without ever recording
-// spend. Hygiene only — the admission aggregate already ignores them.
-let budgetReservationSweepInFlight = false
-const budgetReservationSweepInterval = setInterval(async () => {
-  if (budgetReservationSweepInFlight || abortSignal.aborted) {
-    return
-  }
-
-  budgetReservationSweepInFlight = true
-  try {
-    await sweepSettledBudgetReservations(prisma)
-  } catch (error) {
-    console.error('[worker.budget-reservation-sweep] failed', error)
-  } finally {
-    budgetReservationSweepInFlight = false
-  }
-}, 60_000)
 
 // Push send claims outlive the job that took them by design — a `sent` claim
 // is what stops a redelivery ringing a device twice — so nothing else ever
@@ -341,7 +345,8 @@ const deliveryRetryInterval = setInterval(async () => {
 
   deliveryRetryInFlight = true
   try {
-    await retryFailedTriggerDeliveries(prisma, reattemptTriggerDelivery, {
+    await retryFailedTriggerDeliveries(prisma, (db, input) =>
+      reattemptTriggerDelivery(db, input, deps.humanAuthorityAdmission), {
       limit: 10,
     })
   } catch (error) {
@@ -365,12 +370,12 @@ const mailboxSweepInterval = setInterval(async () => {
       await sweepStaleCommsReplies(prisma)
       lastCommsReplyRecoveryAt = Date.now()
     }
-    await sweepAgentDelegations(prisma)
+    await sweepAgentDelegations(prisma, 32, deps.humanAuthorityAdmission)
 
     let dispatched = true
     let iterations = 0
     while (dispatched && iterations < 10) {
-      dispatched = await dispatchNextMailboxMessage(prisma, realtimeTransport)
+      dispatched = await dispatchNextMailboxMessage(prisma, realtimeTransport, deps.humanAuthorityAdmission)
       iterations += 1
     }
   } catch (error) {
@@ -426,6 +431,7 @@ const pendingBatchSweepInterval = setInterval(async () => {
 
   pendingBatchSweepInFlight = true
   try {
+    await recoverClosedLocalRuns(prisma, encryptionKeyRing)
     await sweepPendingThreadMessages(prisma, { limit: 20 })
   } catch (error) {
     console.error('[worker.pending-batch-sweep] failed', error)
@@ -455,15 +461,15 @@ const commsRenewInterval = setInterval(async () => {
   }
 }, COMMS_RENEW_INTERVAL_MS)
 
-// Explicit connector opt-in keeps webhook-backed providers out of this
-// reconciliation path; distinct per-provider buckets honour their cadence.
+// Both push-backed mail providers opt in; each connection retains its own
+// independent recovery cadence, checked by this bounded minute sweep.
 const COMMS_INCREMENTAL_SWEEP_INTERVAL_MS = 60 * 1000
 const commsIncrementalSweepInterval = setInterval(async () => {
   if (abortSignal.aborted) return
   try {
     const now = Date.now()
     for (const polling of listIncrementalPollingConnectors()) {
-      const bucket = Math.floor(now / polling.intervalMs)
+      const bucket = Math.floor(now / COMMS_INCREMENTAL_SWEEP_INTERVAL_MS)
       await enqueueCommsIncrementalSweep(
         prisma,
         { provider: polling.provider, bucket },
@@ -492,16 +498,9 @@ const commsEndpointSweepInterval = setInterval(async () => {
   }
 }, COMMS_ENDPOINT_SWEEP_INTERVAL_MS)
 
-// Apps catalogue registry sync. `maybeSyncRegistry` takes the
-// `mcp-registry-sync` advisory lock — a session lock on a connection out of
-// the pool below, held for the whole walk — and self-gates on the last
-// completed run
-// (6h window, `NESSIE_REGISTRY_SYNC_INTERVAL_MS`), so a restart or a frequent
-// poll never triggers a fresh multi-minute walk — the poll only asks "is one
-// due?". The lock is what makes that decision cluster-wide, so there is
-// nothing left for this file to guard, and no post-startup kick: every
-// replica firing one 60 s after boot was N walks per scale-out (audit 5.9),
-// and an empty store is filled by the first tick instead.
+// Public catalog: six hours since the last complete application, retrying failed attempts each tick.
+// A startup attempt fills an empty install. The shared importer locks the projection transaction;
+// unlike the retired outer-client walk, loss/deadline rolls back every actual write.
 //
 // Guard a bad env value: an unparseable NESSIE_REGISTRY_SYNC_SWEEP_MS would
 // otherwise become a NaN delay (a hot 1ms loop), so fall back to 30 minutes.
@@ -510,10 +509,11 @@ const registrySyncSweepMs = (() => {
   return Number.isFinite(fromEnv) && fromEnv > 0 ? fromEnv : 30 * 60 * 1000
 })()
 const registrySyncSweepInterval = setInterval(() => {
-  void maybeSyncRegistry(prisma, pool).catch((error: unknown) => {
+  void maybeSyncRegistry(prisma).catch((error: unknown) => {
     console.error('[worker.registry-sync] failed', error)
   })
 }, registrySyncSweepMs)
+void maybeSyncRegistry(prisma).catch(() => console.error('[worker.registry-sync] startup refresh failed'))
 
 const searchEmbeddingSweepInterval = setInterval(() => {
   void withSweepLock(pool, 'search-embedding-sweep', async () => {
@@ -550,8 +550,14 @@ const executorLeaseExpiryInterval = setInterval(() => {
   return {
     stop: () => {
       stopExecutorStatusSweep()
+      stopExecutorSessionAnswerSweep()
       stopTaskSetSweep()
       stopTicketWorkSweep()
+      stopSmsApplicationReviewSweep()
+      stopSmsNumberRecoverySweep()
+      stopUoaRevocationSweep()
+      stopExecutorOwnerGrantSweep()
+      stopEntityLinkBackfill()
       clearInterval(triggerSweepInterval)
       clearInterval(gmailSendSweepInterval)
       clearInterval(activeCallExpiryInterval)
@@ -559,11 +565,11 @@ const executorLeaseExpiryInterval = setInterval(() => {
       clearInterval(boardSourceSweepInterval)
       clearInterval(domainRevalidationInterval)
       clearInterval(workflowStepReapInterval)
-      clearInterval(budgetReservationSweepInterval)
       clearInterval(pushClaimSweepInterval)
       clearInterval(documentSessionReapInterval)
       clearInterval(cloudBrowserReapInterval)
       clearInterval(deliveryRetryInterval)
+      mailArrivalEvents.stop()
       clearInterval(mailboxSweepInterval)
       clearInterval(runnerHeartbeatInterval)
       clearInterval(executionLeaseSweepInterval)

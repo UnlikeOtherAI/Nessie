@@ -141,3 +141,19 @@ test('same-named agents are distinguished by visibility', () => {
     ['private-summary'],
   )
 })
+
+test('the reader is offered as themselves, marked, and found by their own name', () => {
+  const me = { displayName: 'Ondrej Rafaj', email: 'me@example.test', id: 'me' } as UserRecord
+  const colleague = { displayName: 'Jakub', email: 'jakub@example.test', id: 'jakub' } as UserRecord
+  const listed = buildRecipientOptions({
+    agents: [],
+    limit: 8,
+    query: 'ondrej',
+    selectedKeys: new Set<string>(),
+    self: { label: 'Ondrej Rafaj (you)', userId: 'me' },
+    users: [me, colleague],
+  })
+  assert.deepEqual(listed.map((entry) => [entry.id, entry.label]), [['me', 'Ondrej Rafaj (you)']])
+  // The avatar keeps the plain name, so its initials stay the person's.
+  assert.equal(listed[0]?.user?.displayName, 'Ondrej Rafaj')
+})

@@ -1,0 +1,167 @@
+{
+  "intro": "Një aktivizues e zgjon një agjent pa që ta kërkojë kush: çdo ditë pune në orën nëntë, çdo pesëmbëdhjetë minuta, kur mbërrin një email, kur një biletë kalon në një kolonë ose kur ruhet një dokument. Agjenti e kryen punën, e publikon atë që gjeti aty ku keni zgjedhur ju, dhe hesht kur nuk ka asgjë të re.",
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Pyeteni në bisedë.</strong> Thuajini një agjenti çfarë të bëjë dhe kur — “çdo të hënë në orën 8:00, përmblidh biletat e javës së kaluar” — dhe ai vetë e ruan orarin.",
+      "Faqja e një agjenti → <strong>Aktivizuesit</strong>: gjithçka që zgjon këtë agjent, me orarët një herë që kanë ekzekutuar tashmë të listuar nën <strong>E kryer</strong>. <strong>Pyet … për një orar të ri</strong> hap bisedën tuaj me agjentin, i cili mund të vendosë vetë një orar; <strong>Shto vetë një aktivizues</strong> hap formularin për çdo lloj aktivizuesi.",
+      "<strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Orarët dhe aktivizuesit</strong> — aktivizuesit ku keni qasje, me filtra sipas agjentit, projektit, llojit dhe gjendjes.",
+      "Biseda juaj me <strong>Asistentin personal</strong> → <strong>Aktivizuesit</strong>: aktivizuesit që keni vendosur për asistentin tuaj. Vetëm ju i shihni.",
+      "Në një kanal, hapni <strong>Detajet</strong> → <strong>Automatizimet</strong> për të parë çfarë është konfiguruar për atë kanal.",
+      "Cilësimet e kolonave të një tabele projekti, një dosje dokumentesh dhe cilësimet e emailit të një kutie postare ofrojnë aktivizuesit që u përkasin: ndryshim biletë, ndryshim dokumenti dhe email i marrë."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Një aktivizues te një agjent i përbashkët vendoset dhe ndryshohet nga një pronar ose administrator i organizatës. Çdokush mund t’i kërkojë një agjenti në bisedë të programojë diçka për të.",
+      "Agjenti duhet të jetë tashmë në kanalin ku publikon një aktivizues. Aktivizuesit e biletave dhe të dokumenteve publikojnë në një kanal publik të projektit, kështu që këdo që mund ta lexojë punën mund ta lexojë edhe fijen e agjentit për të."
+    ]
+  },
+  "types": {
+    "title": "Çfarë mund ta zgjojë një agjent",
+    "items": [
+      "<strong>Orar</strong> — një herë në një kohë të caktuar, ose sipas një orari të përsëritur si <strong>E hënë–E premte 9:00</strong>, në zonën kohore që zgjidhni.",
+      "<strong>Interval</strong> — çdo sa minuta, nga një ekzekutim i parë që zgjidhni, me një kufi opsional të <strong>Ndalo pas</strong>.",
+      "<strong>Ngjarje</strong> — kur ndodh diçka në Nessie, si ndryshimi i gjendjes së një detyre, përfundimi i një rrjedhe pune, një koment i ri në faqen Facebook ose llogarinë Instagram të ekipit, ose kur marrësit hapin një buletin.",
+      "<strong>Webhook</strong> — kur një shërbim tjetër e thërret Nessie me çelësin e vet të aktivizuesit.",
+      "<strong>Ndryshim biletë</strong> — kur një person i cakton një biletë agjentit ose e zhvendos në një kolonë fillimi pune. Çdo biletë merr fijen e vet të punës, dhe agjenti i dërgon atij personi një kartë <strong>Puna filloi</strong> në bisedën e tyre me të.",
+      "<strong>Ndryshim dokumenti</strong> — pasi një person ruan një dokument projekti që agjenti e ndjek. Ai e shqyrton ndryshimin në një fije.",
+      "<strong>Email i marrë</strong> — kur mbërrin mail në një kutì postare: <strong>Shqyrto emailin</strong>, <strong>Përgatit një përgjigje</strong> ose <strong>Përgjigju automatikisht</strong>.",
+      "<strong>Manual</strong> — vetëm kur dikush shtyp <strong>Ekzekuto tani</strong>."
+    ]
+  },
+  "ticketTriggerStatus": {
+    "title": "Gjendja e aktivizuesit të kërkesës",
+    "text": "Shenja e kuqe × pranë aktivizuesit të një detyre të caktuar tregon se rregulli është joaktiv. Statusi pranë tij tregon arsyen."
+  },
+  "inboxReaders": {
+    "title": "Lexuesit e postës hyrëse",
+    "items": [
+      "Hapni llogarinë e lidhur të emailit. Te <strong>Veprimet për dosjet</strong>, zgjidhni një ose më shumë agjentë te <strong>Lexuesit e postës hyrëse</strong>.",
+      "Nëse dosja hyrëse trashëgon veprimin, secili agjent i zgjedhur lexon mesazhet e reja ku ka qasje. Veprimi i caktuar posaçërisht për dosjen ka përparësi. Zbrazeni listën për të rikthyer veprimin e parazgjedhur të kutisë postare.",
+      "Pronari i kutisë postare private zgjedh lexuesit e saj. Administratorët e ekipit zgjedhin lexuesit e një kutie postare të përbashkët.",
+      "Përgjigjet automatike kërkojnë leje të veçantë. Për të ndryshuar agjentin që u përgjigjet mesazheve private, ndalni përgjigjet automatike të aktivizuesit aktual dhe lejoni zëvendësuesin. Merrni përsipër bisedën te Clients për t’u përgjigjur vetë. Rifilloni përgjigjet për t’ia kthyer agjentit."
+    ]
+  },
+  "schedule": {
+    "title": "Vendoseni një agjent në orar",
+    "steps": [
+      "Hapni faqen e agjentit → <strong>Aktivizuesit</strong> → <strong>Shto vetë një aktivizues</strong>. Për ta lënë agjentin ta konfigurojë në vend të kësaj, shihni më poshtë <strong>Programoni nga një bisedë</strong>.",
+      "Jepini një <strong>Emër aktivizuesi</strong>, si “Kontroll i dorëzimit të mëngjesit”, dhe te <strong>Lloji i aktivizuesit</strong> zgjidhni <strong>Orar</strong>.",
+      "Kontrolloni <strong>Agjentin</strong> dhe zgjidhni <strong>Kanalin</strong> ku publikon.",
+      "Te <strong>Mënyra e orarit</strong>, zgjidhni <strong>Një herë</strong> dhe një orë te <strong>Ekzekuto në</strong>, ose <strong>Cron</strong> për një orar të përsëritur.",
+      "Për një orar të përsëritur, zgjidhni një nga <strong>Përsëritet</strong> — <strong>Çdo orë</strong>, <strong>Çdo ditë 9:00</strong>, <strong>E hënë–E premte 9:00</strong>, <strong>Çdo të hënë 9:00</strong> ose <strong>Çdo muaj, 1 në 9:00</strong> — dhe kontrolloni <strong>Zonën kohore</strong>. <strong>Të avancuara</strong> pranon çdo kohë tjetër. Rreshti nën zgjedhjet tregon se kur ekzekutohet.",
+      "Për një kontroll që zakonisht nuk gjen asgjë, aktivizoni <strong>Mblidh ekzekutimet e qeta në një mesazh statusi</strong>: një ekzekutim pa asgjë të re e përditëson mesazhin e fundit në vend që të shtojë një tjetër.",
+      "Shtypni <strong>Krijo aktivizuesin</strong>."
+    ],
+    "instructions": "Çdo herë që zgjohet, agjenti punon sipas udhëzimeve të veta. Shkruani aty çfarë duhet të bëjë një ekzekutim i programuar, ose pyeteni agjentin në bisedë, që e ruan detyrën bashkë me orarin. Hapni orarin tuaj privat javor dhe aktivizoni numërimin për të publikuar numrin e ngjarjeve në kalendarin personal që filluan në 168 orët e mëparshme. Çaktivizimi ndalon publikimet e ardhshme. Numrat e mëparshëm mbeten në kanalin e zgjedhur. Zgjidhni një kanal të mbrojtur. Nëse Nessie e humbet plotësisht një numërim javor dhe vjen ora tjetër e planifikuar, e anashkalon numërimin e humbur. Nessie e publikon numrin për çdo javë vetëm një herë. Kur agjenti punon në orare fikse, Nessie e anashkalon një ekzekutim të humbur plotësisht sapo të vijë orari i radhës. Puna që është tashmë në radhë mund të kryhet nëse qasja lejohet ende. Nëse e çaktivizon numërimin javor ndërsa Nessie po e përgatit, Nessie e anashkalon atë numërim nëse ndryshimi hyn në fuqi para publikimit. Për të aktivizuar ose çaktivizuar publikimin e numrit javor të ngjarjeve në kalendar, hapni: Faqja e një agjenti → Aktivizuesit.",
+    "figureAlt": "Krijimi i një aktivizuesi: një orar Cron që përsëritet ditët e punës në orën 9:00 në zonën kohore Europe/London",
+    "figureCaption": "Një orar: kur përsëritet, në cilën zonë kohore, dhe nëse ekzekutimet e qeta mbeten të qeta."
+  },
+  "visibility": {
+    "title": "Privat ose për gjithë ekipin",
+    "items": [
+      "Zgjidhni dukshmërinë kur shfaqet fusha <strong>Për kë është</strong>. Ngjarjet e katalogut dhe webhook-ët e Sentry kanë dukshmëri fikse. Një orar i ri fillon si <strong>privat</strong>; një webhook, një ngjarje ose një aktivizues manual fillon si <strong>i ekipit</strong>. Zgjedhjen mund ta ndryshoni më vonë te redaktori i aktivizuesit.",
+      "<strong>Privat</strong> — aktivizuesin e shihni vetëm ju dhe vetëm ju mund ta ndryshoni. Ai punon në emrin tuaj, kështu që agjenti mund të përdorë skedarët dhe llogaritë e lidhura në të cilat keni qasje ju.",
+      "<strong>Për gjithë ekipin</strong> — ai punon me qasjen e vetë agjentit në ekip, asnjëherë me skedarët tuaj personalë. Kjo vlen edhe kur shtypni <strong>Ekzekuto</strong>.",
+      "Pronarët dhe administratorët e organizatës shohin në lista aktivizuesit e ekipit ku kanë qasje dhe aktivizuesit e tyre privatë. Askush tjetër nuk e sheh një aktivizues privat, as pronari ose administratori i organizatës.",
+      "Aktivizuesit e Asistentit personal janë gjithmonë privatë. Aktivizuesit <strong>Ndryshim biletë</strong> dhe <strong>Ndryshim dokumenti</strong> janë gjithmonë për gjithë ekipin.",
+      "Kur e bëni privat një webhook të zakonshëm, çelësi API zëvendësohet. Për kërkesa të panënshkruara, vendoseni çelësin e ri në integrimin që duhet të dërgojë kërkesat. Për kërkesa të nënshkruara, vendosni një sekret tjetër nënshkrimi gjatë ruajtjes dhe caktojeni edhe te dërguesi."
+    ]
+  },
+  "chat": {
+    "title": "Programoni nga një bisedë",
+    "items": [
+      "Kërkoni çdo agjenti të bëjë diçka më vonë ose të përsëritet. Ai i lexon orët në zonën tuaj kohore, të caktuar te <strong>Cilësimet tuaja</strong> → <strong>Profili</strong>.",
+      "Për një kujtesë ose shënim ekipi, jepni tekstin e saktë, destinacionin, orën dhe zonën kohore. Për shembull, kërkojini të postojë “Ju lutemi dërgoni përditësimet tuaja” këtu çdo të premte në 15:00 Europe/London. Të gjithë në një kanal të përbashkët marrin të njëjtin postim në të njëjtën kohë.",
+      "Pyetni “çfarë ke planifikuar?” për të kontrolluar tekstin e ruajtur dhe dërgimin e radhës. Oraret shfaqen edhe te shkaktuesit e agjentit. Për të ndryshuar formulimin e një mesazhi të saktë, kërkojini agjentit ta anulojë dhe të ruajë zëvendësimin."
+    ]
+  },
+  "manage": {
+    "title": "Ekzekutoni, pezulloni ose rregulloni një aktivizues",
+    "items": [
+      "<strong>Ekzekuto tani</strong> e nis menjëherë. Shtypni emrin e aktivizuesit për të hapur faqen e tij, ku ekzekutimi shfaqet te <strong>Dërgesat e fundit</strong>.",
+      "<strong>Pezullo</strong> e ndalon deri sa të shtypni <strong>Vazhdo</strong>. <strong>Redakto</strong> e ndryshon. Nëse pezulloni një aktivizues për dokumentet, shqyrtimet në radhë nuk fillojnë. Kur orari arrin kohën e caktuar të përfundimit, detyra e fundit e planifikuar mund të kryhet ende.",
+      "Një orar i vendosur për të ekzekutuar një herë zhvendoset te <strong>E kryer</strong> kur të ketë kaluar koha e tij: një rresht me kohën kur ekzekutoi dhe si përfundoi. Shtypni rreshtin për ta hapur. Për ta ekzekutuar sërish, shtypni <strong>Redakto</strong> në faqen e tij dhe jepini një kohë të re; kthehet mes orareve aktive.",
+      "Në skedën <strong>Aktivizuesit</strong> të një agjenti, aktivizuesit aktivë shfaqen gjithmonë të gjithë, mbi ata të kryer. Lista e të kryerve ndahet në faqe; ndryshoni faqet në fund. Te <strong>Automatizimet</strong>, filtri <strong>E kryer</strong> shfaq aktivizuesit e kryer ku keni qasje.",
+      "Fshirja e një aktivizuesi për detyrat ruan historikun e punës. <strong>Pezulloni</strong> aktivizuesit e tjerë që kanë historik dërgesash. Pas rifillimit, hap detyrën e caktuar dhe zgjidh <strong>Ekzekuto tani</strong> pranë aktivizuesit. Caktimet gjatë pauzës nuk e nisin punën automatikisht.",
+      "Kur një orar ndalet vetë, faqja e tij thotë pse dhe çfarë të bëni. <strong>Ri-autorizo</strong> e nis sërish, pasi të keni rregulluar shkakun."
+    ]
+  },
+  "history": {
+    "title": "Kontrolloni pse një shkaktues u ekzekutua ose jo",
+    "steps": [
+      "Hapni shkaktuesin sipas emrit. Për një orar ose interval, kontrolloni <strong>Ekzekutimi i radhës</strong>. Një shkaktues mund të jetë <strong>Aktiv</strong> edhe kur ekzekutimi i fundit dështoi, prandaj kontrolloni edhe rezultatin më të fundit.",
+      "Te <strong>Dërgimet e fundit</strong>, gjeni orën dhe burimin e përpjekjes. <strong>Dërguar</strong> do të thotë se një ekzekutim filloi. Kontrolloni statusin e ekzekutimit dhe bisedën e destinacionit për rezultatin. <strong>Dështoi</strong> në një dërgim do të thotë se ekzekutimi nuk mund të fillonte. <strong>Kapërcyer</strong> mund të nënkuptojë se nuk kishte asgjë për të bërë ose se ekzekutimi i mëparshëm ishte ende në vazhdim. Lexoni arsyen pranë rezultatit kur shfaqet.",
+      "Për një përpjekje më të vjetër, përdorni <strong>Faqja tjetër</strong> ose ndryshoni <strong>Artikuj për faqe</strong>. Nëse shkaktuesi kërkon vëmendje, ndiqni udhëzimet në faqen e tij para se ta provoni përsëri.",
+      "Hapni regjistrin e arsyetimit në bisedë për të parë se cili aktivizues e nisi ekzekutimin, nëse keni akses tek ai."
+    ]
+  },
+  "connectedSourceDoorways": "Nëse keni qasje te burimi, hapeni nga skeda Aktivizuesit e agjentit ose nga seksioni Nisur nga te ekzekutimi.",
+  "oneTimeStarts": {
+    "title": "Nisje njëherëshe",
+    "text": "Nisja e një detyre ose e një rrjedhe pune të instaluar regjistron një dorëzim të vetëm te Administrimi → Automatizimet. Vetëm personi që e nisi ekzekutimin mund ta shohë regjistrin e nisjes në atë ekip. Hapni aktivizuesin manual për ta parë. Rezultatin dhe punët e nisura i gjeni te ekzekutimi fillestar. Një mesazh i zakonshëm në bisedë nuk kërkon aktivizues."
+  },
+  "subscriptions": {
+    "title": "Merrni përditësimet e një agjenti me email",
+    "steps": [
+      "Në faqen e një agjenti të përbashkët, hapni <strong>Qasja</strong> dhe aktivizoni <strong>Më dërgo me email atë që dërgon</strong>. Ky çelës është i disponueshëm për agjentët që lejohen t’u dërgojnë email abonentëve.",
+      "Kur agjenti u dërgon një përditësim abonentëve, ai vjen nga adresa e emailit të vetë agjentit. Nëse përditësimi përdor materiale që jo të gjithë abonentët mund t’i lexojnë, agjenti kërkon një rishikim në bisedë para dërgimit.",
+      "Kthehuni te <strong>Qasja</strong> dhe çaktivizoni çelësin për të ndaluar përditësimet tuaja. Çdo anëtar i ekipit menaxhon abonimin e vet."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "items": [
+      "<strong>Ndezur</strong> — do të ekzekutohet në kohën ose ngjarjen e radhës.",
+      "<strong>Fikur</strong> — dikush e ka pezulluar, ose një orar i përsëritur ka kaluar kohën e <strong>Ndalo pas</strong>.",
+      "<strong>E kryer</strong> — ishte vendosur të ekzekutohej një herë dhe ajo kohë ka kaluar. Nuk do të ekzekutohet përsëri përveç nëse i jepni një kohë të re.",
+      "<strong>Gabim</strong> — ka ndaluar së ekzekutuari; faqja thotë pse.",
+      "<strong>Kërkon vëmendje</strong> — Autorizimi i aktivizuesit nuk mundi të verifikohej. Hapeni për ta autorizuar përsëri.",
+      "<strong>Po ekzekutohet</strong>, <strong>Me sukses</strong>, <strong>Dështoi</strong>, <strong>Anuluar</strong> — çfarë bën ekzekutimi i fundit, ose si përfundoi."
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Një ekzekutim i programuar raporton vetëm kur ka diçka për të thënë. Kur nuk ka asgjë të re, agjenti mund të mbarojë pa publikuar.",
+      "Aktivizuesit te Asistenti juaj personal janë vetëm të juajt dhe publikojnë vetëm në bisedën tuaj me të.",
+      "Agjentët e integruar nuk mbajnë aktivizues të tyre; pyetni Asistentin tuaj personal ose një nga agjentët tuaj.",
+      "Rrjedhat e punës dhe punët me grup qëndrojnë pranë aktivizuesve te <strong>Admin</strong> → <strong>Automatizimet</strong>. Ekzekutoni rrjedhën e punës në redaktues për të përditësuar shembujt e rezultateve të hapave për ekipin e zgjedhur. Hapeni detyrën në grup në ekipin ku e krijuat. Katalogu i rrjedhave të punës numëron instalimet që mund të shihni në ekipin e zgjedhur.",
+      "Kur rrjedha e punës arrin te një hap i bllokuar, ajo pret. Një administrator mund të hapë ekzekutimin dhe ta zhbllokojë ose ta kapërcejë atë hap. Nëse ekzekutimi anulohet, hapat në pritje nuk nisin.",
+      "Nëse një ngjarje nis një rrjedhë pune me një hap agjenti që duhet ta nisë një person, ekzekutimi dështon. Hapeni ekzekutimin për të parë arsyen. Nisni manualisht një ekzekutim të ri me lejet tuaja.",
+      "Për bisedat, miratimet dhe ndalimin e një ekzekutimi, shihni <conversations>punën me një agjent</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Ktheni problemet e Sentry në bileta gabimesh",
+    "steps": [
+      "Krijoni tri epika në tabelën e projektit për zonat që monitoroni, si Gabime - Admin, Gabime - API dhe Gabime - Aplikacione. Krijoni një agjent për triazhimin dhe zgjidhni modelin e tij.",
+      "Hapni faqen e agjentit → <strong>Aktivizuesit</strong> → <strong>Shto vetë një aktivizues</strong>. Zgjidhni <strong>Webhook</strong>, pastaj <strong>Sentry</strong> te <strong>Burimi i webhook-ut</strong>.",
+      "Zgjidhni <strong>Projektin e Nessie</strong>, <strong>Tabelën</strong> dhe <strong>Llojin e biletës</strong> Gabim. Te <strong>Drejto projektet e Sentry te epikat</strong>, shkruani slug-un e çdo projekti Sentry dhe zgjidhni epikën e tij.",
+      "Mbajeni <strong>Problemet e reja dhe të rikthyera</strong> për të kufizuar trafikun. <strong>Çdo ngjarje gabimi</strong> kërkon Sentry Business ose Enterprise dhe një abonim në webhook gabimesh.",
+      "Në Sentry, krijoni një integrim të brendshëm. Ngjitni sekretin e klientit te <strong>Sekreti i klientit në Sentry</strong>, pastaj shtypni <strong>Krijo aktivizuesin</strong>. Kopjoni <strong>URL-në e webhook-ut</strong> që del në Sentry dhe abonohuni te webhook-ët e problemeve.",
+      "Në <strong>Aplikacionet</strong> e Nessie, lidhni një token leximi të Sentry të ndarë me projektin dhe jepini agjentit mjetet e shqyrtuara të leximit. Te skeda <strong>Qasja</strong> e agjentit, aktivizoni <strong>Lexo biletën</strong> dhe <strong>Përditëso biletën</strong>. Përdorni një kanal të projektit destinacion dhe i thoni agjentit të ruajë përshkrimin ekzistues kur shton gjetjet."
+    ],
+    "limits": "Çdo problem i Sentry merr një biletë dhe një analizë fillestare. Ngjarjet e përsëritura e përditësojnë marrjen e tij pa një ekzekutim tjetër modeli; rikthimet lejojnë një ndjekje për çdo problem në ditë sipas UTC. Ndryshimet njerëzore në biletë mbeten në vend. Shumë probleme të ndryshme mund të shkaktojnë ende shumë analiza, ndaj përdorni kontrollet e shpenzimeve të agjentit dhe të ekipit aty ku nevojiten.",
+    "recovery": "Kontrolloni historikun e dërgimeve te aktivizuesi nëse një biletë nuk shfaqet. Rivendosni qasjen ose riparoni destinacionin e saj dhe dërgimi i ruajtur mund të riprovohet. Provoni nga Sentry; Ekzekuto tani nuk është i disponueshëm. Për të rrotulluar sekretin, ngjitni të zëvendësuarin dhe shtypni Ruaj sekretin e klientit. Sekreti i ruajtur nuk shfaqet më."
+  },
+  "boardResearch": {
+    "title": "Kërkimi i një kompanie në çdo kohë nga një tabelë",
+    "steps": [
+      "Hapni faqen e kërkuesit → <strong>Rreth</strong> dhe zgjidhni modelin e vet lokal të lejuar. Përdorni dy agjentë të veçantë, në pronësi të personave, të dukshëm për ekipin e zgjedhur, që të dy në kanalin publik të projektit të tabelës.",
+      "Te skeda <strong>Aktivizuesit</strong> e koordinatorit, zgjidhni <strong>Shto vetë një aktivizues → Ndryshim biletë</strong> dhe krijoni një rregull që merr kolonën <strong>Shqyrtim</strong> të tabelës. Mbani modelin dhe qasjen ekzistuese të koordinatorit.",
+      "Te skeda e kërkuesit <strong>Aktivizuesit → Shto vetë një aktivizues → Ndryshim biletë</strong>, zgjidhni të njëjtën tabelë, kolonat e saj të marrjes së kërkimit dhe <strong>Cakto në marrje</strong>. Kolona Shqyrtim nuk duhet të nisë as të mbarojë punën e kërkuesit.",
+      "Aktivizoni <strong>kërkimin e sponsorizuar të kompanive</strong>. Zgjidhni koordinatorin e saktë, kolonën Shqyrtim, rregullin pranues dhe mjetet e lejuara të CRM. Zgjidhni mjetet vetëm për lexim që ofruesi i deklaron për lexim të kthyer. Qasja ekzistuese ndaj mjeteve vazhdon të zbatohet: jepni te kërkuesi veprimin <strong>ticket_research_ready</strong> përmes kontrolleve ekzistuese <strong>Të avancuara → Qasja</strong>. Ruajeni si personi që sponsorizon këtë punë.",
+      "Jepini kërkuesit një listë kontrolli kërkimi të qëndrueshme dhe udhëzime për të ruajtur kërkimin me burime në CRM dhe një dosje të plotë të lidhur nga biletë dhe CRM. Koordinatori mund të vendosë tani biletat e kompanive në kolonat e zgjedhura të marrjes. Kërkuesi mban një kompani të tërë deri sa të dorëzojë në mënyrë të qartë provat e ruajtura; tabela ofron kompaninë e radhës."
+    ],
+    "limits": [
+      "Sponsori i ruajtur është i ndarë nga agjenti veprues. Çdo efekt rikontrollon të drejtat aktuale të ekipit, tabelës, burimit, dokumentit dhe CRM të sponsorit origjinal. Pezulloni rregullin ose çaktivizoni sponsorizimin për të ndaluar punën e mëtejshme. Autoriteti që mungon kërkon personin origjinal; një shërbim autoriteti që nuk është i disponueshëm e mban kompaninë për riprovim.",
+      "Një përgjigje e përfunduar ose një zhvendosje në Shqyrtim nuk përfundon kërkimin. Kërkuesi duhet të lexojë përsëri të plotë dosjen dhe provat CRM të ruajtura, të përfundojë listën e kontrollit të kërkimit dhe të përdorë veprimin e qartë të gatishmërisë së kërkimit. Koordinatori pastaj i merr provat në fijen e vet të punës së biletës, për t’i shqyrtuar dhe për të përgatitur kontaktet e padërguara.",
+      "Një veprim CRM me rezultat të pasigurt e mban atë kompani dhe marrjen e radhës të kërkuesit, edhe pas një rinisjeje ose fshirjeje të ekzekutimit të vjetër. Leximi i miratuar mbetet i disponueshëm. Pajtimi automatik ose ripërsëritja e shkrimeve të pasigurta native të CRM nuk mbështetet nga ky version; një sukses i përgjithshëm ose një gabim transporti nuk mund ta heqë mbajtjen.",
+      "Ruajtja e dosjes në këtë rrjedhë pune heq vendosjen automatike të vektorëve AI në radhë. Dosja e plotë mbetet e disponueshme nëpërmjet lidhjeve të dokumenteve të biletës/CRM dhe leximeve direkte. Copat e tekstit dhe lidhjet deterministe të dokumenteve ruhen akoma; kërkimi semantik dhe kujtimi automatik që kanë nevojë për vektorët e hequr nuk premtohen. Ky është një kufizim specifik i operacionit, jo një ndalim i përhershëm i indeksimit të autorizuar veçmas.",
+      "Puna gjeneruese përdor shtegun lokal të pranuar të kërkuesit pa rezervë në cloud. Vektorët dhe indeksimi i vendosjes janë një kufi tjetër përpunimi. Sponsorizimi nuk i jep kërkuesit të drejta për të dërguar email ose nga kutia dalëse, dhe nuk trashëgon asnjë korrigjim privat ose kujtesë të koordinatorit."
+    ]
+  }
+}

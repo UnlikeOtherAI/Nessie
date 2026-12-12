@@ -1,3 +1,4 @@
+import { prepareSavedActorAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { withSweepLock, writeAuditEntry, type SweepLockPool } from '@nessie/db'
 import {
@@ -19,6 +20,7 @@ import {
   DeepCrmSyncStateSchema,
   type DeepCrmSyncHealth,
   type DeepCrmSyncState,
+  type AuthorizedActionContext,
 } from '@nessie/schemas'
 
 import {
@@ -97,6 +99,7 @@ export const deepCrmSweepNotifier = (deps: DeepCrmAnnounceDeps): DeepCrmSweepNot
 
 export type DeepCrmSweepDeps = {
   prisma: PrismaClient
+  humanAuthorityAdmission?: HumanAuthorityAdmission
   pool: SweepLockPool
   connection: DeepCrmConnection
   /** The network read; tests inject it. */
@@ -163,7 +166,8 @@ const dueTeams = async (prisma: PrismaClient, now: Date, intervalMs: number): Pr
 const recordAttempt = (
   prisma: PrismaClient,
   team: TeamToSync,
-  input: { health: DeepCrmSyncHealth; reason: string | null; synced: boolean; now: Date },
+  input: { health: DeepCrmSyncHealth; reason: string | null; synced: boolean; now: Date;
+    sourceActor?: AuthorizedActionContext },
 ) => recordDeepCrmSyncAttempt(prisma, team, { ...input, expectIdentity: team.state.sync.identity })
 
 const auditSync = async (
@@ -201,7 +205,7 @@ const syncTeam = async (
   now: Date,
 ): Promise<DeepCrmSweepTeamOutcome> => {
   const { prisma, connection } = deps
-  const notifier = deps.notify ?? deepCrmSweepNotifier({ prisma, realtime: deps.realtime ?? null })
+  let notifier = deps.notify ?? deepCrmSweepNotifier({ prisma, realtime: deps.realtime ?? null })
   const notified = (what: Promise<void>) =>
     what.catch((error: unknown) => console.error('[worker.deep-crm-sweep] notice not sent', team.teamId, error))
   const instance = await prisma.mcpServerInstance.findFirst({
@@ -232,11 +236,29 @@ const syncTeam = async (
     return { teamId: team.teamId, outcome: 'needs_reauthorization', healthKey }
   }
 
+  const source = await prepareSavedActorAuthority(prisma, { ...scope, userId: identity.userId,
+    origin: identity.authorizerOrigin }, deps.humanAuthorityAdmission, undefined, { fresh: true })
+  if (source.decision.status === 'unavailable' || source.decision.status === 'expired') {
+    return unavailable('deepcrm_unreachable')
+  }
+  if (source.decision.status !== 'allowed' || !source.actorContext) return refused()
+  const managesTeam = (decision: Awaited<ReturnType<typeof source.consume>>): boolean => decision.status === 'allowed'
+    && decision.entitlements.kind === 'uoa' && decision.entitlements.teamIds.includes(team.teamId)
+    && (['owner', 'admin'].includes(decision.entitlements.organizationRole)
+      || ['owner', 'admin'].includes(decision.entitlements.teamRoles[identity.teamId] ?? ''))
+  if (!managesTeam(source.decision)) return refused()
+  const originalIdentity = source.actorContext.actionContext.uoaIdentity
+  if (!originalIdentity || typeof originalIdentity.tokenVersion !== 'number' || originalIdentity.subject !== identity.subject
+    || originalIdentity.tokenVersion !== identity.tokenVersion
+    || originalIdentity.organizationId !== identity.organizationId
+    || originalIdentity.teamId !== identity.teamId) return refused()
+  notifier = deps.notify ?? deepCrmSweepNotifier({ prisma, realtime: deps.realtime ?? null,
+    sourceActor: source.actorContext })
   let probed: DeepCrmProbeResult
   try {
     const headers = await connection.identity.listCallHeaders({
       actor: 'human',
-      identity: { subject: identity.subject, tokenVersion: identity.tokenVersion },
+      identity: { ...originalIdentity, tokenVersion: originalIdentity.tokenVersion },
       team: { externalOrgId: identity.organizationId, externalTeamId: identity.teamId },
       audience: connection.mcpUrl,
       requestId,
@@ -257,15 +279,32 @@ const syncTeam = async (
   }
 
   if (probed.unchanged) {
-    const recorded = await recordAttempt(prisma, team, { health: 'ok', reason: null, synced: true, now })
-    if (!recorded) return { teamId: team.teamId, outcome: 'skipped', reason: 'identity_changed' }
-    if (recorded.transitioned) await notified(notifier.healthChanged(scope))
-    return { teamId: team.teamId, outcome: 'unchanged' }
+    try {
+      const recorded = await recordAttempt(prisma, team, { health: 'ok', reason: null, synced: true, now,
+        sourceActor: source.actorContext })
+      if (!recorded) return { teamId: team.teamId, outcome: 'skipped', reason: 'identity_changed' }
+      if (recorded.transitioned) await notified(notifier.healthChanged(scope))
+      return { teamId: team.teamId, outcome: 'unchanged' }
+    } catch (error) {
+      if (error && typeof error === 'object' && 'authorityStatus' in error) {
+        if (error.authorityStatus === 'denied') return refused()
+        if (error.authorityStatus === 'unavailable') return unavailable('deepcrm_unreachable')
+      }
+      throw error
+    }
   }
+
   const fresh = probed
   let result: DeepCrmProjectionResult
   try {
-    result = await prisma.$transaction((tx) => projectDeepCrmTeamTools(tx, {
+    result = await prisma.$transaction(async tx => {
+      const current = await source.consume(tx, identity.authorizerOrigin)
+      if (current.status === 'unavailable' || current.status === 'expired') {
+        throw Object.assign(new Error('UOA_AUTHORIZATION_UNAVAILABLE'), { authorityStatus: 'unavailable' })
+      }
+      if (!managesTeam(current)) throw new DeepCrmProjectionError('DEEP_CRM_SYNC_IDENTITY_WRONG_TEAM',
+        'The original sync authority is no longer available.')
+      return projectDeepCrmTeamTools(tx, {
       organizationId: team.organizationId,
       teamId: team.teamId,
       instanceId: instance.id,
@@ -273,8 +312,11 @@ const syncTeam = async (
       toolListEtag: fresh.toolListEtag,
       guides: fresh.guides,
       now,
-    }), { timeout: 60_000 })
+      expectSyncIdentity: identity,
+    }) }, { timeout: 60_000 })
   } catch (error) {
+    if (error && typeof error === 'object' && 'authorityStatus' in error
+      && error.authorityStatus === 'unavailable') return unavailable('deepcrm_unreachable')
     if (!(error instanceof DeepCrmProjectionError)) throw error
     if (error.code === 'DEEP_CRM_SYNC_IDENTITY_WRONG_TEAM') return refused()
     const malformed = error.code === 'DEEP_CRM_TOOL_LIST_MALFORMED' || error.code === 'DEEP_CRM_TOOL_NAME_TOO_LONG'

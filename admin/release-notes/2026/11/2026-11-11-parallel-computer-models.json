@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Models on your computer answer several agents at once",
+  "changes": [
+    "A ChatGPT plan connected through a computer now answers two agents at the same time, and Claude Code or Codex on a computer answers four. Before, a second agent waited for the first to finish.",
+    "Computers already connected get the new numbers by themselves. A number you chose for a computer is kept, and model servers still run one request at a time unless you raise it."
+  ]
+}

@@ -1,3 +1,5 @@
+import type { AgentState, FixtureCall, Row, TeamState } from './fixture-state'
+export type { FixtureCall } from './fixture-state'
 import { ApiClientError, type ApiClient } from '@nessie/client-core'
 import {
   AppDetailRecordSchema,
@@ -25,19 +27,18 @@ import { DEEP_CRM_GROUPS, type FixtureTool } from './fixture-tools'
  * read the fixture does not know lands on `unknown`, so a component that
  * starts asking for something new is noticed rather than silently 404'd.
  *
- * The session and the realtime stream are the browser's own: `/api/v1/identity/auth/me`
- * and `/api/v1/workflows/events/stream` are answered by `window.fetch`, so the shell's
+ * The session and the realtime stream are the browser's own: `/api/auth/me`
+ * and `/api/v1/messaging/events/stream` are answered by `window.fetch`, so the shell's
  * stream reader carries an `integration.product.updated` frame to whatever
  * the admin mounts for it — case 46 needs no knowledge of that handler.
  */
 
 const params = new URLSearchParams(location.search)
+let approvalUnavailable = params.get('approvalOutage') === 'true'
 export const viewer = (params.get('viewer') ?? 'owner') as Viewer
 const standing = VIEWERS[viewer]
 const teamCount = Number(params.get('teams') ?? '1')
 const readinessState = params.get('state') ?? 'ready'
-
-export type FixtureCall = { body?: unknown; method: string; path: string }
 
 // ─── The session and the event stream ───────────────────────────────────────
 
@@ -64,8 +65,8 @@ export const installSession = () => {
   window.fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     const path = new URL(url, window.location.origin).pathname
-    if (path === '/api/v1/identity/auth/me') return Response.json({ data: me })
-    if (path === '/api/v1/workflows/events/stream') {
+    if (path === '/api/auth/me') return Response.json({ data: me })
+    if (path === '/api/v1/messaging/events/stream') {
       // The shell's one stream: held open, fed by `announce`.
       const body = new ReadableStream<Uint8Array>({
         cancel: () => { stream = null },
@@ -92,15 +93,6 @@ const announce = (teamId: string) => {
 
 // ─── DeepCRM's projection, per team ─────────────────────────────────────────
 
-type Row = { id: string; name: string; access: 'standard' | 'explicit'; description: string }
-type TeamState = {
-  index: number
-  teamId: string
-  teamName: string
-  instanceId: string
-  groups: Array<{ id: string; label: string; rows: Row[] }>
-}
-
 const teamState = (index: number, teamId: string, teamName: string, instanceId: string): TeamState => {
   let serial = 0
   const row = ([name, access, description]: FixtureTool): Row => ({
@@ -120,14 +112,6 @@ const allRows = () => teams.flatMap((team) => team.groups.flatMap((group) => gro
 const rowById = (id: string) => allRows().find((row) => row.id === id) ?? null
 
 // ─── Agents, their policies and grants ──────────────────────────────────────
-
-type AgentState = {
-  record: Record<string, unknown>
-  /** `Agent.toolPolicy`: `false` switches a standard row off; `true` beside a grant marks an explicit one. */
-  policy: Record<string, boolean>
-  /** Explicit rows' grants: `current` is exposed; `stale` exists but DeepCRM changed the tool since. */
-  grants: Map<string, 'current' | 'stale'>
-}
 
 const agentRecord = (id: string, name: string, extra: Record<string, unknown>) => ({
   agentKind: 'shared', browserEnabled: false, channelIds: [], id, name, organizationId: ORG, ownerUserId: null,
@@ -245,16 +229,13 @@ const policyTarget = (agentId: string) => {
 
 // ─── The app page ───────────────────────────────────────────────────────────
 
-/**
- * `/api/v1/integrations/apps/deep-crm` as a Sales member reads it: the team's
- * managed instance is its one connection.
- */
+/** `/api/v1/integrations/apps/deep-crm` as a Sales member reads it: the team's managed instance is its one connection. */
 const deepCrmApp = (): AppDetailRecord => AppDetailRecordSchema.parse({
   agentsWithAccess: [
     { agentId: AGENT, name: 'Sales Assistant', role: 'Account research' },
     { agentId: PA, name: 'Personal Assistant', role: 'Assistant' },
   ],
-  aliases: [], appSource: 'nessie', authMethod: 'bearer',
+  aliases: [], appSource: 'nessie', authMethod: 'bearer', canEditTransport: false,
   capabilities: { tools: teams[0]!.groups.flatMap((group) => group.rows)
     .map((row) => ({ description: row.description, name: row.name })) },
   categories: ['crm_sales'], connectionCount: 1,
@@ -273,10 +254,7 @@ const deepCrmApp = (): AppDetailRecord => AppDetailRecordSchema.parse({
   websiteUrl: null,
 })
 
-/**
- * The registry rows `/api/v1/integrations/mcp/tools` lists for the owner: the
- * explicit and standard rows of Sales' instance.
- */
+/** The registry rows `/api/v1/integrations/mcp/tools` lists for the owner: the explicit and standard rows of Sales' instance. */
 const registryRows = () => teams[0]!.groups.flatMap((group) => group.rows).map((row) => ({
   builtin: false, bundleId: null, createdAt: ago(600), createdBy: 'system', description: row.description,
   enabled: true, grants: [], id: row.id, inputSchema: { type: 'object' }, label: row.name,
@@ -373,6 +351,9 @@ const parsed = (value: unknown, schema?: Schema): unknown => {
 const notFound = () => new ApiClientError('Not in fixture', 'NOT_FOUND', 404)
 
 const read = (rawPath: string): unknown => {
+  if (rawPath === '/api/v1/identity/accounts/access-check-capability') return { allowed: params.get('system-admin') === '1' }
+  if (rawPath.startsWith('/api/v1/identity/accounts?')) return { accounts: [] }
+  if (rawPath === '/api/v1/messaging/channels') return []
   const url = new URL(rawPath, window.location.origin)
   const path = url.pathname
   if (path === '/api/v1/integrations/products') {
@@ -401,19 +382,25 @@ const read = (rawPath: string): unknown => {
   if (path === '/api/v1/identity/teams') return [{ id: SALES, name: 'Sales' }, { id: SUPPORT, name: 'Support' }]
   if (path === '/api/v1/identity/users') return PEOPLE.map((person) => ({ displayName: person.name, id: person.id }))
   if (path === '/api/v1/agents') return [agentRecordFor(AGENT), agentRecordFor(OUTREACH_AGENT)]
-  if (path === '/api/v1/agents/personal-assistant') return agentRecordFor(PA)
   if (path.startsWith('/api/v1/agents/')) return agentRecordFor(path.split('/')[4] ?? '')
+  if (path === '/api/v1/messaging/personal-assistant') return agentRecordFor(PA)
   if (path === '/api/v1/comms/agent-email/config') return { available: false, reason: 'Not set up here.' }
   if (path === '/api/v1/integrations/apps/deep-crm') return deepCrmApp()
   if (path === THOUGHT_LOG_PATH) return thoughtLog()
   if (path.startsWith('/api/v1/workflows/approvals/')) {
     const found = APPROVAL_CASES.find((entry) => path.endsWith(entry.id))
     if (found) {
+      if (approvalUnavailable && found.name === 'merge-pending') {
+        approvalUnavailable = false
+        throw new ApiClientError('Directory unavailable', 'UOA_DIRECTORY_UNAVAILABLE', 503)
+      }
+      const shown = params.get('labels') === 'unavailable'
+        ? { ...found, deepCrm: { ...found.deepCrm, requesterName: null, teamName: null } } : found
       const decided = store.resolved.get(found.id)
       return approvalRecord(decided
-        ? { ...found, note: decided.note, resolverId: standing.person.id,
+        ? { ...shown, note: decided.note, resolverId: standing.person.id,
           status: decided.status as 'approved' | 'rejected' }
-        : found)
+        : shown)
     }
   }
   if (path === '/api/v1/comms/crm-authorities') {

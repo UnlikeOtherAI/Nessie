@@ -1,3 +1,4 @@
+import { formatNessieResourceLink } from '../nessie-resource-link.js'
 import { Readable } from 'node:stream'
 import { attributionFromActorContext, type FileService } from '@nessie/runtime'
 import {
@@ -10,13 +11,15 @@ import { settleDocumentSession } from '../execute/document-session-claim.js'
 import { applyDocumentEdits } from '../execute/document-stream-edit.js'
 import { buildSpaceViewerPrincipal } from './access.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
+import { prepareBoardResearchDossier } from '../board-research-dossier.js'
 import { recordKnowledgeSpaceRead, versionDisclosureFromConsumedSources } from './knowledge-basis.js'
 import {
   canReadPageVersions,
   recordPageVersionRead,
   resolveKnowledgeAccessViewers,
 } from './knowledge.js'
-import { readMarkdownDocument } from './knowledge-document-io.js'
+import { readMarkdownDocument, sectionAtOffset } from './knowledge-document-io.js'
+import { writingInPage } from './collaboration-presence.js'
 
 const MAX_BODY_CHARS = 200_000
 const MARKDOWN_MIME = 'text/markdown'
@@ -62,7 +65,7 @@ export const runKbDocumentEditTool = async (
 
   const organizationId = String(context.channel.organizationId)
   const fileService = dependencies.files ?? fileServiceFor(context.prisma)
-  const provider = dependencies.provider ?? createWorkerKnowledgeProvider(context)
+  let provider = dependencies.provider ?? createWorkerKnowledgeProvider(context)
   const page = await provider.getPage(organizationId, pageId)
   if (!page) {
     throw new Error(`Knowledge page not found: ${pageId}`)
@@ -71,6 +74,9 @@ export const runKbDocumentEditTool = async (
   if (!space) {
     throw new Error(`Knowledge space not found: ${page.spaceId}`)
   }
+  const dossier = await prepareBoardResearchDossier(context, { taskId: page.taskId, spaceId: page.spaceId, pageId })
+  if (dossier && !dependencies.provider) provider = createWorkerKnowledgeProvider(context,
+    { boardResearchDossier: dossier })
   const principal = buildSpaceViewerPrincipal(context)
   const { disclosureViewer, viewer } = await resolveKnowledgeAccessViewers(context)
   if (principal.actorType === 'agent' && space.sensitivityTier === 'restricted') {
@@ -86,7 +92,7 @@ export const runKbDocumentEditTool = async (
   if (!(await canReadPageVersions(context, page, disclosureViewer))) {
     throw new Error('You do not have access to this knowledge page.')
   }
-  recordPageVersionRead(context, page)
+  await recordPageVersionRead(context, page)
 
   const document = await (dependencies.readDocument ?? readMarkdownDocument)(
     context.prisma,
@@ -112,6 +118,36 @@ export const runKbDocumentEditTool = async (
     throw new Error('Those edits leave the document unchanged.')
   }
 
+  // In the room while it writes: the section is the heading above the first
+  // edit's exact match — a position in the text, not a judgement about it.
+  const firstMatch = document.content.indexOf(edits[0]?.find ?? '')
+  const anchor = firstMatch >= 0 ? sectionAtOffset(document.content, firstMatch) : null
+  return writingInPage(context, page, anchor, () => saveDocumentEdit(context, {
+    applied, document, edits, input, organizationId, page, pageId, provider, fileService, space,
+    ...(dossier ? { inferenceOrigin: null } : {}),
+  }))
+}
+
+type SaveInput = {
+  inferenceOrigin?: null
+  applied: string
+  document: NonNullable<Awaited<ReturnType<typeof readMarkdownDocument>>>
+  edits: { find: string; replace: string }[]
+  input: EditInput
+  organizationId: string
+  page: NonNullable<Awaited<ReturnType<KnowledgeProvider['getPage']>>>
+  pageId: string
+  provider: KnowledgeProvider
+  fileService: FileService
+  space: NonNullable<Awaited<ReturnType<KnowledgeProvider['getSpace']>>>
+}
+
+/** The save half: the live session's claim, the stored bytes and the new version. */
+const saveDocumentEdit = async (
+  context: BuiltinToolRuntimeContext,
+  { applied, document, edits, input, organizationId, page, pageId, provider, fileService, space,
+    inferenceOrigin }: SaveInput,
+): Promise<ToolExecutionResult> => {
   const recorder = context.documentStream
   const session = context.toolCallId
     ? await recorder?.settle(context.toolCallId) ?? null
@@ -158,6 +194,7 @@ export const runKbDocumentEditTool = async (
 
   try {
     const version = await provider.addFileVersion({
+      ...(inferenceOrigin === null ? { inferenceOrigin: null } : {}),
       attachmentId: attachment.id,
       authorId: context.agentId,
       authorType: 'agent',
@@ -199,11 +236,14 @@ export const runKbDocumentEditTool = async (
       })
       : 'applied'
 
+    if (session && settled === 'applied') await recorder?.saved(session.sessionId)
+
     const delta = applied.length - document.content.length
     return {
       inputSummary: `pageId=${pageId} edits=${edits.length}`,
       outputPreview:
-        `Applied ${edits.length} edit${edits.length === 1 ? '' : 's'} to "${document.title}" `
+        `Applied ${edits.length} edit${edits.length === 1 ? '' : 's'} to `
+        + `${formatNessieResourceLink({ kind: 'document', id: pageId, name: document.title, spaceId: space.id })} `
         + `(${delta >= 0 ? '+' : ''}${delta} characters, now ${applied.length}). `
         + `pageId=${pageId}${versionNumber ? `, version ${versionNumber}` : ''}.`
         + (space.ownerAgentId === null
@@ -221,7 +261,7 @@ export const runKbDocumentEditTool = async (
   } catch (error) {
     // Never leave bytes behind that no version points at.
     await fileService
-      .delete(attachment.id, organizationId, attribution)
+      .delete(attachment.id, organizationId, attribution, undefined, { onlyUnreferenced: true })
       .catch(() => undefined)
     throw error
   }

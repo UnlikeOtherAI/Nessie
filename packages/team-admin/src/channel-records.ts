@@ -3,35 +3,35 @@ import type { Channel, PrismaClient } from '@prisma/client'
 import {
   ChannelDecisionPolicySchema,
   isAdminRole,
+  isGroupDmKey,
   parseChannelId,
   parseOrganizationId,
   parseProjectId,
   parseTeamId,
   parseThreadId,
   parseUserId,
+  isPrivateAgentHomeKey,
+  personDmParticipantIds,
 } from '@nessie/schemas'
 import type { AuthorizedActionContext, ChannelRecord } from '@nessie/schemas'
 
 import { isAnnouncementAdministrator } from './channel-announcement-authority.js'
 import { canManageChannelAgents } from './channel-agent-authority.js'
-import { isPrivateAgentHomeDmKey } from './private-agent-home-key.js'
 import { canModifyChannel } from './resource-authority.js'
+import { loadChannelUnreadCount } from './message-unread.js'
+export { loadChannelUnreadCount, loadUnreadCountsByThread } from './message-unread.js'
 
 type ChannelWithProject = Channel & {
   project?: {
+    archivedAt?: Date | null
     channelRoot: boolean
     id: string
     name: string
-  }
+  } | null
   team?: {
-    name: string
+    name: string | null
     externalTeamId?: string | null
   }
-}
-
-type ThreadUnreadRow = {
-  thread_id: string
-  unread_count: bigint | number
 }
 
 type ThreadLastMessageRow = {
@@ -47,7 +47,7 @@ type ChannelLastMessageRow = {
 export type TeamProjectScope = {
   projectId: string
   projectName: string
-  teamName: string
+  teamName: string | null
 }
 
 export const resolveDmUserId = (
@@ -60,12 +60,12 @@ export const resolveDmUserId = (
   // A private agent's home is with an agent, whose id would otherwise be read
   // as a person's here and send the room's people-only paths (its title star
   // among them) after somebody who does not exist.
-  if (isPrivateAgentHomeDmKey(channel.dmKey)) {
+  if (isPrivateAgentHomeKey(channel.dmKey)) {
     return null
   }
 
-  const participantIds = channel.dmKey.split(':').slice(2)
-  if (participantIds.length !== 2) {
+  const participantIds = personDmParticipantIds(channel.dmKey)
+  if (!participantIds) {
     return null
   }
   const targetId = participantIds.find((candidate) => candidate !== userId) ?? participantIds[0]
@@ -77,13 +77,13 @@ export const isGroupDm = (
 ): boolean =>
   channel.type === 'dm'
   && !channel.systemChannelType
-  && channel.dmKey?.split(':')[2] === 'group'
+  && isGroupDmKey(channel.dmKey)
 
 // Shared include so create/upsert sites return the channel's explicit project
 // and team in one query — mapChannelRecord then never needs a follow-up lookup.
 export const channelTeamInclude = {
   project: {
-    select: { channelRoot: true, id: true, name: true },
+    select: { channelRoot: true, id: true, name: true, archivedAt: true },
   },
   team: {
     select: {
@@ -104,6 +104,7 @@ export const loadTeamProjectScope = async (
     where: { id: input.teamId },
     select: {
       name: true,
+      externalTeamId: true,
       project: {
         select: {
           channelRoot: true,
@@ -122,108 +123,20 @@ export const loadTeamProjectScope = async (
   return {
     projectId: team.project.id,
     projectName: team.project.name,
-    teamName: team.name,
+    teamName: team.externalTeamId ? null : team.name,
   }
 }
 
-/**
- * Unread per thread, over whichever threads the caller's filter names.
- *
- * One statement of the rule, two ways in: by thread id (the channel list,
- * which already holds them) and by channel (one room's badge). A reply panel
- * is an exact conversation, not the container thread, so each message resolves
- * its root — a top-level post is its own root — and reads that root's cursor
- * first. The old container cursor remains a deployment-safe baseline for roots
- * that have not been opened since this more precise model shipped.
- */
-const loadUnreadCounts = async (
-  prisma: PrismaClient,
-  threadFilter: Prisma.Sql,
-  userId: string,
-): Promise<Map<string, number>> => {
-  const rows = await prisma.$queryRaw<ThreadUnreadRow[]>(Prisma.sql`
-    SELECT
-      t.id AS thread_id,
-      COUNT(m.id) FILTER (
-        WHERE COALESCE(mcrs.last_read_at, trs.last_read_at) IS NULL
-          OR m.created_at > COALESCE(mcrs.last_read_at, trs.last_read_at)
-      ) AS unread_count
-    FROM "threads" t
-    LEFT JOIN "thread_read_states" trs
-      ON trs.thread_id = t.id
-      AND trs.user_id = ${userId}::uuid
-    LEFT JOIN "messages" m
-      ON m.thread_id = t.id
-      AND (m.user_id IS NULL OR m.user_id <> ${userId}::uuid)
-    LEFT JOIN "message_conversation_read_states" mcrs
-      ON mcrs.user_id = ${userId}::uuid
-      AND mcrs.root_message_id = COALESCE(m.root_message_id, m.id)
-    WHERE ${threadFilter}
-    GROUP BY t.id
-  `)
-
-  return new Map(
-    rows.map((row) => [
-      row.thread_id,
-      typeof row.unread_count === 'bigint'
-        ? Number(row.unread_count)
-        : row.unread_count,
-    ]),
-  )
-}
-
-export const loadUnreadCountsByThread = async (
-  prisma: PrismaClient,
-  threadIds: string[],
-  userId: string,
-): Promise<Map<string, number>> => {
-  if (threadIds.length === 0) {
-    return new Map()
-  }
-  return loadUnreadCounts(
-    prisma,
-    Prisma.sql`t.id IN (${Prisma.join(threadIds.map((threadId) => Prisma.sql`${threadId}::uuid`))})`,
-    userId,
-  )
-}
-
-/**
- * Everything unread in a channel, across every thread of it.
- *
- * A conversation is a thread in the room, so the sidebar's badge counts the
- * room and not only its General thread — otherwise a job an agent is doing
- * inside a conversation makes no mark anywhere a person looks. Thread
- * visibility *is* channel visibility (`buildViewerThreadWhere`), so a viewer
- * who can see the channel can see all of its threads and no further filter is
- * owed here.
- *
- * Shared with the channel list on purpose: the admin patches its cached list
- * in place from single-record responses, so a second rule here would blank a
- * badge the moment anyone renamed or joined a channel.
- */
-export const loadChannelUnreadCount = async (
-  prisma: PrismaClient,
-  channelId: string,
-  userId: string,
-): Promise<number> => {
-  const counts = await loadUnreadCounts(
-    prisma,
-    Prisma.sql`t.channel_id = ${channelId}::uuid`,
-    userId,
-  )
-  let total = 0
-  for (const count of counts.values()) total += count
-  return total
-}
-
-// Last activity per thread: `MAX(created_at)` over the thread's messages, the
-// honest source for "when did this room last say anything". It is deliberately
-// a *separate* aggregate from loadUnreadCountsByThread — that query walks only
-// the unread tail (its predicates live in the JOIN's ON clause for exactly that
-// reason), and folding a full-history MAX into it would make it scan work it
-// currently avoids. Here the messages (thread_id, created_at) index serves each
-// group from its tail. Tombstoned messages still count, matching the unread
-// computation: a deleted message is an event the room saw.
+// Last activity per thread: the newest message's `created_at`, the honest
+// source for "when did this room last say anything". It is deliberately a
+// *separate* read from loadUnreadCountsByThread: recency includes the entire
+// history while unread counts apply each root's cursor. Tombstoned messages
+// still count for recency: deletion does not undo activity.
+//
+// One newest-first probe per thread on `messages_thread_id_created_at_id_keyset_idx`
+// (`LIMIT 1` inside a LATERAL), so the cost is the number of threads, never
+// the number of messages in them. Every channel-list load asks this for every
+// thread of every visible room.
 export const loadLastMessageAtByThread = async (
   prisma: PrismaClient,
   threadIds: string[],
@@ -233,12 +146,15 @@ export const loadLastMessageAtByThread = async (
   }
 
   const rows = await prisma.$queryRaw<ThreadLastMessageRow[]>(Prisma.sql`
-    SELECT
-      m.thread_id AS thread_id,
-      MAX(m.created_at) AS last_message_at
-    FROM "messages" m
-    WHERE m.thread_id IN (${Prisma.join(threadIds.map((threadId) => Prisma.sql`${threadId}::uuid`))})
-    GROUP BY m.thread_id
+    SELECT t.id AS thread_id, latest.created_at AS last_message_at
+    FROM unnest(ARRAY[${Prisma.join(threadIds.map((threadId) => Prisma.sql`${threadId}::uuid`))}]) AS t(id)
+    CROSS JOIN LATERAL (
+      SELECT m.created_at
+      FROM "messages" m
+      WHERE m.thread_id = t.id
+      ORDER BY m.created_at DESC, m.id DESC
+      LIMIT 1
+    ) latest
   `)
 
   const activity = new Map<string, string>()
@@ -260,8 +176,7 @@ export const loadLastMessageAtByThread = async (
 // row per thread of up to `AGENT_CONVERSATION_CANDIDATE_LIMIT` channels. One
 // grouped query is a fixed cost whatever a room's thread count is. Tombstoned
 // messages are excluded here (a deleted message is not activity a room should
-// be ranked by); the per-thread aggregate counts them, matching its own unread
-// computation.
+// be ranked by); the per-thread aggregate retains them for recency.
 export const loadLastMessageAtByChannel = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   channelIds: string[],
@@ -302,32 +217,25 @@ export const ensureDefaultThread = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   channelId: string,
 ): Promise<string> => {
-  const existingThread = await prisma.thread.findFirst({
-    where: { agentId: null, channelId },
+  const first = {
+    where: { channelId, OR: [{ agentId: null }, { channel: { dashboardId: { not: null } } }] },
     orderBy: { createdAt: 'asc' },
     select: { id: true },
-  })
+  } satisfies Prisma.ThreadFindFirstArgs
+  const existing = await prisma.thread.findFirst(first)
+  if (existing) return existing.id
 
-  if (existingThread) {
-    return existingThread.id
-  }
-
-  try {
-    const thread = await prisma.thread.create({
-      data: { channelId, title: 'General' },
+  // Two first visits can reach the same empty channel before either creates its feed.
+  const initialize = async (tx: Prisma.TransactionClient) => {
+    await tx.$queryRaw`SELECT 1::int FROM pg_advisory_xact_lock(
+      hashtextextended(${`default-thread:${channelId}`}, 0)
+    )`
+    const thread = await tx.thread.findFirst(first) ?? await tx.thread.create({
+      data: { channelId, title: 'General' }, select: { id: true },
     })
     return thread.id
-  } catch {
-    const fallback = await prisma.thread.findFirst({
-      where: { agentId: null, channelId },
-      orderBy: { createdAt: 'asc' },
-      select: { id: true },
-    })
-    if (!fallback) {
-      throw new Error(`Failed to create or find default thread for channel ${channelId}`)
-    }
-    return fallback.id
   }
+  return '$transaction' in prisma ? prisma.$transaction(initialize) : initialize(prisma)
 }
 
 export const mapChannelRecord = async (
@@ -340,9 +248,11 @@ export const mapChannelRecord = async (
    * `isOrganizationAdmin`; omitted, it is read from the membership row, so a
    * caller that has it saves a query rather than deciding the answer.
    */
-  viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext } = {},
+  viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext; teamName?: string | null } = {},
 ): Promise<ChannelRecord> => {
-  const defaultThreadId = await ensureDefaultThread(prisma, channel.id)
+  const defaultThreadId = channel.dashboardId
+    ? (await prisma.thread.findFirstOrThrow({ where: { channelId: channel.id }, orderBy: { createdAt: 'asc' } })).id
+    : await ensureDefaultThread(prisma, channel.id)
   const unreadCount = userId
     ? await loadChannelUnreadCount(prisma, channel.id, userId)
     : 0
@@ -358,10 +268,10 @@ export const mapChannelRecord = async (
       where: { id: channel.teamId },
       select: { name: true, externalTeamId: true },
     }),
-    channel.project ?? prisma.project.findUniqueOrThrow({
+    channel.projectId ? channel.project ?? prisma.project.findUniqueOrThrow({
       where: { id: channel.projectId },
-      select: { channelRoot: true, id: true, name: true },
-    }),
+      select: { channelRoot: true, id: true, name: true, archivedAt: true },
+    }) : null,
   ])
   // A single-record mapping, so one extra lookup here is not the N+1 a list
   // read would be — `listChannelsForUser` computes this batched instead of
@@ -371,11 +281,14 @@ export const mapChannelRecord = async (
         where: { channelId: channel.id, userId },
       })) > 0
     : false
+  // The caller already reached this channel, so the team asked here is the
+  // channel's own: its row names the team of its project.
   const viewerCanManage = userId
     ? (await canModifyChannel(prisma, {
         channelId: channel.id,
         isOrganizationAdmin: viewer.isOrganizationAdmin,
         organizationId: channel.organizationId,
+        teamId: channel.teamId,
         userId,
       })) !== null
     : false
@@ -427,6 +340,7 @@ export const mapChannelRecord = async (
   return {
     defaultThreadId: parseThreadId(defaultThreadId),
     id: parseChannelId(channel.id),
+    dashboardId: channel.dashboardId,
     label: channel.label,
     slug: channel.slug,
     type: channel.type,
@@ -437,22 +351,23 @@ export const mapChannelRecord = async (
     adminOnlyPosting: channel.adminOnlyPosting,
     mandatoryAnnouncements: channel.mandatoryAnnouncements,
     organizationId: parseOrganizationId(channel.organizationId),
-    scope: project.channelRoot ? 'standalone' : 'project',
-    projectId: parseProjectId(project.id),
-    projectName: project.name,
+    scope: channel.systemChannelType === 'client_channel' ? 'clients' : project?.channelRoot ? 'standalone' : 'project',
+    projectId: project ? parseProjectId(project.id) : null,
+    projectName: project?.name ?? null,
     teamId: parseTeamId(channel.teamId),
-    teamName: team.name,
+    teamName: team.externalTeamId ? viewer.teamName ?? null : team.name,
     unreadCount,
     lastMessageAt,
     topic: channel.topic ?? null,
     description: channel.description ?? null,
     decisionPolicy: ChannelDecisionPolicySchema.nullable().parse(channel.decisionPolicy ?? null),
     archivedAt: channel.archivedAt?.toISOString() ?? null,
-    viewerIsMember,
-    viewerCanManage,
-    viewerCanManageAgents,
-    viewerCanConfigureAnnouncements,
-    viewerCanPost: viewerIsMember && (!channel.adminOnlyPosting || viewerCanConfigureAnnouncements),
+    viewerIsMember: Boolean(channel.dashboardId) || viewerIsMember,
+    viewerCanManage: !project?.archivedAt && viewerCanManage,
+    viewerCanManageAgents: !project?.archivedAt && !channel.dashboardId && viewerCanManageAgents,
+    viewerCanConfigureAnnouncements: !project?.archivedAt && viewerCanConfigureAnnouncements,
+    viewerCanPost: !project?.archivedAt && (Boolean(channel.dashboardId)
+      || (viewerIsMember && (!channel.adminOnlyPosting || viewerCanConfigureAnnouncements))),
     createdAt: channel.createdAt.toISOString(),
     updatedAt: channel.updatedAt.toISOString(),
   }

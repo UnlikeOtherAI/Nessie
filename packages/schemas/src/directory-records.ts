@@ -1,10 +1,10 @@
 import { z } from 'zod'
 
-import { ChannelIdSchema, UserIdSchema } from './ids.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { ChannelIdSchema, UserIdSchema } from '@nessie/executor-protocol/ids'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
- * The people directory and the reader's own favourites, as `GET /api/users`
+ * The people directory and the reader's own favourites, as `GET /api/v1/identity/users`
  * and `GET /api/v1/messaging/favorites` answer them.
  *
  * They live here rather than beside their routes because two sides read them:
@@ -21,9 +21,10 @@ export const UserActiveStatusSchema = z.object({
 })
 
 export const UserRecordSchema = z.object({
+  uoaSub: z.string().min(1).optional(),
   id: UserIdSchema,
-  email: z.string().email(),
-  displayName: NonEmptyStringSchema,
+  email: z.string().email().nullable(),
+  displayName: NonEmptyStringSchema.nullable(),
   role: NonEmptyStringSchema,
   // ISO timestamp when this org membership was deactivated, or null/absent when
   // active. Deactivated members keep their row + history but lose access.

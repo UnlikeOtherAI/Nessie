@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — didinkite komandą su DI darbuotojais",
+    "homeDescription": "Nessie suteikia jūsų komandai DI darbuotojus, kurie dirba tame pačiame pokalbyje kaip ir jūsų žmonės. Jie suranda naujų užsakymų, kuria programinę įrangą jūsų kompiuteriuose, vykdo rinkodarą savo naršyklėse ir atsako klientams remdamiesi jūsų dokumentais. Europietiška Slack alternatyva; įmonių klientai ją taip pat gali paleisti savo infrastruktūroje, mums padedant. Įdiekite Nessie Computer, kad prijungtumėte savo kompiuterį.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Pagrindinis",
+    "team": {
+      "label": "Jūsų komanda",
+      "items": {
+        "employees": {
+          "label": "DI darbuotojai",
+          "summary": "Stebėkite, kaip jie ieško, atsako ir praneša."
+        },
+        "teamwork": {
+          "label": "Komandinis darbas",
+          "summary": "Agentų komanda, dirbanti kaip tikra komanda."
+        },
+        "people": {
+          "label": "Jūsų žmonės",
+          "summary": "Daugiau laiko klientams, susikaupimui ir kūrybiniam darbui."
+        },
+        "control": {
+          "label": "Valdymas",
+          "summary": "Didesnė komanda. Visiška kontrolė."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Sprendimai",
+      "areas": {
+        "sales": {
+          "label": "Pardavimai",
+          "summary": "Mes randame užsakymus. Jūsų pardavėjai sudaro sandorį."
+        },
+        "development": {
+          "label": "Programavimas",
+          "summary": "Užduotys parašomos ir įgyvendinamos jūsų kompiuteriuose."
+        },
+        "marketing": {
+          "label": "Rinkodara",
+          "summary": "Agentai su naršyklėmis dirba jūsų paskyrose."
+        },
+        "communication": {
+          "label": "Bendravimas",
+          "summary": "Komandos pokalbis, kuriame dirba ir agentai."
+        },
+        "support": {
+          "label": "Pagalba",
+          "summary": "Atsakymai iš jūsų dokumentų, visuose kanaluose."
+        }
+      },
+      "items": {
+        "newBusiness": {
+          "label": "Nauji užsakymai",
+          "summary": "Stebime kiekvieną konkursą ir pirkėją jūsų rinkoje; jūsų pardavėjai gauna suderintus susitikimus."
+        },
+        "sales": {
+          "label": "Pardavimų skyrius"
+        },
+        "crm": {
+          "label": "CRM ir klientų kanalai"
+        },
+        "development": {
+          "label": "Programinės įrangos kūrimas"
+        },
+        "projectManagement": {
+          "label": "Projektų valdymas"
+        },
+        "localAi": {
+          "label": "Nuosavi DI modeliai"
+        },
+        "marketing": {
+          "label": "Socialiniai tinklai ir kampanijos"
+        },
+        "browsers": {
+          "label": "Agentai su naršyklėmis"
+        },
+        "communication": {
+          "label": "Komandos pokalbis"
+        },
+        "agents": {
+          "label": "DI agentai"
+        },
+        "support": {
+          "label": "Klientų pagalba"
+        },
+        "sharedDocuments": {
+          "label": "Bendri dokumentai"
+        },
+        "teamFinance": {
+          "label": "Komandos finansai"
+        },
+        "employees": {
+          "label": "Skaitmeniniai darbuotojai"
+        },
+        "industries": {
+          "label": "Sektoriai",
+          "summary": "Pabėgimo kambariai, restoranai, architektai, statybininkai, alaus daryklos ir kt."
+        }
+      }
+    },
+    "pricing": "Kainos",
+    "docs": "Dokumentacija",
+    "why": "Kodėl Nessie",
+    "download": "Atsisiuntimai"
+  },
+  "header": {
+    "search": "Ieškoti",
+    "menu": "Meniu",
+    "signIn": "Prisijungti",
+    "account": "Jūsų paskyra"
+  },
+  "language": {
+    "button": "Kalba: {{language}}",
+    "search": "Ieškoti kalbų",
+    "list": "Kalbos",
+    "noMatch": "Pagal šią paiešką kalbų nerasta."
+  },
+  "cookie": {
+    "label": "Slapukų sutikimas",
+    "text": "Šioje svetainėje naudojame būtinus slapukus. Jūsų leidimu naudojame ir analitikos slapukus, kad sužinotume, kurie puslapiai padeda žmonėms.",
+    "policy": "Slapukų politika",
+    "essential": "<strong>Būtinieji</strong> Reikalingi prisijungimui ir saugumui. Visada įjungti.",
+    "analytics": "<strong>Analitika</strong> Padeda suprasti, kurie puslapiai naudingi.",
+    "save": "Išsaugoti pasirinkimus",
+    "preferences": "Nuostatos",
+    "reject": "Atmesti nebūtinus",
+    "accept": "Sutikti su visais"
+  },
+  "footer": {
+    "product": {
+      "title": "Produktas",
+      "employees": "DI darbuotojai",
+      "teamwork": "Komandinis darbas",
+      "people": "Jūsų žmonės",
+      "control": "Valdymas",
+      "pricing": "Kainos",
+      "download": "Atsisiuntimai"
+    },
+    "solutions": {
+      "title": "Sprendimai",
+      "sales": "Pardavimų skyrius",
+      "crm": "CRM ir klientų kanalai",
+      "development": "Programinės įrangos kūrimas",
+      "projectManagement": "Projektų valdymas",
+      "localAi": "Nuosavi DI modeliai",
+      "marketing": "Socialiniai tinklai ir kampanijos",
+      "browsers": "Agentai su naršyklėmis",
+      "communication": "Komandos pokalbis",
+      "agents": "DI agentai",
+      "support": "Klientų pagalba",
+      "sharedDocuments": "Bendri dokumentai",
+      "teamFinance": "Komandos finansai",
+      "employees": "Skaitmeniniai darbuotojai",
+      "industries": "Sektoriai"
+    },
+    "documentation": {
+      "title": "Dokumentacija"
+    },
+    "why": {
+      "title": "Kodėl Nessie",
+      "eu": "Sukurta ES, duomenų saugojimas ES",
+      "contact": "Kontaktai"
+    },
+    "privacy": "Privatumas",
+    "terms": "Sąlygos",
+    "cookiePreferences": "Slapukų nuostatos",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "pages": {
+    "siteAgents": {
+      "navLabel": "Svetainės agento diegimas",
+      "title": "Svetainės agentų įrankių rinkinys",
+      "summary": "Kaip įdiegiamas skaitmeninis darbuotojas: leidžiamas svetainės adresas, skriptas, ką jam leidžiama daryti ir kas moka už jo DI naudojimą."
+    },
+    "eu": {
+      "navLabel": "Sukurta ES, duomenų saugojimas ES",
+      "title": "Sukurta ES ir kur saugomi jūsų duomenys",
+      "summary": "Kur kuriama Nessie, kur saugomi jūsų duomenys ir ką kontroliuoja įmonės diegimas."
+    },
+    "contact": {
+      "navLabel": "Kontaktai",
+      "title": "Susisiekite su mumis",
+      "summary": "Klauskite apie Nessie bet ko — nuo pirmo susipažinimo iki sistemos paleidimo visai jūsų įmonei."
+    },
+    "terms": {
+      "navLabel": "Sąlygos",
+      "title": "Naudojimo sąlygos",
+      "summary": "Sąlygos, su kuriomis sutinkate naudodamiesi Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Privatumas",
+      "title": "Privatumo politika",
+      "summary": "Kokius asmens duomenis tvarko Nessie, kodėl ir ką galite mūsų paprašyti daryti su jais."
+    }
+  },
+  "legal": {
+    "translationNotice": "Šis puslapis yra vertimas, pateiktas, kad galėtumėte jį skaityti savo kalba. Jei jis skiriasi nuo anglų kalbos versijos, galioja anglų kalbos versija."
+  },
+  "notFound": {
+    "title": "Šio puslapio čia nėra.",
+    "lede": "Adresas galėjo pasikeisti arba niekada neegzistavo. Štai puslapiai, kurie yra.",
+    "home": "Pagrindinis puslapis"
+  }
+}

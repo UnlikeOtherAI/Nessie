@@ -1,6 +1,6 @@
 import type { FastifyBaseLogger } from 'fastify'
 import type { RouteDeps } from '../src/routes/types.js'
-import { notifyExecutorStatus } from '../src/sections/executors/routes/executor-status-events.js'
+import { notifyExecutorStatus } from '../src/routes/executor-status-events.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseOrganizationId } from '@nessie/schemas'
@@ -47,6 +47,24 @@ test('a hub missing the executor entitlement predicate never sends presence', as
   delivery.wsConnections.add({ organizationId, userId: 'owner', scopes,
     close: () => undefined, send: () => assert.fail('missing predicate must fail closed') })
   await delivery.deliverNotification({ kind: 'ws', scopes, message })
+})
+
+test('both live lanes judge the selected team even for the same owner in two teams', async () => {
+  const delivery = createWsNotificationDelivery({ entitlements: {
+    canAccessExecutorEvent: async ({ teamId }) => teamId === 'selected-team',
+    canAccessOrganizationEvent: async () => true,
+  } })
+  const sent: string[] = []
+  for (const teamId of ['selected-team', 'sibling-team', undefined]) {
+    delivery.wsConnections.add({ organizationId, userId: 'owner', teamId, scopes,
+      close: () => undefined, send: () => { sent.push(`ws:${teamId}`) } })
+    delivery.userSseConnections.add({ kind: 'user', organizationId, userId: 'owner', teamId, scopes,
+      channelIds: new Set(), hydrating: false, lastEventId: 0n, pending: [],
+      response: { once: () => undefined, write: () => { sent.push(`sse:${teamId}`); return true } },
+    })
+  }
+  await delivery.deliverNotification({ kind: 'ws', scopes, message })
+  assert.deepEqual(sent.sort(), ['sse:selected-team', 'ws:selected-team'])
 })
 
 test('malformed status data is discarded before entitlement lookup or delivery', async () => {

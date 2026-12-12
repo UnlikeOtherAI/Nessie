@@ -1,0 +1,258 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "As respostas de um agente são escritas por um modelo. Normalmente, é um modelo que a sua organização oferece através do Nessie, pago com créditos da equipa. O Nessie Computer permite que um agente use IA a partir de um computador seu: um plano de IA que já paga, ou um modelo a correr no seu próprio hardware.",
+      "O agente continua no Nessie de qualquer forma: as suas instruções, ferramentas, permissões e conversas não se movem. Só a escrita de cada resposta acontece noutro lado."
+    ]
+  },
+  "kinds": {
+    "title": "Onde o modelo é executado",
+    "text": [
+      "Escolha uma conexão com base no local onde você quer que o modelo processe suas solicitações."
+    ],
+    "terms": [
+      {
+        "term": "O seu próprio plano de IA: Codex ou Claude Code",
+        "meaning": "Instale e inicie sessão no Codex ou no Claude Code no seu computador. O Nessie Computer encaminha as solicitações para esse programa, que as envia à OpenAI ou à Anthropic para processamento conforme o seu plano."
+      },
+      {
+        "term": "Um modelo que aloja: Ollama ou outro servidor de modelos",
+        "meaning": "Execute o Ollama ou um servidor de modelos compatível com OpenAI, como llama.cpp, LM Studio, vLLM ou Strata, no seu hardware. O Nessie Computer envia as solicitações diretamente para esse servidor, na mesma máquina ou na sua rede local."
+      }
+    ],
+    "after": [
+      "Em ambos os casos, o Nessie continua a construir o pedido, por isso o contexto do agente — a conversa e o que leu para o trabalho — viaja até esse computador e, com um plano, até à OpenAI ou à Anthropic."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "<strong>Admin</strong> › <strong>Modelos de IA</strong> › <strong>IA nos computadores próprios das pessoas</strong>: se as pessoas podem usar IA nos seus próprios computadores. Apenas proprietários e administradores da organização.",
+      "No Mac e no Windows, abra o Nessie Computer, escolha a equipe no topo e abra a aba <strong>IA</strong>. Encontre Claude Code e Codex em <strong>Neste computador</strong> e os servidores em <strong>Servidores de modelos</strong>.",
+      "O separador <strong>Definições</strong> do agente › <strong>Modelo</strong>, em <strong>Os seus computadores</strong>: onde o escolhe.",
+      "<strong>As suas definições</strong> › <strong>Contas ligadas</strong> › <strong>Fornecedor de inferência de IA</strong>: os modelos locais de cada computador, com <strong>Pausar modelos locais</strong> e <strong>Desligar modelos locais</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Nessie Computer instalado no computador e acrescentado à equipa em que trabalha. Veja <setup>Configurar o Nessie Computer</setup>.",
+      "Para um plano: Codex ou Claude Code instalado e com sessão iniciada nesse computador.",
+      "Para um modelo no seu hardware, inicie o Ollama ou o servidor de modelos e carregue o modelo desejado antes de adicionar o endereço.",
+      "Um agente que lhe pertença. Só o proprietário do computador pode escolher a IA dele para os seus próprios agentes."
+    ]
+  },
+  "allow": {
+    "title": "Permitir IA nos computadores próprios das pessoas",
+    "text": [
+      "Um proprietário ou administrador da organização faz isto uma vez. Permite a configuração e nada mais: não escolhe o computador nem o modelo de ninguém."
+    ],
+    "steps": [
+      "Abra <strong>Admin</strong> › <strong>Modelos de IA</strong>.",
+      "Em <strong>IA nos computadores próprios das pessoas</strong>, ative <strong>Permitir que as pessoas usem IA nos seus próprios computadores</strong>. Passa a indicar <strong>Ativo para todos</strong>.",
+      "Para impedir que cada equipa a altere por conta própria, ative também <strong>Bloquear IA nos computadores próprios das pessoas para todas as equipas</strong>."
+    ],
+    "after": [
+      "A linha abaixo, com o nome da equipa em que está a trabalhar, define-o apenas para essa equipa. Para o definir para outra equipa, mude primeiro para essa equipa. Uma equipa não pode ativar o que a organização desativou, e quando a organização bloqueia a definição, a linha da equipa não é apresentada.",
+      "Se o Nessie não conseguir verificar a definição, o interruptor fica oculto. Tente novamente na mesma linha."
+    ]
+  },
+  "plan": {
+    "title": "Usar o Codex ou o Claude Code",
+    "steps": [
+      "No computador, inicie sessão no Codex ou no Claude Code uma vez: execute <code>codex</code> ou <code>claude</code> num terminal.",
+      "Abra o Nessie Computer, escolha a equipa e abra <strong>IA</strong>. Em <strong>Neste computador</strong>, o programa mostra a conta com que tem sessão iniciada, e o interruptor está ativo.",
+      "No Nessie, abra as <strong>Definições</strong> do agente › <strong>Modelo</strong>. Em <strong>Os seus computadores</strong>, escolha <strong>Codex em</strong> ou <strong>Claude Code em</strong> e o nome do computador.",
+      "Leia a nota por baixo do campo — os seus pedidos e respostas vão para a OpenAI ou para a Anthropic ao abrigo do seu plano — e guarde."
+    ],
+    "after": [
+      "Mais detalhe, incluindo o que fazer quando a sessão terminou: <agents>Executar no Codex ou no Claude Code</agents>."
+    ],
+    "figure": {
+      "alt": "O separador IA do Nessie Computer para uma equipa: Claude Code com sessão iniciada e o interruptor ativo, Codex não instalado, sem planos do ChatGPT, e um servidor de modelos, Studio GPU, online com o modelo que indica.",
+      "caption": "O separador IA mostra o que este computador oferece à equipa selecionada: Claude Code e Codex com os seus próprios inícios de sessão, e os servidores de modelos que acrescentou."
+    }
+  },
+  "server": {
+    "title": "Adicionar um servidor de modelos",
+    "text": [
+      "O Ollama na sua porta habitual, no próprio computador, é encontrado sozinho. Qualquer outro servidor — ou o Ollama noutro sítio — acrescenta-o uma vez, pelo seu endereço."
+    ],
+    "steps": [
+      "No computador, abra o Nessie Computer, escolha a equipa e abra <strong>IA</strong>.",
+      "Em <strong>Servidores de modelos</strong>, carregue em <strong>Adicionar um servidor de modelos</strong>.",
+      "<strong>Nome</strong>: um nome que reconheça, como «Studio GPU». É o nome na lista de modelos do agente.",
+      "<strong>Endereço do servidor</strong>: o endereço da sua API, normalmente a terminar em <code>/v1</code>. Um servidor neste computador na porta 8080 é <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Onde corre</strong>: <strong>Neste computador</strong>, ou <strong>Na minha rede local</strong> para outra máquina.",
+      "<strong>Chave de API (opcional)</strong>: apenas se o seu servidor a pedir.",
+      "Carregue em <strong>Guardar servidor</strong>. Quando o servidor responder, mostra <strong>Online</strong> com os modelos que indica."
+    ],
+    "after": [
+      "<strong>Verificar ligações</strong> pergunta de novo a cada servidor. <strong>Gerir</strong>, num servidor, altera o seu nome, endereço ou chave, ou remove-o.",
+      "O Nessie usa os modelos que o servidor diz ter, com o tamanho de contexto e o suporte de imagem que indica. O endereço deve ser um servidor de modelos real no seu hardware, e não um reencaminhamento para um serviço na cloud; o Nessie não consegue distinguir a diferença.",
+      "Se <strong>Verificar conexões</strong> ainda mostrar <strong>Offline</strong>, abra o servidor de modelos e confirme se o endereço e a porta correspondem. Para um servidor em outro computador, confira o endereço na máquina que executa o Nessie Computer."
+    ],
+    "figure": {
+      "alt": "O separador IA do Nessie Computer, com o formulário Servidor de modelos aberto: Nome, Endereço do servidor, Onde corre definido como Neste computador, e uma chave de API opcional.",
+      "caption": "Adicione um servidor de modelos uma vez por equipa nesse computador. A lista de modelos do agente mostra depois cada modelo que ele indica."
+    }
+  },
+  "network": {
+    "title": "Um servidor noutra máquina",
+    "text": [
+      "Escolha <strong>Na minha rede local</strong> quando o modelo corre noutra máquina, por exemplo uma caixa com GPU no escritório. Só o computador com o Nessie Computer precisa disso; a máquina do servidor não precisa de nada do Nessie, mas tem de escutar num endereço que esse computador consiga alcançar, e não apenas no seu próprio loopback."
+    ],
+    "items": [
+      "Aceites: loopback, endereços privados (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) e endereços IPv6 privados (<code>fc00::/7</code>), ou um nome que resolva apenas para esses.",
+      "Recusados: endereços públicos, endereços de ligação local, e intervalos de VPN fora destes, como os <code>100.x.x.x</code> do Tailscale. Um nome que resolva para uma mistura de endereços privados e públicos também é recusado.",
+      "O computador com o Nessie Computer tem de estar ligado e online para que o agente consiga usar o servidor."
+    ]
+  },
+  "choose": {
+    "title": "Escolhê-lo para um agente",
+    "steps": [
+      "Abra o separador <strong>Definições</strong> do agente e vá a <strong>Modelo</strong>.",
+      "Abra o campo do modelo. Em <strong>Os seus computadores</strong>, escolha o modelo; um modelo de um servidor que acrescentou tem o nome do servidor, como «Studio GPU · qwen3:8b». Escrever no campo pesquisa por qualquer dos dois nomes.",
+      "Guarde. A página do agente indica então onde corre."
+    ],
+    "after": [
+      "Não há aprovação no computador: escolher e guardar é a aprovação, e só o proprietário do computador o pode fazer."
+    ]
+  },
+  "check": {
+    "title": "Verifique que funciona",
+    "steps": [
+      "Faça ao agente uma pergunta curta na sua conversa.",
+      "Verifique se responde, e se o cabeçalho da conversa ou a sua página indica o computador onde corre.",
+      "Se não responder, leia a mensagem por baixo do seu campo de modelo, o <strong>IA que corre neste computador</strong> do computador em <strong>Admin</strong> › <strong>Computadores</strong>, e o <strong>Fornecedor de inferência de IA</strong> nas suas definições. As palavras são explicadas abaixo."
+    ],
+    "after": [
+      "Um computador que mostra <strong>Online</strong> não é o mesmo que os seus modelos estarem disponíveis: a ligação e os servidores de modelos reportam separadamente. Enquanto o Nessie Computer estiver a correr, continua a tentar voltar a ligar-se por si; por isso, abra-o em vez de desligar o computador ou de o acrescentar de novo."
+    ]
+  },
+  "share": {
+    "title": "Deixe a sua equipa usá-lo",
+    "text": [
+      "Um agente da equipa a correr no seu computador responde aos seus colegas apenas enquanto partilhar esse computador com toda a equipa: <strong>Todos na</strong> sua equipa, no menu <strong>Acesso</strong> na lista de Computadores ou no separador <strong>Pessoas</strong>. Os seus colegas passam então a ver «Corre em» o computador, partilhado com a sua equipa. Desative a partilha e a próxima mensagem deles fica à sua espera.",
+      "Todos partilham a capacidade do computador. Um servidor de modelos responde a um pedido de cada vez, salvo se o proprietário a aumentar. Um Claude Code ou Codex num computador responde a quatro em simultâneo, e um plano do ChatGPT a dois. Os pedidos além disso aguardam a sua vez; ninguém passa à frente."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Online",
+        "meaning": "O servidor de modelos respondeu e indicou os seus modelos."
+      },
+      {
+        "term": "Offline",
+        "meaning": "O Nessie Computer ou o servidor de modelos não está a responder. Uma falha breve de ligação recupera automaticamente quando o computador e o servidor de modelos voltarem a estar acessíveis; não precisa de voltar a ligar nem de escolher o modelo outra vez. Se continuar sem ligação, abra o Nessie Computer nesse computador e verifique se o servidor está a correr."
+      },
+      {
+        "term": "Nenhum modelo indicado",
+        "meaning": "O servidor respondeu mas não listou modelos. Carregue um modelo nele e depois carregue em <strong>Verificar ligações</strong>."
+      },
+      {
+        "term": "Modelo local ocupado — as novas mensagens aguardam a sua vez",
+        "meaning": "O pedido de outra pessoa está a correr nesse computador. O seu corre a seguir."
+      },
+      {
+        "term": "Modelo local não partilhado com a sua equipa",
+        "meaning": "O agente corre no computador de um colega que não o partilhou com a equipa. Só essa pessoa o pode partilhar."
+      },
+      {
+        "term": "Escolha de novo",
+        "meaning": "O modelo mudou ou saiu do servidor. Escolha-o de novo no campo de modelo do agente e guarde."
+      },
+      {
+        "term": "Sessão terminada, Desativado em, Não instalado",
+        "meaning": "Para o Codex e o Claude Code: inicie sessão de novo, volte a ativar o programa no separador <strong>IA</strong> do Nessie Computer, ou instale o programa. Veja <agents>Executar no Codex ou no Claude Code</agents>."
+      },
+      {
+        "term": "Em pausa",
+        "meaning": "Alguém carregou em <strong>Pausar modelos locais</strong>, ou o proprietário do computador o pôs em pausa. Retome-o aí."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Um agente no seu computador nunca recorre a um modelo na cloud. Se o computador estiver desligado, o agente diz-lhe porquê e espera.",
+      "O Codex e o Claude Code não são modelos locais. Correm na cloud da OpenAI e da Anthropic, ao abrigo do seu plano.",
+      "Um computador acrescentado a duas organizações mantém servidores de modelos e permissões separados para cada uma.",
+      "Podem ser guardados até 32 servidores de modelos por equipa num computador.",
+      "Alterar o endereço de um servidor ou removê-lo implica escolher de novo o modelo do agente; nunca passa sozinho para outro servidor."
+    ]
+  },
+  "chatgpt": {
+    "title": "Ligar um plano do ChatGPT",
+    "text": [
+      "Se o Nessie Computer instalado oferecer <strong>Adicionar um plano do ChatGPT</strong>, você poderá conectar uma conta do ChatGPT que pertence a você para seus próprios agentes. O login e as solicitações à OpenAI permanecem no seu computador. O Nessie hospedado agenda o trabalho e recebe as respostas."
+    ],
+    "steps": [
+      "Abra o Nessie Computer, escolha a equipa e abra o separador <strong>IA</strong>.",
+      "Escolha <strong>Adicionar um plano do ChatGPT</strong>. Dê à ligação um nome que reconheça, como «ChatGPT OR Main» ou «Conta de trabalho».",
+      "Escolha <strong>Iniciar sessão com o ChatGPT</strong> e siga qualquer confirmação exibida pela sua versão instalada.",
+      "O navegador abre o início de sessão da OpenAI. Escolha a conta com o plano que quer usar e conclua o início de sessão.",
+      "Volte ao Nessie Computer. Quando o plano mostrar <strong>Com sessão iniciada</strong>, abra, no Nessie, <strong>As suas definições</strong> › <strong>Contas ligadas</strong> › <strong>Planos de IA</strong>.",
+      "Encontre a sua ligação ao ChatGPT com o nome que lhe deu e escolha o <strong>Modelo</strong>. A lista vem da conta com sessão iniciada no seu computador; por exemplo, Sol, Terra ou Luna só aparecem se essa conta os oferecer."
+    ],
+    "after": [
+      "Se o navegador não abrir, leia a mensagem a vermelho no diálogo. <strong>Verificar novamente</strong> mantém o nome que escreveu e repete a verificação. Uma atualização do computador, a ligação ao servidor e um problema na conta têm mensagens diferentes.",
+      "A ligação funciona também com o Nessie alojado: o Nessie alojado não inicia sessão na OpenAI nem recebe as suas credenciais do ChatGPT. O seu computador tem de continuar ligado e disponível.",
+      "Cada ligação tem o seu próprio início de sessão. Terminar a sessão remove as credenciais dessa ligação deste computador. O trabalho em segundo plano continua desligado até o permitir explicitamente.",
+      "A escolha do modelo aplica-se aos seus agentes privados que já usam esta ligação, incluindo as suas próprias escolhas para o Assistente Pessoal e o Designer. Se uma tarefa estiver a usar a ligação, espere que termine e escolha de novo. Uma ligação sem escolha de modelo mantém as escolhas existentes de cada agente.",
+      "Pode chegar ao mesmo controlo de modelo em <strong>Admin</strong> › <strong>Computadores</strong>: abra o computador e os respetivos planos do ChatGPT. As credenciais da sua conta e os pedidos à OpenAI continuam no Nessie Computer quando altera o modelo no Nessie."
+    ]
+  },
+  "dictation": {
+    "title": "Ditado local em inglês",
+    "text": [
+      "No aplicativo nativo do Nessie, abra <strong>Administração</strong> › <strong>Modelos de IA</strong> › <strong>Voz e áudio</strong>. Se <strong>Ditado local em inglês</strong> estiver disponível no seu dispositivo, baixe o modelo e permita o acesso ao microfone quando gravar pela primeira vez. Use o microfone em uma conversa para ditar e revise o texto antes de enviar.",
+      "Em versões para Mac e Windows com <strong>Nessie Dictation</strong> no menu do avatar, escolha-o para abrir a janela de ditado. No Mac, você também pode procurar em <strong>Nessie</strong> › <strong>Ferramentas</strong> por <strong>Ditado</strong>. Use um aplicativo nativo para configurar o ditado local pelo navegador.",
+      "O reconhecimento é executado no seu dispositivo. Um download continua enquanto o aplicativo está aberto e é retomado quando você o reabre. O aplicativo verifica os arquivos antes de disponibilizar o modelo."
+    ]
+  },
+  "article": {
+    "caption": "Uma gravação em inglês se torna um rascunho editável.",
+    "limits": "Confira o tamanho do download e os requisitos do dispositivo no aplicativo. O que você envia segue as regras de acesso habituais da conversa.",
+    "guide": "Configurar o ditado local",
+    "cta": "Transferir Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Dite em um campo de texto no telefone",
+    "text": [
+      "Se o aplicativo Nessie instalado oferecer <strong>Configuração do teclado</strong> em Ditado, baixe o modelo e permita primeiro o acesso ao microfone no Nessie. Abra <strong>Configuração do teclado</strong> para ativar o teclado.",
+      "No Android, ative o <strong>Nessie Dictation</strong> nas configurações de teclado do telefone e selecione-o em um campo de texto. Toque em <strong>Ditar</strong>, fale e toque em <strong>Parar e inserir</strong>. Se aparecer <strong>Permitir microfone</strong> ou <strong>Configurar ditado</strong>, abra para concluir a configuração no Nessie.",
+      "No iPhone, adicione o <strong>Nessie Dictation</strong> em <strong>Configurações</strong> › <strong>Geral</strong> › <strong>Teclado</strong> › <strong>Teclados</strong> e ative <strong>Permitir acesso total</strong> para o ditado. Selecione-o com a tecla de globo em um campo de texto comum. Escolha <strong>Ditado no Nessie</strong>, grave no Nessie, volte e toque na transcrição em até dois minutos para inseri-la."
+    ]
+  },
+  "dictationAppearance": "No Windows e no Mac, escolha um tema em As suas definições → Aspeto → Cores. A janela de ditado e a barra de gravação atualizam-se enquanto estão abertas. O ditado também usa o mesmo tema quando é aberto a partir do Nessie no iOS ou Android.",
+  "dictationLibrary": {
+    "title": "Notas, dicionário e modelos",
+    "items": [
+      "No Mac ou Windows, abra <strong>Notas</strong> › <strong>Nova nota</strong> para transcrever o que o microfone ouve. Escolha <strong>Parar e salvar</strong> e depois renomeie ou copie a nota. As notas permanecem neste computador.",
+      "Abra o <strong>Dicionário</strong> e escolha <strong>Adicionar palavra</strong>. Informe a grafia preferida e, se necessário, as grafias que o ditado costuma produzir. O ditado e as Notas usam essas substituições neste dispositivo.",
+      "Em <strong>Configurações</strong> › <strong>Modelos</strong>, escolha <strong>Seus idiomas</strong> e compare as notas dos modelos. Um traço significa que não há medição. Escolha <strong>Baixar</strong> para um modelo compatível e depois <strong>Usar</strong>. Os telefones usam o modelo em inglês."
+    ],
+    "text": [
+      "Abra a janela de ditado no Mac ou Windows. Use estas ferramentas quando aparecerem na barra lateral ou em <strong>Configurações</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Use o ditado em outros aplicativos de desktop",
+    "steps": [
+      "Na primeira utilização, escolha <strong>Ativar em qualquer aplicativo</strong> para o atalho global ou <strong>Apenas no Nessie</strong>. Altere depois em <strong>Configurações</strong> › <strong>Geral</strong> › <strong>Usar ditado em qualquer aplicativo</strong> na janela de ditado.",
+      "No Mac, escolha <strong>Abrir configurações de Acessibilidade</strong> e permita que o Nessie digite em outros aplicativos. Se a gravação falhar, confira o acesso ao microfone nas configurações do sistema.",
+      "Coloque o cursor no aplicativo em que quer digitar e use o atalho mostrado nas configurações de Ditado. Para definir um atalho que use apenas modificadores, escolha <strong>Alterar</strong>, pressione Alt+Shift no Windows ou Option+Shift no Mac e solte as duas teclas."
+    ],
+    "after": [
+      "Use <strong>Histórico</strong> para encontrar e copiar uma transcrição. Para alterar por quanto tempo ela é mantida, abra <strong>Configurações</strong>. Em versões compatíveis da Apple, a tela do histórico mostra se o texto está sendo sincronizado pelo iCloud. As exclusões também são sincronizadas. O áudio permanece no dispositivo.",
+      "No Mac e no Windows, aplicativos locais compatíveis podem usar o serviço de ditado. Em <strong>Voz e áudio</strong> › <strong>Outros aplicativos</strong>, desative o acesso ou crie uma nova chave."
+    ],
+    "text": [
+      "Quando você vir <strong>Ativar em qualquer aplicativo</strong> no Mac ou Windows, poderá configurar o ditado no aplicativo que estiver sob o cursor."
+    ]
+  }
+}

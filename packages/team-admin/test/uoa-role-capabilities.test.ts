@@ -6,6 +6,7 @@ import type { PinnedFetch } from '@nessie/runtime'
 
 import {
   readUoaOrganizationRoleContext,
+  readUoaSystemAdminCapability,
   uoaRoleHoldsCapability,
 } from '../src/uoa-role-capabilities.js'
 import { UoaRosterIdentityError, UoaRosterRejectedError } from '../src/uoa-org-roster.js'
@@ -70,8 +71,41 @@ test('the live UOA context must name the exact requested organisation', async ()
     }
 
     const context = await readUoaOrganizationRoleContext('org_acme', identity, deps)
-    assert.deepEqual(context, { organizationId: 'org_acme', role: 'administrator', teamRoles: {} })
+    assert.deepEqual(context, { organizationId: 'org_acme', role: 'administrator', teamRoles: {}, teamNames: {} })
     assert.equal(calls[0]?.pathname, '/org/me')
+  })
+})
+
+test('team names come from this organisation’s directory rows only', async () => {
+  await withUoaEnv(async () => {
+    const context = await readUoaOrganizationRoleContext('org_acme', identity, {
+      fetchImpl: (async () => json({ org: { org_id: 'org_acme', org_role: 'member', teams: ['team_one'],
+        team_directory: [
+          { teamId: 'team_one', orgId: 'org_acme', name: 'Design' },
+          { teamId: 'team_far', orgId: 'org_other', name: 'Elsewhere' },
+          { teamId: 'team_two', orgId: 'org_acme', name: '  ' },
+          'not a row',
+        ] } })) as PinnedFetch,
+      resolveHost: async () => ['93.184.216.34'],
+    })
+    assert.deepEqual(context.teamNames, { team_one: 'Design' })
+    // The directory names; it never adds a team the live list does not hold.
+    assert.deepEqual(context.teamIds, ['team_one'])
+  })
+})
+
+test('only the live explicit team list supplies membership, including an empty list', async () => {
+  await withUoaEnv(async () => {
+    for (const teams of [['team_one'], [], undefined, ['team_one', 7]]) {
+      const context = await readUoaOrganizationRoleContext('org_acme', identity, {
+        fetchImpl: (async () => json({ org: { org_id: 'org_acme', org_role: 'owner',
+          teams, team_roles: { team_other: 'admin' } } })) as PinnedFetch,
+        resolveHost: async () => ['93.184.216.34'],
+      })
+      assert.deepEqual(context.teamIds,
+        teams?.every((team) => typeof team === 'string') ? teams : undefined)
+      assert.deepEqual(context.teamRoles, { team_other: 'admin' })
+    }
   })
 })
 
@@ -98,6 +132,25 @@ test('without a current session for the organisation the read never reaches UOA'
         readUoaOrganizationRoleContext('org_acme', session, deps),
         UoaRosterIdentityError,
       )
+    }
+  })
+})
+
+test('system diagnostic authority comes only from a live matching UOA platform verdict', async () => {
+  await withUoaEnv(async () => {
+    for (const [role, systemAdmin, organization, expected] of [
+      ['owner', undefined, 'org_acme', false],
+      ['administrator', false, 'org_acme', false],
+      ['member', true, 'org_acme', true],
+      ['owner', 'true', 'org_acme', false],
+      ['owner', true, 'org_other', false],
+    ] as const) {
+      const value = await readUoaSystemAdminCapability('org_acme', identity, {
+        fetchImpl: (async () => json({ ok: true, system_admin: systemAdmin,
+          org: { org_id: organization, org_role: role } })) as PinnedFetch,
+        resolveHost: async () => ['93.184.216.34'],
+      })
+      assert.equal(value, expected)
     }
   })
 })

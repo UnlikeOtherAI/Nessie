@@ -1,11 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { usePagedList } from '../pagination/usePagedList'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type { LocalUsageBy, LocalUsagePeriod, LocalUsageResponse } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { usageKeys } from './keys'
 import type {
-  BudgetInput,
-  BudgetScopeType,
-  BudgetStatus,
   PricingInput,
   PricingProfile,
   PricingSyncResult,
@@ -13,7 +12,7 @@ import type {
 } from './types'
 
 // Every read is the owner's (the routes refuse anyone else), so each takes an
-// `enabled` flag: a page stands behind `OwnerGate` and must not fire requests
+// `enabled` flag: a page stands behind `OrganizationAdminGate` and must not fire requests
 // the gate is about to refuse on screen.
 
 /** Usage and limits: what each team, agent or person used this period. */
@@ -29,53 +28,18 @@ export const useLocalUsage = (by: LocalUsageBy, period: LocalUsagePeriod, enable
   })
 }
 
-export const useBudgets = (enabled: boolean) => {
-  const apiClient = useApiClient()
-  return useQuery<BudgetStatus[]>({
-    enabled,
-    queryKey: usageKeys.budgets,
-    queryFn: () => apiClient.get('/api/v1/billing-platform/ledger/budgets'),
-  })
-}
-
-// A price or a budget changes every estimate and every budget's standing, so a
-// write refreshes the whole usage family rather than guessing which reads.
+// A price changes every estimate, so a write refreshes the whole usage family
+// rather than guessing which reads.
 const useInvalidateUsage = () => {
   const queryClient = useQueryClient()
   return () => queryClient.invalidateQueries({ queryKey: usageKeys.all })
 }
 
-export const useSaveBudget = () => {
-  const apiClient = useApiClient()
-  const invalidate = useInvalidateUsage()
-  return useMutation({
-    mutationFn: (input: BudgetInput) =>
-      apiClient.put<BudgetStatus>('/api/v1/billing-platform/ledger/budget', input),
-    onSuccess: () => invalidate(),
-  })
-}
-
-export const useDeleteBudget = () => {
-  const apiClient = useApiClient()
-  const invalidate = useInvalidateUsage()
-  return useMutation({
-    mutationFn: (target: { scopeType: BudgetScopeType; scopeId: string }) =>
-      apiClient.delete(
-        `/api/v1/billing-platform/ledger/budget?scopeType=${target.scopeType}&scopeId=${target.scopeId}`,
-      ),
-    onSuccess: () => invalidate(),
-  })
-}
-
 /** Every active price: the owner's own, and the model service's published ones. */
-export const usePricingProfiles = (enabled: boolean) => {
-  const apiClient = useApiClient()
-  return useQuery<PricingProfile[]>({
-    enabled,
-    queryKey: usageKeys.pricing,
-    queryFn: () => apiClient.get('/api/v1/billing-platform/ledger/tokens/pricing'),
-  })
-}
+export const usePricingProfiles = (enabled: boolean) => usePagedList<PricingProfile>({
+    preferenceKey: 'pricing-profiles',
+  enabled, path: '/api/v1/billing-platform/ledger/tokens/pricing', queryKey: usageKeys.pricing,
+})
 
 export const useSavePricingProfile = () => {
   const apiClient = useApiClient()
@@ -95,8 +59,7 @@ export const useDeletePricingProfile = () => {
   const apiClient = useApiClient()
   const invalidate = useInvalidateUsage()
   return useMutation({
-    mutationFn: (profileId: string) =>
-      apiClient.delete(`/api/v1/billing-platform/ledger/tokens/pricing/${profileId}`),
+    mutationFn: (profileId: string) => apiClient.delete(`/api/v1/billing-platform/ledger/tokens/pricing/${profileId}`),
     onSuccess: () => invalidate(),
   })
 }
@@ -106,8 +69,7 @@ export const useSyncModelServicePricing = () => {
   const apiClient = useApiClient()
   const invalidate = useInvalidateUsage()
   return useMutation({
-    mutationFn: () =>
-      apiClient.post<PricingSyncResult>('/api/v1/billing-platform/ledger/tokens/pricing/sync', {}),
+    mutationFn: () => apiClient.post<PricingSyncResult>('/api/v1/billing-platform/ledger/tokens/pricing/sync', {}),
     onSuccess: () => invalidate(),
   })
 }
@@ -117,8 +79,7 @@ export const useRepricePastUsage = () => {
   const apiClient = useApiClient()
   const invalidate = useInvalidateUsage()
   return useMutation({
-    mutationFn: () =>
-      apiClient.post<RepriceResult>('/api/v1/billing-platform/ledger/tokens/recompute-costs', {}),
+    mutationFn: () => apiClient.post<RepriceResult>('/api/v1/billing-platform/ledger/tokens/recompute-costs', {}),
     onSuccess: () => invalidate(),
   })
 }

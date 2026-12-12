@@ -3,8 +3,8 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { registerTaskRoutes } from '../src/sections/tasks/routes/tasks.js'
-import { registerTaskTypeRoutes } from '../src/sections/tasks/routes/task-types.js'
+import { registerTaskRoutes } from '../src/routes/tasks.js'
+import { registerTaskTypeRoutes } from '../src/routes/task-types.js'
 import { createRouteHarness, type RouteHarness } from './task-activity-route-harness.js'
 
 /**

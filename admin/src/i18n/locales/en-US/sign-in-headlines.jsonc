@@ -1,0 +1,55 @@
+// Approved sign-in copy: 50 stable slots, one local message per slot.
+// Edit this source, then run node admin/scripts/sync-sign-in-headlines.mjs --write.
+// Preserve the adaptation comments; local jokes deliberately differ from English.
+[
+  "That meeting could have been a message.", // 01
+  "Let’s make something besides calendar invites.", // 02
+  "A little less “just circling back”.", // 03
+  "Your next idea doesn’t need a steering committee.", // 04
+  "Let’s keep “quick question” quick.", // 05
+  "Today’s agenda: fewer agendas.", // 06
+  "Good things can happen between meetings.", // 07
+  "The to-do list is getting a little too comfortable.", // 08: Uses the revised English source; avoids a bad-news phrase that could be mistaken for a login error.
+  "Progress. No status meeting required.", // 09
+  "Make it happen. Then update the spreadsheet.", // 10
+  "A fresh start. Without a kickoff meeting.", // 11
+  "Your idea is ready. The meeting room is optional.", // 12
+  "Let’s move this out of “discuss later”.", // 13
+  "Something worth putting in the weekly update.", // 14
+  "Make Monday a little less Monday.", // 15
+  "Less “who’s on this?” More “it’s done”.", // 16
+  "There’s a good idea in version_final_FINAL.", // 17
+  "Let’s give that open tab a happy ending.", // 18
+  "One less thing to follow up on.", // 19
+  "The best part of a checklist is the checking.", // 20
+  "Save the big presentation for the big result.", // 21
+  "Fewer action items. More actual action.", // 22
+  "Let’s turn “we should” into “we did”.", // 23
+  "Something to show for that second coffee.", // 24
+  "A small win before the next calendar reminder.", // 25
+  "Let’s give “pending” a shorter career.", // 26
+  "Fewer handoffs. More “here you go”.", // 27: Uses the US workplace term handoffs instead of UK handovers. Keep this regional difference.
+  "An excellent day to retire a workaround.", // 28
+  "Your best work probably isn’t a progress report.", // 29
+  "A good idea. No 47-slide introduction.", // 30
+  "Less searching for the file. More doing the thing.", // 31
+  "Let’s finish something before renaming the project.", // 32
+  "The task is waiting. The jargon can wait longer.", // 33
+  "A little less process about the process.", // 34
+  "Let’s put something in the “done” column.", // 35
+  "The reply-all chain can manage without you for a bit.", // 36
+  "Here’s to an update that actually changes something.", // 37
+  "Your idea deserves more than a thumbs-up reaction.", // 38
+  "Let’s make “almost done” a temporary condition.", // 39
+  "Work that moves forward. Even without “touching base”.", // 40
+  "Somewhere, a spreadsheet is about to get simpler.", // 41
+  "Good work. Surprisingly little fanfare.", // 42
+  "Start before someone suggests a workshop.", // 43
+  "Let’s make a decision that survives the next meeting.", // 44
+  "A useful thing to do while the printer thinks.", // 45
+  "Your next small win is unlikely to need a slide deck.", // 46
+  "Time to rescue that idea from the parking lot.", // 47: Keeps parking lot as the US meeting metaphor for deferred ideas. Do not copy the UK wording into this slot automatically.
+  "Fewer pings. More possibilities.", // 48
+  "Let’s do the thing the document is about.", // 49
+  "Working 9 to 5 🪩" // 50: Dolly Parton: a familiar US working-day reference. Deliberately different from the UK lyric. https://www.youtube.com/watch?v=UbxUSsFXYo4
+]

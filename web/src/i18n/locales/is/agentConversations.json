@@ -1,0 +1,263 @@
+{
+  "unread": {
+    "title": "Merkja allt sem lesið",
+    "text": "Opnaðu Innhólf í Rásavalmyndinni, síðan Þræði eða línu með ólesnum skilaboðum, og veldu Merkja allt sem lesið efst. Þú getur líka hægrismellt á atriði í Rásavalmyndinni og valið sömu aðgerð."
+  },
+  "intro": "Þú vinnur með umboðsmanni eins og með samstarfsfélaga: þú spyrð í samtali eða rás, hann vinnur verkið og svarar þar. Á meðan hann vinnur geturðu fylgst með, bætt við einhverju sem hann þarf að vita eða stöðvað hann. Þegar hann þarf ákvörðun spyr hann þig á spjaldi.",
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "Í iPhone (forskoðuninni, iOS 17 eða nýrra) byrjarðu á flipanum <strong>Rásir</strong> og opnar samtalið. Samþykktar- og heimildaspjöld birtast í samtalinu og þú svarar þeim þar. Þú þarft ekki að opna samtalið í vafra.",
+      "Í iPhone eru hlutar samtals, til dæmis <strong>Skrár</strong>, sýnilegir í samtalinu sjálfu. Veldu einn til að opna hann. Til að fara til baka ýtirðu á bakkhnappinn eða strýkur inn frá vinstri brún skjásins.",
+      "Í iPhone notarðu verkfæri skilaboðareitsins fyrir verk eins og að hengja við skrár, setja markmið eða hefja ítarlega rannsókn. Hvaða verkfæri birtast fer eftir umboðsmanninum, teyminu þínu og heimildum þínum.",
+      "Í valmynd skilaboðanna geturðu afritað tengil sem opnar þau í réttu teymi og samtali eða merkt þau sem ólesin hjá þér.",
+      "Opnaðu <strong>Innhólf</strong> efst í <strong>Rásum</strong> til að sjá ólesið eftir verkefnum, <strong>Beinum</strong> og <strong>Sameiginlegum</strong>. Pikkaðu á skilaboð til að opna þau í samtalinu. Aðeins rásir sem þú tilheyrir teljast með. Í hvert sinn sem þú gengur í rás byrjar talningin á núlli.",
+      "Í <strong>Rásum</strong> sýnir hver samanbrotinn hluti heildarfjölda ólesinna atriða í hlutanum.",
+      "Á iPhone skaltu opna <strong>Rásir</strong> og ýta á fljótandi <strong>+</strong> hnappinn fyrir ofan flipana neðst. Veldu <strong>Skilaboð</strong>, <strong>Verkefni</strong>, <strong>Rás</strong> eða <strong>Fulltrúa</strong>. Valkosturinn <strong>Verkliður</strong> birtist ef þú ert með verkefni þar sem þú getur stofnað verkliði.",
+      "Í farsímaforritinu skaltu ýta á <strong>Meira</strong> á neðstu yfirlitsstikunni. Plúshnappurinn er falinn á meðan valmyndin er opin.",
+      "<strong>Persónulegur aðstoðarmaður</strong> í valmyndinni til vinstri er samtalið við þinn eigin aðstoðarmann. Biddu aðstoðarmanninn þinn að leita að einhverjum á núverandi félagalista teymisins.",
+      "Hver umboðsmaður sem þú talar við er með samtöl sín undir nafni sínu í valmyndinni. <strong>Nýtt samtal</strong> byrjar annað.",
+      "Á síðu umboðsmanns, <strong>Opna samtal</strong>.",
+      "Í rás skrifarðu <strong>@</strong> og nafn umboðsmannsins.",
+      "Til að hringja í umboðsmann skaltu opna samtalið við hann í valda teyminu og ýta á hringitakkann. Þú þarft heimild til að senda skilaboð í samtalinu til að vista afrit af því sem sagt var.",
+      "Í eftirlætinu sérðu fólk, umboðsmenn og herbergi sem þú hefur aðgang að í valda teyminu."
+    ]
+  },
+  "start": {
+    "emptyMenu": "Þegar valmyndin Rásir sýnir að engin samtöl séu enn til skaltu velja Nýtt samtal til að opna aðstoðarmanninn og skrifa fyrstu skilaboðin þín.",
+    "title": "Hefja samtal",
+    "steps": [
+      "Opnaðu umboðsmanninn úr valmyndinni, eða ýttu á <strong>Opna samtal</strong> á síðu hans.",
+      "Á síðu umboðsmannsins er skilaboðareitur. Skrifaðu í hann það sem þú þarft, eins og þú myndir gera við samstarfsfélaga, og hengdu við skrár ef þær hjálpa. Í tölvu geturðu byrjað að skrifa um leið og síðan opnast; í síma er reiturinn neðst á skjánum. Í Safari á iPhone opnast lyklaborðið þegar þú pikkar í skilaboðareitinn. Aðdráttur síðunnar helst óbreyttur.",
+      "Sendu skilaboðin til að hefja samtalið. Byrjaðu nýtt samtal þegar þú skiptir um efni. Til að halda áfram með sama samhengi skaltu opna fyrra samtalið aftur og nefna skilaboðin eða skrána sem þú vilt að umboðsmaðurinn noti.",
+      "Eða ýttu á spurningu undir <strong>Prófaðu að spyrja</strong> til að senda hana sem fyrstu skilaboð. Þangað til þú hefur talað við umboðsmanninn býður hann upp á eina spurningu; eftir það þrjár, teknar úr nýlegum samtölum þínum við hann.",
+      "Til að halda áfram með eldra efni skaltu velja samtalið úr listanum í staðinn. <strong>Nýtt samtal</strong> á þeim lista opnar tómt samtal.",
+      "Umboðsmaðurinn svarar í samtalinu. Staða hans birtist í listanum við hvert samtal."
+    ]
+  },
+  "channels": {
+    "access": "Opnaðu opinbera rás og veldu að ganga í hana. Finndu einkarás í leitinni og óskaðu eftir aðgangi. Allir meðlimir rásarinnar geta veitt aðgang. Í samtalinu sést hver bað um aðgang og hver veitti hann.",
+    "title": "Umboðsmenn í rás",
+    "items": [
+      "Ef rás virðist tóm skaltu opna <strong>Ólesin skilaboð</strong> í rásinni til að finna samtöl með ólesnum skilaboðum.",
+      "Bættu sameiginlegum umboðsmanni í rás úr <strong>Upplýsingum</strong> rásarinnar → <strong>Umboðsmenn</strong>. Einkaumboðsmenn vinna aðeins í einkasamtali eiganda síns.",
+      "Nefndu umboðsmanninn með <strong>@</strong> til að spyrja hann um eitthvað. Í rás með öðru fólki svarar hann í svarþræðinum undir skilaboðunum þínum, svo að aðalspjallið haldist læsilegt; í samtali þar sem þú ert einn svarar hann í aðalspjallinu.",
+      "Á meðan hann vinnur út frá skilaboðum fylgir þeim skilaboðum viðbragðið 👀.",
+      "Án þess að vera nefndur metur Jev, ákvarðanalíkan Nessie, hvort skilaboð þurfi umboðsmann yfirhöfuð. <strong>Upplýsingar</strong> → <strong>Hvernig umboðsmenn svara</strong> stillir þá valkosti fyrir rásina: hvaða viðbrögð umboðsmenn mega nota og hvaða ákvarðanir leiða til eftirfylgni.",
+      "Þegar umboðsmaður nefnir þig með <strong>@</strong>, eða birtir spjald sem tilgreinir þig til að svara, færðu færslu í bjölluna þína og sömu tilkynningu í tækin þín og þegar manneskja nefnir þig. <strong>Stillingar › Tilkynningar › Nefningar</strong> kveikir eða slekkur á tilkynningunni í tækjunum. Að þagga rásina stöðvar hana líka; færslan í bjöllunni þinni helst."
+    ]
+  },
+  "mentionTeammate": {
+    "openChat": "Smelltu eða pikkaðu á auðkennt @nafn liðsfélaga á rásinni til að opna beint samtal.",
+    "title": "Nefndu liðsfélaga sem hefur ekki gengið í rásina",
+    "intro": "Sláðu inn @ í færslu á rásinni eða svari í þræði, veldu liðsfélagann og ýttu á Senda. Ef viðkomandi er ekki í rásinni sýnir Nessie spjald sem aðeins þú sérð, jafnvel í opinberri rás. Allir valkostir birta upphaflegu skilaboðin þar sem þú skrifaðir þau.",
+    "choices": [
+      "<strong>Birta og senda einkaskilaboð</strong> sendir viðkomandi líka eitt eintak af textanum sem þú slóst inn í einkasamtali. Viðkomandi bætist ekki í rásina og hvorki skrár né fyrri samtöl rásarinnar fylgja.",
+      "<strong>Bæta við rás og birta</strong> bætir viðkomandi í rásina ef þú hefur heimild. Þá getur viðkomandi lesið rásina og séð að þú nefndir hann.",
+      "<strong>Birta aðeins í rásinni</strong> heldur viðkomandi utan rásarinnar. Þessi valkostur sendir hvorki einkaskilaboð né viðbótartilkynningu vegna @merkingarinnar. Sérstakar tilkynningareglur gilda um skyldutilkynningar til teymisins og áskildar staðfestingar."
+    ],
+    "cancel": "Til að halda áfram að skrifa skaltu loka spjaldinu, ýta á Escape eða fara til baka áður en þú velur. Drögin og viðhengin haldast."
+  },
+  "webhooks": {
+    "title": "Sendu tilkynningar úr öðrum tólum",
+    "intro": "Gefðu tóli, til dæmis vöktunarkerfinu þínu, smíðaþjóni eða skriftu, eigið vistfang í rás. Allt sem það sendir þangað birtist í rásinni sem skilaboð undir nafninu sem þú valdir.",
+    "steps": [
+      "Opnaðu rásina, ýttu á <strong>Details</strong> og veldu <strong>Webhooks</strong>.",
+      "Sláðu inn nafn, til dæmis Sentry, og ýttu á <strong>Create webhook</strong>.",
+      "Afritaðu <strong>Address</strong> strax, því Nessie sýnir það aðeins í þetta eina skipti, og límdu það inn í hitt tólið. Prófunarskipunin við hliðina sendir fyrstu skilaboðin."
+    ],
+    "notes": [
+      "Tólið sendir POST-beiðni með hreinum texta eða með JSON eins og <code>{\"text\": \"Deploy finished\"}</code>. Efni án reitsins <code>text</code> eða <code>content</code> er birt sem JSON-ið sem það sendi.",
+      "<strong>New address</strong> stöðvar gamla vistfangið samstundis. <strong>Delete</strong> fjarlægir vefkrókinn og heldur eftir skilaboðunum sem hann sendi.",
+      "Allir sem geta breytt rásinni geta bætt við allt að tíu vefkrókum. Í rás þar sem aðeins stjórnendur skrifa geta aðeins þeir það.",
+      "Skilaboð frá vefkrók bera merkið <strong>webhook</strong>, nefna engan og ræsa engan umboðsmann. Umboðsmaður sem er spurður um slík skilaboð les þau sem upplýsingar frá tóli, aldrei sem fyrirmæli."
+    ]
+  },
+  "participants": {
+    "title": "Stjórnaðu hverjir eru í samtali og hvaða tilkynningar þú færð",
+    "items": [
+      "Í rás skaltu opna <strong>Details</strong> → <strong>People</strong> til að sjá hverjir eru í samtalinu. Ef þú mátt stjórna rásinni skaltu velja <strong>Add people</strong> og velja liðsfélaga. Til að fjarlægja einhvern skaltu nota <strong>Remove from channel</strong> við hlið nafns hans.",
+      "Til að breyta því hvaða umboðsmenn mega svara opnar eigandi eða stjórnandi fyrirtækisins <strong>Details</strong> → <strong>Agents</strong>. Fólkið í beinum skilaboðum helst óbreytt. Byrjaðu rás ef þú þarft að bæta fleirum við umræðuna.",
+      "Ef þú ert meðlimur rásarinnar skaltu opna <strong>Details</strong> → <strong>Agents</strong> → <strong>Bæta aðstoðarmanninum mínum við</strong> til að bæta persónulega aðstoðarmanninum þínum við. Aðrir meðlimir geta spurt hann um sameiginlega samtalið. Einkaskjölin þín eru áfram í einkaeigu. Veldu <strong>Remove from channel</strong> við hlið aðstoðarmannsins til að fjarlægja hann af rásinni. Ef hann þarf nýja heimild skaltu fjarlægja hann og bæta honum aftur við.",
+      "Til að stilla niður annasamt samtal skaltu opna <strong>Details</strong> → <strong>Notifications</strong> og kveikja á <strong>Mute this conversation</strong>. Tilkynningar um að þú sért nefnd(ur) birtast samt áfram.",
+      "Til að gefa samtali heiti sem þú finnur síðar skaltu velja <strong>Rename</strong> í haus þess. Þetta er í boði fyrir þann sem byrjaði samtalið og fólk sem má stjórna rásinni. Til að endurnefna rásina sjálfa skaltu opna <strong>Details</strong> → <strong>General</strong>."
+    ]
+  },
+  "direct": {
+    "title": "Ræddu einslega við sameiginlegan umboðsmann",
+    "intro": "Þitt eigið samtal við sameiginlegan umboðsmann, opnað með <strong>Opna samtal</strong> á síðu hans, er einkamál þitt. Þar getur umboðsmaðurinn notað allt sem þú getur lesið sjálf(ur), líka þegar þú biður hann að skrifa á stað sem aðrir lesa, svo lengi sem þú sérð þann stað líka.",
+    "items": [
+      "<strong>Rannsóknir.</strong> Hann getur hafið rannsókn út frá því sem þú skrifaðir, ef hann má gera rannsóknir. Aðeins þeir sem mega lesa það sem rannsóknin byggði á geta lesið skýrsluna.",
+      "<strong>Viðskiptavinaskrár.</strong> Megi hann nota viðskiptavinaskrár les hann þær sem þú og getur vistað vöktun á skrá fyrir þig. Þegar þú biður um það getur hann breytt skrá og notað til þess allt sem þú getur lesið sjálf(ur).",
+      "<strong>Skjöl, verkbeiðnir og næstu skref.</strong> Þegar þú biður um það getur hann gert athugasemd við skjal, búið til eða uppfært verkbeiðni, bætt næsta skrefi við fyrir viðskiptavin eða útbúið skilaboð í Útsendingarhólfinu."
+    ],
+    "notes": [
+      "Það sem umboðsmaðurinn skrifar þar er þitt þar til þú deilir því. Drög eða skýrslu úr samtalinu þínu getur þú lesið, en ekki restin af teyminu.",
+      "Tölvupóstur sem hann skrifar þar er aðeins sendur þegar manneskja hefur samþykkt hann.",
+      "Hann notar ekki vafra teymisins þaðan.",
+      "Tímaáætlun sem hann býr til þar skilar til baka í það samtal.",
+      "Í einkarás eða hópsamtali vinnur umboðsmaðurinn eins fyrir hvern sem biður hann: hann notar það sem sú manneskja getur lesið, þar á meðal það sem aðrir skrifuðu þar. Rannsókn er undantekningin: hún byrjar aðeins á því sem sá sem biður skrifaði sjálf(ur)."
+    ]
+  },
+  "handoffs": {
+    "title": "Haltu áfram hjá sérfræðingi",
+    "text": "Þegar umboðsmaður afhendir beiðni skaltu leita að heiti sérfræðingsins og <strong>Continue there</strong> fyrir neðan svar hans. Opnaðu tengilinn til að halda áfram samtalinu við sérfræðinginn. Sendu þar allar frekari upplýsingar sem sérfræðingurinn þarf."
+  },
+  "watch": {
+    "title": "Fylgstu með vinnunni",
+    "text": "Á meðan umboðsmaður vinnur birtist blaðra í lok samtalsins með nafni hans og nýjustu hugsun. Veldu hana til að opna hugsanaferlið: hvert skref, verkfæri og niðurstöðu hingað til. Síða umboðsmannsins sýnir það sama undir <strong>Virkni</strong> → <strong>Núna</strong>. Lokaðu hugsanaferlinu í símanum eða spjaldtölvunni til að fara aftur á sama stað í samtalinu.",
+    "figureAlt": "Tveir umboðsmenn að störfum: hver blaðra sýnir nafn umboðsmannsins, nýjustu hugsun hans og hnappa til að gera hlé og stöðva",
+    "figureCaption": "Blaðra vinnandi umboðsmanns, með hléhnappi og stöðvunarhnappi."
+  },
+  "progress": {
+    "title": "Fylgstu með vinnu sem tekur nokkur skref",
+    "items": [
+      "Fyrir vinnu sem umboðsmaðurinn á að halda áfram með milli keyrslna skaltu velja <strong>Set goal</strong> í skilaboðareitnum. Lýstu því hvað telst lokið og sendu skilaboðin. Markmiðsspjaldið sýnir stöðuna og býður upp á <strong>Pause</strong>, <strong>Resume</strong> eða <strong>Stop</strong> eftir því sem við á. Sendu eftirfylgni í sama samtali ef kröfurnar breytast.",
+      "Þegar umboðsmaðurinn birtir verkefnaspjald skaltu lesa fjölda lokinna skrefa og fella út skrefin sem eru eftir til að sjá hvað er óunnið. Spjaldið uppfærist eftir því sem umboðsmaðurinn vinnur sig í gegnum verkefnið."
+    ]
+  },
+  "steer": {
+    "title": "Breyttu um stefnu á meðan hann vinnur",
+    "steps": [
+      "Skrifaðu í samtalið á meðan umboðsmaðurinn er enn að vinna. Skilaboðareiturinn segir <strong>hann les þetta í næsta skrefi sínu</strong>.",
+      "Sendu það. Umboðsmaðurinn tekur skilaboðin þín upp áður en næsta skref hans hefst og aðlagar sig, án þess að byrja upp á nýtt.",
+      "Til að segja umboðsmanninum eitthvað einum skaltu skrifa í hugsanaferli hans í staðinn. Þau skilaboð eru <strong>geymd í hugsanaferlinu</strong> í stað þess að birtast í samtalinu, og þú sérð hvar umboðsmaðurinn las þau."
+    ],
+    "notes": [
+      "Þegar umboðsmaðurinn getur ekki tekið við skilaboðum meðan á keyrslu stendur segir reiturinn <strong>hann sér þetta eftir að hann lýkur</strong> í staðinn.",
+      "Ef keyrslunni lýkur áður en hann las skilaboð úr hugsanaferlinu er þeim merkt <strong>las ekki þetta</strong>. Sendu þau aftur ef þau skipta enn máli."
+    ]
+  },
+  "stop": {
+    "title": "Stöðvaðu keyrslu",
+    "steps": [
+      "Ýttu á stöðvunarhnappinn á blöðru umboðsmannsins í samtalinu eða svarþræðinum, eða á stöðu hans á síðu umboðsmannsins. Blaðran er einnig með hléhnapp.",
+      "Hún sýnir <strong>Stöðvar…</strong> á meðan umboðsmaðurinn klárar skrefið sem hann er á. Hann stöðvast á öruggum stað en ekki í miðri aðgerð.",
+      "Það sem hann hefur þegar gert helst í samtalinu. Þegar tilkynning um stöðvaða eða í bið keyrslu býður upp á <strong>Halda áfram</strong> tekur umboðsmaðurinn upp þráðinn þar sem hann stöðvaðist."
+    ],
+    "busy": "Ef gervigreindarþjónustan er of upptekin til að svara bíður umboðsmaðurinn og heldur svo áfram þar sem frá var horfið: fyrst eftir mínútu, síðan eftir sífellt lengri bið, allt að fimmtán mínútum. Á meðan sýnir hann áfram að hann sé að vinna. Ýttu á stöðvunarhnappinn til að ljúka honum strax. Ef biðin varir í tvær klukkustundir segir umboðsmaðurinn þér það einu sinni í samtalinu og heldur áfram að bíða.",
+    "stalled": "Umboðsmaður gerir líka hlé af sjálfsdáðum þegar langt verkefni hættir að þokast áfram: þrisvar í röð fylltist vinnusamhengi hans og var þjappað saman án þess að hann vistaði neitt nýtt. Tilkynningin segir frá því og <strong>Halda áfram</strong> eða svar kemur verkefninu af stað á ný.",
+    "document": "Þegar umboðsmaður skrifar skjal í rauntíma hefur skjalið sína eigin <strong>Stöðva</strong>: <strong>Stöðva — ekkert er vistað</strong>. <strong>Fela</strong> heldur honum áfram að skrifa í bakgrunni."
+  },
+  "approvals": {
+    "title": "Svaraðu því sem hann spyr um",
+    "intro": "Áður en aðgerð sem þarfnast manneskju fer fram stöðvast umboðsmaðurinn og birtir spjald í samtalinu sem hann vinnur í. Spjaldið segir hvað hann vill gera og hvers vegna.",
+    "steps": [
+      "Lestu spjaldið. Notaðu <strong>Show the details</strong> þegar það er í boði til að skoða hvað umboðsmaðurinn vill gera. Ef hann biður um að birta athugasemd við verkmiða með skjámyndum skaltu athuga bæði athugasemdina og myndirnar áður en þú samþykkir.",
+      "Ýttu á <strong>Samþykkja</strong>, eða <strong>Senda</strong> fyrir tölvupóst, til að leyfa honum að halda áfram. Umboðsmaðurinn heldur áfram þar sem hann stöðvaðist.",
+      "Ýttu á <strong>Cancel</strong> til að hafna fyrirhugaðri aðgerð. Ef þú vilt aðra breytingu skaltu útskýra hana í samtalinu svo umboðsmaðurinn geti undirbúið nýja tillögu."
+    ],
+    "notes": [
+      "Hvert spjald er svarað einu sinni. Spjald sem enginn svarar rennur út og ekkert gerist.",
+      "Sum spjöld bjóða upp á fleiri en eitt svar. Tillaga Umboðsmannahönnuðarins hefur til dæmis <strong>Samþykkja</strong>, <strong>Breyta</strong> og <strong>Hafna</strong>.",
+      "Ef þú ert sá sem þarf að samþykkja en sérð ekki það samtal kemur spjaldið einnig í samtalið við Persónulega aðstoðarmanninn þinn.",
+      "Fyrir tölvupóst úr þínu eigin Gmail vistar <strong>Samþykkja og ekki spyrja aftur</strong> eða <strong>Hætta að spyrja áður en tölvupóstur er sendur</strong> (<strong>fyrir í dag</strong>, <strong>í 30 daga</strong> eða <strong>þar til ég slekk á því</strong>) reglu. Þú getur afturkallað hana undir <strong>Tengdir reikningar</strong>. Hún gildir aldrei um áætlun eða sjálfvirkni.",
+      "Það er enginn sérstakur listi yfir samþykki. Þau eru alltaf í því samtali sem þau komu úr.",
+      "Svaraðu samþykktar- eða heimildaspjaldi með stjórntækjunum á spjaldinu sjálfu, í iPhone eins og á vefnum. Ef spjald biður þig að skrá þig inn hjá þjónustuaðila gerirðu það af spjaldinu."
+    ],
+    "figureAlt": "Spjald frá Umboðsmannahönnuðinum sem leggur til sölumann, með Samþykkja, Breyta og Hafna",
+    "figureCaption": "Spjald er spurningin og svarið á einum stað."
+  },
+  "appearance": {
+    "title": "Breyta útliti fulltrúa",
+    "text": "Biddu fulltrúann í samtali að breyta auðkennismynd sinni. Veldu stíl til að búa til andlitsmynd eða haltu sjálfgefna tákninu. Aðeins þú sérð mynd persónulega aðstoðarmannsins þíns."
+  },
+  "results": {
+    "title": "Vinna með niðurstöður í samtali",
+    "items": [
+      "Veldu <strong>Bera saman verkbeiðnir</strong> á lista yfir verkbeiðnir. Síaðu eða raðaðu listanum og merktu við þær sem þú vilt velja. Deildu listanum eða biddu umboðsmanninn að bera saman forgang í þræðinum þar sem verkbeiðnalistinn birtist. Ef þú hefur heimild geturðu valið nýjan forgang og vistað.",
+      "Opnaðu <strong>Bera saman rannsóknaráætlanir</strong> í rannsóknarlýsingu Deep Water. Skiptu á milli áætlana og breyttu köflum eða tímabili. Hver áætlun heldur sínum breytingum. Ræstu valda áætlun eða biddu um aðra nálgun.",
+      "Biddu um lista yfir skjöl, tölvupóst eða CRM-færslur. Veldu línu til að lesa hana ofan á samtalinu. Lokaðu forskoðuninni til að fara aftur á sömu síðu eða opnaðu alla færsluna. Þú sérð aðeins það sem þú hefur aðgang að.",
+      "Opnaðu spurningareitinn við leitarniðurstöðu eða veldu tímabil á grafi sem býður upp á það. Veldu lokatímabil til að spyrja um lengra bil. Þú getur valið allt að sjö samfelld tímabil. Skrifaðu spurningu og sendu hana með valinu í svarþráðinn.",
+      "Ein greidd leit fer fram þegar þú opnar nýja síðu með vefleitarniðurstöðum. Ef þú spyrð um niðurstöðu á síðunni athugar Nessie aðgang þinn aftur og umboðsmaðurinn notar valda niðurstöðu til að svara. Engin önnur leit er gjaldfærð vegna spurningarinnar.",
+      "Þegar 15 mínútur eru liðnar frá því að þú opnaðir niðurstöðusíðuna þarf að endurnýja niðurstöðuna. Spurningin þín helst í reitnum. Veldu <strong>Endurnýja leit</strong> til að samþykkja eina greidda leit í viðbót. Farðu yfir niðurstöðuna og hugsanlegar breytingar og veldu síðan <strong>Staðfesta og spyrja</strong> til að senda spurninguna. Ef niðurstaðan er horfin geturðu notað drögin með annarri niðurstöðu."
+    ]
+  },
+  "cards": {
+    "title": "Spjöld og örugg innsláttur",
+    "items": [
+      "Umboðsmenn nota spjöld fyrir allt sem þú ættir að ákveða eða fylla út: drög að tölvupósti til sendingar, val milli valkosta, áætlun til samþykktar.",
+      "Ef Nessie getur ekki birt spjald sérðu samantekt í texta í samtalinu, ef hún er tiltæk.",
+      "Veldu svar á hvíta spjaldinu í samtalinu. Á sumum spjöldum má velja fleiri en eitt svar. Þegar þú sendir svarið sést í samtalinu hver svaraði.",
+      "Val þitt getur birt nýjan reit, til dæmis fyrir fundarherbergi ef fólk hittist á staðnum. Ef þú breytir valinu og reiturinn hverfur er svarið í honum hunsað.",
+      "Opnaðu nánari upplýsingar til að skoða gögnin á spjaldinu án þess að biðja umboðsmanninn um önnur skilaboð.",
+      "Þú getur enn leitað í texta eldri skilaboða þótt hnapparnir á spjöldum þeirra séu horfnir.",
+      "Þú getur spurt um fyrri ákvörðun í sama samtali. Umboðsmaðurinn getur aðeins opnað spjaldið aftur úr samtalsferlinum ef engar frekari aðgangstakmarkanir gilda um skilaboðin sem innihalda það.",
+      "Fyrir ofan skilaboðareitinn sýnir <strong>Bíður eftir þér</strong> spjald sem þú getur svarað. Svaraðu þar eða farðu í upprunalegu skilaboðin.",
+      "Á meðan umboðsmaðurinn útbýr spjald geturðu séð titil og útdrátt. Hnapparnir verða virkir þegar spjaldið birtist. Ef staðan tengist keyrslunni sem birti spjaldið geturðu valið hana til að sjá hvernig umboðsmaðurinn hugsaði í samtalinu.",
+      "Þegar vefsíða eða þjónusta þarfnast lykilorðs eða kóða birtir umboðsmaðurinn öruggt innsláttarspjald. Það sem þú slærð inn fer beint þangað sem þess er þörf; umboðsmaðurinn sér það aldrei og það birtist aldrei í samtalinu.",
+      "Þegar umboðsmaður getur ekki opnað eitthvað af því að til þess þarf aðgang, til dæmis tengil á skrá í lokuðu safni, býður hann tenginguna á spjaldi. Veldu forritið og skráðu þig inn beint á spjaldinu; aðeins þú getur notað það. Ef beiðnin þín þarf þessa tengingu heldur umboðsmaðurinn áfram um leið og hún virkar.",
+      "Spjaldið stingur upp á forritum sem Nessie hefur gert eða yfirfarið, eigin forritum fyrirtækisins þíns og forritum sem þú hefur þegar tengt. Forriti sem Nessie hefur ekki yfirfarið er aðeins stungið upp á þegar framleiðandi þjónustunnar gefur það sjálfur út, og umboðsmaðurinn segir þér að Nessie hafi ekki yfirfarið það.",
+      "Gmail, Google Calendar, Google Meet og Outlook Mail eru líka undir <strong>Forrit</strong> og umboðsmaður getur stungið upp á þeim á þessu spjaldi. <strong>Tengja</strong> opnar síðu Google Workspace eða Microsoft 365 í Nessie, þar sem þú skráir þig inn. Þegar reikningurinn hefur verið tengdur ferðu aftur í samtalið sem þú byrjaðir í í Nessie-forritinu. Umboðsmaðurinn bíður ekki á meðan: segðu honum þegar reikningurinn er tengdur og hann heldur áfram."
+    ]
+  },
+  "sendFiles": {
+    "title": "Sendu og opnaðu skrár í spjalli",
+    "steps": [
+      "Í skilaboðareitnum skaltu velja <strong>Attach files</strong> eða draga skrár inn í samtalið. Skrifaðu hvað umboðsmaðurinn á að gera við þær og sendu síðan skilaboðin. Notaðu <strong>Remove</strong> við hlið skráar til að taka hana út áður en þú sendir.",
+      "Til að opna skrá sem einhver sendi skaltu velja heiti hennar í skilaboðunum. Notaðu <strong>Download</strong> til að geyma afrit eða <strong>Save to Docs</strong> til að velja möppu sem þú mátt skrifa í. Lokaðu forskoðuninni til að fara aftur í skilaboðin.",
+      "Ef Nessie gat ekki staðfest afhendinguna skaltu velja <strong>Retry sending this message</strong> á upphaflegu tilrauninni. Þetta athugar sömu sendingu og heldur viðhengjunum saman."
+    ]
+  },
+  "files": {
+    "title": "Finndu skrá úr samtali",
+    "intro": "Sérhver skrá sem send er í samtali, af þér, af öðrum eða af umboðsmanni, er á <strong>Skrár</strong>-flipanum. Þú þarft ekki að fletta aftur að skilaboðunum sem hún fylgdi.",
+    "steps": [
+      "Opnaðu samtalið og veldu <strong>Skrár</strong> í flipaaröðinni fyrir ofan skilaboðin.",
+      "Skrárnar birtast sem flísar, nýjustu fyrst. Mynd sýnir sig sjálf; hver önnur skrá sýnir tákn fyrir gerð sína. Heiti skráarinnar er undir hverri flís og fullt heiti birtist þegar þú bendir á hana.",
+      "Ýttu á flís til að opna skrána. Þaðan geturðu <strong>Hlaðið niður</strong> henni eða <strong>Vistað í Docs</strong>.",
+      "Þegar samtal geymir fleiri skrár en komast á eina síðu færa <strong>Næsta</strong> og <strong>Fyrri</strong> undir flísunum milli síðna."
+    ],
+    "notes": [
+      "Með umboðsmanni nær flipinn yfir öll samtöl sem þú hefur átt við hann og svarþræði þeirra, ekki bara það sem er opið.",
+      "Í samtali við einn umboðsmann birtist efst á flipanum tengill með nafni umboðsmannsins, til dæmis <strong>Skjöl Scout</strong>. Hann opnar skjölin sem umboðsmaðurinn heldur á síðu sinni. Hann er til staðar fyrir umboðsmenn sem fólk hefur búið til, þegar þú mátt opna skjöl þeirra. Persónulegi aðstoðarmaðurinn og aðrir innbyggðir umboðsmenn halda engin skjöl sjálfir, þannig að samtöl við þá sýna engan tengil.",
+      "Þú sérð aðeins þær skrár sem þú mátt opna. Skrá á eytt skilaboðum birtist ekki lengur á listanum.",
+      "Skrá sem send er á meðan flipinn er opinn birtist næst þegar þú opnar flipann."
+    ]
+  },
+  "failures": {
+    "title": "Þegar eitthvað fer úrskeiðis",
+    "items": [
+      "Ef keyrsla mistekst segir umboðsmaðurinn í samtalinu hvers vegna, með orðum: líkan sem er upptekið, skilríki sem þarf að uppfæra, samtal sem er of langt fyrir líkanið.",
+      "Síða umboðsmannsins skráir þær undir <strong>Virkni</strong> → <strong>Keyrslur sem mistókust</strong>.",
+      "Flestar villur segja hver getur lagað þær. Spurðu aftur þegar búið er að laga þær."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "items": [
+      "<strong>Í keyrslu</strong> — umboðsmaðurinn er að vinna núna.",
+      "<strong>Í biðröð</strong> — hann byrjar um leið og hann getur.",
+      "<strong>Bíður samþykkis</strong> — hann birti spjald og bíður eftir manneskju.",
+      "<strong>Þarfnast svars</strong> — hann spurði þig spurningar.",
+      "<strong>Lokið</strong>, <strong>Mistókst</strong>, <strong>Hætt við</strong> — hvernig síðasta keyrsla lauk."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Samtal þitt við Persónulega aðstoðarmanninn þinn, eða við innbyggðan umboðsmann, er einkamál þitt, og þar vinnur umboðsmaðurinn samkvæmt þínum heimildum.",
+      "Umboðsmenn svara í þeirri lengd sem samstarfsfélagi myndi gera. Biddu um meiri útskýringu og þeir veita hana.",
+      "Ef ekki er hægt að hefja samtal helst skilaboðin þín í reitnum og ástæðan birtist fyrir ofan hann, þannig að ekkert af því sem þú skrifaðir glatist.",
+      "Þegar þú hefur átt samtal við umboðsmann sýnir síða hans <strong>Byrja á nýjasta samtali</strong> í neðra horninu. Þegar það er á, opnar það nýjasta samtalið þitt þegar þú velur umboðsmanninn í valmyndinni í stað upphafssíðunnar. Veldu umboðsmanninn aftur innan úr því samtali til að komast aftur á upphafssíðuna, þar sem þú getur slökkt á þessu.",
+      "Umboðsmaður getur skipulagt vinnu síðar þegar þú biður hann um það; sjá <automations>kveikjur og sjálfvirkni</automations>.",
+      "Til að lesa eða breyta fyrirmælum, verkfærum og líkani umboðsmanns, ýttu á <strong>Opna síðu umboðsmanns</strong> í titilstikunni á samtali þínu við hann; sjá <agents>umboðsmenn</agents>.",
+      "Samtal sem keyrir á staðbundinni gervigreind getur aðeins svarað á meðan staðbundna líkanið er tiltækt. Ef það svarar ekki skaltu athuga hvort líkanið er í gangi eða reyna aftur síðar; sjá <localModels>staðbundin líkön</localModels>."
+    ]
+  },
+  "voiceCalls": {
+    "title": "Raddsímtöl við fulltrúa",
+    "intro": "Hafðu raddsamtal í beinni við fulltrúa úr haus samtalsins. Hljóð fer beint á milli tækis þíns og Fish Audio, OpenAI eða Google á meðan textauppskrift streymir inn í samtalið.",
+    "steps": [
+      "Opnaðu samtal við fulltrúann sem þú vilt hringja í og ýttu á símtalshnappinn í hausnum.",
+      "Um → Líkan → Fleiri valkostir → Rödd — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
+      "Notaðu Til baka í spjall á meðan símtali stendur til að skoða samþykktir, kort eða svör án þess að slíta sambandinu."
+    ],
+    "notes": [
+      "Hrátt hljóð frá hljóðnema og hátalara fer beint til Fish Audio, OpenAI eða Google og er aldrei vistað né áframsent sem hljóð af Nessie.",
+      "Bútar úr uppskrift berast í númeruðum skömmtum samkvæmt niðurhalsheimildum og varðveislureglum samtalsins.",
+      "Ef samband rofnar áður en síðasti skammtur er staðfestur geymir Nessie móttekinn texta og merkir skráningu og niðurhalsskrá sem ófullbúna.",
+      "Símtal stendur á meðan inneign er til að greiða fyrir það. Ef hún klárast meðan á símtalinu stendur heyrir þú þrjú stutt píp um það bil mínútu fyrir lok, fulltrúinn kveður og símtalsskráin segir að inneignin hafi klárast."
+    ]
+  }
+}

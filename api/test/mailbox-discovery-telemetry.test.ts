@@ -6,7 +6,7 @@ import type { MailboxDiscoveryResult } from '@nessie/schemas'
 import {
   mailboxDiscoveryOutcome,
   mailboxDiscoveryTelemetry,
-} from '../src/sections/comms/services/mailbox-discovery-telemetry.js'
+} from '../src/services/mailbox-discovery-telemetry.js'
 
 /**
  * Discovery is the funnel worth measuring, and a mailbox address is a person.

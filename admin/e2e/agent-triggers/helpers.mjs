@@ -8,7 +8,7 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
  * the two widths every state is shot at, and how a scenario is opened.
  */
 
-export const SHOTS = resolve(REPO_ROOT, 'e2e/screenshots/agent-triggers')
+export const SHOTS = process.env.NESSIE_LOG_HISTORY_EVIDENCE_DIR || resolve(REPO_ROOT, 'e2e/screenshots/agent-triggers')
 // The fixture starts the admin's localisation, which follows the browser's
 // language, so the runner pins the source language whose copy it asserts
 // (British English: "labelled") rather than the host's.
@@ -29,7 +29,7 @@ export const openPage = async (browser, options, scenario) => {
   // Nothing leaves for a real API: the session read is signed out, anything else is not in the fixture.
   await context.route('**/api/**', (route) => route.fulfill({
     body: '{"error":{"message":"not in fixture"}}', contentType: 'application/json',
-    status: new URL(route.request().url()).pathname === '/api/v1/identity/auth/me' ? 401 : 404,
+    status: new URL(route.request().url()).pathname === '/api/auth/me' ? 401 : 404,
   }))
   const page = await context.newPage()
   const errors = []

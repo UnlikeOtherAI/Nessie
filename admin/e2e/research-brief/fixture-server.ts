@@ -84,7 +84,7 @@ const agentsBrief = (): DeepWaterBriefView => {
   const brief = agentBrief()
   return agentVariant === 'sign-in'
     ? { ...brief, delivery: { blockedReason: 'requester_identity_changed', state: 'blocked' },
-      viewer: { ...brief.viewer, canRetryDelivery: true } }
+      viewer: { ...brief.viewer, canRetryDelivery: false } }
     : brief
 }
 
@@ -113,6 +113,7 @@ export const createFixtureServer = (queryClient: QueryClient) => {
     [...listedRuns(), ...(many ? olderLauncherRuns(8) : [])].map((entry) => [entry.id, entry]),
   )
   const store = { conflictNext: false, createLost: createVariant === 'lost-once', teamEnabled: readiness !== 'team_off',
+    startLost: params.get('start') === 'lost-once' && sessionStorage.getItem('research.fixture.start-lost') !== '1',
     upgraded: false }
   /** The brief each opening key opened: the same key again is answered with it. */
   const opened = new Map<string, DeepWaterBriefView>()
@@ -145,8 +146,8 @@ export const createFixtureServer = (queryClient: QueryClient) => {
     if (route === '/api/v1/identity/users') {
       return [{ displayName: 'Ondřej Rafaj', id: ME }, { displayName: 'Jana Nováková', id: JANA }]
     }
-    if (route === '/api/v1/agents') return [{ id: PA_AGENT, name: 'Personal Assistant', status: 'idle' }]
-    if (route === '/api/v1/agents/personal-assistant') return null
+    if (route === '/api/v1/agents') return [{ id: PA_AGENT, name: 'Personal Assistant', role: 'Personal Assistant', channelIds: [], status: 'idle' }]
+    if (route === '/api/v1/messaging/personal-assistant') return null
     const match = new RegExp(`^${RUNS}/([^/]+)(/brief|/artifacts/report)?$`).exec(route)
     if (match) {
       const [, id = '', tail] = match
@@ -238,8 +239,14 @@ export const createFixtureServer = (queryClient: QueryClient) => {
     }
     if (action === 'start') {
       if (store.conflictNext) throw conflict(id)
+      if (store.startLost) {
+        store.startLost = false
+        sessionStorage.setItem('research.fixture.start-lost', '1')
+        throw new TypeError('Failed to fetch')
+      }
       return toRun(updateBrief(id, (brief) => ({
-        ...brief, pendingAction: { actionId, error: null, kind: 'launch', since }, status: 'starting',
+        ...brief, outputTier: body?.outputTier === 'summary' ? 'summary' : 'full',
+        pendingAction: { actionId, error: null, kind: 'launch', since }, status: 'starting',
       })))
     }
     if (action === 'cancel') return cancel(id, actionId, since)
@@ -277,7 +284,7 @@ export const createFixtureServer = (queryClient: QueryClient) => {
     const after = query.get('cursor')
     if (sparse && !after) {
       // The bounded read found only research this viewer may not see: an empty page, and more to come.
-      return { data: { items: [], meta: { hasMore: true, nextCursor: BOUND_CURSOR, prevCursor: null } } }
+      return { data: { items: [] }, meta: { hasMore: true, nextCursor: BOUND_CURSOR, prevCursor: null } }
     }
     const own = [...briefs.values()].filter((brief) => brief.status !== 'cancelled').map(toRun)
     const all = [...own, ...runs.values()]
@@ -285,7 +292,7 @@ export const createFixtureServer = (queryClient: QueryClient) => {
     const items = all.slice(start, start + limit)
     const hasMore = start + limit < all.length
     return {
-      data: { items, meta: { hasMore, nextCursor: hasMore ? items.at(-1)?.id ?? null : null, prevCursor: null } },
+      data: { items }, meta: { hasMore, nextCursor: hasMore ? items.at(-1)?.id ?? null : null, prevCursor: null },
     }
   }
 
@@ -315,6 +322,11 @@ export const createFixtureServer = (queryClient: QueryClient) => {
       if (view) runs.set(id, { ...view, cancelFailure: { code: 'unavailable', message: CANCEL_UNREACHED } })
       announce(id)
     },
+    plannerSettings: (id: string, settings: Partial<NonNullable<DeepWaterBriefView['settings']>>) => {
+      updateBrief(id, (brief) => ({ ...brief, revision: (brief.revision ?? 0) + 1,
+        settings: { ...brief.settings!, ...settings } }))
+      announce(id)
+    },
     conflictNext: () => {
       store.conflictNext = true
     },
@@ -342,7 +354,7 @@ export const createFixtureServer = (queryClient: QueryClient) => {
     },
     plannerAnswers: (id: string) => {
       const reply = calls.filter((call) => call.method === 'POST' && call.path.endsWith(`${id}/messages`)).at(-1)
-      const body = (reply?.body ?? {}) as { message?: string; pillars?: string[]; settings?: object }
+      const body = (reply?.body ?? {}) as { message?: string; pillars?: string[]; settings?: import('@nessie/schemas').DeepWaterBriefSettingsEdit }
       updateBrief(id, (brief) => ({
         ...answeredBrief(brief, String(body.message), { pillars: body.pillars, settings: body.settings }),
         viewer: { ...brief.viewer, canEdit: true, canStart: true },

@@ -1,4 +1,8 @@
-import { isAdminActor } from '@nessie/schemas'
+import { resolveMcpUserAccess, type McpUserAccess } from './mcp-user-access.js'
+import { customAudienceFields } from './apps/app-custom-audience.js'
+import { isAdminActor, type AppCustomAudience } from '@nessie/schemas'
+import { mcpInstanceReachWhere, selectedTeamIdOf } from '@nessie/db'
+
 import { type PrismaClient } from '@prisma/client'
 import {
   type AuthorizedActionContext,
@@ -8,13 +12,15 @@ import {
 
 import {
   getAccessibleCatalogEntry,
-  isAdminUser,
 } from './mcp-catalog.js'
 import { findApplicableLock } from './mcp-catalog-endpoint-lock.js'
 import {
   McpSecurityError,
+  assertFirstPartyInstanceTransport,
   assertUserAuthoredMcpTransportSafe,
 } from './mcp-security.js'
+import { firstPartyProviderOf } from './first-party-providers.js'
+import { builtinIntegrationOf } from './apps/app-builtin-integration.js'
 import {
   MCP_INSTANCE_ERROR_CODES,
   McpInstanceError,
@@ -24,6 +30,8 @@ import {
   isManagedIntegrationCatalogEntry,
 } from './managed-products.js'
 import { isOperatorEnvSecretRef } from './secret-resolver.js'
+import { admitRemoteAddress, remoteAddressConfigOf, remoteAddressTransport } from './remote-address.js'
+import type { McpUrlSafetyOptions } from './mcp-security.js'
 
 export {
   MCP_INSTANCE_ERROR_CODES,
@@ -55,13 +63,19 @@ export type {
  *
  * Spec: `docs/external-tool-integration.md` §2 (Installation Flow) + plan §6.
  *
- * One `McpServerInstance` row per `catalogEntryId × (scopeType, scopeId)`.
+ * Multiple `McpServerInstance` rows may exist per `catalogEntryId × (scopeType, scopeId)`.
  * After install the row sits in `pending_setup` until a successful probe
  * (`testInstance`) runs `tools/list` and projects discovered tools into the
  * `ToolRegistryEntry` table at `status: 'pending_review'` (plan D9).
  */
 
 export type McpInstanceRow = {
+  audienceUserIds?: string[]
+  audienceProjectIds?: string[]
+  audienceAllProjects?: boolean
+  audienceTeamId?: string | null
+  accountLabel?: string
+  fullToolset?: boolean
   id: string
   catalogEntryId: string
   organizationId: string
@@ -80,6 +94,8 @@ export type McpInstanceRow = {
 }
 
 export type CreateInstanceInput = {
+  customAudience?: AppCustomAudience
+  accountLabel?: string
   catalogEntryId: string
   scopeType: McpServerScopeType
   scopeId: string
@@ -98,6 +114,15 @@ export type CreateInstanceInput = {
    * agents already using them.
    */
   requiresExplicitToolGrant?: boolean
+  /**
+   * A person's values for a templated remote's fields (`remote-address.ts`):
+   * its connection's address is built from them and from nothing else, so a
+   * supplied `transportConfig` is refused for such a row. Refused on any
+   * other row.
+   */
+  connectionFields?: unknown
+  /** Test seam for the address check; request bodies never supply it. */
+  urlSafety?: McpUrlSafetyOptions
 }
 
 const toRecord = (value: unknown): Record<string, unknown> =>
@@ -152,64 +177,7 @@ export const getInstance = async (
  * visibility rules and the worker's personal-assistant connector tools so
  * "which connectors can this user see / manage" has exactly one definition.
  */
-export type McpUserAccess = {
-  role: 'owner' | 'admin' | 'member' | 'viewer' | null
-  teamIds: string[]
-  channelIds: string[]
-  projectIds: string[]
-}
-
-export const resolveMcpUserAccess = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  userId: string,
-): Promise<McpUserAccess> => {
-  const [membership, teams, channels, projects] = await Promise.all([
-    prisma.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId, userId } },
-      select: { role: true, deactivatedAt: true },
-    }),
-    prisma.teamMember.findMany({
-      where: { userId, team: { project: { organizationId } } },
-      select: { teamId: true },
-    }),
-    prisma.channelMember.findMany({
-      where: { userId, channel: { organizationId } },
-      select: { channelId: true },
-    }),
-    prisma.projectMember.findMany({
-      where: { userId, project: { organizationId } },
-      select: { projectId: true },
-    }),
-  ])
-  return {
-    role: membership && !membership.deactivatedAt ? membership.role : null,
-    teamIds: teams.map((t) => t.teamId),
-    channelIds: channels.map((c) => c.channelId),
-    projectIds: projects.map((p) => p.projectId),
-  }
-}
-
-/**
- * Owners manage every scope; admins additionally manage the shared scopes
- * ("make this connector available to the whole team/org"); everyone manages
- * their own user scope.
- */
-export const canManageInstanceScope = (
-  access: Pick<McpUserAccess, 'role'>,
-  userId: string,
-  scopeType: McpServerScopeType | string,
-  scopeId: string,
-): boolean => {
-  if (access.role === 'owner') return true
-  if (
-    access.role === 'admin'
-    && ['organization', 'project', 'team', 'channel'].includes(scopeType)
-  ) {
-    return true
-  }
-  return scopeType === 'user' && scopeId === userId
-}
+export { resolveMcpUserAccess, mcpRoleFromRoles, canAccessInstanceScope, canManageInstanceScope, type McpUserAccess } from './mcp-user-access.js'
 
 /**
  * Instances whose tools a user can potentially reach: their own user-scope
@@ -223,17 +191,11 @@ export const listInstancesVisibleToUser = async (
   access?: McpUserAccess,
 ): Promise<McpInstanceRow[]> => {
   const resolved = access ?? (await resolveMcpUserAccess(prisma, organizationId, userId))
+  if (resolved.organizationAuthorized === false) return []
   return prisma.mcpServerInstance.findMany({
     where: {
       organizationId,
-      OR: [
-        { scopeType: 'user', scopeId: userId },
-        { scopeType: 'organization' },
-        { scopeType: 'system' },
-        { scopeType: 'team', scopeId: { in: resolved.teamIds } },
-        { scopeType: 'channel', scopeId: { in: resolved.channelIds } },
-        { scopeType: 'project', scopeId: { in: resolved.projectIds } },
-      ],
+      ...mcpInstanceReachWhere({ userId, ...resolved }),
     },
     orderBy: [{ createdAt: 'desc' }],
   })
@@ -246,10 +208,11 @@ export const listInstancesVisibleToUser = async (
  */
 const assertScopeIdInOrganization = async (
   prisma: PrismaClient,
-  organizationId: string,
+  actor: AuthorizedActionContext,
   scopeType: McpServerScopeType,
   scopeId: string,
 ): Promise<void> => {
+  const organizationId = actor.tenant.organizationId
   const fail = (): never => {
     throw new McpInstanceError(
       MCP_INSTANCE_ERROR_CODES.SCOPE_INVALID,
@@ -257,6 +220,7 @@ const assertScopeIdInOrganization = async (
     )
   }
   switch (scopeType) {
+    case 'custom': // The audience and its instance are created in one row below.
     case 'system':
       return
     case 'organization':
@@ -287,11 +251,9 @@ const assertScopeIdInOrganization = async (
       return
     }
     case 'user': {
-      const row = await prisma.organizationMember.findUnique({
-        where: { organizationId_userId: { organizationId, userId: scopeId } },
-        select: { id: true },
-      })
-      if (!row) fail()
+      const access = await resolveMcpUserAccess(prisma, organizationId, scopeId,
+        selectedTeamIdOf(actor.tenant), undefined, actor)
+      if (!access.organizationAuthorized) fail()
       return
     }
     default: {
@@ -327,6 +289,15 @@ export const createInstance = async (
       'This first-party connector is provisioned by its product and uses Nessie SSO.',
     )
   }
+  if (builtinIntegrationOf(catalogEntry.defaultTransportConfig)) {
+    throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.BUILTIN_APP,
+      'This app connects on its own page in Nessie, not as a connector.')
+  }
+  if (catalogEntry.ownedCatalogId && (catalogEntry.ownedCatalogLifecycle !== 'active'
+    || catalogEntry.trustLevel === 'blocked' || catalogEntry.moderationState === 'hidden')) {
+    throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.CATALOG_ENTRY_NOT_FOUND,
+      'This catalog entry is no longer available for new connections')
+  }
   if (
     input.credentialRef
     && (
@@ -343,13 +314,11 @@ export const createInstance = async (
   // Admin lock: members cannot install a locked connector (or the same
   // endpoint re-registered under another name) — locked for this organisation
   // by the entry's flag or by the organisation's own row. Owners/admins are
-  // exempt. The role check is DB-authoritative because worker-derived actor
-  // contexts (the personal assistant) may carry no JWT roles.
+  // exempt. Interactive callers supply their admitted role, and the personal
+  // assistant resolves a live member before constructing this actor context.
   const lock = await findApplicableLock(prisma, organizationId, catalogEntry)
   if (lock) {
-    const isAdmin =
-      isAdminActor(actorContext)
-      || (await isAdminUser(prisma, organizationId, actorContext.actor.actorId))
+    const isAdmin = isAdminActor(actorContext)
     if (!isAdmin) {
       throw new McpInstanceError(
         MCP_INSTANCE_ERROR_CODES.LOCKED,
@@ -360,11 +329,35 @@ export const createInstance = async (
     }
   }
 
-  await assertScopeIdInOrganization(prisma, organizationId, input.scopeType, input.scopeId)
+  const audience = input.scopeType === 'custom'
+    ? await customAudienceFields(prisma, actorContext, input.customAudience) : null
+  if (input.scopeType !== 'custom' && input.customAudience) {
+    throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.SCOPE_INVALID, 'Choose the Custom audience to specify recipients.')
+  }
+  await assertScopeIdInOrganization(prisma, actorContext, input.scopeType, input.scopeId)
 
+  const remote = remoteAddressConfigOf(catalogEntry.defaultTransportConfig)
+  if (!remote && input.connectionFields !== undefined) {
+    throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
+      'This app takes no connection details here.')
+  }
+  if (remote && input.transportConfig && Object.keys(input.transportConfig).length > 0) {
+    throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
+      'This app\'s address comes from its connection details.')
+  }
+  // A templated remote's connection holds the address its fields fill, checked by the URL guard.
+  const transportConfig = remote
+    ? remoteAddressTransport(remote, (await admitRemoteAddress(remote, input.connectionFields, input.urlSafety)).url)
+    : input.transportConfig
   try {
-    await assertUserAuthoredMcpTransportSafe(catalogEntry.defaultTransportConfig)
-    await assertUserAuthoredMcpTransportSafe(input.transportConfig)
+    // A first-party entry's transport is Nessie's own seed, not a person's,
+    // and its connection may not carry one of its own.
+    if (firstPartyProviderOf(catalogEntry.defaultTransportConfig)) {
+      assertFirstPartyInstanceTransport(transportConfig)
+    } else if (!remote) {
+      await assertUserAuthoredMcpTransportSafe(catalogEntry.defaultTransportConfig)
+    }
+    await assertUserAuthoredMcpTransportSafe(transportConfig, input.urlSafety)
   } catch (error) {
     mapSecurityError(error)
   }
@@ -373,11 +366,13 @@ export const createInstance = async (
     return await prisma.mcpServerInstance.create({
       data: {
         catalogEntryId: input.catalogEntryId,
+        ...(audience ? { id: input.scopeId, ...audience } : {}),
+        ...(input.accountLabel ? { accountLabel: input.accountLabel } : {}),
         organizationId,
         scopeType: input.scopeType,
         scopeId: input.scopeId,
         credentialRef: input.credentialRef ?? null,
-        transportConfig: toRecord(input.transportConfig) as object,
+        transportConfig: toRecord(transportConfig) as object,
         discoveredTools: [] as object,
         lifecycleState: 'pending_setup',
         healthFailureCount: 0,
@@ -389,7 +384,7 @@ export const createInstance = async (
     if (isUniqueViolation(error)) {
       throw new McpInstanceError(
         MCP_INSTANCE_ERROR_CODES.DUPLICATE_SCOPE,
-        'An MCP server is already installed for this catalog entry at this scope',
+        'An MCP server instance with this id already exists',
       )
     }
     throw error

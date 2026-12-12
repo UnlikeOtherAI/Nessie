@@ -81,9 +81,46 @@ test('on split, root → detail swaps in place and detail → nested pushes insi
   assert.equal(getPhoneNavigationDirection('/channels', '/channels/c1'), 'forward')
 })
 
+test('a Docs agent home selects in place on split and pushes over Agents on a phone', () => {
+  const agentHome = '/knowledge-base/agents/a1'
+  const agentDocument = `${agentHome}/items/d1`
+  // The Finder composes the agent beside the tree or columns on split, so
+  // every Docs destination stays on one floor and nothing slides.
+  for (const from of [
+    '/knowledge-base',
+    '/knowledge-base/agents',
+    '/knowledge-base/latest',
+    '/knowledge-base/spaces/s1',
+    '/knowledge-base/spaces/s1/items/f1',
+    '/knowledge-base/agents/a2',
+  ]) {
+    assert.equal(getPhoneNavigationDirection(from, agentHome, 'split'), null, `${from} → agent`)
+    assert.equal(getPhoneNavigationDirection(agentHome, from, 'split'), null, `agent → ${from}`)
+    assert.equal(getPhoneNavigationDirection(from, agentDocument, 'split'), null, `${from} → document`)
+  }
+  assert.deepEqual(surfaceScreen(agentHome, 'split'), surfaceScreen('/knowledge-base/agents', 'split'))
+  assert.deepEqual(surfaceScreen(agentDocument, 'split'), surfaceScreen('/knowledge-base/agents', 'split'))
+  assert.deepEqual(surfaceSeedChain(agentHome, 'split'), [], 'no second Finder is seeded beneath it')
+  const root = createPhoneNavigationStack('/knowledge-base', 'root', 'split')
+  const opened = advancePhoneNavigationStack(root, agentHome, 'agent', 'split')
+  assert.equal(opened.entries.length, 1, 'opening an agent keeps one Docs layer')
+  assert.equal(opened.entries[0]?.layerKey, root.entries[0]?.layerKey, 'the mounted Finder is kept')
+
+  // A phone keeps its pushed ancestry: Docs → Agents → agent.
+  assert.equal(surfaceScreen(agentHome, 'single')?.depth, 2)
+  assert.equal(getPhoneNavigationDirection('/knowledge-base/agents', agentHome), 'forward')
+  assert.equal(getPhoneNavigationDirection(agentHome, '/knowledge-base/agents'), 'back')
+  assert.deepEqual(surfaceSeedChain(agentHome), ['/knowledge-base/agents', '/knowledge-base'])
+})
+
 test('the shell mounts the split stack in its detail column with no edge swipe', () => {
   const layout = source('../src/layouts/AdminShellLayout.tsx')
-  assert.match(layout, /<PhoneNavigationViewport layout="split" pathname=\{shell\.pathname\} seed=\{seedScreen\}>/)
+  // Frozen only beneath an iPad shell's native conversation; every other split layout runs it live.
+  const mounted = [
+    String.raw`<PhoneNavigationViewport frozen=\{splitStack && showNativeChat\} layout="split"`,
+    String.raw`pathname=\{shell\.pathname\} seed=\{seedScreen\}>`,
+  ].join(String.raw`\s+`)
+  assert.match(layout, new RegExp(mounted))
   const viewport = source('../src/layouts/admin-shell/PhoneNavigationViewport.tsx')
   assert.match(viewport, /enabled: layout === 'single' &&/)
 })
@@ -97,15 +134,15 @@ test('a cold start seeds the parent chain beneath the landed route, nearest firs
     ['/channels/c1/info/members', '/channels/c1', '/channels'],
   )
   // A board's settings are reached from three places (`parent: 'origin'`), so
-  // a cold start seeds only the section root, as a dashboard does below.
-  assert.deepEqual(surfaceSeedChain('/projects/p1/boards/b1/settings'), ['/projects'])
+  // a cold start seeds the declared Settings fallback.
+  assert.deepEqual(surfaceSeedChain('/projects/p1/boards/b1/settings'), ['/projects/p1/settings', '/projects'])
   assert.deepEqual(surfaceSeedChain('/admin/agents/a1'), ['/admin/agents', '/admin'])
   // A dashboard is `parent: 'origin'` — reached from the project's Overview as
-  // well as its Dashboards list — so a cold start seeds only its section root
+  // well as its Dashboards list — so a cold start seeds its list fallback
   // and the ledger supplies the real predecessor. It used to be a Knowledge
   // page seeding ['/dashboards', '/knowledge-base']; the Back *fallback* it
   // names on a cold link is asserted in phone-navigation-routes.test.ts.
-  assert.deepEqual(surfaceSeedChain('/projects/p1/dashboards/d1'), ['/projects'])
+  assert.deepEqual(surfaceSeedChain('/projects/p1/dashboards/d1'), ['/projects/p1/dashboards', '/projects'])
   assert.deepEqual(surfaceSeedChain('/channels'), [], 'a root seeds nothing')
   // An origin screen's real predecessor is unknowable on a cold link: it
   // seeds only its section root.
@@ -118,4 +155,13 @@ test('a cold start seeds the parent chain beneath the landed route, nearest firs
   assert.deepEqual(surfaceSeedChain('/admin/agents/a1', 'split'), ['/admin/agents'])
   assert.deepEqual(surfaceSeedChain('/channels/c1', 'split'), [])
   assert.deepEqual(surfaceSeedChain('/channels/c1/info', 'split'), [])
+})
+
+test('a cold origin compose seeds its account fallback ancestry', () => {
+  assert.deepEqual(surfaceSeedChain('/mail/gmail/account/compose'), ['/mail/gmail/account', '/mail', '/comms'])
+})
+
+test('a cold Clients record seeds its declared objects list fallback', () => {
+  assert.deepEqual(surfaceSeedChain('/comms/records/hubspot/account/contact/record'),
+    ['/comms/objects/hubspot/account/contact', '/comms'])
 })

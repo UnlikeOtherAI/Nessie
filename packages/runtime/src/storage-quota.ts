@@ -118,6 +118,7 @@ export const withStorageAdmission = async <T>(
   scope: BudgetScope,
   addBytes: number | bigint,
   store: (tx: AdmissionPrismaClient) => Promise<T>,
+  timeoutMs?: number,
 ): Promise<StorageAdmission<T>> =>
   prisma.$transaction(async (tx) => {
     await acquireAdmissionLock(tx, `storage:organization:${scope.organizationId}`)
@@ -126,4 +127,4 @@ export const withStorageAdmission = async <T>(
       return { admitted: false, decision }
     }
     return { admitted: true, value: await store(tx) }
-  })
+  }, timeoutMs === undefined ? undefined : { timeout: timeoutMs })

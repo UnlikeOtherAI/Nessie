@@ -352,7 +352,7 @@ page copy of files holds a transaction and a request open for minutes.
 | F-XFER-08 | set the org quota to just above current usage; copy a folder holding two files | 507; no new page rows, no new attachment rows, no orphan objects in storage (list the bucket/filesystem prefix and compare before/after); the menu shows "Not copied — storage is full" | — |
 | F-XFER-09 | seed a version on a document with a basis scope `channel:<private channel id>` (write the row directly); move it to Marketing (organisation) | 403 `TRANSFER_WIDENS_BASIS`; the menu shows "“{title}” contains material that not everyone in Marketing may see."; nothing changed | `transfer-widen-refused.png` |
 | F-XFER-10 | move the same page into My Documents (the actor's personal space) when the basis is `user:<actor>` | allowed (the personal-space arm) | — |
-| F-XFER-11 | move a task folder (seeded through `ensureTaskFolder`) from `P`'s Documents to Marketing | 403 `TRANSFER_TASK_BOUND` with the sentence; moving it into a sibling folder inside `P`'s space is the ordinary in-space move and succeeds | — |
+| F-XFER-11 | move a task folder (seeded as a retained ticket folder) from `P`'s Documents to Marketing | 403 `TRANSFER_TASK_BOUND` with the sentence; moving it into a sibling folder inside `P`'s space is the ordinary in-space move and succeeds | — |
 | F-XFER-12 | (if an agent with a core document exists) move that page | 403 `TRANSFER_AGENT_CORE_DOCUMENT` | — |
 | F-XFER-13 | as the read-only second user, drag a Marketing document onto their My Documents | allowed (they can write the target and copy from a readable source) as a **copy**; Move here is `aria-disabled` with `title` "You can't remove items from Marketing" (no write on the source) | `transfer-copy-only.png` |
 | F-XFER-14 | seed 600 pages under one folder; move it to `P` | 202 `queued`; the folder row reads "Moving…" and its menu offers Get Info only; the tray shows progress; within the suite's timeout `GET /transfers/:id` is `done` and every page and chunk carries P's scope | `transfer-queued.png` |
@@ -374,3 +374,24 @@ and payload), `worker/src/control/knowledge-transfer.ts`,
 variant, built on `ContextMenu`), `finder/useFinderDrag.ts` (cross-root
 branch, Alt), `finder/MoveToDialog.tsx` (all roots, two-button footer),
 `facades/knowledge/finder-hooks.ts` (`useTransferPages`, `useTransferStatus`).
+
+## Ticket copy support
+
+Ticket document links reuse the acknowledged copy operation. Copy source access
+includes a direct page or ancestor-folder share, and each descendant must remain
+readable. A ticket-bound original may be copied across projects because its copy
+has no original ticket binding; moving it out of its project remains forbidden.
+When copying into a ticket's folder, selected roots take the destination ticket's
+binding. Their children keep only the copied parent relationship.
+
+Spreadsheet copies capture the locked live head, including operations since the
+last snapshot, into an independent head at sequence zero and a current XLSX
+version. They carry no source operation history or inference authority. A missing
+source attachment fails and compensates the entire copy.
+Embedded file references in copied rich text point to the copied files, so
+removing the original files does not break the new document. Disclosure-source
+channels remain part of the destination audience check even with a known author.
+
+Queued copies carry their committed parent-ID map between batches. The worker
+checks root restrictions as well as descendants, ignoring only its own transfer
+stamp. A missing copied parent aborts the copy instead of flattening the folder.

@@ -16,12 +16,12 @@ import { originalHumanAuthorId } from '../execute/private-conversation-lineage.j
  *
  * `m` must be the alias of the `messages` table in the surrounding query.
  *
- * This mirrors `api/src/services/message-search.ts` verbatim, for the reason stated
- * there: a search returns content snippets scoped by channel membership alone
- * and has nowhere to render a withheld placeholder, so anything carrying a basis
- * is excluded outright rather than evaluated. The agent case is the stronger
- * one — a person reading a snippet keeps it on their own screen, whereas an
- * agent can carry it into another room in its next sentence.
+ * A person's search admits the basis-carrying messages whose scopes that person
+ * satisfies (`personMessageBasisAdmission`, `api/src/services`), because a
+ * person reading a snippet keeps it on their own screen. A run excludes every
+ * basis-carrying row outright, with or without a live requester: an agent can
+ * carry a snippet into another room in its next sentence, and a search has
+ * nowhere to render a withheld placeholder.
  */
 export const UNRESTRICTED_MESSAGES_ONLY = Prisma.sql`m."role" <> 'system' AND NOT EXISTS (
   SELECT 1 FROM "message_basis_scopes" mbs WHERE mbs."message_id" = m."id"
@@ -68,7 +68,7 @@ export const recordMessageChannelRead = (
 }
 
 /**
- * A returned private message retains original-author consent lineage.
+ * A returned private message retains its private-conversation lineage.
  *
  * A non-human/legacy row can contain private conversation material but cannot
  * establish a human author. Mark that uncertainty explicitly: a known author

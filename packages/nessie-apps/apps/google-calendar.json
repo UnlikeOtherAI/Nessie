@@ -1,0 +1,39 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000102",
+  "slug": "google-calendar",
+  "kind": "builtin",
+  "listing": {
+    "name": "nessie-builtin-google-calendar",
+    "displayName": "Google Calendar",
+    "vendor": "Google",
+    "integration": "google-workspace",
+    "googleCapabilities": [
+      "calendar.read",
+      "calendar.freebusy",
+      "calendar.write"
+    ],
+    "authMethod": "oauth2",
+    "shortDescription": "Your agents read your Google Calendar, find free time and manage your events.",
+    "longDescription": "Connect your Google account on the Google Workspace page and choose what agents may do. The agents you talk to can list your calendars, read events and see when you are free. With calendar changes on, they create, update and cancel events and answer invitations for you.\n\nYour account is used only in your own conversations, when you ask.",
+    "websiteUrl": "https://calendar.google.com",
+    "primaryCategory": "productivity",
+    "secondaryCategories": [
+      "communication"
+    ],
+    "tags": [
+      "calendar",
+      "events",
+      "meetings",
+      "availability",
+      "scheduling"
+    ],
+    "aliases": [
+      "google calendar",
+      "gcal",
+      "calendar",
+      "schedule",
+      "availability",
+      "google workspace"
+    ]
+  }
+}

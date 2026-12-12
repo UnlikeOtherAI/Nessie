@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { isManagedIntegrationCatalogRecord } from '@nessie/mcp-manage'
-import { redactCatalogAuthConfig } from '../src/sections/integrations/routes/mcp/catalog-response.js'
+import { redactCatalogAuthConfig } from '../src/routes/mcp/catalog-response.js'
 
 const entry = {
   name: 'deep-water',

@@ -1,95 +1,122 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import type { ModelResidency } from '../../../../facades/inference-models/tiers'
 import type { AgentModelOption } from '../../../../lib/api-client'
-import type { ModelTier } from '../../../../facades/inference-models/model-tiers'
 import { FieldLabel } from '../../../primitives/FieldLabel'
-import { findTier, tierDescription } from '../../model-tiers/tier-copy'
+import { runsOnLine } from '../../model-tiers/tier-copy'
+import { tierOfOption } from '../../model-tiers/tier-options'
 import { ModelCombobox } from './ModelCombobox'
 import { ModelUnavailableNotice } from './ModelUnavailableNotice'
-import { LocalModelBindingApproval } from '../../local-inference/LocalModelBindingApproval'
+import { LocalModelNotice } from '../../local-inference/LocalModelNotice'
+import { LocalModelContextField } from '../../local-inference/LocalModelContextField'
+import { Notice } from '../../../primitives/Notice'
+import { modelOptionUsesExecutor } from './model-options'
+import { fieldErrorAria, renderFieldError } from '../../../shared/FormFieldError'
 
 type AgentModelFieldProps = {
   disabled: boolean
+  /** Distinct from the capability group anchor when both controls coexist. */
+  id?: string
   agentId?: string
   error?: string
   loading: boolean
   model: string
+  /** The stored local model's binding no longer verifies; the person chooses it again. */
+  needsReselect?: boolean
   onSelect: (option: AgentModelOption) => void
-  onLocalBindingChange: (bindingId: string | null) => void
+  /** A person's own models and the organisation's tiers (`tierOptions`). */
   options: AgentModelOption[]
   provider: string
+  /** Where the team's models run: a region is said under a chosen level, and names a missing one. */
+  residency?: ModelResidency | null
   selected: AgentModelOption | null
   streaming: boolean
-  /** The organisation's simple choices in force; null or omitted lists every model. */
-  tiers?: readonly ModelTier[] | null
+  /** A team agent, which teammates can use on its owner's computer once that is shared. */
+  teamAgent?: boolean
 }
 
 /**
- * What the selection is, under the field. A choice says what it is for and,
- * in small type, the model it runs on — the one fact simple mode must never
- * hide from somebody who wants it. Anything else keeps the catalogue's own
- * description.
+ * What the selection is, under the field. A tier says what it is for and, in
+ * small type, the model it runs on — the one fact a tier must never hide from
+ * somebody who wants it. Anything else keeps the catalogue's own description.
  */
-const SelectionDetail = ({ selected, tiers }: { selected: AgentModelOption; tiers: readonly ModelTier[] | null }) => {
+const SelectionDetail = ({ residency, selected }: { residency: ModelResidency | null; selected: AgentModelOption }) => {
   const { t } = useTranslation('agents')
   const { t: tiersT } = useTranslation('modelTiers')
-  const tier = tiers ? findTier(tiers, selected) : null
-  if (!tier) {
+  if (selected.source === 'personal_plan') return null
+  if (tierOfOption(selected)) {
     return (
-      <p className="text-xs text-[color:var(--tx3)]">
-        {selected.description ?? t('designer.runsThrough', { provider: selected.providerDisplayName })}
-      </p>
+      <div className="grid gap-0.5">
+        <p className="text-xs text-[color:var(--tx2)]">{selected.description}</p>
+        <p className="text-[10px] leading-4 text-[color:var(--tx3)]">
+          {runsOnLine(selected.providerDisplayName, residency, tiersT)}
+        </p>
+      </div>
     )
   }
+  if (selected.source === 'subscription') {
+    return <p className="text-xs text-[color:var(--tx3)]">
+      {[selected.model, selected.description].filter(Boolean).join(' · ')}
+    </p>
+  }
   return (
-    <div className="grid gap-0.5">
-      <p className="text-xs text-[color:var(--tx2)]">{tierDescription(tier.level, tiersT)}</p>
-      <p className="text-[10px] leading-4 text-[color:var(--tx3)]">
-        {tiersT('runsOn', { model: selected.displayName, provider: selected.providerDisplayName })}
-      </p>
-    </div>
+    <p className="text-xs text-[color:var(--tx3)]">
+      {selected.description ?? t('designer.runsThrough', { provider: selected.providerDisplayName })}
+    </p>
   )
 }
 
 /** The one model chooser used by the Model section for every agent surface. */
 export const AgentModelField = ({
-  agentId, disabled, error, loading, model, onLocalBindingChange, onSelect, options, provider, selected, streaming,
-  tiers = null,
+  disabled, error, id = 'agent-model', loading, model, needsReselect = false, onSelect, options,
+  provider, residency = null, selected, streaming, teamAgent = false,
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
+  const navigate = useOpenRoute()
   const unavailable = Boolean((model || provider) && !selected)
+  const personalPlan = provider === 'executor/chatgpt'
+  const visibleError = personalPlan ? undefined : error
+  const errorAria = fieldErrorAria(id, visibleError)
   return (
     <div className="grid gap-1.5">
-      <FieldLabel htmlFor="agent-model">{t('designer.model')}</FieldLabel>
+      <FieldLabel htmlFor={id}>{t('designer.model')}</FieldLabel>
       <ModelCombobox
+        ariaDescribedBy={errorAria['aria-describedby']}
+        ariaInvalid={errorAria['aria-invalid']}
         disabled={loading || disabled}
         emptyLabel={t('designer.noModelMatches')}
         highlighted={streaming}
-        id="agent-model"
-        onLinkSubscription={() => { window.open('/settings/accounts?tab=ai', '_blank', 'noopener,noreferrer') }}
+        id={id}
+        onLinkSubscription={() => { void navigate('/settings/accounts?tab=ai') }}
         onSelect={onSelect}
         options={options}
         placeholder={loading ? t('designer.loadingModels') : t('designer.searchModels')}
-        tiers={tiers}
         value={selected}
       />
-      {unavailable ? <ModelUnavailableNotice model={model} /> : null}
-      {selected ? <SelectionDetail selected={selected} tiers={tiers} /> : null}
-      {selected?.source === 'local' ? (
-        <LocalModelBindingApproval
-          agentId={agentId}
-          disabled={disabled}
-          key={`${selected.localInferenceHostId ?? 'none'}:${selected.localManifestDigest ?? 'none'}`}
-          onBindingChange={onLocalBindingChange}
-          option={selected}
-        />
+      {unavailable ? <ModelUnavailableNotice model={model} provider={provider} residency={residency} /> : null}
+      {selected ? <SelectionDetail residency={residency} selected={selected} /> : null}
+      {selected && modelOptionUsesExecutor(selected)
+        ? <LocalModelNotice option={selected} teamAgent={teamAgent} /> : null}
+      {selected && modelOptionUsesExecutor(selected) && !disabled
+        ? <LocalModelContextField onEntered={onSelect} option={selected} /> : null}
+      {selected && needsReselect ? (
+        <Notice data-testid="local-model-reselect" tone="warning">
+          <span className="grid justify-items-start gap-2">
+            <span>{t('designer.localReselect')}</span>
+            <button className="admin-button admin-button-secondary" disabled={disabled}
+              onClick={() => onSelect(selected)} type="button">
+              {t('designer.localReselectAction')}
+            </button>
+          </span>
+        </Notice>
       ) : null}
-      <p className="text-xs leading-5 text-[color:var(--tx3)]">
+      {!personalPlan ? <p className="form-field-help text-xs leading-5 text-[color:var(--tx3)]">
         {t('overhaul.localIntro')}{' '}
         <Link className="underline" to="/settings/accounts?tab=ai">{t('overhaul.connectedAccounts')}</Link>
         {t('overhaul.localNoCloud')}
-      </p>
-      {error ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
+      </p> : null}
+      {renderFieldError(id, visibleError)}
     </div>
   )
 }

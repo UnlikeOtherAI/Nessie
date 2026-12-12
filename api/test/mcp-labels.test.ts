@@ -2,13 +2,16 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 
 import { McpScopeError } from '../src/mcp/scopes.js'
-import { nessieMcpTools } from '../src/mcp/server.js'
+import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
-import { getTask } from '../src/sections/tasks/public.js'
+import { getTask } from '../src/services/tasks.js'
 
 // A board's labels through the MCP server, against a real database: the
 // scope gate, `boardId` reaching the shared functions (absent ⇒ the default
@@ -59,6 +62,9 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const org = await prisma.organization.create({ data: { name: `lb ${randomUUID()}` } })
   const [project, other] = await Promise.all(['p', 'q'].map((name) =>
     prisma.project.create({ data: { name, organizationId: org.id } })))
+  // Both projects are in one team: board repaints go to the project's team.
+  const team = await prisma.team.create({ data: { name: `lb team ${randomUUID()}`, projectId: project!.id } })
+  await prisma.project.updateMany({ where: { id: { in: [project!.id, other!.id] } }, data: { teamId: team.id } })
   const user = await prisma.user.create({
     data: { displayName: 'Owner', email: `lb-${randomUUID()}@example.test` },
   })
@@ -94,7 +100,8 @@ const contextFor = (prisma: PrismaClient, s: Seed, published: Published[]): McpT
   encryptionKeyRing: { activeVersion: 'test', keys: { test: 'mcp-labels-encryption-root' } },
   checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
   getTask: async (taskId) =>
-    getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined) as never,
+    getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined,
+      createLivePersonDisplayResolver()) as never,
   isProjectAccessibleToActor: async () => true,
   knowledge: null,
   prisma,
@@ -111,6 +118,75 @@ const cleanup = async (prisma: PrismaClient, s: Seed): Promise<void> => {
   await prisma.organization.delete({ where: { id: s.organizationId } })
   await prisma.user.delete({ where: { id: s.userId } }).catch(() => undefined)
 }
+
+runDatabaseTest('effect runners read, create and delete labels with direct-call validation and scope', async t => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  const context = contextFor(prisma, s, [])
+  const server = buildNessieMcpServer({ teams: [], contextIn: async () => ({ context }) })
+  const client = new Client({ name: 'tool-runners', version: '1' })
+  const [caller, service] = InMemoryTransport.createLinkedPair()
+  t.after(async () => {
+    await client.close()
+    await server.close()
+    await cleanup(prisma, s)
+    await prisma.$disconnect()
+  })
+  await server.connect(service)
+  await client.connect(caller)
+
+  const call = (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: args })
+  const run = (effect: string, name: string, args: Record<string, unknown>) =>
+    call(`nessie_tool_run_${effect}`, { name, arguments: args })
+  const payload = (result: Awaited<ReturnType<typeof call>>) =>
+    JSON.parse((result.content as { text: string }[])[0]!.text)
+  const project = { projectId: s.projectId }
+  const read = 'nessie_label_list'
+  const write = 'nessie_label_create'
+  const remove = 'nessie_label_delete'
+
+  for (const [effect, name, runner] of [
+    ['read', write, 'nessie_tool_run_write'],
+    ['write', remove, 'nessie_tool_run_delete'],
+    ['delete', read, 'nessie_tool_run_read'],
+  ] as const) {
+    const wrong = await run(effect, name, {})
+    assert.equal(wrong.isError, true)
+    assert.equal(payload(wrong).code, 'MCP_TOOL_EFFECT_MISMATCH')
+    assert.equal(payload(wrong).runner, runner)
+    const unknown = await run(effect, 'nessie_missing', {})
+    assert.equal(unknown.isError, true)
+    assert.equal(payload(unknown).code, 'MCP_TOOL_NOT_FOUND')
+  }
+
+  const directInvalid = await call(write, { ...project, name: '' })
+  assert.equal(directInvalid.isError, true)
+  // The runner names the parameter in a structured result; the SDK still refuses the direct call itself.
+  const runnerInvalid = await run('write', write, { ...project, name: '' })
+  assert.equal(runnerInvalid.isError, true)
+  assert.equal(payload(runnerInvalid).code, 'MCP_TOOL_INPUT_INVALID')
+  assert.deepEqual(payload(runnerInvalid).issues.map((issue: { path: string }) => issue.path), ['name'])
+
+  const directRead = await call(read, project)
+  assert.equal(directRead.isError, false)
+  assert.deepEqual(await run('read', read, project), directRead)
+  const created = await run('write', write, { ...project, name: '  Through a runner  ' })
+  assert.equal(created.isError, false, JSON.stringify(created))
+  const label = payload(created).label
+  assert.equal(label.name, 'Through a runner')
+  assert.deepEqual(payload(await call(read, project)).labels.map((entry: { id: string }) => entry.id), [label.id])
+
+  context.scopes = ['boards_read']
+  const denied = await run('delete', remove, { ...project, labelId: label.id })
+  assert.equal(denied.isError, true)
+  assert.equal(payload(denied).scope, 'boards_write')
+  assert.deepEqual(denied, await call(remove, { ...project, labelId: label.id }))
+  context.scopes.push('boards_write')
+  const deleted = await run('delete', remove, { ...project, labelId: label.id })
+  assert.equal(deleted.isError, false, JSON.stringify(deleted))
+  assert.equal(payload(deleted).deleted, true)
+  assert.deepEqual(await run('read', read, project), directRead)
+})
 
 runDatabaseTest('an agent manages a board\'s labels and sets them on a task', async () => {
   const prisma = new PrismaClient()

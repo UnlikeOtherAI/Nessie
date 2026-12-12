@@ -1,4 +1,5 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type {
   CommsConnectionDetail,
   CommsConnectionListResponse,
@@ -6,8 +7,8 @@ import type {
   CommsProvider,
   CommsProvidersResponse,
   CommsResourceToggle,
-  GoogleCapabilityId,
 } from '../../lib/api-client'
+import type { CommsCapabilityId, CommsConnectionStartRequest } from '@nessie/schemas'
 import { commsKeys } from './keys'
 import { accountKeys } from '../accounts/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -42,6 +43,28 @@ export const useCommsProviders = () => {
   })
 }
 
+/**
+ * Whether a provider permission can be offered on this installation: the
+ * operator's approved list where the provider has one (Google), every
+ * permission otherwise. Nothing is offered until the providers have loaded.
+ */
+export const useCapabilityApproved = (provider: string) => {
+  const providers = useCommsProviders()
+  const approved = providers.data?.providers.find((entry) => entry.provider === provider)?.approvedCapabilities
+  return {
+    ready: providers.isSuccess,
+    isApproved: (id: string): boolean => providers.isSuccess && (!approved || approved.includes(id)),
+  }
+}
+
+/**
+ * Whether this installation lets agents post to Slack as the person: off until
+ * the operator has added `chat:write` to the Slack app registration
+ * (`NESSIE_SLACK_POSTING_ENABLED`). Unknown while loading reads as off, so no
+ * surface offers posting it cannot deliver.
+ */
+export const useSlackPostingEnabled = (): boolean => useCommsProviders().data?.slackPosting === true
+
 export const useCommsConnection = (id: string | null) => {
   const apiClient = useApiClient()
   return useQuery<CommsConnectionDetail>({
@@ -53,19 +76,26 @@ export const useCommsConnection = (id: string | null) => {
 }
 
 /**
- * Begin an OAuth connect. Returns the provider authorize URL; the caller opens
- * it in a new tab. Never invalidates — the connection appears after the OAuth
- * callback redirects the user back.
+ * Begin an OAuth connect and return the provider authorize URL. The shared
+ * authorization facade launches consent and refreshes native reads on return;
+ * callers that manage their own flow retain ownership of its launch and refresh.
  */
 export type StartCommsConnectionInput = {
+  mailboxTransferId?: string
   provider: CommsProvider
+  nativeReturn?: CommsConnectionStartRequest['nativeReturn']
+  /**
+   * Come back to this address of the team's own app after consent instead of
+   * Settings › Accounts (the server refuses any other address).
+   */
+  returnTo?: string
   /** Pre-fills the provider account chooser after mailbox discovery. */
   loginHint?: string
-  /** Google capability ids to request. Omitted → the provider default set. */
-  capabilities?: GoogleCapabilityId[]
+  /** Capability ids from the provider's own catalog. Omitted → the provider default set. */
+  capabilities?: CommsCapabilityId[]
   /**
    * Widen this existing connection instead of creating one. The server asks
-   * Google for the union of its current scopes and the new ones.
+   * the provider for the union of its current scopes and the new ones.
    */
   connectionId?: string
 }
@@ -77,9 +107,12 @@ export const useStartCommsConnection = () => {
       const normalized: StartCommsConnectionInput =
         typeof input === 'string' ? { provider: input } : input
       const body: Record<string, unknown> = {}
+      if (normalized.mailboxTransferId) body.mailboxTransferId = normalized.mailboxTransferId
       if (normalized.capabilities) body.capabilities = normalized.capabilities
       if (normalized.connectionId) body.connectionId = normalized.connectionId
       if (normalized.loginHint) body.loginHint = normalized.loginHint
+      if (normalized.returnTo) body.returnTo = normalized.returnTo
+      if (normalized.nativeReturn) body.nativeReturn = normalized.nativeReturn
       return apiClient.post<CommsConnectionStartResponse>(
         `/api/v1/comms/connections/${normalized.provider}/start`,
         body,
@@ -89,15 +122,15 @@ export const useStartCommsConnection = () => {
 }
 
 /**
- * Switch capabilities off locally. This is not a revocation at Google — a
- * provider grant can only be revoked whole — so the copy says "blocked" and
+ * Switch capabilities off locally. This is not a revocation at the provider —
+ * a provider grant can only be revoked whole — so the copy says "blocked" and
  * the server enforces it when a tool asks for a credential.
  */
 export const useUpdateCommsCapabilities = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: { id: string; disabledCapabilities: GoogleCapabilityId[] }) =>
+    mutationFn: (input: { id: string; disabledCapabilities: CommsCapabilityId[] }) =>
       apiClient.patch<CommsConnectionDetail>(
         `/api/v1/comms/connections/${input.id}/capabilities`,
         { disabledCapabilities: input.disabledCapabilities },

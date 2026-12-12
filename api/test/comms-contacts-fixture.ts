@@ -5,17 +5,18 @@ import { Prisma, PrismaClient, type CommsCrmProvider } from '@prisma/client'
 import Fastify from 'fastify'
 import { createPgSecretStore } from '@nessie/mcp-manage'
 import type { AuthorizedActionContext, CommsCustomerSummary } from '@nessie/schemas'
-import { resolveContactIdentity, type SenderFacts } from '@nessie/team-admin'
+import { createLivePersonDisplayResolver, resolveContactIdentity, type SenderFacts } from '@nessie/team-admin'
 
-import { registerCommsContactRoutes } from '../src/sections/comms/routes/comms/contacts.js'
-import { registerCustomerCommsConversationRoutes } from '../src/sections/comms/routes/customer-comms-conversations.js'
+import { registerCommsContactRoutes } from '../src/routes/comms/contacts.js'
+import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import {
   CustomerProviderError,
   type CustomerProvider,
   type CustomerRecordMergeOutcome,
   type CustomerRecordUnmergeOutcome,
-} from '../src/sections/comms/services/comms/customer-provider.js'
+} from '@nessie/team-admin'
+import type { resolveCrmRecordProvider } from '../src/services/comms/crm-records/resolution.js'
 
 /**
  * One unbound organisation for the contact-identities suites
@@ -50,13 +51,21 @@ export const stubCrm = (): StubCrm => {
   }
   const visible = () => [...crm.records.values()].filter((row) => !crm.hidden.has(row.key.recordId))
   const provider: CustomerProvider = {
-    list: async () => ({ records: visible(), nextCursor: null }),
+    // A search matches the record's name, as a CRM's own search would find it.
+    list: async (input) => {
+      crm.calls.push({ method: 'list', args: input })
+      const query = input.query?.toLocaleLowerCase()
+      return {
+        records: visible().filter((row) => !query || row.displayName.toLocaleLowerCase().includes(query)),
+        nextCursor: null,
+      }
+    },
     get: async (recordId) => {
       crm.calls.push({ method: 'get', args: recordId })
       return crm.hidden.has(recordId) ? null : crm.records.get(recordId) ?? null
     },
     create: async () => { throw new Error('not used') },
-    lifecycleSummary: async () => ({ stages: [], total: 0 }),
+    lifecycleStages: async () => ({ stages: [] }), lifecycleSummary: async () => ({ stages: [], total: 0 }),
     findByIdentity: async (input) => {
       crm.calls.push({ method: 'findByIdentity', args: input })
       return visible().filter((record) => (input.email && record.emails.includes(input.email))
@@ -90,13 +99,17 @@ export const crmRecord = (
   phones: input.phones ?? [],
 })
 
+// The team each fixture person stands in — their one team — so an actor built
+// from a person selects it (docs/standards/team-model.md).
+const fixturePersonTeams = new Map<string, string>()
+
 export const actorFor = (
   organizationId: string,
   userId: string,
   uoaIdentity?: typeof UOA_IDENTITY,
 ): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-  tenant: { organizationId },
+  tenant: { organizationId, teamId: fixturePersonTeams.get(userId) as never },
   actionContext: { requestId: randomUUID(), ...(uoaIdentity ? { uoaIdentity } : {}) },
 })
 
@@ -120,6 +133,9 @@ export const seedContacts = async (prisma: PrismaClient) => {
     { teamId: teamA.id, userId: responder.id },
     { teamId: teamB.id, userId: outsider.id },
   ] })
+  for (const [userId, teamId] of [[manager.id, teamA.id], [responder.id, teamA.id], [outsider.id, teamB.id]]) {
+    fixturePersonTeams.set(userId!, teamId!)
+  }
   const endpoint = async (teamId: string, provider: 'email' | 'whatsapp' | 'instagram', label: string) => {
     const created = await prisma.commsEndpoint.create({ data: {
       organizationId: organization.id, teamId, provider, label,
@@ -184,6 +200,7 @@ export const seedContacts = async (prisma: PrismaClient) => {
       await prisma.$executeRaw(Prisma.sql`
         DELETE FROM queue_jobs WHERE payload->>'organizationId' = ${organization.id}
       `)
+      await prisma.salesRelationship.deleteMany({ where: { team: { project: { organizationId: organization.id } } } })
       await prisma.organization.delete({ where: { id: organization.id } })
       await prisma.user.deleteMany({ where: { id: { in: [manager.id, responder.id, outsider.id] } } })
     },
@@ -193,10 +210,12 @@ export const seedContacts = async (prisma: PrismaClient) => {
 export type ContactsSeed = Awaited<ReturnType<typeof seedContacts>>
 
 /** The contact and conversation routes over one stub CRM, acting as whoever `as` names. */
-export const contactsApp = (prisma: PrismaClient, seed: ContactsSeed, crm: StubCrm = stubCrm()) => {
+export const contactsApp = (prisma: PrismaClient, seed: ContactsSeed, crm: StubCrm = stubCrm(),
+  resolveRecordProvider?: typeof resolveCrmRecordProvider) => {
   const app = Fastify()
   let current = actorFor(seed.organizationId, seed.manager.id)
   const deps = {
+    personDisplays: createLivePersonDisplayResolver(),
     prisma,
     encryptionKeyRing: 'isolated-test-encryption-key',
     requireActorContext: () => current,
@@ -208,10 +227,9 @@ export const contactsApp = (prisma: PrismaClient, seed: ContactsSeed, crm: StubC
     sharedModelClient: { embeddingModel: TEST_EMBEDDING_MODEL },
     mcpSecretStore: createPgSecretStore(prisma, 'isolated-test-encryption-key', { refPrefix: 'secret_mcp_' }),
   } as unknown as RouteDeps
-  void app.register(async (scoped) => {
-    registerCommsContactRoutes(scoped, deps, { resolveProvider: async () => crm.provider })
-    registerCustomerCommsConversationRoutes(scoped, deps)
-  }, { prefix: '/api/v1/comms' })
+  registerCommsContactRoutes(app, deps, { resolveProvider: async () => crm.provider,
+    ...(resolveRecordProvider ? { resolveRecordProvider } : {}) })
+  registerCustomerCommsConversationRoutes(app, deps)
   return {
     app,
     crm,

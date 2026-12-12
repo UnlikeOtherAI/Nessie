@@ -5,18 +5,17 @@
 // The two lanes are the whole point. Structural changes (a session started,
 // was retargeted, saved, failed) go through React state — they are rare. The
 // text does not: a `setState` per provider chunk would re-render the channel
-// feed for every few tokens. Deltas and edits mutate a store the frame handler
-// owns, and only the components that actually paint the document subscribe to
-// it, each committing at most once per animation frame — see
-// `document-stream-store.ts`. The bytes are in the store the moment they come
-// off the wire either way.
+// feed for every few tokens. Compose deltas and authorized edit snapshots mutate a store the frame
+// handler owns. Only the components painting the document subscribe to it,
+// each committing at most once per animation frame — see
+// `document-stream-store.ts`. Edit frames request a coalesced snapshot read
+// because its opaque watermark cannot safely order a splice.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import type {
   DocumentStreamDetailResponse,
   DocumentStreamListResponse,
-  DocumentStreamRetargetBody,
 } from '@nessie/schemas'
 import { threadKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -89,11 +88,12 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
   const bufferedRef = useRef(new Map<string, DocumentFrame[]>())
   const detailAttemptsRef = useRef(new Map<string, number>())
   const pendingDetailRef = useRef(new Set<string>())
+  const refreshAfterDetailRef = useRef(new Set<string>())
   const startedAtRef = useRef(new Map<string, number>())
   // Edit sessions persist a whole-document snapshot rather than an append log,
   // which changes what a bootstrap may do with buffered frames.
   const snapshotSessionsRef = useRef(new Set<string>())
-  const cancelledRef = useRef(false)
+  const threadScope = useMemo(() => ({ active: false, threadId }), [threadId])
   // Pending `requestDetail` retries, keyed by session, cancelled on thread switch.
   const retryTimersRef = useRef(new Map<string, number>())
 
@@ -149,9 +149,12 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
    */
   const requestDetail = useCallback(
     (sessionId: string) => {
-      if (!threadId || pendingDetailRef.current.has(sessionId)) {
+      if (!threadScope.active || !threadId || pendingDetailRef.current.has(sessionId)) {
         return
       }
+      const retry = retryTimersRef.current.get(sessionId)
+      if (retry !== undefined) window.clearTimeout(retry)
+      retryTimersRef.current.delete(sessionId)
       const attempts = detailAttemptsRef.current.get(sessionId) ?? 0
       if (attempts >= MAX_DETAIL_ATTEMPTS) {
         return
@@ -161,7 +164,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
 
       void fetchDetail(sessionId)
         .then((detail) => {
-          if (cancelledRef.current) {
+          if (!threadScope.active) {
             return
           }
           const current = entriesRef.current.get(sessionId)
@@ -177,20 +180,23 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
               )
           const buffered = bufferedRef.current.get(sessionId) ?? []
           bufferedRef.current.delete(sessionId)
+          const snapshot = snapshotSessionsRef.current.has(sessionId) || detail.session.status === 'saved'
           const merged = mergeBootstrap(
             base,
             { lastSeq: detail.lastSeq, markdown: detail.markdown, offset: detail.offset },
             buffered,
-            { snapshot: snapshotSessionsRef.current.has(sessionId) },
+            { snapshot },
           )
           if (merged.needsRefetch) {
-            bufferedRef.current.set(sessionId, buffered)
-          } else {
+            if (!snapshot) bufferedRef.current.set(sessionId, buffered)
+          }
+          if (!merged.needsRefetch || snapshot) {
             detailAttemptsRef.current.set(sessionId, 0)
           }
           setEntry(merged.entry, true)
           if (merged.needsRefetch) {
             retryTimersRef.current.set(sessionId, window.setTimeout(() => {
+              if (!threadScope.active) return
               retryTimersRef.current.delete(sessionId)
               requestDetail(sessionId)
             }, DETAIL_RETRY_MS))
@@ -199,7 +205,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
         .catch(() => {
           // A session the viewer cannot read (or that never existed) is not a
           // session: drop it rather than leaving a stuck popup behind.
-          if (cancelledRef.current) {
+          if (!threadScope.active) {
             return
           }
           entriesRef.current.delete(sessionId)
@@ -207,21 +213,37 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
           publish()
         })
         .finally(() => {
+          if (!threadScope.active) return
           pendingDetailRef.current.delete(sessionId)
+          if (refreshAfterDetailRef.current.delete(sessionId)) {
+            detailAttemptsRef.current.delete(sessionId)
+            requestDetail(sessionId)
+          }
         })
     },
-    [fetchDetail, publish, setEntry, threadId],
+    [fetchDetail, publish, setEntry, threadId, threadScope],
   )
 
   /**
    * One path for both text frames: a session that is mid-repair buffers, a hole
-   * buffers and asks for a repair, and anything else merges straight in. The
-   * frame is buffered *as it arrived* so a seq-less edit keeps its place
-   * between the deltas around it.
+   * buffers and asks for a repair. Compose frames merge straight in when
+   * ordered; opaque edit snapshots always request a coalesced authorized read.
    */
   const applyFrame = useCallback(
     (sessionId: string, frame: DocumentFrame) => {
       const current = entriesRef.current.get(sessionId)
+      // A REST snapshot carries no live seq: even a later frame may already be included.
+      if (snapshotSessionsRef.current.has(sessionId)) {
+        bufferFrame(sessionId, frame)
+        if (!pendingDetailRef.current.has(sessionId) && !retryTimersRef.current.has(sessionId)) {
+          retryTimersRef.current.set(sessionId, window.setTimeout(() => {
+            if (!threadScope.active) return
+            retryTimersRef.current.delete(sessionId)
+            requestDetail(sessionId)
+          }, DETAIL_RETRY_MS))
+        }
+        return
+      }
       if (!current || pendingDetailRef.current.has(sessionId)) {
         bufferFrame(sessionId, frame)
         requestDetail(sessionId)
@@ -244,7 +266,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
       }
       setEntry(application.entry, false)
     },
-    [bufferFrame, requestDetail, setEntry],
+    [bufferFrame, requestDetail, setEntry, threadScope],
   )
 
   const applyDelta = useCallback(
@@ -259,6 +281,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
 
   const handleDocumentFrame = useCallback(
     (event: string, data: DocumentFrameData) => {
+      if (!threadScope.active) return
       const sessionId = data.sessionId
       if (!sessionId) {
         return
@@ -269,7 +292,13 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
           snapshotSessionsRef.current.add(sessionId)
         }
       }
+      if (event === 'stream.document.done' || event === 'stream.document.error') {
+        snapshotSessionsRef.current.add(sessionId)
+        detailAttemptsRef.current.delete(sessionId)
+        if (pendingDetailRef.current.has(sessionId)) refreshAfterDetailRef.current.add(sessionId)
+      }
       if (data.restricted) {
+        snapshotSessionsRef.current.add(sessionId)
         // This frame is thread-wide because the live lane cannot filter by
         // viewer. Resolve the session through the viewer-authorized REST route:
         // entitled readers receive the durable document and a 404 drops it.
@@ -305,6 +334,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
 
       // An edit begins: a span is being replaced, so the cursor jumps to it.
       if (event === 'stream.document.edit') {
+        snapshotSessionsRef.current.add(sessionId)
         applyEdit(sessionId, {
           editIndex: data.editIndex ?? 0,
           offset: data.offset ?? 0,
@@ -343,32 +373,8 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
       }
 
       if (event === 'stream.document.done') {
-        const base =
-          current ?? createDocumentStreamEntry({ runId: data.runId ?? '', sessionId })
-        setEntry(
-          {
-            ...base,
-            errorReason: null,
-            result: {
-              chars: data.chars ?? base.markdown.length,
-              pageId: data.pageId ?? '',
-              published: data.published ?? false,
-              spaceId: data.spaceId ?? '',
-              spaceName: data.spaceName ?? null,
-              title: data.title ?? base.title,
-              versionNumber: data.versionNumber ?? 1,
-            },
-            status: 'saved',
-            target: {
-              parentPageId: base.target.parentPageId,
-              parentTitle: base.target.parentTitle,
-              spaceId: data.spaceId ?? base.target.spaceId,
-              spaceName: data.spaceName ?? base.target.spaceName,
-            },
-            title: data.title ?? base.title,
-          },
-          true,
-        )
+        // Saved is shown only with the final authorized bytes, never stale local splice text.
+        requestDetail(sessionId)
         return
       }
 
@@ -386,7 +392,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
         )
       }
     },
-    [applyDelta, applyEdit, requestDetail, setEntry],
+    [applyDelta, applyEdit, requestDetail, setEntry, threadScope],
   )
 
   /**
@@ -397,7 +403,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
    * thinking bootstrap protects a just-started run.
    */
   const bootstrapDocuments = useCallback(() => {
-    if (!threadId) {
+    if (!threadScope.active || !threadId) {
       return
     }
     const requestedAt = Date.now()
@@ -411,7 +417,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
         staleTime: 0,
       })
       .then((response) => {
-        if (cancelledRef.current) {
+        if (!threadScope.active) {
           return
         }
         const protectedSessionIds = new Set(
@@ -437,25 +443,27 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
         // Best effort: a failed bootstrap only costs a late joiner its popup
         // until the next reconnect.
       })
-  }, [apiClient, publish, queryClient, requestDetail, threadId])
+  }, [apiClient, publish, queryClient, requestDetail, threadId, threadScope])
 
   // Opening another thread starts from nothing — a session belongs to the
   // conversation it was written in.
   useEffect(() => {
-    cancelledRef.current = false
+    threadScope.active = true
     entriesRef.current = new Map()
     listenersRef.current = new Map()
     bufferedRef.current = new Map()
     detailAttemptsRef.current = new Map()
     pendingDetailRef.current = new Set()
+    refreshAfterDetailRef.current = new Set()
     startedAtRef.current = new Map()
+    snapshotSessionsRef.current = new Set()
     retryTimersRef.current = new Map()
     setDocumentSessions([])
     return () => {
-      cancelledRef.current = true
+      threadScope.active = false
       for (const timer of retryTimersRef.current.values()) window.clearTimeout(timer)
     }
-  }, [threadId])
+  }, [threadScope])
 
   const documentStore = useMemo<DocumentStreamStore>(
     () => ({
@@ -475,25 +483,4 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
   return { bootstrapDocuments, documentSessions, documentStore, handleDocumentFrame }
 }
 
-export type RetargetDocumentInput = DocumentStreamRetargetBody & { sessionId: string }
-
-/**
- * The address bar's write. Before the save it re-aims where the file will land;
- * after it, the API moves the page it already created — one behaviour from the
- * user's seat.
- */
-export const useRetargetDocumentStream = (threadId?: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation<unknown, Error, RetargetDocumentInput>({
-    mutationFn: (input) =>
-      apiClient.post(`/api/v1/messaging/threads/${threadId}/document-streams/${input.sessionId}/target`, {
-        parentPageId: input.parentPageId ?? null,
-        spaceId: input.spaceId,
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: threadKeys.documentStreams(threadId) })
-    },
-  })
-}
+export { useRetargetDocumentStream, type RetargetDocumentInput } from './document-stream-retarget'

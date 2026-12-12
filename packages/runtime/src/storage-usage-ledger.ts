@@ -27,6 +27,10 @@ export type StorageStoreOperation =
   | 'delete.thumbnail'
   | 'move.out'
   | 'move.in'
+  // A public copy of an attachment (`FileService.publishPublicObject`): its own
+  // object, so its own bytes, settled per key — see ./files/public-objects.ts.
+  | 'store.public'
+  | 'delete.public'
 
 /**
  * Record a signed at-rest byte delta. FileService is the sole writer, making

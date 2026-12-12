@@ -52,3 +52,14 @@ test('limits come from the Meta package and count in their own unit', () => {
   assert.equal(commsReplyLength('facebook', text), 11, 'characters are code points')
   assert.equal(commsReplyLength('instagram', text), Buffer.byteLength(text, 'utf8'))
 })
+
+test('WhatsApp text replies close at 24 hours even with a human agent tag', () => {
+  for (const author of ['person', 'agent'] as const) {
+    const input = { provider: 'whatsapp', author, humanAgentTag: true, lastInboundAt } as const
+    assert.deepEqual(commsReplyWindow({ ...input, now: at(24 * HOUR - 1) }),
+      { state: 'open', closesAt: at(24 * HOUR).toISOString(), extended: false })
+    assert.equal(commsReplyWindow({ ...input, now: at(24 * HOUR) }).state, 'closed')
+    assert.equal(commsReplyWindow({ ...input, lastInboundAt: null, now: at(0) }).state, 'closed')
+  }
+  assert.deepEqual(commsReplyLimit('whatsapp'), { unit: 'characters', max: 4096 })
+})

@@ -11,7 +11,7 @@ import {
   parseUserId,
   withActionContext,
 } from '@nessie/schemas'
-import { resolveDisclosureViewer } from '@nessie/runtime'
+import { consumeActorHumanAuthority, prepareDerivedActorHumanAuthority, resolveDisclosureViewer } from '@nessie/runtime'
 import {
   deliverGlobalAgentBrief,
   ensureGlobalAgentBootstrap,
@@ -31,6 +31,7 @@ import {
   requireConsumedSources,
 } from './tool-message-basis.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { resolveActingMember, resolveRunTeamId } from './access.js'
 
 /**
  * `agent_handoff` — pass the conversation to a global agent (D8).
@@ -118,7 +119,7 @@ export const computeHandoffBriefBasis = (input: {
   destination: {
     channelId: string
     organizationId: string
-    projectId: string
+    projectId: string | null
     teamId: string
   }
   requesterScopes: readonly BasisScope[]
@@ -146,24 +147,23 @@ export const runAgentHandoffTool = async (
   }
   const organizationId = context.channel.organizationId
 
-  // The acting membership is re-read live, exactly as the route-mirroring
-  // PA tools do: a run's actor context is a snapshot from enqueue time.
-  const membership = await context.prisma.organizationMember.findUnique({
-    where: { organizationId_userId: { organizationId, userId: requesterUserId } },
-    select: { deactivatedAt: true, role: true },
-  })
-  if (!membership || membership.deactivatedAt) {
-    throw new Error(
-      'Your access to this organisation is not active, so I cannot open a specialist '
-      + 'conversation for you.',
-    )
-  }
+  const organization = await context.prisma.organization.findUnique({ where: { id: organizationId },
+    select: { externalOrgId: true } })
+  // An unbound install owns its local requester membership. A bound run cannot
+  // exchange its owner's captured proof for the person who happened to ask.
+  const requesterContext = !organization?.externalOrgId ? { ...context, actorContext: {
+    ...context.actorContext, actionContext: { ...context.actorContext.actionContext,
+      effectiveUserId: parseUserId(requesterUserId) },
+  } } : context
+  const membership = await resolveActingMember(requesterContext)
+  if (membership.userId !== requesterUserId) throw new Error('The requesting person must authorize this handoff.')
 
   // Idempotent, and the same function login runs — the person may never have
   // opened this DM.
   const home = await ensureGlobalAgentBootstrap(context.prisma, {
     blueprint,
     organizationId,
+    teamId: resolveRunTeamId(context),
     userId: requesterUserId,
   })
   const destination = await context.prisma.channel.findUniqueOrThrow({
@@ -175,7 +175,8 @@ export const runAgentHandoffTool = async (
     context.prisma,
     organizationId,
     requesterUserId,
-    { uoaIdentity: context.actorContext.actionContext.uoaIdentity },
+    // Judged in the team this conversation works in.
+    { teamId: resolveRunTeamId(context), uoaIdentity: context.actorContext.actionContext.uoaIdentity },
   )
   const briefBasis = computeHandoffBriefBasis({
     consumed: consumedSources.list(),
@@ -194,11 +195,11 @@ export const runAgentHandoffTool = async (
   // (`resolveDelegatedRequesterUserId`). The tenant is deliberately the origin
   // run's, not the hidden system team's: it decides Ledger attribution, and an
   // ordinary message typed into this DM carries the poster's session tenant too.
-  const destinationActorContext = withActionContext(
+  const targetActorContext = withActionContext(
     {
-      ...context.actorContext,
+      ...membership.actorContext,
       actor: {
-        ...context.actorContext.actor,
+        ...membership.actorContext.actor,
         actorId: requesterUserId,
         actorType: 'user' as const,
         roles: [membership.role],
@@ -212,8 +213,19 @@ export const runAgentHandoffTool = async (
     },
   )
 
+  const derived = organization?.externalOrgId
+    ? await prepareDerivedActorHumanAuthority(membership.actorContext, targetActorContext) : null
+  if (organization?.externalOrgId && (derived?.decision.status !== 'allowed' || !derived.actorContext)) {
+    throw new Error('The original author must authorize this handoff again.')
+  }
+  const destinationActorContext = derived?.actorContext ?? targetActorContext
+
   const now = new Date()
   const committed = await context.prisma.$transaction(async (tx) => {
+    if (organization?.externalOrgId
+      && (await consumeActorHumanAuthority(tx, destinationActorContext)).status !== 'allowed') {
+      throw new Error('The original author must authorize this handoff again.')
+    }
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(
         hashtextextended(${`agent-handoff:${requesterUserId}:${blueprint.slug}`}, 0)
@@ -250,6 +262,12 @@ export const runAgentHandoffTool = async (
       content: args.brief,
       destinationChannelId: destination.id,
       idempotencyKey: `handoff:${runContext.run.id}:${blueprint.slug}`,
+      handoff: {
+        cooldownUntil: new Date(now.getTime() + HANDOFF_COOLDOWN_MS),
+        expiresAt: new Date(now.getTime() + HANDOFF_EXPIRY_MS),
+        fromAgentId: context.agentId, originRunId: runContext.run.id,
+        requestedByUserId: requesterUserId, targetSlug: blueprint.slug,
+      },
       metadata: AgentHandoffBriefMetadataSchema.parse({
         fromAgentId: context.agentId,
         originChannelId: runContext.channel.id,
@@ -273,22 +291,6 @@ export const runAgentHandoffTool = async (
     await insertPrivateConversationSources(tx, context, {
       messageId: brief.briefMessageId,
       organizationId,
-    })
-
-    await tx.agentHandoffRequest.create({
-      data: {
-        briefMessageId: brief.briefMessageId,
-        cooldownUntil: new Date(now.getTime() + HANDOFF_COOLDOWN_MS),
-        destinationChannelId: destination.id,
-        destinationThreadId: home.threadId,
-        expiresAt: new Date(now.getTime() + HANDOFF_EXPIRY_MS),
-        fromAgentId: context.agentId,
-        organizationId,
-        originRunId: runContext.run.id,
-        requestedByUserId: requesterUserId,
-        targetAgentId: home.agentId,
-        targetSlug: blueprint.slug,
-      },
     })
 
     // The doorway: an ordinary agent-authored message, not an interactive card.

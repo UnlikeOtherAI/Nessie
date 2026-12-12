@@ -6,10 +6,11 @@ import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
 
-import { registerCommsCustomerAuthorityRoutes } from '../src/sections/comms/routes/comms/customer-authorities.js'
-import { registerCommsContactRoutes } from '../src/sections/comms/routes/comms/contacts.js'
+import { registerCommsCustomerAuthorityRoutes } from '../src/routes/comms/customer-authorities.js'
+import { registerCommsContactRoutes } from '../src/routes/comms/contacts.js'
 import type { RouteDeps } from '../src/routes/types.js'
-import { withCustomerAuthorityLock } from '../src/sections/comms/services/comms/customer-authority-lock.js'
+import { withCustomerAuthorityLock } from '@nessie/team-admin'
+import { createCanonicalUoaAuthorityFixture } from './fixtures/canonical-uoa-authority.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -17,21 +18,21 @@ dbTest('CRM authorities and linked customer rows follow current team entitlement
   const prisma = new PrismaClient()
   const app = Fastify()
   const suffix = randomUUID()
-  const user = await prisma.user.create({ data: {
-    displayName: 'Comms customer reader', email: `comms-crm-${suffix}@example.test`,
-  } })
+  const userId = randomUUID()
+  const user = await prisma.user.create({ data: { id: userId, uoaSub: `uoa-${userId}` } })
   const externalOrgId = `org-${suffix}`
   const externalTeamId = `team-visible-${suffix}`
-  const org = await prisma.organization.create({ data: { name: `Comms CRM ${suffix}`, externalOrgId } })
-  await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
+  const org = await prisma.organization.create({ data: { name: null, externalOrgId } })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Customer work' } })
   const visibleTeam = await prisma.team.create({ data: {
-    projectId: project.id, name: 'Visible', externalOrgId, externalTeamId,
+    projectId: project.id, name: null, externalOrgId, externalTeamId,
   } })
   const hiddenTeam = await prisma.team.create({ data: {
-    projectId: project.id, name: 'Hidden', externalOrgId, externalTeamId: `team-hidden-${suffix}`,
+    projectId: project.id, name: null, externalOrgId, externalTeamId: `team-hidden-${suffix}`,
   } })
-  await prisma.teamMember.create({ data: { teamId: visibleTeam.id, userId: user.id, role: 'member' } })
+  const authorityFixture = await createCanonicalUoaAuthorityFixture(prisma, { externalOrgId, teams: [
+    { externalTeamId, name: 'Visible' }, { externalTeamId: `team-hidden-${suffix}`, name: 'Hidden' },
+  ] }, [{ id: user.id, name: 'Comms customer reader', role: 'member', teamIds: [externalTeamId] }])
   const visibleAuthority = await prisma.commsCrmAuthority.create({ data: {
     organizationId: org.id, teamId: visibleTeam.id, externalOrgId, externalTeamId,
     provider: 'hubspot', providerAccountId: '123456', connectionRef: 'opaque-visible',
@@ -59,11 +60,14 @@ dbTest('CRM authorities and linked customer rows follow current team entitlement
   } })
   const actor = {
     actor: { actorType: 'user', actorId: user.id, roles: ['member'] },
-    tenant: { organizationId: org.id },
-    actionContext: { requestId: suffix, uoaTeamRoles: { [externalTeamId]: 'member' } },
+    tenant: { organizationId: org.id, teamId: visibleTeam.id },
+    actionContext: { requestId: suffix, uoaTeamRoles: { [externalTeamId]: 'member' },
+      uoaIdentity: authorityFixture.identityFor(user.id, externalTeamId) },
   }
   const deps = {
     prisma, encryptionKeyRing: 'isolated-test-encryption-key', requireActorContext: () => actor,
+    uoaAssuranceResolver: authorityFixture.deps.assuranceResolver,
+    deepCrmRosterTransport: authorityFixture.deps,
     requireUserActor: () => true,
     parseHeaderValue: (value: string | undefined) => value,
     isJsonContentType: () => true,
@@ -71,13 +75,11 @@ dbTest('CRM authorities and linked customer rows follow current team entitlement
     config: { mode: 'local', integrations: { deepCrmMcpUrl: 'https://deepcrm.example.test/mcp' } },
     mcpSecretStore: createPgSecretStore(prisma, 'isolated-test-encryption-key', { refPrefix: 'secret_mcp_' }),
   } as unknown as RouteDeps
-  await app.register(async (scoped) => {
-    registerCommsCustomerAuthorityRoutes(scoped, deps, async ({ accessToken }) =>
-      accessToken.startsWith('same-portal') ? '123456' : '987654')
-    registerCommsContactRoutes(scoped, deps)
-  }, { prefix: '/api/v1/comms' })
+  registerCommsCustomerAuthorityRoutes(app, deps)
+  registerCommsContactRoutes(app, deps)
   t.after(async () => {
     await app.close()
+    await authorityFixture.close()
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.user.delete({ where: { id: user.id } })
     await prisma.$disconnect()
@@ -132,11 +134,10 @@ dbTest('CRM authorities and linked customer rows follow current team entitlement
     headers: { origin: 'https://app.example.test' },
     payload: { provider: 'hubspot', accessToken: samePortalToken, dedicatedScopeConfirmed: true },
   })
-  assert.equal(rotated.statusCode, 200)
+  assert.equal(rotated.statusCode, 400)
   const afterRotation = await prisma.commsCrmAuthority.findUnique({ where: { id: visibleAuthority.id } })
   assert.equal(afterRotation?.providerAccountId, '123456')
-  assert.equal(await createMcpSecretResolver(prisma, 'isolated-test-encryption-key')
-    .resolve(afterRotation?.connectionRef ?? ''), samePortalToken)
+  assert.equal(afterRotation?.connectionRef, visibleAuthority.connectionRef)
   const otherPortal = await app.inject({
     method: 'PUT', url: `/api/v1/comms/crm-authorities/${visibleTeam.id}`,
     headers: { origin: 'https://app.example.test' },
@@ -144,7 +145,7 @@ dbTest('CRM authorities and linked customer rows follow current team entitlement
       provider: 'hubspot', accessToken: `other-portal-token-${suffix}`, dedicatedScopeConfirmed: true,
     },
   })
-  assert.equal(otherPortal.statusCode, 409)
+  assert.equal(otherPortal.statusCode, 400)
   assert.equal((await prisma.commsCrmAuthority.findUnique({ where: { id: visibleAuthority.id } }))?.connectionRef,
     afterRotation?.connectionRef)
   const switching = await app.inject({

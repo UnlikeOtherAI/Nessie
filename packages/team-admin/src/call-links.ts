@@ -2,6 +2,8 @@ import { randomBytes as nodeRandomBytes } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { CallAuthorityError, consumeCallActorAuthority } from './call-authority.js'
 import {
   createGoogleMeetSpace,
   GOOGLE_MEET_CREATE_SCOPE,
@@ -9,11 +11,14 @@ import {
 } from '@nessie/comms-google'
 import { z } from 'zod'
 
+import { createTeamsMeeting, MicrosoftApiError } from '@nessie/comms-microsoft'
+
 import {
   CommsCredentialCoordinatorError,
-  loadUserGoogleCommsCredential,
   markCommsConnectionNeedsReauthorization,
 } from './comms-credential-coordinator.js'
+import { loadUserGoogleCommsCredential, loadUserMicrosoftCommsCredential } from './comms-account-selection.js'
+import { graphFetch } from './microsoft-graph-transport.js'
 
 export const CallLinkProviderSchema = z.enum([
   'google_meet',
@@ -30,6 +35,11 @@ export type CallLinkErrorCode =
   | 'MEET_LINK_FAILED'
   | 'PROVIDER_NOT_CONFIGURED'
   | 'TEAM_NOT_FOUND'
+  | 'MICROSOFT_NOT_CONNECTED'
+  | 'MICROSOFT_ACCOUNT_AMBIGUOUS'
+  | 'TEAMS_SCOPE_MISSING'
+  | 'MICROSOFT_REAUTH_REQUIRED'
+  | 'TEAMS_LINK_FAILED'
 
 export class CallLinkError extends Error {
   readonly code: CallLinkErrorCode
@@ -52,7 +62,8 @@ export const isCallLinkProviderConfigured = (
   env: CallLinkEnvironment = process.env,
 ): boolean => {
   if (provider === 'jitsi') return true
-  if (provider === 'microsoft_teams') return false
+  // A PKCE public client needs no secret; the connector registers on the id alone.
+  if (provider === 'microsoft_teams') return Boolean(env['NESSIE_COMMS_MICROSOFT_CLIENT_ID'])
   return Boolean(
     env['NESSIE_COMMS_GOOGLE_CLIENT_ID']
     && env['NESSIE_COMMS_GOOGLE_CLIENT_SECRET'],
@@ -108,6 +119,7 @@ export type CreateCallLinkInput = {
    * refused on mismatch, the way `loadChannelTeamProject` already does it.
    */
   organizationId: string
+  sourceActor?: AuthorizedActionContext
   /**
    * How this caller earned the right to mint a link for this team. Stated, not
    * inherited — the same reason `createProjectForUser` keeps its owner gate out
@@ -115,14 +127,15 @@ export type CreateCallLinkInput = {
    *
    * - `team_member`: the caller NAMED the team (the request body, a tool
    *   argument), so being in it is the whole entitlement, and `TeamMember` is
-   *   checked here. Organisation membership is not enough:
+   *   checked in local mode; bound callers use canonical selected-team authority.
+   *   Organisation membership is not enough:
    *   `docs/standards/team-model.md` makes the team the unit people are members
    *   of, and treating "in the org" as sufficient erases that level.
    * - `channel_member`: the caller named a CHANNEL and the team was derived
    *   from it. `startCallForUser` has already required membership of that
    *   channel, which is the narrower fact — a public channel's members are not
-   *   necessarily in its team, so re-checking `TeamMember` here would refuse
-   *   calls the call route allows.
+   *   necessarily in its team in local mode. Bound callers always require
+   *   original canonical selected-team authority as well as the channel grant.
    */
   entitlement: 'team_member' | 'channel_member'
   teamId: string
@@ -141,6 +154,9 @@ export type CreateCallLinkDependencies = {
   randomBytes?: (size: number) => Uint8Array
   loadGoogleCredential?: typeof loadUserGoogleCommsCredential
   createGoogleMeeting?: typeof createGoogleMeetSpace
+  loadMicrosoftCredential?: typeof loadUserMicrosoftCommsCredential
+  createTeamsMeeting?: typeof createTeamsMeeting
+  now?: () => Date
 }
 
 const mapCredentialError = (error: CommsCredentialCoordinatorError): CallLinkError => {
@@ -157,6 +173,64 @@ const mapCredentialError = (error: CommsCredentialCoordinatorError): CallLinkErr
     return new CallLinkError('GOOGLE_REAUTH_REQUIRED')
   }
   return new CallLinkError('GOOGLE_REAUTH_REQUIRED')
+}
+
+const mapMicrosoftCredentialError = (error: CommsCredentialCoordinatorError): CallLinkError => {
+  if (error.code === 'CONNECTION_NOT_FOUND' || error.code === 'CREDENTIAL_MISSING') {
+    return new CallLinkError('MICROSOFT_NOT_CONNECTED')
+  }
+  if (error.code === 'SCOPE_MISSING' || error.code === 'CAPABILITY_BLOCKED') {
+    return new CallLinkError('TEAMS_SCOPE_MISSING')
+  }
+  if (error.code === 'AMBIGUOUS_ACCOUNT') return new CallLinkError('MICROSOFT_ACCOUNT_AMBIGUOUS')
+  return new CallLinkError('MICROSOFT_REAUTH_REQUIRED')
+}
+
+/** How long the Teams meeting behind a call link is booked for; it stays joinable after. */
+const TEAMS_CALL_MINUTES = 60
+
+/**
+ * A Teams link for a call, made with the caller's own Microsoft account and
+ * its `teams.meetings.create` permission — the same credential chokepoint an
+ * agent tool uses, so a blocked or missing permission refuses here too.
+ */
+const createTeamsCallLink = async (
+  prisma: PrismaClient,
+  input: CreateCallLinkInput,
+  dependencies: CreateCallLinkDependencies,
+): Promise<string> => {
+  let credential
+  try {
+    const encryptionSecret = dependencies.encryptionSecret
+    if (!encryptionSecret) throw new CallLinkError('TEAMS_LINK_FAILED')
+    credential = await (dependencies.loadMicrosoftCredential ?? loadUserMicrosoftCommsCredential)(prisma, {
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      userId: input.userId,
+      capabilityId: 'teams.meetings.create',
+      encryptionSecret,
+    })
+  } catch (error) {
+    if (error instanceof CommsCredentialCoordinatorError) throw mapMicrosoftCredentialError(error)
+    throw error
+  }
+  try {
+    await consumeCallActorAuthority(prisma, input)
+    const start = (dependencies.now ?? (() => new Date()))()
+    const { joinUrl } = await (dependencies.createTeamsMeeting ?? createTeamsMeeting)(
+      graphFetch, credential.credential.accessToken,
+      { subject: 'Nessie call', start, end: new Date(start.getTime() + TEAMS_CALL_MINUTES * 60_000) },
+    )
+    await consumeCallActorAuthority(prisma, input)
+    return joinUrl
+  } catch (error) {
+    if (error instanceof CallAuthorityError) throw error
+    if (error instanceof MicrosoftApiError && error.needsReauthorization) {
+      await markCommsConnectionNeedsReauthorization(prisma, credential.id)
+      throw new CallLinkError('MICROSOFT_REAUTH_REQUIRED')
+    }
+    throw new CallLinkError('TEAMS_LINK_FAILED')
+  }
 }
 
 /**
@@ -181,20 +255,10 @@ export const createCallLinkForTeamUser = async (
     throw new CallLinkError('TEAM_NOT_FOUND')
   }
 
-  const activeInOrganization = await prisma.organizationMember.findFirst({
-    where: {
-      organizationId: input.organizationId,
-      userId: input.userId,
-      deactivatedAt: null,
-    },
-    select: { id: true },
-  })
-  if (!activeInOrganization) throw new CallLinkError('TEAM_NOT_FOUND')
-
-  if (input.entitlement === 'team_member') {
+  const authority = await consumeCallActorAuthority(prisma, input)
+  if (authority === 'local' && input.entitlement === 'team_member') {
     const teamMembership = await prisma.teamMember.findUnique({
-      where: { teamId_userId: { teamId: input.teamId, userId: input.userId } },
-      select: { id: true },
+      where: { teamId_userId: { teamId: input.teamId, userId: input.userId } }, select: { id: true },
     })
     if (!teamMembership) throw new CallLinkError('TEAM_NOT_FOUND')
   }
@@ -219,7 +283,7 @@ export const createCallLinkForTeamUser = async (
     }
   }
   if (provider === 'microsoft_teams') {
-    throw new CallLinkError('PROVIDER_NOT_CONFIGURED', provider)
+    return { provider, meetingUri: await createTeamsCallLink(prisma, input, dependencies) }
   }
 
   let credential
@@ -232,6 +296,7 @@ export const createCallLinkForTeamUser = async (
       dependencies.loadGoogleCredential ?? loadUserGoogleCommsCredential
     )(prisma, {
       organizationId: input.organizationId,
+      teamId: input.teamId,
       userId: input.userId,
       requiredScopes: [GOOGLE_MEET_CREATE_SCOPE],
       capabilityId: 'meet.create',
@@ -245,11 +310,14 @@ export const createCallLinkForTeamUser = async (
   }
 
   try {
+    await consumeCallActorAuthority(prisma, input)
     const meetingUri = await (
       dependencies.createGoogleMeeting ?? createGoogleMeetSpace
     )(credential.credential.accessToken)
+    await consumeCallActorAuthority(prisma, input)
     return { provider, meetingUri }
   } catch (error) {
+    if (error instanceof CallAuthorityError) throw error
     if (error instanceof GoogleMeetApiError && error.status === 401) {
       await markCommsConnectionNeedsReauthorization(prisma, credential.id)
       throw new CallLinkError('GOOGLE_REAUTH_REQUIRED')

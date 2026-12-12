@@ -1,0 +1,486 @@
+{
+  "financePayrollSetup": {
+    "title": "İşverenleri ve departmanları kurun",
+    "text": [
+      "<strong>Yönetim › Finans › İşverenler ve departmanlar</strong> bölümünde bir işveren ekleyin ve yasal bilgileri girmeden önce ülkesini seçin. <strong>Bordro</strong> bölümünde yürürlük tarihini ve ikinci bir kişinin onay vermesi gerekip gerekmediğini belirleyin. Departmanları ve maliyet kodlarını ekleyin.",
+      "Yönetim › Finans › Erişim bölümünde yetkili bir ekip yöneticisi veya platform yöneticisi bir ekip üyesini seçip bordro rollerini işaretleyebilir. Onaylar için belirli departmanları veya tüm departmanları seçin. Bir rolü kaldırmak için işaretini kaldırıp kaydedin.",
+      "<strong>Bordro yöneticisi</strong> bordroyu hazırlar. <strong>Bordro onaylayıcısı</strong> kendisine atanan departmanları inceler. Gerektiğinde her iki rolü birlikte verin ve bordroyu dışa aktarma gibi görevler için ayrı yetkiler tanımlayın. Ekibin tek yöneticisiyseniz Yönetim › Finans › Erişim › Bordro rolleri bölümünde <strong>kendinizi</strong> seçin. Bordroyu hazırlamak için <strong>Bordro yöneticisi</strong>, işverenleri ve onay tercihlerini yapılandırmak için <strong>Bordro kurulumu</strong> rolünü seçin. Bordroyu kendiniz onaylamak için <strong>Bordro onaylayıcısı</strong> rolünü de seçip <strong>Rolü kaydet</strong> seçeneğine basın. Bordroyu başlatmadan önce Finans ayarları › Bordro › Onay bölümünde <strong>İkinci bir kişi onaylamalı</strong> seçeneğini kapatın. Finans bölümünün görünmesi maaşlara erişim sağlamaz."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Çalışma saatlerini ve devamsızlıkları kaydedin",
+    "text": [
+      "<strong>Finans › Bordro › Saatler ve devamsızlıklar</strong> bölümünde bir bordro dönemi ve bir kişi seçin. Her gün için çalışma saatlerini veya izni kaydedin. Kayıtları bordroda kullanmadan önce inceleyin ve onaylayın.",
+      "Kendi çalışma saatlerinizi kaydetmek için <strong>Finans › Maaşım ve giderlerim › Saatler ve devamsızlıklar</strong> bölümünü açın.",
+      "Satırları yapıştırmak veya bir dosya yüklemek için <strong>Saatleri getir</strong> seçeneğini seçin. Sicil numarasını, tarihi ve saatleri eşleştirin. Ekstra saat sütunlarını anlaşılan oranlara göre adlandırın. Her satırı inceleyin ve içe aktarın. Orijinal dosyayı bulun ve bordro dönemi geçmişinde dokunulmamış bir içe aktarmayı geri alın. Bir oran belirlemek için kişinin sözleşmesini açıp <strong>Saatlik oranlar ve süre</strong> seçeneğini seçin."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Kişileri veya bordro tutarlarını içe aktarın",
+    "text": [
+      "<strong>Bordrodaki kişiler</strong> bölümünde <strong>Kişileri içe aktar</strong> seçeneğini seçin. Bordro sağlayıcınızdan gelen tutarlar için bir taslak bordro çalışması açın ve <strong>Tutarları getir</strong> seçeneğini seçin. Sütunları eşleştirin, satırları inceleyin ve içe aktarmayı uygulayın.",
+      "Orijinal dosyayı bulmak veya kayıtları hâlâ kullanılmayan bir kişi içe aktarmasını geri almak için <strong>Bordrodaki kişiler › İçe aktar › Geçmiş içe aktarmalar</strong> bölümünü açın. İçe aktardıktan sonra içe aktarılan kişiyi açıp seçtiğiniz ekipten bir üyeyle ilişkilendirin. Bu bağı daha sonra değiştirmek için kişinin <strong>Sözleşme</strong>sini açıp <strong>Ekip üyesini değiştir</strong> seçeneğini seçin.",
+      "Yeni bir kişi oluşturan bir içe aktarma satırını incelerken, oturum açmalarını bağlamak için mevcut ekipten bir üye seçebilirsiniz."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Bordrolarınızı bulun",
+    "text": [
+      "<strong>Finans › Maaşım ve giderlerim › Bordrolar</strong> bölümünde kimliğinizi doğrulayarak düzenlenmiş bordrolarınızı görüntüleyin ve indirin.",
+      "Yetkili bordro personeli, düzenlenmiş bordroları tamamlanmış bordro döneminden açabilir ve istendiğinde kimliğini doğrulayabilir."
+    ]
+  },
+  "financePayroll": {
+    "title": "Bordro hazırlama",
+    "steps": [
+      "Finans bölümünde bordrolu çalışanlar listesini açın. Sicil numarasını ve sözleşme koşullarını yürürlük tarihiyle birlikte girin. Birini bordroya eklerken, adını bordrolarda görünmesi gerektiği şekilde girin. Oturum açmalarını bağlama isteğe bağlıdır. Adı daha sonra gerekçe belirterek düzeltebilirsiniz. Düzenlenen bordrolar düzenlendiği adla kalır.",
+      "Bordroda <strong>Bordro dönemi başlat</strong> seçeneğini seçin ve işvereni belirleyin. Önerilen haftalık veya aylık tarihleri inceleyin; gerekiyorsa dönemi ve gerçek <strong>Ödeme günü</strong>nü ayarlayın. Birleşik Krallık bordrosu için PAYE'de kullanılan ayrı <strong>Birleşik Krallık vergilendirme ödeme tarihi</strong>ni kontrol edin. Gerekirse PAYE tarihini değiştirin.",
+      "Her çalışanın kaydını açarak kazançları, kesintileri ve işveren katkılarını inceleyin. Tutarları elle girerken kaynağını belirtin. Yapılandırılmış düzenli bir kalem kullanmak için <strong>Düzenli bordro kalemi ekle</strong> seçeneğini seçin, kalemi belirleyin ve tutarını girin.",
+      "Aynı işverene ve aynı para birimine ait önceki tamamlanmış bordro dönemiyle alınan net ödemeyi karşılaştırmak için <strong>Neler değişti</strong> bölümünü açın. Departman ara toplamlarını görmek için <strong>Toplamlar</strong> bölümünü açın. İnceleme yalnızca erişiminiz olan kişileri ve toplamları içerir.",
+      "Onaydan önce döneme dahil edilmesi gereken herkesi ekleyin veya her çıkarma için bir gerekçe kaydedin. Birini bir ödemeden çıkarırken, o dönem için ücret ödenmemesi gerektiğini mi yoksa daha sonra ödeneceğini mi belirtin ve bir not ekleyin.",
+      "Bordro çalışmasının onay kuralına uyun. Bordroları düzenlemek için çalışmayı tamamlayın. Tamamlanmış bir çalışmayı düzeltmek için onu açın ve fark için bir düzeltme oluşturun."
+    ],
+    "after": [
+      "Onaylayabileceğiniz veya tamamlayabileceğiniz bordro dönemlerini bulmak için Bordro sayfasında <strong>Dikkat gerektiriyor</strong> bölümünü açın. Bir dönem ikinci bir onaylayıcı gerektiriyorsa, bordro onaylama rolüne sahip başka bir kişiden incelemesini isteyin.",
+      "Ertelenen ücret için <strong>Dikkat gerektiriyor</strong> bölümünden asıl dönemin takip bordrosunu açın. Çakışan tarihler için daha önce düzenlenen ücret pusulalarını ve düzeltmelerini inceleyin. <strong>Kalan ücreti gir</strong> veya <strong>Pusulaların ücretin tamamını kapsadığını onayla</strong> seçeneğini seçip gerekçeyi kaydedin. Hatırlatmayı kaldırmak için takip bordrosunu tamamlayın.",
+      "Önceki koşulları düzeltmek için kişinin <strong>Sözleşme</strong>sini açıp <strong>Bir hatayı düzelt</strong> seçeneğini seçin. Sürümü seçin, doğru bilgileri girin ve bir gerekçe belirtin. Orada listelenen kilitli bordro dönemlerini inceleyin. Tamamlanmış bir dönem için farkı içeren taslak açmak üzere <strong>Düzeltme hazırla</strong> seçeneğini seçin.",
+      "Nessie dışında ödeme yaptıktan sonra tamamlanmış dönemin <strong>Ödemeler</strong> sekmesini açın ve <strong>Ödendi olarak işaretle</strong> seçeneğini kullanın. Henüz ödeme yapmadığınız kişileri temizleyin. Tarihi ve ödemenin yapıldığı hesabı girin, ardından bir ödeme referansınız varsa ekleyip kaydedin. Kaydı geri almak isterseniz bir gerekçe belirtin. Orijinal kayıt Geçmiş'te kalır. Ödeme tarihi için finans defterinin raporlama saat dilimi geçerlidir. Ayarlanana kadar UTC kullanılır.",
+      "27 AB ülkesi ve Birleşik Krallık için çalışma belgelerini muhasebecinize iletmek üzere dışa aktarın. Aktarıma kendi ücretiniz de dâhilse kimliğinizi doğrulayın. Beyannameleri göndermek için kullandığınız bordro hizmeti sağlayıcısını veya beyan sürecini kullanın."
+    ]
+  },
+  "teamFinance": {
+    "title": "Ekip finanslarıyla çalışma",
+    "text": [
+      "Ekibinizi seçin ve ana gezinmede <strong>Finans</strong> bölümünü açın. Her ekibin kendi kayıtları vardır. Bu ekipteki erişiminiz, neleri görebileceğinizi ve değiştirebileceğinizi belirler.",
+      "Finans ayarlarında Erişim bölümünü açın. Yetkili bir ekip yöneticisi bir üyeye kasa defterini okuma yetkisi veya muhasebeci rolü verebilir.",
+      "Arama yapmak veya sonuçları daraltmak için liste başlığının yanındaki filtreleri açın. Simgedeki sayı etkin filtre sayısını gösterir.",
+      "Takvimi açmak için tarih alanına dokunun veya tıklayın. Tarih alanında bir gün, ay alanında ise bir ay seçin.",
+      "Kurulum sırasında örnek kayıtları görmek için <strong>Örneği görüntüle</strong> seçeneğini açın. Ekip kasa defterinde, zaten hareket etmiş parayı kaydedersiniz. Bir transfer kaydı bile yalnızca hareketi kendi defterlerinize işler.",
+      "Bağlı bir program Xero hesap defterlerinin sahipliğini değiştirmeyi isterse <strong>Uygulamalar</strong> › <strong>Xero</strong> › <strong>Genel bakış</strong> yolunu açın. Ekibin bağlantısını seçip Xero kuruluşunu kontrol edin, ardından talebi onaylayın veya reddedin. Nessie Finans, Xero olmadan da çalışır."
+    ],
+    "items": [
+      "<financePayrollSetup>İşverenleri ve departmanları kurun</financePayrollSetup>",
+      "<financePayroll>Bordro hazırlama</financePayroll>",
+      "<financePayrollTime>Çalışma saatlerini ve devamsızlıkları kaydedin</financePayrollTime>",
+      "<financePayrollImport>Kişileri veya bordro tutarlarını içe aktarın</financePayrollImport>",
+      "<financePayrollPayslips>Bordrolarınızı bulun</financePayrollPayslips>",
+      "<financePayrollDetails>Bordro bilgilerinizi kontrol edin</financePayrollDetails>",
+      "<financeClientBalance>Müşteri bakiyesini kontrol edin</financeClientBalance>",
+      "<financeAccounts>Hesapları gözden geçirin ve işlemleri düzeltin</financeAccounts>",
+      "<financeCategories>İşlemleri kategorilere ayırma ve etiketleme</financeCategories>",
+      "<financeReceipts>Bir gider makbuzunu dosyalayın ve kaydedin</financeReceipts>",
+      "<financeReceiptMatching>Makbuzu kaydedilmiş bir gidere bağlayın</financeReceiptMatching>",
+      "<financeSupplierBills>Tedarikçi faturalarını ve ödemelerini izleyin</financeSupplierBills>",
+      "<financeBank>Bir banka ekstresinin mutabakatını yapın</financeBank>",
+      "<financeTemplates>İşlem ve transfer şablonlarını yeniden kullanın</financeTemplates>",
+      "<financeSchedules>Yinelenen bir kaydı planlayın</financeSchedules>",
+      "<financeCashReports>Nakit raporlarını gözden geçirin ve muhasebeci dışa aktarımını dondurun</financeCashReports>",
+      "<financeReporting>Raporlama tercihlerini ve döviz kurlarını ayarlayın</financeReporting>",
+      "<financeInvoices>Bir fatura veya kredi notu hazırlayın ve düzenleyin</financeInvoices>",
+      "<financePayments>Ödemeleri uygulama ve itirazlı faturaları izleme</financePayments>"
+    ]
+  },
+  "financeAccounts": {
+    "title": "Hesapları gözden geçirin ve işlemleri düzeltin",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Hesaplar</strong> bölümünü açın ve <strong>Hesap ekle</strong> seçeneğini seçin. Hesabın adını, para birimini, açılış tarihini ve açılış bakiyesini girin. Yeni kayıtlar için etkin bir hesap kullanın.",
+      "İşlemlerini gözden geçirmek için bir hesabı açın. Bu kayıt tarihindeki bakiyeyi görmek için <strong>Şu tarihe kadar</strong> alanını ayarlayın. Hesabı yeniden adlandırmak, arşivlemek veya yeniden etkinleştirmek için <strong>Hesabı yönet</strong> seçeneğini seçin. Arşivlemeden önce kalan planlı kayıtlarını sonlandırın. Hesap, geçmişini ve bakiyesini korur.",
+      "Hesaptan veya <strong>İşlemler</strong> bölümünden düzeltmek istediğiniz kaydı açın. Önce varsa banka ekstresi eşleşmesini kaldırın ve transfer olup olmadığını görmek için her iki hesabı kontrol edin. <strong>İşlemi ters kaydet</strong> veya <strong>Transferi ters kaydet</strong> seçeneğini seçin, tarihi ve nedeni girin. Transfer ters kaydı, iki kaydı da karşılıklı olarak dengeler. İşlem bir makbuzdan geldiyse, düzeltmek için makbuzu açın.",
+      "Bağlı programların isteklerini <strong>Kasa defteri onayları</strong> bölümünde inceleyin.",
+      "Kaydedilmiş bir işlemi kontrol etmek için <strong>Finans</strong> › <strong>Ay sonu</strong> › <strong>Finans işlemini bul</strong> bölümünü açıp orijinal işlem anahtarını girin. Seçili ekipte işlem kurtarma izniniz ve ilgili kaydı görüntüleme yetkiniz olmalıdır."
+    ]
+  },
+  "financeCategories": {
+    "title": "İşlemleri kategorilere ayırma ve etiketleme",
+    "steps": [
+      "<strong>Yönetim › Finans ayarları</strong> › <strong>Kategoriler ve etiketler</strong> bölümünü açarak bir kategori veya etiketi ekleyebilir, yeniden adlandırabilir, arşivleyebilir ya da geri yükleyebilirsiniz. Arşivlenmiş öğeler mevcut işlemlerde kalır ve yeni atamalar için kullanılamaz. Eşleşen işlemleri görmek için bir kategori veya etiketi açın.",
+      "<strong>İşlemler</strong> bölümünde bir kayıt açarak kategori ve etiket atayın. Bir kaydı kategoriler arasında bölmek için, işlemin para birimindeki özgün işaretli tutarına toplamı eşit olacak tutarlar girin. Para girişi pozitif, para çıkışı negatif olarak gösterilir. Kayıt, bu değişikliklerin geçmişini tutar.",
+      "Kişinin adı biliniyorsa geçmişte kategoriyi veya etiketi kimin değiştirdiği gösterilir."
+    ]
+  },
+  "financeReceipts": {
+    "title": "Bir gider makbuzunu dosyalayın ve kaydedin",
+    "steps": [
+      "Makbuzları duruma göre filtreleyin. İşlem listesini güncellemek için bir tarih aralığı uygulayın.",
+      "Finans bölümünde Maaşım ve harcamalarım sayfasını açın, fişi ekleyin, kimin ödediğini belirtin ve muhasebeye gönderin. Durumunu buradan izleyebilirsiniz. Muhasebeci kontrol bekleyen fişi kabul edebilir veya gerekçe belirterek iade edebilir. Düzenlenmiş bir maaş bordrosunu indirmek için Bordrolar bölümünü açıp kimliğinizi doğrulayın. Makbuzlar bölümünde kaç çalışan makbuzunun incelenmeyi beklediğini görebilirsiniz. Bir makbuzu kabul ettikten sonra kasa defterinde açabilirsiniz. İade edilen makbuzu yeniden gönderdiğinizde hem siz hem de muhasebeci makbuz ayrıntılarında <strong>Önceki gönderimler</strong> bölümünü açarak önceki bilgileri ve iade nedenini görebilirsiniz. Özgün dosya ekli kalır.",
+      "<strong>Finans</strong> › <strong>Makbuzlar</strong> bölümünü açın. Gerekirse tedarikçiyi ekleyin, ardından <strong>Makbuz ekle</strong> seçeneğini seçip özgün XML, PDF, JPEG veya PNG dosyasını ekleyin (en fazla 10 MiB). Makbuzda gösterilen tutarı ve para birimini girin. Makbuzu eklerken de öneri isteyebilirsiniz. Makbuzun fotoğrafını telefonunuzla da çekebilirsiniz. Kaydetmeden önce önizlemede tarihin ve toplam tutarın okunabildiğini kontrol edin. Satıcının adını, tarihi, para birimini, toplam tutarı ve belirtilen KDV’yi okutabilirsiniz. Kaydetmeden önce değerleri kontrol edin ve eksik bilgileri kendiniz girin.",
+      "Kaydedilmiş makbuzu açın ve <strong>Gideri kaydet</strong> seçeneğini seçin. Makbuzun para birimindeki etkin bir hesabı seçin ve gerçek ödeme tarihini girin. Özgün dosyayı makbuzdan indirebilirsiniz.",
+      "Kaydedilmiş bir makbuzu düzeltmek için önce işlemindeki banka ekstresi eşleşmesini kaldırın. Makbuzu açın, <strong>Makbuzu geçersiz kıl</strong> seçeneğini seçin ve neden ile düzeltme tarihini girin. Özgün kayıt ve düzeltme, <strong>Makbuz geçmişi</strong> içinde kalır.",
+      "Bağlı programların isteklerini <strong>Kasa defteri onayları</strong> bölümünde inceleyin."
+    ],
+    "after": [
+      "Bir yönetici makbuz ekleyip düzenleme, gider kaydetme ve makbuz iptal etme yetkilerini ayrı ayrı verebilir. Finans bir kopyayı yeniden açmayı önerirse sizin yüklediğiniz makbuz açılır.",
+      "Kaydedilmemiş bir makbuzu kalemlerine ayırmak için <strong>Kalemler</strong> bölümünü açın ve <strong>Makbuz kalemi ekle</strong> ya da <strong>Kalemleri düzenle</strong> seçeneğini seçin. Makbuzu kaydetmeden veya bağlamadan önce kalemlerin toplamının kaydedilmiş makbuz tutarına eşit olduğunu kontrol edin. Aynı dosya zaten saklanmışsa, özgün dosyayı açmak ve ayrıntılarını kontrol etmek için <strong>Saklanan makbuzu aç</strong> seçeneğini seçin.",
+      "Önizlemek veya indirmek için orijinal dosyayı seçin. Makbuzda yazılı birim fiyat KDV içeriyorsa KDV dahil seçeneğini belirleyip yazılı fiyatı girin.",
+      "Takımınızın modelinden bir gider kategorisi istemek için <strong>Kategori öner</strong> seçeneğini kullanın. Öneriyi asıl belgeyle karşılaştırın, ardından kabul edin veya başka bir kategori seçin. Kategori, gideri kaydettiğinizde veya bağladığınızda gidere uygulanır. Önce <strong>Finans</strong> › <strong>Tercihler</strong> bölümünden gider kategorileri ekleyin. Dosya okunamıyorsa veya kullanılabilir bir yapay zekâ modeli yoksa kategoriyi kendiniz seçin."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Makbuzu kaydedilmiş bir gidere bağlayın",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Makbuzlar</strong> bölümünde, kaydedilmiş ama henüz işlenmemiş bir makbuzu açın ve <strong>Mevcut bir gideri bul</strong> seçeneğini seçin. Ayrıca <strong>İşlemler</strong> bölümündeki bir çıkan gider kaydından başlayıp <strong>Makbuz bul</strong> seçeneğini seçebilirsiniz.",
+      "Eşleşen kaydı seçin ve <strong>Makbuzu bağla</strong> seçeneğini seçin. Tutar ve para birimi uyuşmalıdır. Her iki kayıt da bir tedarikçi belirtiyorsa, tedarikçi aynı olmalıdır. Orijinal dosya makbuzda kalır ve gider, bakiyesini ve banka eşleşmesini korur.",
+      "Bağlantıyı düzeltmek için makbuzu açın, <strong>Makbuz bağlantısını kaldır</strong> seçeneğini seçin ve bir neden girin. Gerekirse ardından başka bir gider seçin. Kapalı bir dönem için önce <strong>Banka mutabakatı</strong> bölümünde o dönemi yeniden açın."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Tedarikçi faturalarını ve ödemelerini izleyin",
+    "steps": [
+      "Tedarikçiler altında Faturalar’ı açarak ödenmemiş faturaları son ödeme tarihine göre sıralanmış şekilde görebilirsiniz. Dönemin toplam borcunu her para birimi için ayrı görmek üzere son ödeme tarihine göre filtreleyin. Ayrıntılar için bir faturayı seçin.",
+      "Aynı ada sahip her tedarikçi için farklı bir referans kullanın.",
+      "<strong>Finans</strong> › <strong>Tedarikçiler</strong> bölümünü açın, tedarikçiyi seçin ve <strong>Faturayı kaydet</strong> seçeneğini kullanın. Fatura ayrıntılarını girin ve kaydedin. Orijinali faturayla birlikte saklamak için, aynı tutar ve para birimine sahip, işlenmemiş bir <strong>Kaynak makbuz</strong> seçin. Bu makbuz aynı tedarikçiyi belirtmeli veya tedarikçi alanı boş olmalıdır. Orijinali indirmek için kaynak makbuzu açın.",
+      "Kaydedilmiş faturayı <strong>Tedarikçi faturaları</strong> bölümünde açın. Ödemeniz gereken tutarı azaltmak için <strong>Tedarikçi kredisi kaydet</strong> seçeneğini seçin ve kalan tutarı aşmayacak bir kredi girin. Zaten ödediğiniz bir tutar için <strong>Yapılmış ödemeyi kaydet</strong> seçeneğini seçin ve faturanın para biriminde etkin bir hesap seçin. Kısmi ödeme de kaydedebilirsiniz. Kaydetme işlemi, çıkan bir nakit kaydı ekler.",
+      "Bir ödeme kaydını düzeltmek için önce nakit kaydındaki banka eşleşmesini kaldırın. Tedarikçi faturasında <strong>Ödeme kaydını ters çevir</strong> seçeneğini seçin, bir neden girin ve açık bir dönemdeki bir tarihi kullanın. Ödeme ve düzeltme, fatura geçmişinde kalır.",
+      "Tedarikçi alacak kaydını düzeltmek için <strong>fatura geçmişinde ilgili kaydı tersine çevirin</strong>. <strong>Faturayı iptal etmeden</strong> önce ilişkili ödemeleri ve alacak kayıtlarını tersine çevirin. Fatura, orijinal belge ve işlem geçmişi saklanır.",
+      "Bağlı bir program değişiklik önerdiğinde tedarikçiyi veya faturayı açın. Tutarları ve para hareketlerini kontrol ettikten sonra öneriyi onaylayın veya reddedin.",
+      "Kaydedilmiş para çıkışını faturaya bağlayın. Bağlantıyı kaldırdığınızda özgün işlem kaydı korunur."
+    ]
+  },
+  "financeBank": {
+    "title": "Bir banka ekstresinin mutabakatını yapın",
+    "steps": [
+      "<strong>Yönetim › Finans ayarları › Banka bağlantıları</strong> bölümünde ilk banka bağlantınızı ekleyin. Desteklenen tüm ülkelerde bankanızı arayın veya bankaları listelemek için bir ülke seçin. Bankayı seçip finAPI’de salt okunur erişimi onaylayın. Döndüğünüzde banka ve hesapları tabloda görünür.",
+      "<strong>Finans</strong> › <strong>Banka mutabakatı</strong> › <strong>Ekstre içe aktar</strong> bölümünü açın. Hesabı seçin, ekstrenin bitiş tarihini ve bankanın kapanış bakiyesini girin, ardından özgün UTF-8 CSV dosyasını ekleyin. Hesabı <strong>Hesaplar</strong> bölümünde açıp <strong>Banka mutabakatı</strong> seçeneğini de kullanabilirsiniz. İçe aktarma sırasında ve geri döndüğünüzde aynı hesap seçili kalır.",
+      "<code>reference,date,description,amount</code> sütunlarını kullanın, tarihleri <code>YYYY-MM-DD</code> biçiminde yazın ve tutarları ondalık nokta ile girin. Giren para için pozitif, çıkan para için negatif tutarlar kullanın.",
+      "Hesapta hareket olmayan bir dönemi kaydetmek için yalnızca yukarıdaki sütun başlıklarını içeren bir CSV dosyası yükleyin. Açık dönem içinde, bu hesap için henüz ekstre kaydedilmemiş bir bitiş tarihi girin. Önceki ekstrenin kapanış bakiyesini, ilk ekstre içinse hesabın açılış bakiyesini girin. Önce <strong>İçe aktarımı gözden geçir</strong>, ardından <strong>Ekstre içe aktar</strong> seçeneğini seçin.",
+      "<strong>İçe aktarımı gözden geçir</strong> seçeneğini seçin ve geçersiz, yinelenen veya çakışan satırları kontrol edin. CSV dosyasındaki hataları düzeltin ve içe aktarmayı yeniden deneyin. Eşleşmeyen bir satırı açın ve aynı hesaptaki, aynı işaretli tutara sahip bir kayıt için <strong>İşlemi eşleştir</strong> seçeneğini seçin.",
+      "Tek bir ekstre satırı havale ve işlem ücreti gibi birden fazla kayıt içeriyorsa o satırda <strong>İşlemleri birleştir</strong> seçeneğini seçin. Aynı hesap ve para biriminde, artı veya eksi işaretleriyle toplandığında satırdaki tutara tam olarak eşit olan en az iki uygun kayıt seçin. <strong>Seçilen işlemleri eşleştir</strong> seçeneğini seçip onaylayın.",
+      "Programın isteğini ilgili ekstre satırının bağlantısından açın. Etkilenen kayıtların tarih ve tutarlarını kontrol etmek için <strong>Önce</strong> ile <strong>Sonra</strong> bölümlerini karşılaştırın. İsteği onaylamak için istekteki <strong>Seçilen işlemleri eşleştir</strong> seçeneğini seçin.",
+      "Bitiş tarihine kadar tüm satırlar ve işlemler eşleşip bakiyeler uyuştuğunda <strong>Ekstreyi kapat</strong> seçeneğini seçin. Düzeltme yapmak için en son kapatılmış ekstrede <strong>Ekstreyi yeniden aç</strong> seçeneğini kullanın ve bir neden girin. Geçmişini inceleyebilir ve saklanan özgün dosyayı indirebilirsiniz.",
+      "Ekstre satırını açın. Eşleştirme geçmişinde değişiklikten önceki ve sonraki işlemleri, kullanıcı kimliğini ve değişiklik zamanını inceleyin.",
+      "Bağlı programın gönderdiği öneri bağlantısını açın. Banka ekstresi satırlarını veya bakiyeleri kontrol edin, ardından değişikliği onaylayın ya da reddedin."
+    ]
+  },
+  "financeTemplates": {
+    "title": "İşlem ve transfer şablonlarını yeniden kullanın",
+    "steps": [
+      "<strong>Finans</strong> › <strong>İşlemler</strong> bölümünde <strong>İşlem şablonları</strong> seçeneğini açın ve <strong>Yeni şablon</strong> seçeneğini seçin. Gelir, gider veya transfer seçin. Yeniden kullanmak istediğiniz varsayılan değerlerle birlikte hesabı ve açıklamayı kaydedin. Transfer için hedef hesabı seçin.",
+      "Bu varsayılan değerlerle yeni bir kayıt açmak için <strong>Şablonu kullan</strong> seçeneğini seçin. Kaydetmeden önce tarihi ve gerçek tutarları kontrol edin. Farklı para birimleri arasındaki bir transferde, hedef para biriminde <strong>Alınan tutar</strong> girin. İsteğe bağlı <strong>Transfer ücreti</strong> ayrıca bir gider olarak kaydedilir.",
+      "Bir transferi zamanlanmış olarak tekrarlamak için <strong>Planlanmış kayıtlar</strong> › <strong>Yeni plan</strong> bölümünü açın ve <strong>Planlanmış işlem türü</strong> altında <strong>Transfer</strong> seçeneğini seçin. Tekrarlama sıklığını ayarlayın. Tarih geldiğinde <strong>Kaydı işle</strong> seçeneğini seçin ve kaydetmeden önce ayrıntıları kontrol edin."
+    ],
+    "after": [
+      "Finans menüsünden de <strong>İşlem şablonları</strong>nı açabilirsiniz. Kayıtlı bir şablonu açıp varsayılanlarını değiştirmek için <strong>Şablonu düzenle</strong>yi, kullanılabilir şablonlar listesinden kaldırmak için <strong>Şablonu arşivle</strong>yi seçin."
+    ]
+  },
+  "financeSchedules": {
+    "title": "Yinelenen bir kaydı planlayın",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Planlı kayıtlar</strong> › <strong>Yeni plan</strong> bölümünü açın. Etkin bir hesap seçin ve giren para için pozitif, çıkan para için negatif bir tutar girin.",
+      "Sıklığı ve ilk tarihi ayarlayın. Planı bir tarihte veya belirli sayıda tekrardan sonra sonlandırabilirsiniz. Kaydetmeden önce <strong>Sonraki tekrarlar</strong> bölümünü kontrol edin.",
+      "Bir kayıt zamanı geldiğinde, kaydı işlemek için <strong>Kaydı işle</strong> seçeneğini seçin ve gerçek tutarı ve açıklamayı onaylayın. Kaydı atlamak için <strong>Kaydı atla</strong> seçeneğini seçin. Gelecekteki kayıtları düzenlemek, planı duraklatmak, sürdürmek veya iptal etmek için plan denetimlerini kullanın. Sürdürdüğünüzde, kaçırılan tarihleri gözden geçirmek mi yoksa atlamak mı istediğinizi seçin.",
+      "Bağlı bir uygulama sizden vadesi gelen bir kaydı işlemenizi isteyebilir. İstekten planı açın ve karar vermeden önce tarihi, hesapları ve tutarları kontrol edin. Tamamlanan istekten kaydedilen işlemi açabilirsiniz."
+    ]
+  },
+  "financeCashReports": {
+    "text": [
+      "Yeni dışa aktarımlar dönemin açılış ve kapanış nakit bakiyelerini içerir. Ters kayıtlar ilk kaydın tarihindeki döviz kurunu kullanır. Alacaklar için dönem sonu raporun saat dilimine göre belirlenir."
+    ],
+    "title": "Nakit raporlarını gözden geçirin ve muhasebeci dışa aktarımını dondurun",
+    "steps": [
+      "<strong>Finans</strong> bölümünde <strong>Nakit bakiyeleri</strong> seçeneğini bulun ve <strong>Raporlar</strong> seçeneğini seçin. <strong>Başlangıç</strong> ve <strong>Bitiş</strong> tarihlerini ayarlayın, isterseniz bir raporlama para birimi seçin ve <strong>Dönemi uygula</strong> seçeneğini seçin.",
+      "Bitiş tarihine kadar hesap bakiyelerini kontrol edin. Arşivlenmiş hesaplar dahildir. <strong>Nakit akışı</strong>, her orijinal para biriminde tahsilatları, ödemeleri ve net hareketi gösterir. Transferler kaynak kayıtlarda görünür ve nakit akışı toplamlarının dışında kalır. Düzeltmeler, düzeltme tarihinde dikkate alınır.",
+      "<strong>Kaynak kayıtlar</strong> listesini filtrelemek için bir para birimi toplamını seçin ve ayrıntılarını görmek için bir kaydı açın. Çevrilmiş toplamlar, kaydın tam tarihi için kaydedilmiş kurları kullanır ve kaç kaydın dışarıda bırakıldığını gösterir.",
+      "<strong>Muhasebeci dışa aktarımı</strong> altında <strong>Dışa aktarımı dondur</strong> seçeneğini seçin. Kaydedilmiş zaman damgasının yanındaki CSV veya JSON dosyasını indirin. Aynı verileri daha sonra indirmek için aynı dönemi yeniden açın ve kaydedilmiş dışa aktarımı kullanın. Dışa aktarım, seçili dönemin nakit kayıtlarını içerir.",
+      "<strong>Ay sonu</strong> → ZIP. Paylaşmadan önce manifest.json dosyasında model sürümünü, paketteki asıl belgeleri ve eksik belgeleri kontrol edin. Gönderim alındısını eklemek için ekip kaydına yükleyin ve ay kapanışında ilişkilendirin."
+    ],
+    "after": [
+      "Dışa aktarım, seçilen dönemde sona eren banka ekstrelerinin ayrıntılarını ve bunların asıl nüshalarına bağlantıları içerir. Mevcut olduğunda, bitiş tarihine kadar olan alacakları ve tedarikçi faturalarını da kapsar. Dışa aktarım, dahil edilemeyen bölümleri listeler. Alacakları içeren kaydedilmiş bir dışa aktarımı indirmek için bu kayıtlara erişiminizin olması gerekir.",
+      "Kayıtlı alacakları olan bir ekip için, bir nakit hesabı eklemeden önce bir dışa aktarımı dondurabilirsiniz. Nakit kayıtlarını görüntüleme ve oluşturma ile ekibin alacaklarını okuma iznine ihtiyacınız vardır.",
+      "Bordro dışa aktarma erişiminizle <strong>Ay sonu</strong> bölümünde ayrı bir bordro ZIP dosyası indirebilirsiniz. Bordro dosyaları bordro kalemi toplamlarını, ödeme listesini ve bordroları içerir. Kasa dışa aktarma erişiminiz de varsa, bordroyu kasa ZIP dosyasına dahil etmeyi seçebilirsiniz. Tamamlanmış bir bordro döneminde Download for accountant, bordro kalemlerini ve hariç tutulan kişileri notlarıyla birlikte içeren bir CSV kaydeder."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Muhasebe tabloları",
+    "text": [
+      "Finans → Raporlar → Muhasebe tabloları bölümünü açıp dönemi seçin. Bakiyeyi oluşturan yevmiye kayıtlarını görmek için hesabı açın. Raporlar ve indirilen dosyalar, gösterilen sıra numarasına kadar deftere işlenen kayıtları içerir."
+    ]
+  },
+  "financeReporting": {
+    "title": "Raporlama tercihlerini ve döviz kurlarını ayarlayın",
+    "steps": [
+      "<strong>Yönetim › Finans ayarları</strong> › <strong>Raporlama</strong> bölümünde bir raporlama para birimi, saat dilimi ve mali yılın başlangıcını ayarlayın.",
+      "Bir kur kaydetmek için <strong>Raporlama</strong> bölümünde <strong>Kur ekle</strong> seçeneğini seçin. Kaynak ve hedef para birimlerini, kur tarihini, kuru ve kaynağı girin. Kaydedilmiş bir değeri değiştirmek için <strong>Kuru düzelt</strong> seçeneğini kullanın. Önceki sürümler geçmişte kalır.",
+      "Bir para birimi çiftini, tarihi ve tutarı kontrol etmek için <strong>Dönüşümü önizle</strong> seçeneğini kullanın. Nessie, dönüşümü yalnızca kayıtlı bir kur o yön ve tarih için eşleştiğinde yapar. Özgün tutar ve para birimi kaydedildiği gibi kalır."
+    ]
+  },
+  "financeInvoices": {
+    "title": "Bir fatura veya kredi notu hazırlayın ve düzenleyin",
+    "steps": [
+      "<strong>Yönetim › Finans ayarları</strong> bölümünde <strong>Düzenleyen ve numaralandırma</strong> ayarlarını yapın. <strong>Faturalar › Yeni fatura</strong> bölümünü açın, faturalandırılacak kayıtlı bir ekip müşterisi seçin, belgeyi doldurun ve kaydedin. Kredi notu hazırlamak için düzenlenmiş faturayı açın ve <strong>Kredi notunu gözden geçir</strong> seçeneğini seçin.",
+      "Kaydedilmiş taslağı açın ve <strong>Kaydedilmiş faturayı gözden geçir</strong> seçeneğini seçin. Bilgileri kontrol edin ve <strong>Numaralı belge hazırla</strong> seçeneğini seçin. <strong>Numaralı hazırlığı aç</strong> seçeneğini kullanın veya <strong>Hazırlanan belgeler</strong> altında bulun, ardından <strong>Sabit PDF'i indir</strong> seçeneğini seçin.",
+      "Hazırlama ekranında <strong>Özgün kanıtı bağla</strong> seçeneğini seçin ve okuyabildiğiniz bir ekip biletinden özgün JSON dosyasını seçin. Alıcının tam PDF'i ne zaman aldığını veya ne zaman erişebildiğini kaydettiğini kontrol edin. Bilgileri gözden geçirin ve <strong>Bu kanıtı kaydet</strong> seçeneğini seçin.",
+      "Beyan gerektiren Çek belgeleri için her sorumlu kişi <strong>Beyanımı indir</strong> seçeneğini kullanabilir, ardından özgün JSON dosyasını bir ekip biletine ekleyip kendi onayını kaydedebilir. Bu iki rol, işlemden ve muhasebe kaydından doğan sorumluluğu ayrı ayrı karşılar.",
+      "Gerekli kanıt kaydedildiğinde <strong>Düzenlemeyi tamamla</strong> ve <strong>Düzenlemeyi onayla</strong> seçeneklerini seçin. Sonucu kontrol etmek için <strong>Düzenlenmiş belgeyi aç</strong> seçeneğini kullanın. Onayladıktan ve Nessie düzenlemeyi kaydettikten sonra numaralı hazırlık düzenlenmiş sayılır.",
+      "Finans’ta düzenlenmiş alacak dekontunu açın. Kullanılabilir alacağı bir faturaya uygulayın veya daha önce yapılmış bir iadeyi kaydedin."
+    ],
+    "after": [
+      "Numaralandırılmış hazırlıktan sabitlenmiş PDF’i e-postayla göndermek için, belgenin düzenleme tarihinde (UTC) <strong>PDF’i e-postayla gönder</strong> seçeneğini seçin. Ekiple paylaşılan bir Mail posta kutusu seçin ve kayıtlı alıcıyı, PDF’i ve iletiyi kontrol edin. <strong>E-postayı gözden geçir</strong> seçeneğini, ardından <strong>E-postayı gönder</strong> seçeneğini seçin. Sonuç belirsizse <strong>Gönderim durumunu denetle</strong> seçeneğini seçin. Mail sunucusunun iletiyi kabul etmesi, iletim kanıtını kaydeder. Faturanın düzenlendiğini onaylamak için hazırlık ekranına dönün."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Müşteri bakiyesini kontrol edin",
+    "text": [
+      "<strong>Müşteriler</strong> bölümünü açın, müşteriyi seçin, ardından <strong>Finans</strong> bölümünü açın.",
+      "<strong>Fatura bakiyesi</strong>, düzenlenmiş faturalarda ödenmesi gereken kalan tutarı gösterir. <strong>Net bakiye</strong>, aynı borçlu için kayıtlı tahsilat ve alacaklardan kullanılabilir durumda olan, henüz mahsup edilmemiş tutarları düşer. Her para birimi ayrı gösterilir. Negatif net bakiye, müşteri lehine bir alacak olduğunu gösterir. Gerekli kayıtlar yoksa net bakiye gösterilmez.",
+      "Aynı borçlu için 120 GBP tutarında açık bir fatura ve 50 GBP tutarında kayıtlı, henüz mahsup edilmemiş bir tahsilat varsa fatura bakiyesi 120 GBP, net bakiye 70 GBP olur.",
+      "Vadesi geçen tutarları <strong>Sözleşmeye bağlı vadeler</strong> bölümünde görebilirsiniz. Kayıtlı tutarlar itirazlı ve itirazsız kısımlar arasında yalnızca tek bir ayrıma izin veriyorsa vadesi geçmiş itirazsız tutar gecikmiş olarak görünür. Birden fazla ayrım mümkünse kalan bakiyenin dağılımı belirsiz kalır."
+    ]
+  },
+  "financePayments": {
+    "title": "Ödemeleri uygulama ve itirazlı faturaları izleme",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Kaydedilen tahsilatlar ve iadeler</strong> bölümünde, zaten alınmış para için <strong>Alınan parayı kaydet</strong> seçeneğini seçin. Özgün borçluyu, tutarı, para birimini ve tarihi girin, ardından özgün ekstreyi veya makbuzu belirtin. Kaydı gözden geçirip onaylayın.",
+      "Makbuzu açın ve <strong>Faturaya tahsis et</strong> seçeneğini seçin. Düzenlenmiş faturayı ve tutarı seçin. Bir tahsisi düzeltmek için <strong>Tüm tahsisi ters kayıtla iptal et</strong> seçeneğini seçin, gerekirse ardından yeni bir tahsis yapın. Uygulanmamış tutardan önce iade edilmiş para için <strong>Gözlemlenen iadeyi kaydet</strong> seçeneğini kullanın.",
+      "<strong>Faturalar</strong> bölümünde düzenlenmiş bir faturayı açın. <strong>İtirazı kaydet</strong> seçeneğini seçin ve tutarı, tarihi, nedeni ve kaynağı girin. İtiraz sonuçlandığında <strong>İtirazı sonuçlandır</strong> seçeneğini seçin ve sonuçlanma tarihini, nedenini ve kaynağını kaydedin.",
+      "<strong>Finans</strong> › <strong>Kaydedilen tahsilatlar ve iadeler</strong> bölümünde alınan parayı kaydetme, faturaya ödeme veya alacak uygulama, mahsup işlemini tamamen geri alma ya da yapılmış bir iadeyi kaydetme yönündeki bekleyen talepleri inceleyin. Borçluyu, tutarı ve tarihi kontrol edin, ardından talebi onaylayın veya reddedin. Defter kayıtları değiştiyse yeni bir inceleme isteyin.",
+      "<strong>Finans</strong> bölümündeki <strong>Sözleşme takvimi</strong>, neyin ödenmesi gerektiğini göstermek için kaydedilmiş vade tarihlerini, tahsisleri ve itirazları kullanır. Kararlaştırılmış tarihleri ve tutarları gösterir."
+    ]
+  },
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Clients, hangi kanaldan gelmiş olursa olsun müşterilerle olan her konuşmanın yaşadığı yerdir: e-posta, kısa mesaj, WhatsApp, Facebook, Instagram ya da web sitenizdeki sohbet. Ekibiniz ve ajanlarınız aynı gelen kutusunda çalışır; böylece bir kişi, bir ajanın ne söylediğini görebilir, bir konuşmayı devralabilir ve geri verebilir."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "Bilgisayarda <strong>Dashboard</strong> sayfasını görmek için <strong>Clients</strong> bölümünü açın. iPhone’da sekme çubuğunda veya <strong>More</strong> altında <strong>Clients</strong> seçeneğine dokunun, ardından menüden bir sayfa seçin.",
+      "<strong>Outbox</strong> bölümünün hemen üzerindeki <strong>Calendars</strong> bölümünü açın. Bölüm varsayılan olarak kapalıdır ve bu cihazdaki seçiminizi hatırlar.",
+      "Clients menüsünde <strong>Gelen kutusu</strong> altında <strong>Tümü</strong>, <strong>Benim</strong> ve <strong>Atanmamış</strong> bulunur; ardından <strong>Hesaplar</strong> altında her kanal için bir satır ve <strong>Yaşam döngüsü</strong> altında her aşama için bir satır. Kişisel kanallarınız <strong>Yalnızca siz</strong> olarak işaretlenir ve <strong>Gelen kutusu</strong>’nun yanındaki + simgesi <strong>Kanal ekle</strong>’yi açar.",
+      "Menünün üstündeki <strong>Görevler</strong>, ekibinizin yapması gereken takipleri listeler.",
+      "Tüm ekip için ayarlar <strong>Yönetici</strong> › <strong>Clients</strong> altındadır: <strong>Kanallar</strong>, <strong>Kayıtlı yanıtlar</strong> ve <strong>Diller ve çeviri</strong>."
+    ]
+  },
+  "salesLifecycle": {
+    "title": "Görüşmeyi satış aşamalarında takip edin",
+    "text": [
+      "Giden Kutusu’nda Yaşam Döngüsü altında “Henüz gönderilmedi” seçeneğini açarak inceleme bekleyen, zamanlanmış veya ajana geri gönderilmiş mesajları görebilirsiniz.",
+      "Müşteriler bölümünde Giden Kutusu veya Gelen Kutusu içindeki yaşam döngüsünü açın. Yalnızca mesaj içeren aşamalar görünür. İlk gönderim onaylanınca mesaj soğuk temas olarak Giden Kutusu’nda kalır. Müşteri yanıt verdiğinde görüşmenin tamamı Gelen Kutusu’na taşınır. Burada bir takip mesajı hazırlayıp mevcut aşamada Giden Kutusu’nda inceleyebilirsiniz.",
+      "Önceki sürümleri okumak için taslağın veya gönderilmiş mesajın altındaki değişiklik geçmişini açın. Temsilci mesajı yeniden yazdıysa geçmişte değişikliklerin istendiği son notu da görebilirsiniz. Ekip yöneticileri aşamaları ve talimatları Yönetim › Müşteriler › Müşteri kayıtları › Satış yaşam döngüsü bölümünde düzenler. Jev her ilişkiyi bu talimatlara göre sınıflandırır."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Clients’ı ilk açtığınızda <strong>Clients’ı bir ay ücretsiz deneyin</strong> seçeneğini sunar. Bir plan seçene kadar hiçbir ücret alınmaz.",
+      "Bir kanal bağlandığında konuşmalar gelmeye başlar. Ekipteki herkes kendisi ya da ekip için bir kanal bağlayabilir; bkz. <channels>Müşteri kanalları</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Güne gösterge panelinde başlayın",
+    "text": [
+      "<strong>Gösterge paneli</strong>, her yaşam döngüsü aşamasında kaç müşteri olduğunu, aynı kişi olabilecek kişileri, açık konuşmaları, ekipten kimin çevrimiçi olduğunu ve son zamanlarda kaç konuşmanın açılıp kapandığını gösterir. Her sayı, arkasındaki listeyi açar. Yeni bir ekip bunun yerine kısa bir kurulum rehberi görür: önce <strong>Bir kanal bağla</strong>, ardından <strong>Kimin yanıtlayacağını seçin</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Bir konuşmayı yanıtlayın",
+    "steps": [
+      "Kimsenin almadığı konuşmaları görmek için <strong>Gelen kutusu</strong> › <strong>Atanmamış</strong>’u, kendi konuşmalarınız için <strong>Benim</strong>’i açın. <strong>En uzun süredir bekleyen</strong>’e göre sıralamak için <strong>Göster</strong>’i kullanın.",
+      "Bir konuşmayı açın. Müşterinin ayrıntıları yanında durur: kaydı, diğer kanalları, e-posta adresleri ve numaraları.",
+      "Eğer siz olur taking bir unassigned ekip konuşma, open assignee menu ve choose <strong>Assign içiçinde me</strong>.",
+      "<strong>Yanıt</strong> altındaki kutuya yazın ve <strong>Gönder</strong>’e basın. Kayıtlı bir yanıt eklemek için / yazın. E-postada, <strong>Yapay zekâ ile taslak yaz</strong>, düzenlemeniz için bir ilk sürüm hazırlar.",
+      "Yalnızca ekibinizin göreceği bir şey bırakmak için <strong>Not</strong>’a geçin ve <strong>Not ekle</strong>’ye basın.",
+      "İş bittiğinde <strong>Çözüldü</strong>’ye basın. Müşteriyi bekliyorsanız, yanındaki oktan <strong>Müşteri bekleniyor</strong>’u seçin.",
+      "Apple Messages for Business’ta müşterinin konuşmasını açıp yanıtınızı yazın. Göndermeden önce bir ekip arkadaşınızın incelemesini istiyorsanız yanıtı giden kutusunda hazırlayın."
+    ],
+    "after": [
+      "Bir teşekkür gibi yanıt gerektirmeyen bir ileti, menüsünden <strong>Yanıt gerekmiyor</strong> olarak işaretlenebilir; böylece konuşma artık bekleyen olarak sayılmaz.",
+      "<strong>Outbox</strong>’tan gönderilen ilk mesaj <strong>Outbox</strong> › <strong>Gönderildi</strong> bölümünde bekler; müşteri yanıt verdiğinde konuşma <strong>Gelen kutusu</strong>’nda görünür."
+    ],
+    "figure": {
+      "alt": "Devral’dan sonra Clients gelen kutusunda bir Facebook konuşması; iletilerin üstünde Otomatik yanıtları sürdür ve altında yanıt kutusu.",
+      "caption": "Devral’dan sonra kendiniz yanıtlarsınız; Otomatik yanıtları sürdür konuşmayı ajana geri verir."
+    }
+  },
+  "agents": {
+    "title": "Bir konuşmadaki ajanla çalışın",
+    "text": [
+      "Yanıt kutusunun üstündeki bir satır, kanalın ajanının ne yaptığını söyler: otomatik yanıtlıyor, onay için yanıt taslağı hazırlıyor ya da sorulana kadar bekliyor. Ajan emin değilse bunu orada söyler — <em>yardım istedi</em> — ve konuşma Gelen kutusunda görünür.",
+      "Basın <strong>Take over</strong> içiçinde answer yourself ve pause ajan içinde that konuşma. Basın <strong>Resume auto replies</strong> içiçinde hand it back, veya <strong>Resume drafting</strong> üzerinde e-posta. A draft waiting for siz has <strong>Review</strong>."
+    ]
+  },
+  "records": {
+    "title": "Ajan bir müşteriyle konuştuktan sonra neleri kaydeder",
+    "text": [
+      "Bir ajan müşteriye yanıt verdiğinde görüşmenin nerede olduğunu kaydedebilir. Her kayıt, müşterinin iletisinin altında ajanın adıyla bir satırdır ve ekibiniz onu görüşmede görür."
+    ],
+    "items": [
+      "<strong>Sonuç</strong> — ilgileniyor, şimdi değil, uygun değil, arama istiyor, kazanıldı, şikâyet, spam veya diğer.",
+      "<strong>Not</strong> — yalnızca ekibinizin gördüğü, en fazla 500 karakterlik kısa bir iç not.",
+      "<strong>Geri dönülecek zaman</strong> — en fazla 30 gün sonrası için ajan görüşmeye yeniden bakar. Müşteri önce yazarsa ajan o iletiyi yanıtlar. Facebook ve Instagram’da, yanıt için tanınan 24 saat geçtikten sonra geri dönmez.",
+      "<strong>Bir uyarı</strong> — sıcak bir potansiyel müşteri, bir şikâyet veya bakılması gereken bir görüşme. Görüşmenin atandığı kişinin, yoksa kanal yöneticilerinin <strong>Uyarılar</strong> bölümüne gider. Otomatik yanıtlar devam eder."
+    ]
+  },
+  "approval": {
+    "title": "Bir aşama değişikliğini veya sonraki adımı onaylayın",
+    "text": [
+      "Ajan bir müşteri kaydını müşterinin iletisinden değiştirmez. Değişikliği önerir ve kanalda yanıt veren bir kişi karar verir. İki şey önerebilir: müşteriyi başka bir yaşam döngüsü aşamasına taşımak veya bir başlığı, kime ait olduğu ve bir son tarihi olan sonraki adım."
+    ],
+    "steps": [
+      "Öneri, müşterinin iletisinin altında <strong>Agent suggestion based on the customer’s message.</strong> işaretli bir satırdır. Müşteriyi ve değişikliğin tamamını belirtir: şimdiki ve önerilen aşamayı ya da sonraki adımı, kime ait olduğunu ve ne zaman bitmesi gerektiğini. Aynı öneriyi taşıyan bir kart kanalın <strong>Ajan etkinliği</strong> bölümündedir.",
+      "Önce kaydı kontrol etmek için <strong>Open the client record</strong>’a basın.",
+      "Değişikliği kendi adınıza yapmak için <strong>Onayla</strong>’ya veya <strong>İptal</strong>’e basın."
+    ],
+    "after": [
+      "Yalnızca kanalda yanıt veren bir kişi karar verebilir. Diğer herkes <strong>Waiting for a person who answers this channel</strong> görür. Karar verebiliyor ama kanalın etkinliğini açamıyorsanız kart Kişisel Asistan görüşmenize de gelir.",
+      "Bir gün içinde kimsenin karar vermediği öneri süresi dolar ve <strong>Nobody decided in time</strong> gösterir. Hiçbir şey değişmez ve görüşme devam eder.",
+      "Görüşme artık başka bir müşteri kaydını gösteriyorsa veya CRM değişikliği reddederse satır nedeniyle birlikte <strong>Could not be applied</strong> gösterir ve hiçbir şey değişmez.",
+      "Bir web sitesi sohbeti ziyaretçisinin müşteri kaydı yoktur; bu yüzden orada ajan yalnızca sonuçları, notları, geri dönülecek zamanları ve uyarıları kaydeder."
+    ]
+  },
+  "flagged": {
+    "title": "Ajana talimat vermeye çalışan iletiler",
+    "text": [
+      "Bir ajanın otomatik yanıt verdiği kanalda Nessie, ajanın yanıtı çıkmadan önce her yeni müşteri iletisini kontrol eder. Ajana yönelik talimat gibi okunan ya da özel bilgi, parola veya şüpheli bir bağlantıya tıklama elde etmeye çalışan bir iletinin altına bir satır eklenir: <strong>Check this message before replying. It may contain instructions aimed at the agent.</strong>",
+      "Ajanın o görüşmedeki yanıtı bu durumda gönderilmez, bir kişi için taslak olarak bekler. Görüşmenin atandığı kişi, yoksa kanal yöneticileri bir uyarı alır: <strong>A message from … did not read as an ordinary customer message</strong>. Ajan o iletiden bir aşama değişikliği veya sonraki adım öneremez."
+    ],
+    "after": [
+      "Otomatik yanıt yalnızca yanıtladığı her ileti kontrol edilmiş ve sıradan bir müşteri iletisi olarak okunmuşsa gider. Kontrol çalışamazsa veya çok uzun sürerse yanıt yine taslak olarak bekler.",
+      "Kuruluşunuzun doğrulanmış e-posta alan adları ve web sitesi sohbetlerinizin <strong>İzin verilen web siteleri</strong> dışındaki herhangi bir web sitesine bağlantı içeren otomatik yanıt da taslak olarak bekler."
+    ]
+  },
+  "email": {
+    "title": "E-posta yazma",
+    "text": [
+      "<strong>Clients</strong> › <strong>Yeni e-posta</strong> bölümünde <strong>Ekle</strong>, <strong>Outbox</strong> içindeki bir e-posta taslağı, <strong>Yapay zekâ ile taslak yaz</strong> ile açılan bir e-posta ya da bağlı bir posta kutusundan <strong>Gelen Kutusu</strong> içinde yazarken kullanın."
+    ],
+    "steps": [
+      "Mesajı yazın. Araç çubuğu kalın, italik, başlık, liste, alıntı ve bağlantı ekler.",
+      "Bir resim için <strong>Ekle</strong> › <strong>Resim</strong> seçin, ardından <strong>Bu bilgisayar</strong> ya da <strong>Belgeler</strong> seçeneğini belirleyin. Eklenen resmi seçerek <strong>Bağlantı ekle</strong> ya da <strong>Resmi açıklayın</strong> seçeneğini kullanın.",
+      "Bir video için <strong>Ekle</strong> › <strong>Video</strong> seçin, ardından <strong>Bağlantı yapıştır</strong> ya da <strong>Belgeler</strong> seçeneğini belirleyin. Nessie bir kare görüntü alamazsa bir resim seçin. Alıcı, videoyu açmak için resimdeki oynat düğmesine basar.",
+      "Bir belge için <strong>Ekle</strong> › <strong>Belge</strong> seçin ve <strong>Belgeler</strong> içinden belgeyi seçin. E-posta, alıcının açabileceği bir kart gösterir.",
+      "Mesajın altındaki şirket imzasını kontrol edin. <strong>Posta</strong> içinde, bu e-postada imzanın görünüp görünmeyeceğini değiştirmek için <strong>Şirket imzası</strong> seçeneğini kullanın."
+    ],
+    "after": [
+      "Taslakta, gönderimin <strong>Belgeler</strong> içinden bir belgeyi ya da videoyu paylaşacağı yazıyorsa, gönderme ya da planlama herkesin açabileceği bir bağlantı oluşturur. Bu bağlantıyı kaldırmak için <publicDocument>belgenin paylaşım denetimlerini</publicDocument> açın ve <strong>Bağlantıya sahip herkes görüntüleyebilir</strong> seçeneğini kapatın.",
+      "Kuruluşun sahibi ya da yöneticisi, alt bilgiyi <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> › <strong>E-posta imzaları</strong> bölümünde ayarlar. Bir tasarımla başlayın ya da <strong>Tasarımı değiştir</strong> seçeneğini kullanın; ardından düzeni, logoyu, vurgu rengini, ayırıcıyı, bağlantılı afişi ve küçük yazıyı seçin. İmza ayrıntılarında bir resmi seçerek <strong>Bağlantı ekle</strong> ya da <strong>Resmi açıklayın</strong> seçeneğini kullanın. Şirket varsayılanı yapmak için <strong>Tüm e-posta adreslerinde kullan</strong> seçeneğini açın. Her adres, <strong>Şirket imzasını kullan</strong> altında kendi seçimini yapabilir.",
+      "Mümkünse imza görsellerini 100 KB altında tutun. Yükleme sınırı görsel başına 500 KB’dir.",
+      "<strong>Ayarlarınız</strong> › <strong>Profil</strong> bölümünde kendi imza bilgilerinizi doldurun.",
+      "Kuruluş yöneticileri herkes için, ekip yöneticileri ise kendi ekipleri için imza ekleyebilir. Ekibiniz için kullanacağınız imzayı profilinizden veya e-posta yazarken seçin."
+    ]
+  },
+  "translate": {
+    "title": "Her dilde okuyun ve yanıtlayın",
+    "text": [
+      "Konuştuğunuz dilleri <strong>Yönetici</strong> › <strong>Clients</strong> › <strong>Diller ve çeviri</strong> altında ayarlayın; yeni konuşmaların otomatik mi yoksa siz istediğinizde mi çevrileceğini seçin. Bir konuşmada <strong>İletiyi çevir</strong> bir iletiyi kendi dilinizde gösterir, <strong>Orijinali göster</strong> ise geri döner. Yanıtınızı kendi dilinizde yazın: yanıt kutusu müşterinin yanıtı hangi dilde alacağını söyler ve gönderilmeden önce Nessie onu çevirir."
+    ]
+  },
+  "savedReplies": {
+    "title": "Kayıtlı yanıtlarla cevapları yeniden kullanın",
+    "text": [
+      "<strong>Yönetici</strong> › <strong>Clients</strong> › <strong>Kayıtlı yanıtlar</strong>, ekibinizin sık verdiği kısa yanıtları tutar. Herhangi bir yanıtta / yazın ya da kayıtlı yanıtlar düğmesine basarak birini ekleyin. Yazdığınız her şey <strong>Yazdığınızı yanıt olarak kaydet…</strong> ile saklanabilir; taslak olarak kaydedilir ve yayınlandığında listede görünür."
+    ]
+  },
+  "tasks": {
+    "title": "Takipleri Görevler’de izleyin",
+    "text": [
+      "<strong>Görevler</strong>, ekibinizin bir müşteriye verdiği eylemleri listeler: Cuma günü geri aramak, teklifi göndermek. Bir kişinin ya da işletmenin kaydından <strong>Sonraki adımlar</strong> ya da <strong>Takip ekle</strong> ile bir tane ekleyin. <strong>Atanan</strong> ve <strong>Göster</strong> ile süzün — <strong>Açık</strong>, <strong>Gecikmiş</strong> ya da <strong>Geçmiş</strong> — ve bir görevi açarak <strong>Tamamlandı olarak işaretle</strong>, yeni bir tarih seçin ya da bir hatırlatıcı kurun. iPhone’da görev listesini yenilemek için listeyi aşağı çekin."
+    ]
+  },
+  "tickets": {
+    "title": "Bir konuşmayı göreve dönüştürün",
+    "text": [
+      "Bir müşteri hata bildirdiğinde ya da geliştiricilerinizin oluşturması gereken bir şey istediğinde, görevi doğrudan konuşmadan oluşturun. Nessie, müşterinin yazdıklarından ve panodaki son görevlerin üslup ve diliyle bir taslak hazırlar. Hiçbir şey oluşturulmadan önce taslağı siz gözden geçirirsiniz."
+    ],
+    "steps": [
+      "Konuşmada <strong>Diğer</strong> düğmesine basın ve <strong>Görev oluştur</strong> seçeneğini seçin. Tek bir iletiden başlamak için o iletinin menüsünü açıp <strong>Bu iletiden görev oluştur</strong> seçeneğini seçin.",
+      "Görev, en son kullandığınız proje ve pano üzerinde açılır; başlık, özet, açıklama, tür ve öncelik önceden doldurulmuştur. Başka bir panoya aitse o panoyu seçip <strong>Yeniden taslak hazırla</strong> düğmesine basın.",
+      "Göreve eklenmesi gereken konuşmadaki dosyaları, örneğin ekran görüntülerini işaretleyin. Bunların altındaki satır, görevi kimin okuyabileceğini belirtir.",
+      "İstediğiniz değişiklikleri yapın ve <strong>Görev oluştur</strong> düğmesine basın."
+    ],
+    "after": [
+      "Görevde <strong>Clients konuşmasından oluşturuldu</strong> yazısı görünür; konuşmayı okuyabilen kişiler için <strong>Konuşmayı aç</strong> seçeneği de vardır. Konuşma, başlığının altında kendi görevlerini listeler.",
+      "İşaretlenen dosyalar göreve kopyalanır. Projeyi açabilen herkes, konuşmaya erişimi olmasa bile görevi ve bu dosyaları okuyabilir.",
+      "Yapay zekâ taslağı kullanılamıyorsa ya da ekibinizin kredisi kalmadıysa, görevi aynı iletişim kutusunda kendiniz yazın. Oluşturmak ücret gerektirmez."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Benim",
+        "meaning": "Kişisel kanallarınızdaki konuşmalar ve size atanmış ekip konuşmaları. <strong>Outbox</strong>’ta <strong>Benim</strong>, kişisel kanallarınızda, kendi isteklerinizde ve size atanmış konuşmalarda hazırlanan iletileri tutar."
+      },
+      {
+        "term": "Atanmamış",
+        "meaning": "Henüz kimsenin almadığı konuşmalar."
+      },
+      {
+        "term": "Yanıt gerekiyor",
+        "meaning": "Müşteri en son yazdı ve bir yanıt bekliyor."
+      },
+      {
+        "term": "Müşteri bekleniyor",
+        "meaning": "Siz yanıtladınız ve onları bekliyorsunuz."
+      },
+      {
+        "term": "Çözüldü",
+        "meaning": "Ekipten biri bunu tamamlandı olarak işaretledi."
+      },
+      {
+        "term": "Hareketsizlikten sonra kapatıldı",
+        "meaning": "Bir süre hiç ileti olmadığında kendiliğinden kapandı."
+      },
+      {
+        "term": "Yaşam döngüsü",
+        "meaning": "Bir müşterinin, CRM’iniz ona ne ad verirse versin, potansiyel müşteriden müşteriye kadar bulunduğu aşama."
+      },
+      {
+        "term": "Teslim onaylanmadı",
+        "meaning": "Kanal yanıtınızı aldı ama ulaşıp ulaşmadığını hiç söylemedi."
+      },
+      {
+        "term": "Yalnızca siz",
+        "meaning": "Kişisel bir kanal. Başka kimse konuşmalarını okuyamaz ya da yanıtlayamaz, bu nedenle bunlar hiçbir zaman atanmaz: konuşmada <strong>Yalnızca siz</strong> görünür; ekip konuşmasında ise onu kimin yürüttüğü gösterilir."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Ekipteki herkes kendisi ya da ekip için bir kanal bağlayabilir; Facebook ve Instagram için kuruluş sahibi veya yöneticisi gerekir. <strong>Ekip</strong> olarak bağlanan bir kanalda, konuşma kime atanmış olursa olsun ekipteki herkes yanıtlayabilir.",
+      "Bir ajan, tek bir konuşmaya saatte ve günde yalnızca sınırlı sayıda otomatik yanıt gönderir; sonra duraklar ve bunu söyler.",
+      "Facebook, Instagram ve WhatsApp yalnızca müşterinin son mesajından itibaren 24 saat içinde yanıt verilmesine izin verir. Yanıt kutusu, bu pencere kapandığında size bunu söyler.",
+      "<strong>Gelen kutusu</strong> › <strong>Hesaplar</strong> altında kişisel kanallarınız, ekip kanallarının yanında <strong>Yalnızca siz</strong> olarak işaretlenmiş görünür. Kişisel bir posta kutusunun menüsünü açıp <strong>Posta kutusu ayarlarını aç</strong>’ı seçerek onu yönetin.",
+      "Posta kutusu ayarlarında belirli bir ajana izin verebilir, sahipliği başka bir kişiye devredebilir ya da posta kutusunu <share>Bir kanalı ekibinizle paylaşın</share> bölümünde anlatıldığı gibi ekiple paylaşabilirsiniz. Yeni bir Gmail sahibinin oturum açması gerekir."
+    ]
+  },
+  "assignment": {
+    "title": "Assign bir konuşma",
+    "steps": [
+      "Açın <strong>Clients</strong> › <strong>Inbox</strong> › <strong>Unassigned</strong> ve choose bir ekip konuşma.",
+      "Açın <strong>Assignee</strong> menu above mesajlar ve choose <strong>Assign içiçinde me</strong>. Eğer ajan olur answering ve siz gör <strong>Take over</strong>, use that control içiçinde claim konuşma ve pause ajan.",
+      "To hand konuşma içiçinde someone else, bir kanal manager opens same menu ve chooses bir person who ebilir answer. Seçiçinde <strong>Unassigned</strong> içiçinde return it içiçinde queue."
+    ],
+    "after": [
+      "Kullanın <strong>Mine</strong> içiçinde find konuşmalar assigned içiçinde siz. Assignment records who olur handling konuşma. The kanal still decides who ebilir read ve reply.",
+      "On bir personal kanal, <strong>Yalnızca siz</strong> takes place of assignee menu. Eğer bir assignment fails içiçinde save, refresh içiçinde gör who holds konuşma, then try again."
+    ]
+  },
+  "activity": {
+    "title": "Review ajan activity üzerinde bir kanal",
+    "steps": [
+      "Açın kanal’s ayarlar şuradan <strong>yönetici</strong> › <strong>Clients</strong> › <strong>kanallar</strong> ve select <strong>Açın ajan activity</strong>.",
+      "In <strong>ajan activity</strong>, open bir row içiçinde read çalışma ve review any approval shown there. Kullanın <strong>sonraki sayfa</strong> içiçinde find older çalışma.",
+      "Seçiçinde <strong>Back içiçinde ajan activity</strong> içiçinde return içiçinde same sayfa of history. To write içiçinde customer, open konuşma içinde <strong>Inbox</strong>."
+    ],
+    "after": [
+      "kişiler ile erişim içiçinde read activity ebilir open it olmadan controls for managing ajanlar. The activity history has no mesaj composer."
+    ]
+  },
+  "financeGeneralLedger": {
+    "title": "Büyük defter",
+    "text": [
+      "<strong>Yönetim › Finans ayarları › Defter ayarları</strong> bölümünü açın ve para birimini ve başlangıç tarihini seçin. Hesapları burada ekleyin. O tarihe ait açılış bakiyelerini <strong>Finance › General ledger</strong> bölümünde kaydedin. Muhasebeleştirmeden önce kayıtları ve döviz kurlarını inceleyin, gerektiğinde ters kayıt yapın ve incelenen dönemi kapatın.",
+      "Program önerilerini genel defterde inceleyin. Kapanıştan önce kaydedilmemiş kaynak belgelerini kontrol edin ve sonradan gereken düzeltmeleri açık bir döneme kaydedin."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Bordro bilgilerinizi kontrol edin",
+    "text": [
+      "<strong>Finans › Maaşım ve giderlerim › Detaylarım</strong> bölümünde kimliğinizi doğrulayarak güncel bordro bilgilerinizi görüntüleyin. <strong>Bordroya bir değişiklik bildir</strong> seçeneğini seçin, bir kategori belirleyin ve isteği gönderin. Sonucu <strong>Değişiklik talepleri</strong> altında kontrol edin. Bordro personeli bu talepleri <strong>Bordrodaki kişiler</strong> bölümünden inceleyebilir.",
+      "Talepte neyin değişmesi gerektiğini açıklayın ve biliyorsanız yürürlük tarihini ekleyin. Bekleyen bir talebi geri çekebilirsiniz."
+    ]
+  }
+}

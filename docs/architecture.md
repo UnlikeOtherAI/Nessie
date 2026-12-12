@@ -3,6 +3,12 @@
 This is the living checklist for Nessie architecture decisions. Read it before
 creating files, moving code, reusing logic, or widening an existing service.
 
+For API work, also read [API architecture](standards/api/architecture.md): ownership,
+naming, composition, contracts, authority and resource lifecycle. The dated
+[API architecture review](reviews/2026-10-16-api-architecture-review.md) tracks
+current deviations and the unchecked refactoring work; it is not a claim that
+the target architecture is already implemented.
+
 ## Things To Avoid
 
 - Do not create new broad buckets like `helpers`, `extras`, `common`, or
@@ -62,10 +68,6 @@ creating files, moving code, reusing logic, or widening an existing service.
   more than one app and have a clear owner.
 - Keep API services small and domain-named: catalog, instances, OAuth,
   attachments, queueing, policy, and similar product concepts.
-- Organise API domains into server-ready modular sections under
-  `api/src/sections/<section>/` with canonical `/api/v1/<section>/*` paths,
-  canonical envelopes, and boundary enforcement via `scripts/lint-api-sections.mjs`
-  (see [api-modular-architecture.md](standards/api-modular-architecture.md)).
 - Keep worker execution code as orchestration over injected collaborators. The
   test seam should be obvious without booting Docker, gcloud, Prisma, or real
   network clients.
@@ -99,3 +101,11 @@ creating files, moving code, reusing logic, or widening an existing service.
 - Keep docs next to architecture changes. If behavior, topology, ports,
   deployment, MCP surface, or workflow changes, update the corresponding
   document before committing.
+
+Tool authorization owns admission and dispatch decisions; its typed contract
+lives in `tool-authorization-contract.ts`, and family gates plus standing
+consent resolution live in `tool-standing-consent.ts`. Receipt metadata is
+admitted before the external write gate; storage bytes are opened only after
+authorized dispatch.
+
+Queue payload schemas keep the existing public exports through `packages/schemas/src/jobs.ts`. Delivery and attention payloads live in `delivery-jobs.ts`; knowledge, message, task indexing and thumbnail payloads live in `content-indexing-jobs.ts`. These ownership seams keep the run/bootstrap module within the code-size limit without creating another wire contract.

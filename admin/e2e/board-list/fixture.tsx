@@ -70,7 +70,7 @@ const board: BoardRecord = {
     { boardId: BOARD, category: 'done', id: DONE, name: 'Done', position: 2, stateBindings: [], systemNameKey: null },
   ],
   filter: { sources: 'all' }, iconEmoji: null, id: BOARD, isDefault: true, name: 'Delivery', position: 0,
-  projectId: PROJECT, style: scenario === 'scrum' ? 'scrum' : 'kanban', systemNameKey: null,
+  projectId: PROJECT, systemNameKey: null,
 } as unknown as BoardRecord
 
 const COLUMN_OF = { done: DONE, inbox: TODO, in_progress: DOING } as const
@@ -88,6 +88,7 @@ const card = (
   columnId: COLUMN_OF[status], commentCount: 0, createdAt: T0, createdByUserId: null, detail: null, dueDate: null,
   externalLink: null, fieldValues: {}, id: id(n), iterationId: null, labels: [], organizationId: ORG,
   ownerName: null, ownerUserId: null, parentTaskId: null, position: n, priority: n % 3 ? 'medium' : 'high',
+  parentPosition: extra.parentTaskId ? n : null,
   projectId: PROJECT, purpose: null, runId: null, status, storyPoints: null, title,
   type: typeName ? summaryOf(typeName) : null, updatedAt: T0, viewerCanEdit: true, ...extra,
 } as unknown as BoardTaskRecord)
@@ -181,6 +182,7 @@ const BoardPage = () => {
   return (
     <div className="h-screen">
       <ProjectBoardTab
+        canModifyProject
         board={board}
         onAddToEpic={setAddingTo}
         onOpenTask={(task) => boardList.opened.push(task.id)}

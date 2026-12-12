@@ -114,7 +114,7 @@ test('a delivery verifies against the secret this source’s own registration re
   // drift from the URL the provider is actually calling.
   assert.equal(
     secrets?.callbackUrl,
-    'https://nessie.example/api/v1/tasks/board-sources/webhooks/linear/callback-token',
+    'https://nessie.example/api/board-sources/webhooks/linear/callback-token',
   )
   clearBoardSourceAdapters()
 })
@@ -148,4 +148,24 @@ test('every registration is offered a fresh secret and a fresh callback', () => 
   // re-blessing it, so neither half may be reused.
   assert.notEqual(first.secret, second.secret)
   assert.ok(first.secret.length >= 32)
+})
+
+
+test('forged explicit removal never reaches the removal transaction', async () => {
+  const seen: { secrets: unknown[] } = { secrets: [] }
+  clearBoardSourceAdapters()
+  const adapter = stubAdapter(seen)
+  adapter.parseWebhook = () => ({
+    deliveryId: 'remove', containerKey: 'team-1', externalIds: ['issue-1'], removedItemExternalIds: ['issue-1'],
+  })
+  registerBoardSourceAdapter('linear', () => adapter)
+  const deps = buildDeps([sourceRow({
+    webhookSecretCiphertext: sealSecret(ENCRYPTION_SECRET, 'minted-by-linear', 'board-source.webhook'),
+  })])
+  deps.prisma.$transaction = async () => { assert.fail('Unverified removal reached database mutation') }
+  const result = await processBoardSourceWebhook(deps, {
+    provider: 'linear', headers: { 'linear-signature': 'forged' }, rawBody: '{"action":"remove"}',
+  })
+  assert.equal(result.applied, 0)
+  clearBoardSourceAdapters()
 })

@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Clearer invitation billing errors",
+  "changes": [
+    "When billing setup blocks an invitation, billing managers can open Credits and billing to add or update a payment method. Other members are directed to their administrator."
+  ]
+}

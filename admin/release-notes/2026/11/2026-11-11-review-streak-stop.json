@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "An agent that keeps repeating its answer is no longer checked again and again",
+  "changes": [
+    "After each answer Nessie checks whether the work is finished and sends the agent back when it is not. If the agent answers eight times in a row without doing any further work, its next answer is now posted as it stands, so you can reply to what it said.",
+    "An agent that is still working is unaffected: using any tool between checks starts the count again.",
+    "In the two weeks to 11 November 2026, four stuck runs asked for 1,082 such checks beyond the eighth, which was 54% of all model cost. Each check re-read the whole run."
+  ],
+  "pullRequest": 1723
+}

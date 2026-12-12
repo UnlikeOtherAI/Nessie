@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Include the recipe file in Builderella checks",
+  "changes": [
+    "Builderella can now verify component recipes against the submitted source. This internal fix has no visible effect in Nessie."
+  ]
+}

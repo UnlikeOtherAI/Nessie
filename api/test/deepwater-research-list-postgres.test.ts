@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 
-import { decodeKeysetCursor, type AuthorizedActionContext } from '@nessie/schemas'
+import { decodeKeysetCursor } from '@nessie/schemas'
 
-import { resolveDeepWaterResearchViewer } from '../src/sections/integrations/services/deepwater-research-access.js'
-import { listVisibleDeepWaterRuns } from '../src/sections/integrations/services/deepwater-research-list.js'
+import { resolveDeepWaterResearchViewer } from '../src/services/deepwater-research-access.js'
+import { listVisibleDeepWaterRuns } from '../src/services/deepwater-research-list.js'
 import { RUNS, open, withBriefApi, type BriefApiFixture } from './deepwater-research-runs-fixture.js'
 
 /**
@@ -37,18 +37,14 @@ const seedRuns = async (fixture: BriefApiFixture, visibility: boolean[]): Promis
   return rows
 }
 
-const colleagueContext = (fixture: BriefApiFixture) => ({
-  actionContext: { requestId: 'list', teamId: fixture.ids.team },
-  actor: { actorId: fixture.ids.colleague, actorType: 'user', roles: ['member'] },
-  tenant: { organizationId: fixture.ids.organization, projectId: fixture.ids.project, teamId: fixture.ids.team },
-}) as unknown as AuthorizedActionContext
+const colleagueContext = (fixture: BriefApiFixture) => fixture.context('colleague')
 
 withBriefApi('a page the read bound cut short carries on after the last row read, skipping no visible run', async (fixture) => {
   // Newest first: V3, five hidden, V2, V1.
   const rows = await seedRuns(fixture, [true, true, false, false, false, false, false, true])
   const newestFirst = [...rows].reverse()
   const visible = newestFirst.filter((row) => row.visible).map((row) => row.id)
-  const viewer = await resolveDeepWaterResearchViewer(fixture.prisma, colleagueContext(fixture))
+  const viewer = await resolveDeepWaterResearchViewer(fixture.prisma, await colleagueContext(fixture))
   const bounds = { batch: 2, maxBatches: 2 }
   const page = (cursor: ReturnType<typeof decodeKeysetCursor>) =>
     listVisibleDeepWaterRuns(fixture.prisma, viewer, { teamId: fixture.ids.team, limit: 2, cursor }, bounds)
@@ -77,13 +73,13 @@ withBriefApi('the list route pages past runs the viewer may not see, and ends wh
 
   const first = await fixture.request('GET', `${RUNS}?limit=1`)
   assert.deepEqual((first.body.data?.items as Array<{ id: string }>).map((item) => item.id), [v2?.id])
-  const meta = first.body.data?.meta as { hasMore: boolean; nextCursor: string | null }
+  const meta = first.body.meta as { hasMore: boolean; nextCursor: string | null }
   assert.equal(meta.hasMore, true)
   assert.ok(meta.nextCursor)
 
   const second = await fixture.request('GET', `${RUNS}?limit=1&cursor=${encodeURIComponent(meta.nextCursor)}`)
   assert.deepEqual((second.body.data?.items as Array<{ id: string }>).map((item) => item.id), [v1?.id])
-  assert.deepEqual(second.body.data?.meta, { hasMore: false, nextCursor: null, prevCursor: null })
+  assert.deepEqual(second.body.meta, { hasMore: false, nextCursor: null, prevCursor: null })
 
   // The requester sees all four, their briefs still being agreed included.
   fixture.actAs('requester')

@@ -5,7 +5,7 @@ import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerChannelRoutes } from '../src/sections/messaging/routes/channels.js'
+import { registerChannelRoutes } from '../src/routes/channels.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const otherOrganizationId = '00000000-0000-4000-8000-000000000099'
@@ -65,19 +65,17 @@ const makeApp = (userId: string, rows: ChannelMemberRow[], mandatoryAnnouncement
   } as unknown as PrismaClient
 
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerChannelRoutes(scoped, {
-      prisma,
-      requireActorContext: () => actorContextFor(userId),
-      requireUserActor: () => true,
-      loadPersonalAssistantState: async () => null,
-      getChannelIfMember: async () => null,
-    } as unknown as Parameters<typeof registerChannelRoutes>[1])
-  }, { prefix: '/api/v1/messaging' })
+  registerChannelRoutes(app, {
+    prisma,
+    requireActorContext: () => actorContextFor(userId),
+    requireUserActor: () => true,
+    loadPersonalAssistantState: async () => null,
+    getChannelIfMember: async () => null,
+  } as unknown as Parameters<typeof registerChannelRoutes>[1])
   return app
 }
 
-test('PATCH /api/channels/:channelId/notifications updates only the caller membership', async () => {
+test('PATCH /api/v1/messaging/channels/:channelId/notifications updates only the caller membership', async () => {
   const rows: ChannelMemberRow[] = [
     { id: 'member-a', channelId, organizationId, userId: userA, muted: false },
     { id: 'member-b', channelId, organizationId, userId: userB, muted: false },
@@ -97,7 +95,7 @@ test('PATCH /api/channels/:channelId/notifications updates only the caller membe
   await app.close()
 })
 
-test('PATCH /api/channels/:channelId/notifications returns 404 when caller is not a member', async () => {
+test('PATCH /api/v1/messaging/channels/:channelId/notifications returns 404 when caller is not a member', async () => {
   const rows: ChannelMemberRow[] = [
     { id: 'member-a', channelId, organizationId: otherOrganizationId, userId: userA, muted: false },
   ]
@@ -114,7 +112,7 @@ test('PATCH /api/channels/:channelId/notifications returns 404 when caller is no
   await app.close()
 })
 
-test('PATCH /api/channels/:channelId/notifications refuses to mute a mandatory channel', async () => {
+test('PATCH /api/v1/messaging/channels/:channelId/notifications refuses to mute a mandatory channel', async () => {
   const rows: ChannelMemberRow[] = [
     { id: 'member-a', channelId, organizationId, userId: userA, muted: false },
   ]

@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import { BoardFilterSchema, DEFAULT_BOARD_FILTER, type BoardFilter } from '@nessie/schemas'
 
 import { boardFilterWhere, boardTaskPoolWhere } from './board-placement.js'
-import { isProjectAccessibleToUser } from './project-structure.js'
+import { isProjectAccessibleToUser, projectOwningTeamId } from './project-structure.js'
 
 const readFilter = (value: unknown): BoardFilter => {
   const parsed = BoardFilterSchema.safeParse(value)
@@ -153,13 +153,21 @@ export const resolveBoardWatchRecipients = async (
 
   const projectId = events[0]!.projectId
   const recipients: BoardWatchRecipient[] = []
+  // The alert is about this project, so its own team is the boundary.
+  const teamId = await projectOwningTeamId(prisma, projectId)
+  if (!teamId) return recipients
 
   for (const [userId, entry] of byUser) {
     // Rule 3: entitlement before any write. An organisation owner or admin
     // reads every project; anybody else needs a membership.
     const allowed = await isProjectAccessibleToUser(
       prisma,
-      { isOrganizationAdmin: await isActiveOrganizationAdmin(prisma, organizationId, userId), organizationId, userId },
+      {
+        isOrganizationAdmin: await isActiveOrganizationAdmin(prisma, organizationId, userId),
+        organizationId,
+        teamId,
+        userId,
+      },
       projectId,
     )
     if (!allowed) continue

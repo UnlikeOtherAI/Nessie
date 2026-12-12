@@ -6,12 +6,14 @@ import type { PrismaClient } from '@prisma/client'
 import { resolveExecutorAvailabilityCandidates } from '../src/index.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
+const teamId = '00000000-0000-4000-8000-000000000006'
 const actorUserId = '00000000-0000-4000-8000-000000000002'
 const agentId = '00000000-0000-4000-8000-000000000003'
 
 const actorContext = {
+  actionContext: {},
   actor: { actorId: actorUserId, actorType: 'user' as const },
-  tenant: { organizationId },
+  tenant: { organizationId, teamId },
 } as never
 
 const descriptor = {
@@ -38,6 +40,7 @@ const availableExecutor = (agentAssigned = true) => ({
   projectId: null,
   scopeKind: 'private',
   status: 'online',
+  ownerPausedAt: null,
   lastSeenAt: new Date('2026-08-12T11:59:30.000Z'),
 })
 
@@ -45,6 +48,7 @@ const availabilityPrisma = (
   executor: ReturnType<typeof availableExecutor>,
   created: Array<Record<string, unknown>>,
 ): PrismaClient => ({
+  team: { findFirst: async () => ({ externalTeamId: null }) },
   agent: {
     findFirst: async () => ({
       id: agentId,
@@ -75,7 +79,10 @@ const availabilityPrisma = (
     deleteMany: async () => ({ count: 0 }),
   },
   executorTeamAccess: { findUnique: async () => null },
-  organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+  // This fixture is an explicitly unbound installation with a local principal.
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  user: { findUnique: async () => ({ uoaSub: null }) },
+  organizationMember: { findUnique: async () => ({ deactivatedAt: null, role: 'member' }) },
   toolRegistryEntry: {
     deleteMany: async () => ({ count: 0 }),
     upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => ({
@@ -125,7 +132,7 @@ test('a local-apps candidate names no program, no executor label and no executor
       id: '00000000-0000-4000-8000-000000000004',
       reviewStatus: 'active',
     }],
-    label: 'Ondrej’s workstation',
+    label: 'OndrejÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s workstation',
     operationGrants: [
       { operationKey: 'mcp.tools', state: 'allowed' },
       { operationKey: 'mcp.call', state: 'allowed' },
@@ -183,4 +190,19 @@ test('an expired heartbeat is durably offline before availability is resolved', 
     readiness: 'unavailable',
     reason: 'executor_offline',
   }])
+})
+
+test('availability refuses absent or withdrawn local authority before publishing a candidate', async () => {
+  for (const state of ['missing-principal', 'withdrawn-member', 'bound-without-proof'] as const) {
+    const persisted: Array<Record<string, unknown>> = []
+    const prisma = availabilityPrisma(availableExecutor(), persisted)
+    if (state === 'missing-principal') Object.assign(prisma.user, { findUnique: async () => null })
+    if (state === 'withdrawn-member') Object.assign(prisma.organizationMember, { findUnique: async () => null })
+    if (state === 'bound-without-proof') Object.assign(prisma.organization, { findUnique: async () => ({
+      externalOrgId: 'uoa-org',
+    }) })
+    await assert.rejects(resolveExecutorAvailabilityCandidates(prisma, actorContext,
+      { agentId, operationKeys: ['sandbox.stop'] }), { code: 'SCOPE_ENTITLEMENT_DENIED' })
+    assert.equal(persisted.length, 0)
+  }
 })

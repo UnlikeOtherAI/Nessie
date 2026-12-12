@@ -12,6 +12,10 @@
       "types": "./src/rebase.ts",
       "default": "./dist/rebase.js"
     },
+    "./engine": {
+      "types": "./src/engine.ts",
+      "default": "./dist/engine.js"
+    },
     "./node": {
       "types": "./src/node.ts",
       "default": "./dist/node.js"
@@ -19,13 +23,17 @@
     "./xlsx-warnings": {
       "types": "./src/xlsx-warnings.ts",
       "default": "./dist/xlsx-warnings.js"
+    },
+    "./csv-parser": {
+      "types": "./src/csv-parser.ts",
+      "default": "./dist/csv-parser.js"
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
     "test": "node test/run.mjs",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json --incremental --tsBuildInfoFile .artifacts/typecheck.tsbuildinfo"
   },
   "dependencies": {
     "@ironcalc/nodejs": "0.8.3",

@@ -59,7 +59,7 @@ and the difference is not stylistic — only one of the three is configuration:
   daemon; `gcloud` always answers `terminated`, its reference being a global
   address. Unverified leaves the instance `failed` with
   `EXECUTION_TERMINATE_UNVERIFIED`, `terminated_at` null and the container id and
-  runner kept — a row `GET /api/v1/executors/environments/instances` returns, so the
+  runner kept — a row `GET /api/v1/executors/execution-environment-instances` returns, so the
   honesty is in the database, not only in the refusal prose.
 - **The `file_read`/`file_write`/`file_glob` builtins** take their
   `allowedRoots` from a column on `tool_registry_entries`, also
@@ -273,6 +273,12 @@ the one hydration path a fresh connection takes
 (`api/src/realtime/connection-hydration.ts`); one still hydrating is skipped, a
 WebSocket has no watermark, a failure is logged not rethrown.
 
+Approval notifications use the same selected-team and named-approver checks as
+the approval reader. The hub checks each recipient before WebSocket delivery,
+live user SSE and replay. Revoking a login closes its activity WebSocket,
+document pane, thread stream and user stream. Each also checks the login during
+delivery in case its replica missed the revocation broadcast.
+
 **A silent replay cap is a gap the client cannot detect** (2.9): `Last-Event-ID`
 moves on, later live events carry it past what was withheld, and replay is `id >
 watermark`. Ask for `MAX_REPLAY_EVENTS + 1` — "returned exactly `MAX`" cannot
@@ -318,6 +324,19 @@ committed either way and the client's next reconnect replays it. Widen a
 notification payload the same way, and remove such a shim only once no deployed
 replica predates the shape.
 
+**A new persisted value is read one release before it is written.** The same
+overlap holds for rows: an older replica reads the shared table, and its zod
+reader rejects a value it does not know — a new enum member, or a new
+`thread_stream_events` type, which `mapThreadStreamEvent` parses on replay and
+ref re-read. So the enum value, the column and every reader that accepts it
+ship in one release, with nothing writing it, and the first writer ships in the
+next. The `message` thought-log kind and `stream.thinking.message` were shipped
+this way: the thinking routes parse their output through
+`RunThinkingEntrySchema` and would answer 500 for any log holding a row of a
+kind their build lacks. A new type inside the existing `sse` kind needs no shim
+beyond this: the live fan-out writes an `sse` notification's event name and
+data through unparsed, and a client ignores an event name it does not handle.
+
 **Every door to `pg_notify` measures the cap; no lane raises over it** (2.7).
 With a committed row an oversized envelope falls back to its `*-ref` form and
 the listener re-reads the row; rowless (`publishSseEphemeral`, a ws publication
@@ -325,3 +344,38 @@ naming no organization, the revocation) it is dropped and logged, which those
 lanes already survive by re-read. The re-read costs a round trip, so resolution
 is serialised on the transport, or an oversized event lands behind a smaller one
 published later and a forward-only watermark skips it for good.
+Proxied and signed downloads share `fileContentDisposition`: an ASCII quoted
+filename plus the UTF-8 extended filename parameter preserves generated and
+uploaded Unicode names without invalid HTTP headers. Both paths keep their
+existing authorization, MIME disposition, caching and transfer accounting.
+
+### Sockets are per replica; facts are in Postgres; a reconnect re-reads
+
+**A local-inference host's socket lives on one API replica, and only the
+per-replica registry knows which.** The registry is created in
+`api/src/index.ts` and passed through `RouteDeps`, never module state, and it is
+an address book, not an authority: the attempt rows, their fences and the sealed
+receipt are in Postgres. Every replica listens on `nessie_local_inference`
+(`pg-listener.ts`, one connection per process); the replica holding a host's
+socket pushes `attempt_available` when `queued` names that host or a sibling on
+its `inferenceResourceId`, and the rest ignore it.
+
+**Frames never touch Postgres, so they cannot ride `NOTIFY`.** The worker holds
+one internal WebSocket to every replica (`worker/src/local-inference-channel-client.ts`,
+`NESSIE_API_INTERNAL_ORIGINS` + `NESSIE_INTERNAL_SERVICE_SECRET`): it resolves
+each origin's name to every address behind it — a blue-green swap briefly runs
+two — and tells all of them `watch {attemptId, dispatchFence}`; the replica
+holding the host forwards that attempt's frames and the others have none to
+send. A dropped socket is re-resolved and re-opened with backoff (1 s → 30 s)
+and re-told every live watch. The embedded local-mode worker watches the API's
+in-process relay instead. A frame lost to a drop is a gap: the dispatch stops
+applying at it and the receipt completes the text, so nothing is shown twice.
+
+**What the listener misses while it is down is re-read on reconnect, and what
+is left after that is reconciled at a minute's scale.** `onReconnect` (once
+`LISTEN` is live again) makes every queue subscription claim and every waiting
+dispatch read its attempt; the connection probes itself every 30 s so a dead
+socket is noticed. `PgQueueProvider.reconcile()` runs every 60 s per worker and
+wakes topics with claimable work; a local dispatch otherwise reads its attempt
+only when announced (`leased`, `result`, `cancelled`), at its lease expiry and
+at its deadline. None of these is the pace of a request.

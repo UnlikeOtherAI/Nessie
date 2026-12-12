@@ -17,7 +17,10 @@ const channelId = '00000000-0000-4000-8000-000000000006'
 const memberSpaceId = '00000000-0000-4000-8000-000000000007'
 const parentAgentId = '00000000-0000-4000-8000-000000000008'
 
+const team = { teamId, projectIds: new Set([projectId]), agentIds: new Set([agentId]) }
+
 const viewer = (overrides: Partial<SpaceViewer> = {}): SpaceViewer => ({
+  team,
   bypass: false,
   uoaMembershipVerified: false,
   projectIds: new Set(),
@@ -189,6 +192,7 @@ test('readableSpaceIdsSqlForViewer picks the agent fragment for an agent viewer'
   const fragment = readableSpaceIdsSqlForViewer(
     organizationId,
     {
+      team,
       bypass: false,
       uoaMembershipVerified: false,
       userId: null,

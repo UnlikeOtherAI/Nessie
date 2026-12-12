@@ -1,0 +1,486 @@
+{
+  "financePayrollSetup": {
+    "title": "Siapkan pemberi kerja dan departemen",
+    "text": [
+      "Di <strong>Admin › Keuangan › Pemberi kerja dan departemen</strong>, tambahkan pemberi kerja dan pilih negara tersebut sebelum memasukkan detail legalnya. Di <strong>Penggajian</strong>, atur tanggal berlaku dan tentukan apakah orang kedua harus menyetujui. Tambahkan departemen beserta kode biayanya.",
+      "Di Admin › Keuangan › Akses, administrator tim yang berwenang atau administrator platform dapat memilih anggota tim dan mencentang peran penggajiannya. Pilih departemen tertentu atau semua departemen untuk pemberi persetujuan. Untuk mencabut peran, hapus centangnya lalu simpan.",
+      "Seorang <strong>Manajer penggajian</strong> menyiapkan penggajian. Seorang <strong>Persetuju penggajian</strong> meninjau departemen yang ditugaskan kepadanya. Berikan kedua peran tersebut saat diperlukan dan berikan izin terpisah untuk tugas seperti mengekspor penggajian. Jika Anda satu-satunya administrator tim, pilih <strong>diri Anda</strong> di Admin › Keuangan › Akses › Peran penggajian. Pilih <strong>Manajer penggajian</strong> untuk menyiapkan proses penggajian dan <strong>Pengaturan penggajian</strong> untuk mengatur pemberi kerja dan preferensi persetujuan. Untuk menyetujui penggajian sendiri, pilih juga <strong>Persetuju penggajian</strong> lalu <strong>Simpan peran</strong>. Sebelum memulai, buka Pengaturan keuangan › Penggajian › Persetujuan dan nonaktifkan <strong>Perlu persetujuan orang kedua</strong>. Tampilnya menu Keuangan tidak memberi akses ke gaji."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Catat jam kerja dan ketidakhadiran",
+    "text": [
+      "Di <strong>Keuangan › Penggajian › Waktu dan ketidakhadiran</strong>, pilih periode penggajian dan satu orang. Catat jam kerja atau cutinya untuk setiap hari. Periksa dan setujui entri tersebut sebelum menggunakannya dalam penggajian.",
+      "Untuk mencatat jam kerja Anda sendiri, buka <strong>Keuangan › Gaji dan pengeluaran saya › Waktu dan ketidakhadiran</strong>.",
+      "Pilih <strong>Masukkan jam kerja</strong> untuk menempelkan baris atau mengunggah file. Cocokkan nomor gaji, tanggal, dan jamnya. Beri nama kolom jam tambahan sesuai tarif yang disepakati. Tinjau setiap baris lalu impor. Temukan file aslinya dan batalkan impor yang belum tersentuh dalam riwayat proses penggajian. Untuk menetapkan tarif, buka kontrak orang tersebut dan pilih <strong>Tarif per jam dan waktu</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Impor orang atau jumlah gaji",
+    "text": [
+      "Di <strong>Orang di penggajian</strong>, pilih <strong>Impor orang</strong>. Untuk jumlah dari penyedia jasa penggajian Anda, buka draf proses penggajian dan pilih <strong>Masukkan jumlah</strong>. Cocokkan kolomnya, periksa barisnya, lalu terapkan impor tersebut.",
+      "Buka <strong>Orang di penggajian › Impor › Impor sebelumnya</strong> untuk menemukan file aslinya atau membatalkan impor orang yang datanya belum digunakan. Setelah impor, buka orang yang diimpor untuk menghubungkannya dengan anggota tim yang dipilih. Untuk mengubah tautan nanti, buka <strong>Kontrak</strong> orang tersebut dan pilih <strong>Ubah anggota tim</strong>.",
+      "Saat meninjau baris impor yang membuat orang baru, Anda dapat memilih anggota tim saat ini untuk menautkan masuk mereka."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Temukan slip gaji Anda",
+    "text": [
+      "Di <strong>Keuangan › Gaji dan pengeluaran saya › Slip gaji</strong>, konfirmasi identitas Anda untuk melihat dan mengunduh slip gaji yang telah diterbitkan.",
+      "Staf penggajian yang berwenang dapat membuka slip gaji yang telah diterbitkan dari proses penggajian yang sudah selesai dan mengonfirmasi identitasnya saat diminta."
+    ]
+  },
+  "financePayroll": {
+    "title": "Memproses penggajian",
+    "steps": [
+      "Di Keuangan, buka daftar karyawan. Tambahkan nomor karyawan dan ketentuan kontrak beserta tanggal berlakunya. Saat menambahkan seseorang ke penggajian, masukkan namanya sesuai dengan tampilan yang diinginkan pada slip gaji. Menautkan masuk mereka bersifat opsional. Anda dapat memperbaiki namanya nanti dengan menyebutkan alasannya. Slip gaji yang telah diterbitkan menyimpan nama saat diterbitkan.",
+      "Di Penggajian, pilih <strong>Mulai proses penggajian</strong> dan tentukan pemberi kerja. Periksa tanggal mingguan atau bulanan yang disarankan, lalu sesuaikan periode dan <strong>Tanggal bayar</strong> aktual bila perlu. Untuk penggajian Inggris, periksa <strong>Tanggal bayar untuk pajak Inggris</strong> terpisah yang digunakan untuk PAYE. Ubah tanggal PAYE jika perlu.",
+      "Buka catatan setiap karyawan untuk memeriksa penghasilan, potongan, dan iuran pemberi kerja. Saat memasukkan angka secara manual, catat sumbernya. Untuk menggunakan item reguler yang telah dikonfigurasi, pilih <strong>Tambahkan item gaji reguler</strong>, tentukan itemnya, lalu masukkan jumlahnya.",
+      "Buka <strong>Apa yang berubah</strong> untuk membandingkan gaji yang diterima dengan proses penggajian sebelumnya yang sudah selesai untuk pemberi kerja dan mata uang yang sama. Buka <strong>Total</strong> untuk melihat subtotal per departemen. Peninjauan ini hanya mencakup orang dan total yang dapat Anda akses.",
+      "Sebelum persetujuan, sertakan semua orang yang memenuhi syarat untuk proses penggajian tersebut atau catat alasan untuk setiap pengecualian. Saat mengecualikan seseorang dari sebuah proses, tentukan apakah mereka tidak berhak atas bayaran untuk periode tersebut atau akan dibayar nanti, lalu tambahkan catatan.",
+      "Ikuti aturan persetujuan proses penggajian tersebut. Selesaikan prosesnya untuk menerbitkan slip gaji. Untuk memperbaiki proses yang sudah selesai, buka proses tersebut dan buat koreksi atas selisihnya."
+    ],
+    "after": [
+      "Buka <strong>Perlu perhatian</strong> di halaman Penggajian untuk menemukan proses penggajian yang dapat Anda setujui atau selesaikan. Jika sebuah proses memerlukan persetuju kedua, minta orang lain dengan peran persetujuan penggajian untuk meninjaunya.",
+      "Untuk gaji yang ditangguhkan, buka penggajian lanjutan untuk periode asal dari <strong>Perlu perhatian</strong>. Periksa slip gaji yang sudah diterbitkan untuk tanggal yang tumpang tindih beserta koreksinya. Pilih <strong>Masukkan sisa gaji</strong> atau <strong>Konfirmasi bahwa slip gaji mencakup seluruh gaji</strong> dan catat alasannya. Selesaikan penggajian lanjutan untuk menghapus pengingat.",
+      "Untuk memperbaiki ketentuan sebelumnya, buka <strong>Kontrak</strong> orang tersebut dan pilih <strong>Perbaiki kesalahan</strong>. Pilih versinya, masukkan detail yang benar, dan berikan alasan. Tinjau daftar proses penggajian terkunci yang tercantum di sana. Untuk proses yang sudah selesai, pilih <strong>Siapkan koreksi</strong> untuk membuka draf bagi selisihnya.",
+      "Setelah membayar di luar Nessie, buka <strong>Pembayaran</strong> dalam proses yang sudah selesai dan pilih <strong>Tandai sebagai dibayar</strong>. Hapus centang pada orang yang belum Anda bayar. Masukkan tanggal dan sumber pembayaran, lalu tambahkan referensi pembayaran jika ada dan simpan. Untuk membatalkan catatan, berikan alasannya. Catatan asli tetap tersimpan di Riwayat. Tanggal pembayaran mengikuti zona waktu pelaporan buku keuangan. UTC digunakan sampai zona waktu ditetapkan.",
+      "Untuk 27 negara Uni Eropa dan Britania Raya, ekspor kertas kerja bagi akuntan Anda. Jika ekspor mencakup gaji Anda sendiri, konfirmasikan identitas Anda. Gunakan penyedia jasa penggajian atau proses pelaporan yang biasa Anda pakai untuk mengajukan laporan."
+    ]
+  },
+  "teamFinance": {
+    "title": "Mengelola keuangan tim",
+    "text": [
+      "Pilih tim Anda lalu buka <strong>Keuangan</strong> di navigasi utama. Setiap tim memiliki catatannya sendiri. Akses Anda dalam tim tersebut menentukan apa yang dapat Anda lihat dan ubah.",
+      "Buka Akses di pengaturan Keuangan. Administrator tim yang berwenang dapat memberi anggota peran pembaca buku kas atau pemegang buku.",
+      "Buka filter di samping judul daftar untuk mencari atau mempersempit hasil. Angka pada ikon menunjukkan jumlah filter aktif.",
+      "Ketuk atau klik kolom tanggal untuk membuka kalender. Pilih hari untuk tanggal tertentu, atau pilih bulan jika kolom meminta bulan.",
+      "Saat penyiapan, pilih <strong>Lihat contoh</strong> untuk melihat data fiktif. Di buku kas tim, Anda mencatat uang yang sudah berpindah. Bahkan entri transfer hanya mencatat perpindahan dalam pembukuan Anda.",
+      "Jika program yang terhubung meminta perubahan kepemilikan pembukuan Xero, buka <strong>Aplikasi</strong> › <strong>Xero</strong> › <strong>Ringkasan</strong>. Pilih koneksi tim dan periksa organisasi Xero, lalu konfirmasi atau tolak permintaan. Keuangan Nessie dapat digunakan tanpa Xero."
+    ],
+    "items": [
+      "<financePayrollSetup>Siapkan pemberi kerja dan departemen</financePayrollSetup>",
+      "<financePayroll>Memproses penggajian</financePayroll>",
+      "<financePayrollTime>Catat jam kerja dan ketidakhadiran</financePayrollTime>",
+      "<financePayrollImport>Impor orang atau jumlah gaji</financePayrollImport>",
+      "<financePayrollPayslips>Temukan slip gaji Anda</financePayrollPayslips>",
+      "<financePayrollDetails>Periksa rincian penggajian Anda</financePayrollDetails>",
+      "<financeClientBalance>Periksa saldo klien</financeClientBalance>",
+      "<financeAccounts>Tinjau akun dan koreksi transaksi</financeAccounts>",
+      "<financeCategories>Beri kategori dan tag pada transaksi</financeCategories>",
+      "<financeReceipts>Simpan dan posting kwitansi pengeluaran</financeReceipts>",
+      "<financeReceiptMatching>Tautkan kwitansi ke pengeluaran yang tercatat</financeReceiptMatching>",
+      "<financeSupplierBills>Lacak tagihan dan pembayaran pemasok</financeSupplierBills>",
+      "<financeBank>Rekonsiliasi rekening koran bank</financeBank>",
+      "<financeTemplates>Gunakan kembali templat transaksi dan transfer</financeTemplates>",
+      "<financeSchedules>Jadwalkan entri berulang</financeSchedules>",
+      "<financeCashReports>Tinjau laporan kas dan bekukan ekspor akuntan</financeCashReports>",
+      "<financeReporting>Atur preferensi pelaporan dan kurs valuta</financeReporting>",
+      "<financeInvoices>Siapkan dan terbitkan faktur atau nota kredit</financeInvoices>",
+      "<financePayments>Terapkan pembayaran dan lacak faktur yang disengketakan</financePayments>"
+    ]
+  },
+  "financeAccounts": {
+    "title": "Tinjau akun dan koreksi transaksi",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Akun</strong> lalu pilih <strong>Tambah akun</strong>. Masukkan nama, mata uang, tanggal pembukaan, dan saldo awal. Gunakan akun yang aktif untuk entri baru.",
+      "Buka sebuah akun untuk meninjau transaksinya. Atur <strong>Sampai</strong> untuk melihat saldonya pada tanggal pembukuan tersebut. Pilih <strong>Kelola akun</strong> untuk mengganti nama, mengarsipkan, atau mengaktifkan kembali. Akhiri jadwal yang tersisa sebelum mengarsipkan. Akun tetap menyimpan riwayat dan saldonya.",
+      "Dari akun atau <strong>Transaksi</strong>, buka entri yang ingin Anda koreksi. Lepaskan dahulu pencocokan rekening koran bank, dengan memeriksa kedua akun untuk transfer. Pilih <strong>Balik transaksi</strong> atau <strong>Balik transfer</strong>, lalu masukkan tanggal dan alasannya. Pembalikan transfer mengimbangi kedua entri. Jika transaksi berasal dari kwitansi, buka kwitansi tersebut untuk mengoreksinya.",
+      "Tinjau permintaan program yang terhubung di <strong>Persetujuan buku kas</strong>.",
+      "Untuk memeriksa operasi yang tersimpan, buka <strong>Keuangan</strong> › <strong>Tutup bulan</strong> › <strong>Cari operasi keuangan</strong> dan masukkan kunci operasi aslinya. Anda memerlukan izin pemulihan operasi di tim yang dipilih dan izin melihat catatan terkait."
+    ]
+  },
+  "financeCategories": {
+    "title": "Beri kategori dan tag pada transaksi",
+    "steps": [
+      "Buka <strong>Admin › Pengaturan keuangan</strong> › <strong>Kategori dan tag</strong> untuk menambah, mengganti nama, mengarsipkan, atau memulihkan kategori atau tag. Item yang diarsipkan tetap ada pada transaksi yang sudah ada dan tidak dapat ditetapkan untuk transaksi baru. Buka kategori atau tag untuk melihat transaksi yang sesuai.",
+      "Di <strong>Transaksi</strong>, buka entri untuk menetapkan kategori dan tag. Untuk membagi entri ke beberapa kategori, masukkan jumlah yang totalnya sama dengan jumlah bertanda asli dalam mata uang transaksi (positif untuk uang masuk, negatif untuk uang keluar). Entri ini menyimpan riwayat perubahan tersebut.",
+      "Riwayat menunjukkan siapa yang mengubah kategori atau tag jika namanya tersedia."
+    ]
+  },
+  "financeReceipts": {
+    "title": "Simpan dan posting kwitansi pengeluaran",
+    "steps": [
+      "Filter bukti transaksi berdasarkan status. Terapkan rentang tanggal di Transaksi untuk memperbarui daftar.",
+      "Di Keuangan, buka Gaji dan pengeluaran saya, tambahkan bukti pembayaran, sebutkan siapa yang membayar, lalu kirim ke bagian pembukuan. Pantau statusnya di sini. Petugas pembukuan dapat menerima bukti yang menunggu pemeriksaan atau mengembalikannya beserta alasan. Untuk mengunduh slip gaji yang sudah diterbitkan, buka Slip gaji dan konfirmasikan identitas Anda. Bagian bukti pengeluaran menunjukkan jumlah bukti pengeluaran karyawan yang menunggu pemeriksaan. Setelah menerima salah satunya, Anda dapat membukanya di buku kas. Setelah Anda mengirim ulang tanda terima yang dikembalikan, Anda dan petugas pembukuan dapat membuka <strong>Pengiriman sebelumnya</strong> pada detail tanda terima untuk melihat data sebelumnya dan alasan pengembalian. Berkas asli tetap terlampir.",
+      "Buka <strong>Keuangan</strong> › <strong>Kwitansi</strong>. Tambahkan pemasok bila perlu, lalu pilih <strong>Tambah kwitansi</strong> dan lampirkan XML, PDF, JPEG, atau PNG asli, hingga 10 MiB. Masukkan jumlah dan mata uang yang tertera pada kwitansi. Anda juga dapat meminta saran saat menambahkan bukti pembayaran. Anda juga dapat memotret struk dengan ponsel. Sebelum menyimpannya, pastikan tanggal dan jumlah total terbaca di pratinjau. Minta pembacaan nama pedagang, tanggal, mata uang, jumlah total, dan PPN yang tercetak. Periksa hasilnya dan isi data yang belum terbaca sebelum menyimpan.",
+      "Buka kwitansi yang tersimpan dan pilih <strong>Catat pengeluaran</strong>. Pilih akun yang aktif dalam mata uang kwitansi lalu masukkan tanggal pembayaran yang sebenarnya. Anda dapat mengunduh berkas asli dari kwitansi.",
+      "Untuk mengoreksi kwitansi yang sudah diposting, lepaskan dahulu pencocokan rekening koran bank dari transaksinya. Buka kwitansi, pilih <strong>Batalkan kwitansi</strong>, lalu berikan alasan dan tanggal koreksi. Kwitansi asli dan koreksinya tetap tersimpan di <strong>Riwayat kwitansi</strong>.",
+      "Tinjau permintaan program yang terhubung di <strong>Persetujuan buku kas</strong>."
+    ],
+    "after": [
+      "Administrator dapat memberikan izin terpisah untuk menambah dan mengedit kuitansi, mencatat pengeluaran, atau membatalkan kuitansi. Jika Keuangan menawarkan untuk membuka kembali duplikat, yang dibuka adalah kuitansi yang Anda unggah.",
+      "Untuk merinci kwitansi yang belum diposting, buka <strong>Item baris</strong> lalu pilih <strong>Tambah baris kwitansi</strong> atau <strong>Edit baris</strong>. Pastikan jumlah baris sesuai dengan total kwitansi yang disimpan sebelum mencatat atau menautkannya. Jika file yang sama sudah disimpan sebelumnya, pilih <strong>Buka kwitansi yang disimpan</strong> untuk membuka dokumen asli dan memeriksa rinciannya.",
+      "Pilih berkas asli untuk melihat pratinjau atau mengunduhnya. Jika harga satuan yang tercetak sudah termasuk PPN, pilih opsi harga termasuk PPN dan masukkan harga yang tercetak.",
+      "Pilih <strong>Sarankan kategori</strong> untuk meminta kategori pengeluaran dari model tim Anda. Cocokkan saran tersebut dengan dokumen asli, lalu terima atau pilih kategori lain. Kategori diterapkan pada pengeluaran saat Anda mencatat atau menautkannya. Tambahkan dulu kategori pengeluaran di <strong>Keuangan</strong> › <strong>Preferensi</strong>. Jika berkas tidak dapat dibaca atau tidak ada model AI yang tersedia, pilih sendiri kategorinya."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Tautkan kwitansi ke pengeluaran yang tercatat",
+    "steps": [
+      "Di <strong>Keuangan</strong> › <strong>Kwitansi</strong>, buka kwitansi tersimpan yang belum diposting dan pilih <strong>Cari pengeluaran yang ada</strong>. Anda juga dapat memulai dari pengeluaran keluar di <strong>Transaksi</strong> dan memilih <strong>Cari kwitansi</strong>.",
+      "Pilih catatan yang cocok lalu pilih <strong>Tautkan kwitansi</strong>. Jumlah dan mata uang harus sesuai. Jika kedua catatan mencantumkan pemasok, pemasoknya harus sama. File asli tetap tersimpan pada kwitansi, dan pengeluaran tetap mempertahankan saldo serta pencocokan banknya.",
+      "Untuk mengoreksi tautan, buka kwitansi, pilih <strong>Lepas tautan kwitansi</strong>, dan isi alasannya. Lalu pilih pengeluaran lain jika diperlukan. Untuk periode yang sudah ditutup, buka kembali periode tersebut di <strong>Rekonsiliasi bank</strong> terlebih dahulu."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Lacak tagihan dan pembayaran pemasok",
+    "steps": [
+      "Di Pemasok, buka Tagihan untuk melihat tagihan yang belum lunas menurut tanggal jatuh tempo. Filter berdasarkan jatuh tempo untuk melihat total utang per mata uang pada periode tersebut. Pilih tagihan untuk membuka rinciannya.",
+      "Gunakan referensi yang berbeda untuk setiap pemasok dengan nama yang sama.",
+      "Buka <strong>Keuangan</strong> › <strong>Pemasok</strong>, pilih pemasok, lalu gunakan <strong>Simpan tagihan</strong>. Masukkan rincian tagihan dan simpan. Untuk menyimpan dokumen asli bersama tagihan, pilih <strong>Kwitansi sumber</strong> yang belum diposting dengan jumlah dan mata uang yang sama. Kwitansi tersebut harus mencantumkan pemasok yang sama atau kolom pemasoknya kosong. Buka kwitansi sumber untuk mengunduh dokumen asli.",
+      "Buka tagihan yang tersimpan di <strong>Tagihan pemasok</strong>. Untuk mengurangi jumlah yang harus dibayar, pilih <strong>Catat kredit pemasok</strong> dan masukkan kredit hingga jumlah yang belum dibayar. Untuk pembayaran yang sudah dilakukan, pilih <strong>Catat pembayaran yang sudah dilakukan</strong> dan pilih rekening aktif dalam mata uang tagihan. Anda dapat mencatat pembayaran sebagian. Menyimpan akan menambahkan entri kas keluar.",
+      "Untuk mengoreksi catatan pembayaran, hapus lebih dulu pencocokan bank dari entri kasnya. Di tagihan pemasok, pilih <strong>Balikkan catatan pembayaran</strong>, masukkan alasan, dan gunakan tanggal dalam periode yang terbuka. Pembayaran dan koreksinya tetap tercatat dalam riwayat tagihan.",
+      "Untuk memperbaiki nota kredit pemasok, <strong>balikkan pencatatannya di riwayat tagihan</strong>. Sebelum <strong>membatalkan tagihan</strong>, balikkan pembayaran dan nota kredit yang terkait. Tagihan, bukti asli, dan riwayat tetap tersimpan.",
+      "Jika program yang terhubung mengusulkan perubahan, buka pemasok atau tagihan. Periksa jumlah dan pergerakan kas, lalu setujui atau tolak usulan.",
+      "Tautkan debit yang tercatat ke tagihan. Melepaskan tautan tetap mempertahankan transaksi kas asli."
+    ]
+  },
+  "financeBank": {
+    "title": "Rekonsiliasi rekening koran bank",
+    "steps": [
+      "Di <strong>Admin › Pengaturan keuangan › Koneksi bank</strong>, tambahkan koneksi bank pertama Anda. Cari bank di semua negara yang didukung atau pilih negara untuk melihat daftar banknya. Pilih bank dan izinkan akses hanya baca di finAPI. Saat Anda kembali, tabel akan menampilkan bank dan rekeningnya.",
+      "Buka <strong>Keuangan</strong> › <strong>Rekonsiliasi bank</strong> › <strong>Impor rekening koran</strong>. Pilih akun, masukkan tanggal akhir rekening koran dan saldo penutup bank, lalu lampirkan berkas CSV UTF-8 asli. Anda juga bisa membuka rekening dari <strong>Akun</strong>, lalu memilih <strong>Rekonsiliasi bank</strong>. Rekening yang sama tetap dipilih selama impor dan saat Anda kembali.",
+      "Gunakan kolom <code>reference,date,description,amount</code>, tanggal dalam format <code>YYYY-MM-DD</code>, dan jumlah dengan titik desimal. Gunakan nilai positif untuk uang masuk dan nilai negatif untuk uang keluar.",
+      "Untuk periode tanpa aktivitas bank, unggah berkas CSV yang hanya berisi judul kolom di atas. Masukkan tanggal akhir dalam periode terbuka yang belum memiliki rekening koran tersimpan untuk akun itu. Masukkan saldo akhir rekening koran sebelumnya atau saldo awal akun jika ini rekening koran pertama. Pilih <strong>Tinjau impor</strong>, lalu <strong>Impor rekening koran</strong>.",
+      "Pilih <strong>Tinjau impor</strong> dan periksa baris yang tidak valid, duplikat, atau bertentangan. Perbaiki kesalahan dalam CSV lalu coba impor lagi. Buka baris yang belum cocok dan pilih <strong>Cocokkan transaksi</strong> untuk entri dalam akun yang sama dengan jumlah bertanda yang sama.",
+      "Jika satu baris rekening koran mencakup beberapa entri, seperti transfer dan biayanya, pilih <strong>Gabungkan transaksi</strong> pada baris tersebut. Pilih minimal dua entri yang memenuhi syarat dalam akun dan mata uang yang sama. Jumlahkan nilainya dengan mempertahankan tanda positif atau negatif agar totalnya tepat sama dengan nilai pada baris. Pilih <strong>Cocokkan transaksi yang dipilih</strong> dan konfirmasikan.",
+      "Buka permintaan program melalui tautan ke baris rekening koran tersebut. Bandingkan <strong>Sebelum</strong> dan <strong>Sesudah</strong> untuk memeriksa tanggal dan nominal entri yang terdampak. Pilih <strong>Cocokkan transaksi yang dipilih</strong> pada permintaan untuk mengonfirmasinya.",
+      "Pilih <strong>Tutup rekening koran</strong> setelah semua baris dan transaksi hingga tanggal akhir telah dicocokkan dan saldonya sesuai. Untuk membuat koreksi, gunakan <strong>Buka kembali rekening koran</strong> pada rekening koran tertutup terbaru lalu masukkan alasannya. Anda dapat meninjau riwayatnya dan mengunduh berkas asli yang tersimpan.",
+      "Buka satu baris laporan bank, lalu lihat riwayat pencocokan untuk memeriksa transaksi sebelum dan sesudah perubahan, ID pengguna, dan waktu perubahan.",
+      "Buka tautan usulan dari program yang terhubung. Periksa baris rekening koran atau saldo, lalu setujui atau tolak perubahan."
+    ]
+  },
+  "financeTemplates": {
+    "title": "Gunakan kembali templat transaksi dan transfer",
+    "steps": [
+      "Di <strong>Keuangan</strong> › <strong>Transaksi</strong>, buka <strong>Templat transaksi</strong> dan pilih <strong>Templat baru</strong>. Pilih pemasukan, pengeluaran, atau transfer. Simpan rekening dan deskripsi, beserta nilai default apa pun yang ingin Anda gunakan kembali. Untuk transfer, pilih rekening tujuan.",
+      "Pilih <strong>Gunakan templat</strong> untuk membuka entri baru dengan nilai default tersebut. Periksa tanggal dan jumlah sebenarnya sebelum mencatatnya. Untuk transfer lintas mata uang, masukkan <strong>Jumlah diterima</strong> dalam mata uang tujuan. <strong>Biaya transfer</strong> opsional dicatat secara terpisah sebagai pengeluaran.",
+      "Untuk mengulang transfer sesuai jadwal, buka <strong>Entri terjadwal</strong> › <strong>Jadwal baru</strong> dan pilih <strong>Transfer</strong> di bawah <strong>Jenis transaksi terjadwal</strong>. Atur perulangannya. Saat tanggalnya jatuh tempo, pilih <strong>Catat entri</strong> dan periksa rinciannya sebelum mencatatnya."
+    ],
+    "after": [
+      "Anda juga dapat membuka <strong>Templat transaksi</strong> dari menu Keuangan. Buka templat yang tersimpan dan pilih <strong>Edit templat</strong> untuk mengubah pengaturan defaultnya, atau <strong>Arsipkan templat</strong> untuk menghapusnya dari daftar templat yang tersedia."
+    ]
+  },
+  "financeSchedules": {
+    "title": "Jadwalkan entri berulang",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Entri terjadwal</strong> › <strong>Jadwal baru</strong>. Pilih akun yang aktif dan masukkan jumlah positif untuk uang masuk atau jumlah negatif untuk uang keluar.",
+      "Atur frekuensi dan tanggal pertama. Anda dapat mengakhiri jadwal pada suatu tanggal atau setelah sejumlah kejadian. Periksa <strong>Kejadian berikutnya</strong> sebelum menyimpan.",
+      "Saat entri jatuh tempo, pilih <strong>Catat entri</strong> dan konfirmasi jumlah serta deskripsi yang sebenarnya untuk memposting entri, atau pilih <strong>Lewati entri</strong>. Gunakan kontrol jadwal untuk mengedit entri mendatang, menjeda, melanjutkan, atau membatalkan jadwal. Saat melanjutkan, pilih apakah tanggal yang terlewat akan ditinjau atau dilewati.",
+      "Aplikasi yang terhubung dapat meminta Anda mencatat entri yang sudah jatuh tempo. Buka jadwal dari permintaan itu dan periksa tanggal, akun, dan jumlahnya sebelum memutuskan. Permintaan yang selesai menyediakan tautan ke transaksi yang dicatat."
+    ]
+  },
+  "financeCashReports": {
+    "text": [
+      "Ekspor baru mencakup saldo kas awal dan akhir periode. Pembalikan memakai kurs pada tanggal entri awal. Batas waktu piutang mengikuti zona waktu laporan."
+    ],
+    "title": "Tinjau laporan kas dan bekukan ekspor akuntan",
+    "steps": [
+      "Di <strong>Keuangan</strong>, temukan <strong>Saldo kas</strong> dan pilih <strong>Laporan</strong>. Atur <strong>Dari</strong> dan <strong>Hingga</strong>, pilih mata uang pelaporan secara opsional, lalu pilih <strong>Terapkan periode</strong>.",
+      "Periksa saldo rekening hingga tanggal akhir, termasuk rekening yang diarsipkan. <strong>Arus kas</strong> menampilkan penerimaan, pembayaran, dan pergerakan bersih dalam setiap mata uang asli. Transfer muncul di entri sumber dan tidak termasuk dalam total arus kas. Koreksi dihitung pada tanggal koreksinya.",
+      "Pilih total mata uang untuk menyaring <strong>Entri sumber</strong>, lalu buka sebuah entri untuk melihat rinciannya. Total yang dikonversi menggunakan kurs tersimpan untuk tanggal entri yang tepat dan menampilkan jumlah entri yang dikecualikan.",
+      "Di bawah <strong>Ekspor akuntan</strong>, pilih <strong>Bekukan ekspor</strong>. Unduh CSV atau JSON di samping cap waktu yang tersimpan. Untuk mengunduh data yang sama nanti, buka kembali periode yang sama dan gunakan ekspor yang tersimpan. Ekspor akuntan berupa salinan tetap yang mencakup catatan kas untuk periode yang dipilih.",
+      "<strong>Akhir bulan</strong> → ZIP. Sebelum membagikannya, periksa versi model, berkas asli yang disertakan, dan bukti yang belum tersedia dalam manifest.json. Untuk menyertakan bukti pelaporan, unggah ke tiket tim lalu tautkan dari halaman penutupan bulan."
+    ],
+    "after": [
+      "Ekspor mencakup rincian rekening koran bank yang berakhir pada periode yang dipilih beserta tautan ke dokumen aslinya. Ekspor juga mencakup piutang dan tagihan pemasok hingga tanggal akhir, jika tersedia. Ekspor mencantumkan bagian apa pun yang tidak dapat disertakan. Untuk mengunduh ekspor tersimpan yang berisi piutang, Anda memerlukan akses ke catatan tersebut.",
+      "Untuk tim yang memiliki piutang tercatat, Anda dapat membekukan ekspor sebelum menambahkan akun kas. Anda memerlukan izin untuk melihat dan membuat catatan kas serta membaca piutang tim.",
+      "Di <strong>Akhir bulan</strong>, pengguna dengan izin ekspor yang sah dapat mengunduh ZIP penggajian secara terpisah. File penggajian tersebut mencakup total item gaji, daftar pembayaran, dan slip gaji. Jika Anda juga memiliki akses ekspor kas, Anda dapat memilih untuk menyertakan penggajian dalam ZIP kas. Di proses penggajian yang sudah selesai, Unduh untuk akuntan menyimpan CSV berisi item gaji dan orang-orang yang tidak disertakan beserta catatan mereka."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Laporan akuntansi",
+    "text": [
+      "Buka Keuangan → Laporan → Laporan akuntansi dan pilih periode. Buka akun untuk melihat entri jurnal yang membentuk saldonya. Laporan dan unduhan mencakup entri yang telah dibukukan hingga nomor urut yang ditampilkan."
+    ]
+  },
+  "financeReporting": {
+    "title": "Atur preferensi pelaporan dan kurs valuta",
+    "steps": [
+      "Di <strong>Admin › Pengaturan keuangan</strong> › <strong>Pelaporan</strong>, atur mata uang pelaporan, zona waktu, dan awal tahun keuangan.",
+      "Untuk menyimpan kurs konversi, pilih <strong>Tambahkan kurs</strong> di <strong>Pelaporan</strong>. Masukkan mata uang sumber dan target, tanggal kurs, nilai kurs, serta sumbernya. Gunakan <strong>Koreksi kurs</strong> untuk mengganti nilai yang sudah disimpan. Versi sebelumnya tetap tersimpan dalam riwayat.",
+      "Gunakan <strong>Pratinjau konversi</strong> untuk memeriksa pasangan mata uang, tanggal, dan jumlah. Nessie hanya melakukan konversi jika kurs tersimpan cocok dengan arah dan tanggal tersebut. Jumlah dan mata uang asli tetap seperti yang dicatat."
+    ]
+  },
+  "financeInvoices": {
+    "title": "Siapkan dan terbitkan faktur atau nota kredit",
+    "steps": [
+      "Atur <strong>Penerbit dan penomoran</strong> di <strong>Admin › Pengaturan keuangan</strong>. Buka <strong>Faktur › Faktur baru</strong>, pilih klien tim yang tersimpan untuk ditagih, isi dokumen, lalu simpan. Untuk menyiapkan nota kredit, buka faktur yang sudah diterbitkan dan pilih <strong>Tinjau nota kredit</strong>.",
+      "Buka draf yang tersimpan dan pilih <strong>Tinjau faktur tersimpan</strong>. Periksa faktanya lalu pilih <strong>Siapkan dokumen bernomor</strong>. Gunakan <strong>Buka persiapan bernomor</strong> atau temukan di <strong>Dokumen yang disiapkan</strong>, lalu pilih <strong>Unduh PDF tetap</strong>.",
+      "Dalam persiapan, pilih <strong>Tautkan bukti asli</strong> dan pilih JSON asli dari tiket tim yang dapat Anda baca. Pastikan bukti tersebut mencatat kapan penerima dikirimi PDF yang persis sama atau dapat mengaksesnya. Tinjau faktanya lalu pilih <strong>Catat bukti ini</strong>.",
+      "Untuk dokumen Ceko yang memerlukan pernyataan, setiap orang yang bertanggung jawab dapat menggunakan <strong>Unduh pernyataan saya</strong>, lalu melampirkan JSON asli mereka ke tiket tim dan mencatat persetujuan mereka sendiri. Kedua peran ini mencakup dua tanggung jawab yang berbeda: atas transaksi dan atas entri pembukuan.",
+      "Setelah bukti yang diperlukan tercatat, pilih <strong>Finalisasi penerbitan</strong> dan <strong>Konfirmasi penerbitan</strong>. Gunakan <strong>Buka dokumen yang diterbitkan</strong> untuk memeriksa hasilnya. Persiapan dokumen bernomor dianggap telah diterbitkan setelah Anda mengonfirmasi dan Nessie mencatat penerbitan.",
+      "Di Keuangan, buka nota kredit yang telah diterbitkan. Alokasikan kredit yang tersedia ke faktur atau catat pengembalian dana yang sudah dibayarkan."
+    ],
+    "after": [
+      "Untuk mengirim PDF yang sudah tetap dari persiapan bernomor melalui email, pilih <strong>Kirim PDF melalui email</strong> pada tanggal terbit dokumen (UTC). Pilih kotak surat Mail yang dibagikan dengan tim, lalu periksa penerima, PDF, dan pesan yang tersimpan. Pilih <strong>Tinjau email</strong>, lalu <strong>Kirim email</strong>. Jika hasilnya belum jelas, pilih <strong>Periksa status pengiriman</strong>. Penerimaan oleh server Mail mencatat bukti pengiriman. Kembali ke persiapan untuk memastikan faktur telah diterbitkan."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Periksa saldo klien",
+    "text": [
+      "Buka <strong>Klien</strong>, pilih klien, lalu buka <strong>Keuangan</strong>.",
+      "<strong>Saldo faktur</strong> menunjukkan jumlah yang masih terutang atas faktur yang sudah diterbitkan. <strong>Saldo bersih</strong> menguranginya dengan sisa dana yang belum dialokasikan dari penerimaan dan kredit tercatat untuk debitur yang sama. Setiap mata uang ditampilkan terpisah. Saldo bersih negatif berarti klien mempunyai saldo kredit. Jika catatan yang diperlukan tidak tersedia, saldo bersih tidak dapat ditampilkan.",
+      "Faktur terbuka sebesar 120 GBP dan penerimaan tercatat sebesar 50 GBP yang belum dialokasikan untuk debitur yang sama menghasilkan saldo faktur 120 GBP dan saldo bersih 70 GBP.",
+      "Lihat bagian <strong>Jadwal jatuh tempo kontraktual</strong> untuk memeriksa tunggakan. Jika jumlah tercatat hanya memungkinkan satu pembagian antara bagian yang disengketakan dan yang tidak, bagian yang tidak disengketakan dan sudah lewat jatuh tempo ditampilkan sebagai tunggakan. Jika ada beberapa kemungkinan, pembagian sisa saldo tetap belum dapat ditentukan."
+    ]
+  },
+  "financePayments": {
+    "title": "Terapkan pembayaran dan lacak faktur yang disengketakan",
+    "steps": [
+      "Di <strong>Keuangan</strong> › <strong>Penerimaan dan pengembalian dana yang dicatat</strong>, pilih <strong>Catat uang yang diterima</strong> untuk uang yang sudah diterima. Masukkan debitur asli, jumlah, mata uang, dan tanggal, lalu identifikasi rekening koran atau tanda terima asli. Tinjau dan konfirmasi catatan tersebut.",
+      "Buka tanda terima dan pilih <strong>Alokasikan ke faktur</strong>. Pilih faktur yang diterbitkan beserta jumlahnya. Untuk mengoreksi alokasi, pilih <strong>Balikkan seluruh alokasi</strong>, lalu buat alokasi baru jika diperlukan. Gunakan <strong>Catat pengembalian dana yang teramati</strong> untuk dana yang sebelumnya dikembalikan dari jumlah yang belum dialokasikan.",
+      "Buka faktur yang diterbitkan di <strong>Faktur</strong>. Pilih <strong>Catat sengketa</strong> dan masukkan jumlah, tanggal, alasan, dan sumbernya. Setelah sengketa diselesaikan, pilih <strong>Selesaikan sengketa</strong> dan catat tanggal penyelesaian, alasan, serta sumbernya.",
+      "Di <strong>Keuangan</strong> › <strong>Penerimaan dan pengembalian dana yang dicatat</strong>, tinjau permintaan yang tertunda untuk mencatat dana yang diterima, menerapkan pembayaran atau kredit ke faktur, membalikkan seluruh alokasi, atau mencatat pengembalian dana yang sudah terjadi. Periksa debitur, jumlah, dan tanggal, lalu konfirmasi atau tolak permintaan. Jika buku besar berubah, minta peninjauan ulang.",
+      "<strong>Jadwal kontrak</strong> di <strong>Keuangan</strong> menggunakan tanggal jatuh tempo, alokasi, dan sengketa yang tercatat untuk menunjukkan apa yang harus dibayar. Jadwal ini menampilkan tanggal dan jumlah yang disepakati."
+    ]
+  },
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "Klien adalah tempat setiap percakapan dengan pelanggan berada, dari saluran mana pun ia masuk: email, pesan teks, WhatsApp, Facebook, Instagram, atau obrolan di situs web Anda. Tim dan agen Anda bekerja di kotak masuk yang sama, sehingga seseorang dapat melihat apa yang dikatakan agen, mengambil alih percakapan, dan mengembalikannya."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "Di komputer, buka <strong>Clients</strong> untuk melihat <strong>Dashboard</strong>. Di iPhone, ketuk <strong>Clients</strong> di bilah tab atau di dalam <strong>More</strong>, lalu pilih halaman dari menu.",
+      "Buka <strong>Calendars</strong> tepat di atas <strong>Outbox</strong>. Bagian ini tertutup secara default dan mengingat pilihan Anda di perangkat ini.",
+      "Menu Klien memiliki <strong>Kotak masuk</strong> dengan <strong>Semua</strong>, <strong>Milik saya</strong>, dan <strong>Belum ditugaskan</strong>, lalu satu baris per saluran di bawah <strong>Akun</strong> dan satu baris per tahap di bawah <strong>Siklus hidup</strong>. Saluran pribadi Anda ditandai <strong>Hanya Anda</strong>, dan tombol + di samping <strong>Kotak masuk</strong> membuka <strong>Tambah saluran</strong>.",
+      "<strong>Tugas</strong>, di bagian atas menu, mencantumkan tindak lanjut yang harus dikerjakan tim Anda.",
+      "Pengaturan untuk seluruh tim ada di <strong>Admin</strong> › <strong>Klien</strong>: <strong>Saluran</strong>, <strong>Balasan tersimpan</strong>, dan <strong>Bahasa & terjemahan</strong>."
+    ]
+  },
+  "salesLifecycle": {
+    "title": "Ikuti percakapan melalui tahap penjualan",
+    "text": [
+      "Di bagian Siklus hidup pada Kotak keluar, pilih “Belum dikirim” untuk melihat pesan yang menunggu peninjauan, dijadwalkan, atau dikembalikan kepada agen.",
+      "Di Klien, buka siklus hidup di Kotak Keluar atau Kotak Masuk. Hanya tahap yang berisi pesan yang muncul. Setelah pengiriman pertama dikonfirmasi, pesan tetap di Kotak Keluar sebagai kontak dingin. Balasan pelanggan memindahkan seluruh percakapan ke Kotak Masuk. Dari sana, siapkan pesan lanjutan untuk ditinjau di Kotak Keluar pada tahap saat ini.",
+      "Buka riwayat revisi di bawah draf atau pesan terkirim untuk membaca versi sebelumnya. Jika agen menulis ulang pesan, riwayat ini juga menampilkan catatan terakhir yang meminta perubahan. Admin tim mengubah tahap dan petunjuk di Admin › Klien › Catatan pelanggan › Siklus penjualan. Jev menggunakan petunjuk tersebut untuk mengelompokkan setiap hubungan pelanggan."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Saat pertama kali membuka Klien, halaman menawarkan <strong>Coba Klien gratis selama sebulan</strong>. Tidak ada biaya sampai Anda memilih paket.",
+      "Percakapan masuk setelah saluran terhubung. Siapa pun di tim dapat menghubungkan saluran, untuk diri sendiri atau untuk tim; lihat <channels>Saluran pelanggan</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Mulai hari di Dasbor",
+    "text": [
+      "<strong>Dasbor</strong> menampilkan berapa banyak pelanggan di setiap tahap siklus hidup, kontak yang mungkin merupakan orang yang sama, percakapan yang masih terbuka, siapa di tim yang sedang daring, serta berapa banyak percakapan yang baru dibuka dan ditutup. Setiap angka membuka daftar di baliknya. Tim baru melihat panduan penyiapan singkat di sini sebagai gantinya: <strong>Hubungkan saluran</strong>, lalu <strong>Tentukan siapa yang menjawab</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Jawab sebuah percakapan",
+    "steps": [
+      "Buka <strong>Kotak masuk</strong> › <strong>Belum ditugaskan</strong> untuk melihat apa yang belum diambil siapa pun, atau <strong>Milik saya</strong> untuk milik Anda sendiri. Gunakan <strong>Tampilkan</strong> untuk mengurutkan menurut <strong>Menunggu paling lama</strong>.",
+      "Buka sebuah percakapan. Rincian pelanggan berada di sampingnya: catatannya, saluran lainnya, serta email dan nomornya.",
+      "Jika Anda mengambil alih percakapan tim yang belum ditugaskan, buka menu penerima tugas lalu pilih <strong>Tugaskan kepada saya</strong>.",
+      "Tulis di kotak di bawah <strong>Balasan</strong> dan tekan <strong>Kirim</strong>. Ketik / untuk menyisipkan balasan tersimpan. Pada email, <strong>Susun dengan AI</strong> menulis versi pertama untuk Anda sunting.",
+      "Beralih ke <strong>Catatan</strong> untuk meninggalkan sesuatu yang hanya dilihat tim Anda, lalu tekan <strong>Tambah catatan</strong>.",
+      "Setelah selesai, tekan <strong>Selesaikan</strong>. Jika Anda sedang menunggu pelanggan, pilih <strong>Menunggu pelanggan</strong> dari panah di sampingnya.",
+      "Untuk Apple Messages for Business, buka percakapan pelanggan dan tulis balasan. Siapkan balasan di kotak keluar agar rekan kerja dapat memeriksanya sebelum dikirim."
+    ],
+    "after": [
+      "Pesan yang tidak memerlukan jawaban, seperti ucapan terima kasih, dapat ditandai <strong>Tidak perlu balasan</strong> dari menunya, sehingga percakapan berhenti dihitung sebagai menunggu.",
+      "Pesan pertama yang dikirim dari <strong>Kotak Keluar</strong> menunggu di <strong>Kotak Keluar</strong> › <strong>Terkirim</strong>; begitu pelanggan membalas, percakapan muncul di <strong>Kotak masuk</strong>."
+    ],
+    "figure": {
+      "alt": "Percakapan Facebook di kotak masuk Klien setelah Ambil alih, dengan Lanjutkan balasan otomatis di atas pesan dan kotak balasan di bawahnya.",
+      "caption": "Setelah Ambil alih, Anda menjawab sendiri; Lanjutkan balasan otomatis mengembalikan percakapan kepada agen."
+    }
+  },
+  "agents": {
+    "title": "Bekerja dengan agen pada sebuah percakapan",
+    "text": [
+      "Sebuah baris di atas kotak balasan menyebutkan apa yang sedang dilakukan agen saluran: membalas otomatis, menyusun balasan untuk persetujuan, atau menunggu sampai diminta. Ketika agen ragu, ia menyebutkannya di sana — <em>meminta bantuan</em> — dan percakapan itu muncul di Kotak masuk.",
+      "Tekan <strong>Ambil alih</strong> untuk menjawab sendiri dan menjeda agen dalam percakapan tersebut. Tekan <strong>Lanjutkan balasan otomatis</strong> untuk mengembalikannya, atau <strong>Lanjutkan pembuatan draf</strong> pada email. Draf yang menunggu Anda memiliki <strong>Tinjau</strong>."
+    ]
+  },
+  "records": {
+    "title": "Apa yang dicatat agen setelah berbicara dengan pelanggan",
+    "text": [
+      "Saat agen menjawab pelanggan, ia dapat mencatat perkembangan percakapan. Setiap catatan adalah satu baris di bawah pesan pelanggan, dengan nama agen, dan tim Anda melihatnya di percakapan."
+    ],
+    "items": [
+      "<strong>Hasil</strong> — tertarik, belum sekarang, tidak cocok, ingin ditelepon, berhasil, keluhan, spam, atau lainnya.",
+      "<strong>Catatan</strong> — catatan internal singkat, hingga 500 karakter, yang hanya dilihat tim Anda.",
+      "<strong>Waktu untuk kembali</strong> — hingga 30 hari ke depan, agen melihat percakapan itu lagi. Jika pelanggan menulis lebih dulu, agen menjawab pesan itu. Di Facebook dan Instagram, ia tidak kembali setelah 24 jam untuk membalas lewat.",
+      "<strong>Notifikasi</strong> — prospek yang menjanjikan, keluhan, atau percakapan yang perlu dilihat. Notifikasi masuk ke <strong>Notifikasi</strong> orang yang ditugaskan pada percakapan, atau jika tidak ada, ke manajer saluran. Balasan otomatis tetap berjalan."
+    ]
+  },
+  "approval": {
+    "title": "Setujui perubahan tahap atau langkah berikutnya",
+    "text": [
+      "Agen tidak mengubah catatan klien dari pesan pelanggan. Ia mengusulkan perubahan, dan orang yang menjawab di saluran memutuskan. Ia dapat mengusulkan dua hal: memindahkan klien ke tahap siklus hidup lain, atau langkah berikutnya dengan judul, orang yang dituju, dan tenggat."
+    ],
+    "steps": [
+      "Usulan berupa satu baris di bawah pesan pelanggan, bertanda <strong>Saran agen berdasarkan pesan pelanggan.</strong> Baris itu menyebut klien dan seluruh perubahan: tahap saat ini dan tahap yang diusulkan, atau langkah berikutnya, untuk siapa, dan kapan tenggatnya. Kartu dengan usulan yang sama ada di <strong>Aktivitas agen</strong> saluran.",
+      "Untuk memeriksa catatan lebih dulu, tekan <strong>Buka catatan klien</strong>.",
+      "Tekan <strong>Setujui</strong> untuk membuat perubahan atas nama Anda, atau <strong>Batal</strong>."
+    ],
+    "after": [
+      "Hanya orang yang menjawab di saluran yang dapat memutuskan. Orang lain melihat <strong>Menunggu orang yang menjawab di saluran ini</strong>. Jika Anda dapat memutuskan tetapi tidak dapat membuka aktivitas saluran, kartu itu juga masuk ke percakapan Asisten Pribadi Anda.",
+      "Usulan yang tidak diputuskan siapa pun dalam sehari kedaluwarsa dan menampilkan <strong>Tidak ada yang memutuskan tepat waktu</strong>. Tidak ada yang berubah, dan percakapan berlanjut.",
+      "Jika percakapan kini mengarah ke catatan klien lain, atau CRM menolak perubahan, baris menampilkan <strong>Tidak dapat diterapkan</strong> beserta alasannya, dan tidak ada yang diubah.",
+      "Pengunjung obrolan situs web tidak memiliki catatan klien, jadi di sana agen hanya mencatat hasil, catatan, waktu untuk kembali, dan notifikasi."
+    ]
+  },
+  "flagged": {
+    "title": "Pesan yang mencoba memberi perintah kepada agen",
+    "text": [
+      "Di saluran tempat agen membalas otomatis, Nessie memeriksa setiap pesan pelanggan baru sebelum balasan agen dikirim. Pesan yang terbaca seperti perintah untuk agen, atau mencoba mendapatkan informasi pribadi, kata sandi, atau klik pada tautan yang meragukan, diberi satu baris di bawahnya: <strong>Periksa pesan ini sebelum membalas. Pesan ini mungkin berisi instruksi yang ditujukan kepada agen.</strong>",
+      "Balasan agen dalam percakapan itu lalu menunggu sebagai draf untuk seseorang, bukan dikirim. Orang yang ditugaskan pada percakapan, atau jika tidak ada, manajer saluran, mendapat notifikasi: <strong>Pesan dari … tidak terbaca sebagai pesan pelanggan biasa</strong>. Agen tidak dapat mengusulkan perubahan tahap atau langkah berikutnya dari pesan itu."
+    ],
+    "after": [
+      "Balasan otomatis hanya dikirim jika setiap pesan yang dijawabnya sudah diperiksa dan terbaca sebagai pesan pelanggan biasa. Jika pemeriksaan tidak dapat berjalan atau terlalu lama, balasan juga menunggu sebagai draf.",
+      "Balasan otomatis dengan tautan ke situs web mana pun selain domain email terverifikasi organisasi Anda dan <strong>Situs web yang diizinkan</strong> pada obrolan situs web Anda juga menunggu sebagai draf."
+    ]
+  },
+  "email": {
+    "title": "Menulis email",
+    "text": [
+      "Gunakan <strong>Sisipkan</strong> di <strong>Clients</strong> › <strong>Email baru</strong>, draf email di <strong>Outbox</strong>, email yang dibuka dengan <strong>Susun dengan AI</strong>, atau saat menulis di <strong>Kotak Masuk</strong> dari kotak surat yang terhubung."
+    ],
+    "steps": [
+      "Tulis pesannya. Bilah alat menambahkan tebal, miring, judul, daftar, kutipan, dan tautan.",
+      "Untuk gambar, pilih <strong>Sisipkan</strong> › <strong>Gambar</strong>, lalu <strong>Komputer ini</strong> atau <strong>Dokumen</strong>. Pilih gambar yang disisipkan untuk memakai <strong>Tambahkan tautan</strong> atau <strong>Deskripsikan gambar</strong>.",
+      "Untuk video, pilih <strong>Sisipkan</strong> › <strong>Video</strong>, lalu <strong>Tempel tautan</strong> atau <strong>Dokumen</strong>. Jika Nessie tidak dapat mengambil gambar diam, pilih gambar. Penerima menekan tombol putar pada gambar untuk membuka video.",
+      "Untuk dokumen, pilih <strong>Sisipkan</strong> › <strong>Dokumen</strong> dan pilih dari <strong>Dokumen</strong>. Email menampilkan kartu yang dapat dibuka penerima.",
+      "Periksa tanda tangan perusahaan di bawah pesan. Di <strong>Mail</strong>, gunakan <strong>Tanda tangan perusahaan</strong> untuk mengubah apakah tanda tangan muncul di email ini."
+    ],
+    "after": [
+      "Jika draf menyatakan bahwa pengiriman akan membagikan dokumen atau video dari <strong>Dokumen</strong>, pengiriman atau penjadwalan membuat tautan yang bisa dibuka siapa pun. Untuk membuat tautan itu tidak berfungsi lagi, buka <publicDocument>kontrol berbagi dokumen</publicDocument> dan nonaktifkan <strong>Siapa pun dengan tautan dapat melihat</strong>.",
+      "Pemilik atau admin organisasi menyiapkan footer di <strong>Admin</strong> › <strong>Alamat email</strong> › <strong>Tanda tangan email</strong>. Mulai dari desain atau pakai <strong>Ubah desain</strong>, lalu pilih tata letak, logo, warna aksen, pembatas, banner tertaut, dan teks kecil. Pilih gambar dalam detail tanda tangan untuk memakai <strong>Tambahkan tautan</strong> atau <strong>Deskripsikan gambar</strong>. Aktifkan <strong>Gunakan di setiap alamat email</strong> agar menjadi default perusahaan. Setiap alamat dapat membuat pilihannya sendiri di bawah <strong>Gunakan tanda tangan perusahaan</strong>.",
+      "Jika memungkinkan, gunakan gambar tanda tangan di bawah 100 KB. Batas unggahan adalah 500 KB per gambar.",
+      "Isi detail tanda tangan Anda di <strong>Pengaturan Anda</strong> › <strong>Profil</strong>.",
+      "Admin organisasi dapat menambahkan tanda tangan untuk semua orang, sedangkan admin tim dapat menambahkannya untuk tim sendiri. Pilih tanda tangan untuk tim ini di profil Anda atau saat menulis email."
+    ]
+  },
+  "translate": {
+    "title": "Baca dan balas dalam bahasa apa pun",
+    "text": [
+      "Atur bahasa yang Anda kuasai di <strong>Admin</strong> › <strong>Klien</strong> › <strong>Bahasa & terjemahan</strong>, dan apakah percakapan baru diterjemahkan secara otomatis atau saat Anda memintanya. Dalam sebuah percakapan, <strong>Terjemahkan pesan</strong> menampilkan pesan dalam bahasa Anda dan <strong>Tampilkan yang asli</strong> kembali ke aslinya. Tulis balasan Anda dalam bahasa Anda sendiri: kotak balasan menyebutkan bahasa yang diterima pelanggan, dan Nessie menerjemahkannya sebelum dikirim."
+    ]
+  },
+  "savedReplies": {
+    "title": "Gunakan ulang jawaban dengan balasan tersimpan",
+    "text": [
+      "<strong>Admin</strong> › <strong>Klien</strong> › <strong>Balasan tersimpan</strong> menyimpan jawaban singkat yang sering diberikan tim Anda. Dalam balasan apa pun, ketik / atau tekan tombol balasan tersimpan untuk menyisipkannya. Apa pun yang sudah Anda tulis dapat disimpan dengan <strong>Simpan yang Anda tulis sebagai balasan…</strong>; ia disimpan sebagai draf dan muncul di daftar setelah diterbitkan."
+    ]
+  },
+  "tasks": {
+    "title": "Pantau tindak lanjut di Tugas",
+    "text": [
+      "<strong>Tugas</strong> mencantumkan tindakan yang dijanjikan tim Anda kepada pelanggan: menelepon kembali hari Jumat, mengirim penawaran. Tambahkan dari catatan orang atau bisnis dengan <strong>Langkah berikutnya</strong> atau <strong>Tambah tindak lanjut</strong>. Filter dengan <strong>Ditugaskan kepada</strong> dan <strong>Tampilkan</strong> — <strong>Terbuka</strong>, <strong>Terlambat</strong>, atau <strong>Riwayat</strong> — dan buka sebuah tugas untuk <strong>Tandai selesai</strong>, memilih tanggal baru, atau mengatur pengingat. Di iPhone, tarik daftar tugas ke bawah untuk memuatnya kembali."
+    ]
+  },
+  "tickets": {
+    "title": "Ubah percakapan menjadi tiket",
+    "text": [
+      "Ketika pelanggan melaporkan bug atau meminta sesuatu yang perlu dibangun tim pengembang Anda, buat tiket langsung dari percakapan. Nessie menyusun drafnya dari apa yang ditulis pelanggan, dengan gaya dan bahasa tiket terbaru di papan, dan Anda meninjaunya sebelum apa pun dibuat."
+    ],
+    "steps": [
+      "Dalam percakapan, tekan <strong>Lainnya</strong> lalu pilih <strong>Buat tiket</strong>. Untuk memulai dari satu pesan, buka menu pesan itu dan pilih <strong>Buat tiket dari pesan ini</strong>.",
+      "Tiket akan terbuka di proyek dan papan yang terakhir Anda gunakan, dengan judul, ringkasan, deskripsi, jenis, dan prioritas sudah terisi. Jika tiket seharusnya ada di papan lain, pilih papan itu lalu tekan <strong>Susun ulang</strong>.",
+      "Centang file dari percakapan yang harus disertakan dengan tiket, misalnya tangkapan layar. Baris di bawahnya menunjukkan siapa yang bisa membaca tiket.",
+      "Ubah apa saja yang Anda mau, lalu tekan <strong>Buat tugas</strong>."
+    ],
+    "after": [
+      "Tiket menampilkan <strong>Dibuat dari percakapan Clients</strong>, dengan <strong>Buka percakapan</strong> untuk orang yang bisa membacanya. Percakapan mencantumkan tiketnya di bawah judulnya.",
+      "File yang dicentang disalin ke dalam tiket. Semua orang yang bisa membuka proyek dapat membaca tiket dan file tersebut, bahkan tanpa akses ke percakapan.",
+      "Jika draf AI tidak tersedia atau tim Anda sudah kehabisan kredit, tulis tiketnya sendiri di dialog yang sama. Membuatnya tidak dikenai biaya."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Milik saya",
+        "meaning": "Percakapan di saluran pribadi Anda, dan percakapan tim yang ditugaskan kepada Anda. Di <strong>Kotak Keluar</strong>, <strong>Milik saya</strong> menyimpan pesan yang disiapkan di saluran pribadi Anda, untuk permintaan Anda sendiri dan dalam percakapan yang ditugaskan kepada Anda."
+      },
+      {
+        "term": "Belum ditugaskan",
+        "meaning": "Percakapan yang belum diambil siapa pun."
+      },
+      {
+        "term": "Perlu balasan",
+        "meaning": "Pelanggan menulis terakhir dan menunggu jawaban."
+      },
+      {
+        "term": "Menunggu pelanggan",
+        "meaning": "Anda sudah menjawab dan sedang menunggu mereka."
+      },
+      {
+        "term": "Diselesaikan",
+        "meaning": "Seseorang di tim menandainya selesai."
+      },
+      {
+        "term": "Ditutup setelah tidak aktif",
+        "meaning": "Percakapan ditutup dengan sendirinya setelah beberapa waktu tanpa pesan."
+      },
+      {
+        "term": "Siklus hidup",
+        "meaning": "Tahap yang dicapai pelanggan, dari calon pelanggan hingga klien, sesuai dengan nama yang digunakan CRM Anda."
+      },
+      {
+        "term": "Pengiriman belum dikonfirmasi",
+        "meaning": "Saluran menerima balasan Anda tetapi tidak pernah menyebutkan apakah balasan itu sampai."
+      },
+      {
+        "term": "Hanya Anda",
+        "meaning": "Saluran pribadi. Tidak ada orang lain yang dapat membaca atau membalas percakapannya, sehingga tidak pernah ditugaskan: percakapan menampilkan <strong>Hanya Anda</strong> di tempat percakapan tim menampilkan siapa yang menanganinya."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Siapa pun di tim dapat menghubungkan saluran, untuk diri sendiri atau untuk tim; Facebook dan Instagram memerlukan pemilik atau admin organisasi. Pada saluran yang terhubung sebagai <strong>Tim</strong>, semua orang di tim dapat membalas, siapa pun yang ditugaskan untuk percakapan.",
+      "Agen hanya mengirim sejumlah terbatas balasan otomatis per jam dan per hari ke satu percakapan, lalu berhenti dan menyebutkannya.",
+      "Facebook, Instagram, dan WhatsApp hanya mengizinkan balasan dalam 24 jam sejak pesan terakhir pelanggan. Kotak balasan memberi tahu Anda ketika jendela itu sudah tertutup.",
+      "Di bawah <strong>Kotak masuk</strong> › <strong>Akun</strong>, saluran pribadi Anda muncul di samping saluran tim, ditandai <strong>Hanya Anda</strong>. Buka menu kotak surat pribadi dan pilih <strong>Buka pengaturan kotak surat</strong> untuk mengelolanya.",
+      "Di pengaturan kotak surat, Anda dapat mengizinkan agen tertentu, mengalihkan kepemilikan ke orang lain, atau membagikan kotak surat dengan tim; lihat <share>Bagikan saluran dengan tim Anda</share>. Pemilik Gmail baru harus masuk."
+    ]
+  },
+  "assignment": {
+    "title": "Tugaskan percakapan",
+    "steps": [
+      "Buka <strong>Klien</strong> › <strong>Kotak masuk</strong> › <strong>Belum ditugaskan</strong> lalu pilih percakapan tim.",
+      "Buka menu <strong>Penerima tugas</strong> di atas pesan lalu pilih <strong>Tugaskan kepada saya</strong>. Jika agen sedang menjawab dan Anda melihat <strong>Ambil alih</strong>, gunakan kontrol itu untuk mengambil percakapan dan menjeda agen.",
+      "Untuk menyerahkan percakapan kepada orang lain, pengelola kanal membuka menu yang sama lalu memilih orang yang dapat menjawab. Pilih <strong>Belum ditugaskan</strong> untuk mengembalikannya ke antrean."
+    ],
+    "after": [
+      "Gunakan <strong>Milik saya</strong> untuk menemukan percakapan yang ditugaskan kepada Anda. Penugasan mencatat siapa yang menangani percakapan. Kanal tetap menentukan siapa yang dapat membaca dan membalas.",
+      "Pada kanal pribadi, <strong>Hanya Anda</strong> menggantikan menu penerima tugas. Jika penugasan gagal disimpan, segarkan untuk melihat siapa yang memegang percakapan, lalu coba lagi."
+    ]
+  },
+  "activity": {
+    "title": "Tinjau aktivitas agen di sebuah kanal",
+    "steps": [
+      "Buka pengaturan kanal dari <strong>Admin</strong> › <strong>Klien</strong> › <strong>Kanal</strong> lalu pilih <strong>Buka aktivitas agen</strong>.",
+      "Di <strong>Aktivitas agen</strong>, buka baris untuk membaca pekerjaan dan meninjau persetujuan apa pun yang ditampilkan. Gunakan <strong>Halaman berikutnya</strong> untuk menemukan pekerjaan yang lebih lama.",
+      "Pilih <strong>Kembali ke aktivitas agen</strong> untuk kembali ke halaman riwayat yang sama. Untuk menulis kepada pelanggan, buka percakapan di <strong>Kotak masuk</strong>."
+    ],
+    "after": [
+      "Orang yang memiliki akses untuk membaca aktivitas dapat membukanya tanpa kontrol untuk mengelola agen. Riwayat aktivitas tidak memiliki penyusun pesan."
+    ]
+  },
+  "financeGeneralLedger": {
+    "title": "Buku besar",
+    "text": [
+      "Buka <strong>Admin › Pengaturan keuangan › Pengaturan buku besar</strong>, lalu pilih mata uang dan tanggal awal. Tambahkan akun di sini. Di <strong>Finance › General ledger</strong>, bukukan saldo awal untuk tanggal tersebut. Tinjau catatan dan kurs sebelum membukukan, balik jurnal jika diperlukan, lalu tutup periode yang sudah diperiksa.",
+      "Tinjau usulan program di Buku besar. Periksa dokumen yang belum dibukukan sebelum menutup periode dan catat penyesuaian berikutnya dalam periode terbuka."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Periksa rincian penggajian Anda",
+    "text": [
+      "Di <strong>Keuangan › Gaji dan pengeluaran saya › Detail saya</strong>, konfirmasi identitas Anda untuk melihat detail penggajian Anda saat ini. Pilih <strong>Beri tahu penggajian ada yang berubah</strong>, pilih kategori, lalu kirim permintaannya. Periksa hasilnya di <strong>Permintaan perubahan</strong>. Staf penggajian dapat meninjau permintaan tersebut dari <strong>Orang di penggajian</strong>.",
+      "Jelaskan apa yang perlu diubah dalam permintaan dan tambahkan tanggal berlakunya jika diketahui. Anda dapat menarik permintaan selama masih tertunda."
+    ]
+  }
+}

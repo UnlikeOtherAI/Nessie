@@ -1,9 +1,12 @@
+import { assertChatRoomAccess, assertVoiceHandoffAccess } from './execute/conversation-voice-authority.js'
+import { createWorkerHumanAuthority, HumanAuthorityDeferredError, type WorkerHumanAuthorityDeps } from './human-authority.js'
 import {
   attributionFromActorContext,
   CREDITS_EXHAUSTED_USER_MESSAGE,
-  checkBudget,
   decideAgentEngagement,
   isCreditsExhaustedError,
+  isOneOnOneAgentRoom,
+  isSinglePersonRoom,
   DecisionInputLimitError,
   resolveMentionedAgentDecisions,
   type OrchestratorDecision,
@@ -17,17 +20,16 @@ import {
   type OrchestrateDecideJobPayload,
   ChannelDecisionPolicySchema,
   DEFAULT_CHANNEL_DECISION_POLICY,
+  readTicketReference,
 } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { dispatchOrchestratorDecisions } from './orchestrate-dispatch.js'
+import { ticketReferenceNeedsWorkKickoff } from './ticket-reference.js'
 import { isDelegatedSystemDmChannelType } from './delegated-identity.js'
+import type { LearnedMemoryService } from './learned-memory.js'
 import { loadOrchestrationContext } from './orchestrate-context.js'
-import {
-  answerInMainChat,
-  decideOneOnOneTurn,
-  isOneOnOneAgentRoom,
-  isSinglePersonRoom,
-} from './orchestrate-one-on-one.js'
+import { answerInMainChat, decideOneOnOneTurn } from './orchestrate-one-on-one.js'
+import { resolveOutboxSendBackDecisions } from './orchestrate-outbox.js'
 import { evaluateChannelPolicy } from './orchestrate-policy.js'
 import { postOrchestrationNotice } from './orchestration-notice.js'
 import {
@@ -38,10 +40,11 @@ import {
 
 export { runActorContextForCandidate } from './orchestrate-candidates.js'
 
-export type OrchestrateDecideDeps = {
+export type OrchestrateDecideDeps = WorkerHumanAuthorityDeps & {
   modelClient: ModelClient
   decisionClient?: DecisionModelClient
-  prisma: PrismaClient
+  /** The memory service, built once per process; none when absent. */
+  learnedMemory?: LearnedMemoryService | null
   realtimeTransport: PgRealtimeTransport
 }
 
@@ -207,6 +210,9 @@ export const executeOrchestrateDecideJob = async (
   deps: OrchestrateDecideDeps,
   payload: OrchestrateDecideJobPayload,
 ): Promise<void> => {
+  // The handler starts here the moment its queue claim succeeds; the run this
+  // decision creates carries the instant for `run.stages`.
+  const decideClaimedAt = new Date()
   const {
     actorContext,
     agentMentions,
@@ -216,6 +222,13 @@ export const executeOrchestrateDecideJob = async (
     role,
     threadId,
   } = payload
+  if (actorContext.actionContext.purpose === 'voice.handoff') {
+    const sessionId = actorContext.actionContext.correlationId
+    const teamId = actorContext.tenant.teamId
+    if (!sessionId || !teamId || actorContext.actor.actorType !== 'user') throw new Error('VOICE_HANDOFF_SOURCE_REQUIRED')
+    await assertVoiceHandoffAccess(deps, { id: sessionId, teamId, channelId, threadId,
+      organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId })
+  }
   const channel = await deps.prisma.channel.findUnique({
     where: { id: channelId },
     select: {
@@ -252,6 +265,7 @@ export const executeOrchestrateDecideJob = async (
       id: true,
       role: true,
       rootMessageId: true,
+      metadata: true,
       createdAt: true,
       threadId: true,
       userId: true,
@@ -261,6 +275,10 @@ export const executeOrchestrateDecideJob = async (
     },
   })
   if ((triggerMessage?.role ?? role) !== 'user') return
+  // A queued send from an older API can lack the steer stamp. The work thread
+  // belongs to its trigger even after its work ends.
+  if (triggerMessage
+    && await ticketReferenceNeedsWorkKickoff(deps.prisma, triggerMessage.metadata, triggerMessage.threadId)) return
   const parsedPolicy = ChannelDecisionPolicySchema.safeParse(channel.decisionPolicy)
   const policy = parsedPolicy.success ? parsedPolicy.data : DEFAULT_CHANNEL_DECISION_POLICY
   const usePolicy = channel.type === 'standard'
@@ -269,35 +287,12 @@ export const executeOrchestrateDecideJob = async (
     ? triggerMessage.rootMessageId ?? triggerMessage.id
     : undefined
 
-  // Budget gate: the orchestrator decision below is itself a model call, so it must
-  // be gated here as well as at run execution. When over budget, post a single
-  // notice and skip the decision entirely rather than spend on it.
-  const budgetDecision = await checkBudget(
-    deps.prisma,
-    {
-      organizationId: actorContext.tenant.organizationId,
-      projectId: actorContext.tenant.projectId,
-      teamId: actorContext.tenant.teamId,
-    },
-    { isHuman: actorContext.actor.actorType === 'user' },
-  )
-  // Only a hard block stops the decision; degrade/allow proceed (the reply run is
-  // where the cheaper model is actually applied).
-  if (budgetDecision.action === 'block') {
-    const respondingAgent = channelAgents[0]
-    if (respondingAgent) {
-      await postOrchestrationNotice(deps, {
-        agentId: respondingAgent.id,
-        channelId,
-        content: `⚠️ ${budgetDecision.reason} — this request was not run.`,
-        kind: 'budget_blocked',
-        principalUserId: respondingAgent.principalUserId,
-        replyRootMessageId: replyRootContextId,
-        threadId,
-        triggerMessageId: messageId,
-      })
-    }
-    console.warn(`[worker] orchestrate.decide blocked by budget (channel ${channelId}): ${budgetDecision.reason}`)
+  // A ticket question explicitly addresses the posting agent. Deliver that reply
+  // before the room's ordinary engagement, card-answer and policy decisions.
+  if (triggerMessage && readTicketReference(triggerMessage.metadata)) {
+    if (!triggerMessage.rootMessageId || triggerMessage.threadId !== threadId || agentMentions?.length !== 1) return
+    const decisions = resolveMentionedAgentDecisions(channelAgents, agentMentions)
+    await dispatchOrchestratorDecisions(deps, payload, channel, decisions, null, decideClaimedAt)
     return
   }
 
@@ -316,12 +311,35 @@ export const executeOrchestrateDecideJob = async (
       rootMessageId: triggerMessage.rootMessageId,
     })
     : null
+  // A note sent back from the Outbox wakes the agent that prepared those messages, as a card press does.
+  const sentBack = triggerMessage && !answeredCard
+    ? await resolveOutboxSendBackDecisions(deps.prisma, {
+      channelAgents,
+      messageId: triggerMessage.id,
+      role: triggerMessage.role,
+      rootMessageId: triggerMessage.rootMessageId,
+    })
+    : null
   // One person and one agent: Jev decides how the agent answers — a reply, the
   // work done and marked, or a reaction — and whether the message goes back to
   // an earlier one. Null means there is no judgement to act on, and the room
   // answers the way it always has, below.
   const oneOnOne = triggerMessage !== null && isOneOnOneAgentRoom(room, channelAgents)
-  let decisions = answeredCard ?? (triggerMessage && oneOnOne
+  const authorizeEngagement = async () => {
+    const { organizationId, teamId } = actorContext.tenant
+    const { actorId: userId, actorType } = actorContext.actor
+    if (!teamId || actorType !== 'user' || !triggerMessage || triggerMessage.threadId !== threadId
+      || triggerMessage.userId !== userId || channel.organizationId !== organizationId) {
+      throw new HumanAuthorityDeferredError('denied')
+    }
+    const live = await createWorkerHumanAuthority(deps, actorContext)()
+    if (live.status !== 'allowed') throw new HumanAuthorityDeferredError('denied')
+    await assertChatRoomAccess(deps.prisma, { userId, organizationId, teamId, channelId, threadId },
+      actorContext, live.entitlements)
+  }
+  if (!usePolicy && !answeredCard && !sentBack && oneOnOne && deps.decisionClient
+    && triggerMessage?.channelDecision == null) await authorizeEngagement()
+  let decisions = answeredCard ?? sentBack ?? (triggerMessage && oneOnOne
     ? await decideOneOnOneTurn(deps, {
       agent: channelAgents[0]!,
       channel,
@@ -329,7 +347,7 @@ export const executeOrchestrateDecideJob = async (
       trigger: triggerMessage,
     })
     : null)
-  const judgedOneOnOne = answeredCard === null && decisions !== null
+  const judgedOneOnOne = answeredCard === null && sentBack === null && decisions !== null
   // A typed answer claimed while it was being judged is owed its card's run
   // whatever judgement won the pin: a concurrent delivery that lost the card
   // claim may have pinned "only react" first.
@@ -383,6 +401,10 @@ export const executeOrchestrateDecideJob = async (
   if (!decisions || usePolicy) {
     const structuralDecisions = decisions
       ?? (agentMentions?.length ? resolveMentionedAgentDecisions(channelAgents, agentMentions) : null)
+    if (!usePolicy && !structuralDecisions) {
+      if (payload.selectedMentionUserIds?.length) return
+      await authorizeEngagement()
+    }
     const decisionContext = await loadOrchestrationContext(
       deps, payload, channel, replyRootContextId, usePolicy, triggerMessage?.createdAt,
     )
@@ -393,6 +415,7 @@ export const executeOrchestrateDecideJob = async (
           snapshot: triggerMessage?.channelDecision,
           structuralDecisions, context: decisionContext,
           restrictedTrigger: (triggerMessage?.basisScopes?.length ?? 0) > 0,
+          ...(triggerMessage ? { triggerCreatedAt: triggerMessage.createdAt } : {}),
         })
         decisions = evaluated.decisions
         policyAuthorizer = evaluated.authorizer
@@ -401,6 +424,7 @@ export const executeOrchestrateDecideJob = async (
         // The Zod schema shape and the type both require { id, name, role, systemPrompt }.
         agents: channelAgents.map(asEngagementCandidate),
         agentMentions,
+        ...(payload.selectedMentionUserIds ? { selectedMentionUserIds: payload.selectedMentionUserIds } : {}),
         ...decisionContext,
         ...(deps.decisionClient ? { decisionClient: deps.decisionClient } : {}),
         triggerIsHuman: role === 'user',
@@ -448,5 +472,5 @@ export const executeOrchestrateDecideJob = async (
     decisions = answerInMainChat(decisions)
   }
 
-  await dispatchOrchestratorDecisions(deps, payload, channel, decisions, policyAuthorizer)
+  await dispatchOrchestratorDecisions(deps, payload, channel, decisions, policyAuthorizer, decideClaimedAt)
 }

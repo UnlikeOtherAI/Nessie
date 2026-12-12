@@ -1,10 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { customerCommsKeys } from './keys'
 
 export type CommsGrant = {
   userId: string
-  displayName: string
+  displayName: string | null
   role: 'responder' | 'manager'
 }
 
@@ -21,7 +22,7 @@ export const useCommsGrantCandidates = (id: string, enabled: boolean) => {
   return useQuery({
     enabled,
     queryKey: customerCommsKeys.grantCandidates(id),
-    queryFn: () => api.get<{ users: { id: string; displayName: string }[] }>(
+    queryFn: () => api.get<{ users: { id: string; displayName: string | null }[] }>(
       `/api/v1/comms/endpoints/${encodeURIComponent(id)}/grant-candidates`,
     ),
   })

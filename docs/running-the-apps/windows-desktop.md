@@ -4,7 +4,12 @@ Chapter of [Running the Native Apps](overview.md).
 
 ## Pairing and unpairing
 
-The standalone **Nessie Executor** tray pairs new teams under your signed-in
+The release tray verifies its publisher using the compiled
+`NESSIE_DESKTOP_WINDOWS_SIGNER_EKU`, the same profile pin supplied by the
+Windows release workflow. This gate applies both to pairing commands and to
+starting existing user connections at login; a missing pin refuses either.
+
+The standalone **Nessie Computer** tray pairs new teams under your signed-in
 Windows account, where your coding tools are installed and authenticated.
 Its console is identical to macOS's. **Paired teams → Add team** gets a code;
 **Folders** and **Commands** edit only the selected team's local permissions.
@@ -25,8 +30,9 @@ connections and a specific executor ID when starting, stopping or replacing one.
 2. Open its local executor controls, select **Nessie** as the server, choose a
    workspace folder and request a pairing code. In a development build, check
    that the destination is production rather than its local-server option.
-3. Complete the [website claim and local confirmation](../executor-pairing.md#complete-both-halves).
-   Use private access for personal local programs. Review the live team name.
+3. Enter the code in Nessie ([pair a computer](../executor-pairing.md#pair-a-computer)); that claim
+   completes the pairing. Use private access for personal local programs.
+   Check the team the tray says it connected to.
 4. Check Online in Nessie, review Sharing and grant agents access on the Agents tab.
    Use the real `claude.exe`, not an npm/PowerShell shim; Windows supplies ConPTY.
 
@@ -40,14 +46,14 @@ The tray refuses to silently duplicate an existing Desktop/CLI pairing.
 
 To unpair, **Disconnect** or **Delete** in Nessie first. Then stop the owning
 daemon. For the service, an administrator can run `Stop-Service NessieExecutor`
-and uninstall **Nessie Executor** through Installed apps. For Desktop, stop the
+and uninstall **Nessie Computer** through Installed apps. For Desktop, stop the
 local executor and use its local forget control after server revocation.
 Uninstalling either application alone does not revoke the server pairing.
 
 The explicitly requested 2026-09-24 LAN development install loads the hosted
 production UI and runs its user daemon at login through
 `%LOCALAPPDATA%\Nessie\executor-start.ps1`. Its two startup values are **Nessie**
-and **Nessie Executor (development)** under
+and **Nessie Computer (development)** under
 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. Remove these values to
 disable that installation's automatic startup. Its executor state is under
 `%LOCALAPPDATA%\com.unlikeotherai.nessie.desktop\executors\<executor-id>`,
@@ -64,6 +70,16 @@ other platform exports together after changing that source asset:
 ```sh
 pnpm --dir desktop run icons:generate
 ```
+
+Every Windows main and document window sets both native icon slots from the
+executable's multi-resolution ICO: a 32px small icon and a 256px large icon for
+the taskbar and Alt+Tab. `window_icons.rs` retains their native handles for the
+application's lifetime. Tauri's default uses the first ICO frame (16px) for
+the small slot and leaves the large slot empty, causing Windows to enlarge the
+tiny image. Regenerating the artwork or clearing the icon cache cannot fix
+that runtime selection. Windows-native Rust tests verify the loaded ICO frame
+dimensions; after installing a signed release, check `WM_GETICON` for both slots
+and visually inspect the running app's taskbar icon.
 
 Run the build on a Windows machine:
 
@@ -116,7 +132,16 @@ NESSIE_DESKTOP_WINDOWS_SIGNER_EKU=<PROFILE_SPECIFIC_EKU> \
   pnpm --dir desktop run tauri:build:embedded -- --bundles nsis,msi
 ```
 
-That variable is the Windows analogue of macOS's
+Trusted Windows CI prepares .NET 8 and the Microsoft-documented NuGet client
+`Microsoft.ArtifactSigning.Client` 1.0.146 through
+`scripts/prepare-windows-signing.ps1`. Its archive SHA-256 and Microsoft's
+Authenticode signature are checked before the x64 library is selected through
+`NESSIE_ARTIFACT_SIGNING_CLIENT_ROOT`. Download and setup have explicit
+deadlines; signing still requires the existing Azure OIDC identity and profile.
+This avoids WinGet source refresh and MSI installation blocking the serialized
+edge release queue. See [Microsoft's signing setup](https://learn.microsoft.com/en-us/azure/artifact-signing/how-to-signing-integrations).
+
+`NESSIE_DESKTOP_WINDOWS_SIGNER_EKU` is the Windows analogue of macOS's
 `NESSIE_DESKTOP_SIGNING_TEAM_ID`: the profile-specific
 `1.3.6.1.4.1.311.97.*` EKU that Azure keeps stable across that profile's daily
 leaf-certificate renewals. At runtime the companion verifies its own executable
@@ -149,6 +174,23 @@ vacuous or fail closed on every load. Stopping a daemon closes its
 parent-liveness pipe and waits the same ten seconds as every other host; a
 sandbox daemon is never force-killed.
 
+Private JSON, receipt and lease writes use the helper's
+`secure-owner-only-file` command before publication. It first proves the
+existing private DACL and creator ownership, then stamps the account's SID
+without changing that DACL. This keeps state written by an elevated CLI
+readable by the same person's ordinary tray. Verification remains read-only.
+For state written by an older elevated executor, run the signed helper's
+`secure-owner-only-file <absolute-file-path>` from that account's elevated
+shell, then restart the tray. The command refuses another account's file,
+a broad DACL, directories and symlinks; it does not grant access to a new user.
+This repair command is machine-only; normal writes apply it automatically.
+
+The helper reports proven Windows file/path absence as
+`EXECUTOR_STATE_SECURITY_NOT_FOUND`; the runtime maps that result to `ENOENT`,
+the same contract as its filesystem shape check. This lets a released shared
+coordinator mutex race a DACL read without fencing an inference host. Other I/O
+failures and private-access refusals remain failures, and no live mutex expires.
+
 ### Releases, and how they are signed
 
 `.github/workflows/desktop-windows.yml` builds every Windows artifact on a
@@ -170,22 +212,35 @@ protocol peer: enrollment, fresh challenge and claim, descriptor, heartbeat,
 poll, receipts, an allowed selected-folder read, a refused traversal, a COW
 write, and a draft review. The test uses the packaged Windows DACL helper and
 asserts that neither the selected host root nor an outside folder was changed.
+It launches managed children from the packaged `nessie-executor.cjs` with no
+Node loader arguments, as an installed executor does. Source-mode runs retain
+the TypeScript entry and loader.
 
-Every branch also reports the **Windows Native** check, from the Desktop CI
-workflow (`.github/workflows/desktop-ci.yml`, beside Linux Desktop Bundle, so a
-desktop build never holds a server deploy). It runs only when
+The **Windows Native** check belongs to the Desktop CI workflow
+(`.github/workflows/desktop-ci.yml`, beside Linux Desktop Bundle, so a desktop
+build never holds a server deploy). On Forgejo the workflow is started by hand
+and the merge queue does not wait for it, because build-1 has no Windows runner
+([Forgejo](../standards/forgejo.md#what-a-candidate-runs)); check a native
+change through Bella on a Windows machine before its pull request is ready. It
+runs only when
 `desktop/`, `executor/`, or `assets/` changes (and reports an explicit skip
 otherwise), then tests every Windows Rust crate and the WiX installer authoring.
 Those failures block the affected pull request before a release build is
 attempted once repository branch protection lists **Windows Native** from the
 GitHub Actions app (ID `15368`) among required checks; preserve strict branch
 protection as disabled when adding it alongside the existing nine checks. Before
-testing the desktop crate it generates Prisma, then prepares the unsigned
-packaged runtime that Tauri's resource manifest requires. Each Cargo command is
-an isolated fail-fast PowerShell step. Windows then builds the unsigned NSIS
-and MSI desktop installers, runs WiX validation, and uses the same install,
-launch, and uninstall smoke script as the release workflow. The standalone
-executor MSI uses the same release service/tray smoke script. Hosted Windows
+testing or bundling the desktop crate, its jobs reuse the shared Turbo cache and
+the cached Kelpie CEF SDK (`libcef_dll_wrapper`), generate Prisma, and prepare
+the unsigned packaged runtime that Tauri's resource manifest requires. Scope
+resolves once in `windows-scope` and fans out four parallel `windows-latest`
+legs (`windows-desktop-tests`, `windows-executor-tests`,
+`windows-desktop-installer`, and `windows-executor-msi`) behind the required
+`Windows Native` gate check, sharing crate artifacts through `sccache`. Each
+Cargo command is an isolated fail-fast PowerShell step. The desktop installer
+leg builds the unsigned NSIS and MSI desktop installers, runs WiX validation,
+and uses the same install, launch, and uninstall smoke script as the release
+workflow. The standalone executor MSI leg runs the WiX authoring tests and uses
+the same release service/tray smoke script. Hosted Windows
 runners cannot build the production Linux guest kernel, so the PR job writes a
 hash-verified, deliberately non-bootable fixture that carries the required
 command-line marker. That reaches the real MSI staging, WiX validation, and
@@ -293,7 +348,7 @@ Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Service Con
   Where-Object { $_.Message -like '*NessieExecutor*' } | Select-Object -First 20
 ```
 
-### The standalone Nessie Executor package
+### The standalone Nessie Computer package
 
 `NessieExecutor_<version>_x64.msi` turns a Windows computer with no desktop app
 into an executor. It installs a **service** that owns the daemon and a **tray
@@ -324,7 +379,7 @@ afterwards would no longer match it.
 Every executable the package builds carries the executor's icon and a name.
 The tray gets them from Tauri. The service, the native helper and the Hyper-V
 bridge embed them through their crates' `build.rs`, so Task Manager lists
-**Nessie Executor Service**, **Nessie Executor Helper** and **Nessie Executor
+**Nessie Computer Service**, **Nessie Computer Helper** and **Nessie Computer
 Hyper-V Bridge** rather than bare file names beside the generic program icon.
 Those icons, the tray's four states and the Apps & features icon are drawn by
 `node executor/scripts/generate-icons.mjs` from
@@ -351,7 +406,7 @@ under Program Files while service state and copied credentials remain protected
 by their owner-only DACL. The guest's FAT32 boot disk is written by the executor
 itself, so nothing else is installed for it. Then it:
 
-- registers the **NessieExecutor** service ("Nessie Executor") to start
+- registers the **NessieExecutor** service ("Nessie Computer") to start
   automatically as the virtual account `NT SERVICE\NessieExecutor`: no
   password, no interactive logon, its own SID;
 - adds that account to the built-in **Hyper-V Administrators** alias
@@ -380,17 +435,18 @@ in place**. That is deliberate: a pairing is a machine key and a signed policy
 revision, and removing a program is not a request to destroy them. Reinstalling
 finds its pairings where it left them; delete the folder by hand to forget them.
 
-**Pair from the tray.** Open **Nessie Executor → Pair with Nessie**, choose the
+**Pair from the tray.** Open **Nessie Computer → Pair with Nessie**, choose the
 workspace folder, and approve Windows granting the service read access. The
 tray shows eight digit boxes and the remaining ten-minute lifetime. In Nessie,
-open **Admin › Computers › Pair a computer** and enter that code. Choose
-the organisation, team and sharing scope there. Back on the computer, review
-the organisation and team by name and choose **Connect this computer**. Only
-this local confirmation activates the pairing and starts its daemon.
+open **Admin › Computers › Add a computer** and enter that code. It joins
+the current team as your own computer. That claim activates the
+pairing: the tray's next status check saves it, starts its daemon and says
+which organisation and team it connected to, with **Remove** beside the team
+if that is not the one you meant. Nothing is confirmed on the computer.
 
 The tray restores an unfinished attempt after restart. A lost response keeps
-the same private machine key and code; a completed confirmation can also be
-recovered without claiming again. **Cancel** retires the server attempt before
+the same private machine key and code; a completed claim is picked up by the
+next status check without claiming again. **Cancel** retires the server attempt before
 the local pending key is removed. An existing pairing is shown by organisation
 and team and offers **Replace pairing** or **Keep pairing**. Replacement stops
 the old daemon and proves possession of its key to revoke that server binding
@@ -408,7 +464,7 @@ tampered release remains refused by the service: code pairing does not bypass
 the publisher or runtime-integrity checks.
 
 Running `nessie-executor pair` without an explicit state directory on Windows
-points to **Nessie Executor → Pair with Nessie**. It creates no separate pairing
+points to **Nessie Computer → Pair with Nessie**. It creates no separate pairing
 under the user's profile. Explicit operator state directories and the native
 JSON commands retain their configured behavior.
 
@@ -432,20 +488,20 @@ ordinary, unelevated tray to the control pipe afterwards, so nothing prompts
 again.
 
 **The tray.** Grey means nothing is running, green means a daemon is up, amber
-means something is in flight (awaiting local confirmation, or a daemon
-still tearing its guests down), red means the service could not be reached or
+means something is in flight (a daemon still tearing its guests down), red means the service could not be reached or
 refused to supervise — and the menu's first line says which. Right-click gives
 that line, a submenu per paired executor with **Start** and **Stop**, **Pair with Nessie**, **Open Nessie**, **Open logs folder**, and **Quit**. Quit ends
 the tray only: the service and every daemon it supervises keep running, and the
 menu entry says so. Left-click opens a small frameless status window with the
-same list and the same actions. Pairing confirmation names the organisation and
-team beside its local button; replacement additionally asks in a native dialog.
+same list and the same actions. A completed pairing names the organisation and
+team that took the computer; replacement asks in a native dialog.
 
 **The service and the tray talk over `\\.\pipe\NessieExecutor`**, one JSON line
-each way. `pairingStart`, `pairingStatus`, `pairingConfirm` and `pairingCancel`
-run the packaged CLI's corresponding JSON commands inside the verified service.
-A confirmation carries the digest of the exact organisation/team claim the
-person saw. The service serializes these actions, keeps pending keys private,
+each way. `pairingStart`, `pairingStatus` and `pairingCancel` run the packaged
+CLI's corresponding JSON commands inside the verified service, which starts the
+daemon when a status check completes an open attempt. The service still accepts
+`pairingConfirm` from trays released before claims completed pairings; the CLI
+answers it as a status check. The service serializes these actions, keeps pending keys private,
 and requires the Windows account that started the attempt to finish it.
 A pending attempt in a different directory from an existing pairing is refused;
 an old binding and its replacement attempt in the same directory are one pairing.

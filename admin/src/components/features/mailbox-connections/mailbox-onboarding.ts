@@ -5,6 +5,7 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { MailboxConnectionDiagnosisSchema } from '@nessie/schemas'
 import i18n from '../../../i18n/i18n'
 
+import { connectedMailSettingsPath } from '../../../facades/mail/settings-path'
 import type {
   MailboxConnectionDiagnosis,
   MailboxConnectionScope,
@@ -32,6 +33,8 @@ export const shouldDiscoverMailbox = (screen: MailboxOnboardingStep): boolean =>
 export const isUsableEmailAddress = (value: string): boolean =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
 
+export const isKnownGmailAddress = (address: string): boolean => /@(?:gmail\.com|googlemail\.com)$/i.test(address)
+
 export const isHighConfidenceDiscovery = (result: MailboxDiscoveryResult): boolean =>
   !result.ui.requiresManualSettings
   && !result.ui.requiresProviderConfirmation
@@ -54,7 +57,7 @@ export const commsOAuthProvider = (
   scope: MailboxConnectionScope,
 ): 'google' | 'microsoft' | null => {
   if (
-    scope !== 'user'
+    (scope !== 'user' && result.provider !== 'google')
     || result.authentication.strategy !== 'oauth2'
     || !result.authentication.available
   ) {
@@ -64,6 +67,19 @@ export const commsOAuthProvider = (
     ? result.provider
     : null
 }
+
+/**
+ * The page of the account discovery found already connected: a person's own
+ * under their settings, a team's under Company connections. Google and
+ * Microsoft accounts share the one provider-account address.
+ */
+export const existingMailboxPath = (
+  existing: NonNullable<MailboxDiscoveryResult['existingConnection']>,
+): string => connectedMailSettingsPath({
+  id: existing.id,
+  scope: existing.scope === 'team' ? 'shared' : 'personal',
+  source: existing.kind === 'mailbox_connection' ? 'mailbox' : 'gmail',
+})
 
 /**
  * Where an address goes next.
@@ -286,6 +302,27 @@ export const mailboxErrorMessage = (cause: unknown, fallback: string, t: (key: s
       return fallback
   }
 }
+
+/** Neither leg found a server to talk to: nothing answered, so nothing was found. */
+const foundNoMailServer = (diagnosis: MailboxConnectionDiagnosis): boolean =>
+  [diagnosis.imap, diagnosis.smtp].every((leg) =>
+    !leg.ok && (leg.failure === 'unreachable' || leg.failure === 'no_candidate'))
+
+/**
+ * The sentence for a refused connect. The per-leg diagnosis is more specific
+ * than the code: a `SERVER_UNAVAILABLE` where neither leg reached any server
+ * means no mail server was found, which the code's own sentence ("we found your
+ * email settings…") would contradict on the very screen that asks where the
+ * mail lives.
+ */
+export const mailboxConnectFailureMessage = (
+  cause: unknown,
+  diagnosis: MailboxConnectionDiagnosis | null,
+  fallback: string,
+  t: (key: string) => string,
+): string => diagnosis && foundNoMailServer(diagnosis)
+  ? t('setup.noServerFound')
+  : mailboxErrorMessage(cause, fallback, t)
 
 /** Domain only. The local part is never diagnostic and is nobody's business. */
 export const mailboxAddressDomain = (address: string): string | null => {

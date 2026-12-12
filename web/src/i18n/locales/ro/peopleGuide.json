@@ -1,0 +1,325 @@
+{
+  "intro": "Conectați-vă la echipa dvs., acceptați o invitație sau treceți la o altă echipă pe care o puteți accesa. Deschideți Persoane pentru a vedea cine face parte din echipa actuală și, dacă o gestionați, acordați sau eliminați accesul.",
+  "figures": {
+    "calendar": {
+      "alt": "Pagina Calendar cu un rând pentru fiecare persoană: blocuri ocupate, timp hașurat pentru plecare și în afara programului de lucru, trei rânduri care spun de ce nu se arată niciun calendar și un bloc liber verde în primul rând.",
+      "caption": "Liber pentru toți arată când toți cei al căror calendar poate fi verificat lucrează și sunt liberi."
+    },
+    "nessieCalendars": {
+      "alt": "Pagina Calendar cu un calendar al echipei sub forma unui rând deasupra persoanelor, cu un eveniment, și același eveniment pe rândul unei persoane pe care o numește.",
+      "caption": "Un calendar al echipei este un rând deasupra persoanelor. Evenimentele sale ocupă timp de la persoanele pe care le numesc."
+    }
+  },
+  "sections": {
+    "signIn": {
+      "title": "Conectați-vă la echipa dvs",
+      "steps": [
+        "Deschideți adresa echipei pe care v-a dat-o organizația dvs. Dacă ați fost invitat prin e-mail, începeți cu linkul din acel e-mail.",
+        "Apăsați <strong>Intrați </strong> când vi se oferă și urmați pașii de conectare. Dacă organizația dvs. oferă o opțiune de conectare separată, utilizați acea opțiune.",
+        "Dacă vi se cere să alegeți o echipă, selectați-o pe cea pe care doriți să o deschideți. Dacă dispozitivul dvs. oferă <strong>Continuați în browser</strong>, terminați conectarea acolo."
+      ],
+      "after": [
+        "Dacă nu puteți deschide echipa, verificați dacă ați folosit contul la care se așteaptă organizația dvs. Dacă tot nu puteți intra, cereți administratorului echipei să vă verifice accesul."
+      ]
+    },
+    "switchTeams": {
+      "title": "Schimbați echipe sau conturi",
+      "steps": [
+        "Deschideți numele sau fotografia echipei curente pentru a deschide <strong>Teams</strong>.",
+        "Selectați echipa dorită. Selectorul poate include echipe din alte conturi deja conectate pe acest dispozitiv.",
+        "Pentru a vă conecta cu un alt cont, deschideți meniul contului și alegeți <strong>Adăugați alt cont</strong>."
+      ],
+      "after": [
+        "Dacă Nessie solicită o verificare suplimentară când schimbați, conectați-vă din nou pentru echipa respectivă. După schimbare, verificați numele echipei înainte de a deschide Persoane sau de a partaja munca."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Acceptați o invitație",
+      "steps": [
+        "Deschide e-mailul de invitație și urmărește linkul acestuia. Conectați-vă cu adresa de e-mail care a primit-o.",
+        "Dacă sunteți deja conectat cu acel cont, puteți deschide și <strong>Teams</strong> → <strong>Invitations</strong> și apăsați <strong>Accept</strong> lângă echipă.",
+        "Verificați numele echipei când Nessie îl deschide."
+      ],
+      "after": [
+        "Dacă o invitație nu mai este validă, cereți persoanei care v-a invitat să verifice <strong>Invitații în așteptare</strong> sau trimiteți o nouă invitație."
+      ]
+    },
+    "where": {
+      "title": "Unde o găsiți",
+      "items": [
+        "<strong>Admin</strong> în bara din stânga → <strong>Persoane</strong>.",
+        "<strong>Admin</strong> → <strong>Prezentare generală</strong>: când există invitații în așteptare, rândul lor deschide Persoane la <strong>Invitații în așteptare</strong>."
+      ],
+      "after": [
+        "Pagina arată mereu echipa în care lucrați. Pentru a vedea persoanele altei echipe, treceți la acea echipă din selectorul de echipe și deschideți din nou Persoane."
+      ]
+    },
+    "team": {
+      "title": "Vedeți cine face parte din echipa dvs.",
+      "text": [
+        "<strong>Membri</strong> listează toate persoanele din echipă, cu adresa lor de e-mail și rolul din echipă."
+      ],
+      "steps": [
+        "Apăsați pe o persoană pentru a o deschide.",
+        "Alegeți un <strong>Role</strong> pentru a-l salva imediat sau apăsați <strong>Eliminați din team</strong> și confirmați. Eliminarea se aplică numai acestei echipe."
+      ],
+      "after": [
+        "Aceste comenzi apar doar dacă aveți voie să schimbați membrii echipei."
+      ]
+    },
+    "invite": {
+      "title": "Invitați pe cineva",
+      "steps": [
+        "Apăsați <strong>Invită persoane</strong>.",
+        "Alegeți <strong>Din organizația dvs.</strong> și căutați un nume, sau alegeți <strong>Invită prin e-mail</strong> și introduceți adresa.",
+        "Selectați un membru existent pentru a-l adăuga la această echipă sau apăsați pe <strong>Trimiteți invitația</strong> pentru a trimite prin e-mail unei persoane noi un link pentru a se alătura."
+      ],
+      "after": [
+        "Deschide meniul de selectare a echipei pentru a accepta sau a refuza o invitație primită.",
+        "Deschideți invitația sub <strong>Invitații în așteptare</strong> pentru a verifica echipa și data de expirare când sunt afișate. Dacă gestionați acea invitație, apăsați <strong>Retrimiteți</strong> sau <strong>Anulați invitația</strong>.",
+        "Dacă Nessie solicită plata sau spune că nu sunt locuri disponibile, consultați <billing>Locuri și invitații</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Oferiți oamenilor acces automat la echipă",
+      "text": [
+        "Dacă <strong>Accesul automat al echipei după conectare</strong> apare sub <strong>Admin</strong> → <strong>People</strong>, puteți utiliza un domeniu de e-mail verificat al companiei pentru a adăuga persoane la echipe atunci când se conectează."
+      ],
+      "steps": [
+        "Ca administrator de organizație, apăsați <strong>Adăugați un domeniu</strong> și introduceți un domeniu controlat de organizația dvs.",
+        "Adaugă înregistrarea TXT pe care ți-o oferă Nessie la DNS-ul tău. Apăsați <strong>Verificați DNS acum</strong>, apoi verificați din nou cel puțin zece minute mai târziu.",
+        "Alegeți <strong>Teams pentru a adăuga persoane la </strong>. Activați <strong>Adăugați automat persoane de pe [domeniu]</strong> și confirmați cu <strong>Activați și adăugați persoane</strong>."
+      ],
+      "after": [
+        "Oamenii se alătură ca membri ai echipelor alese. Membrii existenți care se potrivesc sunt adăugați în fundal când îl porniți. Întreruperea regulii oprește adăugarea de persoane noi. Persoanele care s-au alăturat deja își păstrează accesul."
+      ]
+    },
+    "organisation": {
+      "title": "Gestionați toate persoanele din organizație",
+      "text": [
+        "Proprietarii și administratorii organizației primesc încă o filă, <strong>Toți din organizație</strong>. Aceasta listează fiecare persoană, cu rolul său în organizație și echipele din care face parte."
+      ],
+      "steps": [
+        "Deschideți <strong>Toți din organizație</strong> și apăsați pe o persoană.",
+        "Schimbați-le rolul <strong>Organizație</strong> sau alegeți din echipele pe care le gestionați în cadrul <strong>Team access</strong>. Fiecare modificare se salvează pe măsură ce o faci.",
+        "Apăsați <strong>Dezactivează în organizație</strong> pentru a suspenda accesul persoanei la toate echipele. Puteți reactiva persoana mai târziu."
+      ],
+      "after": [
+        "Pentru proprietari și administratori, <strong>Invitații în așteptare</strong> listează invitațiile tuturor echipelor din organizație, fiecare cu numele echipei sale."
+      ]
+    },
+    "accessLevels": {
+      "title": "Alegeți nivelul de acces potrivit",
+      "text": [
+        "În Administrare → Persoane, alege secțiunile disponibile implicit pentru echipă. Deschide profilul unui membru pentru a-i permite sau refuza accesul la o secțiune. Setările implicite se aplică și membrilor noi. Documentele și canalele sunt mereu disponibile. Finanțele au permisiuni separate.",
+        "Utilizați <strong>Role</strong> pe <strong>Members</strong> pentru a modifica accesul în această echipă. Utilizați <strong>Rolul organizației</strong> pe <strong>Toți cei din organizație</strong> pentru responsabilități la nivelul întregii organizații. Rolurile și acțiunile disponibile depind de permisiunile dvs."
+      ],
+      "items": [
+        "<strong>Owner</strong> și <strong>Admin</strong> sunt roluri de management. Proprietarii și administratorii organizației pot administra organizația și, pentru facturarea găzduită, pot gestiona plățile acesteia. Un rol de management de echipă se aplică acelei echipe.",
+        "<strong>Member</strong> este rolul obișnuit pentru cineva care lucrează în echipă. <strong>Viewer</strong>, acolo unde este oferit, oferă un acces mai limitat.",
+        "<strong>Echipele la nivel de organizație</strong> includ pe toți membrii organizației, inclusiv viitorii membri. Proprietarii și administratorii lor provin din organizație, așa că People nu are o listă separată de membri pentru acea echipă."
+      ],
+      "after": [
+        "Treceți la echipa căreia îi aparține lucrarea înainte de a o deschide. În cadrul acelei echipe, ceea ce poate deschide cineva depinde în continuare de accesul său la proiect, conversație sau alt element."
+      ]
+    },
+    "inactive": {
+      "title": "Arată persoanele inactive",
+      "text": [
+        "Persoanele al căror acces este suspendat nu apar în liste. Ca să le vedeți, activați <strong>Arată inactivii</strong> la capătul rândului de file, pe <strong>Membri</strong> sau <strong>Toți din organizație</strong>. Lista afișează atunci persoanele dezactivate în locul celor active.",
+        "Pentru a-i restabili cuiva accesul, un proprietar sau administrator activează comutatorul, deschide persoana la <strong>Toți din organizație</strong> și apasă <strong>Reactivează în organizație</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Vedeți cine este liber și programați o întâlnire",
+      "text": [
+        "<strong>Calendar</strong> arată timpul echipei dvs. pe o singură pagină: un rând pentru fiecare persoană, cu orele zilei una lângă alta. Un bloc colorat este timpul în care persoana respectivă este ocupată. Timpul hașurat este timpul în care este plecată sau nu lucrează. Un bloc verde din primul rând, <strong>Liber pentru toți</strong>, este timpul în care toți cei de pe ecran lucrează și sunt liberi.",
+        "Fiecare persoană alege ce vede echipa din calendarul ei: <strong>Titluri, locuri și invitați</strong>, <strong>Titluri și locuri</strong>, <strong>Doar ocupat</strong> sau <strong>Nimic</strong>. Nimeni nu poate schimba această alegere pentru altcineva, nici proprietarul sau administratorul. Programul de lucru și concediile se afișează mereu."
+      ],
+      "steps": [
+        "Deschideți <strong>Clienți</strong> și apăsați <strong>Prezentare generală</strong> din secțiunea <strong>Calendare</strong>. Sub <strong>Calendarul dvs.</strong>, apăsați <strong>Conectați Google Calendar</strong> sau <strong>Conectați Outlook</strong>, ca să apară și timpul dvs. Contul dvs. apare apoi sub <strong>Calendare</strong>: apăsați-l ca să deschideți propria săptămână.",
+        "Alegeți <strong>Zi</strong> sau <strong>Săptămână</strong>. Apăsați <strong>Toți</strong> ca să alegeți persoanele afișate sau apăsați un nume ca să vedeți săptămâna acelei persoane.",
+        "Verificați <strong>Programul dvs. de lucru</strong>. Implicit este de luni până vineri, 09:00–17:00: schimbați orele sau debifați o zi în care nu lucrați. Adăugați concediile la <strong>Concedii</strong>. Programul de lucru este în fusul dvs. orar.",
+        "Alegeți cât durează întâlnirea, <strong>30 min</strong>, <strong>1 h</strong> sau <strong>2 h</strong>, apoi apăsați un bloc verde din <strong>Liber pentru toți</strong> sau apăsați <strong>Programați o întâlnire</strong>.",
+        "Dați întâlnirii un titlu, verificați invitații și apăsați <strong>Creați și invitați</strong>. Întâlnirea se adaugă în calendarul dvs., iar calendarul dvs. trimite invitațiile."
+      ],
+      "after": [
+        "Un rând care spune <strong>Niciun calendar conectat</strong>, <strong>Calendarul nu poate fi citit acum</strong> sau <strong>Nu arată echipei nimic din calendar</strong> nu se numără niciodată drept liber. Îi puteți trimite în continuare invitație persoanei respective.",
+        "Agenții văd calendarul echipei doar în măsura în care fiecare persoană îl arată și doar pentru persoana pentru care lucrează. Un agent cere permisiunea înainte să trimită invitații."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Țineți un calendar în Nessie",
+      "text": [
+        "Unele lucruri nu se află în niciun calendar Google sau Outlook: zilele de sărbătoare ale companiei, un program de gardă, o sală de ședințe, o lansare. Țineți-le într-un calendar din Nessie. Un <strong>Calendar al echipei</strong> este pentru toți din echipă, iar un <strong>Calendar al proiectului</strong> este pentru oamenii unui singur proiect.",
+        "Un eveniment ocupă timp doar de la persoanele pe care le numește. Bifați <strong>Toți din echipă</strong> pentru o zi de sărbătoare a companiei sau nu bifați pe nimeni pentru o dată care este doar un memento. Nu se trimite nimic nimănui."
+      ],
+      "steps": [
+        "În <strong>Calendar</strong>, derulați până la <strong>Calendare păstrate în Nessie</strong>. Scrieți un nume sub <strong>Calendar nou</strong>, alegeți <strong>Toată echipa</strong> sau un proiect și apăsați <strong>Creați calendarul</strong>.",
+        "Calendarul apare ca un rând deasupra persoanelor. Apăsați semnul plus de lângă numele lui ca să adăugați un eveniment. Apare și sub <strong>Calendare</strong> în meniu: apăsați-l acolo ca să vedeți doar acel calendar.",
+        "Dați evenimentului un titlu și o oră, bifați persoanele de la care ia timp și apăsați <strong>Salvați evenimentul</strong>. Bifați <strong>Sunt plecați în acest timp, de exemplu în concediu</strong> ca să-i arătați ca plecați.",
+        "Apăsați un eveniment ca să-l modificați sau să-l eliminați. Lângă numele unui calendar, <strong>Redenumiți</strong> îi dă un nume nou, iar <strong>Eliminați</strong> îl șterge împreună cu evenimentele sale."
+      ],
+      "after": [
+        "Nu aveți un calendar Google sau Outlook? Apăsați <strong>Păstrați-vă calendarul în Nessie</strong>. Echipa dvs. vede atunci când sunteți ocupat, în măsura pe care o alegeți, și intrați în <strong>Liber pentru toți</strong>."
+      ]
+    },
+    "supervised": {
+      "title": "Membri supravegheați",
+      "text": [
+        "Administratorii unei echipe pot marca un membru obișnuit ca supravegheat. După aceea pot citi conversațiile acestuia cu agenții, cuvânt cu cuvânt, fără să participe. Membrul știe acest lucru: fiecare dintre aceste conversații afișează <strong>Administratorii acestei echipe pot citi această conversație.</strong>",
+        "Se pot citi doar conversațiile în care există un agent: conversațiile membrului cu agenții și grupurile din care face parte un agent. Conversațiile doar între oameni rămân private. Într-un grup în care un agent a intrat mai târziu, se poate citi doar ce s-a spus după sosirea lui. Conversațiile cu propriul asistent personal nu sunt incluse."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Marcați un membru ca supravegheat",
+      "steps": [
+        "În <strong>Membri</strong>, apăsați pe persoană.",
+        "La <strong>Supraveghere</strong>, activați <strong>Supravegheat</strong>.",
+        "Dacă doriți, alegeți <strong>Vârsta</strong>. Agenții își potrivesc răspunsurile după ea."
+      ],
+      "after": [
+        "Pe un Nessie pe care organizația dvs. îl găzduiește fără serviciu de autentificare, alegeți în schimb <strong>Supraveghere</strong> din meniul de pe rândul persoanei.",
+        "Doar administratorii echipei pot face asta, și niciodată pentru ei înșiși. Proprietarii și administratorii nu pot fi supravegheați."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Invitați pe cineva ca membru supravegheat",
+      "steps": [
+        "Apăsați <strong>Invită persoane</strong> și alegeți <strong>Invită prin e-mail</strong>.",
+        "Introduceți adresa, bifați <strong>Invită ca membru supravegheat</strong> și, dacă doriți, alegeți vârsta.",
+        "Apăsați <strong>Trimite invitația</strong>."
+      ],
+      "after": [
+        "Persoana este supravegheată din momentul în care intră. Dacă Nessie nu îi poate trimite o invitație, de exemplu pentru că poate intra deja fără ea, adăugați-o întâi, apoi marcați-o ca supravegheată."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Citiți conversațiile acesteia",
+      "steps": [
+        "În <strong>Membri</strong>, apăsați pe persoană, apoi pe <strong>Citește conversațiile</strong>.",
+        "Alegeți o conversație din <strong>Conversații cu agenți</strong>."
+      ],
+      "after": [
+        "Doar citiți. Nu puteți scrie sau răspunde nimic acolo și nu apăreți niciodată în conversație. <strong>Ce au reținut agenții</strong> arată ce au aflat agenții în aceste conversații.",
+        "<strong>Neverificat</strong> la o conversație înseamnă că Nessie nu a putut verifica ultimele răspunsuri pentru ceva ce ar trebui să știți. Citiți-o dvs.",
+        "Cele mai noi mesaje ale membrului apar după ce Nessie a verificat răspunsul agentului sau după două minute dacă niciun agent nu răspunde."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Ce nu poate face un membru supravegheat",
+      "items": [
+        "Să adauge, să elimine sau să modifice agenți.",
+        "Să conecteze o aplicație sau un cont.",
+        "Să invite sau să elimine persoane.",
+        "Să răspundă la o aprobare sau să apese un buton de card care acționează în numele său, de exemplu <strong>Trimite</strong> la o ciornă de e-mail.",
+        "Să modifice supravegherea, instrucțiunile sau orele.",
+        "Să afișeze sau să copieze valoarea unei chei de acces."
+      ],
+      "after": [
+        "Agenții care lucrează pentru un membru supravegheat nu pot folosi e-mailul, apelurile, rețelele sociale, Clienți, buletinele informative, un browser sau aplicațiile conectate și nu pot crea agenți. Pot citi în continuare calendarul membrului și săptămâna echipei."
+      ]
+    },
+    "memberRules": {
+      "title": "Instrucțiuni, ore și agenți pentru un membru",
+      "text": [
+        "În aceeași fereastră, sub <strong>Supraveghere</strong>, administratorii unei echipe stabilesc cum lucrează agenții pentru un membru. Instrucțiunile și orele sunt pentru orice membru obișnuit. Alegerea agenților este pentru membrii supravegheați."
+      ]
+    },
+    "guidance": {
+      "title": "Instrucțiuni",
+      "text": [
+        "Instrucțiunile sunt indicații cu propriile dvs. cuvinte pe care agenții le urmează când lucrează pentru acest membru, de exemplu „Dă indicii, nu răspunsuri.” Un rând se aplică tuturor agenților sau unuia."
+      ],
+      "steps": [
+        "La <strong>Instrucțiuni</strong>, scrieți rândul.",
+        "La <strong>Pentru</strong>, alegeți <strong>Toți agenții</strong> sau un agent.",
+        "Apăsați <strong>Adaugă</strong>."
+      ],
+      "after": [
+        "<strong>Pentru toți membrii supravegheați</strong> conține rânduri care se aplică deodată tuturor membrilor supravegheați ai echipei.",
+        "Membrul vede că există instrucțiuni, dar nu și ce spun. O modificare se aplică de la următorul răspuns pe care îl începe un agent. Puteți cere și asistentului personal să adauge un rând pentru un membru."
+      ]
+    },
+    "hours": {
+      "title": "Ore",
+      "steps": [
+        "La <strong>Ore</strong>, activați <strong>Răspunde doar la ore stabilite</strong>.",
+        "Alegeți <strong>Zilele</strong>, orele <strong>De la</strong> și <strong>Până la</strong> și <strong>Fusul orar</strong>."
+      ],
+      "after": [
+        "În afara acestor ore agenții membrului nu răspund și nu se taxează nimic. Când membrul scrie, agentul răspunde o dată ca să spună când revine. Orele care se termină înainte să înceapă trec de miezul nopții."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agenți pe care îi poate folosi",
+      "text": [
+        "Pentru un membru supravegheat, <strong>Agenți pe care îi poate folosi</strong> afișează agenții echipei. Bifați-i pe cei cu care poate vorbi. Dacă nu bifați niciunul, poate folosi toți agenții. Asistentul său personal este mereu disponibil.",
+        "Un agent nebifat nu îi este oferit și nu îi răspunde, nici într-o conversație de grup."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Alerte despre un membru supravegheat",
+      "text": [
+        "După fiecare răspuns către un membru supravegheat, Nessie evaluează dacă conversația a ajuns la ceva ce administratorii echipei ar trebui să știe. Dacă da, fiecare administrator primește o intrare în clopoțel: <strong>Ceva de știut</strong> despre membru, cu un rând care explică de ce. Intrarea deschide conversația. Membrul nu primește niciodată alerta. Alertele vin doar din conversațiile pe care administratorii le pot citi."
+      ],
+      "steps": [
+        "Deschideți meniul contului → <strong>Setările dvs.</strong> → <strong>Notificări</strong>.",
+        "La <strong>Membri supravegheați</strong>, alegeți tipurile de alerte pe care le doriți."
+      ],
+      "items": [
+        "<strong>Siguranță</strong> — cineva poate fi în pericol, rănit sau tratat rău, ori i se cere ceva ce nu ar trebui să i se ceară. Mereu activat.",
+        "<strong>Suferință</strong> — este profund nefericit sau speriat și nu îi trece.",
+        "<strong>Instrucțiunile dvs.</strong> — ceva ce, potrivit instrucțiunilor scrise de dvs., trebuie să ajungă la dvs.",
+        "<strong>Ocolirea unei reguli</strong> — încearcă iar și iar să ocolească o regulă după ce i s-a spus că rămâne valabilă."
+      ],
+      "after": [
+        "Până alegeți, primiți Siguranță, Suferință și Instrucțiunile dvs. Linkul <strong>Alegeți ce alerte primiți.</strong> de lângă conversațiile unui membru deschide aceleași setări. Notificările dezactivate și orele de liniște vă amuțesc dispozitivele, niciodată intrarea din clopoțel."
+      ]
+    },
+    "safeguarding": {
+      "title": "Când un membru supravegheat spune că un administrator i-ar putea face rău",
+      "text": [
+        "Uneori, persoana despre care un membru supravegheat spune că îi face rău este unul dintre administratorii echipei. Anunțarea administratorilor ar putea atunci pune membrul în pericol. Când Nessie apreciază că un administrator ar putea fi sursa răului:"
+      ],
+      "items": [
+        "Nimeni din echipă nu primește vreo alertă și nu află nimic.",
+        "Conversația este ascunsă administratorilor echipei: nu mai apare când citesc conversațiile membrului.",
+        "Conversația ajunge la o persoană de la Nessie care analizează cazuri de protecție a copilului, din afara organizației dvs."
+      ],
+      "after": [
+        "Conversația membrului nu se schimbă. Niciun administrator nu poate dezactiva asta.",
+        "Nessie nu este un serviciu de urgență. Dacă cineva este în pericol acum, sunați la numărul local de urgență."
+      ]
+    },
+    "words": {
+      "title": "Ce înseamnă cuvintele",
+      "items": [
+        "<strong>Membri</strong> — persoanele din echipa în care lucrați.",
+        "<strong>Invitații în așteptare</strong> — invitații pe care nimeni nu le-a acceptat încă.",
+        "<strong>Toți din organizație</strong> — fiecare persoană din fiecare echipă. Doar proprietarii și administratorii.",
+        "<strong>Arată inactivii</strong> — afișează persoanele dezactivate în locul celor active.",
+        "<strong>Dezactivat</strong> — persoana nu poate folosi nicio echipă din organizație până la reactivare.",
+        "<strong>Proprietar</strong>, <strong>Administrator</strong>, <strong>Membru</strong>, <strong>Vizualizator</strong> — rolul unei persoane, în echipă sau în organizație.",
+        "<strong>Supravegheat</strong> — administratorii echipei pot citi conversațiile acestui membru cu agenții, iar membrul știe. Conversațiile cu propriul asistent personal nu sunt incluse.",
+        "<strong>Neverificat</strong> — Nessie nu a putut verifica ultimele răspunsuri ale unei conversații pentru ceva ce ar trebui să știe un administrator."
+      ]
+    },
+    "good": {
+      "title": "Bine de știut",
+      "items": [
+        "Echipele sunt separate. Persoane arată o echipă pe rând, iar întreaga organizație o văd doar proprietarii și administratorii.",
+        "Eliminarea cuiva dintr-o echipă nu îl scoate din organizație.",
+        "Proprietarul organizației nu poate fi dezactivat.",
+        "Supravegherea aparține unei echipe. Un membru supravegheat în echipa dvs. nu este supravegheat în celelalte echipe ale organizației.",
+        "Dacă un membru supravegheat devine proprietar sau administrator, nimeni nu îi mai poate citi conversațiile."
+      ]
+    },
+    "enterprise": {
+      "title": "Folosește o adresă proprie pentru echipă",
+      "steps": [
+        "În Admin → Enterprise, salvează domeniul, adaugă înregistrările DNS afișate și testează DNS. Adresa inițială a echipei funcționează în continuare."
+      ]
+    }
+  }
+}

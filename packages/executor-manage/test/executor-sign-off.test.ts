@@ -4,9 +4,9 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { ExecutorPairingClaimRequestSchema, ExecutorPairingStartRequestSchema } from '@nessie/schemas'
 import {
-  claimExecutorCodePairing, decideExecutorCodePairing, pollExecutorCodePairing, signOffExecutorPairing,
+  claimExecutorCodePairing, signOffExecutorPairing,
   startExecutorCodePairing, EXECUTOR_SIGNED_OFF_DETAIL,
-  type PairingAudit, type PairingClaimAuthority, type PairingNames,
+  type PairingAudit, type PairingClaimAuthority,
 } from '../src/index.js'
 import { canonicalExecutorPayload } from '../src/executor-canonical-json.js'
 
@@ -50,7 +50,6 @@ dbTest('a computer that removes its team signs off with its own key and reads as
       organization: { id: organizationId, name: 'Sign-off organisation' }, teams: [], scopes: ['private'],
     },
   }
-  const names: PairingNames = async () => ({ organization: authority.options.organization, team: null })
   const computer = machine()
   try {
     await prisma.organization.create({ data: { id: organizationId, name: 'Sign-off test' } })
@@ -61,14 +60,7 @@ dbTest('a computer that removes its team signs off with its own key and reads as
       code: started.code, fingerprint: started.fingerprint, label: 'Laptop',
       scope: { kind: 'private', organizationId }, teamId: null,
     }), authority, audit)
-    const pollPayload = { pairingId: started.pairingId, timestamp: new Date().toISOString() }
-    const pending = await pollExecutorCodePairing(prisma, {
-      ...pollPayload, signature: signature(computer.key, 'nessie.executor.pairing.poll.v1', pollPayload),
-    }, names)
-    const decision = { ...pollPayload, executorId, claimDigest: pending.claim!.claimDigest }
-    await decideExecutorCodePairing(prisma, {
-      ...decision, signature: signature(computer.key, 'nessie.executor.pairing.confirm.v1', decision),
-    }, 'confirm', names, audit)
+    // The claim alone activates the executor; the computer confirms nothing.
     const before = await prisma.executor.findUniqueOrThrow({ where: { id: executorId } })
     assert.equal(before.status, 'offline')
 

@@ -73,9 +73,16 @@ Do not abstract prematurely:
 - [Authentication](authentication.md) — auth modes, bootstrap, session/JWT
   contract, refresh families, UOA renewal/team switching, profile mirror,
   rosters and invitations, middleware.
+- [Authentication providers](auth-providers.md) — provider descriptors,
+  self-hosted choices and the exclusive UOA identity boundary.
+- [Session token mechanics](session-tokens.md) — jose signing, claim validation,
+  expired-token logout and measured admission costs.
 - [Multiple signed-in accounts](multiple-accounts.md) — one refresh-cookie slot
   per sign-in, the accounts list, switching, adding an account with the
   provider's account chooser, and signing out of one of several.
+- [Admission recovery](admission-recovery.md) — what the client does when the
+  API's request admission refuses its bearer: one renewal for UnlikeOtherAI's
+  live check, otherwise the sign-in screen says why.
 - [Local deployment and baselines](local-deployment.md) — local/docker
   startup, launcher, persistence, recommended self-hosted baselines.
 

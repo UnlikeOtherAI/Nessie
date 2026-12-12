@@ -3,15 +3,15 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { createLivePersonDisplayResolver, prepareStandingPolicy } from '@nessie/team-admin'
 import { executorCodingSessionOwnerKey } from '@nessie/executor-manage'
 import { AuthorizedActionContextSchema, ticketWorkCodingSessionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
-import { registerExecutorRoutes } from '../src/sections/executors/routes/executors.js'
-import type { ExecutorsSectionDeps } from '../src/sections/executors/deps.js'
-import { registerStandingPolicyViewRoutes } from '../src/sections/workflows/routes/standing-policy-views.js'
-import { registerTriggerMachineAccessRoutes } from '../src/sections/workflows/routes/trigger-machine-access.js'
+import { registerExecutorRoutes } from '../src/routes/executors.js'
+import { registerStandingPolicyViewRoutes } from '../src/routes/standing-policy-views.js'
+import { registerTriggerMachineAccessRoutes } from '../src/routes/trigger-machine-access.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { PASSWORD, seedStandingPolicyRoutes as seed } from './standing-policy-routes-fixture.js'
 
@@ -27,7 +27,7 @@ import { PASSWORD, seedStandingPolicyRoutes as seed } from './standing-policy-ro
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 
-runDatabaseTest('the author prepares machine access from the trigger and confirms it with their password', async (t) => {
+runDatabaseTest('the retired preparation endpoint cannot create a second machine-access policy', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
   const s = await seed(prisma, suffix)
@@ -45,9 +45,10 @@ runDatabaseTest('the author prepares machine access from the trigger and confirm
   let actorId = s.colleagueId
   const deps = {
     buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes,
-    config: { api: { rateLimit: {} } },
+    config: { api: { rateLimit: {} }, storage: { maxUploadBytes: 5 * 1024 ** 3 } },
     encryptionKeyRing: `standing-routes-${suffix}`,
     prisma,
+    personDisplays: createLivePersonDisplayResolver(),
     rateLimiter: { guard: async () => ({ allowed: true }) },
     realtimeHub: { publishWs: async (_scopes: unknown[], input: Record<string, unknown>) => ({ ...input, type: 'event' }) },
     requireActorContext: () => AuthorizedActionContextSchema.parse({
@@ -58,78 +59,32 @@ runDatabaseTest('the author prepares machine access from the trigger and confirm
     requireUserActor: () => true,
   } as unknown as RouteDeps
   const app = Fastify()
-  await app.register(async (scoped) => {
-    registerTriggerMachineAccessRoutes(scoped, deps)
-  }, { prefix: '/api/v1/workflows' })
-  await app.register(async (scoped) => {
-    registerExecutorRoutes(scoped, deps as unknown as ExecutorsSectionDeps)
-  }, { prefix: '/api/v1/executors' })
+  registerTriggerMachineAccessRoutes(app, deps)
+  registerExecutorRoutes(app, deps)
   t.after(() => app.close())
   const prepare = (payload: Record<string, unknown>) => app.inject({
     method: 'POST', payload, url: `/api/v1/workflows/triggers/${s.triggerId}/machine-access`,
   })
 
-  // A colleague on the project is not the author: they learn nothing about the author's machines.
-  const byColleague = await prepare({ executorIds: [s.minis] })
-  assert.equal(byColleague.statusCode, 400, byColleague.body)
-  const refused = JSON.parse(byColleague.body) as { error: { code: string; details?: unknown; message: string } }
-  assert.equal(refused.error.code, 'MACHINE_ACCESS_REFUSED')
-  assert.match(refused.error.message, /Only Ondrej, who set this trigger up/)
-  assert.equal(refused.error.details, undefined)
-
-  actorId = s.authorId
-  const withBare = await prepare({ executorIds: [s.minis, s.bare] })
-  assert.equal(withBare.statusCode, 400, withBare.body)
-  type MachineRefusal = { error: { details: { machines: Array<{ label: string; reason: string }> } } }
-  const machineRefusal = JSON.parse(withBare.body) as MachineRefusal
-  assert.deepEqual(machineRefusal.error.details.machines.map((machine) => [machine.label, machine.reason]), [
-    ['Bare', 'no_reviewed_coding_sessions'],
-  ])
-
-  const prepared = await prepare({ executorIds: [s.minis], limits: { ticketUsd: 10 } })
-  assert.equal(prepared.statusCode, 201, prepared.body)
-  const body = JSON.parse(prepared.body) as {
-    data: { accessChangeId: string; card: { title: string }; confirmationToken: string; policyId: string }
+  for (const userId of [s.colleagueId, s.authorId]) {
+    actorId = userId
+    const response = await prepare({ executorIds: [s.minis] })
+    assert.equal(response.statusCode, 410, response.body)
+    assert.equal(response.json().error.code, 'MACHINE_ACCESS_RETIRED')
+    assert.match(response.json().error.message, /Computers/)
   }
-  assert.equal(body.data.card.title, 'Let CTO use Minis')
-  const review = await app.inject({ method: 'GET', url: `/api/v1/executors/access-changes/${body.data.accessChangeId}` })
-  assert.equal(review.statusCode, 200, review.body)
-  const change = JSON.parse(review.body) as {
-    data: { change: { kind: string; summary: unknown }; requiresFreshVerification: boolean; verificationMethod: string }
-  }
-  assert.equal(change.data.change.kind, 'standing_policy')
-  assert.deepEqual(change.data.change.summary, { machineLabels: ['Minis'], triggerName: 'Pick up tickets' })
-  assert.equal(change.data.requiresFreshVerification, true)
-  assert.equal(change.data.verificationMethod, 'password')
+  assert.equal(await prisma.executorStandingPolicy.count({ where: { organizationId: s.organizationId } }), 0)
+  assert.equal(await prisma.executorAgentOperationGrant.count({ where: { agentId: s.agentId } }), 0)
 
-  const confirm = (currentPassword: string) => app.inject({
-    method: 'POST',
-    payload: { confirmationToken: body.data.confirmationToken, currentPassword },
-    url: `/api/v1/executors/access-changes/${body.data.accessChangeId}/confirm`,
-  })
-  const wrong = await confirm('not the password')
-  assert.equal(wrong.statusCode, 401, wrong.body)
-  assert.equal((await prisma.executorStandingPolicy.findUniqueOrThrow({ where: { id: body.data.policyId } })).status,
-    'preparing')
-  const right = await confirm(PASSWORD)
-  assert.equal(right.statusCode, 200, right.body)
-  const policy = await prisma.executorStandingPolicy.findUniqueOrThrow({ where: { id: body.data.policyId } })
-  assert.equal(policy.status, 'live')
-  assert.deepEqual(policy.authorOrigin, { organizationId: s.organizationId, teamId: s.teamId, userId: s.authorId })
-  assert.equal(await prisma.executorPrivateAssignment.count({
-    where: { agentId: s.agentId, executorId: s.minis, principalKind: 'agent' },
-  }), 1)
-  assert.equal(await prisma.executorAgentOperationGrant.count({
-    where: { agentId: s.agentId, executorId: s.minis, state: 'allowed' },
-  }), 2)
 })
 
-runDatabaseTest('the Machine access section, the machines, the Standing access panel, End and a ticket’s own session', async (t) => {
+runDatabaseTest('historical policies and sessions retain scoped read access and teardown', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
   const s = await seed(prisma, suffix)
   const owner = await prisma.user.create({ data: { displayName: 'Owner', email: `owner-${suffix}@example.test` } })
   await prisma.organizationMember.create({ data: { organizationId: s.organizationId, role: 'owner', userId: owner.id } })
+  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: owner.id } })
   t.after(async () => {
     await prisma.executorContinuation.deleteMany({ where: { executorId: { in: [s.minis, s.bare] } } })
     await prisma.executorPrivateAssignment.deleteMany({ where: { executorId: { in: [s.minis, s.bare] } } })
@@ -146,9 +101,10 @@ runDatabaseTest('the Machine access section, the machines, the Standing access p
   let roles = ['member']
   const deps = {
     buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes,
-    config: { api: { rateLimit: {} } },
+    config: { api: { rateLimit: {} }, storage: { maxUploadBytes: 5 * 1024 ** 3 } },
     encryptionKeyRing: `standing-views-${suffix}`,
     prisma,
+    personDisplays: createLivePersonDisplayResolver(),
     rateLimiter: { guard: async () => ({ allowed: true }) },
     realtimeHub: { publishWs: async (_scopes: unknown[], input: Record<string, unknown>) => ({ ...input, type: 'event' }) },
     requireActorContext: () => AuthorizedActionContextSchema.parse({
@@ -159,13 +115,9 @@ runDatabaseTest('the Machine access section, the machines, the Standing access p
     requireUserActor: () => true,
   } as unknown as RouteDeps
   const app = Fastify()
-  await app.register(async (scoped) => {
-    registerTriggerMachineAccessRoutes(scoped, deps)
-    registerStandingPolicyViewRoutes(scoped, deps)
-  }, { prefix: '/api/v1/workflows' })
-  await app.register(async (scoped) => {
-    registerExecutorRoutes(scoped, deps as unknown as ExecutorsSectionDeps)
-  }, { prefix: '/api/v1/executors' })
+  registerTriggerMachineAccessRoutes(app, deps)
+  registerStandingPolicyViewRoutes(app, deps)
+  registerExecutorRoutes(app, deps)
   t.after(() => app.close())
   const as = (userId: string, asRoles: string[] = ['member']) => {
     actorId = userId
@@ -199,14 +151,17 @@ runDatabaseTest('the Machine access section, the machines, the Standing access p
     [['Bare', 'no_reviewed_coding_sessions'], ['Minis', null]])
 
   // Prepared: awaiting confirmation. Confirmed: live, the machine named to its author only.
-  const prepared = JSON.parse((await app.inject({
-    method: 'POST', payload: { executorIds: [s.minis] }, url: section,
-  })).body) as { data: { accessChangeId: string; confirmationToken: string; policyId: string } }
+  // Seed the historical policy through its service; new HTTP requests cannot create one.
+  const prepared = { data: await prepareStandingPolicy(prisma, AuthorizedActionContextSchema.parse({
+    actor: { actorId: s.authorId, actorType: 'user', roles: ['member'] },
+    tenant: { organizationId: s.organizationId, teamId: s.teamId },
+    actionContext: { requestId: randomUUID() },
+  }), { triggerId: s.triggerId, executorIds: [s.minis] }) }
   assert.equal((await get<View>(section)).body.data.state, 'awaiting_confirmation')
   const confirmed = await app.inject({
     method: 'POST',
     payload: { confirmationToken: prepared.data.confirmationToken, currentPassword: PASSWORD },
-    url: `/api/v1/executors/access-changes/${prepared.data.accessChangeId}/confirm`,
+    url: `/api/v1/executors/executor-access-changes/${prepared.data.accessChangeId}/confirm`,
   })
   assert.equal(confirmed.statusCode, 200, confirmed.body)
   const trigger = await prisma.agentTrigger.findUniqueOrThrow({
@@ -272,7 +227,18 @@ runDatabaseTest('the Machine access section, the machines, the Standing access p
   })
   const sessions = await get<{ sessions: Array<{ ownerAgentName: string | null; ticketWork?: unknown }> }>(
     `/api/v1/executors/${s.minis}/coding-sessions`)
-  assert.deepEqual(sessions.body.data.sessions.map((session) => [session.ownerAgentName, session.ticketWork]), [[
+  assert.deepEqual(sessions.body.data.sessions, [], 'an unindexed report grants no coding-session metadata')
+  const unindexedAccess = await get<{ localMcp: Array<{ available: boolean; server: string }> }>(
+    `/api/v1/executors/${s.minis}/access`)
+  assert.deepEqual(unindexedAccess.body.data.localMcp.map(row => [row.server, row.available]),
+    [['coding-sessions', true]], 'ordinary MCP availability survives an unindexed coding summary')
+  await prisma.executorHostSession.create({ data: {
+    executorId: s.minis, sessionId, ownerKey, agent: 'claude', root: 'nessie',
+    status: 'working', title: 'Fix login redirect', reportedAt: new Date(), requestedUntil: new Date(0),
+  } })
+  const indexed = await get<{ sessions: Array<{ ownerAgentName: string | null; ticketWork?: unknown }> }>(
+    `/api/v1/executors/${s.minis}/coding-sessions`)
+  assert.deepEqual(indexed.body.data.sessions.map((session) => [session.ownerAgentName, session.ticketWork]), [[
     'CTO',
     { authorName: 'Ondrej', ticket: { projectId: trigger.scopeProjectId, taskId: task.id, title: 'Fix login redirect' } },
   ]])

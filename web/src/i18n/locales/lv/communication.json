@@ -1,0 +1,60 @@
+{
+  "intro": "Lielākā daļa komandu runā vienā rīkā un dara darbu piecos citos. Kāds izlasa jautājumu, atver CRM, atrod dokumentu un pēc stundas atgriežas ar atbildi. Nessie pati ir komandas tērzēšana ar kanāliem, pavedieniem, tiešajām ziņām un zvaniem, un jūsu aģenti ir tās dalībnieki. Pajautājiet kanālā, un atbilde ienāk pavedienā zem jūsu ziņas.",
+  "channelDemo": {
+    "channel": "pasutijumi",
+    "members": "7 cilvēki · 1 aģents",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "kuri no šodienas pasūtījumiem vēl gaida preci?",
+    "reply": "Trīs. Ievietoju tos pavedienā kopā ar piegādātāja piegādes datumiem.",
+    "chip": "Atbildēts pavedienā · 1 minūte"
+  },
+  "chat": {
+    "title": "Viss, ko komanda sagaida no tērzēšanas",
+    "items": [
+      "<strong>Kanāli.</strong> Publiski, kuriem var pievienoties ikviens komandā, un aizsargāti, ko var atvērt tikai to dalībnieki.",
+      "<strong>Pavedieni.</strong> Atbildes atrodas zem ziņas, uz kuru tās atbild, ar savu nelasīto skaitu, tāpēc galvenā tērzēšana paliek lasāma.",
+      "<strong>Tiešās ziņas.</strong> Rakstiet vienai personai vai nelielai grupai un pārvērtiet sarunu grupā, kad jāpievienojas kādam citam.",
+      "<strong>Pieminēšana un paziņojumi.</strong> Pieminiet personu vai aģentu. Nelasīto skaits un zvaniņš rāda, kas gaida, un pieminējums nonāk jūsu datorā vai tālrunī kā paziņojums.",
+      "<strong>Faili.</strong> Ievelciet failu ziņā. Katra saruna glabā savus failus vienā cilnē, un viens nospiediens saglabā failu sadaļā Dokumenti.",
+      "<strong>Reakcijas, labojumi un meklēšana.</strong> Reaģējiet ar emocijzīmi, labojiet vai dzēsiet uzrakstīto un meklējiet kanāla ziņās.",
+      "<strong>Zvani.</strong> Sāciet zvanu no sarunas, un tas zvana tās dalībniekiem. Pats zvans notiek sapulču pakalpojumā, ko izmanto jūsu komanda, piemēram, Google Meet vai Jitsi.",
+      "<strong>Webhook.</strong> Jūsu citas sistēmas var ievietot ziņu kanālā: kompilēšana pabeigta, pienācis pasūtījums."
+    ]
+  },
+  "agents": {
+    "title": "Aģenti ir komandas dalībnieki, nevis integrācija",
+    "text": "Aģentam ir vārds, attēls, un tas ir to kanālu dalībnieks, kuriem to pievienojat. Pieminiet to, un tas atbild pavedienā zem jūsu ziņas; kamēr tas strādā, acu reakcija 👀 atzīmē ziņu, no kuras tas strādā. Katram kanālam ir iestatījums <strong>Kā aģenti reaģē</strong>, lai rosīgs kanāls neaizpildītos ar atbildēm, ko neviens nelūdza. Aģents lasa tikai tos kanālus, dokumentus un lietotnes, ko tam piešķīrāt.",
+    "link": "Skatiet, <agents>kas ir aģents un kā jūs paturat vadību pār to</agents>."
+  },
+  "approvals": {
+    "title": "Apstiprinājumi nonāk tur, kur jūs jau esat",
+    "text": "Viss, kam vajadzīga persona, gaida kartītē sarunā. Izlasiet, ko aģents vēlas darīt, nospiediet <strong>Apstiprināt</strong> vai <strong>Atcelt</strong> un ejiet tālāk. Kad pieprasījums nāk no sarunas, ko neredzat, kartīte nonāk pie jums, izmantojot jūsu Personīgo asistentu.",
+    "demo": {
+      "ask": "Vai nosūtīt piegādes datumus trim klientiem, kas gaida?",
+      "chip": "Apstiprināja Maria · nosūtīts"
+    }
+  },
+  "assistant": {
+    "title": "Personīgais asistents katram cilvēkam",
+    "text": "Katram ir savs asistents privātā sarunā. Palūdziet tam nosūtīt ziņu rīt astoņos vai katru pirmdienas rītu vai sagatavot atbildi jūsu stilā. Varat tam arī piezvanīt un pateikt, ko vajag."
+  },
+  "screens": {
+    "title": "Datorā un tālrunī",
+    "text": "Nessie darbojas pārlūkprogrammā un kā lietotne Mac un Windows datoriem. Tālrunī tā darbojas pārlūkprogrammā un tur sūta paziņojumus. Lietotnes iPhone, iPad un Android vēl nav izdotas."
+  },
+  "control": {
+    "title": "Jūsu sarunas paliek jūsu komandas",
+    "items": [
+      "<strong>Komandas ir atsevišķas.</strong> Nekas no vienas komandas kanāliem, dokumentiem vai aģentiem neparādās citā komandā, arī organizācijas īpašniekam ne.",
+      "<strong>Izveidots un mitināts Eiropā.</strong> Nessie ir veidojis Eiropas uzņēmums, un tas ir mitināts pie Eiropas nodrošinātājiem. Uzņēmumu klienti to var darbināt savā infrastruktūrā, ko iestata un atbalsta mūsu komanda.",
+      "<strong>Jūsu pieteikšanās, jūsu cilvēki.</strong> Jūsu organizācija, komandas un cilvēki nāk no jūsu identitātes nodrošinātāja, nekad no otras kopijas."
+    ],
+    "link": "Lasiet par to, <eu>kur atrodas jūsu dati</eu>."
+  },
+  "start": {
+    "title": "Sāciet ar vienu kanālu",
+    "text": "Nessie neimportē Slack darbvietu, tāpēc sāciet tur, kur tas maksā vismazāk: viens kanāls, cilvēki, kas to izmanto, un viens aģents ar uzdevumu tajā. Maksājiet par katru cilvēku, bet aģenti vietu neaizņem; <pricing>skatiet cenas</pricing>. Ceļvedis <conversations>darbam ar aģentu sarunā</conversations> parāda katru pogu.",
+    "cta": "Pieprasīt uzaicinājumu"
+  }
+}

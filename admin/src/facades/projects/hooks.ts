@@ -1,5 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ProjectDirectoryEntrySchema, ProjectRecordSchema, type ProjectDirectoryEntry } from '@nessie/schemas'
+import { useMemo } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
+import { ProjectDirectoryEntrySchema, ProjectRecordSchema, TeamDirectoryRecordSchema, type ProjectDirectoryDisplayEntry } from '@nessie/schemas'
 import type {
   ProjectMemberRecord,
   ProjectRecord,
@@ -8,7 +10,10 @@ import type {
 import { channelKeys } from '../channels/keys'
 import { teamKeys } from '../team/keys'
 import { projectKeys } from './keys'
+import { refreshDirectoryRecord } from '../navigation-directory/refresh'
+import { usePagedList } from '../pagination/usePagedList'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 
 /**
  * How every team-directory mutation refreshes the team list. `exact` is
@@ -32,18 +37,18 @@ export const useProjects = (enabled = true) => {
   })
 }
 
+export const useIsProjectArchived = (projectId: string | null | undefined): boolean => {
+  const { data: projects } = useProjects(Boolean(projectId))
+  return Boolean(projects?.find((project) => project.id === projectId)?.archivedAt)
+}
+
 /**
  * Every project in the organisation, shaped by role: a project the viewer is
  * not in carries only its name, description and members.
  */
-export const useProjectDirectory = () => {
-  const apiClient = useApiClient()
-
-  return useQuery<ProjectDirectoryEntry[]>({
-    queryKey: projectKeys.directory,
-    queryFn: () => apiClient.get('/api/v1/tasks/projects/directory', ProjectDirectoryEntrySchema.array()),
-  })
-}
+export const useProjectDirectory = () => usePagedList<ProjectDirectoryDisplayEntry>({ preferenceKey: 'projects',
+  queryKey: projectKeys.directory, path: '/api/v1/tasks/projects/directory', schema: ProjectDirectoryEntrySchema.array(),
+})
 
 export const useProjectMembers = (projectId: string | null) => {
   const apiClient = useApiClient()
@@ -65,9 +70,39 @@ export const useTeams = () => {
 
   return useQuery<TeamRecord[]>({
     queryKey: teamKeys.all,
-    queryFn: () => apiClient.get('/api/v1/identity/teams'),
+    queryFn: () => apiClient.get('/api/v1/identity/teams', TeamDirectoryRecordSchema.array()),
     staleTime: 60_000,
     refetchOnWindowFocus: true,
+  })
+}
+
+/**
+ * The team the session is working in — the team every settings page reads and
+ * writes. Another team's settings are reached by switching team, never by a
+ * choice on the page. Null until the team list is read, and for a session
+ * with no team.
+ */
+export const useSessionTeam = (): Pick<TeamRecord, 'id' | 'name'> | null => {
+  const { me } = useAuthSession()
+  const teams = useTeams()
+  const teamId = me?.context.teamId
+  const team = teams.data?.find((entry) => entry.id === teamId)
+  return useMemo(() => (team ? { id: team.id, name: team.name } : null), [team])
+}
+
+/**
+ * Each team's member count, by team id, for Admin › Teams. The shell's team
+ * list leaves `memberCount` null, because counting the selected UnlikeOtherAI
+ * team is a roster read nothing else on a page load shows; this asks for it.
+ */
+export const useTeamMemberCounts = () => {
+  const apiClient = useApiClient()
+
+  return useQuery({
+    queryKey: teamKeys.memberCounts,
+    queryFn: () => apiClient.get('/api/v1/identity/teams?memberCounts=true', TeamDirectoryRecordSchema.array()),
+    select: (teams) => new Map(teams.map((team) => [team.id as string, team.memberCount])),
+    staleTime: 60_000,
   })
 }
 
@@ -97,15 +132,8 @@ export const useCreateProject = () => {
   return useMutation({
     mutationFn: (input: { name: string; teamId: string; visibility?: 'protected' | 'public' }) =>
       apiClient.post<ProjectRecord>('/api/v1/tasks/projects', input, undefined, ProjectRecordSchema),
-    onSuccess: async () => {
-      // The sidebar resolves a project's explicit channel target from the
-      // team's canonical `projectIds`. Refresh both directories together so a
-      // second project created under one team never posts a channel without
-      // the team id the route requires.
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: projectKeys.all }),
-        queryClient.invalidateQueries(TEAM_DIRECTORY_INVALIDATION),
-      ])
+    onSuccess: (project) => {
+      return refreshDirectoryRecord(queryClient, apiClient, { kind: 'project', id: project.id }).catch(() => undefined)
     },
   })
 }
@@ -116,7 +144,7 @@ export const useCreateTeam = () => {
 
   return useMutation({
     mutationFn: (input: { name: string; projectId: string }) =>
-      apiClient.post<TeamRecord>('/api/v1/identity/teams', input),
+      apiClient.post('/api/v1/identity/teams', input, undefined, TeamDirectoryRecordSchema),
     onSuccess: () => {
       void queryClient.invalidateQueries(TEAM_DIRECTORY_INVALIDATION)
     },
@@ -167,9 +195,8 @@ export const useUpdateProject = () => {
         undefined,
         ProjectRecordSchema,
       ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: projectKeys.all })
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+    onSuccess: (updated) => {
+      return refreshDirectoryRecord(queryClient, apiClient, { kind: 'project', id: updated.id }).catch(() => undefined)
     },
   })
 }
@@ -216,5 +243,15 @@ export const useRemoveProjectMember = () => {
       void queryClient.invalidateQueries({ queryKey: projectKeys.all })
       void queryClient.invalidateQueries({ queryKey: projectKeys.members(input.projectId) })
     },
+  })
+}
+
+export const useSetProjectArchived = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ projectId, archived }: { projectId: string; archived: boolean }) =>
+      apiClient.post<ProjectRecord>(`/api/v1/tasks/projects/${projectId}/${archived ? 'archive' : 'restore'}`, {}, undefined, ProjectRecordSchema),
+    onSuccess: () => queryClient.invalidateQueries(),
   })
 }

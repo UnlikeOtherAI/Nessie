@@ -61,6 +61,16 @@ failure that would hold every later command behind it. The same check pins
 the payload's `owner`: exactly the binding's candidate on a call to the
 revision's bridge, absent on every other call.
 
+Before each worker command, the original UOA actor receives a current receipt
+from the same application-owned admission factory, outside the command's
+transaction locks. A session launch can outlast the receipt's 60-second
+freshness window; the next read, follow-up or Close must check current authority
+again rather than reuse that expired receipt. The source person, team and
+credential reference stay fixed, and revocation still refuses the command.
+A typed refusal before command creation rolls back the transaction and returns
+a known failed result. It does not create an unknown execution-usage liability;
+ambiguous database and transport failures retain that liability.
+
 ## The agent's tools
 
 A run whose `mcp.call` binding is to a revision with the bridge's facts, whose
@@ -79,7 +89,7 @@ as well, an `mcp.tools` listing of the bridge included.
 | Tool | Bridge tool | What it is for |
 | --- | --- | --- |
 | `coding_session_list` | `session_list` | the folders, agents and the caller's sessions |
-| `coding_session_start {root, task, path?, title?, agent?}` | `session_start` (`task` is its `prompt`; `agent` defaults to Claude Code when offered) | a new session with a task |
+| `coding_session_start {root, task, path?, title?, agent?, model?, effort?}` | `session_start` (`task` is its `prompt`; `agent` defaults to Claude Code when offered; `model` and `effort` only when the facts state lists) | a new session with a task |
 | `coding_session_wait {sessionId}` | `session_status`, read by the worker | following a session until it needs the agent |
 | `coding_session_send {sessionId, message}` | `session_send` | a follow-up or correction |
 | `coding_session_interrupt {sessionId}` | `session_interrupt` | stopping a turn |
@@ -124,9 +134,7 @@ rather than a hundred and twenty.
 The window is long because each return is a full-context inference for the
 agent: a twenty-minute turn is two waits, not five
 ([tech-and-run-budgets.md](../standards/tech-and-run-budgets.md) → "What a
-coding wait costs"). A turn can still outlive the run that started it — a
-turn may run 45 minutes (`maxTurnMinutes`), as long as the whole run's
-wallclock — and nothing wakes the agent when such a turn ends: the person
+coding wait costs"). A turn can outlive the run that started it. When the run ends first, the person
 learns of it when they next write, and the agent reads the session's state
 then.
 
@@ -212,7 +220,12 @@ keeps a lock it cannot read for a moment, and refuses to serve rather than
 reset a state file it cannot read.
 
 The bridge writes `spawn.json` when it starts a host and starts no second one
-while that marker is under 15 s old; the host deletes it once it has served
+while that marker is under 15 s old, or while the host's process is still
+running (up to two minutes): the detached child, or the main process systemd
+names for a host it started in a unit. A host loading the executor on a busy
+machine is slow, not failed. Starting another only adds load, and beside a
+unit still loading it would run detached, outside any unit, its agent behind
+the guard; the host deletes the marker once it has served
 its first requests. The marker counts the hosts started since one last
 served, so a host that dies before serving — a configuration it cannot load,
 a runtime that cannot start — is not started for ever: after three, the
@@ -302,10 +315,22 @@ The owner configures the bridge through
 `configure --configuration-input-stdin`, whose JSON gains a `codingSessions`
 object (`null` withdraws the bridge, absent keeps it). That object is closed:
 `roots`, `agents` (`claude`: `command`, `args`, `permissionMode`,
-`allowedTools`, `disallowedTools`, `model`; `codex`: `command`, `args`,
-`model`), `agentEnv` (`inheritUserSession`, `pass`, `set`),
-`maxLiveSessionsPerOwner` (3), `idleMinutes` (30), `maxTurnMinutes` (45),
+`allowedTools`, `disallowedTools`, `model`, `models`, `efforts`; `codex`:
+`command`, `args`, `model`, `models`, `efforts`), `agentEnv` (`inheritUserSession`, `pass`, `set`),
+`maxLiveSessionsPerOwner`, `idleMinutes` (30), `maxTurnMinutes`,
 `maxBudgetUsd` and `closeOnDaemonShutdown` (false). Unknown keys are refused.
+When applying a new coding configuration, omit `maxLiveSessionsPerOwner` to
+leave it open; the reviewed file records it as `null`. Files reviewed by an
+older version keep their signed default of three sessions until the owner
+reapplies the configuration. A numeric value always enforces it: it is a
+concurrency guard.
+
+`maxTurnMinutes` and `maxBudgetUsd` are retired. A turn is never interrupted
+for its length, and Claude Code is never given a spending cap. Both keys are
+still read, and kept in the normalised configuration, so a file that names
+them (or an older file that omitted `maxTurnMinutes`, signed as 45) keeps the
+digest its owner reviewed; the host applies neither.
+
 `agents` may be empty, and `roots` too unless Claude Code or Codex is
 configured: the `terminal` agent is built in and is never configured here — an
 older file's `agents.terminal` is read only to keep its reviewed digest, and
@@ -315,6 +340,25 @@ letters, digits, `_` or `-`): which modes exist is the installed CLI's to
 say, so the host checks it against the choices the CLI's own `--help` lists
 before every start (see "Environment and self-check"), and a mode a newer
 Claude Code adds needs no executor release.
+
+What a session's start may choose is the owner's too. An agent's `model` is
+the one a start runs when it names none; `models` lists further models a
+start may name (distinct names or aliases, at most 16), and `efforts` the
+thinking efforts it may name — Claude Code's `--effort` levels `low`,
+`medium`, `high`, `xhigh` and `max`, Codex's reasoning efforts `minimal`,
+`low`, `medium`, `high` and `xhigh`. Without `efforts` a start may choose
+`low`, `medium` or `high`; `efforts: []` allows none. An owner whose own
+`args` pass `--model` or `--effort` has fixed it, and a start may not choose
+it. `session_start` takes `model` and `effort` for Claude Code and Codex and
+refuses anything else with `coding_session_invalid_arguments`, naming what
+the agent allows; the choice is written to the session's `meta.json`, and
+every host checks it against the reviewed file again before it starts or
+resumes the agent, so a model the owner withdraws never runs again
+(`agent_choice_withdrawn`). `session_list` answers `choices` per agent, and
+`session_status` the session's own `model` and `effort`. Unlike every other
+default, `models` and `efforts` stay out of the normalised form when the file
+omits them, so a file reviewed before they existed keeps its digest; the facts
+state the effective lists the next time the configuration is applied.
 
 An agent's `args` and `command` may not carry what the facts below would not
 show. For Claude that is every flag that bypasses, widens or relocates its
@@ -350,21 +394,20 @@ The executor then:
 - refuses the bridge unless `mcp.tools` and `mcp.call` are enabled;
 - adds `codingSessions` to the signed descriptor, inside `localPolicyDigest`:
   `{serverName, agents, permissionMode, allowedToolCount, environmentNames,
-  rootNames, configDigest, maxBudgetUsd, maxLiveSessionsPerOwner,
-  mergeCommands, unaskedCommands}`. Claude's
+  rootNames, configDigest, maxLiveSessionsPerOwner,
+  mergeCommands, unaskedCommands, models, efforts}`. Claude's
   mode is its `permissionMode` (`default` when unset); Codex's is the stance
   its reviewed `args` take (`bypassApprovalsAndSandbox`, `fullAuto`,
   `approveForMe`, `sandbox:<mode>` or `default`). `environmentNames` lists,
   sorted and by name only, every variable `agentEnv.set` sets or
   `agentEnv.pass` passes: a `CLAUDE_CONFIG_DIR` or an `ANTHROPIC_BASE_URL`
   changes what an agent may do, or where its transcript goes, as surely as a
-  flag. `maxBudgetUsd` states, per offered agent, the most one turn may
-  spend: Claude's is the configuration's `maxBudgetUsd`, or `null` when it
-  sets none, and Codex's is always `null`, because nothing bounds a Codex
-  turn. `maxLiveSessionsPerOwner` is the quota. So the server can check both
-  (a standing policy's host profile needs them), and a review shows them. A
-  descriptor an older daemon signed has neither; that is a machine that has
-  not said, never one without limits. `mergeCommands` names which of
+  flag. `maxLiveSessionsPerOwner` is the quota, so the server can check it
+  and a review shows it. A descriptor an older daemon signed may lack it;
+  that is a machine that has not said, never one without a limit. Older
+  daemons also stated a per-turn `maxBudgetUsd`; current daemons never cap a
+  turn's spend and omit it, and the server parses an older one without
+  reading it as a limit. `mergeCommands` names which of
   `git push`, `gh pr create`, `gh pr checks` and `gh pr merge` Claude Code
   may run without being asked: all four under `bypassPermissions`, otherwise
   those an `allowedTools` Bash rule covers (`Bash`, `Bash(git *)`,
@@ -382,7 +425,15 @@ The executor then:
   (`claudeUnaskedCommands`, beside `claudeMergeCommands`). Standing machine
   access on a machine that states `any` needs its author's separate "run any
   command" tick, and a descriptor without the fact is a machine too old for
-  standing access.
+  standing access. `models` and `efforts` state, per offered Claude Code and
+  Codex, exactly what a start may choose — the configured model first — so a
+  review shows a widened list. A descriptor an older daemon signed has
+  neither: its bridge takes no `model` or `effort`, and the worker offers
+  neither input there and refuses one before the machine is asked, so its
+  sessions start on the machine's defaults as before. A reviewed descriptor
+  keeps what it states until the configuration is applied again; as with
+  every fact added before, the descriptor grammar is closed, so the server
+  that reads these facts ships before a Nessie Computer that states them.
 
 Both CLIs still read their own configuration on this machine — Claude Code
 its user, project and local settings (`~/.claude/settings.json`, a
@@ -413,13 +464,15 @@ file's path.
 
 ## The agents
 
-### Claude Code (verified against 2.1.280)
+### Claude Code (verified against 2.1.280; permission prompts against 2.1.319)
 
 One process per live host:
 `-p --input-format stream-json --output-format stream-json --verbose
---replay-user-messages (--session-id|--resume) <uuid> --permission-prompts none
-[--permission-mode] [--allowedTools …] [--disallowedTools …] [--model]
-[--max-budget-usd] [args] --append-system-prompt <text>`.
+--replay-user-messages (--session-id|--resume) <uuid> --permission-prompts host
+--permission-prompt-tool stdio [--permission-mode] [--allowedTools …]
+[--disallowedTools …] [--model] [--effort] [--max-budget-usd] [args]
+[--mcp-config <the session's request_secret server>] --append-system-prompt <text>`
+(`claudeArguments` in `executor/src/coding-session/claude-adapter.ts`).
 
 - Ready is the `initialize` control response. The answer is dropped; its
   account's e-mail and organisation become redactions in the host's memory
@@ -438,35 +491,58 @@ One process per live host:
   that had not started, except those it lists as `still_queued`, so a message
   the CLI dropped never keeps the session busy. Close is `end_session`, end of
   stdin, and the tree kill five seconds later.
-- `maxTurnMinutes` interrupts a turn that runs past it. Any interrupt whose
-  turn has not ended 30 s later (or after the turn limit, when that is
-  shorter) ends the agent process instead, with the session `interrupted`
-  and resumable (reason `max_turn_minutes` when the limit asked).
-- `--max-budget-usd` is counted against the CLI's per-process running total
-  (`total_cost_usd` accumulates across turns), so with `maxBudgetUsd` set, a
-  message that would start a new turn in a process that has already spent
-  something goes to a fresh process resuming the same session: every turn
-  starts with the whole budget. A process with background tasks still running
-  is kept, because a restart would end them. Whether 2.1.280 applies the
-  budget per process or per turn was not measured; the restart is right either
-  way.
-- `--permission-prompts none` was verified live: anything that would prompt is
-  denied without a control request, and the denial arrives in the result's
-  `permission_denials`, which the session reports as `permissionDenials`. The
-  driving model never answers a prompt. `total_cost_usd` is a per-process
-  running total, so each result carries its delta.
+- A turn runs as long as it needs: nothing interrupts it for its length. An
+  interrupt a person asked for whose turn has not ended 30 s later ends the
+  agent process instead, with the session `interrupted` and resumable. An
+  older Nessie Computer could still report reason `max_turn_minutes`; the
+  ticket wake reads it as an interrupted turn that can resume.
+- Claude Code is started without `--max-budget-usd`, and one process takes
+  every turn of its session: what a turn costs is reported
+  (`total_cost_usd`, as the difference from the process's running total),
+  never capped.
+- A permission prompt arrives as a `can_use_tool` control request
+  (`--permission-prompt-tool stdio`, verified on 2.1.319) and becomes a request
+  for the session's owner (`claude-requests.ts`): Bash is a `command`, Write,
+  Edit, MultiEdit and NotebookEdit a `file_change`, any other tool a
+  `permission`, and `AskUserQuestion` a `question`. The turn waits for the
+  owner's answer, which goes back as the control response; nothing is denied
+  on the owner's behalf, and the driving model never answers a prompt. A
+  denial the owner chose still arrives in the result's `permission_denials`,
+  which the session reports as `permissionDenials`. `total_cost_usd` is a
+  per-process running total, so each result carries its delta.
 
-### Codex (failure path verified against 0.155.1)
+### Codex (app-server verified against 0.166.0)
 
-One `exec --json` process per turn, the prompt on stdin, resumed with
-`exec [args] -C <folder> resume <threadId> --json -`. The owner's `args` go
-before `resume`: 0.155.1 refuses `--sandbox` after it. With the ChatGPT quota
-spent, a turn prints `thread.started`, `turn.started`, `error` and
-`turn.failed`, and exits 1; resuming an unknown thread prints only to stderr.
-Messages sent during a turn start the next one; interrupt kills the turn's
-tree. Item shapes other than the failure path stay unverified until a live
-turn can run, and unrecognised events are kept as `system` events naming only
-their type.
+One long-lived `codex [args] app-server` process per live host, JSON-RPC over
+stdio (`codex-adapter.ts`, `codex-driver.ts`). `thread/start` — or
+`thread/resume` for a session that already has a thread — carries the
+reviewed sandbox and approval policy as parameters rather than `exec` flags;
+an argument the mapping does not know refuses the start rather than being
+dropped. A model the session's start chose is the thread's `model`, and its
+chosen effort rides every `turn/start` as `effort`, which the server applies
+to that turn and the ones after (a resumed thread gets it again with its next
+turn); neither is a `-c` override. `turn/start` begins a turn, `turn/interrupt` stops it, and a turn
+reports `item/started` and `item/completed` for its commands, file changes,
+tool calls and messages before `turn/completed` with its status (`completed`,
+`interrupted`, or `failed` with an `error`). The server's own requests are its
+approval prompts and questions (`codex-requests.ts`); each becomes a request
+for the session's owner with the decisions Codex offers. Messages sent during
+a turn start the next one. A request still open when its turn ends or the
+process exits is withdrawn as `expired`. Unrecognised notifications are kept as
+`system` events naming only their type. The `exec --json` reader
+(`codex-exec-events.ts`, failure path verified against 0.155.1) now serves only
+DeepTest inference's own `exec` runs.
+
+### Requests wait for the owner
+
+A turn the agent drives — Claude Code or Codex alike — no longer meets an
+automatic denial when its provider asks for approval, a question's answer or a
+secret. The request is reported in the session's `pending` summary and its
+conversation's `requests`, the owner is alerted (the bell and a push, once per
+wait), and the turn waits until the owner answers or turns it down from the
+session's page, answers at the computer, or the turn or the process ends it.
+The answering, alerting and sealing contract is
+[live coding sessions](live-sessions.md).
 
 ### Environment and self-check
 
@@ -520,22 +596,23 @@ gains is required with it:
 
 - Claude Code (`claude --help`): `-p`, `--input-format`, `--output-format`,
   `--verbose`, `--replay-user-messages`, `--session-id`, `--resume`,
-  `--permission-prompts` and `--append-system-prompt`; then
+  `--permission-prompts`, `--mcp-config` and `--append-system-prompt` (not
+  `--permission-prompt-tool`, the Agent SDK's own option, which no help
+  lists); then
   `--permission-mode`, `--allowedTools`, `--disallowedTools`, `--model` and
-  `--max-budget-usd` when the configuration turns each on; and every flag in
-  the owner's `args`. A configured `permissionMode` must be one of the
+  `--max-budget-usd` when the configuration turns each on; `--model` and
+  `--effort` when the session's start chose them; and every flag in the
+  owner's `args`. A configured `permissionMode` must be one of the
   `(choices: …)` that `--permission-mode` lists (2.1.280: `acceptEdits`,
   `auto`, `bypassPermissions`, `manual`, `dontAsk`, `plan` — no `default`),
   or the start fails with `permission_mode_unsupported`, as it does with no
   list at all (commander prints one exactly when the CLI checks the value).
   A list it cannot read (unquoted) leaves the mode unchecked, as the host
   log says; that CLI still checks it.
-- Codex (`codex exec --help` and `codex exec resume --help`): each help's
-  `Usage:` line must name its subcommand (a codex without `exec resume`
-  answers that help with the `exec` one); `-C` and `--json` on `exec`,
-  `--json` on `exec resume`, which parses it there; `-m` with a `model`; and
-  the owner's `args`. codex-cli 0.155.1's `exec` lists no `--full-auto`, so a
-  configuration that still passes it is refused this way too.
+- Codex (`codex app-server --help`): its `Usage:` line must name
+  `app-server`. The owner's reviewed `args` become the server's thread
+  parameters rather than flags, and one the mapping cannot carry refuses the
+  start.
 
 Only option lines are read — a flag a description merely mentions (2.1.280
 names `--permission-prompt-tool` only inside `--permission-prompts`'s text)
@@ -566,13 +643,15 @@ and how close requests work is in
 
 ## The executor page
 
-A person sees what is running on their machine, and ends it, under the coding
-bridge's status in the executor page's **Local apps** section (Sessions tab;
-`ExecutorLocalMcpPanel` → `ExecutorCodingSessions`). It reads
+A person sees what is running on their machine, and ends it, on the computer
+page's **Sessions** tab (`ComputerSessionsTab`, filled by
+`useComputerPageData`), beside the sessions they may watch; the coding
+bridge's own status stays in Overview's Local apps (`ExecutorLocalMcpPanel`).
+It reads
 `GET /api/v1/executors/:executorId/coding-sessions`, answered only to the people
 who may manage the machine (404 for everyone else), as `{canClose, sessions}`:
 
-- each open session the machine's last report lists, a `closed` one left out:
+- each entitled open session the machine's last report lists, a `closed` one left out:
   its id, owner key, title, status and categorical reason, coding agent, root
   name and `updatedAt` — never anything it said or did, which the report does
   not carry;
@@ -588,15 +667,31 @@ who may manage the machine (404 for everyone else), as `{canClose, sessions}`:
 - `canClose`, true for the pairing owner of a private machine and nobody else
   (`executorCodingSessionsAllowed`, the rule that lets them drive it). Every
   session acts as that person, so managing the machine is not enough to end
-  one: another administrator sees the list without Close, and is told who
+  one: another administrator sees only separately shared sessions without Close, and is told who
   can; on a shared machine, which runs no session anyone drove, nobody has
   Close.
 
-Each row says its status in words — Starting, Working, Waiting for input,
-Interrupted, Failed or Closed — and why it stopped as a sentence ("the
-computer was turned off"), never the categorical value
-(`sessionStatusSentence` and `sessionReasonWords` in
-`admin/src/lib/status-sentences.ts`).
+Management admission is separate from session admission. Both this list and
+the access endpoint's `localMcp` report batch-admit summaries through the
+canonical `sessionAccessWhere` predicate after asynchronous hydration. Each
+snapshot entry must match the admitted index's original session id and owner
+key. This includes managed and external metadata, pending-request summaries
+and any counts derived from the filtered arrays. External sessions remain
+pairing-owner-only; a managed-session read share exposes only that session.
+Unknown legacy entries are omitted without deleting retained index rows.
+Offline observations remain readable when entitled; revoked connections do not.
+Computer management and unrelated MCP status facts keep their existing rules.
+
+Each row says its status in words — Working, Waiting for the agent,
+Finished, Stopped with an error or Saved — and why it stopped as a
+sentence ("the computer was turned off"), never the categorical value
+(`sessionReasonWords` in `admin/src/lib/status-sentences.ts`). A session the
+reader may watch, but that the report no longer carries, is listed under
+Earlier as finished. Saved is a native conversation whose live state the
+executor cannot see (a Codex thread another client owns): it is listed under
+Earlier and never counted as running, because counting it filled a machine's
+"running" with days-old Codex history. Only Working and Waiting count, on the
+computer's page and in the Computers list alike.
 
 Close posts `POST /api/v1/executors/:executorId/coding-sessions/close {ownerKey,
 sessionId}`, the pair exactly as the list gave it. Anyone else who manages the
@@ -614,8 +709,8 @@ it is: a session that ended leaves, one that started arrives, each row's
 "updated … ago" counts from the latest read, and a closing row goes once a
 report no longer carries the session, which takes up to the report's
 two-minute refresh. A report whose bridge status has
-no `codingSessions` says "Open coding sessions have not been checked yet" and
-asks the API nothing.
+no `codingSessions` says the computer has not said yet which coding sessions
+are open, and asks the API for no list.
 
 ## What the bridge reports
 
@@ -803,8 +898,11 @@ exited (every line reaches the host).
 `coding-session-systemd.test.ts` restarts a stand-in executor unit with the
 real unit's `KillMode=control-group` while a turn is held and drives the same
 session afterwards — still working, the same agent, the turn finished and a
-follow-up served — whenever `systemctl --user is-system-running` answers
-`running` or `degraded`, and says why it skipped otherwise. The configuration
+follow-up served — and starts a host that is still loading in its unit, which
+must be named by the unit's main process, whenever `systemctl --user
+is-system-running` answers `running` or `degraded`; it says why it skipped
+otherwise. `coding-session-store.test.ts` waits past the grace for a host still
+loading, in its unit or detached, and starts another only once it has gone. The configuration
 round trip through a real state file is skipped on a development Node on
 Windows, where saving executor state needs the packaged helper; under a
 packaged runtime it runs, and proves the config file owner-only through the
@@ -858,3 +956,18 @@ list without Close, the phone width with a Close the API refuses, and a
 bridge that was not asked. Browser Suites runs it in its executor step
 (`NESSIE_EXECUTOR_CODING_SESSIONS_E2E_FIXTURE`,
 [docs/testing/executor-attention.md](../testing/executor-attention.md)).
+
+## Computer readings and human conversation input
+
+Computers now shows executor-measured system readings, provider account/plan/quota
+summaries and paged recent native history. The shared structured session view shows
+recent messages and provider-supported input controls for the pairing owner. Other
+viewers remain read-only; raw terminal input is unchanged. The public executor's
+[computer data contract](../../executor/docs/computer-data.md) owns the measurement,
+32-row inventory batches, independent history cursor, encrypted viewer relay,
+60-second idempotent human actions and local custody requirements. The server
+re-prepares captured human authority before dispatch; it persists only stable
+authority references, product request metadata and short-lived encrypted content.
+
+The focused gate and browser journeys are in
+[focused verification](../testing/focused-gates.md#live-computers-and-conversations).

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { catalogs } from '../src/i18n/catalogs'
+import { catalogs } from './support/catalogs.js'
 import { LANGUAGES } from '../src/i18n/languages'
 import { taskSetReasonCodes } from '../src/components/features/task-sets/presentation'
 
@@ -32,8 +32,9 @@ test('connected-account Google capabilities have labels and descriptions in ever
     googleCapability: Record<string, { label: string; description: string }>
   }
   const expectedIds = [
-    'calendar.freebusy', 'calendar.read', 'calendar.write', 'contacts.read',
-    'gmail.compose', 'gmail.modify', 'gmail.read', 'gmail.send', 'meet.create',
+    'calendar.freebusy', 'calendar.read', 'calendar.write', 'contacts.read', 'docs.read', 'docs.write',
+    'drive.read', 'gmail.compose', 'gmail.modify', 'gmail.read', 'gmail.send', 'meet.create',
+    'sheets.read', 'sheets.write', 'slides.read',
   ]
   assert.deepEqual(Object.keys(source.googleCapability).sort(), expectedIds)
   for (const { code } of LANGUAGES) {

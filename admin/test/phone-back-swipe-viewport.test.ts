@@ -44,6 +44,27 @@ const flick = (
 // release position with slack to spare.
 const SETTLE_FALLBACK_MS = 500
 
+test('a rapid sibling-channel tap retires the settling swipe even when the layer is reused', async () => {
+  const harness = await mount('/channels')
+  try {
+    await harness.goTo('/channels/channel_a')
+    await harness.flush(450)
+    drag(harness, [[6, 300], [120, 301]])
+    await harness.flush(SETTLE_FALLBACK_MS)
+    flick(harness, [[6, 300], [120, 302], [260, 303], [330, 304]])
+    await harness.goTo('/channels/channel_b')
+    await harness.flush(SETTLE_FALLBACK_MS)
+    assert.equal(harness.locationLabel(), '/channels/channel_b', 'the departed channel cannot run its delayed Back')
+    assert.equal(harness.layer('current')?.dataset.phoneNavigationPathname, '/channels/channel_b')
+    assert.equal(harness.layer('current')?.style.transform ?? '', '', 'the reused layer has no held swipe pose')
+    assert.equal(isStackTransitioning(), false, 'the swipe releases its navigation guard')
+    assert.equal(
+      harness.container.querySelector('[data-phone-navigation-viewport]')?.getAttribute('data-phone-navigation-gesture'),
+      'idle',
+    )
+  } finally { await harness.unmount() }
+})
+
 test('every phone screen carries the shared page scroll shell', async () => {
   const harness = await mount('/channels')
   const current = harness.layer('current')

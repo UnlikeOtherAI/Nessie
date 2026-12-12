@@ -77,6 +77,7 @@ test('searchAndLogThoughts logs hybrid recalls and attaches recall ids', async (
       outputAudienceId: '66666666-6666-6666-6666-666666666666',
       outputAudienceType: 'channel',
       query: 'Why do we require phone verification?',
+      teamId: '99999999-9999-9999-9999-999999999999',
       userId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
     },
     {
@@ -93,12 +94,15 @@ test('searchAndLogThoughts logs hybrid recalls and attaches recall ids', async (
   assert.equal(embeddedText, 'Why do we require phone verification?')
   assert.equal(results.length, 1)
   assert.equal(results[0]?.recallId, '22222222-2222-2222-2222-222222222222')
+  // The selected team is a parameter of the ranking query itself, not a filter after it.
   assert.ok(
     queries.some(
       (query) =>
         query.sql.includes('match_thoughts_hybrid')
+        && query.sql.includes('$9::uuid')
         && query.params?.[4] === 'channel'
-        && query.params?.[5] === '66666666-6666-6666-6666-666666666666',
+        && query.params?.[5] === '66666666-6666-6666-6666-666666666666'
+        && query.params?.[8] === '99999999-9999-9999-9999-999999999999',
     ),
   )
   assert.ok(
@@ -184,6 +188,7 @@ test('searchAndLogThoughtsInScopes queries the multi-scope function and logs sco
       organizationId: '33333333-3333-3333-3333-333333333333',
       query: 'When does the beta ship?',
       runningAgentId: '99999999-9999-9999-9999-999999999999',
+      selectedTeamId: '33333333-3333-4333-8333-333333333335',
       userId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
     },
     {
@@ -228,7 +233,8 @@ test('searchAndLogThoughtsInScopes queries the multi-scope function and logs sco
         && (query.params?.[4] as string[])[1] === '88888888-8888-8888-8888-888888888888'
         && query.params?.[5] === 'channel'
         && query.params?.[6] === '66666666-6666-6666-6666-666666666666'
-        && query.params?.[7] === '99999999-9999-9999-9999-999999999999',
+        && query.params?.[7] === '99999999-9999-9999-9999-999999999999'
+        && query.params?.[10] === '33333333-3333-4333-8333-333333333335',
     ),
   )
 
@@ -289,6 +295,7 @@ test('searchAndLogThoughtsInScopes marks accessed and logs only what retain keep
       organizationId: '33333333-3333-3333-3333-333333333333',
       query: 'webhook',
       runningAgentId: '99999999-9999-9999-9999-999999999999',
+      selectedTeamId: '33333333-3333-4333-8333-333333333335',
       userId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
     },
     { modelClient: { embed: async () => [0.1] }, pool },
@@ -324,6 +331,7 @@ test('searchAndLogThoughtsInScopes returns nothing when no scopes are accessible
       organizationId: '33333333-3333-3333-3333-333333333333',
       query: 'anything',
       runningAgentId: '99999999-9999-9999-9999-999999999999',
+      selectedTeamId: '33333333-3333-4333-8333-333333333335',
       userId: null,
     },
     { modelClient: { embed: async () => [0.1] }, pool },
@@ -390,6 +398,7 @@ test('searchAndLogThoughts skips embeddings for lexical mode', async () => {
       outputAudienceType: 'user',
       query: 'deploy pipeline actions',
       threshold: 0.55,
+      teamId: '99999999-9999-9999-9999-999999999999',
       userId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
     },
     {
@@ -433,6 +442,7 @@ test('searchAndLogThoughts reuses a supplied query embedding', async () => {
       outputAudienceType: 'user',
       query: 'shared global search query',
       queryEmbedding: [0.25, 0.5, 0.75],
+      teamId: '99999999-9999-9999-9999-999999999999',
       userId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
     },
     {
@@ -448,6 +458,48 @@ test('searchAndLogThoughts reuses a supplied query embedding', async () => {
 
   assert.equal(embedCalled, false)
   assert.deepEqual(results, [])
+})
+
+// docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md §5: a slow
+// embedding must never hold a pooled connection or an open transaction.
+const recordingPool = (events: string[]): Pool => ({
+  connect: async () => {
+    events.push('connect')
+    return {
+      query: async (sql: string) => {
+        if (sql === 'BEGIN') events.push('BEGIN')
+        return { rowCount: 0, rows: [] }
+      },
+      release: () => undefined,
+    }
+  },
+}) as unknown as Pool
+
+test('both recall searches ask the model for the vector before taking a connection', async () => {
+  for (const kind of ['person', 'run'] as const) {
+    const events: string[] = []
+    const modelClient = {
+      embed: async () => {
+        events.push('embed')
+        return [0.25, 0.5, 0.75]
+      },
+    }
+    if (kind === 'person') {
+      await searchAndLogThoughts({
+        mode: 'hybrid', organizationId: '33333333-3333-3333-3333-333333333333',
+        outputAudienceId: '77777777-7777-7777-7777-777777777777', outputAudienceType: 'user',
+        query: 'embed first', teamId: '99999999-9999-9999-9999-999999999999',
+        userId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+      }, { modelClient, pool: recordingPool(events) })
+    } else {
+      await searchAndLogThoughtsInScopes({
+        audienceIds: ['66666666-6666-6666-6666-666666666666'], audienceTypes: ['channel'],
+        channelId: '66666666-6666-6666-6666-666666666666', organizationId: '33333333-3333-3333-3333-333333333333',
+        query: 'embed first', runningAgentId: '99999999-9999-9999-9999-999999999999', userId: null,
+      }, { modelClient, pool: recordingPool(events) })
+    }
+    assert.deepEqual(events.slice(0, 3), ['embed', 'connect', 'BEGIN'], kind)
+  }
 })
 
 test('searchAndLogThoughts keeps hybrid lexical search when inference is unavailable', async () => {
@@ -469,6 +521,7 @@ test('searchAndLogThoughts keeps hybrid lexical search when inference is unavail
       outputAudienceType: 'user',
       query: 'lexical fallback',
       queryEmbedding: null,
+      teamId: '99999999-9999-9999-9999-999999999999',
       userId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
     },
     {

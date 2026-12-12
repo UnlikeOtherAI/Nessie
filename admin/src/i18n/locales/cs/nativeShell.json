@@ -1,4 +1,32 @@
 {
+  "adminCacheRecovery": {
+    "title": "Nessie se nepodařilo otevřít",
+    "description": "Uložená verze je dočasně nedostupná. Připojte se k internetu a zkuste to znovu.",
+    "retry": "Zkusit znovu"
+  },
+  "adminUpdate": {
+    "currentVersion": "Aktuální verze",
+    "newVersion": "Nová verze",
+    "earlierVersion": "Starší verze",
+    "apiFailure": "Některý obsah se nepodařilo načíst. Je dostupná novější verze Nessie. Aktualizace znovu načte Nessie. Volba Teď ne ponechá současnou verzi.",
+    "title": "Aktualizovat Nessie?",
+    "description": "Je dostupná nová verze. Aktualizace znovu načte Nessie. Volba Teď ne ponechá současnou verzi.",
+    "update": "Aktualizovat",
+    "menuAction": "Aktualizovat Nessie",
+    "updating": "Aktualizuje se…",
+    "failed": "Aktualizace se nedokončila. Vaše současná verze se nezměnila. Zkuste to znovu, nebo zvolte Teď ne a pokračujte v jejím používání.",
+    "notNow": "Teď ne",
+    "showReleaseNotes": "Zobrazit poznámky k vydání",
+    "hideReleaseNotes": "Skrýt poznámky k vydání",
+    "releaseNotes": "Poznámky k vydání",
+    "notesEnglish": "Poznámky k vydání jsou v angličtině.",
+    "notesLoading": "Načítání poznámek k vydání…",
+    "notesFailed": "Poznámky k vydání se nepodařilo načíst. Zkuste to znovu.",
+    "notesEmpty": "Pro tuto aktualizaci nejsou žádné nové poznámky k vydání.",
+    "notesUnavailable": "Pro tuto verzi nejsou poznámky k vydání dostupné.",
+    "notesRetry": "Zkusit znovu",
+    "notesMore": "Načíst další"
+  },
   "desktopUpdate": {
     "title": "Aktualizovat Nessie?",
     "description": "Je k dispozici verze {{version}} (máte {{currentVersion}}).",

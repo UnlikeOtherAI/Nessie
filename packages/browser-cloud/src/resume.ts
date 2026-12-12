@@ -1,3 +1,4 @@
+import type { CloudBrowserPayer } from './billing.js'
 import { connectCdp, type CdpClient } from './cdp-client.js'
 import { ensureAgentBrowser } from './agent-browser.js'
 import { listAgentBrowserTabs, restoreBrowserTabs } from './agent-browser-tabs.js'
@@ -6,16 +7,31 @@ import {
   releaseCloudBrowserSession,
   type CloudBrowserDeps,
 } from './session-lifecycle.js'
+import { attachOwnedPage, recordTabHandles } from './tab-handles.js'
 
 export type ResumeAgentBrowserInput = {
   organizationId: string
-  agentId: string
-  agentVisibility: 'team' | 'private'
-  agentOwnerUserId: string | null
+  /**
+   * The agent whose browser this is; null for a person's direct use from their
+   * conversation with themselves, whose tabs are the person's own.
+   */
+  agentId: string | null
+  /**
+   * A private session: no login store, nothing saved — the throwaway window
+   * for an untrusted site. `principalUserId` is then unused.
+   */
+  privateSession?: boolean
+  /**
+   * The person whose personal session this resumes, as `chooseBrowserSession`
+   * decided for this conversation and viewer; null resumes the team session.
+   */
+  principalUserId: string | null
   threadId: string
-  teamId: string | null
+  /** The team whose store this is (`browserTeamForChannel`). */
+  teamId: string
   /** The person resuming. Never null: a resume is somebody's ask. */
   userId: string
+  billingPayer?: CloudBrowserPayer
   /**
    * Where to land when the browser has no stored tabs — a brand new one, or
    * one that was reset. Resolved by the caller through the settings cascade,
@@ -31,15 +47,16 @@ export type ResumeAgentBrowserInput = {
  * Bring the agent's browser back the way it was left, for a person.
  *
  * Sign-ins were never lost — the durable browser is a persistent Browserbase
- * context — so what a resume restores is the *tabs*: a fresh session on that
- * context, each stored address opened again, the first in the page the
- * agent's verbs drive. The session has no run, so it lives on the idle TTL
- * (`session-lifecycle.ts`) and bills the connection the agent's browser
- * already lives on — a resume never spends an account the agent would not.
+ * context — so what a resume restores is the agent's own *tabs* in that
+ * session: a fresh live browser on that context, each of the agent's stored
+ * addresses opened again, the first in the page the agent's verbs drive. The
+ * session has no run, so it lives on the idle TTL (`session-lifecycle.ts`)
+ * and bills the connection the store already lives on — a resume never
+ * spends an account the agent would not.
  *
- * The one-live-session-per-browser rule applies: while a person has it
- * resumed, the agent's own `browser_open` is told the browser is open in
- * another run, exactly as when two runs collide.
+ * One live browser rides a store: when one is already running there — an
+ * agent's, or another person's on the team session — this joins it, in tabs
+ * of its own, rather than opening a second browser on the same context.
  */
 /**
  * Best effort, deliberately: see the call site. A browser that came up but did
@@ -48,15 +65,17 @@ export type ResumeAgentBrowserInput = {
  */
 const openHomepage = async (
   deps: CloudBrowserDeps,
-  connectUrl: string,
-  homepage: string,
+  opened: { connectUrl: string; joined: boolean; sessionId: string },
+  homepage: string | undefined,
 ): Promise<void> => {
   const dial = deps.connect ?? connectCdp
   let cdp: CdpClient | null = null
   try {
-    cdp = await dial(connectUrl)
-    await cdp.attachToPage()
-    await cdp.call('Page.navigate', { url: homepage })
+    cdp = await dial(opened.connectUrl)
+    // Whoever opened the browser holds the page it started on; a joiner gets
+    // a tab of its own. Either way the owner has a tab before anyone looks.
+    await attachOwnedPage(deps.prisma, { cdp, sessionId: opened.sessionId, claimUnheld: !opened.joined })
+    if (homepage !== undefined) await cdp.call('Page.navigate', { url: homepage })
   } catch {
     // Left on a blank page, which the reader can see and act on.
   } finally {
@@ -67,21 +86,17 @@ const openHomepage = async (
 export const resumeAgentBrowser = async (
   deps: CloudBrowserDeps,
   input: ResumeAgentBrowserInput,
-): Promise<{ sessionId: string; restoredTabs: number }> => {
-  const browser = await ensureAgentBrowser(deps, {
+): Promise<{ sessionId: string; restoredTabs: number; joined: boolean }> => {
+  const browser = input.privateSession ? null : await ensureAgentBrowser(deps, {
     organizationId: input.organizationId,
     teamId: input.teamId,
-    agentId: input.agentId,
-    agentVisibility: input.agentVisibility,
-    agentOwnerUserId: input.agentOwnerUserId,
-    // A resume is somebody's own ask, so for an agent that keeps a browser per
-    // person it is their jar that comes back — never a colleague's.
-    principalUserId: input.userId,
+    principalUserId: input.principalUserId,
   })
-  const tabs = await listAgentBrowserTabs(deps.prisma, {
+  const tabs = browser ? await listAgentBrowserTabs(deps.prisma, {
     organizationId: input.organizationId,
     agentBrowserId: browser.id,
-  })
+    owner: input.agentId ? { agentId: input.agentId } : { userId: input.userId },
+  }) : []
 
   const opened = await openCloudBrowserSession(deps, {
     organizationId: input.organizationId,
@@ -89,6 +104,7 @@ export const resumeAgentBrowser = async (
     threadId: input.threadId,
     agentId: input.agentId,
     requestedByUserId: input.userId,
+    billingPayer: input.billingPayer,
     teamId: input.teamId,
     encryptionSecret: deps.encryptionSecret ?? '',
     // The worker's gate shape (`origin-gate.ts`), starting from what the
@@ -100,7 +116,7 @@ export const resumeAgentBrowser = async (
       touchedAuthenticated: false,
       currentUrl: tabs[0]?.url ?? input.homepage ?? null,
     },
-    agentBrowser: {
+    ...(browser ? { agentBrowser: {
       id: browser.id,
       connectionId: browser.connectionId,
       browserbaseContextId: browser.browserbaseContextId,
@@ -108,7 +124,7 @@ export const resumeAgentBrowser = async (
       // The same window the agent's own runs get, so a person resuming sees
       // the pages laid out the way the agent left them rather than reflowed.
       viewport: browser.viewport,
-    },
+    } } : {}),
   })
 
   if (tabs.length === 0) {
@@ -117,23 +133,31 @@ export const resumeAgentBrowser = async (
     // between a window somebody can use and one they have to type an address
     // into — and unlike a restore, failing to get there is not worth ending
     // the session over: the browser is up, it is simply still blank.
-    if (input.homepage !== undefined) {
-      await openHomepage(deps, opened.connectUrl, input.homepage)
-    }
-    return { sessionId: opened.sessionId, restoredTabs: 0 }
+    await openHomepage(deps, opened, input.homepage)
+    return { sessionId: opened.sessionId, restoredTabs: 0, joined: opened.joined }
   }
 
-  // The restore holds the socket only long enough to issue the navigations.
-  // Nothing else drives this session, so there is no rival connection to
-  // worry about — and a session that cannot be reached is released rather
-  // than left billing behind a column that shows nothing.
+  // The restore holds the socket only long enough to issue the navigations,
+  // into tabs of this owner's own — the browser may be shared — and a use
+  // that cannot be reached is released rather than left billing behind a
+  // column that shows nothing.
   const dial = deps.connect ?? connectCdp
   let cdp: CdpClient | null = null
   try {
     cdp = await dial(opened.connectUrl)
-    await cdp.attachToPage()
-    const restoredTabs = await restoreBrowserTabs(cdp, tabs)
-    return { sessionId: opened.sessionId, restoredTabs }
+    await attachOwnedPage(deps.prisma, { cdp, sessionId: opened.sessionId, claimUnheld: !opened.joined })
+    // Each tab comes back under the handle its owner knew it by.
+    const placed: Array<{ handle: string; targetId: string }> = []
+    const restoredTabs = await restoreBrowserTabs(cdp, tabs, (index, targetId) => {
+      const handle = tabs[index]?.handle
+      if (handle) placed.push({ handle, targetId })
+    })
+    await recordTabHandles(deps.prisma, {
+      placed,
+      selectedTargetId: placed[0]?.targetId ?? null,
+      sessionId: opened.sessionId,
+    })
+    return { sessionId: opened.sessionId, restoredTabs, joined: opened.joined }
   } catch (error) {
     await releaseCloudBrowserSession(deps, {
       sessionId: opened.sessionId,

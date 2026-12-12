@@ -1,3 +1,4 @@
+import { admitFixtureChatRun } from '../../packages/db/test/admitted-chat-run.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -10,8 +11,8 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { continueRun } from '../src/sections/agents/services/run-continuation.js'
-import { listRestartableRuns } from '../src/sections/agents/services/runs.js'
+import { continueRun } from '../src/services/run-continuation.js'
+import { listRestartableRuns } from '../src/services/runs.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -61,7 +62,7 @@ const seedTeam = async (
     },
   })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
-  const agent = await prisma.agent.create({ data: { name: 'A', organizationId: org.id } })
+  const agent = await prisma.agent.create({ data: { name: 'A', organizationId: org.id, teamId: team.id } })
   return {
     organizationId: org.id,
     projectId: project.id,
@@ -124,6 +125,7 @@ const createStoppedRun = async (
   const run = await prisma.run.create({
     data: { agentId: seed.agentId, threadId: seed.threadId, status, triggerMessageId },
   })
+  if (triggerMessageId) await admitFixtureChatRun(prisma, run.id)
   await prisma.task.create({
     data: {
       agentId: seed.agentId,
@@ -143,7 +145,7 @@ const createStoppedRun = async (
         organizationId: seed.organizationId,
         reason: 'token_limit',
         runId: run.id,
-        sources: [{ url: 'https://example.com/a', title: 'A' }],
+        sources: { version: 1, links: [{ url: 'https://example.com/a', title: 'A' }], investigationReceipts: [] },
         threadId: seed.threadId,
       },
     })
@@ -396,6 +398,7 @@ runDatabaseTest('active runs: recently-ended runs project their unconsumed check
     prisma,
     seed.organizationId,
     seed.userId,
+    seed.teamId,
   )
   const byId = new Map(restartable.map((entry) => [entry.id, entry]))
   const checkpoint = await prisma.runCheckpoint.findUnique({

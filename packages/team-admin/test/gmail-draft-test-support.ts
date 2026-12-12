@@ -39,6 +39,7 @@ export type DraftRow = {
   state: string
   sendAfter: Date | null
   claimedAt: Date | null
+  heldHumanSendFingerprint?: string | null
 }
 
 const baseFingerprint = fingerprintDraft({
@@ -60,9 +61,11 @@ export const row = (overrides: Partial<DraftRow> = {}): DraftRow => ({
   ...overrides,
 })
 
-export const claimedRow = (overrides: Partial<DraftRow> = {}) => row({
-  state: 'sending', sendAfter: new Date('2026-09-02T09:59:59.000Z'), ...overrides,
-})
+export const claimedRow = (overrides: Partial<DraftRow> = {}) => {
+  const seed = row({ state: 'sending', sendAfter: new Date('2026-09-02T09:59:59.000Z'), ...overrides })
+  return { ...seed, heldHumanSendFingerprint: overrides.heldHumanSendFingerprint === undefined
+    ? seed.contentFingerprint : overrides.heldHumanSendFingerprint }
+}
 
 export const makePrisma = (seed: DraftRow) => {
   const state = { row: seed }
@@ -72,7 +75,12 @@ export const makePrisma = (seed: DraftRow) => {
       findUnique: async () => state.row,
       findUniqueOrThrow: async () => state.row,
       updateMany: async (input: {
-        where: { state?: string; claimedAt?: Date; OR?: Array<{ state: string; claimedAt?: { lt: Date } }> }
+        where: {
+          state?: string
+          claimedAt?: Date
+          sendAfter?: { gt?: Date }
+          OR?: Array<{ state: string; claimedAt?: { lt: Date } }>
+        }
         data: Record<string, unknown>
       }) => {
         const matches = input.where.OR
@@ -80,6 +88,8 @@ export const makePrisma = (seed: DraftRow) => {
             && (!condition.claimedAt || (state.row.claimedAt !== null && state.row.claimedAt < condition.claimedAt.lt)))
           : (!input.where.state || input.where.state === state.row.state)
             && (!input.where.claimedAt || state.row.claimedAt?.getTime() === input.where.claimedAt.getTime())
+            && (!input.where.sendAfter?.gt
+              || (state.row.sendAfter !== null && state.row.sendAfter > input.where.sendAfter.gt))
         if (!matches) return { count: 0 }
         state.row = { ...state.row, ...input.data } as DraftRow
         return { count: 1 }

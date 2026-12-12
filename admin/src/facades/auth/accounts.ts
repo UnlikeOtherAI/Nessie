@@ -5,7 +5,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { authKeys } from './keys'
 
 /**
- * Every account this device is signed into (`GET /api/v1/identity/auth/accounts`),
+ * Every account this device is signed into (`GET /api/auth/accounts`),
  * minus any signed out here (providers/useAccountSessions.ts). Read by the
  * account menu, the team switcher and the sign-in screen; a session change
  * clears the query cache, so the list is re-read for whoever is current.

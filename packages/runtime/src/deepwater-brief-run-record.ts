@@ -74,6 +74,7 @@ export type DeepWaterBriefRun = {
   principalUserId: string | null
   /** Null only for legacy launcher rows (the CHECK pins it to `scopeState`). */
   uoaIdentity: DeepWaterRequesterIdentity | null
+  authorityActorContext: Prisma.JsonValue | null
   scopeState: DeepWaterScopeState | null
   input: DeepWaterBriefInput | null
   /** Null on a brief; set on a launcher run from before research briefs. */
@@ -81,6 +82,9 @@ export type DeepWaterBriefRun = {
   sourceScopes: DeepWaterSourceScope[]
   disclosureSources: DeepWaterDisclosureSource[]
   failureCode: string | null
+  /** A scope cancellation still owes an authoritative execution-status read. */
+  cancelledStatusPending?: boolean
+  summaryCaptureFailure: 'report_malformed' | 'report_expired' | null
   reportKind: DeepWaterReportKind | null
   reportTruncated: boolean
   reportFileId: string | null
@@ -151,6 +155,7 @@ export const toDeepWaterBriefRun = (row: ProductIntegrationRun): DeepWaterBriefR
   originRunId: row.originRunId,
   originToolCallId: row.originToolCallId,
   principalUserId: row.principalUserId,
+  authorityActorContext: row.authorityActorContext,
   uoaIdentity: row.uoaIdentity === null ? null : DeepWaterRequesterIdentitySchema.parse(row.uoaIdentity),
   scopeState: row.scopeJson === null ? null : DeepWaterScopeStateSchema.parse(row.scopeJson),
   input: parseBriefInput(row),
@@ -158,6 +163,11 @@ export const toDeepWaterBriefRun = (row: ProductIntegrationRun): DeepWaterBriefR
   sourceScopes: DeepWaterSourceScopesSchema.parse(row.sourceScopes),
   disclosureSources: DeepWaterDisclosureSourcesSchema.parse(row.disclosureSources),
   failureCode: row.failureCode,
+  cancelledStatusPending: row.result !== null && typeof row.result === 'object' && !Array.isArray(row.result)
+    && row.result.cancelledStatusPending === true,
+  summaryCaptureFailure: row.result !== null && typeof row.result === 'object' && !Array.isArray(row.result)
+    && (row.result.summaryCaptureFailure === 'report_malformed' || row.result.summaryCaptureFailure === 'report_expired')
+    ? row.result.summaryCaptureFailure : null,
   reportKind: row.reportKind === null ? null : DeepWaterReportKindSchema.parse(row.reportKind),
   reportTruncated: row.reportTruncated,
   reportFileId: row.reportFileId,

@@ -1,62 +1,95 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
   useTenantHost,
   useTenantTeam,
+  fetchTeamHostUrl,
   type TenantOrganisation,
 } from '../../facades/team/tenant-host'
 import { isNativeShell, nativeShellRecoveryHref, TEAM_LANDING_PATH } from '../../lib/tenant-navigation'
+import { accessTokenTiming } from '../../lib/access-token-timing'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { OrgPortal } from './OrgPortal'
+import { useTheme } from '../../providers/ThemeProvider'
+import { startTeamSwitchReauthorization } from '../../lib/external-auth'
 import { TeamHostSignIn } from './TeamHostSignIn'
-import { TeamSwitchCurtain, useCurtainReveal } from './TeamSwitchCurtain'
-import { TenantBrandFrame } from './tenant-brand'
+import { TenantSignInButton } from './tenant-brand'
+import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
 import { tenantHostRender } from './tenant-host-render'
-import { tenantTeamSwitchNeeded } from './tenant-team-switch'
+import { tenantTeamSwitchNeeded } from '../../lib/tenant-team-switch'
+import { EntryRefusal } from '../../components/primitives/EntryCard'
+import { createApiClient } from '../../lib/api-client'
+import { openingTeamIdentity } from '../../lib/opening-team'
+import { currentTeamPath, teamAddressPath } from '../../lib/team-path'
+import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
+import { teamArchiveReceiptBasename } from '../../lib/team-archive'
+import { EntryHold, useEntryDeparting, useEntryDeparture } from '../../providers/EntryStageProvider'
+
+const LazyOrgPortal = lazy(() => import('./OrgPortal').then(module => ({ default: module.OrgPortal })))
+const OrgPortal = (props: ComponentProps<typeof LazyOrgPortal>) => (
+  <Suspense fallback={<EntryHold wordless hasDeadline />}>
+    <LazyOrgPortal {...props} />
+  </Suspense>
+)
 
 /**
- * What the browser's hostname means, decided once, above the router.
+ * An organisation root is its portal; /<team> selects a membership-checked
+ * team. No app content mounts until the session and address agree. Sole-team
+ * portals and legacy team hosts move to the stable organisation/team path.
  *
- * Three outcomes:
+ * The two answers it waits on are asked together: the session's `/me` (or its
+ * snapshot, on a return visit) and the address's team (or the team this
+ * person last opened here). A return visit with both remembered mounts at
+ * once, and both reads still run behind it.
  *
- * - **An organisation's address** (`<org>.<base>`) renders that tenant's portal
- *   instead of the app. It sits above the router deliberately: the branded page
- *   has to appear for somebody who is not signed in, and every route below
- *   redirects an anonymous visitor to login.
- * - **A team's address** (`<team>.<org>.<base>`) renders the app as usual, and
- *   switches the session onto that team so a cold load lands where the address
- *   says. Resolving a name grants nothing — the switch that follows is where
- *   membership is checked, and it fails closed for a team the person is not in.
- *   With no session it shows the tenant's branded sign-in instead of falling
- *   through to the product's marketing page, which is what a customer's team
- *   address used to serve their own people.
- * - **Anything else** renders the app untouched. That is every deployment with
- *   no tenant base domain configured, which is all of them until one opts in.
- *
- * **The app does not mount until the address and the session agree.** Firing
- * the switch and rendering underneath it was the bug: the routes below started
- * fetching with the previous team's scope, and a switch that then failed —
- * silently, because the failure was swallowed — left the previous team's
- * channels, projects and search on screen under a URL naming a different one.
- * That is indistinguishable from the product ignoring the address, and it is
- * what somebody sees after copying a team link to a colleague.
- *
- * Which of those states draws what is `tenant-host-render.ts`, a pure function
- * over the facts this component gathers. It lives outside this file because
- * the fall-through above was a *missing* branch, and a missing branch is
- * invisible in a chain of early returns and obvious in an enumeration.
+ * While it waits it holds the entry stage (providers/EntryStageProvider.tsx):
+ * the one waiting card, which names the team when this person's own directory
+ * does. A timed-out lookup has its own recovery screen.
  */
 export const TenantHostGate = ({ children }: { children: ReactNode }) => {
-  const { data, isLoading } = useTenantHost()
-  const { me, sessionState, switchUoaTeam, token } = useAuthSession()
+  // Re-evaluate at session retirement, before team admission can replace the
+  // public receipt with the archived team's sign-in gate.
+  useAuthSession()
+  return teamArchiveReceiptBasename(window.location.pathname) !== null ? <>{children}</>
+    : <ActiveTenantHostGate>{children}</ActiveTenantHostGate>
+}
+
+const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
+  const { data, isLoading, isError: hostFailed } = useTenantHost()
+  const { me, readCurrentAccountSlot, readCurrentUserId, sessionState, switchUoaTeam, token }
+    = useAuthSession()
+  const { signInTheme } = useTheme()
   const switched = useRef<string | null>(null)
   const [switchState, setSwitchState] = useState<'idle' | 'switching' | 'failed'>('idle')
+  const [waitExpired, setWaitExpired] = useState(false)
+  const [focusGeneration, setFocusGeneration] = useState(0)
+  const [addressFailed, setAddressFailed] = useState(false)
+  const depart = useEntryDeparture()
+  const departing = useEntryDeparting()
+  const teamPrefix = currentTeamPath()
 
-  // The ids only exist for a signed-in caller on a team host — the public
-  // resolver above never carries them.
+  useEffect(() => {
+    const reclaim = () => {
+      if (document.visibilityState !== 'visible') return
+      switched.current = null
+      setFocusGeneration((generation) => generation + 1)
+    }
+    window.addEventListener('focus', reclaim)
+    document.addEventListener('visibilitychange', reclaim)
+    return () => {
+      window.removeEventListener('focus', reclaim)
+      document.removeEventListener('visibilitychange', reclaim)
+    }
+  }, [])
+
+  // The ids only exist for a signed-in caller — the public resolver above
+  // never carries them. On a team host they are that team's; on an
+  // organisation's they are this person's only team there, or nothing.
+  // Asked as soon as there is a bearer worth sending, beside `/api/auth/me`
+  // rather than after it; an expired one waits for its renewal instead.
   const { data: teamData, isError: teamFailed } = useTenantTeam(
-    Boolean(token) && data?.kind === 'team',
+    Boolean(token && accessTokenTiming(token) !== 'expired' && data?.kind),
+    me?.user.id ?? null,
   )
   const team = teamData?.team ?? null
 
@@ -65,7 +98,7 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   // got here (lib/tenant-navigation.ts).
   const recoveryHref = data?.kind
     ? nativeShellRecoveryHref({
-        canonicalOrigin: data.signInOrigin,
+        canonicalOrigin: data.nativeShellOrigin ?? data.signInOrigin,
         currentUrl: window.location.href,
         hostKind: data.kind,
         inNativeShell: isNativeShell(),
@@ -73,13 +106,22 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
     : null
 
   useEffect(() => {
-    if (recoveryHref) window.location.replace(recoveryHref)
-  }, [recoveryHref])
+    if (recoveryHref) depart(recoveryHref, { replace: true })
+  }, [depart, recoveryHref])
 
   useEffect(() => {
     // `me` is needed to know which team the session is already on. A shell
     // leaving this host keeps the team it has rather than switching onto this one.
-    if (recoveryHref || !token || !team || !me) return
+    // Cross-tab recovery withholds the previous session before adopting its
+    // replacement. Forget the old admission even if focus arrived before the
+    // asynchronous replacement: it must not block entering this tab's team.
+    if (!token || !me) { switched.current = null; return }
+    // A document that is leaving for another team's address has already moved
+    // its session there. Regaining focus on the way out must not pull that
+    // session back onto this address's team.
+    if (departing) return
+    if (recoveryHref || !team) return
+    if (tenantTeamSwitchNeeded(me, team) && (document.visibilityState !== 'visible' || !document.hasFocus())) return
     const key = `${team.externalOrgId}:${team.externalTeamId}`
     // Once per team per page load: a failed switch must leave the person where
     // they are rather than retrying forever against a team they cannot open.
@@ -93,17 +135,34 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
     if (!tenantTeamSwitchNeeded(me, team)) return
 
     setSwitchState('switching')
+    const sourceSlot = readCurrentAccountSlot()
+    const isCurrent = () => readCurrentUserId() === me.user.id && readCurrentAccountSlot() === sourceSlot
     void switchUoaTeam({
       organizationId: team.externalOrgId,
       teamId: team.externalTeamId,
     }).then(
       () => setSwitchState('idle'),
-      // Not a member, a session that needs re-authorising, a rotation
-      // conflict: whichever it was, this address cannot be opened on this
-      // session and saying so beats serving another team's screen under it.
-      () => setSwitchState('failed'),
+      // Interactive authorization belongs on the registered canonical origin.
+      // Other refusals keep this host closed to the previous team's content.
+      async (error) => {
+        if (!isCurrent()) return
+        if (data?.kind && me.auth.providerId && classifyTeamSwitchFailure(error) === 'reauthorize') {
+          try {
+            await startTeamSwitchReauthorization({
+              providerId: me.auth.providerId,
+              sourceUserId: me.user.id,
+              isCurrent,
+              targetTeam: { organizationId: team.externalOrgId, teamId: team.externalTeamId },
+              theme: signInTheme,
+            })
+          } catch { setSwitchState('failed') }
+          return
+        }
+        setSwitchState('failed')
+      },
     )
-  }, [me, recoveryHref, team, switchUoaTeam, token])
+  }, [data, departing, me, readCurrentAccountSlot, readCurrentUserId, recoveryHref,
+    team, switchUoaTeam, token, focusGeneration, signInTheme])
 
   // Not the same question as `switchState`: the effect above runs after this
   // render, so on the first paint the switch is needed and has not started.
@@ -112,11 +171,12 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   const switchNeeded = team !== null && me !== null && tenantTeamSwitchNeeded(me, team)
 
   const render = tenantHostRender({
-    hostKind: data?.kind ?? null,
+    hostKind: data?.kind === 'organisation' && teamPrefix ? 'team' : data?.kind ?? null,
     // Only a hostname that could plausibly be a tenant's waits: otherwise
     // every ordinary load would flash an empty frame waiting for a request it
     // never made.
     hostResolved: Boolean(data) || !isLoading,
+    hostFailed,
     recovering: Boolean(recoveryHref),
     sessionState,
     signedIn: Boolean(token),
@@ -127,50 +187,92 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
     teamKnown: Boolean(team),
   })
 
-  if (render === 'recovering' || render === 'resolving') return null
+  // The organisation root is a doorway. Every team, including the only one,
+  // has a stable path that survives new memberships and new teams.
+  const needsTeamPath = Boolean(data?.kind) && !teamPrefix && render === 'app' && !isNativeShell()
+  useEffect(() => {
+    if (!needsTeamPath || !team || !token) return
+    let abandoned = false
+    void fetchTeamHostUrl(createApiClient(token), team.externalTeamId, { throwOnError: true })
+      .then(async (address) => {
+        if (!address) throw new Error('Team address unavailable')
+        const target = new URL(address)
+        const route = data?.kind === 'team' && window.location.pathname !== '/'
+          ? `${window.location.pathname}${window.location.search}${window.location.hash}` : TEAM_LANDING_PATH
+        const href = await prepareTenantDocumentNavigation(
+          new URL(teamAddressPath(target, route), target.origin).href, token,
+        )
+        if (!abandoned) depart(href, { replace: true })
+      })
+      .catch(() => { if (!abandoned) setAddressFailed(true) })
+    return () => { abandoned = true }
+  }, [data?.kind, depart, needsTeamPath, team, token])
+
+  // The team this address opens, as this person's own directory names it;
+  // nothing when it does not hold that team.
+  const opening = team
+    ? openingTeamIdentity({ me, target: { organizationId: team.externalOrgId, teamId: team.externalTeamId } })
+    : null
+  const waiting = render === 'resolving' || render === 'waiting'
+  useEffect(() => {
+    if (!waiting) { setWaitExpired(false); return }
+    const timer = window.setTimeout(() => setWaitExpired(true), 12_000)
+    return () => window.clearTimeout(timer)
+  }, [waiting])
+
+  if (waiting && waitExpired) return (
+    <HostResolutionUnavailable
+      organisation={data?.kind ? data.organisation : undefined}
+      signInOrigin={data?.signInOrigin ?? null}
+    />
+  )
+  if (render === 'recovering') return null
+  if (render === 'resolving') return <EntryHold wordless hasDeadline />
+  if (render === 'unavailable' && !data?.kind) return <HostResolutionUnavailable />
   if (render === 'portal' && data?.kind === 'organisation') {
     return <OrgPortal organisation={data.organisation} signInOrigin={data.signInOrigin} />
   }
-  if (data?.kind === 'team') {
+  // A team's address, or an organisation's that turned out to be one.
+  if (data?.kind) {
+    if (needsTeamPath) {
+      return addressFailed
+        ? <OrgPortal organisation={data.organisation} signInOrigin={data.signInOrigin} />
+        : <EntryHold identity={opening} />
+    }
     if (render === 'sign-in') {
       return <TeamHostSignIn organisation={data.organisation} signInOrigin={data.signInOrigin} />
     }
     if (render === 'unavailable') {
       return <TeamHostUnavailable organisation={data.organisation} signInOrigin={data.signInOrigin} />
     }
-    // 'waiting' and 'app' share this subtree so the curtain can fade off the
-    // app it was covering rather than cutting to it.
-    return (
-      <TeamHostCurtain organisation={data.organisation} settling={render === 'waiting'}>
-        {children}
-      </TeamHostCurtain>
-    )
+    // The app mounts only once the session is on this address's team; until
+    // then nothing of the team the session came from is drawn.
+    if (render === 'waiting') return <EntryHold identity={opening} hasDeadline />
+    return <>{children}</>
   }
 
-  // Off a team host there is no tenant to brand a wait with, and nothing that
-  // would render the wrong team underneath.
-  if (render === 'waiting') return null
+  // Off a tenant host there is nothing that would render the wrong team underneath.
+  if (render === 'waiting') return <EntryHold hasDeadline />
   return <>{children}</>
 }
 
-/**
- * Mounts the app only once the session is on this host's team, and fades the
- * tenant's curtain off the top of it.
- *
- * Separate from the gate because the reveal is stateful and the gate above it
- * returns early in several different ways; a hook cannot live behind those.
- */
-const TeamHostCurtain = ({ children, organisation, settling }: {
-  children: ReactNode
-  organisation: TenantOrganisation
-  settling: boolean
+/** Keep a known tenant’s sign-in doorway reachable after a bounded wait. */
+const HostResolutionUnavailable = ({ organisation, signInOrigin = null }: {
+  organisation?: TenantOrganisation
+  signInOrigin?: string | null
 }) => {
-  const revealed = useCurtainReveal(!settling)
+  const { t } = useTranslation('shell')
+  const { t: tCommon } = useTranslation('common')
   return (
-    <>
-      {settling ? null : children}
-      {revealed ? null : <TeamSwitchCurtain fading={!settling} organisation={organisation} />}
-    </>
+    <EntryRefusal message={tCommon('forms.accessUnavailable')}
+      identity={organisation ? { name: organisation.name, imageUrl: organisation.iconUrl } : undefined}
+      detail={organisation ? window.location.hostname : undefined}>
+      {organisation ? <TenantSignInButton signInOrigin={signInOrigin} /> : null}
+      <button className={organisation ? 'admin-button admin-button-secondary' : 'admin-button admin-button-primary'}
+        onClick={() => window.location.reload()} type="button">
+        {t('tenantPortal.tryAgain')}
+      </button>
+    </EntryRefusal>
   )
 }
 
@@ -192,25 +294,23 @@ const TeamHostUnavailable = ({
 }) => {
   const { t } = useTranslation('shell')
   return (
-    <TenantBrandFrame organisation={organisation}>
-      <p className="max-w-sm text-center text-sm text-[color:var(--tx3)]">
-        {t('tenantPortal.addressUnavailable')}
-      </p>
+    <EntryRefusal message={t('tenantPortal.addressUnavailable')}
+      identity={{ name: organisation.name, imageUrl: organisation.iconUrl }} detail={window.location.hostname}>
       {/*
         * Always a way out. With no canonical origin configured there is nowhere
-        * else to send anybody, so the action reloads this address — which is the
-        * one thing that can help when the cause was UOA being briefly
+        * else to send anybody, so the one action reloads this address — which
+        * is the one thing that can help when the cause was UOA being briefly
         * unreachable, and the only alternative is a dead end.
         */}
-      <a
-        className={[
-          'rounded-[var(--radius-md)] border border-[color:var(--bd)] px-4 py-2',
-          'text-sm hover:border-[color:var(--accent)]',
-        ].join(' ')}
-        href={signInOrigin ? new URL(TEAM_LANDING_PATH, signInOrigin).href : TEAM_LANDING_PATH}
-      >
-        {signInOrigin ? t('tenantPortal.openNessie') : t('tenantPortal.tryAgain')}
-      </a>
-    </TenantBrandFrame>
+      {signInOrigin ? (
+        <a className="admin-button admin-button-primary" href={new URL('/', signInOrigin).href}>
+          {t('tenantPortal.openNessie')}
+        </a>
+      ) : null}
+      <button className={signInOrigin ? 'admin-button admin-button-secondary' : 'admin-button admin-button-primary'}
+        onClick={() => window.location.reload()} type="button">
+        {t('tenantPortal.tryAgain')}
+      </button>
+    </EntryRefusal>
   )
 }

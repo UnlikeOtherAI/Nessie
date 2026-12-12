@@ -83,12 +83,21 @@ const ensureUser = async (prisma, { displayName, email }) => {
   return prisma.user.create({ data: { displayName, email } })
 }
 
-const ensureMember = async (prisma, userId, role = 'member') =>
-  prisma.organizationMember.upsert({
+// A local install resolves a person's name only inside the selected team
+// (docs/standards/uoa-live-person-display.md), so an organisation member who
+// is not also on the team renders as "Unknown user".
+const ensureMember = async (prisma, userId, role = 'member') => {
+  await prisma.organizationMember.upsert({
     create: { organizationId: TENANT.organizationId, role, userId },
     update: { role },
     where: { organizationId_userId: { organizationId: TENANT.organizationId, userId } },
   })
+  await prisma.teamMember.upsert({
+    create: { role, teamId: TENANT.teamId, userId },
+    update: { role },
+    where: { teamId_userId: { teamId: TENANT.teamId, userId } },
+  })
+}
 
 const ensureChannel = async (prisma, { id, label, slug, topic }) =>
   prisma.channel.upsert({
@@ -163,6 +172,7 @@ const seedMailbox = async (prisma, ownerUserId) => {
       // The default: nothing leaves the building without a person saying so.
       sendPolicy: 'approval',
       status: 'active',
+      teamId: TENANT.teamId,
     },
     update: { address: `mia@${DOMAIN}`, displayName: 'Mia Nováková' },
     where: { id: IDS.mailbox },

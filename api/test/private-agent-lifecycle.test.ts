@@ -5,8 +5,8 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { createAgentRecord } from '@nessie/team-admin'
 
-import { countPausedPrivateAgents } from '../src/sections/agents/services/private-agent-lifecycle.js'
-import { setOrganizationMemberDeactivated } from '../src/sections/identity/services/users.js'
+import { countPausedPrivateAgents } from '../src/services/private-agent-lifecycle.js'
+import { setOrganizationMemberDeactivated } from '../src/services/local-organization-membership.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -91,6 +91,16 @@ dbTest('owner deactivation pauses only private-agent triggers exactly once', asy
       }),
     ])
 
+    const task = await prisma.task.create({ data: { organizationId, projectId: project.id,
+      title: 'Private work', purpose: 'Lifecycle fixture', assigneeAgentId: privateAgent.id } })
+    const work = await prisma.agentTicketWork.create({ data: { organizationId, projectId: project.id,
+      agentId: privateAgent.id, triggerId: privateTrigger.id, taskId: task.id,
+      threadId: privateThread.id, status: 'active' } })
+    const run = await prisma.run.create({ data: { agentId: privateAgent.id, threadId: privateThread.id,
+      ticketWorkId: work.id, triggerId: privateTrigger.id, status: 'waiting_approval' } })
+    const reminder = await prisma.agentReminder.create({ data: { agentId: privateAgent.id,
+      threadId: privateThread.id, workId: work.id, dueAt: new Date(Date.now() + 60_000), note: 'Check privately' } })
+
     const input = {
       actorUserId,
       deactivated: true,
@@ -116,6 +126,11 @@ dbTest('owner deactivation pauses only private-agent triggers exactly once', asy
     assert.equal(pausedPrivate.healthReason, 'private_agent_owner_deactivated')
     assert.equal(pausedPrivate.healthRevision, 1)
     assert.equal(pausedPrivate.nextRunAt, null)
+    const endedWork = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
+    assert.equal(endedWork.status, 'cancelled')
+    assert.ok(endedWork.endedAt)
+    assert.ok((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).cancelRequestedAt)
+    assert.equal((await prisma.agentReminder.findUniqueOrThrow({ where: { id: reminder.id } })).status, 'cancelled')
     assert.equal(untouchedTeam.enabled, true)
     assert.equal(untouchedTeam.status, 'active')
     assert.equal(untouchedTeam.healthRevision, 0)
@@ -130,7 +145,8 @@ dbTest('owner deactivation pauses only private-agent triggers exactly once', asy
     assert.equal(await prisma.userAlert.count({ where: { organizationId } }), 0)
 
     await setOrganizationMemberDeactivated(prisma, { ...input, deactivated: false })
-    assert.equal(await countPausedPrivateAgents(prisma, organizationId), 0)
+    assert.equal(await countPausedPrivateAgents(prisma, organizationId), 1,
+      'reactivation leaves the private trigger paused until its owner explicitly enables it')
     const afterReactivation = await prisma.agentTrigger.findUniqueOrThrow({
       where: { id: privateTrigger.id },
     })

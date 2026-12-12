@@ -1,4 +1,10 @@
 {
+  "catalog": {
+    "reviewDates": "Geprüft am {{tested}} · Freigabe gültig bis {{expires}}",
+    "reviewEvidence": "Prüfung lesen",
+    "unavailableForNewConnections": "Diese App ist für neue Verbindungen nicht verfügbar. Bestehende Konten können weiterhin verwaltet werden.",
+    "capabilitiesUnavailable": "Die Funktionen dieser App sind nicht verfügbar."
+  },
   "category": {
     "communication": "Kommunikation",
     "development": "Entwicklung",
@@ -60,6 +66,7 @@
     "needsReconnect": "Erneut verbinden",
     "connectionError": "Verbindungsfehler",
     "turnedOff": "Deaktiviert",
+    "memberReference": "Teammitglied {{id}}",
     "unavailable": "Nicht verfügbar",
     "unavailableNow": "Momentan nicht verfügbar",
     "connectingHelp": "Die Einrichtung ist noch nicht abgeschlossen. Öffne die App, um zu sehen, was noch fehlt.",
@@ -86,8 +93,6 @@
     "featured": "Empfohlen",
     "builtIn": "Integriert",
     "remote": "Remote",
-    "internal": "Intern",
-    "builtInHelp": "Läuft innerhalb von Nessie.",
     "remoteHelp": "Verbindet einen externen Dienst.",
     "capability_one": "{{count}} Funktion",
     "capability_other": "{{count}} Funktionen",
@@ -99,7 +104,9 @@
     "account_few": "{{count}} Konten",
     "statusNeedsSignIn": "muss sich erneut anmelden",
     "statusCouldNotReach": "nicht erreicht werden konnte",
-    "capability": "{{count}} Funktionen"
+    "capability": "{{count}} Funktionen",
+    "notAvailableYet": "Noch nicht verfügbar",
+    "operatorNotEnabled": "Der Betreiber dieser Nessie-Installation muss diesen Google-Dienst erst freischalten, bevor er verbunden werden kann."
   },
   "detail": {
     "back": "Zurück zu Apps",
@@ -164,6 +171,8 @@
     "authentication": "Authentifizierung",
     "audience": "Wer kann sie nutzen?",
     "chooseAudience": "Wähle aus, für wen diese Verbindung ist",
+    "team": "Alle in diesem Team",
+    "teamScope": "Alle im ausgewählten Team können diese Verbindung über Agenten mit Zugriff nutzen.",
     "justYou": "Nur du",
     "channel": "Ein Kanal",
     "project": "Ein Projekt",
@@ -187,6 +196,7 @@
     "keyNeeded": "API-Schlüssel erforderlich",
     "checked": "Vor dem Verbinden geprüft",
     "providerPublished": "Veröffentlicht von {{vendor}}",
+    "providerReviewed": "Veröffentlicht von {{vendor}} · von Nessie geprüft",
     "providerCommunity": "Veröffentlicht von {{vendor}} · Community-Eintrag, nicht von Nessie geprüft",
     "askSignIn": "Nessie fragt {{publisher}}, welche Anmeldung nötig ist.",
     "oauthSignIn": "Beim Verbinden wird ein Anmeldefenster von {{name}} geöffnet.",
@@ -252,16 +262,17 @@
     "save": "Schlüssel speichern"
   },
   "trust": {
-    "nessie": "Nessie",
-    "nessieHelp": "Von Nessie erstellt und geprüft.",
-    "verified": "Verifiziert",
-    "verifiedHelp": "Von Nessie geprüft und mit dem Anbieter bestätigt.",
-    "community": "Community",
-    "communityHelp": "Von einem Community-Mitglied veröffentlicht und nicht von Nessie geprüft.",
-    "unknown": "Unbekannt",
-    "unknownHelp": "Per Adresse hinzugefügt; der Anbieter ist nicht bekannt.",
     "blocked": "Blockiert",
-    "blockedHelp": "Für diese Organisation deaktiviert."
+    "blockedHelp": "Für diese Organisation deaktiviert.",
+    "reviewed": "Von Nessie geprüft",
+    "reviewedHelp": "Nessie hat diese Version der App geprüft.",
+    "reviewedListingHelp": "Nessie hat geprüft, dass der Anbieter diesen Connector selbst veröffentlicht und wie Sie sich anmelden. Mit einem echten Konto hat Nessie ihn nicht ausprobiert.",
+    "made": "Von Nessie entwickelt",
+    "madeHelp": "Nessie hat diese App entwickelt.",
+    "builtIn": "In Nessie integriert",
+    "builtInHelp": "Nessie verbindet diesen Dienst mit einem eigenen Connector, es ist also keine Drittanbieter-App beteiligt.",
+    "notReviewed": "Nicht geprüft",
+    "notReviewedHelp": "Nessie hat diese App nicht geprüft. Verbinden Sie sie nur, wenn Sie dem Hersteller vertrauen."
   },
   "agentAccess": {
     "assistant": "Assistent",
@@ -305,13 +316,16 @@
     "authExpired": "Die Anmeldesitzung ist vor dem Abschluss abgelaufen. Versuch es noch einmal — es dauert nur einen Moment.",
     "authFailed": "{{provider}} hat die Anmeldung nicht akzeptiert. Prüfe, ob du den Zugriff genehmigt hast, und versuch es erneut.",
     "serverUnreachable": "Der für {{app}} angegebene Server war nicht erreichbar. Versuch es erneut — wenn das so bleibt, ist der Eintrag möglicherweise veraltet.",
+    "serverAccessDenied": "Die App hat den Zugriff verweigert. Prüfe die Berechtigungen dieses Kontos und versuche es erneut.",
     "serverInvalid": "Diese Adresse sieht nicht wie ein App-Server aus. Prüfe den Link und versuch es erneut.",
     "initializationFailed": "{{app}} hat nicht korrekt geantwortet. Das Problem liegt meist auf der Seite der App — versuch es später erneut.",
     "capabilityDiscoveryFailed": "{{app}} ist verbunden, aber die Funktionen konnten nicht geladen werden. Aktualisiere sie über das Menü „Verwalten“.",
     "oauthDiscoveryFailed": "Die automatische Anmeldung bei {{app}} konnte nicht ermittelt werden. Wenn du diesen Server betreibst, prüfe die Anmeldekonfiguration; andernfalls versuch es später erneut.",
     "clientRegistrationFailed": "Nessie konnte nicht bei {{app}} registriert werden. Versuch es erneut — falls es weiterhin auftritt, frag den Anbieter, ob die Anmeldung durch Drittanbieter erlaubt ist.",
     "clientApprovalRequired": "{{app}} akzeptiert nur vorab genehmigte Anmelde-Clients. Bitte den Anbieter, Nessie zu genehmigen, und verbinde die App dann erneut.",
-    "connectionFailed": "Beim Verbinden mit {{app}} ist ein Fehler aufgetreten. Es wurde nichts gespeichert. Versuch es erneut."
+    "connectionFailed": "Beim Verbinden mit {{app}} ist ein Fehler aufgetreten. Es wurde nichts gespeichert. Versuch es erneut.",
+    "connectionFieldsInvalid": "Nessie kann diese {{app}}-Adresse nicht verwenden. Schließen Sie das Fenster, prüfen Sie die Adresse und verbinden Sie erneut.",
+    "connectionAddressDifferent": "{{app}} ist hier bereits mit einer anderen Adresse verbunden. Um diese zu verwenden, entfernen Sie die Verbindung unter Apps und verbinden Sie erneut."
   },
   "locked": {
     "title": "Gesperrte Apps",
@@ -327,12 +341,21 @@
     "connectedEmpty": "Keine der hier verbundenen Apps ist gesperrt."
   },
   "page": {
-    "integrations": "Integrationen",
-    "allApps": "Alle Apps",
+    "integrations": "Von Nessie verifiziert",
+    "allApps": "Öffentlicher Store",
     "eyebrow": "Agenten"
   },
   "manage": {
-    "ownerOnly": "Nur ein Organisationsinhaber prüft neue Funktionen.",
+    "transportTitle": "Serververbindung",
+    "transportExplanation": "Nur die Verbindungsmethode ändert sich. Die gespeicherte Adresse und die Zugangsdaten bleiben bei dieser App.",
+    "transportAddress": "Serveradresse",
+    "transportLabel": "Verbindungsmethode",
+    "transportHttp": "Streamable HTTP",
+    "transportSse": "Älteres SSE",
+    "transportLoading": "Verbindung wird geladen…",
+    "transportLoadFailed": "Verbindung konnte nicht geladen werden.",
+    "transportSaveFailed": "Verbindungsmethode konnte nicht gespeichert werden.",
+    "ownerOnly": "Nur ein Organisationsinhaber oder Administrator prüft neue Funktionen.",
     "checking": "Neue Funktionen werden geprüft…",
     "checkFailed": "Neue Funktionen konnten nicht geprüft werden.",
     "nothingWaiting": "Es wartet nichts auf Prüfung.",
@@ -354,12 +377,23 @@
     "reviewCapabilities": "Neue Funktionen prüfen"
   },
   "integrations": {
+    "verified": "Von Nessie verifiziert",
+    "verifiedLead": "Von Nessie entwickelte Apps und die eigenen Connectoren der Anbieter, die Nessie geprüft hat. Alles andere, was veröffentlicht wurde, finden Sie im Öffentlichen Store.",
+    "moreApps": "Alle Apps, die Nessie unterstützt",
+    "moreAppsCount_one": "{{count}} App",
+    "moreAppsCount_other": "{{count}} Apps",
+    "moreAppsSearch": "Apps durchsuchen, die Nessie unterstützt",
+    "moreAppsSearchPlaceholder": "Diese Apps durchsuchen…",
+    "moreAppsEmpty": "Keine von Nessie unterstützte App passt zu „{{query}}“.",
+    "moreAppsError": "Diese Apps konnten nicht geladen werden. Versuche es gleich erneut.",
     "groups": {
       "mail": "E-Mail und Kalender",
       "chat": "Chat",
       "tickets": "Tickets und Code",
       "browsers": "Browser",
-      "ai": "KI"
+      "ai": "KI",
+      "business": "Geschäft",
+      "analytics": "Analysen"
     },
     "items": {
       "google-workspace": {
@@ -372,7 +406,8 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Nachrichten und Kanäle aus deinem Slack-Arbeitsbereich."
+        "description": "Agenten durchsuchen und lesen deine importierten Slack-Nachrichten und posten nach deiner Zustimmung in deinem Namen.",
+        "descriptionPostingOff": "Agenten durchsuchen und lesen deine importierten Slack-Nachrichten. Posten ist noch nicht verfügbar."
       },
       "jira": {
         "name": "Jira",
@@ -401,6 +436,18 @@
       "local-ai": {
         "name": "KI auf deinem Computer",
         "description": "KI-Modelle, die auf deinem Computer laufen und ihn nie verlassen."
+      },
+      "memory": {
+        "name": "Gedächtnis",
+        "description": "Was Agenten lernen, zum Lesen und Korrigieren in den Dokumenten jedes Agenten."
+      },
+      "odoo": {
+        "name": "Odoo",
+        "description": "Odoo-Datensätze finden und bearbeiten und Aufträge bestätigen, im Rahmen Ihrer Odoo-Berechtigungen."
+      },
+      "google-analytics": {
+        "name": "Google Analytics",
+        "description": "GA4-Berichte ausführen und Properties, Datenstreams und Schlüsselereignisse verwalten."
       }
     },
     "footerLead": "Suchst du etwas anderes?",
@@ -438,6 +485,7 @@
       "instance": "Nur die Instanzadministration kann sie für alle Organisationen entsperren.",
       "organization": "Nur ein Organisationsinhaber oder -admin kann sie für deine Organisation entsperren."
     },
+    "memberReference": "Teammitglied {{id}}",
     "unavailable": {
       "integration": "Das Produkt verwaltet die App; sie kann hier nicht gesperrt werden.",
       "organization": "Nur ein Organisationsinhaber oder -admin kann sie sperren."
@@ -468,5 +516,259 @@
       "empty": "Für deine Organisation ist keine App gesperrt. Apps können auf ihrer Seite unter Apps gesperrt werden."
     },
     "you": "du"
+  },
+  "curation": {
+    "edit": "Bearbeiten",
+    "title": "{{name}} bearbeiten",
+    "name": "Name",
+    "shortDescription": "Kurzbeschreibung",
+    "description": "Beschreibung",
+    "classificationLabel": "Einstufung",
+    "moreDetails": "Weitere Details",
+    "category": "Kategorie",
+    "tags": "Tags",
+    "aliases": "Suchnamen",
+    "commaSeparated": "Namen durch Kommas trennen.",
+    "vendor": "Herausgeber",
+    "websiteUrl": "Website",
+    "documentationUrl": "Dokumentation",
+    "repositoryUrl": "Quellrepository",
+    "agentSummary": "Zusammenfassung für Agenten",
+    "save": "Änderungen speichern",
+    "saveAndCheck": "Speichern und prüfen",
+    "saving": "Wird gespeichert…",
+    "apply": "Änderungen anwenden",
+    "applying": "Wird angewendet…",
+    "denied": "Du darfst diese App nicht bearbeiten.",
+    "loadError": "Die App konnte nicht zum Bearbeiten geladen werden.",
+    "conflict": "Seit dem Öffnen hat jemand Änderungen vorgenommen.",
+    "reload": "Neueste Version laden",
+    "unsavedCopy": "Kopie deiner ungespeicherten Änderungen",
+    "checkHelpTitle": "Was diese Prüfung abdeckt",
+    "checkHelp": "Geprüft werden der erfasste Katalogtext und die App-Anweisungen. Vollständige Angaben zu Tools, Ressourcen und Prompts müssen vorliegen. Inhalte angemeldeter Konten und nicht verfügbare Prompt-Vorlagen können hier nicht geprüft werden. Entfernte Apps können sich nach einer Prüfung ändern. Tool-Berechtigungen und Genehmigungen gelten weiterhin.",
+    "classification": {
+      "nessie_made": "Von Nessie erstellt",
+      "nessie_approved": "Von Nessie empfohlen",
+      "checked": "Auf Prompt-Injection geprüft",
+      "public_unverified": "Öffentlich, ungeprüft"
+    },
+    "help": {
+      "nessie_made": "Nessie hat diesen Kataloginhalt erstellt oder angepasst. Der Prüfstatus steht unten.",
+      "nessie_approved": "Nessie empfiehlt diese Katalogversion. Der Prüfstatus steht unten.",
+      "checked": "Fordere eine Prüfung dieser Version an. Das Prüfzeichen erscheint nach erfolgreicher vollständiger Prüfung.",
+      "public_unverified": "Community-Inhalte ohne aktuelle erfolgreiche Inhaltsprüfung."
+    },
+    "check": {
+      "notChecked": "Prüfung: Nicht geprüft",
+      "checking": "Prüfung: Läuft…",
+      "checked": "Prüfung: Geprüft",
+      "changed": "Prüfung: Änderungen müssen geprüft werden",
+      "needsChanges": "Prüfung: Änderungen erforderlich",
+      "tooLarge": "Prüfung: Für eine vollständige Prüfung zu groß",
+      "uncertain": "Prüfung: Inhalt konnte nicht bestätigt werden",
+      "memberReference": "Teammitglied {{id}}",
+      "unavailable": "Prüfung: Nicht verfügbar"
+    },
+    "incompleteHelp": "Dieser Editor benötigt vollständige öffentliche Werkzeug- und Ressourcenmetadaten ohne Kontozugriff oder ungelöste Prompt-Vorlagen. Bitten Sie den Anbieter um einen unterstützten öffentlichen Endpunkt in den Transporteinstellungen und prüfen Sie erneut. Gespeicherte Änderungen bleiben verfügbar; bei unverändertem Text kann die Einstufung geändert werden.",
+    "unavailableHelp": "Die Prüfung konnte nicht ausgeführt werden. Stellen Sie den öffentlichen Metadatenendpunkt oder den Prüfdienst wieder her und speichern und prüfen Sie erneut. Gespeicherte Änderungen bleiben verfügbar."
+  },
+  "odoo": {
+    "setup": "Verwenden Sie Odoo 19 oder neuer mit Zugriff auf die externe API. Odoo Online erfordert den Custom-Tarif. Geben Sie Ihre Odoo-Webadresse und einen API-Schlüssel aus Ihrem Odoo-Konto ein. Ergänzen Sie den Datenbanknamen nur, wenn Ihr Server ihn benötigt. Odoo-API-Schlüssel laufen ab. Verbinden Sie sich mit einem neuen Schlüssel, wenn Odoo den alten ablehnt. Teilen Sie den Schlüssel nicht in Unterhaltungen."
+  },
+  "googleAnalytics": {
+    "setup": "Lesen Sie GA4-Berichte und verwalten Sie Properties, Datenstreams, Schlüsselereignisse und benutzerdefinierte Definitionen. Melden Sie sich bei Google an und prüfen Sie die Berechtigungen. Verbinden Sie ein Konto mit reinem Lesezugriff erneut, um Änderungen zu erlauben."
+  },
+  "fields": {
+    "optional": "{{label}} (optional)",
+    "required": "Geben Sie das ein, um die Verbindung herzustellen.",
+    "unreachable": "Nessie kann diese Adresse nicht erreichen. Prüfen Sie sie und versuchen Sie es erneut.",
+    "unknown": "Nessie kennt diese Angabe nicht.",
+    "subdomain": {
+      "label": "{{app}}-Subdomain",
+      "help": "Der Name am Anfang Ihrer {{app}}-Adresse, vor dem ersten Punkt.",
+      "invalid": "Geben Sie nur die Subdomain ein: Buchstaben, Ziffern und Bindestriche, ohne Punkte und ohne https://."
+    },
+    "host": {
+      "label": "{{app}}-Servername",
+      "help": "Der Servername ohne https:// und ohne Pfad, zum Beispiel {{example}}.",
+      "invalid": "Geben Sie einen Servernamen wie {{example}} ein, ohne https:// und ohne Pfad."
+    },
+    "store_domain": {
+      "label": "Shop-Domain",
+      "help": "Die Domain Ihres Shops, zum Beispiel {{example}}.",
+      "invalid": "Geben Sie eine Domain wie {{example}} ein, ohne https:// und ohne Pfad."
+    },
+    "server_url": {
+      "label": "{{app}}-Webadresse",
+      "help": "Beginnt mit https://, ohne etwas nach der Adresse.",
+      "invalid": "Geben Sie eine HTTPS-Webadresse ohne Pfad, Passwort oder Abfrage ein."
+    },
+    "account_email": {
+      "label": "Konto-E-Mail",
+      "help": "Die E-Mail-Adresse, mit der Sie sich bei {{app}} anmelden.",
+      "invalid": "Geben Sie eine E-Mail-Adresse ein."
+    },
+    "database": {
+      "label": "Datenbankname",
+      "help": "Nur angeben, wenn Ihr Server einen verlangt.",
+      "invalid": "Geben Sie einen Datenbanknamen mit höchstens 200 Zeichen in einer Zeile ein."
+    },
+    "username": {
+      "label": "{{app}}-Benutzername",
+      "help": "Der Benutzername, mit dem Sie sich bei {{app}} anmelden.",
+      "invalid": "Geben Sie den Benutzernamen in einer Zeile und ohne Doppelpunkt ein."
+    },
+    "company_id": {
+      "label": "{{app}}-Firmen-ID",
+      "help": "Die Nummer, die {{app}} als Ihre Firmen-ID anzeigt, etwa {{example}}.",
+      "invalid": "Geben Sie nur die Firmen-ID ein, etwa {{example}}."
+    },
+    "different": "{{app}} ist hier bereits mit einer anderen Adresse verbunden. Geben Sie diese Adresse ein oder entfernen Sie zuerst die andere Verbindung unter Apps.",
+    "mcp_url": {
+      "label": "{{app}}-MCP-Serveradresse",
+      "help": "Kopieren Sie die vollständige Adresse, die {{app}} für seinen MCP-Server anzeigt. Sie beginnt mit https://.",
+      "invalid": "Geben Sie die vollständige https://-Adresse ein, die {{app}} anzeigt, ohne Passwort, ? oder #."
+    },
+    "server_name": {
+      "label": "{{app}}-MCP-Servername",
+      "help": "Der Name des MCP-Servers, den Sie in {{app}} eingerichtet haben, etwa {{example}}.",
+      "invalid": "Geben Sie nur den Servernamen ein, etwa {{example}}, ohne Leerzeichen oder Schrägstriche."
+    },
+    "database_name": {
+      "label": "{{app}}-Datenbank",
+      "help": "Die Datenbank, die den MCP-Server enthält, etwa {{example}}.",
+      "invalid": "Geben Sie nur den Datenbanknamen ein, etwa {{example}}, ohne Leerzeichen oder Schrägstriche."
+    },
+    "schema_name": {
+      "label": "{{app}}-Schema",
+      "help": "Das Schema, das den MCP-Server enthält, etwa {{example}}.",
+      "invalid": "Geben Sie nur den Schemanamen ein, etwa {{example}}, ohne Leerzeichen oder Schrägstriche."
+    },
+    "account_id": {
+      "label": "{{app}}-Konto-ID",
+      "help": "Die ID, die {{app}} für Ihr Konto anzeigt, etwa {{example}}.",
+      "invalid": "Geben Sie nur die Konto-ID ein, etwa {{example}}."
+    },
+    "phone_number_id": {
+      "label": "{{app}}-Telefonnummer-ID",
+      "help": "Die ID, die {{app}} für die Telefonnummer anzeigt, nicht die Nummer selbst, etwa {{example}}.",
+      "invalid": "Geben Sie nur die Telefonnummer-ID ein, etwa {{example}}."
+    },
+    "manager_account_id": {
+      "label": "{{app}}-Verwaltungskonto-ID",
+      "help": "Nur wenn Sie über ein Verwaltungskonto auf das Konto zugreifen: die ID des Verwaltungskontos, etwa {{example}}.",
+      "invalid": "Geben Sie die ID des Verwaltungskontos ein, etwa {{example}}."
+    }
+  },
+  "ownClient": {
+    "detail": "Erstelle eine Web-App im Entwicklerportal von {{app}} mit der Weiterleitungs-URI unten und füge hier ihre Client-ID und ihr Geheimnis ein.",
+    "serviceAccountDetail": "Lege in {{app}} ein Dienstkonto für Nessie an und füge hier seine Client-ID und sein Geheimnis ein. Nessie meldet sich damit selbst an; es öffnet sich kein Anmeldefenster.",
+    "redirectUri": "Weiterleitungs-URI",
+    "clientId": "Client-ID",
+    "clientSecret": "Client-Geheimnis",
+    "secretNote": "Nessie speichert das Geheimnis verschlüsselt und zeigt es nie wieder an.",
+    "secretNoteAgent": "{{name}} sieht das Geheimnis nie, und es wird in diesem Chat nicht gespeichert.",
+    "save": "Speichern und verbinden",
+    "saving": "Wird gespeichert…"
+  },
+  "shopifyAdmin": {
+    "credentials": "Geben Sie die Client-ID und das Client-Secret aus den Einstellungen Ihrer App im Shopify Dev Dashboard ein.",
+    "setup": "Veröffentlichen Sie die App Ihrer Organisation im Shopify Dev Dashboard mit den benötigten Berechtigungen und installieren Sie sie in Ihrem Shop."
+  },
+  "stripeApi": {
+    "setup": "Wählen Sie in Stripe Create secret key und dann Sharing with a third-party service. Live-Schlüssel haben nur Lesezugriff. Verwenden Sie für Schreibzugriffe einen Sandbox-Schlüssel."
+  },
+  "mandatory": {
+    "intro": "Ihr Team bittet alle, diese Apps zu verbinden. Jede nutzt Ihr eigenes Konto.",
+    "personal": "Jedes Mitglied verbindet ein eigenes Konto mit der erforderlichen App.",
+    "team": "Für das gesamte Team verpflichtend",
+    "organization": "Für die gesamte Organisation verpflichtend",
+    "project": "Für ein Projekt verpflichtend",
+    "order": "Priorität",
+    "title": "Erforderliche Aktionen",
+    "sort": "Sortieren nach",
+    "name": "Name",
+    "saveError": "Die Anforderung konnte nicht gespeichert werden. Versuche es erneut.",
+    "loadError": "Die App konnte nicht geöffnet werden. Wähle erneut „Verbinden“."
+  },
+  "nativeTools": {
+    "account": "Kontobezeichnung (optional)",
+    "tools": "Agentenwerkzeuge",
+    "basic": "Basiswerkzeuge",
+    "full": "Alle Werkzeuge",
+    "failed": "Die Auswahl konnte nicht gespeichert werden."
+  },
+  "audience": {
+    "custom": "Benutzerdefiniert",
+    "address": "Adresszeile",
+    "search": "Person oder Projekt suchen",
+    "allProjects": "Alle Projekte in diesem Team",
+    "projectName": "Projekt · {{name}}",
+    "memberReference": "Teammitglied {{id}}",
+    "unavailable": "Empfänger nicht verfügbar",
+    "loadError": "Personen oder Projekte des Teams konnten nicht geladen werden.",
+    "help": "Die Person, die das Konto verbunden hat, und die ausgewählten Empfänger können es nutzen. Die Projektmitgliedschaft wird bei jeder Nutzung geprüft.",
+    "edit": "Zugriff bearbeiten",
+    "save": "Zugriff speichern",
+    "failed": "Der Zugriff konnte nicht gespeichert werden."
+  },
+  "books": {
+    "requests": "Anfragen zur Buchführungsverantwortung",
+    "reviewRequest": "Anfrage prüfen",
+    "requestDeclare": "Verantwortung für diese Bücher erklären",
+    "requestRetire": "Verantwortung für diese Bücher beenden",
+    "requestStatus": {
+      "completed": "Abgeschlossen",
+      "declined": "Abgelehnt",
+      "cancelled": "Storniert",
+      "expired": "Abgelaufen"
+    },
+    "title": "Eigentum an der Buchhaltung",
+    "explanation": "Reservieren Sie diese Xero-Buchhaltung für die Verkaufsdaten des ausgewählten Teams.",
+    "connectFirst": "Verbinden Sie ein Xero-Konto und kehren Sie dann hierher zurück, um dessen Buchhaltung zu prüfen.",
+    "connection": "Verbindung",
+    "teamLoading": "Ausgewähltes Team wird geprüft…",
+    "checking": "Buchhaltung und Zugriff werden geprüft…",
+    "checkAgain": "Erneut prüfen",
+    "accessRules": "Zugriffsregeln",
+    "configured": "Eigentumserklärung gespeichert.",
+    "retired": "Diese Erklärung ist nicht mehr aktiv. Prüfen Sie die aktuelle Buchhaltung, bevor Sie die Zugehörigkeit erneut bestätigen.",
+    "notConfigured": "Keine Eigentumserklärung gespeichert.",
+    "noFinancialReads": "Diese Erklärung verknüpft nur die Xero-Buchhaltung. Sie ermöglicht weder das Lesen noch das Ändern von Verkaufsdatensätzen in Xero.",
+    "retire": "Erklärung außer Kraft setzen",
+    "retireTitle": "Buchhaltungseigentum außer Kraft setzen?",
+    "retireBody": "Erklärung für {{books}} und {{team}} außer Kraft setzen? Der Verlauf bleibt erhalten. Eine erneute Nutzung erfordert eine neue Erklärung.",
+    "review": "Eigentum prüfen",
+    "declaration": "Ich bestätige, dass alle relevanten Verkaufsdatensätze in dieser Xero-Buchhaltung zu diesem Nessie-Team gehören.",
+    "save": "Erklärung speichern",
+    "cancel": "Abbrechen",
+    "confirmTitle": "Teamzugehörigkeit dieser Xero-Buchhaltung bestätigen",
+    "errors": {
+      "viewDenied": "Sie benötigen für dieses Team das Recht Anzeigen für Finanzbuchhaltung. Ein Administrator kann es unter Zugriffsregeln vergeben.",
+      "adminDenied": "Die Einrichtung erfordert Verwalten und Anzeigen für die Finanzbuchhaltung dieses Teams sowie einen separaten aktuellen App-Zugriff.",
+      "authorityDenied": "Ihr aktueller Teamzugriff konnte nicht bestätigt werden. Melden Sie sich erneut an oder fragen Sie einen Administrator.",
+      "authorityUnavailable": "Die aktuelle Team-Berechtigungsprüfung ist vorübergehend nicht verfügbar. Versuchen Sie es erneut.",
+      "pilotDenied": "Die Buchhaltungseinrichtung ist für dieses Konto nicht aktiviert.",
+      "connectionMissing": "Diese Verbindung ist für Sie nicht verfügbar. Wählen Sie eine zugängliche Xero-Verbindung oder öffnen Sie die Xero-Konten.",
+      "connectionInactive": "Diese Verbindung ist inaktiv. Verbinden Sie sie unter Konten erneut.",
+      "providerUnsupported": "Diese Verbindung unterstützt keine Xero-Buchhaltungseinrichtung.",
+      "booksMissing": "Keine gültige Xero-Organisation ausgewählt. Schließen Sie die Verbindungseinrichtung ab.",
+      "credentialMissing": "Melden Sie sich mit Ihrem eigenen Konto bei dieser Xero-Verbindung an und prüfen Sie dann erneut.",
+      "credentialRejected": "Xero hat Ihre Anmeldung abgelehnt. Verbinden Sie sich unter Konten erneut.",
+      "providerDenied": "Xero hat den Zugriff auf die verbundenen Organisationen verweigert. Prüfen Sie die Berechtigungen Ihres Xero-Kontos und versuchen Sie es dann erneut.",
+      "booksNotAuthorized": "Ihre Xero-Anmeldung berechtigt nicht mehr zum Zugriff auf diese Buchhaltung. Verbinden Sie sich erneut und wählen Sie die richtige Organisation.",
+      "sourceUnproven": "Xero hat nicht genügend Verbindungsidentitätsdaten geliefert. Versuchen Sie es erneut oder kontaktieren Sie den Support.",
+      "booksClaimed": "Diese Buchhaltung hat in dieser Installation bereits ein aktives Eigentümerteam. Dessen Erklärung muss vor einer Übernahme außer Kraft gesetzt werden.",
+      "preparationExpired": "Diese Prüfung ist abgelaufen. Prüfen Sie die aktuelle Buchhaltung erneut.",
+      "bindingChanged": "Die Verbindung oder Erklärung wurde geändert. Prüfen Sie die aktuelle Buchhaltung erneut.",
+      "unavailable": "Die Buchhaltungseinrichtung konnte nicht geprüft werden. Versuchen Sie es erneut."
+    },
+    "team": "Team",
+    "xeroBooks": "Xero-Buchhaltung",
+    "identifiers": "Kennungen",
+    "openAccounts": "Xero-Konten öffnen",
+    "nativeIndependent": "Die native Finanzverwaltung erfordert keine Xero-Verbindung.",
+    "exclusive": "Nur ein Nessie-Team kann in dieser Installation mit dieser Xero-Buchhaltung verknüpft sein.",
+    "confirmOwnership": "Zugehörigkeit bestätigen"
   }
 }

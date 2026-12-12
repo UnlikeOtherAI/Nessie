@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import type { NormalizedEvent } from '@nessie/comms-connect'
 import {
+  resolveMailAutomationAction,
   parseOrganizationId,
   parseUserId,
   type AuthorizedActionContext,
@@ -16,8 +17,8 @@ const TRIGGER_EVENT_DISPATCH_TOPIC = 'trigger.event.dispatch'
  * "Tell me when this arrives."
  *
  * A newly-arrived message becomes a `comms.email.received` event, which the
- * existing `event` trigger type already matches on — including its `filter`,
- * so a person can watch one sender or one subject without any new machinery.
+ * existing `event` trigger type already matches on — including its account
+ * filter, without storing provider mail content in a notification.
  * This is deliberately NOT a new trigger type: `dispatchEventTriggers` was
  * built to fan out exactly this shape.
  *
@@ -34,6 +35,8 @@ export type ArrivalConnection = {
   ownerUserId: string
   provider: string
   externalUserId: string
+  teamId?: string
+  mailAutomationSettings?: unknown
 }
 
 /**
@@ -41,24 +44,23 @@ export type ArrivalConnection = {
  * `matchesEventTriggerConfig` compares `payload[key] === value`, so a nested
  * object would be unmatchable.
  *
- * The message BODY is deliberately absent. A trigger payload is stored on the
- * delivery and read by whoever can see the trigger, so putting mail contents
- * here would leak a mailbox to anyone who can read the automation. The agent
- * fetches what it needs with the mailbox tools, under the run's own basis.
+ * Subjects, sender profiles and message bodies stay at the provider. A trigger
+ * payload is durable; the agent fetches content with the authorized mail tools
+ * under the run's own basis instead of copying it into queue/delivery records.
  */
 const arrivalPayload = (
   connection: ArrivalConnection,
   event: NormalizedEvent,
 ): Record<string, unknown> => ({
   connectionId: connection.id,
+  observedAt: new Date().toISOString(),
   provider: connection.provider,
-  mailbox: connection.externalUserId,
-  from: event.senderEmail ?? '',
-  fromName: event.senderDisplayName ?? '',
-  subject: event.subject ?? '',
   threadId: event.threadId ?? event.conversationId,
   messageId: event.messageId,
   receivedAt: event.occurredAt,
+  folderIds: event.mailFolderIds ?? [],
+  automationExcluded: event.automationExcluded ?? false,
+  excludedFolderIds: event.mailExcludedFolderIds ?? [],
   hasAttachments: (event.attachments ?? []).length > 0,
 })
 
@@ -88,11 +90,11 @@ const arrivalActorContext = (
 /**
  * Fan newly-arrived messages out to matching event triggers.
  *
- * Best-effort by construction: a failure to enqueue must not fail the sync that
- * imported the mail — the mail is the durable part, the notification is not.
+ * The caller commits this queue write with the content-free receipt and page
+ * checkpoint. Enqueue failures must propagate so the entire page can retry.
  */
 export const dispatchEmailArrivals = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, '$executeRaw'>,
   connection: ArrivalConnection,
   events: readonly NormalizedEvent[],
 ): Promise<number> => {
@@ -107,27 +109,19 @@ export const dispatchEmailArrivals = async (
 
   let dispatched = 0
   for (const event of arrivals) {
-    try {
-      await enqueueQueueJob(prisma, {
-        topic: TRIGGER_EVENT_DISPATCH_TOPIC,
-        payload: {
-          actorContext,
-          // At-least-once delivery plus a re-synced page means the same message
-          // can be seen twice; the canonical id makes the second one a no-op.
-          dedupeKey: `email-arrival:${connection.id}:${event.canonicalMessageId}`,
-          eventType: EMAIL_RECEIVED_EVENT_TYPE,
-          payload: arrivalPayload(connection, event),
-          source: 'comms.sync',
-        },
-      })
-      dispatched += 1
-    } catch (error) {
-      console.error(
-        '[worker.email-arrival] could not dispatch arrival trigger',
-        connection.id,
-        error,
-      )
-    }
+    if (event.automationExcluded && resolveMailAutomationAction(connection.mailAutomationSettings, connection.teamId ?? '',
+      event.mailFolderIds ?? [], { automationExcluded: event.automationExcluded, excludedFolderIds: event.mailExcludedFolderIds }) === 'none') continue
+    await enqueueQueueJob(prisma, {
+      topic: TRIGGER_EVENT_DISPATCH_TOPIC,
+      payload: {
+        actorContext,
+        dedupeKey: `email-arrival:${connection.id}:${event.canonicalMessageId}`,
+        eventType: EMAIL_RECEIVED_EVENT_TYPE,
+        payload: arrivalPayload(connection, event),
+        source: 'comms.sync',
+      },
+    })
+    dispatched += 1
   }
   return dispatched
 }

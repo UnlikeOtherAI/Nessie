@@ -1,56 +1,49 @@
-import type { ReactNode } from 'react'
+import { resolveMessageSurface } from './resolve-message-surface'
+import { ChatMessageSurface } from './ChatMessageSurface'
+import { agentMessageDisplayText } from '../../../i18n/agent-failure-notice'
+import { Suspense, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isResearchRunRefMessage, readSpecialistTeamRef, readTaskListPresentation } from '@nessie/schemas'
+import { isCreditRefusalMessage } from '../../../facades/billing/message-notice'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
+import { SkeletonBlock } from '../../primitives/Skeleton'
 import { MessageAttachments, useMessageAttachments } from '../../shared/MessageAttachments'
-import { SpecialistTeamMessage } from './SpecialistTeamMessage'
-import { ChannelMessageActions } from './ChannelMessageActions'
-import { AgentCardMessage } from './AgentCardMessage'
-import { OutcomeJobMessage, readOutcomeJobId } from './OutcomeJobMessage'
-import { AgentHandoffDoorway } from './AgentHandoffDoorway'
-import { AllowedByRuleCard } from './AllowedByRuleCard'
-import { AppSetupCard } from './AppSetupCard'
-import { CommsConnectCard } from './CommsConnectCard'
-import { ConversationCard } from './ConversationCard'
-import { DocumentRefChip } from './DocumentRefChip'
-import { EmailAccountConnectCard } from './EmailAccountConnectCard'
-import { GmailDraftCard } from './GmailDraftCard'
-import { GoogleScopeRequestCard } from './GoogleScopeRequestCard'
-import { MailSurfaceDoorwayChip, readMailSurfaceDoorway } from './MailSurfaceDoorway'
+import { ChannelMessageActions, type MessageThoughtProcessAction } from './ChannelMessageActions'
 import { MarkdownEditInput } from './MarkdownEditInput'
-import { MessageMarkdown } from './MessageMarkdown'
-import { MessageRefChip } from './MessageRefChip'
-import { MessageUiCards } from './MessageUiCards'
+import { MessageMarkdown } from '../../shared/MessageMarkdown'
+import { CollapsibleMessageText } from './CollapsibleMessageText'
 import type { ResolveReactorName } from './ReactionPills'
 import { RestrictedMessageCard, type DisclosureDuration } from './RestrictedMessageCard'
-import { ApprovalGate } from './ApprovalGate'
-import { RunStopContinue } from './RunStopContinue'
-import { RunRestart } from './RunRestart'
-import { TodoProgressCard } from './TodoProgressCard'
-import { VoiceCallMessage, readVoiceCallRecord } from './VoiceCallMessage'
-import { WebSearchResultsCard } from './WebSearchResultsCard'
-import { WorkflowPreviewCard } from './WorkflowPreviewCard'
-import { WorkflowRunCard } from './WorkflowRunCard'
-import { ResearchNoticeActions, ResearchRunCard } from '../deep-water/ResearchRunCard'
-import { DashboardPresentation } from '../dashboards/DashboardPresentation'
-import { TaskPresentation } from './TaskPresentation'
-import { TaskListPresentation } from './TaskListPresentation'
-import { EmbeddedWidget, readMessageEmbedIds } from '../dashboards/EmbeddedWidget'
 import { ReplySummaryBar } from './thread-panel/ReplySummaryBar'
 import { AnnouncementConfirmationControl } from './AnnouncementConfirmationControl'
 import { getReplyBroadcastRootId, type ThreadParticipant } from './thread-panel/thread-replies'
 
+// The out-of-credits notice, and the billing reads behind it, load with the
+// first message an agent could not answer for lack of credits.
+const BillingRecoveryNotice = lazyDoorway(() => import('../billing/BillingRecoveryNotice')
+  .then((module) => module.BillingRecoveryNotice))
+/** The notice's first shape: one sentence in its banner. What it offers appears below once billing has been read. */
+const billingNoticeFallback = <SkeletonBlock className="h-10 w-full rounded-md" />
+
 interface ChannelMessageBodyProps {
+  /** A historical reader can inspect this message without acting on its resources. */
+  projectedReceipt?: boolean
+  allowCardText?: boolean
+  readOnly?: boolean
   message: ThreadMessageRecord
+  /** Long text folds behind "Show all" (see ChannelMessageFeed for when). */
+  folded?: boolean
   canDelete: boolean
   canEdit: boolean
   meUserId: string
   viewerCanConfigureAnnouncements?: boolean
+  /** The row's "View Fin's thought process" action, on a message a run posted. */
+  thoughtProcess?: MessageThoughtProcessAction
   token: string | null
   touchActionsOpen?: boolean
   isExternalAgentConversation: boolean
-  renderContent: (text: string) => ReactNode
+  renderContent: (text: string, message?: ThreadMessageRecord) => ReactNode
   isEditingMessage: boolean
   editingContent: string
   updatePending: boolean
@@ -75,11 +68,16 @@ interface ChannelMessageBodyProps {
 // edit state. Keeping the payload together means a new card does not change
 // author identity or navigation behavior.
 export const ChannelMessageBody = ({
+  projectedReceipt = false,
+  allowCardText = false,
+  readOnly = false,
   message,
+  folded = false,
   canDelete,
   canEdit,
   meUserId,
   viewerCanConfigureAnnouncements,
+  thoughtProcess,
   token,
   touchActionsOpen,
   isExternalAgentConversation,
@@ -100,24 +98,16 @@ export const ChannelMessageBody = ({
   resolveThreadParticipant,
 }: ChannelMessageBodyProps) => {
   const { t } = useTranslation('channels')
-  const voiceCall = readVoiceCallRecord(message.metadata)
+  const creditRefusal = message.role === 'assistant' && isCreditRefusalMessage(message.metadata)
+  const displayContent = agentMessageDisplayText(message)
+  const { id, threadId, metadata, chatSurface, role } = message
+  const surface = useMemo(() => resolveMessageSurface(id, threadId, metadata, chatSurface, role),
+    [id, threadId, metadata, chatSurface, role])
+  const voiceCall = !isEditingMessage && !message.restricted && !message.deletedAt ? surface.voiceCall : null
   const attachments = useMessageAttachments((message.attachmentCount ?? 1) > 0 ? message.id : null)
   const transcriptAttachment = voiceCall?.transcriptAttachmentId
     ? attachments.find((attachment) => attachment.id === voiceCall.transcriptAttachmentId)
     : undefined
-  const carriesAgentCard = Boolean(
-    (message.metadata as { agentCard?: unknown } | undefined)?.agentCard,
-  )
-  const carriesWebSearchCard = Boolean(
-    (message.metadata as { webSearch?: unknown } | undefined)?.webSearch,
-  )
-  // A research card's text is its plain-text twin for search and models; the
-  // feed renders the card, which reads the run live for this viewer.
-  const carriesResearchCard = isResearchRunRefMessage(message.metadata)
-  // A ticket list's text is the same list in words, for search and the model.
-  const carriesTaskList = readTaskListPresentation(message.metadata) !== null
-  const specialistTeam = readSpecialistTeamRef(message.metadata)
-  const outcomeJobId = readOutcomeJobId(message.metadata)
   const threadRootMessageId = message.rootMessageId ?? message.id
   const broadcastRootId = getReplyBroadcastRootId(message.metadata)
   const openThread =
@@ -168,22 +158,31 @@ export const ChannelMessageBody = ({
         />
       ) : (
         <>
-          <MessageRefChip metadata={message.metadata} onOpenThread={onOpenThread} />
-          {/* A card message's `content` is the same card rendered as plain text.
-              Other clients and the model use it; the feed renders the card once. */}
-          {carriesAgentCard || carriesWebSearchCard || carriesResearchCard || carriesTaskList
-            || specialistTeam || outcomeJobId || voiceCall || readMailSurfaceDoorway(message.metadata) ? null : (
-            <MessageMarkdown renderInlineText={renderContent}>{message.content}</MessageMarkdown>
-          )}
-          {voiceCall ? (
-            <VoiceCallMessage
-              compacted={voiceCall.compacted}
-              content={message.content}
-              transcriptAttachmentId={voiceCall.transcriptAttachmentId}
-              transcriptAttachment={transcriptAttachment}
-            />
-          ) : null}
-          {message.restrictedSources && shareRestrictedMessage ? (
+          {creditRefusal ? <Suspense fallback={billingNoticeFallback}><BillingRecoveryNotice /></Suspense> : null}
+          <ChatMessageSurface
+            message={message}
+            components={surface.components}
+            unsupportedCard={allowCardText && surface.unsupported && !creditRefusal}
+            voiceCall={voiceCall}
+            projectedReceipt={projectedReceipt}
+            readOnly={readOnly}
+            displayText={displayContent}
+            isExternalAgent={isExternalAgentConversation && message.role === 'assistant'}
+            transcriptAttachment={transcriptAttachment}
+            onOpenThread={onOpenThread}
+            content={creditRefusal ? null : (
+              <CollapsibleMessageText folded={folded}>
+                <MessageMarkdown
+                  allowRemoteImages={message.role === 'user' && Boolean(message.userId)
+                    && message.author?.id === message.userId && !message.agentId}
+                  renderInlineText={(text) => renderContent(text, message)}
+                >
+                  {displayContent}
+                </MessageMarkdown>
+              </CollapsibleMessageText>
+            )}
+          />
+          {!projectedReceipt && message.restrictedSources && shareRestrictedMessage ? (
             <div className="mt-2">
               <RestrictedMessageCard
                 allowStanding={message.canShareStanding ?? false}
@@ -196,47 +195,6 @@ export const ChannelMessageBody = ({
           ) : null}
         </>
       )}
-      {!isEditingMessage ? (
-        <MessageUiCards
-          isExternalAgent={isExternalAgentConversation && message.role === 'assistant'}
-          metadata={message.metadata}
-          place={{ rootMessageId: message.rootMessageId ?? null, threadId: message.threadId }}
-        />
-      ) : null}
-      {!isEditingMessage
-        ? readMessageEmbedIds(message.metadata).map((embedId) => (
-          <div className="mt-2" key={embedId}>
-            <EmbeddedWidget embedId={embedId} surface="message" />
-          </div>
-        ))
-        : null}
-      {!isEditingMessage ? <DashboardPresentation metadata={message.metadata} threadId={message.threadId} /> : null}
-      {!isEditingMessage ? <TaskPresentation metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <TaskListPresentation metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <CommsConnectCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <EmailAccountConnectCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <GmailDraftCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? (
-        <MailSurfaceDoorwayChip messageId={message.id} metadata={message.metadata} />
-      ) : null}
-      {!isEditingMessage ? <GoogleScopeRequestCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <AllowedByRuleCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <AppSetupCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <RunStopContinue metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <RunRestart metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <ApprovalGate metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <AgentCardMessage metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <OutcomeJobMessage metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <SpecialistTeamMessage metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <WebSearchResultsCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <TodoProgressCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <DocumentRefChip metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <AgentHandoffDoorway metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <ConversationCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <ResearchRunCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <ResearchNoticeActions metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <WorkflowRunCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <WorkflowPreviewCard metadata={message.metadata} /> : null}
       {(message.attachmentCount ?? 1) > 0 ? (
         <MessageAttachments
           attachments={attachments}
@@ -262,14 +220,17 @@ export const ChannelMessageBody = ({
       ) : null}
       {!isEditingMessage ? (
         <ChannelMessageActions
+          menuMessage={projectedReceipt || message.restricted || message.deletedAt ? undefined : message}
+          readOnly={readOnly}
           canDelete={canDelete}
           canEdit={canEdit && !message.requiresConfirmation}
-          content={message.content}
+          content={displayContent}
           currentUserId={meUserId}
           messageId={message.id}
           requiresConfirmation={message.requiresConfirmation}
           reactions={message.reactions ?? []}
           resolveReactorName={resolveReactorName}
+          thoughtProcess={thoughtProcess}
           touchActionsOpen={touchActionsOpen}
           onAddReaction={onAddReaction}
           onConfirmDelete={onConfirmDelete}
@@ -277,7 +238,7 @@ export const ChannelMessageBody = ({
           onStartEdit={onStartEdit}
         />
       ) : null}
-      {message.requiresConfirmation && !message.deletedAt ? (
+      {!projectedReceipt && message.requiresConfirmation && !message.deletedAt ? (
         <AnnouncementConfirmationControl messageId={message.id}
           isAuthor={message.userId === meUserId}
           canViewStatus={message.userId === meUserId || viewerCanConfigureAnnouncements === true} />
@@ -287,6 +248,7 @@ export const ChannelMessageBody = ({
           lastReplyAt={message.lastReplyAt ?? null}
           participantIds={message.replyParticipantIds ?? []}
           replyCount={message.replyCount ?? 0}
+          unreadReplyCount={message.unreadReplyCount ?? 0}
           resolveParticipant={resolveThreadParticipant ?? (() => null)}
           token={token}
           onOpen={() => onOpenThread(message.id)}

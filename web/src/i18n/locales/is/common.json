@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Stækkaðu teymið með gervigreindarstarfsfólki",
+    "homeDescription": "Nessie gefur teyminu þínu gervigreindarstarfsfólk sem vinnur í sama spjalli og fólkið þitt. Það finnur ný verkefni, smíðar hugbúnað á þínum eigin tölvum, sér um markaðsmálin í eigin vöfrum og svarar viðskiptavinum úr skjölunum þínum. Evrópskur valkostur við Slack; fyrirtækjaviðskiptavinir geta einnig rekið Nessie-vettvanginn á eigin innviðum, með stuðningi frá okkur. Settu upp Nessie Computer til að tengja þína eigin vél.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Aðalvalmynd",
+    "team": {
+      "label": "Teymið þitt",
+      "items": {
+        "employees": {
+          "label": "Gervigreindarstarfsfólk",
+          "summary": "Fylgstu með þeim leita upplýsinga, svara og skila niðurstöðum."
+        },
+        "teamwork": {
+          "label": "Teymisvinna",
+          "summary": "Teymi fulltrúa sem vinnur eins og alvöru teymi."
+        },
+        "people": {
+          "label": "Starfsfólkið þitt",
+          "summary": "Meiri tími fyrir viðskiptavini, einbeitingu og skapandi vinnu."
+        },
+        "control": {
+          "label": "Stjórn",
+          "summary": "Stærra teymi. Full stjórn."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Lausnir",
+      "areas": {
+        "sales": {
+          "label": "Sala",
+          "summary": "Við finnum verkefnin. Sölufólkið þitt lokar samningnum."
+        },
+        "development": {
+          "label": "Hugbúnaðarþróun",
+          "summary": "Verkbeiðnir skrifaðar og smíðaðar á þínum eigin tölvum."
+        },
+        "marketing": {
+          "label": "Markaðsmál",
+          "summary": "Umboðsmenn með vafra vinna í þínum eigin reikningum."
+        },
+        "communication": {
+          "label": "Samskipti",
+          "summary": "Teymisspjallið sem umboðsmennirnir vinna líka í."
+        },
+        "support": {
+          "label": "Þjónustuver",
+          "summary": "Svör úr þínum eigin skjölum, á öllum rásum."
+        }
+      },
+      "items": {
+        "newBusiness": {
+          "label": "Að landa nýjum verkefnum",
+          "summary": "Við fylgjumst með öllum útboðum og kaupendum á þínum markaði; sölufólkið þitt fær bókaða fundi."
+        },
+        "sales": {
+          "label": "Söludeild"
+        },
+        "crm": {
+          "label": "CRM og samskiptarásir viðskiptavina"
+        },
+        "development": {
+          "label": "Hugbúnaðarþróun"
+        },
+        "projectManagement": {
+          "label": "Verkefnastjórnun"
+        },
+        "localAi": {
+          "label": "Eigin gervigreindarlíkön"
+        },
+        "marketing": {
+          "label": "Samfélagsmiðlar og herferðir"
+        },
+        "browsers": {
+          "label": "Fulltrúar með vafra"
+        },
+        "communication": {
+          "label": "Teymisspjall"
+        },
+        "agents": {
+          "label": "Gervigreindarfulltrúar"
+        },
+        "support": {
+          "label": "Þjónusta við viðskiptavini"
+        },
+        "sharedDocuments": {
+          "label": "Sameiginleg skjöl"
+        },
+        "employees": {
+          "label": "Stafrænt starfsfólk"
+        },
+        "industries": {
+          "label": "Atvinnugreinar",
+          "summary": "Flóttaherbergi, veitingastaðir, arkitektar, byggingaverktakar, brugghús og fleira."
+        },
+        "teamFinance": {
+          "label": "Fjármál teymisins"
+        }
+      }
+    },
+    "pricing": "Verð",
+    "docs": "Skjöl",
+    "why": "Af hverju Nessie",
+    "download": "Sækja"
+  },
+  "header": {
+    "search": "Leita",
+    "menu": "Valmynd",
+    "signIn": "Skrá inn",
+    "account": "Aðgangurinn þinn"
+  },
+  "language": {
+    "button": "Tungumál: {{language}}",
+    "search": "Leita að tungumálum",
+    "list": "Tungumál",
+    "noMatch": "Ekkert tungumál passar við þá leit."
+  },
+  "cookie": {
+    "label": "Samþykki fyrir vafrakökum",
+    "text": "Við notum nauðsynlegar vafrakökur til að reka þessa síðu. Með þínu leyfi notum við líka greiningarvafrakökur til að sjá hvaða síður nýtast fólki.",
+    "policy": "Vafrakökustefna",
+    "essential": "<strong>Nauðsynlegar</strong> Þarf fyrir innskráningu og öryggi. Alltaf virkar.",
+    "analytics": "<strong>Greining</strong> Hjálpar okkur að skilja hvaða síður eru gagnlegar.",
+    "save": "Vista val",
+    "preferences": "Stillingar",
+    "reject": "Hafna öllu nema nauðsynlegu",
+    "accept": "Samþykkja allt"
+  },
+  "footer": {
+    "product": {
+      "title": "Vara",
+      "employees": "Gervigreindarstarfsfólk",
+      "teamwork": "Teymisvinna",
+      "people": "Starfsfólkið þitt",
+      "control": "Stjórn",
+      "pricing": "Verð",
+      "download": "Sækja"
+    },
+    "solutions": {
+      "title": "Lausnir",
+      "sales": "Söludeild",
+      "crm": "CRM og samskiptarásir viðskiptavina",
+      "development": "Hugbúnaðarþróun",
+      "projectManagement": "Verkefnastjórnun",
+      "localAi": "Eigin gervigreindarlíkön",
+      "marketing": "Samfélagsmiðlar og herferðir",
+      "browsers": "Fulltrúar með vafra",
+      "communication": "Teymisspjall",
+      "agents": "Gervigreindarfulltrúar",
+      "support": "Þjónusta við viðskiptavini",
+      "sharedDocuments": "Sameiginleg skjöl",
+      "employees": "Stafrænt starfsfólk",
+      "industries": "Atvinnugreinar",
+      "teamFinance": "Fjármál teymisins"
+    },
+    "documentation": {
+      "title": "Skjöl"
+    },
+    "why": {
+      "title": "Af hverju Nessie",
+      "eu": "Smíðað í ESB og gagnastaðsetning",
+      "contact": "Hafa samband"
+    },
+    "privacy": "Persónuvernd",
+    "terms": "Skilmálar",
+    "cookiePreferences": "Vafrakökustillingar",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "pages": {
+    "siteAgents": {
+      "navLabel": "Uppsetning vefsíðufulltrúa",
+      "title": "Verkfærakista vefsíðufulltrúa",
+      "summary": "Hvernig stafrænt starfsfólk er sett upp: upprunann, handritið, hvað það má gera og hver borgar fyrir gervigreindarnotkun þess."
+    },
+    "eu": {
+      "navLabel": "Smíðað í ESB og gagnastaðsetning",
+      "title": "Smíðað í ESB, og hvar gögnin þín eru geymd",
+      "summary": "Hvar Nessie er smíðað, hvar gögnin þín eru geymd og hvað þú stjórnar í uppsetningu fyrir fyrirtæki."
+    },
+    "contact": {
+      "navLabel": "Hafa samband",
+      "title": "Hafðu samband",
+      "summary": "Spurðu okkur um hvað sem er varðandi Nessie, frá fyrstu sýn til reksturs fyrir allt fyrirtækið þitt."
+    },
+    "terms": {
+      "navLabel": "Skilmálar",
+      "title": "Skilmálar og skilyrði",
+      "summary": "Skilmálarnir sem þú samþykkir þegar þú notar Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Persónuvernd",
+      "title": "Persónuverndarstefna",
+      "summary": "Hvaða persónuupplýsingar Nessie vinnur úr, af hvaða ástæðu og hvað þú getur beðið okkur um að gera við þær."
+    }
+  },
+  "legal": {
+    "translationNotice": "Þessi síða er þýðing, birt svo þú getir lesið hana á þínu tungumáli. Ef hún víkur frá ensku útgáfunni gildir enska útgáfan."
+  },
+  "notFound": {
+    "title": "Þessi síða er ekki hér.",
+    "lede": "Slóðin kann að hafa breyst, eða hún hafi aldrei verið til. Þetta eru síðurnar sem eru til.",
+    "home": "Forsíðan"
+  }
+}

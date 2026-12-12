@@ -1,6 +1,8 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 
-import { useAgents } from '../facades/agents/hooks'
+import { useTranslation } from 'react-i18next'
+import { useRetiredAgentIds } from '../facades/agents/queries'
+import { useAgentMenu } from '../facades/agents/menu-navigation'
 import { usePersonalAssistant } from '../facades/personal-assistant/hooks'
 import type { AgentIdentity } from '../components/shared/agent-identity'
 
@@ -14,7 +16,7 @@ const AgentIdentityContext = createContext<AgentIdentityContextValue | null>(nul
  * The directory that answers "what does this agent look like" from an id alone.
  *
  * It exists because the picture and the list were resolved by different
- * queries. `GET /api/agents` deliberately omits `systemManaged` agents, so the
+ * queries. `GET /api/v1/agents` deliberately omits `systemManaged` agents, so the
  * Personal Assistant was absent from the `agentMap` every message row consults
  * — and `AgentAvatar` fell through to its `⚡` placeholder for the one agent
  * almost every person talks to, while the sidebar (fed by the PA facade) showed
@@ -35,23 +37,26 @@ export const AgentIdentityProvider = ({ children }: { children: ReactNode }) => 
   // row, sidebar entry and participant chip needs its picture from its id
   // alone. It stays identity-only; pickers, bindings and policy surfaces keep
   // reading `useAgents()`, which still excludes system agents.
-  const { data: agents = [] } = useAgents({ scope: 'all' })
+  const agents = useAgentMenu('all')
+  const retired = useRetiredAgentIds()
+  const { t } = useTranslation('common')
   // Unconditional: the directory has to answer for the Personal Assistant on
   // every surface, not only the ones that happen to be showing its channel.
   const { data: personalAssistant } = usePersonalAssistant()
 
   const value = useMemo<AgentIdentityContextValue>(() => {
     const byId = new Map<string, AgentIdentity>()
-    for (const agent of agents) {
+    for (const agent of agents ?? []) {
       byId.set(agent.id, agent)
     }
     if (personalAssistant?.agent) {
       byId.set(personalAssistant.agent.id, personalAssistant.agent)
     }
+    for (const id of retired.data ?? []) byId.set(id, { id, name: t('retiredAgent'), retired: true })
     return {
       lookup: (agentId?: string | null) => (agentId ? byId.get(agentId) ?? null : null),
     }
-  }, [agents, personalAssistant?.agent])
+  }, [agents, personalAssistant?.agent, retired.data, t])
 
   return <AgentIdentityContext.Provider value={value}>{children}</AgentIdentityContext.Provider>
 }

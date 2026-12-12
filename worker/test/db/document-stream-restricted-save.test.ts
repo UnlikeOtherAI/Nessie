@@ -13,6 +13,7 @@ import { createDocumentStreamRecorder } from '../../src/run/execute/document-str
 import { fileServiceFor } from '../../src/run/file-service.js'
 import { runKbDocumentComposeTool } from '../../src/run/pa-tools/knowledge-compose.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
+import { admitLocalActor } from './support.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -78,7 +79,7 @@ runDatabaseTest(
       },
     })
 
-    const actorContext = {
+    const actorContext = await admitLocalActor(prisma, {
       actionContext: {
         effectiveUserId: user.id,
         requestId: `document-stream-${suffix}`,
@@ -90,7 +91,7 @@ runDatabaseTest(
         projectId: project.id,
         teamId: team.id,
       },
-    } as unknown as RunExecuteJobPayload['actorContext']
+    } as unknown as RunExecuteJobPayload['actorContext'])
 
     t.after(async () => {
       const files = fileServiceFor(prisma)
@@ -203,9 +204,11 @@ runDatabaseTest(
     assert.ok(saved.attachmentId)
     assert.deepEqual(
       published.map((event) => event.event),
-      ['stream.document.start'],
+      ['stream.document.start', 'stream.document.done'],
       'a restricted successful save must not publish document text or metadata',
     )
+    assert.deepEqual(published[1]?.data, { restricted: true, runId: run.id, sessionId: saved.id })
+    assert.equal(recorder.hasOpenSession(), false)
     assert.equal((published[0]?.data as { restricted?: boolean }).restricted, true)
 
     const mismatchedToolCallId = 'restricted-save-mismatch'

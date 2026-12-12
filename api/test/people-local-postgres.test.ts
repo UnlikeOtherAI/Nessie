@@ -10,7 +10,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { registerPeopleRoutes } from '../src/sections/identity/routes/people.js'
+import { registerPeopleRoutes } from '../src/routes/people.js'
 
 /**
  * `GET /api/v1/identity/people` on an install with no sign-in provider: the install's own
@@ -107,12 +107,10 @@ const withApp = async (
   try {
     await cleanup(prisma)
     await seed(prisma)
-    void app.register(async (scoped) => {
-      registerPeopleRoutes(scoped, {
+    registerPeopleRoutes(app, {
       prisma,
       requireActorContext: () => actor,
     } as unknown as Parameters<typeof registerPeopleRoutes>[1])
-    }, { prefix: '/api/v1/identity' })
     await run(async (url) => {
       const res = await app.inject({ method: 'GET', url })
       return { body: res.json() as Body, status: res.statusCode }
@@ -151,7 +149,7 @@ dbTest('the organisation’s people, each with their own teams and never a syste
     assert.equal(mia?.orgRole, 'member')
     assert.deepEqual(mia?.teams, [{ id: designId, name: `Design ${suite}`, role: 'admin' }])
     assert.deepEqual(body.data.permissions, {
-      addMember: true, addToTeam: false, changeActivation: true, changeRole: true,
+      addMember: true, addToTeam: false, changeActivation: true, changeRole: true, transferOwnership: true,
     })
   })
 })
@@ -164,11 +162,13 @@ dbTest('the deactivated are their own list, still showing their teams', async ()
   })
 })
 
-dbTest('an administrator reads the roster; every write stays the owner’s', async () => {
+dbTest('an administrator reads the roster with the same management permissions as an owner', async () => {
   await withApp(actorFor(adminId, 'admin'), async (inject) => {
     const { body, status } = await inject('/api/v1/identity/people')
     assert.equal(status, 200)
-    assert.ok(Object.values(body.data.permissions).every((allowed) => allowed === false))
+    assert.deepEqual(body.data.permissions, {
+      addMember: true, addToTeam: false, changeActivation: true, changeRole: true, transferOwnership: false,
+    })
   })
 })
 

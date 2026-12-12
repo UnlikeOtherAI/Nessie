@@ -7,6 +7,7 @@ import {
   modelOptionKey,
   modelOptionLabel,
   modelOptionSubtitle,
+  modelSelectionUpdate,
   orderModelOptionsForPicker,
   readTypedQuery,
 } from '../src/components/features/agents/designer/model-options.js'
@@ -106,12 +107,10 @@ test('two accounts at one provider are told apart by the subscription pointer', 
   // No pointer — the Design Assistant names a model, never an account — keeps
   // the long-standing behaviour of taking the first match.
   assert.equal(findModelOption(options, 'kimi-for-coding', 'subscription/kimi'), work)
-  // A pointer to an account that is no longer linked resolves to the pair
-  // rather than to nothing: the model is still selectable, and the server
-  // decides which account it may spend.
+  // An explicit account pointer never silently changes to another person's account.
   assert.equal(
     findModelOption(options, 'kimi-for-coding', 'subscription/kimi', 'deadbeef'),
-    work,
+    undefined,
   )
 })
 
@@ -138,6 +137,26 @@ test('two own hosts with the same Ollama tag remain distinct selections', () => 
     desktop,
   )
   assert.deepEqual(orderModelOptionsForPicker([option({}), desktop, laptop]), [desktop, laptop, option({})])
+  assert.equal(findModelOption([laptop], laptop.model, laptop.provider,
+    undefined, desktop.localInferenceHostId, desktop.localManifestDigest), undefined)
+  assert.equal(findModelOption([laptop], laptop.model, laptop.provider,
+    undefined, laptop.localInferenceHostId, desktop.localManifestDigest), undefined)
+})
+
+test('a personal ChatGPT selection leads its own plans and saves only its exact computer binding', () => {
+  const personal = option({ source: 'personal_plan', provider: 'executor/chatgpt', providerDisplayName: 'ChatGPT',
+    displayName: 'GPT-6.1 Sol', model: 'chatgpt:opaque-profile:gpt-6.1-sol',
+    localInferenceHostId: '11111111-1111-4111-8111-111111111111', localManifestDigest: 'a'.repeat(64),
+    inferenceSource: { kind: 'chatgpt', processing: 'openai_cloud', billingSource: 'personal_plan',
+      profileId: '22222222-2222-4222-8222-222222222222', accountGeneration: 1, consentRevision: 1 } })
+  const ledger = option({})
+  assert.deepEqual(orderModelOptionsForPicker([ledger, personal]), [personal, ledger])
+  assert.equal(modelOptionLabel(personal), 'GPT-6.1 Sol')
+  assert.equal(modelOptionSubtitle(personal), 'ChatGPT')
+  assert.deepEqual(modelSelectionUpdate(personal, 'new-personal-binding', 'old-binding'), {
+    localInferenceBindingId: 'new-personal-binding',
+  })
+  assert.deepEqual(modelSelectionUpdate(personal, 'same-binding', 'same-binding'), {})
 })
 
 test('the field label repeats the model id only when it differs from the name', () => {
@@ -189,4 +208,29 @@ test('a search typed over the selected model reads as the search alone', () => {
   assert.equal(readTypedQuery(shown, ''), '')
   // Nothing selected yet: the field holds the search and nothing else.
   assert.equal(readTypedQuery('', 'grok'), 'grok')
+})
+
+test('an effort edit preserves the active local binding without trying to activate it again', () => {
+  const local = option({ source: 'local', provider: 'local/ollama', model: 'qwen' })
+  const update = { effort: 'low', ...modelSelectionUpdate(local, 'active-binding', 'active-binding') }
+  assert.deepEqual(update, { effort: 'low' })
+})
+
+test('a newly prepared local selection submits its exact binding for activation', () => {
+  const local = option({ source: 'local', provider: 'local/ollama', model: 'qwen' })
+  assert.deepEqual(modelSelectionUpdate(local, 'new-binding', 'active-binding'), {
+    localInferenceBindingId: 'new-binding',
+  })
+  assert.deepEqual(modelSelectionUpdate(local, 'first-binding', undefined), {
+    localInferenceBindingId: 'first-binding',
+  })
+})
+
+test('switching away from local preserves the selected personal plan or explicitly selects team funding', () => {
+  assert.deepEqual(modelSelectionUpdate(option({ modelSubscriptionId: 'plan-2' }), 'old-binding', 'old-binding'), {
+    model: 'gpt-5-mini', provider: 'openai', modelSubscriptionId: 'plan-2',
+  })
+  assert.deepEqual(modelSelectionUpdate(option({}), 'old-binding', 'old-binding'), {
+    model: 'gpt-5-mini', provider: 'openai', modelSubscriptionId: null,
+  })
 })

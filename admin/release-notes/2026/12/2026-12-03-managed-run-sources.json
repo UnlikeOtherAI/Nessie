@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Find what started an agent run",
+  "changes": [
+    "Open the CRM watch, personal number, guest booking, or agent mailbox from Started by or the agent’s Triggers tab when you have access to the source."
+  ]
+}

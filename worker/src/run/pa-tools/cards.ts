@@ -1,8 +1,10 @@
+import type { Prisma } from '@prisma/client'
 import {
   CardPostToolInputSchema,
   CardPostToolOutputSchema,
   type AgentCardSpec,
   type CardPostToolInput,
+  type MailComposeCardRecord,
 } from '@nessie/schemas'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -119,19 +121,20 @@ const MAX_PREPARED_ARGUMENT_BYTES = 16_000
 /**
  * A prepared call runs when its button is pressed, without the model reading
  * anything first, so it may only stand for a decision the press makes whole:
- * a plain button (not a doorway), on a card with nothing to fill in (entered
- * values could never reach the prepared arguments), posted by a run that
- * finishes its turn rather than waiting on the answer (a waiting run is
- * resumed to carry on its own work). Refused here, where the agent can still
- * fix it, rather than at the press.
+ * a plain button (not a doorway), on a card with nothing to fill in or choose
+ * (entered values and chosen answers could never reach the prepared
+ * arguments), posted by a run that finishes its turn rather than waiting on
+ * the answer (a waiting run is resumed to carry on its own work). Refused
+ * here, where the agent can still fix it, rather than at the press.
  */
 const assertPreparedActions = (input: CardPostToolInput): void => {
   const prepared = Object.entries(input.prepared ?? {})
   if (prepared.length === 0) return
   if (input.wait) throw new Error('A card with prepared buttons cannot also wait: drop wait or prepared.')
-  if (input.card.blocks.some((block) => block.type === 'input' || block.type === 'secret')) {
-    throw new Error('Prepared buttons need a card with no input or secret fields: '
-      + 'what the person types could never reach the prepared arguments.')
+  if (input.card.blocks.some((block) =>
+    block.type === 'input' || block.type === 'choice' || block.type === 'secret')) {
+    throw new Error('Prepared buttons need a card with no input, choice or secret fields: '
+      + 'what the person types or chooses could never reach the prepared arguments.')
   }
   for (const [key, call] of prepared) {
     const action = input.card.actions.find((candidate) => candidate.key === key)
@@ -147,6 +150,7 @@ const assertPreparedActions = (input: CardPostToolInput): void => {
 export const runCardPostTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  trusted?: { mailCompose: MailComposeCardRecord; authorizePost: (tx: Prisma.TransactionClient) => Promise<void> },
 ): Promise<ToolExecutionResult> => {
   const parsed = CardPostToolInputSchema.safeParse(input)
   if (!parsed.success) {
@@ -159,41 +163,54 @@ export const runCardPostTool = async (
     throw new Error('Unable to resolve the current conversation.')
   }
 
-  await assertReachableImages(context, args.card)
-  // Validated at post time, not at press time: a card offering to store a
-  // credential somewhere it cannot go should never be shown to anybody.
-  const secretDestinations = await assertCardSecretDestinations(context, args.card)
+  const previews = trusted ? undefined : runContext.cardPreviews
+  const callId = context.toolCallId
+  const preview = callId ? await previews?.claim(callId, context.signal) : undefined
+  try {
+    await assertReachableImages(context, args.card)
+    // Validated at post time, not at press time: a card offering to store a
+    // credential somewhere it cannot go should never be shown to anybody.
+    const secretDestinations = await assertCardSecretDestinations(context, args.card)
 
-  const respondentUserIds = await resolveRespondentUserIds(context, args.respondents)
-  const expiresAt = args.expiresIn
-    ? new Date(Date.now() + args.expiresIn * 1000)
-    : null
+    const respondentUserIds = await resolveRespondentUserIds(context, args.respondents)
+    const expiresAt = args.expiresIn
+      ? new Date(Date.now() + args.expiresIn * 1000)
+      : null
 
-  const created = await postAgentCard(context, runContext, {
-    card: args.card,
-    expiresAt,
-    ...(args.prepared && Object.keys(args.prepared).length > 0 ? { preparedActions: args.prepared } : {}),
-    respondentUserIds,
-  })
+    context.signal?.throwIfAborted()
+    await preview?.display(args.card)
+    context.signal?.throwIfAborted()
+    const created = await postAgentCard(context, runContext, {
+      ...(preview ? { previewCardId: preview.cardId } : {}),
+      card: args.card,
+      wait: args.wait,
+      expiresAt,
+      ...(args.prepared && Object.keys(args.prepared).length > 0 ? { preparedActions: args.prepared } : {}),
+      respondentUserIds,
+      ...(trusted ? { mailCompose: trusted.mailCompose, authorizePost: trusted.authorizePost } : {}),
+    })
 
-  const output = CardPostToolOutputSchema.parse({
-    cardId: created.cardId,
-    messageId: created.messageId,
-    status: 'open' as const,
-  })
+    const output = CardPostToolOutputSchema.parse({
+      cardId: created.cardId,
+      messageId: created.messageId,
+      status: 'open' as const,
+    })
 
-  return {
-    // The card is this turn's message in the conversation, so the run owes the
-    // person nothing further and may end without a word.
-    deliveredToConversation: true,
-    inputSummary:
-      `title=${args.card.title}; actions=${args.card.actions.length}`
-      + `; respondents=${respondentUserIds.length === 0 ? 'thread' : respondentUserIds.length}`
-      + `${args.wait ? '; wait' : ''}`
-      + `${args.prepared ? `; prepared=${Object.keys(args.prepared).length}` : ''}`
-      + `${secretDestinations.length > 0 ? `; secrets=${secretDestinations.length}` : ''}`,
-    outputPreview: JSON.stringify(output),
-    ...(args.wait ? { pendingInput: { cardId: created.cardId } } : {}),
-    toolName: 'card_post',
+    return {
+      // The card is this turn's message in the conversation, so the run owes the
+      // person nothing further and may end without a word.
+      deliveredToConversation: true,
+      inputSummary:
+        `title=${args.card.title}; actions=${args.card.actions.length}`
+        + `; respondents=${respondentUserIds.length === 0 ? 'thread' : respondentUserIds.length}`
+        + `${args.wait ? '; wait' : ''}`
+        + `${args.prepared ? `; prepared=${Object.keys(args.prepared).length}` : ''}`
+        + `${secretDestinations.length > 0 ? `; secrets=${secretDestinations.length}` : ''}`,
+      outputPreview: JSON.stringify(output),
+      ...(args.wait ? { pendingInput: { cardId: created.cardId } } : {}),
+      toolName: 'card_post',
+    }
+  } finally {
+    await preview?.close()
   }
 }

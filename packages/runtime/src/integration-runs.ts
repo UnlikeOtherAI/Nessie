@@ -161,7 +161,7 @@ export const markDeepWaterResearchRunFailed = async (
         '{"stage":"personal_assistant_handoff"}'::jsonb,
         true
       ),
-      "completed_at" = COALESCE("completed_at", CURRENT_TIMESTAMP),
+      "completed_at" = COALESCE("completed_at", CURRENT_TIMESTAMP AT TIME ZONE 'UTC'),
       "updated_at" = CURRENT_TIMESTAMP
     WHERE "id" = CAST(${input.runId} AS uuid)
       AND "organization_id" = CAST(${input.organizationId} AS uuid)
@@ -202,7 +202,7 @@ export const updateDeepWaterResearchRun = async (
   const status = input.status ?? null
   const teamId = input.teamId
   const threadId = input.threadId
-  const completedAt = input.completedAt === undefined ? null : input.completedAt
+  const completedAt = input.completedAt?.toISOString() ?? null
 
   // A Knowledge page is only stamped onto the run after we confirm it exists and
   // belongs to the same organization — a prompt-injected id must never point the
@@ -272,7 +272,8 @@ export const updateDeepWaterResearchRun = async (
         END,
         "completed_at" = CASE
           WHEN CAST(${shouldComplete} AS boolean)
-            THEN COALESCE("completed_at", CAST(${completedAt} AS timestamp), CURRENT_TIMESTAMP)
+            THEN COALESCE("completed_at", CAST(${completedAt} AS timestamptz) AT TIME ZONE 'UTC',
+              CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
           ELSE "completed_at"
         END,
         "updated_at" = CURRENT_TIMESTAMP

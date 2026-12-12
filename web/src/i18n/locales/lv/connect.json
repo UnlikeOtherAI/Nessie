@@ -1,0 +1,130 @@
+{
+  "codingLaunch": "Lai sāktu programmēšanas sesijas no pievienotas lietotnes, atveriet Jūsu iestatījumi → Drošība → Nessie MCP. Atlasiet lietotni, T3 vidi un Nessie aģentu un apstipriniet atļauju. Tajā pašā lapā atļauju var atsaukt.",
+  "address": {
+    "heading": "Adrese",
+    "intro": "Claude un citiem pielāgotajiem klientiem izmantojiet vispārējo MCP adresi.",
+    "summary": "AI lietotnei, kas atbalsta attālo MCP ar OAuth, nokopējiet šo adresi. Nessie atver pieteikšanās un apstiprināšanas ekrānu, kurā redzama lietotne un vieta, uz kuru atgriezīsieties.",
+    "apiAddress": "Varat izmantot arī <code>{{apiEndpoint}}</code>. Uzņēmuma izvietošanai nokopējiet servera adresi sadaļā <strong>Your settings › Security › Nessie MCP</strong>."
+  },
+  "chatgpt": {
+    "scope": "Pierakstieties ar savu ierasto Nessie kontu, izvēlieties komandu un pārskatiet ChatGPT piešķirtās atļaujas. Izvēlētajā komandā varat lūgt atrast projektu, atjaunināt pieteikumu, parādīt dokumentu sarakstu un lasīt dokumentus, izveidot vai rediģēt dokumenta melnrakstu, rediģēt izklājlapu, atrast klienta ierakstu, izlasīt ienākošos klientu ziņojumus vai sagatavot jaunumu vēstules melnrakstu. Varat arī sagatavot turpmāku ziņojumu izsūtnē vai sameklēt kanālu vai tālruņa numuru, ko komanda jau izmanto.",
+    "dev": "Ja piešķirsiet ChatGPT lasīšanas tiesības sadaļā Dev, varēsiet pārbaudīt programmēšanas sesijas statusu vai jautāt: „Kurš dators strādā ar kuru pieteikumu?” Lai sāktu vai mainītu sesiju, atveriet Nessie.",
+    "limits": "ChatGPT lietotne nevar sūtīt ziņas potenciālajiem klientiem, iegādāties tālruņa numurus, veikt maksājumus vai palaist programmēšanas sesijas vai aģentus. Lai to pievienotu pats, pievienojiet ChatGPT jaunu pielāgotu serveri.",
+    "steps": [
+      "Atveriet <plugins>ChatGPT Plugins</plugins>, izvēlieties plusa pogu un pēc tam <strong>Add custom MCP server</strong>.",
+      "Nosauciet to par <strong>Nessie</strong> un sadaļā <strong>Savienojums</strong> ievadiet <code>{{endpoint}}</code>.",
+      "Autentifikācijai izvēlieties OAuth. ChatGPT reģistrējas Nessie; nekas cits nav jāaizpilda.",
+      "Apstipriniet brīdinājumu par pielāgotiem serveriem un pēc tam nospiediet <strong>Create as a plugin</strong>.",
+      "Instalējiet Nessie no saviem spraudņiem un sarunā atlasiet to, ierakstot <code>@</code>. Kad ChatGPT atver Nessie, ja nepieciešams, piesakieties, pārskatiet, ko tas drīkst darīt, un izvēlieties <strong>Allow</strong>."
+    ],
+    "plans": "Vai varat pievienot pielāgotu serveri, ir atkarīgs no jūsu ChatGPT plāna un, uzņēmuma darbtelpā, no tā, ko atļauj tās administratori. OpenAI laiku pa laikam maina šos vadības elementus; ja jūsu izskatās citādi, izpildiet <openai>OpenAI pašreizējos soļus</openai> ar iepriekš minēto adresi."
+  },
+  "claude": {
+    "intro": "Claude tīmeklī vai Claude Desktop:",
+    "steps": [
+      "Sadaļā <strong>Customize › Connectors</strong> izvēlieties <strong>Add</strong> un atlasiet pielāgota tīmekļa savienotāja opciju.",
+      "Nosauciet savienotāju <strong>Nessie</strong>, kā tā URL ievadiet <code>{{endpoint}}</code> un izvēlieties <strong>Continue</strong>.",
+      "Pārskatiet noteiktos iestatījumus. OAuth klientam izvēlieties <strong>Sign in now</strong> un <strong>Register automatically</strong>.",
+      "Pabeidziet savienotāja pievienošanu. Kad Claude atver Nessie, pārskatiet piekļuvi un izvēlieties <strong>Allow</strong>."
+    ],
+    "teamPlans": "Team vai Enterprise plānā īpašnieks savienotāju pievieno vienreiz, sadaļā <strong>Organization settings › Connectors</strong>, un katra persona to pēc tam savieno ar savu Nessie kontu. Anthropic rokasgrāmata: <anthropic>Pievienot savienotāju, kura nav direktorijā</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Pēc tam sesijā palaidiet <code>/mcp</code> un izvēlieties autentificēties; Claude Code atver jūsu pārlūkprogrammu. Pats nepievienojiet galveni <code>Authorization</code>."
+  },
+  "other": {
+    "heading": "Jebkurš cits MCP klients",
+    "body": "Nessie runā straumējamā HTTP un MCP autorizācijas profilā: OAuth 2.1 ar PKCE (S256), dinamisku klienta reģistrāciju, atjaunošanas pilnvarām un resursu indikatoriem. Klientam, kas atbalsta attālus serverus ar OAuth, nepieciešama tikai adrese. Komandrindas aģents, kas nevar atvērt pārlūkprogrammu, savienojas ar īsu kodu; skatiet <mcp>MCP un pievienotie rīki</mcp>."
+  },
+  "decide": {
+    "heading": "Ko jūs izlemjat, savienojot",
+    "intro": "Pārlūkā atlasiet komandu pēc organizācijas nosaukuma un komandas attēla vai iniciāļiem. Sadaļā <strong>Connect a program</strong> pārbaudiet kontu, komandu un atgriešanās adresi. Turpiniet tikai tad, ja savienojumu šajā lietotnē tikko sākāt.",
+    "items": [
+      "<strong>Ko tā drīkst darīt.</strong> Sākumā ir atlasītas visas pieprasītās atļaujas. Noņemiet atzīmi, lai tās izvēlētos pa vienai, vai atlasiet visas un noņemiet nevēlamās. Dokumenta publicēšana nekad nav atļauja: lietotne var tikai lūgt, un jūs apstiprināt katru no tiem.",
+      "<strong>Which teams.</strong> Savienojumiem, kas piedāvā izvēli, sāciet ar pašreizējo komandu vai izvēlieties <strong>All my teams</strong>. Tas ietver komandas, kurām pievienosieties vēlāk. Lietotne vienlaikus darbojas vienā komandā, un tiek piemēroti katras komandas noteikumi."
+    ],
+    "lifetime": "Savienojums ir spēkā, līdz to atsaucat vai līdz lietotne 90 dienas to neizmanto. Katru reizi, kad lietotne to izmanto, 90 dienas sākas no jauna."
+  },
+  "can": {
+    "heading": "Ko tā var darīt",
+    "items": [
+      "<strong>Uzdevumi:</strong> atrast projektus un dēļus, izveidot, rediģēt un pārvietot uzdevumus, komentēt, pievienot failus, piesaistīt dokumentus, kurus varat lasīt, un pārvaldīt etiķetes, uzdevumu veidus un kontrolsarakstus.",
+      "<strong>Dokumenti:</strong> lasīt jūsu zināšanu telpas, sagatavot un rediģēt dokumentus un spreadsheets un lūgt jums publicēt vienu no tiem.",
+      "<strong>Clients:</strong> lasiet atļautās klientu sarunas un kontaktus, pārvaldiet sarunas un sarakstus, kā arī sagatavojiet jaunumus vai uzrunas. Klientu atbildēm un uzrunu nosūtīšanai nepieciešama <strong>Message customers</strong>. Jaunumus joprojām nosūta persona.",
+      "<strong>Aģenti:</strong> lasiet aģentus, kurus redzat, un to iestatījumus. Ar <strong>Veidot un mainīt aģentus</strong> varat arī izveidot aģentus un mainīt tos, kurus drīkstat rediģēt."
+    ],
+    "phoneVerification": "Lai apstiprinātu savu tālruņa numuru, atver lietotnes sniegto saiti un ievadi īsziņā saņemto kodu rīkā Nessie.",
+    "start": "Sāciet sarunu ar kaut ko līdzīgu “uzskaiti manus Nessie projektus”."
+  },
+  "tools": {
+    "heading": "Kā lietotne atrod rīkus",
+    "body": "Nessie grupē savus rīkus sadaļās, piemēram, Projekti un pieteikumi, Dokumenti, Pasts un Finanses. Kad lietotne izveido savienojumu, tā saņem pa vienai rindai par katru sadaļu. Tad tā atver sadaļu, lai redzētu tās rīku nosaukumus, un nolasa tikai to rīku ievaddatus, kas tai vajadzīgi. Katra atbilde paliek īsa, tāpēc lietotnei paliek vieta jūsu darbam.",
+    "skills": "Katrai sadaļai ir īss ceļvedis, ko lietotne izlasa vispirms: kam sadaļa paredzēta, no kurienes nāk katrs vajadzīgais ID un kuri soļi paliek jums, piemēram, apstiprinājumi, paroles un maksājumi. Ceļvedis nepiešķir nekādas tiesības: katrs rīks joprojām darbojas ar jūsu piekļuvi un jūsu atzīmētajām atļaujām."
+  },
+  "agents": {
+    "title": "Mainiet aģentu no savienotas lietotnes",
+    "text": [
+      "Savienojot atzīmējiet <strong>Veidot un mainīt aģentus</strong>, un lietotne var mainīt jebkuru aģentu, kuru drīkstat rediģēt, tāpat kā to dara aģenta lapa Nessie. Jautājiet vienkāršos vārdos, piemēram: „dodiet Copywriter mūsu pārdošanas prasmi un pamodiniet to katru darbdienu plkst. 9:00”."
+    ],
+    "items": [
+      "<strong>Iestatījumi:</strong> vārds, amats, norādījumi, personība, modeļa līmenis, domāšana un pūles, darba konteksts, balss, kurā tas runā zvanā, kontrolsaraksti un katras palaišanas noklusējuma kredītu mērķis (ieteikums, kas nekad neaptur darbu).",
+      "<strong>AGENTS.md un personality.md:</strong> lietotne lasa un saglabā šos failus ar saviem dokumentu rīkiem. Faili saglabā savus nosaukumus, un saglabāt tos var tikai tas, kas drīkst rediģēt aģentu.",
+      "<strong>Prasmes, apakšaģenti, atmiņas, komandu telpas un palaidēji:</strong> kuras prasmes tas izmanto, kam nodod darbu, vai tas glabā atmiņas, kurās komandu telpās ir un kas to pamodina.",
+      "<strong>Rīki, mākoņa pārlūkprogramma un datori:</strong> ko aģents drīkst izmantot, kā to rāda tā <strong>Access</strong>, un kuros datoros tas var strādāt."
+    ],
+    "after": [
+      "Katrai izmaiņai nepieciešams tāds pats statuss kā aģenta lapā. Aizsargātajiem rīkiem, mākoņa pārlūkprogrammai, komandu telpām un kontrolsaraksta slēdzim nepieciešams organizācijas īpašnieks vai administrators. Ļaut aģentam izmantot datoru prasa personu, kas pārvalda šo datoru.",
+      "Aģenta portrets, webhook parakstīšanas noslēpums, aģenta nodošana un dzēšana paliek tikai Nessie."
+    ]
+  },
+  "mail": {
+    "heading": "Jautājumi par jūsu pastu",
+    "intro": "Lietotne var strādāt ar Nessie savienotajām pastkastēm un atbildēt uz jautājumiem, piemēram, „Kurā pastkastē pienāca labotais piedāvājums?”. Iestatiet to sadaļā <strong>Jūsu iestatījumi › Drošība › Nessie MCP</strong>. Lietotne nelasa pastu, kamēr neatļaujat:",
+    "items": [
+      "<strong>Katru pastkastīti atzīmējat jūs.</strong> Apstiprināšanas ekrānā atzīmējiet <strong>Lasīt izvēlētās pastkastītes</strong> un pēc tam katru pastkastīti, ko lietotne drīkst lasīt. Redzat katras adresi un to, vai tā ir jūsu vai kopīgota ar komandu. Sākumā nekas nav atzīmēts, un katrai papildu komandai ir sava izvēle.",
+      "<strong>Change the mailbox list.</strong> Atveriet <strong>Your settings › Security › Nessie MCP</strong>, atsauciet programmu un pievienojiet to vēlreiz ar jauno izvēli. Jaunizveidotās pastkastes paliek neatzīmētas.",
+      "<strong>Mainīšana un sūtīšana ir atsevišķas atļaujas.</strong> Lasīšana ļauj lietotnei meklēt izvēlētajās pastkastēs, neprasot katru reizi. Kārtot, gatavot melnrakstus vai sūtīt tā var tikai tad, ja atļaujat arī to. Sūtīšanu var atsaukt 15 sekundes.",
+      "<strong>Klientu e-pasta kanāli ir atsevišķi.</strong> Lietotne lasa kanāla sarunas ar atļauju <strong>Lasīt Klientus</strong>, un tikai to, ko Klienti ir saņēmuši."
+    ],
+    "retention": "Vēstules, ko lietotne jau ir izlasījusi, paliek pie tās saskaņā ar tās pašas privātuma un glabāšanas noteikumiem. Atsaukšana aptur turpmāku lasīšanu, bet neizdzēš to, ko lietotne saglabāja."
+  },
+  "manage": {
+    "heading": "Savu savienoto redzēšana un atvienošana",
+    "body": "Atveriet <strong>Your settings › Security › Nessie MCP</strong> un atlasiet programmu, lai pārskatītu tās atļaujas un komandas. Izvēlieties <strong>Revoke</strong>, lai beigtu tās piekļuvi. Organizācijas īpašnieki un administratori organizācijas savienojumus var pārvaldīt sadaļā <strong>Admin › Security › Nessie MCP</strong>."
+  },
+  "trouble": {
+    "heading": "Ja kaut kas noiet greizi",
+    "items": [
+      "<strong>“Savienojiet Nessie vēlreiz.”</strong> Lietotne 90 dienas nav izmantojusi savienojumu, savienojums ir atsaukts vai jūs izrakstījāties visur. Noņemiet Nessie no lietotnes un pievienojiet to vēlreiz.",
+      "<strong>“Šis savienojuma pieprasījums ir beidzies vai jau ir atbildēts.”</strong> Apstiprinājuma ekrāns gaida desmit minūtes. Sāciet savienošanu vēlreiz no lietotnes. Aizveriet ziņojumu, lai atgrieztos Nessie drošības iestatījumos.",
+      "<strong>Rīks saka, ka atļauja trūkst.</strong> Jūs to neatzīmējāt, kad atļāvāt lietotni. Atsaukt savienojumu un savienot vēlreiz, to atzīmējot.",
+      "<strong>“Šis savienojums vairs nevar sasniegt komandu…”</strong> Jūs aizgājāt no šīs komandas. Savienojuma citas komandas turpina strādāt; savienojiet vēlreiz, lai to pievienotu atpakaļ.",
+      "Ja pēc apstiprināšanas neizdodas pierakstīties, sāciet savienošanu vēlreiz no tās pašas lietotnes. Claude Code gadījumā pabeidziet pierakstīšanos datorā, kurā darbojas Claude Code."
+    ]
+  },
+  "externalServices": {
+    "title": "Pievienojiet pakalpojumu aģentiem Nessie",
+    "text": [
+      "Lai Nessie aģenti varētu izmantot ārēju pakalpojumu, atveriet <strong>Apps</strong>. Izpildiet <mcp>pakalpojuma savienojuma darbības</mcp>, lai pievienotu kontu vai attālo MCP serveri."
+    ]
+  },
+  "discover": {
+    "heading": "Aģentiem un rīkiem, kas atrod serverus",
+    "intro": "Nessie publicē standarta dokumentus, ko meklē aģents:",
+    "catalogs": "<code>{{catalog}}</code> un <code>{{apiCatalog}}</code> — AI katalogs, kas nosauc servera karti adresē <code>{{serverCard}}</code> (MCP servera kartes, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> un <code>{{authorizationServer}}</code> — kā pieteikties (RFC 9728 un RFC 8414). Neautentificēts izsaukums MCP galapunktam norāda uz pirmo.",
+    "registry": "<code>{{registryName}}</code> oficiālajā MCP reģistrā.",
+    "llms": "<code>{{llms}}</code> — šī lapa un pārējā dokumentācija valodas modelim lasīšanai."
+  },
+  "teamAccess": {
+    "title": "Pievienojiet komandu pievienotai programmai",
+    "steps": [
+      "Pārslēdzieties uz komandu, kuru vēlaties pievienot.",
+      "Atveriet <strong>Your settings › Security › Nessie MCP</strong>, atveriet programmu un šai komandai atlasiet pogu <strong>Add</strong>.",
+      "Piekļuvi visām savām komandām apstipriniet vienreiz. Lai kopīgotu citas komandas pastkastes, atveriet programmu šajā komandā un pirms apstiprināšanas izvēlieties pastkastes."
+    ],
+    "after": [
+      "Lai iekļautu visas komandas, ko varat izmantot, atveriet programmu komandā, kurā to pievienojāt, un, ja pieejams, atlasiet <strong>Allow all teams</strong>."
+    ]
+  }
+}

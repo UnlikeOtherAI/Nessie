@@ -1,7 +1,8 @@
+import { ClientTaskClosedError, enqueueClientTaskReminder } from './client-task-reminders.js'
 import type { Prisma, PrismaClient, TaskPriority } from '@prisma/client'
 import { claimTaskEmbeddingInTransaction } from '@nessie/db'
-import { renumberTicketWorkQueuesForTaskInTransaction } from '@nessie/executor-manage'
-import type { TaskEmbedOrigin, TaskEventOrigin } from '@nessie/schemas'
+import { recordPriorityChange } from './task-triage.js'
+import type { AuthorizedActionContext, TaskEmbedOrigin, TaskEventOrigin } from '@nessie/schemas'
 
 import { projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
 import { linkUploadsToTask, mapProjectTaskWithCount, recordAttachmentsAdded } from './task-attachments.js'
@@ -22,7 +23,9 @@ import {
   touchesTaskHierarchy,
   type TaskHierarchyError,
 } from './task-hierarchy.js'
-import { SYSTEM_TASK_EVENT_ORIGIN, taskEventBy } from './task-access.js'
+import { isUuid, SYSTEM_TASK_EVENT_ORIGIN, taskEventBy } from './task-access.js'
+import { ticketRecipientsForActor } from './project-task-assignment.js'
+import type { UoaRosterDeps } from './uoa-org-roster.js'
 import { recordTaskEvent, taskDetailSha256 } from './task-event-dispatch.js'
 import {
   type BoardSourceWriteBack,
@@ -41,6 +44,8 @@ export type ProjectTaskUpdateFields = {
   detail?: string | null
   priority?: TaskPriority
   dueDate?: Date | null
+  remindAt?: Date | null
+  reason?: string
   archivedAt?: Date | null
   storyPoints?: number | null
   /** A partial merge of custom field values; `null` clears one. */
@@ -65,6 +70,9 @@ export const updateProjectTask = async (
   prisma: PrismaClient,
   input: {
     taskId: string
+    /** Client next steps cannot be rescheduled after a concurrent close. */
+    requireOpen?: boolean
+    preserveReminderOffset?: boolean
     organizationId: string
     fields: ProjectTaskUpdateFields
     /**
@@ -80,10 +88,14 @@ export const updateProjectTask = async (
     unattended?: boolean
     /** The authenticated door, stamped by the caller's auth layer; absent ⇒ `system`. */
     origin?: TaskEventOrigin
+    actorContext?: AuthorizedActionContext
+    /** Live UOA roster dependencies used when validating `user` custom fields. */
+    rosterDeps?: UoaRosterDeps
     /** The door's own read gate, asked of a newly named epic: one the caller cannot read is not found. */
     parentReadable?: ParentReadable
   },
   writeBack?: BoardSourceWriteBack,
+  transaction?: Prisma.TransactionClient,
 ): Promise<
   | ProjectTaskRecord
   | { error: 'NOT_FOUND' }
@@ -93,7 +105,8 @@ export const updateProjectTask = async (
   | TaskHierarchyError
   | BoardSourceWriteBackError
 > => {
-  const existing = await prisma.task.findFirst({
+  const db = transaction ?? prisma
+  const existing = await db.task.findFirst({
     where: { id: input.taskId, organizationId: input.organizationId },
     select: {
       id: true,
@@ -112,7 +125,7 @@ export const updateProjectTask = async (
   const labelPlan = input.fields.labelIds === undefined
     ? null
     : await planTaskLabels(
-        prisma,
+        db,
         {
           id: existing.id,
           projectId: existing.projectId,
@@ -124,7 +137,7 @@ export const updateProjectTask = async (
   if (labelPlan && 'error' in labelPlan) return labelPlan
   // Before any provider write, like the label plan: a refusal never follows a
   // write that already reached Jira. Checked again under the row lock below.
-  const typeRefusal = await refuseTaskTypeOffBoard(prisma, existing, input.fields.typeId)
+  const typeRefusal = await refuseTaskTypeOffBoard(db, existing, input.fields.typeId)
   if (typeRefusal) return typeRefusal
   // The epic and what a type change does to it (H2–H8), planned before any
   // provider write too, and decided again under the row and project locks.
@@ -133,7 +146,7 @@ export const updateProjectTask = async (
     ...(input.fields.parentTaskId !== undefined ? { parentTaskId: input.fields.parentTaskId } : {}),
   }
   const hierarchy = touchesTaskHierarchy(hierarchyPatch)
-    ? await planTaskHierarchy(prisma, existing, hierarchyPatch, 'clear', { parentReadable: input.parentReadable })
+    ? await planTaskHierarchy(db, existing, hierarchyPatch, 'clear', { parentReadable: input.parentReadable })
     : null
   if (hierarchy && 'error' in hierarchy) return hierarchy
 
@@ -153,22 +166,32 @@ export const updateProjectTask = async (
     const userIds = Object.entries(patch)
       .filter(([fieldId, value]) => userFieldIds.has(fieldId) && typeof value === 'string')
       .map(([, value]) => value as string)
-    const activeMembers = new Set(
-      (
-        await prisma.organizationMember.findMany({
-          // Liveness is on the membership, not the user: a deactivated member
-          // keeps their row so an owner can reactivate them.
-          where: {
-            organizationId: input.organizationId,
-            userId: { in: userIds },
-            deactivatedAt: null,
-          },
-          select: { userId: true },
-        })
-      ).map((member) => member.userId),
-    )
+    // Validate UUIDs before touching Postgres or the live roster, and skip the
+    // roster completely when only null/non-user fields are patched so clearing
+    // stays independent of roster availability.
+    const validUserIds = userIds.filter(isUuid)
+    let activeMembers: ReadonlySet<string> = new Set()
+    if (validUserIds.length > 0) {
+      if (input.actorContext) {
+        const recipients = await ticketRecipientsForActor(prisma, input.actorContext, input.rosterDeps)
+        activeMembers = new Set(recipients.keys())
+      } else {
+        activeMembers = new Set(
+          (
+            await db.organizationMember.findMany({
+              where: {
+                organizationId: input.organizationId,
+                userId: { in: validUserIds },
+                deactivatedAt: null,
+              },
+              select: { userId: true },
+            })
+          ).map((member) => member.userId),
+        )
+      }
+    }
     const failure = validateFieldValuesPatch(definitions, patch, (userId) =>
-      activeMembers.has(userId),
+      isUuid(userId) && activeMembers.has(userId),
     )
     if (failure) return failure
   }
@@ -179,6 +202,11 @@ export const updateProjectTask = async (
   // request, becomes the mirror.
   const fields = { ...input.fields }
   let labelsWrittenUpstream = false
+  let appliedDetail = input.fields.detail
+  if (!writeBack && existing.externalLink && (fields.title !== undefined || fields.detail !== undefined
+    || fields.dueDate !== undefined || labelPlan?.upstreamLabelIds)) {
+    return { error: 'SOURCE_UNAVAILABLE', detail: 'The provider connection is unavailable.' }
+  }
   if (writeBack) {
     const change = {
       ...(labelPlan?.upstreamLabelIds ? { labelIds: labelPlan.upstreamLabelIds } : {}),
@@ -189,12 +217,18 @@ export const updateProjectTask = async (
         : {}),
     }
     if (Object.keys(change).length > 0) {
-      const outcome = await writeBack.apply({ taskId: input.taskId, change })
+      const outcome = await writeBack.apply({ taskId: input.taskId, change,
+        actor: { actorId: input.actorId ?? null, actorContext: input.actorContext,
+          agentId: input.agentId, unattended: input.unattended, origin: input.origin } })
+      if (!outcome && existing.externalLink) {
+        return { error: 'SOURCE_UNAVAILABLE', detail: 'This ticket is no longer linked to its source.' }
+      }
       if (outcome && 'error' in outcome) return outcome
       // The echo already wrote those columns; writing them again from the
       // request would overwrite whatever the provider actually stored.
       if (outcome) {
         labelsWrittenUpstream = Boolean(labelPlan?.upstreamLabelIds)
+        if (outcome.projection) appliedDetail = outcome.projection.detail
         delete fields.title
         delete fields.detail
         delete fields.dueDate
@@ -202,6 +236,7 @@ export const updateProjectTask = async (
     }
   }
 
+  let effectiveReminderAt = fields.remindAt
   const data: Prisma.TaskUncheckedUpdateInput = {}
   if (fields.typeId !== undefined) data.typeId = fields.typeId
   if (fields.title !== undefined) data.title = fields.title
@@ -209,15 +244,38 @@ export const updateProjectTask = async (
   if (fields.detail !== undefined) data.detail = fields.detail
   if (fields.priority !== undefined) data.priority = fields.priority
   if (fields.dueDate !== undefined) data.dueDate = fields.dueDate
+  if (fields.remindAt !== undefined) {
+    data.remindAt = fields.remindAt
+    data.reminderGeneration = { increment: 1 }
+  }
   if (fields.archivedAt !== undefined) data.archivedAt = fields.archivedAt
   if (fields.storyPoints !== undefined) data.storyPoints = fields.storyPoints
 
+  const write = <T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> =>
+    transaction ? work(transaction) : prisma.$transaction(work)
   const task = await catchTaskHierarchyRefusal(() =>
-    catchTaskTypeOffBoard(fields.typeId, () => prisma.$transaction(async (tx) => {
+    catchTaskTypeOffBoard(fields.typeId, () => write(async (tx) => {
     // The rows first, as every task write takes them — the ticket and an epic
     // it newly names, in id order. A move to another board holds the ticket's
     // row too, so the type is checked against the board the write lands on,
     // and `from` is what the ticket really had.
+    if (input.requireOpen || fields.remindAt !== undefined || fields.dueDate !== undefined) {
+      await tx.$queryRaw`SELECT id FROM tasks WHERE id = ${existing.id}::uuid FOR UPDATE`
+    }
+    if (input.requireOpen) {
+      const current = await tx.task.findUniqueOrThrow({ where: { id: existing.id }, select: { status: true } })
+      if (['done', 'cancelled', 'failed'].includes(current.status)) throw new ClientTaskClosedError()
+    }
+    const previousTiming = fields.dueDate !== undefined || fields.remindAt !== undefined
+      ? await tx.task.findUniqueOrThrow({ where: { id: existing.id },
+          select: { dueDate: true, remindAt: true } }) : null
+    if (input.preserveReminderOffset && fields.dueDate && previousTiming) {
+      effectiveReminderAt = previousTiming.remindAt
+        ? new Date(fields.dueDate.getTime() + previousTiming.remindAt.getTime()
+          - (previousTiming.dueDate ?? previousTiming.remindAt).getTime()) : null
+      data.remindAt = effectiveReminderAt
+      data.reminderGeneration = { increment: 1 }
+    }
     if (hierarchy) await lockTaskHierarchyRows(tx, hierarchy)
     const typeChange = fields.typeId !== undefined
       ? await lockTaskForTypeChange(tx, existing.id, fields.typeId)
@@ -226,6 +284,7 @@ export const updateProjectTask = async (
     const settled = hierarchy ? await lockAndCheckTaskHierarchy(tx, hierarchy) : null
     const write: Prisma.TaskUncheckedUpdateInput = {
       ...data,
+      ...(settled?.parentChange ? { parentPosition: null } : {}),
       ...(fields.parentTaskId !== undefined ? { parentTaskId: fields.parentTaskId } : {}),
       // A ticket becoming an epic leaves its sprint in the same write (H8).
       ...(settled?.clearIteration ? { iterationId: null } : {}),
@@ -259,14 +318,14 @@ export const updateProjectTask = async (
     // now is still what this author wrote (`detailSha256`), and whether the
     // text its agent last saw is the one this edit changed
     // (`previousDetailSha256`), which is when a diff is this author's alone.
-    if (input.fields.detail !== undefined && (input.fields.detail ?? null) !== existing.detail) {
+    if (input.fields.detail !== undefined && appliedDetail !== existing.detail) {
       await recordTaskEvent(tx, {
         taskId: existing.id,
         eventType: 'detail_edited',
         payload: {
           by,
           origin,
-          detailSha256: taskDetailSha256(input.fields.detail ?? null),
+          detailSha256: taskDetailSha256(appliedDetail ?? null),
           previousDetailSha256: taskDetailSha256(existing.detail),
         },
         scope,
@@ -275,13 +334,7 @@ export const updateProjectTask = async (
     // A priority change wrote nothing before ticket triggers followed it. On a
     // queued ticket it re-sorts the machine queue it waits in, and wakes nothing.
     if (fields.priority !== undefined && fields.priority !== existing.priority) {
-      await recordTaskEvent(tx, {
-        taskId: existing.id,
-        eventType: 'priority_changed',
-        payload: { ...(by ? { by } : {}), origin, from: existing.priority, to: fields.priority },
-        scope,
-      })
-      await renumberTicketWorkQueuesForTaskInTransaction(tx, existing.id)
+      await recordPriorityChange(tx, existing, fields.priority, by, origin)
     }
     if (input.actorId && input.fields.attachmentIds?.length) {
       const linked = await linkUploadsToTask(tx, {
@@ -296,10 +349,20 @@ export const updateProjectTask = async (
         attachmentIds: linked,
       })
     }
+    if (previousTiming) await recordTaskEvent(tx, { taskId: existing.id, eventType: 'schedule_changed',
+      payload: { ...(by ? { by } : {}), origin,
+        from: { dueDate: previousTiming.dueDate?.toISOString() ?? null,
+          remindAt: previousTiming.remindAt?.toISOString() ?? null },
+        to: {
+          dueDate: (fields.dueDate === undefined ? previousTiming.dueDate : fields.dueDate)?.toISOString() ?? null,
+          remindAt: (effectiveReminderAt === undefined
+            ? previousTiming.remindAt : effectiveReminderAt)?.toISOString() ?? null },
+        ...(fields.reason ? { reason: fields.reason } : {}) }, scope })
     const updated = await tx.task.findFirstOrThrow({
       where: { id: existing.id },
       include: projectTaskInclude,
     })
+    if (effectiveReminderAt !== undefined) await enqueueClientTaskReminder(tx, updated)
     if (input.embedding) {
       await claimTaskEmbeddingInTransaction(tx, {
         detail: updated.detail,
@@ -314,5 +377,5 @@ export const updateProjectTask = async (
     return updated
   })))
   if ('error' in task) return task
-  return mapProjectTaskWithCount(prisma, task)
+  return mapProjectTaskWithCount(db, task)
 }

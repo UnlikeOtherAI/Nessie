@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Popover } from '../../../components/overlays/Popover'
-import { ProjectAvatar } from '../../../components/primitives/ProjectAvatar'
+import { ProjectAvatar } from '../../../components/shared/ProjectAvatar'
 import { AvatarUploadPanel } from '../../../components/shared/AvatarUploadPanel'
 import { EmojiPickerPanel } from '../../../components/shared/EmojiPickerPanel'
 import { uploadAttachment } from '../../../lib/uploads'
@@ -14,7 +14,6 @@ export type ProjectPicture = {
 
 type ProjectPictureFieldProps = {
   disabled: boolean
-  onBusyChange: (busy: boolean) => void
   onChange: (picture: ProjectPicture) => void
   picture: ProjectPicture
 }
@@ -29,7 +28,6 @@ type ProjectPictureFieldProps = {
  */
 export const ProjectPictureField = ({
   disabled,
-  onBusyChange,
   onChange,
   picture,
 }: ProjectPictureFieldProps) => {
@@ -44,7 +42,6 @@ export const ProjectPictureField = ({
   const savePhoto = async (blob: Blob) => {
     setError(null)
     setUploading(true)
-    onBusyChange(true)
     try {
       const attachment = await uploadAttachment(
         new File([blob], 'project-avatar.png', { type: 'image/png' }),
@@ -56,7 +53,6 @@ export const ProjectPictureField = ({
       throw cause
     } finally {
       setUploading(false)
-      onBusyChange(false)
     }
   }
 

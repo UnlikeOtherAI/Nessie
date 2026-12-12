@@ -1,17 +1,20 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { GOOGLE_CAPABILITIES } from '@nessie/schemas'
+import { GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES } from '@nessie/schemas'
+import { GOOGLE_CAPABILITIES } from '@nessie/schemas/google-capabilities'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { installGoogleFixtureSession, runNativeConversationReturn, runNativeGoogleJourneys } from './native.mjs'
 
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/google-permissions')
 await mkdir(screenshots, { recursive: true })
-const admin = await startAdmin()
+const admin = await startAdmin({ reuseExisting: false })
 const html = await (await fetch(`${ADMIN_URL}/e2e/google-permissions/index.html`)).text()
 const browser = await launchBrowser()
 const context = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'en-GB' })
+await installGoogleFixtureSession(context)
 const errors = []
 const page = await context.newPage()
 page.setDefaultTimeout(60000)
@@ -31,6 +34,7 @@ const expectedProducts = GOOGLE_CAPABILITIES.map(({ id }) => id.split('.')[0])
 const productIcons = (scope) => page.locator(`${scope} svg[data-google-product]`)
   .evaluateAll((icons) => icons.map((icon) => icon.getAttribute('data-google-product')))
 try {
+  await runNativeConversationReturn({ browser, html })
   // A person with no Google account is asked to connect one, and the card's
   // button lands on the first-connection picker rather than an account list.
   await openChatCards()
@@ -42,30 +46,48 @@ try {
   await page.getByRole('link', { name: 'Connect Google' }).click()
   await page.waitForURL('**/settings/google')
   await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
+  // Until the operator approves them, Drive, Docs, Sheets and Slides read
+  // "Not available yet", cannot be switched on, and Grant all never asks
+  // Google for them (it would show everyone the unverified-app warning).
+  // Checked before the admin journeys so it never depends on their navigation.
+  await page.evaluate(() => sessionStorage.setItem('google-fixture-operator-default', '1'))
+  await open()
+  await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
+  assert.equal(await page.getByTestId(/^capability-not-enabled-/).count(),
+    GOOGLE_CAPABILITIES.length - GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES.length)
+  assert.equal(await page.getByRole('switch', { name: 'Find and read your Google Drive files' }).isDisabled(), true)
+  await page.screenshot({ path: resolve(screenshots, 'google-operator-default.png'), fullPage: true })
+  await page.getByRole('button', { name: 'Grant all permissions' }).click()
+  await page.waitForURL('**/google-consent-fixture')
+  assert.deepEqual((await request()).capabilities, [...GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES])
+  await page.evaluate(() => sessionStorage.removeItem('google-fixture-operator-default'))
   await page.goto(`${ADMIN_URL}/admin/agents`)
-  await page.getByRole('link', { name: 'Google', exact: true }).waitFor()
-  const headings = await page.locator('nav .sidebar-menu-header-label').allTextContents()
-  assert.deepEqual(headings.slice(0, 3), ['Agents', 'Personal', 'Organisation'])
-  await page.getByRole('link', { name: 'Google', exact: true }).click()
+  // The admin menu's sections, in their current order; `allTextContents` reads at once, so wait for the first.
+  const sections = page.locator('nav .sidebar-menu-label').filter({ visible: true })
+  await sections.first().waitFor()
+  assert.deepEqual((await sections.allTextContents()).slice(0, 3), ['Agents', 'Workflows', 'Computers'])
+  const appsHome = page.getByRole('link', { name: 'Apps and connections', exact: true })
+  assert.equal(await appsHome.getAttribute('href'), '/admin/apps')
+  await page.goto(`${ADMIN_URL}/admin/personal/google`)
   await page.waitForURL('**/admin/personal/google')
   await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
-  assert.equal(await page.locator('#admin-nav-organisation').count(), 1)
+  assert.equal(await appsHome.getAttribute('aria-current'), 'page')
   await page.screenshot({ path: resolve(screenshots, 'google-in-admin.png'), fullPage: true })
   await page.evaluate(() => sessionStorage.setItem('google-fixture-connected', '1'))
   await page.reload()
   await page.getByText('alex@example.com', { exact: true }).click()
   await page.waitForURL('**/admin/personal/google/comms:google-fixture')
   await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
-  assert.equal(await page.getByRole('link', { name: 'Google', exact: true }).getAttribute('aria-current'), 'page')
+  assert.equal(await appsHome.getAttribute('aria-current'), 'page')
   await page.getByRole('button', { name: 'Back to Google', exact: true }).click()
   await page.waitForURL('**/admin/personal/google')
   await page.evaluate(() => sessionStorage.removeItem('google-fixture-connected'))
   await open()
-  assert.equal(await page.locator('#admin-nav-organisation').count(), 0)
+  assert.equal(await appsHome.count(), 0)
   await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
-  assert.equal(await page.getByRole('checkbox').count(), GOOGLE_CAPABILITIES.length)
-  assert.deepEqual(await productIcons('fieldset'), expectedProducts)
-  assert.deepEqual(await page.locator('fieldset svg[data-google-product]').first().boundingBox()
+  assert.equal(await page.getByRole('switch').count(), GOOGLE_CAPABILITIES.length)
+  assert.deepEqual(await productIcons('.settings-group'), expectedProducts)
+  assert.deepEqual(await page.locator('.settings-group svg[data-google-product]').first().boundingBox()
     .then((box) => [box?.width, box?.height]), [20, 20])
   await page.locator('svg[data-icon="google"]').waitFor()
   await page.screenshot({ path: resolve(screenshots, 'google-desktop.png'), fullPage: true })
@@ -73,9 +95,9 @@ try {
   await page.waitForURL('**/google-consent-fixture')
   assert.deepEqual((await request()).capabilities, GOOGLE_CAPABILITIES.map(({ id }) => id))
   await open()
-  // `all()` does not wait, so collect the checkboxes only once the picker is up.
+  // `all()` does not wait, so collect the switches only once the picker is up.
   await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
-  for (const box of await page.getByRole('checkbox').all()) await box.uncheck()
+  for (const box of await page.getByRole('switch').all()) await box.uncheck()
   assert.equal(await page.getByRole('button', { name: 'Grant selected permissions' }).isDisabled(), true)
   await page.getByLabel('Read your calendar', { exact: false }).check()
   await page.getByRole('button', { name: 'Grant selected permissions' }).click()
@@ -121,6 +143,7 @@ try {
   await page.screenshot({ path: resolve(screenshots, 'google-chat-cards-phone.png'), fullPage: true })
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
   assert.deepEqual(errors, [])
+  await runNativeGoogleJourneys({ browser, html, screenshots })
   console.log(`Google permission journeys passed. Screenshots: ${screenshots}`)
 } catch (error) {
   console.error(await page.locator('body').innerText())

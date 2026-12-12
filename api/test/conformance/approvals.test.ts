@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { registerApprovalRoutes } from '../../src/sections/workflows/routes/approvals.js'
+import { registerApprovalRoutes } from '../../src/routes/approvals.js'
 import { IDS, foreignOwner, makeApp, seedTenants } from './harness.js'
 import { TenantStore } from './tenant-store.js'
 
@@ -36,7 +36,7 @@ const seedApproval = (store: TenantStore) => {
 test('GET /api/v1/workflows/approvals never lists another org\'s approvals', async () => {
   const store = new TenantStore()
   seedApproval(store)
-  const app = makeApp(registerApprovalRoutes, store, foreignOwner(), { prefix: '/api/v1/workflows' })
+  const app = makeApp(registerApprovalRoutes, store, foreignOwner())
 
   const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/approvals' })
   assert.equal(res.statusCode, 200)
@@ -47,7 +47,7 @@ test('GET /api/v1/workflows/approvals never lists another org\'s approvals', asy
 test('GET /api/v1/workflows/approvals/:id 404s on another org\'s approval', async () => {
   const store = new TenantStore()
   seedApproval(store)
-  const app = makeApp(registerApprovalRoutes, store, foreignOwner(), { prefix: '/api/v1/workflows' })
+  const app = makeApp(registerApprovalRoutes, store, foreignOwner())
 
   const res = await app.inject({ method: 'GET', url: `/api/v1/workflows/approvals/${IDS.approvalA}` })
   assert.equal(res.statusCode, 404)
@@ -57,7 +57,7 @@ test('GET /api/v1/workflows/approvals/:id 404s on another org\'s approval', asyn
 test('POST /api/v1/workflows/approvals/:id/resolve rejects resolving another org\'s approval', async () => {
   const store = new TenantStore()
   const rows = seedApproval(store)
-  const app = makeApp(registerApprovalRoutes, store, foreignOwner(), { prefix: '/api/v1/workflows' })
+  const app = makeApp(registerApprovalRoutes, store, foreignOwner())
 
   const res = await app.inject({
     method: 'POST',

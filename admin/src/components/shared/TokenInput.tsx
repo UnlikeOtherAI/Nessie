@@ -136,14 +136,16 @@ export const TokenInput = ({
     onCreate(text)
       .then(({ id: createdId }) => {
         if (!selectedIds.includes(createdId)) onAdd(createdId)
-        resetQuery()
+        setQuery((current) => current.trim() === text ? '' : current)
+        setActiveIndex(null)
       })
       .catch(() => {
         setCreateError(t('tokenInput.createFailed'))
       })
       .finally(() => {
+        // The create gesture kept input focus. Completion must not reclaim it
+        // after the person has moved to another field.
         setCreating(null)
-        inputRef.current?.focus()
       })
   }
 

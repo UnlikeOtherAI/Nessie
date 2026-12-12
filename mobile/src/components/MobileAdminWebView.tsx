@@ -1,4 +1,9 @@
-import type { RefObject } from 'react'
+import { nativeChannelsHomeEnabled } from './NativeChannelsHome'
+import { nativeTeamPickerAvailable } from './NativeTeamPicker'
+import { nativeChatCapabilities } from './NativeChatPreview'
+import { useRef, type RefObject } from 'react'
+import { View } from 'react-native'
+import { nativeAdminCacheMessage, nativeAdminDocumentSource, respondToPreviewBlock } from '../../modules/nessie-admin-cache'
 import WebView from 'react-native-webview'
 import type {
   ShouldStartLoadRequest,
@@ -14,20 +19,30 @@ import {
   wrapNativeWebViewScript,
 } from '../lib/native-shell'
 import { isNativeVoiceCallAvailable } from '../../modules/nessie-voice-call'
+import { isNativeFileExportAvailable } from '../lib/native-file-storage'
+import { ADMIN_URL, APP_VARIANT, AUTH_CALLBACK_URL } from '../app-variant'
+import { adminOwnsOrigin } from '../lib/variant-identity'
 import { NATIVE_BACK_FORWARD_GESTURES } from '../lib/webview-back-gesture'
+import { NATIVE_STACK_WEBVIEW_ID } from '../lib/native-stack'
 
 type Props = {
+  chatActive?: boolean
+  nativeStack: boolean
   appIcon: NativeShellInfo['appIcon']
   backgroundColor: string
   bottomInset: number
   formFactor: NativeShellInfo['formFactor']
+  sideTabs: boolean
   initialPushPathResolved: boolean
   nativeAppForeground: RefObject<boolean>
+  onCacheFailure: () => void
+  onCachePreparing: () => void
   onError: (event: WebViewErrorEvent) => void
   onHttpError: (event: WebViewHttpErrorEvent) => void
   onLoadEnd: () => void
-  onLoadStart: () => void
+  onLoadStart: (url: string) => void
   onMessage: (event: WebViewMessageEvent) => void
+  onOpenWindow: (targetUrl: string) => void
   onRenderProcessGone: () => void
   onShouldStartLoadWithRequest: (request: ShouldStartLoadRequest) => boolean
   pendingPushPath: string | null
@@ -41,17 +56,21 @@ type Props = {
 
 /** The persistent admin WebView and the native safety boundary around its navigation. */
 export const MobileAdminWebView = ({
-  appIcon,
+  appIcon, chatActive, nativeStack,
   backgroundColor,
   bottomInset,
   formFactor,
+  sideTabs,
   initialPushPathResolved,
   nativeAppForeground,
+  onCacheFailure,
+  onCachePreparing,
   onError,
   onHttpError,
   onLoadEnd,
   onLoadStart,
   onMessage,
+  onOpenWindow,
   onRenderProcessGone,
   onShouldStartLoadWithRequest,
   pendingPushPath,
@@ -62,27 +81,53 @@ export const MobileAdminWebView = ({
   webRef,
   webviewKey,
 }: Props): React.JSX.Element | null => {
+  const cachePhase = useRef<'loading' | 'ready' | 'failed'>('loading')
+  const loadCompleted = useRef(false)
   if (!initialPushPathResolved) return null
   const shellInfo = {
     appIcon,
     bottomInset,
     clientId: pushSurfaceClientId,
+    channelsHome: nativeChannelsHomeEnabled, teamPicker: nativeTeamPickerAvailable,
+    ...nativeChatCapabilities(formFactor),
     formFactor,
+    sideTabs,
     pendingPushPath,
     platform,
     voiceCall: isNativeVoiceCallAvailable(),
+    connectorAuthorizationAcknowledgement: true,
+    fileExport: isNativeFileExportAvailable(),
+    authCallbackUrl: AUTH_CALLBACK_URL,
+    app: APP_VARIANT.id,
   }
+  const bootstrapScript = `window.__nessieNativeAdminOrigin = ${JSON.stringify(new URL(sourceUri).origin)};\n`
+    + nativeShellInfoScript(shellInfo)
 
-  return (
+  const cachedDocument = platform === 'ios' && adminOwnsOrigin(ADMIN_URL) ? nativeAdminDocumentSource(sourceUri) : null
+  const endLoad = (): void => {
+    if (cachedDocument && (cachePhase.current !== 'ready' || loadCompleted.current)) return
+    loadCompleted.current = true
+    runScript(nativeAppForegroundScript(nativeAppForeground.current))
+    onLoadEnd()
+  }
+  const installShell = `${bootstrapScript}\n${INJECTED}`
+  const beforeLoad = bootstrapScript + (cachedDocument
+    ? `\nwindow.__nessieNativeAdminDocumentReady = function () { ${installShell} };` : '')
+
+  const webView = (
     <WebView
       allowsBackForwardNavigationGestures={NATIVE_BACK_FORWARD_GESTURES}
+      // With a native stack the shell owns the ink above the navigation bar. The WebView's
+      // fullscreen-video workaround also restores its launch-time ink when a keyboard window appears.
+      autoManageStatusBarEnabled={!nativeStack}
       domStorageEnabled
+      cacheEnabled
       // WebKit sizes the up/down/done bar over the keyboard for form pages; a
       // chat composer has no fields to step between, so it is only a band of
       // lost height on the iPhone and the iPad.
       hideKeyboardAccessoryView
-      injectedJavaScriptBeforeContentLoaded={wrapNativeWebViewScript(nativeShellInfoScript(shellInfo))}
-      injectedJavaScript={wrapNativeWebViewScript(`${nativeShellInfoScript(shellInfo)}\n${INJECTED}`)}
+      injectedJavaScriptBeforeContentLoaded={wrapNativeWebViewScript(beforeLoad)}
+      injectedJavaScript={wrapNativeWebViewScript(`${bootstrapScript}\n${INJECTED}`)}
       key={webviewKey}
       // Calling the Personal Assistant captures audio in the WebView. Without
       // this the capture request is refused even once the OS has granted the
@@ -94,12 +139,28 @@ export const MobileAdminWebView = ({
       onContentProcessDidTerminate={() => webRef.current?.reload()}
       onError={onError}
       onHttpError={onHttpError}
-      onLoadEnd={() => {
-        runScript(nativeAppForegroundScript(nativeAppForeground.current))
-        onLoadEnd()
+      onLoadEnd={endLoad}
+      onLoadStart={(event) => {
+        if ('isHistoryUpdate' in event.nativeEvent && event.nativeEvent.isHistoryUpdate === true) return
+        cachePhase.current = 'loading'; loadCompleted.current = false
+        onLoadStart(event.nativeEvent.url)
       }}
-      onLoadStart={onLoadStart}
-      onMessage={onMessage}
+      onMessage={(event) => {
+        if (cachedDocument && cachePhase.current === 'loading'
+          && respondToPreviewBlock(event.nativeEvent.data, event.nativeEvent.url, ADMIN_URL, runScript)) return
+        const phase = cachedDocument && nativeAdminCacheMessage(
+          event.nativeEvent.data, event.nativeEvent.url, sourceUri,
+        )
+        if (!phase) { onMessage(event); return }
+        if (cachePhase.current !== 'loading') return
+        if (phase === 'preparing') onCachePreparing()
+        else if (phase === 'failed') { cachePhase.current = 'failed'; onCacheFailure() }
+        else { cachePhase.current = 'ready'; endLoad() }
+      }}
+      // Without a handler iOS loads a `target="_blank"` link into this
+      // WebView, where the navigation guard dropped it, so a chat link did
+      // nothing. The shell routes it like any other tap.
+      onOpenWindow={(event) => onOpenWindow(event.nativeEvent.targetUrl)}
       onRenderProcessGone={onRenderProcessGone}
       onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
       originWhitelist={['*']}
@@ -111,6 +172,7 @@ export const MobileAdminWebView = ({
       // button (nessie:full-refresh).
       pullToRefreshEnabled={false}
       ref={webRef}
+      renderError={() => <></>}
       // The document never scrolls: `body` is `overflow: hidden` at the live
       // height and every scroller is an element inside it. WKWebView still
       // gives its own scroll view room as the keyboard rises, measured against
@@ -122,8 +184,12 @@ export const MobileAdminWebView = ({
       // views and keep scrolling. iOS only: Android resizes the page instead.
       scrollEnabled={platform !== 'ios'}
       sharedCookiesEnabled
-      source={{ uri: sourceUri }}
+      source={cachedDocument ?? { uri: sourceUri }}
       style={{ flex: 1, backgroundColor }}
     />
   )
+  // The native stack finds the document by this name and shows it inside its own web screens.
+  return <View style={{ flex: 1 }} collapsable={false} testID={NATIVE_STACK_WEBVIEW_ID}
+    accessibilityElementsHidden={chatActive}
+    importantForAccessibility={chatActive ? 'no-hide-descendants' : 'auto'}>{webView}</View>
 }

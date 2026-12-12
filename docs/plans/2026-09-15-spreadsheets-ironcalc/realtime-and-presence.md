@@ -1,5 +1,14 @@
 # Live lane, envelopes, presence
 
+> **Historical (2026-11-03).** The lane now serves every page kind with a
+> presence surface (`api/src/routes/knowledge-live.ts`), and presence is the
+> shared collaboration layer: `collab.presence`, `.leave` and `.request`
+> replace the `sheet.presence*` events, and the door, collector and agent
+> publisher are no longer spreadsheet code. The current rules are
+> [collaboration presence](../../standards/collaboration-presence.md); the cell
+> anchor, draft and overlay stay in [spreadsheets](../../standards/spreadsheets.md).
+> The rest of this file records the original spreadsheet design.
+
 ## The lane
 
 One new hijacked SSE route, one new hub connection kind, one new NOTIFY

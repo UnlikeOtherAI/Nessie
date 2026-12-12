@@ -1,0 +1,99 @@
+{
+  "mode": {
+    "ariaLabel": "Wie viel der Einrichtung angezeigt wird",
+    "simple": "Einfach",
+    "advanced": "Erweitert",
+    "simpleHelp": "Nur die wichtigsten Entscheidungen. Alles andere behält seine aktuelle Einstellung.",
+    "advancedHelp": "Alle Einstellungen für diesen Agenten."
+  },
+  "newAgent": {
+    "ariaLabel": "Wie der Agent eingerichtet wird",
+    "simple": "Einfach",
+    "simpleTitle": "Beantworten Sie ein paar Fragen, den Rest wählt Nessie",
+    "advanced": "Erweitert",
+    "advancedTitle": "Legen Sie alle Optionen des Agenten selbst fest",
+    "assistant": "Assistent",
+    "assistantTitle": "Beschreiben Sie den Agenten im Gespräch mit dem Agenten-Designer",
+    "create": "Erstellen",
+    "createTitle": "Beschreiben Sie den Agenten, der Agent Designer richtet ihn ein"
+  },
+  "simple": {
+    "what": {
+      "title": "Was soll er tun?",
+      "label": "In Ihren eigenen Worten",
+      "help": "Beschreiben Sie, wofür der Agent da ist und wie er vorgehen soll. Daraus werden seine Anweisungen, die Sie später verfeinern können.",
+      "placeholder": "Zum Beispiel: Beantworte Kundenfragen zu Lieferzeiten und übergib an eine Person, wenn eine Bestellung verloren gegangen ist."
+    },
+    "suggest": {
+      "action": "Einrichtung vorschlagen",
+      "running": "Wird eingerichtet…",
+      "stop": "Stoppen",
+      "help": "Der Agenten-Designer ergänzt den Rest anhand Ihrer Beschreibung. Verbraucht Credits."
+    },
+    "name": {
+      "title": "Name und Rolle"
+    },
+    "audience": {
+      "title": "Wer kann ihn verwenden?"
+    },
+    "more": "Denkaufwand, Laufgrenzen, Stimme, einzelne Tools und Aufgaben behalten ihre Standardwerte.",
+    "openAdvanced": "Erweitert öffnen"
+  },
+  "settings": {
+    "more": "Seine Anweisungen finden Sie unter Anweisungen, seine Tools unter Zugang. Denkaufwand, Laufgrenzen, Stimme, Aufgaben, Eigentümerschaft und Löschen finden Sie unter Erweitert."
+  },
+  "capability": {
+    "title": "Wie leistungsfähig soll er sein?",
+    "description": "Eine leistungsfähigere Option denkt gründlicher und kostet für dieselbe Arbeit mehr.",
+    "loading": "Optionen werden geladen…",
+    "suggested": "Vorgeschlagen",
+    "custom": "Benutzerdefiniert",
+    "customHelp": "Eines Ihrer eigenen Modelle, in Erweitert gewählt. Wählen Sie hier eine Stufe, um es zu ersetzen.",
+    "openAdvanced": "Erweitert öffnen",
+    "estimate": {
+      "both": "{{credits}} Credits ≈ {{replies}} oder {{tasks}}",
+      "replies": "{{credits}} Credits ≈ {{replies}}",
+      "tasks": "{{credits}} Credits ≈ {{tasks}}",
+      "replyCount_one": "{{formatted}} Antwort",
+      "replyCount_many": "{{formatted}} Antworten",
+      "replyCount_other": "{{formatted}} Antworten",
+      "taskCount_one": "{{formatted}} längere Aufgabe",
+      "taskCount_many": "{{formatted}} längere Aufgaben",
+      "taskCount_other": "{{formatted}} längere Aufgaben"
+    },
+    "estimateNote": "Schätzungen für typische Arbeit zu den heutigen Modellpreisen. Was ein Agent tatsächlich verbraucht, hängt von der Arbeit ab.",
+    "noLevels": "Für den Ort, an dem die Modelle dieses Teams laufen dürfen, ist kein Modell eingerichtet.",
+    "setDefaults": "Modelle einrichten",
+    "setInModels": "Festlegen, wo Modelle laufen"
+  },
+  "web": {
+    "title": "Braucht er das Web?",
+    "label": "Öffentliche Webseiten durchsuchen und lesen",
+    "onHelp": "Er kann Dinge nachschlagen und Seiten im öffentlichen Web öffnen.",
+    "offHelp": "Er arbeitet nur mit dem, was er bekommt, und dem, was er in Nessie erreichen kann.",
+    "mixed": "Einige Web-Tools sind deaktiviert. Jedes einzelne finden Sie auf dem Tab Zugang.",
+    "saved": "Gespeichert.",
+    "saveFailed": "Der Webzugriff konnte nicht geändert werden. Es wurde nichts gespeichert."
+  },
+  "draft": {
+    "startOver": "Neu beginnen",
+    "title": "Entwurf",
+    "empty": "Beschreiben Sie den Agenten, sein Entwurf füllt sich hier.",
+    "edit": "Details bearbeiten",
+    "untitled": "Unbenannter Agent",
+    "webOn": "Nutzt das Web",
+    "webOff": "Kein Webzugriff",
+    "shared": "Mit dem Team geteilt",
+    "private": "Nur Sie"
+  },
+  "advancedForm": {
+    "identity": "Identität",
+    "behaviour": "Was er tut",
+    "model": "Modell",
+    "access": "Zugriff",
+    "more": "Weitere Optionen",
+    "shared": "Mit dem Team geteilt",
+    "sharedHelp": "Aus: Nur Sie können ihn nutzen.",
+    "tools": "Tools und Apps"
+  }
+}

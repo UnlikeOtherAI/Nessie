@@ -14,7 +14,7 @@ import type { ApiClient } from '@nessie/client-core'
  * things that were wrong and the one that must not become wrong:
  *
  * 1. an ordinary agent is named;
- * 2. the Personal Assistant is named, although `GET /api/agents` omits it —
+ * 2. the Personal Assistant is named, although `GET /api/v1/agents` omits it —
  *    the reason resolution goes through `AgentIdentityProvider` and not a map
  *    built from the agents list;
  * 3. a person, a service and a named system component read as themselves;

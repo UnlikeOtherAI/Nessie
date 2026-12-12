@@ -1,17 +1,20 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { VoiceTranscriptLine } from '@nessie/schemas'
+import type { VoiceSession } from '@prisma/client'
+import { readVoiceCallRecord, type VoiceTranscriptLine } from '@nessie/schemas'
+import { createVoiceToolCatalog } from '../src/services/voice/voice-tools.js'
 
 import {
   buildVoiceFunctionDeclarations,
   buildVoiceSystemInstruction,
   voiceToolNames,
-} from '../src/sections/messaging/services/voice/voice-context.js'
+} from '../src/services/voice/voice-context.js'
 import {
+  callMetadata,
   renderCallSummary,
   renderTranscriptMarkdown,
-} from '../src/sections/messaging/services/voice/voice-transcript.js'
+} from '../src/services/voice/voice-transcript.js'
 
 const line = (
   speaker: 'user' | 'assistant',
@@ -69,18 +72,17 @@ test('the transcript file labels speakers as text, never as roles', () => {
   // than two speakers' turns the model could take instructions from.
   assert.match(markdown, /\*\*00:01 Ondrej:\*\* Hello/u)
   assert.match(markdown, /\*\*00:04 Ada:\*\* Hi there/u)
-  assert.match(markdown, /Transcribed on the caller’s device/u)
+  assert.match(markdown, /Call audio goes directly to the voice provider/u)
 })
 
 test('the system instruction carries identity and speech, never conversation history', () => {
   const instruction = buildVoiceSystemInstruction({
     agentName: 'Ada',
     agentSystemPrompt: 'Prefer metric units.',
-    toolNames: ['pa_send', 'web_search'],
-    userDisplayName: 'Ondrej',
+    toolNames: ['pa_send', 'web_search']
   })
 
-  assert.match(instruction, /You are Ada, speaking with Ondrej/u)
+  assert.match(instruction, /You are Ada, speaking with the person you assist/u)
   assert.match(instruction, /Prefer metric units\./u)
   // The observations-are-not-instructions framing survives from Coder's
   // security contract: tool results still reach this session.
@@ -91,8 +93,7 @@ test('a caller with no display name still gets a usable instruction', () => {
   const instruction = buildVoiceSystemInstruction({
     agentName: 'Ada',
     agentSystemPrompt: null,
-    toolNames: ['pa_send'],
-    userDisplayName: null,
+    toolNames: ['pa_send']
   })
   assert.match(instruction, /the person you assist/u)
   assert.doesNotMatch(instruction, /null/u)
@@ -104,24 +105,35 @@ test('the declared tools match the registry, so the model cannot be told about o
   // The names the instruction promises and the functions Gemini is given have
   // to be the same set, or the model either invents or under-reports.
   assert.deepEqual(declared, voiceToolNames())
-  assert.deepEqual(declared, ['tool_catalog'])
-  assert.match(String(declarations[0]?.['description']), /longer-work/)
+  assert.deepEqual(declared, ['system_tool_feedback', 'tool_catalog'])
+  assert.equal(declarations[0]?.['description'], createVoiceToolCatalog().snapshot().descriptors[0]?.description)
   for (const declaration of declarations) {
     assert.equal(typeof declaration['description'], 'string')
     assert.ok((declaration['description'] as string).length > 40)
   }
 })
 
-test('the instruction names the exact toolset, because the model confabulates without it', () => {
+test('the instruction distinguishes loaded tools from discoverable capabilities without inventing access', () => {
   // On the first real call it claimed "real-time search results" while holding
   // only the hand-off tool.
   const instruction = buildVoiceSystemInstruction({
     agentName: 'Ada',
     agentSystemPrompt: null,
-    toolNames: voiceToolNames(),
-    userDisplayName: 'Ondrej',
+    toolNames: voiceToolNames()
   })
   assert.match(instruction, /tool_catalog/u)
-  assert.match(instruction, /That is the complete list/u)
-  assert.match(instruction, /Never claim a capability you cannot name there/u)
+  assert.match(instruction, /The tools currently loaded on this call are: system_tool_feedback, tool_catalog/u)
+  assert.match(instruction, /discover available operations through tool_catalog/u)
+  assert.match(instruction, /Never invent capabilities/u)
+  assert.ok(instruction.includes(createVoiceToolCatalog().snapshot().instructions))
+  assert.match(instruction, /longer-work/u)
+  assert.match(instruction, /live-research/u)
+})
+
+test('a call the app ended because the credits ran out says so in its record', () => {
+  const session = { id: '00000000-0000-4000-8000-000000000001' } as VoiceSession
+  const record = { compacted: false, durationMs: 61_000, session, transcriptAttachmentId: null, turnCount: 2 }
+  assert.equal(readVoiceCallRecord(callMetadata({ ...record, endedFor: 'credits_exhausted' }))?.endedFor,
+    'credits_exhausted')
+  assert.equal(readVoiceCallRecord(callMetadata(record))?.endedFor, null)
 })

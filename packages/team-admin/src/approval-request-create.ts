@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto'
 
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { ApprovalRequest, DocumentPublicationOutcome, Prisma, PrismaClient } from '@prisma/client'
 
 import { writeAuditEntry } from '@nessie/db'
-import { createApprovalUserAlerts } from '@nessie/runtime'
-import type { ApprovalAction, AuthorizedActionContext } from '@nessie/schemas'
+import { createApprovalUserAlerts, isJsonRecord } from '@nessie/runtime'
+import { APPROVAL_ACTIONS, approvalDisplayAction, type ApprovalAction, type AuthorizedActionContext } from '@nessie/schemas'
 
 /**
  * How long an approval stands before it expires, by who is waiting on the
@@ -69,6 +69,11 @@ export type ApprovalRequester =
   | { agentAccessCredentialId: string; requiredApproverUserId: string }
 
 export type CreateApprovalInput = {
+  /**
+   * The new row's id, when the door must name it inside `prepare` — a record
+   * created with the approval that the approval effect finds by this id.
+   */
+  id?: string
   actorContext: AuthorizedActionContext
   requester: ApprovalRequester
   action: ApprovalAction
@@ -131,6 +136,15 @@ export type PendingApprovalMatch = {
   argsHash: string | null
 }
 
+/** A metadata or placement edit can change the page revision without creating a version. */
+export const reviewedKnowledgePublication = (
+  page: { id: string; revision: number; spaceId: string; title: string }, versionId: string,
+) => ({
+  context: { pageId: page.id, revision: page.revision, spaceId: page.spaceId, title: page.title, versionId },
+  matches: ({ context }: PendingApprovalMatch) => context?.['pageId'] === page.id
+    && context['spaceId'] === page.spaceId && context['revision'] === page.revision && context['versionId'] === versionId,
+})
+
 /**
  * The row, shaped once.
  *
@@ -143,6 +157,7 @@ const approvalRequestData = (input: CreateApprovalInput): Prisma.ApprovalRequest
     'agentAccessCredentialId' in input.requester ? input.requester : null
 
   return {
+    ...(input.id ? { id: input.id } : {}),
     organizationId: input.actorContext.tenant.organizationId,
     projectId: input.projectId !== undefined
       ? input.projectId
@@ -190,6 +205,47 @@ const approvalRequestData = (input: CreateApprovalInput): Prisma.ApprovalRequest
   }
 }
 
+/** Pending cards created before the Teams destination included its team still have the frozen call. */
+const approvalDisplayContext = (approval: {
+  context: unknown
+  toolName: string | null
+  status: string
+  resumeState?: unknown
+  requiredApproverUserId?: string | null
+}, viewingPersonId?: string): Record<string, unknown> | null => {
+  const context = approval.context as Record<string, unknown> | null
+  if (isJsonRecord(context) && ('advertisingAuthorizationUrl' in context || 'advertisingUploadReady' in context) &&
+      !(viewingPersonId && approval.status === 'approved' && approval.requiredApproverUserId === viewingPersonId &&
+        context.advertisingHandoffOwner === viewingPersonId)) {
+    const publicContext = { ...context }
+    delete publicContext.advertisingAuthorizationUrl
+    delete publicContext.advertisingUploadReady
+    return publicContext
+  }
+  if (approval.status !== 'pending' || approval.toolName !== 'teams_channel_message_send'
+    || !approval.requiredApproverUserId || context?.contentPreview !== true
+    || typeof context.inputSummary !== 'string' || !isJsonRecord(approval.resumeState)) return context
+  const args = approval.resumeState.args
+  if (!isJsonRecord(args) || typeof args.teamId !== 'string' || typeof args.channelId !== 'string'
+    || !context.inputSummary.startsWith(`Channel: ${args.channelId}\n`)) return context
+  return { ...context, inputSummary: `Team: ${args.teamId}\n${context.inputSummary}` }
+}
+
+const publicationResult = (approval: {
+  action: string; status: string; effectCompletedAt?: Date | null;
+    documentPublicationOutcome?: DocumentPublicationOutcome | null
+}) => {
+  if (approval.documentPublicationOutcome) return { documentPublicationOutcome: approval.documentPublicationOutcome }
+  if (approval.action === APPROVAL_ACTIONS.knowledgePagePublish) {
+    if (approval.status === 'approved') return { documentPublicationOutcome: 'unknown' as const }
+    if (approval.status === 'expired') return { documentPublicationOutcome: 'review_required' as const }
+  }
+  if (approval.action === APPROVAL_ACTIONS.knowledgePagePublishV2 && approval.status === 'approved' && approval.effectCompletedAt === null) {
+    return { documentPublicationOutcome: 'processing' as const }
+  }
+  return {}
+}
+
 export const mapApprovalRequest = (approval: {
   id: string
   organizationId: string
@@ -200,22 +256,27 @@ export const mapApprovalRequest = (approval: {
   runId: string | null
   agentId: string | null
   agentAccessCredentialId: string | null
+  retiredCredentialId?: string | null
   requesterId: string
   action: string
   reason: string
   context: unknown
+  resumeState?: unknown
+  requiredApproverUserId?: string | null
   status: string
   resolverId: string | null
   resolvedAt: Date | null
   resolution: string | null
   resolutionNote: string | null
+  effectCompletedAt?: Date | null
+  documentPublicationOutcome?: DocumentPublicationOutcome | null
   requiredApproverRole: string | null
   toolName: string | null
   continuationToken: string
   expiresAt: Date
   createdAt: Date
   updatedAt: Date
-}) => ({
+}, viewingPersonId?: string) => ({
   id: approval.id,
   organizationId: approval.organizationId,
   projectId: approval.projectId,
@@ -224,16 +285,17 @@ export const mapApprovalRequest = (approval: {
   taskId: approval.taskId,
   runId: approval.runId,
   agentId: approval.agentId,
-  agentAccessCredentialId: approval.agentAccessCredentialId,
+  agentAccessCredentialId: approval.agentAccessCredentialId ?? approval.retiredCredentialId ?? null,
   requesterId: approval.requesterId,
-  action: approval.action,
+  action: approvalDisplayAction(approval.action),
   reason: approval.reason,
-  context: approval.context as Record<string, unknown> | null,
+  context: approvalDisplayContext(approval, viewingPersonId),
   status: approval.status,
   resolverId: approval.resolverId,
   resolvedAt: approval.resolvedAt?.toISOString() ?? null,
   resolution: approval.resolution,
   resolutionNote: approval.resolutionNote,
+  ...publicationResult(approval),
   requiredApproverRole: approval.requiredApproverRole,
   toolName: approval.toolName,
   expiresAt: approval.expiresAt.toISOString(),
@@ -359,6 +421,10 @@ export const createApprovalRequestOnce = async (
   input: CreateApprovalInput & {
     /** Distinct per thing-being-decided, e.g. requester + page + version. */
     lockKey: string
+    /** Find an exact previously opened intent, including terminal decisions, under the same lock. */
+    findExisting?: (tx: Prisma.TransactionClient) => Promise<ApprovalRequest | null>
+    /** Related action types counted together for this requester's pending ceiling. */
+    pendingActions?: readonly ApprovalAction[]
     /** True when an existing pending approval is for the same thing. */
     matches: (pending: PendingApprovalMatch) => boolean
     /**
@@ -382,9 +448,12 @@ export const createApprovalRequestOnce = async (
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(hashtextextended(${input.lockKey}, 0))`
 
+    const prior = await input.findExisting?.(tx)
+    if (prior) return { approval: prior, created: false }
+
     const pending = await tx.approvalRequest.findMany({
       where: {
-        action: input.action,
+        action: input.pendingActions ? { in: [...input.pendingActions] } : input.action,
         organizationId: input.actorContext.tenant.organizationId,
         status: 'pending',
         ...('agentAccessCredentialId' in requester

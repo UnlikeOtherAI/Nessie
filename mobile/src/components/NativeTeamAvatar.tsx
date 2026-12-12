@@ -1,4 +1,5 @@
-import { Image, StyleSheet, Text, View } from 'react-native'
+import { Image, StyleSheet, Text, View, type TextStyle } from 'react-native'
+import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { SvgXml } from 'react-native-svg'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 
@@ -27,6 +28,7 @@ type NativeIdentityAvatarProps = {
    * ring.
    */
   shape?: 'tile' | 'circle'
+  purpose?: 'person' | 'team' | 'mark'
 }
 
 const FALLBACK: AvatarImageSource = { kind: 'fallback' }
@@ -37,7 +39,7 @@ const FALLBACK: AvatarImageSource = { kind: 'fallback' }
  * URL keeps the current picture on screen until the new one arrives, so it
  * never flashes back to initials — and a failed refresh keeps it too.
  */
-const useAvatarImageSource = (imageUrl: string | null): AvatarImageSource => {
+const useAvatarImageSource = (imageUrl: string | null, purpose: 'person' | 'team' | 'mark'): AvatarImageSource => {
   const generation = useSyncExternalStore(
     subscribeNativeAvatarRefresh,
     nativeAvatarRefreshGeneration,
@@ -48,7 +50,7 @@ const useAvatarImageSource = (imageUrl: string | null): AvatarImageSource => {
     if (!imageUrl) return undefined
     const controller = new AbortController()
     let active = true
-    void loadNativeAvatar(imageUrl, { signal: controller.signal })
+    void loadNativeAvatar(imageUrl, { signal: controller.signal, purpose })
       .then((source) => {
         if (active) setLoadedSource({ source, url: imageUrl })
       })
@@ -61,7 +63,7 @@ const useAvatarImageSource = (imageUrl: string | null): AvatarImageSource => {
       active = false
       controller.abort()
     }
-  }, [generation, imageUrl])
+  }, [generation, imageUrl, purpose])
 
   if (!imageUrl) return FALLBACK
   if (loadedSource?.url === imageUrl) return loadedSource.source
@@ -85,9 +87,10 @@ export const NativeIdentityAvatar = ({
   size,
   textColor,
   shape = 'tile',
+  purpose = 'mark',
 }: NativeIdentityAvatarProps): React.JSX.Element => {
   const [failedRasterUrl, setFailedRasterUrl] = useState<string | null>(null)
-  const source = useAvatarImageSource(imageUrl)
+  const source = useAvatarImageSource(imageUrl, purpose)
   const showRaster = source.kind === 'raster' && source.uri !== failedRasterUrl
 
   return (
@@ -108,9 +111,12 @@ export const NativeIdentityAvatar = ({
         <Image
           accessible={false}
           onError={() => setFailedRasterUrl(source.uri)}
+          resizeMode={source.fit}
           source={{ uri: source.uri }}
           style={StyleSheet.absoluteFillObject}
         />
+      ) : purpose !== 'person' ? (
+        <MaterialIcons accessible={false} color={textColor} name="groups" size={Math.round(size * 0.62)} />
       ) : (
         <Text style={[styles.initial, { color: textColor }]}>
           {identityInitials(label, initialsFallback)}
@@ -120,7 +126,27 @@ export const NativeIdentityAvatar = ({
   )
 }
 
+/** Measure the real prefix in the current font, including the user's text scale. */
+export function NativeTeamName({ name, width, style }: { name: string; width: number; style: TextStyle }) {
+  const letters = Array.from(name)
+  const prefix = letters.slice(0, 5).join('') + (letters.length > 5 ? '…' : '')
+  const [measured, setMeasured] = useState<{ prefix: string; width: number }>()
+  return <>
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={styles.measure}>
+      <Text style={style} numberOfLines={1} onLayout={event => {
+        const measuredWidth = event.nativeEvent.layout.width
+        setMeasured(old => old?.prefix === prefix && old.width === measuredWidth
+          ? old : { prefix, width: measuredWidth })
+      }}>{prefix}</Text>
+    </View>
+    {measured?.prefix === prefix && measured.width <= width
+      ? <Text numberOfLines={1} style={[style, { maxWidth: width }]}>{name}</Text> : null}
+  </>
+}
+
 const styles = StyleSheet.create({
+  measure: { position: 'absolute', opacity: 0, width: 1000, alignItems: 'flex-start' },
   avatar: {
     alignItems: 'center',
     justifyContent: 'center',

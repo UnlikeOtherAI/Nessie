@@ -162,3 +162,24 @@ test('reply depth is prompt guidance and policy work stays separate from a conve
   assert.equal(work.background, true)
   assert.match(work.promptOverride!, /Record the confirmed decision/)
 })
+
+test('a sure verdict on the agent reply right before reaches the snapshot writer; none without one', async () => {
+  const afterReply = [{ role: 'assistant', content: 'The decision log now says Postgres.', agentName: 'Archivist' }]
+  let verdict: { correctsPreviousReply?: boolean } | null = null
+  await decideChannelActions(model({ previous_reply: 'corrects' }), {
+    ...input('nah thats wrong we pickd mysql lol'), recentMessages: afterReply,
+    onEvaluated: (_choices, seen) => { verdict = seen },
+  })
+  assert.deepEqual(verdict, { correctsPreviousReply: true })
+  await decideChannelActions(model({ previous_reply: 'accepts' }, 0.5), {
+    ...input('vale, gracias'), recentMessages: afterReply,
+    onEvaluated: (_choices, seen) => { verdict = seen },
+  })
+  assert.deepEqual(verdict, {})
+  let asked: string[] = []
+  await decideChannelActions({ evaluate: async (request) => {
+    asked = Object.keys(request.questions)
+    return model({}).evaluate(request)
+  } }, { ...input('ok'), onEvaluated: () => undefined })
+  assert.equal(asked.includes('previous_reply'), false)
+})

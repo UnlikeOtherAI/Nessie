@@ -1,0 +1,25 @@
+{
+  "formLabel": "Kontaktni obrazec",
+  "writeTo": "Pišite na <mail>{{email}}</mail> in odgovorili vam bomo v enem delovnem dnevu.",
+  "next": {
+    "title": "Kaj sledi",
+    "text": "Vsako sporočilo prebere človek iz ekipe Nessie in odgovori po e-pošti. Če želite novice, najprej prejmete eno e-sporočilo za potrditev naslova in nič več, dokler ga ne potrdite.",
+    "direct": "Lahko pa pišete tudi neposredno na <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Pišite nam",
+    "description": "Povejte nam, kako vam lahko pomagamo. Odgovorili vam bomo po e-pošti.",
+    "required": "označuje obvezno polje",
+    "email": "E-poštni naslov",
+    "firstName": "Ime",
+    "lastName": "Priimek",
+    "message": "Sporočilo",
+    "marketing": "Pošiljajte mi novice in ponudbe po e-pošti. Odjavim se lahko kadar koli.",
+    "send": "Pošlji sporočilo",
+    "success": "Hvala! Vaše sporočilo je poslano.",
+    "invalidEmail": "Vnesite veljaven e-poštni naslov.",
+    "failed": "Vašega sporočila ni bilo mogoče poslati. Poskusite znova čez trenutek.",
+    "requiredField": "To polje je obvezno.",
+    "tooLong": "To je predolgo."
+  }
+}

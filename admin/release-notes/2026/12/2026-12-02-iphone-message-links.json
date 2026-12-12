@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Open unread messages on iPhone",
+  "changes": [
+    "Tapping an unread message opens the conversation at that message, including when it is a reply.",
+    "The iPhone tab bar uses system colours for its icons and labels so the selected tab stays readable."
+  ]
+}

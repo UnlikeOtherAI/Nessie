@@ -4,6 +4,7 @@ import {
   BUILTIN_TOOL_DEFINITIONS,
   BUILTIN_TOOL_IDS,
   CALL_START_TOOL_ID,
+  CLOUD_BROWSER_TOOL_IDS,
   MEETING_LINK_CREATE_TOOL_ID,
   type BuiltinToolDefinition,
 } from '@nessie/runtime'
@@ -92,7 +93,7 @@ test('resolveAgentTools grants personal-assistant-only tools to the personal ass
 test('a PA presence withholds owner-scoped reads and communication mutations', () => {
   const presenceDefinitions = [
     ...definitions,
-    ...['team_search', 'kb_search', 'message_edit', 'message_delete', 'react'].map((id) => ({
+    ...['team_search', 'kb_search', 'kb_page_activity', 'message_edit', 'message_delete', 'react'].map((id) => ({
       description: id,
       id,
       label: id,
@@ -113,6 +114,7 @@ test('a PA presence withholds owner-scoped reads and communication mutations', (
     'send_message',
     'team_search',
     'kb_search',
+    'kb_page_activity',
     'message_edit',
     'message_delete',
     'react',
@@ -144,6 +146,29 @@ test('authorizeToolCall reports structured denial reasons', () => {
     authorizeToolCall('missing_tool', new Set(['missing_tool']), definitions, null, null, 'shared'),
     { allowed: false, reason: 'unknown_tool' },
   )
+})
+
+test('one cloud-browser grant covers every cloud-browser verb, and its absence refuses them all', () => {
+  const verbs = BUILTIN_TOOL_DEFINITIONS.filter((tool) =>
+    (CLOUD_BROWSER_TOOL_IDS as readonly string[]).includes(tool.id))
+  assert.ok(verbs.length >= 6)
+  const granted = new Set(verbs.map((tool) => tool.id))
+  for (const verb of verbs) {
+    assert.deepEqual(
+      authorizeToolCall(verb.id, granted, BUILTIN_TOOL_DEFINITIONS,
+        { browser_open: true }, null, 'shared', { liveRequester: true }),
+      { allowed: true },
+      verb.id,
+    )
+    // A verb's own key grants nothing without the browser grant.
+    const policy = { [verb.id]: true, browser_open: false }
+    assert.equal(
+      authorizeToolCall(verb.id, granted, BUILTIN_TOOL_DEFINITIONS,
+        policy, null, 'shared', { liveRequester: true }).allowed,
+      false,
+      verb.id,
+    )
+  }
 })
 
 test('authorizeToolCall allows a granted message send tool for a shared agent', () => {
@@ -193,7 +218,7 @@ test('meeting link and call start tools are PA-only without an explicit grant', 
   }
 })
 
-test('the Personal Assistant holds every builtin whatever its policy says', () => {
+test('the Personal Assistant automatically holds eligible builtins, while protected grants stay explicit', () => {
   const allIds = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
   // A policy that switches everything off and grants nothing.
   const denyAll = Object.fromEntries(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, false]))
@@ -201,8 +226,8 @@ test('the Personal Assistant holds every builtin whatever its policy says', () =
 
   for (const tool of BUILTIN_TOOL_DEFINITIONS) {
     const held = resolved.allowedIds.has(tool.id)
-    if (tool.identityDelegatedOnly || tool.sharedAgentOnly) {
-      assert.equal(held, false, `${tool.id} belongs to another kind of agent`)
+    if (tool.identityDelegatedOnly || tool.sharedAgentOnly || tool.requiresPersonalAssistantGrant) {
+      assert.equal(held, false, `${tool.id} is outside the automatic Personal Assistant grant`)
     } else if (tool.requiresLiveRequester) {
       // Standing work waits for a person's own turn on every arm.
       assert.equal(held, false, `${tool.id} needs a live requester`)
@@ -210,12 +235,13 @@ test('the Personal Assistant holds every builtin whatever its policy says', () =
       assert.equal(held, true, `the Personal Assistant must hold ${tool.id}`)
     }
   }
-  // On a person's own turn the standing-work verbs are there too.
+  // A live turn opens eligible standing work, but cannot replace an explicit protected grant.
   const live = resolveAgentTools(allIds, BUILTIN_TOOL_DEFINITIONS, denyAll, null, 'personal_assistant', {
     liveRequester: true,
   })
   for (const tool of BUILTIN_TOOL_DEFINITIONS.filter((candidate) => candidate.requiresLiveRequester)) {
-    assert.equal(live.allowedIds.has(tool.id), !tool.identityDelegatedOnly && !tool.sharedAgentOnly, tool.id)
+    assert.equal(live.allowedIds.has(tool.id),
+      !tool.identityDelegatedOnly && !tool.sharedAgentOnly && !tool.requiresPersonalAssistantGrant, tool.id)
   }
 })
 

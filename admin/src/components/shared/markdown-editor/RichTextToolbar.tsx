@@ -193,6 +193,8 @@ export type RichTextToolbarProps = {
   linkShortcut?: boolean
   /** Shows the Image button; the picked files go here. */
   onPickImages?: (files: File[]) => void
+  /** Offers inline code and code blocks; false for a writer who never needs them. */
+  code?: boolean
   /** Editor-specific controls after the shared ones — the knowledge wikilink button. */
   trailing?: ReactNode
 }
@@ -208,6 +210,7 @@ export const RichTextToolbar = ({
   headingLevels = [1, 2],
   linkShortcut = false,
   onPickImages,
+  code = true,
   trailing,
 }: RichTextToolbarProps) => {
   const { t } = useTranslation('common')
@@ -260,18 +263,20 @@ export const RichTextToolbar = ({
       title={t('formatting.quote')}
     />
     <ToolbarDivider />
-    <ToolbarButton
-      active={editor.isActive('code')}
-      label={<FontAwesomeIcon className="h-4 w-4" icon={faCode} />}
-      onClick={() => editor.chain().focus().toggleCode().run()}
-      title={t('formatting.inlineCode')}
-    />
-    <ToolbarButton
-      active={editor.isActive('codeBlock')}
-      label={<FontAwesomeIcon className="h-4 w-4" icon={faFileCode} />}
-      onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-      title={t('formatting.codeBlock')}
-    />
+    {code ? <>
+      <ToolbarButton
+        active={editor.isActive('code')}
+        label={<FontAwesomeIcon className="h-4 w-4" icon={faCode} />}
+        onClick={() => editor.chain().focus().toggleCode().run()}
+        title={t('formatting.inlineCode')}
+      />
+      <ToolbarButton
+        active={editor.isActive('codeBlock')}
+        label={<FontAwesomeIcon className="h-4 w-4" icon={faFileCode} />}
+        onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+        title={t('formatting.codeBlock')}
+      />
+    </> : null}
     <LinkToolbarButton editor={editor} shortcut={linkShortcut} />
     {onPickImages ? <ImageToolbarButton onPickImages={onPickImages} /> : null}
     {trailing}

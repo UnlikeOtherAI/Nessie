@@ -1,3 +1,4 @@
+import { createUoaHumanAdmission } from '@nessie/runtime'
 import assert from 'node:assert/strict'
 import type { MockScenario } from '@nessie/mock-llm'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
@@ -20,6 +21,7 @@ runDatabaseTest('CTO → saved specialist → temporary worker → coordinator r
   const { ensurePrivateAgentHome } = await import('@nessie/team-admin')
   const pipeline = await startMockPipeline({ workers: 0 })
   const { prisma } = pipeline
+  pipeline.deps.humanAuthorityAdmission = createUoaHumanAdmission(prisma)
   await assertGlobalQueuesQuiet(prisma)
   const scope = await seedScope(prisma, 'specialist-run')
   try {

@@ -189,7 +189,7 @@ Rules:
 - **do not put agent activity events on SSE**
 - `stream.reasoning` is for provider-supplied chat reasoning/thinking text only; it is scoped to the active thread stream and is separate from Phase 2 `agent.thought` activity events
 - `stream.reasoning` and `stream.thinking.tool` are published by the worker's per-run thought recorder, one event per coalesced flush (not one per provider token); each carries the id of the `run_thinking_chunks` row it persisted
-- `stream.*` events are never replayed from the SSE backlog. A client that joined mid-run recovers the thinking state over REST (`GET /api/v1/messaging/threads/:threadId/thinking`) and merges it with live events by `chunkId`
+- `stream.*` events are never replayed from the SSE backlog. A client that joined mid-run recovers the thinking state over REST (`GET /api/threads/:threadId/thinking`) and merges it with live events by `chunkId`
 - `message.new` is a WebSocket event for cache invalidation; the actual message content arrives via SSE `stream.done` or REST query — not duplicated on both transports
 - legacy event names (`streaming.start`, `subagent.started`, `task.state_changed`) are historical only and must not be used for new `/api` or `/admin` work
 - `agent.thought`, `agent.tool.progress`, and `approval.resolved` are Phase 2 events; do not implement in Phase 1
@@ -219,7 +219,7 @@ WebSocket reconnect rules:
 
 ### WebSocket subscription protocol
 
-The WebSocket at `WS /api/v1/messaging/activity` uses a simple JSON message protocol. All messages are JSON objects with a `type` field.
+The WebSocket at `WS /api/activity` uses a simple JSON message protocol. All messages are JSON objects with a `type` field.
 
 Client-to-server messages:
 
@@ -300,7 +300,7 @@ Rules:
 
 ## 5.1) Auth/session response contract
 
-`GET /api/v1/identity/auth/me` is the canonical source of truth for `/admin`.
+`GET /api/auth/me` is the canonical source of truth for `/admin`.
 
 It returns `ApiResponse<MeResponse>`.
 
@@ -353,7 +353,7 @@ Phase 1 `channelId` rule:
 
 ## 5.2) User record contract
 
-`GET /api/v1/identity/users` and `POST /api/v1/identity/users` return `ApiResponse<UserRecord[]>` and
+`GET /api/users` and `POST /api/users` return `ApiResponse<UserRecord[]>` and
 `ApiResponse<UserRecord>` respectively.
 
 ```ts
@@ -426,9 +426,9 @@ Rules:
 
 ## 5.4) Favourite record contract
 
-`GET /api/v1/messaging/favorites` returns the signed-in user's favourites in the active
-organization. `PUT /api/v1/messaging/favorites/{targetType}/{targetId}` sets a favourite and
-`DELETE /api/v1/messaging/favorites/{targetType}/{targetId}` clears it.
+`GET /api/favorites` returns the signed-in user's favourites in the active
+organization. `PUT /api/favorites/{targetType}/{targetId}` sets a favourite and
+`DELETE /api/favorites/{targetType}/{targetId}` clears it.
 
 ```ts
 type FavoriteRecord = {

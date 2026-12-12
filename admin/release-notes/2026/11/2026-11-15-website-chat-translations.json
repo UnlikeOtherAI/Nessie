@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Choose how your website chat is translated",
+  "changes": [
+    "Website chat follows the page language before the browser, including form labels, status and error messages.",
+    "In Languages and translations, enter your own translations or connect the translation keys your website already uses. Language changes keep the visitor’s draft and conversation."
+  ]
+}

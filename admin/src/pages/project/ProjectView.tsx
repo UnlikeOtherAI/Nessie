@@ -1,10 +1,11 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { ProjectDashboard } from '../../components/features/projects/ProjectDashboard'
-import { projectBoardName } from '../../components/features/projects/board-name-presentation'
+import { projectBoardName } from '../../facades/boards/board-name-presentation'
 import { ProjectPageHeader } from '../../components/features/projects/ProjectPageHeader'
 import { TaskDialog } from '../../components/features/projects/kanban/TaskDialog'
 import type {
@@ -21,7 +22,6 @@ import { usePhoneLayout } from '../../navigation/mobile-shell'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useRedirect } from '../../navigation/redirect'
 import { projectSectionIdFromPathname, projectSettingsPath } from '../../navigation/project-sections'
-import { useIterations } from '../../facades/iterations/hooks'
 import { useProjects } from '../../facades/projects/hooks'
 import { useCanModifyProject } from '../../facades/projects/administration'
 import { useArchiveDoneTasks, usePresentedTask } from '../../facades/tasks/hooks'
@@ -37,9 +37,10 @@ import { ProjectSettingsPage } from './ProjectSettingsPage'
 
 export const ProjectView = () => {
   const { t } = useTranslation('projects')
+  const { t: shell } = useTranslation('shell')
   const { projectId } = useParams<{ projectId: string }>()
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const redirect = useRedirect()
   const { data: projects = [] } = useProjects()
   const canAdminister = useCanModifyProject(projectId ?? null)
@@ -99,11 +100,6 @@ export const ProjectView = () => {
   )
 
   const project = projects.find((p) => p.id === projectId)
-  // Backlog and Insights are project-level, so they appear when *any* board of
-  // this project runs sprints — not only when the one on screen does.
-  const isScrum = boards.some((item) => item.style === 'scrum')
-  const { data: iterations = [] } = useIterations(isScrum ? projectId : undefined)
-  const activeIteration = iterations.find((iteration) => iteration.status === 'active')
   const [taskDialogOpen, setTaskDialogOpen] = useState(false)
   // The List view's `+` on an epic: the create dialog with that epic preset.
   const [addToEpicId, setAddToEpicId] = useState<string | null>(null)
@@ -118,7 +114,7 @@ export const ProjectView = () => {
   // Read here as well as in `ProjectBoardTab` — one URL and one query cache
   // behind both, so the header's controls and the board they steer cannot
   // disagree. Above the `projectId` guard with every other hook.
-  const chrome = useBoardChrome(onBoard ? projectId : undefined, onBoard ? board?.id : undefined)
+  const chrome = useBoardChrome(onBoard ? projectId : undefined, onBoard ? board?.id : undefined, canAdminister)
   const syncItems = useProjectBoardSourceMenu({ active: onBoard, boardId: board?.id, canAdminister, projectId })
   const archiveDone = useArchiveDoneTasks()
   const { pushToast } = useToasts()
@@ -174,31 +170,32 @@ export const ProjectView = () => {
   }
   const boardsFailedWithContent = Boolean(boardsQuery.isError && hasCurrentBoards && boardsQuery.data)
 
-  // Tucking completed work into Archived without cancelling it. Scoped to the
-  // board on screen — a board owns its tickets, so this must not reach the
-  // completed work of a sibling board — and offered only where the board has a
-  // Done column to empty.
-  const archiveItems: PageHeaderMenuItem[] = board && board.columns.some((column) => column.category === 'done')
+  // Tucking completed work into Archived without cancelling it: the ticket
+  // keeps its Done status and only moves out of the Done column, back into
+  // view through Show archived — which is why these rows sit directly under
+  // that switch, as one group. Scoped to the board on screen — a board owns
+  // its tickets, so this must not reach the completed work of a sibling
+  // board — and offered only where the board has a Done column to empty.
+  const archiveItems: PageHeaderMenuItem[] = canAdminister && board
+    && board.columns.some((column) => column.category === 'done')
     ? [
-        { id: 'archive-separator', kind: 'separator' },
-        ...[
-          { days: null, icon: 'packageCheck' as const, id: 'archive-all-done', label: t('board.archiveAllDone') },
-          { days: 7, icon: 'calendarClock' as const, id: 'archive-done-week', label: t('board.archiveOlderThanWeek') },
-        ].map(({ days, icon, id, label }): PageHeaderMenuItem => ({
-          disabled: archiveDone.isPending,
-          id,
-          label,
-          onSelect: () =>
-            archiveDone.mutate(
-              { boardId: board.id, olderThanDays: days, projectId },
-              {
-                onError: (cause) =>
-                  pushToast({ body: formErrorMessage(cause, t('board.archiveCompleted')), title: label }),
-              },
-            ),
-          icon: icon,
-        })),
-      ]
+        { days: null, icon: 'packageCheck' as const, id: 'archive-all-done', label: t('board.archiveAllDone') },
+        { days: 7, icon: 'calendarClock' as const, id: 'archive-done-week', label: t('board.archiveOlderThanWeek') },
+      ].map(({ days, icon, id, label }): PageHeaderMenuItem => ({
+        disabled: archiveDone.isPending,
+        id,
+        label,
+        onSelect: () =>
+          archiveDone.mutate(
+            { boardId: board.id, olderThanDays: days, projectId },
+            {
+              onError: (cause) =>
+                pushToast({ body: formErrorMessage(cause, t('board.archiveCompleted')), title: label }),
+            },
+          ),
+        icon: icon,
+        title: t('board.archiveDoneHelp'),
+      }))
     : []
 
   // The board's whole chrome is one row: the assignee filter, everything the
@@ -213,7 +210,7 @@ export const ProjectView = () => {
     ...(chrome.types.length > 0
       ? [boardTypeFilterAction({
           onChange: chrome.setTypeFilter,
-          onManage: board
+          onManage: canAdminister && board
             ? () => void navigate(`/projects/${projectId}/boards/${board.id}/settings?tab=types`)
             : null,
           t,
@@ -280,6 +277,8 @@ export const ProjectView = () => {
           onSelect: () => chrome.setShowArchived(!chrome.showArchived),
           title: t('boardView.showArchivedHelp'),
         },
+        ...archiveItems,
+        { id: 'archive-separator', kind: 'separator' } as const,
         ...(project
           ? [
               {
@@ -290,6 +289,8 @@ export const ProjectView = () => {
               },
             ]
           : []),
+        ...(board && !canAdminister ? [{ id: 'share-board', icon: 'settings' as const,
+          label: t('boardSharing.title'), onSelect: () => void navigate(`/projects/${projectId}/boards/${board.id}/settings?tab=sharing`) }] : []),
         // The doorways to board administration, from the screen a person is
         // standing on when they want them — not only from Settings › Boards,
         // which is where New board opens its dialog.
@@ -326,7 +327,6 @@ export const ProjectView = () => {
               label: t('boardView.truncated'),
             } as const]
           : []),
-        ...archiveItems,
       ],
       kind: 'menu',
       // Not "Board": the title already names this board, so a second "Board"
@@ -336,6 +336,7 @@ export const ProjectView = () => {
       title: t('boardView.configureHelp'),
     },
     {
+      disabled: Boolean(project?.archivedAt),
       id: 'new-task',
       label: t('boardView.newTask'),
       onSelect: () => setTaskDialogOpen(true),
@@ -355,7 +356,8 @@ export const ProjectView = () => {
       ].join(' ')}
     >
       <ProjectPageHeader
-        actions={onBoard ? boardActions : []}
+        actions={onBoard ? openMembers => boardActions(openMembers)
+          .filter(action => action.id !== 'new-task' || (canAdminister && !board?.managedSourceId)) : []}
         membersAction={!onBoard}
         project={project}
         tabs={
@@ -409,8 +411,11 @@ export const ProjectView = () => {
                   </Notice>
                 ) : null}
                 <ProjectBoardTab
+                  canModifyProject={canAdminister}
                   board={board}
-                  onAddToEpic={board && !board.archivedAt ? setAddToEpicId : undefined}
+                  onAddToEpic={canAdminister && !project?.archivedAt
+                    && board && !board.archivedAt && !board.managedSourceId
+                    ? setAddToEpicId : undefined}
                   onOpenTask={openTask}
                   projectId={projectId}
                 />
@@ -419,6 +424,7 @@ export const ProjectView = () => {
           </QueryState>
         )}
       </div>
+      {project?.archivedAt ? <Notice size="sm" tone="info">{shell('projects.archiveNotice')}</Notice> : null}
       {taskUnavailable ? (
         <Notice className="m-4" role="alert" size="sm" tone="danger">
           {t('boardView.ticketUnavailable')}
@@ -448,7 +454,6 @@ export const ProjectView = () => {
       ) : null}
       <TaskDialog
         boardId={taskIsInProject ? taskBoard?.id : board?.id}
-        iterationId={(taskIsInProject ? taskBoard : board)?.style === 'scrum' ? activeIteration?.id : undefined}
         onClose={taskIsInProject ? closeTaskDetail : () => {
           setTaskDialogOpen(false)
           setAddToEpicId(null)
@@ -456,6 +461,7 @@ export const ProjectView = () => {
         open={taskDialogOpen || addToEpicId !== null || Boolean(taskIsInProject && taskBoard)}
         parentTaskId={taskIsInProject ? undefined : addToEpicId ?? undefined}
         projectId={projectId}
+        readOnly={taskIsInProject && requestedTask?.viewerCanEdit === false}
         task={taskIsInProject ? requestedTask : null}
         taskColumnId={taskIsInProject ? taskColumnId : undefined}
       />

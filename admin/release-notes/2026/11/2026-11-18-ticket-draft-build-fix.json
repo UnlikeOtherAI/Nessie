@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Build fix: ticket drafts from a conversation",
+  "changes": [
+    "Drafting a ticket from a Clients conversation again resolves its model after model levels gained access rules; the two changes had merged separately and the build failed."
+  ]
+}

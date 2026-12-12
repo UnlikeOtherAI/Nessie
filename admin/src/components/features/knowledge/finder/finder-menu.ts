@@ -6,7 +6,7 @@ import type {
   KnowledgeIndexingState,
   KnowledgePageShareAccess,
 } from '@nessie/schemas'
-import { spreadsheetSourceFor } from '../../../shared/file-icons'
+import { isArchiveFilename, spreadsheetSourceFor } from '../../../shared/file-icons'
 import type { ContextMenuItem } from '../../../overlays/ContextMenu'
 import { newFileTypeItems, type NewFileTypeContext } from './new-file-types'
 import { finderText } from './finder-text'
@@ -32,10 +32,11 @@ import { finderText } from './finder-text'
  *    control nobody can explain.
  */
 
-export type FinderMenuKind = 'folder' | 'document' | 'file' | 'spreadsheet'
+export type FinderMenuKind = 'folder' | 'document' | 'file' | 'spreadsheet' | 'package'
 
 /** The facts a row contributes; everything else comes from the column. */
 export type FinderMenuPage = {
+  publishedReadOnly?: boolean
   id: string
   title: string
   kind: FinderMenuKind
@@ -99,6 +100,7 @@ export type FinderMenuHandlers = {
   remove: () => void
   download: () => void
   uploadVersion: () => void
+  unarchive?: () => void
   newFolderInside: () => void
   newDocumentInside: () => void
   /**
@@ -219,6 +221,9 @@ const pageItems = (
   caps: FinderMenuCapabilities,
   on: FinderMenuHandlers,
 ): ContextMenuItem[] => {
+  if (page.publishedReadOnly) return [
+    item('open', finderText('open', 'Open'), on.open, { icon: KNOWLEDGE_ICONS.fileText }),
+  ]
   // A row reached through somebody else's share: `access` is what the server
   // will actually allow, and it outranks the column's `canWrite`.
   const grantee = page.access !== undefined
@@ -228,6 +233,7 @@ const pageItems = (
   const folder = page.kind === 'folder'
   const file = page.kind === 'file'
   const sheet = page.kind === 'spreadsheet'
+  const livePackage = page.kind === 'package'
   // A file node whose bytes could become a workbook — and the one extension
   // that looks like it could and cannot.
   const source = file ? spreadsheetSourceFor(page.title) : 'no'
@@ -240,6 +246,10 @@ const pageItems = (
       icon: KNOWLEDGE_ICONS.download,
       shortcut: 'Mod+Shift+S',
     })] : []),
+    ...(file && isArchiveFilename(page.title) && mayEdit && on.unarchive
+      ? [item('unarchive', finderText('unarchive', 'Unarchive'), on.unarchive, {
+        icon: KNOWLEDGE_ICONS.folderOpen,
+      })] : []),
     // Building a workbook from an upload is additive — the file node stays,
     // so a person who wanted the bytes can still download exactly what they
     // uploaded — which is why it sits beside Download rather than replacing
@@ -271,7 +281,7 @@ const pageItems = (
     ...(folder && page.taskId
       ? [item('open-ticket', finderText('openTicket', 'Open ticket'), on.openTicket, { icon: KNOWLEDGE_ICONS.arrowUpRight })]
       : []),
-    item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
+    item('sharing', finderText('sharingMenu', 'Share'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
     ...(folder ? [] : [item('history', finderText('versionHistory', 'Version history'), on.versionHistory, {
       icon: KNOWLEDGE_ICONS.history,
     })]),
@@ -287,10 +297,10 @@ const pageItems = (
     // A document trigger watches a folder or a document or file where it
     // lives — never a spreadsheet, whose saves are live cell edits, and never
     // from a virtual row standing somewhere else.
-    ...(!sheet && !virtual && on.openReviewThread
+    ...(!sheet && !livePackage && !virtual && on.openReviewThread
       ? [item('open-review-thread', finderText('openReviewThread', 'Open review thread'), on.openReviewThread, { icon: KNOWLEDGE_ICONS.message })]
       : []),
-    ...(!sheet && !virtual && caps.canCreateDocumentTriggers && on.tellAgent
+    ...(!sheet && !livePackage && !virtual && caps.canCreateDocumentTriggers && on.tellAgent
       ? [item('tell-agent', finderText('tellAgent', 'Tell an agent when this changes…'), on.tellAgent, { icon: KNOWLEDGE_ICONS.bot })]
       : []),
     SEPARATOR,
@@ -339,13 +349,12 @@ const selectionItems = (
   caps: FinderMenuCapabilities,
   on: FinderMenuHandlers,
 ): ContextMenuItem[] => {
-  const files = pages.filter((page) => page.kind === 'file')
-  const owned = pages.every((page) => page.access === undefined)
+  const owned = pages.every((page) => page.access === undefined && !page.publishedReadOnly)
   return tidy([
     item('get-info', finderText('getInfo', 'Get Info'), on.getInfo, { icon: KNOWLEDGE_ICONS.circleInfo, shortcut: 'Mod+I' }),
     // The design's words, not a count: the confirm and the toast carry the
     // number, and a menu item that changes width with the selection is noise.
-    ...(files.length > 0
+    ...(pages.length > 0
       ? [item('download', finderText('download', 'Download'), on.download, { icon: KNOWLEDGE_ICONS.download })]
       : []),
     ...(caps.canWrite && on.moveTo && owned
@@ -377,7 +386,7 @@ const rootRowItems = (
         : []),
       SEPARATOR,
       info,
-      item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
+      item('sharing', finderText('sharingMenu', 'Share'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
     ])
   }
   if (row.role === 'agent') {
@@ -386,7 +395,7 @@ const rootRowItems = (
       item('open-agent', finderText('openAgent', 'Open agent'), on.openAgent, { icon: KNOWLEDGE_ICONS.arrowUpRight }),
       SEPARATOR,
       info,
-      item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
+      item('sharing', finderText('sharingMenu', 'Share'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
     ])
   }
   return tidy([
@@ -395,7 +404,7 @@ const rootRowItems = (
     info,
     ...(row.canManageAccess || row.canWrite
       ? [item('space-settings', finderText('sharingSettings', 'Sharing & settings…'), on.spaceSettings, { icon: KNOWLEDGE_ICONS.users })]
-      : [item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: KNOWLEDGE_ICONS.users })]),
+      : [item('sharing', finderText('sharingMenu', 'Share'), on.sharing, { icon: KNOWLEDGE_ICONS.users })]),
     ...(row.canWrite ? [item('rename', finderText('rename', 'Rename'), on.rename, {
       icon: KNOWLEDGE_ICONS.pencilLine,
       shortcut: 'F2',
@@ -461,7 +470,7 @@ const backgroundItems = (
       ]
       : []),
     item('get-info', finderText('getInfo', 'Get Info'), on.getInfo, { icon: KNOWLEDGE_ICONS.circleInfo, shortcut: 'Mod+I' }),
-    item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
+    item('sharing', finderText('sharingMenu', 'Share'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
   ])
 }
 

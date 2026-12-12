@@ -1,3 +1,4 @@
+import { localOAuthStanding } from './oauth-local-authority-fixture.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -23,14 +24,15 @@ import {
  */
 
 const ORG = '00000000-0000-4000-8000-00000000000a'
+const TEAM = '00000000-0000-4000-8000-00000000000d'
 const USER = '00000000-0000-4000-8000-00000000000c'
 const SERVER = 'https://93.184.216.34/mcp'
 const AS = 'https://93.184.216.35'
 
 const actorContext = {
-  tenant: { organizationId: ORG },
+  tenant: { organizationId: ORG, teamId: TEAM },
   actor: { actorId: USER, actorType: 'user' },
-  actionContext: {},
+  actionContext: { requestId: '00000000-0000-4000-8000-00000000000e' },
 } as unknown as AuthorizedActionContext
 
 const dynamicCatalogEntry = {
@@ -75,9 +77,11 @@ const makePrisma = (options: {
     overrideUpserts: [],
   }
   const prisma = {
+    ...localOAuthStanding(ORG, USER, TEAM),
     $transaction: async (run: (tx: PrismaClient) => Promise<unknown>) => run(prisma as unknown as PrismaClient),
     $queryRaw: async () => [{ id: 'instance-1' }],
     mcpServerInstance: {
+      findMany: async () => [],
       findFirst: async () => options.liveInstance?.() ?? options.instance ?? userInstance,
       findUniqueOrThrow: async () => options.liveInstance?.() ?? options.instance ?? userInstance,
       findUnique: async () => ({ ...(options.liveInstance?.() ?? options.instance ?? userInstance),
@@ -177,7 +181,7 @@ test('startOAuth dynamic mode discovers, registers a client, and builds a PKCE a
     secretStore: secretStore(refs),
     instanceId: 'instance-1',
     actorContext,
-    callbackUrl: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
+    callbackUrl: 'https://api.example/api/mcp/oauth/callback',
     discovery: { fetchImpl: discoveryFetch() },
   })
 
@@ -190,7 +194,7 @@ test('startOAuth dynamic mode discovers, registers a client, and builds a PKCE a
   assert.equal(url.searchParams.get('resource'), SERVER)
   assert.equal(
     url.searchParams.get('redirect_uri'),
-    'https://api.example/api/v1/integrations/mcp/oauth/callback',
+    'https://api.example/api/mcp/oauth/callback',
   )
   // Client persisted per (org, issuer).
   assert.equal(capture.clientUpserts.length, 1)
@@ -211,7 +215,7 @@ test('startOAuth dynamic mode reuses an existing registered client for the same 
     existingClient: {
       clientId: 'existing-client',
       clientSecretRef: null,
-      redirectUris: ['https://api.example/api/v1/integrations/mcp/oauth/callback'],
+      redirectUris: ['https://api.example/api/mcp/oauth/callback'],
     },
   })
   const result = await startOAuth({
@@ -219,7 +223,7 @@ test('startOAuth dynamic mode reuses an existing registered client for the same 
     store: createInMemoryStateStore(),
     instanceId: 'instance-1',
     actorContext,
-    callbackUrl: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
+    callbackUrl: 'https://api.example/api/mcp/oauth/callback',
     discovery: { fetchImpl: discoveryFetch() },
   })
   const url = new URL(result.authorizationUrl)
@@ -236,7 +240,7 @@ test('startOAuth reports when a provider declines dynamic client registration', 
       store: createInMemoryStateStore(),
       instanceId: 'instance-1',
       actorContext,
-      callbackUrl: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
+      callbackUrl: 'https://api.example/api/mcp/oauth/callback',
       discovery: { fetchImpl: discoveryFetch(403) },
     }),
     (error: unknown) =>
@@ -257,7 +261,7 @@ test('startOAuth refuses a managed first-party product before discovery', async 
       store: createInMemoryStateStore(),
       instanceId: 'instance-1',
       actorContext,
-      callbackUrl: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
+      callbackUrl: 'https://api.example/api/mcp/oauth/callback',
       discovery: {
         fetchImpl: (async () => {
           discovered = true
@@ -278,13 +282,13 @@ test('completeOAuth dynamic mode exchanges with PKCE + resource and credentials 
   const { prisma, capture } = makePrisma({})
   const store = createInMemoryStateStore()
   const refs: string[] = []
-  await store.put('state-1', {
+  await store.put('state-1', { teamId: TEAM,
     instanceId: 'instance-1',
     organizationId: ORG,
     actorId: USER,
     expiresAt: Date.now() + 60_000,
     mode: 'dynamic',
-    redirectUri: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
+    redirectUri: 'https://api.example/api/mcp/oauth/callback',
     codeVerifier: 'verifier-abc',
     clientId: 'dyn-client-1',
     tokenEndpoint: `${AS}/token`,
@@ -305,7 +309,7 @@ test('completeOAuth dynamic mode exchanges with PKCE + resource and credentials 
     tokenExchange,
     state: 'state-1',
     code: 'code-1',
-    callbackUrl: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
+    callbackUrl: 'https://api.example/api/mcp/oauth/callback',
   })
 
   assert.equal(result.instanceId, 'instance-1')
@@ -324,10 +328,10 @@ test('completeOAuth dynamic mode exchanges with PKCE + resource and credentials 
 test('callback refuses an OAuth flow started for a previous MCP endpoint before token exchange', async () => {
   const { prisma, capture } = makePrisma({})
   const store = createInMemoryStateStore()
-  await store.put('old-endpoint-state', {
+  await store.put('old-endpoint-state', { teamId: TEAM,
     instanceId: 'instance-1', organizationId: ORG, actorId: USER,
     expiresAt: Date.now() + 60_000, mode: 'dynamic',
-    redirectUri: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
+    redirectUri: 'https://api.example/api/mcp/oauth/callback',
     codeVerifier: 'verifier', clientId: 'old-client',
     tokenEndpoint: 'https://old-crm.example/token',
     resource: 'https://old-crm.example/mcp',
@@ -339,7 +343,7 @@ test('callback refuses an OAuth flow started for a previous MCP endpoint before 
       prisma, store, secretStore: secretStore([]),
       tokenExchange: async () => { exchanged = true; return { accessToken: 'old-token' } },
       state: 'old-endpoint-state', code: 'code',
-      callbackUrl: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
+      callbackUrl: 'https://api.example/api/mcp/oauth/callback',
     }),
     (error: unknown) => error instanceof McpOAuthError
       && error.code === MCP_OAUTH_ERROR_CODES.STATE_INVALID,
@@ -352,10 +356,10 @@ test('callback refuses a connector switch during token exchange before credentia
   let catalogUrl = SERVER
   const { prisma, capture } = makePrisma({ catalogUrl: () => catalogUrl })
   const store = createInMemoryStateStore()
-  await store.put('switch-during-exchange', {
+  await store.put('switch-during-exchange', { teamId: TEAM,
     instanceId: 'instance-1', organizationId: ORG, actorId: USER,
     expiresAt: Date.now() + 60_000, mode: 'dynamic',
-    redirectUri: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
+    redirectUri: 'https://api.example/api/mcp/oauth/callback',
     codeVerifier: 'verifier', clientId: 'old-client',
     tokenEndpoint: `${AS}/token`, resource: SERVER, transportUrl: SERVER,
   })
@@ -367,7 +371,7 @@ test('callback refuses a connector switch during token exchange before credentia
         return { accessToken: 'old-token' }
       },
       state: 'switch-during-exchange', code: 'code',
-      callbackUrl: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
+      callbackUrl: 'https://api.example/api/mcp/oauth/callback',
     }),
     (error: unknown) => error instanceof McpOAuthError
       && error.code === MCP_OAUTH_ERROR_CODES.STATE_INVALID,
@@ -382,10 +386,10 @@ test('callback refuses a changed instance transport during token exchange', asyn
     liveInstance: () => ({ ...userInstance, transportConfig }),
   })
   const store = createInMemoryStateStore()
-  await store.put('switch-instance-transport', {
+  await store.put('switch-instance-transport', { teamId: TEAM,
     instanceId: 'instance-1', organizationId: ORG, actorId: USER,
     expiresAt: Date.now() + 60_000, mode: 'dynamic',
-    redirectUri: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
+    redirectUri: 'https://api.example/api/mcp/oauth/callback',
     codeVerifier: 'verifier', clientId: 'old-client',
     tokenEndpoint: `${AS}/token`, resource: SERVER, transportUrl: SERVER,
   })
@@ -397,7 +401,7 @@ test('callback refuses a changed instance transport during token exchange', asyn
         return { accessToken: 'old-token' }
       },
       state: 'switch-instance-transport', code: 'code',
-      callbackUrl: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
+      callbackUrl: 'https://api.example/api/mcp/oauth/callback',
     }),
     (error: unknown) => error instanceof McpOAuthError
       && error.code === MCP_OAUTH_ERROR_CODES.STATE_INVALID,
@@ -414,7 +418,7 @@ test('completeOAuth stores a per-user override for shared instances', async () =
   } as unknown as McpInstanceRow
   const { prisma, capture } = makePrisma({ instance: sharedInstance })
   const store = createInMemoryStateStore()
-  await store.put('state-2', {
+  await store.put('state-2', { teamId: TEAM,
     instanceId: 'instance-1',
     organizationId: ORG,
     actorId: USER,

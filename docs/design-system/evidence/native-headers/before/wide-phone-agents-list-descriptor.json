@@ -1,0 +1,86 @@
+{
+  "selection": {
+    "family": "agents",
+    "detail": false
+  },
+  "path": "/admin/agents",
+  "setup": null,
+  "generation": 10,
+  "descriptor": {
+    "layer": "admin:1:root:admin:/admin",
+    "bar": {
+      "title": "Agents",
+      "subtitle": null,
+      "leading": {
+        "kind": "back",
+        "label": "Back to Admin"
+      },
+      "items": [
+        {
+          "id": "agent-store",
+          "label": "Agent Store",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 80,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "link",
+          "href": "/admin/agent-store",
+          "external": false
+        },
+        {
+          "id": "automations",
+          "label": "Automations",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 70,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "link",
+          "href": "/admin/automations",
+          "external": false
+        },
+        {
+          "id": "site-agents",
+          "label": "Site agents",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 60,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "link",
+          "href": "/admin/site-agents",
+          "external": false
+        },
+        {
+          "id": "new-agent",
+          "label": "New agent",
+          "accessibilityLabel": null,
+          "icon": "plus",
+          "priority": 100,
+          "collapse": "auto",
+          "primary": true,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        }
+      ]
+    },
+    "path": "/admin/agents"
+  }
+}

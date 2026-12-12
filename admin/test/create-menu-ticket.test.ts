@@ -58,7 +58,7 @@ test('Create offers Ticket directly after Message, and only with a project to pu
   const ticket = menu.indexOf("t('create.ticket')")
   const channel = menu.indexOf("t('create.channel')")
   assert.ok(message !== -1 && message < ticket && ticket < channel)
-  assert.match(menu, /\{onCreateTicket \? \(/)
+  assert.match(menu, /\{allowed\?\.includes\('projects'\) !== false && onCreateTicket \? \(/)
   assert.match(menu, /create-menu-icon create-menu-icon-ticket/)
   assert.match(read('styles.css'), /\.create-menu-icon-ticket \{/)
 
@@ -70,10 +70,12 @@ test('Create offers Ticket directly after Message, and only with a project to pu
     2,
   )
   assert.match(shellHook, /canCreateTicket: projects\.length > 0,/)
-  assert.match(
-    read('layouts/admin-shell/SidebarDialogs.tsx'),
-    /<CreateTicketDialog onClose=\{onCloseCreateTicket\} open=\{createTicketOpen\} \/>/,
-  )
+  // The dialog's code loads on demand, so it is mounted only while it is open.
+  const dialogs = read('layouts/admin-shell/SidebarDialogs.tsx')
+  assert.match(dialogs, /import\('\.\.\/\.\.\/components\/features\/projects\/kanban\/CreateTicketDialog'\)/)
+  assert.match(dialogs, /\{createTicketOpen \? \(\s+<Suspense fallback=\{null\}>\s+<CreateTicketDialog /)
+  assert.match(dialogs, /<CreateTicketDialog onClose=\{onCloseCreateTicket\} open \/>/)
+  assert.match(dialogs, /preloadWhenIdle\(CreateTicketDialog\)/)
 })
 
 test('the native sheet reaches the same handler and hears whether to offer Ticket', () => {
@@ -100,7 +102,10 @@ test('the ticket dialog asks where the ticket goes before anything that depends 
   assert.match(dialog, /const pickDestination = !task && !projectId/)
   assert.match(dialog, /<TaskDialogMeta/)
   // The chosen board is the create's board, and a create waits until it is known.
-  assert.match(dialog, /\.\.\.\(fieldsProjectId && homeBoardId \? \{ boardId: homeBoardId \} : \{\}\)/)
+  const create = read('components/features/projects/kanban/useTaskDialogCreate.ts')
+  assert.match(dialog, /destination: \{ projectId: fieldsProjectId, boardId: homeBoardId \}/)
+  assert.match(create,
+    /\.\.\.\(destination\.projectId && destination\.boardId \? \{ boardId: destination\.boardId \} : \{\}\)/)
   assert.match(dialog, /\(!pickDestination \|\| destination\.ready\)/)
   // A change of project or board drops the labels and the type that belonged
   // to the old one: either would be refused on the new board.
@@ -125,6 +130,8 @@ test('a create is made whether or not the caller listens for it', () => {
   const dialog = read('components/features/projects/kanban/TaskDialog.tsx')
   // An optional call skips its arguments when there is nothing to call:
   // `onCreated?.(await …)` created nothing for the board's New task.
+  const create = read('components/features/projects/kanban/useTaskDialogCreate.ts')
   assert.doesNotMatch(dialog, /\?\.\(\s*await\b/)
-  assert.match(dialog, /const created = await createTask\.mutateAsync\(create\)\n\s+onCreated\?\.\(created\)/)
+  assert.doesNotMatch(create, /\?\.\(\s*await\b/)
+  assert.match(create, /created = await createTask\.mutateAsync\(create\)\n\s+input\.onCreated\?\.\(created\)/)
 })

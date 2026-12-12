@@ -12,17 +12,35 @@ COMPOSE="docker compose -f infrastructure/compose/docker-compose.prod.yml"
 # building while the other rolls containers) corrupts the deploy. The lock
 # lives OUTSIDE the synced tree: rsync --delete would replace the inode and
 # split the lock. Waits up to 30 min for the other run, then gives up loudly.
-exec 9>/var/lock/nessie-redeploy.lock
-if ! flock -w 1800 9; then
-  echo "Another redeploy holds /var/lock/nessie-redeploy.lock — aborting" >&2
-  exit 1
+if [ "${_NESSIE_DEPLOY_LOCK_INHERITED:-}" = 1 ]; then
+  # The protected launcher retains fd 9 until this script exits. Verify the
+  # actual descriptor and lock rather than trusting an environment flag alone.
+  [[ /proc/self/fd/9 -ef /var/lock/nessie-redeploy.lock ]] && flock -n 9 \
+    || { echo 'Invalid inherited deployment lock' >&2; exit 1; }
+else
+  exec 9>/var/lock/nessie-redeploy.lock
+  if ! flock -w 1800 9; then
+    echo "Another redeploy holds /var/lock/nessie-redeploy.lock — aborting" >&2
+    exit 1
+  fi
 fi
+
+# Protected host authority is prepared before configuration or image mutations.
+source infrastructure/compose/credential-authority-cutover.sh
+prepare_credential_authority_cutover
 
 # Existing hosts predate the dedicated at-rest ring. Stage a newly generated
 # root and retain the former signing root before Compose can start an image that
 # requires the ring. The helper never prints key material and refuses partial
 # configuration, so a bad host .env fails before migrations or the rollout.
 bash infrastructure/compose/ensure-encryption-key-ring.sh infrastructure/compose/.env
+
+# The standalone worker holds one WebSocket to every API replica and presents
+# NESSIE_INTERNAL_SERVICE_SECRET on it; without the value it refuses to start.
+# The first deploy that required it (2026-10-12) left nessie-worker restarting
+# behind a green deploy, because only the API's health was gated. Generate the
+# secret here once, on the host, so both containers read the same value.
+bash infrastructure/compose/ensure-internal-service-secret.sh infrastructure/compose/.env
 
 # Image source. With NESSIE_IMAGE_TAG set (the Deploy workflow always sets it)
 # the images were built on GitHub runners and are pulled here; the host
@@ -32,9 +50,9 @@ bash infrastructure/compose/ensure-encryption-key-ring.sh infrastructure/compose
 NESSIE_IMAGE_TAG="${NESSIE_IMAGE_TAG:-}"
 NESSIE_IMAGE_REPO="${NESSIE_IMAGE_REPO:-ghcr.io/unlikeotherai/nessie}"
 if [ -n "$NESSIE_IMAGE_TAG" ]; then
-  export NESSIE_APP_IMAGE="${NESSIE_IMAGE_REPO}-app:${NESSIE_IMAGE_TAG}"
-  export NESSIE_ADMIN_IMAGE="${NESSIE_IMAGE_REPO}-admin:${NESSIE_IMAGE_TAG}"
-  export NESSIE_WEB_IMAGE="${NESSIE_IMAGE_REPO}-web:${NESSIE_IMAGE_TAG}"
+  export NESSIE_APP_IMAGE="${NESSIE_IMAGE_REPO}-app:${NESSIE_IMAGE_TAG}${NESSIE_APP_DIGEST:+@${NESSIE_APP_DIGEST}}"
+  export NESSIE_ADMIN_IMAGE="${NESSIE_IMAGE_REPO}-admin:${NESSIE_IMAGE_TAG}${NESSIE_ADMIN_DIGEST:+@${NESSIE_ADMIN_DIGEST}}"
+  export NESSIE_WEB_IMAGE="${NESSIE_IMAGE_REPO}-web:${NESSIE_IMAGE_TAG}${NESSIE_WEB_DIGEST:+@${NESSIE_WEB_DIGEST}}"
   echo "==> Using prebuilt images at tag ${NESSIE_IMAGE_TAG}"
 fi
 
@@ -103,6 +121,14 @@ else
   $COMPOSE build nessie-web
 fi
 
+# Image verification applies to every deployment and rollback, including after
+# a failed cutover. An old image cannot pass by carrying newer source files.
+APP_IMAGE="${NESSIE_APP_IMAGE:-nessie-app:latest}"
+bash "$COMPATIBILITY_GUARD" check-image "$APP_IMAGE"
+source infrastructure/compose/runtime-source-revision.sh
+NESSIE_SOURCE_REVISION="$(resolve_runtime_source_revision "$APP_IMAGE")"
+export NESSIE_SOURCE_REVISION
+
 # The migrate step runs with --no-deps, which bypasses the nessie-postgres
 # `depends_on: service_healthy` gate. A freshly (re)started Postgres can still be
 # in WAL recovery ("the database system is not yet accepting connections") when
@@ -153,7 +179,11 @@ incompatible_migrations="$(
 )"
 
 incompatible_pending="f"
-if [ -n "$incompatible_migrations" ]; then
+migration_history_exists="$(
+  $COMPOSE exec -T nessie-postgres psql -U nessie -d nessie -tAc \
+    "SELECT to_regclass('_prisma_migrations') IS NOT NULL;" | tr -d '[:space:]'
+)"
+if [ -n "$incompatible_migrations" ] && [ "$migration_history_exists" = t ]; then
   # Same pending semantics as the original single-migration gate, widened to a
   # list: a migration is pending unless _prisma_migrations records it finished
   # and not rolled back, and a database too fresh to have the table at all has
@@ -166,6 +196,8 @@ if [ -n "$incompatible_migrations" ]; then
       2>/dev/null | tr -d '[:space:]'
   )"
 fi
+
+enforce_credential_authority_cutover
 
 if [ "$incompatible_pending" = "t" ]; then
   echo "==> Draining every API and worker replica before pending deploy-incompatible migration(s)"
@@ -239,17 +271,14 @@ done
 echo "==> Applying database migrations"
 $COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api prisma:migrate:deploy
 
-# The App Store's first-party rows are seeded by migration, but their curated
-# copy, categories, trust and Featured flags — and the two curated connectors
-# (context7, deep-agent-crawl) — come from these seeds. Both are idempotent
-# upserts keyed on stable ids, and both preserve any field a curator has since
-# edited, so running them on every deploy converges the catalogue without
-# clobbering hand curation. Without this the store shows the raw first-party
-# rows as uncategorised "Other" cards. The ~5,500 registry apps are NOT seeded
-# here — that is the worker's scheduled sync (heavy, external, 6-hourly).
-echo "==> Seeding App Store catalogue (first-party + curated connectors)"
-$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api seed:connectors
-$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api seed:apps
+# Nessie's own apps come from packages/nessie-apps/apps/*.json: one catalogue
+# row per file, written by this sync and read by no request. Only an entry
+# whose content changed is written, a removed one is retired (hidden, never
+# deleted), and an advisory lock makes a second concurrent run write nothing
+# (docs/standards/app-store.md, "Nessie's apps"). The ~45,000 public catalogue
+# apps are NOT synced here; that is the worker's scheduled sync.
+echo "==> Syncing Nessie's apps into the App Store catalogue"
+$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api sync:apps
 
 # Boot connects and listens — nothing else (docs/standards/horizontal-scaling.md
 # §5). Default policy rules, the protected-MCP grant backfill, Personal
@@ -347,6 +376,8 @@ rollout() {
   fi
 }
 
+bash "$COMPATIBILITY_GUARD" check-image "$APP_IMAGE"
+
 echo "==> Rolling out api (health-gated blue-green swap)"
 rollout nessie-api 240
 
@@ -374,6 +405,31 @@ echo "==> Recreating worker + reconciling remaining services"
 $COMPOSE up -d --no-deps nessie-worker
 $COMPOSE up -d --no-recreate
 
+# The worker has no HTTP surface, so its gate is its process: a worker that
+# refuses its configuration exits at once and Docker restarts it forever, which
+# `docker ps` shows as "Restarting" while the API answers health checks. A
+# deploy that leaves the worker in that loop has stopped every agent run and
+# must fail loudly, with the worker's own reason.
+verify_worker_running() {
+  local container="nessie-worker"
+  local settle_seconds=30
+  local started_restarts restarts status
+  started_restarts="$(docker inspect -f '{{.RestartCount}}' "$container" 2>/dev/null || echo missing)"
+  sleep "$settle_seconds"
+  status="$(docker inspect -f '{{.State.Status}}' "$container" 2>/dev/null || echo missing)"
+  restarts="$(docker inspect -f '{{.RestartCount}}' "$container" 2>/dev/null || echo missing)"
+  if [ "$status" = "running" ] && [ "$restarts" = "$started_restarts" ]; then
+    echo "    OK $container running for ${settle_seconds}s without a restart"
+    return 0
+  fi
+  echo "    FAILED $container is '$status' (restarts ${started_restarts} -> ${restarts}); its last lines:" >&2
+  docker logs --tail 20 "$container" >&2 2>&1 || true
+  return 1
+}
+
+echo "==> Verifying the worker stays up"
+verify_worker_running
+
 # Final gate: prove the whole path (Caddy -> new containers) actually serves.
 # Without this a deploy could go green while the site is down — the exact
 # failure this script used to have. Caddy's upstream discovery can briefly lag
@@ -400,11 +456,40 @@ verify_public_endpoint() {
 
 echo "==> Verifying public endpoints through the edge proxy"
 for url in \
-  https://api.nessie.works/api/v1/health \
-  https://app.nessie.works/ \
+  https://api.nessie.works/api/health \
+  https://nessie.works/login \
   https://nessie.works/; do
   verify_public_endpoint "$url"
 done
+
+# Memory is a capability nobody notices failing: an agent that cannot reach its
+# memory service still answers, it just learns and recalls nothing. So the
+# deploy asks, as Nessie itself and for no person, whether the two services are
+# paired (docs/standards/agent-memories.md → "The pairing check"). A broken
+# pairing is something a deploy can cause, and fails it. A memory service that
+# does not answer is not this deploy's doing and heals without one: it is
+# reported and the deploy stands.
+verify_memory_pairing() {
+  local check="packages/memory/dist/remember/pairing-check-cli.js"
+  if ! $COMPOSE exec -T nessie-worker test -f "$check"; then
+    echo "    this tree predates the memory pairing check; nothing to verify"
+    return 0
+  fi
+  local status=0
+  $COMPOSE exec -T nessie-worker node "$check" || status=$?
+  case "$status" in
+    0) return 0 ;;
+    2)
+      echo "::warning::The memory service did not answer the pairing check. Agents recall and learn nothing until it does; nothing in this deploy caused it."
+      return 0 ;;
+    *)
+      echo "    FAILED the memory service is not paired with this Nessie" >&2
+      return 1 ;;
+  esac
+}
+
+echo "==> Verifying the memory service pairing"
+verify_memory_pairing
 
 # Post-swap reclaim: the previous release's images are now unreferenced. Each
 # deploy pulls a fresh SHA-tagged image, so without this the disk grows by an
@@ -433,5 +518,5 @@ cat <<'NOTE'
 
 If this is the first deploy (no users yet), grab the one-time owner bootstrap URL:
   docker compose -f infrastructure/compose/docker-compose.prod.yml logs nessie-api 2>&1 | grep bootstrap
-Then open https://app.nessie.works/bootstrap?token=<token>
+Then open https://nessie.works/bootstrap?token=<token>
 NOTE

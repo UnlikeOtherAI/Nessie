@@ -1,0 +1,178 @@
+{
+  "intro": "Otvorite Vaše postavke da biste promijenili profil, izmenili aplikaciju i odabrali kako vas Nessie obavještava.",
+  "sections": {
+    "where": {
+      "title": "Gde to pronaći",
+      "text": [
+        "Otvorite meni naloga → <strong>Vaša podešavanja</strong>."
+      ],
+      "items": [
+        "<strong>Profil</strong> — kako izgledate.",
+        "<strong>Povezani nalozi</strong> → <strong>E-pošta</strong> — vaši nalozi e-pošte i kalendara te ono što vaš tim vidi iz vašeg kalendara.",
+        "<strong>Izgled</strong> — boje, navigacija, veličina teksta i druge postavke prikaza.",
+        "<strong>Obavijesti</strong> — koje se obaveštenja dostavljaju i kada.",
+        "<strong>Bezbednost</strong> → <strong>Pristupni ključevi</strong> — ključevi i prijave sačuvani za integracije."
+      ]
+    },
+    "appearance": {
+      "title": "Promijenite izgled Nessie",
+      "items": [
+        "Otvorite <strong>Vaše postavke</strong> → <strong>Izgled</strong> → <strong>Boje</strong> da biste odabrali <strong>Temu</strong> za svoj račun.",
+        "U odeljku <strong>Stilovi</strong> izaberite <strong>Veličinu teksta</strong> ili <strong>Stil navigacije</strong>. <strong>Klasični</strong> prikazuje razgovore agenta uz razgovor. <strong>Stablo</strong> ih prikazuje ispod agenta u lijevom izborniku i otvara dokumente kao stablo.",
+        "Ako je podržano, promijenite <strong>Ikonu aplikacije</strong> u odeljku <strong>Stilovi</strong>."
+      ],
+      "after": [
+        "<strong>Portreti agenata</strong> prikazuju postavke portreta tima. Vlasnici i administratori organizacije mogu ih promijeniti za tim."
+      ]
+    },
+    "navigation": {
+      "title": "Promijenite redoslijed navigacije i dodajte prečace projekata",
+      "steps": [
+        "Otvorite <strong>Vaše postavke</strong> → <strong>Izgled</strong> → <strong>Odjeljci</strong>.",
+        "Povucite odeljak da biste ga premjestili ili koristite kontrole za pomicanje gore i dolje.",
+        "Pritisnite <strong>Dodaj projekt</strong>, izaberite projekt i pritisnite <strong>Dodaj prečac</strong> da biste ga stavili u navigaciju. Kada vam prečac više nije potreban, koristite kontrolu za uklanjanje pored njega."
+      ],
+      "after": [
+        "Svaki član radnog tima može da otvori <strong>Finance</strong> i <strong>Dev</strong> iz glavnog menija.",
+        "Vaš redoslijed i prečaci spremaju se za ovaj tim i prate vas na svim uređajima."
+      ]
+    },
+    "notifications": {
+      "title": "Izaberite koje vam obaveštenja stižu",
+      "text": [
+        "Otvorite <strong>Vaše postavke</strong> → <strong>Obavijesti</strong>. Iste su kontrole dostupne i u odeljku <strong>Profil</strong>. Promjene se spremaju čim ih napravite."
+      ],
+      "items": [
+        "U odeljku <strong>Push</strong> pomoću opcije <strong>Push omogućen</strong> upravljajte dostavom. U odeljku <strong>Obavijesti me o</strong> izaberite vrste koje želite, primjerice <strong>Poruke kanala</strong> ili <strong>Spominjanja</strong>. Isključite <strong>Prikaži tekst poruke</strong> da biste uklonili tekst poruke iz push obaveštenja. U obaveštenjima o direktnim porukama naziv razgovora se prikazuje samo ako se razlikuje od imena pošiljaoca.",
+        "Kada je prikaz teksta poruka uključen, obaveštenja o odgovorima dužim od 20 reči mogu prikazati sažetak agenta u jednom redu. Za kraće odgovore prikazuje se tekst poruke.",
+        "Uključite <strong>Tihe sate</strong> i izaberite <strong>Početak</strong>, <strong>Završetak</strong> i <strong>Vremensku zonu</strong> da biste prema rasporedu utišali dostavu.",
+        "Za pauzu na svim svojim uređajima Nessie koristite <strong>Način fokusiranja</strong> → <strong>Pauziraj ometanja</strong>. Time se pauziraju push obaveštenja, značke aplikacije i isticanje nepročitanog dok to ne isključite.",
+        "U podržanom pregledniku uključite <strong>Obavijesti preglednika</strong> i dozvolite obaveštenja kada ih preglednik zatraži. Ako ste ih ranije blokirali, promijenite dozvolu u postavkama preglednika."
+      ]
+    },
+    "muteConversation": {
+      "title": "Utišajte ili ponovo uključite razgovor",
+      "steps": [
+        "Otvorite razgovor i otvorite <strong>Pojedinosti</strong> → <strong>Obavijesti</strong>.",
+        "Uključite <strong>Utišaj ovaj razgovor</strong>.",
+        "Da biste poništili, vratite se u postavke razgovora ili otvorite <strong>Vaše postavke</strong> → <strong>Obavijesti</strong> → <strong>Utišani razgovori</strong> i pritisnite <strong>Uključi zvuk</strong> pored njega."
+      ]
+    },
+    "appear": {
+      "title": "Kako izgledate",
+      "text": [
+        "U odeljku <strong>Profil</strong> → <strong>Kako izgledate</strong> izaberite dve stvari za ovu organizaciju:"
+      ],
+      "items": [
+        "<strong>Vaša boja</strong> — predstavlja vas svuda gde je tim prikazan jedan pored drugog, na primer u kalendaru tima. Čuva se kada pritisnete.",
+        "<strong>Kako vam se agenti obraćaju</strong> — ime ili oblik obraćanja, na primer Tom ili gospođa Carter, u jednom redu do 60 znakova. Pritisnite <strong>Sačuvaj</strong>. Koristi ga svaki agent koji radi za vas."
+      ],
+      "after": [
+        "Nessie prikazuje vaše inicijale ako slika profila ne može da se učita."
+      ]
+    },
+    "timeZone": {
+      "title": "Vaša vremenska zona",
+      "text": [
+        "U odeljku <strong>Profil</strong> → <strong>Kako izgledate</strong> <strong>Vaša vremenska zona</strong> je zona u kojoj vaši agenti čitaju vreme. U njoj je i vaše radno vreme u odeljku <strong>Kalendar</strong>. Čuva se čim je izaberete."
+      ],
+      "items": [
+        "<strong>Automatski</strong> — vremenska zona uređaja koji koristite. Nessie je podešava umesto vas i menja kada uređaj promeni zonu, na primer na putovanju.",
+        "Svaka druga zona koju izaberete ostaje dok je ne promenite, gde god da je uređaj.",
+        "Agenti vide trenutni datum i vreme u vašoj vremenskoj zoni i kada je koja poruka poslata, pa „u 15 časova“ i „sutra“ znače vaših 15 časova i vaše sutra."
+      ],
+      "after": [
+        "Vlasnici i administratori mogu da podese podrazumevanu zonu za organizaciju i za svaki tim u odeljku <strong>Admin</strong> → <strong>Organizacija</strong> → <strong>Profil</strong> → <strong>Vremenska zona</strong>. Koristi se za osobe koje nisu podesile svoju i za zakazani rad agenata."
+      ]
+    },
+    "calendar": {
+      "title": "Šta vaš tim vidi iz vašeg kalendara",
+      "text": [
+        "U odeljku <strong>Povezani nalozi</strong> → <strong>E-pošta</strong> podešavanje <strong>Šta vaš tim vidi iz vašeg kalendara</strong> određuje koliko vašeg povezanog kalendara vide kolege. Čuva se kada pritisnete i važi za sve timove organizacije."
+      ],
+      "items": [
+        "<strong>Naslovi, mesta i gosti</strong> — pojedinosti događaja, uključujući goste.",
+        "<strong>Naslovi i mesta</strong> — pojedinosti događaja bez spiska gostiju. Događaji koje ste označili privatnima prikazuju se samo kao zauzeto.",
+        "<strong>Samo zauzetost</strong> — kada ste zauzeti, i ništa o tome šta je to. Ovde svi počinju.",
+        "<strong>Ništa</strong> — ništa iz vašeg kalendara."
+      ],
+      "after": [
+        "Svoj kalendar uvek vidite u celosti. Niko drugi to ne može proširiti umesto vas, ni vlasnik ni administrator."
+      ]
+    },
+    "microsoft": {
+      "title": "Povežite Microsoftov kalendar",
+      "text": [
+        "Vaš kalendar može biti Googleov ili Microsoftov. Googleov kalendar povezuje se u odeljku <strong>Kalendar i Meet</strong>. Za Microsoft:"
+      ],
+      "steps": [
+        "U odeljku <strong>E-pošta</strong> pritisnite <strong>Poveži poštanski sandučić</strong>, izaberite <strong>Microsoft</strong> i prijavite se. Nalog se povezuje za e-poštu.",
+        "U odeljku <strong>Šta vaš tim vidi iz vašeg kalendara</strong> pored naloga pritisnite <strong>Dozvoli kalendar</strong> i pristanite kod Microsofta.",
+        "Da bi agenti mogli i menjati unose, pritisnite <strong>Dozvoli promene</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Šta čita agent s pristupom kalendaru",
+      "text": [
+        "Agent koji sme čitati kalendare čita vaš sopstveni kalendar i nedelju tima. Nikada ne vidi više nego što bi videla osoba za koju radi."
+      ],
+      "items": [
+        "Kalendare kolega vidi samo onako kako je svaki od njih izabrao u odeljku <strong>Šta vaš tim vidi iz vašeg kalendara</strong>.",
+        "Kada odgovara u zajedničkom razgovoru, ono što je pročitao iz kalendara stiže samo do osoba koje bi to i same mogle videti.",
+        "Unose menja samo u kalendaru osobe koja to traži, i samo ako sme menjati unose u kalendaru.",
+        "Vaš lični asistent može čitati kalendare. Za svakog drugog agenta to uključuje vlasnik ili administrator organizacije."
+      ]
+    },
+    "health": {
+      "title": "Kada povezani nalog prestane raditi",
+      "text": [
+        "Kada vaš Google ili Microsoft nalog, ili poštanski sandučić povezan lozinkom, prestane raditi, dobijate jedan unos u zvonu. Niko drugi to ne saznaje. Unos kaže šta uraditi:"
+      ],
+      "items": [
+        "<strong>Ponovo se prijavi</strong> — pružalac usluge odbio je sačuvanu prijavu ili je sandučić odbio lozinku. Ponovo povežite nalog; za sandučić s njegovom trenutnom lozinkom.",
+        "<strong>Ponovo dozvoli kalendar</strong> — nalog se i dalje prijavljuje, ali pružalac usluge više ne dozvoljava Nessieju da čita njegov kalendar. Pritisnite pored njega <strong>Dozvoli kalendar</strong>."
+      ],
+      "after": [
+        "Unos otvara <strong>Povezani nalozi</strong> → <strong>E-pošta</strong>, gde to popravljate. Nestaje kada nalog ponovo radi. Spor ili nakratko nedostupan pružalac usluge nije kvar i ništa ne šalje."
+      ]
+    },
+    "keys": {
+      "title": "Pristupni ključevi",
+      "text": [
+        "<strong>Bezbednost</strong> → <strong>Pristupni ključevi</strong> prikazuje ključeve i prijave sačuvane za integracije: vaše i one organizacije, tima u kojem radite i njegovih projekata. Njihove vrednosti ostaju u trezoru."
+      ]
+    },
+    "showKey": {
+      "title": "Prikažite ili kopirajte ključ",
+      "text": [
+        "Možete prikazati ili kopirati vrednost ključa koji smete menjati: svoje ključeve, sve ključeve na stranici ako ste vlasnik ili administrator organizacije te ključeve projekta ako je projekat zaštićen (otvoriti ga mogu samo njegovi članovi) i vi ste jedan od njih."
+      ],
+      "steps": [
+        "U redu ključa pritisnite <strong>Prikaži</strong> ili <strong>Kopiraj</strong>.",
+        "Kada se otvori <strong>Ponovo se prijavite</strong>, dokažite da ste to vi. S Nessie nalogom unesite kod koji vam Nessie pošalje e-poštom i, ako je koristite, kod iz aplikacije za autentifikaciju. Na Nessieju koji vaša organizacija hostuje bez usluge prijave unesite svoju lozinku.",
+        "Vrednost se prikazuje. Nakon 30 sekundi, ili čim napustite prozor, ponovo se skriva."
+      ],
+      "after": [
+        "Nakon ponovne prijave u tom pregledniku pet minuta možete prikazivati vrednosti bez ponovnog pitanja. Kopiraj nakon toga ne briše međuspremnik. U deset minuta možete prikazati 30 vrednosti. Svako Prikaži i Kopiraj beleži se u revizijski zapisnik. Član pod nadzorom ne može videti vrednosti."
+      ]
+    },
+    "editKey": {
+      "title": "Uredite ključ",
+      "steps": [
+        "Pritisnite <strong>Uredi</strong> na ključu koji smete menjati.",
+        "Promenite njegov naziv, <strong>Opis</strong>, <strong>Korisničko ime</strong>, <strong>Web adresu</strong> ili <strong>Belešku</strong>. Da zamenite vrednost, upišite je u polje <strong>Nova vrednost</strong>; ako ga ostavite praznim, vrednost ostaje ista.",
+        "Pritisnite <strong>Sačuvaj promene</strong>."
+      ],
+      "after": [
+        "Integracije traže ključ po njegovom nazivu. Preimenovanje ključa menja taj naziv, pa ažurirajte sve što koristi stari."
+      ]
+    },
+    "good": {
+      "title": "Dobro je znati",
+      "items": [
+        "Vaša boja, kako vam se agenti obraćaju i šta vaš tim vidi iz vašeg kalendara važe u jednoj organizaciji. U drugoj organizaciji birate ponovo.",
+        "Google ili Microsoft nalog pripada timu u kojem ste ga povezali."
+      ]
+    }
+  }
+}

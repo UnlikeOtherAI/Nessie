@@ -1,0 +1,25 @@
+{
+  "formLabel": "Kontaktný formulár",
+  "writeTo": "Napíšte na <mail>{{email}}</mail> a odpovieme do jedného pracovného dňa.",
+  "next": {
+    "title": "Čo bude nasledovať",
+    "text": "Každú správu číta človek z tímu Nessie a odpovedá e-mailom. Ak požiadate o novinky, najprv dostanete jeden e-mail na potvrdenie adresy a dovtedy nič ďalšie.",
+    "direct": "Môžete nám napísať aj priamo na <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Kontaktujte nás",
+    "description": "Povedzte nám, ako vám môžeme pomôcť. Odpovieme e-mailom.",
+    "required": "označuje povinné pole",
+    "email": "E-mailová adresa",
+    "firstName": "Meno",
+    "lastName": "Priezvisko",
+    "message": "Správa",
+    "marketing": "Posielajte mi novinky a ponuky e-mailom. Odhlásiť sa môžem kedykoľvek.",
+    "send": "Odoslať správu",
+    "success": "Ďakujeme! Vaša správa bola odoslaná.",
+    "invalidEmail": "Zadajte platnú e-mailovú adresu.",
+    "failed": "Správu sa nepodarilo odoslať. Skúste to o chvíľu znova.",
+    "requiredField": "Toto pole je povinné.",
+    "tooLong": "Text je príliš dlhý."
+  }
+}

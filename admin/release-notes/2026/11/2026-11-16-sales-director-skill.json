@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "A sales skill for agents, in any trade",
+  "changes": [
+    "A new Sales Director skill is included as a draft. It gives an agent the method for running sales for a business: learning the business from its own evidence, researching the market, working out a strategy, building a list of prospects from public records and the team's data, making first contact, turning enquiries into orders, watching for tenders and preparing bids, and improving conversion and onboarding.",
+    "The skill is one index with separate pages for each step, each way a business wins work and several trades, so an agent reads only the pages it needs.",
+    "It has no effect until a platform superuser checks and publishes it under Admin, Advanced, Skills."
+  ],
+  "pullRequest": 1757
+}

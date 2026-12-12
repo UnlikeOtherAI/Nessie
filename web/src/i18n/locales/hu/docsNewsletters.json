@@ -1,0 +1,241 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A hírlevél egy megtervezett e-mail, amelyet egyszer küld el egy kapcsolattartási listának, az Ön saját postafiókjából. Kezdheti Nessie egyik kész kialakításával, egy egyszerű elrendezéssel vagy saját e-mailjével, a szerkesztőben alakíthatja, a saját postafiókjában teszteli, elküldi vagy ütemezi, és látja, ki nyitotta meg, mire kattintott, és ki iratkozott le.",
+      "A feliratkozási űrlapok és a kapcsolatfelvételi űrlapok azok, amelyeken keresztül az emberek a weboldalukról bekerülnek a listáira. Egy ügynök előkészíthet Önnek egy kampányt, de csak egy személy küldheti el."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "A <strong>Clients</strong> › <strong>Hírlevél</strong> alatt négy sor van: <strong>Kampányok</strong>, <strong>Teljesítmény</strong>, <strong>Feliratkozási űrlapok</strong> és <strong>Beállítások</strong>.",
+      "A kész kialakítások a <strong>Új kampány</strong> › <strong>Kiindulás</strong> › <strong>Kialakítások</strong> menüből nyílnak, és abból a piszkozatból, amelyhez még nincs e-mail, a <strong>E-mail megírása</strong> gombbal.",
+      "A <strong>Clients</strong> › <strong>Kapcsolatok</strong> › <strong>Kapcsolatfelvételi űrlapok</strong> tartalmazza azokat az űrlapokat, amelyeken keresztül az emberek Önnek írnak.",
+      "Nyisson meg egy kapcsolattartási listát, és nyomja meg a <strong>Hírlevél küldése ennek a listának</strong> vagy a <strong>Feliratkozási űrlap ehhez a listához</strong> gombot; a lista már ki lesz választva."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "items": [
+      "Egy csapat-postafiók, amelyről küldhet, az <strong>Admin</strong> › <strong>E-mail-címek</strong> alatt csatlakoztatva. A válaszok oda érkeznek vissza.",
+      "Egy névjegylista a kiválasztott csapatban. Lásd: <lists>Névjegyek és CRM</lists>. A kampány ütemezése előtt ellenőrizd, hogy olvashatod-e a címzetteket, és küldhetsz-e a postafiókból.",
+      "A postacíme a <strong>Hírlevél</strong> › <strong>Beállítások</strong> › <strong>Küldés</strong> alatt. Minden e-mail láblécében megjelenik."
+    ]
+  },
+  "designs": {
+    "title": "Kezdés kész kialakításból",
+    "text": [
+      "A Nessiének 51 kész e-mailje van: hírlevelek, ajánlatok, meghívók, üdvözlések és más. Mindegyik saját képekkel, színekkel és betűtípusokkal érkezik, és utána minden szót átírhat."
+    ],
+    "steps": [
+      "Nyomja meg az <strong>Új kampány</strong> gombot, vagy piszkozaton az <strong>E-mail megírása</strong> gombot. A <strong>Kiindulás</strong> alatt válassza a <strong>Kialakítások</strong> lehetőséget, és nyomja meg a <strong>51 kialakítás böngészése</strong> gombot.",
+      "A felső sorban válassza ki a legközelebbi szakmát: <strong>Utazás</strong>, <strong>Étel és ital</strong>, <strong>Divat</strong> és így tovább, vagy a <strong>Vegyes</strong> lehetőséget. Minden kialakítás újrarajzolódik az adott szakma képeivel. Ha csapatának saját képei lesznek, a <strong>Saját</strong> a velük készült kialakításokat mutatja.",
+      "Szűkítse a listát a <strong>Típus</strong> (<strong>Hírlevelek</strong>, <strong>Ajánlatok</strong>, <strong>Események</strong> és mások) vagy a <strong>Kialakítások keresése</strong> segítségével.",
+      "Nyomjon egy kialakításra, hogy nagyban megnyissa.",
+      "Nyomja meg a <strong>Ezt a kialakítást használja</strong> gombot. A kampányban nyomja meg a <strong>Kampány létrehozása</strong> vagy a <strong>Szerkesztő megnyitása</strong> gombot."
+    ],
+    "after": [
+      "A kialakítás lesz a kampány e-mailje, a kiválasztott színekkel, betűtípusokkal és képekkel. Hoz tárgyat és előnézeti szöveget is, amelyeket a kampány oldalán módosíthat; piszkozaton csak azokat tölti ki, amelyeket még nem írt meg. Ha a kampány létrehozása előtt újra szeretne választani, nyomja meg a <strong>Másik kialakítás választása</strong> gombot."
+    ],
+    "figure": {
+      "alt": "A Kialakítások ablak, a szakmák sorában az Étel és ital kiválasztva, és négy hírlevél-kialakítás kávézós képekkel.",
+      "caption": "Válasszon szakmát, és minden kialakítás a saját képeivel jelenik meg."
+    }
+  },
+  "designPreview": {
+    "title": "Válassza ki a színeit és betűtípusait",
+    "text": [
+      "A megnyitott kialakítás felül egy sorban mutatja a betűtípus-párokat, jobb oldalt pedig a színsémákat egy pöttyökből álló oszlopban. Nyomjon egyre, és látni fogja, ahogy az e-mail változik. A <strong>Képek</strong> a szakmát változtatja, széles képernyőn pedig az <strong>Asztali</strong> és a <strong>Telefon</strong> mindkét szélességben mutatja az e-mailt. Az <strong>Összes kialakítás</strong> visszavisz a listához."
+    ],
+    "figure": {
+      "alt": "Egy hírlevél-kialakítás nagyban megnyitva, fölötte négy betűtípus-pár, jobb szélén hat színpötty, és egy Ezt a kialakítást használja gomb.",
+      "caption": "Betűtípus-párok az e-mail fölött, színsémák a jobb oldalán."
+    }
+  },
+  "brand": {
+    "title": "Az Ön márkája",
+    "text": [
+      "Lépjen a <strong>Hírlevél</strong> › <strong>Beállítások</strong> › <strong>Az Ön márkája</strong> menübe. Amit itt beállít, azt minden kialakítás átveszi, bármelyikből indul is."
+    ],
+    "items": [
+      "<strong>Az Ön szakmája</strong>: a kialakítások ennek a szakmának a képeivel jelennek meg, amíg nem saját képeket használ.",
+      "<strong>Az Ön oldalai</strong>: weboldala, e-mail-címe és közösségi oldalai. Minden kialakítás közösségi ikonjai ide mutatnak. Mindegyikhez nyomja meg az <strong>Oldal hozzáadása</strong> gombot.",
+      "<strong>Az Ön képei</strong>: a saját képe minden olyan helyre, ahol a kialakításban kép van, például főjelenetre, bannerre vagy személyre. Az üresen hagyott hely a szakma egy képét mutatja. A saját képei a képmappából érkeznek, ezért először a <strong>Beállítások</strong> › <strong>Képek</strong> alatt válassza ki azt a mappát."
+    ],
+    "after": [
+      "A kialakítástárban a <strong>Saját képek és linkek használata</strong> ide visz."
+    ]
+  },
+  "campaign": {
+    "title": "Kampány írása és küldése",
+    "steps": [
+      "Lépjen a <strong>Clients</strong> › <strong>Hírlevél</strong> › <strong>Kampányok</strong> menübe, és nyomja meg az <strong>Új kampány</strong> gombot.",
+      "Adjon neki <strong>Nevet</strong> a csapata számára, válassza ki, kinek a <strong>Küldés ide</strong>, és a <strong>Kiindulás</strong> alatt válasszon kialakítást, elrendezést, egy saját sablont vagy egy korábbi kampányt. Nyomja meg a <strong>Kampány létrehozása</strong> gombot.",
+      "A kampány oldala az <strong>Ellenőrzés küldés előtt</strong> alatt sorolja fel, ami még hiányzik. Válassza ki a <strong>Feladó</strong> címet, és írja meg a <strong>Tárgyat</strong> és az <strong>Előnézeti szöveget</strong>.",
+      "Nyomja meg az <strong>E-mail megírása</strong> gombot. Megnyílik a szerkesztő.",
+      "Adjon hozzá blokkokat a bal oldali listából, és állítsa be a betűtípusokat és színeket az <strong>E-mail stílusa</strong> alatt. Közben mentődik. Nyomja meg a <strong>Kész</strong> gombot a visszatéréshez.",
+      "Nyomja meg a <strong>Teszt küldése a postafiókomba</strong> gombot, és olvassa el úgy, ahogy a címzett fogja.",
+      "Nyomja meg a <strong>Küldés…</strong> gombot. A Nessie beolvassa a listát, és megmondja, kik maradnak ki, és miért. Nyomja meg a <strong>Küldés ennyi személynek: …</strong> gombot, vagy az <strong>Ütemezés…</strong> gombbal válasszon időpontot."
+    ],
+    "after": [
+      "A szerkesztőben nyissa meg a címsorban vagy a <strong>További oldalműveletek</strong> alatt lévő <strong>Asszisztenst</strong>. Válassza ezt: <strong>Hírlevél-tervező</strong>: kérje meg, hogy írja, rendezze át vagy formázza az e-mailt. Ismeri az összes blokkot, így kérhet például „elégedett ügyféltől származó idézetet a borítókép alatt” vagy „három csomagot egymás mellett, a középső kiemelve” típusú dolgokat. A <strong>Súgó</strong> írásos útmutatást ad, az <strong>Asszisztens</strong> pedig általános oldalsegítséget. Ezen az eszközön a panel minden oldalon megjegyzi, hogy nyitva vagy zárva van-e, és hogy a Súgót vagy az Asszisztenst választotta. A tervezőből kilépve az általános Asszisztens jelenik meg. A beszélgetés és a félbehagyott üzenet megmarad.",
+      "Az e-mailek percenként nagyjából húszat mennek ki. Egy elküldött e-mailt nem lehet visszavonni, egy elküldött kampány pedig nem szerkeszthető; a <strong>Másolat</strong> gombbal indítson belőle újat."
+    ],
+    "figure": {
+      "alt": "A hírlevél-szerkesztő egy üres e-maillel, a blokkok csoportokban a bal oldalon, az E-mail stílusa beállításai a jobb oldalon.",
+      "caption": "A szerkesztő: a blokkok csoportokban balra, az e-mail középen, a stílusa jobbra."
+    }
+  },
+  "blocks": {
+    "title": "A blokkok",
+    "text": [
+      "A szerkesztőben hat csoportban 31 blokk van. Húzzon egyet az e-mailbe, vagy nyomja meg, hogy a kijelölt blokk után kerüljön be. Jelöljön ki egy blokkot az e-mailben a szövegének és beállításainak módosításához."
+    ],
+    "terms": [
+      {
+        "term": "Írás",
+        "meaning": "<strong>Címsor</strong> egy cím vagy szakasznév számára, <strong>Szöveg</strong> bekezdéshez, <strong>Kép</strong>, <strong>Gomb</strong> egy kiemelkedő linkhez, <strong>Csapatlogó</strong> a csapat képéhez, és <strong>Közösségi ikonok</strong>, amelyek az oldalaihoz vezetnek."
+      },
+      {
+        "term": "Elrendezés",
+        "meaning": "<strong>Sáv</strong>, az e-mailen átívelő színes csík, amely blokkokat tart; <strong>Kártya</strong>, saját színű doboz, amely blokkokat tart; <strong>Oszlopok</strong>, legfeljebb négy blokk egymás mellett; <strong>Elválasztó</strong>, vékony vonal; és <strong>Térköz</strong>."
+      },
+      {
+        "term": "Bemutatás",
+        "meaning": "<strong>Borítókép</strong>, kép címsorral és gombbal a tetején; <strong>Galéria</strong>, több kép egyszerre; <strong>Videó</strong>, filmből származó kockakép lejátszógombbal; <strong>Kiemelés</strong>, egy szimbólum, cím és egy sor egy dologról; és <strong>Címke</strong>, kis címke, például Új vagy Akció."
+      },
+      {
+        "term": "Emberek és bizonyíték",
+        "meaning": "<strong>Idézet</strong>, hogy mit mondott valaki és ki mondta; <strong>Személy</strong>, portré névvel és szereppel; <strong>Értékelés</strong>, csillagok ötből; és <strong>Szám</strong>, egy fontos adat és az, amit számol."
+      },
+      {
+        "term": "Listák és részletek",
+        "meaning": "<strong>Lépések</strong> sorrendbe rendezett dolgokhoz, <strong>Táblázat</strong> nevek és értékek soraihoz, például árakhoz, <strong>Kérdések</strong> a válaszokkal, <strong>Dátum</strong> naptárlapként az esemény mellett, <strong>Haladás</strong> annak mutatására, hol tart valami, és <strong>Linkek</strong>, linkek sora, például a weboldala oldalai."
+      },
+      {
+        "term": "Bolt",
+        "meaning": "<strong>Termék</strong>, egy eladó dolog árral és gombbal; <strong>Termékek</strong>, ezek rácsa; <strong>Ár</strong>, mennyibe kerül és korábban mennyibe került; <strong>Csomagok</strong> egymás mellett a választáshoz; és <strong>Utalvány</strong>, a pénztárnál beváltható kód."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "A keresett beállítások",
+    "items": [
+      "<strong>Borítókép</strong>: a <strong>Szöveg helye</strong> a címsort a kép tetejére, közepére vagy aljára teszi, a <strong>Fátyol</strong> pedig sötétíti vagy világosítja a szöveg mögötti képet.",
+      "<strong>Oszlopok</strong>: a <strong>Szélességek</strong> két, három vagy négy oszlopot állít be. A <strong>Telefonon</strong> eldönti, hogy egymás alá kerülnek, egymás mellett maradnak, vagy kettesével jönnek.",
+      "<strong>E-mail stílusa</strong> › <strong>Címsor betűtípusa</strong> saját betűtípust ad a címsoroknak; a <strong>Mint a szöveg</strong> egy betűtípust tart meg.",
+      "<strong>E-mail stílusa</strong> › <strong>Gomb sarkai</strong>: <strong>Négyzet</strong>, <strong>Kerek</strong> vagy <strong>Pirula</strong>, az e-mail minden gombjára.",
+      "<strong>E-mail stílusa</strong> › <strong>E-mail színe</strong> maga az e-mail; a <strong>Háttér</strong> a körülötte lévő tér."
+    ]
+  },
+  "pictures": {
+    "title": "Képek",
+    "text": [
+      "Nyomja meg a <strong>Kép kiválasztása</strong> gombot bármelyik blokkon, amelynek van képe. Az <strong>Az Ön képei</strong> a csapat képmappáját mutatja, ahol a <strong>Feltöltés</strong> új képet ad hozzá. A <strong>Nessie képei</strong> használható készletképek, <strong>Iparág</strong> szerint csoportosítva."
+    ]
+  },
+  "resume": {
+    "title": "Szüneteltetett kampány folytatása",
+    "steps": [
+      "Nyisd meg a kampányt a <strong>Hírlevél</strong> › <strong>Kampányok</strong> alatt. Ha a szolgáltatód szüneteltetést kért, a jelentés megmutatja, mikor próbálkozik újra a Nessie. Ha a postafiókot újra kell csatlakoztatni, ellenőrizd az <strong>Admin</strong> › <strong>E-mail-címek</strong> alatt.",
+      "Ha a jelentés szerint az eredeti küldési engedély már nem érhető el, nyomd meg a <strong>Folytatás</strong> gombot. Hozzáférésre van szükséged a fennmaradó címzettekhez és az eredeti postafiókból való küldéshez.",
+      "A <strong>Küldés folytatása</strong> alatt ellenőrizd az e-mailt, a feladót és a fennmaradó címzettek számát, majd nyomd meg a <strong>Megerősítés és folytatás</strong> gombot. Ha az áttekintés lejár, erősítsd meg újra. Ha a hozzáférés-ellenőrzés sikertelen, szükség esetén jelentkezz be újra, ellenőrizd a listához és a postafiókhoz való hozzáférésedet, majd próbáld újra."
+    ],
+    "after": [
+      "A kampány ugyanazzal az e-maillel folytatódik. Az újrapróbálásból kimaradnak a már elküldött e-mailek, illetve azok, amelyek kézbesítési eredménye ismeretlen."
+    ]
+  },
+  "report": {
+    "title": "Hogyan teljesített egy kampány",
+    "text": [
+      "Nyisson meg egy elküldött kampányt. Az <strong>Áttekintés</strong> mutatja, hányan nyitották meg, kattintottak, iratkoztak le és pattantak vissza, mindegyiket az átlagához mérve, az első 24 órát, azt, mely linkekre kattintottak, és miért hagyták el az emberek. A <strong>Címzettek</strong> minden személyt felsorol és azt, mit tett, a <strong>Megjelenítés</strong> pedig leszűkíti például arra, aki nem nyitotta meg.",
+      "Az <strong>Újraküldés…</strong> a kampányt újra elküldi azoknak, akik azóta csatlakoztak a listához, vagy azoknak, akik nem nyitották meg. A <strong>Hírlevél</strong> › <strong>Teljesítmény</strong> az összes kampányát összehasonlítja egy Ön által választott időszakra."
+    ],
+    "figure": {
+      "alt": "Egy elküldött kampány jelentése, a megnyitás, kattintás, leiratkozás és visszapattanás csempéivel, valamint az első 24 óra diagramjával.",
+      "caption": "A jelentés minden kampányt az átlagával hasonlít össze."
+    }
+  },
+  "followUp": {
+    "title": "Hagyja, hogy egy ügynök utánakövessen",
+    "text": [
+      "Egy kampánynál a <strong>Ki követi utána</strong> egy ügynököt nevez meg, vagy a <strong>Senki</strong> lehetőséget. Az ügynök kötegenként értesül arról, ki nyitotta meg, kattintott vagy iratkozott le, és írhat nekik. Bármit, amit küldeni akar, egy személy jóváhagyására vár. Alapértelmezést állíthat be minden hírlevélhez, vagy listánként egyet, a <strong>Beállítások</strong> › <strong>Ki követi utána</strong> alatt."
+    ]
+  },
+  "signup": {
+    "title": "Feliratkozások gyűjtése a weboldalán",
+    "steps": [
+      "Lépjen a <strong>Hírlevél</strong> › <strong>Feliratkozási űrlapok</strong> menübe, és nyomja meg az <strong>Új feliratkozási űrlap</strong> gombot.",
+      "A <strong>Az emberek ide csatlakoznak</strong> alatt válassza ki a listát, amelybe az emberek csatlakoznak — vagy hagyja, hogy az űrlap saját új listát kapjon —, és a <strong>Nyelvet</strong>. Nyomja meg az <strong>Űrlap létrehozása</strong> gombot.",
+      "Az <strong>Űrlap</strong> lapon írja meg, mit mond az űrlap, adjon hozzá keresztnév- vagy vezetéknév-mezőt, ha szeretne, válasszon <strong>Megjelenést</strong>, és válassza ki azt a postafiókot, ahonnan a megerősítő e-mail érkezik.",
+      "A <strong>Hozzáadás a weboldalához</strong> részben nyomja meg a <strong>Kód másolása</strong> gombot, és illessze be a weboldalába, vagy ossza meg a Nessie által üzemeltetett <strong>Hivatkozás az űrlapra</strong> címet."
+    ],
+    "after": [
+      "Minden feliratkozást e-mailben meg kell erősíteni, mielőtt számítana, így senkit sem vesz fel valaki más, aki beírja a címét. A <strong>Feliratkozások</strong> lap mindegyiket mutatja, megjelöli az eldobható vagy gyanús bejegyzéseket, és újra el tudja küldeni a megerősítést."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Riasztások kérése új feliratkozókról",
+    "steps": [
+      "Nyisd meg az <strong>Ügyfelek</strong> › <strong>Hírlevél</strong> › <strong>Beállítások</strong> menüt, és keresd meg az <strong>Új feliratkozók riasztásai</strong> részt.",
+      "A <strong>Értesítsen engem ezzel</strong> alatt válaszd a <strong>Nessie-üzenet</strong>, az <strong>E-mail</strong> vagy a <strong>Ne értesítsen</strong> lehetőséget. Ez a kiválasztott csapatra vonatkozó beállításod. A riasztások azután számítják a személyt, hogy megerősítette a címét.",
+      "A <strong>Milyen gyakran</strong> segítségével választhatsz egyedi riasztásokat vagy összefoglalót. Nessie-üzenet esetén a <strong>Feladó</strong> mezőben válaszd ki a Személyi asszisztensedet vagy egy másik ügynököt, akivel beszélhetsz ebben a csapatban."
+    ],
+    "after": [
+      "Ha a kiválasztott ügynök elérhetetlenné válik, válassz egy elérhető ügynököt az üzenetek folytatásához. Az e-mailes riasztások megvárják a kapcsolt csapatpostafiókot, és automatikusan folytatódnak, amikor az elérhető."
+    ]
+  },
+  "contact": {
+    "title": "Üzenetek fogadása kapcsolatfelvételi űrlappal",
+    "steps": [
+      "Lépjen a <strong>Kapcsolatok</strong> › <strong>Kapcsolatfelvételi űrlapok</strong> menübe, és nyomja meg az <strong>Új kapcsolatfelvételi űrlap</strong> gombot.",
+      "Válassza ki a listát, amelybe az emberek csatlakoznak, és a <strong>Nyelvet</strong>, majd nyomja meg az <strong>Űrlap létrehozása</strong> gombot.",
+      "Az <strong>Űrlap</strong> lapon állítsa be a <strong>Mezőket</strong> — e-mail, név, telefon, üzenet, választások, jelölőnégyzetek —, az <strong>Értesítse ezt a postafiókot</strong> alatt pedig válassza ki, ki kap e-mailt minden üzenetről.",
+      "Másolja ki a kódot a <strong>Hozzáadás a weboldalához</strong> részből, vagy ossza meg a hivatkozást."
+    ],
+    "after": [
+      "Minden üzenet megmarad az <strong>Üzenetek</strong> lapon, a személy pedig a CRM egyik nyilvántartásához párosodik, vagy új nyilvántartásként jön létre. A marketing-jelölőnégyzet soha nem kötelező. Aki bejelöli, megerősítő e-mailt kap, és a kampányok csak a megerősítése után érik el."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Piszkozat",
+        "meaning": "Éppen írt kampány. Magától mentődik, és semmi sem megy ki belőle."
+      },
+      {
+        "term": "Ütemezve",
+        "meaning": "A megjelenített időpontban megy ki. Az <strong>Ütemezés törlése</strong> visszaalakítja piszkozattá."
+      },
+      {
+        "term": "Küldés folyamatban",
+        "meaning": "Éppen kimegy, és megmutatja, eddig hányan kapták meg."
+      },
+      {
+        "term": "Szüneteltetve",
+        "meaning": "A jelentés megadja az okot, és vagy újrapróbálási időt, vagy az elvégzendő műveletet mutatja."
+      },
+      {
+        "term": "Kimaradt",
+        "meaning": "A listán van, de nem kapott üzenetet: leiratkozott, elutasította a marketinget, korábban visszapattant, nincs címe, vagy duplikált címe van."
+      },
+      {
+        "term": "Feliratkozások fogadása",
+        "meaning": "A feliratkozási űrlap működik. Leáll, ha nincs listája vagy nincs postafiókja a megerősítéshez."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Minden e-mailben lábléc van, amelyben a listához és a csapata minden hírleveléhez tartozó leiratkozási hivatkozás szerepel. A leiratkozás azonnal működik.",
+      "Az e-mail abban a nyelvben megy ki, amelyen írja. Csak a lábléc követi a feladóhoz beállított nyelvet.",
+      "A csapat bármely tagja írhat és küldhet a csapat listáinak, azzal a postafiókkal, amelyről küldhet.",
+      "Saját képei a Dokumentumok egyik mappájából származnak, amelyet a <strong>Beállítások</strong> › <strong>Képek</strong> alatt választ ki. A Nessie készletképeihez nem kell mappa.",
+      "A gombok, linkek, a lábléc és a színes sávon vagy kártyán lévő szöveg olyan színt kap, amely olvasható a mögötte lévő színen, hacsak nem választ saját színt.",
+      "Hogy a botok ne férjenek hozzá az űrlapjaihoz, adjon hozzá Cloudflare Turnstile-t vagy hCaptcha-t a <strong>Beállítások</strong> › <strong>Spamvédelem</strong> alatt."
+    ]
+  }
+}

@@ -402,7 +402,13 @@ For a Chief of Staff that must read email content, metadata-only scopes will gen
 
 9.2 Initial Gmail Import
 
-The import flow should:
+Current native account setup establishes arrival monitoring from the watch or
+profile historyId and does not enumerate existing mail. Legacy implicit history
+jobs recover in place. The resource-scoped history lane remains an explicit,
+inert import; the period-selection UI below is a future option, not account
+setup behavior. See [mail arrival recovery](../testing/mail-arrival-events.md).
+
+An explicitly selected historical import flow could:
 
 1. Resolve the Gmail identity.
 2. Ask the user which history period to import.
@@ -444,7 +450,7 @@ Normalize new, edited or deleted messages
 
 Gmail watches must be renewed. Store watch expiration and schedule renewal before it lapses.
 
-If the stored historyId becomes too old or invalid, perform a bounded resynchronization rather than silently losing messages.
+If the stored historyId expires, native arrival monitoring recovers the bounded received-time gap after its last successful sync, with receipt dedupe and a new historyId captured before the scan. A never-initialized account establishes its first current baseline; see the mail arrival guide.
 
 ⸻
 
@@ -454,7 +460,9 @@ Use the same Microsoft Entra application and Graph authorization used by Teams.
 
 For an individual connection, request delegated email access such as the minimum viable read scope.
 
-The initial import should:
+Current native setup captures a receivedDateTime cutoff before folder discovery
+and retains it through delta pagination. It does not automatically import old
+mail. A separately selected historical import could:
 
 1. Resolve mailbox folders.
 2. Import the selected history range.

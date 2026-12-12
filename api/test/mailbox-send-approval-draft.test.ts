@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerAgentEmailDraftRoutes } from '../src/sections/comms/routes/agent-email-draft.js'
+import { registerAgentEmailDraftRoutes } from '../src/routes/agent-email-draft.js'
 
 const APPROVAL_ID = '11111111-1111-4111-8111-111111111111'
 const ORGANIZATION_ID = '22222222-2222-4222-8222-222222222222'
@@ -45,12 +45,10 @@ const makeApp = (actorId: string, roles: string[] = []) => {
     },
   } as unknown as PrismaClient
   const app = Fastify()
-  void app.register(async (scoped) => {
-    registerAgentEmailDraftRoutes(scoped, {
-      prisma,
-      requireActorContext: () => context(actorId, roles),
-    } as never)
-  }, { prefix: '/api/v1/comms' })
+  registerAgentEmailDraftRoutes(app, {
+    prisma,
+    requireActorContext: () => context(actorId, roles),
+  } as never)
   return app
 }
 

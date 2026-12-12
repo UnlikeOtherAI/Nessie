@@ -10,6 +10,7 @@ import {
   type ToolCatalog,
 } from '@nessie/runtime'
 import {
+  CLIENTS_SERVICE_RESULT_TOOL_ID,
   defineInternalEvent,
   FINANCE_RESEARCH_REQUESTED_EVENT as FINANCE,
   registerInternalEventFixture,
@@ -121,6 +122,7 @@ const assemble = async (purpose: string | undefined) => {
   const withheld = resolveWithheldRunToolIds({
     clientsChannels: true,
     isHandoffTurn: false, todosEnabled: true, internalEvent: internalEventRunOf(actorContext)?.entry ?? null,
+    tablesEnabled: true,
   })
   const { allowedIds } = resolveAgentTools(new Set(BUILTIN_TOOL_IDS), BUILTIN_TOOL_DEFINITIONS, allowEverything,
     null, 'shared', { withheldToolIds: withheld })
@@ -140,7 +142,7 @@ test('an untrusted event\'s wake holds its categories, tool_catalog and nothing 
   const { built, names, mcpToolset } = await assemble(SUPPLIER.purpose)
   t.diagnostic(`${SUPPLIER.name} model-facing tools (${names.length}): ${names.join(', ')}`)
   // Stated here independently of the predicate, so widening it fails this test.
-  const outside = names.filter((name) => name !== TOOL_CATALOG_NAME
+  const outside = names.filter((name) => name !== TOOL_CATALOG_NAME && name !== 'system_tool_feedback'
     && !(definitions.get(name)?.category === 'knowledge' && definitions.get(name)?.safe))
   assert.deepEqual(outside, [], 'no connector, machine, mail, ticket, delegation or write tool')
   assert.ok(names.some((name) => definitions.get(name)?.category === 'knowledge'), 'knowledge reads stay')
@@ -162,8 +164,9 @@ test('a trusted event\'s wake holds its policy\'s tools and the result tool; any
   assert.ok(chat.names.includes('web_search'))
   assert.deepEqual([...withheldForInternalEvent(null)], [EVENT_RESULT_SUBMIT_TOOL_ID])
   assert.deepEqual(
-    [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true })],
-    [EVENT_RESULT_SUBMIT_TOOL_ID],
+    [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true,
+      tablesEnabled: true })],
+    [EVENT_RESULT_SUBMIT_TOOL_ID, CLIENTS_SERVICE_RESULT_TOOL_ID],
   )
 })
 

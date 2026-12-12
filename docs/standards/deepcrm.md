@@ -1,7 +1,23 @@
-# DeepCRM — the team's CRM choice is the switch, the tools are DeepCRM's own, and every call acts for one person
+# DeepCRM — automatic team CRM, with one person per call
 
 Authoritative standard for DeepCRM as a source of agent tools. `AGENTS.md`
 carries the one-line invariant and points here; **this file is the rule**.
+
+Approval cards persist stable requester/team references with null profile labels.
+After existing visibility checks, their API response projects the requester's
+current permitted name and exact selected team's canonical name using the
+original viewer proof. Missing person names remain null; directory outages fail
+with the existing retry response, never an older approval snapshot. The card
+hides decision actions during an outage and offers Retry for that exact request. Continuation
+work re-reads the requester through its original scoped worker person reader and
+uses generic selected-team wording, without a copied team profile. Local mode
+continues to read its own identity data. Historical snapshots are handled by the
+[reviewed authority cutover](uoa-authority-cutover.md).
+
+Resolve prepares display labels before the decision mutation. Its final response
+reuses only those labels when requester/team references still match, so a later
+directory outage cannot report a failed decision after it committed. No directory
+network call runs under the decision lock or after the mutation.
 The design and its reasons are
 [`docs/plans/2026-09-28-deepcrm-agent-tools/`](../plans/2026-09-28-deepcrm-agent-tools/overview.md);
 the people-facing half that shipped first (Clients reading DeepCRM as the
@@ -31,7 +47,7 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   no group table: the picker orders groups by DeepCRM's `order` and labels them
   by DeepCRM's `label`.
 - **One projection, `projectDeepCrmTeamTools`** (`deepcrm-projection.ts`),
-  called by the CRM-authority save, Refresh, Sync as me and the worker sweep —
+  called by automatic connection, the mapping save, Refresh, Sync as me and the worker sweep —
   never by anything that talks to DeepCRM itself, so a probe that fails leaves
   the previous projection in place. In the caller's transaction, under the
   `deep-crm` product transition lock (`runWithProductTransitionLock`, a key
@@ -49,7 +65,7 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
     row's `label` is DeepCRM's MCP `Tool.title`, or the name while a tool has
     none, rewritten on every sync — a new title is a `changed` descriptor, and
     since the grant fingerprint leaves the title out, no grant goes stale), sets
-    every listed row `active` (the team's CRM choice stands in for review),
+    every listed row `active` (the integrated CRM tools are admitted by their declared access class),
     and **deletes** every row DeepCRM no longer lists, sweeping their policy
     keys from every agent (`pruneAgentToolPolicyKeys`) — a retired tool leaves
     nothing behind, not a `pending_review` ghost;
@@ -82,39 +98,44 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   private connector that also names `crm_record_get` is suffixed, never the
   managed one.
 
-## One team switch: the Clients CRM choice
+## Automatic team connection
 
-- **Choosing DeepCRM in Clients › CRM settings is the only way on.**
-  `PUT /api/v1/comms/crm-authorities/:teamId` with `provider: 'deepcrm'` (a UOA
-  team owner or admin, or an organisation owner or admin, on a UOA-linked team)
-  first reads DeepCRM's list as the saving person, then, inside the authority
-  lock, upserts the authority and runs `enableDeepCrmForTeam`: it provisions the
-  team's managed instance on the public `deep-crm` catalog entry if missing,
-  projects the list with the saver as the sync identity, and switches the
-  enablement on. The authority and the tools commit together or not at all. The
-  save refuses without Nessie's DeepCRM app key and UOA signer
-  (`CRM_CONNECTOR_UNAVAILABLE`, 503) and for a session with no UOA sign-in the
-  delegation can use.
-- **Choosing HubSpot turns it off.** `disableDeepCrmForTeam` deletes the
-  instance and its rows (grants cascade; policy keys are swept), closes every
-  pending `deepcrm.tool.continue` request of the team as `expired` with note
-  `team_off`, drains their threads, and switches the enablement off. DeepCRM's
-  tenant data stays, so choosing DeepCRM again reconnects the same tenant.
-- **No second switch.** `PATCH /api/v1/integrations/products/deep-crm/team-enablement`
-  answers `409 DEEP_CRM_ENABLED_THROUGH_CRM_SETTINGS`, and the app page draws no
-  toggle — only where the team stands and the repair.
-- **The products list carries the verdict.** Inside a team context the
-  `deep-crm` entry of `GET /api/v1/integrations/products` has a `crm` block
-  (`resolveDeepCrmReadiness`, `DeepCrmReadinessSchema`): `state` is
-  `not_selected` (the team's CRM is not DeepCRM), `unavailable` with reason
-  `not_configured` (no app key or UOA signer here), `not_synced` (DeepCRM is the
-  CRM but there is no projection yet — a team that chose it before agent tools
-  existed), `needs_reauthorization`, `unavailable` (DeepCRM could not be
-  reached at the last attempt), or `ready`; plus counts, health, and the
-  viewer's standing (`canConfigure`, the live UOA team `role`, `signedIn`).
-  Every surface — the app page, the Access tab's rows, the Clients line, the
-  approval card — draws this block and never re-derives it, and a state the
-  admin does not know throws (`readinessCopy`).
+DeepCRM is the sole CRM store. Nessie binds the selected team's stable UOA
+organisation/team IDs automatically, using the standard `person` / `name` /
+`emails` / `phones` mapping. It never copies UOA profiles or creates another CRM
+store. An existing mapping is retained. Team names are read from UOA for the response
+through the shared selected-team reader, never copied into local team rows.
+Historical HubSpot authority IDs are
+never reinterpreted as DeepCRM IDs; their record links require a reviewed migration.
+
+`GET /api/v1/comms/crm-authorities` and the integrated products read prepare a
+missing connection through `automaticallyConnectDeepCrm`. The first eligible
+owner/admin session prepares DeepCRM's standard schema and projects its own
+`tools/list`, with that person as the sync identity. On the Clients read it also
+adds the standard Clients record types (Locations and the rest) to new and
+existing teams ([Clients CRM](clients-crm-records.md#standard-record-types-are-installed-automatically)).
+Ordinary members can obtain
+the scoped binding but cannot borrow an administrator's authority for schema
+provisioning. UOA and DeepCRM continue to enforce the caller's live access.
+A failed preparation leaves no partial tool projection and retries on the next
+read. Existing projections retain their normal sweep and repair flow.
+An invalid saved mapping remains readable in CRM settings so its owner can
+correct the fields; a mapping error never turns the settings read into a dead end.
+
+Clients → CRM settings is the home for advanced field mappings and connection
+repair. It contains no provider picker, service token or CRM onboarding.
+`PUT /api/v1/comms/crm-authorities/:teamId` accepts only DeepCRM mappings, still
+requires a human administrator and CSRF admission, and refuses changes while
+record/list links refer to the authority. Preparing a mapping probes the schema
+and tool list before its transactional write. There is no independent enable
+switch on the app page.
+
+The products list's `crm` block remains the single readiness verdict for all
+surfaces. Its compatibility state `not_selected` now means the automatic team
+link is absent; `not_synced` means a binding exists without a complete tool
+projection. Missing instance credentials, failed UOA access and upstream outages
+remain explicit failures. The UI must never present those states as a choice
+between CRM stores. HubSpot is only an agent connector; see [HubSpot](../hubspot-sync.md).
 
 ## The sync identity, the sweep and its health
 
@@ -148,6 +169,35 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   - Nessie refused by UOA or DeepCRM itself → `unavailable`, reason
     `deployment_fault`, logged (an operator's problem, counted on Overview);
   - a malformed list → `unavailable`, reason `malformed_list`.
+- **The website chat's CRM capture signs the same way, as one named
+  person.** `comms.website_chat.crm_capture`
+  (`worker/src/control/website-chat-crm-capture.ts`, its identity in
+  `website-chat-crm-identity.ts`) writes a website visitor who gave an email
+  into the team's DeepCRM as the widget's `crmIdentityUserId`, and only as
+  them: the sweep's signer (`humanToolCallHeaders`, `actor: "human"`, no
+  agent) for that person's stored UOA subject and token version — their
+  `nessie` `ProductAccountLink` — in the CRM authority's UOA team, over
+  `deepCrmCallTransport`. It calls what the Clients customer facade calls
+  for this (`@nessie/team-admin` `comms-deepcrm-customer.ts`) and nothing
+  else: `crm_records_query` to find the person by the mapped email,
+  `crm_schema_get` and `crm_record_create` to create them (`source: inbound`
+  where the live schema holds that choice), `crm_activity_log` for one
+  inbound `message` keyed by the conversation, and `crm_note_add` for
+  accepted terms. Before the first call of every run it reads that
+  person's standing again — UOA's `/org/me` through the stored identity must
+  list the widget's team — and when they have lost it, or UOA refuses to
+  mint for them, it calls nothing more, logs why and is not retried: there
+  is no other person, sync identity or system to fall back to, and nothing
+  works again until the widget names somebody who stands in the team. An
+  `input_required` answer ends it the same way, since nobody is present to
+  decide ([website chat](../plans/2026-10-16-website-chat/api.md) → "Whom
+  the CRM capture acts as").
+- **Identity lookups respect the live DeepCRM attribute shape.** The mapped
+  email or phone field may hold one value or several. `findByIdentity` reads
+  its schema, uses `contains` for a multi-value field and `eq` for a scalar,
+  then verifies the returned address or number exactly before linking a
+  Clients contact. DeepCRM rejects a scalar `eq` operand for a multi-value
+  email field, so this lookup must not guess the field's shape.
 - **Health follows [capability health alerts](capability-health-alerts.md).**
   Every health transition bumps `healthRevision`. The sweep hands each outcome
   to its `DeepCrmSweepNotifier` after commit — `toolsSynced` with the tools that
@@ -220,7 +270,7 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   DeepCRM's groups inside it as level-2 rows with their own switch (`true`,
   `false` or `mixed`; pressing mixed turns the group on). A member who may edit
   the agent moves the standard rows only (explicit rows are drawn disabled, the
-  owner-only note once above the list); a reader sees every switch disabled;
+  owner-or-admin note once above the list); a reader sees every switch disabled;
   the Personal Assistant's page draws every row on. Save sends the batch (or
   single) PATCH for explicit rows first and the agent PUT for everything else
   last; a failed PATCH leaves the PUT unsent and names the tools, and a row the
@@ -238,14 +288,16 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   is the app-wide list, one partial-aware switch per agent over the team
   instance's explicit rows (owners), each with **Choose tools** →
   `/admin/agents/<id>?tab=access#agent-tool-deep-crm`. The Clients page carries
-  the same line under a saved DeepCRM choice. The Designer grants a whole group
+  the same line under the automatic DeepCRM connection. The Designer grants a whole group
   in one `agent_tool_access_set` naming exactly one of `toolRegistryEntryId` or
   `toolRegistryEntryIds` (1–100, all or none; a standard row is refused as
   `TOOL_EXPLICIT_POLICY_NOT_SUPPORTED` — the Designer switches those through the
   agent update it already holds). The Designer's catalogue block and the
   Personal Assistant's `agent_tool_catalog` list DeepCRM by team and group with
   each group's standard and explicit counts, never seventy-five rows among the
-  connectors (`packages/team-admin/src/deepcrm-catalogue.ts`).
+  connectors (`packages/team-admin/src/deepcrm-catalogue.ts`). When UOA owns the
+  team name, this stored-row catalogue says *a team* rather than reading a
+  second local copy of that name.
 
 ## One person per call
 
@@ -327,7 +379,12 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   unrestricted and streams live
   ([disclosure-boundaries.md](disclosure-boundaries.md) → "A sole reader's own
   scope, teams and projects are implied by their room"). The private-conversation
-  gate applies to DeepCRM like every external tool.
+  gate applies to the projected `mcp_crm_*` tools like every external tool.
+  In a person's own DM with a shared agent, records are reached through the
+  `clients_crm_*` builtins instead: the API admits that DM when its key names
+  the person and they are its only member (`prepareClientsManagementActor`),
+  and a write is released only when that person can read every source the
+  run read ([requester authority](disclosure-boundaries/requester-authority.md)).
 
 ## `input_required` is an approval card, and its continuation runs as the presser
 
@@ -380,6 +437,18 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
 
 ## Where to look
 
+Bound approval recipients come from the selected team's live UOA roster using
+the original caller's prepared authority and the app's assurance resolver.
+An explicit null organisation role excludes an inactive recipient; a missing
+or unknown role makes the read unavailable. An inactive original caller is
+denied. A team role never supplies organisation authority.
+The shared approval audience is an opaque process-local receipt. PA card delivery
+consumes the original human custody and current selected-team entitlements inside
+the same transaction that creates its home and card. Its validity follows the
+existing admission deadline; it adds no separate TTL or verified boolean. No
+network request runs under those locks, and bound delivery never consults local
+membership rows.
+
 | Concern | Code |
 |---|---|
 | Classes, projection, locks, batch writer | `packages/schemas/src/deepcrm.ts`, `packages/mcp-manage/src/deepcrm-tool-class.ts`, `deepcrm-projection.ts`, `product-transition-lock.ts`, `agent-tool-policy-registry.ts` |
@@ -388,4 +457,12 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
 | Enable, disable, sync, readiness, agent-tools read | `api/src/services/deepcrm-*.ts`, `api/src/routes/integrations/deep-crm.ts`, `api/src/routes/comms/customer-authorities.ts` |
 | Approval predicate and effect | `api/src/services/approvals.ts`, `approval-resume.ts`, `deepcrm-readiness.ts` |
 | Toolset, dispatch, approvals, catalog, routing, sweep | `worker/src/run/deepcrm-*.ts`, `worker/src/run/tool-catalog-adapter.ts`, `worker/src/run/execute/deepcrm-routing.ts`, `worker/src/control/deepcrm-tools-*.ts` |
+| Website chat CRM capture | `worker/src/control/website-chat-crm-capture.ts`, `website-chat-crm-identity.ts`; the facade in `packages/team-admin/src/comms-*customer*.ts` |
 | Picker, app page, Clients line, approval card, live redraw | `admin/src/components/features/agents/designer/ToolPicker.tsx`, `admin/src/components/features/deep-crm/`, `admin/src/facades/integrations/deep-crm-hooks.ts`, `deep-crm-events.ts` |
+
+Clients → CRM settings configures the authenticated active team
+(`me.context.teamId`), without a second destination picker. The entitled
+authorities read must contain that exact team; absence never selects another
+team. Changing the shell team or authenticated account/organization resets
+the form's mapping edits and saved feedback before the new team's mapping is shown. The API still checks
+that team's configuration authority on every save.

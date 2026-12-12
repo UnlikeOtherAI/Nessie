@@ -1,0 +1,44 @@
+{
+  "catalogId": "65d14f48-d9e5-42fd-8331-1afbc9ed7675",
+  "slug": "hubspot",
+  "kind": "connector",
+  "name": "nessie-hubspot",
+  "metadata": {
+    "name": "hubspot",
+    "displayName": "HubSpot",
+    "description": "Read and update HubSpot CRM records, activities, content and conversations.",
+    "vendor": "HubSpot",
+    "websiteUrl": "https://www.hubspot.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server",
+    "categories": [
+      "crm_sales",
+      "marketing"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.hubspot.com",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your HubSpot account. This needs a HubSpot MCP connector app registered by the Nessie operator.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your HubSpot account. This needs a HubSpot MCP connector app registered by the Nessie operator.",
+    "aliases": [
+      "hubspot",
+      "crm",
+      "contacts",
+      "deals"
+    ]
+  }
+}

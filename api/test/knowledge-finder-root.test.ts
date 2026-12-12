@@ -8,8 +8,8 @@ import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { isAdminActor, type AuthorizedActionContext, type KnowledgeRoot } from '@nessie/schemas'
 import { listAccessibleProjectIds } from '@nessie/team-admin'
 
-import { registerKnowledgeFinderRoutes } from '../src/sections/knowledge/routes/knowledge-finder.js'
-import { seedDefaultPolicies } from '../src/sections/workflows/services/policy-seed.js'
+import { registerKnowledgeFinderRoutes } from '../src/routes/knowledge-finder.js'
+import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 /**
  * The root column in one read. What it must get right: My Documents is
@@ -55,6 +55,9 @@ dbTest('the documents root names exactly the folders a person can open', async (
   const unjoined = await prisma.project.create({
     data: { name: `Unjoined-${suffix.slice(0, 6)}`, organizationId: organization.id },
   })
+  // Both projects are in one team, which every actor below has selected.
+  const team = await prisma.team.create({ data: { name: `Apollo team ${suffix.slice(0, 6)}`, projectId: project.id } })
+  await prisma.project.updateMany({ where: { id: { in: [project.id, unjoined.id] } }, data: { teamId: team.id } })
   await seedDefaultPolicies(prisma, organization.id, alice.id)
   const teamSpace = await prisma.knowledgeSpace.create({
     data: {
@@ -74,7 +77,7 @@ dbTest('the documents root names exactly the folders a person can open', async (
   ): AuthorizedActionContext => ({
     actionContext: { requestId: `kb-root-${userId}` },
     actor: { actorId: userId, actorType, roles: ['member'] },
-    tenant: { organizationId: organization.id, projectId: project.id },
+    tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
   }) as AuthorizedActionContext
   const actors = new Map([
     ['alice', contextFor(alice.id)],
@@ -85,26 +88,25 @@ dbTest('the documents root names exactly the folders a person can open', async (
     } as AuthorizedActionContext],
     ['agent', contextFor(randomUUID(), 'agent')],
   ])
-  await app.register(async (scoped) => {
-    registerKnowledgeFinderRoutes(scoped, {
-      prisma,
-      knowledgeProvider: provider,
-      fileService: { usageForScope: async () => 0n },
-      isProjectAccessibleToActor: async () => true,
-      // The real reader, not a stub: the point of the route is that the root and
-      // GET /api/v1/tasks/projects are scoped by the same entitlement.
-      listAccessibleProjectIds: async (actorContext: AuthorizedActionContext) =>
-        listAccessibleProjectIds(prisma, {
-          isOrganizationAdmin: isAdminActor(actorContext),
-          organizationId: actorContext.tenant.organizationId,
-          userId: actorContext.actor.actorId,
-        }),
-      requireActorContext: (request: { headers: Record<string, unknown> }) => {
-        const actor = request.headers['x-kb-root-actor']
-        return typeof actor === 'string' ? actors.get(actor) : undefined
-      },
-    } as unknown as Parameters<typeof registerKnowledgeFinderRoutes>[1])
-  }, { prefix: '/api/v1/knowledge' })
+  registerKnowledgeFinderRoutes(app, {
+    prisma,
+    knowledgeProvider: provider,
+    fileService: { usageForScope: async () => 0n },
+    isProjectAccessibleToActor: async () => true,
+    // The real reader, not a stub: the point of the route is that the root and
+    // GET /api/v1/tasks/projects are scoped by the same entitlement.
+    listAccessibleProjectIds: async (actorContext: AuthorizedActionContext) =>
+      listAccessibleProjectIds(prisma, {
+        isOrganizationAdmin: isAdminActor(actorContext),
+        organizationId: actorContext.tenant.organizationId,
+        teamId: actorContext.tenant.teamId ?? '',
+        userId: actorContext.actor.actorId,
+      }),
+    requireActorContext: (request: { headers: Record<string, unknown> }) => {
+      const actor = request.headers['x-kb-root-actor']
+      return typeof actor === 'string' ? actors.get(actor) : undefined
+    },
+  } as unknown as Parameters<typeof registerKnowledgeFinderRoutes>[1])
 
   const rootAs = async (actor: string) => {
     const response = await app.inject({

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { McpToolDescriptor } from '@nessie/mcp-client'
+import { McpAuthError, type McpToolDescriptor } from '@nessie/mcp-client'
 import {
   MCP_OAUTH_ERROR_CODES,
   McpOAuthError,
@@ -20,7 +20,9 @@ import type { McpCatalogEntryRow } from '../src/index.js'
 import {
   MEMBER,
   ORG,
+  OTHER,
   PROJECT,
+  TEAM,
   catalogEntry,
   instanceRow,
   makeAppConnectStub,
@@ -66,8 +68,8 @@ test('chooseConnectStep: a credentialled server asks for its key exactly once', 
     // Once a key exists the probe runs, so a wrong key fails visibly at the
     // server instead of looping back to the same dialog forever.
     assert.equal(chooseConnectStep(method, true), 'probe')
-    // Reconnect re-authorises OAuth only; there is nothing to re-authorise here.
-    assert.equal(chooseConnectStep(method, true, true), 'probe')
+    // Reconnect asks for a replacement key after a rejected credential.
+    assert.equal(chooseConnectStep(method, true, true), 'secret')
   }
 })
 
@@ -163,6 +165,53 @@ test('an OAuth server hands back an authorization URL instead of connecting', as
   assert.ok(new URL(outcome.authorizationUrl).searchParams.get('state'))
 })
 
+test('a typed rejected OAuth credential starts sign-in on the same connection', async () => {
+  const { ctx, connection, updates } = makeAppConnectStub({
+    entry: oauthEntry(),
+    credentialRef: 'secret_old',
+    probe: { failWith: new McpAuthError('upstream token body', { statusCode: 401 }) },
+  })
+  ctx.secretResolver = { resolve: async () => 'old-token' }
+  const outcome = await runConnectHandshake(ctx, oauthEntry(), instanceRow())
+  assert.equal(outcome.status, 'authorize')
+  assert.equal(outcome.connectionId, 'instance-1')
+  assert.equal(connection()?.lifecycleState, 'error')
+  assert.equal(updates.length, 1)
+  assert.ok(!JSON.stringify(outcome).includes('upstream token body'))
+})
+
+test('a typed 403 denial does not become reauthorization or a network error', async () => {
+  const { ctx } = makeAppConnectStub({
+    entry: oauthEntry(),
+    credentialRef: 'secret_old',
+    probe: { failWith: new McpAuthError('upstream forbidden body', { statusCode: 403 }) },
+  })
+  ctx.secretResolver = { resolve: async () => 'old-token' }
+  await assert.rejects(runConnectHandshake(ctx, oauthEntry(), instanceRow()),
+    (error: unknown) => {
+      assert.ok(error instanceof AppConnectError)
+      assert.equal(error.code, APP_CONNECT_ERROR_CODES.SERVER_ACCESS_DENIED)
+      assert.equal(error.message,
+        'The app refused access. Check this account’s permissions, then try again.')
+      assert.ok(!error.message.includes('upstream forbidden body'))
+      return true
+    })
+})
+
+test('a registry 401 with no discoverable auth exits after one discovery', async () => {
+  const { ctx, discoveryUrls } = makeAppConnectStub({
+    appSource: 'mcp_registry',
+    discoverAuthMethod: 'none',
+    probe: { failWith: new McpAuthError('invalid_token body', { statusCode: 401 }) },
+  })
+  await assert.rejects(runConnectHandshake(ctx, {
+    id: 'entry-1', label: 'Acme', authMethod: 'none',
+    defaultTransportConfig: { transport: 'http', url: 'https://93.184.216.34/mcp' },
+  }, instanceRow()), (error: unknown) => error instanceof AppConnectError
+    && error.code === APP_CONNECT_ERROR_CODES.CONNECTION_FAILED)
+  assert.deepEqual(discoveryUrls, ['https://93.184.216.34/mcp'])
+})
+
 test('coming back from the provider leaves a connected account, not a spinner', async () => {
   // The half of Connect that only exists once the person returns. Connect hands
   // out an authorization URL and stops; if nothing probes when the callback
@@ -199,13 +248,72 @@ test('coming back from the provider leaves a connected account, not a spinner', 
 
 // ─── Reaching versus creating a connection ──────────────────────────────────
 
-test('connecting adopts the account already installed at that scope', async () => {
+test('connecting without connectionId creates a new account even when one exists in the same scope', async () => {
   const existing = instanceRow({ id: 'instance-shared', scopeType: 'organization', scopeId: ORG })
-  const { ctx, created } = makeAppConnectStub({ instanceAtScope: existing, instance: existing })
+  const { ctx, created } = makeAppConnectStub({ instanceAtScope: existing, instance: existing, role: 'owner' })
   const resolved = await resolveConnection(ctx, 'entry-1', 'organization', ORG)
-  assert.equal(resolved.id, 'instance-shared')
-  // Adopting, not colliding: a second connect attempt creates nothing.
-  assert.equal(created.length, 0)
+  assert.equal(resolved.instance.id, 'instance-new')
+  assert.equal(resolved.created, true)
+  assert.equal(created.length, 1)
+})
+
+test('connecting with connectionId continues that existing account and rejects unknown, cross-app, cross-org, or unauthorized ids', async () => {
+  const existing = instanceRow({ id: 'instance-existing', scopeType: 'user', scopeId: MEMBER })
+  const returning = makeAppConnectStub({ instance: existing })
+  const resolved = await resolveConnection(
+    returning.ctx, 'entry-1', 'user', MEMBER, undefined, '', undefined, existing.id,
+  )
+  assert.equal(resolved.instance.id, existing.id)
+  assert.equal(resolved.created, false)
+  assert.equal(returning.created.length, 0)
+
+  const missing = makeAppConnectStub({ instance: null })
+  await assert.rejects(
+    resolveConnection(missing.ctx, 'entry-1', 'user', MEMBER, undefined, '', undefined, 'missing-id'),
+    (error: unknown) =>
+      error instanceof AppConnectError
+      && error.code === APP_CONNECT_ERROR_CODES.CONNECTION_NOT_FOUND,
+  )
+
+  const otherEntry = makeAppConnectStub({ instance: instanceRow({ id: existing.id, catalogEntryId: 'other-entry' }) })
+  await assert.rejects(
+    resolveConnection(otherEntry.ctx, 'entry-1', 'user', MEMBER, undefined, '', undefined, existing.id),
+    (error: unknown) =>
+      error instanceof AppConnectError
+      && error.code === APP_CONNECT_ERROR_CODES.CONNECTION_NOT_FOUND,
+  )
+
+  const otherOrg = makeAppConnectStub({ instance: instanceRow({ id: existing.id, organizationId: 'other-org' }) })
+  await assert.rejects(
+    resolveConnection(otherOrg.ctx, 'entry-1', 'user', MEMBER, undefined, '', undefined, existing.id),
+    (error: unknown) =>
+      error instanceof AppConnectError
+      && error.code === APP_CONNECT_ERROR_CODES.CONNECTION_NOT_FOUND,
+  )
+
+  const otherUser = makeAppConnectStub({ instance: instanceRow({ scopeType: 'user', scopeId: OTHER }), actorId: MEMBER })
+  await assert.rejects(
+    resolveConnection(otherUser.ctx, 'entry-1', 'user', MEMBER, undefined, '', undefined, 'instance-1'),
+    (error: unknown) =>
+      error instanceof AppConnectError
+      && error.code === APP_CONNECT_ERROR_CODES.CONNECT_FORBIDDEN,
+  )
+
+  const otherTeam = makeAppConnectStub({ instance: instanceRow({ scopeType: 'team', scopeId: 'other-team' }), role: 'member' })
+  await assert.rejects(
+    resolveConnection(otherTeam.ctx, 'entry-1', 'team', TEAM, undefined, '', undefined, 'instance-1'),
+    (error: unknown) =>
+      error instanceof AppConnectError
+      && error.code === APP_CONNECT_ERROR_CODES.CONNECT_FORBIDDEN,
+  )
+})
+
+test('any catalogue app accepts an accountLabel without a hardcoded allowlist', async () => {
+  const { ctx, created } = makeAppConnectStub({ instanceAtScope: null })
+  const resolved = await resolveConnection(ctx, 'entry-1', 'user', MEMBER, undefined, 'Billing Sandbox')
+  assert.equal(resolved.instance.id, 'instance-new')
+  assert.equal(created.length, 1)
+  assert.equal(created[0]?.accountLabel, 'Billing Sandbox')
 })
 
 test('a member cannot install a new organisation-wide connection', async () => {
@@ -233,9 +341,23 @@ test('a member cannot install a project connection by naming a stale project id'
 test('a member installs their own connection at their own user scope', async () => {
   const { ctx, created } = makeAppConnectStub({ instanceAtScope: null })
   const resolved = await resolveConnection(ctx, 'entry-1', 'user', MEMBER)
-  assert.equal(resolved.id, 'instance-new')
+  assert.equal(resolved.instance.id, 'instance-new')
   assert.equal(created.length, 1)
   assert.equal(created[0]?.scopeId, MEMBER)
+})
+
+test('a withdrawn catalog entry refuses new accounts but preserves continuing an existing connectionId', async () => {
+  const entry = catalogEntry({ ownedCatalogId: 'registry:example/withdrawn', ownedCatalogLifecycle: 'withdrawn' })
+  const fresh = makeAppConnectStub({ entry, instanceAtScope: null })
+  await assert.rejects(resolveConnection(fresh.ctx, entry.id, 'user', MEMBER), /no longer available/)
+  assert.equal(fresh.created.length, 0)
+  const existing = instanceRow()
+  const returning = makeAppConnectStub({ entry, instanceAtScope: existing, instance: existing })
+  assert.equal(
+    (await resolveConnection(returning.ctx, entry.id, 'user', MEMBER, undefined, '', undefined, existing.id)).instance.id,
+    existing.id,
+  )
+  assert.equal(returning.created.length, 0)
 })
 
 test('a failed registry probe discovers OAuth through its catalog endpoint', async () => {

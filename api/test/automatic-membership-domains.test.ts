@@ -23,7 +23,7 @@ import {
   rotateChallenge,
   setDomainStatus,
   verifyDomain,
-} from '../src/sections/identity/services/automatic-membership/domains.js'
+} from '../src/services/automatic-membership/domains.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 

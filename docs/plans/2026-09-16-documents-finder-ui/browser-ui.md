@@ -41,7 +41,7 @@ const KNOWLEDGE_INTENT: SurfaceIntent = {
   Someone who has never chosen a style keeps the cookie's view, Tree included.
   The strip writes the style back (Tree → Tree, Columns or List → Classic) and
   the cookie keeps only the classic view, so choosing Tree forgets neither
-  ([2026-09-29-navigation-style-preference.md](../2026-09-29-navigation-style-preference.md)).
+  ([2026-09-29-navigation-style-preference.md](../../done/2026-09-29-navigation-style-preference.md)).
 - `?sort=` — one of the ten sort keys (§6), `useTabParam('sort', FINDER_SORTS, cookieDefault)`.
 - `?folder=<pageId>` — the deepest open folder. Read with `useSearchParams`,
   written with `replace` on every browse, deleted at a root. On load the
@@ -186,14 +186,11 @@ forked: `size="finder"` (44px, `min-h-11 py-0`), `selectionStyle="pill"`
 ```
 
 - **Icon** — 20×20 `FontAwesomeIcon fixedWidth`, tone per kind (§5).
-- **Name** — `text-sm` (15px base, `--tx`), one line, **middle-truncated**
-  by `MiddleTruncate` (new, `components/shared/MiddleTruncate.tsx`): keeps
-  the extension plus up to 10 trailing characters and replaces the middle
-  with a single `…` (U+2026), measured with a hidden canvas
-  (`measureText` in the row's computed font) on mount and on `ResizeObserver`
-  of the name cell. The full name is on `title` and is what assistive tech
-  reads (`aria-label` = full title). Finder's `Fire_Risk_Ass…Distillery.docx`
-  is the reference.
+- **Name** — one line, end-truncated by `FilenameLabel`
+  (`components/shared/FilenameLabel.tsx`). The filename stem uses CSS ellipsis;
+  its extension has a separate lane that does not shrink. Names without an
+  extension truncate at the end. The full name stays on `title` and `aria-label`.
+  A long name reads `Fire_Risk_Assessment….docx`.
 - **Meta** — optional, `text-xs --tx3`, right-aligned, only in list view
   (§5) except one case: a folder in columns view shows nothing (Finder's
   columns show no counts; the count is in the status bar and Get Info).
@@ -449,7 +446,7 @@ Selection model (`finder-selection.ts`, pure, unit-tested):
   toggles, Shift-click selects the range from the anchor in the current sort
   order. Cmd/Ctrl-A selects the column. Escape clears the selection (and
   closes an open menu first, through the overlay's own Escape).
-- **On the desktop shell a document takes two taps, and opens a window.** The
+- **In the desktop Columns and List views a document takes two taps.** The
   first tap selects and nothing else; the second one (`detail` 2, and only
   `detail` 2 — a third click must not open a second window) opens the document
   in an OS window of its own, on `/documents/<spaceId>/<pageId>`. The modifier
@@ -462,6 +459,9 @@ Selection model (`finder-selection.ts`, pure, unit-tested):
   what macOS Finder's own columns view does. It is also desktop-only: a
   browser tab and the mobile WebView have no window to make, and keep one-tap
   open into the pane.
+
+  In the Documents tree and a project's Docs menu, one press opens the
+  document on every platform. The desktop shell uses the same window action.
 
   The gesture is one click handler reading `detail`, never a `dblclick`
   listener beside it — that listener fires *after* the click handler has
@@ -631,13 +631,22 @@ useLatestPages(projectId?)                   // useInfiniteQuery over GET /lates
 useSharedWithMe()                            // useInfiniteQuery over GET /shared-with-me
 usePageInfo(pageId?) / useSpaceInfo(spaceId?)
 usePageShares(pageId?) / useSharePage() / useUpdateShare() / useUnsharePage()
-useEnsureProjectDocuments()                  // POST /projects/:id/documents
+useEnsureProjectDocumentsSpace(projectId?)    // POST /projects/:id/documents
 useReindexPage()
 useRenamePage()                              // PATCH with If-Match, optimistic
 useMovePages()                               // sequential in-space moves, optimistic
 useTransferPages()                           // POST /transfers (move | copy), not optimistic: the prompt already waited
 useTransferStatus(transferId?)               // GET /transfers/:id, refetchInterval 2s while queued|running
 ```
+
+The project Docs tab resolves its canonical Documents folder through
+`useEnsureProjectDocumentsSpace` on entry, using the existing idempotent
+`POST /knowledge-base/projects/:projectId/documents` route. The returned folder
+is included even when the paginated spaces list omits it, and is the default
+destination for New → Folder, Document, Spreadsheet and Upload. Explicit
+document links still select their own authorized space. A failed canonical
+read offers Retry; read-only folders have no creation menu. No ad-hoc space is
+created to compensate for a missing list result.
 
 Every mutation invalidates `knowledgeKeys.pages(spaceId)`, `knowledgeKeys.root`
 and, for shares, `knowledgeKeys.sharedWithMe` and `knowledgeKeys.pageInfo`.

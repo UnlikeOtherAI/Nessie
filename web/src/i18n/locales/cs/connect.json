@@ -1,0 +1,130 @@
+{
+  "codingLaunch": "Chcete-li spouštět relace pro programování z připojené aplikace, otevřete Vaše nastavení → Zabezpečení → Nessie MCP. Vyberte aplikaci, prostředí T3 a agenta Nessie a potvrďte oprávnění. Na stejné stránce ho můžete odebrat.",
+  "address": {
+    "heading": "Adresa",
+    "intro": "Pro Claude a další vlastní klienty použijte obecnou adresu MCP.",
+    "summary": "Pro AI aplikaci s podporou vzdáleného MCP a OAuth zkopírujte tuto adresu. Nessie otevře přihlašovací a schvalovací obrazovku, která zobrazí aplikaci a místo návratu.",
+    "apiAddress": "Můžete také použít <code>{{apiEndpoint}}</code>. U podnikového nasazení zkopírujte adresu serveru v <strong>Vaše nastavení › Zabezpečení › Nessie MCP</strong>."
+  },
+  "chatgpt": {
+    "scope": "Přihlaste se svým obvyklým účtem Nessie, vyberte tým a zkontrolujte oprávnění, která ChatGPT udělujete. Ve vybraném týmu může najít projekt, upravit tiket, vypsat a číst dokumenty, vytvořit nebo upravit koncept dokumentu, upravit tabulku, vyhledat kartu zákazníka, přečíst příchozí zprávy od zákazníků nebo připravit koncept newsletteru. Můžete také připravit navazující zprávu v odchozí poště nebo vyhledat kanál či stávající telefonní číslo týmu.",
+    "dev": "Pokud ChatGPT udělíte oprávnění ke čtení v sekci Dev, můžete v něm zjistit stav programovací relace nebo se zeptat „Který počítač pracuje na kterém tiketu?“ Relaci spustíte nebo upravíte v Nessie.",
+    "limits": "Aplikace pro ChatGPT neumožňuje rozesílat zprávy potenciálním zákazníkům, kupovat telefonní čísla, provádět platby ani spouštět programovací relace či agenty. Pokud ji chcete připojit sami, přidejte v ChatGPT nový vlastní server.",
+    "steps": [
+      "Otevřete <plugins>ChatGPT Plugins</plugins>, zvolte tlačítko plus a pak <strong>Add custom MCP server</strong>.",
+      "Pojmenujte ho <strong>Nessie</strong> a v části <strong>Connection</strong> zadejte <code>{{endpoint}}</code>.",
+      "Pro ověřování zvolte OAuth. ChatGPT se v Nessie zaregistruje sám; nic dalšího nevyplňujete.",
+      "Potvrďte upozornění na vlastní servery a pak zvolte <strong>Create as a plugin</strong>.",
+      "Nainstalujte Nessie z doplňků a v konverzaci ji vyberte zadáním <code>@</code>. Když ChatGPT otevře Nessie, na požádání se přihlaste, zkontrolujte, co smí dělat, a vyberte <strong>Povolit</strong>."
+    ],
+    "plans": "Zda můžete přidat vlastní server, závisí na vašem tarifu ChatGPT a v pracovním prostoru firmy na tom, co povolí její správci. OpenAI tyto ovládací prvky čas od času přesouvá; pokud vypadají jinak, postupujte podle <openai>aktuálních kroků OpenAI</openai> s adresou výše."
+  },
+  "claude": {
+    "intro": "V Claude na webu nebo v Claude Desktop:",
+    "steps": [
+      "V části <strong>Customize › Connectors</strong> zvolte <strong>Add</strong> a vyberte možnost vlastního webového konektoru.",
+      "Konektor pojmenujte <strong>Nessie</strong>, jako jeho URL zadejte <code>{{endpoint}}</code> a zvolte <strong>Continue</strong>.",
+      "Zkontrolujte rozpoznaná nastavení. Zvolte <strong>Sign in now</strong> a pro klienta OAuth <strong>Register automatically</strong>.",
+      "Dokončete přidání konektoru. Když Claude otevře Nessie, zkontrolujte přístup a vyberte <strong>Allow</strong>."
+    ],
+    "teamPlans": "V tarifu Team nebo Enterprise přidá vlastník konektor jednou, v <strong>Nastavení organizace › Connectors</strong>, a každý člověk se k němu pak připojí svým vlastním účtem Nessie. Návod od Anthropic: <anthropic>Přidání konektoru, který není v adresáři</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Pak v relaci spusťte <code>/mcp</code> a zvolte ověření; Claude Code otevře váš prohlížeč. Hlavičku <code>Authorization</code> nepřidávejte sami."
+  },
+  "other": {
+    "heading": "Jakýkoli jiný klient MCP",
+    "body": "Nessie mluví přes streamovatelné HTTP a podle profilu autorizace MCP: OAuth 2.1 s PKCE (S256), dynamickou registraci klienta, obnovovací tokeny a indikátory zdrojů. Klient, který podporuje vzdálené servery s OAuth, potřebuje jen adresu. Příkazový agent, který nemůže otevřít prohlížeč, se páruje krátkým kódem; viz <mcp>MCP a připojené nástroje</mcp>."
+  },
+  "decide": {
+    "heading": "Co rozhodujete při připojení",
+    "intro": "V prohlížeči vyberte tým podle názvu organizace a obrázku nebo iniciál týmu. Na obrazovce <strong>Připojit program</strong> zkontrolujte účet, tým a návratovou adresu. Pokračujte jen tehdy, pokud jste právě v této aplikaci připojení zahájili.",
+    "items": [
+      "<strong>Co smí dělat.</strong> Ve výchozím nastavení jsou vybrána všechna požadovaná oprávnění. Zrušte zaškrtnutí této možnosti a vyberte jednotlivá oprávnění, nebo zaškrtněte všechna a některá odeberte. Zveřejnění dokumentu nikdy není oprávnění: aplikace jen může požádat a každé zveřejnění schvalujete vy.",
+      "<strong>Které týmy.</strong> U připojení, která nabízejí výběr, začněte aktuálním týmem nebo zvolte <strong>Všechny moje týmy</strong>. Zahrne to i týmy, ke kterým se připojíte později. Aplikace pracuje vždy s jedním týmem a platí pravidla daného týmu."
+    ],
+    "lifetime": "Připojení platí, dokud je nezrušíte, nebo dokud je aplikace 90 dní nepoužije. Každé použití aplikací počítá 90 dní znovu od začátku."
+  },
+  "can": {
+    "heading": "Co umí",
+    "items": [
+      "<strong>Úkoly:</strong> najít projekty a nástěnky, vytvářet, upravovat a přesouvat úkoly, komentovat, připojovat soubory, propojovat dokumenty, které můžete číst, a spravovat štítky, typy úkolů a kontrolní seznamy.",
+      "<strong>Dokumenty:</strong> číst vaše znalostní prostory, psát a upravovat dokumenty a spreadsheety a požádat vás o zveřejnění jednoho z nich.",
+      "<strong>Klienti:</strong> číst povolené konverzace a kontakty zákazníků, spravovat konverzace a seznamy a připravovat newslettery či oslovení. Odpovědi zákazníkům a odesílání oslovení vyžadují <strong>Kontaktovat zákazníky</strong>. Newsletter vždy odesílá člověk.",
+      "<strong>Agenti:</strong> číst agenty, které vidíte, a jejich nastavení. S oprávněním <strong>Vytvářet a upravovat agenty</strong> také vytvářet agenty a měnit ty, které smíte upravovat."
+    ],
+    "phoneVerification": "Telefonní číslo ověříte tak, že otevřete odkaz z aplikace a v Nessie zadáte kód z SMS.",
+    "start": "Začněte konverzaci něčím jako „vypiš mé projekty v Nessie“."
+  },
+  "tools": {
+    "heading": "Jak aplikace najde nástroje",
+    "body": "Nessie řadí své nástroje do sekcí, například Projekty a tikety, Dokumenty, Pošta a Finance. Když se aplikace připojí, dostane o každé sekci jeden řádek. Pak otevře sekci, aby viděla názvy jejích nástrojů, a načte vstupy jen těch nástrojů, které potřebuje. Každá odpověď zůstává krátká, takže aplikaci zbývá místo pro vaši práci.",
+    "skills": "Každá sekce má krátký průvodce, který si aplikace přečte nejdřív: k čemu sekce slouží, odkud pochází každé ID, které potřebuje, a které kroky zůstávají na vás, například schválení, hesla a platby. Průvodce nic neuděluje: každý nástroj dál běží s vaším přístupem a oprávněními, která jste zaškrtli."
+  },
+  "agents": {
+    "title": "Změna agenta z připojené aplikace",
+    "text": [
+      "Zaškrtněte při připojení <strong>Vytvářet a upravovat agenty</strong> a aplikace může změnit kteréhokoli agenta, kterého smíte upravovat, stejně jako to umí stránka agenta v Nessie. Požádejte prostými slovy, například „dejte Copywriterovi naši prodejní dovednost a každý všední den v 9:00 ho probuďte“."
+    ],
+    "items": [
+      "<strong>Nastavení:</strong> jméno, povolání, pokyny, osobnost, úroveň modelu a přemýšlení, úsilí, pracovní kontext, hlas, kterým mluví při hovoru, to-dos a výchozí cíl kreditů pro každý běh (doporučení, které práci nikdy nezastaví).",
+      "<strong>AGENTS.md a personality.md:</strong> aplikace tyto soubory čte a ukládá svými nástroji pro dokumenty. Zachovávají své názvy a ukládat je může jen ten, kdo agenta smí upravovat.",
+      "<strong>Dovednosti, podagenti, paměti, týmové místnosti a spouštěče:</strong> které dovednosti používá, komu předává práci, zda si ukládá paměti, v kterých týmových místnostech je a co ho probouzí.",
+      "<strong>Nástroje, cloudový prohlížeč a počítače:</strong> co agent smí používat, jak to ukazuje jeho <strong>Přístup</strong> a na kterých počítačích smí pracovat."
+    ],
+    "after": [
+      "Každá změna vyžaduje stejné oprávnění jako na stránce agenta. Chráněné nástroje, cloudový prohlížeč, týmové místnosti a přepínač to-dos vyžadují vlastníka nebo správce organizace. Povolit agentovi používat počítač vyžaduje někoho, kdo ten počítač spravuje.",
+      "Portrét agenta, podpisový tajný klíč webhooku, předání agenta a jeho smazání zůstávají v Nessie."
+    ]
+  },
+  "mail": {
+    "heading": "Dotazy na vaši poštu",
+    "intro": "Aplikace může pracovat se schránkami, které jste připojili k Nessie, a odpovídat třeba na otázku „Do které schránky přišla upravená nabídka?“. Nastavíte to v <strong>Vaše nastavení › Zabezpečení › Nessie MCP</strong>. Dokud to nepovolíte, aplikace žádnou poštu nečte:",
+    "items": [
+      "<strong>Každou schránku zaškrtáváte sami.</strong> Na obrazovce schválení zaškrtněte <strong>Číst vybrané schránky</strong> a pak každou schránku, kterou aplikace smí číst. U každé vidíte adresu a zda je vaše, nebo sdílená s týmem. Na začátku není zaškrtnutá žádná a každý další tým má vlastní volbu.",
+      "<strong>Změnit seznam schránek.</strong> Otevřete <strong>Vaše nastavení › Zabezpečení › Nessie MCP</strong>, program odvolejte a znovu ho připojte s novým výběrem. Nově připojené schránky zůstanou nezaškrtnuté.",
+      "<strong>Změny a odesílání jsou samostatná oprávnění.</strong> Čtení umožní aplikaci prohledávat vybrané schránky bez dalšího ptaní. Třídit poštu, připravovat koncepty nebo odesílat může jen tehdy, když to také povolíte. Odeslání lze 15 sekund vrátit.",
+      "<strong>E-mailové kanály Klientů jsou zvlášť.</strong> Konverzace kanálu aplikace čte s oprávněním <strong>Číst Klienty</strong>, a jen to, co Klienti přijali."
+    ],
+    "retention": "Pošta, kterou aplikace už přečetla, u ní zůstává podle jejích vlastních pravidel ochrany soukromí a uchovávání. Odvoláním zastavíte další čtení, ale neodstraníte, co si aplikace ponechala."
+  },
+  "manage": {
+    "heading": "Přehled a odpojení toho, co jste připojili",
+    "body": "Otevřete <strong>Vaše nastavení › Zabezpečení › Nessie MCP</strong> a vyberte program, abyste zkontrolovali jeho oprávnění a týmy. Volbou <strong>Odvolat</strong> jeho přístup ukončíte. Vlastníci a administrátoři organizace mohou připojení organizace spravovat v <strong>Administrace › Zabezpečení › Nessie MCP</strong>."
+  },
+  "trouble": {
+    "heading": "Když se něco pokazí",
+    "items": [
+      "<strong>„Připojte Nessie znovu.“</strong> Aplikace připojení 90 dní nepoužila, připojení bylo odvoláno, nebo jste se všude odhlásili. Odeberte Nessie z aplikace a přidejte ji znovu.",
+      "<strong>„Tato žádost o připojení vypršela, nebo už byla vyřízena.“</strong> Schvalovací obrazovka čeká deset minut. Připojení spusťte znovu z aplikace. Zavřete zprávu a vrátíte se do nastavení zabezpečení v Nessie.",
+      "<strong>Nástroj hlásí, že chybí oprávnění.</strong> Při povolení aplikace jste ho nezaškrtli. Odvolejte připojení a připojte se znovu se zaškrtnutým oprávněním.",
+      "<strong>„Toto připojení už nedosáhne na tým…“</strong> Z toho týmu jste odešli. Ostatní týmy připojení dál fungují; chcete-li tým vrátit, připojte se znovu.",
+      "Pokud přihlášení po schválení selže, spusťte připojení znovu ze stejné aplikace. U Claude Code dokončete přihlášení na počítači, na kterém Claude Code běží."
+    ]
+  },
+  "externalServices": {
+    "title": "Připojte službu pro agenty v Nessie",
+    "text": [
+      "Chcete-li agentům uvnitř Nessie umožnit používat externí službu, otevřete <strong>Aplikace</strong>. Podle <mcp>postupu připojení služby</mcp> připojte účet nebo přidejte vzdálený server MCP."
+    ]
+  },
+  "discover": {
+    "heading": "Pro agenty a nástroje, které objevují servery",
+    "intro": "Nessie zveřejňuje standardní dokumenty, které agenti hledají:",
+    "catalogs": "<code>{{catalog}}</code> a <code>{{apiCatalog}}</code> — katalog AI, který odkazuje na Server Card na <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> a <code>{{authorizationServer}}</code> — jak se přihlásit (RFC 9728 a RFC 8414). Neověřené volání koncového bodu MCP odkazuje na první z nich.",
+    "registry": "<code>{{registryName}}</code> v oficiálním registru MCP.",
+    "llms": "<code>{{llms}}</code> — tato stránka a zbytek dokumentace pro čtení jazykovým modelem."
+  },
+  "teamAccess": {
+    "title": "Přidejte tým k připojenému programu",
+    "steps": [
+      "Přepněte se do týmu, který chcete přidat.",
+      "Otevřete <strong>Vaše nastavení › Zabezpečení › Nessie MCP</strong>, otevřete program a u daného týmu vyberte tlačítko <strong>Přidat</strong>.",
+      "Přístup pro všechny své týmy schválíte jednou. Chcete-li sdílet schránky v jiném týmu, otevřete v něm program a před potvrzením vyberte schránky."
+    ],
+    "after": [
+      "Chcete-li zahrnout každý tým, který můžete používat, otevřete program v týmu, kde jste ho připojili, a pokud je možnost dostupná, zvolte <strong>Povolit všechny týmy</strong>."
+    ]
+  }
+}

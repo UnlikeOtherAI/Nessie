@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import { isAdminRole } from '@nessie/schemas'
 
 /**
@@ -8,7 +9,7 @@ import { isAdminRole } from '@nessie/schemas'
  * single-record `mapChannelRecord` and the batched `listChannelsForUser` — and
  * a client draws the control from whichever one it happened to read. It is a
  * different question from `canModifyChannel`: adding a *person* is any member
- * of the channel, while `POST` and `DELETE /api/agents/:agentId/bindings`
+ * of the channel, while `POST` and `DELETE /api/v1/agents/:agentId/bindings`
  * require an organisation OWNER or ADMIN who can see the channel, and never
  * apply to a system channel.
  *
@@ -59,7 +60,7 @@ export const canManageChannelAgents = async (
 }
 
 /**
- * What `POST` and `DELETE /api/agents/:agentId/bindings` need before they act:
+ * What `POST` and `DELETE /api/v1/agents/:agentId/bindings` need before they act:
  * the channel, and whether this caller may place an agent in it.
  *
  * It replaces `getChannelIfMember` at those two routes. That helper answers
@@ -91,13 +92,16 @@ export const loadChannelForAgentManagement = async (
     organizationId: string
     /** Known from the request's live roles; read from the row when omitted. */
     isOrganizationAdmin?: boolean
+    /** The selected team; another team's room is not found, for an admin too. */
+    teamId: string
     userId: string
   },
 ): Promise<ChannelAgentManagementOutcome> => {
   const channel = await prisma.channel.findUnique({
-    where: { id: input.channelId },
+    where: { id: input.channelId, AND: [channelInTeamWhere(input.teamId)] },
     select: {
       deletedAt: true,
+      dashboardId: true,
       dmKey: true,
       id: true,
       organizationId: true,
@@ -113,7 +117,7 @@ export const loadChannelForAgentManagement = async (
   // Said before the authority check, and only to somebody already in the room:
   // to everybody else a system surface is simply not found, so the refusal
   // never becomes a way to probe which system channels exist.
-  if (channel.systemChannelType) {
+  if (channel.systemChannelType || channel.dashboardId) {
     return channel.members.length > 0 ? { kind: 'system_managed' } : { kind: 'not_found' }
   }
 

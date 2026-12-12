@@ -1,9 +1,12 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { agentDisplayName } from '../../components/features/agents/agent-display-name';
+import { agentDisplayName } from '../../facades/agents/agent-display-name';
 import { isExternalAgentChannel } from '../../facades/personal-assistant/channel-kinds';
 import type { ResolvedChatAssistantSurface } from '../../facades/integrations/useProductSurfaces';
-import type { AgentRecord, ChannelRecord, MeResponse, UserRecord } from '../../lib/api-client';
+import { useAgentMenu } from '../../facades/agents/menu-navigation';
+import { useAgentDmNavigation } from '../../facades/channels/menu-navigation';
+import type { AgentRecord, ChannelRecord, MeResponse } from '../../lib/api-client';
+import type { UserNavigationRecord } from '../../lib/navigation-read-projections';
 import {
   resolveAgentDms,
   resolvePeopleDirectory,
@@ -29,12 +32,12 @@ type UseSidebarDmsInput = {
   /** Starred rooms: a starred agent DM resolves whether or not it is started. */
   starredChannelIds: ReadonlySet<string>;
   /**
-   * The read-only system tier (`GET /api/agents?scope=all`). `agents` above
+   * The read-only system tier (`GET /api/v1/agents?scope=all`). `agents` above
    * deliberately excludes it, so a global agent's home DM would otherwise
    * resolve to no agent at all and be dropped from the list entirely.
    */
   systemAgents: AgentRecord[];
-  users: UserRecord[];
+  users: UserNavigationRecord[];
 };
 
 type UseSidebarDmsResult = {
@@ -68,6 +71,10 @@ export const useSidebarDms = ({
   users,
 }: UseSidebarDmsInput): UseSidebarDmsResult => {
   const { t: agentT } = useTranslation('agents');
+  const menuAgents = useAgentMenu('visible') ?? agents;
+  const menuSystemAgents = useAgentMenu('all')?.filter((agent) => agent.systemManaged === true) ?? systemAgents;
+  const savedAgentChannels = useAgentDmNavigation();
+  const agentChannels = channels.length ? channels : savedAgentChannels ?? channels;
   const peopleDirectory = useMemo<SidebarPerson[]>(
     () => resolvePeopleDirectory(me, users, channels),
     [channels, me, users],
@@ -110,22 +117,22 @@ export const useSidebarDms = ({
   const sidebarAgentDms = useMemo<SidebarAgentDm[]>(
     () =>
       resolveAgentDms({
-        agents,
-        channels,
+        agents: menuAgents,
+        channels: agentChannels,
         currentChannelId,
         displayAgentName: (agent) => agentDisplayName(agent, agentT),
         pinnedChannelIds: productAssistantChannelIds,
         starredChannelIds,
-        systemAgents,
+        systemAgents: menuSystemAgents,
       }),
     [
       agentT,
-      agents,
-      channels,
+      menuAgents,
+      agentChannels,
       currentChannelId,
       productAssistantChannelIds,
       starredChannelIds,
-      systemAgents,
+      menuSystemAgents,
     ],
   );
 

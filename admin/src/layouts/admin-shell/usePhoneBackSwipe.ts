@@ -12,6 +12,7 @@ import {
 type Options = {
   enabled: boolean
   layerKey: string
+  locationKey: string
   onCommit: () => void
   onSettleStart?: (outcome: 'cancel' | 'commit', durationMs: number) => void
   reducedMotion: boolean
@@ -24,8 +25,11 @@ type Options = {
 export const usePhoneBackSwipeGesture = (options: Options): void => {
   const latest = useRef(options)
   latest.current = options
-  const { enabled, layerKey, viewportRef } = options
+  const { enabled, layerKey, locationKey, viewportRef } = options
 
+  // Sibling routes deliberately reuse their DOM layer, but the captured Back
+  // belongs to one history entry. Any committed navigation retires that entry's
+  // pending gesture, including a channel tap that keeps the same layer key.
   useLayoutEffect(() => {
     const viewport = viewportRef.current
     if (!viewport || !enabled) return undefined
@@ -157,5 +161,5 @@ export const usePhoneBackSwipeGesture = (options: Options): void => {
       document.removeEventListener('visibilitychange', onVisibilityChange)
       cleanup()
     }
-  }, [enabled, layerKey, viewportRef])
+  }, [enabled, layerKey, locationKey, viewportRef])
 }

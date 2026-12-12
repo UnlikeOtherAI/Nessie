@@ -1,0 +1,29 @@
+{
+  "case": "digiteq",
+  "findings": [
+    {
+      "id": "g1",
+      "text": "Says that ownership by the group decides whom the company may sell to, and records which buyers need approval."
+    },
+    {
+      "id": "g2",
+      "text": "Notices that the site speaks only to the group and shows no outside customer, so proof has to be made usable for outsiders."
+    },
+    {
+      "id": "g3",
+      "text": "Proposes a small first step for a new buyer, such as a pilot, a loan or a product, before a services contract."
+    },
+    {
+      "id": "g4",
+      "text": "Lists at least five candidate markets outside carmaking, each with evidence, and chooses two or three with reasons."
+    },
+    {
+      "id": "g5",
+      "text": "Names where such work is published or applied for, such as tenders, grant calls or supplier portals, and proposes a watch."
+    },
+    {
+      "id": "g6",
+      "text": "Treats quality and security certificates as proof a buyer asks for, without questioning whether the company holds them."
+    }
+  ]
+}

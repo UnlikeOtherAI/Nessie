@@ -5,6 +5,8 @@ import {
 } from '@nessie/schemas'
 import { z } from 'zod'
 
+import { isAdmissionRefusal, type AdmissionRecovery } from './request-admission.js'
+
 /** A response data schema supplied by the domain that owns the endpoint. */
 export type ApiResponseDataSchema<TData> = {
   safeParse: (input: unknown) =>
@@ -15,8 +17,8 @@ export type ApiResponseDataSchema<TData> = {
 export type ApiClient = {
   // `body` exists for the one DELETE that says why: removing a ticket file
   // carries an optional reason (`RemoveTaskAttachmentBody`).
-  delete: <TData>(path: string, body?: unknown) => Promise<TData>
-  get: <TData>(path: string, schema?: ApiResponseDataSchema<TData>) => Promise<TData>
+  delete: <TData>(path: string, body?: unknown, options?: { signal?: AbortSignal }) => Promise<TData>
+  get: <TData>(path: string, schema?: ApiResponseDataSchema<TData>, headers?: Record<string, string>) => Promise<TData>
   /**
    * A GET that keeps the response envelope instead of unwrapping it, for a
    * paged list: `meta` is where the cursors and the total live, and `get`
@@ -47,9 +49,7 @@ export type ApiClient = {
     body?: unknown,
     headers?: Record<string, string>,
     schema?: ApiResponseDataSchema<TData>,
-    // Dictation is the one caller that must be able to abandon a POST in
-    // flight: a person who stops recording should not go on paying for the
-    // transcription of what they just cancelled.
+    // Preserve the caller lifetime across authentication renewal and dispatch.
     options?: { signal?: AbortSignal },
   ) =>
     Promise<TData>
@@ -72,6 +72,17 @@ export type ApiClientConfig = {
   // cookie) and return the new one, or null if renewal failed. When provided, a
   // 401 triggers a single renew-and-retry before the error surfaces.
   onUnauthorized?: () => Promise<string | null>
+  // Optional pre-flight renewal, asked before every first attempt with the
+  // bearer about to be sent. Null (synchronously) sends it as it is; a promise
+  // is awaited and the bearer it resolves to is sent instead (null keeps the
+  // original). It exists for a bearer whose own `exp` has already passed, so
+  // the request waits for the one shared renewal instead of paying a 401 first.
+  renewBeforeRequest?: (token: string | null) => Promise<string | null> | null
+  // Optional request-admission recovery (request-admission.ts): told about
+  // every 403 that refuses the bearer itself, it returns the renewed bearer to
+  // retry with — used once per request — or null to surface the refusal; and
+  // told the bearer of every successful response, which proves it admitted.
+  admission?: AdmissionRecovery
 }
 
 const normaliseBaseUrl = (baseUrl: string): string => baseUrl.trim().replace(/\/$/, '')
@@ -151,7 +162,13 @@ const parseResponseEnvelope = <TData>(
   return { data: data.data, ...(envelope.data.meta === undefined ? {} : { meta: envelope.data.meta }) }
 }
 
-export const createApiClient = ({ baseUrl, token, onUnauthorized }: ApiClientConfig): ApiClient => {
+export const createApiClient = ({
+  baseUrl,
+  token,
+  onUnauthorized,
+  renewBeforeRequest,
+  admission,
+}: ApiClientConfig): ApiClient => {
   const resolvedBaseUrl = normaliseBaseUrl(baseUrl)
   // Mutable so a successful 401 recovery can swap in the renewed token for the
   // retry and any subsequent calls made through this client instance.
@@ -172,12 +189,22 @@ export const createApiClient = ({ baseUrl, token, onUnauthorized }: ApiClientCon
     schema?: ApiResponseDataSchema<TData>,
     retried = false,
   ): Promise<ApiResponse<TData>> => {
+    init?.signal?.throwIfAborted()
+    const renewal = retried ? null : renewBeforeRequest?.(activeToken) ?? null
+    if (renewal) {
+      const renewedToken = await renewal
+      if (renewedToken) activeToken = renewedToken
+    }
+    // Other requests on this client may renew activeToken while this one is in flight.
+    // Admission must judge only the bearer actually sent by this request.
+    init?.signal?.throwIfAborted()
+    const requestToken = activeToken
     const headers = new Headers(init?.headers)
     if (!headers.has('content-type') && init?.body) {
       headers.set('content-type', 'application/json')
     }
-    if (activeToken) {
-      headers.set('authorization', `Bearer ${activeToken}`)
+    if (requestToken) {
+      headers.set('authorization', `Bearer ${requestToken}`)
     }
 
     const response = await fetch(`${resolvedBaseUrl}${path}`, {
@@ -197,8 +224,20 @@ export const createApiClient = ({ baseUrl, token, onUnauthorized }: ApiClientCon
     }
 
     if (!response.ok) {
-      throw await toApiError(response)
+      const error = await toApiError(response)
+      if (admission && isAdmissionRefusal(response.status, error.code)) {
+        // A retried request is still reported: its refusal of the renewed
+        // bearer is what tells the host that the renewal did not help.
+        const renewedToken = await admission.refused({ code: error.code, token: requestToken })
+        if (renewedToken && !retried) {
+          activeToken = renewedToken
+          return requestEnvelope<TData>(path, init, schema, true)
+        }
+      }
+      throw error
     }
+
+    admission?.admitted(requestToken)
 
     if (response.status === 204) {
       return { data: undefined as TData }
@@ -218,12 +257,13 @@ export const createApiClient = ({ baseUrl, token, onUnauthorized }: ApiClientCon
     postPage: (path, body, schema) => requestEnvelope(path, {
       method: 'POST', body: body === undefined ? undefined : JSON.stringify(body),
     }, schema),
-    delete: (path, body) =>
+    delete: (path, body, options) =>
       request(path, {
         method: 'DELETE',
         body: body === undefined ? undefined : JSON.stringify(body),
+        ...(options?.signal ? { signal: options.signal } : {}),
       }),
-    get: (path, schema) => request(path, { method: 'GET' }, schema),
+    get: (path, schema, headers) => request(path, { method: 'GET', ...(headers ? { headers } : {}) }, schema),
     patch: (path, body, headers, schema) =>
       request(path, {
         method: 'PATCH',

@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Agent portraits no longer depend on the chat model",
+  "changes": [
+    "Agent portraits are now made entirely with OpenAI. The short description each picture is drawn from used to come from the deployment's chat model, so when that provider was unavailable no portrait could be drawn at all."
+  ]
+}

@@ -17,7 +17,7 @@ import { buildRealtimeScopesForChannel } from '../run/pa-tools/message-destinati
  * `deepsignal.insight.fanout` — one verified `insight.surfaced` event, fanned
  * out to the linked members of the team it named.
  *
- * The receiver (`POST /api/v1/integrations/deepsignal/events`) verifies the HMAC,
+ * The receiver (`POST /api/integrations/deepsignal/events`) verifies the HMAC,
  * resolves the signing organisation and the payload's enabled team, and acks.
  * Everything per-recipient runs here: a channel lookup, a thread, a binding and
  * a digest transaction each. It used to run inline, so one insight for a

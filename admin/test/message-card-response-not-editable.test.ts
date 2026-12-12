@@ -16,7 +16,7 @@ test('the message row hides edit on a card press and a research card but keeps d
   // a second hand-rolled metadata check that could disagree with it.
   assert.match(
     source,
-    /import \{ isAgentCardResponseMessage, isResearchRunRefMessage \} from '@nessie\/schemas'/,
+    /import \{[^}]*\bisAgentCardResponseMessage,\s+isResearchRunRefMessage,[^}]*\} from '@nessie\/schemas'/,
   )
   assert.match(source, /canEditOwnMessage = canManageOwnMessage\s+&& !message\.requiresConfirmation/)
   assert.match(source, /!channelAdminOnlyPosting \|\| viewerCanConfigureAnnouncements === true/)

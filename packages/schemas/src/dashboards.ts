@@ -6,8 +6,8 @@
  * emitting one of these objects and nothing else, so the boundary holds by what
  * the schema omits rather than by anything downstream filtering:
  *
- * - there is no `href`, `src`, `action`, `onClick`, or drill-down slot anywhere,
- *   so `javascript:` / `data:` URLs and tracking pixels cannot be expressed;
+ * - table links explicitly bind a source string column, rendered as HTTP(S) only;
+ *   there is no inline `href`, image, action or executable slot;
  * - there is no colour, class, style, or CSS slot — `tone` is an enum the
  *   renderer maps to existing theme custom properties;
  * - there is no formatter function, template string, or chart-library config —
@@ -21,12 +21,16 @@
  */
 
 import { z } from 'zod'
+import { DASHBOARD_MAX_COLUMNS, ColumnKeySchema, DashboardOutputColumnsSchema, NumberFormatSchema } from './dashboard-columns.js'
+
+export { DASHBOARD_MAX_COLUMNS, ColumnKeySchema, DashboardColumnTypeSchema, DashboardOutputColumnSchema,
+  DashboardOutputColumnsSchema, NumberFormatSchema } from './dashboard-columns.js'
+export type { DashboardColumnType, DashboardOutputColumn, NumberFormat } from './dashboard-columns.js'
 
 // ---------------------------------------------------------------------------
 // Caps. Stated once, enforced at write time and again at read time.
 // ---------------------------------------------------------------------------
 
-export const DASHBOARD_MAX_COLUMNS = 32
 export const DASHBOARD_MAX_ROWS = 2_000
 export const DASHBOARD_MAX_PLOTTED_POINTS = 2_000
 export const DASHBOARD_MAX_SERIES = 12
@@ -99,66 +103,6 @@ export const WidgetPresentationSchema = z.object({
 export type WidgetPresentation = z.infer<typeof WidgetPresentationSchema>
 
 // ---------------------------------------------------------------------------
-// Formatting — a closed enum, never a format string and never a function.
-// ---------------------------------------------------------------------------
-
-export const NumberFormatSchema = z.object({
-  kind: z.enum(['number', 'compact_number', 'percent', 'currency', 'duration', 'bytes']),
-  precision: z.union([
-    z.literal(0), z.literal(1), z.literal(2),
-    z.literal(3), z.literal(4), z.literal(5), z.literal(6),
-  ]).optional(),
-  // ISO 4217. Exactly three ASCII letters, so it cannot smuggle content.
-  currency: z.string().regex(/^[A-Z]{3}$/).optional(),
-  unit: z.string().trim().max(8).optional(),
-}).strict().superRefine((format, context) => {
-  if (format.kind === 'currency' && !format.currency) {
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: 'currency format requires an ISO 4217 currency code',
-      path: ['currency'],
-    })
-  }
-})
-export type NumberFormat = z.infer<typeof NumberFormatSchema>
-
-/**
- * A reference to one column of the source's declared output schema. Validated
- * against that schema at write time — a binding cannot name a field the source
- * does not produce.
- */
-export const ColumnKeySchema = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,63}$/)
-
-export const DashboardColumnTypeSchema = z.enum(['string', 'number', 'boolean', 'datetime'])
-export type DashboardColumnType = z.infer<typeof DashboardColumnTypeSchema>
-
-export const DashboardOutputColumnSchema = z.object({
-  key: ColumnKeySchema,
-  label: z.string().trim().min(1).max(80),
-  type: DashboardColumnTypeSchema,
-  nullable: z.boolean().default(false),
-}).strict()
-export type DashboardOutputColumn = z.infer<typeof DashboardOutputColumnSchema>
-
-export const DashboardOutputColumnsSchema = z
-  .array(DashboardOutputColumnSchema)
-  .min(1)
-  .max(DASHBOARD_MAX_COLUMNS)
-  .superRefine((columns, context) => {
-    const seen = new Set<string>()
-    for (const column of columns) {
-      if (seen.has(column.key)) {
-        context.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: `duplicate column key: ${column.key}`,
-          path: ['columns'],
-        })
-      }
-      seen.add(column.key)
-    }
-  })
-
-// ---------------------------------------------------------------------------
 // Per-kind bindings
 // ---------------------------------------------------------------------------
 
@@ -212,10 +156,29 @@ export const ScatterBindingSchema = z.object({
   label: ColumnKeySchema.optional(),
 }).strict()
 
+/**
+ * How a table cell is drawn. `badge` is a toned chip for a short categorical
+ * value; `bar` draws a number beside a bar scaled to the column's largest
+ * value. Both are renderer-owned shapes, never author styling.
+ */
+export const TableColumnDisplaySchema = z.enum(['text', 'badge', 'bar'])
+export type TableColumnDisplay = z.infer<typeof TableColumnDisplaySchema>
+
 export const TableColumnBindingSchema = z.object({
   key: ColumnKeySchema,
   label: textSlot(80),
+  /** Optional source string column containing an absolute HTTP(S) destination. */
+  linkTo: ColumnKeySchema.optional(),
   format: NumberFormatSchema.optional(),
+  display: TableColumnDisplaySchema.optional(),
+  /**
+   * For `badge`: the source's own values mapped onto tones — declared
+   * literals, as `stateMap` is for a status widget. An unlisted value is
+   * neutral.
+   */
+  tones: z.record(z.string().trim().min(1).max(64), DashboardToneSchema)
+    .refine((map) => Object.keys(map).length <= 32, { message: 'tones accepts at most 32 entries' })
+    .optional(),
 }).strict()
 
 export const TableBindingSchema = z.object({
@@ -267,7 +230,8 @@ export const TimeseriesWidgetSchema = z.object({
   binding: TimeseriesBindingSchema,
   format: NumberFormatSchema.optional(),
   options: z.object({
-    shape: z.enum(['line', 'area']).default('line'),
+    /** `column` draws one bar per period — the form for counted events. */
+    shape: z.enum(['line', 'area', 'column']).default('line'),
     curve: z.enum(['linear', 'monotone', 'step']).default('linear'),
     stacked: z.boolean().default(false),
   }).strict().default({ shape: 'line', curve: 'linear', stacked: false }),
@@ -480,6 +444,7 @@ export type DashboardPresentation = z.infer<typeof DashboardPresentationSchema>
 
 /** A dashboard edit is a closed, replayable set of operations — never a free-form patch. */
 export const DashboardDeltaOperationSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('set_metadata'), title: textSlot(120) }).strict(),
   z.object({
     type: z.literal('add_widget'),
     widgetId: z.string().uuid(),

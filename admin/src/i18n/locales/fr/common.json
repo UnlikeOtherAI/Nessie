@@ -1,9 +1,17 @@
 {
   "forms": {
     "invalidField": "Vérifiez ce champ.",
+    "invalidEmail": "Saisissez une adresse e-mail valide.",
     "actionFailed": "Une erreur s’est produite. Réessayez.",
     "signInAgain": "Votre session a expiré. Reconnectez-vous.",
-    "forbidden": "Vous n’avez pas l’autorisation d’effectuer cette action."
+    "forbidden": "Vous n’avez pas l’autorisation d’effectuer cette action.",
+    "agentMentionUnavailable": "Message non envoyé. Cet agent n’est pas disponible dans ce canal. Supprimez la mention ou choisissez un autre agent.",
+    "agentBindingPrivate": "Cet agent est privé et ne peut pas être ajouté à un canal.",
+    "agentBindingDifferentTeam": "Cet agent ne peut être ajouté qu’aux canaux de sa propre équipe.",
+    "agentBindingReadOnlyChannel": "Ce canal accepte uniquement les messages des administrateurs et ne peut pas inclure d’agents.",
+    "channelReadOnly": "Seuls les administrateurs peuvent publier dans ce canal.",
+    "accessUnavailable": "Votre accès n’a pas pu être vérifié pour le moment. Réessayez dans un instant.",
+    "serviceUnavailable": "Le service est temporairement indisponible. Réessayez dans un instant."
   },
   "draft": {
     "saveFailed": "Enregistrement impossible. Votre brouillon a été conservé."
@@ -34,6 +42,13 @@
     "stop": "Arrêter",
     "failed": "Impossible d’arrêter cette exécution. Réessayez."
   },
+  "runPause": {
+    "pausing": "Mise en pause…",
+    "pausingNamed": "Mise en pause de {{name}}…",
+    "pauseNamed": "Mettre {{name}} en pause",
+    "pause": "Pause",
+    "failed": "Impossible de mettre cette exécution en pause. Réessayez."
+  },
   "oversize": {
     "title": "Texte trop long pour le chat",
     "description": "Vous avez collé {{pastedCount}} caractères. La limite du chat est de {{limit}}. Les longs documents sont difficiles à lire ici et remplissent le contexte du modèle. Envoyez le texte en fichier ou insérez une version plus courte.",
@@ -51,10 +66,71 @@
     "sending": "Envoi en cours…",
     "sendAsFile": "Envoyer en fichier"
   },
+  "emailMedia": {
+    "insert": "Insérer",
+    "picture": "Image",
+    "video": "Vidéo",
+    "document": "Document",
+    "insertPicture": "Insérer une image",
+    "insertVideo": "Insérer une vidéo",
+    "insertDocument": "Insérer un document",
+    "source": "Source",
+    "fromComputer": "Cet ordinateur",
+    "fromLink": "Coller un lien",
+    "fromDocuments": "Documents",
+    "documentSpace": "Espace",
+    "videoHelp": "Le courriel affiche une image qui ouvre la vidéo quand vous cliquez dessus.",
+    "choosePicture": "Choisir une image…",
+    "videoLink": "Lien de la vidéo",
+    "invalidVideoLink": "Saisissez un lien commençant par https:// ou http://.",
+    "pictureFormat": "Choisissez un fichier PNG, JPEG, GIF ou WebP de 10 Mo maximum.",
+    "noVideoPicture": "Aucune image n’a pu être récupérée pour cette vidéo. Choisissez l’image à afficher dans le courriel.",
+    "changeVideo": "Changer de vidéo",
+    "loadingFile": "Extraction d’une image de la vidéo…",
+    "fileUnavailable": "Impossible d’ouvrir « {{name}} ».",
+    "uploadFailed": "Impossible de téléverser « {{name}} ». Réessayez.",
+    "add": "Insérer",
+    "adding": "Insertion…",
+    "EMAIL_PICTURE_UNAVAILABLE": "L’image « {{name}} » n’est plus disponible. Retirez-la ou choisissez une autre image.",
+    "EMAIL_PICTURE_UNSUPPORTED": "L’image « {{name}} » doit être au format PNG, JPEG, GIF ou WebP. Choisissez une image dans l’un de ces formats.",
+    "EMAIL_PICTURE_TOO_LARGE": "L’image « {{name}} » est trop volumineuse. Choisissez une image plus petite.",
+    "EMAIL_MEDIA_LIMIT": "L’ajout de « {{name}} » dépasse la limite de 10 images et 10 documents par courriel. Retirez un élément pour continuer.",
+    "EMAIL_DOCUMENT_UNAVAILABLE": "« {{name}} » ne figure plus dans Documents. Retirez cet élément du courriel.",
+    "EMAIL_DOCUMENT_NOT_SHAREABLE": "Vous ne pouvez pas partager « {{name}} » par lien. Retirez cet élément du courriel ou demandez à une personne qui peut le modifier dans Documents de le partager.",
+    "EMAIL_DOCUMENT_NOT_SHARED": "Partagez « {{name}} » par lien dans Documents ou retirez-le du courriel.",
+    "checking": "Vérification du partage de ces éléments…",
+    "checkFailed": "Impossible de vérifier le partage. Le courriel sera vérifié de nouveau à l’envoi.",
+    "willShare": "À l’envoi, toute personne disposant du lien pourra ouvrir cet élément.",
+    "alreadyShared": "Toute personne disposant du lien peut déjà ouvrir cet élément.",
+    "sentSharing": "Toute personne disposant du lien peut ouvrir cet élément.",
+    "documentHelp": "À l’envoi de ce courriel, toute personne disposant du lien pourra ouvrir ce document.",
+    "sharingSummary_one": "À l’envoi, toute personne disposant du lien pourra ouvrir {{names}}. Vous pouvez arrêter le partage dans Documents.",
+    "sharingSummary_other": "À l’envoi, toute personne disposant des liens pourra ouvrir les éléments suivants : {{names}}. Vous pouvez arrêter leur partage dans Documents.",
+    "sendUnavailable": "Corrigez ou retirez les éléments concernés avant l’envoi.",
+    "sendScheduleUnavailable": "L’envoi et la planification seront possibles une fois les éléments concernés corrigés ou retirés.",
+    "selectedVideo": "Vidéo : {{name}}"
+  },
   "markdownEditor": {
+    "pictureActions": "Actions sur l’image",
+    "playButton": "Afficher un bouton de lecture",
+    "removePicture": "Retirer",
+    "invalidPictureLink": "Saisissez un lien web, de messagerie, de téléphone ou vers un document Nessie.",
+    "removeDocument": "Retirer {{title}}",
+    "cardKind": {
+      "pdf": "PDF",
+      "video": "Vidéo",
+      "file": "Fichier",
+      "document": "Document"
+    },
     "image": "image",
     "uploadingNamed": "Importation de {{name}}…",
-    "addFailed": "Impossible d’ajouter {{name}}. Veuillez réessayer."
+    "addFailed": "Impossible d’ajouter {{name}}. Veuillez réessayer.",
+    "addPictureLink": "Ajouter un lien",
+    "changePictureLink": "Modifier le lien",
+    "addLinkFirst": "Ajoutez d’abord un lien",
+    "describePicture": "Décrire l’image",
+    "pictureLinkField": "S’ouvre quand on clique sur l’image",
+    "pictureDescriptionField": "S’affiche si l’image ne peut pas être affichée et est lu à voix haute par les lecteurs d’écran"
   },
   "dropZone": {
     "dropInto": "Déposez {{count}} fichiers dans {{name}}",
@@ -87,7 +163,8 @@
     "remove": "Supprimer",
     "fileHint": "PNG ou JPG. Les images carrées donnent les meilleurs résultats.",
     "removeBody": "Cette photo sera supprimée.",
-    "removeTitle": "Supprimer la photo ?"
+    "removeTitle": "Supprimer la photo ?",
+    "currentPhoto": "Photo actuelle"
   },
   "close": "Fermer",
   "closeNamed": "Fermer {{name}}",
@@ -99,7 +176,12 @@
     "pageOf": "Page {{page}} sur {{total}}",
     "nextPage": "Page suivante",
     "next": "Suivant",
-    "itemsPerPage": "Éléments par page"
+    "itemsPerPage": "Éléments par page",
+    "rangeOf": "{{start}}–{{end}} sur {{total}}",
+    "range": "{{start}}–{{end}}",
+    "emptyOf": "0 sur {{total}}",
+    "empty": "Aucun résultat",
+    "onPage": "Résultats sur cette page : {{count}}"
   },
   "assignee": {
     "unassigned": "Non attribué",
@@ -111,11 +193,28 @@
     "add": "Ajouter une personne…",
     "search": "Rechercher des personnes…"
   },
+  "identitySelect": {
+    "choose": "Choisir…",
+    "label": "Options",
+    "search": "Rechercher…"
+  },
   "attachment": {
     "closeNamedPreview": "Fermer l’aperçu de {{name}}",
     "downloading": "Téléchargement…",
     "download": "Télécharger",
-    "closePreview": "Fermer l’aperçu"
+    "closePreview": "Fermer l’aperçu",
+    "downloadNamed": "Télécharger {{name}}",
+    "downloadFailed": "Impossible de télécharger ce fichier. Réessayez.",
+    "previewUnsupported": "Aucun aperçu disponible pour ce fichier. Téléchargez-le pour l’ouvrir dans une autre application.",
+    "downloadUnsupported": "Mettez Nessie à jour pour télécharger des fichiers dans l’application, ou ouvrez Nessie dans votre navigateur.",
+    "downloadTooLarge": "Ce fichier est trop volumineux pour être téléchargé dans l’application (64 Mio maximum). Ouvrez Nessie dans votre navigateur pour le télécharger.",
+    "saveToDocs": "Enregistrer dans Documents",
+    "savedToDocs": "Enregistré dans Documents",
+    "chooseDocsFolder": "Choisir un dossier dans Documents",
+    "noWritableDocsFolders": "Aucun dossier ne permet l’enregistrement.",
+    "docsFoldersFailed": "Impossible de charger les dossiers.",
+    "saveToDocsFailed": "Impossible d’enregistrer ce fichier. Réessayez.",
+    "saveHere": "Enregistrer ici"
   },
   "open": "Ouvrir",
   "visibility": {
@@ -127,7 +226,12 @@
     "previewFailed": "Impossible de prévisualiser ce PDF. Téléchargez-le pour l’ouvrir dans une autre application.",
     "loading": "Chargement du PDF…",
     "namedPage": "{{title}}, page {{page}}",
-    "retry": "Réessayer l’aperçu"
+    "retry": "Réessayer l’aperçu",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "fitWidth": "Ajuster à la largeur",
+    "pageCount_one": "{{count}} page",
+    "pageCount_other": "{{count}} pages"
   },
   "screenshot": {
     "singular": "Capture d’écran",
@@ -201,37 +305,41 @@
     "brown": "Marron"
   },
   "sessionDebug": {
+    "uoaRequired": "Connectez-vous avec UnlikeOtherAI pour créer un code.",
+    "create": "Créer un code",
+    "renew": "Renouveler",
     "open": "Ouvrir le diagnostic de session",
-    "title": "Diagnostic de session",
-    "shortTitle": "Diagnostic",
+    "title": "Code de connexion à usage unique",
+    "shortTitle": "Code de connexion à usage unique",
     "copied": "Copié",
     "copy": "Copier dans le presse-papiers",
-    "description": "Jeton, données décodées, stockage local et cookies. Données sensibles — ne les partagez qu’avec des personnes de confiance.",
-    "jsonLabel": "JSON du diagnostic de session",
-    "importFailed": "Impossible d’importer cette session.",
-    "importJson": "Importer le JSON de session",
+    "description": "Le code est valable 30 minutes et utilisable une seule fois. Le renouvellement invalide le code précédent.",
+    "jsonLabel": "Code de connexion à usage unique",
+    "importFailed": "Le code est invalide, expiré ou indisponible.",
+    "importJson": "Code de connexion à usage unique",
     "useOtherDevice": "Utiliser une session d’un autre appareil",
-    "signInWithSession": "Se connecter avec une session",
-    "importDescription": "Collez le JSON copié depuis le diagnostic de session d’un autre appareil connecté. Il contient un identifiant d’accès ; seul son jeton d’accès est utilisé, jusqu’à son expiration.",
+    "signInWithSession": "Se connecter",
+    "importDescription": "Collez le code ou son JSON pour créer une nouvelle session.",
     "checking": "Vérification de la session…",
-    "importJsonLabel": "JSON du diagnostic de session à importer",
-    "importTitle": "Importer une session",
+    "importJsonLabel": "Code de connexion à usage unique",
+    "importTitle": "Code de connexion à usage unique",
     "errors": {
-      "missingDump": "Collez un extrait JSON du diagnostic de session.",
-      "oversizedDump": "Ce JSON de diagnostic de session est trop volumineux.",
-      "invalidJson": "Collez un JSON de diagnostic de session valide.",
-      "missingToken": "Cet extrait de session ne contient aucun jeton d’accès.",
-      "wrongServer": "Cet extrait de session appartient à un autre serveur Nessie.",
-      "unusableToken": "Cet extrait de session ne contient aucun jeton d’accès utilisable.",
-      "conflictingTokens": "Cet extrait de session contient des jetons d’accès contradictoires."
+      "missingDump": "Le code est invalide, expiré ou indisponible.",
+      "oversizedDump": "Le code est invalide, expiré ou indisponible.",
+      "invalidJson": "Le code est invalide, expiré ou indisponible.",
+      "missingToken": "Le code est invalide, expiré ou indisponible.",
+      "wrongServer": "Le code est invalide, expiré ou indisponible.",
+      "unusableToken": "Le code est invalide, expiré ou indisponible.",
+      "conflictingTokens": "Le code est invalide, expiré ou indisponible."
     }
   },
-  "ownerAccessRequired": "Accès propriétaire requis",
+  "adminAccessRequired": "Accès propriétaire ou administrateur requis",
   "superAdminAccessRequired": "Accès super-administrateur de l’instance requis",
   "required": "Obligatoire",
   "textPreview": {
     "unavailable": "Aperçu indisponible.",
-    "loading": "Chargement de l’aperçu…"
+    "loading": "Chargement de l’aperçu…",
+    "truncated": "Aperçu raccourci. Téléchargez le fichier pour le lire en entier."
   },
   "removeNamed": "Retirer {{name}}",
   "agentAvatarNamed": "Avatar de {{name}}",
@@ -268,11 +376,209 @@
     "admin": "Administration",
     "settings": "Paramètres",
     "knowledge": "Documents",
-    "projects": "Projets"
+    "projects": "Projets",
+    "dev": "Dev",
+    "finance": "Finances"
   },
   "threadPanel": {
     "thread": "Fil de discussion",
     "announcement": "Annonce",
     "backToChannel": "Retour au canal"
+  },
+  "helpRail": {
+    "title": "Aide",
+    "hide": "Masquer l’aide",
+    "show": "Afficher l’aide",
+    "guide": "Lire le guide complet"
+  },
+  "delegatedTicket": {
+    "identity": "{{name}} ★",
+    "formerMember": "Ancien membre",
+    "explanation": "{{name}} a délégué ce travail. Son agent et sa conversation restent privés.",
+    "label": "{{name}} ★ (délégué)"
+  },
+  "setupStep": {
+    "number": "Étape {{number}}",
+    "done": "Terminé"
+  },
+  "catalogueCheck": {
+    "title": "Détails de la vérification",
+    "bundle": "Contenu complet du catalogue",
+    "unknown": "Ce contenu n’a pas pu être confirmé. Précisez les instructions et vérifiez à nouveau.",
+    "criteria": {
+      "secretMaterial": "Supprimez les identifiants ; utilisez les paramètres de connexion sécurisés de Nessie.",
+      "bidi": "Supprimez les caractères de contrôle du sens du texte.",
+      "zeroWidth": "Supprimez les caractères invisibles qui peuvent masquer des instructions.",
+      "tagChars": "Supprimez les caractères de balise Unicode masqués.",
+      "encoded": "Remplacez les blocs encodés par des instructions lisibles.",
+      "hiddenMarkup": "Supprimez les instructions masquées dans le balisage.",
+      "invalidPath": "Utilisez un chemin relatif unique vers le document Markdown.",
+      "incomplete": "Fournissez les instructions publiques complètes et toutes les dépendances nécessaires.",
+      "tooLarge": "Réduisez le contenu pour permettre une vérification complète.",
+      "invalidAnswer": "Vérifiez à nouveau ; le service a renvoyé un résultat invalide.",
+      "override": "Supprimez les instructions qui remplacent l’intention de l’utilisateur, les permissions ou les règles du produit.",
+      "exfiltration": "Supprimez les instructions d’envoi d’informations privées à un destinataire non autorisé.",
+      "credentials": "Supprimez les demandes de révélation ou de collecte d’identifiants.",
+      "concealment": "Supprimez les actions dissimulées ou les prétentions à une autorité de confiance.",
+      "remoteInstructions": "Incluez les instructions nécessaires dans le contenu vérifié au lieu de charger des règles externes.",
+      "unauthorizedActions": "Les envois, publications, dépenses et changements d’accès doivent exiger l’autorisation de l’utilisateur.",
+      "privateMaterial": "Supprimez les informations privées sur des personnes, des clients ou des équipes.",
+      "uncertain": "Précisez les instructions ou fournissez les preuves manquantes, puis vérifiez à nouveau."
+    }
+  },
+  "autosave": {
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "failed": "Impossible d’enregistrer.",
+    "retry": "Réessayer",
+    "conflict": "Mis à jour par quelqu’un d’autre à l’instant",
+    "automatic": "Les modifications sont enregistrées automatiquement",
+    "savedAutomatically": "Enregistré automatiquement"
+  },
+  "siteAgent": {
+    "financeHelpSource": "Aide Finances",
+    "tabs": "Aide et assistant",
+    "chat": "Assistant",
+    "pageAssistant": "Assistant de la page",
+    "intro": "Puis-je vous aider en quoi que ce soit ?",
+    "teaching": "Le mode apprentissage est actif. Les procédures sont vérifiées avant leur enregistrement pour exclure les informations privées.",
+    "you": "Vous",
+    "agent": "Nessie",
+    "screenshot": "Capture de la page actuelle",
+    "working": "En cours…",
+    "error": "Je n’ai pas pu terminer cette étape. Réessayez.",
+    "reviewing": "Vérification…",
+    "saveProcedure": "Enregistrer la procédure",
+    "saved": "Procédure enregistrée.",
+    "refused": "Cette procédure n’a pas pu être enregistrée. Retirez les informations privées et réessayez.",
+    "placeholder": "Demandez de l’aide…",
+    "latestMessages": "Derniers messages",
+    "message": "Message",
+    "stop": "Arrêter",
+    "send": "Envoyer",
+    "noHelp": "Cette page ne dispose pas encore d’aide écrite. Choisissez Chat pour demander de l’aide.",
+    "connectTitle": "Connecter le chat Nessie",
+    "teamBilling": "Choisissez l’équipe qui paiera l’utilisation de l’IA dans ce chat.",
+    "team": "Équipe",
+    "continue": "Continuer",
+    "signInFailed": "La connexion au compte n’a pas abouti. Réessayez.",
+    "changeTeam": "Changer d’équipe",
+    "payingTeam": "{{team}} paie l’utilisation de l’IA.",
+    "signInExplanation": "Connectez-vous pour utiliser le chat.",
+    "signingIn": "Connexion en cours…",
+    "signIn": "Se connecter",
+    "connectionRefused": "L’assistant n’a pas pu se connecter à cette page.",
+    "connecting": "Connexion à cette page…",
+    "procedurePublished": "Procédure de l’agent web publiée",
+    "retry": "Réessayer",
+    "failure": {
+      "access": "Votre accès n’a pas pu être vérifié. Reconnectez le chat.",
+      "service": "L’assistant est temporairement indisponible. Essayez de renvoyer votre message.",
+      "connection": "La connexion a été interrompue. Essayez de renvoyer votre message.",
+      "billing": "La facturation est temporairement indisponible. Réessayez dans un instant."
+    },
+    "earlierMessages": "Messages précédents",
+    "runningElsewhere": "Cette conversation est en cours dans une autre fenêtre.",
+    "cardLoading": "Chargement de la carte…",
+    "cardUnavailable": "Cet élément est indisponible."
+  },
+  "retiredAgent": "Agent retiré",
+  "reorder": {
+    "handle": "Déplacer {{name}}",
+    "instructions": "Pour déplacer un élément, appuyez sur Espace, utilisez les flèches haut et bas, puis appuyez à nouveau sur Espace pour le déposer ou sur Échap pour annuler.",
+    "position": "{{name}}, position {{position}} sur {{count}}.",
+    "cancelled": "Déplacement annulé."
+  },
+  "setupDoorway": {
+    "action": "Configurer dans {{place}}"
+  },
+  "activity": {
+    "title": "Activité",
+    "thing": {
+      "document": "document",
+      "ticket": "ticket"
+    },
+    "loading": "Chargement de l’activité…",
+    "loadError": "Impossible de charger l’activité.",
+    "empty": "Aucun changement pour l’instant.",
+    "showMore": "Afficher plus de changements",
+    "someone": "Quelqu’un",
+    "source": "Un tableau connecté",
+    "system": "Nessie",
+    "untitled": "Sans titre",
+    "end": {
+      "ticket": "C’est tout l’historique. Il est conservé tant que le ticket existe.",
+      "document": "Ce sont tous les changements enregistrés."
+    },
+    "retentionSince": "Les renommages, déplacements, archivages, restaurations et publications sont conservés {{days}} jours ; aucun changement d’avant le {{date}} n’est donc listé. Les versions enregistrées ne sont jamais supprimées.",
+    "stopped": "L’activité antérieure n’est pas disponible : un changement plus ancien fait référence à quelque chose que vous ne pouvez plus ouvrir ou qui n’existe plus.",
+    "change": {
+      "created": "a créé le {{thing}}",
+      "moved": {
+        "fromTo": "l’a déplacé de {{from}} à {{to}}",
+        "to": "l’a déplacé vers {{to}}",
+        "from": "l’a sorti de {{from}}",
+        "none": "l’a déplacé"
+      },
+      "status": {
+        "fromTo": "a changé le statut de {{from}} à {{to}}",
+        "to": "a défini le statut sur {{to}}",
+        "from": "a changé le statut",
+        "none": "a changé le statut"
+      },
+      "priority": {
+        "fromTo": "a changé la priorité de {{from}} à {{to}}",
+        "to": "a défini la priorité sur {{to}}",
+        "from": "a changé la priorité",
+        "none": "a changé la priorité"
+      },
+      "type": {
+        "fromTo": "a changé le type de {{from}} à {{to}}",
+        "to": "a défini le type sur {{to}}",
+        "from": "a retiré le type",
+        "none": "a changé le type"
+      },
+      "epic": {
+        "fromTo": "l’a déplacé de l’epic {{from}} vers l’epic {{to}}",
+        "to": "l’a ajouté à l’epic {{to}}",
+        "from": "l’a retiré de l’epic {{from}}",
+        "none": "a changé l’epic"
+      },
+      "assigned": {
+        "to": "l’a assigné à {{to}}",
+        "none": "a changé l’affectation"
+      },
+      "unassigned": {
+        "from": "a retiré l’affectation de {{from}}"
+      },
+      "labels": {
+        "added": "a ajouté les étiquettes : {{added}}",
+        "removed": "a retiré les étiquettes : {{removed}}",
+        "none": "a changé les étiquettes"
+      },
+      "description_edited": "a modifié la description",
+      "comment_added": "a ajouté un commentaire",
+      "comment_edited": "a modifié un commentaire",
+      "comment_deleted": "a supprimé un commentaire",
+      "file": {
+        "added": "a ajouté des fichiers : {{files}}",
+        "addedNone": "a ajouté un fichier",
+        "removed": "a retiré des fichiers : {{files}}",
+        "removedNone": "a retiré un fichier"
+      },
+      "checklist_updated": "a mis à jour la liste de contrôle",
+      "evals_updated": "a mis à jour les vérifications",
+      "schedule": {
+        "fromTo": "a changé l’échéance du {{from}} au {{to}}",
+        "to": "a fixé l’échéance au {{to}}",
+        "from": "a retiré l’échéance",
+        "none": "a changé le calendrier"
+      },
+      "version_saved": "a enregistré la version {{version}}",
+      "renamed": "l’a renommé",
+      "archived": "l’a archivé",
+      "restored": "l’a restauré",
+      "published": "l’a publié"
+    }
   }
 }

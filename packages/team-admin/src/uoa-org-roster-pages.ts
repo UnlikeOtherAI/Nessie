@@ -11,6 +11,7 @@ import {
   requireSettings,
   rosterRequest,
   teamPath,
+  UoaRosterUnavailableError,
   type UoaRosterDeps,
   type UoaRosterTeam,
 } from './uoa-org-request.js'
@@ -46,15 +47,24 @@ export const listTeamMembers = async (
   team: UoaRosterTeam,
   query: UoaRosterListQuery = {},
   deps: UoaRosterDeps = {},
+  requireCompletePage = false,
 ): Promise<UoaRosterPage<TeamMemberRecord, MemberRosterPermissions>> => {
   const payload = await rosterRequest(
     requireSettings(),
     `${teamPath(team)}/members`,
-    { method: 'GET', query: queryValues(query, ['status', 'limit', 'cursor', 'direction']) },
+    { method: 'GET', query: { ...queryValues(query, ['status', 'limit', 'cursor', 'direction']),
+      ...(query.subjectIds ? { subject_ids: [...new Set(query.subjectIds)].sort().join(',') } : {}) } },
     deps,
   )
+  const items = parseTeamRosterMembers(payload)
+  if (requireCompletePage) {
+    const body = asRecord(payload), meta = asRecord(body?.meta)
+    if (!Array.isArray(body?.data) || body.data.length !== items.length || typeof meta?.hasMore !== 'boolean'
+      || (!meta.hasMore && (meta.nextCursor || body.next_cursor)))
+      throw new UoaRosterUnavailableError('The complete team roster could not be verified')
+  }
   return {
-    items: parseTeamRosterMembers(payload),
+    items,
     meta: parseUoaPaginationMeta(payload),
     permissions: parseUoaRosterPermissions(payload),
   }
@@ -92,7 +102,8 @@ export const findTeamMemberCandidates = async (
         ...(text(row?.avatarImageUrl) ?? text(identity?.avatarImageUrl)
           ? { avatarImageUrl: text(row?.avatarImageUrl) ?? text(identity?.avatarImageUrl) }
           : {}),
-        ...(text(row?.orgRole) ? { orgRole: text(row?.orgRole) } : {}),
+        ...(row?.orgRole === null ? { orgRole: null }
+          : text(row?.orgRole) ? { orgRole: text(row?.orgRole) } : {}),
       }]
     }),
     meta: parseUoaPaginationMeta(payload),
@@ -146,8 +157,8 @@ export const listTeamInvitations = async (
  * `redirectUrl` is added here rather than accepted from the caller: it is not
  * the inviter's choice, it is this deployment's registered login address, and a
  * client-supplied value would be an open-redirect surface. Every scope — team
- * (`POST /api/team/invitations`) and organisation
- * (`POST /api/organization/member-invitations`) — reaches UOA through this one
+ * (`POST /api/v1/identity/team/invitations`) and organisation
+ * (`POST /api/v1/identity/organization/member-invitations`) — reaches UOA through this one
  * function, so the invitee's way back cannot be present at one scope and
  * missing at the other.
  */

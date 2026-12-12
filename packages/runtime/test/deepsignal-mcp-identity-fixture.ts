@@ -78,6 +78,7 @@ export const delegationToken = (tokenVersion: number | undefined = 7): string =>
 export const linkedPrisma = (
   onLookup?: (productSlug: string) => void,
 ) => ({
+  $queryRaw: async () => [],
   channel: {
     findFirst: async () => ({
       dmKey:

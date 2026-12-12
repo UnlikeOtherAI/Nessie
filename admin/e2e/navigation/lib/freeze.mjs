@@ -175,3 +175,44 @@ export const watchForMotion = (page, { selectors, windowMs }) => page.evaluate(
 export const hasPhoneViewport = (page) => page.evaluate(
   () => Boolean(document.querySelector('[data-phone-navigation-viewport]')),
 )
+
+// A frame-by-frame log of the navigation layers, for a click whose motion (or
+// stillness) is the thing under test. `startLayerFrames` arms an rAF sampler
+// before the interaction, so the first frame the click produces is recorded;
+// `stopLayerFrames` ends it and returns every frame: the visible layers, their
+// horizontal offset as a fraction of the viewport, and whether a navigation
+// animation was running on them in that frame.
+export const startLayerFrames = (page) => page.evaluate(() => {
+  const state = { frames: [], start: performance.now(), stopped: false }
+  window.__layerFrames = state
+  const tick = (now) => {
+    if (state.stopped) return
+    const viewport = document.querySelector('[data-phone-navigation-viewport]')
+    const box = viewport?.getBoundingClientRect()
+    const animated = new Set(document.getAnimations()
+      .filter((animation) => animation.playState === 'running')
+      .map((animation) => animation.effect && animation.effect.target)
+      .filter((target) => target instanceof Element && target.matches('[data-phone-navigation-layer]')))
+    const layers = [...document.querySelectorAll('[data-phone-navigation-layer]')]
+      .filter((element) => !element.hasAttribute('hidden'))
+      .map((element) => {
+        const rect = element.getBoundingClientRect()
+        return {
+          animated: animated.has(element),
+          name: element.getAttribute('data-phone-navigation-layer'),
+          offset: box && box.width ? Math.round(((rect.left - box.left) / box.width) * 1000) / 1000 : 0,
+          pathname: element.getAttribute('data-phone-navigation-pathname'),
+        }
+      })
+    state.frames.push({ at: Math.round(now - state.start), layers, pathname: window.location.pathname })
+    requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+})
+
+export const stopLayerFrames = (page) => page.evaluate(() => {
+  const state = window.__layerFrames
+  if (!state) return []
+  state.stopped = true
+  return state.frames
+})

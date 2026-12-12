@@ -1,14 +1,20 @@
+import { useContextAction } from '../../components/overlays/useContextAction'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import { Popover } from '../../components/overlays/Popover'
+import { BillingAccessAlert } from '../../components/shared/BillingAccessNotice'
 import { AlertRow } from '../../components/shared/AlertRow'
+import { QueryState } from '../../components/shared/QueryState'
 import { SectionLabel } from '../../components/primitives/SectionLabel'
 import { UnreadBadge } from '../../components/primitives/UnreadBadge'
 import { useFocusMode } from '../../providers/FocusModeProvider'
 import { notifyMutationError } from '../../providers/ToastProvider'
+import { useShellState } from '../../providers/ShellStateContext'
+import { alertsBadgeCount, billingReminderCovers } from '../../facades/billing/access-view'
 import {
-  getAlertLink,
+  navigateToAlert,
   useAlertEvents,
   useAlerts,
   useAttentionSummary,
@@ -45,19 +51,32 @@ type AlertsBellProps = {
 export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellProps) => {
   const { t } = useTranslation('inbox')
   const { focusModeEnabled } = useFocusMode()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const { data } = useAlerts({ limit: DROPDOWN_ALERT_COUNT })
+  const rows = useAlerts({ limit: DROPDOWN_ALERT_COUNT })
   const summary = useAttentionSummary()
   const markRead = useMarkAlertsRead()
   const acceptInvitation = useAcceptTeamInvitation()
+  const billingReminder = useShellState()?.billingReminder
   useAlertEvents()
 
-  const alerts = data ?? []
+  const alerts = (rows.data ?? []).filter((alert) => !billingReminderCovers(billingReminder, alert))
   // The badge counts unread alerts, which is the attention summary's fact —
   // the list route answers the paged-list contract and carries only its page.
   const unreadCount = summary.data?.unreadCount ?? 0
+  const badgeCount = alertsBadgeCount(unreadCount, billingReminder)
+
+  const markAllRead = () => markRead.mutate({ all: true }, {
+    onError: () => notifyMutationError(t('alerts.markReadFailed')),
+  })
+  const context = useContextAction(t('alerts.title'), {
+    disabled: unreadCount === 0 || markRead.isPending,
+    icon: 'check',
+    id: 'mark-all-read',
+    label: t('markAllRead'),
+    onPress: markAllRead,
+  })
 
   const openAlert = (alert: UserAlertRecord) => {
     setOpen(false)
@@ -66,15 +85,13 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
         onError: () => notifyMutationError(t('alerts.markReadFailed')),
       })
     }
-    const link = getAlertLink(alert)
-    if (link) {
-      navigate(link.to, { state: link.state })
-    }
+    navigateToAlert(navigate, alert)
   }
 
   return (
     <div className="relative">
       <button
+        {...context.gestures}
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={unreadCount > 0 ? t('alerts.unreadCount', { count: unreadCount }) : t('alerts.title')}
@@ -88,12 +105,13 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
         type="button"
       >
         <Bell />
-        {unreadCount > 0 ? (
+        {badgeCount > 0 ? (
           <span className="absolute -right-1 -top-1">
-            <UnreadBadge muted={focusModeEnabled} value={unreadCount} />
+            <UnreadBadge muted={focusModeEnabled} value={badgeCount} />
           </span>
         ) : null}
       </button>
+      {context.menu}
       <Popover
         anchorRef={triggerRef}
         className="admin-topbar-menu max-h-96 overflow-y-auto"
@@ -109,17 +127,23 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
           <button
             className="text-xs text-[color:var(--accent)] disabled:cursor-default disabled:text-[color:var(--tx3)]"
             disabled={unreadCount === 0 || markRead.isPending}
-            onClick={() => markRead.mutate({ all: true }, {
-              onError: () => notifyMutationError(t('alerts.markReadFailed')),
-            })}
+            onClick={markAllRead}
             type="button"
           >
             {t('alerts.markAllRead')}
           </button>
         </div>
-        {alerts.length === 0 ? (
-          <p className="px-3 py-2 text-xs text-[color:var(--tx3)]">{t('alerts.empty')}</p>
-        ) : (
+        {billingReminder ? (
+          <div className="border-b border-[color:var(--sep)] px-2 py-3">
+            <BillingAccessAlert view={billingReminder.view} deadline={billingReminder.deadline}
+              onDismiss={billingReminder.view.dismissible ? billingReminder.dismiss : undefined}
+              onOpenBilling={() => setOpen(false)} />
+          </div>
+        ) : null}
+        <QueryState className="px-3 py-2" emptyLabel={billingReminder ? undefined : t('alerts.empty')}
+          errorLabel={t('alerts.loadError')} isEmpty={alerts.length === 0}
+          loadingLabel={t('alerts.loading')} query={rows}>
+          {() => (
           alerts.map((alert) => {
             const invite = alert.metadata
             const accepting = acceptInvitation.isPending
@@ -142,7 +166,8 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
               />
             )
           })
-        )}
+          )}
+        </QueryState>
         <button
           className="admin-topbar-menu-item justify-center text-[color:var(--accent)]"
           onClick={() => {

@@ -109,7 +109,7 @@ export const TeamAddressField = ({
   })()
 
   return (
-    <FormField label={t('teamAddress.label')}>
+    <FormField error={status?.bad ? status.text : undefined} label={t('teamAddress.label')}>
       <Input
         autoComplete="off"
         disabled={disabled}
@@ -123,14 +123,11 @@ export const TeamAddressField = ({
         spellCheck={false}
         value={effective}
       />
-      <p
-        aria-live="polite"
-        className={`mt-1 text-xs ${status?.bad ? 'text-[color:var(--danger)]' : 'text-[color:var(--tx3)]'}`}
-      >
-        {status
-          ? status.text
-          : t('teamAddress.explanation')}
-      </p>
+      {!status?.bad ? (
+        <p aria-live="polite" className="mt-1 text-xs text-[color:var(--tx3)]">
+          {status?.text ?? t('teamAddress.explanation')}
+        </p>
+      ) : null}
     </FormField>
   )
 }

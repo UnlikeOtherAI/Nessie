@@ -1,7 +1,9 @@
+import { agentTodoScopeWhere, type AgentTodoScope } from './agent-todo-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   type AgentTodoActorType,
   type AgentTodoRecord,
+  type AgentTodoStepProgress,
   type AgentTodoStepStatus,
 } from '@nessie/schemas'
 
@@ -36,16 +38,18 @@ const withTransaction = async <T>(
 
 export const updateAgentTodoStep = async (
   prisma: PrismaLike,
-  input: StepAddress & {
+  input: StepAddress & AgentTodoScope & {
     actor: { id: string; type: AgentTodoActorType }
     agentId: string
     note?: string | null
+    /** Omission preserves counts; null clears them. Validated by the caller's schema. */
+    progress?: AgentTodoStepProgress | null
     organizationId: string
     /** Required for worker writes, so ownership is checked under the step lock. */
     requiredLiveRunId?: string
     status: AgentTodoStepStatus
     todoId: string
-    visibility?: AgentVisibilityScope
+    visibility?: AgentVisibilityScope & { teamId: string }
   },
 ): Promise<AgentTodoRecord> =>
   withTransaction(prisma, async (tx) => {
@@ -63,6 +67,7 @@ export const updateAgentTodoStep = async (
         agentId: input.agentId,
         id: input.todoId,
         organizationId: input.organizationId,
+        ...agentTodoScopeWhere(input),
       },
     })
     if (!todo) {
@@ -104,6 +109,9 @@ export const updateAgentTodoStep = async (
     const data = {
       completedAt,
       ...(input.note !== undefined ? { note: input.note } : {}),
+      ...(input.progress !== undefined ? {
+        progress: input.progress === null ? Prisma.DbNull : input.progress as Prisma.InputJsonValue,
+      } : {}),
       status: input.status,
       updatedByActorId: input.actor.id,
       updatedByActorType: input.actor.type,

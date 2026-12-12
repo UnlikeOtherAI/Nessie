@@ -4,7 +4,7 @@ import type { AppConnectScope } from '../../../facades/apps/connect-hooks'
 import { appText } from '../../../i18n/apps'
 
 /** The deliberate audiences the Apps connect dialog offers. */
-export type AppConnectScopeChoice = 'user' | 'channel' | 'project'
+export type AppConnectScopeChoice = 'user' | 'channel' | 'project' | 'team' | 'custom'
 
 /** A shared default is a deliberate API-key choice on a shared connection. */
 export const canShareAppConnectionKey = (
@@ -21,7 +21,7 @@ export const buildAppConnectScope = (
   choice: AppConnectScopeChoice,
   scopeId: string,
 ): AppConnectScope | null => {
-  if (choice === 'user') return { scopeType: 'user' }
+  if (choice === 'user' || choice === 'team') return { scopeType: choice }
   return scopeId ? { scopeId, scopeType: choice } : null
 }
 
@@ -34,6 +34,8 @@ export const appConnectScopeCopy = (
     return appText('connect.userScope')
   }
 
+  if (choice === 'custom') return appText('audience.help')
+  if (choice === 'team') return appText('connect.teamScope')
   if (choice === 'project') {
     if (scopeLabel) {
       return appText('connect.scopeNamedProject', { scope: scopeLabel })

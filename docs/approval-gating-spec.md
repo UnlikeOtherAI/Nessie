@@ -23,16 +23,24 @@ Cross-links:
 ## 2) Core rules
 
 - **an approval is answered on a card in a conversation, and there is no list of
-  them.** `GET /api/v1/workflows/approvals` still exists for agents and scripts; no screen
+  them.** `GET /api/approvals` still exists for agents and scripts; no screen
   reads it. Every creator writes an `approvalGate` message
   (`ApprovalGateMetadataSchema`), placed by
   `packages/team-admin/src/approval-card.ts`: the originating thread, plus the
   Personal Assistant conversation of any required approver who cannot see it.
+  That copy goes only to an approver who is a member of the approval's team, in
+  their assistant conversation in that team — opened for them if they never
+  have — and to nobody outside the team; the originating room still holds the
+  card (docs/standards/team-model.md → "The team is the data boundary").
   Resolution stamps every copy, because the same approval can be waiting in a
   room and in two owners' assistant conversations at once.
   A durable specialist or temporary assignment has an isolated execution
   thread. Its card uses that thread and the same Personal Assistant routing;
   delegation never lends the coordinator's approval proof to a child.
+  The card is the question, answered once on it (`ApprovalGate`): one primary
+  button named for the action — **Send** for an email, **Approve** otherwise
+  — and one secondary **Cancel**, which rejects. There is no Approve | Reject
+  choice and no second confirmation dialog.
 
 - every approval request is scoped to one task or run,
 - approval requests carry the action description, requesting agent, and reason,
@@ -40,7 +48,12 @@ Cross-links:
 - approvals have a configurable TTL (default: 1 hour),
 - expired approvals auto-reject with reason `APPROVAL_EXPIRED`,
 - one approval request may be resolved exactly once (approve or reject),
+- resolution stores the resolver's server-captured actor context and effect intent in the same conditional write; inline effect delivery keeps normal response behavior, and the maintenance sweep retries unfinished delivery after failure or an expired lease,
+- tool continuation consumes its durable checkpoint once; DeepCRM keeps the actual presser's UOA identity reference, never the run starter's or a maintenance service's identity,
+- approved document publication requires the exact approved version under the same page row lock used by draft writers; an intervening edit requires a fresh approval,
+- graceful API shutdown stops maintenance timers and awaits their active bodies before closing the database pool,
 - resumption after approval must not duplicate side effects (idempotency via continuation token),
+- a resumed call carrying a verified approval for its exact tool and arguments is not sent to automated review again, whatever the agent's `reviewMode`: the person's answer is the decision (`worker/src/run/execute/tool-authorization.ts`); a proof for other arguments verifies nothing and leaves the call to its ordinary gates,
 - rejection terminates the gated action and transitions the task/run to failed with reason,
 - the `waiting_approval` agent status from Phase 1 is now wired to real approval requests.
 
@@ -144,7 +157,7 @@ Additional gated categories will be added in Phase 3+ as the tool and policy sys
 
 All endpoints require authentication. All paths are under `/api/`.
 
-### `POST /api/v1/workflows/approvals`
+### `POST /api/approvals`
 
 Create an approval request. Called internally by the worker when a gated action is detected.
 
@@ -163,7 +176,7 @@ Create an approval request. Called internally by the worker when a gated action 
 // Response -- ApiResponse<ApprovalRequestRecord>
 ```
 
-### `GET /api/v1/workflows/approvals`
+### `GET /api/approvals`
 
 List approval requests. Filtered by scope from actor context.
 
@@ -180,7 +193,7 @@ List approval requests. Filtered by scope from actor context.
 // Response -- ApiResponse<ApprovalRequestRecord[]> with PaginationMeta
 ```
 
-### `GET /api/v1/workflows/approvals/:approvalId`
+### `GET /api/approvals/:approvalId`
 
 Get a single approval request.
 
@@ -188,7 +201,7 @@ Get a single approval request.
 // Response -- ApiResponse<ApprovalRequestRecord>
 ```
 
-### `POST /api/v1/workflows/approvals/:approvalId/resolve`
+### `POST /api/approvals/:approvalId/resolve`
 
 Approve or reject a pending request. Only authorized approvers may call this.
 
@@ -212,7 +225,7 @@ Error cases:
   `DEEPCRM_APPROVER_ROLE_REQUIRED` (403) -- a `deepcrm.tool.continue` request
   the caller may not answer (section 9)
 
-### `GET /api/v1/workflows/approvals/pending/count`
+### `GET /api/approvals/pending/count`
 
 Return count of pending approvals for the current user's scope. Used by the admin UI for badge counts.
 
@@ -227,14 +240,14 @@ Return count of pending approvals for the current user's scope. Used by the admi
 1. Worker detects a gated action (tool execution, spawn, etc.).
 2. Worker transitions the run to `waiting_approval` status.
 3. Worker transitions the agent to `waiting_approval` status.
-4. Worker calls `POST /api/v1/workflows/approvals` internally (or directly inserts via shared service).
+4. Worker calls `POST /api/approvals` internally (or directly inserts via shared service).
 5. Worker generates a `continuationToken` and stores it on the approval request.
 6. Worker emits `approval.needed` WebSocket event.
 7. Worker returns from the current job handler -- the job is considered complete (not failed).
 
 ### Resume flow
 
-1. User resolves the approval via `POST /api/v1/workflows/approvals/:id/resolve`.
+1. User resolves the approval via `POST /api/approvals/:id/resolve`.
 2. API updates the approval record.
 3. If approved:
    a. API enqueues a `run.resume` job with the `continuationToken`.

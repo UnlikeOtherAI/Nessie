@@ -10,6 +10,6 @@ export const webSearchKeys = {
    * instant and costs nothing — a second Ledger-metered search for a page the
    * reader has already seen would be spending money to redraw a screen.
    */
-  page: (query: string, page: number, count: number) =>
-    [...webSearchKeys.all, query, page, count] as const,
+  page: (query: string, page: number, count: number, source?: { threadId: string; messageId: string }) =>
+    [...webSearchKeys.all, query, page, count, source?.threadId, source?.messageId] as const,
 }

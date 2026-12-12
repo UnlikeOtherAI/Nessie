@@ -1,0 +1,130 @@
+{
+  "codingLaunch": "Pour démarrer des sessions de programmation depuis une application connectée, ouvrez Vos paramètres → Sécurité → Nessie MCP. Sélectionnez l’application, un environnement T3 et un agent Nessie, puis confirmez l’autorisation. Vous pouvez la révoquer sur la même page.",
+  "address": {
+    "heading": "L’adresse",
+    "intro": "Pour Claude et les autres clients personnalisés, utilisez l’adresse MCP générale.",
+    "summary": "Pour une application IA qui prend en charge le MCP distant avec OAuth, copiez cette adresse. Nessie ouvre une page de connexion et d’approbation qui montre l’application et l’endroit où vous reviendrez.",
+    "apiAddress": "Vous pouvez aussi utiliser <code>{{apiEndpoint}}</code>. Pour un déploiement d’entreprise, copiez l’adresse du serveur dans <strong>Votre paramètres › Sécurité › Nessie MCP</strong>."
+  },
+  "chatgpt": {
+    "scope": "Connectez-vous avec votre compte Nessie habituel, choisissez une équipe et vérifiez les autorisations que vous accordez à ChatGPT. Dans cette équipe, demandez-lui de trouver un projet, de mettre à jour un ticket, de lister et de lire les documents, de créer ou de modifier un brouillon de document, de modifier une feuille de calcul, de consulter une fiche client, de lire les messages entrants des clients ou de préparer un brouillon de newsletter. Vous pouvez aussi préparer une relance dans la boîte d’envoi ou rechercher un canal ou un numéro de téléphone que l’équipe utilise déjà.",
+    "dev": "Si vous accordez à ChatGPT un accès en lecture à Dev, vous pouvez consulter l’état d’une session de programmation ou demander « Quelle machine travaille sur quel ticket ? » Pour démarrer ou modifier une session, ouvrez Nessie.",
+    "limits": "L’application pour ChatGPT ne peut pas envoyer de messages de prospection, acheter de numéros de téléphone, effectuer de paiements ni lancer de sessions de programmation ou d’agents. Pour la connecter vous-même, ajoutez un nouveau serveur personnalisé dans ChatGPT.",
+    "steps": [
+      "Ouvrez <plugins>Plugins ChatGPT</plugins>, sélectionnez le bouton plus, puis <strong>Ajouter un serveur MCP personnalisé</strong>.",
+      "Nommez-le <strong>Nessie</strong>, et sous <strong>Connexion</strong>, saisissez <code>{{endpoint}}</code>.",
+      "Choisissez OAuth pour l’authentification. ChatGPT s’enregistre lui-même auprès de Nessie ; il n’y a rien d’autre à remplir.",
+      "Confirmez l’avertissement sur les serveurs personnalisés, puis choisissez <strong>Créer comme plugin</strong>.",
+      "Installez Nessie depuis vos plugins et sélectionnez-le dans une conversation en tapant <code>@</code>. Lorsque ChatGPT ouvre Nessie, connectez-vous si demandé, examinez ce qu’il peut faire et sélectionnez <strong>Autoriser</strong>."
+    ],
+    "plans": "La possibilité d’ajouter un serveur personnalisé dépend de votre offre ChatGPT et, dans un espace de travail d’entreprise, de ce que ses administrateurs autorisent. OpenAI modifie ces commandes de temps à autre ; si les vôtres diffèrent, suivez <openai>les étapes actuelles d’OpenAI</openai> avec l’adresse ci-dessus."
+  },
+  "claude": {
+    "intro": "Dans Claude sur le web ou dans Claude Desktop :",
+    "steps": [
+      "Sous <strong>Personnaliser › Connecteurs</strong>, sélectionnez <strong>Ajouter</strong> et choisissez l’option de connecteur web personnalisé.",
+      "Nommez le connecteur <strong>Nessie</strong>, entrez <code>{{endpoint}}</code> comme URL et sélectionnez <strong>Continuer</strong>.",
+      "Examinez les paramètres détectés. Choisissez <strong>Se connecter maintenant</strong> et <strong>S’enregistrer automatiquement</strong> pour le client OAuth.",
+      "Terminez l’ajout du connecteur. Lorsque Claude ouvre Nessie, examinez l’accès et sélectionnez <strong>Autoriser</strong>."
+    ],
+    "teamPlans": "Avec une offre Team ou Enterprise, un propriétaire ajoute le connecteur une seule fois, sous <strong>Réglages de l’organisation › Connecteurs</strong>, puis chaque personne le connecte avec son propre compte Nessie. Guide d’Anthropic : <anthropic>Ajouter un connecteur absent du répertoire</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Exécutez ensuite <code>/mcp</code> dans une session et choisissez de vous authentifier ; Claude Code ouvre votre navigateur. N’ajoutez pas vous-même d’en-tête <code>Authorization</code>."
+  },
+  "other": {
+    "heading": "Tout autre client MCP",
+    "body": "Nessie parle HTTP en flux continu et le profil d’autorisation MCP : OAuth 2.1 avec PKCE (S256), enregistrement dynamique du client, jetons de renouvellement et indicateurs de ressource. Un client qui prend en charge les serveurs distants avec OAuth n’a besoin que de l’adresse. Un agent en ligne de commande qui ne peut pas ouvrir de navigateur s’associe à la place avec un code court ; voir <mcp>MCP et outils connectés</mcp>."
+  },
+  "decide": {
+    "heading": "Ce que vous décidez lors de la connexion",
+    "intro": "Dans le navigateur, choisissez votre équipe en vous aidant du nom de l’organisation et de l’image ou des initiales de l’équipe. Sur <strong>Connecter un programme</strong>, vérifiez le compte, l’équipe et l’adresse de retour. Continuez uniquement si vous avez juste commencé la connexion dans cette application.",
+    "items": [
+      "<strong>Ce qu’elle peut faire.</strong> Toutes les autorisations demandées sont sélectionnées. Décochez cette option pour les choisir une par une, ou cochez tout puis retirez celles que vous ne souhaitez pas accorder. Publier un document n’est jamais une autorisation : l’application peut seulement le demander, et vous approuvez chaque publication.",
+      "<strong>Quelles équipes.</strong> Pour les connexions qui offrent un choix, commencez avec votre équipe actuelle ou sélectionnez <strong>Toutes mes équipes</strong>. Cela inclut les équipes auxquelles vous rejoignez plus tard. L’application fonctionne dans une équipe à la fois et les règles de chaque équipe s’appliquent."
+    ],
+    "lifetime": "Une connexion reste valable jusqu’à ce que vous la révoquiez, ou jusqu’à ce que l’application ne l’utilise pas pendant 90 jours. Chaque utilisation par l’application relance le décompte de 90 jours."
+  },
+  "can": {
+    "heading": "Ce qu’elle peut faire",
+    "items": [
+      "<strong>Tickets :</strong> trouver des projets et des tableaux, créer, modifier et déplacer des tickets, commenter, joindre des fichiers, lier des documents que vous pouvez lire, et gérer les libellés, les types de tickets et les listes de contrôle.",
+      "<strong>Documents :</strong> lire vos espaces de connaissances, rédiger et modifier des documents et des spreadsheets, et vous demander d’en publier un.",
+      "<strong>Clients :</strong> lire les conversations et contacts clients autorisés, gérer les conversations et les listes, et préparer des newsletters ou des sollicitations. Les réponses clients et les sollicitations envoyées exigent <strong>Message customers</strong>. L’envoi de newsletters reste humain.",
+      "<strong>Agents :</strong> consultez les agents que vous voyez et la façon dont chacun est configuré. Avec <strong>Créer et modifier des agents</strong>, vous pouvez aussi créer des agents et modifier ceux que vous êtes autorisé à éditer."
+    ],
+    "phoneVerification": "Pour vérifier votre numéro de téléphone, ouvrez le lien fourni par l’application et saisissez le code reçu par SMS dans Nessie.",
+    "start": "Commencez une conversation par quelque chose comme « liste mes projets Nessie »."
+  },
+  "tools": {
+    "heading": "Comment une application trouve les outils",
+    "body": "Nessie regroupe ses outils en sections, comme Projets et tickets, Documents, Messagerie et Finances. Quand une application se connecte, elle reçoit une ligne pour chaque section. Elle ouvre une section pour voir le nom de ses outils, puis ne lit que les paramètres des outils dont elle a besoin. Chaque réponse reste courte, ce qui laisse à l’application de la place pour votre travail.",
+    "skills": "Chaque section est accompagnée d’un court guide que l’application lit d’abord : à quoi sert la section, d’où vient chaque identifiant dont elle a besoin et quelles étapes vous reviennent, comme les approbations, les mots de passe et les paiements. Un guide n’accorde rien : chaque outil fonctionne toujours avec votre accès et les autorisations que vous avez cochées."
+  },
+  "agents": {
+    "title": "Modifier un agent depuis une application connectée",
+    "text": [
+      "Cochez <strong>Créer et modifier des agents</strong> lors de la connexion, et l’application peut modifier tout agent que vous êtes autorisé à éditer, comme le fait la page de l’agent dans Nessie. Demandez-le en termes simples, par exemple « donne au Copywriter notre compétence de vente et réveille-le chaque jour ouvré à 9 h »."
+    ],
+    "items": [
+      "<strong>Paramètres :</strong> nom, poste, instructions, personnalité, niveau de modèle et de réflexion, effort, contexte de travail, la voix qu’il utilise lors d’un appel, les tâches à faire et l’objectif de crédits par défaut pour chaque exécution (indicatif, n’arrête jamais le travail).",
+      "<strong>AGENTS.md et personality.md :</strong> l’application lit et enregistre ces fichiers avec ses outils de documents. Ils gardent leur nom, et seule une personne autorisée à modifier l’agent peut les enregistrer.",
+      "<strong>Compétences, sous-agents, souvenirs, salons d’équipe et déclencheurs :</strong> les compétences utilisées, les personnes à qui il confie du travail, s’il conserve des souvenirs, les salons d’équipe dont il fait partie et ce qui le réveille.",
+      "<strong>Outils, navigateur cloud et ordinateurs :</strong> ce que l’agent peut utiliser, tel que l’indique son <strong>Accès</strong>, et les ordinateurs sur lesquels il peut travailler."
+    ],
+    "after": [
+      "Chaque modification exige le même niveau de droits que sur la page de l’agent. Les outils protégés, le navigateur cloud, les salons d’équipe et l’interrupteur des tâches à faire nécessitent un propriétaire ou un administrateur de l’organisation. Autoriser un agent à utiliser un ordinateur nécessite une personne qui gère cet ordinateur.",
+      "Le portrait d’un agent, la clé secrète de signature d’un webhook, le transfert d’un agent et sa suppression restent dans Nessie."
+    ]
+  },
+  "mail": {
+    "heading": "Interroger votre messagerie",
+    "intro": "Une application peut travailler avec les boîtes que vous avez connectées à Nessie, pour répondre à des questions comme « Dans quelle boîte est arrivé le devis révisé ? ». Réglez cela dans <strong>Vos réglages › Sécurité › Nessie MCP</strong>. L’application ne lit aucun courrier sans votre accord :",
+    "items": [
+      "<strong>Vous cochez chaque boîte mail.</strong> Sur l’écran d’approbation, cochez <strong>Lire les boîtes mail choisies</strong>, puis chaque boîte que l’application peut lire. Vous voyez l’adresse de chacune et si elle est à vous ou partagée avec l’équipe. Rien n’est coché au départ, et chaque équipe supplémentaire a son propre choix.",
+      "<strong>Modifier la liste des boîtes aux lettres.</strong> Ouvrez <strong>Votre paramètres › Sécurité › Nessie MCP</strong>, révoquez le programme et reconnectez-le avec la nouvelle sélection. Les boîtes aux lettres nouvellement connectées restent désélectionnées.",
+      "<strong>Modifier et envoyer sont des autorisations à part.</strong> La lecture permet à l’application de chercher dans les boîtes choisies sans vous demander à chaque fois. Elle ne peut organiser, préparer des brouillons ou envoyer que si vous l’autorisez aussi. Un envoi peut être annulé pendant 15 secondes.",
+      "<strong>Les canaux e-mail de Clients sont à part.</strong> L’application lit les conversations d’un canal avec l’autorisation <strong>Lire Clients</strong>, et seulement ce que Clients a reçu."
+    ],
+    "retention": "Les e-mails déjà lus restent chez cette application, selon ses propres règles de confidentialité et de conservation. Révoquer l’accès arrête les lectures suivantes, mais ne supprime pas ce qu’elle a conservé."
+  },
+  "manage": {
+    "heading": "Voir et déconnecter ce que vous avez connecté",
+    "body": "Ouvrez <strong>Votre paramètres › Sécurité › Nessie MCP</strong> et sélectionnez le programme pour examiner ses permissions et équipes. Sélectionnez <strong>Révoquer</strong> pour mettre fin à son accès. Les propriétaires et administrateurs d’organisation peuvent gérer les connexions d’organisation dans <strong>Admin › Sécurité › Nessie MCP</strong>."
+  },
+  "trouble": {
+    "heading": "En cas de problème",
+    "items": [
+      "<strong>« Reconnectez Nessie. »</strong> L’application n’a pas utilisé la connexion pendant 90 jours, la connexion a été révoquée, ou vous vous êtes déconnecté partout. Retirez Nessie de l’application, puis ajoutez-le de nouveau.",
+      "<strong>« Cette demande de connexion a expiré ou a déjà reçu une réponse. »</strong> L’écran d’autorisation attend dix minutes. Recommencez la connexion depuis l’application. Fermez le message pour revenir aux paramètres de sécurité dans Nessie.",
+      "<strong>Un outil indique qu’une autorisation manque.</strong> Vous ne l’avez pas cochée lorsque vous avez autorisé l’application. Révoquez la connexion, puis reconnectez-vous en la cochant.",
+      "<strong>« Cette connexion ne peut plus atteindre l’équipe… »</strong> Vous avez quitté cette équipe. Les autres équipes de la connexion continuent de fonctionner ; reconnectez-vous pour la rajouter.",
+      "Si la connexion échoue après votre autorisation, recommencez depuis la même application. Pour Claude Code, terminez la connexion sur l’ordinateur où Claude Code est exécuté."
+    ]
+  },
+  "externalServices": {
+    "title": "Connecter un service pour les agents dans Nessie",
+    "text": [
+      "Pour permettre aux agents dans Nessie d’utiliser un service externe, ouvrez <strong>Apps</strong>. Suivez les <mcp>étapes de connexion de service</mcp> pour connecter un compte ou ajouter un serveur MCP distant."
+    ]
+  },
+  "discover": {
+    "heading": "Pour les agents et outils qui découvrent des serveurs",
+    "intro": "Nessie publie les documents standard que recherche un agent :",
+    "catalogs": "<code>{{catalog}}</code> et <code>{{apiCatalog}}</code> — le catalogue IA, qui désigne la carte du serveur à <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> et <code>{{authorizationServer}}</code> — la manière de se connecter (RFC 9728 et RFC 8414). Un appel non authentifié au point d’entrée MCP renvoie vers le premier.",
+    "registry": "<code>{{registryName}}</code> dans le registre officiel MCP.",
+    "llms": "<code>{{llms}}</code> — cette page et le reste de la documentation, à lire par un modèle de langage."
+  },
+  "teamAccess": {
+    "title": "Ajouter une équipe à un programme connecté",
+    "steps": [
+      "Basculez vers l'équipe que vous souhaitez ajouter.",
+      "Ouvrez <strong>Vos paramètres › Sécurité › Nessie MCP</strong>, ouvrez le programme et sélectionnez le bouton <strong>Ajouter</strong> pour cette équipe.",
+      "Vous autorisez l’accès une seule fois pour toutes vos équipes. Pour partager des boîtes mail dans une autre équipe, ouvrez le programme dans cette équipe et choisissez les boîtes avant de confirmer."
+    ],
+    "after": [
+      "Pour inclure toutes les équipes que vous pouvez utiliser, ouvrez le programme dans l'équipe où vous l'avez connecté et sélectionnez <strong>Autoriser toutes les équipes</strong> lorsque cela est disponible."
+    ]
+  }
+}

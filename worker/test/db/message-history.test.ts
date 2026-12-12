@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { createPgPool } from '@nessie/runtime'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { runMessageHistoryTool } from '../../src/run/pa-tools/message-history.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -28,6 +30,7 @@ runDatabaseTest('message_history pages a conversation in order and reads only wh
   await prisma.organizationMember.create({ data: { organizationId, userId, role: 'member' } })
   const project = await prisma.project.create({ data: { organizationId, name: 'Project' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Team' } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId } })
   const channel = await prisma.channel.create({ data: {
     organizationId, projectId: project.id, teamId: team.id, label: 'jokes', slug: 'jokes',
     visibility: 'protected', members: { create: { userId } },
@@ -36,7 +39,9 @@ runDatabaseTest('message_history pages a conversation in order and reads only wh
     organizationId, projectId: project.id, teamId: team.id, label: 'elsewhere', slug: 'elsewhere',
     visibility: 'private',
   } })
-  const agent = await prisma.agent.create({ data: { name: 'Joker', organizationId, role: 'comedian' } })
+  // An ordinary agent is in its team; one in no team is visible to nobody, so
+  // the person-side thread rule would hide its room's thread from them.
+  const agent = await prisma.agent.create({ data: { name: 'Joker', organizationId, role: 'comedian', teamId: team.id } })
   // A shared agent reads where it is bound and the person asking may read. It
   // is bound to both rooms; the person is in one.
   await prisma.agentBinding.createMany({ data: [
@@ -72,12 +77,15 @@ runDatabaseTest('message_history pages a conversation in order and reads only wh
   } })
 
   const context = {
-    actorContext: {
-      actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actorContext: await prepareLocalFixtureActor(prisma, {
+      actor: { actorType: 'user', actorId: userId, roles: ['member'] }, tenant: { organizationId, teamId: team.id },
       actionContext: { effectiveUserId: userId, requestId: randomUUID() },
-    },
+    }),
     agentKind: 'shared', agentId: agent.id,
+    personDisplays: createLivePersonDisplayResolver(),
     channel, consumedSources: createConsumedSourceSink(), memoryCaptureConfig: { pool }, prisma,
+    // The run the cursors are sealed to.
+    run: { id: randomUUID(), threadId: thread.id },
   } as unknown as BuiltinToolRuntimeContext
 
   // Page through the whole conversation two at a time.

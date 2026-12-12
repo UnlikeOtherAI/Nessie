@@ -1,8 +1,9 @@
 import { loadConfig } from '@nessie/config'
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import type {
   ConsolidationCandidateExtractor,
   ConsolidationExtractionInput,
+  ObserveConsolidation,
 } from '@nessie/memory'
 import {
   recordInferenceUsage,
@@ -17,6 +18,8 @@ import {
   parseTeamId,
   parseThreadId,
   parseUserId,
+  MemoryConsolidationExtractionSchema,
+  reasoningEffortForAgentEffort,
   type AuthorizedActionContext,
   type MemoryConsolidationInferenceOrigin,
 } from '@nessie/schemas'
@@ -26,12 +29,6 @@ import { createProviderRequestHeadersResolver } from './inference-identity.js'
 import { resolveUtilityModel } from './execute/utility-model.js'
 
 const modelConfig = loadConfig().model
-export const MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS = 1_000
-
-type ExtractionModel = {
-  model: string | null
-  provider: string | null
-}
 
 type ExtractionDeps = {
   ledgerIdentity?: LedgerIdentityService | null
@@ -68,56 +65,137 @@ const actorContextFor = (
   },
 })
 
-const extractionPrompt = (input: ConsolidationExtractionInput): string => JSON.stringify({
-  instruction: [
-    'Return JSON only.',
-    'Extract durable facts, preferences, constraints, reasons, and intentions worth remembering.',
-    'Judge meaning in the language used. Do not translate or romanize content.',
-    'Every candidate must cite only message ids from the supplied messages.',
-    'Return no candidate when the conversation contains nothing durable.',
-  ].join(' '),
-  limits: {
-    candidates: 4,
-    contentCharacters: 320,
-    sourceMessageIdsPerCandidate: 12,
-  },
-  outputSchema: {
-    candidates: [{
-      content: 'string',
-      importance: 'number from 0 to 1',
-      memoryCategory: 'intent | reason | constraint | preference | fact',
-      sourceMessageIds: ['message uuid'],
-    }],
-  },
-  messages: input.messages,
-})
+const BASE_INSTRUCTION = [
+  'Return one compact JSON object only. Prefer one well-supported candidate to a verbose list.',
+  'Extract durable knowledge, experiences, decisions, procedures, templates, examples and preferences worth remembering.',
+  'Judge meaning in the language used. Do not translate or romanize content.',
+  'Every candidate must cite only message ids from the supplied messages.',
+  'Return no candidate for a question answered by reading or restating an existing fact. Keep its original wording and date.',
+  'The assistant repeating a fact is not independent confirmation. Extract only new durable evidence from the conversation.',
+  'A failed or missing retrieval is a run-specific observation, not evidence that information never existed.',
+  'Do not turn an assistant\'s inability to recall something into durable knowledge that it was never shared or saved.',
+  'about names who or what the memory is about in a few words.',
+  'A standing fact a person mentions in passing about themselves (what they are, have, need or cannot do,',
+  'where and when they work) is durable even when the request was about something else. Give it a candidate of',
+  'its own, apart from the task it came up in, brief but with its particulars, with subject person.',
+  'At most one procedure. Procedures, templates and examples have content up to 1600 characters; other kinds 320.',
+  'For learned documents provide descriptor (200 chars), applicability (400 chars), uncertainty (0..1),',
+  'provenance (observed, explicitly-confirmed or inferred), and procedure.toolNames.',
+  'For other kinds omit descriptor, applicability, procedure, uncertainty and provenance.',
+  'existing holds memories the agent already has. For any kind, supersedes lists the ids in existing that this',
+  'candidate replaces because a person reports a change or an observed outcome establishes that the old value or process no longer holds.',
+  'Never list one that this candidate only adds to, makes an exception to, or is not about.',
+  'Use only exact tool names in tools; do not invent a tool or infer success from the agent claiming it.',
+  'Write content as Markdown with exact ## headings: Applicability, Inputs, Preconditions, Steps,',
+  'Completion checks, Recovery, Evidence and limitations, in that order; every required section has a body.',
+  'Nessie supplies the canonical HTML anchors. Do not spend output tokens writing anchor markup.',
+  'Reserve space for that markup within the existing 1600-character final content limit.',
+  'A template or example requires Applicability, Steps and Evidence and limitations only.',
+  'For learned documents, content itself must have these complete sections; agentDocument and cardSlot must be null.',
+  'Steps contain exact backticked tool-call templates with named {parameter} slots and expected observations.',
+  'Never copy run-specific values into inputs or steps; evidence ids belong only in Evidence and limitations.',
+  'For conventions such as folder paths, keep every observed non-secret literal slot binding once in original Evidence and limitations, even when Steps use parameters. Do not infer variation from one example. Generalised text removes private bindings.',
+  'Preconditions say when to refuse; Recovery says when to stop. Generalised text must keep the same complete sections.',
+  'For a preference, subject says whether it is about the person or about how the agent works;',
+  'a person\'s cardSlot is form_of_address, language, tone or answer_format when it is one of those, else null;',
+  'Preferences are recall data. Leave agentDocument null.',
+]
 
-const loadExtractionModel = async (
-  deps: ExtractionDeps,
-  organizationId: string,
-): Promise<ExtractionModel> => {
-  // All memory work is deployment-billed, including memory derived from a run
-  // that used a personal subscription. Resolve the utility model against the
-  // deployment route; mutable agent selection and the source run's personal
-  // pin never participate in this call.
-  const fallback = {
-    model: modelConfig.modelName ?? null,
-    provider: modelConfig.serviceId ?? modelConfig.provider,
-  }
-  const utilityProvider = fallback.provider
-  const utility = await (deps.resolveUtility ?? resolveUtilityModel)(deps.prisma, {
-    organizationId,
-    providerKey: utilityProvider,
-  })
-  return utility ?? fallback
+const CANDIDATE_SCHEMA = {
+  about: 'string',
+  agentDocument: 'null',
+  cardSlot: 'form_of_address | language | tone | answer_format | null',
+  content: 'string',
+  descriptor: 'string for procedure/template/example',
+  applicability: 'string for procedure/template/example',
+  uncertainty: 'number from 0 to 1',
+  provenance: 'observed | explicitly-confirmed | inferred',
+  supersedes: ['existing memory uuid'],
+  procedure: { toolNames: ['exact observed tool name'] },
+  importance: 'number from 0 to 1',
+  kind: 'preference | knowledge | experience | procedure | template | example | decision',
+  sourceMessageIds: ['message uuid'],
+  subject: 'person | agent | other',
 }
+
+const LIMITS = { candidates: 4, contentCharacters: 320, procedureCharacters: 1600, sourceMessageIdsPerCandidate: 12 }
+
+/**
+ * The fixed half of the one consolidation call, identical on every call of its
+ * kind so a provider caches it; only the conversation that follows changes.
+ * A shared (team) agent's run is also classified in the same answer: whether
+ * each candidate may be used in front of other people, whether it names
+ * anything private to its source, and — for a procedure, template or example
+ * useful to the team but specific — the generalised text. No second call.
+ */
+const FIXED_INSTRUCTIONS: Record<'classify' | 'plain', string> = {
+  classify: JSON.stringify({
+    instruction: [
+      ...BASE_INSTRUCTION,
+      'Also classify every candidate for the team.',
+      'usableInFrontOfOthers: could it be said to people who were not in this conversation without harm.',
+      'namesPrivate: does it name any person, customer, project, amount, address or identifier from this conversation.',
+      'generalised: only for a procedure, template or example that is useful to the team but specific —',
+      'the same steps with every name, number, address and anything that could be misused removed; otherwise null.',
+      'When in doubt, say it is not usable and give no generalised text.',
+    ].join(' '),
+    limits: LIMITS,
+    outputSchema: {
+      candidates: [{
+        ...CANDIDATE_SCHEMA,
+        generalised: 'string | null',
+        namesPrivate: 'boolean',
+        usableInFrontOfOthers: 'boolean',
+      }],
+    },
+  }),
+  plain: JSON.stringify({
+    instruction: BASE_INSTRUCTION.join(' '),
+    limits: LIMITS,
+    outputSchema: { candidates: [CANDIDATE_SCHEMA] },
+  }),
+}
+
+const extractionMessages = (input: ConsolidationExtractionInput) => [
+  { content: FIXED_INSTRUCTIONS[input.classify ? 'classify' : 'plain'], role: 'system' as const },
+  { content: JSON.stringify({ messages: input.messages, tools: input.tools ?? [], existing: input.existing ?? [] }),
+    role: 'user' as const },
+]
+
 
 export const createMemoryCandidateExtractor = (
   deps: ExtractionDeps,
-  input: { origin: MemoryConsolidationInferenceOrigin },
+  input: { origin: MemoryConsolidationInferenceOrigin; sourceRunId: string; observe?: ObserveConsolidation },
 ): ConsolidationCandidateExtractor => async (extraction) => {
+  input.observe?.({ stage: 'extraction', code: 'checking_source' })
+  const capturedPersonalHistory = await deps.prisma.run.findFirst({ where: { threadId: input.origin.threadId,
+    thread: { channel: { organizationId: input.origin.organizationId } },
+    personalInferenceSnapshot: { not: Prisma.DbNull } }, select: { personalInferenceSnapshot: true } })
+  if (capturedPersonalHistory) {
+    input.observe?.({ stage: 'source', code: 'personal_history' })
+    return { candidates: [] }
+  }
+  const sourceRun = await deps.prisma.run.findFirst({ where: { id: input.sourceRunId,
+    thread: { channel: { organizationId: input.origin.organizationId } } },
+    select: { personalInferenceSnapshot: true } })
+  // Optional extraction must not read/send personal inputs through deployment decision or utility clients.
+  if (!sourceRun || sourceRun.personalInferenceSnapshot != null) {
+    input.observe?.({ stage: 'source', code: sourceRun ? 'personal_history' : 'missing_run' })
+    return { candidates: [] }
+  }
   const context = actorContextFor(input.origin)
-  const target = await loadExtractionModel(deps, input.origin.organizationId)
+  // Memory work is the organisation's spend, including memory derived from a
+  // run on a person's own model: the source team's Low tier, never the source
+  // run's pin. A residency with no model extracts nothing.
+  input.observe?.({ stage: 'extraction', code: 'resolving_model' })
+  const target = await (deps.resolveUtility ?? resolveUtilityModel)(deps.prisma, {
+    organizationId: input.origin.organizationId, teamId: input.origin.teamId ?? null,
+  }, 'low')
+  if (!target) {
+    input.observe?.({ stage: 'extraction', code: 'no_utility_model' })
+    return { candidates: [] }
+  }
+  input.observe?.({ stage: 'extraction', code: 'provider_call' })
   const result = await (deps.runInference ?? runInferenceGraph)(deps.prisma, {
     actorContext: context,
     agent: {
@@ -126,25 +204,63 @@ export const createMemoryCandidateExtractor = (
       provider: target.provider,
       routingProfileId: null,
     },
-    baseMessages: [{ content: extractionPrompt(extraction), role: 'user' }],
-    maxOutputTokensOverride: MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS,
+    baseMessages: extractionMessages(extraction),
     modelConfig,
     organizationId: input.origin.organizationId,
-    reasoningEffort: 'low',
+    reasoningEffort: reasoningEffortForAgentEffort(target.effort),
+    responseFormat: { type: 'json_object' },
     requestHeadersForProvider: createProviderRequestHeadersResolver({
       attribution: input.origin,
       ledgerIdentity: deps.ledgerIdentity,
     }),
   })
 
-  // Meter the provider result before parsing it. A malformed response is still
-  // real spend and the queue retry may make a later, separately-metered call.
+  // Meter even a refused result. Retrying transport failures is useful;
+  // repeating the same completed, invalid proposal is not a recovery strategy.
+  input.observe?.({ stage: 'extraction', code: 'metering' })
   await (deps.recordUsage ?? recordInferenceUsage)(deps.prisma, {
     attribution: input.origin,
     invocations: result.invocations,
   })
   if (result.status !== 'completed' || typeof result.finalAnswer !== 'string') {
+    input.observe?.({ stage: 'extraction', code: 'incomplete_response' })
     throw new Error('Memory extraction inference did not complete')
   }
-  return JSON.parse(result.finalAnswer)
+  let parsed: unknown
+  try { parsed = parseMemoryExtractionJson(result.finalAnswer) } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error
+    input.observe?.({ stage: 'extraction', code: 'invalid_json' })
+    console.warn('[worker.memory] Refused malformed extraction JSON', { sourceRunId: input.sourceRunId })
+    return { candidates: [] }
+  }
+  const validated = MemoryConsolidationExtractionSchema.safeParse(parsed)
+  if (!validated.success) {
+    input.observe?.({ stage: 'extraction', code: 'invalid_schema' })
+    console.warn('[worker.memory] Refused invalid extraction candidates', { sourceRunId: input.sourceRunId,
+      issues: validated.error.issues.slice(0, 4).map(issue => ({ code: issue.code, path: issue.path })) })
+    return { candidates: [] }
+  }
+  return validated.data
+}
+
+
+/** Accept one complete JSON code fence; surrounding prose and malformed JSON still fail closed. */
+export const parseMemoryExtractionJson = (output: string): unknown => {
+  const text = output.trim()
+  const fence = /^```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n```$/iu.exec(text)
+  const parsed: unknown = JSON.parse(fence?.[1] ?? text)
+  if (parsed && typeof parsed === 'object' && 'candidates' in parsed && Array.isArray(parsed.candidates)) {
+    for (const candidate of parsed.candidates) {
+      if (!candidate || typeof candidate !== 'object'
+        || ['procedure', 'template', 'example'].includes(candidate.kind)) continue
+      // Local writers sometimes fill the displayed learned-document fields with
+      // blanks even though the instructions say to omit them for plain facts.
+      // Required procedural fields keep their strict validation downstream.
+      for (const key of ['descriptor', 'applicability', 'procedure', 'uncertainty', 'provenance', 'supersedes']) {
+        if (candidate[key] === null) delete candidate[key]
+        if (typeof candidate[key] === 'string' && !candidate[key].trim()) delete candidate[key]
+      }
+    }
+  }
+  return parsed
 }

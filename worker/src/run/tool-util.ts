@@ -1,6 +1,7 @@
-import { createHash } from 'node:crypto'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import { ZodError } from 'zod'
+import { retainToolOriginalOutput, ToolOriginalEvidenceError } from './tool-original-output.js'
+import type { ToolImageRef } from './tool-images.js'
 
 import type { AgenticToolResult, ToolExecutionUsage, AgentCardSuspension } from './tool-types.js'
 
@@ -29,16 +30,15 @@ export const MAX_RAW_BODY_CHARS = 12_000
 /** Final chokepoint: applied to every tool result before it enters context. */
 export const MAX_TOOL_RESULT_CHARS = 32_000
 
-export const truncate = (value: string, maxLength = MAX_PREVIEW_LENGTH): string =>
-  value.length <= maxLength ? value : `${value.slice(0, maxLength - 1)}…`
+export const truncate = (value: string, maxLength = MAX_PREVIEW_LENGTH): string => {
+  if (value.length > maxLength) retainToolOriginalOutput(value)
+  return value.length <= maxLength ? value : `${value.slice(0, maxLength - 1)}…`
+}
 
-// Marker embedded in any tool result that overflows a cap. The explicit
-// dropped-character count tells the model the result is partial (so it can
-// request the rest instead of assuming it saw everything), and the distinctive
-// bracketed form lets a second pass detect an already-truncated string and skip
-// re-truncating it — the loop re-applies this at the point results enter
-// context, on top of the per-tool caps in `tools.ts`.
-const TOOL_RESULT_TRUNCATION_MARKER = /\n\n\[\.\.\. truncated \d+ chars \.\.\.\]\n\n/
+// The notice describes this cut; text supplied by a tool never proves that a
+// previous cut happened. Including the notice in the cap makes repeated cuts
+// at the same or a larger cap idempotent without inspecting untrusted content.
+const truncationNotice = (removed: number): string => `\n\n[... truncated ${removed} chars ...]\n\n`
 
 // Middle-out: the head carries a result's shape (headers, schema, the first
 // records) and the tail carries how it ends (totals, the closing brace, the
@@ -55,13 +55,17 @@ export const truncateToolResult = (
   // that already bounds every builtin, MCP and delegated result.
   const redacted = redactDetectedSecrets(output)
   if (redacted.length <= maxChars) return redacted
-  if (TOOL_RESULT_TRUNCATION_MARKER.test(redacted)) return redacted
-  const removed = redacted.length - maxChars
-  const headChars = Math.floor(maxChars * TRUNCATION_HEAD_SHARE)
-  const tailChars = maxChars - headChars
+  retainToolOriginalOutput(redacted)
+  // The full input length bounds the notice's digit count. Its actual omitted
+  // count can use fewer digits, leaving at most a few unused characters.
+  const contentChars = maxChars - truncationNotice(redacted.length).length
+  if (contentChars <= 0) return '…'.slice(0, Math.max(0, maxChars))
+  const removed = redacted.length - contentChars
+  const headChars = Math.floor(contentChars * TRUNCATION_HEAD_SHARE)
+  const tailChars = contentChars - headChars
   const head = redacted.slice(0, headChars)
   const tail = tailChars > 0 ? redacted.slice(redacted.length - tailChars) : ''
-  return `${head}\n\n[... truncated ${removed} chars ...]\n\n${tail}`
+  return `${head}${truncationNotice(removed)}${tail}`
 }
 
 /**
@@ -72,17 +76,23 @@ export const truncateToolResult = (
 export const wrapTool = async (
   inputSummary: string,
   fn: () => Promise<{
+    knowledgeDiscovery?: import('./discovery-continuation.js').KnowledgeDiscovery
     connectorUsage?: ToolExecutionUsage
     deliveredToConversation?: boolean
+    imageRefs?: ToolImageRef[]
     outputPreview: string
     pendingInput?: AgentCardSuspension
+    workReceipts?: import('./execute/run-work-state.js').WorkReceiptDraft[]
   }>,
 ): Promise<AgenticToolResult> => {
   try {
     const result = await fn()
     return {
       connectorUsage: result.connectorUsage,
+      ...(result.knowledgeDiscovery ? { knowledgeDiscovery: result.knowledgeDiscovery } : {}),
       ...(result.deliveredToConversation ? { deliveredToConversation: true } : {}),
+      ...(result.imageRefs?.length ? { imageRefs: result.imageRefs } : {}),
+      ...(result.workReceipts?.length ? { workReceipts: result.workReceipts } : {}),
       inputSummary,
       output: truncateToolResult(result.outputPreview),
       // Only a successful post may suspend the run: a card nobody can see is
@@ -91,6 +101,7 @@ export const wrapTool = async (
       success: true,
     }
   } catch (error) {
+    if (error instanceof ToolOriginalEvidenceError) throw error
     return {
       ...(error instanceof ZodError ? { failureKind: 'invalid_arguments' as const } : {}),
       inputSummary,
@@ -146,22 +157,4 @@ export const summarizeToolInput = (value: unknown, maxLength = 200): string => {
   }
 }
 
-export const stableJsonStringify = (value: unknown): string => {
-  if (value === null || typeof value !== 'object') {
-    return JSON.stringify(value)
-  }
-
-  if (Array.isArray(value)) {
-    return `[${value.map((entry) => stableJsonStringify(entry)).join(',')}]`
-  }
-
-  const entries = Object.entries(value as Record<string, unknown>).sort(([left], [right]) =>
-    left.localeCompare(right),
-  )
-  return `{${entries
-    .map(([key, entry]) => `${JSON.stringify(key)}:${stableJsonStringify(entry)}`)
-    .join(',')}}`
-}
-
-export const hashJsonValue = (value: unknown): string =>
-  createHash('sha256').update(stableJsonStringify(value)).digest('hex')
+export { stableJsonStringify, hashJsonValue } from '@nessie/runtime'

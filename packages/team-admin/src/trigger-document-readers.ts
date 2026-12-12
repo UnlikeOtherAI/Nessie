@@ -48,7 +48,7 @@ export type DocumentTriggerReaders = {
 
 export const loadDocumentTriggerReaders = async (
   prisma: PrismaClient,
-  input: { organizationId: string; agentId: string; author: DocumentTriggerAuthor },
+  input: { organizationId: string; agentId: string; author: DocumentTriggerAuthor; teamId: string | null },
 ): Promise<DocumentTriggerReaders> => {
   const liveEntitlements = await resolveLiveEntitlements(prisma, {
     organizationId: input.organizationId,
@@ -58,8 +58,11 @@ export const loadDocumentTriggerReaders = async (
   const [authorViewer, agentViewer] = await Promise.all([
     loadSpaceViewer(prisma, input.organizationId, { actorType: 'user', actorId: input.author.userId }, {
       liveEntitlements,
+      teamId: input.teamId,
     }),
-    loadSpaceViewer(prisma, input.organizationId, { actorType: 'agent', actorId: input.agentId }),
+    loadSpaceViewer(prisma, input.organizationId, { actorType: 'agent', actorId: input.agentId }, {
+      teamId: input.teamId,
+    }),
   ])
   const provider = createNativeKnowledgeProvider(prisma)
   const decided = new Map<string, Promise<SpaceRead>>()

@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
+import { FinderBulkSelection } from './FinderBulkSelection'
+import { useFinderWireframes } from './useFinderWireframes'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { Fragment, useCallback, useEffect, useMemo, useReducer, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import {
   useKnowledgeRoot,
   useLatestPages,
@@ -10,11 +12,9 @@ import {
 import { getCookie, setCookie } from '../../../../lib/storage'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { useTabParam } from '../../../../navigation/useTabParam'
-import { ColumnBrowserColumn } from '../../../shared/column-browser/ColumnBrowserColumn'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { ColumnBrowserViewport } from '../../../shared/column-browser/ColumnBrowserViewport'
 import { useKnowledge } from '../KnowledgeProvider'
-import { useOpenDocument } from '../useOpenDocument'
 import { isAgentDraft } from '../page-status'
 import { FinderListHost } from './FinderListView'
 import { FinderRootBrowserColumn } from './FinderRootBrowserColumn'
@@ -23,8 +23,10 @@ import { FinderStatusStrip } from './FinderStatusBar'
 import type { FinderVirtualRow } from './FinderVirtualColumn'
 import { FinderVirtualPane } from './FinderVirtualPane'
 import { FinderTreePane } from './FinderTreePane'
-import { FinderScopeReadState } from './FinderScopeReadState'
-import { FinderFolderHost, type FinderFolderLevel } from './FinderFolderColumn'
+import { FinderFolderLanding } from './FinderFolderLanding'
+import { FinderScopeReadState, finderKnowledgeReadState } from './FinderScopeReadState'
+import type { FinderFolderLevel } from './FinderFolderColumn'
+import { buildFinderFolderColumns } from './FinderFolderBrowserColumns'
 import { emptyFinderSelection, finderSelectionReducer } from './finder-selection'
 import {
   agentDraftVisibleIds,
@@ -32,31 +34,31 @@ import {
   FINDER_SORTS,
   FINDER_SORT_COOKIE,
   isFinderSort,
-  sortFinderRows,
 } from './finder-sort'
 import {
   finderBarTitle,
   FINDER_VIEWS,
   type FinderColumnSlot,
-  useFinderFolderParam,
   useFinderColumnWidths,
 } from './finder-view'
 import { buildAgentOpenAction } from './finder-toolbar-actions'
 import { useRememberFinderView } from './useFinderViewMemory'
-import { agentDocumentsSpaceDisplayName } from './agent-space-name'
 import { finderText } from './finder-text'
 import { FinderUploadInput, UploadLeaveGuard, useFinderUploads } from './UploadQueue'
 import { useFinderMenus } from './FinderContextMenus'
+import { useFinderPageOpening } from './useFinderPageOpening'
 import { MoveToDialog } from './MoveToDialog'
 import { useFinderMove } from './useFinderMove'
 import { useFinderToolbar } from './useFinderToolbar'
 import { useFinderTransfers } from './useFinderTransfers'
 import { useFinderSpreadsheets } from './useFinderSpreadsheets'
+import { useFinderLevels } from './useFinderLevels'
 import { useFinderRootNavigation } from './useFinderRootNavigation'
 import { finderRouteColumns, isKnowledgeAgentsRoute } from './finder-route-columns'
 import type { DocumentsFinderProps } from './documents-finder-types'
-
-/** Shared document viewport; only its root scope changes between doorways. */
+import { useNewTableDialog } from '../../tables/dialogs/useNewTableDialog'
+import { projectTablesPath, tablesPathsFor } from '../../tables/paths'
+import { useTablesEnabled } from '../../tables/useTablesEnabled'
 
 export const DocumentsFinder = ({
   canManageSpace,
@@ -68,12 +70,9 @@ export const DocumentsFinder = ({
   scope,
 }: DocumentsFinderProps) => {
   const knowledge = useKnowledge()
-  const selectedSpace = knowledge.selectedSpace
   const { pathname, search } = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const single = useNavigationLayout() === 'single'
-  const [searchParams, setSearchParams] = useSearchParams()
-
   const orgScope = scope.kind === 'org'
   const rootQuery = useKnowledgeRoot(orgScope)
   const virtualKind = knowledge.selectedRoot?.kind === 'latest'
@@ -86,10 +85,6 @@ export const DocumentsFinder = ({
     virtualKind === 'latest',
   )
   const sharedQuery = useSharedWithMe(virtualKind === 'shared-with-me')
-
-  // ── View, sort and the open folder, all in the URL ────────────────────────
-  // The fallback is the workspace's, fixed for as long as it is mounted, so it
-  // cannot move under the hook that deletes a `?view=` equal to it.
   const rememberView = useRememberFinderView()
   const [view, selectView] = useTabParam('view', FINDER_VIEWS, defaultView)
   const [storedSort] = useState(() => {
@@ -101,31 +96,8 @@ export const DocumentsFinder = ({
     selectSort(next)
     setCookie(FINDER_SORT_COOKIE, next)
   }, [selectSort])
-
-  const { browseTo, childrenOf, pagePath, pageById, rootPages, selectedSpaceId } = knowledge
-  // A failed read must reach the column, or an empty folder and a dead server
-  // look identical on screen. In project and agent scope the spaces read is
-  // what resolves the folder at all, so its failure counts here too — and
-  // Retry has to re-run whichever one actually failed.
-  const pagesQuery = {
-    isError: knowledge.pagesLoadFailed || knowledge.spacesLoadFailed,
-    isLoading: knowledge.pagesLoading,
-    refetch: () => {
-      if (knowledge.spacesLoadFailed) knowledge.refetchSpaces()
-      if (knowledge.pagesLoadFailed) knowledge.refetchPages()
-    },
-  }
-
-  // `?folder=` — the deepest open folder, read cold and mirrored on browse.
-  useFinderFolderParam({
-    browseTo,
-    pageById,
-    pagePath,
-    pagesLoading: knowledge.pagesLoading,
-    searchParams,
-    selectedSpaceId,
-    setSearchParams,
-  })
+  const { browseTo, pagePath, pageById, selectedSpaceId } = knowledge
+  const { scopedReadUnresolved, pagesQuery, spaceQuery } = finderKnowledgeReadState(knowledge, orgScope)
 
   // ── Needs review ──────────────────────────────────────────────────────────
   const [needsReviewOnly, setNeedsReviewOnly] = useState(false)
@@ -140,70 +112,18 @@ export const DocumentsFinder = ({
       : null),
     [knowledge.pages, needsReviewOnly, pageById],
   )
-
-  // ── The columns, as data ──────────────────────────────────────────────────
-  // The browse path, as pages — minus the open page on the end of it. A
-  // document is *in* a folder, never a folder itself, so a path ending in one
-  // must not grow a column: the Finder drew an empty column named after the
-  // open document, said "Nothing here yet" inside it, and on `single` that
-  // column was the whole screen.
-  const pathPages = useMemo(
-    () => {
-      const pages = pagePath
-        .map((id) => pageById(id))
-        .filter((page): page is KnowledgePageRecord => Boolean(page))
-      return pages.at(-1) && pages.at(-1)?.kind !== 'folder' ? pages.slice(0, -1) : pages
-    },
-    [pageById, pagePath],
-  )
-  const rowsIn = useCallback(
-    (parentPageId: string | null): KnowledgePageRecord[] => {
-      const all = parentPageId === null ? rootPages : childrenOf(parentPageId)
-      const filtered = reviewVisibleIds ? all.filter((page) => reviewVisibleIds.has(page.id)) : all
-      return sortFinderRows(filtered, sort)
-    },
-    [childrenOf, reviewVisibleIds, rootPages, sort],
-  )
-
-  const levels: FinderFolderLevel[] = useMemo(() => {
-    if (!selectedSpaceId || virtualKind) return []
-    // An agent's Documents home is named `${agent} — Documents`; in the
-    // column's own header the suffix is furniture (agent-space-name.ts).
-    const spaceName = spaceDisplayName ?? selectedSpace?.name ?? finderText('documents', 'Documents')
-    return [
-      {
-        depth: 0,
-        key: `space:${selectedSpaceId}`,
-        parentPageId: null,
-        title: selectedSpace?.ownerAgentId
-          ? agentDocumentsSpaceDisplayName(spaceName)
-          : spaceName,
-      },
-      ...pathPages.map((folder, index) => ({
-        depth: index + 1,
-        key: `folder:${folder.id}`,
-        parentPageId: folder.id,
-        title: folder.title,
-      })),
-    ]
-  }, [selectedSpace?.name, selectedSpace?.ownerAgentId, pathPages, selectedSpaceId, spaceDisplayName, virtualKind])
-
+  const { levels, pathPages, rowsIn } = useFinderLevels({
+    knowledge, reviewVisibleIds, sort, spaceDisplayName, virtualKind,
+  })
   const virtualColumnKey = virtualKind ? `virtual:${virtualKind}` : null
   const agentsDirectorySelected = knowledge.selectedRoot?.kind === 'agents'
     || knowledge.selectedRoot?.kind === 'agent-space'
-  // On a phone every addressable Knowledge root destination is already a
-  // route layer. Keep its column mounted from the route even during the short
-  // fetch/state sync on a cold deep link; otherwise the route and a nested
-  // column stage both push and the old Documents screen remains on top.
   const agentsDirectoryRendered = agentsDirectorySelected
     || (single && orgScope && isKnowledgeAgentsRoute(pathname))
   const agentsColumnKey = agentsDirectoryRendered ? 'virtual:agents' : null
   const deepestKey = virtualColumnKey ?? levels.at(-1)?.key ?? agentsColumnKey ?? 'root'
   const [selection, dispatch] = useReducer(finderSelectionReducer, emptyFinderSelection(deepestKey))
-
-  // The column holding the selection, else the deepest open one — where a new
-  // folder or file lands.
-  const activeKey = selection.ids.length > 0 ? selection.columnKey : deepestKey
+  const activeKey = !single && selection.ids.length > 0 ? selection.columnKey : deepestKey
   const activeLevel = levels.find((level) => level.key === activeKey)
   const activeParentPageId = activeLevel?.parentPageId ?? null
   const rootColumnActive = activeKey === 'root'
@@ -211,8 +131,6 @@ export const DocumentsFinder = ({
     () => (virtualColumnKey || !activeLevel ? [] : rowsIn(activeLevel.parentPageId)),
     [activeLevel, rowsIn, virtualColumnKey],
   )
-
-  // A selection that outlives its row is a toolbar acting on nothing.
   useEffect(() => {
     if (virtualColumnKey || !activeLevel) return
     dispatch({
@@ -221,52 +139,44 @@ export const DocumentsFinder = ({
       type: 'reconcile',
     })
   }, [activeLevel, activeRows, virtualColumnKey])
-
-  // ── Opening ───────────────────────────────────────────────────────────────
   const { agentsDirectoryOpen, backToAgents, backToRoot, openAgentHome, openRootRow,
     selectedRootRowId } = useFinderRootNavigation({ dispatch, knowledge, navigate, orgScope, search })
+  const { archiveDialog, openArchive, openDocument, openFileOrDocument, openPageIn,
+    openVirtualArchive, unarchiveById } = useFinderPageOpening(
+      Boolean(knowledge.selectedSpace?.canWrite), knowledge.openPageDeepLink, dispatch,
+      { browseTo, openPagePath: knowledge.openPagePath, pagePath },
+    )
 
-  // Where an opened document goes: the pane beside the browser, or — on the
-  // desktop shell — a window of its own. A folder never reaches it.
-  const openDocument = useOpenDocument()
-
-  const openPageIn = useCallback(
-    (level: FinderFolderLevel, page: KnowledgePageRecord) => {
-      const prefix = pagePath.slice(0, level.depth)
-      if (page.kind === 'folder') {
-        browseTo([...prefix, page.id])
-        dispatch({ columnKey: `folder:${page.id}`, type: 'enterColumn' })
-        return
-      }
-      openDocument(page, () => knowledge.openPagePath([...prefix, page.id]))
-    },
-    [browseTo, knowledge, openDocument, pagePath],
-  )
-
-  // ── Spreadsheets ──────────────────────────────────────────────────────────
-  // "New spreadsheet", "Import spreadsheet…" and "Open as spreadsheet" — the
-  // three doorways onto the spreadsheet page kind, and the two dialogs they
-  // open. Every one of them lands the new page *in the folder the person is
-  // standing in* and then opens it, because a workbook nobody was taken to is
-  // a row in a list somewhere.
+  const wireframes = useFinderWireframes(selectedSpaceId,
+    page => knowledge.openPageDeepLink({ pageId: page.id, spaceId: page.spaceId }))
   const spreadsheets = useFinderSpreadsheets({
     openPagePath: knowledge.openPagePath,
     pageById,
     pagePath,
     spaceId: selectedSpaceId,
   })
-
   const transfers = useFinderTransfers({ pageById, root: rootQuery.data })
-  const uploads = useFinderUploads({ pages: knowledge.pages, spaceId: selectedSpaceId })
+  const uploads = useFinderUploads({ pages: knowledge.pages, spaceId: selectedSpaceId,
+    onOpenSpreadsheet: (page) => knowledge.openPageDeepLink({ pageId: page.id, spaceId: page.spaceId }) })
   const drag = useFinderMove({
     onForeignDrop: transfers.onForeignDrop,
     pageById,
     selectedIds: selection.ids,
     selectedSpaceId,
   })
-
-  // ── The toolbar ───────────────────────────────────────────────────────────
+  const [bulkOpen, setBulkOpen] = useState(false)
+  useEffect(() => setBulkOpen(false), [selectedSpaceId, activeParentPageId])
   const spaceCanWrite = knowledge.selectedSpace?.canWrite ?? false
+  // A table lives in Docs › Tables; one made from a project's Docs, or from a
+  // folder that is a project's, starts as that project's. Every space carries
+  // a project id (personal ones too), so the id alone names no audience.
+  const tablesOn = useTablesEnabled()
+  const scopeProjectId = scope.kind === 'project' ? scope.projectId : null
+  const selected = knowledge.selectedSpace
+  const folderProjectId = selected?.metadata?.projectDocuments === true || selected?.visibility === 'project'
+    ? selected.projectId ?? null : null
+  const newTable = useNewTableDialog({ projectId: scopeProjectId ?? folderProjectId,
+    tablePath: tablesPathsFor(scopeProjectId).table })
   const { actions, closeNewFolder, creatingFolderIn, openNewFolderIn } = useFinderToolbar({
     activeKey,
     activeParentPageId,
@@ -276,9 +186,11 @@ export const DocumentsFinder = ({
     isVirtualColumn: Boolean(virtualColumnKey),
     needsReviewOnly,
     onCreateDocument: (parentPageId) => knowledge.openCreate(parentPageId),
+    onSelectDocuments: activeLevel && activeRows.length > 0 ? () => setBulkOpen(true) : undefined,
     onCreateRootFolder,
+    onCreateWireframe: spaceCanWrite ? wireframes.openCreate : undefined,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
-    onImportSpreadsheet: spaceCanWrite ? spreadsheets.openImport : undefined,
+    onCreateTable: tablesOn ? newTable.openCreate : undefined,
     onOpenSettings: () => onOpenSettings(
       activeParentPageId ? pageById(activeParentPageId) : undefined,
     ),
@@ -292,21 +204,17 @@ export const DocumentsFinder = ({
     showViewAction: !single,
     sort,
     spaceCanWrite,
+    spaceReadPending: knowledge.spaceReadPending,
     view,
   })
   const submitFolder = (parentPageId: string | null, name: string) =>
     void knowledge.createFolder(parentPageId, name).finally(closeNewFolder)
 
-  // The agent doorway is the documents column's own header button now, not a
-  // toolbar action: "Open" belongs on the column that *is* the agent's
-  // documents folder (finder-toolbar-actions.ts).
   const agentOpenAction = buildAgentOpenAction({
     onOpenAgent: (agentId) => void navigate(`/admin/agents/${agentId}`),
     ownerAgentId: knowledge.selectedSpace?.ownerAgentId,
     scopeAgentId: scope.kind === 'agent' ? scope.agentId : undefined,
   })
-
-  // A root row is the only place a different root folder can receive a drop.
   const rootDrop = {
     dropHandlersForSpace: (spaceId: string) => drag.dropHandlersFor(spaceId, {
       kind: 'folder',
@@ -315,18 +223,22 @@ export const DocumentsFinder = ({
     }),
     dropTargetId: drag.dropTargetKey,
   }
-
   const menus = useFinderMenus({
     onConvertToSpreadsheet: spaceCanWrite ? spreadsheets.convert : undefined,
+    onOpenArchive: openArchive, onUnarchive: unarchiveById,
+    onOpenRoot: (row) => (row.kind === 'space' && row.role === 'agent' ? openAgentHome(row.space) : openRootRow(row)),
     onCreateRootFolder,
+    onCreateWireframe: spaceCanWrite ? wireframes.openCreate : undefined,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
+    onCreateTable: tablesOn ? newTable.openCreate : undefined,
     onImportSpreadsheet: spaceCanWrite ? spreadsheets.openImport : undefined,
-    onNewFolderIn: openNewFolderIn,
+    onNewFolderIn: (parentPageId) => openNewFolderIn(
+      parentPageId ? `folder:${parentPageId}` : `space:${selectedSpaceId}`,
+    ),
     onRefresh: () => void virtualQuery.refetch(),
-    onUploadFiles: uploads.openPicker,
-    // Injected rather than imported: the menu owns *when* a move opens, the
-    // transfer wave owns what it does. Without this the item is absent, which
-    // is the honest state — never an item that does nothing.
+    onUploadFiles: (parentPageId) => {
+      if (selectedSpaceId) uploads.openPicker({ parentPageId, spaceId: selectedSpaceId })
+    },
     renderMoveTo: (request) => (
       <MoveToDialog
         currentParentPageId={request.currentParentPageId}
@@ -340,22 +252,14 @@ export const DocumentsFinder = ({
     ),
     selectedIds: selection.ids,
   })
-
-  // Every column is independently resizable, keyed by its *slot* (root, the
-  // virtual listing, depth:0, depth:1, …) rather than by the folder in it —
-  // "the second column is too narrow" is about the position, not the page.
   const { resizeFor, widthFor } = useFinderColumnWidths()
-
   const virtualList: FinderVirtualRow[] = virtualKind === 'latest'
     ? virtualRows(latestQuery.data)
     : virtualKind === 'shared-with-me' ? virtualRows(sharedQuery.data) : []
   const virtualQuery = virtualKind === 'latest' ? latestQuery : sharedQuery
-
-  // No shared group in project scope: an ad-hoc space rides above column 0.
   const siblingSpaces = scope.kind === 'project'
     ? knowledge.spaces.filter((space) => space.id !== selectedSpaceId)
     : []
-
   const rootColumn = (
     <FinderRootBrowserColumn
       {...rootDrop}
@@ -371,7 +275,6 @@ export const DocumentsFinder = ({
       root={rootQuery.data}
     />
   )
-
   const agentsColumn = agentsDirectoryRendered ? (
     <FinderAgentsBrowserColumn
       activeAgentId={knowledge.selectedRoot?.kind === 'agent-space'
@@ -384,7 +287,25 @@ export const DocumentsFinder = ({
       root={rootQuery.data}
     />
   ) : null
-
+  const agentsDirectoryActive = knowledge.selectedRoot?.kind === 'agents'
+  const activeRead = orgScope && (rootColumnActive || agentsDirectoryActive)
+    ? rootQuery : virtualColumnKey ? virtualQuery : pagesQuery
+  const statusBar = <FinderStatusStrip
+      itemCount={agentsDirectoryActive
+        ? rootQuery.data?.agentHomes.length ?? 0
+        : virtualColumnKey ? virtualList.length : activeRows.length}
+      message={uploads.statusMessage}
+      readState={activeRead.isError ? 'error' : activeRead.isLoading ? 'loading' : 'ready'}
+      more={Boolean(virtualColumnKey && virtualQuery.hasNextPage)}
+      selectedCount={selection.ids.length}
+      showStorage={orgScope}
+      single={single}
+      transferRows={transfers.progressRows}
+      truncated={agentsDirectoryActive
+        ? rootQuery.data?.agentHomesTruncated ?? false
+        : rootQuery.data?.sharedTruncated ?? false}
+      uploads={uploads}
+    />
   const columns = [
     ...(orgScope ? [rootColumn] : []),
     ...(agentsColumn ? [agentsColumn] : []),
@@ -399,9 +320,8 @@ export const DocumentsFinder = ({
           onOpen={(row) => {
             const inPlace = () =>
               knowledge.openPageDeepLink({ pageId: row.id, spaceId: row.home.spaceId })
-            // Latest and Shared with me list folders too, and a folder is a
-            // place to browse to, never a window.
             if (row.kind === 'folder') return inPlace()
+            if (openVirtualArchive(row)) return
             openDocument({ id: row.id, spaceId: row.home.spaceId, title: row.title }, inPlace)
           }}
           query={virtualQuery}
@@ -412,64 +332,13 @@ export const DocumentsFinder = ({
           selection={selection}
         />
       )]
-      : levels.map((level, index) => (
-        <ColumnBrowserColumn
-          actions={(() => {
-            // On `single` the first column is the screen and carries the whole
-            // toolbar: a project's or an agent's Docs tab has no root column
-            // above it, and in org scope a space is a screen of its own, so
-            // the root column's New and Sort are out of sight beneath it. The
-            // agent documents column additionally carries its `Open` doorway
-            // on every layout. One list, never two doorways.
-            const columnActions = [
-              ...(single && index === 0 ? actions : []),
-              ...(index === 0 && agentOpenAction ? [agentOpenAction] : []),
-            ]
-            return columnActions.length > 0 ? columnActions : undefined
-          })()}
-          key={level.key}
-          // A pushed layer with no way out is a trap: a folder returns to
-          // its parent, a root folder's listing to the root column.
-          onBack={level.depth > 0
-            ? () => browseTo(pagePath.slice(0, level.depth - 1))
-            : backToAgents ?? backToRoot}
-          resize={resizeFor(`depth:${index}`)}
-          screen={single && orgScope && index === 0}
-          scrollKey={`finder:${level.key}`}
-          showBack={level.depth > 0 || Boolean(backToRoot)}
-          title={level.title}
-        >
-          <FinderFolderHost
-            canWrite={spaceCanWrite}
-            columnActive={activeKey === level.key}
-            createFolderPending={knowledge.createFolderPending}
-            creatingFolder={creatingFolderIn === level.key}
-            dispatch={dispatch}
-            drag={drag}
-            level={level}
-            onBack={level.depth > 0
-              ? () => browseTo(pagePath.slice(0, level.depth - 1))
-              : undefined}
-            onCancelFolder={() => closeNewFolder()}
-            onCreateFolder={() => openNewFolderIn(level.key)}
-            onOpen={(page) => openPageIn(level, page)}
-            query={pagesQuery}
-            onSubmitFolder={(name) => submitFolder(level.parentPageId, name)}
-            menus={menus}
-            onUploadRefused={uploads.notice}
-            pageById={pageById}
-            pathSelectionId={pagePath[level.depth]}
-            rows={rowsIn(level.parentPageId)}
-            uploads={uploads.queue}
-            selection={selection}
-            siblingSpaces={index === 0 ? siblingSpaces : []}
-            onOpenSiblingSpace={(spaceId) => knowledge.selectSpace(spaceId)}
-            spaceId={selectedSpaceId ?? ''}
-          />
-        </ColumnBrowserColumn>
-      ))),
+      : buildFinderFolderColumns({ knowledge, levels, rowsIn, single, orgScope, actions,
+        agentOpenAction, statusBar, backToAgents, backToRoot, resizeFor, spaceCanWrite, activeKey,
+        creatingFolderIn, openNewFolderIn, closeNewFolder, dispatch, drag, openPageIn, pagesQuery,
+        submitFolder, menus, uploads, selection, siblingSpaces, spreadsheets, wireframes,
+        onOpenTables: scopeProjectId && tablesOn
+          ? () => void navigate(projectTablesPath(scopeProjectId)) : undefined })),
   ]
-
   const columnSlots: FinderColumnSlot[] = [
     ...(orgScope ? ['root' as const] : []),
     ...(agentsColumn ? ['virtual' as const] : []),
@@ -477,35 +346,11 @@ export const DocumentsFinder = ({
       ? ['virtual' as const]
       : levels.map((_, index) => `depth:${index}` as const)),
   ]
-
   const { columns: displayedColumns, slots: displayedColumnSlots } = finderRouteColumns({
     agentsColumn, columns, folderCount: levels.length, orgScope, pathname,
     rootColumn, single, slots: columnSlots, virtualColumnKey,
   })
-  const agentsDirectoryActive = knowledge.selectedRoot?.kind === 'agents'
-
-  const statusBar = <FinderStatusStrip
-      itemCount={agentsDirectoryActive
-        ? rootQuery.data?.agentHomes.length ?? 0
-        : virtualColumnKey ? virtualList.length : activeRows.length}
-      message={uploads.statusMessage}
-      more={Boolean(virtualColumnKey && virtualQuery.hasNextPage)}
-      selectedCount={selection.ids.length}
-      showStorage={orgScope}
-      single={single}
-      transferRows={transfers.progressRows}
-      truncated={agentsDirectoryActive
-        ? rootQuery.data?.agentHomesTruncated ?? false
-        : rootQuery.data?.sharedTruncated ?? false}
-      uploads={uploads}
-    />
-
-  // List view is a split affordance: on `single` a column *is* one folder.
   const listView = view === 'list' && !single && !virtualColumnKey && !agentsDirectoryOpen && levels.length > 0
-
-  // The toolbar spans the window in Columns and List, and the reading pane in
-  // Tree, whose menu column runs the full height beside it. Below `split` the
-  // column carries it.
   const toolbar = single ? null : (
     <ScreenHeader
       actions={actions}
@@ -516,27 +361,36 @@ export const DocumentsFinder = ({
       })}
     />
   )
-
-  // Outside the Knowledge section there is no root column, so a failed spaces
-  // read leaves no column to report it — the screen would simply be blank.
-  // Say so where the columns would have been, with the Retry beside it.
-  const scopeReadFailed = !orgScope && knowledge.spacesLoadFailed
-  const treeView = !scopeReadFailed && view === 'tree' && !single
-
+  const scopeReadUnavailable = (knowledge.pagesLoadFailed && Boolean(selectedSpaceId) && !knowledge.selectedSpace)
+    || scopedReadUnresolved || (!orgScope && knowledge.spacesLoadFailed)
+  const treeView = !scopeReadUnavailable && view === 'tree' && !single
+  const bulkDialog = bulkOpen ? <FinderBulkSelection key={activeKey} rows={activeRows} initialIds={selection.ids}
+    canWrite={spaceCanWrite} menus={menus} folderName={activeLevel?.title ?? finderText('documents', 'Documents')}
+    onClose={() => setBulkOpen(false)} /> : null
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-[color:var(--main)] text-[color:var(--tx)]">
       {treeView ? null : toolbar}
       <div className="flex min-h-0 flex-1">
-        {scopeReadFailed ? (
+        {scopeReadUnavailable ? (
           <FinderScopeReadState query={pagesQuery} />
         ) : treeView ? (
           <FinderTreePane activePageId={knowledge.openPageId} activeRootRowId={selectedRootRowId} browseTo={browseTo}
-            createFolderColumnKey={creatingFolderIn} createFolderPending={knowledge.createFolderPending}
+            createFolderColumnKey={creatingFolderIn} createFolderPending={knowledge.createFolderPending} menus={menus}
             onCancelFolder={closeNewFolder} onSubmitFolder={(name) => submitFolder(activeParentPageId, name)}
-            onOpenDocument={(page, path) => openDocument(page, () => knowledge.openPagePath(path))}
+            onOpenDocument={(page, path) => openFileOrDocument(page, () => knowledge.openPagePath(path))}
             onOpenRoot={openRootRow} onCreateSpace={onCreateRootFolder} pagePath={pagePath} pagesQuery={pagesQuery}
             root={rootQuery.data} rootQuery={rootQuery} rowsIn={rowsIn} selectedSpaceId={selectedSpaceId}
+            scopedSpaceId={scope.kind === 'agent' ? selectedSpaceId : undefined}
             documentPane={documentPane} footer={statusBar} header={toolbar}
+            folderContent={selectedSpaceId && activeLevel ? <FinderFolderLanding canWrite={spaceCanWrite}
+              pendingQuery={knowledge.spaceReadPending ? spaceQuery : undefined}
+              empty={(activeParentPageId ? knowledge.childrenOf(activeParentPageId) : knowledge.rootPages).length === 0}
+              folderName={activeLevel.title} target={{ parentPageId: activeParentPageId, spaceId: selectedSpaceId }}
+              onCreateFolder={spaceCanWrite ? () => openNewFolderIn(activeLevel.key) : undefined}
+              onCreateDocument={spaceCanWrite ? () => knowledge.openCreate(activeParentPageId) : undefined}
+              onCreateWireframe={spaceCanWrite ? () => wireframes.openCreate(activeParentPageId) : undefined}
+              onCreateSpreadsheet={spaceCanWrite ? () => spreadsheets.openCreate(activeParentPageId) : undefined}
+              uploads={uploads} /> : undefined}
             onOpenAgent={openAgentHome} projectId={scope.kind === 'project' ? scope.projectId : undefined}
             virtualListing={virtualKind ? { dispatch, kind: virtualKind, openDocument,
               openPageDeepLink: knowledge.openPageDeepLink, query: virtualQuery,
@@ -549,6 +403,10 @@ export const DocumentsFinder = ({
               </div>
             ) : null}
             <FinderListHost
+              showSpaceReviews={!knowledge.sharedItemAccess}
+              rowProps={menus.rowProps}
+              backgroundProps={menus.backgroundProps({ kind: 'folder',
+                parentPageId: levels.at(-1)?.parentPageId ?? null })}
               creatingFolder={creatingFolderIn === levels.at(-1)?.key}
               createFolderPending={knowledge.createFolderPending}
               dispatch={dispatch} level={levels.at(-1) as FinderFolderLevel}
@@ -572,14 +430,16 @@ export const DocumentsFinder = ({
           <div className="min-w-0 flex-1">
             <ColumnBrowserViewport
               activeColumn={displayedColumns.length - 1}
-              columns={displayedColumns}
+              columns={displayedColumns.map((column, index) => index === displayedColumns.length - 1
+                ? <Fragment key="finder-overlays">{column}{archiveDialog}{menus.dialogs}{bulkDialog}
+                    {wireframes.dialog}{spreadsheets.dialogs}{uploads.importDialogs}</Fragment> : column)}
               columnWidths={displayedColumnSlots.map(widthFor)}
               stageScope="knowledge"
             />
           </div>
         )}
       </div>
-      {treeView ? null : statusBar}
+      {treeView || single ? null : statusBar}
       {documentPane && view !== 'tree' ? (
         <div className="absolute inset-0 z-[var(--layer-stack)] bg-[color:var(--main)]">{documentPane}</div>
       ) : null}
@@ -589,9 +449,11 @@ export const DocumentsFinder = ({
         uploads={uploads}
       />
       <UploadLeaveGuard queue={uploads.queue} />
-      {spreadsheets.dialogs}
-      {menus.dialogs}
+      {treeView || listView ? <>{wireframes.dialog}{spreadsheets.dialogs}{uploads.importDialogs}</> : null}
+      {treeView || listView ? <>{menus.dialogs}{bulkDialog}</> : null}
+      {treeView || listView ? archiveDialog : null}
       {transfers.prompt}
+      {newTable.dialog}
     </div>
   )
 }

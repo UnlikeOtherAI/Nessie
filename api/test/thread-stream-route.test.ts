@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerThreadRoutes } from '../src/sections/messaging/routes/threads.js'
+import { registerThreadRoutes } from '../src/routes/threads.js'
 import {
   createWsNotificationDelivery,
   type ThreadSseConnection,
@@ -13,7 +13,7 @@ import {
 import { REALTIME_ENTITLEMENT_TTL_MS } from '../src/realtime/delivery-entitlements.js'
 
 /**
- * `GET /api/threads/:threadId/stream` is the route wiring for F4-3
+ * `GET /api/v1/messaging/threads/:threadId/stream` is the route wiring for F4-3
  * (`docs/reviews/2026-09-05-api-architecture-review.md`): the hub's per-event
  * entitlement recheck (`threadConnectionStillEntitled` in
  * `notification-delivery.ts`) only works when the connection carries its
@@ -28,11 +28,12 @@ const ORGANIZATION_ID = '00000000-0000-4000-8000-000000000001'
 const USER_ID = '00000000-0000-4000-8000-000000000002'
 const CHANNEL_ID = '00000000-0000-4000-8000-000000000003'
 const THREAD_ID = '00000000-0000-4000-8000-000000000004'
+const TEAM_ID = '00000000-0000-4000-8000-000000000005'
 
 const actorContext: AuthorizedActionContext = {
-  actionContext: { requestId: 'request-1' },
+  actionContext: { requestId: 'request-1', sessionId: '40000000-0000-4000-8000-000000000007' },
   actor: { actorId: USER_ID, actorType: 'user', roles: ['member'] },
-  tenant: { organizationId: ORGANIZATION_ID },
+  tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
 } as unknown as AuthorizedActionContext
 
 const threadEvent = (sequence: number) => ({
@@ -43,7 +44,9 @@ const threadEvent = (sequence: number) => ({
   threadId: THREAD_ID,
 })
 
-test('a channel member revoked mid-stream stops receiving GET /api/threads/:id/stream events on the very next one', async () => {
+for (const uoaIdentity of [undefined, { subject: 'uoa-subject', organizationId: 'uoa-org',
+  teamId: 'uoa-team', tokenVersion: 1 } satisfies UoaSessionIdentity]) {
+test(`a ${uoaIdentity ? 'UOA' : 'local'} member receives live replies until revoked`, async () => {
   const prisma = {
     thread: {
       findFirst: async () => ({
@@ -75,7 +78,8 @@ test('a channel member revoked mid-stream stops receiving GET /api/threads/:id/s
   // this is what proves the route hands it a viewer it can re-check against,
   // rather than a bare thread id.
   const { deliverNotification, threadSseConnections } = createWsNotificationDelivery({
-    canAccessChannelEvent: async ({ channelId, organizationId, userId }) => {
+    canAccessChannelEvent: async ({ channelId, organizationId, userId, uoaIdentity: identity }) => {
+      assert.deepEqual(identity, uoaIdentity)
       assert.equal(channelId, CHANNEL_ID)
       assert.equal(organizationId, ORGANIZATION_ID)
       assert.equal(userId, USER_ID)
@@ -106,49 +110,49 @@ test('a channel member revoked mid-stream stops receiving GET /api/threads/:id/s
     }
   })
 
-  await app.register(async (scoped) => {
-    registerThreadRoutes(scoped, {
-      allowedCorsOrigins: [],
-      buildChannelRealtimeScopes: () => [],
-      config: { mode: 'selfHosted' },
-      prisma,
-      realtimeHub: {
-        addSseConnection: async (
-          input: string | { kind: 'thread'; organizationId: string; threadId: string; userId: string },
-          response: { once: (event: 'drain', listener: () => void) => unknown; write: (chunk: string) => boolean },
-        ) => {
-          capturedAddSseInput = input
-          const connection: ThreadSseConnection = {
-            kind: 'thread',
-            channelId: null,
-            hydrating: false,
-            lastSequence: 0,
-            pending: [],
-            response: {
-              once: (event, listener) => response.once(event, listener),
-              write: (chunk) => {
-                written.push(chunk)
-                return response.write(chunk)
-              },
+  registerThreadRoutes(app, {
+    allowedCorsOrigins: [],
+    buildChannelRealtimeScopes: () => [],
+    config: { mode: 'selfHosted' },
+    prisma,
+    realtimeHub: {
+      addSseConnection: async (
+        input: string | { kind: 'thread'; organizationId: string; threadId: string; userId: string;
+          uoaIdentity?: UoaSessionIdentity },
+        response: { once: (event: 'drain', listener: () => void) => unknown; write: (chunk: string) => boolean },
+      ) => {
+        capturedAddSseInput = input
+        const connection: ThreadSseConnection = {
+          kind: 'thread',
+          channelId: null,
+          hydrating: false,
+          lastSequence: 0,
+          pending: [],
+          response: {
+            once: (event, listener) => response.once(event, listener),
+            write: (chunk) => {
+              written.push(chunk)
+              return response.write(chunk)
             },
-            saturated: false,
-            threadId: typeof input === 'string' ? input : input.threadId,
-            viewer:
-              typeof input === 'string'
-                ? null
-                : { organizationId: input.organizationId, userId: input.userId },
-          }
-          threadSseConnections.add(connection)
-          return connection
-        },
-        publishWs: async () => undefined,
-        removeSseConnection: (connection: ThreadSseConnection) => {
-          threadSseConnections.delete(connection)
-        },
+          },
+          saturated: false,
+          threadId: typeof input === 'string' ? input : input.threadId,
+          viewer:
+            typeof input === 'string'
+              ? null
+              : { organizationId: input.organizationId, userId: input.userId, uoaIdentity: input.uoaIdentity },
+        }
+        threadSseConnections.add(connection)
+        return connection
       },
-      requireActorContext: () => actorContext,
-    } as unknown as Parameters<typeof registerThreadRoutes>[1])
-  }, { prefix: '/api/v1/messaging' })
+      publishWs: async () => undefined,
+      removeSseConnection: (connection: ThreadSseConnection) => {
+        threadSseConnections.delete(connection)
+      },
+    },
+    requireActorContext: () => ({ ...actorContext,
+      actionContext: { ...actorContext.actionContext, uoaIdentity } }),
+  } as unknown as Parameters<typeof registerThreadRoutes>[1])
 
   const injected = app.inject({ method: 'GET', url: `/api/v1/messaging/threads/${THREAD_ID}/stream` })
   // Let the handler run past its `await addSseConnection(...)`.
@@ -161,8 +165,11 @@ test('a channel member revoked mid-stream stops receiving GET /api/threads/:id/s
     assert.deepEqual(capturedAddSseInput, {
       kind: 'thread',
       organizationId: ORGANIZATION_ID,
+      teamId: TEAM_ID,
       threadId: THREAD_ID,
       userId: USER_ID,
+      sessionId: actorContext.actionContext.sessionId,
+      uoaIdentity,
     })
 
     await deliverNotification(threadEvent(1))
@@ -192,3 +199,5 @@ test('a channel member revoked mid-stream stops receiving GET /api/threads/:id/s
     await app.close()
   }
 })
+
+}

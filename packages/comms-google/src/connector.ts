@@ -1,3 +1,4 @@
+import { capabilityIsGranted } from '@nessie/schemas/google-capabilities'
 import type {
   CommunicationsConnector,
   ConnectResult,
@@ -176,6 +177,8 @@ export const createGoogleConnector = (
   const renewSubscriptions = async (
     connection: ConnectorConnectionContext,
   ): Promise<SubscriptionDescriptor[]> => {
+    if (!deps.pubsubTopic.trim() || !(capabilityIsGranted('gmail.read', connection.credential.scopes)
+      || capabilityIsGranted('gmail.modify', connection.credential.scopes))) return []
     const watch = await client.watch(connection.credential.accessToken, {
       topicName: deps.pubsubTopic,
     })
@@ -209,18 +212,16 @@ export const createGoogleConnector = (
 
   return {
     provider: 'google',
-    // A configured Gmail watch wakes incremental sync through Pub/Sub. Without
-    // a topic, explicitly join the shared bounded polling lane instead of
-    // silently leaving a connected mailbox with no ongoing reconciliation.
-    ...(deps.pubsubTopic.trim().length === 0
-      ? { incrementalPollingIntervalMs: 5 * 60 * 1000 }
-      : {}),
+    // Pub/Sub is the fast lane; an independent recovery poll always remains.
+    incrementalPollingIntervalMs: 10 * 60 * 1000,
     connect,
     refreshCredentials,
     discoverResources,
     runInitialSync,
     runIncrementalSync,
     processWebhook,
+    readMailAutomationPlacement: (connection, messageId) =>
+      client.readMailAutomationPlacement(connection.credential.accessToken, messageId),
     renewSubscriptions,
     disconnect,
   }

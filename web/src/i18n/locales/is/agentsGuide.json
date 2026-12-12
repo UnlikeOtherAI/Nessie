@@ -1,0 +1,408 @@
+{
+  "intro": "Umboðsmaður er gervigreindarsamstarfsfélagi með nafn, fyrirmæli, líkan og þau verkfæri sem þú leyfir honum að nota. Þú ákveður hvað hann gerir, hvað hann má nota og hver getur unnið með honum. Hann vinnur síðan í samtölum þínum, rásum og verkefnum, og spyr manneskju áður en nokkuð gerist sem þarfnast hennar.",
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "Veldu teymið þitt og opnaðu síðan <strong>Admin</strong> → <strong>Agents</strong>. Notaðu <strong>Mine</strong> fyrir einkaaðstoðarmenn þína, <strong>Shared</strong> fyrir teymisaðstoðarmenn sem þú sérð og <strong>Built-in</strong> fyrir umboðsmenn sem fylgja Nessie.",
+      "<strong>Nýr umboðsmaður</strong> efst á listanum, eða valmyndin <strong>Búa til</strong> → <strong>Umboðsmaður</strong>, býr til nýjan.",
+      "Veldu umboðsmann á listanum til að opna síðu hans. Ef þar er <strong>Open conversation</strong> skaltu nota það til að tala við hann. Skiptu yfir í <strong>Agent Store</strong> á sama skjá til að finna umboðsmenn sem þú getur bætt við teymið.",
+      "Í samtali við einn umboðsmann opnar <strong>Opna síðu umboðsmanns</strong> í titilstikunni síðu hans. Á litlum skjá er það undir <strong>Fleiri aðgerðir á síðu</strong>."
+    ]
+  },
+  "kinds": {
+    "title": "Umboðsmennirnir þrír",
+    "items": [
+      "<strong>Persónulegi aðstoðarmaðurinn þinn.</strong> Allir hafa einn. Samtal hans er einkamál þitt og þar vinnur hann samkvæmt þínum heimildum: þínum skjölum, þínum reikningum, þínum verkefnum.",
+      "<strong>Innbyggðir umboðsmenn.</strong> Merktir <strong>Frá Nessie</strong> og eins í hverju teymi. Hver þeirra á í einkasamtali við þig, vinnur þar samkvæmt þínum heimildum og breytist aðeins þegar Nessie er uppfært.",
+      "<strong>Þínir eigin umboðsmenn.</strong> Þeir sem teymið þitt býr til. Einkaumboðsmaður birtist undir <strong>Mínir</strong>; sameiginlegur undir <strong>Sameiginlegir</strong>."
+    ],
+    "builtInIntro": "Innbyggðir umboðsmenn eru:",
+    "builtIn": [
+      "<strong>Umboðsmannahönnuður</strong> — hannar og setur upp umboðsmenn og teymi umboðsmanna með þér.",
+      "<strong>Afhendingarstjóri</strong> — leiðir umbeðna niðurstöðu í gegnum áætlanagerð, sérfræðivinnu, yfirferð og afhendingu.",
+      "<strong>Verkefnastjóri</strong> — skipuleggur verkefnaborð og ákveður hvaða umboðsmenn vinna verkmiða og hvernig.",
+      "<strong>Mælaborðshönnuður</strong> — smíðar mælaborð úr gögnunum þínum.",
+      "<strong>Fjármálastjóri</strong> — endurbyggir og heldur bókhaldi fyrirtækis við úr raunverulegum gögnum þess, sem drög eða í heild.",
+      "<strong>Vírramma-hönnuður</strong> — breytir smellanlegum vírrömmum.",
+      "<strong>App Release Agent</strong> — Tekur við núverandi útgáfuferli forrita eða hjálpar að setja slíkt upp. Opnaðu samtalið úr lista innbyggðra aðstoðara. Við fyrstu notkun velurðu sjálfstæðar lagfæringar eða endanlegt samþykki þitt. Tengdu nauðsynlega reikninga og tölvur. Aðstoðarinn yfirfer útgáfuupplýsingar, skjámyndir, lýsingar og API-samhæfni og fylgir samþykktri áætlun og útgáfuheimildum. Ef aðgangur rennur út gæti þurft að skrá sig inn aftur."
+    ],
+    "hire": "<strong>Umboðsmannaverslun</strong> hefur einnig hillu <strong>Frá Nessie</strong> með umboðsmönnum sem teymið þitt getur ráðið, til dæmis <strong>Sölustjórann</strong>. Ráðinn umboðsmaður er ekki innbyggður: Hann kemur inn í teymið þitt sem venjulegur sameiginlegur umboðsmaður sem þú getur breytt. Sjá <hire>Ráða umboðsmann sem Nessie býður</hire>."
+  },
+  "designer": {
+    "title": "Búðu til umboðsmann með Umboðsmannahönnuðinum",
+    "intro": "Fljótlegasta leiðin er að lýsa umboðsmanninum og láta Umboðsmannahönnuðinn setja hann upp.",
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Umboðsmenn</strong> → <strong>Nýr umboðsmaður</strong>. Flipinn <strong>Búa til</strong> er opinn.",
+      "Í spjallinu lýsir þú umboðsmanninum með þínum eigin orðum: hvað hann er fyrir, með hverjum hann vinnur og hvað hann má aldrei gera.",
+      "Umboðsmannahönnuðurinn spyr hvað hann þurfi enn að vita og fyllir út <strong>Drög</strong> við hlið spjallsins: nafn, hlutverk, fyrirmæli, líkan, vefaðgang og hver getur notað hann.",
+      "Breyttu hverju sem er í drögunum með <strong>Breyta upplýsingum</strong>, eða haltu áfram að spjalla. <strong>Byrja upp á nýtt</strong> hreinsar þau.",
+      "Ýttu á <strong>Búa til umboðsmann</strong>. Samtal þitt við nýja umboðsmanninn opnast og hann er tilbúinn til vinnu. Ef samtalið opnast ekki skaltu velja <strong>Opna samtal</strong> til að reyna aftur með umboðsmanninum sem þú hefur þegar búið til."
+    ],
+    "continue": "<strong>Halda áfram í spjalli</strong> færir samtalið yfir í þitt eigið samtal við Umboðsmannahönnuðinn, með drögunum með sér. Þar getur hann einnig sett upp nokkra umboðsmenn sem vinna saman og sýnt þér áætlunina áður en nokkuð er vistað.",
+    "figureAlt": "Nýr umboðsmaður á flipanum Búa til: spjall Umboðsmannahönnuðarins öðru megin og drögin að umboðsmanninum hinum megin",
+    "figureCaption": "Nýr umboðsmaður → Búa til. Drögin fyllast út eftir því sem þú lýsir umboðsmanninum.",
+    "phoneAlt": "Nýr umboðsmaður í síma, með spjalli Umboðsmannahönnuðarins"
+  },
+  "advanced": {
+    "title": "Stilltu alla valkosti sjálfur",
+    "steps": [
+      "Opnaðu <strong>Nýr umboðsmaður</strong> og veldu flipann <strong>Ítarlegt</strong>.",
+      "Undir <strong>Auðkenni</strong> gefurðu honum <strong>Nafn</strong> og <strong>Stutta lýsingu</strong>, sem birtist við hlið nafnsins.",
+      "Undir <strong>Hvað hann gerir</strong> skrifarðu <strong>Fyrirmælin</strong>: hvað hann er fyrir og hvernig hann á að standa að verki.",
+      "Undir <strong>Líkan</strong> velurðu hversu hæfur hann á að vera.",
+      "Undir <strong>Aðgangur</strong> kveikirðu á <strong>Deilt með teyminu</strong> fyrir umboðsmann sem teymið þitt getur notað í rásum, eða slekkur á því svo aðeins þú getir notað hann.",
+      "Undir <strong>Verkfæri og forrit</strong> slekkurðu á öllu sem hann á ekki að nota og ýtir síðan á <strong>Búa til umboðsmann</strong>. Samtal þitt við nýja umboðsmanninn opnast."
+    ],
+    "note": "Innbyggð verkfæri eru kveikt nema þú slökkvir á þeim; tengd forrit og varin verkfæri eru slökkt í upphafi."
+  },
+  "hire": {
+    "advertising": "Ráddu auglýsingafulltrúann í umboðsmannaversluninni og opnaðu samtalið. Spurðu hvaða viðskiptavinum teymið þitt hefur aðgang að með UnlikeOtherAI-innskráningunni þinni. Veldu viðskiptavin áður en þú spyrð um herferð. Athugaðu reikning, upphæð og dagsetningar áður en þú samþykkir breytingu. Ef niðurstaðan er óljós skaltu biðja um athugun á herferðinni áður en þú reynir aftur. Skoðaðu auglýsinguna og raunverulegan markhóp fyrir birtingu. Á Amazon skaltu líka athuga vöruna og tilboðið. Hjá Amazon og Microsoft er fjárhæðin fyrir tímabilið tekin frá staðbundið. Dagleg útgjöld geta farið yfir meðaltalið og þjónustuaðilinn hefur ekki staðfest heildarþak. Til að hlaða upp mynd eða myndskeiði skaltu opna efni viðskiptavinarins úr samþykktu beiðninni. Biddu um viðvaranir teymisins og ákvarðanir úr endurskoðunarskrá þess. Í samþykkisbeiðninni er tengill á opinberar reglur þjónustuveitunnar um fjárhagsáætlanir. Ef herferðin breytist meðan þú ferð yfir hana skaltu biðja auglýsingafulltrúann að sýna þér núverandi útgáfu og gera nýja tillögu. Biddu fulltrúann að finna land eða tungumál fyrir drögin, breyta upplýsingum eða forsíðumynd herferðarinnar eða uppfæra texta fyrir tiltekið tungumál og miðil.",
+    "title": "Ráða umboðsmann sem Nessie býður",
+    "intro": "Nessie býður umboðsmenn sem eru gerðir fyrir eitt verk. Sá fyrsti er <strong>Sölustjórinn</strong>: Hann finnur verkefni fyrir fyrirtækið og hjálpar til við að landa þeim eftir söluaðferð Nessie. Þegar þú ræður hann kemur hann inn í teymið þitt sem sameiginlegur umboðsmaður sem þú átt. Þú breytir fyrirmælum hans, líkani og verkfærum eins og hjá hverjum umboðsmanni sem þú bjóst sjálf(ur) til.",
+    "steps": [
+      "Veldu með teymisvalinu það teymi sem umboðsmaðurinn á að vinna fyrir.",
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Umboðsmannaverslun</strong>. Leit að „sala“ í versluninni sýnir spjaldið líka.",
+      "Ýttu á <strong>Ráða</strong> á spjaldinu <strong>Sölustjóri</strong>. Síða umboðsmannsins opnast, með lista <strong>Fyrstu skref</strong> á flipanum <strong>Um</strong>.",
+      "Farðu niður listann. Hver lína opnar staðinn þar sem skrefið er stillt."
+    ],
+    "doorway": "Þú getur líka byrjað á rás í Viðskiptavinum. Þegar enginn á rás semur drög eða svarar býður umboðsmannavalið á rásinni <strong>Eða ráðið Sölustjórann sem Nessie býður</strong>, og það gerir líka skrefið <strong>Hver svarar</strong> í vefspjalli. Eftir ráðninguna kemurðu aftur á rásina með Sölustjórann valinn. Veldu hlutverk hans og ýttu á <strong>Bæta við umboðsmanni</strong>.",
+    "rowsIntro": "Hvað hver lína í <strong>Fyrstu skref</strong> þýðir:",
+    "rows": [
+      "<strong>Bættu honum í samtal verkefnis, svo teymið geti falið honum vinnu</strong> — teymið þitt felur Sölustjóranum vinnu í samtali verkefnis. Eigandi eða stjórnandi fyrirtækisins bætir honum þar við.",
+      "<strong>Gefðu honum hlutverk á rás í Viðskiptavinum</strong> — með hlutverk á rás les hann rásina, og með hlutverk sem semur drög eða svarar svarar hann viðskiptavinum þar. Stjórnandi rásarinnar gefur hlutverkið. Þegar línan segir að endurnýja þurfi hlutverkið opnarðu rásina og endurnýjar það.",
+      "<strong>Leyfðu honum að gera rannsóknir</strong> — leyfir honum að rannsaka fyrirtæki og markaði. Eigandi eða stjórnandi fyrirtækisins leyfir það á síðu rannsóknarþjónustunnar. Sé rannsóknum ekki kveikt á fyrir teymið segir línan að kveikja þurfi á þeim fyrst.",
+      "<strong>Tengdu viðskiptavinaskrár teymisins</strong> — teymið velur hvar viðskiptavinaskrárnar eru geymdar. Sýnt þar til valið er gert.",
+      "<strong>Leyfðu þessum umboðsmanni að lesa viðskiptavinaskrár</strong> — kveikir á verkfærinu sem les viðskiptavinaskrár. Eigandi eða stjórnandi fyrirtækisins gerir það; línan opnar rofann undir Aðgangi umboðsmannsins."
+    ],
+    "rowsAfter": "Lína sem þú getur ekki sinnt sjálf(ur) segir hver getur það og hefur engan tengil. Þegar allar línur eru búnar kemur ein lína í stað listans: <strong>Tilbúinn.</strong> <strong>Opnaðu verkefnasamtal hans til að fela honum vinnu.</strong>",
+    "notes": [
+      "Þar til Nessie hefur gefið út söluaðferðina sem Sölustjórinn vinnur eftir stendur á spjaldi hans <strong>Sölustjórinn er ekki tiltækur ennþá. Nessie þarf fyrst að gefa út söluaðferð sína.</strong> Ekki er hægt að ráða hann fyrr.",
+      "Teymi hefur einn Sölustjóra. Þegar hann er ráðinn stendur <strong>Í þessu teymi</strong> á spjaldinu og það opnar hann. Ef annar umboðsmaður í teyminu ber þegar nafn hans skaltu endurnefna þann umboðsmann og ráða aftur.",
+      "Ráðning veitir ekkert umfram það sem spjaldið telur upp. Rannsóknir, viðskiptavinaskrár og afganginn af <strong>Fyrstu skref</strong> veita þeir sem alltaf veita þau.",
+      "Hann les söluaðferð sína í upphafi hvers verkefnis. Sé aðferðin dregin til baka getur hann ekki hafið verkefni fyrr en hún er gefin út aftur.",
+      "Umboðsmaður sem Nessie býður getur komið með eigin undirmenn. Spjaldið hans segir hve margir þeir eru og þegar hann er ráðinn eru þeir allir búnir til, þegar tengdir honum. Þú finnur þá í flipanum <strong>Undirmenn</strong> hjá umboðsmanninum.",
+      "Umboðsmaður getur fylgt með leiðbeiningum um að koma sér af stað. Þegar svo er, opnast samtalið við hann um leið og þú ræður hann, og hann fer í gegnum þær með þér: hvað á að tengja og hvaða tímaáætlanir á að setja upp. Hann setur aðeins upp tímaáætlun eftir að þú hefur samþykkt hana. Báðar leiðbeiningarnar haldast í skjölum hans sem <strong>INSTALL.md</strong> og <strong>IMPORT.md</strong>."
+    ],
+    "access": {
+      "title": "Það sem ráðinn umboðsmaður biður um",
+      "intro": "Sumir umboðsmenn sem Nessie útvegar þurfa meira en eigin verkfæri: að halda utan um verkbeiðnir á töflum verkefnisins síns, lesa dagatöl eins og hver og einn deilir þeim, breyta dagatalsfærslum fyrir þann sem biður, nota vafra eða lesa tölvupóst þess sem biður. Spjaldið þeirra telur þetta upp undir <strong>Með ráðningu leyfir þú honum líka:</strong> áður en þú ýtir á <strong>Ráða</strong>.",
+      "items": [
+        "<strong>Ráða</strong> veitir allt á listanum sem þú mátt veita. Verkbeiðnir á töflum verkefnisins getur hver sem má breyta umboðsmanninum veitt; afgangurinn þarf eiganda eða stjórnanda fyrirtækisins.",
+        "Það sem þú mátt ekki veita er merkt <strong>(eigandi eða stjórnandi teymis veitir þetta)</strong>. Umboðsmaðurinn kemur inn án þess og eigandi eða stjórnandi getur kveikt á því síðar í <strong>Fyrstu skref</strong> á flipanum <strong>Um</strong> hjá umboðsmanninum.",
+        "Hvert þeirra hefur sinn eigin rofa í <strong>Fyrstu skref</strong> fyrir þann sem má veita það eða taka það af."
+      ],
+      "note": "Sölustjórinn biður ekki um neitt af þessu."
+    }
+  },
+  "store": {
+    "title": "Finndu og deildu afritum í Agent Store",
+    "intro": "Agent Store gerir þér kleift að bæta við afriti af umboðsmanni sem einhver hefur birt eða undirbúa einn af þínum eigin fyrir aðra til að bæta við. Afritið hefur eigin stillingar og aðgang í teyminu sem bætir því við.",
+    "install": {
+      "title": "Bættu við umboðsmanni sem einhver birti",
+      "figureAlt": "Agent Store-færsla með Checks-flipann opinn og hnappinn Add to my team sýnilegan.",
+      "figureCaption": "Opnaðu Checks til að sjá hvenær færslan var yfirfarin og hvort starfsfólk Nessie hafi skoðað hana.",
+      "steps": [
+        "Skiptu yfir í teymið sem þarf umboðsmanninn. Opnaðu <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>. Leitaðu eftir heiti eða þrengdu niðurstöðurnar með <strong>Who it is for</strong> og <strong>Category</strong>.",
+        "Opnaðu færsluna og lestu <strong>What's inside</strong> fyrir nákvæmar leiðbeiningar. Skoðaðu <strong>Checks</strong> til að sjá hvað var athugað og hvort starfsfólk Nessie hafi yfirfarið það.",
+        "Veldu <strong>Add to my team</strong>. Stilltu heiti, líkan og <strong>Who can use it</strong>. Veldu hvaða valfrjálsa efni á að fylgja með og hvaða verkfæri eða tengd forrit það má nota. Leiðbeiningarnar fylgja alltaf. Á þessu skrefi velurðu hvort afritið sé einka- eða sameiginlegt.",
+        "Ýttu á <strong>Add agent</strong>. Opnaðu flipann <strong>About</strong> og leitaðu undir <strong>From the Agent Store</strong> að tengingum eða heimildum sem enn vantar. Ef einhverjar minningar sem þú valdir hlóðust ekki inn skaltu nota <strong>Load the rest</strong>."
+      ],
+      "after": "Skilríki, ferill og heimildir útgefandans verða áfram hjá upprunalega umboðsmanninum. Tímaáætlanir sem fylgja með koma óvirkar. Ef <strong>See what changed</strong> birtist er nýrri útgáfa skráð. Afritið þitt heldur núverandi útgáfu."
+    },
+    "publish": {
+      "title": "Birtu afrit af umboðsmanni þínum",
+      "steps": [
+        "Opnaðu umboðsmann sem þú stjórnar og veldu <strong>Publish to the Agent Store</strong>, eða opnaðu <strong>Agent Store</strong> og veldu <strong>Publish your agent</strong>.",
+        "Fylltu út færsluna. Undir <strong>Who can add it</strong> skaltu velja <strong>Your team</strong> eða <strong>Your organisation</strong>. Eigandi eða stjórnandi fyrirtækis getur einnig valið <strong>Public</strong> fyrir innskráða meðlimi alls þessa Nessie. Opinberar færslur þurfa yfirferð starfsfólks Nessie.",
+        "Undir <strong>What travels</strong> skaltu velja efnið sem þú vilt deila og velja síðan <strong>Prepare for publishing</strong>. Bæði leiðbeiningaskjölin fylgja. Veldu aðeins skjöl og lært efni sem áhorfendur þínir mega lesa.",
+        "Lestu textann sem var undirbúinn. Breyttu eða útilokaðu allt sem athuganirnar krefjast að þú lagir. Þar sem þú ert beðin(n) um ákvörðun skaltu fara yfir textann áður en þú samþykkir hann. Birtu þegar athuganirnar eru loknar eða sendu opinbera útgáfu í yfirferð."
+      ],
+      "after": "Farðu aftur í <strong>Agent Store</strong> → <strong>Yours</strong> til að halda áfram með drög eða athuga innsendingu. Á skráðum umboðsmanni skaltu opna <strong>Manage</strong> til að birta nýja útgáfu eða velja <strong>Withdraw from the store</strong>. Afturköllun stöðvar nýjar uppsetningar. Afrit sem þegar hafa verið bætt við halda áfram að virka. Innbyggða umboðsmenn, tímabundna aðstoðarmenn, umboðsmenn ytri vara og umboðsmenn sem nota líkan á eigin tölvu er ekki hægt að birta."
+    }
+  },
+  "page": {
+    "portrait": "Veldu blýantinn á mynd umboðsmannsins til að hlaða upp mynd eða teikna nýja í myndastíl teymisins þíns, eða í öðrum stíl fyrir þessa einu mynd. Forskoðaðu hana áður en þú vistar. Ný teikning er rukkuð á teymið.",
+    "title": "Síða umboðsmannsins",
+    "intro": "Allt um einn umboðsmann er á síðu hans, í flipum. Sá sem stýrir umboðsmanninum breytir honum á staðnum og hver breyting vistast um leið og hún er gerð; aðrir sjá sömu flipa í skrifvörðu formi.",
+    "items": [
+      "<strong>Um</strong> — það sem þarfnast athygli, nafn hans og stutt lýsing, fyrirmæli hans, líkan og hvar hann vinnur. Umboðsmaður sem ráðinn er úr <strong>Frá Nessie</strong> sýnir hér einnig <strong>Fyrstu skref</strong>.",
+      "<strong>Færni</strong> — færnin sem leiðbeinir því hvernig hann vinnur.",
+      "<strong>Verkefni</strong> — endurnýtanlegir gátlistar sem hann vinnur í gegnum, þegar verkefni eru kveikt.",
+      "<strong>Undirmenn</strong> — umboðsmennirnir sem hann getur falið vinnu.",
+      "<strong>Kveikjur</strong> — allt sem vekur hann: tímaáætlanir, atburðir, vefkrókar og handvirkar ræsingar. Sjá <automations>kveikjur og sjálfvirkni</automations>.",
+      "<strong>Ítarlegt</strong> — það sem þú opnar sjaldan: <strong>Skjöl</strong> hans, <strong>Minningar</strong>, <strong>Aðgangur</strong> (hvað hann má nota og hver má nota hann) og <strong>Virkni</strong> (samtöl og keyrslur sem mistókust), síðan rofinn fyrir verkefni og eyðing hans."
+    ],
+    "header": "Efst á síðunni er <strong>Open conversation</strong> í boði fyrir umboðsmenn sem þú getur talað beint við. Ef þú getur skoðað sameiginlegan umboðsmann en ekki breytt honum skaltu nota <strong>Create a copy you own</strong> til að búa til þitt eigið afrit. Undir heitinu, á hverjum flipa, sérðu hvað umboðsmaðurinn er að gera og hver stjórnar honum. <strong>Stop</strong> birtist meðan hann vinnur.",
+    "figureAlt": "Síða umboðsmanns á flipanum Um, með röð flipa frá Um til Ítarlegt",
+    "figureCaption": "Síða umboðsmanns. Hver flipi er einn hluti uppsetningarinnar.",
+    "assistantTitle": "Fáðu hjálp við að breyta umboðsmanni",
+    "assistant": "Á umboðsmanni sem þú stýrir opnarðu <strong>Aðstoðarmann</strong> lengst til hægri á titilstikunni, eða úr <strong>Fleiri aðgerðum á síðu</strong> á litlum skjá. Veldu <strong>Hönnunaraðstoðarmaðurinn</strong>. Biddu hann um að breyta fyrirmælum, nafni, hlutverki, líkani eða verkfærum umboðsmannsins. Þú getur skipt yfir í <strong>Hjálp</strong> fyrir skriflegar leiðbeiningar eða <strong>Aðstoðarmann</strong> fyrir almenna hjálp við síðuna. Á þessu tæki man spjaldið á öllum síðum hvort það er opið eða lokað og hvort þú valdir Hjálp eða Aðstoðarmann. Þegar þú ferð úr hönnuðinum birtist almenni Aðstoðarmaðurinn. Samtalið og ólokin skilaboð varðveitast. Hönnunaraðstoðarmaðurinn er tiltækur þegar fyrirmælin hafa hlaðist, nema á Færni og Minningum."
+  },
+  "portraits": {
+    "title": "Veldu hvernig umboðsmenn þínir líta út",
+    "intro": "Sérhver umboðsmaður fær sæta mynd, teiknaða í þeim stíl sem teymið velur. Persónan gefur vísbendingu um starf umboðsmannsins, fólk fær fjölbreytt andlit, hár og húðlit, og hver umboðsmaður heldur sínum eigin bakgrunnslit.",
+    "steps": [
+      "Opnaðu <strong>Stillingarnar þínar</strong>, veldu <strong>Útlit</strong> og síðan flipann <strong>Myndir umboðsmanna</strong>.",
+      "Veldu stíl. Hann vistast um leið og þú ýtir á hann og gildir um allar myndir sem teiknaðar eru eftir það. Fyrir <strong>Alveg sérsniðið</strong> lýsirðu stílnum með þínum eigin orðum.",
+      "Til að færa umboðsmenn sem þú átt nú þegar í nýja stílinn, veldu <strong>Teikna upp aftur</strong> undir <strong>Núverandi myndir</strong>."
+    ],
+    "styles": [
+      "<strong>Vingjarnlegir fagmenn</strong> — teiknaðir mannlegir samstarfsmenn.",
+      "<strong>Ljósmyndarealískir fagmenn</strong> — samstarfsmenn sem líta út eins og raunverulegt fólk.",
+      "<strong>Skógarleiðsögumenn</strong> — skógardýr úr klipptum pappír.",
+      "<strong>Retró-hjálparar</strong> — silkiprentaðir vélmenni.",
+      "<strong>Töfraskrifborðið</strong> — skrifborðshlutir sem lifna við.",
+      "<strong>Litlu Nessie-arnir</strong> — litlar vatnaverur.",
+      "<strong>Alveg sérsniðið</strong> — hvaða stíl sem þú lýsir."
+    ],
+    "notes": [
+      "Eigendur og stjórnendur velja stíl teymisins og geta sett einn stíl fyrir öll teymi fyrirtækisins. Aðrir sjá stílinn í notkun og hverjum þeir eiga að spyrja.",
+      "Umboðsmenn úr Umboðsmannaversluninni og Sölustjórinn koma með mynd teiknaða í hverjum stíl nema Alveg sérsniðið, svo myndin kostar ekkert. Allar aðrar teikningar eru rukkaðar á teymið þitt.",
+      "Endurteikning heldur myndum sem fólk hefur hlaðið upp og myndum sem þegar eru í stílnum."
+    ]
+  },
+  "instructions": {
+    "title": "Segðu honum hvað hann á að gera",
+    "items": [
+      "<strong>Fyrirmæli</strong> á flipanum <strong>Um</strong> eru þar sem sérhver keyrsla hefst. Segðu hvað umboðsmaðurinn er fyrir, hvernig hann á að vinna og hvenær hann á að spyrja. Þau vistast sem <code>AGENTS.md</code> skjal umboðsmannsins. Það sem umboðsmaðurinn lærir um óskir þínar í samtali geymist í minni hans. Þú breytir varanlegum fyrirmælum hans hér.",
+      "Fyrirmælin mega vera eins löng og verkið krefst: umboðsmaðurinn les þau alltaf í heild. Þegar þau eru löng bendir <strong>Um</strong> á það, því styttri fyrirmæli skilja eftir meira rými fyrir sjálft verkið.",
+      "<strong>Fleiri valkostir</strong> undir fyrirmælunum geyma <strong>Rödd og framkoma</strong>: hvernig umboðsmaðurinn talar við fólk (veldu stíl eins og <strong>Stutt og beint</strong>, og breyttu síðan orðalaginu) og röddina sem hann talar með í símtali. Vinnustíll hans er geymdur í <code>personality.md</code>.",
+      "<strong>Ítarlegt</strong> → <strong>Skjöl</strong> er eigið skjalasvæði umboðsmannsins. Settu þar viðmiðunarefni og hann les það þegar hann vinnur. Skjal má deila þrengra en umboðsmanninum sjálfum.",
+      "Ef <strong>About</strong> sýnir <strong>Restore required instructions</strong> hefur einhver sett skrá sem umboðsmaðurinn þarf í geymslu. Sá sem stjórnar umboðsmanninum getur valið <strong>Restore required file</strong> til að endurheimta hana með vistuðum ferli.",
+      "Haltu leyndarmálum utan leiðbeininga og skjala. Allir sem geta lesið skjöl umboðsmannsins geta lesið þau."
+    ]
+  },
+  "skills": {
+    "title": "Gefðu honum færni",
+    "intro": "Færni er útgefið safn fyrirmæla fyrir eina tegund verka, til dæmis söluaðferð Nessie. Flipinn <strong>Færni</strong> hjá umboðsmanninum sýnir færnina sem hann má nota, hverja með tveimur rofum.",
+    "items": [
+      "<strong>… má nota þetta</strong>, með nafni umboðsmannsins — umboðsmaðurinn veit að færnin er til og opnar hana þegar verkefni þarf á henni að halda.",
+      "<strong>Lesa í upphafi hvers verkefnis</strong> — umboðsmaðurinn fær aðalsíðu færninnar í upphafi hvers verkefnis. Færni getur haft fleiri síður. Umboðsmanninum eru sögð nöfn þeirra og hann les síðu aðeins þegar verkefnið þarf á henni að halda."
+    ],
+    "note": "Færni sem er lesin í upphafi hvers verkefnis ætti því að hafa á aðalsíðunni það sem hvert verkefni þarf. Sé færni, sem stillt er á að lesa í upphafi hvers verkefnis, dregin til baka getur umboðsmaðurinn ekki hafið verkefni fyrr en hún er gefin út aftur. Ef aðalsíður þessarar færni eru samanlagt of langar til að komast fyrir við hlið verkefnisins les umboðsmaðurinn þær sem komust ekki fyrir áður en hann hefst handa."
+  },
+  "access": {
+    "title": "Veldu hvað hann má nota",
+    "intro": "Opnaðu flipann <strong>Ítarlegt</strong> hjá umboðsmanninum og veldu <strong>Aðgangur</strong>. Hver rofi vistast um leið og þú ýtir á hann, og rofi hvers hluta kveikir eða slekkur á öllum hlutanum.",
+    "items": [
+      "<strong>Hver má nota hann</strong> — hvort umboðsmaðurinn er einkamál eða deilt með teyminu, og hver á hann.",
+      "<strong>Verkfæri og forrit</strong> — verkfæri Nessie sjálfs, eins og vefleit, skjöl og verkmiðar, og forritin sem teymið þitt hefur tengt.",
+      "<strong>Forritunarlotur</strong> — aðskildar heimildir til að lesa og stjórna lotum. Að virkja heimild gerir ekki aðgerð sem er ekki studd aðgengilega.",
+      "<strong>Skýjavafri</strong> — leyfir umboðsmanninum að nota vefsíður í vafra teymisins. Eigandi eða stjórnandi fyrirtækisins kveikir á honum. Sjá <browsers>umboðsmenn með vöfrum</browsers>.",
+      "<strong>Tölvupóstur</strong> — gefur umboðsmanninum eigið netfang.",
+      "<strong>Computers, apps and research</strong> vísar á hvar þú veitir aðgang. Notaðu flipann <strong>Agents</strong> á tölvu, <strong>Agents with access</strong> í forriti eða síðu rannsóknarþjónustunnar. Til að leyfa umboðsmanninum að nota tengdan reikning skaltu fylgja tenglinum í <strong>Connected accounts</strong> og stjórna aðgangi á reikningnum sjálfum.",
+      "<strong>Rásir í Viðskiptavinum</strong> — hver rás í Viðskiptavinum sem umboðsmaðurinn er á í þessu teymi: tegund hennar, hlutverk umboðsmannsins þar, hvort umboðsmaðurinn hefur fyrirmæli fyrir hana, og fyrir vefspjall möppurnar sem hann svarar úr og sjálfvirk svör dagsins. Hver lína opnar síðu rásarinnar þar sem hlutverki og fyrirmælum er breytt. Hlutinn segir einnig: „Þegar þessi umboðsmaður svarar gestum vefsins getur hann aðeins notað völdu svarmöppurnar og verkfærin fyrir svör til viðskiptavina.“"
+    ],
+    "check": "Ef þú hefur kerfisstjóraheimild hjá UnlikeOtherAI býður <strong>Tools and apps</strong> upp á <strong>Check access</strong> til að sjá hverju umboðsmaðurinn nær og hvers vegna.",
+    "protected": "Skýjavafrinn, verkefnaverkfæri og önnur varin verkfæri eru veitt af eiganda eða stjórnanda fyrirtækisins.",
+    "figureAlt": "Flipinn Aðgangur hjá umboðsmanni, með rofum fyrir verkfæri hans og tengd forrit",
+    "figureCaption": "Aðgangur: hver rofi vistast um leið og þú ýtir á hann."
+  },
+  "email": {
+    "title": "Netfangið hans",
+    "steps": [
+      "Hver umboðsmaður fær sitt eigið netfang. Opnaðu flipann <strong>Ítarlegt</strong> hjá umboðsmanninum, veldu <strong>Aðgangur</strong> og farðu í <strong>Tölvupóstur</strong> til að sjá netfangið og nafnið sem hann sendir undir: nafn umboðsmannsins og nafn teymisins þíns.",
+      "Kveiktu á <strong>Taka á móti tölvupósti</strong>. Fólk í teyminu þínu getur þá sent honum tölvupóst. Jev skoðar hvert skeyti fyrst og heldur öllu sem reynir að taka yfir umboðsmanninn í <strong>Sóttkví</strong>.",
+      "Undir <strong>Þegar tölvupóstur berst</strong> skrifarðu hvað hann á að gera við póstinn, til dæmis opna verkmiða fyrir hverja Sentry-viðvörun, og ýtir á <strong>Vista fyrirmæli</strong>. Án fyrirmæla geymir hann póstinn í pósthólfinu og gerir ekkert við hann.",
+      "Til að leyfa einhverjum utan teymisins að senda honum tölvupóst skaltu bæta viðkomandi við <strong>Leyfðir sendendur</strong>: netfangi, eða @ og léni fyrir alla þar. Fólk sem umboðsmaðurinn sendir tölvupóst eftir að þú ýtir á <strong>Senda</strong> er bætt við fyrir þig. Póstur frá <strong>Lokaðir sendendur</strong> fer beint í <strong>Ruslpóst</strong>.",
+      "Kveiktu á <strong>Getur skrifað tölvupóst sem þú sendir</strong> ef hann á að skrifa tölvupósta. Þú ýtir á <strong>Senda</strong> á hvern þeirra.",
+      "Kveiktu á <strong>Sendu mér það sem hann sendir</strong> til að fá tölvupóstana sem hann sendir fólki sem biður um þá, eins og vikuskýrslu. Hver og einn kveikir á því og slekkur fyrir sig. Eigandi eða stjórnandi liðsins heimilar umboðsmanninum fyrst að senda þeim, og tölvupóstur sem nefnir eitthvað sem einhver lesandi hans gæti ekki séð bíður þar til eigandi umboðsmannsins ýtir á <strong>Senda</strong>.",
+      "Opnaðu <strong>Opna pósthólf</strong> til að lesa póstinn hans og heila þræði. Þú getur ekki skrifað þaðan; biddu umboðsmanninn um það í staðinn. Póstur í <strong>Ruslpósti</strong> eða <strong>Sóttkví</strong> er eytt eftir sjö daga. <strong>Endurheimta í pósthólf</strong> eða <strong>Sleppa í pósthólf</strong> sækir skeyti aftur, og <strong>Loka á sendanda</strong> stöðvar einhvern til frambúðar."
+    ],
+    "note": "Tölvupóstur fer eftir því hvernig Nessie er sett upp hjá þér. Þar sem hann er ekki uppsettur segir flipinn <strong>Tölvupóstur er ekki í boði hér ennþá.</strong>"
+  },
+  "phone": {
+    "title": "Rödd hans í símanum",
+    "text": "<strong>Um</strong> → <strong>Líkan</strong> → <strong>Fleiri valkostir</strong> → <strong>Símarödd</strong> velur líkanið og röddina sem umboðsmaðurinn talar með í símtali. Símanúmer teymisins eru sjálf sett upp í Viðskiptavinum; sjá <crm>símanúmer og rásir viðskiptavina</crm>. Í símtali við gest heilsar umboðsmaðurinn þeim sem hringir án þess að nota einkafyrirmæli sín."
+  },
+  "model": {
+    "title": "Veldu líkan hans",
+    "steps": [
+      "Opnaðu flipann <strong>Um</strong> hjá umboðsmanninum og farðu í <strong>Líkan</strong>.",
+      "Undir <strong>Hversu hæfur á hann að vera?</strong> velurðu stig, frá <strong>Lágt</strong> til <strong>Ultra</strong>. Hvert sýnir hvaða líkan það keyrir á og um það bil hversu mörg svör eða lengri verkefni einhver fjöldi eininga kaupir; hærra stig kostar meira fyrir sömu vinnu. Stig sem þú mátt ekki velja er grátt og segir hvers vegna; sjá <levelAccess>Hver getur valið stig</levelAccess>.",
+      "Undir <strong>Hugsun</strong> heldurðu <strong>Staðlað</strong>, eða velur <strong>Hratt</strong> fyrir hraðari svör eða <strong>Ítarleg</strong> fyrir vandvirkari; sjá <thinking>Hugsun</thinking>.",
+      "Opnaðu <strong>Fleiri valkosti</strong> til að keyra umboðsmanninn á einu af þínum eigin líkönum í staðinn, til að stilla <strong>Áreynslu</strong> (hversu mikið líkanið hugsar) á þínu eigin líkani, og fyrir <strong>Vinnusamhengi</strong>, sem getur leyft umboðsmanninum að ákveða hvað hann heldur í huga í löngum verkefnum."
+    ],
+    "notes": [
+      "Þú velur stig, aldrei líkan eftir nafni. Þeir sem reka Nessie velja líkanið á bak við hvert stig og hversu mikið það hugsar. Þegar þeir breyta því notar umboðsmaðurinn þinn nýja líkanið frá næstu keyrslu.",
+      "Claude getur enn hugsað þótt lægsta stig rökhugsunar sé valið.",
+      "Hvaða líkan er á bak við stig fer einnig eftir því hvar líkön teymisins mega keyra; sjá <residency>Hvar líkön keyra</residency>. Keyri teymið aðeins á einum stað, segir línan undir stiginu það, til dæmis „Unnið innan Evrópusambandsins.“",
+      "Til að keyra umboðsmann á gervigreindaráskrift sem þú greiðir nú þegar fyrir, tengdu hana undir <strong>Tengdir reikningar</strong>. Umboðsmaður getur einnig keyrt á líkani á þinni eigin tölvu; sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>.",
+      "Ef ekkert líkan er sett upp fyrir staðinn þar sem líkön teymisins mega keyra, segir líkanreiturinn það og nefnir staðinn. Veldu eitt af þínum eigin líkönum, eða biddu eiganda eða stjórnanda að velja annan stað.",
+      "Til að keyra hann á líkani sem þú hýsir, með Ollama eða öðrum líkanaþjóni á þinni eigin tölvu eða staðarneti, sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>. Staðbundin líkön detta aldrei yfir á skýjaveitu."
+    ],
+    "thinking": {
+      "title": "Hugsun",
+      "intro": "Hugsun ákvarðar hversu lengi líkan umboðsmannsins hugsar fyrir hvert skref. Hvert stig er stillt þannig að það hugsi ákveðið magn og Hugsun gerir umboðsmanninn hraðari eða vandvirkari en það. Hún birtist undir líkanreitnum á meðan umboðsmaðurinn er á stigi.",
+      "words": [
+        "<strong>Hratt</strong> — hugsar minna fyrir hvert skref. Svör berast fyrr.",
+        "<strong>Staðlað</strong> — magn hugsunar sem stigið er stillt fyrir. Sérhver umboðsmaður byrjar hér.",
+        "<strong>Ítarleg</strong> — hugsar lengur fyrir hvert skref. Svör taka lengri tíma og keyrsla notar venjulega 10–30% fleiri einingar. Þar sem Ítarleg keyrir á hæstu stillingu líkansins bætir reiturinn við að langt verkefni geti tekið 30 mínútur eða meira."
+      ],
+      "notes": [
+        "Val sem stigið býður ekki upp á er grátt og línan undir því segir það.",
+        "Þeir sem reka Nessie ákveða hvað Staðlað og Ítarleg þýða á hverju stigi. Val þitt heldur merkingu sinni þegar þú færir umboðsmanninn á annað stig.",
+        "Ef stig hættir að bjóða val umboðsmannsins notar umboðsmaðurinn Staðlað, og líkanreiturinn hans segir það.",
+        "Hratt eða Ítarleg birtist við hliðina á stiginu á flipanum <strong>Um</strong> hjá umboðsmanninum og í umboðsmannaspjaldi rásar, til dæmis <strong>Hátt · Ítarleg hugsun</strong>. Staðlað bætir engu við.",
+        "Á einu af þínum eigin líkönum er engin hugsunarstýring: <strong>Fleiri valkosti</strong> heldur <strong>Áreynslu</strong> á kvarða veitandans."
+      ]
+    },
+    "residency": {
+      "title": "Hvar líkön keyra",
+      "intro": "Eigendur og stjórnendur velja hvar beiðnir til líkana fyrirtækisins eru unnar. Sérhver umboðsmaður á stigi keyrir þá aðeins á líkönum sem vinna úr beiðnum þar. Þetta snýst um vinnsluna: það breytir ekki því hvar Nessie geymir gögnin þín.",
+      "steps": [
+        "Opnaðu <strong>Stjórnun</strong> → <strong>Gervigreindarlíkön</strong>.",
+        "Undir <strong>Hvar líkön keyra</strong> velurðu <strong>Hvar sem er</strong>, <strong>Aðeins Bandaríkin</strong> eða <strong>Aðeins Evrópusambandið</strong>. Hvert kort sýnir verð sitt og þau líkön sem stig þess keyra á.",
+        "Lestu valgluggann. Hann sýnir hvað breytist: hvar beiðnir eru unnar, verðið og sérhvert stig sem keyrir á öðru líkani þar. Staðfestu með hnappnum sem nefnir staðinn, til dæmis <strong>Nota aðeins Evrópusambandið</strong>.",
+        "Til að öll teymi keyri á þessum stað með stillingum stiganna frá fyrirtækinu, kveiktu á <strong>Krefjast þessara stillinga fyrir hvert teymi</strong>. Sé rofinn slökktur er staðurinn aðeins sjálfgefinn og hvert teymi getur valið sinn eigin.",
+        "Til að velja fyrir eitt teymi meðan rofinn er slökktur skaltu skipta yfir í það teymi. Undir <strong>Hvar líkön keyra fyrir</strong> og nafni teymisins velurðu <strong>Fylgja fyrirtækinu</strong> eða einn af þremur stöðum, og staðfestir. Eigendur og stjórnendur teymisins geta einnig gert þetta."
+      ],
+      "words": [
+        "<strong>Hvar sem er</strong> — hver veitandi vinnur beiðni á því svæði sem hann velur sjálfur. <strong>Staðlað verð</strong>. Fyrirtæki sem hefur ekki valið neitt notar þetta.",
+        "<strong>Aðeins Bandaríkin</strong> — sérhver beiðni er unnin í Bandaríkjunum. <strong>10% meira</strong>.",
+        "<strong>Aðeins Evrópusambandið</strong> — sérhver beiðni er unnin í Evrópusambandinu. <strong>10% meira</strong>.",
+        "<strong>Fylgja fyrirtækinu</strong> — teymið notar stað fyrirtækisins og breytist þegar fyrirtækið breytir honum.",
+        "<strong>Ekki tiltækt</strong> — ekkert líkan er sett upp fyrir þennan stað á þessu Nessie, þannig að ekki er hægt að velja hann. Spurðu þann sem rekur Nessie."
+      ],
+      "notes": [
+        "Teymi sem keyrir á einu svæði kostar 10% meira en Hvar sem er. Veitendur líkananna taka þetta gjald fyrir vinnslu á einu svæði. Það rennur til þeirra, ekki til Nessie.",
+        "Meðan rofinn er slökktur getur teymi valið hvaða stað sem er, líka Hvar sem er þegar fyrirtækið hefur valið svæði. Teymi sem hefur ekki valið fylgir fyrirtækinu.",
+        "Ef þú kveikir á rofanum færist hvert teymi yfir á stað fyrirtækisins; valglugginn segir hversu mörg teymi færast. Slökkvir þú aftur fær hvert teymi til baka þann stað sem það valdi áður.",
+        "Sérhver umboðsmaður breytist við næstu keyrslu. Keyrslur í gangi ljúka þar sem þær hófust. Umboðsmenn á eigin líkani einstaklings verða ekki fyrir áhrifum.",
+        "Stig getur keyrt á öðru líkani á einum stað en öðrum, því líkan er aðeins boðið þar sem veitandi þess getur unnið úr því. <strong>Stig sem fólk getur valið úr</strong> á sömu síðu sýnir hvað hvert stig keyrir á fyrir teymið.",
+        "Hvar sem er nær ekki yfir Kína: Nessie býður ekki upp á líkön frá kínverskum veitendum.",
+        "Aðrir sjá undir <strong>Stjórnun</strong> → <strong>Gervigreindarlíkön</strong> hvar líkön teymis þeirra keyra, hver ákvað það, verðið og hvern þeir eiga að spyrja. Síða teymisins sýnir það líka, undir <strong>Yfirskriftir</strong>.",
+        "Valið nær til líkananna sem fyrirtækið þitt greiðir fyrir. Líkan á tölvu einstaklings er áfram aðgengilegt honum; <strong>Gervigreind á tölvum fólks</strong> á sömu síðu leyfir eða stöðvar þá uppsetningu."
+      ]
+    },
+    "levelAccess": {
+      "title": "Hver getur valið stig",
+      "intro": "Eigendur og stjórnendur ákveða, stig fyrir stig, hver má velja það stig fyrir umboðsmann.",
+      "words": [
+        "<strong>Allir</strong> — sérhver meðlimur sem má breyta líkani umboðsmannsins. Sérhvert stig byrjar svona.",
+        "<strong>Aðeins stjórnendur</strong> — aðeins stjórnendur: eigendur og stjórnendur fyrirtækisins, og eigendur og stjórnendur teymis umboðsmannsins.",
+        "<strong>Enginn</strong> — stigið er ekki boðið í líkanreitnum."
+      ],
+      "steps": [
+        "Opnaðu <strong>Stjórnun</strong> → <strong>Gervigreindarlíkön</strong> og farðu í <strong>Stig sem fólk getur valið úr</strong>.",
+        "Í enda línu stigs velurðu <strong>Allir</strong>, <strong>Aðeins stjórnendur</strong> eða <strong>Enginn</strong>. Dálkurinn <strong>Fyrirtæki</strong> nær til allra teyma; dálkurinn undir nafni teymisins nær aðeins til þess teymis. Eigendur og stjórnendur teymisins geta breytt dálki teymisins.",
+        "Ef umboðsmenn eru á stigi sem þú hefur stillt á <strong>Enginn</strong> segir valglugginn hversu margir þeir eru og á hvaða stigi þeir keyra. Staðfestu með <strong>Hætta að bjóða</strong> og nafni stigsins."
+      ],
+      "notes": [
+        "Teymi getur gert stig strangara en fyrirtækið, aldrei rýmra. Listi þess byrjar á <strong>Eins og fyrirtækið</strong>.",
+        "Með <strong>Krefjast þessara stillinga fyrir hvert teymi</strong> kveikt notar sérhvert teymi stillingar fyrirtækisins, og hvert stig hefur eitt val.",
+        "Umboðsmaður sem þegar er á stigi sem verður <strong>Aðeins stjórnendur</strong> heldur því. Sá sem er ekki stjórnandi getur haldið því eða fært umboðsmanninn á annað stig, en getur ekki fært umboðsmann þangað.",
+        "Umboðsmaður á stigi sem verður <strong>Enginn</strong> keyrir frá næstu keyrslu á næsta stigi fyrir neðan sem enn er boðið, eða því lægsta fyrir ofan. Hann heldur stiginu sem vistuðu vali sínu og fer aftur þangað ef stigið er boðið aftur.",
+        "Minnst eitt stig þarf að vera tiltækt.",
+        "Þetta ákvarðar hver getur valið stig fyrir umboðsmann. Það ákvarðar ekki hver getur talað við umboðsmann.",
+        "Aðrir sjá á sömu síðu hvaða stig aðeins stjórnendur geta valið og hver eru ekki boðin."
+      ]
+    },
+    "computer": {
+      "title": "Keyrðu hann á Codex eða Claude Code á tölvunni þinni",
+      "intro": "Ef Codex eða Claude Code er uppsett og innskráð á tölvu sem þú paraðir við Nessie getur umboðsmaðurinn svarað með því. Umboðsmaðurinn geymir fyrirmæli sín, verkfæri og samtöl í Nessie; forritið á tölvunni skrifar hvert svar, með þinni eigin OpenAI- eða Anthropic-áskrift.",
+      "before": "Áður en þú byrjar: settu upp Nessie Computer á tölvunni og tengdu hana við þetta teymi (sjá <computers>Nessie Computer</computers>), og skráðu þig inn í Codex eða Claude Code þar. Nessie Computer býður hverju innskráðu forriti til teymisins af sjálfu sér; rofinn í flipanum Gervigreind er kveiktur nema þú hafir slökkt á honum.",
+      "steps": [
+        "Opnaðu flipann <strong>Um</strong> hjá umboðsmanninum og farðu í <strong>Líkan</strong>.",
+        "Undir <strong>Tölvurnar þínar</strong> velurðu <strong>Codex á</strong> eða <strong>Claude Code á</strong> og síðan nafn tölvunnar.",
+        "Lestu skýringuna undir reitnum: hún segir að fyrirspurnir og svör fari til OpenAI eða Anthropic samkvæmt áskrift þinni. Vistaðu."
+      ],
+      "wordsIntro": "Þegar forritið getur ekki svarað segja líkanreitur umboðsmannsins, <strong>Gervigreind sem keyrir á þessari tölvu</strong> á tölvunni og samtalið hvers vegna:",
+      "words": [
+        "<strong>Slökkt á</strong> tölvunni: þú slökktir á forritinu á flipanum Gervigreind í Nessie Computer þar. Kveiktu aftur á því.",
+        "<strong>Útskráð</strong>: keyrðu <code>codex</code> eða <code>claude</code> á tölvunni og skráðu þig inn.",
+        "<strong>Ekki á</strong> tölvunni: forritið eða reikningurinn sem þú bættir við er horfinn. Settu það upp og skráðu þig inn.",
+        "<strong>Ótengt</strong> eða <strong>Í bið</strong>: Nessie Computer keyrir ekki þar, eða þú gerðir hlé á því."
+      ],
+      "notes": [
+        "Fyrirspurnir og svör verða ekki eftir á tölvunni þinni: þau fara til OpenAI (Codex) eða Anthropic (Claude Code) samkvæmt þinni eigin áskrift. Nessie tekur ekkert ályktunargjald og notar engar einingar teymisins fyrir þau.",
+        "Aðeins eigandi tölvunnar getur valið hana, fyrir sína eigin umboðsmenn. Á umboðsmanni teymisins geta liðsfélagar aðeins talað við umboðsmanninn á tölvunni þinni á meðan þú deilir henni með öllu teyminu.",
+        "Forritið keyrir aldrei verkfæri sjálft. Það leggur þau til, og Nessie keyrir þau með eigin heimildum umboðsmannsins, eins og með hvaða annað líkan sem er.",
+        "Þú ert ekki beðinn um samhengisglugga: forritið sér um sinn eigin."
+      ]
+    }
+  },
+  "sharing": {
+    "title": "Hver getur notað hann og hver getur breytt honum",
+    "items": [
+      "<strong>Einkaumboðsmaður</strong> — aðeins þú getur séð umboðsmanninn og sent honum skilaboð, og hann vinnur aðeins í þínu einkasamtali við hann.",
+      "<strong>Sameiginlegur</strong> — umboðsmaðurinn getur unnið í sameiginlegum rásum. Fólk sem sér þær rásir getur fundið hann; fólk sem getur skrifað þar getur ávarpað hann. Bættu honum við rás úr <strong>Upplýsingum</strong> rásarinnar → <strong>Umboðsmenn</strong>.",
+      "Hvort umboðsmaður er einkamál eða sameiginlegur er valið þegar hann er búinn til og ekki hægt að breyta því síðar."
+    ],
+    "ownershipIntro": "Opnaðu <strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may change it</strong> til að sjá hver stjórnar umboðsmanninum:",
+    "ownership": [
+      "<strong>Owned by you</strong> þýðir að þú getur breytt umboðsmanninum. Eigendur og stjórnendur fyrirtækisins geta einnig breytt sameiginlegum umboðsmanni sem þú átt.",
+      "<strong>Færa eignarhald til teymis</strong> — allir sem ná í umboðsmanninn í gegnum rás geta þá breytt fyrirmælum hans, líkani, verkfærum og mörkum. Hann birtist sem <strong>Í eigu teymisins</strong>.",
+      "<strong>Taka eignarhald</strong> — gerir umboðsmann í eigu teymisins aftur að þínum, þannig að aðeins þú og eigendur og stjórnendur fyrirtækisins getið breytt honum."
+    ],
+    "store": "Til að gefa öðrum afrit skaltu <store>birta það í Agent Store</store>. Til að geyma umboðsmann sem skrá skaltu opna <strong>Advanced</strong> og velja <strong>Download as a package</strong>. Pakkinn getur innihaldið undirmenn hans, leiðbeiningar, stillingar, skjöl, gátlista, færni og myndir. Samtöl, minningar, viðskiptavinaskrár, innskráningar og lyklar fylgja ekki pakkanum.",
+    "figureAlt": "Flipinn Aðgangur hjá umboðsmanni, opnaður úr Ítarlegt: hver má nota hann, hver má breyta honum og hnappurinn Færa eignarhald til teymis",
+    "figureCaption": "Aðgangur: hver má nota umboðsmanninn og hver má breyta honum."
+  },
+  "supervision": {
+    "title": "Veldu hvaða umboðsmenn meðlimur undir eftirliti má nota",
+    "items": [
+      "Teymisstjórnendur geta opnað <strong>Admin</strong> → <strong>People</strong> → <strong>Members</strong> í teymi meðlimsins og valið manneskjuna. Undir <strong>Agents they may use</strong> skaltu haka við þá umboðsmenn sem hún má tala við. Hafðu alla reiti óhakaða til að leyfa alla umboðsmenn sem hún má annars nota. Persónulegi aðstoðarmaðurinn hennar er áfram tiltækur. Sjá <memberRules>leiðbeiningar, tímasetningar og leyfða umboðsmenn</memberRules>.",
+      "Þar sem samtal fellur undir eftirlit sér meðlimurinn <strong>Admins of this team can read this conversation.</strong> Stjórnendur hafa skrifaðgang eingöngu til lestrar í gegnum <strong>Read conversations</strong> á síðu meðlimsins. Samtöl meðlimsins við eigin Persónulegan aðstoðarmann eru einkamál. Sjá <supervision>hvernig eftirlit virkar</supervision>."
+    ]
+  },
+  "memories": {
+    "title": "Það sem hann man",
+    "intro": "Umboðsmenn læra á meðan þeir vinna: hvernig þú vilt láta ávarpa þig, skrefin í verki sem þeir unnu vel, staðreyndir um vinnuna þína. <strong>Ítarlegt</strong> → <strong>Minningar</strong> sýnir hvað umboðsmaður hefur lært.",
+    "items": [
+      "<strong>Þínar</strong> geymir hvernig þú vilt láta koma fram við þig og það sem umboðsmaðurinn lærði með þér. <strong>Deilt með teyminu</strong> geymir það sem hann heldur fyrir alla.",
+      "Það sem þú nefnir um þig í framhjáhlaupi, til dæmis mataræði, tímana sem þú ert fjarverandi eða útgjaldahámark, er munað aðskilið frá verkefninu sem þú spurðir um. Umboðsmaðurinn hefur það síðan í huga þegar þú spyrð um eitthvað annað, og aðeins þegar það ert þú sem spyrð.",
+      "Veldu minningu til að sjá hvar hún var lærð. Fyrir lærða minningu vistar <strong>Correct</strong> venjulega drög á meðan núverandi útgáfa er áfram í notkun. Leiðrétting á óstaðfestri staðbundinni aðferð þarf að athuga aftur. Fyrir minningu sem þú baðst umboðsmanninn sérstaklega að vista kemur <strong>Update memory</strong> í stað vistaðrar útgáfu.",
+      "Slökktu á <strong>Keep memories for this agent</strong> til að koma í veg fyrir að umboðsmaðurinn læri endurnýtanlegar aðferðir og noti minnisþjónustuna. Þú getur samt lesið eða gleymt minningum sem eru til. <strong>Saved memories</strong> sem þú baðst hann að geyma eru áfram tiltækar þegar lærdómur úr minningum er óvirkur eða ótengdur.",
+      "Þegar þú segir umboðsmanni að eitthvað sem hann lærði hafi breyst, til dæmis nýtt ferli eða nýtt gildi, geymir hann nýju útgáfuna og hættir að nota þá gömlu. Til að sjá hvernig eitthvað var áður skaltu spyrja umboðsmanninn; hann getur listað fyrri útgáfur ásamt dagsetningunum sem þær breyttust."
+    ],
+    "note": "Þú sérð aðeins minningar sem lærðar voru á stöðum sem þú getur opnað. Notaðu Forget til að fjarlægja allar útgáfur fyrir alla sem minningin var geymd fyrir. Skilaboð sem þegar hafa verið send í samtölum verða þar áfram.",
+    "figureAlt": "Flipinn Minningar hjá umboðsmanni, opnaður úr Ítarlegt: rofinn Geyma minningar fyrir þennan umboðsmann og listarnir Þínar og Deilt með teyminu",
+    "figureCaption": "Minningar: lestu, leiðréttu eða gleymdu því sem umboðsmaðurinn lærði."
+  },
+  "specialists": {
+    "title": "Gefðu honum undirmenn",
+    "intro": "Umboðsmaður getur falið öðrum umboðsmönnum hluta verks, og þeir kallast undirmenn hans: rannsakandi, yfirferðarmaður, rithöfundur. Hver undirmaður er venjulegur umboðsmaður með eigið líkanstig, fyrirmæli og aðgang.",
+    "steps": [
+      "Opnaðu flipann <strong>Undirmenn</strong> hjá umboðsmanninum.",
+      "Fyrir tilbúinn undirmann ýtirðu á <strong>Bæta við Researcher</strong>. Nessie býr hann til og tengir hann. Researcher leitar upplýsinga á vefnum og skilar niðurstöðum til umboðsmannsins, á ódýrasta stigi sem þú mátt velja.",
+      "Fyrir umboðsmann sem þú átt nú þegar ýtirðu á <strong>Bæta við undirmanni</strong>, eða <strong>Nota umboðsmann sem þú átt nú þegar</strong> í fyrsta skipti. Veldu hann undir <strong>Umboðsmaður</strong>, skrifaðu undir <strong>Hvað hann gerir fyrir þennan umboðsmann</strong> hvenær á að fela honum vinnu og hvað hann á að skila, og ýttu á <strong>Bæta við þessum umboðsmanni</strong>.",
+      "Síðar ýtirðu á <strong>Breyta</strong> til að breyta hlutverki undirmanns eða slökkva á <strong>Má fela honum vinnu</strong>, eða á <strong>Fjarlægja</strong> til að hætta að fela honum vinnu. Ef þú fjarlægir hann helst umboðsmaðurinn sjálfur."
+    ],
+    "notes": [
+      "Þú getur líka einfaldlega beðið um það. Segðu umboðsmanni að nota undirmann eða ódýrari aðstoðarmann í verk, og hann bætir Researcher við sitt eigið teymi, eða býr til undirmann fyrir annað verk sem þú lýsir. Hann gerir þetta aðeins fyrir þann sem má breyta honum.",
+      "Umboðsmannahönnuðurinn getur hannað allt teymið með þér í samtali sínu og sýnir myndina áður en hún er vistuð.",
+      "Researcher byrjar með vefleit og lestri síðna. Til að leyfa honum að nota vafra eða djúprannsóknir, veittu þær á <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> síðunni hans.",
+      "Umboðsmaður lánar aldrei eigin aðgang. Hver undirmaður vinnur með sína eigin uppsetningu og aðgang þess sem bað um vinnuna.",
+      "Myndin sýnir hver felur hverjum vinnu. Undir henni koma undirmenn umboðsmannsins fyrst, hver með því sem hann gerir og sínu stigi.",
+      "Fyrir eitt verk getur umboðsmaður einnig ræst tímabundinn aðstoðarmann. Aðstoðarmenn birtast undir <strong>Ítarlegt</strong> → <strong>Virkni</strong> → <strong>Aðstoðarmenn sem hann ræsti</strong> og eru aldrei vistaðir í teyminu.",
+      "Þegar verk er í gangi skaltu velja það undir <strong>Sýna</strong> til að sjá greinar þess; <strong>Stöðva verk</strong> stöðvar það."
+    ],
+    "figureAlt": "Undirmenn-flipi umboðsmanns: mynd með umboðsmanninum efst og undirmönnunum sem hann felur vinnu neðar",
+    "figureCaption": "Undirmenn: myndin sýnir hver felur hverjum vinnu."
+  },
+  "delete": {
+    "title": "Eyddu umboðsmanni",
+    "text": "Opnaðu <strong>Stjórnun</strong> → <strong>Umboðsmenn</strong> í teymi umboðsmannsins. Þú getur eytt þínum eigin umboðsmönnum; eigendur og stjórnendur fyrirtækisins geta einnig eytt sameiginlegum umboðsmönnum. Notaðu eyðingarhnapp raðarinnar, eða opnaðu umboðsmanninn → <strong>Ítarlegt</strong> → <strong>Eyða þessum umboðsmanni</strong>. Staðfestingin býður upp á <strong>Sækja ZIP</strong> svo þú getir geymt skjölin hans fyrst. ZIP-skráin inniheldur innsend skrár, texta skjala, spreadsheet og möppur, allt að 500 atriði og 60 MiB af skráargögnum. Ef niðurhalið mistekst verða umboðsmaðurinn og skjöl hans eftir á sínum stað. Veldu <strong>Eyða umboðsmanni</strong> til að fjarlægja umboðsmanninn og skjalamöppur hans, eyða kveikjum hans og hætta við núverandi keyrslur. Fyrri skilaboð og tilvísanir haldast undir <strong>Eyddum umboðsmanni</strong>."
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "items": [
+      "<strong>Frá Nessie</strong> — á umboðsmanni: innbyggður umboðsmaður. Þú getur lesið síðu hans, en uppsetning hans breytist aðeins þegar Nessie er uppfært. Í Umboðsmannaverslun: hillan með umboðsmönnum sem teymið þitt getur ráðið og verða þá eigin umboðsmenn teymisins.",
+      "<strong>Einkamál</strong> / <strong>Sameiginlegt</strong> — hver getur séð og notað umboðsmanninn.",
+      "<strong>Í þinni eigu</strong> / <strong>Í eigu teymisins</strong> — hver getur breytt honum.",
+      "<strong>Aðstoðarmaður</strong> — tímabundinn umboðsmaður sem annar umboðsmaður ræsti fyrir hluta vinnu sinnar.",
+      "<strong>Þarfnast athygli</strong> — á Um-flipanum: eitthvað kemur í veg fyrir að umboðsmaðurinn virki eins og skyldi, til dæmis líkan sem er ekki lengur í boði eða áætlun sem stöðvaðist. Það vísar í lagfæringuna."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Umboðsmaður tilheyrir einu teymi. Önnur teymi í fyrirtækinu þínu sjá aldrei hann, samtöl hans eða skjöl hans.",
+      "Enginn annar sér einkaumboðsmenn þína, ekki einu sinni eigendur og stjórnendur fyrirtækisins.",
+      "Sérhver tölvupóstur sem umboðsmaður skrifar bíður þess að manneskja ýti á <strong>Senda</strong>.",
+      "Til að tala við umboðsmenn, stýra vinnu þeirra og svara því sem þeir spyrja um, sjá <conversations>að vinna með umboðsmanni</conversations>.",
+      "Tengt forrit eins og ChatGPT eða Claude getur breytt umboðsmanni fyrir þig þegar þú leyfir <strong>Búa til og breyta umboðsmönnum</strong>; sjá <connectAgents>Breyta umboðsmanni úr tengdu forriti</connectAgents>."
+    ]
+  }
+}

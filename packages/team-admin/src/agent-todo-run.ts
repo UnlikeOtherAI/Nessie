@@ -1,4 +1,7 @@
+import { agentTodoScopeWhere, isOrdinaryAgentTodoHome,
+  isPersonalAgentTodoHome, type AgentTodoScope } from './agent-todo-scope.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import {
   parseAgentId,
   parseChannelId,
@@ -18,6 +21,7 @@ import {
 import { agentTodoWithOrderedSteps } from './agent-todo-records.js'
 import { isTerminalAgentTodoRunStatus } from './agent-todo-run-statuses.js'
 import { ensureDefaultThread } from './channel-records.js'
+import { recordManualStartDelivery } from './manual-trigger-delivery.js'
 
 type PrismaLike = PrismaClient | Prisma.TransactionClient
 
@@ -32,11 +36,12 @@ export type AgentTodoRunQueue = {
         channelId: string
         interactive: boolean
         messageId: string
+        triggerDeliveryId?: string
       }
     },
   ) => Promise<'claimed' | 'pended' | 'duplicate'>
   enqueueRunExecution: (
-    prisma: Pick<PrismaClient, '$executeRaw'>,
+    prisma: Pick<PrismaClient, '$executeRaw' | '$queryRaw'>,
     payload: RunExecuteJobPayload,
     idempotencyKey?: string,
   ) => Promise<boolean>
@@ -57,7 +62,7 @@ export type StartAgentTodoRunResult =
 export const startAgentTodoRun = async (
   prisma: PrismaLike,
   queue: AgentTodoRunQueue,
-  input: {
+  input: AgentTodoScope & {
     actorContext: AuthorizedActionContext
     agentId: string
     channelId: string
@@ -70,11 +75,43 @@ export const startAgentTodoRun = async (
       select: { id: true },
       where: {
         channelId: input.channelId,
-        channel: { is: { organizationId: input.organizationId } },
+        channel: { is: { organizationId: input.organizationId, ...channelInTeamWhere(input.teamId) } },
         userId: input.actorContext.actor.actorId,
       },
     })
     if (!membership) return { kind: 'channel_not_found' }
+
+    if (input.principalUserId) {
+      const home = await tx.channel.findFirst({
+        where: { id: input.channelId, organizationId: input.organizationId,
+          ...channelInTeamWhere(input.teamId) },
+        select: { dmKey: true, systemChannelType: true, visibility: true,
+          type: true, deletedAt: true, archivedAt: true,
+          members: { select: { userId: true } },
+          agentBindings: { select: { agentId: true } } },
+      })
+      const agent = await tx.agent.findUnique({
+        where: { id: input.agentId }, select: { agentKind: true, systemSlug: true,
+          visibility: true, ownerUserId: true },
+      })
+      const validHome = home && agent && home.members.length === 1
+        && home.members[0]?.userId === input.principalUserId
+        && (isPersonalAgentTodoHome({ ...home, ...agent,
+          organizationId: input.organizationId, principalUserId: input.principalUserId })
+          || isOrdinaryAgentTodoHome({
+            agentId: input.agentId, agentVisibility: agent.visibility,
+            ownerUserId: agent.ownerUserId, organizationId: input.organizationId,
+            principalUserId: input.principalUserId, teamId: input.teamId,
+            channelVisibility: home.visibility, channelType: home.type,
+            channelDeletedAt: home.deletedAt, channelArchivedAt: home.archivedAt,
+            memberUserIds: home.members.map((member) => member.userId),
+            boundAgentIds: home.agentBindings.map((binding) => binding.agentId),
+            dmKey: home.dmKey,
+          }))
+      if (input.principalUserId !== input.actorContext.actor.actorId || !validHome) {
+        return { kind: 'channel_not_found' }
+      }
+    }
 
     const binding = await tx.agentBinding.findFirst({
       select: { id: true },
@@ -88,6 +125,7 @@ export const startAgentTodoRun = async (
         agentId: input.agentId,
         id: input.todoId,
         organizationId: input.organizationId,
+        ...agentTodoScopeWhere(input),
       },
     })
     if (!todo) return { kind: 'todo_not_found' }
@@ -110,6 +148,10 @@ export const startAgentTodoRun = async (
         threadId,
       },
     })
+    const receipt = await recordManualStartDelivery(tx, input.actorContext, { agentId: input.agentId }, {
+      kind: 'todo_run_now', subjectId: todo.id, actionKey: message.id,
+      binding: { messageId: message.id, channelId: input.channelId },
+    })
     const claim = await queue.claimThreadRunOrPend(tx, {
       agentId: input.agentId,
       threadId,
@@ -118,6 +160,7 @@ export const startAgentTodoRun = async (
         channelId: input.channelId,
         interactive: false,
         messageId: message.id,
+        triggerDeliveryId: receipt.triggerDeliveryId,
       },
     })
     if (claim !== 'claimed') {
@@ -138,6 +181,7 @@ export const startAgentTodoRun = async (
         status: 'pending',
         threadId,
         triggerMessageId: message.id,
+        triggerDeliveryId: receipt.triggerDeliveryId,
       },
       select: { id: true },
     })

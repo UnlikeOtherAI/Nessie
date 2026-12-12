@@ -1,0 +1,325 @@
+{
+  "intro": "Logi oma meeskonda sisse, võta kutse vastu või lülitu teisele meeskonnale, millele sul on juurdepääs. Ava People, et näha praeguse meeskonna liikmeid ning selle haldamisel anda või eemaldada juurdepääsu.",
+  "figures": {
+    "calendar": {
+      "alt": "Kalendri leht, kus on iga inimese kohta üks rida: hõivatud plokid, kriipsutatud aeg eemalolekul ja väljaspool tööaega, kolm rida, mis ütlevad, miks kalendrit ei näidata, ning roheline vaba plokk esimeses reas.",
+      "caption": "Kõik vabad näitab, millal kõik inimesed, kelle kalendrit saab kontrollida, töötavad ja on vabad."
+    },
+    "nessieCalendars": {
+      "alt": "Kalendri leht, kus meeskonnakalender on reana inimeste kohal ja sama sündmus on ka selle inimese real, keda see nimetab.",
+      "caption": "Meeskonnakalender on reana inimeste kohal. Selle sündmused võtavad aega nendelt inimestelt, keda nad nimetavad."
+    }
+  },
+  "sections": {
+    "signIn": {
+      "title": "Logi oma meeskonda sisse",
+      "steps": [
+        "Ava organisatsiooni antud meeskonnaaadress. Kui said kutse e-postiga, alusta selle kirja lingist.",
+        "Kui pakutakse, vajuta <strong>Get in</strong> ja järgi sisselogimissamme. Kui organisatsioon pakub eraldi sisselogimisvalikut, kasuta seda.",
+        "Kui palutakse valida meeskond, vali see, mida soovid avada. Kui seade pakub valikut <strong>Continue in browser</strong>, lõpeta sisselogimine seal."
+      ],
+      "after": [
+        "Kui sa ei saa meeskonda avada, kontrolli, et kasutasid kontot, mida organisatsioon ootab. Kui sa ikka sisse ei saa, palu meeskonna administraatoril oma juurdepääsu kontrollida."
+      ]
+    },
+    "switchTeams": {
+      "title": "Vaheta meeskonda või kontot",
+      "steps": [
+        "Meeskondade avamiseks ava praeguse meeskonna nimi või pilt, et avada <strong>Teams</strong>.",
+        "Vali soovitud meeskond. Valija võib sisaldada ka teiste kontode meeskondi, kuhu oled selles seadmes juba sisse logitud.",
+        "Teise kontoga sisselogimiseks ava kontomenüü ja vali <strong>Add another account</strong>."
+      ],
+      "after": [
+        "Kui Nessie küsib vahetamisel täiendavat kinnitust, logi sellesse meeskonda uuesti sisse. Pärast vahetamist kontrolli enne People'i avamist või töö jagamist meeskonna nime."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Võta kutse vastu",
+      "steps": [
+        "Ava kutse e-kiri ja järgi selle linki. Logi sisse kutse saanud e-posti aadressiga.",
+        "Kui oled selle kontoga juba sisse logitud, saad avada ka <strong>Teams</strong> → <strong>Invitations</strong> ja vajutada meeskonna kõrval <strong>Accept</strong>.",
+        "Kontrolli meeskonna nime, kui Nessie selle avab."
+      ],
+      "after": [
+        "Kui kutse enam ei kehti, palu kutsujal kontrollida jaotist <strong>Pending invitations</strong> või saata uus kutse."
+      ]
+    },
+    "where": {
+      "title": "Kust seda leida",
+      "items": [
+        "Vasakus ribas <strong>Admin</strong> → <strong>Inimesed</strong>.",
+        "<strong>Admin</strong> → <strong>Ülevaade</strong>: kui kutsed on ootel, avab nende rida lehe Inimesed vahekaardil <strong>Ootel kutsed</strong>."
+      ],
+      "after": [
+        "Leht näitab alati meeskonda, kus sa parajasti töötad. Teise meeskonna inimeste nägemiseks lülitu meeskonnavahetajaga sinna meeskonda ja ava Inimesed uuesti."
+      ]
+    },
+    "team": {
+      "title": "Vaata, kes on sinu meeskonnas",
+      "text": [
+        "<strong>Liikmed</strong> loetleb kõik meeskonna inimesed koos e-posti aadressi ja nende rolliga meeskonnas."
+      ],
+      "steps": [
+        "Vajuta inimesel, et teda avada.",
+        "Vali salvestamiseks kohe <strong>Role</strong> või vajuta <strong>Remove from team</strong> ja kinnita. Eemaldamine kehtib ainult selles meeskonnas."
+      ],
+      "after": [
+        "Need juhtnupud näed ainult siis, kui sul on lubatud meeskonna liikmeid muuta."
+      ]
+    },
+    "invite": {
+      "title": "Kutsu keegi",
+      "steps": [
+        "Vajuta <strong>Kutsu inimesi</strong>.",
+        "Vali <strong>Organisatsioonist</strong> ja otsi nime, või vali <strong>Kutsu e-posti teel</strong> ja sisesta aadress.",
+        "Vali olemasolev liige, et ta sellesse meeskonda lisada, või vajuta <strong>Send invitation</strong>, et saata uuele inimesele liitumislink e-postiga."
+      ],
+      "after": [
+        "Sulle saadetud kutse vastuvõtmiseks või tagasilükkamiseks ava meeskonnavalija.",
+        "Ava kutse jaotises <strong>Pending invitations</strong>, et kontrollida selle meeskonda ja kuvamisel aegumiskuupäeva. Kui haldad kutset, vajuta <strong>Resend</strong> või <strong>Cancel invitation</strong>.",
+        "Kui Nessie küsib makset või ütleb, et kohti pole saadaval, vaata <billing>Kohti ja kutseid</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Anna inimestele automaatne meeskonna juurdepääs",
+      "text": [
+        "Kui <strong>Automatic team access after sign-in</strong> ilmub jaotises <strong>Admin</strong> → <strong>People</strong>, saad kinnitatud ettevõtte e-posti domeeni abil lisada inimesi meeskondadesse nende sisselogimisel."
+      ],
+      "steps": [
+        "Organisatsiooni administraatorina vajuta <strong>Add a domain</strong> ja sisesta domeen, mida sinu organisatsioon kontrollib.",
+        "Lisa Nessie antud TXT-kirje oma DNS-i. Vajuta <strong>Check DNS now</strong> ja kontrolli seejärel uuesti vähemalt kümne minuti pärast.",
+        "Vali <strong>Teams to add people to</strong>. Lülita sisse <strong>Add people from [domain] automatically</strong> ja kinnita valikuga <strong>Turn on and add people</strong>."
+      ],
+      "after": [
+        "Inimesed liituvad valitud meeskondade liikmetena. Sobivad olemasolevad liikmed lisatakse taustal, kui selle sisse lülitad. Reegli peatamine peatab uute inimeste lisamise. Juba liitunud inimesed säilitavad juurdepääsu."
+      ]
+    },
+    "organisation": {
+      "title": "Halda kõiki organisatsioonis",
+      "text": [
+        "Organisatsiooni omanikel ja administraatoritel on veel üks vahekaart: <strong>Kõik organisatsioonis</strong>. See loetleb iga inimese koos tema organisatsiooniroll ja meeskondadega, kus ta on."
+      ],
+      "steps": [
+        "Ava <strong>Kõik organisatsioonis</strong> ja vajuta inimesel.",
+        "Muuda nende <strong>Organisation role</strong>-i või vali jaotises <strong>Team access</strong> hallatavad meeskonnad. Iga muudatus salvestub tegemise ajal.",
+        "Vajuta <strong>Deaktiveeri organisatsioonis</strong>, et peatada tema juurdepääs kõigile meeskondadele. Hiljem saad ta uuesti aktiveerida."
+      ],
+      "after": [
+        "Omanikele ja administraatoritele näitab <strong>Ootel kutsed</strong> organisatsiooni kõigi meeskondade kutseid, igaüks koos oma meeskonna nimega."
+      ]
+    },
+    "accessLevels": {
+      "title": "Vali sobiv juurdepääsutase",
+      "text": [
+        "Valige jaotises Haldus → Inimesed tiimi vaikimisi lubatud jaotised. Avage liikme andmed, et mõni jaotis talle lubada või keelata. Vaikeseaded kehtivad ka uutele liikmetele. Dokumendid ja kanalid on alati saadaval. Rahaasjadel on eraldi õigused.",
+        "Kasuta selle meeskonna juurdepääsu muutmiseks <strong>Members</strong>-is välja <strong>Role</strong>. Organisatsiooniüleste ülesannete jaoks kasuta <strong>Everyone in the organisation</strong>-is välja <strong>Organisation role</strong>. Saadaolevad rollid ja toimingud sõltuvad sinu õigustest."
+      ],
+      "items": [
+        "<strong>Owner</strong> ja <strong>Admin</strong> on haldusrollid. Organisatsiooni omanikud ja administraatorid saavad organisatsiooni hallata ning hostitud arvelduse puhul selle makseid korraldada. Meeskonna haldusroll kehtib selles meeskonnas.",
+        "<strong>Member</strong> on meeskonnas töötava inimese tavaroll. <strong>Viewer</strong>, kui seda pakutakse, annab piiratumad õigused.",
+        "<strong>Organisation-wide</strong> meeskonnad hõlmavad kõiki organisatsiooni liikmeid, ka tulevasi. Nende omanikud ja administraatorid tulevad organisatsioonist, seega pole People'is selle meeskonna jaoks eraldi liikmeloendit."
+      ],
+      "after": [
+        "Lülitu enne avamist meeskonnale, kuhu töö kuulub. Selles meeskonnas sõltub inimese avatav sisu endiselt tema juurdepääsust projektile, vestlusele või muule üksusele."
+      ]
+    },
+    "inactive": {
+      "title": "Näita mitteaktiivseid inimesi",
+      "text": [
+        "Inimesed, kelle juurdepääs on peatatud, jäetakse loenditest välja. Nende nägemiseks lülita sisse <strong>Näita mitteaktiivseid</strong> vahekaardirea lõpus, vahekaardil <strong>Liikmed</strong> või <strong>Kõik organisatsioonis</strong>. Loend näitab siis aktiivsete asemel deaktiveeritud inimesi.",
+        "Et kellelegi juurdepääs tagasi anda, lülitab omanik või administraator lüliti sisse, avab inimese vahekaardil <strong>Kõik organisatsioonis</strong> ja vajutab <strong>Aktiveeri organisatsioonis uuesti</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Vaata, kes on vaba, ja planeeri kohtumine",
+      "text": [
+        "<strong>Kalender</strong> näitab sinu meeskonna aega ühel lehel: iga inimese kohta on oma rida ja päeva tunnid on üle lehe. Värviline plokk tähendab, et inimene on hõivatud. Kriipsutatud aeg tähendab, et ta on eemal või ei tööta. Esimeses reas olev roheline plokk, <strong>Kõik vabad</strong>, on aeg, mil kõik ekraanil olevad inimesed töötavad ja on vabad.",
+        "Iga inimene valib, mida meeskond tema kalendrist näeb: <strong>Pealkirjad, kohad ja külalised</strong>, <strong>Pealkirjad ja kohad</strong>, <strong>Ainult hõivatud</strong> või <strong>Mitte midagi</strong>. Keegi ei saa seda valikut teise eest muuta, ka omanik või administraator mitte. Tööajad ja puhkus kuvatakse alati."
+      ],
+      "steps": [
+        "Ava <strong>Kliendid</strong> ja vajuta jaotises <strong>Kalendrid</strong> valikut <strong>Ülevaade</strong>. Jaotises <strong>Sinu kalender</strong> vajuta <strong>Ühenda Google Calendar</strong> või <strong>Ühenda Outlook</strong>, et ka sinu enda aeg näha oleks. Seejärel on sinu konto loetletud jaotises <strong>Kalendrid</strong>: vajuta seda, et avada oma enda nädal.",
+        "Vali <strong>Päev</strong> või <strong>Nädal</strong>. Vajuta <strong>Kõik</strong>, et valida inimesed, keda näidata, või vajuta nime, et näha selle inimese nädalat.",
+        "Kontrolli <strong>Sinu tööajad</strong>. Need on algselt esmaspäevast reedeni, kell 9:00–17:00: muuda kellaaegu või eemalda linnuke päevalt, mida ei tööta. Lisa puhkus jaotises <strong>Puhkus</strong>. Tööaeg on sinu ajavööndis.",
+        "Vali kohtumise kestus, <strong>30 min</strong>, <strong>1 h</strong> või <strong>2 h</strong>, ja vajuta rohelist plokki jaotises <strong>Kõik vabad</strong> või vajuta <strong>Planeeri kohtumine</strong>.",
+        "Anna kohtumisele pealkiri, kontrolli külalisi ja vajuta <strong>Loo ja kutsu</strong>. Kohtumine läheb sinu enda kalendrisse ja sinu kalender saadab kutsed."
+      ],
+      "after": [
+        "Rida, kus on kirjas <strong>Kalender pole ühendatud</strong>, <strong>Kalendrit ei saa praegu lugeda</strong> või <strong>Ei näita meeskonnale oma kalendrist midagi</strong>, ei lähe kunagi vabaks ajaks. Selle inimese võid siiski kutsuda.",
+        "Agendid näevad meeskonna kalendrit ainult sel määral, kui iga inimene seda näitab, ja ainult selle inimese jaoks, kelle heaks nad töötavad. Enne kutsete saatmist küsib agent luba."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Pea kalendrit Nessies",
+      "text": [
+        "Mõned asjad ei ole kellegi Google’i ega Outlooki kalendris: ettevõtte puhkepäevad, valvegraafik, koosolekuruum, toote turule toomine. Pea neid Nessie kalendris. <strong>Meeskonna kalender</strong> on kõigi meeskonna liikmete jaoks ja <strong>Projekti kalender</strong> ühe projekti inimeste jaoks.",
+        "Sündmus võtab aega ainult nendelt inimestelt, keda ta nimetab. Märgi <strong>Kogu meeskond</strong> ettevõtte puhkepäeva puhul või ära märgi kedagi kuupäeva puhul, mis on ainult meeldetuletus. Kellelegi ei saadeta midagi."
+      ],
+      "steps": [
+        "Ava <strong>Kalender</strong> ja keri jaotiseni <strong>Nessie kalendrid</strong>. Kirjuta jaotises <strong>Uus kalender</strong> nimi, vali <strong>Kogu meeskond</strong> või projekt ja vajuta <strong>Loo kalender</strong>.",
+        "Kalender ilmub inimeste kohale reana. Vajuta selle nime kõrval plussi, et lisada sündmus. See on menüüs loetletud ka jaotises <strong>Kalendrid</strong>: vajuta seda seal, et näha ainult seda kalendrit.",
+        "Anna sündmusele pealkiri ja aeg, märgi inimesed, kellelt see aega võtab, ja vajuta <strong>Salvesta sündmus</strong>. Märgi <strong>Nad on selle ajal eemal, näiteks puhkusel</strong>, et need inimesed kuvataks eemalolevatena.",
+        "Sündmuse muutmiseks või eemaldamiseks vajuta sellele. Kalendri nime kõrval annab <strong>Nimeta ümber</strong> sellele uue nime ja <strong>Eemalda</strong> eemaldab kalendri koos sündmustega."
+      ],
+      "after": [
+        "Google’i või Outlooki kalendrit pole? Vajuta <strong>Hoia oma kalendrit Nessies</strong>. Sinu meeskond näeb siis, millal oled hõivatud, sellel määral, kui ise valid, ja sind arvestatakse jaotises <strong>Kõik vabad</strong>."
+      ]
+    },
+    "supervised": {
+      "title": "Järelevalve all olevad liikmed",
+      "text": [
+        "Tiimi administraatorid saavad märkida tavalise liikme järelevalve alla. Seejärel saavad nad lugeda selle liikme vestlusi agentidega sõna-sõnalt, ise osalemata. Liige teab seda: igas sellises vestluses on näha <strong>Selle tiimi administraatorid saavad seda vestlust lugeda.</strong>",
+        "Lugeda saab ainult vestlusi, kus on agent: liikme enda vestlusi agentidega ja gruppe, kus on agent. Ainult inimeste vahelised vestlused jäävad privaatseks. Grupis, kuhu agent lisandus hiljem, saab lugeda ainult seda, mida öeldi pärast agendi lisandumist. Vestlused tema enda isikliku assistendiga sinna ei kuulu."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Märgi liige järelevalve alla",
+      "steps": [
+        "Vajuta jaotises <strong>Liikmed</strong> inimesele.",
+        "Lülita jaotises <strong>Järelevalve</strong> sisse <strong>Järelevalve all</strong>.",
+        "Soovi korral vali <strong>Vanus</strong>. Agendid kohandavad oma vastuseid selle järgi."
+      ],
+      "after": [
+        "Nessies, mida sinu organisatsioon majutab ilma sisselogimisteenuseta, vali selle asemel inimese rea menüüst <strong>Järelevalve</strong>.",
+        "Seda saavad teha ainult tiimi administraatorid ja mitte kunagi iseenda jaoks. Omanikud ja administraatorid ei saa olla järelevalve all."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Kutsu keegi järelevalve all olevaks liikmeks",
+      "steps": [
+        "Vajuta <strong>Kutsu inimesi</strong> ja vali <strong>Kutsu e-posti teel</strong>.",
+        "Sisesta aadress, märgi <strong>Kutsu järelevalve all oleva liikmena</strong> ja soovi korral vali vanus.",
+        "Vajuta <strong>Saada kutse</strong>."
+      ],
+      "after": [
+        "Inimene on järelevalve all hetkest, mil ta liitub. Kui Nessie ei saa talle kutset saata, näiteks seetõttu, et ta saab juba ilma kutseta liituda, lisa ta esmalt ja märgi seejärel järelevalve alla."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Loe tema vestlusi",
+      "steps": [
+        "Vajuta jaotises <strong>Liikmed</strong> inimesele ja seejärel <strong>Loe vestlusi</strong>.",
+        "Vali vestlus jaotisest <strong>Vestlused agentidega</strong>."
+      ],
+      "after": [
+        "Sa ainult loed. Sa ei saa seal midagi kirjutada ega vastata ja sind ei kuvata kunagi vestluses. <strong>Mida agendid meelde jätsid</strong> näitab, mida agendid nendest vestlustest teada said.",
+        "<strong>Kontrollimata</strong> vestluse juures tähendab, et Nessie ei saanud viimaseid vastuseid kontrollida, kas seal on midagi, mida peaksid teadma. Loe see ise läbi.",
+        "Liikme uusimad sõnumid ilmuvad siis, kui Nessie on agendi vastuse kontrollinud, või kahe minuti pärast, kui ükski agent ei vasta."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Mida järelevalve all olev liige teha ei saa",
+      "items": [
+        "Agente lisada, eemaldada ega muuta.",
+        "Ühendada rakendust ega kontot.",
+        "Inimesi kutsuda ega eemaldada.",
+        "Vastata kinnitustaotlusele ega vajutada kaardi nuppu, mis tegutseb tema nimel, näiteks <strong>Saada</strong> e-kirja mustandil.",
+        "Muuta järelevalvet, juhiseid ega aegu.",
+        "Näidata ega kopeerida juurdepääsuvõtme väärtust."
+      ],
+      "after": [
+        "Järelevalve all oleva liikme jaoks töötavad agendid ei saa kasutada e-posti, kõnesid, sotsiaalmeediat, Kliente, uudiskirju, brauserit ega ühendatud rakendusi ega saa agente kujundada. Liikme enda kalendrit ja tiimi nädalat saavad nad endiselt lugeda."
+      ]
+    },
+    "memberRules": {
+      "title": "Juhised, ajad ja agendid ühe liikme jaoks",
+      "text": [
+        "Samas aknas, jaotise <strong>Järelevalve</strong> all, määravad tiimi administraatorid, kuidas agendid ühe liikme jaoks töötavad. Juhised ja ajad on iga tavalise liikme jaoks. Agentide valik on järelevalve all olevate liikmete jaoks."
+      ]
+    },
+    "guidance": {
+      "title": "Juhised",
+      "text": [
+        "Juhised on sinu enda sõnadega kirjutatud juhendid, mida agendid järgivad, kui nad selle liikme jaoks töötavad, näiteks „Anna vihjeid, mitte vastuseid.” Rida kehtib kõigile agentidele või ühele."
+      ],
+      "steps": [
+        "Kirjuta rida jaotisse <strong>Juhised</strong>.",
+        "Vali väljal <strong>Kellele</strong> <strong>Kõik agendid</strong> või üks agent.",
+        "Vajuta <strong>Lisa</strong>."
+      ],
+      "after": [
+        "<strong>Kõigile järelevalve all olevatele liikmetele</strong> sisaldab ridu, mis kehtivad korraga kõigile tiimi järelevalve all olevatele liikmetele.",
+        "Liige näeb, et juhised on olemas, kuid mitte nende sisu. Muudatus kehtib alates järgmisest vastusest, mida agent alustab. Võid ka paluda oma isiklikul assistendil liikme jaoks rea lisada."
+      ]
+    },
+    "hours": {
+      "title": "Ajad",
+      "steps": [
+        "Lülita jaotises <strong>Ajad</strong> sisse <strong>Vasta ainult kindlatel aegadel</strong>.",
+        "Vali <strong>Päevad</strong>, kellaajad <strong>Alates</strong> ja <strong>Kuni</strong> ning <strong>Ajavöönd</strong>."
+      ],
+      "after": [
+        "Väljaspool neid aegu liikme agendid ei vasta ja midagi ei arveldata. Kui liige kirjutab, vastab agent üks kord ja ütleb, millal ta tagasi on. Ajad, mis lõppevad enne algust, kestavad üle kesköö."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agendid, keda ta tohib kasutada",
+      "text": [
+        "Järelevalve all oleva liikme puhul loetleb <strong>Agendid, keda ta tohib kasutada</strong> tiimi agendid. Märgi need, kellega ta tohib rääkida. Kui ühtegi pole märgitud, tohib ta kasutada kõiki agente. Tema enda isiklik assistent on alati olemas.",
+        "Märkimata agenti talle ei pakuta ja see ei vasta talle, ka mitte grupivestluses."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Teavitused järelevalve all oleva liikme kohta",
+      "text": [
+        "Pärast iga vastust järelevalve all olevale liikmele hindab Nessie, kas vestlus on pöördunud millegi poole, mida tiimi administraatorid peaksid teadma. Kui jah, saab iga administraator oma kellukesse kirje: <strong>Midagi, mida teada</strong> liikme kohta, koos ühe rea põhjendusega. Kirje avab vestluse. Liige ise ei saa kunagi teavitust. Teavitused tulevad ainult vestlustest, mida administraatorid saavad lugeda."
+      ],
+      "steps": [
+        "Ava oma konto menüü → <strong>Sinu seaded</strong> → <strong>Teatised</strong>.",
+        "Vali jaotises <strong>Järelevalve all olevad liikmed</strong>, milliseid teavitusi soovid."
+      ],
+      "items": [
+        "<strong>Turvalisus</strong> — keegi võib olla ohus, saada haiget või halba kohtlemist või temalt palutakse midagi, mida ei tohiks paluda. Alati sees.",
+        "<strong>Ahastus</strong> — ta on sügavalt õnnetu või hirmul ja see ei möödu.",
+        "<strong>Sinu juhised</strong> — midagi, mis sinu kirjutatud juhiste järgi peab jõudma sinuni.",
+        "<strong>Reegli vältimine</strong> — ta püüab ikka ja jälle reeglist mööda hiilida, kuigi talle on öeldud, et see kehtib."
+      ],
+      "after": [
+        "Kuni sa valid, saad teavitusi Turvalisus, Ahastus ja Sinu juhised. Link <strong>Vali, milliseid teavitusi saad.</strong> liikme vestluste kõrval avab samad seaded. Vaigistatud teatised ja vaiksed tunnid vaigistavad su seadmed, kuid mitte kunagi kirjet kellukeses."
+      ]
+    },
+    "safeguarding": {
+      "title": "Kui järelevalve all olev liige ütleb, et administraator võib talle haiget teha",
+      "text": [
+        "Mõnikord on see, kes järelevalve all oleva liikme sõnul talle haiget teeb, üks tiimi administraatoritest. Administraatoritele teatamine võiks siis liikme ohtu seada. Kui Nessie hindab, et kahju allikas võib olla administraator:"
+      ],
+      "items": [
+        "Kedagi tiimis ei teavitata ega räägita midagi.",
+        "Vestlus peidetakse tiimi administraatorite eest: seda pole enam, kui nad liikme vestlusi loevad.",
+        "Vestlus läheb Nessie lastekaitsejuhtumeid läbivaatavale inimesele, kes ei kuulu sinu organisatsiooni."
+      ],
+      "after": [
+        "Liikme enda vestlus ei muutu. Ükski administraator ei saa seda välja lülitada.",
+        "Nessie ei ole hädaabiteenus. Kui keegi on praegu ohus, helista kohalikule hädaabinumbrile."
+      ]
+    },
+    "words": {
+      "title": "Mida sõnad tähendavad",
+      "items": [
+        "<strong>Liikmed</strong> — inimesed meeskonnas, kus sa parajasti töötad.",
+        "<strong>Ootel kutsed</strong> — kutsed, mida keegi veel vastu pole võtnud.",
+        "<strong>Kõik organisatsioonis</strong> — iga inimene igas meeskonnas. Ainult omanikud ja administraatorid.",
+        "<strong>Näita mitteaktiivseid</strong> — näitab aktiivsete asemel deaktiveeritud inimesi.",
+        "<strong>Deaktiveeritud</strong> — inimene ei saa kasutada ühtegi organisatsiooni meeskonda, kuni ta uuesti aktiveeritakse.",
+        "<strong>Omanik</strong>, <strong>Administraator</strong>, <strong>Liige</strong>, <strong>Vaataja</strong> — inimese roll meeskonnas või organisatsioonis.",
+        "<strong>Järelevalve all</strong> — tiimi administraatorid saavad lugeda selle liikme vestlusi agentidega ja liige teab seda. Vestlused tema enda isikliku assistendiga sinna ei kuulu.",
+        "<strong>Kontrollimata</strong> — Nessie ei saanud vestluse viimaseid vastuseid kontrollida, kas administraator peaks midagi teadma."
+      ]
+    },
+    "good": {
+      "title": "Hea teada",
+      "items": [
+        "Meeskonnad on eraldi. Inimesed näitab korraga ühte meeskonda ning ainult omanikud ja administraatorid näevad kogu organisatsiooni.",
+        "Inimese eemaldamine meeskonnast ei eemalda teda organisatsioonist.",
+        "Organisatsiooni omanikku ei saa deaktiveerida.",
+        "Järelevalve kuulub ühele tiimile. Sinu tiimis järelevalve all olev liige ei ole järelevalve all organisatsiooni teistes tiimides.",
+        "Kui järelevalve all olevast liikmest saab omanik või administraator, ei saa keegi enam tema vestlusi lugeda."
+      ]
+    },
+    "enterprise": {
+      "title": "Tiimi oma aadress",
+      "steps": [
+        "Salvesta domeen jaotises Admin → Enterprise, lisa kuvatud DNS-kirjed ja testi DNS-i. Tiimi algne aadress töötab edasi."
+      ]
+    }
+  }
+}

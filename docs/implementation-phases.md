@@ -81,7 +81,7 @@ Ship the first version that feels like a real product:
   - hosted default path
   - self-hosted/local configurable providers
   - optional auto-redirect
-  - one canonical `GET /api/v1/identity/auth/me` source for current user/session/context
+  - one canonical `GET /api/auth/me` source for current user/session/context
 - Postgres-backed job queue (`pgqueue`) for local mode, Pub/Sub for hosted (see [hosted-app-architecture.md](./hosted-app-architecture.md) section 4)
 - minimal org model:
   - organization
@@ -270,31 +270,31 @@ Phase 1 shipped several extras beyond its spec. These are established, canonical
 
 ### Phase 2 code-level prerequisites (Phase 1 → Phase 2 migration)
 
-These are Phase 1 code assumptions that **must be fixed** before or during Phase 2 feature work. Identified by Codex deep review (2026-04-08). Status updated 2026-04-09.
+These are Phase 1 code assumptions that **must be fixed** before or during Phase 2 feature work. Identified by Codex deep review (2026-04-08). Status updated 2026-10-15 against [known-limitations.md](known-limitations.md), which carries the evidence for every row below.
 
 #### Critical — security / correctness
 
 1. **WebSocket subscriptions bypass channel privacy.** Events were once published at org scope and delivered on org match alone. **Status: FIXED (re-verified 2026-09-05).** All three realtime delivery paths now enforce channel privacy both at subscribe time and at delivery: (a) WS (`api/src/routes/activity.ts:81`) filters requested scopes through `filterAuthorizedScopes` (`api/src/lib/request-helpers.ts:446`) before registration, and delivery re-checks every channel scope via `shouldDeliverWsNotification` + `canAccessChannelEvent` (`api/src/realtime/hub.ts:63,173`); (b) user SSE (`api/src/routes/events.ts:31`) derives scopes from the caller's own memberships via `resolveUserChannelRealtimeScopes` (`api/src/services/realtime-events.ts:73`), delivery re-checks with `getVisibleChannel`, and the `Last-Event-ID` replay (`realtimeEventStore.listAfter`) is scoped to the connection's authorized `channelIds` + org; (c) thread SSE (`api/src/routes/thread-stream.ts:18`) authorizes at subscribe with `findThreadForUser` (public-or-member, org-scoped; `api/src/services/message-read-state.ts:27`), registers the connection by viewer (`api/src/realtime/hub.ts` → `addSseConnection`), and delivery now re-checks the owning channel on every event via `threadConnectionStillEntitled` (`api/src/realtime/notification-delivery.ts`), the same as the other two paths; its `listThreadEvents` replay is additionally bound to that one authorized thread. Regression coverage: `api/test/security-scoping.test.ts` (delivery filter), `api/test/realtime-subscription-authz.test.ts` (subscribe-time authz), `api/test/realtime-delivery-revocation.test.ts` (mid-stream revocation, all three paths).
-2. **Shared-agent REST endpoints leak cross-channel history.** Agent status/activity/messages loaders return global history without channel scoping (`api/src/services/agents.ts`). Phase 2 must scope agent data queries to the caller's accessible channels. **Status: NOT FIXED.**
+2. **Shared-agent REST endpoints leak cross-channel history.** Agent status/activity/messages loaders return global history without channel scoping (`api/src/services/agents.ts`). Phase 2 must scope agent data queries to the caller's accessible channels. **Status: FIXED (re-verified 2026-10-15; [known-limitations.md](known-limitations.md) R6).**
 3. **Agent binding has no authorization check.** **Status: FIXED (re-verified 2026-07-23).** `POST/DELETE /api/agents/:agentId/bindings` (`api/src/routes/agents.ts:222,281`) now require channel membership (`getChannelIfMember`), the `owner` role (`requireOwner`), and an `agent`/`bind` policy verdict (`checkPolicy`) before mutating. The service (`bindAgentToChannel`, `api/src/services/agent-bindings.ts:15`) looks up BOTH the agent and the channel scoped to the caller's `organizationId`, so a cross-tenant agent or channel yields `null` and no binding is written. System-managed agents and the Personal Assistant DM are refused. Regression coverage: `api/test/realtime-subscription-authz.test.ts` (cross-org agent bind rejected).
-4. **`NESSIE_AUTH_SECRET` fallback to per-process random breaks multi-instance.** API falls back to in-memory random (`api/src/index.ts:150`). On Cloud Run with multiple instances, tokens from one instance fail on another. Phase 2 must require a persistent shared secret or use Cloud KMS. **Status: NOT FIXED.**
+4. **`NESSIE_AUTH_SECRET` fallback to per-process random breaks multi-instance.** API falls back to in-memory random (`api/src/index.ts:150`). On Cloud Run with multiple instances, tokens from one instance fail on another. Phase 2 must require a persistent shared secret or use Cloud KMS. **Status: FIXED (re-verified 2026-10-15; [known-limitations.md](known-limitations.md) R2 — the secret is mandatory outside local mode).**
 
 #### High — architectural prerequisites
 
-5. **Auth/session contract cannot represent multi-membership users.** `TenantContext` holds one org/project/team. `users.ts` hard-selects first membership. Phase 2 must evolve JWT and `/me` to support project/team switching (see JWT evolution in deployment-modes-and-auth-spec/overview.md). **Status: NOT FIXED.**
-6. **Login and SSO auto-provision hardcode bootstrap org/project/team IDs.** All auth paths issue reserved bootstrap container IDs. Phase 2 must resolve user's actual memberships from DB. **Status: NOT FIXED.**
-7. **Worker ignores `actorContext`.** Jobs carry context (`packages/schemas`) but `executeRunJob` only unpacks `sessionId`/`userId` (`worker/src/run/execute.ts:532–571`) — never uses it for policy, approval, audit, or ledger. Phase 2 must propagate and enforce. **Status: PARTIAL — carried but unused.**
-8. **Run execution is not idempotent.** `QueueJob.idempotencyKey` field exists in Prisma schema but no "already completed" guard in worker. At-least-once queue retries can duplicate output. Phase 2 must add idempotency boundaries per control-plane invariant #2. **Status: PARTIAL — schema field exists, enforcement missing.**
-9. **Agent model lacks ownership fields.** `Agent` has no org/project/team owner. `AgentBinding` is unscoped. Phase 2 Prisma migration must add ownership and enforce it. **Status: NOT FIXED.**
-10. **No tenant hierarchy consistency constraints in DB.** `Channel` references org and team independently — no FK constraint that the team's project belongs to the same org. Phase 2 should add application-level invariant checks (or DB triggers). **Status: NOT FIXED.**
-11. **Public channels require membership to be visible.** Channel listing filters by `channel_members` rows, hiding public channels from non-members. Phase 2 must implement privacy-level-aware listing (uses existing `ChannelVisibility` enum). **Status: NOT FIXED — enum exists, enforcement missing.**
-12. **Queue provider not config-switchable.** Worker always boots `PgQueueProvider`. Phase 2 must wire `config.queue.provider` to provider factory. **Status: NOT FIXED.**
+5. **Auth/session contract cannot represent multi-membership users.** `TenantContext` holds one org/project/team. `users.ts` hard-selects first membership. Phase 2 must evolve JWT and `/me` to support project/team switching (see JWT evolution in deployment-modes-and-auth-spec/overview.md). **Status: PARTIAL — memberships are enumerated at login, but the tenant context still selects the first one; tracked as [known-limitations.md](known-limitations.md) L4.**
+6. **Login and SSO auto-provision hardcode bootstrap org/project/team IDs.** All auth paths issue reserved bootstrap container IDs. Phase 2 must resolve user's actual memberships from DB. **Status: FIXED (re-verified 2026-10-15; [known-limitations.md](known-limitations.md) R7 — the residual single-active-membership limit is L4).**
+7. **Worker ignores `actorContext`.** Jobs carry context (`packages/schemas`) but `executeRunJob` only unpacks `sessionId`/`userId` (`worker/src/run/execute.ts:532–571`) — never uses it for policy, approval, audit, or ledger. Phase 2 must propagate and enforce. **Status: FIXED (re-verified 2026-10-15; [known-limitations.md](known-limitations.md) R3 — consumed for tenancy, policy, memory and tool actor context).**
+8. **Run execution is not idempotent.** `QueueJob.idempotencyKey` field exists in Prisma schema but no "already completed" guard in worker. At-least-once queue retries can duplicate output. Phase 2 must add idempotency boundaries per control-plane invariant #2. **Status: PARTIAL — duplicate enqueues are deduped by `idempotency_key`; there is still no in-flight retry guard; tracked as [known-limitations.md](known-limitations.md) L3.**
+9. **Agent model lacks ownership fields.** `Agent` has no org/project/team owner. `AgentBinding` is unscoped. Phase 2 Prisma migration must add ownership and enforce it. **Status: FIXED (re-verified 2026-10-15; [known-limitations.md](known-limitations.md) R4).**
+10. **No tenant hierarchy consistency constraints in DB.** `Channel` references org and team independently — no FK constraint that the team's project belongs to the same org. Phase 2 should add application-level invariant checks (or DB triggers). **Status: PARTIAL — cascading tenant FKs landed 2026-08-06; the composite org/team/project invariant is still open; tracked as [known-limitations.md](known-limitations.md) L5.**
+11. **Public channels require membership to be visible.** Channel listing filters by `channel_members` rows, hiding public channels from non-members. Phase 2 must implement privacy-level-aware listing (uses existing `ChannelVisibility` enum). **Status: FIXED (re-verified 2026-10-15; [known-limitations.md](known-limitations.md) R5).**
+12. **Queue provider not config-switchable.** Worker always boots `PgQueueProvider`. Phase 2 must wire `config.queue.provider` to provider factory. **Status: Closed by deletion (2026-09-06) — Postgres is the queue by design and the provider enum is `['local']`; see [known-limitations.md](known-limitations.md) L7.**
 
 #### Medium — operational
 
-13. **Channel listing N+1.** `listChannelsForUser` calls `ensureDefaultThread` per channel with find-then-create race. Phase 2 should use `upsert` and batch. **Status: NOT FIXED.**
-14. **Activity queries don't scale.** Snapshot building does per-agent queries; activity loads full history before trimming. Phase 2 should add pagination and indexed queries. **Status: NOT FIXED.**
-15. **Admin WS client missing ping.** No keepalive ping per spec (30s interval). SSE client missing `Last-Event-ID` reconnect. Phase 2 must fix both to survive Cloud Run connection cycling. **Status: NOT FIXED.**
+13. **Channel listing N+1.** `listChannelsForUser` calls `ensureDefaultThread` per channel with find-then-create race. Phase 2 should use `upsert` and batch. **Status: FIXED (judged 2026-10-15; [known-limitations.md](known-limitations.md) R9 — one `findMany` with the threads include, missing General threads created in one batch).**
+14. **Activity queries don't scale.** Snapshot building does per-agent queries; activity loads full history before trimming. Phase 2 should add pagination and indexed queries. **Status: BOUNDED (judged 2026-10-15; [known-limitations.md](known-limitations.md) R10 — per-item fan-out exists but every input is capped at 10–20 rows; not re-judged deeper).**
+15. **Admin WS client missing ping.** No keepalive ping per spec (30s interval). SSE client missing `Last-Event-ID` reconnect. Phase 2 must fix both to survive Cloud Run connection cycling. **Status: FIXED (re-verified 2026-10-15; [known-limitations.md](known-limitations.md) R8).**
 
 ### Recommended build sequence inside Phase 2
 
@@ -318,10 +318,10 @@ Schema partially done: `Project`, `Team`, `ProjectMember`, `TeamMember` models e
 - ~~Prisma schema additions: project CRUD, team CRUD, membership tables~~ (done in Phase 1)
 - Add ownership fields to `Agent` model: `organizationId`, `projectId`, `teamId` (prerequisite #9)
 - JWT evolution: multi-project support (project/team selection, not hardcoded single project)
-- `GET /api/v1/identity/auth/me` returns available projects/teams for the user
+- `GET /api/auth/me` returns available projects/teams for the user
 - User invitation flow: `POST /api/orgs/{orgId}/users`
-- Project creation and membership: `POST /api/v1/tasks/projects`, `POST /api/v1/tasks/projects/{projectId}/members`
-- Team creation and membership: `POST /api/v1/identity/teams`, `POST /api/v1/identity/teams/{teamId}/members`
+- Project creation and membership: `POST /api/projects`, `POST /api/projects/{projectId}/members`
+- Team creation and membership: `POST /api/teams`, `POST /api/teams/{teamId}/members`
 - Identity Platform integration for hosted auth default
 - Fix `NESSIE_AUTH_SECRET` random fallback (prerequisite #4): require persistent shared secret or Cloud KMS
 - Fix bootstrap org/project/team ID hardcoding in login/SSO paths (prerequisite #6)
@@ -333,7 +333,7 @@ Schema partially done: `Project`, `Team`, `ProjectMember`, `TeamMember` models e
 
 - ~~Channel privacy levels: public, protected, private~~ (enum exists)
 - Channel membership enforcement at query and routing time
-- Privacy-aware channel listing: `GET /api/v1/identity/teams/{teamId}/channels` (prerequisite #11 — public channels must be visible without membership)
+- Privacy-aware channel listing: `GET /api/teams/{teamId}/channels` (prerequisite #11 — public channels must be visible without membership)
 - WebSocket event filtering by channel membership/privacy (prerequisite #1)
 - Scope agent REST endpoints to caller's accessible channels (prerequisite #2)
 - Membership-aware agent discovery: agents filtered by channel access
@@ -348,8 +348,8 @@ Schema partially done: `Project`, `Team`, `ProjectMember`, `TeamMember` models e
 - `PolicyEnforcer` service with chain evaluation algorithm
 - Policy check integration at: channel access, agent binding (prerequisite #3), tool visibility, admin actions
 - Enforce tenant hierarchy consistency (prerequisite #10) — application-level invariant checks
-- `GET /api/v1/workflows/policy/effective` endpoint
-- `POST /api/v1/workflows/policy/check` inline access check endpoint
+- `GET /api/policy/effective` endpoint
+- `POST /api/policy/check` inline access check endpoint
 - Default seed policies for new organizations
 - Redis-backed effective policy cache with invalidation
 - See [policy-enforcement-spec.md](./policy-enforcement-spec.md)
@@ -516,7 +516,7 @@ These are Phase 2 code assumptions that **must be fixed** before or during Phase
 #### High -- verification and auth
 
 7. **No 2FA/verification fields in User model.** `api/prisma/schema.prisma` has no TOTP seed, verification factor, or challenge tables. Phase 3 Prisma migration must add `VerificationEnrollment`, `VerificationChallenge`, and `VerificationPolicy` models.
-8. **Login endpoint has no step-up flow.** `POST /api/v1/identity/auth/session` (`api/src/index.ts:457-575`) does credential check only. Phase 3 must add challenge/verify flow for sensitive actions.
+8. **Login endpoint has no step-up flow.** `POST /api/auth/session` (`api/src/index.ts:457-575`) does credential check only. Phase 3 must add challenge/verify flow for sensitive actions.
 9. **`VerificationFactorType` schema defined but unused.** `packages/schemas/src/index.ts` defines the enum and `AuthorizedActionContext.verification` field but no auth flow uses them. Phase 3 must wire these into the approval and secret resolve paths.
 
 #### High -- knowledge base
@@ -588,7 +588,7 @@ This must be built first. All Phase 3 features depend on new data models and sha
 
 - `SecretRecord` service with envelope encryption (AES-256-GCM)
 - `SecretBinding` access control with deny-first evaluation
-- `POST /api/v1/workflows/secrets`, `GET /api/v1/workflows/secrets`, `POST /api/v1/workflows/secrets/{secretRef}/resolve`
+- `POST /api/secrets`, `GET /api/secrets`, `POST /api/secrets/{secretRef}/resolve`
 - Secret grant endpoints, audit endpoint
 - Migrate model API keys from env vars to secret vault
 - See [secret-management-spec.md](./secret-management-spec.md)
@@ -612,7 +612,7 @@ This must be built first. All Phase 3 features depend on new data models and sha
 - Source ingestion: local file, folder, URL, MCP
 - Document summary computation
 - Scoped search with deterministic pagination
-- `POST /api/v1/knowledge/link`, `POST /api/v1/knowledge/search`, `POST /api/v1/knowledge/read`
+- `POST /api/knowledge-base/link`, `POST /api/knowledge-base/search`, `POST /api/knowledge-base/read`
 - Replace hardcoded document read tool with knowledge-base-backed tool
 - See [knowledge-base-requirements.md](./knowledge-base-requirements.md)
 
@@ -623,8 +623,8 @@ This must be built first. All Phase 3 features depend on new data models and sha
 - Thread/session language override
 - Translation service integration (provider-agnostic)
 - `GET /api/orgs/{orgId}/language`, `PATCH /api/orgs/{orgId}/language`
-- `GET /api/v1/identity/users/{userId}/language`, `PATCH /api/v1/identity/users/{userId}/language`
-- `GET /api/v1/identity/users/{userId}/profile`, `PATCH /api/v1/identity/users/{userId}/profile`
+- `GET /api/users/{userId}/language`, `PATCH /api/users/{userId}/language`
+- `GET /api/users/{userId}/profile`, `PATCH /api/users/{userId}/profile`
 - `PATCH /api/threads/{threadId}/language`, `PATCH /api/sessions/{sessionId}/language`
 - `POST /api/translation/preview`
 - Pronoun-aware translation context
@@ -828,22 +828,22 @@ This must be built first. Nothing else can import types or config until this exi
 
 - `/api` on Fastify
 - Fastify auth middleware with JWT validation (see [deployment-modes-and-auth-spec/overview.md](./deployment-modes-and-auth-spec/overview.md) section 4.3c)
-- bootstrap endpoint: `POST /api/v1/identity/auth/bootstrap`
-- auth endpoints: `GET /api/v1/identity/auth/providers`, `POST /api/v1/identity/auth/session`, `DELETE /api/v1/identity/auth/session`, `GET /api/v1/identity/auth/me`
+- bootstrap endpoint: `POST /api/auth/bootstrap`
+- auth endpoints: `GET /api/auth/providers`, `POST /api/auth/session`, `DELETE /api/auth/session`, `GET /api/auth/me`
 - CRUD endpoints:
-  - `GET /api/v1/messaging/channels`, `POST /api/v1/messaging/channels`
+  - `GET /api/channels`, `POST /api/channels`
   - `GET /api/agents`, `POST /api/agents`
   - `POST /api/agents/{agentId}/bindings`
   - `GET /api/tools`
-  - `GET /api/v1/messaging/threads/{threadId}/messages`, `POST /api/v1/messaging/threads/{threadId}/messages`
-- SSE streaming: `GET /api/v1/messaging/threads/{threadId}/stream`
+  - `GET /api/threads/{threadId}/messages`, `POST /api/threads/{threadId}/messages`
+- SSE streaming: `GET /api/threads/{threadId}/stream`
 - agent activity endpoints:
   - `GET /api/agents/{agentId}/status`
   - `GET /api/agents/{agentId}/activity`
   - `GET /api/agents/{agentId}/messages?limit=5`
   - `GET /api/agents/{agentId}/children`
   - `GET /api/agents/{agentId}/runs/{runId}/tools`
-- WebSocket: `WS /api/v1/messaging/activity` with subscription protocol (see [shared-type-contracts-spec.md](./shared-type-contracts-spec.md) section 5)
+- WebSocket: `WS /api/activity` with subscription protocol (see [shared-type-contracts-spec.md](./shared-type-contracts-spec.md) section 5)
 - pgqueue adapter for local mode
 - job submission to worker via queue
 

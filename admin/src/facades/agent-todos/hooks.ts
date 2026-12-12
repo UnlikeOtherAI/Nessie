@@ -7,4 +7,4 @@ export {
   useUpdateAgentTodoStep,
   useUpdateAgentTodoTemplate,
 } from './mutations'
-export { useAgentTodoById, useAgentTodos, useAgentTodoTemplates } from './queries'
+export { useAgentTodoById, useAgentTodoTemplateById, useAgentTodoItems, useAgentTodos, useAgentTodoTemplates } from './queries'

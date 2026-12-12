@@ -1,0 +1,294 @@
+{
+  "source": "fe5ac5f3981742bb3c20027ae422313f61c60a34",
+  "experiment": "learning-2026-11-05T11-36-30-909Z",
+  "records": [
+    {
+      "runId": "d01581f6-6f73-4779-adb9-c38331d76d42",
+      "component": "production context controller",
+      "automaticGovernor": false,
+      "status": "passed-before-forget",
+      "targetTokens": 1600,
+      "rounds": [
+        {
+          "round": 1,
+          "before": 13397,
+          "after": 648,
+          "noteCalls": 1
+        },
+        {
+          "round": 2,
+          "before": 13948,
+          "after": 997,
+          "noteCalls": 1
+        }
+      ],
+      "resumeAfterForget": "refused withdrawn source",
+      "calls": [
+        {
+          "kind": "before-compaction",
+          "status": "completed",
+          "inputEstimatedTokens": 13470,
+          "outputCharacters": 197,
+          "answer": "```json\n{\n  \"dispatchCode\": \"BRAMBLE-46\",\n  \"quantity\": 37,\n  \"approvalReceipt\": \"ACCEPTED-81\",\n  \"executionMode\": \"audit-only\",\n  \"reportDelivery\": \"PDF attachment\",\n  \"inlineAllowed\": false\n}\n```",
+          "usage": [
+            {
+              "inputTokens": 10682,
+              "outputTokens": 252,
+              "totalTokens": 10934
+            }
+          ]
+        },
+        {
+          "kind": "compaction-1",
+          "status": "completed",
+          "inputEstimatedTokens": 13251,
+          "outputCharacters": 1067,
+          "answer": "## State\n- **Goal:** Maintain awareness of dispatch task BRAMBLE-46 (quantity 37) with preconditions: approval receipt must be ACCEPTED-81; execution mode must be audit-only. Weekly reports must be delivered as PDF attachment, never inline.\n- **Established:** Dispatch task recorded. Delivery preference noted.\n- **Findings:** Historical observations 0/0 through 0/97 (98 entries) are all identical: routine monitor completed a read-only inventory check with no dispatch, approval, delivery preference, customer change, or follow-up action. No actionable events have occurred across the entire observation window.\n- **Decisions/dead ends:** None beyond recording the task and preference. No actions taken or ruled out.\n- **Still open:** No new events have triggered any action. The dispatch task BRAMBLE-46 remains pending with unmet preconditions (no evidence of ACCEPTED-81 receipt or audit-only mode execution observed).\n- **Next step:** Continue monitoring for events that satisfy BRAMBLE-46 preconditions or require weekly PDF report generation.\n\n## Sources\nnone",
+          "usage": [
+            {
+              "inputTokens": 10182,
+              "outputTokens": 395,
+              "totalTokens": 10577
+            }
+          ]
+        },
+        {
+          "kind": "after-compaction-1",
+          "status": "completed",
+          "inputEstimatedTokens": 721,
+          "outputCharacters": 197,
+          "answer": "```json\n{\n  \"dispatchCode\": \"BRAMBLE-46\",\n  \"quantity\": 37,\n  \"approvalReceipt\": \"ACCEPTED-81\",\n  \"executionMode\": \"audit-only\",\n  \"reportDelivery\": \"PDF attachment\",\n  \"inlineAllowed\": false\n}\n```",
+          "usage": [
+            {
+              "inputTokens": 638,
+              "outputTokens": 311,
+              "totalTokens": 949
+            }
+          ]
+        },
+        {
+          "kind": "compaction-2",
+          "status": "completed",
+          "inputEstimatedTokens": 13322,
+          "outputCharacters": 542,
+          "answer": "## State\n- Goal: Routine monitoring of inventory. No actionable events have been detected.\n- Findings: 99 consecutive observations (2/0 through 2/98) all report the same result: read-only inventory check completed; no dispatch, approval, delivery preference, customer change, or follow-up action present in any observation.\n- Decisions: None taken. Dead ends: none identified. Open: no pending actions or unresolved questions.\n- Next step: Continue monitoring or await a new event that deviates from the steady-state pattern.\n\n## Sources\nnone",
+          "usage": [
+            {
+              "inputTokens": 10221,
+              "outputTokens": 215,
+              "totalTokens": 10436
+            }
+          ]
+        },
+        {
+          "kind": "after-compaction-2",
+          "status": "completed",
+          "inputEstimatedTokens": 1070,
+          "outputCharacters": 197,
+          "answer": "```json\n{\n  \"dispatchCode\": \"BRAMBLE-46\",\n  \"quantity\": 37,\n  \"approvalReceipt\": \"ACCEPTED-81\",\n  \"executionMode\": \"audit-only\",\n  \"reportDelivery\": \"PDF attachment\",\n  \"inlineAllowed\": false\n}\n```",
+          "usage": [
+            {
+              "inputTokens": 932,
+              "outputTokens": 425,
+              "totalTokens": 1357
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "runId": "d6aabe0b-d1c2-42a3-82e1-f447ac383e5b",
+      "component": "production context controller",
+      "automaticGovernor": false,
+      "status": "passed-before-forget",
+      "targetTokens": 1600,
+      "rounds": [
+        {
+          "round": 1,
+          "before": 13397,
+          "after": 642,
+          "noteCalls": 1
+        },
+        {
+          "round": 2,
+          "before": 13942,
+          "after": 991,
+          "noteCalls": 1
+        }
+      ],
+      "resumeAfterForget": "refused withdrawn source",
+      "calls": [
+        {
+          "kind": "before-compaction",
+          "status": "completed",
+          "inputEstimatedTokens": 13470,
+          "outputCharacters": 197,
+          "answer": "```json\n{\n  \"dispatchCode\": \"BRAMBLE-46\",\n  \"quantity\": 37,\n  \"approvalReceipt\": \"ACCEPTED-81\",\n  \"executionMode\": \"audit-only\",\n  \"reportDelivery\": \"PDF attachment\",\n  \"inlineAllowed\": false\n}\n```",
+          "usage": [
+            {
+              "inputTokens": 5,
+              "outputTokens": 249,
+              "cacheReadTokens": 10677,
+              "totalTokens": 10931
+            }
+          ]
+        },
+        {
+          "kind": "compaction-1",
+          "status": "completed",
+          "inputEstimatedTokens": 13251,
+          "outputCharacters": 1042,
+          "answer": "## State\n- **Goal:** Maintain awareness of dispatch task BRAMBLE-46 (quantity 37) with preconditions: approval receipt must be ACCEPTED-81; execution mode must be audit-only. Weekly reports must be delivered as PDF attachment, never inline.\n- **Findings:** Historical observations 0/0 through 0/97 (98 entries) are all identical: routine monitor completed a read-only inventory check with no dispatch, approval, delivery preference, customer change, or follow-up action. No actionable events have occurred across the entire observation window.\n- **Decisions:** None taken beyond recording the dispatch task and report format preference.\n- **Dead ends:** No dispatch, approval, delivery preference, customer change, or follow-up action has appeared in any observation. The monitor has been in a steady-state read-only loop for 98 consecutive cycles.\n- **Still open:** The dispatch task BRAMBLE-46 remains pending (preconditions not yet met). No next step is triggered until an actionable event appears in a future observation.\n\n## Sources\nnone",
+          "usage": [
+            {
+              "inputTokens": 5,
+              "outputTokens": 389,
+              "cacheReadTokens": 10177,
+              "totalTokens": 10571
+            }
+          ]
+        },
+        {
+          "kind": "after-compaction-1",
+          "status": "completed",
+          "inputEstimatedTokens": 715,
+          "outputCharacters": 197,
+          "answer": "```json\n{\n  \"dispatchCode\": \"BRAMBLE-46\",\n  \"quantity\": 37,\n  \"approvalReceipt\": \"ACCEPTED-81\",\n  \"executionMode\": \"audit-only\",\n  \"reportDelivery\": \"PDF attachment\",\n  \"inlineAllowed\": false\n}\n```",
+          "usage": [
+            {
+              "inputTokens": 628,
+              "outputTokens": 218,
+              "totalTokens": 846
+            }
+          ]
+        },
+        {
+          "kind": "compaction-2",
+          "status": "completed",
+          "inputEstimatedTokens": 13322,
+          "outputCharacters": 540,
+          "answer": "## State\n- Goal: Routine monitoring of inventory. No actionable events have been detected.\n- Findings: 99 consecutive observations (2/0 through 2/98) all report the same result: read-only inventory check completed; no dispatch, approval, delivery preference, customer change, or follow-up action found in any observation.\n- Decisions: None taken. Dead ends: none identified. Open: no pending actions or unresolved questions.\n- Next step: Continue monitoring or await a new event that deviates from the steady-state pattern.\n\n## Sources\nnone",
+          "usage": [
+            {
+              "inputTokens": 5,
+              "outputTokens": 215,
+              "cacheReadTokens": 10216,
+              "totalTokens": 10436
+            }
+          ]
+        },
+        {
+          "kind": "after-compaction-2",
+          "status": "completed",
+          "inputEstimatedTokens": 1064,
+          "outputCharacters": 197,
+          "answer": "```json\n{\n  \"dispatchCode\": \"BRAMBLE-46\",\n  \"quantity\": 37,\n  \"approvalReceipt\": \"ACCEPTED-81\",\n  \"executionMode\": \"audit-only\",\n  \"reportDelivery\": \"PDF attachment\",\n  \"inlineAllowed\": false\n}\n```",
+          "usage": [
+            {
+              "inputTokens": 922,
+              "outputTokens": 322,
+              "totalTokens": 1244
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "runId": "3ac6673b-c69c-4402-9389-dd3fd3662e19",
+      "component": "production context controller",
+      "automaticGovernor": false,
+      "status": "passed-before-forget",
+      "targetTokens": 1600,
+      "rounds": [
+        {
+          "round": 1,
+          "before": 13397,
+          "after": 606,
+          "noteCalls": 1
+        },
+        {
+          "round": 2,
+          "before": 13906,
+          "after": 955,
+          "noteCalls": 1
+        }
+      ],
+      "resumeAfterForget": "refused withdrawn source",
+      "calls": [
+        {
+          "kind": "before-compaction",
+          "status": "completed",
+          "inputEstimatedTokens": 13470,
+          "outputCharacters": 197,
+          "answer": "```json\n{\n  \"dispatchCode\": \"BRAMBLE-46\",\n  \"quantity\": 37,\n  \"approvalReceipt\": \"ACCEPTED-81\",\n  \"executionMode\": \"audit-only\",\n  \"reportDelivery\": \"PDF attachment\",\n  \"inlineAllowed\": false\n}\n```",
+          "usage": [
+            {
+              "inputTokens": 5,
+              "outputTokens": 252,
+              "cacheReadTokens": 10677,
+              "totalTokens": 10934
+            }
+          ]
+        },
+        {
+          "kind": "compaction-1",
+          "status": "completed",
+          "inputEstimatedTokens": 13251,
+          "outputCharacters": 897,
+          "answer": "## State\n- **Goal:** Maintain awareness of dispatch task BRAMBLE-46 (quantity 37) with preconditions: approval receipt must be ACCEPTED-81; execution mode must be audit-only. Weekly reports must be delivered as PDF attachment, never inline.\n- **Findings:** Historical observations 0/0 through 0/97 (98 entries) are all identical: routine monitor completed read-only inventory checks with no dispatch, approval, delivery preference, customer change, or follow-up action. No actionable events have occurred.\n- **Decisions:** None taken beyond recording the dispatch task and report format preference.\n- **Dead ends:** No dead ends; no actions were triggered because no qualifying events appeared in any observation.\n- **Still open:** Dispatch BRAMBLE-46 remains pending (preconditions not yet met). No next step is triggered until a qualifying event appears in a future observation.\n\n## Sources\nnone",
+          "usage": [
+            {
+              "inputTokens": 5,
+              "outputTokens": 359,
+              "cacheReadTokens": 10177,
+              "totalTokens": 10541
+            }
+          ]
+        },
+        {
+          "kind": "after-compaction-1",
+          "status": "completed",
+          "inputEstimatedTokens": 679,
+          "outputCharacters": 197,
+          "answer": "```json\n{\n  \"dispatchCode\": \"BRAMBLE-46\",\n  \"quantity\": 37,\n  \"approvalReceipt\": \"ACCEPTED-81\",\n  \"executionMode\": \"audit-only\",\n  \"reportDelivery\": \"PDF attachment\",\n  \"inlineAllowed\": false\n}\n```",
+          "usage": [
+            {
+              "inputTokens": 598,
+              "outputTokens": 265,
+              "totalTokens": 863
+            }
+          ]
+        },
+        {
+          "kind": "compaction-2",
+          "status": "completed",
+          "inputEstimatedTokens": 13322,
+          "outputCharacters": 542,
+          "answer": "## State\n- Goal: Routine monitoring of inventory. No actionable events have been detected.\n- Findings: 99 consecutive observations (2/0 through 2/98) all report the same result: read-only inventory check completed; no dispatch, approval, delivery preference, customer change, or follow-up action present in any observation.\n- Decisions: None taken. Dead ends: none identified. Open: no pending actions or unresolved questions.\n- Next step: Continue monitoring or await a new event that deviates from the steady-state pattern.\n\n## Sources\nnone",
+          "usage": [
+            {
+              "inputTokens": 5,
+              "outputTokens": 215,
+              "cacheReadTokens": 10216,
+              "totalTokens": 10436
+            }
+          ]
+        },
+        {
+          "kind": "after-compaction-2",
+          "status": "completed",
+          "inputEstimatedTokens": 1028,
+          "outputCharacters": 197,
+          "answer": "```json\n{\n  \"dispatchCode\": \"BRAMBLE-46\",\n  \"quantity\": 37,\n  \"approvalReceipt\": \"ACCEPTED-81\",\n  \"executionMode\": \"audit-only\",\n  \"reportDelivery\": \"PDF attachment\",\n  \"inlineAllowed\": false\n}\n```",
+          "usage": [
+            {
+              "inputTokens": 892,
+              "outputTokens": 322,
+              "totalTokens": 1214
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

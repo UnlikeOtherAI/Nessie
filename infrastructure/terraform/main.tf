@@ -123,8 +123,8 @@ module "api" {
   subnet_id               = module.network.subnet_id
   plain_env               = local.api_plain_env
   secret_env              = local.secret_env
-  startup_probe_path      = "/api/v1/health/ready"
-  liveness_probe_path     = "/api/v1/health"
+  startup_probe_path      = "/api/health/ready"
+  liveness_probe_path     = "/api/health"
 }
 
 module "worker" {

@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import {
-  DOCUMENT_TRIGGER_PAGE_WAKES_PER_DAY,
   documentTriggerDeliveryKey,
   documentTriggerPendingKey,
   TRIGGER_DOCUMENT_DISPATCH_TOPIC,
@@ -17,6 +16,7 @@ import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
 import { createWorkerKnowledgeProvider } from '../../src/run/pa-tools/knowledge-provider.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { agentScope, documentDeliveries, drainDocumentJobs, seedDocumentTrigger } from './document-trigger-fixture.js'
 import { drainTicketJobs, finishRuns, move, newTask, seedTicketWork, type TicketWorkSeed } from './ticket-work-fixture.js'
 
@@ -48,6 +48,31 @@ const liveWork = async (prisma: PrismaClient, s: TicketWorkSeed) => {
   return { task, work }
 }
 
+runDatabaseTest('an old document window cannot consume the first save after a rule resumes', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const d = await seedDocumentTrigger(prisma, s)
+  const page = await d.provider.createPage({ ...d.scope, body: '<p>Before pause</p>', title: 'Spec' })
+  const where = { id: d.documentTriggerId }
+  await prisma.agentTrigger.update({ where, data: { enabled: false, status: 'paused' } })
+  await prisma.agentTrigger.update({ where, data: { enabled: true, status: 'active' } })
+  await d.provider.updatePage(page.id, { ...d.scope, body: '<p>After resume</p>' })
+  const jobs = (await openWindows(prisma, where.id))
+    .map((row) => TriggerDocumentDispatchJobPayloadSchema.parse(row.payload))
+  assert.equal(jobs.length, 2)
+  const old = jobs.find((job) => job.launchRevision === d.launchRevision)
+  const fresh = jobs.find((job) => job.launchRevision !== d.launchRevision)
+  assert.ok(old && fresh?.launchRevision)
+  const options = { humanAuthorityAdmission: localFixtureAdmission(prisma) }
+  await dispatchDocumentChange(prisma, old, options)
+  assert.equal((await documentDeliveries(prisma, where.id)).length, 0)
+  assert.equal((await openWindows(prisma, where.id)).length, 1)
+  await dispatchDocumentChange(prisma, fresh, options)
+  const deliveries = await documentDeliveries(prisma, where.id)
+  assert.deepEqual(deliveries.map((row) => [row.launchRevision, row.status]), [[fresh.launchRevision, 'delivered']])
+})
+
 runDatabaseTest('a save that joined the window but commits after the job started is still what the job reads', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
@@ -77,7 +102,10 @@ runDatabaseTest('a save that joined the window but commits after the job started
 
   // The window ends while that save is still open: the job waits for it.
   let handled = false
-  const handling = dispatchDocumentChange(prisma, { organizationId: s.organizationId, pageId: page.id, triggerId: d.documentTriggerId })
+  const handling = dispatchDocumentChange(prisma,
+    { organizationId: s.organizationId, pageId: page.id, triggerId: d.documentTriggerId,
+      launchRevision: d.launchRevision },
+    { humanAuthorityAdmission: localFixtureAdmission(prisma) })
     .then(() => { handled = true })
   await new Promise((resolve) => setTimeout(resolve, 800))
   const waited = !handled
@@ -113,15 +141,20 @@ runDatabaseTest('a save that lands while a window is being decided opens the nex
       return real.wakeTicketWork(tx, input)
     },
   }
-  await dispatchDocumentChange(prisma, TriggerDocumentDispatchJobPayloadSchema.parse(job!.payload), { seam })
+  await dispatchDocumentChange(prisma, TriggerDocumentDispatchJobPayloadSchema.parse(job!.payload), {
+    seam, humanAuthorityAdmission: localFixtureAdmission(prisma),
+  })
   const [first] = await documentDeliveries(prisma, d.documentTriggerId)
   assert.equal(first?.parsed.toVersionNumber, 1, 'the window decided what it read')
   const next = await openWindows(prisma, d.documentTriggerId)
-  assert.deepEqual(next.map((row) => row.idempotencyKey), [documentTriggerPendingKey(d.documentTriggerId, page.id)],
+  assert.deepEqual(next.map((row) => row.idempotencyKey),
+    [documentTriggerPendingKey(d.documentTriggerId, page.id, d.launchRevision)],
     'the save it did not read opens the next window')
   assert.ok(next[0]!.enqueuedAt.getTime() > Date.now() + 150_000, 'a whole quiet window long')
 
-  await dispatchDocumentChange(prisma, TriggerDocumentDispatchJobPayloadSchema.parse(next[0]!.payload))
+  await dispatchDocumentChange(prisma, TriggerDocumentDispatchJobPayloadSchema.parse(next[0]!.payload), {
+    humanAuthorityAdmission: localFixtureAdmission(prisma),
+  })
   const second = (await documentDeliveries(prisma, d.documentTriggerId)).at(-1)
   assert.deepEqual([second?.status, second?.parsed.toVersionNumber], ['delivered', 2])
   assert.equal((await openWindows(prisma, d.documentTriggerId)).length, 0, 'and it opens no window after itself')
@@ -134,8 +167,9 @@ runDatabaseTest('a label-filtered trigger sees a page created with its label, an
   const d = await seedDocumentTrigger(prisma, s, { labels: ['spec'] })
   const labelled = await d.provider.createPage({ ...d.scope, body: '<p>Spec</p>', labels: ['Spec'], title: 'Spec' })
   const notes = await d.provider.createPage({ ...d.scope, body: '<p>Notes</p>', title: 'Notes' })
-  const pending = (pageId: string) => documentTriggerPendingKey(d.documentTriggerId, pageId)
-  assert.deepEqual((await openWindows(prisma, d.documentTriggerId)).map((row) => row.idempotencyKey), [pending(labelled.id)],
+  const pending = (pageId: string) => documentTriggerPendingKey(d.documentTriggerId, pageId, d.launchRevision)
+  const windows = await openWindows(prisma, d.documentTriggerId)
+  assert.deepEqual(windows.map(row => row.idempotencyKey), [pending(labelled.id)],
     'created with the label: its window opens; without it: none')
   await d.provider.updatePage(notes.id, { ...d.scope, labels: ['spec'] })
   assert.deepEqual((await openWindows(prisma, d.documentTriggerId)).map((row) => row.idempotencyKey).sort(),
@@ -165,7 +199,7 @@ runDatabaseTest('an agent\'s publish opens a publish-firing trigger\'s window, a
   assert.equal((await openWindows(prisma, d.documentTriggerId)).length, 0, 'a draft opens no publish window')
   await tools.publishPage({ organizationId: s.organizationId, pageId: page.id })
   assert.deepEqual((await openWindows(prisma, d.documentTriggerId)).map((row) => row.idempotencyKey),
-    [documentTriggerPendingKey(d.documentTriggerId, page.id)])
+    [documentTriggerPendingKey(d.documentTriggerId, page.id, d.launchRevision)])
 })
 
 runDatabaseTest('one restricted page is skipped with its reason; the trigger keeps watching the rest', async (t) => {
@@ -174,7 +208,7 @@ runDatabaseTest('one restricted page is skipped with its reason; the trigger kee
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
   const d = await seedDocumentTrigger(prisma, s)
   const seen = new Set<string>()
-  const other = await prisma.agent.create({ data: { name: 'Someone else', organizationId: s.organizationId } })
+  const other = await prisma.agent.create({ data: { name: 'Someone else', organizationId: s.organizationId, teamId: s.teamId } })
   const payroll = await d.provider.createPage({ ...d.scope, body: '<p>Pay</p>', title: 'Payroll', sensitivityTier: 'restricted' })
   const notes = await d.provider.createPage({ ...d.scope, body: '<p>Notes</p>', title: 'Notes', privateToAgentId: other.id })
   const spec = await d.provider.createPage({ ...d.scope, body: '<p>Spec</p>', title: 'Spec' })
@@ -199,7 +233,7 @@ runDatabaseTest('no two reviewers wake each other, in any project, nor a save ma
 
   // B reviews another project's documents with agent edits included: its save here never counts.
   const other = await prisma.project.create({ data: { name: `Other ${randomUUID()}`, organizationId: s.organizationId } })
-  const reviewer = await prisma.agent.create({ data: { name: 'Reviewer B', organizationId: s.organizationId } })
+  const reviewer = await prisma.agent.create({ data: { name: 'Reviewer B', organizationId: s.organizationId, teamId: s.teamId } })
   await prisma.agentTrigger.create({
     data: {
       agentId: reviewer.id, type: 'document_changed', scopeProjectId: other.id,
@@ -212,7 +246,7 @@ runDatabaseTest('no two reviewers wake each other, in any project, nor a save ma
     'a reviewer of another project is a reviewer')
 
   // C's document trigger was switched off, but a run it started is still live: a save from it never counts.
-  const helper = await prisma.agent.create({ data: { name: 'Helper C', organizationId: s.organizationId } })
+  const helper = await prisma.agent.create({ data: { name: 'Helper C', organizationId: s.organizationId, teamId: s.teamId } })
   const helperTrigger = await prisma.agentTrigger.create({
     data: {
       agentId: helper.id, type: 'document_changed', scopeProjectId: other.id, enabled: false,
@@ -237,36 +271,26 @@ runDatabaseTest('no two reviewers wake each other, in any project, nor a save ma
   assert.deepEqual(last?.parsed.authorKinds, ['agent'])
 })
 
-runDatabaseTest('a page wakes its agent at most so often a day, and the change stays owed', async (t) => {
+runDatabaseTest('a page wakes its agent however often it woke it today', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
   const d = await seedDocumentTrigger(prisma, s)
   const seen = new Set<string>()
   const page = await d.provider.createPage({ ...d.scope, body: '<p>v1</p>', title: 'Spec' })
-  // The day's wakes already used, as delivered rows of earlier windows.
-  const used = Array.from({ length: DOCUMENT_TRIGGER_PAGE_WAKES_PER_DAY }, () =>
-    documentTriggerDeliveryKey(d.documentTriggerId, page.id, randomUUID()))
+  // Many wakes already today, as delivered rows of earlier windows: no count holds the next one back.
+  const used = Array.from({ length: 25 }, () => documentTriggerDeliveryKey(d.documentTriggerId, page.id, randomUUID()))
   await prisma.agentTriggerDelivery.createMany({
     data: used.map((dedupeKey) => ({
       triggerId: d.documentTriggerId, dedupeKey, source: 'document', status: 'delivered' as const, deliveredAt: new Date(),
     })),
   })
   await drainDocumentJobs(prisma, s, seen)
-  const skip = await prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: d.documentTriggerId, status: 'skipped' } })
-  assert.equal(skip.errorMessage, 'wake_limit')
-  assert.equal(await prisma.run.count({ where: { triggerId: d.documentTriggerId } }), 0, 'nobody was woken')
-
-  // A day later the next save brings the agent up through both versions.
-  await prisma.agentTriggerDelivery.updateMany({
-    where: { dedupeKey: { in: used } }, data: { deliveredAt: new Date(Date.now() - 25 * 60 * 60 * 1_000) },
-  })
-  await d.provider.updatePage(page.id, { ...d.scope, body: '<p>v2</p>' })
-  await drainDocumentJobs(prisma, s, seen)
+  assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: d.documentTriggerId, status: 'skipped' } }), 0)
   const woke = await prisma.agentTriggerDelivery.findFirstOrThrow({
     where: { triggerId: d.documentTriggerId, status: 'delivered', dedupeKey: { notIn: used } },
   })
-  assert.equal((woke.payload as { versionsCoalesced?: number }).versionsCoalesced, 2, 'the skipped window is still owed')
+  assert.equal((woke.payload as { outcome?: string }).outcome, 'page_thread', 'the change is reviewed now')
 })
 
 runDatabaseTest('a ticket\'s document still needs the document trigger\'s own channel, and pauses it when lost', async (t) => {

@@ -1,0 +1,291 @@
+{
+  "docs": {
+    "sidebar": "Dokumentācija",
+    "categories": {
+      "agents": {
+        "label": "Aģenti",
+        "summary": "Izveidojiet aģentus, runājiet ar tiem un liekiet tiem strādāt pēc grafikiem un notikumiem."
+      },
+      "projects": {
+        "label": "Projekti un dēļi",
+        "summary": "Organizējiet darbu projektos, dēļos un uzdevumos un sekojiet tam informācijas paneļos."
+      },
+      "documents": {
+        "label": "Dokumenti",
+        "summary": "Rakstiet, koplietojiet un sinhronizējiet dokumentus un spreadsheets ar cilvēkiem un aģentiem."
+      },
+      "clients": {
+        "label": "Klienti un pārdošana",
+        "summary": "Atbildiet klientiem visos kanālos, uzturiet CRM un sazinieties ar sarakstiem."
+      },
+      "computers": {
+        "label": "Datori",
+        "summary": "Dodiet aģentiem reālu datoru un ļaujiet tiem strādāt ar jau esošajiem AI modeļiem."
+      },
+      "connect": {
+        "label": "Instalēt un savienot",
+        "summary": "Instalējiet Nessie, izmantojiet tā API un savienojiet ChatGPT, Claude un MCP rīkus."
+      }
+    },
+    "menu": {
+      "expand": "Rādīt lapas kategorijā {{category}}"
+    },
+    "search": {
+      "label": "Meklēt dokumentācijā",
+      "placeholder": "Meklēt dokumentos",
+      "noResults": "Dokumentos nekas neatbilst vaicājumam “{{query}}”."
+    }
+  },
+  "pages": {
+    "newBusiness": {
+      "navLabel": "Jaunu pasūtījumu iegūšana",
+      "title": "Mēs atrodam pasūtījumus. Jūsu pārdevēji noslēdz darījumu.",
+      "summary": "Mūsu MI pārdošanas aģenti vēro katru konkursu un katru pircēju jūsu tirgū, sazinās, atgādina par sevi un vienojas par tikšanos. Jūsu pārdevējs ierodas ar pilnu kopsavilkumu."
+    },
+    "sales": {
+      "navLabel": "Pārdošanas nodaļa",
+      "title": "Jūsu pārdošanas nodaļa, kuras sagatavošanās darbus paveic aģenti",
+      "summary": "Aģenti izveido potenciālo klientu sarakstus, uzsāk pirmo kontaktu un nosūta turpmākās ziņas. Jūsu pārdevēji sarunājas ar ieinteresētajiem klientiem."
+    },
+    "crm": {
+      "navLabel": "CRM un klientu kanāli",
+      "title": "CRM un visi klientu kanāli, kas ir kopīgi ar jūsu aģentiem",
+      "summary": "Viens CRM cilvēkiem un aģentiem: vietnes tērzēšana, īsziņas, Facebook, Instagram, koplietojamas pastkastes, jaunumu vēstules un sociālie tīkli."
+    },
+    "employees": {
+      "navLabel": "Digitālie darbinieki",
+      "title": "Digitālie darbinieki jūsu programmatūrā",
+      "summary": "Viens koda fragments ievieto Nessie aģentu jūsu komandas jau izmantotajā tīmekļa lietotnē vai administrēšanas panelī."
+    },
+    "browsers": {
+      "navLabel": "Aģenti ar pārlūkprogrammām",
+      "title": "Aģenti, kas pārlūko tāpat kā ikviens cits",
+      "summary": "Vienreiz pierakstieties kontā, un aģenti varēs strādāt jebkurā jūsu uzņēmuma vietnē — arī bez savienotāja."
+    },
+    "docs": {
+      "navLabel": "Pārskats",
+      "title": "Nessie dokumentācija",
+      "summary": "Kā strādāt ar Nessie un tās aģentiem, to iestatīt un savienot ar rīkiem, kurus jau izmantojat."
+    },
+    "installation": {
+      "navLabel": "Sākt darbu",
+      "title": "Sāciet darbu ar Nessie",
+      "summary": "Piesakieties Nessie Cloud, atrodiet savu komandu vai kā uzņēmuma klients izvietojiet Nessie platformu savā organizācijas infrastruktūrā."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "HTTP API, ko izmanto visi Nessie klienti, un autentificēšanās API."
+    },
+    "connect": {
+      "navLabel": "Savienot ChatGPT un Claude",
+      "title": "Savienot ChatGPT, Claude un citas MI lietotnes",
+      "summary": "Pievienojiet Nessie ChatGPT, Claude, Claude Code vai jebkuram MCP klientam un izvēlieties, ko tas drīkst darīt jūsu vārdā."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP un savienotie rīki",
+      "summary": "Savienojiet Nessie ar MCP serveriem un savienojiet ārēju aģentu, lai tas varētu strādāt Nessie jūsu vārdā."
+    },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Pievienojiet Microsoft 365",
+      "summary": "Ļaujiet saviem aģentiem jūsu vārdā strādāt ar Outlook, Teams, OneDrive, SharePoint un Excel, un izvēlieties, ko viņi drīkst darīt."
+    },
+    "executors": {
+      "navLabel": "Nessie dators",
+      "title": "Nessie dators",
+      "summary": "Piešķiriet aģentam īstu datoru darbam — Linux, macOS vai Windows vidē."
+    },
+    "executorSetup": {
+      "navLabel": "Instalēt Nessie datoru",
+      "title": "Iestatīt Nessie datoru",
+      "summary": "Instalējiet, savienojiet pārī un pārvaldiet datoru, kurā strādā Nessie aģenti."
+    },
+    "browsersGuide": {
+      "navLabel": "Pārlūkprogrammas",
+      "title": "Strādāt kopā ar aģenta pārlūkprogrammu",
+      "summary": "Vērojiet aģenta pārlūkprogrammu sarunā, atveriet to atsevišķā logā un vajadzības gadījumā pārņemiet vadību."
+    },
+    "docsClients": {
+      "navLabel": "Klientu iesūtne",
+      "title": "Atbildēt klientiem klientu iesūtnē",
+      "summary": "Atbildiet klientu sarunām no visiem kanāliem, piešķiriet tās un atrisiniet kopā ar aģentiem."
+    },
+    "docsCrm": {
+      "navLabel": "Kontaktpersonas un CRM",
+      "title": "Kontaktpersonas un CRM",
+      "summary": "Pievienojiet un importējiet kontaktpersonas, uzturiet sarakstus un strādājiet ar apkalpoto cilvēku un uzņēmumu ierakstiem."
+    },
+    "docsChannels": {
+      "navLabel": "Klientu kanāli",
+      "title": "Savienot klientu kanālus",
+      "summary": "Pievienojiet vietnes tērzēšanu, Facebook, Instagram, koplietojamo e-pastu un īsziņas sadaļai “Klienti” un izvēlieties, kurš atbildēs."
+    },
+    "docsNewsletters": {
+      "navLabel": "Jaunumu vēstules un veidlapas",
+      "title": "Jaunumu vēstules, pieteikšanās un kontaktu veidlapas",
+      "summary": "Sāciet jaunumu vēstuli ar gatavu dizainu, nosūtiet to kontaktu sarakstam, apskatiet rezultātus un vāciet pieteikumus un ziņas savā vietnē."
+    },
+    "docsOutreach": {
+      "navLabel": "Uzrunāšana un izsūtne",
+      "title": "Uzrunāšana un izsūtne",
+      "summary": "Nosūtiet vienu īsziņu vai e-pastu visam sarakstam un pārbaudiet aģentu sagatavotās ziņas pirms nosūtīšanas."
+    },
+    "projectManagement": {
+      "navLabel": "Projektu pārvaldība",
+      "title": "Projektu pārvaldība ar aģentiem projektu dēļos",
+      "summary": "Projektu dēļi un uzdevumi, kuros cilvēki un aģenti sadarbojas, visi darbi ir redzami un noteikumi ir izteikti skaidri."
+    },
+    "projectsGuide": {
+      "navLabel": "Projekti",
+      "title": "Projekti",
+      "summary": "Izveidojiet projektu, izvēlieties, kam tas ir redzams, un glabājiet tā darbus, dokumentus un sarunas vienuviet."
+    },
+    "boardsGuide": {
+      "navLabel": "Projektu dēļi un uzdevumi",
+      "title": "Projektu dēļi un uzdevumi",
+      "summary": "Sadaliet projekta darbu projektu dēļos, kolonnās un uzdevumos un piešķiriet uzdevumus cilvēkiem vai aģentiem."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Savienotie avoti",
+      "title": "Savienot GitHub, Jira, Linear vai Trello",
+      "summary": "Pievienojiet GitHub, Jira, Linear vai Trello darbus projekta dēlim un izvēlieties, vai Nessie drīkst tos mainīt."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Informācijas paneļi",
+      "title": "Informācijas paneļi",
+      "summary": "Aprakstiet, ko vēlaties redzēt, un parādiet aktuālos datus no projekta savienotajiem pakalpojumiem un uzdevumiem."
+    },
+    "agents": {
+      "navLabel": "MI aģenti",
+      "title": "Aģenti strādā kā kolēģi un atskaitās jums",
+      "summary": "Aprakstiet aģentu sarunā, piešķiriet tam tikai nepieciešamo piekļuvi un pārraugiet tā darbu."
+    },
+    "agentsGuide": {
+      "navLabel": "Aģenti",
+      "title": "Aģenti",
+      "summary": "Izveidojiet aģentu, norādiet tā uzdevumus un izvēlieties, ko tas drīkst izmantot un kas ar to var strādāt."
+    },
+    "agentConversations": {
+      "navLabel": "Darbs ar aģentu",
+      "title": "Darbs ar aģentu",
+      "summary": "Sarunājieties ar aģentiem sarunās un kanālos, virziet vai apturiet to darbu un atbildiet uz jautājumiem."
+    },
+    "agentAutomations": {
+      "navLabel": "Aktivizētāji un automatizācija",
+      "title": "Aktivizētāji un automatizācija",
+      "summary": "Ieplānojiet aģenta darbu vai aktivizējiet to, kad pienāk e-pasts, tiek pārvietots uzdevums vai saglabāts dokuments."
+    },
+    "documents": {
+      "navLabel": "Dokumenti",
+      "title": "Dokumenti",
+      "summary": "Organizējiet, rakstiet, kopīgojiet un pārskatiet dokumentus un failus kopā ar cilvēkiem un aģentiem."
+    },
+    "spreadsheets": {
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Izveidojiet, importējiet, rediģējiet un eksportējiet spreadsheets, kurās cilvēki un aģenti strādā vienlaikus."
+    },
+    "tablesGuide": {
+      "navLabel": "Tabulas",
+      "title": "Tabulas",
+      "summary": "Glabājiet savas komandas sarakstus tabulās: importējiet tos, filtrējiet un skaitiet, jautājiet savos vārdos un ļaujiet aģentiem tos uzturēt aktuālus."
+    },
+    "folderSync": {
+      "navLabel": "Sinhronizēt dokumentus ar datoru",
+      "title": "Sinhronizēt dokumentus ar datoru",
+      "summary": "Glabājiet komandas dokumentu kopiju sava datora mapē un sinhronizējiet izmaiņas abos virzienos."
+    },
+    "teamFinance": {
+      "navLabel": "Komandas finanses",
+      "title": "Veiciet komandas grāmatvedību ar Nessie Finance",
+      "summary": "Redziet, cik klients vēl parādā, atrodiet izdevumam piederošo čeku un salīdziniet grāmatas ar bankas izrakstu."
+    },
+    "sharedDocuments": {
+      "navLabel": "Koplietojamie dokumenti",
+      "title": "Koplietojami dokumenti aģentu darbam",
+      "summary": "Viena vieta komandas dokumentiem, spreadsheets un failiem, kur aģenti lasa un raksta līdzās jums saskaņā ar tiem pašiem piekļuves noteikumiem."
+    },
+    "development": {
+      "navLabel": "Programmatūras izstrāde",
+      "title": "Programmatūras izstrāde ar CTO aģentu un saviem datoriem",
+      "summary": "Aģents raksta uzdevumus un izstrādā tos jūsu mašīnās caur T3 Code vai Nessie Computer, un Dev seko katram uzdevumam, vispirms tiem, kas gaida jūs."
+    },
+    "developmentGuide": {
+      "navLabel": "Izstrāde",
+      "title": "Izstrāde",
+      "summary": "Iestatiet CTO aģentu, nosūtiet uzdevumus uz saviem datoriem, sekojiet darbam un atbildiet sadaļā “Dev” un T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: uzdevumi, kodēšanas sesijas un mašīnas",
+      "summary": "Sekojiet uzdevumiem, ko aģenti izstrādā, lasiet, ko izdarīja katra kodēšanas sesija, un nosakiet, kur notiek darbs un cik katra mašīna uzņem."
+    },
+    "localAi": {
+      "navLabel": "Jūsu MI modeļi",
+      "title": "Darbiniet aģentus ar jums jau pieejamo MI",
+      "summary": "Izmantojiet savu Codex vai Claude Code plānu vai modeli savā aparatūrā jebkuram aģentam, kas pieder jums."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Pārdošanas izpētes aģents",
+      "title": "Iestatīt pārdošanas izpētes aģentu",
+      "summary": "Iedodiet aģentam uzņēmumu sarakstu, ļaujiet tam izpētīt katru uzņēmumu un saglabāt atrasto CRM, un pārskatiet sagatavotās ziņas pirms nosūtīšanas."
+    },
+    "localModelsGuide": {
+      "navLabel": "MI modeļi jūsu datoros",
+      "title": "MI modeļi jūsu datoros",
+      "summary": "Darbiniet aģentu ar Codex vai Claude Code savā plānā vai ar modeli, ko mitināt, izmantojot Ollama vai citu ar OpenAI saderīgu serveri."
+    },
+    "download": {
+      "navLabel": "Lejupielādes",
+      "title": "Lejupielādēt Nessie",
+      "summary": "Nessie lietotne Mac un Windows datoriem un Nessie Computer, kas ļauj jūsu aģentiem strādāt datorā, kuru izvēlaties."
+    },
+    "dictation": {
+      "title": "Bezmaksas diktēšana angļu valodā",
+      "summary": "Nodiktējiet melnrakstu, pārbaudiet tekstu un nosūtiet, kad esat gatavs. Bez maksas par minūti.",
+      "navLabel": "Bezmaksas diktēšana angļu valodā"
+    },
+    "billingGuide": {
+      "navLabel": "Kredīti un norēķini",
+      "title": "Kredīti un norēķini",
+      "summary": "Iestatiet maksājumus, uzaiciniet cilvēkus un atjaunojiet piekļuvi."
+    },
+    "peopleGuide": {
+      "navLabel": "Cilvēki",
+      "title": "Cilvēki jūsu komandā",
+      "summary": "Skatiet, kas ir jūsu komandā, uzaiciniet jaunu cilvēku un pārvaldiet visus organizācijā."
+    },
+    "usingNessie": {
+      "title": "Nessie lietošana",
+      "summary": "Atrodiet savu darbu, meklējiet komandā, pārskatiet brīdinājumus un saņemiet palīdzību Nessie.",
+      "navLabel": "Nessie lietošana"
+    },
+    "yourSettings": {
+      "navLabel": "Jūsu iestatījumi",
+      "title": "Jūsu iestatījumi",
+      "summary": "Izvēlieties, kā izskatāties un ko jūsu komanda redz no jūsu kalendāra, un rūpējieties par savienotajiem kontiem un piekļuves atslēgām."
+    },
+    "marketing": {
+      "navLabel": "Sociālie tīkli un kampaņas",
+      "title": "Mārketings ar aģentiem, kuriem ir pārlūkprogrammas",
+      "summary": "Aģenti strādā jūsu sociālo tīklu kontos un jebkurā tīmekļa vietnē pārlūkprogrammā, kurā reizi pieteicāties, un nosūta jūsu jaunumu vēstules un kampaņas. Jūs apstiprināt visu, kas aiziet."
+    },
+    "communication": {
+      "navLabel": "Komandas tērzēšana",
+      "title": "Komandas tērzēšana, kurā strādā arī jūsu aģenti",
+      "summary": "Kanāli, pavedieni, tiešās ziņas un zvani visai komandai, izveidoti un mitināti Eiropā, ar aģentiem, kas atbild pavedienā un jautā, pirms izdara ko būtisku."
+    },
+    "support": {
+      "navLabel": "Klientu atbalsts",
+      "title": "Klientu atbalsts, kas atbild no jūsu zināšanām",
+      "summary": "Visi klientu kanāli vienā iesūtnē. Aģents atbild no jūsu izvēlētajiem dokumentiem, klienta valodā, un nodod sarunu cilvēkam, kad nav pārliecināts."
+    },
+    "inboxGuide": {
+      "navLabel": "Iesūtne",
+      "title": "E-pasts un nelasītais Iesūtnē",
+      "summary": "Savienojiet pastkastes, kārtojiet un atbildiet uz e-pastu un pārvērtiet ziņas darbā."
+    }
+  }
+}

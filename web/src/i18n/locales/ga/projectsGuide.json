@@ -1,0 +1,163 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil tionscadail",
+    "text": [
+      "Tugann tionscadal na cláir, ticéid, doiciméid, comhráite agus deaiseanna le chéile le haghaidh píosa oibre amháin."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear iad",
+    "items": [
+      "Liostálann <strong>Tionscadail</strong> sa phríomhnascleanúint na tionscadail i d’fhoireann. Leathnaigh ceann chun a <strong>Forbhreathnú</strong>, <strong>Cláir</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> agus <strong>Socruithe</strong> a bhaint amach.",
+      "Taispeánann <strong>Browse all projects</strong>, faoin liosta, tionscadail i d’fhoireann reatha, tionscadail phoiblí nach ndeachaigh tú isteach iontu san áireamh.",
+      "Tosaíonn <strong>Tionscadal nua</strong>, faoin liosta, agus <strong>Cruthaigh nua</strong> → <strong>Tionscadal</strong> ceann nua araon.",
+      "Ar ghuthán, úsáid an tionscadal leathnaithe in <strong>Projects</strong> chun a rannán a roghnú."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "text": [
+      "Teastaíonn logáil isteach i bhfoireann uait. Baineann tionscadal leis an bhfoireann a bhfuil tú ag obair inti, agus ní thaispeántar aon rud ann do fhoirne eile.",
+      "Oscail an ríomhphost cuiridh, glac leis an gcuireadh agus lean ar aghaidh chuig Nessie. Sínigh isteach má iarrtar ort; osclaíonn Nessie an fhoireann a thug cuireadh duit."
+    ]
+  },
+  "create": {
+    "title": "Cruthaigh tionscadal",
+    "steps": [
+      "I <strong>Tionscadail</strong>, roghnaigh <strong>Tionscadal nua</strong>.",
+      "Tabhair <strong>Ainm</strong> dó.",
+      "Roghnaigh a <strong>Infheictheacht</strong>: <strong>Poiblí</strong> nó <strong>Cosanta</strong>. Is féidir é seo a athrú ina dhiaidh sin.",
+      "Roghnaigh <strong>Cruthaigh tionscadal</strong>."
+    ],
+    "after": [
+      "Tá clár amháin ag an tionscadal nua, <strong>Príomhchlár</strong>, leis na colúin Le déanamh, Ar siúl, Athbhreithniú agus Déanta, agus na cineálacha ticéad Fabhta, Gné agus Eipic. Athainmnigh nó athraigh aon cheann acu; féach <boards>Cláir agus ticéid</boards>."
+    ]
+  },
+  "overview": {
+    "title": "An forbhreathnú",
+    "text": [
+      "Is é <strong>Overview</strong> leathanach tosaigh an tionscadail. Osclaíonn a tíleanna <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> agus <strong>Settings</strong>."
+    ]
+  },
+  "people": {
+    "title": "Daoine agus infheictheacht",
+    "text": [
+      "Is iad na baill na daoine a oibríonn sa tionscadal. Is féidir le haon bhall, agus le haon úinéir nó riarthóir eagraíochta, an tionscadal a athrú: a shocruithe, daoine, clár, colúin agus réimsí."
+    ]
+  },
+  "addPeople": {
+    "title": "Cuir daoine leis nó bain díobh",
+    "steps": [
+      "Oscail <strong>Socruithe</strong> an tionscadail agus roghnaigh <strong>Daoine</strong>. Osclaíonn <strong>Baill</strong> ag barr an chuid is mó de leathanaigh an tionscadail an liosta céanna.",
+      "Faoi <strong>Cuir leis an tionscadal seo</strong>, faigh an duine agus roghnaigh <strong>Cuir leis</strong>.",
+      "Chun duine a bhaint amach, roghnaigh <strong>Bain as an tionscadal</strong> in aice lena ainm."
+    ],
+    "after": [
+      "Má léiríonn an tionscadal foireann ó do sholáthraí logála isteach, bainistítear a dhaoine ansin, agus deir an liosta sin."
+    ]
+  },
+  "visibility": {
+    "title": "Poiblí nó cosanta",
+    "items": [
+      "Tugann <strong>Public</strong> rochtain do dhaoine san fhoireann reatha ar an tionscadal, faoi réir ceadanna ar a ábhar.",
+      "Tugann <strong>Protected</strong> rochtain do bhaill an tionscadail agus d’úinéirí agus riarthóirí na heagraíochta san fhoireann reatha. Mura ndeachaigh tú isteach ann, úsáid <strong>Search</strong> chun an tionscadal a chuardach de réir ainm. Is féidir leis an toradh an t-ainm, an cur síos agus na baill a thaispeáint ionas go mbeidh a fhios agat cé a iarrfaidh tú."
+    ],
+    "after": [
+      "Athraigh é in <strong>Socruithe</strong> → <strong>Ginearálta</strong> → <strong>Infheictheacht</strong>. Insíonn an leathanach cad a chiallaíonn an t-athrú chomh luath agus a dhéanann tú é."
+    ]
+  },
+  "agents": {
+    "title": "Gníomhairí i dtionscadal",
+    "text": [
+      "Ní baill iad gníomhairí; oibríonn siad i dtionscadal de réir an méid a thugann tú dóibh. Sann ticéad do ghníomhaire, cuir gníomhaire le cainéal de chainéil an tionscadail, nó lig don Bhainisteoir Tionscadail clár a shocrú ionas go nglacfaidh gníomhairí obair go neamhspleách. Míníonn <boards>Cláir agus ticéid</boards> gach ceann acu.",
+      "Clúdaítear obair chódaithe a dhéanann gníomhairí ar do ríomhairí in <development>Forbairt</development>. Liostáiltear ríomhairí a roinntear leis an tionscadal faoi <strong>Socruithe</strong> → <strong>Ríomhairí</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Docs, comhráite agus dashboards",
+    "items": [
+      "Roghnaigh <strong>Docs</strong> faoin tionscadal sa bharra taoibh nó óna tíl <strong>Overview</strong> chun a nótaí, scarbhileoga, comhaid agus fillteáin a bhrabhsáil. Féach <documents>Doiciméid</documents> le haghaidh oibriú leo.",
+      "Osclaíonn <strong>Cainéil</strong> ar an bhforbhreathnú an comhrá is gnóthaí sa tionscadal. Chun ceann a chur leis, téigh go <strong>Cainéil</strong> sa phríomhnascleanúint, oscail an roghchlár ar líne an tionscadail agus roghnaigh <strong>Cuir cainéal leis an tionscadal</strong>.",
+      "Taispeánann <strong>Dashboards</strong> uimhreacha beo ó na seirbhísí a nascann an tionscadal. Tosaigh ceann ó <strong>Dashboard bán</strong>, nó déan cur síos ar an méid ba mhaith leat le <strong>Iarr ar Dhearthóir Dashboard</strong>; féach <dashboards>Dashboards</dashboards>."
+    ]
+  },
+  "general": {
+    "title": "Ainm, cur síos agus pictiúr",
+    "text": [
+      "Faoi <strong>Settings</strong> → <strong>General</strong>, athraigh <strong>Name</strong>, <strong>Description</strong> nó <strong>Project picture</strong> an tionscadail. Roghnaigh emoji nó uaslódáil pictiúr. Sábháiltear athruithe agus tú á ndéanamh."
+    ]
+  },
+  "shortcut": {
+    "title": "Cuir aicearra leis",
+    "steps": [
+      "Oscail <strong>Socruithe</strong> → <strong>Ginearálta</strong> an tionscadail.",
+      "Cas air <strong>Cuir leis an gcliathán/barra cluaisíní</strong>."
+    ],
+    "after": [
+      "Faigheann an tionscadal a iontráil féin i do bharra taoibh nó i mbarra cluaisíní an ghutháin. Múch an lasc chun é a bhaint, nó athordaigh é in <strong>Appearance</strong> → <strong>Sections</strong>. Ar ghuthán, seiceáil <strong>More</strong> má tá an barra cluaisíní lán.",
+      "Is féidir le duine ar bith atá in ann an tionscadal a oscailt a aicearra féin a shocrú. Titeann tionscadal cartlainne nó tionscadal a chailleann tú rochtain air as do nascleanúint."
+    ]
+  },
+  "archive": {
+    "title": "Cartlannaigh tionscadal",
+    "steps": [
+      "I <strong>Tionscadail</strong>, oscail an roghchlár ar líne an tionscadail.",
+      "Roghnaigh <strong>Cartlannaigh an tionscadal</strong>, ansin deimhnigh le <strong>Cartlannaigh an tionscadal</strong>."
+    ],
+    "after": [
+      "Bogtar tionscadal cartlannaithe go <strong>Tionscadail chartlannaithe</strong> ag bun an liosta. Is féidir rud ar bith ann a léamh fós, ach ní féidir le duine ar bith é a chur in eagar ná doiciméid, cláir nó dashboards a chur leis, agus coinníonn a dashboards na sonraí a bhí acu. Chun é a thabhairt ar ais, oscail an roghchlár ar líne ansin agus roghnaigh <strong>Athchóirigh</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Scrios tionscadal",
+    "steps": [
+      "Oscail <strong>Socruithe</strong> → <strong>Ginearálta</strong> an tionscadail.",
+      "Faoi <strong>Scrios tionscadal</strong>, roghnaigh <strong>Scrios tionscadal</strong>, ansin <strong>Scrios</strong>."
+    ],
+    "after": [
+      "Ní féidir scriosadh a chur ar ceal. Diúltaíonn Nessie fad a shealbhaíonn an tionscadal doiciméid fós nó má tá ríomhairí roinnte leis, agus naisc sé chuig gach ceann acu, ionas nach gcailltear rud ar bith de thaisme. Ní féidir tionscadal a léiríonn foireann a scriosadh. Nuair nach dteastaíonn uait ach é a bhaint as an bhealach, cartlannaigh é in ionad sin. Tar éis duit na cáipéisí atá fágtha a bhogadh nó a scriosadh, bain triail eile as an tionscadal a scriosadh."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "items": [
+      "<strong>Ball</strong>: duine a cuireadh leis an tionscadal. Is féidir le baill é a athrú.",
+      "<strong>Poiblí</strong> agus <strong>Cosanta</strong>: cé a fhéadfaidh an tionscadal a oscailt, mar thuas.",
+      "<strong>Réaltaithe</strong>: tionscadail a réaltaigh tú, a choinnítear ag barr do liosta.",
+      "<strong>Cartlannaithe</strong>: inléite amháin go dtí go n-athchóireoidh duine éigin é."
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Baineann tionscadal le foireann amháin. Tá foirne in eagraíocht ar leith ó chéile: ní fheiceann foireann eile a thionscadail riamh, fiú a riarthóirí.",
+      "Ní féidir ach le baill, agus le húinéirí agus riarthóirí na heagraíochta, tionscadal a athrú. Is féidir le gach duine eile a fhéadann é a oscailt é a léamh agus na ticéid a thugtar dóibh a oibriú."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Forbhreathnú tionscadail: liosta na dTionscadal ar thaobh na láimhe clé leis an tionscadal leathnaithe go Forbhreathnú, Cláir, Docs, Dashboards agus Socruithe, agus ar thaobh na láimhe deise tíleanna do Chláir, Docs, Dashboards, Cainéil, Daoine agus Socruithe os cionn obair an duine agus na doiciméid is déanaí.",
+      "caption": "Forbhreathnú tionscadail, lena rannóga sa liosta Tionscadail."
+    },
+    "create": {
+      "alt": "Dialóg Cruthaigh tionscadal le réimse Ainm, rogha Infheictheachta socraithe go Poiblí agus cnaipe Cruthaigh tionscadal.",
+      "caption": "Tionscadal á chruthú."
+    },
+    "people": {
+      "alt": "Socruithe Daoine an tionscadail: trí bhall lena seoltaí ríomhphoist agus cnaipe baint, agus faoi sin Cuir leis an tionscadal seo le cnaipe Cuir leis.",
+      "caption": "Socruithe → Daoine."
+    },
+    "archive": {
+      "alt": "Dialóg darb ainm Cartlannaigh tionscadal Spring menu launch? ag míniú gur féidir rud ar bith a bhrabhsáil fós ach nach féidir le duine ar bith é a athrú, le cnaipí Cealaigh agus Cartlannaigh an tionscadal.",
+      "caption": "Cartlannú a choinníonn rud ar bith inléite."
+    }
+  },
+  "activity": {
+    "title": "Aimsigh obair agus doiciméid le déanaí",
+    "items": [
+      "Oscail <strong>Overview</strong> agus féach faoi na tíleanna. Taispeánann <strong>Your work</strong> ticéid oscailte a sannadh duit. Mura bhfuil aon cheann agat, taispeánann an liosta ticéid <strong>To do</strong> má tá siad ann, ansin <strong>Open work</strong>.",
+      "Roghnaigh ticéad chun é a oscailt ar a chlár féin. Úsáid ainmneacha na gclár os cionn an liosta chun an chuid eile den obair a fheiceáil. Cuireann na comhaireamh <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> agus <strong>Awaiting approval</strong> bratach ar obair a dteastaíonn aird uaithi.",
+      "Taispeánann <strong>Latest documents</strong> na doiciméid is déanaí a athraíodh. Roghnaigh ceann chun é a oscailt, nó roghnaigh <strong>Docs</strong> chun fillteáin an tionscadail a bhrabhsáil."
+    ]
+  }
+}

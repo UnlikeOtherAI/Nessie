@@ -86,7 +86,7 @@ test('the picker lists the catalogue by label and keeps Advanced for open events
   assert.match(markup, new RegExp(`<option value="${FINANCE.name.replace('.', '\\.')}"`))
   assert.match(markup, /<option value="open">Another event \(advanced\)<\/option><\/select>/, 'Advanced is last')
   assert.match(markup, /id="finance-research-instructions"/, 'the chosen event\'s own form')
-  assert.match(markup, /data-field-error="instructions"[^>]*>Required</, 'its refusal on its field')
+  assert.match(markup, /id="instructions-error"[^>]*role="alert">Required</, 'its refusal on its field')
   assert.doesNotMatch(markup, /id="trigger-event-names"/)
   const open = render(eventForm({ internalEvent: { event: 'open', values: {} } }))
   assert.match(open, /id="trigger-event-names"/)
@@ -122,7 +122,7 @@ test('the form posts exactly the arm the server parses, create and edit alike', 
   assert.deepEqual('payload' in resaved ? resaved.payload.config : null, record.config)
   // Open events keep their names and filter.
   const open = buildSubmitPayload(eventForm({ eventNames: 'task.state_changed', internalEvent: { event: 'open', values: {} } }), 'create')
-  assert.deepEqual('payload' in open ? open.payload.config : null, { events: ['task.state_changed'] })
+  assert.deepEqual('payload' in open ? open.payload.config : null, { events: ['task.state_changed'], prompt: '' })
   assert.deepEqual(internalEventStateFromConfig({ events: ['x'] }), { event: 'open', values: {} })
 })
 

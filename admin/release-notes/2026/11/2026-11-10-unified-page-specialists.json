@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Find page specialists in the Help panel",
+  "changes": [
+    "Agent details and the newsletter builder now offer their design assistants alongside Help and Assistant in one panel.",
+    "The page's specialist is highlighted and opens first when you reopen the panel. Switching options or closing it keeps your conversation and unfinished message."
+  ]
+}

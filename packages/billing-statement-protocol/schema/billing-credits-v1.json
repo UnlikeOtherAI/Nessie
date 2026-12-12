@@ -50,7 +50,7 @@
               "properties": {
                 "credits": {
                   "type": "string",
-                  "pattern": "^(0|[1-9][0-9]*)$"
+                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                 },
                 "display": {
                   "type": "string"
@@ -66,7 +66,7 @@
                   "properties": {
                     "amount": {
                       "type": "string",
-                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                     },
                     "currency": {
                       "const": "USD"
@@ -89,7 +89,7 @@
               "properties": {
                 "credits": {
                   "type": "string",
-                  "pattern": "^(0|[1-9][0-9]*)$"
+                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                 },
                 "display": {
                   "type": "string"
@@ -105,7 +105,7 @@
                   "properties": {
                     "amount": {
                       "type": "string",
-                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                     },
                     "currency": {
                       "const": "USD"
@@ -128,7 +128,7 @@
               "properties": {
                 "credits": {
                   "type": "string",
-                  "pattern": "^(0|[1-9][0-9]*)$"
+                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                 },
                 "display": {
                   "type": "string"
@@ -144,7 +144,7 @@
                   "properties": {
                     "amount": {
                       "type": "string",
-                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                     },
                     "currency": {
                       "const": "USD"
@@ -202,7 +202,7 @@
                     "properties": {
                       "credits": {
                         "type": "string",
-                        "pattern": "^(0|[1-9][0-9]*)$"
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                       },
                       "display": {
                         "type": "string"
@@ -218,7 +218,7 @@
                         "properties": {
                           "amount": {
                             "type": "string",
-                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                           },
                           "currency": {
                             "const": "USD"
@@ -241,7 +241,7 @@
                     "properties": {
                       "credits": {
                         "type": "string",
-                        "pattern": "^(0|[1-9][0-9]*)$"
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                       },
                       "display": {
                         "type": "string"
@@ -257,7 +257,7 @@
                         "properties": {
                           "amount": {
                             "type": "string",
-                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                           },
                           "currency": {
                             "const": "USD"
@@ -298,7 +298,7 @@
                           "properties": {
                             "credits": {
                               "type": "string",
-                              "pattern": "^(0|[1-9][0-9]*)$"
+                              "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                             },
                             "display": {
                               "type": "string"
@@ -314,7 +314,7 @@
                               "properties": {
                                 "amount": {
                                   "type": "string",
-                                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                                 },
                                 "currency": {
                                   "const": "USD"
@@ -553,7 +553,7 @@
                 "properties": {
                   "credits": {
                     "type": "string",
-                    "pattern": "^[1-9][0-9]*$"
+                    "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$"
                   },
                   "display": {
                     "type": "string"
@@ -569,7 +569,7 @@
                     "properties": {
                       "amount": {
                         "type": "string",
-                        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]{1,8})?|0\\.(?=[0-9]{1,8}$)[0-9]*[1-9][0-9]*)$"
+                        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]{1,9})?|0\\.(?=[0-9]{1,9}$)[0-9]*[1-9][0-9]*)$"
                       },
                       "currency": {
                         "const": "USD"
@@ -592,7 +592,7 @@
                 "properties": {
                   "credits": {
                     "type": "string",
-                    "pattern": "^-?(0|[1-9][0-9]*)$"
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                   },
                   "display": {
                     "type": "string"
@@ -608,7 +608,7 @@
                     "properties": {
                       "amount": {
                         "type": "string",
-                        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                       },
                       "currency": {
                         "const": "USD"
@@ -619,6 +619,43 @@
                     }
                   }
                 }
+              },
+              "value": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "amount",
+                      "amount_minor",
+                      "currency",
+                      "display"
+                    ],
+                    "properties": {
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                      },
+                      "amount_minor": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "currency": {
+                        "enum": [
+                          "USD",
+                          "EUR",
+                          "GBP"
+                        ]
+                      },
+                      "display": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "attribution": {
                 "oneOf": [
@@ -726,7 +763,7 @@
               "properties": {
                 "credits": {
                   "type": "string",
-                  "pattern": "^(0|[1-9][0-9]*)$"
+                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                 },
                 "display": {
                   "type": "string"
@@ -742,7 +779,7 @@
                   "properties": {
                     "amount": {
                       "type": "string",
-                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                     },
                     "currency": {
                       "const": "USD"
@@ -765,7 +802,7 @@
               "properties": {
                 "credits": {
                   "type": "string",
-                  "pattern": "^(0|[1-9][0-9]*)$"
+                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                 },
                 "display": {
                   "type": "string"
@@ -781,7 +818,7 @@
                   "properties": {
                     "amount": {
                       "type": "string",
-                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                     },
                     "currency": {
                       "const": "USD"
@@ -804,7 +841,7 @@
               "properties": {
                 "credits": {
                   "type": "string",
-                  "pattern": "^(0|[1-9][0-9]*)$"
+                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                 },
                 "display": {
                   "type": "string"
@@ -820,7 +857,7 @@
                   "properties": {
                     "amount": {
                       "type": "string",
-                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                     },
                     "currency": {
                       "const": "USD"
@@ -879,7 +916,7 @@
                     "properties": {
                       "credits": {
                         "type": "string",
-                        "pattern": "^(0|[1-9][0-9]*)$"
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                       },
                       "display": {
                         "type": "string"
@@ -895,7 +932,7 @@
                         "properties": {
                           "amount": {
                             "type": "string",
-                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                           },
                           "currency": {
                             "const": "USD"
@@ -918,7 +955,7 @@
                     "properties": {
                       "credits": {
                         "type": "string",
-                        "pattern": "^(0|[1-9][0-9]*)$"
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                       },
                       "display": {
                         "type": "string"
@@ -934,7 +971,7 @@
                         "properties": {
                           "amount": {
                             "type": "string",
-                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                           },
                           "currency": {
                             "const": "USD"
@@ -957,7 +994,7 @@
                     "properties": {
                       "credits": {
                         "type": "string",
-                        "pattern": "^(0|[1-9][0-9]*)$"
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                       },
                       "display": {
                         "type": "string"
@@ -973,7 +1010,7 @@
                         "properties": {
                           "amount": {
                             "type": "string",
-                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                           },
                           "currency": {
                             "const": "USD"
@@ -996,7 +1033,7 @@
                     "properties": {
                       "credits": {
                         "type": "string",
-                        "pattern": "^(0|[1-9][0-9]*)$"
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                       },
                       "display": {
                         "type": "string"
@@ -1012,7 +1049,7 @@
                         "properties": {
                           "amount": {
                             "type": "string",
-                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                           },
                           "currency": {
                             "const": "USD"
@@ -1158,7 +1195,7 @@
                 "properties": {
                   "credits": {
                     "type": "string",
-                    "pattern": "^[1-9][0-9]*$"
+                    "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$"
                   },
                   "display": {
                     "type": "string"
@@ -1174,7 +1211,7 @@
                     "properties": {
                       "amount": {
                         "type": "string",
-                        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]{1,8})?|0\\.(?=[0-9]{1,8}$)[0-9]*[1-9][0-9]*)$"
+                        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]{1,9})?|0\\.(?=[0-9]{1,9}$)[0-9]*[1-9][0-9]*)$"
                       },
                       "currency": {
                         "const": "USD"
@@ -1197,7 +1234,7 @@
                 "properties": {
                   "credits": {
                     "type": "string",
-                    "pattern": "^-?(0|[1-9][0-9]*)$"
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                   },
                   "display": {
                     "type": "string"
@@ -1213,7 +1250,7 @@
                     "properties": {
                       "amount": {
                         "type": "string",
-                        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                       },
                       "currency": {
                         "const": "USD"
@@ -1224,6 +1261,43 @@
                     }
                   }
                 }
+              },
+              "value": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "amount",
+                      "amount_minor",
+                      "currency",
+                      "display"
+                    ],
+                    "properties": {
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                      },
+                      "amount_minor": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "currency": {
+                        "enum": [
+                          "USD",
+                          "EUR",
+                          "GBP"
+                        ]
+                      },
+                      "display": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "attribution": {
                 "enum": [
@@ -1430,7 +1504,7 @@
       "properties": {
         "credits": {
           "type": "string",
-          "pattern": "^-?(0|[1-9][0-9]*)$"
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
         },
         "display": {
           "type": "string"
@@ -1446,7 +1520,7 @@
           "properties": {
             "amount": {
               "type": "string",
-              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
             },
             "currency": {
               "const": "USD"
@@ -1464,10 +1538,53 @@
           ]
         },
         "label": {
-          "const": "Remaining credits"
+          "type": "string",
+          "minLength": 1
         },
         "description": {
           "type": "string"
+        },
+        "value": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "amount",
+                "amount_minor",
+                "currency",
+                "display",
+                "label"
+              ],
+              "properties": {
+                "amount": {
+                  "type": "string",
+                  "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                },
+                "amount_minor": {
+                  "type": "string",
+                  "pattern": "^-?(0|[1-9][0-9]*)$"
+                },
+                "currency": {
+                  "enum": [
+                    "USD",
+                    "EUR",
+                    "GBP"
+                  ]
+                },
+                "display": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },
@@ -1507,7 +1624,11 @@
                   "pattern": "^(0|[1-9][0-9]*)$"
                 },
                 "currency": {
-                  "const": "USD"
+                  "enum": [
+                    "USD",
+                    "EUR",
+                    "GBP"
+                  ]
                 },
                 "display": {
                   "type": "string"
@@ -1530,7 +1651,7 @@
           "properties": {
             "credits": {
               "type": "string",
-              "pattern": "^(0|[1-9][0-9]*)$"
+              "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
             },
             "display": {
               "type": "string"
@@ -1546,7 +1667,7 @@
               "properties": {
                 "amount": {
                   "type": "string",
-                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                 },
                 "currency": {
                   "const": "USD"
@@ -1589,7 +1710,7 @@
               "properties": {
                 "credits": {
                   "type": "string",
-                  "pattern": "^(0|[1-9][0-9]*)$"
+                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                 },
                 "display": {
                   "type": "string"
@@ -1605,7 +1726,7 @@
                   "properties": {
                     "amount": {
                       "type": "string",
-                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                     },
                     "currency": {
                       "const": "USD"
@@ -1628,7 +1749,7 @@
               "properties": {
                 "credits": {
                   "type": "string",
-                  "pattern": "^(0|[1-9][0-9]*)$"
+                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                 },
                 "display": {
                   "type": "string"
@@ -1644,7 +1765,7 @@
                   "properties": {
                     "amount": {
                       "type": "string",
-                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                     },
                     "currency": {
                       "const": "USD"
@@ -1667,7 +1788,7 @@
               "properties": {
                 "credits": {
                   "type": "string",
-                  "pattern": "^(0|[1-9][0-9]*)$"
+                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                 },
                 "display": {
                   "type": "string"
@@ -1683,7 +1804,7 @@
                   "properties": {
                     "amount": {
                       "type": "string",
-                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                     },
                     "currency": {
                       "const": "USD"
@@ -1741,7 +1862,7 @@
                     "properties": {
                       "credits": {
                         "type": "string",
-                        "pattern": "^(0|[1-9][0-9]*)$"
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                       },
                       "display": {
                         "type": "string"
@@ -1757,7 +1878,7 @@
                         "properties": {
                           "amount": {
                             "type": "string",
-                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                           },
                           "currency": {
                             "const": "USD"
@@ -1780,7 +1901,7 @@
                     "properties": {
                       "credits": {
                         "type": "string",
-                        "pattern": "^(0|[1-9][0-9]*)$"
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                       },
                       "display": {
                         "type": "string"
@@ -1796,7 +1917,7 @@
                         "properties": {
                           "amount": {
                             "type": "string",
-                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                           },
                           "currency": {
                             "const": "USD"
@@ -1837,7 +1958,7 @@
                           "properties": {
                             "credits": {
                               "type": "string",
-                              "pattern": "^(0|[1-9][0-9]*)$"
+                              "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                             },
                             "display": {
                               "type": "string"
@@ -1853,7 +1974,7 @@
                               "properties": {
                                 "amount": {
                                   "type": "string",
-                                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                                 },
                                 "currency": {
                                   "const": "USD"
@@ -1894,7 +2015,7 @@
               "properties": {
                 "credits": {
                   "type": "string",
-                  "pattern": "^(0|[1-9][0-9]*)$"
+                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                 },
                 "display": {
                   "type": "string"
@@ -1910,7 +2031,7 @@
                   "properties": {
                     "amount": {
                       "type": "string",
-                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                     },
                     "currency": {
                       "const": "USD"
@@ -1933,7 +2054,7 @@
               "properties": {
                 "credits": {
                   "type": "string",
-                  "pattern": "^(0|[1-9][0-9]*)$"
+                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                 },
                 "display": {
                   "type": "string"
@@ -1949,7 +2070,7 @@
                   "properties": {
                     "amount": {
                       "type": "string",
-                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                     },
                     "currency": {
                       "const": "USD"
@@ -1972,7 +2093,7 @@
               "properties": {
                 "credits": {
                   "type": "string",
-                  "pattern": "^(0|[1-9][0-9]*)$"
+                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                 },
                 "display": {
                   "type": "string"
@@ -1988,7 +2109,7 @@
                   "properties": {
                     "amount": {
                       "type": "string",
-                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                     },
                     "currency": {
                       "const": "USD"
@@ -2047,7 +2168,7 @@
                     "properties": {
                       "credits": {
                         "type": "string",
-                        "pattern": "^(0|[1-9][0-9]*)$"
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                       },
                       "display": {
                         "type": "string"
@@ -2063,7 +2184,7 @@
                         "properties": {
                           "amount": {
                             "type": "string",
-                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                           },
                           "currency": {
                             "const": "USD"
@@ -2086,7 +2207,7 @@
                     "properties": {
                       "credits": {
                         "type": "string",
-                        "pattern": "^(0|[1-9][0-9]*)$"
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                       },
                       "display": {
                         "type": "string"
@@ -2102,7 +2223,7 @@
                         "properties": {
                           "amount": {
                             "type": "string",
-                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                           },
                           "currency": {
                             "const": "USD"
@@ -2125,7 +2246,7 @@
                     "properties": {
                       "credits": {
                         "type": "string",
-                        "pattern": "^(0|[1-9][0-9]*)$"
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                       },
                       "display": {
                         "type": "string"
@@ -2141,7 +2262,7 @@
                         "properties": {
                           "amount": {
                             "type": "string",
-                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                           },
                           "currency": {
                             "const": "USD"
@@ -2164,7 +2285,7 @@
                     "properties": {
                       "credits": {
                         "type": "string",
-                        "pattern": "^(0|[1-9][0-9]*)$"
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                       },
                       "display": {
                         "type": "string"
@@ -2180,7 +2301,7 @@
                         "properties": {
                           "amount": {
                             "type": "string",
-                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                           },
                           "currency": {
                             "const": "USD"
@@ -2198,6 +2319,26 @@
           }
         }
       ]
+    },
+    "billing_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "settlement_state",
+        "message"
+      ],
+      "properties": {
+        "settlement_state": {
+          "enum": [
+            "current",
+            "pending_reconciliation"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     },
     "funding_policy": {
       "oneOf": [
@@ -2274,7 +2415,11 @@
                         "pattern": "^[1-9][0-9]*$"
                       },
                       "currency": {
-                        "const": "USD"
+                        "enum": [
+                          "USD",
+                          "EUR",
+                          "GBP"
+                        ]
                       },
                       "display": {
                         "type": "string"
@@ -2292,7 +2437,7 @@
                     "properties": {
                       "credits": {
                         "type": "string",
-                        "pattern": "^[1-9][0-9]*$"
+                        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$"
                       },
                       "display": {
                         "type": "string"
@@ -2308,7 +2453,7 @@
                         "properties": {
                           "amount": {
                             "type": "string",
-                            "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]{1,8})?|0\\.(?=[0-9]{1,8}$)[0-9]*[1-9][0-9]*)$"
+                            "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]{1,9})?|0\\.(?=[0-9]{1,9}$)[0-9]*[1-9][0-9]*)$"
                           },
                           "currency": {
                             "const": "USD"
@@ -2317,6 +2462,42 @@
                             "type": "string"
                           }
                         }
+                      }
+                    }
+                  },
+                  "credit_rate": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "currency",
+                      "usd_per_unit",
+                      "source",
+                      "as_of",
+                      "display"
+                    ],
+                    "properties": {
+                      "currency": {
+                        "enum": [
+                          "EUR",
+                          "GBP"
+                        ]
+                      },
+                      "usd_per_unit": {
+                        "type": "string",
+                        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$"
+                      },
+                      "source": {
+                        "enum": [
+                          "stripe",
+                          "ecb"
+                        ]
+                      },
+                      "as_of": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "display": {
+                        "type": "string"
                       }
                     }
                   },
@@ -2410,6 +2591,11 @@
                                     "type": "string",
                                     "minLength": 1,
                                     "maxLength": 256
+                                  },
+                                  "billing_context": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2048
                                   },
                                   "offer_id": {
                                     "type": "string",
@@ -2512,7 +2698,7 @@
                   "properties": {
                     "credits": {
                       "type": "string",
-                      "pattern": "^(0|[1-9][0-9]*)$"
+                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                     },
                     "display": {
                       "type": "string"
@@ -2528,7 +2714,7 @@
                       "properties": {
                         "amount": {
                           "type": "string",
-                          "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                          "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                         },
                         "currency": {
                           "const": "USD"
@@ -2544,6 +2730,36 @@
                   "type": "null"
                 }
               ]
+            },
+            "threshold_value": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "amount",
+                "amount_minor",
+                "currency",
+                "display"
+              ],
+              "properties": {
+                "amount": {
+                  "type": "string",
+                  "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$"
+                },
+                "amount_minor": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "currency": {
+                  "enum": [
+                    "USD",
+                    "EUR",
+                    "GBP"
+                  ]
+                },
+                "display": {
+                  "type": "string"
+                }
+              }
             },
             "refill_offer_id": {
               "type": [
@@ -2572,7 +2788,11 @@
                       "pattern": "^[1-9][0-9]*$"
                     },
                     "currency": {
-                      "const": "USD"
+                      "enum": [
+                        "USD",
+                        "EUR",
+                        "GBP"
+                      ]
                     },
                     "display": {
                       "type": "string"
@@ -2603,7 +2823,11 @@
                   "pattern": "^(0|[1-9][0-9]*)$"
                 },
                 "currency": {
-                  "const": "USD"
+                  "enum": [
+                    "USD",
+                    "EUR",
+                    "GBP"
+                  ]
                 },
                 "display": {
                   "type": "string"
@@ -2631,7 +2855,11 @@
                       "pattern": "^(0|[1-9][0-9]*)$"
                     },
                     "currency": {
-                      "const": "USD"
+                      "enum": [
+                        "USD",
+                        "EUR",
+                        "GBP"
+                      ]
                     },
                     "display": {
                       "type": "string"
@@ -2786,7 +3014,7 @@
                     "properties": {
                       "credits": {
                         "type": "string",
-                        "pattern": "^(0|[1-9][0-9]*)$"
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                       },
                       "display": {
                         "type": "string"
@@ -2802,7 +3030,7 @@
                         "properties": {
                           "amount": {
                             "type": "string",
-                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                           },
                           "currency": {
                             "const": "USD"
@@ -2811,6 +3039,36 @@
                             "type": "string"
                           }
                         }
+                      }
+                    }
+                  },
+                  "threshold_value": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "amount",
+                      "amount_minor",
+                      "currency",
+                      "display"
+                    ],
+                    "properties": {
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$"
+                      },
+                      "amount_minor": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      },
+                      "currency": {
+                        "enum": [
+                          "USD",
+                          "EUR",
+                          "GBP"
+                        ]
+                      },
+                      "display": {
+                        "type": "string"
                       }
                     }
                   },
@@ -2837,7 +3095,11 @@
                         "pattern": "^[1-9][0-9]*$"
                       },
                       "currency": {
-                        "const": "USD"
+                        "enum": [
+                          "USD",
+                          "EUR",
+                          "GBP"
+                        ]
                       },
                       "display": {
                         "type": "string"
@@ -2855,7 +3117,7 @@
                     "properties": {
                       "credits": {
                         "type": "string",
-                        "pattern": "^[1-9][0-9]*$"
+                        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$"
                       },
                       "display": {
                         "type": "string"
@@ -2871,7 +3133,7 @@
                         "properties": {
                           "amount": {
                             "type": "string",
-                            "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]{1,8})?|0\\.(?=[0-9]{1,8}$)[0-9]*[1-9][0-9]*)$"
+                            "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]{1,9})?|0\\.(?=[0-9]{1,9}$)[0-9]*[1-9][0-9]*)$"
                           },
                           "currency": {
                             "const": "USD"
@@ -2880,6 +3142,42 @@
                             "type": "string"
                           }
                         }
+                      }
+                    }
+                  },
+                  "credit_rate": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "currency",
+                      "usd_per_unit",
+                      "source",
+                      "as_of",
+                      "display"
+                    ],
+                    "properties": {
+                      "currency": {
+                        "enum": [
+                          "EUR",
+                          "GBP"
+                        ]
+                      },
+                      "usd_per_unit": {
+                        "type": "string",
+                        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$"
+                      },
+                      "source": {
+                        "enum": [
+                          "stripe",
+                          "ecb"
+                        ]
+                      },
+                      "as_of": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "display": {
+                        "type": "string"
                       }
                     }
                   },
@@ -2902,7 +3200,11 @@
                         "pattern": "^[1-9][0-9]*$"
                       },
                       "currency": {
-                        "const": "USD"
+                        "enum": [
+                          "USD",
+                          "EUR",
+                          "GBP"
+                        ]
                       },
                       "display": {
                         "type": "string"
@@ -2990,6 +3292,11 @@
                                     "type": "string",
                                     "minLength": 1,
                                     "maxLength": 256
+                                  },
+                                  "billing_context": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2048
                                   },
                                   "option_id": {
                                     "type": "string",
@@ -3088,6 +3395,11 @@
                                     "type": "string",
                                     "minLength": 1,
                                     "maxLength": 256
+                                  },
+                                  "billing_context": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2048
                                   },
                                   "option_id": {
                                     "type": "string",
@@ -3188,6 +3500,11 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 256
+                            },
+                            "billing_context": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2048
                             }
                           }
                         }
@@ -3280,6 +3597,11 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 256
+                            },
+                            "billing_context": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2048
                             }
                           }
                         }
@@ -3390,7 +3712,7 @@
                 "properties": {
                   "credits": {
                     "type": "string",
-                    "pattern": "^[1-9][0-9]*$"
+                    "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$"
                   },
                   "display": {
                     "type": "string"
@@ -3406,7 +3728,7 @@
                     "properties": {
                       "amount": {
                         "type": "string",
-                        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]{1,8})?|0\\.(?=[0-9]{1,8}$)[0-9]*[1-9][0-9]*)$"
+                        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]{1,9})?|0\\.(?=[0-9]{1,9}$)[0-9]*[1-9][0-9]*)$"
                       },
                       "currency": {
                         "const": "USD"
@@ -3429,7 +3751,7 @@
                 "properties": {
                   "credits": {
                     "type": "string",
-                    "pattern": "^-?(0|[1-9][0-9]*)$"
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                   },
                   "display": {
                     "type": "string"
@@ -3445,7 +3767,7 @@
                     "properties": {
                       "amount": {
                         "type": "string",
-                        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                       },
                       "currency": {
                         "const": "USD"
@@ -3456,6 +3778,43 @@
                     }
                   }
                 }
+              },
+              "value": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "amount",
+                      "amount_minor",
+                      "currency",
+                      "display"
+                    ],
+                    "properties": {
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                      },
+                      "amount_minor": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "currency": {
+                        "enum": [
+                          "USD",
+                          "EUR",
+                          "GBP"
+                        ]
+                      },
+                      "display": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "attribution": {
                 "oneOf": [
@@ -3593,7 +3952,7 @@
                 "properties": {
                   "credits": {
                     "type": "string",
-                    "pattern": "^[1-9][0-9]*$"
+                    "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$"
                   },
                   "display": {
                     "type": "string"
@@ -3609,7 +3968,7 @@
                     "properties": {
                       "amount": {
                         "type": "string",
-                        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]{1,8})?|0\\.(?=[0-9]{1,8}$)[0-9]*[1-9][0-9]*)$"
+                        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]{1,9})?|0\\.(?=[0-9]{1,9}$)[0-9]*[1-9][0-9]*)$"
                       },
                       "currency": {
                         "const": "USD"
@@ -3632,7 +3991,7 @@
                 "properties": {
                   "credits": {
                     "type": "string",
-                    "pattern": "^-?(0|[1-9][0-9]*)$"
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
                   },
                   "display": {
                     "type": "string"
@@ -3648,7 +4007,7 @@
                     "properties": {
                       "amount": {
                         "type": "string",
-                        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"
+                        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$"
                       },
                       "currency": {
                         "const": "USD"
@@ -3659,6 +4018,43 @@
                     }
                   }
                 }
+              },
+              "value": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "amount",
+                      "amount_minor",
+                      "currency",
+                      "display"
+                    ],
+                    "properties": {
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                      },
+                      "amount_minor": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "currency": {
+                        "enum": [
+                          "USD",
+                          "EUR",
+                          "GBP"
+                        ]
+                      },
+                      "display": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "attribution": {
                 "enum": [
@@ -3671,6 +4067,203 @@
               }
             }
           }
+        }
+      ]
+    },
+    "controlled_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "organisation_id",
+        "organisation_name",
+        "message",
+        "can_manage",
+        "manage_action_id"
+      ],
+      "properties": {
+        "scope": {
+          "const": "organisation"
+        },
+        "organisation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "organisation_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "can_manage": {
+          "type": "boolean"
+        },
+        "manage_action_id": {
+          "oneOf": [
+            {
+              "const": "org-billing-open"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "attention": {
+      "type": "array",
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_key",
+          "kind"
+        ],
+        "properties": {
+          "event_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "kind": {
+            "enum": [
+              "low_credits",
+              "credits_exhausted",
+              "payment_action_required",
+              "card_expired",
+              "auto_top_up_paused"
+            ]
+          }
+        }
+      }
+    },
+    "funding_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "enabled",
+        "disabled_reason",
+        "request"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "disabled_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "request": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "method",
+            "path",
+            "body"
+          ],
+          "properties": {
+            "method": {
+              "const": "POST"
+            },
+            "path": {
+              "const": "/billing/v1/credits/funding-request"
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "product",
+                "organisation_id",
+                "team_id",
+                "user_id"
+              ],
+              "properties": {
+                "product": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "organisation_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "team_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "user_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "region_rate": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "currency",
+            "usd_per_unit",
+            "credits_per_unit",
+            "source",
+            "as_of",
+            "display"
+          ],
+          "properties": {
+            "currency": {
+              "enum": [
+                "USD",
+                "EUR",
+                "GBP"
+              ]
+            },
+            "usd_per_unit": {
+              "type": "string",
+              "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$"
+            },
+            "credits_per_unit": {
+              "type": "string",
+              "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$"
+            },
+            "source": {
+              "enum": [
+                "usd",
+                "purchase",
+                "region"
+              ]
+            },
+            "as_of": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "display": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "null"
         }
       ]
     }

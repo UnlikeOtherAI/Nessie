@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { seedAdmittedChat } from '../../../packages/db/test/chat-launch-fixture.js'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 import { PrismaClient } from '@prisma/client'
@@ -11,6 +12,7 @@ import {
 } from '@nessie/schemas'
 
 import { claimThreadRunOrPend, drainPendingThreadMessages } from '../../src/run/thread-serialization.js'
+import { prepareDeepWaterSource } from '../../src/control/deepwater-source-authority.js'
 import { wakeDeepWaterAgent } from '../../src/control/deepwater-wake.js'
 import { researchId, seedWatchFixture, type WatchFixture } from './deep-water-watch-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
@@ -39,8 +41,12 @@ runDatabaseTest('wakes that wait behind a busy agent each drain alone, in arriva
     })
     return fixture.read(run.id)
   }
-  const wake = (run: Awaited<ReturnType<typeof brief>>, turnId: string) => prisma.$transaction((tx) =>
-    wakeDeepWaterAgent(tx, run, { agentId: ids.agent, kind: 'turn', turnId, content: 'The planner answered.' }))
+  const wake = async (run: Awaited<ReturnType<typeof brief>>, turnId: string) => {
+    const authority = (await prepareDeepWaterSource(fixture.deps, run))!.sourceAuthority!.prepared
+    return prisma.$transaction((tx) => wakeDeepWaterAgent(tx, run, {
+      agentId: ids.agent, kind: 'turn', turnId, content: 'The planner answered.',
+    }, authority))
+  }
 
   const briefA = await brief()
   const turnA = briefA.scopeState?.turn?.id ?? ''
@@ -58,10 +64,13 @@ runDatabaseTest('wakes that wait behind a busy agent each drain alone, in arriva
     tenant: { organizationId: parseOrganizationId(ids.organization), teamId: parseTeamId(ids.team) },
     actionContext: { requestId: randomUUID() },
   }
+  const { delivery } = await prisma.$transaction(tx => seedAdmittedChat(tx, {
+    actorContext: chatActor, agentId: ids.agent, channelId: ids.channel, messageId: message.id, threadId: ids.thread,
+  }))
   assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
     agentId: ids.agent,
     threadId: ids.thread,
-    pending: { actorContext: chatActor, channelId: ids.channel, interactive: true, messageId: message.id },
+    pending: { ...delivery, actorContext: chatActor, channelId: ids.channel, interactive: true, messageId: message.id },
   })), 'pended')
   await sleep(5)
 

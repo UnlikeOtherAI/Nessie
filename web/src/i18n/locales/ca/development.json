@@ -1,0 +1,74 @@
+{
+  "intro": "Els equips de programari perden dies sencers en l’espai entre un pla i el codi que funciona: convertir el pla en tiquets, configurar cada tasca i esperar un assistent de programació que va parar fa dues hores per fer una pregunta que ningú no va veure. A Nessie, un agent que anomenes CTO escriu els tiquets i els desenvolupa a les teves màquines, i Dev mostra cada tiquet en desenvolupament, primer els que t’esperen.",
+  "plan": {
+    "title": "El CTO converteix un pla en tiquets",
+    "text": "Digues al CTO què vols construir, a la seva conversa o al canal del projecte. Et pregunta què necessita saber i després escriu els tiquets al tauler del projecte —descripcions, llistes de comprovació, etiquetes i la columna adequada— perquè els llegeixis abans que res comenci. Amb el permís d'operador de projecte, també configura amb tu nous taulers, columnes i fluxos de treball de tiquets, amb exactament els teus drets i ni un més."
+  },
+  "machines": {
+    "title": "Els tiquets van als teus propis ordinadors",
+    "text": "La feina comença quan ho dius tu. Assigna un tiquet al CTO, o mou-lo a la columna d’on el seu flux de treball el recull, i el CTO inicia una sessió de programació per a aquell tiquet en una de les teves màquines: el Mac de compilació de l’oficina, un servidor Linux o el teu portàtil. La sessió s’executa a T3 Code, l’aplicació de codi obert que cada desenvolupador instal·la i on inicia la sessió pel seu compte, o a Nessie Computer, i treballa al teu repositori amb les eines i els inicis de sessió d’aquella màquina. Un tiquet pot tenir diverses sessions, una que escriu el codi i una altra que el revisa, i el CTO segueix el flux de treball que el Gestor de projectes va escriure amb tu.",
+    "steps": [
+      "<strong>Planifica.</strong> Tu descrius la feina; el CTO escriu els tiquets.",
+      "<strong>Assigna.</strong> Assignes un tiquet, o l'arrossegues a la columna de recollida.",
+      "<strong>Construeix.</strong> El CTO inicia una sessió de programació per al tiquet en una màquina que la pugui acceptar.",
+      "<strong>Respon.</strong> Quan una sessió necessita aprovació o té una pregunta, li respons a T3 Code, o a Dev si és una sessió de Nessie Computer.",
+      "<strong>Revisa.</strong> El tiquet passa a Revisió, i tu compruebes el resultat."
+    ]
+  },
+  "dev": {
+    "title": "Cada tiquet en desenvolupament, i els que t’esperen",
+    "text": "Dev parteix del tiquet, no de la sessió. Work llista cada tiquet en desenvolupament amb la fase, les sessions que hi treballen, la màquina on s’executen i la pull request, primer els tiquets que esperen la teva resposta. Cada tiquet diu per què és on és: sense lloc lliure a la seva màquina, una sessió fallida, comprovacions que fallen. Obre un tiquet per llegir, pas a pas, què ha fet cada sessió. Una sessió de T3 Code s’obre a T3 Code amb un botó, i allà li respons i la dirigeixes, a l’escriptori, al web o al telèfon. Les sessions que executa el mateix Nessie Computer es responen a Dev, amb un avís a l’escriptori o al telèfon quan una et necessita, acaba o falla."
+  },
+  "computers": {
+    "title": "Les teves màquines, les teves regles",
+    "text": "La pàgina Machines de Dev mostra on pot anar la feina ara: màquines reservades per a la feina de l’equip, els teus ordinadors i ordinadors compartits amb tu, cadascun amb les sessions en ús, la càrrega i el motiu pel qual no accepta feina. Nessie Computer, la petita aplicació que connecta un Mac, un PC o una màquina Linux a Nessie, es connecta cap a fora, així que res no entra a la teva xarxa.",
+    "items": [
+      "<strong>Un límit estricte a cada màquina.</strong> Fixes quantes sessions de programació executa una màquina alhora. Un inici per sobre es rebutja, decideixi el que decideixi un agent, de manera que la màquina no es pot sobrecarregar.",
+      "<strong>Horaris i préstec d’ordinadors personals.</strong> Indica quan una màquina accepta feina, per exemple només a la nit i els caps de setmana. Un ordinador personal només accepta tiquets de l’equip mentre el propietari el presta, i la feina del propietari sempre va primer.",
+      "<strong>Tu tries on s’executa un tiquet.</strong> Exigeix una plataforma o tria una màquina a la pàgina del tiquet. Els agents només comencen feina en una màquina que la pugui acceptar; si la triada està ocupada, el tiquet l’espera.",
+      "<strong>Pause all work (Posa en pausa tota la feina).</strong> Un botó atura els passos en curs d’una màquina durant una hora, fins l’endemà al matí o fins que algú la reprengui. Les sessions i les seves carpetes es conserven, i la màquina diu qui l’ha posat en pausa i fins quan.",
+      "<strong>Tu tries què pot tocar, i qui.</strong> Les carpetes, els programes i els llocs web es configuren al mateix ordinador. Tu tries quines persones i agents el poden fer servir i quins agents hi poden posar en pausa tota la feina."
+    ]
+  },
+  "today": {
+    "title": "Què funciona avui i què encara no",
+    "now": "<strong>Avui:</strong> el CTO escrivint i treballant tiquets, fluxos de treball de tiquets configurats amb el Gestor de projectes, les pàgines Work, de tiquet i Machines de Dev, sessions de programació amb T3 Code i Nessie Computer a Mac, Windows i Linux, límits de sessions, horaris, préstec, triar on s’executa un tiquet i Pause all work.",
+    "coming": "<strong>Encara no:</strong> una màquina que allibera un lloc no s’assigna sola el tiquet següent en espera; el CTO comença la feina la pròxima vegada que mira el tiquet. Nessie no mostra l’ús ni els costos de T3 Code. El CTO és un agent que tu crees i descrius; encara no n’hi ha cap de fet."
+  },
+  "start": {
+    "title": "Comença",
+    "text": "Instal·la Nessie Computer a la màquina on s’ha d’executar la feina, connecta T3 Code si els teus desenvolupadors el fan servir, crea el teu CTO i configura el flux de treball del tauler. La <guide>guia de desenvolupament</guide> explica cada pas, <dev>Dev</dev> explica Work, Machines i T3 Code, i <setup>Configura Nessie Computer</setup> cobreix la instal·lació.",
+    "cta": "Sol·licita una invitació"
+  },
+  "figure": {
+    "alt": "La pàgina Work de Dev: una llista de tiquets amb la fase, l’agent i les sessions que hi treballen, la màquina i la pull request. Dos tiquets de dalt t’esperen.",
+    "caption": "Work llista els tiquets en desenvolupament, primer els que t’esperen."
+  },
+  "flow": {
+    "label": "Del pla al codi revisat",
+    "you": "Tu",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Pla",
+        "text": "Tu descrius la feina."
+      },
+      {
+        "title": "Tiquets",
+        "text": "El CTO els escriu al tauler."
+      },
+      {
+        "title": "Sessió",
+        "text": "Claude Code o Codex treballa al teu ordinador."
+      },
+      {
+        "title": "Aprovació",
+        "text": "Respons les seves preguntes a T3 Code o a Dev."
+      },
+      {
+        "title": "Revisió",
+        "text": "Tu comproves el resultat."
+      }
+    ]
+  }
+}

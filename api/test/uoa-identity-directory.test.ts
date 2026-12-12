@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { UoaRosterUnavailableError } from '../src/sections/identity/services/uoa-org-roster.js'
-import { createUoaIdentityDirectory } from '../src/sections/identity/services/uoa-identity-directory.js'
+import { UoaRosterUnavailableError } from '../src/services/uoa-org-roster.js'
+import { createUoaIdentityDirectory } from '../src/services/uoa-identity-directory.js'
 
 const identity = {
   organizationId: 'uoa-org-1',
@@ -261,4 +261,20 @@ test('an invalidated load retains capacity until it settles', async () => {
   pending[1]?.resolve(page([]))
   assert.deepEqual(await fresh, [])
   assert.equal(calls, 2)
+})
+
+test('authorization roster reads bypass populated display cache and observe removal immediately', async () => {
+  let calls = 0
+  let active = true
+  const directory = createUoaIdentityDirectory({loadPage:async input=>{
+    calls += 1
+    assert.equal(input.externalTeamId,identity.teamId)
+    return page(active ? [{uoaSub:'removed',displayName:'Person',email:'person@example.test',orgRole:'member'}] : [])
+  }})
+  const input = {externalOrgId:identity.organizationId,externalTeamId:identity.teamId,identity}
+  await directory.list(input)
+  active = false
+  assert.deepEqual(await directory.listCurrent(input),[])
+  assert.deepEqual(await directory.listCurrent(input),[])
+  assert.equal(calls,3)
 })

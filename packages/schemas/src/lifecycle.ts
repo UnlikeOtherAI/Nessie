@@ -1,12 +1,5 @@
 import { z } from 'zod'
-import { UoaSessionIdentitySchema } from './access-context.js'
-
-import {
-  OrganizationIdSchema,
-  ProjectIdSchema,
-  TeamIdSchema,
-  UserIdSchema,
-} from './ids.js'
+import { HumanAuthorizationOriginSchema } from '@nessie/executor-protocol/access-context'
 
 export const AgentStatusSchema = z.enum([
   'idle',
@@ -36,25 +29,28 @@ export type AgentSurfacePolicy = z.infer<typeof AgentSurfacePolicySchema>
 // Spend/iteration caps are a separate concern: `Agent.runLimits` (explicit,
 // optional) and the deployment backstop.
 // See docs/plans/2026-08-05-run-budgets-context-and-research-routing.md.
-export const AgentEffortSchema = z.enum(['none', 'low', 'medium', 'high', 'xhigh'])
+/** Least to most thinking; the order is what `isEffortAbove` and Quick thinking read. */
+export const AGENT_EFFORTS = ['none', 'low', 'medium', 'high', 'xhigh', 'max'] as const
+export const AgentEffortSchema = z.enum(AGENT_EFFORTS)
 export type AgentEffort = z.infer<typeof AgentEffortSchema>
 
 export const DEFAULT_AGENT_EFFORT: AgentEffort = 'medium'
 
-// What reaches a connector. OpenAI-compatible providers accept only
-// `low | medium | high` for `reasoning_effort` and reject unknown values, so
-// `xhigh` clamps to `high`; `none` is the explicit off switch each dialect
-// translates (and OpenAI's own endpoint never sees, since older reasoning
-// models reject it).
-export type ProviderReasoningEffort = 'none' | 'low' | 'medium' | 'high'
+// What reaches a connector: the agent's effort, unchanged. Each connector
+// spells it for its own provider at the transport boundary. OpenAI Responses,
+// Claude, DeepSeek and Mistral take `xhigh` and `max` (Mistral per model);
+// a generic OpenAI-compatible chat endpoint rejects unknown values, so its
+// dialect lowers them to `high` (`reasoning-dialect.ts`). `none` is the
+// explicit off switch each dialect translates.
+export type ProviderReasoningEffort = 'none' | 'low' | 'medium' | 'high' | 'xhigh' | 'max'
 
 export const reasoningEffortForAgentEffort = (
   effort: AgentEffort,
-): ProviderReasoningEffort => (effort === 'xhigh' ? 'high' : effort)
+): ProviderReasoningEffort => effort
 
-// Optional explicit per-run caps stored in `Agent.runLimits`. Every key is
-// optional; an absent key means that dimension is governed only by the
-// deployment backstop (NESSIE_RUN_BACKSTOP_*). Values are positive integers.
+// Advisory per-run effort targets stored in `Agent.runLimits`. Every key is
+// optional; the smaller of this and a deployment target (NESSIE_RUN_BACKSTOP_*)
+// feeds one prompt reminder. Nothing stops at them. Values are positive integers.
 export const AgentRunLimitsSchema = z
   .object({
     maxTokens: z.number().int().positive().optional(),
@@ -122,6 +118,7 @@ export const TriggerFireSkipReasonSchema = z.enum([
   'agent_not_bound',
   'trigger_not_found',
   'trigger_paused',
+  'trigger_authority_changed',
   'workflow_installation_not_ready',
 ])
 export type TriggerFireSkipReason = z.infer<typeof TriggerFireSkipReasonSchema>
@@ -130,28 +127,7 @@ export type TriggerFireSkipReason = z.infer<typeof TriggerFireSkipReasonSchema>
  * Authenticated tenant selected when a user creates a scheduled task. PA and
  * other system-owned agents are deliberately not a source of this identity.
  */
-export const ScheduledTriggerLaunchOriginSchema = z.object({
-  organizationId: OrganizationIdSchema,
-  projectId: ProjectIdSchema.optional(),
-  teamId: TeamIdSchema,
-  /**
-   * The UOA team the creator was standing in, captured while a real
-   * session existed.
-   *
-   * A fire has no session, and signing a Ledger call needs one: the product
-   * account link proves the user's subject, status and credential epoch, but
-   * not which UOA team they were acting in — that only a session knows.
-   * Without this every scheduled run failed before dispatch with
-   * "Ledger requires a linked UnlikeOtherAI SSO identity". It is replayed at
-   * fire time and then verified against the link exactly as a live session is,
-   * so a revoked link or a rotated credential epoch still fails closed.
-   *
-   * Optional because triggers created before this existed have none; those
-   * keep failing loudly rather than silently signing as somebody else.
-   */
-  uoaIdentity: UoaSessionIdentitySchema.optional(),
-  userId: UserIdSchema,
-})
+export const ScheduledTriggerLaunchOriginSchema = HumanAuthorizationOriginSchema
 export type ScheduledTriggerLaunchOrigin = z.infer<
   typeof ScheduledTriggerLaunchOriginSchema
 >

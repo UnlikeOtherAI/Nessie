@@ -1,0 +1,198 @@
+[
+  {
+    "device": "reference",
+    "state": "settings",
+    "path": "http://127.0.0.1:5537/settings/profile"
+  },
+  {
+    "device": "reference",
+    "root": {
+      "--rail": "rgb(238, 242, 248)",
+      "--sb": "rgb(255, 255, 255)",
+      "--sb-active": "rgb(124, 58, 237)",
+      "--tx": "rgb(11, 23, 42)",
+      "--tx2": "rgb(51, 65, 85)",
+      "--tx3": "rgb(91, 107, 130)",
+      "--accent": "rgb(124, 58, 237)",
+      "--ink": "rgb(11, 23, 42)"
+    },
+    "navigation": {
+      "--rail": "rgb(46, 17, 50)",
+      "--sb": "rgb(30, 18, 34)",
+      "--sb-active": "rgb(109, 53, 121)",
+      "--tx": "rgb(209, 210, 211)",
+      "--tx2": "rgb(192, 191, 193)",
+      "--tx3": "rgb(148, 149, 151)",
+      "--accent": "rgb(124, 58, 237)",
+      "--ink": "rgb(44, 24, 50)"
+    }
+  },
+  {
+    "device": "reference",
+    "state": "account-menu",
+    "path": "http://127.0.0.1:5537/settings/profile"
+  },
+  {
+    "device": "reference",
+    "state": "status-dialog",
+    "path": "http://127.0.0.1:5537/settings/profile"
+  },
+  {
+    "device": "desktop",
+    "state": "settings",
+    "path": "http://127.0.0.1:5537/settings/profile"
+  },
+  {
+    "device": "desktop",
+    "root": {
+      "--rail": "rgb(238, 242, 248)",
+      "--sb": "rgb(255, 255, 255)",
+      "--sb-active": "rgb(124, 58, 237)",
+      "--tx": "rgb(11, 23, 42)",
+      "--tx2": "rgb(51, 65, 85)",
+      "--tx3": "rgb(91, 107, 130)",
+      "--accent": "rgb(124, 58, 237)",
+      "--ink": "rgb(11, 23, 42)"
+    },
+    "navigation": {
+      "--rail": "rgb(46, 17, 50)",
+      "--sb": "rgb(30, 18, 34)",
+      "--sb-active": "rgb(109, 53, 121)",
+      "--tx": "rgb(209, 210, 211)",
+      "--tx2": "rgb(192, 191, 193)",
+      "--tx3": "rgb(148, 149, 151)",
+      "--accent": "rgb(124, 58, 237)",
+      "--ink": "rgb(44, 24, 50)"
+    }
+  },
+  {
+    "device": "desktop",
+    "state": "account-menu",
+    "path": "http://127.0.0.1:5537/settings/profile"
+  },
+  {
+    "device": "desktop",
+    "state": "status-dialog",
+    "path": "http://127.0.0.1:5537/settings/profile"
+  },
+  {
+    "device": "desktop",
+    "state": "appearance",
+    "path": "http://127.0.0.1:5537/settings/appearance"
+  },
+  {
+    "device": "desktop",
+    "state": "channel",
+    "path": "http://127.0.0.1:5537/channels/33333333-3333-4333-8333-000000000021"
+  },
+  {
+    "device": "desktop",
+    "state": "projects-loading",
+    "path": "http://127.0.0.1:5537/projects/directory"
+  },
+  {
+    "device": "desktop",
+    "state": "projects-error",
+    "path": "http://127.0.0.1:5537/projects/directory"
+  },
+  {
+    "device": "desktop",
+    "state": "projects",
+    "path": "http://127.0.0.1:5537/projects/directory"
+  },
+  {
+    "device": "desktop",
+    "state": "board",
+    "path": "http://127.0.0.1:5537/projects/33333333-3333-4333-8333-000000000010/board?board=33333333-3333-4333-8333-000000000051"
+  },
+  {
+    "device": "desktop",
+    "state": "people",
+    "path": "http://127.0.0.1:5537/admin/people"
+  },
+  {
+    "device": "desktop",
+    "state": "clients",
+    "path": "http://127.0.0.1:5537/comms/dashboard"
+  },
+  {
+    "device": "desktop",
+    "state": "documents",
+    "path": "http://127.0.0.1:5537/knowledge-base/spaces/33333333-3333-4333-8333-000000000060/items/33333333-3333-4333-8333-000000000070/33333333-3333-4333-8333-000000000071/33333333-3333-4333-8333-000000000072?view=tree"
+  },
+  {
+    "device": "phone",
+    "state": "settings",
+    "path": "http://127.0.0.1:5537/settings/profile"
+  },
+  {
+    "device": "phone",
+    "state": "appearance",
+    "path": "http://127.0.0.1:5537/settings/appearance"
+  },
+  {
+    "device": "phone",
+    "state": "channel",
+    "path": "http://127.0.0.1:5537/channels/33333333-3333-4333-8333-000000000021"
+  },
+  {
+    "device": "phone",
+    "state": "projects-loading",
+    "path": "http://127.0.0.1:5537/projects/directory"
+  },
+  {
+    "device": "phone",
+    "state": "projects-error",
+    "path": "http://127.0.0.1:5537/projects/directory"
+  },
+  {
+    "device": "phone",
+    "state": "projects",
+    "path": "http://127.0.0.1:5537/projects/directory"
+  },
+  {
+    "device": "phone",
+    "state": "board",
+    "path": "http://127.0.0.1:5537/projects/33333333-3333-4333-8333-000000000010/board?board=33333333-3333-4333-8333-000000000051"
+  },
+  {
+    "device": "phone",
+    "state": "people",
+    "path": "http://127.0.0.1:5537/admin/people"
+  },
+  {
+    "device": "phone",
+    "state": "clients",
+    "path": "http://127.0.0.1:5537/comms/dashboard"
+  },
+  {
+    "device": "phone",
+    "state": "documents",
+    "path": "http://127.0.0.1:5537/knowledge-base/spaces/33333333-3333-4333-8333-000000000060/items/33333333-3333-4333-8333-000000000070/33333333-3333-4333-8333-000000000071/33333333-3333-4333-8333-000000000072?view=tree"
+  },
+  {
+    "device": "phone",
+    "state": "channels-menu",
+    "path": "http://127.0.0.1:5537/channels"
+  },
+  {
+    "device": "phone",
+    "state": "projects-menu",
+    "path": "http://127.0.0.1:5537/projects"
+  },
+  {
+    "device": "phone",
+    "state": "admin-menu",
+    "path": "http://127.0.0.1:5537/admin"
+  },
+  {
+    "device": "phone",
+    "state": "settings-menu",
+    "path": "http://127.0.0.1:5537/settings"
+  },
+  {
+    "device": "phone",
+    "state": "clients-menu",
+    "path": "http://127.0.0.1:5537/comms"
+  }
+]

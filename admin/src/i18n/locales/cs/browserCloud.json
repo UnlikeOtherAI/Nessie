@@ -6,25 +6,21 @@
     "close": "Zavřít",
     "done": "Hotovo",
     "cancel": "Zrušit",
-    "save": "Uložit",
-    "saving": "Ukládání…",
-    "clear": "Vymazat",
     "notAvailable": "Není k dispozici",
     "unknown": "Neznámé",
     "agent": "Agent"
   },
   "agent": {
     "loadFailed": "Prohlížeč tohoto agenta se nepodařilo načíst.",
-    "empty": "Tento agent zatím nemá prohlížeč. Vytvoří se při prvním otevření agentem nebo vámi a jeho přihlášení zůstanou zachována mezi spuštěními.",
     "importLink": "importovat vybraná přihlášení z Chromu.",
     "companyAccount": "Spouští se na firemním účtu Browserbase.",
     "personalAccount": "Spouští se na osobním účtu Browserbase jeho vlastníka.",
     "lastUsed": "Naposledy použito {{date}}.",
     "neverUsed": "Zatím nepoužito.",
     "openNow": "Právě otevřeno",
-    "privateLegacyTitle": "Tento sdílený prohlížeč je soukromý, dokud jej neresetujete.",
-    "privateLegacyBody": "Může obsahovat přihlášení osoby z doby před zavedením soukromých domovských prohlížečů. Jeho stránky nelze otevřít ani zobrazit. Resetujte jej a potom pro přihlášení použijte soukromého agenta nebo prohlížeč Osobního asistenta.",
-    "signedOut": "Nessuna sessione aperta. Quando avrà bisogno di iniciarne una, lo pedirá en el chat y tú escribirás en el navegador.",
+    "privateLegacyTitle": "Tento týmový prohlížeč je soukromý, dokud jej neresetujete.",
+    "privateLegacyBody": "Obsahuje přihlášení, které nikdo nepotvrdil pro celý tým. Jeho stránky nelze otevřít ani zobrazit. Resetujte jej a týmový prohlížeč začne znovu.",
+    "signedOut": "Není nikam přihlášen. Až bude potřebovat přihlášení, požádá o něj v chatu a vy ho zadáte přímo do prohlížeče.",
     "signedInTo": "Conectado a",
     "someone": "Někdo",
     "importSelected": "Importovat vybraná přihlášení z Chromu",
@@ -36,7 +32,17 @@
     "resetFailed": "Prohlížeč se nepodařilo resetovat.",
     "resetError": "Prohlížeč se nepodařilo resetovat.",
     "lastState": "Přihlášení v prohlížečích agentů",
-    "loginsDescription": "Služby, ke kterým jste se přihlásili v prohlížeči agenta. Vymažete je resetováním prohlížeče na kartě Přístup agenta."
+    "loginsDescription": "Služby, do kterých jste se v tomto týmu přihlásili ve svém osobním prohlížeči nebo v týmovém prohlížeči. Vymažete je resetem toho prohlížeče z Prohlížeče v konverzaci se sebou samým nebo z karty Prohlížeč některého agenta.",
+    "emptyTeam": "Tento tým zatím nemá sdílený prohlížeč. Vytvoří se při prvním otevření některým agentem týmu nebo vámi a jeho přihlášení zůstanou zachována mezi spuštěními.",
+    "teamBrowser": "Toto je týmový prohlížeč: používá ho každý agent tohoto týmu i s jeho přihlášeními, každý ve vlastních kartách.",
+    "signedOutTeam": "Není nikam přihlášen.",
+    "resetWarningTeam": "Všechna přihlášení v týmovém prohlížeči se vymažou pro všechny agenty tohoto týmu a s nimi i jejich uložené karty. Agenti se budou muset znovu přihlásit, než budou mít ke službám přístup.",
+    "resetTitleTeam": "Resetovat týmový prohlížeč?",
+    "emptyPersonal": "V tomto týmu zatím nemáte osobní prohlížeč. Vytvoří se při prvním otevření vámi nebo některým vaším agentem ve vaší soukromé konverzaci a vaše přihlášení zůstanou zachována mezi spuštěními.",
+    "personalBrowser": "Toto je váš osobní prohlížeč v tomto týmu: používají ho vaši osobní agenti a globální agenti i s vašimi přihlášeními, jen ve vašich soukromých konverzacích s nimi, každý ve vlastních kartách.",
+    "loginPersonal": "Váš osobní prohlížeč",
+    "loginTeam": "Týmový prohlížeč",
+    "platformAccount": "Účet cloudového prohlížeče zajišťuje Nessie."
   },
   "cloud": {
     "section": "Cloud-Browser",
@@ -76,7 +82,7 @@
     "disconnectHelp": "Odpojením se odstraní uložený klíč, ale přihlášení v Browserbase zůstanou. Všechny otevřené prohlížeče je třeba nejprve zavřít, protože Browserbase už potom nebude možné požádat o jejich ukončení.",
     "disconnectWarning": "Agenti nebudou moci otevřít prohlížeč přes tento účet, dokud jej znovu nepřipojíte. Uložená přihlášení zůstávají v Browserbase.",
     "disconnectTitle": "Odpojit tento účet Browserbase?",
-    "disconnectFailed": "Odpojení se nezdařilo.",
+    "disconnectFailed": "Odpojení se nezdařilo. Zkontrolujte běžící prohlížeče, čekající účtování a mazání uložených prohlížečů.",
     "saveFailed": "Uložení se nezdařilo.",
     "openNow_one": "{{count}} právě otevřen",
     "openNow_other": "{{count}} právě otevřených",
@@ -86,7 +92,7 @@
     "openNow_many": "Právě otevřeno: {{count}}",
     "minutesUsed": "Použito {{count}} minut prohlížeče",
     "openNow": "{{count}} právě otevřených",
-    "ownerOnly": "Tento účet může připojit, vyměnit nebo odpojit pouze vlastník organizace.",
+    "ownerOnly": "Tento účet může připojit, vyměnit nebo odpojit pouze vlastník nebo správce organizace.",
     "accountsLoadFailed": "Uložené účty prohlížeče se nepodařilo zkontrolovat. Před opětovným připojením to zkuste znovu."
   },
   "connection": {
@@ -109,10 +115,9 @@
     "label": "Domovská stránka",
     "help": "Stránka, na které prohlížeč otevřený s tímto účtem začne, než agent kamkoli přejde. Nechte pole prázdné, aby se použila zašedlá adresa z vyšší úrovně nebo výchozí adresa Nessie, pokud ji nikdo nenastavil.",
     "placeholderUrl": "https://example.com",
-    "cleared": "Domovská stránka byla vymazána.",
-    "saved": "Domovská stránka byla uložena.",
     "invalidAddress": "Zadejte veřejnou adresu http:// nebo https:// bez uživatelského jména a hesla.",
-    "saveFailed": "Uložení se nezdařilo."
+    "saveFailed": "Tuto adresu se nepodařilo uložit.",
+    "clear": "Vymazat domovskou stránku"
   },
   "navigation": {
     "back": "Zpět",
@@ -136,7 +141,8 @@
       "wide": "Široká obrazovka",
       "tablet": "Tablet",
       "phone": "Telefon"
-    }
+    },
+    "invalidAddress": "Zadejte platnou adresu HTTPS."
   },
   "viewer": {
     "status": {
@@ -159,14 +165,13 @@
     "pillLive": "Živě",
     "pillClosed": "Zavřeno",
     "controlPaused": "Ovládací spojení je pozastavené",
-    "stopping": "Ukončování…",
-    "stopPrivateAccess": "Zastavit soukromý přístup",
     "saving": "Ukládání…",
     "done": "Hotovo",
     "handBack": "Předat ovládání zpět",
     "reconnect": "Znovu připojit",
     "takeControl": "Převzít ovládání",
     "claimFailed": "Ovládání se nepodařilo převzít — zkuste výše vybrat „Převzít ovládání“.",
+    "resizeShared": "Tento prohlížeč teď používá ještě někdo další. Jeho velikost půjde změnit, až v něm budete sami.",
     "inputConnectionStopped": "Ovládací spojení se přerušilo dříve, než prohlížeč přijal vstup. Znovu se připojte a pokračujte.",
     "inputExpired": "Ovládání vypršelo dříve, než prohlížeč přijal vstup. Chcete-li pokračovat, převezměte je.",
     "watchOnly": "Tento prohlížeč můžete sledovat, ale ovládat jej může pouze jeho soukromý vlastník.",
@@ -174,39 +179,51 @@
     "liveTakeControl": "Náhled v reálném čase. Chcete-li prohlížeč používat, převezměte ovládání.",
     "agentBrowser": "Prohlížeč agenta {{agent}}"
   },
+  "handoff": {
+    "signInTo": "Přihlaste se: {{sites}}",
+    "thenHandBack": "Až budete hotovi, předejte počítač zpět agentovi {{agent}}.",
+    "handBackTo": "Předat zpět agentovi {{agent}}"
+  },
   "preview": {
     "closing": "Prohlížeč se zavírá.",
     "closesIn": "Zavře se za {{time}}.",
     "keeping": "Prodlužování…",
-    "continue": "Pokračovat"
+    "continue": "Pokračovat",
+    "keepFailed": "Prohlížeč se nepodařilo udržet otevřený."
   },
   "lastState": {
     "seen": "Naposledy viděno {{date}}",
     "opening": "Otevírání…",
-    "tapToOpen": "Otevřete klepnutím na celou obrazovku a převezměte ovládání",
+    "tapToOpen": "Stiskněte přehrát a otevřete ho na celou obrazovku",
     "notOpened": "Zatím neotevřeno",
     "openBrowser": "Otevřít prohlížeč",
-    "quarantined": "Tento sdílený prohlížeč může obsahovat osobní přihlášení, proto jeho stránky zůstávají soukromé. Před otevřením prohlížeče tohoto agenta jej níže resetujte.",
+    "quarantined": "Tento týmový prohlížeč obsahuje přihlášení, které nikdo nepotvrdil pro celý tým, proto jeho stránky zůstávají soukromé. Před otevřením jej níže resetujte.",
     "rememberedTabs": "Zapamatované karty",
     "tab": "Karta",
     "openOn": "Otevřít prohlížeč na stránce {{page}}{{seen}}",
     "open": "Otevřít prohlížeč",
-    "noPicture": "Náhled této stránky není k dispozici",
-    "nothingOpen": "Zatím není nic otevřeno",
-    "seenAndInstruction": "{{seen}} · {{instruction}}"
+    "seenAndInstruction": "{{seen}} · {{instruction}}",
+    "startPagePicture": "Úvodní stránka, na které se tento prohlížeč otevře"
   },
   "resume": {
     "connect": "Připojit Browserbase",
     "reconnect": "Znovu připojit Browserbase",
-    "askOwner": "Požádejte vlastníka organizace, aby připojil nebo znovu připojil Browserbase.",
-    "noConnection": "Než se prohlížeč tohoto agenta otevře, je třeba připojit účet Browserbase.",
-    "authFailed": "Připojení Browserbase je třeba obnovit, než se tento prohlížeč otevře.",
-    "alreadyOpen": "Agent právě používá svůj prohlížeč. Počkejte, až skončí, a zkuste to znovu.",
+    "askOwner": "Požádejte superuživatele celé instance Nessie o nastavení nebo opravu sdíleného účtu prohlížeče.",
+    "noConnection": "Než půjde prohlížeč otevřít, musí superuživatel celé instance Nessie nastavit Cloudové prohlížeče.",
+    "authFailed": "Požádejte superuživatele celé instance Nessie o opravu společného připojení prohlížečů.",
+    "alreadyOpen": "Tento agent už prohlížeč používá, nebo se prohlížeč právě spouští či zavírá. Zkuste to za chvíli znovu.",
     "capacity": "Všechny prohlížeče tohoto týmu se používají. Jeden zavřete a zkuste to znovu.",
     "signedInBySomeoneElse": "V tomto prohlížeči je přihlášena jiná osoba, proto jej může otevřít pouze ona.",
     "unreachable": "Služba Browserbase není dostupná. Zkuste prohlížeč otevřít znovu.",
     "tryAgain": "Zkusit znovu",
-    "failed": "Prohlížeč se nepodařilo otevřít."
+    "failed": "Prohlížeč se nepodařilo otevřít.",
+    "billingUnavailable": "Účtování cloudového prohlížeče je dočasně nedostupné. Zkuste to později.",
+    "openBilling": "Otevřít fakturaci",
+    "billingSetupRequired": "Požádejte superuživatele instance Nessie, aby v UnlikeOtherAI zkontroloval tarif prohlížeče a připojení k účtování.",
+    "billingAccessRequired": "Přihlaste se znovu a ověřte, že máte přístup k vybranému týmu.",
+    "insufficientCredits": "Pro tento prohlížeč není dost předplacených kreditů. V části Fakturace kredity doplňte nebo o ně požádejte.",
+    "budgetExceeded": "Spuštění prohlížeče blokuje limit výdajů. V části Fakturace zkontrolujte příslušný rozpočet.",
+    "billingPaymentRequired": "Před otevřením tohoto prohlížeče je třeba vyřešit fakturaci. Otevřete Fakturaci nebo kontaktujte správce své organizace."
   },
   "recovery": {
     "status": {
@@ -227,12 +244,12 @@
     "destination": "Cíl: {{agent}} v jeho soukromém prostoru.",
     "retention": "Vybrané cookies zůstanou v tomto soukromém prohlížeči, dokud je neresetujete nebo neodvoláte.",
     "expiry": "Žádost vyprší za pět minut. Chromu se nabídnou pouze níže uvedené weby.",
-    "executorLabel": "Soukromý vykonavatel",
-    "executorPlaceholder": "Vyberte svůj soukromý vykonavatel",
+    "executorLabel": "Váš počítač",
+    "executorPlaceholder": "Vyberte jeden ze svých počítačů",
     "originsLabel": "Přesné weby HTTPS",
     "originsPlaceholder": "https://accounts.example.com",
     "originsHelp": "Jeden přesný origin na řádek, nejvýše 20. Přesměrování ani jiné weby se zde nevybírají.",
-    "helperNotVerified": "Nessie zatím tohoto pomocníka neověřila. Po odeslání žádosti otevřete nainstalované rozšíření Chrome na tomto soukromém vykonavateli. Pokud není nainstalované nebo neodpoví, zrušte tuto pětiminutovou žádost a přihlaste se ručně.",
+    "helperNotVerified": "Nessie zatím tohoto pomocníka neověřila. Po odeslání žádosti otevřete nainstalované rozšíření Chrome na tomto počítači. Pokud není nainstalované nebo neodpoví, zrušte tuto pětiminutovou žádost a přihlaste se ručně.",
     "waiting": "En espera del complemento de Chrome · la solicitud caduca en {{time}}.",
     "imported": "Vybrané cookies z Chromu byly importovány do tohoto soukromého prohlížeče.",
     "failed": "Import nebyl dokončen{{error}}. Po kontrole pomocníka můžete stránku obnovit.",
@@ -242,5 +259,85 @@
     "requesting": "Odesílání žádosti…",
     "request": "Požádat Chrome o import",
     "requestFailed": "Žádost o import selhala. Zkontrolujte pomocníka Chrome a zkuste to znovu."
+  },
+  "grant": {
+    "label": "Prohlížeč",
+    "description": "Umožní tomuto agentovi otevřít a používat cloudový prohlížeč. Jeden přepínač pro všechny akce prohlížeče — otevření, čtení, akce, stažení, zavření a žádost o přihlášení.",
+    "descriptionReader": "Zda tento agent smí používat cloudový prohlížeč. Přepíná to vlastník nebo správce organizace.",
+    "error": "Přístup k prohlížeči se nepodařilo změnit."
+  },
+  "direct": {
+    "you": "Vy",
+    "yourBrowser": "Váš prohlížeč",
+    "pickerLabel": "Který prohlížeč otevřít",
+    "session": {
+      "personal": "Osobní",
+      "team": "Týmový",
+      "private": "Soukromý"
+    },
+    "about": {
+      "personal": "Váš osobní prohlížeč. Na webech, kam se tu přihlásíte, zůstanete přihlášeni pro svého osobního asistenta a své osobní agenty ve vašich soukromých konverzacích v tomto týmu, a pro nikoho jiného.",
+      "team": "Týmový prohlížeč. Weby, kam se tu přihlásíte, sdílíte s celým týmem: může je používat každý agent tohoto týmu.",
+      "private": "Soukromé okno pro web, kterému nedůvěřujete. Nic se neukládá: žádná přihlášení ani karty."
+    },
+    "resetWhoPersonal": "Svůj osobní prohlížeč můžete resetovat jen vy.",
+    "resetWhoTeam": "Týmový prohlížeč může resetovat každý, kdo se v něm přihlásil, nebo vlastník či správce organizace.",
+    "resetTitlePersonal": "Resetovat váš osobní prohlížeč?",
+    "resetWarningPersonal": "Všechna přihlášení ve vašem osobním prohlížeči se smažou a s nimi i uložené karty. Než vaši agenti znovu dosáhnou na tyto služby, budete se muset znovu přihlásit.",
+    "alreadyOpen": "Váš prohlížeč je tu už otevřený, nebo se právě spouští či zavírá. Zkuste to za chvíli znovu.",
+    "teamShare": {
+      "title": "Sdílet vaše přihlášení s celým týmem?",
+      "body": "Cokoli, kam se přihlásíte, zatímco ovládáte týmový prohlížeč, se v něm uloží a může to používat každý agent tohoto týmu.",
+      "removal": "Zůstane tam, dokud vy nebo vlastník či správce organizace týmový prohlížeč neresetujete tlačítkem Odhlásit a resetovat v tomto sloupci Prohlížeč.",
+      "confirm": "Sdílet s týmem"
+    }
+  },
+  "control": {
+    "you": "Ovládáte vy",
+    "youElsewhere": "Ovládáte v jiném okně",
+    "agent": "Ovládá {{agent}}",
+    "someone": "Ovládá někdo jiný",
+    "nobody": "Nikdo neovládá",
+    "viewOnly": "Jen ke sledování",
+    "closed": "Prohlížeč je zavřený",
+    "takeHere": "Převzít zde",
+    "takeFailed": "Ovládání se nepodařilo převzít.",
+    "takeHint": "{{agent}} počká, dokud ovládání nevrátíte."
+  },
+  "pip": {
+    "region": "Prohlížeč – {{agent}}",
+    "open": "Otevřít prohlížeč – {{agent}}",
+    "restore": "Zobrazit prohlížeč – {{agent}}",
+    "windowControls": "Ovládání okna náhledu",
+    "close": "Skrýt náhled",
+    "minimise": "Minimalizovat náhled",
+    "popOut": "Otevřít ve vlastním okně",
+    "waiting": "Čekám na první obrázek…",
+    "tabs": "Karty",
+    "openOwn": "Otevřít váš prohlížeč",
+    "restoreOwn": "Zobrazit váš prohlížeč"
+  },
+  "platform": {
+    "title": "Cloudové prohlížeče",
+    "available": "Cloudové prohlížeče jsou připojené.",
+    "memberHelp": "Nessie poskytuje prohlížeče a hradí pevný měsíční poplatek poskytovatele. Osobní a týmová přihlášení k webům zůstávají oddělená.",
+    "operatorHelp": "Nastavte Browserbase jednou pro všechny uživatele této instalace Nessie. Toto připojení mohou měnit pouze superuživatelé instance.",
+    "keyHelp": "Zadejte klíč Browserbase pro tuto instalaci.",
+    "disconnectWarning": "Odpojení zastaví otevírání cloudových prohlížečů pro všechny. Nejprve zavřete běžící prohlížeče, počkejte na dokončení účtování a resetujte uložené prohlížeče.",
+    "projectId": "ID projektu Browserbase",
+    "verifyHelp": "Ověří přístup k projektu bez spuštění placené relace.",
+    "price": "Předplacený čas prohlížeče: {{price}} za minutu.",
+    "perMinute": "Účtuje se každá započatá minuta.",
+    "usageStatus": "{{running}} spuštěných · {{pending}} čeká na vyúčtování · {{review}} vyžaduje kontrolu",
+    "billingHelp": "Nastavte cenu poskytovatele v UnlikeOtherAI v části Nessie → Cloud browsers. Placený prohlížeč lze spustit pouze s platným tarifem a předplacenými kredity.",
+    "manageTariff": "Spravovat tarif prohlížeče v UnlikeOtherAI"
+  },
+  "availability": {
+    "ready": "Cloudové prohlížeče jsou připojené.",
+    "provider_setup_required": "Cloudové prohlížeče nejsou dostupné. Požádejte superuživatele instance Nessie o nastavení.",
+    "provider_attention": "Požádejte superuživatele celé instance Nessie o opravu společného připojení prohlížečů.",
+    "billing_setup_required": "Požádejte superuživatele instance Nessie, aby v UnlikeOtherAI zkontroloval tarif prohlížeče a připojení k účtování.",
+    "billing_access_required": "Přihlaste se znovu a ověřte, že máte přístup k vybranému týmu.",
+    "billing_unavailable": "Účtování cloudového prohlížeče je dočasně nedostupné. Zkuste to později."
   }
 }

@@ -17,7 +17,7 @@ const fixture = () => {
   let archived = false
   let removed = false
   const board = (id, name, isDefault) => ({
-    id, projectId: ids.project, name, isDefault, style: 'kanban', systemNameKey: null,
+    id, projectId: ids.project, name, isDefault, systemNameKey: null,
     iconEmoji: null, position: isDefault ? 0 : 1, filter: { sources: 'all' },
     archivedAt: !isDefault && archived ? '2026-09-27T12:00:00Z' : null,
     columns: [{ id: ids.column, boardId: id, category: 'todo', name: 'To do', systemNameKey: null, position: 0, stateBindings: [] }],

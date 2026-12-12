@@ -1,6 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
 import { MAILBOX_SEND_TOOL_ID } from '@nessie/runtime'
-import { listReachableMailboxes, type ReachableMailbox } from '@nessie/team-admin'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { listReachableMailboxes, signOutgoingMail, type ReachableMailbox } from '@nessie/team-admin'
+import { hasEmailBodyMedia } from '@nessie/team-admin/email-media'
+import { agentEmailMedia, emailMediaRefusal, runEmailMediaContext } from '../pa-tools/email-body-media.js'
+import { buildToolActorContext } from './policy.js'
 
 import { liveApproverOrNull } from './approver.js'
 import { sourcesBeyondOutsideRecipient } from './disclosure-basis.js'
@@ -12,17 +16,8 @@ import type { RunContext } from './types.js'
  * It always does, and that is a decision rather than an omission. A connected
  * mailbox is somebody's real address — a person's own, or a team's shared
  * `support@` — and the credential behind it is a password that reads and sends
- * everything. The Gmail lane can offer standing consent because a grant there
- * is the mailbox owner's to give about their own account; a shared team mailbox
- * has no such single owner, and building one grant table that means two
- * different things is how the exact-key discipline gets lost. Standing grants
- * for connected mailboxes are therefore a later, separate decision, and until
- * then every send is asked.
- *
- * What this gate adds beyond "ask" is *who* is asked and *why*. Without a
- * pinned approver the request is answerable by every member who can read the
- * channel, which is the wrong audience for a message going out as somebody's
- * address.
+ * everything. Every agent email send, including Gmail, needs the person's
+ * exact Send decision; persisted standing grants apply only to Calendar.
  */
 
 export type MailboxSendGateDecision = {
@@ -100,6 +95,7 @@ export const buildMailboxSendApprovalHook = (
   prisma: PrismaClient,
   context: RunContext,
   effectiveUserId: string | null,
+  actorContext: AuthorizedActionContext,
 ) =>
   async (input: { toolName: string; args: Record<string, unknown> }) => {
     if (input.toolName !== MAILBOX_SEND_TOOL_ID) return null
@@ -110,6 +106,21 @@ export const buildMailboxSendApprovalHook = (
       effectiveUserId,
     })
     if (!decision) return null
+    let signedMail
+    if (typeof input.args.text === 'string' && hasEmailBodyMedia(input.args.text)) {
+      const mailbox = await prisma.mailboxConnection.findFirstOrThrow({ where: {
+        id: decision.mailboxConnectionId, organizationId: context.channel.organizationId,
+      }, select: { address: true, teamId: true } })
+      const media = agentEmailMedia(runEmailMediaContext(prisma, context,
+        buildToolActorContext(actorContext, context, MAILBOX_SEND_TOOL_ID)), 'send')
+      await media.prepare(input.args.text)
+      signedMail = await signOutgoingMail(prisma, {
+        organizationId: context.channel.organizationId, teamId: mailbox.teamId,
+        kind: 'mailbox', mailboxId: decision.mailboxConnectionId, address: mailbox.address,
+        author: { kind: 'agent', agentId: context.agent.id }, body: input.args.text,
+        mediaAuthority: media.mediaAuthority, documentLinks: media.documentLinks,
+      }).catch((error: unknown) => emailMediaRefusal(error, 'send'))
+    }
     return {
       escalate: true as const,
       reason: decision.reason,
@@ -117,6 +128,7 @@ export const buildMailboxSendApprovalHook = (
       contextExtra: {
         externalDisclosureSources: decision.externalDisclosureSources,
         mailboxConnectionId: decision.mailboxConnectionId,
+        ...(signedMail ? { signedMail } : {}),
       },
     }
   }

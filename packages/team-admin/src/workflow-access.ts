@@ -1,4 +1,5 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { channelInTeamWhere, selectedTeamIdOf, workflowInstallationInTeamWhere } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 export type WorkflowInstallationScopeRow = {
@@ -13,13 +14,25 @@ export const isWorkflowAdmin = (actorContext: AuthorizedActionContext): boolean 
       actorContext.actor.roles?.includes('admin'),
   )
 
+/**
+ * The selected team, asked before any role or channel arm: an installation of
+ * another team — installed from it, or in its channel — is answered as a
+ * missing one, for an admin too (`workflowInstallationInTeamWhere`).
+ */
+const installationInTeamWhere = (actorContext: AuthorizedActionContext): Prisma.WorkflowInstallationWhereInput =>
+  workflowInstallationInTeamWhere(selectedTeamIdOf(actorContext.tenant))
+
 const loadInstallationScope = async (
   prisma: PrismaClient,
-  organizationId: string,
+  actorContext: AuthorizedActionContext,
   installationId: string,
 ): Promise<WorkflowInstallationScopeRow | null> =>
   prisma.workflowInstallation.findFirst({
-    where: { id: installationId, organizationId },
+    where: {
+      id: installationId,
+      organizationId: actorContext.tenant.organizationId,
+      ...installationInTeamWhere(actorContext),
+    },
     select: { channelId: true, id: true, organizationId: true },
   })
 
@@ -66,11 +79,7 @@ export const canActorReadWorkflowInstallation = async (
   actorContext: AuthorizedActionContext,
   installationId: string,
 ): Promise<boolean> => {
-  const installation = await loadInstallationScope(
-    prisma,
-    actorContext.tenant.organizationId,
-    installationId,
-  )
+  const installation = await loadInstallationScope(prisma, actorContext, installationId)
   if (!installation) return false
   if (isWorkflowAdmin(actorContext)) return true
   if (actorContext.actor.actorType !== 'user') return false
@@ -83,18 +92,14 @@ export const canActorStartWorkflowRun = async (
   actorContext: AuthorizedActionContext,
   installationId: string,
 ): Promise<boolean> => {
-  const installation = await loadInstallationScope(
-    prisma,
-    actorContext.tenant.organizationId,
-    installationId,
-  )
+  const installation = await loadInstallationScope(prisma, actorContext, installationId)
   if (!installation) return false
   if (isWorkflowAdmin(actorContext)) return true
   if (actorContext.actor.actorType !== 'user' || !installation.channelId) return false
   return canActInChannel(prisma, actorContext, installation.channelId)
 }
 
-/** Read gate for an individual run, matching GET /api/workflow-runs/:id. */
+/** Read gate for an individual run, matching GET /api/v1/workflows/workflow-runs/:id. */
 export const canActorReadWorkflowRun = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
@@ -111,21 +116,26 @@ export const canActorReadWorkflowRun = async (
 export const workflowInstallationEntitlementFilter = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
-): Promise<{ OR: Array<{ channelId: null } | { channelId: { in: string[] } }> } | null> => {
-  if (isWorkflowAdmin(actorContext)) return null
+): Promise<{ OR: Array<{ channelId: null; teamId: string } | { channelId: { in: string[] } }> } | null> => {
   const visibleChannels = await prisma.channel.findMany({
     where: {
       organizationId: actorContext.tenant.organizationId,
-      OR: [
-        { visibility: 'public' },
-        { members: { some: { userId: actorContext.actor.actorId } } },
-      ],
+      ...channelInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
+      ...(isWorkflowAdmin(actorContext)
+        ? {}
+        : {
+            OR: [
+              { visibility: 'public' },
+              { members: { some: { userId: actorContext.actor.actorId } } },
+            ],
+          }),
     },
     select: { id: true },
   })
+  // A channel-less installation is its installing team's alone.
   return {
     OR: [
-      { channelId: null },
+      { channelId: null, teamId: selectedTeamIdOf(actorContext.tenant) },
       { channelId: { in: visibleChannels.map((channel) => channel.id) } },
     ],
   }

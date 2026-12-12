@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import { flushErrors, reportError } from './error-reporting.js'
+
 import {
   instanceBrandHelpLines,
   isInstanceBrandCommand,
@@ -19,6 +21,7 @@ const printHelp = (): void => {
     'nessie local status',
     'nessie local logs [api|worker|admin|postgres] [--no-follow]',
     'nessie local doctor',
+    'nessie local recover-uploads <legacy-storage-directory>',
     'nessie local reset --yes',
     ...superAdminHelpLines,
     ...instanceBrandHelpLines,
@@ -47,6 +50,7 @@ const main = async (): Promise<void> => {
 }
 
 await main().catch((error) => {
-  console.error(error instanceof Error ? error.message : String(error))
+  reportError(error)
+  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
   process.exitCode = 1
-})
+}).finally(flushErrors)

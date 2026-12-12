@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Keep manual start receipts private",
+  "changes": [
+    "Only the person who started an action can see its receipt in the selected team.",
+    "Open the receipt from workflow run details or from Started by in the Project Manager conversation."
+  ]
+}

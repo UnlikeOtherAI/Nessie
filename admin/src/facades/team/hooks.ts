@@ -1,11 +1,12 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { teamKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { uploadTeamAvatar } from '../../lib/uploads'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 
 /**
- * The team avatar lives behind one fixed URL (`/api/v1/identity/teams/avatar`) and
+ * The team avatar lives behind one fixed URL (`/api/v1/identity/team/avatar`) and
  * is cached by the browser for five minutes, so a fresh upload would keep
  * showing the old image everywhere it is rendered. This counter is the shared
  * cache-buster: the settings panel and the sidebar both read it, and a
@@ -53,7 +54,7 @@ export const useRemoveTeamAvatar = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: () => apiClient.delete<{ ok: boolean }>('/api/v1/identity/teams/avatar'),
+    mutationFn: () => apiClient.delete<{ ok: boolean }>('/api/v1/identity/team/avatar'),
     onSuccess: () => bumpAvatarRevision(queryClient),
   })
 }

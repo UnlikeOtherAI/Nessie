@@ -55,6 +55,7 @@ const seedMailbox = async (prisma: PrismaClient): Promise<Seed> => {
       agentId: agent.id,
       channelId: channel.id,
       organizationId: org.id,
+      teamId: team.id, enabled: true, canSend: true,
     },
   })
   return {
@@ -130,7 +131,7 @@ const receiptFor = (seed: Seed, sesMessageId: string, recipients?: string[]): Se
   verdicts: { dkim: 'PASS', dmarc: 'PASS', spam: 'PASS', spf: 'PASS', virus: 'PASS' },
 })
 
-runDatabaseTest('an inbound email stores a message and wakes exactly one run', async () => {
+runDatabaseTest('an inbound email stores a message and queues processing without a main run', async () => {
   const prisma = new PrismaClient()
   await assertGlobalQueuesQuiet(prisma)
   const seed = await seedMailbox(prisma)
@@ -154,7 +155,7 @@ runDatabaseTest('an inbound email stores a message and wakes exactly one run', a
       first.map((outcome) => outcome.status),
       ['delivered'],
     )
-    assert.equal(first[0]?.status === 'delivered' && first[0].woke, true)
+    assert.equal(first[0]?.status === 'delivered' && first[0].woke, false)
 
     const stored = await prisma.emailMessage.findMany({ where: { mailboxId: seed.mailboxId } })
     assert.equal(stored.length, 1)
@@ -162,7 +163,8 @@ runDatabaseTest('an inbound email stores a message and wakes exactly one run', a
     assert.equal(stored[0]?.fromAddress, 'petra@example.com')
 
     const runs = await prisma.run.findMany({ where: { agentId: seed.agentId } })
-    assert.equal(runs.length, 1, 'exactly one run for one email')
+    assert.equal(runs.length, 0, 'the main agent waits for a Jev decision')
+    assert.equal(await prisma.emailMessageProcessing.count({ where: { messageId: stored[0].id } }), 1)
 
     // The SNS retry. Same receipt, same everything.
     const replay = await processInboundReceipt(deps, receiptFor(seed, 'ses-1'))
@@ -178,8 +180,8 @@ runDatabaseTest('an inbound email stores a message and wakes exactly one run', a
     )
     assert.equal(
       await prisma.run.count({ where: { agentId: seed.agentId } }),
-      1,
-      'and no second run — persist-and-wake is one decision',
+      0,
+      'receipt replay cannot bypass response admission',
     )
   } finally {
     await cleanup(prisma, seed)

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { surfaceScreen } from '../src/navigation/surface-lookup'
 import { fileURLToPath } from 'node:url'
 
 const source = (path: string): string => readFileSync(
@@ -38,7 +39,7 @@ test('the Projects menu lists a project the way the Channels menu lists one', ()
     assert.match(menu, /\('projects\.actionsFor', \{ name: project\.name \}\)/)
     assert.match(menu, /'sidebar\.unstar' : 'sidebar\.star'/)
     // Starred sits above the list it draws from.
-    assert.match(menu, /header: \{ icon: 'star' as const, label: t(\.shell)?\('sidebar\.starred'\) \}/)
+    assert.match(menu, /header:\s*\{\s*icon: 'star' as const,\s*label: t(?:\.shell)?\('sidebar\.starred'\)/)
     assert.ok(menu.indexOf("id: 'starred'") < menu.indexOf("id: 'projects'"), 'Starred is listed above Projects')
   }
 
@@ -46,7 +47,7 @@ test('the Projects menu lists a project the way the Channels menu lists one', ()
   // exactly as the Channels sidebar lifts a starred channel or project.
   assert.match(
     projectsMenu,
-    /const unstarredProjects = projects\.filter\(\(project\) => !starredProjectIds\.has\(project\.id\)\)/,
+    /const unstarredProjects = activeProjects\.filter\(\(project\) => !starredProjectIds\.has\(project\.id\)\)/,
   )
   assert.match(projectsMenu, /unstarredProjects\.map\(\(project\) => projectRow\(project, 'projects'\)\)/)
   assert.match(
@@ -65,7 +66,7 @@ test('every project section is reachable from the Projects sidebar', () => {
   // The sidebar is now the only doorway to a project's sections, so the list it
   // renders has to name every routed section (AGENTS.md -> "Rule zero").
   for (const id of [
-    'overview', 'board', 'backlog', 'insights', 'docs', 'dashboards', 'settings',
+    'overview', 'board', 'docs', 'dashboards', 'settings',
   ]) {
     assert.ok(sections.includes(`id: '${id}'`), `project-sections is missing ${id}`)
   }
@@ -76,8 +77,10 @@ test('every project section is reachable from the Projects sidebar', () => {
   // scrollers; the remaining project tabs retain the document surface. Both
   // route entries still have to cover every sidebar doorway.
   assert.ok(surfaces.includes('(?:\\/board)?$'), 'project board route is missing')
-  assert.match(surfaces, /backlog\|insights\|docs\|dashboards\|settings\)/)
-  assert.match(projectSectionRows, /projectSections\(\{ assignedWorkCount, isScrum, knowledgeCount, projectId \}\)/)
+  for (const section of ['backlog', 'insights', 'docs', 'dashboards', 'settings']) {
+    assert.equal(surfaceScreen(`/projects/project-id/${section}`)?.section, 'projects')
+  }
+  assert.match(projectSectionRows, /projectSections\(\{ assignedWorkCount, knowledgeCount, projectId \}\)/)
 })
 
 test('the one project header opens Settings › People from its Members button', () => {
@@ -97,7 +100,10 @@ test('the one project header opens Settings › People from its Members button',
   // own Configure menu — so it supplies its actions as a function and takes
   // the doorway the header hands it. Every other project section still gets
   // the header's own Members action.
-  assert.match(projectView, /actions=\{onBoard \? boardActions : \[\]\}/)
+  assert.match(projectView, /actions=\{onBoard \? openMembers => boardActions\(openMembers\)/)
+  // A managed board creates tickets in its provider. It keeps Configure and
+  // Members in this shared header without offering native ticket creation.
+  assert.match(projectView, /action\.id !== 'new-task' \|\| \(canAdminister && !board\?\.managedSourceId\)/)
   assert.match(projectView, /membersAction=\{!onBoard\}/)
   assert.match(header, /typeof actions === 'function' \? actions\(openMembers\) : actions/)
   assert.match(projectView, /label: t\('boardView\.members', \{ count: project\.memberCount \}\)/)

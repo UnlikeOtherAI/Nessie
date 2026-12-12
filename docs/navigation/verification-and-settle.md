@@ -18,7 +18,7 @@ What it does, per run:
   `DATABASE_URL` — a server already listening on either port is used as it
   stands, so it costs nothing next to a running `pnpm dev`;
 - signs in through the product's own doors — the one-time owner bootstrap on
-  a fresh database, `GET /api/v1/identity/auth/dev-login` on a database that already has
+  a fresh database, `GET /api/auth/dev-login` on a database that already has
   an owner — and seeds one organisation with its project and two channels
   through `POST /api/v1/messaging/channels`;
 - drives Chromium (`playwright-core`, no `@playwright/test`) at 390×844,
@@ -46,6 +46,8 @@ so the suite survived the step-2 rewrite unchanged. Every frame also asserts
 | `phone-cold-start` | 390×844 | a cold link to a conversation seeds the channel list beneath it; header Back slides the conversation away over that list (0 → 100 %, -28 % → 0) |
 | `phone-intent-strip` | 390×844 | `#trigger-<id>` and `?messageId=` are consumed and stripped with a replace: the address settles on the screen, the linkable `?tab=` stays, and browser Back lands on the stripped address |
 | `phone-knowledge-navigation` | 390×844 | a Knowledge root row opens its route listing promptly without hiding it under a duplicate column stage; document Back, space Back and a second trip restore live, clickable screens |
+| `phone-knowledge-agents-directory` | 390×844 | Docs → Agents → agent home: the frame log shows the agent home sliding in over Agents and resting as the current layer; its two core files open and Back unwinds agent → Agents → Docs |
+| `desktop-knowledge-agent-tree` | 1280×800 | from a fresh page in the Tree view, Docs home → agent, agent → My Documents and back, then Columns Agents → agent: every recorded frame has one Docs layer at rest, nothing animates, and one press shows the agent's files |
 | `desktop-chat-history` | 1280×800 | a real 50-row message window; reaching the top sends the opaque `before` cursor, prepends older rows, and keeps the first existing row at the same viewport offset |
 
 Each transition case navigates once per saved frame, deliberately: the stack
@@ -63,19 +65,16 @@ a check that read the screen at animation end would read the fallback.
 
 Where it runs:
 
-- **CI** — the `navigation-e2e` job in `.github/workflows/ci.yml`: Postgres 16
-  + pgvector, `prisma migrate deploy`, a built admin bundle
-  (`NAV_E2E_ADMIN_MODE=preview`), `pnpm exec playwright-core install
-  --with-deps chromium`, and the frames uploaded as the
-  `navigation-transition-frames` artifact.
-- **Locally** — `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:navigation`.
+- **Locally, headless** — `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:navigation`.
+  Browser and native UI suites do not run in GitHub Actions; follow the
+  [testing standard](../standards/testing.md#verification-scope). There is no
+  `navigation-e2e` CI job or CI transition-frame artifact.
   Useful switches: `--case=phone-push` / `--viewport=phone` to narrow,
   `CHROMIUM_PATH` to name a browser binary, `NAV_E2E_ADMIN_MODE=preview` to
   serve `admin/dist` instead of the dev server, `NAV_E2E_SERVER_LOGS=1` to see
   the servers' output, `NAV_E2E_KEEP_SERVERS=1` to leave them up.
-  With no reachable database the suite prints why and exits 0 — everything it
-  asserts needs a running product, and a red run that only means "no Postgres
-  here" teaches people to ignore it.
+  Missing/unreachable PostgreSQL or an empty case selection prints BLOCKED and
+  exits 2. Exit 0 requires selected cases to execute successfully.
 - **On device** — iPhone and iPad checks stay manual; the plan lists them per
   step.
 
@@ -91,18 +90,17 @@ the browser suite is what sees it.
 
 ### Gates — **built** (step 15)
 
-The framework stays the only way because a second one cannot compile, lint or
-test green. Each gate below ships with an allowlist that only ever shrinks —
-seeded from real offenders at the time the gate landed, deleted line by line
-as the parallel conversion work lands elsewhere, never regrown, never a flag
-day.
+The gates below enforce specific parts of the framework, including the
+imperative route-action import boundary.
+Where a gate has an allowlist, it names existing exceptions and shrinks as
+those callers are migrated; it must not grow to admit a new parallel mechanism.
 
 | gate | mechanism | allowlist lives in |
 | --- | --- | --- |
 | literal z-index (`z-[n]`, `z-N`, `zIndex:`, `z-index:`) outside `var(--layer-*)` / `OVERLAY_LAYER` | `scripts/lint-layers.mjs` (`pnpm lint:layers`, wired into root `pnpm lint`) | a `Set` of file paths at the top of the script |
 | `scrollIntoView(` inside a `useLayoutEffect` callback | ESLint `no-restricted-syntax`, `eslint.config.js` | none needed — zero uses today |
 | `autoFocus` / `.focus()` without `preventScroll` on a screen root (`admin/src/pages/**`, `admin/src/layouts/**`) | ESLint `no-restricted-syntax`, `eslint.config.js` | the block's own `ignores:` list |
-| `navigate(` / `useNavigate` outside `admin/src/navigation/**` | ESLint `no-restricted-syntax`, `eslint.config.js` — declared **off** until controller.push exists (step 13) | n/a while off |
+| raw `useNavigate` imports outside the action owner | ESLint `no-restricted-imports`, `eslint.config.js` | navigation modules and the named `PhoneNavigationProvider` router adapter |
 | `overflow: hidden` / `overflow-hidden` on a stack container | source-regex test, `admin/test/navigation-gates.test.ts` | none needed — the four containers are pinned clean |
 | a new `phone-navigation-*`/`kb-view-*` `@keyframes`, or a `transition:` inside a `.phone-navigation-*` rule | source-regex test, `admin/test/navigation-gates.test.ts` | an array in the test file |
 | every `router.tsx` path present in the surface registry | `scripts/lint-navigation-surfaces.mjs` (`pnpm lint:navigation-surfaces`), also `admin/test/navigation-surfaces-total.test.ts` | n/a — the registry is total by construction (§4.1) |
@@ -136,6 +134,9 @@ The stack settles a slide, never mid-slide (`navigation/settle.ts`):
   `useStickToBottom` history seam. It follows the newest row until the reader
   scrolls away, requests another cursor page near the top, and restores the
   same existing message to the same viewport offset after older rows prepend.
+  [Chat virtualization](../standards/chat-virtualization.md) owns measured rows,
+  keyed anchoring, offscreen message reveal and focus retention across every
+  transcript; the history hook yields height compensation to that engine.
   A short or filtered feed keeps walking older pages until it exposes visible
   history or reaches the beginning; a failed page stops and renders an
   explicit Retry action rather than retrying in a loop.
@@ -152,7 +153,7 @@ The stack settles a slide, never mid-slide (`navigation/settle.ts`):
 - **Skip link**: `<SkipToContentLink />` (`navigation/SkipToContentLink.tsx`)
   is the first element inside the authenticated shell, before the top bar and
   rail. Visually hidden (Tailwind `sr-only`) until it receives focus
-  (`focus:not-sr-only`), styled from theme tokens only per CLAUDE.md →
+  (`focus:not-sr-only`), styled from theme tokens only per AGENTS.md →
   Theming. It targets `#admin-shell-main` — both `<main>` branches in
   `AdminShellLayout` (phone and split) carry `id={SHELL_MAIN_ID}` and
   `tabIndex={-1}` so a non-heading landmark can still take programmatic
@@ -202,6 +203,10 @@ The stack settles a slide, never mid-slide (`navigation/settle.ts`):
   reveals the focused control after a focus or Visual Viewport resize, so the
   active field remains above the keyboard.
   `admin/test/app-viewport.test.ts` covers viewport lifecycle and zoom;
+  Inside the iOS app `useAppViewport` does nothing at all: the native frame
+  owns the height, and a floating iPad keyboard leaves that frame full height
+  while WebKit still shrinks and pans the visual viewport for it, which
+  lifted the whole shell above a keyboard covering none of it.
   `test:e2e:overlay-layer` drives three keyboard open/pan/close cycles on the
   real composer and shell CSS at tablet and phone widths, checking focus,
   draft retention, navigation bounds, and independent history scrolling.
@@ -221,10 +226,25 @@ The stack settles a slide, never mid-slide (`navigation/settle.ts`):
 
 ## 13. Interruption and visibility — **built** (step 14)
 
+- The scripted transition guard covers the two-frame preparing phase as well
+  as motion. `whenStackSettled()` and `useStackSettled()` remain pending until
+  the current layer commits without `inert`; a phase change never briefly
+  releases a redirect or editor action. `navigation-interruption.test.ts`
+  pins this with a nested stage before either preparation frame is painted.
 - A held edge swipe raises the same transition guard as its release, so
   data-arrival redirects wait throughout the gesture. Changing the current
   layer retires its gesture and inline poses; its pending release cannot
   navigate the new screen. Backgrounding cancels unfinished gesture work.
+  The gesture belongs to the committed router location key as well as its
+  layer: sibling channels reuse a layer, but a tap that changes the history
+  entry still cancels the old swipe and releases its pose and transition guard.
+  A tab tap during a stack transition waits for settlement; repeated taps keep
+  only the latest destination. In particular, a committed swipe holds the guard
+  until browser Back arrives, so its asynchronous pop cannot remove a newly
+  selected tab. The selection reads the current ledger after settlement, and
+  unmounting the account/team's navigation provider retires pending taps.
+  `test:e2e:native-swipe-race` covers partial/full swipes and rapid native tab
+  taps while browser Back is pending in Chromium and WebKit.
 
 - **A navigation arriving mid-slide settles the running slide first**: its
   end pose commits, its released entries drop and its settle runs, then the
@@ -253,3 +273,11 @@ The stack settles a slide, never mid-slide (`navigation/settle.ts`):
   mobile step (`navigation/pull-to-refresh.ts`).
 - Pinned by `admin/test/navigation-interruption.test.ts` and
   `admin/test/pull-to-refresh.test.ts`.
+
+The route-action import gate is enabled: production callers use `useOpenRoute`,
+`useRedirect` or declarative links. `pnpm lint:navigation-surfaces` runs the
+composition parser, omitted-module/unsupported-syntax fixtures, import-gate
+fixtures and browser-prerequisite reporting checks. The navigation runner
+reports BLOCKED with exit 2 when PostgreSQL is absent/unreachable or no case
+matches; pass evidence requires executed cases and exit 0. UI suites remain
+local and headless.

@@ -36,18 +36,21 @@
     "allAgents": "Všichni agenti",
     "allProjects": "Všechny projekty",
     "on": "Zapnuto",
-    "turnedOff": "Vypnuto"
+    "turnedOff": "Vypnuto",
+    "done": "Hotovo"
   },
   "detail": {
-    "takeOverOwner": "Tento plán patří jiné osobě. Chcete-li jej spouštět za sebe, výslovně jej převezměte.",
-    "takeOverTeam": "Váš aktivní tým se liší od týmu, ve kterém byl plán vytvořen. Přepněte se zpět a znovu jej ověřte, nebo jej zde převezměte.",
+    "privateManualStart": "Soukromé ruční spuštění",
+    "privateManualStartDescription": "Tento záznam o spuštění v tomto týmu vidíte jen vy.",
+    "takeOverOwner": "Tento spouštěč povolil někdo jiný. Převezměte jeho autorizaci, aby znovu běžel s oprávněními agenta.",
+    "takeOverTeam": "Chcete-li spouštěč znovu autorizovat, přepněte se do týmu, ve kterém byl nastaven.",
     "back": "Zpět na spouštěče",
     "trigger": "Spouštěč",
     "notFound": "Spouštěč se nepodařilo najít. Možná byl smazán.",
     "loadFailed": "Spouštěče se nepodařilo načíst.",
-    "accessDenied": "Spouštěč nelze otevřít. Přístup má jen vlastník a člověk, který jej nastavil.",
+    "accessDenied": "Spouštěč nelze otevřít. Možná byl smazán nebo k němu nemáte přístup.",
     "loading": "Načítání spouštěče…",
-    "reauthorizeFailed": "Plán se nepodařilo znovu ověřit.",
+    "reauthorizeFailed": "Spouštěč se nepodařilo znovu autorizovat.",
     "fireFailed": "Spouštěč se nepodařilo spustit.",
     "deleteFailed": "Spouštěč se nepodařilo smazat.",
     "deleteBlocked": "Spouštěč má historii doručení a nelze jej smazat. Místo toho jej pozastavte.",
@@ -58,16 +61,21 @@
     "resume": "Obnovit",
     "pause": "Pozastavit",
     "reauthorizing": "Nové ověření…",
-    "reauthorize": "Znovu ověřit",
+    "reauthorize": "Znovu autorizovat",
     "firing": "Spouštění…",
     "runNow": "Spustit nyní",
-    "readOnly": "Tento spouštěč může změnit jen vlastník organizace. Níže můžete nastavit přístup ke stroji.",
-    "stopped": "Tento plán se zastavil",
-    "takeOver": "Převzít a znovu ověřit",
+    "readOnly": "Tento spouštěč může změnit pouze vlastník nebo správce organizace.",
+    "stopped": "Tento spouštěč se zastavil",
+    "takeOver": "Převzít a znovu autorizovat",
     "fired": "Spouštěč byl spuštěn — běh se objeví níže mezi nedávnými doručeními.",
+    "ticketTriggerRemoved": "Spouštěč odstraněn",
+    "noAssignmentTrigger": "Pro přiřazení nebyl nastaven žádný spouštěč.",
+    "ticketStartQueued": "Spuštění úkolu bylo zařazeno do fronty.",
+    "deleteTicketWarning": "Automatizace úkolů se zastaví a historie práce zůstane dostupná.",
     "deleteWarning": "Smazání spouštěče nelze vrátit. Spouštěč s historií doručení nelze smazat; místo toho jej pozastavte.",
     "deleteTitle": "Smazat tento spouštěč?",
-    "backToAutomations": "Zpět na Automatizace"
+    "backToAutomations": "Zpět na Automatizace",
+    "takeOverSentry": "Tento webhook pro Sentry povolil někdo jiný. Převezměte jeho autorizaci, aby mohl využít váš přístup k cílovému projektu."
   },
   "relative": {
     "soon": "za méně než minutu",
@@ -105,18 +113,19 @@
     "once": "Jednou {{time}}",
     "oneOffUnscheduled": "Jednorázově (bez naplánovaného spuštění)",
     "rolling": "Sloučit tiché běhy do jedné stavové zprávy",
-    "eachRun": "Každý běh zveřejnit jako novou zprávu"
+    "eachRun": "Každý běh zveřejnit jako novou zprávu",
+    "oneOff": "Jednorázově"
   },
   "target": {
     "workflow": "Pracovní postup {{id}}",
-    "agentInChannel": "{{agent}} v #{{channel}}",
+    "agentInChannel": "{{agent}} v {{channel}}",
     "agent": "agent {{id}}",
     "workflowLower": "pracovní postup {{id}}",
     "unassigned": "nepřiřazeno"
   },
   "health": {
-    "uoaIdentityUnverifiable": "Tento plán už nemůže ověřit identitu UnlikeOtherAI, se kterou byl vytvořen, a proto se zastavil. Znovu jej autorizujte.",
-    "memberInactive": "Osoba, pod jejíž identitou plán běží, už není aktivním členem organizace, a proto se plán zastavil.",
+    "uoaIdentityUnverifiable": "Nessie nemohla ověřit, kdo spouštěč povolil. Znovu ho autorizujte, aby mohl pokračovat.",
+    "memberInactive": "Osoba, která tento spouštěč povolila, už není aktivním členem organizace.",
     "teamUnreachable": "Tým, ve kterém plán běží, už pro tuto osobu není dostupný, a proto se plán zastavil.",
     "channelAccessLost": "Osoba, pod jejíž identitou plán běží, už není v cílovém kanálu. Přidejte ji zpět a pak plán obnovte.",
     "agentChannelAccessLost": "Agent už není v cílovém kanálu. Přidejte jej zpět a pak plán obnovte.",
@@ -141,7 +150,8 @@
     "status": "Stav",
     "type": "Typ",
     "nextRun": "Další spuštění",
-    "open": "Otevřít"
+    "open": "Otevřít",
+    "lastRan": "Naposledy spuštěno"
   },
   "picker": {
     "triggerType": "Typ triggeru",
@@ -164,6 +174,10 @@
     "webhookInstructions": "Trigger spustíte požadavkem POST na tento endpoint s klíčem API jako bearer tokenem.",
     "endpoint": "Endpoint",
     "apiKey": "Klíč API",
+    "createSecret": "Vytvořit tajemství",
+    "regenerateSecret": "Obnovit",
+    "secret": "Tajemství",
+    "secretFailed": "Tajemství se nepodařilo uložit.",
     "noApiKey": "Klíč API zatím nebyl vygenerován.",
     "recentDeliveries": "Nedávná doručení",
     "noDeliveries": "Zatím žádná doručení.",
@@ -213,7 +227,9 @@
     "pended": "Probudilo agenta v jeho vlákně; spustí se po běhu, který tam už pracuje.",
     "folded": "Přidáno k probuzení, které už čeká.",
     "wakeLimit": "Agent byl kvůli tomuto předmětu ({{subject}}) probuzen příliš často; další probuzení po uplynutí limitu pokryje i to, co mezitím dorazilo.",
-    "subject": "předmět"
+    "subject": "předmět",
+    "result": "Výsledek",
+    "when": "Kdy"
   },
   "fields": {
     "scheduleMode": "Režim plánu",
@@ -271,7 +287,16 @@
     "commentChannelNone": "Není připojena žádná facebooková stránka ani instagramový účet, ke kterému můžete přidat agenta. Připojte ho v části Klienti › Kanály.",
     "commentChannelHelp": "Agent odpovídá na nové veřejné komentáře u příspěvků tohoto kanálu. Jeho odpovědi uvidí každý, kdo vidí příspěvek.",
     "commentModeSuggestHelp": "Každou veřejnou odpověď a skrytí schvaluje člověk na kartě ve vlákně příspěvku.",
-    "commentModeAutomaticHelp": "Agent odpovídá a skrývá sám, dokud ten, kdo ho nastavil, kanál stále spravuje."
+    "commentModeAutomaticHelp": "Agent odpovídá a skrývá sám, dokud ten, kdo ho nastavil, kanál stále spravuje.",
+    "issueProject": "Projekt",
+    "issueProjectPlaceholder": "Vyberte projekt",
+    "issueSource": "Zdroj GitHub",
+    "issueSourcePlaceholder": "Vyberte připojený repozitář",
+    "issueArrivalHelp": "Štítky, komentáře a uzavření se zapisují zpět na GitHub. Priorita zůstává pouze v Nessie.",
+    "issueSourceNone": "Připojte repozitář GitHub v Nastavení nástěnky → Připojené zdroje tohoto projektu s režimem Čtení a zápis.",
+    "issueOpenBoard": "Otevřít nástěnku projektu na nové kartě",
+    "issueInstructionsHelp": "Agent si tyto pokyny přečte při příchodu každého nového problému.",
+    "issueInstructionsExample": "Například: Označ chyby a požadavky na funkce, nastav prioritu a uzavři jasné duplicity s odkazem. Nejisté duplicity nech otevřené."
   },
   "meta": {
     "bindAgentChannel": "Nejprve přiřaďte agenta ke kanálu",
@@ -289,7 +314,9 @@
     "addAgentToPublicChannel": "Nejprve přidejte agenta do veřejného projektového kanálu",
     "documentChannelHint": "Zobrazeny jsou jen veřejné projektové kanály: agent zde kontroluje každou změnu ve vlákně, takže každý, kdo může číst kanál, musí mít přístup i ke sledovaným dokumentům.",
     "ticketChannelHint": "Zobrazeny jsou jen veřejné projektové kanály: každý úkol tu dostane vlastní pracovní vlákno a každý, kdo může číst úkol, jej musí také umět otevřít.",
-    "internalEventChannelHint": "Zobrazeny jsou jen veřejné projektové kanály: agent zde otevře vlákno pro každý {{subject}} a každý, kdo může číst kanál, jej může otevřít."
+    "internalEventChannelHint": "Zobrazeny jsou jen veřejné projektové kanály: agent zde otevře vlákno pro každý {{subject}} a každý, kdo může číst kanál, jej může otevřít.",
+    "privateHomeUnavailable": "Soukromý domov agenta není dostupný",
+    "privateTicketHomeHint": "Práce probíhá ve vašem soukromém domově agenta. Čtenáři úkolu vidí delegovaný postup, nikoli tuto konverzaci."
   },
   "errors": {
     "nameRequired": "Název triggeru je povinný.",
@@ -318,9 +345,7 @@
     "enableTrigger": "Zapnout trigger",
     "enabled": "Zapnuto",
     "cancel": "Zrušit",
-    "saving": "Ukládání…",
     "creating": "Vytváření…",
-    "saveChanges": "Uložit změny",
     "createTrigger": "Vytvořit trigger"
   },
   "machineAccess": {
@@ -353,7 +378,7 @@
     "prepareAgain": "Připravit znovu…",
     "setupDescription": "Na vlastních strojích a pod vlastní identitou: vyberte jeden nebo dva a potom zkontrolujte jedinou kartu, která popisuje, s čím souhlasíte.",
     "setupTitle": "Nastavit přístup ke strojům",
-    "noPrivateMachine": "V této organizaci nemáte spárovaný žádný soukromý stroj. Nejprve spárujte některý v části Spouštěče.",
+    "noPrivateMachine": "V této organizaci jste zatím nepřidali žádný vlastní počítač. Nejprve ho přidejte v části Počítače.",
     "machinesLoadFailed": "Nepodařilo se načíst vaše stroje.",
     "loadingMachines": "Načítání vašich strojů…",
     "machineCount": "Stroje (jeden nebo dva)",
@@ -431,7 +456,6 @@
       "working": "pracuje",
       "position": ": pozice {{position}}",
       "machinesOffline": "stroje jsou offline",
-      "dailyLimit": "dnešní limit útraty je vyčerpán",
       "machinesBusy": "všechny stroje jsou zaneprázdněné",
       "queued": "ve frontě{{position}}, {{reason}}",
       "offline": "pozastaveno: {{machine}} je offline{{since}}",
@@ -449,24 +473,20 @@
       "not_administrator": "Už nejste správcem stroje {{machine}}.",
       "no_reviewed_coding_sessions": "Stroj {{machine}} nemá zkontrolované kódovací relace. Nastavte Claude Code a schvalte jeho revizi.",
       "offline": "Stroj {{machine}} je offline nebo pozastavený. Nejprve jej uveďte do provozu.",
-      "older_executor": "Stroj {{machine}} potřebuje aktualizaci vykonavatele a schválenou revizi, než může pracovat na tiketech.",
-      "no_turn_budget": "Stroj {{machine}} potřebuje limit útraty Claude Code na jedno kolo.",
-      "turn_budget_above_ticket": "Rozpočet stroje {{machine}} na jedno kolo překračuje limit na tiket.",
+      "older_executor": "{{machine}} potřebuje aktualizaci Nessie Computer, schválenou na něm, než bude moci pracovat na tiketech.",
+      "no_claude": "Stroj {{machine}} nabízí jen Codex; práce na úkolech bez dohledu potřebuje Claude Code.",
       "bypass_not_allowed": "Stroj {{machine}} může spouštět příkazy bez dotazu. Chcete-li jej použít, výslovně to povolte.",
       "root_missing": "Na stroji {{machine}} chybí vybraná kódovací složka.",
       "noFacts": "Stroj {{machine}} nemá zkontrolovaný most ke kódovacím relacím.",
       "anyCommand": "Claude Code na stroji {{machine}} spouští libovolné příkazy bez dotazu; je třeba zaškrtnout „{{option}}“.",
-      "overBudget": "Claude Code na stroji {{machine}} může utratit {{turnUsd}} za kolo, což překračuje limit {{ticketUsd}} na tiket. Zvyšte limit tiketu nebo snižte rozpočet stroje.",
       "missingRoot": "Na stroji {{machine}} chybí kódovací složka s názvem {{roots}}."
     },
     "facts": {
-      "noTurnBudget": "bez limitu na jedno kolo",
-      "turnBudget": "nejvýše {{amount}} za kolo",
       "canMerge": "může slučovat změny",
       "cannotMerge": "nemůže slučovat změny, takže tikety končí u otevřeného pull requestu",
       "folder": "složka",
       "folders": "složky",
-      "summary": "Claude Code, {{budget}}, {{folders}} {{roots}}; {{merge}}"
+      "summary": "Claude Code, {{folders}} {{roots}}; {{merge}}"
     },
     "hourUnit_one": "hodina",
     "hourUnit_few": "hodiny",
@@ -491,10 +511,6 @@
     "endWorkTitle": "Ukončit práci při přesunu úkolu do",
     "anyTodoColumn": "Libovolný sloupec K provedení",
     "anyDoneColumn": "Libovolný sloupec Hotovo",
-    "limitsTitle": "Limity",
-    "wakesPerTicket": "Probuzení na úkol",
-    "startsPerDay": "Zahájené úkoly za den",
-    "limitsHelp": "Po vyčerpání počtu probuzení práce skončí. Osoba ji restartuje přesunem úkolu mimo počáteční sloupec a zpět.",
     "waitingMachineHours": "Čekání na offline počítač (hodiny)",
     "waitingMachineHelp": "Práce pozastavená kvůli offline počítači se obnoví po připojení. Po uplynutí této doby se zařadí do fronty na jiný počítač s příslušným přístupem, kde začne nová relace kódování.",
     "quietWakeHint": "Bezpečnostní pojistka pro práci, kterou nic jiného neprobudí: třeba dokončení CI poté, co agent zapomněl nastavit připomenutí.",
@@ -520,8 +536,8 @@
       "assignee": "Změna přiřazení"
     },
     "instructions": {
-      "hint": "Při každém probuzení se zobrazí první část a poté část odpovídající důvodu probuzení.",
-      "title": "Pokyny",
+      "hint": "Popište celý postup: zahájení práce, reakce na změny, kontrolu průběhu a dokončení.",
+      "title": "Pokyny pro práci",
       "moreSections": "Další části",
       "fillExamples": "Doplnit prázdné části ukázkou",
       "labels": {
@@ -596,7 +612,8 @@
         "trigger_failed": "Spouštěč nemohl zahájit práci a byl vypnut. Vlastník může zjistit důvod a opravit ho na stránce Spouštěče.",
         "machine_offline": "Počítač pracující na úkolu je offline, agent proto nebyl probuzen. Práce bude pokračovat po připojení.",
         "limit_hours": "Úkol vyčerpal povolený počet hodin práce, proto se zastavil. Pro pokračování ho přesuňte mimo počáteční sloupec a zpět.",
-        "limit_cost": "Úkol vyčerpal rozpočet přístupu k počítači, proto se práce zastavila. Pro pokračování ho přesuňte mimo počáteční sloupec a zpět."
+        "limit_cost": "Úkol vyčerpal rozpočet přístupu k počítači, proto se práce zastavila. Pro pokračování ho přesuňte mimo počáteční sloupec a zpět.",
+        "research_owned": "Tento agent stále odpovídá za jinou firmu nebo nejistou akci. Nejprve vyřešte tuto práci."
       },
       "reentry": {
         "agent_origin": "Přesun zpět provedl agent, práce se proto neobnovila. Obnovit ji může osoba s právem upravovat panel.",
@@ -623,7 +640,8 @@
         "session_closed": "relace kódování se ukončila",
         "reminder": "připomenutí",
         "quiet": "nic dalšího nebylo naplánováno",
-        "machine_back_online": "počítač se znovu připojil"
+        "machine_back_online": "počítač se znovu připojil",
+        "research_resumed": "výzkum stejné firmy pokračoval po pozastavení"
       },
       "machineRefusal": {
         "policy_not_live": "Spuštění bez počítače: přístup počítače pro tento spouštěč už není aktivní.",
@@ -675,7 +693,11 @@
         "merged": "ticket byl sloučen",
         "mover_lost_access": "osoba, která ticket přesunula, ztratila přístup",
         "trigger_disabled": "spouštěč byl vypnut",
-        "identity_unverifiable": "identitu nebylo možné ověřit"
+        "identity_unverifiable": "identitu nebylo možné ověřit",
+        "goal_completed": "výslovný cíl byl splněn",
+        "goal_stopped": "člověk zastavil cíl",
+        "research_complete": "podklady průzkumu byly předány",
+        "research_effect_uncertain": "výsledek akce CRM je nejistý; firma zůstává pozastavená"
       },
       "headline": "{{agent}} · {{status}} · zahájeno {{time}}",
       "limitRemedy": "Chcete-li pokračovat, přesuňte ticket mimo sloupec pro zahájení práce a zpět.",
@@ -724,6 +746,7 @@
       "cancelling": "Ruší se…",
       "cancel": "Zrušit",
       "startedBy": "Zahájil/a {{name}}",
+      "assignAgent": "Přiřadit agentovi {{agent}}",
       "openThread": "Otevřít pracovní vlákno",
       "workHistory": "Historie práce ({{count}})",
       "ariaLabel": "Práce agenta na tomto ticketu",
@@ -742,8 +765,8 @@
         "trigger_disabled": "Spouštěč tohoto ticketu je vypnutý, takže zpráva zde nic neprobudí.",
         "config_invalid": "Spouštěč tohoto ticketu už neodpovídá jeho nástěnce, takže zpráva zde nic neprobudí."
       },
-      "columnStartsTitle": "Přesunutím ticketu sem zahájíte práci {{agents}}",
-      "columnStarts": "Přesunutím sem se zahájí práce: {{agents}}",
+      "columnStartsTitle": "Odpovídající tickety přesunuté sem zahájí práci s {{agents}}",
+      "columnStarts": "Postup agenta: {{agents}}",
       "columnActions": "Akce sloupce {{column}}",
       "startWorkWithAgent": "Zahájit práci s agentem…",
       "triggerName": "Zahájit práci ze sloupce {{column}}",
@@ -753,6 +776,34 @@
       "wakeCount_one": "· {{count}} z {{limit}} probuzení",
       "wakeCount_few": "· {{count}} z {{limit}} probuzení",
       "wakeCount_other": "· {{count}} z {{limit}} probuzení"
+    },
+    "onAssignment": "Začít po přiřazení úkolu tomuto agentovi",
+    "typesTitle": "Typy úkolů",
+    "typesHint": "Bez výběru platí pro všechny typy úkolů.",
+    "workProject": "Projekt práce",
+    "chooseWorkProject": "Vyberte projekt práce",
+    "privateAssignmentHint": "Práce začne, až člověk tohoto agenta výslovně přiřadí k úkolu.",
+    "research": {
+      "title": "Vždy jedna firma",
+      "hint": "Volitelné. Určený koordinátor může tomuto výzkumníkovi řadit firemní úkoly.",
+      "enable": "Povolit schválený průzkum firem",
+      "authority": "Člověk, který tento postup schválí, poskytuje oprávnění pro vybrané akce CRM. Jeho aktuální přístup se ověřuje při každé akci. Pozastavení pravidla ponechá rozpracovanou firmu.",
+      "coordinator": "Koordinátor",
+      "chooseAgent": "Vyberte koordinátora",
+      "reviewColumn": "Sloupec připraveno ke kontrole",
+      "chooseColumn": "Vyberte sloupec kontroly",
+      "reviewRule": "Pravidlo kontroly koordinátora",
+      "chooseRule": "Vyberte jeho pravidlo úkolů",
+      "unnamedRule": "Nepojmenované pravidlo úkolů",
+      "toolsHint": "Vyberte pouze již povolené akce CRM. Toto schválení nezapíná nástroje. Akce pouze pro čtení označte výslovně, aby mohly ověřovat nejisté výsledky.",
+      "readbackTool": "Pouze čtení: může ověřit nejistý výsledek",
+      "loadFailed": "Aktuální agenty, pravidla nebo akce CRM se nepodařilo načíst. Před uložením to zkuste znovu.",
+      "indexing": "Podklady zachovají celý text a odkazy. Tento postup při jejich ukládání nevytváří AI embeddingy. Celý dokument otevřete z úkolu nebo odkazu v CRM; automatické sémantické vybavování není zaručeno.",
+      "local": "Nejprve v Nastavení vyberte vlastní místní model tohoto výzkumníka. Chybějící nebo nedostupný místní model pozastaví práci na firmě bez přechodu do cloudu.",
+      "incomplete": "Vyberte koordinátora, sloupec kontroly, pravidlo kontroly, povolené akce CRM a alespoň jednu akci pouze pro čtení.",
+      "authorityRefused": "Musí být dostupné původní pověření a aktuální oprávnění k týmu, nástěnce, místnímu modelu a CRM. Přihlaste se jako původní pověřující osoba nebo opravte označené volby.",
+      "authorityUnavailable": "Původní pověření nyní nelze ověřit. Firma zůstává pozastavená; zkuste to po obnovení služby oprávnění.",
+      "authorityMissing": "Tento postup na nástěnce musí výslovně pověřit osoba. Agent ani spárovaný přístup jej nemohou zapnout."
     }
   },
   "document": {
@@ -771,7 +822,7 @@
     "labels": "Štítky",
     "anyLabel": "Libovolný štítek",
     "labelsHelp": "Pouze stránky s alespoň jedním z těchto štítků.",
-    "spreadsheetHint": "Tabulka agenta neprobudí: její změny se ukládají průběžně po buňkách.",
+    "spreadsheetHint": "Spreadsheet agenta neprobudí: jeho změny se ukládají průběžně po buňkách.",
     "wakeTitle": "Probudit agenta při",
     "kinds": {
       "document": {
@@ -840,7 +891,7 @@
       "removedPage": "odebraná stránka",
       "unreadableSpace": "Prostor, který nelze otevřít",
       "labelFilter": "Pouze stránky se štítky {{labels}}",
-      "watchSummary": "{{kinds}}; nikdy tabulky",
+      "watchSummary": "{{kinds}}; nikdy spreadsheet",
       "wakesAgent": "Probouzí agenta",
       "wakeSummary": "{{window}} po prvním {{action}}, jednou za každou změnu v tomto okně",
       "agentEdits": "Změny agentů",
@@ -928,6 +979,143 @@
           "limit_reached": "Agent už v tomto období odpověděl tolikrát, kolik příspěvek dovoluje, proto nebyl probuzen."
         }
       }
+    },
+    "newsletter": {
+      "activity": {
+        "label": "Příjemci newsletter otevřou, kliknou v něm nebo se odhlásí",
+        "description": "Probudí agenta s tím, co od posledního oznámení udělali příjemci newsletteru, o který se stará: kdo klikl na který odkaz, kdo ho otevřel, kdo se odhlásil a proč. Každá kampaň má vlastní vlákno.",
+        "subject": "newsletter",
+        "listensTo": "Newslettery, o které se tento agent stará; vybírají se v Klienti › Newsletter"
+      }
+    },
+    "board": {
+      "issue_arrived": {
+        "label": "Nové GitHub issue",
+        "description": "Probudí agenta, aby novým issue přidal štítky, nastavil prioritu a ověřil duplicity. Stávající issue přeskočí.",
+        "subject": "issue",
+        "skip": {
+          "backlog": "Issue vzniklo před tímto pravidlem; starší import se přeskočí.",
+          "issue_unavailable": "Issue už na této nástěnce není otevřené."
+        }
+      }
     }
+  },
+  "managedSource": {
+    "title": "Připojené zdroje",
+    "guestBooking": "Rezervace hostů",
+    "responder": "Agent pro odpovědi v Klientech",
+    "service": "Požadavek na službu v Klientech",
+    "inbound": "Příchozí e-mail agenta"
+  },
+  "emailReceived": {
+    "readAccessRequired": "Než může tento agent kontrolovat příchozí e-maily, potřebuje přístup ke čtení schránky a zapnuté poštovní nástroje.",
+    "openAccountAccess": "Otevřít přístup k účtu",
+    "label": "E-mail dorazil",
+    "intro": "Vyberte schránku a co {{name}} udělá, když přijde e-mail.",
+    "mailbox": "Schránka",
+    "chooseMailbox": "Vyberte schránku",
+    "action": "Co se stane dál",
+    "review": "Zkontrolovat e-mail",
+    "draft": "Připravit odpověď",
+    "automatic": "Odpovědět automaticky",
+    "correspondent": "Odpovídat jen na e-maily od",
+    "chooseCorrespondent": "Vyberte adresu, která dostane odpovědi.",
+    "correspondentHelp": "Odpovědi se odesílají z adresy {{address}}.",
+    "sourceUnavailable": "Schránka už není dostupná",
+    "sourceError": "Aktuální zdroj e-mailů nelze ověřit.",
+    "retry": "Zkusit znovu",
+    "routingConflict": "Nové e-maily v Doručené poště této schránky už směřují jinam.",
+    "clientsRoles": "Role v Klientech",
+    "clientsInstructions": "Odpovědi v Klientech používají uložené pokyny agenta.",
+    "instructionsLink": "Otevřít Pokyny",
+    "legacy": "Stávající oznámení. Uložený filtr schránky a pokyny se zachovají; nepřidá se souhlas s automatickými odpověďmi.",
+    "sourceLocked": "Tento spouštěč zachová uloženou schránku a adresu.",
+    "sourceActive": "Přijímá doručené e-maily",
+    "sourceInactive": "Nepřijímá doručené e-maily",
+    "sourceDraft": "Klienti připravují odpovědi zákazníkům ke kontrole.",
+    "sourceAutomatic": "Klienti automaticky odpovídají na e-maily zákazníků.",
+    "readOnly": "Tento účet v Klientech je pouze ke čtení. Nemůže odesílat odpovědi.",
+    "sourceBlocked": "Příchozí poštu zpracovává obecný čtenář. Zkontrolujte akce příchozí pošty v tomto účtu.",
+    "managedInClients": "Spravovat tento zdroj v Klientech",
+    "anotherAgent": "Jiný agent",
+    "destinationConflict": "Toto sledování už publikuje do jiné soukromé konverzace. Změňte ho v jeho spouštěči.",
+    "automaticUnavailable": "Automatické odpovědi nejsou pro tohoto poskytovatele dostupné.",
+    "loading": "Načítání spouštěčů…",
+    "loadError": "Spouštěče nelze načíst.",
+    "destinationUnavailable": "Vyberte dostupný kanál v tomto týmu, ve kterém už agent působí.",
+    "destinationJoinRequired": "Člověk, který nastavil tento e-mailový spouštěč, se musí připojit k tomuto kanálu. Otevřete kanál a zkuste to znovu.",
+    "openChannelToJoin": "Otevřít kanál a připojit se",
+    "chooseAddress": "Vyberte adresu",
+    "answeredBy": "{{name}} už odpovídá na nové e-maily v Doručené poště.",
+    "inboxOff": "Nové e-maily v Doručené poště mají nastaveno Žádná akce.",
+    "answerInstead": "Ať místo toho odpovídá {{name}}"
+  },
+  "personal": {
+    "description": "Váš počítač odesílá AI požadavky tohoto úkolu společnosti OpenAI na váš tarif ChatGPT. Nessie si za inferenci nic neúčtuje.",
+    "error": "Oprávnění se nepodařilo změnit. Ověřte aktuální účet a zkuste to znovu.",
+    "status": {
+      "source_unavailable": "Váš počítač s ChatGPT, účet nebo oprávnění vyžadují pozornost.",
+      "not_connected": "Tento agent už nemá vybrané vaše připojení ChatGPT."
+    },
+    "label": "Povolit agentovi {{name}} používat pro tento plánovaný úkol váš tarif ChatGPT, když je váš počítač zapnutý",
+    "labelNoName": "Používat pro tento plánovaný úkol váš tarif ChatGPT, když je váš počítač zapnutý",
+    "waiting": "Čeká se, až to povolíte na počítači {{computer}}",
+    "waitingNoName": "Čeká se, až to povolíte na svém počítači",
+    "openComputer": "Otevřít počítač"
+  },
+  "sentry": {
+    "name": "Sentry",
+    "source": "Zdroj webhooku",
+    "generic": "Jiná služba",
+    "mode": "Posílat do Nessie",
+    "newIssues": "Nové a opakovaně otevřené chyby",
+    "everyEvent": "Každý výskyt chyby",
+    "costHint": "Jeden tiket a úvodní analýza na chybu v Sentry. Další výskyty doplní podklady bez dalšího spuštění modelu; návrat chyby vyvolá nejvýše jednu další analýzu denně.",
+    "businessHint": "Každý výskyt chyby vyžaduje Sentry Business nebo Enterprise. Pro méně webhooků zvolte nové chyby.",
+    "organisation": "Organizace v Sentry",
+    "project": "Projekt v Nessie",
+    "chooseProject": "Vyberte projekt",
+    "board": "Nástěnka",
+    "chooseBoard": "Vyberte nástěnku",
+    "type": "Typ tiketu",
+    "chooseType": "Vyberte typ tiketu",
+    "routes": "Přiřazení projektů Sentry k epikům",
+    "projectSlug": "Projekt v Sentry",
+    "addRoute": "Přidat projekt Sentry",
+    "removeRoute": "Odebrat přiřazení",
+    "secret": "Tajný klíč klienta Sentry",
+    "secretSaved": "Klíč je uložený. Pro nahrazení vložte nový.",
+    "secretNeeded": "Vložte tajný klíč klienta z interní integrace Sentry.",
+    "saveSecret": "Uložit tajný klíč",
+    "secretUpdated": "Tajný klíč byl aktualizován.",
+    "secretFailed": "Tajný klíč se nepodařilo uložit.",
+    "endpoint": "URL webhooku",
+    "endpointAfterSave": "URL webhooku získáte po vytvoření spouštěče.",
+    "setup": "V Sentry vytvořte interní integraci a zapněte webhooky chyb (issue). Pro každý výskyt zapněte také webhooky událostí (error). Do integrace vložte tuto URL.",
+    "invalid": "Vyberte organizaci, projekt, nástěnku, typ tiketu a epik pro každý projekt Sentry.",
+    "secretRequired": "Zadejte tajný klíč klienta Sentry."
+  },
+  "visibility": {
+    "label": "Pro koho je",
+    "private": "Soukromý",
+    "team": "Pro celý tým",
+    "privateHelp": "Tento spouštěč vidíte jen vy. Běží vaším jménem, takže agent může používat soubory a propojené účty, ke kterým máte přístup vy.",
+    "teamHelp": "Tento spouštěč vidí vlastníci a správci organizace s přístupem k agentovi. Automatické spuštění i volba Spustit nyní používají oprávnění agenta v tomto týmu.",
+    "privateTitle": "Tento spouštěč vidíte jen vy a běží s vaším přístupem",
+    "privateFact": "Soukromý. Vidíte ho jen vy a běží s vaším přístupem k souborům a propojeným účtům.",
+    "teamFact": "Pro celý tým. Při automatickém spuštění se použijí oprávnění agenta v tomto týmu.",
+    "teamRunNowFact": "Pro celý tým. Automatické spuštění i volba Spustit nyní používají oprávnění agenta v tomto týmu.",
+    "sentryFact": "Pro celý tým. Před založením tiketu ze Sentry Nessie ověří, že osoba, která webhook povolila, má přístup k cílovému projektu.",
+    "webhookReconnect": "Tento webhook je teď soukromý. Na jeho stránce vytvořte tajemství. Předchozí klíč už nefunguje.",
+    "webhookSignedReconnect": "Tento webhook je teď soukromý. V odesílající integraci nastavte nový podpisový klíč. Předchozí klíč už nefunguje.",
+    "webhookSigningSecret": "Nový podpisový klíč",
+    "webhookSigningSecretHelp": "Zadejte jiný podpisový klíč s alespoň 16 znaky. Po uložení ho nastavte v odesílající integraci.",
+    "webhookSigningSecretReused": "Nový podpisový klíč se musí lišit od předchozího."
+  },
+  "weeklyProjection": {
+    "label": "Zveřejňovat týdenní počet událostí",
+    "description": "{{cron}} ({{zone}}). V chráněném kanálu {{channel}} se zveřejní pouze počet událostí z mého osobního kalendáře, které začaly v předchozích 168 hodinách. Tím se nahradí naplánované spuštění. Po vypnutí se další příspěvky nezveřejní. Dosavadní zůstanou v kanálu.",
+    "stale": "Oprávnění již neodpovídá úloze. Před opětovným udělením ho vypněte.",
+    "error": "Oprávnění se nepodařilo změnit. Zkontrolujte úlohu a zkuste to znovu."
   }
 }

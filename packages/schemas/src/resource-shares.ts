@@ -9,14 +9,17 @@ import {
   ResourceShareIdSchema,
   TaskFieldDefinitionIdSchema,
   TeamIdSchema,
-} from './ids.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+} from '@nessie/executor-protocol/ids'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 export const ResourceShareScopeSchema = z.enum(['project', 'board'])
 export type ResourceShareScope = z.infer<typeof ResourceShareScopeSchema>
 
 export const ResourceShareAccessSchema = z.enum(['read', 'write'])
 export type ResourceShareAccess = z.infer<typeof ResourceShareAccessSchema>
+
+export const BoardShareAccessSchema = z.enum(['read', 'comment', 'contribute', 'write'])
+export type BoardShareAccess = z.infer<typeof BoardShareAccessSchema>
 
 export const ResourceShareStatusSchema = z.enum([
   'pending',
@@ -52,13 +55,13 @@ export type ResourceShareViewCapabilities = z.infer<
 export const ResourceShareViewSchema = z
   .object({
     capabilities: ResourceShareViewCapabilitiesSchema,
-    effectiveAccess: ResourceShareAccessSchema.nullable(),
+    effectiveAccess: BoardShareAccessSchema.nullable(),
     expiresAt: TimestampSchema.nullable(),
     health: ResourceShareHealthSchema,
     healthReasonCode: ResourceShareHealthReasonCodeSchema.nullable(),
     healthRevision: z.number().int().min(1),
     id: ResourceShareIdSchema,
-    proposedAccess: ResourceShareAccessSchema,
+    proposedAccess: BoardShareAccessSchema,
     revision: z.number().int().min(1),
     scope: ResourceShareScopeSchema,
     status: ResourceShareStatusSchema,
@@ -84,9 +87,9 @@ const ResourceShareRecordBaseSchema = z
     recipientExternalOrgId: StableUoaReferenceSchema,
     recipientTeamId: TeamIdSchema,
     recipientExternalTeamId: StableUoaReferenceSchema,
-    proposedAccess: ResourceShareAccessSchema,
+    proposedAccess: BoardShareAccessSchema,
     proposedRevision: PositiveRevisionSchema,
-    effectiveAccess: ResourceShareAccessSchema.nullable(),
+    effectiveAccess: BoardShareAccessSchema.nullable(),
     effectiveRevision: PositiveRevisionSchema.nullable(),
     status: ResourceShareStatusSchema,
     revision: PositiveRevisionSchema,
@@ -144,10 +147,11 @@ export const ResourceShareRecordSchema = ResourceShareRecordBaseSchema.superRefi
       addIssue(context, ['boardId'], 'a live board offer or grant requires board ancestry')
     }
     if (
-      share.sourceOrganizationId === share.recipientOrganizationId ||
-      share.sourceExternalOrgId === share.recipientExternalOrgId
+      share.sourceTeamId === share.recipientTeamId ||
+      share.sourceExternalTeamId === share.recipientExternalTeamId ||
+      (share.scope === 'project' && share.sourceOrganizationId === share.recipientOrganizationId)
     ) {
-      addIssue(context, ['recipientOrganizationId'], 'source and recipient organisations must differ')
+      addIssue(context, ['recipientTeamId'], 'choose a different recipient team in the allowed scope')
     }
     if (share.proposedRevision > share.revision) {
       addIssue(context, ['proposedRevision'], 'proposed revision cannot exceed row revision')

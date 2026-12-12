@@ -11,7 +11,9 @@ An overlay is one of four kinds — **Modal**, **Sheet**, **Popover**, **Card**
 modal, or the attachment viewer opened from inside one — a screenshot in the
 thought-process dialog, or a file in the ticket dialog's Attachments or its
 comments, `useAttachmentViewer(token, { blocking: true })` — since two modals
-tie on layer and Back and the one beneath would win). Each
+tie on layer and Back and the one beneath would win). App update decisions
+and the Clients trial introduction also use blocking so the shared Help/assistant
+rail cannot sit above their scrim or intercept the decision. Each
 kind has one layer, one Back precedence and one motion, declared
 once in `navigation/overlay.ts` and mirrored as tokens:
 
@@ -20,8 +22,10 @@ once in `navigation/overlay.ts` and mirrored as tokens:
 | Card | `--layer-card` 40 | never owns Back | slide + fade, `OVERLAY_MOTION.cardMs` |
 | Popover | `--layer-popover` 50 | owns Back on `single` only | fade + 4 px rise, `popoverMs` |
 | Sheet | `--layer-sheet` 60 | owns Back | slide from its edge, `drawerMs` |
+| Sheet-owned Popover | `--layer-sheet-popover` 65 | before its sheet, after a modal | fade + 4 px rise, `popoverMs` |
 | Modal | `--layer-modal` 70 | owns Back | fade + 4 px rise, `modalMs` |
 | Modal-owned Popover | `--layer-modal-popover` 75 | after its modal, before blocking | fade + 4 px rise, `popoverMs` |
+| Native-chrome Popover | `--layer-native-popover` 76 | before the help drawer, after blocking | ordinary popover motion |
 | blocking | `--layer-blocking` 80 | outranks the modal beneath | as modal |
 
 `--layer-stack` (1) is the navigation stack's own layer, and `--layer-tooltip`
@@ -34,7 +38,55 @@ its seeded, shrinking `ALLOWLIST` fails the build, and a file comes off the
 list the moment its last offense is converted. No scale, ever: a dialog rises
 4 px.
 
+### The entry stage
+
+The one waiting card on the way into a team
+([one waiting surface](../standards/team-hosts.md#one-waiting-surface)) is not
+one of the four kinds. It is drawn above the router, where an overlay's Back,
+Escape and focus ownership have nothing to register with, so it is drawn in
+place by `components/overlays/EntryStageSurface.tsx` rather than through
+`useOverlay`, at `--layer-entry-stage` (90), the top of the scale: it covers
+everything the app has on screen, a blocking overlay included. What it covers
+is `inert` through its provider. It owns no Back and is never dismissed.
+
+A wait that covers a screen somebody was using — a team picked in the switcher
+or on an organisation's root — also opens a `blocking` overlay through
+`useOverlay` (`layouts/admin-shell/TeamOpeningOverlay.tsx`). That overlay
+draws nothing; it is what traps focus, refuses Escape while the switch is in
+flight, and returns focus to the picker if it is refused. It registers no
+Back: it sits above the router, and the screen whose Back it would guard is
+inert beneath the stage. It closes once the card offers a way out
+(`useEntryWayOut`), so the keyboard can reach it. On the undecorated
+desktop window the frame's controls are drawn at
+`calc(var(--layer-entry-stage) + 1)`, the one value derived from the scale
+rather than named on it, so the window can be moved and closed during a wait.
+
 ### Every overlay leaves the page tree
+
+`useOverlay` applies both entrance and exit motion only while `motionReady`
+is true. A persistent responsive panel sets it false when it becomes an ordinary
+wide-screen rail: ending overlay ownership there must not leave a closing
+transform on the still-visible panel. Back and focus ownership follow `open`
+through the same hook.
+
+The shared modal focus guard recovers focus only after the browser finishes
+the native blur/focus sequence, on the next animation frame. A microtask can
+observe the temporary body focus between those events and steal a clicked
+field's focus. Recovery is cancelled when the dialog closes and never moves
+focus away from another active control or a newer overlay.
+WebKit can remove an active field without emitting focusout. A scoped observer
+of the panel's child removals schedules that same settled recovery when the
+last focused control has left the panel; it is disconnected on close.
+
+The shared trap follows native Tab stops, including contenteditable message
+editors, the first summary in a details disclosure, and iframe documents.
+An implicit editable or summary remains eligible when `tabIndex` reports -1;
+an explicit negative tabindex, native disabled controls and the hidden content
+of a closed details disclosure remain excluded.
+Wrapping into a same-origin frame targets its first or last eligible child,
+so the next Tab continues across the frame boundary. Protected frames retain
+browser-owned focus; the trap never reads their document. Coverage and the
+product-wide source inventory are in [input focus](../testing/input-focus-audit.md).
 
 The scale only decides who wins **inside one stacking context**. An overlay
 left where it is declared — a task dialog inside the project board, a popover
@@ -158,6 +210,25 @@ split two ways, each pinned by `admin/test/dialog-adopters.test.ts`:
   `useOverlay` only on `split`, where it visually is a centred dialog over
   the channel list.
 
+The shared Help and chat sheet is the dialog-owned exception: a person can
+open it from a dialog's own header, so `SiteAgentGlobalRail` gives its sheet
+the modal-owned layer and Back priority. That keeps the doorway visible above
+the dialog while preserving the shared rail and its current-page scope.
+On wide screens, a docked rail over the ordinary page uses the card layer and
+ordinary popover dismissal, below account/team menus. It takes modal ownership
+only after the person opens Help from the current covering overlay. The existing
+shared native-chrome suspension registry supplies an opaque overlay lifetime;
+the host captures it at that Help request. An already-open background rail stays
+beneath a newly opened dialog. A newer overlay cannot inherit the previous
+overlay’s Help request, and closing it restores any outer owner. The lifetime
+is client presentation state, never a permission or source-read grant. A permanently modal-owned desktop
+rail would obscure the account dropdown and outrank its Escape handler.
+Menus opened by the native account, team and toolbar controls use the shared
+Popover's `native` layer, above the help drawer and below blocking dialogs.
+Their trigger is outside the document, so the popover focuses its first control;
+Escape closes that menu before the drawer and yields when focus belongs to a
+blocking dialog. This applies to a docked rail and to a narrow tablet drawer.
+
 `EditProjectDialog`, `ChannelSettingsDialog` and `MemberManagementPopup` were
 three of the fourteen; they have since gone, replaced by a project's Settings
 page and a conversation's Details rather than by other dialogs.
@@ -181,10 +252,18 @@ one element switched by CSS breakpoints that no `single`/`split` branch can
 express, and the design-assistant panel, which is docked in flow rather than
 edge-anchored over a scrim.
 
+`Dialog.dismissDisabled` also disables and dims the close button and removes
+it from keyboard navigation; the scrim, Escape and Back remain refused through
+the same overlay gate. If a focused control becomes disabled or is removed,
+the focus trap returns focus to its panel when the browser drops it onto the
+page body. A newer overlay that already owns focus keeps it. `ConfirmDialog` can separately disable its confirm action
+while keeping Cancel available, and can opt into stacked phone actions for long
+translated labels. These options do not change ordinary confirmation layouts.
+
 **`Popover`** (`components/overlays/Popover.tsx`) is the anchored primitive on
 the same hook: `anchorRef` (or an `anchorRect`, for a text caret), `placement`,
 `label`, `role` (`menu | listbox | dialog | tooltip`), outside press on
-`mousedown`/`touchstart`, Escape from the hook, and the popover layer — no CSS
+capture-phase `pointerdown`, Escape from the hook, and the popover layer — no CSS
 transition of its own. It places itself through **one** `placePopover`
 (`components/overlays/placePopover.ts`): given an anchor rect, the panel's
 measured size, a preferred placement (`bottom-start | bottom-end | top-start |
@@ -199,6 +278,17 @@ overflow menus, the alerts bell, the reaction "who reacted" popover, the status
 and composer emoji pickers, the assignee picker, the model combobox and the
 wikilink suggestion list. Rail tooltips stay as they are: `RailTooltip` is a
 hover hint, not a dismissible anchored surface.
+
+An outside mouse, pen or touch press closes only the highest open popover and
+consumes that gesture, including its release and compatibility click after the
+menu unmounts. The first tap never opens a row, focuses a field or switches
+menus underneath; a second tap performs that action. The trigger still toggles
+its own menu, and choices inside it remain active. A higher dialog keeps its
+controls; a menu inside a dialog dismisses before controls in that dialog can
+act. Covered popovers own no outside-press listener. This applies to anchored
+menus and pickers, including the inline top-bar search and recent-channel
+menus through the same outside-press hook, not the persistent Help/Chat rail. Native select popups keep
+the browser/OS dismissal behavior.
 
 The rail's Create menu passes `anchorOrigin` to `Popover`. After the shared
 placement step, the primitive passes the trigger's position relative to the
@@ -228,6 +318,12 @@ showing through only as smudges of colour. `PersonPicker` in `ShareDialog` and
 `blocking` panel deliberately announces nothing: it sits at 80, above every
 popover layer there is, so claiming an owner would promise a menu it still
 could not rise above.
+
+`Sheet` announces its own ownership through the same provider. Its menus use
+the sheet-owned layer (65) and Back priority (85), above their drawer and below
+a dialog. The shared `TabBar` leaves its menu layer unspecified unless explicitly
+requested, so the same collapsed section selector works in a page, drawer or
+dialog. Escape closes the focused menu before its owning sheet's focus trap.
 
 **`OverlayCard`** (`components/overlays/OverlayCard.tsx`) is the ambient kind, and one
 **`CardViewport`** per shell (mounted by `ToastProvider`) is the region it lives
@@ -290,3 +386,17 @@ menu dismissal. It does not install a second navigation or
 positioning system. The avatar menu has no submenus since its Executors rows
 left it for Admin › Computers and Your settings › Your computers; its
 browser suite (`test:e2e:executor-menu`) went with them.
+
+The shared Dialog accepts an optional `footer` for wizard actions. In that mode its header and footer remain fixed while the body scrolls within the viewport. Number acquisition uses this slot; form submit buttons retain their native form association when rendered there. Other dialogs retain their existing geometry.
+
+The site-agent Help/Chat rail is a persistent `useOverlay` consumer in
+`SiteAgentGlobalRail`, always inside `OverlayPortal`. Its frame must remain
+mounted across page changes, drawer dismissal and viewport changes, so it
+retains one panel DOM node while the shared overlay owner is dormant in docked
+mode. The page contributes its existing help and remembered open state;
+`useOverlay` still owns narrow-screen focus, Escape, Back and close motion.
+The shared modal focus owner places focus guards at its DOM boundaries so
+native Tab order remains contained after leaving a protected iframe. An opaque
+shadow root that owns an iframe exposes one focusable host with delegated focus;
+it does not introduce a second trap. Switching Chat to Help focuses the Help tab
+as the iframe becomes unavailable to keyboard navigation.

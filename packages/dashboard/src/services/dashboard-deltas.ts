@@ -1,5 +1,5 @@
 /**
- * The sole structural mutation path for dashboards.
+ * The coherent, revisioned mutation path for dashboard titles and structure.
  *
  * The operation log is deliberately small and closed. It is applied inside one
  * transaction after a conditional revision claim, then recorded beside a full
@@ -19,7 +19,10 @@ import {
   type DashboardWidgetKind,
 } from '@nessie/schemas'
 import { assertDashboardAccess } from '../access.js'
+import { dashboardSourceWhere, assertDashboardSourcesFitAudience, assertDashboardContentReadable } from './dashboard-source-access.js'
+import { recordLayoutAutosaveVersion } from './dashboard-layout-versions.js'
 import {
+  dashboardTransactionContext,
   DashboardServiceError,
   summarizeChange,
   validateLayout,
@@ -33,7 +36,7 @@ export class DashboardRevisionConflictError extends DashboardServiceError {
 }
 
 type DeltaResult = {
-  dashboard: { id: string; revision: number; layout: unknown; presentation: unknown }
+  dashboard: { id: string; title: string; revision: number; layout: unknown; presentation: unknown }
   replayed: boolean
 }
 
@@ -56,11 +59,11 @@ const conflict = (revision: number): never => {
 
 const sourceColumns = async (
   tx: Prisma.TransactionClient,
-  organizationId: string,
+  context: DashboardContext,
   sourceId: string,
 ) => {
   const source = await tx.dashboardDataSource.findFirst({
-    where: { id: sourceId, organizationId, archivedAt: null },
+    where: { ...dashboardSourceWhere(context), id: sourceId },
     select: { outputColumns: true },
   })
   if (!source) {
@@ -75,12 +78,12 @@ const sourceColumns = async (
 
 const assertDefinition = async (
   tx: Prisma.TransactionClient,
-  organizationId: string,
+  context: DashboardContext,
   value: unknown,
 ) => {
   const definition = WidgetDefinitionSchema.parse(value)
   try {
-    assertWidgetBinding(definition, await sourceColumns(tx, organizationId, definition.sourceId))
+    assertWidgetBinding(definition, await sourceColumns(tx, context, definition.sourceId))
   } catch (error) {
     throw new DashboardServiceError(
       400,
@@ -93,7 +96,7 @@ const assertDefinition = async (
 
 const assertPresentation = async (
   tx: Prisma.TransactionClient,
-  organizationId: string,
+  context: DashboardContext,
   value: unknown,
 ) => {
   const presentation = DashboardPresentationSchema.parse(value)
@@ -103,75 +106,26 @@ const assertPresentation = async (
       throw new DashboardServiceError(400, 'DASHBOARD_FILTER_DUPLICATE', 'filter ids must be unique')
     }
     seenFilters.add(filter.id)
-    const columns = await sourceColumns(tx, organizationId, filter.sourceId)
+    const columns = await sourceColumns(tx, context, filter.sourceId)
     if (!columns.some((column) => column.key === filter.column)) {
       throw new DashboardServiceError(400, 'DASHBOARD_FILTER_COLUMN_INVALID', 'filter column is not on its source')
     }
   }
   for (const attribution of presentation.attributions) {
-    await sourceColumns(tx, organizationId, attribution.sourceId)
+    await sourceColumns(tx, context, attribution.sourceId)
   }
   return presentation
-}
-
-/**
- * A source may only feed a dashboard whose audience it already covers.
- *
- * The expected basis used to be chosen from the dashboard's `home` — five
- * scope types read from five nullable columns. A dashboard has one home now,
- * so the basis it needs is its project's, or the organisation's, which
- * contains every project.
- */
-const assertMaterialsFitDashboardAudience = async (
-  tx: Prisma.TransactionClient,
-  dashboard: {
-    organizationId: string
-    projectId: string
-  },
-  sourceIds: string[],
-) => {
-  const materials = await tx.dashboardSourceMaterial.findMany({
-    where: { sourceId: { in: sourceIds }, organizationId: dashboard.organizationId },
-    select: { accessBasis: true, sourceId: true },
-  })
-  const expectedId = dashboard.projectId
-  const expectedScopeType = 'project'
-  for (const material of materials) {
-    const basis = Array.isArray(material.accessBasis) ? material.accessBasis : null
-    if (!basis || basis.length === 0) {
-      throw new DashboardServiceError(
-        409,
-        'DASHBOARD_SOURCE_AUDIENCE_MISMATCH',
-        `source ${material.sourceId} has no verified audience basis`,
-      )
-    }
-    const fits = basis.some((scope) =>
-      scope
-      && typeof scope === 'object'
-      && 'scopeType' in scope
-      && 'scopeId' in scope
-      && (scope as { scopeType?: unknown }).scopeType === expectedScopeType
-      && (scope as { scopeId?: unknown }).scopeId === expectedId,
-    ) || basis.some((scope) =>
-      scope
-      && typeof scope === 'object'
-      && (scope as { scopeType?: unknown }).scopeType === 'organization'
-      && (scope as { scopeId?: unknown }).scopeId === dashboard.organizationId,
-    )
-    if (!fits) {
-      throw new DashboardServiceError(
-        409,
-        'DASHBOARD_SOURCE_AUDIENCE_MISMATCH',
-        `source ${material.sourceId} cannot be shown to this dashboard audience`,
-      )
-    }
-  }
 }
 
 export const applyDashboardDelta = async (
   context: DashboardContext,
   input: unknown,
-  options: { authorType: 'user' | 'agent'; runId?: string | null } = { authorType: 'user' },
+  options: {
+    authorType: 'user' | 'agent'
+    runId?: string | null
+    /** A person's layout autosave from edit mode (`dashboard-layout-versions.ts`). */
+    versionIntent?: 'autosave'
+  } = { authorType: 'user' },
 ): Promise<DeltaResult> => {
   const { dashboardId, ...deltaInput } = input as { dashboardId?: string } & Record<string, unknown>
   const delta: DashboardDelta = DashboardDeltaSchema.parse(deltaInput)
@@ -193,6 +147,7 @@ export const applyDashboardDelta = async (
   const prisma = context.prisma
 
   return prisma.$transaction(async (tx) => {
+    const transactionContext = dashboardTransactionContext(context, tx)
     const replay = await tx.dashboardDelta.findUnique({
       where: { dashboardId_mutationId: { dashboardId, mutationId: delta.mutationId } },
       select: { operations: true, revision: true },
@@ -207,10 +162,13 @@ export const applyDashboardDelta = async (
       }
       const dashboard = await tx.dashboard.findFirst({
         where: { id: dashboardId, organizationId: context.actor.organizationId },
-        select: { id: true, revision: true, layout: true, presentation: true },
+        select: { id: true, title: true, revision: true, layout: true, presentation: true,
+          projectId: true, organizationId: true },
       })
       if (!dashboard) throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
-      return { dashboard, replayed: true }
+      await assertDashboardContentReadable(transactionContext, dashboard)
+      return { dashboard: { id: dashboard.id, title: dashboard.title, revision: dashboard.revision,
+        layout: dashboard.layout, presentation: dashboard.presentation }, replayed: true }
     }
 
     const before = await tx.dashboard.findFirst({
@@ -219,6 +177,7 @@ export const applyDashboardDelta = async (
     })
     if (!before) throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
     if (before.revision !== delta.baseRevision) conflict(before.revision)
+    await assertDashboardContentReadable(transactionContext, before)
 
     // Claim this exact revision before touching child rows. All public writers
     // call this function, so a competing writer now observes a stale revision.
@@ -231,16 +190,34 @@ export const applyDashboardDelta = async (
       conflict(current?.revision ?? delta.baseRevision)
     }
 
+    // Older dashboards have no initial version. Preserve the pre-edit sources
+    // before a first delta removes them; retained chat must keep its audience.
+    await tx.dashboardVersion.upsert({
+      where: { dashboardId_versionNumber: { dashboardId, versionNumber: before.revision } },
+      update: {},
+      create: {
+        organizationId: context.actor.organizationId, dashboardId, versionNumber: before.revision,
+        layout: before.layout as Prisma.InputJsonValue, presentation: before.presentation as Prisma.InputJsonValue,
+        widgets: before.widgets.map((widget) => ({
+          id: widget.id, kind: widget.kind, spec: widget.spec,
+        })) as unknown as Prisma.InputJsonValue,
+        authorType: before.createdByType, authorId: before.createdBy, summary: 'Dashboard before its first recorded edit',
+      },
+    })
     const widgets = new Map(before.widgets.map((widget) => [widget.id, widget]))
+    let title = before.title
     let layout = DashboardLayoutSchema.parse(before.layout)
     let presentation = DashboardPresentationSchema.parse(before.presentation)
     for (const operation of delta.operations) {
       switch (operation.type) {
+        case 'set_metadata':
+          title = operation.title
+          break
         case 'add_widget': {
           if (widgets.has(operation.widgetId)) {
             throw new DashboardServiceError(409, 'DASHBOARD_WIDGET_EXISTS', 'widget id already exists')
           }
-          const definition = await assertDefinition(tx, context.actor.organizationId, operation.definition)
+          const definition = await assertDefinition(tx, context, operation.definition)
           const widget = await tx.dashboardWidget.create({
             data: {
               id: operation.widgetId,
@@ -261,7 +238,7 @@ export const applyDashboardDelta = async (
           if (existing.lockedAt && options.authorType === 'agent') {
             throw new DashboardServiceError(409, 'DASHBOARD_WIDGET_LOCKED', 'this widget is locked')
           }
-          const definition = await assertDefinition(tx, context.actor.organizationId, operation.definition)
+          const definition = await assertDefinition(tx, context, operation.definition)
           const widget = await tx.dashboardWidget.update({
             where: { id: existing.id },
             data: {
@@ -290,6 +267,9 @@ export const applyDashboardDelta = async (
           break
         }
         case 'set_widget_lock': {
+          if (options.authorType === 'agent') {
+            throw new DashboardServiceError(403, 'DASHBOARD_LOCK_USER_ONLY', 'Only a person may change a widget lock')
+          }
           const existing = widgets.get(operation.widgetId)
           if (!existing) throw new DashboardServiceError(404, 'DASHBOARD_WIDGET_NOT_FOUND', 'widget not found')
           const widget = await tx.dashboardWidget.update({
@@ -303,7 +283,7 @@ export const applyDashboardDelta = async (
           layout = operation.layout
           break
         case 'set_presentation':
-          presentation = await assertPresentation(tx, context.actor.organizationId, operation.presentation)
+          presentation = await assertPresentation(tx, context, operation.presentation)
           break
       }
     }
@@ -311,21 +291,52 @@ export const applyDashboardDelta = async (
     const kinds = new Map<string, DashboardWidgetKind>(
       [...widgets.values()].map((widget) => [widget.id, widget.kind as DashboardWidgetKind]),
     )
+    if (options.authorType === 'agent') {
+      const previousLayout = DashboardLayoutSchema.parse(before.layout)
+      for (const widget of before.widgets.filter((row) => row.lockedAt !== null)) {
+        for (const breakpoint of ['lg', 'md', 'sm'] as const) {
+          const previous = previousLayout[breakpoint].find((rect) => rect.widgetId === widget.id)
+          const next = layout[breakpoint].find((rect) => rect.widgetId === widget.id)
+          if (canonicalize(previous) !== canonicalize(next)) {
+            throw new DashboardServiceError(403, 'DASHBOARD_WIDGET_LOCKED', 'A person locked this widget')
+          }
+        }
+      }
+    }
     validateLayout(layout, kinds)
-    await assertMaterialsFitDashboardAudience(
-      tx,
+    await assertDashboardSourcesFitAudience(
+      transactionContext,
       before,
-      [...widgets.values()].map((widget) => widget.sourceId),
+      [...new Set([
+        ...[...widgets.values()].map((widget) => widget.sourceId),
+        ...presentation.filters.map((filter) => filter.sourceId),
+        ...presentation.attributions.map((attribution) => attribution.sourceId),
+      ])],
     )
     const revision = delta.baseRevision + 1
+    // Only a person's pure rearrangement collapses; every other write is its own version.
+    const autosave = options.versionIntent === 'autosave' && options.authorType === 'user'
+      && delta.operations.every((operation) => operation.type === 'set_layout')
     const dashboard = await tx.dashboard.update({
       where: { id: dashboardId },
       data: {
+        title,
         layout: layout as unknown as Prisma.InputJsonValue,
         presentation: presentation as unknown as Prisma.InputJsonValue,
+        ...(autosave ? {} : { openVersionId: null }),
       },
-      select: { id: true, revision: true, layout: true, presentation: true },
+      select: { id: true, title: true, revision: true, layout: true, presentation: true },
     })
+    if (before.title !== title) {
+      await tx.channel.updateMany({
+        where: { dashboardId, organizationId: context.actor.organizationId }, data: { label: title },
+      })
+      await tx.thread.updateMany({
+        where: { channel: { dashboardId, organizationId: context.actor.organizationId },
+          metadata: { path: ['dashboardId'], equals: dashboardId } },
+        data: { title },
+      })
+    }
 
     const afterWidgets = [...widgets.values()]
     await tx.dashboardDelta.create({
@@ -341,6 +352,31 @@ export const applyDashboardDelta = async (
         runId: options.runId ?? null,
       },
     })
+    const snapshotWidgets = afterWidgets.map((widget) => ({ id: widget.id, kind: widget.kind, spec: widget.spec }))
+    const beforeShape = { widgets: before.widgets, layout: DashboardLayoutSchema.parse(before.layout) }
+    const summary = (before.title !== title ? 'Renamed dashboard. ' : '') + summarizeChange(
+      beforeShape,
+      { widgets: afterWidgets, layout },
+    )
+    if (autosave) {
+      const openVersionId = await recordLayoutAutosaveVersion(tx, {
+        authorId: context.actor.userId,
+        before: beforeShape,
+        dashboardId,
+        openVersionId: before.openVersionId,
+        organizationId: context.actor.organizationId,
+        previousRevision: before.revision,
+        revision,
+        snapshot: {
+          layout: layout as unknown as Prisma.InputJsonValue,
+          presentation: presentation as unknown as Prisma.InputJsonValue,
+          widgets: snapshotWidgets,
+        },
+        summary,
+      })
+      await tx.dashboard.update({ where: { id: dashboardId }, data: { openVersionId }, select: { id: true } })
+      return { dashboard, replayed: false }
+    }
     await tx.dashboardVersion.create({
       data: {
         organizationId: context.actor.organizationId,
@@ -348,18 +384,11 @@ export const applyDashboardDelta = async (
         versionNumber: revision,
         layout: layout as unknown as Prisma.InputJsonValue,
         presentation: presentation as unknown as Prisma.InputJsonValue,
-        widgets: (afterWidgets.map((widget) => ({
-          id: widget.id,
-          kind: widget.kind,
-          spec: widget.spec,
-        })) as unknown as Prisma.InputJsonValue),
+        widgets: snapshotWidgets as unknown as Prisma.InputJsonValue,
         authorType: options.authorType,
         authorId: context.actor.userId,
         runId: options.runId ?? null,
-        summary: summarizeChange(
-          { widgets: before.widgets, layout: DashboardLayoutSchema.parse(before.layout) },
-          { widgets: afterWidgets, layout },
-        ),
+        summary,
       },
     })
     return { dashboard, replayed: false }

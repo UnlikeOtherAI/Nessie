@@ -12,6 +12,13 @@ export const MockToolCallSchema = z.object({
   arguments: z.record(z.string(), z.unknown()).default({}),
   toolCallId: z.string().min(1).optional(),
   toolName: z.string().min(1),
+  // Argument name → field name (a dotted path for a nested field). Each listed
+  // argument takes that field's value from the newest tool result (a JSON
+  // object) that carries it, so a script
+  // can pass on what a tool returned — a ticket, a proof, a code — without the
+  // scenario text holding the value. The mock still does not reason: a missing
+  // field leaves the scripted argument as written.
+  toolResultEcho: z.record(z.string(), z.string().min(1)).optional(),
 })
 export type MockToolCall = z.infer<typeof MockToolCallSchema>
 

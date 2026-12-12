@@ -1,0 +1,397 @@
+{
+  "schema_version": 1,
+  "credit_account_id": "credit-account-synthetic",
+  "generated_at": "2026-07-21T12:00:00.000Z",
+  "storefront": {
+    "id": "service_nessie",
+    "identifier": "nessie",
+    "name": "Nessie"
+  },
+  "subject": {
+    "user_id": "viewer_synthetic",
+    "organisation_id": "org_synthetic",
+    "team_id": "team_synthetic"
+  },
+  "conversion": {
+    "credits_per_usd": "1000",
+    "settlement_currency": "USD",
+    "description": "1.000 Credits entsprechen immer 1,00 US$. Nutzung und Guthaben werden auf ein Millionstel Credit genau erfasst."
+  },
+  "current_period": {
+    "starts_at": "2026-07-01T00:00:00.000Z",
+    "ends_at": "2026-08-01T00:00:00.000Z"
+  },
+  "collection": {
+    "stripe_collection_enabled": true,
+    "stripe_mode": "test"
+  },
+  "credit_balance": {
+    "credits": "0",
+    "display": "0 Credits",
+    "usd_equivalent": {
+      "amount": "0",
+      "currency": "USD",
+      "display": "0,00 $"
+    },
+    "state": "zero",
+    "label": "Verbleibende Credits",
+    "description": "Ihr Team nutzt dieses Guthaben gemeinsam über verbundene Dienste hinweg."
+  },
+  "pending_credits": {
+    "top_up_count": 0,
+    "credits_received": {
+      "credits": "0",
+      "display": "0 Credits",
+      "usd_equivalent": {
+        "amount": "0",
+        "currency": "USD",
+        "display": "0,00 $"
+      }
+    },
+    "label": "0 Aufladungen ausstehend",
+    "description": "Ausstehende Credits werden nach bestätigter Zahlung gutgeschrieben. Sie sind nicht im verfügbaren Guthaben enthalten.",
+    "payment_amount": {
+      "amount": "0",
+      "amount_minor": "0",
+      "currency": "USD",
+      "display": "0,00 $"
+    }
+  },
+  "capabilities": {
+    "can_top_up": true,
+    "can_manage_automatic_top_up": true
+  },
+  "viewer": {
+    "role": "billing_manager",
+    "usage_visibility": "full_team",
+    "description": "Sie sehen die Nutzung Ihres Teams und können Credits aufladen."
+  },
+  "funding_policy": {
+    "top_up_enabled": true,
+    "automatic_top_up_enabled": true,
+    "title": "Team-Credits aufladen",
+    "description": "Credits bezahlen die Nutzung verbundener Dienste. Abonnements werden separat abgerechnet. Beginnen Sie mit der kleinsten verfügbaren Aufladung.",
+    "offers": [
+      {
+        "id": "offer_1",
+        "key": "credits_usd_10",
+        "name": "Kleine Credit-Aufladung",
+        "description": "Einmaliger Kauf. Dadurch wird die automatische Aufladung nicht aktiviert.",
+        "payment_amount": {
+          "amount": "10",
+          "amount_minor": "1000",
+          "currency": "USD",
+          "display": "10,00 $"
+        },
+        "credits_received": {
+          "credits": "10000",
+          "display": "10.000 Credits",
+          "usd_equivalent": {
+            "amount": "10",
+            "currency": "USD",
+            "display": "10,00 $"
+          }
+        },
+        "available": true,
+        "unavailable_reason": null,
+        "action": {
+          "id": "top_up",
+          "kind": "hosted_redirect",
+          "label": "10.000 Credits kaufen",
+          "description": "Für eine einmalige Aufladung bezahlen. Dadurch wird die automatische Aufladung nicht aktiviert.",
+          "enabled": true,
+          "disabled_reason": null,
+          "request": {
+            "method": "POST",
+            "path": "/billing/v1/credits/top-up-checkout",
+            "body": {
+              "product": "nessie",
+              "organisation_id": "org_synthetic",
+              "team_id": "team_synthetic",
+              "user_id": "viewer_synthetic",
+              "offer_id": "offer_1"
+            }
+          }
+        }
+      },
+      {
+        "id": "offer_2",
+        "key": "credits_usd_25",
+        "name": "Mittlere Credit-Aufladung",
+        "description": "Einmaliger Kauf. Dadurch wird die automatische Aufladung nicht aktiviert.",
+        "payment_amount": {
+          "amount": "25",
+          "amount_minor": "2500",
+          "currency": "USD",
+          "display": "25,00 $"
+        },
+        "credits_received": {
+          "credits": "25000",
+          "display": "25.000 Credits",
+          "usd_equivalent": {
+            "amount": "25",
+            "currency": "USD",
+            "display": "25,00 $"
+          }
+        },
+        "available": true,
+        "unavailable_reason": null,
+        "action": {
+          "id": "top_up",
+          "kind": "hosted_redirect",
+          "label": "25.000 Credits kaufen",
+          "description": "Für eine einmalige Aufladung bezahlen. Dadurch wird die automatische Aufladung nicht aktiviert.",
+          "enabled": true,
+          "disabled_reason": null,
+          "request": {
+            "method": "POST",
+            "path": "/billing/v1/credits/top-up-checkout",
+            "body": {
+              "product": "nessie",
+              "organisation_id": "org_synthetic",
+              "team_id": "team_synthetic",
+              "user_id": "viewer_synthetic",
+              "offer_id": "offer_2"
+            }
+          }
+        }
+      },
+      {
+        "id": "offer_3",
+        "key": "credits_usd_50",
+        "name": "Große Credit-Aufladung",
+        "description": "Einmaliger Kauf. Dadurch wird die automatische Aufladung nicht aktiviert.",
+        "payment_amount": {
+          "amount": "50",
+          "amount_minor": "5000",
+          "currency": "USD",
+          "display": "50,00 $"
+        },
+        "credits_received": {
+          "credits": "50000",
+          "display": "50.000 Credits",
+          "usd_equivalent": {
+            "amount": "50",
+            "currency": "USD",
+            "display": "50,00 $"
+          }
+        },
+        "available": true,
+        "unavailable_reason": null,
+        "action": {
+          "id": "top_up",
+          "kind": "hosted_redirect",
+          "label": "50.000 Credits kaufen",
+          "description": "Für eine einmalige Aufladung bezahlen. Dadurch wird die automatische Aufladung nicht aktiviert.",
+          "enabled": true,
+          "disabled_reason": null,
+          "request": {
+            "method": "POST",
+            "path": "/billing/v1/credits/top-up-checkout",
+            "body": {
+              "product": "nessie",
+              "organisation_id": "org_synthetic",
+              "team_id": "team_synthetic",
+              "user_id": "viewer_synthetic",
+              "offer_id": "offer_3"
+            }
+          }
+        }
+      },
+      {
+        "id": "offer_4",
+        "key": "credits_usd_100",
+        "name": "Sehr große Credit-Aufladung",
+        "description": "Einmaliger Kauf. Dadurch wird die automatische Aufladung nicht aktiviert.",
+        "payment_amount": {
+          "amount": "100",
+          "amount_minor": "10000",
+          "currency": "USD",
+          "display": "100,00 $"
+        },
+        "credits_received": {
+          "credits": "100000",
+          "display": "100.000 Credits",
+          "usd_equivalent": {
+            "amount": "100",
+            "currency": "USD",
+            "display": "100,00 $"
+          }
+        },
+        "available": true,
+        "unavailable_reason": null,
+        "action": {
+          "id": "top_up",
+          "kind": "hosted_redirect",
+          "label": "100.000 Credits kaufen",
+          "description": "Für eine einmalige Aufladung bezahlen. Dadurch wird die automatische Aufladung nicht aktiviert.",
+          "enabled": true,
+          "disabled_reason": null,
+          "request": {
+            "method": "POST",
+            "path": "/billing/v1/credits/top-up-checkout",
+            "body": {
+              "product": "nessie",
+              "organisation_id": "org_synthetic",
+              "team_id": "team_synthetic",
+              "user_id": "viewer_synthetic",
+              "offer_id": "offer_4"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "automatic_top_up": {
+    "state": "disabled",
+    "display_status": "Aus",
+    "description": "Automatische Aufladungen sind für dieses Team ausgeschaltet.",
+    "threshold": null,
+    "refill_offer_id": null,
+    "monthly_cap": null,
+    "charged_this_month": {
+      "amount": "0",
+      "amount_minor": "0",
+      "currency": "USD",
+      "display": "0,00 $"
+    },
+    "remaining_monthly_cap": null,
+    "payment_method": {
+      "status": "missing",
+      "display": "Keine Zahlungsmethode gespeichert"
+    },
+    "consent": {
+      "status": "missing",
+      "version": null,
+      "consented_at": null,
+      "consented_by": null,
+      "description": "Ihre Zustimmung gilt für Kontostand, Aufladebetrag und Monatslimit."
+    },
+    "options": [
+      {
+        "selected": false,
+        "label": "25.000 Credits aufladen, wenn das Guthaben unter 5.000 Credits fällt",
+        "description": "Diese Option legt den Kontostand, den Aufladebetrag und das Monatslimit fest.",
+        "threshold": {
+          "credits": "5000",
+          "display": "5.000 Credits",
+          "usd_equivalent": {
+            "amount": "5",
+            "currency": "USD",
+            "display": "5,00 $"
+          }
+        },
+        "refill_offer_id": "offer_2",
+        "refill_payment_amount": {
+          "amount": "25",
+          "amount_minor": "2500",
+          "currency": "USD",
+          "display": "25,00 $"
+        },
+        "refill_credits_received": {
+          "credits": "25000",
+          "display": "25.000 Credits",
+          "usd_equivalent": {
+            "amount": "25",
+            "currency": "USD",
+            "display": "25,00 $"
+          }
+        },
+        "monthly_cap": {
+          "amount": "100",
+          "amount_minor": "10000",
+          "currency": "USD",
+          "display": "100,00 $"
+        },
+        "setup_action": {
+          "id": "auto_top_up_setup",
+          "kind": "hosted_redirect",
+          "label": "Automatische Aufladungen einrichten",
+          "description": "Prüfen und bestätigen Sie diese Bedingungen, bevor Sie die Funktion einschalten.",
+          "enabled": true,
+          "disabled_reason": null,
+          "request": {
+            "method": "POST",
+            "path": "/billing/v1/credits/auto-top-up/setup",
+            "body": {
+              "product": "nessie",
+              "organisation_id": "org_synthetic",
+              "team_id": "team_synthetic",
+              "user_id": "viewer_synthetic",
+              "option_id": "option_synthetic"
+            }
+          }
+        },
+        "update_action": {
+          "id": "auto_top_up_update",
+          "kind": "mutation",
+          "label": "Diese Aufladeoption verwenden",
+          "description": "Kontostand, Aufladebetrag und Monatslimit ändern.",
+          "enabled": false,
+          "disabled_reason": "Diese Option kann gerade nicht geändert werden. Prüfen Sie Zahlungsmethode und Zustimmung.",
+          "request": {
+            "method": "POST",
+            "path": "/billing/v1/credits/auto-top-up/update",
+            "body": {
+              "product": "nessie",
+              "organisation_id": "org_synthetic",
+              "team_id": "team_synthetic",
+              "user_id": "viewer_synthetic",
+              "option_id": "option_synthetic"
+            }
+          }
+        }
+      }
+    ],
+    "disable_action": null,
+    "recover_action": {
+      "id": "auto_top_up_recover",
+      "kind": "hosted_redirect",
+      "label": "Zahlung prüfen",
+      "description": "Öffnen Sie die sichere Zahlungsseite, um Zahlung oder Karte zu prüfen.",
+      "enabled": false,
+      "disabled_reason": "Diese Aktion ist gerade nicht verfügbar.",
+      "request": {
+        "method": "POST",
+        "path": "/billing/v1/credits/auto-top-up/recover",
+        "body": {
+          "product": "nessie",
+          "organisation_id": "org_synthetic",
+          "team_id": "team_synthetic",
+          "user_id": "viewer_synthetic"
+        }
+      }
+    }
+  },
+  "credit_summary": {
+    "credits_added": {
+      "credits": "0",
+      "display": "0 Credits",
+      "usd_equivalent": {
+        "amount": "0",
+        "currency": "USD",
+        "display": "0,00 $"
+      }
+    },
+    "credits_consumed": {
+      "credits": "0",
+      "display": "0 Credits",
+      "usd_equivalent": {
+        "amount": "0",
+        "currency": "USD",
+        "display": "0,00 $"
+      }
+    },
+    "pending_credits": {
+      "credits": "0",
+      "display": "0 Credits",
+      "usd_equivalent": {
+        "amount": "0",
+        "currency": "USD",
+        "display": "0,00 $"
+      }
+    },
+    "consumed_breakdown": []
+  },
+  "recent_entries": []
+}

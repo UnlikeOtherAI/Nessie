@@ -4,12 +4,12 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { seedBoardTaskTypes } from '@nessie/team-admin'
+import { createLivePersonDisplayResolver, seedBoardTaskTypes } from '@nessie/team-admin'
 
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
-import { getTask } from '../src/sections/tasks/public.js'
+import { getTask } from '../src/services/tasks.js'
 
 // A board's ticket types through the MCP server, against a real database: the
 // scope gate, `boardId` reaching the shared functions (absent ⇒ the default
@@ -51,6 +51,9 @@ type Seed = { organizationId: string; projectId: string; boardId: string; devBoa
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const org = await prisma.organization.create({ data: { name: `tt ${randomUUID()}` } })
   const project = await prisma.project.create({ data: { name: 'Typed', organizationId: org.id } })
+  // The project's team: board repaints go to it.
+  const team = await prisma.team.create({ data: { name: `typed team ${randomUUID()}`, projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const user = await prisma.user.create({ data: { displayName: 'Owner', email: `tt-${randomUUID()}@example.test` } })
   await prisma.organizationMember.create({ data: { organizationId: org.id, role: 'owner', userId: user.id } })
   const board = await prisma.board.create({
@@ -78,7 +81,8 @@ const contextFor = (prisma: PrismaClient, s: Seed, published: Published[]): McpT
   }),
   encryptionKeyRing: { activeVersion: 'test', keys: { test: 'mcp-task-types-encryption-root' } },
   checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
-  getTask: async (taskId) => getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined) as never,
+  getTask: async (taskId) => getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined,
+    createLivePersonDisplayResolver()) as never,
   isProjectAccessibleToActor: async () => true,
   knowledge: null,
   prisma,
@@ -143,10 +147,11 @@ runDatabaseTest('an agent manages a board\'s types and sets one on a task', asyn
     assert.equal((cleared.task as { type: unknown }).type, null)
     await run('nessie_task_update', { taskId: task.id, typeId: bug.id })
 
-    // The board read carries the board's types beside its tasks.
+    // The board read carries the board's types and no tickets; a ticket's type is read on the ticket.
     const board = await run('nessie_board_get', { projectId: s.projectId, boardId: s.boardId })
     assert.deepEqual((board.types as TypeResult[]).map((type) => type.name), ['Maintenance', 'Bug', 'Feature', 'Epic'])
-    assert.equal((board.tasks as { id: string; type: TypeResult }[]).find((entry) => entry.id === task.id)?.type.name, 'Bug')
+    assert.equal('tasks' in board, false, 'the board answer lists no tickets')
+    assert.equal(((await run('nessie_task_get', { taskId: task.id })).task as { type: TypeResult }).type.name, 'Bug')
 
     // Delete names its replacement: required, and of the same board.
     assert.deepEqual(

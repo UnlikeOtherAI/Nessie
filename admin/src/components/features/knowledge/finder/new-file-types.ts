@@ -38,6 +38,7 @@ export type NewFileTypeContext = {
    * a host that does not mount them offers no spreadsheet row rather than a
    * row that opens nothing.
    */
+  openWireframeCreate?: (parentPageId: string | null) => void
   openSpreadsheetCreate?: (parentPageId: string | null) => void
   /**
    * Opens "Import spreadsheet…" for this folder — an `.xlsx`/`.csv`/`.tsv`
@@ -45,6 +46,12 @@ export type NewFileTypeContext = {
    * as `openSpreadsheetCreate`.
    */
   openSpreadsheetImport?: (parentPageId: string | null) => void
+  /**
+   * Opens "New table". A table is not a page in a folder: it lives in Docs ›
+   * Tables, so the folder the person stands in is not where it lands, and the
+   * dialog says who can see it instead. Absent where Tables are off.
+   */
+  openTableCreate?: () => void
 }
 
 export type NewFileType = {
@@ -67,6 +74,7 @@ export type NewFileType = {
 }
 
 export const NEW_FILE_TYPES: NewFileType[] = [
+
   {
     description: 'A page you write here',
     icon: 'fileText',
@@ -85,11 +93,25 @@ export const NEW_FILE_TYPES: NewFileType[] = [
     label: 'Spreadsheet',
   },
   {
+    available: ({ openTableCreate }) => Boolean(openTableCreate),
+    description: 'A list with a column for each fact',
+    icon: 'rows',
+    id: 'table',
+    inFolderLabel: 'New table',
+    invoke: ({ openTableCreate }) => openTableCreate?.(),
+    label: 'Table',
+  },
+  {
+    available: ({ openWireframeCreate }) => Boolean(openWireframeCreate),
+    description: 'Clickable pages, edited together', icon: 'shapes', id: 'wireframe',
+    inFolderLabel: 'New wireframe', label: 'Wireframe',
+    invoke: ({ openWireframeCreate, parentPageId }) => openWireframeCreate?.(parentPageId),
+  },
+  {
     available: ({ openSpreadsheetImport }) => Boolean(openSpreadsheetImport),
-    // Beside "Spreadsheet" rather than under "Upload…", because the answer to
-    // "what are you making?" is the same — a workbook — and only the starting
-    // point differs. An `.xlsx` dropped on the folder is still a file node;
-    // this is the doorway that says otherwise.
+    // The folder background retains an explicit import doorway. The toolbar
+    // omits it: its one upload picker and folder drops import supported
+    // spreadsheets automatically through the shared upload queue.
     description: 'From an .xlsx, .csv or .tsv',
     icon: 'fileImport',
     id: 'spreadsheet-import',
@@ -136,10 +158,14 @@ const newFileTypeLabel = (
   where: 'under-new' | 'in-folder',
 ): string => {
   switch (id) {
+    case 'wireframe':
+      return finderText(where === 'in-folder' ? 'newWireframe' : 'wireframe', where === 'in-folder' ? 'New wireframe' : 'Wireframe')
     case 'document':
       return finderText(where === 'in-folder' ? 'newDocument' : 'document', where === 'in-folder' ? 'New document' : 'Document')
     case 'spreadsheet':
       return finderText(where === 'in-folder' ? 'newSpreadsheet' : 'spreadsheet', where === 'in-folder' ? 'New spreadsheet' : 'Spreadsheet')
+    case 'table':
+      return finderText(where === 'in-folder' ? 'newTable' : 'table', where === 'in-folder' ? 'New table' : 'Table')
     case 'spreadsheet-import':
       return finderText(where === 'in-folder' ? 'importSpreadsheet' : 'spreadsheetFromFile', where === 'in-folder' ? 'Import spreadsheet…' : 'Spreadsheet from a file…')
     case 'upload':

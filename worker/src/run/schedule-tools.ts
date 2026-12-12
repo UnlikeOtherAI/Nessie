@@ -1,19 +1,19 @@
-import { Prisma } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import { computeInitialScheduleRunAt } from '@nessie/runtime'
 import type { AgentTriggerType } from '@nessie/schemas'
+import { isDoneOneOffSchedule, liveTriggerWhere, stampCarriedAuthority } from '@nessie/team-admin'
 import {
-  getChannelSlug,
-  getScopedChannelSlug,
-  parseScopedChannelTarget,
-  toChannelSlug,
-} from './channel-slugs.js'
+  admitScheduledTaskDisclosure, captureScheduledTaskDisclosure, readScheduledTaskDisclosure,
+  TASK_DISCLOSURE_CONFIG_KEY,
+} from '../control/scheduled-task-disclosure.js'
 import { isDelegatingPersonalAssistant } from './pa-tools.js'
+import { resolveScheduleTarget } from './schedule-target.js'
+import { resolveToolPostBasis } from './pa-tools/tool-message-basis.js'
+import type { ScheduledMessage } from '../control/scheduled-message.js'
+import { resolveRunTeamId } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-const MAX_ACTIVE_SCHEDULES = 25
 
 type ParsedSchedule = {
   config: Record<string, unknown>
@@ -21,7 +21,7 @@ type ParsedSchedule = {
   type: AgentTriggerType
 }
 
-const resolveEffectiveUserId = (
+export const resolveEffectiveUserId = (
   context: BuiltinToolRuntimeContext,
 ): string | null =>
   context.actorContext.actionContext.effectiveUserId
@@ -40,6 +40,33 @@ const requireString = (value: unknown, field: string): string => {
   }
   return value.trim()
 }
+
+/**
+ * A scheduled task's instructions are saved as `config.prompt` with the basis
+ * and private lineage of the run that wrote them (`scheduled-task-disclosure.ts`),
+ * and its fire (`trigger-run.ts`) stamps both on the kickoff, so the fired
+ * run's reply is restricted as this run's would be. A shared agent's private
+ * conversation is held tighter still: a task made after reading it may only
+ * report into this same room, and only when every private source came from
+ * this room. `schedule_message` carries its sources on the saved message
+ * itself, so it is not held to this.
+ */
+const assertPrivateScheduleStaysHome = (context: BuiltinToolRuntimeContext, targetChannelId: string | null): void => {
+  const sources = context.consumedSources?.privateConversationSources() ?? []
+  if (context.agentKind !== 'shared' || sources.length === 0) return
+  const home = context.channel.id
+  if (targetChannelId === home && sources.every(source => source.sourceChannelId === home)) return
+  throw new Error('This conversation used private messages, so a scheduled task made here can only report back '
+    + 'into this conversation. Ask in the other conversation to schedule it there.')
+}
+
+/**
+ * The schedule's creator, live, asking for it on their own turn: only then do
+ * its instructions and destination carry them as the person its Clients reads
+ * act for (`stampCarriedAuthority`). An unattended run never approves work.
+ */
+const approvedByLiveCreator = (context: BuiltinToolRuntimeContext, userId: string | null): userId is string =>
+  Boolean(userId) && context.run.interactive === true && context.consumedSources?.requester()?.userId === userId
 
 /**
  * Translate the tool's friendly schedule object into an AgentTrigger type +
@@ -99,155 +126,24 @@ const parseSchedule = (raw: unknown): ParsedSchedule => {
   throw new Error('schedule.kind must be one of "once", "recurring", or "interval".')
 }
 
-const visibleChannelWhere = (
-  organizationId: string,
-  userId: string | null,
-): Prisma.ChannelWhereInput =>
-  userId
-    ? {
-        organizationId,
-        OR: [{ visibility: 'public' }, { members: { some: { userId } } }],
-      }
-    : { organizationId, visibility: 'public' }
-
-type ResolvedTarget = {
-  channelId: string
-  label: string
-  threadId: string
-}
-
-type ChannelTargetRow = {
-  id: string
-  label: string
-  slug: string | null
-  team: {
-    name: string
-    project: { name: string }
-  } | null
-}
-
-const formatChannelTarget = (channel: ChannelTargetRow): string =>
-  `#${channel.label} (${channel.team?.project.name ?? 'Unknown project'} / ${channel.team?.name ?? 'Unknown team'})`
-  + ` channelId=${channel.id} slug=${getScopedChannelSlug(channel)}`
-
-const resolveNamedChannelTarget = async (
-  context: BuiltinToolRuntimeContext,
-  target: string,
-  userId: string | null,
-): Promise<ChannelTargetRow> => {
-  const scopedTarget = parseScopedChannelTarget(target)
-  const channelSlug = scopedTarget?.channelSlug ?? toChannelSlug(target.replace(/^#/, ''))
-  const candidates = await context.prisma.channel.findMany({
-    where: {
-      AND: [
-        visibleChannelWhere(context.channel.organizationId, userId),
-        { archivedAt: null },
-        {
-          OR: [
-            { label: { equals: target.replace(/^#/, ''), mode: 'insensitive' } },
-            { slug: channelSlug },
-          ],
-        },
-      ],
-    },
-    select: {
-      id: true,
-      label: true,
-      slug: true,
-      team: {
-        select: {
-          name: true,
-          project: { select: { name: true } },
-        },
-      },
-    },
-  })
-
-  const matches = scopedTarget
-    ? candidates.filter(
-        (channel) =>
-          getChannelSlug(channel) === scopedTarget.channelSlug
-          && toChannelSlug(channel.team?.project.name ?? '') === scopedTarget.projectSlug,
-      )
-    : candidates
-
-  if (matches.length === 1) {
-    return matches[0]!
-  }
-
-  if (matches.length > 1) {
-    throw new Error(
-      `Channel "${target}" is ambiguous. Use channelId or a scoped slug:\n`
-      + matches.map(formatChannelTarget).join('\n'),
-    )
-  }
-
-  throw new Error(
-    `Could not find a channel "${target}" you have access to. Use channel_find, then pass channelId or a scoped slug like project/general.`,
-  )
-}
-
-/**
- * Resolve where the scheduled task should report. Defaults to the conversation
- * the tool was called in; otherwise looks up a channel by id or label that the
- * requesting user can see, and uses its default (oldest) thread.
- */
-const resolveTarget = async (
-  context: BuiltinToolRuntimeContext,
-  targetArg: string | undefined,
-  userId: string | null,
-): Promise<ResolvedTarget> => {
-  if (!targetArg || targetArg.trim().length === 0) {
-    return {
-      channelId: context.channel.id,
-      label: 'this conversation',
-      threadId: context.run.threadId,
-    }
-  }
-
-  const target = targetArg.trim()
-  const channel = UUID_PATTERN.test(target)
-    ? await context.prisma.channel.findFirst({
-        where: {
-          AND: [
-            visibleChannelWhere(context.channel.organizationId, userId),
-            { id: target },
-          ],
-        },
-        select: { id: true, label: true },
-      })
-    : await resolveNamedChannelTarget(context, target, userId)
-
-  if (!channel) {
-    throw new Error(
-      `Could not find a channel "${target}" you have access to. Use channel_find, then pass channelId or a scoped slug like project/general.`,
-    )
-  }
-
-  const thread = await context.prisma.thread.findFirst({
-    where: { channelId: channel.id },
-    orderBy: { createdAt: 'asc' },
-    select: { id: true },
-  })
-  if (!thread) {
-    throw new Error(`Channel "${channel.label}" has no thread to post into yet.`)
-  }
-
-  return { channelId: channel.id, label: `#${channel.label}`, threadId: thread.id }
-}
-
 export const runScheduleTaskTool = async (
   context: BuiltinToolRuntimeContext,
   input: {
+    id?: unknown
     instructions?: unknown
     name?: unknown
     schedule?: unknown
     target?: unknown
   },
+  scheduledMessage?: Pick<ScheduledMessage, 'content'>,
 ): Promise<ToolExecutionResult> => {
   const instructions = requireString(input.instructions, 'instructions')
+  if (input.id !== undefined) return amendScheduledTask(context, input, instructions)
   const parsed = parseSchedule(input.schedule)
   const userId = resolveEffectiveUserId(context)
+  if (context.channel.dashboardId && !userId) {
+    throw new Error('A dashboard schedule requires the person authorizing its future updates.')
+  }
   const launchTeamId =
     context.actorContext.tenant.teamId
     ?? context.actorContext.actionContext.teamId
@@ -262,7 +158,11 @@ export const runScheduleTaskTool = async (
       : undefined
   const targetArg = typeof input.target === 'string' ? input.target : undefined
 
-  const target = await resolveTarget(context, targetArg, userId)
+  const target = await resolveScheduleTarget(context, targetArg, userId)
+  if (context.channel.dashboardId && target.channelId !== context.channel.id) {
+    throw new Error('A dashboard update must report into its own dashboard conversation.')
+  }
+  if (!scheduledMessage) assertPrivateScheduleStaysHome(context, target.channelId)
 
   // Posting into a channel other than the current one requires the agent to be a
   // member there, mirroring the binding check the scheduler enforces at fire time.
@@ -284,20 +184,21 @@ export const runScheduleTaskTool = async (
     }
   }
 
-  // Guard against runaway creation: a single misled/looping run could otherwise
-  // create unbounded schedules (each a recurring agent run). Cap active ones.
-  const activeCount = await context.prisma.agentTrigger.count({
-    where: { ...buildOwnedScheduleWhere(context, userId), enabled: true },
-  })
-  if (activeCount >= MAX_ACTIVE_SCHEDULES) {
-    throw new Error(
-      `You already have ${activeCount} active scheduled tasks (limit ${MAX_ACTIVE_SCHEDULES}). ` +
-        'Cancel one before scheduling another.',
-    )
-  }
-
+  // No count of the schedules a person already holds refuses another. Past
+  // their 25th active one, another waits for that person's approval on a card
+  // in this conversation (`schedule-count-gate.ts`), because loop detection
+  // only catches identical calls and an unattended run continues on its own.
+  const messageDisclosure = scheduledMessage ? {
+    ...scheduledMessage,
+    ...(context.agentKind === 'personal_assistant' && context.run.principalUserId
+      ? { onBehalfOfUserId: context.run.principalUserId } : {}),
+    basis: await resolveToolPostBasis(context, target.channelId),
+    privateSources: context.consumedSources?.privateConversationSources() ?? [],
+  } : null
   const config: Record<string, unknown> = {
     ...parsed.config,
+    ...(messageDisclosure ? { scheduledMessage: messageDisclosure }
+      : { [TASK_DISCLOSURE_CONFIG_KEY]: captureScheduledTaskDisclosure(context.consumedSources) }),
     prompt: instructions,
     createdViaTool: true,
     ...(userId
@@ -331,10 +232,13 @@ export const runScheduleTaskTool = async (
     throw new Error('The schedule was invalid (check the cron expression or interval).')
   }
 
+  const saved = approvedByLiveCreator(context, userId)
+    ? stampCarriedAuthority(config, userId, { targetChannelId: target.channelId, targetThreadId: target.threadId })
+    : config
   const trigger = await context.prisma.agentTrigger.create({
     data: {
       agentId: context.agentId,
-      config: config as Prisma.InputJsonValue,
+      config: saved as Prisma.InputJsonValue,
       enabled: true,
       name,
       nextRunAt,
@@ -352,35 +256,54 @@ export const runScheduleTaskTool = async (
       `Scheduled task ${name ? `"${name}" ` : ''}created (id ${trigger.id}). ` +
       `Runs ${parsed.describe}, reporting into ${target.label}. ` +
       `Next run: ${nextRunAt.toISOString()}.`,
-    toolName: 'schedule_task',
+    toolName: scheduledMessage ? 'schedule_message' : 'schedule_task',
   }
 }
 
 type ScheduleFilter = {
   agentId: string
+  type: { in: AgentTriggerType[] }
   AND: Prisma.AgentTriggerWhereInput[]
 }
 
+/** Where a run's tool calls look for schedules: its agent, its team, and a dashboard's own conversation. */
+type ScheduleScope = Pick<BuiltinToolRuntimeContext, 'actorContext' | 'agentId'> & {
+  channel: { id: string; organizationId: string; dashboardId?: string | null; owningTeamId?: string | null }
+}
+
 const buildOwnedScheduleWhere = (
-  context: BuiltinToolRuntimeContext,
+  context: ScheduleScope,
   userId: string | null,
 ): ScheduleFilter => ({
   agentId: context.agentId,
+  type: { in: ['scheduled', 'interval'] },
   AND: [
     { config: { path: ['createdViaTool'], equals: true } },
+    { targetChannel: {
+      organizationId: context.channel.organizationId, ...channelInTeamWhere(resolveRunTeamId(context)),
+    } },
+    ...(context.channel.dashboardId ? [{ targetChannelId: context.channel.id }] : []),
     ...(userId
       ? [{ config: { path: ['createdByUserId'], equals: userId } }]
-      : []),
+      : ['createdByUserId', 'launchOrigin', 'authorizerOrigin'].map(key => ({
+        config: { path: [key], equals: Prisma.AnyNull },
+      }))),
   ],
 })
 
-// Final ownership guard applied in JS. The DB filter narrows the user case, but
-// it can't express "createdByUserId key absent", so an autonomous (no-user) call
-// must additionally exclude schedules a named user created via this agent.
+/** The schedules a person holds with this agent that can still fire; a one-off that has run is not one. */
+export const countActiveOwnedSchedules = async (
+  prisma: Pick<PrismaClient, 'agentTrigger'>, context: ScheduleScope, userId: string | null,
+): Promise<number> => {
+  const owned = buildOwnedScheduleWhere(context, userId)
+  return prisma.agentTrigger.count({ where: { ...owned, enabled: true, AND: [...owned.AND, liveTriggerWhere] } })
+}
+
 const scheduleBelongsToCaller = (config: unknown, userId: string | null): boolean => {
-  const owner = asRecord(config)['createdByUserId']
-  const ownerId = typeof owner === 'string' && owner.trim().length > 0 ? owner.trim() : null
-  return userId ? ownerId === userId : ownerId === null
+  const record = asRecord(config)
+  if (record['createdViaTool'] !== true) return false
+  return userId ? record['createdByUserId'] === userId
+    : record['createdByUserId'] == null && record['launchOrigin'] == null && record['authorizerOrigin'] == null
 }
 
 const describeStoredSchedule = (config: unknown): string => {
@@ -401,10 +324,12 @@ const describeStoredSchedule = (config: unknown): string => {
 
 export const runListScheduledTasksTool = async (
   context: BuiltinToolRuntimeContext,
+  input: { id?: unknown } = {},
 ): Promise<ToolExecutionResult> => {
   const userId = resolveEffectiveUserId(context)
+  const id = input.id === undefined ? undefined : requireString(input.id, 'id')
   const allTriggers = await context.prisma.agentTrigger.findMany({
-    where: buildOwnedScheduleWhere(context, userId),
+    where: { ...buildOwnedScheduleWhere(context, userId), ...(id ? { id } : {}) },
     orderBy: [{ enabled: 'desc' }, { nextRunAt: 'asc' }],
     take: 50,
     select: {
@@ -413,7 +338,9 @@ export const runListScheduledTasksTool = async (
       config: true,
       enabled: true,
       status: true,
+      type: true,
       nextRunAt: true,
+      targetThreadId: true,
       targetChannel: { select: { label: true } },
     },
   })
@@ -428,15 +355,18 @@ export const runListScheduledTasksTool = async (
   }
 
   const lines = triggers.map((trigger) => {
+    admitScheduledTaskDisclosure(context.consumedSources, readScheduledTaskDisclosure(trigger.config))
     const record = asRecord(trigger.config)
     const label = trigger.name
     const prompt = typeof record['prompt'] === 'string' ? record['prompt'] : ''
     const channel = trigger.targetChannel?.label ? `#${trigger.targetChannel.label}` : 'a DM'
-    const state = trigger.enabled ? 'active' : 'cancelled'
+    // The one shared rule, so the agent says what the Schedule tab shows.
+    const state = isDoneOneOffSchedule(trigger) ? 'done' : trigger.enabled ? 'active' : 'cancelled'
     const next = trigger.nextRunAt ? trigger.nextRunAt.toISOString() : 'n/a'
     return (
-      `- [${trigger.id}] ${label ? `${label}: ` : ''}${prompt.slice(0, 80)} — ` +
-      `${describeStoredSchedule(trigger.config)} → ${channel} (${state}, next ${next})`
+      `- [${trigger.id}] ${label ? `${label}: ` : ''}${id ? prompt : prompt.slice(0, 80)} — ` +
+      `${describeStoredSchedule(trigger.config)} → ${channel} (thread ${trigger.targetThreadId ?? 'General'}; ` +
+      `${state}, next ${next})`
     )
   })
 
@@ -444,6 +374,72 @@ export const runListScheduledTasksTool = async (
     inputSummary: 'list',
     outputPreview: `Your scheduled tasks:\n${lines.join('\n')}`,
     toolName: 'list_scheduled_tasks',
+  }
+}
+
+/** Amend the durable task in place; an immediate answer never changes its next prompt. */
+const amendScheduledTask = async (
+  context: BuiltinToolRuntimeContext,
+  input: { id?: unknown; name?: unknown; schedule?: unknown; target?: unknown },
+  instructions: string,
+): Promise<ToolExecutionResult> => {
+  const id = requireString(input.id, 'id')
+  if (input.target !== undefined) throw new Error('An amendment keeps its destination; omit target.')
+  const userId = resolveEffectiveUserId(context)
+  const owned = buildOwnedScheduleWhere(context, userId)
+  const trigger = await context.prisma.agentTrigger.findFirst({
+    where: { ...owned, id, enabled: true, status: 'active' },
+  })
+  if (!trigger || !scheduleBelongsToCaller(trigger.config, userId)) {
+    throw new Error(`No active scheduled task found matching id "${id}".`)
+  }
+  // New instructions are saved with the task's original destination, so they are held to the same room rule.
+  if (!asRecord(trigger.config)['scheduledMessage']) {
+    assertPrivateScheduleStaysHome(context, trigger.targetChannelId)
+  }
+  const config = { ...asRecord(trigger.config) }
+  const timingKeys = ['mode', 'at', 'cron', 'timezone', 'interval_minutes']
+  const requested = input.schedule === undefined ? null : parseSchedule(input.schedule)
+  const parsed = requested && (trigger.type !== requested.type
+    || timingKeys.some(key => config[key] !== requested.config[key])) ? requested : null
+  if (parsed) {
+    for (const key of timingKeys) delete config[key]
+    Object.assign(config, parsed.config)
+  }
+  config['prompt'] = instructions
+  if (config['scheduledMessage']) {
+    throw new Error('A saved message cannot be amended as a task. Cancel it and use schedule_message again.')
+  }
+  config[TASK_DISCLOSURE_CONFIG_KEY] = captureScheduledTaskDisclosure(context.consumedSources,
+    readScheduledTaskDisclosure(trigger.config))
+  // Anybody else's amendment leaves the creator's approval of the old instructions, which then no longer holds.
+  const saved = approvedByLiveCreator(context, userId) ? stampCarriedAuthority(config, userId,
+    { targetChannelId: trigger.targetChannelId, targetThreadId: trigger.targetThreadId }) : config
+  const nextRunAt = parsed
+    ? computeInitialScheduleRunAt({ config, now: new Date(), type: parsed.type })
+    : trigger.nextRunAt
+  if (parsed && !nextRunAt) throw new Error('The schedule was invalid (check the cron expression or interval).')
+  if (!nextRunAt) throw new Error('This task has no next run. Supply a future schedule to run it again.')
+  const name = input.name === undefined ? trigger.name : requireString(input.name, 'name')
+  // Compare the configuration read above so a concurrent amendment cannot be
+  // overwritten. A scheduler claim also fences amendments: its finalization
+  // otherwise could overwrite the new cadence using its earlier snapshot.
+  const updated = await context.prisma.agentTrigger.updateMany({
+    where: { ...owned, id, enabled: true, status: 'active', schedulerClaimId: null,
+      updatedAt: trigger.updatedAt, AND: [...owned.AND, { config: { equals: trigger.config ?? Prisma.JsonNull } }] },
+    data: { config: saved as Prisma.InputJsonValue, ...(input.name === undefined ? {} : { name }),
+      ...(parsed ? { nextRunAt, type: parsed.type } : {}) },
+  })
+  if (updated.count !== 1) {
+    throw new Error('The scheduled task changed, was cancelled or is being dispatched. Read it again before amending it.')
+  }
+  return {
+    inputSummary: name ?? instructions.slice(0, 80),
+    outputPreview: `Updated scheduled task ${id}${name ? ` ("${name}")` : ''}. `
+      + `Saved instructions: ${instructions}\nRuns ${describeStoredSchedule(config)}. `
+      + 'Destination and authorizer unchanged. '
+      + (parsed ? `Next run: ${nextRunAt!.toISOString()}.` : 'Existing next run time preserved.'),
+    toolName: 'schedule_task',
   }
 }
 
@@ -468,7 +464,7 @@ export const runCancelScheduledTaskTool = async (
         id ? { id } : { name: { equals: name as string, mode: 'insensitive' } },
       ],
     },
-    select: { id: true, name: true, enabled: true, config: true },
+    select: { id: true, name: true, enabled: true, config: true, updatedAt: true },
   })
 
   if (!trigger || !scheduleBelongsToCaller(trigger.config, userId)) {
@@ -485,10 +481,12 @@ export const runCancelScheduledTaskTool = async (
     }
   }
 
-  await context.prisma.agentTrigger.update({
-    where: { id: trigger.id },
+  const updated = await context.prisma.agentTrigger.updateMany({
+    where: { ...base, id: trigger.id, enabled: true, updatedAt: trigger.updatedAt,
+      AND: [...base.AND, { config: { equals: trigger.config ?? Prisma.JsonNull } }] },
     data: { enabled: false, status: 'paused' },
   })
+  if (updated.count !== 1) throw new Error('The scheduled task changed. Read it again before cancelling it.')
 
   return {
     inputSummary: id ?? name ?? '',

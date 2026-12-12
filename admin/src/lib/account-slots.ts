@@ -53,3 +53,10 @@ export const forgetEndedSignedOutSlots = (listed: ReadonlyArray<string | null>):
   const remaining = slots.filter((slot) => listed.includes(slot))
   if (remaining.length !== slots.length) setStoredJson(SIGNED_OUT_SLOTS_KEY, remaining)
 }
+
+/**
+ * Whether this device still remembers a sign-out. Every such marker is a
+ * refresh family that may be alive on the server against the person's intent,
+ * so a list built from the server's cookies alone must not be offered.
+ */
+export const hasSignedOutSlots = (): boolean => readSignedOutSlots().length > 0

@@ -130,14 +130,14 @@ const machines: StandingPolicyMachineOption[] = [
     executorId: MINIS, label: 'Minis', refusal: null,
     facts: {
       maxLiveSessionsPerOwner: 3, mergeCommands: ['git push', 'gh pr create', 'gh pr checks', 'gh pr merge'],
-      permissionMode: 'acceptEdits', rootNames: ['nessie', 'site'], turnBudgetUsd: 5, unaskedCommands: 'listed',
+      permissionMode: 'acceptEdits', rootNames: ['nessie', 'site'], unaskedCommands: 'listed',
     },
   },
   {
     executorId: STUDIO, label: 'Studio', refusal: null,
     facts: {
       maxLiveSessionsPerOwner: 3, mergeCommands: [], permissionMode: 'bypassPermissions', rootNames: ['nessie'],
-      turnBudgetUsd: 8, unaskedCommands: 'any',
+      unaskedCommands: 'any',
     },
   },
 ]
@@ -187,7 +187,7 @@ const card: PreparedStandingPolicyResponse['card'] = {
 export const machineAccessGet = (url: URL): unknown => {
   if (url.pathname === `/api/v1/workflows/triggers/${TRIGGER}/machine-access`) return (VIEWS[current] ?? VIEWS.live!)()
   if (url.pathname === `/api/v1/workflows/triggers/${TRIGGER}/machine-access/machines`) return { machines }
-  if (url.pathname === `/api/v1/executors/access-changes/${ACCESS_CHANGE}`) {
+  if (url.pathname === `/api/v1/executors/executor-access-changes/${ACCESS_CHANGE}`) {
     return {
       accessChangeId: ACCESS_CHANGE,
       change: {

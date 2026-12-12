@@ -1,0 +1,177 @@
+{
+  "sourceRevision": "faba074da429da26171012f5d5ef56e22bbfb9f5",
+  "label": "after",
+  "baseRevision": "483a1cd044577d389ae346e5b4d22aa60f5e7cab",
+  "captures": [
+    {
+      "width": 1280,
+      "state": "loading",
+      "file": "after-1280-loading.png"
+    },
+    {
+      "width": 1280,
+      "state": "required-file",
+      "file": "after-1280-required-file.png"
+    },
+    {
+      "width": 1280,
+      "state": "about",
+      "file": "after-1280-about.png"
+    },
+    {
+      "width": 1280,
+      "state": "memories",
+      "file": "after-1280-memories.png"
+    },
+    {
+      "width": 1280,
+      "state": "skills",
+      "file": "after-1280-skills.png"
+    },
+    {
+      "width": 1280,
+      "state": "access",
+      "file": "after-1280-access.png"
+    },
+    {
+      "width": 1280,
+      "state": "todos",
+      "file": "after-1280-todos.png"
+    },
+    {
+      "width": 1280,
+      "state": "sub-agents",
+      "file": "after-1280-sub-agents.png"
+    },
+    {
+      "width": 1280,
+      "state": "schedule",
+      "file": "after-1280-schedule.png"
+    },
+    {
+      "width": 1280,
+      "state": "settings",
+      "file": "after-1280-settings.png"
+    },
+    {
+      "width": 1280,
+      "state": "activity",
+      "file": "after-1280-activity.png"
+    },
+    {
+      "width": 1280,
+      "state": "reader",
+      "file": "after-1280-reader.png"
+    },
+    {
+      "width": 1280,
+      "state": "read-error",
+      "file": "after-1280-read-error.png"
+    },
+    {
+      "width": 1280,
+      "state": "restore-error",
+      "file": "after-1280-restore-error.png"
+    },
+    {
+      "width": 1280,
+      "state": "restoring",
+      "file": "after-1280-restoring.png"
+    },
+    {
+      "width": 1280,
+      "state": "restored",
+      "file": "after-1280-restored.png"
+    },
+    {
+      "width": 1280,
+      "state": "published",
+      "file": "after-1280-published.png"
+    },
+    {
+      "width": 390,
+      "state": "loading",
+      "file": "after-390-loading.png"
+    },
+    {
+      "width": 390,
+      "state": "required-file",
+      "file": "after-390-required-file.png"
+    },
+    {
+      "width": 390,
+      "state": "about",
+      "file": "after-390-about.png"
+    },
+    {
+      "width": 390,
+      "state": "memories",
+      "file": "after-390-memories.png"
+    },
+    {
+      "width": 390,
+      "state": "skills",
+      "file": "after-390-skills.png"
+    },
+    {
+      "width": 390,
+      "state": "access",
+      "file": "after-390-access.png"
+    },
+    {
+      "width": 390,
+      "state": "todos",
+      "file": "after-390-todos.png"
+    },
+    {
+      "width": 390,
+      "state": "sub-agents",
+      "file": "after-390-sub-agents.png"
+    },
+    {
+      "width": 390,
+      "state": "schedule",
+      "file": "after-390-schedule.png"
+    },
+    {
+      "width": 390,
+      "state": "settings",
+      "file": "after-390-settings.png"
+    },
+    {
+      "width": 390,
+      "state": "activity",
+      "file": "after-390-activity.png"
+    },
+    {
+      "width": 390,
+      "state": "reader",
+      "file": "after-390-reader.png"
+    },
+    {
+      "width": 390,
+      "state": "read-error",
+      "file": "after-390-read-error.png"
+    },
+    {
+      "width": 390,
+      "state": "restore-error",
+      "file": "after-390-restore-error.png"
+    },
+    {
+      "width": 390,
+      "state": "restoring",
+      "file": "after-390-restoring.png"
+    },
+    {
+      "width": 390,
+      "state": "restored",
+      "file": "after-390-restored.png"
+    },
+    {
+      "width": 390,
+      "state": "published",
+      "file": "after-390-published.png"
+    }
+  ]
+}

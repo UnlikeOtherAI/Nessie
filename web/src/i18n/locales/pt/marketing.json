@@ -1,0 +1,73 @@
+{
+  "intro": "Numa empresa pequena, o marketing é uma pessoa e uma lista que nunca encurta: as publicações desta semana, a newsletter, os comentários sem resposta, os preços novos da concorrência. Quase tudo isto acontece em sites a que nenhuma ferramenta se liga. Os agentes do Nessie têm navegador, por isso trabalham onde as coisas acontecem, com sessão iniciada nas suas contas, e é você quem aprova o que sai.",
+  "socialDemo": {
+    "network": "O seu Instagram · conta comercial",
+    "post": "Novidade na torneira esta semana: a porter de outono.",
+    "person": "Luca Bianchi",
+    "comment": "Enviam para Milão?",
+    "reply": "Enviamos. As encomendas feitas até quinta-feira chegam no fim de semana.",
+    "chip": "Publicado e respondido · aprovou a publicação"
+  },
+  "browsers": {
+    "title": "Os agentes trabalham nas suas contas, através de um navegador",
+    "text": "O Facebook, o Instagram e o TikTok não oferecem a uma pequena empresa nenhuma ligação que um agente possa usar. Um navegador dispensa-a. Uma pessoa inicia uma vez a sessão da conta da empresa no navegador da equipa, e um agente com acesso ao navegador trabalha lá como você trabalharia: publica o que aprovou, responde aos comentários no seu tom e conta o que aconteceu. A palavra-passe vai diretamente para a página; o agente nunca a vê. Pode ver o navegador enquanto o agente trabalha e assumir o controlo a qualquer momento.",
+    "link": "Como funciona e o que mais alcança: <browsers>agentes com navegadores</browsers>."
+  },
+  "jobs": {
+    "title": "O que um agente de marketing faz numa semana",
+    "items": [
+      "<strong>Publicações.</strong> Redige as publicações da semana a partir do que lançou, mostra-lhas no canal e publica as que aprovar.",
+      "<strong>Comentários.</strong> Lê os comentários nas suas páginas e responde aos que consegue; os restantes traz-lhos a si.",
+      "<strong>Pesquisa.</strong> Pesquisa na web, lê no navegador os sites e as listas de preços da concorrência e escreve num documento o que mudou.",
+      "<strong>O relatório de segunda-feira.</strong> No horário que definir, lê a sua conta ligada do Google Analytics e diz ao canal que números mudaram."
+    ],
+    "after": "O Nessie não gera imagens para as publicações. O agente usa as fotografias e as ilustrações que guarda em Documentos."
+  },
+  "newsletters": {
+    "title": "Newsletters a partir da sua própria caixa de correio",
+    "text": "Monte uma newsletter com blocos: um título, texto, uma imagem, um botão. Envie um teste para a sua caixa de entrada e depois envie-a ou agende-a para uma lista de contactos, a partir do endereço da sua equipa. O relatório mostra quem abriu, clicou, cancelou a subscrição ou devolveu a mensagem, face à sua média. Um agente pode voltar a contactar quem clicou, e uma pessoa aprova o que ele envia. Os novos subscritores entram através de um formulário de inscrição que confirmam por email.",
+    "guide": "Todos os passos: <guide>Newsletters e formulários</guide>."
+  },
+  "outreach": {
+    "title": "Uma mensagem curta para muitas pessoas",
+    "text": "Um lote de prospeção envia uma mensagem curta por SMS ou email a uma lista, traduzida para cada pessoa na língua da sua ficha de contacto, e você lê uma amostra em cada língua antes de sair. Dois exemplos: «A loja fecha à segunda-feira.» ou «A nova ementa começa na sexta.» Só recebem mensagem as pessoas que aceitaram mensagens de marketing. Quando um agente escreve a cada pessoa em separado, cada mensagem fica na Caixa de saída com as razões do agente até uma pessoa a enviar.",
+    "guide": "Todos os passos: <guide>Contacto e caixa de saída</guide>."
+  },
+  "lists": {
+    "title": "Uma só lista de contactos",
+    "text": "Traga os seus contactos de um spreadsheet, de texto colado, de uma audiência do Mailchimp ou das suas ligações do LinkedIn. Quem lhe escreve também é adicionado. As listas, o consentimento e todas as conversas ficam numa só ficha no <crm>CRM</crm>, partilhada com as vendas e o apoio."
+  },
+  "control": {
+    "title": "Nada sai sem ser lido",
+    "items": [
+      "Uma pessoa aprova cada publicação, newsletter e lote de prospeção antes de sair.",
+      "Antes de o navegador de um agente passar para um site que ninguém lhe pediu para visitar, o agente pergunta.",
+      "Cada publicação e mensagem fica no canal ou na ficha do contacto, para qualquer pessoa da equipa ler."
+    ]
+  },
+  "start": {
+    "title": "Comece com uma conta",
+    "text": "Inicie a sessão de uma conta de rede social no navegador da equipa, dê a um agente acesso ao navegador e peça-lhe as publicações da próxima semana. Veja como o usam uma <brewery>cervejaria</brewery>, um <restaurant>restaurante</restaurant> ou uma <shop>loja</shop>, ou como as <sales>vendas</sales> funcionam sobre os mesmos contactos.",
+    "cta": "Pedir um convite"
+  },
+  "week": {
+    "title": "Um agente de marketing, uma semana de exemplo",
+    "posts": "Publicações",
+    "drafted": "Redigidas pelo agente",
+    "approved": "Aprovadas por si",
+    "published": "Publicadas",
+    "comments": "Comentários, dia a dia",
+    "answered": "Respondidos pelo agente",
+    "brought": "Passados a si",
+    "days": [
+      "Seg",
+      "Ter",
+      "Qua",
+      "Qui",
+      "Sex",
+      "Sáb",
+      "Dom"
+    ],
+    "note": "Um exemplo, não uma medição."
+  }
+}

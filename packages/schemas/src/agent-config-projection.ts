@@ -1,6 +1,10 @@
 import { z } from 'zod'
+import { AgentContextStrategySchema } from './agent-context.js'
 
-import { AgentEffortSchema, AgentRunLimitsSchema } from './lifecycle.js'
+import { AgentEffortSchema } from './lifecycle.js'
+import { AgentModelTierSchema } from './model-tier-plan.js'
+import { StoredAgentThinkingSchema } from './agent-thinking.js'
+import { RunCreditLimitSchema } from './jobs.js'
 import { AgentOwnerSchema, AgentVisibilitySchema } from './team-records.js'
 import { VoiceNameSchema } from './voice.js'
 
@@ -24,7 +28,12 @@ import { VoiceNameSchema } from './voice.js'
 export const AgentConfigProjectionSchema = z.object({
   agentKind: z.enum(['shared', 'personal_assistant']).optional(),
   effort: AgentEffortSchema.optional(),
+  contextStrategy: AgentContextStrategySchema.optional(),
   id: z.string().uuid(),
+  /** The level of the organisation's models; unused while the agent is on a person's own model. */
+  modelTier: AgentModelTierSchema.optional(),
+  /** Thinking on the level (`quick`, `deep`, null for Standard); unused on a person's own model. */
+  thinking: StoredAgentThinkingSchema.optional(),
   model: z.string().optional(),
   modelSubscriptionId: z.string().uuid().optional(),
   localInferenceBindingId: z.string().uuid().optional(),
@@ -32,7 +41,7 @@ export const AgentConfigProjectionSchema = z.object({
   owner: AgentOwnerSchema.nullable(),
   provider: z.string().optional(),
   role: z.string(),
-  runLimits: AgentRunLimitsSchema.optional(),
+  defaultRunCreditCap: RunCreditLimitSchema.nullish(),
   systemManaged: z.boolean(),
   systemPrompt: z.string().optional(),
   todosEnabled: z.boolean(),

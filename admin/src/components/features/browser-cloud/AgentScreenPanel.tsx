@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 
-import type { AgentRecord } from '../../../lib/api-client'
+import type { AgentRecord, DirectBrowserSession } from '../../../lib/api-client'
 import { useSidePanelGeometry } from '../../../hooks/useSidePanelGeometry'
 import { browserCloudKeys } from '../../../facades/browser-cloud/keys'
 import { useBrowserControl } from '../../../facades/browser-cloud/hooks'
@@ -11,23 +12,39 @@ import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { OverlayPortal } from '../../overlays/OverlayPortal'
 import { useOverlay } from '../../overlays/useOverlay'
-import { SidePanelShell } from '../channels/side-panel/SidePanelShell'
+import { SidePanelShell } from '../../shared/SidePanelShell'
 import { THREAD_PANEL_WIDTH_STORAGE_KEY } from '../channels/thread-panel/thread-panel-layout'
+import { useRefreshAgentCard } from '../../../facades/agent-cards/hooks'
 import { AgentScreenViewer } from './AgentScreenViewer'
+import { SCREEN_PANEL_WIDTH_STORAGE_KEY } from './agent-screen-panel-layout'
+import { BrowserHandoffBar, useBrowserHandoff } from './BrowserHandoffBar'
 import { BrowserLastState } from './BrowserLastState'
 
-/**
- * One width whichever face the column is wearing — the live viewer or the
- * idle card — so a browser starting up never moves a column the reader had
- * already sized.
- */
-const SCREEN_PANEL_WIDTH_STORAGE_KEY = 'nessie.agentScreenPanelWidth'
+const directSessionOf = (value: string | null): DirectBrowserSession | null =>
+  value === 'personal' || value === 'team' || value === 'private' ? value : null
 
-type AgentScreenPanelProps = {
+export type AgentScreenPanelProps = {
+  allowCookieImport?: boolean
+  embedded?: boolean
+  /**
+   * The conversation's miniature asked for this browser in full screen —
+   * opening it while the column is crowded out, or Take control, which also
+   * claims the controls once it is there.
+   */
+  fullscreenRequest?: { claim: boolean; sessionId: string } | null
+  /** The requested browser closed before it could be shown. */
+  onFullscreenRequestHandled?: () => void
+  /** Full screen covers the page, so the owner can hold the panel up for it. */
+  onFullscreenChange?: (fullscreen: boolean) => void
   /** The live session to watch. `null` is the honest, common case: idle. */
   sessionId: string | null
   onClose: () => void
-  agent: AgentRecord
+  /**
+   * The agent whose browser this is; null for the person's own browser in
+   * their conversation with themselves, which they open on a session they
+   * pick and drive themselves.
+   */
+  agent: AgentRecord | null
   /** The conversation the column stands beside; the idle face reads through it. */
   threadId: string | null
 }
@@ -49,7 +66,10 @@ type AgentScreenPanelProps = {
  * agent's, or a person's — turns that into the live view with no further
  * thought from the caller.
  */
-export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentScreenPanelProps) => {
+export const AgentScreenPanel = ({
+  agent, sessionId, onClose, threadId, embedded = false, allowCookieImport = true,
+  fullscreenRequest = null, onFullscreenChange, onFullscreenRequestHandled,
+}: AgentScreenPanelProps) => {
   const { t } = useTranslation('browserCloud')
   // The reply thread stands immediately to this panel's left, and the handle
   // between them belongs to this panel. The hook links the two only while
@@ -61,6 +81,16 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
   const phoneLayout = useNavigationLayout() === 'single'
   const queryClient = useQueryClient()
   const [fullscreen, setFullscreen] = useState(false)
+  // The person's own browser opens on the session they pick; their personal
+  // one first, because that is where their own agents find what they sign in.
+  // An agent's sign-in card links here naming the session it needs
+  // (`?session=`), and that choice is applied whenever the link is followed.
+  const [searchParams] = useSearchParams()
+  const linkedSession = directSessionOf(searchParams.get('session'))
+  const [directSession, setDirectSession] = useState<DirectBrowserSession>(linkedSession ?? 'personal')
+  useEffect(() => {
+    if (linkedSession) setDirectSession(linkedSession)
+  }, [linkedSession])
   // Held here rather than in the viewer, which is remounted by every trip in
   // and out of full screen. The claim used to unmount with it and hand the
   // keyboard straight back to the agent, so leaving full screen mid-sign-in
@@ -74,6 +104,10 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
   // set directly, because full screen with no session yet is an empty layer.
   const [awaitingSessionId, setAwaitingSessionId] = useState<string | null>(null)
   const [claimForPerson, setClaimForPerson] = useState(false)
+  // Take control pressed on the conversation's miniature: one claim, made
+  // once full screen is up, whoever's run the browser is in.
+  const [takeRequested, setTakeRequested] = useState(false)
+  const takeRequestHandled = useCallback(() => setTakeRequested(false), [])
   useEffect(() => {
     if (awaitingSessionId !== null && sessionId === awaitingSessionId) {
       setFullscreen(true)
@@ -81,6 +115,33 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
       setAwaitingSessionId(null)
     }
   }, [awaitingSessionId, sessionId])
+  // The miniature's request is applied once its session is the one on screen,
+  // as a resume is; a request for a browser that has since closed is dropped.
+  // The owner retires the request once full screen is up (`onFullscreenChange`).
+  useEffect(() => {
+    if (!fullscreenRequest) return
+    if (fullscreenRequest.sessionId === sessionId) {
+      setFullscreen(true)
+      if (fullscreenRequest.claim) setTakeRequested(true)
+    } else if (sessionId === null) onFullscreenRequestHandled?.()
+  }, [fullscreenRequest, onFullscreenRequestHandled, sessionId])
+  // A sign-in card's "Open computer" lands here: the agent's browser comes
+  // back without a second press, and the same intent opens and claims it.
+  const handoff = useBrowserHandoff({
+    agentId: agent?.id ?? null, onResumed: setAwaitingSessionId, sessionId, threadId,
+  })
+  const refreshCard = useRefreshAgentCard()
+  const handoffCardId = handoff?.cardId ?? null
+  const handBackLabel = handoff
+    ? t('handoff.handBackTo', { agent: handoff.agentName ?? t('common.agent') })
+    : undefined
+  // Ending the browser is the hand-back: the server presses the card, and the
+  // reader goes back to the conversation, where the card now says so.
+  const handedBack = useCallback(() => {
+    if (handoffCardId === null) return
+    refreshCard(handoffCardId)
+    onClose()
+  }, [handoffCardId, onClose, refreshCard])
   // The intent is retired when the *session* goes, not when full screen does:
   // a resumed browser is still the reader's to drive once it is a column
   // again, and dropping the intent on the way out was half of why shrinking
@@ -91,14 +152,17 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
   // The rows behind the idle face change exactly when a session ends, and
   // the face would otherwise be served last time's tabs from the cache.
   const previousSessionId = useRef(sessionId)
+  const agentId = agent?.id ?? null
   useEffect(() => {
     if (previousSessionId.current !== null && sessionId === null) {
       void queryClient.invalidateQueries({
-        queryKey: browserCloudKeys.agentBrowserTabs(threadId ?? undefined, agent.id),
+        queryKey: agentId === null
+          ? browserCloudKeys.directBrowserRoot(threadId ?? undefined)
+          : browserCloudKeys.agentBrowserTabs(threadId ?? undefined, agentId),
       })
     }
     previousSessionId.current = sessionId
-  }, [agent.id, queryClient, sessionId, threadId])
+  }, [agentId, queryClient, sessionId, threadId])
 
   // The takeover is full-bleed rather than a centred card, so it is not the
   // shared `Dialog` — but it owes the same shared work every overlay does
@@ -120,9 +184,14 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
     onClose: exitFullscreen,
     open: fullscreen,
   })
+  useEffect(() => {
+    onFullscreenChange?.(overlay.mounted)
+  }, [onFullscreenChange, overlay.mounted])
+  useEffect(() => () => onFullscreenChange?.(false), [onFullscreenChange])
   const finishHandover = () => {
     setClaimForPerson(false)
     overlay.requestClose()
+    handedBack()
   }
 
   // One instance, two shapes: the modal full-screen layer and the side panel.
@@ -169,11 +238,15 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
           tabIndex={-1}
         >
           {header}
+          {handoff ? <BrowserHandoffBar handoff={handoff} /> : null}
           {sessionId === null ? null : (
             <AgentScreenViewer
               agent={agent}
               claimOnLive={claimForPerson}
+              onTakeRequestHandled={takeRequestHandled}
+              takeRequested={takeRequested}
               control={control}
+              doneLabel={handBackLabel}
               onDone={finishHandover}
               sessionId={sessionId}
               threadId={threadId}
@@ -187,6 +260,7 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
 
   return (
     <SidePanelShell
+      fill={embedded}
       ariaLabel={t('common.browser')}
       isClosing={false}
       onClose={onClose}
@@ -197,9 +271,12 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
       viewportWidth={geometry.viewportWidth}
     >
       {header}
+      {handoff ? <BrowserHandoffBar handoff={handoff} /> : null}
       {sessionId === null ? (
         <BrowserLastState
+          allowCookieImport={allowCookieImport}
           agent={agent}
+          direct={agent === null ? { onChange: setDirectSession, session: directSession } : undefined}
           onResumed={setAwaitingSessionId}
           opening={awaitingSessionId !== null}
           threadId={threadId}
@@ -211,7 +288,11 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
           sessionId={sessionId}
           threadId={threadId}
           variant="panel"
-          onDone={() => setClaimForPerson(false)}
+          doneLabel={handBackLabel}
+          onDone={() => {
+            setClaimForPerson(false)
+            handedBack()
+          }}
         />
       )}
     </SidePanelShell>

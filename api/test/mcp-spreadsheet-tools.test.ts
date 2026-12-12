@@ -12,6 +12,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 
 import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
+import { memoryFileService } from './support/memory-file-service.js'
 
 // The MCP mirror, against a real database and a real IronCalc model.
 //
@@ -39,6 +40,7 @@ type Seed = {
   organizationId: string
   projectId: string
   spaceId: string
+  teamId: string
   userId: string
   credentialId: string
   service: SpreadsheetServiceDeps
@@ -48,6 +50,7 @@ type Seed = {
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const org = await prisma.organization.create({ data: { name: `mcp-sheet ${randomUUID()}` } })
   const project = await prisma.project.create({ data: { name: 'p', organizationId: org.id } })
+  const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
   const user = await prisma.user.create({
     data: { displayName: 'Mira', email: `mcp-sheet-${randomUUID()}@example.test` },
   })
@@ -69,7 +72,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   // is about.
   const service = createSpreadsheetService({
     prisma,
-    fileService: {} as never,
+    fileService: memoryFileService(prisma),
     createPage: (input) => provider.createPage(input),
     addFileVersion: (input) => provider.addFileVersion(input),
   })
@@ -77,6 +80,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     organizationId: org.id,
     projectId: project.id,
     spaceId: space.id,
+    teamId: team.id,
     userId: user.id,
     credentialId: randomUUID(),
     service,
@@ -88,7 +92,7 @@ const contextFor = (s: Seed, overrides: Partial<McpToolContext> = {}): McpToolCo
   actorContext: AuthorizedActionContextSchema.parse({
     actionContext: { requestId: randomUUID(), agentCredentialId: s.credentialId },
     actor: { actorId: s.userId, actorType: 'user', roles: ['owner'] },
-    tenant: { organizationId: s.organizationId, projectId: s.projectId },
+    tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
   }),
   encryptionKeyRing: { activeVersion: 'test', keys: { test: 'mcp-spreadsheet-root' } },
   checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
@@ -127,6 +131,7 @@ runDatabaseTest('every builtin sheet tool has a mirror, and only sheet mirrors e
     'nessie_sheet_filter',
     'nessie_sheet_find',
     'nessie_sheet_format_range',
+    'nessie_sheet_import',
     'nessie_sheet_read_range',
     'nessie_sheet_replace',
     'nessie_sheet_structure',
@@ -142,7 +147,7 @@ runDatabaseTest('the server registers the mirror and hands it the shared service
   try {
     // Building the server is what proves the spread in `nessieMcpTools` reaches
     // the SDK: a tool defined but never registered answers nothing.
-    const server = buildNessieMcpServer(contextFor(s))
+    const server = buildNessieMcpServer({ contextIn: async () => ({ context: contextFor(s) }), teams: [] })
     assert.ok(server)
   } finally {
     await cleanup(s)
@@ -412,11 +417,13 @@ runDatabaseTest('a credential reaches a shared spreadsheet exactly as far as the
       actorContext: AuthorizedActionContextSchema.parse({
         actionContext: { requestId: randomUUID(), agentCredentialId: s.credentialId },
         actor: { actorId: grantee.id, actorType: 'user', roles: ['member'] },
-        tenant: { organizationId: s.organizationId, projectId: s.projectId },
+        tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
       }),
       knowledge: {
         buildDisclosureViewer: () => null,
         buildViewer: async () => ({
+          // The grantee stands in the team the shared page is in.
+          team: { teamId: s.teamId, projectIds: new Set([s.projectId]), agentIds: new Set<string>() },
           baseEntitled: true,
           bypass: false,
           organizationRole: 'member',
@@ -508,6 +515,41 @@ runDatabaseTest('a credential reaches a shared spreadsheet exactly as far as the
   } finally {
     await cleanup(s)
     await prisma.user.delete({ where: { id: grantee.id } }).catch(() => undefined)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('paired spreadsheet import validates uploads and queues the native workbook', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  try {
+    const context = contextFor(s)
+    const importer = tool('nessie_sheet_import')
+    const result = await importer.run(context, {
+      spaceId: s.spaceId,
+      filename: 'legacy.xls',
+      contentBase64: Buffer.concat([
+        Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), Buffer.alloc(2_048),
+      ]).toString('base64'),
+    }) as { error: string }
+    assert.match(String(result.error), /older \.xls/u)
+    assert.equal(await prisma.knowledgePage.count({ where: { spaceId: s.spaceId } }), 0)
+
+    const accepted = await importer.run(context, {
+      spaceId: s.spaceId,
+      filename: 'regions.csv',
+      contentBase64: Buffer.from('Region,Count\nNorth,2\n').toString('base64'),
+    }) as { pageId: string; status: string }
+    assert.equal(accepted.status, 'importing')
+    const page = await prisma.knowledgePage.findUniqueOrThrow({ where: { id: accepted.pageId } })
+    assert.equal(page.kind, 'spreadsheet')
+    const job = await prisma.queueJob.findFirstOrThrow({
+      where: { topic: 'spreadsheet.import', idempotencyKey: { startsWith: `sheet-import:${page.id}:` } },
+    })
+    assert.equal((job.payload as { pageId: string }).pageId, page.id)
+    await prisma.queueJob.delete({ where: { id: job.id } })
+  } finally {
+    await cleanup(s)
     await prisma.$disconnect()
   }
 })

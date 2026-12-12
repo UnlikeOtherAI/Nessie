@@ -6,7 +6,7 @@ import { AuthorizedActionContextSchema, TASK_SET_DELIVERY_PURPOSE } from '@nessi
 import { resolveReplyRootMessageId } from '../../src/run/execute/reply-placement.js'
 import { claimThreadRunOrPend, drainPendingThreadMessages } from '../../src/run/thread-serialization.js'
 import { finalizeTaskSet } from '../../src/task-sets/finalize.js'
-import { taskSetFinalizationFixture } from '../../src/task-sets/finalization-fixture.js'
+import { seedCompletedTaskSetStart, taskSetFinalizationFixture } from '../../src/task-sets/finalization-fixture.js'
 import { dispatchSeededMail } from './mailbox-serialization-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
@@ -73,6 +73,8 @@ runDatabaseTest('a busy receiver runs two task-set deliveries and a message betw
     items: { create: { sequence: 1, clientKey: '1', prompt: '', input: { id: 1 }, disclosure,
       resultDisclosure: disclosure, result: 'Carol result', status: 'completed' } },
   } })
+  await seedCompletedTaskSetStart(prisma, f.set, f.origin.tenant.teamId)
+  await seedCompletedTaskSetStart(prisma, carolSet, f.origin.tenant.teamId)
 
   // The receiver is mid-run, so everything below pends.
   const busy = await prisma.run.create({ data: { agentId: f.receiver.id, threadId: f.thread.id, status: 'running' } })
@@ -84,7 +86,8 @@ runDatabaseTest('a busy receiver runs two task-set deliveries and a message betw
     const mail = await prisma.agentMailboxMessage.findFirstOrThrow({ where: { taskSetId: setId } })
     await prisma.agentMailboxMessage.update({ where: { id: mail.id }, data: { visibleAt: new Date(0) } })
     await dispatchSeededMail(prisma, mail)
-    return lastPending()
+    assert.ok(mail.taskSetControllerDeliveryId)
+    return { ...await lastPending(), receiptId: mail.taskSetControllerDeliveryId }
   }
 
   const alicePending = await deliver(f.set.id)
@@ -97,6 +100,13 @@ runDatabaseTest('a busy receiver runs two task-set deliveries and a message betw
     tenant: f.origin.tenant,
     actionContext: { requestId: randomUUID() },
   })
+  await prisma.queueJob.create({ data: {
+    topic: 'orchestrate.decide', status: 'done', idempotencyKey: `orchestrate:${bobMessage.id}`,
+    payload: {
+      actorContext: bobContext, messageId: bobMessage.id, threadId: f.thread.id,
+      channelId: f.channel.id, channelAgents: [{ id: f.receiver.id }],
+    },
+  } })
   assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
     agentId: f.receiver.id, threadId: f.thread.id,
     pending: { actorContext: bobContext, channelId: f.channel.id, interactive: true, messageId: bobMessage.id },
@@ -107,6 +117,10 @@ runDatabaseTest('a busy receiver runs two task-set deliveries and a message betw
   // `messages.created_at` is `timestamp(3)`; state the arrival order rather
   // than race the clock for it.
   const arrival = [alicePending.messageId, bobMessage.id, carolPending.messageId]
+  const controllerReceipts = new Map([
+    [alicePending.messageId, alicePending.receiptId],
+    [carolPending.messageId, carolPending.receiptId],
+  ])
   const base = Date.now()
   for (const [index, id] of arrival.entries()) {
     await prisma.message.update({ where: { id }, data: { createdAt: new Date(base + index * 1_000) } })
@@ -130,10 +144,11 @@ runDatabaseTest('a busy receiver runs two task-set deliveries and a message betw
     assert.ok(runId, 'each terminal drain starts exactly one follow-up')
 
     const run = await prisma.run.findUniqueOrThrow({ where: { id: runId }, select: {
-      principalUserId: true, replyPlacement: true, triggerMessageId: true,
+      principalUserId: true, replyPlacement: true, triggerMessageId: true, taskSetControllerDeliveryId: true,
     } })
     assert.equal(run.triggerMessageId, turn.messageId)
     assert.equal(run.principalUserId, null)
+    assert.equal(run.taskSetControllerDeliveryId, controllerReceipts.get(turn.messageId) ?? null)
     const trigger = await prisma.message.findUniqueOrThrow({ where: { id: turn.messageId }, select: {
       content: true, id: true, rootMessageId: true,
     } })

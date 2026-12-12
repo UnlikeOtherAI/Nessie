@@ -1,0 +1,14 @@
+{
+  "label": "Hírlevél-feliratkozás",
+  "title": "Kapj híreket a Nessie-ről",
+  "description": "Termékhírek és frissítések a Nessie-től.",
+  "requiredNote": "kötelező mezőt jelöl",
+  "emailLabel": "E-mail-cím",
+  "submit": "Feliratkozás a hírlevélre",
+  "success": "Mindjárt kész. Küldtünk neked egy e-mailt – kérjük, erősítsd meg a címedet a benne található hivatkozásra kattintva.",
+  "errors": {
+    "email": "Kérjük, adj meg érvényes e-mail-címet.",
+    "failed": "Hiba történt. Kérjük, próbáld újra.",
+    "required": "Ez a mező kötelező."
+  }
+}

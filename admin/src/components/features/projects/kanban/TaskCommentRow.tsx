@@ -12,9 +12,12 @@ import { useActorNames } from '../../../shared/ActorName'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { MessageAttachments } from '../../../shared/MessageAttachments'
+import { DelegatedTicketIdentity } from '../../../shared/DelegatedTicketIdentity'
 import { UserAvatar } from '../../../shared/UserAvatar'
-import { MarkdownEditor } from '../../../shared/markdown-editor/MarkdownEditor'
-import { MessageMarkdown } from '../../channels/MessageMarkdown'
+import { TaskCommentInput } from './TaskCommentInput'
+import { draftKey, useDraft } from '../../../../hooks/useDraft'
+import { detectSecrets } from '@nessie/schemas'
+import { MessageMarkdown } from '../../../shared/MessageMarkdown'
 import { PROVIDER_LABEL, type BoardSourceProvider } from '../../../../facades/board-sources/hooks'
 import { useDeleteTaskComment, useUpdateTaskComment } from '../../../../facades/task-comments/hooks'
 import type { AttachmentRecord } from '../../../../lib/uploads'
@@ -63,7 +66,9 @@ export const ProviderTile = ({ provider, size = 28 }: { provider: BoardSourcePro
  * A ticket file as the chat renderer's record, so a comment's files reuse the
  * chat's previews and download chips instead of a second renderer.
  */
-export const asAttachmentRecord = (attachment: TaskAttachmentRecord): AttachmentRecord => ({
+export const asAttachmentRecord = (
+  attachment: TaskAttachmentRecord, organizationId: AttachmentRecord['organizationId'],
+): AttachmentRecord => ({
   createdAt: attachment.createdAt,
   filename: attachment.filename,
   hasThumbnail: attachment.hasThumbnail,
@@ -71,7 +76,7 @@ export const asAttachmentRecord = (attachment: TaskAttachmentRecord): Attachment
   id: attachment.id,
   kind: attachment.kind,
   mime: attachment.mime,
-  organizationId: '',
+  organizationId,
   sizeBytes: attachment.sizeBytes,
   uploaderId: attachment.uploaderUserId ?? undefined,
   width: attachment.width ?? undefined,
@@ -96,14 +101,19 @@ const iconButtonClass = [
  */
 export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: TaskCommentRowProps) => {
   const { t, i18n } = useTranslation('projects')
-  const { token } = useAuthSession()
+  const { me, token } = useAuthSession()
   const resolveActor = useActorNames()
   const menu = useContextMenu()
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const updateComment = useUpdateTaskComment(taskId)
   const deleteComment = useDeleteTaskComment(taskId)
   const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState(comment.body)
+  const commentDraft = useDraft<string>(draftKey('task-comment-edit', comment.id), {
+    initial: comment.body,
+    isEmpty: (text) => text === comment.body || detectSecrets(text).length > 0,
+  })
+  const draft = commentDraft.draft
+  const setDraft = commentDraft.setDraft
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -122,18 +132,21 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
       { body, commentId: comment.id },
       {
         onError: (cause) => setError(formErrorMessage(cause, t('comments.saveError'))),
-        onSuccess: () => setEditing(false),
+        onSuccess: (saved) => {
+          commentDraft.clear(saved.body)
+          setEditing(false)
+        },
       },
     )
   }
 
-  const files = comment.attachments.filter((attachment) => !attachment.inline).map(asAttachmentRecord)
+  const files = me ? comment.attachments.filter((attachment) => !attachment.inline)
+    .map((attachment) => asAttachmentRecord(attachment, me.context.organizationId)) : []
   const menuItems = [
     ...(comment.viewerCanEdit
       ? [{
           icon: faPen, id: 'edit', kind: 'item' as const, label: t('comments.edit'),
           onSelect: () => {
-            setDraft(comment.body)
             setEditing(true)
           },
         }]
@@ -153,9 +166,12 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
           <UserAvatar displayName={actor?.name ?? t('comments.person')} size={28} token={token} userId={author.userId} />
         ) : author.kind === 'agent' ? (
           <AgentAvatar agentId={author.agentId} size={28} token={token} />
-        ) : (
+        ) : author.kind === 'delegated' ? (
+          <UserAvatar displayName={author.owner.name ?? t('comments.person')} size={28} token={token}
+            userId={author.owner.userId} />
+        ) : author.kind === 'external' ? (
           <ProviderTile provider={author.provider} />
-        )}
+        ) : null}
       </div>
       <div className="grid min-w-0 flex-1 gap-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[color:var(--tx3)]">
@@ -163,12 +179,14 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
             {actor ? (
               // The avatar already says person or agent; the audit-log suffix is noise here.
               <span title={actor.id}>{actor.name}</span>
+            ) : author.kind === 'delegated' ? (
+              <DelegatedTicketIdentity owner={author.owner} />
             ) : author.kind === 'external' ? (
               <span title={t('comments.providerUser', { provider: PROVIDER_LABEL[author.provider], id: author.externalUserId })}>
                 {author.displayName}
                 <span className="font-normal text-[color:var(--tx3)]"> · {PROVIDER_LABEL[author.provider]}</span>
               </span>
-            ) : null}
+            ) : <span>{t('comments.person')}</span>}
           </span>
           <time dateTime={comment.createdAt} title={exactTime(comment.createdAt, i18n.language)}>
             {relativeTime(comment.createdAt, Date.now(), t, i18n.language)}
@@ -200,10 +218,10 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
 
         {editing ? (
           <div className="grid gap-2">
-            <MarkdownEditor
-              ariaLabel={t('comments.editComment')}
+            <TaskCommentInput
+              aria-label={t('comments.editComment')}
               autoFocus
-              compact
+              disabled={updateComment.isPending}
               onChange={setDraft}
               onSubmitShortcut={save}
               value={draft}

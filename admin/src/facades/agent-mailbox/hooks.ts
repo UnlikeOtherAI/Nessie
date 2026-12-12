@@ -1,15 +1,20 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { ApiClientError } from '@nessie/client-core'
 import type {
+  AgentEmailSubscriptionState,
+  AgentMailboxFilter,
   AgentMailboxRecord,
-  AgentMailboxSendPolicy,
-  ApiResponse,
-  CreateAgentMailboxBody,
+  AgentMailboxSenderBody,
+  AgentMailboxSenders,
   EmailConversationRecord,
   EmailMessageRecord,
+  UpdateAgentMailboxBody,
 } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { emailSignatureKeys } from '../email-signature/keys'
+import { usePagedList } from '../pagination/usePagedList'
 import { agentMailboxKeys } from './keys'
 
 /**
@@ -22,7 +27,7 @@ export type AgentEmailConfig = {
   available: boolean
   domain?: string
   customDomains?: boolean
-  /** Owner-only: exactly which variables the deployment is missing. */
+  /** Organisation-management: exactly which variables the deployment is missing. */
   missing?: string[]
   reason?: string
 }
@@ -36,18 +41,19 @@ export const useAgentEmailConfig = () => {
   })
 }
 
+/**
+ * The agent's mailbox. Every agent a person can use has one: the server
+ * allocates its address on this read the first time. Null means this person
+ * cannot read it, or email is not available on this server.
+ */
 export const useAgentMailbox = (agentId: string | undefined) => {
   const apiClient = useApiClient()
   return useQuery<AgentMailboxRecord | null>({
     enabled: Boolean(agentId),
-    // Arriving with content: switching agents keeps the previous mailbox on
-    // screen instead of flashing an empty section.
-    placeholderData: keepPreviousData,
     queryFn: async () => {
       try {
         return await apiClient.get<AgentMailboxRecord>(`/api/v1/comms/agents/${agentId}/mailbox`)
       } catch (error) {
-        // No mailbox is a legitimate steady state, not an error to surface.
         if (error instanceof ApiClientError && error.status === 404) return null
         throw error
       }
@@ -56,53 +62,29 @@ export const useAgentMailbox = (agentId: string | undefined) => {
   })
 }
 
-export const useMailboxConversations = (
-  agentId: string | undefined,
-  filter: 'all' | 'inbox' | 'sent',
-  cursor?: string,
-) => {
-  const apiClient = useApiClient()
-  // getPage, not get: the cursors and the total live in the envelope's `meta`,
-  // which `get` throws away.
-  return useQuery<ApiResponse<EmailConversationRecord[]>>({
+export const useMailboxConversations = (agentId: string | undefined, filter: AgentMailboxFilter) =>
+  usePagedList<EmailConversationRecord>({
+    preferenceKey: 'agent-mailbox-conversations',
     enabled: Boolean(agentId),
-    placeholderData: keepPreviousData,
-    queryFn: () => {
-      const params = new URLSearchParams({ filter })
-      if (cursor) params.set('cursor', cursor)
-      return apiClient.getPage<EmailConversationRecord[]>(
-        `/api/v1/comms/agents/${agentId}/mailbox/conversations?${params.toString()}`,
-      )
-    },
-    queryKey: agentMailboxKeys.conversations(agentId, filter, cursor),
+    path: `/api/v1/comms/agents/${agentId}/mailbox/conversations`,
+    params: { filter },
+    queryKey: agentMailboxKeys.conversations(agentId, filter),
+    scope: agentId,
   })
-}
 
 export const useMailboxConversation = (
   agentId: string | undefined,
   conversationId: string | undefined,
+  filter: AgentMailboxFilter = 'inbox',
 ) => {
   const apiClient = useApiClient()
   return useQuery<EmailMessageRecord[]>({
     enabled: Boolean(agentId && conversationId),
-    placeholderData: keepPreviousData,
     queryFn: () =>
       apiClient.get(
-        `/api/v1/comms/agents/${agentId}/mailbox/conversations/${conversationId}/messages`,
+        `/api/v1/comms/agents/${agentId}/mailbox/conversations/${conversationId}/messages?${new URLSearchParams({ filter })}`,
       ),
-    queryKey: agentMailboxKeys.conversation(agentId, conversationId),
-  })
-}
-
-export const useCreateMailbox = (agentId: string | undefined) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (body: CreateAgentMailboxBody) =>
-      apiClient.post<AgentMailboxRecord>(`/api/v1/comms/agents/${agentId}/mailbox`, body),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: agentMailboxKeys.mailbox(agentId) })
-    },
+    queryKey: agentMailboxKeys.conversation(agentId, conversationId, filter),
   })
 }
 
@@ -110,21 +92,85 @@ export const useUpdateMailbox = (agentId: string | undefined) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: { sendPolicy?: AgentMailboxSendPolicy; displayName?: string | null }) =>
+    mutationFn: (body: UpdateAgentMailboxBody) =>
       apiClient.patch<AgentMailboxRecord>(`/api/v1/comms/agents/${agentId}/mailbox`, body),
-    onSuccess: () => {
+    onSuccess: (_mailbox, body) => {
       void queryClient.invalidateQueries({ queryKey: agentMailboxKeys.mailbox(agentId) })
+      if (body.signature) void queryClient.invalidateQueries({ queryKey: emailSignatureKeys.overview })
     },
   })
 }
 
-export const useDeleteMailbox = (agentId: string | undefined) => {
+/**
+ * The reader's own switch for an agent's emails to the people who asked for
+ * them (docs/standards/agent-email-subscribers.md): whether it is on, and why
+ * it cannot be when the agent may not send them.
+ */
+export const useAgentEmailSubscription = (agentId: string | undefined) => {
+  const apiClient = useApiClient()
+  return useQuery<AgentEmailSubscriptionState>({
+    enabled: Boolean(agentId),
+    queryFn: () => apiClient.get(`/api/v1/comms/agents/${encodeURIComponent(agentId ?? '')}/email-subscription`),
+    queryKey: agentMailboxKeys.subscription(agentId),
+  })
+}
+
+/** Switch the agent's emails on or off for the reader alone; saved on press. */
+export const useSetAgentEmailSubscription = (agentId: string | undefined) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: () => apiClient.delete(`/api/v1/comms/agents/${agentId}/mailbox`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: agentMailboxKeys.mailbox(agentId) })
-    },
+    mutationFn: (subscribed: boolean) => apiClient.put<AgentEmailSubscriptionState>(
+      `/api/v1/comms/agents/${encodeURIComponent(agentId ?? '')}/email-subscription`, { subscribed }),
+    onSuccess: (state) => { queryClient.setQueryData(agentMailboxKeys.subscription(agentId), state) },
+  })
+}
+
+/** Who may email the agent besides its team, and who never may (managers only). */
+export const useMailboxSenders = (agentId: string | undefined, enabled: boolean) => {
+  const apiClient = useApiClient()
+  return useQuery<AgentMailboxSenders>({
+    enabled: Boolean(agentId) && enabled,
+    queryFn: () => apiClient.get(`/api/v1/comms/agents/${agentId}/mailbox/senders`),
+    queryKey: agentMailboxKeys.senders(agentId),
+  })
+}
+
+export const useMailboxSenderChange = (agentId: string | undefined) => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ remove, ...body }: AgentMailboxSenderBody & { remove?: boolean }) => remove
+      ? apiClient.delete<AgentMailboxSenders>(`/api/v1/comms/agents/${agentId}/mailbox/senders`, body)
+      : apiClient.post<AgentMailboxSenders>(`/api/v1/comms/agents/${agentId}/mailbox/senders`, body),
+    onSuccess: (senders) => { queryClient.setQueryData(agentMailboxKeys.senders(agentId), senders) },
+  })
+}
+
+export type MailSearchMatch = {
+  messageId: string; conversationId: string; subject: string; snippet: string; occurredAt: string
+}
+
+export const useMailboxSearch = (agentId: string | undefined, query: string) => {
+  const apiClient = useApiClient()
+  return useQuery<{ results: MailSearchMatch[] }>({
+    enabled: Boolean(agentId && query.trim()),
+    queryFn: () => apiClient.get(`/api/v1/comms/agents/${agentId}/mailbox/search?${new URLSearchParams({ q: query })}`),
+    queryKey: agentMailboxKeys.search(agentId, query),
+  })
+}
+
+/** What a manager can do with a received message, by the folder it sits in. */
+export type MailboxMessageAction = 'spam' | 'block' | 'restore' | 'release'
+
+export const useMailboxFolderAction = (agentId: string | undefined) => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ messageId, action }: { messageId: string; action: MailboxMessageAction }) =>
+      apiClient.post<{ messageId: string; folder: string }>(
+        `/api/v1/comms/agents/${agentId}/mailbox/messages/${messageId}/${action}`, {},
+      ),
+    onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: agentMailboxKeys.all }) },
   })
 }

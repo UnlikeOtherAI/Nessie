@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../../shared/LoadMoreButton'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TaskExternalLinkRecord } from '@nessie/schemas'
@@ -9,10 +10,14 @@ import { PROVIDER_LABEL, useProjectSource } from '../../../../facades/board-sour
 import { useTaskComments } from '../../../../facades/task-comments/hooks'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { TaskCommentComposer } from './TaskCommentComposer'
+import { TaskCommentInput } from './TaskCommentInput'
+import { usePostSharedComment } from '../../../../facades/task-comments/hooks'
+import { TASK_COMMENT_MAX_CHARS } from '@nessie/schemas'
 import { TaskCommentRow } from './TaskCommentRow'
 
 type TaskCommentsSectionProps = {
   canComment: boolean
+  shareId?: string
   readOnly?: boolean
   externalLink: TaskExternalLinkRecord | null
   projectId: string | null
@@ -51,11 +56,11 @@ const AudienceLine = ({
  * without a reload.
  */
 export const TaskCommentsSection = ({
-  canComment, readOnly = false, externalLink, projectId, taskId,
+  canComment, shareId, readOnly = false, externalLink, projectId, taskId,
 }: TaskCommentsSectionProps) => {
   const { t } = useTranslation('projects')
   const { token } = useAuthSession()
-  const commentsQuery = useTaskComments(taskId)
+  const commentsQuery = useTaskComments(taskId, shareId)
   // Rendered inside the ticket dialog (a modal): see TaskAttachmentsSection.
   const { attachmentViewer, openAttachment } = useAttachmentViewer(token, { blocking: true })
   const listRef = useRef<HTMLUListElement>(null)
@@ -101,20 +106,15 @@ export const TaskCommentsSection = ({
         </ul>
       )}
 
-      {commentsQuery.hasNextPage ? (
-        <button
-          className="justify-self-start text-xs text-[color:var(--tx2)] underline hover:text-[color:var(--tx)]"
-          disabled={commentsQuery.isFetchingNextPage}
-          onClick={() => void commentsQuery.fetchNextPage()}
-          type="button"
-        >
-          {commentsQuery.isFetchingNextPage ? t('comments.loading') : t('comments.showMore')}
-        </button>
-      ) : null}
+      <LoadMoreButton className="justify-self-start text-xs text-[color:var(--tx2)] underline hover:text-[color:var(--tx)]" query={commentsQuery}>
+        {commentsQuery.isFetchingNextPage ? t('comments.loading') : t('comments.showMore')}
+      </LoadMoreButton>
 
       {canComment ? (
         <div className="grid gap-2 pt-2">
-          <TaskCommentComposer onPosted={setJustPosted} taskId={taskId} />
+          {shareId
+            ? <SharedCommentComposer onPosted={setJustPosted} shareId={shareId} taskId={taskId} />
+            : <TaskCommentComposer onPosted={setJustPosted} taskId={taskId} />}
           {externalLink ? <AudienceLine externalLink={externalLink} projectId={projectId} /> : null}
         </div>
       ) : (
@@ -122,5 +122,28 @@ export const TaskCommentsSection = ({
       )}
       {attachmentViewer}
     </section>
+  )
+}
+
+const SharedCommentComposer = ({ shareId, taskId, onPosted }: {
+  shareId: string; taskId: string; onPosted: (id: string) => void
+}) => {
+  const { t } = useTranslation('projects')
+  const [body, setBody] = useState('')
+  const save = usePostSharedComment(shareId, taskId)
+  const post = () => {
+    if (!save.isPending && body.trim()) save.mutate(body.trim(), {
+      onSuccess: ({ id }) => { setBody(''); onPosted(id) },
+    })
+  }
+  return (
+    <div className="grid gap-2">
+      <TaskCommentInput aria-label={t('comments.comment')} placeholder={t('comments.writePlaceholder')}
+        disabled={save.isPending} value={body} maxLength={TASK_COMMENT_MAX_CHARS}
+        onChange={setBody} onSubmitShortcut={post} />
+      {save.isError && <Notice size="sm" tone="danger">{t('comments.postError')}</Notice>}
+      <button type="button" className="admin-button admin-button-primary justify-self-end"
+        onClick={post} disabled={save.isPending || !body.trim()}>{t('comments.post')}</button>
+    </div>
   )
 }

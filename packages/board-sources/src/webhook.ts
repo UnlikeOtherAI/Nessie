@@ -41,6 +41,8 @@ export type WebhookDelivery = {
    * (a deleted comment is simply absent), so this is the only way one lands.
    */
   removedCommentExternalIds?: string[]
+  /** Explicit authenticated item removal; never inferred from a failed read. */
+  removedItemExternalIds?: string[]
 }
 
 export type WebhookRegistration = {

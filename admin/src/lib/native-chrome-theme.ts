@@ -30,6 +30,7 @@ type PaletteStyle = {
  * resolved focus mode, so the shell must not apply its own focus palette.
  */
 export type NativeChromeThemeMessage = {
+  chatColors?: Record<string, string>
   accent: string
   accentStrong: string
   chromeSource?: 'page'
@@ -49,6 +50,29 @@ export type NativeChromeThemeMessage = {
 }
 
 const token = (style: PaletteStyle, name: string): string => style.getPropertyValue(name).trim()
+
+/** Read the work surface separately from the header. Custom themes can use dark navigation with light pages. */
+export function readNativeChatColors(content: PaletteStyle, navigation: PaletteStyle) {
+  return {
+    surface: token(content, '--main'), text: token(content, '--tx'), textMuted: token(content, '--tx2'),
+    divider: token(content, '--line'), controlSurface: token(content, '--overlay-weak'),
+    controlPressed: token(content, '--overlay-strong'), scrim: token(content, '--scrim'),
+    link: token(content, '--lnk') || token(content, '--accent-strong'),
+    danger: token(content, '--danger-text'), warning: token(content, '--warning-text'),
+    contentAccent: token(content, '--accent'), contentOnAccent: token(content, '--on-accent'),
+    contentSelection: token(content, '--accent-soft'), selection: token(navigation, '--accent-soft'),
+    navDanger: token(navigation, '--danger-text'), navWarning: token(navigation, '--warning-text'),
+    navDivider: token(navigation, '--line'), navControlSurface: token(navigation, '--overlay-weak'),
+    navControlPressed: token(navigation, '--overlay-strong'),
+    // The fills the web paints presence and unread marks with, not its text colours: a person is
+    // online in `--success`, away in `--warning`, and a local agent's computer that does not
+    // answer is `--danger`. A list reads the navigation scope, a conversation the work surface.
+    success: token(content, '--success'), warningFill: token(content, '--warning'),
+    dangerFill: token(content, '--danger'), navSuccess: token(navigation, '--success'),
+    navWarningFill: token(navigation, '--warning'), navDangerFill: token(navigation, '--danger'),
+    navDangerSoft: token(navigation, '--danger-soft'), navMuted: token(navigation, '--muted'),
+  }
+}
 
 /**
  * `fromPage: false` is the hand-back when the shell unmounts: the document's

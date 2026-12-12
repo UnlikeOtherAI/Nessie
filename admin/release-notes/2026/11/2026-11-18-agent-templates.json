@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "title": "Platform super users can change the agents Nessie offers without a release",
+  "changes": [
+    "Super users have a new page, Agent templates. It lists every agent Nessie offers a team: the ones hired from the Agent Store and the ready-made sub-agents on each agent's Sub-agents tab.",
+    "A template is a lead agent and the sub-agents it works with. You can change each agent's name, job, instructions, personality, model level and tools, add or remove agents, and set who hands work to whom.",
+    "Changes are a working copy until you publish. Teams keep getting the last version, and agents already hired are never changed.",
+    "Nothing is published unchecked. Jev reads every text in the template and looks for anything that would make an agent unsafe; only content that passes can be published.",
+    "Download package gives a template as a ZIP of plain files. Upload package brings one back: it opens on the template's page for review and its safety check starts by itself.",
+    "An agent hired from the Agent Store now comes with the sub-agents its template has, connected and ready. The whole team is made, or nothing is.",
+    "Programs connected as a platform super user, such as Claude and Codex, can read templates and save a working copy. Publishing stays a press in the admin."
+  ]
+}

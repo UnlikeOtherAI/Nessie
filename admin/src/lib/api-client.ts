@@ -1,14 +1,15 @@
-import { createApiClient as createCoreApiClient, type ApiClient } from '@nessie/client-core'
+import { assertCurrentTeamContent, readTeamContentContext, runInTeamContent } from './team-content-context'
+import { accessTokenTiming } from './access-token-timing'
+import {
+  createApiClient as createCoreApiClient,
+  type AdmissionRecovery,
+  type ApiClient,
+} from '@nessie/client-core'
 
 export type { ApiClient }
 
-// Admin (Vite) resolves the API base URL from build-time env. This is the
-// single web-specific seam; @nessie/client-core stays env-agnostic and has the
-// base URL injected by the host (here).
-export const getBaseUrl = (): string => {
-  const configuredBaseUrl = import.meta.env?.VITE_API_BASE_URL?.trim()
-  return configuredBaseUrl ? configuredBaseUrl.replace(/\/$/, '') : ''
-}
+export { getBaseUrl } from './api-base-url'
+import { getBaseUrl } from './api-base-url'
 
 /**
  * The executor connects directly, so it cannot use the browser's Vite proxy.
@@ -36,17 +37,88 @@ export const resolveExecutorApiOrigin = (configuredOrigin?: string): string => {
   }
 }
 
-export const getExecutorApiOrigin = (invitationApiBaseUrl?: string): string =>
+/**
+ * A client for the session's own reads that are not team content: today the
+ * tenant address check (`GET /api/hosts/team`), which runs beside the startup
+ * `/me` before any content is admitted. It is deliberately not bound to a
+ * content generation, so the activation `/me` triggers does not abort it; its
+ * answers are dropped at every session boundary instead, because
+ * `clearPrivateSessionQueries` removes every authenticated tenant-host query.
+ * Never use it for a read whose answer belongs to one team's content.
+ */
+export const createSessionReadClient = (
+  token: string | null,
+  onUnauthorized: () => Promise<string | null>,
+  admission: AdmissionRecovery,
+  renewBeforeRequest: (token: string | null) => Promise<string | null> | null,
+): Pick<ApiClient, 'get'> => {
+  const client = createCoreApiClient({ admission, baseUrl: getBaseUrl(), onUnauthorized, renewBeforeRequest, token })
+  return { get: client.get }
+}
+
+/**
+ * The pre-flight renewal every product request makes (`renewBeforeRequest`):
+ * a renewable bearer whose own `exp` has passed waits for the session
+ * coordinator's one in-flight refresh — started by the return-event renewal
+ * or by the first request to ask — instead of being sent to fail with a 401.
+ * Anything else is sent as it is; an opaque bearer is the server's to judge.
+ */
+export const renewExpiredBearer = (
+  mode: 'imported' | 'renewable',
+  refresh: () => Promise<string | null>,
+) => (current: string | null): Promise<string | null> | null =>
+  current && mode === 'renewable' && accessTokenTiming(current) === 'expired' ? refresh() : null
+
+export const getExecutorApiOrigin =(invitationApiBaseUrl?: string): string =>
   resolveExecutorApiOrigin(import.meta.env?.VITE_API_PUBLIC_URL || invitationApiBaseUrl)
 
 export const createApiClient = (
   token: string | null,
   onUnauthorized?: () => Promise<string | null>,
-): ApiClient =>
-  createCoreApiClient({ baseUrl: getBaseUrl(), token, onUnauthorized })
+  admission?: AdmissionRecovery,
+  renewBeforeRequest?: (token: string | null) => Promise<string | null> | null,
+): ApiClient => {
+  const context = readTeamContentContext()
+  const client = createCoreApiClient({
+    baseUrl: getBaseUrl(), token,
+    renewBeforeRequest: renewBeforeRequest ? (current) => {
+      const renewal = renewBeforeRequest(current)
+      return renewal && (async () => {
+        assertCurrentTeamContent(context)
+        const renewed = await renewal
+        assertCurrentTeamContent(context)
+        return renewed
+      })()
+    } : undefined,
+    onUnauthorized: onUnauthorized ? async () => {
+      assertCurrentTeamContent(context)
+      const renewed = await onUnauthorized()
+      assertCurrentTeamContent(context)
+      return renewed
+    } : undefined,
+    admission: admission ? {
+      admitted: admission.admitted,
+      refused: async (refusal) => {
+        assertCurrentTeamContent(context)
+        const renewed = await admission.refused(refusal)
+        assertCurrentTeamContent(context)
+        return renewed
+      },
+    } : undefined,
+  })
+  return {
+    get: (...args) => runInTeamContent(context, () => client.get(...args)),
+    getPage: (...args) => runInTeamContent(context, () => client.getPage(...args)),
+    postPage: (...args) => runInTeamContent(context, () => client.postPage(...args)),
+    post: (...args) => runInTeamContent(context, () => client.post(...args)),
+    patch: (...args) => runInTeamContent(context, () => client.patch(...args)),
+    put: (...args) => runInTeamContent(context, () => client.put(...args)),
+    delete: (...args) => runInTeamContent(context, () => client.delete(...args)),
+  }
+}
 
 // Re-export the shared API data-shape + schema types so existing
-// `import { ... } from '../lib/api-client'` call sites keep working.
+// `import { ... } from './api-client'` call sites keep working.
 export type {
   AgentModelOption,
   AgentActivityResponse,
@@ -69,6 +141,8 @@ export type {
   AgentBrowserRecord,
   AgentBrowserTabRecord,
   AgentBrowserTabsResponse,
+  DirectBrowserResponse,
+  DirectBrowserSession,
   CloudBrowserConnectionRecord,
   MailboxConnectionDiagnosis,
   MailboxConnectionRecord,

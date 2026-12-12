@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import type { DeepWaterBriefView } from '@nessie/schemas'
-import { useIsOwner } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useDeepWaterViewerScope } from '../../../facades/deep-water/hooks'
 import { deepWaterKeys } from '../../../facades/deep-water/keys'
 import {
@@ -21,17 +21,20 @@ import {
   pillarCountForStart,
   pillarsProblem,
   withPillarsEdit,
+  withReportDetailEdit,
   withSettingEdit,
 } from './brief-edits'
 import { BriefAnalysisSummary } from './BriefAnalysisSummary'
 import { BriefConversation } from './BriefConversation'
 import { BriefIdentityNotice } from './BriefIdentityNotice'
 import { BriefPillarsEditor } from './BriefPillarsEditor'
+import { BriefPlanComparison } from './BriefPlanComparison'
+import { briefPlans } from './brief-plans'
 import { BriefSettingsEditor, type SettingChange } from './BriefSettingsEditor'
 import { answerShowsInFlight } from './brief-sent-action'
 import { BriefStartBar } from './BriefStartBar'
 import type { ResearchShownIn, StartAgain } from './research-brief-origin'
-import { isResearchFinished } from './research-presentation'
+import { isResearchFinished, requiresNewResearchBrief } from './research-presentation'
 import { ResearchRunOutcome } from './ResearchRunOutcome'
 import { useBriefDraft } from './useBriefDraft'
 import { useIntentActionId } from './useIntentActionId'
@@ -63,7 +66,7 @@ export const BriefWorkspace = ({
   const start = useStartResearchBrief(brief.id)
   const cancel = useCancelResearchRun()
   const cancelId = useIntentActionId()
-  const viewerIsOwner = useIsOwner()
+  const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
   const {
     changed,
     dismissChanged,
@@ -72,15 +75,19 @@ export const BriefWorkspace = ({
     markSent,
     replyIds: replyId,
     sendAgain,
+    selectPlan,
     setEdits,
     setMessage,
+    setOutputTier,
+    setPublish,
     startIds: startId,
   } = useBriefDraft(brief)
-  const [publish, setPublish] = useState(false)
+  const { publish } = draft
   const [replyError, setReplyError] = useState<string | null>(null)
   const [startError, setStartError] = useState<string | null>(null)
 
   const drafting = brief.status === 'drafting'
+  const sourceHeld = requiresNewResearchBrief(brief)
   // A Start refused while the brief was still being agreed says so until the
   // brief leaves drafting; once the research is starting, it no longer applies.
   useEffect(() => {
@@ -92,18 +99,22 @@ export const BriefWorkspace = ({
   // DeepWater refused comes back with its error and can be tried again.
   const cancelInFlight = brief.pendingAction?.kind === 'cancel' && brief.pendingAction.error === null
   const cancelling = cancel.isPending || cancelInFlight
+  // Local sent-action drafts use "start"; the persisted pending action is "launch".
+  const launching = start.isPending || (brief.pendingAction?.kind === 'launch' && brief.pendingAction.error === null)
   // The person keeps editing locally while the planner works (F8); the server
   // decides whether a reply or Start is accepted right now. A brief being
   // discarded is not edited: its unsent edits stay in the draft, and come back
   // if the discard is refused.
-  const canEditLocally = ownBrief && drafting && brief.revision !== null && !cancelling
-  const edits = canEditLocally ? draft.edits : NO_EDITS
+  const canEditLocally = ownBrief && drafting && brief.revision !== null && !cancelling && !launching && !sourceHeld
+  const edits = ownBrief && drafting && !sourceHeld ? draft.edits : NO_EDITS
   // What the person sees: DeepWater's brief, the edits of an action still in
   // flight, then their unsent edits on top. Only the unsent ones read "Not
   // sent yet" and ride on the next action.
   const effective = effectiveBrief(brief, layerEdits(inFlightEdits, edits))
   const unsent = effectiveBrief(brief, edits)
   const replying = brief.plannerTurn.status === 'replying'
+  const plans = canEditLocally && brief.viewer.canEdit && !reply.isPending && !replying && !draft.sent
+    ? briefPlans(brief, edits, draft.plans) : null
 
   const refetchBrief = () => {
     if (scope) void queryClient.invalidateQueries({ queryKey: deepWaterKeys.brief(brief.id, scope) })
@@ -130,7 +141,7 @@ export const BriefWorkspace = ({
       typed: text === draft.message.trim() }
     reply.mutate({ actionId, ...body }, {
       onError: (error) => {
-        const failure = briefActionFailure(error, 'reply', viewerIsOwner)
+        const failure = briefActionFailure(error, 'reply', viewerIsOrganizationAdmin)
         replyId.settle(failure.retrySameAction)
         setReplyError(failure.message)
         if (failure.refetch) refetchBrief()
@@ -150,12 +161,13 @@ export const BriefWorkspace = ({
       setStartError(problem)
       return
     }
-    const body = { revision: brief.revision, ...payload, ...(publish ? { public: true } : {}) }
+    const body = { revision: brief.revision, ...payload, ...(publish ? { public: true } : {}),
+      ...(draft.outputTier === 'summary' ? { outputTier: 'summary' as const } : {}) }
     const actionId = startId.take(body)
     const sent = { actionId, edits, kind: 'start' as const, message: '', revision: brief.revision, typed: false }
     start.mutate({ actionId, ...body }, {
       onError: (error) => {
-        const failure = briefActionFailure(error, 'start', viewerIsOwner)
+        const failure = briefActionFailure(error, 'start', viewerIsOrganizationAdmin)
         startId.settle(failure.retrySameAction)
         setStartError(failure.message)
         if (failure.refetch) refetchBrief()
@@ -172,7 +184,7 @@ export const BriefWorkspace = ({
     const actionId = cancelId.take({ cancel: brief.id })
     cancel.mutate({ actionId, runId: brief.id }, {
       onError: (error) => {
-        const failure = briefActionFailure(error, 'cancel', viewerIsOwner)
+        const failure = briefActionFailure(error, 'cancel', viewerIsOrganizationAdmin)
         cancelId.settle(failure.retrySameAction)
         setStartError(failure.message)
       },
@@ -184,6 +196,7 @@ export const BriefWorkspace = ({
     setEdits((current) => withSettingEdit(brief, current, key, value))
 
   const startBlockedReason = (): string | null => {
+    if (reply.isPending || launching) return t('workspace.waitForChange')
     if (replying) return t('workspace.startAfterReply', { planner: brief.planner.displayName })
     if (!brief.viewer.canStart) return t('workspace.waitForChange')
     if (brief.revision === null) return t('workspace.startAfterAnswer', { planner: brief.planner.displayName })
@@ -193,7 +206,7 @@ export const BriefWorkspace = ({
 
   return (
     <div className="flex flex-col gap-4" data-testid="research-brief-workspace">
-      <BriefIdentityNotice brief={brief} meUserId={meUserId} />
+      <BriefIdentityNotice brief={brief} meUserId={meUserId} onStartAgain={onStartAgain} />
       {changed.length > 0 ? (
         <Notice size="sm" tone="info">
           <span>
@@ -211,11 +224,13 @@ export const BriefWorkspace = ({
         <ResearchRunOutcome meUserId={meUserId} onStartAgain={onStartAgain} run={brief} shownIn={shownIn} />
       ) : null}
 
+      {plans ? <BriefPlanComparison brief={brief} onSelect={selectPlan} plans={plans} /> : null}
+
       <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <BriefConversation
           brief={brief}
           canCompose={canEditLocally}
-          canSend={brief.viewer.canEdit}
+          canSend={brief.viewer.canEdit && canEditLocally}
           error={replyError}
           meUserId={meUserId}
           message={draft.message}
@@ -237,6 +252,7 @@ export const BriefWorkspace = ({
             editedKeys={unsent.editedKeys}
             locked={effective.locked}
             onChange={onSettingChange}
+            onReportDetailChange={(value) => setEdits((current) => withReportDetailEdit(brief, current, value))}
             settings={effective.settings}
           />
           <BriefAnalysisSummary
@@ -253,14 +269,16 @@ export const BriefWorkspace = ({
         <BriefStartBar
           blockedReason={startBlockedReason()}
           brief={brief}
-          canOfferStart={ownBrief && drafting}
+          canOfferStart={ownBrief && drafting && !sourceHeld}
           cancelling={cancelling}
           error={startError}
           onCancel={brief.viewer.canCancel ? cancelResearch : null}
           onPublishChange={setPublish}
+          onOutputTierChange={setOutputTier}
           onStart={startResearch}
           publish={publish}
-          starting={start.isPending}
+          outputTier={draft.outputTier}
+          starting={launching}
         />
       ) : null}
     </div>

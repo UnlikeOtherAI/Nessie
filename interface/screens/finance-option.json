@@ -1,0 +1,7 @@
+{
+  "component": "FinanceOption",
+  "fields": {
+    "id": "string",
+    "label": "string"
+  }
+}

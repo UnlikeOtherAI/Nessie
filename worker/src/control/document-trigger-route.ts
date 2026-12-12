@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
-  TICKET_WORK_LIVE_STATUSES,
+  DocumentTriggerDeliveryPayloadSchema, TICKET_WORK_LIVE_STATUSES, HumanAuthorizationOriginSchema,
   TicketChangedStoredConfigSchema,
   type DocumentChangedStoredConfig,
 } from '@nessie/schemas'
@@ -16,7 +16,7 @@ import {
 import { ensureDocumentReviewThread, queueDocumentReviewRun } from './document-trigger-run.js'
 import type { DocumentAct } from './document-trigger-settle.js'
 import { assertTargetChannel } from './ticket-work.js'
-import type { TicketWorkSeam } from './ticket-work-seam.js'
+import type { TicketWorkSeam, TicketWorkTrigger } from './ticket-work-seam.js'
 
 /**
  * Where a document change lands (docs/plans/2026-09-23-ticket-driven-agents/triggers.md,
@@ -38,6 +38,7 @@ import type { TicketWorkSeam } from './ticket-work-seam.js'
 
 type RouteInput = {
   seam: TicketWorkSeam
+  preparedRoute?: TicketRoute
   trigger: { id: string; agentId: string; organizationId: string; targetChannelId: string | null }
   config: DocumentChangedStoredConfig
   page: WatchedPage
@@ -52,15 +53,10 @@ type TicketRoute =
   | { kind: 'work'; work: { id: string; taskId: string; projectId: string; threadId: string }; ticketTrigger: TicketTrigger }
   | { kind: 'thread'; note: DocumentTicketNote | null }
 
-type TicketTrigger = {
-  id: string
-  agentId: string
-  targetChannelId: string | null
-  config: ReturnType<typeof TicketChangedStoredConfigSchema.parse>
-}
+type TicketTrigger = Omit<TicketWorkTrigger, 'organizationId'>
 
 /** Whether the change goes to the ticket's live work, or — with why not — to the page's own thread. */
-const ticketRoute = async (prisma: PrismaClient, input: RouteInput): Promise<TicketRoute> => {
+const ticketRoute = async (prisma: PrismaClient, input: Omit<RouteInput, 'deliveryId'>): Promise<TicketRoute> => {
   const taskId = input.page.taskId
   if (!taskId) return { kind: 'thread', note: null }
   const task = await prisma.task.findUnique({ where: { id: taskId }, select: { id: true, title: true } })
@@ -111,6 +107,7 @@ const reviewInThread = async (
     where: { id: channelId },
     select: { id: true, label: true, projectId: true, teamId: true },
   })
+  if (!channel.projectId) throw new Error('DOCUMENT_TRIGGER_PROJECT_REQUIRED')
   const thread = await ensureDocumentReviewThread(tx, {
     triggerId: input.trigger.id,
     pageId: input.page.id,
@@ -118,9 +115,11 @@ const reviewInThread = async (
     channelId,
     title: documentThreadTitle(input.facts),
   })
+  const authorizer = HumanAuthorizationOriginSchema.safeParse(input.config['authorizerOrigin'])
   await queueDocumentReviewRun(tx, {
+    ...(authorizer.success ? { authorizerOrigin: authorizer.data } : {}),
     trigger: input.trigger,
-    channel,
+    channel: { ...channel, projectId: channel.projectId },
     threadId: thread.id,
     kickoff: renderDocumentReviewKickoff({
       facts: input.facts,
@@ -135,6 +134,17 @@ const reviewInThread = async (
   return { outcome: 'page_thread', threadId: thread.id }
 }
 
+/** Resolve and prepare the narrow work source before opening the delivery transaction. */
+export const prepareDocumentChangeRoute = async (
+  prisma: PrismaClient, input: Omit<RouteInput, 'deliveryId'>,
+): Promise<TicketRoute> => {
+  const route = await ticketRoute(prisma, input)
+  if (route.kind !== 'work' || !input.seam.prepare) return route
+  const prepared = await input.seam.prepare({ workId: route.work.id,
+    trigger: { ...route.ticketTrigger, organizationId: input.trigger.organizationId } })
+  return { ...route, ticketTrigger: prepared }
+}
+
 export const routeDocumentChange = async (
   prisma: PrismaClient,
   tx: Prisma.TransactionClient,
@@ -144,9 +154,16 @@ export const routeDocumentChange = async (
   // trigger whose agent left it, or whose channel went non-public, is paused
   // with its health reason (the classified throw), never routed around.
   const channelId = await assertTargetChannel(tx, input.trigger)
-  const route = await ticketRoute(prisma, input)
+  const route = input.preparedRoute ?? await ticketRoute(prisma, input)
   if (route.kind === 'thread') return reviewInThread(tx, { ...input, channelId }, route.note)
   const described = describeDocumentChange(input.facts)
+  const delivery = await tx.agentTriggerDelivery.findUniqueOrThrow({
+    where: { id: input.deliveryId }, select: { payload: true },
+  })
+  await tx.agentTriggerDelivery.update({ where: { id: input.deliveryId }, data: { payload: {
+    ...DocumentTriggerDeliveryPayloadSchema.parse(delivery.payload),
+    outcome: 'ticket_work', workId: route.work.id, threadId: route.work.threadId,
+  } } })
   const outcome = await input.seam.wakeTicketWork(tx, {
     trigger: { ...route.ticketTrigger, organizationId: input.trigger.organizationId },
     task: { id: route.work.taskId, projectId: route.work.projectId },
@@ -167,6 +184,7 @@ export const routeDocumentChange = async (
     machineLess: false,
     resumes: false,
     deliveryId: input.deliveryId,
+    deliveryTriggerId: input.trigger.id,
   })
   // The work stopped before the change reached it (a limit, or it ended a
   // moment ago), or waits for its machine to reconnect: the change is still

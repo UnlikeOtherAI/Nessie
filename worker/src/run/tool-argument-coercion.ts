@@ -1,4 +1,15 @@
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import type { AgenticToolResult } from './tool-types.js'
+
+export class ToolArgumentShapeError extends Error {
+  constructor() { super('Tool arguments must be a complete JSON object.') }
+}
+
+/** An invalid envelope is correctable input, never a no-argument invocation. */
+export const toolArgumentShapeFailure = (error: unknown): AgenticToolResult | null =>
+  error instanceof ToolArgumentShapeError ? {
+    correctable: true, failureKind: 'invalid_arguments', inputSummary: '{}', output: error.message, success: false,
+  } : null
 
 /**
  * Undo a model's double-encoded tool arguments.
@@ -28,10 +39,34 @@ import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 
 type JsonKind = 'array' | 'object'
 
+const schemaVariants = (schema: unknown): unknown[] => {
+  if (!schema || typeof schema !== 'object') return []
+  const record = schema as { anyOf?: unknown; oneOf?: unknown }
+  return [
+    ...(Array.isArray(record.anyOf) ? record.anyOf : []),
+    ...(Array.isArray(record.oneOf) ? record.oneOf : []),
+  ]
+}
+
+const allowsNull = (schema: unknown): boolean => {
+  if (!schema || typeof schema !== 'object') return false
+  const type = (schema as { type?: unknown }).type
+  if (type === 'null' || (Array.isArray(type) && type.includes('null'))) return true
+  return schemaVariants(schema).some(allowsNull)
+}
+
 const declaredType = (schema: unknown): string | null => {
   if (!schema || typeof schema !== 'object') return null
   const type = (schema as { type?: unknown }).type
-  return typeof type === 'string' ? type : null
+  if (typeof type === 'string') return type
+  if (Array.isArray(type)) {
+    const nonNull = type.filter((entry): entry is string => typeof entry === 'string' && entry !== 'null')
+    if (nonNull.length === 1) return nonNull[0]!
+  }
+  const variantTypes = schemaVariants(schema)
+    .map(declaredType)
+    .filter((entry): entry is string => entry !== null && entry !== 'null')
+  return variantTypes.length === 1 ? variantTypes[0]! : null
 }
 
 const coerceScalar = (value: string, want: string | null): unknown => {
@@ -52,8 +87,7 @@ const coerceScalar = (value: string, want: string | null): unknown => {
 }
 
 const declaredKind = (schema: unknown): JsonKind | null => {
-  if (!schema || typeof schema !== 'object') return null
-  const type = (schema as { type?: unknown }).type
+  const type = declaredType(schema)
   return type === 'object' ? 'object' : type === 'array' ? 'array' : null
 }
 
@@ -124,13 +158,11 @@ export const coerceToolArgumentsToSchema = (
         if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
           args = parsed as Record<string, unknown>
         }
-      } catch {
-        return {} as Record<string, unknown>
-      }
+      } catch { throw new ToolArgumentShapeError() }
     }
   }
   if (!args || typeof args !== 'object' || Array.isArray(args)) {
-    return {} as Record<string, unknown>
+    throw new ToolArgumentShapeError()
   }
   const properties = declaredProperties(inputSchema)
   if (!properties) return args
@@ -142,7 +174,9 @@ export const coerceToolArgumentsToSchema = (
 
     let next: unknown = value
     if (typeof value === 'string') {
-      if (want) {
+      if (allowsNull(schema) && (value === 'null' || value === 'None')) {
+        next = null
+      } else if (want) {
         const parsed = parseAs(value, want)
         if (parsed !== undefined) next = parsed
       } else {

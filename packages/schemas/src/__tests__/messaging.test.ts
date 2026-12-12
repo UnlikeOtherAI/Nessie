@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { AgentMentionSchema } from '../messaging.js'
+import { AgentMentionSchema } from '@nessie/executor-protocol/messaging'
 
 test('agent mentions identify ordinary agents without relying on a display name', () => {
   assert.deepEqual(AgentMentionSchema.parse({

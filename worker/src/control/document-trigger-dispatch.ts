@@ -1,6 +1,10 @@
+import { INITIAL_TRIGGER_LAUNCH_REVISION } from '@nessie/db'
+import { prepareTicketWorkOwner } from './ticket-work-owner.js'
+import { HumanAuthorityDeferredError } from '../run/human-authority.js'
+import { TriggerLaunchOriginError } from './trigger-origin.js'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
-  DOCUMENT_TRIGGER_PAGE_WAKES_PER_DAY,
   DocumentChangedStoredConfigSchema,
   DocumentTriggerDeliveryPayloadSchema,
   documentTriggerDeliveryKey,
@@ -22,14 +26,13 @@ import {
   pageNameableInChannel,
   scopeFactsOf,
 } from './document-trigger-facts.js'
-import { routeDocumentChange } from './document-trigger-route.js'
+import { routeDocumentChange, prepareDocumentChangeRoute } from './document-trigger-route.js'
 import {
   openNextWindowIfMoved,
   releaseWindow,
   settleDocumentDelivery,
   settleStaleRetry,
   skipped,
-  wakesInLastDay,
 } from './document-trigger-settle.js'
 import { recordTriggerHealthFailure } from './trigger-health.js'
 import type { RetryContext } from './trigger-run.js'
@@ -56,8 +59,6 @@ import type { TicketWorkSeam } from './ticket-work-seam.js'
  *   agent): skipped `page_not_readable`, and the trigger keeps watching;
  * - no version that may wake the agent (`wakingVersions`): skipped, and the
  *   marker moves past them, so the agent never loops on agent edits;
- * - the page already woke the agent `DOCUMENT_TRIGGER_PAGE_WAKES_PER_DAY`
- *   times in a day: skipped `wake_limit`, the change still owed;
  * - otherwise the change is routed (`routeDocumentChange`): to the page's
  *   ticket's live work for this agent, or to the page's own review thread.
  *
@@ -66,6 +67,7 @@ import type { TicketWorkSeam } from './ticket-work-seam.js'
  */
 
 export type DocumentDispatchOptions = {
+  humanAuthorityAdmission?: HumanAuthorityAdmission
   seam?: TicketWorkSeam
   /** A retry of one failed delivery, reusing its row. */
   retry?: RetryContext
@@ -85,9 +87,14 @@ const decideWindow = async (
   const trigger = await prisma.agentTrigger.findFirst({
     where: { id: job.triggerId, type: 'document_changed', agent: { organizationId: job.organizationId } },
     select: {
-      id: true, agentId: true, enabled: true, status: true, config: true, targetChannelId: true, createdAt: true,
+      id: true, agentId: true, enabled: true, status: true, config: true, targetChannelId: true,
+      createdAt: true, launchRevision: true,
     },
   })
+  if (trigger?.launchRevision !== (job.launchRevision ?? INITIAL_TRIGGER_LAUNCH_REVISION)) {
+    await settleStaleRetry(prisma, options.retry)
+    return null
+  }
   const page = trigger ? await loadWatchedPage(prisma, job.organizationId, job.pageId) : null
   if (!trigger?.agentId || !trigger.enabled || trigger.status !== 'active' || !page) {
     await settleStaleRetry(prisma, options.retry)
@@ -114,11 +121,20 @@ const decideWindow = async (
       select: { dedupeKey: true },
     })
     if (row?.dedupeKey !== dedupeKey) {
-      await settleStaleRetry(prisma, retry)
+      if (!await settleStaleRetry(prisma, retry)) return null
       retry = undefined
     }
   }
+  const authorizer = await prepareTicketWorkOwner(prisma, { trigger: { ...trigger, agentId,
+    organizationId: job.organizationId } }, options.humanAuthorityAdmission).catch(async error => {
+    if (error instanceof TriggerLaunchOriginError) {
+      await recordTriggerHealthFailure(prisma, { triggerId: trigger.id, error, launchRevision: trigger.launchRevision })
+      throw new HumanAuthorityDeferredError('denied')
+    }
+    throw error
+  })
   const counts = await countVersions(prisma, {
+    ownerOrigin: authorizer.ownerOrigin, ownerPeople: authorizer.ownerPeople,
     organizationId: job.organizationId,
     projectId: page.projectId,
     agentId,
@@ -131,7 +147,7 @@ const decideWindow = async (
     ...deliveryBaseOf({ page, fireOn, from, to, versionsCoalesced: counts.versions.length }),
     authorKinds: [],
   }
-  const common = { triggerId: trigger.id, dedupeKey, ...(retry ? { retry } : {}) }
+  const common = { triggerId: trigger.id, launchRevision: trigger.launchRevision, dedupeKey, retry }
   const skip = (reason: Parameters<typeof skipped>[1]) =>
     settleDocumentDelivery(prisma, { ...common, payload: skipped(base, reason) })
 
@@ -145,6 +161,7 @@ const decideWindow = async (
           + 'Edit it on the Triggers page and choose its space again.',
       },
       triggerId: trigger.id,
+      launchRevision: trigger.launchRevision,
     })
     return null
   }
@@ -177,6 +194,7 @@ const decideWindow = async (
             + 'Give the agent access again, then resume the trigger.',
       },
       triggerId: trigger.id,
+      launchRevision: trigger.launchRevision,
     })
     return null
   }
@@ -188,26 +206,19 @@ const decideWindow = async (
     await skip('agent_edits_only')
     return read
   }
-  if (await wakesInLastDay(prisma, trigger.id, page.id) >= DOCUMENT_TRIGGER_PAGE_WAKES_PER_DAY) {
-    await skip('wake_limit')
-    return read
-  }
-
   const facts = changeFactsOf({ page, nameable: pageNameableInChannel(page, to), fireOn, from, to, counts })
   const payload: DocumentTriggerDeliveryPayload = { ...base, authorKinds: [...facts.authorKinds], outcome: 'page_thread' }
+  const routeInput = {
+    seam: options.seam ?? createTicketWorkSeam(prisma, options.humanAuthorityAdmission),
+    trigger: { id: trigger.id, agentId, organizationId: job.organizationId, targetChannelId: trigger.targetChannelId },
+    config, page, facts, counts, at: to.createdAt,
+  }
+  const preparedRoute = await prepareDocumentChangeRoute(prisma, routeInput)
   await settleDocumentDelivery(prisma, {
     ...common,
     payload,
     act: (tx, deliveryId) => routeDocumentChange(prisma, tx, {
-      seam: options.seam ?? createTicketWorkSeam(prisma),
-      trigger: {
-        id: trigger.id, agentId, organizationId: job.organizationId, targetChannelId: trigger.targetChannelId,
-      },
-      config,
-      page,
-      facts,
-      counts,
-      at: to.createdAt,
+      ...routeInput, preparedRoute,
       deliveryId,
     }),
   })
@@ -235,18 +246,22 @@ export const reattemptDocumentTriggerDelivery = async (
     payload: unknown
     retryCount: number
     reuseDeliveryId: string
+    retryLeaseUntil?: Date
+    launchRevision: string
     triggerId: string
   },
-  options: Pick<DocumentDispatchOptions, 'seam'> = {},
+  options: Pick<DocumentDispatchOptions, 'seam' | 'humanAuthorityAdmission'> = {},
 ): Promise<void> => {
   const parsed = DocumentTriggerDeliveryPayloadSchema.safeParse(input.payload)
   if (!parsed.success || !input.organizationId) {
-    await prisma.agentTriggerDelivery.update({ where: { id: input.reuseDeliveryId }, data: { nextRetryAt: null } })
+    await prisma.agentTriggerDelivery.updateMany({ where: { id: input.reuseDeliveryId, status: 'failed', nextRetryAt: input.retryLeaseUntil }, data: { nextRetryAt: null } })
     return
   }
   await dispatchDocumentChange(
     prisma,
-    { organizationId: input.organizationId, pageId: parsed.data.pageId, triggerId: input.triggerId },
-    { ...options, retry: { reuseDeliveryId: input.reuseDeliveryId, retryCount: input.retryCount } },
+    { organizationId: input.organizationId, pageId: parsed.data.pageId, triggerId: input.triggerId,
+      launchRevision: input.launchRevision },
+    { ...options, retry: { reuseDeliveryId: input.reuseDeliveryId, retryCount: input.retryCount,
+      retryLeaseUntil: input.retryLeaseUntil } },
   )
 }

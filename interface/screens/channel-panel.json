@@ -1,0 +1,13 @@
+{
+  "component": "ChannelPanel",
+  "fields": {
+    "id": "string",
+    "label": "string",
+    "controls": "ChannelControl[]",
+    "layout": "ChannelPanelLayout",
+    "ink": "string?",
+    "secondaryInk": "string?",
+    "fill": "string?",
+    "accent": "string?"
+  }
+}

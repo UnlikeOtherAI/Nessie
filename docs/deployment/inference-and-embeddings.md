@@ -12,37 +12,91 @@ no compiled adapter is reached through the generic OpenAI-compatible connector.
 Unset, the segment defaults to `NESSIE_MODEL_PROVIDER`, which is the old
 behaviour.
 
-Production runs chat on Meta's muse-spark 1.3:
+Production uses DeepSeek's own inference service for chat:
 
 ```
-NESSIE_MODEL_SERVICE_ID=openrouter
-NESSIE_MODEL_NAME=meta/muse-spark-1.3-contributor
+NESSIE_MODEL_PROVIDER=deepseek
+NESSIE_MODEL_SERVICE_ID=deepseek
+NESSIE_MODEL_NAME=deepseek-flash
 ```
 
-Two things are easy to get wrong here:
+Both API and worker set this exact route in production Compose; Terraform's
+planned deployment defaults match it. A run on the organisation's models uses
+the model its agent's tier resolves to in the installation's plan under the
+team's residency; this deployment model answers only where that residency has
+no ladder and admits its host (the built-in plan's Anywhere). DeepSeek Flash was verified on the
+live AI models page through the **DeepSeek** provider on 2026-10-13; the
+Alibaba and Hugging Face copies of that model are separate routes.
 
-- **1.3 is not on Ledger's `meta` service.** That service stops at
-  `muse-spark-1.2`; 1.3 and 1.3-contributor are carried by Ledger's OpenRouter
-  service, where model ids are vendor-qualified — hence `openrouter` as the
-  service id and `meta/` as part of the model name.
-- **`-contributor` is a data decision, not just a price.** It is roughly 12x
-  cheaper on input and 21x on output ($0.10/$0.002/$0.20 against
-  $1.25/$0.15/$4.25), and upstream treats its traffic as training-eligible.
-  Nessie is multi-tenant, so that applies to tenant content. Drop the suffix to
-  move to the standard tier.
+Ledger carries the direct provider call and signed usage attribution. The
+production default does not route through OpenRouter. A rejected provider
+connection is repaired at its own service; Nessie never silently swaps a run
+onto another provider or funding lane.
 
 The base URL and credential are unchanged: the configured Ledger base URL has
 its path rewritten to the service id, and the same Ledger app key authenticates
-it. An agent's own model selection still outranks the deployment default.
+it. A person's own model (a personal plan, or a model on their computer) is
+never resolved through the plan or the residency.
+
+Helper calls on the organisation's models — compaction and checkpoint notes,
+tool auto-review, document analysis — run on the Low tier of the run's team
+through the same plan. `NESSIE_UTILITY_MODEL`, `NESSIE_DOCUMENT_RESEARCH_MODEL`
+and `NESSIE_DOCUMENT_RESEARCH_PROVIDER` no longer exist; remove them from a
+deployment's environment.
+
+### Ledger's UOA reservation credential
+
+Product-bound paid requests also require a dedicated UOA-issued Ledger runtime
+key for `nessie` in **Ledger's** `UOA_LEDGER_RUNTIME_KEYS_JSON`. This is separate
+from Nessie's `lk_` caller key and its customer billing credentials. A UOA
+superuser provisions it through
+`POST /internal/admin/billing/ledger-runtime-keys`, pinned to product `nessie`,
+the exact Ledger audience, and Nessie's configured UOA source domain. Install
+the returned-once secret only in Ledger's backend secret configuration,
+preserving the other products' entries, and reload that service's configuration.
+Never place it in Nessie's environment, a repository, or logs.
+
+An absent or malformed binding refuses the request before provider dispatch
+with HTTP 503 and `Ledger reservation runtime key is unavailable for nessie`
+or `Ledger reservation runtime keys are misconfigured`. Nessie surfaces this
+as a billing connection configuration problem requiring the service
+administrator; changing the model or retrying cannot repair it. A successful
+model catalogue fetch does not prove this paid admission path works: verify a
+live model test after provisioning.
+
+Ledger also refuses unsupported prepaid admission with HTTP 503 and
+`UOA requires a provable prepaid cost bound`, or unsupported DeepSeek requests
+and missing or expired tariff evidence with `DeepSeek paid dispatch requires
+current verified tariff and bounded text-chat evidence`. These exact service
+refusals terminalize as `billing_configuration` and require administrator
+repair of the hosted billing setup. Nessie preserves the refusal without
+spending model retries; other service HTTP 503 responses remain retryable.
+An account's credit balance alone does not establish its UOA funding mode or
+prove that a selected hosted route has a supported prepaid cost bound.
 
 The service id also selects the connector's reasoning dialect: Ledger's
 `deepseek` service is spoken to in DeepSeek's wire contract and its `alibaba`
 service (Alibaba Cloud Model Studio, DashScope) in DashScope's, while every
 other service takes OpenAI's `reasoning_effort` alone — see
 [docs/standards/inference-reasoning.md](../standards/inference-reasoning.md).
+Ledger's `openai` service is spoken to over the Responses API, because current
+GPT models refuse function tools on chat/completions; the Ledger key therefore
+needs `responses` (and the models) in its OpenAI grant for any OpenAI model to
+appear in the agent model picker — see
+[model availability](../standards/inference-model-availability.md#the-list-is-ledgers-not-nessies).
+Every function tool goes to OpenAI with `strict: false`. The Responses API
+treats a tool without it as strict and makes every optional parameter
+required, so the model fills unused ones with placeholders that tools such
+as `kb_page_read` take as real requests. Grok keeps its own default.
 Ledger renamed that service from `qwen` to `alibaba`; migration
 `20260922080000_rename_qwen_provider_to_alibaba` moves the agents, provider
-rows and budget degrade targets that still named the old id.
+rows and budget degrade targets that still named the old id. Ledger likewise
+folded `gemini-openai` into `gemini`, which now serves Google's
+OpenAI-compatible wire at `/v1/gemini/chat/completions` with no alias for the
+old id; migration `20261011235000_ledger_gemini_service_id` moves every live
+selector (agents, grants, budgets, run pins, team and organisation
+availability, model levels, routing profiles, pending worker and task-set
+assignments, owner-set prices) and leaves spend history under the old id.
 
 ## Embedding model and vector width
 

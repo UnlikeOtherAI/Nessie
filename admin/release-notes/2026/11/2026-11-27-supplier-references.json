@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Keep supplier records distinct",
+  "changes": [
+    "If a supplier’s name and reference match a saved record, Finance offers to open that supplier. Use a distinct reference for another supplier with the same name."
+  ]
+}

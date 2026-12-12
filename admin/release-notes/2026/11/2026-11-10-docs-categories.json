@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Find documentation by category",
+  "changes": [
+    "The Docs menu on nessie.works now lists six categories instead of every page. Point at a category to see its pages beside it, or open it to jump to that part of the docs home. On a phone, each category folds open from its chevron.",
+    "The docs sidebar is now a tree: categories fold open and shut, the one you are reading starts open, and pages that belong to another page sit indented beneath it.",
+    "The docs home groups its pages under the same categories, and the phone menu now scrolls when it is taller than the screen."
+  ]
+}

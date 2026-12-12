@@ -1,0 +1,74 @@
+{
+  "intro": "Cailleann foirne bogearraí laethanta iomlána sa spás idir plean agus cód a oibríonn: an plean a iompú ina thicéid, gach tasc a shocrú, agus fanacht le cúntóir códaithe a stop dhá uair an chloig ó shin le ceist amháin nach bhfaca éinne. In Nessie, scríobhann gníomhaire ar a dtugann tú CTO na ticéid agus forbraíonn sé ar do mheaisíní féin iad, agus taispeánann Dev gach ticéad atá á fhorbairt, iad siúd atá ag fanacht leat ar dtús.",
+  "plan": {
+    "title": "Iompaíonn an CTO plean ina ticéid",
+    "text": "Abair leis an CTO cad is mian leat a thógáil, ina chomhrá nó i gcainéal an tionscadail. Fiafraíonn sé cad is gá dó a fháil amach, ansin scríobhann sé na ticéid ar chlár do thionscadail — cur síos, liostaí seiceála, lipéid agus an colún ceart — chun go léifidh tú iad sula dtosaíonn rud ar bith. Má tá deonú oibreoir an tionscadail aige, socraíonn sé clár, colúin agus sreafaí oibre ticéad nua leat freisin, leis na cearta cruinne atá agatsa agus gan níos mó."
+  },
+  "machines": {
+    "title": "Téann ticéid chuig do mheaisíní féin",
+    "text": "Tosaíonn an obair nuair a deir tú. Sann ticéad don CTO, nó bog go dtí an colún a thógann a shreabhadh oibre suas as é, agus tosaíonn sé seisiún códaithe don ticéad sin ar cheann de do mheaisíní: an Mac tógála san oifig, bosca Linux, do ghlúinríomhaire féin. Ritheann an seisiún i T3 Code, an aip foinse oscailte a shuiteálann gach forbróir agus a logálann sé isteach inti é féin, nó i Nessie Computer, agus oibríonn sé i do stór le huirlisí agus logálacha isteach an mheaisín sin. Is féidir roinnt seisiún a bheith ag ticéad, ceann ag scríobh an chóid agus ceann eile á athbhreithniú, agus leanann an CTO an sreabhadh oibre a scríobh an Bainisteoir Tionscadail leat.",
+    "steps": [
+      "<strong>Plean.</strong> Déanann tú cur síos ar an obair; scríobhann an CTO na ticéid.",
+      "<strong>Sann.</strong> Sanntar ticéad duit, nó tarraingíonn tú isteach sa cholún tógála é.",
+      "<strong>Tóg.</strong> Tosaíonn an CTO seisiún códaithe don ticéad ar mheaisín atá in ann é a ghlacadh.",
+      "<strong>Freagair.</strong> Nuair a bhíonn ceadú de dhíth ar sheisiún nó ceist aige, freagraíonn tú i T3 Code é, nó i Dev más seisiún Nessie Computer é.",
+      "<strong>Athbhreithnigh.</strong> Bogtar an ticéad go Athbhreithniú, agus seiceálann tú an toradh."
+    ]
+  },
+  "dev": {
+    "title": "Gach ticéad atá á fhorbairt, agus iad siúd atá ag fanacht leat",
+    "text": "Tosaíonn Dev ón ticéad, ní ón seisiún. Liostaíonn an leathanach Work (Obair) gach ticéad atá á fhorbairt lena chéim, na seisiúin atá ag obair air, an meaisín a ritheann siad air agus a iarratas tarraingthe, agus na ticéid atá ag fanacht le do fhreagra ar dtús. Deir gach ticéad cén fáth a bhfuil sé san áit a bhfuil: gan sliotán saor ar a mheaisín, seisiún ar theip air, seiceálacha ag teip. Oscail ticéad chun a léamh, céim ar chéim, cad a rinne gach seisiún. Osclaítear seisiún T3 Code i T3 Code le cnaipe amháin, agus is ansin a fhreagraíonn agus a stiúraíonn tú é, ar dheasc, ar an ngréasán nó ar ghuthán. Freagraítear i Dev na seisiúin a ritheann Nessie Computer féin, le fógra ar do dheasc nó ar do ghuthán nuair a bhíonn ceann ag fanacht leat, nuair a chríochnaíonn sé nó nuair a theipeann air."
+  },
+  "computers": {
+    "title": "Do mheaisíní, do rialacha",
+    "text": "Taispeánann an leathanach Machines (Meaisíní) i Dev cá háit ar féidir obair a chur anois: meaisíní foirne a choinnítear d’obair na foirne, do ríomhairí féin, agus ríomhairí roinnte leat, gach ceann lena sheisiúin in úsáid, a ualach agus an chúis nach bhfuil sé ag glacadh oibre. Ceanglaíonn Nessie Computer, an aip bheag a cheanglaíonn Mac, PC nó meaisín Linux le Nessie, amach, mar sin ní shroicheann aon rud isteach i do líonra.",
+    "items": [
+      "<strong>Teorainn dhocht ar gach meaisín.</strong> Socraíonn tú cé mhéad seisiún códaithe a ritheann meaisín ag an am céanna. Diúltaítear do thosú thairis sin, cibé rud a shocraíonn gníomhaire, mar sin ní féidir meaisín a rófhorlódáil.",
+      "<strong>Uaireanta agus iasacht do ríomhairí pearsanta.</strong> Abair cathain a ghlacann meaisín obair, mar shampla san oíche agus ag an deireadh seachtaine amháin. Ní ghlacann ríomhaire pearsanta ticéid foirne ach fad a thugann a úinéir ar iasacht é, agus tagann obair an úinéara féin ar dtús i gcónaí.",
+      "<strong>Roghnaíonn tú cá ritheann ticéad.</strong> Éiligh ardán, nó roghnaigh meaisín amháin ar leathanach an ticéid. Ní thosaíonn gníomhairí obair ach ar mheaisín atá in ann í a ghlacadh; má tá an ceann roghnaithe gnóthach, fanann an ticéad leis.",
+      "<strong>Pause all work (Cuir an obair ar fad ar sos).</strong> Stopann cnaipe amháin na céimeanna atá ar siúl ar mheaisín ar feadh uair an chloig, go dtí an mhaidin dár gcionn nó go dtí go n-atosaíonn duine iad. Coinnítear seisiúin agus a bhfillteáin, agus deir an meaisín cé a chuir ar sos é agus go dtí cén uair.",
+      "<strong>Roghnaíonn tú cad ar féidir leis teagmháil leis, agus cé.</strong> Socraítear fillteáin, cláir agus suíomhanna gréasáin ar an ríomhaire féin. Roghnaíonn tú cé na daoine agus na gníomhairí a fhéadfaidh é a úsáid, agus cé na gníomhairí a fhéadfaidh an obair ar fad air a chur ar sos."
+    ]
+  },
+  "today": {
+    "title": "Cad a oibríonn inniu, agus cad nach n-oibríonn fós",
+    "now": "<strong>Inniu:</strong> an CTO ag scríobh agus ag obair ar thicéid, sreafaí oibre ticéad socraithe leis an mBainisteoir Tionscadail, leathanaigh Work, ticéid agus Machines in Dev, seisiúin códaithe trí T3 Code agus Nessie Computer ar Mac, Windows agus Linux, teorainneacha seisiún, uaireanta, iasacht, rogha na háite a ritheann ticéad, agus Pause all work.",
+    "coming": "<strong>Ní fós:</strong> ní thógann meaisín a shaorann sliotán an chéad ticéad eile atá ag fanacht uaidh féin; tosaíonn an CTO an obair an chéad uair eile a fhéachann sé ar an ticéad. Ní thaispeánann Nessie úsáid ná costais ó T3 Code. Is gníomhaire é an CTO a chruthaíonn tú agus a ndéanann tú cur síos air tú féin; níl ceann réamhdhéanta ann fós."
+  },
+  "start": {
+    "title": "Tosaigh",
+    "text": "Suiteáil Nessie Computer ar an meaisín ar cheart don obair rith air, ceangail T3 Code má úsáideann d’fhorbróirí é, cruthaigh do CTO, agus socraigh sreabhadh oibre do chláir. Treoraíonn an <guide>treoir forbartha</guide> trí gach céim, míníonn <dev>Dev</dev> Work, Machines agus T3 Code, agus clúdaíonn <setup>Socraigh Nessie Computer</setup> an tsuiteáil.",
+    "cta": "Iarr cuireadh"
+  },
+  "figure": {
+    "alt": "Leathanach Work i Dev: liosta ticéad lena gcéim, an gníomhaire agus na seisiúin atá ag obair orthu, an meaisín agus an t-iarratas tarraingthe. Tá an dá thicéad ag an mbarr ag fanacht leat.",
+    "caption": "Liostaíonn Work (Obair) na ticéid atá á bhforbairt, iad siúd atá ag fanacht leat ar dtús."
+  },
+  "flow": {
+    "label": "Ó phlean go cód athbhreithnithe",
+    "you": "Tusa",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plean",
+        "text": "Déanann tú cur síos ar an obair."
+      },
+      {
+        "title": "Ticéid",
+        "text": "Scríobhann an CTO ar an gclár iad."
+      },
+      {
+        "title": "Seisiún",
+        "text": "Oibríonn Claude Code nó Codex ar do ríomhaire."
+      },
+      {
+        "title": "Ceadú",
+        "text": "Freagraíonn tú a cheisteanna i T3 Code nó in Dev."
+      },
+      {
+        "title": "Athbhreithniú",
+        "text": "Seiceálann tú an toradh."
+      }
+    ]
+  }
+}

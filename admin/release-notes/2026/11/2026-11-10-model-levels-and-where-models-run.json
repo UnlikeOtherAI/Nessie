@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Agents run on a level, and organisations choose where their models run",
+  "changes": [
+    "An agent on your organisation's models now has a level instead of a named model: Low, Medium, High, Extra high, Max or Ultra. The picker shows the model each level runs on and roughly what an amount of credits buys on it. Every agent that ran on an organisation model has been moved to a level.",
+    "Admin › AI models now has one choice for owners and admins: where the organisation's models may run. Europe only, Europe and United States, or Anywhere. A team can choose somewhere narrower than its organisation, never wider, and an owner or admin can lock the choice for every team. The page lists what each level runs on with the place in force.",
+    "The model behind each level, and how hard it thinks, is set by the people who run Nessie in Super users › AI models, separately for each place. A change applies from each agent's next run. The list of every model, its prices and its test moved there with it, and Model profiles moved to Super users too.",
+    "Switching single models on and off for an organisation or a team, the organisation's own five model choices and the hosting regions setting are gone; the level and the place replace them.",
+    "A model on your own computer and an AI plan you pay for yourself are unchanged. They are still picked by name, under More options, and AI on people's own computers keeps its switch on the AI models page."
+  ]
+}

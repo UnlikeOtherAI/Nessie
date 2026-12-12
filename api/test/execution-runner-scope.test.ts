@@ -5,14 +5,14 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerExecutionEnvironmentRoutes } from '../src/sections/executors/routes/execution-environments.js'
+import { registerExecutionEnvironmentRoutes } from '../src/routes/execution-environments.js'
 
 /**
- * `GET /api/v1/executors/environments/runners` used to return every runner with
+ * `GET /api/v1/executors/execution-runners` used to return every runner with
  * `organizationId: null` alongside the caller's own. Those are the instance's
  * shared host fleet — hostnames, capacity and heartbeats belonging to no tenant
  * — so an organisation owner reading them was reading instance state. The fleet
- * moved behind `User.superAdmin`, the same boundary `GET /api/ops/health` and
+ * moved behind `User.superAdmin`, the same boundary `GET /api/v1/billing-platform/ops/health` and
  * the `organizationId: null` catalog arm draw; the org's own runners are
  * unchanged.
  */
@@ -65,19 +65,17 @@ const makeApp = (superAdmin: boolean) => {
     tenant: { organizationId },
   } as unknown as AuthorizedActionContext
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerExecutionEnvironmentRoutes(scoped, {
-      prisma,
-      requireActorContext: () => actorContext,
-      requireOwner: () => true,
-    } as unknown as Parameters<typeof registerExecutionEnvironmentRoutes>[1])
-  }, { prefix: '/api/v1/executors' })
+  registerExecutionEnvironmentRoutes(app, {
+    prisma,
+    requireActorContext: () => actorContext,
+    requireOrgAdmin: () => true,
+  } as unknown as Parameters<typeof registerExecutionEnvironmentRoutes>[1])
   return { app, queries }
 }
 
 test('an organisation owner sees only their own runners, never the instance fleet', async () => {
   const { app, queries } = makeApp(false)
-  const response = await app.inject({ method: 'GET', url: '/api/v1/executors/environments/runners' })
+  const response = await app.inject({ method: 'GET', url: '/api/v1/executors/execution-runners' })
   assert.equal(response.statusCode, 200)
   const names = (response.json().data as Array<{ label: string }>).map((r) => r.label)
   assert.deepEqual(names, ['tenant-runner'])
@@ -88,7 +86,7 @@ test('an organisation owner sees only their own runners, never the instance flee
 
 test('a super-admin sees the shared host fleet alongside the organisation runners', async () => {
   const { app, queries } = makeApp(true)
-  const response = await app.inject({ method: 'GET', url: '/api/v1/executors/environments/runners' })
+  const response = await app.inject({ method: 'GET', url: '/api/v1/executors/execution-runners' })
   assert.equal(response.statusCode, 200)
   const names = (response.json().data as Array<{ label: string }>).map((r) => r.label)
   assert.deepEqual(names, ['tenant-runner', 'instance-host-runner'])
@@ -111,21 +109,19 @@ test('a non-owner is refused before any runner is read', async () => {
     },
   } as unknown as PrismaClient
   const app = Fastify({ logger: false })
-  await app.register(async (scoped) => {
-    registerExecutionEnvironmentRoutes(scoped, {
-      prisma,
-      requireActorContext: () => ({
-        actionContext: { requestId: 'request-execution-runners-member' },
-        actor: { actorId: ownerId, actorType: 'user', roles: ['member'] },
-        tenant: { organizationId },
-      }) as unknown as AuthorizedActionContext,
-      requireOwner: (_context: unknown, reply: { code: (n: number) => { send: (b: unknown) => void } }) => {
-        reply.code(403).send({ error: { code: 'FORBIDDEN' } })
-        return false
-      },
-    } as unknown as Parameters<typeof registerExecutionEnvironmentRoutes>[1])
-  }, { prefix: '/api/v1/executors' })
+  registerExecutionEnvironmentRoutes(app, {
+    prisma,
+    requireActorContext: () => ({
+      actionContext: { requestId: 'request-execution-runners-member' },
+      actor: { actorId: ownerId, actorType: 'user', roles: ['member'] },
+      tenant: { organizationId },
+    }) as unknown as AuthorizedActionContext,
+    requireOrgAdmin: (_context: unknown, reply: { code: (n: number) => { send: (b: unknown) => void } }) => {
+      reply.code(403).send({ error: { code: 'FORBIDDEN' } })
+      return false
+    },
+  } as unknown as Parameters<typeof registerExecutionEnvironmentRoutes>[1])
 
-  const response = await app.inject({ method: 'GET', url: '/api/v1/executors/environments/runners' })
+  const response = await app.inject({ method: 'GET', url: '/api/v1/executors/execution-runners' })
   assert.equal(response.statusCode, 403)
 })

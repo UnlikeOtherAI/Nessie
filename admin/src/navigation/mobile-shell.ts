@@ -7,6 +7,7 @@ import {
   type NativeShellInfo,
 } from '../lib/native-shell'
 import { deriveNavigationLayout, type NavigationLayout } from './layout'
+import { useNativePadStack, useNativeSplitStack } from './native-stack'
 
 export const useNativeShellInfo = (): NativeShellInfo | null => {
   const [info, setInfo] = useState<NativeShellInfo | null>(() => readNativeShellInfo())
@@ -19,6 +20,19 @@ export const useNativeShellInfo = (): NativeShellInfo | null => {
   }, [])
 
   return info
+}
+
+export const useNativeTabletToolbarApp = (): boolean => {
+  const info = useNativeShellInfo()
+  const padStack = useNativePadStack()
+  return !padStack && isReactNativeWebView() && info?.navigation === 'sidebar' && info.tabletToolbar === true
+}
+
+/** Tablet builds use the shared web rail, including in narrow windows. */
+export const useNativeTabletSidebarApp = (): boolean => {
+  const info = useNativeShellInfo()
+  const padStack = useNativePadStack()
+  return !padStack && isReactNativeWebView() && info?.navigation === 'sidebar'
 }
 
 export const useNativeIPadApp = (): boolean => {
@@ -82,15 +96,16 @@ registerViewportMediaQuery('tabletWidth', '(min-width: 600px)')
 const useTabletViewport = (): boolean => {
   const viewport = useViewport()
   const nativeIPad = useNativeIPadApp()
-  return (nativeIPad ? viewport.media?.tabletWidth : viewport.media?.tabletMin) ?? false
+  const tabletSidebar = useNativeTabletSidebarApp()
+  return (nativeIPad || tabletSidebar ? viewport.media?.tabletWidth : viewport.media?.tabletMin) ?? false
 }
 
-// True when the UI should use the mobile layout: either a narrow viewport (mobile
-// web) or the native mobile shell (which is always mobile-laid-out regardless of
-// the reported viewport — e.g. iPad).
+// Tablet sidebar builds keep the shared rail even in narrow multitasking windows.
+// Phone shells and narrow web viewports keep their existing tab presentation.
 export const useMobileLayout = (): boolean => {
   const narrow = !useViewport().atLeast.md
-  return narrow || isReactNativeWebView()
+  const tabletSidebar = useNativeTabletSidebarApp()
+  return !tabletSidebar && (narrow || isReactNativeWebView())
 }
 
 // True on a tablet (e.g. iPad) running the native shell: the native tab bar replaces
@@ -111,9 +126,12 @@ export const useNavigationLayout = (): NavigationLayout => {
   const viewport = useViewport()
   const tabletMin = useTabletViewport()
   const largePhoneLandscape = useNativeLargePhoneLandscapeApp()
+  // An iPad that draws the list column itself gives the page the detail
+  // column alone, at any window width: the page is always two columns there.
+  const padStack = useNativePadStack()
   return deriveNavigationLayout({
     narrow: !viewport.atLeast.md,
-    tabletMin,
+    tabletMin: tabletMin || padStack,
     reactNativeWebView: isReactNativeWebView(),
     largePhoneLandscape,
   })
@@ -124,9 +142,11 @@ export const useNavigationLayout = (): NavigationLayout => {
 // useNavigationLayout() directly.
 export const usePhoneLayout = (): boolean => useNavigationLayout() === 'single'
 
-// Native phone stacks have one bar on iOS and Android; split layouts keep web headers.
+// Native phone stacks have one bar on iOS and Android; split layouts keep web
+// headers, except on an iPad whose shell draws the detail column's bar itself.
 export const useNativeScreenBar = (): boolean => {
   const nativePhone = useNativePhoneApp()
   const layout = useNavigationLayout()
-  return nativePhone && layout === 'single'
+  const splitStack = useNativeSplitStack()
+  return splitStack || (nativePhone && layout === 'single')
 }

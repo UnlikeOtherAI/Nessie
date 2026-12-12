@@ -1,0 +1,52 @@
+{
+  "catalogId": "377d5e26-21b3-4404-8641-0a76699fc86e",
+  "slug": "datadog",
+  "kind": "connector",
+  "name": "nessie-datadog",
+  "metadata": {
+    "name": "datadog",
+    "displayName": "Datadog",
+    "description": "Query Datadog logs, metrics, traces, monitors, incidents and dashboards.",
+    "vendor": "Datadog",
+    "websiteUrl": "https://www.datadoghq.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://docs.datadoghq.com/mcp_server/setup/",
+    "categories": [
+      "infrastructure"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://{siteHost}/v1/mcp",
+      "connectionFields": [
+        {
+          "key": "siteHost",
+          "kind": "host",
+          "pattern": "^mcp\\.(us3\\.|us5\\.|ap1\\.|ap2\\.|uk1\\.)?datadoghq\\.(com|eu)$",
+          "example": "mcp.datadoghq.com",
+          "required": true
+        }
+      ],
+      "auth": {
+        "method": "bearer",
+        "headerName": null,
+        "valuePrefix": "Bearer ",
+        "hint": "Create a service access token for a Datadog service account and enter it as the key.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Create a service access token for a Datadog service account and enter it as the key.",
+    "aliases": [
+      "datadog",
+      "monitoring",
+      "logs",
+      "metrics"
+    ]
+  }
+}

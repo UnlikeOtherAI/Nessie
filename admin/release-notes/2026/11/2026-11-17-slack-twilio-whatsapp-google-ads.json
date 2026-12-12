@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Read your Slack, and connect Twilio, WhatsApp Business and Google Ads",
+  "changes": [
+    "Slack is in Apps. The agents you talk to can search the Slack messages Nessie imports for you and read a whole thread. They cannot post to Slack.",
+    "Twilio is in Apps for your own Twilio account. Agents can read your messages, calls and numbers, and send an SMS or place a call once you approve it.",
+    "WhatsApp Business is in Apps through Meta's Cloud API. Agents can read your number and message templates, and send a template or, within 24 hours of the person's last message, a text, once you approve it. WhatsApp in Clients is still not available.",
+    "Google Ads is in Apps. Agents can list the accounts you reach and report on campaigns and results. The connection only reads.",
+    "The nessie.works docs explain how to connect each one."
+  ]
+}

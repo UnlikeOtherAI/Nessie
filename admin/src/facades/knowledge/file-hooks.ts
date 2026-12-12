@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { knowledgeKeys } from './keys'
+import { refreshWrittenKnowledgePage } from './written-directory'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import type { AttachmentRecord } from '../../lib/uploads'
+import { AttachmentRecordSchema, type AttachmentRecord } from '@nessie/schemas'
+import { ApiClientError } from '@nessie/client-core'
 import {
   startFileUpload,
   uploadFileWithProgress,
@@ -11,6 +14,8 @@ import {
   type UploadStart,
 } from '../../lib/upload-xhr'
 import type { KnowledgePageRecord, KnowledgeVersionRecord } from './hooks'
+import type { SpreadsheetImportResult } from './spreadsheet-hooks'
+import { spreadsheetSourceFor } from '../../lib/spreadsheet-source'
 
 export type StorageUsage = { usedBytes: string; limitBytes: string | null }
 export type StorageScopeType = 'organization' | 'project' | 'team' | 'space' | 'uploader'
@@ -21,10 +26,21 @@ export const versionDownloadPath = (pageId: string, versionId: string): string =
 export const kbAttachmentDownloadPath = (attachmentId: string): string =>
   `/api/v1/knowledge/attachments/${attachmentId}/download`
 
-type UploadVars = { baseVersionId?: string; file: File; onProgress?: (progress: UploadProgress) => void }
+type UploadVars = {
+  baseVersionId?: string
+  file: File
+  onProgress?: (progress: UploadProgress) => void
+  /**
+   * The Markdown editor's and the HTML workbench's autosave: `false` collapses
+   * into the person's open version, `true` (leaving the editor) seals it.
+   * Omitted, an upload is its own version.
+   */
+  version?: boolean
+}
 
 // Create a file node in a space (optionally inside a folder page).
 export const useUploadFileNode = (spaceId?: string, parentPageId?: string | null) => {
+  const apiClient = useApiClient()
   const { token } = useAuthSession()
   const queryClient = useQueryClient()
   return useMutation({
@@ -37,65 +53,84 @@ export const useUploadFileNode = (spaceId?: string, parentPageId?: string | null
         onProgress,
       )
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(spaceId) })
-    },
+    onSuccess: (page) => { void refreshWrittenKnowledgePage(queryClient, apiClient, page) },
   })
 }
 
 // Upload a new version of an existing file node.
 export const useUploadFileVersion = (pageId?: string, spaceId?: string) => {
+  const apiClient = useApiClient()
   const { token } = useAuthSession()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ baseVersionId, file, onProgress }: UploadVars) =>
+    mutationFn: ({ baseVersionId, file, onProgress, version }: UploadVars) =>
       uploadFileWithProgress<KnowledgeVersionRecord>(
         `/api/v1/knowledge/pages/${pageId}/file-version`,
         file,
         token,
         onProgress,
-        baseVersionId ? { baseVersionId } : undefined,
+        {
+          ...(baseVersionId ? { baseVersionId } : {}),
+          ...(version === undefined ? {} : { version: String(version) }),
+        },
       ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.versions(pageId) })
-      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.page(pageId) })
-      if (spaceId) void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(spaceId) })
+    // Both callers say a refusal where it happened — the upload dialog's error
+    // line and the Markdown editor's status line — so the app-wide toast stays quiet.
+    onError: (error) => {
+      if (error instanceof ApiClientError && error.code === 'KNOWLEDGE_FILE_VERSION_CONFLICT' && pageId && spaceId) {
+        return refreshWrittenKnowledgePage(queryClient, apiClient, { id: pageId, spaceId }, true)
+      }
+    },
+    onSuccess: (version) => {
+      if (spaceId) void refreshWrittenKnowledgePage(queryClient, apiClient, { id: version.pageId, spaceId }, true)
+      else {
+        void queryClient.invalidateQueries({ queryKey: knowledgeKeys.versions(pageId) })
+        void queryClient.invalidateQueries({ queryKey: knowledgeKeys.page(pageId) })
+      }
     },
   })
 }
 
-export type ZipEntry = {
+export type ArchiveEntry = {
   name: string
   size: number
   compressedSize: number
   isDirectory: boolean
   isText: boolean
 }
-export type ZipListing = { entries: ZipEntry[]; tooLarge: boolean }
+export type ArchiveListing = { entries: ArchiveEntry[]; tooLarge: boolean }
 
-// List a zip file node's contents (entries from its central directory).
-export const useZipEntries = (pageId?: string, versionId?: string) => {
+export const useArchiveEntries = (pageId?: string, versionId?: string) => {
   const apiClient = useApiClient()
-  return useQuery<ZipListing>({
-    placeholderData: keepPreviousData,
-    queryKey: knowledgeKeys.zip(pageId, versionId),
-    queryFn: () =>
-      apiClient.get(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}/zip`),
+  return useQuery<ArchiveListing>({
+    queryKey: knowledgeKeys.archive(pageId, versionId),
+    queryFn: () => apiClient.get(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}/archive`),
     enabled: Boolean(pageId && versionId),
   })
 }
 
-// Peek a single text entry inside a zip (decompresses just that entry).
-export const useZipEntryText = (pageId?: string, versionId?: string, path?: string | null) => {
+export const useArchiveEntryText = (pageId?: string, versionId?: string, path?: string | null) => {
   const apiClient = useApiClient()
   return useQuery<{ text: string; truncated: boolean }>({
-    placeholderData: keepPreviousData,
-    queryKey: knowledgeKeys.zipEntry(pageId, versionId, path),
-    queryFn: () =>
-      apiClient.get(
-        `/api/v1/knowledge/pages/${pageId}/versions/${versionId}/zip/entry?path=${encodeURIComponent(path ?? '')}`,
-      ),
+    queryKey: knowledgeKeys.archiveEntry(pageId, versionId, path),
+    queryFn: () => apiClient.get(
+      `/api/v1/knowledge/pages/${pageId}/versions/${versionId}/archive/entry?path=${encodeURIComponent(path ?? '')}`,
+    ),
     enabled: Boolean(pageId && versionId && path),
+  })
+}
+
+export const useUnarchive = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ pageId, versionId }: { pageId: string; versionId: string; spaceId: string }) =>
+      apiClient.post<{ folderId: string; title: string }>(
+        `/api/v1/knowledge/pages/${pageId}/versions/${versionId}/unarchive`, {},
+      ),
+    onSuccess: (result, input) => {
+      void refreshWrittenKnowledgePage(queryClient, apiClient, { id: result.folderId, spaceId: input.spaceId })
+    },
   })
 }
 
@@ -104,7 +139,7 @@ export const usePageAttachments = (pageId?: string) => {
   return useQuery<AttachmentRecord[]>({
     placeholderData: keepPreviousData,
     queryKey: knowledgeKeys.attachments(pageId),
-    queryFn: () => apiClient.get(`/api/v1/knowledge/pages/${pageId}/attachments`),
+    queryFn: () => apiClient.get(`/api/v1/knowledge/pages/${pageId}/attachments`, AttachmentRecordSchema.array()),
     enabled: Boolean(pageId),
   })
 }
@@ -119,6 +154,8 @@ export const useUploadPageAttachment = (pageId?: string) => {
         file,
         token,
         onProgress,
+        undefined,
+        AttachmentRecordSchema,
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: knowledgeKeys.attachments(pageId) })
@@ -191,6 +228,8 @@ export type StartUploadInput = {
   title?: string
 }
 
+export type SpreadsheetUploadReceipt = SpreadsheetImportResult & { fileName: string }
+
 /**
  * The queue's four calls, bound once. Passed into `useUploadQueue` rather than
  * imported by it, so the queue's ordering, concurrency and failure rules can
@@ -205,25 +244,30 @@ export type UploadDriver = {
   /** A cancelled upload whose bytes already landed leaves a page behind. */
   deletePage: (pageId: string) => Promise<void>
   invalidateSpace: (spaceId: string) => void
-  startUpload: (input: StartUploadInput) => UploadStart<KnowledgePageRecord>
+  startUpload: (input: StartUploadInput) => UploadStart<KnowledgePageRecord> & { onComplete?: () => void }
 }
 
-export const useUploadDriver = (): UploadDriver => {
+export const useUploadDriver = (
+  onSpreadsheetImported?: (result: SpreadsheetUploadReceipt) => void,
+): UploadDriver => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   const { token } = useAuthSession()
 
   return useMemo(() => ({
-    createFolder: ({ parentPageId, spaceId, title }) =>
-      apiClient.post<KnowledgePageRecord>(
+    createFolder: async ({ parentPageId, spaceId, title }) => {
+      const page = await apiClient.post<KnowledgePageRecord>(
         `/api/v1/knowledge/spaces/${spaceId}/pages`,
         { kind: 'folder', metadata: { folder: true }, parentPageId, title },
-      ),
-    deletePage: async (pageId) => {
-      await apiClient.delete<KnowledgePageRecord>(`/api/v1/knowledge/pages/${pageId}`)
+      )
+      void refreshWrittenKnowledgePage(queryClient, apiClient, page)
+      return page
     },
-    invalidateSpace: (spaceId) => {
-      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(spaceId) })
+    deletePage: async (pageId) => {
+      const page = await apiClient.delete<KnowledgePageRecord>(`/api/v1/knowledge/pages/${pageId}`)
+      void refreshWrittenKnowledgePage(queryClient, apiClient, page)
+    },
+    invalidateSpace: () => {
       void queryClient.invalidateQueries({ queryKey: knowledgeKeys.storageUsage('organization') })
     },
     startUpload: ({ file, onProgress, parentPageId, spaceId, title }) => {
@@ -231,14 +275,43 @@ export const useUploadDriver = (): UploadDriver => {
       if (parentPageId) params.set('parentPageId', parentPageId)
       if (title) params.set('title', title)
       const query = params.toString()
-      return startFileUpload<KnowledgePageRecord>({
+      if (file.name.toLowerCase().endsWith('.wf.zip')) {
+        const upload = startFileUpload<KnowledgePageRecord>({ file, onProgress, token,
+          path: `/api/v1/knowledge/spaces/${spaceId}/packages/import${query ? `?${query}` : ''}` })
+        return { ...upload, result: upload.result.then(page => {
+          void refreshWrittenKnowledgePage(queryClient, apiClient, page)
+          return page
+        }) }
+      }
+      if (onSpreadsheetImported && spreadsheetSourceFor(file.name) === 'convertible') {
+        const importQuery = parentPageId ? `?parentPageId=${encodeURIComponent(parentPageId)}` : ''
+        let receipt: SpreadsheetImportResult | undefined
+        const upload = startFileUpload<SpreadsheetImportResult>({
+          file, onProgress, token,
+          path: `/api/v1/knowledge/spaces/${spaceId}/spreadsheets/import${importQuery}`,
+        })
+        return {
+          ...upload,
+          result: upload.result.then(result => {
+            receipt = result
+            void refreshWrittenKnowledgePage(queryClient, apiClient, result.page)
+            return result.page
+          }),
+          onComplete: () => { if (receipt) onSpreadsheetImported({ ...receipt, fileName: file.name }) },
+        }
+      }
+      const upload = startFileUpload<KnowledgePageRecord>({
         file,
         onProgress,
         path: `/api/v1/knowledge/spaces/${spaceId}/files${query ? `?${query}` : ''}`,
         token,
       })
+      return { ...upload, result: upload.result.then(page => {
+        void refreshWrittenKnowledgePage(queryClient, apiClient, page)
+        return page
+      }) }
     },
-  }), [apiClient, queryClient, token])
+  }), [apiClient, onSpreadsheetImported, queryClient, token])
 }
 
 /**

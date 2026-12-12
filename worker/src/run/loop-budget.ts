@@ -1,43 +1,26 @@
-// Per-run spend envelope, the metering that feeds it, and the graceful-stop
-// trigger.
-//
-// The loop never spends its budget to the last token: it stops at 90% of the
-// token / cost / wall-clock dimensions, and with one iteration or tool call
-// still in hand. That reserved headroom is what pays for the checkpoint note
-// (one bounded model call) and the terminal notice — a checkpoint cannot be
-// produced *after* a cap has already fired.
-//
-// See docs/plans/2026-08-05-run-budgets-context-and-research-routing.md §3.
+// Advisory run targets and usage metering. Crossing a target may add prompt
+// guidance; it cannot stop inference, tools, helpers or completion review.
 
 import type { InvocationRecord } from '@nessie/runtime'
 
 export type BudgetLimits = {
-  maxIterations: number
-  maxToolCalls: number
-  maxWallclockMs: number
+  maxIterations?: number
+  maxToolCalls?: number
+  maxWallclockMs?: number
   maxTokens?: number
   maxCostCents?: number
-  toolTimeoutMs?: number
+  /**
+   * How long a tool call without a deadline of its own may show no sign of
+   * life before it is cut off; undefined lets such a call run until it ends.
+   */
+  toolIdleLimitMs?: number
 }
 
-export type BudgetExhaustionReason =
-  | 'cost'
-  | 'iterations'
-  | 'loop_detected'
-  // The organization/project/team `Budget` gate started refusing this run
-  // mid-flight (see budget-gate.ts `createBudgetBlockedProbe`).
-  | 'org_budget_blocked'
-  | 'tokens'
-  | 'tool_calls'
-  | 'wallclock'
+// The one way a loop still ends before the model does: the real context window
+// has no room left for an answer. No target or count ends it.
+export type BudgetExhaustionReason = 'tokens'
 
-export const BUDGET_HEADROOM_FRACTION = 0.9
-
-// Wind-down fires strictly before the graceful stop: the model is told the run
-// is ending and given the remaining slice (80% → the 90% stop boundary) to
-// deliver its best answer with what it already has. The hard stop then only
-// fires when the model overruns even that — the instruction is the mechanism,
-// the boundary is the insurance.
+// Send a proportionate-effort suggestion once; reaching it never stops work.
 export const WIND_DOWN_FRACTION = 0.8
 
 // Cache reads are re-served context, not fresh work, and providers price them
@@ -79,6 +62,7 @@ const meterInvocationTokens = (
   return (usage.inputTokens ?? 0)
     + (usage.outputTokens ?? 0)
     + Math.round(cacheReadWeight * (usage.cacheReadTokens ?? 0))
+    + (usage.cacheWriteTokens ?? 0)
 }
 
 // Only USD provider-reported cost counts: a non-USD figure cannot be summed
@@ -109,14 +93,7 @@ export type BudgetUsage = {
   totalCostCents: number
 }
 
-// Countable dimensions reserve one whole unit rather than a fraction: "10% of
-// 3 iterations" is not a usable reserve. A limit of 1 cannot reserve anything,
-// so it still permits exactly one unit of work.
-const reserveOne = (limit: number): number => Math.max(1, limit - 1)
-
-// Countable wind-down needs one working turn in hand beyond the stop reserve;
-// a limit too small to hold that never winds down — the stop boundary handles
-// it directly.
+// Countable targets provide an early reminder without reserving or refusing work.
 const windDownAt = (limit: number): number => Math.max(1, limit - 2)
 
 const overWindDownFraction = (used: number, limit: number | undefined): boolean =>
@@ -126,62 +103,8 @@ const overWindDownFraction = (used: number, limit: number | undefined): boolean 
 // True once ANY dimension enters its wind-down band — the loop injects the
 // wind-down instruction exactly once and keeps running.
 export const shouldWindDown = (budget: BudgetLimits, usage: BudgetUsage): boolean =>
-  usage.elapsedMs >= budget.maxWallclockMs * WIND_DOWN_FRACTION
-  || usage.iterations >= windDownAt(budget.maxIterations)
-  || usage.toolCallsUsed >= windDownAt(budget.maxToolCalls)
+  overWindDownFraction(usage.elapsedMs, budget.maxWallclockMs)
+  || budget.maxIterations !== undefined && usage.iterations >= windDownAt(budget.maxIterations)
+  || budget.maxToolCalls !== undefined && usage.toolCallsUsed >= windDownAt(budget.maxToolCalls)
   || overWindDownFraction(usage.effectiveTokensUsed, budget.maxTokens)
   || overWindDownFraction(usage.totalCostCents, budget.maxCostCents)
-
-const overFraction = (used: number, limit: number | undefined): boolean =>
-  typeof limit === 'number' && limit > 0 && used >= limit * BUDGET_HEADROOM_FRACTION
-
-// Checked before an iteration starts. Token/cost verdicts deliberately live in
-// `stopAfterInference` so a run that trips several dimensions at once is
-// classified by the dimension that actually stopped it.
-export const stopBeforeIteration = (
-  budget: BudgetLimits,
-  usage: Pick<BudgetUsage, 'elapsedMs' | 'iterations'>,
-): BudgetExhaustionReason | null => {
-  if (usage.elapsedMs >= budget.maxWallclockMs * BUDGET_HEADROOM_FRACTION) return 'wallclock'
-  if (usage.iterations >= reserveOne(budget.maxIterations)) return 'iterations'
-  return null
-}
-
-// Checked BEFORE an inference call is dispatched. The post-hoc token check
-// below is a whole context too late: the 2026-08-05 incident's final call
-// bought a 76k-token context after the cap was already in sight. A call whose
-// raw context would carry the run past its FULL token limit is never sent — no
-// 90% headroom here, because this boundary is the one that must never be
-// crossed, and the reserve still belongs to the checkpoint.
-export const stopBeforeInference = (
-  budget: BudgetLimits,
-  usage: {
-    effectiveTokensUsed: number
-    projectedCallTokens: number
-    projectedOutputTokens?: number
-  },
-): BudgetExhaustionReason | null => {
-  const limit = budget.maxTokens
-  if (typeof limit !== 'number' || limit <= 0) return null
-  return usage.effectiveTokensUsed
-    + usage.projectedCallTokens
-    + (usage.projectedOutputTokens ?? 0) > limit ? 'tokens' : null
-}
-
-export const stopAfterInference = (
-  budget: BudgetLimits,
-  usage: Pick<BudgetUsage, 'effectiveTokensUsed' | 'totalCostCents'>,
-): BudgetExhaustionReason | null => {
-  if (overFraction(usage.effectiveTokensUsed, budget.maxTokens)) return 'tokens'
-  if (overFraction(usage.totalCostCents, budget.maxCostCents)) return 'cost'
-  return null
-}
-
-export const stopAfterToolBatch = (
-  budget: BudgetLimits,
-  usage: Pick<BudgetUsage, 'elapsedMs' | 'toolCallsUsed'>,
-): BudgetExhaustionReason | null => {
-  if (usage.toolCallsUsed >= reserveOne(budget.maxToolCalls)) return 'tool_calls'
-  if (usage.elapsedMs >= budget.maxWallclockMs * BUDGET_HEADROOM_FRACTION) return 'wallclock'
-  return null
-}

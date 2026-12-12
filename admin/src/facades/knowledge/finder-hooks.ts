@@ -1,11 +1,9 @@
 import { useCallback } from 'react'
-import {
-  keepPreviousData,
+import { keepPreviousData,
   useInfiniteQuery,
-  useMutation,
   useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+  useQueryClient, } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type {
   KnowledgeItemInfo,
   KnowledgeRoot,
@@ -16,8 +14,12 @@ import type {
   TransferStatus,
 } from '@nessie/schemas'
 import { knowledgeKeys } from './keys'
+import { refreshWrittenKnowledgePage, refreshWrittenKnowledgePages } from './written-directory'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import type { KnowledgePageRecord } from './hooks'
+import { useSavedKnowledgeRead, retryFailedKnowledgeRead } from './useSavedKnowledgeRead'
+import { SavedKnowledgeRootSchema, SavedKnowledgeVirtualPagesSchema,
+  restoreKnowledgeRoot, restoreKnowledgeVirtualPages } from './navigation-cache'
 
 /**
  * The Documents Finder's reads and writes
@@ -44,21 +46,23 @@ const search = (params: Record<string, string | undefined>): string => {
 // ── The root column ─────────────────────────────────────────────────────────
 
 /**
- * One read for the whole root column. `staleTime` is 30s because the root
- * changes when a project is joined or a folder is shared — neither of which
- * happens while a person is looking at it — and `keepPreviousData` stops the
- * column blanking on every refetch.
+ * Initial root projection. Committed metadata notifications patch exact root
+ * rows while the view stays open; `keepPreviousData` preserves the column when
+ * a deliberate fresh route read is needed.
  */
 export const useKnowledgeRoot = (enabled = true) => {
   const apiClient = useApiClient()
 
-  return useQuery<KnowledgeRoot>({
+  const query = useQuery<KnowledgeRoot>({
     enabled,
     placeholderData: keepPreviousData,
     queryFn: () => apiClient.get(`${BASE}/root`),
     queryKey: knowledgeKeys.root,
     staleTime: 30_000,
+    refetchInterval: retryFailedKnowledgeRead,
   })
+  return useSavedKnowledgeRead(query, knowledgeKeys.root, knowledgeKeys.rootNavigation,
+    SavedKnowledgeRootSchema, restoreKnowledgeRoot)
 }
 
 // ── The virtual folders ─────────────────────────────────────────────────────
@@ -77,7 +81,7 @@ const nextCursorOf = <TRow>(page: VirtualPage<TRow>): string | undefined =>
 export const useLatestPages = (projectId?: string, enabled = true) => {
   const apiClient = useApiClient()
 
-  return useInfiniteQuery<VirtualPage<KnowledgeVirtualRow>>({
+  const query = useInfiniteQuery<VirtualPage<KnowledgeVirtualRow>>({
     enabled,
     getNextPageParam: nextCursorOf,
     initialPageParam: undefined as string | undefined,
@@ -86,14 +90,17 @@ export const useLatestPages = (projectId?: string, enabled = true) => {
         `${BASE}/latest${search({ cursor: pageParam as string | undefined, projectId })}`,
       ),
     queryKey: knowledgeKeys.latest(projectId),
+    refetchInterval: retryFailedKnowledgeRead,
   })
+  return useSavedKnowledgeRead(query, knowledgeKeys.latest(projectId), knowledgeKeys.latestNavigation(projectId),
+    SavedKnowledgeVirtualPagesSchema, restoreKnowledgeVirtualPages)
 }
 
 /** Shared with me — pages another person granted the viewer, newest first. */
 export const useSharedWithMe = (enabled = true) => {
   const apiClient = useApiClient()
 
-  return useInfiniteQuery<VirtualPage<KnowledgeSharedRow>>({
+  const query = useInfiniteQuery<VirtualPage<KnowledgeSharedRow>>({
     enabled,
     getNextPageParam: nextCursorOf,
     initialPageParam: undefined as string | undefined,
@@ -102,7 +109,10 @@ export const useSharedWithMe = (enabled = true) => {
         `${BASE}/shared-with-me${search({ cursor: pageParam as string | undefined })}`,
       ),
     queryKey: knowledgeKeys.sharedWithMe,
+    refetchInterval: retryFailedKnowledgeRead,
   })
+  return useSavedKnowledgeRead(query, knowledgeKeys.sharedWithMe, knowledgeKeys.sharedNavigation,
+    SavedKnowledgeVirtualPagesSchema, restoreKnowledgeVirtualPages)
 }
 
 /** Flattens the pages an infinite query holds into the rows a column draws. */
@@ -112,7 +122,11 @@ export const virtualRows = <TRow>(
 
 // ── Get Info ────────────────────────────────────────────────────────────────
 
-export const usePageInfo = (pageId?: string) => {
+/**
+ * Get Info's read. `fresh` reads again however recent the cached answer is —
+ * for a decision, such as how many times a delete asks, rather than a glance.
+ */
+export const usePageInfo = (pageId?: string, { fresh = false }: { fresh?: boolean } = {}) => {
   const apiClient = useApiClient()
 
   return useQuery<KnowledgeItemInfo>({
@@ -120,6 +134,7 @@ export const usePageInfo = (pageId?: string) => {
     placeholderData: keepPreviousData,
     queryFn: () => apiClient.get(`${BASE}/pages/${pageId}/info`),
     queryKey: knowledgeKeys.pageInfo(pageId),
+    ...(fresh ? { staleTime: 0 } : {}),
   })
 }
 
@@ -142,21 +157,14 @@ export const useReindexPage = () => {
     mutationFn: (pageId: string) =>
       apiClient.post<KnowledgePageRecord>(`${BASE}/pages/${pageId}/reindex`, {}),
     onSuccess: (page) => {
-      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pageInfo(page.id) })
-      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(page.spaceId) })
+      void refreshWrittenKnowledgePage(queryClient, apiClient, page).then(() =>
+        queryClient.invalidateQueries({ queryKey: knowledgeKeys.pageInfo(page.id) }),
+      ).catch(() => undefined)
     },
   })
 }
 
 // ── Rename and in-space move ────────────────────────────────────────────────
-
-const invalidateFinder = (
-  queryClient: ReturnType<typeof useQueryClient>,
-  spaceId: string | undefined,
-): void => {
-  if (spaceId) void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(spaceId) })
-  void queryClient.invalidateQueries({ queryKey: knowledgeKeys.root })
-}
 
 export type RenamePageInput = {
   pageId: string
@@ -184,7 +192,7 @@ export const useRenamePage = () => {
         revision === undefined ? undefined : { 'If-Match': String(revision) },
       ),
     onMutate: async ({ pageId, spaceId, title }) => {
-      const key = knowledgeKeys.pages(spaceId)
+      const key = knowledgeKeys.pageSummaries(spaceId)
       await queryClient.cancelQueries({ queryKey: key })
       const previous = queryClient.getQueryData<KnowledgePageRecord[]>(key)
       if (previous) {
@@ -198,7 +206,9 @@ export const useRenamePage = () => {
     onError: (_error, _input, context) => {
       if (context?.previous) queryClient.setQueryData(context.key, context.previous)
     },
-    onSettled: (_page, _error, input) => invalidateFinder(queryClient, input.spaceId),
+    onSettled: (_page, _error, input) => {
+      void refreshWrittenKnowledgePages(queryClient, apiClient, input.spaceId, [input.pageId])
+    },
   })
 }
 
@@ -210,6 +220,14 @@ export type MovePagesInput = {
   parentPageId: string | null
   /** Revisions by page id, for `If-Match`. */
   revisions?: Record<string, number | undefined>
+}
+
+export class MovePagesFailure extends Error {
+  readonly code?: string
+  constructor(readonly moved: KnowledgePageRecord[], cause: unknown) {
+    super(cause instanceof Error ? cause.message : 'Move failed', { cause })
+    this.code = (cause as { code?: string } | null)?.code
+  }
 }
 
 /**
@@ -228,18 +246,18 @@ export const useMovePages = () => {
       const moved: KnowledgePageRecord[] = []
       for (const pageId of pageIds) {
         const revision = revisions?.[pageId]
-        moved.push(
+        try { moved.push(
           await apiClient.post<KnowledgePageRecord>(
             `${BASE}/pages/${pageId}/move`,
             { parentPageId },
             revision === undefined ? undefined : { 'If-Match': String(revision) },
           ),
-        )
+        ) } catch (error) { throw new MovePagesFailure(moved, error) }
       }
       return moved
     },
     onMutate: async ({ pageIds, parentPageId, spaceId }) => {
-      const key = knowledgeKeys.pages(spaceId)
+      const key = knowledgeKeys.pageSummaries(spaceId)
       await queryClient.cancelQueries({ queryKey: key })
       const previous = queryClient.getQueryData<KnowledgePageRecord[]>(key)
       if (previous) {
@@ -251,10 +269,14 @@ export const useMovePages = () => {
       }
       return { key, previous }
     },
-    onError: (_error, _input, context) => {
-      if (context?.previous) queryClient.setQueryData(context.key, context.previous)
+    onError: (error, _input, context) => {
+      if (!context?.previous) return
+      const moved = new Map(error instanceof MovePagesFailure ? error.moved.map(page => [page.id, page]) : [])
+      queryClient.setQueryData(context.key, context.previous.map(page => moved.get(page.id) ?? page))
     },
-    onSettled: (_pages, _error, input) => invalidateFinder(queryClient, input.spaceId),
+    onSettled: (_pages, _error, input) => {
+      void refreshWrittenKnowledgePages(queryClient, apiClient, input.spaceId, input.pageIds)
+    },
   })
 }
 
@@ -266,7 +288,7 @@ export type TransferPagesInput = {
   pageIds: string[]
   /** Where they are leaving, so the cache entry they are leaving is refreshed. */
   sourceSpaceId: string
-  target: { spaceId: string; parentPageId: string | null }
+  target: { spaceId: string; parentPageId: string | null; taskId?: string }
 }
 
 /**
@@ -296,38 +318,23 @@ export const useTransferPages = () => {
         target,
       }),
     onSuccess: (result, input) => {
-      // Both ends of the transfer, plus every corpus computed across spaces.
-      // A queued transfer invalidates the same keys: the roots are stamped
-      // `metadata.transfer` by the same request, and the rows have to start
-      // reading "Moving…" before the job has done anything.
-      invalidateTransferReach(queryClient, input)
+      // Queued roots expose transfer metadata; completed rows also name their exact target IDs.
+      void refreshWrittenKnowledgePages(queryClient, apiClient, input.sourceSpaceId, input.pageIds)
       if (result.status !== 'done') return
       for (const page of result.pages) {
-        void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pageInfo(page.sourcePageId) })
-        void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pageInfo(page.pageId) })
+        void refreshWrittenKnowledgePages(queryClient, apiClient, input.target.spaceId, [page.pageId])
       }
     },
   })
 }
 
-const invalidateTransferReach = (
-  queryClient: ReturnType<typeof useQueryClient>,
-  input: TransferPagesInput,
-): void => {
-  void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(input.sourceSpaceId) })
-  void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(input.target.spaceId) })
-  void queryClient.invalidateQueries({ queryKey: knowledgeKeys.root })
-  void queryClient.invalidateQueries({ queryKey: knowledgeKeys.latest() })
-  void queryClient.invalidateQueries({ queryKey: knowledgeKeys.sharedWithMe })
-}
-
-/** Re-read both ends of a transfer that finished somewhere else (the worker). */
+/** Progress reads do not reload either directory; committed worker rows use the same precise presenter. */
 export const useInvalidateTransferReach = () => {
   const queryClient = useQueryClient()
-  return useCallback(
-    (input: TransferPagesInput) => invalidateTransferReach(queryClient, input),
-    [queryClient],
-  )
+  const apiClient = useApiClient()
+  return useCallback((input: TransferPagesInput) => {
+    void refreshWrittenKnowledgePages(queryClient, apiClient, input.sourceSpaceId, input.pageIds)
+  }, [apiClient, queryClient])
 }
 
 /** Below this the tray is idle; at or above it the poll is running. */

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Open personal mail from the Clients inbox",
+  "changes": [
+    "Find personal email and team channels under Inbox → Accounts. A personal mailbox is marked Only you and has a shortcut to its settings.",
+    "Choose which agents can use a personal Gmail mailbox in its settings. Private mail replies stay restricted to the owner.",
+    "Transfer Gmail access to another person in your team. They accept by signing in to the same Google account.",
+    "Share a mailbox with the team after verifying delivery. An administrator enables read access, and sending has a separate control."
+  ]
+}

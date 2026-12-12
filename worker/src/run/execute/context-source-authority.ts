@@ -1,0 +1,159 @@
+import { currentDirectPageShare } from '../pa-tools/knowledge-direct-page-share.js'
+import { authorizeNativeFinanceSource } from './finance-native-source.js'
+import { authorizeMemorySource } from './memory-source-authority.js'
+import { authorizeEmailSourceReceipt } from './email-source-receipt.js'
+import { hashJsonValue } from '@deep/agent'
+import { channelInTeamWhere } from '@nessie/db'
+import { resolveRoomSharedMessages, viewerSatisfiesBasis, partitionByDisclosure } from '@nessie/runtime'
+import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvider,
+  loadSpaceViewer, preparePublishedBodyDisclosureRead } from '@nessie/knowledge'
+import { authorizePublishedPlatformSkillVersion, assertAgentSkillAllowed } from '@nessie/knowledge'
+import { BasisScopeSchema, PrivateConversationSourceSchema } from './disclosure-basis.js'
+import { resolveDisclosureViewer } from './disclosure-viewer.js'
+import type { ContextSourceReceipt } from './context-state-store.js'
+import type { RunExecuteJobPayload } from '@nessie/schemas'
+import type { ExecutionDependencies, RunContext } from './types.js'
+import { authorizeGoalRevisionReceipt } from './context-goal-archive.js'
+import { contextSourceReceiptHash, sourceReceiptFromSink } from './context-source-receipt.js'
+import { resolveRunLiveEntitlements } from '../run-live-authority.js'
+import { buildSpaceViewerPrincipal, resolveEffectiveUserId } from '../pa-tools/access.js'
+import { authorizeRunSkillMetadata } from './run-skill-index.js'
+
+export const currentContextSourceReceipt = (context: RunContext): ContextSourceReceipt =>
+  sourceReceiptFromSink(`run-source:${context.run.id}`, context.consumedSources)
+
+/** Re-resolve current UOA/team reach for each provider boundary; a saved source is no grant. */
+export const authorizeContextSources = async (
+  deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext,
+  receipts: readonly ContextSourceReceipt[],
+  onAuthorizedRole?: (role: string | null) => void,
+): Promise<void> => {
+  // A provider or native tool may outlive the previous admission receipt.
+  // Renew the same captured human before consuming its current entitlement proof.
+  await context.assertHumanAuthority?.()
+  const principalContext = { actorContext: payload.actorContext, agentId: context.agent.id }
+  const effectiveUserId = resolveEffectiveUserId(principalContext)
+  const liveEntitlements = effectiveUserId ? await resolveRunLiveEntitlements(deps.prisma, {
+    organizationId: context.channel.organizationId, userId: effectiveUserId,
+    actorContext: payload.actorContext,
+    uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
+  }) : undefined
+  const viewer = await resolveDisclosureViewer(deps.prisma, payload, context.channel.organizationId,
+    context.channel.owningTeamId ?? context.channel.teamId, liveEntitlements)
+  if (viewer.kind === 'denied') throw new Error('Context authority was revoked')
+  const spaceViewer = await loadSpaceViewer(deps.prisma, context.channel.organizationId,
+    // Revalidate as the same principal that admitted the knowledge read. The
+    // requesting person's private space is not the bot's own document home.
+    buildSpaceViewerPrincipal(principalContext), {
+      effectiveUserId,
+      liveEntitlements,
+      teamId: context.channel.owningTeamId ?? context.channel.teamId,
+    })
+  const provider = createNativeKnowledgeProvider(deps.prisma)
+  for (const receipt of receipts) {
+    await authorizeGoalRevisionReceipt(deps, payload, context, receipt)
+    const basis = BasisScopeSchema.array().parse(receipt.basis)
+    const privateSources = PrivateConversationSourceSchema.array().parse(receipt.privateSources)
+    const shared = receipt.versions.filter(source => source.sharedIntoChannelId)
+    const sharedMessages = shared.length ? await deps.prisma.message.findMany({ where: {
+      id: { in: shared.map(source => source.id) }, thread: { channelId: context.channel.id },
+    }, include: { basisScopes: true, disclosureSources: true } }) : []
+    const grants = shared.length ? await resolveRoomSharedMessages(deps.prisma, {
+      channelId: context.channel.id, organizationId: context.channel.organizationId,
+      sourceActor: payload.actorContext,
+      messages: sharedMessages.map(message => ({ agentId: message.agentId, basis: message.basisScopes,
+        disclosureSources: message.disclosureSources, messageId: message.id })),
+    }) : new Map<string, string>()
+    if (shared.some(source => source.sharedIntoChannelId !== context.channel.id
+      || grants.get(source.id) !== source.sharedByUserId
+      || hashJsonValue(sharedMessages.find(message => message.id === source.id)?.content) !== source.hash)) {
+      throw new Error('A retained conversation share was revoked')
+    }
+    const impliedByShares = new Set(receipt.sharedScopes.map(scope => `${scope.scopeType}:${scope.scopeId}`))
+    const pageShareIds = new Set(receipt.versions.flatMap(source =>
+      source.kind === 'knowledge_version' && source.knowledgePageShare ? [source.knowledgePageShare.id] : []))
+    // Only a version-bound share can be satisfied below. Other basis rows still require ordinary viewer reach.
+    const ordinaryBasis = basis.filter(scope =>
+      scope.scopeType !== 'knowledge_page_share' || !pageShareIds.has(scope.scopeId))
+    // Unknown authors constrain disclosure; reading still requires current access to every source channel.
+    if (receipt.source.version !== '1'
+      || receipt.source.hash !== contextSourceReceiptHash({ ...receipt, basis, privateSources })
+      || !viewerSatisfiesBasis(ordinaryBasis, viewer, shared.length ? impliedByShares : new Set())
+      || privateSources.some(source =>
+        !basis.some(scope => scope.scopeType === 'channel' && scope.scopeId === source.sourceChannelId))) {
+      throw new Error('A retained context source was revoked or cannot be traced')
+    }
+    for (const source of receipt.versions ?? []) {
+      if (source.kind === 'finance_native') {
+        await authorizeNativeFinanceSource(deps, payload, context, source)
+        continue
+      }
+      if (source.kind === 'thought' || source.kind === 'remember_revision') {
+        await authorizeMemorySource(deps, payload, context, source)
+        continue
+      }
+      if (source.kind === 'platform_skill_release') {
+        await authorizeRunSkillMetadata(deps.prisma, context, source)
+        continue
+      }
+      if (source.kind === 'email_message') {
+        await authorizeEmailSourceReceipt(deps.prisma, payload, context, source)
+        continue
+      }
+      if (source.kind === 'platform_skill_version') {
+        await authorizePublishedPlatformSkillVersion(deps.prisma, source)
+        const version = await deps.prisma.platformSkillVersion.findUnique({ where: { id: source.id },
+          select: { page: { select: { skillId: true } } } })
+        if (!version) throw new Error('A retained platform skill is unavailable')
+        if (context.admittedSkillReleases
+          && context.admittedSkillReleases[version.page.skillId] !== source.version) {
+          throw new Error('A retained platform skill was not admitted at this release')
+        }
+        await assertAgentSkillAllowed(deps.prisma, context.agent.id, version.page.skillId, context.admittedSkillIds)
+        continue
+      }
+      if (source.kind === 'message' && !source.sharedIntoChannelId) {
+        const message = await deps.prisma.message.findFirst({ where: { id: source.id, deletedAt: null,
+          thread: { channel: { organizationId: context.channel.organizationId,
+            ...channelInTeamWhere(context.channel.owningTeamId ?? context.channel.teamId) } } },
+        include: { basisScopes: true, disclosureSources: true } })
+        if (!message || hashJsonValue(message.content) !== source.hash
+          || partitionByDisclosure([message], viewer).visible.length !== 1) {
+          throw new Error('An admitted conversation source was revoked or changed')
+        }
+        continue
+      }
+      if (source.kind !== 'knowledge_version') continue
+      const row = await deps.prisma.knowledgePageVersion.findUnique({ where: { id: source.id },
+        include: { page: true, basisScopes: true, disclosureSources: true } })
+      const space = row && await provider.getSpace(context.channel.organizationId, row.page.spaceId)
+      let releasedBody = false
+      if (source.disclosureGrantId && row) {
+        if (context.emailTriggerReply && context.emailTriggerReply.scope.projectId !== row.page.projectId) {
+          throw new Error('An admitted project body is outside this reviewed email scope')
+        }
+        const readRelease = await preparePublishedBodyDisclosureRead(deps.prisma, {
+          organizationId: context.channel.organizationId, versionId: source.id, viewer,
+        })
+        const release = await readRelease(deps.prisma)
+        if (release?.id !== source.disclosureGrantId) throw new Error('An admitted document body share was revoked')
+        releasedBody = true
+      }
+      const share = source.knowledgePageShare
+      const liveShare = share && row && space && !row.page.deletedAt && viewer.kind === 'user'
+        ? await currentDirectPageShare(deps.prisma, payload.actorContext, spaceViewer, space,
+          { ...row.page, deletedAt: null })
+        : null
+      const homeReadable = share ? liveShare?.id === share.id && liveShare.teamId === share.teamId
+        && source.knowledgeSpaceId === space?.id
+        && basis.some(scope => scope.scopeType === 'knowledge_page_share' && scope.scopeId === share.id)
+        : space && canReadSpace(space, spaceViewer)
+      if (!row || !space || row.page.deletedAt || !homeReadable
+        || source.knowledgeSpaceId !== undefined && row.page.spaceId !== source.knowledgeSpaceId
+        || String(row.versionNumber) !== source.version
+        || (row.sourceContentHash ?? hashJsonValue(row.body)) !== source.hash
+        || !releasedBody && !canReadKnowledgePageVersion(row, viewer)) throw new Error('An admitted document version was revoked')
+    }
+  }
+  onAuthorizedRole?.(spaceViewer.organizationRole)
+}

@@ -19,15 +19,18 @@ import type { SpreadsheetSelection } from '@nessie/schemas'
 
 import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { runSendMessageTool } from './message-delivery.js'
+import { postAgentArtifactMessage } from './message-delivery.js'
+import { resolveEffectiveUserId } from './access.js'
 import {
+  defaultSpreadsheetSpaceId,
   openSpreadsheetPage,
   openSpreadsheetSpace,
   spreadsheetActorFor,
   spreadsheetAttributionFor,
   spreadsheetServiceFor,
 } from './spreadsheet-access.js'
-import { createAgentPresencePublisher } from './spreadsheet-presence.js'
+import { createAgentPresencePublisher } from './collaboration-presence.js'
+import { createSpreadsheetPresence } from './spreadsheet-presence.js'
 import { truncate } from './tool-output.js'
 
 /**
@@ -84,13 +87,6 @@ const presenceTarget = async (
   }
 }
 
-/**
- * A run is one presence participant on a page's lane. Not `runId:pageId`:
- * `SpreadsheetPresenceFrameSchema` caps `clientId` at 64 characters, two uuids
- * and a colon are 73, and the frame was dropped without a word.
- */
-export const agentPresenceClientId = (runId: string): string => `run:${runId}`
-
 const rowsOf = (value: unknown): (string | number | boolean | null)[][] | undefined => {
   if (!Array.isArray(value)) return undefined
   return value.map((row) =>
@@ -123,12 +119,12 @@ export const runSheetTool = async (
   const actor = await spreadsheetActorFor(context)
   const ref = { organizationId: String(context.channel.organizationId), pageId }
 
-  const presence = createAgentPresencePublisher(service, {
-    ...ref,
-    actor,
-    clientId: agentPresenceClientId(context.run.id),
-    canWrite: opened.canWrite,
-  })
+  // The shared collaboration publisher carries the frames; the spreadsheet's
+  // own plan decides them. A read tool reads, a write tool writes.
+  const presence = createSpreadsheetPresence(
+    createAgentPresencePublisher(context, { resourceId: pageId, surface: 'spreadsheet', canWrite: opened.canWrite }),
+    { mode: reads ? 'reading' : 'writing' },
+  )
 
   const target = await presenceTarget(service, ref, args)
   if (target) {
@@ -179,7 +175,7 @@ export const runSheetCreateTool = async (
   context: BuiltinToolRuntimeContext,
   args: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const spaceId = str(args.spaceId) ?? ''
+  const spaceId = str(args.spaceId) ?? await defaultSpreadsheetSpaceId(context)
   const title = str(args.title) ?? ''
   if (!title) throw new Error('title is required.')
   const space = await openSpreadsheetSpace(context, spaceId)
@@ -307,6 +303,9 @@ const importSpreadsheet = async (
 
 // -------------------------------------------------------------------- export
 
+/** The export exists, but its requested message destination refused delivery. */
+export class SheetExportDeliveryError extends Error {}
+
 export const runSheetExportTool = async (
   context: BuiltinToolRuntimeContext,
   args: Record<string, unknown>,
@@ -341,19 +340,28 @@ export const runSheetExportTool = async (
       teamId: opened.page.teamId ?? null,
       spaceId: opened.page.spaceId,
     },
-    uploaderId: null,
+    // Use the same admitted requester as send_message's pending-upload claim,
+    // never an owner supplied in the model's export arguments.
+    uploaderId: resolveEffectiveUserId(context),
   })
 
+  const saved = {
+    attachmentId: stored.attachment.id,
+    filename: file.filename,
+    mime: file.mime,
+    bytes: file.bytes.byteLength,
+    downloadUrl: `/api/attachments/${stored.attachment.id}`,
+  }
   const postTo = asRecord(args.postTo)
   const channelId = str(postTo.channelId)
   const threadId = str(postTo.threadId)
   if (channelId || threadId) {
-    // Delegated to the one message door rather than writing a second one: it
+    // Agent output through the one message door rather than a new human turn: it
     // resolves the destination, refuses a single-member assistant DM and stamps
     // the run's disclosure basis on the post. A run with nobody to act as
     // cannot use it, and is told so with the attachment id in hand.
     try {
-      const posted = await runSendMessageTool(context, {
+      const posted = await postAgentArtifactMessage(context, {
         attachmentIds: [stored.attachment.id],
         content: `Export of “${opened.page.title}” as ${format.toUpperCase()}.`,
         ...(channelId ? { channelId } : {}),
@@ -362,37 +370,27 @@ export const runSheetExportTool = async (
       return {
         inputSummary: summarize(args, 'sheet_export'),
         outputPreview: JSON.stringify({
-          attachmentId: stored.attachment.id,
-          filename: file.filename,
+          attachmentId: saved.attachmentId,
+          filename: saved.filename,
           posted: true,
           detail: posted.outputPreview,
         }),
         toolName: 'sheet_export',
       }
     } catch (error) {
-      return {
-        inputSummary: summarize(args, 'sheet_export'),
-        outputPreview: JSON.stringify({
-          attachmentId: stored.attachment.id,
-          filename: file.filename,
-          posted: false,
-          error: error instanceof Error ? error.message : String(error),
-          hint: 'The file is stored; attach it to your own reply with this attachmentId.',
-        }),
-        toolName: 'sheet_export',
-      }
+      throw new SheetExportDeliveryError(JSON.stringify({
+        attachmentId: saved.attachmentId,
+        filename: saved.filename,
+        downloadUrl: saved.downloadUrl,
+        posted: false,
+        error: error instanceof Error ? error.message : String(error),
+      }))
     }
   }
 
   return {
     inputSummary: summarize(args, 'sheet_export'),
-    outputPreview: JSON.stringify({
-      attachmentId: stored.attachment.id,
-      filename: file.filename,
-      mime: file.mime,
-      bytes: file.bytes.byteLength,
-      downloadUrl: `/api/v1/knowledge/attachments/${stored.attachment.id}`,
-    }),
+    outputPreview: JSON.stringify(saved),
     toolName: 'sheet_export',
   }
 }

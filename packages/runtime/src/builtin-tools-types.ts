@@ -1,4 +1,4 @@
-import type { ToolCategoryId } from '@nessie/schemas'
+import type { GoogleCapabilityId, MicrosoftCapabilityId, ToolCategoryId } from '@nessie/schemas'
 import type { ZodTypeAny } from 'zod'
 
 export type BuiltinToolDefinition = {
@@ -13,6 +13,18 @@ export type BuiltinToolDefinition = {
    * A new tool now has to say where it lives, or it does not compile.
    */
   category: ToolCategoryId
+  /**
+   * The tool only reads a calendar: the requesting person's own, or the team's
+   * week as each person allows. It sends, books and changes nothing and asks
+   * about no address outside the team. An agent working for a supervised
+   * member keeps these while the rest of the `email-calendar` category is
+   * withheld (docs/standards/member-agent-rules.md → "Calendar reading").
+   */
+  calendarRead?: true
+  /** Provider capability checked by the Google credential selector before this operation. */
+  googleCapability?: GoogleCapabilityId
+  /** Provider capability checked by the Microsoft credential selector before this operation. */
+  microsoftCapability?: MicrosoftCapabilityId
   parameters: {
     type: 'object'
     properties: Record<string, unknown>
@@ -93,6 +105,8 @@ export type BuiltinToolDefinition = {
    * (`isPersonalAssistantToolEligible`).
    */
   requiresExplicitGrant?: boolean
+  /** This explicit grant also applies to the PA; it never inherits the tool on deployment. */
+  requiresPersonalAssistantGrant?: boolean
   /**
    * The call must pass a human (or auto-review) approval gate before it runs.
    * Declared here in code rather than as a seeded `PolicyRule`, because the
@@ -107,6 +121,8 @@ export type BuiltinToolDefinition = {
    * builtin tools predate the schema and continue to rely on `parameters`.
    */
   inputSchema?: ZodTypeAny
+  /** Server-only catalogue conversion uses this canonical schema instead of maintaining nested JSON twice. */
+  deriveParametersFromInputSchema?: true
   /**
    * Optional Zod output schema. When present, the handler's structured output
    * is validated against this schema before being returned to the agent.

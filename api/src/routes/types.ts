@@ -1,20 +1,28 @@
-import type { CredentialStore } from '@nessie/dashboard'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
+import type { SessionFilesTransport } from '@nessie/executor-manage'
 import type { PrismaClient } from '@prisma/client'
 import type {
   DeepCrmMcpIdentityService,
   DeepSignalMcpIdentityService,
   FileService,
   LedgerIdentityService,
+  DecisionModelClient,
   ModelClient,
+  UoaOrgRequestDeps,
 } from '@nessie/runtime'
 import type { CaptureConfig } from '@nessie/memory'
 import type { LifecycleState } from '../lifecycle.js'
 import type { createRealtimeHub } from '../realtime/hub.js'
-import type { createThoughtService } from '../sections/agents/public.js'
-import type { SecretStore } from '@nessie/mcp-manage'
+import type { createThoughtService } from '../services/thoughts.js'
+import type { LocalInferenceRelayHub } from '../services/local-inference-wake.js'
+import type { ExecutorDaemonWakeHub } from '../services/executor-daemon-wake.js'
+import type { DeepCrmAnnounceDeps, SecretStore } from '@nessie/mcp-manage'
 import type { ServerContext } from '../lib/server-context.js'
-import type { SpreadsheetRouteContext } from '../sections/knowledge/public.js'
+import type { LivePersonDisplayResolver, UoaRosterDeps } from '@nessie/team-admin'
+import type { UoaIdentityDirectory } from '../services/uoa-identity-directory.js'
+import type { SiteAgentDecisionClient } from '../services/site-agent-decision-client.js'
+import type { SiteAgentPilotConfig } from '../services/site-agent-pilot-config.js'
+import type { TeamDataConnections } from '@nessie/team-data'
 
 export type RealtimeHub = Awaited<ReturnType<typeof createRealtimeHub>>
 
@@ -29,7 +37,15 @@ export type ThoughtService = ReturnType<typeof createThoughtService>
  * inlined in `index.ts`. Behaviour is unchanged.
  */
 export type RouteDeps = ServerContext & {
+  /** Unbound until the canonical signed T3 resource broker is integrated. */
+  sessionFilesTransport?: SessionFilesTransport
   prisma: PrismaClient
+  deepCrmRosterTransport?: DeepCrmAnnounceDeps['rosterTransport']
+  payrollRosterTransport?: Pick<UoaRosterDeps, 'fetchImpl' | 'resolveHost'>
+  personDisplays: LivePersonDisplayResolver
+  uoaIdentityDirectory: UoaIdentityDirectory
+  /** Application-owned transport for pairing/step-up UOA requests, never request input. */
+  executorAuthorityTransport?: UoaOrgRequestDeps
   /**
    * This server's own shutdown state, read by the health routes: once a drain
    * starts, `/api/health/ready` answers 503 and the load balancer stops sending
@@ -39,9 +55,13 @@ export type RouteDeps = ServerContext & {
   lifecycle: LifecycleState
   realtimeHub: RealtimeHub
   sharedModelClient: ModelClient | null
+  siteAgentDecisionClient?: SiteAgentDecisionClient | null
   messageMemoryCaptureConfig: CaptureConfig | null
   thoughtService: ThoughtService | null
   ledgerIdentity: LedgerIdentityService | null
+  decisionClient?: DecisionModelClient
+  siteAgentPilot?: SiteAgentPilotConfig | null
+  siteAgentFrameOrigin?: string | null
   deepSignalMcpIdentity: DeepSignalMcpIdentityService | null
   /**
    * Nessie's DeepCRM caller (app key + UOA delegation + signed context), null
@@ -65,8 +85,17 @@ export type RouteDeps = ServerContext & {
    * connector UI does.
    */
   mcpSecretStore: SecretStore
-  /** Shared write-only credential store for dashboard sources and secret cards. */
-  dashboardCredentials?: CredentialStore
-  /** Process-wide spreadsheet service shared between knowledge routes and `/mcp`. */
-  spreadsheetContext?: SpreadsheetRouteContext
+  /**
+   * This replica's local-inference transport: the host sockets and worker
+   * channels it holds, its frame watch table, and the listener-driven pushes.
+   * One per built app, never module state (`services/local-inference-wake.ts`).
+   */
+  localInferenceRelay: LocalInferenceRelayHub
+  /**
+   * This replica's daemon doorbells: the executor sockets it holds and the
+   * listener that wakes them (`services/executor-daemon-wake.ts`).
+   */
+  executorDaemonWake: ExecutorDaemonWakeHub
+  /** This process's team-database connections (docs/plans/2026-11-17-team-databases/storage.md). */
+  teamData: TeamDataConnections
 }

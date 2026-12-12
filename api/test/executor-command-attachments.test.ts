@@ -1,3 +1,4 @@
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -14,10 +15,10 @@ import Fastify from 'fastify'
 
 import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
 import { rateLimitFor, resolveGlobalRateLimitBucket } from '../src/routes/auth-rate-limit.js'
-import { registerExecutorDaemonRoutes } from '../src/sections/executors/routes/executor-daemon-routes.js'
-import { registerCreateThreadMessageRoute } from '../src/sections/messaging/routes/thread-message-create.js'
-import { registerUploadRoutes } from '../src/sections/knowledge/routes/uploads.js'
-import { createFeedback, FeedbackServiceError } from '../src/sections/billing-platform/services/feedback.js'
+import { registerExecutorDaemonRoutes } from '../src/routes/executor-daemon-routes.js'
+import { registerCreateThreadMessageRoute } from '../src/routes/thread-message-create.js'
+import { registerUploadRoutes } from '../src/routes/uploads.js'
+import { createFeedback, FeedbackServiceError } from '../src/services/feedback.js'
 import {
   ATTACHMENT_SECRET,
   attachmentTestPrisma,
@@ -54,6 +55,7 @@ const withApp = async (
   const app = Fastify({ logger: false })
   registerRawBodyJsonParser(app)
   const deps = {
+    personDisplays: createLivePersonDisplayResolver(),
     authSecret: 'executor-command-attachment-route-test-secret',
     buildChannelRealtimeScopes: () => [],
     encryptionKeyRing: ATTACHMENT_SECRET,
@@ -65,18 +67,12 @@ const withApp = async (
     requireActorContext: () => ({
       actor: { actorType: 'user', actorId: viewerId, roles: ['member'] },
       actionContext: { requestId: randomUUID() },
-      tenant: { organizationId: world.organizationId },
+      tenant: { organizationId: world.organizationId, teamId: world.teamId },
     }),
   }
-  await app.register(async (scoped) => {
-    registerExecutorDaemonRoutes(scoped, deps as never)
-  }, { prefix: '/api/v1/executors' })
-  await app.register(async (scoped) => {
-    registerUploadRoutes(scoped, deps as never)
-  }, { prefix: '/api/v1/knowledge' })
-  await app.register(async (scoped) => {
-    registerCreateThreadMessageRoute(scoped, deps as never)
-  }, { prefix: '/api/v1/messaging' })
+  registerExecutorDaemonRoutes(app, deps as never)
+  registerUploadRoutes(app, deps as never)
+  registerCreateThreadMessageRoute(app, deps as never)
   await app.ready()
   try {
     await run({ app, as: (userId) => { viewerId = userId }, world })
@@ -88,7 +84,7 @@ const withApp = async (
 
 const postUpload = (app: Harness['app'], payload: unknown) => app.inject({
   method: 'POST',
-  url: '/api/v1/executors/daemon/commands/attachment',
+  url: '/api/executor-daemon/commands/attachment',
   payload: payload as Record<string, unknown>,
 })
 
@@ -105,7 +101,7 @@ const readAs = async (harness: Harness, userId: string, attachmentId: string, th
   harness.as(userId)
   const response = await harness.app.inject({
     method: 'GET',
-    url: `/api/v1/knowledge/attachments/${attachmentId}${thumbnail ? '/thumbnail' : ''}`,
+    url: `/api/attachments/${attachmentId}${thumbnail ? '/thumbnail' : ''}`,
   })
   return response.statusCode
 }
@@ -130,7 +126,7 @@ dbTest('the upload route takes a screenshot past the global body limit, once', a
 
     const oversized = await app.inject({
       method: 'POST',
-      url: '/api/v1/executors/daemon/commands/attachment',
+      url: '/api/executor-daemon/commands/attachment',
       headers: { 'content-type': 'application/json' },
       payload: JSON.stringify({ dataBase64: 'A'.repeat(EXECUTOR_RESULT_IMAGE_MAX_BASE64_LENGTH + 32 * 1024) }),
     })
@@ -183,7 +179,7 @@ dbTest('an unsigned upload is answered without a byte reaching storage', async (
     // Past the raised limit, the body is not even read.
     const oversized = await app.inject({
       method: 'POST',
-      url: '/api/v1/executors/daemon/commands/attachment',
+      url: '/api/executor-daemon/commands/attachment',
       headers: { 'content-type': 'application/json' },
       payload: JSON.stringify({ ...forged, dataBase64: 'A'.repeat(EXECUTOR_RESULT_IMAGE_MAX_BASE64_LENGTH + 32 * 1024) }),
     })
@@ -195,7 +191,7 @@ dbTest('an unsigned upload is answered without a byte reaching storage', async (
 
 test('the upload route has its own per-IP bucket, sized to real traffic, before its body is read', () => {
   const bucket = resolveGlobalRateLimitBucket({
-    isPublic: true, method: 'POST', routePath: '/api/v1/executors/daemon/commands/attachment',
+    isPublic: true, method: 'POST', routePath: '/api/executor-daemon/commands/attachment',
   })
   assert.equal(bucket, 'executorAttachmentIp')
   const { bucket: storeKey, rule } = rateLimitFor(loadConfig({ argv: [], env: {} }), 'executorAttachmentIp')
@@ -203,7 +199,7 @@ test('the upload route has its own per-IP bucket, sized to real traffic, before 
   assert.deepEqual(rule, { max: 2 * EXECUTOR_ATTACHMENT_RATE_MAXIMUM, windowMs: 60_000 })
   // The other daemon routes keep the session floor.
   assert.equal(resolveGlobalRateLimitBucket({
-    isPublic: true, method: 'POST', routePath: '/api/v1/executors/daemon/commands/receipt',
+    isPublic: true, method: 'POST', routePath: '/api/executor-daemon/commands/receipt',
   }), 'executorDaemonSessionIp')
 })
 
@@ -256,7 +252,7 @@ dbTest('a screenshot is never re-linked to a message nor discarded as a pending 
       payload: { attachmentIds: [attachmentId], content: 'Look at this' },
     })
     assert.equal(posted.statusCode, 201, posted.body)
-    const deleted = await app.inject({ method: 'DELETE', url: `/api/v1/knowledge/attachments/${attachmentId}` })
+    const deleted = await app.inject({ method: 'DELETE', url: `/api/attachments/${attachmentId}` })
     assert.equal(deleted.statusCode, 404)
     const row = await world.prisma.attachment.findUniqueOrThrow({ where: { id: attachmentId } })
     assert.equal(row.messageId, null)
@@ -274,7 +270,7 @@ dbTest('a screenshot is not feedback its launching person can file, though they 
     const attachmentId = await uploadedScreenshot(harness)
     await assert.rejects(
       createFeedback(world.prisma, loadConfig({ argv: [], env: {} }), {
-        organizationId: world.organizationId, userId: world.holderId,
+        organizationId: world.organizationId, teamId: world.teamId, userId: world.holderId,
       }, { attachmentId, body: 'The page looks wrong', title: 'Screenshot' }),
       (error: unknown) => error instanceof FeedbackServiceError && error.code === 'INVALID_ATTACHMENT',
     )

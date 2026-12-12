@@ -23,7 +23,8 @@ node admin/e2e/tool-access-ui-proof/run.mjs
 Set `UI_PROOF_CHROMIUM_PATH` when Chrome is not at `C:/Program Files/Google/Chrome/Application/chrome.exe`.
 
 The run writes distinct `initial-`, `enabled-`, and `revoked-` screenshots to
-`artifacts/tool-access-ui-proof`, plus one JSON result on stdout. It waits for
-Save to settle, reloads the Agent Tools URL, and reads each switch state again.
+`artifacts/tool-access-ui-proof`, plus one JSON result on stdout. Each switch
+saves as it is pressed; the run waits for each save's response, reloads the
+Agent Tools URL, and reads each switch state again.
 Use the owner-only protected route for browser and peer tools; project ticket
 tools exercise the ordinary policy route.

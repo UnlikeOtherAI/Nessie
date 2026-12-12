@@ -4,6 +4,7 @@ import test from 'node:test'
 import type { MeResponse } from '@nessie/schemas'
 import { JSDOM } from 'jsdom'
 
+import { retireAppQueryClient } from './support/app-query-client.js'
 import { stubResizeObserver } from './support/resize-observer-stub'
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {
@@ -24,8 +25,12 @@ const { TransientMenuProvider } = await import(
   '../src/layouts/admin-shell/TransientMenuContext.js'
 )
 const { TeamSwitcher } = await import('../src/layouts/admin-shell/TeamSwitcher.js')
+const { initializeTestLocalization } = await import('./support/localization-assertions.js')
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+// The switcher is found by its label, so this file loads the app's words itself
+// rather than relying on whichever file ran before it.
+await initializeTestLocalization()
 
 const currentMe: MeResponse = {
   auth: {
@@ -142,12 +147,12 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
     const method = init?.method ?? 'GET'
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) as unknown : null
     calls.push({ body, method, path })
-    if (path === '/api/v1/identity/auth/me') return jsonResponse(currentMe)
-    if (path === '/api/v1/identity/auth/providers') return jsonResponse([])
-    if (path === '/api/v1/identity/teams/invitations/invite-1/accept') {
+    if (path === '/api/auth/me') return jsonResponse(currentMe)
+    if (path === '/api/auth/providers') return jsonResponse([])
+    if (path === '/api/v1/identity/team/invitations/invite-1/accept') {
       return jsonResponse({ ok: true, organizationId: 'uoa-org-2', teamId: 'uoa-team-2' })
     }
-    if (path === '/api/v1/identity/auth/uoa/team') {
+    if (path === '/api/auth/uoa/team') {
       return jsonResponse({ me: switchedMe, token: 'switched-token' })
     }
     return new Response('unexpected request', { status: 500 })
@@ -221,15 +226,15 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
       {
         body: { organizationId: 'uoa-org-2', teamId: 'uoa-team-2' },
         method: 'POST',
-        path: '/api/v1/identity/teams/invitations/invite-1/accept',
+        path: '/api/v1/identity/team/invitations/invite-1/accept',
       },
     )
     assert.deepEqual(
-      calls.find((call) => call.path === '/api/v1/identity/auth/uoa/team'),
+      calls.find((call) => call.path === '/api/auth/uoa/team'),
       {
         body: { organizationId: 'uoa-org-2', teamId: 'uoa-team-2' },
         method: 'POST',
-        path: '/api/v1/identity/auth/uoa/team',
+        path: '/api/auth/uoa/team',
       },
     )
     assert.equal(container.querySelector('output')?.getAttribute('data-location'), '/channels')
@@ -238,6 +243,7 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
     await act(async () => root.unmount())
     container.remove()
     queryClient.clear()
+    await retireAppQueryClient()
     dom.window.localStorage.clear()
     globalThis.fetch = previousFetch
     restoreDom()

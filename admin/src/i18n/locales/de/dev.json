@@ -1,0 +1,850 @@
+{
+  "title": "Dev",
+  "stage": {
+    "attention": "Wartet auf Sie",
+    "running": "Läuft",
+    "idle": "Ruht",
+    "finished": "Abgeschlossen",
+    "count_one": "{{count}} {{stage}}",
+    "count_other": "{{count}} {{stage}}"
+  },
+  "row": {
+    "label": "{{title}} — {{program}} auf {{computer}}",
+    "title": "{{program}} im Ordner {{folder}}",
+    "waiting": "Wartet auf Eingabe",
+    "pending": {
+      "approval": "Braucht eine Freigabe",
+      "question": "Hat eine Frage",
+      "secret": "Bittet um ein Geheimnis"
+    },
+    "waitingIn": "Eingabe in {{program}} nötig",
+    "elapsed": "Läuft seit {{duration}}",
+    "updated": "Aktualisiert {{time}}",
+    "pullRequest": "Pull-Request Nr. {{number}}",
+    "pendingElsewhere": "Wartet auf Freigabe in {{program}}"
+  },
+  "filter": {
+    "label": "Liste eingrenzen",
+    "allPrograms": "Alle Programme",
+    "allComputers": "Alle Computer"
+  },
+  "empty": {
+    "nothing": "Auf den Computern, die Sie erreichen, läuft nichts.",
+    "nothingLive": "Gerade läuft nichts. Ältere Arbeit steht in den Abschnitten darunter."
+  },
+  "list": {
+    "loading": "Ihre Computer werden gelesen…",
+    "error": "Ihre Computer konnten nicht gelesen werden.",
+    "more": "Weitere Sitzungen laden"
+  },
+  "home": {
+    "loading": "Ihre Computer werden gelesen…",
+    "pick_one": "{{count}} Arbeit läuft",
+    "pick_other": "{{count}} Arbeiten laufen",
+    "pickBody": "Wählen Sie eine in der Liste, um ihr live zuzusehen.",
+    "nothing": "Gerade läuft nichts",
+    "nothingBody": "Arbeit erscheint hier, sobald ein Agent Claude Code, Codex oder ein Befehlsfenster auf einem Computer startet, den Sie erreichen — und ebenso Arbeit, die Sie selbst dort starten.",
+    "browse": "Sitzung auswählen"
+  },
+  "watch": {
+    "back": "Zurück zu Dev",
+    "facts": "{{program}} im Ordner {{folder}}",
+    "existing": "außerhalb von Nessie gestartet",
+    "turns_one": "{{count}} Zug",
+    "turns_other": "{{count}} Züge",
+    "cost": "Bisher {{amount}} USD",
+    "close": "Beenden",
+    "closing": "Wird beendet…",
+    "closeFailed": "Das hat den Computer nicht erreicht. Er ist vielleicht offline — versuchen Sie es gleich noch einmal."
+  },
+  "sections": {
+    "working": "In Arbeit",
+    "settled": "Ruhend",
+    "computers": "Computer",
+    "active": "Aktive Sitzungen",
+    "idle": "Ruhende Sitzungen",
+    "finished": "Abgeschlossene Sitzungen"
+  },
+  "presence": {
+    "offline": "Antwortet nicht",
+    "paused": "Ausgeschaltet",
+    "error": "Fehler",
+    "pending_pairing": "Nicht abgeschlossen",
+    "revoked": "Getrennt"
+  },
+  "computer": {
+    "label": "{{name}} — {{readings}}",
+    "running_one": "{{count}} läuft hier",
+    "running_other": "{{count}} laufen hier",
+    "none": "Es ist noch kein Computer verbunden."
+  },
+  "monitor": {
+    "cpu": "CPU",
+    "gpu": "GPU",
+    "memory": "Arbeitsspeicher",
+    "disk": "Festplatte",
+    "processes": "Aufwendigste Prozesse",
+    "process": "Prozess",
+    "history": "Letzte 60 Sekunden",
+    "cpuHistory": "CPU-Auslastung über 60 Sekunden",
+    "gpuHistory": "GPU-Auslastung über 60 Sekunden",
+    "capacity": "{{used}} von {{total}} GiB belegt",
+    "uptime": "Betriebszeit: {{count}} Stunden",
+    "unavailable": "Dieser Computer sendet noch keine Systemmesswerte.",
+    "offline": "Antwortet nicht. Messwerte erscheinen, wenn der Computer wieder verbunden ist.",
+    "online": "Online",
+    "notFound": "Dieser Computer ist nicht verfügbar.",
+    "retry": "Erneut versuchen",
+    "stale": "Letzte Messung: {{time}}. Warten auf die nächste Meldung des Computers.",
+    "historyStale": "60 Sekunden bis zur letzten Messung",
+    "noGpu": "Kein GPU-Messwert.",
+    "noReading": "Kein Messwert."
+  },
+  "subscriptions": {
+    "title": "Abonnements",
+    "waiting": "Warten auf Kontodaten von diesem Computer.",
+    "remaining": "{{value}} % übrig",
+    "resets": "Zurücksetzung: {{time}}",
+    "window": {
+      "session": "Aktuelles Zeitfenster",
+      "weekly": "Wöchentlich",
+      "monthly": "Monatlich",
+      "other": "Weiteres Limit"
+    },
+    "status": {
+      "not_installed": "{{program}} ist auf {{computer}} nicht installiert.",
+      "signed_out": "Bei {{program}} auf {{computer}} nicht angemeldet. Melden Sie sich dort an, um die Limits zu sehen.",
+      "unavailable": "{{program}} hat keine Nutzungslimits für dieses Konto gemeldet.",
+      "unsupported": "{{program}} meldet für diesen Kontotyp keine Abonnementlimits."
+    },
+    "hint": "Claude-Code- und Codex-Anmeldungen auf diesem Computer.",
+    "program": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "kimi": "Kimi",
+      "grok": "Grok-Website",
+      "grok_build": "Grok Build",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "opencode": "OpenCode Go"
+    }
+  },
+  "chat": {
+    "title": "Unterhaltung",
+    "recent": "Aktuelle Nachrichten werden angezeigt. Ältere Einträge bleiben auf {{computer}}.",
+    "empty": "Es wurde noch keine Unterhaltung aufgezeichnet.",
+    "message": "Nachricht",
+    "interrupt": "Unterbrechen",
+    "error": "Die Anfrage konnte nicht bestätigt werden. Erneutes Versuchen prüft dieselbe Anfrage ohne doppelte Zustellung.",
+    "retry": "Erneut versuchen",
+    "statusError": "Der Zustellstatus konnte nicht geladen werden.",
+    "unavailable": "Aus Nessie können Sie keine Nachrichten an diese Sitzung senden. Fahren Sie im ursprünglichen Client auf {{computer}} fort.",
+    "readOnly": "Nur lesen. Nur die Person, die {{computer}} verbunden hat, kann Anfragen beantworten oder Eingaben senden.",
+    "role": {
+      "user": "Eingabe",
+      "assistant": "Assistent",
+      "tool": "Werkzeug",
+      "system": "System"
+    },
+    "part": {
+      "thinking": "Überlegungen",
+      "tool_call": "Werkzeugaufruf",
+      "tool_result": "Werkzeugergebnis",
+      "file_change": "Dateiänderung"
+    },
+    "send": {
+      "managed": "Senden",
+      "queue": "Für Codex einreihen (experimentell)",
+      "push": "An Claude senden (experimentell)"
+    },
+    "hint": {
+      "managed": "Sendet Ihre Nachricht an den Programmieragenten. Seine Berechtigungen bleiben erhalten.",
+      "queue": "Fügt eine Nachricht zur Warteschlange des ursprünglichen Codex-Clients hinzu. Nessie kann nicht bestätigen, wann sie gelesen wird.",
+      "push": "Sendet eine experimentelle Nachricht an die laufende Claude-Code-Sitzung. Nessie kann das Lesen nicht bestätigen.",
+      "decline": "Mit dem Senden lehnen Sie die Anfrage oben ab, und {{program}} erhält Ihre Nachricht als nächste Anweisung.",
+      "secret": "Fügen Sie ein Geheimnis nur in sein eigenes Feld oben ein: Eine Nachricht wird Teil der Unterhaltung."
+    },
+    "delivery": {
+      "pending": "Warten auf die Zustellbestätigung von {{computer}}…",
+      "accepted": "{{computer}} hat die Anfrage angenommen. Das bestätigt nicht, dass der Agent sie gelesen hat.",
+      "failed": "{{computer}} hat die Anfrage abgelehnt. Sie wurde nicht zugestellt.",
+      "outcome_unknown": "Nessie konnte die Zustellung nicht bestätigen und sendet diese Anfrage nicht erneut. Prüfen Sie die Sitzung auf {{computer}}, bevor Sie erneut senden.",
+      "expired": "Die Anfrage ist vor Bestätigung der Zustellung abgelaufen. Prüfen Sie die Sitzung auf {{computer}}, bevor Sie erneut senden.",
+      "queued": "{{computer}} hat die Nachricht in die Warteschlange gestellt.",
+      "delivered": "An {{program}} zugestellt."
+    },
+    "share": "Teilen",
+    "tool": "Werkzeug: {{name}}",
+    "offlineHint": "Sie können senden, wenn {{computer}} wieder verbunden ist.",
+    "restore": "Nachricht bearbeiten",
+    "remoteComputer": "der entfernte Computer",
+    "connected": "Mit {{computer}} verbunden",
+    "disconnected": "{{computer}} antwortet nicht. Sie können senden, wenn die Verbindung wiederhergestellt ist.",
+    "interruptRequested": "Unterbrechung auf {{computer}} angefordert.",
+    "declinePlaceholder": "Sagen Sie {{program}}, was es stattdessen tun soll",
+    "declineSend": "Ablehnen und senden",
+    "transcript": {
+      "loading": "Transkript wird geladen",
+      "error": "Das Transkript konnte nicht geladen werden.",
+      "expired": "Ältere Ereignisse sind abgelaufen.",
+      "turn_started": "Runde {{turn}} gestartet",
+      "turn_ended": "Runde {{turn}} beendet",
+      "pullRequest": "Pull Request Nr. {{number}}",
+      "startedAt": "Runde gestartet {{when}}"
+    }
+  },
+  "request": {
+    "pill": {
+      "needsYou": "Braucht Sie",
+      "waiting": "Wartet",
+      "elsewhere": "Wartet",
+      "answered": "Beantwortet",
+      "cancelled": "Abgebrochen",
+      "expired": "Abgelaufen",
+      "sending": "Wird gesendet",
+      "sent": "Gesendet"
+    },
+    "asks": {
+      "command": "{{program}} möchte einen Befehl ausführen",
+      "file_change": "{{program}} möchte Dateien ändern",
+      "permission": "{{program}} möchte ein Werkzeug verwenden",
+      "question": "{{program}} hat eine Frage",
+      "secret": "{{program}} braucht ein Geheimnis"
+    },
+    "command": {
+      "folder": "Ordner: {{folder}}"
+    },
+    "files": {
+      "label": "Dateien",
+      "add": "Neu",
+      "update": "Geändert",
+      "delete": "Gelöscht",
+      "move": "Verschoben",
+      "diff": "Änderungen anzeigen"
+    },
+    "decision": {
+      "approve": {
+        "accept": "Freigeben",
+        "accept_for_session": "Für diese Sitzung freigeben"
+      },
+      "allow": {
+        "accept": "Erlauben",
+        "accept_for_session": "Für diese Sitzung erlauben"
+      },
+      "decline": "Ablehnen",
+      "cancel": "Zug stoppen"
+    },
+    "question": {
+      "previous": "Zurück",
+      "next": "Weiter",
+      "submit": "Absenden",
+      "progress": "Frage {{index}} von {{count}}",
+      "secretHelp": "Beim Tippen verborgen. Nessie zeigt es nicht noch einmal an."
+    },
+    "secret": {
+      "where": "Wird in {{destination}} auf {{computer}} gespeichert. Es erscheint nie in dieser Unterhaltung, und Nessie behält es nicht.",
+      "whereEnv": "Wird als {{envName}} in {{destination}} auf {{computer}} gespeichert. Es erscheint nie in dieser Unterhaltung, und Nessie behält es nicht.",
+      "whereComputer": "Geht direkt an {{computer}}. Es erscheint nie in dieser Unterhaltung, und Nessie behält es nicht.",
+      "save": "In {{destination}} speichern",
+      "send": "Senden"
+    },
+    "elsewhere": {
+      "approval": "Wartet auf Freigabe in {{program}} auf {{computer}}. Antworten Sie dort.",
+      "answer": "Wartet auf eine Antwort in {{program}} auf {{computer}}. Antworten Sie dort."
+    },
+    "offline": "Sie können antworten, wenn {{computer}} wieder verbunden ist.",
+    "delivery": {
+      "pending": "Warten, bis {{computer}} Ihre Antwort bestätigt …",
+      "accepted": "{{computer}} hat Ihre Antwort angenommen.",
+      "failed": "{{computer}} hat Ihre Antwort abgelehnt, daher wurde nichts angewendet. Antworten Sie erneut oder prüfen Sie die Sitzung auf {{computer}}.",
+      "outcome_unknown": "Nessie konnte nicht bestätigen, dass {{computer}} Ihre Antwort erhalten hat. Wenn die Anfrage hier noch wartet, antworten Sie erneut; {{computer}} nimmt nur eine Antwort an.",
+      "expired": "Ihre Antwort ist abgelaufen, bevor {{computer}} sie bestätigt hat. Wenn die Anfrage hier noch wartet, antworten Sie erneut."
+    },
+    "refusal": {
+      "notPending": "Diese Anfrage wurde bereits beantwortet, abgebrochen oder ist abgelaufen, daher wurde Ihre Antwort nicht angewendet.",
+      "notAnswerable": "Nur {{program}} auf {{computer}} kann diese Anfrage beantworten, daher wurde Ihre Antwort nicht angewendet. Antworten Sie dort.",
+      "alreadyAnswered": "Eine andere Antwort auf diese Anfrage ist bereits unterwegs zu {{computer}}, vielleicht aus einem anderen Tab, daher wurde Ihre nicht gesendet. Wartet die Anfrage danach noch, antworten Sie erneut.",
+      "invalid": "Diese Antwort passt nicht zur Anfrage, daher wurde sie nicht gesendet. Prüfen Sie die Anfrage und antworten Sie erneut.",
+      "unavailable": "{{computer}} antwortet gerade nicht, daher wurde Ihre Antwort nicht gesendet. Antworten Sie erneut, wenn der Computer wieder verbunden ist.",
+      "other": "Nessie hat Ihre Antwort abgelehnt, daher wurde nichts angewendet. Prüfen Sie die Anfrage und antworten Sie erneut, falls sie noch wartet."
+    },
+    "settled": {
+      "accept": "Sie haben das freigegeben.",
+      "accept_for_session": "Sie haben das für den Rest der Sitzung freigegeben.",
+      "decline": "Sie haben das abgelehnt.",
+      "cancel": "Sie haben das abgelehnt und den Zug gestoppt.",
+      "answered": "Beantwortet.",
+      "answeredElsewhere": "In {{program}} auf {{computer}} beantwortet.",
+      "secretSaved": "In {{destination}} gespeichert.",
+      "secretSent": "An {{computer}} gesendet.",
+      "interrupted": "Abgebrochen, weil der Zug unterbrochen wurde.",
+      "cancelled": "Abgebrochen.",
+      "providerExited": "Abgelaufen, weil {{program}} beendet wurde.",
+      "computerRestarted": "Abgelaufen, weil {{computer}} neu gestartet wurde.",
+      "expired": "Abgelaufen.",
+      "approved": "Freigegeben.",
+      "approvedForSession": "Für den Rest der Sitzung freigegeben.",
+      "declined": "Abgelehnt.",
+      "declinedAndStopped": "Abgelehnt, und der Zug wurde gestoppt."
+    },
+    "earlier_one": "{{count}} frühere Anfrage",
+    "earlier_other": "{{count}} frühere Anfragen"
+  },
+  "detail": {
+    "checkDelivery": "Zustellung prüfen",
+    "draftNotSaved": "Die Nachricht wurde nicht gesendet, weil ihre Kopie zur Wiederherstellung nicht gespeichert werden konnte. Erlauben Sie den Website-Speicher und geben Sie Geheimnisse nur in die dafür vorgesehenen Felder ein.",
+    "activity": "Aktivität",
+    "inherited": "Aus früherer Arbeit",
+    "loading": "Wird geladen…",
+    "loadItem": "Vollständigen Eintrag laden",
+    "earlier": "Frühere Aktivitäten laden",
+    "historyFailed": "Dieser Verlauf konnte nicht geladen werden. Versuchen Sie es erneut.",
+    "historyUnavailable": "Der frühere Verlauf ist über diese Verbindung nicht verfügbar.",
+    "bodyUnavailable": "Der vollständige Eintrag ist über diese Verbindung nicht verfügbar.",
+    "requestUnavailable": "Sie können diese T3-Anfrage über diese Verbindung nicht beantworten.",
+    "viewerUnavailable": "Dieser Eintrag benötigt eine unterstützte Ansicht.",
+    "step": {
+      "pending": "Ausstehend",
+      "running": "In Bearbeitung",
+      "completed": "Abgeschlossen"
+    },
+    "unavailable": {
+      "source_conflict": "Diese T3-Sitzung kann über diese Verbindung noch nicht gelesen werden.",
+      "source_unavailable": "Diese T3-Sitzung kann über diese Verbindung noch nicht gelesen werden.",
+      "capture_incomplete": "Diese T3-Sitzung kann über diese Verbindung noch nicht gelesen werden.",
+      "retained_read_unbound": "Diese T3-Sitzung kann über diese Verbindung noch nicht gelesen werden.",
+      "client_unbound": "Diese T3-Sitzung kann über diese Verbindung noch nicht gelesen werden.",
+      "gateway_unbound": "Diese T3-Sitzung kann über diese Verbindung noch nicht gelesen werden.",
+      "offline": "Dieser Computer ist offline. Versuchen Sie es erneut, sobald er verbunden ist.",
+      "authority_expired": "Der Zugriff auf diese T3-Sitzung ist abgelaufen. Versuchen Sie es erneut, um den Zugriff zu prüfen."
+    },
+    "readOnly": "Sie können diese T3-Sitzung lesen. Änderungen und Antworten sind über diese Verbindung nicht verfügbar.",
+    "state": {
+      "empty": "Warten auf den T3-Verlauf…",
+      "cached": "Während der erneuten Verbindung wird der gespeicherte T3-Verlauf angezeigt.",
+      "synchronizing": "Verbindung mit T3 wird hergestellt…",
+      "live": "T3-Aktivität wird verfolgt.",
+      "deleted": "Diese T3-Sitzung ist nicht mehr verfügbar."
+    },
+    "loadWork": "Arbeitsdetails laden"
+  },
+  "notice": {
+    "approval": "{{program}} braucht Ihre Freigabe",
+    "question": "{{program}} hat eine Frage an Sie",
+    "secret": "{{program}} braucht ein Geheimnis von Ihnen",
+    "finished": "{{program}} ist fertig",
+    "failed": "{{program}} wurde mit einem Fehler beendet",
+    "body": "{{title}} · {{computer}}",
+    "open": "Sitzung öffnen",
+    "turnEnded": "{{program}} wartet auf Ihre nächste Nachricht"
+  },
+  "dashboard": {
+    "title": "Computerübersicht",
+    "layout": "Layout der Übersicht",
+    "accounts": "Kontolimits",
+    "left": "übrig",
+    "allowance": "Verbleibendes Kontingent",
+    "up": "Läuft seit {{days}} T {{hours}} Std",
+    "cores": "Kerne: {{value}}",
+    "load": "Last {{value}}",
+    "vram": "VRAM",
+    "capacity": "{{used}} / {{total}} GiB",
+    "free": "{{value}} GiB frei",
+    "history": "CPU- und GPU-Auslastung über 60 Sekunden",
+    "noProcesses": "Keine Prozessdaten.",
+    "privateAccounts": "Nur die Person, die einen Computer verbunden hat, kann dessen Kontolimits sehen.",
+    "resetDue": "Zurücksetzung fällig",
+    "resetIn": "Zurücksetzung in",
+    "accountStale": "Letzte Kontodaten: {{time}}",
+    "ci": "Fehlgeschlagene CI-Prüfungen",
+    "ciPullRequests": "Pull Requests mit fehlgeschlagenen Prüfungen",
+    "ciChecked": "GitHub geprüft {{time}}",
+    "layouts": {
+      "1a": "Anzeigen",
+      "1b": "Balken",
+      "1c": "Verlauf"
+    },
+    "state": {
+      "live": "Live",
+      "connecting": "Verbindung wird hergestellt…",
+      "offline": "Antwortet nicht",
+      "unavailable": "Warten auf Systemdaten",
+      "stale": "Letzte Daten",
+      "error": "Daten konnten nicht geladen werden"
+    },
+    "duration": {
+      "days": "{{days}} T {{hours}} Std",
+      "hours": "{{hours}} Std {{minutes}} Min",
+      "minutes": "{{minutes}} Min {{seconds}} Sek"
+    },
+    "quotaLoading": "Kontolimits werden gelesen…",
+    "noAccounts": "Noch keine Kontodaten. Melden Sie sich in Ihren Programmier-Apps auf einem verbundenen Computer an.",
+    "accountsUnavailable": "Kontodaten konnten nicht geladen werden.",
+    "grokSource": "Öffnen Sie die SysMon-App auf {{computer}} und melden Sie sich bei Grok an, um die Website-Limits zu lesen.",
+    "back": "Zurück zu Computern",
+    "resetCredits": "Verfügbare Zurücksetzungen: {{count}}",
+    "accountsIncomplete": "Einige Kontodaten konnten nicht angezeigt werden. Prüfen Sie die Anbietereinstellungen auf Ihren Computern.",
+    "cursorWindows": {
+      "totalPercentUsed": "Gesamt",
+      "autoPercentUsed": "Cursor-Modelle",
+      "apiPercentUsed": "Andere Modelle"
+    },
+    "accessDenied": "Sie haben keinen Zugriff auf Messwerte von {{computers}}.",
+    "readingsFailed": "Messwerte von {{computers}} konnten nicht geladen werden.",
+    "accountsDenied": "Sie haben keinen Zugriff auf diese Kontodaten.",
+    "accountsOffline": "Kontingente erscheinen wieder, sobald Ihre Computer verbunden sind.",
+    "accountsOfflineComputer": "Kontingente erscheinen wieder, sobald {{computer}} verbunden ist.",
+    "privateComputer": "Nur die Person, die {{computer}} verbunden hat, kann dessen Kontingente sehen.",
+    "offlineNumbers": "{{computer}} antwortet nicht; die Zahlen stammen aus der letzten Messung {{time}}.",
+    "offlineComputer": "{{computer}} antwortet nicht. Messwerte erscheinen nach der erneuten Verbindung.",
+    "lastReading": "Aus der letzten Messung {{time}}",
+    "accountUnnamed": "Kontoname nicht verfügbar",
+    "accountUnknown": "Konto unbekannt · separat pro Computer angezeigt",
+    "windowResetsIn": "{{window}} · Zurücksetzung in",
+    "accountReadFailed": "Die Limits von {{program}} auf {{computer}} konnten nicht gelesen werden. Melden Sie sich dort an und versuchen Sie es erneut."
+  },
+  "ciPage": {
+    "connectTitle": "GitHub-Prüfungen im Blick behalten",
+    "connectDescription": "Verbinde GitHub für dieses Team und wähle die Repositorys aus, denen du folgen möchtest.",
+    "manageConnection": "GitHub-Verbindung verwalten",
+    "reconnect": "Verbinden Sie GitHub für dieses Team erneut, um Pull Requests mit fehlgeschlagenen Prüfungen zu sehen.",
+    "unsupported": "Diese GitHub-Verbindung bietet keine Suche nach Repositorys und Pull Requests. Wähle unter Apps eine unterstützte GitHub-Verbindung.",
+    "connectionError": "Die GitHub-Verbindung dieses Teams konnte nicht gelesen werden.",
+    "repositories": "Repositorys",
+    "chooseRepositories": "Repositorys auswählen ({{count}})",
+    "searchRepositories": "GitHub-Repositorys suchen",
+    "searchPlaceholder": "Name der Organisation oder des Repositorys",
+    "repositoryHint": "Wähle die Repositorys aus, denen du folgen möchtest. Nur ausgewählte Repositorys werden geprüft.",
+    "searchError": "GitHub-Repositorys konnten nicht gesucht werden.",
+    "searching": "Repositorys werden gesucht…",
+    "noRepositories": "Keine Repositorys gefunden. Versuche es mit Inhaber/Repository.",
+    "searchIncomplete": "Es gibt weitere Treffer. Grenze die Suche ein.",
+    "done": "Fertig",
+    "perRepository": "Pull Requests pro Repository",
+    "sort": "Sortieren nach",
+    "sortBy": {
+      "newest": "Zuletzt aktualisiert zuerst",
+      "oldest": "Älteste Aktualisierungen zuerst",
+      "repository": "Repository-Name"
+    },
+    "refresh": "Aktualisieren",
+    "savedOnDevice": "Repository-Auswahl, Limits und Sortierung werden in diesem Browser auf diesem Gerät gespeichert.",
+    "notSaved": "Deine Auswahl gilt jetzt, konnte aber für das nächste Mal nicht gespeichert werden.",
+    "chooseTitle": "Repositorys zum Folgen auswählen",
+    "chooseDescription": "Wählen Sie Repositorys aus, um Pull Requests mit fehlgeschlagenen Prüfungen zu sehen.",
+    "loading": "GitHub-Prüfungen werden gelesen…",
+    "loadError": "GitHub-Prüfungen konnten nicht gelesen werden.",
+    "incomplete": "Einige GitHub-Ergebnisse konnten nicht geladen werden. Diese Liste ist möglicherweise unvollständig. Aktualisieren Sie sie, um es erneut zu versuchen.",
+    "unconfirmed": "In den prüfbaren Repositorys wurden keine fehlgeschlagenen Prüfungen gefunden.",
+    "clear": "Keine fehlgeschlagenen Prüfungen in deinen ausgewählten Repositorys.",
+    "updated": "Aktualisiert {{time}}"
+  },
+  "newSession": {
+    "action": "Neue Sitzung",
+    "title": "Neue Sitzung",
+    "description": "Der Programmieragent arbeitet in deinem Namen auf {{computer}} im gewählten Ordner. Dein persönlicher Assistent startet die Sitzung.",
+    "folder": "Ordner",
+    "path": "Unterordner",
+    "pathPlaceholder": "Optional, zum Beispiel apps/web",
+    "pathHint": "Innerhalb von {{folder}}. Leer lassen, um direkt in {{folder}} zu arbeiten.",
+    "prompt": "Was soll der Programmieragent tun?",
+    "promptPlaceholder": "Beschreiben Sie die Aufgabe, woran man erkennt, dass sie erledigt ist, und ob ein Pull Request geöffnet werden soll.",
+    "start": "Starten",
+    "retry": "Erneut versuchen",
+    "starting": "Sitzung auf {{computer}} wird gestartet…",
+    "waitingApproval": "Dein persönlicher Assistent braucht deine Zustimmung zum Start. Erteile sie in der Unterhaltung.",
+    "openConversation": "Unterhaltung öffnen",
+    "openAgents": "Agenten des Computers öffnen",
+    "sendRefused": "Nessie hat diesen Start nicht angenommen. Ändern Sie die Angaben und starten Sie erneut.",
+    "sendFailed": "Der Start hat Nessie nicht erreicht. Versuchen Sie es erneut — er startet nicht zweimal.",
+    "message": "Starte eine {{agent}}-Sitzung auf {{computer}} in {{folder}} mit der Aufgabe unten. Ich verfolge sie in Dev, du musst sie also nicht beobachten.\n\n{{prompt}}",
+    "unavailable": {
+      "computer_offline": "Für neue Programmiersitzungen muss dieser Computer online sein.",
+      "computer_paused": "Dieser Computer ist pausiert und nimmt keine neuen Sitzungen an. Setzen Sie ihn am Computer fort, um eine zu starten.",
+      "coding_sessions_off": "Programmiersitzungen sind auf diesem Computer deaktiviert.",
+      "codex_missing": "Codex ist auf diesem Computer nicht eingerichtet, daher kann hier keine Codex-Sitzung starten.",
+      "roots_missing": "Auf diesem Computer sind keine Ordner für Programmiersitzungen eingerichtet.",
+      "assistant_no_access": "Ihr persönlicher Assistent kann diesen Computer noch nicht nutzen. Fügen Sie ihn im Tab Agenten des Computers hinzu und versuchen Sie es erneut.",
+      "assistant_busy": "Ihr persönlicher Assistent ist in seiner Unterhaltung beschäftigt. Versuchen Sie es erneut, wenn er fertig ist.",
+      "model_unavailable": "Das gewählte Modell ist nicht verfügbar. Wähle ein anderes Modell oder prüfe die Anmeldung am Computer."
+    },
+    "refused": {
+      "coding_session_root_unknown": "Dieser Computer bietet {{folder}} nicht mehr an. Wählen Sie einen anderen Ordner.",
+      "coding_session_folder_unreachable": "Dieser Computer konnte {{folder}} nicht öffnen. Korrigiere den Unterordner oder wähle einen anderen Ordner und starte die Sitzung erneut.",
+      "coding_session_root_unavailable": "{{folder}} ist auf diesem Computer gerade nicht verfügbar.",
+      "coding_session_path_invalid": "Dieser Unterordner existiert in {{folder}} nicht.",
+      "coding_session_quota_exceeded": "Auf diesem Computer laufen bereits so viele Sitzungen, wie er zulässt. Schließen Sie eine und versuchen Sie es erneut.",
+      "outcome_unknown": "Nessie konnte den Sitzungsstart nicht bestätigen. Prüfe die Unterhaltung, bevor du es erneut versuchst.",
+      "not_started": "Die Sitzung wurde nicht gestartet. Dein persönlicher Assistent erklärt den Grund in der Unterhaltung.",
+      "other": "Die Sitzung wurde nicht gestartet. Dein persönlicher Assistent erklärt den Grund in der Unterhaltung.",
+      "coding_session_model_unavailable": "Das gewählte Modell ist nicht verfügbar. Wähle ein anderes Modell oder prüfe die Anmeldung am Computer."
+    },
+    "codingAgent": "Programmieragent",
+    "model": "Modell",
+    "effort": "Denkaufwand",
+    "providerDefault": "Standard",
+    "chooseModel": "Wähle ein Modell aus der aktuellen Liste.",
+    "modelsUnknown": "Die Modellauswahl ist noch unbekannt. Warte, bis der Computer sie meldet.",
+    "efforts": {
+      "minimal": "Minimal",
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch",
+      "xhigh": "Sehr hoch",
+      "max": "Maximal"
+    },
+    "modelRestricted": "{{model}} · Auf diesem Computer eingeschränkt"
+  },
+  "doorway": {
+    "title": "Verbinden Sie einen Computer, um Dev zu nutzen",
+    "body": "Dev zeigt die Tickets, die Ihre Agenten entwickeln, die Programmiersitzungen, die daran arbeiten, und die Rechner, auf denen sie laufen. Für den Anfang braucht ein Rechner Nessie Computer: eine kleine App, die Sie auf Ihrem Mac, PC oder Linux-Rechner installieren und mit diesem Team verbinden.",
+    "guide": "So funktioniert Nessie Computer"
+  },
+  "nav": {
+    "needsYou": "Wartet auf Sie",
+    "tickets": "Tickets in Arbeit",
+    "ticket": "{{title}}, {{status}}"
+  },
+  "work": {
+    "title": "Arbeit",
+    "views": "Welche Tickets angezeigt werden",
+    "view": {
+      "open": "In Arbeit",
+      "done": "Erledigt"
+    },
+    "columns": {
+      "ticket": "Ticket",
+      "stage": "Phase",
+      "working": "Wer daran arbeitet",
+      "pullRequest": "Pull Request"
+    },
+    "sessions_one": "{{count}} Sitzung",
+    "sessions_other": "{{count}} Sitzungen",
+    "notStarted": "Nicht gestartet",
+    "open": "{{key}} öffnen",
+    "loading": "Tickets in Entwicklung werden geladen…",
+    "loadError": "Die Tickets in Entwicklung konnten nicht geladen werden.",
+    "empty": {
+      "open": "Gerade wird kein Ticket entwickelt. Weisen Sie ein Ticket einem Agenten zu oder verschieben Sie es in eine Spalte, aus der ein Agent Tickets übernimmt — dann erscheint es hier.",
+      "done": "Die Entwicklung ist bei noch keinem Ticket abgeschlossen."
+    },
+    "allSessions": {
+      "title": "Alle Programmiersitzungen",
+      "description": "Jede Programmiersitzung auf den Computern, die Sie erreichen, auch ohne Ticket gestartete."
+    }
+  },
+  "workStage": {
+    "waiting": "Wartet auf den Start",
+    "working": "In Arbeit",
+    "needs_you": "Wartet auf Sie",
+    "review": "In Prüfung",
+    "merge_checks": "Prüfungen vor dem Merge",
+    "paused": "Pausiert",
+    "blocked": "Blockiert",
+    "done": "Erledigt"
+  },
+  "stageReason": {
+    "offline": "Sein Rechner ist offline",
+    "turned_off": "Sein Rechner ist ausgeschaltet",
+    "owner_paused": "Sein Rechner ist am Computer pausiert",
+    "work_paused": "Alle Arbeit auf seinem Rechner ist pausiert",
+    "sessions_off": "Auf seinem Rechner sind Programmiersitzungen aus",
+    "outside_hours": "Außerhalb der Stunden seines Rechners",
+    "slots_full": "Auf seinem Rechner sind alle Plätze belegt",
+    "not_lent": "Sein Rechner ist nicht an das Team verliehen",
+    "platform_mismatch": "Kein Rechner mit der passenden Plattform",
+    "no_access": "Der Agent kann keinen Rechner nutzen",
+    "no_machine": "Kein Rechner kann es annehmen",
+    "hold": "Merge wird gehalten",
+    "session_failed": "Eine Sitzung ist fehlgeschlagen",
+    "cancelled": "Abgebrochen",
+    "pending_request": "Wartet auf eine Antwort",
+    "work_failed": "Die Arbeit ist fehlgeschlagen",
+    "checks_failed": "Prüfungen fehlgeschlagen",
+    "awaiting_delivery": "Zusammengeführt; wartet auf den Abschluss",
+    "waiting_machine": "Wartet auf einen Rechner",
+    "queued": "In der Warteschlange",
+    "pinned_elsewhere": "Ein anderer Rechner ist dafür gewählt"
+  },
+  "admission": {
+    "offline": "Offline",
+    "turned_off": "Ausgeschaltet",
+    "owner_paused": "Am Computer pausiert",
+    "work_paused": "Alle Arbeit pausiert",
+    "sessions_off": "Programmiersitzungen sind aus",
+    "builds_off": "Builds sind aus",
+    "outside_hours": "Außerhalb seiner Stunden",
+    "slots_full": "Alle Plätze belegt",
+    "not_lent": "Nicht an das Team verliehen",
+    "platform_mismatch": "Falsche Plattform",
+    "no_access": "Der Agent kann ihn nicht nutzen",
+    "pinned_elsewhere": "Ein anderer Rechner ist gewählt"
+  },
+  "sessionState": {
+    "starting": "Wird gestartet",
+    "working": "Arbeitet",
+    "waiting": "Wartet auf eine Antwort",
+    "idle": "Zwischen Schritten",
+    "paused": "Pausiert",
+    "failed": "Fehlgeschlagen",
+    "closed": "Geschlossen",
+    "unknown": "Unbekannt"
+  },
+  "sessionWaiting": {
+    "approval": "Braucht eine Freigabe",
+    "question": "Hat eine Frage",
+    "secret": "Bittet um ein Geheimnis"
+  },
+  "sessionRole": {
+    "implementer": "Hauptsitzung",
+    "reviewer": "Prüfsitzung",
+    "helper": "Hilfssitzung"
+  },
+  "sessionSource": {
+    "t3": "T3 Code",
+    "native": "Nessie Computer"
+  },
+  "sessionAnswerIn": {
+    "t3": "Antworten Sie in T3 Code.",
+    "native": "Antworten Sie im Programm auf diesem Computer."
+  },
+  "pull": {
+    "open": "Offen",
+    "merged": "Zusammengeführt",
+    "closed": "Geschlossen",
+    "checks": {
+      "passing": "Prüfungen bestanden",
+      "failing": "Prüfungen fehlgeschlagen",
+      "pending": "Prüfungen laufen"
+    }
+  },
+  "platform": {
+    "macos": "macOS",
+    "windows": "Windows",
+    "linux": "Linux"
+  },
+  "machineKind": {
+    "personal": "Persönlicher Computer",
+    "team": "Teamrechner"
+  },
+  "ticket": {
+    "title": "Ticket",
+    "loading": "Die Entwicklung dieses Tickets wird geladen…",
+    "loadError": "Die Entwicklung dieses Tickets konnte nicht geladen werden.",
+    "openTicket": "Ticket öffnen",
+    "openConversation": "Unterhaltung zur Arbeit öffnen",
+    "openInT3": "In T3 Code öffnen",
+    "openSession": "{{title}} öffnen",
+    "workedBy": "Agent: {{name}}",
+    "pullRequest": "Pull Request Nr. {{number}}",
+    "noSessions": "Für dieses Ticket hat noch keine Programmiersitzung begonnen.",
+    "columns": {
+      "session": "Sitzung",
+      "state": "Status",
+      "machine": "Rechner",
+      "model": "Modell"
+    },
+    "sessions": {
+      "title": "Wer daran arbeitet",
+      "description": "Jede Zeile ist eine Programmiersitzung: ein Agent, der auf einem Rechner Code schreibt oder prüft. Öffnen Sie eine, um nachzulesen, was sie getan hat."
+    },
+    "events": {
+      "title": "Was passiert ist",
+      "none": "Es ist noch nichts passiert.",
+      "kind": {
+        "started": "Arbeit gestartet",
+        "session_started": "Sitzung gestartet",
+        "session_finished": "Sitzung hat ihren Schritt abgeschlossen",
+        "session_failed": "Sitzung fehlgeschlagen",
+        "session_waiting": "Sitzung wartet auf eine Antwort",
+        "review_requested": "Prüfung angefordert",
+        "review_approved": "Prüfung genehmigt",
+        "review_changes": "Prüfung forderte Änderungen",
+        "pull_request_opened": "Pull Request geöffnet",
+        "pull_request_merged": "Pull Request zusammengeführt",
+        "paused": "Pausiert",
+        "resumed": "Fortgesetzt",
+        "ended": "Arbeit beendet"
+      }
+    },
+    "answerInT3": "In T3 Code antworten",
+    "answerHere": "Antworten",
+    "waiting": {
+      "approval": "„{{title}}“ wartet auf Ihre Freigabe, bevor es weitergeht.",
+      "question": "„{{title}}“ hat vor dem Weiterarbeiten eine Frage an Sie.",
+      "secret": "„{{title}}“ bittet Sie vor dem Weiterarbeiten um ein Geheimnis."
+    }
+  },
+  "placement": {
+    "title": "Wo es läuft",
+    "description": "Geben Sie an, welche Plattform dieses Ticket braucht, oder wählen Sie einen Rechner dafür aus. Ein Agent beginnt die Arbeit nur auf einem Rechner, der sie annehmen kann; ein gewählter Rechner hat Vorrang vor der Plattform.",
+    "loading": "Rechner werden geladen…",
+    "loadError": "Die Rechner für dieses Ticket konnten nicht geladen werden.",
+    "saveError": "Diese Auswahl konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "platform": "Benötigte Plattform",
+    "anyPlatform": "Beliebige Plattform",
+    "machine": "Nur ausführen auf",
+    "agentChooses": "Jeder Rechner, der es annehmen kann",
+    "readOnly": "Nur Personen mit Bearbeitungsrecht für das Board dieses Tickets können ändern, wo es läuft.",
+    "canTakeIt": "Kann es jetzt annehmen",
+    "yes": "Ja",
+    "no": "Nein",
+    "free": "Hat noch einen Platz frei",
+    "notFree": "Kann es nicht annehmen",
+    "noMachines": "Die Arbeit an diesem Ticket kann noch auf keinem Rechner laufen.",
+    "until": "bis {{time}}",
+    "chosen": "Gewählt"
+  },
+  "log": {
+    "title": "Programmiersitzung",
+    "loading": "Was diese Sitzung getan hat, wird geladen…",
+    "loadError": "Das Protokoll dieser Sitzung konnte nicht geladen werden.",
+    "readOnly": "Dies ist ein Protokoll der Sitzung. Um sie zu beantworten oder ihren Verlauf zu ändern, öffnen Sie sie in T3 Code.",
+    "earlier": "Frühere Einträge anzeigen",
+    "empty": "In dieser Sitzung wurde noch nichts gesagt.",
+    "shortened": "Gekürzt",
+    "output": "Ausgabe anzeigen",
+    "kind": {
+      "user": "Anweisung",
+      "assistant": "Agent",
+      "tool": "Werkzeug"
+    },
+    "tool": {
+      "running": "Läuft",
+      "succeeded": "Erledigt",
+      "failed": "Fehlgeschlagen"
+    }
+  },
+  "machines": {
+    "title": "Rechner",
+    "views": "Was zu den Rechnern angezeigt wird",
+    "view": {
+      "capacity": "Kapazität",
+      "monitor": "Live-Last"
+    },
+    "loading": "Rechner werden geladen…",
+    "loadError": "Die Rechner konnten nicht geladen werden.",
+    "columns": {
+      "machine": "Rechner",
+      "sessions": "Programmiersitzungen",
+      "builds": "Builds",
+      "load": "Last"
+    },
+    "inUse": "{{running}} von {{limit}} belegt",
+    "takingWork": "Nimmt Arbeit an",
+    "buildsOpen": "Verfügbar",
+    "cpu": "CPU {{percent}} %",
+    "memory": "Arbeitsspeicher {{percent}} %",
+    "noReading": "Kein Messwert.",
+    "open": "{{name}} öffnen",
+    "group": {
+      "team": {
+        "title": "Teamrechner",
+        "description": "Rechner, die für die Arbeit des Teams reserviert sind. Tickets gehen zuerst dorthin.",
+        "none": "Noch kein Teamrechner. Öffnen Sie einen Ihrer Computer und legen Sie ihn unter Verfügbarkeit als Teamrechner fest."
+      },
+      "own": {
+        "title": "Ihre Computer",
+        "description": "Hier hat Ihre eigene Arbeit Vorrang. Sie nehmen Teamtickets nur an, wenn Sie sie verleihen."
+      },
+      "shared": {
+        "title": "Mit Ihnen geteilt",
+        "description": "Computer anderer Personen, die Sie nutzen dürfen."
+      }
+    }
+  },
+  "t3": {
+    "title": "T3 Code",
+    "description": "T3 Code ist die App, die Programmiersitzungen auf dem Rechner eines Entwicklers ausführt. Jeder Entwickler meldet sich dort selbst an; wer sie hier verbindet, erlaubt Agenten, Sitzungen für Tickets zu starten, die auch in den eigenen Apps von T3 Code erscheinen.",
+    "connect": "T3 Code verbinden",
+    "loading": "Verbindungen von T3 Code werden geladen…",
+    "loadError": "Die Verbindungen von T3 Code konnten nicht geladen werden.",
+    "saveError": "Diese Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "none": "Noch kein T3 Code verbunden.",
+    "unregistered": "{{name}} ist verbunden, wird von Dev aber noch nicht genutzt.",
+    "useForDev": "Für Dev verwenden",
+    "columns": {
+      "environment": "T3 Code auf",
+      "state": "Verbindung",
+      "runsOn": "Läuft auf"
+    },
+    "runsOnFor": "Computer, auf dem {{name}} läuft",
+    "notSet": "Nicht festgelegt",
+    "agents": "Agenten, die ihn nutzen dürfen: {{names}}",
+    "noAgents": "Noch kein Agent darf ihn nutzen. Das erlaubt sein Eigentümer unter Admin › Apps und Verbindungen.",
+    "state": {
+      "connected": "Verbunden",
+      "unreachable": "Antwortet nicht",
+      "signed_out": "Abgemeldet"
+    },
+    "remedy": {
+      "unreachable": "Prüfen Sie, dass T3 Code auf diesem Rechner läuft.",
+      "signed_out": "Verbinden Sie ihn erneut."
+    }
+  },
+  "availability": {
+    "tab": "Verfügbarkeit",
+    "readOnly": "Nur die Person, die diesen Computer verbunden hat, oder jemand, der ihn verwaltet, kann diese Einstellungen ändern.",
+    "invalid": "Das Ende jedes Tages muss nach seinem Anfang liegen. Die Änderung wird gespeichert, sobald das so ist.",
+    "saveError": "Diese Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "when": "Wann",
+    "hours": {
+      "any": "Jederzeit",
+      "within": "Nur in diesen Stunden",
+      "outside": "Nicht in diesen Stunden"
+    },
+    "from": "{{day}} ab",
+    "until": "{{day}} bis",
+    "zone": "Zeitzone",
+    "dayOff": {
+      "within": "Nicht verfügbar",
+      "outside": "Den ganzen Tag nutzbar"
+    },
+    "kind": {
+      "title": "Was dieser Rechner ist",
+      "description": "Das entscheidet, wessen Arbeit auf ihm Vorrang hat.",
+      "personal": {
+        "label": "Ein persönlicher Computer",
+        "hint": "Die Arbeit seines Eigentümers hat Vorrang. Er nimmt Teamtickets nur an, solange er verliehen ist."
+      },
+      "team": {
+        "label": "Ein Teamrechner",
+        "hint": "Für die Arbeit des Teams reserviert. Tickets gehen zuerst dorthin."
+      }
+    },
+    "sessions": {
+      "title": "Programmiersitzungen",
+      "description": "Ob Agenten hier Code schreiben und prüfen dürfen und wann. Nach Ende der Stunden beginnt nichts Neues; bereits laufende Arbeit wird fertiggestellt. „Alle Arbeit pausieren“ stoppt sie sofort.",
+      "switch": "Agenten dürfen hier an Tickets arbeiten"
+    },
+    "builds": {
+      "title": "Builds",
+      "description": "Ob die Builds und Tests des Teams hier laufen dürfen und wann.",
+      "switch": "Builds dürfen auf diesem Rechner laufen"
+    },
+    "limit": {
+      "title": "Wie viele gleichzeitig",
+      "description": "Die höchste Zahl von Programmiersitzungen, die hier gleichzeitig laufen dürfen, Hilfssitzungen eingeschlossen. Ein Start über diese Zahl wird abgelehnt, damit der Rechner nicht überlastet wird.",
+      "label": "Gleichzeitige Sitzungen"
+    },
+    "lend": {
+      "label": "An das Team verleihen",
+      "hint": "Teamtickets dürfen hier während der obigen Stunden laufen. Ihre eigene Arbeit wird dadurch nie blockiert."
+    }
+  },
+  "pauseAll": {
+    "action": "Alle Arbeit pausieren",
+    "hour": "Für 1 Stunde",
+    "tomorrow": "Bis morgen 08:00 Uhr",
+    "manual": "Bis ich sie fortsetze",
+    "note": "Laufende Schritte werden gestoppt. Sitzungen und ihre Ordner bleiben erhalten.",
+    "pill": "Pausiert",
+    "kept": "Laufende Schritte wurden gestoppt; Sitzungen und ihre Ordner bleiben erhalten.",
+    "resume": "Arbeit fortsetzen",
+    "failed": "Das ist nicht durchgegangen. Versuchen Sie es erneut.",
+    "byUntil": "{{name}} hat alle Arbeit auf diesem Rechner bis {{time}} pausiert.",
+    "byOpen": "{{name}} hat alle Arbeit auf diesem Rechner pausiert, bis jemand sie fortsetzt.",
+    "onUntil": "Alle Arbeit auf diesem Rechner ist bis {{time}} pausiert.",
+    "onOpen": "Alle Arbeit auf diesem Rechner ist pausiert, bis jemand sie fortsetzt."
+  }
+}

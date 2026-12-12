@@ -25,19 +25,21 @@ export const seedResourceShare = async (
   prisma: PrismaClient,
 ): Promise<ResourceShareSeed> => {
   const suffix = randomUUID()
+  const sourceId = randomUUID()
+  const recipientId = randomUUID()
   const [sourceUser, recipientUser] = await Promise.all([
     prisma.user.create({
-      data: { displayName: 'Share source', email: `share-source-${suffix}@example.test` },
+      data: { id: sourceId, uoaSub: `subject-${sourceId}` },
     }),
     prisma.user.create({
-      data: { displayName: 'Share recipient', email: `share-recipient-${suffix}@example.test` },
+      data: { id: recipientId, uoaSub: `subject-${recipientId}` },
     }),
   ])
   const sourceOrganization = await prisma.organization.create({
-    data: { externalOrgId: `uoa-source-${suffix}`, name: `source-${suffix}` },
+    data: { externalOrgId: `uoa-source-${suffix}`, name: null },
   })
   const recipientOrganization = await prisma.organization.create({
-    data: { externalOrgId: `uoa-recipient-${suffix}`, name: `recipient-${suffix}` },
+    data: { externalOrgId: `uoa-recipient-${suffix}`, name: null },
   })
   const sourceAnchor = await prisma.project.create({
     data: { name: 'Source team anchor', organizationId: sourceOrganization.id },
@@ -49,7 +51,7 @@ export const seedResourceShare = async (
     data: {
       externalOrgId: sourceOrganization.externalOrgId,
       externalTeamId: `uoa-source-team-${suffix}`,
-      name: 'Source team',
+      name: null,
       projectId: sourceAnchor.id,
     },
   })
@@ -57,7 +59,7 @@ export const seedResourceShare = async (
     data: {
       externalOrgId: recipientOrganization.externalOrgId,
       externalTeamId: `uoa-recipient-team-${suffix}`,
-      name: 'Recipient team',
+      name: null,
       projectId: recipientAnchor.id,
     },
   })

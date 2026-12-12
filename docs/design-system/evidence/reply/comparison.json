@@ -1,0 +1,162 @@
+[
+  {
+    "before": "before-inbox-1280-checked.png",
+    "after": "after-inbox-1280-checked.png",
+    "byteIdentical": true,
+    "beforeSha256": "c2eca85ebff3c532c49a8a8178f3ab016ac50602e3d468bb5c03928cdfcd4722",
+    "afterSha256": "c2eca85ebff3c532c49a8a8178f3ab016ac50602e3d468bb5c03928cdfcd4722",
+    "differentPixels": 0
+  },
+  {
+    "before": "before-inbox-1280-pending.png",
+    "after": "after-inbox-1280-pending.png",
+    "byteIdentical": true,
+    "beforeSha256": "f571df7073fe3f9946e2caa85c94545b14fa281d671c920da00720ec74f2e4b8",
+    "afterSha256": "f571df7073fe3f9946e2caa85c94545b14fa281d671c920da00720ec74f2e4b8",
+    "differentPixels": 0
+  },
+  {
+    "before": "before-inbox-1280-sent.png",
+    "after": "after-inbox-1280-sent.png",
+    "byteIdentical": true,
+    "beforeSha256": "f049703561c406c22eb5c2f55df228fa649e0f88c0919b286f70d08a41615b4a",
+    "afterSha256": "f049703561c406c22eb5c2f55df228fa649e0f88c0919b286f70d08a41615b4a",
+    "differentPixels": 0
+  },
+  {
+    "before": "before-inbox-1280-unchecked.png",
+    "after": "after-inbox-1280-unchecked.png",
+    "byteIdentical": true,
+    "beforeSha256": "5bfa37feab9b378cd3bc58b74751917883e1afde627161cf4da63b7cf0ac7b6e",
+    "afterSha256": "5bfa37feab9b378cd3bc58b74751917883e1afde627161cf4da63b7cf0ac7b6e",
+    "differentPixels": 0
+  },
+  {
+    "before": "before-inbox-1280-unresolved.png",
+    "after": "after-inbox-1280-unresolved.png",
+    "byteIdentical": true,
+    "beforeSha256": "108c39c81ecd22344d057aea8dd4e125301045f4c9ecf474f3c035b274356584",
+    "afterSha256": "108c39c81ecd22344d057aea8dd4e125301045f4c9ecf474f3c035b274356584",
+    "differentPixels": 0
+  },
+  {
+    "before": "before-inbox-390-checked.png",
+    "after": "after-inbox-390-checked.png",
+    "byteIdentical": true,
+    "beforeSha256": "253d04826133ccba87601d717d9b037c836147337d30ef8fefca78c315338a68",
+    "afterSha256": "253d04826133ccba87601d717d9b037c836147337d30ef8fefca78c315338a68",
+    "differentPixels": 0
+  },
+  {
+    "before": "before-inbox-390-pending.png",
+    "after": "after-inbox-390-pending.png",
+    "byteIdentical": true,
+    "beforeSha256": "e0941a82f217973a04c153305620da67227538f6e46e4f8d883248f6663060fa",
+    "afterSha256": "e0941a82f217973a04c153305620da67227538f6e46e4f8d883248f6663060fa",
+    "differentPixels": 0
+  },
+  {
+    "before": "before-inbox-390-sent.png",
+    "after": "after-inbox-390-sent.png",
+    "byteIdentical": true,
+    "beforeSha256": "7aa0c70aa91525339fe42c1f639651852b08c05f770cb2b0df815fdf29a86707",
+    "afterSha256": "7aa0c70aa91525339fe42c1f639651852b08c05f770cb2b0df815fdf29a86707",
+    "differentPixels": 0
+  },
+  {
+    "before": "before-inbox-390-unchecked.png",
+    "after": "after-inbox-390-unchecked.png",
+    "byteIdentical": true,
+    "beforeSha256": "e2b2621f686bc932941b5944178eb605d71e4537d735b4d96fe0d1f05f625151",
+    "afterSha256": "e2b2621f686bc932941b5944178eb605d71e4537d735b4d96fe0d1f05f625151",
+    "differentPixels": 0
+  },
+  {
+    "before": "before-inbox-390-unresolved.png",
+    "after": "after-inbox-390-unresolved.png",
+    "byteIdentical": true,
+    "beforeSha256": "44af8db83bc748b3083879efcf5982d1fef1eb9d7182ed6e8cf128b3396e30aa",
+    "afterSha256": "44af8db83bc748b3083879efcf5982d1fef1eb9d7182ed6e8cf128b3396e30aa",
+    "differentPixels": 0
+  },
+  {
+    "before": "before-panel-1280-checked.png",
+    "after": "after-panel-1280-checked.png",
+    "byteIdentical": true,
+    "beforeSha256": "b6be1da2dd78b4c46b16dbe9e0ed6514ec103a73d76353c8b318d4a5e3dc6695",
+    "afterSha256": "b6be1da2dd78b4c46b16dbe9e0ed6514ec103a73d76353c8b318d4a5e3dc6695",
+    "differentPixels": 0
+  },
+  {
+    "before": "before-panel-1280-pending.png",
+    "after": "after-panel-1280-pending.png",
+    "byteIdentical": true,
+    "beforeSha256": "867808e90a8a2bb56af189cf784580e2a0e493ca943b1d47f7c35a5181a7eb7a",
+    "afterSha256": "867808e90a8a2bb56af189cf784580e2a0e493ca943b1d47f7c35a5181a7eb7a",
+    "differentPixels": 0
+  },
+  {
+    "before": "before-panel-1280-sent.png",
+    "after": "after-panel-1280-sent.png",
+    "byteIdentical": false,
+    "beforeSha256": "06c283a3f42960a1a9ae109a4202ea73faa5d2e22ecc5b2789295ca56a6c4d2f",
+    "afterSha256": "63322e5f553a8140ec2132a07d2123aeee47f72f941ede3941e9bbaa5ef1750c",
+    "differentPixels": 42
+  },
+  {
+    "before": "before-panel-1280-unchecked.png",
+    "after": "after-panel-1280-unchecked.png",
+    "byteIdentical": true,
+    "beforeSha256": "4469e452d9e3c9aca5d28a453ba3a0f2c779a3ba4e5c7d14318486e864a6be43",
+    "afterSha256": "4469e452d9e3c9aca5d28a453ba3a0f2c779a3ba4e5c7d14318486e864a6be43",
+    "differentPixels": 0
+  },
+  {
+    "before": "before-panel-1280-unresolved.png",
+    "after": "after-panel-1280-unresolved.png",
+    "byteIdentical": true,
+    "beforeSha256": "87b45861c67bb56b4ee9e3bc038f6667373f228b3c5905bc534319c939ba20f8",
+    "afterSha256": "87b45861c67bb56b4ee9e3bc038f6667373f228b3c5905bc534319c939ba20f8",
+    "differentPixels": 0
+  },
+  {
+    "before": "before-panel-390-checked.png",
+    "after": "after-panel-390-checked.png",
+    "byteIdentical": true,
+    "beforeSha256": "4a6114070ae87a6dc3f382659c10843406ee21727eda7b6c471eb2db95ef8e7e",
+    "afterSha256": "4a6114070ae87a6dc3f382659c10843406ee21727eda7b6c471eb2db95ef8e7e",
+    "differentPixels": 0
+  },
+  {
+    "before": "before-panel-390-pending.png",
+    "after": "after-panel-390-pending.png",
+    "byteIdentical": true,
+    "beforeSha256": "427f1a0667cc20b6dd610600d1f80f6ffafb063e29228433f0c6c6779cf77e66",
+    "afterSha256": "427f1a0667cc20b6dd610600d1f80f6ffafb063e29228433f0c6c6779cf77e66",
+    "differentPixels": 0
+  },
+  {
+    "before": "before-panel-390-sent.png",
+    "after": "after-panel-390-sent.png",
+    "byteIdentical": false,
+    "beforeSha256": "5fe02b4bde4fdca4f89fd0190261e05abf5f43e2948afa939396bcd6d05cc9a5",
+    "afterSha256": "7576c09d939b63d867a6d91ef6702045432138a33ea3e92e58a0c588bb1a656b",
+    "differentPixels": 11
+  },
+  {
+    "before": "before-panel-390-unchecked.png",
+    "after": "after-panel-390-unchecked.png",
+    "byteIdentical": true,
+    "beforeSha256": "8d0b5c720e73e6e2fcadfd020e4f06d4032b0a7eddfd51124e8067d2c39dedf9",
+    "afterSha256": "8d0b5c720e73e6e2fcadfd020e4f06d4032b0a7eddfd51124e8067d2c39dedf9",
+    "differentPixels": 0
+  },
+  {
+    "before": "before-panel-390-unresolved.png",
+    "after": "after-panel-390-unresolved.png",
+    "byteIdentical": true,
+    "beforeSha256": "91bf00b93a5e22b2eba901ef222da78a2eb8910749d1d23a4ba71ce284fd4a6f",
+    "afterSha256": "91bf00b93a5e22b2eba901ef222da78a2eb8910749d1d23a4ba71ce284fd4a6f",
+    "differentPixels": 0
+  }
+]

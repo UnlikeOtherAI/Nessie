@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Clearer setup, dashboard discovery and Security navigation",
+  "changes": [
+    "Computers only shows organisation-server instructions for custom server addresses. The address field is wider and wraps long addresses on phones.",
+    "The sidebar omits its separate Search section when search is already directly available in the top bar or native tablet toolbar.",
+    "Project Dashboards shows live previews, and the project menu expands to list each dashboard.",
+    "Access keys is the first Security tab, followed by Nessie MCP, with the session or audit log last.",
+    "Computer details, document previews, sidebar lists, billing and settings use shared skeletons while their initial content loads."
+  ]
+}

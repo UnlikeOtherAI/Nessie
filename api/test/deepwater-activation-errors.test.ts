@@ -10,7 +10,7 @@ import {
   LedgerDeepWaterCatalogUnavailableError,
   LedgerDeepWaterMcpUrlUnsetError,
   LedgerIdentityConfigurationUnsetError,
-} from '../src/sections/integrations/services/deepwater-activation.js'
+} from '../src/services/deepwater-activation.js'
 
 const scope = {
   organizationId: '11111111-1111-4111-8111-111111111111',

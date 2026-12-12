@@ -1,4 +1,5 @@
 import i18n from '../../../i18n/i18n'
+import { WORKFLOW_SERVICE_AGENT_STEP_REASON } from '@nessie/schemas'
 import type {
   WorkflowInstallationRecord,
   WorkflowRunRecord,
@@ -6,6 +7,11 @@ import type {
   WorkflowTemplateRecord,
 } from '../../../lib/api-client'
 import type { PillTone } from '../../primitives/Pill'
+
+export const workflowReasonText = (
+  reason: string | null | undefined,
+  translate: (key: 'serviceAgentStepReason') => string,
+) => reason === WORKFLOW_SERVICE_AGENT_STEP_REASON ? translate('serviceAgentStepReason') : reason
 
 export const formatTimestamp = (value?: string | null) =>
   value ? new Date(value).toLocaleString(i18n.resolvedLanguage ?? 'en-GB') : '—'

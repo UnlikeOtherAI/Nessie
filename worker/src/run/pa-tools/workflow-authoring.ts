@@ -21,11 +21,14 @@ import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-typ
 import { createAgentMessage } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
 import { publishMessageCreated } from '../execute/realtime.js'
-import { requireOwnerMember, resolveActingMember } from './access.js'
+import { requireOrganizationAdminMember, resolveActingMember } from './access.js'
 import { resolveOperatorAwareMember } from './project-operator.js'
 
 const WorkflowGraphSchema = z.object({
   steps: z.array(z.object({
+    // Kept as written: the shared graph validator reads it and names what is
+    // wrong, where a schema here would drop the marker or refuse it unexplained.
+    branch: z.unknown().optional(),
     id: z.string().min(1),
     input: z.record(z.unknown()).optional(),
     title: z.string().optional(),
@@ -99,7 +102,7 @@ export const runWorkflowCreateTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = WorkflowTemplateInputSchema.parse(input)
   const { member } = await resolveOperatorAwareMember(context, 'workflow_create')
-  requireOwnerMember(member, 'create a workflow')
+  requireOrganizationAdminMember(member, 'create a workflow')
   const workflow = await createWorkflowTemplateForActor(
     context.prisma,
     member.actorContext,
@@ -130,7 +133,7 @@ export const runWorkflowUpdateTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = WorkflowTemplateUpdateInputSchema.parse(input)
   const { member } = await resolveOperatorAwareMember(context, 'workflow_update')
-  requireOwnerMember(member, 'update a workflow')
+  requireOrganizationAdminMember(member, 'update a workflow')
   const { expectedVersion, workflowTemplateId, ...templateInput } = args
   const workflow = await updateWorkflowTemplateForActor(
     context.prisma,
@@ -165,10 +168,10 @@ export const runWorkflowListTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = WorkflowListInputSchema.parse(input)
   const member = await resolveActingMember(context)
-  requireOwnerMember(member, 'list workflows')
+  requireOrganizationAdminMember(member, 'list workflows')
   const page = await listWorkflowTemplatesForOrganization(
     context.prisma,
-    member.organizationId,
+    member.actorContext,
     args,
   )
 
@@ -189,7 +192,7 @@ export const runWorkflowInstallTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = WorkflowInstallInputSchema.parse(input)
   const { member } = await resolveOperatorAwareMember(context, 'workflow_install')
-  requireOwnerMember(member, 'install a workflow')
+  requireOrganizationAdminMember(member, 'install a workflow')
   const created = await installWorkflowTemplateForActor(
     context.prisma,
     member.actorContext,
@@ -225,7 +228,7 @@ export const runWorkflowTriggerCreateTool = async (
   const agentOnly = workflowTriggerTypeRefusal(args.type)
   if (agentOnly) throw new Error(agentOnly)
   const { member } = await resolveOperatorAwareMember(context, 'workflow_trigger_create')
-  requireOwnerMember(member, 'create a workflow trigger')
+  requireOrganizationAdminMember(member, 'create a workflow trigger')
 
   const installation = await context.prisma.workflowInstallation.findFirst({
     where: { id: args.workflowInstallationId, organizationId: member.organizationId },
@@ -234,6 +237,7 @@ export const runWorkflowTriggerCreateTool = async (
   if (!installation) throw new Error('Workflow installation not found.')
 
   const trigger = await createWorkflowTrigger(context.prisma, installation.id, args, {
+    actorContext: member.actorContext,
     authorUserId: member.userId,
   })
   if (!trigger) {
@@ -253,8 +257,8 @@ export const runWorkflowTriggerCreateTool = async (
       `Created ${trigger.type} workflow trigger${trigger.name ? ` "${trigger.name}"` : ''}.`,
       `triggerId=${trigger.id} | status=${trigger.status}`
       + (trigger.nextRunAt ? ` | next run ${trigger.nextRunAt}` : ''),
-      ...(trigger.webhookApiKey
-        ? ['A webhook key was generated; retrieve it from the Triggers page rather than chat.']
+      ...(trigger.type === 'webhook' && !trigger.hasWebhookSigningSecret && trigger.config.sentry == null
+        ? ['Create its secret on the trigger page. It is shown once.']
         : []),
     ].join('\n'),
     toolName: 'workflow_trigger_create',
@@ -272,7 +276,7 @@ export const runWorkflowPreviewTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = WorkflowPreviewInputSchema.parse(input)
   const member = await resolveActingMember(context)
-  requireOwnerMember(member, 'share a workflow preview')
+  requireOrganizationAdminMember(member, 'share a workflow preview')
   const runContext = context.runContext
   if (!runContext) throw new Error('Unable to resolve the current conversation.')
 
@@ -347,6 +351,7 @@ export const runWorkflowRunTool = async (
       originChannelId: context.channel.id,
       originMessageId: context.run.messageId,
       originThreadId: context.run.threadId,
+      parentRunId: context.run.id,
       replyRootMessageId: context.runContext?.replyRootMessageId,
     },
   )

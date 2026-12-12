@@ -29,12 +29,13 @@ export const buildShellItems = (options: ShellItemOptions): PublishedShellItems 
         href: `/channels/${channel.id}`, external: false,
       }))
       : [{ kind: 'note', id: 'empty', label: options.labels.emptyRecents }] },
-    { ...base('alerts'), kind: 'button', submit: false, icon: 'notifications', badge: options.unreadCount },
+    { ...base('alerts'), kind: 'button', submit: false, icon: 'notifications',
+      badge: options.unreadCount > 0 ? options.unreadCount : null },
     { ...base('focus'), kind: 'focus', checked: options.focusEnabled,
       disabled: options.focusUpdating, collapse: 'never', priority: 1 },
     { ...base('account'), kind: 'account', collapse: 'never', priority: 1 },
   ]
-  return { items, handlers: {
+  return { items: options.recents.length ? items : items.filter(item => item.id !== 'recents'), handlers: {
     recents: (itemId) => {
       const channel = options.recents.find((entry) => entry.id === itemId)
       if (channel) options.onNavigate(`/channels/${channel.id}`)

@@ -1,3 +1,4 @@
+import { admitFixtureChatRun } from '../../packages/db/test/admitted-chat-run.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -10,8 +11,8 @@ import {
   AGENT_DESIGNER_BLUEPRINT,
   ensureGlobalAgentBootstrap,
 } from '@nessie/team-admin'
-import { enqueueOrchestrateDecide } from '@nessie/db'
-import { resumeSuspendedRun } from '../src/sections/agents/services/run-resume-core.js'
+import { assertRunAdmission, enqueueOrchestrateDecide } from '@nessie/db'
+import { resumeSuspendedRun } from '@nessie/team-admin'
 import {
   resolveDelegatedRequesterUserId,
   resolveIdentityDelegatedToolIds,
@@ -77,18 +78,20 @@ const seed = async (label: string): Promise<Seed> => {
     data: { name: `${label} project`, organizationId },
   })
   const team = await prisma.team.create({ data: { name: `${label} team`, projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
 
-  // The real bootstrap: the Agent Designer's row plus its `gagent:` home DM,
-  // its sole membership and its default thread.
+  // The real bootstrap: the Agent Designer's row plus its `gagent:` home DM
+  // in the team, its sole membership and its default thread.
   const home = await ensureGlobalAgentBootstrap(prisma, {
     blueprint: AGENT_DESIGNER_BLUEPRINT,
     organizationId,
+    teamId: team.id,
     userId,
   })
 
   const paChannel = await prisma.channel.create({
     data: {
-      dmKey: `pa:${organizationId}:${userId}`,
+      dmKey: `pa:${organizationId}:${userId}:${team.id}`,
       label: 'Personal Assistant',
       organizationId,
       projectId: project.id,
@@ -172,7 +175,7 @@ dbTest('a card press in a global agent home DM enqueues a delegated identity', a
   const context = await seed('delegated-dm-identity')
   const { prisma } = context
   try {
-    // The exact shape `POST /api/agent-cards/:id/respond` enqueues after a
+    // The exact shape `POST /api/v1/agents/agent-cards/:id/respond` enqueues after a
     // press: a `user` turn in the Designer's home DM, waking its own agent.
     const key = `orchestrate:card:${randomUUID()}`
     await enqueueOrchestrateDecide(
@@ -277,7 +280,7 @@ dbTest('a resumed wait:true card run recovers the delegated identity', async () 
     // context — deliberately unstamped here, which is precisely the state a
     // pre-fix card press left behind.
     const triggerMessage = await prisma.message.create({
-      data: { content: 'Build it', role: 'user', threadId: context.designerThreadId },
+      data: { content: 'Build it', role: 'user', userId: context.userId, threadId: context.designerThreadId },
       select: { id: true },
     })
     const parked = await prisma.run.create({
@@ -289,8 +292,10 @@ dbTest('a resumed wait:true card run recovers the delegated identity', async () 
       },
       select: { id: true },
     })
+    await admitFixtureChatRun(prisma, parked.id)
     await prisma.runCheckpoint.create({
       data: {
+        sources: { version: 1, links: [], investigationReceipts: [] },
         agentId: context.designerAgentId,
         note: 'waiting on the card',
         organizationId: context.organizationId,
@@ -343,31 +348,40 @@ dbTest('a delegated checkpoint resumes inside its original cancellable job witho
       name: 'Researcher', organizationId: context.organizationId, ownerUserId: context.userId,
     } })
     const trigger = await prisma.message.create({ data: {
-      role: 'user', content: 'Research this design', threadId: context.ordinaryThreadId,
+      role: 'user', userId: context.userId, content: 'Research this design', threadId: context.ordinaryThreadId,
     } })
     const root = await prisma.run.create({ data: {
-      agentId: coordinator.id, threadId: context.ordinaryThreadId, status: 'completed',
+      agentId: coordinator.id, threadId: context.ordinaryThreadId, status: 'completed', triggerMessageId: trigger.id,
+    } })
+    const invocationId = randomUUID()
+    const brief = await prisma.message.create({ data: {
+      role: 'system', content: 'Research this design', threadId: context.ordinaryThreadId,
+      clientMessageId: `delegation-brief:${invocationId}`,
     } })
     const parked = await prisma.run.create({ data: {
       agentId: specialist.id, threadId: context.ordinaryThreadId, status: 'waiting_input',
-      triggerMessageId: trigger.id, delegationRootRunId: root.id, delegationDepth: 1,
+      triggerMessageId: brief.id, delegationRootRunId: root.id, delegationDepth: 1,
     } })
     const invocation = await prisma.agentDelegation.create({ data: {
-      organizationId: context.organizationId, rootRunId: root.id, parentRunId: root.id,
+      id: invocationId, organizationId: context.organizationId, rootRunId: root.id, parentRunId: root.id,
       coordinatorAgentId: coordinator.id, targetAgentId: specialist.id, targetRunId: parked.id,
       requestingUserId: context.userId, kind: 'specialist', status: 'awaiting_input',
       correlationKey: randomUUID(), depth: 1, brief: 'Research', actorContext: actorContextFor(context),
       returnThreadId: context.ordinaryThreadId,
     } })
+    await admitFixtureChatRun(prisma, root.id)
     await prisma.run.update({ where: { id: parked.id }, data: { delegationInvocationId: invocation.id } })
+    await assertRunAdmission(prisma, { runId: parked.id, agentId: specialist.id,
+      threadId: context.ordinaryThreadId, actorContext: actorContextFor(context) })
     await prisma.runCheckpoint.create({ data: {
+      sources: { version: 1, links: [], investigationReceipts: [] },
       agentId: specialist.id, organizationId: context.organizationId, reason: 'card_wait', note: 'Waiting',
       runId: parked.id, threadId: context.ordinaryThreadId,
     } })
     const input = {
       interactive: true, organizationId: context.organizationId, queueKeyPrefix: 'run:card',
       resumeActorContext: actorContextFor(context), resumedByUserId: context.userId,
-      runId: parked.id, suspendedStatus: 'waiting_input' as const, triggerMessageId: trigger.id,
+      runId: parked.id, suspendedStatus: 'waiting_input' as const, triggerMessageId: brief.id,
     }
     await prisma.run.update({ where: { id: root.id }, data: { cancelRequestedAt: new Date() } })
     await assert.rejects(prisma.$transaction((tx) => resumeSuspendedRun(tx, input)), { reason: 'invalid_resume_state' })

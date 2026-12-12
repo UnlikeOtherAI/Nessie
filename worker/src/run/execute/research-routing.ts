@@ -16,6 +16,8 @@ export type ResearchRoutingFacts = {
   /** `card_post` reached this run, so the agent can ask the person and wait. */
   hasCardPost: boolean
   hasWebSearch: boolean
+  hasWebFetch: boolean
+  hasCapabilityUse: boolean
   isHandoffTurn: boolean
 }
 
@@ -23,9 +25,21 @@ const CONSENT = 'Research is slower and runs as a metered job, so get the person
   + ' first; if they have already agreed — or already declined — in this conversation, honour that instead'
   + ' of asking again.'
 
-const PRIVATE_REFUSAL = '- If a DeepWater tool is refused because this conversation is private, do not retry.'
-  + ' Tell the person you cannot send this conversation to DeepWater, and that they can start the research'
-  + ' themselves with the Research button in this chat.'
+// The gate opens DeepWater to a private conversation only while the person asking wrote every private
+// message the run read (`requesterOwnsPrivateSources`), so a refusal means somebody else's words are in it.
+const PRIVATE_REFUSAL = '- If a DeepWater tool is refused because this conversation holds private messages from'
+  + ' someone other than the person asking, do not retry. Tell the person you cannot send this conversation to'
+  + ' DeepWater, and that they can start the research themselves with the Research button in this chat.'
+
+const GATHERING_LINE = '- Gather public-web information with capability_use, capabilityId "web" and '
+  + 'groupId "gathering". Pass the question, source URLs and needed context.'
+
+const gatheringLine = (facts: ResearchRoutingFacts): string | null => {
+  if (facts.hasCapabilityUse && (facts.hasWebSearch || facts.hasWebFetch)) return GATHERING_LINE
+  if (facts.hasWebSearch) return WEB_SEARCH_LINE
+  if (facts.hasWebFetch) return '- Read public source URLs with web_fetch and cite the pages actually read.'
+  return null
+}
 
 const WEB_SEARCH_LINE = '- For quick lookups and single facts, use web_search directly. Do not spend a'
   + ' research run on something one search answers.'
@@ -58,18 +72,19 @@ const briefBlock = (facts: ResearchRoutingFacts): string => {
       ? '; mcp_research_status and mcp_research_report are for when the person asks about it.'
       : '.'))
   lines.push(PRIVATE_REFUSAL)
-  if (facts.hasWebSearch) lines.push(WEB_SEARCH_LINE)
+  const gathering = gatheringLine(facts)
+  if (gathering) lines.push(gathering)
   return lines.join('\n')
 }
 
 /** A team still on the launcher contract (manifest 0.2) until its owner updates DeepWater. */
-const LAUNCHER_BLOCK = [
+const launcherBlock = (facts: ResearchRoutingFacts): string => [
   'Research routing:',
   `- For deep, multi-source research, offer a DeepWater research run first (mcp_research_start). ${CONSENT}`,
   '- Once a research job is running, mcp_research_status / mcp_research_report follow'
     + ' it up; do not start a second job for the same question.',
-  WEB_SEARCH_LINE,
-].join('\n')
+  gatheringLine(facts),
+].filter(Boolean).join('\n')
 
 const SELF_RESEARCH_BLOCK = [
   'Research routing:',
@@ -100,7 +115,11 @@ export const buildResearchRoutingBlock = (
 ): string | null => {
   if (facts.isHandoffTurn) return null
   if (facts.researchTools.has('research_scope_start')) return briefBlock(facts)
-  if (facts.researchTools.has('research_start')) return LAUNCHER_BLOCK
+  if (facts.researchTools.has('research_start')) return launcherBlock(facts)
+  if (facts.hasCapabilityUse && (facts.hasWebSearch || facts.hasWebFetch)) {
+    return `Research routing:\n${GATHERING_LINE}`
+  }
+  if (!facts.hasWebSearch && facts.hasWebFetch) return `Research routing:\n${gatheringLine(facts)}`
   if (!facts.hasWebSearch) return null
   return facts.hasDelegate
     ? `${SELF_RESEARCH_BLOCK}\n${DELEGATE_LINE}`

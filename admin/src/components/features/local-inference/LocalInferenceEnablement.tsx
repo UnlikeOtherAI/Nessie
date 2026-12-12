@@ -10,9 +10,7 @@ import {
   type SettingScope,
 } from '../../../facades/settings/hooks'
 import { Switch } from '../../primitives/Switch'
-import { SectionLabel } from '../../primitives/SectionLabel'
 import { FormError, FormSuccess } from '../../shared/FormActions'
-import { Notice } from '../../primitives/Notice'
 import { QueryState } from '../../shared/QueryState'
 import { ScopedSettingGate, ScopedSettingLock } from '../settings/ScopedSettingGate'
 import { localInferenceEnablementState } from './local-inference-enablement-state'
@@ -82,17 +80,7 @@ export const LocalInferenceEnablement = ({
   }
 
   return (
-    <section
-      className="grid gap-3 border-y border-[color:var(--sep)] py-4"
-      data-testid={`local-inference-policy-${scope}`}
-    >
-      <div>
-        <SectionLabel as="h2">{t('models.ownComputersTitle')}</SectionLabel>
-        <p className="mt-1 max-w-3xl text-sm leading-6 text-[color:var(--tx2)]">
-          {description}
-        </p>
-      </div>
-
+    <section className="grid gap-3" data-testid={`local-inference-policy-${scope}`}>
       <QueryState
         errorLabel={t('models.policyLoadFailed')}
         loadingLabel={t('models.policyLoading')}
@@ -100,27 +88,30 @@ export const LocalInferenceEnablement = ({
       >
         {() => (
           <div className="grid gap-3">
-            <Notice tone={state.enabled ? 'success' : 'neutral'}>
-              {summary}
-            </Notice>
+            {/* One row: what it allows, where it stands, and the switch. The
+                longer explanation of what this does not do belongs to the
+                pages that set the policy, not to one person's dialog. */}
             <ScopedSettingGate setting={setting}>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
                   <p className="text-sm font-medium text-[color:var(--tx)]">{t('models.allowOwnComputers')}</p>
-                  <p className="mt-1 text-xs text-[color:var(--tx3)]">
-                    {t('localInference.policy.specificComputer')}
-                  </p>
-                </div>
-                <Switch
-                  checked={state.enabled}
-                  disabled={!state.canEdit || write.isPending}
-                  label={switchLabel}
-                  onChange={(enabled) => commit(
-                    enabled,
-                    state.lockedHere,
-                    t(enabled ? 'localInference.policy.enabled' : 'localInference.policy.disabled'),
+                  <p className="mt-0.5 text-xs text-[color:var(--tx3)]">{summary}</p>
+                  {scope === 'user' ? null : (
+                    <p className="mt-1 max-w-3xl text-xs leading-5 text-[color:var(--tx3)]">{description}</p>
                   )}
-                />
+                </div>
+                <span className="flex shrink-0">
+                  <Switch
+                    checked={state.enabled}
+                    disabled={!state.canEdit || write.isPending}
+                    label={switchLabel}
+                    onChange={(enabled) => commit(
+                      enabled,
+                      state.lockedHere,
+                      t(enabled ? 'localInference.policy.enabled' : 'localInference.policy.disabled'),
+                    )}
+                  />
+                </span>
               </div>
             </ScopedSettingGate>
             {state.canEdit && scope !== 'user' ? (

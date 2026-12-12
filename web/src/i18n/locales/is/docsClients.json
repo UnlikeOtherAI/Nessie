@@ -1,0 +1,486 @@
+{
+  "financePayrollSetup": {
+    "title": "Uppsetning vinnuveitenda og deilda",
+    "text": [
+      "Undir <strong>Stjórnun › Fjármál › Vinnuveitendur og deildir</strong> skaltu bæta við vinnuveitanda og velja land hans áður en þú skráir lögformlegar upplýsingar. Undir <strong>Laun</strong> stillirðu gildistökudag og velur hvort annar aðili þurfi að samþykkja. Bættu við deildum og kostnaðarkóðum þeirra.",
+      "Í Stjórnun › Fjármál › Aðgangur getur viðurkenndur stjórnandi teymis eða kerfisstjóri valið liðsmann og merkt við hlutverk hans í launavinnslu. Veldu einstakar deildir eða allar deildir fyrir þann sem samþykkir. Fjarlægðu hakið og vistaðu til að taka hlutverk af viðkomandi.",
+      "<strong>Launastjóri</strong> vinnur fyrir launavinnslu. <strong>Samþykkjandi launa</strong> fer yfir deildirnar sem hann er úthlutuð. Úthlutaðu báðum hlutverkum þegar þarf og gefdu aðskilin heimili fyrir verk eins og útflutning launavinnslu. Ef þú ert eini stjórnandi teymisins skaltu velja <strong>sjálfan þig</strong> undir Stjórnun › Fjármál › Aðgangur › Launahlutverk. Veldu <strong>Launastjóri</strong> til að undirbúa launakeyrslu og <strong>Uppsetning launavinnslu</strong> til að skrá vinnuveitendur og stilla reglur um samþykki. Til að samþykkja keyrsluna sjálf skaltu einnig velja <strong>Samþykkjandi launa</strong> og síðan <strong>Vista hlutverk</strong>. Áður en keyrslan hefst skaltu fara í Fjármálastillingar › Laun › Samþykki og slökkva á <strong>Annar aðili þarf að samþykkja</strong>. Sýnilegur fjármálavalmyndarkostur veitir ekki aðgang að launaupplýsingum."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Skráning vinnutíma og fjarveru",
+    "text": [
+      "Undir <strong>Fjármál › Laun › Vinnutími og fjarvera</strong> velurðu launatímabil og starfsmann. Skráðu vinnustundir eða leyfi fyrir hvern dag. Farðu yfir færslurnar og samþykktu þær fyrir launavinnsluna.",
+      "Til að skrá eigin vinnutíma skaltu opna <strong>Fjármál › Launin mín og útgjöld › Vinnutími og fjarvera</strong>.",
+      "Velurðu <strong>Færa inn tíma</strong> til að líma inn raðir eða hlaða upp skrá. Passaðu launanúmer, dagsetningu og tíma. Kallaðu dálka fyrir aukatíma eftir samþykktum tekjuálagstakmörkum. Farðu yfir hverja röð og flyttu inn. Finndu upprunalegu skrána og afturkallaðu óóttan innflutning í sögu launauppgjörspassanna. Til að stilla tekjuálag takmark opnarðu samning viðkomandi og velur <strong>Tekjuálagstakmörk og tími</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Innflutningur starfsmanna eða launafjárhæða",
+    "text": [
+      "Undir <strong>Starfsmenn á launaskrá</strong> velurðu <strong>Flytja inn starfsmenn</strong>. Til að flytja inn fjárhæðir frá launaþjónustu skaltu opna drög að launavinnslu og velja <strong>Flytja inn fjárhæðir</strong>. Tengdu dálkana, farðu yfir línurnar og staðfestu innflutninginn.",
+      "Opnaðu <strong>Starfsmenn á launaskrá › Flytja inn › Tidligere innførslur</strong> til að finna upprunalegu skrána eða afturkalla innflutning starfsmanna sem enn er óóttur í færslum. Eftir innflutning opnarðu innfluttan starfsmann til að tengja hann við liðsmann í valdu teymi. Til að breyta tengingunni síðar opnarðu <strong>Samning</strong> hans og velur <strong>Breyta liðsmanni í teymi</strong>.",
+      "Þegar þú ferð yfir importröð sem bú til nýja persónu geturðu valið meðlim núverandi teams til að tengja innskráningu þeirra."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Skoða launaseðla",
+    "text": [
+      "Undir <strong>Fjármál › Launin mín og útgjöld › Launaseðlar</strong> staðfestirðu auðkenni þitt til að skoða útgefna launaseðla og sækja þá.",
+      "Viðurkenndur launastjóri getur opnað útgefna launaseðla úr lokuðu launauppgjörspassanum og staðfest auðkenni sitt þegar beðið er um."
+    ]
+  },
+  "financePayroll": {
+    "title": "Launavinnsla",
+    "steps": [
+      "Opnaðu starfsmannalistann í fjármálahlutanum. Skráðu starfsmannanúmer og samningskjör ásamt gildistökudegi. Þegar þú bætir einhverjum við laun, skrtu inn nafn þess eins og það ætti að birtast á lausljum. Að tengja innskráningu er valkvætt. Þú getur leiðrétt nafnið síðar með ástæðu. Útgáfuf lausljar halda því nafni sem þeim var gefið út með.",
+      "Undir Laun velurðu <strong>Hefja launavinnslu</strong> og velur vinnuveitanda. Farðu yfir dagsetningar fyrir viku- eða mánaðartímabilið og breyttu tímabilinu eða reitnum <strong>Launadagur</strong> ef þörf er á. Fyrir laun í Bretlandi skaltu athuga sérstaka reitinn <strong>Launadagur vegna breskra skatta</strong> sem gildir fyrir PAYE. Breyttu PAYE-dagsetningunni ef þess þarf.",
+      "Opnaðu færslu hvers starfsmanns til að fara yfir tekjur, frádrátt og framlög vinnuveitanda. Skráðu upprunann ef þú slærð inn fjárhæðir handvirkt. Til að nota fyrirfram skilgreindan lið velurðu <strong>Bæta við reglulegum launalið</strong>, velur liðinn og slærð inn fjárhæðina.",
+      "Opnaðu <strong>Hvað breyttist</strong> til að bera útborguð laun saman við síðustu loknu vinnslu sama vinnuveitanda í sama gjaldmiðli. Undir <strong>Samtölur</strong> sérðu millisamtölur eftir deildum. Yfirlitið sýnir aðeins þá starfsmenn og samtölur sem þú hefur aðgang að.",
+      "Fyrir samþykki skaltu taka með alla sem eiga rétt á uppgjörinu eða skrá ástæðu fyrir hverri undantekningu. Þegar þú sleppir einhverjum af keyrslu, segðu hvort þeir eigi ekki laun fyrir tímabilið eða munu fá greitt síðar, og bættu við athugasemd.",
+      "Fylgdu samþykktarreglu launavinnslunnar. Ljúktu vinnslunni til að gefa út launaseðla. Til að leiðrétta lokið launauppgjör skaltu opna það og færa inn mismuninn sem leiðréttingu."
+    ],
+    "after": [
+      "Opnaðu <strong>Þarf athygli</strong> á launasíðunni til að finna launauppgjörin sem þú getur samþykkt lokið. Þegar uppgjör þarf annan samþykkjandi skaltu biðja annað persónu með hlutverk samþykkjanda launa um að fara yfir það.",
+      "Fyrir frestuð laun skaltu opna framhaldskeyrslu upphaflega tímabilsins undir <strong>Þarf athygli</strong>. Farðu yfir útgefna launaseðla fyrir dagsetningar sem skarast og leiðréttingar á þeim. Veldu <strong>Skrá eftirstöðvar launa</strong> eða <strong>Staðfesta að launaseðlar nái yfir öll laun</strong> og skráðu ástæðuna. Ljúktu framhaldskeyrslunni til að fjarlægja áminninguna.",
+      "Til að leiðrétta eldri kjör opnarðu <strong>Samning</strong> viðkomandi og velur <strong>Laga á villu</strong>. Velurútgáfu, slærðu inn réttar upplýsingar og gefst ástæðu. Farðu yfir læstu launauppgjörin sem listast þar. Fyrir lokað uppgjör velurðu <strong>Fylgja leiðréttingu</strong> til að opna drög fyrir mismuninn.",
+      "Eftir að hafa greitt utan Nessie opnarðu <strong>Greiðslur</strong> í lokaða passanum og velur <strong>Merkja sem greitt</strong>. Hreinsaðu þau sem þú hefur enn ekki greitt. Sláðu inn dagsetninguna og hvar þú greiddir frá, bættu svo við greiðsluupplýsingar ef þú hefur þær og vistaðu. Til að afturkalla skráninguna slærðu inn ástæðu. Upprunalega skráningin helst í sögunni. Greiðsludagur miðast við tímabelti skýrslna í fjárhagsbókinni. UTC gildir þar til tímabeltið er stillt.",
+      "Flyttu út vinnugögn fyrir bókarann fyrir ESB-ríkin 27 og Bretland. Staðfestu hver þú ert ef útflutningurinn nær til þinna eigin launa. Skilaðu framtölum í gegnum venjulega launaþjónustu eða eftir hefðbundnu skilaferli."
+    ]
+  },
+  "teamFinance": {
+    "title": "Vinna með fjármál teymisins",
+    "text": [
+      "Veljið teymi og opnið <strong>Fjármál</strong> í aðalvalmyndinni. Hvert teymi hefur sínar eigin skrár. Aðgangur ykkar í teyminu ákvarðar hvað þið getið séð og breytt.",
+      "Opnaðu Aðgang í fjármálastillingum. Teymisstjóri með tilskilin réttindi getur veitt teymismeðlimi lesaðgang að sjóðbókinni eða hlutverk bókara.",
+      "Opnaðu síurnar við hlið listatitilsins til að leita eða þrengja niðurstöðurnar. Talan á tákninu sýnir fjölda virkra sía.",
+      "Pikkaðu eða smelltu á dagsetningarreitinn til að opna dagatalið. Veldu dag fyrir tiltekna dagsetningu eða mánuð ef reiturinn biður um mánuð.",
+      "Veldu <strong>Sjá dæmi</strong> við uppsetningu til að skoða tilbúnar færslur. Í sjóðbók teymisins skráið þið peninga sem þegar hafa hreyfst. Jafnvel færsla vegna millifærslu skráir aðeins hreyfinguna í bókhaldi ykkar.",
+      "Ef tengt forrit biður um breytingu á eignarhaldi bókhalds í Xero skaltu opna <strong>Forrit</strong> › <strong>Xero</strong> › <strong>Yfirlit</strong>. Veldu tengingu teymisins, athugaðu Xero-fyrirtækið og staðfestu eða hafnaðu beiðninni. Fjármál í Nessie virka án Xero."
+    ],
+    "items": [
+      "<financePayrollSetup>Uppsetning vinnuveitenda og deilda</financePayrollSetup>",
+      "<financePayroll>Launavinnsla</financePayroll>",
+      "<financePayrollTime>Skráning vinnutíma og fjarveru</financePayrollTime>",
+      "<financePayrollImport>Innflutningur starfsmanna eða launafjárhæða</financePayrollImport>",
+      "<financePayrollPayslips>Skoða launaseðla</financePayrollPayslips>",
+      "<financePayrollDetails>Athugaðu launaupplýsingarnar þínar</financePayrollDetails>",
+      "<financeClientBalance>Athugaðu stöðu viðskiptavinar</financeClientBalance>",
+      "<financeAccounts>Yfirfara reikninga og leiðrétta færslur</financeAccounts>",
+      "<financeCategories>Flokkið og merkið færslur</financeCategories>",
+      "<financeReceipts>Skrá og bóka kostnaðarkvittun</financeReceipts>",
+      "<financeReceiptMatching>Tengja kvittun við skráð útgjald</financeReceiptMatching>",
+      "<financeSupplierBills>Fylgjast með reikningum og greiðslum birgja</financeSupplierBills>",
+      "<financeBank>Afstemma bankayfirlit</financeBank>",
+      "<financeTemplates>Endurnýta sniðmát fyrir hreyfingar og millifærslur</financeTemplates>",
+      "<financeSchedules>Skipuleggja endurtekna færslu</financeSchedules>",
+      "<financeCashReports>Yfirfara sjóðskýrslur og frysta útflutning fyrir bókara</financeCashReports>",
+      "<financeReporting>Stilla skýrslustillingar og gengi</financeReporting>",
+      "<financeInvoices>Undirbúa og gefa út reikning eða kreditreikning</financeInvoices>",
+      "<financePayments>Skráið greiðslur og fylgist með umdeildum reikningum</financePayments>"
+    ]
+  },
+  "financeAccounts": {
+    "title": "Yfirfara reikninga og leiðrétta færslur",
+    "steps": [
+      "Opnið <strong>Fjármál</strong> › <strong>Reikningar</strong> og veljið <strong>Bæta við reikningi</strong>. Skráið heiti, gjaldmiðil, upphafsdagsetningu og upphafsstöðu. Notið virkan reikning fyrir nýjar færslur.",
+      "Opnið reikning til að yfirfara færslur hans. Stillið <strong>Fram til</strong> til að sjá stöðu hans á þeirri dagsetningu bókunar. Veljið <strong>Stjórna reikningi</strong> til að endurnefna, setja í geymslu eða virkja hann aftur. Ljúkið öllum eftirstandandi áætlunum áður en reikningurinn er settur í geymslu. Reikningurinn heldur sögu sinni og stöðu.",
+      "Opnið færsluna sem þið viljið leiðrétta úr reikningnum eða úr <strong>Færslur</strong>. Fjarlægið fyrst allar paranir við bankayfirlit og athugið bæði reikninga vegna millifærslu. Veljið <strong>Mótfæra færslu</strong> eða <strong>Mótfæra millifærslu</strong> og skráið dagsetningu og ástæðu. Mótfærsla millifærslu jafnar báðar færslurnar út. Ef færslan kemur úr kvittun skal opna kvittunina til að leiðrétta hana.",
+      "Farðu yfir beiðnir tengdra forrita í <strong>Samþykktum í sjóðbók</strong>.",
+      "Til að athuga vistaða aðgerð skaltu opna <strong>Fjármál</strong> › <strong>Mánaðarlok</strong> › <strong>Fletta upp fjárhagsaðgerð</strong> og slá inn upprunalegan aðgerðarlykil. Þú þarft heimild valda teymisins til að fletta upp aðgerðum og heimild til að skoða tengda færslu."
+    ]
+  },
+  "financeCategories": {
+    "title": "Flokkið og merkið færslur",
+    "steps": [
+      "Opnið <strong>Stjórnun › Fjármálastillingar</strong> › <strong>Flokkar og merki</strong> til að bæta við, endurnefna, geyma eða endurheimta flokk eða merki. Geymd atriði haldast á fyrirliggjandi færslum en er ekki hægt að úthluta á nýjar færslur. Opnið flokk eða merki til að sjá færslur sem tengjast því.",
+      "Í <strong>Færslur</strong> opnið þið færslu til að úthluta flokkum og merkjum. Til að skipta henni milli flokka skal slá inn fjárhæðir sem leggjast saman í upphaflegu fjárhæðina með sama formerki í gjaldmiðli færslunnar. Færslan heldur skrá yfir þessar breytingar.",
+      "Sagan sýnir hver breytti flokki eða merki ef nafnið er tiltækt."
+    ]
+  },
+  "financeReceipts": {
+    "title": "Skrá og bóka kostnaðarkvittun",
+    "steps": [
+      "Síaðu kvittanir eftir stöðu. Veldu tímabil í færslum og staðfestu til að uppfæra listann.",
+      "Opnaðu Launin mín og útgjöld í fjármálum, bættu við kvittun, tilgreindu hver greiddi og sendu hana í bókhaldið. Hér sérðu stöðuna. Bókari getur samþykkt kvittun sem bíður yfirferðar eða sent hana til baka með skýringu. Til að sækja útgefinn launaseðil skaltu opna launaseðla og staðfesta auðkenni þitt. Í yfirliti kvittana sérðu hversu margar kvittanir starfsfólks bíða yfirferðar. Þegar þú hefur samþykkt kvittun geturðu opnað hana í sjóðbókinni. Þegar þú hefur sent skilaða kvittun inn aftur getið þú og bókarinn opnað <strong>Fyrri innsendingar</strong> í upplýsingum kvittunarinnar til að sjá fyrri gögn og ástæðu skilanna. Upprunalega skráin fylgir enn með.",
+      "Opnið <strong>Fjármál</strong> › <strong>Kvittanir</strong>. Bætið við birgja ef þörf er á, veljið síðan <strong>Bæta við kvittun</strong> og hengið við upprunalega XML-, PDF-, JPEG- eða PNG-skrá, allt að 10 MiB. Skráið upphæðina og gjaldmiðilinn sem sýndur er á kvittuninni. Þú getur líka beðið um tillögu þegar þú bætir kvittuninni við. Þú getur líka tekið mynd af kvittuninni með símanum. Áður en þú vistar skaltu ganga úr skugga um að dagsetningin og heildarupphæðin séu læsilegar í forskoðuninni. Þú getur látið lesa nafn seljanda, dagsetningu, gjaldmiðil, heildarupphæð og tilgreindan virðisaukaskatt. Farðu yfir gildin og fylltu inn það sem vantar áður en þú vistar.",
+      "Opnið vistuðu kvittunina og veljið <strong>Skrá kostnað</strong>. Veljið virkan reikning í gjaldmiðli kvittunarinnar og skráið raunverulega greiðsludagsetningu. Þið getið sótt upprunalegu kvittunina úr henni.",
+      "Til að leiðrétta bókaða kvittun skal fyrst fjarlægja allar paranir við bankayfirlit úr færslunni. Opnið kvittunina, veljið <strong>Ógilda kvittun</strong> og skráið ástæðu og dagsetningu leiðréttingar. Upprunalega kvittunin og leiðréttingin haldast í <strong>Saga kvittana</strong>.",
+      "Farðu yfir beiðnir tengdra forrita í <strong>Samþykktum í sjóðbók</strong>."
+    ],
+    "after": [
+      "Kerfisstjóri getur veitt aðskildar heimildir til að bæta við og breyta kvittunum, skrá útgjöld og ógilda kvittanir. Ef Fjármál bjóða upp á að opna tvítekna kvittun aftur opnast kvittunin sem þú hlóðst upp.",
+      "Til að sundurliða kvittun sem ekki hefur verið bókuð, opnið <strong>Línuliðir</strong> og veljið <strong>Bæta við kvittunarlínu</strong> eða <strong>Breyta línum</strong>. Athugið hvort línurnar gefi samtals upphæð vistuðu kvittunarinnar áður en hún er skráð eða tengd. Ef sama skrá var þegar vistuð, veljið <strong>Opna vistaða kvittun</strong> til að opna frumritið og yfirfara upplýsingar þess.",
+      "Veldu upprunalegu skrána til að forskoða hana eða sækja. Ef prentað einingarverð inniheldur VSK skaltu velja verð með VSK og slá inn prentaða verðið.",
+      "Veldu <strong>Stinga upp á flokki</strong> til að biðja líkan teymisins um útgjaldaflokk. Berðu tillöguna saman við frumritið og samþykktu hana eða veldu annan flokk. Flokkurinn er settur á útgjöldin þegar þú skráir eða tengir þau. Bættu fyrst við útgjaldaflokkum í <strong>Fjármál</strong> › <strong>Stillingar</strong>. Ef ekki er hægt að lesa skrána eða ekkert gervigreindarlíkan er tiltækt skaltu velja flokkinn sjálf(ur)."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Tengja kvittun við skráð útgjald",
+    "steps": [
+      "Í <strong>Fjármál</strong> › <strong>Kvittanir</strong>, opnið vistaða kvittun sem ekki hefur verið bókfærð og veljið <strong>Finna fyrirliggjandi útgjald</strong>. Þið getið líka byrjað á útgjaldi í <strong>Hreyfingar</strong> og valið <strong>Finna kvittun</strong>.",
+      "Veljið samsvarandi færslu og smellið á <strong>Tengja kvittun</strong>. Upphæð og gjaldmiðill verða að stemma. Ef báðar færslur tilgreina birgja, verður það að vera sami birgir. Upprunalega skráin helst á kvittuninni og útgjaldið heldur stöðu sinni og bankasamsvörun.",
+      "Til að leiðrétta tengingu, opnið kvittunina, veljið <strong>Aftengja kvittun</strong> og gefið upp ástæðu. Veljið síðan annað útgjald ef þörf krefur. Fyrir lokað tímabil þarf fyrst að opna það aftur í <strong>Bankaafstemming</strong>."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Fylgjast með reikningum og greiðslum birgja",
+    "steps": [
+      "Opnaðu Reikninga undir Birgjar til að sjá ógreidda reikninga í gjalddagaröð. Síaðu eftir gjalddaga til að sjá heildarskuld tímabilsins í hverri mynt. Veldu reikning til að skoða nánar.",
+      "Notaðu sérstaka tilvísun fyrir hvern birgi með sama nafni.",
+      "Opnið <strong>Fjármál</strong> › <strong>Birgjar</strong>, veljið birgjann og notið <strong>Vista reikning</strong>. Sláið inn upplýsingar reikningsins og vistið. Til að geyma frumritið með reikningnum, veljið óbókfærða <strong>Upprunakvittun</strong> með sömu upphæð og gjaldmiðli. Hún verður að tilgreina sama birgja eða hafa birgja auðan. Opnið upprunakvittunina til að sækja frumritið.",
+      "Opnið vistaðan reikninginn í <strong>Reikningar birgja</strong>. Til að lækka það sem þið skuldið, veljið <strong>Skrá inneign birgja</strong> og sláið inn inneign sem er mest upp í útistandandi fjárhæð. Fyrir greiðslu sem þegar hefur verið innt af hendi, veljið <strong>Skrá greiðslu sem þegar hefur verið innt af hendi</strong> og veljið virkan reikning í gjaldmiðli reikningsins. Þið getið skráð hlutagreiðslu. Með vistun bætist við útgreiðslufærsla í sjóði.",
+      "Til að leiðrétta greiðsluskráningu, fjarlægið fyrst bankasamsvörun af sjóðfærslunni. Í reikningi birgjans veljið <strong>Mótfæra greiðsluskráningu</strong>, sláið inn ástæðu og notið dagsetningu í opnu tímabili. Greiðslan og leiðréttingin haldast í feril reikningsins.",
+      "Til að leiðrétta kreditnótu frá birgi skaltu <strong>bakfæra hana í ferli reikningsins</strong>. Bakfærðu greiðslur og kreditnótur reikningsins áður en þú <strong>ógildir hann</strong>. Reikningurinn, upprunalega fylgiskjalið og ferillinn varðveitast.",
+      "Þegar tengt forrit leggur til breytingu skaltu opna birgðann eða reikninginn. Farðu yfir fjárhæðir og hugsanlegar peningahreyfingar og samþykktu eða hafnaðu tillögunni.",
+      "Tengdu skráða skuldfærslu við reikninginn. Upprunalega færslan helst þegar tengingin er fjarlægð."
+    ]
+  },
+  "financeBank": {
+    "title": "Afstemma bankayfirlit",
+    "steps": [
+      "Undir <strong>Stjórnun › Fjármálastillingar › Bankatengingar</strong> skaltu bæta við fyrstu bankatengingunni. Leitaðu að bankanum í öllum studdum löndum eða veldu land til að sjá banka þess. Veldu bankann og samþykktu lesaðgang í finAPI. Þegar þú kemur aftur birtast bankinn og reikningar hans í töflunni.",
+      "Opnið <strong>Fjármál</strong> › <strong>Bankaafstemming</strong> › <strong>Flytja inn yfirlit</strong>. Veljið reikning, skráið lokadagsetningu yfirlitsins og lokastöðu bankans og hengið við upprunalega UTF-8 CSV-skrá. Þú getur líka opnað reikninginn undir <strong>Reikningar</strong> og valið <strong>Bankaafstemming</strong>. Sami reikningur er valinn meðan á innflutningi stendur og þegar þú ferð til baka.",
+      "Notið dálkana <code>reference,date,description,amount</code>, dagsetningar á sniðinu <code>YYYY-MM-DD</code> og upphæðir með tugapunkti. Notið jákvæðar upphæðir fyrir peninga inn og neikvæðar upphæðir fyrir peninga út.",
+      "Til að skrá tímabil án hreyfinga á bankareikningi skaltu hlaða upp CSV-skrá sem inniheldur aðeins dálkahausana hér að ofan. Sláðu inn lokadag innan opins tímabils sem ekki er þegar til vistað yfirlit fyrir á þessum reikningi. Sláðu inn lokastöðu fyrra yfirlits eða upphafsstöðu reikningsins ef þetta er fyrsta yfirlitið. Veldu <strong>Yfirfara innflutning</strong> og síðan <strong>Flytja inn yfirlit</strong>.",
+      "Veljið <strong>Yfirfara innflutning</strong> og athugið ógildar, tvíteknar eða stangast á línur. Leiðréttið villur í CSV-skránni og reynið innflutning aftur. Opnið línu sem ekki er pöruð og veljið <strong>Para færslu</strong> fyrir færslu á sama reikningi með sömu upphæð og sama formerki.",
+      "Ef ein lína á bankayfirliti nær yfir fleiri en eina færslu, til dæmis millifærslu og gjaldið fyrir hana, skaltu velja <strong>Sameina færslur</strong> á línunni. Veldu minnst tvær gjaldgengar færslur á sama reikningi og í sama gjaldmiðli sem samanlagt gefa nákvæmlega upphæð línunnar þegar formerkin eru reiknuð með. Veldu <strong>Para valdar færslur</strong> og staðfestu.",
+      "Opnaðu beiðni forritsins með hlekknum á línuna á yfirlitinu. Berðu saman <strong>Fyrir breytingu</strong> og <strong>Eftir breytingu</strong> til að athuga dagsetningar og upphæðir færslanna sem breytingin nær til. Veldu <strong>Para valdar færslur</strong> í beiðninni til að staðfesta hana.",
+      "Veljið <strong>Loka yfirliti</strong> þegar allar línur og færslur fram til lokadagsetningar eru paraðar og stöðurnar stemma. Til að gera leiðréttingu skal nota <strong>Opna yfirlit aftur</strong> á síðasta lokaða yfirlitinu og skrá ástæðu. Þið getið skoðað söguna og sótt varðveitta upprunalega skrá.",
+      "Opnaðu línu í bankayfirliti og skoðaðu pörunarsöguna til að sjá færslurnar fyrir og eftir breytinguna, auðkenni notandans og hvenær breytingin var gerð.",
+      "Opnaðu tengilinn á tillöguna frá tengda forritinu. Athugaðu færslurnar á bankayfirlitinu eða stöðurnar og samþykktu síðan eða hafnaðu breytingunni."
+    ]
+  },
+  "financeTemplates": {
+    "title": "Endurnýta sniðmát fyrir hreyfingar og millifærslur",
+    "steps": [
+      "Í <strong>Fjármál</strong> › <strong>Hreyfingar</strong>, opnið <strong>Sniðmát fyrir hreyfingar</strong> og veljið <strong>Nýtt sniðmát</strong>. Veljið tekjur, útgjöld eða millifærslu. Vistið reikning og lýsingu, ásamt sjálfgefnum gildum sem þið viljið endurnýta. Fyrir millifærslu veljið móttökureikning.",
+      "Veljið <strong>Nota sniðmát</strong> til að opna nýja færslu með þessum sjálfgefnu gildum. Yfirfarið dagsetningu og raunverulegar fjárhæðir áður en þið skráið hana. Fyrir millifærslu milli gjaldmiðla, sláið inn <strong>Móttekin fjárhæð</strong> í gjaldmiðli móttökureiknings. Valfrjálst <strong>Millifærslugjald</strong> er skráð sérstaklega sem útgjald.",
+      "Til að endurtaka millifærslu samkvæmt áætlun, opnið <strong>Áætlaðar færslur</strong> › <strong>Ný áætlun</strong> og veljið <strong>Millifærsla</strong> undir <strong>Tegund áætlaðrar hreyfingar</strong>. Stillið endurtekningu. Þegar dagsetningin er komin, veljið <strong>Skrá færslu</strong> og yfirfarið upplýsingarnar áður en þið skráið hana."
+    ],
+    "after": [
+      "Þú getur einnig opnað <strong>Færslusniðmát</strong> úr aðalvalmyndinni. Opnaðu vistað sniðmát og veldu <strong>Breyta sniðmáti</strong> til að breyta sjálfgefnum stillingum þess, eða <strong>Setja sniðmát í geymslu</strong> til að fjarlægja það af lista yfir tiltæk sniðmát."
+    ]
+  },
+  "financeSchedules": {
+    "title": "Skipuleggja endurtekna færslu",
+    "steps": [
+      "Opnið <strong>Fjármál</strong> › <strong>Áætlaðar færslur</strong> › <strong>Ný áætlun</strong>. Veljið virkan reikning og skráið jákvæða upphæð fyrir peninga inn eða neikvæða upphæð fyrir peninga út.",
+      "Stillið tíðni og fyrstu dagsetningu. Þið getið látið áætlunina ljúka á ákveðinni dagsetningu eða eftir ákveðinn fjölda endurtekninga. Yfirfarið <strong>Næstu endurtekningar</strong> áður en þið vistið.",
+      "Þegar færsla er á gjalddaga veljið <strong>Skrá færslu</strong> og staðfestið raunverulega upphæð og lýsingu til að bóka hana, eða veljið <strong>Sleppa færslu</strong>. Notið stýringar áætlunarinnar til að breyta komandi færslum, gera hlé á, halda áfram eða hætta við áætlunina. Þegar þið haldið áfram veljið þið hvort yfirfara eigi eða sleppa dagsetningum sem misstust.",
+      "Tengt forrit getur beðið þig um að skrá færslu sem er komin á gjalddaga. Opnaðu áætlunina úr beiðninni og athugaðu dagsetningu, reikninga og fjárhæðir áður en þú ákveður. Afgreidd beiðni tengir í skráðu færsluna."
+    ]
+  },
+  "financeCashReports": {
+    "text": [
+      "Nýr útflutningur inniheldur upphafs- og lokastöðu handbærs fjár á tímabilinu. Bakfærslur nota gengi á dagsetningu upphaflegu færslunnar. Viðmiðunartími krafna miðast við tímabelti skýrslunnar."
+    ],
+    "title": "Yfirfara sjóðskýrslur og frysta útflutning fyrir bókara",
+    "steps": [
+      "Í <strong>Fjármál</strong> finnið þið <strong>Sjóðsstaða</strong> og veljið <strong>Skýrslur</strong>. Stillið <strong>Frá</strong> og <strong>Til</strong>, veljið ef vill skýrslugjaldmiðil og veljið <strong>Beita tímabili</strong>.",
+      "Yfirfarið stöðu reikninga fram að lokadagsetningu, þar með talið óvirkra reikninga. <strong>Sjóðstreymi</strong> sýnir innborganir, útborganir og hreina hreyfingu í hverjum upprunalegum gjaldmiðli. Millifærslur birtast í upprunafærslum og eru ekki taldar með í samtölum sjóðstreymis. Leiðréttingar teljast á dagsetningu leiðréttingarinnar.",
+      "Veljið samtölu fyrir gjaldmiðil til að sía <strong>Upprunafærslur</strong> og opnið síðan færslu til að sjá upplýsingar hennar. Umreiknaðar samtölur nota vistuð gengi fyrir nákvæma dagsetningu færslunnar og sýna hversu margar færslur voru undanskildar.",
+      "Undir <strong>Útflutningur fyrir bókara</strong> veljið <strong>Frysta útflutning</strong>. Þetta er frosið afrit. Sækið CSV eða JSON við vistaða tímastimpilinn. Til að sækja sömu gögn síðar, opnið sama tímabil aftur og notið vistaða útflutninginn. Útflutningurinn nær yfir sjóðsfærslur fyrir valið tímabil.",
+      "<strong>Mánaðamót</strong> → ZIP. Áður en þú deilir honum skaltu athuga útgáfu líkansins, meðfylgjandi frumgögn og hvaða gögn vantar í manifest.json. Til að láta staðfestingu á skilum fylgja skaltu hlaða henni upp á verkbeiðni teymisins og tengja hana við mánaðarlok."
+    ],
+    "after": [
+      "Útflutningurinn inniheldur upplýsingar um bankayfirlit sem ná yfir valið tímabil og tengla á frumritin. Hann nær til krafna og reikninga birgja fram til lokadagsetningar, þegar þeir liggja fyrir. Í útflutningnum er listi yfir hluta sem ekki var hægt að taka með. Til að sækja vistaðan útflutning með kröfum þarf aðgang að þeim skjölum.",
+      "Fyrir teymi með skráðar kröfur er hægt að frysta útflutning áður en peningareikningi er bætt við. Til þess þarf heimild til að skoða og búa til kassafærslur og til að lesa kröfur teymisins.",
+      "Í <strong>Mánaðarlok</strong> geta heimilaðir útflutningsaðilar sókt launa-ZIP-skrá sérstaklega. Launaskrárnar innihalda samtöl launalína, greiðslulistann og launaseðlana. Ef þú hefur einnig aðgang að útflutningur á gjaldeyri geturðu valið að taka með launavinnslunni í gjaldeyris-ZIP-skrána. Í lokuðum launakynningum vistar Sækja fyrir endurskoðanda CSV-skrá með launalínum og öllum þeim sem voru slepptir, ásamt athugasemdum þeirra."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Bókhaldsskýrslur",
+    "text": [
+      "Opnaðu Fjármál → Skýrslur → Bókhaldsskýrslur og veldu tímabil. Opnaðu reikning til að sjá færslurnar að baki stöðunni. Skýrslur og sóttar skrár ná yfir bókaðar færslur að birtu raðnúmeri."
+    ]
+  },
+  "financeReporting": {
+    "title": "Stilla skýrslustillingar og gengi",
+    "steps": [
+      "Í <strong>Stjórnun › Fjármálastillingar</strong> › <strong>Skýrslugerð</strong>, stillið skýrslugjaldmiðil, tímabelti og upphaf reikningsárs.",
+      "Til að vista gengi skal velja <strong>Bæta við gengi</strong> í <strong>Skýrslugerð</strong>. Slá inn uppruna- og markgjaldmiðil, gengisdagsetningu, gengi og heimild. Notið <strong>Leiðrétta gengi</strong> til að skipta út vistuðu gildi. Fyrri útgáfur haldast í sögu.",
+      "Notið <strong>Forskoða umreikning</strong> til að athuga gjaldmiðlapar, dagsetningu og fjárhæð. Nessie umreiknar aðeins þegar vistað gengi passar við þessa stefnu og dagsetningu. Upphaflega fjárhæðin og gjaldmiðillinn haldast eins og þeir voru skráðir."
+    ]
+  },
+  "financeInvoices": {
+    "title": "Undirbúa og gefa út reikning eða kreditreikning",
+    "steps": [
+      "Setjið upp <strong>Útgefandi og númerun</strong> í <strong>Stjórnun › Fjármálastillingar</strong>. Opnið <strong>Reikningar › Nýr reikningur</strong>, veljið vistaðan viðskiptavin teymisins sem á að rukka, fyllið út skjalið og vistið það. Til að undirbúa kreditreikning skal opna útgefinn reikning og velja <strong>Yfirfara kreditreikning</strong>.",
+      "Opnið vistuðu drögin og veljið <strong>Yfirfara vistaðan reikning</strong>. Athugið staðreyndirnar og veljið <strong>Undirbúa númerað skjal</strong>. Notið <strong>Opna númerað undirbúningsskjal</strong> eða finnið það undir <strong>Undirbúin skjöl</strong> og veljið síðan <strong>Sækja fast PDF</strong>.",
+      "Í undirbúningnum veljið þið <strong>Tengja upprunaleg sönnunargögn</strong> og veljið upprunalegu JSON-skrána úr teymisbeiðni sem þið getið lesið. Gakktu úr skugga um að hún skrái hvenær viðtakandanum var send nákvæmlega þessi PDF-skrá eða hvenær hann gat nálgast hana. Yfirfarið staðreyndirnar og veljið <strong>Skrá þessi gögn</strong>.",
+      "Fyrir tékknesk skjöl sem krefjast yfirlýsinga getur hver ábyrgðaraðili valið <strong>Sækja yfirlýsingu mína</strong>, hengt upprunalegu JSON-skrána sína við teymisbeiðni og skráð eigið samþykki. Þetta eru tvær aðskildar skyldur: önnur nær til ábyrgðar á viðskiptunum, hin til ábyrgðar á bókhaldsfærslunni.",
+      "Þegar nauðsynleg gögn hafa verið skráð veljið <strong>Ljúka útgáfu</strong> og <strong>Staðfesta útgáfu</strong>. Notið <strong>Opna útgefið skjal</strong> til að athuga niðurstöðuna. Númeraði undirbúningurinn telst útgefinn þegar þið staðfestið og Nessie skráir útgáfuna.",
+      "Opnaðu útgefinn kreditreikning í Fjármálum. Ráðstafaðu tiltækri inneign á reikning eða skráðu endurgreiðslu sem þegar hefur verið greidd."
+    ],
+    "after": [
+      "Til að senda endanlegt PDF-skjal úr númeruðum undirbúningi með tölvupósti, veljið <strong>Senda PDF með tölvupósti</strong> á útgáfudegi skjalsins (UTC). Veljið Mail-pósthólf sem deilt er með teyminu og athugið vistaðan viðtakanda, PDF-skjalið og skilaboðin. Veljið <strong>Yfirfara tölvupóst</strong> og síðan <strong>Senda tölvupóst</strong>. Ef niðurstaðan er óljós, veljið <strong>Athuga sendingarstöðu</strong>. Móttaka hjá Mail server skráir sönnunargögn um sendingu. Farið aftur í undirbúninginn til að staðfesta útgáfu."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Athugaðu stöðu viðskiptavinar",
+    "text": [
+      "Opnaðu <strong>Viðskiptavinir</strong>, veldu viðskiptavininn og opnaðu <strong>Fjármál</strong>.",
+      "<strong>Staða reikninga</strong> sýnir ógreidda fjárhæð útgefinna reikninga. <strong>Nettóstaða</strong> dregur frá tiltækar ójafnaðar fjárhæðir af skráðum innborgunum og kreditfærslum sama skuldara. Hver gjaldmiðill er sýndur sérstaklega. Neikvæð nettóstaða þýðir að viðskiptavinurinn á inneign. Ef nauðsynlegar færslur eru ekki tiltækar er nettóstaðan ekki tiltæk.",
+      "Opinn reikningur að fjárhæð 120 GBP og skráð ójöfnuð innborgun upp á 50 GBP fyrir sama skuldara gefa reikningsstöðu upp á 120 GBP og nettóstöðu upp á 70 GBP.",
+      "Þú sérð fjárhæðir sem eru komnar fram yfir gjalddaga undir <strong>Samningsbundnir gjalddagar</strong>. Ef skráðar fjárhæðir leyfa aðeins eina skiptingu milli umdeildra og óumdeildra fjárhæða er óumdeilda fjárhæðin sem er komin fram yfir gjalddaga sýnd sem gjaldfallin. Ef fleiri skiptingar eru mögulegar er skipting eftirstöðvanna óákveðin."
+    ]
+  },
+  "financePayments": {
+    "title": "Skráið greiðslur og fylgist með umdeildum reikningum",
+    "steps": [
+      "Í <strong>Fjármál</strong> › <strong>Skráðar kvittanir og endurgreiðslur</strong> veljið <strong>Skrá móttekna greiðslu</strong> fyrir peninga sem þegar hafa borist. Slá inn upprunalegan skuldara, fjárhæð, gjaldmiðil og dagsetningu og tilgreinið upprunalegt yfirlit eða kvittun. Yfirfarið færsluna og staðfestið hana.",
+      "Opnið kvittunina og veljið <strong>Úthluta á reikning</strong>. Veljið útgefinn reikning og fjárhæð. Til að leiðrétta úthlutun skal velja <strong>Mótfæra alla úthlutun</strong> og síðan úthluta aftur ef þörf krefur. Notið <strong>Skrá staðfesta endurgreiðslu</strong> fyrir áður endurgreidda fjárhæð af óráðstafaðri fjárhæð.",
+      "Opnið útgefinn reikning í <strong>Reikningar</strong>. Veljið <strong>Skrá ágreining</strong> og tilgreinið fjárhæð, dagsetningu, ástæðu og uppruna. Þegar ágreiningurinn er leystur skal velja <strong>Leysa ágreining</strong> og skrá dagsetningu, ástæðu og uppruna lausnarinnar.",
+      "Farðu yfir beiðnir í bið undir <strong>Fjármál</strong> › <strong>Skráðar kvittanir og endurgreiðslur</strong>. Þær geta varðað skráningu móttekins fjár, jöfnun greiðslu eða inneignar við reikning, bakfærslu allrar jöfnunar eða skráningu endurgreiðslu sem þegar hefur farið fram. Athugaðu skuldara, fjárhæð og dagsetningu og staðfestu eða hafnaðu beiðninni. Ef bókhaldið hefur breyst skaltu biðja um nýja yfirferð.",
+      "<strong>Samningsbundin greiðsluáætlun</strong> í <strong>Fjármál</strong> notar skráða gjalddaga, úthlutanir og ágreining til að sýna hvað er á gjalddaga. Hún sýnir umsamdar dagsetningar og fjárhæðir."
+    ]
+  },
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Viðskiptavinir er þar sem hvert samtal við viðskiptavin á heima, á hvaða rás sem það kom: tölvupóstur, textaskilaboð, WhatsApp, Facebook, Instagram eða spjallið á vefsíðunni þinni. Teymið þitt og umboðsmennirnir vinna í sama pósthólfinu, þannig að manneskja getur séð hvað umboðsmaður sagði, tekið samtal yfir og skilað því aftur."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "Opnaðu <strong>Clients</strong> í tölvunni til að sjá <strong>Dashboard</strong>. Á iPhone skaltu ýta á <strong>Clients</strong> á flipastikunni eða undir <strong>More</strong> og velja síðan síðu úr valmyndinni.",
+      "Opnaðu <strong>Calendars</strong> beint fyrir ofan <strong>Outbox</strong>. Hlutinn er sjálfgefinn samanbrotinn og man valið þitt í þessu tæki.",
+      "Valmynd Viðskiptavina hefur <strong>Pósthólf</strong> með <strong>Allt</strong>, <strong>Mín</strong> og <strong>Úthlutað ekki</strong>, síðan eina línu fyrir hverja rás undir <strong>Reikningar</strong> og eina fyrir hvert stig undir <strong>Lífsferill</strong>. Persónulegu rásirnar þínar eru merktar <strong>Aðeins þú</strong> og hnappurinn + við hliðina á <strong>Pósthólf</strong> opnar <strong>Bæta við rás</strong>.",
+      "<strong>Verkefni</strong>, efst í valmyndinni, listar eftirfylgni sem teymið þitt þarf að sinna.",
+      "Stillingar fyrir allt teymið eru undir <strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong>: <strong>Rásir</strong>, <strong>Vistuð svör</strong> og <strong>Tungumál og þýðing</strong>."
+    ]
+  },
+  "salesLifecycle": {
+    "title": "Fylgstu með samtali á sölustigunum",
+    "text": [
+      "Veldu „Ekki sent enn“ undir Lífsferli í Úthólfi til að sjá skilaboð sem bíða yfirferðar, hafa verið tímasett eða hafa verið send aftur til fulltrúans.",
+      "Opnaðu lífsferilinn í úthólfi eða innhólfi undir Viðskiptavinir. Aðeins stig með skilaboðum sjást. Eftir fyrstu staðfestu sendinguna eru skilaboðin áfram í úthólfinu sem köld tenging. Svar viðskiptavinar flytur allt samtalið í innhólfið. Þar geturðu undirbúið framhaldsskilaboð til yfirferðar í úthólfinu á núverandi stigi.",
+      "Eldri útgáfur eru í breytingasögunni undir drögum eða sendum skilaboðum. Ef fulltrúinn endurskrifaði skilaboðin sérðu hér einnig síðustu athugasemdina um þær breytingar sem óskað var eftir. Stjórnendur teymisins breyta stigum og leiðbeiningum undir Stjórnun › Viðskiptavinir › Viðskiptavinaskrár › Söluferill. Jev notar leiðbeiningarnar til að flokka tengslin."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Í fyrsta skipti sem þú opnar Viðskiptavini býðst þér <strong>Prófaðu Viðskiptavini ókeypis í einn mánuð</strong>. Ekkert er innheimt fyrr en þú velur áskrift.",
+      "Samtöl berast þegar rás er tengd. Allir í teyminu geta tengt rás, fyrir sjálfa sig eða teymið; sjá <channels>Rásir viðskiptavina</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Byrjaðu daginn á Yfirlitinu",
+    "text": [
+      "<strong>Yfirlitið</strong> sýnir hversu margir viðskiptavinir eru á hverju stigi lífsferilsins, tengiliði sem gætu verið sama manneskjan, opin samtöl, hver í teyminu er á netinu, og hversu mörg samtöl opnuðust og lokuðust nýlega. Hver tala opnar listann á bak við sig. Nýtt teymi sér í staðinn stutta uppsetningarleiðbeiningu hér: <strong>Tengdu rás</strong>, og síðan <strong>Ákveddu hver svarar</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Svaraðu samtali",
+    "steps": [
+      "Opnaðu <strong>Pósthólf</strong> › <strong>Úthlutað ekki</strong> til að sjá það sem enginn hefur tekið, eða <strong>Mín</strong> fyrir þín eigin. Notaðu <strong>Sýna</strong> til að raða eftir <strong>Beðið lengst</strong>.",
+      "Opnaðu samtal. Upplýsingar viðskiptavinarins eru við hliðina: skráin hans, aðrar rásir hans, og netföng hans og númer.",
+      "Ef þú tekur yfir óúthlutað teymissamtal skaltu opna úthlutunarvalmyndina og velja <strong>Assign to me</strong>.",
+      "Skrifaðu í reitinn undir <strong>Svar</strong> og ýttu á <strong>Senda</strong>. Skrifaðu / til að setja inn vistað svar. Á tölvupósti skrifar <strong>Semja með gervigreind</strong> fyrstu útgáfu fyrir þig til að breyta.",
+      "Skiptu yfir í <strong>Athugasemd</strong> til að skilja eitthvað eftir sem aðeins teymið þitt sér, og ýttu á <strong>Bæta við athugasemd</strong>.",
+      "Þegar því er lokið skaltu ýta á <strong>Leysa</strong>. Ef þú bíður eftir viðskiptavininum velurðu <strong>Bíður eftir viðskiptavini</strong> úr örinni við hliðina.",
+      "Opnaðu samtal viðskiptavinarins í Apple Messages for Business og skrifaðu svar. Settu svarið í úthólfið ef samstarfsmaður á að yfirfara það áður en það er sent."
+    ],
+    "after": [
+      "Skilaboð sem þurfa ekkert svar, eins og þakkir, er hægt að merkja <strong>Ekkert svar þarf</strong> úr valmynd þess, þannig að samtalið hættir að teljast til biðlistans.",
+      "Fyrstu skilaboð sem send eru úr hlutanum <strong>Útsendingarhólf</strong> bíða undir <strong>Útsendingarhólf</strong> › <strong>Sent</strong>; um leið og viðskiptavinurinn svarar birtist samtalið í hlutanum <strong>Pósthólf</strong>."
+    ],
+    "figure": {
+      "alt": "Facebook-samtal í pósthólfi Viðskiptavina eftir Taka yfir, með Halda áfram sjálfvirkum svörum fyrir ofan skilaboðin og svarreitnum undir.",
+      "caption": "Með Taka yfir er samtalið í þínum höndum; Halda áfram sjálfvirkum svörum skilar samtalinu aftur til umboðsmannsins."
+    }
+  },
+  "agents": {
+    "title": "Vinna með umboðsmanninum í samtali",
+    "text": [
+      "Lína fyrir ofan svarreitinn segir hvað umboðsmaður rásarinnar er að gera: svarar sjálfkrafa, semur drög til samþykkis, eða bíður þar til hann er beðinn. Þegar umboðsmaðurinn er óviss segir hann það þar — <em>bað um aðstoð</em> — og samtalið birtist í Pósthólfinu.",
+      "Ýttu á <strong>Take over</strong> til að svara sjálf(ur) og setja umboðsmanninn í bið í þessu samtali. Ýttu á <strong>Resume auto replies</strong> til að afhenda það aftur eða á <strong>Resume drafting</strong> í tölvupósti. Drög sem bíða eftir þér hafa <strong>Review</strong>."
+    ]
+  },
+  "records": {
+    "title": "Hvað umboðsmaðurinn skráir eftir að hafa rætt við viðskiptavin",
+    "text": [
+      "Þegar umboðsmaður svarar viðskiptavini getur hann skráð hvernig samtalið stendur. Hver færsla er lína undir skilaboðum viðskiptavinarins, með nafni umboðsmannsins, og teymið þitt sér hana í samtalinu."
+    ],
+    "items": [
+      "<strong>Niðurstaðan</strong> — áhugasamur, ekki núna, hentar ekki, vill símtal, unnið, kvörtun, ruslpóstur eða annað.",
+      "<strong>Athugasemd</strong> — stutt innri athugasemd, allt að 500 stafir, sem aðeins teymið þitt sér.",
+      "<strong>Tími til að koma aftur</strong> — allt að 30 dögum fram í tímann skoðar umboðsmaðurinn samtalið aftur. Skrifi viðskiptavinurinn fyrst svarar umboðsmaðurinn þeim skilaboðum í staðinn. Á Facebook og Instagram kemur hann ekki aftur þegar 24 klukkustundirnar til að svara eru liðnar.",
+      "<strong>Tilkynning</strong> — heitur viðskiptavinur, kvörtun eða samtal sem þarf að líta á. Hún fer í <strong>Tilkynningar</strong> þess sem samtalið er úthlutað til, annars til stjórnenda rásarinnar. Sjálfvirk svör halda áfram."
+    ]
+  },
+  "approval": {
+    "title": "Samþykktu breytingu á stigi eða næsta skref",
+    "text": [
+      "Umboðsmaður breytir ekki viðskiptavinaskrá út frá skilaboðum viðskiptavinar. Hann leggur breytinguna til og manneskja sem svarar rásinni ákveður. Hann getur lagt til tvennt: að færa viðskiptavininn á annað stig lífsferilsins, eða næsta skref með titli, þeim sem það er fyrir og skiladegi."
+    ],
+    "steps": [
+      "Tillagan er lína undir skilaboðum viðskiptavinarins, merkt <strong>Tillaga umboðsmanns byggð á skilaboðum viðskiptavinarins.</strong> Hún nefnir viðskiptavininn og alla breytinguna: núverandi og tillögu að stigi, eða næsta skref, fyrir hvern það er og hvenær það er á gjalddaga. Spjald með sömu tillögu er í <strong>Virkni umboðsmanns</strong> rásarinnar.",
+      "Til að líta fyrst á skrána ýtirðu á <strong>Opna viðskiptavinaskrána</strong>.",
+      "Ýttu á <strong>Samþykkja</strong> til að gera breytinguna í eigin nafni, eða <strong>Hætta við</strong>."
+    ],
+    "after": [
+      "Aðeins manneskja sem svarar rásinni getur ákveðið. Allir aðrir sjá <strong>Bíður eftir manneskju sem svarar þessari rás</strong>. Getir þú ákveðið en getur ekki opnað virkni rásarinnar kemur spjaldið einnig í samtal þitt við Personal Assistant.",
+      "Tillaga sem enginn ákveður innan dags rennur út og sýnir <strong>Enginn ákvað í tæka tíð</strong>. Ekkert breytist og samtalið heldur áfram.",
+      "Vísi samtalið nú á aðra viðskiptavinaskrá, eða hafni CRM-kerfið breytingunni, sýnir línan <strong>Ekki var hægt að framkvæma</strong> með ástæðunni og engu er breytt.",
+      "Gestur í vefspjalli hefur enga viðskiptavinaskrá, svo þar skráir umboðsmaður aðeins niðurstöður, athugasemdir, tíma til að koma aftur og tilkynningar."
+    ]
+  },
+  "flagged": {
+    "title": "Skilaboð sem reyna að gefa umboðsmanninum fyrirmæli",
+    "text": [
+      "Á rás þar sem umboðsmaður svarar sjálfkrafa athugar Nessie hver ný skilaboð frá viðskiptavini áður en svar umboðsmannsins fer út. Skilaboð sem hljóma eins og fyrirmæli til umboðsmannsins, eða reyna að ná fram einkaupplýsingum, lykilorðum eða smelli á vafasaman tengil, fá línu undir sig: <strong>Athugaðu þessi skilaboð áður en þú svarar. Þau geta innihaldið fyrirmæli sem beinast að umboðsmanninum.</strong>",
+      "Svar umboðsmannsins í því samtali bíður þá sem drög eftir manneskju í stað þess að vera sent. Sá sem samtalið er úthlutað til, annars stjórnendur rásarinnar, fá tilkynningu: <strong>Skilaboð frá … litu ekki út eins og venjuleg skilaboð frá viðskiptavini</strong>. Umboðsmaðurinn getur ekki lagt til breytingu á stigi eða næsta skref út frá þeim skilaboðum."
+    ],
+    "after": [
+      "Sjálfvirkt svar fer aðeins út þegar öll skilaboðin sem það svarar hafa verið athuguð og litu út eins og venjuleg skilaboð frá viðskiptavini. Geti athugunin ekki keyrt eða taki of langan tíma bíður svarið einnig sem drög.",
+      "Sjálfvirkt svar með tengli á annað vefsvæði en staðfest tölvupóstlén fyrirtækisins og <strong>Leyfð vefsvæði</strong> vefspjallanna þinna bíður einnig sem drög."
+    ]
+  },
+  "email": {
+    "title": "Skrifa tölvupóst",
+    "text": [
+      "Notaðu <strong>Setja inn</strong> í <strong>Viðskiptavinir</strong> › <strong>Nýr póstur</strong>, í drögum að pósti í <strong>Útsendingarhólfi</strong>, í pósti sem opnast með <strong>Semja með gervigreind</strong>, eða þegar þú skrifar í <strong>Innhólfi</strong> úr tengdu pósthólfi."
+    ],
+    "steps": [
+      "Skrifaðu skilaboðin. Tækjastikan bætir við feitletrun, skáletrun, fyrirsögnum, listum, tilvitnunum og tenglum.",
+      "Fyrir mynd, veldu <strong>Setja inn</strong> › <strong>Mynd</strong>, og síðan <strong>Þessi tölva</strong> eða <strong>Skjöl</strong>. Veldu innsettu myndina til að nota <strong>Bæta við tengli</strong> eða <strong>Lýsa myndinni</strong>.",
+      "Fyrir myndskeið, veldu <strong>Setja inn</strong> › <strong>Myndband</strong>, og síðan <strong>Líma inn tengil</strong> eða <strong>Skjöl</strong>. Ef Nessie nær ekki kyrrmynd, veldu mynd. Viðtakandinn ýtir á spilunarhnappinn á myndinni til að opna myndbandið.",
+      "Fyrir skjal, veldu <strong>Setja inn</strong> › <strong>Skjal</strong> og veldu það úr <strong>Skjöl</strong>. Pósturinn sýnir spjald sem viðtakandinn getur opnað.",
+      "Athugaðu undirskrift fyrirtækisins undir skilaboðunum. Í <strong>Póstur</strong> notaðu <strong>Undirskrift fyrirtækis</strong> til að breyta því hvort hún birtist í þessum pósti."
+    ],
+    "after": [
+      "Ef drögin segja að sending deili skjali eða myndbandi úr <strong>Skjöl</strong>, býr sending eða tímasetning til tengil sem hver sem er getur opnað. Til að tengillinn hætti að virka, opnaðu <publicDocument>deilistýringar skjalsins</publicDocument> og slökktu á <strong>Hver sem er með tengilinn getur skoðað</strong>.",
+      "Eigandi eða stjórnandi fyrirtækisins stillir undirskriftina í <strong>Stjórnun</strong> › <strong>Netföng</strong> › <strong>Tölvupóstundirskriftir</strong>. Byrjaðu á hönnun eða notaðu <strong>Breyta hönnun</strong>, veldu síðan útlit, merki, áherslulit, skilju, borða með tengli og smáletur. Veldu mynd í undirskriftarupplýsingunum til að nota <strong>Bæta við tengli</strong> eða <strong>Lýsa myndinni</strong>. Kveiktu á <strong>Nota á öllum netföngum</strong> til að gera hana að sjálfgefinni undirskrift fyrirtækisins. Hvert netfang getur valið sína eigin undir <strong>Nota undirskrift fyrirtækisins</strong>.",
+      "Notaðu myndir undir 100 KB í undirskriftinni ef hægt er. Hámarksstærð til upphleðslu er 500 KB á mynd.",
+      "Fylltu út þínar eigin upplýsingar fyrir undirskrift í <strong>Stillingarnar þínar</strong> › <strong>Prófíll</strong>.",
+      "Stjórnendur stofnunarinnar geta bætt við undirskriftum fyrir alla og teymisstjórnendur fyrir sitt teymi. Veldu undirskrift fyrir teymið í notandasniðinu þínu eða þegar þú skrifar tölvupóst."
+    ]
+  },
+  "translate": {
+    "title": "Lestu og svaraðu á hvaða tungumáli sem er",
+    "text": [
+      "Stilltu þau tungumál sem þú talar undir <strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong> › <strong>Tungumál og þýðing</strong>, og hvort ný samtöl eru þýdd sjálfkrafa eða þegar þú biður um það. Í samtali sýnir <strong>Þýða skilaboð</strong> skilaboð á þínu tungumáli og <strong>Sýna frumtexta</strong> fer til baka. Skrifaðu svarið á þínu eigin tungumáli: svarreiturinn segir hvaða tungumál viðskiptavinurinn fær það á, og Nessie þýðir það áður en það er sent."
+    ]
+  },
+  "savedReplies": {
+    "title": "Endurnýttu svör með vistuðum svörum",
+    "text": [
+      "<strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong> › <strong>Vistuð svör</strong> geymir stutt svör sem teymið þitt gefur oft. Í hvaða svari sem er skrifarðu / eða ýtir á hnapp vistaðra svara til að setja eitt inn. Hvað sem þú hefur skrifað er hægt að geyma með <strong>Vista það sem þú skrifaðir sem svar…</strong>; það er vistað sem drög og birtist á listanum þegar það hefur verið birt."
+    ]
+  },
+  "tasks": {
+    "title": "Haltu utan um eftirfylgni í Verkefnum",
+    "text": [
+      "<strong>Verkefni</strong> listar aðgerðirnar sem teymið þitt lofaði viðskiptavini: hringja til baka á föstudag, senda tilboðið. Bættu einni við úr skrá einstaklings eða fyrirtækis með <strong>Næstu skref</strong> eða <strong>Bæta við eftirfylgni</strong>. Sía eftir <strong>Úthlutað til</strong> og <strong>Sýna</strong> — <strong>Opið</strong>, <strong>Á tíma</strong> eða <strong>Saga</strong> — og opnaðu verkefni til að <strong>Merkja lokið</strong>, velja nýja dagsetningu eða setja áminningu. Strjúktu niður á verkefnalistanum á iPhone til að uppfæra hann."
+    ]
+  },
+  "tickets": {
+    "title": "Breyttu samtali í miða",
+    "text": [
+      "Þegar viðskiptavinur tilkynnir villu eða biður um eitthvað sem forritarar þurfa að smíða, búðu til miða beint úr samtalinu. Nessie semur drög úr því sem viðskiptavinurinn skrifaði, í stíl og á tungumáli nýlegra miða á borðinu, og þú yfirfarir þau áður en nokkuð er búið til."
+    ],
+    "steps": [
+      "Í samtalinu skaltu ýta á <strong>Meira</strong> og velja <strong>Búa til miða</strong>. Til að byrja út frá einum skilaboðum skaltu opna valmynd þeirra og velja <strong>Búa til miða úr þessum skilaboðum</strong>.",
+      "Miðinn opnast í verkefninu og á borðinu sem þú notaðir síðast, með titli, samantekt, lýsingu, gerð og forgangi útfylltum. Ef hann á heima á öðru borði skaltu velja það borð og ýta á <strong>Semja drög aftur</strong>.",
+      "Hakaðu við skrárnar úr samtalinu sem eiga að fylgja miðanum, til dæmis skjámyndir. Línan fyrir neðan þær segir hver getur lesið miðann.",
+      "Breyttu því sem þú vilt og ýttu á <strong>Búa til verkefni</strong>."
+    ],
+    "after": [
+      "Miðinn sýnir <strong>Búið til úr Clients-samtali</strong>, með <strong>Opna samtal</strong> fyrir fólk sem getur lesið það. Samtalið sýnir miðana sína undir hausnum.",
+      "Hakaðar skrár eru afritaðar í miðann. Allir sem geta opnað verkefnið geta lesið miðann og þessar skrár, jafnvel án aðgangs að samtalinu.",
+      "Ef gervigreindardrögin eru ekki tiltæk eða liðið þitt á enga inneign eftir skaltu skrifa miðann sjálf/ur í sama glugga. Það kostar ekkert að búa hann til."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Mín",
+        "meaning": "Samtöl á persónulegu rásunum þínum og teymissamtöl sem eru úthlutuð þér. Í <strong>Úthólf</strong> geymir <strong>Mín</strong> skilaboðin sem eru tilbúin á persónulegu rásunum þínum, fyrir þínar eigin beiðnir og í samtölum sem eru úthlutuð þér."
+      },
+      {
+        "term": "Úthlutað ekki",
+        "meaning": "Samtöl sem enginn hefur tekið ennþá."
+      },
+      {
+        "term": "Þarfnast svars",
+        "meaning": "Viðskiptavinurinn skrifaði síðast og bíður eftir svari."
+      },
+      {
+        "term": "Bíður eftir viðskiptavini",
+        "meaning": "Þú svaraðir og bíður eftir honum."
+      },
+      {
+        "term": "Leyst",
+        "meaning": "Einhver í teyminu merkti það lokið."
+      },
+      {
+        "term": "Lokað eftir aðgerðaleysi",
+        "meaning": "Það lokaðist af sjálfu sér eftir tíma án skilaboða."
+      },
+      {
+        "term": "Lífsferill",
+        "meaning": "Stigið sem viðskiptavinurinn er á, frá mögulegum viðskiptavini til viðskiptavinar, eins og CRM-kerfið þitt nefnir það."
+      },
+      {
+        "term": "Afhending óstaðfest",
+        "meaning": "Rásin tók við svarinu þínu en sagði aldrei hvort það hefði borist."
+      },
+      {
+        "term": "Aðeins þú",
+        "meaning": "Persónuleg rás. Enginn annar getur lesið eða svarað samtölum hennar, þau eru því aldrei úthlutuð: samtalið sýnir <strong>Aðeins þú</strong> þar sem teymissamtal sýnir hver sinnir því."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Allir í teyminu geta tengt rás, fyrir sjálfa sig eða teymið; Facebook og Instagram krefjast eiganda eða stjórnanda stofnunarinnar. Á rás sem er tengd sem <strong>Teymi</strong> geta allir í teyminu svarað, óháð því hverjum samtalið er úthlutað.",
+      "Umboðsmaður sendir aðeins takmarkaðan fjölda sjálfvirkra svara á klukkustund og á dag í eitt samtal, og stöðvast þá og segir frá því.",
+      "Facebook, Instagram og WhatsApp leyfa svar aðeins innan 24 klukkustunda frá síðustu skilaboðum viðskiptavinarins. Svarreiturinn segir þér þegar sá gluggi er lokaður.",
+      "Undir <strong>Pósthólf</strong> › <strong>Reikningar</strong> birtast persónulegu rásirnar þínar við hlið teymisrása, merktar <strong>Aðeins þú</strong>. Opnaðu valmynd persónulegs pósthólfs og veldu <strong>Opna stillingar pósthólfs</strong> til að sýsla við það.",
+      "Í stillingum pósthólfsins geturðu veitt tilteknum umboðsmanni aðgang, flutt eignarhald til annars manns eða deilt pósthólfinu með teyminu; sjá <share>Deila rás með teyminu þínu</share>. Nýr eigandi Gmail þarf að skrá sig inn."
+    ]
+  },
+  "assignment": {
+    "title": "Úthlutaðu samtali",
+    "steps": [
+      "Opnaðu <strong>Clients</strong> › <strong>Inbox</strong> › <strong>Unassigned</strong> og veldu teymissamtal.",
+      "Opnaðu <strong>Assignee</strong>-valmyndina fyrir ofan skilaboðin og veldu <strong>Assign to me</strong>. Ef umboðsmaðurinn er að svara og þú sérð <strong>Take over</strong> skaltu nota þá stjórn til að taka yfir samtalið og setja umboðsmanninn í bið.",
+      "Til að afhenda samtalið öðrum opnar rásstjórnandi sömu valmynd og velur manneskju sem getur svarað. Veldu <strong>Unassigned</strong> til að skila því í biðröðina."
+    ],
+    "after": [
+      "Notaðu <strong>Mine</strong> til að finna samtöl sem þér eru úthlutuð. Úthlutunin skráir hver sér um samtalið. Rásin ákveður enn hverjir mega lesa og svara.",
+      "Á persónulegri rás kemur <strong>Only you</strong> í stað úthlutunarvalmyndarinnar. Ef úthlutun tekst ekki að vistast skaltu endurhlaða til að sjá hver heldur samtalinu og reyna síðan aftur."
+    ]
+  },
+  "activity": {
+    "title": "Farðu yfir virkni umboðsmanns á rás",
+    "steps": [
+      "Opnaðu rásarstillingarnar úr <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> og veldu <strong>Open agent activity</strong>.",
+      "Í <strong>Agent activity</strong> skaltu opna línu til að lesa vinnuna og fara yfir samþykki sem birtist þar. Notaðu <strong>Next page</strong> til að finna eldri vinnu.",
+      "Veldu <strong>Back to agent activity</strong> til að fara aftur á sömu síðu ferilsins. Til að skrifa til viðskiptavinarins skaltu opna samtalið í <strong>Inbox</strong>."
+    ],
+    "after": [
+      "Fólk með aðgang til að lesa virkni getur opnað hana án stjórntækja til að stjórna umboðsmönnum. Í virkniferlinum er enginn skilaboðareitur."
+    ]
+  },
+  "financeGeneralLedger": {
+    "title": "Fjárhagsbók",
+    "text": [
+      "Opnaðu <strong>Stjórnun › Fjármálastillingar › Uppsetning aðalbókar</strong> og veldu gjaldmiðil og upphafsdag. Bættu reikningunum við hér. Bókaðu upphafsstöðurnar á þeirri dagsetningu í <strong>Finance › General ledger</strong>. Yfirfarðu færslur og gengi fyrir bókun, bakfærðu eftir þörfum og lokaðu yfirförnu tímabili.",
+      "Farðu yfir tillögur forrita í aðalbók. Yfirfarðu óbókuð fylgiskjöl fyrir lokun og bókaðu síðari leiðréttingar á opnu tímabili."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Athugaðu launaupplýsingarnar þínar",
+    "text": [
+      "Í <strong>Fjármál › Launin mín og útgjöld › Mínar upplýsingar</strong> staðfestirðu auðkenni þitt til að skoða núverandi launaupplýsingar þínar. Velurðu <strong>Tella launum að eitthvað hefur breyst</strong>, velur flokk og sendir beiðnina. Athugarðu útkomu undir <strong>Breiðslubeiðnir</strong>. Launastjórar geta farið yfir þessar beiðnir frá <strong>Starfsmenn á launaskrá</strong>.",
+      "Lýstu í beiðninni hverju þarf að breyta og bættu við gildistökudegi ef þú veist hann. Þú getur dregið beiðni til baka á meðan hún bíður afgreiðslu."
+    ]
+  }
+}

@@ -1,5 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import {
+  MailAutomationSettingsSchema,
+  MailAutomationSettingsInputSchema,
+  MailSyncSettingsSchema,
   AccessCheckResultSchema,
   AccountAgentGrantSchema,
   AccountAgentGrantsSchema,
@@ -9,10 +13,12 @@ import {
 } from '@nessie/schemas'
 import { z } from 'zod'
 
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { agentKeys } from '../agents/keys'
 import { executorKeys } from '../executors/keys'
 import { mailboxConnectionKeys } from '../mailbox-connections/keys'
+import { triggerKeys } from '../triggers/keys'
 import { accountKeys } from './keys'
 
 /**
@@ -27,6 +33,26 @@ import { accountKeys } from './keys'
  */
 
 const path = (accountId: string): string => `/api/v1/identity/accounts/${encodeURIComponent(accountId)}`
+
+/** UOA platform authority, rechecked live by the diagnostic API itself. */
+export const useAccessCheckCapability = () => {
+  const client = useApiClient()
+  return useQuery({
+    queryKey: accountKeys.diagnosticCapability,
+    queryFn: () => client.get('/api/v1/identity/accounts/access-check-capability', z.object({ allowed: z.boolean() })),
+    placeholderData: undefined,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    retry: false,
+  })
+}
+
+/** The accounts read's name for the whole organisation's accounts. */
+export const ORGANISATION_ACCOUNTS = 'organisation'
+
+/** The accounts read's name for one team's accounts — the working team's; the server answers for no other. */
+export const teamAccountsScope = (teamId: string): string => `team:${teamId}`
 
 /** `me`, `organisation` or `team:<id>`; `enabled` is the page's own gate for the scope. */
 export const useAccounts = (scope: string, enabled = true) => {
@@ -113,5 +139,47 @@ export const useAccessCheck = (accountId: string, agentId: string | null, contex
     ),
     queryKey: accountKeys.check(accountId, agentId ?? 'none', context),
     retry: false,
+  })
+}
+
+export const useMailSyncSettings = (accountId: string) => {
+  const client = useApiClient()
+  return useQuery({
+    queryKey: accountKeys.mailSync(accountId), placeholderData: undefined,
+    queryFn: () => client.get(`${path(accountId)}/mail-sync`, MailSyncSettingsSchema),
+  })
+}
+
+export const useSetMailSyncSettings = (accountId: string) => {
+  const client = useApiClient()
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: (pollIntervalMinutes: number | null) => client.put(
+      `${path(accountId)}/mail-sync`, { pollIntervalMinutes }, undefined, MailSyncSettingsSchema,
+    ),
+    onSuccess: (settings) => cache.setQueryData(accountKeys.mailSync(accountId), settings),
+  })
+}
+
+export const useMailAutomationSettings = (accountId: string, enabled = true) => {
+  const client = useApiClient()
+  const teamId = useAuthSession().me?.context.teamId ?? null
+  return useQuery({ queryKey: accountKeys.mailAutomation(accountId, teamId), placeholderData: undefined, enabled,
+    queryFn: () => client.get(`${path(accountId)}/mail-automation`, MailAutomationSettingsSchema) })
+}
+export const useSetMailAutomationSettings = (accountId: string) => {
+  const client = useApiClient()
+  const teamId = useAuthSession().me?.context.teamId ?? null
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: (input: import('@nessie/schemas').MailAutomationSettings) => client.put(
+      `${path(accountId)}/mail-automation`, MailAutomationSettingsInputSchema.parse({
+        defaultAction: input.defaultAction, folderActions: input.folderActions, inboxAgentIds: input.inboxAgentIds,
+      }), undefined, MailAutomationSettingsSchema),
+    onSuccess: (settings) => {
+      cache.setQueryData(accountKeys.mailAutomation(accountId, teamId), settings)
+      void cache.invalidateQueries({ queryKey: triggerKeys.all })
+      void cache.invalidateQueries({ queryKey: agentKeys.all })
+    },
   })
 }

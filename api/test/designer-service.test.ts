@@ -4,14 +4,16 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { ModelClient } from '@nessie/runtime'
-import type { FastifyReply } from 'fastify'
+import Fastify, { type FastifyReply } from 'fastify'
 
-import { streamDesignerChat } from '../src/sections/agents/services/designer.js'
-import type { DesignerChatInput } from '../src/sections/agents/services/designer-prompt.js'
+import { registerDesignerRoutes } from '../src/routes/designer.js'
+import type { RouteDeps } from '../src/routes/types.js'
+import { streamDesignerChat } from '../src/services/designer.js'
+import type { DesignerChatInput } from '../src/services/designer-prompt.js'
 
 // This suite guards the wiring between the route/service input and
 // `buildDesignerSystemPrompt`: `streamDesignerChat` must forward every field
-// of `DesignerChatInput` — including `pageContext` — into the system prompt
+// of `DesignerChatInput` — including `pageContext` — as form context
 // it sends to the model. `pageContext` was previously dropped on the call,
 // so the "only act on controls this page offers" rule was enforced
 // client-side only.
@@ -22,10 +24,11 @@ import type { DesignerChatInput } from '../src/sections/agents/services/designer
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-000000000002'
+const teamId = '00000000-0000-4000-8000-000000000003'
 
 const actorContext: AuthorizedActionContext = {
   actor: { actorType: 'user', actorId: userId },
-  tenant: { organizationId },
+  tenant: { organizationId, teamId },
   actionContext: { requestId: 'req-designer-test' },
 }
 
@@ -91,12 +94,19 @@ const executorRow = {
   lastSeenAt: new Date('2026-09-18T08:00:00.000Z'),
   machineKeyFingerprint: null,
   organizationId,
+  // What a list read includes so the row can say how its reader reaches it.
+  pairingOwner: { displayName: 'Ondrej', id: userId },
+  pairingOwnerUserId: userId,
   platformFacts: null,
   profiles: ['workspace_sandbox'],
+  privateAssignments: [],
+  project: null,
+  projectAccess: [],
   projectId: null,
   scopeKind: 'organization' as const,
   status: 'online' as const,
   statusDetail: null,
+  teamAccess: null,
   updatedAt: new Date('2026-09-18T08:00:00.000Z'),
 }
 
@@ -107,6 +117,9 @@ const executorRow = {
  * service queries, and a delegate it does not model is a runtime TypeError.
  */
 const fakePrisma = (overrides: { failExecutors?: boolean; withExecutors?: boolean } = {}): PrismaClient => ({
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  user: { findUnique: async () => ({ uoaSub: null }) },
+  team: { findFirst: async () => ({ externalTeamId: null }) },
   executor: {
     findFirst: async () => {
       if (overrides.failExecutors) throw new Error('executor read failed')
@@ -159,14 +172,16 @@ const createFakeReply = (): { chunks: string[]; reply: FastifyReply } => {
     end: () => {},
     socket: { setNoDelay: () => {} },
   }
-  return { chunks, reply: { raw } as unknown as FastifyReply }
+  // A designer logs the failures it reports into the stream; these fakes keep that quiet.
+  const log = { error: () => {}, warn: () => {} }
+  return { chunks, reply: { log, raw } as unknown as FastifyReply }
 }
 
 const runDesignerChat = async (
   input: DesignerChatInput,
   responses: Response[] = [fakeDoneResponse()],
   prismaOverrides: { failExecutors?: boolean; withExecutors?: boolean } = {},
-): Promise<{ calls: number; systemPromptSent: string; messagesSent: Array<{ content: string | null; role: string }> }> => {
+) => {
   let capturedMessages: Array<{ content: string | null; role: string }> = []
   let calls = 0
   const modelClient = {
@@ -179,7 +194,7 @@ const runDesignerChat = async (
     usage: { record: () => {} },
   } as unknown as ModelClient
 
-  const { reply } = createFakeReply()
+  const { chunks, reply } = createFakeReply()
 
   await streamDesignerChat(
     reply,
@@ -197,11 +212,11 @@ const runDesignerChat = async (
 
   const systemMessage = capturedMessages.find((m) => m.role === 'system')
   assert.ok(systemMessage, 'a system message was sent to the model')
-  return { calls, systemPromptSent: systemMessage!.content ?? '', messagesSent: capturedMessages }
+  return { calls, chunks, systemPromptSent: systemMessage!.content ?? '', messagesSent: capturedMessages }
 }
 
-test('streamDesignerChat forwards the supplied page context into the system prompt', async () => {
-  const { systemPromptSent } = await runDesignerChat({
+test('streamDesignerChat forwards the supplied page context as form context', async () => {
+  const { systemPromptSent, messagesSent } = await runDesignerChat({
     messages: [],
     formState: baseFormState,
     pageContext: {
@@ -211,9 +226,11 @@ test('streamDesignerChat forwards the supplied page context into the system prom
     },
   })
 
-  assert.match(systemPromptSent, /- Tools: Review and change this agent’s tool access\./)
+  assert.doesNotMatch(systemPromptSent, /Review and change this agent’s tool access/)
+  const data = messagesSent.find(message => message.role === 'user')?.content ?? ''
+  assert.match(data, /- Tools: Review and change this agent’s tool access\./)
   assert.match(
-    systemPromptSent,
+    data,
     /Controls available on this page: enable or disable tools, then save the changes/,
   )
 })
@@ -257,27 +274,27 @@ test('an unconfigured Ledger makes the prompt say search is unavailable', async 
 })
 
 test('streamDesignerChat falls back to the default page description when none is supplied', async () => {
-  const { systemPromptSent } = await runDesignerChat({
+  const { messagesSent } = await runDesignerChat({
     messages: [],
     formState: baseFormState,
   })
 
-  assert.match(systemPromptSent, /- Agent configuration: Edit this agent’s configuration\./)
+  assert.match(messagesSent[1]?.content ?? '', /- Agent configuration: Edit this agent’s configuration\./)
   assert.match(
-    systemPromptSent,
+    messagesSent[1]?.content ?? '',
     /Controls available on this page: set name, role, instructions, model, and tool access/,
   )
 })
 
 test('an explicit page context with no actions stays read-only', async () => {
-  const { systemPromptSent } = await runDesignerChat({
+  const { messagesSent } = await runDesignerChat({
     messages: [], formState: baseFormState,
     pageContext: { actions: [], description: 'Review only.', title: 'Overview' },
   })
-  assert.match(systemPromptSent, /Controls available on this page: none/)
+  assert.match(messagesSent[1]?.content ?? '', /Controls available on this page: none/)
 })
 
-test('sequential draft updates continue through the bounded Designer loop', async () => {
+test('sequential draft updates continue through the Designer loop', async () => {
   const { calls } = await runDesignerChat({ messages: [], formState: baseFormState }, [
     fakeToolResponse('tool_catalog', { action: 'load',
       operationIds: ['set_name', 'set_role', 'batch_toggle_tools'] }, 'load'),
@@ -300,56 +317,86 @@ test('a complete ordinary tool selection continues as one draft update', async (
   assert.equal(calls, 3)
 })
 
-test('an invalid complete selection stops before the form can partially apply it', async () => {
-  const { calls } = await runDesignerChat({ messages: [], formState: baseFormState }, [
-    fakeToolResponse('set_tool_selection', { toolIds: ['not-in-the-catalogue'] }, 'selection'),
+test('only accepted edits reach the form, including when the model finishes without prose', async () => {
+  const { chunks, messagesSent } = await runDesignerChat({ messages: [], formState: baseFormState }, [
+    fakeToolResponse('agent_create', {}, 'unavailable'),
+    fakeToolResponse('set_system_prompt', { content: 5 }, 'malformed'),
+    fakeToolResponse('toggle_tool', { enabled: false, toolId: 'web_search' }, 'too-early'),
+    fakeToolResponse('tool_catalog', { action: 'load', operationIds: ['toggle_tool', 'set_tool_selection', 'set_model'] }, 'load'),
+    fakeToolResponse('set_tool_selection', { toolIds: ['web_search', 'not-in-the-catalogue'] }, 'invalid-selection'),
+    fakeToolResponse('set_model', { model: 'missing', provider: 'unlisted' }, 'invalid-model'),
+    fakeToolResponse('toggle_tool', { enabled: false, toolId: 'web_search' }, 'toggle'),
+    fakeToolResponse('set_name', { name: 'Fern Clerk' }, 'name'),
     fakeDoneResponse(),
   ])
-  assert.equal(calls, 1)
-})
-
-test('an unknown tool stops the Designer loop instead of being acknowledged as a draft update', async () => {
-  const { calls } = await runDesignerChat({ messages: [], formState: baseFormState }, [
-    fakeToolResponse('invent_access', {}, 'unknown'), fakeDoneResponse(),
+  const answers = messagesSent.filter((message) => message.role === 'tool').map((message) => message.content)
+  assert.match(answers[0] ?? '', /unavailable here/)
+  assert.match(answers[1] ?? '', /required arguments/)
+  assert.match(answers[2] ?? '', /not loaded/)
+  assert.match(answers[4] ?? '', /ordinary tool keys/)
+  assert.match(answers[5] ?? '', /available-models guide/)
+  const formEvents = chunks.filter((chunk) => chunk.startsWith('event: tool_call.'))
+  assert.equal(formEvents.length, 4)
+  assert.deepEqual(formEvents.filter((chunk) => chunk.startsWith('event: tool_call.done'))
+    .map((chunk) => JSON.parse(chunk.split('data: ')[1]!).args), [
+    { enabled: false, toolId: 'web_search' }, { name: 'Fern Clerk' },
   ])
-  assert.equal(calls, 1)
+  assert.ok(!chunks.some((chunk) => chunk.startsWith('event: error')))
 })
 
-test('an unloaded form tool is rejected, then can be loaded and retried without early form events', async () => {
-  const bodies: Array<Record<string, unknown>> = []
-  const responses = [
-    fakeToolResponse('set_name', { name: 'Too early' }, 'unloaded'),
+test('Simple setup retries a text-only draft once and only shows the final explanation', async () => {
+  const text = (content: string): Response => new Response(`data: ${JSON.stringify({
+    choices: [{ delta: { content } }],
+  })}\n\ndata: [DONE]\n\n`)
+  const request = {
+    formState: baseFormState, quickSetup: true,
+    messages: [{ role: 'user' as const, content: 'Draft a project notes writer.' }],
+  }
+  const { calls, chunks, messagesSent } = await runDesignerChat(request, [
+    text('I filled in the draft.'), fakeToolResponse('set_name', { name: 'Fern Clerk' }, 'name'),
+    text('Review the name in the draft.'),
+  ])
+  assert.equal(calls, 3)
+  assert.ok(!chunks.some((chunk) => chunk.includes('I filled in the draft.')))
+  assert.ok(chunks.some((chunk) => chunk.includes('Review the name in the draft.')))
+  assert.deepEqual(messagesSent.slice(0, 3).map((message) => message.role), ['system', 'user', 'user'])
+  assert.match(messagesSent[0]?.content ?? '', /last attempt ended without changing/)
+  assert.doesNotMatch(messagesSent[0]?.content ?? '', /Draft a project notes writer/)
+  const advice = await runDesignerChat(request, [text('Provisional advice'), text('Final advice')])
+  assert.equal(advice.calls, 2)
+  assert.ok(advice.chunks.some((chunk) => chunk.includes('Final advice')))
+  assert.ok(!advice.chunks.some((chunk) => chunk.includes('Provisional advice') || chunk.startsWith('event: tool_call.')))
+})
+
+test('a read-only page cannot load draft controls or emit edits', async () => {
+  const { chunks } = await runDesignerChat({
+    messages: [], formState: baseFormState,
+    pageContext: { actions: [], title: 'Overview', description: 'Read only.' },
+  }, [
     fakeToolResponse('tool_catalog', { action: 'load', operationIds: ['set_name'] }, 'load'),
-    fakeToolResponse('set_name', { name: 'Scout' }, 'loaded'),
-    fakeDoneResponse(),
-  ]
-  const modelClient = {
-    chatModel: 'test-chat-model',
-    fetchCompletion: async (body: Record<string, unknown>) => {
-      bodies.push(body)
-      return responses.shift() ?? fakeDoneResponse()
-    },
-    usage: { record: () => {} },
-  } as unknown as ModelClient
-  const { chunks, reply } = createFakeReply()
-  await streamDesignerChat(reply, { formState: baseFormState, messages: [] }, modelClient,
-    { actorContext, designerModel: 'test-chat-model', ledgerIdentity: null,
-      modelProvider: 'openai', prisma: fakePrisma() }, {})
-  assert.equal(bodies.length, 4)
-  const rejection = (bodies[1]!['messages'] as Array<{ content?: string }>).find((item) =>
-    item.content?.includes('not loaded'))
-  assert.ok(rejection, 'the model sees how to recover')
-  const formEvents = chunks.filter((chunk) => /event: tool_call\.(start|delta|done)/.test(chunk))
-  assert.ok(formEvents.every((chunk) => !chunk.includes('unloaded')))
-  assert.ok(formEvents.some((chunk) => chunk.includes('loaded')))
+    fakeToolResponse('set_name', { name: 'Fern Clerk' }, 'name'), fakeDoneResponse(),
+  ])
+  assert.ok(!chunks.some((chunk) => chunk.startsWith('event: tool_call.')))
+  assert.ok(chunks.some((chunk) => chunk.startsWith('event: error')))
 })
 
-test('a full bounded Designer loop reports that its explanation is unfinished', async () => {
+test('a Designer that keeps changing the draft has no round limit', async () => {
   const responses = [fakeToolResponse('tool_catalog', { action: 'load',
-    operationIds: ['set_name'] }, 'load'), ...Array.from({ length: 9 }, (_, index) =>
-    fakeToolResponse('set_name', { name: `Scout ${index}` }, `name-${index}`))]
-  const { calls } = await runDesignerChat({ messages: [], formState: baseFormState }, responses)
-  assert.equal(calls, 10)
+    operationIds: ['set_name'] }, 'load'), ...Array.from({ length: 30 }, (_, index) =>
+    fakeToolResponse('set_name', { name: `Scout ${index}` }, `name-${index}`)), fakeDoneResponse()]
+  const { calls, chunks } = await runDesignerChat({ messages: [], formState: baseFormState }, responses)
+  assert.equal(calls, 32)
+  assert.ok(!chunks.some((chunk) => chunk.includes('needs another message')))
+})
+
+test('a Designer that only repeats itself is ended and says its explanation is unfinished', async () => {
+  const responses = [fakeToolResponse('tool_catalog', { action: 'load',
+    operationIds: ['set_name'] }, 'load'), ...Array.from({ length: 20 }, (_, index) =>
+    fakeToolResponse('set_name', { name: 'Scout' }, `name-${index}`))]
+  const { calls, chunks } = await runDesignerChat({ messages: [], formState: baseFormState }, responses)
+  // The load, the first change, then three rounds that add nothing.
+  assert.equal(calls, 5)
+  assert.ok(chunks.some((chunk) => chunk.includes('needs another message')))
 })
 
 test('a model turn with no reply or form update reports an error to the chat', async () => {
@@ -467,4 +514,67 @@ test('the Designer shows reasoning under either spelling and gives it back on th
   // On the wire under DeepSeek's name; the connector strips it for dialects
   // that have no such field, so the Designer never has to know which it is on.
   assert.equal(replayed?.reasoning_content, 'Pick a short, memorable name.')
+})
+
+/**
+ * Simple setup's "Suggest a setup". The flag reaches this turn's system prompt
+ * and nothing else: the conversation sent to the model is the client's
+ * messages as they were, and the same description without the flag changes
+ * nothing — a non-English description included, because the flag is the
+ * screen's, never a reading of the words.
+ */
+test('quickSetup adds the Simple setup directive to this turn’s instructions only', async () => {
+  const description = 'Agent, který každé ráno shrne nové tikety a pošle přehled týmu'
+  const quick = await runDesignerChat({
+    formState: baseFormState,
+    messages: [{ content: description, role: 'user' }],
+    quickSetup: true,
+  })
+  assert.match(quick.systemPromptSent, /Simple setup, for this turn/)
+  assert.match(quick.systemPromptSent, /lowest offered model that can do the work/)
+  assert.deepEqual(quick.messagesSent.slice(2),
+    [{ content: description, role: 'user' }])
+
+  for (const input of [
+    { formState: baseFormState, messages: [{ content: description, role: 'user' as const }] },
+    { formState: baseFormState, messages: [{ content: 'Simple setup: quick setup please', role: 'user' as const }] },
+    { formState: baseFormState, messages: [{ content: description, role: 'user' as const }], quickSetup: false },
+  ]) {
+    const plain = await runDesignerChat(input)
+    assert.doesNotMatch(plain.systemPromptSent, /Simple setup, for this turn/)
+  }
+})
+
+test('the chat route accepts a boolean quickSetup and refuses anything else', async () => {
+  const app = Fastify({ logger: false })
+  registerDesignerRoutes(app, {
+    allowedCorsOrigins: [],
+    config: { mode: 'local', model: { provider: 'openai' } },
+    ledgerIdentity: null,
+    prisma: fakePrisma(),
+    requireActorContext: () => actorContext,
+    // No model client: a body that passes validation stops at this 500, so the
+    // status alone says whether the schema accepted it.
+    sharedModelClient: null,
+    teamHostBaseDomain: null,
+  } as unknown as RouteDeps)
+  try {
+    const post = (payload: Record<string, unknown>) => app.inject({
+      method: 'POST',
+      payload: { formState: baseFormState, messages: [], ...payload },
+      url: '/api/v1/agents/designer/chat',
+    })
+    for (const quickSetup of [true, false, undefined]) {
+      const accepted = await post(quickSetup === undefined ? {} : { quickSetup })
+      assert.equal(accepted.statusCode, 500, String(quickSetup))
+      assert.equal(accepted.json<{ error: { code: string } }>().error.code, 'MODEL_CLIENT_NOT_CONFIGURED')
+    }
+    for (const quickSetup of ['true', 1, null, { on: true }]) {
+      const refused = await post({ quickSetup })
+      assert.equal(refused.statusCode, 400, JSON.stringify(quickSetup))
+      assert.equal(refused.json<{ error: { code: string } }>().error.code, 'VALIDATION_ERROR')
+    }
+  } finally {
+    await app.close()
+  }
 })

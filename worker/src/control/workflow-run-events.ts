@@ -15,7 +15,7 @@ import { enqueueQueueJob } from '../queue.js'
 // whose `config.events` include the event name can fire "error workflows".
 // Split from control/workflows.ts to keep that file from growing further past
 // the 500-line cap (AGENTS.md); this module owns only the terminal-event shape
-// and its (non-fatal) enqueue.
+// and its transactional enqueue.
 
 export type WorkflowRunTerminalStatus = 'completed' | 'failed'
 
@@ -133,41 +133,31 @@ export const buildWorkflowRunTerminalEventPayload = (
   }
 }
 
-// Enqueues the terminal event, scoped to the run's organization. Failures are
-// logged, never thrown — a lost notification must not fail run bookkeeping
-// that already committed.
+// Written in the transaction that commits the terminal transition.
 export const emitWorkflowRunTerminalEvent = async (
   prisma: Pick<PrismaClient, '$executeRaw'>,
   context: WorkflowRunEventContext,
   status: WorkflowRunTerminalStatus,
   errorMessage?: string | null,
 ): Promise<void> => {
-  try {
-    const job = buildWorkflowRunTerminalEventPayload(context, status, errorMessage)
-    await enqueueQueueJob(prisma, {
-      idempotencyKey: job.idempotencyKey,
-      payload: job.payload,
-      topic: job.topic,
-    })
-    if (status === 'failed') {
-      // W23: the failure also reaches a human through the push pipeline. The
-      // payload carries ids only — no raw error or input data.
-      const failureDispatch: WorkflowRunFailureDispatchJobPayload = {
-        organizationId: context.organizationId,
-        workflowInstallationId: context.workflowInstallationId,
-        workflowRunId: context.workflowRunId,
-      }
-      await enqueueQueueJob(prisma, {
-        idempotencyKey: `workflow-run-failure:${context.workflowRunId}`,
-        payload: failureDispatch,
-        topic: 'workflow.run.failure-dispatch',
-      })
-    }
-  } catch (error) {
-    console.error('[workflow-run-events] failed to enqueue workflow run terminal event', {
-      error,
-      status,
+  const job = buildWorkflowRunTerminalEventPayload(context, status, errorMessage)
+  await enqueueQueueJob(prisma, {
+    idempotencyKey: job.idempotencyKey,
+    payload: job.payload,
+    topic: job.topic,
+  })
+  if (status === 'failed') {
+    // W23: the failure also reaches a human through the push pipeline. The
+    // payload carries ids only — no raw error or input data.
+    const failureDispatch: WorkflowRunFailureDispatchJobPayload = {
+      organizationId: context.organizationId,
+      workflowInstallationId: context.workflowInstallationId,
       workflowRunId: context.workflowRunId,
+    }
+    await enqueueQueueJob(prisma, {
+      idempotencyKey: `workflow-run-failure:${context.workflowRunId}`,
+      payload: failureDispatch,
+      topic: 'workflow.run.failure-dispatch',
     })
   }
 }
@@ -192,94 +182,85 @@ const WORKFLOW_RUN_CARD_COPY: Record<WorkflowRunTerminalStatus, (name: string) =
  * same pattern as budget-stop notices (`metadata.runStop`) — and the admin
  * renders the Retry affordance from that metadata, never from the text.
  *
- * Targets the origin thread when W25 recorded one; otherwise the origin (or
- * installation) channel's default thread. Never throws: a lost card must not
- * fail run bookkeeping that already committed.
+ * Targets the origin thread when W25 recorded one; otherwise the origin
+ * channel's default thread. The transition and card commit together.
  */
 export const postWorkflowRunCard = async (
   prisma: WorkflowRunCardPrisma,
   workflow: WorkflowGraphForEvents,
   status: WorkflowRunTerminalStatus,
 ): Promise<void> => {
-  try {
-    const channelId = workflow.run.originChannelId
-    if (!channelId) {
-      return
-    }
+  const channelId = workflow.run.originChannelId
+  if (!channelId) {
+    return
+  }
 
-    let threadId = workflow.run.originThreadId ?? null
-    if (!threadId) {
-      const channel = await prisma.thread.findFirst({
-        where: { channelId },
-        orderBy: { createdAt: 'asc' },
-        select: { id: true },
-      })
-      threadId = channel?.id ?? null
-    }
-    if (!threadId) {
-      return
-    }
-
-    const templateName =
-      workflow.installation.workflowTemplate?.name ??
-      (workflow.installation.workflowTemplateId
-        ? (
-            await prisma.workflowTemplate.findUnique({
-              where: { id: workflow.installation.workflowTemplateId },
-              select: { name: true },
-            })
-          )?.name
-        : null) ??
-      'workflow'
-
-    const metadata = {
-      workflowRun: {
-        installationId: workflow.installation.id,
-        status,
-        workflowRunId: workflow.run.id,
-      },
-    }
-
-    // Dedupe by content identity: a card for this (run, status) may already
-    // exist when a terminal transition is applied exactly once but the card
-    // write raced a retry of the emitting path. The terminal-status write is
-    // guarded (applied: false on a repeat), so this is only a backstop.
-    const existing = await prisma.message.findFirst({
-      where: {
-        threadId,
-        metadata: {
-          path: ['workflowRun', 'workflowRunId'],
-          equals: workflow.run.id,
-        },
-      },
-      select: { id: true, metadata: true },
+  let threadId = workflow.run.originThreadId ?? null
+  if (!threadId) {
+    const channel = await prisma.thread.findFirst({
+      where: { channelId },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true },
     })
-    if (
-      existing &&
-      (existing.metadata as { workflowRun?: { status?: string } } | null)?.workflowRun?.status ===
-        status
-    ) {
-      return
-    }
+    threadId = channel?.id ?? null
+  }
+  if (!threadId) {
+    return
+  }
 
-    await prisma.message.create({
-      data: {
-        agentId: null,
-        content: WORKFLOW_RUN_CARD_COPY[status](templateName),
-        metadata,
-        role: 'assistant',
-        threadId,
-        userId: null,
-        ...(workflow.run.replyRootMessageId
-          ? { rootMessageId: workflow.run.replyRootMessageId }
-          : {}),
-      },
-    })
-  } catch (error) {
-    console.error('[workflow-run-card] failed to post channel card', {
-      error,
+  const templateName =
+    workflow.installation.workflowTemplate?.name ??
+    (workflow.installation.workflowTemplateId
+      ? (
+          await prisma.workflowTemplate.findUnique({
+            where: { id: workflow.installation.workflowTemplateId },
+            select: { name: true },
+          })
+        )?.name
+      : null) ??
+    'workflow'
+
+  const metadata = {
+    workflowRun: {
+      installationId: workflow.installation.id,
       status,
       workflowRunId: workflow.run.id,
-    })
+    },
   }
+
+  // Dedupe by content identity: a card for this (run, status) may already
+  // exist when a terminal transition is applied exactly once but the card
+  // write raced a retry of the emitting path. The terminal-status write is
+  // guarded (applied: false on a repeat), so this is only a backstop.
+  const existing = await prisma.message.findFirst({
+    where: {
+      threadId,
+      metadata: {
+        path: ['workflowRun', 'workflowRunId'],
+        equals: workflow.run.id,
+      },
+    },
+    select: { id: true, metadata: true },
+  })
+  if (
+    existing &&
+    (existing.metadata as { workflowRun?: { status?: string } } | null)?.workflowRun?.status ===
+      status
+  ) {
+    return
+  }
+
+  await prisma.message.create({
+    data: {
+      agentId: null,
+      content: WORKFLOW_RUN_CARD_COPY[status](templateName),
+      metadata,
+      role: 'assistant',
+      threadId,
+      userId: null,
+      ...(workflow.run.replyRootMessageId
+        ? { rootMessageId: workflow.run.replyRootMessageId }
+        : {}),
+    },
+  })
 }

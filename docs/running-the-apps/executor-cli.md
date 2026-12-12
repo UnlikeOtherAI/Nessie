@@ -1,28 +1,21 @@
 # Install and run the executor
 
 The executor connects a computer you control to Nessie. Install it under the OS
-account whose files and programs it should use. You do not need Node.js or a
-source checkout.
+account whose files and programs it should use. Downloadable installers include
+their runtime.
 
 ## macOS
 
-The CLI requires macOS 15 or later on Apple Silicon:
+On Apple silicon with macOS 15 or later, download the [Nessie Computer DMG](https://github.com/UnlikeOtherAI/nessie-computer/releases/latest/download/Nessie-Computer-macOS-Apple-Silicon.dmg).
+Drag Nessie Computer to Applications and open it. After you allow its helper,
+the `nessie-computer` command is available in Terminal. Use **Settings → Open
+Nessie Computer when I log in** to control automatic startup.
 
-```sh
-brew install unlikeotherai/tap/nessie-executor
-```
-
-For the full Nessie desktop app, or the standalone executor with its local
-permissions window:
-
-```sh
-brew install --cask unlikeotherai/tap/nessie
-brew install --cask unlikeotherai/tap/nessie-executor-app
-```
-
-Choose the interface you want to use. Run one supervisor for each pairing.
-In the executor app, **Settings → Open Nessie Executor when I log in**
-controls automatic startup.
+Intel Macs running macOS Monterey 12 or later can run the command line from
+the [public source checkout](../../executor/CONTRIBUTING.md#intel-mac-command-line).
+Use `pnpm start add` to request a pairing code and `pnpm start status` to
+check it. Shared workspace files and configured MCP servers work without a
+guest VM. Automatic startup at login requires the signed Intel CLI package.
 
 ## Debian and Ubuntu
 
@@ -58,7 +51,7 @@ Install the signed standalone executor using WinGet:
 winget install --exact --id UnlikeOtherAI.NessieExecutor
 ```
 
-Open **Nessie Executor** from Start or the tray. New team connections run as
+Open **Nessie Computer** from Start or the tray. New team connections run as
 your signed-in Windows account. The installer also provides the independent
 service-account supervisor. Interactive terminal programs run only in a
 user-session connection, where their login credentials are available.
@@ -82,7 +75,7 @@ account without that folder gets the Nessie folder alone. Change the folders
 at any time, as below.
 
 1. Copy the eight-digit code shown on the computer.
-2. In Nessie, open **Admin › Computers › Pair a computer**. Paste the code,
+2. In Nessie, open **Admin › Computers › Add a computer**. Paste the code,
    select the organisation, team and access scope, and review the fingerprint.
 3. Confirm the claimed organisation and team on the computer.
 4. Check that the executor is online, review its capabilities in Nessie and
@@ -133,7 +126,7 @@ A service starts its daemon again if it stops without being asked to.
 `autorestart <executor-id> off` turns that off for one team, `on` turns it back
 on, and without a value it says which; `status` shows it too. On macOS the change
 re-registers an enabled agent, which restarts its daemon once. On Windows the
-Nessie Executor app runs CLI teams: use its **Restart a connection if it stops**
+Nessie Computer app runs CLI teams: use its **Restart a connection if it stops**
 setting.
 For a foreground session, disable its service first, then use
 `nessie-executor daemon --executor <executor-id>`.
@@ -157,6 +150,69 @@ CLI pairing keys and local permissions live at
 `~/.local/state/nessie-executor/`. Desktop apps keep their state in the account's
 application data directory. Both are outside the installed package, so upgrades
 preserve them.
+
+## Folder sync
+
+Folder sync keeps a copy of one team's documents in a folder on a computer
+that is yours alone, and sends changes both ways. Turning it on here asks
+Nessie; the computer's owner then allows it on the computer's Sync tab in
+Nessie, and nothing is copied until then. The daemon does the syncing, so the
+team's connection must be running. The rules are in
+[the folder sync standard](../standards/folder-sync.md).
+
+```sh
+nessie-executor sync --executor <executor-id> on                  # default folder ~/Documents/Nessie
+nessie-executor sync --executor <executor-id> --root <folder> on
+nessie-executor sync --executor <executor-id> status [--json]
+nessie-executor sync --executor <executor-id> pause|resume|off
+nessie-executor sync --executor <executor-id> verify --json
+nessie-executor sync --executor <executor-id> trash [--json]
+nessie-executor sync --executor <executor-id> resolve --conflict <id> --resolution keep_mine|keep_nessie|dismiss
+nessie-executor sync --executor <executor-id> confirm-held|restore-held [--batch <id>]
+nessie-executor sync --state-dir <dir> --input-stdin
+```
+
+- `--executor <id>` finds the CLI pairing's state directory;
+  `--state-dir <dir>` addresses an app-owned connection directly. One of them
+  is required. Without a verb, `sync` prints `status`.
+- `on` takes `--root <absolute folder>`, or reuses the folder already chosen,
+  or the default `~/Documents/Nessie`, which is created on first use. Any other
+  folder must exist, be writable, not be a link, and not overlap a workspace
+  folder, the agents' `~/Nessie` or the executor's state. A folder that
+  already holds files asks first; run again with `--accept-existing-files` to
+  add them to Nessie.
+- `on` writes a marker file, `.nessie-sync-<executor-id>`, into the folder.
+  It identifies the folder: deleting the folder or its marker stops sync with
+  `root_missing` and deletes nothing in Nessie, and choosing a moved folder
+  with its marker resumes.
+- `pause` and `resume` stop and restart sync on this computer; `off` turns the
+  switch off and leaves the files in place.
+- `verify --json` compares the server snapshot, read as the owner, with every
+  file under the team folder: `{ expected, present, missing, mismatched,
+  extra, skipped }`. It passes when `missing` and `mismatched` are empty;
+  `skipped` names each deliberate exclusion. See
+  [the verification runbook](../testing/folder-sync-verification.md).
+- `trash` lists **Deleted files**: what sync moved out of the folder in the
+  last 30 days, with entry ids. Restore one through `--input-stdin` with
+  `{"command":"restore_trash","entryId":"<id>"}`; it comes back beside
+  anything now at its path, and the next pass sends it to Nessie.
+- `resolve`, `confirm-held` and `restore-held` queue a choice for the daemon's
+  next pass. `confirm-held` and `restore-held` act on the held batch the
+  status shows unless `--batch` names it, and are refused when the batch
+  changed.
+- `--input-stdin` reads one JSON command (`FolderSyncConsoleCommand`, at most
+  64 KiB) — the consoles use it so no path or choice is on the command line —
+  and prints the JSON answer: `applied` with the new state,
+  `confirm_existing_files` with a count, or `refused` with a reason.
+
+Exit codes: `0` done (always `0` for `--input-stdin`, whose answer says what
+happened); `1` an error, with the reason on the last stderr line; `2` a verb
+was refused (the reason is printed); `3` `verify` found missing or mismatched
+files.
+
+Sync keeps its own state in `<state dir>/folder-sync/`, never in the folder,
+and its switch is not part of the executor's permissions: turning it on or off
+never needs a restart or a policy review.
 
 ## Remove a team
 

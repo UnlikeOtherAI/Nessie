@@ -12,15 +12,15 @@ import {
 } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
 
-import { registerWorkflowInstallationRoutes } from '../src/sections/workflows/routes/workflows/installations.js'
+import { registerWorkflowInstallationRoutes } from '../src/routes/workflows/installations.js'
 import {
   WORKFLOW_REFERENCE_ERROR_CODES,
   WorkflowReferenceError,
-} from '../src/sections/workflows/services/workflow-references.js'
+} from '../src/services/workflow-references.js'
 import {
   installWorkflowTemplate,
   updateWorkflowInstallation,
-} from '../src/sections/workflows/services/workflow-templates.js'
+} from '../src/services/workflow-templates.js'
 
 // S2-errors F4: `WorkflowReferenceError` replaced a bare
 // `throw new Error('WORKFLOW_INSTALLATION_CHANNEL_NOT_FOUND')` that the route
@@ -104,12 +104,10 @@ const cleanup = async (prisma: PrismaClient, seed: Seed) => {
 
 const buildApp = (prisma: PrismaClient, actorContext: AuthorizedActionContext): FastifyInstance => {
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerWorkflowInstallationRoutes(scoped, {
-      prisma,
-      requireActorContext: () => actorContext,
-    } as unknown as Parameters<typeof registerWorkflowInstallationRoutes>[1])
-  }, { prefix: '/api/v1/workflows' })
+  registerWorkflowInstallationRoutes(app, {
+    prisma,
+    requireActorContext: () => actorContext,
+  } as unknown as Parameters<typeof registerWorkflowInstallationRoutes>[1])
   return app
 }
 
@@ -156,7 +154,7 @@ runDatabaseTest(
 )
 
 runDatabaseTest(
-  'PATCH /api/v1/workflows/installations/:id still answers 404 WORKFLOW_INSTALLATION_CHANNEL_NOT_FOUND over HTTP',
+  'PATCH /api/v1/workflows/workflow-installations/:id still answers 404 WORKFLOW_INSTALLATION_CHANNEL_NOT_FOUND over HTTP',
   async (t) => {
     const prisma = new PrismaClient()
     const seed = await seedTeam(prisma)
@@ -177,7 +175,7 @@ runDatabaseTest(
     const response = await app.inject({
       method: 'PATCH',
       payload: { channelId: randomUUID() },
-      url: `/api/v1/workflows/installations/${installation.id}`,
+      url: `/api/v1/workflows/workflow-installations/${installation.id}`,
     })
 
     assert.equal(response.statusCode, 404)

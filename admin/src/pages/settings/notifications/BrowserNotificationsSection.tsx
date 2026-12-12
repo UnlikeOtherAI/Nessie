@@ -11,9 +11,9 @@ import {
   subscribeBrowser,
 } from '../../../lib/web-push'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { Switch } from '../../../components/primitives/Switch'
 import { FeedbackBanner, type SettingsFeedback } from '../FeedbackBanner'
+import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsRows'
 
 const getNotificationPermission = (): NotificationPermission | null =>
   typeof Notification === 'undefined' ? null : Notification.permission
@@ -107,23 +107,18 @@ export const BrowserNotificationsSection = () => {
   }
 
   return (
-    <section className="admin-card p-4">
-      <SectionLabel>{t('notifications.browserNotifications')}</SectionLabel>
-      <div className="mt-4 flex items-center justify-between gap-4">
-        <div>
-          <div className="font-semibold text-[color:var(--tx)]">{t('notifications.browserNotifications')}</div>
-          <div className="mt-1 text-sm text-[color:var(--tx2)]">{describeState()}</div>
-        </div>
+    <SettingsGroup title={t('notifications.browserNotifications')}>
+      <SettingsRow description={describeState()} layout="compact-action" title={t('notifications.browserNotifications')}>
         <Switch
           checked={subscribed}
           disabled={toggleDisabled}
           label={t('notifications.toggleBrowser')}
           onChange={(next) => void handleToggle(next)}
         />
-      </div>
-      <div className="mt-3">
+      </SettingsRow>
+      <div className="settings-group-feedback">
         <FeedbackBanner feedback={feedback} />
       </div>
-    </section>
+    </SettingsGroup>
   )
 }

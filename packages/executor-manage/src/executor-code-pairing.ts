@@ -3,7 +3,7 @@ import {
   ExecutorPairingStartRequestSchema, ExecutorSignedDescriptorSchema,
   type ExecutorPairingStartRequest, type ExecutorPairingStartResponse,
   type ExecutorPairingPreview, type ExecutorPairingClaimRequest,
-  type ExecutorPairingClaimResponse, type ExecutorPairingOptions,
+  type ExecutorPairingClaimResponse, type ExecutorPairingOptions, type UoaSessionIdentity,
 } from '@nessie/schemas'
 import { canonicalExecutorJson } from './executor-canonical-json.js'
 import { ExecutorError, EXECUTOR_ERROR_CODES } from './executor-errors.js'
@@ -13,10 +13,12 @@ import {
   type ExecutorPairingLeaseNotice,
 } from './executor-code-proof.js'
 import type { ExecutorLeaseRef } from './executor-conversation-lease.js'
+import { establishExecutorPrivateSessionOwner, executorPrivateSessionOwnerScope } from './executor-private-session-owner.js'
+import { executorAssignmentTargetSubject, lockExecutorAssignmentAuthority } from './executor-private-assignment-authority.js'
 
 export type PairingAudit = (tx: Prisma.TransactionClient, event: {
   action: 'executor.pairing.claimed' | 'executor.pairing.confirmed' | 'executor.pairing.rejected'
-    | 'executor.pairing.replaced' | 'executor.pairing.expired' | 'executor.pairing.signed_off'
+    | 'executor.pairing.replaced' | 'executor.pairing.expired' | 'executor.pairing.signed_off' | 'executor.pairing.reused'
   executorId: string; organizationId: string; userId: string
 }) => Promise<void>
 
@@ -110,8 +112,19 @@ export const previewExecutorCodePairing = async (
 
 export type PairingClaimAuthority = {
   userId: string; options: ExecutorPairingOptions; projectIds: string[]
+  uoaIdentity?: UoaSessionIdentity
+  actorContext?: import('@nessie/schemas').AuthorizedActionContext
+  preparedPeople?: import('./executor-sharing-people.js').PreparedExecutorSharingPeople
 }
 
+/**
+ * The person's claim is the whole pairing: there is no second consent on the
+ * machine. In one transaction the claim creates the executor, binds the key
+ * the machine minted the code with, and leaves the row `offline` until the
+ * daemon's first signed connection brings it online. The caller resolved the
+ * claimant's authority live, so a revoked membership never reaches this.
+ * The machine learns the outcome from its next poll, which says `confirmed`.
+ */
 export const claimExecutorCodePairing = async (
   prisma: PrismaClient, secret: string, input: ExecutorPairingClaimRequest,
   authority: PairingClaimAuthority, audit: PairingAudit, now = new Date(),
@@ -132,6 +145,20 @@ export const claimExecutorCodePairing = async (
   })
   if (!reference) pairingUnavailable()
   return prisma.$transaction(async (tx) => {
+    const org = await tx.organization.findUnique({ where: { id: input.scope.organizationId },
+      select: { externalOrgId: true } })
+    if (!org || (org.externalOrgId !== null && !authority.actorContext)) {
+      throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED, 'Current pairing authority is required.')
+    }
+    if (authority.actorContext) {
+      if (authority.actorContext.actor.actorId !== authority.userId
+        || authority.actorContext.tenant.organizationId !== input.scope.organizationId
+        || (input.teamId !== authority.actorContext.tenant.teamId
+          && input.teamId !== authority.actorContext.actionContext.uoaIdentity?.teamId)) {
+        throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED, 'Current pairing authority has changed.')
+      }
+      await lockExecutorAssignmentAuthority(tx, authority.actorContext, [authority.userId])
+    }
     await lockPairing(tx, reference.id)
     const pairing = await tx.executorPairingCode.findUnique({
       where: { id: reference.id }, include: { executor: true },
@@ -141,6 +168,7 @@ export const claimExecutorCodePairing = async (
       throw new ExecutorError(EXECUTOR_ERROR_CODES.FINGERPRINT_NOT_CONFIRMED, 'Confirm this machine’s fingerprint.')
     }
     if (pairing.claimedAt) {
+      // Only the same person's retry of the same claim reads its receipt again.
       const executor = pairing.executor
       const digest = executor ? pairingDigest(canonicalExecutorJson({
         executorId: executor.id, pairingId: pairing.id, organizationId: input.scope.organizationId,
@@ -148,22 +176,42 @@ export const claimExecutorCodePairing = async (
       })) : null
       if (!executor || executor.pairingOwnerUserId !== authority.userId
         || executor.status === 'revoked' || digest !== pairing.claimDigest) pairingUnavailable()
-      return { executorId: executor.id, pairingId: pairing.id, status: 'awaiting_confirmation' }
+      if (org.externalOrgId !== null && executor.scopeKind === 'private'
+        && (!authority.actorContext
+          || !await executorPrivateSessionOwnerScope(tx, authority.actorContext, executor.id))) {
+        pairingUnavailable()
+      }
+      return { executorId: executor.id, pairingId: pairing.id, status: 'confirmed' }
     }
+    // One machine key belongs to one executor row, decided under the key's lock.
+    await tx.$executeRaw(Prisma.sql`
+      SELECT pg_advisory_xact_lock(hashtextextended(${`executor-key:${pairing.fingerprint}`}, 0))
+    `)
+    const collision = await tx.executor.findUnique({
+      where: { machineKeyFingerprint: pairing.fingerprint }, select: { id: true },
+    })
+    if (collision) pairingUnavailable()
     const descriptor = ExecutorSignedDescriptorSchema.parse(pairing.descriptor)
     const executor = await tx.executor.create({ data: {
       label: input.label, organizationId: input.scope.organizationId,
       projectId: input.scope.kind === 'project' ? input.scope.projectId : null,
       scopeKind: input.scope.kind, pairingOwnerUserId: authority.userId, pairingTeamId: input.teamId,
-      profiles: descriptor.descriptor.profiles, status: 'pending_pairing',
+      ...(authority.uoaIdentity ? { pairingUoaIdentity: authority.uoaIdentity } : {}),
+      profiles: descriptor.descriptor.profiles, status: 'offline',
+      machinePublicKey: pairing.machinePublicKey, machineKeyFingerprint: pairing.fingerprint,
       platformFacts: {
         platform: descriptor.descriptor.platform, supervisor: descriptor.descriptor.supervisor,
         sandboxBackend: descriptor.descriptor.sandboxBackend,
       },
-      statusDetail: 'Waiting for confirmation on the machine.',
+      statusDetail: 'Awaiting authenticated executor connection.',
     } })
+    if (input.scope.kind === 'private' && authority.actorContext) {
+      await establishExecutorPrivateSessionOwner(tx, authority.actorContext, executor.id)
+    }
     if (input.scope.kind === 'private') await tx.executorPrivateAssignment.create({ data: {
       executorId: executor.id, principalKind: 'user', userId: authority.userId, role: 'admin',
+      userUoaSubject: authority.actorContext ? await executorAssignmentTargetSubject(tx,
+        authority.actorContext, authority.userId, authority.preparedPeople) : null,
     } })
     await tx.executorCapabilityRevision.create({ data: {
       executorId: executor.id, revision: descriptor.descriptor.revision,
@@ -176,12 +224,12 @@ export const claimExecutorCodePairing = async (
       teamId: input.teamId, scope: input.scope, machineName: input.label,
     }))
     await tx.executorPairingCode.update({ where: { id: pairing.id }, data: {
-      executorId: executor.id, claimedAt: now, claimDigest,
+      executorId: executor.id, claimedAt: now, confirmedAt: now, claimDigest,
     } })
-    await audit(tx, {
-      action: 'executor.pairing.claimed', executorId: executor.id,
-      organizationId: executor.organizationId, userId: authority.userId,
-    })
-    return { executorId: executor.id, pairingId: pairing.id, status: 'awaiting_confirmation' }
+    // The person's claim, then the activation it caused, as two audit rows.
+    const event = { executorId: executor.id, organizationId: executor.organizationId, userId: authority.userId }
+    await audit(tx, { action: 'executor.pairing.claimed', ...event })
+    await audit(tx, { action: 'executor.pairing.confirmed', ...event })
+    return { executorId: executor.id, pairingId: pairing.id, status: 'confirmed' }
   })
 }

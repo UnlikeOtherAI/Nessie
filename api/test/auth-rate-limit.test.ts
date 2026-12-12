@@ -15,70 +15,28 @@ import type { RateLimitDecision, RateLimitRule } from '../src/services/rate-limi
 // --- @nessie/db stub: count lockout audit writes instead of touching a DB ---
 const auditWrites: Array<Record<string, unknown>> = []
 ;(globalThis as Record<string, unknown>).__rateLimitAuditWrites = auditWrites
-// The counter statement itself is NOT stubbed: `rate-limit-window.ts` in
-// @nessie/db owns the `rate_limit_buckets` SQL that both this limiter and the
-// worker's outbound UOA pacer issue, and the fake `$queryRaw`/`$executeRaw`
-// below are what assert on it. The stub re-exports the real module by file URL
-// (a data: URL module cannot resolve a bare specifier, and resolving
-// '@nessie/db' from inside the stub would re-enter this loader).
-const dbRateLimitUrl = new URL(
-  '../../packages/db/src/rate-limit-window.ts',
-  import.meta.url,
-).href
-// Standing machine access digests its terms with the audit chain's canonical
-// JSON, reached through @nessie/executor-manage and @nessie/team-admin, so the
-// stub carries that one real export too.
-const dbAuditChainUrl = new URL('../../packages/db/src/audit-chain.ts', import.meta.url).href
+// Exercise the real window SQL. The fake records unauthenticated audit writes;
+// loading the authenticated audit service would also load the tool registry.
+const windowModule = new URL('../../packages/db/src/rate-limit-window.ts', import.meta.url).href
 const dbStub = [
-  `export { lockThreadRunSlot } from ${JSON.stringify(
-    new URL('../../packages/db/src/thread-serialization.ts', import.meta.url).href,
-  )}`,
-  `export { stableStringify } from ${JSON.stringify(dbAuditChainUrl)}`,
-  'export {',
-  '  clearRateLimitWindows,',
-  '  countRateLimitHit,',
-  '  pruneRateLimitWindows,',
-  '  rateLimitKeyHash,',
-  '  rateLimitWindowStart,',
-  '  summarizeRateLimitWindows,',
-  '  takeRateLimitSlot,',
-  `} from ${JSON.stringify(dbRateLimitUrl)}`,
-  'export const writeAuditEntry = async (_prisma, entry) => {',
-  '  globalThis.__rateLimitAuditWrites.push(entry)',
-  '}',
-  'export const enqueueQueueJob = async () => {}',
-  'export const writeAuditEntryInTransaction = async () => {}',
-  'export const claimTaskEmbeddingInTransaction = async () => {}',
-  // Reached only because services/audit.ts pulls in @nessie/mcp-manage, whose
-  // tool-registry projection imports @nessie/team-admin, whose access checks
-  // import these. None of them run here; the stub only has to satisfy the
-  // named exports so the module graph links.
-  'export const disconnectPrismaClient = async () => {}',
-  'export const getPrismaClient = () => {',
-  '  throw new Error("@nessie/db is stubbed in auth-rate-limit.test.ts")',
-  '}',
-  'export const buildVisibleAgentWhere = () => {',
-  '  throw new Error("agent visibility is not used by auth-rate-limit.test.ts")',
-  '}',
-  'export const buildAgentVisibilityWhere = () => {',
-  '  throw new Error("agent visibility is not used by auth-rate-limit.test.ts")',
-  '}',
-  'export const buildOwnedAgentWhere = () => {',
-  '  throw new Error("agent visibility is not used by auth-rate-limit.test.ts")',
-  '}',
-  'export const listVisibleAgentIdsForUser = async () => {',
-  '  throw new Error("agent visibility is not used by auth-rate-limit.test.ts")',
-  '}',
-  'export const visibleKnowledgeSpaceWhere = () => {',
-  '  throw new Error("knowledge-space visibility is not used by auth-rate-limit.test.ts")',
-  '}',
-  'export const withSweepLock = async (_db, _name, fn) => ({ ran: true, result: await fn() })',
+  `export * from ${JSON.stringify(windowModule)}`,
+  'export const writeAuditEntry = async (_prisma, entry) => globalThis.__rateLimitAuditWrites.push(entry)',
 ].join('\n')
-const dbStubUrl = `data:text/javascript,${encodeURIComponent(dbStub)}`
+const unusedAudit = 'export const emitAuditEvent = () => { throw new Error("Unexpected authenticated audit") }'
+const moduleUrl = (source: string) => `data:text/javascript,${encodeURIComponent(source)}`
+const limiterPath = new URL('../src/services/rate-limit.ts', import.meta.url).pathname
+const limiterPaths = [limiterPath, limiterPath.replace(/\.ts$/, '.js')]
 const dbLoader = `
 export async function resolve(specifier, context, nextResolve) {
+  const parent = context.parentURL && new URL(context.parentURL)
+  if (parent?.protocol !== 'file:' || !${JSON.stringify(limiterPaths)}.includes(parent.pathname)) {
+    return nextResolve(specifier, context)
+  }
   if (specifier === '@nessie/db') {
-    return { shortCircuit: true, url: ${JSON.stringify(dbStubUrl)} }
+    return { shortCircuit: true, url: ${JSON.stringify(moduleUrl(dbStub))} }
+  }
+  if (specifier === './audit.js' || specifier === './audit.ts') {
+    return { shortCircuit: true, url: ${JSON.stringify(moduleUrl(unusedAudit))} }
   }
   return nextResolve(specifier, context)
 }

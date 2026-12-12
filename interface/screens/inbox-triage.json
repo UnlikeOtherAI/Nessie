@@ -1,0 +1,11 @@
+{
+  "component": "InboxTriageRowModel",
+  "fields": {
+    "id": "string",
+    "kind": "string",
+    "title": "string",
+    "subtitle": "string",
+    "unreadCount": "integer",
+    "href": "string"
+  }
+}

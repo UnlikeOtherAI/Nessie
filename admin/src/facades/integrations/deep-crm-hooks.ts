@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import {
   DEEP_CRM_PRODUCT_SLUG,
   DeepCrmAgentToolsResponseSchema,
@@ -13,7 +14,7 @@ import {
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { approvalKeys } from '../approvals/keys'
-import { useTeams } from '../projects/hooks'
+import { useSessionTeam } from '../projects/hooks'
 import { useIntegratedProducts } from './hooks'
 import { integratedProductsKeyPrefix, mcpKeys } from './keys'
 
@@ -34,8 +35,6 @@ export const DEEP_CRM_AGENT_TOOLS_PATH = '/api/v1/integrations/products/deep-crm
 export const DEEP_CRM_TOOL_GROUPS_PATH = '/api/v1/integrations/products/deep-crm/tool-groups'
 export const DEEP_CRM_SYNC_PATH = '/api/v1/integrations/products/deep-crm/sync'
 export const DEEP_CRM_APP_PATH = '/admin/apps/deep-crm'
-/** Where a team's CRM is chosen — the one switch that turns DeepCRM on for its agents. */
-export const CRM_SETTINGS_PATH = '/comms/crm-settings'
 /** The Access tab anchor that opens the agent's DeepCRM section (`ToolPicker`). */
 export const DEEP_CRM_TOOLS_ANCHOR = 'agent-tool-deep-crm'
 
@@ -182,12 +181,7 @@ export const useDeepCrmReadiness = () => {
  * The name of the team this session acts in — the team every `crm` verdict,
  * Refresh and Sync as me are about. Null until the team list is read.
  */
-export const useSessionTeamName = (): string | null => {
-  const { me } = useAuthSession()
-  const teams = useTeams()
-  const teamId = me?.context.teamId
-  return teams.data?.find((team) => team.id === teamId)?.name ?? null
-}
+export const useSessionTeamName = (): string | null => useSessionTeam()?.name ?? null
 
 /**
  * Refresh tools, or Sync as me (`adoptIdentity: true`): read DeepCRM's tool

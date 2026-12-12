@@ -1,4 +1,9 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  MailboxTransferRecipientsSchema, MailboxTransferResultSchema, type EditableMailboxConnection,
+} from '@nessie/schemas'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { z } from 'zod'
+import { useMutation } from '../../providers/useContentMutation'
 
 import type {
   ApiClient,
@@ -9,6 +14,8 @@ import type {
 } from '../../lib/api-client'
 import { mailboxConnectionKeys } from './keys'
 import { accountKeys } from '../accounts/keys'
+import { connectedMailKeys } from '../mail/keys'
+import { customerCommsKeys } from '../comms/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
 export type MailboxConnectionList = { connections: MailboxConnectionRecord[] }
@@ -74,6 +81,7 @@ export const useConnectMailbox = () => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
     },
   })
 }
@@ -123,6 +131,73 @@ export const useTestMailboxConnection = () => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
+    },
+  })
+}
+
+/** Take an address connected for Clients only as the person's private mailbox, from what is stored. */
+export const useAdoptClientsMailbox = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (connectionId: string) =>
+      apiClient.post<MailboxConnectionRecord>(`/api/v1/comms/mailbox-connections/${connectionId}/adopt`, {}),
+    // The connect dialog shows the refusal.
+    onError: () => undefined,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
+    },
+  })
+}
+
+/** The connection an edit form starts from; the server answers only for people who may save it. */
+export const useEditableMailbox = (connectionId: string) => {
+  const apiClient = useApiClient()
+  return useQuery({
+    queryFn: () => apiClient.get<EditableMailboxConnection>(`/api/v1/comms/mailbox-connections/${connectionId}`),
+    queryKey: mailboxConnectionKeys.editable(connectionId),
+    // A form must open on what is stored now: every opening reads again, and
+    // the dialog waits for that read rather than showing a remembered copy.
+    staleTime: 0,
+  })
+}
+
+/**
+ * What an edit sends: only what the person changed. A field left out keeps its
+ * stored value, and an absent password keeps the stored one.
+ */
+export type UpdateMailboxInput = {
+  connectionId: string
+  label?: string
+  username?: string
+  password?: string
+  imapHost?: string
+  imapPort?: number
+  imapSecurity?: MailboxTransportSecurity
+  smtpHost?: string
+  smtpPort?: number
+  smtpSecurity?: MailboxTransportSecurity
+}
+
+export const useUpdateMailbox = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ connectionId, ...changes }: UpdateMailboxInput) =>
+      apiClient.patch<MailboxConnectionRecord>(`/api/v1/comms/mailbox-connections/${connectionId}`, changes),
+    // The edit form is this mutation's failure surface: it says what refused
+    // and why, so the app-wide toast must not land on top of it.
+    onError: () => undefined,
+    onSuccess: (connection) => {
+      void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.editable(connection.id) })
+      void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
+      // In Clients the mailbox is listed by its channel, which carries the same name.
+      void queryClient.invalidateQueries({ queryKey: customerCommsKeys.endpoints() })
     },
   })
 }
@@ -136,6 +211,7 @@ export const useDisconnectMailbox = () => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
     },
   })
 }
@@ -154,4 +230,61 @@ export const useSetMailboxAgentAccess = () => {
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
     },
   })
+}
+
+const transferBase = (gmail?: boolean) => gmail ? '/api/v1/comms/google' : '/api/v1/comms/mailbox-connections'
+
+export const usePrivateMailboxRecipients = (connectionId: string, enabled: boolean, gmail = false) => {
+  const apiClient = useApiClient()
+  return useQuery({
+    enabled,
+    staleTime: 0,
+    queryFn: () => apiClient.get(`${transferBase(gmail)}/${connectionId}/transfer-recipients`,
+      MailboxTransferRecipientsSchema),
+    queryKey: mailboxConnectionKeys.recipients(connectionId, gmail ? 'gmail' : 'mailbox'),
+  })
+}
+
+export const useTransferPrivateMailbox = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: { connectionId: string; recipientUserId: string; gmail?: boolean }) => {
+      const url = `${transferBase(input.gmail)}/${input.connectionId}/transfer`
+      if (input.gmail) {
+        await apiClient.post(url, { recipientUserId: input.recipientUserId }, undefined,
+          z.object({ pending: z.literal(true) }))
+        return
+      }
+      await apiClient.post(url, {
+        recipientUserId: input.recipientUserId,
+      }, undefined, MailboxTransferResultSchema)
+    },
+    onError: () => undefined,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
+      // A former owner's message pages must not survive an ownership change.
+      queryClient.removeQueries({ queryKey: connectedMailKeys.all })
+    },
+  })
+}
+
+const transferList = z.object({ transfers: z.array(z.object({
+  id: z.string().uuid(), address: z.string(), expiresAt: z.string(), incoming: z.boolean(),
+  sourceId: z.string().optional(),
+})) })
+
+export const useGmailTransfers = () => {
+  const client = useApiClient()
+  return useQuery({ queryKey: mailboxConnectionKeys.transfers,
+    queryFn: () => client.get('/api/v1/comms/google/transfers', transferList), staleTime: 0 })
+}
+
+export const useCancelGmailTransfer = () => {
+  const client = useApiClient()
+  const cache = useQueryClient()
+  return useMutation({ mutationFn: (id: string) => client.post(`/api/v1/comms/google/transfers/${id}/cancel`, {}),
+    onSuccess: () => cache.invalidateQueries({ queryKey: mailboxConnectionKeys.transfers }) })
 }

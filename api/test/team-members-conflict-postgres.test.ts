@@ -10,7 +10,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { registerTeamRoutes } from '../src/sections/identity/routes/teams.js'
+import { registerTeamRoutes } from '../src/routes/teams.js'
 
 /**
  * `POST /api/v1/identity/teams/:teamId/members` on an install with no sign-in provider:
@@ -82,21 +82,19 @@ const withApp = async (run: (add: (userId: string) => Promise<Answer>, prisma: P
   try {
     await cleanup(prisma)
     await seed(prisma)
-    void app.register(async (scoped) => {
-      registerTeamRoutes(scoped, {
+    registerTeamRoutes(app, {
       MEMBERSHIP_ROLES,
       prisma,
       requireActorContext: () => owner,
-      requireOrgAdmin: () => assert.fail('adding a team member is the owner’s'),
-      requireOwner: (context: AuthorizedActionContext, reply: FastifyReply) => {
-        if (context.actor.roles?.includes('owner')) return true
+
+      requireOrgAdmin: (context: AuthorizedActionContext, reply: FastifyReply) => {
+        if ((context.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin')) return true
         void reply.code(403).send({ error: { code: 'FORBIDDEN' } })
         return false
       },
       resolveMembershipRole: (role: string | undefined) =>
         (MEMBERSHIP_ROLES as readonly string[]).includes(role ?? 'member') ? role ?? 'member' : null,
     } as unknown as Parameters<typeof registerTeamRoutes>[1])
-    }, { prefix: '/api/v1/identity' })
     await run(async (userId) => {
       const res = await app.inject({
         method: 'POST',

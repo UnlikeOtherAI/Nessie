@@ -6,8 +6,8 @@ import type { PrismaClient } from '@prisma/client'
 import {
   AGENT_TOOL_POLICY_ERROR_CODES,
   AgentToolPolicyError,
-} from '../src/sections/agents/services/agent-tool-policy.js'
-import { ensurePersonalAssistantAgent } from '../src/sections/agents/services/personal-assistant.js'
+} from '../src/services/agent-tool-policy.js'
+import { ensurePersonalAssistantAgent } from '../src/services/personal-assistant.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const agentId = '00000000-0000-4000-8000-000000000002'

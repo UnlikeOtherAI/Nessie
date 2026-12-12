@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import type { CommsEndpoint } from '@nessie/schemas'
 
-import { useOpenMailSettings } from '../../components/features/connected-mail/useOpenMailSettings'
-import { isMetaProvider, providerName } from '../../components/features/comms/provider-names'
+import { useOpenMailSettings } from '../../components/shared/useOpenMailSettings'
+import { isMetaProvider, providerName } from '../../facades/comms/provider-names'
 import { formatRelativeTime } from '../../i18n/formatters'
 import { useSyncCommsEndpoint } from '../../facades/comms/hooks'
 
@@ -11,6 +11,9 @@ import { useSyncCommsEndpoint } from '../../facades/comms/hooks'
 export const EndpointHealthLabel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
   const { t } = useTranslation('comms')
   if (!endpoint.canManage || endpoint.syncHealthCode === 'healthy') return null
+  // A Meta WhatsApp number's state line says all its health would; a shared Gmail's says it needs reconnecting.
+  if (endpoint.connection && !isMetaProvider(endpoint.provider)
+    && (endpoint.provider === 'whatsapp' || endpoint.connection.status !== 'active')) return null
   if (isMetaProvider(endpoint.provider)) {
     // The channel's own state already says "Needs reconnecting" and
     // "Disconnected"; the health line never repeats it.
@@ -34,7 +37,9 @@ const EmailIncomingSection = ({ endpoint }: { endpoint: CommsEndpoint }) => {
   const sync = useSyncCommsEndpoint()
   const code = endpoint.syncHealthCode
   const mailboxConnectionId = endpoint.mailboxConnectionId
-  const help = code === 'healthy' ? null : t(`accounts.syncHealth.help.${code}`)
+  // A shared Gmail that lost its owner's access explains its remedy in the notice above.
+  const help = code === 'healthy' || endpoint.connection?.status === 'needs_reauthorization'
+    ? null : t(`accounts.syncHealth.help.${code}`)
   const runSync = async () => {
     try {
       await sync.mutateAsync(endpoint.id)
@@ -62,10 +67,10 @@ const EmailIncomingSection = ({ endpoint }: { endpoint: CommsEndpoint }) => {
             {sync.isPending ? t('sync.running') : t('accounts.syncHealth.syncNow')}
           </button>
         ) : null}
-        {code === 'provider_needs_reauthorization' && endpoint.canManage && mailboxConnectionId ? (
+        {endpoint.canManage && mailboxConnectionId ? (
           <button
             className="admin-button admin-button-secondary admin-button-compact"
-            onClick={() => openMailSettings({ id: mailboxConnectionId, scope: 'shared', source: 'mailbox' })}
+            onClick={() => openMailSettings({ id: mailboxConnectionId, scope: endpoint.audience === 'personal' ? 'personal' : 'shared', source: 'mailbox' })}
             type="button"
           >
             {t('accounts.syncHealth.openMailboxSettings')}

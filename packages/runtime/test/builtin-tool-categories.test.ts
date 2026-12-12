@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { TOOL_CATEGORIES, TOOL_CATEGORY_IDS } from '@nessie/schemas'
+import { EFFECTFUL_TOOL_CATEGORY_IDS, TOOL_CATEGORIES, TOOL_CATEGORY_IDS } from '@nessie/schemas'
 
 import { SYSTEM_TOOL_DEFINITIONS } from '../src/index.js'
+import { CODING_SESSION_GRANT_DEFINITIONS } from '../src/coding-session-grant-definitions.js'
+import { DEV_THREAD_TOOLS } from '../src/builtin-dev-thread-tools.js'
 
 /**
  * The admin used to guess a tool's category from its id prefix and sweep the
@@ -60,6 +62,23 @@ test('every category in the vocabulary is actually used', () => {
   // A category nobody is in renders as nothing, so it is dead vocabulary that
   // the next author will guess at.
   assert.deepEqual(unused, [])
+})
+
+test('coding-session permissions have one group and retain explicit effectful admission', () => {
+  const category = SYSTEM_TOOL_DEFINITIONS.filter((tool) => tool.category === 'coding-sessions')
+  const grantIds = new Set(CODING_SESSION_GRANT_DEFINITIONS.map((tool) => tool.id))
+  const controls = ['dev_pause', 'dev_resume']
+  assert.deepEqual(category.map((tool) => tool.id).sort(),
+    [...grantIds, ...DEV_THREAD_TOOLS.map((tool) => tool.id), ...controls].sort())
+  assert.ok(EFFECTFUL_TOOL_CATEGORY_IDS.has('coding-sessions'))
+  for (const grant of category.filter((tool) => grantIds.has(tool.id))) {
+    assert.equal(grant.requiresExplicitGrant, true, grant.id)
+    assert.equal(grant.requiresPersonalAssistantGrant, true, grant.id)
+  }
+  for (const control of controls) {
+    assert.equal(category.find((tool) => tool.id === control)?.requiresExplicitGrant, true, control)
+  }
+  assert.equal(SYSTEM_TOOL_DEFINITIONS.find((tool) => tool.id === 'retained_import_issuers_list')?.category, 'executors')
 })
 
 test('categories carry a label and a one-line description', () => {

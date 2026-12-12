@@ -1,4 +1,5 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import {
   TICKET_WORK_LIVE_STATUSES,
   type BoardTicketWorkRecord,
@@ -15,7 +16,7 @@ import { threadKeys } from '../threads/keys'
  * (docs/standards/ticket-work.md → "What the project sees"): the ticket
  * dialog's chip, the board's column badges and card dots, and whether a work
  * thread's reader may write in it. Each read is the ticket's, board's or
- * thread's own; none needs the owner-only Triggers routes.
+ * thread's own; none needs the organisation-management Triggers routes.
  *
  * Work moves in the worker, after the move that started it has already
  * answered, and nothing announces it yet — so an open chip and a board
@@ -50,6 +51,15 @@ export const followTicketWorkAfterMove = (queryClient: QueryClient, taskId: stri
   }
 }
 
+export const useStartTicketWork = (taskId: string) => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (triggerId: string) => apiClient.post(`/api/v1/tasks/${taskId}/work/start/${triggerId}`, {}),
+    onSuccess: () => followTicketWorkAfterMove(queryClient, taskId),
+  })
+}
+
 export const useTaskTicketWork = (taskId?: string) => {
   const apiClient = useApiClient()
   return useQuery<TaskTicketWorkRecord>({
@@ -57,7 +67,8 @@ export const useTaskTicketWork = (taskId?: string) => {
     queryFn: () => apiClient.get(`/api/v1/tasks/${taskId}/work`),
     enabled: Boolean(taskId),
     refetchInterval: (query) =>
-      query.state.data?.records.some((record) => LIVE.has(record.status)) ? TICKET_WORK_LIVE_POLL_MS : false,
+      query.state.data?.records.some((record) => record.goalEnabled) ? false
+        : query.state.data?.records.some((record) => LIVE.has(record.status)) ? TICKET_WORK_LIVE_POLL_MS : false,
   })
 }
 

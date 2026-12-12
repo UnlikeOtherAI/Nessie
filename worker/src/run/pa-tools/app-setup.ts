@@ -1,18 +1,17 @@
+import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import {
   AppConnectionRequestConsentSnapshotSchema,
   AppConnectRequestToolInputSchema,
   AppConnectRequestToolOutputSchema,
-  AppSearchToolInputSchema,
-  AppSearchToolOutputSchema,
   AppSetupCardSchema,
+  type AuthorizedActionContext,
   type AppStoreSafePresentation,
   type AppSummaryRecord,
 } from '@nessie/schemas'
 import {
   catalogOpenForOrganizationWhere,
-  listStoreApps,
   presentAppSummary,
   STORE_CATALOG_SELECT,
   storeCatalogWhere,
@@ -23,7 +22,7 @@ import { createAgentMessage } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
 import { publishMessageCreated } from '../execute/realtime.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { requireActingUserId, resolveActingMember } from './access.js'
+import { requireActingUserId, resolveActingMember, resolveRunTeamId } from './access.js'
 
 const OFFER_COOLDOWN_MS = 60_000
 const OFFER_EXPIRY_MS = 30 * 60_000
@@ -33,11 +32,13 @@ const OFFER_EXPIRY_MS = 30 * 60_000
 export const SUPERSEDABLE_APP_CONNECTION_REQUEST_STATUSES = [
   'offered',
   'needs_secret',
+  'needs_client',
   'selecting_resources',
   'awaiting_scope_upgrade',
 ] as const
 
-type LiveMember = {
+export type LiveMember = {
+  actorContext: AuthorizedActionContext
   role: string
   userId: string
 }
@@ -66,19 +67,12 @@ const presentCandidate = (row: StoreCatalogRow): AppStoreSafePresentation =>
     serverUnreachable: false,
   }))
 
-const requirePersonalAssistantOfferContext = (
+const requireLiveOfferContext = (
   context: BuiltinToolRuntimeContext,
 ): string => {
   const userId = requireActingUserId(context)
-  if (
-    context.agentKind !== 'personal_assistant'
-    || context.channel.systemChannelType !== 'personal_assistant'
-    || context.run.interactive !== true
-    || context.run.originatingUserId !== userId
-  ) {
-    throw new Error(
-      'App connection requests are available only in the requesting user’s live Personal Assistant conversation.',
-    )
+  if (context.run.interactive !== true || context.run.originatingUserId !== userId) {
+    throw new Error('App connection cards require the requesting person’s live conversation.')
   }
   return userId
 }
@@ -89,79 +83,109 @@ const requireUniqueCandidates = (candidateCatalogEntryIds: readonly string[]): v
   }
 }
 
-const resolveLiveOfferContext = async (
+export const resolveLiveOfferContext = async (
   tx: Prisma.TransactionClient,
   context: BuiltinToolRuntimeContext,
   userId: string,
+  prepared: LiveMember,
 ): Promise<LiveMember> => {
-  const [membership, channel, agent] = await Promise.all([
-    tx.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: context.channel.organizationId,
-          userId,
-        },
-      },
-      select: { deactivatedAt: true, role: true },
-    }),
+  const [organization, channel, agent] = await Promise.all([
+    tx.organization.findUnique({ where: { id: context.channel.organizationId }, select: { externalOrgId: true } }),
     tx.channel.findFirst({
       where: {
-        dmKey: `pa:${context.channel.organizationId}:${userId}`,
         id: context.channel.id,
         organizationId: context.channel.organizationId,
-        systemChannelType: 'personal_assistant',
         members: { some: { userId } },
       },
       select: { members: { select: { userId: true } } },
     }),
     tx.agent.findFirst({
       where: {
-        agentKind: 'personal_assistant',
         bindings: { some: { channelId: context.channel.id } },
         id: context.agentId,
         organizationId: context.channel.organizationId,
-        systemManaged: true,
       },
       select: { id: true },
     }),
   ])
 
-  if (!membership || membership.deactivatedAt) {
+  const actor = prepared.actorContext
+  if (!organization || !channel || !agent || prepared.userId !== userId
+    || actor.tenant.organizationId !== context.channel.organizationId
+    || actor.tenant.teamId !== resolveRunTeamId(context)
+    || actor.actor.actorType !== 'user' || actor.actor.actorId !== userId
+    || JSON.stringify(actor.actionContext.uoaIdentity)
+      !== JSON.stringify(context.actorContext.actionContext.uoaIdentity)) {
+    throw new Error('You or this agent no longer have access to this conversation.')
+  }
+  if (organization.externalOrgId) {
+    const admission = await consumeActorHumanAuthority(tx, prepared.actorContext)
+    if (admission.status !== 'allowed' || admission.entitlements.kind !== 'uoa') {
+      throw new Error('The original author must authorize this app connection again.')
+    }
+    return { ...prepared, role: admission.entitlements.organizationRole }
+  }
+  const membership = await tx.organizationMember.findUnique({
+    where: { organizationId_userId: { organizationId: context.channel.organizationId, userId } },
+    select: { deactivatedAt: true, role: true },
+  })
+  if (!membership?.role || membership.deactivatedAt) {
     throw new Error('Your access to this organisation is not active, so I cannot offer an app connection.')
   }
-  if (!channel || channel.members.length !== 1 || channel.members[0]?.userId !== userId || !agent) {
-    throw new Error('App connection requests are available only in your Personal Assistant conversation.')
-  }
-  return { role: membership.role, userId }
+  return { ...prepared, role: membership.role }
 }
 
-const loadVisibleCandidates = async (
-  tx: Prisma.TransactionClient,
-  context: BuiltinToolRuntimeContext,
+/**
+ * The catalogue entries a connection card may offer this member: visible in
+ * the store, not locked for the organisation, not deprecated. `app_search`
+ * reads the same condition, so it never returns an app the card would refuse.
+ */
+export const offerableCatalogWhere = (
   member: LiveMember,
-  candidateCatalogEntryIds: readonly string[],
-): Promise<AppStoreSafePresentation[]> => {
+  catalogEntryIds: readonly string[],
+): Prisma.McpCatalogEntryWhereInput => {
   const actorContext = {
-    ...context.actorContext,
+    ...member.actorContext,
     actor: {
-      ...context.actorContext.actor,
+      ...member.actorContext.actor,
       actorId: member.userId,
       actorType: 'user' as const,
       roles: [member.role],
     },
   }
+  return {
+    AND: [
+      storeCatalogWhere(actorContext),
+      // Not locked for this organisation: no flag, and no lock of its own.
+      catalogOpenForOrganizationWhere(actorContext.tenant.organizationId),
+      {
+        id: { in: [...catalogEntryIds] },
+        status: { not: 'deprecated' },
+      },
+    ],
+  }
+}
+
+/** What the tool says when it did not park the run, because a built-in app connects on its own page. */
+export const BUILTIN_APP_CONNECT_NOTE = 'This app connects on its own page in Nessie, so the run did not pause. '
+  + 'Tell the person you will carry on when they say it is connected.'
+
+/**
+ * Whether the offer parks the run. A built-in app connects on its
+ * Integrations page, and nothing there tells a waiting run when it is done,
+ * so an offer that includes one never waits and says so instead.
+ */
+export const appConnectOffer = (requestedWait: boolean | undefined, offersBuiltin: boolean):
+{ wait: boolean; note?: string } =>
+  offersBuiltin ? { wait: false, note: BUILTIN_APP_CONNECT_NOTE } : { wait: requestedWait === true }
+
+const loadVisibleCandidates = async (
+  tx: Prisma.TransactionClient,
+  member: LiveMember,
+  candidateCatalogEntryIds: readonly string[],
+): Promise<{ candidates: AppStoreSafePresentation[]; builtin: boolean }> => {
   const rows = await tx.mcpCatalogEntry.findMany({
-    where: {
-      AND: [
-        storeCatalogWhere(actorContext),
-        // Not locked for this organisation: no flag, and no lock of its own.
-        catalogOpenForOrganizationWhere(actorContext.tenant.organizationId),
-        {
-          id: { in: [...candidateCatalogEntryIds] },
-          status: { not: 'deprecated' },
-        },
-      ],
-    },
+    where: offerableCatalogWhere(member, candidateCatalogEntryIds),
     select: STORE_CATALOG_SELECT,
   })
   const byId = new Map(rows.map((row) => [row.id, presentCandidate(row)]))
@@ -172,38 +196,22 @@ const loadVisibleCandidates = async (
   if (candidates.length !== candidateCatalogEntryIds.length) {
     throw new Error('One or more selected Apps are no longer available to you.')
   }
-  return candidates
-}
-
-export const runAppSearchTool = async (
-  context: BuiltinToolRuntimeContext,
-  input: Record<string, unknown>,
-): Promise<ToolExecutionResult> => {
-  const args = AppSearchToolInputSchema.parse(input)
-  const member = await resolveActingMember(context)
-  const result = await listStoreApps(context.prisma, member.actorContext, { query: args.query })
-  const output = AppSearchToolOutputSchema.parse({
-    apps: result.apps.slice(0, args.limit ?? 5).map(toSafePresentation),
-  })
-  return {
-    inputSummary: `query=${JSON.stringify(args.query)} limit=${args.limit ?? 5}`,
-    outputPreview: JSON.stringify(output),
-    toolName: 'app_search',
-  }
+  // A built-in app connects on its Integrations page, which tells no waiting run when it is done.
+  return { candidates, builtin: rows.some((row) => row.distribution === 'builtin') }
 }
 
 export const runAppConnectRequestTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const args = AppConnectRequestToolInputSchema.parse(input)
-  requireUniqueCandidates(args.candidateCatalogEntryIds)
-  const userId = requirePersonalAssistantOfferContext(context)
+  const parsedArgs = AppConnectRequestToolInputSchema.parse(input)
+  requireUniqueCandidates(parsedArgs.candidateCatalogEntryIds)
+  const userId = requireLiveOfferContext(context)
   const runContext = context.runContext
   if (!runContext) {
     throw new Error('Unable to resolve the current conversation.')
   }
-  await resolveActingMember(context)
+  const preparedMember = await resolveActingMember(context)
 
   const requestId = randomUUID()
   const result = await context.prisma.$transaction(async (tx) => {
@@ -212,18 +220,19 @@ export const runAppConnectRequestTool = async (
         hashtextextended(${`app-connect:${userId}:${context.agentId}:${context.run.threadId}`}, 0)
       )
     `
-    const member = await resolveLiveOfferContext(tx, context, userId)
-    const candidates = await loadVisibleCandidates(
+    const member = await resolveLiveOfferContext(tx, context, userId, preparedMember)
+    const { candidates, builtin } = await loadVisibleCandidates(
       tx,
-      context,
       member,
-      args.candidateCatalogEntryIds,
+      parsedArgs.candidateCatalogEntryIds,
     )
+    const args = { ...parsedArgs, wait: appConnectOffer(parsedArgs.wait, builtin).wait }
     const now = new Date()
     const activeRequest = await tx.agentAppConnectionRequest.findFirst({
       where: {
         agentId: context.agentId,
         requestedByUserId: userId,
+        recoveryCredentialRef: null,
         status: { in: [...SUPERSEDABLE_APP_CONNECTION_REQUEST_STATUSES] },
         threadId: context.run.threadId,
       },
@@ -231,7 +240,12 @@ export const runAppConnectRequestTool = async (
       select: { id: true, offerCooldownUntil: true },
     })
     if (activeRequest && activeRequest.offerCooldownUntil > now) {
-      return { kind: 'existing' as const }
+      if (args.wait) await tx.agentAppConnectionRequest.update({ where: { id: activeRequest.id }, data: {
+        originRunId: context.run.id, originTriggerMessageId: context.run.messageId,
+        resumeState: { wait: true, actorContext: context.actorContext,
+          interactive: context.run.interactive ?? false, messageId: context.run.messageId } as Prisma.InputJsonValue,
+      } })
+      return { builtin, kind: 'existing' as const, requestId: activeRequest.id }
     }
     if (activeRequest) {
       await tx.agentAppConnectionRequest.update({
@@ -250,8 +264,10 @@ export const runAppConnectRequestTool = async (
     })
     const message = await createAgentMessage(tx, runContext, {
       agentId: context.agentId,
-      content: 'Choose an app to connect in the card below.',
-      metadata: card as Prisma.InputJsonValue,
+      // The agent's own line, in the person's language. A waiting run posts
+      // nothing else until they connect, so this is where it says why.
+      content: args.reason,
+      metadata: { appSetupCard: card } as Prisma.InputJsonValue,
       role: 'assistant',
       threadId: context.run.threadId,
       ...(runContext.replyRootMessageId
@@ -269,6 +285,12 @@ export const runAppConnectRequestTool = async (
         offerCooldownUntil: new Date(now.getTime() + OFFER_COOLDOWN_MS),
         organizationId: context.channel.organizationId,
         originRunId: context.run.id,
+        resumeState: {
+          wait: args.wait ?? false,
+          actorContext: context.actorContext,
+          interactive: context.run.interactive ?? false,
+          messageId: context.run.messageId,
+        } as Prisma.InputJsonValue,
         originTriggerMessageId: context.run.messageId,
         requestedByUserId: userId,
         scopeId: userId,
@@ -276,7 +298,7 @@ export const runAppConnectRequestTool = async (
         threadId: context.run.threadId,
       },
     })
-    return { kind: 'created' as const, message }
+    return { builtin, kind: 'created' as const, message, requestId }
   })
 
   if (result.kind === 'created') {
@@ -296,9 +318,14 @@ export const runAppConnectRequestTool = async (
     })
   }
 
-  const output = AppConnectRequestToolOutputSchema.parse({ status: 'offered' })
+  const offer = appConnectOffer(parsedArgs.wait, result.builtin)
+  const output = AppConnectRequestToolOutputSchema.parse({
+    status: 'offered',
+    ...(offer.note ? { note: offer.note } : {}),
+  })
   return {
-    inputSummary: `candidates=${args.candidateCatalogEntryIds.length}`,
+    ...(offer.wait ? { pendingInput: { appConnectionRequestId: result.requestId } } : {}),
+    inputSummary: `candidates=${parsedArgs.candidateCatalogEntryIds.length}`,
     outputPreview: JSON.stringify(output),
     toolName: 'app_connect_request',
   }

@@ -6,17 +6,17 @@ import { PrismaClient } from '@prisma/client'
 import { recomputeTokenLedgerCosts } from '@nessie/runtime'
 import { parseOrganizationId, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { getLocalUsage } from '../src/sections/billing-platform/services/local-usage.js'
-import { getTokenUsageSummary } from '../src/sections/billing-platform/services/token-ledger.js'
+import { getLocalUsage } from '../src/services/local-usage.js'
+import { getTokenUsageSummary } from '../src/services/token-ledger.js'
 import {
   modelServicePricingNeeded,
   writeModelServicePrices,
-} from '../src/sections/billing-platform/services/model-service-pricing.js'
+} from '../src/services/model-service-pricing.js'
 import {
   createPricingProfile,
   deletePricingProfile,
   PricingProfileError,
-} from '../src/sections/billing-platform/services/pricing-profiles.js'
+} from '../src/services/pricing-profiles.js'
 
 // Admin › Usage and limits reads named usage from the local ledger, and the
 // model service's published prices are its default estimate. Both are raw SQL
@@ -109,6 +109,7 @@ const seed = async (prisma: PrismaClient): Promise<Fixture> => {
   return {
     agentIds: { mine, researcher },
     organizationId: organization.id,
+    teamId: team.id,
     teamName,
     userIds: { colleague, viewer },
   }
@@ -283,7 +284,12 @@ runDatabaseTest('Telemetry counts unpriced tokens per group, never a personal pl
   const prisma = new PrismaClient()
   const fixture = await seed(prisma)
   try {
-    const summary = await getTokenUsageSummary(prisma, fixture.organizationId, { groupBy: 'agentId' })
+    const summary = await getTokenUsageSummary(prisma, fixture.organizationId, { groupBy: 'agentId', teamId: fixture.teamId })
+    // Another team's ledger read counts none of these rows.
+    const otherTeam = await getTokenUsageSummary(prisma, fixture.organizationId, {
+      groupBy: 'agentId', teamId: '00000000-0000-4000-8000-0000000000ff',
+    })
+    assert.equal(otherTeam.breakdowns.length, 0)
     // Hidden A's 300 tokens have no price; the researcher's personal-plan 50
     // have no estimate by design and are not "unpriced".
     assert.equal(summary.totalUnpricedTokens, 300)

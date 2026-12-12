@@ -1,4 +1,5 @@
 import type { AgentRecord, ChannelRecord, ProjectRecord } from '../../lib/api-client'
+import type { AgentNavigationRecord } from '../../lib/navigation-read-projections'
 
 export type FavoriteStarredItem = { type: 'agent' | 'channel' | 'user'; id: string }
 export type PreferenceStarredItem = { type: 'channel' | 'project' | 'user'; id: string }
@@ -28,6 +29,7 @@ export type SidebarAgentDm = {
   id: string
   agentId: string | null
   label: string
+  localInference?: Pick<AgentRecord, 'provider' | 'localInferenceBindingId'>
   displayIdentity?: Pick<AgentRecord, 'agentKind' | 'systemManaged' | 'systemSlug'>
 }
 export type SidebarGroupDm = {
@@ -45,7 +47,7 @@ export type SidebarProductAssistant = {
   iconGlyph?: string
 }
 export type VisibleStarredEntry =
-  | { type: 'agent'; agent: AgentRecord }
+  | { type: 'agent'; agent: AgentNavigationRecord }
   | { type: 'channel'; channel: ChannelRecord }
   | { type: 'project'; channels: ChannelRecord[]; project: SidebarProject; starred: boolean }
   | { type: 'user'; person: SidebarPerson }

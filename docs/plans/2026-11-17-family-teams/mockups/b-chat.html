@@ -1,0 +1,134 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body><style>
+:root{--cream:#fff7ec;--paper:#fff;--ink:#0b172a;--muted:#5d6779;--line:#f0e2cc;--rule:#e3e8f0;--soft:#f3f5f9;--loch:#e3f1ff;
+--blue:#0266fa;--blue-d:#0149b8;--green:#06bc90;--mint:#3ff0b2;--sun:#fcc503;--pink:#ff2e8b;--violet:#7c5cff;--orange:#ff8a3d}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;padding:20px}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+.cap{font:700 15px/1.3 ui-rounded,system-ui;color:#5d6779;margin:0 0 10px 4px}
+.win{width:1280px;height:800px;border-radius:22px;overflow:hidden;background:var(--cream);display:flex;box-shadow:0 20px 60px rgba(11,23,42,.18);border:1px solid #e8dcc6}
+.rail{width:96px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:6px;flex:none}
+.fam{width:52px;height:52px;border-radius:18px;background:var(--pink);color:#fff;font-weight:800;font-size:22px;display:grid;place-items:center;margin-bottom:10px}
+.ri{width:76px;padding:9px 0 7px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--muted);position:relative}
+.ri svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ri.on{background:var(--loch);color:var(--blue)}
+.ri .bd{position:absolute;top:4px;right:14px;background:var(--pink);color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 5px}
+.rail .me{margin-top:auto}
+.av{width:36px;height:36px;border-radius:50%;color:#fff;font-weight:800;font-size:15px;display:inline-grid;place-items:center;flex:none}
+.av.s{width:26px;height:26px;font-size:12px}.av.l{width:56px;height:56px;font-size:24px}
+.mum{background:var(--violet)}.dad{background:var(--blue)}.tom{background:var(--orange)}.ella{background:var(--pink)}
+.main{flex:1;min-width:0;padding:24px 32px;overflow:hidden;display:flex;flex-direction:column;gap:20px}
+.hd{display:flex;align-items:center;gap:16px}
+.hd h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.hd p{color:var(--muted);font-size:15px;margin-top:2px}
+.ask{margin-left:auto;display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--rule);border-radius:99px;height:52px;padding:0 8px 0 6px;width:380px;color:var(--muted);font-size:16px}
+.ask b{margin-left:auto;background:var(--blue);color:#fff;border-radius:99px;padding:8px 16px;font-size:14px}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;flex:1;min-height:0}
+.col{display:flex;flex-direction:column;gap:20px;min-height:0}
+.card{background:#fff;border-radius:24px;padding:16px 20px;border:1px solid var(--line)}
+.card h2{font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}
+.card h2 a,.lnk{margin-left:auto;font-size:14px;font-weight:700;color:var(--blue)}
+.row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--soft);font-size:15.5px}
+.row:last-child{border-bottom:0;padding-bottom:0}
+.row .t{width:52px;font-weight:800;color:var(--muted);font-size:14px;flex:none}
+.row small{display:block;color:var(--muted);font-size:13.5px;margin-top:1px}
+.row .r{margin-left:auto;flex:none}
+.pill{font-size:12.5px;font-weight:800;border-radius:99px;padding:4px 10px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.pill.y{background:#ffe9a8;color:#6b5200}.pill.b{background:var(--loch);color:var(--blue-d)}.pill.g{background:#d5f7ea;color:#04694e}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:99px;background:var(--blue);color:#fff;font-weight:700;font-size:15px;box-shadow:0 4px 0 var(--blue-d);white-space:nowrap}
+.btn.q{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.sm{height:36px;font-size:13.5px;padding:0 14px;box-shadow:0 3px 0 var(--blue-d)}.btn.q.sm{box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.w{width:100%}
+.cb{width:22px;height:22px;border-radius:7px;border:2px solid #c9d2e0;flex:none}
+.cb.x{background:var(--green);border-color:var(--green);position:relative}
+.cb.x:after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.done{color:var(--muted);text-decoration:line-through}
+.inp{display:flex;align-items:center;gap:8px;height:46px;border:2px solid var(--rule);border-radius:14px;padding:0 12px;color:var(--muted);font-size:15px;background:#fff}
+.hp{flex:none}
+.note{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13.5px}
+.note svg,.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bub{background:var(--soft);border-radius:4px 18px 18px 18px;padding:10px 14px;font-size:15px;line-height:1.45;max-width:520px}
+.bub.h{background:#fff;box-shadow:inset 0 0 0 1.5px var(--rule)}
+.bub.o{background:var(--blue);color:#fff;border-radius:18px 4px 18px 18px}
+.msg{display:flex;gap:10px;align-items:flex-start}.msg.o{justify-content:flex-end}
+.nm{font-size:13px;font-weight:700;margin-bottom:3px;display:block}
+.tag{font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px;margin-left:6px;background:var(--soft)}
+.tabs{display:flex;gap:6px;background:var(--soft);padding:5px;border-radius:99px;width:max-content}
+.tabs span{padding:8px 18px;border-radius:99px;font-weight:700;font-size:14.5px;color:var(--muted)}
+.tabs .on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,23,42,.12)}
+.phone{width:390px;height:800px;border-radius:44px;background:var(--cream);border:10px solid #0b172a;overflow:hidden;display:flex;flex-direction:column;position:relative;flex:none}
+.phone .body{flex:1;padding:18px 18px 0;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.tb{height:74px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;flex:none;padding-bottom:6px}
+.tb .ri{width:70px;padding:6px 0}
+.phones{display:flex;gap:28px}
+.toggle{width:44px;height:26px;border-radius:99px;background:var(--green);position:relative;flex:none}
+.toggle:after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.toggle.off{background:#c9d2e0}.toggle.off:after{right:auto;left:3px}
+</style>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="nes" viewBox="0 0 120 120">
+<path d="M26 84C14 82 8 72 9 62" fill="none" stroke="var(--c)" stroke-width="13" stroke-linecap="round"/>
+<ellipse cx="54" cy="86" rx="38" ry="23" fill="var(--c)"/>
+<path d="M74 82C80 66 78 52 82 40" fill="none" stroke="var(--c)" stroke-width="22" stroke-linecap="round"/>
+<ellipse cx="86" cy="34" rx="20" ry="17" fill="var(--c)"/>
+<ellipse cx="56" cy="99" rx="24" ry="8" fill="var(--l)"/>
+<circle cx="40" cy="76" r="5" fill="var(--d)"/><circle cx="54" cy="70" r="4" fill="var(--d)"/><circle cx="30" cy="86" r="3" fill="var(--d)"/>
+<circle cx="97" cy="41" r="4" fill="#ff8fb8" opacity=".75"/>
+<circle cx="80" cy="31" r="5.2" fill="#fff"/><circle cx="94" cy="31" r="5.2" fill="#fff"/>
+<circle cx="81.4" cy="31.6" r="2.6" fill="#0b172a"/><circle cx="95.4" cy="31.6" r="2.6" fill="#0b172a"/>
+<path d="M82 41Q88 46 94 41" fill="none" stroke="#0b172a" stroke-width="2.2" stroke-linecap="round"/>
+</symbol>
+<symbol id="h-nessie" viewBox="0 0 120 120"><g style="--c:#06bc90;--d:#04966f;--l:#b6f5dd"><use href="#nes"/></g></symbol>
+<symbol id="h-digit" viewBox="0 0 120 120"><g style="--c:#0266fa;--d:#0149b8;--l:#bcd8ff"><use href="#nes"/><g fill="rgba(255,255,255,.35)" stroke="#0b172a" stroke-width="2.4"><circle cx="80" cy="31" r="8"/><circle cx="95.5" cy="31" r="8"/></g></g></symbol>
+<symbol id="h-lingo" viewBox="0 0 120 120"><g style="--c:#ff2e8b;--d:#d11569;--l:#ffc6de"><use href="#nes"/><path d="M66 20C70 8 100 6 106 18C100 24 76 26 66 20Z" fill="#0b172a"/><circle cx="88" cy="9" r="3" fill="#0b172a"/></g></symbol>
+<symbol id="h-basil" viewBox="0 0 120 120"><g style="--c:#fcc503;--d:#d9a700;--l:#fff0b0"><use href="#nes"/><g fill="#fff" stroke="#0b172a" stroke-linejoin="round" stroke-width="2"><path d="M73 17c-7-1-7-11 1-11c2-5 9-5 12-1c3-4 10-4 12 1c8 0 8 10 1 11z"/><rect x="73" y="16" width="26" height="7" rx="2"/></g></g></symbol>
+<symbol id="h-tick" viewBox="0 0 120 120"><g style="--c:#7c5cff;--d:#5b3fe0;--l:#d9cfff"><use href="#nes"/><path d="M68 30C68 8 104 8 104 30" fill="none" stroke="#0b172a" stroke-width="3.4" stroke-linecap="round"/><rect x="63" y="26" width="8" height="14" rx="4" fill="#0b172a"/><rect x="101" y="26" width="8" height="14" rx="4" fill="#0b172a"/></g></symbol>
+<symbol id="h-clip" viewBox="0 0 120 120"><g style="--c:#8a94a6;--d:#6a7385;--l:#e3e7ee"><use href="#nes"/><g fill="#fff" stroke="#0b172a" stroke-linejoin="round" stroke-width="2"><path d="M70 52l10 5l-10 6z"/><path d="M90 52l-10 5l10 6z"/></g></g></symbol>
+<symbol id="h-coach" viewBox="0 0 120 120"><g style="--c:#ff8a3d;--d:#e06a1c;--l:#ffdcc2"><use href="#nes"/><path d="M74 50c6 5 18 5 24 0" fill="none" stroke="#0b172a" stroke-linecap="round" stroke-width="2.2"/><rect x="80" y="52" width="13" height="8" rx="3" fill="#fff" stroke="#0b172a" stroke-width="2"/></g></symbol>
+<symbol id="h-atom" viewBox="0 0 120 120"><g style="--c:#12b5cb;--d:#0c8ea0;--l:#c5f1f7"><use href="#nes"/><path d="M67 31h38" stroke="#0b172a" stroke-width="3"/><rect x="71" y="24.5" width="34" height="13" rx="6" fill="rgba(255,255,255,.5)" stroke="#0b172a" stroke-width="2.4"/></g></symbol>
+<symbol id="h-sage" viewBox="0 0 120 120"><g style="--c:#a8643a;--d:#864a26;--l:#f1d6c2"><use href="#nes"/><path d="M62 16L86 6l24 10l-24 9z" fill="#0b172a"/><path d="M104 17v10" stroke="#0b172a" stroke-width="2.4" stroke-linecap="round"/><circle cx="104" cy="29" r="2.6" fill="#0b172a"/></g></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M12 6h8M12 12h8M12 18h8"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 11h6M9 15h6"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.3 5.6 6 .5-4.6 3.9 1.5 5.9L12 15.8 6.8 18.9l1.5-5.9L3.7 9.1l6-.5z"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+</defs></svg>
+<p class="cap">Chat: every conversation in one list, and New chat at the top</p>
+<div class="win">
+<div class="rail"><div class="fam">C</div><div class="ri"><svg><use href="#i-home"/></svg>Home</div><div class="ri on"><svg><use href="#i-chat"/></svg>Chat<span class="bd">3</span></div><div class="ri"><svg><use href="#i-list"/></svg>Lists</div><div class="ri"><svg><use href="#i-cal"/></svg>Calendar</div><div class="ri"><svg><use href="#i-note"/></svg>Notes</div><div class="ri"><svg><use href="#i-star"/></svg>Helpers</div><div class="ri"><svg><use href="#i-lock"/></svg>Safe</div><div class="ri"><svg><use href="#i-shield"/></svg>Parents</div><div class="me"><span class="av mum">S</span></div></div>
+<div style="width:300px;background:#fffaf2;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:6px;flex:none">
+  <div style="display:flex;align-items:center;padding:0 8px 10px"><h1 style="font-size:24px;font-weight:800">Chat</h1><span class="btn sm" style="margin-left:auto"><svg class="ic"><use href="#i-plus"/></svg> New chat</span></div>
+  <p class="cap" style="margin:6px 8px 2px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em">Group chats</p>
+  <div class="row" style="background:var(--loch);border-radius:16px;padding:10px;border:0"><div class="fam" style="margin:0;width:40px;height:40px;font-size:17px;border-radius:14px">C</div><div><b>The Carters</b><small>Basil: Added milk. You usually…</small></div><span class="pill b r">3</span></div>
+  <div class="row" style="padding:10px;border:0"><span class="av mum" style="margin-right:-22px">S</span><span class="av dad" style="border:2px solid #fffaf2">D</span><div>Mum and Dad<small>Dad: I'll sort the insurance</small></div></div>
+  <div class="row" style="padding:10px;border:0"><span class="av" style="background:#12b5cb;border-radius:14px">☀</span><div>Summer holiday<small>Mum, Dad, Tick · 4 new</small></div></div>
+  <p class="cap" style="margin:6px 8px 2px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em">People</p>
+  <div class="row" style="padding:8px 10px;border:0"><span class="av dad">D</span><div>Dad<small>See you at 6</small></div></div>
+  <div class="row" style="padding:8px 10px;border:0"><span class="av tom">T</span><div>Tom<small>can i go to Sam's after football</small></div></div>
+    <p class="cap" style="margin:10px 8px 2px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em">Helpers</p>
+  <div class="row" style="padding:6px 10px;border:0"><svg class="hp" width="40" height="40"><use href="#h-nessie"/></svg><div>Nessie<small>Your family helper</small></div></div>
+  <div class="row" style="padding:6px 10px;border:0"><svg class="hp" width="40" height="40"><use href="#h-basil"/></svg><div>Basil<small>Meals and shopping</small></div></div>
+</div>
+<div class="main" style="padding:0;gap:0;background:#fff">
+  <div class="hd" style="padding:18px 28px;border-bottom:1px solid var(--soft)"><div><h1 style="font-size:20px">The Carters</h1><p>Sarah, Dan, Tom, Ella · Nessie, Basil, Tick</p></div><span class="pill r" style="margin-left:auto">Everyone in the family</span></div>
+  <div style="flex:1;padding:22px 28px;display:flex;flex-direction:column;gap:14px;overflow:hidden">
+    <div class="msg"><span class="av mum">S</span><div><span class="nm">Mum</span><div class="bub">Who can pick Ella up from swimming at 5?</div></div></div>
+    <div class="msg"><span class="av dad">D</span><div><span class="nm">Dad</span><div class="bub">I can. Is it still at the leisure centre?</div></div></div>
+    <div class="msg"><svg class="hp" width="40" height="40"><use href="#h-tick"/></svg><div><span class="nm" style="color:#5b3fe0">Tick<span class="tag">Helper</span></span><div class="bub h">Yes, the leisure centre at 5:00. I've put it in Dad's calendar and moved his 4:30 call to tomorrow morning.</div></div></div>
+    <div class="msg"><span class="av tom">T</span><div><span class="nm">Tom</span><div class="bub"><div style="height:74px;width:220px;border-radius:12px;background:linear-gradient(135deg,#d9e6f5,#eef4fb);display:grid;place-items:center;color:var(--muted);font-size:13px;margin-bottom:8px">Photo of the fridge</div>We're out of milk again</div></div></div>
+    <div class="msg"><svg class="hp" width="40" height="40"><use href="#h-basil"/></svg><div><span class="nm" style="color:#8a6500">Basil<span class="tag">Helper</span></span><div class="bub h">Added milk. You usually buy eggs and bananas on Thursdays too. Shall I add them and book the usual delivery?<div style="display:flex;gap:8px;margin-top:10px"><span class="btn sm">Yes, order it</span><span class="btn q sm">Just the list</span></div><div class="note" style="margin-top:8px"><svg class="ic"><use href="#i-lock"/></svg> Only a parent can press Order</div></div></div></div>
+  </div>
+  <div style="padding:14px 28px 20px"><div class="inp" style="height:54px;border-radius:99px;padding:0 8px 0 18px"><svg class="ic"><use href="#i-cam"/></svg> Message the family. Type @ to ask a helper <b class="btn sm" style="margin-left:auto">Send</b></div></div>
+</div>
+</div>
+</body></html>

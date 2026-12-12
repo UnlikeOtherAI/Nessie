@@ -11,8 +11,8 @@ import {
 } from '@nessie/knowledge'
 import type { AuthorizedActionContext, KnowledgeItemInfo } from '@nessie/schemas'
 
-import { registerKnowledgeFinderRoutes } from '../src/sections/knowledge/routes/knowledge-finder.js'
-import { seedDefaultPolicies } from '../src/sections/workflows/services/policy-seed.js'
+import { registerKnowledgeFinderRoutes } from '../src/routes/knowledge-finder.js'
+import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 /**
  * Get Info's size is the whole subtree's, joined through each page's current
@@ -54,6 +54,7 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
   const project = await prisma.project.create({
     data: { name: `kb-info-project-${suffix}`, organizationId: organization.id },
   })
+  const team = await prisma.team.create({ data: { name: `kb-info-team-${suffix}`, projectId: project.id } })
   await prisma.projectMember.create({
     data: { projectId: project.id, userId: alice.id, role: 'owner' },
   })
@@ -119,21 +120,19 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
   const contextFor = (userId: string): AuthorizedActionContext => ({
     actionContext: { requestId: `kb-info-${userId}` },
     actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: organization.id, projectId: project.id },
+    tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
   }) as AuthorizedActionContext
   const actors = new Map([['alice', contextFor(alice.id)], ['carol', contextFor(carol.id)]])
-  await app.register(async (scoped) => {
-    registerKnowledgeFinderRoutes(scoped, {
-      prisma,
-      knowledgeProvider: provider,
-      fileService: { usageForScope: async () => SPACE_LEDGER_BYTES },
-      isProjectAccessibleToActor: async () => true,
-      requireActorContext: (request: { headers: Record<string, unknown> }) => {
-        const actor = request.headers['x-kb-info-actor']
-        return typeof actor === 'string' ? actors.get(actor) : undefined
-      },
-    } as unknown as Parameters<typeof registerKnowledgeFinderRoutes>[1])
-  }, { prefix: '/api/v1/knowledge' })
+  registerKnowledgeFinderRoutes(app, {
+    prisma,
+    knowledgeProvider: provider,
+    fileService: { usageForScope: async () => SPACE_LEDGER_BYTES },
+    isProjectAccessibleToActor: async () => true,
+    requireActorContext: (request: { headers: Record<string, unknown> }) => {
+      const actor = request.headers['x-kb-info-actor']
+      return typeof actor === 'string' ? actors.get(actor) : undefined
+    },
+  } as unknown as Parameters<typeof registerKnowledgeFinderRoutes>[1])
 
   const infoAs = (actor: string, url: string) => app.inject({
     method: 'GET',
@@ -189,7 +188,7 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
   const viewer = await loadSpaceViewer(prisma, organization.id, {
     actorType: 'user',
     actorId: alice.id,
-  })
+  }, { teamId: team.id })
   const loadedSpace = await provider.getSpace(organization.id, space.id)
   const loadedFolder = await provider.getPage(organization.id, folder.id)
   assert.ok(loadedSpace && loadedFolder)

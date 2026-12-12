@@ -53,7 +53,7 @@ export const AccountUsedIn = ({ usedIn }: { usedIn: AccountUsedInRecord }) => {
         <RowList label={t('accountsPresentation.usedProjects')}>
           {usedIn.projects.map((project) => (
             <Row
-              href={projectSettingsPath(project.id, 'sources')}
+              href={projectSettingsPath(project.id, 'boards')}
               key={project.id}
               subtitle={t('accountsPresentation.projectBoards')}
               title={project.name}

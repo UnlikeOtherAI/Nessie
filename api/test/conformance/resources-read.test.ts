@@ -1,21 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { FastifyInstance } from 'fastify'
-import type { RouteDeps } from '../../src/routes/types.js'
-import { registerProjectRoutes } from '../../src/sections/tasks/routes/projects.js'
-import { registerTaskRoutes } from '../../src/sections/tasks/routes/tasks.js'
-import { registerIterationRoutes } from '../../src/sections/tasks/routes/iterations.js'
-import { registerThreadRoutes } from '../../src/sections/messaging/routes/threads.js'
-import { registerCommsConnectionRoutes } from '../../src/sections/comms/routes/comms-connections.js'
-import { registerWorkflowRoutes } from '../../src/sections/workflows/routes/workflows.js'
-import { registerMcpRoutes } from '../../src/sections/integrations/routes/mcp.js'
-
-const mountThreadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  void app.register(async (scoped) => {
-    registerThreadRoutes(scoped, deps)
-  }, { prefix: '/api/v1/messaging' })
-}
+import { registerProjectRoutes } from '../../src/routes/projects.js'
+import { registerTaskRoutes } from '../../src/routes/tasks.js'
+import { registerIterationRoutes } from '../../src/routes/iterations.js'
+import { registerThreadRoutes } from '../../src/routes/threads.js'
+import { registerCommsConnectionRoutes } from '../../src/routes/comms-connections.js'
+import { registerWorkflowRoutes } from '../../src/routes/workflows.js'
+import { registerMcpRoutes } from '../../src/routes/mcp.js'
 import { IDS, foreignOwner, makeApp, seedTenants } from './harness.js'
 import type { RouteDeps } from '../../src/routes/types.js'
 import { TenantStore } from './tenant-store.js'
@@ -30,7 +22,7 @@ test('projects: list is empty and by-id 404s for a foreign org', async () => {
   const store = new TenantStore()
   seedTenants(store)
   store.seed('project', [{ id: IDS.projectA, organizationId: IDS.orgA, name: 'orgA', slug: 'orga' }])
-  const app = makeApp(registerProjectRoutes, store, foreignOwner(), { prefix: '/api/v1/tasks' })
+  const app = makeApp(registerProjectRoutes, store, foreignOwner())
 
   const list = await app.inject({ method: 'GET', url: '/api/v1/tasks/projects' })
   assert.equal(list.statusCode, 200)
@@ -55,7 +47,7 @@ test('tasks: list is empty and by-id 404s for a foreign org', async () => {
       updatedAt: new Date('2026-07-01T00:00:00.000Z'),
     },
   ])
-  const app = makeApp(registerTaskRoutes, store, foreignOwner(), { prefix: '/api/v1/tasks' })
+  const app = makeApp(registerTaskRoutes, store, foreignOwner())
 
   const list = await app.inject({ method: 'GET', url: '/api/v1/tasks' })
   assert.equal(list.statusCode, 200)
@@ -75,7 +67,7 @@ test('iterations: a foreign org cannot list another org project\'s iterations', 
   seedTenants(store)
   store.seed('project', [{ id: IDS.projectA, organizationId: IDS.orgA, name: 'orgA', slug: 'orga' }])
   store.seed('iteration', [{ id: IDS.iterationA, organizationId: IDS.orgA, projectId: IDS.projectA }])
-  const app = makeApp(registerIterationRoutes, store, foreignOwner(), { prefix: '/api/v1/tasks' })
+  const app = makeApp(registerIterationRoutes, store, foreignOwner())
 
   const res = await app.inject({ method: 'GET', url: `/api/v1/tasks/projects/${IDS.projectA}/iterations` })
   assert.equal(res.statusCode, 404)
@@ -89,7 +81,7 @@ test('threads: a foreign org cannot read another org channel\'s messages', async
     { id: IDS.channelA, organizationId: IDS.orgA, visibility: 'public', type: 'standard', systemChannelType: null },
   ])
   store.seed('thread', [{ id: IDS.threadA, channelId: IDS.channelA, title: 'General' }])
-  const app = makeApp(mountThreadRoutes, store, foreignOwner())
+  const app = makeApp(registerThreadRoutes, store, foreignOwner())
 
   const res = await app.inject({ method: 'GET', url: `/api/v1/messaging/threads/${IDS.threadA}/messages` })
   assert.equal(res.statusCode, 404)
@@ -108,7 +100,7 @@ test('threads: a foreign org cannot read or follow another org\'s reply threads'
   store.seed('message', [
     { id: IDS.messageA, threadId: IDS.threadA, role: 'user', content: 'orgA root' },
   ])
-  const app = makeApp(mountThreadRoutes, store, foreignOwner())
+  const app = makeApp(registerThreadRoutes, store, foreignOwner())
 
   const listReplies = await app.inject({
     method: 'GET',
@@ -151,11 +143,7 @@ test('comms connections: list is scoped to the caller\'s org + user', async () =
       createdAt: new Date('2026-07-01T00:00:00.000Z'),
     },
   ])
-  const app = makeApp((instance, deps) => {
-    void instance.register(async (scoped) => {
-      registerCommsConnectionRoutes(scoped, deps)
-    }, { prefix: '/api/v1/comms' })
-  }, store, foreignOwner())
+  const app = makeApp(registerCommsConnectionRoutes, store, foreignOwner())
 
   const list = await app.inject({ method: 'GET', url: '/api/v1/comms/connections' })
   assert.equal(list.statusCode, 200)
@@ -172,9 +160,9 @@ test('workflow installations: list is empty for a foreign org', async () => {
   store.seed('workflowInstallation', [
     { id: IDS.workflowInstallA, organizationId: IDS.orgA, templateId: 'tpl', status: 'active' },
   ])
-  const app = makeApp(registerWorkflowRoutes, store, foreignOwner(), { prefix: '/api/v1/workflows' })
+  const app = makeApp(registerWorkflowRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/installations' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/workflow-installations' })
   assert.equal(res.statusCode, 200)
   assert.deepEqual((res.json() as { data: unknown[] }).data, [])
   await app.close()
@@ -195,15 +183,12 @@ test('mcp instances: list is empty for a foreign org', async () => {
   // registerMcpRoutes takes a bespoke deps shape (not RouteDeps); the encrypted
   // secret stores are unused by the org-scoped list read, so they stay omitted.
   const app = makeApp(
-    (instance, deps: RouteDeps) => {
-      void instance.register(async (scoped) => {
-        registerMcpRoutes(scoped, {
-          prisma: deps.prisma,
-          requireActorContext: deps.requireActorContext,
-          requireOwner: deps.requireOwner,
-        } as unknown as Parameters<typeof registerMcpRoutes>[1])
-      }, { prefix: '/api/v1/integrations' })
-    },
+    (instance, deps: RouteDeps) =>
+      registerMcpRoutes(instance, {
+        prisma: deps.prisma,
+        requireActorContext: deps.requireActorContext,
+        requireOrgAdmin: deps.requireOrgAdmin,
+      } as unknown as Parameters<typeof registerMcpRoutes>[1]),
     store,
     foreignOwner(),
   )

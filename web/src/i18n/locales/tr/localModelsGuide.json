@@ -1,0 +1,258 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Bir ajanın yanıtlarını bir model yazar. Genellikle bu, kuruluşunuzun Nessie üzerinden sunduğu ve ekip kredileriyle ödenen bir modeldir. Nessie Computer, bir ajanın bunun yerine sizin bir bilgisayarınızdan yapay zekâ kullanmasını sağlar: zaten ödediğiniz bir yapay zekâ planı ya da kendi donanımınızda çalışan bir model.",
+      "Ajan her iki durumda da Nessie’de kalır: talimatları, araçları, izinleri ve sohbetleri taşınmaz. Yalnızca her yanıtın yazılması başka bir yerde gerçekleşir."
+    ]
+  },
+  "kinds": {
+    "title": "Nerede model runs",
+    "text": [
+      "Seçiçinde bir connection based üzerinde where siz want model içiçinde process sizin istekler."
+    ],
+    "terms": [
+      {
+        "term": "Kendi yapay zekâ planınız: Codex ya da Claude Code",
+        "meaning": "Install ve sign içinde içiçinde Codex veya Claude Code üzerinde sizin computer. Nessie Computer hands istekler içiçinde that program, which sends them içiçinde OpenAI veya Anthropic for processing under sizin plan."
+      },
+      {
+        "term": "Barındırdığınız bir model: Ollama ya da başka bir model sunucusu",
+        "meaning": "Run Ollama veya bir OpenAI-compatible model server such as llama.cpp, LM Studio, vLLM veya Strata üzerinde sizin hardware. Nessie Computer sends istekler directly içiçinde that server, üzerinde same machine veya üzerinde sizin local network."
+      }
+    ],
+    "after": [
+      "İki durumda da Nessie isteği yine oluşturur; bu nedenle ajanın bağlamı — sohbet ve işi için okuduğu şeyler — o bilgisayara, bir planla da OpenAI ya da Anthropic’e kadar ulaşır."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Yönetici</strong> › <strong>Yapay zekâ modelleri</strong> › <strong>İnsanların kendi bilgisayarlarında yapay zekâ</strong>: insanların kendi bilgisayarlarında hiç yapay zekâ kullanıp kullanamayacağı. Yalnızca kuruluş sahipleri ve yöneticileri.",
+      "On Mac ve Windows, open Nessie Computer, choose ekip at top, then open <strong>AI</strong> tab. Bulun Claude Code ve Codex under <strong>On this computer</strong>, ve servers under <strong>Model servers</strong>.",
+      "Ajanın <strong>Ayarlar</strong> sekmesi › <strong>Model</strong>, <strong>Bilgisayarlarınız</strong> altında: onu seçtiğiniz yer.",
+      "<strong>Ayarlarınız</strong> › <strong>Bağlı hesaplar</strong> › <strong>Yapay zekâ çıkarım sağlayıcısı</strong>: her bilgisayarın yerel modelleri; <strong>Yerel modelleri duraklat</strong> ve <strong>Yerel modellerin bağlantısını kes</strong> ile."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Bilgisayara Nessie Computer kurulmuş ve çalıştığınız ekibe eklenmiş olmalı. Bkz. <setup>Nessie Computer’ı kurun</setup>.",
+      "Bir plan için: Codex ya da Claude Code o bilgisayara kurulmuş ve oturum açılmış olmalı.",
+      "İçiçinde bir model üzerinde sizin hardware, başlat Ollama veya sizin model server ve load model siz want before adding its address.",
+      "Size ait bir ajan. Yalnızca bilgisayarın sahibi, kendi ajanları için yapay zekâsını seçebilir."
+    ]
+  },
+  "allow": {
+    "title": "İnsanların kendi bilgisayarlarında yapay zekâya izin verin",
+    "text": [
+      "Bunu bir kuruluş sahibi ya da yöneticisi bir kez yapar. Yalnızca kurulumu serbest bırakır, daha fazlasını değil: hiçbir kişinin bilgisayarı ya da modeli bununla seçilmez."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> › <strong>Yapay zekâ modelleri</strong>’ni açın.",
+      "<strong>İnsanların kendi bilgisayarlarında yapay zekâ</strong> altında <strong>İnsanların kendi bilgisayarlarında yapay zekâ kullanmasına izin ver</strong>’i açın. Şimdi <strong>Herkes için açık</strong> yazar.",
+      "Her ekibin bunu kendisi için değiştirmesini önlemek için <strong>İnsanların kendi bilgisayarlarındaki yapay zekâyı tüm ekipler için kilitle</strong>’yi de açın."
+    ],
+    "after": [
+      "Altındaki, çalıştığınız ekibin adını taşıyan satır, bunu yalnızca o ekip için ayarlar. Başka bir ekip için ayarlamak üzere önce o ekibe geçin. Bir ekip, kuruluşun kapattığını açamaz; kuruluş ayarı kilitlediğinde ekibin satırı gösterilmez.",
+      "Nessie ayarı kontrol edemezse anahtar gizlenir. Aynı satırdan tekrar deneyin."
+    ]
+  },
+  "plan": {
+    "title": "Codex ya da Claude Code kullanın",
+    "steps": [
+      "Bilgisayarda Codex ya da Claude Code’a bir kez oturum açın: bir terminalde <code>codex</code> ya da <code>claude</code> çalıştırın.",
+      "Nessie Computer’ı açın, ekibi seçin ve <strong>Yapay zekâ</strong>’yı açın. <strong>Bu bilgisayarda</strong> altında program oturum açtığı hesabı gösterir ve anahtarı açıktır.",
+      "Nessie’de ajanın <strong>Ayarlar</strong> › <strong>Model</strong> bölümünü açın. <strong>Bilgisayarlarınız</strong> altında <strong>Codex şu bilgisayarda</strong> ya da <strong>Claude Code şu bilgisayarda</strong> ve bilgisayarın adını seçin.",
+      "Alanın altındaki notu okuyun — istemleriniz ve yanıtlarınız planınız kapsamında OpenAI ya da Anthropic’e gider — ve kaydedin."
+    ],
+    "after": [
+      "Oturumu kapatıldığında ne yapılacağı dâhil daha fazla ayrıntı: <agents>Codex ya da Claude Code üzerinde çalıştırın</agents>."
+    ],
+    "figure": {
+      "alt": "Tek bir ekip için Nessie Computer’ın Yapay zekâ sekmesi: anahtarı açık ve oturum açılmış Claude Code, kurulu olmayan Codex, ChatGPT planı yok ve çevrimiçi, bildirdiği modelle birlikte tek bir model sunucusu, Studio GPU.",
+      "caption": "Yapay zekâ sekmesi, bu bilgisayarın seçilen ekibe ne sunduğunu gösterir: kendi oturum açmalarıyla Claude Code ve Codex ile eklediğiniz model sunucuları."
+    }
+  },
+  "server": {
+    "title": "Bir model sunucusu ekleyin",
+    "text": [
+      "Bilgisayarın kendisinde, her zamanki bağlantı noktasındaki Ollama kendiliğinden bulunur. Başka herhangi bir sunucuyu — ya da başka bir yerdeki Ollama’yı — bir kez, adresiyle eklersiniz."
+    ],
+    "steps": [
+      "Bilgisayarda Nessie Computer’ı açın, ekibi seçin ve <strong>Yapay zekâ</strong>’yı açın.",
+      "<strong>Model sunucuları</strong> altında <strong>Bir model sunucusu ekle</strong>’ye basın.",
+      "<strong>Ad</strong>: tanıyacağınız herhangi bir ad, örneğin “Studio GPU”. Ajanın model listesindeki addır.",
+      "<strong>Sunucu adresi</strong>: API’sinin adresi, genellikle <code>/v1</code> ile biter. Bu bilgisayardaki 8080 bağlantı noktasındaki bir sunucu <code>http://127.0.0.1:8080/v1</code> olur.",
+      "<strong>Nerede çalışıyor</strong>: <strong>Bu bilgisayarda</strong> ya da başka bir makine için <strong>Yerel ağımda</strong>.",
+      "<strong>API anahtarı (isteğe bağlı)</strong>: yalnızca sunucunuz bunu isterse.",
+      "<strong>Sunucuyu kaydet</strong>’e basın. Sunucu yanıt verdiğinde, bildirdiği modellerle birlikte <strong>Çevrimiçi</strong> gösterir."
+    ],
+    "after": [
+      "<strong>Bağlantıları denetle</strong>, her sunucuyu yeniden sorar. Bir sunucudaki <strong>Yönet</strong>, adını, adresini ya da anahtarını değiştirir ya da sunucuyu kaldırır.",
+      "Nessie, sunucunun sahip olduğunu söylediği modelleri, bildirdiği bağlam boyutu ve görüntü desteğiyle kullanır. Adres, donanımınızdaki gerçek bir model sunucusu olmalıdır; bir bulut hizmetine aktarma olmamalıdır. Nessie bunun farkını anlayamaz.",
+      "Eğer <strong>Kontrol edin connections</strong> still shows <strong>Offline</strong>, open model server ve verify that its address ve port match. İçiçinde bir server üzerinde another computer, check address şuradan machine running Nessie Computer."
+    ],
+    "figure": {
+      "alt": "Nessie Computer’ın Yapay zekâ sekmesi, Model sunucusu formu açıkken: Ad, Sunucu adresi, Nerede çalıştığı Bu bilgisayarda olarak ayarlı ve isteğe bağlı bir API anahtarı.",
+      "caption": "Bir model sunucusunu, o bilgisayarda ekip başına bir kez ekleyin. Ajanın model listesi, bildirdiği her modeli o zaman gösterir."
+    }
+  },
+  "network": {
+    "title": "Başka bir makinedeki bir sunucu",
+    "text": [
+      "Model başka bir makinede çalıştığında, örneğin ofisteki bir GPU kutusunda, <strong>Yerel ağımda</strong>’yı seçin. Yalnızca Nessie Computer’ı çalıştıran bilgisayarın buna ihtiyacı vardır; sunucu makinesinin Nessie’den hiçbir şeye ihtiyacı yoktur, ancak yalnızca kendi loopback’inde değil, o bilgisayarın erişebildiği bir adreste dinlemesi gerekir."
+    ],
+    "items": [
+      "Kabul edilenler: loopback, özel adresler (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) ve özel IPv6 adresleri (<code>fc00::/7</code>) ya da yalnızca bunlara çözümlenen bir ad.",
+      "Reddedilenler: genel adresler, link-local adresler ve bunların dışındaki VPN aralıkları, örneğin Tailscale’in <code>100.x.x.x</code> aralığı. Özel ve genel adreslerin karışımına çözümlenen bir ad da reddedilir.",
+      "Ajanın sunucuyu kullanabilmesi için Nessie Computer’ın çalıştığı bilgisayar açık ve bağlı olmalıdır."
+    ]
+  },
+  "choose": {
+    "title": "Bir ajan için seçin",
+    "steps": [
+      "Ajanın <strong>Ayarlar</strong> sekmesini açın ve <strong>Model</strong>’e gidin.",
+      "Model alanını açın. <strong>Bilgisayarlarınız</strong> altında modeli seçin; eklediğiniz bir sunucudan gelen model, sunucunun adıyla anılır, örneğin “Studio GPU · qwen3:8b”. Alana yazmak her iki adla da arar.",
+      "Kaydedin. Ajanın sayfası bunun nerede çalıştığını gösterir."
+    ],
+    "after": [
+      "Bilgisayarda onay yoktur: seçmek ve kaydetmek onaydır ve bunu yalnızca bilgisayarın sahibi yapabilir."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını kontrol edin",
+    "steps": [
+      "Ajana sohbetinde kısa bir şey sorun.",
+      "Yanıt verdiğini ve sohbet başlığında ya da sayfasında hangi bilgisayarda çalıştığının yazdığını kontrol edin.",
+      "Yanıt vermezse, model alanının altındaki iletiyi, <strong>Yönetici</strong> › <strong>Bilgisayarlar</strong> altındaki bilgisayarın <strong>Bu bilgisayarda çalışan yapay zekâ</strong> bölümünü ve ayarlarınızdaki <strong>Yapay zekâ çıkarım sağlayıcısı</strong>nı okuyun. Sözcükler aşağıda açıklanmıştır."
+    ],
+    "after": [
+      "<strong>Çevrimiçi</strong> gösteren bir bilgisayarın modelleri kullanılabilir olması aynı şey değildir: bağlantı ve model sunucuları ayrı ayrı bildirir. Nessie Computer çalıştığı sürece, kendiliğinden yeniden bağlanmayı denemeye devam eder; bu nedenle bilgisayarın bağlantısını kesmek ya da onu yeniden eklemek yerine onu açın."
+    ]
+  },
+  "share": {
+    "title": "Ekibinizin kullanmasını sağlayın",
+    "text": [
+      "Bilgisayarınızda çalışan bir ekip ajanı, takım arkadaşlarınıza yalnızca siz o bilgisayarı ekipteki herkesle paylaştığınızda yanıt verir: bilgisayarın Bilgisayarlar listesindeki <strong>Erişim</strong> menüsünde ya da <strong>Kişiler</strong> sekmesinde <strong>Ekibinizdeki herkes</strong>. Takım arkadaşlarınız, bilgisayarı “Şurada çalışır” olarak ve ekibinizle paylaşılmış olarak görür. Paylaşımı kapattığınızda, bir sonraki mesajları sizi bekler.",
+      "Herkes bilgisayarın kapasitesini paylaşır. Bir model sunucusu, sahibi bunu artırmadıkça bir seferde bir isteğe yanıt verir. Bir bilgisayardaki Claude Code ya da Codex dört isteğe, bir ChatGPT planı ise iki isteğe aynı anda yanıt verir. Bunun ötesindeki istekler sıralarını bekler; kimse öne geçmez."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Çevrimiçi",
+        "meaning": "Model sunucusu yanıt verdi ve modellerini bildirdi."
+      },
+      {
+        "term": "Çevrimdışı",
+        "meaning": "Nessie Computer ya da model sunucusu yanıt vermiyor. Kısa süreli bir bağlantı kesintisi, bilgisayar ve model sunucusuna yeniden erişilebildiğinde kendiliğinden düzelir; yeniden bağlanmanız ya da modeli yeniden seçmeniz gerekmez. Çevrimdışı kalmaya devam ederse, o bilgisayarda Nessie Computer’ı açın ve sunucunun çalıştığını kontrol edin."
+      },
+      {
+        "term": "Bildirilen model yok",
+        "meaning": "Sunucu yanıt verdi ama hiç model listelemedi. Üzerine bir model yükleyin, ardından <strong>Bağlantıları denetle</strong>’ye basın."
+      },
+      {
+        "term": "Yerel model meşgul — yeni mesajlar sıralarını bekler",
+        "meaning": "Başkasının isteği o bilgisayarda çalışıyor. Sizinki sıradaki olacak."
+      },
+      {
+        "term": "Yerel model ekibinizle paylaşılmadı",
+        "meaning": "Ajan, ekibiyle paylaşmadığı bir takım arkadaşının bilgisayarında çalışıyor. Yalnızca o paylaşabilir."
+      },
+      {
+        "term": "Yeniden seçin",
+        "meaning": "Model sunucuda değişti ya da sunucudan ayrıldı. Ajanın model alanında yeniden seçin ve kaydedin."
+      },
+      {
+        "term": "Oturum kapalı, Şurada kapatıldı, Yok",
+        "meaning": "Codex ve Claude Code için: yeniden oturum açın, Nessie Computer’ın <strong>Yapay zekâ</strong> sekmesinde programın anahtarını yeniden açın ya da programı kurun. Bkz. <agents>Codex ya da Claude Code üzerinde çalıştırın</agents>."
+      },
+      {
+        "term": "Duraklatıldı",
+        "meaning": "Biri <strong>Yerel modelleri duraklat</strong>’a bastı ya da bilgisayarın sahibi onu duraklattı. Orada sürdürün."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Bilgisayarınızdaki bir ajan asla bir bulut modeline geri dönmez. Bilgisayar kapalıysa, ajan size nedenini söyler ve bekler.",
+      "Codex ve Claude Code yerel modeller değildir. Planınız üzerinden OpenAI’nin ve Anthropic’in bulutlarında çalışırlar.",
+      "İki kuruluşa eklenmiş bir bilgisayar, her biri için ayrı model sunucuları ve izinler tutar.",
+      "Bir bilgisayarda ekip başına en fazla 32 model sunucusu kaydedilebilir.",
+      "Bir sunucunun adresini değiştirmek ya da onu kaldırmak, ajanın modelini yeniden seçmek anlamına gelir; model asla kendiliğinden başka bir sunucuya geçmez."
+    ]
+  },
+  "chatgpt": {
+    "title": "ChatGPT planını bağlayın",
+    "text": [
+      "Eğer sizin installed Nessie Computer offers <strong>Ekleyin bir ChatGPT plan</strong>, siz ebilir connect bir ChatGPT hesap siz own for sizin own ajanlar. The sign-içinde ve OpenAI istekler stay üzerinde sizin computer. Hosted Nessie schedules çalışma ve receives replies."
+    ],
+    "steps": [
+      "Nessie Computer’ı açın, ekibinizi seçin ve <strong>Yapay zekâ</strong> sekmesini açın.",
+      "<strong>ChatGPT planı ekle</strong> seçeneğini seçin. Bağlantıya tanıyabileceğiniz bir ad verin, örneğin “ChatGPT OR Main” ya da “İş hesabı”.",
+      "Seçiçinde <strong>Sign içinde ile ChatGPT</strong> ve follow any confirmation shown by sizin installed sürüm.",
+      "Tarayıcınız OpenAI oturum açma sayfasını açar. Kullanmak istediğiniz planın bulunduğu hesabı seçin ve oturum açmayı tamamlayın.",
+      "Nessie Computer’a dönün. Plan <strong>Oturum açıldı</strong> gösterdiğinde Nessie’de <strong>Ayarlarınız</strong> › <strong>Bağlı hesaplar</strong> › <strong>Yapay zekâ planları</strong> bölümünü açın.",
+      "Adını verdiğiniz ChatGPT bağlantısını bulun ve onun <strong>Model</strong> seçimini yapın. Liste, bilgisayarınızda oturum açılmış hesaptan gelir; örneğin Sol, Terra veya Luna yalnızca hesap bunları sunuyorsa görünür."
+    ],
+    "after": [
+      "Tarayıcı açılmazsa iletişim kutusundaki kırmızı mesajı okuyun. <strong>Yeniden denetle</strong> yazdığınız adı korur ve denetimi tekrarlar. Bilgisayar güncellemesi, sunucu bağlantısı ve hesap sorunu için farklı mesajlar gösterilir.",
+      "Bağlantı, barındırılan Nessie ile de çalışır: barındırılan Nessie OpenAI’de oturum açmaz ve ChatGPT kimlik bilgilerinizi almaz. Bilgisayarınız açık ve bağlı kalmalıdır.",
+      "Her bağlantının kendi oturum açması vardır. Oturumu kapatmak, o bağlantının kimlik bilgilerini bu bilgisayardan kaldırır. Arka plan işleri, siz açıkça izin verene kadar kapalı kalır.",
+      "Model seçimi, bu bağlantıyı zaten kullanan özel ajanlarınız için de geçerlidir; kendi Personal Assistant ve Designer seçimleriniz dahil. Bir görev bağlantıyı kullanıyorsa bitmesini bekleyip yeniden seçin. Model seçimi olmayan bir bağlantı, ajan başına mevcut seçimleri korur.",
+      "Aynı model denetimine <strong>Admin</strong> › <strong>Bilgisayarlar</strong> bölümünden de ulaşabilirsiniz: bilgisayarı ve onun ChatGPT planlarını açın. Nessie’de modeli değiştirdiğinizde hesap kimlik bilgileriniz ve OpenAI istekleri Nessie Computer’da kalır."
+    ]
+  },
+  "dictation": {
+    "title": "Cihazda İngilizce dikte",
+    "text": [
+      "In native Nessie app, open <strong>yönetici</strong> › <strong>AI models</strong> › <strong>Voice ve audio</strong>. Eğer <strong>Local English dictation</strong> olur kullanılabilir üzerinde sizin device, download its model ve allow microphone erişim when siz first record. Kullanın microphone içinde bir konuşma içiçinde dictate ve review metin before sending.",
+      "On Mac ve Windows builds ile <strong>Nessie Dictation</strong> içinde avatar menu, choose it içiçinde open dictation window. On Mac siz ebilir also look under <strong>Nessie</strong> › <strong>Tools</strong> for <strong>Dictation</strong>. Kullanın bir native app içiçinde set up local dictation şuradan browser.",
+      "Recognition runs üzerinde sizin device. A download continues while app olur open ve resumes when siz reopen it. The app checks dosyalar before making model kullanılabilir."
+    ]
+  },
+  "article": {
+    "caption": "An English recording becomes bir editable draft.",
+    "limits": "Kontrol edin download size ve device requirements içinde app. Ne siz send follows konuşma’s usual erişim rules.",
+    "guide": "Yerel dikteyi ayarlayın",
+    "cta": "Nessie’yi indirin"
+  },
+  "phoneKeyboard": {
+    "title": "Dictate into bir metin field üzerinde sizin telefon",
+    "text": [
+      "Eğer sizin installed Nessie app offers <strong>Keyboard setup</strong> içinde Dictation, download model ve allow microphone erişim içinde Nessie first. Açın <strong>Keyboard setup</strong> içiçinde enable keyboard.",
+      "On Android, enable <strong>Nessie Dictation</strong> içinde telefon’s keyboard ayarlar ve select it içinde bir metin field. Tap <strong>Dictate</strong>, speak, then tap <strong>durdur ve insert</strong>. Eğer siz gör <strong>Allow microphone</strong> veya <strong>Set up dictation</strong>, open it içiçinde finish setup içinde Nessie.",
+      "On iPhone, ekle <strong>Nessie Dictation</strong> under <strong>ayarlar</strong> › <strong>General</strong> › <strong>Keyboard</strong> › <strong>Keyboards</strong> ve turn üzerinde <strong>Allow Full erişim</strong> for dictation. Seçiçinde it ile globe key içinde bir normal metin field. Seçiçinde <strong>Dictate içinde Nessie</strong>, record içinde Nessie, then return ve tap transcript within two minutes içiçinde insert it."
+    ]
+  },
+  "dictationAppearance": "Windows ve Mac’te Ayarlarınız → Görünüm → Renkler bölümünden bir tema seçin. Dikte penceresi ve kayıt çubuğu açıkken de güncellenir. iOS veya Android’de Nessie içinden açılan dikte ekranı da aynı temayı kullanır.",
+  "dictationLibrary": {
+    "title": "Notes, Dictionary ve models",
+    "items": [
+      "On Mac veya Windows, open <strong>Notes</strong> › <strong>yeni note</strong> içiçinde transcribe what microphone hears. Seçiçinde <strong>durdur ve save</strong>, then rename veya kopya note. Notes stay üzerinde this computer.",
+      "Açın <strong>Dictionary</strong> ve choose <strong>Ekleyin word</strong>. Enter sizin preferred spelling ve, if needed, spellings dictation usually produces. Dictation ve Notes use those replacements üzerinde this device.",
+      "Under <strong>ayarlar</strong> › <strong>Models</strong>, choose <strong>Sizin languages</strong> ve compare models’ grades. A dash means there olur no measurement. Seçiçinde <strong>Download</strong> for bir compatible model, then <strong>Kullanın</strong>. Phones use English model."
+    ],
+    "text": [
+      "Açın dictation window üzerinde Mac veya Windows. Kullanın these tools when they appear içinde sidebar veya under <strong>ayarlar</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Kullanın dictation içinde other desktop apps",
+    "steps": [
+      "On first use, choose <strong>Enable içinde any app</strong> for global shortcut veya <strong>Yalnızca içinde Nessie</strong>. Değiştirin it later under <strong>ayarlar</strong> › <strong>General</strong> › <strong>Kullanın dictation içinde any app</strong> içinde dictation window.",
+      "On Mac, choose <strong>Açın Accessibility ayarlar</strong> ve allow Nessie içiçinde type into other apps. Eğer recording fails, check microphone erişim içinde sizin system ayarlar.",
+      "Put cursor içinde app siz want içiçinde type içinde ve use shortcut shown içinde Dictation ayarlar. To set bir modifier-only shortcut, choose <strong>Değiştirin</strong>, press Alt+Shift üzerinde Windows veya Option+Shift üzerinde Mac, then release both keys."
+    ],
+    "after": [
+      "Kullanın <strong>History</strong> içiçinde find ve kopya bir transcript. To change how long it’s kept, open <strong>ayarlar</strong>. On supported Apple builds, history screen shows whether metin olur syncing through iCloud. Deletions sync too. Audio stays üzerinde device.",
+      "On Mac ve Windows, compatible local apps ebilir use dictation service. In <strong>Voice ve audio</strong> › <strong>Other apps</strong>, turn erişim off veya make bir yeni key."
+    ],
+    "text": [
+      "Ne zaman siz gör <strong>Enable içinde any app</strong> üzerinde Mac veya Windows, siz ebilir set up dictation içinde app at sizin cursor."
+    ]
+  }
+}

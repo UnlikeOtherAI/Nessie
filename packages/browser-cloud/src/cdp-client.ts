@@ -18,12 +18,36 @@ export type CdpClient = {
   ) => Promise<Record<string, unknown>>
   /** The attached page session; null until `attachToPage` runs. */
   pageSessionId: () => string | null
+  /** The target the attached page session is on; null until `attachToPage` runs. */
+  pageTargetId?: () => string | null
   attachToPage: (targetId?: string) => Promise<string>
   /** Focus and attach to an existing page target without exposing CDP ids to a provider URL. */
   activatePage: (targetId: string) => Promise<void>
-  targets: () => Promise<Array<{ targetId: string; type: string; title: string; url: string }>>
+  targets: () => Promise<Array<{
+    targetId: string
+    type: string
+    title: string
+    url: string
+    openerId?: string
+  }>>
   close: () => void
   closed: Promise<void>
+}
+
+export type CdpTargetEvent =
+  | { type: 'created' | 'changed'; target: NonNullable<Awaited<ReturnType<CdpClient['targets']>>[number]> }
+  | { type: 'destroyed'; targetId: string }
+  | {
+    type: 'attached'
+    target: NonNullable<Awaited<ReturnType<CdpClient['targets']>>[number]>
+    sessionId: string
+  }
+  | { type: 'detached'; sessionId: string; targetId?: string }
+
+/** Additive target-scoped APIs; existing callers keep their active-page API. */
+export type TargetAwareCdpClient = CdpClient & {
+  attachToTarget: (targetId: string) => Promise<string>
+  onTargetEvent: (listener: (event: CdpTargetEvent) => void) => () => void
 }
 
 type Pending = {
@@ -40,17 +64,25 @@ export const connectCdp = async (
     callTimeoutMs?: number
     openImpl?: typeof openPinnedWebSocket
   } = {},
-): Promise<CdpClient> => {
+): Promise<TargetAwareCdpClient> => {
   const callTimeoutMs = options.callTimeoutMs ?? DEFAULT_CALL_TIMEOUT_MS
   const pending = new Map<number, Pending>()
+  const targetEventListeners = new Set<(event: CdpTargetEvent) => void>()
   let nextId = 1
   let attachedSessionId: string | null = null
+  let attachedTargetId: string | null = null
   let socketError: Error | null = null
 
-  const failAll = (error: Error): void => {
+  const failAll = (): void => {
     for (const [, entry] of pending) {
       clearTimeout(entry.timer)
-      entry.reject(error)
+      // These frames have already been sent. A lost connection is not proof
+      // that the action did nothing; NO_SESSION is reserved for pre-dispatch
+      // refusal so worker callers cannot retry a possibly completed effect.
+      entry.reject(new CloudBrowserError(
+        CLOUD_BROWSER_ERROR_CODES.COMMAND_FAILED,
+        'The browser connection was interrupted after dispatch; the command outcome is unknown.',
+      ))
     }
     pending.clear()
   }
@@ -66,7 +98,46 @@ export const connectCdp = async (
         return
       }
       const id = message.id
-      if (typeof id !== 'number') return
+      if (typeof id !== 'number') {
+        const method = message.method
+        const params = message.params
+        if (typeof method !== 'string' || !params || typeof params !== 'object') return
+        const eventParams = params as Record<string, unknown>
+        const rawTarget = eventParams.targetInfo
+        const target = rawTarget && typeof rawTarget === 'object'
+          ? readTargetInfo(rawTarget as Record<string, unknown>)
+          : null
+        let event: CdpTargetEvent | null = null
+        if (method === 'Target.targetCreated' && target) event = { type: 'created', target }
+        if (method === 'Target.targetInfoChanged' && target) event = { type: 'changed', target }
+        if (method === 'Target.targetDestroyed' && typeof eventParams.targetId === 'string') {
+          event = { type: 'destroyed', targetId: eventParams.targetId }
+        }
+        if (
+          method === 'Target.attachedToTarget'
+          && target && typeof eventParams.sessionId === 'string'
+        ) {
+          event = { type: 'attached', target, sessionId: eventParams.sessionId }
+        }
+        if (method === 'Target.detachedFromTarget' && typeof eventParams.sessionId === 'string') {
+          event = {
+            type: 'detached',
+            sessionId: eventParams.sessionId,
+            ...(typeof eventParams.targetId === 'string' ? { targetId: eventParams.targetId } : {}),
+          }
+        }
+        if (event) {
+          for (const listener of targetEventListeners) {
+            try {
+              listener(event)
+            } catch {
+              // A listener's failure is its own: it must not escape into the
+              // socket's data handler or stop the other listeners.
+            }
+          }
+        }
+        return
+      }
       const entry = pending.get(id)
       if (!entry) return
       pending.delete(id)
@@ -87,7 +158,7 @@ export const connectCdp = async (
           CLOUD_BROWSER_ERROR_CODES.NO_SESSION,
           'The browser connection closed.',
         )
-      failAll(socketError)
+      failAll()
     },
   })
 
@@ -131,14 +202,37 @@ export const connectCdp = async (
     if (!Array.isArray(infos)) return []
     return infos.flatMap((entry) => {
       const row = entry as Record<string, unknown>
-      if (typeof row.targetId !== 'string' || typeof row.type !== 'string') return []
-      return [{
-        targetId: row.targetId,
-        type: row.type,
-        title: typeof row.title === 'string' ? row.title : '',
-        url: typeof row.url === 'string' ? row.url : '',
-      }]
+      const target = readTargetInfo(row)
+      return target ? [target] : []
     })
+  }
+
+  const attachToTarget: TargetAwareCdpClient['attachToTarget'] = async (targetId) => {
+    const target = (await targets()).find((candidate) =>
+      candidate.targetId === targetId && candidate.type === 'page',
+    )
+    if (!target) {
+      throw new CloudBrowserError(
+        CLOUD_BROWSER_ERROR_CODES.COMMAND_FAILED,
+        'That browser tab is no longer open.',
+      )
+    }
+    const attached = await call(
+      'Target.attachToTarget',
+      { targetId, flatten: true },
+      { sessionId: null },
+    )
+    const sessionId = attached.sessionId
+    if (typeof sessionId !== 'string') {
+      throw new CloudBrowserError(
+        CLOUD_BROWSER_ERROR_CODES.COMMAND_FAILED,
+        'The cloud browser did not return a page session.',
+      )
+    }
+    await call('Page.enable', {}, { sessionId })
+    await call('DOM.enable', {}, { sessionId })
+    await call('Accessibility.enable', {}, { sessionId })
+    return sessionId
   }
 
   const attachToPage: CdpClient['attachToPage'] = async (targetId) => {
@@ -152,24 +246,16 @@ export const connectCdp = async (
         'The cloud browser has no page open.',
       )
     }
-    const attached = await call(
-      'Target.attachToTarget',
-      { targetId: page.targetId, flatten: true },
-      { sessionId: null },
-    )
-    const sessionId = attached.sessionId
-    if (typeof sessionId !== 'string') {
-      throw new CloudBrowserError(
-        CLOUD_BROWSER_ERROR_CODES.COMMAND_FAILED,
-        'The cloud browser did not return a page session.',
-      )
-    }
+    const sessionId = await attachToTarget(page.targetId)
+    // One page session per connection: moving to another tab lets the old
+    // one go, so a run that switches tabs does not pile sessions up on the
+    // pooled socket. Best effort — the old target may already be gone.
+    const previous = attachedSessionId
     attachedSessionId = sessionId
-    // Page and DOM must be enabled before navigation events and box models
-    // are available; Accessibility is what `observe` reads.
-    await call('Page.enable')
-    await call('DOM.enable')
-    await call('Accessibility.enable')
+    attachedTargetId = page.targetId
+    if (previous && previous !== sessionId) {
+      await call('Target.detachFromTarget', { sessionId: previous }, { sessionId: null }).catch(() => undefined)
+    }
     return sessionId
   }
   const activatePage: CdpClient['activatePage'] = async (targetId) => {
@@ -189,10 +275,37 @@ export const connectCdp = async (
   return {
     call,
     pageSessionId: () => attachedSessionId,
+    pageTargetId: () => attachedTargetId,
     attachToPage,
+    attachToTarget,
+    onTargetEvent: (listener) => {
+      targetEventListeners.add(listener)
+      return () => targetEventListeners.delete(listener)
+    },
     activatePage,
     targets,
-    close: () => socket.close(),
+    close: () => {
+      socketError ??= new CloudBrowserError(
+        CLOUD_BROWSER_ERROR_CODES.NO_SESSION,
+        'The browser connection closed.',
+      )
+      failAll()
+      targetEventListeners.clear()
+      socket.close()
+    },
     closed: socket.closed,
+  }
+}
+
+const readTargetInfo = (
+  row: Record<string, unknown>,
+): NonNullable<Awaited<ReturnType<CdpClient['targets']>>[number]> | null => {
+  if (typeof row.targetId !== 'string' || typeof row.type !== 'string') return null
+  return {
+    targetId: row.targetId,
+    type: row.type,
+    title: typeof row.title === 'string' ? row.title : '',
+    url: typeof row.url === 'string' ? row.url : '',
+    ...(typeof row.openerId === 'string' ? { openerId: row.openerId } : {}),
   }
 }

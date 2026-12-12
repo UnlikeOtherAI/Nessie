@@ -1,0 +1,25 @@
+{
+  "formLabel": "Kontaktformular",
+  "writeTo": "Schreiben Sie an <mail>{{email}}</mail>, wir antworten innerhalb eines Werktags.",
+  "next": {
+    "title": "Wie es weitergeht",
+    "text": "Eine Person im Nessie-Team liest jede Nachricht und antwortet per E-Mail. Wenn Sie Neuigkeiten wünschen, erhalten Sie zuerst eine E-Mail zur Bestätigung der Adresse, und bis Sie bestätigen, nichts weiter.",
+    "direct": "Sie können auch direkt an <mail>{{email}}</mail> schreiben."
+  },
+  "form": {
+    "title": "Kontaktieren Sie uns",
+    "description": "Sagen Sie uns, wie wir helfen können. Wir antworten per E-Mail.",
+    "required": "kennzeichnet Pflichtfelder",
+    "email": "E-Mail-Adresse",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "message": "Nachricht",
+    "marketing": "Senden Sie mir Neuigkeiten und Angebote per E-Mail. Ich kann mich jederzeit abmelden.",
+    "send": "Nachricht senden",
+    "success": "Vielen Dank! Ihre Nachricht wurde gesendet.",
+    "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+    "failed": "Ihre Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es gleich noch einmal.",
+    "requiredField": "Dieses Feld ist erforderlich.",
+    "tooLong": "Dieser Text ist zu lang."
+  }
+}

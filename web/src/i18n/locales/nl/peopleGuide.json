@@ -1,0 +1,325 @@
+{
+  "intro": "Log in bij je team, accepteer een uitnodiging of schakel over naar een ander team waartoe je toegang hebt. Open Mensen om te zien wie in het huidige team zit en geef of verwijder toegang als je het beheert.",
+  "figures": {
+    "calendar": {
+      "alt": "De pagina Agenda met één rij per persoon: bezette blokken, gearceerde tijd buiten werktijden en weg, drie rijen die aangeven waarom er geen agenda wordt getoond, en een groen vrij blok in de eerste rij.",
+      "caption": "Vrij voor iedereen toont wanneer iedereen wiens agenda gecontroleerd kan worden aan het werk en vrij is."
+    },
+    "nessieCalendars": {
+      "alt": "De pagina Agenda met een teamagenda als rij boven de personen, met één afspraak, en dezelfde afspraak op de rij van een persoon die erin wordt genoemd.",
+      "caption": "Een teamagenda is een rij boven de personen. De afspraken nemen tijd in van de personen die ze noemen."
+    }
+  },
+  "sections": {
+    "signIn": {
+      "title": "Inloggen bij je team",
+      "steps": [
+        "Open het teamadres dat je organisatie heeft gegeven. Ben je per e-mail uitgenodigd, begin dan met de link in die e-mail.",
+        "Druk waar aangeboden op <strong>Binnenkomen</strong> en volg de inlogstappen. Biedt je organisatie een afzonderlijke inlogoptie, gebruik die dan.",
+        "Word je gevraagd een team te kiezen, selecteer dan het team dat je wilt openen. Biedt je apparaat <strong>Doorgaan in browser</strong>, rond het inloggen daar af."
+      ],
+      "after": [
+        "Kun je het team niet openen, controleer dan of je het account hebt gebruikt dat je organisatie verwacht. Kom je er nog steeds niet in, vraag dan de teambeheerder je toegang te controleren."
+      ]
+    },
+    "switchTeams": {
+      "title": "Van team of account wisselen",
+      "steps": [
+        "Open de naam of afbeelding van het huidige team om <strong>Teams</strong> te openen.",
+        "Selecteer het team dat je wilt. De kiezer kan teams bevatten van andere accounts die op dit apparaat al zijn ingelogd.",
+        "Open je accountmenu en kies <strong>Een ander account toevoegen</strong> om met een ander account in te loggen."
+      ],
+      "after": [
+        "Vraagt Nessie bij het wisselen om extra verificatie, log dan opnieuw in voor dat team. Controleer na het wisselen de teamnaam voordat je Mensen opent of werk deelt."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Een uitnodiging accepteren",
+      "steps": [
+        "Open de uitnodigingsmail en volg de link. Log in met het e-mailadres dat de uitnodiging heeft ontvangen.",
+        "Ben je al met dat account ingelogd, dan kun je ook <strong>Teams</strong> → <strong>Uitnodigingen</strong> openen en naast het team op <strong>Accepteren</strong> drukken.",
+        "Controleer de teamnaam wanneer Nessie het opent."
+      ],
+      "after": [
+        "Is een uitnodiging niet meer geldig, vraag dan degene die je uitnodigde <strong>Openstaande uitnodigingen</strong> te controleren of een nieuwe uitnodiging te sturen."
+      ]
+    },
+    "where": {
+      "title": "Waar je het vindt",
+      "items": [
+        "<strong>Admin</strong> in het linkermenu → <strong>Mensen</strong>.",
+        "<strong>Admin</strong> → <strong>Overzicht</strong>: als er uitnodigingen openstaan, opent hun rij Mensen op <strong>Openstaande uitnodigingen</strong>."
+      ],
+      "after": [
+        "De pagina toont altijd het team waarin je werkt. Wil je de mensen van een ander team zien, wissel dan met de teamwisselaar naar dat team en open Mensen opnieuw."
+      ]
+    },
+    "team": {
+      "title": "Zie wie er in je team zit",
+      "text": [
+        "<strong>Leden</strong> toont iedereen in het team met hun e-mailadres en hun rol in het team."
+      ],
+      "steps": [
+        "Druk op een persoon om die te openen.",
+        "Kies een <strong>Rol</strong> om die meteen op te slaan, of druk op <strong>Uit team verwijderen</strong> en bevestig. Verwijderen geldt alleen voor dit team."
+      ],
+      "after": [
+        "Je ziet deze bedieningselementen alleen als je de leden van het team mag wijzigen."
+      ]
+    },
+    "invite": {
+      "title": "Iemand uitnodigen",
+      "steps": [
+        "Druk op <strong>Mensen uitnodigen</strong>.",
+        "Kies <strong>Uit je organisatie</strong> en zoek op een naam, of kies <strong>Uitnodigen per e-mail</strong> en vul het adres in.",
+        "Selecteer een bestaand lid om die aan dit team toe te voegen, of druk op <strong>Uitnodiging verzenden</strong> om een nieuw persoon per e-mail een link om lid te worden te sturen."
+      ],
+      "after": [
+        "Open de teamkiezer om een ontvangen uitnodiging te accepteren of af te wijzen.",
+        "Open de uitnodiging onder <strong>Openstaande uitnodigingen</strong> om het team en de vervaldatum te controleren wanneer die wordt getoond. Beheer je die uitnodiging, druk dan op <strong>Opnieuw verzenden</strong> of <strong>Uitnodiging annuleren</strong>.",
+        "Vraagt Nessie om betaling of zegt die dat er geen plaatsen beschikbaar zijn, zie dan <billing>Plaatsen en uitnodigingen</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Mensen automatisch toegang tot een team geven",
+      "text": [
+        "Verschijnt onder <strong>Admin</strong> → <strong>Mensen</strong> <strong>Automatische teamtoegang na inloggen</strong>, dan kun je een geverifieerd bedrijfs-e-maildomein gebruiken om mensen bij het inloggen aan teams toe te voegen."
+      ],
+      "steps": [
+        "Druk als organisatiebeheerder op <strong>Domein toevoegen</strong> en voer een domein in dat je organisatie beheert.",
+        "Voeg het TXT-record dat Nessie geeft toe aan je DNS. Druk op <strong>DNS nu controleren</strong> en controleer minstens tien minuten later opnieuw.",
+        "Kies <strong>Teams waaraan mensen worden toegevoegd</strong>. Schakel <strong>Mensen van [domain] automatisch toevoegen</strong> in en bevestig met <strong>Inschakelen en mensen toevoegen</strong>."
+      ],
+      "after": [
+        "Mensen worden lid van de gekozen teams. Bestaande leden die overeenkomen, worden na inschakelen op de achtergrond toegevoegd. Pauzeren van de regel stopt het toevoegen van nieuwe mensen. Mensen die al lid zijn, behouden hun toegang."
+      ]
+    },
+    "organisation": {
+      "title": "Iedereen in de organisatie beheren",
+      "text": [
+        "Eigenaren en beheerders van de organisatie krijgen één extra tabblad, <strong>Iedereen in de organisatie</strong>. Dat toont elke persoon met hun organisatierol en de teams waarin ze zitten."
+      ],
+      "steps": [
+        "Open <strong>Iedereen in de organisatie</strong> en druk op een persoon.",
+        "Wijzig hun <strong>Organisatierol</strong> of kies uit de teams die je beheert onder <strong>Teamtoegang</strong>. Elke wijziging wordt meteen opgeslagen.",
+        "Druk op <strong>Deactiveren in organisatie</strong> om hun toegang tot elk team te pauzeren. Je kunt ze later weer activeren."
+      ],
+      "after": [
+        "Voor eigenaren en beheerders toont <strong>Openstaande uitnodigingen</strong> de uitnodigingen van elk team in de organisatie, elk met de naam van het team."
+      ]
+    },
+    "accessLevels": {
+      "title": "Het juiste toegangsniveau kiezen",
+      "text": [
+        "Kies onder Beheer → Personen welke onderdelen standaard toegankelijk zijn. Open een lid om toegang tot een onderdeel toe te staan of te weigeren. De standaardinstellingen gelden ook voor nieuwe leden. Documenten en kanalen blijven beschikbaar. Voor financiën gelden afzonderlijke rechten.",
+        "Gebruik <strong>Rol</strong> bij <strong>Leden</strong> om de toegang in dit team te wijzigen. Gebruik <strong>Organisatierol</strong> bij <strong>Iedereen in de organisatie</strong> voor verantwoordelijkheden voor de hele organisatie. De beschikbare rollen en acties hangen af van je machtigingen."
+      ],
+      "items": [
+        "<strong>Eigenaar</strong> en <strong>Beheerder</strong> zijn beheerrollen. Eigenaren en beheerders van de organisatie kunnen de organisatie beheren en bij gehoste facturering de betalingen regelen. Een teambeheerrol geldt voor dat team.",
+        "<strong>Lid</strong> is de gewone rol voor iemand die in het team werkt. <strong>Kijker</strong>, waar die wordt aangeboden, geeft beperktere toegang.",
+        "<strong>Organisatiebreed</strong> teams bevatten iedereen in de organisatie, ook toekomstige leden. Hun eigenaren en beheerders komen uit de organisatie, dus Mensen heeft voor dat team geen afzonderlijke ledenlijst."
+      ],
+      "after": [
+        "Schakel over naar het team waartoe het werk behoort voordat je het opent. Binnen dat team hangt wat iemand kan openen nog af van de toegang tot het project, gesprek of andere item."
+      ]
+    },
+    "inactive": {
+      "title": "Inactieve mensen tonen",
+      "text": [
+        "Mensen wier toegang is gepauzeerd, staan niet in de lijsten. Om ze te zien, zet je aan het eind van de tabbalk <strong>Inactieve tonen</strong> aan, bij <strong>Leden</strong> of <strong>Iedereen in de organisatie</strong>. De lijst toont dan de gedeactiveerde mensen in plaats van de actieve.",
+        "Om iemands toegang terug te geven, zet een eigenaar of beheerder de schakelaar aan, opent de persoon bij <strong>Iedereen in de organisatie</strong> en drukt op <strong>Opnieuw activeren in organisatie</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Zie wie vrij is en plan een vergadering",
+      "text": [
+        "<strong>Agenda</strong> toont de tijd van je team op één pagina: een rij per persoon, met de uren van de dag naast elkaar. Een gekleurd blok is tijd waarin die persoon bezet is. Gearceerde tijd is tijd waarin die persoon weg is of niet werkt. Een groen blok in de eerste rij, <strong>Vrij voor iedereen</strong>, is tijd waarin iedereen op het scherm aan het werk is en vrij is.",
+        "Elke persoon kiest wat het team van zijn of haar agenda ziet: <strong>Titels, locaties en gasten</strong>, <strong>Titels en locaties</strong>, <strong>Alleen bezet</strong> of <strong>Niets</strong>. Niemand kan die keuze voor iemand anders wijzigen, ook geen eigenaar of beheerder. Werktijden en verlof worden altijd getoond."
+      ],
+      "steps": [
+        "Open <strong>Clients</strong> en druk onder <strong>Agenda's</strong> op <strong>Overzicht</strong>. Druk onder <strong>Jouw agenda</strong> op <strong>Google Calendar koppelen</strong> of <strong>Outlook koppelen</strong>, zodat ook jouw eigen tijd wordt getoond. Jouw account staat daarna onder <strong>Agenda's</strong>: druk erop om je eigen week te openen.",
+        "Kies <strong>Dag</strong> of <strong>Week</strong>. Druk op <strong>Iedereen</strong> om de mensen te kiezen die je wilt tonen, of druk op een naam om de week van die persoon te zien.",
+        "Controleer <strong>Jouw werktijden</strong>. Die staan standaard op maandag tot en met vrijdag, 09:00 tot 17:00: wijzig de tijden, of vink een dag uit die je niet werkt. Voeg vakantie toe onder <strong>Verlof</strong>. Je werktijden staan in je tijdzone.",
+        "Kies hoe lang de vergadering duurt: <strong>30 min</strong>, <strong>1 u</strong> of <strong>2 u</strong>. Druk daarna op een groen blok in <strong>Vrij voor iedereen</strong> of druk op <strong>Vergadering plannen</strong>.",
+        "Geef de vergadering een titel, controleer de gasten en druk op <strong>Aanmaken en uitnodigen</strong>. De vergadering komt in je eigen agenda, en je agenda verstuurt de uitnodigingen."
+      ],
+      "after": [
+        "Een rij met <strong>Geen agenda gekoppeld</strong>, <strong>Agenda kan nu niet worden gelezen</strong> of <strong>Toont het team niets van hun agenda</strong> telt nooit als vrij. Je kunt die persoon wel nog uitnodigen.",
+        "Agents zien de agenda van het team alleen voor zover elke persoon die toont, en alleen voor de persoon voor wie ze werken. Een agent vraagt eerst toestemming voordat die uitnodigingen verstuurt."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Houd een agenda bij in Nessie",
+      "text": [
+        "Sommige dingen staan in niemands Google- of Outlook-agenda: bedrijfsvrije dagen, een wachtrooster, een vergaderruimte, een lancering. Houd ze bij in een agenda in Nessie. Een <strong>Teamagenda</strong> is voor iedereen in het team, en een <strong>Projectagenda</strong> is voor de mensen van één project.",
+        "Een afspraak neemt alleen tijd in van de mensen die erin worden genoemd. Vink <strong>Iedereen in het team</strong> aan voor een bedrijfsvrije dag, of vink niemand aan voor een datum die alleen een herinnering is. Er wordt niets naar iemand verstuurd."
+      ],
+      "steps": [
+        "Ga naar <strong>Agenda</strong> en scrol naar <strong>Agenda’s in Nessie</strong>. Typ een naam onder <strong>Nieuwe agenda</strong>, kies <strong>Het hele team</strong> of een project, en druk op <strong>Agenda aanmaken</strong>.",
+        "De agenda verschijnt als rij boven de personen. Druk op het plusteken naast de naam om een afspraak toe te voegen. Die staat ook onder <strong>Agenda's</strong> in het menu: druk er daar op om alleen die agenda te zien.",
+        "Geef de afspraak een titel en een tijd, vink de personen aan die er tijd voor nemen, en druk op <strong>Afspraak opslaan</strong>. Vink <strong>Ze zijn ervoor weg, zoals bij vakantie</strong> aan om die personen als weg te tonen.",
+        "Druk op een afspraak om die te wijzigen of te verwijderen. Naast de naam van een agenda geeft <strong>Hernoemen</strong> de agenda een nieuwe naam, en <strong>Verwijderen</strong> verwijdert de agenda met haar afspraken."
+      ],
+      "after": [
+        "Geen Google- of Outlook-agenda? Druk op <strong>Houd je agenda in Nessie</strong>. Je team ziet dan wanneer je bezet bent, voor zover jij kiest, en je telt mee in <strong>Vrij voor iedereen</strong>."
+      ]
+    },
+    "supervised": {
+      "title": "Leden onder toezicht",
+      "text": [
+        "De beheerders van een team kunnen een gewoon lid onder toezicht plaatsen. Daarna kunnen ze de gesprekken van dat lid met agents woord voor woord lezen, zonder mee te doen. Het lid weet het: elk van die gesprekken toont <strong>Beheerders van dit team kunnen dit gesprek lezen.</strong>",
+        "Alleen gesprekken waarin een agent zit, zijn te lezen: de eigen gesprekken van het lid met agents en groepen waarin een agent zit. Gesprekken tussen alleen mensen blijven privé. In een groep waar later een agent bij kwam, is alleen te lezen wat er na de komst van de agent is gezegd. Gesprekken met hun eigen persoonlijke assistent horen daar niet bij."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Een lid onder toezicht plaatsen",
+      "steps": [
+        "Klik onder <strong>Leden</strong> op de persoon.",
+        "Zet onder <strong>Toezicht</strong> <strong>Onder toezicht</strong> aan.",
+        "Kies als je wilt hun <strong>Leeftijd</strong>. Agents stemmen hun antwoorden daarop af."
+      ],
+      "after": [
+        "Op een Nessie die je organisatie zonder aanmeldservice host, kies je in plaats daarvan <strong>Toezicht</strong> in het menu op de rij van de persoon.",
+        "Alleen de beheerders van het team kunnen dit, en nooit voor zichzelf. Eigenaren en beheerders kunnen niet onder toezicht staan."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Iemand uitnodigen als lid onder toezicht",
+      "steps": [
+        "Klik op <strong>Mensen uitnodigen</strong> en kies <strong>Uitnodigen per e-mail</strong>.",
+        "Vul het adres in, vink <strong>Uitnodigen als lid onder toezicht</strong> aan en kies als je wilt hun leeftijd.",
+        "Klik op <strong>Uitnodiging versturen</strong>."
+      ],
+      "after": [
+        "Ze staan onder toezicht vanaf het moment dat ze erbij komen. Kan Nessie die persoon geen uitnodiging sturen, bijvoorbeeld omdat ze al zonder uitnodiging kunnen deelnemen, voeg ze dan eerst toe en plaats ze daarna onder toezicht."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Hun gesprekken lezen",
+      "steps": [
+        "Klik onder <strong>Leden</strong> op de persoon en daarna op <strong>Gesprekken lezen</strong>.",
+        "Kies een gesprek onder <strong>Gesprekken met agents</strong>."
+      ],
+      "after": [
+        "Je leest alleen. Je kunt daar niets schrijven of beantwoorden en je verschijnt nooit in het gesprek. <strong>Wat agents onthielden</strong> toont wat agents in deze gesprekken hebben geleerd.",
+        "<strong>Niet gecontroleerd</strong> bij een gesprek betekent dat Nessie de laatste antwoorden niet kon controleren op iets wat je zou moeten weten. Lees het zelf.",
+        "De nieuwste berichten van het lid verschijnen zodra Nessie het antwoord van de agent heeft gecontroleerd, of na twee minuten als geen agent antwoordt."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Wat een lid onder toezicht niet kan",
+      "items": [
+        "Agents toevoegen, verwijderen of wijzigen.",
+        "Een app of account koppelen.",
+        "Mensen uitnodigen of verwijderen.",
+        "Een goedkeuring beantwoorden, of op een kaartknop drukken die namens hen handelt, zoals <strong>Versturen</strong> bij een conceptmail.",
+        "Toezicht, richtlijnen of tijden wijzigen.",
+        "De waarde van een toegangssleutel tonen of kopiëren."
+      ],
+      "after": [
+        "Agents die voor een lid onder toezicht werken, kunnen geen e-mail, gesprekken, sociale media, Klanten, nieuwsbrieven, browser of gekoppelde apps gebruiken en geen agents ontwerpen. Ze kunnen wel de eigen agenda van het lid en de week van het team lezen."
+      ]
+    },
+    "memberRules": {
+      "title": "Richtlijnen, tijden en agents voor één lid",
+      "text": [
+        "In hetzelfde venster, onder <strong>Toezicht</strong>, bepalen de beheerders van een team hoe agents voor één lid werken. Richtlijnen en tijden zijn er voor elk gewoon lid. Hun agents kiezen kan alleen voor leden onder toezicht."
+      ]
+    },
+    "guidance": {
+      "title": "Richtlijnen",
+      "text": [
+        "Richtlijnen zijn instructies in je eigen woorden die agents volgen als ze voor dit lid werken, zoals ‘Geef hints, geen antwoorden.’ Een regel geldt voor alle agents of voor één."
+      ],
+      "steps": [
+        "Schrijf de regel onder <strong>Richtlijnen</strong>.",
+        "Kies onder <strong>Voor</strong> <strong>Alle agents</strong> of één agent.",
+        "Klik op <strong>Toevoegen</strong>."
+      ],
+      "after": [
+        "<strong>Voor alle leden onder toezicht</strong> bevat regels die tegelijk gelden voor alle leden van het team onder toezicht.",
+        "Het lid ziet dat er richtlijnen zijn, maar niet wat erin staat. Een wijziging geldt vanaf het volgende antwoord dat een agent begint. Je kunt ook je persoonlijke assistent vragen een regel voor een lid toe te voegen."
+      ]
+    },
+    "hours": {
+      "title": "Tijden",
+      "steps": [
+        "Zet onder <strong>Tijden</strong> <strong>Alleen op vaste tijden antwoorden</strong> aan.",
+        "Kies de <strong>Dagen</strong>, de tijden <strong>Van</strong> en <strong>Tot</strong>, en de <strong>Tijdzone</strong>."
+      ],
+      "after": [
+        "Buiten die tijden antwoorden de agents van het lid niet en wordt er niets in rekening gebracht. Als het lid schrijft, antwoordt de agent één keer wanneer hij terug is. Tijden die eindigen voordat ze beginnen, lopen door na middernacht."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agents die ze mogen gebruiken",
+      "text": [
+        "Voor een lid onder toezicht toont <strong>Agents die ze mogen gebruiken</strong> de agents van het team. Vink aan met welke ze mogen praten. Is er niets aangevinkt, dan mogen ze alle agents gebruiken. Hun eigen persoonlijke assistent is altijd beschikbaar.",
+        "Een agent die niet is aangevinkt, wordt hun niet aangeboden en antwoordt hen niet, ook niet in een groepsgesprek."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Meldingen over een lid onder toezicht",
+      "text": [
+        "Na elk antwoord aan een lid onder toezicht beoordeelt Nessie of het gesprek een wending heeft genomen die de beheerders van het team zouden moeten kennen. Zo ja, dan krijgt elke beheerder een item in de bel: <strong>Iets om te weten</strong> over het lid, met één regel waarom. Het item opent het gesprek. Het lid zelf krijgt nooit een melding. Meldingen komen alleen uit gesprekken die de beheerders kunnen lezen."
+      ],
+      "steps": [
+        "Open je accountmenu → <strong>Jouw instellingen</strong> → <strong>Meldingen</strong>.",
+        "Kies onder <strong>Leden onder toezicht</strong> welke soorten meldingen je wilt."
+      ],
+      "items": [
+        "<strong>Veiligheid</strong> — iemand is misschien in gevaar, wordt gekwetst of slecht behandeld, of wordt om iets gevraagd wat niemand van hen zou mogen vragen. Altijd aan.",
+        "<strong>Verdriet</strong> — ze zijn diep ongelukkig of bang, en het gaat niet over.",
+        "<strong>Jouw richtlijnen</strong> — iets waarvan de richtlijnen die je schreef zeggen dat het naar jou moet.",
+        "<strong>Een regel omzeilen</strong> — ze blijven proberen een regel te omzeilen, ook nadat hun is gezegd dat die blijft gelden."
+      ],
+      "after": [
+        "Tot je kiest, krijg je Veiligheid, Verdriet en Jouw richtlijnen. De link <strong>Kies welke meldingen je krijgt.</strong> naast de gesprekken van een lid opent dezelfde instellingen. Gedempte meldingen en stille uren maken je apparaten stil, nooit het item in je bel."
+      ]
+    },
+    "safeguarding": {
+      "title": "Als een lid onder toezicht zegt dat een beheerder hen misschien kwaad doet",
+      "text": [
+        "Soms is degene van wie een lid onder toezicht zegt dat die hen kwaad doet, een van de beheerders van het team. De beheerders inlichten kan het lid dan in gevaar brengen. Als Nessie oordeelt dat een beheerder de bron van de schade kan zijn:"
+      ],
+      "items": [
+        "Niemand in het team krijgt een melding of hoort er iets over.",
+        "Het gesprek wordt achtergehouden voor de beheerders van het team: het is er niet meer als ze de gesprekken van het lid lezen.",
+        "Het gesprek gaat naar een medewerker kinderbescherming bij Nessie, van buiten je organisatie."
+      ],
+      "after": [
+        "Het gesprek van het lid zelf verandert niet. Geen beheerder kan dit uitzetten.",
+        "Nessie is geen hulpdienst. Is iemand nu in gevaar, bel dan het lokale noodnummer."
+      ]
+    },
+    "words": {
+      "title": "Wat de woorden betekenen",
+      "items": [
+        "<strong>Leden</strong> — de mensen in het team waarin je werkt.",
+        "<strong>Openstaande uitnodigingen</strong> — uitnodigingen die nog niemand heeft geaccepteerd.",
+        "<strong>Iedereen in de organisatie</strong> — elke persoon in elk team. Alleen eigenaren en beheerders.",
+        "<strong>Inactieve tonen</strong> — toont de gedeactiveerde mensen in plaats van de actieve.",
+        "<strong>Gedeactiveerd</strong> — de persoon kan geen team in de organisatie gebruiken tot die weer is geactiveerd.",
+        "<strong>Eigenaar</strong>, <strong>Admin</strong>, <strong>Lid</strong>, <strong>Kijker</strong> — de rol van een persoon, in het team of in de organisatie.",
+        "<strong>Onder toezicht</strong> — de beheerders van het team kunnen de gesprekken van dit lid met agents lezen, en het lid weet dat. Gesprekken met hun eigen persoonlijke assistent horen daar niet bij.",
+        "<strong>Niet gecontroleerd</strong> — Nessie kon de laatste antwoorden van een gesprek niet controleren op iets wat een beheerder zou moeten weten."
+      ]
+    },
+    "good": {
+      "title": "Goed om te weten",
+      "items": [
+        "Teams zijn gescheiden. Mensen toont één team tegelijk, en alleen eigenaren en beheerders zien de hele organisatie.",
+        "Iemand uit een team verwijderen haalt die niet uit de organisatie.",
+        "De eigenaar van de organisatie kan niet worden gedeactiveerd.",
+        "Toezicht hoort bij één team. Een lid dat in jouw team onder toezicht staat, staat dat niet in de andere teams van de organisatie.",
+        "Wordt een lid onder toezicht eigenaar of beheerder, dan kan niemand hun gesprekken meer lezen."
+      ]
+    },
+    "enterprise": {
+      "title": "Een eigen teamadres gebruiken",
+      "steps": [
+        "Sla onder Admin → Enterprise je domein op, voeg de getoonde DNS-records toe en test de DNS-instellingen. Het oorspronkelijke teamadres blijft werken."
+      ]
+    }
+  }
+}

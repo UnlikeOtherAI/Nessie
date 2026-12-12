@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Agents can learn where documents belong and how to find them again",
+  "changes": [
+    "A new skill, Organise documents, tells an agent where to save a document: its own documents, a project's documents, a team space or a ticket. It keeps a document called Map in its own documents and reads that first when it looks for something.",
+    "The skill arrives as a draft. A platform superuser checks and publishes it in Admin → Advanced → Skills before agents can read it.",
+    "An agent cannot change its own instructions. After it makes its map it asks its owner to add one line that points to it."
+  ]
+}

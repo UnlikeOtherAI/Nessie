@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "An agent on a computer answers with everything the person asking can read",
+  "changes": [
+    "An agent that runs on a model on a computer no longer answers \"This request includes sources your computer is not currently allowed to receive\" in conversations the person asking can read. A Personal Assistant on its person's own computer was refused the whole conversation, because older replies and automatic posts there had no recorded author and every later reply inherited that.",
+    "The computer only runs the model, so the one rule is now that the person asking can read everything the agent is working from. A colleague's message in a private room you are both in no longer stops the request. Material the person asking cannot read is still not sent.",
+    "Sharing an answer with other people, exporting it and sending it outside the organisation keep their existing rules.",
+    "When the request is refused because your sign-in could not be confirmed, the message now says so instead of pointing at source permissions."
+  ],
+  "pullRequest": 1762
+}

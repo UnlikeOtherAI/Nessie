@@ -25,7 +25,7 @@ await initializeTestLocalization()
  *
  * `buildFinderMenu` is pure, so every row of the design's tables is a case
  * here rather than a screenshot. The one that carries the most weight is the
- * last group: whether "Sharing…" opens a surface that grants or one that
+ * last group: whether "Share" opens a surface that grants or one that
  * reads out is the whole of what the owner asked for, and getting it wrong in
  * either direction is a privacy defect — a grant control on a project's
  * documents would offer an edit the server refuses, and a read-out on his own
@@ -115,8 +115,8 @@ test('the label is the same word whichever surface it opens', () => {
     { kind: 'page', page: page(), virtual: false },
     caps({ accessMode: 'project', canShare: false }),
   )
-  assert.ok(personal.includes('Sharing…'))
-  assert.ok(project.includes('Sharing…'))
+  assert.ok(personal.includes('Share'))
+  assert.ok(project.includes('Share'))
 })
 
 // ── §2.1 a folder row ───────────────────────────────────────────────────────
@@ -147,6 +147,11 @@ test('a draft document offers Publish; a published one does not', () => {
   assert.ok(!labels({ kind: 'page', page: page(), virtual: false }).includes('Publish'))
 })
 
+test('published-only projections expose Open without history, sharing, information or write controls', () => {
+  assert.deepEqual(ids({ kind: 'page', virtual: false,
+    page: page({ publishedReadOnly: true, access: 'view' }) }, caps({ canWrite: true })), ['open'])
+})
+
 test('Retry indexing appears only on a row whose pipeline actually failed', () => {
   const failed = page({ indexing: { stage: 'extract', state: 'failed' } })
   assert.ok(labels({ kind: 'page', page: failed, virtual: false }).includes('Retry indexing'))
@@ -159,7 +164,7 @@ test('Retry indexing appears only on a row whose pipeline actually failed', () =
 test('a file’s menu is the order the browser suite pins (F-MENU-01)', () => {
   assert.deepEqual(labels({ kind: 'page', page: page({ kind: 'file', title: 'lease.pdf' }), virtual: false }), [
     'Open', 'Download',
-    'Get Info', 'Sharing…', 'Version history', 'Upload new version…',
+    'Get Info', 'Share', 'Version history', 'Upload new version…',
     'Rename', 'Move to…',
     'Copy link',
     'Delete',
@@ -172,7 +177,7 @@ test('a read-only column offers what can be read and nothing that would 403', ()
   for (const absent of ['Rename', 'Move to…', 'Delete…', 'Upload new version…']) {
     assert.ok(!list.includes(absent), `${absent} must not be offered without write`)
   }
-  assert.deepEqual(list, ['Open', 'Download', 'Get Info', 'Sharing…', 'Version history', 'Copy link'])
+  assert.deepEqual(list, ['Open', 'Download', 'Get Info', 'Share', 'Version history', 'Copy link'])
 })
 
 // ── §2.4 a virtual row, and the two grantee levels ──────────────────────────
@@ -189,7 +194,7 @@ test('a virtual row swaps the editor doorway for the way back to where it lives'
 test('a view grantee may read and leave, and change nothing', () => {
   const list = labels({ kind: 'page', page: page({ access: 'view' }), virtual: true })
   assert.deepEqual(list, [
-    'Open', 'Show in folder', 'Get Info', 'Sharing…', 'Version history', 'Copy link',
+    'Open', 'Show in folder', 'Get Info', 'Share', 'Version history', 'Copy link',
     'Remove from Shared with me',
   ])
 })
@@ -223,14 +228,14 @@ test('an edit grantee of a shared file may upload a new version', () => {
 
 test('a writable folder’s background is the three ways to make something', () => {
   assert.deepEqual(labels({ column: 'folder', kind: 'background' }), [
-    'New folder', 'New document', 'Upload files…', 'Get Info', 'Sharing…',
+    'New folder', 'New document', 'Upload files…', 'Get Info', 'Share',
   ])
 })
 
 test('a read-only folder’s background reads out and offers nothing to create', () => {
   assert.deepEqual(
     labels({ column: 'folder', kind: 'background' }, caps({ canWrite: false })),
-    ['Get Info', 'Sharing…'],
+    ['Get Info', 'Share'],
   )
 })
 
@@ -243,13 +248,13 @@ test('the root creates a whole root folder; a virtual column can only be asked a
 
 test('a project row opens the project as well as its folder', () => {
   assert.deepEqual(labels({ kind: 'root-row', row: { projectId: 'proj', role: 'project' } }), [
-    'Open', 'Open project', 'Get Info', 'Sharing…',
+    'Open', 'Open project', 'Get Info', 'Share',
   ])
 })
 
 test('My Documents has no second doorway to open', () => {
   assert.deepEqual(labels({ kind: 'root-row', row: { role: 'personal' } }), [
-    'Open', 'Get Info', 'Sharing…',
+    'Open', 'Get Info', 'Share',
   ])
 })
 
@@ -261,7 +266,7 @@ test('a shared folder a person may administer opens its settings, not a read-out
   // A reader gets the read-out and nothing that would 403.
   assert.deepEqual(
     labels({ kind: 'root-row', row: { canManageAccess: false, canWrite: false, role: 'shared' } }),
-    ['Open', 'Get Info', 'Sharing…'],
+    ['Open', 'Get Info', 'Share'],
   )
 })
 
@@ -283,6 +288,14 @@ test('a selection containing somebody else’s shared page cannot be moved or de
   const list = labels({ kind: 'selection', pages })
   assert.ok(!list.some((label) => label.startsWith('Move')))
   assert.ok(!list.some((label) => label.startsWith('Delete')))
+})
+
+test('documents and folders can download together, while published-only selections cannot mutate', () => {
+  const pages = [page({ id: 'a', publishedReadOnly: true }), page({ id: 'b', kind: 'folder' })]
+  const list = ids({ kind: 'selection', pages })
+  assert.ok(list.includes('download'))
+  assert.ok(!list.includes('move-to'))
+  assert.ok(!list.includes('delete'))
 })
 
 // ── Shape ───────────────────────────────────────────────────────────────────
@@ -320,9 +333,11 @@ const newContext = (
   calls: string[],
   overrides: Partial<NewFileTypeContext> = {},
 ): NewFileTypeContext => ({
+  openWireframeCreate: (parentPageId) => void calls.push(`wireframe:${parentPageId}`),
   openCreate: (parentPageId) => void calls.push(`create:${parentPageId}`),
   openSpreadsheetCreate: (parentPageId) => void calls.push(`sheet:${parentPageId}`),
   openSpreadsheetImport: (parentPageId) => void calls.push(`import:${parentPageId}`),
+  openTableCreate: () => void calls.push('table'),
   openUploadPicker: (parentPageId) => void calls.push(`upload:${parentPageId}`),
   parentPageId: 'folder-1',
   spaceId: 's1',
@@ -332,11 +347,11 @@ const newContext = (
 test('New offers exactly the kinds this build can actually make', () => {
   assert.deepEqual(
     NEW_FILE_TYPES.map((type) => type.id),
-    ['document', 'spreadsheet', 'spreadsheet-import', 'upload'],
+    ['document', 'spreadsheet', 'table', 'wireframe', 'spreadsheet-import', 'upload'],
   )
   assert.deepEqual(
     NEW_FILE_TYPES.map((type) => type.label),
-    ['Document', 'Spreadsheet', 'Spreadsheet from a file…', 'Upload…'],
+    ['Document', 'Spreadsheet', 'Table', 'Wireframe', 'Spreadsheet from a file…', 'Upload…'],
   )
   assert.ok(NEW_FILE_TYPES.every((type) => Boolean(type.icon)))
 })
@@ -344,14 +359,19 @@ test('New offers exactly the kinds this build can actually make', () => {
 test('a New kind invokes the doorway it names and nothing else', () => {
   const calls: string[] = []
   for (const type of NEW_FILE_TYPES) type.invoke(newContext(calls))
-  assert.deepEqual(calls, ['create:folder-1', 'sheet:folder-1', 'import:folder-1', 'upload:folder-1'])
+  assert.deepEqual(calls, [
+    // A table lives in Docs › Tables, not in the folder: its doorway takes none.
+    'create:folder-1', 'sheet:folder-1', 'table', 'wireframe:folder-1', 'import:folder-1', 'upload:folder-1',
+  ])
 })
 
 test('a kind whose doorway is not mounted is absent, never a greyed promise', () => {
   const calls: string[] = []
   const rows = newFileTypeItems(newContext(calls, {
+    openWireframeCreate: undefined,
     openSpreadsheetCreate: undefined,
     openSpreadsheetImport: undefined,
+    openTableCreate: undefined,
   }))
   assert.deepEqual(rows.map((row) => row.id), ['new-document', 'new-upload'])
 })
@@ -372,8 +392,8 @@ test('the folder background reads the same registry as the toolbar', () => {
   assert.deepEqual(
     withRegistry.flatMap((item) => (item.kind === 'item' ? [item.label] : [])),
     [
-      'New folder', 'New document', 'New spreadsheet', 'From an .xlsx, .csv or .tsv',
-      'Upload…', 'Get Info', 'Sharing…',
+      'New folder', 'New document', 'New spreadsheet', 'New table', 'New wireframe', 'From an .xlsx, .csv or .tsv',
+      'Upload…', 'Get Info', 'Share',
     ],
   )
   const sheet = withRegistry.find((item) => item.kind === 'item' && item.id === 'new-spreadsheet')

@@ -1,0 +1,14 @@
+{
+  "label": "Skráning í fréttabréf",
+  "title": "Fáðu fréttir af Nessie",
+  "description": "Vörufréttir og uppfærslur frá Nessie.",
+  "requiredNote": "merkir að reiturinn sé nauðsynlegur",
+  "emailLabel": "Netfang",
+  "submit": "Gerast áskrifandi að fréttabréfi",
+  "success": "Næstum búið. Við sendum þér tölvupóst – staðfestu netfangið þitt með því að smella á hlekkinn í honum.",
+  "errors": {
+    "email": "Sláðu inn gilt netfang.",
+    "failed": "Eitthvað fór úrskeiðis. Reyndu aftur.",
+    "required": "Þennan reit þarf að fylla út."
+  }
+}

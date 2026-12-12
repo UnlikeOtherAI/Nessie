@@ -1,3 +1,4 @@
+import { parseProjectShortcuts, type ProjectShortcut } from '../lib/project-shortcuts'
 import { statusBarStyleForScheme } from '../lib/status-bar'
 import { DEFAULT_BG, parseRgb } from '../lib/webview-inject'
 import {
@@ -6,8 +7,10 @@ import {
   type NativeShellMessage,
 } from '../lib/native-shell-message'
 import { TABS, type TabKey } from '../lib/tabs'
+import type { VariantChrome } from '../lib/variant-identity'
 
 type NativeAccount = {
+  userId?: string | null
   avatarUrl: string | null
   focusModeEnabled: boolean
   name: string | null
@@ -33,9 +36,11 @@ export type NativeListColumn = {
 }
 
 export type NativeShellPresentation = {
+  projectShortcuts: ProjectShortcut[]
   accent: string
   attentionBadges: AttentionBadges
   background: string
+  chatColors?: Record<string, string>
   chromeSurface: string
   /** `nessie:creation-options`: the creation sheet may offer Ticket. */
   creationOffersTicket: boolean
@@ -63,6 +68,7 @@ export type NativeShellPresentation = {
   phoneTextMuted: string
   statusBarStyle: 'dark' | 'light'
   strongAccent: string
+  teamContextId?: string | null
   teamAvatarUrl: string | null
   /** Bumped by the admin after a team avatar upload, whose URL does not change. */
   teamAvatarRevision: number
@@ -73,6 +79,7 @@ const zeroAttentionBadges = (): AttentionBadges =>
   Object.fromEntries(TABS.map((tab) => [tab.key, 0])) as AttentionBadges
 
 export const DEFAULT_NATIVE_SHELL_PRESENTATION: NativeShellPresentation = {
+  projectShortcuts: [],
   accent: '#7c3aed',
   attentionBadges: zeroAttentionBadges(),
   background: DEFAULT_BG,
@@ -98,6 +105,22 @@ export const DEFAULT_NATIVE_SHELL_PRESENTATION: NativeShellPresentation = {
   teamName: null,
 }
 
+/** The pre-paint chrome of an app variant; the hosted theme replaces it on first paint. */
+export const nativeShellPresentationFor = (chrome: VariantChrome | null): NativeShellPresentation =>
+  chrome ? {
+    ...DEFAULT_NATIVE_SHELL_PRESENTATION,
+    accent: chrome.accent,
+    background: chrome.paper,
+    chromeSurface: chrome.paper,
+    inactive: chrome.muted,
+    phoneHeaderSurface: chrome.paper,
+    phoneHeaderText: chrome.ink,
+    phoneText: chrome.ink,
+    phoneTextMuted: chrome.muted,
+    statusBarStyle: 'dark',
+    strongAccent: chrome.accentStrong,
+  } : DEFAULT_NATIVE_SHELL_PRESENTATION
+
 const optionalText = (value: unknown): string | null =>
   typeof value === 'string' && value.trim() ? value : null
 
@@ -119,7 +142,8 @@ export const nativeAttentionTotal = (message: NativeShellMessage): number => {
 }
 
 export const isNativeShellPresentationMessage = (message: NativeShellMessage): boolean =>
-  message.type === 'bg'
+  message.type === 'nessie:project-shortcuts'
+  || message.type === 'bg'
   || message.type === 'theme'
   || message.type === 'nessie:account'
   || message.type === 'nessie:attention'
@@ -132,6 +156,7 @@ export const reduceNativeShellPresentation = (
   current: NativeShellPresentation,
   message: NativeShellMessage,
 ): NativeShellPresentation => {
+  if (message.type === 'nessie:project-shortcuts') return { ...current, projectShortcuts: parseProjectShortcuts(message.shortcuts) }
   if (message.type === 'bg' && typeof message.color === 'string') {
     const rgb = parseRgb(message.color)
     return rgb && rgb[3] !== 0 ? { ...current, background: message.color } : current
@@ -140,6 +165,7 @@ export const reduceNativeShellPresentation = (
     return {
       ...current,
       accent: optionalText(message.accent) ?? current.accent,
+      chatColors: message.chatColors,
       chromeSurface: optionalText(message.surface) ?? current.chromeSurface,
       inactive: optionalText(message.inactive) ?? current.inactive,
       // Posted only while the list is mounted: a palette read without it keeps
@@ -161,6 +187,7 @@ export const reduceNativeShellPresentation = (
     return {
       ...current,
       nativeAccount: {
+        userId: optionalText(message.userId),
         avatarUrl: optionalText(message.userAvatarUrl),
         focusModeEnabled: message.userFocusMode === true,
         name: optionalText(message.userName),
@@ -195,6 +222,7 @@ export const reduceNativeShellPresentation = (
   if (message.type === 'nessie:team') {
     return {
       ...current,
+      teamContextId: optionalText(message.teamContextId),
       teamAvatarUrl: optionalText(message.teamAvatarUrl),
       teamAvatarRevision: badgeCount(message.teamAvatarRevision),
       teamName: optionalText(message.name),

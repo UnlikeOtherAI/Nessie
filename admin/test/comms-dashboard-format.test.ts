@@ -10,7 +10,6 @@ import {
   readMemberStatus,
   readPage,
   sortTeamMembers,
-  timeZoneOffsetLabel,
   trendDelta,
 } from '../src/components/features/comms/dashboard/dashboard-format.js'
 import { inboxQueuePath } from '../src/components/features/comms/dashboard/InboxCard.js'
@@ -42,11 +41,6 @@ test('the delta badge compares with the preceding period and says nothing over z
   assert.equal(trendDelta(4, 0), null)
 })
 
-test('the zone line names its offset', () => {
-  assert.equal(timeZoneOffsetLabel('Europe/Prague', new Date('2026-01-15T12:00:00Z')), 'GMT+01:00')
-  assert.equal(timeZoneOffsetLabel('Europe/Prague', new Date('2026-07-15T12:00:00Z')), 'GMT+02:00')
-})
-
 test('team members sort online, away, offline, then by open work, then by name', () => {
   const states: Record<string, 'online' | 'away' | 'offline'> = {
     a: 'offline', b: 'online', c: 'away', d: 'online', e: 'online',
@@ -72,4 +66,13 @@ test('each Inbox tab opens exactly its open queue, inside the chosen team', () =
   assert.equal(inboxQueuePath('open', ''), '/comms/inbox?view=all')
   assert.equal(inboxQueuePath('assigned', ''), '/comms/inbox?view=assigned')
   assert.equal(inboxQueuePath('unassigned', 't1'), '/comms/inbox?view=unassigned&team=t1')
+})
+
+test('unavailable canonical labels can sort without changing identity DTOs', () => {
+  const members = [{ label: null, openAssigned: 0, id: 'one' },
+    { label: null, openAssigned: 0, id: 'two' }, { label: 'Alex', openAssigned: 0, id: 'three' }]
+  const sorted = sortTeamMembers(members, () => 'offline', 'en-GB')
+  assert.equal(sorted.length, 3)
+  assert.deepEqual(sorted.filter(member => member.label === null).map(member => member.id).sort(), ['one', 'two'])
+  assert.equal(members[0]?.label, null)
 })

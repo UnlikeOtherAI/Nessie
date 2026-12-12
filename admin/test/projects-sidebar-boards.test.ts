@@ -41,8 +41,8 @@ test('expanded project state removes deleted projects before persisting', () => 
 })
 
 test('every open/closed state of the Projects menu is written to a store that outlives the tab', () => {
-  // Three id sets of its own — which projects have their sections open, and
-  // which have the boards inside Board, or the documents inside Docs, *closed*
+  // Four id sets of its own — which projects have their sections open, and
+  // which have the boards inside Board, dashboards or documents inside Docs, *closed*
   // — plus Starred's fold, which is the shell's starredCollapsed. The Projects
   // title does not fold.
   assert.match(expansion, /EXPANDED_PROJECT_IDS_COOKIE = 'projectsNavExpandedIds'/)
@@ -51,14 +51,14 @@ test('every open/closed state of the Projects menu is written to a store that ou
   assert.match(expansion, /if \(id === groupExpansionId\('starred'\)\) return !starredCollapsed/)
   assert.doesNotMatch(expansion, /projectsNavCollapsed-|groupExpansionId\('projects'\)/)
   for (const cookie of [
-    'EXPANDED_PROJECT_IDS_COOKIE', 'COLLAPSED_BOARD_PROJECT_IDS_COOKIE', 'COLLAPSED_DOCS_PROJECT_IDS_COOKIE',
+    'EXPANDED_PROJECT_IDS_COOKIE', 'COLLAPSED_BOARD_PROJECT_IDS_COOKIE', 'COLLAPSED_DOCS_PROJECT_IDS_COOKIE', 'COLLAPSED_DASHBOARD_PROJECT_IDS_COOKIE',
   ]) {
     assert.match(expansion, new RegExp(`getCookie\\(${cookie}\\)`), `${cookie} is read at mount`)
     assert.match(expansion, new RegExp(`setCookie\\(\\s*${cookie}`), `${cookie} is written on change`)
   }
   // Every set is pruned against the live project list, so no store grows
   // without bound as projects come and go.
-  assert.equal((expansion.match(/retainExpandedProjectIds\(current, projects\)/g) ?? []).length, 3)
+  assert.equal((expansion.match(/retainExpandedProjectIds\(current, projects\)/g) ?? []).length, 4)
   // The menu asks the store; it keeps nothing of its own about what is open.
   assert.match(sidebar, /<SidebarMenu expansion=\{controller\} model=\{model\} \/>/)
 })
@@ -121,13 +121,18 @@ test('the Board section lists the project boards and creates one through a dialo
   assert.match(dialogs, /<BoardCreateDialog/)
 })
 
-test('sidebar creation opens the board list and lands on the new board settings', () => {
-  // The board directory owns management. A creation from the sidebar therefore
-  // opens that directory's selected board settings, rather than a hidden
-  // inline editor or a bare board with no management doorway.
+test('sidebar creation opens the board list and lands on the new board itself', () => {
+  // A person makes a board to put work on it, so creating one opens the board,
+  // not its settings; the Configure menu on that board is the management
+  // doorway. Settings › Boards does the same (`ProjectBoardsSection`).
   const created = sidebar.slice(sidebar.indexOf('const handleBoardCreated = (board: BoardRecord)'))
   assert.match(created, /expandBoards\(boardCreateProjectId\)/)
-  assert.match(created, /\/projects\/\$\{boardCreateProjectId\}\/boards\/\$\{board\.id\}\/settings/)
+  assert.match(created, /\/projects\/\$\{boardCreateProjectId\}\/board\$\{boardQuery\}/)
+  assert.doesNotMatch(created, /boards\/\$\{board\.id\}\/settings/)
+  assert.match(
+    source('pages/project/settings/ProjectBoardsSection.tsx'),
+    /onCreated=\{\(board\) => void navigate\(boardPath\(projectId, board\)\)\}/,
+  )
   assert.ok(
     created.indexOf('expandBoards(') < created.indexOf('navigate('),
     'the list is opened before the navigation that lands in it',
@@ -154,7 +159,7 @@ test('every project section row carries a glyph, and Board is plural', () => {
   // A list where only some rows have an icon is a list whose labels do not
   // line up, so the icon is part of the section rather than of the row.
   assert.match(sections, /icon: LucideIcon/)
-  for (const id of ['overview', 'board', 'backlog', 'insights', 'docs', 'dashboards', 'settings']) {
+  for (const id of ['overview', 'board', 'docs', 'dashboards', 'settings']) {
     assert.ok(sections.includes(`id: '${id}'`), `${id} is not a section`)
     const entry = sections.slice(sections.indexOf(`id: '${id}'`) - 200, sections.indexOf(`id: '${id}'`))
     assert.match(entry, /icon: ([A-Z][A-Za-z]+|BOARD_ICON)/, `${id} has no icon`)
@@ -163,14 +168,14 @@ test('every project section row carries a glyph, and Board is plural', () => {
   assert.doesNotMatch(sections, /withCount\('Board', /)
   // The menu names each section's mark from the one icon library, and has a
   // name for every section there is.
-  for (const id of ['overview', 'board', 'backlog', 'insights', 'docs', 'dashboards', 'settings']) {
+  for (const id of ['overview', 'board', 'docs', 'dashboards', 'settings']) {
     assert.match(sectionItems, new RegExp(`\\n  ${id}: '[a-zA-Z]+',`), `${id} has no mark in the menu`)
   }
   // A board carries its own glyph rather than the section's, because a board
   // can be given an emoji; `BOARD_ICON` is what it falls back to.
   assert.match(sectionItems, /<BoardIcon/)
   assert.match(
-    source('components/features/projects/kanban/BoardIcon.tsx'),
+    source('components/shared/BoardIcon.tsx'),
     /<BOARD_ICON[^>]*strokeWidth=\{1\.8\}/,
   )
 })
@@ -202,9 +207,10 @@ test('a board wears its own icon everywhere it is listed, and is given one where
 })
 
 test('one board-create dialog serves the sidebar and Settings › Boards', () => {
+  // The sidebar is in the first download, so it loads the dialog on demand.
   assert.match(
     source('layouts/admin-shell/ProjectsNavDialogs.tsx'),
-    /from '\.\.\/\.\.\/components\/features\/projects\/kanban\/BoardCreateDialog'/,
+    /import\('\.\.\/\.\.\/components\/features\/projects\/kanban\/BoardCreateDialog'\)/,
   )
   assert.match(
     source('pages/project/settings/ProjectBoardsSection.tsx'),

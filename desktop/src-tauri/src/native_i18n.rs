@@ -5,6 +5,100 @@
 
 const LANGUAGES: [&str; 7] = ["en-GB", "en-US", "cs", "de", "fr", "it", "es"];
 
+// Columns follow LANGUAGES. Keep these native menu labels with the Tauri commands.
+const MAIL_MENU_LABELS: [(&str, [&str; LANGUAGES.len()]); 8] = [
+    (
+        "nessie-mail",
+        [
+            "Mail", "Mail", "Pošta", "E-Mail", "Courrier", "Posta", "Correo",
+        ],
+    ),
+    (
+        "nessie-mail-new-email",
+        [
+            "New Email",
+            "New Email",
+            "Nový e-mail",
+            "Neue E-Mail",
+            "Nouveau message",
+            "Nuova e-mail",
+            "Nuevo correo",
+        ],
+    ),
+    (
+        "nessie-mail-reply",
+        [
+            "Reply",
+            "Reply",
+            "Odpovědět",
+            "Antworten",
+            "Répondre",
+            "Rispondi",
+            "Responder",
+        ],
+    ),
+    (
+        "nessie-mail-reply-all",
+        [
+            "Reply All",
+            "Reply All",
+            "Odpovědět všem",
+            "Allen antworten",
+            "Répondre à tous",
+            "Rispondi a tutti",
+            "Responder a todos",
+        ],
+    ),
+    (
+        "nessie-mail-forward",
+        [
+            "Forward",
+            "Forward",
+            "Přeposlat",
+            "Weiterleiten",
+            "Transférer",
+            "Inoltra",
+            "Reenviar",
+        ],
+    ),
+    (
+        "nessie-mail-archive",
+        [
+            "Archive",
+            "Archive",
+            "Archivovat",
+            "Archivieren",
+            "Archiver",
+            "Archivia",
+            "Archivar",
+        ],
+    ),
+    (
+        "nessie-mail-mark-unread",
+        [
+            "Mark as Unread",
+            "Mark as Unread",
+            "Označit jako nepřečtené",
+            "Als ungelesen markieren",
+            "Marquer comme non lu",
+            "Segna come non letto",
+            "Marcar como no leído",
+        ],
+    ),
+    (
+        "nessie-mail-flag",
+        [
+            "Flag",
+            "Flag",
+            "Označit příznakem",
+            "Kennzeichnen",
+            "Ajouter un indicateur",
+            "Contrassegna",
+            "Marcar con bandera",
+        ],
+    ),
+];
+
 fn source(language: &str) -> &'static str {
     match language {
         "en-US" => include_str!("../locales/en-US/native.json"),
@@ -18,6 +112,13 @@ fn source(language: &str) -> &'static str {
 }
 
 pub fn text(language: &str, key: &str) -> String {
+    if let Some((_, labels)) = MAIL_MENU_LABELS.iter().find(|(id, _)| *id == key) {
+        let index = LANGUAGES
+            .iter()
+            .position(|locale| *locale == language)
+            .unwrap_or(0);
+        return labels[index].to_owned();
+    }
     let source = if LANGUAGES.contains(&language) {
         source(language)
     } else {
@@ -34,23 +135,24 @@ pub fn text(language: &str, key: &str) -> String {
         .unwrap_or_else(|| key.to_owned())
 }
 
-pub fn format(language: &str, key: &str, values: &[(&str, &str)]) -> String {
-    values
-        .iter()
-        .fold(text(language, key), |message, (name, value)| {
-            message.replace(&format!("{{{name}}}"), value)
-        })
-}
-
 #[cfg(test)]
 mod tests {
-    use super::{format, text};
+    use super::{text, LANGUAGES, MAIL_MENU_LABELS};
 
     #[test]
     fn every_supported_language_has_native_confirmation_copy() {
         for language in ["en-GB", "en-US", "cs", "de", "fr", "it", "es"] {
             assert_ne!(text(language, "prepareTitle"), "prepareTitle", "{language}");
             assert_ne!(text(language, "cancel"), "cancel", "{language}");
+            for key in [
+                "tools",
+                "dictation",
+                "dictationOpenFailed",
+                "openBrowser",
+                "openBrowserFailed",
+            ] {
+                assert_ne!(text(language, key), key, "{language}");
+            }
         }
     }
 
@@ -63,13 +165,17 @@ mod tests {
     }
 
     #[test]
-    fn consent_placeholders_keep_the_canonical_display_values() {
-        let message = format(
-            "en-GB",
-            "consentMessage",
-            &[("organization", "Org"), ("account", "Acct")],
-        );
-        assert!(message.contains("Organization reference: Org"));
-        assert!(message.contains("Account reference: Acct"));
+    fn mail_menu_labels_cover_every_supported_language() {
+        for (id, _) in MAIL_MENU_LABELS {
+            let english = text("en-GB", id);
+            assert_eq!(text("unsupported", id), english);
+            for language in LANGUAGES {
+                let label = text(language, id);
+                assert!(!label.is_empty() && label != id, "{language}: {id}");
+                if !language.starts_with("en") {
+                    assert_ne!(label, english, "{language}: {id}");
+                }
+            }
+        }
     }
 }

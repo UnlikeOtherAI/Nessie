@@ -1,0 +1,7 @@
+{
+  "component": "MenuMove",
+  "fields": {
+    "label": "string",
+    "target": "string"
+  }
+}

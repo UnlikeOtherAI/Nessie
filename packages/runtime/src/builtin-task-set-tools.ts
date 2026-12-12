@@ -31,6 +31,9 @@ const configuration = {
   output: { type: 'object', properties: {
     kind: { type: 'string', enum: ['journal', 'documents', 'spreadsheet'] }, spaceId: id, parentId: id,
     format: { type: 'string', enum: ['text', 'jsonl'] },
+    appendToSource: { type: 'boolean', description: 'For XLSX input with worksheet and headerRow, keep all original '
+      + 'worksheet rows/columns as literal values and append Research status plus mapped result fields in a NEW workbook. '
+      + 'Fields omitted from model input remain out of inference. Other worksheets, formatting and formulas are not copied.' },
     fields: { type: 'object', additionalProperties: { type: 'string' },
       description: 'For a NEW spreadsheet, maps output column name to structured result field.' },
   }, required: ['kind'] },
@@ -102,7 +105,7 @@ export const TASK_SET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'For large data, upload the file to Documents and pin source page/version plus row selection. '
       + 'Use items only for small manual batches, at most 500. Dependencies name earlier item ids and do not '
       + 'change strict sequential execution. Output journal keeps results here; documents requires spaceId and '
-      + 'format; spreadsheet requires spaceId and fields and creates a NEW Excel file. Receiver is optional; '
+      + 'format; spreadsheet requires spaceId and fields and creates a NEW Excel file; appendToSource keeps original worksheet columns. Receiver is optional; '
       + 'if present, resolve an agent and its authorized conversation and state the follow-on instructions. '
       + 'Source/output/receiver access is rechecked by the same service as the UI. Show the returned task-set link.',
     parameters: { type: 'object', properties: { ...configuration, items: { type: 'array', items: item, maxItems: 500 } },

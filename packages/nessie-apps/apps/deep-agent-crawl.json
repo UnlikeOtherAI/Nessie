@@ -1,0 +1,62 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000002",
+  "slug": "deep-agent-crawl",
+  "kind": "connector",
+  "name": "deep-agent-crawl",
+  "metadata": {
+    "name": "deep-agent-crawl",
+    "displayName": "deep.agent Crawl",
+    "description": "Lets your agents read whole pages and sites for themselves, instead of working from a search snippet.",
+    "vendor": "deep.agent",
+    "websiteUrl": "https://deep.agent",
+    "repositoryUrl": null,
+    "documentationUrl": null,
+    "categories": [
+      "ai_search",
+      "data_databases"
+    ],
+    "tags": [
+      "web scraping",
+      "crawling",
+      "content extraction",
+      "scanning"
+    ]
+  },
+  "remotes": [
+    {
+      "id": "self-hosted",
+      "transport": "sse",
+      "url": "{serverAddress}",
+      "connectionFields": [
+        {
+          "key": "serverAddress",
+          "kind": "mcp_url",
+          "pattern": "^https://.+$",
+          "example": "https://deep-agent.example.com/mcp/sse",
+          "required": true
+        }
+      ],
+      "auth": {
+        "method": "bearer",
+        "headerName": "Authorization",
+        "valuePrefix": "Bearer ",
+        "hint": "Enter the address of your own deep.agent deployment and its access token.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "deep.agent Crawl fetches and extracts real page content — a documentation site, a competitor's pricing page, a long article behind a click — and hands the text to an agent in a form it can reason over. Reach for it when a search result is not enough and the answer is three levels into a site.\n\nIt runs on your own deep.agent deployment, so which sites get visited and what gets kept is your call rather than a vendor's.",
+    "aliases": [
+      "crawl",
+      "crawler",
+      "scrape",
+      "scraping",
+      "web scraping",
+      "spider",
+      "fetch pages",
+      "deep agent"
+    ]
+  }
+}

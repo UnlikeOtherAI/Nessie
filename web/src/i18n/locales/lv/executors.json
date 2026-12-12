@@ -1,0 +1,263 @@
+{
+  "what": {
+    "heading": "Kas ir Nessie Computer",
+    "agentHasNoComputer": "Nessie Computer ļauj jūsu apstiprinātajiem aģentiem izmantot mapes, programmas un AI, ko darāt pieejamu jūsu kontrolētā datorā.",
+    "daemon": "Instalējiet to mašīnā, kas veiks darbu, un savienojiet ar savu Nessie komandu. Lietotne savienojas ar Nessie internetā.",
+    "isNot": "Jūs izlemjat, ko komanda drīkst izmantot šajā mašīnā. Sāciet ar darbam nepieciešamajām mapēm un programmām.",
+    "development": "Lai dotu datoram kodēšanas darbu — uzdevumus, ko aģents izstrādā un kam sekojat sadaļā Dev, un kodēšanas sesijas jūsu datoros —, skatiet <development>Izstrāde</development>. Lai ļautu jūsu aģentiem izmantot MI no tā — Codex, Claude Code vai modeli, ko mitināt —, skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>.",
+    "owner": {
+      "heading": "Kas var izmantot datoru",
+      "intro": "Dators pieder personai, kas to savienoja, un sākumā tas ir tikai viņai. Viņa vai jebkurš, ko viņa iecēlusi par administratoru, izlemj, kas vēl to drīkst izmantot datorā cilnē <strong>Cilvēki</strong>, un kuri aģenti — cilnē <strong>Aģenti</strong>.",
+      "headers": {
+        "scope": "Kas",
+        "invoke": "Ko tas var darīt",
+        "manage": "Kā to iegūst"
+      },
+      "rows": [
+        {
+          "scope": "Īpašnieks",
+          "invoke": "Izmanto to, pārvalda to, kā arī atbild un aizver tā kodēšanas sesijas. Darbs izmanto kontu un atļaujas, kas iestatītas datorā.",
+          "manage": "Datora savienošana. Īpašumtiesības nepāriet nevienam citam."
+        },
+        {
+          "scope": "Nosaukta persona",
+          "invoke": "<strong>Var izmantot</strong>: sāk jebkuru aģentu, kas tajā atļauts, savam darbam. <strong>Administrators</strong>: arī pārvalda tā aģentus, kopīgošanu un dzīves ciklu.",
+          "manage": "<strong>Pievienot cilvēkus</strong> cilnē Cilvēki."
+        },
+        {
+          "scope": "Projekts",
+          "invoke": "Tā dalībnieki to izmanto šī projekta darbam.",
+          "manage": "<strong>Pievienot projektu</strong> cilnē Cilvēki."
+        },
+        {
+          "scope": "Ikviens komandā",
+          "invoke": "Ikviens komandā, tagad vai vēlāk, var to izmantot.",
+          "manage": "Slēdzis <strong>Visi jūsu komandā</strong> cilnē Cilvēki."
+        }
+      ],
+      "lastAdmin": "Kopīgošana ar projektu vai visu komandu ļauj arī komandas administratoriem pārvaldīt datoru. Organizācijas īpašumtiesības paši par sevi nedod piekļuvi kāda personiskajam datoram, un dators, kas savienots ar vienu komandu, nekad neparādās citā. Datora izmantošana neatver nevienam citam sarunas tajā."
+    }
+  },
+  "ownerControl": {
+    "title": "Paturiet savu datoru savā kontrolē",
+    "text": [
+      "Savienotais dators paliek jūsu kontrolē, kamēr ir spēkā kāda no jūsu pierakstīšanās Nessie. Tas nav atkarīgs no pierakstīšanās, ar kuru to savienojāt, un, kamēr tas ir tiešsaistē, tas uztur savu savienojumu atjaunotu.",
+      "Šie joprojām beidz jūsu kontroli: izrakstīšanās visur, paroles vai divfaktoru pierakstīšanās maiņa, atstāšana komandai un datora noņemšana."
+    ],
+    "steps": [
+      "Atveriet datoru sadaļā <strong>Admin</strong> › <strong>Computers</strong>.",
+      "Ja tā lapā teikts, ka Nessie nevar apstiprināt, ka dators joprojām ir jūsu, atlasiet <strong>Apstiprināt, ka tas ir mans</strong>."
+    ],
+    "after": [
+      "Dators, kas savienots pirms 2026. gada decembra, to vajag vienreiz. Tas pats attiecas uz jebkuru datoru pēc izrakstīšanās visur vai paroles vai divfaktoru pierakstīšanās maiņas. Pogu redz tikai jūs kā īpašnieks."
+    ]
+  },
+  "operations": {
+    "heading": "Ko aģents patiesībā var darīt ar datoru",
+    "intro": "Operāciju vārdnīca ir fiksēta kodā, nevis konfigurēta katrā izvietojumā. Tā dalās divās daļās, un dalījums nosaka, kas jums jāinstalē: dažas operācijas Nessie Computer apkalpo no savas pagaidu mapes bez virtuālās mašīnas, bet pārējām nepieciešama viesmašīna katrai sesijai resursdatorā.",
+    "headers": {
+      "operation": "Operācija",
+      "does": "Ko tā dara",
+      "guest": "Viesmašīna"
+    },
+    "yes": "Jā",
+    "no": "Nē",
+    "rows": {
+      "fileRead": "Uzskaitiet un lasiet failus mapēs, kas kopīgotas ar atlasīto komandu.",
+      "fileWrite": "Raksta darbvietas kopijā melnrakstā (copy-on-write). Tā nekad neatver īsto sakni rakstīšanai.",
+      "review": "Ziņo, ko melnraksts mainīja — līdz 100 relatīviem ceļiem ar veidu un baitu skaitu, kā arī manifesta digestu. Tā nesatur failu saturu.",
+      "stop": "Apturēt sesiju, kuru šis palaidums pārvalda.",
+      "run": "Palaist vienu komandu kā argumentu vektoru bez čaulas viesmašīnā bez izejas. Šajā ceļā nekur nav čaulas virknes.",
+      "browser": "Vadīt pārlūkprogrammu viesmašīnā pret datorā konfigurētu izcelsmju sarakstu. Novērošana atgriež ierobežotu pieejamības koku un pēc izvēles samazinātu attēlu; darbības ir navigēt, noklikšķināt, ievadīt, nospiest un ritināt pret mezglu, ko aģents tikko novēroja — nekad ar selektoru, koordinātu vai skriptu.",
+      "coding": "Sākt pārvaldītu Codex sesiju viesmašīnā un nolasīt atpakaļ tipizētu dzīves cikla stāvokli. Nav termināļa pievienošanas un nav uzvedņu kanāla: aģents uzzina, vai sesija darbojas, nevis to, kas ir tās ekrānā.",
+      "promote": "Piemērot pārskatītu melnrakstu īstajai darbvietai. Šī ir vienīgā operācija, kas raksta resursdatorā, un tā apzināti nemaz netiek piedāvāta modeļiem."
+    },
+    "bundle": "Operācijas, kurām nav vajadzīga viesmašīna, ir <strong>darbvietas komplekts</strong>. Resursdators, kas nevar palaist viesmašīnu, nav bojāts dators: tas savienojas normāli, ziņo, ka tā smilšu kastes aizmugure ir <code>none</code>, un piedāvā darbvietas komplektu un neko citu. Tāds stāvoklis rodas Windows izdevumā bez Hyper-V vai Linux mašīnā, kuras lietotājs nevar izmantot <code>/dev/kvm</code>, un saskarne to nosauc, nevis neskaidri neizdodas.",
+    "browserNote": "Pārlūkprogrammas darbs nekad nav kaut kas, ko aģents sāk pats pēc savas iniciatīvas. Parastais vienas operācijas saistīšanas ceļš <code>browser.open</code> un <code>browser.observe</code> noraida bez izņēmumiem; pārlūkprogrammas palaidumu sāk persona no kanāla kā vienu četru operāciju komplektu jaunā palaidumā, un pēc tam tam nevar pievienot nevienu saistījumu. Pārvaldītas kodēšanas sesijas darbojas tāpat.",
+    "unavailable": "Kodā pastāv vēl divas grupas, un tās apzināti nav pieejamas. Operācijām, kas vada Chrome cilni, kurā jau esat pieteicies, ir pilna vietējā realizācija un native-messaging paplašinājums, bet vadības plūsma atsakās tās reklamēt, kamēr serveris nevar pierādīt, ka sākotnējā saruna bija privāta, un ierakstīt, kurš ko atklāja — pamats ir apzināti neaktīvs, un paplašinājums netiek piegādāts nevienā instalētājā. Turklāt vairākas kodēšanas operācijas — pievienošana, uzvedne, pārtraukšana un aizvēršana — ir nosauktas shēmā, bet nav realizētas, tāpēc tās nevar piešķirt."
+  },
+  "how": {
+    "heading": "Kā tas darbojas",
+    "outbound": {
+      "heading": "Savienojums vienmēr ir izejošs",
+      "body": "Nessie Computer savienojas ar jūsu Nessie serveri. Šim savienojumam varat atstāt ienākošos ugunsmūra portus slēgtus un izmantot datoru aiz mājas maršrutētāja vai uzņēmuma VPN, kas ļauj piekļūt Nessie.",
+      "https": "API izcelsmei jābūt HTTPS. Vienīgais izņēmums ir loopback adrese cilvēkiem, kas darbina Nessie savā mašīnā, aiz savas vides mainīgā; neviens parasts karodziņš neizveido ražošanas izcelsmi kā vienkāršu HTTP."
+    },
+    "pairing": {
+      "heading": "Savienošana pierāda mašīnu, un persona to apstiprina",
+      "twoSided": "Savienošana ir divpusējs pierādījums. Nessie Computer pieprasa no Nessie astoņu ciparu savienošanas kodu, kas darbojas desmit minūtes un strādā vienreiz; Nessie glabā tikai to, kas nepieciešams, lai atrastu šo mēģinājumu. Koda derīguma termiņa beigšanās nepārtrauc jau pārī savienota datora savienojumu.",
+      "machine": "Mašīnā Nessie Computer ģenerē Ed25519 atslēgu pāri, glabā to aizsargātā, tikai īpašniekam pieejamā OS krātuvē un ieraksta precīzo parakstīto pieprasījumu diskā <em>pirms</em> jebkura tīkla izsaukuma — tātad pazudis atbildes ziņojums var tikt atkārtots ar to pašu sagatavoto atslēgu, nevis klusi savienojoties divreiz. Nessie glabā publisko atslēgu un tās pirkstu nospiedumu. Tā nekad neglabā privāto atslēgu.",
+      "confirm": "Atveriet <strong>Add a computer</strong> sadaļā <strong>Computers</strong> vai lietotnē izpildiet <strong>Open Nessie to finish</strong>. Ievadiet kodu un pirms savienošanas pārbaudiet parādīto datoru un komandu.",
+      "lostKey": "Mašīna, kas zaudē savu atslēgu, nevar atgūt savu ierakstu. Tā tiek atvienota un savienota atkal kā jauns dators. Atslēgas rotācija savukārt ir viena transakcija, ko paraksta gan vecā, gan jaunā atslēga."
+    },
+    "descriptor": {
+      "heading": "Deskriptors ir mašīnas parakstītais apgalvojums par sevi",
+      "claim": "Savienots dators publicē <strong>deskriptoru</strong>: parakstītu, monotoniski pārskatītu paziņojumu tikai par strukturāliem faktiem — kurām operāciju shēmām tas atbalsta, tā resursu un tīkla ierobežojumiem, platformu un tā vietējās politikas digestu. Tas nenes ceļus uz resursdatoru un neveido nekādas pilnvaras mākonī.",
+      "review": "Pareizi parakstīta pārskatīšana stājas spēkā, tiklīdz tā ir saņemta; atsevišķa pārskatīšanas soļa nav. To, ko dators piedāvā, joprojām izlemj tā paša vietējie iestatījumi, un pārskatījumi virzās tikai uz priekšu, tāpēc vecāku apgalvojumu nevar atkārtot.",
+      "signature": "Esiet skaidri par to, ko pierāda paraksts. Deskriptors, kas parakstīts ar savienota datora atslēgu, pierāda, ka šī atslēga veica apgalvojumu. Tas nepierāda, ka resursdators nav apdraudēts, un saskarnei jāsaka tieši tā."
+    },
+    "dispatch": {
+      "heading": "Nodošana: kandidāts, saistījums, komanda, apliecinājums",
+      "candidate": "Aģents nekad nenosauc datoru. Pirms palaidums var to izmantot, Nessie atrisina loģisko operāciju par necaurspīdīgu, īslaicīgu <em>pieejamības kandidātu</em>. Atbilde nesatur datora id; datubāze glabā tikai roktura digestu kopā ar to, kas un kam tas tika atrisināts. Modeļi un klienti saņem rokturi, nevis izvēlamu mašīnu.",
+      "resolver": "Pieejamība ir viens atrisinātājs, ko vienādi izmanto API, darbinieks, saskarne un asistents:",
+      "binding": "Kandidāta patēriņš izveido <strong>saistījumu</strong> datubāzes bloķējuma ietvaros, kas vēlreiz pārbauda katru no šiem vārtiem un paaugstina monotonu barjeru. Nodošana tos pārbauda vēlreiz. Sekas ir tādas, ka atsaukta piekļuve, sašaurināta politika vai atvienots dators starp diviem soļiem aptur darbu, nevis tiek pamanīti vēlāk — un atkārtojums nekad nevar nokļūt citā mašīnā, nekā tai, pie kuras palaidums tika saistīts.",
+      "queue": "Pati komanda balstās uz Nessie parasto rindas darbu un uzdevuma izsaukuma dzīves ciklu, nevis uz savu otru. Nessie Computer pieprasa darbu pa savu autentificētu vadības kanālu; uz to nekad nespiež. Komanda virzās cauri četriem apliecinājumiem un nevienam citam:",
+      "frames": "Katrs kadrs saista komandas id, palaidumu izcelsmi, saistījuma barjeru, spējas revīziju, derīguma termiņu, idempotences atslēgu un gan argumentu, gan datu digestus. Nessie Computer noraida neatbilstību, novecojušu politiku, atkārtojumu vai otru rezultātu komandai, ko jau pabeidza. Argumenti un gala rezultāti tiek šifrēti ar AES-256-GCM glabāšanas laikā; datubāze glabā ierobežotu šifrtekstu un kanoniskus digestus, nevis saturu.",
+      "unknown": "Ja apstiprinājums pazūd, Nessie <em>nepieņem</em>, ka tas izdevās. Komanda tiek ierakstīta kā nezināms iznākums, un palaidums iet parastajā atkopšanas ceļā; Nessie Computer, kas pirms darba sākuma lokāli žurnalizē katru piegādāto komandu, neatkārtos blakusefektu. Vēlu saņemts apliecinājums joprojām var godīgi atrisināt neskaidrību."
+    },
+    "trust": {
+      "heading": "Uzticības robeža",
+      "headers": {
+        "principal": "Pilnvarotājs",
+        "can": "Var",
+        "cannot": "Nevar"
+      },
+      "rows": [
+        {
+          "principal": "Persona",
+          "can": "Savienot datoru, to pārvaldīt, ja ir tiesības, apstiprināt piekļuves un politikas izmaiņas un to pauzēt pašā datorā.",
+          "cannot": "Paplašināt politiku, ko pati mašīna liedz, vai rīkoties bez esošām tiesībām."
+        },
+        {
+          "principal": "Aģents, arī personīgais asistents",
+          "can": "Izsaukt operāciju, kas jau tam ir pieejama; sagatavot ierosinātu piekļuves izmaiņu personai, kas lūdza.",
+          "cannot": "Pārvaldīt piekļuvi, apstiprināt pats sevi, izvēlēties mašīnu, mainīt vietējo politiku vai piemērot izmaiņu, ko tas sagatavoja."
+        },
+        {
+          "principal": "Nessie vadības plakne",
+          "can": "Atrisināt pieejamību, saistīt palaidumu, izsniegt komandas, glabāt redigētus auditējamus faktus.",
+          "cannot": "Zvanīt uz mašīnu, paplašināt vietējo politiku, sasniegt resursdatora pilnvaras vai uzskatīt termināļa tekstu par autorizāciju vai iznākumu."
+        },
+        {
+          "principal": "Nessie Computer",
+          "can": "Ieviest vietējo politiku, savienoties uz āru, palaist viesmašīnu un vārtejas, apstiprināt komandas un noraidīt visu jauno darbu, kamēr tā īpašnieks to ir pauzējis.",
+          "cannot": "Paplašināt savu darbības jomu, pieņemt novecojušu vai atkārtotu darbu, tieši atklāt resursdatora darbvietu vai pilnvaras vai nosūtīt neapstrādātus vietējos datus revīzijas žurnālā."
+        },
+        {
+          "principal": "Viesmašīna un tajā esošie rīki",
+          "can": "Strādāt kopijas-rakstot smilškastē, sasniedzot tīklu tikai caur vārtejām.",
+          "cannot": "Sasniegt resursdatora failus, resursdatora pilnvaras, tiešu tīklu vai DNS vai paaugstināt resursdatora izmaiņu piemērošanu."
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Nessie Computer instalēšana un komandas savienošana",
+    "summary": "Lejupielādējiet Nessie Computer Apple silicon Mac vai x64 Windows sistēmai vai izmantojiet x64 Debian vai Fedora pakotnes. Katrai pievienotajai komandai ir savi lokālie iestatījumi. Izmantojiet Nessie, lai pārvaldītu, kas drīkst lietot datoru, un Nessie Computer, lai pārvaldītu, kādus lokālos resursus viņi drīkst izmantot.",
+    "guide": "<setup>Instalēšanas rokasgrāmatā</setup> ir precīzas komandas, astoņu ciparu koda plūsma, vietējie iestatījumi, palaišana, atjauninājumi un noņemšana.",
+    "proven": {
+      "heading": "Cik tālu katra platforma patiesi ir pārbaudīta",
+      "body": "Trīs viesu smilškastu stāvoklis atšķiras, un atšķirība ir būtiska. macOS ir aizmugure ar strādājošu, izmēģinātu viesu ceļu. Firecracker aizmugure Linux un Hyper-V aizmugure Windows ir realizētas un apklātas ar resursdatora pusē veiktiem testiem — palaišanas secība, diska attēli, vadības un izejas transporti, melnraksta protokols —, bet nevienā šī projekta nepārtrauktajā integrācijā vēl nav sāknēta neviena viesmašīna uz īstas aparatūras, jo tam nepieciešama mašīna ar KVM vai Hyper-V, un darbi, kas to pierādītu, tādas nekad nav bijuši. Darbvietas komplekts, kam viesmašīna nav vajadzīga, ir pārbaudīts no sākuma līdz beigām Windows sistēmā pret īstu vadības cilpu. Uzskatiet viesu atbalstītās operācijas Linux un Windows sistēmā par nepierādītām, kamēr neesat tās pierādījis savā aparatūrā. Savienošanas ekrāns Nessie saka to pašu savos vārdos."
+    }
+  },
+  "security": {
+    "heading": "Drošība un ierobežošana",
+    "root": {
+      "heading": "Mapes, ko kopīgojat no datora",
+      "selection": "Nessie Computer atlasiet komandu un atveriet <strong>Access</strong> › <strong>Folders</strong>. Kopīgojiet tikai komandai nepieciešamās mapes. Smilškastes komandām, kodēšanas sesijām un smilškastes pārlūkprogrammai nepieciešama tieši viena mape.",
+      "paths": "Failu operācijas pieņem tikai relatīvus ceļus. Tās noraida pārvietošanos un katru simbolisko saites komponenti, vēlreiz pārbauda, vai konfigurētā sakne joprojām ir parasts direktorijs, un atgriež ierobežotus strukturētus rezultātus bez resursdatora ceļa."
+    },
+    "writes": {
+      "heading": "Rakstīšana notiek kopijā, un tikai persona to piemēro",
+      "draft": "Aģents nekad nerakstīs jūsu failos. <code>file.write</code> izveido ierobežotu kopijas-rakstot koku zem Nessie Computer paša stāvokļa direktorijas, atslēgtu pret palaidumu, un vēlākie lasījumi un uzskaites šim palaidumam redz melnrakstu. Viesu darbs, arī kodēšanas sesijas, izmanto to pašu kopijas-rakstot pagaidu vietu.",
+      "promote": "Melnraksta piemērošana īstajai darbvietai ir viena operācija — <code>workspace.promote</code> — un tā ir vienīgais resursdatora rakstīšanas ceļš sistēmā. Tai nav nekādas modeļiem paredzētas shēmas: neviens aģents, asistents vai izsaucēja nodotais ceļš nevar pārvērst melnrakstu resursdatora rakstīšanā. Tā vietā persona atver <strong>Jūsu pārskatītie melnraksti</strong>, nospiež <strong>Pārskatīt piemērošanu</strong> un apstiprina ar savu pašreizējo paroli. Serveris pēc tam pārbauda apstiprināto pārskatīšanas digestu, manifesta digestu, izcelsmes palaidumu, lietotāju un aģentu, autorizācijas revīziju, operācijas piešķīrumu un aktīvo vietējo politiku, pirms izveido komandu. Mašīnā Nessie Computer pats pārbūvē manifestu un noraida digestu, kas ir mainījies — tāpēc pēc pārskatīšanas veikta rediģēšana nevar iekļūt caur pārskatīšanas apstiprinājumu.",
+      "apply": "Pati piemērošana balstās uz deskriptoriem un ir žurnalizēta. Vietējais palīgs saņem darbvietas sakni un melnrakstu kā jau atvērtus direktoriju deskriptorus, nevis kā ceļus; tas pārbauda katru komponenti ar darbībām bez sekošanas, noraida simboliskas saites, cietās saites, īpašus failus un montēšanas šķērsošanu, un uztur visu-vai-atgūšanas žurnālu, lai avārija vai nu pabeigtu pārbaudīto manifestu, vai atjaunotu oriģinālu, pirms kaut kas cits tiek izpildīts."
+    },
+    "guest": {
+      "heading": "Viesmašīnai nav tīkla, un izeja ir piespiedu kārtā",
+      "isolation": "Kad darbība tiešām prasa viesmašīnu, tā ir katras sesijas Linux mikro-VM bez resursdatora mājas, bez Docker ligzdas, bez SSH aģenta, bez mantotas vides un bez resursdatora montējuma, izņemot darbvietas kopīgojumu. Izpildāmais izpildlaika montējums ir tikai lasāms; rakstāmais darbvietas montējums aizliedz izpildi, tāpēc viss, kas tiek palaists, nāk no pārbaudītas izpildlaika kravas, nevis no kaut kā, ko aģents uzrakstīja. Viesmašīna pirms jebkuras ligzdas atvēršanas pārslēdzas uz neprivilegētu identitāti, un sakne īpašumā esošs kopīgojums neizdodas sāknēšanā, nevis atstāj privileģētu darba slodzi darbībā.",
+      "noNetwork": "Visbūtiskākais — viesmašīnai nav tīkla saskarnes. Linux palaišanas secība apzināti nekad to nekonfigurē, un TAP ierīce netiek izveidota; Windows sistēmā virtuālais tīkla adapteris, ko Hyper-V pēc noklusējuma pievieno, iestatīšanas laikā tiek noņemts. Viesmašīnas vienīgais ceļš ārā no mašīnas ir loopback starpniekserveris tās iekšienē, tunelēts pāri virtuālai ligzdai uz tiltu resursdatorā, kas baitus nodod Nessie Computer pašai vārtejai — īpašniekam pieejamam lokālam ligzdas klausītājam bez TCP klausītāja un bez vispārīga pārsūtīšanas režīma. Tieši tur tiek piemērota HTTP, CONNECT, WebSocket, pāradresācijas, izcelsmes, lejupielādes un augšupielādes politika, izmantojot Nessie esošo piespraustās iegūšanas mehānismu, nevis otru šo noteikumu realizāciju. Nav NAT tilta un nav tiešā DNS atrisinātāja: alternatīvais DNS, neapstrādāts TCP, QUIC un starpniekservera apiešana ir visi liegti.",
+      "origins": "Tīmekļa vietņu saraksts, ko šī vārtejas ievieš, tiek iestatīts mašīnā, tās īpašnieka, cilnē Piekļuve › Vietnes, un tas apzināti nekad netiek augšupielādēts. Saskarne šo trūkumu nosauc, nevis izliekas, ka Nessie ir izcelsmes politikas redaktors: lai zinātu, kurām vietnēm aģents var piekļūt datorā, jautājiet personai, kam tas pieder."
+    },
+    "credentials": {
+      "heading": "Pilnvaras",
+      "store": "Neviena resursdatora akreditācijas krātuve nekad netiek montēta viesmašīnā. Ne atslēgu saiši, ne <code>~/.codex</code> vai <code>~/.claude</code>, ne globāls CLI marķieris, ne vides mainīgais ar API atslēgu. Vienīgā atbalstītā pieteikšanās pārvaldītai kodēšanas sesijai ir īpašniekam privāts autentifikācijas fails, kura saturu lasa tikai īpašnieka kontrolēts initrd veidotājs — nekad Nessie, nekad deskriptors, nekad žurnāls vai komandas arguments — un vienreiz pārvieto uz privātu mājas direktoriju viesmašīnā, kas tiek iznīcināts kopā ar VM. Šī viesmašīna var sasniegt tieši vienu izcelsmi.",
+      "browser": "Viesu pārlūkprogramma ir vēl stingrāka: katra sesija saņem jaunu privātu pārlūkprogrammas profilu un atsakās no tā, ko sagatavojusi darbvieta, tāpēc tā sākas bez sīkdatnēm, bez paplašinājumiem un bez apkārtējā pieteikta stāvokļa.",
+      "persisted": "Neapstrādāti vietējie dati var nonākt pie modeļa nodrošinātāja tikai iekšā skaidrā, ierobežotā palaidumā. Nessie saglabā redigētus manifestus, argumentu un politikas digestus, rezultātu digestus un strukturētu statusu. Failu saturs, termināļa izvade, pārlūkprogrammas DOM, pilnvaras un autentifikācijas faktori ir aizliegti datubāzes ierakstos, revīzijas ierakstos, žurnālos, reāllaika notikumos un kļūdu ziņojumos."
+    },
+    "grants": {
+      "heading": "Ko operators piešķir un kā viņš to atsauc",
+      "exact": "Atļauja izmantot datoru nav viens slēdzis. Aģents var izsaukt operāciju tikai tad, ja tam ir piešķīrums <em>tieši</em> šim datoram un <em>tieši</em> šai operācijai, <em>un</em> parastā loģiskā rīku politika to atļauj, <em>un</em> palaiduma darbības joma atbilst, <em>un</em> mašīnas pašas vietējā politika to atļauj. Operācijas piešķiršana vienam datoram tādēļ nedod tiesības citā, un nekas nesniedzas tālāk par to, ko mašīnas īpašnieks tajā atļauj.",
+      "immediate": "Aģenta piekļuve un kopīgošana stājas spēkā uzreiz pašā lapā, bez apstiprinājuma turpinājuma, paroles pieprasījuma vai jaunas autentifikācijas soļa. Datora cilnē <strong>Aģenti</strong> pārvaldnieks ieslēdz vai izslēdz aģenta piekļuvi mašīnai tieši; cilnē <strong>Cilvēki</strong> viņi piešķir personai Var izmantot vai Administrators, vai paplašina izmantošanu uz projektu vai visiem pašreizējās komandas dalībniekiem tādā pašā veidā. Tikai savā personīgajā asistenta sarunā — nekad koplietotā kanālā, ieplānotā darbā vai citā aģenta palaidumā — asistents tā vietā var sagatavot aģenta piekļuves vai uzdevuma izmaiņu, kas sarunā ievieto apstiprināšanas kartīti; nekas nemainās, kamēr to nenospiežat Atļaut piekļuvi, un tērzēšanas teksts nekad nav apstiprinājums.",
+      "password": "Divas izmaiņas joprojām prasa, lai jūs atkārtoti ievadītu savu pašreizējo paroli brīdī, kad apstiprināt: asistenta sagatavots uzdevums, kas dod mašīnu personai, nevis aģentam; un pastāvīga politika, kas ļauj kolēģiem sākt komandas tajā kā tās īpašniekam — bezuzraudzības uzdevumu darba politika. Atvienošana vai mašīnas noņemšana apzināti neprasa nevienu no tiem, jo drošības slēdzim nekad nedrīkst būt grūtāk sasniedzams nekā tam, ko tas aptur. Pārskatītā melnraksta piemērošana vienmēr prasa paroli. Revīzijas žurnāls atsevišķi ieraksta darbojošos personu un asistenta iesaisti.",
+      "states": "Dators pārvietojas caur nelielu, skaidru stāvokļu kopu:",
+      "lifecycle": "Datora lapā atveriet <strong>Turn off or remove</strong>. Izmantojiet <strong>Turn off for now</strong>, lai apturētu jaunu darbu, un <strong>Turn on</strong>, lai atsāktu. <strong>Disconnect</strong> beidz pārī savienošanu. <strong>Remove from Nessie</strong> arī noņem datoru no saraksta. Ja to apturējāt datorā, atsāciet tur."
+    }
+  },
+  "operating": {
+    "heading": "Nessie Computer darbināšana",
+    "health": {
+      "heading": "Pārbaude, vai tas darbojas",
+      "liveness": "Pašas Nessie atbilde ir dzīvotspēja. Nessie Computer paraksta sirdspuksti, un dators, kura pēdējā autentificētā aktivitāte ir vecāka par sešdesmit sekundēm, tiek paliekoši atzīmēts kā bezsaistē, pirms to var uzskaitīt, atlasīt vai nodot tam darbu. Dators, kas rādās kā tiešsaistē, ir pierādījis sevi pēdējās minūtes laikā.",
+      "noEndpoint": "Mašīnā nav veselības galapunkta — Nessie Computer apzināti neklausās nevienu ar operatoru saistītu portu. macOS un Linux sistēmā pajautājiet tieši CLI:",
+      "where": "macOS sistēmā statuss ziņo par katras komandas launchd aģentu. Komanda systemctl ir tikai Linux. Windows sistēmā paziņojumu apgabala ikona ir ātrā atbilde, tās izvēlne nosauc iemeslu, un pakalpojuma žurnāls satur detaļas. Visās platformās datora cilne <strong>Pārskats</strong> Nessie parāda, ko tas atļauj, tā datu robežu un to, kad to pēdējoreiz redzēja."
+    },
+    "logs": {
+      "heading": "Žurnāli",
+      "headers": {
+        "platform": "Platforma",
+        "where": "Kur"
+      },
+      "linux": "<linuxLog/>; Nessie Computer neglabā savu žurnāla failu",
+      "windows": "<windowsLog/>, ko atver <strong>Iestatījumi › Palīdzība › Atvērt žurnālu mapi</strong> Nessie Computer",
+      "refusals": "Tur nonāk katrs atteikums, pēc kura persona var rīkoties: neparakstīts vai manipulēts izpildlaiks, stāvokļa direktorija, ko nevar nodrošināt, komanda, kas nesākās sāknēšanas laikā. Tur nekad nenonāk savienošanas kods, atslēga vai bērnu procesa izvade. Nav neviena žurnāla līmeņa iestatījuma, ko paaugstināt, jo nav nekā vairāk izsakāmā, ko ieslēgt.",
+      "mac": "Mac CLI raksta katras komandas pakalpojuma žurnālu uz <macLog/>."
+    },
+    "upgrading": {
+      "heading": "Atjaunināšana",
+      "body": "Atjauniniet CLI caur Homebrew, APT vai DNF, pēc tam restartējiet katras komandas pakalpojumu ar <code>disable</code>, kam seko <code>enable</code>. WinGet atjaunina Nessie Computer Windows sistēmai. Tiešie Nessie Desktop instalētāji piedāvā parakstītus atjauninājumus lietotnē; MSI un Debian instalācijas izmanto savu pakotņu pārvaldnieku. Savienotās komandas un vietējās tiesības pārdzīvo atjauninājumus."
+    },
+    "removing": {
+      "heading": "Apturēšana un noņemšana",
+      "stopping": "Apturēšana ir graciozs ceļš, ko pārvalda Nessie Computer, nevis nogalināšana. Tas saņem izbeigšanas signālu, aptur katru viesu sesiju, atbrīvo savu noma un iziet. Linux sistēmā vienība gaida piecpadsmit sekundes par desmit sekunžu nojaukšanas budžetu un apzināti nekad neeskalē līdz nenoķerami nogalināšanai — jo process, kas nogalināts nojaukšanas vidū, atstāj mikro-VM un darbvietas pārklājumu bez nekā, kas tos varētu notīrīt. Apturēšana, kas karājas, tāpēc ir redzama <code>systemctl --user status</code>, nevis klusa, un eskalēšana ir apzināts cilvēka lēmums.",
+      "linux": "Lai noņemtu Linux pakotni:",
+      "windows": "Windows sistēmā <code>msiexec /x</code> aptur un noņem pakalpojumu, tā reģistra ierakstus un palaišanas ierakstu. Abās platformās savienojuma stāvoklis apzināti paliek aiz muguras — <linuxState/> Linux un <windowsState/> Windows. Savienojums ir mašīnas atslēga un parakstīta politikas revīzija, un programmas atinstalēšana nav pieprasījums tos iznīcināt; pārinstalējot tās atrod tur, kur atradās. Lai aizmirstu savienojumu, izdzēsiet direktoriju ar roku, un atvienojiet datoru Nessie, lai to izbeigtu no otras puses.",
+      "forget": "Lai beigtu komandas piekļuvi no mašīnas, Nessie Computer atlasiet šo komandu un izvēlieties <strong>Disconnect…</strong>. Tas noņem lokālo savienojumu un neapstiprinātās failu izmaiņas. Ja dators bija bezsaistē, vecais ieraksts joprojām var parādīties Nessie. Šajā ierakstā izmantojiet <strong>Remove from Nessie</strong>, lai to noņemtu no saraksta."
+    },
+    "failures": {
+      "heading": "Biežākās kļūmes",
+      "headers": {
+        "symptom": "Simptoms",
+        "meaning": "Ko tas nozīmē"
+      },
+      "rows": [
+        {
+          "symptom": "Dators savienojas, bet piedāvā tikai failu darbības",
+          "meaning": "Resursdators nav ziņojis par izmantojamu smilškastes aizmuguri. Linux sistēmā pārbaudiet, vai varat lasīt un rakstīt <code>/dev/kvm</code> un vai esat grupā <code>kvm</code> — pēc pievienošanās izrakstieties un pieteiksieties atkal. Windows sistēmā izdevumam nav Hyper-V; tas ir izdevums, nevis iestatījums."
+        },
+        {
+          "symptom": "Nessie Computer vadīklas ir pilnībā pazudušas",
+          "meaning": "Versija nav pārbaudāmi no paredzētā izdevēja. Linux sistēmā izpildlaikam jāpieder saknei bez grupas vai pasaules rakstīšanas bita; Windows un macOS sistēmā parakstam jāatbilst izdevējam vai komandai, kas piespraustā versijā. Katrs no šiem noraida vārdos un nosauc labojumu, nevis slēpj vadīklas."
+        },
+        {
+          "symptom": "Pakalpojums darbojas, bet nesāk nevienu komandu un noraida katru komandu",
+          "meaning": "Kaut kas instalācijā tika aizstāts pēc iepakošanas. Tā ir paredzētā uzvedība: manipulēta instalācija atbild ar iemeslu, nevis pazūd, jo apstājies pakalpojums liktu Nessie Computer nosaukt nepareizu labojumu."
+        },
+        {
+          "symptom": "Palaidums beidzas ar nezināmu iznākumu",
+          "meaning": "Gala apstiprinājums pazudis. Nessie nepaziņos rezultātu, ko nav saņēmis: komanda tiek atzīmēta kā nezināma, palaidums iet atkopšanas ceļā, un blakusefekts netiek atkārtots. Vēls apliecinājums no datora joprojām var to atrisināt."
+        },
+        {
+          "symptom": "Operācija, kas vakar strādāja, šodien tiek noraidīta",
+          "meaning": "Vārti mainījās starp saistīšanu un nodošanu, un pārbaudes tiek atkārtotas katrā solī: atsaukts piešķīrums, deskriptora revīzija, kas gaida pārskatīšanu, sašaurināta vietējā politika, darbības joma, kas vairs neatbilst palaidumam, pauze datorā vai atsaukšana. Atteikums nosauc, kura."
+        },
+        {
+          "symptom": "Aģents pieprasa pārlūkprogrammu un tam saka, ka tas nav iespējams",
+          "meaning": "Pārlūkprogrammas un kodēšanas darbu sāk persona no kanāla kā veselu komplektu jaunā palaidumā. Parastais saistīšanas ceļš tos noraida pēc dizaina, un neviena pārlūkprogrammas operācija nevar tikt pievienota palaidumam, kas jau dara ko citu."
+        }
+      ]
+    }
+  },
+  "computers": {
+    "title": "Atrodiet savus datorus",
+    "text": [
+      "Atlasiet komandu un pēc tam atveriet <strong>Admin</strong> › <strong>Computers</strong> vai atveriet avatāra izvēlni un izvēlieties <strong>Your settings</strong> › <strong>Your computers</strong>. Ja datoru vēl neesat pievienojis, nonāksiet instalēšanas cilnē. Izvēlieties <strong>Computers</strong>, lai redzētu ar jums kopīgotās mašīnas.",
+      "Sarakstā redzams katra datora statuss, pēdējās redzēšanas laiks, kā to varat izmantot un cik sesiju varat atvērt. <strong>Yours</strong> norāda jūsu pievienotu mašīnu. Koplietotā datorā redzams tā īpašnieks, komanda vai projekts, ja jums ir piekļuve šai informācijai."
+    ],
+    "items": [
+      "Atveriet rindu, lai redzētu <strong>Overview</strong>, datora savienojuma statusu un tā iespējas. Izmantojiet galvenes <strong>Sessions</strong>, lai atrastu sesijas visos savos datoros.",
+      "Projekta datoriem atveriet šī projekta <strong>Settings</strong> › <strong>Computers</strong>. Ja lokālās mapes maiņai nepieciešams jūsu apstiprinājums, virs saraksta izmantojiet <strong>Review edits</strong>.",
+      "<strong>Online</strong> nozīmē, ka mašīna ir savienota. Datora lapā pārbaudiet <strong>People</strong> un <strong>Agents</strong>, lai redzētu piekļuvi. Ja mašīna ir <strong>Offline</strong> vai <strong>Turned off</strong>, izpildiet <recovery>Atgrieziet datoru tiešsaistē</recovery>."
+    ]
+  }
+}

@@ -7,8 +7,8 @@ import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import type { AuthorizedActionContext, KnowledgeVirtualRow } from '@nessie/schemas'
 
-import { registerKnowledgeFinderRoutes } from '../src/sections/knowledge/routes/knowledge-finder.js'
-import { seedDefaultPolicies } from '../src/sections/workflows/services/policy-seed.js'
+import { registerKnowledgeFinderRoutes } from '../src/routes/knowledge-finder.js'
+import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 /**
  * Latest is viewer-scoped, and that is the only thing about it that must never
@@ -27,6 +27,7 @@ type Seed = {
   prisma: PrismaClient
   organizationId: string
   projectId: string
+  teamId: string
   aliceId: string
   bobId: string
   emails: string[]
@@ -55,10 +56,12 @@ const seed = async (): Promise<Seed> => {
     ],
   })
   await seedDefaultPolicies(prisma, organization.id, alice.id)
+  const team = await prisma.team.create({ data: { name: `kb-latest-team-${suffix}`, projectId: project.id } })
   return {
     prisma,
     organizationId: organization.id,
     projectId: project.id,
+    teamId: team.id,
     aliceId: alice.id,
     bobId: bob.id,
     emails,
@@ -68,7 +71,7 @@ const seed = async (): Promise<Seed> => {
 const contextFor = (seeded: Seed, userId: string): AuthorizedActionContext => ({
   actionContext: { requestId: `kb-latest-${userId}` },
   actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-  tenant: { organizationId: seeded.organizationId, projectId: seeded.projectId },
+  tenant: { organizationId: seeded.organizationId, projectId: seeded.projectId, teamId: seeded.teamId },
 }) as AuthorizedActionContext
 
 dbTest('Latest shows a person only the pages they may open', async (t) => {
@@ -137,18 +140,16 @@ dbTest('Latest shows a person only the pages they may open', async (t) => {
     ['alice', contextFor(seeded, seeded.aliceId)],
     ['bob', contextFor(seeded, seeded.bobId)],
   ])
-  await app.register(async (scoped) => {
-    registerKnowledgeFinderRoutes(scoped, {
-      prisma: seeded.prisma,
-      knowledgeProvider: provider,
-      fileService: { usageForScope: async () => 0n },
-      isProjectAccessibleToActor: async () => true,
-      requireActorContext: (request: { headers: Record<string, unknown> }) => {
-        const actor = request.headers['x-kb-latest-actor']
-        return typeof actor === 'string' ? actors.get(actor) : undefined
-      },
-    } as unknown as Parameters<typeof registerKnowledgeFinderRoutes>[1])
-  }, { prefix: '/api/v1/knowledge' })
+  registerKnowledgeFinderRoutes(app, {
+    prisma: seeded.prisma,
+    knowledgeProvider: provider,
+    fileService: { usageForScope: async () => 0n },
+    isProjectAccessibleToActor: async () => true,
+    requireActorContext: (request: { headers: Record<string, unknown> }) => {
+      const actor = request.headers['x-kb-latest-actor']
+      return typeof actor === 'string' ? actors.get(actor) : undefined
+    },
+  } as unknown as Parameters<typeof registerKnowledgeFinderRoutes>[1])
 
   const latestAs = async (actor: 'alice' | 'bob', query = '') => {
     const response = await app.inject({

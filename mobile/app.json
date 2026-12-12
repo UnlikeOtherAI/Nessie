@@ -3,38 +3,61 @@
     "name": "Nessie",
     "slug": "nessie",
     "owner": "unlikeotherai",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "scheme": "nessie",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.km.nessie",
-      "appleTeamId": "59S95D279D",
-      "buildNumber": "23",
+      "bundleIdentifier": "com.unlikeotherai.nessie",
+      "appleTeamId": "23B7GTLBN7",
+      "buildNumber": "27",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         },
-        "NSCameraUsageDescription": "Nessie uses the camera so you can take a profile photo.",
+        "NSCameraUsageDescription": "Nessie uses the camera so you can take a profile photo or scan a computer’s pairing code.",
         "NSMicrophoneUsageDescription": "Nessie uses the microphone for voice dictation and calls with your Personal Assistant.",
         "NSPhotoLibraryUsageDescription": "Nessie needs access to your photos so you can choose a profile photo.",
-        "NSLocalNetworkUsageDescription": "AppReveal exposes a debug MCP server on the local network for AI-assisted testing.",
+        "NSLocalNetworkUsageDescription": "Nessie finds the computers you pair it with on your local network, so it can type your dictation on them.",
         "NSBonjourServices": [
-          "_appreveal._tcp"
+          "_appreveal._tcp",
+          "_nessie-dictation._tcp"
         ],
         "UIBackgroundModes": [
           "audio"
         ],
         "CFBundleAllowMixedLocalizations": true
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyCollectedDataTypes": [
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeCoarseLocation",
+            "NSPrivacyCollectedDataTypeLinked": false,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAnalytics"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeProductInteraction",
+            "NSPrivacyCollectedDataTypeLinked": false,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAnalytics"
+            ]
+          }
+        ]
       }
     },
     "android": {
       "package": "com.unlikeotherai.nessie",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 5,
+      "versionCode": 8,
       "predictiveBackGestureEnabled": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
@@ -51,14 +74,14 @@
           "image": "./assets/splash-icon-rounded.png",
           "imageWidth": 64,
           "resizeMode": "contain",
-          "backgroundColor": "#07152C"
+          "backgroundColor": "#F8ECE0"
         }
       ],
       [
         "expo-build-properties",
         {
           "ios": {
-            "deploymentTarget": "16.0",
+            "deploymentTarget": "17.0",
             "useFrameworks": "static"
           },
           "android": {
@@ -70,15 +93,20 @@
       "@react-native-firebase/app",
       "@react-native-firebase/crashlytics",
       "./plugins/with-firebase-cocoapods",
+      "./plugins/with-ios-pod-deployment-target",
       "react-native-bottom-tabs",
       "expo-web-browser",
       "./plugins/with-android-release-signing",
+      "./plugins/with-android-gradle-version",
+      "./plugins/with-kelpie-android",
       [
         "./plugins/with-light-app-icon",
         {
           "image": "./assets/icon-light.png"
         }
-      ]
+      ],
+      "./plugins/with-kelpie-ios",
+      "./plugins/with-native-admin-cache"
     ],
     "extra": {
       "eas": {

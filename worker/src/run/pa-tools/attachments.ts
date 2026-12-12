@@ -1,21 +1,20 @@
 import { Readable } from 'node:stream'
 
-import { attributionFromActorContext, collectStream } from '@nessie/runtime'
+import { Prisma } from '@prisma/client'
+import { classifyUpload } from '@nessie/knowledge'
+import { attributionFromActorContext } from '@nessie/runtime'
+import { DIRECT_DOCUMENT_READ_MAX_BYTES, type DocumentReadInput } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
 import { markUnknownPrivateConversationChannels } from '../execute/private-conversation-lineage.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { buildVisibleChannelWhere } from './access.js'
+import { buildVisibleChannelWhere, resolveRunTeamId } from './access.js'
+import { readDocumentBytes } from '../../documents/source.js'
+import { isTextLikeMime, readDocumentBytesAsText } from './document-bytes-text.js'
+import { parseAttachmentTextRange, readAttachmentText, type AttachmentTextRange } from './attachment-text.js'
+import { admitAttachmentRead } from './attachment-read-access.js'
 import { recordMessageChannelRead } from './message-search-basis.js'
-import { clampLimit, formatSection, truncate } from './tool-output.js'
-
-const ATTACHMENT_READ_MAX_TEXT_BYTES = 64 * 1024
-
-const isTextLikeMime = (mime: string): boolean =>
-  mime.startsWith('text/') ||
-  mime === 'application/json' ||
-  mime === 'application/xml' ||
-  mime.endsWith('+json') ||
-  mime.endsWith('+xml')
+import { clampLimit, formatSection } from './tool-output.js'
+import { readPreparedDocument, requestsDocumentSections } from './document-sections.js'
 
 export const runAttachmentUploadTool = async (
   context: BuiltinToolRuntimeContext,
@@ -82,34 +81,45 @@ export const runAttachmentListTool = async (
   const organizationId = context.channel.organizationId
   const take = clampLimit(input.limit, 20)
 
-  // Resolve the candidate message ids in a thread/channel the caller can see,
-  // then list attachments linked to those messages. Without a user context fall
-  // back to the run's own thread.
+  // List the files linked to messages in a thread/channel the caller can see.
+  // Without a user context fall back to the run's own thread.
   const threadId = input.threadId ?? (input.channelId ? undefined : context.run.threadId)
   // A user actor (or the PA acting for its owner) sees attachments in channels
   // that user can reach. An autonomous run has no user to inherit reach from, so
   // it must NOT fall back to the whole organisation — that hands it every
   // channel's attachments. Its own channel is the correct bound.
   const visibleChannel = userId
-    ? buildVisibleChannelWhere(organizationId, userId)
+    ? buildVisibleChannelWhere(organizationId, userId, resolveRunTeamId(context))
     : { id: context.channel.id, organizationId }
+  const channelIds = (await context.prisma.channel.findMany({
+    where: { AND: [visibleChannel, input.channelId ? { id: input.channelId } : {}] },
+    select: { id: true },
+  })).map((channel) => channel.id)
 
-  const messageWhere = input.channelId
-    ? { thread: { channelId: input.channelId, channel: visibleChannel } }
-    : { thread: { id: threadId, channel: visibleChannel } }
+  // The reach is inside the query that picks and limits the files, so a
+  // message outside it never takes a file's place.
+  const attachments = channelIds.length === 0 || (!input.channelId && !threadId) ? [] : await context.prisma
+    .$queryRaw<{ id: string; filename: string; mime: string; sizeBytes: bigint; messageId: string }[]>(Prisma.sql`
+      SELECT a.id, a.filename, a.mime, a.size_bytes AS "sizeBytes", a.message_id AS "messageId"
+      FROM attachments a
+      JOIN messages m ON m.id = a.message_id
+      JOIN threads t ON t.id = m.thread_id
+      WHERE a.organization_id = ${organizationId}::uuid
+        AND t.channel_id IN (${Prisma.join(channelIds.map((id) => Prisma.sql`${id}::uuid`))})
+        ${input.channelId ? Prisma.empty : Prisma.sql`AND m.thread_id = ${threadId}::uuid`}
+      ORDER BY a.created_at DESC, a.id DESC
+      LIMIT ${take}`)
 
-  const messages = await context.prisma.message.findMany({
-    where: messageWhere,
+  // A filename names what exists somewhere. Record the channels the returned
+  // files were listed from, and inherit the basis of exactly the messages they
+  // belong to: a message whose files are not returned is not read.
+  const messages = attachments.length === 0 ? [] : await context.prisma.message.findMany({
+    where: { id: { in: [...new Set(attachments.map((attachment) => attachment.messageId))] } },
     select: {
-      id: true,
       basisScopes: { select: { scopeId: true, scopeType: true } },
       thread: { select: { channel: { select: { id: true, visibility: true } } } },
     },
-    take: 200,
   })
-  const messageIds = messages.map((m) => m.id)
-  // A filename names what exists somewhere. Record the channels listed from,
-  // and inherit the basis of any message whose attachments are being named.
   recordMessageChannelRead(
     context,
     messages.map((message) => message.thread.channel),
@@ -121,23 +131,6 @@ export const runAttachmentListTool = async (
       messages.map((message) => message.thread.channel),
     )
   }
-
-  if (messageIds.length === 0) {
-    return {
-      inputSummary: input.channelId
-        ? `channelId=${input.channelId}`
-        : `threadId=${threadId}`,
-      outputPreview: 'No accessible messages found for the requested scope.',
-      toolName: 'attachment_list',
-    }
-  }
-
-  const attachments = await context.prisma.attachment.findMany({
-    where: { organizationId, messageId: { in: messageIds } },
-    orderBy: { createdAt: 'desc' },
-    select: { id: true, filename: true, mime: true, sizeBytes: true },
-    take,
-  })
 
   const lines = attachments.map(
     (a, index) =>
@@ -154,57 +147,29 @@ export const runAttachmentListTool = async (
   }
 }
 
+/**
+ * Read a stored file the run may read (`admitAttachmentRead`): its details,
+ * and its text where it has any — a bounded text range, a PDF page by
+ * page. Images and other files answer with their details, as they always did.
+ */
 export const runAttachmentReadTool = async (
   context: BuiltinToolRuntimeContext,
-  input: { id?: string },
+  input: { id?: string } & AttachmentTextRange & DocumentReadInput,
 ): Promise<ToolExecutionResult> => {
   const id = (input.id ?? '').trim()
   if (!id) {
     throw new Error('id is required.')
   }
+  const textRange = parseAttachmentTextRange(input)
 
   const attachment = await context.prisma.attachment.findUnique({ where: { id } })
   if (!attachment || attachment.organizationId !== context.channel.organizationId) {
     throw new Error('Attachment not found.')
   }
 
-  // Authorize like attachment_list: only message-linked blobs the caller can see
-  // via their visible channels are readable. KB / avatar / unlinked blobs are not
-  // served through this message-oriented tool (KB reads need space-access checks).
-  const readerId =
-    context.actorContext.actor.actorType === 'user'
-      ? context.actorContext.actor.actorId
-      : context.actorContext.actionContext.effectiveUserId ?? null
-  if (!attachment.messageId) {
-    throw new Error('Attachment not found.')
-  }
-  const visibleChannel = readerId
-    ? buildVisibleChannelWhere(attachment.organizationId, readerId)
-    // As in attachment_list: an autonomous run is bounded by its own channel.
-    : { id: context.channel.id, organizationId: attachment.organizationId }
-  const visibleMessage = await context.prisma.message.findFirst({
-    where: { id: attachment.messageId, thread: { channel: visibleChannel } },
-    select: {
-      id: true,
-      basisScopes: { select: { scopeId: true, scopeType: true } },
-      thread: { select: { channel: { select: { id: true, visibility: true } } } },
-    },
-  })
-  if (!visibleMessage) {
-    throw new Error('Attachment not found.')
-  }
-
-  // A text attachment is inlined into the run's context below, and even the
-  // metadata-only branch names a file. Both are provenance: the channel it was
-  // posted in, plus whatever basis the carrying message already had.
-  recordMessageChannelRead(context, [visibleMessage.thread.channel])
-  context.consumedSources?.addAll(visibleMessage.basisScopes)
-  if (context.consumedSources) {
-    markUnknownPrivateConversationChannels(
-      context.consumedSources,
-      [visibleMessage.thread.channel],
-    )
-  }
+  // Even the metadata-only answers below name a file, so the read is admitted
+  // — and its provenance stamped on the run — before anything is returned.
+  await admitAttachmentRead(context, attachment)
 
   const metadataLines = [
     `id=${attachment.id}`,
@@ -213,19 +178,40 @@ export const runAttachmentReadTool = async (
     `kind=${attachment.kind}`,
     `sizeBytes=${attachment.sizeBytes}`,
   ]
-
-  if (
-    !isTextLikeMime(attachment.mime) ||
-    Number(attachment.sizeBytes) > ATTACHMENT_READ_MAX_TEXT_BYTES
-  ) {
-    return {
+  const answer = (contentLines: string[], downloadedBytes?: number): ToolExecutionResult => {
+    const result: ToolExecutionResult = {
       inputSummary: `id=${id}`,
-      outputPreview: [
-        ...metadataLines,
-        'content=(binary or too large to inline; metadata only)',
-      ].join('\n'),
+      outputPreview: [...metadataLines, ...contentLines].join('\n'),
       toolName: 'attachment_read',
     }
+    if (downloadedBytes !== undefined) {
+      result.connectorUsage = {
+        connectorType: 'storage',
+        target: 'attachment',
+        operation: 'download',
+        calls: 1,
+        units: downloadedBytes,
+        unitType: 'bytes',
+        metadata: { attachmentId: attachment.id, source: 'worker.attachment_read' },
+      }
+    }
+    return result
+  }
+
+  // The same classification Knowledge extracts uploads by: a type or a name.
+  const kind = classifyUpload(attachment.filename, attachment.mime)
+  const isPdf = kind === 'pdf'
+  const isDocument = isPdf || kind === 'docx' || kind === 'document'
+  if ((isDocument || kind === 'text') && (requestsDocumentSections(input)
+    || isDocument && Number(attachment.sizeBytes) > DIRECT_DOCUMENT_READ_MAX_BYTES)) {
+    return answer(await readPreparedDocument(context, attachment, {
+      kind: 'attachment', actorContext: context.actorContext, channelId: context.channel.id,
+      teamId: resolveRunTeamId(context), runId: context.run.id, agentId: context.agentId,
+      allowExternalProcessing: context.runContext?.run.personalInferenceSnapshot == null,
+    }, input))
+  }
+  if (!isDocument && kind !== 'text' && !isTextLikeMime(attachment.mime)) {
+    return answer(['content=(binary file; metadata only)'])
   }
 
   const opened = await fileServiceFor(context.prisma).openStream(
@@ -233,30 +219,14 @@ export const runAttachmentReadTool = async (
     context.channel.organizationId,
   )
   if (!opened) {
-    return {
-      inputSummary: `id=${id}`,
-      outputPreview: [...metadataLines, 'content=(stored bytes missing)'].join('\n'),
-      toolName: 'attachment_read',
-    }
+    return answer(['content=(stored bytes missing)'])
   }
-  const bytes = await collectStream(opened.stream)
-
-  return {
-    connectorUsage: {
-      connectorType: 'storage',
-      target: 'attachment',
-      operation: 'download',
-      calls: 1,
-      units: bytes.byteLength,
-      unitType: 'bytes',
-      metadata: { attachmentId: attachment.id, source: 'worker.attachment_read' },
-    },
-    inputSummary: `id=${id}`,
-    outputPreview: [
-      ...metadataLines,
-      'content:',
-      truncate(bytes.toString('utf8'), 8000),
-    ].join('\n'),
-    toolName: 'attachment_read',
+  if (isDocument) {
+    const bytes = await readDocumentBytes(opened.stream)
+    return answer(await readDocumentBytesAsText(context, {
+      bytes, filename: attachment.filename, mime: attachment.mime,
+    }, textRange), bytes.byteLength)
   }
+  const text = await readAttachmentText(opened.stream, textRange)
+  return answer(text.lines, text.downloadedBytes)
 }

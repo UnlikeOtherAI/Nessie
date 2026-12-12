@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -6,8 +7,9 @@ import {
   useSetNewsMuted,
   type NewsArticle,
 } from '../../../facades/announcements/hooks'
-import { useAuthedObjectUrlFromPath } from '../../../lib/uploads'
+import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { Switch } from '../../primitives/Switch'
 
 const NewsArticleItem = ({ article }: { article: NewsArticle }) => {
   const { t, i18n } = useTranslation('announcements')
@@ -81,7 +83,7 @@ export const NewsContent = () => {
     }
   }, [latestVersion, markRead, news.isSuccess, t])
 
-  if (news.isPending) return <p className="py-8 text-center text-[color:var(--tx3)]">{t('newsLoading')}</p>
+  if (news.isPending) return <Skeleton className="py-8" label={t('newsLoading')} variant="feed" />
   if (news.isError) return <p className="py-8 text-center text-[color:var(--tx3)]">{t('newsLoadFailed')}</p>
 
   return (
@@ -89,11 +91,11 @@ export const NewsContent = () => {
       <div className="mb-4 flex items-center justify-between gap-4 border-b border-[color:var(--sep)] pb-4">
         <span className="text-sm text-[color:var(--tx2)]">{t('newsSubtitle')}</span>
         <label className="flex shrink-0 items-center gap-2 text-sm text-[color:var(--tx)]">
-          <input
+          <Switch
             checked={pendingMute ?? news.data.notificationsMuted}
             disabled={mute.isPending}
-            onChange={(event) => {
-              const next = event.target.checked
+            label={t('muteNotifications')}
+            onChange={(next) => {
               setError(null)
               setPendingMute(next)
               mute.mutate(next, {
@@ -101,7 +103,6 @@ export const NewsContent = () => {
                 onSettled: () => setPendingMute(null),
               })
             }}
-            type="checkbox"
           />
           {t('muteNotifications')}
         </label>

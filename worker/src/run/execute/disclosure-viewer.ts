@@ -5,6 +5,8 @@ import {
   type DisclosureViewer,
 } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
+import type { RunContext } from './types.js'
+import { consumePresencePeople, presenceSourceFor } from './shared-presence-authority.js'
 
 /**
  * Who a run reads as, for the disclosure predicate.
@@ -25,8 +27,10 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
  */
 export const resolveDisclosureViewer = async (
   prisma: PrismaClient,
-  payload: RunExecuteJobPayload,
+  payload: Pick<RunExecuteJobPayload, 'actorContext'>,
   organizationId: string,
+  /** The run's team (`RunContext.channel.owningTeamId`); reach is taken inside it. */
+  teamId: string | null,
   liveEntitlements?: LiveEntitlements,
 ): Promise<DisclosureViewer> => {
   const effectiveUserId =
@@ -35,13 +39,52 @@ export const resolveDisclosureViewer = async (
       ? payload.actorContext.actor.actorId
       : undefined)
 
+  if (payload.actorContext.actor.actorType === 'user' && effectiveUserId !== payload.actorContext.actor.actorId) {
+    const source = presenceSourceFor(payload.actorContext)
+    if (!source || source.placement.organizationId !== organizationId
+      || (teamId && source.placement.teamId !== teamId)) return { kind: 'denied' }
+    await consumePresencePeople(prisma, source)
+    const room = source.placement
+    const requiredScopes = [{ scopeType: 'organization', scopeId: organizationId },
+      { scopeType: 'team', scopeId: room.teamId }, { scopeType: 'channel', scopeId: room.channelId }]
+    const [owner, requester] = await Promise.all([source.owner, source.requester].map(actor =>
+      resolveRuntimeDisclosureViewer(prisma, organizationId, actor.actor.actorId, {
+        sourceActor: actor, teamId: room.teamId, requiredScopes,
+      })))
+    if (owner?.kind !== 'user' || requester?.kind !== 'user') return { kind: 'denied' }
+    const scopes = requiredScopes.filter(scope => [owner, requester].every(viewer =>
+      viewer.scopes.some(entry => entry.scopeType === scope.scopeType && entry.scopeId === scope.scopeId)))
+    return { kind: 'user', userId: owner.userId, teamId: room.teamId, scopes }
+  }
   return resolveRuntimeDisclosureViewer(prisma, organizationId, effectiveUserId, {
     agentId: effectiveUserId ? undefined : (
       payload.actorContext.actor.actorType === 'agent'
         ? payload.actorContext.actor.actorId
         : payload.actorContext.actionContext.agentId
     ),
-    uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
+    uoaIdentity: payload.actorContext.actionContext.uoaIdentity, sourceActor: payload.actorContext,
     liveEntitlements,
+    teamId,
   })
+}
+
+/** Open direct requested reads only after setup has admitted every inherited source. */
+export const openRunRequestedReads = (
+  context: RunContext,
+  payload: RunExecuteJobPayload,
+  viewer: DisclosureViewer,
+  liveRequester: boolean,
+): void => {
+  if (
+    liveRequester
+    && viewer.kind === 'user'
+    && viewer.userId === payload.actorContext.actor.actorId
+    && !context.run.delegationInvocationId
+  ) {
+    context.consumedSources.openRequestedReads({
+      messageId: payload.messageId,
+      scopeKeys: new Set(viewer.scopes.map((scope) => `${scope.scopeType}:${scope.scopeId}`)),
+      userId: viewer.userId,
+    })
+  }
 }

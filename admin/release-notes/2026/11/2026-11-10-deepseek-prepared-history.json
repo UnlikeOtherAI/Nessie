@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Keep DeepSeek conversations working after prepared actions",
+  "changes": [
+    "DeepSeek can continue dashboard work after application-prepared tool calls or retained terminal answers. Those exchanges remain available as context without inventing missing reasoning or replaying the actions."
+  ]
+}

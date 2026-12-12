@@ -43,7 +43,7 @@ otherwise, saying so in the log).
 | F-COL-03 | open `Empty` | the column body reads "No files in this folder." | — |
 | F-ROW-01 | in Contracts, the row `lease.pdf` | icon is the PDF glyph with `color` equal to the computed `--danger`; `Plan` has the document glyph in `--accent`; `Contracts` in column 1 has the folder glyph and a chevron; `photo.png` shows the `faMagnifyingGlassMinus` glyph with `title` "Not indexed — Images aren't searchable" | `row-icons.png` |
 | F-ROW-02 | click `Plan` | the row has `aria-selected="true"`, computed `background-color` equals `--accent` and `color` equals `--on-accent`; the document opens full-surface with a Back button; Back returns to the same columns (same folder, scroll and selection: column 1's `Contracts` row still `aria-selected` with `--overlay` background) | `selected-pill.png` |
-| F-ROW-03 | seed a document with a 70-character title; narrow the column to 300 | the rendered name contains `…` in the middle and ends with the last characters of the title; `aria-label` is the full title | `middle-truncate.png` |
+| F-ROW-03 | seed a document with a 70-character title; narrow the column to 300 | the filename stem has CSS end ellipsis and the entire extension remains visible; `aria-label` is the full title | `filename-label.png` |
 | F-ROW-04 | hover `Plan` (fine pointer) | background `--overlay-weak`; on the mobile preset no hover paint | — |
 | F-KEY-01 | focus the first row of Contracts; press ↓, ↓, Home, End, → on a folder, ← | selection follows the key table in [browser-ui.md](browser-ui.md) §7; after → the child column's first row has focus; after ← the parent folder row has focus | — |
 | F-KEY-02 | select `Plan`, press F2, type `Plan 2026`, Enter | `PATCH /pages/<id>` sent with `If-Match`; the row reads `Plan 2026`; the pages list from the API agrees | `rename.png` |
@@ -137,14 +137,14 @@ suite is re-runnable on a shared DB (`docs/standards/testing.md`).
 | `packages/runtime/test/file-service-transfer.test.ts` | `reassignScope` writes a zero-sum pair per attachment incl. thumbnails; `copy` streams through `store` with quota; both refuse a cross-organisation attachment |
 | `api/test/knowledge-page-info.test.ts` (DB) | sizes and counts on a seeded tree; `truncated` at 10 001; `storageBytes` counts retained versions and drawer attachments; space target uses the ledger |
 | `packages/knowledge/test/indexing-status.test.ts` (DB) | every branch of the derivation table, including a failed job and an empty extract |
-| `packages/knowledge/test/provisioning.test.ts` | `ensureTaskFolder` creates `kind: 'folder'`, no version; idempotent on the new lookup |
+| `packages/knowledge/test/provisioning.test.ts` | explicit/retained folders keep `kind: 'folder'`, no version; ticket reads create no folder |
 | `api/test/knowledge-folder-kind.test.ts` (DB, migration) | applies the chain to a throwaway DB, seeds pre-migration rows and asserts the backfill outcome per row |
 | `admin/test/context-menu.test.ts` | [menus-and-dialogs.md](menus-and-dialogs.md) §1's list |
 | `admin/test/finder-menu.test.ts` | `buildFinderMenu` for every table row in §2, including the virtual, read-only, view-grantee and edit-grantee variants |
 | `admin/test/transfer-prompt.test.ts` | the item list per audience and share count; Alt skips the prompt; a refusal replaces the items; Escape sends nothing |
 | `admin/test/finder-sort.test.ts` | folders first; each key; nulls last for size; numeric name collation |
 | `admin/test/finder-selection.test.ts` | click/toggle/range/select-all/escape; open-folder resets |
-| `admin/test/middle-truncate.test.ts` | keeps the extension and tail; full title on the label |
+| `admin/e2e/sidebar-menus/resize.mjs` | end ellipsis, extension visibility, and full label through narrowing and widening |
 | `admin/test/finder-root-column.test.ts` | row order and separators from a `KnowledgeRoot` fixture; no-projects case |
 | `admin/test/upload-queue.test.ts` | concurrency 2, folder-first ordering, quota cascade to `skipped`, retry re-queues, cancel aborts |
 | `admin/test/indexing-copy.test.ts` | the `Record` is exhaustive (type-level) and every sentence matches the table |
@@ -176,7 +176,7 @@ Owns:
   `<ts+2>_knowledge_page_shares/` ([data-and-api.md](data-and-api.md) §1–2).
 - `packages/schemas/src/knowledge-finder.ts` (new: every schema in
   data-and-api.md **and** transfer.md — `TransferPagesBodySchema`,
-  `TransferResultSchema`, the transfer status shape), `packages/schemas/src/knowledge.ts`
+  `TransferResultSchema`, the transfer status shape), `executor/packages/protocol/src/knowledge.ts`
   (`KnowledgePageKindSchema = ['document','file','folder']`),
   `packages/schemas/src/index.ts`, `packages/schemas/src/jobs.ts`
   (`KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES`, `KNOWLEDGE_TRANSFER_TOPIC`,
@@ -266,7 +266,7 @@ passthrough), `components/shared/file-icons.ts`;
 `layouts/admin-shell/KnowledgeSidebarNav.tsx`,
 `features/knowledge/{KnowledgeSpaceList,KnowledgeSidebarPageTree,KnowledgeColumns,KnowledgeFilesystemBrowser,KnowledgeFilesystemRows,KnowledgeViewToggle}.tsx`,
 `knowledge-workspace-actions.ts`, `example-page.ts`, `useSeedKnowledgeBase`
-from `hooks.ts`; tests `admin/test/{finder-sort,finder-selection,middle-truncate,finder-root-column}.test.ts`
+from `hooks.ts`; tests `admin/test/{finder-sort,finder-selection,finder-root-column}.test.ts`
 and the updates to `tab-param`, `knowledge-local-back`,
 `navigation-surfaces-total`, `query-key-invariants`, `page-header-actions`.
 1D renders every `FinderRow` variant (incl. `upload` and the transferring
@@ -310,8 +310,8 @@ and 2D's `useFinderTransfers` by their declared names), `admin/src/facades/knowl
 (multi-upload, abort); `admin/test/upload-queue.test.ts`,
 `admin/test/indexing-copy.test.ts`.
 
-**2C — folder kind everywhere else.** `packages/knowledge/src/provisioning.ts`
-(`ensureTaskFolder`), every `metadata.folder` writer and reader outside the
+**2C — folder kind everywhere else.** The retired automatic ticket-folder
+provisioner and every `metadata.folder` writer and reader outside the
 admin (`worker/src/run/pa-tools/*`, MCP document tools,
 `api/src/routes/knowledge-tasks.ts`), `packages/knowledge/test/provisioning.test.ts`,
 the worker tests that cover folder creation; `docs/standards/agent-documents.md`

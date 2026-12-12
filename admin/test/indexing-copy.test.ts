@@ -82,10 +82,10 @@ test('a file the pipeline will never read says which kind it is', () => {
 })
 
 test('the size ceiling is the worker constant, rendered once', () => {
-  assert.equal(MAX_INDEXABLE_LABEL, '20 MB')
+  assert.equal(MAX_INDEXABLE_LABEL, '128 MB')
   assert.equal(
     indexingCopy({ reason: 'too_large', state: 'not_indexed' }).sentence,
-    'Not indexed — larger than 20 MB',
+    'Not indexed — larger than 128 MB',
   )
 })
 

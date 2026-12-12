@@ -1,11 +1,15 @@
-import { createHash } from 'node:crypto'
+import { persistentCodingSource, capturedExecutorSourcesWithdrawn } from '@nessie/runtime'
+import { executorCodingSessionOwnerKey, type ExecutorCodingSessionOwner } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
-  executorCodingSessionOwnerKeyInput,
   ExecutorCodingSessionsFactsSchema,
+  type AuthorizedActionContext,
 } from '@nessie/schemas'
+import { prepareExecutorPrivateSessionOwner, consumeExecutorPrivateSessionOwner, executorPrivateOwnerReceiptMatches,
+  type PreparedExecutorPrivateSessionOwner } from './executor-private-session-owner.js'
 
+import { isLocalTicketAgent, localTicketCodingOwner, assertLocalTicketCodingOperation } from './executor-local-ticket-coding.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import {
   isStandingBinding,
@@ -31,32 +35,24 @@ import {
  * bridge from that candidate, and no other server ever gets one.
  */
 
-/**
- * Who an `mcp.call` to the bridge acts for: `ExecutorMcpCallOwnerSchema`,
- * unbranded. `contextId` names one ticket's work under a standing policy; a
- * launch and a lease have none, and their key is the three ids alone.
- */
-export type ExecutorCodingSessionOwner = { actorUserId: string; agentId: string; contextId?: string }
-
-/**
- * The key the bridge isolates an owner's sessions by: `sha256:` + hex SHA-256
- * of the owner-key text, exactly as the daemon derives `_meta['nessie/owner']`,
- * so a close request names the owner the daemon stamped.
- */
-export const executorCodingSessionOwnerKey = (executorId: string, owner: ExecutorCodingSessionOwner): string =>
-  `sha256:${createHash('sha256').update(executorCodingSessionOwnerKeyInput(executorId, owner)).digest('hex')}`
+export { executorCodingSessionOwnerKey, type ExecutorCodingSessionOwner } from '@nessie/db'
 
 type ExecutorOwnership = {
+  id?: string
   pairingOwnerUserId: string
   scopeKind: 'private' | 'project' | 'organization'
 }
 
-type OwnerClient = Pick<
-  PrismaClient, 'agentTicketWork' | 'executorAvailabilityCandidate' | 'executorBinding' | 'executorStandingPolicy'
-> | Prisma.TransactionClient
+type OwnerClient = PrismaClient | Prisma.TransactionClient
 
-export const executorCodingSessionsAllowed = (executor: ExecutorOwnership, actorUserId: string): boolean =>
-  executor.scopeKind === 'private' && executor.pairingOwnerUserId === actorUserId
+type OriginalOwnerAuthority = {
+  actor: AuthorizedActionContext; receipt: PreparedExecutorPrivateSessionOwner | null; executorId: string
+}
+export const executorCodingSessionsAllowed = (executor: ExecutorOwnership, actorUserId: string,
+  original?: OriginalOwnerAuthority,
+): boolean => executor.scopeKind === 'private' && executor.pairingOwnerUserId === actorUserId
+  && Boolean(original && executorPrivateOwnerReceiptMatches(
+    original.receipt, original.actor, original.executorId, actorUserId))
 
 /** The reviewed bridge's server name, when the bound revision offers it. */
 export const reviewedCodingSessionsServer = (descriptor: unknown): string | null => {
@@ -91,6 +87,7 @@ const sameOwner = (stamped: unknown, expected: ExecutorCodingSessionOwner | unde
 }
 
 export type ExecutorMcpCallAuthority = {
+  originalOwner?: OriginalOwnerAuthority
   codingSessionsServer: string | null
   executor: ExecutorOwnership
   operationKey: string
@@ -118,7 +115,8 @@ export const assertExecutorMcpCallAllowed = (
   const server = isRecord(payload.args) && typeof payload.args.server === 'string' ? payload.args.server : null
   const bridge = server !== null
     && (server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME || server === authority.codingSessionsServer)
-  if (bridge && !executorCodingSessionsAllowed(authority.executor, authority.owner.actorUserId)) {
+  if (bridge && !executorCodingSessionsAllowed(
+    authority.executor, authority.owner.actorUserId, authority.originalOwner)) {
     throw ownerOnlyRefusal(authority.executor)
   }
   const expected = authority.operationKey === 'mcp.call' && server !== null && server === authority.codingSessionsServer
@@ -139,13 +137,19 @@ export const assertExecutorMcpCallPayload = async (
   prisma: OwnerClient,
   bindingId: string,
   payload: Record<string, unknown>,
+  actorContext?: AuthorizedActionContext,
 ): Promise<void> => {
   const binding = await prisma.executorBinding.findUnique({
     where: { id: bindingId },
     select: {
+      humanAuthority: true, runId: true,
+      codingSessionOwnerKey: true,
+      originalOwnerGeneration: true,
       candidateHandleDigest: true,
+      executorId: true,
       capabilityRevision: { select: { descriptor: true } },
-      executor: { select: { pairingOwnerUserId: true, scopeKind: true } },
+      executor: { select: { pairingOwnerUserId: true, scopeKind: true,
+        organization: { select: { externalOrgId: true } } } },
       operationKey: true,
       standingPolicyId: true,
       ticketWorkId: true,
@@ -171,10 +175,62 @@ export const assertExecutorMcpCallPayload = async (
   const contextId = await standingBindingContextId(prisma, binding)
   const refusal = await standingStartRefusal(prisma, binding, payload)
   if (refusal) throw new ExecutorError(EXECUTOR_ERROR_CODES.COMMAND_PAYLOAD_INVALID, refusal)
+  // Consume the captured owner only inside this binding's reviewed bridge. Command attribution stays with the agent.
+  const args = isRecord(payload.args) ? payload.args : {}
+  if (codingSessionsServer && args.server === codingSessionsServer && isLocalTicketAgent(actorContext)) {
+    if (payload.runId !== binding.runId || binding.ticketWorkId !== actorContext.actionContext.ticketWorkId) {
+      throw ownerOnlyRefusal(binding.executor)
+    }
+    const access = await localTicketCodingOwner(prisma, actorContext, { bindingId, runId: binding.runId,
+      executorId: binding.executorId })
+    await assertLocalTicketCodingOperation(prisma, access, actorContext.actionContext.ticketWorkId, args)
+    assertExecutorMcpCallAllowed({ originalOwner: access, codingSessionsServer, executor: binding.executor,
+      operationKey: binding.operationKey, owner: access.owner }, payload)
+    return
+  }
+  const receipt = actorContext
+    ? await prepareExecutorPrivateSessionOwner(prisma, actorContext, binding.executorId) : null
+  const original = actorContext
+    ? await consumeExecutorPrivateSessionOwner(prisma, actorContext, binding.executorId, receipt) : null
+  const serverName = isRecord(payload.args) ? payload.args.server : null
+  if ((serverName === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME || serverName === codingSessionsServer)
+    && (!original || original.generationId !== binding.originalOwnerGeneration)) {
+    throw ownerOnlyRefusal(binding.executor)
+  }
   assertExecutorMcpCallAllowed({
+    ...(actorContext ? { originalOwner: { actor: actorContext, receipt, executorId: binding.executorId } } : {}),
     codingSessionsServer,
     executor: binding.executor,
     operationKey: binding.operationKey,
     owner: { actorUserId: candidate.actorUserId, agentId: candidate.agentId, ...(contextId ? { contextId } : {}) },
   }, payload)
+  const server = isRecord(payload.args) ? payload.args.server : null
+  const expectedKey = executorCodingSessionOwnerKey(binding.executorId, { actorUserId: candidate.actorUserId,
+    agentId: candidate.agentId, ...(contextId ? { contextId } : {}) })
+  if (binding.operationKey === 'mcp.call' && codingSessionsServer !== null && server === codingSessionsServer
+    && (binding.codingSessionOwnerKey && binding.codingSessionOwnerKey !== expectedKey
+      || binding.executor.organization.externalOrgId && !binding.codingSessionOwnerKey)) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED,
+      'The original coding-session namespace is unavailable. Select the computer again.')
+  }
+  if (binding.operationKey === 'mcp.call' && codingSessionsServer !== null && server === codingSessionsServer
+    && binding.executor.organization.externalOrgId) {
+    const source = persistentCodingSource(binding.humanAuthority)
+    if (!source || !await prisma.executorCodingSessionSource.findFirst({ where: {
+      executorId: binding.executorId, ownerKey: expectedKey, sourceDigest: source.sourceDigest, withdrawnAt: null },
+    select: { id: true } })
+      || await capturedExecutorSourcesWithdrawn(prisma, [{ humanAuthority: binding.humanAuthority }], new Date())) {
+      throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED,
+        'The original persistent coding source is unavailable. Select the computer again.')
+    }
+  }
+  if (binding.operationKey === 'mcp.call' && codingSessionsServer !== null && server === codingSessionsServer
+    && await prisma.executorCodingSessionCloseRequest.findFirst({ where: {
+      executorId: binding.executorId, resolvedAt: null, reason: 'access_revoked',
+      ownerKey: executorCodingSessionOwnerKey(binding.executorId, { actorUserId: candidate.actorUserId,
+        agentId: candidate.agentId, ...(contextId ? { contextId } : {}) }),
+    }, select: { id: true } })) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED,
+      'The machine must confirm the withdrawn coding sessions are closed before this namespace can be used again.')
+  }
 }

@@ -1,7 +1,8 @@
 import { Fragment, useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AgentCardMessageMetadataSchema } from '@nessie/schemas'
 import type {
-  AgentRecord,
+  AgentRecord, ChannelRecord,
   PersonalAssistantPresenceParticipant,
   UserRecord,
 } from '../../../lib/api-client'
@@ -16,6 +17,8 @@ import {
 } from '../../../facades/threads/thinking'
 import { usePresenceLookup } from '../../../providers/PresenceProvider'
 import { useAgentIdentityLookup } from '../../../providers/AgentIdentityProvider'
+import type { AgentAvatarSource } from '../../shared/AgentAvatar'
+import { useFamilyAssistantName } from '../../shared/assistant-name'
 import type { AvatarSources } from '../../shared/UserAvatar'
 import { ChannelMessageRow } from './ChannelMessageRow'
 import type { DisclosureDuration } from './RestrictedMessageCard'
@@ -24,8 +27,9 @@ import { ChannelLiveStreamTail } from './ChannelLiveStreamTail'
 import { AgentLivenessHint } from './AgentLivenessHint'
 import { ThinkingBubble } from './ThinkingBubble'
 import { useAttachmentViewer } from '../../shared/AttachmentViewer'
-import { useDocumentStreamDialog } from './DocumentStreamDialog'
-import { useThoughtProcessDialog } from './ThoughtProcessDialog'
+import { useDocumentStreamDialog } from './useDocumentStreamDialog'
+import { useThoughtProcessDialog } from './useThoughtProcessDialog'
+import type { FeedSteering } from './feed-steering'
 import { type FeedItem, type OptimisticMessage } from './channel-feed'
 import { type ChannelAgentParticipant, type MessageUserIdentity } from './channel-participants'
 import type { ThreadParticipant } from './thread-panel/thread-replies'
@@ -35,11 +39,17 @@ import {
 } from './personal-assistant-presence'
 import { useResolveReactorName } from './useResolveReactorName'
 import { useCollapsedFeedDates } from './useCollapsedFeedDates'
+
+import { useFeedMessageMenu } from './useFeedMessageMenu'
 import { FeedConversationContext } from './feed-conversation'
 import { buildFeedMessageRefs, FeedMessageRefsContext } from './feed-message-refs'
+import { useFeedDateFocus } from './useFeedDateFocus'
+import { FeedDateDivider } from './FeedDateDivider'
+import { VirtualTranscript } from '../../primitives/VirtualTranscript'
 import { Skeleton } from '../../primitives/Skeleton'
 import { QueryState } from '../../shared/QueryState'
 import { TicketWorkEventRow, ticketWorkEventOf } from '../ticket-work/TicketWorkEventRow'
+import { ChannelAccessNotice } from './PrivateChannelAccess'
 
 // Stable identity so a feed without a document facade never re-runs the
 // dialog's effects on a fresh array.
@@ -65,12 +75,22 @@ const DeletedBubble = () => {
 }
 
 interface ChannelMessageFeedProps {
+  follow?: boolean
+  bounded?: boolean
+  initialPosition?: 'start' | 'end' | 'preserve'
+  scopeKey?: string
+  /** A historical reader can inspect this message without acting on its resources. */
+  projectedReceipt?: boolean
+  readOnly?: boolean
+  authorIdentities?: ReadonlyMap<string, AgentAvatarSource>
+  canGrantChannelAccess?: boolean
   channelAdminOnlyPosting?: boolean
   viewerCanConfigureAnnouncements?: boolean
   /**
    * The conversation this feed shows, for the cards that act on their own
    * message's place (`feed-conversation.ts`); null while there is none yet.
    */
+  channel?: ChannelRecord | null
   channelId: string | null
   // Documents an agent is writing into this conversation (`useThreadStream`).
   // Optional: the read-only info drawers render a feed with no live surface, so
@@ -128,6 +148,7 @@ interface ChannelMessageFeedProps {
   // Scrolls this feed to a message it has loaded and flashes it — where a
   // one-on-one reply's link to an earlier message goes. Absent on a surface
   // that cannot scroll to one; the link then opens that message's thread.
+  revealMessageId?: string | null
   onJumpToMessage?: (messageId: string) => void
   onSelectAgent?: (agent: ChannelAgentParticipant) => void
   onSelectUser?: (user: MessageUserIdentity) => void
@@ -145,18 +166,30 @@ interface ChannelMessageFeedProps {
   // runs get the full bubble at the bottom; a reply panel is already scoped to
   // one root, so every run it is handed lands at the bottom of its list.
   thinkingSurface?: 'channel' | 'thread'
+  // Steering a working run from here (`useFeedSteering`): the bubbles' reply
+  // control, the line under the viewer's own message, and what the dialog does.
+  steering?: FeedSteering
 }
 
 export const ChannelMessageFeed = ({
+  follow = true,
+  bounded = false,
+  initialPosition,
+  scopeKey,
+  projectedReceipt = false,
+  readOnly = false,
+  revealMessageId,
+  authorIdentities,
+  canGrantChannelAccess = false,
   channelAdminOnlyPosting,
   viewerCanConfigureAnnouncements,
-  channelId,
+  channel, channelId,
   documentSessions,
   documentStore,
   feedItems,
   historyStatus,
   optimisticMessages,
-  pendingMessages,
+  pendingMessages: streamingMessages,
   agentMap,
   agentById,
   meDisplayName,
@@ -188,10 +221,22 @@ export const ChannelMessageFeed = ({
   showLivenessHint = false,
   threadId,
   thinkingSurface = 'channel',
+  steering,
 }: ChannelMessageFeedProps) => {
   const { t } = useTranslation('channels')
+  // The durable message can arrive via WebSocket before the thread SSE closes
+  // its preview. Match the actual card, including parallel posts by one run.
+  const hasCardPreviews = streamingMessages.some((run) => run.cardPreviews?.length)
+  const postedCards = useMemo(() => new Set(!hasCardPreviews ? [] : feedItems.flatMap((item) => {
+    if (item.kind !== 'message' || !item.message.metadata?.agentCard) return []
+    const card = AgentCardMessageMetadataSchema.shape.agentCard.safeParse(item.message.metadata.agentCard)
+    return card.success ? [card.data.cardId] : []
+  })), [hasCardPreviews, feedItems])
+  const pendingMessages = useMemo(() => postedCards.size === 0 ? streamingMessages : streamingMessages.map((run) =>
+    run.cardPreviews?.some((event) => postedCards.has(event.cardId))
+      ? { ...run, cardPreviews: run.cardPreviews.filter((event) => !postedCards.has(event.cardId)) } : run),
+  [streamingMessages, postedCards])
   const getPresence = usePresenceLookup()
-  const conversation = useMemo(() => (channelId ? { channelId } : null), [channelId])
   const personalAssistantPresenceByIdentity = useMemo(
     () => indexPersonalAssistantPresences(personalAssistantPresences),
     [personalAssistantPresences],
@@ -201,8 +246,10 @@ export const ChannelMessageFeed = ({
   // no generic "agent" pill, "thinking" rather than "running".
   const isDedicatedAgentConversation =
     isPersonalAssistantConversation || isExternalAgentConversation
+  // A family calls the assistant Nessie whatever its row is named.
+  const familyAssistantName = useFamilyAssistantName()
   const assistantFallbackName = isPersonalAssistantConversation
-    ? t('child.personalAssistantName')
+    ? familyAssistantName ?? t('child.personalAssistantName')
     : isExternalAgentConversation
       ? externalAgentDisplayName ?? t('child.genericAgent')
       : t('child.genericAgent')
@@ -216,10 +263,11 @@ export const ChannelMessageFeed = ({
   const lookupAgentIdentity = useAgentIdentityLookup()
   const resolveAgentIdentity = useCallback(
     (agentId: string) => {
-      const agent = agentById.get(agentId) ?? lookupAgentIdentity(agentId) ?? null
+      const identity = lookupAgentIdentity(agentId)
+      const agent = identity?.retired ? identity : agentById.get(agentId) ?? identity ?? null
       return {
         agent,
-        name: isDedicatedAgentConversation ? assistantFallbackName : agent?.name ?? t('child.genericAgent'),
+        name: isDedicatedAgentConversation && !identity?.retired ? assistantFallbackName : agent?.name ?? t('child.genericAgent'),
       }
     },
     [agentById, assistantFallbackName, isDedicatedAgentConversation, lookupAgentIdentity, t],
@@ -246,13 +294,20 @@ export const ChannelMessageFeed = ({
     documentSessions ?? EMPTY_DOCUMENT_SESSIONS,
     documentStore ?? emptyDocumentStore,
     threadId,
+    // Only a feed with a live document surface can be handed a popup to open.
+    documentStore !== undefined && pendingMessages.length > 0,
   )
-  const { openThoughtProcess, thoughtProcessDialog } = useThoughtProcessDialog(
+  const { openPostedRun, openThoughtProcess, thoughtProcessDialog } = useThoughtProcessDialog(
     pendingMessages,
     resolveAgentIdentity,
     threadId,
     token,
+    steering,
   )
+  const menu = useFeedMessageMenu(channelId, channel, threadId ?? undefined)
+  const conversation = useMemo(() => channelId
+    ? { channelId, menu, openPostedRun: readOnly ? undefined : openPostedRun } : null,
+  [channelId, menu, openPostedRun, readOnly])
   // Thread-anchored runs render under the message their reply will hang from;
   // only the channel feed shows those, since a reply panel is already scoped.
   const pendingByRoot = useMemo(
@@ -285,10 +340,19 @@ export const ChannelMessageFeed = ({
     meUserId,
     personalAssistantPresenceByIdentity,
   })
-  const { collapsedDateKeys, toggleDateKey, visibleFeedItems } = useCollapsedFeedDates(feedItems)
+  const conversationScope = scopeKey ?? `${channelId}:${threadId}:${thinkingSurface}`
+  const { dateFocusRef, focusedDateKey, onDateFocusCapture } = useFeedDateFocus(conversationScope)
+  const { collapsedDateKeys, toggleDateKey, visibleFeedItems } = useCollapsedFeedDates(feedItems, revealMessageId)
+  const firstDate = visibleFeedItems[0]?.kind === 'date' ? visibleFeedItems[0] : null
+  const transcriptItems = firstDate ? visibleFeedItems.slice(1) : visibleFeedItems
+  // The transcript owns measured rows and its initial scroll position. Mount it
+  // with actual content, rather than turning a pre-existing empty list into the
+  // whole history when the first read answers.
+  const hasTranscript = feedItems.length > 0 || optimisticMessages.length > 0
+    || pendingMessages.length > 0 || showLivenessHint || documentChips.length > 0
   // Index of the last actual message; a deleted message only leaves a tombstone
   // bubble when something follows it (otherwise it just disappears).
-  const lastMessageIndex = visibleFeedItems.reduce(
+  const lastMessageIndex = transcriptItems.reduce(
     (acc, entry, index) => (entry.kind === 'message' ? index : acc),
     -1,
   )
@@ -296,7 +360,7 @@ export const ChannelMessageFeed = ({
   return (
     <FeedConversationContext.Provider value={conversation}>
       <FeedMessageRefsContext.Provider value={messageRefs}>
-        <div className="admin-chat-feed" data-message-feed>
+        <div ref={dateFocusRef} className="admin-chat-feed" data-message-feed onFocusCapture={onDateFocusCapture}>
           {historyStatus?.isLoadingOlder ? (
             <div
               aria-live="polite"
@@ -339,40 +403,28 @@ export const ChannelMessageFeed = ({
             )
           ) : null}
 
-          {visibleFeedItems.map((item, index) => {
-            if (item.kind === 'date') {
-              const collapsed = collapsedDateKeys.has(item.key)
-              return (
-                <div key={`date:${item.key}`} className="admin-date-sep">
-                  <button
-                    aria-expanded={!collapsed}
-                    className="admin-date-pill admin-date-pill-button"
-                    onClick={() => toggleDateKey(item.key)}
-                    type="button"
-                  >
-                    {item.label}
-                    <svg
-                      className={[
-                        'h-3 w-3 flex-shrink-0 transition-transform',
-                        collapsed ? '-rotate-90' : '',
-                      ].join(' ')}
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      viewBox="0 0 24 24"
-                    >
-                      <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-                </div>
-              )
-            }
+          {firstDate ? <FeedDateDivider key={firstDate.key} item={firstDate}
+            collapsed={collapsedDateKeys.has(firstDate.key)}
+            onToggle={toggleDateKey} /> : null}
+          {hasTranscript ? <VirtualTranscript bounded={bounded} items={transcriptItems} follow={follow}
+            initialPosition={initialPosition} scopeKey={conversationScope}
+            itemKey={(item) => item.kind === 'date' ? `date:${item.key}` : item.message.id}
+            retainKeys={[editingMessageId, activeActionMessageId, revealMessageId, focusedDateKey]}
+            renderItem={(item, index) => {
+            if (item.kind === 'date') return <FeedDateDivider item={item}
+              collapsed={collapsedDateKeys.has(item.key)} onToggle={toggleDateKey} />
 
             if (item.message.deletedAt) {
               return index < lastMessageIndex ? <DeletedBubble key={item.message.id} /> : null
             }
 
             // A ticket work thread's event row: why its agent woke, not a message.
+            const accessEvent = item.message.metadata?.channelAccess
+            if (item.message.role === 'system' && !item.message.restricted &&
+              (accessEvent === 'requested' || accessEvent === 'requestClosed' || accessEvent === 'granted')) {
+              return <ChannelAccessNotice message={item.message} channelId={channelId}
+                canGrant={canGrantChannelAccess && !projectedReceipt} />
+            }
             const workEvent = ticketWorkEventOf(item.message)
             if (workEvent) {
               return <TicketWorkEventRow event={workEvent} key={item.message.id} message={item.message} />
@@ -390,6 +442,9 @@ export const ChannelMessageFeed = ({
             return (
               <Fragment key={item.message.id}>
                 <ChannelMessageRow
+                  projectedReceipt={projectedReceipt}
+                  readOnly={projectedReceipt || readOnly}
+                  authorIdentities={authorIdentities}
                   channelAdminOnlyPosting={channelAdminOnlyPosting}
                   viewerCanConfigureAnnouncements={viewerCanConfigureAnnouncements}
                   activeActionMessageId={activeActionMessageId}
@@ -404,6 +459,10 @@ export const ChannelMessageFeed = ({
                   meDisplayName={meDisplayName}
                   meUserId={meUserId}
                   message={item.message}
+                  steeringNote={steering?.subLine?.messageId === item.message.id ? steering.subLine.text : undefined}
+                  // The newest message never folds; an older one folds unless
+                  // it was drawn whole (`CollapsibleMessageText`).
+                  folded={index < lastMessageIndex}
                   personalAssistantPresence={personalAssistantPresence}
                   renderContent={renderContent}
                   resolveReactorName={resolveReactorName}
@@ -415,6 +474,7 @@ export const ChannelMessageFeed = ({
                   onChangeEditingContent={onChangeEditingContent}
                   onConfirmDelete={onConfirmDelete}
                   onOpenAttachment={openAttachment}
+                  onOpenThoughtProcess={openPostedRun}
                   onOpenThread={onOpenThread}
                   onSelectAgent={onSelectAgent}
                   onSelectUser={onSelectUser}
@@ -426,8 +486,7 @@ export const ChannelMessageFeed = ({
                 {anchoredThinking.map((entry) => renderThinkingBubble(entry))}
               </Fragment>
             )
-          })}
-
+          }} footer={<>
           {optimisticMessages.map((entry) => (
             <OptimisticMessageRow
               entry={entry}
@@ -450,19 +509,15 @@ export const ChannelMessageFeed = ({
             thinkingSurface={thinkingSurface}
             token={token}
           />
-          {/*
-            The ambient line, last so it sits directly under the newest row. It is
-            anonymous by design — no avatar, no agent name — because no run exists
-            yet and the engagement decision may still decline.
-          */}
+          {/* No run exists yet; the anonymous line carries no agent identity. */}
           {showLivenessHint ? <AgentLivenessHint /> : null}
 
           {documentChips}
-
+          <div className="h-3" />
+          </>} /> : null}
           {attachmentViewer}
           {documentDialog}
           {thoughtProcessDialog}
-          <div className="h-3" />
         </div>
       </FeedMessageRefsContext.Provider>
     </FeedConversationContext.Provider>

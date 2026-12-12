@@ -1,0 +1,42 @@
+{
+  "catalogId": "a2910ce0-bdb8-4662-bb02-7df59e47adce",
+  "slug": "figma",
+  "kind": "connector",
+  "name": "nessie-figma",
+  "metadata": {
+    "name": "figma",
+    "displayName": "Figma",
+    "description": "Read Figma files and design context, generate code from frames, and write content to the canvas.",
+    "vendor": "Figma",
+    "websiteUrl": "https://www.figma.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developers.figma.com/docs/figma-mcp-server/",
+    "categories": [
+      "productivity"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.figma.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Figma account. Figma admits new MCP clients through a waitlist.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Figma account. Figma admits new MCP clients through a waitlist.",
+    "aliases": [
+      "figma",
+      "design",
+      "prototypes"
+    ]
+  }
+}

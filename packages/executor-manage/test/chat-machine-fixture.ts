@@ -13,6 +13,7 @@ export const withChatMachines = async (action: (world: LeaseWorld, machines: str
       const descriptor = localAppsDescriptor(1)
       await prisma.executor.create({ data: {
         id, organizationId: world.organizationId, pairingOwnerUserId: world.holderId,
+        pairingTeamId: world.holderContext.tenant.teamId,
         label, scopeKind: 'private', status: 'online', lastSeenAt: new Date(),
         authorizationRevision: 1, profiles: ['workspace_sandbox'],
         privateAssignments: { create: [

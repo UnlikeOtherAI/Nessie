@@ -1,9 +1,9 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 
 import type { CommsConnectionSummary } from '../../../lib/api-client'
-import { connectionAnchorId } from '../../../lib/connection-anchor'
 import { Switch } from '../../../components/primitives/Switch'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { FormError } from '../../../components/shared/FormActions'
@@ -11,24 +11,24 @@ import { KeyValueList } from '../../../components/shared/KeyValueList'
 import { Section } from '../../../components/shared/PageBody'
 import { QueryState } from '../../../components/shared/QueryState'
 import { Row, RowList } from '../../../components/shared/RowList'
+import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
 import {
   useCommsConnection,
   useDeleteCommsData,
   useDisconnectCommsConnection,
   useResyncCommsConnection,
-  useStartCommsConnection,
   useUpdateCommsResources,
 } from '../../../facades/connections/hooks'
 import { useSendGrants } from '../../../facades/gmail/hooks'
 import { AddSendAuthorization } from './AddSendAuthorization'
 import { ConnectionPermissions } from './ConnectionPermissions'
-import { PROVIDER_LABEL } from './connection-tabs'
+import { PROVIDER_LABEL } from '../../../facades/connections/connection-tabs'
 import { SendAuthorizationSection } from './SendAuthorizationSection'
 
 /**
  * A Google, Microsoft or Slack account's own sections on its page (plan §8.2):
  * status and data (open, resync, sign in again, disconnect, delete imported
- * data), Permissions, Acting on your behalf, and the channels and labels it
+ * data), Permissions, Calendar assistance, and the channels and labels it
  * includes. Flat sections under the page's one header; Disconnect and Delete
  * imported data stay two acts, because only one of them removes what was
  * imported.
@@ -45,28 +45,33 @@ const errorText = (cause: unknown, fallback: string): string =>
 /** How many of the channels and labels an import found are included, in words. */
 export const CommsAccountSections = ({ connection }: { connection: CommsConnectionSummary }) => {
   const { t, i18n } = useTranslation('settingsConnections')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const detail = useCommsConnection(connection.id)
   const sendGrants = useSendGrants()
   const updateResources = useUpdateCommsResources()
   const resync = useResyncCommsConnection()
   const disconnect = useDisconnectCommsConnection()
   const deleteData = useDeleteCommsData()
-  const start = useStartCommsConnection()
+  const start = useAuthorizeCommsConnection()
   const [pendingAction, setPendingAction] = useState<PendingAction>(null)
   const [error, setError] = useState<string | null>(null)
 
   const isDisconnected = connection.status === 'disconnected'
   const providerLabel = PROVIDER_LABEL[connection.provider]
   const isGoogle = connection.provider === 'google'
+  // Google and Microsoft each have a capability catalog; Slack has none.
+  const hasCatalog = isGoogle || connection.provider === 'microsoft'
   const gmailReadAvailable = detail.data?.capabilities.some((capability) =>
     capability.id === 'gmail.read' && capability.granted && !capability.blocked) === true
+
+  const calendarWriteAvailable = connection.status === 'active' && detail.data?.capabilities.some((capability) =>
+    capability.id === 'calendar.write' && capability.granted && !capability.blocked) === true
+  const hasStandingGrant = sendGrants.data?.grants.some((grant) => grant.connectionId === connection.id) === true
 
   const signInAgain = async () => {
     setError(null)
     try {
-      const result = await start.mutateAsync({ connectionId: connection.id, provider: connection.provider })
-      window.location.assign(result.authorizeUrl)
+      await start.authorize({ connectionId: connection.id, provider: connection.provider })
     } catch (cause) {
       setError(errorText(cause, `${providerLabel} could not start the sign-in. Try again.`))
     }
@@ -106,8 +111,14 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
   ]
 
   return (
-    <div className="grid gap-8" id={connectionAnchorId(connection.id)}>
+    <div className="grid gap-8">
       <Section title={t('card.statusData')}>
+        {/* Why this account has no Edit: its name, address and sign-in are its provider's. */}
+        {connection.provider === 'google' || connection.provider === 'microsoft' ? (
+          <p className="pb-3 text-sm text-[color:var(--tx2)]" data-testid="provider-managed">
+            {t('card.providerManaged', { provider: providerLabel })}
+          </p>
+        ) : null}
         <div className="flex flex-wrap gap-2">
           {isGoogle && connection.status === 'active' && gmailReadAvailable ? (
             <button
@@ -159,26 +170,29 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
         <KeyValueList items={keyValueItems} layout="grid" />
         {/* Raw scope strings answer no question once the readable capability
             rows exist; they stay only for a provider with no catalog. */}
-        {!isGoogle && connection.grantedScopes.length > 0 ? (
+        {!hasCatalog && connection.grantedScopes.length > 0 ? (
           <p className="break-words text-[11px] text-[color:var(--tx3)]">{connection.grantedScopes.join(', ')}</p>
         ) : null}
         <FormError>{error}</FormError>
       </Section>
 
+      {hasCatalog && detail.data && detail.data.capabilities.length > 0 ? (
+        <Section
+          description={t('permissions.description')}
+          title={t('permissions.title')}
+        >
+          <div id={isGoogle ? 'google-mail-permissions' : undefined} tabIndex={-1}>
+            <ConnectionPermissions capabilities={detail.data.capabilities} connection={connection} />
+          </div>
+        </Section>
+      ) : null}
       {isGoogle && detail.data ? (
         <>
-          {detail.data.capabilities.length > 0 ? (
-            <Section
-              description={t('permissions.description')}
-              title={t('permissions.title')}
-            >
-              <ConnectionPermissions capabilities={detail.data.capabilities} connection={connection} />
-            </Section>
-          ) : null}
-          <Section title={t('send.acting')}>
+          {calendarWriteAvailable || hasStandingGrant ? <Section title={t('send.acting')}>
             <SendAuthorizationSection connectionId={connection.id} />
-            <AddSendAuthorization connection={connection} existing={sendGrants.data?.grants ?? []} />
-          </Section>
+            {calendarWriteAvailable ? <AddSendAuthorization
+              connection={connection} existing={sendGrants.data?.grants ?? []} /> : null}
+          </Section> : null}
         </>
       ) : null}
 

@@ -1,13 +1,20 @@
+import { isAuthSessionRevoked } from '../services/auth-session-registry.js'
+import { hasActiveUserSession } from '../services/refresh-session-management.js'
 import type { ServerResponse } from 'node:http'
 import type { PrismaClient } from '@prisma/client'
 import {
   createPgPool,
+  readTeamDirectoryCursor,
+  readTeamDirectoryReplay,
+  invalidateUoaLiveCaches,
   PgRealtimeTransport,
   parseLastRealtimeEventId,
   type ThreadStreamEvent,
   type WsEventMessage,
 } from '@nessie/runtime'
-import type { DocumentSseEventName, SseEvent, WsScope } from '@nessie/schemas'
+import type { DocumentSseEventName, SseEvent, UoaSessionIdentity, WsScope } from '@nessie/schemas'
+import { initializeWsDirectoryCursor } from './ws-directory-registration.js'
+import { createWsDirectoryRecovery } from './ws-directory-recovery.js'
 import { createConnectionHydration } from './connection-hydration.js'
 import { createRealtimeDeliveryEntitlements } from './delivery-entitlements.js'
 import { canReadSpaceForDocumentLane } from './knowledge-page-entitlement.js'
@@ -36,14 +43,19 @@ export type { RealtimeFanOutLogger } from './watermark.js'
 
 
 export const createRealtimeHub = async (input: {
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
   canAccessChannelEvent?: (input: {
+    uoaIdentity?: UoaSessionIdentity
     channelId: string
     organizationId: string
+    teamId?: string
     userId: string
   }) => Promise<boolean>
   canAccessDashboardEvent?: (input: {
+    uoaIdentity?: UoaSessionIdentity
     dashboardId: string
     organizationId: string
+    teamId?: string
     userId: string
   }) => Promise<boolean>
   databaseUrl: string
@@ -63,31 +75,74 @@ export const createRealtimeHub = async (input: {
     min: input.poolMin,
   })
   const transport = new PgRealtimeTransport(pool, input.databaseUrl)
+  const entitlements = createRealtimeDeliveryEntitlements(input.prisma, input.humanAuthority)
   const {
     deliverNotification,
+    sessions, threadConnectionStillEntitled, canReadUserReplay, resetConnectionGates,
     documentConnections,
+    subscribeDocumentEvents,
     threadSseConnections,
     userSseConnections,
     wsConnections,
   } = createWsNotificationDelivery({
     ...input,
+    isSessionActive: async (userId, sessionId) => {
+      const [active, revoked] = await Promise.all([
+        hasActiveUserSession(input.prisma, userId, sessionId),
+        isAuthSessionRevoked(input.prisma, sessionId),
+      ])
+      return active && !revoked
+    },
+    invalidatePersonDisplays: async (scopes) => {
+      const ids = [...new Set(scopes.flatMap(scope => scope.kind === 'team' ? [scope.organizationId] : []))]
+      if (!ids.length) return
+      const organizations = await input.prisma.organization.findMany({ where: { id: { in: ids } },
+        select: { externalOrgId: true } })
+      for (const organization of organizations) {
+        if (organization.externalOrgId) invalidateUoaLiveCaches(organization.externalOrgId)
+      }
+    },
     entitlements: {
-      ...createRealtimeDeliveryEntitlements(input.prisma),
+      ...entitlements,
       // Lives here rather than in `delivery-entitlements.ts` because it needs
       // `@nessie/knowledge` — the space viewer, `canReadSpace`, and the
       // every-version-readable rule the page routes already enforce. The lane
       // memoises it for 5 s per connection.
-      canAccessKnowledgePage: (page) => canReadSpaceForDocumentLane(input.prisma, page),
+      canAccessKnowledgePage: (page) => canReadSpaceForDocumentLane(input.prisma, page, input.humanAuthority),
     },
   })
 
   const { hydrateThreadConnection, hydrateUserConnection, resyncRegisteredConnections } =
     createConnectionHydration({
       logger: input.logger,
+      sessions, canReadUserReplay, resetConnectionGates,
+      canReadThread: threadConnectionStillEntitled,
+      canReadTeam: (connection) => connection.teamId
+        ? entitlements.canAccessTeamEvent?.({ organizationId: connection.organizationId,
+          selectedTeamId: connection.teamId, teamId: connection.teamId,
+          userId: connection.userId, uoaIdentity: connection.uoaIdentity }) ?? Promise.resolve(false)
+        : Promise.resolve(false),
       threadSseConnections,
       transport,
       userSseConnections,
     })
+
+  const invalidateDisplays = async (organizationId: string): Promise<void> => {
+    const organization = await input.prisma.organization.findUnique({ where: { id: organizationId },
+      select: { externalOrgId: true } })
+    if (organization?.externalOrgId) invalidateUoaLiveCaches(organization.externalOrgId)
+  }
+  const directoryRecovery = createWsDirectoryRecovery({ connections: wsConnections,
+    invalidateDisplays,
+    canReadTeam: async connection => await sessions.admits(connection) && connection.teamId
+      ? entitlements.canAccessTeamEvent?.({ organizationId: connection.organizationId,
+        selectedTeamId: connection.teamId, teamId: connection.teamId,
+        userId: connection.userId, uoaIdentity: connection.uoaIdentity }) ?? Promise.resolve(false)
+      : Promise.resolve(false),
+    readAfter: scope => readTeamDirectoryReplay(pool, scope),
+    onError: error => input.logger?.warn({ error: error instanceof Error ? error.name : 'unknown' },
+      'WebSocket directory recovery failed'),
+  })
 
   // A dropped LISTEN re-listens by itself, which restores future notifications
   // and nothing else: the connections this replica is already holding are kept
@@ -96,7 +151,11 @@ export const createRealtimeHub = async (input: {
   // half that closes it — every registered connection is re-read from its own
   // watermark as soon as the LISTEN comes back.
   await transport.listen(deliverNotification, {
-    onListenRecovered: resyncRegisteredConnections,
+    onListenRecovered: async () => {
+      invalidateUoaLiveCaches()
+      await resyncRegisteredConnections()
+      await directoryRecovery.recoverAll()
+    },
   })
 
   const addThreadSseConnection = async (
@@ -107,6 +166,7 @@ export const createRealtimeHub = async (input: {
     const parsedLastEventId = Number(lastEventId ?? '0')
     const connection: ThreadSseConnection = {
       kind: 'thread',
+      sessionId: typeof request === 'string' ? undefined : request.sessionId,
       channelId: null,
       lastSequence: Number.isFinite(parsedLastEventId) ? parsedLastEventId : 0,
       pending: [],
@@ -117,7 +177,8 @@ export const createRealtimeHub = async (input: {
       viewer:
         typeof request === 'string'
           ? null
-          : { organizationId: request.organizationId, userId: request.userId },
+          : { organizationId: request.organizationId, teamId: request.teamId, userId: request.userId,
+            uoaIdentity: request.uoaIdentity },
     }
     threadSseConnections.add(connection)
 
@@ -137,6 +198,7 @@ export const createRealtimeHub = async (input: {
   ): Promise<UserSseConnection> => {
     const connection: UserSseConnection = {
       kind: 'user',
+      sessionId: request.sessionId,
       channelIds: new Set(request.channelIds),
       hydrating: true,
       lastEventId: parseLastRealtimeEventId(lastEventId),
@@ -144,6 +206,8 @@ export const createRealtimeHub = async (input: {
       pending: [],
       response,
       scopes: request.scopes,
+      teamId: request.teamId,
+      uoaIdentity: request.uoaIdentity,
       userId: request.userId,
     }
 
@@ -172,8 +236,11 @@ export const createRealtimeHub = async (input: {
       request: {
         pageId: string
         spaceId: string
+        sessionId?: string
         organizationId: string
         userId: string
+        teamId?: string
+        uoaIdentity?: UoaSessionIdentity
         clientId: string
       },
       response: ServerResponse,
@@ -184,10 +251,13 @@ export const createRealtimeHub = async (input: {
       // is discarded and a gap is filled from the catch-up route).
       const connection: DocumentSseConnection = {
         kind: 'document',
+        sessionId: request.sessionId,
         pageId: request.pageId,
         spaceId: request.spaceId,
         organizationId: request.organizationId,
         userId: request.userId,
+        teamId: request.teamId,
+        uoaIdentity: request.uoaIdentity,
         clientId: request.clientId,
         response,
         saturated: false,
@@ -205,6 +275,12 @@ export const createRealtimeHub = async (input: {
       data: unknown,
     ): Promise<{ inlined: boolean }> =>
       transport.publishDocumentEphemeral(pageId, organizationId, event, data),
+    /**
+     * Listen to one page's lane events, whichever replica published them —
+     * the presence snapshot's bounded listen. The caller must already have
+     * authorized its reader for the page; this hands over every event on it.
+     */
+    subscribeDocumentEvents,
     close: async (): Promise<void> => {
       threadSseConnections.clear()
       userSseConnections.clear()
@@ -265,8 +341,13 @@ export const createRealtimeHub = async (input: {
      * already written the durable revocation and invalidated its own cache;
      * this only removes the other replicas' TTL wait.
      */
-    publishSessionRevocation: (sessionId: string): Promise<void> =>
-      transport.publishSessionRevocation(sessionId),
+    publishSessionRevocation: (sessionId: string): Promise<void> => {
+      sessions.revoke(sessionId)
+      return transport.publishSessionRevocation(sessionId)
+    },
+    /** Tell every process to drop the UOA decisions it holds for one UOA organisation, or all for `null`. */
+    publishUoaChange: (organizationId: string | null): Promise<void> =>
+      transport.publishUoaChange(organizationId),
     publishSse: async (
       threadId: string,
       event: SseEvent['event'],
@@ -277,25 +358,34 @@ export const createRealtimeHub = async (input: {
       input: {
         data: unknown
         event: string
+        idempotencyKey?: string
         ts?: string
       },
     ): Promise<WsEventMessage> => transport.publishWs(scopes, input),
+    admitsWsSession: (connection: WsConnection) => sessions.admits(connection),
     registerWsConnection: (
       input: {
         close: (code: number, reason: string) => void
         organizationId: string
+        sessionId?: string
         send: (message: WsEventMessage) => void
+        teamId?: string
+        uoaIdentity?: UoaSessionIdentity
         userId: string
       },
     ): WsConnection => {
       const connection: WsConnection = {
         close: input.close,
+        sessionId: input.sessionId,
         organizationId: input.organizationId,
         scopes: [],
         send: input.send,
+        teamId: input.teamId,
+        uoaIdentity: input.uoaIdentity,
         userId: input.userId,
       }
       wsConnections.add(connection)
+      initializeWsDirectoryCursor(connection, wsConnections, scope => readTeamDirectoryCursor(pool, scope))
       return connection
     },
     removeWsConnection: (connection: WsConnection): void => {
@@ -303,6 +393,7 @@ export const createRealtimeHub = async (input: {
     },
     setWsScopes: (connection: WsConnection, scopes: WsScope[]): void => {
       connection.scopes = scopes
+      void directoryRecovery.recover(connection)
     },
   }
 }

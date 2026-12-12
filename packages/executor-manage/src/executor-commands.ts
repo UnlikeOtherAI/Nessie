@@ -1,18 +1,28 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
-import { ExecutorCommandEnvelopeSchema, type ExecutorCommandEnvelope } from '@nessie/schemas'
-import { decryptExecutorCommandJson, encryptExecutorCommandJson, executorCommandDigest } from './executor-command-codec.js'
+import { reserveDevStart } from './dev-session-slots.js'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { isLocalTicketAgent } from './executor-local-ticket-coding.js'
+import { captureHumanAuthorityReference } from '@nessie/runtime'
+import { captureActorAuthorityReference, EXECUTOR_COMMAND_CANCELLED_RESULT, ExecutorCommandEnvelopeSchema,
+  type AuthorizedActionContext, type ExecutorCommandEnvelope } from '@nessie/schemas'
+import { decryptExecutorCommandJson, encryptExecutorCommandJson,
+  executorCommandDigest, executorCommandArgumentDigest } from './executor-command-codec.js'
 import { assertExecutorMcpCallPayload } from './executor-coding-session-owner.js'
+import { stampExecutorSessionCommandAuthority, verifyExecutorSessionCommandAuthority } from './executor-session-command-authority.js'
 import { touchExecutorConversationLeaseForBinding } from './executor-conversation-lease.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { assertExecutorCommandBindingCurrent } from './executor-command-fence.js'
+import { readExecutorCommandAuthority, prepareExecutorCommandAuthority,
+  type ExecutorCommandAuthorityDeps } from './executor-command-authority.js'
 
 export type ExecutorCommandCreateInput = {
+  actorContext?: AuthorizedActionContext
   bindingId: string
   commandId: string
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
   expiresAt: Date
   queueJobId: string
   toolCallId: string
+  ticketStartRole?: 'implementer' | 'reviewer'
   payload: Record<string, unknown>
 }
 
@@ -29,20 +39,23 @@ export type ExecutorCommandCreateInput = {
  * not exactly the binding's (`executor-coding-session-owner.ts`).
  */
 export const createExecutorCommand = async (
-  prisma: Pick<
-    PrismaClient,
-    'agentTicketWork' | 'executorAvailabilityCandidate' | 'executorBinding' | 'executorCommand'
-    | 'executorConversationLease' | 'executorStandingPolicy'
-  >,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: ExecutorCommandCreateInput,
 ): Promise<void> => {
-  await assertExecutorMcpCallPayload(prisma, input.bindingId, input.payload)
+  await assertExecutorMcpCallPayload(prisma, input.bindingId, input.payload, input.actorContext)
+  const payload = await stampExecutorSessionCommandAuthority(prisma, input.bindingId, input.commandId,
+    input.payload, input.actorContext)
   await touchExecutorConversationLeaseForBinding(prisma, input.bindingId)
   await prisma.executorCommand.create({
     data: {
-      argumentDigest: executorCommandDigest(input.payload),
+      argumentDigest: executorCommandArgumentDigest(payload),
+      humanAuthority: input.actorContext && isLocalTicketAgent(input.actorContext) && input.payload.owner
+        ? captureActorAuthorityReference(input.actorContext) as Prisma.InputJsonObject
+        : input.actorContext ? captureHumanAuthorityReference(input.actorContext) : Prisma.JsonNull,
       bindingId: input.bindingId,
-      deliveryPayloadCiphertext: encryptExecutorCommandJson(input.encryptionSecret, input.payload),
+      ...(input.ticketStartRole && isLocalTicketAgent(input.actorContext)
+        ? { ticketStartRole: input.ticketStartRole } : {}),
+      deliveryPayloadCiphertext: encryptExecutorCommandJson(input.encryptionSecret, payload),
       id: input.commandId,
       payloadExpiresAt: input.expiresAt,
       queueJobId: input.queueJobId,
@@ -86,9 +99,11 @@ export const pollExecutorCommandInTransaction = async (
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
   executorId: string,
   now = new Date(),
+  prepared?: { commandId: string; actorContext?: AuthorizedActionContext },
 ): Promise<ExecutorCommandEnvelope | null> => {
     const command = await tx.executorCommand.findFirst({
       where: {
+        ...(prepared ? { id: prepared.commandId } : {}),
         binding: { executorId },
         payloadExpiresAt: { gt: now },
         queueJob: { status: 'processing' },
@@ -97,18 +112,22 @@ export const pollExecutorCommandInTransaction = async (
       include: {
         binding: {
           include: {
-            capabilityRevision: { select: { revision: true } },
+            capabilityRevision: { select: { revision: true, descriptor: true } },
           },
         },
       },
       orderBy: { createdAt: 'asc' },
     })
     if (!command?.deliveryPayloadCiphertext || !command.payloadExpiresAt) return null
+    if (command.cancelRequestedAt) {
+      await settleUndeliveredCommand(tx, encryptionSecret, command.id, EXECUTOR_COMMAND_CANCELLED_RESULT, now)
+      return null
+    }
     try {
       const current = await assertExecutorCommandBindingCurrent(
         tx,
         command.bindingId,
-        { now },
+        { now, actorContext: prepared?.actorContext },
       )
       if (current.executorId !== executorId) {
         throw new ExecutorError(
@@ -128,17 +147,27 @@ export const pollExecutorCommandInTransaction = async (
       }, now)
       return null
     }
-    const payload = decryptExecutorCommandJson(encryptionSecret, command.deliveryPayloadCiphertext)
+    let payload = decryptExecutorCommandJson(encryptionSecret, command.deliveryPayloadCiphertext)
     // The coding-sessions rule once more, as the daemon collects the command:
     // a refusal is its result, stated in words the model can pass on, and never
     // a poll failure that would hold every later command behind it.
     try {
-      await assertExecutorMcpCallPayload(tx, command.bindingId, payload)
+      await assertExecutorMcpCallPayload(tx, command.bindingId, payload, prepared?.actorContext)
+      const scope = await verifyExecutorSessionCommandAuthority(tx, command.bindingId, command.id,
+        payload, prepared?.actorContext)
+      if (scope) payload = { ...payload, codingSessionAuthority: { ...scope,
+        issuedAt: now.toISOString(), expiresAt: new Date(Math.min(now.getTime() + 30_000,
+          command.payloadExpiresAt.getTime())).toISOString() } }
     } catch (error) {
       if (!(error instanceof ExecutorError) || !REFUSED_AT_DELIVERY.has(error.code)) throw error
       await settleUndeliveredCommand(tx, encryptionSecret, command.id, {
         code: error.code, message: error.message, success: false,
       }, now)
+      return null
+    }
+    const refusal = await reserveDevStart(tx, encryptionSecret, command.binding, command.id, payload, now)
+    if (refusal) {
+      await settleUndeliveredCommand(tx, encryptionSecret, command.id, { code: refusal, success: false }, now)
       return null
     }
     return ExecutorCommandEnvelopeSchema.parse({
@@ -159,6 +188,11 @@ export const pollExecutorCommand = async (
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
   executorId: string,
   now = new Date(),
-): Promise<ExecutorCommandEnvelope | null> => prisma.$transaction(
-  (tx) => pollExecutorCommandInTransaction(tx, encryptionSecret, executorId, now),
-)
+  deps: ExecutorCommandAuthorityDeps = {},
+): Promise<ExecutorCommandEnvelope | null> => {
+  const command = await readExecutorCommandAuthority(prisma, executorId, now)
+  if (!command) return null
+  const prepared = await prepareExecutorCommandAuthority(command, deps.humanAuthority)
+  if (!prepared) return null
+  return prisma.$transaction(tx => pollExecutorCommandInTransaction(tx, encryptionSecret, executorId, now, prepared))
+}

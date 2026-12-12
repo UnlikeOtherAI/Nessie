@@ -6,6 +6,7 @@ import type {
   ChannelRecord,
   UserRecord,
 } from '../../lib/api-client'
+import { useContextAction } from '../../components/overlays/useContextAction'
 import { Skeleton } from '../../components/primitives/Skeleton'
 import {
   useMarkThreadRead,
@@ -15,6 +16,7 @@ import {
 import type { ThreadActivity } from '../../facades/threads/activity-hooks'
 import { replyComposerDraftKey } from '../../components/features/channels/composer-draft'
 import { useChannelComposer } from '../../components/features/channels/useChannelComposer'
+import { AlsoSendToChannel } from '../../components/features/channels/AlsoSendToChannel'
 import { ChannelComposer } from '../../components/features/channels/ChannelComposer'
 import { ChannelMessageFeed } from '../../components/features/channels/ChannelMessageFeed'
 import { buildFeedItems } from '../../components/features/channels/channel-feed'
@@ -22,7 +24,7 @@ import { useChannelMessageActions } from '../../components/features/channels/use
 import { OversizePasteDialog } from '../../components/shared/OversizePasteDialog'
 import { useResearchComposerButton } from '../../components/features/deep-water/useResearchComposerButton'
 import { mentionableUsers } from '../../components/features/channels/mention-invite'
-import { useChannelMentions } from './useChannelMentions'
+import { useChannelMentions } from '../../components/features/channels/workspace/useChannelMentions'
 import { splitThreadInboxMessages } from './thread-inbox-presentation'
 
 type ThreadInboxCardProps = {
@@ -71,10 +73,6 @@ export const ThreadInboxCard = ({
     channels,
     mentionUsers,
   })
-  const messages = useMemo(
-    () => (rootQuery.data?.message ? [rootQuery.data.message, ...(repliesQuery.data ?? [])] : []),
-    [repliesQuery.data, rootQuery.data],
-  )
   const inboxMessages = useMemo(
     () => splitThreadInboxMessages(
       rootQuery.data?.message,
@@ -95,7 +93,6 @@ export const ThreadInboxCard = ({
     currentUserId: currentUser.id,
     draftKey: replyComposerDraftKey(activity.rootMessageId),
     getSendExtras,
-    threadMessages: messages,
   })
   // Research started from this card's composer comes back under its reply thread.
   const researchButton = useResearchComposerButton(composer.message, {
@@ -106,7 +103,19 @@ export const ThreadInboxCard = ({
       threadId: activity.threadId,
     },
   })
-  const markRead = useMarkThreadRead()
+  const markRead = useMarkThreadRead(activity.threadId)
+  const markCardRead = () => markRead.mutate({
+    lastReadMessageId: activity.latestReply.id,
+    rootMessageId: activity.rootMessageId,
+    threadId: activity.threadId,
+  })
+  const context = useContextAction(activity.threadTitle ?? activity.channelLabel, {
+    disabled: !activity.unread || markRead.isPending,
+    icon: 'check',
+    id: 'mark-read',
+    label: t('threadInbox.markRead'),
+    onPress: markCardRead,
+  })
   const messageActions = useChannelMessageActions(activity.threadId)
   const agentMap = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents])
   const isLoading = rootQuery.isLoading || repliesQuery.isLoading
@@ -123,6 +132,7 @@ export const ThreadInboxCard = ({
     >
       <div className="flex items-start justify-between gap-3 border-b border-[color:var(--sep)] px-5 py-3">
         <button
+          {...context.gestures}
           className="min-w-0 text-left outline-none focus-visible:rounded focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           onClick={onOpen}
           type="button"
@@ -149,16 +159,13 @@ export const ThreadInboxCard = ({
             {activity.unread ? ` · ${t('threadInbox.newActivity')}` : ''}
           </div>
         </button>
+        {context.menu}
         <div className="flex flex-shrink-0 items-center gap-2">
           {activity.unread ? (
             <button
               className="admin-button admin-button-primary"
               disabled={markRead.isPending}
-              onClick={() => markRead.mutate({
-                lastReadMessageId: activity.latestReply.id,
-                rootMessageId: activity.rootMessageId,
-                threadId: activity.threadId,
-              })}
+              onClick={markCardRead}
               type="button"
             >
               {markRead.isPending ? t('threadInbox.markingRead') : t('threadInbox.markRead')}
@@ -184,7 +191,8 @@ export const ThreadInboxCard = ({
       ) : null}
       {!isLoading && !hasFailed ? (
         <>
-          <ChannelMessageFeed
+          <ChannelMessageFeed bounded follow={false} initialPosition="preserve"
+            readOnly={channel?.viewerCanPost === false}
             channelId={activity.channelId}
             agentById={agentMap}
             agentMap={agentMap}
@@ -237,7 +245,8 @@ export const ThreadInboxCard = ({
               <span aria-hidden="true" className="h-px flex-1 bg-[color:var(--sep)]" />
             </button>
           ) : null}
-          <ChannelMessageFeed
+          <ChannelMessageFeed bounded follow={false} initialPosition="preserve"
+            readOnly={channel?.viewerCanPost === false}
             channelId={activity.channelId}
             agentById={agentMap}
             agentMap={agentMap}
@@ -264,20 +273,18 @@ export const ThreadInboxCard = ({
             onStartEdit={messageActions.startEdit}
             onSubmitEdit={(messageId) => void messageActions.submitEdit(messageId)}
           />
-          <label className="flex items-center gap-2 px-5 pb-1 text-xs text-[color:var(--tx2)]">
-            <input
-              checked={alsoSendToChannel}
-              className="accent-[var(--accent)]"
-              onChange={(event) => setAlsoSendToChannel(event.target.checked)}
-              type="checkbox"
-            />
-            {t('threadInbox.alsoSendTo', { channel: channelContextLabel(channel ?? undefined, activity.channelLabel) })}
-          </label>
-          <ChannelComposer
+          <AlsoSendToChannel
+            checked={alsoSendToChannel}
+            disabled={composer.isSendPending || composer.hasUnresolvedAttempt}
+            label={t('threadInbox.alsoSendTo', { channel: channelContextLabel(channel ?? undefined, activity.channelLabel) })}
+            onChange={setAlsoSendToChannel}
+          />
+          {channel?.viewerCanPost !== false ? <ChannelComposer
             attachments={composer.attachments}
             inviteErrors={composer.inviteErrors}
             invitingAgentId={composer.invitingAgentId}
             isSendPending={composer.isSendPending}
+            hasUnresolvedAttempt={composer.hasUnresolvedAttempt}
             sendError={composer.sendError}
             mentionEntities={mentionEntities}
             mentionRef={composer.mentionRef}
@@ -298,7 +305,7 @@ export const ThreadInboxCard = ({
             onSubmitText={(text, agentMentions) => void composer.sendText(text, agentMentions)}
             researchButton={researchButton}
             secretCapture={composer.secretCapture}
-          />
+          /> : null}
         </>
       ) : null}
 

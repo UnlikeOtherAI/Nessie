@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import type { GoogleCapability, GoogleCapabilityId } from './google-capability-ids.js'
 
 /**
  * The Google capability catalog — the single source of truth for which OAuth
@@ -14,38 +14,7 @@ import { z } from 'zod'
  * See docs/plans/2026-08-31-google-workspace-email-calendar.md §3.
  */
 
-export const GoogleCapabilityIdSchema = z.enum([
-  'gmail.read',
-  'gmail.compose',
-  'gmail.send',
-  'gmail.modify',
-  'calendar.read',
-  'calendar.freebusy',
-  'calendar.write',
-  'meet.create',
-  'contacts.read',
-])
-export type GoogleCapabilityId = z.infer<typeof GoogleCapabilityIdSchema>
-
-/**
- * Google's own verification tiers. `restricted` scopes require a CASA security
- * assessment for a public OAuth client; the internal-use exception applies only
- * when every user belongs to the same Team/Cloud Identity organization,
- * the Cloud project is owned by that organization, AND the consent screen is
- * Internal — not merely because the deployment is self-hosted.
- */
-export type GoogleScopeTier = 'basic' | 'sensitive' | 'restricted'
-
-export type GoogleCapability = {
-  id: GoogleCapabilityId
-  /** Every scope that must be granted for the capability to be usable. */
-  scopes: readonly string[]
-  label: string
-  /** One plain sentence, shown verbatim on the consent and scope-request cards. */
-  explains: string
-  risk: 'read' | 'write' | 'send'
-  tier: GoogleScopeTier
-}
+export * from './google-capability-ids.js'
 
 /**
  * Identity scopes are requested on every connect so the account can be
@@ -153,16 +122,72 @@ export const GOOGLE_CAPABILITIES: readonly GoogleCapability[] = [
     risk: 'read',
     tier: 'sensitive',
   },
+  {
+    id: 'drive.read',
+    // Search, metadata and file content are one restricted grant: Drive has no
+    // narrower scope that can search a person's existing files (`drive.file`
+    // reaches only files Nessie created or the person picked for it).
+    scopes: ['https://www.googleapis.com/auth/drive.readonly'],
+    label: 'Find and read your Google Drive files',
+    explains:
+      'Search your Drive, see file details and read the text of your files. '
+      + 'Nothing in Drive is changed.',
+    risk: 'read',
+    tier: 'restricted',
+  },
+  {
+    id: 'docs.read',
+    scopes: ['https://www.googleapis.com/auth/documents.readonly'],
+    label: 'Read your Google Docs',
+    explains: 'Read the text of a document you name or link to.',
+    risk: 'read',
+    tier: 'sensitive',
+  },
+  {
+    id: 'docs.write',
+    // Google has no create-and-append-only scope: `documents` also reads and
+    // edits every document, and the copy says so. Nessie still asks before
+    // each write.
+    scopes: ['https://www.googleapis.com/auth/documents'],
+    label: 'Create and add to your Google Docs',
+    explains:
+      'Create documents and add text to them. This also grants reading your '
+      + 'documents; Nessie asks you before each change.',
+    risk: 'write',
+    tier: 'sensitive',
+  },
+  {
+    id: 'sheets.read',
+    scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
+    label: 'Read your Google Sheets',
+    explains: 'Read cells and tabs in a spreadsheet you name or link to.',
+    risk: 'read',
+    tier: 'sensitive',
+  },
+  {
+    id: 'sheets.write',
+    scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+    label: 'Add and change rows in your Google Sheets',
+    explains:
+      'Add rows to a spreadsheet and replace the values in a range. This also '
+      + 'grants reading your spreadsheets; Nessie asks you before each change.',
+    risk: 'write',
+    tier: 'sensitive',
+  },
+  {
+    id: 'slides.read',
+    scopes: ['https://www.googleapis.com/auth/presentations.readonly'],
+    label: 'Read your Google Slides',
+    explains: 'Read the text and speaker notes of a presentation you name or link to.',
+    risk: 'read',
+    tier: 'sensitive',
+  },
 ]
-
-const BY_ID = new Map<GoogleCapabilityId, GoogleCapability>(
-  GOOGLE_CAPABILITIES.map((capability) => [capability.id, capability]),
-)
 
 export const getGoogleCapability = (
   id: GoogleCapabilityId,
 ): GoogleCapability => {
-  const capability = BY_ID.get(id)
+  const capability = GOOGLE_CAPABILITIES.find((entry) => entry.id === id)
   if (!capability) {
     // Unreachable while the enum and the table agree; a loud throw beats a
     // silent undefined that would widen or narrow a scope request.
@@ -170,15 +195,6 @@ export const getGoogleCapability = (
   }
   return capability
 }
-
-/**
- * The default set when a caller names none — today's behaviour before the
- * catalog existed, so an unchanged client connects byte-identically.
- */
-export const DEFAULT_GOOGLE_CAPABILITIES: readonly GoogleCapabilityId[] = [
-  'gmail.read',
-  'meet.create',
-]
 
 /** Every scope for a capability set, de-duplicated, plus identity scopes. */
 export const scopesForCapabilities = (
@@ -226,19 +242,3 @@ export const usableCapabilities = (input: {
       && capabilityIsGranted(capability.id, input.grantedScopes),
   ).map((capability) => capability.id)
 }
-
-/** Parse a caller-supplied capability list, rejecting anything unknown. */
-export const GoogleCapabilityListSchema = z
-  .array(GoogleCapabilityIdSchema)
-  .min(1)
-  .max(GOOGLE_CAPABILITIES.length)
-
-/**
- * What the in-chat `google_scope_request` card asks of the person: `connect`
- * when they have no usable Google connection yet, so there is no account to
- * grant a permission on, and `grant` when their account lacks the capability.
- * The worker writes it from the typed credential failure; a card written
- * before the field existed reads as `grant`.
- */
-export const GoogleScopeRequestRemedySchema = z.enum(['connect', 'grant'])
-export type GoogleScopeRequestRemedy = z.infer<typeof GoogleScopeRequestRemedySchema>

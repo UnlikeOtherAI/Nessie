@@ -4,37 +4,180 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./email-media": {
+      "types": "./src/email-media.ts",
+      "default": "./dist/email-media.js"
+    },
+    "./email-document-links": {
+      "types": "./src/email-document-links.ts",
+      "default": "./dist/email-document-links.js"
+    },
+    "./email-body-media": {
+      "types": "./src/email-body-media.ts",
+      "default": "./dist/email-body-media.js"
+    },
+    "./document-public-links": {
+      "types": "./src/document-public-links.ts",
+      "default": "./dist/document-public-links.js"
+    },
+    "./kelpie": {
+      "types": "./src/kelpie.ts",
+      "default": "./dist/kelpie.js"
+    },
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.js"
+    },
+    "./personal-guest": {
+      "types": "./src/personal-guest.ts",
+      "default": "./dist/personal-guest.js"
+    },
+    "./agent-run-start": {
+      "types": "./src/agent-run-start.ts",
+      "default": "./dist/agent-run-start.js"
+    },
+    "./run-billing-origin": {
+      "types": "./src/run-billing-origin.ts",
+      "default": "./dist/run-billing-origin.js"
+    },
+    "./google-calendar-transport": {
+      "types": "./src/google-calendar-transport.ts",
+      "default": "./dist/google-calendar-transport.js"
+    },
+    "./telephone-call-admission": {
+      "types": "./src/telephone-call-admission.ts",
+      "default": "./dist/telephone-call-admission.js"
+    },
+    "./uoa-billing": {
+      "types": "./src/uoa-billing.ts",
+      "default": "./dist/uoa-billing.js"
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "test:mcp-mail": "node --test --test-concurrency=1 --import tsx test/connected-mail-external.test.ts test/connected-mail.test.ts",
+    "test:email-media-agents": "node --test --test-concurrency=1 --import tsx test/email-media.test.ts test/email-media-db.test.ts",
+    "test:email-media": "node --test --test-concurrency=1 --import tsx test/email-body.test.ts test/email-media.test.ts test/email-media-db.test.ts test/email-signature.test.ts test/email-signature-inline-images.test.ts test/email-signature-public-check.test.ts",
+    "test:document-public-links": "node --test --import tsx test/document-public-links.test.ts",
+    "test:family-calendar": "node --test --test-concurrency=1 --import tsx test/calendar-connections-db.test.ts test/team-calendar-events.test.ts",
+    "test:family-me": "node --test --test-concurrency=1 --import tsx test/person-settings-db.test.ts test/calendar-connections-db.test.ts",
+    "test:agent-templates": "node --test --test-concurrency=1 --import tsx test/agent-templates.test.ts test/agent-templates-db.test.ts test/sub-agent-templates-db.test.ts test/nessie-recruits-hire-db.test.ts test/nessie-recruits-registry.test.ts test/family-helpers-db.test.ts",
+    "test:sub-agent-templates": "node --test --test-concurrency=1 --import tsx test/sub-agent-templates.test.ts test/sub-agent-templates-db.test.ts test/agent-specialists-db.test.ts",
+    "test:agent-portraits": "node --test --test-concurrency=1 --import tsx test/agent-portrait-card.test.ts test/agent-avatar-seam.test.ts test/agent-avatar-style-db.test.ts test/agent-portrait-redraw-db.test.ts test/nessie-recruits-hire-db.test.ts",
+    "test:browser-contract": "node ../../scripts/run-browser-billing-contract.mjs",
+    "test:app-release-agent": "node --test --test-concurrency=1 --import tsx test/app-release-agent.test.ts",
+    "test:document-triggers": "node --test --test-concurrency=1 --import tsx test/trigger-document-config-db.test.ts test/trigger-type-availability.test.ts",
+    "test:issue-triage": "node --test --test-concurrency=1 --import tsx test/trigger-internal-event-config-db.test.ts test/task-event-origin-db.test.ts",
+    "test:sentry-webhooks": "node --test --test-concurrency=1 --import tsx test/sentry-webhook-payload.test.ts",
+    "test:trigger-visibility": "node --test --test-concurrency=1 --import tsx test/trigger-visibility-db.test.ts test/trigger-done-db.test.ts test/trigger-carried-authority.test.ts",
+    "test:executor-private-assignments": "node --test --test-concurrency=1 --import tsx test/executor-assignment-roster.test.ts",
+    "test:tenant-handoff": "node --test --test-concurrency=1 --import tsx test/uoa-org-provisioning.test.ts",
+    "test:calls": "node --test --test-concurrency=1 --import tsx test/call-links.test.ts test/call-links-tenancy-db.test.ts test/call-start-db.test.ts test/call-realtime.test.ts",
+    "test:agent-owner-source": "node --test --test-concurrency=1 --import tsx test/agent-owner-source-postgres.test.ts test/agent-list.test.ts",
+    "test:deepcrm-display": "node --test --import tsx test/uoa-team-roster-org-role.test.ts",
+    "test:enterprise-sso": "node --test --test-concurrency=1 --import tsx test/live-person-display.test.ts test/automatic-membership-grant.test.ts test/project-board-authority.test.ts test/uoa-team-roster-org-role.test.ts",
+    "test:boot-queries": "node --test --test-concurrency=1 --import tsx test/agent-list.test.ts test/agent-list-deleted-db.test.ts test/agent-conversation-summary.test.ts test/team-boundary-db.test.ts",
+    "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/agent-conversations.test.ts test/agent-conversation-summary.test.ts",
+    "test:agent-page-queries": "node --test --test-concurrency=1 --import tsx test/agent-conversation.test.ts test/agent-conversations.test.ts test/agent-conversation-summary.test.ts",
+    "test:voice-authority": "node --test --test-concurrency=1 --import tsx test/uoa-role-capabilities.test.ts",
+    "test:workflow-delivery": "node --test --test-concurrency=1 --import tsx test/workflow-trigger-create.test.ts test/trigger-type-availability.test.ts",
+    "test:index-pagination": "node --test --test-concurrency=1 --import tsx test/trigger-done-db.test.ts",
+    "test:email-trigger-replies": "node --test --test-concurrency=1 --import tsx test/email-trigger-reply-consent.test.ts test/send-authorization.test.ts test/gmail-drafts.test.ts",
+    "test:platform-skills": "node --test --test-concurrency=1 --import tsx test/agent-store-snapshot-config.test.ts",
+    "test:agent-email-identity": "node --test --test-concurrency=1 --import tsx test/agent-mailbox-identity-db.test.ts test/agent-mailbox-display.test.ts test/uoa-team-names.test.ts test/agent-conversations.test.ts",
+    "test:soft-budgets": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/goal-budget.test.ts test/goal-lifecycle-db.test.ts test/gmail-draft-fetch-boundary.test.ts",
+    "test:kelpie": "node --test --test-concurrency=1 --import tsx test/kelpie-resume-db.test.ts",
+    "test:team-interface": "node --test --test-concurrency=1 --import tsx test/team-interface-db.test.ts",
+    "test:family-helpers": "node --test --test-concurrency=1 --import tsx test/nessie-recruits-registry.test.ts test/agent-store-visibility.test.ts test/agent-store-visibility-db.test.ts test/family-helpers-db.test.ts test/nessie-recruits-hire-db.test.ts",
+    "test:family-chat": "node --test --test-concurrency=1 --import tsx test/team-starting-set-db.test.ts",
+    "test:member-supervision": "node --test --test-concurrency=1 --import tsx test/member-supervision-db.test.ts",
+    "test:supervisor-outcomes": "node --test --test-concurrency=1 --import tsx test/supervision-outcomes-db.test.ts",
+    "test:family-rules": "node --test --test-concurrency=1 --import tsx test/member-instructions.test.ts test/member-agent-rules-db.test.ts",
+    "test:family-helper-tools": "node --test --test-concurrency=1 --import tsx test/nessie-recruit-access.test.ts test/family-helpers-db.test.ts test/nessie-recruits-hire-db.test.ts",
+    "test:family-setup": "node --test --test-concurrency=1 --import tsx test/connection-health-db.test.ts test/calendar-connections-db.test.ts",
+    "test:sms": "node --test --test-concurrency=1 --import tsx test/sms-*.test.ts",
+    "test:billing-mode": "node --test --test-concurrency=1 --import tsx test/uoa-billing-protocol-headers.test.ts",
+    "test:sms-inbox": "node --test --test-concurrency=1 --import tsx test/sms-inbox-db.test.ts test/sms-personal-admission.test.ts test/sms-inbound-recovery-db.test.ts test/sms-allocation-db.test.ts test/sms-provider-region.test.ts test/sms-provider.test.ts test/sms-personal-dispatch-db.test.ts",
+    "test:clients-identity": "node --test --test-concurrency=1 --import tsx test/comms-agent-endpoint-authority.test.ts test/comms-contact-names.test.ts test/comms-meta-intake-db.test.ts test/sms-contact-identity-db.test.ts test/sms-start-conversation-db.test.ts",
+    "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
-    "test": "node --test --experimental-test-isolation=none --import tsx \"test/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "test:finance-core": "node --test --test-concurrency=1 --import tsx test/agent-card-choice.test.ts test/cfo-blueprint.test.ts",
+    "test:executor-sessions": "node --test --test-concurrency=1 --import tsx \"test/standing-policy-*.test.ts\"",
+    "test:board-source-authority": "node --test --test-concurrency=1 --import tsx test/board-source-authority-db.test.ts test/board-source-identity.test.ts",
+    "test": "node --test --test-concurrency=2 --import tsx \"test/**/*.test.ts\"",
+    "test:model-ladder": "node --test --test-concurrency=1 --import tsx test/model-level-authority.test.ts test/model-tier-resolution.test.ts test/model-tier-plan.test.ts test/agent-model-tier-writes-db.test.ts",
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.typecheck.json --incremental --tsBuildInfoFile .artifacts/typecheck.tsbuildinfo",
+    "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/global-agent-catalogue.test.ts test/agent-model-replacement-card.test.ts test/agent-model-funding-db.test.ts",
+    "test:checklists": "node --test --test-concurrency=1 --import tsx test/task-checklists.test.ts test/task-evals.test.ts test/board-lifecycle.test.ts test/board-placement.test.ts test/board-column-order-db.test.ts",
+    "test:ticket-grouping": "node --test --test-concurrency=1 --import tsx test/task-grouping-db.test.ts test/epic-column-order-db.test.ts",
+    "test:agent-store": "node --test --test-concurrency=1 --import tsx \"test/agent-store-*.test.ts\"",
+    "test:goals": "node --test --experimental-test-isolation=none --test-concurrency=1 --import tsx test/goal-*.test.ts",
+    "test:ticket-source-work": "node --test --test-concurrency=1 --import tsx test/board-source-apply.test.ts test/board-source-writeback.test.ts test/board-source-identity.test.ts test/board-source-local-worker.test.ts test/board-source-worker-owner.test.ts test/task-event-origin-db.test.ts test/github-repository-workflow.test.ts",
+    "test:ticket-display": "node --test --test-concurrency=1 --import tsx test/ticket-actor-display.test.ts",
+    "test:linear-placement": "node --test --test-concurrency=1 --import tsx test/linear-placement-team-db.test.ts test/linear-managed-move-db.test.ts",
+    "test:linear-managed": "node --test --test-concurrency=1 --import tsx test/linear-managed-columns.test.ts test/board-source-publication-lock-db.test.ts test/source-comment-actor-db.test.ts test/linear-route-lifecycle-db.test.ts test/linear-managed-move-db.test.ts test/linear-managed-overlap-db.test.ts test/linear-source-schema-contention-db.test.ts test/linear-outbound-match.test.ts test/board-source-apply-activity.test.ts test/board-source-apply.test.ts test/board-source-writeback.test.ts",
+    "test:ticket-publication": "node --test --test-concurrency=1 --import tsx test/ticket-publication-content.test.ts test/ticket-publication-stage-db.test.ts test/ticket-publication-binding-db.test.ts test/ticket-publication-races-db.test.ts test/ticket-publication-receipt-db.test.ts test/ticket-publication-publish-db.test.ts test/ticket-publication-settlement-db.test.ts",
+    "test:mail-events": "node --test --test-concurrency=1 --import tsx test/mail-event-authority.test.ts",
+    "test:clients-email": "node --test --test-concurrency=1 --import tsx test/comms-agent-reply-token.test.ts test/gmail-draft-create-replay.test.ts test/gmail-drafts.test.ts test/comms-endpoint-agents-db.test.ts test/connected-mail-presentation.test.ts test/run-trigger-lineage.test.ts",
+    "test:clients-ownership": "node --test --test-concurrency=1 --import tsx test/comms-endpoint-agents-db.test.ts",
+    "test:clients-services": "node --test --test-concurrency=1 --import tsx test/comms-endpoint-services-db.test.ts",
+    "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/private-mailbox-transfer-db.test.ts test/mailbox-connection-update-db.test.ts test/connected-mail.test.ts test/mailbox-connection-diagnostics.test.ts",
+    "test:mail-product": "node --test --test-concurrency=1 --import tsx test/mail-automation-authority.test.ts test/connected-mail.test.ts test/connected-mail-read-state.test.ts test/mailbox-folder-baselines.test.ts test/email-trigger-sources.test.ts test/email-trigger-authority.test.ts",
+    "test:email-attachments": "node --test --test-concurrency=1 --import tsx test/gmail-draft-validation.test.ts test/gmail-drafts.test.ts test/gmail-draft-create-replay.test.ts test/connected-mail.test.ts",
+    "test:email-signatures": "node --test --test-concurrency=1 --import tsx \"test/email-signature*.test.ts\"",
+    "test:newsletter": "node --test --test-concurrency=1 --import tsx \"test/newsletter-*.test.ts\"",
+    "test:outreach": "node --test --test-concurrency=1 --import tsx \"test/outreach-*.test.ts\"",
+    "test:outbox": "node --test --test-concurrency=1 --import tsx \"test/outbox-*.test.ts\"",
+    "test:contact-forms": "node --test --import tsx test/contact-form-fields.test.ts",
+    "test:gmail-send-authorization": "node --test --test-concurrency=1 --import tsx test/send-authorization.test.ts test/gmail-drafts.test.ts test/gmail-draft-validation.test.ts test/gmail-draft-stale-resolution.test.ts test/gmail-human-send.test.ts",
+    "test:chatgpt-backend": "node --test --test-concurrency=1 --import tsx test/conversation-title-source.test.ts",
+    "test:live-identity-readers": "node --test --test-concurrency=1 --import tsx test/private-identifier-authority.test.ts test/live-person-display.test.ts",
+    "test:personal-inference": "node --test --test-concurrency=1 --import tsx test/personal-inference-original-proof-postgres.test.ts",
+    "test:specialist-authority": "node --test --test-concurrency=1 --import tsx test/specialist-original-authority-postgres.test.ts test/agent-specialists-db.test.ts test/outcome-jobs-db.test.ts test/outcome-job-save-team-db.test.ts test/outcome-job-presenter-db.test.ts",
+    "test:comms-source": "node --test --test-concurrency=1 --import tsx test/comms-saved-source-postgres.test.ts test/comms-agent-endpoint-authority.test.ts test/mail-event-authority.test.ts test/comms-endpoint-agents-db.test.ts test/private-mailbox-transfer-db.test.ts",
+    "test:sso-consumer-fixtures": "node --test --test-concurrency=1 --import tsx test/agent-conversation-summary.test.ts test/agent-model-private-local-db.test.ts test/board-source-search.test.ts test/channel-policy-authority.test.ts test/comms-meta-reply-db.test.ts test/designer-work-systems.test.ts test/email-trigger-authority.test.ts test/goal-lifecycle-db.test.ts test/kelpie-resume-db.test.ts test/project-structure-db.test.ts test/task-set-disclosure.test.ts",
+    "test:site-agents": "node --test --test-concurrency=1 --import tsx test/site-agent-binding.test.ts test/agent-list.test.ts",
+    "test:voice-provider": "node --test --test-concurrency=1 --import tsx test/sms-voice-calls.test.ts test/uoa-team-phone-visibility.test.ts test/voice-dialing-permissions.test.ts test/phone-voice-binding-db.test.ts",
+    "test:voice-intent": "node --test --test-concurrency=1 --import tsx test/phone-call-intent-db.test.ts",
+    "test:personal-sms": "node --test --test-concurrency=1 --import tsx test/sms-personal-*.test.ts",
+    "test:telephone": "node --test --test-concurrency=1 --import tsx test/personal-voice-guest.test.ts test/sms-personal-resume.test.ts",
+    "test:task-sets": "node --test --test-concurrency=1 --import tsx test/task-set-disclosure.test.ts test/task-set-output-source.test.ts",
+    "test:crm-storage": "node --test --import tsx test/crm-storage-provider.test.ts",
+    "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx test/wireframe-conversation-db.test.ts",
+    "test:project-archives": "node --test --test-concurrency=1 test/project-archive-migration.test.ts",
+    "test:browser-billing": "node --test --test-concurrency=1 --import tsx test/browser-billing-errors.test.ts test/global-agent-catalogue.test.ts"
   },
   "dependencies": {
+    "@nessie/browser-cloud": "workspace:*",
+    "@unlikeotherai/billing-statement-protocol": "workspace:*",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "sms-segments-calculator": "1.3.0",
     "@nessie/agent-mail": "workspace:*",
     "@nessie/board-sources": "workspace:*",
     "@nessie/comms-connect": "workspace:*",
     "@nessie/comms-google": "workspace:*",
     "@nessie/comms-meta": "workspace:*",
+    "@nessie/comms-microsoft": "workspace:*",
     "@nessie/config": "workspace:*",
     "@nessie/db": "workspace:*",
     "@nessie/executor-manage": "workspace:*",
     "@nessie/knowledge": "workspace:*",
+    "@nessie/mcp-client": "workspace:*",
     "@nessie/model-subscriptions": "workspace:*",
     "@nessie/retrieval": "workspace:*",
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
-    "@prisma/client": "^6.17.1",
+    "@prisma/client": "^6.19.3",
     "jmespath": "^0.16.0",
-    "zod": "^3.25.76"
+    "markdown-it": "14.3.3",
+    "tldts": "^7.6.4",
+    "zod": "^3.25.76",
+    "sanitize-html": "^2.18.2"
   },
   "devDependencies": {
     "@types/jmespath": "^0.15.2",
-    "@types/node": "^20.19.24"
+    "@types/markdown-it": "14.2.0",
+    "@types/node": "^20.19.43",
+    "@types/sanitize-html": "^2.16.2"
   }
 }

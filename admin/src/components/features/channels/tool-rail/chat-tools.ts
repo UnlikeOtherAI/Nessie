@@ -1,3 +1,4 @@
+import { scopedContentStorageKey } from '../../../../lib/team-content-context'
 /**
  * The tools the agents in a room put within reach.
  *
@@ -9,12 +10,13 @@
  * The subject is a *set* of agents rather than one. A project channel with two
  * agents bound to it is exactly where "from my project, my group chat" is
  * asked, and it had no doorway at all while the rail insisted on a single
- * subject (`resolveConversationAgent`, which still decides the Agent / To-dos /
- * Triggers tabs — those genuinely need one subject and are left alone).
+ * subject (`resolveConversationAgent`, which still decides the To-dos and
+ * Triggers tabs and the header's way to the agent's page — those genuinely
+ * need one subject and are left alone).
  */
 
 import type { ScreenBarIcon } from '@nessie/screen-bar'
-import type { AgentRecord } from '../../../../lib/api-client'
+import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 
 // The list first, the browser second: one is *the agent's work* and the other
@@ -56,7 +58,7 @@ export const CHAT_TOOLS: readonly ChatTool[] = [
   {
     // This is the API's projection of the explicit `browser_open` grant. A
     // missing grant is an unavailable capability, never a browser read that
-    // failed. And a browser column is one agent's screen — `GET /api/threads/
+    // failed. And a browser column is one agent's screen — `GET /api/v1/messaging/threads/
     // :id/browser-sessions` is filtered by agent id — so in a room with
     // several agents it is withheld rather than guessed at.
     available: (agents) => agents.length === 1 && agents[0]?.browserEnabled === true,
@@ -102,14 +104,35 @@ export const resolveChatToolAgents = ({
 }
 
 /**
+ * A person's conversation with themselves: the one direct message whose other
+ * participant is the viewer (`dmUserId`), never a group, a system room or an
+ * agent's home. It is the one person-to-person conversation that carries a
+ * tool rail — Browser only — for the person's direct use of the browser.
+ */
+export const isSelfConversation = (
+  channel: Pick<ChannelRecord, 'dmUserId' | 'isGroupDm' | 'systemChannelType' | 'type'> | null,
+  viewerId: string | null,
+): boolean =>
+  channel !== null && viewerId !== null && channel.type === 'dm' && channel.isGroupDm !== true
+  && !channel.systemChannelType && channel.dmUserId === viewerId
+
+/** The storage key the self-conversation's rail remembers its open tool under. */
+export const SELF_CHAT_TOOL_KEY = 'self'
+
+/**
  * The tools these agents actually have, in table order. An agent with no
  * browser gets a rail of one rather than a button that explains it cannot open.
+ * The self-conversation has no agent and gets the Browser alone.
  */
 export const availableChatTools = (
   agents: readonly AgentRecord[],
   hideConversations = false,
+  /** The viewer's own conversation with themselves: the Browser, for them. */
+  selfBrowser = false,
 ): readonly ChatTool[] =>
-  CHAT_TOOLS.filter((tool) => tool.available(agents) && !(hideConversations && tool.id === 'conversations'))
+  selfBrowser && agents.length === 0
+    ? CHAT_TOOLS.filter((tool) => tool.id === 'browser')
+    : CHAT_TOOLS.filter((tool) => tool.available(agents) && !(hideConversations && tool.id === 'conversations'))
 
 /** Which control carries the tools on a given layout. */
 export type ChatToolDoorway = 'header' | 'none' | 'rail'
@@ -135,6 +158,33 @@ export const chatToolDoorway = ({
   if (!hasToolAgents) return 'none'
   return single ? 'header' : 'rail'
 }
+
+/**
+ * Whether a tool column has to stand down for the panel already beside the
+ * conversation.
+ *
+ * Two 400px panels plus the shell's own 389px of chrome leave a 1280px window
+ * 91px of conversation, and below `xl` they are not columns at all — each is a
+ * layer over the chat, so a second one means two scrims and a covered panel.
+ * Narrower than `2xl`, then, a thread and a tool cannot both stand. A tool the
+ * URL names is the exception: a screen the reader navigated to is never
+ * crowded out from under them.
+ *
+ * One rule, read by the dock and by the space held for it while its code
+ * loads, so the two cannot disagree about whether a column is coming.
+ */
+export const chatToolColumnCrowded = ({
+  otherPanelOpen,
+  roomForBoth,
+  routed,
+}: {
+  /** A reply thread or a presented dashboard already holds the right-hand column. */
+  otherPanelOpen: boolean
+  /** The window is at least `2xl` wide. */
+  roomForBoth: boolean
+  /** The tool is open because the URL says so. */
+  routed: boolean
+}): boolean => otherPanelOpen && !roomForBoth && !routed
 
 /**
  * How high the doorway sits among the conversation's own header actions: above
@@ -163,6 +213,7 @@ export const chatToolHeaderActions = ({
   agents,
   hideConversations = false,
   onOpenTool,
+  selfBrowser = false,
   single,
   primary = true,
   t = (key) => key,
@@ -170,13 +221,15 @@ export const chatToolHeaderActions = ({
   /** The agents whose tools this room offers (`resolveChatToolAgents`). */
   agents: readonly AgentRecord[]
   hideConversations?: boolean
+  /** The viewer's own conversation with themselves (`isSelfConversation`). */
+  selfBrowser?: boolean
   onOpenTool: (tool: ChatToolId) => void
   single: boolean
   primary?: boolean
   t?: (key: string) => string
 }): PageHeaderAction[] =>
-  chatToolDoorway({ hasToolAgents: agents.length > 0, single }) === 'header'
-    ? availableChatTools(agents, hideConversations).map((tool, index) => ({
+  chatToolDoorway({ hasToolAgents: agents.length > 0 || selfBrowser, single }) === 'header'
+    ? availableChatTools(agents, hideConversations, selfBrowser).map((tool, index) => ({
         // Icon-only, like every other control in this header. Two labelled
         // pills squeezed the conversation's own title to zero width on a
         // 390px phone — measured, not guessed — and a header that names the
@@ -216,7 +269,8 @@ export const parseOpenChatTool = (stored: string | null): ChatToolId | null =>
 export const readOpenChatTool = (agentId: string | null): ChatToolId | null => {
   if (agentId === null) return null
   try {
-    return parseOpenChatTool(window.localStorage.getItem(chatToolStorageKey(agentId)))
+    const key = scopedContentStorageKey(chatToolStorageKey(agentId))
+    return key ? parseOpenChatTool(window.localStorage.getItem(key)) : null
   } catch {
     // Storage blocked (private window, embedded WebView): the rail simply
     // starts closed rather than failing to render.
@@ -227,8 +281,10 @@ export const readOpenChatTool = (agentId: string | null): ChatToolId | null => {
 export const writeOpenChatTool = (agentId: string | null, tool: ChatToolId | null): void => {
   if (agentId === null) return
   try {
-    if (tool === null) window.localStorage.removeItem(chatToolStorageKey(agentId))
-    else window.localStorage.setItem(chatToolStorageKey(agentId), tool)
+    const key = scopedContentStorageKey(chatToolStorageKey(agentId))
+    if (!key) return
+    if (tool === null) window.localStorage.removeItem(key)
+    else window.localStorage.setItem(key, tool)
   } catch {
     // A preference that cannot be stored is still honoured for this session.
   }
@@ -269,7 +325,8 @@ export const selectedChatToolAgent = (
 export const readChatToolAgentId = (channelId: string | null): string | null => {
   if (channelId === null) return null
   try {
-    return window.localStorage.getItem(chatToolAgentStorageKey(channelId))
+    const key = scopedContentStorageKey(chatToolAgentStorageKey(channelId))
+    return key ? window.localStorage.getItem(key) : null
   } catch {
     // Storage blocked: the column simply opens on the first bound agent.
     return null
@@ -279,7 +336,8 @@ export const readChatToolAgentId = (channelId: string | null): string | null => 
 export const writeChatToolAgentId = (channelId: string | null, agentId: string): void => {
   if (channelId === null) return
   try {
-    window.localStorage.setItem(chatToolAgentStorageKey(channelId), agentId)
+    const key = scopedContentStorageKey(chatToolAgentStorageKey(channelId))
+    if (key) window.localStorage.setItem(key, agentId)
   } catch {
     // A preference that cannot be stored is still honoured for this session.
   }

@@ -1,0 +1,291 @@
+{
+  "docs": {
+    "sidebar": "Dokumentacija",
+    "categories": {
+      "agents": {
+        "label": "Agentai",
+        "summary": "Kurkite agentus, kalbėkitės su jais ir leiskite jiems dirbti pagal tvarkaraščius bei įvykius."
+      },
+      "projects": {
+        "label": "Projektai ir lentos",
+        "summary": "Suskirstykite darbus į projektus, lentas ir užduotis bei stebėkite juos skydeliuose."
+      },
+      "documents": {
+        "label": "Dokumentai",
+        "summary": "Rašykite, bendrinkite ir sinchronizuokite dokumentus bei spreadsheets su žmonėmis ir agentais."
+      },
+      "clients": {
+        "label": "Klientai ir pardavimai",
+        "summary": "Atsakykite klientams visuose kanaluose, tvarkykite CRM ir kreipkitės į sąrašus."
+      },
+      "computers": {
+        "label": "Kompiuteriai",
+        "summary": "Suteikite agentams tikrą kompiuterį ir leiskite jiems veikti su jau turimais DI modeliais."
+      },
+      "connect": {
+        "label": "Diegimas ir prijungimas",
+        "summary": "Įdiekite Nessie, naudokite jo API ir prijunkite ChatGPT, Claude bei MCP įrankius."
+      }
+    },
+    "menu": {
+      "expand": "Rodyti puslapius kategorijoje {{category}}"
+    },
+    "search": {
+      "label": "Ieškoti dokumentacijoje",
+      "placeholder": "Ieškoti dokumentuose",
+      "noResults": "Dokumentuose nieko nerasta pagal „{{query}}“."
+    }
+  },
+  "pages": {
+    "newBusiness": {
+      "navLabel": "Nauji užsakymai",
+      "title": "Mes randame užsakymus. Jūsų pardavėjai sudaro sandorį.",
+      "summary": "Mūsų DI pardavimų agentai stebi kiekvieną konkursą ir kiekvieną pirkėją jūsų rinkoje, susisiekia, primena apie save ir suderina susitikimą. Jūsų pardavėjas ateina su pilna santrauka."
+    },
+    "sales": {
+      "navLabel": "Pardavimų skyrius",
+      "title": "Jūsų pardavimų skyrius, kuriame agentai atlieka parengiamuosius darbus",
+      "summary": "Agentai sudaro potencialių klientų sąrašus, užmezga pirmąjį kontaktą ir siunčia tolesnes žinutes. Jūsų pardavėjai kalbasi su susidomėjusiais klientais."
+    },
+    "crm": {
+      "navLabel": "CRM ir klientų kanalai",
+      "title": "CRM ir visi klientų kanalai, bendrai naudojami su agentais",
+      "summary": "Vienas CRM žmonėms ir agentams: svetainės pokalbiai, SMS, Facebook, Instagram, bendros pašto dėžutės, naujienlaiškiai ir socialiniai tinklai."
+    },
+    "employees": {
+      "navLabel": "Skaitmeniniai darbuotojai",
+      "title": "Skaitmeniniai darbuotojai jūsų programinėje įrangoje",
+      "summary": "Vienas kodo fragmentas įdiegia Nessie agentą į jūsų komandos jau naudojamą žiniatinklio programą arba administravimo skydelį."
+    },
+    "browsers": {
+      "navLabel": "Agentai su naršyklėmis",
+      "title": "Agentai, naršantys kaip ir visi kiti",
+      "summary": "Vieną kartą prisijunkite prie paskyros, o agentai galės dirbti bet kurioje jūsų įmonės svetainėje – net jei nėra jos jungties."
+    },
+    "docs": {
+      "navLabel": "Apžvalga",
+      "title": "Nessie dokumentacija",
+      "summary": "Kaip dirbti su Nessie ir jos agentais, ją nustatyti bei prijungti prie jau naudojamų įrankių."
+    },
+    "installation": {
+      "navLabel": "Pradėkite",
+      "title": "Pradėkite naudoti Nessie",
+      "summary": "Prisijunkite prie Nessie Cloud, raskite savo komandą arba, kaip įmonės klientas, diekite Nessie platformą savo organizacijos infrastruktūroje."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "HTTP API, kurią naudoja visi Nessie klientai, ir prisijungimo prie jos būdai."
+    },
+    "connect": {
+      "navLabel": "Prijunkite ChatGPT ir Claude",
+      "title": "Prijunkite ChatGPT, Claude ir kitas DI programas",
+      "summary": "Pridėkite Nessie prie ChatGPT, Claude, Claude Code ar bet kurio MCP kliento ir pasirinkite, ką jis gali daryti jūsų vardu."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP ir prijungti įrankiai",
+      "summary": "Prijunkite Nessie prie MCP serverių ir susiekite išorinį agentą, kad jis galėtų dirbti Nessie jūsų vardu."
+    },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Prijunkite Microsoft 365",
+      "summary": "Leiskite agentams jūsų vardu dirbti su Outlook, Teams, OneDrive, SharePoint ir Excel ir pasirinkite, ką jiems leidžiama daryti."
+    },
+    "executors": {
+      "navLabel": "Nessie kompiuteris",
+      "title": "Nessie kompiuteris",
+      "summary": "Suteikite agentui tikrą kompiuterį darbui – Linux, macOS arba Windows aplinkoje."
+    },
+    "executorSetup": {
+      "navLabel": "Įdiegti Nessie kompiuterį",
+      "title": "Nessie kompiuterio sąranka",
+      "summary": "Įdiekite, susiekite ir tvarkykite kompiuterį, kuriame dirba Nessie agentai."
+    },
+    "browsersGuide": {
+      "navLabel": "Naršyklės",
+      "title": "Dirbkite kartu su agento naršykle",
+      "summary": "Stebėkite agento naršyklę pokalbyje, atverkite ją atskirame lange ir prireikus perimkite valdymą."
+    },
+    "docsClients": {
+      "navLabel": "Klientų gautieji",
+      "title": "Atsakykite klientams jų gautuosiuose",
+      "summary": "Atsakykite į klientų pokalbius iš visų kanalų, priskirkite juos ir užbaikite kartu su savo agentais."
+    },
+    "docsCrm": {
+      "navLabel": "Kontaktai ir CRM",
+      "title": "Kontaktai ir CRM",
+      "summary": "Pridėkite ir importuokite kontaktus, tvarkykite sąrašus bei žmonių ir įmonių, kurioms teikiate paslaugas, įrašus."
+    },
+    "docsChannels": {
+      "navLabel": "Klientų kanalai",
+      "title": "Prijunkite klientų kanalus",
+      "summary": "Perkelkite svetainės pokalbius, Facebook, Instagram, bendrą el. paštą ir SMS į skiltį „Klientai“ bei pasirinkite atsakingus atsakyti."
+    },
+    "docsNewsletters": {
+      "navLabel": "Naujienlaiškiai ir formos",
+      "title": "Naujienlaiškiai, registracijos ir kontaktų formos",
+      "summary": "Pradėkite naujienlaiškį nuo paruošto dizaino, siųskite jį kontaktų sąrašui, žiūrėkite rezultatus ir rinkite registracijas bei žinutes savo svetainėje."
+    },
+    "docsOutreach": {
+      "navLabel": "Kreipiniai ir siunčiamieji",
+      "title": "Kreipiniai ir siunčiamieji",
+      "summary": "Siųskite vieną SMS ar el. laišką visam sąrašui ir peržiūrėkite agentų paruoštas žinutes prieš jas išsiunčiant."
+    },
+    "projectManagement": {
+      "navLabel": "Projektų valdymas",
+      "title": "Projektų valdymas su agentais lentoje",
+      "summary": "Lentos ir užduotys, kur žmonės ir agentai dirba kartu, visi darbai matomi, o taisyklės aprašytos paprastai."
+    },
+    "projectsGuide": {
+      "navLabel": "Projektai",
+      "title": "Projektai",
+      "summary": "Sukurkite projektą, pasirinkite, kas jį gali matyti, ir laikykite jo darbus, dokumentus bei pokalbius vienoje vietoje."
+    },
+    "boardsGuide": {
+      "navLabel": "Lentos ir užduotys",
+      "title": "Lentos ir užduotys",
+      "summary": "Suskirstykite projekto darbus į lentas, stulpelius ir užduotis, o užduotis priskirkite žmonėms arba agentams."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Prijungti šaltiniai",
+      "title": "Prijunkite GitHub, Jira, Linear arba Trello",
+      "summary": "Perkelkite darbus iš GitHub, Jira, Linear arba Trello į projekto lentą ir pasirinkite, ar Nessie gali juos keisti."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Skydeliai",
+      "title": "Skydeliai",
+      "summary": "Aprašykite, ką norite matyti, ir rodykite tiesioginius duomenis iš prijungtų projekto paslaugų bei užduočių."
+    },
+    "agents": {
+      "navLabel": "DI agentai",
+      "title": "Agentai dirba kaip kolegos ir atsiskaito jums",
+      "summary": "Pokalbyje apibūdinkite agentą, suteikite tik reikiamą prieigą ir prižiūrėkite jo darbą."
+    },
+    "agentsGuide": {
+      "navLabel": "Agentai",
+      "title": "Agentai",
+      "summary": "Sukurkite agentą, nurodykite jo užduotis ir pasirinkite, kokius įrankius jis gali naudoti bei kas gali su juo dirbti."
+    },
+    "agentConversations": {
+      "navLabel": "Darbas su agentu",
+      "title": "Darbas su agentu",
+      "summary": "Kalbėkitės su agentais pokalbiuose ir kanaluose, nukreipkite arba sustabdykite jų darbą ir atsakykite į klausimus."
+    },
+    "agentAutomations": {
+      "navLabel": "Aktyvikliai ir automatizavimas",
+      "title": "Aktyvikliai ir automatizavimas",
+      "summary": "Suplanuokite agento darbą arba pažadinkite jį gavus el. laišką, perkėlus užduotį ar išsaugojus dokumentą."
+    },
+    "documents": {
+      "navLabel": "Dokumentai",
+      "title": "Dokumentai",
+      "summary": "Tvarkykite, kurkite, bendrinkite ir peržiūrėkite dokumentus bei failus kartu su žmonėmis ir agentais."
+    },
+    "spreadsheets": {
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Kurkite, importuokite, redaguokite ir eksportuokite spreadsheets, kuriose žmonės ir agentai gali dirbti vienu metu."
+    },
+    "tablesGuide": {
+      "navLabel": "Lentelės",
+      "title": "Lentelės",
+      "summary": "Laikykite savo komandos sąrašus lentelėse: importuokite juos, filtruokite ir skaičiuokite, klauskite savo žodžiais, o agentai tegul juos nuolat atnaujina."
+    },
+    "folderSync": {
+      "navLabel": "Sinchronizuoti dokumentus su kompiuteriu",
+      "title": "Sinchronizuoti dokumentus su kompiuteriu",
+      "summary": "Laikykite komandos dokumentų kopiją savo kompiuterio aplanke ir sinchronizuokite pakeitimus abiem kryptimis."
+    },
+    "teamFinance": {
+      "navLabel": "Komandos finansai",
+      "title": "Tvarkykite komandos apskaitą su Nessie Finance",
+      "summary": "Sužinokite, kiek klientas dar skolingas, raskite išlaidoms priklausantį kvitą ir sutikrinkite įrašus su banko išrašu."
+    },
+    "sharedDocuments": {
+      "navLabel": "Bendrinami dokumentai",
+      "title": "Bendrinami dokumentai agentų darbui",
+      "summary": "Viena vieta komandos dokumentams, spreadsheets ir failams, kur agentai skaito ir rašo kartu su jumis pagal tas pačias prieigos taisykles."
+    },
+    "development": {
+      "navLabel": "Programinės įrangos kūrimas",
+      "title": "Programinės įrangos kūrimas su CTO agentu ir jūsų kompiuteriais",
+      "summary": "Agentas rašo užduotis ir kuria jas jūsų mašinose per T3 Code arba Nessie Computer, o Dev seka kiekvieną užduotį, pirmiausia tas, kurioms reikia jūsų."
+    },
+    "developmentGuide": {
+      "navLabel": "Kūrimas",
+      "title": "Kūrimas",
+      "summary": "Nustatykite CTO agentą, siųskite užduotis į kompiuterius, sekite darbą ir atsakykite skiltyje „Dev“ bei T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: užduotys, kodavimo seansai ir mašinos",
+      "summary": "Sekite agentų kuriamas užduotis, skaitykite, ką padarė kiekvienas kodavimo seansas, ir spręskite, kur vyksta darbas ir kiek jo priima kiekviena mašina."
+    },
+    "localAi": {
+      "navLabel": "Jūsų DI modeliai",
+      "title": "Paleiskite agentus su jau turimu DI",
+      "summary": "Naudokite savo Codex ar Claude Code planą arba savo aparatinėje įrangoje veikiantį modelį bet kuriam jums priklausančiam agentui."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Pardavimų tyrimų agentas",
+      "title": "Pardavimų tyrimų agento sąranka",
+      "summary": "Pateikite agentui įmonių sąrašą, leiskite jas ištirti ir išsaugoti radinius CRM, o paruoštas žinutes peržiūrėkite prieš išsiunčiant."
+    },
+    "localModelsGuide": {
+      "navLabel": "DI modeliai jūsų kompiuteriuose",
+      "title": "DI modeliai jūsų kompiuteriuose",
+      "summary": "Naudokite agentą su Codex ar Claude Code pagal savo planą arba su modeliu, kurį talpinate per Ollama ar kitą su OpenAI suderinamą serverį."
+    },
+    "download": {
+      "navLabel": "Atsisiuntimai",
+      "title": "Atsisiųsti Nessie",
+      "summary": "Nessie programa, skirta Mac ir Windows, ir Nessie Computer, leidžianti jūsų agentams dirbti jūsų pasirinktame kompiuteryje."
+    },
+    "dictation": {
+      "title": "Nemokamas diktavimas anglų kalba",
+      "summary": "Padiktuokite juodraštį, patikrinkite tekstą ir siųskite, kai būsite pasiruošę. Be mokesčio už minutę.",
+      "navLabel": "Nemokamas diktavimas anglų kalba"
+    },
+    "billingGuide": {
+      "navLabel": "Kreditai ir atsiskaitymas",
+      "title": "Kreditai ir atsiskaitymas",
+      "summary": "Nustatykite mokėjimus, pakvieskite žmonių ir atkurkite prieigą."
+    },
+    "peopleGuide": {
+      "navLabel": "Žmonės",
+      "title": "Žmonės jūsų komandoje",
+      "summary": "Peržiūrėkite, kas yra jūsų komandoje, pakvieskite naują žmogų ir tvarkykite visus organizacijoje."
+    },
+    "usingNessie": {
+      "title": "Nessie naudojimas",
+      "summary": "Raskite savo darbą, ieškokite komandoje, peržiūrėkite įspėjimus ir gaukite pagalbą Nessie.",
+      "navLabel": "Nessie naudojimas"
+    },
+    "yourSettings": {
+      "navLabel": "Jūsų nustatymai",
+      "title": "Jūsų nustatymai",
+      "summary": "Pasirinkite, kaip atrodote ir ką jūsų komanda mato iš jūsų kalendoriaus, ir rūpinkitės prijungtomis paskyromis bei prieigos raktais."
+    },
+    "marketing": {
+      "navLabel": "Socialiniai tinklai ir kampanijos",
+      "title": "Rinkodara su agentais, turinčiais naršykles",
+      "summary": "Agentai dirba jūsų socialinėse paskyrose ir bet kurioje svetainėje per naršyklę, į kurią prisijungėte vieną kartą, ir siunčia jūsų naujienlaiškius bei kampanijas. Jūs patvirtinate, kas išeina."
+    },
+    "communication": {
+      "navLabel": "Komandos pokalbis",
+      "title": "Komandos pokalbis, kuriame dirba ir jūsų agentai",
+      "summary": "Kanalai, gijos, tiesioginės žinutės ir skambučiai visai komandai, sukurti ir talpinami Europoje; agentai atsako gijoje ir paklausia, prieš darydami tai, kas svarbu."
+    },
+    "support": {
+      "navLabel": "Klientų pagalba",
+      "title": "Klientų pagalba, atsakanti iš to, ką žinote",
+      "summary": "Visi klientų kanalai vienuose gautuosiuose. Agentas atsako iš jūsų pasirinktų dokumentų kliento kalba, o abejodamas perduoda pokalbį žmogui."
+    },
+    "inboxGuide": {
+      "navLabel": "Gautieji",
+      "title": "El. paštas ir neskaityti Gautuosiuose",
+      "summary": "Prijunkite dėžutes, tvarkykite ir atsakykite į laiškus ir paverskite žinutes darbu."
+    }
+  }
+}

@@ -5,17 +5,17 @@ import { AuthorizedActionContextSchema, TaskSetSourceSchema, type TaskSetImporte
 import { authorizeTaskSetSource, enqueueTaskSet, lockTaskSet, taskSetJson } from '@nessie/team-admin'
 
 export const importTaskSetSource = async (
-  prisma: PrismaClient, fileService: FileService, id: string, signal?: AbortSignal,
+  prisma: PrismaClient, fileService: FileService, id: string, signal?: AbortSignal, revision?: number,
 ): Promise<void> => {
   const set = await prisma.taskSet.findUniqueOrThrow({ where: { id } })
-  if (set.status !== 'importing' || set.inputClosedAt) return
+  if (set.status !== 'importing' || set.inputClosedAt || (revision !== undefined && set.revision !== revision)) return
   const actor = AuthorizedActionContextSchema.parse(set.launchOrigin)
   const source = TaskSetSourceSchema.parse(set.source)
   let batch: TaskSetImportedItem[] = []
   const flush = async (): Promise<boolean> => prisma.$transaction(async (tx) => {
     await lockTaskSet(tx, id)
     const live = await tx.taskSet.findUniqueOrThrow({ where: { id } })
-    if (live.status !== 'importing') return false
+    if (live.status !== 'importing' || live.revision !== set.revision) return false
     const fresh = batch.filter((record) => record.ordinal > live.importOrdinal)
     if (fresh.length === 0) return true
     await tx.taskSetItem.createMany({ data: fresh.map((record, index) => ({
@@ -48,7 +48,7 @@ export const importTaskSetSource = async (
   await prisma.$transaction(async (tx) => {
     await lockTaskSet(tx, id)
     const live = await tx.taskSet.findUniqueOrThrow({ where: { id } })
-    if (live.status !== 'importing') return
+    if (live.status !== 'importing' || live.revision !== set.revision) return
     const updated = await tx.taskSet.update({ where: { id }, data: {
       status: 'running', inputClosedAt: new Date(), statusChangedAt: new Date(), revision: { increment: 1 },
       nextAttemptAt: new Date(),

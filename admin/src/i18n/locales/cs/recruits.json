@@ -1,0 +1,217 @@
+{
+  "shelf": {
+    "title": "Od Nessie",
+    "description": "Agenti, které Nessie připravila pro jednu práci. Když jednoho najmete, přibude do tohoto týmu jako váš agent a můžete ho měnit jako kteréhokoli jiného.",
+    "hire": "Najmout",
+    "hiring": "Najímám…",
+    "inTeam": "V tomto týmu",
+    "hired": "Přidal se k týmu. Na jeho stránce je, co ještě potřebuje.",
+    "hireError": "Agenta se nepodařilo najmout. Zkuste to znovu.",
+    "nameTaken": "Tento tým už má agenta jménem {{name}}. Přejmenujte ho a pak najímejte znovu.",
+    "beforeHire": "Po najmutí vyberete, kde bude pracovat a co smí používat. Zákazníkům odpovídá jen v kanálech, do kterých ho přidáte.",
+    "cannotHire": "Najmout ho mohou jen lidé, kteří v tomto týmu smějí vytvářet agenty.",
+    "accessRequired": "Požádejte vlastníka tohoto agenta o přístup.",
+    "openSkill": "Otevřít dovednost",
+    "loading": "Načítají se agenti od Nessie…",
+    "error": "Agenty od Nessie se nepodařilo načíst.",
+    "comesWith": "Obsahuje {{count}} podřízených agentů.",
+    "comesWith_one": "Obsahuje {{count}} podřízeného agenta.",
+    "comesWith_few": "Obsahuje {{count}} podřízené agenty.",
+    "comesWith_other": "Obsahuje {{count}} podřízených agentů.",
+    "hiredWith": "Najat spolu s {{count}} podřízenými agenty.",
+    "hiredWith_one": "Najat spolu s {{count}} podřízeným agentem.",
+    "hiredWith_few": "Najat spolu s {{count}} podřízenými agenty.",
+    "hiredWith_other": "Najat spolu s {{count}} podřízenými agenty.",
+    "unavailable": "{{name}} zatím není k dispozici. Nessie musí nejdřív zveřejnit jeho postup.",
+    "beforeHireGeneric": "Po najmutí je to agent vašeho týmu. Vy určujete, kde pracuje a co smí používat.",
+    "firstMessage": "Právě ses k nám připojil. Projdi se mnou ve svých dokumentech INSTALL.md a IMPORT.md: co potřebuji připojit a co máš udělat jako první.",
+    "firstMessageSent": "Nessie za vás poslal první zprávu a požádal ho, aby s vámi prošel své poznámky."
+  },
+  "recruit": {
+    "advertising": {
+      "name": "Reklamní agent",
+      "summary": "Spravuje kampaně klienta, kterého vyberete v AdGoes.live."
+    },
+    "salesDirector": {
+      "name": "Obchodní ředitel",
+      "summary": "Hledá pro firmu práci a pomáhá ji získat. Pracuje z konverzace projektu a z vašich kanálů v Klientech.",
+      "unavailable": "Obchodní ředitel zatím není k dispozici. Nessie musí nejdřív zveřejnit jeho obchodní metodu."
+    }
+  },
+  "setup": {
+    "title": "Začínáme",
+    "description": "Co tento agent ještě potřebuje ke své práci. Krok s přepínačem nastavíte přímo tady, každý jiný otevře místo, kde se nastavuje.",
+    "projectChannel": {
+      "todo": "Přidejte ho do konverzace projektu, aby mu tým mohl zadávat práci",
+      "done": "Pracuje v konverzaci projektu",
+      "ask": "Požádejte vlastníka nebo správce týmu, aby ho přidal do konverzace projektu"
+    },
+    "clientsRole": {
+      "todo": "Dejte mu roli v kanálu Klientů",
+      "done": "Má roli v kanálu Klientů",
+      "renew": "Jeho roli v kanálu Klientů je třeba obnovit: otevřete kanál a obnovte ji",
+      "ask": "Požádejte správce kanálu Klientů, aby mu v něm dal roli",
+      "askRenew": "Jeho roli v kanálu Klientů je třeba obnovit: požádejte správce toho kanálu, aby ji obnovil"
+    },
+    "research": {
+      "todo": "Povolte mu průzkum",
+      "done": "Může dělat průzkum",
+      "unavailable": "Zapněte průzkum pro tento tým a pak ho agentovi povolte",
+      "ask": "Požádejte vlastníka nebo správce týmu, aby tomuto agentovi povolil průzkum"
+    },
+    "clientRecords": {
+      "todo": "Povolte tomuto agentovi číst záznamy klientů",
+      "done": "Tento agent smí číst záznamy klientů",
+      "ask": "Požádejte vlastníka nebo správce týmu, aby tomuto agentovi povolil číst záznamy klientů"
+    },
+    "skillPublished": {
+      "todo": "Zveřejněte požadovanou dovednost."
+    },
+    "loading": "Načítá se, co tento agent ještě potřebuje…",
+    "error": "Nepodařilo se načíst, co tento agent ještě potřebuje.",
+    "ready": "Hotovo.",
+    "readyOpen": "Otevřete jeho konverzaci projektu a zadejte mu práci.",
+    "clientRecordsConnected": {
+      "todo": "Připojte záznamy klientů svého týmu",
+      "done": "Záznamy klientů vašeho týmu jsou připojené",
+      "ask": "Požádejte vlastníka nebo správce týmu, aby připojil záznamy klientů vašeho týmu"
+    }
+  },
+  "doorway": {
+    "hireSalesDirector": "Nebo najměte obchodního ředitele od Nessie",
+    "hiredOnChannel": "Obchodní ředitel je najatý. Dejte mu roli v tomto kanálu."
+  },
+  "access": {
+    "heading": "Najmutím mu také dovolíte:",
+    "adminLater": "(dává vlastník nebo správce týmu)",
+    "whoCanGive": "Připojí se bez toho, co dát nemůžete. Vlastník nebo správce týmu mu to může dát později na jeho stránce.",
+    "failed": "Změnu se nepodařilo uložit. Zkuste to znovu.",
+    "lists": {
+      "offer": "Číst a měnit tikety na nástěnkách projektu, ve kterém pracuje",
+      "todo": "Dovolit mu číst a měnit tikety na nástěnkách jeho projektu",
+      "done": "Čte a mění tikety na nástěnkách svého projektu",
+      "ask": "Požádejte jeho vlastníka nebo vlastníka či správce týmu, aby mu dovolil číst a měnit tikety na nástěnkách jeho projektu"
+    },
+    "calendarRead": {
+      "offer": "Číst kalendáře, nakolik je každý sdílí s týmem",
+      "todo": "Dovolit mu číst kalendáře tak, jak je kdo sdílí",
+      "done": "Čte kalendáře tak, jak je kdo sdílí",
+      "ask": "Požádejte vlastníka nebo správce týmu, aby mu dovolil číst kalendáře"
+    },
+    "calendarWrite": {
+      "offer": "Měnit události v kalendáři tomu, kdo o to požádá",
+      "todo": "Dovolit mu měnit události v kalendáři tomu, kdo o to požádá",
+      "done": "Mění události v kalendáři tomu, kdo o to požádá",
+      "ask": "Požádejte vlastníka nebo správce týmu, aby mu dovolil měnit události v kalendáři"
+    },
+    "browser": {
+      "offer": "Používat prohlížeč",
+      "todo": "Dovolit mu používat prohlížeč",
+      "done": "Používá prohlížeč",
+      "ask": "Požádejte vlastníka nebo správce týmu, aby mu dovolil používat prohlížeč"
+    },
+    "emailRead": {
+      "offer": "Číst e-maily toho, kdo o to požádá",
+      "todo": "Dovolit mu číst e-maily toho, kdo o to požádá",
+      "done": "Čte e-maily toho, kdo o to požádá",
+      "ask": "Požádejte vlastníka nebo správce týmu, aby mu dovolil číst e-maily"
+    },
+    "emailSubscribers": {
+      "offer": "Posílat e-mailem lidem z týmu, kteří si to zapnou",
+      "todo": "Dovolit mu posílat e-maily lidem, kteří si je zapnou",
+      "done": "Posílá e-maily lidem, kteří si je zapnou",
+      "ask": "Požádejte vlastníka nebo správce týmu, aby mu dovolil posílat e-maily"
+    }
+  },
+  "advertising": {
+    "writeApproval": "Každou změnu musíte schválit.",
+    "read": "Čte údaje dostupné vašemu účtu.",
+    "exact": "Před schválením zkontrolujte klienta a přesné znění změn níže.",
+    "spend": "Tato akce může čerpat peníze z vybraného reklamního účtu. Před schválením zkontrolujte účet, denní rozpočet, měnu a časové pásmo.",
+    "operations": {
+      "adgoes_team_alerts_list": "Vypsat upozornění týmu",
+      "adgoes_team_alert_acknowledge": "Potvrdit upozornění týmu",
+      "adgoes_team_audit_decisions_list": "Vypsat rozhodnutí v auditním záznamu týmu",
+      "adgoes_team_audit_decision_get": "Zobrazit rozhodnutí v auditním záznamu týmu",
+      "adgoes_workspace_get": "Zobrazit pracovní prostor",
+      "adgoes_projects_list": "Vypsat klienty",
+      "adgoes_provider_capabilities": "Zobrazit možnosti poskytovatelů",
+      "adgoes_project_get": "Zobrazit profil klienta",
+      "adgoes_campaigns_list": "Vypsat kampaně",
+      "adgoes_campaign_get": "Zobrazit kampaň",
+      "adgoes_settings_get": "Zobrazit nastavení kampaně",
+      "adgoes_budget_history": "Zobrazit historii rozpočtu",
+      "adgoes_ads_list": "Vypsat reklamy",
+      "adgoes_ad_get": "Zobrazit reklamu",
+      "adgoes_targeting_get": "Zobrazit cílení",
+      "adgoes_launch_readiness": "Ověřit připravenost ke spuštění",
+      "adgoes_report_performance": "Zobrazit výsledky",
+      "adgoes_platform_accounts_list": "Vypsat propojené reklamní účty",
+      "adgoes_deployment_get": "Zobrazit záznam o nasazení",
+      "adgoes_project_create": "Vytvořit klienta",
+      "adgoes_project_update": "Upravit profil klienta",
+      "adgoes_campaign_create": "Vytvořit návrh kampaně",
+      "adgoes_draft_geography": "Vyhledat země a jazyky konceptu",
+      "adgoes_campaign_details_update": "Upravit údaje kampaně",
+      "adgoes_campaign_copy_update": "Upravit text kampaně podle jazyka",
+      "adgoes_campaign_update": "Upravit zadání kampaně",
+      "adgoes_settings_update": "Změnit rozpočet a nastavení konceptu",
+      "adgoes_ad_create": "Vytvořit koncept reklamy",
+      "adgoes_creative_update": "Nahradit obsah reklamy",
+      "adgoes_targeting_set": "Nahradit cílení kampaně",
+      "adgoes_targeting_approve": "Schválit cílení",
+      "adgoes_ad_review": "Zaznamenat posouzení reklamy",
+      "adgoes_platform_account_connect": "Zahájit autorizaci reklamního účtu",
+      "adgoes_platform_account_disconnect": "Odpojit reklamní účet",
+      "adgoes_deploy_paused_ad": "Nasadit pozastavenou reklamu",
+      "adgoes_deployment_refresh": "Aktualizovat záznam o nasazení",
+      "adgoes_deployment_set_status": "Změnit stav zobrazování reklamy",
+      "adgoes_deployment_update_budget": "Změnit denní rozpočet u poskytovatele",
+      "adgoes_ad_performance": "Zobrazit výkon reklamy",
+      "adgoes_budget_ledger": "Zobrazit rozpočtové transakce",
+      "adgoes_budget_export": "Exportovat rozpočtové transakce",
+      "adgoes_audit_decisions_list": "Vypsat auditovaná rozhodnutí",
+      "adgoes_audit_decision_get": "Zobrazit auditované rozhodnutí",
+      "adgoes_alerts_list": "Vypsat upozornění",
+      "adgoes_replacement_targeting_get": "Zobrazit cílení náhradní reklamy",
+      "adgoes_alert_acknowledge": "Potvrdit upozornění",
+      "adgoes_replacement_create": "Vytvořit návrh náhradní reklamy",
+      "adgoes_replacement_targeting_set": "Upravit cílení náhradní reklamy",
+      "adgoes_replacement_targeting_approve": "Schválit cílení náhradní reklamy",
+      "adgoes_provider_options": "Vyhledat možnosti poskytovatele",
+      "adgoes_deployment_market_check": "Ověřit způsobilost na trhu",
+      "adgoes_assets_list": "Zobrazit seznam podkladů",
+      "adgoes_asset_get": "Zobrazit reklamní podklad",
+      "adgoes_asset_upload_begin": "Požádat o nahrání souboru",
+      "adgoes_deployment_budget_terms": "Načíst rozpočtové podmínky poskytovatele"
+    },
+    "amazonPolicySource": "Pravidla denního rozpočtu Amazon Ads",
+    "microsoftPolicySource": "Pravidla rozpočtu Microsoft Advertising",
+    "terms": {
+      "alert": "Upozornění",
+      "campaign": "Kampaň",
+      "client": "Klient",
+      "account": "Reklamní účet",
+      "daily": "Denní rozpočet",
+      "maximum": "Maximální částka za celé období",
+      "zone": "Časové pásmo",
+      "start": "Začátek",
+      "end": "Konec",
+      "status": "Nový stav",
+      "creative": "Posuzovaná podoba reklamy",
+      "targeting": "Výsledné cílení",
+      "asset": "Vybraný podklad",
+      "reservation": "Místní rezervace",
+      "exclusiveEnd": "Konec (nezahrnuje se)",
+      "deliveryDates": "Dny zobrazování (včetně)",
+      "providerTerms": "Rozpočtové podmínky poskytovatele"
+    },
+    "openAssets": "Otevřít podklady klienta",
+    "openProvider": "Pokračovat k poskytovateli",
+    "averageDaily": "Poskytovatel používá průměrný denní rozpočet. Místní rezervace pokrývá naplánované období. Poskytovatel nepotvrdil pevný limit útraty za celé období.",
+    "amazonDelivery": "Amazon může využít nevyčerpaný rozpočet a za den utratit až o {{percent}} % více. Měsíční limit vychází z průměrného denního rozpočtu a počtu dní v kalendářním měsíci.",
+    "microsoftDelivery": "Microsoft může ve dnech s vyšší návštěvností utratit více. Pro účet není ověřeno maximální procento denního překročení. Měsíční cíl se počítá podle kalendářních dní a mění se při úpravě rozpočtu.",
+    "monthlyLimit": "Ověřený limit za zúčtovací období činí {{amount}} {{currency}}.",
+    "monthlyUnknown": "Poskytovatel pro tento účet nepotvrdil limit za zúčtovací období."
+  }
+}

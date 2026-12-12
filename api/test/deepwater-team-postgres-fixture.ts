@@ -12,9 +12,9 @@ import {
 } from '@nessie/mcp-manage'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { runWithDeepWaterTransitionLock } from '../src/sections/integrations/services/deepwater-activation.js'
-import { setDeepWaterAgentAccess } from '../src/sections/integrations/services/deepwater-agent-access.js'
-import { projectDeepWaterTeamContract } from '../src/sections/integrations/services/deepwater-projection.js'
+import { runWithDeepWaterTransitionLock } from '../src/services/deepwater-activation.js'
+import { setDeepWaterAgentAccess } from '../src/services/deepwater-agent-access.js'
+import { projectDeepWaterTeamContract } from '../src/services/deepwater-projection.js'
 
 /**
  * A real team with a DeepWater connector, its Personal Assistant and one
@@ -28,7 +28,7 @@ export const LEDGER_URL = 'https://8.8.8.8/v1/mcp/deepwater'
 process.env.LEDGER_DEEPWATER_MCP_URL = LEDGER_URL
 process.env.LEDGER_PROXY_TOKEN = 'nessie-ledger-app-api-key'
 process.env.UOA_DOMAIN = 'api.nessie.works'
-process.env.UOA_CONFIG_URL = 'https://api.nessie.works/api/v1/identity/auth/sso/config'
+process.env.UOA_CONFIG_URL = 'https://api.nessie.works/api/auth/sso/config'
 process.env.UOA_CONFIG_JWT_KID = 'nessie-test'
 process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 = Buffer.from('private-key').toString('base64')
 process.env.UOA_CLIENT_SECRET = 'uoa-client-secret'

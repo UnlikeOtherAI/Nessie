@@ -13,9 +13,22 @@ connection to the vetted IPs, re-checks each address as it dials, and
 re-validates every redirect hop. `assertSafeUrl` alone is only enough where
 nothing is fetched afterwards.
 
+The default pinned transport imports both `fetch` and `Agent` from the same
+`undici` dependency. Never pass that dispatcher to Node's global `fetch`:
+their handler protocols can differ. Undici 8 with Node's bundled fetch failed
+before connecting (`invalid onRequestStart method`), making UOA session
+verification return 503 and leaving the web shell on “Loading team…”. The
+transport regression must exercise a real HTTP response, not only injected
+fetches or assertions that any rejection occurred.
+
 Current callers: MCP OAuth exchange/refresh/discovery/registration, the MCP
 SDK HTTP+SSE transports, FCM `token_uri`, `web_fetch` and `http_fetch`.
 Inference provider `baseUrl` is validated at write time as well as use time.
+A chat request to Ledger or a fixed vendor host travels on `inferenceTransport`
+(`packages/runtime/src/inference/inference-transport.ts`): undici's own fetch
+on one shared dispatcher whose header and body clocks are the run's idle limit
+(criterion (b) below, but not global `fetch`); a personal key's pinned request
+passes the same clocks through `safeFetch`'s `dispatcherTimeouts`.
 
 The gate is mechanical: the egress block in the root `eslint.config.js` bans
 global `fetch` (call, value, `globalThis`/`window`, `typeof fetch`) and raw
@@ -34,3 +47,10 @@ to rebind — with TLS verified against the configured hostname, not the
 address.
 
 See [docs/security-audit-2026-06.md](../security-audit-2026-06.md).
+
+
+The executor's one-shot ChatGPT OAuth callback is an incoming server bound only
+to `127.0.0.1`, not an outbound transport. Its file-specific lint admission permits
+only `createServer` and the request/response server types from `node:http`.
+Outbound OAuth discovery, exchange, JWKS, refresh and revoke retain pinned egress;
+this server admission does not exempt global fetch or permit raw HTTP clients.

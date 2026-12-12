@@ -1,0 +1,441 @@
+{
+  "whatIs": {
+    "heading": "ما هو MCP",
+    "body": "بروتوكول سياق النموذج بروتوكول اصطلاحي صغير ومفتوح لوصف الأدوات لنموذج لغوي واستدعائها. يعلن الخادم ما يستطيع فعله — قائمة بأدوات مسمّاة، ولكل منها مخطط JSON لوسائطها — ويكتشف العميل تلك القائمة ويستدعي الأدوات نيابةً عن النموذج. وهو مملّ عمداً: فالقيمة أن تكامل واحداً مكتوباً مرة واحدة يعمل مع كل نموذج وكل منتج يتحدث هذا البروتوكول."
+  },
+  "bothSides": {
+    "heading": "يقف Nessie على الجانبين",
+    "intro": "يستحق ذلك الدقة، لأن الطرفين سهل الخلط بينهما، وهما يعيشان على مسارين مختلفين عمداً.",
+    "items": [
+      "<strong>صادر.</strong> Nessie هو <em>عميل</em> MCP. تربط خوادم يشغّلها شخص آخر، فتصبح الأدوات التي تكشفها أدوات يستطيع وكلاؤك استخدامها. وسطح الإدارة هو <code>/api/v1/integrations/mcp/*</code>.",
+      "<strong>وارد.</strong> Nessie هو أيضاً <em>خادم</em> MCP. يستطيع وكيل يعمل في مكان آخر — Claude Code أو Codex على حاسوب مطوّر — استدعاء لوحاتك ومستنداتك. ونقطة النهاية هي <code>POST /mcp</code>، خارج <code>/api</code> عمداً، حتى لا يفصل بين المعنيين المتعاكسين سوى جزء مسار واحد."
+    ]
+  },
+  "connectService": {
+    "title": "ربط خدمة في التطبيقات",
+    "steps": [
+      "افتح <strong>التطبيقات › المتجر العام</strong> وابحث عن الخدمة. إذا قدّم مزود تثق به عنوان MCP بعيدًا، فاختر <strong>إضافة تطبيق مخصص</strong>، والصق عنوان URL الخاص بـ HTTPS في <strong>عنوان التطبيق</strong> واختر <strong>إضافة تطبيق</strong>.",
+      "في قائمة التطبيقات، اختر <strong>Connect for you</strong> لاستخدامه في محادثاتك الخاصة. إذا كان التطبيق يوفر <strong>Connect لمشروع أو قناة</strong>، فاختره لإعداد اتصال لهذا المشروع أو القناة.",
+      "راجع الاتصال وأكمل تسجيل دخول المزود. إذا طلب التطبيق مفتاحًا، فاختر <strong>إضافة المفتاح</strong> وأدخله في <strong>مفتاح واجهة برمجة التطبيقات (API) أو الرمز المميز</strong>. يقوم تطبيق Nessie بتخزينها مشفرة ولا يعرضها مرة أخرى.",
+      "بالنسبة لاتصال مشروع أو قناة، استخدم <strong>ممثلون خدمة العملاء الذين لديهم حق الوصول</strong> لاختيار ممثلي خدمة العملاء الذين يمكنهم استخدامه."
+    ]
+  },
+  "reconnectService": {
+    "title": "إصلاح خدمة أو فصلها",
+    "items": [
+      "إذا كانت نافذة مزود الخدمة محظورة، فحدد <strong>فتح تسجيل الدخول ↗</strong> في مربع حوار الاتصال. سجّل الدخول باستخدام الحساب الذي كنت تنوي ربطه.",
+      "إذا كان الاتصال يقول <strong>يحتاج إلى إعادة اتصال</strong>، فافتحه في صفحة التطبيق وحدد <strong>إعادة الاتصال</strong>. أكمل تسجيل دخول مزود الخدمة أو قدّم مفتاحًا جديدًا إذا طُلب منك ذلك.",
+      "لإيقاف الاستخدام المستقبلي للحساب من خلال التطبيق، افتح الاتصال واختر <strong>قطع الاتصال</strong>."
+    ]
+  },
+  "outbound": {
+    "heading": "ربط خادم MCP بـ Nessie",
+    "objects": {
+      "heading": "مدخلات الكتالوج والنسخ المثبّتة",
+      "intro": "هناك كائنان، والتمييز بينهما مهم:",
+      "items": [
+        "<strong>مدخل الكتالوج</strong> هو تعريف الخادم — اسمه، ونقله، وطريقة مصادقته. يُكتب مرة واحدة ويمكن مشاركته.",
+        "<strong>النسخة المثبّتة</strong> هي ذلك المدخل مثبّتاً على نطاق واحد، مع بيانات الاعتماد التي تصل إليه. يمكنك ربط أي عدد تحتاجه من النسخ لأي تطبيق — عبر فرق متعددة أو ضمن الجمهور نفسه."
+      ],
+      "appStore": "افتح <strong>التطبيقات</strong> للعثور على إعلان وإدارة ارتباطاته. يمكن للمشغلين قراءة الإدخالات والحالات الأساسية في <code>/api/v1/integrations/mcp/catalog</code> و<code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "إذا لم يكن الخادم موجوداً في الكتالوج بعد، فإن <code>POST /api/v1/integrations/mcp/discover</code> يأخذ عنواناً URL ويعيد ما يقوله الخادم عن نفسه، و<code>POST /api/v1/integrations/mcp/library/import</code> يسحب مدخلاً من مكتبة الخوادم العامة. ويمكن أيضاً إنشاء اتصال من أول تشغيل مباشرة من عنوان URL عبر <code>POST /api/v1/integrations/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "وسائل النقل",
+      "http": "يتصل Nessie بالخوادم البعيدة عبر HTTP. ويعمل وسيلتان: HTTP المتدفق (وسيلة MCP الحالية)، وHTTP+SSE الأقدم. اختر <code>http</code> ما لم يكن الخادم يقدم <code>sse</code> فقط.",
+      "stdio": "<strong>وسيلة <code>stdio</code> مرفوضة للموصّلات التي تكتبها.</strong> تعني stdio أن خادم MCP عملية محلية يبدؤها المضيف، ولا يستطيع مشغّل أن يراجع بمعنى ذي قيمة تشغيل برامج عشوائية داخل خادم Nessie. والخوادم التي تُنشر فقط كحزمة تُشغَّل محلياً تُسقط من استيرادات المكتبة للسبب نفسه. وتوجد القيمة <code>ws</code> في حقل البروتوكول ولم تُنفَّذ — فالاتصال الذي يستخدمها يفشل حين يحاول Nessie فتحه."
+    },
+    "authentication": {
+      "heading": "كيف يصادق Nessie على الخادم",
+      "methods": "يعلن مدخل الكتالوج واحدة من خمس طرق: <code>none</code>، أو <code>api_key</code>، أو <code>bearer</code>، أو <code>basic</code>، أو <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> هو حقن ترويسة، ويذكر المدخل أي ترويسة وأي بادئة — فـ <code>Authorization: Bearer …</code> و<code>X-API-Key: …</code> و<code>X-Auth-Token: Token …</code> كلها الطريقة نفسها مُعدّة بشكل مختلف. والمفتاح نفسه يُلصق مرة واحدة عبر <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code>، ولا يمكن قراءته مرة أخرى أبداً؛ ولا تحمل أي استجابة من مسارات النسخة المثبتة مرجعاً لبيانات الاعتماد.",
+      "oauth": "يأتي <code>oauth2</code> بشكلين. الخادم ذو النقاط الثابتة تكون نقاطه في مدخل الكتالوج. أما الخادم الذي ينشر بيانات وصفية قياسية فلا يحتاج إلى أي إعداد: يقرأ Nessie مستندات المورد المحمي وخادم التفويض، ويُنشئ لنفسه عميلاً عبر التسجيل الديناميكي للعميل أو عبر مستند بيانات معرّف العميل الذي ينشره على مساره المعروف. وفي الحالتين، المصافحة هي <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code> يليها عودة المزوّد إلى <code>GET /api/mcp/oauth/callback</code>. ورمز الحالة يُستخدم مرة واحدة، ويُحفظ في قاعدة البيانات، ويبقى صالحاً عشر دقائق، ويُستخدم PKCE دائماً.",
+      "personal": "قاعدة واحدة تفاجئ الناس: حتى مالك المؤسسة لا يستطيع ربط رمز شخصي أو رمز OAuth بشخص آخر. وبيانات الاعتماد المشتركة ممكنة فقط لمدخل مفتاح API تم التحقق منه بوصفه كذلك؛ وما عداه يُرفض. وبيانات الاعتماد التي تنتمي إلى شخص تبقى بيانات اعتماد تنتمي إلى ذلك الشخص."
+    },
+    "credentials": {
+      "heading": "أين توجد بيانات الاعتماد",
+      "body": "تُخزَّن أسرار الموصّلات وحزم رموز OAuth في قاعدة بيانات Postgres الخاصة بك، في أغلفة AES-256-GCM مرتبطة بالغرض ضمن حلقة مفاتيح التشفير ذات الإصدار المستقل للنشر، ولا يُوصل إليها إلا عبر مراجع <code>secret_*</code> معتمة. وهي عمداً <em>ليست</em> في خزنة الأسرار الخارجية التي تحتفظ بأسرار Nessie الأخرى. ويرفض النشر الإنتاجي الذي لم يُعدّ المخزن المشفّر أن يبدأ التشغيل، بدلاً من إتمام مصافحة OAuth سيُسقطها لاحقاً."
+    },
+    "reach": {
+      "heading": "أين يصل الاتصال",
+      "scopes": "تُثبَّت النسخة على واحد من ستة نطاقات: <code>system</code>، أو <code>organization</code>، أو <code>project</code>، أو <code>team</code>، أو <code>channel</code>، أو <code>user</code>. وذلك النطاق سقف صلب لتحديد التشغيلات التي تستطيع استخدامه، والمنح لا تستطيع إلا تضييقه، لا توسيعه — فالموصّل الذي ثبّته بحسابك الخاص لا يستطيع أن يصبح بهدوء موصّلاً على مستوى المؤسسة كلها.",
+      "who": "من يحق له التثبيت أين يتبع الشكل نفسه: يدير مالكو المؤسسة ومسؤولوها التثبيتات على أي نطاق؛ ويثبّت الآخرون الموصّلات على نطاق <code>user</code> الخاص بهم، ويستطيعون رؤية التثبيتات المشتركة التي يحق لهم الوصول إليها."
+    },
+    "tools": {
+      "heading": "منح وكيل أداة",
+      "projection": "ربط خادم لا يسلّم أدواته إلى أي شخص. فعند تثبيت النسخة، يستطلعها Nessie ويُسقط كل أداة تعلنها في سجل الأدوات، وهو ما تعرضه الإدارة على <code>/admin/advanced/tools</code> — أدوات مدمجة، وأدوات MCP، وأدوات الحزم، وأدوات الحواسيب في قائمة واحدة، لكل منها مصدرها وحالتها.",
+      "status": "للأداة المُسقطة إحدى ثلاث حالات: <code>active</code>، أو <code>pending_review</code>، أو <code>disabled</code>. وتصل الأدوات من تثبيت على نطاق مشترك بحالة <code>pending_review</code>، ويجب الموافقة عليها في تلك الصفحة قبل أن يراها وكيل؛ أما أدوات تثبيت نطاقك <code>user</code> فتصبح نشطة فوراً، لأن الشخص المعرّض للخطر هو أنت وحدك. والمراجعة متكررة، لا طقساً لمرة واحدة: فإن وجد استطلاع لاحق أن وصف أداة أو مخططها تغيّر، تعود إلى <code>pending_review</code> وتتوقف عن العرض حتى ينظر أحد في التغيير.",
+      "whoMayCall": "يُقرّر أي الوكلاء يجوز له بعد ذلك استدعاء أداة نشطة بإحدى طريقتين:",
+      "callItems": [
+        "الاتصال الذي يُنشأ عبر متجر التطبيقات <strong>يتطلب منحة صريحة</strong>. لا يحصل الوكيل على الأداة إلا حين تسمّيها منحة، وتُفحص المنحة مقابل البصمة الحالية للأداة، فالأداة المتغيرة تحتاج إلى قرار جديد.",
+        "خلاف ذلك تكون الأداة مفعّلة افتراضياً للوكلاء ضمن نطاق وصولها، ويُوقف الوكلاء الفرديون في لوحة تفاصيل الأداة."
+      ],
+      "grants": "تسمّي المنحة مبدأً واحداً بالضبط — دوراً أو وكيلاً، لا الاثنين معاً — والرفض يغلب السماح. وفي اتصال بنطاق <code>user</code> لا يطرح السؤال نفسه أصلاً: فأي وكيل يتحدث إليه ذلك الشخص يستطيع استخدامه، والإيقاف الصريح هو الشيء الوحيد الذي يحجبه.",
+      "wrongPlace": "شيء سهل أن يُبحث عنه في المكان الخطأ: <code>/settings/accounts</code> في الإدارة هو <em>الحسابات المتصلة</em> — Slack وصناديق البريد واشتراكات النماذج وروابط OAuth مع Linear وJira وGitHub وTrello التي تدعم اللوحات الخارجية. وموصّلات MCP موجودة في <code>/admin/apps</code>، والأدوات التي تنتجها موجودة في <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "بوابات الموافقة على استدعاءات الأدوات",
+      "body": "تتوقف بعض استدعاءات الأدوات وتنتظر شخصاً. وحين يحدث ذلك، لا تفشل التشغيلة: يُجمَّد الاستدعاء — اسم الأداة، وتجزئة وسائطها، وما يكفي من الحالة للاستئناف — ويظهر طلب موافقة في <code>/api/v1/workflows/approvals</code> ليجيب عنه أحد. والاستئناف آمن عند التكرار، فلا تستطيع موافقة مكررة تشغيل الاستدعاء مرتين. ويرى الشخص الذي يقرر ملخصاً محدوداً لما يُطلب؛ أما الوسائط الدقيقة والتشغيلة الأصلية فتبقى على الخادم.",
+      "intro": "هناك بوابتان متميزتان، وتُضبطان بطريقتين مختلفتين.",
+      "items": [
+        "<strong>البوابات البنيوية</strong> خاصية لأدوات مدمجة معينة وغير قابلة للضبط. فإرسال البريد من صندوق بريد الوكيل أو من صندوق متصل، وإرسال مسودة Gmail، وفصل حساب بريد، وإنشاء حدث تقويم أو تغييره أو إلغاؤه، وإجراء متصفح يكتب في موقع لم يسجّل المتصفح الدخول إليه، كلها بوابة بهذه الطريقة. وتحصل على نافذة مدتها 24 ساعة للإجابة بدلاً من 30 دقيقة المعتادة.",
+        "<strong>بوابات السياسة</strong> تأتي من قواعد السياسة على الزوج <code>tool</code>/<code>invoke</code>. والقاعدة التي تسمح باستدعاء يمكن أن تحمل <code>requiresApproval</code>، ومن دون موافقة مُتحقَّق منها تُرجع التقييمات <code>APPROVAL_REQUIRED</code> بدلاً من التشغيل. وتُقيَّم القواعد بالرفض أولاً، وتُرتَّب حسب النطاق."
+      ],
+      "gap": "أي شاشة إدارة تكتب قاعدة سياسة <code>requiresApproval</code> لأداة — النموذج البياني والفرض كلاهما قائمان، لكننا لم نستطع تأكيد الشاشة التي تكتب تلك القاعدة."
+    }
+  },
+  "officialConnectors": {
+    "heading": "الموصّلات الرسمية",
+    "intro": "توفّر Nessie موصلات رسمية لبعض الخدمات. يمكنك العثور عليها وإدارتها في <strong>Apps</strong>؛ وتغطي هذه الخطوات Google وOdoo وGoogle Analytics وBrave Search وDiscord وFreshdesk وZendesk وTelegram وWordPress.com وWooCommerce وShopify وSquare وQuickBooks Online وMailchimp وVercel وBambooHR وLinkedIn وSlack وTwilio وWhatsApp Business وGoogle Ads.",
+    "supported": {
+      "heading": "كل تطبيق يدعمه Nessie",
+      "body": "افتح <strong>Apps</strong> واختر <strong>Verified by Nessie</strong>. تحت <strong>Every app Nessie supports</strong> يمكنك البحث في كل خدمة يتصل بها Nessie، ويعرض <strong>Load more</strong> بقية القائمة. تشير <strong>Made by Nessie</strong> إلى تطبيق يشغّله Nessie بنفسه، و<strong>Built into Nessie</strong> إلى أحد موصّلات Nessie الخاصة، و<strong>Reviewed by Nessie</strong> إلى موصّل المورّد نفسه: تحقّق Nessie من أن المورّد ينشره ومن طريقة تسجيل الدخول، لكنه لم يجرّبه بحساب حقيقي.",
+      "audience": "عند ربط تطبيق، حدّد مَن يمكنه استخدام الحساب. اختر «مخصص» لإضافة أشخاص أو مشاريع أو جميع المشاريع. يمكنك تعديل الاختيار لاحقًا من تبويب حسابات التطبيق.",
+      "accounts": "يمكن لأي تطبيق أن يضم أي عدد تحتاجه من الحسابات المرتبطة، حتى ضمن الجمهور نفسه. أدخل تسمية اختيارية للحساب عند الربط — مثل اختبار أو فعلي — أو عدّلها لاحقاً عبر تعديل الجمهور. وبالنسبة إلى Odoo وGoogle Analytics وStripe وFermentea، يتوفر لكل حساب أيضاً مفتاح تبديل بين <strong>Basic tools</strong> و<strong>Full toolset</strong> ضمن <strong>Accounts</strong>: يمنح Basic الوكلاء الأدوات اليومية، ويضيف Full كل عملية توثّقها الخدمة.",
+      "required": "يربط كل عضو حسابًا شخصيًا بكل تطبيق مطلوب. يمكن لمسؤول الفريق إلزام الفريق بربط تطبيق، ويمكن لمسؤول المؤسسة إلزام المؤسسة أو مشروع بأكمله. عند تسجيل الدخول أو تحديث الصفحة، اختر «ربط» بجانب كل تطبيق مطلوب. تظهر أرقام الأولوية الأصغر أولًا."
+    },
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "يمكن للوكلاء قراءة سجلات Odoo وإنشاؤها وتعديلها وحذفها وفق صلاحيات حسابك. توافق أنت على كل تغيير.",
+      "where": "افتح <strong>Apps</strong>، وابحث عن رف <strong>Verified by Nessie</strong>، ثم اختر <strong>Odoo</strong>. راجع التفاصيل واختر من يمكنه استخدام الاتصال، ثم أكّد <strong>Connect Odoo</strong>.",
+      "before": "استخدم Odoo 19 أو إصداراً أحدث مع إتاحة الوصول إلى الواجهة البرمجية الخارجية. إذا كنت تستخدم Odoo Online، فتحتاج إلى خطة Custom. أنشئ مفتاح API من <strong>Preferences → Account Security → New API Key</strong>. راجع <odooApi>دليل Odoo لواجهة JSON-2 الخارجية</odooApi>. جهّز عنوان موقع Odoo عبر HTTPS. أضف اسم قاعدة البيانات فقط إذا كان خادمك يتطلبه.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "في اتصال مشروع أو قناة، اختر <strong>Shared key</strong> ليتمكن الوكلاء الممنوحون حق الوصول من استخدامه. يعمل <strong>Personal key</strong> فقط في العمليات التي تتم نيابةً عنك. أدخل عنوان موقع Odoo عبر HTTPS واسم قاعدة البيانات الاختياري ومفتاح API، ثم اختر <strong>Save key</strong>.",
+        "بعد أن تتحقق Nessie من الاتصال، يصبح جاهزاً للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "أدخل مفتاح API في الحقل المقنّع فقط، ولا ترسله في محادثة. من <strong>Accounts</strong> يمكنك إعادة الاتصال أو تحديثه أو قطع الاتصال. يكون الاتصال الشخصي متاحاً للوكلاء في عملياتك ما لم يُرفض الوصول. أما اتصال المشروع أو القناة، فامنح كل وكيل حق الوصول إليه من <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: ‏Gmail وCalendar وDrive وDocs وSheets وSlides",
+      "purpose": "اربط حساب Google حتى يتمكن الوكلاء الذين تتحدث معهم من العمل مع Gmail وGoogle Calendar وMeet وجهات الاتصال وDrive وDocs وSheets وSlides. أنت تختار كل إذن، ولا يستخدم الوكلاء حسابك إلا في محادثاتك الخاصة.",
+      "where": "في إعداداتك، اختر <strong>Google</strong>. وفي <strong>Apps</strong> تؤدي إليها أيضًا Gmail وGoogle Drive وGoogle Docs وGoogle Sheets وGoogle Slides: اختر <strong>Connect</strong> ثم <strong>Manage Google services</strong>.",
+      "before": "استخدم حساب Google الخاص بك. في مؤسسة Google Workspace، يقرر المسؤول الأذونات التي يمكن للأشخاص منحها.",
+      "steps": [
+        "ضمن <strong>Permissions</strong>، فعّل ما يُسمح للوكلاء بفعله، مثل <strong>Find and read your Google Drive files</strong> أو <strong>Create and add to your Google Docs</strong> أو <strong>Add and change rows in your Google Sheets</strong>.",
+        "اختر <strong>Grant selected permissions</strong>، أو <strong>Grant all permissions</strong> للقائمة كلها.",
+        "وافق على الأذونات في شاشة موافقة Google. ستعود إلى Nessie حيث يظهر حسابك.",
+        "لإضافة إذن لاحقًا، افتح الحساب واختر <strong>Grant</strong> بجانبه. ولإيقاف إذن دون فصل الحساب، اختر <strong>Block</strong>."
+      ],
+      "goodToKnow": "يعمل الوكلاء باسمك ولا يرون إلا ما يستطيع حساب Google فتحه. قبل أن ينشئ وكيل مستند Google أو يضيف إليه نصًا أو يغيّر جدول Google، يعرض عليك Nessie النص بالضبط أو كل خلية وينتظر موافقتك. لا يغيّر الوكلاء الملفات في Drive ولا ينقلونها ولا يشاركونها ولا يحذفونها. إذا احتاج وكيل إلى إذن لم تمنحه، يضع زرًا إلى إعدادات Google في محادثتك مع مساعدك الشخصي. الإذن الموسوم <strong>Not available yet</strong> غير مفعّل بعد في نسخة Nessie لديك؛ ويمكن لمن يديرها تفعيله."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "اقرأ تقارير GA4 وأدِر المواقع ومصادر البيانات والأحداث الرئيسية والتعريفات المخصّصة.",
+      "where": "افتح <strong>Apps</strong>، وابحث عن رف <strong>Verified by Nessie</strong>، ثم اختر <strong>Google Analytics</strong>. راجع التفاصيل واختر من يمكنه استخدام الاتصال، ثم أكّد <strong>Connect Google Analytics</strong>.",
+      "before": "سجّل الدخول بحساب Google لديه صلاحية قراءة مواقع GA4 المطلوبة. إذا لم يتوفر تسجيل الدخول، فاطلب من مسؤول Nessie إعداد اتصال Google Analytics.",
+      "steps": [
+        "سجّل الدخول إلى Google وراجع الأذونات. أعد ربط حساب القراءة فقط للسماح بالتعديل.",
+        "بعد أن تتحقق Nessie من الاتصال، يصبح جاهزاً للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "من <strong>Accounts</strong> يمكنك تحديث الوصول أو قطع الاتصال. يكون الاتصال الشخصي متاحاً للوكلاء في عملياتك ما لم يُرفض الوصول. أما اتصال المشروع أو القناة، فامنح كل وكيل حق الوصول إليه من <strong>Agents with access</strong>. لا يشارك اتصال المشروع أو القناة تسجيل الدخول إلى Google الخاص بك؛ يجب على كل شخص يستخدمه في عملياته ربط حساب Google الخاص به."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "وصّل مفتاح Brave Search API ليتمكن الوكيل من البحث في الويب والأخبار والصور. لا يقرأ الاتصال إلا نتائج البحث.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Brave Search. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "أنشئ مفتاح API في لوحة Brave Search API. يُحتسب كل بحث، بما في ذلك التحقق من الاتصال، ضمن خطة Brave الخاصة بك.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "الصق المفتاح في <strong>API key or token</strong>. لاتصال مشروع أو قناة، اختر <strong>Shared key</strong> ليتمكن الوكلاء الممنوحون حق الوصول من استخدامه. يعمل <strong>Personal key</strong> فقط في عمليات التشغيل التي تتصرف نيابةً عنك. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Brave Search. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "أدخل المفتاح في النموذج المخفي فقط، ولا تكتبه أبدًا في محادثة. يمكن للوكلاء الذين تتحدث معهم استخدام الاتصال الشخصي في محادثاتك ما لم يُرفض وصولهم. أما اتصال المشروع أو القناة فلا يستخدمه إلا الوكلاء الذين يعملون هناك بعد منحهم حق الوصول في <strong>Agents with access</strong>. في <strong>Accounts</strong> يمكنك إعادة توصيل الحساب أو تحديثه أو فصله."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "وصّل بوت Discord ليتمكن الوكيل من عرض الخوادم والقنوات التي يراها البوت، وقراءة الرسائل الحديثة، ونشر الرسائل باسم البوت.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Discord. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "في Discord Developer Portal، أنشئ تطبيقًا يحتوي على بوت وانسخ رمز البوت. ادعُ البوت إلى خادمك مع إذن عرض القنوات وقراءة سجل الرسائل وإرسال الرسائل. لقراءة نص الرسائل، فعّل Message Content intent للبوت.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "الصق المفتاح في <strong>API key or token</strong>. لاتصال مشروع أو قناة، اختر <strong>Shared key</strong> ليتمكن الوكلاء الممنوحون حق الوصول من استخدامه. يعمل <strong>Personal key</strong> فقط في عمليات التشغيل التي تتصرف نيابةً عنك. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Discord. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن ينشر الوكيل رسالة، يسألك في المحادثة، ولا تُنشر الرسالة إلا بعد موافقتك. ينطبق هذا مهما كانت إعدادات الموافقة الخاصة بالوكيل. أدخل المفتاح في النموذج المخفي فقط، ولا تكتبه أبدًا في محادثة. يمكن للوكلاء الذين تتحدث معهم استخدام الاتصال الشخصي في محادثاتك ما لم يُرفض وصولهم. أما اتصال المشروع أو القناة فلا يستخدمه إلا الوكلاء الذين يعملون هناك بعد منحهم حق الوصول في <strong>Agents with access</strong>. في <strong>Accounts</strong> يمكنك إعادة توصيل الحساب أو تحديثه أو فصله."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "اربط حساب Freshdesk ليتمكن الوكيل من قراءة التذاكر ومحادثاتها وجهات الاتصال، والرد على العملاء، وإضافة ملاحظات خاصة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Freshdesk. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "جهّز النطاق الفرعي لـ Freshdesk: الجزء الأول من عنوانك، مثل yourcompany في yourcompany.freshdesk.com. انسخ مفتاح API من إعدادات ملفك الشخصي في Freshdesk. يعمل الوكيل بصلاحيات مستخدم Freshdesk صاحب المفتاح الذي تستخدمه.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "أدخل <strong>Freshdesk subdomain</strong>. الصق المفتاح في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Freshdesk. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يرد الوكيل على عميل أو يضيف ملاحظة، يسألك في المحادثة، ولا يُرسل شيء حتى توافق. مفتاح Freshdesk شخصي: في اتصال مشروع أو قناة، يضيف كل شخص مفتاحه. أدخل المفتاح في النموذج المخفي فقط، ولا تكتبه أبدًا في محادثة."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "اربط حساب Zendesk ليتمكن الوكيل من قراءة التذاكر وتعليقاتها والمستخدمين والبحث فيها، وإضافة رد عام أو ملاحظة داخلية إلى تذكرة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Zendesk. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "جهّز النطاق الفرعي لـ Zendesk: الجزء الأول من عنوانك، مثل yourcompany في yourcompany.zendesk.com. يسجّل Zendesk دخولك عبر OAuth. إذا طلب Nessie عميل OAuth الخاص بك، فينشئه مسؤول Zendesk في Admin Center ضمن Apps and integrations → APIs → OAuth clients باستخدام عنوان إعادة التوجيه الذي يعرضه Nessie.",
+      "steps": [
+        "أدخل <strong>Zendesk subdomain</strong> واختر <strong>Connect Zendesk</strong>.",
+        "سجّل الدخول إلى Zendesk في النافذة التي تُفتح واسمح بالوصول. عندما يعيدك Zendesk، يصبح الاتصال جاهزًا.",
+        "إذا احتاج Nessie إلى عميل OAuth الخاص بك، فاتصل من محادثة بدلًا من ذلك: عندما يعرض وكيل Zendesk، اختر <strong>Connect Zendesk</strong>، وأدخل النطاق الفرعي، واختر <strong>Continue to Zendesk sign-in</strong>، ثم أدخل معرّف العميل وسرّه."
+      ],
+      "goodToKnow": "قبل أن يضيف الوكيل تعليقًا، يسألك في المحادثة، ولا يُرسل شيء حتى توافق. يعمل الوكيل بصلاحيات مستخدم Zendesk الذي سجّل الدخول. في <strong>Accounts</strong> يمكنك إعادة ربط الحساب أو فصله."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "اربط بوت Telegram ليتمكن الوكيل من قراءة الرسائل التي يرسلها الناس إلى البوت، والاطلاع على محادثة، وإرسال رسائل باسم البوت.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Telegram. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "في Telegram افتح @BotFather، وأنشئ بوتًا بالأمر /newbot، وانسخ الرمز الذي تحصل عليه. أضف البوت إلى المجموعات أو القنوات التي سيعمل فيها. يقرأ Nessie التحديثات التي تنتظر البوت، لذا يجب ألا يكون للبوت webhook.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "الصق المفتاح في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Telegram. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يرسل الوكيل رسالة، يسألك في المحادثة، ولا يُرسل شيء حتى توافق. يحتفظ Telegram بتحديثات البوت 24 ساعة، وقراءتها لا تعلّمها كمعالجة. رمز البوت شخصي: في اتصال مشروع أو قناة، يضيف كل شخص رمزه. أدخل الرمز في النموذج المخفي فقط، ولا تكتبه أبدًا في محادثة."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "اربط WordPress.com لكي يقرأ الوكيل مقالات مواقعك وصفحاتها، ويكتب مسودات جديدة، وينشر مسودة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن WordPress.com. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "سجّل الدخول بحساب WordPress.com الذي يدير الموقع. تعمل أيضًا المواقع المرتبطة بـWordPress.com عبر Jetpack؛ أما الموقع المستضاف ذاتيًا دون Jetpack فلا يعمل.",
+      "steps": [
+        "اختر <strong>Connect WordPress.com</strong>.",
+        "سجّل الدخول في النافذة التي تُفتح واسمح بالوصول. عندما تعود إلى Nessie يكون الاتصال جاهزًا."
+      ],
+      "goodToKnow": "يمكن للوكيل حفظ مسودة دون أن يسأل، لأن أحدًا لا يرى المسودة قبل نشرها. قبل النشر يسألك في المحادثة، ولا يُنشر شيء حتى توافق."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "اربط متجر WooCommerce لكي يقرأ الوكيل الطلبات وملاحظاتها والمنتجات والعملاء، ويضيف ملاحظة إلى طلب.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن WooCommerce. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "في WordPress، افتح ملفك الشخصي وأنشئ كلمة مرور تطبيق. جهّز نطاق المتجر، مثل shop.example.com، واسم مستخدمك في WordPress. يعمل الوكيل بصلاحيات هذا المستخدم.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "أدخل <strong>Store domain</strong> و<strong>WooCommerce user name</strong>. الصق كلمة مرور التطبيق في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى WooCommerce. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يضيف الوكيل ملاحظة، يسألك في المحادثة، ولا يُضاف شيء حتى توافق. يرسل WooCommerce الملاحظة الموجهة إلى العميل إليه بالبريد الإلكتروني. كلمة المرور شخصية: في اتصال مشروع أو قناة، يضيف كل شخص كلمة مروره."
+    },
+    "shopifyAdmin": "افتح Shopify Admin من قسم التطبيقات واختر الاتصال لحسابك. انشر تطبيق مؤسستك في Shopify Dev Dashboard بالأذونات المطلوبة وثبّته في متجرك. أدخل النطاق الفرعي للمتجر ومعرّف العميل وسرّ العميل في Nessie. اطلب من وكيلك التحقق من أذوناته أو قراءة بيانات المتجر. وافق على كل تغيير في المحادثة.",
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "اربط متجر Shopify لكي يقرأ الوكيل الطلبات والمنتجات والعملاء، ويستبدل ملاحظة طلب.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Shopify. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "جهّز النطاق الفرعي للمتجر: الجزء الذي يسبق ‎.myshopify.com. إلى أن يصبح لدى Nessie تطبيق Shopify خاص به، ينشئ مالك المتجر تطبيقًا في Shopify Dev Dashboard بعنوان إعادة التوجيه الذي يعرضه Nessie، ويُدخل معرّف العميل والسر الخاصين به عندما يعرض وكيل Shopify في محادثة.",
+      "steps": [
+        "أدخل <strong>Shopify subdomain</strong> واختر <strong>Connect Shopify</strong>.",
+        "سجّل الدخول في النافذة التي تُفتح واسمح بالوصول. عندما تعود إلى Nessie يكون الاتصال جاهزًا."
+      ],
+      "goodToKnow": "قبل أن يغيّر الوكيل ملاحظة طلب، يسألك في المحادثة، ولا يتغير شيء حتى توافق. تحل الملاحظة الجديدة محل القديمة."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "اربط Square لكي يقرأ الوكيل مواقعك ومدفوعاتك وطلباتك وعملاءك وفواتيرك، وينشئ طلبًا ويُعدّ له مسودة فاتورة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Square. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "في Square Developer Console، افتح تطبيقك، واختر Production، وانسخ رمز الوصول الخاص به. يصل الرمز إلى حساب Square بأكمله.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "الصق المفتاح في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Square. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن ينشئ الوكيل طلبًا، يسألك في المحادثة. ويمكنه إعداد مسودة فاتورة دون أن يسأل، لأن Square لا يرسل شيئًا إلى العميل حتى تنشر الفاتورة في Square. الرمز شخصي: في اتصال مشروع أو قناة، يضيف كل شخص رمزه."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "اربط QuickBooks Online لكي يبحث الوكيل عن العملاء والفواتير وفواتير الموردين وسجلات أخرى، ويشغّل قائمة الأرباح والخسائر والميزانية العمومية والتدفقات النقدية، وينشئ فاتورة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن QuickBooks Online. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "جهّز معرّف شركتك في QuickBooks؛ يعرضه QuickBooks في إعدادات حساب شركتك. إلى أن يصبح لدى Nessie تطبيق Intuit خاص به، استخدم تطبيقًا من بوابة Intuit Developer بعنوان إعادة التوجيه الذي يعرضه Nessie.",
+      "steps": [
+        "أدخل <strong>QuickBooks Online company ID</strong> واختر <strong>Connect QuickBooks Online</strong>.",
+        "سجّل الدخول في النافذة التي تُفتح واسمح بالوصول. عندما تعود إلى Nessie يكون الاتصال جاهزًا."
+      ],
+      "goodToKnow": "لا يحتوي QuickBooks على مسودات فواتير، لذا تدخل الفاتورة الموافق عليها دفاترك مباشرة. قبل أن ينشئ الوكيل فاتورة، يسألك في المحادثة، ولا يرسلها Nessie بالبريد الإلكتروني أبدًا."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "اربط Mailchimp لكي يقرأ الوكيل جماهيرك وجهات اتصالك ونتائج حملاتك، ويضيف جهة اتصال إلى جمهور.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Mailchimp. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "أنشئ مفتاح API في قسم API Keys في حساب Mailchimp. يصل المفتاح إلى حساب Mailchimp بأكمله.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "الصق المفتاح في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Mailchimp. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يضيف الوكيل جهة اتصال، يسألك في المحادثة، ولا يُضاف شيء حتى توافق. تتلقى جهة الاتصال المضافة بحالة pending رسالة من Mailchimp لتأكيد الاشتراك. المفتاح شخصي: في اتصال مشروع أو قناة، يضيف كل شخص مفتاحه."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "اربط Vercel لكي يقرأ الوكيل فرقك ومشاريعك وعمليات النشر وسجلات البناء، ويعيد نشر عملية نشر موجودة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Vercel. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "أنشئ رمز وصول في إعدادات حسابك في Vercel، مع وصول إلى الفرق التي يجب أن يراها الوكيل.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "الصق المفتاح في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Vercel. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يعيد الوكيل النشر، يسألك في المحادثة، ولا يُبنى شيء حتى توافق. تغيّر إعادة النشر إلى الإنتاج ما يراه زوارك. الرمز شخصي: في اتصال مشروع أو قناة، يضيف كل شخص رمزه."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "اربط BambooHR لكي يقرأ الوكيل دليل الشركة وبيانات موظف وطلبات الإجازة ومن هو غائب.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن BambooHR. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "جهّز نطاق شركتك: الجزء الذي يسبق ‎.bamboohr.com في عنوان BambooHR. لإنشاء مفتاح API، اختر اسمك في BambooHR ثم API Keys. لا يرى الوكيل إلا ما يحق لهذا المستخدم رؤيته.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "أدخل <strong>BambooHR subdomain</strong>. الصق المفتاح في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى BambooHR. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "الاتصال للقراءة فقط: لا يستطيع الوكلاء تغيير أي شيء في BambooHR. المفتاح شخصي: في اتصال مشروع أو قناة، يضيف كل شخص مفتاحه."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "اربط LinkedIn لكي يقرأ الوكيل صفحات الشركات التي تديرها ومنشوراتها، وينشر منشورًا.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن LinkedIn. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "سجّل الدخول بحساب LinkedIn الذي يدير الصفحات. يجب أن يوافق LinkedIn على التطبيق الذي يسجّل Nessie الدخول به قبل أن يسمح بالوصول إلى الصفحات؛ وحتى ذلك الحين يرفض LinkedIn تسجيل الدخول.",
+      "steps": [
+        "اختر <strong>Connect LinkedIn</strong>.",
+        "سجّل الدخول في النافذة التي تُفتح واسمح بالوصول. عندما تعود إلى Nessie يكون الاتصال جاهزًا."
+      ],
+      "goodToKnow": "قبل أن ينشر الوكيل منشورًا، يسألك في المحادثة، ولا يُنشر شيء حتى توافق. لا يحتوي LinkedIn على مسودات، لذا يصبح المنشور الموافق عليه عامًا فورًا."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "اربط حسابك في Slack حتى يتمكن الوكلاء الذين تتحدث معهم من البحث في رسائل Slack التي يستوردها Nessie لك وقراءة السلاسل كاملة والنشر باسمك بعد موافقتك.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong>، وابحث عن Slack. يفتح زر Connect الخاص به صفحة Slack، حيث تسجّل الدخول.",
+      "before": "يربط كل شخص حسابه في Slack بنفسه. قد يحتاج مسؤول مساحة عمل Slack أولًا إلى السماح بتطبيق Nessie في Slack.",
+      "steps": [
+        "اختر <strong>Connect Slack</strong>، ثم سجّل الدخول إلى Slack في النافذة التي تُفتح واسمح بالوصول.",
+        "في <strong>Accounts</strong>، افتح حساب Slack وشغّل كل قناة أو رسالة مباشرة يجب أن يستوردها Nessie. تبدأ القنوات مفعّلة والرسائل المباشرة معطّلة."
+      ],
+      "goodToKnow": "يقرأ الوكلاء ما استورده Nessie فقط، وفقط عندما تطلب أو وفق جدول أعددته بنفسك. يمكن لمساعدك الشخصي استخدامه فورًا؛ أما أي وكيل آخر فيحتاج إلى تشغيل أدوات Slack لديه. قبل أن ينشر الوكيل باسمك، يعرض عليك النص بدقة، ولا يُنشر شيء حتى توافق. يجب أولًا إعادة ربط أي حساب رُبط قبل إضافة النشر. لا يستطيع الوكلاء التفاعل أو تعديل أو حذف أي شيء في Slack. يجب أن يفعّل مشغّل Nessie النشر أولًا؛ وحتى ذلك الحين تذكر صفحة Slack أنه غير متاح بعد."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "اربط حسابك في Twilio حتى يتمكن الوكيل من قراءة رسائله ومكالماته وأرقام هواتفه، وإرسال رسالة SMS، وإجراء مكالمة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Twilio. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "في Twilio Console، انسخ Account SID وAuth Token من لوحة حسابك. يصل هذا الرمز إلى حسابك في Twilio بالكامل.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "أدخل Account SID، الذي يبدأ بـ AC، في <strong>Twilio account ID</strong>. الصق Auth Token في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Twilio. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يرسل الوكيل رسالة SMS أو يجري مكالمة، يسألك في المحادثة، ولا يخرج شيء حتى توافق. يحاسب Twilio حسابك على كل واحدة. تتبع المكالمة تعليمات TwiML على العنوان الذي يحدده الوكيل. لا تستخدم أرقام هواتف وكلاء Nessie الخاصة هذا الحساب. الرمز شخصي: في اتصال مشروع أو قناة، يضيف كل شخص رمزه."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "اربط رقم WhatsApp Business عبر Cloud API من Meta حتى يتمكن الوكيل من قراءة بيانات الرقم وقوالب رسائلك، وإرسال رسائل WhatsApp.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن WhatsApp Business. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "في Meta Business Settings، أنشئ مستخدم نظام لحسابك في WhatsApp Business وأنشئ رمزه بالأذونات whatsapp_business_messaging وwhatsapp_business_management. انسخ معرّف رقم الهاتف ومعرّف حساب WhatsApp Business من صفحة WhatsApp API Setup لتطبيقك.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "أدخل المعرّفين في <strong>WhatsApp Business phone number ID</strong> و<strong>WhatsApp Business account ID</strong>. الصق الرمز في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Meta. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يرسل الوكيل رسالة، يسألك في المحادثة، ولا يخرج شيء حتى توافق. يمكن إرسال قالب معتمد في أي وقت؛ أما النص الحر فلا يصل إلى الشخص إلا خلال 24 ساعة من آخر رسالة أرسلها إليك. تحاسب Meta حسابك على الرسائل. لا يضيف هذا WhatsApp إلى <strong>Clients</strong>، حيث لا يزال غير متاح. الرمز شخصي: في اتصال مشروع أو قناة، يضيف كل شخص رمزه."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "اربط Google Ads حتى يتمكن الوكيل من عرض الحسابات الإعلانية التي يمكنك الوصول إليها وإعداد تقارير عن الحملات والكلمات المفتاحية والميزانيات ونتائجها. هذا الاتصال للقراءة فقط.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Google Ads. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "سجّل الدخول بحساب Google الذي يدير إعلاناتك. إذا كنت تصل إلى الحساب عبر حساب مدير، فأدخل أولًا معرّفه المكوّن من 10 أرقام في <strong>Google Ads manager account ID</strong>. لا تجيب Google عن الحسابات الإعلانية الحقيقية إلا إذا كان لمشروع Google الذي يقف خلف تسجيل الدخول إلى Nessie وصول Explorer أو أعلى إلى Google Ads API.",
+      "steps": [
+        "اختر <strong>Connect Google Ads</strong>.",
+        "سجّل الدخول في النافذة التي تُفتح واسمح بالوصول. عندما تعود إلى Nessie يكون الاتصال جاهزًا."
+      ],
+      "goodToKnow": "لا يستطيع الوكلاء تغيير حملة أو عرض سعر أو ميزانية، وتطبّق Google أذونات الحساب الذي سجّل الدخول. اذكر التواريخ والحملات التي تقصدها، مثل النقرات والتكلفة لكل حملة خلال آخر 30 يومًا."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "افتح Stripe في التطبيقات وأضف مفتاحًا مقيّدًا. لإنشاء مفتاح في Stripe، افتح <strong>Developers → API keys → Create secret key</strong>، واختر <strong>Sharing with a third-party service</strong> وحدّد أذوناته. يطلب Nessie موافقتك على كل تغيير، بما في ذلك ردّ الأموال. لا يستطيع Nessie سوى القراءة بمفتاح الوضع الفعلي، فاستخدم مفتاح بيئة الاختبار لإجراء تغييرات."
+    }
+  },
+  "inbound": {
+    "teamAvatar": {
+      "heading": "استبدال الصورة الرمزية للفريق",
+      "consent": "افتح الفريق وصِل برنامجك أو أعد توصيله. في شاشة موافقة Nessie، اختر الفريق الحالي وفعّل إذن استبدال صورته الرمزية. لسحب الإذن، ألغِ اتصال البرنامج في إعدادات الأمان.",
+      "upload": "اطلب من البرنامج استبدال الصورة الرمزية. استخدم الأداة <code>nessie_team_avatar_upload</code> لإرسال صورة PNG أو JPEG أو WebP بحد أقصى 1 MiB بترميز Base64 في <code>contentBase64</code>."
+    },
+    "heading": "ربط وكيل خارجي بـ Nessie",
+    "intro": "الاتجاه الآخر. يشغّل Nessie خادم MCP خاصاً به على <code>POST /mcp</code>، عبر HTTP المتدفق، وهو عديم الحالة: فكل استدعاء يحمل بيانات اعتماده الخاصة ويحل فاعله بنفسه، فلا توجد جلسة تثبّت عميلاً على نسخة واحدة. ويستطيع ChatGPT وClaude وClaude Code وCodex أو وكيل على حاسوب شخص ما أن يعمل على لوحاتك ومستنداتك وعملائك من داخل أي أداة يستخدمها ذلك الشخص أصلاً. والخطوات التفصيلية لكل تطبيق في <connect>ربط ChatGPT وClaude وتطبيقات الذكاء الاصطناعي الأخرى</connect>.",
+    "credential": {
+      "heading": "ما هي بيانات الاعتماد المقترنة فعلياً",
+      "intro": "هذا هو الجزء الذي يجب فهمه صحيحاً، لأن النموذج الذهني البديهي — مفتاح API مع صلاحيات ملحقة به — هو النموذج الخاطئ.",
+      "notIdentity": "يحدد بيانات الاعتماد المقترنة الشخص الذي فكّ تشفيرها (أو التفويض بها). يتحقق كل استدعاء من النطاقات الممنوحة ومن صلاحيات وصول الشخص الحالية. تتطلب بعض الإجراءات أيضاً موافقة الشخص.",
+      "liveness": "يُعاد قراءة الحياة في كل استدعاء، ولا تُؤخذ أبداً من الرمز: الإبطال، والانتهاء، وإصدار رمز المستخدم، وعضويته في المؤسسة، ودوره الحالي. فالتخفيض، أو التعطيل، أو «سجّل خروجي من كل مكان» يطبَّق عند الاستدعاء التالي للوكيل، لا عند انتهاء صلاحية بيانات الاعتماد.",
+      "token": "الرمز معتم، ويبدأ بالبادئة <code>nag1_</code>، ويُخزَّن فقط كتجزئة SHA-256. الاتصال الذي يُجدَّد يستمر حتى يُلغى أو يمرّ 90 يوماً دون استخدام؛ أما الذي لا يُجدَّد فيستمر حتى ينتهي تسجيل دخول المُعتمِد. ويُرفض بـ <code>403</code> محدد على أي مسار غير نقطة MCP — فتقديمه في مكان آخر ليس نجاحاً جزئياً يُعاد المحاولة به، وهذا ما يمنع أن يعني «أعرتُ وكيلاً لوحاتي» أنني «أعرته حسابي»."
+    },
+    "connect": {
+      "heading": "طريقتان للاتصال",
+      "browser": "يستخدم تطبيق يستطيع فتح متصفح — ChatGPT وClaude وClaude Code وCodex — ملف تعريف تفويض MCP: OAuth 2.1 مع PKCE (S256)، والتسجيل الديناميكي للعميل على <code>POST /mcp/oauth/register</code>، ورموز التجديد، ومؤشرات الموارد. ويرسل التطبيق الشخص إلى <code>/settings/security</code>، فيختار ما يجوز له فعله وأي فرقه يصل إليها، ويعود المتصفح إلى التطبيق برمز. ويعيش رمز وصوله ساعة واحدة، ويعمل كل رمز تجديد مرة واحدة فقط؛ ويستمر الاتصال حتى يُلغى أو يمرّ 90 يوماً دون استخدام.",
+      "device": "لا يتحكم وكيل سطر الأوامر بأي متصفح ولا يستطيع استضافة عنوان URL لرد النداء، لذلك يقترن بمنحة تفويض الجهاز (RFC 8628) بدلاً من ذلك.",
+      "steps": [
+        "يستدعي الوكيل <code>POST /mcp/auth/device</code> مع <code>clientName</code> و<code>scopes</code> التي يريدها. ويعيد <code>device_code</code>، و<code>user_code</code> قصيراً، و<code>verification_uri</code>، و<code>verification_uri_complete</code> مع الرمز مسبقاً في الاستعلام، إضافة إلى <code>interval</code> للاستطلاع و<code>expires_in</code>. ويطبع العنوان.",
+        "يفتح شخص ذلك العنوان وهو مسجّل الدخول، على <code>/settings/security</code>. فيرى أي وكيل يطلب، وباسم أي حساب سيعمل، وحتى متى، والضبط الدقيق لما سيستطيع فعله — ويختار <strong>سماح</strong> أو <strong>عدم السماح</strong>.",
+        "يستطلع الوكيل <code>POST /mcp/auth/token</code> بـ <code>deviceCode</code>، ويحترم <code>authorization_pending</code> و<code>slow_down</code> و<code>expired_token</code> و<code>access_denied</code>. وعند النجاح يتلقى <code>{ access_token, token_type, scope, expires_at }</code>. ويتلقى الوكيل الذي بدأ بـ <code>\"refresh\": true</code> أيضاً <code>refresh_token</code> و<code>expires_in</code>، ويجدّد عبر المسار نفسه، ويحتفظ باتصاله ما دام يُستخدم."
+      ],
+      "humanStep": "تكون جميع الأذونات المطلوبة محددة في البداية. أزل علامة الاختيار لتحديد الأذونات واحدًا واحدًا، أو حدد الكل ثم ألغِ ما لا تريد منحه. في وضع الاختيار الفردي، لا يكون أي إذن محدداً عند البدء. في الحالتين توجد خطوة بشرية، لأن بيانات الاعتماد ترث استحقاقات شخص، فيجب أن يختار شخص إعارتها. ولا يصنع أي شيء هنا وصولاً من لا شيء. ويمكن أيضاً إيقاف الربط لمؤسسة كاملة من <code>/admin/security?tab=programs</code>، وتُفحص هذه الإجابة حين يسمح أحد بالاتصال، لا حين يبدأ وكيل اتصالاً."
+    },
+    "discovery": {
+      "heading": "الاكتشاف",
+      "chain": "يجيب <code>POST /mcp</code> غير الموثّق بـ <code>401</code> مع ترويسة <code>WWW-Authenticate</code> تشير إلى <code>/.well-known/oauth-protected-resource</code> (RFC 9728)، الذي يسمّي هذا الأصل خادم التفويض؛ وبياناته الوصفية على <code>/.well-known/oauth-authorization-server</code> (RFC 8414) تسمّي نقاط التسجيل والتفويض والرمز والإبطال. وهذه السلسلة كل ما يحتاجه العميل حين يملك العنوان. ولإيجاد العنوان من نطاق، يقرأ الوكيل <code>/.well-known/ai-catalog.json</code>، الذي يسمّي بطاقة الخادم على <code>/mcp/server-card</code> (بطاقات خوادم MCP، SEP-2127). ونقاط منحة الجهاز مدرجة في مستند المورد المحمي تحت <code>x-nessie-device-authorization</code>.",
+      "alias": "يستطيع النشر أيضاً الرد على عنوان ثانٍ أقصر: فـ <code>https://nessie.works/mcp</code> في Nessie Cloud يُوجَّه بوكيل إلى الواجهة البرمجية، ويُعاد للعميل الذي جاء بهذه الطريقة ذلك العنوان بوصفه المورد، بينما يبقى تسجيل الدخول على الواجهة. ولا تكفي إعادة التوجيه، لأن العميل يرفض أي بيانات وصفية تسمّي عنواناً غير الذي أُعطيه. ويسرد المشغّل هذه الأصول في <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "outboxSender": "في Clients › الصادر › قيد المراجعة، يمكن لتطبيق مقترن لديه إذن الكتابة في Clients اختيار عنوان بريدك الخاص المتصل في خانة «من». أرسل المسودة بنفسك من الصادر.",
+      "heading": "النطاقات والأدوات",
+      "intro": "استخدم <strong>إعداداتك › الأمان › Nessie MCP</strong> لمراجعة وصول البرنامج وإضافة فريقك الحالي. <strong>تشمل جميع فرقي</strong> الفرق التي تنضم إليها لاحقًا. استخدم <code>nessie_team_list</code> للاطِّلاع على الفرق المرتبطة واستخدم <code>nessie_team_target</code> للبحث عن فريق.",
+      "scopeHeader": "النطاق",
+      "reachesHeader": "يصل إلى",
+      "htmlEdit": "لتعديل ملف HTML في «المستندات»، أعطِ مساعدك عبارة ترد مرة واحدة في الملف والنص الذي سيحل محلها.",
+      "archiveUpload": "اطلب من مساعدك المتصل رفع ملف ZIP إلى المستندات. يمكنه حفظ الملف المضغوط كما هو، أو فكّه في مجلد، أو استيراد ملف <code>.wf.zip</code> كمخطط واجهة قابل للتحرير.",
+      "rows": {
+        "boardsRead": "المشاريع واللوحات والتذاكر، مع تعليقاتها وملفاتها ووسومها وأنواعها وقوائم مهامها",
+        "boardsWrite": "إنشاء التذاكر وتحريرها ونقلها. حذف تذاكر Nessie نهائيًا وإزالة عناصر قوائم التحقق أو قوائم التحقق بأكملها.",
+        "documentsRead": "قراءة مساحات المعرفة والوثائق والجداول البيانات والجداول التي يمكن الوصول إليها.",
+        "documentsWrite": "إنشاء مساحات وثائق للفرق وتحرير الوثائق والجداول البيانات. تعديل الجداول وحذف الصفوف أو الأعمدة أو الجداول. إدارة سياسة المشاركة وسحب الروابط العامة حيث يُسمح بذلك.",
+        "clientsRead": "قراءة المحادثات وجهات الاتصال والنشرات الإخبارية وتقارير التسليم وإعدادات القنوات التي يمكنك الوصول إليها.",
+        "clientsWrite": "إدارة المحادثات وجهات الاتصال والردود المحفوظة والقنوات ووكلاء القنوات والتوقيعات البريدية. إعداد عمليات الاستيراد والنشرات الإخبارية، وحذف المسودات، وإلغاء الإرساليات المجدولة. إعداد مسودات لإعادة إرسال النشرات الإخبارية.",
+        "clientsSend": "إرسال الرسائل ومراسلات المتابعة التي تمت مراجعتها. إرسال النشرات الإخبارية أو جدولتها أو اختبارها أو استئنافها. حدّد الجمهور قبل الإرسال أو الجدولة.",
+        "websiteTools": "أدوات الصفحة في موقع فريقك المسجّل، التي تُشغَّل في متصفح مستضاف يجوز لك التحكم فيه.",
+        "agentsRead": "الوكلاء الذين تراهم، وطريقة إعداد كل منهم، والوكلاء الفرعيون الذين يسلّمهم العمل",
+        "agentsWrite": "إنشاء الوكلاء وإدارتهم، بما في ذلك المهارات والوكلاء الفرعيين والقنوات والمشغّلات والأدوات. تعديل <code>AGENTS.md</code> و<code>personality.md</code> للوكلاء الذين تملك حالياً صلاحية تعديلهم. يتطلب النشر موافقة.",
+        "calendarRead": "تقويم فريقك بقدر ما يعرضه كل شخص منه، والأوقات التي يكون فيها الناس متاحين معاً، وساعات عملك وإجازاتك",
+        "calendarWrite": "تغيير حالة التوفر والرؤية، وجدولة الاجتماعات التي تدعو ضيوفًا، وإنشاء التقويمات والأحداث المحفوظة في Nessie أو تحريرها أو حذفها.",
+        "codingSessionsRead": "قراءة محادثات البرمجة والملفات المسموح بها على الحواسيب المتصلة، وفقًا لإمكانية الوصول إلى كل محادثة.",
+        "codingSessionsExecute": "بدء عمل البرمجة والتحكم فيه، وطلب عمليات استيراد محفوظة وإلغاء منح الاستيراد حيثما كان ذلك مسموحًا. يمكن لعمل البرمجة أن يغيّر الملفات أو يشغّل أوامر. تتطلب قراءة السجل إذنًا خاصًا بها.",
+        "financeRead": "قراءة سجلات المالية وتقاريرها ومعاينات تحويل العملات للفريق المحدد ضمن صلاحياتك. تتطلب تفاصيل العملاء أيضاً صلاحية Read Clients (قراءة العملاء). معاينة ملفات CSV المصرفية، والعثور على الإيصالات المطابقة، وتنزيل التقارير المحفوظة.",
+        "financeWrite": "تحضير السجلات المالية وحفظ إعدادات التقارير والتصدير ومسودات الفواتير. لا يزال الشخص هو من يستورد الكشوف ويعتمد الإجراءات المالية.",
+        "mailRead": "ابحث في البريد الوارد واقرأه مباشرةً في صناديق البريد التي توافق عليها أو التي يجعلها إعداد الوصول إلى الحساب متاحة.",
+        "mailWrite": "تنظيم البريد في تلك الصناديق وإعداد المسودات وتنفيذ إجراءات على البريد",
+        "mailSend": "الإرسال من تلك الصناديق دون سؤال كل مرة. ويمكن التراجع عن كل بريد خلال 15 ثانية",
+        "channelsRead": "ملخص غير المقروء وسلاسل الردود والقنوات والرسائل المباشرة",
+        "channelsWrite": "تعليم المحادثات كمقروءة ونشر الرسائل باسمك"
+      },
+      "missingScope": "يعود الاستدعاء الذي يفتقر إلى النطاق الذي يحتاجه كنتيجة أداة تسمّي النطاق المطلوب طلبه، لا كخطأ في النقل، فيستطيع النموذج أن يبلغ عن شيء مفيد بدلاً من إعادة المحاولة نحو حائط.",
+      "trackers": "لا توجد عائلة أدوات منفصلة لمتعقبات خارجية. فاللوحة لوحة سواء كانت مهامها نشأت في Nessie أو مرآة من Linear أو Jira أو GitHub أو Trello، لذلك تغطي مجموعة أدوات واحدة الاثنين، وتذكر كل مهمة إلى أيهما تنتمي. والاختلاف في الكتابة: فاللوحة المرآة من مصدر للقراءة فقط ترفض الكتابة بالكلمات، مخبرةً الوكيل بأن النظام الآخر يملك التذكرة، وأن إعادة المحاولة لن تفيد."
+    },
+    "inheritance": {
+      "heading": "وصول التطبيقات المقترنة (Let paired apps use my access)",
+      "body": "قم بتفعيل هذا في إعداداتك ‏› الأمان ‏› Nessie MCP. يمكن للتطبيقات المرتبطة بالجهاز حاليًا ومستقبلاً، والتي لا تخضع لقيود على الرموز أو الموارد، استخدام أذوناتك الحالية في الفرق التي يُسمح لها بالوصول إليها. تحافظ تطبيقات OAuth على النطاقات الموجودة في رمزها الحالي وعلى نقطة النهاية التي صدر من أجلها. أما التطبيقات المرتبطة بنقطة نهاية محددة لفريق ما فتحتفظ بمنحها الأصلية.",
+      "limits": "تظل عضوية الفريق والوصول إلى كل مورد ساري المفعون. وبواسطة <code>mail_read</code>، يمكن للتطبيقات المؤهلة قراءة صندوق بريدك المتصل بنفسك وأي صندوق بريد مشترك يمكنك قراءته في الفريق المُصرَّح له. أوقف هذا الإعداد من هنا لاستعادة النطاقات واختيارات صناديق البريد الأصلية لكل تطبيق، أو ألغِ صلاحية تطبيق واحد على حدة."
+    },
+    "publishing": {
+      "heading": "نشر مستند موافقة، لا نطاق",
+      "rule": "يعتمد الشخص الوثيقة والإصدار قبل نشرها.",
+      "approval": "يفتح <code>nessie_doc_publish</code> طلب موافقة ويعيد <code>{ status: \"awaiting_approval\", approvalId }</code>. ويعيد الطلب المتكرر على المسودة نفسها طلب الموافقة القائم.",
+      "noScope": "يتطلب <code>nessie_doc_publish</code> النطاق <code>documents_write</code> لطلب الموافقة.",
+      "identities": "تُسجَّل هوتان على الطلب، والتمييز بينهما حاسم. <strong>الطالب هو بيانات الاعتماد</strong>، لا الإنسان الذي يتصرف باسمه أبداً. و<strong>المُعتمِد المطلوب هو ذلك الإنسان</strong>، ولا يحق إلا له الرد. ولو سمّى الطلب الشخص طالباً، لاستبعدت القاعدة التي تمنع أي أحد من الموافقة على طلبه الشخصَ الوحيد المخوَّل بالقرار."
+    },
+    "revoking": {
+      "heading": "رؤية ما هو مقترن وإبطاله",
+      "list": "افتح <strong>إعداداتك › الأمان › Nessie MCP</strong> لعرض اتصالاتك وإلغائها. يستطيع مالكو المؤسسة والمشرفون عليها عرض اتصالات المؤسسة وإلغاءها في <strong>المشرف › الأمان › Nessie MCP</strong>.",
+      "audit": "تُنسب الكتابات المُجراة عبر بيانات الاعتماد إلى الإنسان المستعير، وتحمل معرّف بيانات الاعتماد في بيانات التدقيق الوصفية، فيستطيع السجل أن يميّز تعديل الشخص الخاص من تعديل كتبه وكيله نيابةً عنه."
+    },
+    "gaps": {
+      "heading": "الأذونات والموافقات",
+      "intro": "تتطلب بعض الإجراءات شروطًا منفصلة.",
+      "items": [
+        "تظهر المشغّلات الخاصة لمالكها فقط وتعمل عادةً بهويته هو. تعمل المشغّلات على مستوى الفريق عادةً بهوية الوكيل. تتولى مشغّلات Sentry webhooks وworkflow الصلاحيات الخاصة بها. تتطلب تغييرات مشغّلات MCP أيضاً وصول مالك المؤسسة أو المسؤول.",
+        "تقارير النشرة الإخبارية للقراءة فقط. حدّد الجمهور الجديد قبل التسليم.",
+        "الموافقة على نشر المستندات في Nessie. لا تزال إجراءات Finance مثل تسجيل الأموال واعتماد البيانات المالية وإصدار الفواتير أو إرسالها تتطلب شخصًا."
+      ]
+    }
+  }
+}

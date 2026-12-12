@@ -28,6 +28,7 @@ export const SOURCE_FETCH_TIMEOUT_MS = 10_000
 export const SOURCE_RESPONSE_LIMIT_BYTES = 1024 * 1024
 
 export type SourceFetchInput = {
+  assertCurrent?: () => Promise<void>
   url: string
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD'
   headers?: Record<string, string>
@@ -53,6 +54,13 @@ export class SourceHttpError extends Error {
     this.name = 'SourceHttpError'
     this.status = status
     this.body = body
+  }
+}
+
+export class SourceResponseTooLargeError extends SourceHttpError {
+  constructor(status: number) {
+    super(status, 'Provider response exceeded 1 MiB')
+    this.name = 'SourceResponseTooLargeError'
   }
 }
 
@@ -85,6 +93,7 @@ const throwForStatus = (status: number, headers: Headers, text: string): void =>
 }
 
 export const sourceFetch = async (input: SourceFetchInput): Promise<SourceResponse> => {
+  await input.assertCurrent?.()
   const url = new URL(input.url)
   assertAllowedHost(url, input.allowedHosts)
 
@@ -95,8 +104,10 @@ export const sourceFetch = async (input: SourceFetchInput): Promise<SourceRespon
   )
   const abort = () => controller.abort()
   input.signal?.addEventListener('abort', abort, { once: true })
+  if (input.signal?.aborted) controller.abort()
 
   try {
+    controller.signal.throwIfAborted()
     const response = await safeFetch(
       url.toString(),
       {
@@ -117,6 +128,7 @@ export const sourceFetch = async (input: SourceFetchInput): Promise<SourceRespon
 
     const text = await readCapped(response)
     throwForStatus(response.status, response.headers, text)
+    await input.assertCurrent?.()
     return { status: response.status, headers: response.headers, text }
   } finally {
     clearTimeout(timeout)
@@ -137,7 +149,7 @@ const readCapped = async (response: Response): Promise<string> => {
     size += value.byteLength
     if (size > SOURCE_RESPONSE_LIMIT_BYTES) {
       await reader.cancel()
-      throw new SourceHttpError(response.status, 'Provider response exceeded 1 MiB')
+      throw new SourceResponseTooLargeError(response.status)
     }
     chunks.push(value)
   }
@@ -162,6 +174,7 @@ export const sourceFetchJson = async <T>(input: SourceFetchInput): Promise<T> =>
 export const SOURCE_ASSET_LIMIT_BYTES = 25 * 1024 * 1024
 
 export type SourceFetchStreamInput = {
+  assertCurrent?: () => Promise<void>
   url: string
   headers?: Record<string, string>
   /** The adapter's `assetHosts`. Anything else is refused before resolution. */
@@ -248,6 +261,7 @@ export const streamFromSourceResponse = async (
 export const sourceFetchStream = async (
   input: SourceFetchStreamInput,
 ): Promise<SourceStreamResponse> => {
+  await input.assertCurrent?.()
   const url = new URL(input.url)
   assertAllowedHost(url, input.allowedHosts)
 

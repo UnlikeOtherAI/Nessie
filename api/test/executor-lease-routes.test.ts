@@ -16,8 +16,8 @@ import {
   type ImplementedExecutorOperationKey,
 } from '@nessie/schemas'
 
-import { registerExecutorRoutes } from '../src/sections/executors/routes/executors.js'
-import type { ExecutorsSectionDeps } from '../src/sections/executors/deps.js'
+import { registerExecutorRoutes } from '../src/routes/executors.js'
+import type { RouteDeps } from '../src/routes/types.js'
 
 /**
  * The lease routes over real rows (docs/plans/2026-09-22-executor-local-apps/
@@ -79,12 +79,13 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const tools = await ensureExecutorLogicalTools(prisma, organizationId)
   await prisma.agent.create({ data: {
-    id: agentId, name: 'CTO', organizationId,
+    id: agentId, name: 'CTO', organizationId, teamId: team.id,
     toolPolicy: Object.fromEntries(LOCAL_APPS.map((key) => [tools.get(key)!, true])),
   } })
   await prisma.agentBinding.create({ data: { agentId, channelId: channel.id } })
   await prisma.executor.create({ data: {
-    id: executorId, organizationId, pairingOwnerUserId: adminId, label: 'Minis', scopeKind: 'organization',
+    id: executorId,
+    pairingTeamId: team.id, organizationId, pairingOwnerUserId: adminId, label: 'Minis', scopeKind: 'organization',
     status: 'online', lastSeenAt: new Date(), profiles: ['workspace_sandbox'],
   } })
   const descriptor = ExecutorCapabilityDescriptorSchema.parse({
@@ -102,26 +103,25 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
   })) })
 
   const contextFor = (userId: string): AuthorizedActionContext => AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId: team.id },
     actionContext: { requestId: randomUUID() },
   })
   let current = holderId
   const published: Published[] = []
   const app = Fastify()
-  await app.register(async (scoped) => {
-    registerExecutorRoutes(scoped, {
-      buildChannelRealtimeScopes: ({ channelId }: { channelId: string }) => [{ kind: 'channel', channelId }],
-      prisma,
-      realtimeHub: {
-        publishWs: async (scopes: unknown[], input: { data: Record<string, unknown>; event: string }) => {
-          published.push({ data: input.data, event: input.event, scopes })
-          return { ...input, ts: new Date().toISOString(), type: 'event' }
-        },
+  registerExecutorRoutes(app, {
+    config: { storage: { maxUploadBytes: 5 * 1024 ** 3 } },
+    buildChannelRealtimeScopes: ({ channelId }: { channelId: string }) => [{ kind: 'channel', channelId }],
+    prisma,
+    realtimeHub: {
+      publishWs: async (scopes: unknown[], input: { data: Record<string, unknown>; event: string }) => {
+        published.push({ data: input.data, event: input.event, scopes })
+        return { ...input, ts: new Date().toISOString(), type: 'event' }
       },
-      requireActorContext: () => contextFor(current),
-      requireUserActor: () => true,
-    } as unknown as ExecutorsSectionDeps)
-  }, { prefix: '/api/v1/executors' })
+    },
+    requireActorContext: () => contextFor(current),
+    requireUserActor: () => true,
+  } as unknown as RouteDeps)
   await app.ready()
 
   const cleanup = async () => {
@@ -171,7 +171,7 @@ const launchAsHolder = async (world: World): Promise<string> => {
   const candidate = availability.candidates[0]
   assert.ok(candidate, JSON.stringify(availability.explanations))
   const response = await world.app.inject({
-    method: 'POST', url: `/api/v1/executors/threads/${world.threadId}/runs`,
+    method: 'POST', url: `/api/v1/executors/threads/${world.threadId}/executor-runs`,
     payload: { agentId: world.agentId, candidateHandle: candidate.handle, content: 'Open staging', operationKeys: LOCAL_APPS },
   })
   assert.equal(response.statusCode, 201, response.body)
@@ -192,7 +192,7 @@ const assertHolderNotice = (world: World, notice: Published | undefined, leaseId
 
 const own = async (world: World, userId: string, query = `?threadId=${world.threadId}`) => {
   world.as(userId)
-  return world.app.inject({ method: 'GET', url: `/api/v1/executors/leases${query}` })
+  return world.app.inject({ method: 'GET', url: `/api/v1/executors/executor-leases${query}` })
 }
 
 dbTest('the conversation read answers only the viewer’s own lease, and End is the holder’s', async () => {
@@ -226,19 +226,20 @@ dbTest('the conversation read answers only the viewer’s own lease, and End is 
 
     // Another member cannot end it, and learns nothing from trying.
     world.as(world.memberId)
-    const refused = await world.app.inject({ method: 'POST', url: `/api/v1/executors/leases/${leaseId}/end` })
+    const refused = await world.app.inject({ method: 'POST', url: `/api/v1/executors/executor-leases/${leaseId}/end` })
     assert.equal(refused.statusCode, 404)
     assert.equal(refused.json().error.code, 'EXECUTOR_NOT_FOUND')
-    assert.equal((await world.app.inject({ method: 'POST', url: '/api/v1/executors/leases/nope/end' })).statusCode, 404)
+    assert.equal((await world.app.inject({ method: 'POST', url: '/api/v1/executors/executor-leases/nope/end' })).statusCode, 404)
     assert.equal(
-      (await world.app.inject({ method: 'POST', url: `/api/v1/executors/leases/${randomUUID()}/end` })).statusCode,
+      (await world.app.inject({ method: 'POST', url: `/api/v1/executors/executor-leases/${randomUUID()}/end` })).statusCode,
       404,
     )
-    assert.equal((await world.prisma.executorConversationLease.findUniqueOrThrow({ where: { id: leaseId } })).endedAt, null)
+    const unchangedLease = await world.prisma.executorConversationLease.findUniqueOrThrow({ where: { id: leaseId } })
+    assert.equal(unchangedLease.endedAt, null)
 
     const noticesBefore = leaseNotices(world).length
     world.as(world.holderId)
-    const ended = await world.app.inject({ method: 'POST', url: `/api/v1/executors/leases/${leaseId}/end` })
+    const ended = await world.app.inject({ method: 'POST', url: `/api/v1/executors/executor-leases/${leaseId}/end` })
     assert.equal(ended.statusCode, 200, ended.body)
     assert.deepEqual(ended.json().data, { ended: true, leaseId })
     const after = await world.prisma.executorConversationLease.findUniqueOrThrow({ where: { id: leaseId } })
@@ -250,7 +251,7 @@ dbTest('the conversation read answers only the viewer’s own lease, and End is 
 
     // Pressing End again is not an error, and tells nobody anything new.
     world.as(world.holderId)
-    const again = await world.app.inject({ method: 'POST', url: `/api/v1/executors/leases/${leaseId}/end` })
+    const again = await world.app.inject({ method: 'POST', url: `/api/v1/executors/executor-leases/${leaseId}/end` })
     assert.equal(again.statusCode, 200)
     assert.deepEqual(again.json().data, { ended: false, leaseId })
     assert.equal(leaseNotices(world).length, noticesBefore + 1)
@@ -286,7 +287,7 @@ dbTest('the machine list is for its administrators, who may End a lease the hold
       { channelId, label: 'launch-room', threadId: world.threadId },
     )
 
-    const ended = await world.app.inject({ method: 'POST', url: `/api/v1/executors/leases/${leaseId}/end` })
+    const ended = await world.app.inject({ method: 'POST', url: `/api/v1/executors/executor-leases/${leaseId}/end` })
     assert.equal(ended.statusCode, 200, ended.body)
     assert.deepEqual(ended.json().data, { ended: true, leaseId })
     const after = await world.prisma.executorConversationLease.findUniqueOrThrow({ where: { id: leaseId } })
@@ -306,7 +307,7 @@ dbTest('pausing the machine ends the lease and tells only its holder, without sa
     assert.equal(prepared.requiresFreshVerification, false)
     const noticesBefore = leaseNotices(world).length
     const confirmed = await world.app.inject({
-      method: 'POST', url: `/api/v1/executors/access-changes/${prepared.accessChangeId}/confirm`,
+      method: 'POST', url: `/api/v1/executors/executor-access-changes/${prepared.accessChangeId}/confirm`,
       payload: { confirmationToken: prepared.confirmationToken },
     })
     assert.equal(confirmed.statusCode, 200, confirmed.body)

@@ -1,0 +1,163 @@
+{
+  "purpose": {
+    "title": "Per a què serveixen els projectes",
+    "text": [
+      "Un projecte reuneix els taulers, els tiquets, els documents, les converses i els quadres de comandament d’una feina concreta."
+    ]
+  },
+  "where": {
+    "title": "On trobar-los",
+    "items": [
+      "<strong>Projectes</strong> a la navegació principal enumera els projectes del teu equip. Desplega'n un per arribar a la seva <strong>Visió general</strong>, <strong>Taulers</strong>, <strong>Docs</strong>, <strong>Quadres de comandament</strong> i <strong>Configuració</strong>.",
+      "<strong>Explora tots els projectes</strong>, sota la llista, mostra els projectes de l’equip actual, inclosos els projectes públics als quals no t’has unit.",
+      "<strong>Projecte nou</strong>, sota la llista, i <strong>Crea nou</strong> → <strong>Projecte</strong> en comencen un de nou.",
+      "Al telèfon, fes servir el projecte ampliat a <strong>Projectes</strong> per triar-ne la secció."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "text": [
+      "Necessites haver iniciat sessió en un equip. Un projecte pertany a l'equip en què estàs treballant, i res del que conté no es mostra als altres equips.",
+      "Obre el correu d’invitació, accepta la invitació i continua a Nessie. Inicia la sessió si se’t demana; Nessie obre l’equip que t’ha convidat."
+    ]
+  },
+  "create": {
+    "title": "Crea un projecte",
+    "steps": [
+      "A <strong>Projectes</strong>, tria <strong>Projecte nou</strong>.",
+      "Posa-li un <strong>Nom</strong>.",
+      "Tria la seva <strong>Visibilitat</strong>: <strong>Pública</strong> o <strong>Protegida</strong>. Pots canviar-ho més endavant.",
+      "Tria <strong>Crea el projecte</strong>."
+    ],
+    "after": [
+      "El projecte nou té un tauler, <strong>Tauler principal</strong>, amb les columnes Per fer, En curs, Revisió i Fet, i els tipus de tiquet Error, Funcionalitat i Èpica. Canvia el nom de qualsevol d'ells o modifica'ls; consulta <boards>Taulers i tiquets</boards>."
+    ]
+  },
+  "overview": {
+    "title": "La visió general",
+    "text": [
+      "<strong>Visió general</strong> és la pàgina principal del projecte. Les seves fitxes obren <strong>Taulers</strong>, <strong>Documents</strong>, <strong>Quadres de comandament</strong>, <strong>Canals</strong>, <strong>Persones</strong> i <strong>Configuració</strong>."
+    ]
+  },
+  "people": {
+    "title": "Persones i visibilitat",
+    "text": [
+      "Els membres són les persones que treballen al projecte. Qualsevol membre, i qualsevol propietari o administrador de l'organització, pot canviar el projecte: la seva configuració, les persones, els taulers, les columnes i els camps."
+    ]
+  },
+  "addPeople": {
+    "title": "Afegeix o treu persones",
+    "steps": [
+      "Obre la <strong>Configuració</strong> del projecte i tria <strong>Persones</strong>. <strong>Membres</strong> a la part superior de la majoria de pàgines del projecte obre la mateixa llista.",
+      "Sota <strong>Afegeix a aquest projecte</strong>, busca la persona i tria <strong>Afegeix</strong>.",
+      "Per treure algú, tria <strong>Treu del projecte</strong> al costat del seu nom."
+    ],
+    "after": [
+      "Si el projecte reflecteix un equip del teu proveïdor d'inici de sessió, les seves persones es gestionen allà, i la llista ho indica."
+    ]
+  },
+  "visibility": {
+    "title": "Pública o protegida",
+    "items": [
+      "<strong>Públic</strong> dona accés al projecte a les persones de l’equip actual, subjecte als permisos del seu contingut.",
+      "<strong>Protegit</strong> dona accés als membres del projecte i als propietaris i administradors de l’organització de l’equip actual. Si no t’hi has unit, fes servir <strong>Cerca</strong> per buscar el projecte pel nom. El resultat pot mostrar el nom, la descripció i els membres perquè sàpigues a qui preguntar."
+    ],
+    "after": [
+      "Canvia-la a <strong>Configuració</strong> → <strong>General</strong> → <strong>Visibilitat</strong>. La pàgina indica què significa el canvi en el moment que el fas."
+    ]
+  },
+  "agents": {
+    "title": "Agents en un projecte",
+    "text": [
+      "Els agents no són membres; treballen en un projecte amb el que els dones. Assigna un tiquet a un agent, afegeix un agent a un dels canals del projecte, o deixa que el Gestor de projectes configuri un tauler perquè els agents agafin feina per si mateixos. <boards>Taulers i tiquets</boards> n'explica cadascun.",
+      "La feina de programació que fan els agents als teus ordinadors es tracta a <development>Desenvolupament</development>. Els ordinadors compartits amb el projecte apareixen a <strong>Configuració</strong> → <strong>Ordinadors</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Docs, converses i quadres de comandament",
+    "items": [
+      "Tria <strong>Documents</strong> sota el projecte a la barra lateral o des de la seva fitxa de <strong>Visió general</strong> per explorar les notes, els spreadsheets, els fitxers i les carpetes. Consulta <documents>Documents</documents> per treballar-hi.",
+      "<strong>Canals</strong> a la visió general obre la conversa més activa del projecte. Per afegir-ne un, ves a <strong>Canals</strong> a la navegació principal, obre el menú de la fila del projecte i tria <strong>Afegeix un canal al projecte</strong>.",
+      "<strong>Quadres de comandament</strong> mostra xifres en directe dels serveis que connecta el projecte. Comença'n un amb un <strong>Quadre en blanc</strong>, o descriu el que vols amb <strong>Demana al Dissenyador de quadres de comandament</strong>; consulta <dashboards>Quadres de comandament</dashboards>."
+    ]
+  },
+  "general": {
+    "title": "Nom, descripció i imatge",
+    "text": [
+      "A <strong>Configuració</strong> → <strong>General</strong>, canvia el <strong>Nom</strong>, la <strong>Descripció</strong> o la <strong>Imatge del projecte</strong>. Tria un emoji o puja una imatge. Els canvis es desen quan els fas."
+    ]
+  },
+  "shortcut": {
+    "title": "Afegeix una drecera",
+    "steps": [
+      "Obre la <strong>Configuració</strong> → <strong>General</strong> del projecte.",
+      "Activa <strong>Afegeix a la barra lateral/barra de pestanyes</strong>."
+    ],
+    "after": [
+      "El projecte obté la seva pròpia entrada a la barra lateral o a la barra de pestanyes del telèfon. Desactiva l’interruptor per treure-la, o reordena-la a <strong>Aparença</strong> → <strong>Seccions</strong>. Al telèfon, comprova <strong>Més</strong> si la barra de pestanyes és plena.",
+      "Qualsevol persona que pugui obrir el projecte pot configurar la seva pròpia drecera. Un projecte arxivat o un projecte al qual perds l’accés desapareix de la navegació."
+    ]
+  },
+  "archive": {
+    "title": "Arxiva un projecte",
+    "steps": [
+      "A <strong>Projectes</strong>, obre el menú de la fila del projecte.",
+      "Tria <strong>Arxiva el projecte</strong>, i després confirma amb <strong>Arxiva el projecte</strong>."
+    ],
+    "after": [
+      "Un projecte arxivat passa a <strong>Projectes arxivats</strong> a la part inferior de la llista. Tot el que conté es pot continuar llegint, però ningú no el pot editar ni afegir-hi documents, taulers o quadres de comandament, i els seus quadres de comandament conserven les dades que tenien. Per tornar-lo a posar en marxa, obre el menú de la seva fila allà i tria <strong>Restaura</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Suprimeix un projecte",
+    "steps": [
+      "Obre la <strong>Configuració</strong> → <strong>General</strong> del projecte.",
+      "Sota <strong>Suprimeix el projecte</strong>, tria <strong>Suprimeix el projecte</strong>, i després <strong>Suprimeix</strong>."
+    ],
+    "after": [
+      "Suprimir no es pot desfer. Nessie ho refusa mentre el projecte encara tingui documents o ordinadors compartits amb ell, i t'enllaça a cadascun, perquè no es perdi res per accident. Un projecte que reflecteix un equip no es pot suprimir. Quan només el vols apartar, arxiva'l en lloc d'això. Després de moure o eliminar els documents restants, torneu a provar d’eliminar el projecte."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "items": [
+      "<strong>Membre</strong>: una persona afegida al projecte. Els membres el poden canviar.",
+      "<strong>Pública</strong> i <strong>Protegida</strong>: qui pot obrir el projecte, tal com s'ha dit més amunt.",
+      "<strong>Marcat</strong>: projectes que has marcat amb una estrella, que es mantenen a la part superior de la teva llista.",
+      "<strong>Arxivat</strong>: només de lectura fins que algú el restaura."
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Un projecte pertany a un sol equip. Els equips d'una organització són separats: un altre equip mai no veu els teus projectes, ni tan sols els seus administradors.",
+      "Només els membres, i els propietaris i administradors de l'organització, poden canviar un projecte. La resta de persones que el poden obrir el poden llegir i treballar en els tiquets que els assignin."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "La visió general d'un projecte: la llista de Projectes a l'esquerra amb el projecte desplegat en Visió general, Taulers, Docs, Quadres de comandament i Configuració, i a la dreta les targetes de Taulers, Docs, Quadres de comandament, Canals, Persones i Configuració, sobre la feina de la persona i els documents recents.",
+      "caption": "La visió general d'un projecte, amb les seves seccions a la llista de Projectes."
+    },
+    "create": {
+      "alt": "El diàleg Crea un projecte amb un camp Nom, una opció de Visibilitat configurada a Pública i un botó Crea el projecte.",
+      "caption": "Crear un projecte."
+    },
+    "people": {
+      "alt": "La configuració de Persones del projecte: tres membres amb les seves adreces de correu i un botó per eliminar, i a sota Afegeix a aquest projecte amb un botó Afegeix.",
+      "caption": "Configuració → Persones."
+    },
+    "archive": {
+      "alt": "Un diàleg titulat Arxives el llançament de primavera? que explica que tot es pot continuar explorant però ningú no ho pot editar, amb els botons Cancel·la i Arxiva el projecte.",
+      "caption": "Arxivar ho manté tot llegible."
+    }
+  },
+  "activity": {
+    "title": "Troba la feina i els documents recents",
+    "items": [
+      "Obre <strong>Visió general</strong> i mira sota les fitxes. <strong>La teva feina</strong> mostra els tiquets oberts que tens assignats. Si no en tens cap, la llista mostra els tiquets <strong>Per fer</strong> si n’hi ha, i després <strong>Feina oberta</strong>.",
+      "Tria un tiquet per obrir-lo al seu propi tauler. Fes servir els noms dels taulers damunt de la llista per veure la resta de la feina. Els comptadors de <strong>Vençut</strong>, <strong>Urgent</strong>, <strong>Fallit</strong> i <strong>En espera d’aprovació</strong> marquen la feina que necessita atenció.",
+      "<strong>Documents recents</strong> mostra els documents que han canviat més recentment. Tria’n un per obrir-lo, o tria <strong>Documents</strong> per explorar les carpetes del projecte."
+    ]
+  }
+}

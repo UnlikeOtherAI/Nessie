@@ -36,7 +36,7 @@ export const AddSendAuthorization = ({
   const { t } = useTranslation('settingsConnections')
   const agents = useAgents()
   // The Personal Assistant is system-managed and therefore absent from
-  // `GET /api/agents` — and it is the agent most people want here, since it
+  // `GET /api/v1/agents` — and it is the agent most people want here, since it
   // already acts as them. Read it from its own endpoint and put it first.
   const assistant = usePersonalAssistant()
   const grant = useGrantSendAuthorization()
@@ -115,7 +115,7 @@ export const AddSendAuthorization = ({
       <label className="block text-[11px] font-semibold text-[color:var(--tx3)]">
         {t('send.agent')}
         <select
-          className="mt-1 block w-full rounded border border-[color:var(--sep)] bg-[color:var(--overlay-weak)] px-2 py-1 text-xs text-[color:var(--tx)]"
+          className="admin-input mt-1 block"
           onChange={(event) => setAgentId(event.target.value)}
           value={agentId}
         >

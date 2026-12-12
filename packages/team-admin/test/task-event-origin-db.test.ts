@@ -43,6 +43,8 @@ const seed = async (prisma: PrismaClient) => {
   const project = await prisma.project.create({
     data: { name: `origin-${suffix}`, organizationId: organization.id },
   })
+  const team = await prisma.team.create({ data: { name: `origin-team-${suffix}`, projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   await prisma.projectMember.create({ data: { projectId: project.id, userId: person.id, role: 'member' } })
   const board = await prisma.board.create({
     data: { projectId: project.id, organizationId: organization.id, name: 'Engineering', isDefault: true, position: 0 },
@@ -87,6 +89,7 @@ const seed = async (prisma: PrismaClient) => {
   } as unknown as AuthorizedActionContext
   return {
     organizationId: organization.id,
+    teamId: team.id,
     projectId: project.id,
     boardId: board.id,
     personId: person.id,
@@ -245,7 +248,7 @@ runDatabaseTest('a comment carries the origin of the actor that wrote it', async
   const task = await newTask(prisma, s)
 
   const result = await createTaskComment(prisma, {
-    organizationId: s.organizationId, userId: s.personId, isOrganizationAdmin: false, origin: SESSION,
+    organizationId: s.organizationId, teamId: s.teamId, userId: s.personId, isOrganizationAdmin: false, origin: SESSION,
   }, { taskId: task.id, body: 'Use approach B' })
   assert.ok(!('error' in result))
   const [added] = await eventsOf(prisma, task.id, 'comment_added')
@@ -324,6 +327,8 @@ runDatabaseTest('a board-source change is the source\'s, wherever the ticket lan
   const [createdEvent] = await eventsOf(prisma, created.taskId, 'created')
   assert.deepEqual(CreatedTaskEventPayloadSchema.parse(createdEvent?.payload), {
     by: `source:${s.sourceId}`, origin, assigneeUserId: null, boardId: s.boardId, columnId: s.columns.inProgress,
+    providerCreatedAt: '2026-09-01T00:00:00.000Z',
+    assignmentRevision: 0, assignmentTriggerIds: [],
   })
 
   await applyInboundItem(prisma, context, item({ stateId: 'state-done', stateName: 'Done', updatedAt: '2026-09-03T00:00:00.000Z' }))

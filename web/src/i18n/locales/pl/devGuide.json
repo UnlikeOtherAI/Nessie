@@ -1,0 +1,251 @@
+{
+  "purpose": {
+    "title": "Do czego służy",
+    "text": "Dev pokazuje w jednym miejscu rozwój oprogramowania w twoim zespole: które zgłoszenia rozwijają agenci, które czekają na ciebie, co zrobiła każda sesja programistyczna i które maszyny przyjmą jeszcze pracę. To ty decydujesz, gdzie może działać zgłoszenie, kiedy każda maszyna jest dostępna i ile sesji przyjmuje naraz, i w każdej chwili możesz zatrzymać całą pracę na maszynie."
+  },
+  "where": {
+    "title": "Gdzie go znaleźć",
+    "items": [
+      "Otwórz <strong>Dev</strong> w głównym pasku bocznym, pod <strong>Projects</strong> (Projekty). Otwiera się na <strong>Work</strong> (Praca).",
+      "Menu Dev ma trzy strony: <strong>Work</strong>, <strong>Machines</strong> (Maszyny) i <strong>Failing CI</strong> (Nieudane CI), potem <strong>Needs you</strong> (Czeka na ciebie) i <strong>Tickets in progress</strong> (Zgłoszenia w toku) z jednym wierszem na zgłoszenie. Dalej są sesje programistyczne na twoich komputerach.",
+      "Na telefonie Dev otwiera się na swoim menu. Wybierz w nim <strong>Work</strong> albo zgłoszenie.",
+      "Stronę maszyny otworzysz z jej wiersza w <strong>Machines</strong>. Ma karty <strong>Monitor</strong> (Monitorowanie), <strong>Computer sessions</strong> (Sesje komputerów) i <strong>Availability</strong> (Dostępność), a u góry <strong>Pause all work</strong> (Wstrzymaj całą pracę)."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Co najmniej jeden komputer ma uruchomiony <strong>Nessie Computer</strong> i jest połączony z twoim zespołem. Przeprowadzi cię przez to <setup>instrukcja konfiguracji</setup>. Do tego czasu strony Work i Machines pokazują, jak połączyć komputer.",
+      "Nad zgłoszeniami pracuje agent, na przykład agent CTO z przepływem pracy zgłoszeń. Jak go ustawić, wyjaśnia <development>Tworzenie oprogramowania</development>.",
+      "Aby agenci pracowali przez T3 Code, każdy programista łączy własny T3 Code. Zobacz <connect>Połącz T3 Code</connect> poniżej."
+    ]
+  },
+  "t3": {
+    "title": "Czym jest T3 Code",
+    "intro": "T3 Code to aplikacja open source, która uruchamia agentów programistycznych, takich jak Claude Code i Codex, na własnej maszynie programisty. Każdy kawałek pracy działa jako wątek: rozmowa z agentem programistycznym w jednym folderze projektu. T3 Code ma aplikacje na komputer, w przeglądarce i na telefon, więc programista może śledzić swoje wątki i odpowiadać na nie z dowolnego miejsca.",
+    "items": [
+      "<strong>Każdy programista sam go instaluje i sam się loguje.</strong> Nessie nie instaluje T3 Code, nie zawiera żadnej jego części i go nie zastępuje.",
+      "<strong>Nessie łączy się z nim z zewnątrz, jako aplikacja</strong>, i tylko wtedy, gdy programista tego chce. Programista zatwierdza połączenie w T3 Code i może je tam cofnąć.",
+      "<strong>Wątek, który Nessie uruchamia dla zgłoszenia, to zwykły wątek T3 Code.</strong> Pojawia się w aplikacjach T3 Code obok innych wątków programisty.",
+      "<strong>Na wątki odpowiadasz i kierujesz nimi w T3 Code.</strong> Dev pokazuje tylko do odczytu, co zrobił wątek, i otwiera go w T3 Code przyciskiem <strong>Open in T3 Code</strong> (Otwórz w T3 Code).",
+      "<strong>Nessie czyta tylko wątki, które sama uruchomiła dla zgłoszeń.</strong> Inne wątki programisty w T3 Code nigdy nie są w Nessie wyświetlane ani czytane."
+    ],
+    "native": "Sesje programistyczne uruchamiane przez sam Nessie Computer działają jak dotąd: widać je na tych samych listach, a właściciel odpowiada na nie na ich stronie w Dev."
+  },
+  "work": {
+    "title": "Zobacz, które zgłoszenia są rozwijane",
+    "intro": "<strong>Work</strong> wymienia zgłoszenia, które rozwijają agenci, a na początku te, które czekają na ciebie.",
+    "steps": [
+      "Otwórz <strong>Dev → Work</strong>. Wybrane jest <strong>In progress</strong> (W toku). Wybierz <strong>Done</strong> (Gotowe), aby zobaczyć zgłoszenia, których rozwój się zakończył.",
+      "Przeczytaj każdy wiersz: klucz, projekt i tytuł zgłoszenia; jego <strong>Stage</strong> (Etap), a pod nim powód; kto jest <strong>Working on it</strong> (Pracuje nad tym), z liczbą sesji i maszyną; oraz <strong>Pull request</strong> ze stanem kontroli.",
+      "Zajrzyj do <strong>Needs you</strong> w menu albo poszukaj etapu <strong>Needs you</strong> na liście. Te zgłoszenia czekają na odpowiedź, którą możesz dać tylko ty.",
+      "Otwórz wiersz, aby zobaczyć rozwój tego zgłoszenia."
+    ],
+    "allSessions": "Pod listą <strong>All coding sessions</strong> (Wszystkie sesje programistyczne) pokazuje każdą sesję programistyczną na komputerach, do których masz dostęp, także uruchomione bez zgłoszenia.",
+    "figure": {
+      "alt": "Strona Work w Dev: lista zgłoszeń z etapem, agentem i sesjami, które nad nimi pracują, oraz pull requestem. Dwa zgłoszenia na górze są oznaczone jako Needs you.",
+      "caption": "Work wymienia rozwijane zgłoszenia. Te, które czekają na ciebie, są pierwsze."
+    }
+  },
+  "ticket": {
+    "title": "Otwórz zgłoszenie i przeczytaj, co zrobiła sesja",
+    "steps": [
+      "Otwórz zgłoszenie z <strong>Work</strong> albo z menu Dev.",
+      "Jeśli jakaś sesja na ciebie czeka, mówi o tym komunikat u góry. W sesji T3 Code naciśnij <strong>Answer in T3 Code</strong> (Odpowiedz w T3 Code) i odpowiedz tam. W sesji Nessie Computer naciśnij <strong>Answer it</strong> (Odpowiedz), aby odpowiedzieć na jej stronie w Dev.",
+      "W <strong>Working on it</strong> każdy wiersz to jedna sesja programistyczna: <strong>Main session</strong> (Sesja główna), <strong>Review session</strong> (Sesja przeglądu) lub <strong>Helper session</strong> (Sesja pomocnicza), ze stanem, maszyną i modelem.",
+      "Otwórz sesję T3 Code, aby przeczytać, co zrobiła: twoje instrukcje, wiadomości agenta i każde uruchomione narzędzie, z <strong>Show output</strong> (Pokaż wynik) dla rezultatu. Naciśnij <strong>Show earlier</strong> (Pokaż wcześniejsze), aby zobaczyć starsze kroki.",
+      "Aby odpowiedzieć sesji albo zmienić jej kierunek, naciśnij <strong>Open in T3 Code</strong>.",
+      "<strong>What happened</strong> (Co się stało) na dole wymienia zdarzenia zgłoszenia, od najnowszych. <strong>Open ticket</strong> (Otwórz zgłoszenie) i <strong>Open work conversation</strong> (Otwórz rozmowę o pracy) u góry prowadzą do zgłoszenia na jego tablicy i do rozmowy agenta na jego temat."
+    ],
+    "readOnly": "Strona sesji w Dev to zapis. Nic, co tam zrobisz, nie dociera do sesji; odpowiadasz jej w T3 Code.",
+    "figure": {
+      "alt": "Strona zgłoszenia w Dev: komunikat, że sesja czeka na zatwierdzenie, z przyciskiem Answer in T3 Code, sesja pracująca nad zgłoszeniem i lista maszyn, które mogłyby je uruchomić.",
+      "caption": "Zgłoszenie czekające na zatwierdzenie. Odpowiedzi udziela się w T3 Code."
+    },
+    "log": {
+      "alt": "Dziennik sesji T3 Code w Dev: instrukcje, wiadomości agenta i polecenia ze stanami Done, Failed i Running oraz przycisk Open in T3 Code.",
+      "caption": "Dziennik sesji jest tylko do odczytu. Aby odpowiedzieć, otwórz ją w T3 Code."
+    }
+  },
+  "placement": {
+    "title": "Wybierz, gdzie działa zgłoszenie",
+    "intro": "Domyślnie agent wybiera dowolną maszynę, która może przyjąć pracę. Możesz to zawęzić na stronie zgłoszenia w <strong>Where it runs</strong> (Gdzie działa).",
+    "steps": [
+      "Otwórz zgłoszenie w Dev i przewiń do <strong>Where it runs</strong>.",
+      "Aby wymagać platformy, wybierz ją w <strong>Platform it needs</strong> (Wymagana platforma): macOS, Windows lub Linux.",
+      "Aby użyć tylko jednej maszyny, wybierz ją w <strong>Run only on</strong> (Uruchamiaj tylko na). Wybrana maszyna ma pierwszeństwo przed platformą. Wybierz <strong>Any machine that can take it</strong> (Dowolna maszyna, która je przyjmie), aby oddać wybór agentowi.",
+      "Przeczytaj tabelę poniżej: dla każdej maszyny zajęte <strong>Coding sessions</strong> (Sesje programistyczne) i czy <strong>Can take it now</strong> (Może przyjąć teraz). Gdy nie może, obok jest powód i, jeśli to wiadomo, godzina zmiany."
+    ],
+    "rules": "Agenci uruchamiają pracę tylko na maszynie, która może ją przyjąć. Jeśli wybrana maszyna jest offline albo pełna, zgłoszenie na nią czeka; nie przechodzi na inną. Miejsce uruchomienia mogą zmieniać tylko osoby, które mogą edytować tablicę zgłoszenia."
+  },
+  "machines": {
+    "title": "Czytaj stronę Machines",
+    "intro": "<strong>Machines</strong> odpowiada, dokąd teraz może trafić praca. <strong>Capacity</strong> (Pojemność) grupuje maszyny:",
+    "groups": [
+      "<strong>Team machines (Maszyny zespołu):</strong> maszyny przeznaczone do pracy zespołu. Zgłoszenia trafiają tu najpierw.",
+      "<strong>Your computers (Twoje komputery):</strong> twoja własna praca ma pierwszeństwo. Przyjmują zgłoszenia zespołu tylko, gdy je użyczysz.",
+      "<strong>Shared with you (Udostępnione tobie):</strong> komputery innych osób, z których możesz korzystać."
+    ],
+    "columns": "Każdy wiersz pokazuje, ile <strong>Coding sessions</strong> działa z liczby, na jaką pozwala maszyna (<strong>4 of 6 in use</strong>, czyli 4 z 6 zajętych), a pod spodem <strong>Taking work</strong> (Przyjmuje pracę) albo powód, dla którego nie; czy mogą działać <strong>Builds</strong> (Kompilacje); oraz jej <strong>Load</strong> (Obciążenie), CPU i pamięć. Obciążenie jest odczytywane, gdy strona jest otwarta; <strong>No reading</strong> (Brak odczytu) oznacza, że maszyna nie odezwała się przez ostatnie 30 sekund, często dlatego, że jest offline. Wybierz <strong>Live load</strong> (Obciążenie na żywo), aby zobaczyć bieżące odczyty wszystkich maszyn.",
+    "t3": "Sekcja <strong>T3 Code</strong> na dole wymienia połączenia z T3 Code, których używa Dev, czy każde jest <strong>Connected</strong> (Połączone) i na którym komputerze działa (<strong>Runs on</strong>, Działa na).",
+    "figure": {
+      "alt": "Strona Machines w Dev: maszyny zespołu, twoje komputery i komputery udostępnione tobie, każdy z zajętymi sesjami programistycznymi, kompilacjami i obciążeniem, a niżej połączenia z T3 Code.",
+      "caption": "Pojemność pokazuje, ile działa na każdej maszynie i dlaczego któraś nie przyjmuje pracy."
+    }
+  },
+  "availability": {
+    "title": "Ustaw, kiedy i ile pracuje maszyna",
+    "intro": "Otwórz maszynę z <strong>Machines</strong> i wybierz kartę <strong>Availability</strong>. Zmiany zapisują się na bieżąco.",
+    "steps": [
+      "W <strong>What this machine is</strong> (Czym jest ta maszyna) wybierz <strong>A personal computer</strong> (Komputer osobisty; praca właściciela ma pierwszeństwo) albo <strong>A team machine</strong> (Maszyna zespołu; do pracy zespołu, zgłoszenia trafiają tu najpierw).",
+      "W <strong>Coding sessions</strong> opcja <strong>Agents may work on tickets here</strong> (Agenci mogą tu pracować nad zgłoszeniami) włącza i wyłącza pracę nad zgłoszeniami.",
+      "W <strong>When</strong> (Kiedy) wybierz <strong>Any time</strong> (O każdej porze), <strong>Only during these hours</strong> (Tylko w tych godzinach) lub <strong>Not during these hours</strong> (Poza tymi godzinami), potem zaznacz dni oraz ustaw godziny każdego z nich i <strong>Time zone</strong> (Strefa czasowa). Aby korzystać ze służbowego komputera w nocy i w weekendy, wybierz <strong>Not during these hours</strong> i wpisz swoje godziny pracy.",
+      "W <strong>How many at once</strong> (Ile naraz) ustaw <strong>Sessions at once</strong> (Sesje jednocześnie): największą liczbę sesji programistycznych, które mogą razem działać na maszynie, łącznie z pomocniczymi.",
+      "Na komputerze osobistym włącz <strong>Lend to the team</strong> (Użycz zespołowi), aby w powyższych godzinach mogły na nim działać zgłoszenia zespołu.",
+      "W <strong>Builds</strong> opcja <strong>Builds may run on this machine</strong> (Na tej maszynie mogą działać kompilacje) i osobne godziny decydują, czy mogą tam działać kompilacje i testy zespołu."
+    ],
+    "rules": "Po zakończeniu godzin nie rusza nic nowego; trwająca praca zostaje dokończona. Start ponad <strong>Sessions at once</strong> jest odrzucany, więc maszyny nie da się przeciążyć. Użyczenie nigdy nie blokuje twojej pracy. Te ustawienia może zmieniać tylko osoba, która połączyła komputer, ktoś z dostępem administratora do niego albo, w przypadku maszyny zespołu, administrator zespołu.",
+    "figure": {
+      "alt": "Karta Availability komputera: wybrany komputer osobisty, sesje programistyczne poza poniedziałkiem–piątkiem 08:00–18:00 w strefie Europe/Prague, dwie sesje jednocześnie, Lend to the team wyłączone, kompilacje wyłączone.",
+      "caption": "Komputer osobisty, który przyjmuje sesje programistyczne poza godzinami pracy, po dwie naraz."
+    }
+  },
+  "pause": {
+    "title": "Wstrzymaj całą pracę na maszynie",
+    "intro": "Użyj tego, gdy maszyna musi się zatrzymać od razu: potrzebujesz jej z powrotem, coś idzie nie tak albo zaraz będzie przenoszona.",
+    "steps": [
+      "Otwórz maszynę z <strong>Machines</strong>.",
+      "Naciśnij u góry <strong>Pause all work</strong> i wybierz <strong>For 1 hour</strong> (Na 1 godzinę), <strong>Until tomorrow at 08:00</strong> (Do jutra do 08:00) lub <strong>Until I resume it</strong> (Dopóki nie wznowię).",
+      "Trwające kroki się zatrzymują. Sesje i ich foldery zostają. Strona mówi, kto wstrzymał maszynę i do kiedy, na przykład „Marta paused all work on this machine until 7 Dec 2026, 11:00.” (Marta wstrzymała całą pracę na tej maszynie do 7 grudnia 2026, 11:00), maszyna ma w Machines stan <strong>Paused</strong> (Wstrzymana), a jej zgłoszenia mają w Work stan <strong>Paused</strong>.",
+      "Aby ruszyć ponownie, naciśnij <strong>Resume work</strong> (Wznów pracę). Wstrzymanie na czas kończy się też samo."
+    ],
+    "rules": "Maszynę może wstrzymać każdy, kto może zmieniać jej dostępność. To wstrzymanie jest czymś innym niż <strong>Pause</strong> (Wstrzymaj) w menu Nessie Computer na komputerze, które Dev pokazuje jako <strong>Paused on the computer</strong> (Wstrzymane na komputerze), i niż <strong>Turn off for now</strong> (Wyłącz na razie) w Admin › Computers, pokazywane jako <strong>Turned off</strong> (Wyłączony).",
+    "figure": {
+      "alt": "Strona maszyny z komunikatem, że Marta wstrzymała na niej całą pracę do 7 grudnia 2026, 11:00, że trwające kroki zatrzymano, a sesje zachowano, oraz z przyciskiem Resume work.",
+      "caption": "Wstrzymana maszyna mówi, kto ją wstrzymał i do kiedy."
+    },
+    "agents": "Agent zawsze może wstrzymać sesję programistyczną, którą sam uruchomił. Aby pozwolić agentowi wstrzymywać i wznawiać całą pracę na maszynie, otwórz komputer w <strong>Admin › Computers</strong> (Administracja › Komputery), wybierz kartę <strong>Agents</strong> (Agenci) i włącz przy tym agencie <strong>May pause all work</strong> (Może wstrzymać całą pracę). Przełącznik pojawia się, gdy agent może już korzystać z komputera."
+  },
+  "connect": {
+    "title": "Połącz T3 Code",
+    "intro": "Każdy programista robi to raz dla własnego T3 Code. Potrzebujesz T3 Code zainstalowanego i zalogowanego na swojej maszynie oraz tej maszyny połączonej z Nessie przez Nessie Computer.",
+    "steps": [
+      "W T3 Code na tej maszynie otwórz <strong>Settings → Sharing & access</strong> i włącz <strong>T3 Connect</strong>, aby Nessie mogła się z nim połączyć przez internet. Na hoście z wiersza poleceń uruchom <code>t3 up</code> i wybierz T3 Connect.",
+      "Skopiuj adres środowiska: w T3 Code w <strong>Settings → Environments</strong> otwórz menu środowiska i wybierz <strong>Copy MCP URL</strong>. Nessie potrzebuje samej części z hostem, bez <code>https://</code> i <code>/mcp</code>.",
+      "W Nessie otwórz <strong>Dev → Machines</strong> i naciśnij <strong>Connect T3 Code</strong> (Połącz T3 Code) w sekcji <strong>T3 Code</strong>. T3 Code otworzy się w <strong>Admin › Apps and connections</strong> (Administracja › Aplikacje i połączenia). Wpisz host i połącz.",
+      "T3 Code otwiera stronę logowania, która wymienia Nessie. Zatwierdź ją kodem parowania z <strong>Settings → Sharing & access</strong> albo z przeglądarki już zalogowanej do T3 Code. Wybierz <strong>Supervised</strong> lub tryb z większym dostępem: <strong>Read only</strong> nie pozwala Nessie uruchamiać wątków.",
+      "Po powrocie do <strong>Dev → Machines</strong> sekcja T3 Code informuje, że twój T3 Code jest połączony, ale Dev jeszcze go nie używa. Naciśnij <strong>Use for Dev</strong> (Używaj w Dev).",
+      "W <strong>Runs on</strong> wybierz komputer, na którym działa T3 Code. Godziny, limit sesji i wstrzymanie tego komputera obejmują wtedy wątki, które agenci tam uruchamiają.",
+      "Wybierz, którzy agenci mogą z niego korzystać: w <strong>Admin › Apps and connections</strong> otwórz swój T3 Code i włącz agentów w <strong>Agents with access</strong> (Agenci z dostępem). Sekcja T3 Code w Machines będzie ich wymieniać."
+    ],
+    "states": "Kolumna <strong>Connection</strong> (Połączenie) pokazuje <strong>Connected</strong>, <strong>Not answering</strong> (Nie odpowiada; sprawdź, czy T3 Code działa na tej maszynie) albo <strong>Signed out</strong> (Wylogowano; połącz ponownie). Logowanie Nessie do T3 Code jest ważne 30 dni; potem połącz ponownie. Dostęp Nessie możesz cofnąć w T3 Code w <strong>Settings → Sharing & access</strong>.",
+    "who": "Tylko ty widzisz projekty swojego T3 Code i możesz zmienić, gdzie działa. Inni w zespole widzą, czy jest połączony i którzy agenci mogą z niego korzystać.",
+    "agentPicks": "Agentowi nie trzeba nic więcej. Widzi, na których komputerach działa twój T3 Code i jakie są w nim projekty, i sam wybiera projekt dla każdego zgłoszenia; nie podajesz mu ani projektu, ani adresu."
+  },
+  "apps": {
+    "title": "Dev w aplikacjach na iPhone i iPad",
+    "intro": "W aplikacjach na iPhone i iPad otwórz kartę <strong>More</strong> (Więcej) i wybierz <strong>Dev</strong>. Otwiera się na swoim menu (<strong>Work</strong>, <strong>Machines</strong> i <strong>Failing CI</strong>, potem zgłoszenia, które na ciebie czekają, i zgłoszenia w toku), a na dowolnym ekranie możesz pociągnąć w dół, aby odczytać go ponownie.",
+    "items": [
+      "<strong>Work</strong>: przełączaj się między <strong>In progress</strong> (W toku) a <strong>Done</strong> (Gotowe) i otwórz zgłoszenie.",
+      "Zgłoszenie: przeczytaj jego etap, jego sesje programistyczne i <strong>What happened</strong> (Co się stało), a platformę lub maszynę wybierz w <strong>Where it runs</strong> (Gdzie działa). Gdy sesja na ciebie czeka, naciśnij <strong>Answer in T3 Code</strong> (Odpowiedz w T3 Code).",
+      "Log sesji: przeczytaj, co zrobiła sesja T3 Code. Aby jej odpowiedzieć, naciśnij <strong>Open in T3 Code</strong> (Otwórz w T3 Code).",
+      "<strong>Machines</strong>: sprawdź <strong>Capacity</strong> (Pojemność) maszyn zespołu, twoich komputerów i komputerów udostępnionych tobie oraz zobacz połączenia T3 Code.",
+      "Maszyna: w <strong>Availability</strong> (Dostępność) ustaw, czym jest maszyna, godziny sesji programistycznych i kompilacji, <strong>Sessions at once</strong> (Sesje jednocześnie) i <strong>Lend to the team</strong> (Użycz zespołowi) albo naciśnij <strong>Pause all work</strong> (Wstrzymaj całą pracę) lub <strong>Resume work</strong> (Wznów pracę). Każdy wybór zapisuje się od razu. Godziny używają strefy czasowej widocznej pod dniami."
+    ],
+    "pages": "Karty <strong>Monitor</strong> (Monitorowanie) i <strong>Sessions</strong> (Sesje) maszyny, <strong>Live load</strong> (Obciążenie na żywo) w <strong>Machines</strong>, <strong>Failing CI</strong> (Nieudane CI) oraz sesja, którą Nessie Computer uruchamia sam, otwierają się w aplikacji jako te same strony, które pokazuje przeglądarka. Wstecz cofa cię do poprzedniego miejsca. Telefon trzymany poziomo pokazuje cały Dev jako strony. Zgłoszenia, maszyny i to, kto może je zmieniać, są takie same jak w przeglądarce.",
+    "android": "Na Androidzie aplikacja pokazuje Dev jako te same strony co przeglądarka."
+  },
+  "words": {
+    "title": "Co znaczą te słowa",
+    "headers": {
+      "word": "Na ekranie",
+      "meaning": "Co to znaczy"
+    },
+    "rows": [
+      {
+        "word": "Waiting to start (Czeka na start)",
+        "meaning": "Nad zgłoszeniem nie pracuje jeszcze żadna sesja. Wiersz pod spodem mówi dlaczego: <strong>Queued</strong> (W kolejce), <strong>Waiting for a machine</strong> (Czeka na maszynę), <strong>Waiting for someone’s answer</strong> (Czeka na czyjąś odpowiedź) albo co nie pozwala maszynie go przyjąć, na przykład <strong>No free slot on its machine</strong> (Brak wolnego miejsca na maszynie)."
+      },
+      {
+        "word": "In progress (W toku)",
+        "meaning": "Nad zgłoszeniem pracuje sesja."
+      },
+      {
+        "word": "Needs you (Czeka na ciebie)",
+        "meaning": "Sesja czeka na odpowiedź, którą możesz dać tylko ty: <strong>Needs approval</strong> (Wymaga zatwierdzenia), <strong>Has a question</strong> (Ma pytanie) lub <strong>Asks for a secret</strong> (Prosi o sekret)."
+      },
+      {
+        "word": "In review (W przeglądzie)",
+        "meaning": "Sesja przeglądu sprawdza pracę albo zgłoszenie jest w przeglądzie na swojej tablicy."
+      },
+      {
+        "word": "Checks before merge (Kontrole przed scaleniem)",
+        "meaning": "Pull request jest otwarty albo <strong>Merged; waiting to be marked done</strong> (Scalono; czeka na oznaczenie jako gotowe)."
+      },
+      {
+        "word": "Paused (Wstrzymane)",
+        "meaning": "Cała praca na maszynie zgłoszenia jest wstrzymana."
+      },
+      {
+        "word": "Blocked (Zablokowane)",
+        "meaning": "Coś zatrzymało pracę: <strong>A session failed</strong> (Sesja się nie powiodła), <strong>The work failed</strong> (Praca się nie powiodła), <strong>Pull request checks fail</strong> (Kontrole pull requestu nie przechodzą) lub <strong>Merge is on hold</strong> (Scalenie jest wstrzymane)."
+      },
+      {
+        "word": "Done (Gotowe)",
+        "meaning": "Rozwój zgłoszenia się zakończył albo zgłoszenie zostało <strong>Cancelled</strong> (Anulowane)."
+      },
+      {
+        "word": "No free slot (Brak wolnego miejsca)",
+        "meaning": "Na maszynie działa już tyle sesji, na ile pozwala <strong>Sessions at once</strong>."
+      },
+      {
+        "word": "Outside its hours (Poza godzinami)",
+        "meaning": "Godziny dostępności maszyny nie pozwalają teraz na nową pracę. Godzina obok mówi, kiedy to się zmieni."
+      },
+      {
+        "word": "Not lent to the team (Nieużyczony zespołowi)",
+        "meaning": "Komputer osobisty, którego właściciel nie włączył <strong>Lend to the team</strong>."
+      },
+      {
+        "word": "Wrong platform (Niewłaściwa platforma)",
+        "meaning": "Zgłoszenie wymaga innej platformy niż ta na tej maszynie."
+      },
+      {
+        "word": "All work paused (Cała praca wstrzymana)",
+        "meaning": "Ktoś nacisnął na maszynie <strong>Pause all work</strong>."
+      },
+      {
+        "word": "Paused on the computer (Wstrzymane na komputerze)",
+        "meaning": "Właściciel wstrzymał Nessie Computer na samej maszynie."
+      },
+      {
+        "word": "Turned off (Wyłączony)",
+        "meaning": "Komputer jest wyłączony w Admin › Computers."
+      },
+      {
+        "word": "Offline",
+        "meaning": "Komputer jest uśpiony albo Nessie Computer nie działa."
+      },
+      {
+        "word": "The agent cannot use it (Agent nie może z niej korzystać)",
+        "meaning": "Agent nie dostał tej maszyny. Włącz go na karcie <strong>Agents</strong> komputera w Admin › Computers."
+      },
+      {
+        "word": "Another machine is chosen (Wybrano inną maszynę)",
+        "meaning": "Zgłoszenie ma w <strong>Where it runs</strong> ustawione działanie tylko na innej maszynie."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "<strong>Każdy zespół jest osobny.</strong> Dev pokazuje tylko zgłoszenia, maszyny i połączenia z T3 Code wybranego zespołu.",
+      "<strong>Kto widzi dziennik sesji.</strong> Każdy, kto może czytać zgłoszenie, może czytać dzienniki pracujących nad nim sesji T3 Code.",
+      "<strong>Komputery osobiste pozostają prywatne.</strong> Inni widzą pojemność komputera osobistego, ale nie to, co na nim działa.",
+      "<strong>Limit jest twardy.</strong> Agenci nie uruchomią na maszynie więcej sesji, niż pozwala <strong>Sessions at once</strong>, cokolwiek postanowią.",
+      "<strong>Praca nie przenosi się sama.</strong> Gdy maszyna się zwolni, Nessie nie przekazuje jej jeszcze automatycznie następnego czekającego zgłoszenia; agent uruchamia pracę, gdy następnym razem zajrzy do zgłoszenia.",
+      "<strong>Zużycia i kosztów</strong> z T3 Code Nessie nie pokazuje. Limit, który Nessie Computer odczytuje z twoich aplikacji programistycznych, jest w <strong>Live load</strong>."
+    ],
+    "more": "O konfigurowaniu agentów i przepływów pracy zgłoszeń zobacz <development>Tworzenie oprogramowania</development>. O samych komputerach zobacz <computers>Nessie Computer</computers>."
+  }
+}

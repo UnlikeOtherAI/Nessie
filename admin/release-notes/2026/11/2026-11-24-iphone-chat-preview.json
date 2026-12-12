@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Preview native conversation controls on iPhone",
+  "changes": ["An opt-in iPhone development build can display the Channels menu, messages and reply composer with native iOS controls."]
+}

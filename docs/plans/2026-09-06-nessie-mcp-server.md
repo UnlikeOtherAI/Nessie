@@ -78,15 +78,17 @@ start and the poll through the existing limiter.
 `POST /mcp` carries a `WWW-Authenticate` challenge pointing at it — which is
 what turns an opaque refusal into something a client can act on.
 
-The document says plainly that **no authorization server runs here** and names
-the device-authorization endpoints instead. Advertising an `authorization_servers`
-list this deployment cannot honour would fail later and less legibly than
-telling the truth up front.
-
-Full OAuth 2.1 authorization-code + PKCE is a deliberate **later** step. It
-buys browser-based clients a nicer first run; it does not help the headless
-case, which is the one that blocks agents today, and it is a much larger
-surface to get right. The device grant is a standard, not a stopgap.
+**Superseded — the OAuth 2.1 authorization server is built.** This plan
+deferred authorization-code + PKCE as "a nicer first run" for browser clients.
+That undersold it: ChatGPT, Claude and Claude Code authenticate to a remote MCP
+server *only* through the MCP authorization profile, and none of them can be
+handed a pasted bearer token, so without it the endpoint was out of reach of
+every client people actually use. Discovery now names this origin under
+`authorization_servers`, and the registration, authorization, token and
+revocation endpoints, the consent screen and the token lifetimes are the
+standard's: [`docs/standards/paired-agents.md`](../standards/paired-agents.md)
+→ "Two ways in, one decision". The device grant below remains, for agents with
+no browser.
 
 ### Scopes
 
@@ -136,6 +138,7 @@ by the next sync. That refusal is the interesting part of the design.
 
 | Tool | Scope |
 | --- | --- |
+| `nessie_project_list` | `boards:read` |
 | `nessie_board_list` | `boards:read` |
 | `nessie_board_get` | `boards:read` |
 | `nessie_task_get` | `boards:read` |
@@ -197,14 +200,19 @@ a read-only source, `true` for an unreachable provider.
 | `nessie_doc_get` | `documents:read` |
 | `nessie_doc_create` | `documents:write` |
 | `nessie_doc_update` | `documents:write` |
+| `nessie_doc_source_read` | `documents_read` |
+| `nessie_doc_source_update` | `documents_write` |
+| `nessie_doc_package_read` | `documents_read` |
+| `nessie_doc_package_edit` | `documents_write` |
 
-**There is no publish tool, deliberately.** The HTTP route refuses publication
-outright for an agent actor — "agents draft; only a human may publish" — and
-sends them to an approval instead. An agent credential resolves as the human who
-approved it, so a publish tool here would walk straight past a gate written for
-exactly this kind of caller. Drafting and editing are the useful writes;
-publication stays a human act, and `nessie_doc_create` therefore always produces
-a draft.
+`nessie_doc_publish` requests the existing human approval; it never publishes
+directly. `nessie_doc_create` creates a draft.
+
+Uploaded files of every format retain their original bytes and use the source
+read/update tools; wireframes use atomic package deltas and native spreadsheets
+retain `nessie_sheet_*`. `nessie_doc_get` advertises the appropriate writers.
+Limits, access and version rules follow
+[document agent editing](../standards/document-agent-editing.md).
 
 `nessie_doc_update` accepts the `expectedRevision` the agent read. Supplying it
 turns a stale edit into a refusal the agent can act on rather than a silent
@@ -213,7 +221,7 @@ last-write-wins — the same choice the auto-saving editor gives a person.
 Writes are audited as the granting human with `via: 'mcp_agent_credential'`, so
 the log can tell a person's own edit from one their agent made for them.
 
-Publishing is `nessie_doc_publish`, behind its own scope (above).
+Publishing requests use `nessie_doc_publish`, which grants no publication authority.
 
 `nessie_doc_search` is not in this cut. It would need the embedding-backed
 search path, which fails closed on anything carrying a disclosure basis; worth

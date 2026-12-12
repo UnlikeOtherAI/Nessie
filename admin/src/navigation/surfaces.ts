@@ -1,3 +1,4 @@
+import { financeSurfaces } from './finance-surfaces'
 // The surface registry: one declarative table that classifies every route in
 // `admin/src/router.tsx`. It is the single source of truth for what kind of
 // screen a route is, which section owns it, how deep it sits in that
@@ -21,12 +22,18 @@
 
 import type { Surface, SurfaceIntent } from './page-types'
 import { createAdminOrganizationSurfaces } from './admin-organization-surfaces'
+import { createSmsSurfaces } from './sms-surfaces'
+import { createEmailAddressSurfaces } from './email-address-surfaces'
+import { createKnowledgeSurfaces } from './knowledge-surfaces'
 import { createAdminSurfaces } from './admin-surfaces'
-import { createConnectedMailSurfaces } from './connected-mail-surfaces'
+import { createChannelsInboxSurfaces, createConnectedMailSurfaces } from './connected-mail-surfaces'
+import { createClientsSurfaces } from './clients-surfaces'
+import { createDevSurfaces } from './dev-surfaces'
+import { createProjectTablesSurfaces, createTablesSurfaces } from './tables-surfaces'
+import { FAMILY_SURFACES } from './family-surfaces'
 import { createAdminPersonalSettingsSurfaces, createSettingsSurfaces } from './settings-surfaces'
 import {
   toChannels,
-  toKnowledge,
   toProjects,
 } from './surface-parents'
 
@@ -40,10 +47,10 @@ export const normalizeNavigationPathname = (pathname: string): string => {
 
 export const CHANNELS_ROOT = '/channels'
 const PROJECTS_ROOT = '/projects'
+const DEV_ROOT = '/dev'
 const KNOWLEDGE_ROOT = '/knowledge-base'
 const ADMIN_ROOT = '/admin'
 const COMMS_ROOT = '/comms'
-const COMMS_INBOX = '/comms/inbox'
 // Your settings keeps the Admin section id but has a root of its own
 // (`settings-surfaces.ts` says why).
 const SETTINGS_ROOT = '/settings'
@@ -104,165 +111,7 @@ export const SURFACES: Surface[] = [
   ...createConnectedMailSurfaces(COMMS_ROOT),
 
   // ── Clients ──────────────────────────────────────────────────────────────
-  {
-    // A CRM record no contact is linked to, opened from a lifecycle stage.
-    depth: 2,
-    identityOf: (match) => `comms-customer:${match[1]}:${match[2]}:${match[3]}`,
-    keyScope: () => 'comms-customer',
-    parent: 'origin',
-    parentOf: () => ({ label: 'Back to Contacts', pathname: '/comms/customers' }),
-    pattern: /^\/comms\/customers\/([^/]+)\/([^/]+)\/([^/]+)$/,
-    root: COMMS_ROOT,
-    section: 'comms',
-    type: 'detail',
-  },
-  {
-    // One contact: its section tab, and the merge review, Merge into… picker
-    // and record link it opens over itself (contact-identities/surfaces.md §5).
-    depth: 2,
-    identityOf: (match) => `comms-contact:${match[1]}`,
-    intent: { state: ['section', 'review', 'link'] },
-    keyScope: () => 'comms-contact',
-    parent: 'origin',
-    parentOf: () => ({ label: 'Back to Contacts', pathname: '/comms/customers' }),
-    pattern: /^\/comms\/customers\/([^/]+)$/,
-    root: COMMS_ROOT,
-    section: 'comms',
-    type: 'detail',
-  },
-  {
-    // Contacts: its view, the suggestions' status, a lifecycle stage and its
-    // team, an account, search, sort, the shared pager's cursor walk and page
-    // size, and a suggestion under review.
-    depth: 1,
-    intent: {
-      state: [
-        'view', 'status', 'stage', 'team', 'endpoint', 'q', 'sort',
-        'cursor', 'direction', 'page', 'trail', 'limit', 'review',
-      ],
-    },
-    parent: 'origin',
-    parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
-    pattern: /^\/comms\/customers$/,
-    root: COMMS_ROOT,
-    section: 'comms',
-    type: 'detail',
-  },
-  {
-    depth: 2,
-    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
-    pattern: /^\/comms\/crm-settings$/,
-    root: COMMS_ROOT,
-    section: 'comms',
-    type: 'detail',
-  },
-  {
-    depth: 2,
-    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
-    pattern: /^\/comms\/saved-replies$/,
-    root: COMMS_ROOT,
-    section: 'comms',
-    type: 'detail',
-  },
-  {
-    depth: 3,
-    identityOf: (match) => `comms-client:${match[1]}`,
-    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link'] },
-    keyScope: () => 'comms-client',
-    parentOf: (match) => ({ label: 'Back to Conversation', pathname: `/comms/conversations/${match[1]}` }),
-    pattern: /^\/comms\/conversations\/([^/]+)\/client$/,
-    root: COMMS_ROOT,
-    section: 'comms',
-    splitInline: true,
-    type: 'nested',
-    fillsViewport: true,
-  },
-  {
-    // Connecting Facebook & Instagram returns here from Facebook's sign-in.
-    // The attempt's id stays in the address so a reload finds it; this row
-    // must precede `/comms/accounts/:id`, which would otherwise match it.
-    depth: 2,
-    intent: { state: ['session'] },
-    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
-    pattern: /^\/comms\/accounts\/connect$/,
-    root: COMMS_ROOT,
-    section: 'comms',
-    type: 'flow',
-    fillsViewport: true,
-  },
-  {
-    depth: 2,
-    identityOf: (match) => `comms-account:${match[1]}`,
-    keyScope: () => 'comms-account',
-    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
-    pattern: /^\/comms\/accounts\/([^/]+)$/,
-    root: COMMS_ROOT,
-    section: 'comms',
-    type: 'detail',
-    fillsViewport: true,
-  },
-  {
-    depth: 1,
-    intent: { state: ['cursor', 'direction', 'page', 'pageSize'] },
-    parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
-    pattern: /^\/comms\/accounts$/,
-    root: COMMS_ROOT,
-    section: 'comms',
-    type: 'detail',
-    fillsViewport: true,
-  },
-  {
-    // The Inbox page draws the open conversation beside its list, so on split
-    // it is the Inbox's own screen; a phone pushes it over the list. It is
-    // opened from the Inbox and from the Dashboard's Inbox card, so Back
-    // returns to whichever did — with that screen's filters, tab and page,
-    // which live in its URL — and to the Inbox on a cold link.
-    depth: 2,
-    identityOf: (match) => `comms-conversation:${match[1]}`,
-    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link'] },
-    keyScope: () => 'comms-conversation',
-    parent: 'origin',
-    parentOf: () => ({ label: 'Back to Inbox', pathname: COMMS_INBOX }),
-    pattern: /^\/comms\/conversations\/([^/]+)$/,
-    root: COMMS_ROOT,
-    section: 'comms',
-    splitInline: true,
-    type: 'nested',
-    fillsViewport: true,
-  },
-  {
-    // The Clients home: queue, team and trend cards over one team selection.
-    depth: 1,
-    intent: {
-      state: ['team', 'range', 'tab', 'inboxPage', 'memberTeam', 'memberStatus', 'memberPage', 'suggestionPage', 'review'],
-    },
-    parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
-    pattern: /^\/comms\/dashboard$/,
-    root: COMMS_ROOT,
-    section: 'comms',
-    type: 'detail',
-  },
-  {
-    depth: 1,
-    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search'] },
-    parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
-    pattern: /^\/comms\/inbox$/,
-    root: COMMS_ROOT,
-    section: 'comms',
-    type: 'detail',
-    fillsViewport: true,
-  },
-  {
-    // A list root, like Admin: the Clients menu is the page on a phone, and a
-    // wider layout pins it beside the Dashboard the route forwards to.
-
-    contextualList: true,
-    depth: 0,
-    pattern: /^\/comms$/,
-    root: COMMS_ROOT,
-    section: 'comms',
-    type: 'root',
-  },
+  ...createClientsSurfaces(COMMS_ROOT, ADMIN_ROOT),
 
   // ── Channels ─────────────────────────────────────────────────────────────
   {
@@ -286,6 +135,33 @@ export const SURFACES: Surface[] = [
     root: CHANNELS_ROOT,
     section: 'channels',
     type: 'flow',
+  },
+  ...createChannelsInboxSurfaces(CHANNELS_ROOT),
+  {
+    // Thread Details retain their exact conversation through tabs, reload and cold Back.
+    depth: 4,
+    identityOf: (match) => `channel:${match[1]}:thread:${match[2]}`,
+    keyScope: () => 'channel',
+    parentOf: (match) => ({ label: 'Back to People',
+      pathname: `/channels/${match[1]}/threads/${match[2]}/info/members` }),
+    pattern: /^\/channels\/([^/]+)\/threads\/([^/]+)\/info\/members\/add$/,
+    root: CHANNELS_ROOT,
+    section: 'channels',
+    splitInline: true,
+    type: 'nested',
+  },
+  {
+    depth: 3,
+    identityOf: (match) => `channel:${match[1]}:thread:${match[2]}`,
+    intent: { state: ['section', 'tab'] },
+    keyScope: () => 'channel',
+    parentOf: (match) => ({ label: 'Back to conversation',
+      pathname: `/channels/${match[1]}/threads/${match[2]}` }),
+    pattern: /^\/channels\/([^/]+)\/threads\/([^/]+)\/info(?:\/members)?$/,
+    root: CHANNELS_ROOT,
+    section: 'channels',
+    splitInline: true,
+    type: 'nested',
   },
   {
     // Adding people is a screen over Details › People, and Back returns there.
@@ -323,6 +199,17 @@ export const SURFACES: Surface[] = [
     type: 'nested',
   },
   {
+    depth: 2,
+    identityOf: (match) => `channel:${match[1]}`,
+    keyScope: () => 'channel',
+    parentOf: (match) => ({ label: 'Back to conversation', pathname: `/channels/${match[1]}` }),
+    pattern: /^\/channels\/([^/]+)\/search$/,
+    root: CHANNELS_ROOT,
+    section: 'channels',
+    splitInline: true,
+    type: 'nested',
+  },
+  {
     // An agent tool is a full phone screen over its conversation, exactly as a
     // reply thread is, and closes back to the same place.
     depth: 2,
@@ -345,7 +232,7 @@ export const SURFACES: Surface[] = [
     identityOf: (match) => `channel:${match[1]}`,
     keyScope: () => 'channel',
     // A research brief opened from the reply thread (or its conversation) shows over it.
-    intent: { state: ['research'] },
+    intent: { state: ['research', 'message'] },
     parentOf: (match) => ({
       label: 'Back to conversation',
       pathname: `/channels/${match[1]}`,
@@ -366,7 +253,7 @@ export const SURFACES: Surface[] = [
     fillsViewport: true,
     identityOf: (match) => `channel:${match[1]}`,
     // A research brief opened from this conversation shows over it.
-    intent: { state: ['research'] },
+    intent: { state: ['research', 'message'] },
     keyScope: () => 'channel',
     parentOf: (match) => ({
       label: 'Back to conversation',
@@ -391,10 +278,10 @@ export const SURFACES: Surface[] = [
     keyScope: () => 'channel',
     intent: {
       consume: ['messageId', 'incomingCall', 'acceptCall'],
-      state: ['tab', 'research'],
+      state: ['tab', 'research', 'message'],
     },
     parentOf: toChannels,
-    pattern: /^\/channels\/([^/]+)(?:\/.*)?$/,
+    pattern: /^\/channels\/(?!inbox(?:\/|$))([^/]+)(?:\/(?!search$).*)?$/,
     root: CHANNELS_ROOT,
     section: 'channels',
     type: 'detail',
@@ -404,7 +291,8 @@ export const SURFACES: Surface[] = [
     // step in from the root — not tab roots of their own. The inbox shows a
     // research brief over itself (its cards and composers open one there).
     depth: 1,
-    intent: { state: ['research'] },
+    fillsViewport: true,
+    intent: { state: ['research', 'cursor', 'page', 'scope', 'trail', 'limit'] },
     parentOf: toChannels,
     pattern: /^\/threads$/,
     root: CHANNELS_ROOT,
@@ -417,6 +305,23 @@ export const SURFACES: Surface[] = [
     pattern: /^\/unread-messages$/,
     root: CHANNELS_ROOT,
     section: 'channels',
+    type: 'detail',
+  },
+  {
+    // The team's calendar: who is free. The day or week on screen, the people
+    // shown and the meeting length live in the address, so a link reopens the
+    // view; `calendar` narrows it to one calendar kept in Nessie and `account`
+    // names the reader's own account the menu opened; `schedule` and `guest`
+    // are a doorway's request for a meeting, consumed once
+    // (docs/standards/team-calendar.md). It belongs to Clients but lives
+    // outside `/comms`, so the Clients introduction never covers it.
+    depth: 1,
+    fillsViewport: true,
+    intent: { consume: ['schedule', 'guest'], state: ['view', 'day', 'people', 'length', 'calendar', 'account'] },
+    parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
+    pattern: /^\/calendar$/,
+    root: COMMS_ROOT,
+    section: 'comms',
     type: 'detail',
   },
 
@@ -434,8 +339,19 @@ export const SURFACES: Surface[] = [
     // (name, description and members only). Before the project rows below,
     // which would otherwise read `directory` as a project id.
     depth: 1,
+    fillsViewport: true,
     parentOf: toProjects,
     pattern: /^\/projects\/directory$/,
+    root: PROJECTS_ROOT,
+    section: 'projects',
+    type: 'detail',
+  },
+  {
+    depth: 2,
+    fillsViewport: true,
+    identityOf: match => `shared-board:${match[1]}`,
+    parentOf: () => ({ label: 'Back to projects', pathname: '/projects/directory' }),
+    pattern: /^\/projects\/shared-boards\/([^/]+)$/,
     root: PROJECTS_ROOT,
     section: 'projects',
     type: 'detail',
@@ -447,7 +363,7 @@ export const SURFACES: Surface[] = [
     // Settings (a parent cannot name a section, so it lands on General).
     depth: 2,
     identityOf: (match) => `project-board-settings:${match[1]}:${match[2]}`,
-    intent: { state: ['tab'] },
+    intent: { consume: ['connect'], state: ['tab', 'source'] },
     keyScope: () => 'project-board-settings',
     parent: 'origin',
     parentOf: (match) => ({
@@ -484,16 +400,19 @@ export const SURFACES: Surface[] = [
     keyScope: () => 'project',
     intent: PROJECT_INTENT,
     parentOf: toProjects,
-    pattern: /^\/projects\/([^/]+)\/(?:backlog|insights|docs|dashboards|settings)$/,
+    pattern: /^\/projects\/([^/]+)\/(?:backlog|insights|docs(?:\/spaces\/[^/]+(?:\/items\/.+)?)?|dashboards|settings)$/,
     root: PROJECTS_ROOT,
     section: 'projects',
     type: 'tabHost',
   },
+  // A project's tables, pushed over its Docs: the list, its import, a table and a row.
+  ...createProjectTablesSurfaces(PROJECTS_ROOT),
   {
     // One dashboard, full screen. Reached from the project's Dashboards list
     // and from the live tiles on its Overview, so Back returns to whichever
     // the reader came from and names the list only on a cold deep link.
     depth: 2,
+    fillsViewport: true,
     identityOf: (match) => `dashboard:${match[2]}`,
     keyScope: (identity) => identity,
     parent: 'origin',
@@ -506,95 +425,53 @@ export const SURFACES: Surface[] = [
     section: 'projects',
     type: 'nested',
   },
-
-  // ── Knowledge ────────────────────────────────────────────────────────────
   {
-    // No `contextualList`: the Knowledge section no longer has a secondary
-    // sidebar, so on a phone the root screen is the outlet — the Finder's own
-    // root column — exactly as `/dashboards` and `/search` already work.
-    depth: 0,
-    intent: KNOWLEDGE_INTENT,
-    pattern: /^\/knowledge-base$/,
-    root: KNOWLEDGE_ROOT,
-    section: 'knowledge',
-    type: 'root',
-  },
-  {
-    // Latest and Shared with me are listings the server computes, so they are
-    // routes of their own rather than a selection inside the root: a surface
-    // reached by leaving another screen has to be a route, or its state dies
-    // with the popped layer.
-    depth: 1,
-    identityOf: () => 'virtual:latest',
-    intent: KNOWLEDGE_INTENT,
-    parentOf: toKnowledge,
-    pattern: /^\/knowledge-base\/latest$/,
-    root: KNOWLEDGE_ROOT,
-    section: 'knowledge',
-    type: 'detail',
-  },
-  {
-    depth: 1,
-    identityOf: () => 'virtual:shared',
-    intent: KNOWLEDGE_INTENT,
-    parentOf: toKnowledge,
-    pattern: /^\/knowledge-base\/shared-with-me$/,
-    root: KNOWLEDGE_ROOT,
-    section: 'knowledge',
-    type: 'detail',
-  },
-  {
-    depth: 1,
-    identityOf: () => 'virtual:agents',
-    intent: KNOWLEDGE_INTENT,
-    parentOf: toKnowledge,
-    pattern: /^\/knowledge-base\/agents$/,
-    root: KNOWLEDGE_ROOT,
-    section: 'knowledge',
-    type: 'detail',
-  },
-  {
-    depth: 2,
-    identityOf: (match) => `agent-documents:${match[1]}`,
-    keyScope: () => 'agent-documents',
-    intent: KNOWLEDGE_INTENT,
-    parentOf: () => ({
-      label: 'Back to Agents',
-      pathname: '/knowledge-base/agents',
+    depth: 3,
+    fillsViewport: true,
+    identityOf: (match) => `dashboard:${match[2]}`,
+    keyScope: (identity) => identity,
+    parentOf: (match) => ({
+      label: 'Back to dashboard',
+      pathname: `/projects/${match[1]}/dashboards/${match[2]}`,
     }),
-    pattern: /^\/knowledge-base\/agents\/([^/]+)$/,
-    root: KNOWLEDGE_ROOT,
-    section: 'knowledge',
+    intent: { state: ['message'] },
+    pattern: /^\/projects\/([^/]+)\/dashboards\/([^/]+)\/designer$/,
+    root: PROJECTS_ROOT,
+    section: 'projects',
+    splitInline: true,
     type: 'nested',
   },
   {
-    // A Knowledge space keeps one screen identity across spaces: the mounted
-    // team swaps its selection rather than remounting the route page.
-    depth: 1,
-    identityOf: () => 'space',
-    keyScope: () => 'space',
-    intent: KNOWLEDGE_INTENT,
-    parentOf: toKnowledge,
-    pattern: /^\/knowledge-base\/spaces\/([^/]+)$/,
-    root: KNOWLEDGE_ROOT,
-    section: 'knowledge',
-    type: 'detail',
-  },
-  {
-    depth: 1,
-    identityOf: (match) => `view:${match[1]}`,
+    depth: 4,
+    fillsViewport: true,
+    identityOf: (match) => `dashboard:${match[2]}`,
     keyScope: (identity) => identity,
-    intent: KNOWLEDGE_VIEW_INTENT,
-    parentOf: toKnowledge,
-    pattern: /^\/knowledge-base\/views\/([^/]+)$/,
-    root: KNOWLEDGE_ROOT,
-    section: 'knowledge',
-    type: 'detail',
+    parentOf: (match) => ({
+      label: 'Back to Dashboard Designer',
+      pathname: `/projects/${match[1]}/dashboards/${match[2]}/designer`,
+    }),
+    intent: { state: ['message'] },
+    pattern: /^\/projects\/([^/]+)\/dashboards\/([^/]+)\/designer\/(?:replies|tools)\/([^/]+)$/,
+    root: PROJECTS_ROOT,
+    section: 'projects',
+    splitInline: true,
+    type: 'nested',
   },
+
+  // ── Dev ──────────────────────────────────────────────────────────────────
+  ...createDevSurfaces(DEV_ROOT),
+  ...financeSurfaces,
+
+  ...createKnowledgeSurfaces(KNOWLEDGE_ROOT, KNOWLEDGE_INTENT, KNOWLEDGE_VIEW_INTENT),
+
+  // ── Tables, a page of Docs ───────────────────────────────────────────────
+  ...createTablesSurfaces(KNOWLEDGE_ROOT),
 
   // ── Admin ────────────────────────────────────────────────────────────────
   ...createAdminSurfaces(ADMIN_ROOT),
   ...createAdminOrganizationSurfaces(ADMIN_ROOT),
+  ...createSmsSurfaces(ADMIN_ROOT),
+  ...createEmailAddressSurfaces(ADMIN_ROOT),
 
   // ── Your settings ────────────────────────────────────────────────────────
   ...createSettingsSurfaces(SETTINGS_ROOT),
@@ -611,6 +488,10 @@ export const SURFACES: Surface[] = [
     section: 'search',
     type: 'root',
   },
+
+  // ── Family ───────────────────────────────────────────────────────────────
+  // A family team's sections, declared by each section's own folder.
+  ...FAMILY_SURFACES,
 ]
 
 // The screens that are deliberately outside the navigation stack (plan §5,
@@ -619,18 +500,30 @@ export const SURFACES: Surface[] = [
 // have no section, no depth and no Back. The totality gate reads this list
 // rather than keeping its own copy.
 //
-// The document window is outside for the same structural reason the others
-// are, not as an exemption: it is a whole OS window holding one document, so
-// there is no stack to push onto, no tab bar to light and nowhere for a Back
-// to return to. Its in-shell twin — the same document opened into the pane —
-// is the Knowledge row below, and that one is fully classified.
+// Standalone document and browser windows have in-shell equivalents in
+// Knowledge and in a conversation's Browser column. Shared links open
+// directly as recipient pages.
 export const OUTSIDE_STACK_PATHS = [
+  '/team-archived',
   '/bootstrap',
+  '/browser-window/:sessionId',
   '/documents/:spaceId/:pageId',
+  '/newsletter/unsubscribe/:token',
+  '/shared/:token',
+  '/newsletter/subscribe/:formId',
+  '/newsletter/subscribe/:formId/:outcome',
+  '/contact/:formId',
+  '/contact/:formId/:outcome',
   '/login',
-  '/login/completing',
+  '/site-agent/embed/:publicId',
+  '/site-agent/sign-in/:publicId',
   '*',
 ]
+
+/** Entry screens have no stack but use the same declared one-shot intent owner. */
+export const OUTSIDE_STACK_INTENTS: Readonly<Record<string, SurfaceIntent>> = {
+  '/login': { consume: ['launch', 'sso_intent'] },
+}
 
 export type SurfaceMatch = {
   match: RegExpMatchArray
