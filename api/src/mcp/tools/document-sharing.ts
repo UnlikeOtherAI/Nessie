@@ -12,7 +12,7 @@ import {
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 
-const pageIdInput = { pageId: z.string().uuid().describe('A document id from nessie_doc_list.') }
+const pageIdSchema = z.string().uuid().describe('A document id from nessie_doc_list.')
 const settingScope = z.enum(['organization', 'team']).describe('The organisation or the selected team.')
 const settingValue = DocumentPublicLinksSettingSchema.nullable().describe('Use allowed, off, or null to inherit.')
 const locked = z.boolean().describe('Lock the value at this level.')
@@ -36,54 +36,36 @@ const settingTarget = (context: McpToolContext, scope: z.infer<typeof settingSco
   teamId: scope === 'team' ? context.actorContext.tenant.teamId ?? null : null,
 })
 
+const SharingReadMode = z.enum(['link', 'list', 'policy'])
+const SharingWriteAction = z.enum(['revoke', 'policy_set'])
+
 export const documentSharingTools = (): McpToolDefinition[] => [
   {
-    name: 'nessie_doc_public_link_get', title: 'Read document sharing', effect: 'read',
-    description: 'Read a document’s sharing state, existing public URL and whether the person can manage sharing. '
+    name: 'nessie_doc_sharing_get', title: 'Read document sharing or policy', effect: 'read',
+    description: 'Read public link sharing: mode `link` (with `pageId`) reads one document’s sharing state and URL; '
+      + 'mode `list` lists unrevoked links in the selected team (org owner/admin); '
+      + 'mode `policy` (with `scope`) reads whether public links are allowed and locked (org owner/admin). '
       + 'Create a link in the document’s Share dialog.',
-    inputSchema: pageIdInput,
+    inputSchema: {
+      mode: SharingReadMode,
+      pageId: pageIdSchema.optional(),
+      scope: settingScope.optional(),
+    },
     run: async (context, input) => {
       requireScope(context.scopes, 'documents_read')
-      const person = await sharingPerson(context)
-      if ('code' in person) return refusalResult(person)
-      const result = await readDocumentSharing(context.prisma, person, pageIdInput.pageId.parse(input.pageId))
-      return 'code' in result ? refusalResult(result) : result
-    },
-  },
-  {
-    name: 'nessie_doc_public_link_revoke', title: 'Stop sharing a document by link', effect: 'delete',
-    description: 'Revoke a document’s public URL so it no longer opens. Use a document id from nessie_doc_list '
-      + 'or nessie_doc_public_link_list.',
-    inputSchema: pageIdInput,
-    run: async (context, input) => {
-      requireScope(context.scopes, 'documents_write')
-      const person = await sharingPerson(context)
-      if ('code' in person) return refusalResult(person)
-      const result = await stopDocumentSharing(context.prisma, person, pageIdInput.pageId.parse(input.pageId),
-        rosterDeps(context), context.auditRequest)
-      return 'code' in result ? refusalResult(result) : result
-    },
-  },
-  {
-    name: 'nessie_doc_public_link_list', title: 'List documents shared by link', effect: 'read',
-    description: 'List the selected team’s unrevoked document links and whether they open, omitting the URLs. '
-      + 'Requires organisation owner or admin access.',
-    inputSchema: {},
-    run: async (context) => {
-      requireScope(context.scopes, 'documents_read')
-      const person = documentSharingPerson(context.actorContext)
-      if ('code' in person) return refusalResult(person)
-      const result = await listDocumentSharing(context.prisma, person, rosterDeps(context))
-      return 'code' in result ? refusalResult(result) : result
-    },
-  },
-  {
-    name: 'nessie_doc_public_links_policy_get', title: 'Read document sharing policy', effect: 'read',
-    description: 'Read whether document sharing is allowed for the organisation or selected team and where it is locked. '
-      + 'Requires organisation owner or admin access.',
-    inputSchema: { scope: settingScope },
-    run: async (context, input) => {
-      requireScope(context.scopes, 'documents_read')
+      const mode = SharingReadMode.parse(input.mode)
+      if (mode === 'link') {
+        const person = await sharingPerson(context)
+        if ('code' in person) return refusalResult(person)
+        const result = await readDocumentSharing(context.prisma, person, pageIdSchema.parse(input.pageId))
+        return 'code' in result ? refusalResult(result) : result
+      }
+      if (mode === 'list') {
+        const person = documentSharingPerson(context.actorContext)
+        if ('code' in person) return refusalResult(person)
+        const result = await listDocumentSharing(context.prisma, person, rosterDeps(context))
+        return 'code' in result ? refusalResult(result) : result
+      }
       const scope = settingScope.parse(input.scope)
       const target = settingTarget(context, scope)
       const refusal = await documentSharingSettingRefusal(
@@ -95,12 +77,28 @@ export const documentSharingTools = (): McpToolDefinition[] => [
     },
   },
   {
-    name: 'nessie_doc_public_links_policy_set', title: 'Change document sharing policy', effect: 'write',
-    description: 'Set document sharing to allowed, off, or inherited and choose whether to lock it at that level. '
-      + 'Read nessie_doc_public_links_policy_get first. Turning sharing back on can restore unrevoked links.',
-    inputSchema: { scope: settingScope, value: settingValue, locked },
+    name: 'nessie_doc_sharing_set', title: 'Revoke a public link or set sharing policy', effect: 'write',
+    effectForInput: ({ action }) => action === 'revoke' ? 'delete' : 'write',
+    description: 'Change document public-link sharing: action `revoke` (with `pageId`, uses the delete runner) stops a '
+      + 'document’s public URL; action `policy_set` (with `scope`, `value`, `locked`, uses the write runner) sets '
+      + 'organisation or team sharing policy. Read nessie_doc_sharing_get first.',
+    inputSchema: {
+      action: SharingWriteAction,
+      pageId: pageIdSchema.optional(),
+      scope: settingScope.optional(),
+      value: settingValue.optional(),
+      locked: locked.optional(),
+    },
     run: async (context, input) => {
       requireScope(context.scopes, 'documents_write')
+      const action = SharingWriteAction.parse(input.action)
+      if (action === 'revoke') {
+        const person = await sharingPerson(context)
+        if ('code' in person) return refusalResult(person)
+        const result = await stopDocumentSharing(context.prisma, person, pageIdSchema.parse(input.pageId),
+          rosterDeps(context), context.auditRequest)
+        return 'code' in result ? refusalResult(result) : result
+      }
       const scope = settingScope.parse(input.scope)
       const target = settingTarget(context, scope)
       const refusal = await documentSharingSettingRefusal(

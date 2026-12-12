@@ -68,7 +68,7 @@ dbTest('a program asks and the person records one exact due scheduled entry', { 
   const period = { since: dueDate, until: dueDate }
   const exported = await write('nessie_finance_report_export', { key: randomUUID(), period })
   const download = (format: 'json' | 'csv') =>
-    read('nessie_finance_report_download', { exportId: exported.resultId, format })
+    read('nessie_finance_report_get', { mode: 'download', exportId: exported.resultId, format })
   const [frozenJson, frozenCsv] = await Promise.all([download('json'), download('csv')])
 
   const hosting = await schedule(dueDate, 'Hosting')
@@ -136,7 +136,7 @@ dbTest('a program asks and the person records one exact due scheduled entry', { 
   client = await connect()
   const outcome = await read('nessie_finance_proposal_get', { proposalId: proposal.id })
   assert.deepEqual([outcome.status, outcome.receipt], ['completed', { key: proposal.id, resultId: recorded[0]!.id }])
-  const readback = await read('nessie_finance_change_get', { key: outcome.receipt.key })
+  const readback = await read('nessie_finance_operation_get', { mode: 'change', key: outcome.receipt.key })
   assert.deepEqual([readback.committed, readback.resultId], [true, recorded[0]!.id])
   const replayed = await save(command, key)
   assert.deepEqual([replayed.payload.performed, replayed.payload.proposal.status], [true, 'completed'])

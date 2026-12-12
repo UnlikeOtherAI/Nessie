@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Load fewer tools when working with Nessie over MCP",
+  "changes": [
+    "Browse MCP tools by domain and section or search by keyword, then load the schemas for the tools you need.",
+    "Use shared MCP tools for related actions such as managing labels, calendar events, and customer contact lists."
+  ],
+  "pullRequest": 88
+}

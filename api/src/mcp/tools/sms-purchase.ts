@@ -7,6 +7,8 @@ import { smsAdminTool } from './sms-tool.js'
 const operationId = z.string().uuid().describe('The operation ID returned by nessie_clients_sms_number_purchase.')
 const spending = { effect: 'write', scope: 'clients_send', openWorld: true } as const
 
+const PaymentActionSchema = z.enum(['continue', 'cancel'])
+
 export const smsPurchaseTools = (): McpToolDefinition[] => [
   smsAdminTool({
     ...spending, name: 'number_purchase', title: 'Open checkout for a phone number',
@@ -28,15 +30,9 @@ export const smsPurchaseTools = (): McpToolDefinition[] => [
   }, { operationId }, (input, { sms, actor, teamId }) =>
     actOnSmsPayment(sms, actor, input.operationId, 'payment-status', teamId)),
   smsAdminTool({
-    ...spending, name: 'payment_continue', title: 'Continue an SMS number purchase',
-    description: 'Continue the same purchase after checking nessie_clients_sms_payment_status. '
-      + 'Returns a checkout address if the person still needs to pay. Acquisition requires verified payment.',
-  }, { operationId }, (input, { sms, actor, teamId }) =>
-    actOnSmsPayment(sms, actor, input.operationId, 'continue', teamId)),
-  smsAdminTool({
-    name: 'payment_cancel', title: 'Cancel an SMS checkout', effect: 'write', scope: 'clients_write', openWorld: true,
-    description: 'Cancel the checkout for the operation from nessie_clients_sms_number_purchase. '
-      + 'Read nessie_clients_sms_payment_status before choosing another number.',
-  }, { operationId }, (input, { sms, actor, teamId }) =>
-    actOnSmsPayment(sms, actor, input.operationId, 'cancel-payment', teamId)),
+    name: 'payment_action', title: 'Continue or cancel an SMS number checkout', effect: 'write', openWorld: true,
+    scope: (raw) => raw.action === 'cancel' ? 'clients_write' : 'clients_send',
+    description: 'Continue (`action`: continue; requires `clients_send`) or cancel (`action`: cancel; requires `clients_write`) the checkout for an operation from nessie_clients_sms_number_purchase.',
+  }, { action: PaymentActionSchema, operationId }, (input, { sms, actor, teamId }) =>
+    actOnSmsPayment(sms, actor, input.operationId, input.action === 'continue' ? 'continue' : 'cancel-payment', teamId)),
 ]

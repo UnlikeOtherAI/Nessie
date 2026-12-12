@@ -148,20 +148,19 @@ test('an archive is read as untrusted bytes, and every refusal says why', () => 
   })), /Nobody in the package hands work to the lead/u)
 })
 
-const TEMPLATE_TOOLS = ['nessie_agent_template_list', 'nessie_agent_template_get', 'nessie_agent_template_save',
-  'nessie_agent_package_export', 'nessie_agent_template_check']
+const TEMPLATE_TOOLS = ['nessie_agent_template_get', 'nessie_agent_template_write', 'nessie_agent_package_export']
 
 test('template tools check their scope, and none of them publishes', async () => {
   const tools = nessieMcpTools()
   for (const name of TEMPLATE_TOOLS) {
     const tool = tools.find((entry) => entry.name === name)
     assert.ok(tool, `${name} is registered`)
-    await assert.rejects(async () => tool.run({ scopes: [] } as never, { key: 'researcher', package: desk() }),
+    await assert.rejects(async () => tool.run({ scopes: [] } as never, { action: 'save', key: 'researcher', package: desk() }),
       McpScopeError)
   }
-  for (const name of ['nessie_agent_template_save', 'nessie_agent_template_check']) {
-    await assert.rejects(async () => tools.find((entry) => entry.name === name)!
-      .run({ scopes: ['agents_read'] } as never, { key: 'researcher', package: desk() }), McpScopeError)
+  for (const action of ['save', 'check'] as const) {
+    await assert.rejects(async () => tools.find((entry) => entry.name === 'nessie_agent_template_write')!
+      .run({ scopes: ['agents_read'] } as never, { action, key: 'researcher', package: desk() }), McpScopeError)
   }
   // Publishing, withdrawing and discarding are a person's presses in the admin.
   assert.deepEqual(tools.map((tool) => tool.name)
@@ -180,29 +179,29 @@ dbTest('a program reads templates and saves a working copy as a platform superus
     } as never, args) as Promise<Record<string, any>>
     try {
       // Both permissions, and still refused: the person is not a platform superuser.
-      assert.equal((await call('nessie_agent_template_list', {})).code, 'SUPERUSER_REQUIRED')
-      assert.equal((await call('nessie_agent_template_save', { package: desk(key) })).code, 'SUPERUSER_REQUIRED')
+      assert.equal((await call('nessie_agent_template_get', {})).code, 'SUPERUSER_REQUIRED')
+      assert.equal((await call('nessie_agent_template_write', { action: 'save', package: desk(key) })).code, 'SUPERUSER_REQUIRED')
       assert.equal(await prisma.agentTemplate.count({ where: { key } }), 0)
 
       await prisma.user.update({ data: { superAdmin: true }, where: { id: seed.owner.id } })
-      const listed = await call('nessie_agent_template_list', {})
+      const listed = await call('nessie_agent_template_get', {})
       assert.ok(listed.templates.some((template: { key: string }) => template.key === 'sales-director'))
       const shipped = await call('nessie_agent_template_get', { key: 'researcher' })
       assert.deepEqual({ offered: shipped.offeredToTeams, origin: shipped.origin, lead: shipped.package.lead },
         { lead: 'researcher', offered: 'shipped', origin: 'built_in' })
 
       // Saving stores a working copy and starts its check; nothing is offered to a team.
-      const saved = await call('nessie_agent_template_save', { package: desk(key) })
+      const saved = await call('nessie_agent_template_write', { action: 'save', package: desk(key) })
       assert.deepEqual({ offered: saved.offeredToTeams, origin: saved.origin, check: saved.safetyCheck?.state },
         { check: 'pending', offered: 'none', origin: 'added' })
       const read = await call('nessie_agent_template_get', { key })
       assert.deepEqual(read.package, desk(key))
       assert.equal(read.hasUnpublishedChanges, true)
       // What is wrong with a package comes back as reasons, not as a thrown error.
-      const invalid = await call('nessie_agent_template_save', { package: { ...desk(key), lead: 'nobody' } })
+      const invalid = await call('nessie_agent_template_write', { action: 'save', package: { ...desk(key), lead: 'nobody' } })
       assert.equal(invalid.code, 'AGENT_PACKAGE_INVALID')
       assert.match(invalid.problems.join(' '), /is not one of the agents/u)
-      assert.equal((await call('nessie_agent_template_check', { key: 'researcher' })).code, 'AGENT_TEMPLATE_NOT_CHANGED')
+      assert.equal((await call('nessie_agent_template_write', { action: 'check', key: 'researcher' })).code, 'AGENT_TEMPLATE_NOT_CHANGED')
     } finally {
       const rows = await prisma.agentTemplate.findMany({ select: { id: true }, where: { key } })
       const ids = rows.map((row) => row.id)

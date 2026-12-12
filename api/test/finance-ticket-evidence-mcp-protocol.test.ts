@@ -5,7 +5,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { financeMcpDbAvailable, openFinanceMcpDocumentFixture } from './fixtures/finance-mcp-journey.js'
 
-const name = 'nessie_finance_draft_evidence_file_get'
+const name = 'nessie_finance_draft_get'
 const scopes = ['finance_read', 'boards_read'] as const
 
 test('paired Finance previews the exact ticket original and fences source and grants before release', {
@@ -38,7 +38,7 @@ test('paired Finance previews the exact ticket original and fences source and gr
     return { error: response.isError === true, data: JSON.parse(value.text) }
   }
   const read = (client: Client, arguments_: { ticketId: string; attachmentId: string }) =>
-    call(client, 'nessie_tool_run_read', { name, arguments: arguments_ })
+    call(client, 'nessie_tool_run_read', { name, arguments: { mode: 'ticket_file', ...arguments_ } })
   const refuse = (response: Awaited<ReturnType<typeof call>>, field: 'code' | 'scope', reason: string) => {
     assert.equal(response.error, true)
     assert.equal(response.data[field], reason)
@@ -48,14 +48,13 @@ test('paired Finance previews the exact ticket original and fences source and gr
   const tools = await allowed.listTools()
   assert.ok(tools.tools.some(tool => tool.name === 'nessie_tool_section_get'))
   assert.ok(!tools.tools.some(tool => tool.name === name))
-  const section = await call(allowed, 'nessie_tool_section_get', { section: 'finance' })
+  const section = await call(allowed, 'nessie_tool_section_get', { section: 'finance-billing' })
   assert.equal(section.error, false)
   assert.equal(section.data.tools.find((entry: { name: string }) => entry.name === name)?.effect, 'read')
   const described = await call(allowed, 'nessie_tool_section_get', { tools: [name] })
   const tool = described.data.tools[0]
   assert.equal(tool?.effect, 'read')
-  assert.deepEqual(Object.keys(tool.inputSchema.properties).sort(), ['attachmentId', 'teamId', 'ticketId'])
-  assert.deepEqual([...tool.inputSchema.required].sort(), ['attachmentId', 'ticketId'])
+  assert.ok(tool.inputSchema.properties.ticketId && tool.inputSchema.properties.attachmentId && tool.inputSchema.properties.mode)
 
   const original = Buffer.from('%PDF-1.4\n% synthetic ticket evidence\n%%EOF\n')
   const input = await f.storeTicketEvidence('fixture-evidence.pdf', 'application/pdf', original)

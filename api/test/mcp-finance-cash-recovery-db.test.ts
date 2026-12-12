@@ -30,7 +30,7 @@ dbTest('cash recovery withholds frozen export metadata when source access ends',
     (['full', 'readOnly', 'sibling', 'noFinance'] as const).map(connect))
   const change = async (client: Client, key: string) => {
     const result = await client.callTool({ name: 'nessie_tool_run_read',
-      arguments: { name: 'nessie_finance_change_get', arguments: { key } } }, undefined, { timeout: 300_000 })
+      arguments: { name: 'nessie_finance_operation_get', arguments: { mode: 'change', key } } }, undefined, { timeout: 300_000 })
     const answer = result.content[0]
     assert.ok(answer?.type === 'text')
     return { isError: result.isError === true, data: JSON.parse(answer.text) as Record<string, unknown> }

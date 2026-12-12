@@ -308,15 +308,17 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
       return JSON.parse(JSON.parse(data.slice(6)).result.content[0].text)
     }
     const numberId = number.id
-    assert.deepEqual(await invoke('sms_number_voice_agent_set', { numberId, agentId: agent.id, revision: 0, allowed: true }),
-      { id: numberId })
-    const prepaidInput = { numberId, revision: 1, idempotencyKey: randomUUID(),
+    assert.deepEqual(await invoke('sms_number_assignment_set', {
+      action: 'voice_agent', numberId, agentId: agent.id, revision: 0, allowed: true,
+    }), { id: numberId })
+    const prepaidInput = { action: 'set', numberId, revision: 1, idempotencyKey: randomUUID(),
       reserveCredits: '20', authorizeAgent: false }
-    assert.equal((await invoke('sms_number_prepaid_set', prepaidInput, canEditClients)).scope, 'clients_send')
+    assert.equal((await invoke('sms_number_prepaid_write', prepaidInput, canEditClients)).scope, 'clients_send')
     assert.equal(held, null)
-    const prepaid = await invoke('sms_number_prepaid_set', prepaidInput)
+    const prepaid = await invoke('sms_number_prepaid_write', prepaidInput)
     assert.equal(prepaid.state, 'active', JSON.stringify(prepaid))
-    const balance = await invoke('sms_number_prepaid_get', { numberId })
+    const prepaidRead = { mode: 'prepaid', numberId }
+    const balance = await invoke('sms_number_get', prepaidRead)
     assert.equal(balance.reservedCredits, '20')
     const browserBalance = await loopbackFetch(`${origin}/api/sms/teams/${team.id}/numbers/${numberId}/prepaid`)
     assert.equal(browserBalance.status, 200)
@@ -326,15 +328,16 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
     assert.deepEqual(await invoke('phone_call_place', input), { id: dispatchId, state: 'accepted' })
     assert.deepEqual(await invoke('phone_call_place', input), { id: dispatchId, state: 'accepted' })
     assert.equal(dialled, 1)
-    assert.equal((await invoke('phone_call_transfer', {
-      callId: dispatchId, to: '+447700900457', idempotencyKey: randomUUID(),
+    assert.equal((await invoke('phone_call_control', {
+      action: 'transfer', callId: dispatchId, to: '+447700900457', idempotencyKey: randomUUID(),
     })).code, 'VOICE_CALL_NOT_CONNECTED')
     const history = await invoke('phone_call_history_get', { callId: dispatchId })
     assert.equal(history.id, dispatchId)
     const browserHistory = await loopbackFetch(`${origin}/api/voice/telephone/calls/${dispatchId}/history`)
     assert.equal(browserHistory.status, 200)
     assert.deepEqual(await browserHistory.json(), history)
-    assert.deepEqual(await invoke('phone_call_end', { callId: dispatchId }), { id: dispatchId, status: 'completed' })
+    assert.deepEqual(await invoke('phone_call_control', { action: 'end', callId: dispatchId }),
+      { id: dispatchId, status: 'completed' })
     const ended = (await invoke('phone_call_list', {})).calls[0]
     assert.equal(ended.status, 'completed')
     assert.equal(ended.consumedCredits, '0.4')
@@ -349,22 +352,27 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
       return JSON.parse(raw).data
     }
     const selectVoice = { agentId: agent.id, ...model, enabled: true }
+    const readVoice = { agentId: agent.id, aspect: 'telephone_voice' }
+    const setProfile = { action: 'set', number: to }
+    const verifyProfile = { action: 'verification_start', number: to }
+    const shareProfile = { action: 'visibility_set', visibility: 'team' }
+    const removeProfile = { action: 'remove' }
     for (const [name, scope, args] of [
       ['agent_telephone_models_list', 'agents_read', {}],
-      ['agent_telephone_voice_get', 'agents_read', { agentId: agent.id }],
+      ['agent_config_get', 'agents_read', readVoice],
       ['agent_telephone_voice_set', 'agents_write', selectVoice],
       ['telephone_profile_get', 'clients_read', {}],
-      ['telephone_profile_set', 'clients_write', { number: to }],
-      ['telephone_profile_verification_start', 'clients_send', { number: to }],
-      ['telephone_profile_visibility_set', 'clients_write', { visibility: 'team' }],
-      ['telephone_profile_remove', 'clients_write', {}],
+      ['telephone_profile_write', 'clients_write', setProfile],
+      ['telephone_profile_write', 'clients_send', verifyProfile],
+      ['telephone_profile_write', 'clients_write', shareProfile],
+      ['telephone_profile_write', 'clients_write', removeProfile],
     ] as const) assert.equal((await invoke(name, args, limited)).scope, scope, name)
 
     assert.deepEqual(await invoke('agent_telephone_models_list', {}), await browser('/api/voice/telephone/models'))
-    assert.equal((await invoke('agent_telephone_voice_get', { agentId: randomUUID() })).code, 'AGENT_NOT_FOUND')
+    assert.equal((await invoke('agent_config_get', { ...readVoice, agentId: randomUUID() })).code, 'AGENT_NOT_FOUND')
     assert.equal((await invoke('agent_telephone_voice_set', { ...selectVoice, voice: 'invalid' })).code, 'VOICE_MODEL_UNAVAILABLE')
     assert.equal((await invoke('agent_telephone_voice_set', selectVoice)).enabled, true)
-    assert.deepEqual(await invoke('agent_telephone_voice_get', { agentId: agent.id }), await browser(voicePath))
+    assert.deepEqual(await invoke('agent_config_get', readVoice), await browser(voicePath))
     assert.equal((await browser(voicePath)).voice, model.voice)
     const disabled = { agentId: agent.id, enabled: false, provider: null, model: null, voice: null }
     assert.equal((await invoke('agent_telephone_voice_set', disabled)).enabled, false)
@@ -374,8 +382,8 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
       status: 'active', registrationReady: true, routingReady: true, serviceSid, destinations: ['GB'],
     } })
     assert.deepEqual(await invoke('telephone_profile_get', {}), await browser(profilePath))
-    assert.equal((await invoke('telephone_profile_verification_start', { number: to }, canEditClients)).scope, 'clients_send')
-    const verification = await invoke('telephone_profile_verification_start', { number: to })
+    assert.equal((await invoke('telephone_profile_write', verifyProfile, canEditClients)).scope, 'clients_send')
+    const verification = await invoke('telephone_profile_write', verifyProfile)
     assert.deepEqual(verification, {
       verificationUrl: `http://localhost:5761/settings/profile#telephoneChallenge=${challengeId}`, expiresAt,
     })
@@ -384,20 +392,20 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
     assert.equal((await browser(profilePath)).phone.pendingNumber, to)
     await browser(`${profilePath}/verify`, { method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ challengeId, code: writtenCode }) })
-    assert.equal((await invoke('telephone_profile_verification_start', { number: to })).code, 'RATE_LIMITED')
-    assert.equal((await invoke('telephone_profile_visibility_set', { visibility: 'team' })).phone.visibility, 'team')
+    assert.equal((await invoke('telephone_profile_write', verifyProfile)).code, 'RATE_LIMITED')
+    assert.equal((await invoke('telephone_profile_write', shareProfile)).phone.visibility, 'team')
     assert.equal((await browser(profilePath)).phone.visibility, 'team')
-    assert.deepEqual(await invoke('telephone_profile_remove', {}), { phone: null })
+    assert.deepEqual(await invoke('telephone_profile_write', removeProfile), { phone: null })
     assert.deepEqual(await browser(profilePath), { phone: null, canVerify: false })
-    await invoke('telephone_profile_set', { number: to })
+    await invoke('telephone_profile_write', setProfile)
     const saved = (await browser(profilePath)).phone
     assert.ok(saved && [saved.number, saved.pendingNumber].includes(to), JSON.stringify(saved))
-    assert.deepEqual(await invoke('telephone_profile_remove', {}), { phone: null })
-    t.diagnostic('Verified all eight paired telephone tools and their scope refusals, Profile code admission, and browser API readback.')
+    assert.deepEqual(await invoke('telephone_profile_write', removeProfile), { phone: null })
+    t.diagnostic('Verified paired telephone operations and scope refusals, Profile code admission, and browser API readback.')
 
     const { revision } = await prisma.smsNumber.findUniqueOrThrow({ where: { id: numberId } })
-    const responder = { numberId, agentId: agent.id, revision, mode: 'draft', prepaidConsent: true }
-    assert.equal((await invoke('sms_number_agent_set', responder, canEditClients)).scope, 'clients_send')
-    assert.deepEqual(await invoke('sms_number_agent_set', responder), { id: numberId })
-    assert.equal((await invoke('sms_number_prepaid_get', { numberId })).outgoing, 'active')
+    const responder = { action: 'sms_agent', numberId, agentId: agent.id, revision, mode: 'draft', prepaidConsent: true }
+    assert.equal((await invoke('sms_number_assignment_set', responder, canEditClients)).scope, 'clients_send')
+    assert.deepEqual(await invoke('sms_number_assignment_set', responder), { id: numberId })
+    assert.equal((await invoke('sms_number_get', prepaidRead)).outgoing, 'active')
   })

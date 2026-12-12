@@ -28,10 +28,8 @@ import type { McpToolContext } from '../src/mcp/tool-context.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 const READS = ['nessie_calendar_get', 'nessie_calendar_availability_get', 'nessie_calendar_list']
-const WRITES = ['nessie_calendar_working_hours_set', 'nessie_calendar_time_zone_set', 'nessie_calendar_time_off_add',
-  'nessie_calendar_time_off_remove',
-  'nessie_calendar_sharing_set', 'nessie_calendar_meeting_create', 'nessie_calendar_create', 'nessie_calendar_rename',
-  'nessie_calendar_remove', 'nessie_calendar_event_create', 'nessie_calendar_event_update', 'nessie_calendar_event_remove']
+const WRITES = ['nessie_calendar_preferences_set', 'nessie_calendar_time_off_write',
+  'nessie_calendar_meeting_create', 'nessie_calendar_write', 'nessie_calendar_event_write']
 
 test('calendar tools check their scope before reading or changing anything', async () => {
   const tools = nessieMcpTools()
@@ -192,14 +190,14 @@ dbTest('a program reads the team calendar and changes its person\'s own, as that
   const section = (await reader('nessie_tool_section_list', { section: 'calendar' })).payload as {
     tools: { name: string }[]
   }
-  assert.equal(section.tools.length, 15)
+  assert.equal(section.tools.length, 8)
   assert.ok(section.tools.some((tool) => tool.name === 'nessie_calendar_meeting_create'))
   const ran = await reader('nessie_tool_run_read', { name: 'nessie_calendar_get', arguments: { from: FROM, to: TO } })
   assert.equal(ran.isError, false)
   assert.deepEqual((ran.payload as unknown as TeamCalendarWeek).people.map((person) => person.displayName),
     ['jana', 'petr', 'eva'], 'the runner answers what the tool answers')
   const wrongRunner = await reader('nessie_tool_run_read', {
-    name: 'nessie_calendar_sharing_set', arguments: { sharing: 'guests' } })
+    name: 'nessie_calendar_preferences_set', arguments: { sharing: 'guests' } })
   assert.equal(wrongRunner.isError, true, 'a tool that changes something is not run by the reading runner')
 
   const narrowed = await reader('nessie_calendar_get', { from: FROM, to: TO, people: [users.petr!.id] })
@@ -211,7 +209,7 @@ dbTest('a program reads the team calendar and changes its person\'s own, as that
     timeZone: { timeZone: 'UTC', setAtScope: null, followsDevice: false }, timeOff: [], sharing: 'busy' },
   'nothing set yet: no hours, UTC, and the default sharing')
   // Reading lends no change.
-  const refused = await reader('nessie_calendar_sharing_set', { sharing: 'guests' })
+  const refused = await reader('nessie_calendar_preferences_set', { sharing: 'guests' })
   assert.equal(refused.isError, true)
   assert.equal(refused.payload.scope, 'calendar_write')
 
@@ -219,18 +217,18 @@ dbTest('a program reads the team calendar and changes its person\'s own, as that
   const writer = await connectAs('jana', ['calendar_read', 'calendar_write'])
   // Hours given with a zone make it her time zone, the one source both are read from.
   const hours = defaultWorkingHours('Europe/Prague')
-  assert.equal((await writer('nessie_calendar_working_hours_set', { workingHours: hours })).isError, false)
-  const zone = await writer('nessie_calendar_time_zone_set', { timeZone: 'europe/prague' })
+  assert.equal((await writer('nessie_calendar_preferences_set', { workingHours: hours })).isError, false)
+  const zone = await writer('nessie_calendar_preferences_set', { timeZone: 'europe/prague' })
   assert.deepEqual(zone.payload, { timeZone: 'Europe/Prague' }, 'any spelling is kept in its canonical form')
-  assert.equal((await writer('nessie_calendar_time_zone_set', { timeZone: 'Mars/Olympus' })).isError, true)
-  const invalid = await writer('nessie_calendar_working_hours_set', { workingHours: { ...hours, days: {
+  assert.equal((await writer('nessie_calendar_preferences_set', { timeZone: 'Mars/Olympus' })).isError, true)
+  const invalid = await writer('nessie_calendar_preferences_set', { workingHours: { ...hours, days: {
     mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null } } })
   assert.equal(invalid.isError, true, 'hours with no working day are refused')
-  const added = await writer('nessie_calendar_time_off_add',
-    { start: '2026-12-24T00:00:00+01:00', end: '2026-12-27T00:00:00+01:00' })
+  const added = await writer('nessie_calendar_time_off_write',
+    { action: 'add', start: '2026-12-24T00:00:00+01:00', end: '2026-12-27T00:00:00+01:00' })
   assert.equal(added.isError, false)
   const entry = added.payload.added as { id: string }
-  assert.equal((await writer('nessie_calendar_sharing_set', { sharing: 'guests' })).isError, false)
+  assert.equal((await writer('nessie_calendar_preferences_set', { sharing: 'guests' })).isError, false)
   const own = (await writer('nessie_calendar_availability_get')).payload as {
     workingHours: unknown; timeZone: { timeZone: string; setAtScope: string }; timeOff: { id: string }[]
     sharing: string }
@@ -241,8 +239,8 @@ dbTest('a program reads the team calendar and changes its person\'s own, as that
   const rows = await prisma.scopedSetting.findMany({ where: { organizationId: org.id, userId: users.jana!.id } })
   assert.ok(rows.length === 4 && rows.every((stored) => stored.scope === 'user' && !stored.locked),
     'each is a row at Jana\'s own level, never the team\'s or the organisation\'s')
-  assert.equal((await writer('nessie_calendar_time_off_remove', { id: 'not-in-the-list' })).isError, true)
-  assert.equal((await writer('nessie_calendar_time_off_remove', { id: entry.id })).isError, false)
+  assert.equal((await writer('nessie_calendar_time_off_write', { action: 'remove', id: 'not-in-the-list' })).isError, true)
+  assert.equal((await writer('nessie_calendar_time_off_write', { action: 'remove', id: entry.id })).isError, false)
   assert.deepEqual(((await writer('nessie_calendar_availability_get')).payload as { timeOff: unknown[] }).timeOff, [])
 
   // A meeting is one event on Jana's own calendar; her own address is left out of the guests.

@@ -19,28 +19,23 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 test('the bounded CRM surface exposes typed product actions without native forwarding or approval bypass', () => {
   const tools = clientsCrmTools()
-  assert.equal(tools.length, 25)
+  assert.equal(tools.length, 17)
   assert.ok(tools.every(tool => !/tool_call/u.test(tool.name)))
-  const confirmation = tools.find(tool => tool.name === 'nessie_clients_crm_record_confirm')!
-  assert.deepEqual(Object.keys(confirmation.inputSchema).sort(), ['confirmation', 'kind', 'objectId'])
-  for (const family of ['object', 'relation', 'journal']) {
-    const tool = tools.find(entry => entry.name === `nessie_clients_crm_${family}_confirm`)!
-    assert.equal(tool.effect, 'write')
-    assert.deepEqual(Object.keys(tool.inputSchema).sort(), family === 'object' ? ['confirmation']
-      : ['confirmation', 'objectId', 'recordId'])
-    assert.equal(tool.inputSchema.confirmation!.safeParse({ continuation: 'opaque', confirmed: false }).success, false)
-    assert.equal(tool.inputSchema.confirmation!.safeParse({ continuation: 'opaque', confirmed: true,
-      tool: 'crm_record_delete', args: {} }).success, false)
-  }
+  const confirmation = tools.find(tool => tool.name === 'nessie_clients_crm_confirm')!
+  assert.equal(confirmation.effect, 'write')
+  assert.deepEqual(Object.keys(confirmation.inputSchema).sort(), ['confirmation', 'kind', 'objectId', 'recordId', 'target'])
+  assert.equal(confirmation.inputSchema.confirmation!.safeParse({ continuation: 'opaque', confirmed: false }).success, false)
+  assert.equal(confirmation.inputSchema.confirmation!.safeParse({ continuation: 'opaque', confirmed: true,
+    tool: 'crm_record_delete', args: {} }).success, false)
   assert.ok(tools.every(tool => !('teamId' in tool.inputSchema) && !('provider' in tool.inputSchema)))
   assert.ok(tools.some(tool => tool.name === 'nessie_clients_crm_catalog_get' && tool.effect === 'read'))
   assert.ok(tools.some(tool => tool.name === 'nessie_clients_crm_record_update' && tool.effect === 'write'))
-  for (const operation of ['delete', 'restore']) {
-    const tool = tools.find(entry => entry.name === `nessie_clients_crm_record_${operation}`)!
-    assert.equal(tool.openWorld, true)
-    assert.equal(tool.inputSchema.record!.safeParse({ authorityVersion: 'v1', schemaVersion: 's1',
-      version: '1', confirmed: false }).success, false)
-  }
+  const lifecycle = tools.find(entry => entry.name === 'nessie_clients_crm_record_lifecycle')!
+  assert.equal(lifecycle.openWorld, true)
+  assert.equal(lifecycle.effectForInput?.({ action: 'delete' }), 'delete')
+  assert.equal(lifecycle.effectForInput?.({ action: 'restore' }), 'write')
+  assert.equal(lifecycle.inputSchema.record!.safeParse({ authorityVersion: 'v1', schemaVersion: 's1',
+    version: '1', confirmed: false }).success, false)
   const create = tools.find(tool => tool.name === 'nessie_clients_crm_record_create')!
   assert.equal(create.inputSchema.record!.safeParse({ authorityVersion: 'v1', schemaVersion: 's1',
     values: { name: 'Missing key' } }).success, false, 'new public creates require a stable caller UUID')
@@ -130,7 +125,7 @@ dbTest('public MCP edits typed records with team, scope and version checks', asy
   const { call } = await connect(['clients_read', 'clients_write'])
   const recordTools = nessieMcpTools().filter(tool => tool.name.startsWith('nessie_clients_crm_'))
     .filter(tool => !tool.name.startsWith('nessie_clients_crm_suggestion_'))
-  assert.equal(recordTools.length, 36)
+  assert.equal(recordTools.length, 26)
   const selected = { kind: 'businesses', objectId: 'company-object' }
   const schema = (await call('schema_get', selected)).payload
   assert.notEqual(redactDetectedSecrets(schemaVersion), schemaVersion, 'raw fingerprints reproduce the live mask')
@@ -159,7 +154,7 @@ dbTest('public MCP edits typed records with team, scope and version checks', asy
       schemaVersion: `${schema.schemaVersion.slice(0, -1)}3`, version: '1', values: { name: 'Changed schema' } } })
   assert.equal(changedSchema.payload.code, 'CRM_SCHEMA_CHANGED')
   assert.equal(nativeWrites, 1, 'a tampered public revision still cannot write')
-  const invalidContinuation = await call('record_confirm', { ...selected,
+  const invalidContinuation = await call('confirm', { target: 'record', ...selected,
     confirmation: { continuation: 'not-a-sealed-native-decision', confirmed: true } })
   assert.equal(invalidContinuation.payload.code, 'CRM_CONFIRMATION_INVALID')
   assert.equal(nativeWrites, 1)

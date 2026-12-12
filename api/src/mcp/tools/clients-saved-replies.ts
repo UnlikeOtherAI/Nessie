@@ -115,68 +115,42 @@ const createSavedReply = async (context: McpToolContext, input: z.infer<typeof c
   }
 }
 
+const SavedReplyWriteAction = z.enum(['create', 'update', 'import'])
+
 export const clientsSavedReplyTools = (): McpToolDefinition[] => [
   {
-    name: 'nessie_clients_saved_reply_spaces_list', title: 'Find saved reply spaces', effect: 'read',
-    description: 'List readable Knowledge spaces in the selected team and show where you can draft saved replies. '
-      + 'Pass nextCursor as cursor to continue.',
-    inputSchema: SearchKnowledgePagesBodySchema.pick({ cursor: true }).shape,
+    name: 'nessie_clients_saved_reply_list', title: 'List saved reply spaces or saved replies', effect: 'read',
+    description: 'Omit `spaceId` to list readable Knowledge spaces in the selected team (showing `canWrite`); '
+      + 'pass `spaceId` (and optional `query`) to list saved replies in that space.',
+    inputSchema: {
+      spaceId: z.string().uuid().optional(),
+      cursor: SearchKnowledgePagesBodySchema.shape.cursor,
+      query: SearchKnowledgePagesBodySchema.shape.query,
+    },
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
       const { knowledge, prisma } = context
       if (!knowledge) return unavailable
-      const teamId = context.actorContext.tenant.teamId
-      if (!teamId) return spaceNotFound
-      const admitted = await documentViewer(context, knowledge)
-      if (!admitted.viewer) return { code: 'KNOWLEDGE_ACCESS_UNAVAILABLE', error: admitted.error }
-      const { actor, viewer } = admitted
-      const read = await context.checkPolicy(prisma, actor, 'knowledge_page', 'search')
-      if (!read.allowed) return policyDenied(read.reasonCode)
-      const write = context.scopes.includes('clients_write')
-        && (await context.checkPolicy(prisma, actor, 'knowledge_page', 'create')).allowed
-      const { cursor } = SearchKnowledgePagesBodySchema.pick({ cursor: true }).parse(input)
-      const result = await knowledge.provider.listSpaces({
-        organizationId: actor.tenant.organizationId, teamId, viewer, cursor, limit: 50, includePersonal: true,
-      })
-      return {
-        spaces: result.data.filter(space => space.teamId === teamId && canReadSpace(space, viewer))
-          .map(space => ({ id: space.id, name: space.name, canWrite: write && canWriteSpace(space, viewer) })),
-        nextCursor: result.meta.cursor,
+      if (input.spaceId === undefined) {
+        const teamId = context.actorContext.tenant.teamId
+        if (!teamId) return spaceNotFound
+        const admitted = await documentViewer(context, knowledge)
+        if (!admitted.viewer) return { code: 'KNOWLEDGE_ACCESS_UNAVAILABLE', error: admitted.error }
+        const { actor, viewer } = admitted
+        const read = await context.checkPolicy(prisma, actor, 'knowledge_page', 'search')
+        if (!read.allowed) return policyDenied(read.reasonCode)
+        const write = context.scopes.includes('clients_write')
+          && (await context.checkPolicy(prisma, actor, 'knowledge_page', 'create')).allowed
+        const { cursor } = SearchKnowledgePagesBodySchema.pick({ cursor: true }).parse({ cursor: input.cursor })
+        const result = await knowledge.provider.listSpaces({
+          organizationId: actor.tenant.organizationId, teamId, viewer, cursor, limit: 50, includePersonal: true,
+        })
+        return {
+          spaces: result.data.filter(space => space.teamId === teamId && canReadSpace(space, viewer))
+            .map(space => ({ id: space.id, name: space.name, canWrite: write && canWriteSpace(space, viewer) })),
+          nextCursor: result.meta.cursor,
+        }
       }
-    },
-  },
-  {
-    name: 'nessie_clients_saved_reply_import', title: 'Import saved reply drafts', effect: 'write',
-    description: 'Import a saved-reply JSON export into a writable space from nessie_clients_saved_reply_spaces_list. '
-      + 'The export contains sourceId, title, body and topic per reply. Review and publish drafts in Knowledge.',
-    inputSchema: { spaceId: z.string().uuid(), ...SavedReplyImportBodySchema.shape },
-    run: async (context, { spaceId, exportJson }) => {
-      requireScope(context.scopes, 'clients_write')
-      const { prisma, knowledge, checkPolicy } = context
-      if (!knowledge) return unavailable
-      const admitted = await documentViewer(context, knowledge)
-      if (!admitted.viewer) return { code: 'KNOWLEDGE_ACCESS_UNAVAILABLE', error: admitted.error }
-      const { actor, viewer } = admitted
-      try {
-        return await importSavedReplyDrafts({
-          prisma, knowledge: { provider: knowledge.provider, buildViewer: async () => viewer },
-          checkPolicy, auditRequest: context.auditRequest,
-        }, actor, spaceId as string, exportJson as string)
-      } catch (error) {
-        if (error instanceof SavedReplyImportError) return { code: error.code, error: error.message }
-        throw error
-      }
-    },
-  },
-  {
-    name: 'nessie_clients_saved_reply_list', title: 'List saved replies', effect: 'read',
-    description: 'Search a selected team’s Knowledge space for saved replies. Use a space ID from '
-      + 'nessie_clients_saved_reply_spaces_list and pass nextCursor as cursor for the next page.',
-    inputSchema: listInput.shape,
-    run: async (context, input) => {
-      requireScope(context.scopes, 'clients_read')
-      const { knowledge, prisma } = context
-      if (!knowledge) return unavailable
       const { spaceId, cursor, query } = listInput.parse(input)
       const destination = await teamSpace(context, spaceId, 'read')
       if (!destination) return spaceNotFound
@@ -190,27 +164,54 @@ export const clientsSavedReplyTools = (): McpToolDefinition[] => [
     },
   },
   {
-    name: 'nessie_clients_saved_reply_create', title: 'Draft a saved reply', effect: 'write',
-    description: 'Create a labelled saved reply draft in a writable space from nessie_clients_saved_reply_spaces_list. '
-      + 'Write the body in Markdown. '
-      + 'Returns the page address and asks the granting person to publish before the reply appears in the composer. '
-      + 'Use the same creationKey UUID to retry a submission.',
-    inputSchema: createInput.shape,
-    run: async (context, input) => {
-      requireScope(context.scopes, 'clients_write')
-      return createSavedReply(context, createInput.parse(input))
+    name: 'nessie_clients_saved_reply_write', title: 'Create, edit or import saved reply drafts', effect: 'write',
+    description: 'Manage saved reply drafts (`action`: create, update or import). '
+      + 'create takes `spaceId`, `title`, `body` (optional `summary`, `creationKey`); '
+      + 'update takes `pageId`, `expectedRevision` and changed fields; '
+      + 'import takes `spaceId` and `exportJson`. Publishing remains a person’s step in Knowledge.',
+    inputSchema: {
+      action: SavedReplyWriteAction,
+      spaceId: z.string().uuid().optional(),
+      pageId: z.string().uuid().optional(),
+      expectedRevision: z.number().int().nonnegative().optional(),
+      title: CreateKnowledgePageBodySchema.shape.title.optional(),
+      summary: CreateKnowledgePageBodySchema.shape.summary,
+      body: z.string().trim().min(1).optional(),
+      creationKey: KnowledgePageCreationKeySchema.optional(),
+      exportJson: SavedReplyImportBodySchema.shape.exportJson.optional(),
     },
-  },
-  {
-    name: 'nessie_clients_saved_reply_update', title: 'Edit a saved reply draft', effect: 'write',
-    description: 'Save a new draft of a saved reply. Get the page ID and revision from nessie_clients_saved_reply_list. '
-      + 'Write the body in Markdown and ask the person to publish the new version from the returned page address.',
-    inputSchema: updateInput.shape,
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
+      const action = SavedReplyWriteAction.parse(input.action)
+      if (action === 'create') {
+        return createSavedReply(context, createInput.parse({
+          spaceId: input.spaceId, title: input.title, summary: input.summary,
+          body: input.body, creationKey: input.creationKey,
+        }))
+      }
+      if (action === 'import') {
+        const { prisma, knowledge, checkPolicy } = context
+        if (!knowledge) return unavailable
+        const admitted = await documentViewer(context, knowledge)
+        if (!admitted.viewer) return { code: 'KNOWLEDGE_ACCESS_UNAVAILABLE', error: admitted.error }
+        const { actor, viewer } = admitted
+        const parsed = SavedReplyImportBodySchema.parse({ exportJson: input.exportJson })
+        try {
+          return await importSavedReplyDrafts({
+            prisma, knowledge: { provider: knowledge.provider, buildViewer: async () => viewer },
+            checkPolicy, auditRequest: context.auditRequest,
+          }, actor, z.string().uuid().parse(input.spaceId), parsed.exportJson)
+        } catch (error) {
+          if (error instanceof SavedReplyImportError) return { code: error.code, error: error.message }
+          throw error
+        }
+      }
       const { actorContext: actor, knowledge, prisma } = context
       if (!knowledge) return unavailable
-      const { pageId, expectedRevision, ...changes } = updateInput.parse(input)
+      const { pageId, expectedRevision, ...changes } = updateInput.parse({
+        pageId: input.pageId, expectedRevision: input.expectedRevision,
+        title: input.title, body: input.body, summary: input.summary,
+      })
       if (Object.keys(changes).length === 0) return { code: 'VALIDATION_ERROR', error: 'Provide a change to save.' }
       const admitted = await admitMcpDocument(context, pageId, 'write')
       if ('error' in admitted) return { code: 'SAVED_REPLY_NOT_WRITABLE', error: admitted.error }

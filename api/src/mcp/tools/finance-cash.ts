@@ -1,3 +1,5 @@
+import { FinanceNativeActionSchema, FinanceNativeIdSchema } from '@nessie/schemas'
+import { FinanceNativeRecoveredOperationSchema } from '@nessie/schemas/finance-native-transport'
 import { FinanceCashBankMatchGroupCommandSchema, FinanceCashVoidReceiptSchema, FinanceCashCommandSchema,
   FinanceCashQuerySchema, FinanceCashStatementInputSchema,
   type FinanceCashCommand } from '@nessie/schemas/finance-cash'
@@ -5,7 +7,6 @@ import { FinanceCashClassificationCommandSchema,
   FinanceCashLabelCommandSchema } from '@nessie/schemas/finance-cash-classification'
 import { FINANCE_PERSON_CASH_ACTIONS, FINANCE_PROGRAM_CASH_ACTIONS, isFinanceProgramCashAction,
   type FinancePersonCashAction } from '@nessie/schemas/finance-intents'
-import { FinancePayableQuerySchema } from '@nessie/schemas/finance-payables'
 import { z } from 'zod'
 
 import { readFinanceCashChange } from '../../services/finance-cash/change-read.js'
@@ -21,11 +22,11 @@ import { readBankStatementOriginal, reviewBankStatement } from '../../services/f
 import { FinanceCashError } from '../../services/finance-cash/values.js'
 import { FinanceSupplierConflict } from '../../services/finance-cash/suppliers.js'
 import type { FinanceNativeRequirement } from '../../services/finance-native-access.js'
-import { readFinancePayables } from '../../services/finance-payables/service.js'
+import { financeNativeRequirement } from '../../services/finance-native-core/transaction.js'
 import { McpImageResult, type McpToolDefinition } from '../tool-context.js'
 import { admitAtRelease, FINANCE_CASH_VIEW as view, financePageUrl, financeRefusal, financeTool, guardFinance,
   PREPARATION, type FinanceToolSession } from './finance-access.js'
-import { financeCashPersonStep, financePersonStep } from './finance-person-steps.js'
+import { financeCashPersonStep } from './finance-person-steps.js'
 
 const id = z.string().uuid()
 const page = z.number().int().min(1).max(1000000).default(1)
@@ -75,6 +76,10 @@ const readReceipt = (session: FinanceToolSession, receiptId: string, historyPage
     return readCashReceipt(prisma, session.scope, receiptId, historyPage, { write, link, post: false, void: false })
   })
 
+const CashSaveModeSchema = z.enum(['default', 'match_group', 'void_draft'])
+const OperationReadModeSchema = z.enum(['change', 'cash_operation', 'native'])
+const ReceiptReadModeSchema = z.enum(['detail', 'category', 'matches', 'file'])
+
 export const financeCashTools = (): McpToolDefinition[] => [
   financeTool({
     name: 'nessie_finance_cash_list', title: 'List cash records', effect: 'read',
@@ -90,72 +95,96 @@ export const financeCashTools = (): McpToolDefinition[] => [
     },
   }),
   financeTool({
-    name: 'nessie_finance_cash_save', title: 'Prepare a cash record', effect: 'write',
-    description: 'Save a cash book change the person can see and undo: ' + FINANCE_PROGRAM_CASH_ACTIONS.join(', ')
-      + '. A receipt takes the original PDF, JPEG or PNG as base64. Use a new UUID `key` per change and repeat it '
-      + 'only to retry that same change. Account openings, entries, transfers, entry reversals, receipt posting or '
-      + 'voiding, scheduled posting, statement changes and grouped bank matching return a proposal for the person. '
-      + 'Transfers record cash book entries only. For postScheduled pass the current revision and expected due date. '
-      + 'Use nessie_finance_proposal_get or repeat the original command and key to check the outcome. Person actions: '
-      + FINANCE_PERSON_CASH_ACTIONS.join(', ') + '.',
-    inputSchema: { key: id, command: FinanceCashCommandSchema },
-    scopes: ['finance_write'],
-    run: (session, input) =>
-      saveCash(session, input.key as string, FinanceCashCommandSchema.parse(input.command)),
-  }),
-  financeTool({
-    name: 'nessie_finance_cash_match_group', title: 'Save bank reconciliation links', effect: 'write',
-    description: 'Match or clear a group of existing cash entries on an open bank line. Supply the currently linked '
-      + 'entry IDs as expectedEntryIds and use an empty entryIds list to clear. Use a new key for each change.',
-    inputSchema: { key: id, command: FinanceCashBankMatchGroupCommandSchema },
-    scopes: ['finance_read', 'finance_write'],
-    run: (session, input) => saveFinanceCash(session.context.prisma, session.actor, id.parse(input.key),
-      FinanceCashBankMatchGroupCommandSchema.parse(input.command)),
-  }),
-  financeTool({
-    name: 'nessie_finance_receipt_void_draft', title: 'Void an unposted receipt', effect: 'write',
-    description: 'Void an unposted receipt using its current revision. Use a new key for each change.',
-    inputSchema: { key: id, command: FinanceCashVoidReceiptSchema.omit({ date: true }) },
-    scopes: ['finance_read', 'finance_write'],
-    run: (session, input) => saveFinanceCash(session.context.prisma, session.actor, id.parse(input.key),
-      FinanceCashVoidReceiptSchema.omit({ date: true }).parse(input.command)),
-  }),
-  financeTool({
-    name: 'nessie_finance_change_get', title: 'Check a saved change', effect: 'read',
-    description: 'After a lost answer, learn whether a change you sent with this `key` was committed, for cash '
-      + 'records, categories, tags, movement splits, reporting settings, rates and report exports. Uncommitted is '
-      + 'not proof of refusal: repeat the same change with the same key.',
-    inputSchema: { key: id },
-    scopes: ['finance_read'],
+    name: 'nessie_finance_cash_save', title: 'Prepare or save a cash record', effect: 'write',
+    description: 'Save a cash book change (`mode`: default) for ' + FINANCE_PROGRAM_CASH_ACTIONS.join(', ')
+      + ', or open a person proposal for ' + FINANCE_PERSON_CASH_ACTIONS.join(', ') + '. '
+      + 'Use `mode`: match_group to directly link/clear entries on an open bank line, or `mode`: void_draft to void an unposted receipt. '
+      + 'Use a new UUID `key` per change and repeat it only to retry.',
+    inputSchema: {
+      key: id,
+      mode: CashSaveModeSchema.optional(),
+      command: z.union([
+        FinanceCashCommandSchema,
+        FinanceCashBankMatchGroupCommandSchema,
+        FinanceCashVoidReceiptSchema.omit({ date: true }),
+      ]),
+    },
+    scopes: (input) => (input.mode === 'match_group' || input.mode === 'void_draft')
+      ? ['finance_read', 'finance_write'] : ['finance_write'],
     run: (session, input) => {
-      admitAtRelease(session, view)
-      return readFinanceCashChange(session.context.prisma, session.actor, input.key as string, session.beforeRelease)
+      const mode = CashSaveModeSchema.parse(input.mode ?? 'default')
+      if (mode === 'match_group') {
+        return saveFinanceCash(session.context.prisma, session.actor, id.parse(input.key),
+          FinanceCashBankMatchGroupCommandSchema.parse(input.command))
+      }
+      if (mode === 'void_draft') {
+        return saveFinanceCash(session.context.prisma, session.actor, id.parse(input.key),
+          FinanceCashVoidReceiptSchema.omit({ date: true }).parse(input.command))
+      }
+      return saveCash(session, input.key as string, FinanceCashCommandSchema.parse(input.command))
     },
   }),
   financeTool({
-    name: 'nessie_finance_cash_operation_get', title: 'Look up a team cash operation', effect: 'read',
-    description: 'Read a cash or supplier bill operation by its original key in the selected team. '
-      + 'Requires the team’s Finance operation recovery grant and current access to the underlying record. '
-      + 'Returns the recorded effect reference and time. Use nessie_finance_change_get for your own changes.',
-    inputSchema: { key: FinanceCashRecoveryKeySchema },
+    name: 'nessie_finance_operation_get', title: 'Check a saved change or recorded Finance operation', effect: 'read',
+    description: 'Check whether an operation was committed: `mode` change (default; your own cash/classification/reporting/export `key`), '
+      + 'cash_operation (team cash/bill operation by original `key`), or native (invoice/settlement/native operation by `ledgerId`, `key` and `action`).',
+    inputSchema: {
+      mode: OperationReadModeSchema.optional(),
+      key: z.union([id, FinanceCashRecoveryKeySchema]),
+      ledgerId: FinanceNativeIdSchema.optional(),
+      action: FinanceNativeActionSchema.optional(),
+    },
     scopes: ['finance_read'],
-    run: (session, input) => readFinanceCashSuccessorOperation(session.context.prisma, session.actor,
-      FinanceCashRecoveryKeySchema.parse(input.key), session.beforeRelease),
+    run: (session, input) => {
+      const mode = OperationReadModeSchema.parse(input.mode ?? 'change')
+      if (mode === 'cash_operation') {
+        return readFinanceCashSuccessorOperation(session.context.prisma, session.actor,
+          FinanceCashRecoveryKeySchema.parse(input.key), session.beforeRelease)
+      }
+      if (mode === 'native') {
+        const ledgerId = FinanceNativeIdSchema.parse(input.ledgerId)
+        const key = FinanceNativeIdSchema.parse(input.key)
+        const action = FinanceNativeActionSchema.parse(input.action)
+        const { resourceType } = financeNativeRequirement(action)
+        return guardFinance(session, [{ resourceType, action: 'view' } as FinanceNativeRequirement], async () =>
+          FinanceNativeRecoveredOperationSchema.parse(await session.finance.native().recoverFinanceNativeOperation(
+            session.context.prisma, session.actor, { ledgerId, key, action })))
+      }
+      admitAtRelease(session, view)
+      return readFinanceCashChange(session.context.prisma, session.actor, id.parse(input.key), session.beforeRelease)
+    },
   }),
   financeTool({
-    name: 'nessie_finance_receipt_get', title: 'Read a receipt', effect: 'read',
-    description: 'Read one receipt: its facts, lines, status, the movement it is posted or matched to and its '
-      + 'history, with the revision a change must name.',
-    inputSchema: { receiptId: id, historyPage: page },
+    name: 'nessie_finance_receipt_get', title: 'Read a receipt, category, matches or cash file', effect: 'read',
+    description: 'Read receipt or bank statement data: `mode` detail (default; pass `receiptId`, optional `historyPage`), '
+      + 'category (`receiptId` saved/suggested category), matches (`source`: receipt|entry, `recordId`, `page`), '
+      + 'or file (`kind`: receipt|statement, `recordId` original file up to 5 MB).',
+    inputSchema: {
+      mode: ReceiptReadModeSchema.optional(),
+      receiptId: id.optional(),
+      historyPage: page.optional(),
+      source: z.enum(['receipt', 'entry']).optional(),
+      kind: z.enum(['receipt', 'statement']).optional(),
+      recordId: id.optional(),
+      page: page.optional(),
+    },
     scopes: ['finance_read'],
-    run: (session, input) => readReceipt(session, input.receiptId as string, input.historyPage as number),
-  }),
-  financeTool({
-    name: 'nessie_finance_receipt_category_get', title: 'Read a receipt category', effect: 'read',
-    description: 'Read the saved category, the latest suggested category and facts read from the original receipt.',
-    inputSchema: { receiptId: id }, scopes: ['finance_read'],
-    run: (session, input) => guardFinance(session, view, () => readCashReceiptCategory(session.finance.receiptReader(),
-      session.actor, input.receiptId as string, session.context.scopes.includes('finance_write'))),
+    run: (session, input) => {
+      const mode = ReceiptReadModeSchema.parse(input.mode ?? 'detail')
+      if (mode === 'category') {
+        return guardFinance(session, view, () => readCashReceiptCategory(session.finance.receiptReader(),
+          session.actor, id.parse(input.receiptId), session.context.scopes.includes('finance_write')))
+      }
+      if (mode === 'matches') {
+        return guardFinance(session, view, () => readCashReceiptMatches(
+          session.context.prisma, session.scope, z.enum(['receipt', 'entry']).parse(input.source),
+          id.parse(input.recordId), page.parse(input.page)))
+      }
+      if (mode === 'file') {
+        return readOriginal(session, z.enum(['receipt', 'statement']).parse(input.kind), id.parse(input.recordId))
+      }
+      return readReceipt(session, id.parse(input.receiptId), page.parse(input.historyPage))
+    },
   }),
   financeTool({
     name: 'nessie_finance_receipt_category_suggest', title: 'Suggest a receipt category', effect: 'write',
@@ -170,16 +199,6 @@ export const financeCashTools = (): McpToolDefinition[] => [
     }, PREPARATION),
   }),
   financeTool({
-    name: 'nessie_finance_receipt_match_list', title: 'List receipt match candidates', effect: 'read',
-    description: 'For an unposted receipt, list the saved movements it could be matched to; for a movement '
-      + '(source "entry"), the receipts.',
-    inputSchema: { source: z.enum(['receipt', 'entry']), recordId: id, page },
-    scopes: ['finance_read'],
-    run: (session, input) => guardFinance(session, view, () => readCashReceiptMatches(
-      session.context.prisma, session.scope, input.source as 'receipt' | 'entry', input.recordId as string,
-      input.page as number)),
-  }),
-  financeTool({
     name: 'nessie_finance_statement_review', title: 'Check a bank statement file', effect: 'read',
     description: 'Parse a bank CSV (reference, date, description, amount) against one account and report its rows, '
       + 'duplicates and problems before import.',
@@ -190,14 +209,6 @@ export const financeCashTools = (): McpToolDefinition[] => [
         session.scope, FinanceCashStatementInputSchema.parse(input.source))),
       importPage: await financePageUrl(session, 'reconciliation'),
     }),
-  }),
-  financeTool({
-    name: 'nessie_finance_file_get', title: 'Read a saved cash file', effect: 'read',
-    description: 'Read the original file saved with a receipt (up to 5 MB) or an imported bank statement.',
-    inputSchema: { kind: z.enum(['receipt', 'statement']), recordId: id },
-    scopes: ['finance_read'],
-    run: (session, input) =>
-      readOriginal(session, input.kind as 'receipt' | 'statement', input.recordId as string),
   }),
   financeTool({
     name: 'nessie_finance_classification_get', title: 'Read categories and tags', effect: 'read',
@@ -212,36 +223,26 @@ export const financeCashTools = (): McpToolDefinition[] => [
     },
   }),
   financeTool({
-    name: 'nessie_finance_label_save', title: 'Save a category or tag', effect: 'write',
-    description: 'Create, rename, archive or restore a cash category or tag. Use a new UUID `key` per change.',
-    inputSchema: { key: id, command: FinanceCashLabelCommandSchema },
+    name: 'nessie_finance_classification_save', title: 'Save a category/tag or categorise a movement', effect: 'write',
+    description: 'Pass `label` to create, rename, archive or restore a cash category/tag, OR pass `entryId` with `classification` '
+      + 'to set a movement’s category split and tags (must sum to movement or be empty; name current revision). Use a new UUID `key` per change.',
+    inputSchema: {
+      key: id,
+      label: FinanceCashLabelCommandSchema.optional(),
+      entryId: id.optional(),
+      classification: FinanceCashClassificationCommandSchema.optional(),
+    },
     scopes: ['finance_write'],
-    run: (session, input) => saveCashClassificationChange(session.context.prisma, session.actor,
-      input.key as string, { label: FinanceCashLabelCommandSchema.parse(input.command) }),
-  }),
-  financeTool({
-    name: 'nessie_finance_classification_save', title: 'Categorise a movement', effect: 'write',
-    description: 'Set a movement’s category split and tags. The split must add up to the movement, or be empty. '
-      + 'Name the current revision (0 when none). Use a new UUID `key` per change.',
-    inputSchema: { key: id, entryId: id, command: FinanceCashClassificationCommandSchema },
-    scopes: ['finance_write'],
-    run: (session, input) => saveCashClassificationChange(session.context.prisma, session.actor,
-      input.key as string, { entryId: (input.entryId as string).toLowerCase(),
-        classification: FinanceCashClassificationCommandSchema.parse(input.command) }),
-  }),
-  financeTool({
-    name: 'nessie_finance_payable_get', title: 'Read supplier bills', effect: 'read',
-    description: 'Read one supplier’s bills, balances by currency and, with billId, that bill’s credits, payments '
-      + 'and reversals. The person records every bill change in Finance.',
-    inputSchema: { query: FinancePayableQuerySchema },
-    scopes: ['finance_read'],
-    run: async (session, input) => {
-      const query = FinancePayableQuerySchema.parse(input.query)
-      admitAtRelease(session, view)
-      return {
-        ...await readFinancePayables(session.context.prisma, session.actor, query),
-        changes: await financePersonStep(session, 'payable.bill', 'supplier', { recordId: query.supplierId }),
+    run: (session, input) => {
+      if (input.label !== undefined) {
+        return saveCashClassificationChange(session.context.prisma, session.actor,
+          id.parse(input.key), { label: FinanceCashLabelCommandSchema.parse(input.label) })
       }
+      return saveCashClassificationChange(session.context.prisma, session.actor,
+        id.parse(input.key), {
+          entryId: id.parse(input.entryId).toLowerCase(),
+          classification: FinanceCashClassificationCommandSchema.parse(input.classification),
+        })
     },
   }),
 ]

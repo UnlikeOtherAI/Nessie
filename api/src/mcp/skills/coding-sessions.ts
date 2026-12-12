@@ -7,7 +7,7 @@ export const codingSessionsSkill: SectionSkill = {
   when: 'Read T3 coding sessions on the person’s computers, launch a thread, and request retained source imports.',
   scopes: { read: ['coding_sessions_read'], change: ['coding_sessions_execute', 'coding_sessions_read'] },
   things: [
-    'computer `executorId` ← nessie_agent_computers_list with any `agentId` (Agents)',
+    'computer `executorId` ← nessie_agent_config_get (aspect computers, Agents)',
     'thread `threadId` ← nessie_t3_catalog_http_orchestration_shellSnapshot',
     'issuer offer `offerId` ← nessie_retained_import_issuers_list',
     'issuer enrollment `enrollmentId`, `issuerEnrollmentId` ← nessie_retained_import_issuers_list, '
@@ -26,7 +26,7 @@ export const codingSessionsSkill: SectionSkill = {
     'A native Codex or Claude conversation is a separate source from T3.',
   ],
   elsewhere: [
-    { section: 'agents', for: 'Computers and their ids (nessie_agent_computers_list)' },
+    { section: 'agents', for: 'Computers and their ids (nessie_agent_config_get)' },
   ],
   toolSetHash: 'ce3bac7d31dab7a6',
 }

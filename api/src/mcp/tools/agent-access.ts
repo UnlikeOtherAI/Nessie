@@ -9,18 +9,6 @@ import { ensureBuiltinToolsRegistered } from '../../services/tools.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 import { agentId, entitlementScope, NOT_FOUND, withAgents } from './agents.js'
 
-/*
- * What an agent may reach, as tools (docs/standards/paired-agents.md →
- * "Agents"): its tools and explicit grants (the Access tab), its cloud browser
- * (the Browser switch) and the computers it may use (a computer's Agents tab).
- * Each write calls the function that page's control calls, under that
- * control's own authority: an explicit grant, the browser and a computer are
- * an organisation owner's or admin's or the computer's manager's, ordinary
- * tools whoever may edit the agent. Granting reach is a person's act, so an
- * actor that is not a person is refused before anything is read.
- */
-
-/** The tool whose allow is the browser grant; every other browser verb follows it. */
 const BROWSER_GRANT_TOOL_ID = 'browser_open'
 const LIST_LIMIT = 200
 
@@ -31,13 +19,13 @@ const PERSON_REQUIRED = {
 
 const isPerson = (context: McpToolContext): boolean => context.actorContext.actor.actorType === 'user'
 
-const executorId = z.string().uuid().describe('A computer id from nessie_agent_computers_list.')
+const executorId = z.string().uuid().describe('A computer id from nessie_agent_config_get (aspect computers).')
 const tools = z.record(z.string().trim().min(1).max(200), z.boolean())
   .refine((value) => Object.keys(value).length <= 500, 'Change at most 500 tools at once.')
   .describe('Ordinary tools by policy key, true to allow and false to refuse. Keys you omit keep their value. '
     + 'An explicit-grant tool is refused here: change it with grants.')
 const grants = z.array(z.object({
-  toolRegistryEntryId: z.string().uuid().describe('A toolRegistryEntryId from nessie_agent_access_get.'),
+  toolRegistryEntryId: z.string().uuid().describe('A toolRegistryEntryId from nessie_agent_config_get (aspect access).'),
   enabled: z.boolean(),
 }).strict()).min(1).max(100)
   .refine((rows) => new Set(rows.map((row) => row.toolRegistryEntryId)).size === rows.length,
@@ -48,14 +36,18 @@ type ToolState = 'allowed' | 'refused' | 'default'
 const stateOf = (value: boolean | undefined): ToolState =>
   value === undefined ? 'default' : value ? 'allowed' : 'refused'
 
-/** The registry rows a person may grant from Access: everything but a computer's own logical tools. */
 const grantableRegistry = async (context: McpToolContext, organizationId: string) => {
   await ensureBuiltinToolsRegistered(context.prisma, organizationId)
   return (await listToolRegistry(context.prisma, organizationId, {}))
     .filter((row) => row.enabled && row.source !== 'executor')
 }
 
-const accessOf = async (context: McpToolContext, actor: AuthorizedActionContext, id: string, query?: string) => {
+export const readAgentAccess = async (
+  context: McpToolContext,
+  actor: AuthorizedActionContext,
+  id: string,
+  query?: string,
+) => {
   const agent = await findEntitledAgent(context.prisma, id, entitlementScope(actor))
   if (!agent) return NOT_FOUND
   const policy = agent.toolPolicy ?? {}
@@ -66,7 +58,6 @@ const accessOf = async (context: McpToolContext, actor: AuthorizedActionContext,
     canGrant: manager,
     page: `/admin/agents/${agent.id}?tab=access`,
   }
-  // The registry is organisation management; anybody else reads the agent's own policy keys.
   if (!isAdminActor(actor)) return { ...base, toolPolicy: policy }
   const needle = query?.toLowerCase()
   const rows = (await grantableRegistry(context, actor.tenant.organizationId)).filter((row) => !needle
@@ -81,7 +72,6 @@ const accessOf = async (context: McpToolContext, actor: AuthorizedActionContext,
   }
 }
 
-/** One computer's answer for this agent, read through the computer's own Agents tab. */
 const computerFor = async (
   context: McpToolContext, actor: AuthorizedActionContext,
   executor: { id: string; label: string; status: string }, agent: { id: string; name: string },
@@ -92,24 +82,27 @@ const computerFor = async (
     return { executorId: executor.id, label: executor.label, status: executor.status, canChange: true,
       allowed: row !== undefined, operations: row?.allowedOperationKeys ?? [] }
   } catch (error) {
-    // A computer this person can see but not manage: they cannot see or change its agents.
     if (!(error instanceof ExecutorError)) throw error
     return { executorId: executor.id, label: executor.label, status: executor.status, canChange: false }
   }
 }
 
+export const readAgentComputers = async (
+  context: McpToolContext,
+  actor: AuthorizedActionContext,
+  id: string,
+) => {
+  const agent = await findEntitledAgent(context.prisma, id, entitlementScope(actor))
+  if (!agent) return NOT_FOUND
+  const executors = await listVisibleExecutors(context.prisma, actor)
+  const computers = []
+  for (const executor of executors.slice(0, LIST_LIMIT)) {
+    computers.push(await computerFor(context, actor, executor, agent))
+  }
+  return { agentId: agent.id, computers, truncated: executors.length > LIST_LIMIT }
+}
+
 export const agentAccessTools = (): McpToolDefinition[] => [
-  {
-    name: 'nessie_agent_access_get', title: 'Read what an agent can reach', effect: 'read',
-    description: 'Read an agent\'s tools and its cloud browser, as its Access tab shows them. An organisation '
-      + 'owner or admin sees every tool with its toolRegistryEntryId, its policy key, whether it needs an explicit '
-      + 'grant and its state (allowed, refused, or default); anybody else sees the agent\'s own policy keys. '
-      + '`query` narrows the tools by name. Computers are read with nessie_agent_computers_list.',
-    inputSchema: { agentId, query: z.string().trim().min(1).max(200).optional() },
-    run: (context, input) => withAgents(context, 'agents_read', (_runtime, actor) =>
-      accessOf(context, actor, agentId.parse(input.agentId),
-        typeof input.query === 'string' ? input.query : undefined)),
-  },
   {
     name: 'nessie_agent_access_set', title: 'Change what an agent can reach', effect: 'write',
     description: 'Change an agent\'s tools or its cloud browser, as its Access tab does. `tools` switches '
@@ -138,28 +131,10 @@ export const agentAccessTools = (): McpToolDefinition[] => [
         return { code: 'VALIDATION_ERROR', error: 'Provide tools, grants or browser to change.' }
       }
       if (entries.length > 0) await runtime.setToolGrants(actor, id, entries)
-      // Only the named keys: the agent PUT's function sets them on the row it locks and keeps every other key,
-      // so two programs switching different tools at once never undo each other.
       if (ordinary !== undefined && !await runtime.update(actor, id, { toolPolicyChanges: ordinary })) {
         return NOT_FOUND
       }
-      return { saved: true, access: await accessOf(context, actor, id) }
-    }),
-  },
-  {
-    name: 'nessie_agent_computers_list', title: 'List an agent\'s computers', effect: 'read',
-    description: 'List the Nessie Computers this account can see and, for each one it manages, whether the agent '
-      + 'may use it and which operations it holds there. A computer it cannot manage says canChange false.',
-    inputSchema: { agentId },
-    run: (context, input) => withAgents(context, 'agents_read', async (_runtime, actor) => {
-      const agent = await findEntitledAgent(context.prisma, agentId.parse(input.agentId), entitlementScope(actor))
-      if (!agent) return NOT_FOUND
-      const executors = await listVisibleExecutors(context.prisma, actor)
-      const computers = []
-      for (const executor of executors.slice(0, LIST_LIMIT)) {
-        computers.push(await computerFor(context, actor, executor, agent))
-      }
-      return { agentId: agent.id, computers, truncated: executors.length > LIST_LIMIT }
+      return { saved: true, access: await readAgentAccess(context, actor, id) }
     }),
   },
   {

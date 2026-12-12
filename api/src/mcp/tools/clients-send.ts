@@ -17,27 +17,9 @@ import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 import { admitClientsPerson } from './clients-person.js'
 
-/**
- * Messaging a customer, as the person — a reply on any channel, a first email
- * or a first text. `clients_send` is its own permission, never granted unless
- * the person ticks it on the approval screen: everything else here stays
- * inside Nessie, and this reaches somebody outside it.
- *
- * Each send is the inbox's own (`sendHumanCommsReply`,
- * `startHumanEmailConversation`, `startHumanSmsConversation`), so it needs
- * exactly what the person's Send needs: the conversation assigned to them,
- * a responder grant on the channel, the reply to the customer's latest
- * message, the revisions they read. A program is never Meta's human agent
- * (`McpClientsRuntime`). Attachments go through the person's own file checks.
- *
- * Each send is also audited under the program's credential, because the
- * message itself is authored as the person.
- */
-
 const IdempotencyKeySchema = z.string().uuid().optional()
   .describe('Any UUID; repeat it to retry the same send safely. One is made up when absent.')
 
-/** A message reached a customer: recorded under the program's credential, which the message does not carry. */
 const audited = async <Result extends object>(
   context: McpToolContext,
   kind: 'email' | 'reply' | 'sms',
@@ -57,21 +39,24 @@ const audited = async <Result extends object>(
   return result
 }
 
-export const clientsSendTools = (): McpToolDefinition[] => [
-  {
-    description:
-      'List the team’s Clients channels — email accounts, SMS numbers, Facebook and Instagram pages, website '
-      + 'chats — with sync health, reply status, permissions and your role on each. Use an email or SMS '
-      + 'channel id with nessie_clients_email_start or nessie_clients_sms_start.',
-    effect: 'read',
-    inputSchema: {},
-    title: 'List customer channels',
-    name: 'nessie_clients_channel_list',
-    run: async (context) => {
-      requireScope(context.scopes, 'clients_read')
-      return listClientsChannelDetails(context.prisma, context.actorContext)
-    },
+export const clientsChannelListTool: McpToolDefinition = {
+  description:
+    'List the team’s Clients channels — email accounts, SMS numbers, Facebook and Instagram pages, website '
+    + 'chats — with sync health, reply status, permissions and your role on each. Use an email or SMS '
+    + 'channel id with nessie_clients_message_start.',
+  effect: 'read',
+  inputSchema: {},
+  title: 'List customer channels',
+  name: 'nessie_clients_channel_list',
+  run: async (context) => {
+    requireScope(context.scopes, 'clients_read')
+    return listClientsChannelDetails(context.prisma, context.actorContext)
   },
+}
+
+const StartChannel = z.enum(['email', 'sms'])
+
+export const clientsSendTools = (): McpToolDefinition[] => [
   {
     description:
       'Draft an email reply with Nessie’s model, from the conversation’s history and an optional starting '
@@ -142,9 +127,11 @@ export const clientsSendTools = (): McpToolDefinition[] => [
       const admitted = await admitClientsPerson(context, reply.data.body)
       if ('error' in admitted) return admitted
       const sent = await clientsCall(() => sendHumanCommsReply(
-        { ...clients.send, prisma: context.prisma, publicAssetUrl: clients.outbox?.publicAssetUrl,
+        {
+          ...clients.send, prisma: context.prisma, publicAssetUrl: clients.outbox?.publicAssetUrl,
           uoaIdentityDirectory: clients.outbox?.uoaIdentityDirectory,
-          assuranceResolver: clients.outbox?.uoaAssuranceResolver },
+          assuranceResolver: clients.outbox?.uoaAssuranceResolver,
+        },
         admitted.actor,
         conversationId as string,
         reply.data,
@@ -154,75 +141,65 @@ export const clientsSendTools = (): McpToolDefinition[] => [
   },
   {
     description:
-      'Email a customer first, from one of the team’s email channels (nessie_clients_channel_list), as this '
-      + 'account. It opens a new conversation. Pass attachment IDs from nessie_clients_file_upload to include files.'
-      + EMAIL_SEND_MEDIA_GUIDANCE,
+      'Start a new customer conversation by email (`channel: "email"` with `endpointId`, `to`, `subject`, `body`, '
+      + 'optional `attachmentIds`) or SMS (`channel: "sms"` with `endpointId`, `to`, `body`; spends team SMS credit). '
+      + 'Find channel ids with nessie_clients_channel_list.' + EMAIL_SEND_MEDIA_GUIDANCE,
     effect: 'write',
     openWorld: true,
-    // The inbox's own fields, so a first email is checked exactly as the person's is.
     inputSchema: {
-      attachmentIds: CommsEmailStartInputSchema.shape.attachmentIds,
-      body: CommsEmailStartInputSchema.shape.body,
+      channel: StartChannel,
       endpointId: CommsEmailStartInputSchema.shape.endpointId,
+      to: z.string().min(1).max(320).describe('Recipient email address (for email) or E.164 phone number (for sms).'),
+      body: CommsEmailStartInputSchema.shape.body,
+      subject: CommsEmailStartInputSchema.shape.subject.optional().describe('Required for channel email.'),
+      attachmentIds: CommsEmailStartInputSchema.shape.attachmentIds,
       idempotencyKey: IdempotencyKeySchema,
-      subject: CommsEmailStartInputSchema.shape.subject,
-      to: CommsEmailStartInputSchema.shape.to,
     },
-    title: 'Email a customer',
-    name: 'nessie_clients_email_start',
+    title: 'Start an email or SMS conversation with a customer',
+    name: 'nessie_clients_message_start',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_send')
       const clients = context.clients
       if (!clients) return CLIENTS_UNAVAILABLE
-      const email = CommsEmailStartInputSchema.safeParse({
-        ...input, idempotencyKey: input.idempotencyKey ?? randomUUID(),
+      const channel = StartChannel.parse(input.channel)
+      if (channel === 'email') {
+        const email = CommsEmailStartInputSchema.safeParse({
+          attachmentIds: input.attachmentIds,
+          body: input.body,
+          endpointId: input.endpointId,
+          subject: input.subject,
+          to: input.to,
+          idempotencyKey: input.idempotencyKey ?? randomUUID(),
+        })
+        if (!email.success) return { code: 'VALIDATION_ERROR', error: email.error.issues[0]!.message }
+        const admitted = await admitClientsPerson(context, email.data.body)
+        if ('error' in admitted) return admitted
+        const started = await clientsCall(() => startHumanEmailConversation(
+          {
+            encryptionSecret: clients.send.encryptionSecret,
+            fileService: clients.send.fileService,
+            prisma: context.prisma,
+            publicAssetUrl: clients.outbox?.publicAssetUrl,
+            sendMailbox: clients.outbox?.sendMailbox,
+            threadTokenSecret: clients.send.threadTokenSecret,
+            uoaIdentityDirectory: clients.outbox?.uoaIdentityDirectory,
+          },
+          admitted.actor,
+          email.data,
+        ))
+        return audited(context, 'email', started, { endpointId: input.endpointId })
+      }
+      const sms = SmsConversationStartInputSchema.safeParse({
+        body: input.body,
+        endpointId: input.endpointId,
+        to: input.to,
+        idempotencyKey: input.idempotencyKey ?? randomUUID(),
       })
-      if (!email.success) return { code: 'VALIDATION_ERROR', error: email.error.issues[0]!.message }
-      const admitted = await admitClientsPerson(context, email.data.body)
-      if ('error' in admitted) return admitted
-      const started = await clientsCall(() => startHumanEmailConversation(
-        {
-          encryptionSecret: clients.send.encryptionSecret,
-          fileService: clients.send.fileService,
-          prisma: context.prisma,
-          publicAssetUrl: clients.outbox?.publicAssetUrl,
-          sendMailbox: clients.outbox?.sendMailbox,
-          threadTokenSecret: clients.send.threadTokenSecret,
-          uoaIdentityDirectory: clients.outbox?.uoaIdentityDirectory,
-        },
-        admitted.actor,
-        email.data,
-      ))
-      return audited(context, 'email', started, { endpointId: input.endpointId })
-    },
-  },
-  {
-    description:
-      'Text a customer first, from one of the team’s SMS numbers (nessie_clients_channel_list), as this '
-      + 'account. It spends the team’s SMS credit. If the number already has a conversation on that channel, '
-      + 'nothing is sent and that conversation is returned.',
-    effect: 'write',
-    inputSchema: {
-      body: SmsConversationStartInputSchema.shape.body,
-      endpointId: SmsConversationStartInputSchema.shape.endpointId,
-      idempotencyKey: IdempotencyKeySchema,
-      to: SmsConversationStartInputSchema.shape.to.describe('The phone number, in international format.'),
-    },
-    title: 'Text a customer',
-    name: 'nessie_clients_sms_start',
-    run: async (context, input) => {
-      requireScope(context.scopes, 'clients_send')
-      const clients = context.clients
-      if (!clients) return CLIENTS_UNAVAILABLE
+      if (!sms.success) return { code: 'VALIDATION_ERROR', error: sms.error.issues[0]!.message }
       const started = await clientsCall(() => startHumanSmsConversation(
         { prisma: context.prisma, sms: clients.send.sms },
         context.actorContext,
-        {
-          body: input.body as string,
-          endpointId: input.endpointId as string,
-          idempotencyKey: (input.idempotencyKey as string | undefined) ?? randomUUID(),
-          to: input.to as string,
-        },
+        sms.data,
       ))
       return audited(context, 'sms', started, { endpointId: input.endpointId })
     },

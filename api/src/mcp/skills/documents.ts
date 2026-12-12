@@ -6,7 +6,7 @@ export const documentsSkill: SectionSkill = {
   id: 'documents',
   section: 'documents',
   title: 'Documents',
-  when: 'Find, read and draft documents and files in knowledge spaces, edit spreadsheets, and manage link sharing.',
+  when: 'Find, read and draft documents, wireframes and files in knowledge spaces, and manage public link sharing.',
   scopes: { read: ['documents_read'], change: ['documents_write'] },
   things: [
     { kind: 'space', text: '`spaceId` ← nessie_space_list, nessie_space_create' },
@@ -25,17 +25,16 @@ export const documentsSkill: SectionSkill = {
     'A document whose answer says it is published read-only shows its published words only: it has no history to '
       + 'read and nothing to edit.',
     'Uploaded files keep their original bytes: change them with nessie_doc_source_read and '
-      + 'nessie_doc_source_update, never by saving extracted text. Spreadsheets start with nessie_sheet_describe; '
-      + 'wireframes with nessie_doc_package_read.',
+      + 'nessie_doc_source_update, never by saving extracted text. Wireframes start with nessie_doc_package_read.',
     'No search hits means nothing this account can read matched, not that no such document exists. nessie_doc_list '
       + 'is paged: while it returns a next cursor, more of the space remains, so pass it back as `cursor`.',
-    'The person creates a public link in the document’s Share dialog; nessie_doc_public_link_revoke stops one. '
-      + 'The link list and the sharing policy are for organisation owners and admins.',
+    'The person creates a public link in the Share dialog; nessie_doc_sharing_set (`action` revoke) stops one. '
+      + 'Listing links and changing the sharing policy are for organisation owners and admins.',
   ],
   elsewhere: [
+    { section: 'spreadsheets', for: 'Reading and editing spreadsheet ranges and formulas' },
     { section: 'projects', for: 'Projects, and tickets that link documents' },
     { section: 'tables', for: 'Team tables' },
-    { section: 'agents', for: 'Which pages hold an agent’s AGENTS.md and personality.md (nessie_agent_get)' },
   ],
-  toolSetHash: '3a76cde6bb1d3dde',
+  toolSetHash: '3d5f49b60f95bfd9',
 }

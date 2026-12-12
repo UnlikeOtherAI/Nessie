@@ -102,7 +102,7 @@ const mailboxConnectionId = z.string().uuid()
   .describe('An IMAP/SMTP mailbox id from nessie_clients_mailbox_list, or mailboxConnectionId from nessie_clients_channel_get.')
 
 const accountId = z.string().max(100)
-  .describe('mailbox:<id> for an IMAP/SMTP mailbox from nessie_clients_mailbox_list, or comms:<id> for a Google or Microsoft account from nessie_clients_mailbox_connect_result_get.')
+  .describe('mailbox:<id> for an IMAP/SMTP mailbox from nessie_clients_mailbox_list, or comms:<id> for a Google or Microsoft account from nessie_clients_channel_connect_get.')
 
 /** A mailbox refusal as a tool answer: its code, its sentence, and the per-leg diagnosis naming the server. */
 const mailboxAnswer = async <T>(work: () => Promise<T>): Promise<T> => {
@@ -146,10 +146,13 @@ const target = (actor: AuthorizedActionContext, connectionId: unknown) => ({
   organizationId: actor.tenant.organizationId,
 })
 
+const MailAccountModeSchema = z.enum(['settings', 'sync', 'actions'])
+const MailAccountActionSchema = z.enum(['test', 'resync'])
+
 export const clientsMailAccountTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_clients_mailbox_list', title: 'List connected email accounts', effect: 'read',
-    description: 'List the IMAP/SMTP email accounts available here: the team’s shared ones you can see, and your own private ones that you selected for this program under Your settings › Security › Nessie MCP. Each has its name, address, mail servers, status and the agents allowed to use it. Google and Microsoft accounts are read with nessie_clients_mailbox_connect_result_get.',
+    description: 'List the IMAP/SMTP email accounts available here: the team’s shared ones you can see, and your own private ones selected for this program. Google and Microsoft accounts are read with nessie_clients_channel_connect_get.',
     inputSchema: {},
     run: (context) => withAccounts(context, 'clients_read', async (_runtime, actor) => {
       const selected = await selectedPrivateSources(context)
@@ -161,51 +164,90 @@ export const clientsMailAccountTools = (): McpToolDefinition[] => [
     }),
   },
   {
-    name: 'nessie_clients_mailbox_get', title: 'Read an email account’s settings', effect: 'read',
-    description: 'Read the name, username, mail servers and status of an IMAP/SMTP email account you may edit: your own when this program can access it, a shared one you administer, or one whose Clients channel you manage. canChangeServers and canChangeUsername say whether its servers and username may be changed by you at all. The password is never returned.',
-    inputSchema: { mailboxConnectionId },
-    run: (context, input) => withAccounts(context, 'clients_read', async (_runtime, actor) => {
-      const edit = target(actor, input.mailboxConnectionId)
-      await requireSelectedMailbox(context, edit.connectionId)
-      return mailboxAnswer(() => readEditableMailboxConnection(context.prisma, edit))
-    }),
-  },
-  {
-    name: 'nessie_clients_mailbox_update', title: 'Edit an email account', effect: 'write', openWorld: true,
-    description: 'Edit a connected IMAP/SMTP email account in place: rename it (label), or change its username, ports or transport security. Send only the fields to change. Nessie signs in with the stored password to check new sign-in settings before saving them, and a rename also renames its Clients channel. The address cannot be changed. A shared mailbox’s servers and username change only for an owner or admin; nessie_clients_mailbox_get says what you may change. A new password, or moving the mailbox to another mail server, is done by the person in Edit on the account’s page.',
-    inputSchema: { mailboxConnectionId, ...UpdateMailboxConnectionProgramInputSchema.shape },
-    run: (context, input) => withAccounts(context, 'clients_write', async ({ deps }, actor) => {
-      const { mailboxConnectionId: id, ...fields } = input
-      const changes = UpdateMailboxConnectionProgramInputSchema.parse(fields)
-      if (Object.keys(changes).length === 0) {
-        throw new CommsChannelError(400, 'NOTHING_TO_CHANGE', 'Send at least one field to change')
+    name: 'nessie_clients_mail_account_get', title: 'Read an email account’s settings, sync or actions', effect: 'read',
+    description: 'Read a connected email account: `mode` settings (IMAP/SMTP servers, username and status; pass `mailboxConnectionId`), '
+      + 'sync (recovery poll interval in minutes; pass `accountId` mailbox:<id> or comms:<id>), or actions (incoming mail automation policy and eligible agents; pass `accountId`).',
+    inputSchema: {
+      mode: MailAccountModeSchema,
+      mailboxConnectionId: mailboxConnectionId.optional(),
+      accountId: accountId.optional(),
+    },
+    run: (context, input) => withAccounts(context, 'clients_read', async ({ deps }, actor) => {
+      const mode = MailAccountModeSchema.parse(input.mode)
+      if (mode === 'settings') {
+        const edit = target(actor, input.mailboxConnectionId)
+        await requireSelectedMailbox(context, edit.connectionId)
+        return mailboxAnswer(() => readEditableMailboxConnection(context.prisma, edit))
       }
-      const { actor: member, connectionId } = target(actor, id)
-      await requireSelectedMailbox(context, connectionId)
-      return mailboxAnswer(() => editMailboxConnection(deps, actor, member, connectionId, changes))
+      const selected = account(input.accountId)
+      await requireSelectedAccount(context, selected)
+      if (mode === 'sync') {
+        return MailSyncSettingsSchema.parse(settled(await mailSyncSettings(context.prisma, accountViewer(actor, deps),
+          selected, undefined, actor), NOT_MANAGEABLE))
+      }
+      return MailAutomationSettingsSchema.parse(settled(await mailAutomationSettings(deps,
+        accountViewer(actor, deps), actor, selected), AUTOMATION_REFUSED))
     }),
   },
   {
-    name: 'nessie_clients_mailbox_test', title: 'Test an email account', effect: 'write', openWorld: true,
-    description: 'Sign in to an IMAP/SMTP email account with its stored password and check both receiving and sending, as Test on its page does: your own account when this program can access it, or a shared one you administer as an owner or admin. An address connected for Clients only is checked from its channel, with nessie_clients_channel_sync. A rejected password marks the account as needing its password again; the person types it in Edit.',
-    inputSchema: { mailboxConnectionId },
+    name: 'nessie_clients_mail_account_update', title: 'Update an email account’s settings, sync or actions', effect: 'write', openWorld: true,
+    description: 'Update a connected email account: `mode` settings (edit IMAP/SMTP label, username, ports or security with `mailboxConnectionId`), '
+      + 'sync (set `pollIntervalMinutes` 1..1440 or null with `accountId`), or actions (replace `defaultAction` and `folderActions` with `accountId`).',
+    inputSchema: {
+      mode: MailAccountModeSchema,
+      mailboxConnectionId: mailboxConnectionId.optional(),
+      accountId: accountId.optional(),
+      ...UpdateMailboxConnectionProgramInputSchema.shape,
+      pollIntervalMinutes: SetMailSyncSettingsSchema.shape.pollIntervalMinutes.optional(),
+      defaultAction: MailAutomationSettingsInputSchema.shape.defaultAction.optional(),
+      folderActions: MailAutomationSettingsInputSchema.shape.folderActions.optional(),
+    },
     run: (context, input) => withAccounts(context, 'clients_write', async ({ deps }, actor) => {
-      const test = target(actor, input.mailboxConnectionId)
-      await requireSelectedMailbox(context, test.connectionId)
-      return mailboxAnswer(async () => verifyMailboxConnection(context.prisma,
-        await loadManageableMailboxConnection(context.prisma, test),
-        { encryptionSecret: deps.encryptionKeyRing, sourceActor: actor }))
+      const mode = MailAccountModeSchema.parse(input.mode)
+      if (mode === 'settings') {
+        const changes = UpdateMailboxConnectionProgramInputSchema.strip().parse(input)
+        if (Object.keys(changes).length === 0) {
+          throw new CommsChannelError(400, 'NOTHING_TO_CHANGE', 'Send at least one field to change')
+        }
+        const { actor: member, connectionId } = target(actor, input.mailboxConnectionId)
+        await requireSelectedMailbox(context, connectionId)
+        return mailboxAnswer(() => editMailboxConnection(deps, actor, member, connectionId, changes))
+      }
+      const selected = account(input.accountId)
+      await requireSelectedAccount(context, selected)
+      if (mode === 'sync') {
+        return MailSyncSettingsSchema.parse(settled(await mailSyncSettings(context.prisma, accountViewer(actor, deps),
+          selected, SetMailSyncSettingsSchema.parse({ pollIntervalMinutes: input.pollIntervalMinutes }),
+          actor), NOT_MANAGEABLE))
+      }
+      return MailAutomationSettingsSchema.parse(settled(await mailAutomationSettings(deps, accountViewer(actor, deps),
+        actor, selected, MailAutomationSettingsInputSchema.parse({
+          defaultAction: input.defaultAction, folderActions: input.folderActions,
+        })), AUTOMATION_REFUSED))
     }),
   },
   {
-    name: 'nessie_clients_mail_account_resync', title: 'Sync a provider mail account again', effect: 'write',
-    description: 'Queue Sync again for a Google or Microsoft mail account available to this program. Pass comms:<id> from nessie_clients_mailbox_connect_result_get. If the account needs reauthorization, the owner uses Sign in again on the account page.',
-    inputSchema: { accountId },
-    run: (context, input) => withAccounts(context, 'clients_write', async (_runtime, actor) => {
+    name: 'nessie_clients_mail_account_action', title: 'Test or resync a connected email account', effect: 'write', openWorld: true,
+    description: 'Run a check on a connected email account: `action` test (sign in to an IMAP/SMTP mailbox with `mailboxConnectionId` to verify receiving and sending) '
+      + 'or resync (queue Sync again for a Google or Microsoft account with `accountId` comms:<id>).',
+    inputSchema: {
+      action: MailAccountActionSchema,
+      mailboxConnectionId: mailboxConnectionId.optional(),
+      accountId: accountId.optional(),
+    },
+    run: (context, input) => withAccounts(context, 'clients_write', async ({ deps }, actor) => {
+      const action = MailAccountActionSchema.parse(input.action)
+      if (action === 'test') {
+        const test = target(actor, input.mailboxConnectionId)
+        await requireSelectedMailbox(context, test.connectionId)
+        return mailboxAnswer(async () => verifyMailboxConnection(context.prisma,
+          await loadManageableMailboxConnection(context.prisma, test),
+          { encryptionSecret: deps.encryptionKeyRing, sourceActor: actor }))
+      }
       const selected = account(input.accountId)
       if (selected.kind !== 'comms') {
         throw new CommsChannelError(409, 'NOT_A_PROVIDER_ACCOUNT',
-          'Sync again is for Google or Microsoft accounts. Check an IMAP/SMTP account with nessie_clients_mailbox_test.')
+          'Sync again is for Google or Microsoft accounts. Check an IMAP/SMTP account with action test.')
       }
       await requireSelectedAccount(context, selected)
       try {
@@ -219,52 +261,6 @@ export const clientsMailAccountTools = (): McpToolDefinition[] => [
           error.code === 'CONNECTION_NOT_FOUND' ? 'ACCOUNT_NOT_FOUND' : error.code, error.message)
       }
       return { queued: true }
-    }),
-  },
-  {
-    name: 'nessie_clients_mail_account_sync_get', title: 'Read an email account’s recovery check', effect: 'read',
-    description: 'Read how often Nessie re-checks an email account for mail it was not told about: the saved interval in minutes, the default and whether you may change it. New mail still arrives at once.',
-    inputSchema: { accountId },
-    run: (context, input) => withAccounts(context, 'clients_read', async ({ deps }, actor) => {
-      const selected = account(input.accountId)
-      await requireSelectedAccount(context, selected)
-      return MailSyncSettingsSchema.parse(settled(await mailSyncSettings(context.prisma, accountViewer(actor, deps),
-        selected, undefined, actor), NOT_MANAGEABLE))
-    }),
-  },
-  {
-    name: 'nessie_clients_mail_account_sync_set', title: 'Set an email account’s recovery check', effect: 'write',
-    description: 'Set how often Nessie re-checks an email account you own or manage, from 1 to 1440 minutes, or null for the default ten. It changes no access, credential or incoming action.',
-    inputSchema: { accountId, ...SetMailSyncSettingsSchema.shape },
-    run: (context, input) => withAccounts(context, 'clients_write', async ({ deps }, actor) => {
-      const selected = account(input.accountId)
-      await requireSelectedAccount(context, selected)
-      return MailSyncSettingsSchema.parse(settled(await mailSyncSettings(context.prisma, accountViewer(actor, deps),
-        selected, SetMailSyncSettingsSchema.parse({ pollIntervalMinutes: input.pollIntervalMinutes }),
-        actor), NOT_MANAGEABLE))
-    }),
-  },
-  {
-    name: 'nessie_clients_mail_account_actions_get', title: 'Read incoming mail actions', effect: 'read',
-    description: 'Read an email account’s Incoming mail actions: the whole-mailbox action, each folder’s action with its exact folder id, and the agents that may be chosen. Use these ids with nessie_clients_mail_account_actions_set.',
-    inputSchema: { accountId },
-    run: (context, input) => withAccounts(context, 'clients_read', async ({ deps }, actor) => {
-      const selected = account(input.accountId)
-      await requireSelectedAccount(context, selected)
-      return MailAutomationSettingsSchema.parse(settled(await mailAutomationSettings(deps,
-        accountViewer(actor, deps), actor, selected), AUTOMATION_REFUSED))
-    }),
-  },
-  {
-    name: 'nessie_clients_mail_account_actions_set', title: 'Set incoming mail actions', effect: 'write',
-    description: 'Save an email account’s Incoming mail actions for this team, replacing the whole policy: defaultAction is none or an eligible agent id, and folderActions maps exact folder ids to none, inherit or an eligible agent id. Read the current policy first. Choosing an agent wakes it on new mail; it grants no mailbox access, tool or automatic sending, and only an agent already allowed to use the mailbox can be chosen.',
-    inputSchema: { accountId, ...MailAutomationSettingsInputSchema.shape },
-    run: (context, input) => withAccounts(context, 'clients_write', async ({ deps }, actor) => {
-      const { accountId: id, ...settings } = input
-      const selected = account(id)
-      await requireSelectedAccount(context, selected)
-      return MailAutomationSettingsSchema.parse(settled(await mailAutomationSettings(deps, accountViewer(actor, deps),
-        actor, selected, MailAutomationSettingsInputSchema.parse(settings)), AUTOMATION_REFUSED))
     }),
   },
 ]

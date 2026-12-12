@@ -7,18 +7,29 @@ import type { McpToolDefinition } from './tool-context.js'
 import { agentsSkill } from './skills/agents.js'
 import { calendarSkill } from './skills/calendar.js'
 import { channelsInboxSkill } from './skills/channels-inbox.js'
-import { clientsCampaignsSkill } from './skills/clients-campaigns.js'
 import { clientsChannelsSkill } from './skills/clients-channels.js'
+import { clientsContactsSkill } from './skills/clients-contacts.js'
+import { clientsCrmSkill } from './skills/clients-crm.js'
+import { clientsFollowupsSkill } from './skills/clients-followups.js'
+import { clientsFormsSkill } from './skills/clients-forms.js'
+import { clientsImportsSkill } from './skills/clients-imports.js'
 import { clientsInboxSkill } from './skills/clients-inbox.js'
+import { clientsNewslettersSkill } from './skills/clients-newsletters.js'
 import { clientsOutboxSkill } from './skills/clients-outbox.js'
-import { clientsPeopleSkill } from './skills/clients-people.js'
+import { clientsOutreachSkill } from './skills/clients-outreach.js'
 import { clientsPhoneSkill } from './skills/clients-phone.js'
+import { clientsSignaturesSkill } from './skills/clients-signatures.js'
 import { codingSessionsSkill } from './skills/coding-sessions.js'
 import { documentsSkill } from './skills/documents.js'
-import { financeSkill } from './skills/finance.js'
+import { financeBillingSkill } from './skills/finance-billing.js'
+import { financeCashSkill } from './skills/finance-cash.js'
+import { financeLedgerSkill } from './skills/finance-ledger.js'
+import { financePayablesSkill } from './skills/finance-payables.js'
+import { financeReportsSkill } from './skills/finance-reports.js'
 import { mailSkill } from './skills/mail.js'
 import { projectsSkill } from './skills/projects.js'
-import type { SectionId, SectionSkill } from './skills/skill.js'
+import type { DomainId, SectionId, SectionSkill } from './skills/skill.js'
+import { spreadsheetsSkill } from './skills/spreadsheets.js'
 import { tablesSkill } from './skills/tables.js'
 import { teamSkill } from './skills/team.js'
 import { websiteSkill } from './skills/website.js'
@@ -58,8 +69,8 @@ import { clientsOutreachTools } from './tools/clients-outreach.js'
 import { clientsOverviewTools } from './tools/clients-overview.js'
 import { clientsReceivedAttachmentTools } from './tools/clients-received-attachments.js'
 import { clientsSavedReplyTools } from './tools/clients-saved-replies.js'
-import { clientsSendTools } from './tools/clients-send.js'
-import { clientsServiceTools } from './tools/clients-services.js'
+import { clientsChannelListTool, clientsSendTools } from './tools/clients-send.js'
+import { clientsServiceRequestsTool, clientsServiceTools } from './tools/clients-services.js'
 import { clientsSignupFormTools } from './tools/clients-signup-forms.js'
 import { clientsTemplateTools } from './tools/clients-templates.js'
 import { clientsTranslationTools } from './tools/clients-translation.js'
@@ -72,7 +83,10 @@ import { documentSearchTools } from './tools/document-search.js'
 import { documentSharingTools } from './tools/document-sharing.js'
 import { documentTools } from './tools/documents.js'
 import { emailSignatureTools } from './tools/email-signatures.js'
-import { financeTools } from './tools/finance.js'
+import {
+  financeBillingToolsGroup, financeCashToolsGroup, financeLedgerToolsGroup,
+  financePayablesToolsGroup, financeReportsToolsGroup,
+} from './tools/finance.js'
 import { labelTools } from './tools/labels.js'
 import { mailTools } from './tools/mail.js'
 import { phoneCallTools } from './tools/phone-calls.js'
@@ -99,6 +113,7 @@ import { teamAvatarUploadTool } from './tools/team-avatar.js'
 
 export type ToolSection = {
   access: ConfigurableTeamSection | null
+  domain: DomainId
   id: SectionId
   title: string
   /** Required: a section without a skill does not compile. */
@@ -117,7 +132,7 @@ export type McpFeatures = {
 
 /** Tables, only where the deployment enables team databases. */
 const tablesSection = (features: McpFeatures): ToolSection[] => features.tables ? [{
-  id: 'tables', access: null,
+  id: 'tables', domain: 'tables', access: null,
   title: 'Tables',
   skill: tablesSkill, workflows: [],
   tools: tableTools(),
@@ -130,7 +145,7 @@ export const nessieMcpToolSections = (
   features: McpFeatures = { tables: true },
 ): ToolSection[] => [
   {
-    id: 'projects', access: 'projects',
+    id: 'projects', domain: 'projects', access: 'projects',
     title: 'Projects and tickets',
     skill: projectsSkill, workflows: pilotWorkflows(features.skillEvalArm),
     tools: [
@@ -148,7 +163,7 @@ export const nessieMcpToolSections = (
     ],
   },
   {
-    id: 'documents', access: null,
+    id: 'documents', domain: 'documents', access: null,
     title: 'Documents',
     skill: documentsSkill, workflows: [],
     tools: [
@@ -158,12 +173,19 @@ export const nessieMcpToolSections = (
       ...documentFileTools(),
       ...documentPackageTools(),
       ...documentPublishTools(),
+    ],
+  },
+  {
+    id: 'spreadsheets', domain: 'documents', access: null,
+    title: 'Spreadsheets',
+    skill: spreadsheetsSkill, workflows: [],
+    tools: [
       ...spreadsheetTools(),
     ],
   },
   ...tablesSection(features),
   {
-    id: 'agents', access: 'admin',
+    id: 'agents', domain: 'agents', access: 'admin',
     title: 'Agents',
     skill: agentsSkill, workflows: [],
     tools: [
@@ -176,7 +198,7 @@ export const nessieMcpToolSections = (
     ],
   },
   {
-    id: 'calendar', access: 'comms',
+    id: 'calendar', domain: 'calendar', access: 'comms',
     title: 'Calendar',
     skill: calendarSkill, workflows: [],
     tools: [
@@ -184,7 +206,7 @@ export const nessieMcpToolSections = (
     ],
   },
   {
-    id: 'coding-sessions', access: 'dev',
+    id: 'coding-sessions', domain: 'coding-sessions', access: 'dev',
     title: 'Coding sessions',
     skill: codingSessionsSkill, workflows: [],
     tools: [
@@ -194,13 +216,37 @@ export const nessieMcpToolSections = (
     ],
   },
   {
-    id: 'finance', access: 'finance',
-    title: 'Finance',
-    skill: financeSkill, workflows: [],
-    tools: financeTools(),
+    id: 'finance-cash', domain: 'finance', access: 'finance',
+    title: 'Finance · Cash and receipts',
+    skill: financeCashSkill, workflows: [],
+    tools: financeCashToolsGroup(),
   },
   {
-    id: 'website', access: 'admin',
+    id: 'finance-billing', domain: 'finance', access: 'finance',
+    title: 'Finance · Billing and invoicing',
+    skill: financeBillingSkill, workflows: [],
+    tools: financeBillingToolsGroup(),
+  },
+  {
+    id: 'finance-payables', domain: 'finance', access: 'finance',
+    title: 'Finance · Supplier bills',
+    skill: financePayablesSkill, workflows: [],
+    tools: financePayablesToolsGroup(),
+  },
+  {
+    id: 'finance-ledger', domain: 'finance', access: 'finance',
+    title: 'Finance · General ledger and books',
+    skill: financeLedgerSkill, workflows: [],
+    tools: financeLedgerToolsGroup(),
+  },
+  {
+    id: 'finance-reports', domain: 'finance', access: 'finance',
+    title: 'Finance · Reports and FX',
+    skill: financeReportsSkill, workflows: [],
+    tools: financeReportsToolsGroup(),
+  },
+  {
+    id: 'website', domain: 'workspace', access: 'admin',
     title: 'Website',
     skill: websiteSkill, workflows: [],
     tools: [
@@ -208,19 +254,19 @@ export const nessieMcpToolSections = (
     ],
   },
   {
-    id: 'mail', access: 'comms',
+    id: 'mail', domain: 'mail', access: 'comms',
     title: 'Mail',
     skill: mailSkill, workflows: [],
     tools: mailTools(),
   },
   {
-    id: 'channels-inbox', access: null,
+    id: 'channels-inbox', domain: 'channels', access: null,
     title: 'Channels · Inbox',
     skill: channelsInboxSkill, workflows: [],
     tools: [...channelsInboxTools(), ...channelSearchTools()],
   },
   {
-    id: 'clients-inbox', access: 'comms',
+    id: 'clients-inbox', domain: 'clients', access: 'comms',
     title: 'Clients · Inbox',
     skill: clientsInboxSkill, workflows: [],
     tools: [
@@ -232,50 +278,94 @@ export const nessieMcpToolSections = (
       ...clientsSavedReplyTools(),
       ...clientsOverviewTools(),
       ...clientsLifecycleTools(),
+      clientsServiceRequestsTool(),
     ],
   },
   {
-    id: 'clients-outbox', access: 'comms',
-    title: 'Clients · Outbox and email',
+    id: 'clients-outbox', domain: 'clients', access: 'comms',
+    title: 'Clients · Outbox',
     skill: clientsOutboxSkill, workflows: [],
     tools: [
       ...clientsOutboxTools(),
       ...clientsOutboxReviewTools(),
       ...clientsEmailMediaTools(),
+    ],
+  },
+  {
+    id: 'clients-signatures', domain: 'clients', access: 'comms',
+    title: 'Clients · Email signatures',
+    skill: clientsSignaturesSkill, workflows: [],
+    tools: [
       ...emailSignatureTools(),
     ],
   },
   {
-    id: 'clients-people', access: 'comms',
-    title: 'Clients · People and CRM',
-    skill: clientsPeopleSkill, workflows: [],
+    id: 'clients-contacts', domain: 'clients', access: 'comms',
+    title: 'Clients · Contacts',
+    skill: clientsContactsSkill, workflows: [],
     tools: [
       ...clientsContactTools(),
-      ...clientsImportTools(),
+    ],
+  },
+  {
+    id: 'clients-crm', domain: 'clients', access: 'comms',
+    title: 'Clients · CRM',
+    skill: clientsCrmSkill, workflows: [],
+    tools: [
       ...clientsCrmTools(),
       ...clientsCrmProfileTools(),
       ...clientsCrmDecisionTools(),
       ...clientsCrmSuggestionTools(),
+    ],
+  },
+  {
+    id: 'clients-imports', domain: 'clients', access: 'comms',
+    title: 'Clients · Imports',
+    skill: clientsImportsSkill, workflows: [],
+    tools: [
+      ...clientsImportTools(),
+    ],
+  },
+  {
+    id: 'clients-followups', domain: 'clients', access: 'comms',
+    title: 'Clients · Follow-ups',
+    skill: clientsFollowupsSkill, workflows: [],
+    tools: [
       ...clientsFollowupTools(),
     ],
   },
   {
-    id: 'clients-campaigns', access: 'comms',
-    title: 'Clients · Campaigns',
-    skill: clientsCampaignsSkill, workflows: [],
+    id: 'clients-outreach', domain: 'clients', access: 'comms',
+    title: 'Clients · Outreach',
+    skill: clientsOutreachSkill, workflows: [],
     tools: [
       ...clientsOutreachTools(),
       ...clientsTemplateTools(),
+    ],
+  },
+  {
+    id: 'clients-newsletters', domain: 'clients', access: 'comms',
+    title: 'Clients · Newsletters',
+    skill: clientsNewslettersSkill, workflows: [],
+    tools: [
       ...clientsNewsletterTools(),
+    ],
+  },
+  {
+    id: 'clients-forms', domain: 'clients', access: 'comms',
+    title: 'Clients · Forms',
+    skill: clientsFormsSkill, workflows: [],
+    tools: [
       ...clientsSignupFormTools(),
       ...clientsContactFormAdminTools(),
     ],
   },
   {
-    id: 'clients-channels', access: 'comms',
+    id: 'clients-channels', domain: 'clients', access: 'comms',
     title: 'Clients · Channels',
     skill: clientsChannelsSkill, workflows: [],
     tools: [
+      clientsChannelListTool,
       ...clientsChannelTools(),
       ...clientsChannelAccessTools(),
       ...clientsChannelAgentTools(),
@@ -287,7 +377,7 @@ export const nessieMcpToolSections = (
     ],
   },
   {
-    id: 'clients-phone', access: 'comms',
+    id: 'clients-phone', domain: 'clients', access: 'comms',
     title: 'Clients · Phone',
     skill: clientsPhoneSkill, workflows: [],
     tools: [
@@ -301,7 +391,7 @@ export const nessieMcpToolSections = (
     ],
   },
   {
-    id: 'team', access: 'admin',
+    id: 'team', domain: 'workspace', access: 'admin',
     title: 'Team',
     skill: teamSkill, workflows: [],
     tools: [teamAvatarUploadTool],

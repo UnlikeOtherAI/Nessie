@@ -143,14 +143,14 @@ dbTest('paired tools translate and send in the selected Clients team', async (t)
     return JSON.parse(raw).data
   }
 
-  const settings = await call('nessie_clients_translation_settings_get')
+  const settings = await call('nessie_clients_translation_get', { scope: 'team' })
   assert.equal(settings.enabled, false, JSON.stringify(settings))
   assert.equal(settings.canManage, true)
-  const teamUpdate = { enabled: true, modelTier: settings.availableTiers[0].tier, expectedRevision: settings.revision }
-  assert.equal((await call('nessie_clients_translation_settings_update', teamUpdate, member.token)).code, 'FORBIDDEN')
+  const teamUpdate = { scope: 'team', enabled: true, modelTier: settings.availableTiers[0].tier, expectedRevision: settings.revision }
+  assert.equal((await call('nessie_clients_translation_set', teamUpdate, member.token)).code, 'FORBIDDEN')
   const competingUpdates = await Promise.all([
-    call('nessie_clients_translation_settings_update', teamUpdate),
-    call('nessie_clients_translation_settings_update', teamUpdate),
+    call('nessie_clients_translation_set', teamUpdate),
+    call('nessie_clients_translation_set', teamUpdate),
   ])
   assert.equal(competingUpdates.filter((item) => item.enabled === true).length, 1)
   assert.equal(competingUpdates.filter((item) => item.code === 'TRANSLATION_SETTINGS_CHANGED').length, 1)
@@ -161,29 +161,29 @@ dbTest('paired tools translate and send in the selected Clients team', async (t)
   const personal = {
     clientsSpokenLanguages: ['en'], clientsTranslationLanguage: 'en', clientsTranslationMode: 'automatic',
   }
-  assert.deepEqual(await call('nessie_clients_language_preferences_update', personal), personal)
-  assert.deepEqual(await call('nessie_clients_language_preferences_get'), personal)
+  assert.deepEqual(await call('nessie_clients_translation_set', { scope: 'user', ...personal }), personal)
+  assert.deepEqual(await call('nessie_clients_translation_get', { scope: 'user' }), personal)
   assert.deepEqual((await prisma.user.findUniqueOrThrow({ where: { id: manager.id } })).preferences,
     { ...personal, theme: 'dark' })
 
-  const translationChoice = { conversationId, mode: 'translate', targetLanguage: 'en' }
-  const choice = await call('nessie_clients_conversation_translation_set', translationChoice)
+  const translationChoice = { scope: 'conversation', conversationId, mode: 'translate', targetLanguage: 'en' }
+  const choice = await call('nessie_clients_translation_set', translationChoice)
   assert.equal(choice.active, true)
   assert.deepEqual((await read(`/api/comms/conversations/${conversationId}`)).translation, choice)
-  assert.equal((await call('nessie_clients_conversation_translation_set',
+  assert.equal((await call('nessie_clients_translation_set',
     { ...translationChoice, conversationId: hiddenConversation.id })).code, 'NOT_FOUND')
 
-  const messageArgs = { conversationId, messageId: inbound.id, targetLanguage: 'en' }
-  const message = await call('nessie_clients_message_translate', messageArgs)
+  const messageArgs = { kind: 'message', conversationId, messageId: inbound.id, targetLanguage: 'en' }
+  const message = await call('nessie_clients_translate', messageArgs)
   assert.equal(message.body, 'Hello, are you open on Saturday?', JSON.stringify(message))
   assert.equal(message.cached, false)
-  assert.equal((await call('nessie_clients_message_translate', messageArgs)).cached, true)
-  assert.equal((await call('nessie_clients_message_translate',
+  assert.equal((await call('nessie_clients_translate', messageArgs)).cached, true)
+  assert.equal((await call('nessie_clients_translate',
     { ...messageArgs, conversationId: hiddenConversation.id })).code, 'NOT_FOUND')
 
-  const replyArgs = { conversationId, body: 'We are open on Saturday.', targetLanguage: 'cs' }
-  assert.equal((await call('nessie_clients_reply_translate', replyArgs, member.token)).code, 'NOT_FOUND')
-  const translated = await call('nessie_clients_reply_translate', replyArgs)
+  const replyArgs = { kind: 'reply', conversationId, body: 'We are open on Saturday.', targetLanguage: 'cs' }
+  assert.equal((await call('nessie_clients_translate', replyArgs, member.token)).code, 'NOT_FOUND')
+  const translated = await call('nessie_clients_translate', replyArgs)
   assert.equal(translated.body, 'V sobotu máme otevřeno.', JSON.stringify(translated))
   assert.deepEqual(providerLanguages, ['en', 'cs'])
   const translationSource = {
@@ -204,32 +204,32 @@ dbTest('paired tools translate and send in the selected Clients team', async (t)
   assert.equal(transcript.statusCode, 200, transcript.body)
   assert.ok(transcript.json().messages.some((message: { text: string }) => message.text === translated.body))
 
-  const policy = await call('nessie_clients_contact_language_policy_get', { contactId })
+  const policy = await call('nessie_clients_translation_get', { scope: 'contact', contactId })
   assert.equal(policy.revision, 1, JSON.stringify(policy))
-  assert.equal((await call('nessie_clients_contact_language_policy_get',
-    { contactId: hiddenContact.id })).code, 'NOT_FOUND')
+  assert.equal((await call('nessie_clients_translation_get',
+    { scope: 'contact', contactId: hiddenContact.id })).code, 'NOT_FOUND')
   const contactUpdate = {
-    contactId, revision: policy.revision, languages: ['cs'], preferredLanguage: 'cs', handling: 'translation_allowed',
+    scope: 'contact', contactId, revision: policy.revision, languages: ['cs'], preferredLanguage: 'cs', handling: 'translation_allowed',
   }
-  const forbidden = await call('nessie_clients_contact_language_policy_set', contactUpdate, member.token)
+  const forbidden = await call('nessie_clients_translation_set', contactUpdate, member.token)
   assert.equal(forbidden.code, 'CONTACT_FORBIDDEN')
   assert.deepEqual(forbidden.details.endpoints.map(({ id }: { id: string }) => id), [f.endpointId])
-  const savedPolicy = await call('nessie_clients_contact_language_policy_set', contactUpdate)
+  const savedPolicy = await call('nessie_clients_translation_set', contactUpdate)
   assert.equal(savedPolicy.revision, policy.revision + 1)
-  assert.equal((await call('nessie_clients_contact_language_policy_set', contactUpdate)).code,
+  assert.equal((await call('nessie_clients_translation_set', contactUpdate)).code,
     'CONTACT_LANGUAGE_POLICY_CHANGED')
   assert.deepEqual((await read(`/api/comms/contacts/${contactId}`)).contact.languagePolicy, savedPolicy)
 
   for (const [suffix, args, scope] of [
-    ['translation_settings_get', {}, 'clients_read'],
-    ['translation_settings_update', teamUpdate, 'clients_write'],
-    ['language_preferences_get', {}, 'clients_read'],
-    ['language_preferences_update', personal, 'clients_write'],
-    ['conversation_translation_set', translationChoice, 'clients_write'],
-    ['message_translate', messageArgs, 'clients_write'],
-    ['reply_translate', replyArgs, 'clients_write'],
-    ['contact_language_policy_get', { contactId }, 'clients_read'],
-    ['contact_language_policy_set', contactUpdate, 'clients_write'],
+    ['translation_get', { scope: 'team' }, 'clients_read'],
+    ['translation_set', teamUpdate, 'clients_write'],
+    ['translation_get', { scope: 'user' }, 'clients_read'],
+    ['translation_set', { scope: 'user', ...personal }, 'clients_write'],
+    ['translation_set', translationChoice, 'clients_write'],
+    ['translate', messageArgs, 'clients_write'],
+    ['translate', replyArgs, 'clients_write'],
+    ['translation_get', { scope: 'contact', contactId }, 'clients_read'],
+    ['translation_set', contactUpdate, 'clients_write'],
     ['reply_send', sendArgs, 'clients_send'],
   ] as const) assert.equal((await call(`nessie_clients_${suffix}`, args, boardOnly.token)).scope, scope, suffix)
 })

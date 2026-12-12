@@ -13,7 +13,7 @@ export const mailSkill: SectionSkill = {
     'mailbox `mailboxId` ← nessie_mail_accounts_list',
     { kind: 'mail_thread', text: '`threadId` ← nessie_mail_search · folder `folder` ← nessie_mail_folders_list' },
     'attachment `attachmentRef` ← nessie_mail_thread_get',
-    'draft `draftId` ← nessie_mail_draft_create, nessie_mail_draft_list',
+    'draft `draftId` ← nessie_mail_draft_write, nessie_mail_draft_get',
     'staged file `attachmentIds` ← nessie_mail_file_upload',
     'held send `actionId` ← nessie_mail_send',
     { kind: 'space', text: '`spaceId` ← nessie_space_list · project `projectId` ← nessie_project_list' },
@@ -31,7 +31,7 @@ export const mailSkill: SectionSkill = {
   elsewhere: [
     { section: 'documents', for: 'Spaces to save attachments in' },
     { section: 'projects', for: 'Projects for tickets made from mail' },
-    { section: 'finance', for: 'Receipts and invoices sent to Finance' },
+    { section: 'finance-cash', for: 'Receipts and invoices sent to Finance' },
   ],
-  toolSetHash: 'dc09e4db08809169',
+  toolSetHash: '52613e22c8c7db8a',
 }

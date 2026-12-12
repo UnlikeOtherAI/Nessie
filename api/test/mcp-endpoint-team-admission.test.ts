@@ -493,21 +493,24 @@ test('the HTTP endpoint lists discovery and runner tools and returns selected sc
     sections: { id: string; title: string; when: string; missingScopes: string[]; tools?: unknown }[]
   }
   assert.deepEqual(sections.map(section => section.id), [
-    'projects', 'documents', 'agents', 'calendar', 'coding-sessions', 'finance', 'website', 'mail',
-    'channels-inbox', 'clients-inbox', 'clients-outbox', 'clients-people', 'clients-campaigns',
+    'projects', 'documents', 'spreadsheets', 'agents', 'calendar', 'coding-sessions',
+    'finance-cash', 'finance-billing', 'finance-payables', 'finance-ledger', 'finance-reports',
+    'website', 'mail', 'channels-inbox',
+    'clients-inbox', 'clients-outbox', 'clients-signatures', 'clients-contacts', 'clients-crm',
+    'clients-imports', 'clients-followups', 'clients-outreach', 'clients-newsletters', 'clients-forms',
     'clients-channels', 'clients-phone', 'team',
   ])
   assert.ok(sections.every(section => section.title && section.when && section.tools === undefined))
   assert.deepEqual(sections[0]!.missingScopes, ['boards_write', 'documents_read'], 'the credential holds boards_read')
-  const reports = await f.sectionTools({ tools: ['nessie_finance_report_export', 'nessie_finance_report_download'] })
+  const reports = await f.sectionTools({ tools: ['nessie_finance_report_export', 'nessie_finance_report_get'] })
   assert.deepEqual(reports.map(({ name, effect }) => [name, effect]), [
-    ['nessie_finance_report_export', 'write'], ['nessie_finance_report_download', 'read'],
+    ['nessie_finance_report_export', 'write'], ['nessie_finance_report_get', 'read'],
   ])
   const projects = await f.sectionTools({ section: 'projects' })
   assert.ok(projects.every(tool => !('inputSchema' in tool)), 'a section answer carries no schemas')
-  const named = await f.sectionTools({ tools: ['nessie_board_list', 'nessie_label_create'] })
+  const named = await f.sectionTools({ tools: ['nessie_board_list', 'nessie_label_write'] })
   assert.deepEqual(named.map(({ name, title, effect }) => ({ name, title, effect })),
-    ['nessie_board_list', 'nessie_label_create'].map(name => projects.find(tool => tool.name === name)))
+    ['nessie_board_list', 'nessie_label_write'].map(name => projects.find(tool => tool.name === name)))
   const listed = await call('nessie_tool_section_list', { section: 'projects' })
   assert.deepEqual(JSON.parse(listed.content[0].text).tools, projects)
   const validator = new AjvJsonSchemaValidator()
