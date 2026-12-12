@@ -158,10 +158,6 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       isMember: project.members.some((member) => member.userId === viewer.userId),
       isOrganizationAdmin: viewer.isOrganizationAdmin,
     })
-    if (access === 'none') {
-      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
-      return reply
-    }
 
     const people = await deps.personDisplays.resolve(prisma,{organizationId:actorContext.tenant.organizationId,
       teamId:selectedTeamIdOf(actorContext.tenant),userIds:project.members.map(member=>member.userId),
