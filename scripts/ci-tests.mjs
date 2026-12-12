@@ -46,9 +46,10 @@ const adminRunTestsModule = existsSync(DEFAULT_ADMIN_RUN_TESTS_PATH)
   : null
 
 export const API_SHARDS_PER_COMPONENT = 2
-export const MAX_API_CI_SHARDS = 9
+export const MAX_API_CI_SHARDS = 12
 export const SERIAL_API_COMPONENT_SHARDS = Object.freeze({
   't3-sessions': 2,
+  comms: 2,
 })
 
 // Relative DB execution weight per API component (real DB test file counts,

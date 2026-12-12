@@ -533,7 +533,7 @@ jobs:
           AFFECTED_API_COMPONENTS: ${{ needs.scope.outputs.affected_api_components }}
           COMPONENT_PASS_KEYS: ${{ steps.keys.outputs.component_keys }}
           BYPASS_CACHE: ${{ steps.keys.outputs.bypass_cache }}
-          CI_MAX_API_SHARDS: '9'
+          CI_MAX_API_SHARDS: '12'
           CI_API_MODE: ${{ needs.scope.outputs.is_pr_ci == '1' && 'db' || 'all' }}
           CACHE_HIT_FOUNDATION: ${{ steps.pass_foundation.outputs.cache-hit }}
           CACHE_HIT_AGENTS: ${{ steps.pass_agents.outputs.cache-hit }}
@@ -703,7 +703,7 @@ jobs:
       && needs.prepare-api-tests.result == 'success'
       && needs.prepare-api-tests.outputs.has_shards == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix: ${{ needs.prepare-api-tests.outputs.has_shards == 'true' && fromJson(needs.prepare-api-tests.outputs.matrix) || fromJson('{"include":[{"component":"skip","shard":"1/1","shard_slug":"skip","shard_label":"skip","pass_key":"","component_keys":"{}","mode":"db"}]}') }}
@@ -785,7 +785,7 @@ jobs:
           CI_API_COMPONENT: ${{ matrix.component }}
           CI_TEST_SHARD: ${{ matrix.shard }}
           CI_API_MODE: ${{ matrix.mode }}
-          CI_API_DB_CONCURRENCY: '3'
+          CI_API_DB_CONCURRENCY: '2'
         run: node scripts/ci-tests.mjs --prepared-api-shard
 
       - name: Write shard verification markers
