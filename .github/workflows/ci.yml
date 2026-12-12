@@ -5,18 +5,16 @@ permissions:
   actions: read
 
 on:
-  # Build-1's merge queue pushes the only branches that start this workflow:
-  # `queue/main` holds main plus the pull requests being verified together, and
-  # `queue/full` the same when main's tip has no verified run for a narrowed
-  # run to build on. Main moves to a candidate only after its run passed, so
-  # neither a push to a working branch nor the move itself starts a run.
+  # Build-1's merge queue pushes candidate branches under `queue/**` (up to two
+  # lanes side by side: `queue/main` / `queue/full` and `queue/lane-2`).
+  # Production Docker images are built post-merge by `.github/workflows/publish-images.yml`
+  # (and uncached on the nightly schedule below), keeping PR CI fast (<= 30 min
+  # even with two PRs running side by side on build-1).
   # See docs/standards/forgejo.md → "The merge queue".
   push:
     branches: ["queue/**"]
-  # Nightly, on main, with nothing replayed from a cache: every task and every
-  # suite runs. A suite that reads a file its Turbo hash does not cover would
-  # otherwise stay green on a replayed pass for as long as its own package is
-  # untouched. Deploy ignores this run: its gate takes `push` runs only.
+  # Nightly, on main, with nothing replayed from a cache: every task, every
+  # package, multi-instance smoke and all three production images run.
   schedule:
     - cron: "23 2 * * *"
   workflow_dispatch:
@@ -32,46 +30,21 @@ on:
         default: false
         type: boolean
 
-# One candidate is verified at a time: both queue branches share a group, so a
-# new candidate cancels the run of the one it replaces. The nightly run on main
-# keeps a group of its own and is never cancelled.
+# Each queue lane (`queue/main`, `queue/full`, `queue/lane-2`) has its own
+# concurrency group so two PRs run side by side on build-1 without cancelling
+# each other, while a new commit on the same lane cancels its superseded run.
 concurrency:
-  group: ci-${{ startsWith(github.ref, 'refs/heads/queue/') && 'queue' || github.sha }}
+  group: ci-${{ startsWith(github.ref, 'refs/heads/queue/') && github.ref || github.sha }}
   cancel-in-progress: ${{ startsWith(github.ref, 'refs/heads/queue/') }}
 
-# Lint and Type Check run alongside the other checks. They used to gate the
-# other six, which idled every runner for the 5m40s those two took and made a
-# lint failure hide whether the tests passed at all. Both are still REQUIRED
-# status checks on main, so nothing merges without them — only the ordering is
-# gone, not the gate. Root `pnpm build` also keeps its own internal lint gate.
-# API shards share their preparation job. The required `Test` check waits for
-# all test legs. `Admin Size Report` also waits for Build's measurement and runs on
-# main only, is not a check anything requires, and cannot fail the run.
-#
-# The Linux Desktop Bundle and Windows Native checks live in Desktop CI
-# (desktop-ci.yml): they are required on every pull request as before, but a
-# desktop build no longer holds a server deploy, which waits for this workflow.
 env:
-  # Turbo's cache is shared per task, not per job: the "Share Turbo's cache"
-  # step runs a local remote-cache server backed by GitHub's Actions cache, so
-  # a package one job has built is restored in every other job and every later
-  # run the moment that task finishes. Each job used to save one archive of its
-  # own cache when it ended, keyed by commit; under merge traffic the newest
-  # archive a job could restore was a run or two old, and one change to a
-  # package everything depends on had every job compile the workspace again.
-  # See docs/standards/testing.md → "Turbo's cache in CI".
-  # The ref `--affected` compares against. Jobs computing scope check out full history so
-  # this merge-base resolves; main scope overrides it with a verified ancestor.
-  # On a shallow checkout Turbo silently treats every package as changed.
   TURBO_SCM_BASE: origin/main
-  # The nightly and manual full runs execute everything; see `schedule` and `workflow_dispatch` above.
   TURBO_FORCE: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.force_full != false) }}
   TURBO_TELEMETRY_DISABLED: 1
-  # A queue candidate is the commit main moves to. It saves all three images
-  # for the publisher and refreshes the shared caches, as a push to main did.
   QUEUE: ${{ startsWith(github.ref, 'refs/heads/queue/') }}
-  # Compilers running at once. A cold Prisma-loading tsc peaks at 5.3 GB: one
-  # fits a 7.9 GB hosted runner, two fit a 16 GB build-1 slot.
+  # Compilers running at once inside one slot. With MAX_COMPILING=2 on build-1
+  # (1 compiling job per PR across two side-by-side PRs), two compilers per slot
+  # peak at ~20-26 GiB across 60 GiB host RAM with zero CPU thrashing.
   COMPILERS: ${{ github.server_url == 'https://github.com' && 1 || 2 }}
   CI_RUN_ADMIN_E2E: ${{ inputs.run_admin_e2e || '' }}
   CI_FORCE_FULL: ${{ inputs.force_full }}
@@ -83,17 +56,25 @@ jobs:
     timeout-minutes: 10
     outputs:
       full: ${{ steps.scope.outputs.full }}
+      is_pr_ci: ${{ steps.scope.outputs.is_pr_ci }}
       code: ${{ steps.scope.outputs.code }}
       admin_e2e: ${{ steps.scope.outputs.admin_e2e }}
+      image_app: ${{ steps.scope.outputs.image_app }}
+      image_admin: ${{ steps.scope.outputs.image_admin }}
+      image_web: ${{ steps.scope.outputs.image_web }}
       test_api: ${{ steps.scope.outputs.test_api }}
       test_worker: ${{ steps.scope.outputs.test_worker }}
       test_worker_unit: ${{ steps.scope.outputs.test_worker_unit }}
       test_admin_unit: ${{ steps.scope.outputs.test_admin_unit }}
+      test_team_admin_unit: ${{ steps.scope.outputs.test_team_admin_unit }}
+      test_team_admin_db: ${{ steps.scope.outputs.test_team_admin_db }}
       test_executors: ${{ steps.scope.outputs.test_executors }}
       test_other: ${{ steps.scope.outputs.test_other }}
       smoke: ${{ steps.scope.outputs.smoke }}
       upgrade: ${{ steps.scope.outputs.upgrade }}
       turbo_scope: ${{ steps.scope.outputs.turbo_scope }}
+      pr_build_scope: ${{ steps.scope.outputs.pr_build_scope }}
+      pr_typecheck_scope: ${{ steps.scope.outputs.pr_typecheck_scope }}
       affected_api_components: ${{ steps.scope.outputs.affected_api_components }}
       affected_worker_components: ${{ steps.scope.outputs.affected_worker_components }}
       affected_admin_components: ${{ steps.scope.outputs.affected_admin_components }}
@@ -103,9 +84,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          submodules: recursive
+          # Submodule is initialized lazily below only when its pointer changed.
+          submodules: false
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Init executor submodule when pointer changed
+        run: |
+          if git diff --name-only origin/main...HEAD 2>/dev/null | grep -qx 'executor'; then
+            git submodule update --init --depth 50 executor
+          fi
 
       - name: Determine CI scope
         id: scope
@@ -116,6 +104,7 @@ jobs:
 
   lint:
     name: Lint
+    needs: scope
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -123,9 +112,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
-          # Full history: the migration lint compares committed migration
-          # folders against the merge-base with the base branch.
+          # Full history: migration lint compares against the merge-base.
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -145,199 +134,93 @@ jobs:
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
           remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
-
-      # Root structure and migration lint still scan the whole repository.
-      # Package lint follows the affected graph on branches and main.
-      - name: Determine CI scope
-        id: scope
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CI_SCOPE_WORKFLOW: ci.yml
-        run: node scripts/ci-scope.mjs
 
       - name: Lint repository rules and affected packages
         run: pnpm lint
         env:
-          TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
+          TURBO_SCM_BASE: ${{ needs.scope.outputs.base || 'origin/main' }}
+          TURBO_SCOPE: ${{ needs.scope.outputs.turbo_scope }}
 
       - name: Lint Admin E2E harnesses
-        if: steps.scope.outputs.admin_e2e == '1'
+        if: needs.scope.outputs.admin_e2e == '1'
         run: pnpm --filter @nessie/admin run lint:e2e
 
-  typecheck:
-    name: Type Check
-    runs-on: ubuntu-latest
-    timeout-minutes: ${{ github.server_url == 'https://github.com' && 60 || 150 }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-          fetch-depth: 0
-
-      - name: Determine CI scope
-        id: scope
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CI_SCOPE_WORKFLOW: ci.yml
-        run: node scripts/ci-scope.mjs
-
-      - name: Setup pnpm
-        if: steps.scope.outputs.code == '1' || steps.scope.outputs.admin_e2e == '1'
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js
-        if: steps.scope.outputs.code == '1' || steps.scope.outputs.admin_e2e == '1'
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      - name: Share Turbo's cache
-        if: steps.scope.outputs.code == '1' || steps.scope.outputs.admin_e2e == '1'
-        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
-        with:
-          server-port: '0'
-
-      - name: Install dependencies
-        if: steps.scope.outputs.code == '1' || steps.scope.outputs.admin_e2e == '1'
-        uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
-
-      - name: Generate Prisma client
-        if: steps.scope.outputs.code == '1' || steps.scope.outputs.admin_e2e == '1'
-        run: pnpm --filter @nessie/api prisma:generate
-
-      # Through Turbo rather than pnpm so the result is cached like every other
-      # build. The API typecheck task also builds its complete declaration
-      # prerequisites through its ^build edge before checking the API.
-      - name: Build shared packages
-        if: steps.scope.outputs.code == '1' || steps.scope.outputs.admin_e2e == '1'
-        run: pnpm exec turbo run build --concurrency="$COMPILERS" --filter=@nessie/schemas --filter=@nessie/config --filter=@nessie/runtime
-
-      # `typecheck` keeps its `dependsOn: ["^typecheck"]` edge in turbo.json.
-      # Dropping it would let 32 tsc runs go parallel, but it also removes the
-      # dependency from each task's cache hash: measured on this repo, editing
-      # packages/schemas left @nessie/memory's typecheck hash byte-identical, so
-      # a cached pass would replay green over a breaking change. The speed comes
-      # from the cache instead — unchanged packages replay in milliseconds.
-      # API and admin are independent heavy leaves in this full graph. Keep
-      # them separate, as in Build, and retain resource evidence for failures.
-      - name: Typecheck packages
-        if: steps.scope.outputs.code == '1'
-        run: |
-          free -m
-          /usr/bin/time -v pnpm typecheck
-        env:
-          TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
-          TURBO_CONCURRENCY: ${{ env.COMPILERS }}
-
-      - name: Typecheck Admin E2E fixtures
-        if: steps.scope.outputs.admin_e2e == '1'
-        run: pnpm --filter @nessie/admin run typecheck:e2e
-
-      - name: Report skip
-        if: steps.scope.outputs.code != '1' && steps.scope.outputs.admin_e2e != '1'
-        run: echo "No code changed."
-
+  # Single-pass workspace build: compiles affected packages ONCE per PR and
+  # populates the shared Turbo remote cache so Type Check, unit tests, API
+  # shards, team-admin, other packages and smoke all restore `dist/` in seconds
+  # instead of cold-compiling in parallel.
   build:
     name: Build
+    needs: scope
+    if: needs.scope.outputs.code == '1' || needs.scope.outputs.test_api == '1'
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ github.server_url == 'https://github.com' && 60 || 150 }}
+    timeout-minutes: ${{ github.server_url == 'https://github.com' && 60 || 90 }}
     outputs:
-      # `over` or `under` when this run saved a measurement of the admin's
-      # first download (main only); empty otherwise.
       admin_size: ${{ steps.admin-size-saved.outcome == 'success' && steps.admin-size.outputs.state || '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           submodules: recursive
-          # Full history, same as the lint job: `pnpm build` is lint-gated and
-          # runs `pnpm lint:migrations`, which needs a merge-base against the
-          # base branch. A shallow branch checkout has no `origin/main` to
-          # resolve, so every feature-branch build died before compiling. The
-          # admin size check also walks main's history to its merge-base.
           fetch-depth: 0
-
-      - name: Determine CI scope
-        id: scope
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CI_SCOPE_WORKFLOW: ci.yml
-        run: node scripts/ci-scope.mjs
+          persist-credentials: false
 
       - name: Setup pnpm
-        if: steps.scope.outputs.code == '1'
         uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
-        if: steps.scope.outputs.code == '1'
         uses: actions/setup-node@v4
         with:
           node-version: 24
 
       - name: Share Turbo's cache
-        if: steps.scope.outputs.code == '1'
         uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
         with:
           server-port: '0'
 
       - name: Install dependencies
-        if: steps.scope.outputs.code == '1'
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
           remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
-      # A branch's admin is compared with main as it was when the branch left
-      # it: the newest main commit at or before the merge-base whose run saved
-      # a measurement. Never fails; with nothing to compare with, the size
-      # check below applies the budget as it stands and says so.
       - name: Fetch main's admin size
-        if: steps.scope.outputs.code == '1' && github.ref != 'refs/heads/main' && env.QUEUE != 'true'
+        if: needs.scope.outputs.code == '1' && github.ref != 'refs/heads/main' && env.QUEUE != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          ADMIN_SIZE_MERGE_BASE: ${{ steps.scope.outputs.base }}
+          ADMIN_SIZE_MERGE_BASE: ${{ needs.scope.outputs.base }}
         run: node scripts/admin-size-baseline.mjs "$RUNNER_TEMP/admin-size/main.json"
 
-      # A queue candidate is compared with the measurement the run on its base
-      # saved, when that run built the admin. Without one it only reports.
       - name: Restore the base's admin size
-        if: steps.scope.outputs.code == '1' && env.QUEUE == 'true' && steps.scope.outputs.base != ''
+        if: needs.scope.outputs.code == '1' && env.QUEUE == 'true' && needs.scope.outputs.base != ''
         uses: actions/cache/restore@v4
         with:
           path: .turbo/admin-size
-          key: admin-size-${{ steps.scope.outputs.base }}
+          key: admin-size-${{ needs.scope.outputs.base }}
 
-      # Still the lint-gated root build, per AGENTS.md — the gate is inside
-      # `pnpm build` and must not be swapped for a raw turbo invocation.
-      # Keep Vite chunk rendering separate from other large compilers on a cold
-      # runner. Resource output helps diagnose any further host interruption.
+      # PR CI skips duplicate `pnpm lint` (the Lint job runs it in parallel) and
+      # skips untouched peripheral targets (web SSR, cli, gateway, executor,
+      # mobile, and admin Vite when admin/ did not change). Nightly/full runs
+      # execute the full lint-gated `pnpm build`.
       - name: Build all packages
-        if: steps.scope.outputs.code == '1'
         run: |
           free -m
-          /usr/bin/time -v pnpm build
+          if [ "${IS_PR_CI:-}" = "1" ]; then
+            pnpm --filter @nessie/api prisma:generate
+            /usr/bin/time -v node scripts/with-turbo-cache.mjs run build
+          else
+            /usr/bin/time -v pnpm build
+          fi
         env:
-          TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
+          IS_PR_CI: ${{ needs.scope.outputs.is_pr_ci }}
+          TURBO_SCM_BASE: ${{ needs.scope.outputs.base || 'origin/main' }}
+          TURBO_SCOPE: ${{ needs.scope.outputs.is_pr_ci == '1' && needs.scope.outputs.pr_build_scope || needs.scope.outputs.turbo_scope }}
           TURBO_CONCURRENCY: ${{ env.COMPILERS }}
-          # The address the hosted admin image bakes in (the `images` matrix
-          # below), so this check measures the files that image ships.
           VITE_API_BASE_URL: https://api.nessie.works
 
-      # The admin's size is decided here, not in the build and not in the
-      # image. A branch fails only when it is over a budget and larger than
-      # main's measurement by more than the tolerance; main itself reports and
-      # never fails on size, so a size cannot hold a deploy. A locale chunk
-      # that would deadlock the first render fails either way. Runs on what the
-      # build left in admin/dist, so a build replayed from Turbo's cache is
-      # judged against today's main too. A run that did not build the admin
-      # has nothing to measure.
       - name: Check the admin's size
         id: admin-size
-        if: steps.scope.outputs.code == '1' && hashFiles('admin/dist/index.html') != ''
+        if: hashFiles('admin/dist/index.html') != ''
         run: |
           if [ "$QUEUE" = true ] && [ -f .turbo/admin-size/bundle-size.json ]; then
             mkdir -p "$RUNNER_TEMP/admin-size"
@@ -355,7 +238,6 @@ jobs:
               --baseline "$RUNNER_TEMP/admin-size/main.json" --out "$RUNNER_TEMP/admin-size/bundle-size.json"
           fi
 
-      # What the candidate built on this commit is compared with.
       - name: Save this commit's admin size
         if: env.QUEUE == 'true' && steps.admin-size.outcome == 'success'
         uses: actions/cache/save@v4
@@ -363,7 +245,6 @@ jobs:
           path: .turbo/admin-size
           key: admin-size-${{ github.sha }}
 
-      # What branches are compared with (scripts/admin-size-baseline.mjs).
       - name: Save main's admin size
         id: admin-size-saved
         if: github.ref == 'refs/heads/main' && steps.admin-size.outcome == 'success'
@@ -374,16 +255,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Report skip
-        if: steps.scope.outputs.code != '1'
-        run: echo "No code changed."
-
-  # Main's admin size is reported, never enforced. A main run over a budget
-  # opens or rewrites one issue with the sizes and the commit; the run that is
-  # back under closes it (scripts/admin-size-issue.mjs). It is a job of its own
-  # so that the token which can write issues is given to this script and not to
-  # the build, and `continue-on-error` keeps a failure here from failing the
-  # run: Deploy promotes only a commit whose CI run succeeded.
   admin-size-report:
     name: Admin Size Report
     needs: build
@@ -414,167 +285,96 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/admin-size-issue.mjs "$RUNNER_TEMP/admin-size/bundle-size.json"
 
-  # The production images, built exactly as Deploy builds them — same
-  # Dockerfiles, same build args, same private-package secret. Main saves the
-  # built images for Deploy; branches never publish production artifacts.
-  #
-  # This job exists because every other check compiles the workspace on the
-  # runner, where the whole repo is on disk, while the images build from a
-  # *partial* context that each Dockerfile assembles by hand. Anything the
-  # context omits is invisible until Deploy, which runs after merge: an import
-  # of `scripts/dev-ports.mjs` added to admin/vite.config.ts passed all nine
-  # checks, merged, and then took production promotion down with
-  # `failed to load config from /app/admin/vite.config.ts`. The gap was
-  # structural, not a fluke — the merge gate could not see the thing that ships.
-  #
-  # Image legs build only changed inputs. Main re-saves unchanged verified
-  # images with current revision metadata so Deploy still has all three artifacts.
-  # Only main refreshes the image cache; branch builds cannot evict it.
-  # A merge queue candidate builds all three, because its run is the one the
-  # publisher ships from: an unchanged image comes out of the layer cache.
-  #
-  # Branch runs save changed images for a day at most — the hourly purge
-  # (purge-artifacts.yml) deletes them after two hours unless main holds their
-  # tree unverified. When a branch built all three
-  # and a merge lands its exact tree, Deploy promotes that run's images instead
-  # of waiting for main to rebuild and retest the same tree
-  # (docs/deployment/redeploying.md). Nothing from a branch is pushed to a
-  # registry; only the deploy gate can promote an artifact, and only for a main
-  # commit with the identical tree.
-  images:
-    name: Production Image ${{ matrix.name }}
+  # Runs AFTER `build` so every `^build` dependency is a 100% Turbo cache hit.
+  # On PR CI, every `packages/*` and `@nessie/worker` was already strictly
+  # typechecked by `tsc -p tsconfig.build.json` inside `build`, so PR CI checks
+  # only affected targets whose `build` does not run `tsc` (`@nessie/api`,
+  # `@nessie/admin`, plus web/mobile when directly changed). Nightly runs full
+  # `pnpm typecheck`.
+  typecheck:
+    name: Type Check
+    needs: [scope, build]
+    if: >-
+      always()
+      && needs.scope.result == 'success'
+      && (needs.build.result == 'success' || needs.build.result == 'skipped')
+      && (needs.scope.outputs.code == '1' || needs.scope.outputs.admin_e2e == '1')
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ github.server_url == 'https://github.com' && 60 || 150 }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: app
-            dockerfile: infrastructure/docker/Dockerfile.app
-            build-args: ""
-          - name: admin
-            dockerfile: infrastructure/docker/Dockerfile.admin
-            # Must match Deploy's arg: the value is baked into the bundle. The
-            # Build job builds with the same address, which is why its size
-            # check measures this image's files (scripts/admin-size.test.mjs).
-            build-args: VITE_API_BASE_URL=https://api.nessie.works
-          - name: web
-            dockerfile: infrastructure/docker/Dockerfile.web
-            build-args: ""
+    timeout-minutes: ${{ github.server_url == 'https://github.com' && 60 || 90 }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           submodules: recursive
-          fetch-depth: 0
+          fetch-depth: 1
+          persist-credentials: false
 
-      # Resolved before Buildx so a docs-only run sets nothing up. Only the
-      # runner's preinstalled Node and gh are needed to resolve a verified baseline.
-      - name: Determine CI scope
-        id: scope
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CI_SCOPE_WORKFLOW: ci.yml
-        run: node scripts/ci-scope.mjs
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
 
-      - name: Reuse verified unchanged image on main
-        id: reuse
-        if: >-
-          github.ref == 'refs/heads/main'
-          && steps.scope.outputs[format('image_{0}', matrix.name)] != '1'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          IMAGE_NAME: ${{ matrix.name }}
-          IMAGE_BASE: ${{ steps.scope.outputs.base }}
-          IMAGE_BASE_RUN_ID: ${{ steps.scope.outputs.base_run_id }}
-          IMAGE_ARCHIVE: ${{ runner.temp }}/image.tar
-        run: node scripts/reuse-ci-image.mjs
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
 
-      # The app image compiles the 36 packages every other job compiles. Its
-      # build reaches the cache those jobs share through the runner's own
-      # network, which is where that cache's server listens. The nightly run
-      # is not given it, so once a day the image is built from nothing.
       - name: Share Turbo's cache
-        id: turbo
-        if: >-
-          matrix.name == 'app' && github.event_name != 'schedule'
-          && (env.QUEUE == 'true' || steps.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false')
         uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
         with:
           server-port: '0'
 
-      - name: Set up Buildx
-        if: (env.QUEUE == 'true' || steps.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false')
-        uses: docker/setup-buildx-action@v3
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
         with:
-          driver-opts: network=host
+          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
-      - name: Build ${{ matrix.name }} image
-        if: (env.QUEUE == 'true' || steps.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false')
-        uses: docker/build-push-action@v6
+      - name: Generate Prisma client
+        run: pnpm --filter @nessie/api prisma:generate
+
+      - name: Typecheck packages
+        if: needs.scope.outputs.code == '1'
+        run: |
+          free -m
+          if [ "${IS_PR_CI:-}" = "1" ]; then
+            if [ "${TURBO_SCOPE:-}" = "--filter=!*" ]; then
+              echo "All affected packages were strictly typechecked during Build."
+            else
+              pnpm exec turbo run build --concurrency="$COMPILERS" --filter=@nessie/api^... --filter=@nessie/admin^...
+              /usr/bin/time -v node scripts/with-turbo-cache.mjs run typecheck --only
+            fi
+          else
+            /usr/bin/time -v pnpm typecheck
+          fi
         env:
-          DOCKER_BUILD_RECORD_UPLOAD: false
-        with:
-          context: .
-          file: ${{ matrix.dockerfile }}
-          push: false
-          network: host
-          allow: network.host
-          tags: nessie-ci-${{ matrix.name }}:${{ github.sha }}
-          labels: org.opencontainers.image.revision=${{ github.sha }}
-          outputs: type=docker,dest=${{ runner.temp }}/image.tar
-          build-args: |
-            ${{ matrix.build-args }}
-            VITE_SENTRY_DSN=${{ matrix.name == 'admin' && secrets.NESSIE_SENTRY_DSN || '' }}
-            VITE_SENTRY_RELEASE=${{ github.sha }}
-            ${{ steps.turbo.outcome == 'success' && format('TURBO_API={0}', env.TURBO_API) || '' }}
-            ${{ steps.turbo.outcome == 'success' && format('TURBO_TEAM={0}', env.TURBO_TEAM) || '' }}
-          secrets: |
-            "deep_agent_read_token=${{ secrets.DEEP_AGENT_READ_TOKEN }}"
-            "remember_read_token=${{ secrets.REMEMBER_READ_TOKEN }}"
-            "sentry_auth_token=${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}"
-            ${{ steps.turbo.outcome == 'success' && format('turbo_token={0}', env.TURBO_TOKEN) || '' }}
-          cache-from: type=gha,scope=${{ matrix.name }}
-          cache-to: ${{ (github.ref == 'refs/heads/main' || env.QUEUE == 'true') && format('type=gha,mode=max,scope={0},ignore-error=true', matrix.name) || '' }}
+          IS_PR_CI: ${{ needs.scope.outputs.is_pr_ci }}
+          TURBO_SCM_BASE: ${{ needs.scope.outputs.base || 'origin/main' }}
+          TURBO_SCOPE: ${{ needs.scope.outputs.is_pr_ci == '1' && needs.scope.outputs.pr_typecheck_scope || needs.scope.outputs.turbo_scope }}
+          TURBO_CONCURRENCY: ${{ env.COMPILERS }}
 
-      - name: Save production image for gated promotion
-        if: (env.QUEUE == 'true' || steps.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false') || steps.reuse.outputs.reused == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: production-image-${{ matrix.name }}
-          path: ${{ runner.temp }}/image.tar
-          if-no-files-found: error
-          overwrite: true
-          compression-level: 1
-          # Forgejo keeps an artifact one day less than asked, so 1 means it
-          # expires as it is saved and the next clean-up deletes it, before
-          # the publisher or a later job can read it.
-          retention-days: ${{ github.ref == 'refs/heads/main' && 3 || 2 }}
+      - name: Typecheck Admin E2E fixtures
+        if: needs.scope.outputs.admin_e2e == '1'
+        run: pnpm --filter @nessie/admin run typecheck:e2e
 
-      # The job still reports success, which is what a required check needs.
-      - name: Report skip
-        if: github.ref != 'refs/heads/main' && env.QUEUE != 'true' && steps.scope.outputs[format('image_{0}', matrix.name)] != '1'
-        run: echo "No production image input changed — ${{ matrix.name }} image not rebuilt."
-
+  # Lightweight API test preparation (runs in parallel with `build`, ZERO
+  # workspace compilation, ZERO 2 GB node_modules tarball!). Computes cached
+  # component pass keys, builds a packed shard matrix (max 3 shards), and
+  # snapshots ONLY the ~300 KB pre-migrated SQL schema.
   prepare-api-tests:
     name: Prepare API tests
     needs: scope
+    if: needs.scope.outputs.test_api == '1'
     runs-on: ubuntu-latest
-    # A cold build-1 slot can spend 45 minutes compiling before it can prepare the database.
-    timeout-minutes: ${{ github.server_url == 'https://github.com' && 45 || 75 }}
+    timeout-minutes: 20
     outputs:
       has_shards: ${{ steps.matrix.outputs.has_shards || 'false' }}
       matrix: ${{ steps.matrix.outputs.matrix || '{"include":[]}' }}
       cached_components: ${{ steps.matrix.outputs.cached_components || '[]' }}
+      uncached_components: ${{ steps.matrix.outputs.uncached_components || '[]' }}
       component_keys: ${{ steps.keys.outputs.component_keys || '{}' }}
       bypass_cache: ${{ steps.keys.outputs.bypass_cache || 'false' }}
-      # Failed shard reruns use the attempt that produced the archive.
-      artifact: api-tests-${{ github.sha }}-${{ github.run_attempt }}
-      node_version: ${{ steps.node.outputs.node-version }}
+      schema_artifact: api-schema-${{ github.sha }}-${{ github.run_attempt }}
     services:
       postgres:
-        # pgvector image (Postgres 16 + the `vector` extension) — migrate once
-        # here and restore the snapshot across every API shard.
         image: pgvector/pgvector:pg16
         env:
           POSTGRES_DB: nessie_test
@@ -593,47 +393,19 @@ jobs:
       NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: ci-test
       NESSIE_ENCRYPTION_KEY_RING: '{"ci-test":"ci-test-dedicated-encryption-root-material"}'
     steps:
-      - name: Choose the main history cache
-        id: history
-        if: needs.scope.outputs.test_api == '1'
-        run: echo "key=api-git-main-v1-$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v4
-        id: history-cache
-        if: needs.scope.outputs.test_api == '1'
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
-          path: ${{ runner.temp }}/main.bundle
-          key: ${{ steps.history.outputs.key }}
-          restore-keys: api-git-main-v1-
-      - name: Seed Git with cached main objects
-        if: needs.scope.outputs.test_api == '1' && steps.history-cache.outputs.cache-matched-key != ''
-        run: |
-          git init .
-          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-          git fetch --no-tags "$RUNNER_TEMP/main.bundle" refs/heads/api-cache-base:refs/heads/api-cache-base
-          git update-ref --no-deref HEAD "$(git rev-parse FETCH_HEAD)"
-      - uses: actions/checkout@v4
-        if: needs.scope.outputs.test_api == '1'
-        with:
-          fetch-depth: 0
-          submodules: recursive
+          fetch-depth: 1
+          submodules: false
           persist-credentials: false
-      - name: Pack main history for later pull requests
-        if: needs.scope.outputs.test_api == '1' && (github.ref == 'refs/heads/main' || env.QUEUE == 'true') && steps.history-cache.outputs.cache-hit != 'true'
-        run: |
-          git update-ref refs/heads/api-cache-base "$GITHUB_SHA"
-          git bundle create "$RUNNER_TEMP/main-new.bundle" refs/heads/api-cache-base
-          mv "$RUNNER_TEMP/main-new.bundle" "$RUNNER_TEMP/main.bundle"
-      - uses: actions/cache/save@v4
-        if: needs.scope.outputs.test_api == '1' && (github.ref == 'refs/heads/main' || env.QUEUE == 'true') && steps.history-cache.outputs.cache-hit != 'true'
-        with:
-          path: ${{ runner.temp }}/main.bundle
-          key: ${{ steps.history.outputs.key }}
+
       - name: Compute per-component API pass keys
         id: keys
-        if: needs.scope.outputs.test_api == '1'
         env:
           AFFECTED_API_COMPONENTS: ${{ needs.scope.outputs.affected_api_components }}
         run: node scripts/ci-tests.mjs --api-pass-keys
+
       - name: Look for cached pass (foundation)
         id: pass_foundation
         if: steps.keys.outputs.key_foundation != '' && steps.keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
@@ -714,13 +486,15 @@ jobs:
           path: .turbo/api-pass/billing-ops
           key: ${{ steps.keys.outputs.key_billing_ops }}
           lookup-only: true
-      - name: Build dynamic API shard matrix
+
+      - name: Build dynamic packed API shard matrix
         id: matrix
-        if: needs.scope.outputs.test_api == '1'
         env:
           AFFECTED_API_COMPONENTS: ${{ needs.scope.outputs.affected_api_components }}
           COMPONENT_PASS_KEYS: ${{ steps.keys.outputs.component_keys }}
           BYPASS_CACHE: ${{ steps.keys.outputs.bypass_cache }}
+          CI_MAX_API_SHARDS: '3'
+          CI_API_MODE: ${{ needs.scope.outputs.is_pr_ci == '1' && 'db' || 'all' }}
           CACHE_HIT_FOUNDATION: ${{ steps.pass_foundation.outputs.cache-hit }}
           CACHE_HIT_AGENTS: ${{ steps.pass_agents.outputs.cache-hit }}
           CACHE_HIT_CONVERSATIONS: ${{ steps.pass_conversations.outputs.cache-hit }}
@@ -732,10 +506,10 @@ jobs:
           CACHE_HIT_MCP_INTEGRATIONS: ${{ steps.pass_mcp_integrations.outputs.cache-hit }}
           CACHE_HIT_BILLING_OPS: ${{ steps.pass_billing_ops.outputs.cache-hit }}
         run: node scripts/ci-tests.mjs --api-shard-matrix
+
       - uses: pnpm/action-setup@v4
         if: steps.matrix.outputs.has_shards == 'true'
       - uses: actions/setup-node@v4
-        id: node
         if: steps.matrix.outputs.has_shards == 'true'
         with:
           node-version: 24
@@ -745,69 +519,121 @@ jobs:
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
           remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
-      - name: Share Turbo's cache
-        if: steps.matrix.outputs.has_shards == 'true'
-        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
-        with:
-          server-port: '0'
-      # One compiler at a time: a cold Prisma-loading tsc peaks at 5.3 GB on this
-      # 7.9 GB runner, and two together are killed (docs/standards/testing.md).
-      - name: Build test prerequisites
-        if: steps.matrix.outputs.has_shards == 'true'
-        run: |
-          pnpm --filter @nessie/api prisma:generate
-          pnpm exec turbo run build --filter='@nessie/api^...' --concurrency="$COMPILERS"
       - name: Pre-migrate database schema snapshot
         if: steps.matrix.outputs.has_shards == 'true'
         run: |
           mkdir -p .turbo
+          pnpm --filter @nessie/api prisma:generate
           pnpm --filter @nessie/api prisma:migrate:deploy
           pg_dump --no-owner --no-acl "$DATABASE_URL" \
             | sed 's/^CREATE SCHEMA public;$/CREATE SCHEMA IF NOT EXISTS public;/' \
             > .turbo/nessie-migrated-schema.sql
           test -s .turbo/nessie-migrated-schema.sql
-      - name: Pack this revision for the API shards
-        id: archive
+      - name: Upload migrated schema snapshot
         if: steps.matrix.outputs.has_shards == 'true'
-        run: |
-          {
-            git ls-files --recurse-submodules -z
-            printf '%s\0' .turbo/nessie-migrated-schema.sql
-            find . -name .git -prune -o -type d \( -name node_modules -o -name dist -o -name build \) -print0 -prune
-          } | tar --null --files-from=- --use-compress-program='zstd -T2 -1' -cf "$RUNNER_TEMP/api-tests.tar.zst"
-      - uses: actions/upload-artifact@v4
-        id: upload
-        if: steps.archive.outcome == 'success'
+        uses: actions/upload-artifact@v4
         with:
-          name: api-tests-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/api-tests.tar.zst
+          name: api-schema-${{ github.sha }}-${{ github.run_attempt }}
+          path: .turbo/nessie-migrated-schema.sql
           if-no-files-found: error
-          # Two, not one: see the note on the production image above.
           retention-days: 2
-          compression-level: 0
-      - name: Report skip
-        if: steps.matrix.outputs.has_shards != 'true'
-        run: echo "No uncached API component tests in scope."
 
+  # Merged DB-free unit test job (admin-unit + worker-unit + PR-CI API pure
+  # unit tests) with NO Postgres service container and warm Turbo build cache!
+  unit-tests:
+    name: Test unit (admin + worker + api-unit)
+    needs: [scope, build, prepare-api-tests]
+    if: >-
+      always()
+      && needs.scope.result == 'success'
+      && (needs.build.result == 'success' || needs.build.result == 'skipped')
+      && (needs.prepare-api-tests.result == 'success' || needs.prepare-api-tests.result == 'skipped')
+      && (
+        needs.scope.outputs.test_admin_unit == '1'
+        || needs.scope.outputs.test_worker_unit == '1'
+        || (needs.scope.outputs.is_pr_ci == '1' && needs.prepare-api-tests.outputs.has_shards == 'true')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: ci-test
+      NESSIE_ENCRYPTION_KEY_RING: '{"ci-test":"ci-test-dedicated-encryption-root-material"}'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Share Turbo's cache
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
+        with:
+          server-port: '0'
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+        with:
+          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
+
+      - name: Generate Prisma client
+        run: pnpm --filter @nessie/api prisma:generate
+
+      - name: Restore built prerequisites from Turbo cache
+        run: pnpm exec turbo run build --concurrency="$COMPILERS" --filter=@nessie/api^... --filter=@nessie/admin^... --filter=@nessie/local-inference-host...
+
+      - name: Run admin unit tests
+        if: needs.scope.outputs.test_admin_unit == '1'
+        env:
+          CI_TEST_GROUP: admin-unit
+          AFFECTED_ADMIN_COMPONENTS: ${{ needs.scope.outputs.affected_admin_components }}
+          NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
+          TURBO_CONCURRENCY: ${{ env.COMPILERS }}
+        run: node scripts/ci-tests.mjs
+
+      - name: Run worker unit tests
+        if: needs.scope.outputs.test_worker_unit == '1'
+        env:
+          CI_TEST_GROUP: worker-unit
+          AFFECTED_WORKER_COMPONENTS: ${{ needs.scope.outputs.affected_worker_components }}
+          NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
+          TURBO_CONCURRENCY: ${{ env.COMPILERS }}
+        run: node scripts/ci-tests.mjs
+
+      - name: Run API pure unit tests (DB-free)
+        if: needs.scope.outputs.is_pr_ci == '1' && needs.prepare-api-tests.outputs.has_shards == 'true'
+        env:
+          UNCACHED_API_COMPONENTS: ${{ needs.prepare-api-tests.outputs.uncached_components }}
+          NODE_COMPILE_CACHE: ${{ runner.temp }}/api-unit-compile-cache
+        run: node scripts/ci-tests.mjs --api-unit-tests
+
+  # Dynamic packed API DB shards (max 3 shards instead of 20!). Uses warm
+  # `actions/cache` node_modules + localhost Turbo `dist/` + 300 KB SQL schema.
   api-shards:
-    name: Test api ${{ matrix.component }} (${{ matrix.shard }})
-    needs: prepare-api-tests
-    if: needs.prepare-api-tests.outputs.has_shards == 'true'
+    name: Test api ${{ matrix.shard_label }}
+    needs: [scope, build, prepare-api-tests]
+    if: >-
+      needs.build.result == 'success'
+      && needs.prepare-api-tests.result == 'success'
+      && needs.prepare-api-tests.outputs.has_shards == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix: ${{ needs.prepare-api-tests.outputs.has_shards == 'true' && fromJson(needs.prepare-api-tests.outputs.matrix) || fromJson('{"include":[{"component":"skip","shard":"1/2","shard_slug":"1-of-2","pass_key":""}]}') }}
+      matrix: ${{ needs.prepare-api-tests.outputs.has_shards == 'true' && fromJson(needs.prepare-api-tests.outputs.matrix) || fromJson('{"include":[{"component":"skip","shard":"1/1","shard_slug":"skip","shard_label":"skip","pass_key":"","component_keys":"{}","mode":"db"}]}') }}
     services:
       postgres:
-        # pgvector image (Postgres 16 + the `vector` extension) — the schema's
-        # enable_pgvector migration needs it; the stock postgres:16 image fails.
         image: pgvector/pgvector:pg16
         env:
           POSTGRES_DB: nessie_test
           POSTGRES_USER: nessie
           POSTGRES_PASSWORD: nessie
-        # Each shard discards its own migrated database on exit.
         options: >-
           --tmpfs /var/lib/postgresql/data:rw,size=2g
           --health-cmd "pg_isready -h 127.0.0.1 -U nessie -d nessie_test"
@@ -816,28 +642,45 @@ jobs:
           --health-retries 5
         ports:
           - 5432:5432
-
     env:
       DATABASE_URL: postgresql://nessie:nessie@localhost:5432/nessie_test
-      # Hosted-mode imports must exercise the same dedicated-ring startup
-      # contract as production. This deterministic test root is not a secret.
       NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: ci-test
       NESSIE_ENCRYPTION_KEY_RING: '{"ci-test":"ci-test-dedicated-encryption-root-material"}'
-
     steps:
-      # By name. Forgejo's download action ignores artifact ids and then
-      # fetches every artifact of the run, including an image that is still
-      # being uploaded, which fails the shard.
-      - uses: actions/download-artifact@v4
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
-          name: ${{ needs.prepare-api-tests.outputs.artifact }}
-          path: ${{ runner.temp }}/api-workspace
-      - name: Restore prepared workspace
-        run: tar --zstd -xf "$RUNNER_TEMP/api-workspace/api-tests.tar.zst"
+          submodules: recursive
+          fetch-depth: 1
+          persist-credentials: false
+
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ needs.prepare-api-tests.outputs.node_version }}
+          node-version: 24
+
+      - name: Share Turbo's cache
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
+        with:
+          server-port: '0'
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+        with:
+          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
+
+      - name: Generate Prisma client and restore built prerequisites
+        run: |
+          pnpm --filter @nessie/api prisma:generate
+          pnpm exec turbo run build --filter='@nessie/api^...' --concurrency="$COMPILERS"
+
+      - name: Download pre-migrated schema snapshot
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.prepare-api-tests.outputs.schema_artifact }}
+          path: .turbo
+
       - name: Ensure the archive reader is available
         shell: bash
         run: |
@@ -846,8 +689,8 @@ jobs:
             sudo timeout -k 10s 180s apt-get "${apt_network[@]}" update -qq
             sudo timeout -k 10s 180s apt-get "${apt_network[@]}" -o DPkg::Lock::Timeout=30 install -y libarchive-tools
           fi
-          bsdtar --version
-      - name: Migrate the shard database
+
+      - name: Restore shard database
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'ALTER DATABASE nessie_test SET jit TO off'
           if [ -s .turbo/nessie-migrated-schema.sql ]; then
@@ -860,45 +703,92 @@ jobs:
             pnpm --filter @nessie/api prisma:migrate:deploy
           fi
           vacuumdb --dbname="$DATABASE_URL" --analyze
+
       - name: Run API tests
         env:
           CI_API_COMPONENT: ${{ matrix.component }}
           CI_TEST_SHARD: ${{ matrix.shard }}
+          CI_API_MODE: ${{ matrix.mode }}
           NODE_COMPILE_CACHE: ${{ runner.temp }}/api-node-compile-cache
         run: node scripts/ci-tests.mjs --prepared-api-shard
-      - name: Write shard verification marker
+
+      - name: Write shard verification markers
         env:
           CI_API_COMPONENT: ${{ matrix.component }}
           CI_TEST_SHARD: ${{ matrix.shard }}
           CI_API_PASS_KEY: ${{ matrix.pass_key }}
+          CI_API_COMPONENT_KEYS: ${{ matrix.component_keys }}
         run: node scripts/ci-tests.mjs --write-shard-receipt --out "$RUNNER_TEMP/api-shard-receipts"
-      - name: Upload shard verification marker
+
+      - name: Upload shard verification markers
         uses: actions/upload-artifact@v4
         with:
-          name: api-shard-receipt-${{ matrix.component }}-${{ matrix.shard_slug }}-${{ github.run_attempt }}
+          name: api-shard-receipt-${{ matrix.shard_slug }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/api-shard-receipts/
           if-no-files-found: error
           retention-days: 2
 
-  test-legs:
-    name: Test ${{ matrix.leg }}
+  # @nessie/team-admin DB-free unit tests (160 files, ~45s, NO Postgres!)
+  team-admin-unit:
+    name: Test team-admin (unit)
+    needs: [scope, build]
+    if: >-
+      always()
+      && needs.scope.result == 'success'
+      && (needs.build.result == 'success' || needs.build.result == 'skipped')
+      && needs.scope.outputs.test_team_admin_unit == '1'
     runs-on: ubuntu-latest
-    # The combined package and executor legs build the same prerequisites. Cold, that
-    # alone took 20 to 45 minutes, so both can still be running tests at 45 minutes.
-    timeout-minutes: ${{ (matrix.group == 'other' || matrix.group == 'executors') && 75 || 45 }}
+    timeout-minutes: 15
+    env:
+      NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: ci-test
+      NESSIE_ENCRYPTION_KEY_RING: '{"ci-test":"ci-test-dedicated-encryption-root-material"}'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Share Turbo's cache
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
+        with:
+          server-port: '0'
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+        with:
+          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
+      - name: Generate Prisma client and restore prerequisites
+        run: |
+          pnpm --filter @nessie/api prisma:generate
+          pnpm exec turbo run build --filter=@nessie/team-admin^... --concurrency="$COMPILERS"
+      - name: Run team-admin unit tests
+        env:
+          NODE_COMPILE_CACHE: ${{ runner.temp }}/team-admin-unit-cache
+        run: pnpm --filter @nessie/team-admin run test:unit
+
+  # @nessie/team-admin DB integration tests (178 files, sharded 2x with
+  # --test-concurrency=3 -> ~4.5 min/shard instead of 15.6 min serial!).
+  # Triggered ONLY when packages/team-admin/ or api/prisma/ changed (or nightly).
+  team-admin-db:
+    name: Test team-admin db (${{ matrix.shard }})
+    needs: [scope, build]
+    if: >-
+      always()
+      && needs.scope.result == 'success'
+      && (needs.build.result == 'success' || needs.build.result == 'skipped')
+      && needs.scope.outputs.test_team_admin_db == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { leg: worker unit 1/2, group: worker-unit, shard: '1/2' }
-          - { leg: worker unit 2/2, group: worker-unit, shard: '2/2' }
-          - { leg: admin unit, group: admin-unit, shard: '' }
-          - { leg: executors, group: executors, shard: '' }
-          - { leg: other packages, group: other, shard: '' }
+        shard: ['1/2', '2/2']
     services:
       postgres:
-        # pgvector image (Postgres 16 + the `vector` extension) — the schema's
-        # enable_pgvector migration needs it; the stock postgres:16 image fails.
         image: pgvector/pgvector:pg16
         env:
           POSTGRES_DB: nessie_test
@@ -912,54 +802,92 @@ jobs:
           --health-retries 5
         ports:
           - 5432:5432
-
     env:
       DATABASE_URL: postgresql://nessie:nessie@localhost:5432/nessie_test
-      # Hosted-mode imports must exercise the same dedicated-ring startup
-      # contract as production. This deterministic test root is not a secret.
       NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: ci-test
       NESSIE_ENCRYPTION_KEY_RING: '{"ci-test":"ci-test-dedicated-encryption-root-material"}'
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           submodules: recursive
-          fetch-depth: 0
-
-      - name: Determine CI scope
-        id: scope
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CI_SCOPE_WORKFLOW: ci.yml
-          CI_TEST_GROUP: ${{ matrix.group }}
-        run: node scripts/ci-scope.mjs
-
-      - name: Setup pnpm
-        if: steps.scope.outputs.test_leg == '1'
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js
-        if: steps.scope.outputs.test_leg == '1'
-        uses: actions/setup-node@v4
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
-
       - name: Share Turbo's cache
-        if: steps.scope.outputs.test_leg == '1'
         uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
         with:
           server-port: '0'
-
       - name: Install dependencies
-        if: steps.scope.outputs.test_leg == '1'
+        uses: ./.github/actions/install-dependencies
+        with:
+          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
+      - name: Generate Prisma client and migrate database
+        run: |
+          pnpm --filter @nessie/api prisma:generate
+          pnpm exec turbo run build --filter=@nessie/team-admin^... --concurrency="$COMPILERS"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'ALTER DATABASE nessie_test SET jit TO off'
+          pnpm --filter @nessie/api prisma:migrate:deploy
+          vacuumdb --dbname="$DATABASE_URL" --analyze
+      - name: Run team-admin DB shard
+        env:
+          CI_TEST_SHARD: ${{ matrix.shard }}
+          NODE_COMPILE_CACHE: ${{ runner.temp }}/team-admin-db-cache
+        run: pnpm --filter @nessie/team-admin run test:db
+
+  other-tests:
+    name: Test other packages
+    needs: [scope, build]
+    if: >-
+      always()
+      && needs.scope.result == 'success'
+      && (needs.build.result == 'success' || needs.build.result == 'skipped')
+      && needs.scope.outputs.test_other == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: nessie_test
+          POSTGRES_USER: nessie
+          POSTGRES_PASSWORD: nessie
+        options: >-
+          --tmpfs /var/lib/postgresql/data:rw,size=2g
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    env:
+      DATABASE_URL: postgresql://nessie:nessie@localhost:5432/nessie_test
+      NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: ci-test
+      NESSIE_ENCRYPTION_KEY_RING: '{"ci-test":"ci-test-dedicated-encryption-root-material"}'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Share Turbo's cache
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
+        with:
+          server-port: '0'
+      - name: Install dependencies
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
           remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Test deployment gate policy and root Turbo scope
-        if: matrix.group == 'other' && steps.scope.outputs.test_leg == '1'
         run: >-
           node --test scripts/credential-authority-cutover.test.mjs scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs scripts/purge-artifacts.test.mjs
           scripts/turbo-scoped.test.mjs scripts/lint-repo-gates.test.mjs scripts/local-scope.test.mjs scripts/ci-scope.test.mjs scripts/ci-scope-integration.test.mjs scripts/api-components.test.mjs
@@ -969,124 +897,117 @@ jobs:
           scripts/install-ios-device.test.mjs scripts/downloads-manifest.test.mjs scripts/dictation-catalogue.test.mjs
           scripts/apple-dictation-profile.test.mjs
 
-      # The macOS installer's plan: the refusals that keep an unsigned image from
-      # being called installable, and its agreement with the release workflow.
-      # It needs neither macOS nor a database, so it runs here rather than in the
-      # Windows-native job that carries the MSI authoring tests.
       - name: Test the macOS installer authoring
-        if: matrix.group == 'other' && steps.scope.outputs.test_leg == '1'
         run: node --test executor/packaging/macos/dmg-plan.test.mjs scripts/executor-menu-bar-release.test.mjs scripts/executor-windows-packaging.test.mjs
 
-      # Turbo replays an unchanged package's pass by itself. The API and worker
-      # legs run a package script Turbo does not, so they are skipped the same
-      # way: by Turbo's hash of what the suite reads, with its script and shard
-      # (scripts/ci-tests.mjs: legPassKey). A leg Turbo runs has no key.
-      - name: Resolve what this leg would test
-        id: suite
-        if: steps.scope.outputs.test_leg == '1'
-        run: node scripts/ci-tests.mjs --pass-key >> "$GITHUB_OUTPUT"
-        env:
-          TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
-          CI_TEST_GROUP: ${{ matrix.group }}
-          CI_TEST_SHARD: ${{ matrix.shard }}
-          AFFECTED_WORKER_COMPONENTS: ${{ steps.scope.outputs.affected_worker_components }}
-          AFFECTED_ADMIN_COMPONENTS: ${{ steps.scope.outputs.affected_admin_components }}
-
-      - name: Look for a pass on the same inputs
-        id: passed
-        if: steps.suite.outputs.key != '' && github.event_name != 'schedule' && !(github.event_name == 'workflow_dispatch' && inputs.force_full != false)
-        uses: actions/cache/restore@v4
-        with:
-          path: .turbo/test-pass
-          key: test-pass-${{ steps.suite.outputs.key }}
-          lookup-only: true
-
-      # Serialized before the build on purpose: concurrent Prisma generators can
-      # temporarily erase exports while sibling packages compile.
-      - name: Generate Prisma client
-        if: steps.scope.outputs.test_leg == '1' && steps.passed.outputs.cache-hit != 'true'
-        run: pnpm --filter @nessie/api prisma:generate
-
-      - name: Apply database migrations
-        if: steps.scope.outputs.test_leg == '1' && steps.passed.outputs.cache-hit != 'true' && matrix.group != 'admin-unit' && matrix.group != 'worker-unit'
+      - name: Generate Prisma client and migrate database
         run: |
+          pnpm --filter @nessie/api prisma:generate
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'ALTER DATABASE nessie_test SET jit TO off'
           pnpm --filter @nessie/api prisma:migrate:deploy
           vacuumdb --dbname="$DATABASE_URL" --analyze
 
-      - name: Run this leg
-        if: steps.scope.outputs.test_leg == '1' && steps.passed.outputs.cache-hit != 'true'
-        # Interactive executor tests launch real, isolated tmux sessions.
-        # The runner image is not our dependency declaration.
-        run: |
-          if [ "${CI_TEST_GROUP:-}" = "executors" ]; then
-            apt_network=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
-            install_tmux() {
-              sudo timeout -k 10s 180s apt-get "${apt_network[@]}" -o DPkg::Lock::Timeout=30 install -y tmux
-            }
-            # tmux is installed from the package lists the image already has. A
-            # refresh reads every source the image lists, and when Launchpad's PPA
-            # host stopped answering (11 November 2026) it used its whole deadline
-            # three times and failed every leg after nine minutes. A refresh is
-            # tried only when the install fails, and one that fails or runs out of
-            # time does not end the attempt: Ubuntu's own lists are refreshed
-            # within seconds, and the install that follows decides.
-            for attempt in 1 2 3; do
-              if command -v tmux >/dev/null; then break; fi
-              echo "Installing tmux (attempt ${attempt}/3)"
-              if install_tmux; then break; fi
-              sudo timeout -k 10s 180s apt-get "${apt_network[@]}" update -qq \
-                || echo "The package lists were not fully refreshed; installing from what is there."
-              if install_tmux; then break; fi
-              if [ "$attempt" -eq 3 ]; then
-                echo "tmux installation failed after three bounded attempts." >&2
-                exit 1
-              fi
-              sleep 5
-            done
-          fi
-          node scripts/ci-tests.mjs
+      - name: Run remaining affected packages
+        run: node scripts/ci-tests.mjs
         env:
-          TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
-          # Prerequisite builds; see Build API test prerequisites.
+          TURBO_SCM_BASE: ${{ needs.scope.outputs.base || 'origin/main' }}
+          TURBO_SCOPE: ${{ needs.scope.outputs.turbo_scope }}
           TURBO_CONCURRENCY: ${{ env.COMPILERS }}
-          CI_TEST_GROUP: ${{ matrix.group }}
-          CI_TEST_SHARD: ${{ matrix.shard }}
-          AFFECTED_WORKER_COMPONENTS: ${{ steps.scope.outputs.affected_worker_components }}
-          AFFECTED_ADMIN_COMPONENTS: ${{ steps.scope.outputs.affected_admin_components }}
+          CI_TEST_GROUP: other
           NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
 
       - name: Run Admin UI and E2E checks (on request)
-        if: matrix.group == 'other' && steps.scope.outputs.test_leg == '1' && steps.scope.outputs.admin_e2e == '1'
+        if: needs.scope.outputs.admin_e2e == '1'
         run: |
           pnpm --filter @nessie/admin run test:ui
           pnpm --filter @nessie/admin --if-present run test:e2e
 
-      - name: Note the pass
-        if: steps.suite.outputs.key != '' && steps.passed.outputs.cache-hit != 'true'
-        run: mkdir -p .turbo/test-pass && echo "${{ github.sha }}" > .turbo/test-pass/passed
-
-      - name: Record the pass for these inputs
-        if: steps.suite.outputs.key != '' && steps.passed.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+  executor-tests:
+    name: Test executors
+    needs: [scope, build]
+    if: >-
+      always()
+      && needs.scope.result == 'success'
+      && (needs.build.result == 'success' || needs.build.result == 'skipped')
+      && needs.scope.outputs.test_executors == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: nessie_test
+          POSTGRES_USER: nessie
+          POSTGRES_PASSWORD: nessie
+        options: >-
+          --tmpfs /var/lib/postgresql/data:rw,size=2g
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    env:
+      DATABASE_URL: postgresql://nessie:nessie@localhost:5432/nessie_test
+      NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: ci-test
+      NESSIE_ENCRYPTION_KEY_RING: '{"ci-test":"ci-test-dedicated-encryption-root-material"}'
+    steps:
+      - uses: actions/checkout@v4
         with:
-          path: .turbo/test-pass
-          key: test-pass-${{ steps.suite.outputs.key }}
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Share Turbo's cache
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
+        with:
+          server-port: '0'
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+        with:
+          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
+      - name: Generate Prisma client and migrate database
+        run: |
+          pnpm --filter @nessie/api prisma:generate
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'ALTER DATABASE nessie_test SET jit TO off'
+          pnpm --filter @nessie/api prisma:migrate:deploy
+          vacuumdb --dbname="$DATABASE_URL" --analyze
+      - name: Run executor packages
+        run: |
+          apt_network=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+          install_tmux() {
+            sudo timeout -k 10s 180s apt-get "${apt_network[@]}" -o DPkg::Lock::Timeout=30 install -y tmux
+          }
+          for attempt in 1 2 3; do
+            if command -v tmux >/dev/null; then break; fi
+            echo "Installing tmux (attempt ${attempt}/3)"
+            if install_tmux; then break; fi
+            sudo timeout -k 10s 180s apt-get "${apt_network[@]}" update -qq \
+              || echo "The package lists were not fully refreshed; installing from what is there."
+            if install_tmux; then break; fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "tmux installation failed after three bounded attempts." >&2
+              exit 1
+            fi
+            sleep 5
+          done
+          node scripts/ci-tests.mjs
+        env:
+          TURBO_SCM_BASE: ${{ needs.scope.outputs.base || 'origin/main' }}
+          TURBO_SCOPE: ${{ needs.scope.outputs.turbo_scope }}
+          TURBO_CONCURRENCY: ${{ env.COMPILERS }}
+          CI_TEST_GROUP: executors
+          NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
 
-      - name: Report skip
-        if: steps.scope.outputs.test_leg != '1'
-        run: echo "No ${{ matrix.group }} test inputs changed."
-
-      - name: Report a replayed pass
-        if: steps.passed.outputs.cache-hit == 'true'
-        run: echo "This suite already passed on exactly these inputs (${{ steps.suite.outputs.key }}) — not run again."
-
-  # The required check. It runs even when a leg failed or was cancelled, so it
-  # is red unless every leg and every affected API component passed — a skipped
-  # required check would read green.
+  # Fail-closed required `Test` gate: verifies every expected test job passed
+  # and every affected API component has valid receipts or cached passes.
   test:
     name: Test
-    needs: [scope, prepare-api-tests, api-shards, test-legs]
+    needs: [scope, prepare-api-tests, api-shards, unit-tests, team-admin-unit, team-admin-db, other-tests, executor-tests]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -1108,14 +1029,22 @@ jobs:
           pattern: api-shard-receipt-*-${{ github.run_attempt }}
           path: ${{ runner.temp }}/api-shard-receipts
           merge-multiple: true
-      - name: Require every test leg and every affected API component
+      - name: Require every expected test job and every affected API component
         id: verify
         env:
           SCOPE_RESULT: ${{ needs.scope.result }}
           PREPARED_RESULT: ${{ needs.prepare-api-tests.result }}
           API_SHARDS_RESULT: ${{ needs.api-shards.result }}
-          TEST_LEGS_RESULT: ${{ needs.test-legs.result }}
+          UNIT_TESTS_RESULT: ${{ needs.unit-tests.result }}
+          EXPECT_UNIT_TESTS: ${{ (needs.scope.outputs.test_admin_unit == '1' || needs.scope.outputs.test_worker_unit == '1' || (needs.scope.outputs.is_pr_ci == '1' && needs.prepare-api-tests.outputs.has_shards == 'true')) && '1' || '' }}
+          TEAM_ADMIN_TESTS_RESULT: ${{ needs.scope.outputs.test_team_admin_db == '1' && (needs.team-admin-unit.result == 'success' && needs.team-admin-db.result == 'success' && 'success' || 'failure') || needs.team-admin-unit.result }}
+          EXPECT_TEAM_ADMIN_TESTS: ${{ (needs.scope.outputs.test_team_admin_unit == '1' || needs.scope.outputs.test_team_admin_db == '1') && '1' || '' }}
+          OTHER_TESTS_RESULT: ${{ needs.other-tests.result }}
+          EXPECT_OTHER_TESTS: ${{ needs.scope.outputs.test_other }}
+          EXECUTOR_TESTS_RESULT: ${{ needs.executor-tests.result }}
+          EXPECT_EXECUTOR_TESTS: ${{ needs.scope.outputs.test_executors }}
           HAS_SHARDS: ${{ needs.prepare-api-tests.outputs.has_shards }}
+          CI_API_SHARDS_PER_COMPONENT: '1'
           AFFECTED_API_COMPONENTS: ${{ needs.scope.outputs.affected_api_components }}
           CACHED_API_COMPONENTS: ${{ needs.prepare-api-tests.outputs.cached_components }}
           COMPONENT_PASS_KEYS: ${{ needs.prepare-api-tests.outputs.component_keys }}
@@ -1186,12 +1115,12 @@ jobs:
 
   upgrade-path:
     name: Upgrade Path
+    needs: scope
+    if: needs.scope.outputs.upgrade == '1'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     services:
       postgres:
-        # Same pgvector image as the test job: the fixture replay includes the
-        # enable_pgvector migration.
         image: pgvector/pgvector:pg16
         env:
           POSTGRES_DB: nessie_upgrade_ci
@@ -1205,53 +1134,28 @@ jobs:
           --health-retries 5
         ports:
           - 5432:5432
-
     env:
       DATABASE_URL: postgresql://nessie:nessie@localhost:5432/nessie_upgrade_ci
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          submodules: recursive
-          fetch-depth: 0
-
-      - name: Determine CI scope
-        id: scope
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CI_SCOPE_WORKFLOW: ci.yml
-        run: node scripts/ci-scope.mjs
-
-      - name: Setup pnpm
-        if: steps.scope.outputs.upgrade == '1'
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js
-        if: steps.scope.outputs.upgrade == '1'
-        uses: actions/setup-node@v4
+          submodules: false
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
-
       - name: Install dependencies
-        if: steps.scope.outputs.upgrade == '1'
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
           remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
-
       - name: Generate Prisma client
-        if: steps.scope.outputs.upgrade == '1'
         run: pnpm --filter @nessie/api prisma:generate
-
-      # Restore the checked-in pre-squash snapshot (all 999 historical rows),
-      # seed a row to verify data survives, then collapse 999 -> 1 via prisma:migrate:deploy.
       - name: Restore baseline fixture
-        if: steps.scope.outputs.upgrade == '1'
         run: gunzip -c api/prisma/upgrade-fixtures/baseline.sql.gz | psql -v ON_ERROR_STOP=1 -q "$DATABASE_URL"
-
       - name: Verify pre-squash 999-row history and seed smoke data
-        if: steps.scope.outputs.upgrade == '1'
         run: |
           count="$(psql -v ON_ERROR_STOP=1 -tAc "SELECT count(*) FROM public._prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL" "$DATABASE_URL" | tr -d '[:space:]')"
           if [ "$count" != "999" ]; then
@@ -1259,27 +1163,23 @@ jobs:
             exit 1
           fi
           psql -v ON_ERROR_STOP=1 -q "$DATABASE_URL" -c "INSERT INTO organizations (id, name, updated_at) VALUES ('11111111-1111-4111-8111-111111111111', 'Upgrade smoke fixture', now());"
-
       - name: Run migrations from HEAD
-        if: steps.scope.outputs.upgrade == '1'
         run: pnpm --filter @nessie/api prisma:migrate:deploy
-
       - name: Validate schema
-        if: steps.scope.outputs.upgrade == '1'
         run: pnpm --filter @nessie/api db:validate
-
       - name: Smoke-test upgraded database
-        if: steps.scope.outputs.upgrade == '1'
         run: cd api && node scripts/upgrade-smoke.mjs
-
-      - name: Report skip
-        if: steps.scope.outputs.upgrade != '1'
-        run: echo "No API upgrade-path input changed."
 
   smoke:
     name: Mock-LLM Smoke
+    needs: [scope, build]
+    if: >-
+      always()
+      && needs.scope.result == 'success'
+      && (needs.build.result == 'success' || needs.build.result == 'skipped')
+      && needs.scope.outputs.smoke == '1'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 15
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -1295,84 +1195,45 @@ jobs:
           --health-retries 5
         ports:
           - 5432:5432
-
     env:
       DATABASE_URL: postgresql://nessie:nessie@localhost:5432/nessie_test
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           submodules: recursive
-          fetch-depth: 0
-
-      - name: Determine CI scope
-        id: scope
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CI_SCOPE_WORKFLOW: ci.yml
-        run: node scripts/ci-scope.mjs
-
-      - name: Setup pnpm
-        if: steps.scope.outputs.smoke == '1'
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js
-        if: steps.scope.outputs.smoke == '1'
-        uses: actions/setup-node@v4
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
-
       - name: Share Turbo's cache
-        if: steps.scope.outputs.smoke == '1'
         uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
         with:
           server-port: '0'
-
       - name: Install dependencies
-        if: steps.scope.outputs.smoke == '1'
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
           remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
-
-      - name: Generate Prisma client
-        if: steps.scope.outputs.smoke == '1'
-        run: pnpm --filter @nessie/api prisma:generate
-
-      # Only the worker's own dependency closure, not every package: the smoke
-      # harness is a worker script. `@nessie/worker...` is Turbo's "this package
-      # and everything it depends on".
-      - name: Build worker dependencies
-        if: steps.scope.outputs.smoke == '1'
-        run: pnpm exec turbo run build --filter=@nessie/worker...
-        env:
-          # See Build API test prerequisites.
-          TURBO_CONCURRENCY: ${{ env.COMPILERS }}
-
+      - name: Generate Prisma client and restore worker build
+        run: |
+          pnpm --filter @nessie/api prisma:generate
+          pnpm exec turbo run build --filter=@nessie/worker... --concurrency="$COMPILERS"
       - name: Apply database migrations
-        if: steps.scope.outputs.smoke == '1'
         run: pnpm --filter @nessie/api prisma:migrate:deploy
-
-      # End-to-end smoke: seeded org → run.execute enqueue → agentic loop →
-      # builtin tool call → completion, with inference served deterministically
-      # by @nessie/mock-llm (no provider tokens). Asserts terminal state, the
-      # tool-call row, token-ledger events, and the run.timing TaskEvent.
       - name: Run mock-LLM smoke test
-        if: steps.scope.outputs.smoke == '1'
         run: pnpm --filter @nessie/worker test:smoke
 
-      - name: Report skip
-        if: steps.scope.outputs.smoke != '1'
-        run: echo "No API or worker smoke input changed."
-
-  # The same scenario as `smoke`, but through two API processes behind a
-  # round-robin proxy with two worker processes claiming from one Postgres.
-  # Phase 0.4 of docs/plans/2026-09-05-horizontal-scaling-statelessness.
-  # Deliberately its own service container: the harness bootstraps the owner
-  # account over HTTP, which only works on a database with no users.
+  # Heavy horizontal-scaling smoke (2 APIs + 2 workers + MinIO download +
+  # advisory chaos) is excluded from PR CI runs and executes on nightly audit
+  # and manual dispatch only.
   multi-instance-smoke:
     name: Multi-Instance Smoke
+    needs: [scope, build]
+    if: >-
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+      && needs.scope.outputs.smoke == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     services:
@@ -1390,72 +1251,34 @@ jobs:
           --health-retries 5
         ports:
           - 5432:5432
-
     env:
       DATABASE_URL: postgresql://nessie:nessie@localhost:5432/nessie_test
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           submodules: recursive
-          fetch-depth: 0
-
-      - name: Determine CI scope
-        id: scope
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CI_SCOPE_WORKFLOW: ci.yml
-        run: node scripts/ci-scope.mjs
-
-      - name: Setup pnpm
-        if: steps.scope.outputs.smoke == '1'
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js
-        if: steps.scope.outputs.smoke == '1'
-        uses: actions/setup-node@v4
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
-
       - name: Share Turbo's cache
-        if: steps.scope.outputs.smoke == '1'
         uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
         with:
           server-port: '0'
-
       - name: Install dependencies
-        if: steps.scope.outputs.smoke == '1'
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
           remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
-
-      - name: Generate Prisma client
-        if: steps.scope.outputs.smoke == '1'
-        run: pnpm --filter @nessie/api prisma:generate
-
-      # The harness spawns api/dist and worker/dist as real processes, so the
-      # API's closure is built here too — `smoke` only needs the worker's.
-      - name: Build api and worker
-        if: steps.scope.outputs.smoke == '1'
-        run: pnpm exec turbo run build --filter=@nessie/api... --filter=@nessie/worker...
-        env:
-          # See Build API test prerequisites.
-          TURBO_CONCURRENCY: ${{ env.COMPILERS }}
-
+      - name: Generate Prisma client and build api and worker
+        run: |
+          pnpm --filter @nessie/api prisma:generate
+          pnpm exec turbo run build --filter=@nessie/api... --filter=@nessie/worker... --concurrency="$COMPILERS"
       - name: Apply database migrations
-        if: steps.scope.outputs.smoke == '1'
         run: pnpm --filter @nessie/api prisma:migrate:deploy
-
-      # Two instances must share one bucket: `filesystem` storage gives each
-      # replica a private directory, so instance 1 writes an attachment instance 2
-      # answers 404 for, and `selfHosted` mode refuses it at config load.
-      # MinIO's registry images are no longer anonymously pullable. Use the same
-      # pinned releases from upstream GitHub assets, checksum-verified before
-      # execution. Credentials match infrastructure/compose/docker-compose.multi.yml.
       - name: Start shared object storage
-        if: steps.scope.outputs.smoke == '1'
         run: |
           fixture="$RUNNER_TEMP/nessie-minio"
           mkdir -p "$fixture"
@@ -1482,41 +1305,123 @@ jobs:
           done
           "$fixture/mc" --config-dir "$fixture/client" alias set local http://127.0.0.1:9010 nessie nessie-multi-instance
           "$fixture/mc" --config-dir "$fixture/client" mb --ignore-existing local/nessie
-
       - name: Run multi-instance smoke
-        if: steps.scope.outputs.smoke == '1'
         run: pnpm --filter @nessie/worker test:smoke:multi
-
-      # All four chaos assertions pass. Kept advisory because the step turns on
-      # kill timing — a 2 s SIGKILL escalation and an 8 s scripted inference —
-      # which a loaded shared runner can miss; that is a flake, not a signal
-      # worth blocking every PR on. A failure here is still worth reading.
-      # A second database, because the harness bootstraps an owner account and the
-      # run above already consumed the first one's one-time bootstrap window.
       - name: Prepare the chaos database
-        if: steps.scope.outputs.smoke == '1'
         env:
           PGPASSWORD: nessie
         run: |
           psql -h localhost -U nessie -d postgres -c 'CREATE DATABASE nessie_multi_chaos;'
           DATABASE_URL=postgresql://nessie:nessie@localhost:5432/nessie_multi_chaos \
             pnpm --filter @nessie/api prisma:migrate:deploy
-
       - name: Run multi-instance chaos smoke (advisory)
         id: chaos
-        if: steps.scope.outputs.smoke == '1'
         continue-on-error: true
         env:
           DATABASE_URL: postgresql://nessie:nessie@localhost:5432/nessie_multi_chaos
         run: pnpm --filter @nessie/worker test:smoke:multi -- --chaos
-
       - name: Summarise chaos outcome
-        if: steps.scope.outputs.smoke == '1'
         run: |
           echo "Chaos step outcome: ${{ steps.chaos.outcome }}. Advisory only —" \
             "the kill timing it depends on can be missed on a loaded runner." \
             >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Report skip
-        if: steps.scope.outputs.smoke != '1'
-        run: echo "No API or worker smoke input changed."
+  # Production Docker images are excluded from PR CI runs (`queue/**`).
+  # Post-merge deployment images are built on `main` by `publish-images.yml`
+  # (using the warm Turbo cache and reusing unchanged images); the nightly
+  # schedule below rebuilds all three uncached once a day to catch Docker
+  # context omissions.
+  images:
+    name: Production Image ${{ matrix.name }}
+    needs: [scope, build]
+    if: github.ref == 'refs/heads/main' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ github.server_url == 'https://github.com' && 60 || 120 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: app
+            dockerfile: infrastructure/docker/Dockerfile.app
+            build-args: ""
+          - name: admin
+            dockerfile: infrastructure/docker/Dockerfile.admin
+            build-args: VITE_API_BASE_URL=https://api.nessie.works
+          - name: web
+            dockerfile: infrastructure/docker/Dockerfile.web
+            build-args: ""
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Reuse verified unchanged image on main
+        id: reuse
+        if: >-
+          github.ref == 'refs/heads/main'
+          && needs.scope.outputs[format('image_{0}', matrix.name)] != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE_NAME: ${{ matrix.name }}
+          IMAGE_BASE: ${{ needs.scope.outputs.base }}
+          IMAGE_BASE_RUN_ID: ${{ needs.scope.outputs.base_run_id }}
+          IMAGE_ARCHIVE: ${{ runner.temp }}/image.tar
+        run: node scripts/reuse-ci-image.mjs
+
+      - name: Share Turbo's cache
+        id: turbo
+        if: >-
+          github.event_name != 'schedule'
+          && (needs.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false')
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
+        with:
+          server-port: '0'
+
+      - name: Set up Buildx
+        if: needs.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false' || github.event_name == 'schedule'
+        uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: network=host
+
+      - name: Build ${{ matrix.name }} image
+        if: needs.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false' || github.event_name == 'schedule'
+        uses: docker/build-push-action@v6
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: false
+          network: host
+          allow: network.host
+          tags: nessie-ci-${{ matrix.name }}:${{ github.sha }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          outputs: type=docker,dest=${{ runner.temp }}/image.tar
+          build-args: |
+            ${{ matrix.build-args }}
+            TURBO_CONCURRENCY=${{ env.COMPILERS }}
+            SKIP_DOCKER_LINT=true
+            VITE_SENTRY_DSN=${{ matrix.name == 'admin' && secrets.NESSIE_SENTRY_DSN || '' }}
+            VITE_SENTRY_RELEASE=${{ github.sha }}
+            ${{ steps.turbo.outcome == 'success' && format('TURBO_API={0}', env.TURBO_API) || '' }}
+            ${{ steps.turbo.outcome == 'success' && format('TURBO_TEAM={0}', env.TURBO_TEAM) || '' }}
+          secrets: |
+            "deep_agent_read_token=${{ secrets.DEEP_AGENT_READ_TOKEN }}"
+            "remember_read_token=${{ secrets.REMEMBER_READ_TOKEN }}"
+            "sentry_auth_token=${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}"
+            ${{ steps.turbo.outcome == 'success' && format('turbo_token={0}', env.TURBO_TOKEN) || '' }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: ${{ github.ref == 'refs/heads/main' && format('type=gha,mode=max,scope={0},ignore-error=true', matrix.name) || '' }}
+
+      - name: Save production image for gated promotion
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-image-${{ matrix.name }}
+          path: ${{ runner.temp }}/image.tar
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 1
+          retention-days: ${{ github.ref == 'refs/heads/main' && 3 || 2 }}

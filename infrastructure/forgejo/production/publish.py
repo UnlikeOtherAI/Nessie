@@ -49,6 +49,33 @@ def evidence(db, live):
           AND (a.workflow_source_commit IS NULL OR a.workflow_source_commit=a.commit_sha)
           AND a.status IN (1,2) ORDER BY a.id DESC
     """)
+    # Post-merge image builds (`publish-images.yml` on refs/heads/main) supply
+    # production-image-{app,admin,web} artifacts for commits verified by PR CI.
+    image_runs_by_sha = {}
+    for img_run_id, img_sha in db.execute("""
+        SELECT a.id, a.commit_sha FROM action_run a
+        JOIN repository r ON r.id=a.repo_id
+        WHERE lower(r.owner_name)='unlikeotherai' AND r.lower_name='nessie'
+          AND a.workflow_id='publish-images.yml' AND a.workflow_directory IN ('.github/workflows','.forgejo/workflows')
+          AND a.event='push' AND a.trigger_event='push' AND NOT a.is_fork_pull_request
+          AND NOT a.need_approval AND a.ref='refs/heads/main'
+          AND (a.workflow_source_commit IS NULL OR a.workflow_source_commit=a.commit_sha)
+          AND a.status=1 ORDER BY a.id DESC
+    """):
+        if img_sha in image_runs_by_sha or not re.fullmatch("[0-9a-f]{40}", img_sha):
+            continue
+        img_files = {}
+        for name, path, encoding in db.execute("""
+            SELECT f.artifact_name,f.storage_path,f.content_encoding FROM action_artifact f
+            JOIN action_run a ON a.id=f.run_id AND a.repo_id=f.repo_id AND a.commit_sha=f.commit_sha
+            WHERE a.id=? AND f.status=2 AND f.expired_unix>? AND
+              (f.artifact_path='image.tar' OR
+               (f.content_encoding='application/zip' AND f.artifact_path=f.artifact_name||'.zip'))
+        """, (img_run_id, int(time.time()))):
+            img_files[name] = (path, encoding)
+        if all("production-image-" + name in img_files for name in IMAGES):
+            image_runs_by_sha[img_sha] = img_files
+
     main, branches, artifacts = [], [], {}
     repository = {"full_name": REPOSITORY}
     for run_id, ref, sha, status in rows:
@@ -68,6 +95,8 @@ def evidence(db, live):
             files[name] = (path, encoding)
         if all("production-image-" + name in files for name in IMAGES):
             artifacts[run_id] = files
+        elif bucket is main and status == 1 and sha in image_runs_by_sha:
+            artifacts[run_id] = image_runs_by_sha[sha]
         run = dict(id=run_id, event="push", name="CI",
                    head_branch="main" if bucket is main else ref.removeprefix("refs/heads/"),
                    head_sha=sha, repository=repository, head_repository=repository,

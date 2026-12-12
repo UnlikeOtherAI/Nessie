@@ -80,11 +80,11 @@ test('Deploy downloads from the selected trusted run, with no rebuild on artifac
   assert.equal(publish.env.IMAGE_SOURCE_SHA, '${{ needs.gate.outputs.source_sha }}')
   const ci = parse(await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8'))
   const upload = ci.jobs.images.steps.find((step) => step.uses === 'actions/upload-artifact@v4')
-  // The app image may restore what other jobs compiled, never on the nightly
-  // run, and builds everything itself when no cache is handed to it.
+  // All three images may restore what other jobs compiled, never on the nightly
+  // run, and build everything themselves when no cache is handed to them.
   const shared = ci.jobs.images.steps.find((step) => step.id === 'turbo')
   assert.match(shared.uses, /caching-for-turbo@[0-9a-f]{40}$/)
-  assert.ok(shared.if.includes("matrix.name == 'app' && github.event_name != 'schedule'"))
+  assert.ok(shared.if.includes("github.event_name != 'schedule'"))
   const image = ci.jobs.images.steps.find((step) => String(step.uses).startsWith('docker/build-push-action@'))
   assert.equal(image.with.network, 'host')
   assert.ok(image.with['build-args'].includes("steps.turbo.outcome == 'success' && format('TURBO_API={0}', env.TURBO_API)"))
@@ -92,21 +92,31 @@ test('Deploy downloads from the selected trusted run, with no rebuild on artifac
   assert.ok(dockerfile.includes('ARG TURBO_API=""'))
   assert.ok(dockerfile.includes('unset TURBO_API TURBO_TEAM'))
   assert.ok(!dockerfile.includes('ARG TURBO_TOKEN'))
-  // Main saves built and reused images; branches save changed images only.
-  // A merge queue candidate builds and saves all three: the publisher ships from its run.
-  assert.equal(upload.if, "(env.QUEUE == 'true' || steps.scope.outputs[format('image_{0}', matrix.name)] == '1'"
-    + " || steps.reuse.outputs.reused == 'false') || steps.reuse.outputs.reused == 'true'")
-  assert.ok(image.if.startsWith("(env.QUEUE == 'true' || "))
+  // Production Docker images are excluded from PR CI (`queue/**`) and run on
+  // `refs/heads/main` (post-merge via `publish-images.yml`) and nightly `schedule`.
+  assert.equal(ci.jobs.images.if, "github.ref == 'refs/heads/main' || github.event_name == 'schedule'")
   assert.equal(ci.env.QUEUE, "${{ startsWith(github.ref, 'refs/heads/queue/') }}")
   assert.deepEqual(ci.on.push.branches, ['queue/**'])
   const reuse = ci.jobs.images.steps.find((step) => step.id === 'reuse')
   assert.ok(reuse.if.includes("github.ref == 'refs/heads/main'"))
-  assert.equal(reuse.env.IMAGE_BASE_RUN_ID, '${{ steps.scope.outputs.base_run_id }}')
+  assert.equal(reuse.env.IMAGE_BASE_RUN_ID, '${{ needs.scope.outputs.base_run_id }}')
   assert.equal(reuse.run, 'node scripts/reuse-ci-image.mjs')
   assert.equal(upload.with['retention-days'],
     "${{ github.ref == 'refs/heads/main' && 3 || 2 }}")
   assert.equal(upload.with.name, download.with.name)
   assert.equal(upload.with.overwrite, true) // full and failed-job reruns both work
   assert.equal(upload.with['if-no-files-found'], 'error')
-  assert.ok(ci.jobs['test-legs'].steps.some((step) => step.run?.includes('node scripts/ci-tests.mjs')))
+  assert.ok(ci.jobs['other-tests'].steps.some((step) => step.run?.includes('node scripts/ci-tests.mjs')))
+
+  // Post-merge `publish-images.yml` packages only changed images on `main` using
+  // the warm Turbo cache across all three images.
+  const pubImages = parse(await readFile(new URL('../.github/workflows/publish-images.yml', import.meta.url), 'utf8'))
+  assert.deepEqual(pubImages.on.push.branches, ['main'])
+  const pubBuild = pubImages.jobs.images.steps.find((step) => String(step.uses).startsWith('docker/build-push-action@'))
+  assert.equal(pubBuild.with.network, 'host')
+  assert.ok(pubBuild.with['build-args'].includes('SKIP_DOCKER_LINT=true'))
+  assert.ok(pubBuild.with['build-args'].includes("format('TURBO_API={0}', env.TURBO_API)"))
+  const pubUpload = pubImages.jobs.images.steps.find((step) => step.uses === 'actions/upload-artifact@v4')
+  assert.equal(pubUpload.with.name, download.with.name)
+  assert.equal(pubUpload.with['retention-days'], 3)
 })

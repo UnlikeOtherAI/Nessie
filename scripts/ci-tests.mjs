@@ -46,6 +46,22 @@ const adminRunTestsModule = existsSync(DEFAULT_ADMIN_RUN_TESTS_PATH)
   : null
 
 export const API_SHARDS_PER_COMPONENT = 2
+export const MAX_API_CI_SHARDS = 3
+
+// Relative execution weight per API component (approximate file count, with
+// serial `t3-sessions` weighted higher) so packed DB shards balance cleanly.
+const API_COMPONENT_WEIGHTS = {
+  foundation: 180,
+  comms: 173,
+  't3-sessions': 170,
+  conversations: 135,
+  'mcp-integrations': 134,
+  agents: 121,
+  'billing-ops': 121,
+  'work-boards': 120,
+  finance: 114,
+  knowledge: 107,
+}
 
 export const SHARED_API_CI_HARNESS_INPUTS = [
   '.github/workflows/ci.yml',
@@ -153,20 +169,18 @@ export async function runTests({ graph, env, run }) {
  * for a leg that runs one package's script directly rather than through Turbo
  * — which script, and whether it may be sharded.
  */
-export const EXECUTOR_PACKAGES = ['@nessie/executor', '@nessie/executor-manage', '@nessie/mcp-manage']
+export const EXECUTOR_PACKAGES = ['@nessie/executor', '@nessie/executor-manage', '@nessie/mcp-manage', '@nessie/t3-session-source']
 
 export const TEST_LEGS = {
   api: { group: 'api', script: 'test', shardable: true },
   'worker-unit': { group: 'worker', script: 'test:unit', shardable: true },
   'admin-unit': { group: 'other', only: ['@nessie/admin'], shardable: false },
-  // Two legs share the planned "other" group, so the local run's grouping and
-  // its shared-database ordering stay as they were. The executor packages run
-  // one at a time: their suites start real processes (coding-session hosts,
-  // agents, PTYs) and wait on them in wall-clock windows, and on a two-vCPU
-  // runner another package's database suites beside them starved a session
-  // host for half a minute. The leg still ends well inside the longest ones.
+  'team-admin-unit': { group: 'other', only: ['@nessie/team-admin'], script: 'test:unit', shardable: false },
+  'team-admin-db': { group: 'other', only: ['@nessie/team-admin'], script: 'test:db', shardable: true },
+  // Executor packages (including t3-session-source) run one at a time in their
+  // own leg: their suites start real coding-session hosts, agents and PTYs.
   executors: { group: 'other', only: EXECUTOR_PACKAGES, shardable: false, concurrency: 1 },
-  other: { group: 'other', except: [...EXECUTOR_PACKAGES, '@nessie/admin'], shardable: false },
+  other: { group: 'other', except: [...EXECUTOR_PACKAGES, '@nessie/admin', '@nessie/team-admin'], shardable: false },
 }
 
 /** The packages one leg runs, from the full scoped plan; empty when the scope left it nothing. */
@@ -189,6 +203,9 @@ export function shardedScript(script, shard) {
   if (!/^[1-9]\d*\/[1-9]\d*$/.test(shard)) throw new Error(`Invalid test shard "${shard}"`)
   const [index, total] = shard.split('/').map(Number)
   if (index > total) throw new Error(`Invalid test shard "${shard}"`)
+  if (script?.startsWith('node scripts/run-tests.mjs ')) {
+    return `${script} --shard=${shard}`
+  }
   if (!script?.startsWith('node --test ')) {
     throw new Error(`Cannot shard "${script}": the script must be a plain "node --test" invocation`)
   }
@@ -937,14 +954,85 @@ export function buildApiShardMatrix({
   })
 }
 
-export function buildApiComponentCommand({ componentId, shard, repoRoot = process.cwd() }) {
-  if (!API_COMPONENT_IDS.includes(componentId)) {
+export function buildPackedApiShardMatrix({
+  affectedComponents,
+  passKeys,
+  cacheHits = {},
+  bypassCache = false,
+  maxShards = MAX_API_CI_SHARDS,
+  mode = 'db',
+}) {
+  if (!Number.isInteger(maxShards) || maxShards < 1) {
+    throw new Error('maxShards must be a positive integer')
+  }
+  const base = buildComponentShardMatrix({
+    affectedComponents,
+    componentIds: API_COMPONENT_IDS,
+    familyLabel: 'API',
+    passKeys,
+    keyPrefix: 'api-comp-v1',
+    shardsForComponent: () => 1,
+    cacheHits,
+    bypassCache,
+  })
+  if (base.uncachedComponents.length === 0) {
+    return {
+      hasShards: false,
+      cachedComponents: base.cachedComponents,
+      uncachedComponents: [],
+      matrix: { include: [] },
+    }
+  }
+  const bucketCount = Math.min(base.uncachedComponents.length, maxShards)
+  const buckets = Array.from({ length: bucketCount }, () => ({ weight: 0, components: [] }))
+  const sorted = [...base.uncachedComponents].sort(
+    (a, b) => (API_COMPONENT_WEIGHTS[b] ?? 120) - (API_COMPONENT_WEIGHTS[a] ?? 120),
+  )
+  for (const id of sorted) {
+    buckets.sort((a, b) => a.weight - b.weight)
+    buckets[0].components.push(id)
+    buckets[0].weight += API_COMPONENT_WEIGHTS[id] ?? 120
+  }
+  const include = buckets.map((bucket, idx) => {
+    const ordered = API_COMPONENT_IDS.filter((id) => bucket.components.includes(id))
+    const shardIndex = idx + 1
+    return {
+      component: ordered.join(','),
+      shard: '1/1',
+      shard_slug: `packed-${shardIndex}-of-${bucketCount}`,
+      shard_label: `${shardIndex}/${bucketCount} (${ordered.join(', ')})`,
+      pass_key: ordered.length === 1 ? passKeys[ordered[0]] : '',
+      component_keys: JSON.stringify(Object.fromEntries(ordered.map((id) => [id, passKeys[id]]))),
+      mode,
+    }
+  })
+  return {
+    hasShards: include.length > 0,
+    cachedComponents: base.cachedComponents,
+    uncachedComponents: base.uncachedComponents,
+    matrix: { include },
+  }
+}
+
+export function buildApiComponentCommand({ componentId, shard, mode = 'all', repoRoot = process.cwd() }) {
+  const ids = String(componentId ?? '').split(',').map((id) => id.trim()).filter(Boolean)
+  if (ids.length === 0) {
     throw new Error(`Unknown API component "${componentId}". Expected one of: ${API_COMPONENT_IDS.join(', ')}`)
   }
-  const normalizedShard = shard ? validateShardFormat(shard) : undefined
+  for (const id of ids) {
+    if (!API_COMPONENT_IDS.includes(id)) {
+      throw new Error(`Unknown API component "${id}". Expected one of: ${API_COMPONENT_IDS.join(', ')}`)
+    }
+  }
+  const normalizedShard = shard && shard !== '1/1' ? validateShardFormat(shard) : undefined
   const resolvedRoot = resolve(repoRoot)
   const runnerScript = resolve(resolvedRoot, 'api/scripts/run-api-component.mjs')
-  const args = [runnerScript, componentId, ...(normalizedShard ? [`--shard=${normalizedShard}`] : [])]
+  const args = [
+    runnerScript,
+    ids.join(','),
+    ...(mode && mode !== 'all' ? [`--mode=${mode}`] : []),
+    ...(normalizedShard ? [`--shard=${normalizedShard}`] : []),
+  ]
   return {
     executable: process.execPath,
     args,
@@ -1094,18 +1182,21 @@ export async function runComponentLeg({
 export async function runApiComponentShard({
   componentId,
   shard,
+  mode = 'all',
   env = process.env,
   repoRoot = process.cwd(),
   spawnImpl = spawn,
 }) {
-  if (!env.DATABASE_URL?.trim()) {
+  if (mode !== 'unit' && !env.DATABASE_URL?.trim()) {
     throw new Error('DATABASE_URL is required for an API test shard')
   }
-  const plan = buildApiComponentCommand({ componentId, shard, repoRoot })
+  const plan = buildApiComponentCommand({ componentId, shard, mode, repoRoot })
+  const childEnv = mode === 'unit' ? { ...env } : env
+  if (mode === 'unit') delete childEnv.DATABASE_URL
   return spawnNodeScript(plan.args, {
     cwd: plan.cwd,
-    env,
-    label: `API component "${componentId}" shard "${shard ?? 'all'}"`,
+    env: childEnv,
+    label: `API component "${componentId}" (${mode}) shard "${shard ?? 'all'}"`,
     spawnImpl,
   })
 }
@@ -1269,10 +1360,29 @@ export function verifyApiTestGate({
   sha,
   passMarkersDir,
   shardsPerComponent = API_SHARDS_PER_COMPONENT,
+  optionalLegResults = {},
 }) {
   if (scopeResult !== 'success') throw new Error(`CI scope job did not succeed (${scopeResult})`)
-  if (testLegsResult !== 'success') throw new Error(`Test legs job did not succeed (${testLegsResult})`)
-  if (preparedResult !== 'success') throw new Error(`Prepare API tests job did not succeed (${preparedResult})`)
+  if (testLegsResult !== undefined && testLegsResult !== '' && testLegsResult !== 'success') {
+    throw new Error(`Test legs job did not succeed (${testLegsResult})`)
+  }
+  for (const [label, entry] of Object.entries(optionalLegResults)) {
+    const expected = entry?.expected === true || entry?.expected === '1' || entry?.expected === 'true'
+    const result = entry?.result
+    if (expected && result !== 'success') {
+      throw new Error(`${label} job did not succeed (${result})`)
+    }
+    if (!expected && result && result !== 'skipped' && result !== 'success') {
+      throw new Error(`${label} job failed unexpectedly (${result})`)
+    }
+  }
+  const hasAffectedApi = Array.isArray(affectedComponents) && affectedComponents.length > 0
+  if (hasAffectedApi && preparedResult !== 'success') {
+    throw new Error(`Prepare API tests job did not succeed (${preparedResult})`)
+  }
+  if (!hasAffectedApi && preparedResult !== 'success' && preparedResult !== 'skipped') {
+    throw new Error(`Prepare API tests job did not succeed (${preparedResult})`)
+  }
 
   const expectedSha = sha ? String(sha).trim() : ''
   return verifyComponentFamilyGate({
@@ -1344,39 +1454,79 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const affected = parseJsonArrayEnv(process.env.AFFECTED_API_COMPONENTS, [])
       const passKeys = JSON.parse(process.env.COMPONENT_PASS_KEYS?.trim() || '{}')
       const bypassCache = process.env.BYPASS_CACHE === 'true'
-      const result = buildApiShardMatrix({
-        affectedComponents: affected,
-        passKeys,
-        cacheHits: readCacheHitFlags(API_COMPONENT_IDS, process.env),
-        bypassCache,
-      })
+      const maxShardsEnv = process.env.CI_MAX_API_SHARDS?.trim()
+      const mode = process.env.CI_API_MODE?.trim() || (maxShardsEnv ? 'db' : 'all')
+      const result = maxShardsEnv
+        ? buildPackedApiShardMatrix({
+          affectedComponents: affected,
+          passKeys,
+          cacheHits: readCacheHitFlags(API_COMPONENT_IDS, process.env),
+          bypassCache,
+          maxShards: Number(maxShardsEnv),
+          mode,
+        })
+        : buildApiShardMatrix({
+          affectedComponents: affected,
+          passKeys,
+          cacheHits: readCacheHitFlags(API_COMPONENT_IDS, process.env),
+          bypassCache,
+        })
       writeCiOutputs({
         has_shards: result.hasShards ? 'true' : 'false',
         cached_components: JSON.stringify(result.cachedComponents),
         uncached_components: JSON.stringify(result.uncachedComponents),
         matrix: JSON.stringify(result.matrix),
       }, process.env)
+    } else if (process.argv.includes('--api-unit-tests')) {
+      const components = parseJsonArrayEnv(process.env.UNCACHED_API_COMPONENTS, [])
+      if (components.length === 0) {
+        console.log('No uncached API unit tests in scope; skipping.')
+      } else {
+        await runApiComponentShard({
+          componentId: components.join(','),
+          shard: undefined,
+          mode: 'unit',
+          env: process.env,
+        })
+      }
     } else if (process.argv.includes('--prepared-api-shard')) {
       const componentId = process.env.CI_API_COMPONENT?.trim()
       const shard = process.env.CI_TEST_SHARD?.trim()
-      if (!process.env.DATABASE_URL?.trim()) throw new Error('DATABASE_URL is required for an API test shard')
+      const mode = process.env.CI_API_MODE?.trim() || 'all'
+      if (mode !== 'unit' && !process.env.DATABASE_URL?.trim()) throw new Error('DATABASE_URL is required for an API test shard')
       if (!shard) throw new Error('CI_TEST_SHARD is required')
       if (!componentId) throw new Error('CI_API_COMPONENT is required')
-      await runApiComponentShard({ componentId, shard, env: process.env })
+      await runApiComponentShard({ componentId, shard, mode, env: process.env })
     } else if (process.argv.includes('--write-shard-receipt')) {
       const outDir = resolveOutFlagDir(process.argv, process.env.SHARD_RECEIPTS_DIR)
       if (!outDir) throw new Error('--out or SHARD_RECEIPTS_DIR is required')
-      writeApiShardReceipt({
-        outDir,
-        componentId: process.env.CI_API_COMPONENT?.trim(),
-        shard: process.env.CI_TEST_SHARD?.trim(),
-        passKey: process.env.CI_API_PASS_KEY?.trim(),
-        sha: process.env.GITHUB_SHA?.trim(),
-      })
+      const componentArg = process.env.CI_API_COMPONENT?.trim() ?? ''
+      const shard = process.env.CI_TEST_SHARD?.trim()
+      const sha = process.env.GITHUB_SHA?.trim()
+      const componentKeys = JSON.parse(process.env.CI_API_COMPONENT_KEYS?.trim() || '{}')
+      const ids = componentArg.split(',').map((id) => id.trim()).filter(Boolean)
+      for (const id of ids) {
+        writeApiShardReceipt({
+          outDir,
+          componentId: id,
+          shard,
+          passKey: componentKeys[id] ?? process.env.CI_API_PASS_KEY?.trim(),
+          sha,
+        })
+      }
     } else if (process.argv.includes('--verify-test-gate')) {
       const affected = parseJsonArrayEnv(process.env.AFFECTED_API_COMPONENTS, [])
       const cached = parseJsonArrayEnv(process.env.CACHED_API_COMPONENTS, [])
       const componentPassKeys = JSON.parse(process.env.COMPONENT_PASS_KEYS?.trim() || '{}')
+      const shardsPerComponent = Number(process.env.CI_API_SHARDS_PER_COMPONENT?.trim() || API_SHARDS_PER_COMPONENT)
+      const optionalLegResults = process.env.UNIT_TESTS_RESULT !== undefined
+        ? {
+          'unit-tests': { expected: process.env.EXPECT_UNIT_TESTS, result: process.env.UNIT_TESTS_RESULT?.trim() },
+          'team-admin-tests': { expected: process.env.EXPECT_TEAM_ADMIN_TESTS, result: process.env.TEAM_ADMIN_TESTS_RESULT?.trim() },
+          'other-tests': { expected: process.env.EXPECT_OTHER_TESTS, result: process.env.OTHER_TESTS_RESULT?.trim() },
+          'executor-tests': { expected: process.env.EXPECT_EXECUTOR_TESTS, result: process.env.EXECUTOR_TESTS_RESULT?.trim() },
+        }
+        : {}
       const verified = verifyApiTestGate({
         scopeResult: process.env.SCOPE_RESULT?.trim(),
         preparedResult: process.env.PREPARED_RESULT?.trim(),
@@ -1390,6 +1540,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         shardReceiptsDir: process.env.SHARD_RECEIPTS_DIR?.trim(),
         sha: process.env.GITHUB_SHA?.trim(),
         passMarkersDir: process.env.PASS_MARKERS_DIR?.trim(),
+        shardsPerComponent,
+        optionalLegResults,
       })
       process.stderr.write(
         `Verified API test gate for ${verified.verifiedComponents.length} component(s): `
