@@ -154,12 +154,12 @@ export const getPersonalAssistant = (token: string): Promise<{ agent: Agent | nu
   request(token, 'GET', '/api/personal-assistant')
 
 export const listWorkflows = (token: string): Promise<WorkflowTemplate[]> =>
-  request(token, 'GET', '/api/workflows')
+  request(token, 'GET', '/api/v1/workflows')
 
 export const createWorkflow = (
   token: string,
   body: { name: string; description?: string; graph?: { steps: { id: string; type: string; title?: string; input?: Record<string, unknown> }[] } },
-): Promise<WorkflowTemplate> => request(token, 'POST', '/api/workflows', body)
+): Promise<WorkflowTemplate> => request(token, 'POST', '/api/v1/workflows', body)
 
 export const addChannelMember = (
   token: string,
@@ -172,17 +172,17 @@ export const installWorkflow = (
   templateId: string,
   body: { name?: string; config?: unknown },
 ): Promise<WorkflowInstallation> =>
-  request(token, 'POST', `/api/workflows/${templateId}/install`, body)
+  request(token, 'POST', `/api/v1/workflows/${templateId}/install`, body)
 
 export const runWorkflowInstallation = (
   token: string,
   installationId: string,
   body: { input?: unknown } = {},
 ): Promise<unknown> =>
-  request(token, 'POST', `/api/workflow-installations/${installationId}/run`, body)
+  request(token, 'POST', `/api/v1/workflows/installations/${installationId}/run`, body)
 
 export const listInstallations = (token: string): Promise<WorkflowInstallation[]> =>
-  request(token, 'GET', '/api/workflow-installations')
+  request(token, 'GET', '/api/v1/workflows/installations')
 
 export const createAgentTrigger = (
   token: string,
@@ -196,10 +196,10 @@ export const createAgentTrigger = (
     nextRunAt?: string
     targetChannelId?: string
   },
-): Promise<unknown> => request(token, 'POST', `/api/agents/${agentId}/triggers`, body)
+): Promise<unknown> => request(token, 'POST', `/api/v1/workflows/agents/${agentId}/triggers`, body)
 
 export const fireTrigger = (
   token: string,
   triggerId: string,
   body: { prompt?: string; payload?: unknown; source?: string } = {},
-): Promise<unknown> => request(token, 'POST', `/api/triggers/${triggerId}/fire`, body)
+): Promise<unknown> => request(token, 'POST', `/api/v1/workflows/triggers/${triggerId}/fire`, body)

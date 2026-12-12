@@ -67,13 +67,13 @@ export const createOnboardingFixtures = () => {
     if (pathname === '/api/channels' || pathname === '/api/v1/tasks/projects') return []
     if (pathname === '/api/v1/identity/teams' || pathname === '/api/v1/identity/users' || pathname === '/api/favorites') return []
     if (pathname === '/api/alerts') return []
-    if (pathname === '/api/workflow-runs') return []
+    if (pathname === '/api/v1/workflows/runs') return []
     if (pathname === '/api/alerts/summary') {
       return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
     }
     if (pathname === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
     if (pathname === '/api/direct-messages/unread') return { items: [] }
-    if (pathname === '/api/approvals/pending/count') return { count: 0 }
+    if (pathname === '/api/v1/workflows/approvals/pending/count') return { count: 0 }
     if (pathname === '/api/personal-assistant') return null
     // The shell reads the announcement banner and the News feed on every page;
     // News is an object, and an empty list in its place stops the whole shell.
@@ -168,7 +168,7 @@ export const createOnboardingFixtures = () => {
 
     const fallback = empty(pathname, method)
     if (fallback !== undefined) return json(fallback)
-    if (pathname === '/api/events/stream') {
+    if (pathname === '/api/v1/workflows/events/stream') {
       return route.fulfill({ body: '', contentType: 'text/event-stream', status: 200 })
     }
 

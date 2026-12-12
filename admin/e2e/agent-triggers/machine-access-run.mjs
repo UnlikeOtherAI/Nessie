@@ -189,7 +189,7 @@ const endAccess = async (browser, { name, options }) => {
   await page.screenshot({ path: shot('machine-access-end', width) })
   await confirm.getByRole('button', { name: 'End machine access' }).click()
   await confirm.waitFor({ state: 'detached' })
-  assert.ok((await posted(page)).some((entry) => /\/api\/standing-policies\/.+\/end$/.test(entry.path)), `${name}: End posted`)
+  assert.ok((await posted(page)).some((entry) => /\/api\/v1\/workflows\/standing-policies\/.+\/end$/.test(entry.path)), `${name}: End posted`)
   assert.deepEqual(errors, [], `${name} end: no page errors`)
   await context.close()
 }

@@ -8,7 +8,7 @@ import {
   DisclosureGrantError,
   grantMessageDisclosure,
   grantScopeDisclosure,
-} from '../src/services/disclosure-grants.js'
+} from '../src/sections/workflows/services/disclosure-grants.js'
 import {
   mapMessageRecordWithAttachments,
   messageInclude,

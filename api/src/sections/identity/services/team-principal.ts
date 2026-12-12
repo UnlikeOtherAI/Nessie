@@ -2,7 +2,7 @@ import { Prisma, type MemberRole, type PrismaClient } from '@prisma/client'
 
 import { enqueueAutomaticMembershipProvisioning } from './automatic-membership/signin.js'
 import { lockExternalOrganization } from './external-organization.js'
-import { seedDefaultPolicies } from '../../../services/policy-seed.js'
+import { seedDefaultPolicies } from '../../workflows/public.js'
 import { syncProfileMirrorFromClaims } from './uoa-profile-mirror.js'
 import { projectUoaRoles, type UoaRoleClaims } from './uoa-roles.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from '../../../platform/auth-session.js'

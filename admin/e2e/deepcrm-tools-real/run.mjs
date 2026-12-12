@@ -341,7 +341,7 @@ try {
   })
 
   // A press from a session DeepCRM could not sign as is refused by the real route, and nothing resumes.
-  const press = await request(`/api/approvals/${parked.approvalId}/resolve`, {
+  const press = await request(`/api/v1/workflows/approvals/${parked.approvalId}/resolve`, {
     body: { resolution: 'approved' }, method: 'POST', token: seed.token,
   })
   assert.equal(press.status, 403)

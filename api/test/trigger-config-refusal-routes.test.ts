@@ -5,7 +5,7 @@ import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerTriggerRoutes } from '../src/routes/triggers.js'
+import { registerTriggerRoutes } from '../src/sections/workflows/routes/triggers.js'
 
 // A `ticket_changed` trigger is refused field by field: both the create and
 // the update route answer 400 `TRIGGER_CONFIG_REFUSED` with the first field as
@@ -64,15 +64,17 @@ const prisma = {
 
 const buildApp = () => {
   const app = Fastify({ logger: false })
-  registerTriggerRoutes(app, {
-    isAgentAccessibleToActor: async () => true,
-    resolveAgentTriggerHolder: async () => ({ authorUserId: null }),
-    isTriggerAccessibleToActor: async () => true,
-    prisma,
-    requireActorContext: () => actorContext,
-    requireOwner: () => true,
-    requireUserActor: () => true,
-  } as unknown as Parameters<typeof registerTriggerRoutes>[1])
+  void app.register(async (scoped) => {
+    registerTriggerRoutes(scoped, {
+      isAgentAccessibleToActor: async () => true,
+      resolveAgentTriggerHolder: async () => ({ authorUserId: null }),
+      isTriggerAccessibleToActor: async () => true,
+      prisma,
+      requireActorContext: () => actorContext,
+      requireOwner: () => true,
+      requireUserActor: () => true,
+    } as unknown as Parameters<typeof registerTriggerRoutes>[1])
+  }, { prefix: '/api/v1/workflows' })
   return app
 }
 
@@ -83,8 +85,8 @@ test('creating and editing a ticket trigger answer its refusal field by field', 
   try {
     const config = { instructions: { general: 'Read the ticket first.' } }
     for (const [method, url] of [
-      ['POST', `/api/agents/${AGENT_ID}/triggers`],
-      ['PUT', `/api/triggers/${TRIGGER_ID}`],
+      ['POST', `/api/v1/workflows/agents/${AGENT_ID}/triggers`],
+      ['PUT', `/api/v1/workflows/triggers/${TRIGGER_ID}`],
     ] as const) {
       const response = await app.inject({
         method,

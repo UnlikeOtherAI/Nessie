@@ -158,7 +158,7 @@ export const EuPage = () => (
     </p>
     <p>
       The log is append-only by design and there is no way to write to it from outside:{' '}
-      <code>POST /api/audit-log</code> does not exist, and that is deliberate. Entries are chained — each
+      <code>POST /api/v1/workflows/audit-log</code> does not exist, and that is deliberate. Entries are chained — each
       one carries a SHA-256 digest of its own canonical fields plus the digest of the previous entry for
       that organisation — so a modified or removed row breaks the chain and is detectable. An organisation
       owner can walk that chain on demand and is told where it first broke, if it did.

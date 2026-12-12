@@ -8,7 +8,7 @@ import {
   parseTeamId,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { resolveApprovalRequest } from '../src/services/approvals.js'
+import { resolveApprovalRequest } from '../src/sections/workflows/services/approvals.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 

@@ -6,7 +6,7 @@ import { registerTaskRoutes } from '../../src/sections/tasks/routes/tasks.js'
 import { registerIterationRoutes } from '../../src/sections/tasks/routes/iterations.js'
 import { registerThreadRoutes } from '../../src/routes/threads.js'
 import { registerCommsConnectionRoutes } from '../../src/sections/comms/routes/comms-connections.js'
-import { registerWorkflowRoutes } from '../../src/routes/workflows.js'
+import { registerWorkflowRoutes } from '../../src/sections/workflows/routes/workflows.js'
 import { registerMcpRoutes } from '../../src/routes/mcp.js'
 import { IDS, foreignOwner, makeApp, seedTenants } from './harness.js'
 import type { RouteDeps } from '../../src/routes/types.js'
@@ -164,9 +164,9 @@ test('workflow installations: list is empty for a foreign org', async () => {
   store.seed('workflowInstallation', [
     { id: IDS.workflowInstallA, organizationId: IDS.orgA, templateId: 'tpl', status: 'active' },
   ])
-  const app = makeApp(registerWorkflowRoutes, store, foreignOwner())
+  const app = makeApp(registerWorkflowRoutes, store, foreignOwner(), { prefix: '/api/v1/workflows' })
 
-  const res = await app.inject({ method: 'GET', url: '/api/workflow-installations' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/installations' })
   assert.equal(res.statusCode, 200)
   assert.deepEqual((res.json() as { data: unknown[] }).data, [])
   await app.close()

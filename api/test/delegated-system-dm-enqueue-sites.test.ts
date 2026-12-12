@@ -50,7 +50,7 @@ const ENQUEUE_RUN_EXECUTION_SITES: Record<string, 'stamps' | 'inherits' | 'unatt
   // the card resume all reach the queue through it.
   'api/src/services/run-resume-core.ts': 'stamps',
   'api/src/services/runs.ts': 'stamps',
-  'api/src/services/trigger-dispatch.ts': 'unattended',
+  'api/src/sections/workflows/services/trigger-dispatch.ts': 'unattended',
   'packages/db/src/thread-serialization.ts': 'inherits',
   'packages/team-admin/src/agent-todo-run.ts': 'unattended',
   'packages/team-admin/src/global-agent-brief.ts': 'stamps',

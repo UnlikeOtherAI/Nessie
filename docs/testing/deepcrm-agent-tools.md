@@ -34,7 +34,7 @@ writers and the agent PUT, and records every write in order on
 `window.__deepCrmTools.calls`; any read it does not answer fails the step, so
 a component that starts asking for something new is noticed. It answers the
 About tab's `tool-groups` read too. `/api/v1/identity/auth/me` and the realtime stream
-(`/api/events/stream`) are answered in the page.
+(`/api/v1/workflows/events/stream`) are answered in the page.
 
 `?scenario=` picks the screen (`access`, `app`, `crm-settings`, `approvals`,
 `thought`),

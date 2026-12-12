@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { KnowledgePageRecord } from '@nessie/knowledge'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { runApprovalEffect } from '../src/services/approval-effects.js'
+import { runApprovalEffect } from '../src/sections/workflows/services/approval-effects.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'

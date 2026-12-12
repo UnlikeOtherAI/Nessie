@@ -98,7 +98,7 @@ the row badge).
   it is refused; a trigger that stopped on a health failure is resumable
   once repaired (`resumeAgentTrigger` resolves it instead of asking for a
   fixed thread it never had — the same fix now holds ticket triggers).
-- **No hand fire.** `POST /api/triggers/:id/fire` answers 409
+- **No hand fire.** `POST /api/v1/workflows/triggers/:id/fire` answers 409
   `DOCUMENT_TRIGGER_NOT_FIREABLE`: a review starts from a saved version.
 
 ## Every saved version is announced, inside the save

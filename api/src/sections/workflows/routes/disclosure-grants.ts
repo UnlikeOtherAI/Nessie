@@ -1,0 +1,188 @@
+import type { FastifyInstance, FastifyReply } from 'fastify'
+import { z } from 'zod'
+
+import { NonEmptyStringSchema } from '../../../platform/contracts.js'
+import {
+  createApiResponse,
+  parseInput,
+  parseRequest,
+  sendApiError,
+  sendCreated,
+} from '../../../platform/http.js'
+import type { WorkflowsSectionDeps } from '../deps.js'
+import {
+  ALLOWED_GRANT_DURATIONS,
+  DisclosureGrantError,
+  grantMessageDisclosure,
+  grantScopeDisclosure,
+} from '../services/disclosure-grants.js'
+import { publishMessageDisclosureChanged } from '../services/disclosure-grant-realtime.js'
+
+export type DisclosureGrantRoutesDeps = Pick<
+  WorkflowsSectionDeps,
+  'buildChannelRealtimeScopes' | 'prisma' | 'realtimeHub' | 'requireActorContext'
+>
+
+const MessageIdParamsSchema = z.object({ messageId: NonEmptyStringSchema })
+const GrantIdParamsSchema = z.object({ grantId: NonEmptyStringSchema })
+
+const GrantBodySchema = z.discriminatedUnion('kind', [
+  z.object({
+    /** Share this one reply, bound to the exact text the person saw. */
+    kind: z.literal('message'),
+    expectedContent: z.string(),
+    audienceKind: z.enum(['user', 'channel']).optional(),
+    audienceId: z.string().uuid().optional(),
+    duration: z.enum(ALLOWED_GRANT_DURATIONS).optional(),
+  }),
+  z.object({
+    /** A standing rule applies to a source scope rather than a message body. */
+    kind: z.literal('scope'),
+    duration: z.enum(ALLOWED_GRANT_DURATIONS).optional(),
+  }),
+])
+
+const sendDisclosureGrantError = (reply: FastifyReply, error: unknown): boolean => {
+  if (!(error instanceof DisclosureGrantError)) return false
+  sendApiError(reply, error.status, error.code, error.message)
+  return true
+}
+
+export const registerDisclosureGrantRoutes = (
+  app: FastifyInstance,
+  deps: DisclosureGrantRoutesDeps,
+): void => {
+  const { buildChannelRealtimeScopes, prisma, realtimeHub, requireActorContext } = deps
+
+  /**
+   * Answer the acknowledgement card.
+   *
+   * Human sessions only — an agent must never be able to lift a restriction it
+   * is subject to, and there is deliberately no agent-reachable path here. The
+   * caller must currently satisfy the message's full basis, verified against
+   * live membership inside the same transaction as the insert.
+   */
+  app.post('/messages/:messageId/disclosure-grants', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) {
+      return reply
+    }
+    if (actorContext.actor.actorType !== 'user') {
+      sendApiError(
+        reply,
+        403,
+        'DISCLOSURE_GRANT_REQUIRES_HUMAN',
+        'Only a person can share restricted content.',
+      )
+      return reply
+    }
+
+    const parsedParams = parseRequest({ params: MessageIdParamsSchema }, request, reply)
+    if (!parsedParams) {
+      return reply
+    }
+    const body = parseInput(GrantBodySchema, request.body ?? {}, reply)
+    if (!body) {
+      return reply
+    }
+
+    const { messageId } = parsedParams.params
+
+    try {
+      if (body.kind === 'message') {
+        const grant = await grantMessageDisclosure(prisma, {
+          organizationId: actorContext.tenant.organizationId,
+          uoaIdentity: actorContext.actionContext.uoaIdentity,
+          userId: actorContext.actor.actorId,
+          messageId,
+          expectedContent: body.expectedContent,
+          ...(body.audienceKind !== undefined ? { audienceKind: body.audienceKind } : {}),
+          ...(body.audienceId !== undefined ? { audienceId: body.audienceId } : {}),
+          ...(body.duration !== undefined ? { duration: body.duration } : {}),
+        })
+        try {
+          await publishMessageDisclosureChanged({
+            buildChannelRealtimeScopes,
+            messageId,
+            prisma,
+            realtimeHub,
+          })
+        } catch (error) {
+          request.log.warn(error, 'Disclosure grant committed but realtime notification failed')
+        }
+        return sendCreated(reply, { id: grant.id, kind: 'message' })
+      }
+
+      const grant = await grantScopeDisclosure(prisma, {
+        organizationId: actorContext.tenant.organizationId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+        userId: actorContext.actor.actorId,
+        messageId,
+        ...(body.duration !== undefined ? { duration: body.duration } : {}),
+      })
+      try {
+        await publishMessageDisclosureChanged({
+          buildChannelRealtimeScopes,
+          messageId,
+          prisma,
+          realtimeHub,
+        })
+      } catch (error) {
+        request.log.warn(error, 'Disclosure grant committed but realtime notification failed')
+      }
+      return sendCreated(reply, { ids: grant.ids, kind: 'scope' })
+    } catch (error) {
+      if (sendDisclosureGrantError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  /** Withdraw a grant. Immediate everywhere, because evaluation is read-time. */
+  app.delete('/disclosure-grants/:grantId', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) {
+      return reply
+    }
+    if (actorContext.actor.actorType !== 'user') {
+      sendApiError(reply, 403, 'DISCLOSURE_GRANT_REQUIRES_HUMAN', 'Only a person can revoke a share.')
+      return reply
+    }
+
+    const parsed = parseRequest({ params: GrantIdParamsSchema }, request, reply)
+    if (!parsed) {
+      return reply
+    }
+    const { grantId } = parsed.params
+    const now = new Date()
+    const [messageGrants, scopeGrants] = await Promise.all([
+      // Your share, your revoke. The filter was organisation-wide, which was
+      // only ever safe because grant ids are not listed anywhere — an audit
+      // export or a future listing endpoint would have made it a real
+      // cross-user write. Ownership is the property that should hold regardless.
+      prisma.disclosureGrant.updateMany({
+        where: {
+          id: grantId,
+          grantedByUserId: actorContext.actor.actorId,
+          organizationId: actorContext.tenant.organizationId,
+          revokedAt: null,
+        },
+        data: { revokedAt: now },
+      }),
+      prisma.scopeDisclosureGrant.updateMany({
+        where: {
+          id: grantId,
+          grantedByUserId: actorContext.actor.actorId,
+          organizationId: actorContext.tenant.organizationId,
+          revokedAt: null,
+        },
+        data: { revokedAt: now },
+      }),
+    ])
+
+    if (messageGrants.count + scopeGrants.count === 0) {
+      sendApiError(reply, 404, 'DISCLOSURE_GRANT_NOT_FOUND', 'Grant not found')
+      return reply
+    }
+    return createApiResponse({ revoked: true })
+  })
+}

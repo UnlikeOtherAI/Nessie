@@ -9,7 +9,7 @@ import { createAgentRecord } from '@nessie/team-admin'
 import {
   validateWorkflowGraphSteps,
   WorkflowTemplateValidationError,
-} from '../src/services/workflow-validation.js'
+} from '../src/sections/workflows/services/workflow-validation.js'
 
 // W9: `{{` must not disable validation. Binding syntax is parsed on every
 // step, and every steps.<id> reference must name a step that exists AND

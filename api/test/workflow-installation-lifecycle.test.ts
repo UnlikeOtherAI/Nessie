@@ -11,13 +11,13 @@ import {
   parseTeamId,
 } from '@nessie/schemas'
 
-import { dispatchAgentTrigger } from '../src/services/trigger-dispatch.js'
-import { retryWorkflowRun } from '../src/services/workflow-runs.js'
+import { dispatchAgentTrigger } from '../src/sections/workflows/services/trigger-dispatch.js'
+import { retryWorkflowRun } from '../src/sections/workflows/services/workflow-runs.js'
 import {
   installWorkflowTemplate,
   updateWorkflowInstallation,
   WorkflowInstallationLifecycleError,
-} from '../src/services/workflow-templates.js'
+} from '../src/sections/workflows/services/workflow-templates.js'
 
 // W8: `paused` must actually pause, and become reachable. Dispatch gates on
 // the exact active status; the update endpoint derives one lifecycle and

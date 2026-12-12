@@ -82,7 +82,7 @@ still says "from T*n*" after T*n* merged is a false statement about the code.
   (`packages/team-admin/src/trigger-type-availability.ts`), and every
   agent-trigger create surface refuses it with
   `unreleasedTriggerTypeRefusal`'s one sentence:
-  `POST /api/agents/:agentId/triggers` answers 400
+  `POST /api/v1/workflows/agents/:agentId/triggers` answers 400
   `TRIGGER_TYPE_UNAVAILABLE`, `agent_trigger_create` throws it, and
   `createAgentTrigger` returns null before touching the database. **(T1)**
   `ticket_changed` is off the list, and **(T2)** `document_changed` too: the
@@ -90,7 +90,7 @@ still says "from T*n*" after T*n* merged is a false statement about the code.
 - **Both types are agent-only, permanently.** Workflow installations are
   gated by `WORKFLOW_TRIGGER_TYPES` (manual, scheduled, webhook, event,
   interval), not by the release list: `POST
-  /api/workflow-installations/:id/triggers` answers 400
+  /api/v1/workflows/installations/:id/triggers` answers 400
   `TRIGGER_TYPE_UNAVAILABLE` with `workflowTriggerTypeRefusal`'s sentence,
   `workflow_trigger_create` throws it, and `createWorkflowTrigger` returns
   null. Each new type wakes an agent bound to its target channel, through a
@@ -151,7 +151,7 @@ still says "from T*n*" after T*n* merged is a false statement about the code.
   refused. `targetThreadId` and `nextRunAt` are refused, and the trigger row
   stores no target thread (`target_thread_id` null): it has one work thread
   per ticket, so `dispatchAgentTrigger` refuses a hand fire of it
-  (`POST /api/triggers/:triggerId/fire` answers 409
+  (`POST /api/v1/workflows/triggers/:triggerId/fire` answers 409
   `TICKET_TRIGGER_NOT_FIREABLE`) rather than run it in the channel's General
   thread as whoever fired it. The stored config is
   `TicketChangedStoredConfigSchema`'s shape with limits and instructions

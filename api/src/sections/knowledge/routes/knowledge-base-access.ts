@@ -28,7 +28,7 @@ import type {
 } from '@nessie/schemas'
 import { sendApiError } from '../../../platform/http.js'
 import { enterKnowledgeInferenceActorContext } from '../services/knowledge-inference-origin.js'
-import { checkPolicy } from '../../../services/policy.js'
+import { checkPolicy } from '../../workflows/public.js'
 import type { KnowledgeSectionDeps } from '../deps.js'
 import { apiKnowledgeProviderOptions } from './knowledge-provider-options.js'
 

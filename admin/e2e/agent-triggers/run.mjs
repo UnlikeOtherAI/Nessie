@@ -167,7 +167,7 @@ try {
         await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
         await dialog.waitFor({ state: 'detached' })
         const [webhook] = await posted(page)
-        assert.equal(webhook.path, `/api/agents/${AGENT_ID}/triggers`)
+        assert.equal(webhook.path, `/api/v1/workflows/agents/${AGENT_ID}/triggers`)
         assert.equal(webhook.body.type, 'webhook')
         assert.equal(webhook.body.name, 'Check the board')
         // A webhook may target the protected room; only ticket work is narrowed.
@@ -207,7 +207,7 @@ try {
         await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
         await dialog.waitFor({ state: 'detached' })
         const [created] = await posted(page)
-        assert.equal(created.path, `/api/agents/${AGENT_ID}/triggers`)
+        assert.equal(created.path, `/api/v1/workflows/agents/${AGENT_ID}/triggers`)
         assert.equal(created.body.type, 'manual')
         assert.equal(created.body.targetChannelId, CHANNEL_ID)
       }
@@ -233,7 +233,7 @@ try {
         await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
         await dialog.waitFor({ state: 'detached' })
         const [created] = await posted(page)
-        assert.equal(created.path, `/api/workflow-installations/${INSTALLATION}/triggers`)
+        assert.equal(created.path, `/api/v1/workflows/installations/${INSTALLATION}/triggers`)
         assert.equal(created.body.type, 'manual')
       }
       assert.deepEqual(errors, [], `${name}: no page errors`)
@@ -266,7 +266,7 @@ try {
         await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
         await dialog.waitFor({ state: 'detached' })
         const [created] = await posted(page)
-        assert.equal(created.path, `/api/agents/${PA_ID}/triggers`)
+        assert.equal(created.path, `/api/v1/workflows/agents/${PA_ID}/triggers`)
         assert.equal(created.body.type, 'webhook')
         assert.equal(created.body.targetChannelId, PA_DM)
       }

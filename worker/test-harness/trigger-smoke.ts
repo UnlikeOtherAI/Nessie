@@ -35,7 +35,7 @@ const main = async (): Promise<void> => {
   const server = await createMockLlmServer({ scenario: await loadScenario('simple-answer') })
   process.env.NESSIE_MODEL_BASE_URL = `${server.url}/v1`
 
-  const { dispatchAgentTrigger } = await import('../../api/src/services/trigger-dispatch.js')
+  const { dispatchAgentTrigger } = await import('../../api/src/sections/workflows/public.js')
   const { dispatchEventTriggers } = await import('../src/control/trigger-events.js')
   const { sweepDueScheduledTriggers } = await import('../src/control/trigger-scheduler.js')
   const { runAgentTriggerCreateTool } = await import('../src/run/pa-tools/provisioning.js')

@@ -1,4 +1,4 @@
-// The subscriber side of the one shared `/api/events/stream` connection.
+// The subscriber side of the one shared `/api/v1/workflows/events/stream` connection.
 //
 // Kept apart from the transport so "does a throwing subscriber cost its sibling
 // the frame?" and "does the last unsubscribe close the connection?" are

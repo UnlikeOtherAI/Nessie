@@ -18,7 +18,7 @@ file is the rule**.
   from the repeating-apology failure the unattended-run path deliberately avoids
   (`worker/src/run/execute/failure.ts`): an unattended run posts nothing to chat
   for good reason, so the signal has to be a durable alert instead. Recovery is
-  **explicit** — `POST /api/triggers/:id/reauthorize` re-captures a live
+  **explicit** — `POST /api/v1/workflows/triggers/:id/reauthorize` re-captures a live
   identity, sharing `captureScheduledLaunchOrigin` with the create route. Never
   auto-heal at login: signing in proves the same person is present, not that
   they intend a dormant automation to resume, and an epoch may have rotated
@@ -58,7 +58,7 @@ restated there:
   Every trigger doorway uses `triggerUrl` and its `#trigger-<id>` consumed
   anchor, so a bell click selects the failed trigger and exposes its recovery
   controls rather than opening an unselected list.
-- `POST /api/triggers/:id/reauthorize` refuses and names a changed team;
+- `POST /api/v1/workflows/triggers/:id/reauthorize` refuses and names a changed team;
   an owner taking over somebody else's schedule is a separate explicit act. It
   is the only recovery path: editing preserves the server-owned identity by
   design, resuming without repair re-arms into the same failure, and deletion

@@ -9,7 +9,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { registerKnowledgeBaseRoutes } from '../src/sections/knowledge/routes/knowledge-base.js'
 import { registerKnowledgeShareRoutes } from '../src/sections/knowledge/routes/knowledge-shares.js'
 import { registerKnowledgeSharedWithMeRoutes } from '../src/sections/knowledge/routes/knowledge-shared-with-me.js'
-import { seedDefaultPolicies } from '../src/services/policy-seed.js'
+import { seedDefaultPolicies } from '../src/sections/workflows/services/policy-seed.js'
 
 /**
  * Person-to-person sharing, against a real database with three actors: the

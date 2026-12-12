@@ -9,7 +9,7 @@ import {
   getApprovalRequest,
   getPendingApprovalCount,
   listApprovalRequests,
-} from '../src/services/approvals.js'
+} from '../src/sections/workflows/services/approvals.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const memberId = '00000000-0000-4000-8000-000000000002'

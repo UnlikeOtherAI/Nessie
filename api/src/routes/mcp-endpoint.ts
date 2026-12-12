@@ -8,7 +8,7 @@ import {
 import { sendApiError } from '../lib/api.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
-import { checkPolicy } from '../services/policy.js'
+import { checkPolicy } from '../sections/workflows/public.js'
 import { getTask } from '../sections/tasks/public.js'
 import type { KnowledgeAccess } from '../mcp/tool-context.js'
 import type { RouteDeps } from './types.js'

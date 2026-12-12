@@ -20,7 +20,7 @@ import {
   unbindAgentFromChannel,
 } from '@nessie/team-admin'
 
-import { seedDefaultPolicies } from '../src/services/policy-seed.js'
+import { seedDefaultPolicies } from '../src/sections/workflows/services/policy-seed.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 

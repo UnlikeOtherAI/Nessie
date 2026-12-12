@@ -87,7 +87,7 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   `locked` semantics and the same greyed-out-and-say-who treatment below a
   lock. The rule is written once as a pure function in `@nessie/schemas`
   `secret-precedence.ts` and consumed by both the screen and
-  `POST /api/secrets`, because the failure this standard exists to prevent is
+  `POST /api/v1/workflows/secrets`, because the failure this standard exists to prevent is
   two orderings, not two tables. See
   [docs/secret-management-spec.md](../secret-management-spec.md) → "Scope".
 - **Authorship mirrors the routes a person's buttons already call.** The
@@ -95,7 +95,7 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   person's own. Teams carry no `organization_id` of their own — tenancy runs
   through their project — so the FK cannot prove tenancy and the service must.
 - **A selected person is an exception with a named key, not a generic reader
-  capability.** `GET /api/settings/scoped` ordinarily resolves personal
+  capability.** `GET /api/v1/workflows/settings/scoped` ordinarily resolves personal
   settings only for its caller. A registered administrator-authored key may
   name one active local member for a personal-scope read when the same live
   organisation-administration authority required by its write is present. The
@@ -114,7 +114,7 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   such a setting follows the same answer: without the standing it is greyed
   and says who holds it.
 
-- **A write is audited, never the value.** `PUT /api/settings/scoped/:key`
+- **A write is audited, never the value.** `PUT /api/v1/workflows/settings/scoped/:key`
   (`api/src/routes/scoped-settings.ts`) emits `setting.scoped.written` with
   which scope and level the write landed at and whether it was locked; the
   value itself is not put in the metadata at all, and audit metadata is

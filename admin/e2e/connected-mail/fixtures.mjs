@@ -159,11 +159,11 @@ export const createMailFixtures = () => {
     if (pathname === '/api/integrations/products') return []
     if (pathname === '/api/alerts/summary') return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
     if (pathname === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
-    if (pathname === '/api/workflow-runs') return []
+    if (pathname === '/api/v1/workflows/runs') return []
     if (pathname === '/api/direct-messages/unread') return { items: [] }
     if (pathname === '/api/personal-assistant') return null
     if (pathname === '/api/alerts') return []
-    if (pathname === '/api/events/stream') return null
+    if (pathname === '/api/v1/workflows/events/stream') return null
     // The shell reads the announcement banner and the News feed on every page,
     // as the mailbox-onboarding fixture answers them; News is an object.
     if (pathname === '/api/v1/billing-platform/announcements/banner') return null
@@ -205,15 +205,15 @@ export const createMailFixtures = () => {
     if (pathname === '/api/v1/tasks/assignees') return json([])
     if (pathname === '/api/v1/identity/presence/heartbeat' || pathname === '/api/v1/identity/push-surfaces/heartbeat') return json({})
     if (pathname === '/api/v1/identity/auth/me/preferences' && method === 'PATCH') return json(me)
-    if (pathname === '/api/approvals/pending/count') return json({ count: gmailApprovalVisible ? 1 : 0 })
-    if (pathname === '/api/approvals') return route.fulfill({
+    if (pathname === '/api/v1/workflows/approvals/pending/count') return json({ count: gmailApprovalVisible ? 1 : 0 })
+    if (pathname === '/api/v1/workflows/approvals') return route.fulfill({
       body: JSON.stringify({
         data: gmailApprovalVisible ? [gmailApproval] : [],
         meta: { hasMore: false, nextCursor: null, prevCursor: null, total: gmailApprovalVisible ? 1 : 0 },
       }),
       contentType: 'application/json', status: 200,
     })
-    if (pathname === `/api/approvals/${gmailApprovalId}`) return json(gmailApproval)
+    if (pathname === `/api/v1/workflows/approvals/${gmailApprovalId}`) return json(gmailApproval)
     if (pathname === `/api/v1/comms/gmail/drafts/approvals/${gmailApprovalId}/draft`) {
       await new Promise((resolve) => { releaseGmailApprovalPreview = resolve })
       return json(gmailApprovalPreview)
@@ -229,7 +229,7 @@ export const createMailFixtures = () => {
     if (pathname === '/api/v1/comms/crm-authorities') return json({ catalogEntryId: 'deepcrm', teams: [], authorities: [] })
     if (pathname.startsWith('/api/channels/') && pathname.endsWith('/call')) return json(null)
     if (pathname.startsWith('/api/v1/knowledge/messages/') && pathname.endsWith('/attachments')) return json([])
-    if (pathname === '/api/events/stream') return route.fulfill({
+    if (pathname === '/api/v1/workflows/events/stream') return route.fulfill({
       body: '', contentType: 'text/event-stream', headers: { 'cache-control': 'no-cache' }, status: 200,
     })
     if (pathname === '/api/v1/comms/mail/accounts') return json(accounts())

@@ -278,7 +278,7 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   unsent draft, keep it while the attempt is unresolved, and mint a fresh one
   after a success or a channel switch.
 - **`If-Match` on the conditional writes.** `PUT /api/dashboards/:id/layout`
-  (`Dashboard.revision`), `PUT /api/workflows/:workflowTemplateId`
+  (`Dashboard.revision`), `PUT /api/v1/workflows/:workflowTemplateId`
   (`WorkflowTemplate.version`) and `PATCH /api/v1/knowledge/pages/:pageId`
   (`KnowledgePage.revision`, added in migration
   `20260902130000_knowledge_page_revision`) accept the revision the caller

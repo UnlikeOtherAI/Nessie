@@ -91,14 +91,14 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const templatesList = usePagedList<WorkflowTemplateRecord>({
     enabled: isWorkflowAdmin,
     paramPrefix: 'templates-',
-    path: '/api/workflows',
+    path: '/api/v1/workflows',
     queryKey: workflowKeys.templates,
   })
   const templates = templatesList.items
   const failedRunsList = usePagedList<WorkflowRunRecord>({
     params: { status: 'failed' },
     paramPrefix: 'failed-runs-',
-    path: '/api/workflow-runs',
+    path: '/api/v1/workflows/runs',
     queryKey: workflowKeys.failedRuns,
   })
   const failedRuns = failedRunsList.items
@@ -114,7 +114,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     enabled: Boolean(selectedTemplateId),
     params: { workflowTemplateId: selectedTemplateId },
     paramPrefix: 'installations-',
-    path: '/api/workflow-installations',
+    path: '/api/v1/workflows/installations',
     queryKey: workflowKeys.installations,
   })
   const installations = installationsList.items

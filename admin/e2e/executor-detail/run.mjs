@@ -103,10 +103,10 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
       return respond({ agent: scout(), subjectId: `computer:${executorId}` })
     }
     if (path === `/api/executors/${executorId}/leases`) return respond([])
-    if (path === `/api/executors/${executorId}/standing-policies` && method === 'GET') {
+    if (path === `/api/v1/workflows/executors/${executorId}/standing-policies` && method === 'GET') {
       return respond({ policies: state.policies })
     }
-    const ending = path.match(/^\/api\/standing-policies\/([^/]+)\/end$/)
+    const ending = path.match(/^\/api\/v1\/workflows\/standing-policies\/([^/]+)\/end$/)
     if (ending && method === 'POST') {
       state.ended.push(ending[1])
       state.policies = state.policies.filter((policy) => policy.id !== ending[1])

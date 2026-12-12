@@ -9,7 +9,7 @@ import {
   materializeScheduledAgentTodosForRun,
 } from '@nessie/team-admin'
 
-import { dispatchAgentTrigger } from '../src/services/trigger-dispatch.js'
+import { dispatchAgentTrigger } from '../src/sections/workflows/services/trigger-dispatch.js'
 
 // Integration tests against the local Postgres (see AGENTS.md): API-side
 // trigger dispatch (webhook intake + manual fire) takes the same per-

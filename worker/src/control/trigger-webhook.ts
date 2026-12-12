@@ -32,7 +32,7 @@ import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
  *
  * **A recheck that stops a fire says so on the delivery row.** Rechecking is
  * right; being silent about it is not. This receiver's 202 hands the sender a
- * `dedupeKey` and calls it the key `GET /api/triggers/:id/deliveries` reports
+ * `dedupeKey` and calls it the key `GET /api/v1/workflows/triggers/:id/deliveries` reports
  * for that fire, so a skip that wrote nothing left that handle resolving to
  * nothing, forever, and indistinguishable from a fire still in flight: an
  * operator would find a *succeeded* queue job and no trace of the delivery. So
@@ -45,7 +45,7 @@ import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
  * The one case that cannot leave a row is a trigger *deleted* between the ack
  * and the claim: `agent_trigger_deliveries.trigger_id` is `ON DELETE CASCADE`,
  * so its deliveries went with it and a new row would fail the foreign key. The
- * handle still resolves — `GET /api/triggers/:id/deliveries` 404s on the trigger
+ * handle still resolves — `GET /api/v1/workflows/triggers/:id/deliveries` 404s on the trigger
  * itself, which is an answer, not silence.
  *
  * **Replay-safe through the delivery key.** `dedupeKey` is the sender's delivery

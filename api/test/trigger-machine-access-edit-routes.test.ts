@@ -10,8 +10,8 @@ import { sendApiError } from '../src/lib/api.js'
 import { createGrant, deleteGrant } from '../src/services/tool-grants.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerExecutorRoutes } from '../src/routes/executors.js'
-import { registerTriggerMachineAccessRoutes } from '../src/routes/trigger-machine-access.js'
-import { registerTriggerRoutes } from '../src/routes/triggers.js'
+import { registerTriggerMachineAccessRoutes } from '../src/sections/workflows/routes/trigger-machine-access.js'
+import { registerTriggerRoutes } from '../src/sections/workflows/routes/triggers.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { PASSWORD, seedStandingPolicyRoutes as seed } from './standing-policy-routes-fixture.js'
 
@@ -19,11 +19,11 @@ import { PASSWORD, seedStandingPolicyRoutes as seed } from './standing-policy-ro
  * A ticket trigger with live machine access, through the Triggers routes over
  * a real database (docs/standards/ticket-work-machine-access.md):
  *
- * - `PUT /api/triggers/:triggerId` answers what the save did to that access
+ * - `PUT /api/v1/workflows/triggers/:triggerId` answers what the save did to that access
  *   beside the trigger — nothing for a rename, `limits_lowered` for a lower
  *   limit, `suspended` with the author's name and the fields for an edited
  *   instruction — so the editor never pauses it silently;
- * - `GET /api/triggers/:triggerId` and its `/history` answer an owner and the
+ * - `GET /api/v1/workflows/triggers/:triggerId` and its `/history` answer an owner and the
  *   trigger's author, who need not be an owner, and nobody else;
  * - a connector granted to the agent, or taken from it, suspends the access
  *   it pins (`agent_changed`) in the grant's own transaction.
@@ -79,11 +79,13 @@ runDatabaseTest('a trigger edit answers what it did to machine access, and its a
     requireUserActor: () => true,
   } as unknown as RouteDeps
   const app = Fastify()
-  registerTriggerRoutes(app, deps)
-  registerTriggerMachineAccessRoutes(app, deps)
+  await app.register(async (scoped) => {
+    registerTriggerRoutes(scoped, deps)
+    registerTriggerMachineAccessRoutes(scoped, deps)
+  }, { prefix: '/api/v1/workflows' })
   registerExecutorRoutes(app, deps)
   t.after(() => app.close())
-  const trigger = `/api/triggers/${s.triggerId}`
+  const trigger = `/api/v1/workflows/triggers/${s.triggerId}`
 
   // Live: the author prepares machine access and confirms it with their password.
   const prepared = JSON.parse((await app.inject({
@@ -121,7 +123,7 @@ runDatabaseTest('a trigger edit answers what it did to machine access, and its a
   as(s.colleagueId)
   assert.equal((await read(trigger)).status, 404, 'a member who did not set it up is not told it exists')
   assert.equal((await read(`${trigger}/history`)).status, 404)
-  assert.equal((await read('/api/triggers/not-a-trigger')).status, 404)
+  assert.equal((await read('/api/v1/workflows/triggers/not-a-trigger')).status, 404)
   as(owner.id, ['owner'])
   assert.equal((await read(trigger)).status, 200, 'an owner reads it as every Triggers read')
   assert.equal((await read(`${trigger}/history`)).status, 200)

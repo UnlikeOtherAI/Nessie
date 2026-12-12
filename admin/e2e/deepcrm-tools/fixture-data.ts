@@ -193,7 +193,7 @@ export const APPROVAL_CASES: ApprovalCase[] = [
     status: 'rejected', ttlMinutes: 14 },
 ]
 
-/** One request as `GET /api/approvals/:id` returns it; created 90 minutes ago, decided 40 minutes ago. */
+/** One request as `GET /api/v1/workflows/approvals/:id` returns it; created 90 minutes ago, decided 40 minutes ago. */
 export const approvalRecord = (entry: ApprovalCase): ApprovalRequestRecord => {
   const created = NOW - 90 * 60_000
   const decided = entry.status !== 'pending'

@@ -81,7 +81,7 @@ const client = {
       statusReads += 1
       return { bindingId: 'binding-exact', status: statusReads > 1 ? 'consented_pending_activation' : 'pending' }
     }
-    if (path.startsWith('/api/settings/scoped?')) {
+    if (path.startsWith('/api/v1/workflows/settings/scoped?')) {
       const params = new URLSearchParams(path.split('?')[1])
       const scope = params.get('scope')
       const setting = scope === 'team'
