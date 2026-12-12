@@ -7,11 +7,11 @@ import {
   buildVoiceFunctionDeclarations,
   buildVoiceSystemInstruction,
   voiceToolNames,
-} from '../src/services/voice/voice-context.js'
+} from '../src/sections/messaging/services/voice/voice-context.js'
 import {
   renderCallSummary,
   renderTranscriptMarkdown,
-} from '../src/services/voice/voice-transcript.js'
+} from '../src/sections/messaging/services/voice/voice-transcript.js'
 
 const line = (
   speaker: 'user' | 'assistant',

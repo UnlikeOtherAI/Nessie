@@ -15,6 +15,7 @@ import {
 } from '../src/platform/section.js'
 import { buildSectionApp } from '../src/platform/server-shell.js'
 import { inferenceSection, type InferenceSectionDeps } from '../src/sections/inference/index.js'
+import { messagingSection, type MessagingSectionDeps } from '../src/sections/messaging/index.js'
 
 const actorContext = {
   actionContext: { requestId: 'req-modular-test' },
@@ -213,4 +214,78 @@ test('registerApiSection isolates a section under its canonical prefix', async (
   const res = await app.inject({ method: 'GET', url: '/api/v1/inference/providers' })
   assert.equal(res.statusCode, 200)
   assert.deepEqual(res.json(), { data: [] })
+})
+
+test('messagingSection boots standalone via buildSectionApp with canonical /api/v1/messaging paths', async (t) => {
+  const prisma = {
+    $queryRaw: async () => [{ '?column?': 1 }],
+    channel: { findMany: async () => [] },
+    userFavorite: { findMany: async () => [] },
+    webPushSubscription: { findMany: async () => [] },
+  }
+  const serverContext = makeFakeServerContext(prisma)
+  const deps: MessagingSectionDeps = {
+    allowedCorsOrigins: serverContext.allowedCorsOrigins,
+    authSecret: 'test-secret',
+    buildChannelRealtimeScopes: () => [],
+    config: serverContext.config,
+    createAgentVisibilityScope: () => ({}) as never,
+    encryptionKeyRing: serverContext.encryptionKeyRing,
+    fileService: {} as never,
+    filterAuthorizedScopes: async () => [],
+    getChannelIfMember: async () => null,
+    getVisibleChannel: async () => null,
+    ledgerIdentity: null,
+    loadPersonalAssistantState: async () => null,
+    messageMemoryCaptureConfig: null,
+    prisma: prisma as never,
+    rateLimiter: serverContext.rateLimiter,
+    realtimeHub: {
+      addSseConnection: async () => ({}) as never,
+      publishSse: async () => undefined,
+      publishWs: async () => undefined,
+      registerWsConnection: () => ({}) as never,
+      removeSseConnection: () => undefined,
+      removeWsConnection: () => undefined,
+      setWsScopes: () => undefined,
+    } as never,
+    requireActorContext: serverContext.requireActorContext,
+    requireOrgAdmin: serverContext.requireOrgAdmin,
+    requireUserActor: serverContext.requireUserActor,
+    sharedModelClient: null,
+    teamHostBaseDomain: serverContext.teamHostBaseDomain,
+  }
+
+  const { app } = await buildSectionApp(messagingSection, { deps, serverContext })
+  t.after(() => app.close())
+
+  const health = await app.inject({ method: 'GET', url: '/api/v1/health' })
+  assert.equal(health.statusCode, 200)
+  assert.deepEqual(health.json(), { data: { service: 'api-messaging', status: 'ok' } })
+
+  const favorites = await app.inject({ method: 'GET', url: '/api/v1/messaging/favorites' })
+  assert.equal(favorites.statusCode, 200)
+  assert.deepEqual(favorites.json(), { data: [] })
+
+  const capability = await app.inject({ method: 'GET', url: '/api/v1/messaging/voice/capability' })
+  assert.equal(capability.statusCode, 200)
+  assert.equal(typeof capability.json().data.available, 'boolean')
+
+  const pushConfig = await app.inject({ method: 'GET', url: '/api/v1/messaging/push/web/config' })
+  assert.equal(pushConfig.statusCode, 200)
+  assert.equal(pushConfig.json().data.enabled, false)
+
+  // Greenfield: legacy unversioned messaging paths are gone (no compat aliases).
+  for (const legacy of [
+    '/api/channels',
+    '/api/dm/00000000-0000-4000-8000-000000000001',
+    '/api/direct-messages/unread',
+    '/api/alerts',
+    '/api/favorites',
+    '/api/voice/capability',
+    '/api/push/web/config',
+  ]) {
+    const res = await app.inject({ method: 'GET', url: legacy })
+    assert.equal(res.statusCode, 404, `Expected 404 for legacy path ${legacy}`)
+  }
 })

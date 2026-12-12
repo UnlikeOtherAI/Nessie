@@ -8,7 +8,7 @@ import {
 import { recordAuthSession } from './auth-session-registry.js'
 import { LOCAL_AUTH_PROVIDER_ID } from './auth.js'
 import { loadLocalSessionScope } from './local-session-scope.js'
-import { nextPushRegistrationGeneration } from './push-registration-generation.js'
+import { nextPushRegistrationGeneration } from '../sections/messaging/public.js'
 
 /** Build fresh or renewed access sessions from authoritative local context. */
 export const createSessionIssuers = (input: {

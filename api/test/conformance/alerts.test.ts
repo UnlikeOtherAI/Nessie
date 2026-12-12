@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { registerAlertRoutes } from '../../src/routes/alerts.js'
+import type { FastifyInstance } from 'fastify'
+
+import type { RouteDeps } from '../../src/routes/types.js'
+import { registerAlertRoutes } from '../../src/sections/messaging/routes/alerts.js'
 import { foreignOwner, IDS, localOwner, makeApp, seedTenants } from './harness.js'
 import { TenantStore } from './tenant-store.js'
+
+const mountAlertRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  void app.register(async (scoped) => {
+    registerAlertRoutes(scoped, deps)
+  }, { prefix: '/api/v1/messaging' })
+}
 
 // Tenant-isolation conformance for the user alerts API (#246). Alerts are
 // private to their recipient: every read is scoped by BOTH organizationId and
@@ -36,9 +45,9 @@ test('GET /api/alerts never lists another org\'s alerts', async () => {
   const store = new TenantStore()
   seedTenants(store)
   seedAlert(store)
-  const app = makeApp(registerAlertRoutes, store, foreignOwner())
+  const app = makeApp(mountAlertRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'GET', url: '/api/alerts' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts' })
 
   assert.equal(res.statusCode, 200)
   // `data` is the page itself (the shared paged-list contract); the unread
@@ -46,7 +55,7 @@ test('GET /api/alerts never lists another org\'s alerts', async () => {
   const body = res.json() as { data: unknown[] }
   assert.deepEqual(body.data, [])
 
-  const summary = await app.inject({ method: 'GET', url: '/api/alerts/summary' })
+  const summary = await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts/summary' })
   assert.equal(summary.statusCode, 200)
   assert.equal((summary.json() as { data: { unreadCount: number } }).data.unreadCount, 0)
   await app.close()
@@ -73,9 +82,9 @@ test('GET /api/alerts never lists another user\'s alerts within the caller\'s or
       createdAt: new Date('2026-07-24T10:00:00.000Z'),
     },
   ])
-  const app = makeApp(registerAlertRoutes, store, foreignOwner())
+  const app = makeApp(mountAlertRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'GET', url: '/api/alerts' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts' })
 
   assert.equal(res.statusCode, 200)
   // `data` is the page itself (the shared paged-list contract); the unread
@@ -83,7 +92,7 @@ test('GET /api/alerts never lists another user\'s alerts within the caller\'s or
   const body = res.json() as { data: unknown[] }
   assert.deepEqual(body.data, [])
 
-  const summary = await app.inject({ method: 'GET', url: '/api/alerts/summary' })
+  const summary = await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts/summary' })
   assert.equal(summary.statusCode, 200)
   assert.equal((summary.json() as { data: { unreadCount: number } }).data.unreadCount, 0)
   await app.close()
@@ -93,11 +102,11 @@ test('POST /api/alerts/read cannot mark another org\'s alert read', async () => 
   const store = new TenantStore()
   seedTenants(store)
   seedAlert(store)
-  const app = makeApp(registerAlertRoutes, store, foreignOwner())
+  const app = makeApp(mountAlertRoutes, store, foreignOwner())
 
   const res = await app.inject({
     method: 'POST',
-    url: '/api/alerts/read',
+    url: '/api/v1/messaging/alerts/read',
     payload: { ids: [ALERT_A] },
   })
 
@@ -113,9 +122,9 @@ test('positive control: the recipient lists and marks their own alerts read', as
   const store = new TenantStore()
   seedTenants(store)
   seedAlert(store)
-  const app = makeApp(registerAlertRoutes, store, localOwner())
+  const app = makeApp(mountAlertRoutes, store, localOwner())
 
-  const list = await app.inject({ method: 'GET', url: '/api/alerts' })
+  const list = await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts' })
   assert.equal(list.statusCode, 200)
   const listBody = list.json() as { data: { id: string }[] }
   assert.deepEqual(
@@ -123,13 +132,13 @@ test('positive control: the recipient lists and marks their own alerts read', as
     [ALERT_A],
   )
 
-  const summary = await app.inject({ method: 'GET', url: '/api/alerts/summary' })
+  const summary = await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts/summary' })
   assert.equal(summary.statusCode, 200)
   assert.equal((summary.json() as { data: { unreadCount: number } }).data.unreadCount, 1)
 
   const read = await app.inject({
     method: 'POST',
-    url: '/api/alerts/read',
+    url: '/api/v1/messaging/alerts/read',
     payload: { ids: [ALERT_A] },
   })
   assert.equal(read.statusCode, 200)

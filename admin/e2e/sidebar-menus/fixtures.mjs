@@ -334,10 +334,10 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
     if (path === '/api/organizations/current') return null
     if (path === '/api/projects') return projects
     if (path === '/api/teams') return teams
-    if (path === '/api/channels') return channelList
+    if (path === '/api/v1/messaging/channels') return channelList
     if (path === '/api/users') return users
     if (path === '/api/agents' || path === '/api/agents/all') return agentList
-    if (path === '/api/favorites') {
+    if (path === '/api/v1/messaging/favorites') {
       return [{ targetId: ids.jakub, targetType: 'user', createdAt: at }]
     }
     if (path === '/api/personal-assistant') {
@@ -347,17 +347,17 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
         thread: null,
       }
     }
-    if (path === '/api/alerts/summary') {
+    if (path === '/api/v1/messaging/alerts/summary') {
       return {
         assignedWork: { projects: { [ids.delivery]: 4 }, total: 4 },
         knowledge: { projects: { [ids.delivery]: 1 }, total: 1 },
         unreadCount: 0,
       }
     }
-    if (path === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 5 }
-    if (path === '/api/direct-messages/unread') return { items: [] }
+    if (path === '/api/v1/messaging/threads/activity') return { hasMore: false, items: [], unreadTotal: 5 }
+    if (path === '/api/v1/messaging/direct-messages/unread') return { items: [] }
     if (path === '/api/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
-    if (path === '/api/voice/capability') return { available: false }
+    if (path === '/api/v1/messaging/voice/capability') return { available: false }
     if (path === '/api/announcements/banner') return null
     if (path === '/api/billing/capability') {
       return {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createVoiceToolCatalog, runVoiceToolCall, voiceSessionCatalog } from '../src/services/voice/voice-tools.js'
+import { createVoiceToolCatalog, runVoiceToolCall, voiceSessionCatalog } from '../src/sections/messaging/services/voice/voice-tools.js'
 import { buildSetupPayload } from '../../admin/src/facades/voice/gemini-live-protocol.js'
 
 const fake = () => {

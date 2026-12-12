@@ -15,7 +15,7 @@ import {
   isAgentVisibleToUser,
   resolveLocalUserIdsByUoaSub,
 } from '@nessie/team-admin'
-import { listChannelsForUser } from '../src/services/channels.js'
+import { listChannelsForUser } from '../src/sections/messaging/services/channels.js'
 import { updateAgentRecord } from '../src/services/agent-management.js'
 
 /**

@@ -4,8 +4,8 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { getAttentionSummary, listUserAlerts, markUserAlertsRead } from '../src/services/alerts.js'
-import { createThreadMessage } from '../src/services/message-create.js'
+import { getAttentionSummary, listUserAlerts, markUserAlertsRead } from '../src/sections/messaging/services/alerts.js'
+import { createThreadMessage } from '../src/sections/messaging/services/message-create.js'
 
 // DB-backed coverage for the user_alerts migration (#246): real FKs, the real
 // message-create transaction, and the real list/read queries (including the

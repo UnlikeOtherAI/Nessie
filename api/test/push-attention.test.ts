@@ -4,7 +4,7 @@ import test from 'node:test'
 import {
   createKnowledgePublicationAttention,
   createTaskAssignmentAttention,
-} from '../src/services/push-attention.js'
+} from '../src/sections/messaging/services/push-attention.js'
 
 type AlertRow = {
   eventKey: string

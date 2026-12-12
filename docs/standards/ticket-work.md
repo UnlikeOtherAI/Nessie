@@ -334,7 +334,7 @@ still says "from T*n*" after T*n* merged is a false statement about the code.
   `canPostInTicketWorkThread`, `packages/team-admin/src/ticket-work-thread.ts`;
   a thread is a work thread for as long as any work record names it, its work
   ended or its trigger deleted): the message route, an edit of a message there
-  (`PATCH /api/threads/:threadId/messages/:messageId`, so a stamp never keeps
+  (`PATCH /api/v1/messaging/threads/:threadId/messages/:messageId`, so a stamp never keeps
   carrying the words of someone who lost the right), and `send_message` — a
   Personal Assistant posting as its person is that person writing. The REST
   doors pass the request's own UOA-verified role (`isOrganizationAdmin`), so

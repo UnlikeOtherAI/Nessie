@@ -12,7 +12,7 @@ import {
 } from '@nessie/schemas'
 
 import { sendApiError } from '../src/lib/api.js'
-import { registerChannelRoutes } from '../src/routes/channels.js'
+import { registerChannelRoutes } from '../src/sections/messaging/routes/channels.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -116,17 +116,19 @@ const buildApp = (context: Seed) => {
     },
   })
   const app = Fastify({ logger: false })
-  registerChannelRoutes(app, {
-    prisma: context.prisma,
-    requireActorContext: (request: FastifyRequest) => actorFor(String(request.headers['x-test-user'])),
-    requireOrgAdmin: (actorContext: AuthorizedActionContext, reply: FastifyReply) => {
-      const roles = actorContext.actor.roles ?? []
-      if (roles.includes('owner') || roles.includes('admin')) return true
-      sendApiError(reply, 403, 'FORBIDDEN', 'Owner or admin access required')
-      return false
-    },
-    requireUserActor: () => true,
-  } as unknown as Parameters<typeof registerChannelRoutes>[1])
+  void app.register(async (scoped) => {
+    registerChannelRoutes(scoped, {
+      prisma: context.prisma,
+      requireActorContext: (request: FastifyRequest) => actorFor(String(request.headers['x-test-user'])),
+      requireOrgAdmin: (actorContext: AuthorizedActionContext, reply: FastifyReply) => {
+        const roles = actorContext.actor.roles ?? []
+        if (roles.includes('owner') || roles.includes('admin')) return true
+        sendApiError(reply, 403, 'FORBIDDEN', 'Owner or admin access required')
+        return false
+      },
+      requireUserActor: () => true,
+    } as unknown as Parameters<typeof registerChannelRoutes>[1])
+  }, { prefix: '/api/v1/messaging' })
   return app
 }
 
@@ -139,7 +141,7 @@ const start = (
     headers: { 'x-test-user': userId },
     method: 'POST',
     payload: body,
-    url: '/api/channels/conversations',
+    url: '/api/v1/messaging/channels/conversations',
   })
 
 const channelCount = (context: Seed): Promise<number> =>

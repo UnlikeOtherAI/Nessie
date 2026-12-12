@@ -109,7 +109,7 @@ export const isChannelBindableAgent = (agent: {
  * refuses every `systemManaged` agent and every system channel by design.
  * It already owns one channel per person, so addressing it resolves to that
  * home DM. This one predicate decides it for the server (the branch in
- * `POST /api/channels/conversations`) and, through `dmAddressable` on the
+ * `POST /api/v1/messaging/channels/conversations`) and, through `dmAddressable` on the
  * record, for every client's address book — so a picker offers exactly what
  * the route will accept, and neither side hand-names a slug.
  */

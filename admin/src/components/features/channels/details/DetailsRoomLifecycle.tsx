@@ -11,7 +11,7 @@ type Pending = 'archive' | 'delete' | null
 
 /**
  * Archiving and deleting a room, the last of General. Archive hides it from
- * the channel list and can be undone; Delete is `DELETE /api/channels/:id`, a
+ * the channel list and can be undone; Delete is `DELETE /api/v1/messaging/channels/:id`, a
  * soft delete nothing in the admin can undo — the settings dialog this
  * replaced labelled its archive "Delete". Unarchiving can be refused (the
  * name was taken while the room was away), and the refusal is said here.

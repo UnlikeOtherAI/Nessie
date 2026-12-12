@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 /**
- * One `/api/activity` socket per tab.
+ * One `/api/v1/messaging/activity` socket per tab.
  *
  * The shell and the dashboard registry each mounted `useAgentRealtime`, and
  * because the socket was created inside the hook's own effect a signed-in tab

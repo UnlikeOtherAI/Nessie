@@ -3,7 +3,7 @@ import { type AuthorizedActionContext, parseThreadId } from "@nessie/schemas";
 
 import { emitAuditEvent } from "./audit.js";
 import type { LoadedAgentCard } from "./agent-cards.js";
-import { publishMessageReply } from "./message-delivery.js";
+import { publishMessageReply } from "../sections/messaging/public.js";
 import type { RouteDeps } from "../routes/types.js";
 
 type AnnounceDeps = Pick<

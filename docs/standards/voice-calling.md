@@ -14,7 +14,7 @@ glyph. Spec and phasing:
 [docs/plans/2026-09-02-gemini-voice-calling/overview.md](../plans/2026-09-02-gemini-voice-calling/overview.md).
 
 - **The API is a credential broker, not a media path.** `POST
-  /api/voice/sessions` asks Ledger (`/v1/gemini/live-token`) for Google's
+  /api/v1/messaging/voice/sessions` asks Ledger (`/v1/gemini/live-token`) for Google's
   one-use ephemeral `auth_tokens/…` credential, carrying `LEDGER_PROXY_TOKEN`
   plus signed `X-Nessie-Context` / `X-UOA-Delegation` through the same identity
   seam every Ledger call uses. The client then opens the *constrained*
@@ -25,7 +25,7 @@ glyph. Spec and phasing:
 - **Text dictation is a separate, bounded paid request — never a browser
   provider call.** Every chat composer uses the same `getUserMedia` +
   AudioWorklet capture core to collect fixed mono 16 kHz LINEAR16 PCM locally.
-  `POST /api/voice/transcriptions` accepts an ordinary session only (never the
+  `POST /api/v1/messaging/voice/transcriptions` accepts an ordinary session only (never the
   call/device credential), rate-limits both IP and account, then signs one
   request through Ledger's `/v1/google-speech/transcriptions` broker. Ledger
   reserves the maximum 55-second Google Speech-to-Text Standard
@@ -171,7 +171,7 @@ glyph. Spec and phasing:
 - **The WebView provisions once; the phone renews itself.** The SPA mints the
   voice-scoped device credential on its ordinary session and hands it over the
   shell bridge. Everything after that is the native side's, against
-  `POST /api/voice/device-token/refresh` — a locked phone has no foreground
+  `POST /api/v1/messaging/voice/device-token/refresh` — a locked phone has no foreground
   WebView to ask. The credential lives in
   memory for one call, because the WebView mints a fresh one every time; when
   phase 3 makes the phone place calls with no WebView to mint from, a stored

@@ -68,7 +68,7 @@ export const getExistingSubscription = async (): Promise<PushSubscription | null
 export const removeBrowserPushEnrollmentsOnLogout = async (apiClient: ApiClient): Promise<void> => {
   const subscription = await getExistingSubscription()
   if (!subscription) return
-  await apiClient.post('/api/push/web/logout', { endpoint: subscription.endpoint })
+  await apiClient.post('/api/v1/messaging/push/web/logout', { endpoint: subscription.endpoint })
 }
 
 /** Tell the service worker which signed-in person may render encrypted pushes. */

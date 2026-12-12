@@ -88,7 +88,7 @@ export const resolveChannelSlugScope = async (
 /**
  * An archived channel does not hold its name.
  *
- * `DELETE /api/channels/:id` archives rather than hard-deletes, and the sidebar
+ * `DELETE /api/v1/messaging/channels/:id` archives rather than hard-deletes, and the sidebar
  * hides archived channels, so before this the only trace of a deleted `#random`
  * was the refusal to create a new one — a conflict with a channel nobody could
  * see, open, or rename. The partial unique index carries the same `archived_at

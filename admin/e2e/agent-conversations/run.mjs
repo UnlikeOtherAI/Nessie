@@ -261,7 +261,7 @@ const expectTopHeading = async (page, expected, message) => {
 /**
  * Send the first thing said in a conversation and read the send's own answer.
  *
- * The claim is the 201 body, not the screen: `POST /api/threads/:id/messages`
+ * The claim is the 201 body, not the screen: `POST /api/v1/messaging/threads/:id/messages`
  * reports `conversationTitle` on exactly the send that named a still-unnamed
  * conversation, and a client reading it must not have to guess. The listener is
  * armed before the composer is touched, because the request is in flight before
@@ -270,7 +270,7 @@ const expectTopHeading = async (page, expected, message) => {
 const sendNamingMessage = async (page, threadId, text) => {
   const created = page.waitForResponse(
     (response) => response.request().method() === 'POST'
-      && response.url().endsWith(`/api/threads/${threadId}/messages`),
+      && response.url().endsWith(`/api/v1/messaging/threads/${threadId}/messages`),
     { timeout: 90_000 },
   )
   await sendMessage(page, text)
@@ -691,7 +691,7 @@ const main = async () => {
         'a conversation opened after its first message is named by it')
     }
 
-    // Every message of the thread, replies included. `GET /api/threads/:id/messages`
+    // Every message of the thread, replies included. `GET /api/v1/messaging/threads/:id/messages`
     // returns the top-level feed and summarises a reply thread as a count, and
     // where an answer lands depends on the room: under the opening message in a
     // shared room, in the main chat of a one-on-one one

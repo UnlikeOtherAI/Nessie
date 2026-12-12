@@ -698,7 +698,7 @@ Each instance has independent auth, sessions, channels, and tools. This is the r
 
 **Telegram**: grammY-based. Allowlists use numeric user IDs (not usernames, which can change). `openclaw doctor fix` resolves legacy usernames.
 
-**Microsoft Teams** (plugin): requires Azure Bot setup + webhook at `/api/messages`. Known limitations: webhook timeout constraints, markdown rendering.
+**Microsoft Teams** (plugin): requires Azure Bot setup + webhook at `/api/v1/messaging/messages`. Known limitations: webhook timeout constraints, markdown rendering.
 
 **Others** (Discord, Slack, Matrix, Nostr, Zalo, Voice Call): plugin-only.
 

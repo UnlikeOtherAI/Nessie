@@ -182,7 +182,7 @@ export const useGlobalSearch = (
   const channelsQuery = useQuery({
     queryKey: searchKeys.channels(trimmed),
     queryFn: () => apiClient.get(
-      `/api/channels/search?query=${encodeURIComponent(trimmed)}&limit=20`,
+      `/api/v1/messaging/channels/search?query=${encodeURIComponent(trimmed)}&limit=20`,
       ChannelDirectoryEntrySchema.array(),
     ),
     enabled: active,
@@ -201,7 +201,7 @@ export const useGlobalSearch = (
     queryKey: searchKeys.messages(trimmed, mode),
     queryFn: () =>
       apiClient.get(
-        `/api/messages/search?query=${encodeURIComponent(trimmed)}`
+        `/api/v1/messaging/messages/search?query=${encodeURIComponent(trimmed)}`
           + `&mode=${mode}&limit=20`,
       ),
     enabled: active,

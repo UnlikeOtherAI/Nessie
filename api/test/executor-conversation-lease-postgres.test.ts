@@ -16,9 +16,9 @@ import {
 } from '@nessie/schemas'
 import { createSystemAuthoredMessage } from '@nessie/team-admin'
 
-import { CreateThreadMessageBodySchema } from '../src/contracts/messaging.js'
+import { CreateThreadMessageBodySchema } from '../src/sections/messaging/contracts/messaging.js'
 import { launchExecutorRun } from '../src/services/executor-run-launch.js'
-import { createThreadMessage } from '../src/services/message-create.js'
+import { createThreadMessage } from '../src/sections/messaging/services/message-create.js'
 
 /**
  * The two api halves of the executor conversation lease, against real rows:

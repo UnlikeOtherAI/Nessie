@@ -100,7 +100,7 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
     const controller = new AbortController()
     transcriptionAbort.current = controller
     try {
-      const response = await apiClient.post<VoiceDictationResponse>('/api/voice/transcriptions', {
+      const response = await apiClient.post<VoiceDictationResponse>('/api/v1/messaging/voice/transcriptions', {
         audioBase64: encodePcmFrame(pcm),
         idempotencyKey: crypto.randomUUID(),
         locale: Intl.getCanonicalLocales(navigator.language)[0] ?? 'en-GB',

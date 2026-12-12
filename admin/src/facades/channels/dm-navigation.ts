@@ -10,7 +10,7 @@ import { useChannels, useOpenDm, useStartChannelConversation } from './hooks'
  * shell's people lists and by any other surface that lists users (the project
  * dashboard's Members section).
  *
- * `POST /api/dm/:userId` already resolves an existing DM server-side, so the
+ * `POST /api/v1/messaging/direct-messages/:userId` already resolves an existing DM server-side, so the
  * client-side lookup below is purely an optimisation that avoids a round trip
  * and a channel-list invalidation. It reads the people directory
  * (`GET /api/users`), which every member may read; a member's view narrows

@@ -155,8 +155,8 @@ const getPage = async (path: string) => {
   calls.push({ method: 'GET', path })
   const url = new URL(path, location.origin)
   if (url.pathname === '/api/people') return people(url)
-  if (url.pathname === '/api/alerts') return alerts
-  if (url.pathname === '/api/alerts/summary') {
+  if (url.pathname === '/api/v1/messaging/alerts') return alerts
+  if (url.pathname === '/api/v1/messaging/alerts/summary') {
     return {
       assignedWork: { projects: {}, total: 0 },
       knowledge: { projects: {}, total: 0 },
@@ -224,7 +224,7 @@ const mutate = (method: string) => async (target: string, body?: Record<string, 
     return { ok: true, invitedTeamIds: teamIds, failedTeamIds: [] }
   }
   else if (path.endsWith('/members')) members.push({ uoaSub: 'subject-ondrej', displayName: 'Ondřej Novák', status: 'ACTIVE' })
-  else if (path === '/api/alerts/read') alerts = alerts.map((alert) => (
+  else if (path === '/api/v1/messaging/alerts/read') alerts = alerts.map((alert) => (
     (body?.ids as string[] | undefined)?.includes(alert.id) || body?.all === true
       ? { ...alert, readAt: '2026-09-12T10:01:00.000Z' }
       : alert

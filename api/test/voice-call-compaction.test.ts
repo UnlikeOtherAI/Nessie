@@ -10,8 +10,8 @@ import {
   buildCompactionMessages,
   compactCallTranscript,
   COMPACTION_MAX_CHARS,
-} from '../src/services/voice/voice-compaction.js'
-import { writeVoiceCallRecord } from '../src/services/voice/voice-transcript.js'
+} from '../src/sections/messaging/services/voice/voice-compaction.js'
+import { writeVoiceCallRecord } from '../src/sections/messaging/services/voice/voice-transcript.js'
 
 const actorContext: AuthorizedActionContext = {
   actionContext: { requestId: 'request-voice-1' },

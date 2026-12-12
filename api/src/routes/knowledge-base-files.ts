@@ -11,7 +11,7 @@ import {
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { toAttachmentRecord } from '../contracts/messaging.js'
+import { toAttachmentRecord } from '../sections/messaging/public.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { readStreamCapped } from '../lib/markdown.js'
 import { ZIP_LIST_MAX_BYTES, listZipEntries, readZipEntryText } from '../lib/zip.js'

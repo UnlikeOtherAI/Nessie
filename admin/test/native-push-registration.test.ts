@@ -49,7 +49,7 @@ test('a native WebView carries its recovery key and persisted proofs through leg
   }
   const apiClient = {
     post: async (path: string, body: Record<string, unknown>) => {
-      assert.equal(path, '/api/devices')
+      assert.equal(path, '/api/v1/messaging/devices')
       sent.push(body)
       return { ownershipProof: ownershipProofs[sent.length - 1] }
     },

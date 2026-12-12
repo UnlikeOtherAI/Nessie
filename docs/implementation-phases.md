@@ -831,19 +831,19 @@ This must be built first. Nothing else can import types or config until this exi
 - bootstrap endpoint: `POST /api/auth/bootstrap`
 - auth endpoints: `GET /api/auth/providers`, `POST /api/auth/session`, `DELETE /api/auth/session`, `GET /api/auth/me`
 - CRUD endpoints:
-  - `GET /api/channels`, `POST /api/channels`
+  - `GET /api/v1/messaging/channels`, `POST /api/v1/messaging/channels`
   - `GET /api/agents`, `POST /api/agents`
   - `POST /api/agents/{agentId}/bindings`
   - `GET /api/tools`
-  - `GET /api/threads/{threadId}/messages`, `POST /api/threads/{threadId}/messages`
-- SSE streaming: `GET /api/threads/{threadId}/stream`
+  - `GET /api/v1/messaging/threads/{threadId}/messages`, `POST /api/v1/messaging/threads/{threadId}/messages`
+- SSE streaming: `GET /api/v1/messaging/threads/{threadId}/stream`
 - agent activity endpoints:
   - `GET /api/agents/{agentId}/status`
   - `GET /api/agents/{agentId}/activity`
   - `GET /api/agents/{agentId}/messages?limit=5`
   - `GET /api/agents/{agentId}/children`
   - `GET /api/agents/{agentId}/runs/{runId}/tools`
-- WebSocket: `WS /api/activity` with subscription protocol (see [shared-type-contracts-spec.md](./shared-type-contracts-spec.md) section 5)
+- WebSocket: `WS /api/v1/messaging/activity` with subscription protocol (see [shared-type-contracts-spec.md](./shared-type-contracts-spec.md) section 5)
 - pgqueue adapter for local mode
 - job submission to worker via queue
 

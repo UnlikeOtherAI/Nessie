@@ -5,7 +5,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { startCallForUser } from '@nessie/team-admin'
 
-import { acceptCallInvite, cancelCall, declineCallInvite } from '../src/services/calls.js'
+import { acceptCallInvite, cancelCall, declineCallInvite } from '../src/sections/messaging/services/calls.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 const jitsi = { callLink: { env: { NESSIE_JITSI_DOMAIN: 'meet.example.test' } } }

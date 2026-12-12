@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerThreadRoutes } from '../src/routes/threads.js'
+import { registerThreadRoutes } from '../src/sections/messaging/routes/threads.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-000000000002'
@@ -104,14 +104,16 @@ const makeApp = (input: {
   } as unknown as PrismaClient
 
   const app = Fastify({ logger: false })
-  registerThreadRoutes(app, {
-    allowedCorsOrigins: [],
-    buildChannelRealtimeScopes: () => [],
-    config: { mode: 'selfHosted' },
-    prisma,
-    realtimeHub: { publishWs: async () => undefined },
-    requireActorContext: () => actorContext,
-  } as unknown as Parameters<typeof registerThreadRoutes>[1])
+  void app.register(async (scoped) => {
+    registerThreadRoutes(scoped, {
+      allowedCorsOrigins: [],
+      buildChannelRealtimeScopes: () => [],
+      config: { mode: 'selfHosted' },
+      prisma,
+      realtimeHub: { publishWs: async () => undefined },
+      requireActorContext: () => actorContext,
+    } as unknown as Parameters<typeof registerThreadRoutes>[1])
+  }, { prefix: '/api/v1/messaging' })
   return app
 }
 
@@ -120,14 +122,14 @@ test('a non-member gets 404 for both thinking routes (no run existence leak)', a
   try {
     const bootstrap = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/thinking`,
     })
     assert.equal(bootstrap.statusCode, 404)
     assert.equal(bootstrap.json().error.code, 'THREAD_NOT_FOUND')
 
     const log = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/runs/${runId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/runs/${runId}/thinking`,
     })
     assert.equal(log.statusCode, 404)
     assert.equal(log.json().error.code, 'THREAD_NOT_FOUND')
@@ -141,7 +143,7 @@ test('a run from another thread is indistinguishable from a missing one', async 
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/runs/${runId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/runs/${runId}/thinking`,
     })
     assert.equal(response.statusCode, 404)
     assert.equal(response.json().error.code, 'RUN_NOT_FOUND')
@@ -161,7 +163,7 @@ test('the run log returns ordered entries with string ids and the resolved ancho
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/runs/${runId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/runs/${runId}/thinking`,
     })
 
     assert.equal(response.statusCode, 200)
@@ -194,7 +196,7 @@ test('a log longer than the cap returns the tail and flags truncation', async ()
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/runs/${runId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/runs/${runId}/thinking`,
     })
 
     assert.equal(response.statusCode, 200)
@@ -225,7 +227,7 @@ test('the thread bootstrap reports live runs with their anchor and last chunk id
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/thinking`,
     })
 
     assert.equal(response.statusCode, 200)
@@ -247,7 +249,7 @@ test('a thread with no live runs bootstraps to an empty list', async () => {
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/thinking`,
     })
 
     assert.equal(response.statusCode, 200)
@@ -264,7 +266,7 @@ test('a top-level run reports a null anchor rather than omitting it', async () =
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/thinking`,
     })
 
     assert.equal(response.statusCode, 200)
@@ -290,7 +292,7 @@ test('a restricted run answers 404 on its own thought log, not 403', async () =>
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/runs/${runId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/runs/${runId}/thinking`,
     })
 
     assert.equal(response.statusCode, 404)
@@ -312,7 +314,7 @@ test('the bootstrap still lists a restricted run, but carries none of its thinki
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/thinking`,
     })
 
     assert.equal(response.statusCode, 200)
@@ -332,7 +334,7 @@ test('a late joiner receives durable completion status as status, not model reas
     chunks: [chunk(1, 'reasoning', 'Choosing a joke.'), chunk(2, 'status', 'checking_completion')],
   })
   try {
-    const result = await app.inject({ method: 'GET', url: `/api/threads/${threadId}/thinking` })
+    const result = await app.inject({ method: 'GET', url: `/api/v1/messaging/threads/${threadId}/thinking` })
     assert.equal(result.statusCode, 200)
     const entries = result.json().data.runs[0].entries
     assert.deepEqual(entries.map((entry: { kind: string }) => entry.kind), ['reasoning', 'status'])

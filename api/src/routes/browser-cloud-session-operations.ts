@@ -6,7 +6,7 @@ import {
 } from '@nessie/schemas'
 import { resolveScopedSetting } from '@nessie/runtime'
 
-import { findThreadForUser } from '../services/message-read-state.js'
+import { findThreadForUser } from '../sections/messaging/public.js'
 /** Resolves server-owned browser settings for the guarded canvas. */
 export const createBrowserSessionOperations = (
   prisma: PrismaClient,
