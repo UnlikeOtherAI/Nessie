@@ -1,14 +1,17 @@
-import type { FormEvent, ReactNode } from 'react'
+import type { FormEvent, ReactNode, RefObject } from 'react'
 import { Button, type ButtonVariant } from '../primitives/Button'
 import { Dialog } from './Dialog'
 import { FormError } from './FormActions'
 
 export type FormDialogProps = {
+  autoComplete?: string
   blocking?: boolean
   cancelLabel: string
   children: ReactNode
   error?: string | null
+  initialFocusRef?: RefObject<HTMLElement | null>
   largeClose?: boolean
+  noValidate?: boolean
   onClose: () => void
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
   open: boolean
@@ -27,11 +30,14 @@ export type FormDialogProps = {
  * and right-aligned Cancel / Submit action buttons.
  */
 export const FormDialog = ({
+  autoComplete,
   blocking = false,
   cancelLabel,
   children,
   error,
+  initialFocusRef,
   largeClose = true,
+  noValidate,
   onClose,
   onSubmit,
   open,
@@ -48,13 +54,14 @@ export const FormDialog = ({
     blocking={blocking}
     description={description}
     dismissDisabled={pending}
+    initialFocusRef={initialFocusRef}
     largeClose={largeClose}
     onClose={onClose}
     open={open}
     size={size}
     title={title}
   >
-    <form className="grid gap-4" onSubmit={onSubmit}>
+    <form autoComplete={autoComplete} className="grid gap-4" noValidate={noValidate} onSubmit={onSubmit}>
       {children}
       <FormError>{error ?? undefined}</FormError>
       <div className="flex select-none justify-end gap-2 pt-2">
