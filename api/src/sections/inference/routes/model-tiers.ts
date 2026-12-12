@@ -14,7 +14,7 @@ import {
 import { emitAuditEvent } from '../../../platform/audit.js'
 import { createApiResponse, parseRequest, sendApiError } from '../../../platform/http.js'
 import { requireOrganizationTeam } from '../../../platform/team-target.js'
-import { AgentModelTeamQuerySchema, resolveAgentModelTeam } from '../../../routes/agent-model-team.js'
+import { AgentModelTeamQuerySchema, resolveAgentModelTeam } from '../../agents/public.js'
 import {
   EffectiveModelTiersSchema,
   ModelTierSettingsQuerySchema,

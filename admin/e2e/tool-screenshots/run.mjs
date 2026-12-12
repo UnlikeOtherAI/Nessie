@@ -169,16 +169,16 @@ const openCase = async (browser, surface, contextOptions) => {
       state.logReads += 1
       return route.fulfill({ json: { data: thinkingLog(state.returned) } })
     }
-    if (path === `/api/agents/${AGENT_ID}/activity`) return route.fulfill({ json: { data: activity } })
-    if (path === `/api/agents/${AGENT_ID}/status`) {
+    if (path === `/api/v1/agents/${AGENT_ID}/activity`) return route.fulfill({ json: { data: activity } })
+    if (path === `/api/v1/agents/${AGENT_ID}/status`) {
       return route.fulfill({
         json: { data: { activeSubAgents: [], agentId: AGENT_ID, lastActivityAt: T0, since: T0, status: 'idle' } },
       })
     }
-    if (path === `/api/agents/${AGENT_ID}/children`) return route.fulfill({ json: { data: [] } })
-    if (path === `/api/agents/${AGENT_ID}/run-failures`) return route.fulfill({ json: { data: { failures: [] } } })
-    if (path === `/api/agents/${AGENT_ID}/messages`) return route.fulfill({ json: pagedEmpty })
-    if (path === `/api/agents/${AGENT_ID}/conversations`) return route.fulfill({ json: pagedEmpty })
+    if (path === `/api/v1/agents/${AGENT_ID}/children`) return route.fulfill({ json: { data: [] } })
+    if (path === `/api/v1/agents/${AGENT_ID}/run-failures`) return route.fulfill({ json: { data: { failures: [] } } })
+    if (path === `/api/v1/agents/${AGENT_ID}/messages`) return route.fulfill({ json: pagedEmpty })
+    if (path === `/api/v1/agents/${AGENT_ID}/conversations`) return route.fulfill({ json: pagedEmpty })
     // The agent has no email address: the Activity tab reads that as no Mailbox section.
     if (path === `/api/agents/${AGENT_ID}/mailbox`) {
       return route.fulfill({ json: { error: { code: 'MAILBOX_NOT_FOUND', message: 'No mailbox' } }, status: 404 })

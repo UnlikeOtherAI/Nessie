@@ -137,7 +137,7 @@ test('the shared list keeps its one cache entry and the server’s page size', a
   const options = agentConversationsInfiniteQueryOptions(client, 'agent-1')
   assert.deepEqual(options.queryKey, agentKeys.conversations('agent-1'))
   await firstPage(options)
-  assert.deepEqual(paths, ['/api/agents/agent-1/conversations'])
+  assert.deepEqual(paths, ['/api/v1/agents/agent-1/conversations'])
 })
 
 test('a searched room list is its own entry, asked of the server', async () => {
@@ -148,7 +148,7 @@ test('a searched room list is its own entry, asked of the server', async () => {
   // Still inside the list's family, so every refresh of the list reaches it.
   assert.deepEqual(options.queryKey.slice(0, 3), [...agentKeys.conversations('agent-1')])
   await firstPage(options)
-  assert.deepEqual(paths, ['/api/agents/agent-1/conversations?channelId=room-1&limit=30&q=invoice+march'])
+  assert.deepEqual(paths, ['/api/v1/agents/agent-1/conversations?channelId=room-1&limit=30&q=invoice+march'])
 
   // Unsearched, it is the room list the read cache keeps; blank is no search.
   const unsearched = agentConversationsInfiniteQueryOptions(client, 'agent-1', { ...room, search: '  ' })

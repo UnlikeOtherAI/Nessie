@@ -8,7 +8,7 @@ import {
 } from '@nessie/team-admin'
 
 import { sendApiError } from '../lib/api.js'
-import { AgentToolPolicyError } from '../services/agent-tool-policy.js'
+import { AgentToolPolicyError } from '../sections/agents/public.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { applyExecutorAgentAccessChange } from './executor-agent-access-change.js'
 import { sendExecutorError } from './executor-route-errors.js'

@@ -9,7 +9,7 @@ export const useCancelRun = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation<{ status: 'cancelled' | 'cancel_requested' }, Error, string>({
-    mutationFn: (runId) => apiClient.post(`/api/runs/${runId}/cancel`),
+    mutationFn: (runId) => apiClient.post(`/api/v1/agents/runs/${runId}/cancel`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: runKeys.active })
     },
@@ -24,7 +24,7 @@ export const useContinueRun = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation<{ runId: string }, Error, string>({
-    mutationFn: (runId) => apiClient.post(`/api/runs/${runId}/continue`),
+    mutationFn: (runId) => apiClient.post(`/api/v1/agents/runs/${runId}/continue`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: runKeys.active })
     },
@@ -37,7 +37,7 @@ export const useRestartRun = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation<{ run: { id: string; restartOfRunId: string; status: 'pending'; taskId: string } }, Error, string>({
-    mutationFn: (runId) => apiClient.post(`/api/runs/${runId}/restart`),
+    mutationFn: (runId) => apiClient.post(`/api/v1/agents/runs/${runId}/restart`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: runKeys.active })
     },

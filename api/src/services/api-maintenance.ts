@@ -1,15 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
-import type { CloudBrowserDeps } from '@nessie/browser-cloud'
 
-import {
-  sweepExpiredAgentCards,
-  sweepExpiredTemporaryBrowserLoginCards,
-} from './agent-card-sweep.js'
 import { sweepExpiredApprovals } from './approvals.js'
 import { sweepStalePushSurfacePresence } from './push-surface-presence.js'
 import { sweepExpiredUoaSessionCredentials } from './refresh-session-management.js'
-import { requestRunCancellation } from './runs.js'
 
 /**
  * Horizontal-scaling invariant 2 (docs/standards/horizontal-scaling/overview.md, audit
@@ -29,7 +23,6 @@ import { requestRunCancellation } from './runs.js'
  * its DELETE takes.
  */
 const APPROVAL_SWEEP_LOCK = 'api-maintenance:expired-approvals'
-const AGENT_CARD_SWEEP_LOCK = 'api-maintenance:expired-agent-cards'
 const REFRESH_CREDENTIAL_SWEEP_LOCK = 'api-maintenance:expired-uoa-session-credentials'
 const PUSH_SURFACE_SWEEP_LOCK = 'api-maintenance:stale-push-surface-presence'
 
@@ -61,27 +54,6 @@ export const runRefreshCredentialSweep = async (
   }
 }
 
-const runAgentCardSweep = async (
-  prisma: PrismaClient,
-  lockPool: SweepLockPool,
-  browserDeps: CloudBrowserDeps,
-): Promise<void> => {
-  try {
-    await withSweepLock(lockPool, AGENT_CARD_SWEEP_LOCK, async () => {
-      await sweepExpiredTemporaryBrowserLoginCards(browserDeps, async (input) => {
-        await requestRunCancellation(prisma, {
-          cancelledByUserId: input.userId,
-          organizationId: input.organizationId,
-          runId: input.runId,
-        })
-      })
-      await sweepExpiredAgentCards(prisma)
-    })
-  } catch {
-    console.error('[agent-card-sweep] Failed to expire lapsed cards')
-  }
-}
-
 const runPushSurfaceSweep = async (
   prisma: PrismaClient,
   lockPool: SweepLockPool,
@@ -98,13 +70,9 @@ const runPushSurfaceSweep = async (
 export const startApiMaintenance = (
   prisma: PrismaClient,
   lockPool: SweepLockPool,
-  browserDeps: Pick<CloudBrowserDeps, 'clientFactory' | 'connect' | 'encryptionSecret' | 'resolveSecret'>,
 ): (() => void) => {
   const approvalInterval = setInterval(() => {
     void runApprovalSweep(prisma, lockPool)
-  }, 60_000)
-  const agentCardInterval = setInterval(() => {
-    void runAgentCardSweep(prisma, lockPool, { ...browserDeps, prisma })
   }, 60_000)
   const refreshCredentialInterval = setInterval(() => {
     void runRefreshCredentialSweep(prisma, lockPool)
@@ -113,7 +81,6 @@ export const startApiMaintenance = (
     void runPushSurfaceSweep(prisma, lockPool)
   }, 5 * 60_000)
   return () => {
-    clearInterval(agentCardInterval)
     clearInterval(approvalInterval)
     clearInterval(refreshCredentialInterval)
     clearInterval(pushSurfaceInterval)

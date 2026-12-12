@@ -31,8 +31,8 @@ import {
   UoaIdentityMappingError,
   updateOrganizationMemberRole,
 } from '../services/users.js'
-import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
-import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
+import { attemptPersonalAssistantAvatar } from '../sections/agents/public.js'
+import { ensureSystemAgentsForMember } from '../sections/agents/public.js'
 import { sendMemberManagementError } from './member-management-errors.js'
 import type { RouteDeps } from './types.js'
 

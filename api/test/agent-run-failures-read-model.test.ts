@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { loadAgentRunFailures } from '../src/services/agent-read-model.js'
+import { loadAgentRunFailures } from '../src/sections/agents/services/agent-read-model.js'
 
 const agentId = '00000000-0000-4000-8000-000000000001'
 const runId1 = '00000000-0000-4000-8000-000000000002'

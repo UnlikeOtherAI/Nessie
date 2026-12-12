@@ -128,7 +128,7 @@ export const createChannel = (
   body: { label: string; visibility?: 'public' | 'protected' | 'private' },
 ): Promise<Channel> => request(token, 'POST', '/api/channels', body)
 
-export const listAgents = (token: string): Promise<Agent[]> => request(token, 'GET', '/api/agents')
+export const listAgents = (token: string): Promise<Agent[]> => request(token, 'GET', '/api/v1/agents')
 
 export const listUsers = (token: string): Promise<{ id: string; email: string; displayName: string }[]> =>
   request(token, 'GET', '/api/users')
@@ -136,10 +136,10 @@ export const listUsers = (token: string): Promise<{ id: string; email: string; d
 export const createAgent = (
   token: string,
   body: { name: string; role?: string; systemPrompt?: string; provider?: string; model?: string },
-): Promise<Agent> => request(token, 'POST', '/api/agents', body)
+): Promise<Agent> => request(token, 'POST', '/api/v1/agents', body)
 
 export const bindAgent = (token: string, agentId: string, channelId: string): Promise<unknown> =>
-  request(token, 'POST', `/api/agents/${agentId}/bindings`, { channelId })
+  request(token, 'POST', `/api/v1/agents/${agentId}/bindings`, { channelId })
 
 export const createDmChannel = (token: string, targetUserId: string): Promise<Channel> =>
   request(token, 'POST', `/api/dm/${targetUserId}`)
@@ -148,10 +148,10 @@ export const postMessage = (token: string, threadId: string, content: string): P
   request(token, 'POST', `/api/threads/${threadId}/messages`, { content })
 
 export const bootstrapPersonalAssistant = (token: string): Promise<unknown> =>
-  request(token, 'POST', '/api/personal-assistant/bootstrap', {})
+  request(token, 'POST', '/api/v1/agents/personal-assistant/bootstrap', {})
 
 export const getPersonalAssistant = (token: string): Promise<{ agent: Agent | null; channel: Channel | null }> =>
-  request(token, 'GET', '/api/personal-assistant')
+  request(token, 'GET', '/api/v1/agents/personal-assistant')
 
 export const listWorkflows = (token: string): Promise<WorkflowTemplate[]> =>
   request(token, 'GET', '/api/workflows')

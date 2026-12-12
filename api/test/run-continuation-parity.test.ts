@@ -11,7 +11,7 @@ import {
 } from '@nessie/schemas'
 
 import { resumeRunFromApproval } from '../src/services/approval-resume.js'
-import { continueRun } from '../src/services/run-continuation.js'
+import { continueRun } from '../src/sections/agents/services/run-continuation.js'
 
 /**
  * The Continue press and the approval resume are the same act.

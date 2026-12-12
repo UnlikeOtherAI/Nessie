@@ -14,7 +14,7 @@ import {
   type AuthorizedActionContext,
   type WsScope,
 } from '@nessie/schemas'
-import { PersonalAssistantStateResponseSchema } from '../contracts/agents.js'
+import { PersonalAssistantStateResponseSchema } from '../sections/agents/public.js'
 import { ThreadRecordSchema } from '../contracts/messaging.js'
 import {
   canModifyProject,

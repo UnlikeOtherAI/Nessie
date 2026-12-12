@@ -336,11 +336,11 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
     if (path === '/api/teams') return teams
     if (path === '/api/channels') return channelList
     if (path === '/api/users') return users
-    if (path === '/api/agents' || path === '/api/agents/all') return agentList
+    if (path === '/api/v1/agents' || path === '/api/v1/agents/all') return agentList
     if (path === '/api/favorites') {
       return [{ targetId: ids.jakub, targetType: 'user', createdAt: at }]
     }
-    if (path === '/api/personal-assistant') {
+    if (path === '/api/v1/agents/personal-assistant') {
       return {
         agent: personalAssistant,
         channel: channels.find((item) => item.id === ids.paDm),
@@ -378,7 +378,7 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
 
     // The conversation a thread route is standing in: the same record its row
     // in the menu was drawn from.
-    const standing = /^\/api\/threads\/([^/]+)\/conversation$/u.exec(path)
+    const standing = /^\/api\/v1\/agents\/threads\/([^/]+)\/conversation$/u.exec(path)
     if (standing) {
       return Object.values(conversations).flat().find((row) => row.id === standing[1]) ?? null
     }
@@ -463,7 +463,7 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
     }
     if (path.endsWith('/avatar')) return route.fulfill({ status: 204 })
 
-    const listed = /^\/api\/agents\/([^/]+)\/conversations$/u.exec(path)
+    const listed = /^\/api\/v1\/agents\/([^/]+)\/conversations$/u.exec(path)
     if (listed) {
       conversationQueries.push(url.search)
       const limit = Number(url.searchParams.get('limit') ?? 25)

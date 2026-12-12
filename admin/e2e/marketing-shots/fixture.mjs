@@ -410,7 +410,7 @@ export const seedMarketingOrganisation = async (databaseUrl, ownerUserId) => {
     const owner = await prisma.user.findUniqueOrThrow({ where: { id: ownerUserId } })
 
     // Agents are written straight to the table rather than through
-    // `POST /api/agents`: that route generates an avatar, which needs a
+    // `POST /api/v1/agents`: that route generates an avatar, which needs a
     // Ledger-routed model key a local capture run has no business holding.
     for (const agent of agentSeed) {
       const data = {

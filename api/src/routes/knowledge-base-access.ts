@@ -33,17 +33,22 @@ import { checkPolicy } from '../services/policy.js'
 import { apiKnowledgeProviderOptions } from './knowledge-provider-options.js'
 import type { RouteDeps } from './types.js'
 
-// Shared knowledge-base access/envelope helpers used by both the page routes
-// (knowledge-base.ts) and the annotation routes (knowledge-comments.ts), so the
-// two-layer access model (coarse policy gate + per-space canRead/canWrite) and
-// the response envelope stay identical across them.
-export type KnowledgeRouteDeps = RouteDeps & {
+export type KnowledgeAccessDeps = Pick<
+  RouteDeps,
+  'fileService' | 'prisma' | 'sharedModelClient'
+> & {
   knowledgeProvider?: KnowledgeProvider
   // Tests may supply these exact runtime seams to verify request-local proof
   // reuse without performing a live UOA request.
   resolveDisclosureViewer?: typeof resolveDisclosureViewer
   resolveLiveEntitlements?: typeof resolveLiveEntitlements
 }
+
+// Shared knowledge-base access/envelope helpers used by both the page routes
+// (knowledge-base.ts) and the annotation routes (knowledge-comments.ts), so the
+// two-layer access model (coarse policy gate + per-space canRead/canWrite) and
+// the response envelope stay identical across them.
+export type KnowledgeRouteDeps = RouteDeps & KnowledgeAccessDeps
 
 export const policyTrace = (decision: PolicyDecision): string[] => [
   `decision:${decision.reasonCode}`,
@@ -174,7 +179,7 @@ export const toKnowledgePaginationMeta = (
 
 // Bundles the provider plus the per-space access helpers, closing over the
 // route deps once. Both route modules destructure exactly what they need.
-export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
+export const createKnowledgeAccess = (deps: KnowledgeAccessDeps) => {
   const { prisma } = deps
   const resolveLive = deps.resolveLiveEntitlements ?? resolveLiveEntitlements
   const resolveViewer = deps.resolveDisclosureViewer ?? resolveDisclosureViewer

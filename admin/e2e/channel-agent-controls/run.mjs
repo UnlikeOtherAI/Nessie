@@ -10,7 +10,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * A control is usable only by somebody the server would let use it, and is
  * shown to somebody who could with more standing — disabled, saying who can.
  *
- * `POST`/`DELETE /api/agents/:agentId/bindings` require organisation OWNER or
+ * `POST`/`DELETE /api/v1/agents/:agentId/bindings` require organisation OWNER or
  * ADMIN standing, while adding a person is any member of the channel. The old
  * members popup drew the agent Add and Remove for everybody, so an ordinary
  * member had two buttons whose only outcome was 403 `POLICY_DENIED`; it then

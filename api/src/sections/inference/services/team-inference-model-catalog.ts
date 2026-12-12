@@ -16,7 +16,7 @@ import {
   type DeploymentModelCatalogSource,
 } from './inference-model-catalog.js'
 import { type PrismaClient } from './inference-control-plane-core.js'
-import { countedAgentWhere } from '../../../services/agent-model-pins.js'
+import { countedAgentWhere } from '../../agents/public.js'
 import {
   isModelPairDisabled,
   loadDisabledModelPairs,

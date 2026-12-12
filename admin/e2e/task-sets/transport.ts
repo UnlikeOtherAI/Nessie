@@ -111,7 +111,7 @@ const post = async (path: string, body: unknown) => {
 export const client = {
   get: async (path: string) => {
     if (path === '/api/task-sets/processors') return clone(processors)
-    if (path.startsWith('/api/agents')) return [{ id: ids.agent, name: 'Report writer' }]
+    if (path.startsWith('/api/v1/agents')) return [{ id: ids.agent, name: 'Report writer' }]
     if (path === '/api/channels') return [{ id: ids.channel, label: 'Research team' }]
     if (path.startsWith('/api/knowledge-base/spaces/') && path.includes('/pages')) return [file]
     if (path.startsWith('/api/knowledge-base/pages/')) return file

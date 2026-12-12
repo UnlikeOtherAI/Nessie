@@ -8,7 +8,7 @@ import {
 } from './uoa-billing-client.js'
 import { resolveExternalTeamSelection } from './identity-display.js'
 import { syncUoaProductAccountLinks } from './integrations.js'
-import { attemptSystemAgentsBootstrap } from './system-agents-bootstrap.js'
+import { attemptSystemAgentsBootstrap } from '../sections/agents/public.js'
 import {
   UoaSessionRefreshError,
   type UoaSessionExchange,

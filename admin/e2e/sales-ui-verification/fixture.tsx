@@ -39,14 +39,14 @@ const client = {
     if (path === '/api/comms/providers') return { providers: [{ provider: 'google', available: true }] }
     if (path === '/api/projects') return [{ id: 'project-sales', name: 'Sales' }]
     if (path === '/api/tasks/assignees') return []
-    if (path === '/api/agents') return [{ id: 'agent-sales', name: 'Sales assistant', todosEnabled: true }]
+    if (path === '/api/v1/agents') return [{ id: 'agent-sales', name: 'Sales assistant', todosEnabled: true }]
     if (path === '/api/projects/project-sales/fields') return []
     if (path === '/api/tasks/task-sales/checklist') return checklist
-    if (path === '/api/agents/agent-sales/todo-templates') return [{ id: 'template-venue', name: 'Venue research', status: 'active', steps: [] }]
+    if (path === '/api/v1/agents/agent-sales/todo-templates') return [{ id: 'template-venue', name: 'Venue research', status: 'active', steps: [] }]
     if (path === '/api/tasks/task-sales/pages') return []
     if (path === '/api/comms/connections') return { connections: [{ id: 'google-sales', provider: 'google', status: 'active' }] }
     // New agent's own reads: the model catalogue and the tool catalogue.
-    if (path.startsWith('/api/agents/models')) return []
+    if (path.startsWith('/api/v1/agents/models')) return []
     if (path === '/api/tools' || path.startsWith('/api/mcp/tools')) return []
     throw new Error(`Unexpected GET ${path}`)
   },

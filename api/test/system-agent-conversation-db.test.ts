@@ -11,8 +11,8 @@ import {
   listAgentsForUser,
 } from '@nessie/team-admin'
 
-import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
-import { resolveSystemAgentConversation } from '../src/services/system-agent-conversations.js'
+import { ensurePersonalAssistantBootstrap } from '../src/sections/agents/services/personal-assistant.js'
+import { resolveSystemAgentConversation } from '../src/sections/agents/services/system-agent-conversations.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 

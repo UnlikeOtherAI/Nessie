@@ -344,8 +344,8 @@ const get = async (path: string) => {
   if (params.get('fail') === route) throw new ApiClientError('Unavailable', 'INTERNAL', 500)
   if (taskTypeFixture.handles(route)) return taskTypeFixture.get(route)
   if (route === '/api/users' || route === '/api/tasks/assignees') return users
-  if (route === '/api/agents') return agents
-  if (route === '/api/personal-assistant') return null
+  if (route === '/api/v1/agents') return agents
+  if (route === '/api/v1/agents/personal-assistant') return null
   if (route === '/api/projects') return projects
   if (route === `/api/projects/${OTHER_PROJECT}/fields`) return []
   if (route === `/api/projects/${OTHER_PROJECT}/boards`) return [soloBoard]

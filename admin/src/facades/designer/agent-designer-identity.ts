@@ -45,7 +45,7 @@ export const useContinueDesignInChat = () => {
       formState: AgentFormState
       messages: ChatMessage[]
     }) =>
-      apiClient.post<ContinueInChatResult>('/api/designer/continue-in-chat', {
+      apiClient.post<ContinueInChatResult>('/api/v1/agents/designer/continue-in-chat', {
         ...(input.editingAgentId ? { editingAgentId: input.editingAgentId } : {}),
         messages: input.messages,
         formState: {

@@ -14,7 +14,7 @@ file is the rule**.
   carry only `requireActorContext`, while `project_create` and `team_create`
   (also `team-structure.ts`) are organisation-owner because `POST /api/projects`
   and `POST /api/teams` carry `requireOwner`; binding reproduces all four gates of
-  `POST /api/agents/:agentId/bindings` (channel membership, the system-channel
+  `POST /api/v1/agents/:agentId/bindings` (channel membership, the system-channel
   refusal, owner, `checkPolicy('agent','bind')`); trigger creation parses the
   route's own `CreateAgentTriggerBodySchema` and refuses a schedule with no UOA
   identity on a signing deployment. Because `api/src/services/*` is unreachable
@@ -29,7 +29,7 @@ file is the rule**.
   comes from the live `OrganizationMember` row at call time, not from the run's
   enqueue-time `actorContext`. **A tool that takes an id ships with the read
   that resolves it**: in the UI the owner picks the agent from a list, so
-  `agent_list` (→ `listAgentsForUser`, `GET /api/agents`'s own entitlement
+  `agent_list` (→ `listAgentsForUser`, `GET /api/v1/agents`'s own entitlement
   scoping) is what makes `agent_bind_channel` / `agent_trigger_create` usable on
   an agent the user merely named. Details: `CLAUDE.md` → "Personal assistant —
   team provisioning".
@@ -270,7 +270,7 @@ a global agent on its own home DM are in the invariants above.
 Per-tool facts:
 
 - `agent_list` → `listAgentsForUser` (`safe: true`). Any active member, matching
-  `GET /api/agents` and scoped by the same entitlement the Agents page uses —
+  `GET /api/v1/agents` and scoped by the same entitlement the Agents page uses —
   never narrowed by the session's project/team. It exists because
   `agent_bind_channel` and `agent_trigger_create` take an `agentId` an owner
   would pick from a list. Output is name, role, `agentId` and bound channels;
@@ -283,14 +283,14 @@ Per-tool facts:
   `identityDelegatedOnly`, so only the Agent Designer calls it (above), and the
   PA hands the conversation over with `agent_handoff`. It maps to
   `assertLedgerAgentModelSelection` + `createAgentRecord`, is member-level like
-  `POST /api/agents`, accepts optional `visibility`, and exposes no
+  `POST /api/v1/agents`, accepts optional `visibility`, and exposes no
   `agentKind`/`systemManaged`/`surfacePolicy`/`delegationMode`/`parentAgentId`;
   private creation stamps the acting member as owner and atomically provisions
   the owner-only home DM. `assertGenericAgentToolPolicyInput` refuses every
   `requiresExplicitGrant` key and DeepWater marker, so chat cannot grant itself
   research.
 - `agent_conversations_list` → `listAgentConversationsForUser` (`safe: true`),
-  mirroring `GET /api/agents/:agentId/conversations`, and
+  mirroring `GET /api/v1/agents/:agentId/conversations`, and
   `agent_conversation_start` → `startAgentConversation`, mirroring
   `POST` on the same path — both in
   `packages/team-admin/src/agent-conversations.ts`, both member-level, both
@@ -305,7 +305,7 @@ Per-tool facts:
   into the origin thread. It is deliberately allowed on unattended runs: a
   scheduled "every morning, ask the researcher to…" is the point.
 - `agent_bind_channel` → `bindAgentToChannel`. Reproduces all four gates of
-  `POST /api/agents/:agentId/bindings`: channel membership
+  `POST /api/v1/agents/:agentId/bindings`: channel membership
   (`getChannelIfMember`), the system-channel refusal (any non-null
   `systemChannelType`), owner, and `checkPolicy(…, 'agent', 'bind', …)`.
 - `agent_trigger_create` → `createAgentTrigger`, parsing the route's own
@@ -320,7 +320,7 @@ Per-tool facts:
   sentence ([ticket-work.md](ticket-work.md)).
 - `agent_avatar_generate` (also `identityDelegatedOnly`, so the Designer's
   alone) → `generateAgentAvatar` + `updateAgentAvatar`, mirroring
-  `POST /api/agents/:agentId/avatar/generate` in its exact order — the
+  `POST /api/v1/agents/:agentId/avatar/generate` in its exact order — the
   accessibility read first, then `assertAgentEditAuthority`, and only then the
   billed Ledger call — followed by the confirming `PATCH …/avatar`. It runs both
   halves because a conversation has no preview to accept, and its refusals are
@@ -385,7 +385,7 @@ Private-agent transfer is deliberately unsupported: the owner-only home DM
 encodes the steward, so an `ownerUserId` change is refused with
 `AGENT_PRIVATE_TRANSFER_UNSUPPORTED` until the agent is published. When a
 private owner is deactivated, the owner-only Members surface receives only the
-aggregate count from `GET /api/agents/paused-private-count` — never rows or
+aggregate count from `GET /api/v1/agents/paused-private-count` — never rows or
 names.
 
 Private creation is one transaction: the agent, its
@@ -443,7 +443,7 @@ them from there:
   conversation (`AgentTriggerPanel`, offered to an owner by
   `isConversationTriggersTabAvailable`, which mirrors the holder rule through
   `holdsTriggers`), and Automations, where the registry adds the viewer's
-  own PA record because `GET /api/agents` leaves it out. The editor offers
+  own PA record because `GET /api/v1/agents` leaves it out. The editor offers
   the PA only the types it may hold, and a board column's or a folder's
   doorway never offers it (`agentsForTriggerType`). A global agent holds no
   trigger, so its conversation offers no Triggers tab. The PA's shared agent

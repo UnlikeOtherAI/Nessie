@@ -1,13 +1,7 @@
-import { registerAgentConversationSuggestionRoutes } from './routes/agent-conversation-suggestions.js'
 import { registerPlatformAnnouncementRoutes } from './routes/platform-announcements.js'
 import type { FastifyInstance } from 'fastify'
 
 import { registerActivityRoutes } from './routes/activity.js'
-import { registerAgentConversationRoutes } from './routes/agent-conversations.js'
-import { registerAgentRoutes } from './routes/agents.js'
-import { registerOutcomeJobRoutes } from './routes/outcome-jobs.js'
-import { registerAgentsPinnedRoutes } from './routes/agents-pinned.js'
-import { registerAgentTodoRoutes } from './routes/agent-todos.js'
 import { registerAlertRoutes } from './routes/alerts.js'
 import { registerAppRoutes } from './routes/apps.js'
 import { registerAppConnectionRequestRoutes } from './routes/app-connection-requests.js'
@@ -17,7 +11,6 @@ import { registerBrowserCloudRoutes } from './routes/browser-cloud.js'
 import { registerBrowserCookieImportRoutes } from './routes/browser-cookie-imports.js'
 import { registerBrowserPersonalAccessRoutes } from './routes/browser-personal-access.js'
 import { registerScopedSettingsRoutes } from './routes/scoped-settings.js'
-import { registerAgentCardRoutes } from './routes/agent-cards.js'
 import { registerApprovalRoutes } from './routes/approvals.js'
 import { registerAuditLogRoutes } from './routes/audit-log.js'
 import { registerAuthRoutes } from './routes/auth.js'
@@ -61,7 +54,6 @@ import { registerConnectedMailRoutes } from './routes/connected-mail.js'
 import { registerGmailDraftRoutes } from './routes/gmail-drafts.js'
 import { registerCommsWebhookRoutes } from './routes/comms-webhooks.js'
 import { registerDashboardRoutes } from './routes/dashboards.js'
-import { registerDesignerRoutes } from './routes/designer.js'
 import { registerWebSearchRoutes } from './routes/web-search.js'
 import { registerDeviceRoutes } from './routes/devices.js'
 import { registerDisclosureGrantRoutes } from './routes/disclosure-grants.js'
@@ -97,13 +89,11 @@ import { registerPeopleRoutes } from './routes/people.js'
 import { registerAdminOverviewRoutes } from './routes/admin-overview.js'
 import { registerAutomaticMembershipRoutes } from './routes/automatic-membership.js'
 import { registerOrganizationRoutes } from './routes/organizations.js'
-import { registerPlanRoutes } from './routes/plans.js'
 import { registerPolicyRoutes } from './routes/policy.js'
 import { registerPresenceRoutes } from './routes/presence.js'
 import { registerProfileAvatarRoutes } from './routes/profile-avatar.js'
 import { registerProjectRoutes } from './routes/projects.js'
 import { registerResourceLockRoutes } from './routes/resource-locks.js'
-import { registerRunRoutes } from './routes/runs.js'
 import { registerSearchRoutes } from './routes/search.js'
 import { registerSecretRoutes } from './routes/secrets.js'
 import { registerStatusRoutes } from './routes/statuses.js'
@@ -111,7 +101,6 @@ import { registerTaskRoutes } from './routes/tasks.js'
 import { registerTaskChecklistRoutes } from './routes/task-checklists.js'
 import { registerTicketWorkRoutes } from './routes/ticket-work.js'
 import { registerTeamRoutes } from './routes/teams.js'
-import { registerThoughtRoutes } from './routes/thoughts.js'
 import { registerThreadRoutes } from './routes/threads.js'
 import { registerToolRoutes } from './routes/tools.js'
 import { registerMcpAgentAuthRoutes } from './routes/mcp-agent-auth.js'
@@ -150,11 +139,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerAuthRoutes(app, deps)
   registerChannelRoutes(app, deps)
   registerCallRoutes(app, deps)
-  registerAgentRoutes(app, deps)
-  registerAgentsPinnedRoutes(app, deps)
-  registerAgentConversationRoutes(app, deps)
-  registerAgentConversationSuggestionRoutes(app, deps)
-  registerAgentTodoRoutes(app, deps)
   registerTriggerRoutes(app, deps)
   registerTriggerMachineAccessRoutes(app, deps)
   registerStandingPolicyViewRoutes(app, deps)
@@ -167,7 +151,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   const spreadsheetContext = createSpreadsheetRouteContext(deps)
   registerMcpEndpointRoutes(app, deps, spreadsheetContext)
   registerWellKnownMcpResourceRoutes(app, deps)
-  registerPlanRoutes(app, deps)
   registerWorkflowRoutes(app, deps)
   registerTaskSetRoutes(app, deps)
   registerExecutionEnvironmentRoutes(app, deps)
@@ -178,7 +161,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerMailboxRoutes(app, deps)
   registerMeetingLinkRoutes(app, deps)
   registerResourceLockRoutes(app, deps)
-  registerRunRoutes(app, deps)
   registerToolRoutes(app, deps)
   registerUploadRoutes(app, deps)
   registerDeviceRoutes(app, deps)
@@ -262,17 +244,13 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerTeamRoutes(app, deps)
   registerEventRoutes(app, deps)
   registerThreadRoutes(app, deps)
-  registerOutcomeJobRoutes(app, deps)
   registerSearchRoutes(app, deps)
   registerSecretRoutes(app, deps)
   registerActivityRoutes(app, deps)
-  registerThoughtRoutes(app, deps)
-  registerDesignerRoutes(app, deps)
   registerWebSearchRoutes(app, deps)
   registerAuditLogRoutes(app, deps)
   registerPolicyRoutes(app, deps)
   registerApprovalRoutes(app, deps)
-  registerAgentCardRoutes(app, { ...deps, dashboardCredentials })
   registerBrowserCloudRoutes(app, { ...deps, dashboardCredentials })
   registerScopedSettingsRoutes(app, deps)
   registerKnowledgeBaseRoutes(app, deps, spreadsheetContext)

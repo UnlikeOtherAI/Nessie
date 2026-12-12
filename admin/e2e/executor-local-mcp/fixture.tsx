@@ -265,7 +265,7 @@ const client = {
     if (path === `/api/executors/${EXECUTOR_ID}/access`) {
       return access(undefined, [suiteRevision])
     }
-    if (path.startsWith('/api/agents')) {
+    if (path.startsWith('/api/v1/agents')) {
       return [{ id: GRANT_AGENT_ID, name: 'Repo Researcher', visibility: 'team' }]
     }
     // The Sessions tab also lists the sessions this reader may open; none here.

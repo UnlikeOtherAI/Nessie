@@ -18,7 +18,7 @@ import {
   type StreamDocumentTargetEvent,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
-import { canUserReadRunBasis } from './run-disclosure.js'
+import { canUserReadRunBasis } from '../sections/agents/public.js'
 
 // Read + retarget surface for live document composition (`kb_document_compose`).
 // The popup bootstraps here on mount, reconnect and late join; the address bar

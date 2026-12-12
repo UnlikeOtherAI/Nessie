@@ -5,7 +5,7 @@ import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerAgentRoutes } from '../src/routes/agents.js'
+import { registerAgentRoutes } from '../src/sections/agents/routes/agents.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const otherOrganizationId = '00000000-0000-4000-8000-000000000099'
@@ -113,14 +113,16 @@ const makeApp = (attachments: AttachmentRow[]) => {
   } as unknown as PrismaClient
 
   const app = Fastify({ logger: false })
-  registerAgentRoutes(app, {
-    createAgentVisibilityScope: () => ({}),
-    getChannelIfMember: async () => null,
-    isAgentAccessibleToActor: async (_context: AuthorizedActionContext, id: string) => id === agentId,
-    prisma,
-    requireActorContext: () => actorContext,
-    requireOwner: () => true,
-  } as unknown as Parameters<typeof registerAgentRoutes>[1])
+  void app.register(async (scoped) => {
+    registerAgentRoutes(scoped, {
+      createAgentVisibilityScope: () => ({}),
+      getChannelIfMember: async () => null,
+      isAgentAccessibleToActor: async (_context: AuthorizedActionContext, id: string) => id === agentId,
+      prisma,
+      requireActorContext: () => actorContext,
+      requireOwner: () => true,
+    } as unknown as Parameters<typeof registerAgentRoutes>[1])
+  }, { prefix: '/api/v1/agents' })
 
   return { app, getSavedAvatar: () => savedAvatarAttachmentId }
 }
@@ -133,7 +135,7 @@ test('PATCH /api/agents/:agentId/avatar sets an accessible image attachment', as
   try {
     const response = await app.inject({
       method: 'PATCH',
-      url: `/api/agents/${agentId}/avatar`,
+      url: `/api/v1/agents/${agentId}/avatar`,
       payload: { avatarAttachmentId: imageAttachmentId },
     })
 
@@ -153,7 +155,7 @@ test('PATCH /api/agents/:agentId/avatar rejects non-image attachments', async ()
   try {
     const response = await app.inject({
       method: 'PATCH',
-      url: `/api/agents/${agentId}/avatar`,
+      url: `/api/v1/agents/${agentId}/avatar`,
       payload: { avatarAttachmentId: textAttachmentId },
     })
 
@@ -178,7 +180,7 @@ test('PATCH /api/agents/:agentId/avatar rejects attachments outside the organiza
   try {
     const response = await app.inject({
       method: 'PATCH',
-      url: `/api/agents/${agentId}/avatar`,
+      url: `/api/v1/agents/${agentId}/avatar`,
       payload: { avatarAttachmentId: otherOrgAttachmentId },
     })
 

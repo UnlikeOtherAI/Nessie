@@ -31,7 +31,7 @@ import {
   type TicketSearchFilters,
 } from '@nessie/team-admin'
 
-import { canUserReadRunDerivedRecord, runIsSearchSafe } from './run-derived-read.js'
+import { canUserReadRunDerivedRecord, runIsSearchSafe } from '../sections/agents/public.js'
 
 // These route-facing names keep their established API while the work itself is
 // shared with the personal assistant in @nessie/team-admin.

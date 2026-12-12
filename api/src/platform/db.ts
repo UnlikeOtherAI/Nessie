@@ -1,2 +1,6 @@
 export * from '../db/prisma-json.js'
-export { lockBootstrapInitialization, seedDatabase } from '../db/seed.js'
+export {
+  lockBootstrapInitialization,
+  seedBootstrapRecords,
+  seedBootstrapRecordsInTransaction,
+} from '../db/seed.js'

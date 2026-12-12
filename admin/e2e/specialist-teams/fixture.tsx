@@ -83,16 +83,16 @@ const client = {
   },
   get: async (path: string) => {
     if (path === '/api/v1/inference/routing-profiles') return []
-    if (path === `/api/outcome-jobs/${id(91)}`) return structuredClone(outcomeJob)
-    if (path === `/api/outcome-jobs/${id(91)}/graph`) return project({ ...current,
+    if (path === `/api/v1/agents/outcome-jobs/${id(91)}`) return structuredClone(outcomeJob)
+    if (path === `/api/v1/agents/outcome-jobs/${id(91)}/graph`) return project({ ...current,
       rootRunId: id(90), canEdit: false,
       nodes: current.nodes.map((agent) => ({ ...agent, canEdit: false })),
       edges: current.edges.map((relation) => ({ ...relation, canEdit: false, canRemove: false })),
       jobs: [{ rootRunId: id(90), createdAt: at, status: outcomeJob.status }],
     })
-    if (path === `/api/outcome-jobs?rootRunId=${id(90)}`) return [structuredClone(outcomeJob)]
-    if (path === `/api/threads/${id(94)}/conversation`) return { id: id(94), channel: { id: id(95) } }
-    if (path.startsWith('/api/agent-cards/')) return structuredClone(operatingCard)
+    if (path === `/api/v1/agents/outcome-jobs?rootRunId=${id(90)}`) return [structuredClone(outcomeJob)]
+    if (path === `/api/v1/agents/threads/${id(94)}/conversation`) return { id: id(94), channel: { id: id(95) } }
+    if (path.startsWith('/api/v1/agents/cards/')) return structuredClone(operatingCard)
     if (path.endsWith('/tools')) {
       document.getElementById('last-tool-path')!.textContent = path
       return []
@@ -117,11 +117,11 @@ const client = {
     return project(current)
   },
   post: async (path: string, body: { actionKey: string }) => {
-    if (path === `/api/outcome-jobs/${id(91)}/access/${id(80)}/resume`) {
+    if (path === `/api/v1/agents/outcome-jobs/${id(91)}/access/${id(80)}/resume`) {
       outcomeJob.accessBlocks[0]!.status = 'resolved'
       return { status: 'resolved' }
     }
-    if (path.startsWith('/api/agent-cards/')) {
+    if (path.startsWith('/api/v1/agents/cards/')) {
       document.getElementById('card-responses')!.textContent = '1'
       return respondToOperatingCard(body.actionKey)
     }

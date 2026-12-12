@@ -42,7 +42,7 @@ export const useCreateAgent = () => {
       toolPolicy?: Record<string, boolean>
       visibility?: AgentRecord['visibility']
     }) =>
-      apiClient.post<AgentRecord>('/api/agents', input, undefined, AgentRecordSchema),
+      apiClient.post<AgentRecord>('/api/v1/agents', input, undefined, AgentRecordSchema),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
     },
@@ -79,7 +79,7 @@ export const useUpdateAgent = () => {
     }) => {
       const { agentId, ...body } = input
       return apiClient.put<AgentRecord>(
-        `/api/agents/${agentId}`,
+        `/api/v1/agents/${agentId}`,
         body,
         undefined,
         AgentRecordSchema,
@@ -101,7 +101,7 @@ export const useUpdateAgentAvatar = () => {
       avatarAttachmentId: string | null
       avatarBackgroundColor?: AgentAvatarBackgroundColor
     }) =>
-      apiClient.patch<AgentRecord>(`/api/agents/${input.agentId}/avatar`, {
+      apiClient.patch<AgentRecord>(`/api/v1/agents/${input.agentId}/avatar`, {
         avatarAttachmentId: input.avatarAttachmentId,
         ...(input.avatarBackgroundColor
           ? { avatarBackgroundColor: input.avatarBackgroundColor }
@@ -128,7 +128,7 @@ export const useGenerateAgentAvatar = () => {
       return apiClient.post<{
         avatarAttachmentId: string
         avatarBackgroundColor: AgentAvatarBackgroundColor
-      }>(`/api/agents/${agentId}/avatar/generate`, body)
+      }>(`/api/v1/agents/${agentId}/avatar/generate`, body)
     },
   })
 }
@@ -139,7 +139,7 @@ export const useBindAgent = () => {
 
   return useMutation({
     mutationFn: (input: { agentId: string; channelId: string; triggerMessageId?: string }) =>
-      apiClient.post(`/api/agents/${input.agentId}/bindings`, {
+      apiClient.post(`/api/v1/agents/${input.agentId}/bindings`, {
         channelId: input.channelId,
         ...(input.triggerMessageId ? { triggerMessageId: input.triggerMessageId } : {}),
       }),
@@ -156,7 +156,7 @@ export const useUnbindAgent = () => {
   return useMutation({
     mutationFn: (input: { agentId: string; channelId: string }) =>
       apiClient.delete(
-        `/api/agents/${input.agentId}/bindings/${input.channelId}`,
+        `/api/v1/agents/${input.agentId}/bindings/${input.channelId}`,
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
@@ -205,7 +205,7 @@ export const useStartAgentConversation = () => {
     }) => {
       const { agentId, ...body } = input
       return apiClient.post<StartAgentConversationResult>(
-        `/api/agents/${encodeURIComponent(agentId)}/conversations`,
+        `/api/v1/agents/${encodeURIComponent(agentId)}/conversations`,
         body,
       )
     },
@@ -224,7 +224,7 @@ export const useCloneAgent = () => {
   return useMutation({
     mutationFn: (agentId: string) =>
       apiClient.post<AgentRecord>(
-        `/api/agents/${agentId}/clone`,
+        `/api/v1/agents/${agentId}/clone`,
         undefined,
         undefined,
         AgentRecordSchema,
@@ -252,7 +252,7 @@ export const useDeleteAgent = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (agentId: string) => apiClient.delete<void>(`/api/agents/${agentId}`),
+    mutationFn: (agentId: string) => apiClient.delete<void>(`/api/v1/agents/${agentId}`),
     onSuccess: async () => {
       // Channels too, not only agents: the delete removed every binding, so a
       // cached channel record still lists the agent as a participant.

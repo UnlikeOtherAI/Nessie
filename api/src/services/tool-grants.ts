@@ -19,7 +19,7 @@ import {
 import {
   registryEntryPolicyKey,
   registryEntryRequiresExplicitPolicy,
-} from './agent-tool-policy.js'
+} from '../sections/agents/public.js'
 
 /**
  * Tool grant service.

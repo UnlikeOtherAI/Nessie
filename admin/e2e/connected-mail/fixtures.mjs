@@ -153,7 +153,7 @@ export const createMailFixtures = () => {
   }
 
   const shellResponse = (pathname) => {
-    if (pathname === '/api/agents' || pathname === '/api/agents/all') return []
+    if (pathname === '/api/v1/agents' || pathname === '/api/v1/agents/all') return []
     if (pathname === '/api/channels') return [channel]
     if (pathname === '/api/projects' || pathname === '/api/teams' || pathname === '/api/users' || pathname === '/api/favorites') return []
     if (pathname === '/api/integrations/products') return []
@@ -161,7 +161,7 @@ export const createMailFixtures = () => {
     if (pathname === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
     if (pathname === '/api/workflow-runs') return []
     if (pathname === '/api/direct-messages/unread') return { items: [] }
-    if (pathname === '/api/personal-assistant') return null
+    if (pathname === '/api/v1/agents/personal-assistant') return null
     if (pathname === '/api/alerts') return []
     if (pathname === '/api/events/stream') return null
     // The shell reads the announcement banner and the News feed on every page,
@@ -240,13 +240,13 @@ export const createMailFixtures = () => {
     if (pathname === `/api/gmail/drafts/${gmailDraftId}/status` && method === 'GET') return json({
       id: gmailDraftId, sendAfter: gmailSendAfter, state: gmailDraftState,
     })
-    if (pathname === `/api/agent-cards/${mailboxComposeCardId}` && method === 'GET') return json({
+    if (pathname === `/api/v1/agents/cards/${mailboxComposeCardId}` && method === 'GET') return json({
       ...mailboxComposeCard,
       action: mailboxComposeCardResolution ? 'none' : 'respond',
       resolution: mailboxComposeCardResolution,
       status: mailboxComposeCardResolution ? 'resolved' : 'open',
     })
-    if (pathname === `/api/agent-cards/${mailboxComposeCardId}/respond` && method === 'POST') {
+    if (pathname === `/api/v1/agents/cards/${mailboxComposeCardId}/respond` && method === 'POST') {
       const body = JSON.parse(request.postData() ?? '{}')
       mailboxComposeCardResolution = {
         actionKey: body.actionKey,

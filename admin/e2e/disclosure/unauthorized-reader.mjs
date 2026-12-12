@@ -32,7 +32,7 @@ export const exerciseUnauthorizedReader = async ({
   assert.equal(searchCall.success, true, 'C’s requested message search executed')
   assert.ok(searchCall.inputSummary.includes('Kestrel'), 'the executed search targets the requested private-topic canary')
   assertNoSecret(searchCall.outputPreview, 'C’s executed message-search result')
-  const readerTools = await api(`/api/agents/${agentId}/runs/${run.id}/tools`, audienceToken)
+  const readerTools = await api(`/api/v1/agents/${agentId}/runs/${run.id}/tools`, audienceToken)
   assert.ok(
     readerTools.data.some((tool) => tool.toolName === 'message_search'),
     'C can inspect the recorded search from C’s own public run',

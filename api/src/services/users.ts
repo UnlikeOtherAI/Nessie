@@ -10,7 +10,7 @@ import {
   lockUserSessions,
 } from './user-session-lock.js'
 import { resolveActiveStatus, type StatusWithRelations } from './user-statuses.js'
-import { pausePrivateAgentsForDeactivatedOwner } from './private-agent-lifecycle.js'
+import { pausePrivateAgentsForDeactivatedOwner } from '../sections/agents/public.js'
 
 const mapUserRecord = (record: {
   avatarUrl: string | null

@@ -5,9 +5,9 @@ import Fastify from 'fastify'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type RunExecuteJobPayload } from '@nessie/schemas'
 import { captureChannelPolicyAuthorizer } from '@nessie/team-admin'
-import { registerRunRoutes } from '../src/routes/runs.js'
-import { continueRun } from '../src/services/run-continuation.js'
-import { restartRun } from '../src/services/runs.js'
+import { registerRunRoutes } from '../src/sections/agents/routes/runs.js'
+import { continueRun } from '../src/sections/agents/services/run-continuation.js'
+import { restartRun } from '../src/sections/agents/services/runs.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const PROMPT = 'Record the agreed decision in the channel documentation.'
@@ -115,10 +115,12 @@ for (const operation of ['restart', 'continue'] as const) {
       where: { organizationId_userId: { organizationId: f.org.id, userId: f.authorizer.id } },
       data: { deactivatedAt: new Date() },
     })
-    registerRunRoutes(app, {
-      prisma, requireActorContext: () => f.clicker,
-    } as unknown as Parameters<typeof registerRunRoutes>[1])
-    const response = await app.inject({ method: 'POST', url: `/api/runs/${f.run.id}/${operation}` })
+    await app.register(async (scoped) => {
+      registerRunRoutes(scoped, {
+        prisma, requireActorContext: () => f.clicker,
+      } as unknown as Parameters<typeof registerRunRoutes>[1])
+    }, { prefix: '/api/v1/agents' })
+    const response = await app.inject({ method: 'POST', url: `/api/v1/agents/runs/${f.run.id}/${operation}` })
     assert.equal(response.statusCode, 403)
     assert.match(response.body, /RUN_POLICY_AUTHORITY_UNAVAILABLE/)
     assert.equal(await prisma.run.count({ where: { threadId: f.thread.id } }), 1)

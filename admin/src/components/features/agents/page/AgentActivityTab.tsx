@@ -49,7 +49,7 @@ const MessageDetails = ({ agentId }: { agentId: string }) => {
   const messageList = usePagedList<AgentMessage, AgentMessagePage>({
     items: (page) => page.items,
     paramPrefix: 'agentMessages-',
-    path: `/api/agents/${agentId}/messages`,
+    path: `/api/v1/agents/${agentId}/messages`,
     queryKey: agentKeys.messages(agentId),
     scope: agentId,
   })
