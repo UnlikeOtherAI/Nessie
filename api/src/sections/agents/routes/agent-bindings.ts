@@ -14,7 +14,7 @@ import {
   sendApiError,
   sendNoContent,
 } from '../../../platform/http.js'
-import { checkPolicy } from '../../../services/policy.js'
+import { checkPolicy } from '../../workflows/public.js'
 import {
   AgentRecordSchema,
   CreateAgentBindingBodySchema,

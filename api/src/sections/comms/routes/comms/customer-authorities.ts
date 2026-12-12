@@ -7,7 +7,7 @@ import {
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
-import { DEEPCRM_CATALOG_ID } from '../../../../db/seed-connectors.js'
+import { DEEPCRM_CATALOG_ID } from '../../../../platform/db.js'
 import { createApiResponse, parseInput, sendApiError } from '../../../../platform/http.js'
 import { visibleCommsTeamIds } from '../../services/comms/access.js'
 import { listVisibleCustomerAuthorities } from '../../services/comms/customer-authority-access.js'

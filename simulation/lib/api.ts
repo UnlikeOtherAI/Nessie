@@ -39,7 +39,7 @@ type LoginResponse = {
 
 const login = async (slug: string): Promise<{ token: string; userId: string }> => {
   const credentials = getCredentials(slug)
-  const res = await fetch(`${API_URL}/api/auth/session`, {
+  const res = await fetch(`${API_URL}/api/v1/identity/auth/session`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email: credentials.email, password: credentials.password }),
@@ -131,7 +131,7 @@ export const createChannel = (
 export const listAgents = (token: string): Promise<Agent[]> => request(token, 'GET', '/api/v1/agents')
 
 export const listUsers = (token: string): Promise<{ id: string; email: string; displayName: string }[]> =>
-  request(token, 'GET', '/api/users')
+  request(token, 'GET', '/api/v1/identity/users')
 
 export const createAgent = (
   token: string,

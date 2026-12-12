@@ -8,10 +8,9 @@ import {
 } from '../../knowledge/public.js'
 import { sendApiError } from '../../../platform/http.js'
 import { taskEventOriginFor } from '../../../platform/lib.js'
-import { buildNessieMcpServer } from '../../../mcp/server.js'
+import { buildNessieMcpServer, type KnowledgeAccess } from '../../../platform/mcp.js'
 import { checkPolicy } from '../../workflows/public.js'
 import { getTask } from '../../tasks/public.js'
-import type { KnowledgeAccess } from '../../../mcp/tool-context.js'
 import type { IntegrationsSectionDeps } from '../deps.js'
 
 /**

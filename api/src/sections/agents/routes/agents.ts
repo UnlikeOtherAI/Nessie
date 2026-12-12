@@ -17,7 +17,7 @@ import {
   sendApiError,
   sendCreated,
 } from '../../../platform/http.js'
-import { createKnowledgeAccess } from '../../../routes/knowledge-base-access.js'
+import { createKnowledgeAccess } from '../../knowledge/public.js'
 import { listLocalInferenceModelOptions } from '../../inference/public.js'
 import {
   AgentModelOptionSchema,

@@ -11,7 +11,7 @@ import {
 } from '../sections/comms/public.js'
 
 import { backfillProtectedMcpToolGrants } from '../sections/agents/public.js'
-import { runRefreshCredentialSweep } from '../services/api-maintenance.js'
+import { runRefreshCredentialSweep } from '../sections/identity/index.js'
 import {
   reconcilePersonalAssistantDefaultToolGrantsAtStartup,
 } from '../sections/agents/public.js'
