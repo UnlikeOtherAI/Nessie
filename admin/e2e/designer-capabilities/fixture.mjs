@@ -31,7 +31,7 @@ export const seedDesignerFixture = async (prisma, seedScope) => {
     organizationId: scope.organizationId,
     userId: scope.userId,
   })
-  const { ensureBuiltinToolsRegistered } = await import('../../../api/src/services/tools.ts')
+  const { ensureBuiltinToolsRegistered } = await import('../../../api/src/sections/integrations/public.ts')
   await ensureBuiltinToolsRegistered(prisma, scope.organizationId)
   const browserTool = await prisma.toolRegistryEntry.findFirstOrThrow({
     where: { organizationId: scope.organizationId, toolId: 'browser_open' },

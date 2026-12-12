@@ -10,7 +10,7 @@ import type {
 } from '@nessie/runtime'
 
 import type { RealtimeHub, ServerContext } from '../../platform/server-context.js'
-import type { SpreadsheetRouteContext } from '../../routes/knowledge-spreadsheets-context.js'
+import type { SpreadsheetRouteContext } from '../knowledge/public.js'
 
 /**
  * Narrow dependency contract for the `integrations` API section.

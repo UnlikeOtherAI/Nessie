@@ -14,7 +14,7 @@ import {
   parseRequest,
   sendApiError,
 } from '../../../platform/http.js'
-import { canAccessAttachment, isRelinkableAttachment } from '../../../services/attachments.js'
+import { canAccessAttachment, isRelinkableAttachment } from '../../knowledge/public.js'
 import {
   AgentRecordSchema,
   GenerateAgentAvatarBodySchema,

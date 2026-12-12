@@ -93,7 +93,7 @@ export const ApiPage = () => (
     <h3>Renewing a session</h3>
     <p>
       The renewal token is never in a response body. It is set as an HTTP-only cookie
-      named <code>nessie_refresh</code>, scoped to the <code>/api/auth</code> path, with
+      named <code>nessie_refresh</code>, scoped to the <code>/api/v1/identity/auth</code> path, with
       a thirty-day lifetime by default (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>).
       Calling <code>POST /api/v1/identity/auth/refresh</code> with that cookie consumes it, issues a
       fresh access token and sets a new cookie in its place — the tokens rotate, so a
@@ -277,12 +277,12 @@ export const ApiPage = () => (
         signed-in person can see.
       </li>
       <li>
-        <code>GET /api/threads/:threadId/stream</code> — server-sent events for one
+        <code>GET /api/v1/messaging/threads/:threadId/stream</code> — server-sent events for one
         thread. It honours <code>Last-Event-ID</code>, so a reconnect resumes rather
         than restarts.
       </li>
       <li>
-        <code>GET /api/activity</code> — a WebSocket carrying the activity feed.
+        <code>GET /api/v1/messaging/activity</code> — a WebSocket carrying the activity feed.
       </li>
     </ul>
     <p>
@@ -309,12 +309,12 @@ export const ApiPage = () => (
       <tbody>
         <tr>
           <td>Auth</td>
-          <td><code>/api/auth</code></td>
+          <td><code>/api/v1/identity/auth</code></td>
           <td>Sign-in, renewal, sign-out, the current identity, a person&rsquo;s own sessions.</td>
         </tr>
         <tr>
           <td>Channels and threads</td>
-          <td><code>/api/channels</code>, <code>/api/threads</code></td>
+          <td><code>/api/v1/messaging/channels</code>, <code>/api/v1/messaging/threads</code></td>
           <td>The conversation model: channels hold threads, threads hold messages, replies nest under a root.</td>
         </tr>
         <tr>
@@ -329,7 +329,7 @@ export const ApiPage = () => (
         </tr>
         <tr>
           <td>Knowledge</td>
-          <td><code>/api/knowledge-base</code></td>
+          <td><code>/api/v1/knowledge</code></td>
           <td>Spaces of versioned pages and files, with comments, backlinks and search.</td>
         </tr>
         <tr>
@@ -354,7 +354,7 @@ export const ApiPage = () => (
         </tr>
         <tr>
           <td>Organisation and teams</td>
-          <td><code>/api/organizations</code>, <code>/api/teams</code>, <code>/api/users</code></td>
+          <td><code>/api/v1/identity/organizations</code>, <code>/api/v1/identity/teams</code>, <code>/api/v1/identity/users</code></td>
           <td>Tenant, team and membership administration, including invitations.</td>
         </tr>
         <tr>
@@ -364,7 +364,7 @@ export const ApiPage = () => (
         </tr>
         <tr>
           <td>Calls and voice</td>
-          <td><code>/api/calls</code>, <code>/api/voice</code></td>
+          <td><code>/api/v1/messaging/calls</code>, <code>/api/v1/messaging/voice</code></td>
           <td>In-channel calling, and the voice assistant&rsquo;s session, transcript and device tokens.</td>
         </tr>
         <tr>
@@ -379,12 +379,12 @@ export const ApiPage = () => (
         </tr>
         <tr>
           <td>Uploads</td>
-          <td><code>/api/uploads</code>, <code>/api/attachments</code></td>
+          <td><code>/api/v1/knowledge/uploads</code>, <code>/api/v1/knowledge/attachments</code></td>
           <td>Upload a file first, then link the returned id to a message.</td>
         </tr>
         <tr>
           <td>Search</td>
-          <td><code>/api/messages/search</code></td>
+          <td><code>/api/v1/messaging/messages/search</code></td>
           <td>Message search, organisation-wide or scoped to one channel.</td>
         </tr>
         <tr>
@@ -462,7 +462,7 @@ export const ApiPage = () => (
     </p>
 
     <h3>List the channels you can see</h3>
-    <pre><code>{`curl -sS https://api.example.com/api/channels \\
+    <pre><code>{`curl -sS https://api.example.com/api/v1/messaging/channels \\
   -H "Authorization: Bearer $TOKEN"`}</code></pre>
     <pre><code>{`{
   "data": [
@@ -493,7 +493,7 @@ export const ApiPage = () => (
       attachment. Send an <code>Idempotency-Key</code> and a retried request resolves to
       the message the first attempt created rather than posting a second copy.
     </p>
-    <pre><code>{`curl -sS https://api.example.com/api/threads/c41a…/messages \\
+    <pre><code>{`curl -sS https://api.example.com/api/v1/messaging/threads/c41a…/messages \\
   -H "Authorization: Bearer $TOKEN" \\
   -H 'Content-Type: application/json' \\
   -H 'Idempotency-Key: 0f9c2d16-8f4a-4c1e-9a77-6b0d4f2e1a53' \\

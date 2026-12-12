@@ -88,10 +88,10 @@ test('local usage says what it is and never how it is built', () => {
 })
 
 test('integration product surfaces do not expose local usage summaries', () => {
-  const route = readSource('../../api/src/routes/integrations/products.ts')
-  const rows = readSource('../../api/src/services/integration-product-rows.ts')
+  const route = readSource('../../api/src/sections/integrations/routes/integrations/products.ts')
+  const rows = readSource('../../api/src/sections/integrations/services/integration-product-rows.ts')
   const schema = readSource('../../packages/schemas/src/integrations.ts')
-  const service = readSource('../../api/src/services/integrations.ts')
+  const service = readSource('../../api/src/sections/integrations/services/integrations.ts')
 
   assert.doesNotMatch(route, /usageSummary/)
   assert.doesNotMatch(rows, /usageSummary|product_usage_/)
