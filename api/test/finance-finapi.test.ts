@@ -45,10 +45,17 @@ test('finAPI isolates each team and person, verifies hosted consent and returns 
       const [first, second] = await Promise.all([provider.start(input), provider.start(input)])
       assert.equal(users.size, 1)
       assert.notEqual(first.link_token, second.link_token)
-      assert.equal((await db.financeBankProviderCustomer.findMany({ where: { userId: actorId } })).length, 1)
-      const row = await db.financeBankProviderCustomer.findFirstOrThrow({ where: { userId: actorId } })
-      assert.notEqual(row.credential, users.get(row.customerId))
-      assert.equal(openSecret(ring, row.credential!, finApiCustomerPurpose(row)), users.get(row.customerId))
+      const customerRows = await db.operationReceipt.findMany({
+        where: { scopeKind: 'finance_bank_provider_customer', operationKey: actorId },
+      })
+      assert.equal(customerRows.length, 1)
+      const row = customerRows[0]!
+      const credential = (row.payload as { credential?: string } | null)?.credential ?? null
+      assert.notEqual(credential, users.get(row.inputHash!))
+      assert.equal(
+        openSecret(ring, credential!, finApiCustomerPurpose({ providerScope: row.scopeId, userId: row.operationKey })),
+        users.get(row.inputHash!),
+      )
       const url = new URL(first.hosted_link_url)
       assert.equal(url.origin, 'https://webform-sandbox.finapi.io')
       for (const key of ['redirectUrl', 'errorRedirectUrl', 'abortRedirectUrl']) assert.equal(url.searchParams.get(key), input.returnUrl)
@@ -86,7 +93,9 @@ test('finAPI isolates each team and person, verifies hosted consent and returns 
       await provider.disconnect(proof)
       assert.equal(state.deleted, 1)
     } finally {
-      await db.financeBankProviderCustomer.deleteMany({ where: { userId: actorId } })
+      await db.operationReceipt.deleteMany({
+        where: { scopeKind: 'finance_bank_provider_customer', operationKey: actorId },
+      })
       await db.$disconnect()
     }
   })

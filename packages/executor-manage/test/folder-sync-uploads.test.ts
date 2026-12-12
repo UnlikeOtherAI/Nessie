@@ -98,12 +98,18 @@ dbTest('a two-part file becomes a page; corrupt parts are refused; a retried com
     const head = await prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: created.page.head!.versionId } })
     const stored = await prisma.attachment.findUniqueOrThrow({ where: { id: head.attachmentId! } })
     assert.equal(stored.storedSha256, digestOf(bytes), 'kept on the attachment as it was stored')
-    const row = await prisma.executorFolderSyncUpload.findUniqueOrThrow({ where: { id: session.uploadId } })
-    assert.ok(row.completedAt)
+    const receiptRows = await prisma.$queryRaw<Array<{ payload: Record<string, unknown> }>>`
+      SELECT payload FROM operation_receipts
+      WHERE scope_kind = 'executor_folder_sync_upload' AND payload->>'id' = ${session.uploadId}
+      LIMIT 1`
+    const row = receiptRows[0]?.payload
+    assert.ok(row && row.completedAt)
 
     // The parts are gone; a retried complete answers from the session.
     await world.fileService.abortMultipartStore({
-      organizationId: world.organizationId, uploadKey: row.storageKey!, partCount: row.partCount,
+      organizationId: world.organizationId,
+      uploadKey: String(row.storageKey),
+      partCount: Number(row.partCount),
     })
     assert.deepEqual(await complete(prisma, world, session.uploadId), created)
     const usage = await prisma.storageUsageEvent.aggregate({

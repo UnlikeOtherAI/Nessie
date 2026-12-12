@@ -7,8 +7,8 @@ import { isAdminActor, isAdminRole, SignatureFieldSchema, SignatureOverviewSchem
   type UpdateSignatureTemplateBody, type UpdateSignatureValuesBody } from '@nessie/schemas'
 import {
   anonymousPublicImageProbe, availableNamedSignatures, chooseEmailSignature, createSignatureField, deleteNamedSignature,
-  deleteSignatureField, EmailSignatureError, isSignatureImageMime, readSignatureCatalog, saveNamedSignature,
-  publishSignaturePublicImages, readSignatureOverview, readSignaturePublicKeys, readSignatureValues,
+  deleteSignatureField, EmailSignatureError, isSignatureImageMime, parseNamedEmailSignatureRow, readSignatureCatalog,
+  saveNamedSignature, publishSignaturePublicImages, readSignatureOverview, readSignaturePublicKeys, readSignatureValues,
   saveSignatureTemplate, SignaturePublicImageError, signatureTemplateAttachmentIds, unpublishStaleSignaturePublicImages,
   unreadablePublicEmailImages, updateSignatureField, writeSignatureValues, type PublicImageProbe,
 } from '@nessie/team-admin'
@@ -122,11 +122,12 @@ export const createCompanySignatureService = (
 
   const managedTarget = async (actor: AuthorizedActionContext, id: string) => {
     const access = await permission(actor)
-    const target = await prisma.namedEmailSignature.findFirst({
-      where: { id, ...availableNamedSignatures(actor.tenant.organizationId, access.teamId) },
-      select: { teamId: true, attachmentIds: true },
+    const targetRow = await prisma.operationReceipt.findFirst({
+      where: { operationKey: id, ...availableNamedSignatures(actor.tenant.organizationId, access.teamId) },
+      select: { operationKey: true, scopeId: true, status: true, payload: true, updatedAt: true },
     })
-    if (!target) throw new SignatureActionError(404, 'SIGNATURE_NOT_FOUND', 'Signature not found.')
+    if (!targetRow) throw new SignatureActionError(404, 'SIGNATURE_NOT_FOUND', 'Signature not found.')
+    const target = parseNamedEmailSignatureRow(targetRow)
     return { id, teamId: managedTeam(access, target.teamId ? 'team' : 'organization'), attachmentIds: target.attachmentIds }
   }
 

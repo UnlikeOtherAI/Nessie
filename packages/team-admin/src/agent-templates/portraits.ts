@@ -29,7 +29,7 @@ import {
 
 import { generateAgentAvatar, type AvatarPromptWriter } from '../agent-avatar-generation.js'
 import { builtInStockPortrait, type StockPortrait } from '../agent-portrait-stock.js'
-import { readStoredAgentPackage } from './catalogue.js'
+import { publishedReleaseOf, readStoredAgentPackage } from './catalogue.js'
 import { AgentPackageError } from './package-files.js'
 
 /*
@@ -324,9 +324,10 @@ export const drawTemplatePortrait = async (
   }
   if (await deps.prisma.agentPortrait.findUnique({ select: { id: true }, where })) return
   const template = await deps.prisma.agentTemplate.findUnique({
-    select: { draft: true, publishedRelease: { select: { package: true } } }, where: { id: target.templateId },
+    select: { draft: true, publishedReleaseId: true, releases: true }, where: { id: target.templateId },
   })
-  const pkg = template ? readStoredAgentPackage(template.publishedRelease?.package ?? template.draft) : null
+  const published = publishedReleaseOf(template)
+  const pkg = template ? readStoredAgentPackage(published?.package ?? template.draft) : null
   const member = pkg?.agents.find((agent) => agent.id === target.memberId)
   if (!member) return
   const generated = await generateAgentAvatar({

@@ -55,8 +55,8 @@ runDatabaseTest('Spam skips provider costs; restore allows this sender and scree
     assert.equal(screens, 1)
     assert.equal(embeds, 1)
     assert.equal(decisions, 1, 'restored mail is offered to the agent under its instructions; sending still needs Send')
-    assert.equal(await prisma.emailSenderRule.count({
-      where: { mailboxId: seed.mailbox.id, address: seed.sender, verdict: 'trusted' } }), 1)
+    assert.equal(await prisma.operationReceipt.count({
+      where: { scopeKind: 'email_sender_rule', scopeId: seed.mailbox.id, operationKey: seed.sender, status: 'trusted' } }), 1)
     const stored = await prisma.emailMessage.findUniqueOrThrow({ where: { id: message.id } })
     assert.equal(stored.textBody, message.textBody)
     assert.equal(stored.spamExpiresAt, null)
@@ -74,7 +74,8 @@ runDatabaseTest('Spam skips provider costs; restore allows this sender and scree
       where: { receiptId: `${forged.sesMessageId}:${seed.mailbox.id}` } })
     assert.equal(rejected.folder, 'spam')
     await applyMailboxMessageAction(prisma, { mailboxId: seed.mailbox.id, messageId: admitted.id, action: 'spam' })
-    assert.equal(await prisma.emailSenderRule.count({ where: { mailboxId: seed.mailbox.id, verdict: 'trusted' } }), 0)
+    assert.equal(await prisma.operationReceipt.count({
+      where: { scopeKind: 'email_sender_rule', scopeId: seed.mailbox.id, status: 'trusted' } }), 0)
   } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
 })
 
@@ -435,8 +436,8 @@ runDatabaseTest('manual restoration trusts an address while future spoofing and 
     await processInboundReceipt(deps, uncertain)
     const source = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
     await applyMailboxMessageAction(prisma, { mailboxId: seed.mailbox.id, messageId: source.id, action: 'restore' })
-    assert.equal(await prisma.emailSenderRule.count({
-      where: { mailboxId: seed.mailbox.id, address: source.fromAddress, verdict: 'trusted' } }), 1)
+    assert.equal(await prisma.operationReceipt.count({
+      where: { scopeKind: 'email_sender_rule', scopeId: seed.mailbox.id, operationKey: source.fromAddress, status: 'trusted' } }), 1)
     for (const type of ['authenticated', 'spoofed', 'malware'] as const) {
       const next = receipt(seed); next.verdicts.spam = 'FAIL'
       if (type === 'spoofed') next.verdicts.dmarc = 'FAIL'

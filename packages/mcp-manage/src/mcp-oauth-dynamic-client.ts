@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 
 import { MCP_OAUTH_ERROR_CODES, McpOAuthError } from './mcp-oauth-errors.js'
 import type { SecretStore } from './mcp-oauth.js'
@@ -19,6 +21,27 @@ import {
  * registered for a different callback URL (e.g. the deployment moved hosts)
  * is re-registered.
  */
+type StoredMcpOAuthClient = {
+  id: string
+  clientId: string
+  clientSecretRef: string | null
+  redirectUris: string[]
+  metadata: Prisma.JsonValue
+}
+
+const parseMcpOAuthClient = (payload: Prisma.JsonValue | null | undefined): StoredMcpOAuthClient | null => {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null
+  const o = payload as Record<string, unknown>
+  if (typeof o.clientId !== 'string') return null
+  return {
+    id: typeof o.id === 'string' ? o.id : '',
+    clientId: o.clientId,
+    clientSecretRef: typeof o.clientSecretRef === 'string' ? o.clientSecretRef : null,
+    redirectUris: Array.isArray(o.redirectUris) ? o.redirectUris.filter((u): u is string => typeof u === 'string') : [],
+    metadata: (o.metadata ?? {}) as Prisma.JsonValue,
+  }
+}
+
 export const ensureDynamicClient = async (
   prisma: PrismaClient,
   input: {
@@ -29,14 +52,18 @@ export const ensureDynamicClient = async (
     discovery?: OAuthDiscoveryOptions
   },
 ): Promise<{ clientId: string; clientSecretRef: string | null }> => {
-  const existing = await prisma.mcpOAuthClient.findUnique({
-    where: {
-      organizationId_issuer: {
-        organizationId: input.organizationId,
-        issuer: input.config.issuer,
-      },
+  const receiptKey = {
+    scopeKind_scopeId_operationKey: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.MCP_OAUTH_CLIENT,
+      scopeId: input.organizationId,
+      operationKey: input.config.issuer,
     },
+  }
+  const existingRow = await prisma.operationReceipt.findUnique({
+    where: receiptKey,
+    select: { payload: true },
   })
+  const existing = parseMcpOAuthClient(existingRow?.payload)
   if (existing && existing.redirectUris.includes(input.redirectUri)) {
     return { clientId: existing.clientId, clientSecretRef: existing.clientSecretRef }
   }
@@ -77,29 +104,25 @@ export const ensureDynamicClient = async (
       ? await input.secretStore.put({ accessToken: registration.clientSecret })
       : null
 
-  const row = await prisma.mcpOAuthClient.upsert({
-    where: {
-      organizationId_issuer: {
-        organizationId: input.organizationId,
-        issuer: input.config.issuer,
-      },
-    },
+  const payload = {
+    id: existing?.id || randomUUID(),
+    clientId: registration.clientId,
+    clientSecretRef,
+    redirectUris: [input.redirectUri],
+    metadata: registration.raw as Prisma.InputJsonValue,
+  }
+  await prisma.operationReceipt.upsert({
+    where: receiptKey,
     create: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.MCP_OAUTH_CLIENT,
+      scopeId: input.organizationId,
+      operationKey: input.config.issuer,
       organizationId: input.organizationId,
-      issuer: input.config.issuer,
-      clientId: registration.clientId,
-      clientSecretRef,
-      redirectUris: [input.redirectUri],
-      metadata: registration.raw as Prisma.InputJsonValue,
+      payload,
     },
-    update: {
-      clientId: registration.clientId,
-      clientSecretRef,
-      redirectUris: [input.redirectUri],
-      metadata: registration.raw as Prisma.InputJsonValue,
-    },
+    update: { payload },
   })
-  return { clientId: row.clientId, clientSecretRef: row.clientSecretRef }
+  return { clientId: registration.clientId, clientSecretRef }
 }
 
 /**

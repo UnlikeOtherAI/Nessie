@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { soleReaderOfChannel, type FileService } from '@nessie/runtime'
 import { selectedChartInterval, type AuthorizedActionContext, type InvestigationSelection } from '@nessie/schemas'
 import { DashboardAccessError } from '../access.js'
@@ -25,10 +26,21 @@ export const readChartPeriod = async (prisma: PrismaClient, files: FileService, 
   const context = { actor, prisma,
     membership: createDashboardMembership(prisma, { authority: { sourceActor, teamId } }) }
   try {
-    const placement = await prisma.dashboardEmbedPlacement.findFirst({
-      where: { id: selection.embedId, organizationId, targetType: 'message', targetId: selection.messageId, mode: 'live' },
-      select: { widgetId: true },
+    const receipt = await prisma.operationReceipt.findUnique({
+      where: {
+        scopeKind_scopeId_operationKey: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.DASHBOARD_EMBED_PLACEMENT,
+          scopeId: `message:${selection.messageId}`,
+          operationKey: selection.embedId,
+        },
+      },
+      select: { organizationId: true, status: true, payload: true },
     })
+    const raw = receipt?.organizationId === organizationId && receipt.status === 'live'
+      && receipt.payload && typeof receipt.payload === 'object' && !Array.isArray(receipt.payload)
+      ? (receipt.payload as Record<string, unknown>)
+      : null
+    const placement = raw && typeof raw.widgetId === 'string' ? { widgetId: raw.widgetId } : null
     if (!placement?.widgetId) return null
     const resolved = await resolveEmbedForViewer(context, { embedId: selection.embedId })
     if (!resolved.visible || resolved.widgetId !== placement.widgetId) return null

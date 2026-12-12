@@ -36,12 +36,12 @@ dbTest('Jev and anonymization receive exact private context while only its diges
     }
     const rewrite = JSON.parse(f.rewriteMessages[0]!.at(-1)!.content)
     assert.deepEqual(rewrite.groundingContext.evidence.context, context)
-    const observations = await f.prisma.siteAgentPageObservation.findMany({
-      where: { installationId: f.installation.id },
+    const observations = await f.prisma.ephemeralAuthToken.findMany({
+      where: { kind: 'site_agent_page_observation', subjectId: f.installation.id },
     })
     // Admission hashes the schema-validated page sent to inference. Zod normalizes
     // its key order; the fixture's pre-parse object has a different insertion order.
-    assert.equal(observations[0]!.snapshotHash,
+    assert.equal((observations[0]!.payload as { snapshotHash?: string }).snapshotHash,
       siteAgentSnapshotHash(SiteAgentChatInputSchema.parse(input).page, context))
     const procedures = await f.prisma.siteAgentProcedure.findMany({ where: { installationId: f.installation.id } })
     const audit = await f.prisma.auditLog.findMany({ where: { organizationId: actor.tenant.organizationId } })
@@ -84,7 +84,9 @@ dbTest('invalid complete context is refused before inference, page admission or 
     input.result = { name: 'page_tool_execute', status: 'dispatched', value: 'x'.repeat(128001) }
     await assert.rejects(answerSiteAgent(f.deps, f.actors[0]!, input), { code: 'SITE_AGENT_PAGE_CHANGED' })
     assert.equal(f.modelCalls.length, 0)
-    assert.equal(await f.prisma.siteAgentPageObservation.count({ where: { installationId: f.installation.id } }), 0)
+    assert.equal(await f.prisma.ephemeralAuthToken.count({
+      where: { kind: 'site_agent_page_observation', subjectId: f.installation.id },
+    }), 0)
     assert.equal(await f.prisma.systemCursor.count({
       where: { namespace: 'site_agent_session_quota', groupKey: f.installation.id },
     }), 0)

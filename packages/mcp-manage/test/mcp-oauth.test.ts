@@ -272,7 +272,7 @@ test('startOAuth uses the published client metadata document instead of register
         defaultTransportConfig: { transport: 'http', url: 'https://provider.example/mcp' },
       }),
     },
-    mcpOAuthClient: {
+    operationReceipt: {
       findUnique: async () => null,
       upsert: async () => {
         registered.push('upsert')

@@ -1,6 +1,7 @@
 import type { UoaAssuranceResolver } from './uoa-assurance-custody.js'
 import crypto from 'node:crypto'
 
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { externalAgentHomeKey } from '@nessie/schemas'
 
@@ -30,7 +31,7 @@ type DeepSignalIdentityPrisma = Pick<
   | 'channel'
   | 'productAccountLink'
   | 'productTeamEnablement'
-  | 'productWebhookSecret'
+  | 'operationReceipt'
   | 'team'
 >
 
@@ -225,9 +226,12 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
   return {
     credentialRef: DEEPSIGNAL_MCP_CREDENTIAL_REF,
     async validateStoredCredentialSeparation() {
-      const rows = await prisma.productWebhookSecret.findMany({
-        where: { productSlug: DEEPSIGNAL_PRODUCT_SLUG },
-        select: { authTag: true, ciphertext: true, iv: true },
+      const rows = await prisma.operationReceipt.findMany({
+        where: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.PRODUCT_WEBHOOK_SECRET,
+          scopeId: DEEPSIGNAL_PRODUCT_SLUG,
+        },
+        select: { payload: true },
       })
       if (rows.length === 0) return
 
@@ -239,12 +243,18 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
       }
       const encryptionKeyRing = toEncryptionKeyRing(configuredEncryptionKeyRing)
       for (const row of rows) {
+        const raw = row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+          ? (row.payload as Record<string, unknown>)
+          : null
         let webhookSecret: string
         try {
+          if (!raw || typeof raw.ciphertext !== 'string' || typeof raw.iv !== 'string' || typeof raw.authTag !== 'string') {
+            throw new Error('Malformed encrypted webhook payload')
+          }
           webhookSecret = decryptWithKeyRing(
             encryptionKeyRing,
             AT_REST_SECRET_PURPOSE.productWebhook,
-            row,
+            { ciphertext: raw.ciphertext, iv: raw.iv, authTag: raw.authTag },
           ).plaintext
         } catch {
           throw new DeepSignalMcpIdentityError(

@@ -106,10 +106,12 @@ const makePrisma = (options: {
             transport: 'http', url: options.catalogUrl?.() ?? SERVER,
           } },
     },
-    mcpOAuthClient: {
-      findUnique: async () => options.existingClient ?? null,
-      upsert: async (args: { create: Record<string, unknown> }) => {
-        capture.clientUpserts.push(args.create)
+    operationReceipt: {
+      findUnique: async () => options.existingClient
+        ? { payload: options.existingClient }
+        : null,
+      upsert: async (args: { create: { operationKey: string; payload: Record<string, unknown> } }) => {
+        capture.clientUpserts.push({ issuer: args.create.operationKey, ...args.create.payload })
         return { ...args.create }
       },
     },

@@ -1,7 +1,7 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 
-import type { ExecutorFolderSyncUpload, Prisma, PrismaClient } from '@prisma/client'
-import { countRateLimitHit, rateLimitKeyHash } from '@nessie/db'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE, countRateLimitHit, rateLimitKeyHash } from '@nessie/db'
 import {
   addFileVersionInTransaction,
   KnowledgePageRevisionConflictError,
@@ -86,6 +86,92 @@ export const FOLDER_SYNC_COMPLETION_LEASE_MS = 60 * 60 * 1000
 
 type SessionResult = FolderSyncPageResponse
 
+type FolderSyncUploadSession = {
+  id: string
+  executorId: string
+  organizationId: string
+  sessionKey: string
+  intent: unknown
+  filename: string
+  mime: string
+  byteLength: bigint
+  digest: string
+  partSize: number
+  partCount: number
+  partsReceived: number[]
+  partDigests: Record<string, string>
+  storageUploadId: string | null
+  storageKey: string | null
+  expiresAt: Date
+  completedAt: Date | null
+  result: SessionResult | null
+}
+
+const parseUploadSession = (row: {
+  scopeId: string
+  operationKey: string
+  organizationId: string | null
+  inputHash: string | null
+  status: string | null
+  expiresAt: Date | null
+  payload: unknown
+}): FolderSyncUploadSession => {
+  const p = row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+    ? row.payload as Record<string, unknown>
+    : {}
+  const rawParts = Array.isArray(p.partsReceived) ? p.partsReceived : []
+  const partsReceived = rawParts
+    .map((v) => Number(v))
+    .filter((v) => Number.isInteger(v))
+  const partDigests = p.partDigests && typeof p.partDigests === 'object' && !Array.isArray(p.partDigests)
+    ? p.partDigests as Record<string, string>
+    : {}
+  return {
+    id: typeof p.id === 'string' ? p.id : row.operationKey,
+    executorId: row.scopeId,
+    organizationId: row.organizationId ?? '',
+    sessionKey: row.operationKey,
+    intent: p.intent ?? null,
+    filename: typeof p.filename === 'string' ? p.filename : '',
+    mime: typeof p.mime === 'string' ? p.mime : '',
+    byteLength: BigInt(typeof p.byteLength === 'string' || typeof p.byteLength === 'number' ? p.byteLength : 0),
+    digest: row.inputHash ?? '',
+    partSize: typeof p.partSize === 'number' ? p.partSize : FOLDER_SYNC_PART_BYTES,
+    partCount: typeof p.partCount === 'number' ? p.partCount : 0,
+    partsReceived,
+    partDigests,
+    storageUploadId: typeof p.storageUploadId === 'string' ? p.storageUploadId : null,
+    storageKey: typeof p.storageKey === 'string' ? p.storageKey : null,
+    expiresAt: row.expiresAt ?? new Date(0),
+    completedAt: typeof p.completedAt === 'string' ? new Date(p.completedAt) : null,
+    result: p.result ? p.result as SessionResult : null,
+  }
+}
+
+const findUploadSessionById = async (
+  prisma: PrismaClient,
+  uploadId: string,
+  executorId: string,
+): Promise<FolderSyncUploadSession | null> => {
+  const rows = await prisma.$queryRaw<Array<{
+    scopeId: string
+    operationKey: string
+    organizationId: string | null
+    inputHash: string | null
+    status: string | null
+    expiresAt: Date | null
+    payload: unknown
+  }>>`
+    SELECT scope_id AS "scopeId", operation_key AS "operationKey", organization_id::text AS "organizationId",
+      input_hash AS "inputHash", status, expires_at AS "expiresAt", payload
+    FROM operation_receipts
+    WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.EXECUTOR_FOLDER_SYNC_UPLOAD}
+      AND scope_id = ${executorId}
+      AND payload->>'id' = ${uploadId}
+    LIMIT 1`
+  return rows[0] ? parseUploadSession(rows[0]) : null
+}
+
 const sha = (value: unknown): string =>
   `sha256:${createHash('sha256').update(canonicalExecutorJson(value)).digest('hex')}`
 
@@ -93,14 +179,14 @@ const sessionShape = (body: FolderSyncUploadBeginRequest) => ({
   intent: body.intent, filename: body.filename, mime: body.mime, byteLength: body.byteLength, digest: body.digest,
 })
 
-const beginResponse = (session: ExecutorFolderSyncUpload): FolderSyncUploadBeginResponse => ({
+const beginResponse = (session: FolderSyncUploadSession): FolderSyncUploadBeginResponse => ({
   uploadId: session.id,
   partCount: session.partCount,
   partsReceived: [...session.partsReceived].sort((a, b) => a - b),
   expiresAt: session.expiresAt.toISOString(),
 })
 
-const intentOf = (session: ExecutorFolderSyncUpload): FolderSyncUploadIntent =>
+const intentOf = (session: FolderSyncUploadSession): FolderSyncUploadIntent =>
   FolderSyncUploadIntentSchema.parse(session.intent)
 
 /** The checks every intent makes against the owner's mirror; answers the space the bytes are accounted to. */
@@ -142,9 +228,16 @@ export const beginFolderSyncUpload = async (
   now = new Date(),
 ): Promise<FolderSyncUploadBeginResponse> => {
   const admission = await admitFolderSyncRequest(prisma, deps, { ...body, payload: signedPayloadOf(body) }, now)
-  const where = { executorId_sessionKey: { executorId: admission.executor.id, sessionKey: body.sessionKey } }
-  const existing = await prisma.executorFolderSyncUpload.findUnique({ where })
-  if (existing) {
+  const receiptKey = {
+    scopeKind: OPERATION_RECEIPT_SCOPE.EXECUTOR_FOLDER_SYNC_UPLOAD,
+    scopeId: admission.executor.id,
+    operationKey: body.sessionKey,
+  }
+  const existingRow = await prisma.operationReceipt.findUnique({
+    where: { scopeKind_scopeId_operationKey: receiptKey },
+  })
+  if (existingRow) {
+    const existing = parseUploadSession(existingRow)
     const same = sha(sessionShape(body)) === sha({
       intent: existing.intent, filename: existing.filename, mime: existing.mime,
       byteLength: Number(existing.byteLength), digest: existing.digest,
@@ -164,17 +257,34 @@ export const beginFolderSyncUpload = async (
   }, body.byteLength)
   if (!quota.allowed) throw folderSyncError('QUOTA_EXCEEDED', 'The storage for these documents is full.')
   const { uploadKey } = deps.fileService.beginMultipartStore({ organizationId: admission.executor.organizationId })
-  await prisma.executorFolderSyncUpload.createMany({
+  await prisma.operationReceipt.createMany({
     data: [{
-      executorId: admission.executor.id, organizationId: admission.executor.organizationId,
-      sessionKey: body.sessionKey, intent: body.intent, filename: body.filename, mime: body.mime,
-      byteLength: BigInt(body.byteLength), digest: body.digest, partSize: FOLDER_SYNC_PART_BYTES,
-      partCount: body.partCount, storageKey: uploadKey,
+      ...receiptKey,
+      organizationId: admission.executor.organizationId,
+      inputHash: body.digest,
+      status: 'active',
       expiresAt: new Date(now.getTime() + FOLDER_SYNC_UPLOAD_SESSION_MS),
+      payload: {
+        id: randomUUID(),
+        intent: body.intent,
+        filename: body.filename,
+        mime: body.mime,
+        byteLength: BigInt(body.byteLength).toString(),
+        partSize: FOLDER_SYNC_PART_BYTES,
+        partCount: body.partCount,
+        partsReceived: [],
+        partDigests: {},
+        storageUploadId: null,
+        storageKey: uploadKey,
+        completedAt: null,
+        result: null,
+      } as unknown as Prisma.InputJsonValue,
     }],
     skipDuplicates: true,
   })
-  return beginResponse(await prisma.executorFolderSyncUpload.findUniqueOrThrow({ where }))
+  return beginResponse(parseUploadSession(
+    await prisma.operationReceipt.findUniqueOrThrow({ where: { scopeKind_scopeId_operationKey: receiptKey } }),
+  ))
 }
 
 /** `PUT …/sync/uploads/:uploadId/parts/:partNumber`: the raw part, its digest in the signed header. */
@@ -202,9 +312,7 @@ export const putFolderSyncUploadPart = async (
     rule: { max: FOLDER_SYNC_RATE.parts.max, windowMs: FOLDER_SYNC_RATE.windowMs },
   })
   if (hit.limited) throw folderSyncError('RATE_LIMITED', 'This computer is sending parts faster than Nessie accepts.')
-  const session = await prisma.executorFolderSyncUpload.findFirst({
-    where: { id: input.uploadId, executorId: admission.executor.id },
-  })
+  const session = await findUploadSessionById(prisma, input.uploadId, admission.executor.id)
   if (!session || (!session.completedAt && session.expiresAt <= now) || !session.storageKey) {
     throw folderSyncError('UPLOAD_EXPIRED', 'The upload session is gone; begin again.')
   }
@@ -221,15 +329,32 @@ export const putFolderSyncUploadPart = async (
     organizationId: admission.executor.organizationId, uploadKey: session.storageKey,
     partNumber: input.partNumber, bytes: input.bytes,
   })
-  const [updated] = await prisma.$queryRaw<Array<{ partsReceived: number[] }>>`
-    UPDATE executor_folder_sync_uploads
-    SET parts_received = (SELECT array_agg(DISTINCT part ORDER BY part)
-                          FROM unnest(parts_received || ARRAY[${input.partNumber}::integer]) AS part),
-        part_digests = part_digests || jsonb_build_object(${String(input.partNumber)}::text, ${envelope.digest}::text),
+  const [updated] = await prisma.$queryRaw<Array<{ partsReceived: unknown }>>`
+    UPDATE operation_receipts
+    SET payload = jsonb_set(
+          jsonb_set(
+            payload,
+            '{partsReceived}',
+            (SELECT COALESCE(jsonb_agg(DISTINCT part ORDER BY part), '[]'::jsonb)
+             FROM (
+               SELECT (jsonb_array_elements_text(COALESCE(payload->'partsReceived', '[]'::jsonb)))::integer AS part
+               UNION
+               SELECT ${input.partNumber}::integer AS part
+             ) parts)
+          ),
+          '{partDigests}',
+          COALESCE(payload->'partDigests', '{}'::jsonb) || jsonb_build_object(${String(input.partNumber)}::text, ${envelope.digest}::text)
+        ),
         updated_at = now()
-    WHERE id = ${session.id}::uuid AND completed_at IS NULL
-    RETURNING parts_received AS "partsReceived"`
-  return { partsReceived: updated?.partsReceived ?? [...session.partsReceived] }
+    WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.EXECUTOR_FOLDER_SYNC_UPLOAD}
+      AND scope_id = ${session.executorId}
+      AND operation_key = ${session.sessionKey}
+      AND status = 'active'
+    RETURNING payload->'partsReceived' AS "partsReceived"`
+  const partsReceived = Array.isArray(updated?.partsReceived)
+    ? updated.partsReceived.map((v) => Number(v)).filter((v) => Number.isInteger(v))
+    : [...session.partsReceived]
+  return { partsReceived }
 }
 
 class SessionCompleted extends Error {
@@ -239,7 +364,7 @@ class HeadMoved extends Error {}
 class PageGone extends Error {}
 class BaseUnknown extends Error {}
 
-const freeParts = (deps: FolderSyncUploadDeps, session: ExecutorFolderSyncUpload): Promise<void> =>
+const freeParts = (deps: FolderSyncUploadDeps, session: FolderSyncUploadSession): Promise<void> =>
   session.storageKey
     ? deps.fileService.abortMultipartStore({
       organizationId: session.organizationId, uploadKey: session.storageKey, partCount: session.partCount,
@@ -247,18 +372,39 @@ const freeParts = (deps: FolderSyncUploadDeps, session: ExecutorFolderSyncUpload
     : Promise.resolve()
 
 /** Lock the session; a complete that already finished answers its stored result. */
-const lockOpenSession = async (tx: Prisma.TransactionClient, sessionId: string): Promise<void> => {
+const lockOpenSession = async (
+  tx: Prisma.TransactionClient,
+  session: Pick<FolderSyncUploadSession, 'executorId' | 'sessionKey'>,
+): Promise<void> => {
   const [row] = await tx.$queryRaw<Array<{ result: SessionResult | null }>>`
-    SELECT result FROM executor_folder_sync_uploads WHERE id = ${sessionId}::uuid FOR UPDATE`
+    SELECT CASE WHEN payload->'result' = 'null'::jsonb THEN NULL ELSE payload->'result' END AS result
+    FROM operation_receipts
+    WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.EXECUTOR_FOLDER_SYNC_UPLOAD}
+      AND scope_id = ${session.executorId}
+      AND operation_key = ${session.sessionKey}
+    FOR UPDATE`
   if (!row) throw folderSyncError('UPLOAD_EXPIRED', 'The upload session is gone; begin again.')
   if (row.result) throw new SessionCompleted(row.result)
 }
 
-const markCompleted = (tx: Prisma.TransactionClient, sessionId: string, result: SessionResult, now: Date) =>
-  tx.executorFolderSyncUpload.update({
-    where: { id: sessionId },
-    data: { completedAt: now, result: result as unknown as Prisma.InputJsonValue },
-  })
+const markCompleted = (
+  tx: Prisma.TransactionClient,
+  session: Pick<FolderSyncUploadSession, 'executorId' | 'sessionKey'>,
+  result: SessionResult,
+  now: Date,
+) =>
+  tx.$executeRaw`
+    UPDATE operation_receipts
+    SET status = 'completed',
+        payload = jsonb_set(
+          jsonb_set(payload, '{completedAt}', to_jsonb(${now.toISOString()}::text)),
+          '{result}',
+          ${JSON.stringify(result)}::jsonb
+        ),
+        updated_at = now()
+    WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.EXECUTOR_FOLDER_SYNC_UPLOAD}
+      AND scope_id = ${session.executorId}
+      AND operation_key = ${session.sessionKey}`
 
 /** `POST …/sync/uploads/:uploadId/complete`. */
 export const completeFolderSyncUpload = async (
@@ -270,9 +416,7 @@ export const completeFolderSyncUpload = async (
 ): Promise<FolderSyncPageResponse> => {
   if (pathUploadId !== body.uploadId) throw folderSyncError('ENVELOPE_INVALID', 'The body names another upload.')
   const admission = await admitFolderSyncRequest(prisma, deps, { ...body, payload: signedPayloadOf(body) }, now)
-  const session = await prisma.executorFolderSyncUpload.findFirst({
-    where: { id: body.uploadId, executorId: admission.executor.id },
-  })
+  const session = await findUploadSessionById(prisma, body.uploadId, admission.executor.id)
   if (!session) throw folderSyncError('UPLOAD_EXPIRED', 'The upload session is gone; begin again.')
   if (session.result) return session.result as unknown as SessionResult
   const intent = intentOf(session)
@@ -322,7 +466,7 @@ const completeSession = async (
   prisma: PrismaClient,
   deps: FolderSyncUploadDeps,
   admission: FolderSyncAdmission,
-  session: ExecutorFolderSyncUpload,
+  session: FolderSyncUploadSession,
   intent: FolderSyncUploadIntent,
   receiptKey: { executorId: string; operationKey: string; digest: string } | null,
   now: Date,
@@ -347,7 +491,7 @@ const completeSession = async (
     if (outcome) {
       const settled = outcome
       return writeTransaction(prisma, async (tx) => {
-        await lockOpenSession(tx, session.id)
+        await lockOpenSession(tx, session)
         await claimFolderSyncReceiptInTransaction(tx, receiptKey!)
         await lockNativePage(tx, organizationId, intent.pageId, 'update')
         const latest = await tx.knowledgePageVersion.findFirst({
@@ -356,7 +500,7 @@ const completeSession = async (
         if ((latest?.id ?? null) !== (head?.versionId ?? null)) throw new HeadMoved()
         const result = await describe(tx, intent.pageId, settled)
         await settleFolderSyncReceiptInTransaction(tx, { ...receiptKey!, result: { response: result } })
-        await markCompleted(tx, session.id, result, now)
+        await markCompleted(tx, session, result, now)
         return result
       })
     }
@@ -365,8 +509,14 @@ const completeSession = async (
     }
   }
   // Lease the session, so the expiry sweep leaves its parts alone while they stream.
-  const leased = await prisma.executorFolderSyncUpload.updateMany({
-    where: { id: session.id, completedAt: null, expiresAt: { gt: now } },
+  const leased = await prisma.operationReceipt.updateMany({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.EXECUTOR_FOLDER_SYNC_UPLOAD,
+      scopeId: session.executorId,
+      operationKey: session.sessionKey,
+      status: 'active',
+      expiresAt: { gt: now },
+    },
     data: {
       expiresAt: new Date(Math.max(session.expiresAt.getTime(), now.getTime() + FOLDER_SYNC_COMPLETION_LEASE_MS)),
     },
@@ -392,7 +542,7 @@ const completeSession = async (
       prisma, deps.knowledgeOptions, organizationId, attachmentId,
     )
     const answered = await writeTransaction(prisma, async (tx) => {
-      await lockOpenSession(tx, session.id)
+      await lockOpenSession(tx, session)
       let result: SessionResult
       if (intent.kind === 'new_version') {
         await claimFolderSyncReceiptInTransaction(tx, receiptKey!)
@@ -423,7 +573,7 @@ const completeSession = async (
         replayed = created.kind === 'replayed'
         result = await describe(tx, created.receipt.pageId, 'created')
       }
-      await markCompleted(tx, session.id, result, now)
+      await markCompleted(tx, session, result, now)
       return result
     })
     if (replayed) await free()

@@ -92,8 +92,8 @@ runDatabaseTest('Jev-flagged mail is quarantined unindexed; Release indexes it a
       action: 'block' }), 'spam')
     const blocked = await prisma.emailMessage.findUniqueOrThrow({ where: { id: released.id } })
     assert.equal(blocked.spamReason, 'blocked_sender')
-    assert.equal(await prisma.emailSenderRule.count({ where: { mailboxId: seed.mailbox.id,
-      address: seed.sender, verdict: 'blocked' } }), 1)
+    assert.equal(await prisma.operationReceipt.count({ where: { scopeKind: 'email_sender_rule',
+      scopeId: seed.mailbox.id, operationKey: seed.sender, status: 'blocked' } }), 1)
     await processInboundReceipt(deps, receipt(seed))
     const next = await latest(prisma, seed.mailbox.id)
     assert.equal(next.folder, 'spam', 'a blocked sender is refused at receipt')

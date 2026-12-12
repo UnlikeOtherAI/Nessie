@@ -85,7 +85,7 @@ test('Salt Edge signs AIS requests, accepts all supported countries and binds th
       description: 'Tramvaj', currency_code: 'CZK', duplicated: false, status: 'posted' }
     return data([transaction, { ...transaction, id: '5', account_id: '99' }, { ...transaction, id: '1', made_on: '2020-01-01' }])
   }
-  const db = { financeBankProviderCustomer: { findUnique: async () => ids } } as unknown as PrismaClient
+  const db = { operationReceipt: { findUnique: async () => ({ inputHash: ids.customerId }) } } as unknown as PrismaClient
   const provider = createSaltEdgeProvider({ environment: 'production', appId: 'app', secret: 'test', signingKey: privateKey }, db, { fetchImpl: fetcher, resolveHost })
   const link = await provider.start(start)
   assert.equal((await provider.result(link.link_token)).item, undefined)

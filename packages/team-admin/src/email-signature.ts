@@ -268,9 +268,47 @@ const senderValues = async (
   }
 }
 
+export type NamedEmailSignatureRow = {
+  id: string
+  organizationId: string
+  teamId: string | null
+  name: string
+  bodyMarkdown: string
+  design: unknown
+  attachmentIds: string[]
+  updatedAt: Date
+}
+
+export const parseNamedEmailSignatureRow = (row: {
+  operationKey: string
+  scopeId: string
+  status: string | null
+  payload: unknown
+  updatedAt: Date
+}): NamedEmailSignatureRow => {
+  const payload = row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+    ? row.payload as Record<string, unknown>
+    : {}
+  return {
+    id: row.operationKey,
+    organizationId: row.scopeId,
+    teamId: row.status ?? (typeof payload.teamId === 'string' ? payload.teamId : null),
+    name: typeof payload.name === 'string' ? payload.name : '',
+    bodyMarkdown: typeof payload.bodyMarkdown === 'string' ? payload.bodyMarkdown : '',
+    design: payload.design ?? null,
+    attachmentIds: Array.isArray(payload.attachmentIds)
+      ? payload.attachmentIds.filter((value): value is string => typeof value === 'string')
+      : [],
+    updatedAt: row.updatedAt,
+  }
+}
+
 export const availableNamedSignatures = (organizationId: string,
-  teamId?: string | null): Prisma.NamedEmailSignatureWhereInput =>
-  ({ organizationId, OR: [{ teamId: null }, ...(teamId ? [{ teamId }] : [])] })
+  teamId?: string | null): Prisma.OperationReceiptWhereInput => ({
+  scopeKind: OPERATION_RECEIPT_SCOPE.NAMED_EMAIL_SIGNATURE,
+  scopeId: organizationId,
+  OR: [{ status: null }, ...(teamId ? [{ status: teamId }] : [])],
+})
 
 /**
  * The company signature for one send, or null when the organisation has none
@@ -297,10 +335,11 @@ export const resolveEmailSignature = async (
     } },
     select: { status: true },
   }) : null
-  const chosenSignature = choiceRow?.status ? await db.namedEmailSignature.findFirst({
-    where: { id: choiceRow.status, ...availableNamedSignatures(input.organizationId, input.teamId) },
-    select: { bodyMarkdown: true, design: true },
+  const chosenSignatureRow = choiceRow?.status ? await db.operationReceipt.findFirst({
+    where: { operationKey: choiceRow.status, ...availableNamedSignatures(input.organizationId, input.teamId) },
+    select: { operationKey: true, scopeId: true, status: true, payload: true, updatedAt: true },
   }) : null
+  const chosenSignature = chosenSignatureRow ? parseNamedEmailSignatureRow(chosenSignatureRow) : null
   const template = chosenSignature ?? await db.emailSignatureTemplate.findUnique({
     where: { organizationId: input.organizationId }, select: { bodyMarkdown: true, design: true },
   })

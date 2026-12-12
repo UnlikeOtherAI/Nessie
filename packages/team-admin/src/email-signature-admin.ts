@@ -17,7 +17,11 @@ import {
 } from '@nessie/schemas'
 
 import { publishPublicEmailPicture } from './email-picture-public.js'
-import { availableNamedSignatures, signatureTemplateAttachmentIds } from './email-signature.js'
+import {
+  availableNamedSignatures,
+  parseNamedEmailSignatureRow,
+  signatureTemplateAttachmentIds,
+} from './email-signature.js'
 import { mailboxSignatureEnabled, type SignatureMailboxRef } from './mailbox-signature-settings.js'
 
 // Exported through this module: the package index sits at its size cap.
@@ -217,9 +221,11 @@ const readSignatureImages = async (db: Db, organizationId: string, attachmentIds
 
 export const readSignatureCatalog = async (prisma: PrismaClient, writer: Writer,
   publicAssetUrl?: string | null): Promise<Pick<SignatureCatalog, 'templates' | 'images' | 'signatureId'>> => {
-  const [rows, choice] = await Promise.all([
-    prisma.namedEmailSignature.findMany({ where: availableNamedSignatures(writer.organizationId, writer.teamId),
-      orderBy: [{ name: 'asc' }, { id: 'asc' }] }),
+  const [receiptRows, choice] = await Promise.all([
+    prisma.operationReceipt.findMany({
+      where: availableNamedSignatures(writer.organizationId, writer.teamId),
+      select: { operationKey: true, scopeId: true, status: true, payload: true, updatedAt: true },
+    }),
     writer.teamId ? prisma.operationReceipt.findUnique({
       where: { scopeKind_scopeId_operationKey: {
         scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SIGNATURE_CHOICE,
@@ -229,6 +235,9 @@ export const readSignatureCatalog = async (prisma: PrismaClient, writer: Writer,
       select: { status: true },
     }) : null,
   ])
+  const rows = receiptRows
+    .map(parseNamedEmailSignatureRow)
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
   const chosenId = choice?.status ?? null
   return {
     templates: rows.map(toNamedSignature),
@@ -241,8 +250,11 @@ export const readSignatureCatalog = async (prisma: PrismaClient, writer: Writer,
 /** Run under the organisation's signature lock. A picture may be shared by several templates. */
 const syncSignatureImages = async (tx: Prisma.TransactionClient, organizationId: string,
   defaultIds: readonly string[], input?: SignaturePictures) => {
-  const named = await tx.namedEmailSignature.findMany({ where: { organizationId }, select: { attachmentIds: true } })
-  const keep = [...new Set([...defaultIds, ...named.flatMap(row => row.attachmentIds)])]
+  const named = await tx.operationReceipt.findMany({
+    where: { scopeKind: OPERATION_RECEIPT_SCOPE.NAMED_EMAIL_SIGNATURE, scopeId: organizationId },
+    select: { operationKey: true, scopeId: true, status: true, payload: true, updatedAt: true },
+  })
+  const keep = [...new Set([...defaultIds, ...named.flatMap(row => parseNamedEmailSignatureRow(row).attachmentIds)])]
   await tx.emailSignatureImage.deleteMany({ where: { organizationId, attachmentId: { notIn: keep } } })
   const publish = [...new Set(input?.publishedAttachmentIds)]
   if (publish.length) await tx.emailSignatureImage.createMany({ skipDuplicates: true,
@@ -265,14 +277,46 @@ const defaultSignaturePictures = async (tx: Prisma.TransactionClient, organizati
 export const saveNamedSignature = (prisma: PrismaClient, writer: Writer, target: { id?: string; teamId: string | null },
   input: NamedSignatureBody & SignaturePictures) => prisma.$transaction(async tx => {
   await lockSignatureWrites(tx, writer.organizationId)
-  const where = { organizationId: writer.organizationId, teamId: target.teamId }
-  const data = { name: input.name, bodyMarkdown: input.bodyMarkdown,
-    design: input.design ?? Prisma.DbNull, attachmentIds: [...input.publishedAttachmentIds] }
-  if (target.id && !(await tx.namedEmailSignature.updateMany({ where: { ...where, id: target.id }, data })).count) {
-    throw new EmailSignatureError('SIGNATURE_NOT_FOUND')
+  const payload = {
+    teamId: target.teamId,
+    name: input.name,
+    bodyMarkdown: input.bodyMarkdown,
+    design: input.design ?? null,
+    attachmentIds: [...input.publishedAttachmentIds],
+  } as unknown as Prisma.InputJsonValue
+  if (target.id) {
+    const updated = await tx.operationReceipt.updateMany({
+      where: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.NAMED_EMAIL_SIGNATURE,
+        scopeId: writer.organizationId,
+        operationKey: target.id,
+        status: target.teamId,
+      },
+      data: { payload },
+    })
+    if (!updated.count) throw new EmailSignatureError('SIGNATURE_NOT_FOUND')
   }
-  const saved = target.id ? await tx.namedEmailSignature.findUniqueOrThrow({ where: { id: target.id } })
-    : await tx.namedEmailSignature.create({ data: { ...where, ...data } })
+  const savedReceipt = target.id
+    ? await tx.operationReceipt.findUniqueOrThrow({
+      where: { scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.NAMED_EMAIL_SIGNATURE,
+        scopeId: writer.organizationId,
+        operationKey: target.id,
+      } },
+      select: { operationKey: true, scopeId: true, status: true, payload: true, updatedAt: true },
+    })
+    : await tx.operationReceipt.create({
+      data: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.NAMED_EMAIL_SIGNATURE,
+        scopeId: writer.organizationId,
+        operationKey: randomUUID(),
+        organizationId: writer.organizationId,
+        status: target.teamId,
+        payload,
+      },
+      select: { operationKey: true, scopeId: true, status: true, payload: true, updatedAt: true },
+    })
+  const saved = parseNamedEmailSignatureRow(savedReceipt)
   await syncSignatureImages(tx, writer.organizationId, await defaultSignaturePictures(tx, writer.organizationId), input)
   await signatureAudit(tx, writer, target.id ? 'email.signature.named.updated' : 'email.signature.named.created',
     'named_email_signature', saved.id, { teamId: target.teamId, name: saved.name })
@@ -282,8 +326,13 @@ export const saveNamedSignature = (prisma: PrismaClient, writer: Writer, target:
 export const deleteNamedSignature = (prisma: PrismaClient, writer: Writer, id: string, teamId: string | null) =>
   prisma.$transaction(async tx => {
     await lockSignatureWrites(tx, writer.organizationId)
-    const { count } = await tx.namedEmailSignature.deleteMany({
-      where: { id, teamId, organizationId: writer.organizationId },
+    const { count } = await tx.operationReceipt.deleteMany({
+      where: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.NAMED_EMAIL_SIGNATURE,
+        scopeId: writer.organizationId,
+        operationKey: id,
+        status: teamId,
+      },
     })
     if (!count) throw new EmailSignatureError('SIGNATURE_NOT_FOUND')
     await tx.operationReceipt.deleteMany({
@@ -304,8 +353,9 @@ export const chooseEmailSignature = (prisma: PrismaClient, writer: Writer & { te
       operationKey: userId,
     }
     if (signatureId) {
-      const template = await tx.namedEmailSignature.findFirst({
-        where: { id: signatureId, ...availableNamedSignatures(writer.organizationId, teamId) }, select: { id: true },
+      const template = await tx.operationReceipt.findFirst({
+        where: { operationKey: signatureId, ...availableNamedSignatures(writer.organizationId, teamId) },
+        select: { operationKey: true },
       })
       if (!template) throw new EmailSignatureError('SIGNATURE_NOT_FOUND')
       await tx.operationReceipt.upsert({

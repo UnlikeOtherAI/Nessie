@@ -157,19 +157,53 @@ export const rotateDurableAtRestSecrets = async (
     countsFor(result, 'mcp_oauth_secret'),
   )
 
+  type WebhookKey = { scopeId: string; operationKey: string }
   await rotatePages(
     'product_webhook_secrets',
-    async (after) => (await prisma.productWebhookSecret.findMany({
-      ...(after ? { where: { id: { gt: after } } } : {}),
-      orderBy: { id: 'asc' },
-      select: { authTag: true, ciphertext: true, id: true, iv: true },
+    async (after: WebhookKey | null) => (await prisma.operationReceipt.findMany({
+      where: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.PRODUCT_WEBHOOK_SECRET,
+        ...(after ? {
+          OR: [
+            { scopeId: { gt: after.scopeId } },
+            { scopeId: after.scopeId, operationKey: { gt: after.operationKey } },
+          ],
+        } : {}),
+      },
+      orderBy: [{ scopeId: 'asc' }, { operationKey: 'asc' }],
+      select: { scopeId: true, operationKey: true, payload: true },
       take: batchSize,
-    })).map((row) => ({ id: row.id, row })),
+    })).flatMap((row) => {
+      const raw = row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+        ? (row.payload as Record<string, unknown>)
+        : null
+      if (!raw || typeof raw.ciphertext !== 'string' || typeof raw.iv !== 'string' || typeof raw.authTag !== 'string') {
+        return []
+      }
+      return [{
+        id: { scopeId: row.scopeId, operationKey: row.operationKey },
+        row: {
+          scopeId: row.scopeId,
+          operationKey: row.operationKey,
+          rawPayload: row.payload,
+          id: typeof raw.id === 'string' ? raw.id : null,
+          ciphertext: raw.ciphertext,
+          iv: raw.iv,
+          authTag: raw.authTag,
+        },
+      }]
+    }),
     async (row) => {
       const replacement = envelopeReplacement(encryption, AT_REST_SECRET_PURPOSE.productWebhook, row)
-      const update = await prisma.productWebhookSecret.updateMany({
-        where: { id: row.id, ciphertext: row.ciphertext, iv: row.iv, authTag: row.authTag },
-        data: replacement,
+      const nextPayload = { ...(row.id ? { id: row.id } : {}), ...replacement }
+      const update = await prisma.operationReceipt.updateMany({
+        where: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.PRODUCT_WEBHOOK_SECRET,
+          scopeId: row.scopeId,
+          operationKey: row.operationKey,
+          payload: { equals: row.rawPayload as Prisma.InputJsonValue },
+        },
+        data: { payload: nextPayload },
       })
       return update.count === 1
     },

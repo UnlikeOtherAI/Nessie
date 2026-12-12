@@ -87,8 +87,8 @@ const jobsForOrg = (organizationId: string) => ({
 
 const cleanup = async (prisma: PrismaClient, seed: Seed): Promise<void> => {
   await prisma.queueJob.deleteMany({ where: jobsForOrg(seed.organizationId) })
-  await prisma.productWebhookSecret.deleteMany({
-    where: { organizationId: seed.organizationId },
+  await prisma.operationReceipt.deleteMany({
+    where: { scopeKind: 'product_webhook_secret', organizationId: seed.organizationId },
   })
   await prisma.organization.delete({ where: { id: seed.organizationId } })
 }

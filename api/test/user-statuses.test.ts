@@ -125,13 +125,36 @@ test('expired manual activation yields to a scheduled status', () => {
 
 test('manual activation stores the configured automatic clear time', async () => {
   const existing = makeStatus({ clearAfterMinutes: 60 })
+  const asReceipt = (status: typeof existing) => ({
+    operationKey: status.id,
+    scopeId: `${status.organizationId}:${status.userId}`,
+    organizationId: status.organizationId,
+    status: status.isActive ? 'active' : 'inactive',
+    payload: {
+      userId: status.userId,
+      label: status.label,
+      emoji: status.emoji,
+      isActive: status.isActive,
+      clearAfterMinutes: status.clearAfterMinutes,
+      manualExpiresAt: status.manualExpiresAt?.toISOString() ?? null,
+      agentEnabled: status.agentEnabled,
+      agentInstructions: status.agentInstructions,
+      schedules: status.schedules,
+      rules: status.rules,
+    },
+    createdAt: status.createdAt,
+    updatedAt: status.updatedAt,
+  })
   const prisma = {
-    userStatus: { findFirst: async () => existing },
+    operationReceipt: { findUnique: async () => asReceipt(existing) },
     $transaction: async (run: (transaction: unknown) => Promise<unknown>) => run({
-      userStatus: {
-        updateMany: async () => ({ count: 0 }),
-        update: async ({ data }: { data: { isActive: boolean; manualExpiresAt: Date } }) =>
-          makeStatus({ ...data, clearAfterMinutes: 60 }),
+      $executeRaw: async () => 0,
+      operationReceipt: {
+        update: async ({ data }: { data: { status: string; payload: Record<string, unknown> } }) => ({
+          ...asReceipt(existing),
+          status: data.status,
+          payload: data.payload,
+        }),
       },
     }),
   } as unknown as PrismaClient
@@ -149,9 +172,29 @@ test('manual activation stores the configured automatic clear time', async () =>
 })
 
 test('weekly schedules reject invalid timezones before persisting', async () => {
+  const existing = makeStatus({ schedules: [] })
   const prisma = {
-    userStatus: {
-      findFirst: async () => makeStatus({ schedules: [] }),
+    operationReceipt: {
+      findUnique: async () => ({
+        operationKey: existing.id,
+        scopeId: `${existing.organizationId}:${existing.userId}`,
+        organizationId: existing.organizationId,
+        status: 'inactive',
+        payload: {
+          userId: existing.userId,
+          label: existing.label,
+          emoji: existing.emoji,
+          isActive: false,
+          clearAfterMinutes: existing.clearAfterMinutes,
+          manualExpiresAt: null,
+          agentEnabled: existing.agentEnabled,
+          agentInstructions: existing.agentInstructions,
+          schedules: [],
+          rules: [],
+        },
+        createdAt: existing.createdAt,
+        updatedAt: existing.updatedAt,
+      }),
       update: async () => {
         throw new Error('schedule should not be created')
       },

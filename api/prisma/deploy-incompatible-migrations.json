@@ -38,5 +38,9 @@
   {
     "migration": "20261212180000_wave3a_unify_and_inline_17_tables",
     "reason": "Unifies 4 read-state/unread tables into fillfactor=70 user_read_states (-3 net) and 3 portrait tables into Attachment-FK agent_portraits (-2 net), merges platform_skill_audit into catalog_curation_audit and 2 lease/state tables into operation_receipts (-3 net), and inlines 9 zero-trigger 1:1/bounded tables onto their parents (-9 net; -17 net tables total, -1 unused enum); old replicas query the dropped legacy tables."
+  },
+  {
+    "migration": "20261212190000_wave3b1_consolidate_15_tables",
+    "reason": "Inlines agent_template_releases, inference_credential_bindings, and site_agent_host_turns onto their parents, moves 11 zero-trigger tables into operation_receipts, moves site_agent_page_observations into ephemeral_auth_tokens, and drops unused enum AgentTodoStepStatus (-15 net tables, 506 -> 491); old replicas query the dropped legacy tables."
   }
 ]

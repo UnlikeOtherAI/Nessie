@@ -120,8 +120,8 @@ dbTest('the selected consumer team pays while only approved product guidance cro
     assert.equal(procedures[0]!.text, save.candidate)
     assert.deepEqual(await publishSiteAgentProcedure({ ...f.deps, decisionClient: f.decisionClient }, teacher,
       { ...save, candidate: 'Another distinct procedure.' }), { status: 'refused', reason: 'procedure_conflict' })
-    const observations = await f.prisma.siteAgentPageObservation.findMany({
-      where: { installationId: f.installation.id },
+    const observations = await f.prisma.ephemeralAuthToken.findMany({
+      where: { kind: 'site_agent_page_observation', subjectId: f.installation.id },
     })
     assert.ok(!JSON.stringify(observations).includes('New agent'))
     assert.ok(!JSON.stringify(observations).includes('Ukaž'))
@@ -174,8 +174,8 @@ dbTest('private Czech teaching reaches persistence only after a separate rewrite
     assert.equal(f.rewrites[0]!.teamId, actor.tenant.teamId)
     const published = await f.prisma.siteAgentProcedure.findMany({ where: { installationId: f.installation.id } })
     assert.equal(published[0]!.text, 'Use the New agent control.')
-    const observations = await f.prisma.siteAgentPageObservation.findMany({
-      where: { installationId: f.installation.id },
+    const observations = await f.prisma.ephemeralAuthToken.findMany({
+      where: { kind: 'site_agent_page_observation', subjectId: f.installation.id },
     })
     const audit = await f.prisma.auditLog.findMany({ where: {
       organizationId: actor.tenant.organizationId, resourceType: 'site_agent_procedure',
@@ -249,12 +249,16 @@ dbTest('page fences bind session, team and token epoch and enforce a server roun
     }
     await assert.rejects(recordSiteAgentPage(f.prisma, { installationId: f.installation.id,
       scope: authority.scope, page: { ...input.page, instanceId: randomUUID() } }), { code: 'SITE_AGENT_RATE_LIMIT' })
-    await f.prisma.siteAgentPageObservation.update({ where: { id: row.id },
-      data: { expiresAt: new Date(Date.now() - 1_000) } })
+    await f.prisma.$executeRaw`
+      UPDATE ephemeral_auth_tokens
+      SET expires_at = ${new Date(Date.now() - 1_000)}
+      WHERE kind = 'site_agent_page_observation' AND payload->>'id' = ${row.id}`
     await recordSiteAgentPage(f.prisma, { installationId: f.installation.id, scope: authority.scope,
       page: { ...input.page, instanceId: randomUUID() } })
-    assert.equal(await f.prisma.siteAgentPageObservation.count({ where: {
-      installationId: f.installation.id, sessionId: authority.scope.sessionId,
+    assert.equal(await f.prisma.ephemeralAuthToken.count({ where: {
+      kind: 'site_agent_page_observation',
+      subjectId: f.installation.id,
+      lookupKey: { startsWith: `${f.installation.id}:${authority.scope.sessionId}:` },
     } }), 16)
   } finally { await f.close() }
 })

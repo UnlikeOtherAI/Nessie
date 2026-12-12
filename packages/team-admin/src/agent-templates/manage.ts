@@ -1,4 +1,5 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { randomUUID } from 'node:crypto'
+import { Prisma, type AgentTemplate, type PrismaClient } from '@prisma/client'
 import { CatalogContentReviewError, type FileService } from '@nessie/runtime'
 import { type AuthorizedActionContext } from '@nessie/schemas'
 import {
@@ -16,7 +17,7 @@ import {
 import { enqueuePortraitDraws, portraitBillingOf } from '../agent-portrait-redraw.js'
 import { isAgentStoreReviewer } from '../agent-store/authority.js'
 import { builtInAgentPackages, findBuiltInAgentPackage } from './built-in.js'
-import { readStoredAgentPackage } from './catalogue.js'
+import { parseAgentTemplateReleases, publishedReleaseOf, readStoredAgentPackage } from './catalogue.js'
 import { readPackageCheck, requestPackageCheck, requireCleanPackageCheck } from './check.js'
 import { AgentTemplateError } from './errors.js'
 import { AgentPackageError } from './package-files.js'
@@ -50,7 +51,7 @@ export type AgentPackageArchive = {
 export type AgentTemplateArchiveDeps = { files: FileService }
 
 type Db = PrismaClient | Prisma.TransactionClient
-type Row = Prisma.AgentTemplateGetPayload<{ include: { publishedRelease: true } }>
+type Row = AgentTemplate
 
 const SUBJECT = 'agent_template'
 
@@ -72,7 +73,7 @@ const audit = (tx: Prisma.TransactionClient, actor: AuthorizedActionContext, tem
 /** Takes the template's row lock, so two writes of one key happen one after the other. */
 const lockTemplate = async (tx: Prisma.TransactionClient, key: string): Promise<Row | null> => {
   await tx.$queryRaw(Prisma.sql`SELECT id FROM agent_templates WHERE key = ${key} FOR UPDATE`)
-  return tx.agentTemplate.findUnique({ include: { publishedRelease: true }, where: { key } })
+  return tx.agentTemplate.findUnique({ where: { key } })
 }
 
 const draftOf = (row: Row): AgentPackage => {
@@ -84,8 +85,10 @@ const draftOf = (row: Row): AgentPackage => {
   return draft
 }
 
-const liveOf = (row: Row | null, builtIn: AgentPackage | null): AgentPackage | null =>
-  (row?.publishedRelease ? readStoredAgentPackage(row.publishedRelease.package) : null) ?? builtIn
+const liveOf = (row: Row | null, builtIn: AgentPackage | null): AgentPackage | null => {
+  const published = publishedReleaseOf(row)
+  return (published ? readStoredAgentPackage(published.package) : null) ?? builtIn
+}
 
 const summaryOf = (row: Row | null, builtIn: AgentPackage | null): AgentTemplateSummary => {
   const draft = row ? draftOf(row) : builtIn as AgentPackage
@@ -95,7 +98,7 @@ const summaryOf = (row: Row | null, builtIn: AgentPackage | null): AgentTemplate
     hasUnpublishedChanges: row !== null && (live === null || agentPackageDigest(draft) !== agentPackageDigest(live)),
     interface: draft.interface,
     key: draft.key,
-    live: row?.publishedRelease ? 'published' : builtIn ? 'shipped' : 'none',
+    live: publishedReleaseOf(row) ? 'published' : builtIn ? 'shipped' : 'none',
     name: agentPackageLead(draft).name,
     origin: !row ? 'built_in' : builtIn ? 'changed' : 'added',
     placement: draft.placement,
@@ -111,7 +114,7 @@ export const listAgentTemplates = async (
 ): Promise<AgentTemplatesResponse> => {
   await requireSuperuser(prisma, actor)
   const rows = await prisma.agentTemplate.findMany({
-    include: { publishedRelease: true }, orderBy: { createdAt: 'asc' },
+    orderBy: { createdAt: 'asc' },
   })
   const byKey = new Map(rows.map((row) => [row.key, row]))
   const builtIns = builtInAgentPackages()
@@ -148,11 +151,12 @@ const skillsOf = async (db: Db, draft: AgentPackage): Promise<AgentTemplateDetai
 }
 
 const detailOf = async (db: Db, key: string): Promise<AgentTemplateDetail> => {
-  const row = await db.agentTemplate.findUnique({ include: { publishedRelease: true }, where: { key } })
+  const row = await db.agentTemplate.findUnique({ where: { key } })
   const builtIn = findBuiltInAgentPackage(key)
   if (!row && !builtIn) throw notFound()
   const summary = summaryOf(row, builtIn)
   const draft = row ? draftOf(row) : builtIn as AgentPackage
+  const published = publishedReleaseOf(row)
   return {
     check: row ? await readPackageCheck(db, row.id, draft) : null,
     draft,
@@ -163,8 +167,8 @@ const detailOf = async (db: Db, key: string): Promise<AgentTemplateDetail> => {
     livePackage: liveOf(row, builtIn),
     origin: summary.origin,
     portraits: row ? await listTemplatePortraits(db, key, row.id) : [],
-    publishedAt: row?.publishedRelease?.publishedAt.toISOString() ?? null,
-    publishedNumber: row?.publishedRelease?.number ?? null,
+    publishedAt: published ? new Date(published.publishedAt).toISOString() : null,
+    publishedNumber: published?.number ?? null,
     revision: row?.revision ?? 0,
     skills: await skillsOf(db, draft),
     updatedAt: row?.updatedAt.toISOString() ?? null,
@@ -212,7 +216,6 @@ const writeDraft = async (
     try {
       return await tx.agentTemplate.create({
         data: { createdBy: userId, draft: pkg as Prisma.InputJsonValue, key, updatedBy: userId },
-        include: { publishedRelease: true },
       })
     } catch (error) {
       // Two first saves of one key at once: the second meets the unique key.
@@ -223,7 +226,6 @@ const writeDraft = async (
   if (expectedRevision !== null && row.revision !== expectedRevision) throw changed()
   return tx.agentTemplate.update({
     data: { draft: pkg as Prisma.InputJsonValue, revision: { increment: 1 }, updatedBy: userId },
-    include: { publishedRelease: true },
     where: { id: row.id },
   })
 }
@@ -328,17 +330,24 @@ export const publishAgentTemplate = async (
       if (row.revision !== revision) throw changed()
       const draft = draftOf(row)
       const review = await requireCleanPackageCheck(tx, row.id, draft)
-      const last = await tx.agentTemplateRelease.findFirst({
-        orderBy: { number: 'desc' }, select: { number: true }, where: { templateId: row.id },
-      })
-      const release = await tx.agentTemplateRelease.create({
+      const existingReleases = parseAgentTemplateReleases(row.releases)
+      const lastNumber = existingReleases.reduce((max, item) => Math.max(max, item.number), 0)
+      const release = {
+        id: randomUUID(),
+        digest: agentPackageDigest(draft),
+        number: lastNumber + 1,
+        package: draft as Prisma.InputJsonValue,
+        publishedBy: actor.actor.actorId,
+        reviewId: review.reviewId,
+        publishedAt: new Date().toISOString(),
+      }
+      await tx.agentTemplate.update({
         data: {
-          digest: agentPackageDigest(draft), number: (last?.number ?? 0) + 1,
-          package: draft as Prisma.InputJsonValue, publishedBy: actor.actor.actorId, reviewId: review.reviewId,
-          templateId: row.id,
+          publishedReleaseId: release.id,
+          releases: [...existingReleases, release] as unknown as Prisma.InputJsonValue,
         },
+        where: { id: row.id },
       })
-      await tx.agentTemplate.update({ data: { publishedReleaseId: release.id }, where: { id: row.id } })
       // A shop agent has a picture in every house style: the missing ones are drawn now, once, and paid by
       // the publishing superuser's team. Without a selected team there is nobody to bill, so none is drawn.
       const billing = portraitBillingOf(actor)
@@ -372,8 +381,9 @@ export const withdrawAgentTemplate = async (
     const row = await lockTemplate(tx, key)
     if (!row) throw notFound()
     if (!row.publishedReleaseId) return
+    const published = publishedReleaseOf(row)
     await tx.agentTemplate.update({ data: { publishedReleaseId: null }, where: { id: row.id } })
-    await audit(tx, actor, row.id, 'agent_template.withdrawn', { number: row.publishedRelease?.number ?? null })
+    await audit(tx, actor, row.id, 'agent_template.withdrawn', { number: published?.number ?? null })
   })
   return detailOf(prisma, key)
 }

@@ -55,7 +55,18 @@ export const narrativeFixture = async (t: TestContext, ids?: Parameters<typeof i
     channel: { findFirst: async () => ({ organizationId, projectId: 'other', members: [] }), findMany: async () => [] },
     dashboard: { findFirst: async () => dashboard },
     dashboardGrant: { findFirst: async () => chart.audienceGrant ? { id: 'room-grant' } : null },
-    dashboardEmbedPlacement: { findFirst: async () => ({ widgetId, mode: 'live', targetType: 'message', targetId: source.id }) },
+    operationReceipt: {
+      findUnique: async () => ({
+        organizationId,
+        status: 'live',
+        payload: { id: 'embed-1', widgetId, mode: 'live', targetType: 'message', targetId: source.id, widgetSnapshotId: null },
+      }),
+      findFirst: async () => ({
+        organizationId,
+        status: 'live',
+        payload: { id: 'embed-1', widgetId, mode: 'live', targetType: 'message', targetId: source.id, widgetSnapshotId: null },
+      }),
+    },
     dashboardWidget: { findFirst: async () => widget, findMany: async () => [{ sourceId }] },
     dashboardSourceMaterial: { findMany: async () => [] }, dashboardVersion: { findMany: async () => [] },
     dashboardDataSource: { findFirst: async () => widget.source },

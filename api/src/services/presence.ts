@@ -1,6 +1,12 @@
 import type { Prisma, PrismaClient, UserPresenceManualState } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 
-import { resolveActiveStatus, type StatusWithRelations } from './user-statuses.js'
+import {
+  parseUserStatusReceipt,
+  resolveActiveStatus,
+  userStatusScopeId,
+  type StatusWithRelations,
+} from './user-statuses.js'
 
 // A presence row is considered live while its `lastSeenAt` heartbeat is recent.
 // Clients heartbeat every ~25s, so two missed beats fall through to offline.
@@ -215,12 +221,13 @@ export const listOrganizationPresence = async (
   organizationId: string,
 ): Promise<OrgPresenceEntry[]> => {
   const now = Date.now()
-  const [rows, statuses] = await Promise.all([
+  const [rows, statusRows] = await Promise.all([
     prisma.userPresence.findMany({ where: { organizationId } }),
-    prisma.userStatus.findMany({
-      where: { organizationId },
+    prisma.operationReceipt.findMany({
+      where: { scopeKind: OPERATION_RECEIPT_SCOPE.USER_STATUS, organizationId },
     }),
   ])
+  const statuses = statusRows.map(parseUserStatusReceipt)
 
   const statusesByUser = new Map<string, StatusWithRelations[]>()
   for (const status of statuses) {
@@ -251,11 +258,14 @@ export const getPresenceEntry = async (
   organizationId: string,
   userId: string,
 ): Promise<OrgPresenceEntry> => {
-  const [row, statuses] = await Promise.all([
+  const [row, statusRows] = await Promise.all([
     prisma.userPresence.findUnique({ where: { userId } }),
-    prisma.userStatus.findMany({
-      where: { organizationId, userId },
+    prisma.operationReceipt.findMany({
+      where: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.USER_STATUS,
+        scopeId: userStatusScopeId(organizationId, userId),
+      },
     }),
   ])
-  return buildEntry(userId, row, resolveActiveStatus(statuses), Date.now())
+  return buildEntry(userId, row, resolveActiveStatus(statusRows.map(parseUserStatusReceipt)), Date.now())
 }

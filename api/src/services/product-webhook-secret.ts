@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import {
   DEEPSIGNAL_MCP_CREDENTIAL_REF,
   AT_REST_SECRET_PURPOSE,
@@ -69,21 +70,23 @@ export const setProductWebhookSecret = async (
     AT_REST_SECRET_PURPOSE.productWebhook,
     input.secret,
   )
-  await prisma.productWebhookSecret.upsert({
+  const payload = { id: crypto.randomUUID(), ciphertext, iv, authTag }
+  await prisma.operationReceipt.upsert({
     where: {
-      organizationId_productSlug: {
-        organizationId: input.organizationId,
-        productSlug: input.productSlug,
+      scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.PRODUCT_WEBHOOK_SECRET,
+        scopeId: input.productSlug,
+        operationKey: input.organizationId,
       },
     },
     create: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.PRODUCT_WEBHOOK_SECRET,
+      scopeId: input.productSlug,
+      operationKey: input.organizationId,
       organizationId: input.organizationId,
-      productSlug: input.productSlug,
-      ciphertext,
-      iv,
-      authTag,
+      payload,
     },
-    update: { ciphertext, iv, authTag },
+    update: { payload },
   })
 }
 
@@ -102,20 +105,30 @@ export const resolveSignedWebhookOrg = async (
     return null
   }
 
-  const rows = await prisma.productWebhookSecret.findMany({
-    where: { productSlug: input.productSlug },
-    select: { organizationId: true, ciphertext: true, iv: true, authTag: true },
+  const rows = await prisma.operationReceipt.findMany({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.PRODUCT_WEBHOOK_SECRET,
+      scopeId: input.productSlug,
+    },
+    select: { operationKey: true, organizationId: true, payload: true },
   })
   const keyRing = toEncryptionKeyRing(encryption)
 
   let matchedOrg: string | null = null
   for (const row of rows) {
+    const raw = row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+      ? (row.payload as Record<string, unknown>)
+      : null
+    if (!raw || typeof raw.ciphertext !== 'string' || typeof raw.iv !== 'string' || typeof raw.authTag !== 'string') {
+      continue
+    }
+    const orgId = row.organizationId ?? row.operationKey
     let secret: string
     try {
       const opened = decryptWithKeyRing(keyRing, AT_REST_SECRET_PURPOSE.productWebhook, {
-        ciphertext: row.ciphertext,
-        iv: row.iv,
-        authTag: row.authTag,
+        ciphertext: raw.ciphertext,
+        iv: raw.iv,
+        authTag: raw.authTag,
       })
       secret = opened.plaintext
       if (opened.needsReencryption) {
@@ -124,16 +137,19 @@ export const resolveSignedWebhookOrg = async (
           AT_REST_SECRET_PURPOSE.productWebhook,
           secret,
         )
-        await prisma.productWebhookSecret
+        const nextPayload = {
+          ...(typeof raw.id === 'string' ? { id: raw.id } : { id: crypto.randomUUID() }),
+          ...replacement,
+        }
+        await prisma.operationReceipt
           .updateMany({
             where: {
-              organizationId: row.organizationId,
-              productSlug: input.productSlug,
-              ciphertext: row.ciphertext,
-              iv: row.iv,
-              authTag: row.authTag,
+              scopeKind: OPERATION_RECEIPT_SCOPE.PRODUCT_WEBHOOK_SECRET,
+              scopeId: input.productSlug,
+              operationKey: row.operationKey,
+              payload: { equals: row.payload as Prisma.InputJsonValue },
             },
-            data: replacement,
+            data: { payload: nextPayload },
           })
           .catch(() => undefined)
       }
@@ -148,7 +164,7 @@ export const resolveSignedWebhookOrg = async (
       signature: input.signatureHeader,
     })
     if (matches && matchedOrg === null) {
-      matchedOrg = row.organizationId
+      matchedOrg = orgId
     }
   }
   return matchedOrg

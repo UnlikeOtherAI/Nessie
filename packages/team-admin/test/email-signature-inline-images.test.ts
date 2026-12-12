@@ -98,11 +98,21 @@ test('a person\'s SMTP send carries the signature picture as an inline MIME part
     mailboxConnection: { findFirst: async () => connection },
     mailboxSignatureSetting: { findUnique: async () => ({ enabled: true, agentIdentity: 'agent',
       agentSubtitle: null, contactUserId: null }) },
-    operationReceipt: { findUnique: async ({ where }: { where: { scopeKind_scopeId_operationKey: { scopeKind: string } } }) =>
-      where.scopeKind_scopeId_operationKey.scopeKind === 'email_signature_choice' ? { status: 'sig-1' } : null },
-    namedEmailSignature: { findFirst: async () => ({
-      bodyMarkdown: `![Logo](/api/attachments/${LOGO})\n**{FULL_NAME}**`, design: null,
-    }) },
+    operationReceipt: {
+      findUnique: async ({ where }: { where: { scopeKind_scopeId_operationKey: { scopeKind: string } } }) =>
+        where.scopeKind_scopeId_operationKey.scopeKind === 'email_signature_choice' ? { status: 'sig-1' } : null,
+      findFirst: async () => ({
+        operationKey: 'sig-1',
+        scopeId: ORGANIZATION_ID,
+        status: null,
+        payload: {
+          bodyMarkdown: `![Logo](/api/attachments/${LOGO})\n**{FULL_NAME}**`,
+          design: null,
+          attachmentIds: [LOGO],
+        },
+        updatedAt: new Date(),
+      }),
+    },
     emailSignatureTemplate: { findUnique: async () => ({ fields: [] }) },
     organizationMember: { findFirst: async () => ({ organization: { externalOrgId: null },
       user: { displayName: 'Ada' } }) },

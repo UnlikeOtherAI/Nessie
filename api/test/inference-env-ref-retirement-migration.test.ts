@@ -69,6 +69,6 @@ test('the worker refuses to resolve a revoked binding on the reading side too', 
   )
   assert.match(
     workerSql,
-    /LEFT JOIN inference_credential_bindings b[\s\S]*ON b\.id = p\.active_credential_binding_id[\s\S]*AND b\.revoked_at IS NULL/,
+    /jsonb_array_elements\(p\.credential_bindings\) AS b[\s\S]*b->>'id' = p\.active_credential_binding_id::text[\s\S]*\(b->>'revokedAt'\) IS NULL/,
   )
 })

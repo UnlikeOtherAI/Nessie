@@ -38,22 +38,28 @@ const makeSecretFake = () => {
   const rows: SecretRow[] = []
   return {
     rows,
-    productWebhookSecret: {
+    operationReceipt: {
       upsert: async (args: {
-        where: { organizationId_productSlug: { organizationId: string; productSlug: string } }
-        create: SecretRow
-        update: { ciphertext: string; iv: string; authTag: string }
+        where: { scopeKind_scopeId_operationKey: { scopeKind: string; scopeId: string; operationKey: string } }
+        create: { scopeId: string; operationKey: string; payload: { ciphertext: string; iv: string; authTag: string } }
+        update: { payload: { ciphertext: string; iv: string; authTag: string } }
       }) => {
-        const key = args.where.organizationId_productSlug
+        const key = args.where.scopeKind_scopeId_operationKey
         const existing = rows.find(
-          (r) => r.organizationId === key.organizationId && r.productSlug === key.productSlug,
+          (r) => r.organizationId === key.operationKey && r.productSlug === key.scopeId,
         )
-        if (existing) Object.assign(existing, args.update)
-        else rows.push({ ...args.create })
+        if (existing) Object.assign(existing, args.update.payload)
+        else rows.push({ organizationId: key.operationKey, productSlug: key.scopeId, ...args.create.payload })
         return {}
       },
-      findMany: async (args: { where: { productSlug: string } }) =>
-        rows.filter((r) => r.productSlug === args.where.productSlug),
+      findMany: async (args: { where: { scopeId: string } }) =>
+        rows
+          .filter((r) => r.productSlug === args.where.scopeId)
+          .map((r) => ({
+            operationKey: r.organizationId,
+            organizationId: r.organizationId,
+            payload: { ciphertext: r.ciphertext, iv: r.iv, authTag: r.authTag },
+          })),
     },
   }
 }

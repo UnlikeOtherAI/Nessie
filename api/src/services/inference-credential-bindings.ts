@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type {
   CreateInferenceCredentialBindingBody,
@@ -6,6 +7,8 @@ import type {
 import {
   ensureProvider,
   mapCredentialBindingRecord,
+  parseProviderCredentialBindings,
+  serializeProviderCredentialBindings,
   type PrismaClient,
 } from './inference-control-plane-core.js'
 
@@ -34,17 +37,20 @@ export const listInferenceCredentialBindings = async (
   organizationId: string,
   providerId?: string,
 ): Promise<InferenceCredentialBindingRecord[]> => {
-  const bindings = await prisma.inferenceCredentialBinding.findMany({
+  const providers = await prisma.inferenceProvider.findMany({
     where: providerId
-      ? {
-          organizationId,
-          providerId,
-        }
-      : {
-          organizationId,
-        },
-    orderBy: [{ createdAt: 'desc' }],
+      ? { organizationId, id: providerId }
+      : { organizationId },
+    select: { id: true, organizationId: true, credentialBindings: true },
   })
+  const bindings = providers
+    .flatMap((provider) =>
+      parseProviderCredentialBindings(provider.credentialBindings, {
+        organizationId: provider.organizationId,
+        providerId: provider.id,
+      }),
+    )
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
   return bindings.map(mapCredentialBindingRecord)
 }
 
@@ -68,13 +74,30 @@ export const createInferenceCredentialBinding = async (
     throw new Error('INFERENCE_PROVIDER_NOT_FOUND')
   }
 
-  const binding = await prisma.inferenceCredentialBinding.create({
+  const now = new Date()
+  const row = await prisma.inferenceProvider.findUniqueOrThrow({
+    where: { id: provider.id },
+    select: { id: true, organizationId: true, credentialBindings: true },
+  })
+  const existing = parseProviderCredentialBindings(row.credentialBindings, {
+    organizationId: row.organizationId,
+    providerId: row.id,
+  })
+  const binding = {
+    id: randomUUID(),
+    organizationId: actorContext.tenant.organizationId,
+    providerId: provider.id,
+    label: input.label,
+    authSecretRef: input.authSecretRef,
+    createdByActorId: actorContext.actor.actorId,
+    revokedAt: null,
+    createdAt: now,
+    updatedAt: now,
+  }
+  await prisma.inferenceProvider.update({
+    where: { id: provider.id },
     data: {
-      organizationId: actorContext.tenant.organizationId,
-      providerId: provider.id,
-      label: input.label,
-      authSecretRef: input.authSecretRef,
-      createdByActorId: actorContext.actor.actorId,
+      credentialBindings: serializeProviderCredentialBindings([binding, ...existing]),
     },
   })
 
@@ -86,39 +109,41 @@ export const revokeInferenceCredentialBinding = async (
   actorContext: AuthorizedActionContext,
   bindingId: string,
 ): Promise<InferenceCredentialBindingRecord | null> => {
-  const binding = await prisma.inferenceCredentialBinding.findFirst({
-    where: {
-      id: bindingId,
-      organizationId: actorContext.tenant.organizationId,
-    },
+  const providers = await prisma.inferenceProvider.findMany({
+    where: { organizationId: actorContext.tenant.organizationId },
+    select: { id: true, organizationId: true, activeCredentialBindingId: true, credentialBindings: true },
   })
-  if (!binding) {
+  const owner = providers.find((provider) =>
+    parseProviderCredentialBindings(provider.credentialBindings, {
+      organizationId: provider.organizationId,
+      providerId: provider.id,
+    }).some((b) => b.id === bindingId),
+  )
+  if (!owner) {
     return null
   }
 
-  const updated = await prisma.$transaction(async (tx) => {
-    const db = tx as PrismaClient
-
-    const revoked = await db.inferenceCredentialBinding.update({
-      where: { id: binding.id },
-      data: {
-        revokedAt: new Date(),
-      },
-    })
-
-    await db.inferenceProvider.updateMany({
-      where: {
-        organizationId: actorContext.tenant.organizationId,
-        activeCredentialBindingId: binding.id,
-      },
-      data: {
-        activeCredentialBindingId: null,
-        updatedByActorId: actorContext.actor.actorId,
-      },
-    })
-
+  const now = new Date()
+  const bindings = parseProviderCredentialBindings(owner.credentialBindings, {
+    organizationId: owner.organizationId,
+    providerId: owner.id,
+  })
+  let revoked = bindings.find((b) => b.id === bindingId)!
+  const updatedBindings = bindings.map((b) => {
+    if (b.id !== bindingId) return b
+    revoked = { ...b, revokedAt: now, updatedAt: now }
     return revoked
   })
 
-  return mapCredentialBindingRecord(updated)
+  await prisma.inferenceProvider.update({
+    where: { id: owner.id },
+    data: {
+      credentialBindings: serializeProviderCredentialBindings(updatedBindings),
+      ...(owner.activeCredentialBindingId === bindingId
+        ? { activeCredentialBindingId: null, updatedByActorId: actorContext.actor.actorId }
+        : {}),
+    },
+  })
+
+  return mapCredentialBindingRecord(revoked)
 }

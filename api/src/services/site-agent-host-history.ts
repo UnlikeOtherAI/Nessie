@@ -20,6 +20,19 @@ type StoredHostRound = {
   createdAt: string
 }
 
+type StoredHostTurn = {
+  id: string
+  clientTurnId: string
+  inputDigest: string
+  userText: string
+  status: string
+  instanceId: string
+  sessionRef: string
+  rounds: StoredHostRound[]
+  createdAt: string
+  updatedAt: string
+}
+
 const parseHostRounds = (value: unknown): StoredHostRound[] => {
   if (!Array.isArray(value)) return []
   return value.filter((item): item is StoredHostRound =>
@@ -27,6 +40,28 @@ const parseHostRounds = (value: unknown): StoredHostRound[] => {
       && typeof (item as Record<string, unknown>).id === 'string'
       && typeof (item as Record<string, unknown>).roundIndex === 'number'))
 }
+
+const parseHostTurns = (value: unknown): StoredHostTurn[] => {
+  if (!Array.isArray(value)) return []
+  return value
+    .filter((item): item is Record<string, unknown> =>
+      Boolean(item && typeof item === 'object' && typeof (item as Record<string, unknown>).id === 'string'))
+    .map((item) => ({
+      id: String(item.id),
+      clientTurnId: String(item.clientTurnId ?? ''),
+      inputDigest: String(item.inputDigest ?? ''),
+      userText: String(item.userText ?? ''),
+      status: String(item.status ?? 'running'),
+      instanceId: String(item.instanceId ?? ''),
+      sessionRef: String(item.sessionRef ?? ''),
+      rounds: parseHostRounds(item.rounds),
+      createdAt: typeof item.createdAt === 'string' ? item.createdAt : new Date().toISOString(),
+      updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : new Date().toISOString(),
+    }))
+}
+
+const compareTurnsDesc = (a: StoredHostTurn, b: StoredHostTurn): number =>
+  (new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) || b.id.localeCompare(a.id)
 
 const HostCards = z.array(SiteAgentHostResourceReferenceSchema).min(1).max(4)
 type Deps = SiteAgentChatDeps
@@ -48,26 +83,56 @@ const ownedConversation = async (tx: Tx, scope: Scope, id: string) => {
   await tx.$queryRaw`SELECT id FROM site_agent_host_conversations WHERE id = ${id}::uuid FOR UPDATE`
   return (await tx.siteAgentHostConversation.findFirst({ where: { ...scope, id } })) ?? conflict()
 }
-const recover = async (tx: Tx, conversationId: string) => {
-  await tx.siteAgentHostTurn.updateMany({ where: { conversationId, status: 'running',
-    updatedAt: { lt: cutoff() } }, data: { status: 'interrupted' } })
+const findConversationIdByTurnId = async (tx: Tx, scope: Scope, turnId: string): Promise<string | null> => {
+  const rows = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT id::text AS id
+    FROM site_agent_host_conversations
+    WHERE installation_id = ${scope.installationId}::uuid
+      AND external_subject_ref = ${scope.externalSubjectRef}
+      AND EXISTS (SELECT 1 FROM jsonb_array_elements(turns) AS elem WHERE elem->>'id' = ${turnId})
+    LIMIT 1`
+  return rows[0]?.id ?? null
+}
+const recover = async (
+  tx: Tx,
+  conversation: { id: string; turns: unknown; updatedAt: Date },
+): Promise<StoredHostTurn[]> => {
+  const turns = parseHostTurns(conversation.turns)
+  const limitMs = cutoff().getTime()
+  let changed = false
+  const next = turns.map((turn) => {
+    if (turn.status === 'running' && new Date(turn.updatedAt).getTime() < limitMs) {
+      changed = true
+      return { ...turn, status: 'interrupted', updatedAt: new Date().toISOString() }
+    }
+    return turn
+  })
+  if (changed) {
+    await tx.siteAgentHostConversation.update({
+      where: { id: conversation.id },
+      data: { turns: next as unknown as Prisma.InputJsonValue, updatedAt: conversation.updatedAt },
+    })
+  }
+  return next
 }
 const summary = (row: { id: string; title: string; updatedAt: Date;
   activityVersion: number; readVersion: number }) => ({
   id: row.id, title: row.title, updatedAt: row.updatedAt.toISOString(),
   activityVersion: row.activityVersion, readVersion: row.readVersion,
 })
-const pageOfMessages = async (prisma: Pick<PrismaClient, 'siteAgentHostTurn'>, conversationId: string,
-  beforeTurnId?: string) => {
-  const before = beforeTurnId ? await prisma.siteAgentHostTurn.findFirst({
-    where: { id: beforeTurnId, conversationId },
-  }) : null
+const pageOfMessagesFromTurns = (allTurns: StoredHostTurn[], beforeTurnId?: string) => {
+  const before = beforeTurnId ? allTurns.find((turn) => turn.id === beforeTurnId) ?? null : null
   if (beforeTurnId && !before) return conflict()
-  const turns = await prisma.siteAgentHostTurn.findMany({ where: { conversationId,
-    ...(before ? { OR: [{ createdAt: { lt: before.createdAt } },
-      { createdAt: before.createdAt, id: { lt: before.id } }] } : {}) },
-    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 6 })
-  const selected = turns.slice(0,5)
+  const beforeTime = before ? new Date(before.createdAt).getTime() : null
+  const turns = allTurns
+    .filter((turn) => {
+      if (!before || beforeTime === null) return true
+      const time = new Date(turn.createdAt).getTime()
+      return time < beforeTime || (time === beforeTime && turn.id < before.id)
+    })
+    .sort(compareTurnsDesc)
+    .slice(0, 6)
+  const selected = turns.slice(0, 5)
   return {
     messages: [...selected].reverse().flatMap((turn) => [
       { role: 'user' as const, content: turn.userText },
@@ -84,14 +149,18 @@ const pageOfMessages = async (prisma: Pick<PrismaClient, 'siteAgentHostTurn'>, c
     interrupted: selected[0]?.status === 'interrupted',
   }
 }
-const transcript = async (prisma: Pick<PrismaClient, 'siteAgentHostTurn'>, conversationId: string) => {
-  const page = await pageOfMessages(prisma, conversationId)
-  const messages = page.messages.filter((message) => message.content.trim()).map(({role,content}) => ({role,content}))
+const transcript = async (prisma: Pick<PrismaClient, 'siteAgentHostConversation'>, conversationId: string) => {
+  const conv = await prisma.siteAgentHostConversation.findUnique({
+    where: { id: conversationId },
+    select: { turns: true },
+  })
+  const page = pageOfMessagesFromTurns(parseHostTurns(conv?.turns))
+  const messages = page.messages.filter((message) => message.content.trim()).map(({ role, content }) => ({ role, content }))
   let goal = messages.length - 1
   while (goal > 0 && messages[goal]?.role !== 'user') goal -= 1
   const current = messages.slice(goal)
   if (current.length >= 20) return [current[0]!, ...current.slice(-19)]
-  return [...messages.slice(Math.max(0, goal - (20 - current.length)),goal), ...current]
+  return [...messages.slice(Math.max(0, goal - (20 - current.length)), goal), ...current]
 }
 const Cursor = z.object({ updatedAt: z.string().datetime(), id: z.string().uuid() }).strict()
 export const listHostConversations = async (deps: Deps, actor: AuthorizedActionContext,
@@ -107,7 +176,7 @@ export const listHostConversations = async (deps: Deps, actor: AuthorizedActionC
       { updatedAt: new Date(cursor.updatedAt), id: { lt: cursor.id } }] } : {}) },
     orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }], take: 51,
   })
-  const conversations = rows.slice(0,50)
+  const conversations = rows.slice(0, 50)
   const last = conversations.at(-1)
   const unreadCount = await deps.prisma.siteAgentHostConversation.count({ where: { ...scope,
     activityVersion: { gt: deps.prisma.siteAgentHostConversation.fields.readVersion } } })
@@ -122,8 +191,8 @@ export const readHostConversation = async (deps: Deps, actor: AuthorizedActionCo
   const scope = await scopeFor(deps, actor)
   return deps.prisma.$transaction(async (tx) => {
     const conversation = await ownedConversation(tx, scope, input.conversationId)
-    await recover(tx, input.conversationId)
-    const page = await pageOfMessages(tx, input.conversationId, input.beforeTurnId)
+    const turns = await recover(tx, conversation)
+    const page = pageOfMessagesFromTurns(turns, input.beforeTurnId)
     return { messages: page.messages, nextCursor: page.nextCursor, activityVersion: conversation.activityVersion,
       runningElsewhere: page.runningInstance !== null && page.runningInstance !== input.instanceId,
       interrupted: page.interrupted }
@@ -136,63 +205,106 @@ export const markHostConversationRead = async (deps: Deps, actor: AuthorizedActi
   return deps.prisma.$transaction(async (tx) => {
     const row = await ownedConversation(tx, scope, input.conversationId)
     const readVersion = Math.max(row.readVersion, Math.min(row.activityVersion, input.throughVersion))
-    await tx.siteAgentHostConversation.update({ where: { id: row.id }, 
+    await tx.siteAgentHostConversation.update({ where: { id: row.id },
       data: { readVersion, updatedAt: row.updatedAt } })
     return { readVersion }
   })
 }
+class HostTurnClientIdRaced extends Error {}
+
 export const startHostTurn = async (deps: Deps, actor: AuthorizedActionContext, input: {
   conversationId?: string; clientTurnId: string; instanceId: string; text: string
 }) => {
   const scope = await scopeFor(deps, actor)
   const sessionRef = actor.actionContext.sessionId ?? conflict()
+  const replayExisting = async (tx: Tx) => {
+    const prevConv = await tx.siteAgentHostConversation.findFirst({
+      where: { clientTurnIds: { has: input.clientTurnId } },
+    })
+    if (!prevConv) return conflict()
+    const locked = await ownedConversation(tx, scope, prevConv.id)
+    const previous = parseHostTurns(locked.turns).find((t) => t.clientTurnId === input.clientTurnId)
+    if (!previous || previous.inputDigest !== digest(input.text) || previous.instanceId !== input.instanceId
+      || previous.sessionRef !== sessionRef
+      || (input.conversationId && input.conversationId !== locked.id)) return conflict()
+    return { conversationId: locked.id, turnId: previous.id, status: previous.status }
+  }
   return deps.prisma.$transaction(async (tx) => {
     const inputDigest = digest(input.text)
-    const previous = await tx.siteAgentHostTurn.findUnique({ where: { clientTurnId: input.clientTurnId } })
-    if (previous) {
-      await ownedConversation(tx, scope, previous.conversationId)
-      if (previous.inputDigest !== inputDigest || previous.instanceId !== input.instanceId
+    const prevConv = await tx.siteAgentHostConversation.findFirst({
+      where: { clientTurnIds: { has: input.clientTurnId } },
+    })
+    if (prevConv) {
+      const locked = await ownedConversation(tx, scope, prevConv.id)
+      const previous = parseHostTurns(locked.turns).find((t) => t.clientTurnId === input.clientTurnId)
+      if (!previous || previous.inputDigest !== inputDigest || previous.instanceId !== input.instanceId
         || previous.sessionRef !== sessionRef
-        || (input.conversationId && input.conversationId !== previous.conversationId)) return conflict()
-      return { conversationId: previous.conversationId, turnId: previous.id, status: previous.status }
+        || (input.conversationId && input.conversationId !== locked.id)) return conflict()
+      return { conversationId: locked.id, turnId: previous.id, status: previous.status }
     }
     const conversation = input.conversationId
       ? await ownedConversation(tx, scope, input.conversationId)
-      : await tx.siteAgentHostConversation.create({ data: { ...scope, title: input.text.slice(0,120) } })
-    // An identical submission may have committed while this request waited for the conversation lock.
-    const raced=input.conversationId
-      ? await tx.siteAgentHostTurn.findUnique({where:{clientTurnId:input.clientTurnId}}) : null
-    if(raced) {
-      if(raced.conversationId!==conversation.id || raced.inputDigest!==inputDigest
-        || raced.instanceId!==input.instanceId || raced.sessionRef!==sessionRef) return conflict()
-      return {conversationId:raced.conversationId,turnId:raced.id,status:raced.status}
+      : await tx.siteAgentHostConversation.create({ data: { ...scope, title: input.text.slice(0, 120) } })
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`site-agent-host-turn:${input.clientTurnId}`}, 0))`
+    const racedConv = await tx.siteAgentHostConversation.findFirst({
+      where: { clientTurnIds: { has: input.clientTurnId } },
+    })
+    if (racedConv) {
+      if (!input.conversationId && racedConv.id !== conversation.id) {
+        throw new HostTurnClientIdRaced()
+      }
+      const raced = parseHostTurns(racedConv.turns).find((t) => t.clientTurnId === input.clientTurnId)
+      if (!raced || racedConv.id !== conversation.id || raced.inputDigest !== inputDigest
+        || raced.instanceId !== input.instanceId || raced.sessionRef !== sessionRef) return conflict()
+      return { conversationId: conversation.id, turnId: raced.id, status: raced.status }
     }
-    await recover(tx, conversation.id)
-    if (await tx.siteAgentHostTurn.findFirst({ where: { conversationId: conversation.id, status: 'running' } })) return conflict()
-    const turn = await tx.siteAgentHostTurn.create({ data: { id: randomUUID(), conversationId: conversation.id,
-      clientTurnId: input.clientTurnId, inputDigest, userText: input.text, instanceId: input.instanceId, sessionRef } })
-    await tx.siteAgentHostConversation.update({ where: { id: conversation.id }, data: { updatedAt: new Date() } })
+    const turns = await recover(tx, conversation)
+    if (turns.some((t) => t.status === 'running')) return conflict()
+    const now = new Date()
+    const nowIso = now.toISOString()
+    const turn: StoredHostTurn = {
+      id: randomUUID(),
+      clientTurnId: input.clientTurnId,
+      inputDigest,
+      userText: input.text,
+      status: 'running',
+      instanceId: input.instanceId,
+      sessionRef,
+      rounds: [],
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    }
+    const nextTurns = [...turns, turn]
+    const nextClientTurnIds = [...conversation.clientTurnIds, input.clientTurnId]
+    await tx.siteAgentHostConversation.update({
+      where: { id: conversation.id },
+      data: {
+        turns: nextTurns as unknown as Prisma.InputJsonValue,
+        clientTurnIds: nextClientTurnIds,
+        updatedAt: now,
+      },
+    })
     return { conversationId: conversation.id, turnId: turn.id, status: turn.status }
   }).catch(async (error: unknown) => {
-    if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') throw error
-    return deps.prisma.$transaction(async (tx) => {
-      const previous = await tx.siteAgentHostTurn.findUnique({ where: { clientTurnId: input.clientTurnId } })
-      if (!previous) return conflict()
-      await ownedConversation(tx, scope, previous.conversationId)
-      if (previous.inputDigest !== digest(input.text) || previous.instanceId !== input.instanceId
-        || previous.sessionRef !== sessionRef
-        || (input.conversationId && input.conversationId !== previous.conversationId)) return conflict()
-      return { conversationId: previous.conversationId, turnId: previous.id, status: previous.status }
-    })
+    if (error instanceof HostTurnClientIdRaced) {
+      return deps.prisma.$transaction(replayExisting)
+    }
+    throw error
   })
 }
 const ownedTurn = async (tx: Tx, scope: Scope, actor: AuthorizedActionContext, id: string, instanceId: string) => {
-  const turn = await tx.siteAgentHostTurn.findFirst({ where: { id, conversation: scope } })
-  if (!turn) return conflict()
-  await ownedConversation(tx, scope, turn.conversationId)
-  const current = await tx.siteAgentHostTurn.findFirst({ where: { id, conversation: scope, status: 'running',
-    instanceId, sessionRef: actor.actionContext.sessionId, updatedAt: { gte: cutoff() } } })
-  return current ?? conflict()
+  const convId = await findConversationIdByTurnId(tx, scope, id)
+  if (!convId) return conflict()
+  const conversation = await ownedConversation(tx, scope, convId)
+  const turns = parseHostTurns(conversation.turns)
+  const current = turns.find((t) =>
+    t.id === id
+    && t.status === 'running'
+    && t.instanceId === instanceId
+    && t.sessionRef === actor.actionContext.sessionId
+    && new Date(t.updatedAt).getTime() >= cutoff().getTime())
+  if (!current) return conflict()
+  return { conversation, turns, turn: current }
 }
 /** Claim inference once. A retry never replays an issued page action or starts a second model call. */
 export const answerHostTurnRound = async (deps: Deps, actor: AuthorizedActionContext, input: {
@@ -200,14 +312,15 @@ export const answerHostTurnRound = async (deps: Deps, actor: AuthorizedActionCon
 }) => {
   const scope = await scopeFor(deps, actor)
   const roundId = randomUUID()
-  const turn = await deps.prisma.$transaction(async (tx) => {
-    const current = await ownedTurn(tx, scope, actor, input.turnId, input.input.page.instanceId)
+  const claimed = await deps.prisma.$transaction(async (tx) => {
+    const { conversation, turns, turn: current } = await ownedTurn(tx, scope, actor, input.turnId, input.input.page.instanceId)
     const rounds = parseHostRounds(current.rounds)
     if (rounds.some((round) => round.roundIndex === input.roundIndex)) return conflict()
     if (input.roundIndex > 0) {
       const previous = rounds.find((round) => round.roundIndex === input.roundIndex - 1)
       if (!previous || (previous.status !== 'abandoned' && (previous.status !== 'ready' || !previous.actionDigest || !previous.actionClaimedAt))) return conflict()
     }
+    const nowIso = new Date().toISOString()
     const nextRounds: StoredHostRound[] = [
       ...rounds,
       {
@@ -220,46 +333,62 @@ export const answerHostTurnRound = async (deps: Deps, actor: AuthorizedActionCon
         actionName: null,
         cards: [],
         actionClaimedAt: null,
-        createdAt: new Date().toISOString(),
+        createdAt: nowIso,
       },
     ]
-    await tx.siteAgentHostTurn.update({
-      where: { id: current.id },
-      data: { rounds: nextRounds as unknown as Prisma.InputJsonValue, updatedAt: new Date() },
+    const nextTurns = turns.map((t) => t.id === current.id ? { ...t, rounds: nextRounds, updatedAt: nowIso } : t)
+    await tx.siteAgentHostConversation.update({
+      where: { id: conversation.id },
+      data: { turns: nextTurns as unknown as Prisma.InputJsonValue, updatedAt: conversation.updatedAt },
     })
-    return current
+    return { conversationId: conversation.id, turnId: current.id }
   })
   const markProcessingRound = async (nextStatus: 'abandoned' | 'interrupted', interruptTurn: boolean) => {
     await deps.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM site_agent_host_conversations WHERE id = ${turn.conversationId}::uuid FOR UPDATE`
-      const current = await tx.siteAgentHostTurn.findUnique({ where: { id: turn.id } })
+      await tx.$queryRaw`SELECT id FROM site_agent_host_conversations WHERE id = ${claimed.conversationId}::uuid FOR UPDATE`
+      const conversation = await tx.siteAgentHostConversation.findUnique({ where: { id: claimed.conversationId } })
+      if (!conversation) return
+      const turns = parseHostTurns(conversation.turns)
+      const current = turns.find((t) => t.id === claimed.turnId)
       if (!current) return
+      const nowIso = new Date().toISOString()
       const rounds = parseHostRounds(current.rounds).map((round) =>
         round.id === roundId && round.status === 'processing' ? { ...round, status: nextStatus } : round)
-      await tx.siteAgentHostTurn.update({
-        where: { id: turn.id },
-        data: {
-          rounds: rounds as unknown as Prisma.InputJsonValue,
-          ...(interruptTurn && current.status === 'running' ? { status: 'interrupted' } : {}),
-        },
+      const nextTurns = turns.map((t) =>
+        t.id === claimed.turnId
+          ? {
+              ...t,
+              rounds,
+              ...(interruptTurn && t.status === 'running' ? { status: 'interrupted' } : {}),
+              updatedAt: nowIso,
+            }
+          : t)
+      await tx.siteAgentHostConversation.update({
+        where: { id: conversation.id },
+        data: { turns: nextTurns as unknown as Prisma.InputJsonValue, updatedAt: conversation.updatedAt },
       })
     })
   }
   try {
-    const messages = await transcript(deps.prisma, turn.conversationId)
-    const previous = await deps.prisma.siteAgentHostTurn.findFirst({ where: {
-      conversationId: turn.conversationId, id: { not: turn.id },
-    }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] })
+    const messages = await transcript(deps.prisma, claimed.conversationId)
+    const convForPrev = await deps.prisma.siteAgentHostConversation.findUnique({
+      where: { id: claimed.conversationId },
+      select: { turns: true },
+    })
+    const previous = parseHostTurns(convForPrev?.turns)
+      .filter((t) => t.id !== claimed.turnId)
+      .sort(compareTurnsDesc)[0] ?? null
     const uncertain = previous && ['stopped', 'interrupted'].includes(previous.status)
       && parseHostRounds(previous.rounds).some((round) => Boolean(round.actionClaimedAt))
     const answer = await answerSiteAgent({ ...deps,
-      durableRound: { turnId: turn.id, first: input.roundIndex === 0 },
+      durableRound: { turnId: claimed.turnId, first: input.roundIndex === 0 },
       ...(uncertain ? { historyWarning: 'uncertain_action' as const } : {}),
     }, actor, { ...input.input, messages })
     await scopeFor(deps, actor)
     const actionDigest = answer.action ? digest(answer.action) : null
     const activityVersion = await deps.prisma.$transaction(async (tx) => {
-      const current = await ownedTurn(tx, scope, actor, input.turnId, input.input.page.instanceId)
+      const { conversation, turns, turn: current } = await ownedTurn(tx, scope, actor, input.turnId, input.input.page.instanceId)
+      const nowIso = new Date().toISOString()
       const updatedRounds = parseHostRounds(current.rounds).map((round) =>
         round.id === roundId
           ? {
@@ -270,15 +399,23 @@ export const answerHostTurnRound = async (deps: Deps, actor: AuthorizedActionCon
               actionName: answer.action?.name ?? null,
             }
           : round)
-      await tx.siteAgentHostTurn.update({ where: { id: turn.id }, data: {
-        rounds: updatedRounds as unknown as Prisma.InputJsonValue,
-        updatedAt: new Date(), ...(!answer.action ? { status: answer.turnState === 'needs_input' ? 'needs_input' : 'completed' } : {}),
-      } })
-      const conversation = answer.reply
-        ? await tx.siteAgentHostConversation.update({ where: { id: turn.conversationId },
-          data: { activityVersion: { increment: 1 } } })
-        : await tx.siteAgentHostConversation.findUniqueOrThrow({ where: { id: turn.conversationId } })
-      return conversation.activityVersion
+      const nextTurns = turns.map((t) =>
+        t.id === current.id
+          ? {
+              ...t,
+              rounds: updatedRounds,
+              updatedAt: nowIso,
+              ...(!answer.action ? { status: answer.turnState === 'needs_input' ? 'needs_input' : 'completed' } : {}),
+            }
+          : t)
+      const updatedConv = await tx.siteAgentHostConversation.update({
+        where: { id: conversation.id },
+        data: {
+          turns: nextTurns as unknown as Prisma.InputJsonValue,
+          ...(answer.reply ? { activityVersion: { increment: 1 } } : { updatedAt: conversation.updatedAt }),
+        },
+      })
+      return updatedConv.activityVersion
     })
     return { answer, actionDigest, activityVersion }
   } catch (error) {
@@ -297,16 +434,18 @@ export const claimHostTurnAction = async (deps: Deps, actor: AuthorizedActionCon
   const authority = await loadSiteAgentAuthority({ ...deps, actor })
   await requireSiteOccurrence(deps.prisma, actor, authority, input.turnId, input.instanceId, input.turnId, false)
   return deps.prisma.$transaction(async (tx) => {
-    const turn = await ownedTurn(tx, scope, actor, input.turnId, input.instanceId)
+    const { conversation, turns, turn } = await ownedTurn(tx, scope, actor, input.turnId, input.instanceId)
     const rounds = parseHostRounds(turn.rounds)
     const idx = rounds.findIndex((round) =>
       round.roundIndex === input.roundIndex && round.status === 'ready'
       && round.actionDigest === input.actionDigest && !round.actionClaimedAt)
     if (idx < 0) return conflict()
-    const nextRounds = rounds.map((round, i) => i === idx ? { ...round, actionClaimedAt: new Date().toISOString() } : round)
-    await tx.siteAgentHostTurn.update({
-      where: { id: input.turnId },
-      data: { rounds: nextRounds as unknown as Prisma.InputJsonValue, updatedAt: new Date() },
+    const nowIso = new Date().toISOString()
+    const nextRounds = rounds.map((round, i) => i === idx ? { ...round, actionClaimedAt: nowIso } : round)
+    const nextTurns = turns.map((t) => t.id === turn.id ? { ...t, rounds: nextRounds, updatedAt: nowIso } : t)
+    await tx.siteAgentHostConversation.update({
+      where: { id: conversation.id },
+      data: { turns: nextTurns as unknown as Prisma.InputJsonValue, updatedAt: conversation.updatedAt },
     })
     return { claimed: true }
   })
@@ -317,12 +456,24 @@ export const stopHostTurn = async (deps: Deps, actor: AuthorizedActionContext, i
   const scope = await scopeFor(deps, actor)
   // Serialize cancellation with answer publication and action claims.
   await deps.prisma.$transaction(async (tx) => {
-    const where = { id: input.turnId, conversation: scope, instanceId: input.instanceId,
-      sessionRef: actor.actionContext.sessionId, status: 'running' }
-    const turn = await tx.siteAgentHostTurn.findFirst({ where })
-    if (!turn) return
-    await ownedConversation(tx, scope, turn.conversationId)
-    await tx.siteAgentHostTurn.updateMany({ where, data: { status: input.status } })
+    const convId = await findConversationIdByTurnId(tx, scope, input.turnId)
+    if (!convId) return
+    const conversation = await ownedConversation(tx, scope, convId)
+    const turns = parseHostTurns(conversation.turns)
+    let matched = false
+    const nextTurns = turns.map((t) => {
+      if (t.id === input.turnId && t.instanceId === input.instanceId
+        && t.sessionRef === actor.actionContext.sessionId && t.status === 'running') {
+        matched = true
+        return { ...t, status: input.status, updatedAt: new Date().toISOString() }
+      }
+      return t
+    })
+    if (!matched) return
+    await tx.siteAgentHostConversation.update({
+      where: { id: conversation.id },
+      data: { turns: nextTurns as unknown as Prisma.InputJsonValue, updatedAt: conversation.updatedAt },
+    })
   })
   return { stopped: true }
 }
@@ -334,24 +485,22 @@ export const recordHostTurnCards = async (deps: Deps, actor: AuthorizedActionCon
   const cards = HostCards.parse(input.cards)
   const scope = await scopeFor(deps, actor)
   return deps.prisma.$transaction(async (tx) => {
-    const turn = await ownedTurn(tx,scope,actor,input.turnId,input.instanceId)
+    const { conversation, turns, turn } = await ownedTurn(tx, scope, actor, input.turnId, input.instanceId)
     const rounds = parseHostRounds(turn.rounds)
     const round = rounds.find((entry) => entry.roundIndex === input.roundIndex)
     if (!round || round.status !== 'ready' || !round.actionClaimedAt || round.actionName !== 'page_tool_execute') return conflict()
     const previous = HostCards.safeParse(round.cards)
     if (previous.success) {
       if (JSON.stringify(previous.data) !== JSON.stringify(cards)) return conflict()
-      const conversation = await tx.siteAgentHostConversation.findUniqueOrThrow({where:{id:turn.conversationId}})
-      return {cards:previous.data,activityVersion:conversation.activityVersion}
+      return { cards: previous.data, activityVersion: conversation.activityVersion }
     }
     if (!Array.isArray(round.cards) || round.cards.length) return conflict()
     const nextRounds = rounds.map((entry) => entry.id === round.id ? { ...entry, cards } : entry)
-    await tx.siteAgentHostTurn.update({
-      where: { id: turn.id },
-      data: { rounds: nextRounds as unknown as Prisma.InputJsonValue },
+    const nextTurns = turns.map((t) => t.id === turn.id ? { ...t, rounds: nextRounds } : t)
+    const updatedConv = await tx.siteAgentHostConversation.update({
+      where: { id: conversation.id },
+      data: { turns: nextTurns as unknown as Prisma.InputJsonValue, activityVersion: { increment: 1 } },
     })
-    const conversation = await tx.siteAgentHostConversation.update({where:{id:turn.conversationId},
-      data:{activityVersion:{increment:1}}})
-    return {cards,activityVersion:conversation.activityVersion}
+    return { cards, activityVersion: updatedConv.activityVersion }
   })
 }

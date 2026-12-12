@@ -24,6 +24,31 @@ export type LiveAgentPackage = {
   source: 'published' | 'shipped'
 }
 
+export type StoredAgentTemplateRelease = {
+  id: string
+  number: number
+  package: unknown
+  digest: string
+  reviewId: string
+  publishedBy: string
+  publishedAt: string
+}
+
+export const parseAgentTemplateReleases = (value: unknown): StoredAgentTemplateRelease[] => {
+  if (!Array.isArray(value)) return []
+  return value.filter((item): item is StoredAgentTemplateRelease =>
+    Boolean(item && typeof item === 'object'
+      && typeof (item as Record<string, unknown>).id === 'string'
+      && typeof (item as Record<string, unknown>).number === 'number'))
+}
+
+export const publishedReleaseOf = (
+  row: { publishedReleaseId: string | null; releases: unknown } | null | undefined,
+): StoredAgentTemplateRelease | null => {
+  if (!row?.publishedReleaseId) return null
+  return parseAgentTemplateReleases(row.releases).find((r) => r.id === row.publishedReleaseId) ?? null
+}
+
 /** A stored package this build can no longer read is treated as absent, never as a crash on every shelf. */
 export const readStoredAgentPackage = (value: unknown): AgentPackage | null => {
   const parsed = AgentPackageSchema.safeParse(value)
@@ -32,9 +57,10 @@ export const readStoredAgentPackage = (value: unknown): AgentPackage | null => {
 
 export const resolveLiveAgentPackage = async (db: Db, key: string): Promise<LiveAgentPackage | null> => {
   const row = await db.agentTemplate.findUnique({
-    select: { publishedRelease: { select: { package: true } } }, where: { key },
+    select: { publishedReleaseId: true, releases: true }, where: { key },
   })
-  const published = row?.publishedRelease ? readStoredAgentPackage(row.publishedRelease.package) : null
+  const release = publishedReleaseOf(row)
+  const published = release ? readStoredAgentPackage(release.package) : null
   if (published) return { package: published, source: 'published' }
   const builtIn = findBuiltInAgentPackage(key)
   return builtIn ? { package: builtIn, source: 'shipped' } : null
@@ -47,12 +73,13 @@ export const listLiveAgentPackages = async (
 ): Promise<LiveAgentPackage[]> => {
   const rows = await db.agentTemplate.findMany({
     orderBy: { createdAt: 'asc' },
-    select: { key: true, publishedRelease: { select: { package: true } } },
+    select: { key: true, publishedReleaseId: true, releases: true },
     where: { publishedReleaseId: { not: null } },
   })
   const published = new Map<string, AgentPackage>()
   for (const row of rows) {
-    const pkg = row.publishedRelease ? readStoredAgentPackage(row.publishedRelease.package) : null
+    const release = publishedReleaseOf(row)
+    const pkg = release ? readStoredAgentPackage(release.package) : null
     if (pkg) published.set(row.key, pkg)
   }
   const builtInKeys = new Set(builtInAgentPackages().map((pkg) => pkg.key))

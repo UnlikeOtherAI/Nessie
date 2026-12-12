@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { BUILTIN_TOOL_DEFINITIONS, BUILTIN_TOOL_IDS, CAPABILITY_GRANT_DEFINITIONS,
   CODING_SESSION_GRANT_DEFINITIONS } from '@nessie/runtime'
 import type { RunContext } from './types.js'
@@ -81,35 +82,29 @@ export const loadToolSelection = async (
       .filter((toolId) => BUILTIN_TOOL_IDS.has(toolId)),
   )
 
-  const [runScopedSessions, threadScopedSessions, agentScopedSessions] = await Promise.all([
-    prisma.temporaryContextSession.findMany({
-      where: {
-        organizationId: context.channel.organizationId,
-        droppedAt: null,
-        runId: context.run.id,
-      },
-      select: { toolIds: true },
-      orderBy: [{ createdAt: 'desc' }],
-    }),
-    prisma.temporaryContextSession.findMany({
-      where: {
-        organizationId: context.channel.organizationId,
-        droppedAt: null,
-        threadId: context.run.threadId,
-      },
-      select: { toolIds: true },
-      orderBy: [{ createdAt: 'desc' }],
-    }),
-    prisma.temporaryContextSession.findMany({
-      where: {
-        organizationId: context.channel.organizationId,
-        droppedAt: null,
-        agentId: context.agent.id,
-      },
-      select: { toolIds: true },
-      orderBy: [{ createdAt: 'desc' }],
-    }),
-  ])
+  const activeReceiptRows = await prisma.operationReceipt.findMany({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.TEMPORARY_CONTEXT_SESSION,
+      scopeId: context.channel.organizationId,
+      status: 'active',
+    },
+    select: { payload: true },
+    orderBy: [{ createdAt: 'desc' }],
+  })
+  const parsedSessions = activeReceiptRows.flatMap((row) => {
+    if (!row.payload || typeof row.payload !== 'object' || Array.isArray(row.payload)) return []
+    const p = row.payload as Record<string, unknown>
+    if (p.droppedAt) return []
+    return [{
+      agentId: typeof p.agentId === 'string' ? p.agentId : null,
+      runId: typeof p.runId === 'string' ? p.runId : null,
+      threadId: typeof p.threadId === 'string' ? p.threadId : null,
+      toolIds: p.toolIds,
+    }]
+  })
+  const runScopedSessions = parsedSessions.filter((s) => s.runId === context.run.id)
+  const threadScopedSessions = parsedSessions.filter((s) => s.threadId === context.run.threadId)
+  const agentScopedSessions = parsedSessions.filter((s) => s.agentId === context.agent.id)
 
   const activeSessions =
     runScopedSessions.length > 0

@@ -163,8 +163,7 @@ model AgentTemplate {
   updatedBy          String   @map("updated_by")
   createdAt          DateTime @default(now()) @map("created_at")
   updatedAt          DateTime @updatedAt @map("updated_at")
-  publishedRelease   AgentTemplateRelease?  @relation("AgentTemplatePublished", fields: [publishedReleaseId], references: [id], onDelete: Restrict)
-  releases           AgentTemplateRelease[] @relation("AgentTemplateReleases")
+  releases           Json     @default("[]")
   @@map("agent_templates")
 }
 
@@ -175,20 +174,6 @@ model AgentTemplate {
 
 /// One published version of a template: never changed, and bound to the clean
 /// content check it was published on.
-model AgentTemplateRelease {
-  id           String   @id @default(uuid()) @db.Uuid
-  templateId   String   @map("template_id") @db.Uuid
-  number       Int
-  package      Json
-  digest       String
-  reviewId     String   @map("review_id") @db.Uuid
-  publishedBy  String   @map("published_by")
-  publishedAt  DateTime @default(now()) @map("published_at")
-  template     AgentTemplate  @relation("AgentTemplateReleases", fields: [templateId], references: [id], onDelete: Cascade)
-  publishedFor AgentTemplate? @relation("AgentTemplatePublished")
-  @@unique([templateId, number])
-  @@map("agent_template_releases")
-}
 
 // NOTE: This is a single ~2k-line schema by design. Splitting it across files
 // (prismaSchemaFolder) is DEFERRED: it is still a Prisma preview feature and
@@ -401,13 +386,6 @@ enum AgentTodoStatus {
   cancelled
 }
 
-enum AgentTodoStepStatus {
-  pending
-  running
-  completed
-  failed
-  skipped
-}
 
 enum AgentTodoActorType {
   user
@@ -1430,7 +1408,6 @@ model User {
   createdTasks                          Task[]                                 @relation("TaskCreatedBy")
   mcpCatalogOwned                       McpCatalogEntry[]                      @relation("McpCatalogOwner")
   mcpCatalogReviewed                    McpCatalogEntry[]                      @relation("McpCatalogReviewer")
-  statuses                              UserStatus[]
   feedback                              Feedback[]
   refreshTokens                         RefreshToken[]
   authSessions                          AuthSession[]
@@ -1690,7 +1667,6 @@ model Organization {
   financeCashBooks FinanceCashBook[]
   payrollBooks PayrollBook[]
   financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
-  mandatoryActions MandatoryActionRequirement[]
   nessieCalendars NessieCalendar[]
   mailboxShareRequests MailboxShareRequest[]
   teamDatabases TeamDatabase[]
@@ -1705,7 +1681,6 @@ model Organization {
   financeClientBindings FinanceClientBinding[]
   crmRecordWatches CommsCrmRecordWatch[]
   emailSignatureTemplate EmailSignatureTemplate?
-  namedEmailSignatures NamedEmailSignature[]
   emailSignatureImages EmailSignatureImage[]
   emailBodyImages EmailBodyImage[]
   documentPublicLinks DocumentPublicLink[]
@@ -1799,14 +1774,12 @@ model Organization {
   ticketCommentPublications              TicketCommentPublication[]
   approvalRequests                      ApprovalRequest[]
   resourceLocks                         ResourceLock[]
-  userStatuses                          UserStatus[]
   userAlerts                            UserAlert[]
   feedback                              Feedback[]
   favorites                             Favorite[]
   productAccountLinks                   ProductAccountLink[]
   productTeamEnablements                ProductTeamEnablement[]
   productIntegrationRuns                ProductIntegrationRun[]
-  productWebhookSecrets                 ProductWebhookSecret[]
   channelWebhooks                       ChannelWebhook[]
   secrets                               Secret[]
   agentAppConnectionRequests            AgentAppConnectionRequest[]
@@ -1824,12 +1797,10 @@ model Organization {
   toolGroupEvaluationTrials        ToolGroupEvaluationTrial[]
   toolGroupEvaluationCampaigns     ToolGroupEvaluationCampaign[]
   toolGroupEvaluationAttempts      ToolGroupEvaluationAttempt[]
-  inferenceCredentialBindings      InferenceCredentialBinding[]
   inferenceRoutingProfiles         InferenceRoutingProfile[]
   mcpCatalogEntries                McpCatalogEntry[]
   agentListings                    AgentListing[]
   agentListingInstalls             AgentListingInstall[]
-  mcpOAuthClients                  McpOAuthClient[]
   boards                           Board[]
   boardColumns                     BoardColumn[]
   taskFieldDefinitions             TaskFieldDefinition[]
@@ -1859,7 +1830,6 @@ model Organization {
   toolRegistryEntrys               ToolRegistryEntry[]
   mcpServerInstances               McpServerInstance[]
   toolBundles                      ToolBundle[]
-  temporaryContextSessions         TemporaryContextSession[]
   policyRules                      PolicyRule[]
   auditLogs                        AuditLog[]
   tokenLedgerEvents                TokenLedgerEvent[]
@@ -2977,7 +2947,6 @@ model Team {
   customDomainActiveHostname  String? @unique @map("custom_domain_active_hostname")
   customDomainActiveChallenge String? @map("custom_domain_active_challenge")
   outreachSettings            Json?   @map("outreach_settings") @db.JsonB
-  namedEmailSignatures NamedEmailSignature[]
   financeCashBooks FinanceCashBook[]
   payrollBooks PayrollBook[]
   financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
@@ -3764,28 +3733,6 @@ model UserPushSurfacePresence {
   @@map("user_push_surface_presence")
 }
 
-model UserStatus {
-  id                String               @id @default(uuid()) @db.Uuid
-  organizationId    String               @map("organization_id") @db.Uuid
-  userId            String               @map("user_id") @db.Uuid
-  label             String
-  emoji             String?
-  isActive          Boolean              @default(false) @map("is_active")
-  clearAfterMinutes Int?                 @map("clear_after_minutes")
-  manualExpiresAt   DateTime?            @map("manual_expires_at")
-  agentEnabled      Boolean              @default(false) @map("agent_enabled")
-  agentInstructions String?              @map("agent_instructions")
-  createdAt         DateTime             @default(now()) @map("created_at")
-  updatedAt         DateTime             @updatedAt @map("updated_at")
-  organization      Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user              User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
-  schedules         Json                 @default("[]")
-  rules             Json                 @default("[]")
-
-  @@index([organizationId, userId])
-  @@index([userId, isActive])
-  @@map("user_statuses")
-}
 
 
 
@@ -4354,7 +4301,6 @@ model SiteAgentInstallation {
   team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
   agent        Agent        @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Restrict)
   procedures   SiteAgentProcedure[]
-  observations SiteAgentPageObservation[]
   hostAuthorizationId String? @unique @map("host_authorization_id") @db.Uuid
   hostAuthorization   Json?   @map("host_authorization")
 
@@ -4379,28 +4325,6 @@ model SiteAgentProcedure {
 }
 
 /// Short-lived content-free page fence and round quota for one admitted human session.
-model SiteAgentPageObservation {
-  id             String   @id @default(uuid()) @db.Uuid
-  installationId String   @map("installation_id") @db.Uuid
-  sessionId      String   @map("session_id")
-  instanceId     String   @map("instance_id") @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  teamId         String   @map("team_id") @db.Uuid
-  userId         String?  @map("user_id") @db.Uuid
-  tokenVersion   Int?     @map("token_version")
-  externalSubjectRef String? @map("external_subject_ref")
-  pageEpoch      String   @map("page_epoch") @db.Uuid
-  routeTemplate  String   @map("route_template")
-  snapshotHash   String   @map("snapshot_hash")
-  /// Content-free version fence; raw tool definitions remain ephemeral.
-  capabilityFingerprint String? @map("capability_fingerprint") @db.VarChar(64)
-  toolNames      String[] @map("tool_names")
-  expiresAt      DateTime @map("expires_at")
-  installation SiteAgentInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
-  @@unique([installationId, sessionId, instanceId], map: "site_agent_page_observations_session_instance_key")
-  @@index([expiresAt])
-  @@map("site_agent_page_observations")
-}
 
 
 /// Reusable colleague relationships. Never spawned-worker ancestry.
@@ -4757,8 +4681,7 @@ model InferenceProvider {
   createdAt                 DateTime                     @default(now()) @map("created_at")
   updatedAt                 DateTime                     @updatedAt @map("updated_at")
   organization              Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  activeCredentialBinding   InferenceCredentialBinding?  @relation("ProviderActiveCredentialBinding", fields: [activeCredentialBindingId], references: [id], onDelete: SetNull)
-  credentialBindings        InferenceCredentialBinding[] @relation("ProviderCredentialBindings")
+  credentialBindings        Json                         @default("[]") @map("credential_bindings")
   models                    InferenceModel[]
   tokenLedgerEvents         TokenLedgerEvent[]
 
@@ -4768,24 +4691,6 @@ model InferenceProvider {
   @@map("inference_providers")
 }
 
-model InferenceCredentialBinding {
-  id                String             @id @default(uuid()) @db.Uuid
-  organizationId    String             @map("organization_id") @db.Uuid
-  providerId        String             @map("provider_id") @db.Uuid
-  label             String
-  authSecretRef     String             @map("auth_secret_ref")
-  createdByActorId  String             @map("created_by_actor_id")
-  revokedAt         DateTime?          @map("revoked_at")
-  createdAt         DateTime           @default(now()) @map("created_at")
-  updatedAt         DateTime           @updatedAt @map("updated_at")
-  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  provider          InferenceProvider  @relation("ProviderCredentialBindings", fields: [providerId], references: [id], onDelete: Cascade)
-  activeForProvider InferenceProvider? @relation("ProviderActiveCredentialBinding")
-
-  @@unique([providerId, label])
-  @@index([organizationId, providerId, createdAt(sort: Desc)])
-  @@map("inference_credential_bindings")
-}
 
 model InferenceModel {
   id                 String                    @id @default(uuid()) @db.Uuid
@@ -6674,7 +6579,6 @@ model ToolRegistryEntry {
 }
 
 model McpCatalogEntry {
-  mandatoryActions MandatoryActionRequirement[]
   contentCapabilitySnapshot Json? @map("content_capability_snapshot")
   contentOrigin         String?  @map("content_origin")
   endorsedDigest        String?  @map("endorsed_digest")
@@ -7135,23 +7039,6 @@ model AgentListingInstall {
 }
 
 /// A policy for an action members must take. Completion is evaluated from its owning service.
-model MandatoryActionRequirement {
-  id             String   @id @default(uuid()) @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  kind           String   @db.VarChar(40)
-  targetId       String   @map("target_id") @db.Uuid
-  catalogEntryId String?  @map("catalog_entry_id") @db.Uuid
-  scopeType      String   @map("scope_type") @db.VarChar(24)
-  scopeId        String   @map("scope_id") @db.Uuid
-  sortOrder      Int      @default(100) @map("sort_order")
-
-  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  catalogEntry McpCatalogEntry? @relation(fields: [catalogEntryId], references: [id], onDelete: Cascade)
-
-  @@unique([organizationId, kind, targetId, scopeType, scopeId], map: "mandatory_action_policy_key")
-  @@index([organizationId, scopeType, scopeId], map: "mandatory_action_audience_idx")
-  @@map("mandatory_action_requirements")
-}
 
 model McpServerInstance {
   audienceTeamId            String?  @map("audience_team_id") @db.Uuid
@@ -7266,27 +7153,6 @@ model ToolGrant {
   @@map("tool_grants")
 }
 
-model TemporaryContextSession {
-  id                 String       @id @default(uuid()) @db.Uuid
-  organizationId     String       @map("organization_id") @db.Uuid
-  agentId            String?      @map("agent_id") @db.Uuid
-  runId              String?      @map("run_id") @db.Uuid
-  threadId           String?      @map("thread_id") @db.Uuid
-  title              String?
-  toolIds            Json         @default("[]") @map("tool_ids")
-  createdByActorType String       @map("created_by_actor_type")
-  createdByActorId   String       @map("created_by_actor_id")
-  droppedAt          DateTime?    @map("dropped_at")
-  createdAt          DateTime     @default(now()) @map("created_at")
-  updatedAt          DateTime     @updatedAt @map("updated_at")
-  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@index([organizationId, droppedAt, createdAt(sort: Desc)])
-  @@index([agentId, droppedAt])
-  @@index([runId, droppedAt])
-  @@index([threadId, droppedAt])
-  @@map("temporary_context_sessions")
-}
 
 model Task {
   assignmentTriggerIds Json? @map("assignment_trigger_ids")
@@ -7694,7 +7560,6 @@ model Executor {
   sessionViews           ExecutorHostSession[]
   folderSync             ExecutorFolderSync?
   folderSyncConflicts    ExecutorFolderSyncConflict[]
-  folderSyncUploads      ExecutorFolderSyncUpload[]
   folderSyncAlerts       UserAlert[]                     @relation("ExecutorFolderSyncAlert")
   t3Environments         ExecutorT3Environment[]
   retainedImportGrants   ExecutorT3ImportGrant[]
@@ -8598,39 +8463,6 @@ model ExecutorFolderSyncConflict {
 /// A resumable upload session (`FolderSyncUploadBeginRequest`), idempotent by
 /// `(executorId, sessionKey)`. Parts live in object storage under the
 /// `FileService` multipart capability, never on an API replica's disk.
-model ExecutorFolderSyncUpload {
-  id              String    @id @default(uuid()) @db.Uuid
-  executorId      String    @map("executor_id") @db.Uuid
-  organizationId  String    @map("organization_id") @db.Uuid
-  sessionKey      String    @map("session_key") @db.Uuid
-  /// `FolderSyncUploadIntent`: a new page or a new version of one.
-  intent          Json
-  filename        String
-  mime            String
-  byteLength      BigInt    @map("byte_length")
-  /// `sha256:<hex>` of the whole file, verified at complete.
-  digest          String
-  partSize        Int       @map("part_size")
-  partCount       Int       @map("part_count")
-  partsReceived   Int[]     @default([]) @map("parts_received")
-  /// `{ "<partNumber>": "sha256:<hex>" }` for the parts received.
-  partDigests     Json      @default("{}") @map("part_digests")
-  storageUploadId String?   @map("storage_upload_id")
-  storageKey      String?   @map("storage_key")
-  expiresAt       DateTime  @map("expires_at")
-  /// Set by complete; a completed session is kept 7 days so a retried
-  /// complete answers `result` (the page response) even after its parts are freed.
-  completedAt     DateTime? @map("completed_at")
-  result          Json?
-  createdAt       DateTime  @default(now()) @map("created_at")
-  updatedAt       DateTime  @updatedAt @map("updated_at")
-  executor        Executor  @relation(fields: [executorId], references: [id], onDelete: Cascade)
-
-  @@unique([executorId, sessionKey])
-  @@index([executorId, expiresAt])
-  @@index([expiresAt])
-  @@map("executor_folder_sync_uploads")
-}
 
 model ExecutorPairingCode {
   id                   String    @id @db.Uuid
@@ -10356,41 +10188,11 @@ model SecretGrant {
 /// secret the product returned at webhook-registration time. Stored encrypted at
 /// rest (AES-256-GCM under the versioned, purpose-bound at-rest key ring); the
 /// plaintext is only ever read to verify an inbound HMAC signature.
-model ProductWebhookSecret {
-  id             String   @id @default(uuid()) @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  productSlug    String   @map("product_slug")
-  ciphertext     String
-  iv             String
-  authTag        String   @map("auth_tag")
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
-
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@unique([organizationId, productSlug])
-  @@map("product_webhook_secrets")
-}
 
 /// OAuth client obtained via Dynamic Client Registration (RFC 7591), one per
 /// (organization, authorization-server issuer). Public clients carry no
 /// secret; when a server issues one anyway it is stored behind an encrypted
 /// `secret_*` ref, never in plaintext.
-model McpOAuthClient {
-  id              String       @id @default(uuid()) @db.Uuid
-  organizationId  String       @map("organization_id") @db.Uuid
-  issuer          String
-  clientId        String       @map("client_id")
-  clientSecretRef String?      @map("client_secret_ref")
-  redirectUris    String[]     @map("redirect_uris")
-  metadata        Json         @default("{}")
-  createdAt       DateTime     @default(now()) @map("created_at")
-  updatedAt       DateTime     @updatedAt @map("updated_at")
-  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@unique([organizationId, issuer])
-  @@map("mcp_oauth_clients")
-}
 
 // ─── File uploads / attachments (Slack-parity files slice) ──────────────────
 // Standalone, relation-free model so the files slice can land additively
@@ -10526,7 +10328,6 @@ model DocumentExtraction {
   updatedAt DateTime @updatedAt @map("updated_at")
   attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
   sections DocumentSection[]
-  researches DocumentResearch[]
   @@unique([attachmentId, sourceKey, revision])
   @@index([organizationId, attachmentId])
   @@map("document_extractions")
@@ -10545,28 +10346,6 @@ model DocumentSection {
   @@map("document_sections")
 }
 
-model DocumentResearch {
-  id String @id @default(uuid()) @db.Uuid
-  extractionId String @map("extraction_id") @db.Uuid
-  organizationId String @map("organization_id") @db.Uuid
-  threadId String @map("thread_id") @db.Uuid
-  ownerAgentId String @map("owner_agent_id") @db.Uuid
-  principalUserId String? @map("principal_user_id") @db.Uuid
-  question String @db.Text
-  status String @default("reading")
-  nextSection Int @default(0) @map("next_section")
-  reduceLevel Int @default(1) @map("reduce_level")
-  reduceIndex Int @default(0) @map("reduce_index")
-  claimToken String? @map("claim_token")
-  claimExpiresAt DateTime? @map("claim_expires_at")
-  summary String? @db.Text
-  notes Json @default("[]") @db.JsonB
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-  extraction DocumentExtraction @relation(fields: [extractionId], references: [id], onDelete: Cascade)
-  @@index([organizationId, threadId])
-  @@map("document_research")
-}
 
 // In-app user feedback. Each row is one submission; when GitHub is configured
 // it is mirrored to an issue (github_issue_number/url) and status becomes
@@ -11586,21 +11365,6 @@ model DashboardGrant {
 
 /// Where an embed physically sits. Grants NOTHING by itself: every read
 /// re-checks both the target container and the resource.
-model DashboardEmbedPlacement {
-  id               String  @id @default(uuid()) @db.Uuid
-  organizationId   String  @map("organization_id") @db.Uuid
-  mode             String
-  widgetId         String? @map("widget_id") @db.Uuid
-  widgetSnapshotId String? @map("widget_snapshot_id") @db.Uuid
-  targetType       String  @map("target_type")
-  targetId         String  @map("target_id") @db.Uuid
-
-  createdBy String   @map("created_by")
-  createdAt DateTime @default(now()) @map("created_at")
-
-  @@index([organizationId, targetType, targetId])
-  @@map("dashboard_embed_placements")
-}
 
 // ── Hosted agent mailboxes (docs/plans/2026-09-02-agent-email.md, Model B) ───
 //
@@ -15618,16 +15382,6 @@ model EmailMessageProcessing {
 }
 
 /// Product-owned correspondence trust and block rules (`verdict`: `trusted` | `blocked`).
-model EmailSenderRule {
-  mailboxId String   @map("mailbox_id") @db.Uuid
-  /// An exact lowercased address, or `@domain` for every address at a domain.
-  address   String
-  verdict   String
-  createdAt DateTime @default(now()) @map("created_at")
-
-  @@id([mailboxId, address])
-  @@map("email_sender_rules")
-}
 
 /// Bounded tokenizer chunks, owned by the canonical message processing generation.
 model EmailMessageChunk {
@@ -16633,23 +16387,6 @@ model PhoneCallTransfer {
 }
 
 /// An optional signature available to the whole organisation or one team.
-model NamedEmailSignature {
-  id             String   @id @default(uuid()) @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  teamId         String?  @map("team_id") @db.Uuid
-  name           String
-  bodyMarkdown   String   @map("body_markdown")
-  design         Json?    @db.JsonB
-  attachmentIds  String[] @default([]) @map("attachment_ids") @db.Uuid
-  updatedAt      DateTime @updatedAt @map("updated_at")
-
-  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  team         Team?                  @relation(fields: [teamId], references: [id], onDelete: Cascade)
-
-  @@index([organizationId, teamId])
-  @@index([teamId])
-  @@map("named_email_signatures")
-}
 
 
 /// The organisation default and the signature setting inherited by its email addresses.
@@ -16781,28 +16518,13 @@ model SiteAgentHostConversation {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   installation SiteAgentInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
-  turns SiteAgentHostTurn[]
+  turns Json @default("[]") @db.JsonB
+  clientTurnIds String[] @default([]) @map("client_turn_ids") @db.Uuid
   @@index([installationId, externalSubjectRef, updatedAt])
   @@map("site_agent_host_conversations")
 }
 
 /// Accepted user text and execution ownership. Reopening history never resumes a turn.
-model SiteAgentHostTurn {
-  id String @id @default(uuid()) @db.Uuid
-  conversationId String @map("conversation_id") @db.Uuid
-  clientTurnId String @unique @map("client_turn_id") @db.Uuid
-  inputDigest String @map("input_digest")
-  userText String @map("user_text") @db.Text
-  status String @default("running")
-  instanceId String @map("instance_id") @db.Uuid
-  sessionRef String @map("session_ref")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-  conversation SiteAgentHostConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  rounds Json @default("[]") @db.JsonB
-  @@index([conversationId, createdAt])
-  @@map("site_agent_host_turns")
-}
 
 /// Personal monitoring preferences and stable DeepCRM pointers; never a second customer store.
 model CommsCrmRecordWatch {
@@ -17276,15 +16998,6 @@ model FinanceBankConnection {
   @@map("finance_bank_connections")
 }
 
-model FinanceBankProviderCustomer {
-  providerScope String @map("provider_scope") @db.VarChar(100)
-  userId        String @map("user_id") @db.Uuid
-  customerId    String @map("customer_id") @db.VarChar(100)
-  credential    String?
-  @@id([providerScope, userId])
-  @@unique([providerScope, customerId], map: "finance_bank_customers_remote_key")
-  @@map("finance_bank_provider_customers")
-}
 
 model FinanceCashReportExport {
   id        String @id @default(uuid()) @db.Uuid

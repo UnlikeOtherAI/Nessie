@@ -36,16 +36,28 @@ export const pruneFolderSyncUploads = async (
   let abandoned = 0
   for (;;) {
     const claimed = await prisma.$transaction(async (tx) => {
-      const rows = await tx.$queryRaw<Array<{ id: string; organizationId: string; storageKey: string | null; partCount: number }>>`
-        SELECT id::text AS id, organization_id::text AS "organizationId", storage_key AS "storageKey",
-          part_count AS "partCount"
-        FROM executor_folder_sync_uploads
-        WHERE completed_at IS NULL AND expires_at < ${now}
+      const rows = await tx.$queryRaw<Array<{
+        scopeId: string
+        operationKey: string
+        organizationId: string
+        storageKey: string | null
+        partCount: number
+      }>>`
+        SELECT scope_id AS "scopeId", operation_key AS "operationKey", organization_id::text AS "organizationId",
+          payload->>'storageKey' AS "storageKey", COALESCE((payload->>'partCount')::integer, 0) AS "partCount"
+        FROM operation_receipts
+        WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.EXECUTOR_FOLDER_SYNC_UPLOAD}
+          AND status = 'active'
+          AND expires_at < ${now}
         ORDER BY expires_at LIMIT ${BATCH}
         FOR UPDATE SKIP LOCKED`
       if (rows.length > 0) {
-        await tx.$executeRaw`UPDATE executor_folder_sync_uploads SET parts_received = ARRAY[]::integer[], updated_at = now()
-          WHERE id IN (${Prisma.join(rows.map((row) => Prisma.sql`${row.id}::uuid`))})`
+        const pairs = rows.map((row) => Prisma.sql`(${row.scopeId}, ${row.operationKey})`)
+        await tx.$executeRaw`
+          UPDATE operation_receipts
+          SET payload = jsonb_set(payload, '{partsReceived}', '[]'::jsonb), updated_at = now()
+          WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.EXECUTOR_FOLDER_SYNC_UPLOAD}
+            AND (scope_id, operation_key) IN (${Prisma.join(pairs)})`
       }
       return rows
     })
@@ -57,17 +69,24 @@ export const pruneFolderSyncUploads = async (
       }
     }
     if (claimed.length > 0) {
-      const deleted = await prisma.executorFolderSyncUpload.deleteMany({
-        where: { id: { in: claimed.map((row) => row.id) }, completedAt: null, expiresAt: { lt: now } },
-      })
-      abandoned += deleted.count
+      const pairs = claimed.map((row) => Prisma.sql`(${row.scopeId}, ${row.operationKey})`)
+      const deleted = await prisma.$executeRaw`
+        DELETE FROM operation_receipts
+        WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.EXECUTOR_FOLDER_SYNC_UPLOAD}
+          AND status = 'active'
+          AND expires_at < ${now}
+          AND (scope_id, operation_key) IN (${Prisma.join(pairs)})`
+      abandoned += Number(deleted)
     }
     if (claimed.length < BATCH) break
   }
-  const completed = await prisma.executorFolderSyncUpload.deleteMany({
-    where: { completedAt: { lt: new Date(now.getTime() - FOLDER_SYNC_KEEP_MS) } },
-  })
-  return { abandoned, completed: completed.count }
+  const completedCutoff = new Date(now.getTime() - FOLDER_SYNC_KEEP_MS)
+  const completed = await prisma.$executeRaw`
+    DELETE FROM operation_receipts
+    WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.EXECUTOR_FOLDER_SYNC_UPLOAD}
+      AND status = 'completed'
+      AND COALESCE(NULLIF(payload->>'completedAt', '')::timestamptz, updated_at) < ${completedCutoff}`
+  return { abandoned, completed: Number(completed) }
 }
 
 export const pruneFolderSyncReceipts = async (prisma: PrismaClient, now = new Date()): Promise<number> =>

@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { normalizeSenderRule, senderRuleCandidates } from '@nessie/agent-mail'
 import { AgentMailboxError } from './agent-mailbox.js'
 
@@ -15,13 +16,13 @@ export type MailboxSenders = { allowed: string[]; blocked: string[] }
 type Db = PrismaClient | Prisma.TransactionClient
 
 export const listMailboxSenders = async (prisma: Db, mailboxId: string): Promise<MailboxSenders> => {
-  const rows = await prisma.emailSenderRule.findMany({
-    where: { mailboxId },
-    select: { address: true, verdict: true },
+  const rows = await prisma.operationReceipt.findMany({
+    where: { scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SENDER_RULE, scopeId: mailboxId },
+    select: { operationKey: true, status: true },
   })
   // Code-point order, so the lists read the same whatever the database collation does with `@`.
-  const allowed = rows.filter((row) => row.verdict === 'trusted').map((row) => row.address).sort()
-  const blocked = rows.filter((row) => row.verdict === 'blocked').map((row) => row.address).sort()
+  const allowed = rows.filter((row) => row.status === 'trusted').map((row) => row.operationKey).sort()
+  const blocked = rows.filter((row) => row.status === 'blocked').map((row) => row.operationKey).sort()
   return { allowed, blocked }
 }
 
@@ -36,10 +37,22 @@ export const addMailboxSender = async (
 ): Promise<string> => {
   const rule = requireRule(input.rule)
   const verdict = input.list === 'allowed' ? 'trusted' : 'blocked'
-  await prisma.emailSenderRule.upsert({
-    where: { mailboxId_address: { mailboxId: input.mailboxId, address: rule } },
-    create: { mailboxId: input.mailboxId, address: rule, verdict },
-    update: { verdict },
+  await prisma.operationReceipt.upsert({
+    where: {
+      scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SENDER_RULE,
+        scopeId: input.mailboxId,
+        operationKey: rule,
+      },
+    },
+    create: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SENDER_RULE,
+      scopeId: input.mailboxId,
+      operationKey: rule,
+      status: verdict,
+      payload: {},
+    },
+    update: { status: verdict },
   })
   return rule
 }
@@ -49,7 +62,14 @@ export const removeMailboxSender = async (
 ): Promise<void> => {
   const rule = requireRule(input.rule)
   const verdict = input.list === 'allowed' ? 'trusted' : 'blocked'
-  await prisma.emailSenderRule.deleteMany({ where: { mailboxId: input.mailboxId, address: rule, verdict } })
+  await prisma.operationReceipt.deleteMany({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SENDER_RULE,
+      scopeId: input.mailboxId,
+      operationKey: rule,
+      status: verdict,
+    },
+  })
 }
 
 /** One indexed read of the rules that could cover a sender: the exact address and each parent domain. */
@@ -57,13 +77,17 @@ export const matchMailboxSender = async (
   prisma: Db, input: { mailboxId: string; sender: string },
 ): Promise<{ allowed: boolean; blocked: boolean }> => {
   const candidates = senderRuleCandidates(input.sender)
-  const rows = await prisma.emailSenderRule.findMany({
-    where: { mailboxId: input.mailboxId, address: { in: candidates } },
-    select: { verdict: true },
+  const rows = await prisma.operationReceipt.findMany({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SENDER_RULE,
+      scopeId: input.mailboxId,
+      operationKey: { in: candidates },
+    },
+    select: { status: true },
   })
   return {
-    allowed: rows.some((row) => row.verdict === 'trusted'),
-    blocked: rows.some((row) => row.verdict === 'blocked'),
+    allowed: rows.some((row) => row.status === 'trusted'),
+    blocked: rows.some((row) => row.status === 'blocked'),
   }
 }
 
@@ -78,8 +102,14 @@ export const allowMailboxCorrespondents = async (
   const rules = [...new Set(input.recipients.map((address) => normalizeSenderRule(address))
     .filter((rule): rule is string => Boolean(rule) && !rule!.startsWith('@')))]
   if (!rules.length) return
-  await tx.emailSenderRule.createMany({
-    data: rules.map((address) => ({ mailboxId: input.mailboxId, address, verdict: 'trusted' })),
+  await tx.operationReceipt.createMany({
+    data: rules.map((address) => ({
+      scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SENDER_RULE,
+      scopeId: input.mailboxId,
+      operationKey: address,
+      status: 'trusted',
+      payload: {},
+    })),
     skipDuplicates: true,
   })
 }

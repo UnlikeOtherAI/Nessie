@@ -42,6 +42,17 @@ export const OPERATION_RECEIPT_SCOPE = {
   SUPERVISION_CHECK_FAILURE: 'supervision_check_failure',
   AUTOMATIC_MEMBERSHIP_GRANT: 'automatic_membership_grant',
   WORKFLOW_STATE_ENTRY: 'workflow_state_entry',
+  DOCUMENT_RESEARCH: 'document_research',
+  MANDATORY_ACTION_REQUIREMENT: 'mandatory_action_requirement',
+  DASHBOARD_EMBED_PLACEMENT: 'dashboard_embed_placement',
+  EXECUTOR_FOLDER_SYNC_UPLOAD: 'executor_folder_sync_upload',
+  MCP_OAUTH_CLIENT: 'mcp_oauth_client',
+  EMAIL_SENDER_RULE: 'email_sender_rule',
+  NAMED_EMAIL_SIGNATURE: 'named_email_signature',
+  FINANCE_BANK_PROVIDER_CUSTOMER: 'finance_bank_provider_customer',
+  TEMPORARY_CONTEXT_SESSION: 'temporary_context_session',
+  PRODUCT_WEBHOOK_SECRET: 'product_webhook_secret',
+  USER_STATUS: 'user_status',
 } as const
 
 export type OperationReceiptScope =

@@ -110,7 +110,7 @@ export const linkedPrisma = (
       externalTeamId: 'uoa-team',
     }),
   },
-  productWebhookSecret: {
+  operationReceipt: {
     findMany: async () => [],
   },
   team: {

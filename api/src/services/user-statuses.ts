@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto'
 import type {
   Prisma,
   PrismaClient,
-  UserStatus,
 } from '@prisma/client'
 import {
   parseAgentId,
@@ -12,7 +11,7 @@ import {
   parseProjectId,
   parseUserId,
 } from '@nessie/schemas'
-import { buildVisibleAgentWhere } from '@nessie/db'
+import { OPERATION_RECEIPT_SCOPE, buildVisibleAgentWhere } from '@nessie/db'
 import type {
   CreateUserStatusBody,
   CreateUserStatusScheduleBody,
@@ -139,7 +138,89 @@ const serializeRules = (items: ParsedRule[]): Prisma.InputJsonValue =>
     updatedAt: rule.updatedAt.toISOString(),
   })) as unknown as Prisma.InputJsonValue
 
-export type StatusWithRelations = UserStatus
+export type StatusWithRelations = {
+  id: string
+  organizationId: string
+  userId: string
+  label: string
+  emoji: string | null
+  isActive: boolean
+  clearAfterMinutes: number | null
+  manualExpiresAt: Date | null
+  agentEnabled: boolean
+  agentInstructions: string | null
+  schedules: Prisma.JsonValue
+  rules: Prisma.JsonValue
+  createdAt: Date
+  updatedAt: Date
+}
+
+export const userStatusScopeId = (organizationId: string, userId: string): string =>
+  `${organizationId}:${userId}`
+
+export const parseUserStatusReceipt = (row: {
+  operationKey: string
+  scopeId: string
+  organizationId: string | null
+  status: string | null
+  payload: unknown
+  createdAt: Date
+  updatedAt: Date
+}): StatusWithRelations => {
+  const p = row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+    ? row.payload as Record<string, unknown>
+    : {}
+  const [scopeOrgId = '', scopeUserId = ''] = row.scopeId.split(':')
+  return {
+    id: row.operationKey,
+    organizationId: row.organizationId ?? scopeOrgId,
+    userId: typeof p.userId === 'string' ? p.userId : scopeUserId,
+    label: typeof p.label === 'string' ? p.label : '',
+    emoji: typeof p.emoji === 'string' ? p.emoji : null,
+    isActive: typeof p.isActive === 'boolean' ? p.isActive : row.status === 'active',
+    clearAfterMinutes: typeof p.clearAfterMinutes === 'number' ? p.clearAfterMinutes : null,
+    manualExpiresAt: typeof p.manualExpiresAt === 'string' ? new Date(p.manualExpiresAt) : null,
+    agentEnabled: Boolean(p.agentEnabled),
+    agentInstructions: typeof p.agentInstructions === 'string' ? p.agentInstructions : null,
+    schedules: (Array.isArray(p.schedules) ? p.schedules : []) as Prisma.JsonValue,
+    rules: (Array.isArray(p.rules) ? p.rules : []) as Prisma.JsonValue,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  }
+}
+
+const toUserStatusPayload = (status: Omit<StatusWithRelations, 'id' | 'organizationId' | 'createdAt' | 'updatedAt'>): Prisma.InputJsonValue => ({
+  userId: status.userId,
+  label: status.label,
+  emoji: status.emoji,
+  isActive: status.isActive,
+  clearAfterMinutes: status.clearAfterMinutes,
+  manualExpiresAt: status.manualExpiresAt?.toISOString() ?? null,
+  agentEnabled: status.agentEnabled,
+  agentInstructions: status.agentInstructions,
+  schedules: status.schedules,
+  rules: status.rules,
+}) as unknown as Prisma.InputJsonValue
+
+const writeStatusReceipt = async (
+  db: PrismaClient | Prisma.TransactionClient,
+  next: StatusWithRelations,
+): Promise<StatusWithRelations> => {
+  const updated = await db.operationReceipt.update({
+    where: {
+      scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.USER_STATUS,
+        scopeId: userStatusScopeId(next.organizationId, next.userId),
+        operationKey: next.id,
+      },
+    },
+    data: {
+      status: next.isActive ? 'active' : 'inactive',
+      payload: toUserStatusPayload(next),
+    },
+  })
+  return parseUserStatusReceipt(updated)
+}
 
 type StatusOwner = {
   organizationId: string
@@ -261,17 +342,23 @@ export const resolveActiveStatus = (
 }
 
 const ensureStatus = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   owner: StatusOwner,
   statusId: string,
 ): Promise<StatusWithRelations> => {
-  const status = await prisma.userStatus.findFirst({
-    where: { id: statusId, organizationId: owner.organizationId, userId: owner.userId },
+  const row = await prisma.operationReceipt.findUnique({
+    where: {
+      scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.USER_STATUS,
+        scopeId: userStatusScopeId(owner.organizationId, owner.userId),
+        operationKey: statusId,
+      },
+    },
   })
-  if (!status) {
+  if (!row) {
     throw new UserStatusServiceError(404, 'STATUS_NOT_FOUND', 'Status not found')
   }
-  return status
+  return parseUserStatusReceipt(row)
 }
 
 const validateSchedule = (input: {
@@ -356,11 +443,14 @@ export const listUserStatuses = async (
   prisma: PrismaClient,
   owner: StatusOwner,
 ): Promise<UserStatusRecord[]> => {
-  const statuses = await prisma.userStatus.findMany({
-    where: { organizationId: owner.organizationId, userId: owner.userId },
+  const rows = await prisma.operationReceipt.findMany({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.USER_STATUS,
+      scopeId: userStatusScopeId(owner.organizationId, owner.userId),
+    },
     orderBy: { createdAt: 'asc' },
   })
-  return statuses.map((status) => mapStatus(status))
+  return rows.map((row) => mapStatus(parseUserStatusReceipt(row)))
 }
 
 export const createUserStatus = async (
@@ -368,18 +458,29 @@ export const createUserStatus = async (
   owner: StatusOwner,
   input: CreateUserStatusBody,
 ): Promise<UserStatusRecord> => {
-  const status = await prisma.userStatus.create({
+  const id = randomUUID()
+  const row = await prisma.operationReceipt.create({
     data: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.USER_STATUS,
+      scopeId: userStatusScopeId(owner.organizationId, owner.userId),
+      operationKey: id,
       organizationId: owner.organizationId,
-      userId: owner.userId,
-      label: input.label.trim(),
-      emoji: cleanNullable(input.emoji),
-      clearAfterMinutes: input.clearAfterMinutes === undefined ? 60 : input.clearAfterMinutes,
-      agentEnabled: input.agentEnabled ?? false,
-      agentInstructions: cleanNullable(input.agentInstructions),
+      status: 'inactive',
+      payload: toUserStatusPayload({
+        userId: owner.userId,
+        label: input.label.trim(),
+        emoji: cleanNullable(input.emoji) ?? null,
+        isActive: false,
+        clearAfterMinutes: input.clearAfterMinutes === undefined ? 60 : input.clearAfterMinutes,
+        manualExpiresAt: null,
+        agentEnabled: input.agentEnabled ?? false,
+        agentInstructions: cleanNullable(input.agentInstructions) ?? null,
+        schedules: [],
+        rules: [],
+      }),
     },
   })
-  return mapStatus(status)
+  return mapStatus(parseUserStatusReceipt(row))
 }
 
 export const getUserStatus = async (
@@ -395,25 +496,24 @@ export const updateUserStatus = async (
   input: UpdateUserStatusBody,
 ): Promise<UserStatusRecord> => {
   const current = await ensureStatus(prisma, owner, statusId)
-  const status = await prisma.userStatus.update({
-    where: { id: statusId },
-    data: {
-      ...(input.label !== undefined ? { label: input.label.trim() } : {}),
-      ...(input.emoji !== undefined ? { emoji: cleanNullable(input.emoji) } : {}),
-      ...(input.clearAfterMinutes !== undefined
-        ? {
-            clearAfterMinutes: input.clearAfterMinutes,
-            ...(isManualStatusActive(current, new Date())
-              ? { manualExpiresAt: expirationFromNow(input.clearAfterMinutes) }
-              : {}),
-          }
-        : {}),
-      ...(input.agentEnabled !== undefined ? { agentEnabled: input.agentEnabled } : {}),
-      ...(input.agentInstructions !== undefined
-        ? { agentInstructions: cleanNullable(input.agentInstructions) }
-        : {}),
-    },
-  })
+  const next: StatusWithRelations = {
+    ...current,
+    ...(input.label !== undefined ? { label: input.label.trim() } : {}),
+    ...(input.emoji !== undefined ? { emoji: cleanNullable(input.emoji) ?? null } : {}),
+    ...(input.clearAfterMinutes !== undefined
+      ? {
+          clearAfterMinutes: input.clearAfterMinutes,
+          ...(isManualStatusActive(current, new Date())
+            ? { manualExpiresAt: expirationFromNow(input.clearAfterMinutes) }
+            : {}),
+        }
+      : {}),
+    ...(input.agentEnabled !== undefined ? { agentEnabled: input.agentEnabled } : {}),
+    ...(input.agentInstructions !== undefined
+      ? { agentInstructions: cleanNullable(input.agentInstructions) ?? null }
+      : {}),
+  }
+  const status = await writeStatusReceipt(prisma, next)
   return mapStatus(status)
 }
 
@@ -423,7 +523,15 @@ export const deleteUserStatus = async (
   statusId: string,
 ): Promise<void> => {
   await ensureStatus(prisma, owner, statusId)
-  await prisma.userStatus.delete({ where: { id: statusId } })
+  await prisma.operationReceipt.delete({
+    where: {
+      scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.USER_STATUS,
+        scopeId: userStatusScopeId(owner.organizationId, owner.userId),
+        operationKey: statusId,
+      },
+    },
+  })
 }
 
 export const setActiveUserStatus = async (
@@ -432,17 +540,20 @@ export const setActiveUserStatus = async (
   statusId: string,
 ): Promise<UserStatusRecord> => {
   const existing = await ensureStatus(prisma, owner, statusId)
+  const scopeId = userStatusScopeId(owner.organizationId, owner.userId)
   const status = await prisma.$transaction(async (transaction) => {
-    await transaction.userStatus.updateMany({
-      where: { organizationId: owner.organizationId, userId: owner.userId, isActive: true },
-      data: { isActive: false, manualExpiresAt: null },
-    })
-    return transaction.userStatus.update({
-      where: { id: statusId },
-      data: {
-        isActive: true,
-        manualExpiresAt: expirationFromNow(existing.clearAfterMinutes),
-      },
+    await transaction.$executeRaw`
+      UPDATE operation_receipts
+      SET status = 'inactive',
+          payload = payload || '{"isActive": false, "manualExpiresAt": null}'::jsonb,
+          updated_at = now()
+      WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.USER_STATUS}
+        AND scope_id = ${scopeId}
+        AND status = 'active'`
+    return writeStatusReceipt(transaction, {
+      ...existing,
+      isActive: true,
+      manualExpiresAt: expirationFromNow(existing.clearAfterMinutes),
     })
   })
   return mapStatus(status)
@@ -452,10 +563,14 @@ export const clearActiveUserStatus = async (
   prisma: PrismaClient,
   owner: StatusOwner,
 ): Promise<void> => {
-  await prisma.userStatus.updateMany({
-    where: { organizationId: owner.organizationId, userId: owner.userId },
-    data: { isActive: false, manualExpiresAt: null },
-  })
+  const scopeId = userStatusScopeId(owner.organizationId, owner.userId)
+  await prisma.$executeRaw`
+    UPDATE operation_receipts
+    SET status = 'inactive',
+        payload = payload || '{"isActive": false, "manualExpiresAt": null}'::jsonb,
+        updated_at = now()
+    WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.USER_STATUS}
+      AND scope_id = ${scopeId}`
 }
 
 export const createUserStatusSchedule = async (
@@ -487,11 +602,28 @@ export const createUserStatusSchedule = async (
     createdAt: now,
     updatedAt: now,
   }
-  const updated = await prisma.userStatus.update({
-    where: { id: statusId },
-    data: { schedules: serializeSchedules([...readSchedules(current.schedules), next]) },
+  const updated = await writeStatusReceipt(prisma, {
+    ...current,
+    schedules: serializeSchedules([...readSchedules(current.schedules), next]) as Prisma.JsonValue,
   })
   return mapStatus(updated)
+}
+
+const findOptionalStatus = async (
+  prisma: PrismaClient,
+  owner: StatusOwner,
+  statusId: string,
+): Promise<StatusWithRelations | null> => {
+  const row = await prisma.operationReceipt.findUnique({
+    where: {
+      scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.USER_STATUS,
+        scopeId: userStatusScopeId(owner.organizationId, owner.userId),
+        operationKey: statusId,
+      },
+    },
+  })
+  return row ? parseUserStatusReceipt(row) : null
 }
 
 export const updateUserStatusSchedule = async (
@@ -501,9 +633,7 @@ export const updateUserStatusSchedule = async (
   scheduleId: string,
   input: UpdateUserStatusScheduleBody,
 ): Promise<UserStatusRecord> => {
-  const current = await prisma.userStatus.findFirst({
-    where: { id: statusId, organizationId: owner.organizationId, userId: owner.userId },
-  })
+  const current = await findOptionalStatus(prisma, owner, statusId)
   const schedules = current ? readSchedules(current.schedules) : []
   const index = schedules.findIndex((entry) => entry.id === scheduleId)
   if (!current || index < 0) {
@@ -528,9 +658,9 @@ export const updateUserStatusSchedule = async (
     timezone: input.timezone !== undefined ? normalizeTimezone(input.timezone) : schedule.timezone,
     updatedAt: new Date(),
   }
-  const updated = await prisma.userStatus.update({
-    where: { id: statusId },
-    data: { schedules: serializeSchedules(schedules) },
+  const updated = await writeStatusReceipt(prisma, {
+    ...current,
+    schedules: serializeSchedules(schedules) as Prisma.JsonValue,
   })
   return mapStatus(updated)
 }
@@ -541,17 +671,15 @@ export const deleteUserStatusSchedule = async (
   statusId: string,
   scheduleId: string,
 ): Promise<UserStatusRecord> => {
-  const current = await prisma.userStatus.findFirst({
-    where: { id: statusId, organizationId: owner.organizationId, userId: owner.userId },
-  })
+  const current = await findOptionalStatus(prisma, owner, statusId)
   const schedules = current ? readSchedules(current.schedules) : []
   const filtered = schedules.filter((entry) => entry.id !== scheduleId)
   if (!current || filtered.length === schedules.length) {
     throw new UserStatusServiceError(404, 'SCHEDULE_NOT_FOUND', 'Schedule not found')
   }
-  const updated = await prisma.userStatus.update({
-    where: { id: statusId },
-    data: { schedules: serializeSchedules(filtered) },
+  const updated = await writeStatusReceipt(prisma, {
+    ...current,
+    schedules: serializeSchedules(filtered) as Prisma.JsonValue,
   })
   return mapStatus(updated)
 }
@@ -576,9 +704,9 @@ export const createUserStatusRule = async (
     createdAt: now,
     updatedAt: now,
   }
-  const updated = await prisma.userStatus.update({
-    where: { id: statusId },
-    data: { rules: serializeRules([...readRules(current.rules), next]) },
+  const updated = await writeStatusReceipt(prisma, {
+    ...current,
+    rules: serializeRules([...readRules(current.rules), next]) as Prisma.JsonValue,
   })
   return mapStatus(updated)
 }
@@ -590,9 +718,7 @@ export const updateUserStatusRule = async (
   ruleId: string,
   input: UpdateRuleInput,
 ): Promise<UserStatusRecord> => {
-  const current = await prisma.userStatus.findFirst({
-    where: { id: statusId, organizationId: owner.organizationId, userId: owner.userId },
-  })
+  const current = await findOptionalStatus(prisma, owner, statusId)
   const rules = current ? readRules(current.rules) : []
   const index = rules.findIndex((entry) => entry.id === ruleId)
   if (!current || index < 0) {
@@ -616,9 +742,9 @@ export const updateUserStatusRule = async (
     priority: input.priority !== undefined ? input.priority : existing.priority,
     updatedAt: new Date(),
   }
-  const updated = await prisma.userStatus.update({
-    where: { id: statusId },
-    data: { rules: serializeRules(rules) },
+  const updated = await writeStatusReceipt(prisma, {
+    ...current,
+    rules: serializeRules(rules) as Prisma.JsonValue,
   })
   return mapStatus(updated)
 }
@@ -629,17 +755,15 @@ export const deleteUserStatusRule = async (
   statusId: string,
   ruleId: string,
 ): Promise<UserStatusRecord> => {
-  const current = await prisma.userStatus.findFirst({
-    where: { id: statusId, organizationId: owner.organizationId, userId: owner.userId },
-  })
+  const current = await findOptionalStatus(prisma, owner, statusId)
   const rules = current ? readRules(current.rules) : []
   const filtered = rules.filter((entry) => entry.id !== ruleId)
   if (!current || filtered.length === rules.length) {
     throw new UserStatusServiceError(404, 'RULE_NOT_FOUND', 'Rule not found')
   }
-  const updated = await prisma.userStatus.update({
-    where: { id: statusId },
-    data: { rules: serializeRules(filtered) },
+  const updated = await writeStatusReceipt(prisma, {
+    ...current,
+    rules: serializeRules(filtered) as Prisma.JsonValue,
   })
   return mapStatus(updated)
 }

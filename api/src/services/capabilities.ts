@@ -1,6 +1,13 @@
+import { randomUUID } from 'node:crypto'
 import { isAdminActor } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
+import {
+  agentInSelectedTeamWhere,
+  buildAgentVisibilityWhere,
+  buildVisibleAgentWhere,
+  OPERATION_RECEIPT_SCOPE,
+  selectedTeamIdOf,
+} from '@nessie/db'
 import { buildAccessibleChannelWhere, isAgentAccessibleToActor } from '@nessie/team-admin'
 import {
   parseAgentId,
@@ -167,6 +174,48 @@ const visibleSessionIds = async (
   )))
 }
 
+type StoredTempContextSession = {
+  id: string
+  organizationId: string
+  agentId: string | null
+  runId: string | null
+  threadId: string | null
+  title: string | null
+  toolIds: string[]
+  createdByActorType: string
+  createdByActorId: string
+  droppedAt: Date | null
+  createdAt: Date
+  updatedAt: Date
+}
+
+const parseTempContextSession = (row: {
+  operationKey: string
+  scopeId: string
+  organizationId: string | null
+  payload: Prisma.JsonValue
+  createdAt: Date
+  updatedAt: Date
+}): StoredTempContextSession | null => {
+  if (!row.payload || typeof row.payload !== 'object' || Array.isArray(row.payload)) return null
+  const p = row.payload as Record<string, unknown>
+  if (typeof p.createdByActorType !== 'string' || typeof p.createdByActorId !== 'string') return null
+  return {
+    id: row.operationKey,
+    organizationId: row.organizationId ?? row.scopeId,
+    agentId: typeof p.agentId === 'string' ? p.agentId : null,
+    runId: typeof p.runId === 'string' ? p.runId : null,
+    threadId: typeof p.threadId === 'string' ? p.threadId : null,
+    title: typeof p.title === 'string' ? p.title : null,
+    toolIds: Array.isArray(p.toolIds) ? p.toolIds.filter((v): v is string => typeof v === 'string') : [],
+    createdByActorType: p.createdByActorType,
+    createdByActorId: p.createdByActorId,
+    droppedAt: typeof p.droppedAt === 'string' ? new Date(p.droppedAt) : null,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  }
+}
+
 export const createTemporaryContextSession = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
@@ -215,20 +264,28 @@ export const createTemporaryContextSession = async (
     }
   }
 
-  const session = await prisma.temporaryContextSession.create({
+  const id = randomUUID()
+  const row = await prisma.operationReceipt.create({
     data: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.TEMPORARY_CONTEXT_SESSION,
+      scopeId: actorContext.tenant.organizationId,
+      operationKey: id,
       organizationId: actorContext.tenant.organizationId,
-      agentId: input.agentId,
-      runId: input.runId,
-      threadId: input.threadId,
-      title: input.title,
-      toolIds: input.toolIds,
-      createdByActorType: actorContext.actor.actorType,
-      createdByActorId: actorContext.actor.actorId,
+      status: 'active',
+      payload: {
+        agentId: input.agentId ?? null,
+        runId: input.runId ?? null,
+        threadId: input.threadId ?? null,
+        title: input.title ?? null,
+        toolIds: input.toolIds,
+        createdByActorType: actorContext.actor.actorType,
+        createdByActorId: actorContext.actor.actorId,
+        droppedAt: null,
+      },
     },
   })
 
-  return mapTemporaryContextSession(session)
+  return mapTemporaryContextSession(parseTempContextSession(row)!)
 }
 
 export const listTemporaryContextSessions = async (
@@ -241,16 +298,23 @@ export const listTemporaryContextSessions = async (
     threadId?: string
   },
 ): Promise<TemporaryContextSession[]> => {
-  const sessions = await prisma.temporaryContextSession.findMany({
+  const rows = await prisma.operationReceipt.findMany({
     where: {
-      organizationId: actorContext.tenant.organizationId,
-      ...(input.includeDropped ? {} : { droppedAt: null }),
-      ...(input.agentId ? { agentId: input.agentId } : {}),
-      ...(input.runId ? { runId: input.runId } : {}),
-      ...(input.threadId ? { threadId: input.threadId } : {}),
+      scopeKind: OPERATION_RECEIPT_SCOPE.TEMPORARY_CONTEXT_SESSION,
+      scopeId: actorContext.tenant.organizationId,
+      ...(input.includeDropped ? {} : { status: 'active' }),
     },
     orderBy: [{ createdAt: 'desc' }],
   })
+  const sessions = rows
+    .map(parseTempContextSession)
+    .filter((session): session is StoredTempContextSession => Boolean(
+      session
+      && (input.includeDropped || session.droppedAt === null)
+      && (!input.agentId || session.agentId === input.agentId)
+      && (!input.runId || session.runId === input.runId)
+      && (!input.threadId || session.threadId === input.threadId),
+    ))
 
   const visibleIds = await visibleSessionIds(prisma, actorContext, sessions)
   return sessions.filter((session) => visibleIds.has(session.id)).map(mapTemporaryContextSession)
@@ -261,12 +325,16 @@ export const dropTemporaryContextSession = async (
   actorContext: AuthorizedActionContext,
   sessionId: string,
 ): Promise<TemporaryContextSession | null> => {
-  const session = await prisma.temporaryContextSession.findFirst({
+  const row = await prisma.operationReceipt.findUnique({
     where: {
-      id: sessionId,
-      organizationId: actorContext.tenant.organizationId,
+      scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.TEMPORARY_CONTEXT_SESSION,
+        scopeId: actorContext.tenant.organizationId,
+        operationKey: sessionId,
+      },
     },
   })
+  const session = row ? parseTempContextSession(row) : null
   if (!session) {
     return null
   }
@@ -275,12 +343,29 @@ export const dropTemporaryContextSession = async (
     return null
   }
 
-  const dropped = await prisma.temporaryContextSession.update({
-    where: { id: sessionId },
+  const droppedAt = new Date()
+  const updated = await prisma.operationReceipt.update({
+    where: {
+      scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.TEMPORARY_CONTEXT_SESSION,
+        scopeId: actorContext.tenant.organizationId,
+        operationKey: sessionId,
+      },
+    },
     data: {
-      droppedAt: new Date(),
+      status: 'dropped',
+      payload: {
+        agentId: session.agentId,
+        runId: session.runId,
+        threadId: session.threadId,
+        title: session.title,
+        toolIds: session.toolIds,
+        createdByActorType: session.createdByActorType,
+        createdByActorId: session.createdByActorId,
+        droppedAt: droppedAt.toISOString(),
+      },
     },
   })
 
-  return mapTemporaryContextSession(dropped)
+  return mapTemporaryContextSession(parseTempContextSession(updated)!)
 }

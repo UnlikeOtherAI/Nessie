@@ -129,9 +129,12 @@ runDatabaseTest('document cache resumes PDF pages, searches literal text and rec
   }
   assert.match(output, /complete=true/)
   assert.match(output, /sectionsRead=65/)
-  const researchRow = await prisma.documentResearch.findUniqueOrThrow({ where: { id: researchId } })
-  const level0Notes = (Array.isArray(researchRow.notes) ? researchRow.notes : [])
-    .filter((n): n is { level: number; noteIndex: number; lastSection: number } =>
+  const researchRow = await prisma.operationReceipt.findUniqueOrThrow({
+    where: { scopeKind_scopeId_operationKey: { scopeKind: 'document_research', scopeId: row.id, operationKey: researchId } },
+  })
+  const researchPayload = researchRow.payload as { notes?: unknown[] }
+  const level0Notes = (Array.isArray(researchPayload.notes) ? researchPayload.notes : [])
+    .filter((n): n is { level: number; noteIndex: number; lastSection: number; model?: string } =>
       Boolean(n) && typeof n === 'object' && (n as { level?: number }).level === 0)
   assert.equal(level0Notes.length, 22)
   const tail = level0Notes.sort((a, b) => b.noteIndex - a.noteIndex)[0]!
@@ -141,23 +144,45 @@ runDatabaseTest('document cache resumes PDF pages, searches literal text and rec
   await researchDocumentStep(context, row, DocumentReadControlsSchema.parse({ action: 'research', researchId }))
   assert.equal(mapRanges.length, calls, 'completed research must reuse its durable result')
   // Hold a second caller after its initial read; the first commits before that caller claims.
-  const race = await prisma.documentResearch.create({ data: { organizationId: org.id, extractionId: row.id,
-    threadId: context.run.threadId, ownerAgentId: context.agentId, principalUserId: principal, question: 'Race coverage' } })
+  const raceId = randomUUID()
+  await prisma.operationReceipt.create({
+    data: {
+      scopeKind: 'document_research',
+      scopeId: row.id,
+      operationKey: raceId,
+      organizationId: org.id,
+      status: 'reading',
+      payload: {
+        threadId: context.run.threadId,
+        ownerAgentId: context.agentId,
+        principalUserId: principal,
+        question: 'Race coverage',
+        nextSection: 0,
+        reduceLevel: 1,
+        reduceIndex: 0,
+        summary: null,
+        notes: [],
+      },
+    },
+  })
   let release!: () => void
   let entered!: () => void
   const waiting = new Promise<void>(resolve => { entered = resolve })
   const gate = new Promise<void>(resolve => { release = resolve })
-  const delayed = prisma.$extends({ query: { documentResearch: { async updateMany({ args, query }) {
-    if (typeof args.data.claimToken === 'string') { entered(); await gate }
+  const delayed = prisma.$extends({ query: { operationReceipt: { async updateMany({ args, query }) {
+    if (typeof args.data.inputHash === 'string') { entered(); await gate }
     return query(args)
   } } } })
-  const controls = DocumentReadControlsSchema.parse({ action: 'research', researchId: race.id })
+  const controls = DocumentReadControlsSchema.parse({ action: 'research', researchId: raceId })
   const second = researchDocumentStep({ ...context, prisma: delayed as unknown as PrismaClient }, row, controls)
   await waiting
   await researchDocumentStep(context, row, controls)
   release()
   await second
-  const raced = await prisma.documentResearch.findUniqueOrThrow({ where: { id: race.id } })
+  const racedRow = await prisma.operationReceipt.findUniqueOrThrow({
+    where: { scopeKind_scopeId_operationKey: { scopeKind: 'document_research', scopeId: row.id, operationKey: raceId } },
+  })
+  const raced = racedRow.payload as { nextSection?: number; notes?: unknown[] }
   assert.equal(raced.nextSection, 6, 'a later claim must continue after the committed prefix')
   assert.equal((Array.isArray(raced.notes) ? raced.notes : [])
     .filter((n) => Boolean(n) && typeof n === 'object' && (n as { level?: number }).level === 0).length, 2)

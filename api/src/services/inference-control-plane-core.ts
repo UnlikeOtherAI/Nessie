@@ -226,17 +226,71 @@ export const ensureProvider = async (
     },
   })
 
+export type StoredCredentialBinding = {
+  id: string
+  organizationId: string
+  providerId: string
+  label: string
+  authSecretRef: string
+  createdByActorId: string
+  revokedAt: Date | null
+  createdAt: Date
+  updatedAt: Date
+}
+
+export const parseProviderCredentialBindings = (
+  value: unknown,
+  fallback: { organizationId: string; providerId: string },
+): StoredCredentialBinding[] => {
+  if (!Array.isArray(value)) return []
+  return value
+    .filter((entry): entry is Record<string, unknown> =>
+      Boolean(entry && typeof entry === 'object' && typeof (entry as Record<string, unknown>).id === 'string'))
+    .map((entry) => ({
+      id: String(entry.id),
+      organizationId: typeof entry.organizationId === 'string' ? entry.organizationId : fallback.organizationId,
+      providerId: typeof entry.providerId === 'string' ? entry.providerId : fallback.providerId,
+      label: String(entry.label ?? ''),
+      authSecretRef: String(entry.authSecretRef ?? ''),
+      createdByActorId: String(entry.createdByActorId ?? ''),
+      revokedAt: typeof entry.revokedAt === 'string' ? new Date(entry.revokedAt) : null,
+      createdAt: typeof entry.createdAt === 'string' ? new Date(entry.createdAt) : new Date(0),
+      updatedAt: typeof entry.updatedAt === 'string' ? new Date(entry.updatedAt) : new Date(0),
+    }))
+}
+
+export const serializeProviderCredentialBindings = (
+  items: readonly StoredCredentialBinding[],
+): Prisma.InputJsonValue => items.map((item) => ({
+  id: item.id,
+  organizationId: item.organizationId,
+  providerId: item.providerId,
+  label: item.label,
+  authSecretRef: item.authSecretRef,
+  createdByActorId: item.createdByActorId,
+  revokedAt: item.revokedAt ? item.revokedAt.toISOString() : null,
+  createdAt: item.createdAt.toISOString(),
+  updatedAt: item.updatedAt.toISOString(),
+})) as unknown as Prisma.InputJsonValue
+
 export const ensureCredentialBinding = async (
   prisma: PrismaClient,
   organizationId: string,
   bindingId: string,
-) =>
-  prisma.inferenceCredentialBinding.findFirst({
-    where: {
-      id: bindingId,
-      organizationId,
-    },
+): Promise<StoredCredentialBinding | null> => {
+  const providers = await prisma.inferenceProvider.findMany({
+    where: { organizationId },
+    select: { id: true, organizationId: true, credentialBindings: true },
   })
+  for (const provider of providers) {
+    const found = parseProviderCredentialBindings(provider.credentialBindings, {
+      organizationId: provider.organizationId,
+      providerId: provider.id,
+    }).find((binding) => binding.id === bindingId)
+    if (found) return found
+  }
+  return null
+}
 
 export const resetApproval = (actorId: string) => ({
   lifecycleStatus: 'draft' as const,

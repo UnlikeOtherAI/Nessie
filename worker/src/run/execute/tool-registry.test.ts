@@ -9,10 +9,12 @@ test('run selection wins over thread and agent and retains dynamic operation IDs
       upsert: async () => ({}),
       findMany: async () => [{ toolId: 'web_search' }, { toolId: 'kb_search' }],
     },
-    temporaryContextSession: {
-      findMany: async ({ where }: { where: { runId?: string; threadId?: string; agentId?: string } }) =>
-        where.runId ? [{ toolIds: ['web_search', 'mcp:app:read', 'executor_browser_open'] }]
-          : where.threadId ? [{ toolIds: ['kb_search'] }] : [{ toolIds: ['kb_search'] }],
+    operationReceipt: {
+      findMany: async () => [
+        { payload: { runId: 'run-1', threadId: 'thread-1', agentId: 'agent-1', toolIds: ['web_search', 'mcp:app:read', 'executor_browser_open'] } },
+        { payload: { runId: null, threadId: 'thread-1', agentId: 'agent-1', toolIds: ['kb_search'] } },
+        { payload: { runId: null, threadId: null, agentId: 'agent-1', toolIds: ['kb_search'] } },
+      ],
     },
   }
   const result = await loadToolSelection(prisma as never, {

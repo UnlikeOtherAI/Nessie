@@ -113,8 +113,8 @@ test('startup validation rejects app-key reuse with an existing encrypted webhoo
   const encrypted = encryptWithKey(deriveSecretKey(authSecret), appKey)
   const prisma = {
     ...linkedPrisma(),
-    productWebhookSecret: {
-      findMany: async () => [encrypted],
+    operationReceipt: {
+      findMany: async () => [{ payload: encrypted }],
     },
   }
   const service = createDeepSignalMcpIdentityServiceFromEnv(
@@ -249,7 +249,7 @@ test('fails before exchange when active UOA team or provenance is absent', async
         externalTeamId: 'uoa-team',
       }),
     },
-    productWebhookSecret: {
+    operationReceipt: {
       findMany: async () => [],
     },
     team: {

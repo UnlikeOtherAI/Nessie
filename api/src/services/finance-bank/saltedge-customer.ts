@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { z } from 'zod'
 import { BankProviderError } from './provider.js'
 import { duplicatedCustomer, providerId, type SaltEdgeClient } from './saltedge-client.js'
@@ -27,15 +28,29 @@ async function findOrCreate(client: SaltEdgeClient, email: string) {
 
 export async function saltEdgeCustomer(db: PrismaClient, client: SaltEdgeClient, userId: string,
   readEmail: () => Promise<string>) {
-  const key = { userId, providerScope: client.installation }
-  const where = { providerScope_userId: key }
-  const existing = await db.financeBankProviderCustomer.findUnique({ where })
-  if (existing) return existing.customerId
+  const where = {
+    scopeKind_scopeId_operationKey: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.FINANCE_BANK_PROVIDER_CUSTOMER,
+      scopeId: client.installation,
+      operationKey: userId,
+    },
+  }
+  const existing = await db.operationReceipt.findUnique({ where, select: { inputHash: true } })
+  if (existing?.inputHash) return existing.inputHash
   const email = z.string().email().parse(await readEmail()).toLowerCase()
   const customerId = await findOrCreate(client, email)
   // Both the local owner and the external customer have unique keys in this provider installation.
-  await db.financeBankProviderCustomer.createMany({ data: { ...key, customerId }, skipDuplicates: true })
-  const owner = await db.financeBankProviderCustomer.findUnique({ where })
-  if (owner?.customerId !== customerId) throw new BankProviderError('retry')
+  await db.operationReceipt.createMany({
+    data: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.FINANCE_BANK_PROVIDER_CUSTOMER,
+      scopeId: client.installation,
+      operationKey: userId,
+      inputHash: customerId,
+      payload: { credential: null },
+    },
+    skipDuplicates: true,
+  })
+  const owner = await db.operationReceipt.findUnique({ where, select: { inputHash: true } })
+  if (owner?.inputHash !== customerId) throw new BankProviderError('retry')
   return customerId
 }

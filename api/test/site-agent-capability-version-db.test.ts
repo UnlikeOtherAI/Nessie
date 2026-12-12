@@ -40,10 +40,10 @@ dbTest('reviewed guidance is tied to the complete current capability version wit
       context: captureSiteAgentPublicationContext(input) })
     const procedures = await f.prisma.siteAgentProcedure.findMany({ where: { installationId: f.installation.id } })
     assert.equal(procedures[0]!.capabilityFingerprint, fingerprint)
-    const observations = await f.prisma.siteAgentPageObservation.findMany({
-      where: { installationId: f.installation.id },
+    const observations = await f.prisma.ephemeralAuthToken.findMany({
+      where: { kind: 'site_agent_page_observation', subjectId: f.installation.id },
     })
-    assert.equal(observations[0]!.capabilityFingerprint, fingerprint)
+    assert.equal((observations[0]!.payload as { capabilityFingerprint?: string }).capabilityFingerprint, fingerprint)
     assert.equal(JSON.stringify({ procedures, observations }).includes('Private custom'), false)
     assert.equal(JSON.stringify({ procedures, observations }).includes('Customer-only'), false)
     await answerSiteAgent(f.deps, f.actors[1]!, nativePage(f.input()))

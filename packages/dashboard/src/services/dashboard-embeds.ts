@@ -12,7 +12,9 @@
  * but the right to read that quotation is re-resolved live on every view.
  */
 
+import { randomUUID } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { assertDashboardAccess, resolveDashboardAccess } from '../access.js'
 import type { DashboardContext } from './dashboards.js'
 import { DashboardServiceError } from './dashboards.js'
@@ -152,15 +154,34 @@ export const createEmbedPlacement = async (
     }
   }
 
-  const placement = await prisma.dashboardEmbedPlacement.create({
+  const id = randomUUID()
+  const placement = {
+    id,
+    organizationId: actor.organizationId,
+    mode: input.mode,
+    widgetId: input.mode === 'live' ? (input.widgetId as string) : null,
+    widgetSnapshotId: input.mode === 'static' ? (input.widgetSnapshotId as string) : null,
+    targetType: input.targetType,
+    targetId: input.targetId,
+    createdBy: actor.userId,
+    createdAt: new Date(),
+  }
+  await prisma.operationReceipt.create({
     data: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.DASHBOARD_EMBED_PLACEMENT,
+      scopeId: `${input.targetType}:${input.targetId}`,
+      operationKey: id,
       organizationId: actor.organizationId,
-      mode: input.mode,
-      widgetId: input.mode === 'live' ? (input.widgetId as string) : null,
-      widgetSnapshotId: input.mode === 'static' ? (input.widgetSnapshotId as string) : null,
-      targetType: input.targetType,
-      targetId: input.targetId,
-      createdBy: actor.userId,
+      status: input.mode,
+      payload: {
+        id,
+        mode: placement.mode,
+        widgetId: placement.widgetId,
+        widgetSnapshotId: placement.widgetSnapshotId,
+        targetType: placement.targetType,
+        targetId: placement.targetId,
+        createdBy: placement.createdBy,
+      },
     },
   })
 
@@ -385,10 +406,27 @@ export const resolveEmbedForViewer = async (
   }
 > => {
   const { prisma, actor } = context
-  const placement = await prisma.dashboardEmbedPlacement.findFirst({
-    where: { id: input.embedId, organizationId: actor.organizationId },
+  const receipt = await prisma.operationReceipt.findFirst({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.DASHBOARD_EMBED_PLACEMENT,
+      operationKey: input.embedId,
+      organizationId: actor.organizationId,
+    },
+    select: { status: true, payload: true },
   })
-  if (!placement) return { visible: false }
+  const raw = receipt?.payload && typeof receipt.payload === 'object' && !Array.isArray(receipt.payload)
+    ? (receipt.payload as Record<string, unknown>)
+    : null
+  if (!raw || typeof raw.mode !== 'string' || typeof raw.targetType !== 'string' || typeof raw.targetId !== 'string') {
+    return { visible: false }
+  }
+  const placement = {
+    mode: raw.mode,
+    widgetId: typeof raw.widgetId === 'string' ? raw.widgetId : null,
+    widgetSnapshotId: typeof raw.widgetSnapshotId === 'string' ? raw.widgetSnapshotId : null,
+    targetType: raw.targetType,
+    targetId: raw.targetId,
+  }
 
   const resource = placement.mode === 'live'
     ? ({ type: 'widget', id: placement.widgetId as string } as const)
@@ -421,12 +459,12 @@ export const syncKnowledgePagePlacements = async (
   input: { versionId: string; embedIds: string[] },
 ): Promise<void> => {
   const { prisma, actor } = context
-  await prisma.dashboardEmbedPlacement.deleteMany({
+  await prisma.operationReceipt.deleteMany({
     where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.DASHBOARD_EMBED_PLACEMENT,
+      scopeId: `knowledge_page_version:${input.versionId}`,
       organizationId: actor.organizationId,
-      targetType: 'knowledge_page_version',
-      targetId: input.versionId,
-      id: { notIn: input.embedIds.length > 0 ? input.embedIds : ['00000000-0000-0000-0000-000000000000'] },
+      operationKey: { notIn: input.embedIds.length > 0 ? input.embedIds : ['00000000-0000-0000-0000-000000000000'] },
     },
   })
 }

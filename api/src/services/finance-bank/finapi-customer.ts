@@ -1,4 +1,5 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { openSecret, sealSecret, type EncryptionKeyRingInput } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
@@ -13,7 +14,24 @@ export const finApiCustomerPurpose = (row: Customer) =>
 
 // The credential belongs to a random finAPI API user. Nessie sign-in stays with the identity provider.
 export function finApiCustomers(db: PrismaClient, ring: EncryptionKeyRingInput, client: FinApiClient) {
-  const lookup = (owner: Owner) => db.financeBankProviderCustomer.findUnique({ where: { providerScope_userId: owner } })
+  const lookup = async (owner: Owner): Promise<(Customer & { credential: string | null }) | null> => {
+    const row = await db.operationReceipt.findUnique({
+      where: {
+        scopeKind_scopeId_operationKey: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.FINANCE_BANK_PROVIDER_CUSTOMER,
+          scopeId: owner.providerScope,
+          operationKey: owner.userId,
+        },
+      },
+      select: { scopeId: true, operationKey: true, inputHash: true, payload: true },
+    })
+    if (!row?.inputHash) return null
+    const credential = row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+      && typeof (row.payload as Record<string, unknown>).credential === 'string'
+      ? String((row.payload as Record<string, unknown>).credential)
+      : null
+    return { providerScope: row.scopeId, userId: row.operationKey, customerId: row.inputHash, credential }
+  }
   const credentials = (row: (Customer & { credential: string | null }) | null) => {
     if (!row?.credential) throw new BankProviderError('retry')
     return { id: row.customerId, password: openSecret(ring, row.credential, finApiCustomerPurpose(row)) }
@@ -24,7 +42,16 @@ export function finApiCustomers(db: PrismaClient, ring: EncryptionKeyRingInput, 
     if (!row) {
       const customer = { ...owner, customerId: randomUUID() }
       const credential = sealSecret(ring, 'aQ7!' + randomBytes(32).toString('base64url'), finApiCustomerPurpose(customer))
-      await db.financeBankProviderCustomer.createMany({ data: { ...customer, credential }, skipDuplicates: true })
+      await db.operationReceipt.createMany({
+        data: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.FINANCE_BANK_PROVIDER_CUSTOMER,
+          scopeId: customer.providerScope,
+          operationKey: customer.userId,
+          inputHash: customer.customerId,
+          payload: { credential },
+        },
+        skipDuplicates: true,
+      })
       row = await lookup(owner)
     }
     const user = credentials(row)

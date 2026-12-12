@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { normalizeSender, isOversizeEmailStub } from '@nessie/agent-mail'
 import { addMailboxSender } from '@nessie/team-admin'
 
@@ -36,7 +37,14 @@ export const applyMailboxMessageAction = async (
   const sender = normalizeSender(message.fromAddress)
   const now = new Date()
   if (input.action === 'spam' || input.action === 'block') {
-    await tx.emailSenderRule.deleteMany({ where: { mailboxId: message.mailboxId, address: sender, verdict: 'trusted' } })
+    await tx.operationReceipt.deleteMany({
+      where: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SENDER_RULE,
+        scopeId: message.mailboxId,
+        operationKey: sender,
+        status: 'trusted',
+      },
+    })
     if (input.action === 'block') await addMailboxSender(tx, { mailboxId: message.mailboxId, list: 'blocked', rule: sender })
     if (message.folder !== 'spam') {
       await tx.emailMessage.update({ where: { id: message.id }, data: {

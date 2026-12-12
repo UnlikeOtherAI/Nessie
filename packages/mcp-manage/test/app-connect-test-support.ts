@@ -182,10 +182,10 @@ export const makeAppConnectStub = (options: StubOptions = {}): AppConnectStub =>
     channelMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
     ephemeralAuthToken: { create: async () => ({}), deleteMany: async () => ({ count: 0 }) },
-    mcpOAuthClient: {
+    operationReceipt: {
       findUnique: async () => null,
-      upsert: async (args: { create: { clientId: string; clientSecretRef: string | null } }) =>
-        ({ clientId: args.create.clientId, clientSecretRef: args.create.clientSecretRef }),
+      upsert: async (args: { create: { payload: { clientId: string; clientSecretRef: string | null } } }) =>
+        ({ payload: args.create.payload }),
     },
     $transaction: async <T>(fn: (tx: unknown) => Promise<T>): Promise<T> =>
       fn({

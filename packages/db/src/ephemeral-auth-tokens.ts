@@ -25,6 +25,7 @@ export const EPHEMERAL_TOKEN_KIND = {
   LOCAL_INFERENCE_CHALLENGE: 'local_inference_challenge',
   EXECUTOR_T3_ISSUER_OFFER: 'executor_t3_issuer_offer',
   AGENT_REFRESH_TOKEN_RETIREMENT: 'agent_refresh_token_retirement',
+  SITE_AGENT_PAGE_OBSERVATION: 'site_agent_page_observation',
 } as const
 
 export type EphemeralTokenKind =
