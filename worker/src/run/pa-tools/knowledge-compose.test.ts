@@ -143,6 +143,7 @@ const makeHarness = (
       team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
       organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'member' }) },
       projectMember: { findMany: async () => [] },
+      knowledgeSpace: { findMany: async () => [] },
       task: { findFirst: async () => task },
       teamMember: { findMany: async () => [] },
     },
