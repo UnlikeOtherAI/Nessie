@@ -77,7 +77,7 @@ export const useAlerts = (options?: { limit?: number; unreadOnly?: boolean }) =>
       if (unreadOnly) {
         params.set('unread', 'true')
       }
-      return apiClient.get(`/api/alerts?${params.toString()}`)
+      return apiClient.get(`/api/v1/messaging/alerts?${params.toString()}`)
     },
     refetchInterval: ATTENTION_REFRESH_MS,
   })
@@ -87,7 +87,7 @@ export const useAttentionSummary = () => {
   const apiClient = useApiClient()
   return useQuery<AttentionSummary>({
     queryKey: alertKeys.summary,
-    queryFn: () => apiClient.get('/api/alerts/summary'),
+    queryFn: () => apiClient.get('/api/v1/messaging/alerts/summary'),
     refetchInterval: ATTENTION_REFRESH_MS,
   })
 }
@@ -106,7 +106,7 @@ export const useMarkAlertsRead = () => {
       }
     }) =>
       apiClient.post<MarkAlertsReadResponse>(
-        '/api/alerts/read',
+        '/api/v1/messaging/alerts/read',
         input.all ? { all: true } : input.surface ? { surface: input.surface } : { ids: input.ids ?? [] },
       ),
     onSuccess: () => {

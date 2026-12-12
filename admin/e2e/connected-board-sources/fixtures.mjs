@@ -100,14 +100,14 @@ export const createConnectedBoardSourceFixtures = () => {
   const shell = (pathname) => {
     if (pathname === '/api/agents' || pathname === '/api/agents/all') return teamAgents
     if (pathname === '/api/v1/identity/users') return watcherPeople
-    if (pathname === '/api/channels' || pathname === '/api/v1/identity/teams' || pathname === '/api/favorites') return []
+    if (pathname === '/api/v1/messaging/channels' || pathname === '/api/v1/identity/teams' || pathname === '/api/v1/messaging/favorites') return []
     if (pathname === '/api/integrations/products') return []
-    if (pathname === '/api/alerts/summary') return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
-    if (pathname === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
+    if (pathname === '/api/v1/messaging/alerts/summary') return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
+    if (pathname === '/api/v1/messaging/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
     if (pathname === '/api/v1/workflows/runs') return []
-    if (pathname === '/api/direct-messages/unread') return { items: [] }
+    if (pathname === '/api/v1/messaging/direct-messages/unread') return { items: [] }
     if (pathname === '/api/personal-assistant') return null
-    if (pathname === '/api/alerts' || pathname === '/api/v1/identity/presence') return []
+    if (pathname === '/api/v1/messaging/alerts' || pathname === '/api/v1/identity/presence') return []
     // The shell's platform announcements: no banner, and a feed with nothing
     // in it.
     if (pathname === '/api/v1/billing-platform/announcements/banner') return null

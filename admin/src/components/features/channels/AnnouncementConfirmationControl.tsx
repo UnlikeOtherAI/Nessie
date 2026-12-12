@@ -23,29 +23,29 @@ export const AnnouncementConfirmationControl = ({
   const statusKey = ['announcement-confirmation', messageId, 'status'] as const
   const own = useQuery({
     queryKey: ownKey,
-    queryFn: () => api.get<OwnReceipt>(`/api/messages/${messageId}/confirmation`),
+    queryFn: () => api.get<OwnReceipt>(`/api/v1/messaging/messages/${messageId}/confirmation`),
     enabled: !isAuthor,
   })
   const status = useQuery({
     queryKey: statusKey,
-    queryFn: () => api.get<ConfirmationStatus>(`/api/messages/${messageId}/confirmation-status`),
+    queryFn: () => api.get<ConfirmationStatus>(`/api/v1/messaging/messages/${messageId}/confirmation-status`),
     enabled: canViewStatus && open,
     refetchInterval: open ? 10_000 : false,
   })
   const seen = useMutation({
-    mutationFn: () => api.post(`/api/messages/${messageId}/seen`, {}),
+    mutationFn: () => api.post(`/api/v1/messaging/messages/${messageId}/seen`, {}),
     onSuccess: () => queryClient.setQueryData<OwnReceipt>(ownKey, (current) =>
       current ? { ...current, seen: true } : current),
     onError: () => { seenSent.current = false },
   })
   const markSeen = seen.mutate
   const acknowledge = useMutation({
-    mutationFn: () => api.post(`/api/messages/${messageId}/acknowledge`, {}),
+    mutationFn: () => api.post(`/api/v1/messaging/messages/${messageId}/acknowledge`, {}),
     onSuccess: () => queryClient.setQueryData<OwnReceipt>(ownKey, (current) =>
       current ? { ...current, seen: true, acknowledged: true } : current),
   })
   const remind = useMutation({
-    mutationFn: () => api.post<{ queued: number }>(`/api/messages/${messageId}/remind-unconfirmed`, {}),
+    mutationFn: () => api.post<{ queued: number }>(`/api/v1/messaging/messages/${messageId}/remind-unconfirmed`, {}),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: statusKey }),
   })
   const outstanding = status.data ? [...status.data.seen, ...status.data.unseen] : []

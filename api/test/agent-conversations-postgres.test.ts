@@ -14,9 +14,9 @@ import {
   startAgentConversation,
 } from '@nessie/team-admin'
 
-import { listChannelsForUser } from '../src/services/channels.js'
-import { createThreadMessage } from '../src/services/message-create.js'
-import { findThreadForUser } from '../src/services/message-read-state.js'
+import { listChannelsForUser } from '../src/sections/messaging/services/channels.js'
+import { createThreadMessage } from '../src/sections/messaging/services/message-create.js'
+import { findThreadForUser } from '../src/sections/messaging/services/message-read-state.js'
 
 /**
  * Agent conversations, against real rows.

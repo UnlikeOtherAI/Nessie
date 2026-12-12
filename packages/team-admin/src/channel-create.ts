@@ -198,7 +198,7 @@ const ensureStandaloneChannelTeam = async (
 /**
  * Create a channel on behalf of a user, who becomes its owner.
  *
- * Shared by `POST /api/channels` and the personal assistant's `channel_create`
+ * Shared by `POST /api/v1/messaging/channels` and the personal assistant's `channel_create`
  * tool: creating a channel by clicking and creating one by asking must be the
  * same operation, including the label validation, the scope-local slug
  * uniqueness, and the team/organization hierarchy check.

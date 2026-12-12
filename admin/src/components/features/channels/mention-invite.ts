@@ -8,7 +8,7 @@ import type { ChannelRecord, UserRecord } from '../../../lib/api-client'
  * rule to find the people a draft names, so the pre-send question is asked
  * about exactly the people the server would alert — no more, no fewer. Whether
  * any of them cannot read the channel is then the server's answer
- * (`GET /api/channels/:channelId/mention-audience`), never decided here.
+ * (`GET /api/v1/messaging/channels/:channelId/mention-audience`), never decided here.
  */
 
 const escapeRegExp = (value: string): string =>

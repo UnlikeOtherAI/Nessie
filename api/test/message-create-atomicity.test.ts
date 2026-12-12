@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { createThreadMessage } from '../src/services/message-create.js'
+import { createThreadMessage } from '../src/sections/messaging/services/message-create.js'
 
 /**
  * Everything a send writes commits together.

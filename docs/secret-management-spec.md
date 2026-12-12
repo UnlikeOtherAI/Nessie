@@ -272,7 +272,7 @@ credential the project's is therefore the person's choice, never the default.
   `403 SECRET_SCOPE_DENIED` until they switched to Personal. An owner's DM
   credential went to the team's storage project.
 - **New message.** The New message page's first message has no room at all.
-  It is scanned before `POST /api/channels/conversations`, so a discarded
+  It is scanned before `POST /api/v1/messaging/channels/conversations`, so a discarded
   credential leaves no conversation behind.
 
 The form's value control contains only the

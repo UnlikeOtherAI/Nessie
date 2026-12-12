@@ -18,7 +18,7 @@ import {
   type ImplementedExecutorOperationKey,
 } from '@nessie/schemas'
 
-import { mapMessageRecord } from './message-read-model.js'
+import { mapMessageRecord } from '../sections/messaging/public.js'
 import { createSystemAuthoredMessage } from '@nessie/team-admin'
 
 export type ExecutorRunLaunchResult =

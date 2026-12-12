@@ -121,12 +121,12 @@ export type WorkflowInstallation = {
   name: string
 }
 
-export const listChannels = (token: string): Promise<Channel[]> => request(token, 'GET', '/api/channels')
+export const listChannels = (token: string): Promise<Channel[]> => request(token, 'GET', '/api/v1/messaging/channels')
 
 export const createChannel = (
   token: string,
   body: { label: string; visibility?: 'public' | 'protected' | 'private' },
-): Promise<Channel> => request(token, 'POST', '/api/channels', body)
+): Promise<Channel> => request(token, 'POST', '/api/v1/messaging/channels', body)
 
 export const listAgents = (token: string): Promise<Agent[]> => request(token, 'GET', '/api/agents')
 
@@ -142,10 +142,10 @@ export const bindAgent = (token: string, agentId: string, channelId: string): Pr
   request(token, 'POST', `/api/agents/${agentId}/bindings`, { channelId })
 
 export const createDmChannel = (token: string, targetUserId: string): Promise<Channel> =>
-  request(token, 'POST', `/api/dm/${targetUserId}`)
+  request(token, 'POST', `/api/v1/messaging/direct-messages/${targetUserId}`)
 
 export const postMessage = (token: string, threadId: string, content: string): Promise<unknown> =>
-  request(token, 'POST', `/api/threads/${threadId}/messages`, { content })
+  request(token, 'POST', `/api/v1/messaging/threads/${threadId}/messages`, { content })
 
 export const bootstrapPersonalAssistant = (token: string): Promise<unknown> =>
   request(token, 'POST', '/api/personal-assistant/bootstrap', {})
@@ -165,7 +165,7 @@ export const addChannelMember = (
   token: string,
   channelId: string,
   userId: string,
-): Promise<unknown> => request(token, 'POST', `/api/channels/${channelId}/members`, { userId })
+): Promise<unknown> => request(token, 'POST', `/api/v1/messaging/channels/${channelId}/members`, { userId })
 
 export const installWorkflow = (
   token: string,

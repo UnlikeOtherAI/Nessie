@@ -330,7 +330,7 @@ export const mapRealtimeEventRow = (row: RealtimeEventRow): RealtimeReplayEvent 
  * is dropped rather than raised. Dropping is the outcome these lanes are
  * already built for — an ephemeral document delta is dropped under
  * backpressure too and the client rebuilds from
- * `GET /api/threads/:threadId/document-streams/:sessionId`, and a revocation
+ * `GET /api/v1/messaging/threads/:threadId/document-streams/:sessionId`, and a revocation
  * converges on its cache TTL. Raising is the outcome none of them are built
  * for: it fails the caller's operation (audit 2.7 is exactly that failure on
  * the durable lane) over an announcement that was never the authority.

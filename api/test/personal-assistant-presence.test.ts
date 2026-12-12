@@ -10,7 +10,7 @@ import {
   removePersonalAssistantPresence,
 } from '@nessie/team-admin'
 
-import { listChannelsForUser } from '../src/services/channels.js'
+import { listChannelsForUser } from '../src/sections/messaging/services/channels.js'
 import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
 import { setOrganizationMemberDeactivated } from '../src/sections/identity/services/users.js'
 

@@ -24,7 +24,7 @@ import {
 import { NonEmptyStringSchema } from '../../../platform/contracts.js'
 import { createApiResponse, parseInput, sendApiError, sendCreated, sendNoContent } from '../../../platform/http.js'
 import { readStreamCapped } from '../../../platform/lib.js'
-import { toAttachmentRecord } from '../../../contracts/messaging.js'
+import { toAttachmentRecord } from '../../messaging/public.js'
 import { enqueueQueueJob } from '@nessie/db'
 import { canAccessAttachment, canAccessMessageAttachment } from '../services/attachments.js'
 import type { KnowledgeSectionDeps } from '../deps.js'

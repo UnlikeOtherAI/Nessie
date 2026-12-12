@@ -4,7 +4,7 @@ import { KNOWLEDGE_EMBED_TOPIC } from '@nessie/schemas'
 import { documentTriggerOnPagePublished, documentTriggerOnVersionCreated } from '@nessie/team-admin'
 
 import { requireApiKnowledgeInferenceOrigin } from '../services/knowledge-inference-origin.js'
-import { createKnowledgePublicationAttention } from '../../../services/push-attention.js'
+import { createKnowledgePublicationAttention } from '../../messaging/public.js'
 import type { KnowledgeSectionDeps } from '../deps.js'
 
 /**

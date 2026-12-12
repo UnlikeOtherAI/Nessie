@@ -14,7 +14,7 @@ import {
   type DeepCrmApprovalPresser,
   type ResumeApprovalResult,
 } from './approval-resume.js'
-import { createKnowledgePublicationAttention } from '../../../services/push-attention.js'
+import { createKnowledgePublicationAttention } from '../../messaging/public.js'
 
 // The minimal shape runApprovalEffect needs from an approval row — matches
 // the return of approvals.ts's mapApproval structurally, so callers can pass

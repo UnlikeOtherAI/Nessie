@@ -158,7 +158,7 @@ export const exerciseConversationStart = async ({
   // The phone's channel list is restored from its read cache from before the
   // switch was pressed and refreshed behind it; the choice is on the fresh one.
   const freshChannels = phone.waitForResponse((response) => response.request().method() === 'GET'
-    && new URL(response.url()).pathname === '/api/channels', { timeout: 60_000 })
+    && new URL(response.url()).pathname === '/api/v1/messaging/channels', { timeout: 60_000 })
   await goto(phone, '/channels')
   // No request at all means the restored list was still fresh, and so right.
   await freshChannels.catch(() => {})

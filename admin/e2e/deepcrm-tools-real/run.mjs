@@ -186,7 +186,7 @@ try {
   assert.equal(created.status < 300, true, `the agent: ${JSON.stringify(created.body).slice(0, 300)}`)
   const agent = created.body.data
   // The room case 49's run works in: a public project channel, as a person creates one.
-  const room = await request('/api/channels', {
+  const room = await request('/api/v1/messaging/channels', {
     body: { label: 'deals', projectId: seed.project.id, teamId: seed.team.id, visibility: 'public' },
     method: 'POST', token: seed.token,
   })

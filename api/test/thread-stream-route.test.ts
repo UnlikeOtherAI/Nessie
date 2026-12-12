@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerThreadRoutes } from '../src/routes/threads.js'
+import { registerThreadRoutes } from '../src/sections/messaging/routes/threads.js'
 import {
   createWsNotificationDelivery,
   type ThreadSseConnection,
@@ -106,49 +106,51 @@ test('a channel member revoked mid-stream stops receiving GET /api/threads/:id/s
     }
   })
 
-  registerThreadRoutes(app, {
-    allowedCorsOrigins: [],
-    buildChannelRealtimeScopes: () => [],
-    config: { mode: 'selfHosted' },
-    prisma,
-    realtimeHub: {
-      addSseConnection: async (
-        input: string | { kind: 'thread'; organizationId: string; threadId: string; userId: string },
-        response: { once: (event: 'drain', listener: () => void) => unknown; write: (chunk: string) => boolean },
-      ) => {
-        capturedAddSseInput = input
-        const connection: ThreadSseConnection = {
-          kind: 'thread',
-          channelId: null,
-          hydrating: false,
-          lastSequence: 0,
-          pending: [],
-          response: {
-            once: (event, listener) => response.once(event, listener),
-            write: (chunk) => {
-              written.push(chunk)
-              return response.write(chunk)
+  await app.register(async (scoped) => {
+    registerThreadRoutes(scoped, {
+      allowedCorsOrigins: [],
+      buildChannelRealtimeScopes: () => [],
+      config: { mode: 'selfHosted' },
+      prisma,
+      realtimeHub: {
+        addSseConnection: async (
+          input: string | { kind: 'thread'; organizationId: string; threadId: string; userId: string },
+          response: { once: (event: 'drain', listener: () => void) => unknown; write: (chunk: string) => boolean },
+        ) => {
+          capturedAddSseInput = input
+          const connection: ThreadSseConnection = {
+            kind: 'thread',
+            channelId: null,
+            hydrating: false,
+            lastSequence: 0,
+            pending: [],
+            response: {
+              once: (event, listener) => response.once(event, listener),
+              write: (chunk) => {
+                written.push(chunk)
+                return response.write(chunk)
+              },
             },
-          },
-          saturated: false,
-          threadId: typeof input === 'string' ? input : input.threadId,
-          viewer:
-            typeof input === 'string'
-              ? null
-              : { organizationId: input.organizationId, userId: input.userId },
-        }
-        threadSseConnections.add(connection)
-        return connection
+            saturated: false,
+            threadId: typeof input === 'string' ? input : input.threadId,
+            viewer:
+              typeof input === 'string'
+                ? null
+                : { organizationId: input.organizationId, userId: input.userId },
+          }
+          threadSseConnections.add(connection)
+          return connection
+        },
+        publishWs: async () => undefined,
+        removeSseConnection: (connection: ThreadSseConnection) => {
+          threadSseConnections.delete(connection)
+        },
       },
-      publishWs: async () => undefined,
-      removeSseConnection: (connection: ThreadSseConnection) => {
-        threadSseConnections.delete(connection)
-      },
-    },
-    requireActorContext: () => actorContext,
-  } as unknown as Parameters<typeof registerThreadRoutes>[1])
+      requireActorContext: () => actorContext,
+    } as unknown as Parameters<typeof registerThreadRoutes>[1])
+  }, { prefix: '/api/v1/messaging' })
 
-  const injected = app.inject({ method: 'GET', url: `/api/threads/${THREAD_ID}/stream` })
+  const injected = app.inject({ method: 'GET', url: `/api/v1/messaging/threads/${THREAD_ID}/stream` })
   // Let the handler run past its `await addSseConnection(...)`.
   await new Promise((resolve) => setTimeout(resolve, 20))
 

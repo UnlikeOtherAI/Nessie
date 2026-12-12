@@ -97,7 +97,7 @@ file is the rule**.
   `meeting_link_create` names a team rather than a channel, so it passes the
   run's own tenant (`resolveActingMember`'s `organizationId`) as
   `createCallLinkForTeamUser`'s required `organizationId` with
-  `entitlement: 'team_member'`, exactly as `POST /api/meetings/links` passes
+  `entitlement: 'team_member'`, exactly as `POST /api/v1/messaging/meetings/links` passes
   the session's tenant; a team outside that organisation is the same
   indistinguishable `Team not found`.
   An unattended run has no requesting user and must refuse before minting.
@@ -276,7 +276,7 @@ Per-tool facts:
   would pick from a list. Output is name, role, `agentId` and bound channels;
   the read stamps the sink (private agents, and non-public bound channels).
 - `channel_create` → `createChannelForUser`. Any active member, matching `POST
-  /api/channels`. The team defaults from the run context: explicit `teamId`,
+  /api/v1/messaging/channels`. The team defaults from the run context: explicit `teamId`,
   else the session tenant/action team, else the team of the channel the
   conversation is in — never an invented default.
 - `agent_create` is in this file but **not reachable from the PA** — it carries

@@ -5,7 +5,7 @@ import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
 
 /**
  * The people directory and the reader's own favourites, as `GET /api/users`
- * and `GET /api/favorites` answer them.
+ * and `GET /api/v1/messaging/favorites` answer them.
  *
  * They live here rather than beside their routes because two sides read them:
  * the API shapes its answers with them, and the admin validates the copy of

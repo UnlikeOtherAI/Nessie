@@ -91,7 +91,7 @@ const runJourney = async (page, seed, name, platform) => {
   check('reversed swipe keeps the channel', new URL(page.url()).pathname === channelPath)
 
   const channel = seed.channels[0]
-  const { message: root } = await call(`/api/threads/${channel.defaultThreadId}/messages`, {
+  const { message: root } = await call(`/api/v1/messaging/threads/${channel.defaultThreadId}/messages`, {
     body: { content: `Mobile navigation ${name}` }, method: 'POST', token: seed.token,
   })
   const message = page.locator(`${current} [data-message-id="${root.id}"]`)

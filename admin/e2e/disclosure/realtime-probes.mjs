@@ -60,7 +60,7 @@ export const installActivityProbe = (page, token, scopes) => page.evaluate(
     }, 15_000)
     const events = []
     const socket = new WebSocket(
-      `ws://localhost:5454/api/activity?token=${encodeURIComponent(bearer)}`,
+      `ws://localhost:5454/api/v1/messaging/activity?token=${encodeURIComponent(bearer)}`,
     )
     window.__disclosureActivityProbe = { events, socket }
     socket.addEventListener('error', () => {

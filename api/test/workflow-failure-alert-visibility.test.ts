@@ -8,7 +8,7 @@ import {
   getAttentionSummary,
   listUserAlerts,
   markUserAlertsRead,
-} from '../src/services/alerts.js'
+} from '../src/sections/messaging/services/alerts.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 

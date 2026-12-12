@@ -4,9 +4,9 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 
-import { registerAlertRoutes } from '../src/routes/alerts.js'
-import { listUserAlerts, markUserAlertsRead } from '../src/services/alerts.js'
-import { createThreadMessage } from '../src/services/message-create.js'
+import { registerAlertRoutes } from '../src/sections/messaging/routes/alerts.js'
+import { listUserAlerts, markUserAlertsRead } from '../src/sections/messaging/services/alerts.js'
+import { createThreadMessage } from '../src/sections/messaging/services/message-create.js'
 import { actorContext, buildDeps } from './conformance/harness.js'
 import { TenantStore } from './conformance/tenant-store.js'
 
@@ -407,7 +407,9 @@ const makeAlertsApp = (
       },
     } as unknown as typeof deps.realtimeHub
   }
-  registerAlertRoutes(app, deps)
+  void app.register(async (scoped) => {
+    registerAlertRoutes(scoped, deps)
+  }, { prefix: '/api/v1/messaging' })
   return app
 }
 
@@ -416,7 +418,7 @@ test('GET /api/alerts returns the alerts envelope with unread count and meta', a
   seedRouteAlerts(store)
   const app = makeAlertsApp(store)
 
-  const res = await app.inject({ method: 'GET', url: '/api/alerts' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts' })
 
   assert.equal(res.statusCode, 200)
   const body = res.json() as {
@@ -434,7 +436,7 @@ test('GET /api/alerts?unread=true filters to unread alerts', async () => {
   store.rows('userAlert')[0]!['readAt'] = new Date('2026-07-24T12:30:00.000Z')
   const app = makeAlertsApp(store)
 
-  const res = await app.inject({ method: 'GET', url: '/api/alerts?unread=true' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts?unread=true' })
 
   assert.equal(res.statusCode, 200)
   const body = res.json() as { data: { id: string }[] }
@@ -449,7 +451,7 @@ test('GET /api/alerts rejects a non-positive limit', async () => {
   const store = new TenantStore()
   const app = makeAlertsApp(store)
 
-  const res = await app.inject({ method: 'GET', url: '/api/alerts?limit=0' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts?limit=0' })
 
   assert.equal(res.statusCode, 400)
   await app.close()
@@ -459,7 +461,7 @@ test('POST /api/alerts/read requires ids or all', async () => {
   const store = new TenantStore()
   const app = makeAlertsApp(store)
 
-  const res = await app.inject({ method: 'POST', url: '/api/alerts/read', payload: {} })
+  const res = await app.inject({ method: 'POST', url: '/api/v1/messaging/alerts/read', payload: {} })
 
   assert.equal(res.statusCode, 400)
   assert.equal((res.json() as { error: { code: string } }).error.code, 'VALIDATION_ERROR')
@@ -474,7 +476,7 @@ test('POST /api/alerts/read all:true marks read and fans out one alert.read per 
 
   const res = await app.inject({
     method: 'POST',
-    url: '/api/alerts/read',
+    url: '/api/v1/messaging/alerts/read',
     payload: { all: true },
   })
 

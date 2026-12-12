@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 
-import { createThreadMessage } from '../src/services/message-create.js'
+import { createThreadMessage } from '../src/sections/messaging/services/message-create.js'
 
 // The admin composers auto-save their drafts and retry an ambiguous send, so
 // the create path takes a client idempotency key. A retry with the same key

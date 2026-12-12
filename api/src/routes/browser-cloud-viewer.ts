@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { CloudBrowserSessionDetailSchema, CloudBrowserSessionListSchema, CloudBrowserSessionScreenshotSchema } from '../contracts/browser-cloud.js'
 import { createApiResponse, sendApiError } from '../lib/api.js'
-import { findThreadForUser } from '../services/message-read-state.js'
+import { findThreadForUser } from '../sections/messaging/public.js'
 import { agentHasBrowserOpenGrant, loadViewableSession } from './browser-cloud-access.js'
 import { captureLiveBrowserScreenshot } from './browser-cloud-live-session.js'
 import type { RouteDeps } from './types.js'

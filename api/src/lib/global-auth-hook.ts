@@ -5,7 +5,7 @@ import {
   isVoiceCredentialToken,
   touchVoiceDeviceCredential,
   verifyVoiceDeviceCredential,
-} from '../services/voice/voice-device-credential.js'
+} from '../sections/messaging/public.js'
 import {
   isAgentCredentialToken,
   touchAgentAccessCredential,

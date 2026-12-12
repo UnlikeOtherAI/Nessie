@@ -24,7 +24,7 @@ const sidebarReload = async (browser) => {
   const fixture = createReadCacheFixtures()
   const context = await openViewportContext(browser, { name: 'desktop', route: fixture.respond, token: 'read-cache-fixture' })
   const { page, errors } = await context.newPage()
-  await page.routeWebSocket('**/api/activity*', (ws) => ws.onMessage(() => {}))
+  await page.routeWebSocket('**/api/v1/messaging/activity*', (ws) => ws.onMessage(() => {}))
   try {
     await page.goto(`${ADMIN_URL}/channels/${channels[0].id}`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
     await page.getByRole('button', { name: 'Expand conversations with CTO' }).click()
@@ -45,7 +45,7 @@ const sidebarReload = async (browser) => {
     await page.reload({ waitUntil: 'domcontentloaded' })
     await page.getByText(`Saved conversation ${RECENT_CONVERSATIONS}`, { exact: true }).waitFor()
     const painted = await sidebarText(page)
-    for (const held of ['/api/agents', '/api/favorites', '/api/v1/identity/users', `/api/agents/${sidebar.agentId}/conversations`]) {
+    for (const held of ['/api/agents', '/api/v1/messaging/favorites', '/api/v1/identity/users', `/api/agents/${sidebar.agentId}/conversations`]) {
       assert.ok(fixture.pending.includes(held), `${held} is still held on the network`)
     }
     await page.screenshot({ path: resolve(output, 'desktop-cached-sidebar.png') })
@@ -99,7 +99,7 @@ const classicDm = async (browser) => {
   const fixture = createReadCacheFixtures({ navigationStyle: 'classic' })
   const context = await openViewportContext(browser, { name: 'desktop', route: fixture.respond, token: 'read-cache-fixture' })
   const { page, errors } = await context.newPage()
-  await page.routeWebSocket('**/api/activity*', (ws) => ws.onMessage(() => {}))
+  await page.routeWebSocket('**/api/v1/messaging/activity*', (ws) => ws.onMessage(() => {}))
   try {
     await page.goto(`${ADMIN_URL}/channels/${sidebar.dmId}`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
     await page.getByTestId('agent-conversations-column').getByText('Saved conversation 20', { exact: true })
@@ -127,7 +127,7 @@ try {
     const fixture = createReadCacheFixtures()
     const context = await openViewportContext(browser, { name, route: fixture.respond, token: 'read-cache-fixture' })
     const { page, errors } = await context.newPage()
-    await page.routeWebSocket('**/api/activity*', (ws) => ws.onMessage(() => {}))
+    await page.routeWebSocket('**/api/v1/messaging/activity*', (ws) => ws.onMessage(() => {}))
     const go = (path) => page.goto(`${ADMIN_URL}${path}`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
     try {
       await go(`/projects/${ids.project}/board`)

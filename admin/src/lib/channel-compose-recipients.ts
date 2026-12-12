@@ -15,7 +15,7 @@ import type { AgentRecord, UserRecord } from './api-client'
  * Selection is structural, never a name or a hand-written slug:
  * `AgentRecord.dmAddressable` is the server's own answer to "does addressing
  * this agent resolve to a home DM", the same predicate
- * `POST /api/channels/conversations` branches on. So the picker offers exactly
+ * `POST /api/v1/messaging/channels/conversations` branches on. So the picker offers exactly
  * what the route accepts.
  */
 
@@ -55,7 +55,7 @@ export const matchesRecipientQuery = (
  * its owner — the only person the server lists it to: opening your own home DM
  * is not placement, so neither carries an admin gate on the server. Ordinary
  * agents keep the gate this picker has always applied — `POST
- * /api/channels/conversations` refuses to bind one for a caller without
+ * /api/v1/messaging/channels/conversations` refuses to bind one for a caller without
  * organisation admin standing, and offering an option that always fails would
  * be worse than omitting it.
  *

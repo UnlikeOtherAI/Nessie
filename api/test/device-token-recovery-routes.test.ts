@@ -16,7 +16,7 @@ test('an installed recovery key repairs a lost proof response and transfers one 
   const former = makeApp(userA, rows, organizationId, '1')
   const initial = await former.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'lost-response-token', deviceRecoveryKey: recoveryKey },
   })
   assert.equal(initial.statusCode, 201)
@@ -25,14 +25,14 @@ test('an installed recovery key repairs a lost proof response and transfers one 
   const attacker = makeApp(userB, rows, organizationId, '2')
   const denied = await attacker.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'lost-response-token' },
   })
   assert.equal(denied.statusCode, 403)
 
   const transferred = await attacker.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'lost-response-token', deviceRecoveryKey: recoveryKey },
   })
   assert.equal(transferred.statusCode, 201)
@@ -44,7 +44,7 @@ test('an installed recovery key repairs a lost proof response and transfers one 
 
   const stale = await former.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'lost-response-token', deviceRecoveryKey: recoveryKey },
   })
   assert.equal(stale.statusCode, 201)
@@ -73,7 +73,7 @@ test('only a fresh former owner can bootstrap a legacy inactive installation', a
   const attacker = makeApp(userB, rows, organizationId, '4')
   const attackerResponse = await attacker.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'legacy-tombstone-token', deviceRecoveryKey: recoveryKey },
   })
   assert.equal(attackerResponse.statusCode, 403)
@@ -81,7 +81,7 @@ test('only a fresh former owner can bootstrap a legacy inactive installation', a
   const staleFormer = makeApp(userA, rows, organizationId, '2')
   const stale = await staleFormer.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'legacy-tombstone-token', deviceRecoveryKey: recoveryKey },
   })
   assert.equal(stale.statusCode, 201)
@@ -90,7 +90,7 @@ test('only a fresh former owner can bootstrap a legacy inactive installation', a
   const freshFormer = makeApp(userA, rows, organizationId, '4')
   const restored = await freshFormer.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'legacy-tombstone-token', deviceRecoveryKey: recoveryKey },
   })
   assert.equal(restored.statusCode, 201)

@@ -5,14 +5,14 @@ import { PrismaClient } from '@prisma/client'
 import { parseOrganizationId, parseProjectId, parseTeamId,
   PERSON_MESSAGE_AUTHORSHIP, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { createThreadMessage } from '../src/services/message-create.js'
-import { ChannelPostForbiddenError } from '../src/services/channel-posting-policy.js'
-import { softDeleteMessage } from '../src/services/message-edit.js'
+import { createThreadMessage } from '../src/sections/messaging/services/message-create.js'
+import { ChannelPostForbiddenError } from '../src/sections/messaging/services/channel-posting-policy.js'
+import { softDeleteMessage } from '../src/sections/messaging/services/message-edit.js'
 import {
   getConfirmationStatus,
   requestConfirmationReminders,
   updateConfirmationReceipt,
-} from '../src/services/announcement-confirmations.js'
+} from '../src/sections/messaging/services/announcement-confirmations.js'
 import { handleAnnouncementReminders } from '../../worker/src/control/announcement-reminders.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip

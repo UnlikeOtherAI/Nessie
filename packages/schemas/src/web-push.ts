@@ -4,7 +4,7 @@ import { z } from 'zod'
  * Web Push (browser notifications) — type contracts.
  *
  * The admin SPA subscribes through the browser Push API and POSTs the resulting
- * `PushSubscription` to the authenticated `/api/push/web/*` endpoints; the
+ * `PushSubscription` to the authenticated `/api/v1/messaging/push/web/*` endpoints; the
  * worker fans notifications out to those subscriptions with RFC 8291 encryption
  * and RFC 8292 VAPID. A row is a tenant/user enrollment of a browser
  * subscription: callers only register or remove their own enrollment in the
@@ -38,7 +38,7 @@ const base64urlOfLength = (bytes: number, label: string) => {
 }
 
 /**
- * Body for `POST /api/push/web/subscribe` — the JSON form of a browser
+ * Body for `POST /api/v1/messaging/push/web/subscribe` — the JSON form of a browser
  * `PushSubscription` (`subscription.toJSON()`). `keys.p256dh` is the 65-byte
  * uncompressed P-256 public point and `keys.auth` the 16-byte secret, both
  * base64url; `endpoint` is the push-service URL the browser issued. Key sizes
@@ -57,7 +57,7 @@ export const WebPushSubscribeRequestSchema = z.object({
 export type WebPushSubscribeRequest = z.infer<typeof WebPushSubscribeRequestSchema>
 
 /**
- * Body for `POST /api/push/web/unsubscribe` — removes one subscription by its
+ * Body for `POST /api/v1/messaging/push/web/unsubscribe` — removes one subscription by its
  * endpoint (the browser knows its own endpoint after `getSubscription()`).
  */
 export const WebPushUnsubscribeRequestSchema = z.object({
@@ -75,7 +75,7 @@ export const WebPushSubscriptionRecordSchema = z.object({
 export type WebPushSubscriptionRecord = z.infer<typeof WebPushSubscriptionRecordSchema>
 
 /**
- * Response for `GET /api/push/web/config` — tells the client whether web push
+ * Response for `GET /api/v1/messaging/push/web/config` — tells the client whether web push
  * is configured on this instance and, if so, the VAPID public key it needs to
  * call `pushManager.subscribe({ applicationServerKey })`.
  */

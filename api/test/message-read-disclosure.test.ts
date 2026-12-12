@@ -8,7 +8,7 @@ import {
   listThreadMessages,
   mapMessageRecordWithAttachments,
   messageInclude,
-} from '../src/services/message-read-model.js'
+} from '../src/sections/messaging/services/message-read-model.js'
 import { seed } from './disclosure-read-fixtures.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip

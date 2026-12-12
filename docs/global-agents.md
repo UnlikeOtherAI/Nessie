@@ -683,7 +683,7 @@ channel.
   default list excludes every `systemManaged` row, which is why no global agent
   and no Personal Assistant could ever appear in that address book.
 - **The server branch is structural and member-level.**
-  `POST /api/channels/conversations` calls `resolveHomeAgentConversation`,
+  `POST /api/v1/messaging/channels/conversations` calls `resolveHomeAgentConversation`,
   whose first half is `resolveSystemAgentConversation`,
   which ensures the home through the one provisioning path each agent already
   owns (`openGlobalAgentHome` → `ensureGlobalAgentBootstrap`, or

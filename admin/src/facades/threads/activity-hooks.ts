@@ -100,7 +100,7 @@ export const useThreadActivity = ({ unreadOnly = false }: { unreadOnly?: boolean
       if (cursor) query.set('cursor', cursor)
       if (unreadOnly) query.set('unread', 'true')
       const suffix = query.size > 0 ? `?${query.toString()}` : ''
-      return apiClient.get(`/api/threads/activity${suffix}`)
+      return apiClient.get(`/api/v1/messaging/threads/activity${suffix}`)
     },
     getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,
     // SSE provides immediacy; the modest refresh also reconciles a channel

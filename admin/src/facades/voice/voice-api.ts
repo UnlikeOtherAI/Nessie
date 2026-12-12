@@ -41,7 +41,7 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
     const cached = readCachedInstallationId(INSTALLATION_STORAGE_KEY)
     if (cached) return cached
     const installation = await apiClient.post<VoiceInstallationRecord>(
-      '/api/voice/installations',
+      '/api/v1/messaging/voice/installations',
       { platform: 'web', label: describeBrowser() },
     )
     writeCachedInstallationId(INSTALLATION_STORAGE_KEY, installation.id)
@@ -63,7 +63,7 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
     const cached = readCachedInstallationId(NATIVE_INSTALLATION_STORAGE_KEY)
     if (cached) return cached
     const installation = await apiClient.post<VoiceInstallationRecord>(
-      '/api/voice/installations',
+      '/api/v1/messaging/voice/installations',
       { platform, label },
     )
     writeCachedInstallationId(NATIVE_INSTALLATION_STORAGE_KEY, installation.id)
@@ -78,7 +78,7 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
    * is the native side's own refresh exchange rather than another trip here.
    */
   mintDeviceToken: (installationId: string): Promise<VoiceDeviceToken> =>
-    apiClient.post<VoiceDeviceToken>('/api/voice/device-token', { installationId }),
+    apiClient.post<VoiceDeviceToken>('/api/v1/messaging/voice/device-token', { installationId }),
 
   forgetInstallation: (): void => {
     try {
@@ -89,14 +89,14 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
   },
 
   startSession: (installationId: string): Promise<VoiceSessionCredential> =>
-    apiClient.post<VoiceSessionCredential>('/api/voice/sessions', { installationId }),
+    apiClient.post<VoiceSessionCredential>('/api/v1/messaging/voice/sessions', { installationId }),
 
   rotateSession: (voiceSessionId: string): Promise<VoiceSessionRotation> =>
-    apiClient.post<VoiceSessionRotation>(`/api/voice/sessions/${voiceSessionId}/rotate`),
+    apiClient.post<VoiceSessionRotation>(`/api/v1/messaging/voice/sessions/${voiceSessionId}/rotate`),
 
   reportUsage: async (report: UsageReport): Promise<ReportVoiceUsageResponse> =>
     apiClient.post<ReportVoiceUsageResponse>(
-      `/api/voice/sessions/${report.voiceSessionId}/usage`,
+      `/api/v1/messaging/voice/sessions/${report.voiceSessionId}/usage`,
       {
         sequence: report.sequence,
         model: report.model,
@@ -111,7 +111,7 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
     call: { providerCallId: string; name: string; args: Record<string, unknown> },
   ): Promise<VoiceToolCallResponse> =>
     apiClient.post<VoiceToolCallResponse>(
-      `/api/voice/sessions/${voiceSessionId}/tool-call`,
+      `/api/v1/messaging/voice/sessions/${voiceSessionId}/tool-call`,
       call,
     ),
 
@@ -121,12 +121,12 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
     durationMs: number,
   ): Promise<SubmitVoiceTranscriptResponse> =>
     apiClient.post<SubmitVoiceTranscriptResponse>(
-      `/api/voice/sessions/${voiceSessionId}/transcript`,
+      `/api/v1/messaging/voice/sessions/${voiceSessionId}/transcript`,
       { lines, durationMs },
     ),
 
   endSession: (voiceSessionId: string): Promise<void> =>
-    apiClient.post(`/api/voice/sessions/${voiceSessionId}/end`),
+    apiClient.post(`/api/v1/messaging/voice/sessions/${voiceSessionId}/end`),
 
   /**
    * Hands a request to the assistant as an ordinary typed message.
@@ -144,7 +144,7 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
     providerCallId: string,
   ): Promise<VoiceSendToAssistantResponse> =>
     apiClient.post<VoiceSendToAssistantResponse>(
-      `/api/voice/sessions/${voiceSessionId}/pa-send`,
+      `/api/v1/messaging/voice/sessions/${voiceSessionId}/pa-send`,
       { text },
       // Gemini retries a call it did not see answered; its own id is what
       // keeps one spoken request from becoming two runs.
@@ -164,7 +164,7 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
     afterMessageId: string,
   ): Promise<VoiceAssistantReply[]> => {
     const page = await apiClient.get<VoiceAssistantRepliesResponse>(
-      `/api/voice/sessions/${voiceSessionId}/replies`
+      `/api/v1/messaging/voice/sessions/${voiceSessionId}/replies`
       + `?after=${encodeURIComponent(afterMessageId)}`,
     )
     return page.replies

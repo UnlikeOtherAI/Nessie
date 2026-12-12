@@ -63,7 +63,7 @@ export const useThreadMessage = (threadId?: string, messageId?: string) => {
   return useQuery<ThreadMessageDetail>({
     placeholderData: keepPreviousData,
     queryKey: threadKeys.message(threadId, messageId),
-    queryFn: () => apiClient.get(`/api/threads/${threadId}/messages/${messageId}`),
+    queryFn: () => apiClient.get(`/api/v1/messaging/threads/${threadId}/messages/${messageId}`),
     enabled: Boolean(threadId) && Boolean(messageId),
   })
 }
@@ -99,7 +99,7 @@ export const useMarkThreadRead = () => {
 
   return useMutation({
     mutationFn: (input: { rootMessageId?: string; lastReadMessageId?: string; threadId: string }) =>
-      apiClient.post(`/api/threads/${input.threadId}/read`, input.rootMessageId
+      apiClient.post(`/api/v1/messaging/threads/${input.threadId}/read`, input.rootMessageId
         ? { rootMessageId: input.rootMessageId, lastReadMessageId: input.lastReadMessageId }
         : {}),
     onSuccess: (_result, input) => {
@@ -132,7 +132,7 @@ export const useRunThinkingLog = (
   return useQuery<RunThinkingLog>({
     placeholderData: keepPreviousData,
     queryKey: threadKeys.runThinking(threadId, runId),
-    queryFn: () => apiClient.get(`/api/threads/${threadId}/runs/${runId}/thinking`),
+    queryFn: () => apiClient.get(`/api/v1/messaging/threads/${threadId}/runs/${runId}/thinking`),
     enabled: Boolean(threadId) && Boolean(runId),
   })
 }
