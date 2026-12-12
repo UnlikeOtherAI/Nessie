@@ -2,20 +2,13 @@ import { appDocumentPath } from '../../../lib/team-path'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
 import { Ellipsis, Languages, UserRound } from 'lucide-react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { ContextMenu } from '../../overlays/ContextMenu'
 import { useContextMenu } from '../../overlays/useContextMenu'
-import { Icon } from '../../primitives/icons'
 import { QueryState } from '../../shared/QueryState'
 import { useCommsConversation, useCommsEndpoints } from '../../../facades/comms/hooks'
-import { useOutboxItems } from '../../../facades/comms/outbox'
-import { outboxItemPath } from '../../../facades/comms/outbox-model'
-import { useOutreachBatches } from '../../../facades/comms/outreach'
-import { outreachBatchPath } from '../../../facades/comms/outreach-paths'
-import { commsReadAccessDenied } from '../../../facades/comms/refresh'
-import { useConversationTickets } from '../../../facades/comms/tickets'
 import { useNow } from '../../../hooks/useNow'
 import { formatRelativeTime } from '../../../i18n/formatters'
 import { useToasts } from '../../../providers/ToastProvider'
@@ -27,66 +20,12 @@ import { CommsTimeline } from './CommsTimeline'
 import { customerLastActiveAt } from './customer-activity'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { formatWaitShort } from './inbox-format'
+import { OutboxConversationChip } from './outbox/OutboxConversationChip'
+import { OutreachConversationChip } from './outreach/OutreachConversationChip'
 import { ConversationTicketDialog } from './tickets/ConversationTicketDialog'
+import { ConversationTicketsChip } from './tickets/ConversationTicketsChip'
 import { customerName, providerName } from '../../../facades/comms/provider-names'
 import { useUpdateConversationTranslation } from '../../../facades/comms/translation'
-
-const ConversationOriginChips = ({ conversationId }: { conversationId: string }) => {
-  const { t } = useTranslation('comms')
-  const { t: tOutreach } = useTranslation('commsOutreach')
-  const { t: tOutbox } = useTranslation('commsOutbox')
-  const navigate = useOpenRoute()
-  const latestBatch = useOutreachBatches({ conversationId }).data?.pages[0]?.rows[0]
-  const outbox = useOutboxItems({ conversationId })
-  const sent = outbox.data?.items[0]
-  const showOutbox = !commsReadAccessDenied(outbox) && Boolean(sent?.requestTitle)
-    && sent?.sent?.conversationId === conversationId
-  const tickets = useConversationTickets(conversationId).data
-  return (
-    <>
-      {latestBatch ? (
-        <div className="px-[var(--page-gutter)]">
-          <p className="flex min-w-0 items-center gap-1.5 pb-2 text-xs text-[color:var(--tx3)]">
-            <Icon name="announcements" size="xs" />
-            <span className="shrink-0">{tOutreach('doorways.sentIn')}</span>
-            <Link className="min-w-0 truncate text-[color:var(--lnk)] hover:underline" to={outreachBatchPath(latestBatch.id)}>
-              {latestBatch.name}
-            </Link>
-          </p>
-        </div>
-      ) : null}
-      {showOutbox && sent ? (
-        <div className="px-[var(--page-gutter)]">
-          <p className="flex min-w-0 items-center gap-1.5 pb-2 text-xs text-[color:var(--tx3)]">
-            <Icon name="message" size="xs" />
-            <span className="min-w-0 truncate">{tOutbox('doorway.sentFrom', { request: sent.requestTitle })}</span>
-            <Link className="shrink-0 text-[color:var(--lnk)] hover:underline" to={outboxItemPath(sent.id, { view: 'sent' })}>
-              {tOutbox('doorway.why')}
-            </Link>
-          </p>
-        </div>
-      ) : null}
-      {tickets && (tickets.tickets.length > 0 || tickets.hidden > 0) ? (
-        <div className="px-[var(--page-gutter)]">
-          <p className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 pb-2 text-xs text-[color:var(--tx3)]">
-            <Icon name="squareCheck" size="xs" />
-            {tickets.tickets.map((ticket) => (
-              <span className="flex min-w-0 items-center gap-1.5" key={ticket.taskId}>
-                <span className="min-w-0 truncate">{t('tickets.chip', { title: ticket.title })}</span>
-                {ticket.projectId ? (
-                  <button className="shrink-0 text-[color:var(--lnk)] hover:underline"
-                    onClick={() => void navigate(`/projects/${ticket.projectId}/board?task=${encodeURIComponent(ticket.taskId)}`)}
-                    type="button">{t('tickets.open')}</button>
-                ) : null}
-              </span>
-            ))}
-            {tickets.hidden > 0 ? <span>{t('tickets.hidden', { count: tickets.hidden })}</span> : null}
-          </p>
-        </div>
-      ) : null}
-    </>
-  )
-}
 
 /**
  * The open conversation (docs/plans/2026-09-28-comms/inbox.md §3): one header
@@ -234,7 +173,15 @@ export const CommsReader = ({ id }: { id: string }) => {
                 </p>
               ) : null}
               <div className="px-[var(--page-gutter)] empty:hidden"><CommsAgentLine conversation={conversation} /></div>
-              <ConversationOriginChips conversationId={conversation.id} />
+              <div className="px-[var(--page-gutter)] empty:hidden">
+                <OutreachConversationChip conversationId={conversation.id} />
+              </div>
+              <div className="px-[var(--page-gutter)] empty:hidden">
+                <OutboxConversationChip conversationId={conversation.id} />
+              </div>
+              <div className="px-[var(--page-gutter)] empty:hidden">
+                <ConversationTicketsChip conversationId={conversation.id} />
+              </div>
             </div>
             <CommsTimeline
               conversation={conversation}
