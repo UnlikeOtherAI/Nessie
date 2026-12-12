@@ -147,7 +147,7 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
       + 'along with eligible alert agents.',
     inputSchema: {},
     run: (context) => withNewsletter(context, 'clients_read', async (scope) => {
-      const [preference, agents] = await Promise.all([
+      const [preference, { agents }] = await Promise.all([
         readSubscriberAlertPreference(context.prisma, scope),
         listSubscriberAlertAgents(context.prisma, scope),
       ])

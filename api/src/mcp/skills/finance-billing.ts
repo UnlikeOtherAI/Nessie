@@ -17,7 +17,7 @@ export const financeBillingSkill: SectionSkill = {
     'invoice ledger `ledgerId` ← nessie_finance_overview',
   ],
   rules: [
-    'Drafts are intent only (nessie_finance_draft_write; delete uses the delete runner).',
+    'Saving a draft does not issue an invoice. Find draft actions here. Discard drafts with the delete runner.',
     'Review facts with nessie_finance_billing_review before requesting approval. Find the applicable proposal tool in the billing section.',
     'The person approves every issuance, evidence, mail, issuer, settlement, allocation, refund and dispute proposal in Finance.',
     'Previewing a ticket original (nessie_finance_draft_get with `mode` ticket_file) also needs `boards_read`; reading a mail attempt (nessie_finance_billing_review with `mode` mail_attempt) needs `mail_read`.',

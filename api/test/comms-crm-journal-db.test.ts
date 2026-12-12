@@ -92,12 +92,12 @@ dbTest('journal confirmation reauthorizes the exact human, team, object, record 
   assert.equal(pending.state, 'confirmation')
   if (pending.state !== 'confirmation') return
   const before = calls.length
-  for (const family of ['object', 'relation']) assert.equal((await mcp.call(`${family}_confirm`, {
+  for (const family of ['object', 'relation']) assert.equal((await mcp.call('confirm', { target: family,
     ...(family === 'relation' ? { objectId: scope.objectId, recordId } : {}),
     confirmation: { continuation: pending.continuation, confirmed: true },
   })).code, 'CRM_CONFIRMATION_INVALID', 'a sealed journal token cannot substitute another family')
   mcp.scopes(['clients_read'])
-  assert.equal((await mcp.call('journal_confirm', { objectId: scope.objectId, recordId,
+  assert.equal((await mcp.call('confirm', { target: 'journal', objectId: scope.objectId, recordId,
     confirmation: { continuation: pending.continuation, confirmed: true } })).scope, 'clients_write')
   mcp.scopes(['clients_read', 'clients_write'])
   await assert.rejects(service.read(actor, { ...scope, teamId: randomUUID() }, 'timeline', { limit: 20 }),
@@ -119,7 +119,7 @@ dbTest('journal confirmation reauthorizes the exact human, team, object, record 
   await assert.rejects(service.confirm(actor, scope, pending.continuation), /CRM_RECORD_CHANGED/)
   redirected = false
   assert.equal(calls.filter(row => row.tool === 'crm_note_add').length, 1)
-  assert.deepEqual(await mcp.call('journal_confirm', { objectId: scope.objectId, recordId,
+  assert.deepEqual(await mcp.call('confirm', { target: 'journal', objectId: scope.objectId, recordId,
     confirmation: { continuation: pending.continuation, confirmed: true } }), { state: 'done' })
   const writes = calls.filter(row => row.tool === 'crm_note_add')
   assert.deepEqual(writes[0]?.args, writes[1]?.args)
@@ -132,10 +132,10 @@ dbTest('journal confirmation reauthorizes the exact human, team, object, record 
   const link = await mcp.call('relation_write', { objectId: scope.objectId, recordId, relation })
   assert.equal(link.state, 'confirmation')
   const confirmation = { continuation: link.continuation, confirmed: true }
-  assert.equal((await mcp.call('relation_confirm', { objectId: scope.objectId, recordId: 'another-record',
+  assert.equal((await mcp.call('confirm', { target: 'relation', objectId: scope.objectId, recordId: 'another-record',
     confirmation })).code, 'CRM_CONFIRMATION_INVALID')
   assert.equal(calls.filter(row => row.tool === 'crm_link').length, 1)
-  assert.deepEqual(await mcp.call('relation_confirm', { objectId: scope.objectId, recordId, confirmation }),
+  assert.deepEqual(await mcp.call('confirm', { target: 'relation', objectId: scope.objectId, recordId, confirmation }),
     { state: 'done' })
   const links = calls.filter(row => row.tool === 'crm_link')
   assert.deepEqual(links[0]?.args, links[1]?.args)

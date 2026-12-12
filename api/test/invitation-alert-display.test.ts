@@ -157,10 +157,12 @@ test('registered alerts GET preserves row/paging/action references, including mi
       expiresAt: metadata.expiresAt } }
   const source = body([])
   const wire = transport(source)
-  type Scoped = { AND: Array<{ organizationId?: string; userId?: string } & Partial<Scoped>> }
+  type Scoped = { organizationId?: string; userId?: string; AND?: Scoped[] }
   // Every read is pinned to the recipient: the page window directly, its visible rows through the predicate.
   const scope = (where: Scoped) => {
-    const first = where.AND[0]?.organizationId === undefined ? where.AND[0]?.AND?.[0] : where.AND[0]
+    // The kind query uses the recipient directly. Windows and visibility nest it under AND.
+    const predicate = where.AND?.[0] ?? where
+    const first = predicate.organizationId === undefined ? predicate.AND?.[0] : predicate
     assert.equal(first?.organizationId, organizationId)
     assert.equal(first?.userId, userId)
   }

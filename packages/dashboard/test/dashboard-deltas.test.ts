@@ -60,11 +60,18 @@ const createContext = (
         return { count: 1 }
       },
     },
-    dashboardDataSource: { findFirst: async () => ({
-      kind: sourceBasis ? 'static' : 'http',
-      material: sourceBasis ? { id: 'material' } : null,
-      outputColumns: [{ key: 'value', label: 'Value', type: 'number', nullable: false }],
-    }) },
+    dashboardDataSource: {
+      findFirst: async () => ({
+        kind: sourceBasis ? 'static' : 'http',
+        material: sourceBasis ? { id: 'material' } : null,
+        outputColumns: [{ key: 'value', label: 'Value', type: 'number', nullable: false }],
+      }),
+      findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
+        where.id.in.includes(sourceId) ? [{
+          id: sourceId, kind: sourceBasis ? 'static' : 'http',
+          material: sourceBasis ? { id: 'material', accessBasis: sourceBasis } : null,
+        }] : [],
+    },
     channel: {
       findMany: async () => integrated ? [{ id: channelId }] : [],
       updateMany: async () => ({ count: integrated ? 1 : 0 }),
@@ -90,8 +97,6 @@ const createContext = (
         mutations.get(input.where.dashboardId_mutationId.mutationId) ?? null,
     },
     dashboardGrant: { findMany: async () => [] },
-    dashboardSourceMaterial: { findMany: async (input: { where: { sourceId: { in: string[] } } }) =>
-      sourceBasis && input.where.sourceId.in.includes(sourceId) ? [{ sourceId, accessBasis: sourceBasis }] : [] },
     dashboardVersion: {
       findMany: async () => [],
       upsert: async () => ({}),
