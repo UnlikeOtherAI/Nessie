@@ -2,8 +2,7 @@ import { ChannelActionButton } from '../../shared/interface/ChannelActionButton'
 import { Suspense, useEffect, useState, useRef, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
-import { faBullseye, faPaperclip } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../../primitives/icons'
 import {
   MentionInput,
   type AgentMention,
@@ -286,7 +285,7 @@ export const ChannelComposer = ({
             {canSetGoal ? <button className={toolbarButtonClass} disabled={!canSend || composerLocked} type="button"
               data-testid="set-goal" onClick={() => onSubmitText(t('composer.goalRequest', { objective: message }),
                 mentionRef.current?.getAgentMentions() ?? [], { explicitGoalIntent: true })}
-              title={t('composer.setGoal')} aria-label={t('composer.setGoal')}><FontAwesomeIcon icon={faBullseye} aria-hidden /></button> : null}
+              title={t('composer.setGoal')} aria-label={t('composer.setGoal')}><Icon name="target" size="md" /></button> : null}
             {researchButton ? (
               <button
                 aria-label={researchButton.title}
@@ -338,7 +337,7 @@ export const ChannelComposer = ({
               title={t('composer.attachFiles')}
               type="button"
             >
-              <FontAwesomeIcon className="admin-compose-action-icon h-4 w-4" icon={faPaperclip} />
+              <Icon className="admin-compose-action-icon" name="paperclip" size="md" />
             </button>
             <input
               className="hidden"

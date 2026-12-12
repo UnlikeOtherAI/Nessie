@@ -16,7 +16,14 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { approvalKeys } from '../approvals/keys'
 import { useSessionTeam } from '../projects/hooks'
 import { useIntegratedProducts } from './hooks'
-import { integratedProductsKeyPrefix, mcpKeys } from './keys'
+import {
+  DEEP_CRM_APP_PATH,
+  DEEP_CRM_DEPENDENT_KEY_PREFIXES,
+  deepCrmAgentToolsKey,
+  deepCrmAgentToolsKeyPrefix,
+  deepCrmToolGroupsKey,
+  deepCrmToolGroupsKeyPrefix,
+} from './keys'
 
 /**
  * The admin's reads and writes about DeepCRM as a source of agent tools
@@ -29,36 +36,24 @@ import { integratedProductsKeyPrefix, mcpKeys } from './keys'
  * products list's `crm` block rather than re-deriving it from enablement rows.
  */
 
-export { DEEP_CRM_PRODUCT_SLUG }
+export {
+  DEEP_CRM_APP_PATH,
+  DEEP_CRM_DEPENDENT_KEY_PREFIXES,
+  DEEP_CRM_PRODUCT_SLUG,
+  deepCrmAgentToolsKey,
+  deepCrmAgentToolsKeyPrefix,
+  deepCrmToolGroupsKey,
+  deepCrmToolGroupsKeyPrefix,
+}
 
 export const DEEP_CRM_AGENT_TOOLS_PATH = '/api/integrations/products/deep-crm/agent-tools'
 export const DEEP_CRM_TOOL_GROUPS_PATH = '/api/integrations/products/deep-crm/tool-groups'
 export const DEEP_CRM_SYNC_PATH = '/api/integrations/products/deep-crm/sync'
-export const DEEP_CRM_APP_PATH = '/admin/apps/deep-crm'
 /** The Access tab anchor that opens the agent's DeepCRM section (`ToolPicker`). */
 export const DEEP_CRM_TOOLS_ANCHOR = 'agent-tool-deep-crm'
 
 export const agentDeepCrmToolsPath = (agentId: string): string =>
   `/admin/agents/${encodeURIComponent(agentId)}?tab=access#${DEEP_CRM_TOOLS_ANCHOR}`
-
-/**
- * The agent-tools read's cache identity: the viewer's entitlement decides what
- * comes back (which teams, `viewerCanGrant`), so the viewer is part of it. The
- * prefix lets a grant or a sync reach every agent's copy at once.
- */
-export const deepCrmAgentToolsKeyPrefix =
-  ['integrations', 'products', 'deep-crm', 'agent-tools'] as const
-
-export const deepCrmAgentToolsKey = (
-  viewer: { organizationId: string; teamId: string; userId: string },
-  agentId: string,
-) => [
-  ...deepCrmAgentToolsKeyPrefix,
-  viewer.organizationId,
-  viewer.teamId,
-  viewer.userId,
-  agentId,
-] as const
 
 /** Which DeepCRM tools this agent holds, per team the viewer can see — member-safe. */
 export const useDeepCrmAgentTools = (agentId: string | null, enabled = true) => {
@@ -80,17 +75,6 @@ export const useDeepCrmAgentTools = (agentId: string | null, enabled = true) => 
   })
 }
 
-/** The About tab's read: the session team's DeepCRM tools by group, no agent. */
-export const deepCrmToolGroupsKeyPrefix =
-  ['integrations', 'products', 'deep-crm', 'tool-groups'] as const
-
-export const deepCrmToolGroupsKey = (viewer: { organizationId: string; teamId: string; userId: string }) => [
-  ...deepCrmToolGroupsKeyPrefix,
-  viewer.organizationId,
-  viewer.teamId,
-  viewer.userId,
-] as const
-
 /** What the session team's DeepCRM offers agents, group by group (the About tab). */
 export const useDeepCrmToolGroups = (enabled = true) => {
   const apiClient = useApiClient()
@@ -104,19 +88,6 @@ export const useDeepCrmToolGroups = (enabled = true) => {
     queryKey: viewer ? deepCrmToolGroupsKey(viewer) : [...deepCrmToolGroupsKeyPrefix, 'none'],
   })
 }
-
-/**
- * Every read a change to a team's DeepCRM makes stale: the products list's
- * `crm` verdict, each agent's DeepCRM tools, the About tab's groups and the
- * tool registry. A Refresh, a Sync as me and the realtime
- * `integration.product.updated` frame all read these again.
- */
-export const DEEP_CRM_DEPENDENT_KEY_PREFIXES = [
-  integratedProductsKeyPrefix,
-  deepCrmAgentToolsKeyPrefix,
-  deepCrmToolGroupsKeyPrefix,
-  mcpKeys.tools,
-] as const
 
 /**
  * Read every agent's DeepCRM verdicts again, resolving once the mounted ones

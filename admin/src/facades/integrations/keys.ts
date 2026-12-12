@@ -76,3 +76,36 @@ export const toolPolicyTargetsKey = (scope: {
   scope.userId,
   scope.isOrganizationAdmin ? 'admin' : 'member',
 ] as const
+
+export const DEEP_CRM_APP_PATH = '/admin/apps/deep-crm'
+
+export const deepCrmAgentToolsKeyPrefix =
+  ['integrations', 'products', 'deep-crm', 'agent-tools'] as const
+
+export const deepCrmAgentToolsKey = (
+  viewer: { organizationId: string; teamId: string; userId: string },
+  agentId: string,
+) => [
+  ...deepCrmAgentToolsKeyPrefix,
+  viewer.organizationId,
+  viewer.teamId,
+  viewer.userId,
+  agentId,
+] as const
+
+export const deepCrmToolGroupsKeyPrefix =
+  ['integrations', 'products', 'deep-crm', 'tool-groups'] as const
+
+export const deepCrmToolGroupsKey = (viewer: { organizationId: string; teamId: string; userId: string }) => [
+  ...deepCrmToolGroupsKeyPrefix,
+  viewer.organizationId,
+  viewer.teamId,
+  viewer.userId,
+] as const
+
+export const DEEP_CRM_DEPENDENT_KEY_PREFIXES = [
+  integratedProductsKeyPrefix,
+  deepCrmAgentToolsKeyPrefix,
+  deepCrmToolGroupsKeyPrefix,
+  mcpKeys.tools,
+] as const

@@ -1,14 +1,17 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
+import { useOpenedOnce } from '../../hooks/useOpenedOnce'
 import { useViewport } from '../../hooks/useViewport'
 import { nativeChromeOverlayOwner, subscribeNativeChromeSuspended } from '../../navigation/full-bleed-layers'
 import { siteAgentRailMode, useSiteAgentDrawer, useSiteAgentRail } from '../../providers/site-agent-context'
 import { OverlayPortal } from '../overlays/OverlayPortal'
 import { useOverlay } from '../overlays/useOverlay'
-import { HelpRail } from './HelpRail'
 import { ColumnEdgeResizer } from './ColumnEdgeResizer'
 import { SIDE_PANEL_MIN_WIDTH, useSidePanelGeometry } from '../../hooks/useSidePanelGeometry'
+
+const HelpRail = lazyDoorway(() => import('./HelpRail').then((module) => module.HelpRail))
 
 const NEVER_CHANGES = () => () => undefined
 const ZERO = () => 0
@@ -81,10 +84,11 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
   const setChatVisible = drawer?.setChatVisible
   useEffect(() => { setChatVisible?.(chatVisible) }, [chatVisible, setChatVisible])
   const visible = wide ? open : open || overlay.mounted
+  const railOpenedOnce = useOpenedOnce(open)
   return <div className="flex min-h-0 min-w-0 flex-1">
     <div className="flex min-h-0 min-w-0 flex-1">{children}</div>
     <div className="shrink-0" ref={anchor} style={{ width: wide && open ? geometry.panelWidth : 0 }} />
-    {enabled ? <OverlayPortal>
+    {enabled && railOpenedOnce ? <OverlayPortal>
       <div {...overlay.scrimProps} data-nessie-assistant-panel data-nessie-site-agent-ignore
         style={{ position: 'fixed', inset: 0, ...overlay.layerStyle,
           // A docked rail is part of the page, below its menus. Only Help explicitly
@@ -104,9 +108,11 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
               if (commit) geometry.resizePanelWithKeyboard(width)
               else geometry.resizePanel(width)
             }} /> : null}
-          <HelpRail global hasHelp={Boolean(help)} id="site-agent-global-help" onClose={close}>
-            {help}
-          </HelpRail>
+          <Suspense fallback={null}>
+            <HelpRail global hasHelp={Boolean(help)} id="site-agent-global-help" onClose={close}>
+              {help}
+            </HelpRail>
+          </Suspense>
         </div>
       </div>
     </OverlayPortal> : null}

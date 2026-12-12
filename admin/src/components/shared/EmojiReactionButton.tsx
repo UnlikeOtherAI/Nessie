@@ -1,8 +1,7 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
-import { faFaceSmile } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import { Popover } from '../overlays/Popover'
+import { Icon } from '../primitives/icons'
 import { EmojiPickerPanel } from './EmojiPickerPanel'
 
 /**
@@ -53,19 +52,21 @@ export const EmojiReactionButton = ({
         title={label}
         type="button"
       >
-        {icon ?? <FontAwesomeIcon icon={faFaceSmile} />}
+        {icon ?? <Icon name="smile" size="md" />}
       </button>
-      <Popover
-        anchorRef={triggerRef}
-        className="admin-msg-emoji-menu"
-        id={pickerId}
-        label={label}
-        onClose={() => setOpen(false)}
-        open={open}
-        role="menu"
-      >
-        <EmojiPickerPanel onSelect={pick} />
-      </Popover>
+      {open ? (
+        <Popover
+          anchorRef={triggerRef}
+          className="admin-msg-emoji-menu"
+          id={pickerId}
+          label={label}
+          onClose={() => setOpen(false)}
+          open
+          role="menu"
+        >
+          <EmojiPickerPanel onSelect={pick} />
+        </Popover>
+      ) : null}
     </div>
   )
 }

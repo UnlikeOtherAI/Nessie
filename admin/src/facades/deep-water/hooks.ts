@@ -18,7 +18,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useIsOrganizationAdmin } from '../auth/hooks'
 import { useIntegratedProducts } from '../integrations/hooks'
 import { usePagedList } from '../pagination/usePagedList'
-import { deepWaterKeys, type DeepWaterViewerScope } from './keys'
+import { DEEP_WATER_PRODUCT_SLUG, deepWaterKeys, type DeepWaterViewerScope } from './keys'
 
 /**
  * The reads behind every DeepWater research surface in the admin: the
@@ -31,7 +31,7 @@ import { deepWaterKeys, type DeepWaterViewerScope } from './keys'
  * handled once in the shell (`useDeepWaterRunEvents`).
  */
 
-export const DEEP_WATER_PRODUCT_SLUG = 'deep-water'
+export { DEEP_WATER_PRODUCT_SLUG }
 export const RESEARCH_RUNS_PATH = '/api/integrations/products/deep-water/research-runs'
 
 export const researchRunPath = (runId: string): string =>

@@ -21,6 +21,8 @@ const scopeParts = (scope: DeepWaterViewerScope) =>
 
 const root = ['deep-water-research'] as const
 
+export const DEEP_WATER_PRODUCT_SLUG = 'deep-water'
+
 export const deepWaterKeys = {
   all: root,
   /** Every page of every viewer's Knowledge › Research list. */
