@@ -35,13 +35,17 @@ export const reportPageNotFound = (): void => {
 }
 
 /**
- * Defers downloading `@sentry/browser` (~84 kB) until after entry evaluation
- * while buffering early errors and 404s so nothing is lost before it loads.
+ * Load the SDK separately from the entry and capture startup errors until its
+ * own global handlers are installed.
  */
 export const installErrorReporting = (dsn: string | undefined): ErrorReporter => {
   // The recipient's URL is itself the credential. Keep it out of diagnostics.
   if (!dsn || !import.meta.env.PROD || isSharedDocumentLocation(window.location.pathname)) return () => undefined
   active = true
+  const captureError = (event: ErrorEvent) => reportError(event.error ?? event.message, 'javascript')
+  const captureRejection = (event: PromiseRejectionEvent) => reportError(event.reason, 'promise')
+  window.addEventListener('error', captureError)
+  window.addEventListener('unhandledrejection', captureRejection)
   void import('./error-reporting').then((module) => {
     module.installErrorReporting(dsn)
     loaded = module
@@ -52,6 +56,9 @@ export const installErrorReporting = (dsn: string | undefined): ErrorReporter =>
   }).catch(() => {
     active = false
     pending.length = 0
+  }).finally(() => {
+    window.removeEventListener('error', captureError)
+    window.removeEventListener('unhandledrejection', captureRejection)
   })
   return reportError
 }

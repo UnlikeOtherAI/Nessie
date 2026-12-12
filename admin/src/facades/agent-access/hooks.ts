@@ -225,6 +225,7 @@ export const useAgentAccessCredentialMailboxes = (input: {
 
 export const useExpandProgramTeams = () =>
   useApiMutation<unknown, { credentialId: string; mode: 'current' | 'all'; teamId: string; mailboxSelections?: string[] }>({
+    waitForInvalidation: true,
     invalidate: (_data, input) => [
       agentAccessKeys.credentials,
       agentAccessKeys.credentialMailboxes(input.credentialId, input.teamId),

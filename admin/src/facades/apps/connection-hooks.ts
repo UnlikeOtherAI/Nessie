@@ -18,6 +18,7 @@ export const useDisconnectAppConnection = () =>
 
 export function useSetAppAudience() {
   return useApiMutation({
+    waitForInvalidation: true,
     invalidate: APPS_INVALIDATE,
     mutationFn: (
       api,
@@ -34,6 +35,7 @@ export function useSetAppAudience() {
 
 export const useSetAppToolset = () =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: APPS_INVALIDATE,
     mutationFn: (api, { id, full }: { id: string; full: boolean }) =>
       api.post(`${connectionPath(id)}/toolset`, { full }),

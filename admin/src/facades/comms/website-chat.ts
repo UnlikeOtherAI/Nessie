@@ -42,6 +42,7 @@ export const useWebsiteChatFolderCandidates = (endpointId: string, enabled: bool
 
 export const useCreateWebsiteChat = () =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [customerCommsKeys.endpoints()],
     mutationFn: async (api, input: WebsiteChatCreateInput) =>
       WebsiteChatCreateResponseSchema.parse(await api.post('/api/comms/website-chat', input)),
@@ -59,6 +60,7 @@ export const usePatchWebsiteChat = (endpointId: string) =>
 
 export const useRotateWebsiteChatKey = (endpointId: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [customerCommsKeys.websiteChat(endpointId)],
     mutationFn: async (api) => WebsiteChatKeyRotationSchema.parse(await api.post(`${widgetPath(endpointId)}/key`, {})),
   })
@@ -79,6 +81,7 @@ export const useEnableWebsiteChatSupport = (endpointId: string) =>
 
 export const useRemoveWebsiteChat = (endpointId: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [customerCommsKeys.endpoints(), customerCommsKeys.websiteChat(endpointId)],
     mutationFn: async (api) => RemovedSchema.parse(await api.delete(widgetPath(endpointId), { remove: true })),
   })

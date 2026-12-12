@@ -86,6 +86,7 @@ export const useModelResidency = (scope: ModelResidencyScope, teamId?: string, e
 
 const useResidencyWrite = <Body extends object>(path: string) =>
   useApiMutation<unknown, Body>({
+    waitForInvalidation: true,
     invalidate: [inferenceModelKeys.tiers],
     mutationFn: (apiClient, body) => apiClient.put<unknown>(path, body),
   })

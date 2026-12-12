@@ -20,6 +20,7 @@ export const useEmailReplyConsentAction = (triggerId: string) =>
     mutationFn: async (api, action: { kind: 'approve'; consentId: string; duration: EmailReplyDuration }
       | { kind: 'revoke'; consentId: string }) => api.post(`${consentPath(triggerId)}/${action.consentId}/${action.kind}`,
       action.kind === 'approve' ? { duration: action.duration } : {}),
+    waitForInvalidation: true,
     invalidate: [triggerKeys.emailReplyConsent(triggerId)],
   })
 

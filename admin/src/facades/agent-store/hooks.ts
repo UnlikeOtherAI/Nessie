@@ -119,6 +119,7 @@ export const useAgentInstallPlan = (slug: string | undefined, enabled: boolean) 
 
 export const useInstallAgentListing = (slug: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [agentStoreKeys.all, agentKeys.all],
     mutationFn: (api, body: AgentInstallRequest) =>
       api.post<AgentInstallResult>(`/api/agent-store/listings/${encodeURIComponent(slug)}/install`, body),
@@ -127,6 +128,7 @@ export const useInstallAgentListing = (slug: string) =>
 /** Files the learned memories that were not loaded when the agent was added. */
 export const useLoadLearnedMemories = (agentId: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [agentStoreKeys.publication(agentId)],
     mutationFn: (api) =>
       api.post<AgentStoreOrigin>(`/api/agents/${encodeURIComponent(agentId)}/store/load-learned`, {}),

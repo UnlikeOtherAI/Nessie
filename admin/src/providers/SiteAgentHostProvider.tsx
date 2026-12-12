@@ -147,7 +147,8 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
     handle.current?.close()
   }, [])
   const closeFallback = useCallback(() => setFallbackOpen(false), [setFallbackOpen])
-  const retryPilot = useCallback(() => { void pilot.refetch() }, [pilot])
+  const { refetch: refetchPilot } = pilot
+  const retryPilot = useCallback(() => { void refetchPilot() }, [refetchPilot])
   const value = useMemo(() => ({
     enabled, mode, setMode, show, fallbackOpen, closeFallback,
     registerRail, mount, suspend, setChatVisible, chatOpen, actionHidden, overlayRequest, globalRail: true,

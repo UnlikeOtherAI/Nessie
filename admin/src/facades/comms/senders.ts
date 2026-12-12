@@ -30,6 +30,7 @@ export const useCommsSender = (anchorId: string, identityId: string, endpointId?
 
 export const useRequestCommsSender = (anchorId: string, identityId: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: (result) => [customerCommsKeys.all, threadKeys.messages(result.threadId)],
     mutationFn: (
       api,

@@ -18,5 +18,6 @@ export const useSetPersonalAutomationAuthorization = (triggerId: string) =>
     mutationFn: (api, input) =>
       api.post(`/api/triggers/${triggerId}/personal-inference-authorization`, input),
     // Settled only once the status is read again, so the switch never shows the old state in between.
+    waitForInvalidation: true,
     invalidate: [triggerKeys.personalAuthorization(triggerId)],
   })

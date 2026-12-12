@@ -37,6 +37,7 @@ type AgentModelFields = {
 
 export const useRestoreAgentCoreDocument = (agentId: string) =>
   useApiMutation<void, z.infer<typeof RestoreAgentCoreDocumentBodySchema>>({
+    waitForInvalidation: true,
     invalidate: [agentKeys.documents(agentId)],
     mutationFn: (apiClient, input) => apiClient.post<void>(`/api/agents/${agentId}/core-documents/restore`, input),
     onError: () => undefined,
@@ -158,6 +159,7 @@ export const useCloneAgent = () =>
 
 export const useDeleteAgent = () =>
   useApiMutation<void, string>({
+    waitForInvalidation: true,
     invalidate: [agentKeys.all, channelKeys.all, knowledgeKeys.spaces, knowledgeKeys.rootNavigation],
     mutationFn: (api, agentId) => api.delete<void>(`/api/agents/${agentId}?deleteDocuments=true`),
   })

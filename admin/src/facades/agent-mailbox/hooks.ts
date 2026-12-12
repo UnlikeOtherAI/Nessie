@@ -122,6 +122,7 @@ export type MailboxMessageAction = 'spam' | 'block' | 'restore' | 'release'
 
 export const useMailboxFolderAction = (agentId: string | undefined) =>
   useApiMutation<{ messageId: string; folder: string }, { messageId: string; action: MailboxMessageAction }>({
+    waitForInvalidation: true,
     invalidate: [agentMailboxKeys.all],
     mutationFn: (api, { messageId, action }) => api.post(`/api/agents/${agentId}/mailbox/messages/${messageId}/${action}`, {}),
   })

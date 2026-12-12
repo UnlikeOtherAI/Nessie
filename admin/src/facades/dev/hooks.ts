@@ -78,6 +78,7 @@ export const useDevMachines = (enabled = true) => {
 export const useSaveDevMachineSettings = (machineId: string) => {
   const context = useContextKey()
   return useApiMutation({
+    waitForInvalidation: true,
     invalidate: [devKeys.machines(context)],
     mutationFn: (api, update: DevMachineSettingsUpdate) =>
       api.put(`/api/executors/${machineId}/dev-settings`, update, undefined, DevMachineSettingsSchema),
@@ -88,11 +89,13 @@ export const useDevMachinePause = (machineId: string) => {
   const context = useContextKey()
   const invalidate = [devKeys.machines(context)] as const
   const pause = useApiMutation({
+    waitForInvalidation: true,
     invalidate,
     mutationFn: (api, body: DevPauseBody) =>
       api.post(`/api/executors/${machineId}/dev-pause`, body, undefined, DevPauseSchema),
   })
   const resume = useApiMutation({
+    waitForInvalidation: true,
     invalidate,
     mutationFn: (api) => api.delete<void>(`/api/executors/${machineId}/dev-pause`),
   })
@@ -101,6 +104,7 @@ export const useDevMachinePause = (machineId: string) => {
 
 export const useSetAgentPausesWork = (machineId: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [executorKeys.access(machineId)],
     mutationFn: (api, { agentId, pausesWork }: { agentId: string; pausesWork: boolean }) =>
       api.put(`/api/executors/${machineId}/agents`, { agentId, state: 'allowed', manageDevWork: pausesWork }),
@@ -137,16 +141,19 @@ export const useDevEnvironmentWrites = () => {
   const context = useContextKey()
   const invalidate = [devKeys.environments(context)] as const
   const add = useApiMutation({
+    waitForInvalidation: true,
     invalidate,
     mutationFn: (api, body: DevEnvironmentCreate) =>
       api.post('/api/dev/environments', body, undefined, DevEnvironmentSchema),
   })
   const bind = useApiMutation({
+    waitForInvalidation: true,
     invalidate,
     mutationFn: (api, { id, ...body }: DevEnvironmentUpdate & { id: string }) =>
       api.patch(`/api/dev/environments/${id}`, body, undefined, DevEnvironmentSchema),
   })
   const remove = useApiMutation({
+    waitForInvalidation: true,
     invalidate,
     mutationFn: (api, id: string) => api.delete<void>(`/api/dev/environments/${id}`),
   })

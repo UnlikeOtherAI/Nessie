@@ -38,6 +38,7 @@ export const useAgentStoreSubmissionItem = (versionId: string | undefined, itemI
 
 export const useDecideAgentStoreSubmission = (versionId: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [agentStoreKeys.all],
     mutationFn: (api, body: AgentStoreReviewDecisionBody) =>
       api.post(`${submissionPath(versionId)}/decision`, body),

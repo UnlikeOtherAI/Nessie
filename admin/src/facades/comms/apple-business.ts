@@ -13,6 +13,7 @@ export function useAppleBusinessChannel({ teamId, enabled, onConnected }: {
     queryKey: customerCommsKeys.appleBusiness(teamId),
   })
   const connect = useApiMutation({
+    waitForInvalidation: true,
     invalidate: [customerCommsKeys.all],
     mutationFn: (api) => api.post('/api/comms/apple-business/connect', {}, undefined, z.object({ id: z.string().uuid() })),
     onSuccess: ({ id }) => { onConnected(id) },

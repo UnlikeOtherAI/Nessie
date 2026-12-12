@@ -67,6 +67,7 @@ export const useIterations = (projectId?: string) =>
 
 export const useCreateIteration = (projectId: string) =>
   useApiMutation<Iteration, CreateIterationInput>({
+    waitForInvalidation: true,
     invalidate: [iterationKeys.forProject(projectId)],
     mutationFn: (api, input) => api.post(`/api/projects/${projectId}/iterations`, input),
     onError: (error, _vars, { queryClient }) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),

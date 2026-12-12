@@ -80,6 +80,7 @@ export const useAgentStoreVersionItem = (
 
 export const useCreateAgentStoreDraft = (agentId: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [agentStoreKeys.all],
     mutationFn: (api, body: AgentStoreDraftBody) =>
       api.post<AgentStoreDraftResult>(`${agentPath(agentId)}/store/versions`, body),
@@ -95,15 +96,18 @@ export const useAgentStoreVersionActions = (versionId: string) => {
   ]
 
   const patchVersion = useApiMutation({
+    waitForInvalidation: true,
     invalidate: versionKey,
     mutationFn: (api, body: AgentStoreVersionPatch) => api.patch(versionPath(versionId), body),
   })
   const patchItem = useApiMutation({
+    waitForInvalidation: true,
     invalidate: itemKeys,
     mutationFn: (api, input: { itemId: string; patch: AgentStoreItemPatch }) =>
       api.patch(`${versionPath(versionId)}/items/${encodeURIComponent(input.itemId)}`, input.patch),
   })
   const decideFinding = useApiMutation({
+    waitForInvalidation: true,
     invalidate: itemKeys,
     mutationFn: (api, input: { findingId: string; itemId: string; keep: boolean }) =>
       api.put(
@@ -112,18 +116,22 @@ export const useAgentStoreVersionActions = (versionId: string) => {
       ),
   })
   const prepareAgain = useApiMutation({
+    waitForInvalidation: true,
     invalidate: versionKey,
     mutationFn: (api) => api.post(`${versionPath(versionId)}/prepare`, {}),
   })
   const publish = useApiMutation({
+    waitForInvalidation: true,
     invalidate: storeKey,
     mutationFn: (api) => api.post<AgentStorePublishResult>(`${versionPath(versionId)}/publish`, {}),
   })
   const takeBack = useApiMutation({
+    waitForInvalidation: true,
     invalidate: storeKey,
     mutationFn: (api) => api.post(`${versionPath(versionId)}/take-back`, {}),
   })
   const discard = useApiMutation({
+    waitForInvalidation: true,
     invalidate: storeKey,
     mutationFn: (api) => api.delete(versionPath(versionId)),
   })
@@ -133,12 +141,14 @@ export const useAgentStoreVersionActions = (versionId: string) => {
 
 export const useWithdrawAgentListing = (slug: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [agentStoreKeys.all],
     mutationFn: (api) => api.post(`/api/agent-store/listings/${encodeURIComponent(slug)}/withdraw`, {}),
   })
 
 export const useRemoveAgentListing = (slug: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [agentStoreKeys.all],
     mutationFn: (api, reason: string) =>
       api.post(`/api/agent-store/listings/${encodeURIComponent(slug)}/remove`, { reason }),

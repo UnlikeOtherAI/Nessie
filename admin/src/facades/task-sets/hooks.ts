@@ -48,30 +48,35 @@ export const useTaskSetItem = (setId: string, itemId?: string) =>
 
 export const useCreateTaskSet = () =>
   useApiMutation<TaskSetRecord, TaskSetCreate>({
+    waitForInvalidation: true,
     invalidate: [taskSetKeys.all],
     mutationFn: (api, input) => api.post('/api/task-sets', input, undefined, TaskSetRecordSchema),
   })
 
 export const useUpdateTaskSet = (id: string) =>
   useApiMutation<TaskSetRecord, TaskSetUpdate>({
+    waitForInvalidation: true,
     invalidate: [taskSetKeys.all],
     mutationFn: (api, input) => api.patch(`/api/task-sets/${id}`, input, undefined, TaskSetRecordSchema),
   })
 
 export const useTaskSetAction = (id: string) =>
   useApiMutation<TaskSetRecord, TaskSetAction>({
+    waitForInvalidation: true,
     invalidate: [taskSetKeys.all],
     mutationFn: (api, input) => api.post(`/api/task-sets/${id}/actions`, input, undefined, TaskSetRecordSchema),
   })
 
 export const useAddTaskSetItem = (id: string) =>
   useApiMutation<TaskSetItemRecord[], TaskSetItemInput>({
+    waitForInvalidation: true,
     invalidate: [taskSetKeys.all],
     mutationFn: (api, input) => api.post(`/api/task-sets/${id}/items`, { items: [input] }, undefined, TaskSetItemRecordSchema.array()),
   })
 
 export const useUpdateTaskSetItem = (setId: string, itemId: string) =>
   useApiMutation<TaskSetItemRecord, TaskSetItemUpdate>({
+    waitForInvalidation: true,
     invalidate: [taskSetKeys.all],
     mutationFn: (api, input) => api.patch(`/api/task-sets/${setId}/items/${itemId}`, input, undefined, TaskSetItemRecordSchema),
   })

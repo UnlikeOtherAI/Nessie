@@ -37,6 +37,7 @@ export const useClientsSmsNumbers = (audience: Audience, enabled = true) => {
 
 export const useClientsSmsConnection = () =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [customerCommsKeys.all],
     mutationFn: async (api, choice: { audience: Audience; id: string; revision: number }) =>
       z.object({ endpointId: z.string().uuid() }).parse(await api.post('/api/comms/sms/connect', choice)),

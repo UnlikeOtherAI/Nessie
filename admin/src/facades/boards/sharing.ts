@@ -44,6 +44,7 @@ export const useBoardSharing = (projectId: string, boardId: string) => {
     queryKey,
   })
   const save = useApiMutation({
+    waitForInvalidation: true,
     invalidate: [queryKey],
     mutationFn: (
       client,

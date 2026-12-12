@@ -34,6 +34,7 @@ export const useUpdateCommsTranslationSettings = () =>
 
 export const useUpdateContactLanguagePolicy = (contactId: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [commsContactKeys.detail(contactId), customerCommsKeys.all],
     mutationFn: async (api, input: CommsContactLanguagePolicy) =>
       CommsContactLanguagePolicySchema.parse(

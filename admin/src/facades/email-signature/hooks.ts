@@ -62,6 +62,7 @@ type SignatureWrite = { id: string; template: NamedSignatureBody }
 
 export const useSaveNamedSignature = () =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [emailSignatureKeys.catalogs],
     mutationFn: (api, write: SignatureWrite) => ('id' in write
       ? api.put(`${BASE}/templates/${encodeURIComponent(write.id)}`, write.template, undefined, NamedSignatureSchema)

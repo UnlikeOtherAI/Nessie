@@ -51,6 +51,7 @@ export type SyncCommand =
 
 export const useHubSpotSyncCommand = (viewer: string, team: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [hubSpotSyncKeys.viewer(viewer)],
     mutationFn: async (api, command: SyncCommand) => {
       const base = path(team)

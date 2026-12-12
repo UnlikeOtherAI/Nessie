@@ -11,6 +11,7 @@ export type BulkReadScope =
 export const useBulkRead = () => {
   const { t } = useTranslation('inbox')
   const mutation = useApiMutation<unknown, BulkReadScope>({
+    waitForInvalidation: true,
     invalidate: [threadKeys.activityRoot],
     mutationFn: (api, { kind, ...scope }) =>
       kind === 'threads' ? api.post('/api/threads/activity/read', {}) : api.post('/api/channels/unread/read', scope),

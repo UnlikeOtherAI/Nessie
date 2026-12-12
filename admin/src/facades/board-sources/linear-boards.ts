@@ -16,6 +16,7 @@ export const useLinearBoardSetup = (projectId: string, sourceId: string) =>
 export const usePutLinearBoardSetup = (projectId: string, sourceId: string) =>
   useApiMutation({
     // A save can create boards and re-home tickets in several destination projects.
+    waitForInvalidation: true,
     invalidate: [projectKeys.all, taskKeys.all],
     mutationFn: (apiClient, body: PutLinearBoardConfigBody) =>
       apiClient.put<LinearBoardConfig>(`/api/projects/${projectId}/sources/${sourceId}/linear-boards`, body),

@@ -64,6 +64,7 @@ export const useTicketWorkThreadGate = (threadId: string | null | undefined, ena
 
 export const useCancelTicketWorkReminder = (taskId: string) =>
   useApiMutation<unknown, string>({
+    waitForInvalidation: true,
     invalidateOnSettled: [taskKeys.work(taskId)],
     mutationFn: (apiClient, reminderId) => apiClient.delete(`/api/tasks/${taskId}/work/reminders/${reminderId}`),
   })

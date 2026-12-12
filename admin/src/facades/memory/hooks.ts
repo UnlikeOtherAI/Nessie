@@ -66,6 +66,7 @@ export const useAgentMemory = (agentId: string, revisionId: string | null) =>
 export const useAgentMemoryActions = (agentId: string) => {
   const invalidate = [memoryKeys.agent(agentId)] as const
   const edit = useApiMutation({
+    waitForInvalidation: true,
     invalidate,
     mutationFn: (api, input: { markdown: string; revisionId: string }) => api.post(
       `${memoryPath(agentId, input.revisionId)}/revisions`,
@@ -75,10 +76,12 @@ export const useAgentMemoryActions = (agentId: string) => {
     ),
   })
   const forget = useApiMutation({
+    waitForInvalidation: true,
     invalidate,
     mutationFn: (api, revisionId: string) => api.post(`${memoryPath(agentId, revisionId)}/forget`, {}),
   })
   const reliable = useApiMutation({
+    waitForInvalidation: true,
     invalidate,
     mutationFn: (api, input: { revisionId: string; reliable: boolean }) =>
       api.put(`${memoryPath(agentId, input.revisionId)}/reliable`, { reliable: input.reliable }),
