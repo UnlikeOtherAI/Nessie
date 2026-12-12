@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { z } from 'zod'
 import {
   ApplyTaskChecklistBodySchema,
   TaskChecklistRecordSchema,
@@ -10,19 +11,36 @@ import {
   publishTaskUpdated,
   updateTaskChecklistStep,
 } from '@nessie/team-admin'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, parseInput, sendApiError, sendCreated } from '../../../platform/http.js'
+import type { TasksSectionDeps } from '../deps.js'
 import { getTask } from '../services/tasks.js'
-import type { RouteDeps } from './types.js'
 
-export const registerTaskChecklistRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const taskVisibilityFor = async (actor: Parameters<RouteDeps['listAccessibleProjectIds']>[0]) => {
+const TaskIdParamsSchema = z.object({ taskId: z.string().min(1) })
+const ChecklistStepParamsSchema = z.object({
+  taskId: z.string().min(1),
+  stepKey: z.string().min(1),
+})
+
+export const registerTaskChecklistRoutes = (
+  app: FastifyInstance,
+  deps: Pick<
+    TasksSectionDeps,
+    | 'isAgentAccessibleToActor'
+    | 'listAccessibleProjectIds'
+    | 'prisma'
+    | 'realtimeHub'
+    | 'requireActorContext'
+    | 'requireUserActor'
+  >,
+): void => {
+  const taskVisibilityFor = async (actor: Parameters<TasksSectionDeps['listAccessibleProjectIds']>[0]) => {
     const projects = await deps.listAccessibleProjectIds(actor)
     return projects === 'all'
       ? undefined
       : { accessibleProjectIds: projects, actorUserId: actor.actor.actorId }
   }
   const requireAccess = async (
-    actor: Parameters<RouteDeps['listAccessibleProjectIds']>[0], taskId: string, reply: FastifyReply,
+    actor: Parameters<TasksSectionDeps['listAccessibleProjectIds']>[0], taskId: string, reply: FastifyReply,
   ) => {
     const task = await getTask(deps.prisma, taskId, actor.tenant.organizationId,
       await taskVisibilityFor(actor), actor.actor.actorId, actor.actionContext.uoaIdentity)
@@ -30,18 +48,22 @@ export const registerTaskChecklistRoutes = (app: FastifyInstance, deps: RouteDep
     sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
     return false
   }
-  app.get('/api/tasks/:taskId/checklist', async (request, reply) => {
+  app.get('/:taskId/checklist', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
-    const { taskId } = request.params as { taskId: string }
+    const params = parseInput(TaskIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { taskId } = params
     if (!(await requireAccess(actor, taskId, reply))) return reply
     const checklist = await getTaskChecklist(deps.prisma, { organizationId: actor.tenant.organizationId, taskId })
     return createApiResponse(TaskChecklistRecordSchema.nullable().parse(checklist))
   })
-  app.post('/api/tasks/:taskId/checklist', async (request, reply) => {
+  app.post('/:taskId/checklist', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
-    const { taskId } = request.params as { taskId: string }
+    const params = parseInput(TaskIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { taskId } = params
     const body = parseInput(ApplyTaskChecklistBodySchema, request.body, reply)
     if (!body || !(await requireAccess(actor, taskId, reply))) return reply
     if (!(await deps.isAgentAccessibleToActor(actor, body.agentId))) {
@@ -68,12 +90,14 @@ export const registerTaskChecklistRoutes = (app: FastifyInstance, deps: RouteDep
         { kind: 'organization', organizationId: actor.tenant.organizationId },
       ], taskId, task.status)
     }
-    return reply.code(201).send(createApiResponse(TaskChecklistRecordSchema.parse(checklist)))
+    return sendCreated(reply, TaskChecklistRecordSchema.parse(checklist))
   })
-  app.patch('/api/tasks/:taskId/checklist/steps/:stepKey', async (request, reply) => {
+  app.patch('/:taskId/checklist/steps/:stepKey', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
-    const { taskId, stepKey } = request.params as { taskId: string; stepKey: string }
+    const params = parseInput(ChecklistStepParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { taskId, stepKey } = params
     const body = parseInput(UpdateTaskChecklistStepBodySchema, request.body, reply)
     if (!body || !(await requireAccess(actor, taskId, reply))) return reply
     const checklist = await getTaskChecklist(deps.prisma, { organizationId: actor.tenant.organizationId, taskId })

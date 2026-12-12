@@ -222,7 +222,7 @@ const loadWorkHistory = async (prisma: PrismaClient, taskId: string): Promise<Ti
   }))
 }
 
-/** `GET /api/tasks/:taskId/work`, for a viewer the caller already let read the ticket. */
+/** `GET /api/v1/tasks/:taskId/work`, for a viewer the caller already let read the ticket. */
 export const loadTaskTicketWork = async (
   prisma: PrismaClient,
   input: { taskId: string; organizationId: string; viewerUserId: string; isOrganizationAdmin?: boolean },
@@ -331,7 +331,7 @@ export const loadTaskTicketWork = async (
 const CARD_STATUSES = new Set<TicketWorkStatus>([...TICKET_WORK_LIVE_STATUSES, 'failed'])
 
 /**
- * `GET /api/projects/:projectId/boards/:boardId/ticket-work`: the columns that
+ * `GET /api/v1/tasks/projects/:projectId/boards/:boardId/ticket-work`: the columns that
  * start work, as the dispatcher finds them (enabled, active, scoped to this
  * board), and the project's cards whose newest work is live or stopped.
  */
@@ -394,7 +394,7 @@ export const loadBoardTicketWork = async (
 }
 
 /**
- * `GET /api/threads/:threadId/ticket-work`. `undefined` when the viewer may
+ * `GET /api/v1/tasks/threads/:threadId/ticket-work`. `undefined` when the viewer may
  * not open the thread at all (the route answers as for any unknown thread);
  * null for a thread that is not a work thread.
  */

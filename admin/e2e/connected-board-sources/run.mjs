@@ -122,7 +122,7 @@ const exerciseDesktop = async (browser, fixtures) => {
     assert.equal(await page.getByRole('menuitem', { name: /Sync/ }).count(), 0, 'a local-only board shows no sync row')
     assert.ok(
       fixtures.calls.some(
-        (call) => call.pathname === `/api/projects/${ids.project}/sources` && call.search === `?boardId=${ids.localBoard}`,
+        (call) => call.pathname === `/api/v1/tasks/projects/${ids.project}/sources` && call.search === `?boardId=${ids.localBoard}`,
       ),
       'the menu asks the server for the selected board’s sources',
     )

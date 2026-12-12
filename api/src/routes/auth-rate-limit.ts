@@ -220,8 +220,8 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
   ['/api/comms/webhooks/slack', 'commsWebhookIp'],
   ['/api/comms/webhooks/google', 'commsWebhookIp'],
   ['/api/comms/webhooks/meta', 'commsWebhookIp'],
-  ['/api/board-sources/webhooks/:provider', 'boardSourceWebhookIp'],
-  ['/api/board-sources/webhooks/:provider/:token', 'boardSourceWebhookIp'],
+  ['/api/v1/tasks/board-sources/webhooks/:provider', 'boardSourceWebhookIp'],
+  ['/api/v1/tasks/board-sources/webhooks/:provider/:token', 'boardSourceWebhookIp'],
   ['/api/integrations/email/inbound', 'agentEmailInboundIp'],
 ])
 

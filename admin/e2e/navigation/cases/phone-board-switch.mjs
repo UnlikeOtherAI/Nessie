@@ -34,7 +34,7 @@ export const phoneBoardSwitch = {
     await gotoPath(page, `/projects/${seed.project.id}/board`)
     await waitForStackSettled(page)
     // The stack settles around "Loading boards…": the switcher is not in the
-    // DOM until `GET /api/projects/:id/boards` lands, and reading the selection
+    // DOM until `GET /api/v1/tasks/projects/:id/boards` lands, and reading the selection
     // before then answers null rather than the board a person is looking at.
     await waitForTabBar(page, 'Boards')
 

@@ -16,7 +16,7 @@ const EMPTY_IDS: readonly string[] = []
  *
  * The message carries only ids (`taskListPresentation`, written by
  * `ticket_list` / `ticket_search` with `present: true`). Each page of ten is
- * read back through `GET /api/tasks?ids=` as this reader, so the rows are the
+ * read back through `GET /api/v1/tasks?ids=` as this reader, so the rows are the
  * tickets as they are now, and a ticket the reader may not see has no row —
  * the card says how many are missing rather than implying the list is whole.
  *

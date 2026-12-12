@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
 
 import {
   BoardWatcherRecordSchema,
@@ -13,8 +14,13 @@ import {
   setBoardWatchers,
 } from '@nessie/team-admin'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import type { RouteDeps } from './types.js'
+import { createApiResponse, parseInput, sendApiError } from '../../../platform/http.js'
+import type { TasksSectionDeps } from '../deps.js'
+
+const BoardParamsSchema = z.object({
+  projectId: z.string().min(1),
+  boardId: z.string().min(1),
+})
 
 /**
  * Who hears that a ticket on this board moved.
@@ -29,7 +35,14 @@ import type { RouteDeps } from './types.js'
  */
 export const registerBoardWatcherRoutes = (
   app: FastifyInstance,
-  deps: RouteDeps,
+  deps: Pick<
+    TasksSectionDeps,
+    | 'isProjectAccessibleToActor'
+    | 'prisma'
+    | 'requireActorContext'
+    | 'requireProjectModifier'
+    | 'requireUserActor'
+  >,
 ): void => {
   const { prisma, requireActorContext, requireUserActor, requireProjectModifier, isProjectAccessibleToActor } = deps
 
@@ -49,10 +62,12 @@ export const registerBoardWatcherRoutes = (
     })
   }
 
-  app.get('/api/projects/:projectId/boards/:boardId/watchers', async (request, reply) => {
+  app.get('/projects/:projectId/boards/:boardId/watchers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { projectId, boardId } = request.params as { projectId: string; boardId: string }
+    const params = parseInput(BoardParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId, boardId } = params
     const board = await loadBoard(actorContext, projectId, boardId)
     if (!board) {
       sendApiError(reply, 404, 'BOARD_NOT_FOUND', 'Board not found')
@@ -67,11 +82,13 @@ export const registerBoardWatcherRoutes = (
     )
   })
 
-  app.put('/api/projects/:projectId/boards/:boardId/watchers', async (request, reply) => {
+  app.put('/projects/:projectId/boards/:boardId/watchers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
-    const { projectId, boardId } = request.params as { projectId: string; boardId: string }
+    const params = parseInput(BoardParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId, boardId } = params
     const board = await loadBoard(actorContext, projectId, boardId)
     if (!board) {
       sendApiError(reply, 404, 'BOARD_NOT_FOUND', 'Board not found')
@@ -111,11 +128,13 @@ export const registerBoardWatcherRoutes = (
    * Stop telling me. Needs project access, not project administration: being
    * added spent this person's attention, and taking it back is theirs to do.
    */
-  app.delete('/api/projects/:projectId/boards/:boardId/watchers/me', async (request, reply) => {
+  app.delete('/projects/:projectId/boards/:boardId/watchers/me', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
-    const { projectId, boardId } = request.params as { projectId: string; boardId: string }
+    const params = parseInput(BoardParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId, boardId } = params
     const board = await loadBoard(actorContext, projectId, boardId)
     if (!board) {
       sendApiError(reply, 404, 'BOARD_NOT_FOUND', 'Board not found')

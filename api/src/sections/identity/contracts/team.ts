@@ -7,7 +7,19 @@ import {
 } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { NonEmptyStringSchema, TimestampSchema } from '../../../platform/contracts.js'
+import {
+  NonEmptyStringSchema,
+  SelectableVisibilitySchema,
+  TimestampSchema,
+  type SelectableVisibility,
+} from '../../../platform/contracts.js'
+export {
+  CreateProjectBodySchema,
+  ProjectMemberRecordSchema,
+  UpdateProjectBodySchema,
+  type CreateProjectBody,
+  type ProjectMemberRecord,
+} from '../../tasks/public.js'
 
 // The channel, project and team records are produced by
 // `@nessie/team-admin`, which the worker also uses, so their schemas live
@@ -33,8 +45,7 @@ export {
  * `protected`, which is discoverable and has a member list; `private` means
  * "this is a direct message", which is not a choice a create form can make.
  */
-export const SelectableVisibilitySchema = z.enum(['public', 'protected'])
-export type SelectableVisibility = z.infer<typeof SelectableVisibilitySchema>
+export { SelectableVisibilitySchema, type SelectableVisibility }
 
 // sp-channels: body for PATCH /api/channels/:channelId
 export const UpdateChannelBodySchema = z
@@ -62,14 +73,6 @@ export const UpdateChannelBodySchema = z
     },
   )
 export type UpdateChannelBody = z.infer<typeof UpdateChannelBodySchema>
-
-export const ProjectMemberRecordSchema = z.object({
-  userId: UserIdSchema,
-  displayName: z.string(),
-  email: z.string(),
-  role: z.string(),
-})
-export type ProjectMemberRecord = z.infer<typeof ProjectMemberRecordSchema>
 
 export const CallParticipantRecordSchema = z.object({
   userId: UserIdSchema,
@@ -118,35 +121,6 @@ export const CreateChannelBodySchema = z.object({
   // services that own those lifecycles, never by a person posting this body.
   visibility: SelectableVisibilitySchema.optional(),
 })
-
-/**
- * `POST /api/projects`. Named rather than inline so the route, the tests and
- * the admin agree on one shape — the inline `z.object({ name, teamId })` it
- * replaces could not carry `visibility` without being re-spelled per caller.
- */
-export const CreateProjectBodySchema = z.object({
-  name: NonEmptyStringSchema,
-  teamId: z.string().uuid(),
-  visibility: SelectableVisibilitySchema.optional(),
-})
-export type CreateProjectBody = z.infer<typeof CreateProjectBodySchema>
-
-export const UpdateProjectBodySchema = z.object({
-  name: NonEmptyStringSchema.optional(),
-  // What the project is for. Readable by everybody in the organisation through
-  // the project directory, so it is written by the project's own members.
-  description: z.string().trim().max(500).nullable().optional(),
-  avatarEmoji: z.string().trim().min(1).max(32).nullable().optional(),
-  avatarAttachmentId: z.string().uuid().nullable().optional(),
-  visibility: SelectableVisibilitySchema.optional(),
-}).refine(
-  (body) => body.name !== undefined
-    || body.description !== undefined
-    || body.avatarEmoji !== undefined
-    || body.avatarAttachmentId !== undefined
-    || body.visibility !== undefined,
-  { message: 'At least one project field is required' },
-)
 
 export const AddChannelMemberBodySchema = z.object({
   userId: UserIdSchema,

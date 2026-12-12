@@ -33,7 +33,7 @@ const open = async (browser, options) => {
   await context.route('**/api/**', (route) => {
     const path = new URL(route.request().url()).pathname
     if (path === '/api/v1/identity/auth/me') return route.fulfill({ json: { data: me } })
-    if (path === '/api/projects') return route.fulfill({ json: { data: [] } })
+    if (path === '/api/v1/tasks/projects') return route.fulfill({ json: { data: [] } })
     if (path.endsWith('/thinking')) return route.fulfill({ json: { data: { runs: [] } } })
     if (path.endsWith('/document-streams')) return route.fulfill({ json: { data: [] } })
     if (path.endsWith(`/messages/${message.id}`)) return route.fulfill({ json: { data: { message } } })

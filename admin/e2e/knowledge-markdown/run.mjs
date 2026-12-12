@@ -69,7 +69,7 @@ const main = async () => {
       if (!response.ok) throw new Error(`${response.status} ${JSON.stringify(payload)}`)
       return payload.data
     }
-    const project = (await call('/api/projects'))[0]
+    const project = (await call('/api/v1/tasks/projects'))[0]
     const space = await call('/api/knowledge-base/spaces', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: `Markdown QA ${Date.now()}`, projectId: project.id }) })
     browser = await chromium.launch({ headless: true })
     const openPage = async () => {

@@ -9,7 +9,8 @@ import {
 } from '@nessie/schemas'
 import { publishTaskActivity } from '@nessie/team-admin'
 
-import { createApiResponse, parseInput } from '../lib/api.js'
+import { createApiResponse, parseInput, sendCreated, sendNoContent } from '../../../platform/http.js'
+import type { TasksSectionDeps } from '../deps.js'
 import {
   createTaskComment,
   createTaskCommentWriteBack,
@@ -18,7 +19,12 @@ import {
   updateTaskComment,
 } from '../services/task-comments.js'
 import { createTaskActivityGate, sendTaskActivityError } from './task-activity-gate.js'
-import type { RouteDeps } from './types.js'
+
+const TaskIdParamsSchema = z.object({ taskId: z.string().min(1) })
+const TaskCommentParamsSchema = z.object({
+  taskId: z.string().min(1),
+  commentId: z.string().min(1),
+})
 
 const ListQuerySchema = z.object({
   cursor: z.string().min(1).optional(),
@@ -30,15 +36,28 @@ const ListQuerySchema = z.object({
  * editing and deleting are the author's alone — decided by the shared
  * functions, which the MCP tools and the worker's ticket tools call too.
  */
-export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerTaskCommentRoutes = (
+  app: FastifyInstance,
+  deps: Pick<
+    TasksSectionDeps,
+    | 'encryptionKeyRing'
+    | 'listAccessibleProjectIds'
+    | 'prisma'
+    | 'realtimeHub'
+    | 'requireActorContext'
+    | 'requireUserActor'
+  >,
+): void => {
   const { prisma, realtimeHub } = deps
   const gate = createTaskActivityGate(deps)
 
   const publish = (organizationId: string, taskId: string, projectId: string | null) =>
     publishTaskActivity(realtimeHub, { organizationId, taskId, projectId })
 
-  app.get('/api/tasks/:taskId/comments', async (request, reply) => {
-    const { taskId } = request.params as { taskId: string }
+  app.get('/:taskId/comments', async (request, reply) => {
+    const params = parseInput(TaskIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { taskId } = params
     const query = parseInput(ListQuerySchema, request.query ?? {}, reply, 'query')
     if (!query) return reply
     const access = await gate(request, reply, taskId)
@@ -51,8 +70,10 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
     return createApiResponse(TaskCommentListSchema.parse(result))
   })
 
-  app.post('/api/tasks/:taskId/comments', async (request, reply) => {
-    const { taskId } = request.params as { taskId: string }
+  app.post('/:taskId/comments', async (request, reply) => {
+    const params = parseInput(TaskIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { taskId } = params
     const body = parseInput(CreateTaskCommentBodySchema, request.body, reply)
     if (!body) return reply
     const access = await gate(request, reply, taskId)
@@ -65,11 +86,13 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
     await publish(access.actor.organizationId, taskId, result.projectId)
-    return reply.code(201).send(createApiResponse(TaskCommentRecordSchema.parse(result.comment)))
+    return sendCreated(reply, TaskCommentRecordSchema.parse(result.comment))
   })
 
-  app.patch('/api/tasks/:taskId/comments/:commentId', async (request, reply) => {
-    const { taskId, commentId } = request.params as { taskId: string; commentId: string }
+  app.patch('/:taskId/comments/:commentId', async (request, reply) => {
+    const params = parseInput(TaskCommentParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { taskId, commentId } = params
     const body = parseInput(UpdateTaskCommentBodySchema, request.body, reply)
     if (!body) return reply
     const access = await gate(request, reply, taskId)
@@ -85,8 +108,10 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
     return createApiResponse(TaskCommentRecordSchema.parse(result.comment))
   })
 
-  app.delete('/api/tasks/:taskId/comments/:commentId', async (request, reply) => {
-    const { taskId, commentId } = request.params as { taskId: string; commentId: string }
+  app.delete('/:taskId/comments/:commentId', async (request, reply) => {
+    const params = parseInput(TaskCommentParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { taskId, commentId } = params
     const access = await gate(request, reply, taskId)
     if (!access) return reply
     const result = await deleteTaskComment(prisma, access.actor, { taskId, commentId }, {
@@ -97,6 +122,6 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
     await publish(access.actor.organizationId, taskId, result.projectId)
-    return reply.code(204).send()
+    return sendNoContent(reply)
   })
 }

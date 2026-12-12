@@ -154,7 +154,7 @@ export type ChannelRecord = z.infer<typeof ChannelRecordSchema>
 
 /**
  * A project and a team, produced by `@nessie/team-admin` for both
- * `POST /api/projects` / `POST /api/teams` and the Agent Designer's
+ * `POST /api/v1/tasks/projects` / `POST /api/teams` and the Agent Designer's
  * `project_create` / `team_create` tools — so, like `ChannelRecord`, the shape
  * has to live where both processes can see it.
  */
@@ -189,7 +189,7 @@ export const ProjectDirectoryMemberSchema = z.object({
 export type ProjectDirectoryMember = z.infer<typeof ProjectDirectoryMemberSchema>
 
 /**
- * One row of `GET /api/projects/directory` — every project in the organisation,
+ * One row of `GET /api/v1/tasks/projects/directory` — every project in the organisation,
  * shaped by role (`docs/standards/team-model.md` → "What a person outside a
  * project may see").
  *

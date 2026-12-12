@@ -27,7 +27,7 @@ export const TaskSetItemEditor = ({ setId, item, onSaved }: {
   }), [item?.prompt, item?.dependencies, item?.input])
   const { draft, setDraft, clear } = useDraft(draftKey('task-set-item', `${setId}:${item?.id ?? 'new'}`), { initial })
   const preceding = usePagedList<TaskSetItemRecord>({
-    path: `/api/task-sets/${setId}/items`, queryKey: taskSetKeys.items(setId), paramPrefix: 'prerequisites-',
+    path: `/api/v1/tasks/sets/${setId}/items`, queryKey: taskSetKeys.items(setId), paramPrefix: 'prerequisites-',
   })
   const submit = useFormSubmit(async (values: typeof draft) => {
     const input = values.inputType === 'json' && values.inputText.trim()

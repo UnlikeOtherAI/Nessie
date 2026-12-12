@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 
 import { loadAgentActivity, loadAgentStatus } from '../src/services/agent-read-model.js'
 import { listPlans, getPlan } from '../src/services/plans.js'
-import { getTask, listTasks, searchTasksForUser } from '../src/services/tasks.js'
+import { getTask, listTasks, searchTasksForUser } from '../src/sections/tasks/public.js'
 import { seed } from './disclosure-read-fixtures.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip

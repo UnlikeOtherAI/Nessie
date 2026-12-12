@@ -16,7 +16,7 @@ export const useTaskSetProcessors = () => {
   const api = useApiClient()
   return useQuery({
     queryKey: taskSetKeys.processors,
-    queryFn: () => api.get('/api/task-sets/processors', TaskSetProcessorOptionSchema.array()),
+    queryFn: () => api.get('/api/v1/tasks/sets/processors', TaskSetProcessorOptionSchema.array()),
   })
 }
 
@@ -32,7 +32,7 @@ export const useTaskSet = (id?: string) => {
     },
     // A different workload can carry a different private disclosure basis.
     // Never paint the preceding set's input or results under a new identity.
-    queryFn: () => api.get(`/api/task-sets/${id}`, TaskSetRecordSchema),
+    queryFn: () => api.get(`/api/v1/tasks/sets/${id}`, TaskSetRecordSchema),
   })
 }
 
@@ -41,7 +41,7 @@ export const useTaskSetItem = (setId: string, itemId?: string) => {
   return useQuery({
     enabled: Boolean(itemId),
     queryKey: taskSetKeys.item(setId, itemId),
-    queryFn: () => api.get(`/api/task-sets/${setId}/items/${itemId}`, TaskSetItemRecordSchema),
+    queryFn: () => api.get(`/api/v1/tasks/sets/${setId}/items/${itemId}`, TaskSetItemRecordSchema),
   })
 }
 
@@ -50,7 +50,7 @@ export const useCreateTaskSet = () => {
   const cache = useQueryClient()
   return useMutation({
     mutationFn: (input: TaskSetCreate) =>
-      api.post('/api/task-sets', input, undefined, TaskSetRecordSchema),
+      api.post('/api/v1/tasks/sets', input, undefined, TaskSetRecordSchema),
     onSuccess: () => cache.invalidateQueries({ queryKey: taskSetKeys.all }),
   })
 }
@@ -60,7 +60,7 @@ export const useUpdateTaskSet = (id: string) => {
   const cache = useQueryClient()
   return useMutation({
     mutationFn: (input: TaskSetUpdate) =>
-      api.patch(`/api/task-sets/${id}`, input, undefined, TaskSetRecordSchema),
+      api.patch(`/api/v1/tasks/sets/${id}`, input, undefined, TaskSetRecordSchema),
     onSuccess: () => cache.invalidateQueries({ queryKey: taskSetKeys.all }),
   })
 }
@@ -70,7 +70,7 @@ export const useTaskSetAction = (id: string) => {
   const cache = useQueryClient()
   return useMutation({
     mutationFn: (input: TaskSetAction) =>
-      api.post(`/api/task-sets/${id}/actions`, input, undefined, TaskSetRecordSchema),
+      api.post(`/api/v1/tasks/sets/${id}/actions`, input, undefined, TaskSetRecordSchema),
     onSuccess: () => cache.invalidateQueries({ queryKey: taskSetKeys.all }),
   })
 }
@@ -80,7 +80,7 @@ export const useAddTaskSetItem = (id: string) => {
   const cache = useQueryClient()
   return useMutation({
     mutationFn: (input: TaskSetItemInput) =>
-      api.post(`/api/task-sets/${id}/items`, { items: [input] }, undefined, TaskSetItemRecordSchema.array()),
+      api.post(`/api/v1/tasks/sets/${id}/items`, { items: [input] }, undefined, TaskSetItemRecordSchema.array()),
     onSuccess: () => cache.invalidateQueries({ queryKey: taskSetKeys.all }),
   })
 }
@@ -90,7 +90,7 @@ export const useUpdateTaskSetItem = (setId: string, itemId: string) => {
   const cache = useQueryClient()
   return useMutation({
     mutationFn: (input: TaskSetItemUpdate) =>
-      api.patch(`/api/task-sets/${setId}/items/${itemId}`, input, undefined, TaskSetItemRecordSchema),
+      api.patch(`/api/v1/tasks/sets/${setId}/items/${itemId}`, input, undefined, TaskSetItemRecordSchema),
     onSuccess: () => cache.invalidateQueries({ queryKey: taskSetKeys.all }),
   })
 }

@@ -1,12 +1,23 @@
 import { createHash } from 'node:crypto'
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { z } from 'zod'
 
 import { BOARD_SOURCE_WEBHOOK_PROCESS_TOPIC, BoardSourceProviderSchema } from '@nessie/schemas'
 import { type BoardSourceProvider, resolveBoardSourceAdapter } from '@nessie/board-sources'
 import { enqueueQueueJob } from '@nessie/db'
 
-import type { RouteDeps } from '../types.js'
+import type { TasksSectionDeps } from '../../deps.js'
+
+const WebhookParamsSchema = z.object({
+  provider: z.string().min(1),
+  token: z.string().min(1).optional(),
+})
+
+const WEBHOOK_ROUTE_CONFIG = {
+  public: true,
+  rateLimitBucket: 'boardSourceWebhookIp' as const,
+}
 
 /**
  * Vendor webhook intake.
@@ -58,20 +69,26 @@ const deliveryIdempotencyKey = (
 
 export const registerBoardSourceWebhookRoutes = (
   app: FastifyInstance,
-  deps: RouteDeps,
+  deps: Pick<TasksSectionDeps, 'prisma'>,
 ): void => {
   const { prisma } = deps
 
   // Trello sends a HEAD to prove the callback exists before it will register.
-  app.head('/api/board-sources/webhooks/:provider/:token', async (_request, reply) =>
-    reply.code(200).send(),
+  app.head(
+    '/board-sources/webhooks/:provider/:token',
+    { config: WEBHOOK_ROUTE_CONFIG },
+    async (_request, reply) => reply.code(200).send(),
   )
-  app.head('/api/board-sources/webhooks/:provider', async (_request, reply) =>
-    reply.code(200).send(),
+  app.head(
+    '/board-sources/webhooks/:provider',
+    { config: WEBHOOK_ROUTE_CONFIG },
+    async (_request, reply) => reply.code(200).send(),
   )
 
   const handle = async (request: FastifyRequest, reply: FastifyReply) => {
-    const params = request.params as { provider: string; token?: string }
+    const parsedParams = WebhookParamsSchema.safeParse(request.params)
+    if (!parsedParams.success) return reply.code(202).send()
+    const params = parsedParams.data
     const parsed = BoardSourceProviderSchema.safeParse(params.provider)
     // A 202 either way: telling an unauthenticated caller which providers this
     // deployment runs is information it has no reason to have.
@@ -100,6 +117,6 @@ export const registerBoardSourceWebhookRoutes = (
     return reply.code(202).send()
   }
 
-  app.post('/api/board-sources/webhooks/:provider/:token', handle)
-  app.post('/api/board-sources/webhooks/:provider', handle)
+  app.post('/board-sources/webhooks/:provider/:token', { config: WEBHOOK_ROUTE_CONFIG }, handle)
+  app.post('/board-sources/webhooks/:provider', { config: WEBHOOK_ROUTE_CONFIG }, handle)
 }

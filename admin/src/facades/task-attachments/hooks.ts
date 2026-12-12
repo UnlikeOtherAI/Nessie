@@ -38,7 +38,7 @@ export const useTaskAttachments = (taskId?: string) => {
     placeholderData: (previous, previousQuery) =>
       previousQuery?.queryKey[2] === taskId ? previous : undefined,
     queryKey: taskKeys.attachments(taskId),
-    queryFn: () => apiClient.get<TaskAttachmentList>(`/api/tasks/${taskId}/attachments`),
+    queryFn: () => apiClient.get<TaskAttachmentList>(`/api/v1/tasks/${taskId}/attachments`),
     select: (data) => data.attachments,
     enabled: Boolean(taskId),
   })
@@ -56,7 +56,7 @@ export const useLinkTaskAttachments = (taskId: string) => {
   const queryClient = useQueryClient()
   return useMutation<TaskAttachmentList, Error, string[]>({
     mutationFn: (attachmentIds) =>
-      apiClient.post<TaskAttachmentList>(`/api/tasks/${taskId}/attachments`, { attachmentIds }),
+      apiClient.post<TaskAttachmentList>(`/api/v1/tasks/${taskId}/attachments`, { attachmentIds }),
     onSuccess: () => invalidateActivity(queryClient),
   })
 }
@@ -77,7 +77,7 @@ export const useRemoveTaskAttachment = (taskId: string) => {
       const trimmed = reason?.trim()
       const body: RemoveTaskAttachmentBody | undefined = trimmed ? { reason: trimmed } : undefined
       return apiClient.delete<TaskAttachmentRecord>(
-        `/api/tasks/${taskId}/attachments/${attachmentId}`,
+        `/api/v1/tasks/${taskId}/attachments/${attachmentId}`,
         body,
       )
     },
@@ -107,7 +107,7 @@ export type TaskUploadOptions = {
 
 /**
  * The one client path for a ticket file: `POST /api/uploads` with progress,
- * then — with a `taskId` — `POST /api/tasks/:taskId/attachments`. Returns the
+ * then — with a `taskId` — `POST /api/v1/tasks/:taskId/attachments`. Returns the
  * upload's handle so a row can offer Cancel (`UploadAbortedError`).
  *
  * A link that fails leaves an unlinked upload of the viewer's own, which is
@@ -138,7 +138,7 @@ export const useStartTaskUpload = () => {
       return {
         ...started,
         result: started.result.then(async (attachment) => {
-          await apiClient.post<TaskAttachmentList>(`/api/tasks/${taskId}/attachments`, {
+          await apiClient.post<TaskAttachmentList>(`/api/v1/tasks/${taskId}/attachments`, {
             attachmentIds: [attachment.id],
           })
           invalidateActivity(queryClient)

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { registerProjectRoutes } from '../../src/routes/projects.js'
-import { registerTaskRoutes } from '../../src/routes/tasks.js'
-import { registerIterationRoutes } from '../../src/routes/iterations.js'
+import { registerProjectRoutes } from '../../src/sections/tasks/routes/projects.js'
+import { registerTaskRoutes } from '../../src/sections/tasks/routes/tasks.js'
+import { registerIterationRoutes } from '../../src/sections/tasks/routes/iterations.js'
 import { registerThreadRoutes } from '../../src/routes/threads.js'
 import { registerCommsConnectionRoutes } from '../../src/routes/comms-connections.js'
 import { registerWorkflowRoutes } from '../../src/routes/workflows.js'
@@ -22,13 +22,13 @@ test('projects: list is empty and by-id 404s for a foreign org', async () => {
   const store = new TenantStore()
   seedTenants(store)
   store.seed('project', [{ id: IDS.projectA, organizationId: IDS.orgA, name: 'orgA', slug: 'orga' }])
-  const app = makeApp(registerProjectRoutes, store, foreignOwner())
+  const app = makeApp(registerProjectRoutes, store, foreignOwner(), { prefix: '/api/v1/tasks' })
 
-  const list = await app.inject({ method: 'GET', url: '/api/projects' })
+  const list = await app.inject({ method: 'GET', url: '/api/v1/tasks/projects' })
   assert.equal(list.statusCode, 200)
   assert.deepEqual((list.json() as { data: unknown[] }).data, [])
 
-  const byId = await app.inject({ method: 'GET', url: `/api/projects/${IDS.projectA}` })
+  const byId = await app.inject({ method: 'GET', url: `/api/v1/tasks/projects/${IDS.projectA}` })
   assert.equal(byId.statusCode, 404)
   await app.close()
 })
@@ -47,17 +47,17 @@ test('tasks: list is empty and by-id 404s for a foreign org', async () => {
       updatedAt: new Date('2026-07-01T00:00:00.000Z'),
     },
   ])
-  const app = makeApp(registerTaskRoutes, store, foreignOwner())
+  const app = makeApp(registerTaskRoutes, store, foreignOwner(), { prefix: '/api/v1/tasks' })
 
-  const list = await app.inject({ method: 'GET', url: '/api/tasks' })
+  const list = await app.inject({ method: 'GET', url: '/api/v1/tasks' })
   assert.equal(list.statusCode, 200)
   assert.deepEqual((list.json() as { data: unknown[] }).data, [])
 
-  const search = await app.inject({ method: 'GET', url: '/api/tasks/search?query=orgA' })
+  const search = await app.inject({ method: 'GET', url: '/api/v1/tasks/search?query=orgA' })
   assert.equal(search.statusCode, 200)
   assert.deepEqual((search.json() as { data: unknown[] }).data, [])
 
-  const byId = await app.inject({ method: 'GET', url: `/api/tasks/${IDS.taskA}` })
+  const byId = await app.inject({ method: 'GET', url: `/api/v1/tasks/${IDS.taskA}` })
   assert.equal(byId.statusCode, 404)
   await app.close()
 })
@@ -67,9 +67,9 @@ test('iterations: a foreign org cannot list another org project\'s iterations', 
   seedTenants(store)
   store.seed('project', [{ id: IDS.projectA, organizationId: IDS.orgA, name: 'orgA', slug: 'orga' }])
   store.seed('iteration', [{ id: IDS.iterationA, organizationId: IDS.orgA, projectId: IDS.projectA }])
-  const app = makeApp(registerIterationRoutes, store, foreignOwner())
+  const app = makeApp(registerIterationRoutes, store, foreignOwner(), { prefix: '/api/v1/tasks' })
 
-  const res = await app.inject({ method: 'GET', url: `/api/projects/${IDS.projectA}/iterations` })
+  const res = await app.inject({ method: 'GET', url: `/api/v1/tasks/projects/${IDS.projectA}/iterations` })
   assert.equal(res.statusCode, 404)
   await app.close()
 })

@@ -27,7 +27,7 @@ export const callbackPage = (ok: boolean, detail: string): string => `<!doctype 
   var token = hash.get('token')
   var state = hash.get('state')
   if (token && state) {
-    fetch('/api/board-sources/connections/trello/complete', {
+    fetch('/api/v1/tasks/board-sources/connections/trello/complete', {
       method: 'POST',
       credentials: 'include',
       headers: { 'content-type': 'application/json' },

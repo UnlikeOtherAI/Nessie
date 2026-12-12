@@ -345,8 +345,8 @@ test('a DELETE carries a JSON body when one is given, and none otherwise', async
     },
     async () => {
       const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 't' })
-      await client.delete('/api/tasks/t-1/attachments/a-1', { reason: 'Superseded by v2' })
-      await client.delete('/api/tasks/t-1/attachments/a-2')
+      await client.delete('/api/v1/tasks/t-1/attachments/a-1', { reason: 'Superseded by v2' })
+      await client.delete('/api/v1/tasks/t-1/attachments/a-2')
     },
   )
   assert.deepEqual(requests, [

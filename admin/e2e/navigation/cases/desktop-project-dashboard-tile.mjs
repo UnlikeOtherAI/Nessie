@@ -130,7 +130,7 @@ export const desktopProjectDashboardTile = {
     checks.ok('the project lists its own dashboards', listed >= 1, `${listed} row(s)`)
 
     // Only this project's. A dashboard in another project is not in this list.
-    const other = await call('/api/projects', { token: seed.token })
+    const other = await call('/api/v1/tasks/projects', { token: seed.token })
     checks.ok(
       'the list is scoped to one project',
       (await call(`/api/dashboards?projectId=${seed.project.id}`, { token: seed.token }))

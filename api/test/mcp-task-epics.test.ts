@@ -8,7 +8,7 @@ import { listBoardTaskTypes, seedBoardTaskTypes } from '@nessie/team-admin'
 
 import { nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
-import { getTask } from '../src/services/tasks.js'
+import { getTask } from '../src/sections/tasks/public.js'
 
 // Epics through the MCP server, against a real database: an epic type made
 // with its role, a task created into an epic and taken out of it, each

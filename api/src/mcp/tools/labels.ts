@@ -9,7 +9,7 @@ import {
   listBoardLabels,
   listProjectLabels,
   updateBoardLabel,
-} from '../../services/task-labels.js'
+} from '../../sections/tasks/public.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 import { describeWriteFailure, PROJECT_NOT_REACHABLE, projectAccess } from './boards.js'

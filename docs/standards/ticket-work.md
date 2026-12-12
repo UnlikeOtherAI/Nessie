@@ -547,7 +547,7 @@ routes, and none of it names a machine.
 - **Three reads, each on its own gate** (`packages/team-admin/src/ticket-work-view.ts`,
   `api/src/routes/ticket-work.ts`, shapes in
   `packages/schemas/src/ticket-work-view.ts`):
-  - `GET /api/tasks/:taskId/work`, behind the ticket's own read rule: each
+  - `GET /api/v1/tasks/:taskId/work`, behind the ticket's own read rule: each
     trigger's newest record (`TicketWorkChipRecordSchema`: agent, status and
     reason, who started it, last wake and its reason, wake n of
     `limits.wakesPerTicket`, **(T3)** a live record's pending reminder and
@@ -564,12 +564,12 @@ routes, and none of it names a machine.
     (`ticketTriggerSkipSentence`) on the one whose work stayed parked. And
     `history`: the ticket's newest `work_*` rows, each with its agent, what
     happened, why, and who caused it by name.
-  - `GET /api/projects/:projectId/boards/:boardId/ticket-work`, behind project
+  - `GET /api/v1/tasks/projects/:projectId/boards/:boardId/ticket-work`, behind project
     access: the columns an **enabled, active** ticket trigger starts work from
     (what the dispatcher itself reads), the cards whose newest record is live
     or failed at a limit, and `viewerCanCreateTriggers` — the Triggers
     routes' own `requireOwner`, asked on the server.
-  - `GET /api/threads/:threadId/ticket-work`, behind the thread's own read
+  - `GET /api/v1/tasks/threads/:threadId/ticket-work`, behind the thread's own read
     rule: whether it is a work thread (`findTicketWorkThread`), whether the
     viewer may write there (`canPostInTicketWorkThread`, the rule the message
     route enforces, with the request's own role), and `messageOutcome` —

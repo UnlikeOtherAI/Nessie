@@ -38,7 +38,7 @@ export const TaskSetDetailPage = () => {
   const [adding, setAdding] = useState(false)
   const itemId = params.get('item') ?? undefined
   const rows = usePagedList<TaskSetItemRecord>({
-    enabled: Boolean(query.data), path: `/api/task-sets/${taskSetId}/items`,
+    enabled: Boolean(query.data), path: `/api/v1/tasks/sets/${taskSetId}/items`,
     queryKey: taskSetKeys.items(taskSetId), scope: taskSetId,
   })
   const set = query.data

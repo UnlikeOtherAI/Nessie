@@ -317,7 +317,7 @@ export const KnowledgeRootSchema = z.object({
   myDocuments: KnowledgeRootSpaceSchema,
   // Every project the viewer can reach, alphabetical: their memberships, or
   // every live non-channel-root project for an organisation owner/admin — the
-  // same set GET /api/projects lists, because a project visible there but
+  // same set GET /api/v1/tasks/projects lists, because a project visible there but
   // folderless here is exactly the drift that hid an owner's own project.
   // `space` is always present: the read provisions the project's Documents
   // folder through the idempotent, advisory-locked ensure rather than showing

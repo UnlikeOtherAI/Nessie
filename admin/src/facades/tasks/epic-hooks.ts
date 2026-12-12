@@ -8,7 +8,7 @@ import { taskKeys } from './keys'
 /**
  * Epics in the admin (docs/standards/ticket-types-and-epics.md): an epic's
  * tickets and the ticket pickers all read the one human ticket search,
- * `GET /api/tasks/search`, given filters — one entitled, disclosure-filtered
+ * `GET /api/v1/tasks/search`, given filters — one entitled, disclosure-filtered
  * read, never a second visibility rule.
  */
 
@@ -26,7 +26,7 @@ export type TicketSearch = {
 const searchPath = (params: Record<string, string | undefined>): string => {
   const search = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) if (value !== undefined) search.set(key, value)
-  return `/api/tasks/search?${search.toString()}`
+  return `/api/v1/tasks/search?${search.toString()}`
 }
 
 /** An epic's tickets, archived ones included, 25 at a time in the search's keyset order. */
@@ -75,7 +75,7 @@ export const useTicketSearch = (search: TicketSearch | null, text: string, enabl
 
 /**
  * Put a ticket in an epic, or take it out: the child is written at once
- * (`PATCH /api/tasks/:id { parentTaskId }`), the way a comment is, and the
+ * (`PATCH /api/v1/tasks/:id { parentTaskId }`), the way a comment is, and the
  * epic's own draft is untouched.
  */
 export const useSetTicketEpic = () => {
@@ -84,7 +84,7 @@ export const useSetTicketEpic = () => {
   return useMutation({
     /** `epicId`: the epic whose tickets changed — the one joined, or the one left. */
     mutationFn: (input: { taskId: string; parentTaskId: string | null; epicId: string }) =>
-      apiClient.patch<TaskRecord>(`/api/tasks/${input.taskId}`, { parentTaskId: input.parentTaskId }),
+      apiClient.patch<TaskRecord>(`/api/v1/tasks/${input.taskId}`, { parentTaskId: input.parentTaskId }),
     onSuccess: (_task, input) => {
       void queryClient.invalidateQueries({ queryKey: taskKeys.presented(input.taskId) })
       void queryClient.invalidateQueries({ queryKey: taskKeys.all })

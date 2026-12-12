@@ -1,9 +1,10 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
+import { z } from 'zod'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { sendApiError } from '../lib/api.js'
-import type { RouteDeps } from './types.js'
+import { parseInput, sendApiError } from '../../../platform/http.js'
+import type { TasksSectionDeps } from '../deps.js'
 
 export type LoadedBoardProject = {
   actorContext: AuthorizedActionContext
@@ -15,6 +16,8 @@ export type LoadedBoard = LoadedBoardProject & {
 }
 
 const UUID = /^[0-9a-f-]{36}$/i
+const ProjectIdParamsSchema = z.object({ projectId: z.string().min(1) })
+const BoardIdParamsSchema = z.object({ boardId: z.string().min(1) })
 
 /**
  * The gate a board's own vocabulary shares — its labels and its ticket types.
@@ -23,7 +26,16 @@ const UUID = /^[0-9a-f-]{36}$/i
  * one path deeper — the board must be the project's or it is
  * `BOARD_NOT_FOUND`. Both refusals answer before any shared function runs.
  */
-export const createBoardRouteGate = (deps: RouteDeps) => {
+export const createBoardRouteGate = (
+  deps: Pick<
+    TasksSectionDeps,
+    | 'isProjectAccessibleToActor'
+    | 'prisma'
+    | 'requireActorContext'
+    | 'requireProjectModifier'
+    | 'requireUserActor'
+  >,
+) => {
   const { prisma, requireActorContext, requireUserActor, requireProjectModifier, isProjectAccessibleToActor } = deps
 
   const loadProject = async (
@@ -34,7 +46,9 @@ export const createBoardRouteGate = (deps: RouteDeps) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return null
     if (!requireUserActor(actorContext, reply)) return null
-    const { projectId } = request.params as { projectId: string }
+    const params = parseInput(ProjectIdParamsSchema, request.params, reply, 'params')
+    if (!params) return null
+    const { projectId } = params
     const project = UUID.test(projectId) && (await isProjectAccessibleToActor(actorContext, projectId))
       ? await prisma.project.findFirst({
           where: { id: projectId, organizationId: actorContext.tenant.organizationId, deletedAt: null },
@@ -56,7 +70,9 @@ export const createBoardRouteGate = (deps: RouteDeps) => {
   ): Promise<LoadedBoard | null> => {
     const loaded = await loadProject(request, reply, options)
     if (!loaded) return null
-    const { boardId } = request.params as { boardId: string }
+    const params = parseInput(BoardIdParamsSchema, request.params, reply, 'params')
+    if (!params) return null
+    const { boardId } = params
     const board = UUID.test(boardId)
       ? await prisma.board.findFirst({
           where: { id: boardId, projectId: loaded.project.id },

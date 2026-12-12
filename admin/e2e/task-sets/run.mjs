@@ -53,7 +53,7 @@ try {
   await shot('create-independent-processor')
   await page.getByRole('button', { name: 'Create batch job', exact: true }).click()
   await page.getByRole('heading', { name: 'Manual company research', exact: true }).waitFor()
-  const create = (await calls()).find((call) => call.method === 'POST' && call.path === '/api/task-sets')
+  const create = (await calls()).find((call) => call.method === 'POST' && call.path === '/api/v1/tasks/sets')
   assert.equal(create.body.maxParallelRequests, 1)
   assert.equal(create.body.receiver, null)
   assert.equal(create.body.processor.localInferenceBindingId, '00000000-0000-4000-8000-000000000003')
@@ -103,7 +103,7 @@ try {
   await shot('source-and-new-spreadsheet-output')
   await page.getByRole('button', { name: 'Create batch job', exact: true }).click()
   await page.getByRole('heading', { name: 'Spreadsheet enrichment', exact: true }).waitFor()
-  const source = (await calls()).find((call) => call.method === 'POST' && call.path === '/api/task-sets').body
+  const source = (await calls()).find((call) => call.method === 'POST' && call.path === '/api/v1/tasks/sets').body
   assert.equal(source.source.versionId, '00000000-0000-4000-8000-000000000006')
   assert.equal(source.maxParallelRequests, 3)
   assert.deepEqual(source.source.selection, { sheet: 'Companies', firstRow: 125, lastRow: 127 })

@@ -1,6 +1,7 @@
 import {
   AgentIdSchema,
   ProjectIdSchema,
+  ProjectRecordSchema,
   TaskAttachmentIdsSchema,
   TaskFieldValuesPatchSchema,
   TaskLabelIdsSchema,
@@ -10,13 +11,54 @@ import {
   TaskRecordSchema,
   TaskStatusSchema,
   UserIdSchema,
+  type ProjectRecord,
   type TaskDetailRecord,
   type TaskPriority,
   type TaskRecord,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { NonEmptyStringSchema } from './shared.js'
+import { NonEmptyStringSchema, SelectableVisibilitySchema } from '../../../platform/contracts.js'
+
+// ─── Projects ─────────────────────────────────────────────────────────────
+
+export { ProjectRecordSchema, SelectableVisibilitySchema, type ProjectRecord }
+
+export const ProjectMemberRecordSchema = z.object({
+  userId: UserIdSchema,
+  displayName: z.string(),
+  email: z.string(),
+  role: z.string(),
+})
+export type ProjectMemberRecord = z.infer<typeof ProjectMemberRecordSchema>
+
+/**
+ * `POST /api/v1/tasks/projects`. Named rather than inline so the route, the
+ * tests and the admin agree on one shape.
+ */
+export const CreateProjectBodySchema = z.object({
+  name: NonEmptyStringSchema,
+  teamId: z.string().uuid(),
+  visibility: SelectableVisibilitySchema.optional(),
+})
+export type CreateProjectBody = z.infer<typeof CreateProjectBodySchema>
+
+export const UpdateProjectBodySchema = z.object({
+  name: NonEmptyStringSchema.optional(),
+  // What the project is for. Readable by everybody in the organisation through
+  // the project directory, so it is written by the project's own members.
+  description: z.string().trim().max(500).nullable().optional(),
+  avatarEmoji: z.string().trim().min(1).max(32).nullable().optional(),
+  avatarAttachmentId: z.string().uuid().nullable().optional(),
+  visibility: SelectableVisibilitySchema.optional(),
+}).refine(
+  (body) => body.name !== undefined
+    || body.description !== undefined
+    || body.avatarEmoji !== undefined
+    || body.avatarAttachmentId !== undefined
+    || body.visibility !== undefined,
+  { message: 'At least one project field is required' },
+)
 
 // ─── Tasks (human work distribution) ──────────────────────────────────────
 //
@@ -154,7 +196,7 @@ export const ticketSearchFiltersOf = (query: SearchTasksQuery) => ({
 })
 
 /**
- * `GET /api/tasks?ids=` — exactly these tickets, comma-separated, as the viewer
+ * `GET /api/v1/tasks?ids=` — exactly these tickets, comma-separated, as the viewer
  * may read them. A chat ticket list reads back one page of its pointer this
  * way; a ticket the viewer may not read is left out, never refused as a whole.
  */

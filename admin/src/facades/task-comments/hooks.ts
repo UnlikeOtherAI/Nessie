@@ -20,7 +20,7 @@ export const TASK_COMMENTS_PAGE_SIZE = 50
 export const taskCommentsPath = (taskId: string, cursor: string | null): string => {
   const search = new URLSearchParams({ limit: String(TASK_COMMENTS_PAGE_SIZE) })
   if (cursor) search.set('cursor', cursor)
-  return `/api/tasks/${taskId}/comments?${search.toString()}`
+  return `/api/v1/tasks/${taskId}/comments?${search.toString()}`
 }
 
 /**
@@ -67,7 +67,7 @@ export const useCreateTaskComment = (taskId: string) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation<TaskCommentRecord, Error, CreateTaskCommentBody>({
-    mutationFn: (body) => apiClient.post<TaskCommentRecord>(`/api/tasks/${taskId}/comments`, body),
+    mutationFn: (body) => apiClient.post<TaskCommentRecord>(`/api/v1/tasks/${taskId}/comments`, body),
     onSuccess: () => invalidateActivity(queryClient),
   })
 }
@@ -77,7 +77,7 @@ export const useUpdateTaskComment = (taskId: string) => {
   const queryClient = useQueryClient()
   return useMutation<TaskCommentRecord, Error, { commentId: string; body: string }>({
     mutationFn: ({ commentId, body }) =>
-      apiClient.patch<TaskCommentRecord>(`/api/tasks/${taskId}/comments/${commentId}`, { body }),
+      apiClient.patch<TaskCommentRecord>(`/api/v1/tasks/${taskId}/comments/${commentId}`, { body }),
     onSuccess: () => invalidateActivity(queryClient),
   })
 }
@@ -87,7 +87,7 @@ export const useDeleteTaskComment = (taskId: string) => {
   const queryClient = useQueryClient()
   return useMutation<null, Error, string>({
     mutationFn: (commentId) =>
-      apiClient.delete<null>(`/api/tasks/${taskId}/comments/${commentId}`),
+      apiClient.delete<null>(`/api/v1/tasks/${taskId}/comments/${commentId}`),
     onSuccess: () => invalidateActivity(queryClient),
   })
 }

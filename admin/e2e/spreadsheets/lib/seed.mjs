@@ -248,7 +248,7 @@ export const seedOrganisation = async (apiServer) => {
   const ownerToken = await signInOwner(apiServer)
   const me = await call('/api/v1/identity/auth/me', { token: ownerToken })
   const organizationId = me.context.organizationId
-  const projects = await call('/api/projects', { token: ownerToken })
+  const projects = await call('/api/v1/tasks/projects', { token: ownerToken })
   const project = projects[0]
   if (!project) throw new Error('the bootstrapped organisation has no project to hold a space')
   const space = await call('/api/knowledge-base/spaces', {

@@ -41,6 +41,7 @@ export type RouteHarness = {
 export const createRouteHarness = async (
   prisma: PrismaClient,
   register: ((app: FastifyInstance, deps: RouteDeps) => void)[],
+  rootRegister: ((app: FastifyInstance, deps: RouteDeps) => void)[] = [],
 ): Promise<RouteHarness> => {
   const suffix = randomUUID()
   const users = await Promise.all(['member', 'second', 'outsider'].map((name) =>
@@ -105,7 +106,13 @@ export const createRouteHarness = async (
   } as unknown as RouteDeps
 
   const app = Fastify()
-  for (const registerRoutes of register) registerRoutes(app, deps)
+  await app.register(
+    async (scopedApp) => {
+      for (const registerRoutes of register) registerRoutes(scopedApp, deps)
+    },
+    { prefix: '/api/v1/tasks' },
+  )
+  for (const registerRoutes of rootRegister) registerRoutes(app, deps)
   await app.ready()
 
   return {

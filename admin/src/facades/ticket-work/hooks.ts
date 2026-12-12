@@ -54,7 +54,7 @@ export const useTaskTicketWork = (taskId?: string) => {
   const apiClient = useApiClient()
   return useQuery<TaskTicketWorkRecord>({
     queryKey: taskKeys.work(taskId),
-    queryFn: () => apiClient.get(`/api/tasks/${taskId}/work`),
+    queryFn: () => apiClient.get(`/api/v1/tasks/${taskId}/work`),
     enabled: Boolean(taskId),
     refetchInterval: (query) =>
       query.state.data?.records.some((record) => LIVE.has(record.status)) ? TICKET_WORK_LIVE_POLL_MS : false,
@@ -66,7 +66,7 @@ export const useBoardTicketWork = (projectId?: string, boardId?: string) => {
   return useQuery<BoardTicketWorkRecord>({
     placeholderData: keepPreviousData,
     queryKey: taskKeys.boardWork(projectId, boardId),
-    queryFn: () => apiClient.get(`/api/projects/${projectId}/boards/${boardId}/ticket-work`),
+    queryFn: () => apiClient.get(`/api/v1/tasks/projects/${projectId}/boards/${boardId}/ticket-work`),
     enabled: Boolean(projectId && boardId),
     // Only live work moves on its own; a pickup follows the viewer's own move.
     refetchInterval: (query) =>
@@ -79,7 +79,7 @@ export const useTicketWorkThreadGate = (threadId: string | null | undefined, ena
   const apiClient = useApiClient()
   return useQuery<TicketWorkThreadGate | null>({
     queryKey: threadKeys.ticketWork(threadId ?? undefined),
-    queryFn: () => apiClient.get(`/api/threads/${threadId}/ticket-work`),
+    queryFn: () => apiClient.get(`/api/v1/tasks/threads/${threadId}/ticket-work`),
     enabled: enabled && Boolean(threadId),
   })
 }
@@ -92,7 +92,7 @@ export const useCancelTicketWorkReminder = (taskId: string) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (reminderId: string) => apiClient.delete(`/api/tasks/${taskId}/work/reminders/${reminderId}`),
+    mutationFn: (reminderId: string) => apiClient.delete(`/api/v1/tasks/${taskId}/work/reminders/${reminderId}`),
     onSettled: () => queryClient.invalidateQueries({ queryKey: taskKeys.work(taskId) }),
   })
 }

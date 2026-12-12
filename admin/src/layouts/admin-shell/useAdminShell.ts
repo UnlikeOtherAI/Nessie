@@ -432,7 +432,7 @@ export const useAdminShell = () => {
     activeDmChannelId: activeDmChannel?.id,
     // A ticket is made on a project's board, so the Create menu offers one only
     // to somebody with a project the create route admits them to — exactly the
-    // list `GET /api/projects` returns.
+    // list `GET /api/v1/tasks/projects` returns.
     canCreateTicket: projects.length > 0,
     channelsCollapsed,
     closeAgentDrawer,
