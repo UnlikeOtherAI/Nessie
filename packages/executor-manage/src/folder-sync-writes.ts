@@ -293,10 +293,10 @@ export const moveFolderSyncPage = async (
     // The rename claimed the receipt: lock it, so a duplicate of this request
     // waits here and then finds it answered, and continue from its revision.
     return answerOf(await writeTransaction(prisma, async (tx) => {
-      const [receipt] = await tx.$queryRaw<Array<{ result: FolderSyncReceiptResult }>>`
-        SELECT result FROM executor_folder_sync_operations
-        WHERE executor_id = ${key.executorId}::uuid AND operation_key = ${key.operationKey}::uuid FOR UPDATE`
-      if (receipt && 'response' in receipt.result) return receipt.result
+      const [receipt] = await tx.$queryRaw<Array<{ payload: FolderSyncReceiptResult }>>`
+        SELECT payload FROM operation_receipts
+        WHERE scope_kind = 'executor_folder_sync' AND scope_id = ${key.executorId} AND operation_key = ${key.operationKey} FOR UPDATE`
+      if (receipt && 'response' in receipt.payload) return receipt.payload
       const result = await move(tx)
       await settleFolderSyncReceiptInTransaction(tx, { ...key, result })
       return result

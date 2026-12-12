@@ -59,12 +59,25 @@ export const issueExecutorPersonalChallenge = async (
     profileId: input.profileId, connectionEpoch: input.connectionEpoch, role: 'chatgpt' as const,
     publicKeyFingerprint: keyFingerprint, principal, deployment: config.mode, expiresAt: expiresAt.toISOString() }
   const authorityDigest = digest(authority)
-  await tx.executorPersonalInferenceChallenge.create({ data: {
-    id: challengeId, executorId: input.executorId, profileId: input.profileId, publicKey: input.publicKey,
-    publicKeyFingerprint: keyFingerprint, parentConnectionEpoch: BigInt(input.connectionEpoch), authorityDigest,
-    authority: authority as Prisma.InputJsonValue, nonce: authority.nonce, expiresAt,
-    ...(capturedIdentity ? { uoaIdentity: capturedIdentity } : {}),
-  } })
+  await tx.ephemeralAuthToken.create({
+    data: {
+      kind: 'executor_personal_inference_challenge',
+      lookupKey: challengeId,
+      subjectId: input.executorId,
+      payload: {
+        executorId: input.executorId,
+        profileId: input.profileId,
+        publicKey: input.publicKey,
+        publicKeyFingerprint: keyFingerprint,
+        parentConnectionEpoch: String(BigInt(input.connectionEpoch)),
+        authorityDigest,
+        authority,
+        nonce: authority.nonce,
+        ...(capturedIdentity ? { uoaIdentity: capturedIdentity } : { uoaIdentity: null }),
+      } as Prisma.InputJsonValue,
+      expiresAt,
+    },
+  })
   return ExecutorChatgptDelegationChallengeSchema.parse({ ...authority, digest: authorityDigest })
 }
 
@@ -74,7 +87,41 @@ export const consumeExecutorPersonalChallenge = async (
     digest: string; companionSignature: string; nonce: string; expectedServerOrigin: string },
   deps: { prepared: PreparedExecutorPersonalPrincipal },
 ) => {
-  const challenge = await tx.executorPersonalInferenceChallenge.findUnique({ where: { id: input.challengeId } })
+  const row = await tx.ephemeralAuthToken.findUnique({
+    where: {
+      kind_lookupKey: {
+        kind: 'executor_personal_inference_challenge',
+        lookupKey: input.challengeId,
+      },
+    },
+  })
+  const rawPayload = (row?.payload ?? null) as {
+    executorId?: string
+    profileId?: string
+    publicKey?: string
+    publicKeyFingerprint?: string
+    parentConnectionEpoch?: string
+    authorityDigest?: string
+    authority?: unknown
+    uoaIdentity?: Prisma.JsonValue | null
+    nonce?: string
+  } | null
+  const challenge = row && rawPayload?.executorId && rawPayload.profileId && rawPayload.publicKey
+    && rawPayload.publicKeyFingerprint && rawPayload.parentConnectionEpoch !== undefined && rawPayload.authorityDigest
+    ? {
+        id: row.lookupKey,
+        executorId: rawPayload.executorId,
+        profileId: rawPayload.profileId,
+        publicKey: rawPayload.publicKey,
+        publicKeyFingerprint: rawPayload.publicKeyFingerprint,
+        parentConnectionEpoch: BigInt(rawPayload.parentConnectionEpoch),
+        authorityDigest: rawPayload.authorityDigest,
+        authority: rawPayload.authority,
+        uoaIdentity: rawPayload.uoaIdentity ?? null,
+        consumedAt: row.consumedAt,
+        expiresAt: row.expiresAt,
+      }
+    : null
   if (!challenge || challenge.executorId !== input.executorId || challenge.consumedAt
     || challenge.expiresAt <= new Date() || challenge.parentConnectionEpoch.toString() !== input.connectionEpoch
     || challenge.authorityDigest !== input.digest || digest(challenge.authority) !== input.digest) {
@@ -99,8 +146,8 @@ export const consumeExecutorPersonalChallenge = async (
   })), createPublicKey({ format: 'der', type: 'spki', key: Buffer.from(challenge.publicKey, 'base64url') }),
   Buffer.from(input.companionSignature, 'base64url'))
   if (!verified) return fail('CHATGPT_KEY_PROOF_INVALID')
-  const consumed = await tx.executorPersonalInferenceChallenge.updateMany({ where: {
-    id: challenge.id, consumedAt: null, expiresAt: { gt: new Date() },
+  const consumed = await tx.ephemeralAuthToken.updateMany({ where: {
+    lookupKey: challenge.id, kind: 'executor_personal_inference_challenge', consumedAt: null, expiresAt: { gt: new Date() },
   }, data: { consumedAt: new Date() } })
   if (consumed.count !== 1) return fail('CHATGPT_CHALLENGE_UNAVAILABLE')
   const prior = await tx.executorPersonalInferenceDelegation.findUnique({ where: {
@@ -152,17 +199,32 @@ export const prepareExecutorPersonalChallengeAuthority = async (prisma: PrismaCl
   input: { executorId: string; connectionEpoch: string; serverOrigin?: string; challengeId?: string },
   deps: PersonalInferenceAuthorityDeps = {}) => {
   if (input.challengeId) {
-    const challenge = await prisma.executorPersonalInferenceChallenge.findUnique({ where: { id: input.challengeId } })
-    if (!challenge || challenge.executorId !== input.executorId || challenge.consumedAt
-      || challenge.expiresAt <= new Date() || challenge.parentConnectionEpoch.toString() !== input.connectionEpoch) {
+    const row = await prisma.ephemeralAuthToken.findUnique({
+      where: {
+        kind_lookupKey: {
+          kind: 'executor_personal_inference_challenge',
+          lookupKey: input.challengeId,
+        },
+      },
+    })
+    const payload = (row?.payload ?? null) as {
+      executorId?: string
+      parentConnectionEpoch?: string
+      authorityDigest?: string
+      authority?: unknown
+      uoaIdentity?: Prisma.JsonValue | null
+    } | null
+    if (!row || !payload || payload.executorId !== input.executorId || row.consumedAt
+      || row.expiresAt <= new Date() || payload.parentConnectionEpoch !== input.connectionEpoch
+      || !payload.authorityDigest) {
       throw new Error('CHATGPT_CHALLENGE_UNAVAILABLE')
     }
     const authority = ExecutorChatgptDelegationChallengeSchema.parse({
-      ...(challenge.authority as Record<string, unknown>), digest: challenge.authorityDigest })
+      ...(payload.authority as Record<string, unknown>), digest: payload.authorityDigest })
     return prepareExecutorPersonalPrincipal(prisma, { executorId: input.executorId,
       connectionEpoch: input.connectionEpoch,
       serverOrigin: authority.principal.serverOrigin, config,
-        capturedIdentity: { value: challenge.uoaIdentity } }, deps)
+        capturedIdentity: { value: payload.uoaIdentity ?? null } }, deps)
   }
   const executor = await prisma.executor.findUnique({ where: { id: input.executorId },
     select: { pairingUoaIdentity: true } })

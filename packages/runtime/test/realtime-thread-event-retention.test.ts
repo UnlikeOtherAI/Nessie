@@ -108,7 +108,7 @@ runIfDatabase('the thread stream log is retained on the same window as realtime_
       if (!(await stillThere(pool, outsideWindow))) {
         break
       }
-      await pool.query('DELETE FROM realtime_prune_state')
+      await pool.query("DELETE FROM system_cursors WHERE namespace = 'realtime_prune'")
       await new PgRealtimeTransport(pool, connectionString, channel).publishWs(scopes, {
         data: { rootMessageId: randomUUID(), threadId: randomUUID() },
         event: 'thread.read',

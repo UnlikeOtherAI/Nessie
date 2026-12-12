@@ -1,3 +1,4 @@
+import { OPERATION_RECEIPT_SCOPE, outboxAgentMutationScopeId } from '@nessie/db'
 import { OutboxChannelSchema } from '@nessie/schemas'
 import { appleCustomerId } from '../apple-business-provider.js'
 import { createHash, randomUUID } from 'node:crypto'
@@ -118,13 +119,16 @@ const digestOf = (value: unknown) => createHash('sha256').update(JSON.stringify(
 
 /** Bind a retry key to the caller and full batch, including changes to its item set. */
 const bindMutation = async (tx: Tx, scope: OutboxAgentScope, key: string, operation: string, digest: string) => {
+  const scopeId = outboxAgentMutationScopeId(scope.teamId, scope.agentId)
   // ON CONFLICT waits for a concurrent first user of the same key.
-  await tx.$executeRaw(Prisma.sql`INSERT INTO outbox_agent_mutations(team_id, agent_id, key, operation, digest)
-    VALUES (${scope.teamId}::uuid, ${scope.agentId}::uuid, ${key}, ${operation}, ${digest}) ON CONFLICT DO NOTHING`)
-  const [bound] = await tx.$queryRaw<Array<{ digest: string; operation: string }>>(Prisma.sql`
-    SELECT digest, operation FROM outbox_agent_mutations WHERE team_id = ${scope.teamId}::uuid
-      AND agent_id = ${scope.agentId}::uuid AND key = ${key}`)
-  if (bound?.operation !== operation || bound.digest !== digest) {
+  await tx.$executeRaw(Prisma.sql`INSERT INTO operation_receipts(scope_kind, scope_id, operation_key, status, input_hash)
+    VALUES (${OPERATION_RECEIPT_SCOPE.OUTBOX_AGENT_MUTATION}, ${scopeId}, ${key}, ${operation}, ${digest})
+    ON CONFLICT (scope_kind, scope_id, operation_key) DO NOTHING`)
+  const [bound] = await tx.$queryRaw<Array<{ input_hash: string | null; status: string | null }>>(Prisma.sql`
+    SELECT input_hash, status FROM operation_receipts
+    WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.OUTBOX_AGENT_MUTATION}
+      AND scope_id = ${scopeId} AND operation_key = ${key}`)
+  if (bound?.status !== operation || bound.input_hash !== digest) {
     throw new OutboxError('OUTBOX_REVISION_CONFLICT', 'This mutation key was used for different input')
   }
 }
@@ -166,12 +170,16 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
     }
   }
   if (input.idempotencyKey) {
-    const receipt = await tx.outboxPrepareMutation.findUnique({ where: {
-      requestId_key: { requestId: request.id, key: input.idempotencyKey },
+    const receipt = await tx.operationReceipt.findUnique({ where: {
+      scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.OUTBOX_PREPARE,
+        scopeId: request.id,
+        operationKey: input.idempotencyKey,
+      },
     } })
     if (receipt) {
-      if (receipt.digest !== digest) throw new OutboxError('OUTBOX_REVISION_CONFLICT', 'This prepare key was used for different input')
-      const result = receipt.result as unknown as OutboxPrepareResult
+      if (receipt.inputHash !== digest) throw new OutboxError('OUTBOX_REVISION_CONFLICT', 'This prepare key was used for different input')
+      const result = receipt.payload as unknown as OutboxPrepareResult
       return { ...result, request: { ...result.request, created: false, cardMessageId: request.cardMessageId } }
     }
   }
@@ -258,8 +266,12 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
   if (rows.length > 0) await tx.outboxItem.createMany({ data: rows })
   const result = { created: rows.map(row => ({ address: row.recipientAddress, id: row.id! })),
     duplicates, refused, replaced, request }
-  if (input.idempotencyKey) await tx.outboxPrepareMutation.create({ data: {
-    requestId: request.id, key: input.idempotencyKey, digest, result,
+  if (input.idempotencyKey) await tx.operationReceipt.create({ data: {
+    scopeKind: OPERATION_RECEIPT_SCOPE.OUTBOX_PREPARE,
+    scopeId: request.id,
+    operationKey: input.idempotencyKey,
+    inputHash: digest,
+    payload: result as unknown as Prisma.InputJsonValue,
   } })
   return result
 }
@@ -316,11 +328,15 @@ export const reviseOutboxItems = async (
     }
     const digest = digestOf(revision)
     if (options.key) {
-      const receipt = await tx.outboxRevisionMutation.findUnique({ where: {
-        itemId_key: { itemId: revision.itemId, key: options.key },
+      const receipt = await tx.operationReceipt.findUnique({ where: {
+        scopeKind_scopeId_operationKey: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.OUTBOX_REVISION,
+          scopeId: revision.itemId,
+          operationKey: options.key,
+        },
       } })
       if (receipt) {
-        if (receipt.digest === digest) revised.push(revision.itemId)
+        if (receipt.inputHash === digest) revised.push(revision.itemId)
         else refused.push({ itemId: revision.itemId, reason: 'this revision key was used for different input' })
         continue
       }
@@ -354,8 +370,12 @@ export const reviseOutboxItems = async (
       row.revision++
       row.status = 'to_review'
       revised.push(revision.itemId)
-      if (options.key) await tx.outboxRevisionMutation.create(
-        { data: { itemId: revision.itemId, key: options.key, digest } })
+      if (options.key) await tx.operationReceipt.create({ data: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.OUTBOX_REVISION,
+        scopeId: revision.itemId,
+        operationKey: options.key,
+        inputHash: digest,
+      } })
     } else refused.push({ itemId: revision.itemId, reason: 'a person answered it meanwhile' })
   }
   return { refused, revised }

@@ -41,7 +41,7 @@ export const personalAdmissionFixture = async (t: TestContext, builtin?: 'person
     await prisma.localInferenceResource.deleteMany({ where: { organizationId: seed.organizationId } })
     await prisma.executor.deleteMany({ where: { id: executorId } })
     await prisma.scopedSetting.deleteMany({ where: { organizationId: seed.organizationId } })
-    await prisma.localInferencePolicyVersion.deleteMany({ where: { organizationId: seed.organizationId } })
+    await prisma.systemCursor.deleteMany({ where: { namespace: 'local_inference_policy_version', scopeKey: seed.organizationId } })
     await prisma.run.deleteMany({ where: { threadId: { in: extraThreadIds } } })
     await prisma.thread.deleteMany({ where: { id: { in: extraThreadIds } } })
     await prisma.channel.deleteMany({ where: { id: { in: extraChannelIds } } })
@@ -106,7 +106,7 @@ export const personalAdmissionFixture = async (t: TestContext, builtin?: 'person
   else await prisma.agent.update({ where: { id: agent.id }, data: { localInferenceBindingId: binding.id } })
   await prisma.scopedSetting.create({ data: { organizationId: seed.organizationId, scope: 'organization',
     key: LOCAL_INFERENCE_ENABLED_SETTING_KEY, value: true, updatedByUserId: owner.id } })
-  await prisma.localInferencePolicyVersion.create({ data: { organizationId: seed.organizationId } })
+  await prisma.systemCursor.create({ data: { namespace: 'local_inference_policy_version', scopeKey: seed.organizationId, valueBigInt: 0n } })
   const runFence = randomUUID()
   const runId = await createRun(prisma, seed, { status: 'running', executorToken: runFence })
   const origin = await prisma.message.create({ data: { threadId: thread.id, userId: owner.id,

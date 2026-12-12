@@ -1,0 +1,47 @@
+/**
+ * Canonical `scopeKind` discriminators and key builders for the unified
+ * `operation_receipts` table.
+ *
+ * Replaces nine single-purpose idempotency, deduplication, and short-lived
+ * operation-claim tables with one indexed table keyed by
+ * `(scope_kind, scope_id, operation_key)`.
+ */
+export const OPERATION_RECEIPT_SCOPE = {
+  OUTBOX_EDIT: 'outbox_edit',
+  OUTBOX_AGENT_MUTATION: 'outbox_agent_mutation',
+  OUTBOX_PREPARE: 'outbox_prepare',
+  OUTBOX_REVISION: 'outbox_revision',
+  EXECUTOR_FOLDER_SYNC: 'executor_folder_sync',
+  INBOUND_EMAIL_SEND: 'inbound_email_send',
+  BOARD_WATCH_NOTIFICATION: 'board_watch_notification',
+  CRM_WATCH_DELIVERY: 'crm_watch_delivery',
+  WEBSITE_CHAT_WELCOME_CLAIM: 'website_chat_welcome_claim',
+} as const
+
+export type OperationReceiptScope =
+  (typeof OPERATION_RECEIPT_SCOPE)[keyof typeof OPERATION_RECEIPT_SCOPE]
+
+export const OPERATION_RECEIPT_GLOBAL_SCOPE_ID = 'global'
+
+export const outboxEditOperationKey = (actorId: string, mutationKey: string): string =>
+  `${actorId}:${mutationKey}`
+
+export const outboxAgentMutationScopeId = (teamId: string, agentId: string): string =>
+  `${teamId}:${agentId}`
+
+export const websiteChatWelcomeClaimOperationKey = (key: {
+  welcomeRevision: number
+  sourceHash: string
+  targetLanguage: string
+  provider: string
+  model: string
+  policyRevision: number
+}): string =>
+  [
+    String(key.welcomeRevision),
+    key.sourceHash,
+    key.targetLanguage,
+    key.provider,
+    key.model,
+    String(key.policyRevision),
+  ].join('\x1f')

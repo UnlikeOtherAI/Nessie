@@ -80,9 +80,9 @@ dbTest('the same Google account connected in two teams stays two team rows', asy
     const receipt = async (teamId: string) => {
       const token = randomUUID()
       const payload = { teamId }
-      await prisma.commsOAuthState.create({ data: {
-        token, organizationId: organization.id, userId: person.id, provider: 'google',
-        consumedAt: new Date(), expiresAt: new Date(Date.now() + 60_000), payload,
+      await prisma.ephemeralAuthToken.create({ data: {
+        kind: 'comms_oauth_state', lookupKey: token, organizationId: organization.id, userId: person.id,
+        subjectId: 'google', consumedAt: new Date(), expiresAt: new Date(Date.now() + 60_000), payload,
       } })
       return { token, payload }
     }
@@ -104,7 +104,7 @@ dbTest('the same Google account connected in two teams stays two team rows', asy
     const firstReceipt = await receipt(teamA)
     const inA = await connect(teamA, firstReceipt)
     const readReceipt = async (token: string) =>
-      (await prisma.commsOAuthState.findUniqueOrThrow({ where: { token } })).payload
+      (await prisma.ephemeralAuthToken.findUniqueOrThrow({ where: { kind_lookupKey: { kind: 'comms_oauth_state', lookupKey: token } } })).payload
     assert.deepEqual(await readReceipt(firstReceipt.token), { teamId: teamA, createdConnectionId: inA })
     const inB = await connect(teamB)
     const startup = await prisma.commsSyncJob.findMany({ where: { connectionId: { in: [inA, inB] } } })

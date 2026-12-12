@@ -126,10 +126,10 @@ export const makeApp = (
         return created
       },
     },
-    pushRegistrationGeneration: {
+    systemCursor: {
       upsert: async () => {
         registrationGeneration += 1n
-        return { value: registrationGeneration }
+        return { valueBigInt: registrationGeneration }
       },
     },
   } as unknown as PrismaClient

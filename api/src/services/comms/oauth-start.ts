@@ -231,12 +231,13 @@ export const startCommsOAuth = async (
     ...(returnTo ? { returnTo } : {}),
     ...(body.nativeReturn ? { nativeReturn: body.nativeReturn } : {}),
   }
-  await prisma.commsOAuthState.create({
+  await prisma.ephemeralAuthToken.create({
     data: {
-      token: state,
+      kind: 'comms_oauth_state',
+      lookupKey: state,
       organizationId: actorContext.tenant.organizationId,
       userId: actorContext.actor.actorId,
-      provider,
+      subjectId: provider,
       payload,
       expiresAt: new Date(Date.now() + OAUTH_STATE_TTL_MS),
     },

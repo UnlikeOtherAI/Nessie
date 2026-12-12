@@ -185,7 +185,9 @@ dbTest('a full quota refuses the upload and leaves no page, no receipt and no by
     } })
     await assert.rejects(complete(prisma, world, session.uploadId), refused('EXECUTOR_FOLDER_SYNC_QUOTA_EXCEEDED'))
     assert.equal(await prisma.knowledgePage.count({ where: { organizationId: world.organizationId, kind: 'file' } }), 0)
-    assert.equal(await prisma.executorFolderSyncOperation.count({ where: { executorId: world.executorId } }), 0)
+    assert.equal(await prisma.operationReceipt.count({
+      where: { scopeKind: 'executor_folder_sync', scopeId: world.executorId },
+    }), 0)
     assert.equal(await prisma.attachment.count({ where: { organizationId: world.organizationId } }), 0)
     await assert.rejects(begin(prisma, world, newPage(world), bytes), refused('EXECUTOR_FOLDER_SYNC_QUOTA_EXCEEDED'))
   } finally {

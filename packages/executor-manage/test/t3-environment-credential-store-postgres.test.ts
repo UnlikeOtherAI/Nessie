@@ -65,6 +65,8 @@ test('credential persistence keeps hashes and atomically serializes consumption,
       data: { revokedAt: null } }))
     await prisma.executorT3CredentialFamily.delete({ where: { id: family.id } })
     assert.equal(await prisma.executorT3Credential.count({ where: { familyId: family.id } }), 0)
-    assert.equal(await prisma.executorT3ProofReplay.count({ where: { familyId: family.id } }), 0)
+    assert.equal(await prisma.ephemeralAuthToken.count({
+      where: { kind: 'executor_t3_proof_replay', subjectId: family.id },
+    }), 0)
   } finally { await world.cleanup(); await prisma.$disconnect() }
 })

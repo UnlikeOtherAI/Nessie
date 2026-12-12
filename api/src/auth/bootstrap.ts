@@ -45,11 +45,14 @@ export class BootstrapTokenRejectedError extends Error {
 export const ensureBootstrapToken = async (
   transaction: Prisma.TransactionClient,
 ): Promise<BootstrapTokenState> => {
-  const live = await transaction.bootstrapToken.findFirst({
-    where: { consumedAt: null, expiresAt: { gt: new Date() } },
-    select: { expiresAt: true, token: true },
+  const live = await transaction.ephemeralAuthToken.findUnique({
+    where: { kind_lookupKey: { kind: 'bootstrap_token', lookupKey: BOOTSTRAP_TOKEN_ROW_ID } },
+    select: { consumedAt: true, expiresAt: true, payload: true },
   })
-  if (live) return live
+  const liveToken = (live?.payload as { token?: string } | null)?.token
+  if (live && live.consumedAt === null && live.expiresAt.getTime() > Date.now() && typeof liveToken === 'string') {
+    return { expiresAt: live.expiresAt, token: liveToken }
+  }
 
   // Expired without being consumed: mint again rather than leave the install
   // unreachable. A single process used to need a restart for this; with the
@@ -58,10 +61,20 @@ export const ensureBootstrapToken = async (
     expiresAt: new Date(Date.now() + BOOTSTRAP_TOKEN_TTL_MS),
     token: randomUUID(),
   }
-  await transaction.bootstrapToken.upsert({
-    where: { id: BOOTSTRAP_TOKEN_ROW_ID },
-    create: { id: BOOTSTRAP_TOKEN_ROW_ID, ...minted },
-    update: { ...minted, consumedAt: null, createdAt: new Date() },
+  await transaction.ephemeralAuthToken.upsert({
+    where: { kind_lookupKey: { kind: 'bootstrap_token', lookupKey: BOOTSTRAP_TOKEN_ROW_ID } },
+    create: {
+      kind: 'bootstrap_token',
+      lookupKey: BOOTSTRAP_TOKEN_ROW_ID,
+      payload: { token: minted.token },
+      expiresAt: minted.expiresAt,
+    },
+    update: {
+      payload: { token: minted.token },
+      expiresAt: minted.expiresAt,
+      consumedAt: null,
+      createdAt: new Date(),
+    },
   })
   return minted
 }
@@ -98,19 +111,20 @@ export const claimBootstrapToken = async (
   transaction: Prisma.TransactionClient,
   token: string,
 ): Promise<void> => {
-  const live = await transaction.bootstrapToken.findUnique({
-    where: { id: BOOTSTRAP_TOKEN_ROW_ID },
-    select: { consumedAt: true, expiresAt: true, token: true },
+  const live = await transaction.ephemeralAuthToken.findUnique({
+    where: { kind_lookupKey: { kind: 'bootstrap_token', lookupKey: BOOTSTRAP_TOKEN_ROW_ID } },
+    select: { consumedAt: true, expiresAt: true, payload: true },
   })
+  const liveToken = (live?.payload as { token?: string } | null)?.token
   // Never issued, already burned, or expired and not yet re-minted: all of
   // them reject identically, so a probe learns nothing about which it was.
-  if (!live || live.consumedAt !== null || live.expiresAt.getTime() <= Date.now()) {
+  if (!live || live.consumedAt !== null || live.expiresAt.getTime() <= Date.now() || typeof liveToken !== 'string') {
     throw new BootstrapTokenRejectedError()
   }
-  if (!isTimingSafeMatch(live.token, token)) throw new BootstrapTokenRejectedError()
+  if (!isTimingSafeMatch(liveToken, token)) throw new BootstrapTokenRejectedError()
 
-  const claimed = await transaction.bootstrapToken.updateMany({
-    where: { id: BOOTSTRAP_TOKEN_ROW_ID, consumedAt: null },
+  const claimed = await transaction.ephemeralAuthToken.updateMany({
+    where: { kind: 'bootstrap_token', lookupKey: BOOTSTRAP_TOKEN_ROW_ID, consumedAt: null },
     data: { consumedAt: new Date() },
   })
   if (claimed.count !== 1) throw new BootstrapTokenRejectedError()

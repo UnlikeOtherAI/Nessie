@@ -327,3 +327,21 @@ export { captureRunAuthorityOrigin, readRunAuthorityOrigin, validateRunExecution
 export { EXECUTOR_HEARTBEAT_FRESHNESS_MS, executorHeartbeatCutoff, executorLocalMcpObservationIsFresh } from './executor-heartbeat.js'
 export { readGrantedTicketQuestionReport, TICKET_QUESTION_REPORT_STALE } from './ticket-question-machine-report.js'
 export { INITIAL_TRIGGER_LAUNCH_REVISION, lockTriggerLaunchRevision, StaleTriggerLaunchError } from './trigger-launch-revision.js'
+export {
+  localInferenceHostSequenceScopeKey,
+  SYSTEM_CURSOR_GLOBAL_KEY,
+  SYSTEM_CURSOR_NAMESPACE,
+  type SystemCursorNamespace,
+} from './system-cursors.js'
+export {
+  EPHEMERAL_TOKEN_KIND,
+  type EphemeralTokenKind,
+} from './ephemeral-auth-tokens.js'
+export {
+  OPERATION_RECEIPT_GLOBAL_SCOPE_ID,
+  OPERATION_RECEIPT_SCOPE,
+  outboxAgentMutationScopeId,
+  outboxEditOperationKey,
+  websiteChatWelcomeClaimOperationKey,
+  type OperationReceiptScope,
+} from './operation-receipts.js'

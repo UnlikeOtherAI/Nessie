@@ -353,10 +353,10 @@ export const writeScopedSetting = async (
       // the version is a serialization token and must advance in THIS exact
       // transaction, even when the value is unchanged or only the lock moves.
       await tx.$executeRaw`
-        INSERT INTO "local_inference_policy_versions" ("organization_id", "version", "updated_at")
-        VALUES (${input.organizationId}::uuid, 1, NOW())
-        ON CONFLICT ("organization_id") DO UPDATE
-        SET "version" = "local_inference_policy_versions"."version" + 1,
+        INSERT INTO "system_cursors" ("namespace", "scope_key", "value_bigint", "updated_at")
+        VALUES ('local_inference_policy_version', ${input.organizationId}, 1, NOW())
+        ON CONFLICT ("namespace", "scope_key") DO UPDATE
+        SET "value_bigint" = COALESCE("system_cursors"."value_bigint", 0) + 1,
             "updated_at" = NOW()
       `
     }

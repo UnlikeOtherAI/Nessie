@@ -151,9 +151,11 @@ export const registerCommsOAuthRoutes = (
       }
       // The flow's own row names where it returns; it was checked when the flow started.
       const stateRow = query.state
-        ? await prisma.commsOAuthState.findUnique({ where: { token: query.state } })
+        ? await prisma.ephemeralAuthToken.findUnique({
+            where: { kind_lookupKey: { kind: 'comms_oauth_state', lookupKey: query.state } },
+          })
         : null
-      const saved = stateRow?.provider === provider ? stateRow.payload as CommsOAuthStatePayload | null : null
+      const saved = stateRow?.subjectId === provider ? stateRow.payload as CommsOAuthStatePayload | null : null
       const nativeReturn = NativeCommsReturnSchema.safeParse(saved?.nativeReturn).data
       const finish = (params: Record<string, string>, returnTo = saved?.returnTo): FastifyReply =>
         redirectToConnections(reply, params, returnTo, nativeReturn, request.headers['accept-language'])
@@ -169,17 +171,18 @@ export const registerCommsOAuthRoutes = (
 
       // Atomic single-use consume: only the first unexpired, unconsumed claim
       // wins, so a replayed callback cannot exchange the code twice.
-      const consumed = stateRow?.provider === provider
-        ? await prisma.commsOAuthState.updateMany({
+      const consumed = stateRow?.subjectId === provider
+        ? await prisma.ephemeralAuthToken.updateMany({
             where: {
-              token: query.state,
+              kind: 'comms_oauth_state',
+              lookupKey: query.state,
               consumedAt: null,
               expiresAt: { gt: new Date() },
             },
             data: { consumedAt: new Date() },
           })
         : { count: 0 }
-      if (!stateRow || stateRow.provider !== provider || consumed.count !== 1) {
+      if (!stateRow || stateRow.subjectId !== provider || !stateRow.organizationId || !stateRow.userId || consumed.count !== 1) {
         return finish({ error: 'state_invalid', provider })
       }
 

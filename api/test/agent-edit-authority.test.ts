@@ -306,8 +306,8 @@ dbTest('Designer Save rejects a prepared binding whose host connection epoch rot
         value: true,
       },
     })
-    await prisma.localInferencePolicyVersion.create({
-      data: { organizationId: orgId, version: 1 },
+    await prisma.systemCursor.create({
+      data: { namespace: 'local_inference_policy_version', scopeKey: orgId, valueBigInt: 1n },
     })
     const binding = await prisma.agentLocalInferenceBinding.create({
       data: {

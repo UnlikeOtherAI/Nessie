@@ -1,3 +1,4 @@
+import { OPERATION_RECEIPT_SCOPE, outboxEditOperationKey } from '@nessie/db'
 import { OutboxChannelSchema } from '@nessie/schemas'
 import { createHash } from 'node:crypto'
 import { Prisma } from '@prisma/client'
@@ -32,10 +33,16 @@ export const updateOutboxItemMessage = async (
   const message = input.message
   const digest = createHash('sha256').update(JSON.stringify([input.expectedRevision, input.editSession,
     message.subject, message.body, message.to, message.cc, message.senderEndpointId, message.trackOpens])).digest('hex')
-  const receiptKey = { itemId: id, actorId: scope.userId, mutationKey }
-  const receipt = await tx.outboxEditReceipt.findUnique({ where: { itemId_actorId_mutationKey: receiptKey } })
+  const receiptKey = {
+    scopeKind: OPERATION_RECEIPT_SCOPE.OUTBOX_EDIT,
+    scopeId: id,
+    operationKey: outboxEditOperationKey(scope.userId, mutationKey),
+  }
+  const receipt = await tx.operationReceipt.findUnique({
+    where: { scopeKind_scopeId_operationKey: receiptKey },
+  })
   if (receipt) {
-    if (receipt.digest === digest) return
+    if (receipt.inputHash === digest) return
     throw new OutboxError('OUTBOX_REVISION_CONFLICT', 'This edit key was used for another change',
       { revision: row.revision })
   }
@@ -47,7 +54,7 @@ export const updateOutboxItemMessage = async (
     contentSession: input.editSession ?? null, contentAuthorId: scope.userId, contentAuthorKind: 'person',
     trackOpens: input.message.trackOpens ?? row.trackOpens, body: words.body, revision: { increment: 1 },
     subject: words.subject } })
-  await tx.outboxEditReceipt.create({ data: { ...receiptKey, digest } })
+  await tx.operationReceipt.create({ data: { ...receiptKey, inputHash: digest } })
 }
 
 export const skipOutboxItem = async (tx: Tx, scope: OutboxScope, id: string, expectedRevision: number) => {

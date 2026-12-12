@@ -58,7 +58,7 @@ const fixture = (t: import('node:test').TestContext) => {
     user: { findUnique: async () => ({ uoaSub: null, tokenVersion: 0 }) },
     team: { findFirst: async () => ({ id: team, externalOrgId: null, externalTeamId: null }) },
     teamMember: { findFirst: async () => ({ userId: owner }) },
-    localInferencePolicyVersion: { findUnique: async () => ({ version: policyVersion }) },
+    systemCursor: { findUnique: async () => ({ valueBigInt: BigInt(policyVersion) }) },
     organizationMember: { findFirst: async () => membership ? { id: owner } : null },
     scopedSetting: { findMany: async () => [{ key: LOCAL_INFERENCE_ENABLED_SETTING_KEY,
       scope: 'organization', value: enabled, locked: false, updatedAt: new Date() }] },

@@ -62,12 +62,12 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
       if (fail) throw new Error('temporary upstream failure')
       return { changes: events.filter(item => BigInt(item.seq) > BigInt(cursor)), next_cursor: '20', has_more: false }
     } }
-  const count = () => prisma.commsCrmWatchDelivery.count({ where: { watchId: watch.id } })
+  const count = () => prisma.operationReceipt.count({ where: { scopeKind: 'crm_watch_delivery', scopeId: watch.id } })
   const stale = await load()
   await checkCrmRecordWatch(deps, stale)
   assert.equal(await count(), 1, 'one message for a native mutation group')
-  const receipt = await prisma.commsCrmWatchDelivery.findFirstOrThrow({ where: { watchId: watch.id } })
-  const notice = await prisma.message.findUniqueOrThrow({ where: { id: receipt.id } })
+  const receipt = await prisma.operationReceipt.findFirstOrThrow({ where: { scopeKind: 'crm_watch_delivery', scopeId: watch.id } })
+  const notice = await prisma.message.findUniqueOrThrow({ where: { id: receipt.id! } })
   assert.match(notice.content, /Test business/)
   assert.match(notice.content, new RegExp(watch.recordId))
   assert.equal(notice.content.includes('PRIVATE HUMAN VALUE'), false)
@@ -117,9 +117,9 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
   await checkCrmRecordWatch(deps, await load())
   assert.equal(await count(), 3)
   assert.equal(labelReads, 2)
-  const schemaReceipt = await prisma.commsCrmWatchDelivery.findFirstOrThrow({
-    where: { watchId: watch.id }, orderBy: { createdAt: 'desc' } })
-  const schemaNotice = await prisma.message.findUniqueOrThrow({ where: { id: schemaReceipt.id } })
+  const schemaReceipt = await prisma.operationReceipt.findFirstOrThrow({
+    where: { scopeKind: 'crm_watch_delivery', scopeId: watch.id }, orderBy: { createdAt: 'desc' } })
+  const schemaNotice = await prisma.message.findUniqueOrThrow({ where: { id: schemaReceipt.id! } })
   assert.ok(schemaNotice.content.includes('Test \\[business\\]\\(https://untrusted.invalid\\)'))
   assert.equal(schemaNotice.content.includes('PRIVATE HUMAN VALUE'), false)
   await checkCrmRecordWatch(deps, await load())
@@ -152,10 +152,10 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
   assert.equal((await load()).cursor, '11', 'schema page progresses when the live record is erased')
   assert.equal(await count(), beforeErase + 1)
   const erasedWatch = await load()
-  const eraseReceipt = await prisma.commsCrmWatchDelivery.findUniqueOrThrow({ where: { watchId_eventKey: {
-    watchId: watch.id, eventKey: `${erasedWatch.revision}:${schemaBeforeErase.group_id}`,
+  const eraseReceipt = await prisma.operationReceipt.findUniqueOrThrow({ where: { scopeKind_scopeId_operationKey: {
+    scopeKind: 'crm_watch_delivery', scopeId: watch.id, operationKey: `${erasedWatch.revision}:${schemaBeforeErase.group_id}`,
   } } })
-  const pointerNotice = await prisma.message.findUniqueOrThrow({ where: { id: eraseReceipt.id } })
+  const pointerNotice = await prisma.message.findUniqueOrThrow({ where: { id: eraseReceipt.id! } })
   assert.match(pointerNotice.content, new RegExp(watch.recordId))
   assert.equal(pointerNotice.content.includes('Test business'), false, 'erasure never recovers an old name')
   await checkCrmRecordWatch(pagedDeps, await load())
@@ -183,9 +183,9 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
     revision: { increment: 1 }, level: 'any', target: 'agent', agentId: target.id } })
   events = [{ ...event('11', 'schema'), group_id: randomUUID(), record: null }]
   await checkCrmRecordWatch(deps, await load())
-  const agentReceipt = await prisma.commsCrmWatchDelivery.findFirstOrThrow({
-    where: { watchId: watch.id }, orderBy: { createdAt: 'desc' } })
-  const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: agentReceipt.id } })
+  const agentReceipt = await prisma.operationReceipt.findFirstOrThrow({
+    where: { scopeKind: 'crm_watch_delivery', scopeId: watch.id }, orderBy: { createdAt: 'desc' } })
+  const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: agentReceipt.id! } })
   assert.equal(kickoff.role, 'system')
   assert.equal(kickoff.content.includes('PRIVATE HUMAN VALUE'), false)
   assert.equal(kickoff.content.includes('untrusted.invalid'), false)
@@ -194,7 +194,7 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
   const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { crmWatchId: watch.id } })
   assert.equal(trigger.agentId, target.id)
   assert.equal(trigger.status, 'active')
-  const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: agentReceipt.id },
+  const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: agentReceipt.id! },
     include: { run: true } })
   assert.equal(delivery.triggerId, trigger.id)
   assert.equal(delivery.status, 'delivered')
@@ -226,11 +226,13 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
   assert.equal(refused.health, 'needs_sign_in')
   assert.equal(refused.cursor, '10')
   assert.equal(revokedFeedReads, 0)
-  const receipts = await prisma.commsCrmWatchDelivery.findMany({ where: { watchId: watch.id, eventKey: {
-    startsWith: `${refused.revision}:`,
-  } }, select: { eventKey: true } })
-  assert.deepEqual(receipts.map(receipt => receipt.eventKey).sort(),
-    [agentReceipt.eventKey, `${refused.revision}:health:needs_sign_in`].sort())
+  const receipts = await prisma.operationReceipt.findMany({ where: {
+    scopeKind: 'crm_watch_delivery', scopeId: watch.id, operationKey: {
+      startsWith: `${refused.revision}:`,
+    },
+  }, select: { operationKey: true } })
+  assert.deepEqual(receipts.map(receipt => receipt.operationKey).sort(),
+    [agentReceipt.operationKey, `${refused.revision}:health:needs_sign_in`].sort())
   assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: trigger.id } }), 1)
   assert.equal(await prisma.run.count({ where: { agentId: target.id } }), 1)
   assert.deepEqual(await queuedRuns(), queued)

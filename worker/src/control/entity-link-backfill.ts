@@ -1,5 +1,11 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { MESSAGE_PRESENTS_LINK_TYPE, projectCreatedMessageTicketLinks, withSweepLock, type SweepLockPool } from '@nessie/db'
+import {
+  MESSAGE_PRESENTS_LINK_TYPE,
+  projectCreatedMessageTicketLinks,
+  SYSTEM_CURSOR_NAMESPACE,
+  withSweepLock,
+  type SweepLockPool,
+} from '@nessie/db'
 import { MESSAGE_PRESENTATION_KEYS } from '@nessie/schemas'
 
 /**
@@ -44,11 +50,23 @@ export const backfillMessageTicketLinks = async (
   window = ENTITY_LINK_BACKFILL_WINDOW,
 ): Promise<EntityLinkBackfillStep> =>
   prisma.$transaction(async (tx) => {
-    const state = await tx.entityLinkBackfillState.findUnique({ where: { id: MESSAGE_PRESENTS_LINK_TYPE } })
-    if ((state?.passes ?? 0) >= ENTITY_LINK_BACKFILL_PASSES) {
+    const state = await tx.systemCursor.findUnique({
+      where: {
+        namespace_scopeKey: {
+          namespace: SYSTEM_CURSOR_NAMESPACE.ENTITY_LINK_BACKFILL,
+          scopeKey: MESSAGE_PRESENTS_LINK_TYPE,
+        },
+      },
+    })
+    const meta = (state?.metadata && typeof state.metadata === 'object' ? state.metadata : {}) as {
+      examined?: number
+      projected?: number
+      passes?: number
+    }
+    if ((meta.passes ?? 0) >= ENTITY_LINK_BACKFILL_PASSES) {
       return { examined: 0, projected: 0, passComplete: false, rested: true }
     }
-    const cursor = state?.cursor ?? null
+    const cursor = state?.cursorText ?? null
     // The window is decided first, in id order after the recorded cursor; the live
     // messages in it that present a ticket and have no row yet are the step's work.
     const walked = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
@@ -71,21 +89,32 @@ export const backfillMessageTicketLinks = async (
     }
     // A short window is the end of the table: the pass is complete and the next starts over.
     const passComplete = bound.next === null || bound.examined < window
-    await tx.entityLinkBackfillState.upsert({
-      where: { id: MESSAGE_PRESENTS_LINK_TYPE },
+    const nextMeta = {
+      examined: passComplete ? 0 : (meta.examined ?? 0) + bound.examined,
+      projected: passComplete ? 0 : (meta.projected ?? 0) + projected,
+      passes: (meta.passes ?? 0) + (passComplete ? 1 : 0),
+    }
+    await tx.systemCursor.upsert({
+      where: {
+        namespace_scopeKey: {
+          namespace: SYSTEM_CURSOR_NAMESPACE.ENTITY_LINK_BACKFILL,
+          scopeKey: MESSAGE_PRESENTS_LINK_TYPE,
+        },
+      },
       create: {
-        id: MESSAGE_PRESENTS_LINK_TYPE,
-        cursor: passComplete ? null : bound.next,
-        examined: passComplete ? 0 : bound.examined,
-        projected: passComplete ? 0 : projected,
-        passes: passComplete ? 1 : 0,
+        namespace: SYSTEM_CURSOR_NAMESPACE.ENTITY_LINK_BACKFILL,
+        scopeKey: MESSAGE_PRESENTS_LINK_TYPE,
+        cursorText: passComplete ? null : bound.next,
+        metadata: {
+          examined: passComplete ? 0 : bound.examined,
+          projected: passComplete ? 0 : projected,
+          passes: passComplete ? 1 : 0,
+        },
       },
       update: {
-        cursor: passComplete ? null : bound.next,
+        cursorText: passComplete ? null : bound.next,
         // The counters describe the pass in progress.
-        examined: passComplete ? 0 : (state?.examined ?? 0) + bound.examined,
-        projected: passComplete ? 0 : (state?.projected ?? 0) + projected,
-        passes: { increment: passComplete ? 1 : 0 },
+        metadata: nextMeta,
       },
     })
     return { examined: bound.examined, projected, passComplete, rested: false }

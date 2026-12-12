@@ -397,13 +397,16 @@ dbTest('OAuth result discovery is specific to the initiating program and live re
   const token = randomUUID()
   const payload = { teamId: f.team.id, createdConnectionId: f.gmail.id,
     authorizationOrigin: { actionContext: { agentCredentialId: randomUUID() } } }
-  await f.prisma.commsOAuthState.create({ data: {
-    token, organizationId: f.organization.id, userId: f.owner.id, provider: 'google',
-    consumedAt: new Date(), expiresAt: new Date(Date.now() + 60_000), payload,
+  await f.prisma.ephemeralAuthToken.create({ data: {
+    kind: 'comms_oauth_state', lookupKey: token, organizationId: f.organization.id, userId: f.owner.id,
+    subjectId: 'google', consumedAt: new Date(), expiresAt: new Date(Date.now() + 60_000), payload,
   } })
   assert.deepEqual(await ids(), [])
   payload.authorizationOrigin.actionContext.agentCredentialId = issued.credential.id
-  await f.prisma.commsOAuthState.update({ where: { token }, data: { payload } })
+  await f.prisma.ephemeralAuthToken.update({
+    where: { kind_lookupKey: { kind: 'comms_oauth_state', lookupKey: token } },
+    data: { payload },
+  })
   assert.deepEqual(await ids(), [f.gmail.id])
   await f.prisma.commsConnection.update({ where: { id: f.gmail.id },
     data: { authorizationRevision: { increment: 1 } } })

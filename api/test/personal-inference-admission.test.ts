@@ -31,8 +31,14 @@ for (const builtin of [undefined, 'personal_assistant', 'agent-designer'] as con
 dbTest('an unrelated local-model settings save leaves a queued private choice claimable', async t => {
   const f = await personalAdmissionFixture(t)
   // Every write of the setting advances the version; only the live setting decides at use.
-  await f.prisma.localInferencePolicyVersion.update({
-    where: { organizationId: f.seed.organizationId }, data: { version: { increment: 1 } },
+  await f.prisma.systemCursor.update({
+    where: {
+      namespace_scopeKey: {
+        namespace: 'local_inference_policy_version',
+        scopeKey: f.seed.organizationId,
+      },
+    },
+    data: { valueBigInt: { increment: 1n } },
   })
   assert.ok(data(await f.invoke('claim', { requestId: randomUUID(), inferenceSource: f.source })).attempt)
 })

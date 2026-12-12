@@ -13,10 +13,16 @@ type CardTextCacheKey = { key: string; messageId: string }
 /** A short-lived Postgres lease coalesces fleet-wide requests without holding a
  * transaction open during inference. The lease token fences late completions. */
 export const createCardTextCache = (prisma: PrismaClient) => {
-  const read = (key: string) => prisma.messageCardText.findFirst({
-    where: { key, leaseToken: null, expiresAt: { gt: new Date() } },
-    select: { text: true },
-  })
+  const read = async (key: string): Promise<CachedText | null> => {
+    const row = await prisma.ephemeralAuthToken.findUnique({
+      where: { kind_lookupKey: { kind: 'message_card_text', lookupKey: key } },
+      select: { payload: true, expiresAt: true },
+    })
+    if (!row || row.expiresAt <= new Date()) return null
+    const payload = (row.payload ?? {}) as { leaseToken?: string | null; text?: string | null }
+    if (payload.leaseToken !== null && payload.leaseToken !== undefined) return null
+    return { text: payload.text ?? null }
+  }
 
   const generateOnce = async (
     { key, messageId }: CardTextCacheKey,
@@ -25,13 +31,14 @@ export const createCardTextCache = (prisma: PrismaClient) => {
     const cached = await read(key)
     if (cached) return cached
     const leaseToken = randomUUID()
+    const claimPayload = JSON.stringify({ leaseToken, text: null })
     const claims = await prisma.$queryRaw<Array<{ key: string }>>`
-      INSERT INTO message_card_texts (key, message_id, lease_token, expires_at)
-      VALUES (${key}, ${messageId}::uuid, ${leaseToken}::uuid, NOW() + ${LEASE_MS} * INTERVAL '1 millisecond')
-      ON CONFLICT (key) DO UPDATE
-      SET lease_token = EXCLUDED.lease_token, expires_at = EXCLUDED.expires_at, text = NULL
-      WHERE message_card_texts.expires_at <= NOW()
-      RETURNING key
+      INSERT INTO ephemeral_auth_tokens (id, kind, lookup_key, subject_id, payload, expires_at, created_at)
+      VALUES (gen_random_uuid(), 'message_card_text', ${key}, ${messageId}, ${claimPayload}::jsonb, NOW() + ${LEASE_MS} * INTERVAL '1 millisecond', NOW())
+      ON CONFLICT (kind, lookup_key) DO UPDATE
+      SET payload = EXCLUDED.payload, expires_at = EXCLUDED.expires_at
+      WHERE ephemeral_auth_tokens.expires_at <= NOW()
+      RETURNING lookup_key AS key
     `
     if (!claims.length) {
       const deadline = Date.now() + WAIT_MS
@@ -44,16 +51,22 @@ export const createCardTextCache = (prisma: PrismaClient) => {
     }
 
     await prisma.$executeRaw`
-      DELETE FROM message_card_texts
-      WHERE key IN (SELECT key FROM message_card_texts WHERE expires_at <= NOW()
+      DELETE FROM ephemeral_auth_tokens
+      WHERE id IN (SELECT id FROM ephemeral_auth_tokens WHERE kind = 'message_card_text' AND expires_at <= NOW()
                     ORDER BY expires_at LIMIT 100 FOR UPDATE SKIP LOCKED)
     `
     const text = await generate()
-    const updated = await prisma.messageCardText.updateMany({
-      where: { key, leaseToken, expiresAt: { gt: new Date() } },
-      data: { text, leaseToken: null, expiresAt: new Date(Date.now() + (text ? CACHE_MS : RETRY_MS)) },
-    })
-    return { text: updated.count === 1 ? text : null }
+    const finalPayload = JSON.stringify({ leaseToken: null, text })
+    const ttlMs = text ? CACHE_MS : RETRY_MS
+    const updated = await prisma.$executeRaw`
+      UPDATE ephemeral_auth_tokens
+      SET payload = ${finalPayload}::jsonb, expires_at = NOW() + ${ttlMs} * INTERVAL '1 millisecond'
+      WHERE kind = 'message_card_text'
+        AND lookup_key = ${key}
+        AND payload->>'leaseToken' = ${leaseToken}
+        AND expires_at > NOW()
+    `
+    return { text: updated === 1 ? text : null }
   }
 
   return { generateOnce }

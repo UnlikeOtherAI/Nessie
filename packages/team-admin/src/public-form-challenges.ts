@@ -17,9 +17,9 @@ export const spendPublicFormChallenge = async (
   input: { expiresAt: Date; signature: string },
 ): Promise<boolean> => {
   const spent = await db.$executeRaw(Prisma.sql`
-    INSERT INTO public_form_challenges (signature, expires_at)
-    VALUES (${input.signature}, ${input.expiresAt.toISOString()}::timestamptz AT TIME ZONE 'UTC')
-    ON CONFLICT (signature) DO NOTHING
+    INSERT INTO ephemeral_auth_tokens (id, kind, lookup_key, expires_at, consumed_at, created_at)
+    VALUES (gen_random_uuid(), 'public_form_challenge', ${input.signature}, ${input.expiresAt.toISOString()}::timestamptz, NOW(), NOW())
+    ON CONFLICT (kind, lookup_key) DO NOTHING
   `)
   return spent === 1
 }
@@ -57,4 +57,6 @@ export const publicFormHoneypotFilled = (value: unknown): boolean =>
 
 /** Forgets the challenges that have expired: the signup sweep calls this beside its own work. */
 export const sweepPublicFormChallenges = async (db: Db, now: Date = new Date()): Promise<number> =>
-  (await db.publicFormChallenge.deleteMany({ where: { expiresAt: { lt: now } } })).count
+  (await db.ephemeralAuthToken.deleteMany({
+    where: { kind: 'public_form_challenge', expiresAt: { lt: now } },
+  })).count

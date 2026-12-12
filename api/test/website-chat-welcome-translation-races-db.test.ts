@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import type { ModelConfig } from '@nessie/config'
+import { OPERATION_RECEIPT_SCOPE, websiteChatWelcomeClaimOperationKey } from '@nessie/db'
 import { PrismaClient, type Prisma } from '@prisma/client'
 import { createModelClient } from '@nessie/runtime'
 
@@ -52,11 +53,11 @@ dbTest('simultaneous replicas share one model call and an expired claim can be r
     logger: { warn: () => undefined }, rateLimiter: new RateLimiter(replicaPrisma),
   })
   const claimDeadline = Date.now() + 2_000
-  while (Date.now() < claimDeadline && await world.prisma.websiteChatWelcomeTranslationClaim.count({
-    where: { endpointId: world.endpointId },
+  while (Date.now() < claimDeadline && await world.prisma.operationReceipt.count({
+    where: { scopeKind: OPERATION_RECEIPT_SCOPE.WEBSITE_CHAT_WELCOME_CLAIM, scopeId: world.endpointId },
   }) === 0) await delay(10)
-  assert.equal(await world.prisma.websiteChatWelcomeTranslationClaim.count({
-    where: { endpointId: world.endpointId },
+  assert.equal(await world.prisma.operationReceipt.count({
+    where: { scopeKind: OPERATION_RECEIPT_SCOPE.WEBSITE_CHAT_WELCOME_CLAIM, scopeId: world.endpointId },
   }), 1, 'the first replica owns the shared claim')
   // This exceeds the former 500 ms wait, which incorrectly exposed source text.
   await delay(650)
@@ -70,11 +71,21 @@ dbTest('simultaneous replicas share one model call and an expired claim can be r
     where: { endpointId: world.endpointId },
   })
   const source = (widget.appearance as { welcome: string }).welcome
-  await world.prisma.websiteChatWelcomeTranslationClaim.create({ data: {
-    endpointId: world.endpointId, welcomeRevision: widget.welcomeRevision,
-    sourceHash: createHash('sha256').update(source).digest('hex'), targetLanguage: 'ja-JP',
-    provider: 'openai', model: 'gpt-6-luna', policyRevision: 1,
-    claimToken: randomUUID(), expiresAt: new Date(Date.now() - 1_000),
+  const expiredClaimKey = {
+    welcomeRevision: widget.welcomeRevision,
+    sourceHash: createHash('sha256').update(source).digest('hex'),
+    targetLanguage: 'ja-JP',
+    provider: 'openai',
+    model: 'gpt-6-luna',
+    policyRevision: 1,
+  }
+  await world.prisma.operationReceipt.create({ data: {
+    scopeKind: OPERATION_RECEIPT_SCOPE.WEBSITE_CHAT_WELCOME_CLAIM,
+    scopeId: world.endpointId,
+    operationKey: websiteChatWelcomeClaimOperationKey(expiredClaimKey),
+    inputHash: randomUUID(),
+    payload: expiredClaimKey,
+    expiresAt: new Date(Date.now() - 1_000),
   } })
   const recovered = await world.call('GET', '/config?language=ja-JP')
   assert.equal(recovered.json().appearance.welcome, 'Willkommen!')
@@ -105,30 +116,31 @@ dbTest('a stale translation owner cannot publish after a claim-token takeover', 
           operation: (tx: Prisma.TransactionClient) => Promise<unknown>,
           options?: { maxWait?: number; timeout?: number; isolationLevel?: Prisma.TransactionIsolationLevel },
         ) => target.$transaction((tx) => operation(wrap(tx)), options)
-        if (property !== 'websiteChatWelcomeTranslationClaim') {
+        if (property !== 'operationReceipt') {
           return Reflect.get(target, property, receiver)
         }
-        const delegate = target.websiteChatWelcomeTranslationClaim
+        const delegate = target.operationReceipt
         return new Proxy(delegate, {
           get(delegateTarget, delegateProperty, delegateReceiver) {
             if (delegateProperty !== 'findFirst') {
               return Reflect.get(delegateTarget, delegateProperty, delegateReceiver)
             }
-            return async (args: Prisma.WebsiteChatWelcomeTranslationClaimFindFirstArgs) => {
+            return async (args: Prisma.OperationReceiptFindFirstArgs) => {
               const claim = await delegateTarget.findFirst(args)
               const where = args.where
-              const token = where && typeof where.claimToken === 'string' ? where.claimToken : undefined
-              if (claim && where && token && replacementToken === null) {
+              const token = where && typeof where.inputHash === 'string' ? where.inputHash : undefined
+              if (claim && where && where.scopeKind === OPERATION_RECEIPT_SCOPE.WEBSITE_CHAT_WELCOME_CLAIM
+                && token && replacementToken === null) {
                 replacementToken = randomUUID()
                 const expiredAt = new Date(Date.now() - 1)
-                const expired = await world.prisma.websiteChatWelcomeTranslationClaim.updateMany({
-                  where: { ...where, claimToken: token },
+                const expired = await world.prisma.operationReceipt.updateMany({
+                  where: { ...where, inputHash: token },
                   data: { expiresAt: expiredAt },
                 })
                 assert.equal(expired.count, 1, 'the old lease expires after its owner read')
-                const replaced = await world.prisma.websiteChatWelcomeTranslationClaim.updateMany({
-                  where: { ...where, claimToken: token, expiresAt: { lte: new Date() } },
-                  data: { claimToken: replacementToken, expiresAt: new Date(Date.now() + 60_000) },
+                const replaced = await world.prisma.operationReceipt.updateMany({
+                  where: { ...where, inputHash: token, expiresAt: { lte: new Date() } },
+                  data: { inputHash: replacementToken, expiresAt: new Date(Date.now() + 60_000) },
                 })
                 assert.equal(replaced.count, 1, 'the expired lease is taken over after the owner read')
               }
@@ -150,8 +162,12 @@ dbTest('a stale translation owner cannot publish after a claim-token takeover', 
   assert.equal(result, null, 'the stale owner cannot return a success it did not publish')
   assert.ok(replacementToken)
   assert.equal(await world.prisma.websiteChatWelcomeTranslation.count({ where: { endpointId: world.endpointId } }), 0)
-  assert.equal(await world.prisma.websiteChatWelcomeTranslationClaim.count({
-    where: { endpointId: world.endpointId, claimToken: replacementToken },
+  assert.equal(await world.prisma.operationReceipt.count({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.WEBSITE_CHAT_WELCOME_CLAIM,
+      scopeId: world.endpointId,
+      inputHash: replacementToken,
+    },
   }), 1, 'a newer owner claim survives stale-owner cleanup')
 })
 

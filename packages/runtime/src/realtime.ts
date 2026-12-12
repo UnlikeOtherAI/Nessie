@@ -505,11 +505,12 @@ export class PgRealtimeTransport {
     await withSweepLock(this.pool, REALTIME_PRUNE_LOCK, async () => {
       const claimed = await this.pool.query(
         `
-          INSERT INTO realtime_prune_state (id, pruned_at)
-          VALUES ($1, now())
-          ON CONFLICT (id) DO UPDATE SET pruned_at = now()
-            WHERE realtime_prune_state.pruned_at < now() - make_interval(secs => $2)
-          RETURNING pruned_at
+          INSERT INTO system_cursors (namespace, scope_key, timestamp_value, updated_at)
+          VALUES ('realtime_prune', $1, now(), now())
+          ON CONFLICT (namespace, scope_key) DO UPDATE
+            SET timestamp_value = now(), updated_at = now()
+            WHERE system_cursors.timestamp_value < now() - make_interval(secs => $2)
+          RETURNING timestamp_value
         `,
         [REALTIME_PRUNE_STATE_ID, REALTIME_EVENT_PRUNE_INTERVAL_MS / 1000],
       )

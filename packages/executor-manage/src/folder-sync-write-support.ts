@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import type {
   CreatePageInput,
   KnowledgePageRecord,
@@ -87,14 +88,20 @@ export const readFolderSyncReceipt = async (
   client: PrismaClient | Prisma.TransactionClient,
   input: { executorId: string; operationKey: string; digest: string },
 ): Promise<FolderSyncReceiptResult | null> => {
-  const row = await client.executorFolderSyncOperation.findUnique({
-    where: { executorId_operationKey: { executorId: input.executorId, operationKey: input.operationKey } },
+  const row = await client.operationReceipt.findUnique({
+    where: {
+      scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.EXECUTOR_FOLDER_SYNC,
+        scopeId: input.executorId,
+        operationKey: input.operationKey,
+      },
+    },
   })
   if (!row) return null
-  if (row.requestDigest !== input.digest) {
+  if (row.inputHash !== input.digest) {
     throw folderSyncError('OPERATION_MISMATCH', 'This operation key names another request.')
   }
-  return row.result as FolderSyncReceiptResult
+  return row.payload as FolderSyncReceiptResult
 }
 
 /** Thrown inside a write's transaction when a duplicate committed the key first. */
@@ -105,9 +112,9 @@ export const claimFolderSyncReceiptInTransaction = async (
   input: { executorId: string; operationKey: string; digest: string },
 ): Promise<void> => {
   const claimed = await tx.$queryRaw<Array<{ claimed: number }>>(Prisma.sql`
-    INSERT INTO executor_folder_sync_operations (executor_id, operation_key, request_digest, result)
-    VALUES (${input.executorId}::uuid, ${input.operationKey}::uuid, ${input.digest}, '{"claimed":true}'::jsonb)
-    ON CONFLICT (executor_id, operation_key) DO NOTHING
+    INSERT INTO operation_receipts (scope_kind, scope_id, operation_key, input_hash, payload)
+    VALUES (${OPERATION_RECEIPT_SCOPE.EXECUTOR_FOLDER_SYNC}, ${input.executorId}, ${input.operationKey}, ${input.digest}, '{"claimed":true}'::jsonb)
+    ON CONFLICT (scope_kind, scope_id, operation_key) DO NOTHING
     RETURNING 1 AS claimed`)
   if (claimed.length === 0) throw new FolderSyncReceiptRaced()
 }
@@ -116,9 +123,15 @@ export const settleFolderSyncReceiptInTransaction = async (
   tx: Prisma.TransactionClient,
   input: { executorId: string; operationKey: string; result: FolderSyncReceiptResult },
 ): Promise<void> => {
-  await tx.executorFolderSyncOperation.update({
-    where: { executorId_operationKey: { executorId: input.executorId, operationKey: input.operationKey } },
-    data: { result: input.result as unknown as Prisma.InputJsonValue },
+  await tx.operationReceipt.update({
+    where: {
+      scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.EXECUTOR_FOLDER_SYNC,
+        scopeId: input.executorId,
+        operationKey: input.operationKey,
+      },
+    },
+    data: { payload: input.result as unknown as Prisma.InputJsonValue },
   })
 }
 

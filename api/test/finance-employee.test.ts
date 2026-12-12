@@ -217,9 +217,12 @@ test('payroll details and correction history require current employee proof or s
   assert.equal((await post(own + '/requests', request)).statusCode, 403)
 
   const sessionId = person.context.actionContext.sessionId!
-  await db.financePayslipVerification.create({ data: { sessionId,
-    scopeHash: payslipDigest({ actor: person.context, scope, uoaSubject: person.subject } as EmployeeAccess),
-    expiresAt: new Date(Date.now() + 60_000) } })
+  await db.ephemeralAuthToken.create({ data: {
+    kind: 'finance_payslip_verification',
+    lookupKey: sessionId,
+    payload: { scopeHash: payslipDigest({ actor: person.context, scope, uoaSubject: person.subject } as EmployeeAccess) },
+    expiresAt: new Date(Date.now() + 60_000),
+  } })
   const revealed = (await app.inject(own)).json().data.employments
   assert.equal(revealed.length, 1)
   assert.equal(revealed[0].term.jobTitle, 'Current title')
@@ -256,7 +259,10 @@ test('payroll details and correction history require current employee proof or s
   assert.equal(withdrawn.statusCode, 200, withdrawn.body)
   assert.equal((await post(withdrawUrl, {})).statusCode, 200)
   assert.equal((await app.inject(own)).json().data.employments[0].requests[0].decision, 'withdrawn')
-  await db.financePayslipVerification.update({ where: { sessionId }, data: { expiresAt: new Date(0) } })
+  await db.ephemeralAuthToken.update({
+    where: { kind_lookupKey: { kind: 'finance_payslip_verification', lookupKey: sessionId } },
+    data: { expiresAt: new Date(0) },
+  })
   assert.deepEqual((await app.inject(own)).json().data.employments, [])
   person.authority.state.teamIds = []
   assert.equal((await app.inject(own)).statusCode, 403)

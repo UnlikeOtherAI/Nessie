@@ -24,11 +24,7 @@ const context = (
 const makeApp = (role: 'member' | 'owner' | 'admin') => {
   const app = Fastify({ logger: false })
   registerBillingRoutes(app, {
-    prisma: {
-      billingAttentionReconciliation: {
-        upsert: async () => ({ generation: 1n }),
-      },
-    },
+    prisma: {},
     requireActorContext: () => context(role),
   } as never)
   return app

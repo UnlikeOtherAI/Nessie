@@ -43,7 +43,7 @@ const resolveThroughConnection = (prisma: PrismaClient) =>
   })
 
 const clearBootstrapTokens = (prisma: PrismaClient) =>
-  prisma.bootstrapToken.deleteMany({})
+  prisma.ephemeralAuthToken.deleteMany({ where: { kind: 'bootstrap_token' } })
 
 runDatabaseTest('two connections resolve one shared bootstrap token', async (t) => {
   const left = new PrismaClient()
@@ -61,7 +61,7 @@ runDatabaseTest('two connections resolve one shared bootstrap token', async (t) 
   // each replica its own `randomUUID()`.
   assert.equal(seenByOther.token, minted.token)
   assert.equal(seenByOther.expiresAt.getTime(), minted.expiresAt.getTime())
-  assert.equal(await left.bootstrapToken.count(), 1, 'the table stays single-row')
+  assert.equal(await left.ephemeralAuthToken.count({ where: { kind: 'bootstrap_token' } }), 1, 'the table stays single-row')
 })
 
 runDatabaseTest('a consumed token is refused, and only the first claim wins', async (t) => {
@@ -75,7 +75,7 @@ runDatabaseTest('a consumed token is refused, and only the first claim wins', as
   const minted = await resolveThroughConnection(prisma)
   await prisma.$transaction((transaction) => claimBootstrapToken(transaction, minted.token))
 
-  const consumed = await prisma.bootstrapToken.findFirst({ select: { consumedAt: true } })
+  const consumed = await prisma.ephemeralAuthToken.findFirst({ where: { kind: 'bootstrap_token' }, select: { consumedAt: true } })
   assert.ok(consumed?.consumedAt, 'the winning claim stamps consumed_at')
 
   // The assertion that fails without the fix: comparing against an in-memory
@@ -99,7 +99,8 @@ runDatabaseTest('an expired token is re-minted, and the expired one stays refuse
   await clearBootstrapTokens(prisma)
 
   const stale = await resolveThroughConnection(prisma)
-  await prisma.bootstrapToken.updateMany({
+  await prisma.ephemeralAuthToken.updateMany({
+    where: { kind: 'bootstrap_token' },
     data: { expiresAt: new Date(Date.now() - 60_000) },
   })
 
@@ -110,7 +111,7 @@ runDatabaseTest('an expired token is re-minted, and the expired one stays refuse
   // stale token and the install stayed unreachable.
   assert.notEqual(fresh.token, stale.token)
   assert.ok(fresh.expiresAt.getTime() > Date.now())
-  assert.equal(await prisma.bootstrapToken.count(), 1, 'a re-mint replaces, never accumulates')
+  assert.equal(await prisma.ephemeralAuthToken.count({ where: { kind: 'bootstrap_token' } }), 1, 'a re-mint replaces, never accumulates')
   await assert.rejects(
     prisma.$transaction((transaction) => claimBootstrapToken(transaction, stale.token)),
     BootstrapTokenRejectedError,
@@ -135,6 +136,6 @@ runPristineDatabaseTest(
 
     assert.ok(first, 'an install with no users arms bootstrap mode')
     assert.equal(second?.token, first.token)
-    assert.equal(await prisma.bootstrapToken.count(), 1)
+    assert.equal(await prisma.ephemeralAuthToken.count({ where: { kind: 'bootstrap_token' } }), 1)
   },
 )

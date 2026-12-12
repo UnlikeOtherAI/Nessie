@@ -648,8 +648,8 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
         return { count: matches.length }
       },
     },
-    pushRegistrationGeneration: {
-      upsert: async () => (record('pushRegistrationGeneration.upsert'), { value: 1n }),
+    systemCursor: {
+      upsert: async () => (record('systemCursor.upsert'), { valueBigInt: 1n }),
     },
     attachment: { findMany: async () => (record('attachment.findMany'), []) },
     // First-login provisioning reconciles the Personal Assistant's default

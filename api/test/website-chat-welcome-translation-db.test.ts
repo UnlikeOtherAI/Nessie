@@ -283,8 +283,8 @@ dbTest('a result published between the first lookup and claim acquisition avoids
   assert.equal(response.statusCode, 200)
   assert.equal(response.json().appearance.welcome, 'Bonjour.')
   assert.equal(calls, 0)
-  assert.equal(await world.prisma.websiteChatWelcomeTranslationClaim.count({
-    where: { endpointId: world.endpointId },
+  assert.equal(await world.prisma.operationReceipt.count({
+    where: { scopeKind: 'website_chat_welcome_claim', scopeId: world.endpointId },
   }), 0)
 })
 

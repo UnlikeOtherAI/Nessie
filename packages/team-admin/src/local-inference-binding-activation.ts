@@ -150,11 +150,20 @@ export const activateLocalInferenceBinding = async (
         cliEngine: true, cliWithdrawnAt: true,
       },
     }),
-    tx.localInferencePolicyVersion.upsert({
-      where: { organizationId: input.organizationId },
-      create: { organizationId: input.organizationId },
+    tx.systemCursor.upsert({
+      where: {
+        namespace_scopeKey: {
+          namespace: 'local_inference_policy_version',
+          scopeKey: input.organizationId,
+        },
+      },
+      create: {
+        namespace: 'local_inference_policy_version',
+        scopeKey: input.organizationId,
+        valueBigInt: 0n,
+      },
       update: {},
-      select: { version: true },
+      select: { valueBigInt: true },
     }),
     tx.user.findUnique({
       where: { id: input.actor.userId },
@@ -219,7 +228,7 @@ export const activateLocalInferenceBinding = async (
     || input.agent.updatedAt.getTime() !== binding.agentEditRevision.getTime()
     || host.authorizationRevision !== binding.hostAuthorizationRevision
     || host.connectionEpoch !== binding.hostConnectionEpoch
-    || policy.version !== binding.policyVersion
+    || Number(policy.valueBigInt ?? 0n) !== binding.policyVersion
     || setting?.value !== true
     || host.cliWithdrawnAt !== null
     || !localModelIsStillEligible(host.inventory, binding.modelName, binding.manifestDigest, binding.inferenceSource,

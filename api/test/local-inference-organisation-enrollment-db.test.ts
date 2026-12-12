@@ -50,7 +50,9 @@ const fixture = async (t: TestContext) => {
     const resources = await prisma.localInferenceResource.findMany({ where: { publicKey }, select: { id: true } })
     await prisma.inferenceResourceAdmission.deleteMany({ where: { resourceId: { in: resources.map(row => row.id) } } })
     await prisma.localInferenceChallenge.deleteMany({ where: { hostId: { in: hosts.map(host => host.id) } } })
-    await prisma.localInferenceHostSequence.deleteMany({ where: { hostId: { in: hosts.map(host => host.id) } } })
+    await prisma.systemCursor.deleteMany({
+      where: { namespace: 'local_inference_host_sequence', groupKey: { in: hosts.map(host => host.id) } },
+    })
     await prisma.localInferenceHost.deleteMany({ where: { id: { in: hosts.map(host => host.id) } } })
     await prisma.localInferenceResource.deleteMany({ where: { publicKey } })
     await prisma.executor.deleteMany({ where: { organizationId: { in: orgs } } })

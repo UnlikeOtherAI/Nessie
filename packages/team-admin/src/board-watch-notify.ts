@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 
 import { BoardFilterSchema, DEFAULT_BOARD_FILTER, type BoardFilter } from '@nessie/schemas'
 
@@ -113,8 +114,12 @@ export const claimBoardWatchNotification = async (
   event: { taskId: string; fingerprint: string },
 ): Promise<boolean> => {
   try {
-    await prisma.boardWatchNotification.create({
-      data: { taskId: event.taskId, fingerprint: event.fingerprint },
+    await prisma.operationReceipt.create({
+      data: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.BOARD_WATCH_NOTIFICATION,
+        scopeId: event.taskId,
+        operationKey: event.fingerprint,
+      },
     })
     return true
   } catch {

@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 
 import type { ModelConfig } from '@nessie/config'
+import { OPERATION_RECEIPT_SCOPE, websiteChatWelcomeClaimOperationKey } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { WebsiteChatAppearanceSchema, WebsiteChatLimitsSchema } from '@nessie/schemas'
 import {
@@ -193,27 +194,47 @@ const readCached = async (prisma: PrismaClient, key: WelcomeKey): Promise<string
 
 const acquireClaim = async (prisma: PrismaClient, key: WelcomeKey, token: string, now: Date): Promise<boolean> => {
   const expiresAt = new Date(now.getTime() + CLAIM_TTL_MS)
+  const operationKey = websiteChatWelcomeClaimOperationKey(key)
+  const payload = JSON.stringify({
+    welcomeRevision: key.welcomeRevision,
+    sourceHash: key.sourceHash,
+    targetLanguage: key.targetLanguage,
+    provider: key.provider,
+    model: key.model,
+    policyRevision: key.policyRevision,
+  })
   const rows = await prisma.$transaction(async (tx) => {
-    await tx.websiteChatWelcomeTranslationClaim.deleteMany({
-      where: { endpointId: key.endpointId, expiresAt: { lte: now } },
+    await tx.operationReceipt.deleteMany({
+      where: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.WEBSITE_CHAT_WELCOME_CLAIM,
+        scopeId: key.endpointId,
+        expiresAt: { lte: now },
+      },
     })
-    return tx.$queryRaw<Array<{ claim_token: string }>>`
-      INSERT INTO website_chat_welcome_translation_claims
-        (id, endpoint_id, welcome_revision, source_hash, target_language, provider, model, policy_revision, claim_token, expires_at)
+    return tx.$queryRaw<Array<{ input_hash: string | null }>>`
+      INSERT INTO operation_receipts
+        (scope_kind, scope_id, operation_key, input_hash, payload, expires_at)
       VALUES
-        (gen_random_uuid(), ${key.endpointId}::uuid, ${key.welcomeRevision}, ${key.sourceHash}, ${key.targetLanguage},
-         ${key.provider}, ${key.model}, ${key.policyRevision}, ${token}::uuid, ${expiresAt})
-      ON CONFLICT (endpoint_id, welcome_revision, source_hash, target_language, provider, model, policy_revision)
-      DO UPDATE SET claim_token = EXCLUDED.claim_token, expires_at = EXCLUDED.expires_at
-      WHERE website_chat_welcome_translation_claims.expires_at <= ${now}
-      RETURNING claim_token
+        (${OPERATION_RECEIPT_SCOPE.WEBSITE_CHAT_WELCOME_CLAIM}, ${key.endpointId}, ${operationKey},
+         ${token}, ${payload}::jsonb, ${expiresAt})
+      ON CONFLICT (scope_kind, scope_id, operation_key)
+      DO UPDATE SET input_hash = EXCLUDED.input_hash, expires_at = EXCLUDED.expires_at, updated_at = now()
+      WHERE operation_receipts.expires_at <= ${now}
+      RETURNING input_hash
     `
   })
-  return rows.some((row) => row.claim_token === token)
+  return rows.some((row) => row.input_hash === token)
 }
 
 const releaseClaim = (prisma: PrismaClient, key: WelcomeKey, token: string): Promise<{ count: number }> =>
-  prisma.websiteChatWelcomeTranslationClaim.deleteMany({ where: { ...key, claimToken: token } })
+  prisma.operationReceipt.deleteMany({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.WEBSITE_CHAT_WELCOME_CLAIM,
+      scopeId: key.endpointId,
+      operationKey: websiteChatWelcomeClaimOperationKey(key),
+      inputHash: token,
+    },
+  })
 
 const cacheStillCurrent = async (
   tx: Prisma.TransactionClient,
@@ -233,8 +254,14 @@ const cacheStillCurrent = async (
       : Promise.resolve('disabled' as const),
     tx.commsEndpointGrant.findFirst({ where: { endpointId: input.endpointId,
       userId: context.widget.welcomePublisherUserId ?? '', role: 'manager' }, select: { id: true } }),
-    tx.websiteChatWelcomeTranslationClaim.findFirst({
-      where: { ...context.key, claimToken: token }, select: { id: true },
+    tx.operationReceipt.findFirst({
+      where: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.WEBSITE_CHAT_WELCOME_CLAIM,
+        scopeId: context.key.endpointId,
+        operationKey: websiteChatWelcomeClaimOperationKey(context.key),
+        inputHash: token,
+      },
+      select: { operationKey: true },
     }),
     tx.organization.findUnique({ where: { id: context.widget.organizationId }, select: { externalOrgId: true } }),
     tx.team.findUnique({ where: { id: context.widget.teamId },
@@ -276,8 +303,14 @@ const publishIfCurrent = async (
   translatedText: string,
 ): Promise<boolean> => prisma.$transaction(async (tx) => {
   if (!await cacheStillCurrent(tx, input, context, token)) return false
-  const consumed = await tx.websiteChatWelcomeTranslationClaim.deleteMany({
-    where: { ...context.key, claimToken: token, expiresAt: { gt: new Date() } },
+  const consumed = await tx.operationReceipt.deleteMany({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.WEBSITE_CHAT_WELCOME_CLAIM,
+      scopeId: context.key.endpointId,
+      operationKey: websiteChatWelcomeClaimOperationKey(context.key),
+      inputHash: token,
+      expiresAt: { gt: new Date() },
+    },
   })
   if (consumed.count !== 1) return false
   await tx.websiteChatWelcomeTranslation.create({ data: { ...context.key, translatedText } })

@@ -141,8 +141,12 @@ async function paidExporter(t: TestContext) {
   const access = await prepareEmployeeAccess({ authenticatedWith: 'session' } as FastifyRequest, actor)
   const sessionId = actor.actionContext.sessionId!
   const prove = async (hash = payslipDigest(access), expiresAt = new Date(Date.now() + 60_000)) => {
-    const data = { scopeHash: hash, expiresAt }
-    await f.db.financePayslipVerification.upsert({ where: { sessionId }, create: { ...data, sessionId }, update: data })
+    const payload = { scopeHash: hash }
+    await f.db.ephemeralAuthToken.upsert({
+      where: { kind_lookupKey: { kind: 'finance_payslip_verification', lookupKey: sessionId } },
+      create: { kind: 'finance_payslip_verification', lookupKey: sessionId, payload, expiresAt },
+      update: { payload, expiresAt },
+    })
   }
   return { ...f, subject, access, prove, periodId, entryId, employeeId,
     csv: base + '/periods/' + periodId + '/working-paper.csv' }

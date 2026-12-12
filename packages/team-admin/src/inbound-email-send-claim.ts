@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
 import { normalizeMessageId } from '@nessie/agent-mail'
+import { OPERATION_RECEIPT_GLOBAL_SCOPE_ID, OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 
 type Tx = Prisma.TransactionClient
 type Recipient = { organizationId: string; teamId: string; mailbox: string; sender: string }
@@ -45,20 +46,52 @@ const replaceable = async (tx: Tx, current: { source: string; requestId: string;
   return false
 }
 
+const claimConnectionId = (payload: Prisma.JsonValue | null): string | null => {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null
+  const value = (payload as Record<string, unknown>).connectionId
+  return typeof value === 'string' && value.length > 0 ? value : null
+}
+
 export const claimInboundEmailTurns = async (tx: Tx, turns: readonly InboundEmailTurn[], ledger: Ledger) => {
   if (turns.some(turn => !normalizeMessageId(turn.messageId))) return false
   await lockInboundEmailRecipients(tx, turns)
   const keys = [...new Set(turns.map(turnKey))]
-  const existing = keys.length ? await tx.inboundEmailSendClaim.findMany({ where: { key: { in: keys } } }) : []
+  const existing = keys.length ? await tx.operationReceipt.findMany({ where: {
+    scopeKind: OPERATION_RECEIPT_SCOPE.INBOUND_EMAIL_SEND,
+    scopeId: OPERATION_RECEIPT_GLOBAL_SCOPE_ID,
+    operationKey: { in: keys },
+  } }) : []
   for (const row of existing) {
-    if (row.source === ledger.source && row.requestId === ledger.requestId) continue
-    if (!await replaceable(tx, row)) return false
+    if (row.status === ledger.source && row.inputHash === ledger.requestId) continue
+    if (!row.status || !row.inputHash) return false
+    if (!await replaceable(tx, {
+      source: row.status,
+      requestId: row.inputHash,
+      connectionId: claimConnectionId(row.payload),
+      updatedAt: row.updatedAt,
+    })) return false
   }
   for (const turn of new Map(turns.map(turn => [turnKey(turn), turn])).values()) {
     const key = turnKey(turn)
-    const data = { ...ledger, connectionId: ledger.connectionId ?? null }
-    await tx.inboundEmailSendClaim.upsert({
-      where: { key }, create: { key, organizationId: turn.organizationId, ...data }, update: data,
+    const data = {
+      status: ledger.source,
+      inputHash: ledger.requestId,
+      payload: ledger.connectionId ? { connectionId: ledger.connectionId } : {},
+    }
+    await tx.operationReceipt.upsert({
+      where: { scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.INBOUND_EMAIL_SEND,
+        scopeId: OPERATION_RECEIPT_GLOBAL_SCOPE_ID,
+        operationKey: key,
+      } },
+      create: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.INBOUND_EMAIL_SEND,
+        scopeId: OPERATION_RECEIPT_GLOBAL_SCOPE_ID,
+        operationKey: key,
+        organizationId: turn.organizationId,
+        ...data,
+      },
+      update: data,
     })
   }
   return true
@@ -83,19 +116,28 @@ export const watchMaySendInboundEmailTurn = async (
   if (messages.some(row => row.conversation.assignedUserId || row.conversation.automationPausedAt
     || row.conversation.replyOwnerAgentId && row.conversation.replyOwnerAgentId !== agentId
     || normalizeMessageId(row.rfcMessageId) === messageId && (row.replyClaimId || row.repliedAt))) return false
-  return !ledger || await tx.inboundEmailSendClaim.count({ where: {
-    key: turnKey(turn), source: ledger.source, requestId: ledger.requestId,
+  return !ledger || await tx.operationReceipt.count({ where: {
+    scopeKind: OPERATION_RECEIPT_SCOPE.INBOUND_EMAIL_SEND,
+    scopeId: OPERATION_RECEIPT_GLOBAL_SCOPE_ID,
+    operationKey: turnKey(turn),
+    status: ledger.source,
+    inputHash: ledger.requestId,
   } }) === 1
 }
 
 /** The Clients inbox can settle its copy from the watch's original provider receipt. */
 export const inboundEmailWatchSentAt = async (tx: Tx, turn: InboundEmailTurn): Promise<Date | null> => {
-  const claim = await tx.inboundEmailSendClaim.findUnique({ where: { key: turnKey(turn) } })
-  if (!claim?.connectionId || claim.source === 'clients') return null
+  const claim = await tx.operationReceipt.findUnique({ where: { scopeKind_scopeId_operationKey: {
+    scopeKind: OPERATION_RECEIPT_SCOPE.INBOUND_EMAIL_SEND,
+    scopeId: OPERATION_RECEIPT_GLOBAL_SCOPE_ID,
+    operationKey: turnKey(turn),
+  } } })
+  const connectionId = claim ? claimConnectionId(claim.payload) : null
+  if (!claim || !connectionId || !claim.inputHash || claim.status === 'clients') return null
   const where = { connectionId_clientRequestId: {
-    connectionId: claim.connectionId, clientRequestId: claim.requestId,
+    connectionId, clientRequestId: claim.inputHash,
   } }
-  const row = claim.source === 'mailbox'
+  const row = claim.status === 'mailbox'
     ? await tx.mailboxSendAction.findUnique({ where, select: { state: true, sentAt: true } })
     : await tx.gmailDraftAction.findUnique({ where, select: { state: true, sentAt: true } })
   return row?.state === 'sent' ? row.sentAt : null

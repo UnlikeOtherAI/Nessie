@@ -893,14 +893,6 @@ enum InferenceRoutingMode {
   shadow
 }
 
-enum InferenceStageRole {
-  advisor
-  executor
-  synthesizer
-  judge
-  shadow
-}
-
 enum InferenceStreamPolicy {
   primary_only   @map("primary-only")
   buffered_judge @map("buffered-judge")
@@ -1505,7 +1497,6 @@ model User {
   commsConversationTranslationPreferences CommsConversationTranslationPreference[]
   userAlerts                            UserAlert[]
   newsletterSubscriberAlertPreferences NewsletterSubscriberAlertPreference[]
-  billingAttentionReconciliations       BillingAttentionReconciliation[]
   billingOrganizationAttentionReconciliations BillingOrganizationAttentionReconciliation[]
   disclosureGrants                      DisclosureGrant[]
   scopeDisclosureGrants                 ScopeDisclosureGrant[]
@@ -1627,14 +1618,65 @@ model PlatformNewsReadState {
   @@map("platform_news_read_states")
 }
 
-// A single server-side generation orders device-token ownership handoffs across
-// every account and team. It is deliberately not tied to an individual
-// user: an old session for a former user must never reclaim a shared device.
-model PushRegistrationGeneration {
-  id    Int    @id
-  value BigInt
+/// Unified operational cursor, watermark, monotonic counter, and sequence fence
+/// store replacing single-purpose singleton/cursor tables.
+model SystemCursor {
+  namespace      String
+  scopeKey       String    @map("scope_key")
+  groupKey       String?   @map("group_key")
+  valueBigInt    BigInt?   @map("value_bigint")
+  cursorText     String?   @map("cursor_text")
+  timestampValue DateTime? @map("timestamp_value") @db.Timestamptz()
+  metadata       Json?
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
 
-  @@map("push_registration_generations")
+  @@id([namespace, scopeKey])
+  @@index([namespace, groupKey])
+  @@map("system_cursors")
+}
+
+/// Unified short-lived OAuth state, challenge, replay fence, bootstrap token,
+/// verification proof, and leased text cache store.
+model EphemeralAuthToken {
+  kind             String
+  lookupKey        String    @map("lookup_key")
+  organizationId   String?   @map("organization_id") @db.Uuid
+  userId           String?   @map("user_id") @db.Uuid
+  subjectId        String?   @map("subject_id")
+  payload          Json      @default("{}")
+  secretCiphertext String?   @map("secret_ciphertext")
+  keyVersion       String?   @map("key_version")
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz()
+  consumedAt       DateTime? @map("consumed_at") @db.Timestamptz()
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@id([kind, lookupKey])
+  @@index([expiresAt])
+  @@index([kind, subjectId])
+  @@index([kind, organizationId, userId], map: "ephemeral_auth_tokens_kind_org_user_idx")
+  @@map("ephemeral_auth_tokens")
+}
+
+/// Unified idempotency, deduplication, and short-lived operation-claim receipts.
+model OperationReceipt {
+  scopeKind      String        @map("scope_kind")
+  scopeId        String        @map("scope_id")
+  operationKey   String        @map("operation_key")
+  id             String?       @unique @db.Uuid
+  organizationId String?       @map("organization_id") @db.Uuid
+  inputHash      String?       @map("input_hash")
+  status         String?
+  payload        Json?         @db.JsonB
+  expiresAt      DateTime?     @map("expires_at")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([scopeKind, scopeId, operationKey])
+  @@index([scopeKind, createdAt])
+  @@index([expiresAt])
+  @@index([scopeKind, organizationId])
+  @@map("operation_receipts")
 }
 
 // Rotating refresh tokens for the short-lived access JWT. Only the SHA-256 hash
@@ -1776,18 +1818,6 @@ model UoaRevocationReceipt {
   @@map("uoa_revocation_receipts")
 }
 
-model UoaRevocationFeedState {
-  clientDomain          String    @id @map("client_domain")
-  cursor                String?
-  reconciliationCursor  String?   @map("reconciliation_cursor") @db.Uuid
-  reconciliationStarted DateTime? @map("reconciliation_started")
-  checkpointCursor      String?   @map("checkpoint_cursor")
-  lastSuccessAt         DateTime? @map("last_success_at")
-  updatedAt             DateTime  @updatedAt @map("updated_at")
-
-  @@map("uoa_revocation_feed_states")
-}
-
 /// One crash-recoverable team rescope request for a UOA refresh family.
 /// Its source fields bind the requested target to the exact encrypted upstream
 /// credential and local cookie that authorized it. The row is deleted only by
@@ -1815,7 +1845,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
-  inboundEmailSendClaims InboundEmailSendClaim[]
+  operationReceipts OperationReceipt[]
   financeCashBooks FinanceCashBook[]
   payrollBooks PayrollBook[]
   financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
@@ -1941,7 +1971,6 @@ model Organization {
   resourceLocks                         ResourceLock[]
   userStatuses                          UserStatus[]
   userAlerts                            UserAlert[]
-  billingAttentionReconciliations       BillingAttentionReconciliation[]
   billingOrganizationAttentionReconciliations BillingOrganizationAttentionReconciliation[]
   feedback                              Feedback[]
   favorites                             Favorite[]
@@ -2009,7 +2038,6 @@ model Organization {
   auditLogs                        AuditLog[]
   tokenLedgerEvents                TokenLedgerEvent[]
   budgetAlerts                     BudgetAlert[]
-  budgetReservations               BudgetReservation[]
   modelPricingProfiles             ModelPricingProfile[]
   connectorUsageEvents             ConnectorUsageEvent[]
   storageUsageEvents               StorageUsageEvent[]
@@ -2027,7 +2055,6 @@ model Organization {
   pushSendClaims                   PushSendClaim[]
   commsConnections                 CommsConnection[]
   modelSubscriptions               ModelSubscription[]
-  commsOAuthStates                 CommsOAuthState[]
   commsEvents                      CommsEvent[]
   executors                        Executor[]
   executorConversationLeases       ExecutorConversationLease[]
@@ -2606,24 +2633,6 @@ model BoardWatcher {
 
 /// One telling of one change, claimed so it happens once.
 ///
-/// A sync sweep and a webhook can both apply the same item — the notify runs
-/// after the apply transaction commits, so nothing else keys on it — and both
-/// would then tell the same people the same news. The fingerprint is the one
-/// `applyInboundItem` already computes, so this claims exactly what changed
-/// rather than "something about this task".
-model BoardWatchNotification {
-  id          String   @id @default(uuid()) @db.Uuid
-  taskId      String   @map("task_id") @db.Uuid
-  fingerprint String
-  createdAt   DateTime @default(now()) @map("created_at")
-
-  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
-
-  @@unique([taskId, fingerprint])
-  @@index([createdAt])
-  @@map("board_watch_notifications")
-}
-
 model BoardColumn {
   id             String         @id @default(uuid()) @db.Uuid
   boardId        String         @map("board_id") @db.Uuid
@@ -2765,23 +2774,6 @@ model BoardSourceConnectionCredential {
   connection BoardSourceConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
 
   @@map("board_source_connection_credentials")
-}
-
-/// Single-use OAuth state bound to (user, provider, organisation). Carries the
-/// PKCE verifier, the connection being re-authorized, and the account id a
-/// re-authorization must come back as — so a re-auth cannot silently re-point
-/// a connection at a different account.
-model BoardSourceOAuthState {
-  token          String              @id
-  organizationId String              @map("organization_id") @db.Uuid
-  userId         String              @map("user_id") @db.Uuid
-  provider       BoardSourceProvider
-  payload        Json
-  expiresAt      DateTime            @map("expires_at")
-  createdAt      DateTime            @default(now()) @map("created_at")
-
-  @@index([expiresAt])
-  @@map("board_source_oauth_states")
 }
 
 /// One external container — a Jira project, a Linear team, a Trello board, a
@@ -3191,7 +3183,6 @@ model Team {
   financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
   nessieCalendars NessieCalendar[]
   mailboxShareRequests MailboxShareRequest[]
-  outboxMutations OutboxAgentMutation[]
   outboxTrackingEnabled Boolean @default(true) @map("outbox_tracking_enabled")
   salesRetiredStages   Json @default("{}") @map("sales_retired_stages")
   salesStages          Json? @map("sales_stages")
@@ -3268,7 +3259,6 @@ model Team {
   approvalRequests         ApprovalRequest[]
   productEnablements       ProductTeamEnablement[]
   billingAlerts            UserAlert[]               @relation("BillingTeamAlert")
-  billingAttentionReconciliations BillingAttentionReconciliation[]
   agentBrowsers            AgentBrowser[]
   browserCookieImports     BrowserCookieImport[]
   productIntegrationRuns   ProductIntegrationRun[]
@@ -3915,24 +3905,6 @@ model SupervisionCheckFailure {
   @@map("supervision_check_failures")
 }
 
-/// Orders overlapping verified credits reads before they reconcile one
-/// recipient's current-team billing attention. This stores no billing facts
-/// and grants no visibility; alert reads still re-check live team membership.
-model BillingAttentionReconciliation {
-  organizationId String   @map("organization_id") @db.Uuid
-  teamId         String   @map("team_id") @db.Uuid
-  userId         String   @map("user_id") @db.Uuid
-  generation     BigInt   @default(0)
-  updatedAt      DateTime @updatedAt @map("updated_at")
-
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@id([organizationId, teamId, userId])
-  @@map("billing_attention_reconciliations")
-}
-
 /// Orders organisation billing notifications across selected teams and API
 /// instances. This is a delivery fence, never a financial or membership store.
 model BillingOrganizationAttentionReconciliation {
@@ -4005,26 +3977,6 @@ model RealtimeEvent {
   @@index([organizationId, createdAt])
   @@map("realtime_events")
   @@index([organizationId, teamId, id], map: "idx_realtime_events_team_replay")
-}
-
-/// Cluster-wide clock for the realtime replay-log retention sweep.
-///
-/// One row (`id = 'realtime_events'`, kept for its existing value rather than
-/// renamed), deliberately tenant-free: the sweep deletes across every
-/// organisation, so its cadence is a property of the cluster and not of
-/// anybody's data. One row covers both replay logs — `realtime_events` and
-/// `thread_stream_events` — because they are the same thing on two lanes and a
-/// cadence row each would let one lane's retention run while the other's did
-/// not. It exists because the cadence used to be an in-process `lastPruneAt`
-/// (horizontal-scaling audit 2.3), which every replica kept separately — and
-/// `realtime_events` carries no index on `created_at` alone, so its retention
-/// DELETE is a sequential scan that must not run once per publish per instance.
-/// `withSweepLock` decides *who* prunes; this row decides *whether it is due*.
-model RealtimePruneState {
-  id       String   @id
-  prunedAt DateTime @map("pruned_at") @db.Timestamptz()
-
-  @@map("realtime_prune_state")
 }
 
 // ─── User presence registry (foreground SSE streams) ────────────────────────
@@ -4251,7 +4203,6 @@ model Message {
   basisScopes                 MessageBasisScope[]
   disclosureSources           MessageDisclosureSource[]
   disclosureGrants            DisclosureGrant[]
-  cardTexts                   MessageCardText[]
   embedding                   MessageEmbedding?
   pushSurfacePresences        UserPushSurfacePresence[]      @relation("PushSurfaceReplyRoot")
   unreadMarks                 MessageUnreadMark[]
@@ -4272,20 +4223,6 @@ model MessageReferenceList {
   message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
 
   @@map("message_reference_lists")
-}
-
-// Short-lived derived text and a fenced inference claim, shared by API replicas.
-model MessageCardText {
-  key        String    @id
-  messageId  String    @map("message_id") @db.Uuid
-  leaseToken String?   @map("lease_token") @db.Uuid
-  text       String?
-  expiresAt  DateTime  @map("expires_at") @db.Timestamptz
-  message    Message   @relation(fields: [messageId], references: [id], onDelete: Cascade)
-
-  @@index([expiresAt])
-  @@index([messageId])
-  @@map("message_card_texts")
 }
 
 /// A derived semantic projection of the canonical Message.  It intentionally
@@ -4529,7 +4466,6 @@ model Favorite {
 
 model Agent {
   sponsoredT3LaunchGrants T3PairedLaunchGrant[]
-  outboxMutations OutboxAgentMutation[]
   crmRecordWatches CommsCrmRecordWatch[]
   telephoneVoice                 AgentTelephoneVoice?
   siteAgentInstallation SiteAgentInstallation?
@@ -4700,7 +4636,6 @@ model Agent {
   docsSpaces                     KnowledgeSpace[]                @relation("AgentDocsSpaces")
   coreDocuments                  AgentCoreDocument[]
   coreDocumentMigration          AgentCoreDocumentMigration?
-  personalCoreOverlays           PersonalAgentCoreOverlay[]
   userAlertActivity              UserAlert[]
   callsCreatedVia                Call[]                          @relation("CallCreatedViaAgent")
   runThreadPendingMessages       RunThreadPendingMessage[]
@@ -5609,8 +5544,6 @@ model Run {
   resumedFromAgentCard AgentCard?  @relation("AgentCardResumedByRun")
 
   cloudBrowserSessions        CloudBrowserSession[]
-
-  budgetReservation BudgetReservation?
 
   originProductIntegrationRuns ProductIntegrationRun[] @relation("ProductIntegrationRunOriginRun")
 
@@ -8007,7 +7940,6 @@ model Task {
   workflowStepRuns        WorkflowStepRun[]        @relation("WorkflowTask")
   placements              TaskBoardPlacement[]
   externalLink            TaskExternalLink?
-  boardWatchNotifications BoardWatchNotification[]
   checklist               TaskChecklist?
   /// How the ticket is judged done: ordered tick boxes (docs/standards/ticket-activity.md → "Ticket evals").
   evals                   TaskEval[]
@@ -8109,20 +8041,6 @@ model EntityLink {
   @@id([sourceKind, sourceId, linkType, toKind, toId])
   @@index([organizationId, toKind, toId, linkType], map: "entity_links_to_idx")
   @@map("entity_links")
-}
-
-/// Where the backfill of existing presentations stands: one row per link type,
-/// written in the transaction that projected its batch.
-model EntityLinkBackfillState {
-  id        String    @id
-  /// The last message id examined; null when a pass has reached the end.
-  cursor    String?   @db.Uuid
-  examined  Int       @default(0)
-  projected Int       @default(0)
-  passes    Int       @default(0)
-  updatedAt DateTime  @updatedAt @map("updated_at")
-
-  @@map("entity_link_backfill_states")
 }
 
 /// Task-owned work, accessible through the ticket entitlement alone.
@@ -8376,7 +8294,6 @@ model Executor {
   standingPolicyPools    ExecutorStandingPolicyExecutor[]
   ticketWork             AgentTicketWork[]
   continuations          ExecutorContinuation[]
-  daemonChallenges       ExecutorDaemonChallenge[]
   availabilityCandidates ExecutorAvailabilityCandidate[]
   conversationLeases     ExecutorConversationLease[]
   codingSessionCloses    ExecutorCodingSessionCloseRequest[]
@@ -8387,7 +8304,6 @@ model Executor {
   folderSync             ExecutorFolderSync?
   folderSyncConflicts    ExecutorFolderSyncConflict[]
   folderSyncUploads      ExecutorFolderSyncUpload[]
-  folderSyncOperations   ExecutorFolderSyncOperation[]
   folderSyncAlerts       UserAlert[]                     @relation("ExecutorFolderSyncAlert")
   t3Environments         ExecutorT3Environment[]
   retainedImportGrants   ExecutorT3ImportGrant[]
@@ -8587,7 +8503,6 @@ model ExecutorT3CredentialFamily {
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   credentials ExecutorT3Credential[]
-  proofs ExecutorT3ProofReplay[]
 
   @@index([expiresAt])
   @@index([organizationId, teamId, userId], map: "executor_t3_credential_families_scope_idx")
@@ -8612,19 +8527,6 @@ model ExecutorT3Credential {
   @@unique([id, familyId])
   @@index([familyId, expiresAt])
   @@map("executor_t3_credentials")
-}
-
-/// Global key/JTI uniqueness prevents cross-replica and cross-family proof replay.
-model ExecutorT3ProofReplay {
-  thumbprint String
-  jtiHash String @map("jti_hash") @db.Char(64)
-  familyId String @map("family_id") @db.Uuid
-  expiresAt DateTime @map("expires_at")
-  family ExecutorT3CredentialFamily @relation(fields: [familyId], references: [id], onDelete: Cascade)
-
-  @@id([thumbprint, jtiHash])
-  @@index([expiresAt])
-  @@map("executor_t3_proof_replays")
 }
 
 /// Explicit admission manifest only. Physical keys are executor-proven opaque references, not paths.
@@ -9376,25 +9278,6 @@ model ExecutorFolderSyncUpload {
   @@map("executor_folder_sync_uploads")
 }
 
-/// A receipt for one sync write (`write_document`, a `new_version` upload,
-/// `move`, `archive`), written in the write's own transaction. A retry with the
-/// same `operationKey` and `requestDigest` answers `result` again; the same key
-/// with another digest is refused. Pruned after 7 days.
-model ExecutorFolderSyncOperation {
-  executorId    String   @map("executor_id") @db.Uuid
-  operationKey  String   @map("operation_key") @db.Uuid
-  /// `sha256:<hex>` of the request's canonical body.
-  requestDigest String   @map("request_digest")
-  /// The answer the write gave.
-  result        Json
-  createdAt     DateTime @default(now()) @map("created_at")
-  executor      Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
-
-  @@id([executorId, operationKey])
-  @@index([createdAt])
-  @@map("executor_folder_sync_operations")
-}
-
 model ExecutorPairingCode {
   id                   String    @id @db.Uuid
   codeVerifier         String    @unique @map("code_verifier")
@@ -9873,23 +9756,6 @@ model ExecutorContinuation {
   @@map("executor_continuations")
 }
 
-// A server-issued daemon challenge is stored only as a digest and consumed in
-// the same transaction that advances the daemon connection fence. This keeps
-// an intercepted, still-valid challenge from opening a second connection.
-model ExecutorDaemonChallenge {
-  id            String    @id @default(uuid()) @db.Uuid
-  executorId    String    @map("executor_id") @db.Uuid
-  challengeHash String    @unique @map("challenge_hash")
-  expiresAt     DateTime  @map("expires_at")
-  consumedAt    DateTime? @map("consumed_at")
-  createdAt     DateTime  @default(now()) @map("created_at")
-  executor      Executor  @relation(fields: [executorId], references: [id], onDelete: Cascade)
-
-  @@index([executorId, expiresAt])
-  @@index([expiresAt])
-  @@map("executor_daemon_challenges")
-}
-
 // ─── Phase 2 Models ─────────────────────────────────────────────────────────
 
 model PolicyRule {
@@ -10218,25 +10084,6 @@ model BudgetAlert {
   @@unique([scopeType, scopeId, periodStart, kind])
   @@index([organizationId, createdAt])
   @@map("budget_alerts")
-}
-
-/// Unused. Budgets hold and refuse no work, so nothing reads or writes these
-/// rows. The table stays until a migration drops it.
-model BudgetReservation {
-  id              String          @id @default(uuid()) @db.Uuid
-  organizationId  String          @map("organization_id") @db.Uuid
-  scopeType       BudgetScopeType @map("scope_type")
-  scopeId         String          @map("scope_id") @db.Uuid
-  runId           String          @unique @map("run_id") @db.Uuid
-  reservedCostUsd Decimal         @default(0) @map("reserved_cost_usd") @db.Decimal(14, 4)
-  reservedTokens  Int             @default(0) @map("reserved_tokens")
-  createdAt       DateTime        @default(now()) @map("created_at")
-
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  run          Run          @relation(fields: [runId], references: [id], onDelete: Cascade)
-
-  @@index([scopeType, scopeId, createdAt])
-  @@map("budget_reservations")
 }
 
 model ModelPricingProfile {
@@ -10580,7 +10427,6 @@ model KnowledgePage {
   productIntegrationRuns ProductIntegrationRun[]
   pushAttentionAlerts    UserAlert[]               @relation("PushAttentionAlertKnowledgePage")
   coreDocumentFor        AgentCoreDocument?        @relation("AgentCoreDocumentPage")
-  personalCoreOverlayFor PersonalAgentCoreOverlay? @relation("PersonalAgentCoreOverlayPage")
   project                Project                   @relation(fields: [projectId], references: [id], onDelete: Cascade)
   shares                 KnowledgePageShare[]
   publicLinks            DocumentPublicLink[]
@@ -10840,16 +10686,6 @@ model KnowledgeChangeJournal {
   @@map("knowledge_change_journal")
 }
 
-/// The single row holding the highest journal `seq` ever pruned. A cursor
-/// below it may have missed pruned rows and is answered `cursorExpired`.
-model KnowledgeChangeJournalFloor {
-  id        Int      @id @default(1)
-  floorSeq  BigInt   @map("floor_seq")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  @@map("knowledge_change_journal_floor")
-}
-
 // The durable bridge from an agent to its two active core documents. The page
 // itself owns publication; this mapping makes the role and legacy migration
 // provenance explicit and prevents filename-based instruction loading.
@@ -10869,26 +10705,6 @@ model AgentCoreDocument {
   @@unique([agentId, role])
   @@index([agentId])
   @@map("agent_core_documents")
-}
-
-// System blueprints are immutable. A person's preferences for one are mapped
-// to that person's My Docs, never to an organisation-shared notebook.
-model PersonalAgentCoreOverlay {
-  id             String                @id @default(uuid()) @db.Uuid
-  agentId        String                @map("agent_id") @db.Uuid
-  organizationId String                @map("organization_id") @db.Uuid
-  userId         String                @map("user_id") @db.Uuid
-  pageId         String                @unique @map("page_id") @db.Uuid
-  role           AgentCoreDocumentRole
-  createdAt      DateTime              @default(now()) @map("created_at")
-  updatedAt      DateTime              @updatedAt @map("updated_at")
-
-  agent Agent         @relation(fields: [agentId], references: [id], onDelete: Cascade)
-  page  KnowledgePage @relation("PersonalAgentCoreOverlayPage", fields: [pageId], references: [id], onDelete: Cascade)
-
-  @@unique([agentId, userId, role])
-  @@index([organizationId, userId])
-  @@map("personal_agent_core_overlays")
 }
 
 // Admission pins exact published revisions. A continuation may use this same
@@ -11395,19 +11211,6 @@ model ProductWebhookSecret {
 
   @@unique([organizationId, productSlug])
   @@map("product_webhook_secrets")
-}
-
-/// One-shot OAuth authorization state (RFC 6749 `state` + PKCE verifier and
-/// the dynamic-flow parameters the callback needs). Postgres-backed so any
-/// API/worker process can mint a flow that another process completes; rows
-/// are deleted on first read and expire after 10 minutes.
-model McpOAuthState {
-  token     String   @id
-  payload   Json
-  expiresAt DateTime @map("expires_at")
-  createdAt DateTime @default(now()) @map("created_at")
-
-  @@map("mcp_oauth_states")
 }
 
 /// OAuth client obtained via Dynamic Client Registration (RFC 7591), one per
@@ -12132,20 +11935,6 @@ enum SendAuthorizationMode {
   judged
 }
 
-/// Points to the existing transport receipt for one inbound email turn.
-model InboundEmailSendClaim {
-  organizationId String @map("organization_id") @db.Uuid
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  key          String   @id
-  source       String
-  requestId    String   @map("request_id") @db.Uuid
-  connectionId String?  @map("connection_id") @db.Uuid
-  updatedAt    DateTime @updatedAt @map("updated_at")
-
-  @@index([organizationId])
-  @@map("inbound_email_send_claims")
-}
-
 /// The automatic reply trigger that holds one provider conversation.
 model EmailTriggerReplyOwner {
   key       String @id
@@ -12226,26 +12015,6 @@ model CommsConnectionCredential {
   connection CommsConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
 
   @@map("comms_connection_credentials")
-}
-
-/// Single-use, short-lived OAuth authorization state bound to the initiating
-/// user + provider + organization. `payload` carries the PKCE verifier and
-/// redirect parameters the callback needs. Consumed on first read and expired
-/// by TTL, mirroring `mcp_oauth_states`.
-model CommsOAuthState {
-  token          String        @id
-  organizationId String        @map("organization_id") @db.Uuid
-  userId         String        @map("user_id") @db.Uuid
-  provider       CommsProvider
-  payload        Json
-  expiresAt      DateTime      @map("expires_at")
-  consumedAt     DateTime?     @map("consumed_at")
-  createdAt      DateTime      @default(now()) @map("created_at")
-  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@index([organizationId, userId, provider])
-  @@index([expiresAt])
-  @@map("comms_oauth_states")
 }
 
 /// A syncable resource inside a connection: a Slack channel/DM, a Teams chat or
@@ -12385,20 +12154,6 @@ model CommsSubscription {
 ///
 /// The token is stored RAW rather than hashed, deliberately. Every replica
 /// prints the whole setup URL — token included — to its own log at boot, so a
-/// hash would protect nothing an operator's logs do not already hold; the
-/// install has zero users for as long as the row is usable, so there is no
-/// account to escalate into; and the row lives fifteen minutes and is consumed
-/// exactly once.
-model BootstrapToken {
-  id         String    @id @default("singleton")
-  token      String
-  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
-  consumedAt DateTime? @map("consumed_at") @db.Timestamptz(6)
-  createdAt  DateTime  @default(now()) @map("created_at")
-
-  @@map("bootstrap_tokens")
-}
-
 model RateLimitBucket {
   id          String   @id @default(uuid()) @db.Uuid
   bucket      String
@@ -12921,19 +12676,6 @@ model WebPicture {
 
   @@index([organizationId])
   @@map("web_pictures")
-}
-
-/// Exact record of the user-approved historical agent-name remediation.
-model AgentNameRemediation {
-  id           String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  agentId      String @map("agent_id") @db.Uuid
-  oldName      String @map("old_name")
-  newName      String @map("new_name")
-  migrationKey String @map("migration_key")
-  createdAt    DateTime @default(now()) @map("created_at")
-
-  @@unique([agentId, migrationKey])
-  @@map("agent_name_remediations")
 }
 
 /// Custom sending domains verified in the deployment's own SES account (P2,
@@ -13585,49 +13327,6 @@ model ExecutorPersonalInferenceDelegation {
   @@unique([executorId, profileId])
   @@index([executorId, expiresAt])
   @@map("executor_personal_inference_delegations")
-}
-
-/// One-use, server-built delegation challenge. Consumption revalidates live UOA authority.
-model ExecutorPersonalInferenceChallenge {
-  id                       String   @id @default(uuid()) @db.Uuid
-  executorId               String   @map("executor_id") @db.Uuid
-  profileId                String   @map("profile_id") @db.Uuid
-  publicKey                String   @map("public_key")
-  publicKeyFingerprint     String   @map("public_key_fingerprint")
-  parentConnectionEpoch    BigInt   @map("parent_connection_epoch")
-  authorityDigest          String   @map("authority_digest")
-  uoaIdentity              Json?    @map("uoa_identity")
-  authority                Json
-  nonce                    String   @unique
-  expiresAt                DateTime @map("expires_at")
-  consumedAt               DateTime? @map("consumed_at")
-  createdAt                DateTime @default(now()) @map("created_at")
-
-  @@index([executorId, expiresAt])
-  @@map("executor_personal_inference_challenges")
-}
-
-/// Monotonic host-protocol replay fence. One row per host and purpose avoids
-/// letting a delayed poll block a heartbeat while still making an old signed
-/// heartbeat unable to extend a lease.
-model LocalInferenceHostSequence {
-  hostId       String   @map("host_id") @db.Uuid
-  purpose      String
-  lastSequence BigInt   @map("last_sequence")
-  updatedAt    DateTime @updatedAt @map("updated_at")
-
-  @@id([hostId, purpose])
-  @@map("local_inference_host_sequences")
-}
-
-/// Serializes every protected local-inference policy mutation with prepare,
-/// activation and revocation.  It is not a copied membership/role authority.
-model LocalInferencePolicyVersion {
-  organizationId String   @id @map("organization_id") @db.Uuid
-  version        Int      @default(0)
-  updatedAt      DateTime @updatedAt @map("updated_at")
-
-  @@map("local_inference_policy_versions")
 }
 
 /// Prepared by the host's custodian, for their own agent, and inactive until
@@ -15565,7 +15264,6 @@ model CommsWebsiteChatWidget {
   crmIdentityUser User?      @relation("WebsiteChatCrmIdentity", fields: [crmIdentityUserId], references: [id], onDelete: SetNull)
   welcomePublisher User?     @relation("WebsiteChatWelcomePublisher", fields: [welcomePublisherUserId], references: [id], onDelete: SetNull)
   welcomeTranslations WebsiteChatWelcomeTranslation[]
-  welcomeTranslationClaims WebsiteChatWelcomeTranslationClaim[]
 
   @@index([organizationId, teamId])
   @@map("comms_website_chat_widgets")
@@ -15616,27 +15314,6 @@ model WebsiteChatWelcomeTranslation {
 
   @@unique([endpointId, welcomeRevision, sourceHash, targetLanguage, provider, model, policyRevision], map: "website_chat_welcome_translation_key")
   @@map("website_chat_welcome_translations")
-}
-
-/// Short-lived cross-replica claim; provider I/O happens after its insert transaction commits.
-model WebsiteChatWelcomeTranslationClaim {
-  id              String   @id @default(uuid()) @db.Uuid
-  endpointId      String   @map("endpoint_id") @db.Uuid
-  welcomeRevision Int      @map("welcome_revision")
-  sourceHash      String   @map("source_hash") @db.Char(64)
-  targetLanguage  String   @map("target_language") @db.VarChar(64)
-  provider        String   @db.VarChar(128)
-  model           String   @db.VarChar(255)
-  policyRevision  Int      @map("policy_revision")
-  claimToken      String   @map("claim_token") @db.Uuid
-  expiresAt       DateTime @map("expires_at")
-  createdAt       DateTime @default(now()) @map("created_at")
-
-  widget CommsWebsiteChatWidget @relation(fields: [endpointId], references: [endpointId], onDelete: Cascade)
-
-  @@unique([endpointId, welcomeRevision, sourceHash, targetLanguage, provider, model, policyRevision], map: "website_chat_welcome_claim_key")
-  @@index([expiresAt])
-  @@map("website_chat_welcome_translation_claims")
 }
 
 /// What a visitor's widget polls. Every writer inserts while holding the
@@ -18404,7 +18081,6 @@ model OutboxRequest {
   items        OutboxItem[]
 
   planningToken String? @map("planning_token")
-  mutations OutboxPrepareMutation[]
 
   @@unique([createdInRunId, planningToken])
   @@index([organizationId, teamId, createdAt])
@@ -18434,7 +18110,6 @@ model OutboxItem {
   contentAuthorKind String?   @map("content_author_kind")
   contentSavedAt    DateTime? @map("content_saved_at")
   pinnedContentVersion Int? @map("pinned_content_version")
-  editReceipts       OutboxEditReceipt[]
   previousVersions  OutboxItemVersion[]
   trackOpens        Boolean   @default(true) @map("track_opens")
   pixelToken        String?   @unique @map("pixel_token") @db.Uuid
@@ -18511,7 +18186,6 @@ model OutboxItem {
 
   intentId String? @map("intent_id")
   intentDigest String? @map("intent_digest")
-  mutations OutboxRevisionMutation[]
 
   @@unique([requestId, intentId])
   @@index([organizationId, teamId, status, createdAt])
@@ -18541,48 +18215,6 @@ model SalesLifecycleCheckpoint {
   verification String?
 
   @@map("sales_lifecycle_checkpoints")
-}
-
-model OutboxEditReceipt {
-  itemId      String @map("item_id") @db.Uuid
-  actorId     String @map("actor_id") @db.Uuid
-  mutationKey String @map("mutation_key")
-  digest      String
-  item        OutboxItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
-
-  @@id([itemId, actorId, mutationKey])
-  @@map("outbox_edit_receipts")
-}
-
-model OutboxAgentMutation {
-  teamId String @map("team_id") @db.Uuid
-  agentId String @map("agent_id") @db.Uuid
-  key String
-  operation String
-  digest String
-  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
-  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  @@id([teamId, agentId, key])
-  @@map("outbox_agent_mutations")
-}
-
-model OutboxPrepareMutation {
-  requestId String @map("request_id") @db.Uuid
-  key String
-  digest String
-  result Json @db.JsonB
-  request OutboxRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
-  @@id([requestId, key])
-  @@map("outbox_prepare_mutations")
-}
-
-model OutboxRevisionMutation {
-  itemId String @map("item_id") @db.Uuid
-  key String
-  digest String
-  item OutboxItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  @@id([itemId, key])
-  @@map("outbox_revision_mutations")
 }
 
 model OutboxItemVersion {
@@ -18625,19 +18257,6 @@ model SalesRelationship {
   @@index([teamId, stage, id])
   @@index([evaluateAfter, id])
   @@map("sales_relationships")
-}
-
-/// A proof-of-work challenge a public form's submit spent, by the challenge's
-/// own signature: one spent is refused the next time, until it would have
-/// expired anyway and the sweep forgets it. No form is named: every public
-/// form spends challenges from the one table.
-model PublicFormChallenge {
-  signature String   @id
-  expiresAt DateTime @map("expires_at")
-  usedAt    DateTime @default(now()) @map("used_at")
-
-  @@index([expiresAt])
-  @@map("public_form_challenges")
 }
 
 /// A contact form a team puts on its website or shares as a link, so people
@@ -19111,22 +18730,10 @@ model CommsCrmRecordWatch {
   authority CommsCrmAuthority @relation(fields: [authorityId], references: [id], onDelete: Cascade, map: "crm_record_watch_authority_fk")
   agent Agent? @relation(fields: [agentId], references: [id], onDelete: SetNull, map: "crm_record_watch_agent_fk")
   trigger AgentTrigger?
-  deliveries CommsCrmWatchDelivery[]
   @@unique([userId, authorityId, objectId, recordId], map: "crm_record_watch_owner_record_key")
   @@index([enabled, nextCheckAt], map: "crm_record_watch_due_idx")
   @@index([organizationId, teamId, userId], map: "crm_record_watch_scope_idx")
   @@map("comms_crm_record_watches")
-}
-
-/// Delivery identity and outcome only. Notification content belongs to its normal message.
-model CommsCrmWatchDelivery {
-  id String @id @default(uuid()) @db.Uuid
-  watchId String @map("watch_id") @db.Uuid
-  eventKey String @map("event_key")
-  createdAt DateTime @default(now()) @map("created_at")
-  watch CommsCrmRecordWatch @relation(fields: [watchId], references: [id], onDelete: Cascade, map: "crm_watch_delivery_watch_fk")
-  @@unique([watchId, eventKey], map: "crm_record_watch_delivery_event_key")
-  @@map("comms_crm_watch_deliveries")
 }
 
 /// Encrypted, short-lived human input; the executor retains delivery deduplication.
@@ -19687,15 +19294,6 @@ model FinanceCashSupplier {
   bills     FinancePayableBill[]
   @@unique([bookId, id])
   @@map("finance_cash_suppliers")
-}
-
-model FinancePayslipVerification {
-  sessionId String @id @map("session_id")
-  scopeHash String @map("scope_hash") @db.VarChar(64)
-  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
-
-  @@index([expiresAt])
-  @@map("finance_payslip_verifications")
 }
 
 model FinanceEmployeeReceipt {

@@ -1,3 +1,4 @@
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { Prisma as PrismaValues } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { captureWebsiteHumanAuthority } from './consenting-authority.js'
@@ -99,7 +100,12 @@ export const patchWebsiteChat = async (
     })
     if (welcomeChanged) {
       await tx.websiteChatWelcomeTranslation.deleteMany({ where: { endpointId: input.endpointId } })
-      await tx.websiteChatWelcomeTranslationClaim.deleteMany({ where: { endpointId: input.endpointId } })
+      await tx.operationReceipt.deleteMany({
+        where: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.WEBSITE_CHAT_WELCOME_CLAIM,
+          scopeId: input.endpointId,
+        },
+      })
     }
     await tx.commsEndpoint.update({
       where: { id: input.endpointId },

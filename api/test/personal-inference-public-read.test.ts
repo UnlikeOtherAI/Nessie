@@ -44,8 +44,14 @@ dbTest('a saved Personal Assistant choice stands through a forced sign-out and a
   assert.equal((await projectAgentLocalInferenceAvailability(f.prisma, input)).availability, 'online')
   // Ending the sign-in that saved it is not removing the choice; only its owner removes it.
   await f.prisma.user.update({ where: { id: f.owner.id }, data: { tokenVersion: { increment: 1 } } })
-  await f.prisma.localInferencePolicyVersion.update({
-    where: { organizationId: f.seed.organizationId }, data: { version: { increment: 1 } },
+  await f.prisma.systemCursor.update({
+    where: {
+      namespace_scopeKey: {
+        namespace: 'local_inference_policy_version',
+        scopeKey: f.seed.organizationId,
+      },
+    },
+    data: { valueBigInt: { increment: 1n } },
   })
   const standing = await projectAgentLocalInferenceAvailability(f.prisma, input)
   assert.equal(standing.availability, 'online')

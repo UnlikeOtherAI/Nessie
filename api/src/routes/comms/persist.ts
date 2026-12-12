@@ -193,8 +193,8 @@ export const persistConnectedAccount = async (
     // A program can discover its own newly created connection during the OAuth
     // receipt window. Reauthorizing an existing account cannot reveal it.
     if (input.discovery && connection.authorizationRevision === 0) {
-      await tx.commsOAuthState.update({
-        where: { token: input.discovery.token },
+      await tx.ephemeralAuthToken.update({
+        where: { kind_lookupKey: { kind: 'comms_oauth_state', lookupKey: input.discovery.token } },
         data: { payload: toInputJson({ ...input.discovery.payload, createdConnectionId: connection.id }) },
       })
     }

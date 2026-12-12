@@ -33,9 +33,18 @@ for (const domain of ['challenge', 'delegate'] as const) {
       organization: { findUnique: async () => ({ externalOrgId: identity.organizationId }) },
       user: { findUnique: async () => ({ uoaSub: identity.subject, tokenVersion: 0 }) },
       team: { findFirst: async () => ({ id: teamId, externalTeamId: identity.teamId }) },
-      executorPersonalInferenceChallenge: { findUnique: async () => ({ executorId,
-        consumedAt: null, expiresAt: new Date(authority.expiresAt), parentConnectionEpoch: 1n,
-        authority, authorityDigest: 'b'.repeat(64), uoaIdentity: identity }) },
+      ephemeralAuthToken: { findUnique: async () => ({
+        lookupKey: challengeId,
+        consumedAt: null,
+        expiresAt: new Date(authority.expiresAt),
+        payload: {
+          executorId,
+          parentConnectionEpoch: '1',
+          authority,
+          authorityDigest: 'b'.repeat(64),
+          uoaIdentity: identity,
+        },
+      }) },
     }
     const admission = Object.assign(async () => ({ status: 'unavailable' as const }), {
       prepare: async (scope: Parameters<HumanAuthorityAdmission['prepare']>[0]) => {

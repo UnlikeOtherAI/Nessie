@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { withSweepLock, type SweepLockPool } from '@nessie/db'
+import { OPERATION_RECEIPT_SCOPE, withSweepLock, type SweepLockPool } from '@nessie/db'
 import { knowledgeChangeRetentionCutoff, purgeArchiveFileCleanups, pruneKnowledgeChanges } from '@nessie/knowledge'
 import type { FileService } from '@nessie/runtime'
 import { FOLDER_SYNC_RETENTION_DAYS } from '@nessie/schemas'
@@ -71,8 +71,11 @@ export const pruneFolderSyncUploads = async (
 }
 
 export const pruneFolderSyncReceipts = async (prisma: PrismaClient, now = new Date()): Promise<number> =>
-  (await prisma.executorFolderSyncOperation.deleteMany({
-    where: { createdAt: { lt: new Date(now.getTime() - FOLDER_SYNC_KEEP_MS) } },
+  (await prisma.operationReceipt.deleteMany({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.EXECUTOR_FOLDER_SYNC,
+      createdAt: { lt: new Date(now.getTime() - FOLDER_SYNC_KEEP_MS) },
+    },
   })).count
 
 /**

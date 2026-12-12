@@ -55,7 +55,7 @@ databaseTest('the same native email turn can be claimed once across a Clients co
           connectionId: fixture.mailboxId })),
     ])
     assert.equal(Number(clients === 'claimed') + Number(watch), 1)
-    assert.equal(await prisma.inboundEmailSendClaim.count({ where: { organizationId } }), 1)
+    assert.equal(await prisma.operationReceipt.count({ where: { scopeKind: 'inbound_email_send', organizationId } }), 1)
   })
 })
 

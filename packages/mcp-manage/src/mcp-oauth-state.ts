@@ -102,27 +102,34 @@ export const createInMemoryStateStore = (): OAuthStateStore => {
  */
 export const createPgOAuthStateStore = (prisma: PrismaClient): OAuthStateStore => ({
   put: async (token, record) => {
-    await prisma.mcpOAuthState.deleteMany({
-      where: { expiresAt: { lte: new Date() } },
+    await prisma.ephemeralAuthToken.deleteMany({
+      where: { kind: 'mcp_oauth_state', expiresAt: { lte: new Date() } },
     })
     const { expiresAt, ...payload } = record
-    await prisma.mcpOAuthState.create({
+    await prisma.ephemeralAuthToken.create({
       data: {
-        token,
+        kind: 'mcp_oauth_state',
+        lookupKey: token,
+        organizationId: record.organizationId,
+        userId: record.actorId,
         payload: payload as unknown as Prisma.InputJsonValue,
         expiresAt: new Date(expiresAt),
       },
     })
   },
   peek: async (token) => {
-    const row = await prisma.mcpOAuthState.findUnique({ where: { token } })
+    const row = await prisma.ephemeralAuthToken.findUnique({
+      where: { kind_lookupKey: { kind: 'mcp_oauth_state', lookupKey: token } },
+    })
     if (!row || row.expiresAt.getTime() <= Date.now()) return null
     return { ...(row.payload as Omit<OAuthStateRecord, 'expiresAt'>), expiresAt: row.expiresAt.getTime() }
   },
   take: async (token) => {
     let row: { payload: unknown; expiresAt: Date }
     try {
-      row = await prisma.mcpOAuthState.delete({ where: { token } })
+      row = await prisma.ephemeralAuthToken.delete({
+        where: { kind_lookupKey: { kind: 'mcp_oauth_state', lookupKey: token } },
+      })
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') return null
       throw error

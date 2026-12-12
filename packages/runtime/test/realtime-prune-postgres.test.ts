@@ -193,7 +193,7 @@ runIfDatabase('the retention cutoff is the server clock, not the replica clock',
       // retention DELETE — inferring it from a missing row would let a peer's
       // prune stand in for our own and prove nothing.
       for (let attempt = 0; attempt < 5 && deletes().length === 0; attempt += 1) {
-        await pool.query('DELETE FROM realtime_prune_state')
+        await pool.query("DELETE FROM system_cursors WHERE namespace = 'realtime_prune'")
         await publish(new PgRealtimeTransport(pool, connectionString, channel), scopes)
       }
     } finally {

@@ -120,7 +120,7 @@ const claimPrisma = (machinePublicKey: string, challengeMatches: number) => {
           return { activeConnectionEpoch: 5n, status }
         },
       },
-      executorDaemonChallenge: {
+      ephemeralAuthToken: {
         updateMany: async (input: Record<string, unknown>) => {
           updateManyCalls.push(input)
           return { count: challengeMatches }

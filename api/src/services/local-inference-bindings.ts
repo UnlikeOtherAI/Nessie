@@ -31,13 +31,22 @@ const policyLock = async (tx: Transaction, organizationId: string): Promise<void
 }
 
 const policyVersion = async (tx: Transaction, organizationId: string): Promise<number> => {
-  const row = await tx.localInferencePolicyVersion.upsert({
-    where: { organizationId },
-    create: { organizationId, version: 0 },
+  const row = await tx.systemCursor.upsert({
+    where: {
+      namespace_scopeKey: {
+        namespace: 'local_inference_policy_version',
+        scopeKey: organizationId,
+      },
+    },
+    create: {
+      namespace: 'local_inference_policy_version',
+      scopeKey: organizationId,
+      valueBigInt: 0n,
+    },
     update: {},
-    select: { version: true },
+    select: { valueBigInt: true },
   })
-  return row.version
+  return Number(row.valueBigInt ?? 0n)
 }
 
 const freshInventory = (observedAt: Date | null, now: Date): boolean => (

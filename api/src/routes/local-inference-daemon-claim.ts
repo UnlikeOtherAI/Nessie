@@ -114,7 +114,9 @@ export const registerLocalInferenceDaemonClaimRoutes = (
         data: { connectionEpoch: { increment: 1 }, lastSeenAt: null },
       })
       if (advanced.count !== 1) return null
-      await tx.localInferenceHostSequence.deleteMany({ where: { hostId: host.id } })
+      await tx.systemCursor.deleteMany({
+        where: { namespace: 'local_inference_host_sequence', groupKey: host.id },
+      })
       return host.connectionEpoch + 1
     })
     if (nextEpoch === null) return daemonUnavailable(reply)

@@ -230,10 +230,10 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
     assert.equal(deniedWatch.cursor, withheldWatch.cursor)
     assert.equal(deniedFeedReads, 0)
     assert.equal(admittedRuns, 2)
-    const healthNotice = await prisma.commsCrmWatchDelivery.findUniqueOrThrow({ where: { watchId_eventKey: {
-      watchId: watch.id, eventKey: `${watch.revision}:health:needs_sign_in`,
+    const healthNotice = await prisma.operationReceipt.findUniqueOrThrow({ where: { scopeKind_scopeId_operationKey: {
+      scopeKind: 'crm_watch_delivery', scopeId: watch.id, operationKey: `${watch.revision}:health:needs_sign_in`,
     } } })
-    assert.equal(await prisma.agentTriggerDelivery.count({ where: { id: healthNotice.id } }), 0)
+    assert.equal(await prisma.agentTriggerDelivery.count({ where: { id: healthNotice.id! } }), 0)
     feedPlan.capture('withheld-feed-effect', { attempt: feedPlan.arm('deny').attempts.worker,
       health: deniedWatch.health, cursor: deniedWatch.cursor, heldEventId: deniedEvent.id, deniedFeedReads })
     await prisma.teamMember.create({ data: { teamId, userId: owner, role: 'owner' } })

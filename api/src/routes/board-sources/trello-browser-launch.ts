@@ -17,8 +17,10 @@ export const registerTrelloBrowserLaunch = (app: FastifyInstance, prisma: Prisma
       if (!state || !proof || !/^[a-f0-9]{64}$/.test(proof)) {
         return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid sign-in request.')
       }
-      const row = await prisma.boardSourceOAuthState.findFirst({ where: { token: state, provider: 'trello',
-        expiresAt: { gt: new Date() } }, select: { payload: true } })
+      const row = await prisma.ephemeralAuthToken.findFirst({
+        where: { kind: 'board_source_oauth_state', lookupKey: state, subjectId: 'trello', expiresAt: { gt: new Date() } },
+        select: { payload: true },
+      })
       const grant = row?.payload as { openerOrigin?: string; trelloChallenge?: string } | null
       // A no-referrer admin document sends an opaque Origin on form navigation.
       // The authenticated confirmation already bound the private preimage to its exact origin.

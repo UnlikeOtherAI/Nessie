@@ -188,8 +188,8 @@ export const registerBoardSourceConnectionRoutes = (
     reply.header('Cache-Control', 'no-store').header('Referrer-Policy', 'no-referrer')
     const provider = (request.params as { provider: string }).provider
     if (provider === 'trello' && query.state && !query.error) {
-      const row = await prisma.boardSourceOAuthState.findFirst({ where: {
-        token: query.state, provider: 'trello', expiresAt: { gt: new Date() },
+      const row = await prisma.ephemeralAuthToken.findFirst({ where: {
+        kind: 'board_source_oauth_state', lookupKey: query.state, subjectId: 'trello', expiresAt: { gt: new Date() },
       }, select: { payload: true } })
       const payload = row?.payload as { openerOrigin?: string; returnPath?: string; redirectFlow?: boolean } | null
       if (payload?.openerOrigin) return reply.type('text/html').send(
@@ -266,9 +266,9 @@ export const registerBoardSourceConnectionRoutes = (
       return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid connection confirmation.')
     }
     const updated = await prisma.$executeRaw`
-      UPDATE board_source_oauth_states
+      UPDATE ephemeral_auth_tokens
       SET payload = jsonb_set(payload, '{trelloChallenge}', to_jsonb(${challenge}::text))
-      WHERE token = ${state} AND provider = 'trello' AND expires_at > now()
+      WHERE kind = 'board_source_oauth_state' AND lookup_key = ${state} AND subject_id = 'trello' AND expires_at > now()
         AND user_id = ${actor.actor.actorId}::uuid AND organization_id = ${actor.tenant.organizationId}::uuid
         AND payload->>'teamId' = ${actor.tenant.teamId ?? ''}
         AND payload->>'openerOrigin' = ${request.headers.origin ?? resolveAdminOrigin(config)}

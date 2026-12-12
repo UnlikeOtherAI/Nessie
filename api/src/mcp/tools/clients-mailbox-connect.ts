@@ -53,12 +53,19 @@ export const clientsMailboxConnectTools = (): McpToolDefinition[] => [
       if (!credentialId || !mailActor || !await isLiveCommsTeamMember(context.prisma, mailActor)) {
         return { connections: [] }
       }
-      const receipts = await context.prisma.commsOAuthState.findMany({
-        where: { organizationId: mailActor.organizationId, userId: mailActor.userId, provider: selectedProvider,
-          expiresAt: { gt: new Date() }, consumedAt: { not: null }, AND: [
+      const receipts = await context.prisma.ephemeralAuthToken.findMany({
+        where: {
+          kind: 'comms_oauth_state',
+          organizationId: mailActor.organizationId,
+          userId: mailActor.userId,
+          subjectId: selectedProvider,
+          expiresAt: { gt: new Date() },
+          consumedAt: { not: null },
+          AND: [
             { payload: { path: ['authorizationOrigin', 'actionContext', 'agentCredentialId'], equals: credentialId } },
             { payload: { path: ['teamId'], equals: mailActor.teamId } },
-          ] },
+          ],
+        },
         orderBy: { createdAt: 'desc' }, take: 50, select: { payload: true },
       })
       const receiptIds = new Set(receipts.flatMap(({ payload }) => {

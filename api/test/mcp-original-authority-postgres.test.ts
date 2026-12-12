@@ -96,7 +96,9 @@ const seed = async () => {
     setRole: (next: string) => { role = next }, setUnavailable: (value: boolean) => { unavailable = value },
     setForbidHttp: (value: boolean) => { forbidHttp = value }, calls: () => calls,
     close: async () => {
-      await prisma.mcpOAuthState.deleteMany({ where: { payload: { path: ['organizationId'], equals: id } } })
+      await prisma.ephemeralAuthToken.deleteMany({
+        where: { kind: 'mcp_oauth_state', payload: { path: ['organizationId'], equals: id } },
+      })
       await prisma.organization.deleteMany({ where: { id } })
       await prisma.mcpOAuthSecret.deleteMany({ where: { ref: { startsWith: `secret_oauth_${id}_` } } })
       await prisma.user.deleteMany({ where: { OR: [{ id }, { uoaSub: secondSubject }] } })

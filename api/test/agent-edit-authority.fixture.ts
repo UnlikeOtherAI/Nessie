@@ -80,7 +80,7 @@ export const seed = async (prisma: PrismaClient) => {
 
 export const cleanup = async (prisma: PrismaClient) => {
   await prisma.scopedSetting.deleteMany({ where: { organizationId: orgId } })
-  await prisma.localInferencePolicyVersion.deleteMany({ where: { organizationId: orgId } })
+  await prisma.systemCursor.deleteMany({ where: { namespace: 'local_inference_policy_version', scopeKey: orgId } })
   await prisma.agentLocalInferenceBinding.deleteMany({ where: { organizationId: orgId } })
   await prisma.localInferenceHost.deleteMany({ where: { organizationId: orgId } })
   await prisma.agent.deleteMany({ where: { organizationId: orgId } })

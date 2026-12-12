@@ -14,11 +14,11 @@ databaseTest('expired cursor checkpoints before rechecking and preserves events 
     configUrl: 'https://nessie.example/config', kid: 'test', privateKeyPem: 'unused' }
   t.after(async () => {
     await prisma.uoaRevocationReceipt.deleteMany({ where: { clientDomain: domain } })
-    await prisma.uoaRevocationFeedState.deleteMany({ where: { clientDomain: domain } })
+    await prisma.systemCursor.deleteMany({ where: { namespace: 'uoa_revocation_feed', scopeKey: domain } })
     await prisma.uoaAssuranceCredential.deleteMany({ where: { clientDomain: domain } })
     await prisma.$disconnect()
   })
-  await prisma.uoaRevocationFeedState.create({ data: { clientDomain: domain, cursor: 'expired' } })
+  await prisma.systemCursor.create({ data: { namespace: 'uoa_revocation_feed', scopeKey: domain, cursorText: 'expired' } })
   await prisma.uoaAssuranceCredential.create({ data: { id: randomUUID(), assuranceId: randomUUID(),
     clientDomain: domain, organizationId: 'org-a', teamId: 'team-a', tokenVersion: 1, subject: 'person-a',
     ciphertext: 'test', iv: 'test', authTag: 'test', expiresAt: new Date(Date.now() + 60_000) } })
@@ -45,19 +45,22 @@ databaseTest('expired cursor checkpoints before rechecking and preserves events 
   await pullUoaRevocations(prisma, settings, deps)
   assert.deepEqual(calls, ['feed:expired', 'checkpoint'])
   await assert.rejects(pullUoaRevocations(prisma, settings, deps), /UOA_RECONCILIATION_UNAVAILABLE/)
-  let state = await prisma.uoaRevocationFeedState.findUniqueOrThrow({ where: { clientDomain: domain } })
-  assert.equal(state.cursor, 'expired')
-  assert.equal(state.checkpointCursor, 'before')
-  assert.equal(state.reconciliationCursor, null)
+  const feedKey = { namespace_scopeKey: { namespace: 'uoa_revocation_feed', scopeKey: domain } }
+  let state = await prisma.systemCursor.findUniqueOrThrow({ where: feedKey })
+  let meta = (state.metadata ?? {}) as { checkpointCursor?: string | null; reconciliationCursor?: string | null; reconciliationStarted?: string | null }
+  assert.equal(state.cursorText, 'expired')
+  assert.equal(meta.checkpointCursor, 'before')
+  assert.equal(meta.reconciliationCursor, null)
   upstreamUnavailable = false
   await pullUoaRevocations(prisma, settings, deps)
-  state = await prisma.uoaRevocationFeedState.findUniqueOrThrow({ where: { clientDomain: domain } })
-  assert.equal(state.cursor, 'before')
-  assert.equal(state.reconciliationStarted, null)
+  state = await prisma.systemCursor.findUniqueOrThrow({ where: feedKey })
+  meta = (state.metadata ?? {}) as { checkpointCursor?: string | null; reconciliationCursor?: string | null; reconciliationStarted?: string | null }
+  assert.equal(state.cursorText, 'before')
+  assert.equal(meta.reconciliationStarted, null)
   await pullUoaRevocations(prisma, settings, deps)
   assert.deepEqual(calls, ['feed:expired', 'checkpoint', 'recheck', 'recheck', 'feed:before'])
-  state = await prisma.uoaRevocationFeedState.findUniqueOrThrow({ where: { clientDomain: domain } })
-  assert.equal(state.cursor, 'after')
+  state = await prisma.systemCursor.findUniqueOrThrow({ where: feedKey })
+  assert.equal(state.cursorText, 'after')
   assert.equal(await prisma.uoaRevocationReceipt.count({ where: { clientDomain: domain, eventId: duringWalk.id } }), 1)
 })
 
@@ -68,16 +71,16 @@ databaseTest('foreign event rolls back the complete feed page and its cursor', a
     configUrl: 'https://nessie.example/config', kid: 'test', privateKeyPem: 'unused' }
   t.after(async () => {
     await prisma.uoaRevocationReceipt.deleteMany({ where: { clientDomain: domain } })
-    await prisma.uoaRevocationFeedState.deleteMany({ where: { clientDomain: domain } })
+    await prisma.systemCursor.deleteMany({ where: { namespace: 'uoa_revocation_feed', scopeKey: domain } })
     await prisma.$disconnect()
   })
   const event = { id: randomUUID(), schema_version: 1, revision: 1, occurred_at: new Date().toISOString(),
     scope: 'user', client_domain: domain, user_id: 'person' }
-  await prisma.uoaRevocationFeedState.create({ data: { clientDomain: domain, cursor: 'original' } })
+  await prisma.systemCursor.create({ data: { namespace: 'uoa_revocation_feed', scopeKey: domain, cursorText: 'original' } })
   await assert.rejects(pullUoaRevocations(prisma, settings, { request: async () => ({ ok: true, version: 1,
     events: [event, { ...event, id: randomUUID(), client_domain: 'foreign.example' }],
     next_cursor: 'incorrect', has_more: false }) }), { name: 'UoaRevocationConflictError' })
-  const state = await prisma.uoaRevocationFeedState.findUniqueOrThrow({ where: { clientDomain: domain } })
-  assert.equal(state.cursor, 'original')
+  const state = await prisma.systemCursor.findUniqueOrThrow({ where: { namespace_scopeKey: { namespace: 'uoa_revocation_feed', scopeKey: domain } } })
+  assert.equal(state.cursorText, 'original')
   assert.equal(await prisma.uoaRevocationReceipt.count({ where: { clientDomain: domain } }), 0)
 })

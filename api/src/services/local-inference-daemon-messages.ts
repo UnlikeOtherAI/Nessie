@@ -82,15 +82,32 @@ export const recordLocalInferenceHeartbeat = async (prisma: PrismaClient, input:
   await tx.$executeRaw`
     SELECT pg_advisory_xact_lock(hashtextextended(${`local-inference-host:${host.id}:heartbeat`}::text, 0))
   `
-  const previous = await tx.localInferenceHostSequence.findUnique({
-    where: { hostId_purpose: { hostId: host.id, purpose: 'heartbeat' } }, select: { lastSequence: true },
+  const scopeKey = `${host.id}:heartbeat`
+  const previous = await tx.systemCursor.findUnique({
+    where: {
+      namespace_scopeKey: {
+        namespace: 'local_inference_host_sequence',
+        scopeKey,
+      },
+    },
+    select: { valueBigInt: true },
   })
   const next = BigInt(input.sequence)
-  if (previous && previous.lastSequence >= next) return 'replay'
-  await tx.localInferenceHostSequence.upsert({
-    where: { hostId_purpose: { hostId: host.id, purpose: 'heartbeat' } },
-    create: { hostId: host.id, lastSequence: next, purpose: 'heartbeat' },
-    update: { lastSequence: next },
+  if (previous?.valueBigInt != null && previous.valueBigInt >= next) return 'replay'
+  await tx.systemCursor.upsert({
+    where: {
+      namespace_scopeKey: {
+        namespace: 'local_inference_host_sequence',
+        scopeKey,
+      },
+    },
+    create: {
+      namespace: 'local_inference_host_sequence',
+      scopeKey,
+      groupKey: host.id,
+      valueBigInt: next,
+    },
+    update: { valueBigInt: next },
   })
   const updated = await tx.localInferenceHost.updateMany({
     where: { connectionEpoch: host.connectionEpoch, id: host.id, revokedAt: null },

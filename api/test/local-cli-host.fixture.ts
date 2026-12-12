@@ -56,7 +56,7 @@ export const seedCliWorld = async (t: TestContext) => {
     await prisma.agentLocalInferenceBinding.deleteMany({ where: { organizationId } })
     await prisma.localInferenceHost.deleteMany({
       where: { organizationId: { in: [organizationId, otherOrganizationId] } } })
-    await prisma.localInferencePolicyVersion.deleteMany({ where: { organizationId } })
+    await prisma.systemCursor.deleteMany({ where: { namespace: 'local_inference_policy_version', scopeKey: organizationId } })
     await prisma.executorTeamAccess.deleteMany({ where: { executorId: executor.id } })
     await prisma.teamMember.deleteMany({ where: { teamId: team.id } })
     await prisma.executor.deleteMany({ where: { organizationId } })

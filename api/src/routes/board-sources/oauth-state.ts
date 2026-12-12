@@ -35,12 +35,13 @@ export const createOAuthState = async (
   },
 ): Promise<string> => {
   const token = randomBytes(32).toString('base64url')
-  await prisma.boardSourceOAuthState.create({
+  await prisma.ephemeralAuthToken.create({
     data: {
-      token,
+      kind: 'board_source_oauth_state',
+      lookupKey: token,
       organizationId: input.organizationId,
       userId: input.userId,
-      provider: input.provider,
+      subjectId: input.provider,
       payload: input.payload,
       expiresAt: new Date(Date.now() + STATE_TTL_MS),
     },
@@ -75,15 +76,16 @@ export const consumeOAuthState = async (
       payload: BoardSourceOAuthStatePayload
     }[]
   >`
-    DELETE FROM "board_source_oauth_states"
-     WHERE "token" = ${token} AND "expires_at" > now()
-       AND "provider"::text = ${provider}
+    DELETE FROM "ephemeral_auth_tokens"
+     WHERE "kind" = 'board_source_oauth_state'
+       AND "lookup_key" = ${token} AND "expires_at" > now()
+       AND "subject_id" = ${provider}
        AND (${binding?.trelloProof ?? null}::text IS NULL OR "payload"->>'trelloChallenge' = ${binding?.trelloProof ?? null})
        AND (${binding?.actor?.userId ?? null}::uuid IS NULL OR (
          "user_id" = ${binding?.actor?.userId ?? null}::uuid
          AND "organization_id" = ${binding?.actor?.organizationId ?? null}::uuid
          AND "payload"->>'teamId' = ${binding?.actor?.teamId ?? null}::text))
-    RETURNING "organization_id", "user_id", "provider", "payload"
+    RETURNING "organization_id", "user_id", "subject_id" AS "provider", "payload"
   `
   const row = rows[0]
   if (!row) return null

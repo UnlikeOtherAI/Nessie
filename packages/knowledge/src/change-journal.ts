@@ -194,8 +194,16 @@ export const knowledgeChangeRetentionCutoff = (now: Date = new Date()): Date =>
 
 /** The highest `seq` ever pruned; 0 when nothing has been. */
 export const readKnowledgeChangeFloor = async (client: JournalClient): Promise<bigint> => {
-  const floor = await client.knowledgeChangeJournalFloor.findUnique({ where: { id: 1 }, select: { floorSeq: true } })
-  return floor?.floorSeq ?? 0n
+  const floor = await client.systemCursor.findUnique({
+    where: {
+      namespace_scopeKey: {
+        namespace: 'knowledge_change_journal_floor',
+        scopeKey: 'global',
+      },
+    },
+    select: { valueBigInt: true },
+  })
+  return floor?.valueBigInt ?? 0n
 }
 
 /** A cursor below the floor may have missed pruned rows: snapshot that space. */
@@ -335,12 +343,12 @@ export const pruneKnowledgeChangesInTransaction = async (
   const cutSeq = cut._max.seq
   if (cutSeq === null) return { deleted: 0, floorSeq: await readKnowledgeChangeFloor(tx) }
   const [floor] = await tx.$queryRaw<Array<{ floorSeq: bigint }>>(Prisma.sql`
-    INSERT INTO knowledge_change_journal_floor (id, floor_seq, updated_at)
-    VALUES (1, ${cutSeq}, now())
-    ON CONFLICT (id) DO UPDATE
-      SET floor_seq = GREATEST(knowledge_change_journal_floor.floor_seq, EXCLUDED.floor_seq),
+    INSERT INTO system_cursors (namespace, scope_key, value_bigint, updated_at)
+    VALUES ('knowledge_change_journal_floor', 'global', ${cutSeq}, now())
+    ON CONFLICT (namespace, scope_key) DO UPDATE
+      SET value_bigint = GREATEST(COALESCE(system_cursors.value_bigint, 0), EXCLUDED.value_bigint),
           updated_at = now()
-    RETURNING floor_seq AS "floorSeq"
+    RETURNING value_bigint AS "floorSeq"
   `)
   const deleted = await tx.knowledgeChangeJournal.deleteMany({ where: { seq: { lte: cutSeq } } })
   return { deleted: deleted.count, floorSeq: floor?.floorSeq ?? cutSeq }

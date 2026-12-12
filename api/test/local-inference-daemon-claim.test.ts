@@ -62,7 +62,7 @@ const fixture = (t: TestContext, transport: 'executor' | 'desktop' = 'executor')
         return { count: 1 }
       },
     },
-    localInferenceHostSequence: { deleteMany: async () => { sequenceResets += 1; return { count: 1 } } },
+    systemCursor: { deleteMany: async () => { sequenceResets += 1; return { count: 1 } } },
     $executeRaw: async () => 1,
   }
   const prisma = { ...data,

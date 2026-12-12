@@ -216,7 +216,9 @@ dbTest('two computers writing from one base at once: one wins, the other gets th
     assert.equal(FolderSyncConflictErrorDetailsSchema.parse((error as FolderSyncError).details).page.head?.versionId,
       head.versionId, 'the loser holds the winner\'s head')
     assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId: doc.id } }), 2, 'one new version, none lost')
-    assert.equal(await prisma.executorFolderSyncOperation.count({ where: { executorId: world.executorId } }), 1,
+    assert.equal(await prisma.operationReceipt.count({
+      where: { scopeKind: 'executor_folder_sync', scopeId: world.executorId },
+    }), 1,
       'only the effect is receipted')
   } finally {
     await world.teardown()

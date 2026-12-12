@@ -141,7 +141,9 @@ const stored = async (w: World, ids: string[]) => (await w.prisma.entityLink.fin
 runDatabaseTest('the backfill records its progress, resumes after a failed step, and ends with a full rebuild', async () => {
   const w = await world()
   try {
-    await w.prisma.entityLinkBackfillState.deleteMany()
+    const backfillWhere = { namespace: 'entity_link_backfill' }
+    const backfillKey = { namespace_scopeKey: { namespace: 'entity_link_backfill', scopeKey: 'message.presents' } }
+    await w.prisma.systemCursor.deleteMany({ where: backfillWhere })
     const ids = await seedOlderMessages(w, 11)
     const expected = await fullRebuild(w, ids)
     assert.ok(expected.length > 0)
@@ -150,8 +152,8 @@ runDatabaseTest('the backfill records its progress, resumes after a failed step,
     // A step that fails after projecting its batch leaves no rows and no progress behind.
     const faulty = { $transaction: <T>(run: (tx: Prisma.TransactionClient) => Promise<T>) =>
       w.prisma.$transaction((tx) => run(new Proxy(tx, { get: (target, name) => {
-        if (name === 'entityLinkBackfillState') {
-          return { findUnique: target.entityLinkBackfillState.findUnique.bind(target.entityLinkBackfillState),
+        if (name === 'systemCursor') {
+          return { findUnique: target.systemCursor.findUnique.bind(target.systemCursor),
             upsert: () => { throw new Error('the worker stopped') } }
         }
         const value = Reflect.get(target, name) as unknown
@@ -159,14 +161,15 @@ runDatabaseTest('the backfill records its progress, resumes after a failed step,
       } }))) } as unknown as PrismaClient
     await assert.rejects(backfillMessageTicketLinks(faulty, 4), /the worker stopped/)
     assert.deepEqual(await stored(w, ids), [], 'the failed step wrote nothing')
-    assert.equal(await w.prisma.entityLinkBackfillState.count(), 0, 'and recorded no progress')
+    assert.equal(await w.prisma.systemCursor.count({ where: backfillWhere }), 0, 'and recorded no progress')
 
     // Healthy steps: progress is recorded with each batch, and a second client resumes from it.
     const first = await backfillMessageTicketLinks(w.prisma, 4)
-    const recorded = await w.prisma.entityLinkBackfillState.findUniqueOrThrow({ where: { id: 'message.presents' } })
+    const recorded = await w.prisma.systemCursor.findUniqueOrThrow({ where: backfillKey })
+    const recordedMeta = (recorded.metadata ?? {}) as { examined?: number; passes?: number }
     assert.equal(first.examined, 4)
-    assert.ok(recorded.cursor, 'the cursor is the last message the step walked past')
-    assert.equal(recorded.examined, 4)
+    assert.ok(recorded.cursorText, 'the cursor is the last message the step walked past')
+    assert.equal(recordedMeta.examined, 4)
     await w.prisma.$disconnect()
     const resumed = new PrismaClient()
     try {
@@ -180,18 +183,19 @@ runDatabaseTest('the backfill records its progress, resumes after a failed step,
       assert.deepEqual(await resumed.entityLink.findMany({ where: { sourceId: { in: ids } } })
         .then((rows) => rows.map((row) => `${row.sourceId}:${row.toId}`).sort()), expected,
       'after the walk the rows are exactly a full rebuild')
-      const state = await resumed.entityLinkBackfillState.findUniqueOrThrow({ where: { id: 'message.presents' } })
-      assert.equal(state.passes, ENTITY_LINK_BACKFILL_PASSES)
-      assert.equal(state.cursor, null)
+      const state = await resumed.systemCursor.findUniqueOrThrow({ where: backfillKey })
+      const stateMeta = (state.metadata ?? {}) as { examined?: number; projected?: number; passes?: number }
+      assert.equal(stateMeta.passes, ENTITY_LINK_BACKFILL_PASSES)
+      assert.equal(state.cursorText, null)
       // A rested walk does nothing, and a replayed pass writes no duplicate.
       assert.deepEqual(await backfillMessageTicketLinks(resumed, 4),
         { examined: 0, projected: 0, passComplete: false, rested: true })
-      await resumed.entityLinkBackfillState.update({ where: { id: 'message.presents' }, data: { passes: 0 } })
+      await resumed.systemCursor.update({ where: backfillKey, data: { metadata: { ...stateMeta, passes: 0 } } })
       while (!(await backfillMessageTicketLinks(resumed, 4)).rested) { /* a second walk */ }
       assert.deepEqual(await resumed.entityLink.findMany({ where: { sourceId: { in: ids } } })
         .then((rows) => rows.map((row) => `${row.sourceId}:${row.toId}`).sort()), expected)
     } finally {
-      await resumed.entityLinkBackfillState.deleteMany()
+      await resumed.systemCursor.deleteMany({ where: backfillWhere })
       await resumed.organization.delete({ where: { id: w.organizationId } })
       await resumed.$disconnect()
     }

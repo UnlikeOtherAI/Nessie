@@ -28,10 +28,19 @@ export async function verifyPayslipAccess(deps: RouteDeps, access: EmployeeAcces
     const sessionId = access.actor.actionContext.sessionId!
     await deps.prisma.$transaction(async tx => {
       await access.check(tx)
-      await tx.financePayslipVerification.deleteMany({ where: { expiresAt: { lte: new Date() } } })
-      await tx.financePayslipVerification.upsert({ where: { sessionId },
-        create: { sessionId, scopeHash: actionDigest, expiresAt },
-        update: { scopeHash: actionDigest, expiresAt } })
+      await tx.ephemeralAuthToken.deleteMany({
+        where: { kind: 'finance_payslip_verification', expiresAt: { lte: new Date() } },
+      })
+      await tx.ephemeralAuthToken.upsert({
+        where: { kind_lookupKey: { kind: 'finance_payslip_verification', lookupKey: sessionId } },
+        create: {
+          kind: 'finance_payslip_verification',
+          lookupKey: sessionId,
+          payload: { scopeHash: actionDigest },
+          expiresAt,
+        },
+        update: { payload: { scopeHash: actionDigest }, expiresAt },
+      })
     })
     return { expiresAt: expiresAt.toISOString() }
   } catch (error) {
@@ -41,8 +50,16 @@ export async function verifyPayslipAccess(deps: RouteDeps, access: EmployeeAcces
 }
 
 export async function payslipProof(db: PrismaClient | Prisma.TransactionClient, access: PayslipIdentity) {
-  const proof = await db.financePayslipVerification.findFirst({ where: {
-    sessionId: access.actor.actionContext.sessionId!,
-    scopeHash: payslipDigest(access), expiresAt: { gt: new Date() } }, select: { expiresAt: true } })
-  return proof?.expiresAt ?? null
+  const proof = await db.ephemeralAuthToken.findUnique({
+    where: {
+      kind_lookupKey: {
+        kind: 'finance_payslip_verification',
+        lookupKey: access.actor.actionContext.sessionId!,
+      },
+    },
+    select: { payload: true, expiresAt: true },
+  })
+  if (!proof || proof.expiresAt <= new Date()) return null
+  const scopeHash = (proof.payload as { scopeHash?: string } | null)?.scopeHash
+  return scopeHash === payslipDigest(access) ? proof.expiresAt : null
 }

@@ -46,7 +46,11 @@ export const registerLocalCliHost = async (
           ...(existing.cliWithdrawnAt ? {} : { connectionEpoch: { increment: 1 }, lastSeenAt: null }),
         },
       })
-      if (!existing.cliWithdrawnAt) await tx.localInferenceHostSequence.deleteMany({ where: { hostId: existing.id } })
+      if (!existing.cliWithdrawnAt) {
+        await tx.systemCursor.deleteMany({
+          where: { namespace: 'local_inference_host_sequence', groupKey: existing.id },
+        })
+      }
     }
     return { withdrawn: true }
   }

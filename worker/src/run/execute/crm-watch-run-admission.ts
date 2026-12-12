@@ -1,4 +1,4 @@
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { prepareSavedActorAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { matchesActorAuthorityReference, privateAgentHomeKey, sharedAgentDmKey,
   type AuthorizedActionContext } from '@nessie/schemas'
@@ -17,18 +17,22 @@ export const revalidateCrmWatchRun = async (prisma: PrismaClient, input: {
   if (!teamId || !userId || actor.actionContext.purpose !== 'crm_record_watch') return 'cancelled'
 
   const readWatch = async (db: PrismaClient | Prisma.TransactionClient) => {
-    const receipt = await db.commsCrmWatchDelivery.findFirst({ where: {
-      id: input.deliveryId, watchId: input.watchId, eventKey,
-      watch: { enabled: true, target: 'agent', agentId, organizationId, teamId, userId,
-        authority: { organizationId, teamId, provider: 'deepcrm' }, trigger: { is: {
-          id: input.triggerId, type: 'event', eventName: null, workflowInstallationId: null,
-          enabled: true, status: 'active', agentId, launchRevision: input.launchRevision,
-          deliveries: { some: { id: input.deliveryId, source: 'crm_record_watch', status: 'delivered',
-            dedupeKey: eventKey, launchRevision: input.launchRevision } },
-        } },
-      },
-    }, select: { watch: { select: { recordId: true, revision: true, authorizerOrigin: true } } } })
-    const watch = receipt?.watch
+    const receipt = await db.operationReceipt.findFirst({ where: {
+      id: input.deliveryId,
+      scopeKind: OPERATION_RECEIPT_SCOPE.CRM_WATCH_DELIVERY,
+      scopeId: input.watchId,
+      operationKey: eventKey,
+    }, select: { id: true } })
+    if (!receipt) return null
+    const watch = await db.commsCrmRecordWatch.findFirst({ where: {
+      id: input.watchId, enabled: true, target: 'agent', agentId, organizationId, teamId, userId,
+      authority: { organizationId, teamId, provider: 'deepcrm' }, trigger: { is: {
+        id: input.triggerId, type: 'event', eventName: null, workflowInstallationId: null,
+        enabled: true, status: 'active', agentId, launchRevision: input.launchRevision,
+        deliveries: { some: { id: input.deliveryId, source: 'crm_record_watch', status: 'delivered',
+          dedupeKey: eventKey, launchRevision: input.launchRevision } },
+      } },
+    }, select: { recordId: true, revision: true, authorizerOrigin: true } })
     return watch && eventKey.startsWith(`${watch.revision}:`) ? watch : null
   }
 

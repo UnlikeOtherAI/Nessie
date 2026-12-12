@@ -53,14 +53,31 @@ export const authenticateLocalInferenceDaemonEnvelope = async (
     // Original receipts use their immutable attempt digest/fence, independent of a newer host's sequence.
     if (authorization.personalAuthority?.kind === 'personal_receipt') return true
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`local-inference-host:${host.id}:${input.purpose}`}::text, 0))`
-    const prior = await tx.localInferenceHostSequence.findUnique({
-      where: { hostId_purpose: { hostId: host.id, purpose: input.purpose } }, select: { lastSequence: true },
+    const scopeKey = `${host.id}:${input.purpose}`
+    const prior = await tx.systemCursor.findUnique({
+      where: {
+        namespace_scopeKey: {
+          namespace: 'local_inference_host_sequence',
+          scopeKey,
+        },
+      },
+      select: { valueBigInt: true },
     })
-    if (prior && prior.lastSequence >= BigInt(input.envelope.sequence)) return false
-    await tx.localInferenceHostSequence.upsert({
-      where: { hostId_purpose: { hostId: host.id, purpose: input.purpose } },
-      create: { hostId: host.id, lastSequence: BigInt(input.envelope.sequence), purpose: input.purpose },
-      update: { lastSequence: BigInt(input.envelope.sequence) },
+    if (prior?.valueBigInt != null && prior.valueBigInt >= BigInt(input.envelope.sequence)) return false
+    await tx.systemCursor.upsert({
+      where: {
+        namespace_scopeKey: {
+          namespace: 'local_inference_host_sequence',
+          scopeKey,
+        },
+      },
+      create: {
+        namespace: 'local_inference_host_sequence',
+        scopeKey,
+        groupKey: host.id,
+        valueBigInt: BigInt(input.envelope.sequence),
+      },
+      update: { valueBigInt: BigInt(input.envelope.sequence) },
     })
     return true
   })

@@ -264,11 +264,11 @@ dbTest('sync-archived bytes are purged after 30 days, receipts after 7, and noth
     assert.equal(await purgeArchivedFolderSyncBytes(prisma, world.fileService, later), 1)
     assert.equal(await prisma.attachment.findUnique({ where: { id: attachment.id } }), null)
 
-    assert.equal(await prisma.executorFolderSyncOperation.count({ where: { executorId: world.executorId } }), 1)
+    assert.equal(await prisma.operationReceipt.count({ where: { scopeKind: 'executor_folder_sync', scopeId: world.executorId } }), 1)
     await pruneFolderSyncReceipts(prisma)
-    assert.equal(await prisma.executorFolderSyncOperation.count({ where: { executorId: world.executorId } }), 1)
+    assert.equal(await prisma.operationReceipt.count({ where: { scopeKind: 'executor_folder_sync', scopeId: world.executorId } }), 1)
     await pruneFolderSyncReceipts(prisma, new Date(Date.now() + 8 * 24 * 60 * 60 * 1000))
-    assert.equal(await prisma.executorFolderSyncOperation.count({ where: { executorId: world.executorId } }), 0)
+    assert.equal(await prisma.operationReceipt.count({ where: { scopeKind: 'executor_folder_sync', scopeId: world.executorId } }), 0)
   } finally {
     await world.teardown()
     await prisma.$disconnect()

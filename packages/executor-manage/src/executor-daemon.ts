@@ -56,16 +56,18 @@ export const recordExecutorDaemonChallenge = async (
       || executor.status === 'revoked'
     ) return
     const now = new Date()
-    await tx.executorDaemonChallenge.deleteMany({
+    await tx.ephemeralAuthToken.deleteMany({
       where: {
-        executorId: executor.id,
+        kind: 'executor_daemon_challenge',
+        subjectId: executor.id,
         OR: [{ expiresAt: { lte: now } }, { consumedAt: null }],
       },
     })
-    await tx.executorDaemonChallenge.create({
+    await tx.ephemeralAuthToken.create({
       data: {
-        executorId: executor.id,
-        challengeHash: challengeHash(input.challenge),
+        kind: 'executor_daemon_challenge',
+        lookupKey: challengeHash(input.challenge),
+        subjectId: executor.id,
         expiresAt: input.expiresAt,
       },
     })
@@ -87,10 +89,11 @@ export const claimExecutorConnection = async (
   )) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.DAEMON_PROOF_INVALID, 'Executor proof is invalid.')
   }
-  const consumedChallenge = await tx.executorDaemonChallenge.updateMany({
+  const consumedChallenge = await tx.ephemeralAuthToken.updateMany({
     where: {
-      executorId: executor.id,
-      challengeHash: challengeHash(input.challenge),
+      kind: 'executor_daemon_challenge',
+      subjectId: executor.id,
+      lookupKey: challengeHash(input.challenge),
       consumedAt: null,
       expiresAt: { gt: new Date() },
     },

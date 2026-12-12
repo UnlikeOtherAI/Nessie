@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { syncCrmWatchTrigger } from '@nessie/team-admin'
-import { withSweepLock, type SweepLockPool } from '@nessie/db'
+import { OPERATION_RECEIPT_SCOPE, withSweepLock, type SweepLockPool } from '@nessie/db'
 import { prepareSavedActorAuthority, type HumanAuthorityAdmission, type LedgerIdentityService,
   type PreparedSavedActorAuthority } from '@nessie/runtime'
 import { CrmWatchConfigSchema, type CrmWatchEvent, type AuthorizedActionContext } from '@nessie/schemas'
@@ -42,11 +42,26 @@ const setHealth = async (deps: CrmRecordWatchDeps, watch: CrmWatchWithAuthority,
       enabled: true, revision: watch.revision } })
     if (!current) return
     const eventKey = `${watch.revision}:health:${health}`
-    const existing = await tx.commsCrmWatchDelivery.findUnique({
-      where: { watchId_eventKey: { watchId: watch.id, eventKey } }, select: { id: true } })
+    const existing = await tx.operationReceipt.findUnique({
+      where: {
+        scopeKind_scopeId_operationKey: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.CRM_WATCH_DELIVERY,
+          scopeId: watch.id,
+          operationKey: eventKey,
+        },
+      },
+      select: { id: true },
+    })
     if (!existing) {
       const deliveryId = randomUUID()
-      await tx.commsCrmWatchDelivery.create({ data: { id: deliveryId, watchId: watch.id, eventKey } })
+      await tx.operationReceipt.create({
+        data: {
+          id: deliveryId,
+          scopeKind: OPERATION_RECEIPT_SCOPE.CRM_WATCH_DELIVERY,
+          scopeId: watch.id,
+          operationKey: eventKey,
+        },
+      })
       // A platform health notice contains only this person's own watch pointer.
       // It performs no CRM read or work as an expired source. Normal message
       // reading and push delivery still admit the recipient in this exact team.
@@ -91,11 +106,26 @@ const persistGroup = async (deps: CrmRecordWatchDeps, watch: CrmWatchWithAuthori
         select: { id: true, enabled: true, status: true } }) ?? await syncCrmWatchTrigger(tx, current)
       : null
     if (current.target === 'agent' && (!trigger?.enabled || trigger.status !== 'active')) return false
-    const existing = await tx.commsCrmWatchDelivery.findUnique({
-      where: { watchId_eventKey: { watchId: watch.id, eventKey } }, select: { id: true } })
+    const existing = await tx.operationReceipt.findUnique({
+      where: {
+        scopeKind_scopeId_operationKey: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.CRM_WATCH_DELIVERY,
+          scopeId: watch.id,
+          operationKey: eventKey,
+        },
+      },
+      select: { id: true },
+    })
     if (!existing) {
       const deliveryId = randomUUID()
-      await tx.commsCrmWatchDelivery.create({ data: { id: deliveryId, watchId: watch.id, eventKey } })
+      await tx.operationReceipt.create({
+        data: {
+          id: deliveryId,
+          scopeKind: OPERATION_RECEIPT_SCOPE.CRM_WATCH_DELIVERY,
+          scopeId: watch.id,
+          operationKey: eventKey,
+        },
+      })
       const label = input.events.find(event => event.record?.id === watch.recordId)?.record?.display_name
         || input.recordLabel
       const summary = input.summary || (label ? label.slice(0, 500).replace(/([\\`*_{}[\]()<>])/gu, '\\$1') : '')

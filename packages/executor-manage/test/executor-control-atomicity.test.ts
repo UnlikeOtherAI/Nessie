@@ -74,7 +74,7 @@ const controlHarness = () => {
           },
           updateMany: async () => ({ count: 0 }),
         },
-        executorDaemonChallenge: {
+        ephemeralAuthToken: {
           updateMany: async () => {
             challengeUpdates += 1
             return { count: 1 }

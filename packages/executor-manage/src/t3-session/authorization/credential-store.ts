@@ -41,8 +41,15 @@ export const recordT3Proof = async (
 ) => {
   if (!proof) return
   requireVerifiedT3Proof(proof, new Date(Math.max(now.getTime(), Date.now())))
-  const inserted = await tx.executorT3ProofReplay.createMany({ data: [{ familyId,
-    thumbprint: proof.thumbprint, jtiHash: proof.jtiHash, expiresAt: proof.expiresAt }], skipDuplicates: true })
+  const inserted = await tx.ephemeralAuthToken.createMany({
+    data: [{
+      kind: 'executor_t3_proof_replay',
+      lookupKey: `${proof.thumbprint}:${proof.jtiHash}`,
+      subjectId: familyId,
+      expiresAt: proof.expiresAt,
+    }],
+    skipDuplicates: true,
+  })
   if (inserted.count !== 1) throw new T3EnvironmentError('T3_ENVIRONMENT_PROOF_REPLAY')
 }
 
@@ -51,7 +58,8 @@ export const pruneT3Credentials = async (prisma: PrismaClient, now = new Date())
   await prisma.$executeRaw(Prisma.sql`DELETE FROM executor_t3_credential_families WHERE id IN (
     SELECT id FROM executor_t3_credential_families WHERE expires_at < ${new Date(now.getTime() - 86_400_000)}
     ORDER BY expires_at LIMIT 100 FOR UPDATE SKIP LOCKED)`)
-  await prisma.$executeRaw(Prisma.sql`DELETE FROM executor_t3_proof_replays WHERE (thumbprint, jti_hash) IN (
-    SELECT thumbprint, jti_hash FROM executor_t3_proof_replays WHERE expires_at < ${now}
+  await prisma.$executeRaw(Prisma.sql`DELETE FROM ephemeral_auth_tokens WHERE id IN (
+    SELECT id FROM ephemeral_auth_tokens
+    WHERE kind = 'executor_t3_proof_replay' AND expires_at < ${now}
     ORDER BY expires_at LIMIT 500 FOR UPDATE SKIP LOCKED)`)
 }

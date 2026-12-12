@@ -86,7 +86,7 @@ const fixture = () => {
     scopedSetting: { findMany: async () => [{
       key: 'inference.localAgents.enabled', scope: 'organization', value: true, locked: false,
     }] },
-    localInferencePolicyVersion: { findUnique: async () => ({ version: 0 }) },
+    systemCursor: { findUnique: async () => ({ valueBigInt: 0n }) },
     channelMember: { findMany: async () => [] }, teamMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] }, agent: { findMany: async () => [] },
     localInferenceAttempt: {
