@@ -46,7 +46,7 @@ test('a billing 401 renews once and retries with the replacement access token', 
         },
       })
       assert.deepEqual(
-        await client.get('/api/billing/statement'),
+        await client.get('/api/v1/billing-platform/billing/statement'),
         { remainingCredits: 12_500 },
       )
     },
@@ -56,11 +56,11 @@ test('a billing 401 renews once and retries with the replacement access token', 
   assert.deepEqual(requests, [
     {
       authorization: 'Bearer expired-access-token',
-      url: 'https://api.nessie.works/api/billing/statement',
+      url: 'https://api.nessie.works/api/v1/billing-platform/billing/statement',
     },
     {
       authorization: 'Bearer renewed-access-token',
-      url: 'https://api.nessie.works/api/billing/statement',
+      url: 'https://api.nessie.works/api/v1/billing-platform/billing/statement',
     },
   ])
 })
@@ -86,7 +86,7 @@ test('a rejected renewal surfaces the original 401 without retrying', async () =
         },
       })
       await assert.rejects(
-        client.post('/api/billing/top-ups', { credits: 50_000 }),
+        client.post('/api/v1/billing-platform/billing/credits/top-ups/offer-1', { credits: 50_000 }),
         /Session renewal required/,
       )
     },
@@ -117,7 +117,7 @@ test('a second 401 is terminal and never starts a renewal loop', async () => {
         },
       })
       await assert.rejects(
-        client.get('/api/billing/statement'),
+        client.get('/api/v1/billing-platform/billing/statement'),
         /Session was revoked/,
       )
     },

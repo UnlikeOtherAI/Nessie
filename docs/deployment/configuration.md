@@ -20,7 +20,7 @@ production settings:
 | CORS | `NESSIE_CORS_ORIGINS` | `https://app.nessie.works,https://nessie.unlikeotherai.com` (Tauri origins are allowed in code: `tauri://localhost`, `http://tauri.localhost`) |
 | Landing team list | `NESSIE_LANDING_ORIGIN` | `https://nessie.works,https://www.nessie.works` — the exact origins `GET /api/auth/landing-teams` answers, comma-separated like `NESSIE_CORS_ORIGINS` (trimmed, empties dropped). Each entry must be a bare `http(s)` origin; a path, query, fragment, credentials or an unparseable entry fails config load. Deliberately not in `NESSIE_CORS_ORIGINS`. Unset: the landing shows no "Your teams" section ([team-hosts.md](../standards/team-hosts.md)) |
 | Trusted proxy hops | `NESSIE_API_TRUSTED_PROXY_HOPS` | `1` behind the production Caddy proxy; default `0` ignores `X-Forwarded-For`. Also the single trust decision for all auth rate-limit client IP keys — set it correctly or every proxied client shares the proxy's IP bucket. |
-| Auth brute-force limits | `NESSIE_RATE_LIMIT_*` (`_MAX` / `_WINDOW_MS` per rule) | Postgres-backed fixed-window counters (`rate_limit_buckets`) on login (`LOGIN_IP` 10/10min, `LOGIN_ACCOUNT` 5/10min), refresh (`REFRESH_IP` 30, `REFRESH_ACCOUNT` 20), bootstrap (`BOOTSTRAP_IP` 10), MCP OAuth start/callback (`MCP_OAUTH_IP` 20), MCP secret writes (`MCP_SECRET_WRITE_IP` 20, `MCP_SECRET_WRITE_ACCOUNT` 10), executor daemon challenges (`EXECUTOR_DAEMON_IP` 60), step-up password re-proof (`STEP_UP_IP` 10, `STEP_UP_ACCOUNT` 5), and personal model-subscription device codes (`SUBSCRIPTION_DEVICE_IP` 240, `SUBSCRIPTION_DEVICE_ACCOUNT` 120). Trips return 429 + `Retry-After` and emit an `auth.rate_limit.lockout` audit event; the store fails open with a loud log on outage. Counters on `/api/ops/health`. Full table: [rate-limiting.md](../rate-limiting.md) |
+| Auth brute-force limits | `NESSIE_RATE_LIMIT_*` (`_MAX` / `_WINDOW_MS` per rule) | Postgres-backed fixed-window counters (`rate_limit_buckets`) on login (`LOGIN_IP` 10/10min, `LOGIN_ACCOUNT` 5/10min), refresh (`REFRESH_IP` 30, `REFRESH_ACCOUNT` 20), bootstrap (`BOOTSTRAP_IP` 10), MCP OAuth start/callback (`MCP_OAUTH_IP` 20), MCP secret writes (`MCP_SECRET_WRITE_IP` 20, `MCP_SECRET_WRITE_ACCOUNT` 10), executor daemon challenges (`EXECUTOR_DAEMON_IP` 60), step-up password re-proof (`STEP_UP_IP` 10, `STEP_UP_ACCOUNT` 5), and personal model-subscription device codes (`SUBSCRIPTION_DEVICE_IP` 240, `SUBSCRIPTION_DEVICE_ACCOUNT` 120). Trips return 429 + `Retry-After` and emit an `auth.rate_limit.lockout` audit event; the store fails open with a loud log on outage. Counters on `/api/v1/billing-platform/ops/health`. Full table: [rate-limiting.md](../rate-limiting.md) |
 | Public API origin | `NESSIE_API_PUBLIC_URL` | `https://api.nessie.works` in production. Used to mint OAuth redirect URIs outside an HTTP request (personal-assistant `connector_authorize`); defaults to `http://localhost:<port>` |
 | Public admin origin | `NESSIE_ADMIN_PUBLIC_URL` | `https://app.nessie.works` in production. UOA separately pins this origin on Nessie's billing lifecycle app key and authors Checkout/Portal return URLs; callers cannot supply or widen them through Nessie. |
 | Hosted admin fault reporting | `NESSIE_SENTRY_DSN` (GitHub Actions secret or manual Compose `.env`) | Optional build input for `VITE_SENTRY_DSN`; points only to the UnlikeOtherAI Sentry `nessie-admin` project in the EU region. The browser bundle contains the public ingestion DSN. Unset disables fault reporting. No Nessie user, organisation, page URL, exception message or raw stack is sent. |
@@ -133,15 +133,15 @@ Three endpoints, three different questions. Point each probe at the right one.
 
 | Endpoint | Question | Fails (503) when |
 |----------|----------|------------------|
-| `GET /api/health` | Is this process alive? | It has begun draining (`status: "draining"`). Nothing else. |
-| `GET /api/health/ready` | May this replica take new requests? | Its `SELECT 1` fails, or it is draining. |
-| `GET /api/ops/health` | How is the deployment doing? | Never — it is a super-admin **report** (worker heartbeats, queue depth, dead jobs, rate-limiter counters), not a probe. |
+| `GET /api/v1/health` | Is this process alive? | It has begun draining (`status: "draining"`). Nothing else. |
+| `GET /api/v1/health/ready` | May this replica take new requests? | Its `SELECT 1` fails, or it is draining. |
+| `GET /api/v1/billing-platform/ops/health` | How is the deployment doing? | Never — it is a super-admin **report** (worker heartbeats, queue depth, dead jobs, rate-limiter counters), not a probe. |
 
-**Point the load balancer at `/api/health/ready`.** Worker heartbeats
+**Point the load balancer at `/api/v1/health/ready`.** Worker heartbeats
 deliberately do not gate it. They used to, which meant a worker outage — or an
 ordinary worker deploy — would 503 every API replica at once and empty the
 pool, taking the product down over a subsystem the API does not need in order
-to answer a request. That signal now lives only on `/api/ops/health`, where a
+to answer a request. That signal now lives only on `/api/v1/billing-platform/ops/health`, where a
 person reads it.
 
 On `SIGTERM`/`SIGINT` the API drains rather than dying where it stands:

@@ -13,10 +13,10 @@ import {
   getUoaBillingCredits,
   getUoaBillingRecurringAddons,
   updateUoaBillingAutoTopUp,
-} from '../src/services/uoa-billing-funding.js'
+} from '../src/sections/billing-platform/services/uoa-billing-funding.js'
 import {
   UoaBillingError,
-} from '../src/services/uoa-billing-client.js'
+} from '../src/sections/billing-platform/services/uoa-billing-client.js'
 import {
   actorContext,
   env,

@@ -8,13 +8,13 @@ import test from 'node:test'
 import {
   NESSIE_UOA_BILLING_APP_KEY_ENV,
   UoaBillingError,
-} from '../src/services/uoa-billing-client.js'
+} from '../src/sections/billing-platform/services/uoa-billing-client.js'
 import {
   confirmUoaBillingCancellation,
   createUoaBillingCancellationPreview,
   executeUoaBillingHostedAction,
   getUoaBillingStatement,
-} from '../src/services/uoa-billing-statement.js'
+} from '../src/sections/billing-platform/services/uoa-billing-statement.js'
 import {
   actionBody,
   actorContext,

@@ -99,7 +99,7 @@ restated there:
   schema), as well as push-off, focus mode and quiet hours.
 
 - **Admin › Overview is the standing doorway beside the bell** (`/admin/overview`,
-  `GET /api/admin/overview`). An alert fires once per transition; the Overview
+  `GET /api/v1/billing-platform/overview`). An alert fires once per transition; the Overview
   counts what is *still* broken whenever an administrator looks: schedules in
   `error` or `needs_reauthorization` (the owner's, as the trigger list — one
   opens its own page), tickets held because the computers a trigger's standing

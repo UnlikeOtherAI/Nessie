@@ -136,7 +136,7 @@ const main = async (): Promise<void> => {
     }))
   await Promise.all(API_PORTS.map((port, index) => waitFor(
     `api-${index + 1} on ${port}`,
-    () => fetch(`http://127.0.0.1:${port}/api/health`).then((r) => r.ok).catch(() => false),
+    () => fetch(`http://127.0.0.1:${port}/api/v1/health`).then((r) => r.ok).catch(() => false),
     180_000,
   )))
 

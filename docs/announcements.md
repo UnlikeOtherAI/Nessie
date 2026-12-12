@@ -51,16 +51,16 @@ refreshes on focus.
 
 ## Routes and storage
 
-- `GET /api/announcements/banner`: active strip for a signed-in human.
-- `GET /api/news`, `POST /api/news/read` with `throughVersion` from the visible
-  feed, and `PATCH /api/news/preferences`: published News, account read marker,
+- `GET /api/v1/billing-platform/announcements/banner`: active strip for a signed-in human.
+- `GET /api/v1/billing-platform/news`, `POST /api/v1/billing-platform/news/read` with `throughVersion` from the visible
+  feed, and `PATCH /api/v1/billing-platform/news/preferences`: published News, account read marker,
   and notification preference. A publication arriving between the feed request
   and read acknowledgement stays unread.
-- `GET /api/news/{id}/image`: an authenticated published article's uploaded
+- `GET /api/v1/billing-platform/news/{id}/image`: an authenticated published article's uploaded
   image. Draft images are not readable from this route.
-- `GET /api/platform/announcements`, `PUT /api/platform/announcements/banner`,
-  the create/update/delete `/api/platform/announcements/news` routes, and
-  `POST /api/platform/announcements/news/{id}/image`: super-admin-only editing.
+- `GET /api/v1/billing-platform/announcements`, `PUT /api/v1/billing-platform/announcements/banner`,
+  the create/update/delete `/api/v1/billing-platform/news` routes, and
+  `POST /api/v1/billing-platform/news/{id}/image`: super-admin-only editing.
 - `platform_banners` has one `current` row. `platform_news_articles` contains
   drafts and published articles. `platform_news_images` holds the optional
   uploaded image bytes, cascading with its article. `platform_news_read_states` is keyed by the

@@ -108,7 +108,7 @@ Measure it once the load balancer serves:
    receives from the Cloud Run request log.
 2. Count the addresses appended *after* your own client address. That count is
    the hop value.
-3. Set `trusted_proxy_hops`, apply, and confirm `/api/ops/health`'s rate-limiter
+3. Set `trusted_proxy_hops`, apply, and confirm `/api/v1/billing-platform/ops/health`'s rate-limiter
    counters key on distinct client addresses rather than one.
 
 ## The environment each service gets
@@ -339,7 +339,7 @@ image → deploy the API revision with `--no-traffic` → deploy the worker pool
 shift traffic → verify the public endpoints → roll back on failure.
 
 `--no-traffic` still waits for the revision to become Ready, and Ready for the
-API means its startup probe passed, which is `/api/health/ready` — a real
+API means its startup probe passed, which is `/api/v1/health/ready` — a real
 `SELECT 1` against Cloud SQL over the VPC. A revision that cannot reach the
 database therefore never reaches the traffic shift.
 

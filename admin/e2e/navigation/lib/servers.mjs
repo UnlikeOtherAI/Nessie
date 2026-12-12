@@ -83,7 +83,7 @@ const alreadyRunning = async (url) => {
 // dev loop from turning the evaluation into a false proof.
 export const assertFreshServersAvailable = async () => {
   const [apiInUse, adminInUse] = await Promise.all([
-    alreadyRunning(`${API_URL}/api/health`),
+    alreadyRunning(`${API_URL}/api/v1/health`),
     alreadyRunning(ADMIN_URL),
   ])
   if (apiInUse || adminInUse) {
@@ -138,7 +138,7 @@ export const stopProcess = async (server) => {
 // have. Local mode keeps the embedded worker and the localhost dev-login
 // route, which is one of the suite's two ways in.
 export const startApi = async ({ reuseExisting = true } = {}) => {
-  if (await alreadyRunning(`${API_URL}/api/health`)) {
+  if (await alreadyRunning(`${API_URL}/api/v1/health`)) {
     if (!reuseExisting) {
       throw new Error(
         `API port ${API_PORT} is already in use; this evaluation requires a fresh API from its own worktree`,
@@ -171,7 +171,7 @@ export const startApi = async ({ reuseExisting = true } = {}) => {
     label: 'api',
   })
   try {
-    await waitForUrl(`${API_URL}/api/health`, { label: 'API', timeoutMs: 180_000 })
+    await waitForUrl(`${API_URL}/api/v1/health`, { label: 'API', timeoutMs: 180_000 })
   } catch (error) {
     await stopProcess(server)
     throw new Error(`${error.message}\n--- api output ---\n${server.output().slice(-4000)}`)

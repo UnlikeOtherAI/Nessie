@@ -155,7 +155,7 @@ one back on the next refresh.
 
 The refresh runs as the owner reading usage, prices or the token summary, when
 the organisation has no published prices yet or recent model-service usage has
-no price at all. `POST /api/ledger/tokens/pricing/sync` is the explicit refresh.
+no price at all. `POST /api/v1/billing-platform/ledger/tokens/pricing/sync` is the explicit refresh.
 Each refresh also values past usage that had no estimate. Re-pricing never
 touches a personal plan's or an own computer's usage (`billing_source` other
 than `ledger`), which is unpriced by design, not for want of a price. An
@@ -190,30 +190,30 @@ Required metrics:
 
 All endpoint paths include the `/api/` prefix per [hosted-app-architecture.md](./hosted-app-architecture.md) section 13.
 
-- `POST /api/ledger/tokens/events`
+- `POST /api/v1/billing-platform/ledger/tokens/events`
   - ingest one or more token usage events
-- `GET /api/ledger/tokens/summary`
+- `GET /api/v1/billing-platform/ledger/tokens/summary`
   - filters: `organizationId`, `projectId`, `teamId`, `channelId`, `agentId`, `actorId`, `provider`, `model`, `from`, `to`, `groupBy`
   - counts model-service tokens no price covers (`totalUnpricedTokens`, and
     `unpricedTokens` per group) as the usage read does, so Telemetry shows a
     wholly unpriced group as "No price" rather than $0.00
-- `GET /api/ledger/tokens/events`
+- `GET /api/v1/billing-platform/ledger/tokens/events`
   - raw event stream with deterministic pagination
-- `GET /api/ledger/tokens/pricing`
+- `GET /api/v1/billing-platform/ledger/tokens/pricing`
   - list active pricing profiles
-- `POST /api/ledger/tokens/pricing`
+- `POST /api/v1/billing-platform/ledger/tokens/pricing`
   - create or update a pricing override
-- `DELETE /api/ledger/tokens/pricing/{profileId}`
-- `GET /api/ledger/tokens/pricing/{profileId}/audit`
+- `DELETE /api/v1/billing-platform/ledger/tokens/pricing/{profileId}`
+- `GET /api/v1/billing-platform/ledger/tokens/pricing/{profileId}/audit`
   - immutable history of changes to a pricing profile (who changed, previous/new values, effective dates)
-- `GET /api/ledger/tokens/monthly-estimate`
+- `GET /api/v1/billing-platform/ledger/tokens/monthly-estimate`
   - monthly estimate and forecast by scope
-- `GET /api/ledger/usage?by=team|agent|person&period=week|month|year`
+- `GET /api/v1/billing-platform/ledger/usage?by=team|agent|person&period=week|month|year`
   - named usage for Usage and limits; another person's private agents are one
     nameless row, and tokens with no known price are counted
-- `POST /api/ledger/tokens/pricing/sync`
+- `POST /api/v1/billing-platform/ledger/tokens/pricing/sync`
   - refresh the model service's published prices and value past usage
-- `POST /api/ledger/tokens/recompute-costs`
+- `POST /api/v1/billing-platform/ledger/tokens/recompute-costs`
   - value past usage that has no estimate at the current prices
 
 Suggested MCP/control actions:
@@ -232,8 +232,8 @@ Suggested MCP/control actions:
 - team owners can read team-scoped usage and cost reports.
 - pricing overrides should require organization owner or admin permissions.
 
-> **Current enforcement:** all reporting reads — `GET /api/ledger/tokens/summary`,
-> `GET /api/ledger/tokens/monthly-estimate`, and `GET /api/ledger/tokens/pricing` —
+> **Current enforcement:** all reporting reads — `GET /api/v1/billing-platform/ledger/tokens/summary`,
+> `GET /api/v1/billing-platform/ledger/tokens/monthly-estimate`, and `GET /api/v1/billing-platform/ledger/tokens/pricing` —
 > require organization-owner permission (`requireOwner`), matching the pricing
 > mutation routes. Finer-grained team-owner-scoped read access is not yet
 > implemented; until it is, non-owner members cannot read ledger reports.
@@ -263,7 +263,7 @@ Every pricing override change must emit an audit event to the audit trail (see [
 - `pricing.updated` — pricing profile values changed (record previous and new values)
 - `pricing.deleted` — pricing profile removed
 
-The `GET /api/ledger/tokens/pricing/{profileId}/audit` endpoint queries the audit trail filtered by `resourceType=pricing` and `resourceId={profileId}`.
+The `GET /api/v1/billing-platform/ledger/tokens/pricing/{profileId}/audit` endpoint queries the audit trail filtered by `resourceType=pricing` and `resourceId={profileId}`.
 
 ## 10) Customer usage metering
 
@@ -306,17 +306,17 @@ authority and publishes the open protocol at
 `GET /schemas/billing-statement-v2.json`. Active-team UOA billing managers use
 these Nessie proxy endpoints:
 
-- `GET /api/billing/statement`;
-- `POST /api/billing/actions/upgrade`;
-- `POST /api/billing/actions/portal`;
-- `POST /api/billing/cancellation/preview`;
-- `POST /api/billing/cancellation/confirm`.
+- `GET /api/v1/billing-platform/billing/statement`;
+- `POST /api/v1/billing-platform/billing/actions/upgrade`;
+- `POST /api/v1/billing-platform/billing/actions/portal`;
+- `POST /api/v1/billing-platform/billing/cancellation/preview`;
+- `POST /api/v1/billing-platform/billing/cancellation/confirm`.
 
 Every active exact-team member may also read UOA's customer-safe funding
 projections through:
 
-- `GET /api/billing/credits`;
-- `GET /api/billing/recurring-addons`.
+- `GET /api/v1/billing-platform/billing/credits`;
+- `GET /api/v1/billing-platform/billing/recurring-addons`.
 
 The credit view always leads with the selected team's remaining credits and
 then shows pending, added, and consumed credits for the current period,

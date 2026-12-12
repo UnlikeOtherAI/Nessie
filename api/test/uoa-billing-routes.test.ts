@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
-import { registerBillingRoutes } from '../src/routes/billing.js'
+import { registerBillingRoutes } from '../src/sections/billing-platform/routes/billing.js'
 
 const context = (
   role: 'member' | 'owner' | 'admin',
@@ -21,22 +21,25 @@ const context = (
   },
 })
 
-const makeApp = (role: 'member' | 'owner' | 'admin') => {
+const makeApp = async (role: 'member' | 'owner' | 'admin') => {
   const app = Fastify({ logger: false })
-  registerBillingRoutes(app, {
-    prisma: {},
-    requireActorContext: () => context(role),
-  } as never)
+  await app.register(async (scoped) => {
+    registerBillingRoutes(scoped, {
+      prisma: {},
+      requireActorContext: () => context(role),
+    } as never)
+  }, { prefix: '/api/v1/billing-platform' })
   return app
 }
 
 test('legacy summary and direct action routes are removed', async () => {
-  const app = makeApp('owner')
+  const app = await makeApp('owner')
   try {
     for (const request of [
-      { method: 'GET' as const, url: '/api/billing/subscription' },
-      { method: 'POST' as const, url: '/api/billing/checkout' },
-      { method: 'POST' as const, url: '/api/billing/portal' },
+      { method: 'GET' as const, url: '/api/v1/billing-platform/billing/subscription' },
+      { method: 'POST' as const, url: '/api/v1/billing-platform/billing/checkout' },
+      { method: 'POST' as const, url: '/api/v1/billing-platform/billing/portal' },
+      { method: 'GET' as const, url: '/api/billing/capability' },
     ]) {
       const response = await app.inject(request)
       assert.equal(response.statusCode, 404, request.url)
@@ -47,7 +50,7 @@ test('legacy summary and direct action routes are removed', async () => {
 })
 
 test('browser cannot submit an action path, subject, or request body', async () => {
-  const app = makeApp('owner')
+  const app = await makeApp('owner')
   try {
     const response = await app.inject({
       method: 'POST',
@@ -55,7 +58,7 @@ test('browser cannot submit an action path, subject, or request body', async () 
         path: 'https://example.com',
         organisation_id: 'other-org',
       },
-      url: '/api/billing/actions/upgrade',
+      url: '/api/v1/billing-platform/billing/actions/upgrade',
     })
     assert.equal(response.statusCode, 400)
     assert.equal(response.json().error.code, 'VALIDATION_ERROR')
@@ -65,7 +68,7 @@ test('browser cannot submit an action path, subject, or request body', async () 
 })
 
 test('confirmation accepts no fields beyond the opaque UOA protocol', async () => {
-  const app = makeApp('owner')
+  const app = await makeApp('owner')
   try {
     const response = await app.inject({
       method: 'POST',
@@ -75,7 +78,7 @@ test('confirmation accepts no fields beyond the opaque UOA protocol', async () =
         selection: 'current_service',
         service_ids: ['forged-service'],
       },
-      url: '/api/billing/cancellation/confirm',
+      url: '/api/v1/billing-platform/billing/cancellation/confirm',
     })
     assert.equal(response.statusCode, 400)
     assert.equal(response.json().error.code, 'VALIDATION_ERROR')
@@ -85,11 +88,11 @@ test('confirmation accepts no fields beyond the opaque UOA protocol', async () =
 })
 
 test('local roles never preempt UOA billing authority', async () => {
-  const app = makeApp('member')
+  const app = await makeApp('member')
   try {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/billing/statement',
+      url: '/api/v1/billing-platform/billing/statement',
     })
     // The empty test deployment is unconfigured. Crucially, this is not a
     // local-role 403; UOA is the only billing-manager authority.
@@ -100,11 +103,11 @@ test('local roles never preempt UOA billing authority', async () => {
 })
 
 test('active team members can request shared credits and add-on status', async () => {
-  const app = makeApp('member')
+  const app = await makeApp('member')
   try {
     for (const url of [
-      '/api/billing/credits',
-      '/api/billing/recurring-addons',
+      '/api/v1/billing-platform/billing/credits',
+      '/api/v1/billing-platform/billing/recurring-addons',
     ]) {
       const response = await app.inject({ method: 'GET', url })
       assert.notEqual(response.statusCode, 403, url)
@@ -115,24 +118,24 @@ test('active team members can request shared credits and add-on status', async (
 })
 
 test('funding mutations defer manager authority to UOA', async () => {
-  const app = makeApp('member')
+  const app = await makeApp('member')
   try {
     for (const request of [
       {
         method: 'POST' as const,
-        url: '/api/billing/credits/top-ups/offer-example',
+        url: '/api/v1/billing-platform/billing/credits/top-ups/offer-example',
       },
       {
         method: 'POST' as const,
-        url: '/api/billing/credits/auto-top-up/options/option-example/setup',
+        url: '/api/v1/billing-platform/billing/credits/auto-top-up/options/option-example/setup',
       },
       {
         method: 'POST' as const,
-        url: '/api/billing/credits/auto-top-up/disable',
+        url: '/api/v1/billing-platform/billing/credits/auto-top-up/disable',
       },
       {
         method: 'POST' as const,
-        url: '/api/billing/recurring-addons/offers/privacy/subscribe',
+        url: '/api/v1/billing-platform/billing/recurring-addons/offers/privacy/subscribe',
       },
     ]) {
       const response = await app.inject(request)
@@ -144,12 +147,12 @@ test('funding mutations defer manager authority to UOA', async () => {
 })
 
 test('browser cannot submit a funding action body or billing subject', async () => {
-  const app = makeApp('owner')
+  const app = await makeApp('owner')
   try {
     const topUp = await app.inject({
       method: 'POST',
       payload: { offer_id: 'other', organisation_id: 'other-org' },
-      url: '/api/billing/credits/top-ups/offer-example',
+      url: '/api/v1/billing-platform/billing/credits/top-ups/offer-example',
     })
     assert.equal(topUp.statusCode, 400)
 
@@ -161,7 +164,7 @@ test('browser cannot submit a funding action body or billing subject', async () 
         preview_token: 'p'.repeat(48),
         subscription_id: 'forged-subscription',
       },
-      url: '/api/billing/recurring-addons/cancellation/confirm',
+      url: '/api/v1/billing-platform/billing/recurring-addons/cancellation/confirm',
     })
     assert.equal(cancellation.statusCode, 400)
   } finally {

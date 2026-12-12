@@ -5,7 +5,7 @@ import { UoaRefreshBindingError } from './refresh-token-uoa.js'
 import {
   confirmUoaDirectServiceAccess,
   UoaBillingError,
-} from './uoa-billing-client.js'
+} from '../sections/billing-platform/public.js'
 import { resolveExternalTeamSelection } from './identity-display.js'
 import { syncUoaProductAccountLinks } from './integrations.js'
 import { attemptSystemAgentsBootstrap } from './system-agents-bootstrap.js'

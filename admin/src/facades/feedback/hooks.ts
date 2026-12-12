@@ -8,7 +8,7 @@ export const useFeedback = () => {
 
   return useQuery<FeedbackRecord[]>({
     queryKey: feedbackKeys.all,
-    queryFn: () => apiClient.get('/api/feedback'),
+    queryFn: () => apiClient.get('/api/v1/billing-platform/feedback'),
   })
 }
 
@@ -18,7 +18,7 @@ export const useCreateFeedback = () => {
 
   return useMutation({
     mutationFn: (input: CreateFeedbackRequest) =>
-      apiClient.post<FeedbackRecord>('/api/feedback', input),
+      apiClient.post<FeedbackRecord>('/api/v1/billing-platform/feedback', input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: feedbackKeys.all })
     },

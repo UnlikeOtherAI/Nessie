@@ -52,7 +52,7 @@ export const useBanner = () => {
   const apiClient = useApiClient()
   return useQuery<Banner | null>({
     queryKey: keys.banner,
-    queryFn: () => apiClient.get('/api/announcements/banner'),
+    queryFn: () => apiClient.get('/api/v1/billing-platform/announcements/banner'),
     refetchInterval: 60_000,
   })
 }
@@ -62,7 +62,7 @@ export const useNews = () => {
   const { me } = useAuthSession()
   return useQuery<NewsFeed>({
     queryKey: keys.newsForUser(me?.user.id),
-    queryFn: () => apiClient.get('/api/news'),
+    queryFn: () => apiClient.get('/api/v1/billing-platform/news'),
     enabled: Boolean(me?.user.id),
     refetchInterval: 30_000,
   })
@@ -74,7 +74,8 @@ export const useMarkNewsRead = () => {
   const { me } = useAuthSession()
   const queryKey = keys.newsForUser(me?.user.id)
   return useMutation({
-    mutationFn: (throughVersion: number) => apiClient.post('/api/news/read', { throughVersion }),
+    mutationFn: (throughVersion: number) =>
+      apiClient.post('/api/v1/billing-platform/news/read', { throughVersion }),
     onMutate: async () => {
       await cache.cancelQueries({ queryKey })
       const previous = cache.getQueryData<NewsFeed>(queryKey)
@@ -96,7 +97,7 @@ export const useSetNewsMuted = () => {
   const queryKey = keys.newsForUser(me?.user.id)
   return useMutation({
     mutationFn: (notificationsMuted: boolean) =>
-      apiClient.patch('/api/news/preferences', { notificationsMuted }),
+      apiClient.patch('/api/v1/billing-platform/news/preferences', { notificationsMuted }),
     onMutate: async (notificationsMuted) => {
       await cache.cancelQueries({ queryKey })
       const previous = cache.getQueryData<NewsFeed>(queryKey)
@@ -115,7 +116,7 @@ export const useOperatorAnnouncements = (enabled: boolean) => {
   const apiClient = useApiClient()
   return useQuery<OperatorAnnouncements>({
     queryKey: keys.operator,
-    queryFn: () => apiClient.get('/api/platform/announcements'),
+    queryFn: () => apiClient.get('/api/v1/billing-platform/announcements'),
     enabled,
   })
 }
@@ -125,7 +126,7 @@ export const useSaveBanner = () => {
   const cache = useQueryClient()
   return useMutation({
     mutationFn: (input: Pick<Banner, 'text' | 'linkUrl' | 'active'>) =>
-      apiClient.put<Banner>('/api/platform/announcements/banner', input),
+      apiClient.put<Banner>('/api/v1/billing-platform/announcements/banner', input),
     onSuccess: () => {
       void cache.invalidateQueries({ queryKey: keys.operator })
       void cache.invalidateQueries({ queryKey: keys.banner })
@@ -139,8 +140,8 @@ export const useSaveArticle = () => {
   return useMutation({
     mutationFn: ({ id, input }: { id: string | null; input: ArticleInput }) =>
       id
-        ? apiClient.put<NewsArticle>(`/api/platform/announcements/news/${id}`, input)
-        : apiClient.post<NewsArticle>('/api/platform/announcements/news', input),
+        ? apiClient.put<NewsArticle>(`/api/v1/billing-platform/news/${id}`, input)
+        : apiClient.post<NewsArticle>('/api/v1/billing-platform/news', input),
     onSuccess: () => {
       void cache.invalidateQueries({ queryKey: keys.operator })
       void cache.invalidateQueries({ queryKey: keys.news })
@@ -154,7 +155,7 @@ export const useUploadNewsImage = () => {
   return useMutation({
     mutationFn: ({ id, file }: { id: string; file: File }) =>
       uploadFileWithProgress<{ imageUrl: string }>(
-        `/api/platform/announcements/news/${id}/image`, file, token,
+        `/api/v1/billing-platform/news/${id}/image`, file, token,
       ),
     onSuccess: () => {
       void cache.invalidateQueries({ queryKey: keys.operator })
@@ -167,7 +168,7 @@ export const useDeleteArticle = () => {
   const apiClient = useApiClient()
   const cache = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) => apiClient.delete(`/api/platform/announcements/news/${id}`),
+    mutationFn: (id: string) => apiClient.delete(`/api/v1/billing-platform/news/${id}`),
     onSuccess: () => {
       void cache.invalidateQueries({ queryKey: keys.operator })
       void cache.invalidateQueries({ queryKey: keys.news })
