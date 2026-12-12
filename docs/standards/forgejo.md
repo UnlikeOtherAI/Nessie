@@ -352,6 +352,49 @@ team. Its state is in `/var/lib/nessie-merge-queue`, mode 0700.
 pull requests failed at which commit. Deleting it is safe: the queue then
 checks `main` in full once and starts again.
 
+### Scaling out with additional build-only VPS workers (`build2`..`buildN`)
+
+You can add build-only Linux VPS machines (`build2`, `build3`, …) on a private
+WireGuard or provider VLAN alongside `build1` without moving Forgejo, the
+registry, or the merge queue:
+
+1. **Enable the fleet dispatcher on `build1`** (`nessie-ci-dispatch.service`
+   running [dispatch-server.py](../../infrastructure/forgejo/dispatch-server.py)).
+   Create `/srv/forgejo/nessie-pr-runner/dispatch-token` (mode `0600`) and
+   `/srv/forgejo/nessie-pr-runner/dispatch.env` with
+   `NESSIE_DISPATCH_BIND=<build1-wg-ip>:8089`. Point `build1`'s own `worker.env`
+   and `merge-queue.py` (`NESSIE_DISPATCH_URL=http://<build1-wg-ip>:8089`) at
+   the dispatcher so all hosts share one reservation lock and `merge-queue.py`
+   auto-scales parallel lanes (`queue/lane-2`..`queue/lane-N`, 2 lanes per
+   online host, or override via `NESSIE_QUEUE_LANES` and
+   `NESSIE_QUEUE_SPECULATIVE_LANES`).
+2. **Bootstrap each new worker VPS (`build2`, `build3`, …):**
+   - Install Docker and copy `run-ci-job.sh`, `run-cache-server.sh`,
+     `clean-ci.py`, `config.yml`, `runner.gitconfig`, `Dockerfile.ci`, and the
+     `nessie-ci*` systemd units to `/srv/forgejo/nessie-pr-runner`.
+   - Register 6 runner identities on `build1` (`build2-nessie-ci-{1..6}`) and
+     copy `slots/{1..6}/{uuid,runner-token}` plus `dispatch-token` to the
+     worker; generate a local `cache-secret` on the worker.
+   - Create `/srv/forgejo/nessie-pr-runner/worker.env` on the worker:
+
+     ```sh
+     NESSIE_CI_HOST=build2
+     NESSIE_CI_DISPATCH_URL=http://<build1-wg-ip>:8089
+     NESSIE_CI_FORGEJO_URL=https://build1.unlikeotherai.com
+     NESSIE_CI_WORKER_ONLY=1
+     ```
+
+   - Build `job-image.tar` locally and enable `nessie-ci-cache.service`,
+     `nessie-ci-clean.timer` (uses `--worker-only` via `NESSIE_CI_WORKER_ONLY=1`),
+     and `nessie-ci@{1..6}.timer`.
+
+Every PR run stays pinned to one worker host (`run_host` affinity) so `build`,
+`typecheck`, and test jobs always hit that host's local NVMe
+`/cache/nessie-ci/{turbo,compile-cache,tsbuildinfo}`, while `MAX_COMPILING = 2`
+scales independently per host and offline workers fail over automatically after
+60 seconds. Simulate fleet capacity before commissioning nodes with
+`python3 infrastructure/forgejo/simulate_build1.py --hosts 3 --prs 10`.
+
 GitHub Actions is disabled. Run the [focused checks](testing.md#verification-scope)
 through Builderella, or run them locally when it is unavailable. Record results
 in the pull request as they arrive.

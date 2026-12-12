@@ -20,16 +20,43 @@ SOURCE = "/srv/forgejo/data/git/repositories/unlikeotherai/nessie.git"
 GITHUB = "https://github.com/"
 STATE = Path("/var/lib/nessie-merge-queue")
 # A candidate on FULL runs every check: main's tip has no verified run for a
-# narrowed run to build on (scripts/ci-scope.mjs). LANE2 runs a second PR or
-# speculative next batch side by side on build-1.
+# narrowed run to build on (scripts/ci-scope.mjs). Additional side-by-side lanes
+# (`queue/lane-2`, `queue/lane-3`, ..., `queue/lane-N`) scale dynamically with
+# the build fleet (`NESSIE_QUEUE_LANES` or dispatch-server `/status`).
 SCOPED, FULL, LANE2 = "queue/main", "queue/full", "queue/lane-2"
 HOLD, FAILED, PRIORITY, CHECK_ONLY = "hold", "queue-failed", "priority", "check-only"
 LABELS = {HOLD: "#fbca04", FAILED: "#d73a4a", PRIORITY: "#0e8a16", CHECK_ONLY: "#1d76db"}
 # The production scripts answer whether a main commit has finished deploying.
 ROLLOUT = "/opt/nessie-promotion/infrastructure/forgejo/production/main-rollout-complete.py"
 CONTEXT = "merge-queue"
-MAX_BATCH = 8
+MAX_BATCH = max(1, int(os.environ.get("NESSIE_QUEUE_MAX_BATCH", "8")))
+DEFAULT_MAX_LANES = max(2, int(os.environ.get("NESSIE_QUEUE_LANES", "2")))
+DEFAULT_MAX_SPECULATIVE = max(1, int(os.environ.get("NESSIE_QUEUE_SPECULATIVE_LANES", "2")))
 DRY_RUN = "--dry-run" in sys.argv
+
+
+def lane_branch(index):
+    return f"queue/lane-{index}"
+
+
+def fleet_recommended_lanes():
+    """Ask the local fleet dispatcher how many parallel lanes online workers support."""
+    explicit = os.environ.get("NESSIE_QUEUE_LANES", "").strip()
+    if explicit:
+        return max(2, int(explicit))
+    url = os.environ.get("NESSIE_DISPATCH_URL", "").strip()
+    if not url:
+        return DEFAULT_MAX_LANES
+    token_file = Path(os.environ.get("NESSIE_DISPATCH_TOKEN_FILE", "/srv/forgejo/nessie-pr-runner/dispatch-token"))
+    token = token_file.read_text().strip() if token_file.exists() else os.environ.get("NESSIE_DISPATCH_TOKEN", "").strip()
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    try:
+        req = urllib.request.Request(url.rstrip("/") + "/status", headers=headers)
+        with urllib.request.urlopen(req, timeout=3) as resp:
+            data = json.loads(resp.read().decode())
+        return max(2, int(data.get("recommended_lanes") or DEFAULT_MAX_LANES))
+    except Exception:
+        return DEFAULT_MAX_LANES
 
 
 def labels(pr):
@@ -267,11 +294,30 @@ def queue_run(db, sha, branch="queue/%"):
 
 
 class Queue:
-    def __init__(self, state, forgejo, repository, db, rolled_out=rolled_out):
+    def __init__(
+        self,
+        state,
+        forgejo,
+        repository,
+        db,
+        rolled_out=rolled_out,
+        *,
+        max_lanes=None,
+        max_speculative=None,
+    ):
         self.state, self.forgejo, self.repository, self.db = state, forgejo, repository, db
         self.rolled_out = rolled_out
-        for key in ("notes", "failed", "doubted", "checked"):
+        self.max_lanes = max(2, int(max_lanes if max_lanes is not None else DEFAULT_MAX_LANES))
+        self.max_speculative = max(1, int(max_speculative if max_speculative is not None else DEFAULT_MAX_SPECULATIVE))
+        for key in ("notes", "failed", "doubted", "checked", "lanes"):
             state.setdefault(key, {})
+        # Migrate legacy single-secondary state seamlessly into `state["lanes"]`.
+        if state.get("secondary") and LANE2 not in state["lanes"]:
+            state["lanes"][LANE2] = state["secondary"]
+        self._sync_secondary_alias()
+
+    def _sync_secondary_alias(self):
+        self.state["secondary"] = self.state["lanes"].get(LANE2)
 
     def note(self, number, head, key, state, description, url=None):
         """Post a commit status once for each thing worth telling a pull request's author."""
@@ -438,94 +484,150 @@ class Queue:
         print(f"{'resuming' if resumed else 'verifying'} {[pr['number'] for pr in members] or 'main'} "
               f"as {tip} on {branch}")
 
-    def retire_secondary(self, reason=None):
-        """Stop and clear the secondary side-by-side lane."""
-        secondary = self.state.get("secondary")
-        if not secondary:
+    def retire_lane(self, branch, reason=None):
+        """Stop and clear one side-by-side lane."""
+        entry = self.state["lanes"].pop(branch, None)
+        if not entry:
+            self._sync_secondary_alias()
             return
-        if self.repository.rev("refs/queue/" + secondary["branch"].removeprefix("queue/")) == secondary["sha"]:
-            self.repository.push(None, secondary["branch"])
+        if self.repository.rev("refs/queue/" + entry["branch"].removeprefix("queue/")) == entry["sha"]:
+            self.repository.push(None, entry["branch"])
         if reason:
-            print(f"retired secondary lane {[pr['number'] for pr in secondary['prs']]}: {reason}")
-        self.state["secondary"] = None
+            print(f"retired secondary lane {[pr['number'] for pr in entry['prs']]}: {reason}")
+        self._sync_secondary_alias()
 
-    def plan_secondary(self, candidate, ready):
-        """Choose the second PR/batch to verify side by side on `queue/lane-2`."""
+    def retire_secondary(self, reason=None):
+        """Stop and clear all side-by-side lanes."""
+        for branch in list(self.state["lanes"]):
+            self.retire_lane(branch, reason)
+
+    def _lane_names(self):
+        return [lane_branch(i) for i in range(2, self.max_lanes + 1)]
+
+    def _speculative_chain_tip(self, candidate):
+        """Return `(tip_sha, speculative_count)` at the end of the active speculative chain."""
+        tip = candidate["sha"]
+        count = 0
+        # Walk active speculative lanes in chain order starting from primary's tip.
+        seen = set()
+        while True:
+            nxt = next(
+                (entry for br, entry in self.state["lanes"].items()
+                 if br not in seen and entry.get("speculative") and entry["base"] == tip),
+                None,
+            )
+            if not nxt:
+                break
+            seen.add(nxt["branch"])
+            tip = nxt["sha"]
+            count += 1
+        return tip, count
+
+    def plan_extra_lane(self, candidate, ready):
+        """Choose the next PR/batch for a free side-by-side lane (`queue/lane-2..N`)."""
         if not candidate or candidate["branch"] != SCOPED or not candidate["prs"]:
             return None, None
-        primary_members = {pr["number"] for pr in candidate["prs"]}
-        remaining = [pr for pr in ready if pr["number"] not in primary_members]
+        assigned = {pr["number"] for pr in candidate["prs"]}
+        for entry in self.state["lanes"].values():
+            assigned.update(pr["number"] for pr in entry["prs"])
+        remaining = [pr for pr in ready if pr["number"] not in assigned]
         if not remaining:
             return None, None
-        # A check-only PR runs independently on `main` alongside the primary merge lane.
+        # Independent check-only PRs run directly on `main` alongside merge lanes.
         check_only = [pr for pr in remaining if CHECK_ONLY in labels(pr)]
         if check_only:
             return candidate["base"], check_only[:1]
-        # Otherwise speculatively verify the next mergeable PR(s) on top of Lane 1's tip.
+        # Otherwise speculatively stack up to `max_speculative` merge batches on top of the chain tip.
+        chain_tip, spec_count = self._speculative_chain_tip(candidate)
+        if spec_count >= self.max_speculative:
+            return None, None
         mergeable = [pr for pr in remaining if CHECK_ONLY not in labels(pr)]
         if not mergeable:
             return None, None
-        return candidate["sha"], plan(mergeable, self.state.get("limit"))
+        return chain_tip, plan(mergeable, self.state.get("limit"))
 
-    def start_secondary(self, candidate, ready, now):
-        if self.state.get("secondary"):
-            return
-        base, batch = self.plan_secondary(candidate, ready)
-        if not batch or not base:
-            return
-        tip, members, left_out = self.repository.compose(base, batch)
-        for pr in left_out:
-            if base == candidate["base"] and self.repository.merges_cleanly(base, pr["head"]["sha"]) is None:
-                self.fail(pr["number"], pr["head"]["sha"], "Conflicts with main", (
-                    f"This pull request conflicts with `main` at `{base[:10]}`. Merge `main` into the branch and "
-                    "push to queue it again."))
-        if not members:
-            return
-        if not self.repository.push(tip, LANE2, force=True):
-            return
-        self.state["secondary"] = {
-            "sha": tip, "base": base, "branch": LANE2, "prs": members, "created": now,
-            "speculative": base == candidate["sha"],
-        }
-        print(f"verifying side-by-side {[pr['number'] for pr in members]} as {tip} on {LANE2}")
+    def start_extra_lanes(self, candidate, ready, now):
+        for branch in self._lane_names():
+            if branch in self.state["lanes"]:
+                continue
+            base, batch = self.plan_extra_lane(candidate, ready)
+            if not batch or not base:
+                break
+            tip, members, left_out = self.repository.compose(base, batch)
+            for pr in left_out:
+                if base == candidate["base"] and self.repository.merges_cleanly(base, pr["head"]["sha"]) is None:
+                    self.fail(pr["number"], pr["head"]["sha"], "Conflicts with main", (
+                        f"This pull request conflicts with `main` at `{base[:10]}`. Merge `main` into the branch and "
+                        "push to queue it again."))
+            if not members:
+                break
+            if not self.repository.push(tip, branch, force=True):
+                break
+            self.state["lanes"][branch] = {
+                "sha": tip, "base": base, "branch": branch, "prs": members, "created": now,
+                "speculative": base != candidate["base"],
+            }
+            self._sync_secondary_alias()
+            print(f"verifying side-by-side {[pr['number'] for pr in members]} as {tip} on {branch}")
 
     def tick_secondary(self, candidate, main, ready, now):
-        secondary = self.state.get("secondary")
-        if not secondary:
-            if candidate and candidate["branch"] == SCOPED and candidate["prs"]:
-                self.start_secondary(candidate, ready, now)
-            return
-        expected_base = candidate["sha"] if (secondary.get("speculative") and candidate) else main
-        run = queue_run(self.db, secondary["sha"], secondary["branch"])
-        outcome = judge(secondary, expected_base, ready, run, now)
-        if outcome == "wait":
-            return
-        if outcome == "stale":
-            self.retire_secondary("inputs changed")
-            return
-        if outcome == "retry":
-            self.retire_secondary("retry requested")
-            return
-        if outcome == "failed":
-            members = secondary["prs"]
-            if len(members) == 1 and not secondary.get("speculative"):
-                pr, checks = members[0], ", ".join(run["failed"]) or "the run"
-                self.fail(pr["number"], pr["head"], f"Failed: {checks}", (
-                    f"The merge queue checked this pull request on top of `main` at `{secondary['base'][:10]}` and "
-                    f"these checks failed: {checks}. Details: {run['url']}\n\nPush a fix to queue it again, or "
-                    f"remove the `{FAILED}` label to retry the same commit."))
-            self.retire_secondary("checks failed")
-            return
-        if outcome == "merge":
-            only = {pr["number"] for pr in ready if CHECK_ONLY in labels(pr)}
-            if any(pr["number"] in only for pr in secondary["prs"]):
-                for pr in secondary["prs"]:
-                    self.state["checked"][str(pr["number"])] = pr["head"]
-                    self.note(pr["number"], pr["head"], "checked", "success",
-                              f"Checks passed. Remove the {CHECK_ONLY} label to merge", run and run["url"])
-                print(f"checked side-by-side {[pr['number'] for pr in secondary['prs']]} as {secondary['sha']}; not merged")
-                self.state["secondary"] = None
-            # Speculative mergeable lane waits until Lane 1 merges and promotes it.
+        # Validate every active side-by-side lane against its expected base.
+        valid_spec_bases = set()
+        if candidate and candidate["branch"] == SCOPED:
+            tip = candidate["sha"]
+            valid_spec_bases.add(tip)
+            # Extend valid chain bases through surviving speculative lanes.
+            for _ in range(len(self.state["lanes"])):
+                extended = False
+                for entry in self.state["lanes"].values():
+                    if entry.get("speculative") and entry["base"] in valid_spec_bases and entry["sha"] not in valid_spec_bases:
+                        valid_spec_bases.add(entry["sha"])
+                        extended = True
+                if not extended:
+                    break
+
+        for branch in list(self.state["lanes"]):
+            entry = self.state["lanes"].get(branch)
+            if not entry:
+                continue
+            if entry.get("speculative"):
+                if entry["base"] not in valid_spec_bases:
+                    self.retire_lane(branch, "base lane changed")
+                    continue
+                expected_base = entry["base"]
+            else:
+                expected_base = main
+            run = queue_run(self.db, entry["sha"], entry["branch"])
+            outcome = judge(entry, expected_base, ready, run, now)
+            if outcome == "wait":
+                continue
+            if outcome in ("stale", "retry"):
+                self.retire_lane(branch, "inputs changed" if outcome == "stale" else "retry requested")
+                continue
+            if outcome == "failed":
+                members = entry["prs"]
+                if len(members) == 1 and not entry.get("speculative"):
+                    pr, checks = members[0], ", ".join(run["failed"]) or "the run"
+                    self.fail(pr["number"], pr["head"], f"Failed: {checks}", (
+                        f"The merge queue checked this pull request on top of `main` at `{entry['base'][:10]}` and "
+                        f"these checks failed: {checks}. Details: {run['url']}\n\nPush a fix to queue it again, or "
+                        f"remove the `{FAILED}` label to retry the same commit."))
+                self.retire_lane(branch, "checks failed")
+                continue
+            if outcome == "merge":
+                only = {pr["number"] for pr in ready if CHECK_ONLY in labels(pr)}
+                if any(pr["number"] in only for pr in entry["prs"]):
+                    for pr in entry["prs"]:
+                        self.state["checked"][str(pr["number"])] = pr["head"]
+                        self.note(pr["number"], pr["head"], "checked", "success",
+                                  f"Checks passed. Remove the {CHECK_ONLY} label to merge", run and run["url"])
+                    print(f"checked side-by-side {[pr['number'] for pr in entry['prs']]} as {entry['sha']}; not merged")
+                    self.state["lanes"].pop(branch, None)
+                    self._sync_secondary_alias()
+                # Speculative mergeable lane waits until the lane beneath it merges and promotes it.
+
+        if candidate and candidate["branch"] == SCOPED and candidate["prs"]:
+            self.start_extra_lanes(candidate, ready, now)
 
     def tick(self, now):
         self.repository.fetch()
@@ -541,26 +643,40 @@ class Queue:
             if outcome == "merge":
                 outcome = self.admit(candidate, main, ready, run)
             if outcome != "wait":
-                # If Lane 1 merged into main and Lane 2 was composed speculatively
-                # on top of Lane 1's exact tip, promote Lane 2 directly to Lane 1
-                # keeping its already-running or already-passed CI run.
-                secondary = self.state.get("secondary")
                 self.settle(candidate, outcome, run, main, pulls)
                 new_main = self.repository.rev("refs/heads/main")
-                if outcome == "merge" and secondary and secondary["base"] == new_main:
-                    self.state["candidate"] = {k: v for k, v in secondary.items() if k != "speculative"}
-                    self.state["secondary"] = None
-                    print(f"promoted side-by-side {[pr['number'] for pr in secondary['prs']]} from {LANE2} to primary")
-                elif secondary and (secondary.get("speculative") or secondary["base"] != new_main):
-                    self.retire_secondary("primary lane settled")
+                promoted = None
+                if outcome == "merge":
+                    # Promote whichever speculative lane was composed directly on top of new_main,
+                    # keeping its already-running or already-passed CI run (and keeping any deeper
+                    # speculative lane stacked on top of it alive!).
+                    for branch in self._lane_names():
+                        entry = self.state["lanes"].get(branch)
+                        if entry and entry["base"] == new_main:
+                            promoted = self.state["lanes"].pop(branch)
+                            self.state["candidate"] = {k: v for k, v in promoted.items() if k != "speculative"}
+                            self._sync_secondary_alias()
+                            print(f"promoted side-by-side {[pr['number'] for pr in promoted['prs']]} from {branch} to primary")
+                            break
+                # Retire any lane whose base is no longer valid (main moved or primary failed).
+                valid_bases = {new_main}
+                if promoted:
+                    valid_bases.add(promoted["sha"])
+                    for _ in range(len(self.state["lanes"])):
+                        for entry in self.state["lanes"].values():
+                            if entry.get("speculative") and entry["base"] in valid_bases:
+                                valid_bases.add(entry["sha"])
+                for branch in list(self.state["lanes"]):
+                    entry = self.state["lanes"][branch]
+                    if entry["base"] not in valid_bases:
+                        self.retire_lane(branch, "primary lane settled")
                 return
         else:
             self.retire(main, pulls)
             self.start(main, ready, now)
             candidate = self.state.get("candidate")
         self.tick_secondary(candidate, main, ready, now)
-        secondary = self.state.get("secondary")
-        active_candidates = [c for c in (candidate, secondary) if c]
+        active_candidates = [c for c in [candidate, *self.state["lanes"].values()] if c]
         for pr in ready:
             number, head = pr["number"], pr["head"]["sha"]
             owner = next((c for c in active_candidates if any(m["number"] == number for m in c["prs"])), None)
@@ -589,7 +705,7 @@ def main():
     verified = state.get("verified")
     try:
         with sqlite3.connect(f"file:{DATABASE}?mode=ro", uri=True) as db:
-            Queue(state, Forgejo(token), Repository(token), db).tick(time.time())
+            Queue(state, Forgejo(token), Repository(token), db, max_lanes=fleet_recommended_lanes()).tick(time.time())
     finally:
         if not DRY_RUN:
             fresh = path.with_suffix(".next")

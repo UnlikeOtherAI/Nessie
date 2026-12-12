@@ -1,0 +1,15 @@
+[Unit]
+Description=Nessie Forgejo CI multi-host fleet job dispatcher
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/forgejo/nessie-pr-runner
+EnvironmentFile=-/srv/forgejo/nessie-pr-runner/dispatch.env
+ExecStart=/usr/bin/python3 /srv/forgejo/nessie-pr-runner/dispatch-server.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

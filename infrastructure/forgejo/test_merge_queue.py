@@ -528,6 +528,33 @@ class Journey(unittest.TestCase):
         self.tick()
         self.assertEqual(self.repository.rev("refs/heads/main"), "merge2")
 
+    def test_multi_host_fleet_runs_four_lanes_concurrently_and_preserves_chain_on_promote(self):
+        # 4 active lanes (e.g. build1 + build2):
+        # PR #1 on queue/main, PR #2 check-only on queue/lane-2, PR #3 check-only on queue/lane-3,
+        # and PR #4 speculative mergeable on queue/lane-4!
+        self.forgejo = FakeForgejo([pull(1), pull(2, labels=["check-only"]), pull(3, labels=["check-only"])])
+        self.repository = FakeRepository()
+        self.state["verified"] = "main0"
+        q = queue["Queue"](self.state, self.forgejo, self.repository, self.db, rolled_out=lambda sha: True, max_lanes=4, max_speculative=2)
+        self.clock += 15
+        q.tick(self.clock)
+        self.assertEqual([pr["number"] for pr in self.state["candidate"]["prs"]], [1])
+        self.assertEqual([pr["number"] for pr in self.state["lanes"]["queue/lane-2"]["prs"]], [2])
+        self.assertEqual([pr["number"] for pr in self.state["lanes"]["queue/lane-3"]["prs"]], [3])
+        # PR #4 arrives (mergeable) -> starts speculatively on queue/lane-4 on top of merge1!
+        self.forgejo.pulls.append(pull(4))
+        self.clock += 15
+        q.tick(self.clock)
+        self.assertEqual([pr["number"] for pr in self.state["lanes"]["queue/lane-4"]["prs"]], [4])
+        self.assertEqual(self.state["lanes"]["queue/lane-4"]["base"], "merge1")
+        # PR #1 passes and merges -> PR #4 promotes from queue/lane-4 to primary!
+        self.finish(1)
+        self.clock += 15
+        q.tick(self.clock)
+        self.assertEqual(self.repository.rev("refs/heads/main"), "merge1")
+        self.assertEqual([pr["number"] for pr in self.state["candidate"]["prs"]], [4])
+        self.assertEqual(self.state["candidate"]["branch"], "queue/lane-4")
+
 
 if __name__ == "__main__":
     unittest.main()

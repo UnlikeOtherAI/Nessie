@@ -771,13 +771,144 @@ def format_report(cpu_scale: float = 1.0, show_timeline: str | None = None) -> t
     return "\n".join(lines), all_pass
 
 
+def simulate_fleet(
+    scenario_key: str,
+    *,
+    hosts: int = 1,
+    prs: int = 2,
+    cpu_scale: float = 1.0,
+    dt: float = 1.0,
+) -> dict:
+    """Simulate `prs` concurrent PRs distributed across `hosts` identical build-1-sized VPS nodes
+    (each with 12 CPUs, 60 GiB RAM, 6 soft-CFS slots, MAX_COMPILING=2, and run-to-host affinity)."""
+    scenario = SCENARIOS[scenario_key]
+    profiles = [scenario["pr_a"], scenario["pr_b"]]
+    host_names = [f"build{i + 1}" for i in range(hosts)]
+    # Pin each PR round-robin to the least-loaded host (matches dispatch-server.py affinity).
+    host_prs: dict[str, list[tuple[str, dict]]] = {h: [] for h in host_names}
+    for idx in range(prs):
+        target_host = host_names[idx % hosts]
+        host_prs[target_host].append((f"PR-{idx + 1}", profiles[idx % len(profiles)]))
+
+    first_order = (
+        "scope", "build", "prepare-api-tests", "api-shards", "team-admin-db",
+        "executor-tests", "typecheck", "unit-tests", "api-unit-tests", "images",
+    )
+    max_wall_s = 0.0
+    max_host_ram = 0.0
+    per_host_wall: dict[str, float] = {}
+
+    for h, assigned in host_prs.items():
+        if not assigned:
+            per_host_wall[h] = 0.0
+            continue
+        specs: list[JobSpec] = []
+        pr_names = [p for p, _ in assigned]
+        for pr_name, prof in assigned:
+            jobs, _ = _optimized_pr_jobs(pr_name, prof, cpu_scale)
+            specs.extend(jobs)
+        states = [JobState(spec=sp, remaining_overhead_s=sp.overhead_s, remaining_work_s=sp.work_s) for sp in specs]
+        warm_caches: set[str] = set()
+        slots: dict[int, JobState | None] = {s: None for s in range(1, SLOT_COUNT + 1)}
+        now = 0.0
+        peak_ram = 0.0
+
+        def deps_ok(st: JobState) -> bool:
+            return all(
+                all(o.finished_at is not None for o in states if o.spec.pr == st.spec.pr and o.spec.job_id == dep)
+                for dep in st.spec.needs
+            )
+
+        def pick_next():
+            running = [st for st in slots.values() if st is not None]
+            comp_now = sum(1 for st in running if st.spec.compiling)
+            comp_by_pr = {p: sum(1 for st in running if st.spec.pr == p and st.spec.compiling) for p in pr_names}
+            run_by_pr = {p: sum(1 for st in running if st.spec.pr == p) for p in pr_names}
+            building_prs = {st.spec.pr for st in running if st.spec.job_id in ("scope", "build")}
+            multi = len(pr_names) > 1
+            ready = [
+                st for st in states
+                if st.started_at is None and deps_ok(st)
+                and (not st.spec.compiling or (comp_now < 2 and (not multi or comp_by_pr[st.spec.pr] < 1)))
+                and not (multi and run_by_pr[st.spec.pr] >= 4 and any(o != st.spec.pr for o in building_prs))
+            ]
+            if not ready:
+                return None
+            return min(
+                ready,
+                key=lambda st: (
+                    run_by_pr[st.spec.pr] if multi else 0,
+                    first_order.index(st.spec.job_id) if st.spec.job_id in first_order else len(first_order),
+                    st.spec.pr,
+                    st.spec.name,
+                ),
+            )
+
+        while any(st.finished_at is None for st in states):
+            for s in range(1, SLOT_COUNT + 1):
+                if slots[s] is None:
+                    chosen = pick_next()
+                    if chosen is not None:
+                        chosen.started_at = now
+                        chosen.slot = s
+                        if chosen.spec.uses_cache and chosen.spec.uses_cache in warm_caches:
+                            chosen.cache_hit = True
+                        slots[s] = chosen
+            active = [(s, st) for s, st in slots.items() if st is not None]
+            if not active:
+                break
+            peak_ram = max(peak_ram, sum(st.spec.ram_gib for _, st in active))
+            total_demand = sum(min(6.0, st.spec.parallelism) for _, st in active if st.remaining_overhead_s <= 0)
+            cfs_scale = min(1.0, HOST_CPUS / total_demand) if total_demand > 0 else 1.0
+            now += dt
+            for s, st in active:
+                if st.remaining_overhead_s > 0:
+                    st.remaining_overhead_s = max(0.0, st.remaining_overhead_s - dt)
+                else:
+                    st.remaining_work_s = max(0.0, st.remaining_work_s - dt * cfs_scale)
+                if st.remaining_overhead_s <= 0 and st.remaining_work_s <= 0:
+                    st.finished_at = now
+                    if st.spec.populates_cache:
+                        warm_caches.add(st.spec.populates_cache)
+                    slots[s] = None
+
+        per_host_wall[h] = round(now / 60.0, 1)
+        max_wall_s = max(max_wall_s, now)
+        max_host_ram = max(max_host_ram, peak_ram)
+
+    return {
+        "scenario": scenario_key,
+        "hosts": hosts,
+        "prs": prs,
+        "total_min": round(max_wall_s / 60.0, 1),
+        "peak_host_ram_gib": round(max_host_ram, 1),
+        "per_host_min": per_host_wall,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Simulate build-1 running two PRs side by side.")
+    parser = argparse.ArgumentParser(description="Simulate build-1 (or an N-host build fleet) running PRs side by side.")
     parser.add_argument("--cpu-scale", type=float, default=1.0, help="CPU duration multiplier (1.0 = calibrated build-1; 1.25 = conservative)")
     parser.add_argument("--timeline", choices=list(SCENARIOS), default=None, help="Print per-slot timeline for one scenario")
+    parser.add_argument("--hosts", type=int, default=0, help="Simulate an N-host lane-pinned build fleet (e.g. --hosts 3 --prs 10)")
+    parser.add_argument("--prs", type=int, default=10, help="Number of concurrent PRs when --hosts is set (default: 10)")
     parser.add_argument("--json", action="store_true", help="Emit JSON results")
     parser.add_argument("--assert-target", action="store_true", help="Exit non-zero if any after_parallel scenario exceeds 30 min")
     args = parser.parse_args(argv)
+
+    if args.hosts > 0:
+        results = [simulate_fleet(key, hosts=args.hosts, prs=args.prs, cpu_scale=args.cpu_scale) for key in SCENARIOS]
+        if args.json:
+            print(json.dumps(results, indent=2))
+        else:
+            print(f"Build Fleet Simulation ({args.hosts} hosts x 12 CPUs / 60 GiB / 6 slots, {args.prs} concurrent PRs, cpu_scale={args.cpu_scale:.2f}x)")
+            print(f"{'Scenario':<22} | {'Wall Clock':>10} | {'Peak Host RAM':>13} | {'Status':>6}")
+            print("-" * 62)
+            for row in results:
+                ok = row["total_min"] <= TARGET_MAX_MINUTES and row["peak_host_ram_gib"] <= HOST_RAM_GIB
+                print(f"{row['scenario']:<22} | {row['total_min']:>7.1f} min | {row['peak_host_ram_gib']:>9.1f} GiB | {'PASS' if ok else 'FAIL':>6}")
+        ok = all(r["total_min"] <= TARGET_MAX_MINUTES and r["peak_host_ram_gib"] <= HOST_RAM_GIB for r in results)
+        return 0 if (not args.assert_target or ok) else 1
 
     if args.json:
         payload = {
