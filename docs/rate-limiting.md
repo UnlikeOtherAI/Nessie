@@ -76,7 +76,7 @@ are buckets in the table below (`threadMessageIp`, `agentWriteIp`,
   the synthetic zero-UUID system org with the true identity only as a hash in
   metadata.
 - **Ops visibility**: cumulative `checks` / `limited` / `storeErrors` /
-  `limitedByBucket` counters are exposed on `GET /api/ops/health`
+  `limitedByBucket` counters are exposed on `GET /api/v1/billing-platform/ops/health`
   (`rateLimit`). They are per-process since boot.
 - **Fail-open**: any store error (DB outage, missing migration) logs a loud
   `[rate-limit] FAIL-OPEN` line, increments `storeErrors`, and allows the
@@ -117,7 +117,7 @@ itself (login, refresh, bootstrap, SSO authorize, MCP OAuth, subscription
 device codes) keeps its own tighter bucket **in addition to** that floor — the
 floor is never a replacement for it.
 
-Exempt: `/api/health`, `/api/health/ready`, and the realtime SSE/WebSocket
+Exempt: `/api/v1/health`, `/api/v1/health/ready`, and the realtime SSE/WebSocket
 streaming endpoints carry no limits.
 
 ## 3) Buckets

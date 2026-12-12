@@ -356,10 +356,10 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
     }
     if (path === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 5 }
     if (path === '/api/direct-messages/unread') return { items: [] }
-    if (path === '/api/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
+    if (path === '/api/v1/billing-platform/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
     if (path === '/api/voice/capability') return { available: false }
-    if (path === '/api/announcements/banner') return null
-    if (path === '/api/billing/capability') {
+    if (path === '/api/v1/billing-platform/announcements/banner') return null
+    if (path === '/api/v1/billing-platform/billing/capability') {
       return {
         canManageBilling: false, canReadStatement: false,
         scope: { organisationId: ids.org, teamId: ids.team, tokenVersion: 0, userId: ids.user },

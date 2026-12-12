@@ -349,7 +349,7 @@ export const ApiPage = () => (
         </tr>
         <tr>
           <td>Cost and usage</td>
-          <td><code>/api/ledger</code>, <code>/api/billing</code></td>
+          <td><code>/api/v1/billing-platform/ledger</code>, <code>/api/v1/billing-platform/billing</code></td>
           <td>Token and cost accounting, budgets and run timings; separately, credits and top-ups. Owner only.</td>
         </tr>
         <tr>
@@ -399,8 +399,8 @@ export const ApiPage = () => (
         </tr>
         <tr>
           <td>Health</td>
-          <td><code>/api/health</code></td>
-          <td>Liveness and readiness, both public. <code>/api/health/ready</code> also checks the database.</td>
+          <td><code>/api/v1/health</code></td>
+          <td>Liveness and readiness, both public. <code>/api/v1/health/ready</code> also checks the database.</td>
         </tr>
       </tbody>
     </table>

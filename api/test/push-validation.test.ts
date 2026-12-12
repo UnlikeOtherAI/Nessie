@@ -8,7 +8,7 @@ import {
   parseFcmServiceAccount,
   PushValidationError,
   PUSH_VALIDATION_ERROR_CODES,
-} from '../src/services/push-validation.js'
+} from '../src/sections/billing-platform/services/push-validation.js'
 
 /**
  * Validation unit tests for the push-credentials surface. The live FCM token

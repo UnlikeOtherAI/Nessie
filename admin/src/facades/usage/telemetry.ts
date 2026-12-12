@@ -20,7 +20,7 @@ export const useTokenSummary = (groupBy: string, enabled: boolean) => {
     enabled,
     placeholderData: keepPreviousData,
     queryKey: usageKeys.tokenSummary(groupBy),
-    queryFn: () => apiClient.get(`/api/ledger/tokens/summary?groupBy=${groupBy}`),
+    queryFn: () => apiClient.get(`/api/v1/billing-platform/ledger/tokens/summary?groupBy=${groupBy}`),
   })
 }
 
@@ -29,7 +29,7 @@ export const useMonthlyEstimate = (enabled: boolean) => {
   return useQuery<MonthlyEstimate>({
     enabled,
     queryKey: usageKeys.tokenEstimate,
-    queryFn: () => apiClient.get('/api/ledger/tokens/monthly-estimate'),
+    queryFn: () => apiClient.get('/api/v1/billing-platform/ledger/tokens/monthly-estimate'),
   })
 }
 
@@ -38,7 +38,7 @@ export const useUsageByOutcome = (enabled: boolean) => {
   return useQuery<OutcomeUsageSummary>({
     enabled,
     queryKey: usageKeys.tokenByOutcome,
-    queryFn: () => apiClient.get('/api/ledger/tokens/by-outcome'),
+    queryFn: () => apiClient.get('/api/v1/billing-platform/ledger/tokens/by-outcome'),
   })
 }
 
@@ -47,7 +47,7 @@ export const useFileUsage = (enabled: boolean) => {
   return useQuery<FileUsageSummary>({
     enabled,
     queryKey: usageKeys.fileSummary,
-    queryFn: () => apiClient.get('/api/ledger/files/summary'),
+    queryFn: () => apiClient.get('/api/v1/billing-platform/ledger/files/summary'),
   })
 }
 
@@ -58,6 +58,7 @@ export const useConnectorUsage = (groupBy: string, enabled: boolean) => {
     enabled,
     placeholderData: keepPreviousData,
     queryKey: usageKeys.connectorSummary(groupBy),
-    queryFn: () => apiClient.get(`/api/ledger/connectors/summary?groupBy=${groupBy}`),
+    queryFn: () =>
+      apiClient.get(`/api/v1/billing-platform/ledger/connectors/summary?groupBy=${groupBy}`),
   })
 }

@@ -15,7 +15,7 @@ import {
   teamModelsDisabledInUse,
   workWaitingForComputers,
 } from './admin-overview-counts.js'
-import { listOrganizationTriggers } from './trigger-crud.js'
+import { listOrganizationTriggers } from '../../../services/trigger-crud.js'
 import {
   listOrganisationMemberInvitations,
   UoaRosterIdentityError,
@@ -23,12 +23,12 @@ import {
   UoaRosterUnavailableError,
   withUoaOrgRosterSubjectAssertion,
   type UoaRosterDeps,
-} from './uoa-org-roster.js'
+} from '../../../services/uoa-org-roster.js'
 
 /**
- * Admin › Overview's read (`GET /api/admin/overview`): only what needs a
- * decision, each item under the gate of the page it opens, so an item is never
- * shown to somebody that page would refuse:
+ * Admin › Overview's read (`GET /api/v1/billing-platform/overview`): only what
+ * needs a decision, each item under the gate of the page it opens, so an item
+ * is never shown to somebody that page would refuse:
  *
  * - invitations not yet accepted, and automatic team access rules to
  *   re-authorise — the sign-in provider's administration standing, as People;

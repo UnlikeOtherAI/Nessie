@@ -57,7 +57,7 @@ const main = async () => {
   let browser
   try {
     await Promise.all([
-      waitFor(`${apiUrl}/api/health`, async (response) => response.status === 200),
+      waitFor(`${apiUrl}/api/v1/health`, async (response) => response.status === 200),
       waitFor(adminUrl, async (response) => response.status === 200 && (await response.text()).includes('@vite/client')),
     ])
     console.log('knowledge-markdown e2e: services ready')

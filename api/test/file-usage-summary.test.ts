@@ -5,7 +5,7 @@ import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerLedgerRoutes } from '../src/routes/ledger.js'
+import { registerLedgerRoutes } from '../src/sections/billing-platform/routes/ledger.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-00000000000a'
@@ -47,16 +47,18 @@ test('file usage summary reports current storage and transfer bytes', async () =
     },
   } as unknown as PrismaClient
 
-  registerLedgerRoutes(app, {
-    prisma,
-    requireActorContext: () => actorContext,
-    requireOwner: () => true,
-  } as unknown as Parameters<typeof registerLedgerRoutes>[1])
+  await app.register(async (scoped) => {
+    registerLedgerRoutes(scoped, {
+      prisma,
+      requireActorContext: () => actorContext,
+      requireOwner: () => true,
+    } as unknown as Parameters<typeof registerLedgerRoutes>[1])
+  }, { prefix: '/api/v1/billing-platform' })
 
   try {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/ledger/files/summary',
+      url: '/api/v1/billing-platform/ledger/files/summary',
     })
 
     assert.equal(response.statusCode, 200)

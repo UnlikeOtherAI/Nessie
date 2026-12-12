@@ -6,17 +6,17 @@ import { PrismaClient } from '@prisma/client'
 import { recomputeTokenLedgerCosts } from '@nessie/runtime'
 import { parseOrganizationId, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { getLocalUsage } from '../src/services/local-usage.js'
-import { getTokenUsageSummary } from '../src/services/token-ledger.js'
+import { getLocalUsage } from '../src/sections/billing-platform/services/local-usage.js'
+import { getTokenUsageSummary } from '../src/sections/billing-platform/services/token-ledger.js'
 import {
   modelServicePricingNeeded,
   writeModelServicePrices,
-} from '../src/services/model-service-pricing.js'
+} from '../src/sections/billing-platform/services/model-service-pricing.js'
 import {
   createPricingProfile,
   deletePricingProfile,
   PricingProfileError,
-} from '../src/services/pricing-profiles.js'
+} from '../src/sections/billing-platform/services/pricing-profiles.js'
 
 // Admin › Usage and limits reads named usage from the local ledger, and the
 // model service's published prices are its default estimate. Both are raw SQL

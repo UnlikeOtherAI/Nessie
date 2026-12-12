@@ -1,13 +1,16 @@
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
+import {
+  RATE_LIMIT_BUCKETS,
+  rateLimitForRules,
+  type RateLimiter,
+} from '../../../platform/rate-limit.js'
 import type {
   OpsHealthResponse,
   OpsRateLimit,
   ReadinessResponse,
   WorkerHealthStatus,
 } from '../contracts/ops-budget.js'
-import { RATE_LIMIT_BUCKETS, rateLimitForRules } from '../routes/auth-rate-limit.js'
-import type { RateLimiter } from './rate-limit.js'
 
 // The worker refreshes heartbeatAt on its runner rows every 30s (worker/src/index.ts
 // -> registerExecutionRunners), unconditionally — it writes heartbeatAt on every
@@ -135,7 +138,7 @@ const emptyInstanceStats = (): OpsRateLimit['thisInstance'] => ({
 // they are deployment-wide infrastructure. The queue counts, worker health, and
 // dead-job rows below are therefore deployment-global, while dead-letter mailbox
 // data IS org-scoped. The platform-admin role this note used to ask for now
-// exists and gates the route: `GET /api/ops/health` requires `User.superAdmin`
+// exists and gates the route: `GET /api/v1/billing-platform/ops/health` requires `User.superAdmin`
 // (`routes/health.ts`), not an org owner. The dead-job error text stays capped
 // regardless, so one caller's view can never dump arbitrary payload data.
 export const getOpsHealth = async (

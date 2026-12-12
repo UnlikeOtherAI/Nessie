@@ -227,7 +227,7 @@ When ready to split a section into an independent server/deployable:
 | --- | --- | --- |
 | Phase 0 | Platform core (`api/src/platform/`), section registry, `lint-api-sections` gate, declarative `rateLimitBucket` | Complete |
 | Phase 1 (Pilot) | `inference` (`/api/v1/inference/*` — control plane, org & team model catalog, model tiers, subscriptions, local inference) | Complete |
-| Phase 2 | `billing-platform`, `identity` | Planned |
+| Phase 2 | `billing-platform` (Complete), `identity` (Planned) | In progress |
 | Phase 3 | `tasks`, `knowledge` | Planned |
 | Phase 4 | `messaging`, `comms` | Planned |
 | Phase 5 | `agents`, `workflows` | Planned |
@@ -287,3 +287,52 @@ Base prefix: `/api/v1/inference`
 | `POST` | `/local/daemon/attempts/frame` | `/api/local-inference/daemon/attempts/frame` |
 | `POST` | `/local/daemon/attempts/result` | `/api/local-inference/daemon/attempts/result` |
 | `POST` | `/local/daemon/attempts/termination` | `/api/local-inference/daemon/attempts/termination` |
+
+### `billing-platform` Section Canonical Route Table
+
+Base prefix: `/api/v1/billing-platform` (root liveness/readiness probes `/api/v1/health` and `/api/v1/health/ready` live on `createApiServerShell`)
+
+| Method | Path | Replaces |
+| --- | --- | --- |
+| `GET` | `/overview` | `/api/admin/overview` |
+| `GET`, `POST` | `/feedback` | `/api/feedback` |
+| `GET` | `/ops/health` | `/api/ops/health` |
+| `GET` | `/announcements` | `/api/platform/announcements` |
+| `GET`, `PUT` | `/announcements/banner` | `GET /api/announcements/banner`, `PUT /api/platform/announcements/banner` |
+| `GET`, `POST` | `/news` | `GET /api/news`, `POST /api/platform/announcements/news` |
+| `POST` | `/news/read` | `/api/news/read` |
+| `PATCH` | `/news/preferences` | `/api/news/preferences` |
+| `PUT`, `DELETE` | `/news/:id` | `/api/platform/announcements/news/:id` (`DELETE` returns `204`) |
+| `GET`, `POST` | `/news/:id/image` | `GET /api/news/:id/image`, `POST /api/platform/announcements/news/:id/image` |
+| `GET` | `/push/status` | `/api/platform/push/status` |
+| `PUT`, `DELETE` | `/push/apns` | `/api/platform/push/apns` |
+| `PUT`, `DELETE` | `/push/fcm` | `/api/platform/push/fcm` |
+| `POST` | `/push/test` | `/api/platform/push/test` |
+| `GET` | `/billing/capability` | `/api/billing/capability` |
+| `GET` | `/billing/credits` | `/api/billing/credits` |
+| `POST` | `/billing/credits/top-ups/:offerId` | `/api/billing/credits/top-ups/:offerId` |
+| `POST` | `/billing/credits/auto-top-up/options/:optionId/setup` | `/api/billing/credits/auto-top-up/options/:optionId/setup` |
+| `POST` | `/billing/credits/auto-top-up/options/:optionId/select` | `/api/billing/credits/auto-top-up/options/:optionId/select` |
+| `POST` | `/billing/credits/auto-top-up/disable` | `/api/billing/credits/auto-top-up/disable` |
+| `POST` | `/billing/credits/auto-top-up/recover` | `/api/billing/credits/auto-top-up/recover` |
+| `GET` | `/billing/recurring-addons` | `/api/billing/recurring-addons` |
+| `POST` | `/billing/recurring-addons/offers/:offerId/subscribe` | `/api/billing/recurring-addons/offers/:offerId/subscribe` |
+| `POST` | `/billing/recurring-addons/subscriptions/:subscriptionId/cancellation/preview` | `/api/billing/recurring-addons/subscriptions/:subscriptionId/cancellation/preview` |
+| `POST` | `/billing/recurring-addons/cancellation/confirm` | `/api/billing/recurring-addons/cancellation/confirm` |
+| `GET` | `/billing/statement` | `/api/billing/statement` |
+| `POST` | `/billing/actions/upgrade`, `/billing/actions/portal` | `/api/billing/actions/upgrade`, `/api/billing/actions/portal` |
+| `POST` | `/billing/cancellation/preview` | `/api/billing/cancellation/preview` |
+| `POST` | `/billing/cancellation/confirm` | `/api/billing/cancellation/confirm` |
+| `GET` | `/ledger/usage` | `/api/ledger/usage` |
+| `GET` | `/ledger/tokens/summary` | `/api/ledger/tokens/summary` |
+| `GET` | `/ledger/runs/timing` | `/api/ledger/runs/timing` |
+| `GET` | `/ledger/tokens/by-outcome` | `/api/ledger/tokens/by-outcome` |
+| `GET` | `/ledger/connectors/summary` | `/api/ledger/connectors/summary` |
+| `GET` | `/ledger/files/summary` | `/api/ledger/files/summary` |
+| `GET` | `/ledger/tokens/monthly-estimate` | `/api/ledger/tokens/monthly-estimate` |
+| `GET`, `POST` | `/ledger/tokens/pricing` | `/api/ledger/tokens/pricing` |
+| `POST` | `/ledger/tokens/pricing/sync` | `/api/ledger/tokens/pricing/sync` |
+| `DELETE` | `/ledger/tokens/pricing/:profileId` | `/api/ledger/tokens/pricing/:profileId` |
+| `POST` | `/ledger/tokens/recompute-costs` | `/api/ledger/tokens/recompute-costs` |
+| `GET` | `/ledger/budgets` | `/api/ledger/budgets` |
+| `PUT`, `DELETE` | `/ledger/budget` | `/api/ledger/budget` |

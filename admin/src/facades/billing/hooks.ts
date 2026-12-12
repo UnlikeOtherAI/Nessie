@@ -81,7 +81,7 @@ export const useUoaBillingCapability = () => {
   return useQuery<UoaBillingCapability>({
     enabled: scope !== null,
     queryKey: billingCapabilityKey(scope),
-    queryFn: () => apiClient.get('/api/billing/capability'),
+    queryFn: () => apiClient.get('/api/v1/billing-platform/billing/capability'),
     refetchOnWindowFocus: false,
     retry: false,
     staleTime: 0,
@@ -96,7 +96,7 @@ export const useUoaBillingCredits = () => {
     queryKey: billingCreditsKey(capability.data?.scope ?? {
       organisationId: 'pending', teamId: 'pending', tokenVersion: -1, userId: 'pending',
     }),
-    queryFn: () => apiClient.get('/api/billing/credits'),
+    queryFn: () => apiClient.get('/api/v1/billing-platform/billing/credits'),
     refetchOnWindowFocus: false,
     retry: false,
     staleTime: 0,
@@ -111,7 +111,7 @@ export const useUoaBillingRecurringAddons = () => {
     queryKey: billingRecurringAddonsKey(capability.data?.scope ?? {
       organisationId: 'pending', teamId: 'pending', tokenVersion: -1, userId: 'pending',
     }),
-    queryFn: () => apiClient.get('/api/billing/recurring-addons'),
+    queryFn: () => apiClient.get('/api/v1/billing-platform/billing/recurring-addons'),
     refetchOnWindowFocus: false,
     retry: false,
     staleTime: 0,
@@ -130,7 +130,8 @@ const invalidateFunding = (
 export const useUoaBillingCreditTopUp = () => {
   const apiClient = useApiClient()
   return useMutation<BillingHostedRedirectResponse, unknown, string>({
-    mutationFn: (offerId) => apiClient.post(`/api/billing/credits/top-ups/${offerId}`),
+    mutationFn: (offerId) =>
+      apiClient.post(`/api/v1/billing-platform/billing/credits/top-ups/${offerId}`),
   })
 }
 
@@ -138,7 +139,7 @@ export const useUoaBillingAutoTopUpSetup = () => {
   const apiClient = useApiClient()
   return useMutation<BillingHostedRedirectResponse, unknown, string>({
     mutationFn: (optionId) => apiClient.post(
-      `/api/billing/credits/auto-top-up/options/${optionId}/setup`,
+      `/api/v1/billing-platform/billing/credits/auto-top-up/options/${optionId}/setup`,
     ),
   })
 }
@@ -148,7 +149,7 @@ export const useUoaBillingAutoTopUpSelect = () => {
   const queryClient = useQueryClient()
   return useMutation<void, unknown, string>({
     mutationFn: (optionId) => apiClient.post(
-      `/api/billing/credits/auto-top-up/options/${optionId}/select`,
+      `/api/v1/billing-platform/billing/credits/auto-top-up/options/${optionId}/select`,
     ),
     onSuccess: () => invalidateFunding(queryClient),
   })
@@ -158,7 +159,7 @@ export const useUoaBillingAutoTopUpDisable = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation<void>({
-    mutationFn: () => apiClient.post('/api/billing/credits/auto-top-up/disable'),
+    mutationFn: () => apiClient.post('/api/v1/billing-platform/billing/credits/auto-top-up/disable'),
     onSuccess: () => invalidateFunding(queryClient),
   })
 }
@@ -166,7 +167,7 @@ export const useUoaBillingAutoTopUpDisable = () => {
 export const useUoaBillingAutoTopUpRecover = () => {
   const apiClient = useApiClient()
   return useMutation<BillingHostedRedirectResponse>({
-    mutationFn: () => apiClient.post('/api/billing/credits/auto-top-up/recover'),
+    mutationFn: () => apiClient.post('/api/v1/billing-platform/billing/credits/auto-top-up/recover'),
   })
 }
 
@@ -174,7 +175,7 @@ export const useUoaBillingRecurringAddonCheckout = () => {
   const apiClient = useApiClient()
   return useMutation<BillingHostedRedirectResponse, unknown, string>({
     mutationFn: (offerId) => apiClient.post(
-      `/api/billing/recurring-addons/offers/${offerId}/subscribe`,
+      `/api/v1/billing-platform/billing/recurring-addons/offers/${offerId}/subscribe`,
     ),
   })
 }
@@ -183,7 +184,7 @@ export const useUoaBillingRecurringAddonCancellationPreview = () => {
   const apiClient = useApiClient()
   return useMutation<BillingRecurringAddonCancellationPreviewV1, unknown, string>({
     mutationFn: (subscriptionId) => apiClient.post(
-      `/api/billing/recurring-addons/subscriptions/${subscriptionId}/cancellation/preview`,
+      `/api/v1/billing-platform/billing/recurring-addons/subscriptions/${subscriptionId}/cancellation/preview`,
     ),
   })
 }
@@ -197,7 +198,7 @@ export const useUoaBillingRecurringAddonCancellationConfirm = () => {
     { choice: 'cancel_addon'; idempotency_key: string; preview_token: string }
   >({
     mutationFn: (request) => apiClient.post(
-      '/api/billing/recurring-addons/cancellation/confirm', request,
+      '/api/v1/billing-platform/billing/recurring-addons/cancellation/confirm', request,
     ),
     onSuccess: () => invalidateFunding(queryClient),
   })
@@ -211,7 +212,7 @@ export const useUoaBillingStatement = () => {
     queryKey: billingStatementKey(capability.data?.scope ?? {
       organisationId: 'pending', teamId: 'pending', tokenVersion: -1, userId: 'pending',
     }),
-    queryFn: () => apiClient.get('/api/billing/statement'),
+    queryFn: () => apiClient.get('/api/v1/billing-platform/billing/statement'),
     refetchOnWindowFocus: false,
     retry: false,
     staleTime: 0,
@@ -221,14 +222,14 @@ export const useUoaBillingStatement = () => {
 export const useUoaBillingHostedAction = () => {
   const apiClient = useApiClient()
   return useMutation<BillingHostedRedirectResponse, unknown, 'portal' | 'upgrade'>({
-    mutationFn: (id) => apiClient.post(`/api/billing/actions/${id}`),
+    mutationFn: (id) => apiClient.post(`/api/v1/billing-platform/billing/actions/${id}`),
   })
 }
 
 export const useUoaBillingCancellationPreview = () => {
   const apiClient = useApiClient()
   return useMutation<BillingCancellationPreviewV1>({
-    mutationFn: () => apiClient.post('/api/billing/cancellation/preview'),
+    mutationFn: () => apiClient.post('/api/v1/billing-platform/billing/cancellation/preview'),
   })
 }
 
@@ -240,7 +241,8 @@ export const useUoaBillingCancellationConfirm = () => {
     unknown,
     BillingCancellationConfirmRequest
   >({
-    mutationFn: (request) => apiClient.post('/api/billing/cancellation/confirm', request),
+    mutationFn: (request) =>
+      apiClient.post('/api/v1/billing-platform/billing/cancellation/confirm', request),
     onSuccess: () => invalidateFunding(queryClient),
   })
 }

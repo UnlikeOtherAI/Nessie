@@ -13,7 +13,7 @@ test('customer credits page cannot import Nessie operational billing logic', () 
   assert.match(source, /UoaBillingCreditsPanel/)
   assert.match(source, /UoaBillingRecurringAddonsPanel/)
   assert.match(source, /UoaBillingStatementPanel/)
-  assert.doesNotMatch(source, /\/api\/ledger\//)
+  assert.doesNotMatch(source, /\/api\/v1\/billing-platform\/ledger\//)
   assert.doesNotMatch(source, /BudgetManager/)
   assert.doesNotMatch(source, /PricingManager/)
   assert.doesNotMatch(source, /Estimated Cost/)
@@ -40,15 +40,15 @@ test('local calculations remain on the owner-only operations surfaces', () => {
   // pins is that each page is still owner-gated, not where the words live.
   for (const [name, source] of Object.entries(pages)) {
     assert.match(source, /<OwnerGate>/, `${name} is owner-gated`)
-    assert.doesNotMatch(source, /\/api\/billing\//, `${name} reads no billing projection`)
+    assert.doesNotMatch(source, /\/api\/v1\/billing-platform\/billing\//, `${name} reads no billing projection`)
     assert.doesNotMatch(source, /UoaBilling/, `${name} renders no billing panel`)
   }
   assert.match(pages.usage, /LocalUsageSection/)
   assert.match(pages.usage, /BudgetsSection/)
   assert.doesNotMatch(pages.usage, /TelemetrySections|PricingDialog/)
-  assert.match(facade, /\/api\/ledger\/usage/)
-  assert.match(facade, /\/api\/ledger\/tokens\/summary/)
-  assert.doesNotMatch(facade, /\/api\/billing\//)
+  assert.match(facade, /\/api\/v1\/billing-platform\/ledger\/usage/)
+  assert.match(facade, /\/api\/v1\/billing-platform\/ledger\/tokens\/summary/)
+  assert.doesNotMatch(facade, /\/api\/v1\/billing-platform\/billing\//)
 
   assert.match(router, /path: '\/admin\/usage', element: lazyElement\(UsagePage/)
   assert.match(router, /path: '\/admin\/advanced\/telemetry', element: lazyElement\(TelemetryPage/)

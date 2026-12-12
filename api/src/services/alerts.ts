@@ -12,7 +12,7 @@ import {
 import { z } from 'zod'
 
 import { TeamInvitationAlertMetadataSchema, type UserAlertRecord } from '../contracts/alerts.js'
-import { withBudgetScopeNames } from './budget-scope-names.js'
+import { withBudgetScopeNames } from '../sections/billing-platform/public.js'
 
 // User alerts (#246): org-scoped, per-user reads of the durable UserAlert
 // store. Every query is pinned to BOTH the caller's organization and the

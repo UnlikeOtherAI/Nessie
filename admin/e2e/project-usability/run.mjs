@@ -167,7 +167,7 @@ const clearFixtureKnowledge = async (projectId) => {
 
 const main = async () => {
   if (!databaseUrl()) skip('DATABASE_URL is not set')
-  if (!(await reachable(`${API_URL}/api/health`))) skip(`API is not reachable at ${API_URL}`)
+  if (!(await reachable(`${API_URL}/api/v1/health`))) skip(`API is not reachable at ${API_URL}`)
   if (!(await reachable(ADMIN_URL))) skip(`admin is not reachable at ${ADMIN_URL}`)
   const seed = await seedTeam({ output: () => '' })
   const cleanupFailures = []

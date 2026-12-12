@@ -45,6 +45,46 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'api/src/sections/inference/routes/local-executor-host.ts -> api/src/routes/executor-route-errors',
     'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
   ],
+  [
+    'api/src/sections/billing-platform/routes/admin-overview.ts -> api/src/services/uoa-organization-administration',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/billing-platform/routes/admin-overview.ts -> api/src/services/uoa-org-roster',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/billing-platform/routes/ledger.ts -> api/src/services/run-timing-summary',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/billing-platform/services/admin-overview-counts.ts -> api/src/services/accounts/account-reads',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/billing-platform/services/admin-overview-counts.ts -> api/src/services/accounts/account-sources',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/billing-platform/services/admin-overview-counts.ts -> api/src/services/agent-model-pins',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/billing-platform/services/admin-overview.ts -> api/src/services/trigger-crud',
+    'Moves to sections/workflows/public.ts when the workflows section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/billing-platform/services/admin-overview.ts -> api/src/services/uoa-org-roster',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/billing-platform/services/feedback.ts -> api/src/services/attachments',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/billing-platform/services/feedback.ts -> api/src/services/github',
+    'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
+  ],
 ])
 
 const IMPORT_RE = /(?:import|export)\s+(?:type\s+)?[\s\S]*?\s+from\s+['"](\.\.?\/[^'"]+)['"]|import\s*\(\s*['"](\.\.?\/[^'"]+)['"]\s*\)/g

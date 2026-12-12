@@ -127,7 +127,7 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
       } })
     }
     if (path.endsWith('/conversation-suggestions')) return json({ questions: [], generatedAt: null })
-    if (path === '/api/news') return json({ articles: [], unreadCount: 0, notificationsMuted: false })
+    if (path === '/api/v1/billing-platform/news') return json({ articles: [], unreadCount: 0, notificationsMuted: false })
     if (path === `/api/projects/${ids.project}/boards`) return json([board])
     if (path.endsWith('/tasks') && path.includes('/boards/')) {
       if (denied) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Access removed' } } })

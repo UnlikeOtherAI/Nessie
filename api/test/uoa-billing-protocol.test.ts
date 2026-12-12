@@ -16,7 +16,7 @@ import {
   parseBillingCreditsV1,
   parseBillingHostedRedirectResponse,
   parseBillingStatementV2,
-} from '../src/services/uoa-billing-protocol.js'
+} from '../src/sections/billing-platform/services/uoa-billing-protocol.js'
 
 describe('public UOA billing protocol consumer', () => {
   it('accepts the public package fixtures at every Nessie API boundary', () => {

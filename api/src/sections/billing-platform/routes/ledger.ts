@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { z } from 'zod'
 
 import {
   deleteBudget,
@@ -12,6 +13,19 @@ import {
   LocalUsageResponseSchema,
 } from '@nessie/schemas'
 import { LedgerAgentModelCatalogError } from '@nessie/team-admin'
+
+import {
+  createApiResponse,
+  parseInput,
+  parseRequest,
+  sendApiError,
+  sendCreated,
+  sendNoContent,
+} from '../../../platform/http.js'
+import {
+  clampRunTimingLimit,
+  getRecentRunTimings,
+} from '../../../services/run-timing-summary.js'
 import {
   BudgetScopeIdSchema,
   BudgetScopeTypeSchema,
@@ -19,7 +33,7 @@ import {
   SetBudgetBodySchema,
   SetPricingProfileBodySchema,
 } from '../contracts/ops-budget.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import type { BillingPlatformSectionDeps } from '../deps.js'
 import { withBudgetScopeNames } from '../services/budget-scope-names.js'
 import { getLocalUsage } from '../services/local-usage.js'
 import {
@@ -38,11 +52,51 @@ import {
   getTokenUsageSummary,
   listPricingProfiles,
 } from '../services/token-ledger.js'
-import {
-  clampRunTimingLimit,
-  getRecentRunTimings,
-} from '../services/run-timing-summary.js'
-import type { RouteDeps } from './types.js'
+
+const LocalUsageQuerySchema = z.object({
+  by: LocalUsageBySchema.optional(),
+  period: LocalUsagePeriodSchema.optional(),
+})
+
+const DateRangeQuerySchema = z.object({
+  from: z.string().optional(),
+  to: z.string().optional(),
+})
+
+const TokenSummaryQuerySchema = DateRangeQuerySchema.extend({
+  actorId: z.string().optional(),
+  agentId: z.string().optional(),
+  channelId: z.string().optional(),
+  groupBy: z.string().optional(),
+  model: z.string().optional(),
+  projectId: z.string().optional(),
+  provider: z.string().optional(),
+  runId: z.string().optional(),
+  teamId: z.string().optional(),
+  userId: z.string().optional(),
+})
+
+const RunTimingQuerySchema = z.object({
+  limit: z.string().optional(),
+})
+
+const ConnectorSummaryQuerySchema = DateRangeQuerySchema.extend({
+  agentId: z.string().optional(),
+  channelId: z.string().optional(),
+  connectorId: z.string().optional(),
+  connectorType: z.string().optional(),
+  groupBy: z.string().optional(),
+  userId: z.string().optional(),
+})
+
+const PricingProfileParamsSchema = z.object({
+  profileId: z.string().min(1),
+})
+
+const DeleteBudgetQuerySchema = z.object({
+  scopeId: BudgetScopeIdSchema,
+  scopeType: BudgetScopeTypeSchema,
+})
 
 /**
  * The owner's local usage, estimates, prices and budgets — Admin › Usage and
@@ -50,7 +104,13 @@ import type { RouteDeps } from './types.js'
  * owner-only, and none of it is the billing service's credits, which have
  * their own page and never render beside these figures.
  */
-export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerLedgerRoutes = (
+  app: FastifyInstance,
+  deps: Pick<
+    BillingPlatformSectionDeps,
+    'config' | 'ledgerIdentity' | 'prisma' | 'requireActorContext' | 'requireOwner'
+  >,
+): void => {
   const { prisma, requireActorContext, requireOwner } = deps
   // Read when a route needs the model service, not at registration: the
   // routes that never reach it need no model configuration.
@@ -77,50 +137,34 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   // or year, named, with another person's private agents folded into one row.
   // The published prices are refreshed first when an estimate would otherwise
   // be missing, so the page never shows $0.00 for work that cost money.
-  app.get('/api/ledger/usage', async (request, reply) => {
+  app.get('/ledger/usage', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOwner(actorContext, reply)) return reply
 
-    const query = request.query as { by?: string; period?: string }
-    const by = LocalUsageBySchema.safeParse(query.by ?? 'team')
-    const period = LocalUsagePeriodSchema.safeParse(query.period ?? 'month')
-    if (!by.success || !period.success) {
-      sendApiError(reply, 400, 'INVALID_INPUT', 'by must be team, agent or person; period week, month or year')
-      return reply
-    }
+    const query = parseInput(LocalUsageQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
 
     await ensureModelServicePricing(pricingDeps(), actorContext)
     const usage = await getLocalUsage(prisma, {
-      by: by.data,
+      by: query.by ?? 'team',
       organizationId: actorContext.tenant.organizationId,
-      period: period.data,
+      period: query.period ?? 'month',
       viewerUserId: actorContext.actor.actorId,
     })
     return createApiResponse(LocalUsageResponseSchema.parse(usage))
   })
 
-  app.get('/api/ledger/tokens/summary', async (request, reply) => {
+  app.get('/ledger/tokens/summary', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOwner(actorContext, reply)) return reply
 
+    const query = parseInput(TokenSummaryQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+
     await ensureModelServicePricing(pricingDeps(), actorContext)
-    const query = request.query as Record<string, string | undefined>
-    const summary = await getTokenUsageSummary(prisma, actorContext.tenant.organizationId, {
-      projectId: query['projectId'],
-      teamId: query['teamId'],
-      channelId: query['channelId'],
-      runId: query['runId'],
-      agentId: query['agentId'],
-      userId: query['userId'],
-      actorId: query['actorId'],
-      provider: query['provider'],
-      model: query['model'],
-      from: query['from'],
-      to: query['to'],
-      groupBy: query['groupBy'],
-    })
+    const summary = await getTokenUsageSummary(prisma, actorContext.tenant.organizationId, query)
 
     return createApiResponse(summary)
   })
@@ -128,16 +172,18 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   // Owner-only run stage-latency diagnostics: recent per-run wall-clock
   // breakdowns (queue wait / inference / tool) from worker `run.timing` events.
   // Wall-clock only — no cost data (that stays with Ledger/UOA).
-  app.get('/api/ledger/runs/timing', async (request, reply) => {
+  app.get('/ledger/runs/timing', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOwner(actorContext, reply)) return reply
 
-    const query = request.query as Record<string, string | undefined>
+    const query = parseInput(RunTimingQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+
     const rows = await getRecentRunTimings(
       prisma,
       actorContext.tenant.organizationId,
-      clampRunTimingLimit(query['limit']),
+      clampRunTimingLimit(query.limit),
     )
 
     return createApiResponse({ runs: rows })
@@ -146,55 +192,54 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   // Owner-only: local token spend split by run outcome (completed/failed/
   // cancelled/…), so failed-run spend is visible and attributable. Local ops
   // telemetry only — never UOA customer credits.
-  app.get('/api/ledger/tokens/by-outcome', async (request, reply) => {
+  app.get('/ledger/tokens/by-outcome', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOwner(actorContext, reply)) return reply
 
-    const query = request.query as Record<string, string | undefined>
-    const summary = await getRunOutcomeUsageSummary(prisma, actorContext.tenant.organizationId, {
-      from: query['from'],
-      to: query['to'],
-    })
+    const query = parseInput(DateRangeQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+
+    const summary = await getRunOutcomeUsageSummary(
+      prisma,
+      actorContext.tenant.organizationId,
+      query,
+    )
 
     return createApiResponse(summary)
   })
 
-  app.get('/api/ledger/connectors/summary', async (request, reply) => {
+  app.get('/ledger/connectors/summary', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOwner(actorContext, reply)) return reply
 
-    const query = request.query as Record<string, string | undefined>
-    const summary = await getConnectorUsageSummary(prisma, actorContext.tenant.organizationId, {
-      connectorType: query['connectorType'],
-      agentId: query['agentId'],
-      userId: query['userId'],
-      channelId: query['channelId'],
-      connectorId: query['connectorId'],
-      from: query['from'],
-      to: query['to'],
-      groupBy: query['groupBy'],
-    })
+    const query = parseInput(ConnectorSummaryQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+
+    const summary = await getConnectorUsageSummary(
+      prisma,
+      actorContext.tenant.organizationId,
+      query,
+    )
 
     return createApiResponse(summary)
   })
 
-  app.get('/api/ledger/files/summary', async (request, reply) => {
+  app.get('/ledger/files/summary', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOwner(actorContext, reply)) return reply
 
-    const query = request.query as Record<string, string | undefined>
-    const summary = await getFileUsageSummary(prisma, actorContext.tenant.organizationId, {
-      from: query['from'],
-      to: query['to'],
-    })
+    const query = parseInput(DateRangeQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+
+    const summary = await getFileUsageSummary(prisma, actorContext.tenant.organizationId, query)
 
     return createApiResponse(summary)
   })
 
-  app.get('/api/ledger/tokens/monthly-estimate', async (request, reply) => {
+  app.get('/ledger/tokens/monthly-estimate', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOwner(actorContext, reply)) return reply
@@ -203,7 +248,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return createApiResponse(estimate)
   })
 
-  app.get('/api/ledger/tokens/pricing', async (request, reply) => {
+  app.get('/ledger/tokens/pricing', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOwner(actorContext, reply)) return reply
@@ -215,7 +260,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
 
   // Model pricing's "Update from the model service": read the published prices
   // now, as the owner, and value past usage that still has no estimate.
-  app.post('/api/ledger/tokens/pricing/sync', async (request, reply) => {
+  app.post('/ledger/tokens/pricing/sync', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOwner(actorContext, reply)) return reply
@@ -228,7 +273,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     }
   })
 
-  app.post('/api/ledger/tokens/pricing', async (request, reply) => {
+  app.post('/ledger/tokens/pricing', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOwner(actorContext, reply)) return reply
@@ -254,32 +299,38 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
         },
         actorContext,
       )
-      return reply.code(201).send(createApiResponse(profile))
+      return sendCreated(reply, profile)
     } catch (error) {
       if (sendPricingError(reply, error)) return reply
       throw error
     }
   })
 
-  app.delete('/api/ledger/tokens/pricing/:profileId', async (request, reply) => {
+  app.delete('/ledger/tokens/pricing/:profileId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOwner(actorContext, reply)) return reply
 
-    const { profileId } = request.params as { profileId: string }
+    const parsed = parseRequest({ params: PricingProfileParamsSchema }, request, reply)
+    if (!parsed) return reply
     try {
-      await deletePricingProfile(prisma, profileId, actorContext.tenant.organizationId, actorContext)
+      await deletePricingProfile(
+        prisma,
+        parsed.params.profileId,
+        actorContext.tenant.organizationId,
+        actorContext,
+      )
     } catch (error) {
       if (sendPricingError(reply, error)) return reply
       throw error
     }
-    return reply.code(204).send()
+    return sendNoContent(reply)
   })
 
   // Value historical usage that was logged before pricing existed (those events
   // stay $0 because cost is computed at write time). Re-prices only still-null
   // events with the current pricing; already-priced rows are untouched.
-  app.post('/api/ledger/tokens/recompute-costs', async (request, reply) => {
+  app.post('/ledger/tokens/recompute-costs', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOwner(actorContext, reply)) return reply
@@ -310,7 +361,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return Boolean(team)
   }
 
-  app.get('/api/ledger/budgets', async (request, reply) => {
+  app.get('/ledger/budgets', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOwner(actorContext, reply)) return reply
@@ -321,7 +372,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return createApiResponse(BudgetStatusResponseSchema.array().parse(named))
   })
 
-  app.put('/api/ledger/budget', async (request, reply) => {
+  app.put('/ledger/budget', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOwner(actorContext, reply)) return reply
@@ -340,29 +391,24 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return createApiResponse(BudgetStatusResponseSchema.parse(named))
   })
 
-  app.delete('/api/ledger/budget', async (request, reply) => {
+  app.delete('/ledger/budget', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOwner(actorContext, reply)) return reply
 
-    const query = request.query as { scopeType?: string; scopeId?: string }
-    const parsedScope = BudgetScopeTypeSchema.safeParse(query.scopeType)
-    const parsedScopeId = BudgetScopeIdSchema.safeParse(query.scopeId)
-    if (!parsedScope.success || !parsedScopeId.success) {
-      sendApiError(reply, 400, 'INVALID_INPUT', 'scopeType and a valid scopeId (UUID) are required')
-      return reply
-    }
+    const query = parseInput(DeleteBudgetQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
 
     const removed = await deleteBudget(
       prisma,
       actorContext.tenant.organizationId,
-      parsedScope.data,
-      parsedScopeId.data,
+      query.scopeType,
+      query.scopeId,
     )
     if (!removed) {
       sendApiError(reply, 404, 'NOT_FOUND', 'No budget configured for that scope')
       return reply
     }
-    return reply.code(204).send()
+    return sendNoContent(reply)
   })
 }
