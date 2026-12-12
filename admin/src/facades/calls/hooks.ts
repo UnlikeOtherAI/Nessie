@@ -7,7 +7,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import type { CallRecord } from '../../lib/api-client'
-import { parseSseEventData, type SseFrame } from '../../lib/sse'
+import type { SseFrame } from '../../lib/sse'
 import { useEventStream } from '../realtime/event-stream'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { callKeys } from './keys'
@@ -16,16 +16,28 @@ type CallRealtimeEvent =
   | { data: CallInviteUpdatedEvent; event: 'call.invite.updated' }
   | { data: CallUpdatedEvent; event: 'call.updated' }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
 const parseCallRealtimeEvent = (frame: SseFrame): CallRealtimeEvent | null => {
-  if (frame.event === 'call.invite.updated') {
-    const data = parseSseEventData(frame, 'call.invite.updated', CallInviteUpdatedEventSchema)
-    return data ? { data, event: 'call.invite.updated' } : null
+  if (!frame.data || (frame.event !== 'call.invite.updated' && frame.event !== 'call.updated')) {
+    return null
   }
-  if (frame.event === 'call.updated') {
-    const data = parseSseEventData(frame, 'call.updated', CallUpdatedEventSchema)
-    return data ? { data, event: 'call.updated' } : null
+
+  try {
+    const envelope = JSON.parse(frame.data) as unknown
+    if (!isRecord(envelope) || envelope.type !== 'event' || envelope.event !== frame.event) {
+      return null
+    }
+    if (frame.event === 'call.invite.updated') {
+      const parsed = CallInviteUpdatedEventSchema.safeParse(envelope.data)
+      return parsed.success ? { data: parsed.data, event: frame.event } : null
+    }
+    const parsed = CallUpdatedEventSchema.safeParse(envelope.data)
+    return parsed.success ? { data: parsed.data, event: frame.event } : null
+  } catch {
+    return null
   }
-  return null
 }
 
 export const useActiveCall = (channelId: string | undefined) => {

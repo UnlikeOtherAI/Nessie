@@ -1,4 +1,4 @@
-import type { ZodType } from 'zod'
+import type { z } from 'zod'
 import { withQueryParams, type QueryParamValue } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
@@ -16,8 +16,8 @@ type ReadOptions<T> = {
 export function useFinanceGetRead<T>(
   key: readonly unknown[],
   path: string,
-  schema: ZodType<T>,
-  options: ReadOptions<T> = {},
+  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
+  options: ReadOptions<NoInfer<T>> = {},
 ) {
   const api = useApiClient()
   const admission = useFinancePageAdmission()
@@ -42,8 +42,8 @@ export function useFinanceGetRead<T>(
 export function useScopedFinanceRead<T extends { organizationId: string; teamId: string }>(
   key: readonly unknown[],
   path: string,
-  schema: ZodType<T>,
-  options: ReadOptions<T> = {},
+  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
+  options: ReadOptions<NoInfer<T>> = {},
 ) {
   return useFinanceGetRead(key, path, schema, {
     ...options,

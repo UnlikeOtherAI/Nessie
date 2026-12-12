@@ -165,7 +165,7 @@ export const useConnectedMailThreads = (
       }
       if (frame.event === 'mail.send.settled' || frame.event === 'mail.account.updated') {
         const schema = frame.event === 'mail.send.settled' ? MailSendSettledEventSchema : MailAccountUpdatedEventSchema
-        const data = parseMailFrame(frame, schema)
+        const data = parseMailFrame<Pick<MailAddress, 'accountId' | 'source'>>(frame, schema)
         if (data && data.accountId === address.accountId && data.source === address.source) {
           void cache.invalidateQueries({ queryKey: connectedMailKeys.threadLists(address) })
         }

@@ -61,9 +61,9 @@ export const useTicketSearch = (search: TicketSearch | null, text: string, enabl
 
 export const useSetTicketEpic = () =>
   useApiMutation({
-    invalidate: (_task, input) => [taskKeys.presented(input.taskId), taskKeys.all, iterationKeys.all],
     mutationFn: (api, input: { taskId: string; parentTaskId: string | null; epicId: string }) =>
       api.patch<TaskRecord>(`/api/tasks/${input.taskId}`, { parentTaskId: input.parentTaskId }),
+    invalidate: (_task, input) => [taskKeys.presented(input.taskId), taskKeys.all, iterationKeys.all],
     onSettled: (_task, _error, input, { queryClient }) => {
       void queryClient.invalidateQueries({ queryKey: taskKeys.presented(input.epicId) })
     },

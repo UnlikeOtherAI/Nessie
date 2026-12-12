@@ -29,7 +29,7 @@ export function IssuerProposals({ canConfigure, canCreateSeries, refresh }: {
   >
     {rows => rows.map(row => {
       const issuer = row.operation === 'finance.native.issuer.configure'
-      const details: [string, string | number | undefined][] = issuer ? (() => {
+      const details: [string, string | number | null | undefined][] = issuer ? (() => {
         const { configuration, commercialProfile } = row.review.command
         const { business } = configuration
         const address = business.postalAddress

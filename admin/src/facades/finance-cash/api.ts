@@ -129,9 +129,11 @@ const CASH_POST_AUTH_CODES: Record<string, string> = {
 
 export const cashErrorKey = (e: unknown) => {
   if (e instanceof ApiClientError) {
-    if (e.code && CASH_ERROR_CODES[e.code]) return CASH_ERROR_CODES[e.code]
+    const known = e.code ? CASH_ERROR_CODES[e.code] : undefined
+    if (known) return known
     if (e.status === 401 || e.status === 403) return 'denied'
-    if (e.code && CASH_POST_AUTH_CODES[e.code]) return CASH_POST_AUTH_CODES[e.code]
+    const scoped = e.code ? CASH_POST_AUTH_CODES[e.code] : undefined
+    if (scoped) return scoped
     if (e.status === 409 || e.status === 404) return 'conflict'
     if (e.status === 400 || e.status === 413) return 'invalid'
   }

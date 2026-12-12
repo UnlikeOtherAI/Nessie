@@ -117,13 +117,13 @@ export type UpdateMailboxInput = {
 
 export const useUpdateMailbox = () =>
   useApiMutation({
+    mutationFn: (api, { connectionId, ...changes }: UpdateMailboxInput) =>
+      api.patch<MailboxConnectionRecord>(`/api/mailbox-connections/${connectionId}`, changes),
     invalidate: (connection) => [
       mailboxConnectionKeys.editable(connection.id),
       ...MAILBOX_AND_ACCOUNTS,
       customerCommsKeys.endpoints(),
     ],
-    mutationFn: (api, { connectionId, ...changes }: UpdateMailboxInput) =>
-      api.patch<MailboxConnectionRecord>(`/api/mailbox-connections/${connectionId}`, changes),
     onError: () => undefined,
   })
 

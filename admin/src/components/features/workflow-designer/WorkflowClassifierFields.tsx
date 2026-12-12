@@ -271,7 +271,7 @@ const ScoreFields = ({ draft, onConfigPatch }: { draft: ClassifierDraft; onConfi
               onClick={() => onConfigPatch({ levels: draft.levels.filter((_, position) => position !== index) })}
               type="button"
             >
-              <FontAwesomeIcon className="text-[12px]" icon={faTrashCan} />
+              <Icon name="trash" size="sm" />
             </button>
           </div>
         ))}

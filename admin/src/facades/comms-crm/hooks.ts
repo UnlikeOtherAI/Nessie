@@ -39,7 +39,11 @@ export const useCustomers = (teamId: string, query: string, enabled = true) => {
     getNextPageParam: (lastPage) => (teamId ? lastPage.nextCursor : null),
     queryFn: async ({ pageParam }) =>
       CommsCustomerDirectoryPageSchema.parse(
-        await api.get(withQueryParams('/api/comms/customers', { teamId, query: query.trim(), cursor: pageParam })),
+        await api.get(withQueryParams('/api/comms/customers', {
+          teamId,
+          query: query.trim(),
+          cursor: typeof pageParam === 'string' ? pageParam : undefined,
+        })),
       ),
   })
 }

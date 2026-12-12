@@ -8,19 +8,11 @@ import { Input } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
 import { SwitchRow } from '../../shared/SwitchRow'
 import { MailboxConnectionIdentityFields } from './MailboxConnectionIdentityFields'
+import type { FormValues } from './mailbox-connection-form-values'
 import { isUsableEmailAddress } from './mailbox-onboarding'
 
-export type MailboxManualValues = {
-  imapHost: string
-  imapPort: string
-  imapSecurity: MailboxTransportSecurity | ''
-  label: string
-  password: string
-  smtpHost: string
-  smtpPort: string
-  smtpSecurity: MailboxTransportSecurity | ''
-  username: string
-}
+type MailboxManualField = Exclude<keyof FormValues, 'address' | 'server' | 'teamId'>
+export type MailboxManualValues = Pick<FormValues, MailboxManualField>
 
 type MailboxManualSettingsProps = {
   address: string
@@ -32,7 +24,7 @@ type MailboxManualSettingsProps = {
   lockUsername?: boolean
   onAddressChange?: (value: string) => void
   onBack: () => void
-  onChange: <K extends keyof MailboxManualValues>(key: K, value: MailboxManualValues[K]) => void
+  onChange: <K extends MailboxManualField>(key: K, value: FormValues[K]) => void
   onConnect: (event: FormEvent<HTMLFormElement>) => void
   pending: boolean
   scope: MailboxConnectionScope
