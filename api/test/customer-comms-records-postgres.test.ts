@@ -4,9 +4,9 @@ import Fastify, { type FastifyInstance } from 'fastify'
 
 import { importCommsMetaEvents } from '@nessie/team-admin'
 
-import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
-import { registerCustomerCommsEndpointRoutes } from '../src/routes/customer-comms-endpoints.js'
-import { registerCustomerCommsMessageRoutes } from '../src/routes/customer-comms-messages.js'
+import { registerCustomerCommsConversationRoutes } from '../src/sections/comms/routes/customer-comms-conversations.js'
+import { registerCustomerCommsEndpointRoutes } from '../src/sections/comms/routes/customer-comms-endpoints.js'
+import { registerCustomerCommsMessageRoutes } from '../src/sections/comms/routes/customer-comms-messages.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 import { type CommsFixture, commsRouteDeps, withFixture } from './comms-fixture.js'
@@ -37,7 +37,9 @@ const withApp = async (
 ) => {
   const app = Fastify()
   const deps = commsRouteDeps(fixture, fixture.memberId)
-  for (const route of register) route(app, deps)
+  await app.register(async (scoped) => {
+    for (const route of register) route(scoped, deps)
+  }, { prefix: '/api/v1/comms' })
   try {
     await run(async (url) => {
       const response = await app.inject({ method: 'GET', url })
@@ -68,10 +70,10 @@ const AUTOMATION_OFF = {
   state: 'off', agent: null, mode: null, detail: null, activity: null, canResume: false,
 }
 
-databaseTest('GET /api/comms/endpoints sends every new endpoint field for email', async () => {
+databaseTest('GET /api/v1/comms/endpoints sends every new endpoint field for email', async () => {
   await withFixture(async (fixture) => {
     await withApp(fixture, [registerCustomerCommsEndpointRoutes], async (get) => {
-      const readOnly = (await get('/api/comms/endpoints')).endpoints as Json[]
+      const readOnly = (await get('/api/v1/comms/endpoints')).endpoints as Json[]
       assert.deepEqual(sent(readOnly[0], ENDPOINT_FIELDS), {
         provider: 'email',
         repliesEnabled: false,
@@ -83,7 +85,7 @@ databaseTest('GET /api/comms/endpoints sends every new endpoint field for email'
       await fixture.prisma.commsEndpoint.update({
         where: { id: fixture.endpointId }, data: { status: 'active' },
       })
-      const active = (await get('/api/comms/endpoints')).endpoints as Json[]
+      const active = (await get('/api/v1/comms/endpoints')).endpoints as Json[]
       assert.equal(sent(active[0], ENDPOINT_FIELDS).repliesEnabled, true, 'replies follow the status')
     })
   })
@@ -93,7 +95,7 @@ databaseTest('conversation routes send every new summary and stream field for em
   await withFixture(async (fixture) => {
     const routes = [registerCustomerCommsConversationRoutes]
     await withApp(fixture, routes, async (get) => {
-      const list = (await get('/api/comms/conversations')).conversations as Json[]
+      const list = (await get('/api/v1/comms/conversations')).conversations as Json[]
       assert.deepEqual(sent(list[0], SUMMARY_FIELDS), {
         provider: 'email',
         customerLabel: 'customer@example.test',
@@ -103,7 +105,7 @@ databaseTest('conversation routes send every new summary and stream field for em
       await fixture.prisma.commsStream.update({
         where: { id: fixture.streamId }, data: { customerDisplayName: 'Dana Whitfield' },
       })
-      const detail = (await get(`/api/comms/conversations/${fixture.conversationId}`))
+      const detail = (await get(`/api/v1/comms/conversations/${fixture.conversationId}`))
         .conversation as Json
       assert.deepEqual(sent(detail, SUMMARY_FIELDS), {
         provider: 'email',
@@ -180,8 +182,8 @@ databaseTest('message records say who wrote them, what came with them and how th
     }
     const routes = [registerCustomerCommsConversationRoutes, registerCustomerCommsMessageRoutes]
     await withApp(fixture, routes, async (get) => {
-      check((await get(`/api/comms/conversations/${conversationId}`)).messages as Json[])
-      check((await get(`/api/comms/conversations/${conversationId}/messages`)).messages as Json[])
+      check((await get(`/api/v1/comms/conversations/${conversationId}`)).messages as Json[])
+      check((await get(`/api/v1/comms/conversations/${conversationId}/messages`)).messages as Json[])
     })
   })
 })
@@ -192,7 +194,9 @@ const withMetaApp = async (
   run: (get: (url: string) => Promise<Json>) => Promise<void>,
 ) => {
   const app = Fastify()
-  register(app, metaRouteDeps(fixture, fixture.memberId))
+  await app.register(async (scoped) => {
+    register(scoped, metaRouteDeps(fixture, fixture.memberId))
+  }, { prefix: '/api/v1/comms' })
   try {
     await run(async (url) => {
       const response = await app.inject({ method: 'GET', url })
@@ -204,13 +208,13 @@ const withMetaApp = async (
   }
 }
 
-databaseTest('GET /api/comms/endpoints sends every Meta endpoint field with its real value', async () => {
+databaseTest('GET /api/v1/comms/endpoints sends every Meta endpoint field with its real value', async () => {
   await withMetaFixture(async (fixture) => {
     await fixture.prisma.commsEndpoint.update({
       where: { id: fixture.instagramEndpointId }, data: { status: 'read_only' },
     })
     await withMetaApp(fixture, registerCustomerCommsEndpointRoutes, async (get) => {
-      const endpoints = new Map(((await get('/api/comms/endpoints')).endpoints as Json[])
+      const endpoints = new Map(((await get('/api/v1/comms/endpoints')).endpoints as Json[])
         .map((endpoint) => [endpoint.id, endpoint]))
       const connection = { status: 'active', lastVerifiedAt: '2026-09-28T09:00:00.000Z' }
       assert.deepEqual(sent(endpoints.get(fixture.facebookEndpointId), ENDPOINT_FIELDS), {
@@ -229,7 +233,7 @@ databaseTest('GET /api/comms/endpoints sends every Meta endpoint field with its 
       await fixture.prisma.commsEndpoint.update({
         where: { id: fixture.facebookEndpointId }, data: { status: 'disconnected' },
       })
-      const refused = new Map(((await get('/api/comms/endpoints')).endpoints as Json[])
+      const refused = new Map(((await get('/api/v1/comms/endpoints')).endpoints as Json[])
         .map((endpoint) => [endpoint.id, endpoint]))
       const after = refused.get(fixture.facebookEndpointId)!
       assert.deepEqual([after.canReply, after.canManageAgents, (after.connection as Json).status],
@@ -260,7 +264,7 @@ databaseTest('a Meta conversation sends its reply window and limit, open and clo
     const register = (app: FastifyInstance, deps: RouteDeps) =>
       registerCustomerCommsConversationRoutes(app, deps, fakeMetaRuntime())
     await withMetaApp(fixture, register, async (get) => {
-      const detail = (await get(`/api/comms/conversations/${conversationId}`)).conversation as Json
+      const detail = (await get(`/api/v1/comms/conversations/${conversationId}`)).conversation as Json
       assert.deepEqual(sent(detail, SUMMARY_FIELDS), {
         provider: 'instagram', customerLabel: 'Giulia Rossi', automation: AUTOMATION_OFF,
       })
@@ -274,14 +278,14 @@ databaseTest('a Meta conversation sends its reply window and limit, open and clo
         },
         replyLimit: { unit: 'utf8_bytes', max: 1000 },
       })
-      const found = (await get('/api/comms/conversations?search=giulia')).conversations as Json[]
+      const found = (await get('/api/v1/comms/conversations?search=giulia')).conversations as Json[]
       assert.deepEqual(found.map((row) => row.id), [conversationId], 'the customer is found by name')
 
       const longAgo = new Date(Date.now() - 25 * 60 * 60 * 1000)
       await fixture.prisma.commsMessage.updateMany({
         where: { streamId: stream.id }, data: { occurredAt: longAgo },
       })
-      const closed = (await get(`/api/comms/conversations/${conversationId}`)).conversation as Json
+      const closed = (await get(`/api/v1/comms/conversations/${conversationId}`)).conversation as Json
       assert.deepEqual((closed.streams as Json[])[0]!.replyWindow, {
         state: 'closed',
         closesAt: new Date(longAgo.getTime() + 24 * 60 * 60 * 1000).toISOString(),

@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { persistConnectedAccount } from '../src/routes/comms/persist.js'
+import { persistConnectedAccount } from '../src/sections/comms/routes/comms/persist.js'
 
 test('reconnect preserves a stored refresh token when Google omits one', async () => {
   let credentialUpdate: Record<string, unknown> | undefined

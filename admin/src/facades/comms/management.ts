@@ -14,7 +14,7 @@ export type CommsGrants = {
   canManage: boolean
 }
 
-const grantPath = (id: string) => `/api/comms/endpoints/${encodeURIComponent(id)}/grants`
+const grantPath = (id: string) => `/api/v1/comms/endpoints/${encodeURIComponent(id)}/grants`
 
 export const useCommsGrantCandidates = (id: string, enabled: boolean) => {
   const api = useApiClient()
@@ -22,7 +22,7 @@ export const useCommsGrantCandidates = (id: string, enabled: boolean) => {
     enabled,
     queryKey: customerCommsKeys.grantCandidates(id),
     queryFn: () => api.get<{ users: { id: string; displayName: string }[] }>(
-      `/api/comms/endpoints/${encodeURIComponent(id)}/grant-candidates`,
+      `/api/v1/comms/endpoints/${encodeURIComponent(id)}/grant-candidates`,
     ),
   })
 }
@@ -45,7 +45,7 @@ export const useCommsManagement = (id: string | undefined) => {
       queryClient.invalidateQueries({ queryKey: customerCommsKeys.grants(id ?? '') }),
     ])
   }
-  const endpointPath = `/api/comms/endpoints/${encodeURIComponent(id ?? '')}`
+  const endpointPath = `/api/v1/comms/endpoints/${encodeURIComponent(id ?? '')}`
   return {
     grant: useMutation({
       mutationFn: ({ userId, role }: { userId: string; role: CommsGrant['role'] }) =>
@@ -76,7 +76,7 @@ export const useEnrollCommsEndpoint = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (mailboxConnectionId: string) =>
-      api.post<{ id: string }>('/api/comms/endpoints', { mailboxConnectionId }),
+      api.post<{ id: string }>('/api/v1/comms/endpoints', { mailboxConnectionId }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: customerCommsKeys.endpoints() })
     },

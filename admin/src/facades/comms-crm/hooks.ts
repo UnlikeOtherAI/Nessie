@@ -20,7 +20,7 @@ export const useCustomerAuthorities = () => {
   const api = useApiClient()
   return useQuery<CustomerAuthorities>({
     queryKey: commsCrmKeys.authorities,
-    queryFn: async () => CommsCustomerAuthoritiesSchema.parse(await api.get('/api/comms/crm-authorities')),
+    queryFn: async () => CommsCustomerAuthoritiesSchema.parse(await api.get('/api/v1/comms/crm-authorities')),
   })
 }
 
@@ -38,7 +38,7 @@ export const useCustomers = (teamId: string, query: string, enabled = true) => {
       if (query.trim()) params.set('query', query.trim())
       if (pageParam) params.set('cursor', String(pageParam))
       return CommsCustomerDirectoryPageSchema.parse(await api.get(
-        `/api/comms/customers?${params.toString()}`,
+        `/api/v1/comms/customers?${params.toString()}`,
       ))
     },
   })
@@ -49,7 +49,7 @@ export const useCustomer = (key: CustomerKey | null) => {
   return useQuery<CustomerSummary>({
     queryKey: key ? commsCrmKeys.customer(key) : commsCrmKeys.customerPlaceholder,
     queryFn: async () => CommsCustomerSummarySchema.parse(await api.get(
-      `/api/comms/customers/${key?.provider}/${encodeURIComponent(key?.teamId ?? '')}/${encodeURIComponent(key?.recordId ?? '')}`,
+      `/api/v1/comms/customers/${key?.provider}/${encodeURIComponent(key?.teamId ?? '')}/${encodeURIComponent(key?.recordId ?? '')}`,
     )),
     enabled: key !== null,
   })
@@ -60,7 +60,7 @@ export const useCreateCustomer = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (body: { teamId: string; displayName: string; email?: string }) =>
-      api.post<CustomerSummary>('/api/comms/customers', body).then((value) => CommsCustomerSummarySchema.parse(value)),
+      api.post<CustomerSummary>('/api/v1/comms/customers', body).then((value) => CommsCustomerSummarySchema.parse(value)),
     onError: () => undefined,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: commsCrmKeys.all })
@@ -75,7 +75,7 @@ export const useCustomerDirectory = (teamId: string, query: string) => usePagedL
   items: (data) => data.records,
   meta: (data) => ({ hasMore: Boolean(teamId && data.nextCursor), nextCursor: data.nextCursor, prevCursor: null }),
   params: { teamId: teamId || undefined, query: query.trim() || undefined },
-  path: '/api/comms/customers',
+  path: '/api/v1/comms/customers',
   queryKey: commsCrmKeys.customersRoot,
   schema: CommsCustomerDirectoryPageSchema,
 })
@@ -85,7 +85,7 @@ export const useSelectCustomerAuthority = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: { teamId: string; body: Record<string, unknown> }) =>
-      api.put(`/api/comms/crm-authorities/${input.teamId}`, input.body),
+      api.put(`/api/v1/comms/crm-authorities/${input.teamId}`, input.body),
     // The Customer CRM page names the refusal (`setup-errors.ts`). Declaring
     // the handler here keeps the app-wide "Something went wrong" toast floor,
     // which cannot see a per-call handler, from covering that sentence.

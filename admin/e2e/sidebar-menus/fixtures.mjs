@@ -402,12 +402,12 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
       return Object.values(pages).flat().find((item) => item.id === onePage[1]) ?? null
     }
 
-    if (path === '/api/comms/conversations/counts') {
+    if (path === '/api/v1/comms/conversations/counts') {
       return url.searchParams.get('teamId') === ids.billingTeam
         ? { all: 2, mine: 0, assigned: 1, unassigned: 1 }
         : { all: 7, mine: 3, assigned: 4, unassigned: 3 }
     }
-    if (path === '/api/comms/endpoints') {
+    if (path === '/api/v1/comms/endpoints') {
       return {
         endpoints: [
           commsAccount(ids.supportAccount, 'Support', 'email', ids.team, 'support@example.test'),
@@ -418,14 +418,14 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
         availableMailboxes: [],
       }
     }
-    if (path === '/api/comms/crm-authorities') {
+    if (path === '/api/v1/comms/crm-authorities') {
       return {
         catalogEntryId: 'deepcrm', canLink: true,
         teams: [commsTeam(ids.team, 'Product'), commsTeam(ids.billingTeam, 'Billing')],
         authorities: [],
       }
     }
-    if (path === '/api/comms/connections') return { connections: [] }
+    if (path === '/api/v1/comms/connections') return { connections: [] }
     return undefined
   }
 

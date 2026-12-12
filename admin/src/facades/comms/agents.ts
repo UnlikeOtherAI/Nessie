@@ -16,7 +16,7 @@ import { customerCommsKeys } from './keys'
  * row that caused it, so the mutations carry their own `onError`.
  */
 
-const agentsPath = (id: string) => `/api/comms/endpoints/${encodeURIComponent(id)}/agents`
+const agentsPath = (id: string) => `/api/v1/comms/endpoints/${encodeURIComponent(id)}/agents`
 
 const SetAgentResponseSchema = z.object({ agentId: z.string().uuid(), mode: CommsAgentModeSchema })
 const RemovedSchema = z.object({ removed: z.literal(true) })
@@ -36,7 +36,7 @@ export const useCommsEndpointAgentCandidates = (id: string, enabled: boolean) =>
     enabled,
     queryKey: customerCommsKeys.endpointAgentCandidates(id),
     queryFn: async () => CommsEndpointAgentCandidatesSchema.parse(await api.get(
-      `/api/comms/endpoints/${encodeURIComponent(id)}/agent-candidates`,
+      `/api/v1/comms/endpoints/${encodeURIComponent(id)}/agent-candidates`,
     )),
   })
 }

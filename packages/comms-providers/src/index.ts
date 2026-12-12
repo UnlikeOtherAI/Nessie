@@ -15,7 +15,7 @@ import { createSlackConnector } from '@nessie/comms-slack'
  * used by BOTH the API (OAuth callback → `connect`) and the worker (sync jobs).
  *
  * The env var names are kept identical to the API's OAuth-start source of truth
- * (`api/src/routes/comms/oauth-config.ts`), which reads the same client ids to
+ * (`api/src/sections/comms/routes/comms/oauth-config.ts`), which reads the same client ids to
  * build authorization URLs.
  */
 

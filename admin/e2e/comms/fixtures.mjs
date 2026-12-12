@@ -173,20 +173,20 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       return json(route, { ...savedReply, id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
         title: draft.title, status: 'draft', body: draft.body, publishedVersion: null })
     }
-    if (pathname === '/api/mailbox-connections' && method === 'GET') return json(route, {
+    if (pathname === '/api/v1/comms/mailbox-connections' && method === 'GET') return json(route, {
       connections: [{ id: ids.mailbox, teamId: ids.team }],
     })
-    if (!pathname.startsWith('/api/comms/')) return shell.respond(route, request)
+    if (!pathname.startsWith('/api/v1/comms/')) return shell.respond(route, request)
     calls.push({ method, pathname, body: request.postData(), search: url.search })
     const metaAnswer = respondMeta({ body: request.postData(), method, pathname, route, state: meta })
     if (metaAnswer) return metaAnswer
-    if (pathname === '/api/comms/endpoints' && method === 'GET') return json(route, {
+    if (pathname === '/api/v1/comms/endpoints' && method === 'GET') return json(route, {
       endpoints: [endpoint, ...(enrolled ? [enrolled] : []), ...(withMeta ? meta.endpoints() : [])],
       availableMailboxes: enrolled || !mailboxesAvailable ? [] : [{
         id: ids.mailbox, label: 'New support', address: 'new@example.com', teamId: ids.team,
       }],
     })
-    if (pathname === '/api/comms/endpoints' && method === 'POST') {
+    if (pathname === '/api/v1/comms/endpoints' && method === 'POST') {
       enrolled = { ...endpoint, id: ids.mailbox, label: 'New support', address: 'new@example.com',
         mailboxConnectionId: ids.mailbox, status: 'read_only', canReply: false,
         historyComplete: false, activatedAt: null, health: 'unavailable',
@@ -222,10 +222,10 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       return json(route, { activated: true })
     }
     // The Clients menu counts and the Dashboard's four reads.
-    if (pathname === '/api/comms/conversations/counts') {
+    if (pathname === '/api/v1/comms/conversations/counts') {
       return json(route, { all: 3, mine: 1, assigned: 1, unassigned: 2 })
     }
-    if (pathname === '/api/comms/overview/queue') return json(route, {
+    if (pathname === '/api/v1/comms/overview/queue') return json(route, {
       counts: { open: 3, assigned: 1, unassigned: 2 }, page: 1, pageCount: 1,
       rows: [{
         id: ids.conversation, customerLabel: 'Casey Morgan', customerSeed: 'casey morgan', provider: 'email',
@@ -233,10 +233,10 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
         oldestNeedsReplyAt: now, latestMessageAt: now, assignee: null,
       }],
     })
-    if (pathname === '/api/comms/overview/team') return json(route, {
+    if (pathname === '/api/v1/comms/overview/team') return json(route, {
       members: [{ userId: ids.user, uoaSub: null, label: 'Alex Example', openAssigned: 1 }],
     })
-    if (pathname === '/api/comms/overview/trend') {
+    if (pathname === '/api/v1/comms/overview/trend') {
       const days = Number(url.searchParams.get('days') ?? 14)
       return json(route, {
         days: Array.from({ length: days }, (_, index) => ({
@@ -246,11 +246,11 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
         totals: { opened: 12, closed: 9 }, previous: { opened: 10, closed: 12 },
       })
     }
-    if (pathname === '/api/comms/overview/lifecycle') return json(route, {
+    if (pathname === '/api/v1/comms/overview/lifecycle') return json(route, {
       state: 'ready', teamId: ids.team, provider: 'hubspot', total: 30,
       stages: [{ key: 'lead', label: 'Lead', count: 18 }, { key: 'customer', label: 'Customer', count: 12 }],
     })
-    if (pathname === '/api/comms/conversations' && method === 'GET') return json(route, {
+    if (pathname === '/api/v1/comms/conversations' && method === 'GET') return json(route, {
       conversations: ordered([conversation, {
         ...conversation, id: '99999999-9999-4999-8999-999999999991', provider: 'whatsapp',
         customerLabel: 'Morgan Ruiz', topic: 'Address update',
@@ -264,7 +264,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
         latestMessage: null, oldestNeedsReplyAt: null, latestMessageAt: '2026-09-25T08:00:00.000Z',
       }, ...(withMeta ? meta.conversations() : [])], url.searchParams.get('sort') ?? 'waiting'),
     })
-    if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'GET') return json(route, {
+    if (pathname === `/api/v1/comms/conversations/${ids.conversation}` && method === 'GET') return json(route, {
       conversation: {
         ...conversation, sendFenceRevision: 1,
         permissions: {
@@ -280,13 +280,13 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       messages,
       nextMessagesCursor: 'older-page',
     })
-    if (pathname === `/api/comms/conversations/${ids.conversation}/messages`) return json(route, {
+    if (pathname === `/api/v1/comms/conversations/${ids.conversation}/messages`) return json(route, {
       messages: [{ id: ids.older, streamId: ids.stream, kind: 'inbound',
         body: 'First contact on Friday.', occurredAt: '2026-09-25T08:15:00.000Z',
         authorLabel: 'Casey Morgan', authorUserId: null, deliveryState: null, replyDisposition: 'imported',
         ...messageFields('customer') }],
     })
-    if (pathname === '/api/comms/assignees') return json(route, {
+    if (pathname === '/api/v1/comms/assignees') return json(route, {
       assignees: [{ id: ids.user, displayName: 'Alex Example' }, { id: ids.colleague, displayName: 'Sofia Rossi' }],
     })
     if (pathname.endsWith('/claim') && method === 'POST') {
@@ -294,7 +294,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
         assignedUserLabel: 'Alex Example', revision: conversation.revision + 1 }
       return json(route, { revision: conversation.revision })
     }
-    if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'PATCH') {
+    if (pathname === `/api/v1/comms/conversations/${ids.conversation}` && method === 'PATCH') {
       const body = JSON.parse(request.postData())
       const labels = { [ids.user]: 'Alex Example', [ids.colleague]: 'Sofia Rossi' }
       conversation = { ...conversation, ...('state' in body ? { state: body.state } : {}),
@@ -334,7 +334,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
         state: 'needs_reply', oldestNeedsReplyAt: now, resolutionOutcome: null }
       return json(route, { revision: conversation.revision })
     }
-    if (pathname === '/api/comms/crm-authorities') return json(route, {
+    if (pathname === '/api/v1/comms/crm-authorities') return json(route, {
       catalogEntryId: ids.endpoint, deepCrmAvailable: true,
       teams: [{ id: ids.team, name: 'Support', externalOrgId: 'portal-123',
         externalTeamId: 'portal-123', canConfigure: true }],
@@ -342,7 +342,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
         externalTeamId: 'portal-123', provider: 'hubspot', providerAccountId: 'portal-123',
         objectType: null, displayNameAttribute: null, emailAttribute: null }],
     })
-    if (pathname === `/api/comms/crm-authorities/${ids.team}` && method === 'PUT') {
+    if (pathname === `/api/v1/comms/crm-authorities/${ids.team}` && method === 'PUT') {
       if (crmSaveRefusal) return route.fulfill({
         body: JSON.stringify({ error: { code: crmSaveRefusal.code, message: crmSaveRefusal.message,
           ...(crmSaveRefusal.details ? { details: crmSaveRefusal.details } : {}) } }),
@@ -351,18 +351,18 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       })
       return json(route, { teamId: ids.team, provider: JSON.parse(request.postData()).provider })
     }
-    if (pathname === '/api/comms/customers' && method === 'GET') return json(route, {
+    if (pathname === '/api/v1/comms/customers' && method === 'GET') return json(route, {
       records: [customer], scopes: [{ teamId: ids.team, provider: 'hubspot', status: 'ready', nextCursor: null }],
       nextCursor: null,
     })
-    if (pathname.startsWith('/api/comms/customers/hubspot/')) return json(route, customer)
+    if (pathname.startsWith('/api/v1/comms/customers/hubspot/')) return json(route, customer)
     // Contacts: the list, its counts, the contact and its (empty) suggestions.
-    if (pathname === '/api/comms/contacts/counts') return json(route, { all: 1, suggestions: 0 })
-    if (pathname === '/api/comms/contacts' && method === 'GET') {
+    if (pathname === '/api/v1/comms/contacts/counts') return json(route, { all: 1, suggestions: 0 })
+    if (pathname === '/api/v1/comms/contacts' && method === 'GET') {
       return json(route, { rows: [{ ...contact, kind: 'contact' }],
         meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 1 } })
     }
-    if (pathname === `/api/comms/contacts/${ids.contact}` && method === 'GET') {
+    if (pathname === `/api/v1/comms/contacts/${ids.contact}` && method === 'GET') {
       return json(route, { status: 'ready', contact: {
         ...contact, revision: 1, canAct: true, suggestions: [], merges: [],
         identities: [{ id: ids.identity, provider: 'email', providerScope: '', senderKey: 'casey@acme.example',
@@ -370,7 +370,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
           firstSeenAt: '2026-09-25T08:15:00.000Z', lastSeenAt: now }],
       } })
     }
-    if (pathname === '/api/comms/contact-suggestions') {
+    if (pathname === '/api/v1/comms/contact-suggestions') {
       return json(route, { rows: [], page: 1, pageCount: 1, total: 0 })
     }
     throw new Error(`Unhandled Comms fixture: ${method} ${pathname}`)

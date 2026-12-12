@@ -17,11 +17,11 @@ const assertTransport = (request: CapturedRequest) => {
 test('the sign-in dialog asks for the ten permissions without a Login for Business configuration', () => {
   const client = createMetaGraphClient({ config, fetchImpl: fakeGraph([]).fetchImpl })
   const url = new URL(client.buildAuthorizeUrl({
-    redirectUri: 'https://api.example.test/api/comms/meta/callback', state: 'state-123',
+    redirectUri: 'https://api.example.test/api/v1/comms/meta/callback', state: 'state-123',
   }))
   assert.equal(`${url.origin}${url.pathname}`, 'https://www.facebook.com/v26.0/dialog/oauth')
   assert.equal(url.searchParams.get('client_id'), '4242')
-  assert.equal(url.searchParams.get('redirect_uri'), 'https://api.example.test/api/comms/meta/callback')
+  assert.equal(url.searchParams.get('redirect_uri'), 'https://api.example.test/api/v1/comms/meta/callback')
   assert.equal(url.searchParams.get('state'), 'state-123')
   assert.equal(url.searchParams.get('response_type'), 'code')
   assert.equal(url.searchParams.get('scope'), META_LOGIN_PERMISSIONS.join(','))

@@ -334,7 +334,7 @@ export const ApiPage = () => (
         </tr>
         <tr>
           <td>Mail</td>
-          <td><code>/api/mail</code>, <code>/api/mailbox-connections</code></td>
+          <td><code>/api/v1/comms/mail</code>, <code>/api/v1/comms/mailbox-connections</code></td>
           <td>Connected mailboxes, agent mailboxes, and drafts an agent wrote for a person to approve.</td>
         </tr>
         <tr>

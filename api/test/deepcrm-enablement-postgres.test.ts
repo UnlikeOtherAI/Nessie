@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 
 import { DeepCrmSyncStateSchema, type IntegratedProductResponse } from '@nessie/schemas'
 
-import { registerCommsCustomerAuthorityRoutes } from '../src/routes/comms/customer-authorities.js'
+import { registerCommsCustomerAuthorityRoutes } from '../src/sections/comms/routes/comms/customer-authorities.js'
 import { registerIntegrationProductRoutes } from '../src/routes/integrations/products.js'
 import { deepCrmSyncNeedingReauthorization } from '../src/services/admin-overview.js'
-import type { CustomerProvider } from '../src/services/comms/customer-provider.js'
+import type { CustomerProvider } from '../src/sections/comms/services/comms/customer-provider.js'
 import { DeepCrmSyncFailure } from '../src/services/deepcrm-sync.js'
 import {
   actorFor,
@@ -66,13 +66,15 @@ withDeepCrmSeed('choosing DeepCRM provisions, projects and enables in one save; 
   const owner = actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })
   const { app, deps, as } = routeApp(s, owner)
   const probe = scriptedProbe(async () => freshList())
-  registerCommsCustomerAuthorityRoutes(app, deps, async () => '123456', {
-    resolveProvider: preparedProvider, readTools: probe,
-  })
+  await app.register(async (scoped) => {
+    registerCommsCustomerAuthorityRoutes(scoped, deps, async () => '123456', {
+      resolveProvider: preparedProvider, readTools: probe,
+    })
+  }, { prefix: '/api/v1/comms' })
   registerIntegrationProductRoutes(app, deps)
 
   const saved = await app.inject({
-    method: 'PUT', url: `/api/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN }, payload: deepCrmBody,
+    method: 'PUT', url: `/api/v1/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN }, payload: deepCrmBody,
   })
   assert.equal(saved.statusCode, 200, saved.body)
   assert.deepEqual(probe.calls[0]?.person, { subject: `uoa-${s.owner.id}`, tokenVersion: 3 })
@@ -117,7 +119,7 @@ withDeepCrmSeed('choosing DeepCRM provisions, projects and enables in one save; 
 
   as(owner)
   const hubspot = await app.inject({
-    method: 'PUT', url: `/api/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN },
+    method: 'PUT', url: `/api/v1/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN },
     payload: { provider: 'hubspot', accessToken: 'a-hubspot-token-long-enough', dedicatedScopeConfirmed: true },
   })
   assert.equal(hubspot.statusCode, 200, hubspot.body)
@@ -139,14 +141,16 @@ withDeepCrmSeed('choosing DeepCRM provisions, projects and enables in one save; 
 
 withDeepCrmSeed('a DeepCRM probe that fails leaves no authority and no instance', async (s) => {
   const { app, deps } = routeApp(s, actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }))
-  registerCommsCustomerAuthorityRoutes(app, deps, async () => '123456', {
-    resolveProvider: preparedProvider,
-    readTools: scriptedProbe(async () => {
-      throw new DeepCrmSyncFailure('deepcrm_unreachable', 'DeepCRM could not be reached.')
-    }),
-  })
+  await app.register(async (scoped) => {
+    registerCommsCustomerAuthorityRoutes(scoped, deps, async () => '123456', {
+      resolveProvider: preparedProvider,
+      readTools: scriptedProbe(async () => {
+        throw new DeepCrmSyncFailure('deepcrm_unreachable', 'DeepCRM could not be reached.')
+      }),
+    })
+  }, { prefix: '/api/v1/comms' })
   const saved = await app.inject({
-    method: 'PUT', url: `/api/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN }, payload: deepCrmBody,
+    method: 'PUT', url: `/api/v1/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN }, payload: deepCrmBody,
   })
   assert.equal(saved.statusCode, 503)
   assert.equal(saved.json().error.code, 'CRM_UNAVAILABLE')

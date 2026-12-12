@@ -14,6 +14,7 @@ import {
   registerApiSection,
 } from '../src/platform/section.js'
 import { buildSectionApp } from '../src/platform/server-shell.js'
+import { commsSection, type CommsSectionDeps } from '../src/sections/comms/index.js'
 import { inferenceSection, type InferenceSectionDeps } from '../src/sections/inference/index.js'
 
 const actorContext = {
@@ -213,4 +214,71 @@ test('registerApiSection isolates a section under its canonical prefix', async (
   const res = await app.inject({ method: 'GET', url: '/api/v1/inference/providers' })
   assert.equal(res.statusCode, 200)
   assert.deepEqual(res.json(), { data: [] })
+})
+
+test('commsSection boots standalone via buildSectionApp with canonical /api/v1/comms paths and envelopes', async (t) => {
+  const prisma = {
+    $queryRaw: async () => [{ '?column?': 1 }],
+    queueJob: { create: async () => ({ id: 'job-1' }) },
+  }
+  const serverContext = makeFakeServerContext(prisma)
+  const deps: CommsSectionDeps = {
+    allowedCorsOrigins: serverContext.allowedCorsOrigins,
+    authSecret: 'test-auth-secret',
+    config: serverContext.config,
+    deepCrmMcpIdentity: null,
+    encryptionKeyRing: serverContext.encryptionKeyRing,
+    isJsonContentType: () => true,
+    mcpSecretStore: { put: async () => 'secret_mcp_test' } as never,
+    parseHeaderValue: (value) => (typeof value === 'string' ? value : undefined),
+    prisma: prisma as never,
+    requireActorContext: serverContext.requireActorContext,
+    requireOwner: serverContext.requireOwner,
+    requireUserActor: serverContext.requireUserActor,
+    sharedModelClient: null,
+  }
+
+  const { app } = await buildSectionApp(commsSection, { deps, serverContext })
+  t.after(() => app.close())
+
+  // Standalone server shell exposes its own health probe.
+  const health = await app.inject({ method: 'GET', url: '/api/v1/health' })
+  assert.equal(health.statusCode, 200)
+  assert.deepEqual(health.json(), { data: { service: 'api-comms', status: 'ok' } })
+
+  // Canonical comms providers path.
+  const providers = await app.inject({ method: 'GET', url: '/api/v1/comms/providers' })
+  assert.equal(providers.statusCode, 200)
+  assert.ok(Array.isArray(providers.json().data.providers))
+
+  // Canonical webhook ack uses `{ data: { ok: true } }` while Slack url_verification echoes `{ challenge }`.
+  const slackChallenge = await app.inject({
+    method: 'POST',
+    payload: { challenge: 'slack-echo-token', type: 'url_verification' },
+    url: '/api/v1/comms/webhooks/slack',
+  })
+  assert.equal(slackChallenge.statusCode, 200)
+  assert.deepEqual(slackChallenge.json(), { challenge: 'slack-echo-token' })
+
+  const googleWebhook = await app.inject({
+    method: 'POST',
+    payload: { message: {} },
+    url: '/api/v1/comms/webhooks/google',
+  })
+  assert.equal(googleWebhook.statusCode, 200)
+  assert.deepEqual(googleWebhook.json(), { data: { ok: true } })
+
+  // Greenfield: legacy unversioned paths are gone (no compat aliases).
+  for (const legacyUrl of [
+    '/api/comms/providers',
+    '/api/mail/accounts',
+    '/api/mailbox',
+    '/api/mailbox-connections',
+    '/api/gmail/send-grants',
+    '/api/agent-email/config',
+  ]) {
+    const legacy = await app.inject({ method: 'GET', url: legacyUrl })
+    assert.equal(legacy.statusCode, 404, `legacy ${legacyUrl} must 404`)
+    assert.equal(legacy.json().error.code, 'NOT_FOUND')
+  }
 })

@@ -129,11 +129,11 @@ Under Facebook Login for Business, add the redirect URI — exactly, including
 the scheme:
 
 ```text
-<NESSIE_API_PUBLIC_URL>/api/comms/meta/callback
+<NESSIE_API_PUBLIC_URL>/api/v1/comms/meta/callback
 ```
 
 For the hosted service that is
-`https://api.nessie.works/api/comms/meta/callback`.
+`https://api.nessie.works/api/v1/comms/meta/callback`.
 
 If you create a Login for Business *configuration* that lists the ten
 permissions, put its id in `NESSIE_META_LOGIN_CONFIG_ID`. Without one, Nessie
@@ -146,7 +146,7 @@ objects:
 
 | Setting | Value |
 | --- | --- |
-| Callback URL | `<NESSIE_API_PUBLIC_URL>/api/comms/webhooks/meta` |
+| Callback URL | `<NESSIE_API_PUBLIC_URL>/api/v1/comms/webhooks/meta` |
 | Verify token | the value of `NESSIE_META_WEBHOOK_VERIFY_TOKEN` |
 | Fields | Page: `messages`, `message_echoes`, `feed`. Instagram: `messages`, `comments` |
 
