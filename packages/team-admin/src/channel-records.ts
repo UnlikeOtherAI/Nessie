@@ -253,7 +253,7 @@ export const mapChannelRecord = async (
     prefetched?: {
       defaultThreadId?: string
       unreadCount?: number
-      lastMessageAt?: Date | null
+      lastMessageAt?: string | null
       channelMemberRole?: MemberRole | null
       externalOrgId?: string | null
       localTeamRole?: MemberRole | null
