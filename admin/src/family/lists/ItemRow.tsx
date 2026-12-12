@@ -1,6 +1,6 @@
-import { faCheck, faImage } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
+
+import { Icon } from '../../components/primitives/icons'
 
 import { UserAvatar } from '../../components/shared/UserAvatar'
 import { itemDay, type ListItem } from './list-model'
@@ -48,14 +48,14 @@ export const ItemRow = ({ formats, item, now, onOpen, onToggle, person, token }:
         role="checkbox"
         type="button"
       >
-        <FontAwesomeIcon icon={faCheck} />
+        <Icon name="check" />
       </button>
       <button aria-label={t('item.open', { title })} className="flist-item-body" onClick={onOpen} type="button">
         <span className="flist-item-title">{title}</span>
         <span className="flist-item-meta">
           <ItemDayLabel dueDate={item.task.dueDate} formats={formats} now={now} />
           {item.task.attachmentCount > 0 ? (
-            <FontAwesomeIcon aria-label={t('item.hasPhoto')} className="flist-item-photo" icon={faImage} />
+            <Icon className="flist-item-photo" name="image" title={t('item.hasPhoto')} />
           ) : null}
         </span>
       </button>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
+
+import { Icon } from '../../components/primitives/icons'
 
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { ConfirmMutationDialog } from '../../components/shared/ConfirmMutationDialog'
@@ -119,7 +119,7 @@ export const ListView = ({ list, onRemoved, panel, parent, projectId }: {
           <section className="flist-ticked" data-open={showTicked ? '' : undefined}>
             <div className="flist-ticked-head">
               <button aria-expanded={showTicked} className="flist-ticked-toggle" onClick={() => setShowTicked((open) => !open)} type="button">
-                <FontAwesomeIcon className="flist-ticked-chevron" icon={faChevronDown} />
+                <Icon className="flist-ticked-chevron" name="chevronDown" size="sm" />
                 {t(kind === 'shopping' ? 'ticked.got' : 'ticked.done', { n: items.ticked.length })}
               </button>
               <FamilyButton className="flist-clear" onClick={() => setDialog('clear')} tone="quiet">{t('ticked.clear')}</FamilyButton>

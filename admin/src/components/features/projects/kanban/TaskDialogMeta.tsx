@@ -1,11 +1,10 @@
 import { userDisplayLabel } from '../../../../lib/user-display-label'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { faCircleInfo } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { AgentVisibility } from '@nessie/schemas'
 import { AssigneePicker, type AssigneeOption, type AssigneeValue } from '../../../shared/AssigneePicker'
 import { DelegatedTicketIdentity, delegatedTicketName } from '../../../shared/DelegatedTicketIdentity'
+import { Icon } from '../../../primitives/icons'
 import { FieldLabel } from '../../../primitives/FieldLabel'
 import { FormField } from '../../../shared/FormField'
 import { Input } from '../../../shared/FormControls'
@@ -241,7 +240,7 @@ export const TaskDialogMeta = ({
             value={assignee}
           />
           {delegatedOwner ? <DelegatedTicketIdentity owner={delegatedOwner}>
-            <FontAwesomeIcon aria-hidden icon={faCircleInfo} />
+            <Icon name="circleInfo" size="sm" />
           </DelegatedTicketIdentity> : null}
         </div>
         {remoteAssignee ? (

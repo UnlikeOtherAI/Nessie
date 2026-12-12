@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
+import { Icon } from '../../components/primitives/icons'
 
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { matchesNoteSearch, type NoteShelf, type ShelfNote } from './note-model'
@@ -51,7 +50,7 @@ export const NoteShelves = ({ activePageId, onNew, onOpen, shelves }: {
       />
       <div className="family-page-body">
         <label className="fnote-search">
-          <FontAwesomeIcon aria-hidden="true" icon={faMagnifyingGlass} />
+          <Icon name="search" />
           <input
             aria-label={t('search.label')}
             onChange={(event) => setQuery(event.target.value)}

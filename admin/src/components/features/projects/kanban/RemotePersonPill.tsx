@@ -1,6 +1,5 @@
-import { faUserSlash } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { PROVIDER_LABEL, type BoardSourceProvider } from '../../../../facades/board-sources/hooks'
+import { Icon } from '../../../primitives/icons'
 import { Pill } from '../../../primitives/Pill'
 import { useTranslation } from 'react-i18next'
 
@@ -34,7 +33,7 @@ export const RemotePersonPill = ({
     tone="outline"
     uppercase={false}
   >
-    <FontAwesomeIcon className="shrink-0 text-[9px]" icon={faUserSlash} />
+    <Icon name="unassigned" size="xs" />
     <span className="truncate">{displayName}</span>
   </Pill>
 }

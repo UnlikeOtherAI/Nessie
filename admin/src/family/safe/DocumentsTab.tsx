@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faFileLines } from '@fortawesome/free-solid-svg-icons'
+import { Icon } from '../../components/primitives/icons'
 import type { KnowledgePageSummary } from '@nessie/schemas'
 
 import { canViewAttachment, useAttachmentViewer, type ViewableAttachment } from '../../components/shared/AttachmentViewer'
@@ -90,7 +89,7 @@ export const DocumentsTab = ({ projectId }: { projectId: string }) => {
             <ul aria-label={t('documents.label')} className="fsafe-rows">
               {documents.map((page) => (
                 <li className="fsafe-row" key={page.id}>
-                  <span aria-hidden="true" className="fsafe-row-icon"><FontAwesomeIcon icon={faFileLines} /></span>
+                  <span aria-hidden="true" className="fsafe-row-icon"><Icon name="fileText" /></span>
                   <button className="fsafe-row-main fsafe-row-open" onClick={() => open(page)} type="button">
                     <span className="fsafe-row-title">{page.title}</span>
                     <span className="fsafe-row-note">{t('documents.open')}</span>
