@@ -16,10 +16,10 @@ import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
 import { taskEventOriginFor } from '../src/lib/task-event-origin.js'
 import { nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
-import { registerTaskRoutes } from '../src/routes/tasks.js'
+import { registerTaskRoutes } from '../src/sections/tasks/routes/tasks.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { mintAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
-import { getTask } from '../src/services/tasks.js'
+import { getTask } from '../src/sections/tasks/public.js'
 
 /**
  * A ticket change's origin is the credential the global auth hook verified,
@@ -114,19 +114,21 @@ const buildApp = async (prisma: PrismaClient, s: Seed) => {
   })
   // What each door stamps, read straight off the request the hook admitted.
   app.post('/test/origin', { config: { agentCredential: true } }, async (request) => taskEventOriginFor(request))
-  registerTaskRoutes(app, {
-    prisma,
-    encryptionKeyRing: {},
-    requireActorContext: (request: FastifyRequest) => request.actorContext,
-    requireUserActor: () => true,
-    listAccessibleProjectIds: async () =>
-      listAccessibleProjectIds(prisma, {
-        isOrganizationAdmin: false,
-        organizationId: s.organizationId,
-        userId: s.userId,
-      }),
-    realtimeHub: { publishWs: async () => undefined },
-  } as unknown as RouteDeps)
+  await app.register(async (scopedApp) => {
+    registerTaskRoutes(scopedApp, {
+      prisma,
+      encryptionKeyRing: {},
+      requireActorContext: (request: FastifyRequest) => request.actorContext,
+      requireUserActor: () => true,
+      listAccessibleProjectIds: async () =>
+        listAccessibleProjectIds(prisma, {
+          isOrganizationAdmin: false,
+          organizationId: s.organizationId,
+          userId: s.userId,
+        }),
+      realtimeHub: { publishWs: async () => undefined },
+    } as unknown as RouteDeps)
+  }, { prefix: '/api/v1/tasks' })
   await app.ready()
   return app
 }
@@ -163,7 +165,7 @@ runDatabaseTest('a person\'s own session stamps session on create, move and prio
   const headers = { authorization: 'Bearer session' }
 
   const created = await app.inject({
-    method: 'POST', url: '/api/tasks', headers, payload: { projectId: s.projectId, title: 'Fix login redirect' },
+    method: 'POST', url: '/api/v1/tasks', headers, payload: { projectId: s.projectId, title: 'Fix login redirect' },
   })
   assert.equal(created.statusCode, 201, created.body)
   const taskId = (created.json() as { data: { id: string } }).data.id
@@ -171,7 +173,7 @@ runDatabaseTest('a person\'s own session stamps session on create, move and prio
   assert.deepEqual(CreatedTaskEventPayloadSchema.parse(createdEvent?.payload).origin, { kind: 'session' })
 
   const moved = await app.inject({
-    method: 'POST', url: `/api/tasks/${taskId}/move`, headers, payload: { columnId: s.columns.inProgress },
+    method: 'POST', url: `/api/v1/tasks/${taskId}/move`, headers, payload: { columnId: s.columns.inProgress },
   })
   assert.equal(moved.statusCode, 200, moved.body)
   const [entered] = await eventsOf(prisma, taskId, 'column_entered')
@@ -180,7 +182,7 @@ runDatabaseTest('a person\'s own session stamps session on create, move and prio
   })
 
   const edited = await app.inject({
-    method: 'PATCH', url: `/api/tasks/${taskId}`, headers, payload: { priority: 'urgent' },
+    method: 'PATCH', url: `/api/v1/tasks/${taskId}`, headers, payload: { priority: 'urgent' },
   })
   assert.equal(edited.statusCode, 200, edited.body)
   const [priority] = await eventsOf(prisma, taskId, 'priority_changed')

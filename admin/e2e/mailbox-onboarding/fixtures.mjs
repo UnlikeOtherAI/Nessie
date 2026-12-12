@@ -64,7 +64,7 @@ export const createOnboardingFixtures = () => {
 
   const empty = (pathname, method) => {
     if (pathname === '/api/agents' || pathname === '/api/agents/all') return []
-    if (pathname === '/api/channels' || pathname === '/api/projects') return []
+    if (pathname === '/api/channels' || pathname === '/api/v1/tasks/projects') return []
     if (pathname === '/api/teams' || pathname === '/api/users' || pathname === '/api/favorites') return []
     if (pathname === '/api/alerts') return []
     if (pathname === '/api/workflow-runs') return []

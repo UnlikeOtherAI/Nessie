@@ -20,7 +20,7 @@ const call = async (path, init = {}) => {
   return payload.data
 }
 const create = (path, body) => call(path, { method: 'POST', body: JSON.stringify(body) })
-const [project] = await call('/api/projects')
+const [project] = await call('/api/v1/tasks/projects')
 assert.ok(project, 'fixture has a project')
 const space = await create('/api/knowledge-base/spaces', {
   name: `Backlinks QA ${Date.now()}`,

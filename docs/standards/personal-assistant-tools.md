@@ -12,7 +12,7 @@ file is the rule**.
   are the pattern: `agent_list` and `channel_create` (`provisioning.ts`) and
   `project_list` (`team-structure.ts`) are member-level because their routes
   carry only `requireActorContext`, while `project_create` and `team_create`
-  (also `team-structure.ts`) are organisation-owner because `POST /api/projects`
+  (also `team-structure.ts`) are organisation-owner because `POST /api/v1/tasks/projects`
   and `POST /api/teams` carry `requireOwner`; binding reproduces all four gates of
   `POST /api/agents/:agentId/bindings` (channel membership, the system-channel
   refusal, owner, `checkPolicy('agent','bind')`); trigger creation parses the
@@ -70,7 +70,7 @@ file is the rule**.
   machines and connected-mailbox reach are decided elsewhere. Admin › Tools
   shows the PA's row on an explicit builtin on and disabled
   (`heldByPersonalAssistant` on the registry record). `ticket_board_create`
-  works for the PA as `POST /api/projects/:projectId/boards` does — the named
+  works for the PA as `POST /api/v1/tasks/projects/:projectId/boards` does — the named
   project, through `projectFor`, the gate every ticket tool's PA arm uses —
   rather than refusing it as a non-shared agent. Like `project_create`, which
   already makes a project with its first board, it is not
@@ -340,7 +340,7 @@ Organisation → Team → Project → Channel; see
 is, so they are left as-is until the foreign key is flipped.)
 
 - `project_list` → `listProjectsForUser` + `listTeamsForOrganization`. Any
-  active member, matching `GET /api/projects` (owners see every project in the
+  active member, matching `GET /api/v1/tasks/projects` (owners see every project in the
   organisation, everybody else the ones they are a `ProjectMember` of) with
   each project's non-system teams nested, narrowed to those projects — strictly
   narrower than `GET /api/teams`'s own organisation scope. It is the read that
@@ -349,7 +349,7 @@ is, so they are left as-is until the foreign key is flipped.)
   membership arm: an owner reads by role, so stamping would compute a basis the
   requesting owner does not satisfy (the `recordVisibleAgentRead` reasoning).
 - `project_create` → `createProjectForUser`. **Organisation owner**, matching
-  `POST /api/projects`; carries that route's single owner-membership row and
+  `POST /api/v1/tasks/projects`; carries that route's single owner-membership row and
   default board columns.
 - `team_create` → `createTeamForUser`. **Organisation owner**, matching `POST
   /api/teams`; a `projectId` outside the organisation gets the route's own

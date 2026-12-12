@@ -42,7 +42,7 @@ export const CredentialFormSchema = z.object({
 })
 export type CredentialForm = z.infer<typeof CredentialFormSchema>
 
-/** What `GET /api/board-sources/providers` answers: the ways in, per provider. */
+/** What `GET /api/v1/tasks/board-sources/providers` answers: the ways in, per provider. */
 export const BoardSourceProviderMethodsSchema = z.object({
   provider: BoardSourceProviderSchema,
   methods: BoardSourceAuthMethodSchema.array(),

@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
 
 import {
   AdapterNotRegisteredError,
@@ -33,9 +34,16 @@ import {
   describeSourceLabels,
 } from '@nessie/team-admin'
 
-import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
-import type { RouteDeps } from '../types.js'
+import { createApiResponse, parseInput, sendAck, sendApiError, sendCreated } from '../../../../platform/http.js'
+import type { TasksSectionDeps } from '../../deps.js'
 import { unregisterBoardSourceWebhook, webhookRemovalSelect } from '../../services/board-source-webhook-removal.js'
+
+const ProjectIdParamsSchema = z.object({ projectId: z.string().min(1) })
+const SourceParamsSchema = z.object({
+  projectId: z.string().min(1),
+  sourceId: z.string().min(1),
+})
+const ListSourcesQuerySchema = z.object({ boardId: z.string().min(1).optional() })
 
 /**
  * A project's data sources. Reading them is part of reading the project;
@@ -43,7 +51,17 @@ import { unregisterBoardSourceWebhook, webhookRemovalSelect } from '../../servic
  * rule that the connection a source runs under must belong to whoever attaches
  * it, because a sync carries that person's delegated authority.
  */
-export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerBoardSourceRoutes = (
+  app: FastifyInstance,
+  deps: Pick<
+    TasksSectionDeps,
+    | 'encryptionKeyRing'
+    | 'isProjectAccessibleToActor'
+    | 'prisma'
+    | 'requireActorContext'
+    | 'requireProjectModifier'
+  >,
+): void => {
   const { prisma, encryptionKeyRing, requireActorContext, requireProjectModifier, isProjectAccessibleToActor } =
     deps
 
@@ -122,16 +140,20 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
     }
   }
 
-  app.get('/api/projects/:projectId/sources', async (request, reply) => {
+  app.get('/projects/:projectId/sources', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { projectId } = request.params as { projectId: string }
+    const params = parseInput(ProjectIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId } = params
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }
-    const { boardId } = request.query as { boardId?: string }
+    const query = parseInput(ListSourcesQuerySchema, request.query ?? {}, reply, 'query')
+    if (!query) return reply
+    const { boardId } = query
     if (!boardId) {
       return createApiResponse(
         BoardSourceRecordSchema.array().parse(await listBoardSources(prisma, project.id)),
@@ -166,10 +188,12 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
     )
   })
 
-  app.post('/api/projects/:projectId/sources', async (request, reply) => {
+  app.post('/projects/:projectId/sources', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { projectId } = request.params as { projectId: string }
+    const params = parseInput(ProjectIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId } = params
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -314,13 +338,15 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
       payload: { sourceId: result.id },
       topic: BOARD_SOURCE_SYNC_INITIAL_TOPIC,
     })
-    return reply.code(201).send(createApiResponse(BoardSourceRecordSchema.parse(result)))
+    return sendCreated(reply, BoardSourceRecordSchema.parse(result))
   })
 
-  app.get('/api/projects/:projectId/sources/:sourceId', async (request, reply) => {
+  app.get('/projects/:projectId/sources/:sourceId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { projectId, sourceId } = request.params as { projectId: string; sourceId: string }
+    const params = parseInput(SourceParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId, sourceId } = params
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -347,10 +373,12 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
     return createApiResponse(BoardSourceDetailRecordSchema.parse(detail))
   })
 
-  app.patch('/api/projects/:projectId/sources/:sourceId', async (request, reply) => {
+  app.patch('/projects/:projectId/sources/:sourceId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { projectId, sourceId } = request.params as { projectId: string; sourceId: string }
+    const params = parseInput(SourceParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId, sourceId } = params
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -371,10 +399,12 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
     return createApiResponse(BoardSourceRecordSchema.parse(result))
   })
 
-  app.put('/api/projects/:projectId/sources/:sourceId/mappings', async (request, reply) => {
+  app.put('/projects/:projectId/sources/:sourceId/mappings', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { projectId, sourceId } = request.params as { projectId: string; sourceId: string }
+    const params = parseInput(SourceParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId, sourceId } = params
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -416,10 +446,12 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
       },
     ],
   ] as const) {
-    app.post(`/api/projects/:projectId/sources/:sourceId/${suffix}`, async (request, reply) => {
+    app.post(`/projects/:projectId/sources/:sourceId/${suffix}`, async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
-      const { projectId, sourceId } = request.params as { projectId: string; sourceId: string }
+      const params = parseInput(SourceParamsSchema, request.params, reply, 'params')
+      if (!params) return reply
+      const { projectId, sourceId } = params
       const project = await loadProject(actorContext, projectId)
       if (!project) {
         sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -439,14 +471,16 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
         sendApiError(reply, 404, 'SOURCE_NOT_FOUND', 'Source not found')
         return reply
       }
-      return createApiResponse({ ok: true })
+      return sendAck(reply)
     })
   }
 
-  app.delete('/api/projects/:projectId/sources/:sourceId', async (request, reply) => {
+  app.delete('/projects/:projectId/sources/:sourceId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { projectId, sourceId } = request.params as { projectId: string; sourceId: string }
+    const params = parseInput(SourceParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId, sourceId } = params
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -463,6 +497,6 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
       sourceError(reply, result)
       return reply
     }
-    return createApiResponse({ ok: true })
+    return sendAck(reply)
   })
 }

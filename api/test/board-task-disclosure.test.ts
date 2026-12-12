@@ -7,7 +7,7 @@ import Fastify from 'fastify'
 
 import { boardTools } from '../src/mcp/tools/boards.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
-import { registerBoardRoutes } from '../src/routes/boards.js'
+import { registerBoardRoutes } from '../src/sections/tasks/routes/boards.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -128,17 +128,19 @@ runDatabaseTest('the board task list withholds a run-derived task the viewer may
     await prisma.$disconnect()
   })
 
-  registerBoardRoutes(app, {
-    isProjectAccessibleToActor: async () => true,
-    prisma,
-    requireActorContext: () => actorContextFor(s),
-    requireProjectAdmin: async () => true,
-  } as unknown as RouteDeps)
+  await app.register(async (scopedApp) => {
+    registerBoardRoutes(scopedApp, {
+      isProjectAccessibleToActor: async () => true,
+      prisma,
+      requireActorContext: () => actorContextFor(s),
+      requireProjectAdmin: async () => true,
+    } as unknown as RouteDeps)
+  }, { prefix: '/api/v1/tasks' })
   await app.ready()
 
   const response = await app.inject({
     method: 'GET',
-    url: `/api/projects/${s.projectId}/boards/${s.boardId}/tasks`,
+    url: `/api/v1/tasks/projects/${s.projectId}/boards/${s.boardId}/tasks`,
   })
   assert.equal(response.statusCode, 200, response.body)
   const titles = (JSON.parse(response.body).data.tasks as { title: string }[])

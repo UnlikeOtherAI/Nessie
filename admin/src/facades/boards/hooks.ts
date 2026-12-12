@@ -15,7 +15,7 @@ import { taskKeys } from '../tasks/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
 /**
- * A project's boards. One read (`GET /api/projects/:id/boards`) serves the
+ * A project's boards. One read (`GET /api/v1/tasks/projects/:id/boards`) serves the
  * board tab, project settings, the Overview work section and the navigation
  * prewarm — boards are small and always wanted together, and a per-board read
  * would make the switcher wait on a second round trip to draw its own tabs.
@@ -28,7 +28,7 @@ export type { BoardTaskRecord, BoardTasksResponse } from '@nessie/schemas'
 export const fetchProjectBoards = (
   apiClient: ApiClient,
   projectId: string,
-): Promise<BoardRecord[]> => apiClient.get(`/api/projects/${projectId}/boards`)
+): Promise<BoardRecord[]> => apiClient.get(`/api/v1/tasks/projects/${projectId}/boards`)
 
 export const useProjectBoards = (projectId?: string, archived = false) => {
   const apiClient = useApiClient()
@@ -37,7 +37,7 @@ export const useProjectBoards = (projectId?: string, archived = false) => {
     placeholderData: undefined,
     queryKey: archived ? projectKeys.archivedBoards(projectId ?? '') : projectKeys.boards(projectId ?? ''),
     queryFn: () => archived
-      ? apiClient.get<BoardRecord[]>(`/api/projects/${projectId}/boards?archived=true`)
+      ? apiClient.get<BoardRecord[]>(`/api/v1/tasks/projects/${projectId}/boards?archived=true`)
       : fetchProjectBoards(apiClient, projectId ?? ''),
     enabled: Boolean(projectId),
   })
@@ -47,7 +47,7 @@ export const fetchBoardTasks = (
   apiClient: ApiClient,
   projectId: string,
   boardId: string,
-): Promise<BoardTasksResponse> => apiClient.get(`/api/projects/${projectId}/boards/${boardId}/tasks`)
+): Promise<BoardTasksResponse> => apiClient.get(`/api/v1/tasks/projects/${projectId}/boards/${boardId}/tasks`)
 
 export const useBoardTasks = (projectId?: string, boardId?: string) => {
   const apiClient = useApiClient()
@@ -77,7 +77,7 @@ export const useCreateBoard = (projectId: string) => {
       iconEmoji?: string | null
       style?: BoardStyle
       copyColumnsFromBoardId?: string
-    }) => apiClient.post<BoardRecord>(`/api/projects/${projectId}/boards`, input),
+    }) => apiClient.post<BoardRecord>(`/api/v1/tasks/projects/${projectId}/boards`, input),
     onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
     onSuccess: () => invalidateBoards(queryClient, projectId),
   })
@@ -100,7 +100,7 @@ export const useUpdateBoard = (projectId: string) => {
     }) => {
       const { id, ...body } = input
       return apiClient.patch<BoardRecord>(
-        `/api/projects/${projectId}/boards/${id}`,
+        `/api/v1/tasks/projects/${projectId}/boards/${id}`,
         body,
       )
     },
@@ -115,7 +115,7 @@ export const useRemoveBoard = (projectId: string) => {
   return useMutation({
     mutationFn: (input: { id: string } & RemoveBoardBody) => {
       const { id, ...body } = input
-      return apiClient.post<{ ok: true }>(`/api/projects/${projectId}/boards/${id}/remove`, body)
+      return apiClient.post<{ ok: true }>(`/api/v1/tasks/projects/${projectId}/boards/${id}/remove`, body)
     },
     onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
     onSuccess: () => {
@@ -131,7 +131,7 @@ export const useCreateColumn = (projectId: string, boardId: string) => {
   return useMutation({
     mutationFn: (input: { name: string; category: ColumnCategory }) =>
       apiClient.post<BoardColumnRecord>(
-        `/api/projects/${projectId}/boards/${boardId}/columns`,
+        `/api/v1/tasks/projects/${projectId}/boards/${boardId}/columns`,
         input,
       ),
     onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
@@ -152,7 +152,7 @@ export const useUpdateColumn = (projectId: string, boardId: string) => {
     }) => {
       const { id, ...body } = input
       return apiClient.patch<BoardColumnRecord>(
-        `/api/projects/${projectId}/boards/${boardId}/columns/${id}`,
+        `/api/v1/tasks/projects/${projectId}/boards/${boardId}/columns/${id}`,
         body,
       )
     },
@@ -167,7 +167,7 @@ export const useDeleteColumn = (projectId: string, boardId: string) => {
   return useMutation({
     mutationFn: (columnId: string) =>
       apiClient.delete<{ ok: true }>(
-        `/api/projects/${projectId}/boards/${boardId}/columns/${columnId}`,
+        `/api/v1/tasks/projects/${projectId}/boards/${boardId}/columns/${columnId}`,
       ),
     onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
     onSuccess: () => invalidateBoards(queryClient, projectId),
@@ -189,7 +189,7 @@ export const useBoardWatchers = (projectId?: string, boardId?: string) => {
   return useQuery<BoardWatcherRecord[]>({
     queryKey: projectKeys.boardWatchers(projectId ?? '', boardId ?? ''),
     queryFn: () =>
-      apiClient.get(`/api/projects/${projectId}/boards/${boardId}/watchers`),
+      apiClient.get(`/api/v1/tasks/projects/${projectId}/boards/${boardId}/watchers`),
     enabled: Boolean(projectId && boardId),
   })
 }
@@ -201,7 +201,7 @@ export const useSetBoardWatchers = (projectId: string, boardId: string) => {
   return useMutation({
     mutationFn: (watchers: { kind: 'user' | 'agent'; id: string }[]) =>
       apiClient.put<BoardWatcherRecord[]>(
-        `/api/projects/${projectId}/boards/${boardId}/watchers`,
+        `/api/v1/tasks/projects/${projectId}/boards/${boardId}/watchers`,
         { watchers },
       ),
     onSuccess: (records) => {

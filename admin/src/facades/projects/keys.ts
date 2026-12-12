@@ -10,7 +10,7 @@ export const projectKeys = {
   directory: ['projects', 'directory'] as const,
   // Nested so the family rule holds. The cost is that create/rename/delete
   // project and add/remove member, which already invalidate `projects`, now
-  // also refetch a mounted board — one cheap `GET /api/projects/:id/boards`
+  // also refetch a mounted board — one cheap `GET /api/v1/tasks/projects/:id/boards`
   // read. The payload is the boards with their columns and carries no project
   // name, so this is about reachability, not about a rename showing through.
   boards: (projectId: string) => ['projects', projectId, 'boards'] as const,

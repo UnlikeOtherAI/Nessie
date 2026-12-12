@@ -56,7 +56,7 @@ const COLUMN_CATEGORY = {
 
 /**
  * The operator verbs with no earlier tool. Each mirrors its route's
- * authorization (`POST`/`PATCH /api/projects/:projectId/boards/:boardId/columns`
+ * authorization (`POST`/`PATCH /api/v1/tasks/projects/:projectId/boards/:boardId/columns`
  * are `requireProjectModifier`; `POST /api/knowledge-base/spaces` needs a
  * project the person belongs to), acting as the live requester. They are not
  * `identityDelegatedOnly`, so the Personal Assistant and the Agent Designer

@@ -15,6 +15,7 @@ import {
 } from '../src/platform/section.js'
 import { buildSectionApp } from '../src/platform/server-shell.js'
 import { inferenceSection, type InferenceSectionDeps } from '../src/sections/inference/index.js'
+import { tasksSection, type TasksSectionDeps } from '../src/sections/tasks/index.js'
 
 const actorContext = {
   actionContext: { requestId: 'req-modular-test' },
@@ -213,4 +214,62 @@ test('registerApiSection isolates a section under its canonical prefix', async (
   const res = await app.inject({ method: 'GET', url: '/api/v1/inference/providers' })
   assert.equal(res.statusCode, 200)
   assert.deepEqual(res.json(), { data: [] })
+})
+
+test('tasksSection boots standalone via buildSectionApp with canonical /api/v1/tasks paths and no legacy aliases', async (t) => {
+  const prisma = {
+    $queryRaw: async () => [{ '?column?': 1 }],
+    boardSourceConnection: { findMany: async () => [] },
+    project: { findMany: async () => [] },
+    task: { findMany: async () => [] },
+  }
+  const serverContext = makeFakeServerContext(prisma)
+  const deps: TasksSectionDeps = {
+    MEMBERSHIP_ROLES: ['owner', 'admin', 'member', 'viewer'],
+    authSecret: 'test-secret',
+    config: serverContext.config,
+    encryptionKeyRing: serverContext.encryptionKeyRing,
+    isAgentAccessibleToActor: serverContext.isAgentAccessibleToActor,
+    isProjectAccessibleToActor: async () => true,
+    ledgerIdentity: null,
+    listAccessibleProjectIds: async () => 'all',
+    prisma: prisma as never,
+    realtimeHub: { publishWs: async () => undefined },
+    requireActorContext: serverContext.requireActorContext,
+    requireProjectModifier: async () => true,
+    requireUserActor: serverContext.requireUserActor,
+    resolveMembershipRole: () => 'member',
+    sharedModelClient: null,
+  }
+
+  const { app } = await buildSectionApp(tasksSection, { deps, serverContext })
+  t.after(() => app.close())
+
+  const health = await app.inject({ method: 'GET', url: '/api/v1/health' })
+  assert.equal(health.statusCode, 200)
+  assert.deepEqual(health.json(), { data: { service: 'api-tasks', status: 'ok' } })
+
+  const tasksRes = await app.inject({ method: 'GET', url: '/api/v1/tasks' })
+  assert.equal(tasksRes.statusCode, 200)
+  assert.deepEqual(tasksRes.json(), { data: [] })
+
+  const projectsRes = await app.inject({ method: 'GET', url: '/api/v1/tasks/projects' })
+  assert.equal(projectsRes.statusCode, 200)
+  assert.deepEqual(projectsRes.json(), { data: [] })
+
+  const connectionsRes = await app.inject({ method: 'GET', url: '/api/v1/tasks/board-sources/connections' })
+  assert.equal(connectionsRes.statusCode, 200)
+  assert.deepEqual(connectionsRes.json(), { data: [] })
+
+  // Greenfield: legacy unversioned paths are gone (no compat aliases).
+  for (const legacyUrl of [
+    '/api/tasks',
+    '/api/task-sets',
+    '/api/projects',
+    '/api/board-sources/connections',
+  ]) {
+    const legacyRes = await app.inject({ method: 'GET', url: legacyUrl })
+    assert.equal(legacyRes.statusCode, 404, `Expected 404 for legacy ${legacyUrl}`)
+    assert.equal(legacyRes.json().error.code, 'NOT_FOUND')
+  }
 })

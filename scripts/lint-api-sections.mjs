@@ -45,6 +45,14 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'api/src/sections/inference/routes/local-executor-host.ts -> api/src/routes/executor-route-errors',
     'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
   ],
+  [
+    'api/src/sections/tasks/routes/projects.ts -> api/src/services/attachments',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/tasks/services/tasks.ts -> api/src/services/run-derived-read',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
 ])
 
 const IMPORT_RE = /(?:import|export)\s+(?:type\s+)?[\s\S]*?\s+from\s+['"](\.\.?\/[^'"]+)['"]|import\s*\(\s*['"](\.\.?\/[^'"]+)['"]\s*\)/g

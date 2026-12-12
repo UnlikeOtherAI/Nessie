@@ -1,6 +1,6 @@
 /**
  * An agent's work on the task-dialog fixture's ticket, as
- * `GET /api/tasks/:id/work` answers it, in each state T1 reaches: working,
+ * `GET /api/v1/tasks/:id/work` answers it, in each state T1 reaches: working,
  * parked in review, parked after a move back that did not resume it, stopped
  * at its wake limit, done, one whose thread the reader may not open, and a
  * move that started nothing — each with the ticket's work history — and the

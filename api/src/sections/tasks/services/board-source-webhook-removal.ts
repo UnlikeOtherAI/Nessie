@@ -1,7 +1,7 @@
 import type { BoardSource } from '@prisma/client'
 import { resolveBoardSourceAdapter } from '@nessie/board-sources'
 import { isBoardSourceCredentialError, loadBoardSourceConnectionContext } from '@nessie/team-admin'
-import type { RouteDeps } from '../routes/types.js'
+import type { TasksSectionDeps } from '../deps.js'
 
 export const webhookRemovalSelect = {
   connectionId: true, container: true, provider: true, webhookExternalId: true,
@@ -11,7 +11,7 @@ type WebhookSource = Pick<BoardSource, keyof typeof webhookRemovalSelect>
 
 /** Best effort: a revoked credential must not prevent local disconnection. */
 export const unregisterBoardSourceWebhook = async (
-  deps: Pick<RouteDeps, 'prisma' | 'encryptionKeyRing'>,
+  deps: Pick<TasksSectionDeps, 'prisma' | 'encryptionKeyRing'>,
   source: WebhookSource | null,
 ): Promise<void> => {
   if (!source?.webhookExternalId) return

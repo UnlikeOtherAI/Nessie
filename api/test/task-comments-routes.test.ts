@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { registerTaskCommentRoutes } from '../src/routes/task-comments.js'
+import { registerTaskCommentRoutes } from '../src/sections/tasks/routes/task-comments.js'
 import { createRouteHarness } from './task-activity-route-harness.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -15,7 +15,7 @@ runDatabaseTest('comment routes: any reader comments, only the author edits or d
     await h.close()
     await prisma.$disconnect()
   })
-  const base = `/api/tasks/${h.ids.taskId}/comments`
+  const base = `/api/v1/tasks/${h.ids.taskId}/comments`
   const file = await h.upload(h.ids.memberId)
 
   const created = await h.app.inject({
@@ -56,5 +56,5 @@ runDatabaseTest('comment routes: any reader comments, only the author edits or d
   assert.equal(h.published.filter((event) => event.event === 'task.activity').length, 3)
 
   assert.equal((await h.app.inject({ method: 'GET', url: `${base}?cursor=nope` })).statusCode, 400)
-  assert.equal((await h.app.inject({ method: 'GET', url: '/api/tasks/not-a-uuid/comments' })).statusCode, 404)
+  assert.equal((await h.app.inject({ method: 'GET', url: '/api/v1/tasks/not-a-uuid/comments' })).statusCode, 404)
 })

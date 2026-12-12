@@ -86,13 +86,13 @@ test('project intent warms default-board cards and respects an explicit board wi
     { tasks: [], truncated: false, epics: [] })
   const target = matchPrewarm('/projects/project-a/board?board=other-board')!
   target.entry.run(target.id, { apiClient, queryClient }, '/projects/project-a/board?board=other-board')
-  assert.ok(calls.includes('/api/projects/project-a/boards/other-board/tasks'))
+  assert.ok(calls.includes('/api/v1/tasks/projects/project-a/boards/other-board/tasks'))
   await new Promise((resolve) => setTimeout(resolve, 0))
   assert.deepEqual(queryClient.getQueryData(taskKeys.forBoard('project-a', 'other-board')),
     { tasks: [], truncated: false, epics: [] })
   calls.length = 0
   await runFor('/projects/project-b/docs', queryClient, apiClient)
-  assert.deepEqual(calls, ['/api/projects/project-b/boards'], 'a Documents entry does not fetch hidden board cards')
+  assert.deepEqual(calls, ['/api/v1/tasks/projects/project-b/boards'], 'a Documents entry does not fetch hidden board cards')
   queryClient.clear()
 })
 
@@ -119,7 +119,7 @@ test('the registry maps each destination to its screen\'s own keys and fetchers'
 
   assert.deepEqual(calls, [
     'GET /api/threads/thread-9/messages',
-    'GET /api/projects/proj-1/boards',
+    'GET /api/v1/tasks/projects/proj-1/boards',
     'GET /api/agents/agent-1/status',
     'GET /api/agents/agent-docs-1/docs',
     'GET /api/dashboards/dash-1',

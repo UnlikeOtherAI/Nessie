@@ -15,7 +15,7 @@ import test from 'node:test'
  *   - `POST  /api/teams/:teamId/members`
  *
  * Project membership is **not** in that list: a project is a Nessie construct
- * UOA has never heard of, so `POST`/`DELETE /api/projects/:projectId/members`
+ * UOA has never heard of, so `POST`/`DELETE /api/v1/tasks/projects/:projectId/members`
  * run in a bound tenant too — asserted at the bottom of this file. (The one
  * project whose rows sign-in projects, a bound team's anchor, is refused by the
  * project routes themselves; `project-equal-rights-routes.test.ts` covers it.)
@@ -99,7 +99,7 @@ export async function resolve(specifier, context, nextResolve) {
 register(`data:text/javascript,${encodeURIComponent(dbLoader)}`, import.meta.url)
 
 const { default: Fastify } = await import('fastify')
-const { registerProjectRoutes } = await import('../src/routes/projects.js')
+const { registerProjectRoutes } = await import('../src/sections/tasks/routes/projects.js')
 const { registerTeamRoutes } = await import('../src/routes/teams.js')
 const { registerUserRoutes } = await import('../src/routes/users.js')
 
@@ -175,7 +175,12 @@ const buildApp = async (mode: Mode, prismaSpy: PrismaSpy) => {
   } as never
   registerUserRoutes(app, deps)
   registerTeamRoutes(app, deps)
-  registerProjectRoutes(app, deps)
+  await app.register(
+    async (scopedApp) => {
+      registerProjectRoutes(scopedApp, deps)
+    },
+    { prefix: '/api/v1/tasks' },
+  )
   await app.ready()
   return app
 }
@@ -236,15 +241,15 @@ const PROJECT_CALLS: Call[] = [
     localCode: 'USER_ID_REQUIRED',
     localStatus: 400,
     method: 'POST',
-    name: 'POST /api/projects/:projectId/members',
-    url: '/api/projects/project-1/members',
+    name: 'POST /api/v1/tasks/projects/:projectId/members',
+    url: '/api/v1/tasks/projects/project-1/members',
   },
   {
     localCode: 'NOT_FOUND',
     localStatus: 404,
     method: 'DELETE',
-    name: 'DELETE /api/projects/:projectId/members/:userId',
-    url: '/api/projects/project-1/members/user-2',
+    name: 'DELETE /api/v1/tasks/projects/:projectId/members/:userId',
+    url: '/api/v1/tasks/projects/project-1/members/user-2',
   },
 ]
 

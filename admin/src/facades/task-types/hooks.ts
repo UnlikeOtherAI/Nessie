@@ -22,7 +22,7 @@ type TypeListResponse = { types: TaskTypeRecord[] }
  * list here.
  */
 const boardTypesPath = (projectId: string, boardId: string) =>
-  `/api/projects/${projectId}/boards/${boardId}/types`
+  `/api/v1/tasks/projects/${projectId}/boards/${boardId}/types`
 
 /** One board's types, in the board's order, with `taskCount`. */
 export const useBoardTaskTypes = (projectId?: string | null, boardId?: string | null) => {

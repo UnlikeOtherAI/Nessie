@@ -11,7 +11,7 @@ import { sendApiError } from '../lib/api.js'
  * the next login or token rotation. Refuse it instead of pretending it took.
  *
  * **Project membership is not covered.** A project is a Nessie construct UOA
- * has never heard of, so `POST`/`DELETE /api/projects/:projectId/members` manage
+ * has never heard of, so `POST`/`DELETE /api/v1/tasks/projects/:projectId/members` manage
  * it locally in every organisation. The one exception — the anchor project a
  * UOA-bound team carries, whose rows sign-in projects — is refused by the
  * project routes themselves (`TEAM_PROJECT_MEMBERSHIP_MANAGED_BY_SSO`), not by

@@ -36,9 +36,9 @@ org A row left untouched.
 | Triggers | `GET /api/triggers` (empty) | `DELETE /api/triggers/:id`, `POST …/pause` (404) | `triggers.test.ts` |
 | Agents (+bindings, activity) | `GET /api/agents` (empty), `GET …/:id/status` (404) | `PUT /api/agents/:id` (404), `POST …/:id/bindings` (404) | `agents.test.ts` |
 | Runs (lifecycle) | `GET /api/runs/active` (empty) | `POST …/:id/cancel`, `POST …/:id/restart` (404) | `runs.test.ts` |
-| Projects | `GET /api/projects`, `GET …/:id` (404) | — | `resources-read.test.ts` |
-| Tasks | `GET /api/tasks`, `GET …/:id` (404) | — | `resources-read.test.ts` |
-| Iterations | `GET /api/projects/:id/iterations` (404) | — | `resources-read.test.ts` |
+| Projects | `GET /api/v1/tasks/projects`, `GET …/:id` (404) | — | `resources-read.test.ts` |
+| Tasks | `GET /api/v1/tasks`, `GET …/:id` (404) | — | `resources-read.test.ts` |
+| Iterations | `GET /api/v1/tasks/projects/:id/iterations` (404) | — | `resources-read.test.ts` |
 | Threads / messages | `GET /api/threads/:id/messages` (404) | — | `resources-read.test.ts` |
 | Comms connections | `GET /api/comms/connections` (empty), `GET …/:id` (404) | — | `resources-read.test.ts` |
 | Workflow installations | `GET /api/workflow-installations` (empty) | — | `resources-read.test.ts` |

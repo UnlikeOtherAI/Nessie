@@ -133,13 +133,13 @@ export const createConnectedBoardSourceFixtures = () => {
     if (pathname === '/api/events/stream') return route.fulfill({ body: '', contentType: 'text/event-stream', status: 200 })
     if (pathname.startsWith('/api/users/') && pathname.endsWith('/avatar')) return route.fulfill({ status: 204 })
     if (shellResponse !== undefined) return json(shellResponse)
-    if (pathname === '/api/projects') return json([project])
-    if (pathname === `/api/projects/${ids.project}/members`) return json([])
-    if (pathname === `/api/projects/${ids.project}/boards`) return json([board, localBoard])
-    if (pathname === `/api/projects/${ids.project}/boards/${ids.board}/tasks` || pathname === `/api/projects/${ids.project}/boards/${ids.localBoard}/tasks`) return json({ tasks: [], truncated: false, epics: [] })
-    if (pathname === `/api/projects/${ids.project}/boards/${ids.board}/ticket-work` || pathname === `/api/projects/${ids.project}/boards/${ids.localBoard}/ticket-work`) return json(noTicketWork)
-    if (pathname === `/api/projects/${ids.project}/boards/${ids.board}/watchers` && method === 'GET') return json([])
-    if (pathname === `/api/projects/${ids.project}/boards/${ids.board}/watchers` && method === 'PUT') {
+    if (pathname === '/api/v1/tasks/projects') return json([project])
+    if (pathname === `/api/v1/tasks/projects/${ids.project}/members`) return json([])
+    if (pathname === `/api/v1/tasks/projects/${ids.project}/boards`) return json([board, localBoard])
+    if (pathname === `/api/v1/tasks/projects/${ids.project}/boards/${ids.board}/tasks` || pathname === `/api/v1/tasks/projects/${ids.project}/boards/${ids.localBoard}/tasks`) return json({ tasks: [], truncated: false, epics: [] })
+    if (pathname === `/api/v1/tasks/projects/${ids.project}/boards/${ids.board}/ticket-work` || pathname === `/api/v1/tasks/projects/${ids.project}/boards/${ids.localBoard}/ticket-work`) return json(noTicketWork)
+    if (pathname === `/api/v1/tasks/projects/${ids.project}/boards/${ids.board}/watchers` && method === 'GET') return json([])
+    if (pathname === `/api/v1/tasks/projects/${ids.project}/boards/${ids.board}/watchers` && method === 'PUT') {
       const body = request.postDataJSON()
       calls.at(-1).body = body
       return json(body.watchers.map((watcher, index) => ({
@@ -149,16 +149,16 @@ export const createConnectedBoardSourceFixtures = () => {
         kind: watcher.kind, recipientId: watcher.id,
       })))
     }
-    if (pathname === `/api/projects/${ids.project}/sources`) return json(
+    if (pathname === `/api/v1/tasks/projects/${ids.project}/sources`) return json(
       url.searchParams.get('boardId') === ids.localBoard ? [] : [source],
     )
-    if (pathname === `/api/projects/${ids.project}/sources/${ids.source}`) return json(detail)
-    if (pathname === '/api/board-sources/providers') return json([])
-    if (pathname === '/api/board-sources/connections') return json([])
-    if (pathname === `/api/projects/${ids.project}/fields`) return json([])
-    if (pathname === '/api/tasks/assignees') return json([{ displayName: 'Alex Example', id: ids.user }])
-    if (pathname === `/api/projects/${ids.project}/sources/${ids.source}/sync` && method === 'POST') return json({ ok: true })
-    if (pathname === `/api/projects/${ids.project}/sources/${ids.source}/mappings` && method === 'PUT') {
+    if (pathname === `/api/v1/tasks/projects/${ids.project}/sources/${ids.source}`) return json(detail)
+    if (pathname === '/api/v1/tasks/board-sources/providers') return json([])
+    if (pathname === '/api/v1/tasks/board-sources/connections') return json([])
+    if (pathname === `/api/v1/tasks/projects/${ids.project}/fields`) return json([])
+    if (pathname === '/api/v1/tasks/assignees') return json([{ displayName: 'Alex Example', id: ids.user }])
+    if (pathname === `/api/v1/tasks/projects/${ids.project}/sources/${ids.source}/sync` && method === 'POST') return json({ ok: true })
+    if (pathname === `/api/v1/tasks/projects/${ids.project}/sources/${ids.source}/mappings` && method === 'PUT') {
       const body = request.postDataJSON()
       calls.at(-1).body = body
       if (!holdMapping) return json(source)

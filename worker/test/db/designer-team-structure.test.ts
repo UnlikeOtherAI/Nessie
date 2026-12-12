@@ -34,7 +34,7 @@ import { runDatabaseTest } from './support.js'
  * membership row (the person who asked), a channel the model did not classify
  * is NOT publicly discoverable, and a non-owner is refused in words with
  * nothing written. It also asserts the mirroring claim directly: the row the
- * tool writes is the row `POST /api/projects`'s own shared function writes.
+ * tool writes is the row `POST /api/v1/tasks/projects`'s own shared function writes.
  *
  * Cleanup is scoped to this suite's own organisations.
  */
@@ -292,7 +292,7 @@ runDatabaseTest('a plain member creates a project and a channel in it; team_crea
   })
 
   // Any organisation member creates a project in a team they are in, and is its
-  // only member (`createProjectForUser`, the same function `POST /api/projects`
+  // only member (`createProjectForUser`, the same function `POST /api/v1/tasks/projects`
   // calls).
   const projectResult = await runProjectCreateTool(context, { name: 'Marketing', teamId: team.teamId })
   const memberProjectId = idFromLink(projectResult.outputPreview, 'projects')

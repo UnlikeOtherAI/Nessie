@@ -17,18 +17,16 @@ import {
 import { publishTaskActivity } from '@nessie/team-admin'
 
 import {
-  linkTaskAttachments,
-  listTaskAttachments,
-  removeTaskAttachment,
-} from '../../services/task-attachments.js'
-import {
   createTaskComment,
   createTaskCommentWriteBack,
   deleteTaskComment,
+  linkTaskAttachments,
+  listTaskAttachments,
   listTaskComments,
+  removeTaskAttachment,
+  taskActorFromContext,
   updateTaskComment,
-} from '../../services/task-comments.js'
-import { taskActorFromContext } from '../../services/task-labels.js'
+} from '../../sections/tasks/public.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition, TaskWithOrigin } from '../tool-context.js'
 import {

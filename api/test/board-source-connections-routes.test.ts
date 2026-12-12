@@ -4,7 +4,7 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 
-import { registerBoardSourceConnectionRoutes } from '../src/routes/board-sources/connections.js'
+import { registerBoardSourceConnectionRoutes } from '../src/sections/tasks/routes/board-sources/connections.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -37,15 +37,17 @@ const buildApp = async (rows: ReturnType<typeof connectionRow>[]) => {
     boardSourceConnection: { findMany: async () => rows },
   } as unknown as PrismaClient
 
-  registerBoardSourceConnectionRoutes(app, {
-    prisma,
-    config: { auth: { secret: 'test-secret' }, api: { publicUrl: 'http://localhost:5454' } },
-    requireActorContext: () => ({
-      actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
-      tenant: { organizationId },
-    }),
-    requireUserActor: () => true,
-  } as unknown as RouteDeps)
+  await app.register(async (scopedApp) => {
+    registerBoardSourceConnectionRoutes(scopedApp, {
+      prisma,
+      config: { auth: { secret: 'test-secret' }, api: { publicUrl: 'http://localhost:5454' } },
+      requireActorContext: () => ({
+        actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
+        tenant: { organizationId },
+      }),
+      requireUserActor: () => true,
+    } as unknown as RouteDeps)
+  }, { prefix: '/api/v1/tasks' })
 
   await app.ready()
   return app
@@ -53,7 +55,7 @@ const buildApp = async (rows: ReturnType<typeof connectionRow>[]) => {
 
 test('a connection row survives the contract it is parsed against', async () => {
   const app = await buildApp([connectionRow()])
-  const response = await app.inject({ method: 'GET', url: '/api/board-sources/connections' })
+  const response = await app.inject({ method: 'GET', url: '/api/v1/tasks/board-sources/connections' })
   assert.equal(response.statusCode, 200, response.body)
   const [record] = JSON.parse(response.body).data
   assert.equal(record.authMethod, 'api_key')
@@ -63,7 +65,7 @@ test('a connection row survives the contract it is parsed against', async () => 
 
 test('an OAuth connection reports the method that made it', async () => {
   const app = await buildApp([connectionRow({ authMethod: 'oauth' })])
-  const response = await app.inject({ method: 'GET', url: '/api/board-sources/connections' })
+  const response = await app.inject({ method: 'GET', url: '/api/v1/tasks/board-sources/connections' })
   assert.equal(response.statusCode, 200, response.body)
   assert.equal(JSON.parse(response.body).data[0].authMethod, 'oauth')
   await app.close()
@@ -71,7 +73,7 @@ test('an OAuth connection reports the method that made it', async () => {
 
 test('no route ever echoes a credential back', async () => {
   const app = await buildApp([connectionRow()])
-  const response = await app.inject({ method: 'GET', url: '/api/board-sources/connections' })
+  const response = await app.inject({ method: 'GET', url: '/api/v1/tasks/board-sources/connections' })
   const body = response.body.toLowerCase()
   for (const leak of ['accesstoken', 'ciphertext', 'credential', 'apikey']) {
     assert.equal(body.includes(leak), false, `the list route leaked ${leak}`)

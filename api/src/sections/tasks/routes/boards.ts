@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
 
 import {
   BOARD_TASK_LIMIT,
@@ -26,10 +27,17 @@ import {
   updateBoardColumn,
 } from '@nessie/team-admin'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { listBoardTasksForUser } from '../services/tasks.js'
-import type { RouteDeps } from './types.js'
+import { createApiResponse, parseInput, sendAck, sendApiError, sendCreated } from '../../../platform/http.js'
+import type { TasksSectionDeps } from '../deps.js'
 import { unregisterBoardSourceWebhook, webhookRemovalSelect } from '../services/board-source-webhook-removal.js'
+import { listBoardTasksForUser } from '../services/tasks.js'
+
+const ProjectIdParamsSchema = z.object({ projectId: z.string().min(1) })
+const BoardColumnParamsSchema = z.object({
+  projectId: z.string().min(1),
+  boardId: z.string().min(1),
+  columnId: z.string().min(1),
+})
 
 /**
  * Boards, their columns, and the placed task list a board renders.
@@ -41,7 +49,17 @@ import { unregisterBoardSourceWebhook, webhookRemovalSelect } from '../services/
  * admin, or any project member (`canModifyProject`). A soft-deleted project is
  * gone for both: the entitlement and the lookup below each refuse it.
  */
-export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerBoardRoutes = (
+  app: FastifyInstance,
+  deps: Pick<
+    TasksSectionDeps,
+    | 'encryptionKeyRing'
+    | 'isProjectAccessibleToActor'
+    | 'prisma'
+    | 'requireActorContext'
+    | 'requireProjectModifier'
+  >,
+): void => {
   const { prisma, requireActorContext, requireProjectModifier, isProjectAccessibleToActor } = deps
 
   const loadProject = async (actorContext: AuthorizedActionContext, projectId: string) => {
@@ -90,27 +108,31 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     }
   }
 
-  app.get('/api/projects/:projectId/boards', async (request, reply) => {
+  app.get('/projects/:projectId/boards', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const params = parseInput(ProjectIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId } = params
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }
-    const query = parseInput(BoardListQuerySchema, request.query, reply)
+    const query = parseInput(BoardListQuerySchema, request.query, reply, 'query')
     if (!query) return reply
     const boards = await listBoards(prisma, project, query.archived === 'true')
     return createApiResponse(BoardRecordSchema.array().parse(boards))
   })
 
-  app.post('/api/projects/:projectId/boards', async (request, reply) => {
+  app.post('/projects/:projectId/boards', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const params = parseInput(ProjectIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId } = params
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -128,14 +150,14 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
       boardMutationError(reply, result)
       return reply
     }
-    return reply.code(201).send(createApiResponse(BoardRecordSchema.parse(result)))
+    return sendCreated(reply, BoardRecordSchema.parse(result))
   })
 
-  app.patch('/api/projects/:projectId/boards/:boardId', async (request, reply) => {
+  app.patch('/projects/:projectId/boards/:boardId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const params = parseInput(BoardRouteParamsSchema, request.params, reply)
+    const params = parseInput(BoardRouteParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     const { projectId, boardId } = params
     const project = await loadProject(actorContext, projectId)
@@ -155,11 +177,11 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     return createApiResponse(BoardRecordSchema.parse(result))
   })
 
-  app.post('/api/projects/:projectId/boards/:boardId/remove', async (request, reply) => {
+  app.post('/projects/:projectId/boards/:boardId/remove', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const params = parseInput(BoardRouteParamsSchema, request.params, reply)
+    const params = parseInput(BoardRouteParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     const { projectId, boardId } = params
     const project = await loadProject(actorContext, projectId)
@@ -179,17 +201,17 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
       return reply
     }
     for (const source of sources) await unregisterBoardSourceWebhook(deps, source)
-    return createApiResponse({ ok: true })
+    return sendAck(reply)
   })
 
   // The board's own task list, already placed into columns by the server —
   // the client only groups. A scrum board narrows to the active iteration,
   // because an iteration is a project-level time box any board may ignore.
-  app.get('/api/projects/:projectId/boards/:boardId/tasks', async (request, reply) => {
+  app.get('/projects/:projectId/boards/:boardId/tasks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const params = parseInput(BoardRouteParamsSchema, request.params, reply)
+    const params = parseInput(BoardRouteParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     const { projectId, boardId } = params
     const project = await loadProject(actorContext, projectId)
@@ -222,11 +244,11 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     return createApiResponse(BoardTasksResponseSchema.parse(read))
   })
 
-  app.post('/api/projects/:projectId/boards/:boardId/columns', async (request, reply) => {
+  app.post('/projects/:projectId/boards/:boardId/columns', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const params = parseInput(BoardRouteParamsSchema, request.params, reply)
+    const params = parseInput(BoardRouteParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     const { projectId, boardId } = params
     const project = await loadProject(actorContext, projectId)
@@ -247,20 +269,18 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     if (!body) return reply
 
     const column = await createBoardColumn(prisma, board, body)
-    return reply.code(201).send(createApiResponse(BoardColumnRecordSchema.parse(column)))
+    return sendCreated(reply, BoardColumnRecordSchema.parse(column))
   })
 
   app.patch(
-    '/api/projects/:projectId/boards/:boardId/columns/:columnId',
+    '/projects/:projectId/boards/:boardId/columns/:columnId',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
 
-      const { projectId, boardId, columnId } = request.params as {
-        projectId: string
-        boardId: string
-        columnId: string
-      }
+      const params = parseInput(BoardColumnParamsSchema, request.params, reply, 'params')
+      if (!params) return reply
+      const { projectId, boardId, columnId } = params
       const project = await loadProject(actorContext, projectId)
       if (!project) {
         sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -284,16 +304,14 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
   )
 
   app.delete(
-    '/api/projects/:projectId/boards/:boardId/columns/:columnId',
+    '/projects/:projectId/boards/:boardId/columns/:columnId',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
 
-      const { projectId, boardId, columnId } = request.params as {
-        projectId: string
-        boardId: string
-        columnId: string
-      }
+      const params = parseInput(BoardColumnParamsSchema, request.params, reply, 'params')
+      if (!params) return reply
+      const { projectId, boardId, columnId } = params
       const project = await loadProject(actorContext, projectId)
       if (!project) {
         sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -310,7 +328,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
         boardMutationError(reply, result)
         return reply
       }
-      return createApiResponse({ ok: true })
+      return sendAck(reply)
     },
   )
 }

@@ -28,11 +28,11 @@ const shot = async (page, name) => {
 }
 
 const typesOf = async (token, projectId, boardId) => {
-  const { types } = await call(`/api/projects/${projectId}/boards/${boardId}/types`, { token })
+  const { types } = await call(`/api/v1/tasks/projects/${projectId}/boards/${boardId}/types`, { token })
   return Object.fromEntries(types.map((type) => [type.name, type]))
 }
 
-const boardRead = (token, projectId, boardId) => call(`/api/projects/${projectId}/boards/${boardId}/tasks`, { token })
+const boardRead = (token, projectId, boardId) => call(`/api/v1/tasks/projects/${projectId}/boards/${boardId}/tasks`, { token })
 
 const waitForTask = async (token, projectId, boardId, title) => {
   const deadline = Date.now() + 20_000
@@ -118,13 +118,13 @@ const main = async () => {
   try {
     const seed = await seedTeam(apiServer)
     const token = seed.token
-    const project = await call('/api/projects', { body: { name: `Epics ${runId}`, teamId: seed.team.id }, method: 'POST', token })
-    const [board] = await call(`/api/projects/${project.id}/boards`, { token })
+    const project = await call('/api/v1/tasks/projects', { body: { name: `Epics ${runId}`, teamId: seed.team.id }, method: 'POST', token })
+    const [board] = await call(`/api/v1/tasks/projects/${project.id}/boards`, { token })
     const types = await typesOf(token, project.id, board.id)
     assert.deepEqual(Object.keys(types).sort(), ['Bug', 'Epic', 'Feature'], 'a new board carries the three built-in types')
 
     // A loose bug on the board from the start, for the filter to leave out.
-    const bug = await call('/api/tasks', {
+    const bug = await call('/api/v1/tasks', {
       body: { boardId: board.id, projectId: project.id, title: `Login fails ${runId}`, typeId: types.Bug.id },
       method: 'POST',
       token,
@@ -192,9 +192,9 @@ const main = async () => {
     await shot(page, '03-list-filtered')
 
     // 5. An API move to another board takes a ticket out of its epic and carries its type by name.
-    const dev = await call(`/api/projects/${project.id}/boards`, { body: { name: `Dev ${runId}` }, method: 'POST', token })
+    const dev = await call(`/api/v1/tasks/projects/${project.id}/boards`, { body: { name: `Dev ${runId}` }, method: 'POST', token })
     const devTypes = await typesOf(token, project.id, dev.id)
-    const moved = await call(`/api/tasks/${savedCards.id}/move`, { body: { columnId: dev.columns[0].id }, method: 'POST', token })
+    const moved = await call(`/api/v1/tasks/${savedCards.id}/move`, { body: { columnId: dev.columns[0].id }, method: 'POST', token })
     assert.deepEqual(
       [moved.boardId, moved.parentTaskId, moved.type?.id, moved.type?.name],
       [dev.id, null, devTypes.Feature.id, 'Feature'],
@@ -206,14 +206,14 @@ const main = async () => {
     assert.deepEqual(await tree(page), { children: { [epicTitle]: [childTitles[0]] }, top: whole.top })
 
     // 6. Removal's move keeps a tree whole on the board it moves to.
-    const doomed = await call(`/api/projects/${project.id}/boards`, { body: { name: `Doomed ${runId}` }, method: 'POST', token })
+    const doomed = await call(`/api/v1/tasks/projects/${project.id}/boards`, { body: { name: `Doomed ${runId}` }, method: 'POST', token })
     const doomedTypes = await typesOf(token, project.id, doomed.id)
-    const doomedEpic = await call('/api/tasks', {
+    const doomedEpic = await call('/api/v1/tasks', {
       body: { boardId: doomed.id, projectId: project.id, title: `Search revamp ${runId}`, typeId: doomedTypes.Epic.id },
       method: 'POST',
       token,
     })
-    const doomedChild = await call('/api/tasks', {
+    const doomedChild = await call('/api/v1/tasks', {
       body: {
         boardId: doomed.id, parentTaskId: doomedEpic.id, projectId: project.id, title: `Index titles ${runId}`,
         typeId: doomedTypes.Feature.id,
@@ -221,7 +221,7 @@ const main = async () => {
       method: 'POST',
       token,
     })
-    await call(`/api/projects/${project.id}/boards/${doomed.id}/remove`, {
+    await call(`/api/v1/tasks/projects/${project.id}/boards/${doomed.id}/remove`, {
       body: { action: 'move', targetBoardId: dev.id },
       method: 'POST',
       token,

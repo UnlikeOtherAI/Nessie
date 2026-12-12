@@ -224,8 +224,8 @@ in your identity provider."):
 | `POST /api/users/:userId/deactivate` | membership kill-switch |
 | `POST /api/users/:userId/reactivate` | membership kill-switch |
 | `POST /api/teams/:teamId/members` | team roster + role |
-| `POST /api/projects/:projectId/members` | project roster + role |
-| `DELETE /api/projects/:projectId/members/:userId` | project roster |
+| `POST /api/v1/tasks/projects/:projectId/members` | project roster + role |
+| `DELETE /api/v1/tasks/projects/:projectId/members/:userId` | project roster |
 
 The gate sits after the owner check and before any body parse or database read
 (`api/src/routes/membership-mode-gate.ts`), matching the password gates above.

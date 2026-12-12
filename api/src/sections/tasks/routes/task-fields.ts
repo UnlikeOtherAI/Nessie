@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
 
 import {
   CreateTaskFieldBodySchema,
@@ -14,14 +15,26 @@ import {
   updateTaskFieldDefinition,
 } from '@nessie/team-admin'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import type { RouteDeps } from './types.js'
+import { createApiResponse, parseInput, sendAck, sendApiError, sendCreated } from '../../../platform/http.js'
+import type { TasksSectionDeps } from '../deps.js'
+
+const ProjectIdParamsSchema = z.object({ projectId: z.string().min(1) })
+const FieldParamsSchema = z.object({
+  projectId: z.string().min(1),
+  fieldId: z.string().min(1),
+})
 
 /**
  * A project's custom task fields. Reading them is part of reading the project;
  * defining them is administering it.
  */
-export const registerTaskFieldRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerTaskFieldRoutes = (
+  app: FastifyInstance,
+  deps: Pick<
+    TasksSectionDeps,
+    'isProjectAccessibleToActor' | 'prisma' | 'requireActorContext' | 'requireProjectModifier'
+  >,
+): void => {
   const { prisma, requireActorContext, requireProjectModifier, isProjectAccessibleToActor } = deps
 
   const loadProject = async (actorContext: AuthorizedActionContext, projectId: string) => {
@@ -59,11 +72,13 @@ export const registerTaskFieldRoutes = (app: FastifyInstance, deps: RouteDeps): 
     }
   }
 
-  app.get('/api/projects/:projectId/fields', async (request, reply) => {
+  app.get('/projects/:projectId/fields', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const params = parseInput(ProjectIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId } = params
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -73,11 +88,13 @@ export const registerTaskFieldRoutes = (app: FastifyInstance, deps: RouteDeps): 
     return createApiResponse(TaskFieldDefinitionRecordSchema.array().parse(definitions))
   })
 
-  app.post('/api/projects/:projectId/fields', async (request, reply) => {
+  app.post('/projects/:projectId/fields', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const params = parseInput(ProjectIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId } = params
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -95,16 +112,16 @@ export const registerTaskFieldRoutes = (app: FastifyInstance, deps: RouteDeps): 
       fieldError(reply, result)
       return reply
     }
-    return reply
-      .code(201)
-      .send(createApiResponse(TaskFieldDefinitionRecordSchema.parse(result)))
+    return sendCreated(reply, TaskFieldDefinitionRecordSchema.parse(result))
   })
 
-  app.patch('/api/projects/:projectId/fields/:fieldId', async (request, reply) => {
+  app.patch('/projects/:projectId/fields/:fieldId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId, fieldId } = request.params as { projectId: string; fieldId: string }
+    const params = parseInput(FieldParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId, fieldId } = params
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -122,11 +139,13 @@ export const registerTaskFieldRoutes = (app: FastifyInstance, deps: RouteDeps): 
     return createApiResponse(TaskFieldDefinitionRecordSchema.parse(result))
   })
 
-  app.delete('/api/projects/:projectId/fields/:fieldId', async (request, reply) => {
+  app.delete('/projects/:projectId/fields/:fieldId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId, fieldId } = request.params as { projectId: string; fieldId: string }
+    const params = parseInput(FieldParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId, fieldId } = params
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -139,6 +158,6 @@ export const registerTaskFieldRoutes = (app: FastifyInstance, deps: RouteDeps): 
       fieldError(reply, result)
       return reply
     }
-    return createApiResponse({ ok: true })
+    return sendAck(reply)
   })
 }

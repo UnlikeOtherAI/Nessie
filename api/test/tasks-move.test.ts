@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { PrismaClient, TaskPriority, TaskStatus } from '@prisma/client'
 
-import { moveTaskToColumn } from '../src/services/tasks.js'
+import { moveTaskToColumn } from '../src/sections/tasks/public.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'

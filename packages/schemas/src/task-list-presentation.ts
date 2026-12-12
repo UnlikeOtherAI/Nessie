@@ -7,7 +7,7 @@ import { z } from 'zod'
  * The one-ticket `taskPresentation` pointer's rules, for several tickets: the
  * message carries **ids**, never titles, priorities or a rendered row. Each
  * reader's card reads the tickets back through the ordinary viewer-scoped task
- * list (`GET /api/tasks?ids=`), so the list is live — a ticket moved, renamed
+ * list (`GET /api/v1/tasks?ids=`), so the list is live — a ticket moved, renamed
  * or reprioritised after the message was written shows as it is now — and a
  * ticket in it grants nobody access: a reader who may not see one simply does
  * not get its row.

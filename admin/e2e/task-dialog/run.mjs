@@ -343,7 +343,7 @@ try {
     assert.equal(await options.count(), 7, "every label of the ticket's board is listed")
     assert.equal(await list.getByText('Research', { exact: true }).count(), 0, "another board's labels are not")
     assert.ok(
-      (await calls(page)).some((call) => call.method === 'GET' && call.path === `/api/projects/${PROJECT}/boards/${BOARD}/labels`),
+      (await calls(page)).some((call) => call.method === 'GET' && call.path === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels`),
       "the field reads the board's labels",
     )
     for (let index = 0; index < 4; index += 1) {
@@ -363,7 +363,7 @@ try {
     await page.keyboard.press('Enter')
     await dialog.locator('.admin-token-input').first().getByText('perf', { exact: true }).waitFor()
     const created = (await calls(page)).find((call) => call.method === 'POST' && call.path.endsWith('/labels'))
-    assert.equal(created?.path, `/api/projects/${PROJECT}/boards/${BOARD}/labels`, "created on the ticket's board")
+    assert.equal(created?.path, `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels`, "created on the ticket's board")
     assert.equal(created?.body?.name, 'perf')
     assert.match(String(created?.body?.color), /^#[0-9a-f]{6}$/)
     assert.equal(await input.inputValue(), '', 'the text cleared')
@@ -488,7 +488,7 @@ try {
     await dialog.getByRole('textbox', { name: 'Title' }).fill('Interview three checkout users')
     await dialog.getByRole('button', { name: 'Create task' }).click()
     await page.waitForFunction(() => window.taskDialogCreated)
-    const created = (await calls(page)).find((call) => call.method === 'POST' && call.path === '/api/tasks')
+    const created = (await calls(page)).find((call) => call.method === 'POST' && call.path === '/api/v1/tasks')
     assert.equal(created?.body?.projectId, PROJECT)
     assert.equal(created?.body?.boardId, OTHER_BOARD, 'the ticket lands on the board the dialog showed')
     await page.close()
@@ -570,7 +570,7 @@ try {
     await page.keyboard.press('Control+Enter')
     await confirm.waitFor({ state: 'hidden' })
     const removed = (await calls(page)).find((call) => call.method === 'DELETE')
-    assert.equal(removed?.path, `/api/tasks/10000000-0000-4000-8000-000000000006/attachments/${IMAGE_ID}`)
+    assert.equal(removed?.path, `/api/v1/tasks/10000000-0000-4000-8000-000000000006/attachments/${IMAGE_ID}`)
     assert.deepEqual(removed?.body, { reason: reasonText }, 'the DELETE carries the reason')
     await assertRemovedRow(attachments, { byName: 'Ondřej Rafaj', id: IMAGE_ID, reason: `“${reasonText}”` })
     await attachments.getByText('Attachments · 2 · 2 removed').waitFor()
@@ -626,7 +626,7 @@ try {
     await page.waitForFunction(() => window.taskDialogCalls.some((call) => call.method === 'PATCH'))
     const renamed = (await calls(page)).find((call) => call.method === 'PATCH')
     assert.deepEqual(renamed.body, { name: 'Perf' })
-    assert.equal(renamed.path, `/api/projects/${PROJECT}/boards/${BOARD}/labels/50000000-0000-4000-8000-000000000003`)
+    assert.equal(renamed.path, `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels/50000000-0000-4000-8000-000000000003`)
     await page.getByRole('button', { name: 'Rename Design' }).click()
     await page.getByRole('textbox', { name: 'Name of Design' }).fill('Design syst')
     await page.getByRole('button', { name: /Colour of Backend/ }).click()
@@ -845,7 +845,7 @@ try {
       await reminder.waitFor({ state: 'detached' })
       const deletes = (await calls(page)).filter((call) => call.method === 'DELETE').map((call) => call.path)
       assert.deepEqual(deletes, [
-        '/api/tasks/10000000-0000-4000-8000-000000000006/work/reminders/70000000-0000-4000-8000-000000000014',
+        '/api/v1/tasks/10000000-0000-4000-8000-000000000006/work/reminders/70000000-0000-4000-8000-000000000014',
       ])
       await settled(page)
       await chip.screenshot({ path: shot(`19-work-reminder-cancelled-${width}.png`) })

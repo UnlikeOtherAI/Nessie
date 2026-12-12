@@ -129,8 +129,8 @@ reads say who made the change and how the call was authenticated.
   thumbnail job, readable by the uploader alone until linked) and leave only
   through `FileService.delete` — the [file-storage](file-storage.md)
   chokepoint. There is no ticket multipart route. Tickets **link** uploads:
-  `POST /api/tasks` and `PATCH /api/tasks/:taskId` (`attachmentIds`),
-  `POST /api/tasks/:taskId/attachments`, and `POST /api/tasks/:taskId/comments`
+  `POST /api/v1/tasks` and `PATCH /api/v1/tasks/:taskId` (`attachmentIds`),
+  `POST /api/v1/tasks/:taskId/attachments`, and `POST /api/v1/tasks/:taskId/comments`
   (which sets `taskCommentId` too). All four go through `linkUploadsToTask`,
   which links **only the actor's own still-unlinked uploads** (no `messageId`,
   `knowledgePageId`, `emailMessageId`, `taskId` or `taskCommentId`) and
@@ -151,7 +151,7 @@ reads say who made the change and how the call was authenticated.
   they lose the ticket. Comment files carry `taskId` too, so the one arm covers
   them. `DELETE /api/attachments/:id` (discard my unused upload) keeps refusing
   a linked file; a ticket's file is removed through
-  `DELETE /api/tasks/:taskId/attachments/:attachmentId` (optional `reason` in
+  `DELETE /api/v1/tasks/:taskId/attachments/:attachmentId` (optional `reason` in
   the body), the door that marks, audits and publishes.
 - **Removing a file is a mark, not a delete, and anyone who can see the
   ticket may do it** (`removeTaskAttachment`). The row keeps its bytes and

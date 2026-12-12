@@ -17,7 +17,7 @@ export const useTaskFields = (projectId?: string) => {
   return useQuery<TaskFieldDefinitionRecord[]>({
     placeholderData: keepPreviousData,
     queryKey: projectKeys.fields(projectId ?? ''),
-    queryFn: () => apiClient.get(`/api/projects/${projectId}/fields`),
+    queryFn: () => apiClient.get(`/api/v1/tasks/projects/${projectId}/fields`),
     enabled: Boolean(projectId),
   })
 }
@@ -42,7 +42,7 @@ export const useCreateTaskField = (projectId: string) => {
       config?: TaskFieldConfig
       showOnCard?: boolean
     }) =>
-      apiClient.post<TaskFieldDefinitionRecord>(`/api/projects/${projectId}/fields`, input),
+      apiClient.post<TaskFieldDefinitionRecord>(`/api/v1/tasks/projects/${projectId}/fields`, input),
     onSuccess: () => invalidateFields(queryClient, projectId),
   })
 }
@@ -61,7 +61,7 @@ export const useUpdateTaskField = (projectId: string) => {
     }) => {
       const { id, ...body } = input
       return apiClient.patch<TaskFieldDefinitionRecord>(
-        `/api/projects/${projectId}/fields/${id}`,
+        `/api/v1/tasks/projects/${projectId}/fields/${id}`,
         body,
       )
     },
@@ -74,7 +74,7 @@ export const useDeleteTaskField = (projectId: string) => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (fieldId: string) =>
-      apiClient.delete<{ ok: true }>(`/api/projects/${projectId}/fields/${fieldId}`),
+      apiClient.delete<{ ok: true }>(`/api/v1/tasks/projects/${projectId}/fields/${fieldId}`),
     onSuccess: () => invalidateFields(queryClient, projectId),
   })
 }

@@ -343,32 +343,32 @@ const get = async (path: string) => {
   const route = url.pathname
   if (params.get('fail') === route) throw new ApiClientError('Unavailable', 'INTERNAL', 500)
   if (taskTypeFixture.handles(route)) return taskTypeFixture.get(route)
-  if (route === '/api/users' || route === '/api/tasks/assignees') return users
+  if (route === '/api/users' || route === '/api/v1/tasks/assignees') return users
   if (route === '/api/agents') return agents
   if (route === '/api/personal-assistant') return null
-  if (route === '/api/projects') return projects
-  if (route === `/api/projects/${OTHER_PROJECT}/fields`) return []
-  if (route === `/api/projects/${OTHER_PROJECT}/boards`) return [soloBoard]
-  if (route === `/api/projects/${OTHER_PROJECT}/boards/${SOLO_BOARD}/labels`) return { labels: [] }
-  if (route === `/api/projects/${PROJECT}/fields`) return []
-  if (route === `/api/projects/${PROJECT}/boards`) return [board, otherBoard]
-  if (route === `/api/projects/${PROJECT}/labels`) return { labels: [...labels, ...otherBoardLabels] }
-  if (route === `/api/projects/${PROJECT}/boards/${BOARD}/labels`) return { labels }
-  if (route === `/api/projects/${PROJECT}/boards/${OTHER_BOARD}/labels`) return { labels: otherBoardLabels }
-  if (route === `/api/projects/${PROJECT}/sources`) return []
-  if (route === `/api/projects/${PROJECT}/sources/${SOURCE}`) {
+  if (route === '/api/v1/tasks/projects') return projects
+  if (route === `/api/v1/tasks/projects/${OTHER_PROJECT}/fields`) return []
+  if (route === `/api/v1/tasks/projects/${OTHER_PROJECT}/boards`) return [soloBoard]
+  if (route === `/api/v1/tasks/projects/${OTHER_PROJECT}/boards/${SOLO_BOARD}/labels`) return { labels: [] }
+  if (route === `/api/v1/tasks/projects/${PROJECT}/fields`) return []
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards`) return [board, otherBoard]
+  if (route === `/api/v1/tasks/projects/${PROJECT}/labels`) return { labels: [...labels, ...otherBoardLabels] }
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels`) return { labels }
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${OTHER_BOARD}/labels`) return { labels: otherBoardLabels }
+  if (route === `/api/v1/tasks/projects/${PROJECT}/sources`) return []
+  if (route === `/api/v1/tasks/projects/${PROJECT}/sources/${SOURCE}`) {
     return { connectionOwnerDisplayName: 'Ondřej Rafaj', id: SOURCE, provider: 'linear', writeMode }
   }
-  if (route === `/api/tasks/${TASK}/comments`) return { comments, nextCursor: null, total: comments.length }
-  if (route === `/api/tasks/${TASK}/attachments`) return { attachments }
+  if (route === `/api/v1/tasks/${TASK}/comments`) return { comments, nextCursor: null, total: comments.length }
+  if (route === `/api/v1/tasks/${TASK}/attachments`) return { attachments }
   if (route === `/api/knowledge-base/tasks/${TASK}/pages`) {
     return [
       { id: '70000000-0000-4000-8000-000000000001', kind: 'note', spaceId: '70000000-0000-4000-8000-000000000009',
         status: 'draft', title: 'Profiling notes' },
     ]
   }
-  if (route === `/api/tasks/${TASK}/checklist`) return { steps: [] }
-  if (route === `/api/tasks/${TASK}/work`) return ticketWorkFor(WORK_STATE)
+  if (route === `/api/v1/tasks/${TASK}/checklist`) return { steps: [] }
+  if (route === `/api/v1/tasks/${TASK}/work`) return ticketWorkFor(WORK_STATE)
   return []
 }
 
@@ -377,7 +377,7 @@ const mutate = (method: string) => async (path: string, body?: Record<string, un
   calls.push({ body, method, path })
   const route = new URL(path, location.origin).pathname
   if (taskTypeFixture.handles(route)) return taskTypeFixture.mutate(method, route, body)
-  if (method === 'POST' && route === `/api/projects/${PROJECT}/boards/${BOARD}/labels`) {
+  if (method === 'POST' && route === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels`) {
     const name = String(body?.name)
     const existing = labels.find((entry) => entry.name.toLowerCase() === name.toLowerCase())
     if (existing) {
@@ -391,7 +391,7 @@ const mutate = (method: string) => async (path: string, body?: Record<string, un
     labels = [...labels, created]
     return created
   }
-  const labelMatch = new RegExp(`^/api/projects/${PROJECT}/boards/${BOARD}/labels/([^/]+)$`).exec(route)
+  const labelMatch = new RegExp(`^/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels/([^/]+)$`).exec(route)
   if (labelMatch) {
     if (method === 'DELETE') {
       labels = labels.filter((entry) => entry.id !== labelMatch[1])
@@ -400,14 +400,14 @@ const mutate = (method: string) => async (path: string, body?: Record<string, un
     labels = labels.map((entry) => (entry.id === labelMatch[1] ? { ...entry, ...body, updatedAt: now() } : entry))
     return labels.find((entry) => entry.id === labelMatch[1])
   }
-  if (method === 'POST' && route === `/api/tasks/${TASK}/comments`) {
+  if (method === 'POST' && route === `/api/v1/tasks/${TASK}/comments`) {
     const created = comment(9, { kind: 'user', userId: PERSON }, String(body?.body), {
       createdAt: now(), viewerCanDelete: true, viewerCanEdit: true,
     })
     comments = [...comments, created]
     return created
   }
-  const commentMatch = /^\/api\/tasks\/[^/]+\/comments\/([^/]+)$/.exec(route)
+  const commentMatch = /^\/api\/v1\/tasks\/[^/]+\/comments\/([^/]+)$/.exec(route)
   if (commentMatch) {
     if (method === 'DELETE') {
       comments = comments.filter((entry) => entry.id !== commentMatch[1])
@@ -417,7 +417,7 @@ const mutate = (method: string) => async (path: string, body?: Record<string, un
       entry.id === commentMatch[1] ? { ...entry, body: String(body?.body), editedAt: now() } : entry)
     return comments.find((entry) => entry.id === commentMatch[1])
   }
-  if (method === 'POST' && route === `/api/tasks/${TASK}/attachments`) {
+  if (method === 'POST' && route === `/api/v1/tasks/${TASK}/attachments`) {
     const ids = (body?.attachmentIds as string[] | undefined) ?? []
     attachments = [
       ...ids.map((id) => attachment(id, `upload-${id.slice(-4)}.txt`, 'text/plain', { createdAt: now() })),
@@ -425,7 +425,7 @@ const mutate = (method: string) => async (path: string, body?: Record<string, un
     ]
     return { attachments }
   }
-  const attachmentMatch = /^\/api\/tasks\/[^/]+\/attachments\/([^/]+)$/.exec(route)
+  const attachmentMatch = /^\/api\/v1\/tasks\/[^/]+\/attachments\/([^/]+)$/.exec(route)
   if (attachmentMatch && method === 'DELETE') {
     // A mark, not a delete: the row stays and answers who removed it and why.
     const target = attachments.find((entry) => entry.id === attachmentMatch[1])
@@ -441,12 +441,12 @@ const mutate = (method: string) => async (path: string, body?: Record<string, un
     attachments = attachments.map((entry) => (entry.id === target.id ? removed : entry))
     return removed
   }
-  if (method === 'DELETE' && route === `/api/tasks/${TASK}/work/reminders/${WORK_REMINDER}`) {
+  if (method === 'DELETE' && route === `/api/v1/tasks/${TASK}/work/reminders/${WORK_REMINDER}`) {
     if (reminderCancelled) throw new ApiClientError('This reminder already fired or was cancelled.', 'REMINDER_NOT_FOUND', 404)
     reminderCancelled = true
     return { cancelled: true }
   }
-  if (route === `/api/tasks/${TASK}` || route === '/api/tasks') return { ...task, ...body }
+  if (route === `/api/v1/tasks/${TASK}` || route === '/api/v1/tasks') return { ...task, ...body }
   return { ok: true }
 }
 

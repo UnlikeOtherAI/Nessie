@@ -33,13 +33,13 @@ const main = async () => {
   let browser; let connectionId; let context; let page; let project
   try {
     const me = await api('/api/auth/me', { token: seed.token })
-    project = await api('/api/projects', {
+    project = await api('/api/v1/tasks/projects', {
       body: { name: `Search fixture ${runId}`, teamId: seed.team.id }, method: 'POST', token: seed.token,
     })
-    const task = await api('/api/tasks', {
+    const task = await api('/api/v1/tasks', {
       body: { projectId: project.id, title }, method: 'POST', token: seed.token,
     })
-    const externalTask = await api('/api/tasks', {
+    const externalTask = await api('/api/v1/tasks', {
       body: { projectId: project.id, title: `Unrelated mirror ${runId}` }, method: 'POST', token: seed.token,
     })
     const connection = await prisma.boardSourceConnection.create({
@@ -75,11 +75,11 @@ const main = async () => {
         taskId: externalTask.id,
       },
     })
-    const searched = await api(`/api/tasks/search?query=${encodeURIComponent(title)}`, { token: seed.token })
+    const searched = await api(`/api/v1/tasks/search?query=${encodeURIComponent(title)}`, { token: seed.token })
     assert.deepEqual(searched.map((row) => row.id), [task.id], 'the HTTP route finds a native title')
-    const nonmatching = await api(`/api/tasks/search?query=${encodeURIComponent(`missing-${runId}`)}`, { token: seed.token })
+    const nonmatching = await api(`/api/v1/tasks/search?query=${encodeURIComponent(`missing-${runId}`)}`, { token: seed.token })
     assert.deepEqual(nonmatching, [], 'the HTTP route does not return a nonmatching task')
-    const byExternalKey = await api(`/api/tasks/search?query=${encodeURIComponent(externalKey)}`, { token: seed.token })
+    const byExternalKey = await api(`/api/v1/tasks/search?query=${encodeURIComponent(externalKey)}`, { token: seed.token })
     assert.deepEqual(byExternalKey.map((row) => row.id), [externalTask.id], 'the HTTP route finds a mirrored external key')
     browser = await launchBrowser()
     context = await openViewportContext(browser, { name: 'desktop', token: seed.token })
@@ -146,7 +146,7 @@ const main = async () => {
     await page?.close().catch(() => {})
     await context?.close().catch(() => {})
     await browser?.close().catch(() => {})
-    if (project) await api(`/api/projects/${project.id}`, { method: 'DELETE', token: seed.token }).catch(() => {})
+    if (project) await api(`/api/v1/tasks/projects/${project.id}`, { method: 'DELETE', token: seed.token }).catch(() => {})
     if (connectionId) await prisma.boardSourceConnection.delete({ where: { id: connectionId } }).catch(() => {})
     await prisma.$disconnect()
   }

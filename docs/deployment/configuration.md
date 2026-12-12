@@ -373,12 +373,12 @@ an app is refused by name, `PROVIDER_OAUTH_NOT_CONFIGURED`.
 
 | Variable | Provider | Where it comes from |
 | --- | --- | --- |
-| `NESSIE_BOARD_LINEAR_CLIENT_ID` / `_SECRET` | Linear | **Optional.** An OAuth application in Linear's workspace settings, to offer *sign in with Linear* as well as the API key. Redirect URI: `<NESSIE_API_PUBLIC_URL>/api/board-sources/connections/linear/callback` |
+| `NESSIE_BOARD_LINEAR_CLIENT_ID` / `_SECRET` | Linear | **Optional.** An OAuth application in Linear's workspace settings, to offer *sign in with Linear* as well as the API key. Redirect URI: `<NESSIE_API_PUBLIC_URL>/api/v1/tasks/board-sources/connections/linear/callback` |
 | `NESSIE_BOARD_LINEAR_WEBHOOK_SECRET` | Linear | **Optional, and rarely needed.** The signing secret of an *app-level* webhook, for a deployment that configured one on its OAuth app. A source registers its own webhook first (below), which needs nothing here. |
 | `NESSIE_BOARD_JIRA_CLIENT_ID` / `_SECRET` | Jira Cloud | An OAuth 2.0 (3LO) app in the Atlassian developer console, with `read:jira-work write:jira-work read:jira-user offline_access`. Same callback path with `/jira/`. |
 | `NESSIE_BOARD_GITHUB_CLIENT_ID` / `_SECRET` | GitHub | An OAuth app or GitHub App. Scopes `repo read:project read:org`. Same callback path with `/github/`. |
 | `NESSIE_BOARD_GITHUB_WEBHOOK_SECRET` | GitHub | **Optional.** An App-level webhook secret, for `X-Hub-Signature-256`. A repository source registers its own hook with a secret this deployment mints, so this is only for a Projects v2 board or an App webhook you already run. |
-| `NESSIE_BOARD_TRELLO_API_KEY` / `_API_SECRET` | Trello | A Power-Up's key and secret. Trello has no authorization-code flow: the person's token arrives in a URL fragment and is submitted once to `/api/board-sources/connections/trello/complete`, then encrypted. |
+| `NESSIE_BOARD_TRELLO_API_KEY` / `_API_SECRET` | Trello | A Power-Up's key and secret. Trello has no authorization-code flow: the person's token arrives in a URL fragment and is submitted once to `/api/v1/tasks/board-sources/connections/trello/complete`, then encrypted. |
 
 `NESSIE_API_PUBLIC_URL` must be set for webhooks: it is what the worker uses to
 mint the callback URL it registers with the vendor. Without it, sources still
@@ -386,7 +386,7 @@ sync on their polling interval.
 
 **A source registers its own callback.** After its first successful sync, the
 worker asks the provider to call
-`<NESSIE_API_PUBLIC_URL>/api/board-sources/webhooks/<provider>/<token>` for that
+`<NESSIE_API_PUBLIC_URL>/api/v1/tasks/board-sources/webhooks/<provider>/<token>` for that
 container alone — Linear `webhookCreate` scoped to the team, Jira a JQL-scoped
 webhook, Trello a board webhook, GitHub a repository hook. So a deployment that
 registered no app-level webhook still gets changes in seconds rather than on the

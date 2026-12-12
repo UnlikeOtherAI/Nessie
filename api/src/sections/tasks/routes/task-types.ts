@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { z } from 'zod'
 
 import {
   CreateTaskTypeBodySchema,
@@ -16,9 +17,11 @@ import {
   type TaskTypeError,
 } from '@nessie/team-admin'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, parseInput, sendApiError, sendCreated } from '../../../platform/http.js'
+import type { TasksSectionDeps } from '../deps.js'
 import { createBoardRouteGate } from './board-route-gate.js'
-import type { RouteDeps } from './types.js'
+
+const TypeIdParamsSchema = z.object({ typeId: z.string().min(1) })
 
 /**
  * A type refusal as its status, with `error.field` naming the body key the
@@ -63,27 +66,38 @@ export const sendTaskTypeError = (reply: FastifyReply, result: TaskTypeError): v
  * A board's ticket types (docs/standards/ticket-types-and-epics.md): read with
  * the project, changed by anyone who may change the project — the gate labels
  * and columns take. Setting a *ticket's* type is a ticket edit instead, gated
- * by `requireTaskAccess` on `PATCH /api/tasks/:taskId`. Every change repaints
+ * by `requireTaskAccess` on `PATCH /api/v1/tasks/:taskId`. Every change repaints
  * the cards through `board.updated`, ids only.
  *
  * Delete is `POST …/delete`, not a `DELETE` with a body: the replacement is a
  * required choice, the shape board removal took with `POST …/remove`.
  */
-export const registerTaskTypeRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerTaskTypeRoutes = (
+  app: FastifyInstance,
+  deps: Pick<
+    TasksSectionDeps,
+    | 'isProjectAccessibleToActor'
+    | 'prisma'
+    | 'realtimeHub'
+    | 'requireActorContext'
+    | 'requireProjectModifier'
+    | 'requireUserActor'
+  >,
+): void => {
   const { prisma, realtimeHub } = deps
   const { loadBoard } = createBoardRouteGate(deps)
 
   const repaint = (project: { id: string; organizationId: string }) =>
     publishProjectBoardUpdated(realtimeHub, { organizationId: project.organizationId, projectId: project.id })
 
-  app.get('/api/projects/:projectId/boards/:boardId/types', async (request, reply) => {
+  app.get('/projects/:projectId/boards/:boardId/types', async (request, reply) => {
     const loaded = await loadBoard(request, reply, { modify: false })
     if (!loaded) return reply
     const types = await listBoardTaskTypes(prisma, loaded.board.id)
     return createApiResponse({ types: TaskTypeRecordSchema.array().parse(types) })
   })
 
-  app.post('/api/projects/:projectId/boards/:boardId/types', async (request, reply) => {
+  app.post('/projects/:projectId/boards/:boardId/types', async (request, reply) => {
     const loaded = await loadBoard(request, reply, { modify: true })
     if (!loaded) return reply
     const body = parseInput(CreateTaskTypeBodySchema, request.body, reply)
@@ -97,15 +111,17 @@ export const registerTaskTypeRoutes = (app: FastifyInstance, deps: RouteDeps): v
       return reply
     }
     await repaint(loaded.project)
-    return reply.code(201).send(createApiResponse(TaskTypeRecordSchema.parse(result)))
+    return sendCreated(reply, TaskTypeRecordSchema.parse(result))
   })
 
-  app.patch('/api/projects/:projectId/boards/:boardId/types/:typeId', async (request, reply) => {
+  app.patch('/projects/:projectId/boards/:boardId/types/:typeId', async (request, reply) => {
     const loaded = await loadBoard(request, reply, { modify: true })
     if (!loaded) return reply
     const body = parseInput(UpdateTaskTypeBodySchema, request.body, reply)
     if (!body) return reply
-    const { typeId } = request.params as { typeId: string }
+    const params = parseInput(TypeIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { typeId } = params
     const result = await updateBoardTaskType(prisma, loaded.board, typeId, body)
     if (isTaskTypeError(result)) {
       sendTaskTypeError(reply, result)
@@ -115,12 +131,14 @@ export const registerTaskTypeRoutes = (app: FastifyInstance, deps: RouteDeps): v
     return createApiResponse(TaskTypeRecordSchema.parse(result))
   })
 
-  app.post('/api/projects/:projectId/boards/:boardId/types/:typeId/delete', async (request, reply) => {
+  app.post('/projects/:projectId/boards/:boardId/types/:typeId/delete', async (request, reply) => {
     const loaded = await loadBoard(request, reply, { modify: true })
     if (!loaded) return reply
     const body = parseInput(DeleteTaskTypeBodySchema, request.body, reply)
     if (!body) return reply
-    const { typeId } = request.params as { typeId: string }
+    const params = parseInput(TypeIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { typeId } = params
     const result = await deleteBoardTaskType(prisma, loaded.board, typeId, body, {
       userId: loaded.actorContext.actor.actorId,
     })

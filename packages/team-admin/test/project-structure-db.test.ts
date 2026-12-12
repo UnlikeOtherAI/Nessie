@@ -16,8 +16,8 @@ import {
 /**
  * The shared project/team writes and the entitlement read behind them.
  *
- * These are the exact functions `POST /api/projects`, `POST /api/teams` and
- * `GET /api/projects` call after the extraction, and the exact functions the
+ * These are the exact functions `POST /api/v1/tasks/projects`, `POST /api/teams` and
+ * `GET /api/v1/tasks/projects` call after the extraction, and the exact functions the
  * `project_create` / `team_create` / `project_list` tools call — so what is
  * asserted here is asserted for both paths at once.
  *

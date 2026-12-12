@@ -3,8 +3,8 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { registerTaskLabelRoutes } from '../src/routes/task-labels.js'
-import { registerTaskRoutes } from '../src/routes/tasks.js'
+import { registerTaskLabelRoutes } from '../src/sections/tasks/routes/task-labels.js'
+import { registerTaskRoutes } from '../src/sections/tasks/routes/tasks.js'
 import { createRouteHarness } from './task-activity-route-harness.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -16,8 +16,8 @@ runDatabaseTest('label routes: members manage a board\'s labels, a clash returns
     await h.close()
     await prisma.$disconnect()
   })
-  const base = `/api/projects/${h.ids.projectId}/boards/${h.ids.defaultBoardId}/labels`
-  const devBase = `/api/projects/${h.ids.projectId}/boards/${h.ids.devBoardId}/labels`
+  const base = `/api/v1/tasks/projects/${h.ids.projectId}/boards/${h.ids.defaultBoardId}/labels`
+  const devBase = `/api/v1/tasks/projects/${h.ids.projectId}/boards/${h.ids.devBoardId}/labels`
 
   const created = await h.app.inject({ method: 'POST', url: base, payload: { name: 'Bug', color: '#ef4444' } })
   assert.equal(created.statusCode, 201, created.body)
@@ -31,7 +31,7 @@ runDatabaseTest('label routes: members manage a board\'s labels, a clash returns
   assert.equal(JSON.parse(devBug.body).data.boardId, h.ids.devBoardId)
 
   // A board of another project, or no board at all, is a 404.
-  const stray = `/api/projects/${h.ids.projectId}/boards/00000000-0000-4000-8000-000000000000/labels`
+  const stray = `/api/v1/tasks/projects/${h.ids.projectId}/boards/00000000-0000-4000-8000-000000000000/labels`
   const strayRead = await h.app.inject({ method: 'GET', url: stray })
   assert.equal(strayRead.statusCode, 404)
   assert.equal(JSON.parse(strayRead.body).error.code, 'BOARD_NOT_FOUND')
@@ -61,14 +61,14 @@ runDatabaseTest('label routes: members manage a board\'s labels, a clash returns
     [['Defect', 0]],
   )
   // The project-wide read stays: every board's, each naming its board.
-  const projectWide = await h.app.inject({ method: 'GET', url: `/api/projects/${h.ids.projectId}/labels` })
+  const projectWide = await h.app.inject({ method: 'GET', url: `/api/v1/tasks/projects/${h.ids.projectId}/labels` })
   assert.deepEqual(
     JSON.parse(projectWide.body).data.labels.map((label: { name: string; boardId: string }) => [label.name, label.boardId]),
     [['Defect', h.ids.defaultBoardId], ['Bug', h.ids.devBoardId]],
   )
   // The old project-level write paths are gone.
   assert.equal(
-    (await h.app.inject({ method: 'POST', url: `/api/projects/${h.ids.projectId}/labels`, payload: { name: 'Old' } })).statusCode,
+    (await h.app.inject({ method: 'POST', url: `/api/v1/tasks/projects/${h.ids.projectId}/labels`, payload: { name: 'Old' } })).statusCode,
     404,
   )
 
@@ -88,7 +88,7 @@ runDatabaseTest('label routes: members manage a board\'s labels, a clash returns
   assert.deepEqual(h.published[0]?.data, { projectId: h.ids.projectId })
 })
 
-runDatabaseTest('PATCH /api/tasks/:id sets labels, records history and publishes task.updated', async (t) => {
+runDatabaseTest('PATCH /api/v1/tasks/:id sets labels, records history and publishes task.updated', async (t) => {
   const prisma = new PrismaClient()
   const h = await createRouteHarness(prisma, [registerTaskLabelRoutes, registerTaskRoutes])
   t.after(async () => {
@@ -96,16 +96,16 @@ runDatabaseTest('PATCH /api/tasks/:id sets labels, records history and publishes
     await prisma.$disconnect()
   })
   const label = JSON.parse((await h.app.inject({
-    method: 'POST', url: `/api/projects/${h.ids.projectId}/boards/${h.ids.defaultBoardId}/labels`, payload: { name: 'Perf' },
+    method: 'POST', url: `/api/v1/tasks/projects/${h.ids.projectId}/boards/${h.ids.defaultBoardId}/labels`, payload: { name: 'Perf' },
   })).body).data
   const devLabel = JSON.parse((await h.app.inject({
-    method: 'POST', url: `/api/projects/${h.ids.projectId}/boards/${h.ids.devBoardId}/labels`, payload: { name: 'Perf' },
+    method: 'POST', url: `/api/v1/tasks/projects/${h.ids.projectId}/boards/${h.ids.devBoardId}/labels`, payload: { name: 'Perf' },
   })).body).data
   h.published.length = 0
 
   const patched = await h.app.inject({
     method: 'PATCH',
-    url: `/api/tasks/${h.ids.taskId}`,
+    url: `/api/v1/tasks/${h.ids.taskId}`,
     payload: { labelIds: [label.id], detail: '## New' },
   })
   assert.equal(patched.statusCode, 200, patched.body)
@@ -128,7 +128,7 @@ runDatabaseTest('PATCH /api/tasks/:id sets labels, records history and publishes
   for (const labelId of [devLabel.id, '00000000-0000-4000-8000-000000000000']) {
     const refused = await h.app.inject({
       method: 'PATCH',
-      url: `/api/tasks/${h.ids.taskId}`,
+      url: `/api/v1/tasks/${h.ids.taskId}`,
       payload: { labelIds: [labelId] },
     })
     assert.equal(refused.statusCode, 400)
@@ -141,7 +141,7 @@ runDatabaseTest('PATCH /api/tasks/:id sets labels, records history and publishes
   // Create takes labels too.
   const created = await h.app.inject({
     method: 'POST',
-    url: '/api/tasks',
+    url: '/api/v1/tasks',
     payload: { title: 'Labelled', projectId: h.ids.projectId, labelIds: [label.id] },
   })
   assert.equal(created.statusCode, 201, created.body)
@@ -149,7 +149,7 @@ runDatabaseTest('PATCH /api/tasks/:id sets labels, records history and publishes
   // …validated against the board the ticket lands on.
   const onDev = await h.app.inject({
     method: 'POST',
-    url: '/api/tasks',
+    url: '/api/v1/tasks',
     payload: { title: 'On Dev', projectId: h.ids.projectId, boardId: h.ids.devBoardId, labelIds: [devLabel.id] },
   })
   assert.equal(onDev.statusCode, 201, onDev.body)
