@@ -60,6 +60,7 @@ test('task-set result chunks reconstruct a large result through the real authori
       team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
       channelMember: { findMany: async () => [] }, teamMember: { findMany: async () => [] },
       projectMember: { findMany: async () => [] }, agent: { findMany: async () => [] },
+      knowledgeSpace: { findMany: async () => [] },
       taskSet: { findFirst: async () => ({ id: setId, disclosure }) },
       taskSetItem: { findFirst: async () => ({ id: itemId, taskSetId: setId, sequence: 125,
         prompt: 'Research', input: {}, dependencies: [], status: 'completed', attempts: 1,
