@@ -264,7 +264,7 @@ All endpoint paths in this section are logical names. The actual HTTP mount path
 - `GET /api/access/check`
   - input includes actor, resource, action, scope
   - deterministic allow/deny response
-- `POST /api/secrets/access/check`
+- `POST /api/v1/workflows/secrets/access/check`
   - secret-specific access check for pre-execution path
   - reason codes aligned to secret runtime contract
 - `POST /api/projects/{projectId}/safety/preflight`
@@ -318,7 +318,7 @@ Every governance action in the table above must also be callable from chat by pa
 
 ### 5.3 Audit and incident visibility
 
-- `GET /api/audit-log?organizationId=&actorId=&resourceId=` with immutable event records.
+- `GET /api/v1/workflows/audit-log?organizationId=&actorId=&resourceId=` with immutable event records.
 - Full implementation spec: [audit-trail-spec.md](./audit-trail-spec.md) (Phase 2).
 - Event fields:
   - `actor`, `actorType`,

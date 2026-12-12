@@ -26,7 +26,7 @@ import { DEEP_CRM_GROUPS, type FixtureTool } from './fixture-tools'
  * starts asking for something new is noticed rather than silently 404'd.
  *
  * The session and the realtime stream are the browser's own: `/api/auth/me`
- * and `/api/events/stream` are answered by `window.fetch`, so the shell's
+ * and `/api/v1/workflows/events/stream` are answered by `window.fetch`, so the shell's
  * stream reader carries an `integration.product.updated` frame to whatever
  * the admin mounts for it — case 46 needs no knowledge of that handler.
  */
@@ -65,7 +65,7 @@ export const installSession = () => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     const path = new URL(url, window.location.origin).pathname
     if (path === '/api/auth/me') return Response.json({ data: me })
-    if (path === '/api/events/stream') {
+    if (path === '/api/v1/workflows/events/stream') {
       // The shell's one stream: held open, fed by `announce`.
       const body = new ReadableStream<Uint8Array>({
         cancel: () => { stream = null },
@@ -400,7 +400,7 @@ const read = (rawPath: string): unknown => {
   if (path === '/api/agent-email/config') return { available: false, reason: 'Not set up here.' }
   if (path === '/api/apps/deep-crm') return deepCrmApp()
   if (path === THOUGHT_LOG_PATH) return thoughtLog()
-  if (path.startsWith('/api/approvals/')) {
+  if (path.startsWith('/api/v1/workflows/approvals/')) {
     const found = APPROVAL_CASES.find((entry) => path.endsWith(entry.id))
     if (found) {
       const decided = store.resolved.get(found.id)
@@ -474,7 +474,7 @@ const write = async (method: string, path: string, body: unknown): Promise<unkno
     store.readiness = 'ready'
     return { crm: readinessFor('ready', viewer), name: 'DeepCRM', slug: 'deep-crm' }
   }
-  const resolve = path.match(/^\/api\/approvals\/([^/]+)\/resolve$/)
+  const resolve = path.match(/^\/api\/v1\/workflows\/approvals\/([^/]+)\/resolve$/)
   if (method === 'POST' && resolve) {
     const answer = body as { note?: string; resolution: string }
     store.resolved.set(resolve[1]!, { note: answer.note ?? null, status: answer.resolution })

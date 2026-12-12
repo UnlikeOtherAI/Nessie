@@ -23,7 +23,7 @@ Cross-links:
 ## 2) Core rules
 
 - **an approval is answered on a card in a conversation, and there is no list of
-  them.** `GET /api/approvals` still exists for agents and scripts; no screen
+  them.** `GET /api/v1/workflows/approvals` still exists for agents and scripts; no screen
   reads it. Every creator writes an `approvalGate` message
   (`ApprovalGateMetadataSchema`), placed by
   `packages/team-admin/src/approval-card.ts`: the originating thread, plus the
@@ -144,7 +144,7 @@ Additional gated categories will be added in Phase 3+ as the tool and policy sys
 
 All endpoints require authentication. All paths are under `/api/`.
 
-### `POST /api/approvals`
+### `POST /api/v1/workflows/approvals`
 
 Create an approval request. Called internally by the worker when a gated action is detected.
 
@@ -163,7 +163,7 @@ Create an approval request. Called internally by the worker when a gated action 
 // Response -- ApiResponse<ApprovalRequestRecord>
 ```
 
-### `GET /api/approvals`
+### `GET /api/v1/workflows/approvals`
 
 List approval requests. Filtered by scope from actor context.
 
@@ -180,7 +180,7 @@ List approval requests. Filtered by scope from actor context.
 // Response -- ApiResponse<ApprovalRequestRecord[]> with PaginationMeta
 ```
 
-### `GET /api/approvals/:approvalId`
+### `GET /api/v1/workflows/approvals/:approvalId`
 
 Get a single approval request.
 
@@ -188,7 +188,7 @@ Get a single approval request.
 // Response -- ApiResponse<ApprovalRequestRecord>
 ```
 
-### `POST /api/approvals/:approvalId/resolve`
+### `POST /api/v1/workflows/approvals/:approvalId/resolve`
 
 Approve or reject a pending request. Only authorized approvers may call this.
 
@@ -212,7 +212,7 @@ Error cases:
   `DEEPCRM_APPROVER_ROLE_REQUIRED` (403) -- a `deepcrm.tool.continue` request
   the caller may not answer (section 9)
 
-### `GET /api/approvals/pending/count`
+### `GET /api/v1/workflows/approvals/pending/count`
 
 Return count of pending approvals for the current user's scope. Used by the admin UI for badge counts.
 
@@ -227,14 +227,14 @@ Return count of pending approvals for the current user's scope. Used by the admi
 1. Worker detects a gated action (tool execution, spawn, etc.).
 2. Worker transitions the run to `waiting_approval` status.
 3. Worker transitions the agent to `waiting_approval` status.
-4. Worker calls `POST /api/approvals` internally (or directly inserts via shared service).
+4. Worker calls `POST /api/v1/workflows/approvals` internally (or directly inserts via shared service).
 5. Worker generates a `continuationToken` and stores it on the approval request.
 6. Worker emits `approval.needed` WebSocket event.
 7. Worker returns from the current job handler -- the job is considered complete (not failed).
 
 ### Resume flow
 
-1. User resolves the approval via `POST /api/approvals/:id/resolve`.
+1. User resolves the approval via `POST /api/v1/workflows/approvals/:id/resolve`.
 2. API updates the approval record.
 3. If approved:
    a. API enqueues a `run.resume` job with the `continuationToken`.

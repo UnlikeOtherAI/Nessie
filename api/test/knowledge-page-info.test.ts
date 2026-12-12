@@ -12,7 +12,7 @@ import {
 import type { AuthorizedActionContext, KnowledgeItemInfo } from '@nessie/schemas'
 
 import { registerKnowledgeFinderRoutes } from '../src/routes/knowledge-finder.js'
-import { seedDefaultPolicies } from '../src/services/policy-seed.js'
+import { seedDefaultPolicies } from '../src/sections/workflows/services/policy-seed.js'
 
 /**
  * Get Info's size is the whole subtree's, joined through each page's current

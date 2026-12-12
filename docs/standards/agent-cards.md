@@ -34,7 +34,7 @@ file is the rule**.
   destination whose write is an external HTTP call and so cannot join the
   press transaction: the vault write happens at resolution and is rolled back
   if the press does not commit, through the one `secret-vault-write.ts` seam
-  `POST /api/secrets` also uses, so the two doors cannot authorise a scope
+  `POST /api/v1/workflows/secrets` also uses, so the two doors cannot authorise a scope
   differently. The agent supplies the NAME the form arrives pre-filled with,
   and may name one message in the card's own thread to scrub
   (`redactMessageId`) — the half that takes a credential back out of a context
@@ -418,7 +418,7 @@ this standard, not an exception to it.
   `dashboard_source_credential` goes through `setSourceCredential` and the
   exact authorization of its dashboard-source route; a `vault_secret` goes
   through `putSecretInVault` and `canManageSecretScope` — the same seam
-  `POST /api/secrets` uses, so `personal` is the presser's own and every wider
+  `POST /api/v1/workflows/secrets` uses, so `personal` is the presser's own and every wider
   scope stays owner-only and must resolve inside the organisation. A
   `browserbase_connection` uses the same Browserbase probe-and-persist seam as
   Settings: its masked API key is never copied to

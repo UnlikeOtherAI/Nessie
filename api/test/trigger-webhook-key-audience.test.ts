@@ -5,14 +5,14 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from '@nessie/team-admin'
 
-import { dispatchAgentTrigger } from '../src/services/trigger-dispatch.js'
+import { dispatchAgentTrigger } from '../src/sections/workflows/services/trigger-dispatch.js'
 import {
   listAgentTriggers,
   listWorkflowInstallationTriggers,
-} from '../src/services/trigger-crud.js'
+} from '../src/sections/workflows/services/trigger-crud.js'
 
 // The webhook intake key is a bearer credential: whoever holds it can post to
-// the public intake endpoint forever, with no session. `POST /api/triggers/:id/
+// the public intake endpoint forever, with no session. `POST /api/v1/workflows/triggers/:id/
 // fire` is member-level (requireUserActor, NOT requireOwner) and returns the
 // mapped trigger record, so while the record always carried `webhookApiKey`
 // every member who could fire a webhook trigger was handed its key.

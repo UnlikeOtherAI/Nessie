@@ -9,8 +9,8 @@ import {
   pauseAgentTrigger,
   resumeAgentTrigger,
   TriggerResumeError,
-} from '../src/services/trigger-crud.js'
-import { reauthorizeAgentTrigger } from '../src/services/trigger-reauthorize.js'
+} from '../src/sections/workflows/services/trigger-crud.js'
+import { reauthorizeAgentTrigger } from '../src/sections/workflows/services/trigger-reauthorize.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 

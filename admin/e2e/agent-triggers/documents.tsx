@@ -132,7 +132,7 @@ export const documentGet = (url: URL, state: FixtureState, agentId: string): unk
       }
     }
   }
-  if (route === `/api/triggers/${DOCUMENT_TRIGGER}/history`) return documentHistory
+  if (route === `/api/v1/workflows/triggers/${DOCUMENT_TRIGGER}/history`) return documentHistory
   return undefined
 }
 

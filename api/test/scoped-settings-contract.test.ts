@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { WriteScopedSettingBodySchema } from '../src/contracts/scoped-settings.js'
+import { WriteScopedSettingBodySchema } from '../src/sections/workflows/contracts/scoped-settings.js'
 
 /**
  * One panel serves all three scopes, so it holds "the team, if any" in a

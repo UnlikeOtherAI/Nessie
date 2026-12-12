@@ -8,7 +8,7 @@ import Fastify from 'fastify'
 
 import { sendApiError } from '../src/lib/api.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
-import { registerTriggerRoutes } from '../src/routes/triggers.js'
+import { registerTriggerRoutes } from '../src/sections/workflows/routes/triggers.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
 
@@ -79,14 +79,16 @@ runDatabaseTest('the Personal Assistant holds triggers, each its author\'s own',
     requireUserActor: () => true,
   } as unknown as RouteDeps
   const app = Fastify()
-  registerTriggerRoutes(app, deps)
+  await app.register(async (scoped) => {
+    registerTriggerRoutes(scoped, deps)
+  }, { prefix: '/api/v1/workflows' })
   t.after(() => app.close())
 
   const call = async (method: 'DELETE' | 'GET' | 'POST' | 'PUT', url: string, payload?: object) => {
     const response = await app.inject({ method, url, ...(payload ? { payload } : {}) })
     return { body: JSON.parse(response.body || '{}') as Reply, status: response.statusCode }
   }
-  const create = (payload: object) => call('POST', `/api/agents/${paId}/triggers`, payload)
+  const create = (payload: object) => call('POST', `/api/v1/workflows/agents/${paId}/triggers`, payload)
   const listIds = async (url: string) => {
     const listed = await call('GET', url)
     assert.equal(listed.status, 200, JSON.stringify(listed.body))
@@ -94,7 +96,7 @@ runDatabaseTest('the Personal Assistant holds triggers, each its author\'s own',
   }
 
   // The owner's own PA conversation: a list that answers, and creates that land.
-  assert.deepEqual(await listIds(`/api/agents/${paId}/triggers`), [], 'the list answers rather than 404ing')
+  assert.deepEqual(await listIds(`/api/v1/workflows/agents/${paId}/triggers`), [], 'the list answers rather than 404ing')
   const manual = await create({ name: 'Morning brief', targetChannelId: ondrejPa.channelId, type: 'manual' })
   assert.equal(manual.status, 201, JSON.stringify(manual.body))
   const webhook = await create({ name: 'Inbound', targetChannelId: ondrejPa.channelId, type: 'webhook' })
@@ -111,7 +113,7 @@ runDatabaseTest('the Personal Assistant holds triggers, each its author\'s own',
   assert.equal((manual.body.data as { config: Record<string, unknown> }).config['createdByUserId'], undefined,
     'the identity stays on the server')
   assert.deepEqual(
-    (await listIds(`/api/agents/${paId}/triggers`)).sort(),
+    (await listIds(`/api/v1/workflows/agents/${paId}/triggers`)).sort(),
     [manualId, webhookId].sort(),
   )
 
@@ -122,28 +124,28 @@ runDatabaseTest('the Personal Assistant holds triggers, each its author\'s own',
   const ticket = await create({ targetChannelId: ondrejPa.channelId, type: 'ticket_changed' })
   assert.deepEqual([ticket.status, ticket.body.error?.code, ticket.body.error?.field],
     [400, 'TRIGGER_TYPE_UNAVAILABLE', 'type'])
-  const moved = await call('PUT', `/api/triggers/${manualId}`, { targetChannelId: colleaguePa.channelId })
+  const moved = await call('PUT', `/api/v1/workflows/triggers/${manualId}`, { targetChannelId: colleaguePa.channelId })
   assert.equal(moved.status, 400, 'an edit cannot move it into somebody else\'s PA conversation')
-  const renamed = await call('PUT', `/api/triggers/${manualId}`, { name: 'Morning brief, 8am' })
+  const renamed = await call('PUT', `/api/v1/workflows/triggers/${manualId}`, { name: 'Morning brief, 8am' })
   assert.equal(renamed.status, 200, JSON.stringify(renamed.body))
-  assert.ok((await listIds('/api/triggers')).includes(manualId), 'the author finds it in Automations')
+  assert.ok((await listIds('/api/v1/workflows/triggers')).includes(manualId), 'the author finds it in Automations')
 
   // Another owner: none of it is theirs to see or change.
   actorId = colleague!.id
-  assert.deepEqual(await listIds(`/api/agents/${paId}/triggers`), [], 'their own PA list is theirs alone')
-  const automations = await listIds('/api/triggers')
+  assert.deepEqual(await listIds(`/api/v1/workflows/agents/${paId}/triggers`), [], 'their own PA list is theirs alone')
+  const automations = await listIds('/api/v1/workflows/triggers')
   assert.ok(!automations.includes(manualId) && !automations.includes(webhookId), 'nor in Automations')
-  assert.equal((await call('GET', `/api/triggers/${manualId}`)).status, 404)
-  assert.equal((await call('PUT', `/api/triggers/${manualId}`, { name: 'Mine now' })).status, 404)
-  assert.equal((await call('POST', `/api/triggers/${manualId}/pause`)).status, 404)
-  assert.equal((await call('DELETE', `/api/triggers/${manualId}`)).status, 404)
+  assert.equal((await call('GET', `/api/v1/workflows/triggers/${manualId}`)).status, 404)
+  assert.equal((await call('PUT', `/api/v1/workflows/triggers/${manualId}`, { name: 'Mine now' })).status, 404)
+  assert.equal((await call('POST', `/api/v1/workflows/triggers/${manualId}/pause`)).status, 404)
+  assert.equal((await call('DELETE', `/api/v1/workflows/triggers/${manualId}`)).status, 404)
   assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: manualId } })).name, 'Morning brief, 8am')
   const own = await create({ name: 'Colleague digest', targetChannelId: colleaguePa.channelId, type: 'manual' })
   assert.equal(own.status, 201, 'they hold their own, in their own PA conversation')
-  assert.deepEqual(await listIds(`/api/agents/${paId}/triggers`), [(own.body.data as { id: string }).id])
+  assert.deepEqual(await listIds(`/api/v1/workflows/agents/${paId}/triggers`), [(own.body.data as { id: string }).id])
 
   // And the author removes their own.
   actorId = ondrej!.id
-  assert.equal((await call('DELETE', `/api/triggers/${webhookId}`)).status, 204)
-  assert.deepEqual(await listIds(`/api/agents/${paId}/triggers`), [manualId])
+  assert.equal((await call('DELETE', `/api/v1/workflows/triggers/${webhookId}`)).status, 204)
+  assert.deepEqual(await listIds(`/api/v1/workflows/agents/${paId}/triggers`), [manualId])
 })

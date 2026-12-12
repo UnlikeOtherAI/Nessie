@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url'
 import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
 import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
 
-import { rotateDurableAtRestSecrets } from '../services/at-rest-secret-rotation.js'
+import { rotateDurableAtRestSecrets } from '../sections/workflows/public.js'
 
 const parseBatchSize = (args: readonly string[]): number | undefined => {
   if (args.length === 0) return undefined

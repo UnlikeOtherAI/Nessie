@@ -364,7 +364,7 @@ export const TriggerEditorDialog = ({
       ? selectedAgent?.name
       : templatesById.get(selectedWorkflowInstallation?.workflowTemplateId ?? '')?.name
   const webhookBaseUrl = getBaseUrl() || window.location.origin.replace(/\/$/, '')
-  const webhookUrl = `${webhookBaseUrl}/api/triggers/webhook`
+  const webhookUrl = `${webhookBaseUrl}/api/v1/workflows/triggers/webhook`
 
   return (
     // `size="lg"` (640px) rather than a new size token for this dialog's

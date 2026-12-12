@@ -53,7 +53,7 @@ export const desktopTriggerMembershipError = {
       0,
     )
     const refusal = page.waitForResponse((response) =>
-      response.url().endsWith(`/api/triggers/${membership.triggerId}/resume`)
+      response.url().endsWith(`/api/v1/workflows/triggers/${membership.triggerId}/resume`)
       && response.request().method() === 'POST')
     await resume.click()
     const response = await refusal

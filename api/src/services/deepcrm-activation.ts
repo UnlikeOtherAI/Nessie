@@ -17,7 +17,7 @@ import {
   drainTerminalizedRun,
   expirePendingDeepCrmApprovalsForTeam,
   type TerminalizedApprovalRun,
-} from './approval-resume.js'
+} from '../sections/workflows/public.js'
 import { emitAuditEvent } from './audit.js'
 import type { DeepCrmConnection } from './comms/customer-provider-resolution.js'
 import { canConfigureTeamCrm, deepCrmSessionPerson } from './deepcrm-readiness.js'

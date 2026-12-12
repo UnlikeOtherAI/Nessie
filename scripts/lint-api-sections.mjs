@@ -45,6 +45,34 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'api/src/sections/inference/routes/local-executor-host.ts -> api/src/routes/executor-route-errors',
     'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
   ],
+  [
+    'api/src/sections/workflows/routes/events.ts -> api/src/services/presence',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/workflows/routes/scoped-settings.ts -> api/src/services/uoa-organization-administration',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/workflows/routes/trigger-machine-access.ts -> api/src/routes/executor-route-errors',
+    'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/workflows/services/approval-effects.ts -> api/src/services/push-attention',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/workflows/services/approval-resume.ts -> api/src/services/run-resume-core',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/workflows/services/approvals.ts -> api/src/services/deepcrm-readiness',
+    'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/workflows/services/trigger-activity.ts -> api/src/services/run-access',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
 ])
 
 const IMPORT_RE = /(?:import|export)\s+(?:type\s+)?[\s\S]*?\s+from\s+['"](\.\.?\/[^'"]+)['"]|import\s*\(\s*['"](\.\.?\/[^'"]+)['"]\s*\)/g

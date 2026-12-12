@@ -29,7 +29,7 @@ import type {
 } from '@nessie/schemas'
 import { sendApiError } from '../lib/api.js'
 import { enterKnowledgeInferenceActorContext } from '../services/knowledge-inference-origin.js'
-import { checkPolicy } from '../services/policy.js'
+import { checkPolicy } from '../sections/workflows/public.js'
 import { apiKnowledgeProviderOptions } from './knowledge-provider-options.js'
 import type { RouteDeps } from './types.js'
 

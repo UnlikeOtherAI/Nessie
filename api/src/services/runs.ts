@@ -16,7 +16,7 @@ import { enqueueRunExecution, isThreadRunSlotBusy } from '@nessie/db'
 import { buildAgentVisibilityWhere, cancelAgentDelegations, ChannelDecisionPolicyError } from '@nessie/team-admin'
 import { resolveRunReplayContext } from './run-policy-replay.js'
 import { cancelAgentCardsForRun } from './agent-card-sweep.js'
-import { expirePendingToolApprovalsForRun } from './approval-resume.js'
+import { expirePendingToolApprovalsForRun } from '../sections/workflows/public.js'
 import {
   ACTIVE_RUN_STATUSES,
   RESTARTABLE_RUN_STATUSES,

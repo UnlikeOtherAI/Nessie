@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { listAgentTriggerActivity } from '../src/services/trigger-activity.js'
+import { listAgentTriggerActivity } from '../src/sections/workflows/services/trigger-activity.js'
 
 // Integration test against the local Postgres (see AGENTS.md). "Is this trigger
 // executing?" is answered from real `runs` rows joined to their trigger, and

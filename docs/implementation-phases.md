@@ -348,8 +348,8 @@ Schema partially done: `Project`, `Team`, `ProjectMember`, `TeamMember` models e
 - `PolicyEnforcer` service with chain evaluation algorithm
 - Policy check integration at: channel access, agent binding (prerequisite #3), tool visibility, admin actions
 - Enforce tenant hierarchy consistency (prerequisite #10) — application-level invariant checks
-- `GET /api/policy/effective` endpoint
-- `POST /api/policy/check` inline access check endpoint
+- `GET /api/v1/workflows/policy/effective` endpoint
+- `POST /api/v1/workflows/policy/check` inline access check endpoint
 - Default seed policies for new organizations
 - Redis-backed effective policy cache with invalidation
 - See [policy-enforcement-spec.md](./policy-enforcement-spec.md)
@@ -588,7 +588,7 @@ This must be built first. All Phase 3 features depend on new data models and sha
 
 - `SecretRecord` service with envelope encryption (AES-256-GCM)
 - `SecretBinding` access control with deny-first evaluation
-- `POST /api/secrets`, `GET /api/secrets`, `POST /api/secrets/{secretRef}/resolve`
+- `POST /api/v1/workflows/secrets`, `GET /api/v1/workflows/secrets`, `POST /api/v1/workflows/secrets/{secretRef}/resolve`
 - Secret grant endpoints, audit endpoint
 - Migrate model API keys from env vars to secret vault
 - See [secret-management-spec.md](./secret-management-spec.md)

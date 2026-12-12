@@ -292,14 +292,14 @@ const main = async () => {
     await audiencePage.page.getByText('No matches.').waitFor({ timeout: 30_000 })
     await audiencePage.page.keyboard.press('Escape')
 
-    const denied = await fetch(`${API_URL}/api/messages/${forwarded.id}/disclosure-grants`, {
+    const denied = await fetch(`${API_URL}/api/v1/workflows/messages/${forwarded.id}/disclosure-grants`, {
       body: JSON.stringify({ expectedContent: SHARED_SUMMARY, kind: 'message', duration: '10m' }),
       headers: { authorization: `Bearer ${audienceToken}`, 'content-type': 'application/json' },
       method: 'POST',
     })
     assert.equal(denied.status, 403, 'a target-group reader cannot approve the source author’s private information')
 
-    const ownerDenied = await fetch(`${API_URL}/api/messages/${forwarded.id}/disclosure-grants`, {
+    const ownerDenied = await fetch(`${API_URL}/api/v1/workflows/messages/${forwarded.id}/disclosure-grants`, {
       body: JSON.stringify({ expectedContent: SHARED_SUMMARY, kind: 'message', duration: '10m' }),
       headers: { authorization: `Bearer ${ownerToken}`, 'content-type': 'application/json' },
       method: 'POST',
@@ -352,7 +352,7 @@ const main = async () => {
     await sourcePage.page.screenshot({ path: resolve(SCREENSHOTS, 'source-author-share-control.png'), fullPage: true })
     const shareResponse = sourcePage.page.waitForResponse((response) =>
       response.request().method() === 'POST'
-      && response.url().endsWith(`/api/messages/${forwarded.id}/disclosure-grants`),
+      && response.url().endsWith(`/api/v1/workflows/messages/${forwarded.id}/disclosure-grants`),
     )
     await sourceCard.getByRole('button', { name: 'Share this reply' }).click()
     assert.equal((await shareResponse).status(), 201, 'author share control creates the scoped grant')

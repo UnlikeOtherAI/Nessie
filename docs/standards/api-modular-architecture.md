@@ -230,7 +230,7 @@ When ready to split a section into an independent server/deployable:
 | Phase 2 | `billing-platform`, `identity` | Planned |
 | Phase 3 | `tasks`, `knowledge` | Planned |
 | Phase 4 | `messaging`, `comms` | Planned |
-| Phase 5 | `agents`, `workflows` | Planned |
+| Phase 5 | `agents`, `workflows` | `workflows` Complete (`/api/v1/workflows/*`); `agents` Planned |
 | Phase 6 | `executors`, `integrations`, retire legacy `RouteDeps` & `register-api-routes.ts` | Planned |
 
 ### Pilot Section Canonical Route Table (`inference`)

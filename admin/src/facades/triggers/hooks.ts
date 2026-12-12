@@ -15,7 +15,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 
 /**
  * A saved trigger, and — for a ticket trigger holding standing machine access
- * — what the save did to that access (`PUT /api/triggers/:triggerId`).
+ * — what the save did to that access (`PUT /api/v1/workflows/triggers/:triggerId`).
  */
 export type SavedAgentTrigger = AgentTriggerRecord & { machineAccess?: AgentTriggerMachineAccessEffect }
 
@@ -24,7 +24,7 @@ export const useTriggers = (enabled = true) => {
 
   return useQuery<AgentTriggerRecord[]>({
     queryKey: triggerKeys.all,
-    queryFn: () => apiClient.get('/api/triggers'),
+    queryFn: () => apiClient.get('/api/v1/workflows/triggers'),
     enabled,
   })
 }
@@ -38,7 +38,7 @@ export const useTrigger = (triggerId?: string, enabled = true) => {
 
   return useQuery<AgentTriggerRecord>({
     queryKey: triggerKeys.detail(triggerId),
-    queryFn: () => apiClient.get(`/api/triggers/${triggerId}`),
+    queryFn: () => apiClient.get(`/api/v1/workflows/triggers/${triggerId}`),
     enabled: enabled && Boolean(triggerId),
     placeholderData: keepPreviousData,
   })
@@ -50,7 +50,7 @@ export const useAgentTriggers = (agentId?: string, enabled = true) => {
   return useQuery<AgentTriggerRecord[]>({
     placeholderData: keepPreviousData,
     queryKey: agentKeys.triggers(agentId),
-    queryFn: () => apiClient.get(`/api/agents/${agentId}/triggers`),
+    queryFn: () => apiClient.get(`/api/v1/workflows/agents/${agentId}/triggers`),
     enabled: enabled && Boolean(agentId),
   })
 }
@@ -75,7 +75,7 @@ export const useAgentTriggerActivity = (agentId?: string, enabled = true) => {
   return useQuery<AgentTriggerActivityRecord[]>({
     placeholderData: keepPreviousData,
     queryKey: agentKeys.triggerActivity(agentId),
-    queryFn: () => apiClient.get(`/api/agents/${agentId}/triggers/activity`),
+    queryFn: () => apiClient.get(`/api/v1/workflows/agents/${agentId}/triggers/activity`),
     enabled: enabled && Boolean(agentId),
     refetchInterval: (query) =>
       hasRunningTriggers(query.state.data ?? [])
@@ -90,7 +90,7 @@ export const useTriggerHistory = (triggerId?: string, limit = 10) => {
   return useQuery<AgentTriggerDeliveryRecord[]>({
     placeholderData: keepPreviousData,
     queryKey: triggerKeys.history(triggerId, limit),
-    queryFn: () => apiClient.get(`/api/triggers/${triggerId}/history?limit=${limit}`),
+    queryFn: () => apiClient.get(`/api/v1/workflows/triggers/${triggerId}/history?limit=${limit}`),
     enabled: Boolean(triggerId),
   })
 }
@@ -111,7 +111,7 @@ export const useCreateAgentTrigger = () => {
       targetChannelId?: string
       targetThreadId?: string
     }) =>
-      apiClient.post<AgentTriggerRecord>(`/api/agents/${input.agentId}/triggers`, {
+      apiClient.post<AgentTriggerRecord>(`/api/v1/workflows/agents/${input.agentId}/triggers`, {
         type: input.type,
         name: input.name,
         description: input.description,
@@ -137,7 +137,7 @@ export const usePauseTrigger = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (triggerId: string) => apiClient.post(`/api/triggers/${triggerId}/pause`),
+    mutationFn: (triggerId: string) => apiClient.post(`/api/v1/workflows/triggers/${triggerId}/pause`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
@@ -151,7 +151,7 @@ export const useResumeTrigger = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (triggerId: string) => apiClient.post(`/api/triggers/${triggerId}/resume`),
+    mutationFn: (triggerId: string) => apiClient.post(`/api/v1/workflows/triggers/${triggerId}/resume`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
@@ -173,7 +173,7 @@ export const useReauthorizeTrigger = () => {
 
   return useMutation({
     mutationFn: (input: { takeOver?: boolean; triggerId: string }) =>
-      apiClient.post(`/api/triggers/${input.triggerId}/reauthorize`, {
+      apiClient.post(`/api/v1/workflows/triggers/${input.triggerId}/reauthorize`, {
         ...(input.takeOver === undefined ? {} : { takeOver: input.takeOver }),
       }),
     onSuccess: () => {
@@ -201,7 +201,7 @@ export const useUpdateTrigger = () => {
       targetThreadId?: string | null
     }) => {
       const { triggerId, ...body } = input
-      return apiClient.put<SavedAgentTrigger>(`/api/triggers/${triggerId}`, body)
+      return apiClient.put<SavedAgentTrigger>(`/api/v1/workflows/triggers/${triggerId}`, body)
     },
     onSuccess: (saved) => {
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
@@ -219,7 +219,7 @@ export const useDeleteTrigger = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (triggerId: string) => apiClient.delete(`/api/triggers/${triggerId}`),
+    mutationFn: (triggerId: string) => apiClient.delete(`/api/v1/workflows/triggers/${triggerId}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.all })
@@ -243,7 +243,7 @@ export const useCreateWorkflowInstallationTrigger = () => {
       nextRunAt?: string
     }) =>
       apiClient.post<AgentTriggerRecord>(
-        `/api/workflow-installations/${input.installationId}/triggers`,
+        `/api/v1/workflows/installations/${input.installationId}/triggers`,
         {
           type: input.type,
           name: input.name,
@@ -268,7 +268,7 @@ export const useFireTrigger = () => {
 
   return useMutation({
     mutationFn: (input: { payload?: unknown; prompt?: string; triggerId: string }) =>
-      apiClient.post(`/api/triggers/${input.triggerId}/fire`, {
+      apiClient.post(`/api/v1/workflows/triggers/${input.triggerId}/fire`, {
         dedupeKey: crypto.randomUUID(),
         payload: input.payload,
         prompt: input.prompt,

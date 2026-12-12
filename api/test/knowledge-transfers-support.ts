@@ -8,7 +8,7 @@ import { collectStream, createFileService, type FileService, type Storage } from
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerKnowledgeTransferRoutes } from '../src/routes/knowledge-transfers.js'
-import { seedDefaultPolicies } from '../src/services/policy-seed.js'
+import { seedDefaultPolicies } from '../src/sections/workflows/services/policy-seed.js'
 
 /**
  * The world a cross-space transfer needs, seeded with real rows: an

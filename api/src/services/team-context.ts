@@ -9,7 +9,7 @@ import {
   resolveExternalTeamSelection,
   type ExternalAuthTeam,
 } from './identity-display.js'
-import { seedDefaultPolicies } from './policy-seed.js'
+import { seedDefaultPolicies } from '../sections/workflows/public.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS, lockUserSessions } from './user-session-lock.js'
 import {
   ensureTeamMemberships,
