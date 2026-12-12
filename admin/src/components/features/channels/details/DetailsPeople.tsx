@@ -9,9 +9,8 @@ import type {
 } from '../../../../lib/api-client'
 import { AvailableUserRow, CurrentUserRow } from '../../../shared/channel-members/MemberUserRow'
 import { useUserMemberFilters } from '../../../shared/channel-members/useMemberFilters'
-import { FormError } from '../../../shared/FormActions'
-import { Input } from '../../../shared/FormControls'
 import { ChannelPersonalAssistantPresences } from '../panels/ChannelPersonalAssistantPresences'
+import { DetailsRosterFrame } from './DetailsRosterFrame'
 import { isRoom } from './details-sections'
 
 /**
@@ -52,25 +51,21 @@ export const DetailsPeople = ({ assistantPresences, channel, channelUsers, curre
   const room = isRoom(channel)
 
   return (
-    <div className="grid gap-3">
-      <p className="text-sm text-[color:var(--tx2)]">
-        {room
-          ? t('overhaul.agentsUnderAgents')
-          : t('overhaul.dmPrivacy')}
-      </p>
-      <Input
-        aria-label={t('overhaul.searchPeople')}
-        onChange={(event) => setSearch(event.target.value)}
-        placeholder={t('overhaul.searchPeople')}
-        value={search}
-      />
-      <FormError>
-        {removeMember.error ? formErrorMessage(removeMember.error, t('overhaul.removePersonFailed')) : undefined}
-      </FormError>
+    <DetailsRosterFrame
+      error={removeMember.error ? formErrorMessage(removeMember.error, t('overhaul.removePersonFailed')) : undefined}
+      intro={
+        <p className="text-sm text-[color:var(--tx2)]">
+          {room ? t('overhaul.agentsUnderAgents') : t('overhaul.dmPrivacy')}
+        </p>
+      }
+      onSearchChange={setSearch}
+      search={search}
+      searchLabel={t('overhaul.searchPeople')}
+      searchPlaceholder={t('overhaul.searchPeople')}
+    >
       <div className="grid gap-0.5">
         {filteredUsers.map((person) => (
           <CurrentUserRow
-            // A direct message's participants are fixed: nobody removes one.
             canRemove={room && channel.viewerCanManage}
             currentUserId={currentUserId}
             key={person.id}
@@ -92,7 +87,7 @@ export const DetailsPeople = ({ assistantPresences, channel, channelUsers, curre
           presences={assistantPresences}
         />
       ) : null}
-    </div>
+    </DetailsRosterFrame>
   )
 }
 
@@ -125,17 +120,14 @@ export const DetailsAddPeople = ({ allUsers, channel, channelUsers, currentUserI
   }
 
   return (
-    <div className="grid gap-3">
-      <Input
-        aria-label={t('overhaul.findPeopleAdd')}
-        onChange={(event) => setSearch(event.target.value)}
-        placeholder={t('overhaul.nameOrEmail')}
-        value={search}
-      />
-      <p className="text-xs text-[color:var(--tx3)]">{t('overhaul.alreadyInConversation')}</p>
-      <FormError>
-        {addMember.error ? formErrorMessage(addMember.error, t('overhaul.addPersonFailed')) : undefined}
-      </FormError>
+    <DetailsRosterFrame
+      error={addMember.error ? formErrorMessage(addMember.error, t('overhaul.addPersonFailed')) : undefined}
+      onSearchChange={setSearch}
+      search={search}
+      searchLabel={t('overhaul.findPeopleAdd')}
+      searchPlaceholder={t('overhaul.nameOrEmail')}
+      subtext={<p className="text-xs text-[color:var(--tx3)]">{t('overhaul.alreadyInConversation')}</p>}
+    >
       <div className="grid gap-0.5">
         {availableUsers.map((person) => (
           <AvailableUserRow
@@ -149,6 +141,6 @@ export const DetailsAddPeople = ({ allUsers, channel, channelUsers, currentUserI
           <p className="px-3 py-6 text-center text-sm text-[color:var(--tx3)]">{t('overhaul.noPeopleAvailable')}</p>
         ) : null}
       </div>
-    </div>
+    </DetailsRosterFrame>
   )
 }

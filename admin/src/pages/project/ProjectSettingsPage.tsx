@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../components/primitives/TabBar'
 import { FormError, FormSuccess } from '../../components/shared/FormActions'
 import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
+import { useTransientSaveBanner } from '../../hooks/useAsyncAction'
 import { useCanModifyProject } from '../../facades/projects/administration'
 import { useProjects } from '../../facades/projects/hooks'
 import {
@@ -59,17 +59,7 @@ export const ProjectSettingsPage = ({ projectId }: ProjectSettingsPageProps) => 
 
   // Fields save as they change; this line acknowledges
   // each save and clears itself, so it never reads as a standing status.
-  const [saveState, setSaveState] = useState<{
-    status: 'error' | 'idle' | 'success'
-    message?: string
-  }>({ status: 'idle' })
-  useEffect(() => {
-    if (saveState.status !== 'success') return
-    const id = window.setTimeout(() => setSaveState({ status: 'idle' }), 2500)
-    return () => window.clearTimeout(id)
-  }, [saveState.status])
-  const onSaved = () => setSaveState({ status: 'success' })
-  const onSaveError = (message: string) => setSaveState({ status: 'error', message })
+  const { markError: onSaveError, markSaved: onSaved, state: saveState } = useTransientSaveBanner()
 
   return (
     <PageBody>

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { RemoveBoardBody } from '@nessie/schemas'
 import { projectBoardName } from '../../../facades/boards/board-name-presentation'
+import { Button } from '../../../components/primitives/Button'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { Dialog } from '../../../components/shared/Dialog'
 import { FormError } from '../../../components/shared/FormActions'
@@ -65,12 +66,13 @@ export const BoardRemovalSection = ({ board, boards, projectId }: {
     <div className="border-t border-[color:var(--sep)] pt-6">
       <Section description={t('boardRemoval.description')} title={t('boardSettings.deleteBoard')}>
         <div>
-          <button
-            className="admin-button admin-button-secondary admin-button-danger"
+          <Button
             disabled={lastBoard || remove.isPending}
             onClick={() => { setError(undefined); setStep('choice') }}
-            type="button"
-          >{t('boardSettings.deleteBoard')}</button>
+            variant="danger"
+          >
+            {t('boardSettings.deleteBoard')}
+          </Button>
           {lastBoard ? <p className="mt-2 text-sm text-[color:var(--tx3)]">{t('boardSettings.minimumBoard')}</p> : null}
         </div>
         <Dialog
@@ -95,15 +97,16 @@ export const BoardRemovalSection = ({ board, boards, projectId }: {
             {needsReplacement ? choices(replacement, setReplacement, t('boardRemoval.replacement')) : null}
             <FormError>{error}</FormError>
             <div className="flex justify-end gap-2">
-              <button className="admin-button" disabled={remove.isPending} onClick={() => setStep('closed')} type="button">
+              <Button disabled={remove.isPending} onClick={() => setStep('closed')} variant="secondary">
                 {t('common.cancel')}
-              </button>
-              <button
-                className="admin-button admin-button-primary"
+              </Button>
+              <Button
                 disabled={!ready || remove.isPending}
                 onClick={() => action === 'delete' ? setStep('confirm') : submit()}
-                type="button"
-              >{t(action === 'delete' ? 'boardRemoval.continue' : `boardRemoval.${action}`)}</button>
+                variant="primary"
+              >
+                {t(action === 'delete' ? 'boardRemoval.continue' : `boardRemoval.${action}`)}
+              </Button>
             </div>
           </div>
         </Dialog>

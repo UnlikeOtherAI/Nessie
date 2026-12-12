@@ -1,19 +1,12 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableColumnDefinition, TableCreateRequest } from '@nessie/schemas'
-import { Dialog } from '../../../shared/Dialog'
-import { FormField } from '../../../shared/FormField'
-import { Input } from '../../../shared/FormControls'
-import { audienceProjectId, TableAudienceField, type TableAudience } from './TableAudienceField'
+import { FormDialog } from '../../../shared/FormDialog'
+import { audienceProjectId, type TableAudience } from './TableAudienceField'
+import { TableIdentityFields } from './TableIdentityFields'
 
 type NewTableDialogProps = {
-  /** A refusal the dialog can act on, as a sentence; null when there is none. */
   error: string | null
-  /**
-   * The project the place it was opened from belongs to — a project's Tables,
-   * or a project's folder in Docs — chosen under Who can see and change it;
-   * null starts on the whole team. Remount (`key`) when it changes.
-   */
   initialProjectId?: string | null
   onClose: () => void
   onCreate: (request: TableCreateRequest) => void
@@ -28,10 +21,6 @@ export const starterColumns = (name: string, notes: string, done: string): Table
   { kind: 'boolean', name: done },
 ]
 
-/**
- * New table: a name, what one row is (what an agent reads first), and who
- * can see and change it. docs/plans/2026-11-17-team-databases/interface.md → "New table"
- */
 export const NewTableDialog = ({
   error, initialProjectId = null, onClose, onCreate, open, pending,
 }: NewTableDialogProps) => {
@@ -71,26 +60,30 @@ export const NewTableDialog = ({
   }
 
   return (
-    <Dialog initialFocusRef={nameRef} onClose={close} open={open} title={t('newTable.title')}>
-      <form className="grid gap-4" noValidate onSubmit={submit}>
-        <FormField error={nameError} id="new-table-name" label={t('newTable.name')} required>
-          <Input autoComplete="off" onChange={(event) => { setName(event.target.value); setNameError(undefined) }}
-            placeholder={t('newTable.namePlaceholder')} ref={nameRef} value={name} />
-        </FormField>
-        <FormField id="new-table-description" label={t('newTable.description')}>
-          <Input autoComplete="off" onChange={(event) => setDescription(event.target.value)}
-            placeholder={t('newTable.descriptionPlaceholder')} value={description} />
-        </FormField>
-        <TableAudienceField error={projectError} onChange={(next) => { setAudience(next); setProjectError(undefined) }}
-          value={audience} />
-        {error ? <div className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</div> : null}
-        <div className="flex justify-end gap-2 pt-1">
-          <button className="admin-button admin-button-secondary" onClick={close} type="button">{common('cancel')}</button>
-          <button aria-busy={pending} className="admin-button admin-button-primary" disabled={pending} type="submit">
-            {t('newTable.create')}
-          </button>
-        </div>
-      </form>
-    </Dialog>
+    <FormDialog
+      cancelLabel={common('cancel')}
+      error={error}
+      largeClose={false}
+      onClose={close}
+      onSubmit={submit}
+      open={open}
+      pending={pending}
+      submitLabel={t('newTable.create')}
+      title={t('newTable.title')}
+    >
+      <TableIdentityFields
+        audience={audience}
+        description={description}
+        descriptionId="new-table-description"
+        name={name}
+        nameError={nameError}
+        nameId="new-table-name"
+        nameRef={nameRef}
+        onAudienceChange={(next) => { setAudience(next); setProjectError(undefined) }}
+        onDescriptionChange={setDescription}
+        onNameChange={(value) => { setName(value); setNameError(undefined) }}
+        projectError={projectError}
+      />
+    </FormDialog>
   )
 }

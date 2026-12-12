@@ -10,9 +10,10 @@ import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { useTranscriptRowState } from '../../primitives/transcript-row-state'
-import { ChatCardShell } from '../../shared/ChatCardShell'
+import { Button } from '../../primitives/Button'
 import { Dialog } from '../../shared/Dialog'
 import { CrmReadOnlyValue } from '../comms/crm-records/CrmReadOnlyValue'
+import { QueryChatCard } from './QueryChatCard'
 
 const PAGE_SIZE = 5
 const detailPath = (detail: ReferenceListDetail): string => {
@@ -66,16 +67,39 @@ const ReferenceList = ({ kind, messageId, generation }: {
   const close = () => { setSelected(null); void list.refetch() }
   const title = t(`referenceList.${kind}`)
 
-  return <ChatCardShell className="grid gap-2" testId="reference-list">
-    <header className="flex items-baseline gap-2">
-      <strong className="text-sm">{title}</strong>
-      {list.isSuccess && rows.length > 0 ? <span className="text-xs tabular-nums">{rows.length}</span> : null}
-    </header>
-    {list.isPending ? <span role="status">{t('common:loading')}</span> : list.isError ? (
-      <div role="alert">{t('referenceList.unavailable')}{' '}
-        <button className="underline" onClick={() => void list.refetch()} type="button">{t('common:retry')}</button>
-      </div>
-    ) : rows.length === 0 ? <span>{t('referenceList.empty')}</span> : (
+  return (
+    <QueryChatCard
+      className="grid gap-2"
+      empty={rows.length === 0}
+      emptyLabel={t('referenceList.empty')}
+      errorLabel={t('referenceList.unavailable')}
+      footer={(
+        <>
+          {pageCount > 1 && <PageNavigation page={page} pageCount={pageCount} onPageChange={setPage} />}
+          {selected && <Dialog onClose={close} open size="lg" title={active?.title || title}>
+            {active ? <div className="grid gap-4 p-4">
+              {active.kind === 'crm' ? <dl className="grid gap-2">
+                {active.fields.map(field => <div key={field.label}>
+                  <dt className="text-xs font-semibold">{field.label}</dt><dd><CrmReadOnlyValue value={field.value} /></dd>
+                </div>)}
+              </dl> : <p className="whitespace-pre-wrap break-words">{active.text}</p>}
+              <Button className="justify-self-start" onClick={() => { close(); navigate(detailPath(active)) }} variant="secondary">
+                {t('common:open')}
+              </Button>
+            </div> : <p className="p-4" role="status">{detail.isPending || detail.isFetching ? t('common:loading') : t('referenceList.unavailable')}</p>}
+          </Dialog>}
+        </>
+      )}
+      header={(
+        <header className="flex items-baseline gap-2">
+          <strong className="text-sm">{title}</strong>
+          {list.isSuccess && rows.length > 0 ? <span className="text-xs tabular-nums">{rows.length}</span> : null}
+        </header>
+      )}
+      loading={<span role="status">{t('common:loading')}</span>}
+      query={list}
+      testId="reference-list"
+    >
       <ul className="grid list-none gap-1 p-0">
         {rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map(row => <li key={row.id}>
           <button className="flex w-full items-center justify-between gap-3 rounded px-2 py-1.5 text-start text-sm hover:bg-[var(--overlay-weak)]"
@@ -84,20 +108,6 @@ const ReferenceList = ({ kind, messageId, generation }: {
           </button>
         </li>)}
       </ul>
-    )}
-    {pageCount > 1 && <PageNavigation page={page} pageCount={pageCount} onPageChange={setPage} />}
-    {selected && <Dialog onClose={close} open size="lg" title={active?.title || title}>
-      {active ? <div className="grid gap-4 p-4">
-        {active.kind === 'crm' ? <dl className="grid gap-2">
-          {active.fields.map(field => <div key={field.label}>
-            <dt className="text-xs font-semibold">{field.label}</dt><dd><CrmReadOnlyValue value={field.value} /></dd>
-          </div>)}
-        </dl> : <p className="whitespace-pre-wrap break-words">{active.text}</p>}
-        <button className="admin-button admin-button-secondary justify-self-start" onClick={() => {
-          close()
-          navigate(detailPath(active))
-        }} type="button">{t('common:open')}</button>
-      </div> : <p className="p-4" role="status">{detail.isPending || detail.isFetching ? t('common:loading') : t('referenceList.unavailable')}</p>}
-    </Dialog>}
-  </ChatCardShell>
+    </QueryChatCard>
+  )
 }

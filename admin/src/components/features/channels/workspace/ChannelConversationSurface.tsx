@@ -22,6 +22,7 @@ import {
   type MessageHistoryStatus,
 } from '../ChannelMessageFeed'
 import { ChannelTabPanels, ChannelTabStrip } from '../ChannelTabPanels'
+import { ConversationScrollPane, feedActionProps } from '../ConversationPane'
 import { useFeedSteering } from '../useFeedSteering'
 import type { ChannelTitleFavorite } from '../ChannelFavoriteButton'
 import type { ConversationRenameDoorway } from '../rename-conversation'
@@ -244,18 +245,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   workThread,
   } = props
   const { t } = useTranslation(['channels', 'inbox'])
-  const {
-    addReaction,
-    cancelEdit,
-    changeEditingContent,
-    confirmDelete,
-    deleteConfirm,
-    editingContent,
-    editingMessageId,
-    startEdit,
-    submitEdit,
-    updatePending,
-  } = messageActions
+  const { deleteConfirm } = messageActions
   // The same derivation the header uses, so the composer and the Join action
   // can never disagree about whether this person is in the room.
   const roomControls = channelRoomControls({ activeChannel, isPersonalAssistantConversation })
@@ -354,12 +344,12 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
             ),
             transcript: (
               <div className="relative flex min-h-0 flex-1 flex-col">
-              <div
+              <ConversationScrollPane
                 className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
-                data-testid="channel-content-scroll"
-                ref={feedScroll.containerRef}
+                contentClassName={homeShown ? 'flex min-h-full flex-col' : undefined}
+                scroll={feedScroll}
+                testId="channel-content-scroll"
               >
-                <div className={homeShown ? 'flex min-h-full flex-col' : undefined} ref={feedScroll.contentRef}>
                   {visibleActiveTab === 'messages' && sessionHome ? (
                     <Suspense fallback={<Skeleton className="p-6" variant="feed" />}>
                       <AgentSessionHome
@@ -370,6 +360,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                     </Suspense>
                   ) : visibleActiveTab === 'messages' ? (
                     <ChannelMessageFeed
+                      {...feedActionProps(messageActions)}
                       readOnly={!roomControls.canPost}
                        canGrantChannelAccess={Boolean(activeChannel?.viewerIsMember && activeChannel.visibility === 'protected'
                          && !activeChannel.archivedAt && !props.messagesOnly && !props.packageEditor)}
@@ -383,8 +374,6 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                       agentMap={agentMap}
                       channelUsers={channelUsers}
                       personalAssistantPresences={personalAssistantPresences}
-                      editingContent={editingContent}
-                      editingMessageId={editingMessageId}
                       externalAgentDisplayName={activeChannel?.label}
                       feedItems={feedItems}
                       revealMessageId={search.revealMessageId}
@@ -404,7 +393,6 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                       showLivenessHint={channelLiveness.visible}
                       threadId={activeThreadId ?? undefined}
                       token={token}
-                      updatePending={updatePending}
                       emptyState={
                         isExternalAgentConversation && externalAgentIdentity ? (
                           <Suspense fallback={null}>
@@ -428,18 +416,12 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                       shareRestrictedMessage={async (messageId, input) => {
                         await shareRestricted.mutateAsync({ messageId, ...input })
                       }}
-                      onAddReaction={addReaction}
-                      onCancelEdit={cancelEdit}
-                      onChangeEditingContent={changeEditingContent}
-                      onConfirmDelete={confirmDelete}
                       onOpenThread={replyThread.openThread}
                       onJumpToMessage={search.jumpToMessage}
                       onSelectAgent={
                         isPersonalAssistantConversation ? undefined : onSelectMessageAgent
                       }
                       onSelectUser={activeChannel?.type === 'dm' ? undefined : onSelectMessageUser}
-                      onStartEdit={startEdit}
-                      onSubmitEdit={(messageId) => void submitEdit(messageId)}
                       resolveThreadParticipant={replyThread.resolveThreadParticipant}
                     />
                   ) : null}
@@ -465,8 +447,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                     visibleActiveTab={visibleActiveTab}
                     onCreateAgent={onCreateAgent}
                   />
-                </div>
-              </div>
+              </ConversationScrollPane>
               {visibleActiveTab === 'messages' ? (
                 <div className="browser-pip-slot" ref={props.browserPipSlot} />
               ) : null}
