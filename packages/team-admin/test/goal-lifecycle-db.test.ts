@@ -186,8 +186,8 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     assert.equal((await updateGoal(prisma, context, goal.owner, { revision: 3, action: 'pause' })).state, 'paused')
     assert.equal((await updateGoal(prisma, context, goal.owner, { revision: 3, action: 'stop' })).state, 'cancelled')
     const ticketThread = await prisma.thread.create({ data: { channelId: agent.homeChannelId } })
-    const ticketSource = await prisma.message.create({ data: { threadId: ticketThread.id, userId: user.id,
-      role: 'user', content: 'Run this assigned ticket as a goal.' } })
+    const ticketSource = await prisma.message.create({ data: { threadId: ticketThread.id,
+      role: 'system', content: 'Run this assigned ticket as a goal.' } })
     const ticketBoard = await prisma.board.create({ data: { organizationId: organization.id,
       projectId: project.id, name: 'Goal tickets', position: 0 } })
     const ticketOrigin = { organizationId: organization.id, teamId: team.id, userId: user.id }
