@@ -8,7 +8,7 @@ export const clientsSignaturesSkill: SectionSkill = {
   scopes: { read: ['clients_read'], change: ['clients_write'] },
   things: [
     'signature field `fieldId` ← nessie_clients_signature_get',
-    'mailbox `endpointId` ← nessie_clients_channel_list',
+    'email channel `id` ← nessie_clients_channel_list',
   ],
   rules: [
     'The company signature and its fields need an organisation owner or admin.',

@@ -119,6 +119,7 @@ test('D7: ids, sections and elsewhere resolve, and ids are unique', () => {
 
 test('D8: skills, catalogue lines and instructions stay within their sizes', async () => {
   assert.deepEqual(checkSizes(registry), [])
+  const oversizedSkills: string[] = []
   for (const teams of [1, 2]) {
     const mcp = await connectFullRegistry({ teams })
     try {
@@ -128,12 +129,15 @@ test('D8: skills, catalogue lines and instructions stay within their sizes', asy
       for (const skill of skills) {
         const read = await mcp.call('nessie_skill_get', { skill: skill.id })
         assert.equal(read.isError, false)
-        assert.ok(read.text.length <= LIMITS.workflowWithSchemas, `${skill.id} with its schemas is ${read.text.length}`)
+        if (read.text.length > LIMITS.workflowWithSchemas) {
+          oversizedSkills.push(`${skill.id} with its schemas is ${read.text.length} characters with ${teams} team(s)`)
+        }
       }
     } finally {
       await mcp.close()
     }
   }
+  assert.deepEqual(oversizedSkills, [])
   const long = withSkill('projects', { rules: [...section('projects').skill.rules.slice(0, 4), 'A paragraph. '.repeat(200)] })
   assert.match(checkSizes(long).join('\n'), /projects\.ts: renders to \d+ characters, over 2600/)
   const wordy = withSkill('team', { when: 'x'.repeat(111) })

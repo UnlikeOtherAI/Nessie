@@ -15,7 +15,7 @@ export const clientsNewslettersSkill: SectionSkill = {
   rules: [
     'Sending, scheduling, test sending and resuming via nessie_newsletter_campaign_send require `clients_send`.',
     'Finish nessie_newsletter_campaign_audience_resolve and review counts before sending or scheduling.',
-    'Content edits name the current `baseRevision`; a held campaign resumes with authorization from nessie_newsletter_campaign_get (`includeAuthorization`).',
+    'Content edits use the current content revision. For a held campaign, read nessie_newsletter_campaign_get with `includeAuthorization` before resuming.',
     'Deleting a campaign or template uses the delete runner.',
     'The person enters a form challenge secret on the settings page returned by nessie_newsletter_settings_update.',
   ],

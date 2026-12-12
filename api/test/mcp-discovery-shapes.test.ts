@@ -11,9 +11,10 @@ import { connectFullRegistry, fullRegistrySections } from './mcp-full-registry-f
 // ceilings fail if either dump comes back, measured on the whole registry.
 const CEILINGS = { sectionList: 16_000, sectionGet: 12_000, instructions: 3_000 }
 
-test('MC-S1: discovery answers stay under their ceilings on the full registry', async () => {
+test('MC-S1: discovery answers stay under their ceilings on the full registry', async (t) => {
   const sections = fullRegistrySections()
   const toolNames = sections.flatMap(section => section.tools.map(tool => tool.name))
+  t.diagnostic(`Full paired registry has ${toolNames.length} section tools`)
   for (const teams of [1, 2]) {
     const mcp = await connectFullRegistry({ teams, scopes: ['boards_read'] })
     try {
