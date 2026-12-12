@@ -88,6 +88,12 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'family/lists/FamilyListsPage.tsx':
     'New list hands createBoard.mutateAsync to ListNameDialog, whose catch claims the error and shows '
     + '"could not create" under the name field.',
+  'family/lists/ListView.tsx':
+    'Rename hands updateBoard.mutateAsync to ListNameDialog, whose catch claims the error and shows '
+    + '"could not rename" under the name field; remove uses ConfirmMutationDialog, which catches and renders failures.',
+  'pages/settings/SecretsPanel.tsx':
+    'Create hands createSecret.mutateAsync to CreateSecretDialog (FormDialog), which catches rejections and '
+    + 'renders the error inside the dialog; revoke uses ConfirmMutationDialog, which catches and renders failures.',
   'facades/team-calendar/availability-settings.ts':
     'useSetWorkingHours and useSetTimeOff hand the scoped-setting write to their own mutation, so a refusal reaches '
     + 'WorkingHoursEditor and TimeOffEditor, whose onError shows it under the control.',
@@ -102,8 +108,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'family/chat/useFamilyChatActions.ts':
     'Every action returns its promise to the screen that asked: FamilyNewChatPage and FamilyChatManage read the '
     + 'rejection in the second argument of `.then` and show "could not" beside the action.',
-  'pages/admin/CloudBrowserSettingsPage.tsx':
-    'Disconnect keeps its confirmation open on failure and renders disconnect.isError through FormError beside the connection.',
   'pages/admin/OrganizationSsoPage.tsx':
     'The UOA continuation renders open.isError through the existing FormError, with distinct reauthentication and unavailable messages.',
   'pages/admin/ModelProfilesPage.tsx':
