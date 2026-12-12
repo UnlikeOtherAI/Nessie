@@ -1,6 +1,7 @@
-import type { Prisma } from '@prisma/client'
+import type { Prisma, UserAlertKind } from '@prisma/client'
 import { approvalInTeamWhere, channelInTeamWhere, knowledgeSpaceInTeamWhere,
   projectInTeamWhere, taskSetInTeamWhere, taskInTeamWhere, workflowInstallationInTeamWhere } from './team-scope.js'
+import { filterAlertArmsByKinds } from './user-alert-authority.js'
 import { readerAlertsWhere } from './user-alert-bounds.js'
 
 /**
@@ -8,8 +9,8 @@ import { readerAlertsWhere } from './user-alert-bounds.js'
  * resource is not found through the team's own rows is bounded by the reader's tenant (`readerAlertsWhere`).
  */
 export const userAlertTeamWhere = (
-  teamId: string, reader: { organizationId: string; userId: string },
-): Prisma.UserAlertWhereInput => ({ OR: [
+  teamId: string, reader: { organizationId: string; userId: string; onlyKinds?: readonly UserAlertKind[] },
+): Prisma.UserAlertWhereInput => filterAlertArmsByKinds([
   { kind: 'mention', channel: { is: channelInTeamWhere(teamId) } },
   { kind: { in: ['task_assigned', 'task_due', 'board_ticket_changed'] }, task: { is: taskInTeamWhere(teamId) } },
   { kind: 'task_set_health', taskSet: { is: { organizationId: reader.organizationId,
@@ -63,4 +64,4 @@ export const userAlertTeamWhere = (
   ] },
   // These are expressly organisation/personal resources, not another team's content.
   { kind: { in: ['team_invitation', 'sms_application_decision', 'local_inference_health'] } },
-] })
+], reader.onlyKinds)

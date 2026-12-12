@@ -374,73 +374,74 @@ export const listThreadMessages = async (
   const hasMore = rows.length > limit
   const page = hasMore ? rows.slice(0, limit) : rows
   const oldest = page.at(-1)
-  const attachmentCounts = await loadAttachmentCounts(prisma, page.map((row) => row.id))
-  const unreadReplies = options.viewerUserId && !options.rootMessageId
-    ? await loadUnreadReplyCounts(
-      prisma, page.filter((row) => row.replyCount > 0).map((row) => row.id), options.viewerUserId,
-    )
-    : new Map<string, number>()
-
-  // Disclosure predicate: a caller who does not satisfy a message's basis gets
-  // the row without its content, so the feed shows a placeholder rather than an
-  // unexplained hole.
-  const viewer = options.organizationId
-    ? await resolveDisclosureViewer(prisma, options.organizationId, options.viewerUserId, {
-      signedThreadRead: options.signedThreadRead,
-      requiredScopes: page.flatMap((message) => message.basisScopes),
-      teamId: options.teamId ?? null, sourceActor: options.sourceActor,
-      uoaIdentity: options.uoaIdentity,
-    })
-    : ({ kind: 'autonomous' } as const)
+  const hasBasis = page.some((row) => row.basisScopes.length > 0)
+  const [attachmentCounts, unreadReplies, viewer, threadChannel] = await Promise.all([
+    loadAttachmentCounts(prisma, page.map((row) => row.id)),
+    options.viewerUserId && !options.rootMessageId
+      ? loadUnreadReplyCounts(
+          prisma, page.filter((row) => row.replyCount > 0).map((row) => row.id), options.viewerUserId,
+        )
+      : Promise.resolve(new Map<string, number>()),
+    // Disclosure predicate: a caller who does not satisfy a message's basis gets
+    // the row without its content, so the feed shows a placeholder rather than an
+    // unexplained hole.
+    options.organizationId
+      ? resolveDisclosureViewer(prisma, options.organizationId, options.viewerUserId, {
+          signedThreadRead: options.signedThreadRead,
+          requiredScopes: page.flatMap((message) => message.basisScopes),
+          teamId: options.teamId ?? null, sourceActor: options.sourceActor,
+          uoaIdentity: options.uoaIdentity,
+        })
+      : Promise.resolve({ kind: 'autonomous' } as const),
+    // The room is read only when a row carries a basis: for the grants of a
+    // withheld row, and to know whether this viewer is its only reader.
+    hasBasis
+      ? prisma.thread.findUnique({
+          where: { id: threadId },
+          select: { channel: { select: soleReaderChannelSelect } },
+        }).then((row) => row?.channel ?? null)
+      : Promise.resolve(null),
+  ])
 
   // Grants are consulted only for the messages the predicate would otherwise
   // withhold, so an unrestricted page costs no extra queries at all.
   const provisional = partitionByDisclosure(page, viewer)
-  // The room is read only when a row carries a basis: for the grants of a
-  // withheld row, and to know whether this viewer is its only reader.
-  const threadChannel = page.some((row) => row.basisScopes.length > 0)
-    ? (await prisma.thread.findUnique({
-      where: { id: threadId },
-      select: { channel: { select: soleReaderChannelSelect } },
-    }))?.channel ?? null
-    : null
   const grantChannelId = provisional.withheld.length > 0 ? threadChannel?.id ?? null : null
   const soleReader = viewer.kind === 'user' && isSoleReader(threadChannel, viewer.userId)
   // A post already shared into this room offers its reader nothing to share.
-  const sharedHere = viewer.kind === 'user' && threadChannel && !soleReader
-    ? await resolveRoomSharedMessages(prisma, {
-      channelId: threadChannel.id, sourceActor: options.sourceActor,
-      messages: provisional.visible
-        .filter((row) => row.basisScopes.length > 0)
-        .map((row) => ({
-          agentId: row.agentId,
-          basis: row.basisScopes,
-          disclosureSources: row.disclosureSources,
-          messageId: row.id,
-        })),
-      organizationId: options.organizationId ?? threadChannel.organizationId,
-    })
-    : new Map<string, string>()
-  // One batched resolution for the whole page. Resolving grants row by row cost
-  // two round trips per withheld row, in series, on the product's most-executed
-  // read; the page-wide form is a fixed two queries plus one per distinct
-  // granter.
-  const grantsByMessage = options.organizationId && viewer.kind === 'user' && grantChannelId
-    ? await resolveGrantedScopeKeysForMessages(prisma, {
-      channelId: grantChannelId, sourceActor: options.sourceActor,
-      messages: provisional.withheld.map((row) => ({
-        agentId: row.agentId,
-        basis: row.basisScopes,
-        disclosureSources: row.disclosureSources,
-        messageId: row.id,
-      })),
-      organizationId: options.organizationId,
-      viewerChannelIds: viewer.scopes
-        .filter((scope) => scope.scopeType === 'channel')
-        .map((scope) => scope.scopeId),
-      viewerUserId: viewer.userId,
-    })
-    : new Map<string, Set<string>>()
+  // Shared-status and withheld-grant lookups are independent so they run together.
+  const [sharedHere, grantsByMessage] = await Promise.all([
+    viewer.kind === 'user' && threadChannel && !soleReader
+      ? resolveRoomSharedMessages(prisma, {
+          channelId: threadChannel.id, sourceActor: options.sourceActor,
+          messages: provisional.visible
+            .filter((row) => row.basisScopes.length > 0)
+            .map((row) => ({
+              agentId: row.agentId,
+              basis: row.basisScopes,
+              disclosureSources: row.disclosureSources,
+              messageId: row.id,
+            })),
+          organizationId: options.organizationId ?? threadChannel.organizationId,
+        })
+      : Promise.resolve(new Map<string, string>()),
+    options.organizationId && viewer.kind === 'user' && grantChannelId
+      ? resolveGrantedScopeKeysForMessages(prisma, {
+          channelId: grantChannelId, sourceActor: options.sourceActor,
+          messages: provisional.withheld.map((row) => ({
+            agentId: row.agentId,
+            basis: row.basisScopes,
+            disclosureSources: row.disclosureSources,
+            messageId: row.id,
+          })),
+          organizationId: options.organizationId,
+          viewerChannelIds: viewer.scopes
+            .filter((scope) => scope.scopeType === 'channel')
+            .map((scope) => scope.scopeId),
+          viewerUserId: viewer.userId,
+        })
+      : Promise.resolve(new Map<string, Set<string>>()),
+  ])
   const withheldIds = new Set<string>()
   // Everything the predicate admitted without consulting grants is read on the
   // caller's own entitlement, so it stays shareable.

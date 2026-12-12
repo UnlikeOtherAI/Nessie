@@ -51,9 +51,10 @@ export const visibleCommsTeamIds = async (
 export const visibleCommsEndpointWhere = async (
   prisma: Prisma.TransactionClient,
   actor: AuthorizedActionContext,
+  knownTeamIds?: readonly string[],
 ): Promise<Prisma.CommsEndpointWhereInput> => ({
   organizationId: actor.tenant.organizationId,
-  teamId: { in: await visibleCommsTeamIds(prisma, actor) },
+  teamId: { in: knownTeamIds ? [...knownTeamIds] : await visibleCommsTeamIds(prisma, actor) },
   AND: [
     commsEndpointAudienceWhere(actor.actor.actorId),
     sharedClientsEndpointWhere,

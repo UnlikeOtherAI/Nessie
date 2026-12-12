@@ -56,25 +56,27 @@ export const createKnowledgeReader = (deps: KnowledgeReaderDeps) => {
           uoaReadScope: requestUoaReadOf(actorContext),
         }, deps.uoaReadDeps)
       : undefined
-    const disclosureViewer = await resolveViewer(
-      prisma,
-      actorContext.tenant.organizationId,
-      userId,
-      {
-        sourceActor: actorContext,
-        ...(actorType === 'agent' ? { agentId: actorId } : {}),
-        ...(liveEntitlements ? { liveEntitlements } : {
-          uoaIdentity: actorContext.actionContext.uoaIdentity,
-        }),
-        teamId,
-      },
-    )
-    const viewer = await loadSpaceViewer(
-      prisma,
-      actorContext.tenant.organizationId,
-      principal,
-      liveEntitlements ? { liveEntitlements, effectiveUserId: userId, teamId } : { teamId },
-    )
+    const [disclosureViewer, viewer] = await Promise.all([
+      resolveViewer(
+        prisma,
+        actorContext.tenant.organizationId,
+        userId,
+        {
+          sourceActor: actorContext,
+          ...(actorType === 'agent' ? { agentId: actorId } : {}),
+          ...(liveEntitlements ? { liveEntitlements } : {
+            uoaIdentity: actorContext.actionContext.uoaIdentity,
+          }),
+          teamId,
+        },
+      ),
+      loadSpaceViewer(
+        prisma,
+        actorContext.tenant.organizationId,
+        principal,
+        liveEntitlements ? { liveEntitlements, effectiveUserId: userId, teamId } : { teamId },
+      ),
+    ])
     return { ...viewer, disclosureViewer }
   }
 

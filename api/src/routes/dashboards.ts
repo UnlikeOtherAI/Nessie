@@ -70,9 +70,11 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     try {
-      const dashboard = await getDashboardWithWidgets(context, params.id)
-      const deletion = await resolveDashboardAccess({ ...context,
-        resource: { type: 'dashboard', id: params.id }, capability: 'archive' })
+      const [dashboard, deletion] = await Promise.all([
+        getDashboardWithWidgets(context, params.id),
+        resolveDashboardAccess({ ...context,
+          resource: { type: 'dashboard', id: params.id }, capability: 'archive' }),
+      ])
       return createApiResponse({ ...dashboard, viewerCanDelete: deletion.allowed })
     } catch (error) {
       if (sendDashboardError(reply, error)) return reply

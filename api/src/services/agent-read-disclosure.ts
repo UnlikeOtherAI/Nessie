@@ -10,8 +10,6 @@ import {
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import type { AgentVisibilityScope } from '@nessie/team-admin'
 
-import { canUserReadRunBasis } from './run-disclosure.js'
-
 export type DisclosureAgentVisibilityScope = AgentVisibilityScope & {
   /** The selected team: a channel of another team is unreadable whatever the viewer's membership. */
   sourceActor?: AuthorizedActionContext
@@ -30,29 +28,54 @@ export const filterReadableAgentRuns = async <TRun extends { id: string }>(
 ): Promise<TRun[]> => {
   if (runs.length === 0) return []
 
-  if (!visibility) {
-    // A caller without a human viewer can only receive the public outcome.
-    const results = await Promise.all(runs.map(async (run) => ({
-      run,
-      basis: await prisma.runBasisScope.findMany({
-        where: { runId: run.id },
-        select: { id: true },
-        take: 1,
-      }),
-    })))
-    return results.filter(({ basis }) => basis.length === 0).map(({ run }) => run)
+  const uniqueRunIds = [...new Set(runs.map((run) => run.id))]
+  // Batch all run basis scope reads into one query instead of N per-run queries.
+  const allBasis = await prisma.runBasisScope.findMany({
+    where: { runId: { in: uniqueRunIds } },
+    select: { runId: true, scopeType: true, scopeId: true },
+  })
+  const basisByRun = new Map<string, Array<{ scopeType: string; scopeId: string }>>()
+  for (const row of allBasis) {
+    const list = basisByRun.get(row.runId) ?? []
+    list.push({ scopeType: row.scopeType, scopeId: row.scopeId })
+    basisByRun.set(row.runId, list)
   }
 
-  const results = await Promise.all(runs.map(async (run) => ({
-    readable: await canUserReadRunBasis(prisma, {
-      organizationId: visibility.organizationId, sourceActor: visibility.sourceActor,
-      runId: run.id,
+  if (!visibility) {
+    // A caller without a human viewer can only receive the public outcome.
+    return runs.filter((run) => !basisByRun.has(run.id))
+  }
+
+  const runsWithBasis = [...basisByRun.keys()]
+  if (runsWithBasis.length === 0) return [...runs]
+
+  const runMeta = await prisma.run.findMany({
+    where: { id: { in: runsWithBasis } },
+    select: { id: true, agentId: true, thread: { select: { channelId: true } } },
+  })
+  const metaByRun = new Map(runMeta.map((row) => [row.id, row]))
+  const allowedBasisRuns = new Set<string>()
+  const checks = await Promise.all(runsWithBasis.map(async (runId) => {
+    const meta = metaByRun.get(runId)
+    const basis = basisByRun.get(runId)
+    if (!meta?.thread || !basis) return null
+    const ok = await canUserReadDisclosureBasis(prisma, {
+      agentId: meta.agentId,
+      basis,
+      channelId: meta.thread.channelId,
+      messageId: null,
+      organizationId: visibility.organizationId,
+      sourceActor: visibility.sourceActor,
       uoaIdentity: visibility.uoaIdentity,
       userId: visibility.userId,
-    }),
-    run,
-  })))
-  return results.filter(({ readable }) => readable).map(({ run }) => run)
+    })
+    return ok ? runId : null
+  }))
+  for (const runId of checks) {
+    if (runId) allowedBasisRuns.add(runId)
+  }
+
+  return runs.filter((run) => !basisByRun.has(run.id) || allowedBasisRuns.has(run.id))
 }
 
 export type AgentMessageDisclosureCandidate = {

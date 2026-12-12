@@ -42,6 +42,12 @@ export type LiveEntitlementDecision =
  * Every UOA read requires its original captured identity. Stored product links
  * cannot reconstruct authority for unattended work.
  */
+export type ResolveLiveEntitlementsPrefetched = {
+  organization?: { externalOrgId: string | null } | null
+  principal?: { uoaSub: string | null } | null
+  localActiveMember?: boolean
+}
+
 export type ResolveLiveEntitlementsInput = {
   /** Transitional input only; never supplies identity. Removed with remaining callers. */
   allowStoredIdentity?: boolean
@@ -49,6 +55,8 @@ export type ResolveLiveEntitlementsInput = {
   uoaIdentity?: UoaSessionIdentity
   uoaReadScope?: UoaOrgMeRequestScope
   userId: string
+  /** Same-request rows already read by the caller (e.g. request admission); never persisted across requests. */
+  prefetched?: ResolveLiveEntitlementsPrefetched
 }
 
 export type ResolveLiveEntitlementsDeps = UoaOrgRequestDeps & {
@@ -106,9 +114,11 @@ const identityFromRequest = async (
     || identity.tokenVersion === null
   ) return null
 
-  const principal = await prisma.user.findUnique({
-    where: { id: input.userId }, select: { uoaSub: true },
-  })
+  const principal = input.prefetched?.principal !== undefined
+    ? input.prefetched.principal
+    : await prisma.user.findUnique({
+        where: { id: input.userId }, select: { uoaSub: true },
+      })
   if (principal?.uoaSub !== identity.subject) return null
   return {
     organizationId: identity.organizationId,
@@ -148,22 +158,30 @@ const resolveLiveEntitlementsInternal = async (
   deps: ResolveLiveEntitlementsDeps = {},
   capture?: (read: PreparedRecord) => void,
 ): Promise<LiveEntitlements | { kind: 'unavailable' }> => {
-  const organization = await prisma.organization.findUnique({
-    where: { id: input.organizationId },
-    select: { externalOrgId: true },
-  })
+  const organization = input.prefetched?.organization !== undefined
+    ? input.prefetched.organization
+    : await prisma.organization.findUnique({
+        where: { id: input.organizationId },
+        select: { externalOrgId: true },
+      })
   if (!organization) return { kind: 'denied' }
   if (!organization.externalOrgId) {
     if (deps.preparedUoaRead) return { kind: 'denied' }
     const uoaConfigured = deps.uoaConfigured ?? isUoaDeploymentConfigured()
     if (uoaConfigured || input.uoaIdentity) return { kind: 'denied' }
-    const principal = await prisma.user.findUnique({ where: { id: input.userId }, select: { uoaSub: true } })
+    const [principal, hasMembership] = await Promise.all([
+      input.prefetched?.principal !== undefined
+        ? Promise.resolve(input.prefetched.principal)
+        : prisma.user.findUnique({ where: { id: input.userId }, select: { uoaSub: true } }),
+      input.prefetched?.localActiveMember !== undefined
+        ? Promise.resolve(input.prefetched.localActiveMember)
+        : prisma.organizationMember.findFirst({
+            where: { deactivatedAt: null, organizationId: input.organizationId, userId: input.userId },
+            select: { id: true },
+          }).then(Boolean),
+    ])
     if (!principal || principal.uoaSub !== null) return { kind: 'denied' }
-    const membership = await prisma.organizationMember.findFirst({
-      where: { deactivatedAt: null, organizationId: input.organizationId, userId: input.userId },
-      select: { id: true },
-    })
-    return membership
+    return hasMembership
       ? { kind: 'local', organizationId: input.organizationId, userId: input.userId }
       : { kind: 'denied' }
   }
@@ -175,8 +193,9 @@ const resolveLiveEntitlementsInternal = async (
   if (!identity || !settings) return { kind: 'denied' }
 
   try {
-    const binding = JSON.stringify(await prisma.user.findUnique({
-      where: { id: input.userId }, select: { uoaSub: true } }))
+    // `identityFromRequest` just verified `principal.uoaSub === identity.subject`
+    // against `prisma.user`, so the binding value is already known without a duplicate read.
+    const binding = JSON.stringify({ uoaSub: identity.subject })
     const prepared = deps.preparedUoaRead ? preparedReads.get(deps.preparedUoaRead) : undefined
     if (('preparedUoaRead' in deps) && (!prepared
       || prepared.organizationId !== input.organizationId || prepared.userId !== input.userId

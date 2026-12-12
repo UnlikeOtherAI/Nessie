@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { buildAccessibleThreadWhere, DEFAULT_CONVERSATION_TITLE, messageReadStateJoins, unreadMessagePredicate, type LivePersonDisplayResolver } from '@nessie/team-admin'
+import { buildAccessibleThreadWhere, DEFAULT_CONVERSATION_TITLE, messageReadStateJoins, resolveReadableMailboxIds, unreadMessagePredicate, type LivePersonDisplayResolver } from '@nessie/team-admin'
 import { decodeKeysetCursor, encodeKeysetCursor, parseAgentId, parseChannelId, parseThreadId } from '@nessie/schemas'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 
@@ -169,13 +169,14 @@ type ActivityReader = {
 }
 
 const loadFollowedActivity = async (prisma: PrismaClient, input: ActivityReader) => {
+  const readableMailboxIds = await resolveReadableMailboxIds(prisma, input)
   const follows = await prisma.messageThreadFollow.findMany({
     where: {
       userId: input.userId,
       rootMessage: {
         rootMessageId: null,
         deletedAt: null,
-        thread: buildAccessibleThreadWhere(input),
+        thread: buildAccessibleThreadWhere({ ...input, readableMailboxIds }),
       },
     },
     select: { rootMessageId: true },
@@ -183,17 +184,20 @@ const loadFollowedActivity = async (prisma: PrismaClient, input: ActivityReader)
   const rootIds = follows.map((follow) => follow.rootMessageId)
   if (rootIds.length === 0) return null
 
-  const restricted = await prisma.message.findMany({
-    where: {
-      basisScopes: { some: {} },
-      OR: [
-        { id: { in: rootIds } },
-        { rootMessageId: { in: rootIds }, deletedAt: null, role: { not: 'system' } },
-      ],
-    },
-    select: restrictedMessageSelect,
-  })
-  const authority = { liveEntitlements: await resolveAgentReadEntitlements(prisma, input),
+  const [restricted, liveEntitlements] = await Promise.all([
+    prisma.message.findMany({
+      where: {
+        basisScopes: { some: {} },
+        OR: [
+          { id: { in: rootIds } },
+          { rootMessageId: { in: rootIds }, deletedAt: null, role: { not: 'system' } },
+        ],
+      },
+      select: restrictedMessageSelect,
+    }),
+    resolveAgentReadEntitlements(prisma, input),
+  ])
+  const authority = { liveEntitlements,
     sourceActor: input.sourceActor, teamId: input.teamId, uoaIdentity: input.uoaIdentity }
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
     ...authority,
@@ -205,7 +209,7 @@ const loadFollowedActivity = async (prisma: PrismaClient, input: ActivityReader)
   const readableRestricted = JSON.stringify(
     restricted.filter(message => !withheld.has(message.id)).map(approvedDisclosure))
 
-  return { authority, rootIds, viewer, withheld, readableRestricted }
+  return { authority, readableMailboxIds, rootIds, viewer, withheld, readableRestricted }
 }
 
 export const markThreadActivityRead = async (prisma: PrismaClient, input: ActivityReader): Promise<string[]> => {
@@ -257,7 +261,7 @@ export const listThreadActivity = async (
   const limit = Math.min(Math.max(input.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT)
   const followed = await loadFollowedActivity(prisma, input)
   if (!followed) return empty
-  const { authority, rootIds, viewer, withheld, readableRestricted } = followed
+  const { authority, readableMailboxIds, rootIds, viewer, withheld, readableRestricted } = followed
 
   const cursor = decodeKeysetCursor(input.cursor)
   for (let attempt = 0; attempt < READ_ATTEMPTS; attempt++) {
@@ -287,18 +291,27 @@ export const listThreadActivity = async (
       FROM page
       ORDER BY latest_at DESC, latest_id::text COLLATE "C" DESC
     `)
-    // An empty page (a cursor past the end, or no unread rows) still owes the badge its total.
+    // An empty page (a cursor past the end, or no unread rows) still owes the badge its total,
+    // except when the unfiltered `unreadOnly` query itself returned zero rows (total is 0).
     const unreadTotal = rows.length > 0
       ? Number(rows[0]!.unread_total)
-      : Number((await prisma.$queryRaw<Array<{ total: bigint }>>(Prisma.sql`
-        SELECT COUNT(*) AS total FROM (${activity}) activity WHERE unread
-      `))[0]?.total ?? 0)
+      : (input.unreadOnly && !cursor)
+        ? 0
+        : Number((await prisma.$queryRaw<Array<{ total: bigint }>>(Prisma.sql`
+          SELECT COUNT(*) AS total FROM (${activity}) activity WHERE unread
+        `))[0]?.total ?? 0)
     const pageRows = rows.slice(0, limit)
     const hasMore = rows.length > limit
+    if (pageRows.length === 0) {
+      return {
+        data: { items: [], unreadTotal },
+        meta: { hasMore: false, nextCursor: null, prevCursor: null },
+      }
+    }
 
     const messages = await prisma.message.findMany({
       where: { id: { in: pageRows.flatMap((row) => [row.root_id, row.latest_id]) },
-        deletedAt: null, thread: buildAccessibleThreadWhere(input) },
+        deletedAt: null, thread: buildAccessibleThreadWhere({ ...input, readableMailboxIds }) },
       select: {
         ...activityMessageSelect,
         thread: {

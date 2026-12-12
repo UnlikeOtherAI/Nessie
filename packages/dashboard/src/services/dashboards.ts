@@ -72,56 +72,62 @@ export const listDashboardsForActor = async (
   const actor = await currentDashboardActor(prisma, context.actor, membership.selectedTeamId)
   const isManager = isAdminRole(actor.role)
 
-  const candidates = await prisma.dashboard.findMany({
-    where: {
-      organizationId: actor.organizationId,
-      project: { is: { AND: [projectInTeamWhere(membership.selectedTeamId ?? '')],
-        channelRoot: false, deletedAt: null } },
-      archivedAt: null,
-      ...(filter.projectId ? { projectId: filter.projectId } : {}),
-    },
-    orderBy: { updatedAt: 'desc' },
-    take: 200,
-  })
+  const [candidates, subjects] = await Promise.all([
+    prisma.dashboard.findMany({
+      where: {
+        organizationId: actor.organizationId,
+        project: { is: { AND: [projectInTeamWhere(membership.selectedTeamId ?? '')],
+          channelRoot: false, deletedAt: null } },
+        archivedAt: null,
+        ...(filter.projectId ? { projectId: filter.projectId } : {}),
+      },
+      orderBy: { updatedAt: 'desc' },
+      take: 200,
+    }),
+    isManager ? Promise.resolve([]) : membership.subjectsForActor(actor),
+  ])
 
-  const subjects = await membership.subjectsForActor(actor)
-  const grants = await prisma.dashboardGrant.findMany({
-    where: {
-      organizationId: actor.organizationId,
-      resourceType: 'dashboard',
-      revokedAt: null,
-      OR: subjects.map((subject) => ({ subjectType: subject.type, subjectId: subject.id })),
-    },
-    select: { resourceId: true, expiresAt: true },
-  })
-  const now = Date.now()
-  const granted = new Set(
-    grants
-      .filter((grant) => !grant.expiresAt || grant.expiresAt.getTime() > now)
-      .map((grant) => grant.resourceId),
-  )
+  let visible = candidates
+  if (!isManager && candidates.length > 0) {
+    const grants = await prisma.dashboardGrant.findMany({
+      where: {
+        organizationId: actor.organizationId,
+        resourceType: 'dashboard',
+        revokedAt: null,
+        OR: subjects.map((subject) => ({ subjectType: subject.type, subjectId: subject.id })),
+      },
+      select: { resourceId: true, expiresAt: true },
+    })
+    const now = Date.now()
+    const granted = new Set(
+      grants
+        .filter((grant) => !grant.expiresAt || grant.expiresAt.getTime() > now)
+        .map((grant) => grant.resourceId),
+    )
 
-  // One home, one question: are you in the project? A grant still widens that
-  // for a named subject, which is how a dashboard reaches somebody outside the
-  // project without a second home to live in.
-  const visible = await Promise.all(
-    candidates.map(async (dashboard) =>
-      isManager || granted.has(dashboard.id)
-        || (await membership.isProjectMember(actor.userId, dashboard.projectId))
-        ? dashboard
-        : null),
-  )
-  const readable = []
-  for (const dashboard of visible) {
-    if (!dashboard) continue
-    try {
-      await assertDashboardContentReadable(context, dashboard)
-      readable.push(dashboard)
-    } catch (error) {
-      if (!(error instanceof DashboardServiceError)) throw error
-    }
+    const memberProjectIds = new Set(
+      subjects.filter((subject) => subject.type === 'project').map((subject) => subject.id),
+    )
+
+    // One home, one question: are you in the project? A grant still widens that
+    // for a named subject, which is how a dashboard reaches somebody outside the
+    // project without a second home to live in.
+    visible = candidates.filter(
+      (dashboard) => granted.has(dashboard.id) || memberProjectIds.has(dashboard.projectId),
+    )
   }
-  return readable
+  const checked = await Promise.all(
+    visible.map(async (dashboard) => {
+      try {
+        await assertDashboardContentReadable(context, dashboard)
+        return dashboard
+      } catch (error) {
+        if (!(error instanceof DashboardServiceError)) throw error
+        return null
+      }
+    }),
+  )
+  return checked.filter((dashboard): dashboard is NonNullable<typeof dashboard> => dashboard !== null)
 }
 
 export const createDashboard = async (

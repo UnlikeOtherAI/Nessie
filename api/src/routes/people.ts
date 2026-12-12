@@ -142,11 +142,15 @@ export const registerPeopleRoutes = (
     // organisation's own roster rather than after it.
     const teamsOfEachPerson = async (): Promise<Map<string, PersonTeam[]>> => {
       if (!identity) return new Map()
-      const names = new Map((await listTeamsForOrganization(prisma, {
-        organizationId, selectedTeamId: selectedTeamIdOf(actorContext.tenant),
-        viewerUserId: actorContext.actor.actorId, uoaIdentity: identity,
-      }, readDeps)).map(entry => [entry.id as string, entry.name]))
-      const teams = (await listBoundOrganizationTeams(prisma, organizationId)).flatMap(reference => {
+      const [orgTeams, boundTeams] = await Promise.all([
+        listTeamsForOrganization(prisma, {
+          organizationId, selectedTeamId: selectedTeamIdOf(actorContext.tenant),
+          viewerUserId: actorContext.actor.actorId, uoaIdentity: identity,
+        }, readDeps),
+        listBoundOrganizationTeams(prisma, organizationId),
+      ])
+      const names = new Map(orgTeams.map(entry => [entry.id as string, entry.name]))
+      const teams = boundTeams.flatMap(reference => {
         const name = names.get(reference.id)
         return name ? [{ ...reference, name }] : []
       })
@@ -219,10 +223,13 @@ export const registerPeopleRoutes = (
     if (!query) return reply
 
     const organizationId = actorContext.tenant.organizationId
-    const organization = await prisma.organization.findUnique({
-      where: { id: organizationId },
-      select: { externalOrgId: true },
-    })
+    const [organization, team] = await Promise.all([
+      prisma.organization.findUnique({
+        where: { id: organizationId },
+        select: { externalOrgId: true },
+      }),
+      query.team ? findOrganizationTeam(prisma, organizationId, query.team) : Promise.resolve(null),
+    ])
     if (!organization) {
       sendApiError(reply, 404, 'ORGANIZATION_NOT_FOUND', 'Organization not found')
       return reply
@@ -230,7 +237,6 @@ export const registerPeopleRoutes = (
     // A named team must be one of this organisation's own — never a system
     // team, never another organisation's, and never a fall-back to the team
     // the session is working in.
-    const team = query.team ? await findOrganizationTeam(prisma, organizationId, query.team) : null
     if (query.team && !team) {
       sendApiError(reply, 404, 'TEAM_NOT_FOUND', "This team isn't in your organisation.")
       return reply

@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client'
+import type { Prisma, UserAlertKind } from '@prisma/client'
 import { isAdminRole } from '@nessie/schemas'
 
 /** Query facts derived by an actual current reader admission, never from stored alert metadata. */
@@ -17,6 +17,30 @@ export type UserAlertVisibilityInput = {
   userId: string
   teamId?: string
   currentAuthority?: UserAlertReaderAuthority
+  /** When the caller already knows which alert kinds exist for this recipient,
+   *  prune the visibility/team OR predicates to only those kinds so Postgres
+   *  does not plan joins across ~30 unrelated tables on every bell read. */
+  onlyKinds?: readonly UserAlertKind[]
+}
+
+/** Narrow a list of kind-tagged alert visibility arms to the kinds present for this recipient. */
+export const filterAlertArmsByKinds = (
+  arms: readonly Prisma.UserAlertWhereInput[],
+  onlyKinds?: readonly UserAlertKind[],
+): Prisma.UserAlertWhereInput => {
+  if (onlyKinds === undefined) return { OR: [...arms] }
+  if (onlyKinds.length === 0) return { id: { in: [] } }
+  const allowed = new Set<string>(onlyKinds)
+  const filtered = arms.filter((arm) => {
+    const kind = arm.kind
+    if (typeof kind === 'string') return allowed.has(kind)
+    if (kind && typeof kind === 'object' && 'in' in kind && Array.isArray(kind.in)) {
+      return kind.in.some((entry) => allowed.has(String(entry)))
+    }
+    return true
+  })
+  if (filtered.length === 0) return { id: { in: [] } }
+  return { OR: filtered }
 }
 
 export const alertReaderWhere = (input: UserAlertVisibilityInput): Prisma.UserAlertWhereInput => {

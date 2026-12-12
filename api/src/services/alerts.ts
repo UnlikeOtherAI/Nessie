@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient, UserAlertKind } from '@prisma/client'
 import { sectionAlertFilter } from './alert-section-access.js'
 import { visibleUserAlertWhere } from '@nessie/db'
 import {
@@ -264,14 +264,6 @@ const mapAlertRecord = (
   isAnnouncement: alert.isAnnouncement,
 })
 
-const unreadCount = async (
-  prisma: Pick<PrismaClient, 'userAlert' | 'teamSectionRule'>,
-  input: AlertReaderInput & { currentTeamIds?: string[]; currentAuthority?: UserAlertReaderAuthority },
-): Promise<number> =>
-  prisma.userAlert.count({ where: { AND: [visibleUserAlertWhere(input), await sectionAlertFilter(prisma, input),
-    announcementVisibilityWhere(input.currentTeamIds), { readAt: null }],
-  } })
-
 type ReaderInput = AlertReaderInput & {
   currentTeamIds?: string[]
   /** The request's one admission (`admitAlertReader`); without it the read consumes its own. */
@@ -293,6 +285,20 @@ const announcementVisibilityWhere = (teamIds?: string[]): Prisma.UserAlertWhereI
     { channel: { is: { project: { is: { teamId: { in: teamIds } } } } } },
     { channel: { is: { teamId: { in: teamIds } } } },
   ] }
+
+/** Distinct alert kinds present for this recipient, used to prune the 25-arm visibility OR in SQL. */
+const loadPresentAlertKinds = async (
+  prisma: PrismaClient | Prisma.TransactionClient,
+  where: Prisma.UserAlertWhereInput,
+): Promise<UserAlertKind[] | undefined> => {
+  if (typeof prisma.userAlert?.findMany !== 'function') return undefined
+  const rows = await prisma.userAlert.findMany({
+    where,
+    distinct: ['kind'],
+    select: { kind: true },
+  })
+  return [...new Set(rows.map((row) => row.kind))]
+}
 
 export const listUserAlerts = async (
   prisma: PrismaClient,
@@ -323,29 +329,46 @@ export const listUserAlerts = async (
   meta: PaginationMeta
 }> => {
   const limit = resolvePageLimit(input.limit)
-  const { currentAuthority, currentTeamIds } = await resolveReader(prisma, input)
+  const recipientWhere: Prisma.UserAlertWhereInput = {
+    organizationId: input.organizationId,
+    userId: input.userId,
+    ...(input.unreadOnly ? { readAt: null } : {}),
+  }
+  const [{ currentAuthority, currentTeamIds }, sectionFilter, presentKinds] = await Promise.all([
+    resolveReader(prisma, input),
+    sectionAlertFilter(prisma, input),
+    loadPresentAlertKinds(prisma, recipientWhere),
+  ])
+  const parsed = decodeKeysetCursor(input.cursor)
+  if (presentKinds && presentKinds.length === 0) {
+    const empty = buildPage({
+      direction: input.direction,
+      hasCursor: Boolean(parsed),
+      limit,
+      rows: [] as AlertWithRelations[],
+      total: input.includeTotal ? 0 : undefined,
+    })
+    return { data: [], meta: empty.meta }
+  }
   const conditions: Prisma.UserAlertWhereInput[] = [
-    visibleUserAlertWhere({ ...input, currentAuthority }), await sectionAlertFilter(prisma, input),
+    visibleUserAlertWhere({ ...input, currentAuthority, onlyKinds: presentKinds }), sectionFilter,
     announcementVisibilityWhere(currentTeamIds),
     ...(input.unreadOnly ? [{ readAt: null }] : []),
   ]
 
-  // The total is counted against the same filters but before the cursor is
-  // applied: "26–50 of 134" has to mean 134 matching records, not 134 records
-  // after the one this page starts at. It costs a second pass over the whole
-  // visibility predicate, so it is counted only when the caller asks for it.
-  const total = input.includeTotal ? await prisma.userAlert.count({ where: { AND: conditions } }) : undefined
-
-  const parsed = decodeKeysetCursor(input.cursor)
-  const rows = await readVisibleAlertPage(prisma, {
-    recipient: { organizationId: input.organizationId, userId: input.userId,
-      ...(input.unreadOnly ? { readAt: null } : {}) },
-    visible: { AND: conditions },
-    cursor: parsed,
-    backwards: input.direction === 'backward',
-    take: limit + 1,
-    read: (where, orderBy) => prisma.userAlert.findMany({ where, orderBy, include: alertInclude }),
-  })
+  // The total is counted against the same filters before the cursor is applied;
+  // run it alongside the page read when requested so both share one round trip.
+  const [total, rows] = await Promise.all([
+    input.includeTotal ? prisma.userAlert.count({ where: { AND: conditions } }) : Promise.resolve(undefined),
+    readVisibleAlertPage(prisma, {
+      recipient: recipientWhere,
+      visible: { AND: conditions },
+      cursor: parsed,
+      backwards: input.direction === 'backward',
+      take: limit + 1,
+      read: (where, orderBy) => prisma.userAlert.findMany({ where, orderBy, include: alertInclude }),
+    }),
+  ])
 
   const page = buildPage({
     direction: input.direction,
@@ -355,8 +378,11 @@ export const listUserAlerts = async (
     total,
   })
 
-  const budgetScopeNames = await budgetScopeNamesFor(prisma, input.organizationId, page.data)
-  const names = await input.personNames?.(page.data.flatMap((alert) => alert.actorUserId ? [alert.actorUserId] : []))
+  const [budgetScopeNames, names] = await Promise.all([
+    budgetScopeNamesFor(prisma, input.organizationId, page.data),
+    input.personNames?.(page.data.flatMap((alert) => alert.actorUserId ? [alert.actorUserId] : []))
+      ?? Promise.resolve(undefined),
+  ])
   return {
     data: page.data.map((alert) => mapAlertRecord(alert, budgetScopeNames, names)),
     meta: page.meta,
@@ -403,13 +429,31 @@ export const getAttentionSummary = async (
   knowledge: AttentionSummarySection
   unreadCount: number
 }> => {
-  const { currentAuthority, currentTeamIds } = await resolveReader(prisma, input)
+  const [{ currentAuthority, currentTeamIds }, sectionFilter, presentKinds] = await Promise.all([
+    resolveReader(prisma, input),
+    sectionAlertFilter(prisma, input),
+    loadPresentAlertKinds(prisma, {
+      organizationId: input.organizationId,
+      userId: input.userId,
+      readAt: null,
+    }),
+  ])
+  if (presentKinds && presentKinds.length === 0) {
+    return {
+      assignedWork: { projects: {}, total: 0, versions: {} },
+      knowledge: { projects: {}, total: 0, versions: {} },
+      unreadCount: 0,
+    }
+  }
   // One pass over the visibility predicate answers both the unread count and
   // the two surface sections: every unread visible row, by id, kind and project.
   const rows = await prisma.userAlert.findMany({
     where: {
-      AND: [visibleUserAlertWhere({ ...input, currentAuthority }), await sectionAlertFilter(prisma, input),
-        announcementVisibilityWhere(currentTeamIds)],
+      AND: [
+        visibleUserAlertWhere({ ...input, currentAuthority, onlyKinds: presentKinds }),
+        sectionFilter,
+        announcementVisibilityWhere(currentTeamIds),
+      ],
       readAt: null,
     },
     select: { id: true, kind: true, projectId: true, task: alertInclude.task },
@@ -457,8 +501,19 @@ export const markUserAlertsRead = async (
     teamId: string
   },
 ): Promise<MarkUserAlertsReadResult> => prisma.$transaction(async tx => {
-  const admitted = await consumeAlertReaderAuthority(tx, input)
+  const [admitted, sectionFilter, presentKinds] = await Promise.all([
+    consumeAlertReaderAuthority(tx, input),
+    sectionAlertFilter(tx, input),
+    loadPresentAlertKinds(tx, {
+      organizationId: input.organizationId,
+      userId: input.userId,
+      readAt: null,
+    }),
+  ])
   const currentAuthority = admitted ? { ...admitted, ...input.billingAuthority } : undefined
+  if (presentKinds && presentKinds.length === 0) {
+    return { read: 0, unreadCount: 0, readAt: new Date(), readAlerts: [] }
+  }
   const surfaceWhere: Prisma.UserAlertWhereInput | null = input.surface
     ? {
         kind: input.surface.kind,
@@ -469,8 +524,8 @@ export const markUserAlertsRead = async (
     : null
   const where: Prisma.UserAlertWhereInput = {
     AND: [
-      visibleUserAlertWhere({ ...input, currentAuthority }),
-      announcementVisibilityWhere(input.currentTeamIds), await sectionAlertFilter(tx, input),
+      visibleUserAlertWhere({ ...input, currentAuthority, onlyKinds: presentKinds }),
+      announcementVisibilityWhere(input.currentTeamIds), sectionFilter,
       { readAt: null },
       ...(surfaceWhere ? [surfaceWhere] : input.all ? [] : [{ id: { in: input.ids ?? [] } }]),
     ],
@@ -505,7 +560,16 @@ export const markUserAlertsRead = async (
 
   return {
     read,
-    unreadCount: await unreadCount(tx, { ...input, currentAuthority }),
+    unreadCount: await tx.userAlert.count({
+      where: {
+        AND: [
+          visibleUserAlertWhere({ ...input, currentAuthority, onlyKinds: presentKinds }),
+          sectionFilter,
+          announcementVisibilityWhere(input.currentTeamIds),
+          { readAt: null },
+        ],
+      },
+    }),
     readAt,
     readAlerts,
   }

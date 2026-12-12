@@ -345,56 +345,56 @@ const searchMessagesForViewer = async (
   if (scope.threads.channelIds.length === 0 || (!query.lexical && !vector && exactIds.length === 0)) return []
   const armLimit = Math.min(Math.max(take * 2, 40), ARM_LIMIT_MAX)
 
-  const exactRows = exactIds.length > 0 ? await (async () => {
-    const params = new Params()
-    const where = admitted(params, viewer, scope)
-    const { rows } = await db.query(`SELECT m.id FROM ${FROM}
-      WHERE ${where} AND m.id = ANY(${params.add(exactIds)}::uuid[])
-      ORDER BY m.id
-      LIMIT ${params.add(take)}`, params.values)
-    return rows as { id: string }[]
-  })() : []
-
-  const lexicalRows = query.lexical ? await (async () => {
-    const params = new Params()
-    const where = admitted(params, viewer, scope)
-    const lexical = params.add(query.lexical)
-    const terms = params.add(lexicalCoverageTerms(query.lexical))
-    // Words matched lead, so a message with every word beats one with some.
-    const covered = `(SELECT count(*) FROM unnest(${terms}::text[]) AS w(term)
-        WHERE ${DOCUMENT} @@ to_tsquery('simple', w.term))`
-    const { rows } = await db.query(`SELECT m.id, m.created_at,
-             row_number() OVER (ORDER BY ${covered} DESC, ts_rank_cd(${DOCUMENT}, q) DESC, m.created_at DESC, m.id)::int AS rank
-      FROM ${FROM}, to_tsquery('simple', ${lexical}) q
-      WHERE ${where} AND ${DOCUMENT} @@ q
-      ORDER BY ${covered} DESC, ts_rank_cd(${DOCUMENT}, q) DESC, m.created_at DESC, m.id
-      LIMIT ${params.add(armLimit)}`, params.values)
-    return rows as ArmRow[]
-  })() : []
-
-  const semanticRows = vector ? await (async () => {
-    const params = new Params()
-    const where = admitted(params, viewer, scope)
-    const literal = params.add(vector)
-    // Materialise the admitted rows and their distances before ORDER BY/LIMIT:
-    // an HNSW index scan on the base table can otherwise return nearest rows
-    // first and filter afterwards, letting hidden rows consume the arm limit.
-    const { rows } = await db.query(`WITH admitted AS MATERIALIZED (
-        SELECT m.id, m.created_at, me.embedding <=> ${literal}::vector AS distance
-        FROM ${FROM}
-        JOIN message_embeddings me ON me.message_id = m.id
-        WHERE ${where}
-          AND me.status = 'indexed' AND me.embedding IS NOT NULL
-          AND me.embedding_model = ${params.add(query.embeddingModel)} AND me.dims = ${params.add(EMBEDDING_DIMENSIONS)}
-      )
-      SELECT id, created_at,
-             row_number() OVER (ORDER BY distance, created_at DESC, id)::int AS rank
-      FROM admitted
-      WHERE 1 - distance >= ${params.add(SEMANTIC_FLOOR)}
-      ORDER BY distance, created_at DESC, id
-      LIMIT ${params.add(armLimit)}`, params.values)
-    return rows as ArmRow[]
-  })() : []
+  const [exactRows, lexicalRows, semanticRows] = await Promise.all([
+    exactIds.length > 0 ? (async () => {
+      const params = new Params()
+      const where = admitted(params, viewer, scope)
+      const { rows } = await db.query(`SELECT m.id FROM ${FROM}
+        WHERE ${where} AND m.id = ANY(${params.add(exactIds)}::uuid[])
+        ORDER BY m.id
+        LIMIT ${params.add(take)}`, params.values)
+      return rows as { id: string }[]
+    })() : Promise.resolve<{ id: string }[]>([]),
+    query.lexical ? (async () => {
+      const params = new Params()
+      const where = admitted(params, viewer, scope)
+      const lexical = params.add(query.lexical)
+      const terms = params.add(lexicalCoverageTerms(query.lexical))
+      // Words matched lead, so a message with every word beats one with some.
+      const covered = `(SELECT count(*) FROM unnest(${terms}::text[]) AS w(term)
+          WHERE ${DOCUMENT} @@ to_tsquery('simple', w.term))`
+      const { rows } = await db.query(`SELECT m.id, m.created_at,
+               row_number() OVER (ORDER BY ${covered} DESC, ts_rank_cd(${DOCUMENT}, q) DESC, m.created_at DESC, m.id)::int AS rank
+        FROM ${FROM}, to_tsquery('simple', ${lexical}) q
+        WHERE ${where} AND ${DOCUMENT} @@ q
+        ORDER BY ${covered} DESC, ts_rank_cd(${DOCUMENT}, q) DESC, m.created_at DESC, m.id
+        LIMIT ${params.add(armLimit)}`, params.values)
+      return rows as ArmRow[]
+    })() : Promise.resolve<ArmRow[]>([]),
+    vector ? (async () => {
+      const params = new Params()
+      const where = admitted(params, viewer, scope)
+      const literal = params.add(vector)
+      // Materialise the admitted rows and their distances before ORDER BY/LIMIT:
+      // an HNSW index scan on the base table can otherwise return nearest rows
+      // first and filter afterwards, letting hidden rows consume the arm limit.
+      const { rows } = await db.query(`WITH admitted AS MATERIALIZED (
+          SELECT m.id, m.created_at, me.embedding <=> ${literal}::vector AS distance
+          FROM ${FROM}
+          JOIN message_embeddings me ON me.message_id = m.id
+          WHERE ${where}
+            AND me.status = 'indexed' AND me.embedding IS NOT NULL
+            AND me.embedding_model = ${params.add(query.embeddingModel)} AND me.dims = ${params.add(EMBEDDING_DIMENSIONS)}
+        )
+        SELECT id, created_at,
+               row_number() OVER (ORDER BY distance, created_at DESC, id)::int AS rank
+        FROM admitted
+        WHERE 1 - distance >= ${params.add(SEMANTIC_FLOOR)}
+        ORDER BY distance, created_at DESC, id
+        LIMIT ${params.add(armLimit)}`, params.values)
+      return rows as ArmRow[]
+    })() : Promise.resolve<ArmRow[]>([]),
+  ])
 
   const exactIdSet = new Set(exactRows.map((row) => row.id))
   const candidate = (row: ArmRow) => ({ id: row.id, createdAt: toDate(row.created_at) })

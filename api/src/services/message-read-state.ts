@@ -11,7 +11,7 @@ import {
   canReadAgentMailbox,
 } from '@nessie/runtime'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
-import { buildAccessibleChannelWhere, buildViewerThreadWhere } from '@nessie/team-admin'
+import { buildAccessibleChannelWhere, buildViewerThreadWhere, resolveReadableMailboxIds } from '@nessie/team-admin'
 import { channelInTeamWhere } from '@nessie/db'
 import { canReadDashboardConversation } from '@nessie/dashboard'
 
@@ -59,13 +59,21 @@ type CandidateRoom = Prisma.ChannelGetPayload<{ select: typeof candidateRoomSele
  * Clients activity room, a dashboard's conversation, an agent's mail room.
  * They are candidates only; each resource's live authority is asked after.
  */
-const integratedRoomWhere = (reader: ThreadReader): Prisma.ChannelWhereInput[] => [
+const integratedRoomWhere = (
+  reader: ThreadReader,
+  readableMailboxIds?: readonly string[],
+): Prisma.ChannelWhereInput[] => [
   commsActivityChannelWhere({ organizationId: reader.organizationId, teamId: reader.teamId }),
   { dashboardId: { not: null }, organizationId: reader.organizationId, deletedAt: null },
-  {
-    organizationId: reader.organizationId, deletedAt: null, ...channelInTeamWhere(reader.teamId),
-    systemChannelType: 'agent_email', agentMailbox: { isNot: null },
-  },
+  ...(readableMailboxIds !== undefined && readableMailboxIds.length === 0
+    ? []
+    : [{
+        organizationId: reader.organizationId, deletedAt: null, ...channelInTeamWhere(reader.teamId),
+        systemChannelType: 'agent_email' as const,
+        agentMailbox: readableMailboxIds !== undefined
+          ? { is: { id: { in: [...readableMailboxIds] } } }
+          : { isNot: null },
+      }]),
 ]
 
 // The predicate itself lives in `@nessie/team-admin` now that the agent
@@ -73,10 +81,13 @@ const integratedRoomWhere = (reader: ThreadReader): Prisma.ChannelWhereInput[] =
 // all have to answer "may this person open this thread" the same way.
 // Integrated surfaces add candidates, then ask their owning resource's
 // live authority; a stale channel membership cannot admit them.
-const candidateThreadWhere = (reader: ThreadReader): Prisma.ThreadWhereInput => ({
+const candidateThreadWhere = (
+  reader: ThreadReader,
+  readableMailboxIds?: readonly string[],
+): Prisma.ThreadWhereInput => ({
   OR: [
-    buildViewerThreadWhere(reader.userId, reader.organizationId, reader.teamId),
-    ...integratedRoomWhere(reader).map((channel) => ({ channel })),
+    buildViewerThreadWhere(reader.userId, reader.organizationId, reader.teamId, readableMailboxIds),
+    ...integratedRoomWhere(reader, readableMailboxIds).map((channel) => ({ channel })),
   ],
 })
 
@@ -136,8 +147,9 @@ export const findThreadForUser = async (
   }) | null
 > => {
   const reader: ThreadReader = { organizationId, sourceActor, teamId, uoaIdentity, userId }
+  const readableMailboxIds = await resolveReadableMailboxIds(prisma, { organizationId, teamId, userId })
   const thread = await prisma.thread.findFirst({
-    where: { id: threadId, ...candidateThreadWhere(reader) },
+    where: { id: threadId, ...candidateThreadWhere(reader, readableMailboxIds) },
     include: {
       channel: { select: candidateRoomSelect },
       emailConversation: { select: { mailboxId: true } },
@@ -162,14 +174,17 @@ export const listReadableChannelThreadIds = async (
   channelId: string,
   reader: ThreadReader,
 ): Promise<string[] | null> => {
+  const readableMailboxIds = await resolveReadableMailboxIds(prisma, {
+    organizationId: reader.organizationId, teamId: reader.teamId, userId: reader.userId,
+  })
   const channel = await prisma.channel.findFirst({
     where: {
       id: channelId,
       OR: [
         buildAccessibleChannelWhere({
-          organizationId: reader.organizationId, teamId: reader.teamId, userId: reader.userId,
+          organizationId: reader.organizationId, teamId: reader.teamId, userId: reader.userId, readableMailboxIds,
         }),
-        ...integratedRoomWhere(reader),
+        ...integratedRoomWhere(reader, readableMailboxIds),
       ],
     },
     select: candidateRoomSelect,
