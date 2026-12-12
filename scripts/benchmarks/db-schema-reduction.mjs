@@ -196,9 +196,27 @@ async function clientLists(url) {
   }
 }
 
+function verifyFreshInstall(query) {
+  // Only row existence matters to the two guards. Shadow each empty table
+  // for one psql session without seeding unrelated run and document graphs.
+  for (const table of ['budget_reservations', 'personal_agent_core_overlays']) {
+    assert.throws(() => query(`CREATE TEMP TABLE ${table} AS SELECT 1 AS id;
+      ${migration(cutover)}`), new RegExp('Historical ' + table))
+  }
+  query(migration(cutover))
+  query(migration(sequence))
+  assert.equal(query("SELECT nextval('push_registration_generation')"), '1')
+  assert.equal(query('SELECT count(*) FROM knowledge_change_journal_floor'), '0')
+}
+
 function verify(query) {
   assert.equal(query("SELECT nextval('push_registration_generation')"), '9007199254740994')
   assert.equal(query("SELECT floor_seq FROM knowledge_change_journal_floor WHERE id=1 AND updated_at='2025-01-01'"), '4242')
+  assert.equal(query(`BEGIN;
+    INSERT INTO knowledge_change_journal_floor VALUES (1,12,now()) ON CONFLICT(id) DO UPDATE
+      SET floor_seq=greatest(knowledge_change_journal_floor.floor_seq,excluded.floor_seq)
+      RETURNING floor_seq;
+    ROLLBACK;`), '4242')
   assert.equal(query('SELECT count(*) FROM email_sender_rules'), '10000')
   assert.equal(query('SELECT count(*) FROM email_sender_rules WHERE blocked'), '5001')
   assert.equal(query(`SELECT blocked FROM email_sender_rules
@@ -222,6 +240,8 @@ await withPermissionDatabase('legacy', async ({ sql, clone, url }) => {
   const names = readdirSync(migrations).filter((name) => /^\d+_/.test(name)).sort()
   assert.ok(names.includes(cutover))
   for (const name of names.slice(0, names.indexOf(cutover))) before(migration(name))
+  clone('fresh')
+  verifyFreshInstall((query) => sql('fresh', 'postgres', query))
   before(seed)
   clone('reduced')
   after('INSERT INTO push_registration_generations VALUES (2,1)')
