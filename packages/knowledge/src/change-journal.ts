@@ -30,7 +30,7 @@ import {
  * missed notification only delays a reader until its next poll.
  *
  * **Retention.** `pruneKnowledgeChanges` deletes rows older than the retention
- * window and raises the floor (`knowledge_change_journal_floor`) to the highest
+ * window and raises the floor (`knowledge_floor`) to the highest
  * `seq` it removed. A cursor below the floor may have missed rows and is
  * expired; the client takes a snapshot instead.
  */
@@ -194,8 +194,10 @@ export const knowledgeChangeRetentionCutoff = (now: Date = new Date()): Date =>
 
 /** The highest `seq` ever pruned; 0 when nothing has been. */
 export const readKnowledgeChangeFloor = async (client: JournalClient): Promise<bigint> => {
-  const floor = await client.knowledgeChangeJournalFloor.findUnique({ where: { id: 1 }, select: { floorSeq: true } })
-  return floor?.floorSeq ?? 0n
+  const floor = await client.systemCounter.findUnique({
+    where: { name: 'knowledge_floor' }, select: { value: true },
+  })
+  return floor?.value ?? 0n
 }
 
 /** A cursor below the floor may have missed pruned rows: snapshot that space. */
@@ -335,12 +337,12 @@ export const pruneKnowledgeChangesInTransaction = async (
   const cutSeq = cut._max.seq
   if (cutSeq === null) return { deleted: 0, floorSeq: await readKnowledgeChangeFloor(tx) }
   const [floor] = await tx.$queryRaw<Array<{ floorSeq: bigint }>>(Prisma.sql`
-    INSERT INTO knowledge_change_journal_floor (id, floor_seq, updated_at)
-    VALUES (1, ${cutSeq}, now())
-    ON CONFLICT (id) DO UPDATE
-      SET floor_seq = GREATEST(knowledge_change_journal_floor.floor_seq, EXCLUDED.floor_seq),
+    INSERT INTO system_counters (name, value, updated_at)
+    VALUES ('knowledge_floor', ${cutSeq}, now())
+    ON CONFLICT (name) DO UPDATE
+      SET value = GREATEST(system_counters.value, EXCLUDED.value),
           updated_at = now()
-    RETURNING floor_seq AS "floorSeq"
+    RETURNING value AS "floorSeq"
   `)
   const deleted = await tx.knowledgeChangeJournal.deleteMany({ where: { seq: { lte: cutSeq } } })
   return { deleted: deleted.count, floorSeq: floor?.floorSeq ?? cutSeq }

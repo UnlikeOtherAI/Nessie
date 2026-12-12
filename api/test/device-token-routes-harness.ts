@@ -126,7 +126,7 @@ export const makeApp = (
         return created
       },
     },
-    pushRegistrationGeneration: {
+    systemCounter: {
       upsert: async () => {
         registrationGeneration += 1n
         return { value: registrationGeneration }

@@ -153,6 +153,12 @@ dbTest('sender lists hold exact addresses or domains, one list per rule, and app
     assert.deepEqual(await listMailboxSenders(prisma, mailbox.id), {
       allowed: ['@sentry.io', 'partner@example.org', 'spam@example.com'], blocked: ['noisy@example.com'],
     }, 'an approved send allows its recipients, never a blocked one')
+    await removeMailboxSender(prisma, { mailboxId: mailbox.id, list: 'allowed', rule: 'noisy@example.com' })
+    assert.deepEqual(await matchMailboxSender(prisma, { mailboxId: mailbox.id, sender: 'noisy@example.com' }),
+      { allowed: false, blocked: true }, 'a stale remove cannot undo a block')
+    await addMailboxSender(prisma, { mailboxId: mailbox.id, list: 'blocked', rule: 'alerts@sentry.io' })
+    assert.deepEqual(await matchMailboxSender(prisma, { mailboxId: mailbox.id, sender: 'alerts@sentry.io' }),
+      { allowed: true, blocked: true }, 'the exact block and the domain allowance both reach screening')
     await removeMailboxSender(prisma, { mailboxId: mailbox.id, list: 'allowed', rule: '@sentry.io' })
     assert.equal((await matchMailboxSender(prisma, { mailboxId: mailbox.id, sender: 'alerts@sentry.io' })).allowed, false)
   } finally {

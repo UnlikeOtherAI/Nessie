@@ -7,11 +7,11 @@ import type { PrismaClient } from '@prisma/client'
  * the next account's registration for the same installation.
  */
 export const nextPushRegistrationGeneration = async (
-  prisma: Pick<PrismaClient, 'pushRegistrationGeneration'>,
+  prisma: Pick<PrismaClient, 'systemCounter'>,
 ): Promise<bigint> => {
-  const generation = await prisma.pushRegistrationGeneration.upsert({
-    where: { id: 1 },
-    create: { id: 1, value: 1n },
+  const generation = await prisma.systemCounter.upsert({
+    where: { name: 'push_registration' },
+    create: { name: 'push_registration', value: 1n },
     update: { value: { increment: 1n } },
     select: { value: true },
   })
