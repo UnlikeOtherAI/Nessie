@@ -17,6 +17,7 @@ import {
   type ImplementedExecutorOperationKey,
 } from '@nessie/schemas'
 
+import { admitFixtureChatRun } from '../../packages/db/test/admitted-chat-run.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { respondToAgentCard } from '../src/services/agent-card-response.js'
 import { loadReadableCard } from '../src/services/agent-cards.js'
@@ -203,6 +204,7 @@ const stoppedRun = async (
   const run = await world.prisma.run.create({
     data: { agentId: world.agentId, status, threadId: world.threadId, triggerMessageId },
   })
+  await admitFixtureChatRun(world.prisma, run.id)
   await world.prisma.runCheckpoint.create({
     data: {
       agentId: world.agentId, note: 'Working notes.', organizationId: world.organizationId,
