@@ -11,7 +11,8 @@ const TABS = ['news', 'release-notes'] as const
 type Tab = typeof TABS[number]
 
 const NewsTabs = ({ news, routeTabs }: { news: ReturnType<typeof useNews>; routeTabs: boolean }) => {
-  const { t } = useTranslation(['announcements', 'nativeShell'])
+  const { t } = useTranslation('announcements')
+  const { t: releaseT } = useTranslation('nativeShell')
   const id = useId()
   // Keep the opening choice when reading News clears the unread count.
   const [initial] = useState<Tab>(() => news.data?.unreadCount ? 'news' : 'release-notes')
@@ -26,7 +27,7 @@ const NewsTabs = ({ news, routeTabs }: { news: ReturnType<typeof useNews>; route
         idPrefix={id}
         items={[
           { label: t('newsTab'), value: 'news' },
-          { label: t('adminUpdate.releaseNotes', { ns: 'nativeShell' }), value: 'release-notes' },
+          { label: releaseT('adminUpdate.releaseNotes'), value: 'release-notes' },
         ]}
         onChange={routeTabs ? setRoute : setLocal}
         role="tablist"
