@@ -6,9 +6,10 @@ import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { useActivateStatus, useClearActiveStatus, useCreateStatusSchedule, useDeleteStatus, useDeleteStatusSchedule, useStatuses, useUpdateStatus } from '../../facades/statuses/hooks'
 import { toFormErrors } from '../../facades/forms/form-errors'
+import { Button } from '../../components/primitives/Button'
 import { Icon } from '../../components/primitives/icons'
 import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
-import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
+import { ConfirmMutationDialog } from '../../components/shared/ConfirmMutationDialog'
 import { Input, Select } from '../../components/shared/FormControls'
 import { QueryState } from '../../components/shared/QueryState'
 import { SaveStatus } from '../../components/shared/SaveStatus'
@@ -119,12 +120,6 @@ export const StatusDetailPage = () => {
     if (next !== status.label) change({ label: next })
   }
 
-  const remove = async () => {
-    setConfirmingDelete(false)
-    await deleteStatus.mutateAsync(status.id)
-    void navigate(settingsPath('/settings/status'), { replace: true })
-  }
-
   return (
     <SettingsPanel
       backLabel={t('statuses.back')}
@@ -198,26 +193,24 @@ export const StatusDetailPage = () => {
 
         <SettingsGroup title={t('statuses.deleteStatus')}>
           <SettingsRow layout="compact-action" title={status.label}>
-            <button className="admin-button admin-button-secondary admin-button-danger admin-button-compact"
-              onClick={() => setConfirmingDelete(true)} type="button">
+            <Button compact onClick={() => setConfirmingDelete(true)} variant="danger">
               <Icon name="trash" size="sm" />
               {deleteStatus.isPending ? t('statuses.deleting') : t('statuses.deleteStatus')}
-            </button>
+            </Button>
           </SettingsRow>
         </SettingsGroup>
       </div>
 
-      <ConfirmDialog
-        body={status.rules.length > 0
-          ? t('statuses.deleteConfirmation')
-          : t('statuses.deleteSchedulesConfirmation')}
+      <ConfirmMutationDialog
+        body={status.rules.length > 0 ? t('statuses.deleteConfirmation') : t('statuses.deleteSchedulesConfirmation')}
         confirmLabel={t('common.delete')}
-        destructive
-        onCancel={() => setConfirmingDelete(false)}
-        onConfirm={() => void remove()}
+        errorFallback={t('statuses.saveFailed')}
+        mutation={deleteStatus}
+        onClose={() => setConfirmingDelete(false)}
+        onSuccess={() => void navigate(settingsPath('/settings/status'), { replace: true })}
         open={confirmingDelete}
-        pending={deleteStatus.isPending}
         title={t('statuses.deleteConfirmationTitle', { label: status.label })}
+        variables={status.id}
       />
     </SettingsPanel>
   )

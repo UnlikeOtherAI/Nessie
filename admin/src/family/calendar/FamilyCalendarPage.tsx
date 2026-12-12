@@ -2,12 +2,13 @@ import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { QueryState } from '../../components/shared/QueryState'
 import { useTeamCalendarWeek } from '../../facades/team-calendar/hooks'
 import { teamCalendarKeys } from '../../facades/team-calendar/keys'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFamilyLists } from '../lists/useFamilyLists'
-import { FamilyButton, FamilyCard, FamilyPage } from '../shell'
+import { FamilyButton, FamilyPage } from '../shell'
 import { AddToCalendarDialog } from './AddToCalendarDialog'
 import type { EntryPerson } from './CalendarEntry'
 import { DayView } from './DayView'
@@ -85,33 +86,32 @@ export const FamilyCalendarPage = () => {
         )}
       </div>
 
-      {week.isError && !week.data ? (
-        <FamilyCard>
-          <p className="fcal-quiet">{t('weekError')}</p>
-          <FamilyButton onClick={() => void week.refetch()} tone="quiet">{t('tryAgain')}</FamilyButton>
-        </FamilyCard>
-      ) : week.isLoading && !week.data ? (
-        <FamilyCard><p className="fcal-quiet">{t('weekLoading')}</p></FamilyCard>
-      ) : phone ? (
-        <DayView
-          dayFormat={formats.day}
-          days={laidOut}
-          onSelect={(key) => setSelectedIndex(Math.max(0, laidOut.findIndex((day) => day.key === key)))}
-          people={entryPeople}
-          selectedKey={selectedKey}
-          stripFormat={formats.strip}
-          timeFormat={formats.time}
-          todayKey={todayKey}
-        />
-      ) : (
-        <WeekGrid
-          dayFormat={formats.column}
-          days={laidOut}
-          people={entryPeople}
-          timeFormat={formats.time}
-          todayKey={todayKey}
-        />
-      )}
+      <QueryState
+        errorLabel={t('weekError')}
+        loadingLabel={t('weekLoading')}
+        query={{ isError: week.isError && !week.data, isLoading: week.isLoading && !week.data, refetch: week.refetch }}
+      >
+        {() => phone ? (
+          <DayView
+            dayFormat={formats.day}
+            days={laidOut}
+            onSelect={(key) => setSelectedIndex(Math.max(0, laidOut.findIndex((day) => day.key === key)))}
+            people={entryPeople}
+            selectedKey={selectedKey}
+            stripFormat={formats.strip}
+            timeFormat={formats.time}
+            todayKey={todayKey}
+          />
+        ) : (
+          <WeekGrid
+            dayFormat={formats.column}
+            days={laidOut}
+            people={entryPeople}
+            timeFormat={formats.time}
+            todayKey={todayKey}
+          />
+        )}
+      </QueryState>
 
       {week.data ? (
         <div className="fcal-cards">

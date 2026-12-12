@@ -7,20 +7,22 @@ import type {
 import {
   downloadLedgerStatement, useLedgerActivity, useLedgerStatement,
 } from '../../../../facades/finance-ledger-statements'
+import { withQueryParams } from '../../../../lib/url'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useFinancePageAdmission } from '../../../../providers/useFinancePageAdmission'
-import { FinanceViewTabs } from '../FinanceViewTabs'
-import { FinanceListFooter } from '../FinanceListLayout'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { FinanceDataTable } from '../FinanceDataTable'
-import { ReportingForm } from './ReportingForm'
+import { FinanceListFooter } from '../FinanceListLayout'
+import { FinanceReadState } from '../FinanceReadState'
+import { FinanceViewTabs } from '../FinanceViewTabs'
 import {
   applyLedgerPeriod, clearLedgerActivity, ledgerActivityJournalPath, ledgerActivityMode, ledgerActivityModel,
   ledgerPeriodFormModel, ledgerStatementLabel, ledgerStatementModel, ledgerStatementSelection,
   ledgerStatements, type LedgerPeriodDates,
 } from './ledger-statement-model'
+import { ReportingForm } from './ReportingForm'
 
 const reportsPath = '/finance/live/cash/reports'
 const ledgerPath = '/finance/live/general-ledger'
@@ -34,7 +36,6 @@ function LedgerPeriodForm({ periodKey, selection, onApply }: {
     periodKey, draft: null, invalid: false,
   }
   const [editor, setEditor] = useState(initial)
-  // A route change resets the draft without replacing the focused Apply button.
   if (editor.periodKey !== periodKey) setEditor(initial)
   const dates = editor.draft ?? selection
   return <ReportingForm model={ledgerPeriodFormModel(dates, t)} blank="" busy={false}
@@ -49,12 +50,6 @@ function LedgerPeriodForm({ periodKey, selection, onApply }: {
   </ReportingForm>
 }
 
-function LedgerReadError({ retry }: { retry: () => void }) {
-  const { t } = useTranslation('finance')
-  return <div><p role="alert">{t('ledgerStatements.unavailable')}</p>
-    <button className={secondary} type="button" onClick={retry}>{t('cash.retry')}</button></div>
-}
-
 function LedgerActivityView({ id, selection, back, changePage }: {
   id: string; selection: FinanceLedgerActivityQuery; back: () => void; changePage: (page: number) => void
 }) {
@@ -64,24 +59,24 @@ function LedgerActivityView({ id, selection, back, changePage }: {
   const activity = query.data
   const model = activity && ledgerActivityModel(activity, i18n.language, t)
   return <>
-    <button type="button" className={secondary + ' justify-self-start'} onClick={back}>
-      {t('ledgerStatements.back')}
-    </button>
-    {query.isError ? <LedgerReadError retry={query.refetch} /> : !activity || !model
-      ? <p role="status">{t('cash.loading')}</p>
-      : <section className="grid gap-3">
-        <h2 className="text-base font-semibold">{model.table.title}</h2>
-        <p>{model.period}{' · '}<bdi>{model.amount}</bdi></p>
-        <FinanceDataTable model={model.table} onOpen={lineId => {
-          const path = ledgerActivityJournalPath(activity, lineId)
-          if (path && query.canUse()) void open(path)
-        }} />
-        {(activity.page > 1 || activity.hasNext) && <FinanceListFooter><PaginationFooter
-          page={activity.page - 1} pageSize={25} pageCount={activity.hasNext ? activity.page + 1 : activity.page}
-          label="" showPageSize={false} canNext={activity.hasNext} canPrevious={activity.page > 1}
-          onPageSizeChange={() => undefined}
-          onPageChange={page => { if (query.canUse()) changePage(page + 1) }} /></FinanceListFooter>}
-      </section>}
+    <button type="button" className={secondary + ' justify-self-start'} onClick={back}>{t('ledgerStatements.back')}</button>
+    {query.isError || !activity || !model ? <FinanceReadState
+      error={query.isError ? query.error : undefined}
+      errorMessage={() => t('ledgerStatements.unavailable')}
+      retry={query.isError ? query.refetch : undefined} minHeight
+    /> : <section className="grid gap-3">
+      <h2 className="text-base font-semibold">{model.table.title}</h2>
+      <p>{model.period}{' · '}<bdi>{model.amount}</bdi></p>
+      <FinanceDataTable model={model.table} onOpen={lineId => {
+        const path = ledgerActivityJournalPath(activity, lineId)
+        if (path && query.canUse()) void open(path)
+      }} />
+      {(activity.page > 1 || activity.hasNext) && <FinanceListFooter><PaginationFooter
+        page={activity.page - 1} pageSize={25} pageCount={activity.hasNext ? activity.page + 1 : activity.page}
+        label="" showPageSize={false} canNext={activity.hasNext} canPrevious={activity.page > 1}
+        onPageSizeChange={() => undefined}
+        onPageChange={page => { if (query.canUse()) changePage(page + 1) }} /></FinanceListFooter>}
+    </section>}
   </>
 }
 
@@ -92,8 +87,7 @@ function LedgerStatementDownloads({ report, canUse }: { report: FinanceLedgerSta
   const [failed, setFailed] = useState(false)
   const download = async (format: 'csv' | 'json') => {
     if (busy || !canUse()) return
-    setBusy(true)
-    setFailed(false)
+    setBusy(true); setFailed(false)
     try { await downloadLedgerStatement(report, format, readToken?.() ?? null, canUse) }
     catch { if (canUse()) setFailed(true) }
     finally { setBusy(false) }
@@ -114,8 +108,11 @@ function LedgerStatementView({ selection }: { selection: FinanceLedgerStatementQ
   const [statement, , , updateSearch] = useTabParam('statement', ledgerStatements, 'trial_balance')
   const query = useLedgerStatement(selection)
   const report = query.data?.statement
-  if (query.isError) return <LedgerReadError retry={query.refetch} />
-  if (!query.data) return <p role="status">{t('cash.loading')}</p>
+  if (query.isError || !query.data) return <FinanceReadState
+    error={query.isError ? query.error : undefined}
+    errorMessage={() => t('ledgerStatements.unavailable')}
+    retry={query.isError ? query.refetch : undefined} minHeight
+  />
   if (!report) return <div className="grid gap-2">
     <p>{t('ledgerStatements.noBook')}</p>
     <button type="button" className={secondary + ' justify-self-start'} onClick={() => {
@@ -132,25 +129,21 @@ function LedgerStatementView({ selection }: { selection: FinanceLedgerStatementQ
   const openAccount = (account: string) => {
     if (!query.canUse()) return
     if (account === 'prior_earnings' || account === 'period_earnings') {
-      updateSearch(params => {
-        pin(params)
-        params.set('statement', account === 'prior_earnings' ? 'earnings' : 'profit_and_loss')
-      })
+      updateSearch(params => { pin(params); params.set('statement', account === 'prior_earnings' ? 'earnings' : 'profit_and_loss') })
       return
     }
-    const params = new URLSearchParams({
+    void open(withQueryParams(reportsPath, {
       view: 'accounting', statement, account, mode: ledgerActivityMode[statement],
-    })
-    pin(params)
-    void open(reportsPath + '?' + params.toString())
+      from: report.from, until: report.until, bookId: report.bookId, throughSequence: report.throughSequence,
+    }))
   }
   return <section className="grid gap-3">
     <p><bdi>{report.from} – {report.until}</bdi>{' · '}
       {t('ledgerStatements.position', { currency: report.currency, sequence: report.throughSequence })}</p>
     <button type="button" className={secondary + ' justify-self-start'} onClick={() => {
-      if (query.canUse()) void open(ledgerPath + '/sources?' + new URLSearchParams({
+      if (query.canUse()) void open(withQueryParams(ledgerPath + '/sources', {
         from: report.from, until: report.until, throughSequence: report.throughSequence,
-      }).toString())
+      }))
     }}>{t('ledgerStatements.sources')}</button>
     <FinanceDataTable model={model} canOpen={canOpen} onOpen={openAccount} />
     {selection.throughSequence === undefined && <button type="button" className={secondary + ' justify-self-start'}
@@ -167,19 +160,15 @@ export function LedgerStatementsWorkspace({ through }: { through: string }) {
   const [kind, setStatement] = useTabParam('statement', ledgerStatements, 'trial_balance')
   const { statement, activity } = ledgerStatementSelection(params, through)
   const changePage = (page: number) => {
-    const next = new URLSearchParams(params)
-    next.set('activityPage', String(page))
-    setParams(next, { replace: true })
+    const next = new URLSearchParams(params); next.set('activityPage', String(page)); setParams(next, { replace: true })
   }
   const back = () => { void open(reportsPath + '?' + clearLedgerActivity(params).toString(), { replace: true }) }
-  if (activity) return <LedgerActivityView id={activity.id} selection={activity.query}
-    back={back} changePage={changePage} />
+  if (activity) return <LedgerActivityView id={activity.id} selection={activity.query} back={back} changePage={changePage} />
   return <FinanceViewTabs label={t('ledgerStatements.title')} value={kind} onChange={setStatement}
     items={ledgerStatements.filter(value => value !== 'earnings' || kind === value)
       .map(value => ({ value, label: ledgerStatementLabel(value, t) }))}>
     <p>{t('ledgerStatements.coverage')}</p>
-    {statement ? <LedgerStatementView selection={statement} />
-      : <p role="alert">{t('cashReports.invalidPeriod')}</p>}
+    {statement ? <LedgerStatementView selection={statement} /> : <p role="alert">{t('cashReports.invalidPeriod')}</p>}
   </FinanceViewTabs>
 }
 
@@ -194,7 +183,5 @@ export function LedgerReportFilters({ through }: { through: string }) {
     return true
   }
   if (activity) return null
-  return <>
-    <LedgerPeriodForm key={admission.identity} periodKey={key} selection={dates} onApply={apply} />
-  </>
+  return <LedgerPeriodForm key={admission.identity} periodKey={key} selection={dates} onApply={apply} />
 }

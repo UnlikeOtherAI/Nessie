@@ -7,12 +7,12 @@ import type { FinanceBankSnapshot } from '@nessie/schemas/finance-bank-connectio
 import { useBankConnections } from '../../../../facades/finance-cash/bank-connections'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { formatNativeSummaryAmount } from '../../../../facades/finance-native-summary/presentation'
+import { Button } from '../../../primitives/Button'
 import { GuideLink } from '../../../shared/GuideLink'
 import { DataTable } from '../../../shared/DataTable'
 import { Dialog } from '../../../shared/Dialog'
+import { FinanceReadState } from '../FinanceReadState'
 import { BankPicker } from './BankPicker'
-
-const button = 'admin-button admin-button-secondary admin-button-wrap min-h-11'
 function BankActivity({ snapshot }: { snapshot: FinanceBankSnapshot }) {
   const { t, i18n } = useTranslation('finance')
   const amount = (value: string, currency: string | null) => [formatNativeSummaryAmount(value, i18n.language), currency].filter(Boolean).join(' ')
@@ -78,17 +78,17 @@ function TeamBanks() {
     if (returnedRow && page.canLink && (['pending', 'expired', 'exchanging'].includes(returnedRow.status))) void run(id, 'finish')
     setParams(current => { const next = new URLSearchParams(current); next.delete('bankReturn'); return next }, { replace: true })
   })
-  if (query.isError) return <div role="alert">{t('cash.unavailable')} <button type="button" className={button}
-    onClick={query.refetch}>{t('cash.retry')}</button></div>
-  if (!page || !query.canUse()) return <p role="status">{t('cash.loading')}</p>
+  if (query.isError) return <FinanceReadState message={t('cash.unavailable')} minHeight retry={query.refetch} role="alert" />
+  if (!page || !query.canUse()) return <FinanceReadState />
   const provider = page.providers.find(p => p.id === 'finapi')
   const canAdd = Boolean(provider && page.canLink)
   const hasConnection = page.connections.some(r => r.status === 'connected' || r.status === 'disconnecting')
   const current = page.connections.find(r => r.id === selected)
   const canManage = Boolean(provider && current?.provider === 'finapi' && current.environment === provider.environment && page.canLink)
   const openPicker = () => { setNotice(''); setPicker(true) }
-  const add = (first: boolean) => <button type="button" className="admin-button admin-button-primary min-h-11"
-    disabled={busy} onClick={openPicker}><Plus size={16} aria-hidden="true" />{t(first ? 'bankSettings.first' : 'bankSettings.add')}</button>
+  const add = (first: boolean) => <Button className="min-h-11" disabled={busy} onClick={openPicker} variant="primary">
+    <Plus size={16} aria-hidden="true" />{t(first ? 'bankSettings.first' : 'bankSettings.add')}
+  </Button>
   return <div className="grid min-w-0 gap-4" data-nessie-private>
     {hasConnection ? <div className="flex flex-wrap items-center justify-between gap-3">
       <p>{t('bankSettings.intro')}</p>{canAdd && add(false)}</div> :
@@ -121,18 +121,18 @@ function TeamBanks() {
         {current.snapshot && <BankActivity snapshot={current.snapshot} />}
         {notice && <p role={notice === 'retry' ? 'alert' : 'status'}>{t('bankSettings.' + notice)}</p>}
         <div className="flex flex-wrap gap-2">
-          {current.status === 'pending' && current.own && canManage && <button type="button" className={button}
-            disabled={busy} onClick={() => void run(current.id, 'start')}>{t('bankSettings.resume')}</button>}
+          {current.status === 'pending' && current.own && canManage && <Button className="min-h-11" wrap
+            disabled={busy} onClick={() => void run(current.id, 'start')}>{t('bankSettings.resume')}</Button>}
           {['pending', 'expired', 'exchanging'].includes(current.status) && current.own && page.canLink &&
-            <button type="button" className={button} disabled={busy} onClick={() => void run(current.id, 'finish')}>{t('bankSettings.check')}</button>}
+            <Button className="min-h-11" wrap disabled={busy} onClick={() => void run(current.id, 'finish')}>{t('bankSettings.check')}</Button>}
           {current.status === 'connected' && canManage &&
-            <button type="button" className={button} disabled={busy} onClick={() => void run(current.id, 'refresh')}>{t('bankSettings.refresh')}</button>}
-          {page.canDisconnect && ['connected', 'disconnecting'].includes(current.status) && !confirm && <button type="button"
-            disabled={busy} className={button} onClick={() => setConfirm(true)}>{t('bankSettings.disconnect')}</button>}
+            <Button className="min-h-11" wrap disabled={busy} onClick={() => void run(current.id, 'refresh')}>{t('bankSettings.refresh')}</Button>}
+          {page.canDisconnect && ['connected', 'disconnecting'].includes(current.status) && !confirm && <Button className="min-h-11" wrap
+            disabled={busy} onClick={() => setConfirm(true)}>{t('bankSettings.disconnect')}</Button>}
         </div>
         {confirm && page.canDisconnect && <div><p>{t('bankSettings.confirm')}</p>
-          <button type="button" className={button} disabled={busy} onClick={() => void run(current.id, 'disconnect')}>{t('bankSettings.disconnect')}</button>
-          <button type="button" className={button} disabled={busy} onClick={() => setConfirm(false)}>{t('cancel')}</button></div>}
+          <Button className="min-h-11" wrap disabled={busy} onClick={() => void run(current.id, 'disconnect')}>{t('bankSettings.disconnect')}</Button>
+          <Button className="min-h-11" wrap disabled={busy} onClick={() => setConfirm(false)}>{t('cancel')}</Button></div>}
       </div>
     </Dialog>}
   </div>

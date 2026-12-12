@@ -4,8 +4,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { CommsConnectionSummary } from '../../../lib/api-client'
+import { Button } from '../../../components/primitives/Button'
 import { Switch } from '../../../components/primitives/Switch'
-import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
+import { ConfirmMutationDialog } from '../../../components/shared/ConfirmMutationDialog'
 import { FormError } from '../../../components/shared/FormActions'
 import { KeyValueList } from '../../../components/shared/KeyValueList'
 import { Section } from '../../../components/shared/PageBody'
@@ -121,51 +122,41 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
         ) : null}
         <div className="flex flex-wrap gap-2">
           {isGoogle && connection.status === 'active' && gmailReadAvailable ? (
-            <button
-              className="admin-button admin-button-secondary admin-button-compact"
-              onClick={() => void navigate(`/mail/gmail/${encodeURIComponent(connection.id)}`)}
-              type="button"
-            >
+            <Button compact onClick={() => void navigate(`/mail/gmail/${encodeURIComponent(connection.id)}`)}>
               {t('card.openMail')}
-            </button>
+            </Button>
           ) : null}
           {connection.status !== 'active' ? (
-            <button
-              className="admin-button admin-button-secondary admin-button-compact"
-              disabled={start.isPending}
-              onClick={() => void signInAgain()}
-              type="button"
-            >
+            <Button compact disabled={start.isPending} onClick={() => void signInAgain()}>
               {t('card.signInAgain', { provider: providerLabel })}
-            </button>
+            </Button>
           ) : null}
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
+          <Button
+            compact
             disabled={isDisconnected || resync.isPending}
             onClick={() => {
               setError(null)
               resync.mutate(connection.id, { onError: (cause) => setError(errorText(cause, 'Could not resync.')) })
             }}
-            type="button"
           >
             {resync.isPending ? t('card.resyncing') : t('card.resync')}
-          </button>
-          <button
-            className="admin-button admin-button-secondary admin-button-danger admin-button-compact"
+          </Button>
+          <Button
+            className="admin-button-danger"
+            compact
             disabled={isDisconnected || disconnect.isPending}
             onClick={() => setPendingAction('disconnect')}
-            type="button"
           >
             {t('card.disconnect')}
-          </button>
-          <button
-            className="admin-button admin-button-secondary admin-button-danger admin-button-compact"
+          </Button>
+          <Button
+            className="admin-button-danger"
+            compact
             disabled={deleteData.isPending}
             onClick={() => setPendingAction('delete')}
-            type="button"
           >
             {t('card.deleteImported')}
-          </button>
+          </Button>
         </div>
         <KeyValueList items={keyValueItems} layout="grid" />
         {/* Raw scope strings answer no question once the readable capability
@@ -229,23 +220,19 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
         </QueryState>
       </Section>
 
-      <ConfirmDialog
+      <ConfirmMutationDialog
         body={pendingAction === 'disconnect'
           ? `${t('card.disconnectBody', { provider: providerLabel })} ${t('card.disconnectPreservesImported')}`
           : t('card.deleteBody')}
         confirmLabel={pendingAction === 'disconnect' ? t('card.disconnect') : t('card.deleteImported')}
-        destructive
-        onCancel={() => setPendingAction(null)}
-        onConfirm={() => {
-          const onError = (cause: unknown) => setError(errorText(cause, 'That did not work. Try again.'))
-          if (pendingAction === 'disconnect') disconnect.mutate(connection.id, { onError })
-          if (pendingAction === 'delete') deleteData.mutate(connection.id, { onError })
-          setPendingAction(null)
-        }}
+        errorFallback="That did not work. Try again."
+        mutation={pendingAction === 'disconnect' ? disconnect : deleteData}
+        onClose={() => setPendingAction(null)}
         open={pendingAction !== null}
         title={pendingAction === 'disconnect'
           ? t('card.disconnectTitle', { provider: providerLabel })
           : t('card.deleteTitle')}
+        variables={pendingAction ? connection.id : null}
       />
     </div>
   )

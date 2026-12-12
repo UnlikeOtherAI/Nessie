@@ -1,33 +1,33 @@
 import { useTranslation } from 'react-i18next'
+import { financeProposalStatusKey } from '../../../facades/finance-proposals'
 
-const statusKey = {
-  pending: 'child.approvalGate.statusPending', completed: 'child.approvalGate.statusApproved',
-  declined: 'child.approvalGate.statusRejected', cancelled: 'child.approvalGate.statusCancelled',
-  expired: 'child.approvalGate.statusExpired',
-} as const
+export type FinanceProposalStatusCode = keyof typeof financeProposalStatusKey
 
-export function FinanceProposalStatus({ status, expiresAt }: {
-  status: keyof typeof statusKey; expiresAt: string
+export function FinanceProposalStatus({ status, expiresAt, showExpiry = true }: {
+  status: FinanceProposalStatusCode; expiresAt?: string; showExpiry?: boolean
 }) {
   const { t: decision, i18n } = useTranslation('emailTriggerReplies')
   const { t: approval } = useTranslation('channels')
   return <>
-    <p role="status">{approval(statusKey[status])}</p>
-    <p>{decision('expires')} <time dateTime={expiresAt}>{new Intl.DateTimeFormat(i18n.language, {
+    <p role="status">{approval(financeProposalStatusKey[status])}</p>
+    {showExpiry && expiresAt ? <p>{decision('expires')} <time dateTime={expiresAt}>{new Intl.DateTimeFormat(i18n.language, {
       dateStyle: 'medium', timeStyle: 'short',
-    }).format(new Date(expiresAt))}</time></p>
+    }).format(new Date(expiresAt))}</time></p> : null}
   </>
 }
 
-export function FinanceProposalDecision({ approveLabel, canApprove, saving, canUse, decide }: {
-  approveLabel: string; canApprove: boolean; saving: boolean; canUse: () => boolean;
-  decide: (value: 'approved' | 'declined') => void
+export function FinanceProposalDecision({
+  approveLabel, canApprove, saving, canUse, decide, minHeight = true, declineLabel, hideApprove = false,
+}: {
+  approveLabel: string; canApprove: boolean; saving: boolean; canUse: () => boolean
+  decide: (value: 'approved' | 'declined') => void; minHeight?: boolean; declineLabel?: string; hideApprove?: boolean
 }) {
   const { t: decision } = useTranslation('emailTriggerReplies')
+  const height = minHeight ? ' min-h-11' : ''
   return <div className="flex flex-wrap gap-2">
-    <button type="button" className="admin-button admin-button-primary min-h-11"
-      disabled={saving || !canApprove || !canUse()} onClick={() => decide('approved')}>{approveLabel}</button>
-    <button type="button" className="admin-button admin-button-secondary min-h-11"
-      disabled={saving || !canUse()} onClick={() => decide('declined')}>{decision('decline')}</button>
+    {!hideApprove ? <button type="button" className={'admin-button admin-button-primary' + height}
+      disabled={saving || !canApprove || !canUse()} onClick={() => decide('approved')}>{approveLabel}</button> : null}
+    <button type="button" className={'admin-button admin-button-secondary' + height}
+      disabled={saving || !canUse()} onClick={() => decide('declined')}>{declineLabel ?? decision('decline')}</button>
   </div>
 }

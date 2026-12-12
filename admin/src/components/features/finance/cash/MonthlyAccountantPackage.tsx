@@ -13,13 +13,16 @@ import { cashErrorKey } from '../../../../facades/finance-cash/api'
 import { monthlyPackageDownload, useCashOverview,
   useMonthEndChecklist } from '../../../../facades/finance-cash-reports/api'
 import { generalLedgerError, generalLedgerPath, useGeneralLedgerCloseReview } from '../../../../facades/finance-general-ledger'
+import { withQueryParams } from '../../../../lib/url'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { Button } from '../../../primitives/Button'
 import { Icon } from '../../../primitives/icons'
 import { Row, RowList } from '../../../shared/RowList'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageBody } from '../../../shared/PageBody'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
+import { FinanceReadState } from '../FinanceReadState'
 
 export function MonthlyAccountantPackage() {
   const { t, i18n } = useTranslation('finance')
@@ -46,8 +49,10 @@ export function MonthlyAccountantPackage() {
   const checks = [
     { key: 'receiptsPending', loading: checklist.isLoading, value: checklist.data?.receipts, path: '/finance/live/cash/receipts' },
     { key: 'bankUnmatched', loading: checklist.isLoading, value: checklist.data?.unmatched, path: '/finance/live/cash/reconciliation?tab=unmatched' },
-    { key: 'unpostedThrough', loading: close.isLoading, value: close.data?.pending, path: '/finance/live/general-ledger/sources?' +
-      new URLSearchParams({ from: close.data?.from ?? period?.since ?? '', until: period?.until ?? '' }) },
+    { key: 'unpostedThrough', loading: close.isLoading, value: close.data?.pending,
+      path: withQueryParams('/finance/live/general-ledger/sources', {
+        from: close.data?.from ?? period?.since ?? '', until: period?.until ?? '',
+      }) },
   ]
   return <div className="flex min-h-0 flex-1 flex-col" data-nessie-private>
     <ScreenHeader title={t('cashReports.monthEnd')} onBack={() => { void open('/finance') }} />
@@ -65,10 +70,9 @@ export function MonthlyAccountantPackage() {
         </Select>
       </FormField>}
     </div>
-    {!payrollOnly && (failure ? <div><p role="alert">{t('cash.' + cashErrorKey(failure.error))}</p>
-      {cashErrorKey(failure.error) !== 'denied' && <button className="admin-button admin-button-secondary" type="button"
-        onClick={failure.refetch}>{t('cash.retry')}</button>}</div>
-      : (!month || period && checklist.isLoading) && <p role="status">{t('cash.loading')}</p>)}
+    {!payrollOnly && (failure
+      ? <FinanceReadState error={failure.error} retry={cashErrorKey(failure.error) !== 'denied' ? failure.refetch : undefined} />
+      : (!month || period && checklist.isLoading) && <FinanceReadState />)}
     {!payrollOnly && period && <RowList className="w-full max-w-2xl">{checks.map(check => {
       const label = t('cashReports.' + check.key)
       const value = check.value ?? t(check.loading ? 'common:loading' : 'cashReports.checkUnavailable')
@@ -83,14 +87,12 @@ export function MonthlyAccountantPackage() {
       <p role={ledgerError === 'unavailable' ? 'alert' : 'status'}>
         {t(ledgerError === 'missing' ? 'cashReports.noLedger' : 'ledger.errors.' + ledgerError)}
       </p>
-      {ledgerError === 'missing' && <button type="button" className="admin-button admin-button-secondary"
-        onClick={() => { void open(generalLedgerPath) }}>{t('ledger.title')}</button>}
-      {ledgerError === 'unavailable' && <button type="button" className="admin-button admin-button-secondary"
-        onClick={close.refetch}>{t('cash.retry')}</button>}
+      {ledgerError === 'missing' && <Button onClick={() => { void open(generalLedgerPath) }}>{t('ledger.title')}</Button>}
+      {ledgerError === 'unavailable' && <Button onClick={close.refetch}>{t('cash.retry')}</Button>}
     </div>}
     {!payrollOnly && <CashRecoveryAttention />}
-    {period && close.data && <button className="admin-button admin-button-secondary justify-self-start" type="button"
-      onClick={() => { void open('/finance/live/general-ledger/close') }}>{t('ledger.close')}</button>}
+    {period && close.data && <Button className="justify-self-start"
+      onClick={() => { void open('/finance/live/general-ledger/close') }}>{t('ledger.close')}</Button>}
     {checklist.data?.canDownload && <MonthEndEvidence key={checklist.data.teamId + month}
       month={month} canUse={canUse} />}
     {period && checklist.data?.canDownload && canExportPay && <label className="flex items-center gap-2">
