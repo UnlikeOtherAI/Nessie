@@ -140,7 +140,7 @@ runDatabaseTest('only the projects of returned changes are stamped, and a page n
   const older = assistant(prisma, s, s.editorId, room)
   const rest = await runTicketActivityTool(older.context, { ticketId, limit: 1, before: next })
   assert.match(rest.outputPreview, /moved the ticket from "Ops column" to "In progress"/)
-  assert.deepEqual(older.stamps(), [`project:${ops.projectId}`, `project:${s.projectId}`])
+  assert.deepEqual(older.stamps(), [`project:${ops.projectId}`, `project:${s.projectId}`].sort())
   assert.deepEqual(first.stamps(), [`project:${s.projectId}`], 'one run’s sink is never another’s')
 })
 
