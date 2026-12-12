@@ -27,7 +27,10 @@ export const assignmentGuard = (identity: CommsContactIdentity): AssignmentTarge
 const assignmentPath = (contactId: string, identityId: string) =>
   `/api/comms/contacts/${encodeURIComponent(contactId)}/identities/${encodeURIComponent(identityId)}/assignment`
 
-const settleAssigned = async (_d: unknown, _e: Error | null, _v: unknown, { queryClient }: { queryClient: QueryClient }) => {
+const settleAssigned = async (
+  _d: unknown, _e: Error | null,
+  _v: unknown, { queryClient }: { queryClient: QueryClient }
+) => {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: commsContactKeys.all }),
     queryClient.invalidateQueries({ queryKey: commsCrmKeys.all }),

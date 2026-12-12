@@ -106,7 +106,9 @@ export const ChannelPeopleSection = ({ endpointId, provider }: {
                     </Select>
                   </FormField>
                   <Button compact disabled={!selectedUserId}
-                    onClick={() => void run(() => management.grant.mutateAsync({ userId: selectedUserId, role: selectedRole }))}>
+                    onClick={() => void run(() => management.grant.mutateAsync({
+                      userId: selectedUserId, role: selectedRole,
+                    }))}>
                     {t('accounts.addAccess')}
                   </Button>
                 </div>

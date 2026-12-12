@@ -31,7 +31,9 @@ export function CashSchedules({ recordId }: { recordId?: string }) {
   const valid = !recordId || id.safeParse(recordId).success
   const query = useCashPage('schedules', page, search, recordId ? { scheduleId: recordId } : accountId ? { accountId } : {}, valid)
   const data = query.data
-  const inventory = data && !recordId ? scheduleInventoryModel(data, i18n.language, t, Boolean(search || accountId)) : null
+  const inventory = data && !recordId
+    ? scheduleInventoryModel(data, i18n.language, t, Boolean(search || accountId))
+    : null
   const detail = data && recordId ? scheduleDetailModel(data, i18n.language, t) : null
   const authorise = () => query.canUse() && data?.write === true
   const total = data?.scheduleHistory?.total ?? data?.total ?? 0
@@ -55,7 +57,9 @@ export function CashSchedules({ recordId }: { recordId?: string }) {
       onBack={() => { void open(recordId ? cashSchedulePath() : '/finance') }}
       actions={actions.map((option, index) => ({
         id: option.id, label: option.label, priority: 100 - index, primary: index === 0,
-        onSelect: () => { if (authorise()) void open(cashEditorPath(cashSchedulePath(recordId), option.id, location.search)) },
+        onSelect: () => {
+          if (authorise()) void open(cashEditorPath(cashSchedulePath(recordId), option.id, location.search))
+        },
       }))}
     />}
     footer={<FinancePagedFooter hideWhenSingle page={page} pageSize={FINANCE_CASH_PAGE_SIZE} total={total}

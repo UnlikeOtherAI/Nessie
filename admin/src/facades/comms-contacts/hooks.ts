@@ -48,7 +48,10 @@ const listRows = (data: CommsContactListResponse): CommsContactListRow[] => data
 const listMeta = (data: CommsContactListResponse) => data.meta
 const quiet = () => undefined
 
-const settleContacts = async (_d: unknown, _e: Error | null, _v: unknown, { queryClient }: { queryClient: QueryClient }) => {
+const settleContacts = async (
+  _d: unknown, _e: Error | null,
+  _v: unknown, { queryClient }: { queryClient: QueryClient }
+) => {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: commsContactKeys.all }),
     queryClient.invalidateQueries({ queryKey: commsCrmKeys.all }),

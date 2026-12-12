@@ -39,7 +39,9 @@ export const useMarkConnectedMailRead = () => {
   return useMutation({
     retry: retryMailRead,
     retryDelay: mailReadRetryDelay,
-    mutationFn: async ({ address, threadId, messageIds }: { address: MailAddress; threadId: string; messageIds: string[] }) => {
+    mutationFn: async (
+      { address, threadId, messageIds }: { address: MailAddress; threadId: string; messageIds: string[] }
+    ) => {
       await client.post(
         `/api/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/threads/${encodeURIComponent(threadId)}/read`,
         ConnectedMailMarkReadInputSchema.parse({ messageIds, folder: address.folder }),
@@ -52,7 +54,9 @@ export const useMarkConnectedMailRead = () => {
         cache.cancelQueries({ queryKey: prefix, predicate: (query) => query.state.data !== undefined }),
         cache.cancelQueries({ queryKey: unifiedPrefix, predicate: (query) => query.state.data !== undefined }),
       ])
-      const previous = patchReadPages<ConnectedMailPage<ConnectedMailThreadSummary>>(cache, prefix, 5, threadId, messageIds.length)
+      const previous = patchReadPages<ConnectedMailPage<ConnectedMailThreadSummary>>(
+        cache, prefix, 5, threadId, messageIds.length,
+      )
       const previousUnified = patchReadPages<ConnectedMailPage<ConnectedMailThreadSummary> & { degraded?: unknown[] }>(
         cache,
         unifiedPrefix,

@@ -20,7 +20,9 @@ import { deepWaterKeys } from './keys'
 
 export const newResearchActionId = (): string => crypto.randomUUID()
 
-const onDeepWaterActionError = (error: unknown, _variables: unknown, { queryClient }: { queryClient: QueryClient }): void => {
+const onDeepWaterActionError = (
+  error: unknown, _variables: unknown, { queryClient }: { queryClient: QueryClient }
+): void => {
   if (!(error instanceof ApiClientError)) return
   if (error.code === 'INVALID_RESPONSE') {
     console.error('[deep-water] a research action was accepted but its answer did not match the contract', error.details)

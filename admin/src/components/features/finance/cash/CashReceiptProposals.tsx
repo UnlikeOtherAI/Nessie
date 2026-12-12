@@ -29,7 +29,8 @@ export function CashReceiptProposals({ receiptId, proposalId, revision, canPost,
   return <FinanceProposalSection title={t('cashEffects.approvals')} proposals={proposals}>
     {rows => rows.map(row => row.operation !== posting ? <CashEffectReview key={row.id} proposal={row}
       saving={proposals.saving} canUse={mayReview} canApprove={canVoid && row.review.command.action === 'voidReceipt'
-        && row.review.command.expectedRevision === revision} decide={decision => { void proposals.decide(row, decision) }} />
+        && row.review.command.expectedRevision === revision}
+          decide={decision => { void proposals.decide(row, decision) }} />
       : <div key={row.id} className="grid gap-2">
         <h3>{t('cash.action.postReceipt')}</h3>
         <FinanceProposalStatus status={row.status} showExpiry={false} />

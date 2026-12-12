@@ -96,7 +96,9 @@ const FinancePageContent = () => {
   if (draftInventory) return <FinanceDraftInventory key={admission.identity} />
   if (draftDetail) return z.string().uuid().safeParse(params.draftId).success ? <FinanceDraftEditor
     key={admission.identity + params.draftId} id={params.draftId!}
-    renderIssueAction={record => <Suspense fallback={null}><FinanceNativeIssueDoorway draftId={record.id} /></Suspense>} />
+    renderIssueAction={record => (
+      <Suspense fallback={null}><FinanceNativeIssueDoorway draftId={record.id} /></Suspense>
+    )} />
     : <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader title={t('drafts.editorTitle')} onBack={() => { void open('/finance/live/drafts') }} />
       <PageBody><FinanceClientState state="invalid_route" /></PageBody>
@@ -134,7 +136,9 @@ export const FinancePage = () => {
     return <Suspense fallback={routeFallback}><EmployeeFinancePage key={employeeScope.identity + pathname} /></Suspense>
   }
   if (pathname === '/finance/live/cash/receipts' && new URLSearchParams(search).get('tab') === 'review') {
-    return <Suspense fallback={routeFallback}><EmployeeFinancePage key={employeeScope.identity + search} staff /></Suspense>
+    return <Suspense fallback={routeFallback}>
+      <EmployeeFinancePage key={employeeScope.identity + search} staff />
+    </Suspense>
   }
   return <ConnectedFinanceNativeProvider>
     <FinanceLiveHelp>

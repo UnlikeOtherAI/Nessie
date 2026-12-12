@@ -93,7 +93,11 @@ export const LoginDialog = ({ login, onClose, projectId }: {
           spellCheck={false} type="password" value={password} />
       </FormField>
       <FormField id="fsafe-login-note" label={t('login.note')}>
-        <Textarea maxLength={SECRET_FIELD_LIMITS.note} onChange={(event) => setNote(event.target.value)} rows={3} value={note} />
+        <Textarea
+          maxLength={SECRET_FIELD_LIMITS.note}
+          onChange={(event) => setNote(event.target.value)}
+          rows={3}
+          value={note} />
       </FormField>
     </FamilyFormDialog>
   )

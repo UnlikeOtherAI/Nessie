@@ -39,7 +39,11 @@ export const StartEmailDialog = ({ campaign, onClose, onStarted, pastCampaigns }
       .catch((failure: unknown) => setError(refusal(failure, t('startEmail.failed'))))
   }
   if (starting.browsing) {
-    return <DesignStoreDialog design={starting.design} onClose={starting.stopBrowsing} onLeave={onClose} onUse={starting.useDesign} />
+    return <DesignStoreDialog
+      design={starting.design}
+      onClose={starting.stopBrowsing}
+      onLeave={onClose}
+      onUse={starting.useDesign} />
   }
   return (
     <FormDialog

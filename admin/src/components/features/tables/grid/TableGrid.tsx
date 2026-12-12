@@ -130,7 +130,7 @@ export const TableGrid = ({
       latest.current.controller.cancel()
       scrollRef.current?.focus({ preventScroll: true })
     },
-  }), [])
+  }), [scrollRef])
 
   const total = data.total
   const allSelected: boolean | 'mixed' = selection.kind === 'all' ? true : selection.ids.size === 0 ? false

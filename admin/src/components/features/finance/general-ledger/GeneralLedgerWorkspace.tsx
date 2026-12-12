@@ -93,7 +93,12 @@ function LedgerSources({ workspace, canUse, selection, onChange }: ActiveWorkspa
   const chosen = sources.data?.rows.find(row => row.ref.id === selected)
   const canMatch = kind === 'cash_entry' || kind === 'native_settlement' || kind === 'native_refund'
   const counterparts = useGeneralLedgerCounterparts(canMatch ? chosen?.ref : undefined)
-  const inventory = ledgerSourceTable(sources.data?.rows ?? [], workspace.book, workspace.canWrite && workspace.accounts.length >= 2, t)
+  const inventory = ledgerSourceTable(
+    sources.data?.rows ?? [],
+    workspace.book,
+    workspace.canWrite && workspace.accounts.length >= 2,
+    t,
+  )
   const chosenAction = inventory.model.rows.find(row => row.id === selected)?.openLabel
   if (chosen && !chosen.journalId && chosenAction) {
     return <div className="grid gap-4">
@@ -126,7 +131,10 @@ function LedgerSources({ workspace, canUse, selection, onChange }: ActiveWorkspa
           const row = sources.data?.rows.find(item => item.ref.id === id)
           if (!row) return
           if (row.journalId) {
-            void open(withQueryParams(journalPath(row.journalId), pin && row.postedBySequence ? { throughSequence: pin } : undefined))
+            void open(withQueryParams(
+              journalPath(row.journalId),
+              pin && row.postedBySequence ? { throughSequence: pin } : undefined,
+            ))
           } else onChange({ selected: id })
         }} />
       <LedgerPager name="after" next={sources.data.next} canUse={sources.canUse} />
@@ -204,7 +212,9 @@ export function GeneralLedgerWorkspace() {
             <FormField label={t('cash.account')}><Select value={params.get('accountId') ?? ''}
               onChange={event => updateHistoryFilter({ accountId: event.target.value })}>
               <option value="">{t('cashReports.allEntries')}</option>
-              {active.workspace.accounts.map(account => <option key={account.id} value={account.id}>{account.name}</option>)}
+              {active.workspace.accounts.map(account => (
+                <option key={account.id} value={account.id}>{account.name}</option>
+              ))}
             </Select></FormField>
             <CashListPeriod key={[params.get('from'), params.get('until')].join(':')}
               since={params.get('from') ?? ''} until={params.get('until') ?? ''}

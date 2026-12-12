@@ -162,7 +162,9 @@ export const useOutboxRequest = (id: string) =>
 const itemOf = (value: unknown): OutboxItem => OutboxItemSchema.parse(value)
 type Answer = { id: string; expectedRevision: number }
 
-const refreshOutboxOnError = (_e: Error, _v: unknown, { queryClient }: { queryClient: ReturnType<typeof useQueryClient> }) => {
+const refreshOutboxOnError = (
+  _e: Error, _v: unknown, { queryClient }: { queryClient: ReturnType<typeof useQueryClient> }
+) => {
   void queryClient.invalidateQueries({ queryKey: customerCommsKeys.outbox })
 }
 

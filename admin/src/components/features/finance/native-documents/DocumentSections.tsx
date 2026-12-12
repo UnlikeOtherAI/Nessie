@@ -92,7 +92,9 @@ export const DocumentRecovery = ({ reader, detail, canUse }: {
   const { t } = useTranslation('financeNativeDocuments')
   const [checking, setChecking] = useState(false)
   const document = detail.document.value
-  const query = useNativeDocumentReceipt(reader, nativeSnapshot(detail.coverage.point), document.operationId, checking && canUse())
+  const query = useNativeDocumentReceipt(
+    reader, nativeSnapshot(detail.coverage.point), document.operationId, checking && canUse(),
+  )
   const receipt = query.data?.receipt
   const matches = !receipt || (receipt.resultId === document.id
     && receipt.action === (document.kind === 'invoice' ? 'invoice.issue' : 'credit.issue'))
@@ -115,7 +117,8 @@ export const DocumentCommercial = ({ document }: { document: FinanceNativeDocume
   const address = customer.address
   const rows = document.calculation.lines.map(line => ({ ...line,
     description: document.content.lines.find(input => input.lineId === line.lineId)?.description.value }))
-  const money = (amount: string) => nativeDocumentMoney({ currency: document.calculation.currency, amount }, i18n.language)
+  const money = (amount: string) =>
+    nativeDocumentMoney({ currency: document.calculation.currency, amount }, i18n.language)
   return <>
     <Section title={t('commercial')}>
       <p className="text-sm text-[color:var(--tx2)]">{t('historical')}</p>

@@ -20,7 +20,9 @@ export const useSubscribeWebPush = () =>
     onSuccess: (subscription, _vars, { queryClient }) => {
       queryClient.setQueryData<WebPushConfig>(
         webPushKeys.config,
-        (current) => current && { ...current, registeredEndpoints: [...new Set([...current.registeredEndpoints, subscription.endpoint])] },
+        (current) => current && {
+          ...current, registeredEndpoints: [...new Set([...current.registeredEndpoints, subscription.endpoint])]
+        },
       )
     },
   })
@@ -31,7 +33,9 @@ export const useUnsubscribeWebPush = () =>
     onSuccess: (_result, input, { queryClient }) => {
       queryClient.setQueryData<WebPushConfig>(
         webPushKeys.config,
-        (current) => current && { ...current, registeredEndpoints: current.registeredEndpoints.filter((endpoint) => endpoint !== input.endpoint) },
+        (current) => current && {
+          ...current, registeredEndpoints: current.registeredEndpoints.filter((endpoint) => endpoint !== input.endpoint)
+        },
       )
     },
   })

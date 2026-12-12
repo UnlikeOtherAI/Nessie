@@ -114,7 +114,10 @@ export const useEntitySearch = (
   })
 
   const pages = result.data?.pages
-  const hits = useMemo(() => (current && ready ? pages?.flatMap((page) => page.hits) ?? [] : []), [current, pages, ready])
+  const hits = useMemo(
+    () => (current && ready ? pages?.flatMap((page) => page.hits) ?? [] : []),
+    [current, pages, ready],
+  )
   const coverage = useMemo(() => (current && ready ? pages?.[0]?.coverage ?? [] : []), [current, pages, ready])
   const invalidCursor = isInvalidSearchCursor(result.error)
   const failed = ready && result.isError && !invalidCursor

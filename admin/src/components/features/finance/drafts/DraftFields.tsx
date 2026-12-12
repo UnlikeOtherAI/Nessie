@@ -38,7 +38,10 @@ const DraftFieldGrid = ({ fields, change, fieldId }: Pick<DraftFieldProps, 'chan
 
 export const DraftAddress = (props: DraftFieldProps & { owner: string }) => {
   const { t } = useTranslation('finance')
-  return <DraftFieldGrid fields={draftAddressFields(props, props.owner, t)} change={props.change} fieldId={props.fieldId} />
+  return <DraftFieldGrid
+    fields={draftAddressFields(props, props.owner, t)}
+    change={props.change}
+    fieldId={props.fieldId} />
 }
 
 export const DraftCommercial = (props: DraftFieldProps & { owner: string; title: string }) => {
@@ -64,7 +67,8 @@ export const DraftInitialParty = ({ reference, onSelect }: {
     if (role?.state !== 'ready' || role.role !== data.client.role || role.schemaVersion !== data.client.schemaVersion
       || data.provenance.authorityVersion !== source.provenance.authorityVersion
       || data.provenance.catalogSchemaVersion !== source.provenance.catalogSchemaVersion) return
-    if (!sameFinanceBinding(source.binding, data.binding) || !sameFinanceReference(reference, data.client.reference)) return
+    if (!sameFinanceBinding(source.binding, data.binding)
+      || !sameFinanceReference(reference, data.client.reference)) return
     sent.current = true; onSelect(data.client)
   }, [capabilities, onSelect, reference, resolution, source])
   return <FinanceClientState state={resolution.isError ? financeFailureState(resolution.error)

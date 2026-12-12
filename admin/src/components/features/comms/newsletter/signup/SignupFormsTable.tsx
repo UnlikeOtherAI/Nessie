@@ -126,7 +126,12 @@ export const SignupFormsTable = ({ forms, lists, loading = false, onDelete, onOp
 
 /** Newsletter › Signup forms: the team's forms, or an empty state offering the first one. */
 export const SignupFormsTab = ({ forms, lists, onCreate, onDelete, onOpen }: {
-  forms: { data: NewsletterSignupForm[] | undefined; isError: boolean; isLoading: boolean; refetch: () => Promise<unknown> }
+  forms: {
+    data: NewsletterSignupForm[] | undefined
+    isError: boolean
+    isLoading: boolean
+    refetch: () => Promise<unknown>
+  }
   lists: readonly CommsContactList[]
   onCreate: () => void
   onDelete: (id: string) => void

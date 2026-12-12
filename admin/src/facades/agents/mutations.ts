@@ -107,7 +107,10 @@ export const useUpdateAgentAvatar = () =>
 export const useGenerateAgentAvatar = () =>
   useApiMutation<
     { avatarAttachmentId: string; avatarBackgroundColor: AgentAvatarBackgroundColor },
-    { agentId: string; instructions?: string; name?: string; role?: string; style?: AgentAvatarStyle; systemPrompt?: string }
+    {
+      agentId: string; instructions?: string; name?: string; role?: string
+      style?: AgentAvatarStyle; systemPrompt?: string
+    }
   >({
     mutationFn: (api, { agentId, ...body }) => api.post(`/api/agents/${agentId}/avatar/generate`, body),
   })

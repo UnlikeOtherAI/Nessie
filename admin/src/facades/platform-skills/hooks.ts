@@ -170,6 +170,7 @@ export const usePlatformSkillMutation = () =>
   >({
     waitForInvalidation: true,
     invalidate: [platformSkillKeys.all],
-    mutationFn: async (api, input) => MUTATION_SCHEMAS[input.result].parse(await api[input.method]<unknown>(input.path, input.body)),
+    mutationFn: async (api, input) =>
+      MUTATION_SCHEMAS[input.result].parse(await api[input.method]<unknown>(input.path, input.body)),
     onError: (error, _variables, { queryClient }) => revoke(queryClient, error),
   })

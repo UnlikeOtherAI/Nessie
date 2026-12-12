@@ -39,7 +39,8 @@ const ConversationOriginChips = ({ conversationId }: { conversationId: string })
   const latestBatch = useOutreachBatches({ conversationId }).data?.pages[0]?.rows[0]
   const outbox = useOutboxItems({ conversationId })
   const sent = outbox.data?.items[0]
-  const showOutbox = !commsReadAccessDenied(outbox) && Boolean(sent?.requestTitle) && sent?.sent?.conversationId === conversationId
+  const showOutbox = !commsReadAccessDenied(outbox) && Boolean(sent?.requestTitle)
+    && sent?.sent?.conversationId === conversationId
   const tickets = useConversationTickets(conversationId).data
   return (
     <>

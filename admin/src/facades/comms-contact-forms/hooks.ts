@@ -61,7 +61,8 @@ const useContactFormMutation = <TData, TVariables>(
   useApiMutation<TData, TVariables>({
     mutationFn,
     onError: quiet,
-    onSettled: (_data, _error, _vars, { queryClient }) => queryClient.invalidateQueries({ queryKey: contactFormKeys.all }),
+    onSettled: (_data, _error, _vars, { queryClient }) =>
+      queryClient.invalidateQueries({ queryKey: contactFormKeys.all }),
     onSuccess: options?.keepForm
       ? (form, _vars, { queryClient }) => {
           const record = form as ContactForm
@@ -79,12 +80,15 @@ export const useCreateContactForm = () =>
 
 export const useUpdateContactForm = () =>
   useContactFormMutation<ContactForm, { id: string; patch: ContactFormUpdate }>(
-    async (api, { id, patch }) => ContactFormSchema.parse(await api.patch(CONTACT_FORM_ROUTES.form(encodeURIComponent(id)), patch)),
+    async (api, { id, patch }) =>
+      ContactFormSchema.parse(await api.patch(CONTACT_FORM_ROUTES.form(encodeURIComponent(id)), patch)),
     { keepForm: true, scope: { id: 'contact-form-update' } },
   )
 
 export const useDeleteContactForm = () =>
-  useContactFormMutation<unknown, string>((api, id) => api.delete(CONTACT_FORM_ROUTES.form(encodeURIComponent(id)), { delete: true }))
+  useContactFormMutation<unknown, string>(
+    (api, id) => api.delete(CONTACT_FORM_ROUTES.form(encodeURIComponent(id)), { delete: true }),
+  )
 
 export const useMarkSubmissionRead = () =>
   useContactFormMutation<unknown, { formId: string; submissionId: string }>(

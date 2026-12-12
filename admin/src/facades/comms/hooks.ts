@@ -125,7 +125,9 @@ export const useRetryCommsFiles = () =>
 
 export const useCommsMutation = (id: string) => {
   const keys = [customerCommsKeys.conversation(id), customerCommsKeys.all] as const
-  const refreshOnError = async (_e: Error, _v: unknown, { queryClient }: { queryClient: ReturnType<typeof useQueryClient> }) => {
+  const refreshOnError = async (
+    _e: Error, _v: unknown, { queryClient }: { queryClient: ReturnType<typeof useQueryClient> }
+  ) => {
     await Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })))
   }
   const base = `/api/comms/conversations/${encodeURIComponent(id)}`

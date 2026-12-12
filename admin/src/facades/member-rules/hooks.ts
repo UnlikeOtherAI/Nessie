@@ -75,7 +75,9 @@ export const useUpdateMemberAgentHours = (userId: string) => {
   return useApiMutation<MemberAgentHours, UpdateMemberAgentHoursBody>({
     mutationFn: (api, body) => api.put<MemberAgentHours>(`${memberPath(userId)}/agent-hours`, body),
     onSuccess: (saved, _body, { queryClient }) => {
-      queryClient.setQueryData<MemberAgentHours>(memberRulesKeys.hours(teamId, userId), (current) => ({ ...current, ...saved }))
+      queryClient.setQueryData<MemberAgentHours>(
+        memberRulesKeys.hours(teamId, userId), (current) => ({ ...current, ...saved }),
+      )
     },
   })
 }

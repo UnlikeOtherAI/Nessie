@@ -24,7 +24,8 @@ export function useCashPage(
       && !(area === 'templates' && filters.templateId && (result.rows.length !== 1 || result.rows[0]?.id !== filters.templateId))
       && !(area === 'schedules' && filters.scheduleId && (result.rows.length !== 1 || result.rows[0]?.id !== filters.scheduleId))
       && !(area === 'transactions' && (filters.entryId
-        ? result.selectedEntry?.id !== filters.entryId || (filters.accountId && result.selectedEntry.accountId !== filters.accountId)
+        ? result.selectedEntry?.id !== filters.entryId
+          || (filters.accountId && result.selectedEntry.accountId !== filters.accountId)
         : filters.accountId && result.selectedAccount?.id !== filters.accountId)),
   })
 }
@@ -33,7 +34,13 @@ export function useCashPage(
 export const submitCash = (api: ApiClient, command: FinanceCashCommand, canUse: () => boolean) =>
   submitCashOperation(api, '/api/finance/cash', 'cash', command, canUse)
 
-export const submitCashOperation = (api: ApiClient, path: string, operation: string, command: object, canUse: () => boolean) =>
+export const submitCashOperation = (
+  api: ApiClient,
+  path: string,
+  operation: string,
+  command: object,
+  canUse: () => boolean,
+) =>
   submitFinanceOperation(api, path, operation, command, canUse, value => FinanceCashResultSchema.parse(value))
 
 export async function submitFinanceOperation<Result extends { key: string }>(
@@ -89,7 +96,9 @@ export async function reviewBankStatement(
   return runInAdmittedTeamContent(readTeamContentContext(), async () => {
     if (!canUse()) throw new Error('unavailable')
     const result = FinanceCashStatementReviewSchema.parse(await api.post('/api/finance/cash/statements/review', input))
-    if (result.organizationId !== binding.organizationId || result.teamId !== binding.teamId || result.accountId !== input.accountId)
+    if (result.organizationId !== binding.organizationId
+      || result.teamId !== binding.teamId
+      || result.accountId !== input.accountId)
       throw new Error('unavailable')
     return result
   })

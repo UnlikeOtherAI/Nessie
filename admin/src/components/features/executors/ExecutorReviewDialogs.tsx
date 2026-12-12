@@ -236,7 +236,9 @@ export const ExecutorPromotionDialog = ({
       onConfirm={() => {
         if (!promotion || !confirmationToken) return
         void runAction(
-          () => confirmPromotion.mutateAsync({ confirmationToken, currentPassword, promotionId: promotion.promotionId }).then(() => undefined),
+          () => confirmPromotion.mutateAsync({
+            confirmationToken, currentPassword, promotionId: promotion.promotionId
+          }).then(() => undefined),
           t('review.promoteFailed'),
         )
       }}
@@ -244,7 +246,9 @@ export const ExecutorPromotionDialog = ({
       onReject={() => {
         if (!promotion || !confirmationToken) return
         void runAction(
-          () => rejectPromotion.mutateAsync({ confirmationToken, promotionId: promotion.promotionId }).then(() => undefined),
+          () => rejectPromotion.mutateAsync({
+            confirmationToken, promotionId: promotion.promotionId
+          }).then(() => undefined),
           t('review.rejectPromotionFailed'),
         )
       }}
