@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { parseNewsletterSettings } from '@nessie/db'
 import {
   NEWSLETTER_PUBLIC_PATHS,
   UiLanguageSchema,
@@ -49,10 +50,11 @@ export const outreachEmailCompliance = async (
 ): Promise<OutreachEmailCompliance | null> => {
   if (input.batch.purpose !== 'marketing') return null
   const { organizationId, teamId } = input.batch
-  const [team, settings] = await Promise.all([
-    db.team.findUnique({ where: { id: teamId }, select: { name: true } }),
-    db.newsletterSettings.findFirst({ where: { organizationId, teamId }, select: { postalAddress: true } }),
-  ])
+  const team = await db.team.findFirst({
+    where: { id: teamId, project: { organizationId } },
+    select: { name: true, newsletterSettings: true },
+  })
+  const settings = parseNewsletterSettings(team?.newsletterSettings)
   const token = issueOutreachRecipientToken(input.recipient.id, input.secret)
   const lines = newsletterFooterLines({ language: outreachFooterLanguage(input.recipient.language),
     postalAddress: settings?.postalAddress ?? '', teamName: team?.name ?? '',

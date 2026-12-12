@@ -23,6 +23,8 @@ export const EPHEMERAL_TOKEN_KIND = {
   EXECUTOR_ENROLLMENT: 'executor_enrollment',
   COMMS_META_CONNECT_SESSION: 'comms_meta_connect_session',
   LOCAL_INFERENCE_CHALLENGE: 'local_inference_challenge',
+  EXECUTOR_T3_ISSUER_OFFER: 'executor_t3_issuer_offer',
+  AGENT_REFRESH_TOKEN_RETIREMENT: 'agent_refresh_token_retirement',
 } as const
 
 export type EphemeralTokenKind =

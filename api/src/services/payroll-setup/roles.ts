@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { writeAuditEntryInTransaction } from '@nessie/db'
+import { parsePayrollApproverLimits, writeAuditEntryInTransaction } from '@nessie/db'
 import { isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 import type { PayrollRoleChangeSchema } from '@nessie/schemas/finance-payroll-setup'
 import { consumeTeamMembershipSnapshot, prepareTeamMembershipSnapshot } from '@nessie/team-admin'
@@ -65,22 +65,22 @@ export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionCont
     if ((!available.length || editingSelf) && !soleAdmin) return denied()
     const rules = await tx.policyRule.findMany({ where: { organizationId: scope.organizationId, scope: 'team',
       scopeId: scope.teamId, seedKey: { startsWith: prefix } }, include: { bindings: true } })
-    const book = await tx.payrollBook.findUnique({ where: { organizationId_teamId: scope }, select: { id: true } })
+    const book = await tx.payrollBook.findUnique({ where: { organizationId_teamId: scope }, select: { id: true, approverLimits: true } })
     const departments = book && available.length ? await tx.payrollDepartment.findMany({
       where: { bookId: book.id, archived: false }, select: { id: true, name: true }, orderBy: { name: 'asc' },
     }) : []
-    const limits = book ? await tx.payrollApproverLimit.findMany({ where: { bookId: book.id } }) : []
+    const limitsMap = book ? parsePayrollApproverLimits(book.approverLimits) : {}
     const eligible = members.filter(m => m.userId === author ? soleAdmin : available.length > 0)
     const assignments = eligible.flatMap(m => {
       const owned = rules.filter(r => r.seedKey?.startsWith(prefix + m.userId + ':'))
       const roles = assignedRoles(owned, rolePrefix(scope.teamId, m.userId), m.userId)
-      const departmentIds = limits.find(l => l.actorId === m.userId)?.departmentIds ?? null
+      const departmentIds = Object.hasOwn(limitsMap, m.userId) ? limitsMap[m.userId]! : null
       if (!roles) return []
       return [{ userId: m.userId, displayName: m.displayName ?? null, assignment: { roles, departmentIds: roles.includes('approver') ? departmentIds : null } }]
     })
     const own = assignments.find(m => m.userId === author)
     const selfAssignable = own ? await payrollSelfAssignable(tx, admitted, own.assignment.roles,
-      limits.some(l => l.actorId === author)) : []
+      Object.hasOwn(limitsMap, author)) : []
     if (!change) return { ...scope, available, departments, members: assignments.map(m =>
       m.userId === author ? { ...m, selfAssignable } : m) }
     const member = assignments.find(m => m.userId === change.userId)
@@ -111,14 +111,22 @@ export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionCont
     for (const rule of existing) if (!keep.has(rule.seedKey!)) await deletePolicyRule(tx, rule.id, scope.organizationId)
     // Removing a scoped assignment must never expand an independently authored view or approval grant.
     if (!editingSelf) {
-      const retainedLimit = !desired.roles.includes('approver') && limits.some(l => l.actorId === member.userId) ? [] : desired.departmentIds
+      const retainedLimit = !desired.roles.includes('approver') && Object.hasOwn(limitsMap, member.userId) ? [] : desired.departmentIds
       if (retainedLimit !== null) {
         const record = book ?? await tx.payrollBook.create({ data: scope })
-        const where = { bookId: record.id, actorId: member.userId }
-        await tx.payrollApproverLimit.upsert({ where: { bookId_actorId: where },
-          create: { ...where, departmentIds: retainedLimit },
-          update: { departmentIds: retainedLimit } })
-      } else if (book) await tx.payrollApproverLimit.deleteMany({ where: { bookId: book.id, actorId: member.userId } })
+        const nextLimits = { ...limitsMap, [member.userId]: retainedLimit }
+        await tx.payrollBook.update({
+          where: { id: record.id },
+          data: { approverLimits: nextLimits as unknown as Prisma.InputJsonValue },
+        })
+      } else if (book && Object.hasOwn(limitsMap, member.userId)) {
+        const nextLimits = { ...limitsMap }
+        delete nextLimits[member.userId]
+        await tx.payrollBook.update({
+          where: { id: book.id },
+          data: { approverLimits: nextLimits as unknown as Prisma.InputJsonValue },
+        })
+      }
     }
     await writeAuditEntryInTransaction(tx, { ...scope, actorId: author, actorType: 'user', resourceType: 'policy',
       resourceId: member.userId, requestId: actor.actionContext.requestId, action: 'policy.updated', outcome: 'success',

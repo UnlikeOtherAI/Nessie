@@ -40,7 +40,7 @@ const prismaWith = (grant: boolean) => ({
       dueDate: '2026-11-24', title: 'Zavolat' }),
     entry('00000000-0000-4000-8000-0000000000b1', 1, { kind: 'stage', stage: 'Nabídka odeslána' }),
   ] },
-  commsMessageScreening: { findMany: async () => [] },
+  commsMessage: { findMany: async () => [] },
   commsEndpointGrant: { findMany: async () => grant ? [{ endpointId: ENDPOINT }] : [] },
   commsStream: { findMany: async () => [{ id: STREAM, customerDisplayName: 'Jana Nováková' }] },
 }) as unknown as PrismaClient

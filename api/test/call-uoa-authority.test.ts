@@ -136,7 +136,7 @@ databaseTest('bound calls use the original selected-team source and canonical pe
     payload: { token } })
   await prisma.uoaAssuranceCredential.update({ where: { id: recipient.id }, data: { revokedAt: new Date() } })
   await assert.rejects(acceptCallInvite(prisma, call.id, invitee.id, scope), /Call authority denied/)
-  assert.equal((await prisma.callInvite.findFirstOrThrow({ where: { callId: call.id, userId: invitee.id } })).state, 'ringing')
+  assert.equal((await prisma.callParticipant.findFirstOrThrow({ where: { callId: call.id, userId: invitee.id } })).inviteState, 'ringing')
   assert.equal(requests, before)
   const fresh = await prepare(invitee)
   assert.equal((await respond(oldToken)).statusCode, 401, 'a later login cannot adopt the endpoint’s withdrawn source')

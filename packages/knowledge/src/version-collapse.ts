@@ -144,6 +144,6 @@ export const autosaveChangesContent = async (
   if (update.title !== undefined && update.title !== page.title) return true
   if (update.summary !== undefined && update.summary !== page.summary) return true
   if (update.labels === undefined) return false
-  const stored = await tx.pageLabel.findMany({ where: { pageId: page.id }, select: { name: true } })
-  return labelNames(update.labels) !== labelNames(stored.map((label) => label.name))
+  const stored = await tx.knowledgePage.findUnique({ where: { id: page.id }, select: { labels: true } })
+  return labelNames(update.labels) !== labelNames(stored?.labels ?? [])
 }

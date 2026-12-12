@@ -29,24 +29,24 @@ export const handleCallRingTimeout = async (
       select: {
         channelId: true,
         id: true,
-        invites: { select: { id: true, state: true, userId: true } },
+        participants: { where: { inviteState: { not: null } }, select: { id: true, inviteState: true, userId: true } },
         startedBy: { select: { id: true } },
         status: true,
       },
     })
-    if (!call || call.status !== 'ringing' || call.invites.some((invite) => invite.state === 'accepted')) return null
+    if (!call || call.status !== 'ringing' || call.participants.some((invite) => invite.inviteState === 'accepted')) return null
 
     const transitioned = await tx.call.updateMany({
       where: { id: callId, status: 'ringing' },
       data: { endedAt: new Date(), revision: { increment: 1 }, status: 'missed' },
     })
     if (transitioned.count !== 1) return null
-    const missedInviteeIds = call.invites
-      .filter((invite) => invite.state === 'ringing')
+    const missedInviteeIds = call.participants
+      .filter((invite) => invite.inviteState === 'ringing')
       .map((invite) => invite.userId)
-    await tx.callInvite.updateMany({
-      where: { callId, state: 'ringing' },
-      data: { respondedAt: new Date(), state: 'missed' },
+    await tx.callParticipant.updateMany({
+      where: { callId, inviteState: 'ringing' },
+      data: { respondedAt: new Date(), inviteState: 'missed' },
     })
 
     const threadId = await ensureDefaultThread(tx as unknown as PrismaClient, call.channelId)
@@ -147,8 +147,8 @@ export const sweepExpiredActiveCalls = async (
       if (updated.count !== 1) return null
       const ringingInviteeIds = (await tx.call.findUniqueOrThrow({
         where: { id: candidate.id },
-        select: { invites: { where: { state: 'ringing' }, select: { userId: true } } },
-      })).invites.map((invite) => invite.userId)
+        select: { participants: { where: { inviteState: 'ringing' }, select: { userId: true } } },
+      })).participants.map((invite) => invite.userId)
       await enqueueCallRingCancellation(tx, { callId: candidate.id, userIds: ringingInviteeIds })
       return { callId: candidate.id, ringingInviteeIds }
     })

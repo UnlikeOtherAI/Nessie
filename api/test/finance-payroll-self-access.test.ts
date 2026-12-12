@@ -120,16 +120,16 @@ requireDb('self-assignment requires one verified team admin at save, independent
 requireDb('self-assignment preserves departmental limits and explicit payroll denials', async t => {
   const { db, scope, me, other, app, read, body, put } = await fixture(t)
   const book = await db.payrollBook.create({ data: scope })
-  const limit = { bookId: book.id, actorId: me.userId }, departmentIds = [randomUUID()]
-  await db.payrollApproverLimit.create({ data: { ...limit, departmentIds } })
+  const departmentIds = [randomUUID()]
+  await db.payrollBook.update({ where: { id: book.id }, data: { approverLimits: { [me.userId]: departmentIds } } })
   assert.deepEqual((await read()).members[0].selfAssignable, ['setup'])
   assert.equal((await put(body(none, duties))).statusCode, 403)
   assert.equal((await put(body(none, assignment('approver')))).statusCode, 403)
   assert.equal((await put(body(none, setup))).statusCode, 200)
-  const retained = await db.payrollApproverLimit.findUniqueOrThrow({ where: { bookId_actorId: limit } })
-  assert.deepEqual(retained.departmentIds, departmentIds)
+  const retainedBook = await db.payrollBook.findUniqueOrThrow({ where: { id: book.id }, select: { approverLimits: true } })
+  assert.deepEqual((retainedBook.approverLimits as Record<string, string[]>)[me.userId], departmentIds)
   assert.equal((await app.inject(base)).statusCode, 403)
-  await db.payrollApproverLimit.delete({ where: { bookId_actorId: limit } })
+  await db.payrollBook.update({ where: { id: book.id }, data: { approverLimits: {} } })
   await createPolicyRule(db, { organizationId: scope.organizationId, scope: 'team', scopeId: scope.teamId,
     resourceType: 'finance_payroll_run', action: 'approve', effect: 'deny', createdBy: other.userId,
     bindings: [{ actorType: 'user', actorId: me.userId }] })

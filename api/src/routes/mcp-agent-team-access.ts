@@ -1,5 +1,11 @@
+import { randomUUID } from 'node:crypto'
 import type { FastifyInstance } from 'fastify'
 import { Prisma } from '@prisma/client'
+import {
+  parseAgentAccessCredentialTeams,
+  parseAgentAuthMailboxes,
+  serializeAgentAccessCredentialTeams,
+} from '@nessie/db'
 import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { agentGrantDeps, issueAgentConnectionGrant, revokeAgentConnectionGrants } from '../services/mcp-agent/agent-connection-grant.js'
@@ -44,12 +50,42 @@ export const registerMcpTeamAccessRoutes = (app: FastifyInstance, deps: RouteDep
       if (!live || live.tokenVersion !== (await tx.user.findUnique({ where: { id: live.userId },
         select: { tokenVersion: true } }))?.tokenVersion) return { ok: false }
       if (live.blockedOrgIds.includes(actor.tenant.organizationId)) return { ok: false }
-      if (selections.length) await tx.agentAccessCredentialMailbox.createMany({
-        data: mailboxGrantRows(selections).map(row => ({ ...row, credentialId: live.id })), skipDuplicates: true,
-      })
-      if ((live.allTeams && body.mode === 'all') || (body.mode === 'current' && (live.teamId === teamId || await tx.agentAccessCredentialTeam.findUnique({
-        where: { credentialId_teamId: { credentialId: live.id, teamId } },
-      })))) return { ok: true }
+      let currentMailboxes = parseAgentAuthMailboxes(live.mailboxes)
+      let mailboxesChanged = false
+      if (selections.length) {
+        const existingKeys = new Set(currentMailboxes.map((row) =>
+          `${row.teamId}:${row.mailboxConnectionId ?? ''}:${row.commsConnectionId ?? ''}`,
+        ))
+        const nowIso = new Date().toISOString()
+        for (const row of mailboxGrantRows(selections)) {
+          const key = `${row.teamId}:${row.mailboxConnectionId ?? ''}:${row.commsConnectionId ?? ''}`
+          if (existingKeys.has(key)) continue
+          existingKeys.add(key)
+          currentMailboxes = [
+            ...currentMailboxes,
+            {
+              id: randomUUID(),
+              teamId: row.teamId,
+              source: row.source,
+              mailboxConnectionId: row.mailboxConnectionId ?? null,
+              commsConnectionId: row.commsConnectionId ?? null,
+              ownerUserId: row.ownerUserId ?? null,
+              sourceRevision: row.sourceRevision,
+              providerAccountId: row.providerAccountId ?? null,
+              createdAt: nowIso,
+            },
+          ]
+          mailboxesChanged = true
+        }
+        if (mailboxesChanged) {
+          await tx.agentAccessCredential.update({
+            where: { id: live.id },
+            data: { mailboxes: currentMailboxes as unknown as Prisma.InputJsonValue },
+          })
+        }
+      }
+      const currentTeams = parseAgentAccessCredentialTeams(live.teams)
+      if ((live.allTeams && body.mode === 'all') || (body.mode === 'current' && (live.teamId === teamId || currentTeams.some((entry) => entry.teamId === teamId)))) return { ok: true }
       const identity = actor.actionContext.uoaIdentity
       const allTeams = body.mode === 'all'
       const issued = identity && await issueAgentConnectionGrant(tx, authority, {
@@ -61,11 +97,24 @@ export const registerMcpTeamAccessRoutes = (app: FastifyInstance, deps: RouteDep
           ...(issued ? { uoaIdentity: issued.identity as never } : {}) } })
         return { ok: true, previous: replayableUoaIdentity(live.uoaIdentity)?.assuranceCredentialId }
       }
-      if (!live.reachedOrgIds.includes(actor.tenant.organizationId)) await tx.agentAccessCredential.update({
-        where: { id: live.id }, data: { reachedOrgIds: { push: actor.tenant.organizationId } },
+      const nextTeams = [
+        ...currentTeams,
+        {
+          teamId,
+          projectId: tenant.projectId,
+          uoaIdentity: (identity ? (issued?.identity ?? identity) : null) as Prisma.JsonValue | null,
+          createdAt: new Date(),
+        },
+      ]
+      await tx.agentAccessCredential.update({
+        where: { id: live.id },
+        data: {
+          teams: serializeAgentAccessCredentialTeams(nextTeams),
+          ...(!live.reachedOrgIds.includes(actor.tenant.organizationId)
+            ? { reachedOrgIds: { push: actor.tenant.organizationId } }
+            : {}),
+        },
       })
-      await tx.agentAccessCredentialTeam.create({ data: { teamId, credentialId: live.id, projectId: tenant.projectId,
-        ...(identity ? { uoaIdentity: (issued?.identity ?? identity) as never } : {}) } })
       return { ok: true }
     }, { timeout: 30_000 }).catch(error => {
       if (error instanceof TeamGrantUnavailable) return { ok: false, previous: undefined }

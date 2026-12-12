@@ -74,19 +74,47 @@ export const prepareT3PairedLaunchOrigin = async (
   tx: T3CredentialDb, actor: AuthorizedActionContext, target: T3PairedLaunchTarget, command: T3PairedLaunchCommand,
   mint: boolean,
 ): Promise<T3PairedLaunchOrigin | undefined> => {
-  if (!mint && !await tx.t3PairedLaunchOccurrence.findFirst({ where: {
-    executorId: target.executorId, environmentId: target.environmentId, commandId: command.commandId,
-    grant: { credentialId: actor.actionContext.agentCredentialId!, teamId: actor.tenant.teamId! },
-  }, select: { grantId: true } })) return undefined
+  if (!mint) {
+    const existingOcc = await tx.operationReceipt.findUnique({
+      where: {
+        scopeKind_scopeId_operationKey: {
+          scopeKind: 't3_paired_launch_occurrence',
+          scopeId: `${target.executorId}:${target.environmentId}`,
+          operationKey: command.commandId,
+        },
+      },
+      select: { status: true },
+    })
+    if (!existingOcc?.status) return undefined
+    const matchingGrant = await tx.t3PairedLaunchGrant.findFirst({
+      where: {
+        id: existingOcc.status,
+        credentialId: actor.actionContext.agentCredentialId!,
+        teamId: actor.tenant.teamId!,
+      },
+      select: { id: true },
+    })
+    if (!matchingGrant) return undefined
+  }
   const grant = await readT3PairedLaunchGrant(tx, actor, target)
   const commandId = command.commandId
   const requestDigest = t3PairedLaunchInputDigest(command.input)
-  const where = { grantId_commandId: { grantId: grant.id, commandId } }
-  const existing = await tx.t3PairedLaunchOccurrence.findUnique({ where })
+  const receiptKey = {
+    scopeKind_scopeId_operationKey: {
+      scopeKind: 't3_paired_launch_occurrence',
+      scopeId: `${target.executorId}:${target.environmentId}`,
+      operationKey: commandId,
+    },
+  }
+  const existing = await tx.operationReceipt.findUnique({ where: receiptKey })
   if (existing) {
-    if (existing.requestDigest !== requestDigest) return denied()
+    const payload = (existing.payload && typeof existing.payload === 'object' && !Array.isArray(existing.payload))
+      ? existing.payload as Record<string, unknown> : {}
+    if (existing.status !== grant.id || existing.inputHash !== requestDigest || !existing.id || typeof payload.triggerId !== 'string') {
+      return denied()
+    }
     return {
-      grantId: grant.id, commandId, triggerId: existing.triggerId, deliveryId: existing.deliveryId, requestDigest,
+      grantId: grant.id, commandId, triggerId: payload.triggerId, deliveryId: existing.id, requestDigest,
     }
   }
   if (!mint) return denied()
@@ -94,26 +122,47 @@ export const prepareT3PairedLaunchOrigin = async (
     kind: 'paired_t3_launch', subjectId: target.environmentId, actionKey: JSON.stringify([grant.id, commandId]),
     binding: { grantId: grant.id, credentialId: grant.credentialId, executorId: target.executorId, requestDigest },
   })
-  const row = await tx.t3PairedLaunchOccurrence.upsert({ where, update: {}, create: {
-    grantId: grant.id, executorId: target.executorId, environmentId: target.environmentId,
-    commandId, requestDigest, triggerId: receipt.triggerId, deliveryId: receipt.triggerDeliveryId,
-  } })
-  if (row.requestDigest !== requestDigest) return denied()
-  return { grantId: grant.id, commandId, triggerId: row.triggerId, deliveryId: row.deliveryId, requestDigest }
+  const row = await tx.operationReceipt.upsert({
+    where: receiptKey,
+    update: {},
+    create: {
+      scopeKind: 't3_paired_launch_occurrence',
+      scopeId: `${target.executorId}:${target.environmentId}`,
+      operationKey: commandId,
+      id: receipt.triggerDeliveryId,
+      inputHash: requestDigest,
+      status: grant.id,
+      payload: {
+        grantId: grant.id,
+        executorId: target.executorId,
+        environmentId: target.environmentId,
+        triggerId: receipt.triggerId,
+      },
+    },
+  })
+  const rowPayload = (row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload))
+    ? row.payload as Record<string, unknown> : {}
+  if (row.status !== grant.id || row.inputHash !== requestDigest || !row.id || typeof rowPayload.triggerId !== 'string') {
+    return denied()
+  }
+  return { grantId: grant.id, commandId, triggerId: rowPayload.triggerId, deliveryId: row.id, requestDigest }
 }
 
 export const consumeT3PairedLaunchOrigin = async (
   tx: T3CredentialDb, actor: AuthorizedActionContext, target: T3PairedLaunchTarget, origin: T3PairedLaunchOrigin,
 ) => {
   const grant = await readT3PairedLaunchGrant(tx, actor, target, origin.grantId)
+  const scopeId = `${grant.executorId}:${grant.environmentId}`
   const [result] = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
-    SELECT delivery.id FROM t3_paired_launch_occurrences occurrence
-    JOIN agent_trigger_deliveries delivery ON delivery.id = occurrence.delivery_id
+    SELECT delivery.id FROM operation_receipts occurrence
+    JOIN agent_trigger_deliveries delivery ON delivery.id = occurrence.id
     JOIN agent_triggers trigger ON trigger.id = delivery.trigger_id
-    WHERE occurrence.grant_id = ${grant.id}::uuid AND occurrence.command_id = ${origin.commandId}
-      AND occurrence.executor_id = ${grant.executorId}::uuid AND occurrence.environment_id = ${grant.environmentId}
-      AND occurrence.delivery_id = ${origin.deliveryId}::uuid AND trigger.id = ${origin.triggerId}::uuid
-      AND occurrence.request_digest = ${origin.requestDigest}
+    WHERE occurrence.scope_kind = 't3_paired_launch_occurrence'
+      AND occurrence.scope_id = ${scopeId}
+      AND occurrence.operation_key = ${origin.commandId}
+      AND occurrence.status = ${grant.id}
+      AND occurrence.id = ${origin.deliveryId}::uuid AND trigger.id = ${origin.triggerId}::uuid
+      AND occurrence.input_hash = ${origin.requestDigest}
       AND trigger.agent_id = ${grant.agentId}::uuid AND delivery.source = 'explicit_human_start'
       AND delivery.payload->>'kind' = 'paired_t3_launch' AND delivery.payload->>'grantId' = ${grant.id}
       AND delivery.payload->>'actorId' = ${grant.reviewerId} AND delivery.payload->>'teamId' = ${grant.teamId}

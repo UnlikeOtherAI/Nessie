@@ -76,11 +76,11 @@ export const readConversationRecords = async (
         failureReason: true, createdAt: true, settledAt: true, endpointId: true, streamId: true,
         clientRecordRef: true, agent: { select: { id: true, name: true } } },
     }),
-    prisma.commsMessageScreening.findMany({
-      where: { organizationId, conversationId, state: 'done' },
+    prisma.commsMessage.findMany({
+      where: { conversationId, conversation: { organizationId }, screeningState: 'done' },
       orderBy: { createdAt: 'desc' },
       take: COMMS_CONVERSATION_RECORDS_LIMIT,
-      select: { messageId: true, state: true, verdict: true, probability: true },
+      select: { id: true, screeningState: true, screeningVerdict: true, screeningProbability: true },
     }),
   ])
   const parsed = entries.reverse().flatMap((entry) => {
@@ -129,6 +129,9 @@ export const readConversationRecords = async (
   }
   return {
     records,
-    flaggedMessageIds: screenings.filter(commsScreeningFlagged).map((screening) => screening.messageId),
+    flaggedMessageIds: screenings
+      .map((row) => ({ messageId: row.id, state: row.screeningState!, verdict: row.screeningVerdict, probability: row.screeningProbability }))
+      .filter(commsScreeningFlagged)
+      .map((screening) => screening.messageId),
   }
 }

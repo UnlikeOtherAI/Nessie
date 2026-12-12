@@ -1,4 +1,5 @@
 import type { AgentAccessCredential, PrismaClient } from '@prisma/client'
+import { parseAgentAccessCredentialTeams } from '@nessie/db'
 import { resolveScopedSetting } from '@nessie/runtime'
 import {
   AGENT_PAIRING_SETTING_KEY, agentPairingAllowed, AuthorizedActionContextSchema,
@@ -65,14 +66,14 @@ const teamNames = async (prisma: PrismaClient, ids: string[], organizationId?: s
 
 export const agentConnectionTeams = async (
   prisma: PrismaClient,
-  credential: Pick<AgentAccessCredential, 'id' | 'projectId' | 'teamId' | 'uoaIdentity'>,
+  credential: Pick<AgentAccessCredential, 'id' | 'projectId' | 'teamId' | 'uoaIdentity'> & { teams?: AgentAccessCredential['teams'] },
   displayNames = true,
 ): Promise<AgentConnectionTeam[]> => {
-  const further = await prisma.agentAccessCredentialTeam.findMany({
-    orderBy: { createdAt: 'asc' },
-    select: { projectId: true, teamId: true, uoaIdentity: true },
-    where: { credentialId: credential.id },
-  })
+  const rawTeams = credential.teams !== undefined
+    ? credential.teams
+    : (await prisma.agentAccessCredential.findUnique({ where: { id: credential.id }, select: { teams: true } }))?.teams
+  const further = parseAgentAccessCredentialTeams(rawTeams)
+    .sort((left, right) => left.createdAt.getTime() - right.createdAt.getTime())
   const listed = [
     ...(credential.teamId
       ? [{ home: true, projectId: credential.projectId, teamId: credential.teamId,
@@ -227,21 +228,29 @@ export type ConnectionTeamName = { id: string; name: string }
 /** Each connection's teams by name, the approving team first, for the Programs lists. */
 export const connectionTeamNames = async (
   prisma: PrismaClient,
-  credentials: Pick<AgentAccessCredential, 'id' | 'teamId'>[],
+  credentials: Array<Pick<AgentAccessCredential, 'id' | 'teamId'> & { teams?: AgentAccessCredential['teams'] }>,
   organizationId?: string,
 ): Promise<Map<string, ConnectionTeamName[]>> => {
-  const further = await prisma.agentAccessCredentialTeam.findMany({
-    orderBy: { createdAt: 'asc' },
-    select: { credentialId: true, teamId: true },
-    where: { credentialId: { in: credentials.map(({ id }) => id) } },
-  })
+  const missingIds = credentials.filter((c) => c.teams === undefined).map(({ id }) => id)
+  const fetched = missingIds.length > 0
+    ? await prisma.agentAccessCredential.findMany({
+        select: { id: true, teams: true },
+        where: { id: { in: missingIds } },
+      })
+    : []
+  const teamsById = new Map(fetched.map((row) => [row.id, row.teams]))
   const teamIds = new Map(credentials.map((credential) => [
     credential.id,
     credential.teamId ? [credential.teamId] : [],
   ]))
-  for (const row of further) {
-    const ids = teamIds.get(row.credentialId)
-    if (ids && !ids.includes(row.teamId)) ids.push(row.teamId)
+  for (const credential of credentials) {
+    const rawTeams = credential.teams !== undefined ? credential.teams : teamsById.get(credential.id)
+    const further = parseAgentAccessCredentialTeams(rawTeams)
+      .sort((left, right) => left.createdAt.getTime() - right.createdAt.getTime())
+    const ids = teamIds.get(credential.id)
+    for (const row of further) {
+      if (ids && !ids.includes(row.teamId)) ids.push(row.teamId)
+    }
   }
   const names = await teamNames(prisma, [...new Set([...teamIds.values()].flat())], organizationId)
   return new Map([...teamIds].map(([credentialId, ids]) => [

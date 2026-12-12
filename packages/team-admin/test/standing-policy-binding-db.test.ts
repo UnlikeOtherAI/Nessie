@@ -171,13 +171,15 @@ dbTest('each of the six checks refuses on its own, with an audit row and a deliv
     await refusedFor('terms_changed')
     await prisma.agentTrigger.update({ where: { id: world.triggerId }, data: { config: trigger.config as object } })
     // And the machine still digests to what was pinned.
-    await prisma.executorStandingPolicyExecutor.updateMany({
-      where: { policyId }, data: { descriptorConfigDigest: `sha256:${'9'.repeat(64)}` },
-    })
+    const setPoolDigest = async (digest: string) => {
+      const row = await prisma.executorStandingPolicy.findUniqueOrThrow({ where: { id: policyId }, select: { executors: true } })
+      const entries = (Array.isArray(row.executors) ? row.executors : []).map((entry) =>
+        ({ ...(entry as Record<string, unknown>), descriptorConfigDigest: digest }))
+      await prisma.executorStandingPolicy.update({ where: { id: policyId }, data: { executors: entries } })
+    }
+    await setPoolDigest(`sha256:${'9'.repeat(64)}`)
     await refusedFor('terms_changed')
-    await prisma.executorStandingPolicyExecutor.updateMany({
-      where: { policyId }, data: { descriptorConfigDigest: `sha256:${'a'.repeat(64)}` },
-    })
+    await setPoolDigest(`sha256:${'a'.repeat(64)}`)
     // 3. The author is still a live member who can edit the board.
     await prisma.projectMember.deleteMany({ where: { projectId: world.projectId, userId: world.authorId } })
     await refusedFor('author_unavailable')

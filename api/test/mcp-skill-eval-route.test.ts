@@ -30,7 +30,7 @@ const endpoint = async (t: { after: (fn: () => Promise<void>) => void }, mode: '
     else process.env[SKILL_EVAL_SETTING] = before
   }
   const prisma = {
-    agentAccessCredentialTeam: { findMany: async () => [] },
+    agentAccessCredential: { findUnique: async () => ({ teams: [] }) },
     team: { findMany: async () => [{ id: HOME, name: 'Home' }], findUnique: async () => null, findFirst: async () => null },
   } as unknown as PrismaClient
   const app = Fastify()

@@ -95,7 +95,7 @@ dbTest('bound UOA independently admits two org pairings with real assurance and 
   const first = await f.attach(0), second = await f.attach(1)
   assert.ok(first && second)
   assert.equal(first.resourceId, second.resourceId)
-  assert.equal(await f.prisma.localInferenceResourceEnrollment.count({ where: { resourceId: first.resourceId } }), 2)
+  assert.equal(await f.prisma.localInferenceHost.count({ where: { enrolledResourceId: first.resourceId } }), 2)
   assert.equal(await f.prisma.organizationMember.count({ where: { userId: f.person.id } }), 0)
   assert.equal(await f.prisma.teamMember.count({ where: { userId: f.person.id } }), 0)
   assert.deepEqual(await f.prisma.user.findUnique({ where: { id: f.person.id },
@@ -124,7 +124,7 @@ for (const scenario of ['unavailable', 'revoked', 'missing-membership', 'missing
     if (scenario === 'authority-changed-before-consume') await f.prisma.executor.update({
       where: { id: f.hosts[1]!.executorId! }, data: { activeConnectionEpoch: 2n } })
     await assert.rejects(f.attach(1, prepared))
-    assert.equal(await f.prisma.localInferenceResourceEnrollment.count({ where: { resourceId: first.resourceId } }), 1)
+    assert.equal(await f.prisma.localInferenceHost.count({ where: { enrolledResourceId: first.resourceId } }), 1)
     assert.deepEqual(await f.prisma.localInferenceResource.findUniqueOrThrow({
       where: { id: first.resourceId },
     }), before)

@@ -60,7 +60,7 @@ export const endStandingPoliciesForExecutorInTransaction = async (
   actor: input.actor,
   reason: input.reason,
   where: {
-    executors: { some: { executorId: input.executorId } },
+    executorIds: { has: input.executorId },
     ...(input.only && 'agentId' in input.only ? { agentId: input.only.agentId } : {}),
     ...(input.only && 'actorUserId' in input.only ? { authorUserId: input.only.actorUserId } : {}),
   },

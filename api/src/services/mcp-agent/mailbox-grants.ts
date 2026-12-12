@@ -1,5 +1,5 @@
-import { createHash } from 'node:crypto'
-import { parseAgentAuthMailboxes } from '@nessie/db'
+import { createHash, randomUUID } from 'node:crypto'
+import { parseAgentAccessCredentialTeams, parseAgentAuthMailboxes } from '@nessie/db'
 import { isLiveCommsTeamMember } from '@nessie/runtime'
 import type { AgentAccessScope, Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -71,13 +71,14 @@ const bindsTo = (grant: GrantRow, binding: MailboxSourceBinding | undefined): bi
 
 const liveGrants = async (
   prisma: PrismaClient,
-  input: { credentialId: string; teamId: string; actor: NonNullable<ReturnType<typeof mailActorOf>> },
+  input: { credentialId: string; teamId: string; actor: NonNullable<ReturnType<typeof mailActorOf>>; mailboxes?: Prisma.JsonValue },
 ): Promise<GrantedMailbox[]> => {
-  const grants = await prisma.agentAccessCredentialMailbox.findMany({
-    orderBy: { createdAt: 'asc' },
-    select: grantSelect,
-    where: { credentialId: input.credentialId, teamId: input.teamId },
-  })
+  const rawMailboxes = input.mailboxes !== undefined
+    ? input.mailboxes
+    : (await prisma.agentAccessCredential.findUnique({ where: { id: input.credentialId }, select: { mailboxes: true } }))?.mailboxes
+  const grants = parseAgentAuthMailboxes(rawMailboxes)
+    .filter((grant) => grant.teamId === input.teamId)
+    .sort((left, right) => left.createdAt.localeCompare(right.createdAt))
   if (grants.length === 0) return []
   const selection = grants.flatMap(grant => {
     const id = sourceIdOf(grant)
@@ -122,7 +123,7 @@ export const listGrantedMailboxes = async (
   const mailActor = mailActorOf(actor)
   if (!credentialId || !mailActor) return []
   const credential = await prisma.agentAccessCredential.findFirst({
-    select: { allTeams: true, scopes: true, teamId: true, teams: { select: { teamId: true } } },
+    select: { allTeams: true, mailboxes: true, scopes: true, teamId: true, teams: true },
     where: {
       expiresAt: { gt: new Date() },
       id: credentialId,
@@ -130,9 +131,10 @@ export const listGrantedMailboxes = async (
       userId: mailActor.userId,
     },
   })
-  if (!credential || (!credential.allTeams && !credentialReaches(credential, mailActor.teamId))) return []
+  const parsedTeams = credential ? parseAgentAccessCredentialTeams(credential.teams) : []
+  if (!credential || (!credential.allTeams && !credentialReaches({ teamId: credential.teamId, teams: parsedTeams }, mailActor.teamId))) return []
   const explicit = hasAnyMailAccessScope(credential.scopes)
-    ? await liveGrants(prisma, { actor: mailActor, credentialId, teamId: mailActor.teamId }) : []
+    ? await liveGrants(prisma, { actor: mailActor, credentialId, teamId: mailActor.teamId, mailboxes: credential.mailboxes }) : []
   if (!inheritMailboxAccess || !hasAnyMailAccessScope(credential.scopes)
     || actor.actor.actorType !== 'user' || !await isLiveCommsTeamMember(prisma, mailActor)) return explicit
   const selected = new Set(explicit.map(({ source, accountId }) => `${source}:${accountId}`))
@@ -170,15 +172,15 @@ export const listCredentialMailboxesForOwner = async (
 ): Promise<Omit<GrantedMailbox, 'grantId'>[] | null> => {
   const mailActor = mailActorOf(actor)
   const credential = await prisma.agentAccessCredential.findFirst({
-    select: { allTeams: true, expiresAt: true, revokedAt: true, scopes: true, teamId: true,
-      teams: { select: { teamId: true } } },
+    select: { allTeams: true, expiresAt: true, mailboxes: true, revokedAt: true, scopes: true, teamId: true, teams: true },
     where: { id: credentialId, userId: actor.actor.actorId },
   })
   if (!credential) return null
+  const parsedTeams = parseAgentAccessCredentialTeams(credential.teams)
   if (!mailActor || credential.revokedAt || credential.expiresAt.getTime() <= Date.now()
     || !hasAnyMailAccessScope(credential.scopes)
-    || (!credential.allTeams && !credentialReaches(credential, mailActor.teamId))) return []
-  return (await liveGrants(prisma, { actor: mailActor, credentialId, teamId: mailActor.teamId }))
+    || (!credential.allTeams && !credentialReaches({ teamId: credential.teamId, teams: parsedTeams }, mailActor.teamId))) return []
+  return (await liveGrants(prisma, { actor: mailActor, credentialId, teamId: mailActor.teamId, mailboxes: credential.mailboxes }))
     .map(({ accountId, address, label, scope, source }) => ({ accountId, address, label, scope, source }))
 }
 
@@ -231,9 +233,23 @@ export const mintMailboxGrants = async (
       && (source.ownerUserId === null ? source.teamId === row.teamId : source.teamId === null)
   })
   if (current.length === 0) return 0
-  const created = await tx.agentAccessCredentialMailbox.createMany({
-    data: current.map((row) => ({
-      credentialId: input.credentialId,
+  const credRow = await tx.agentAccessCredential.findUnique({
+    where: { id: input.credentialId },
+    select: { mailboxes: true },
+  })
+  const existing = parseAgentAuthMailboxes(credRow?.mailboxes)
+  const existingKeys = new Set(existing.map((row) =>
+    `${row.teamId}:${row.mailboxConnectionId ?? ''}:${row.commsConnectionId ?? ''}`,
+  ))
+  const nowIso = new Date().toISOString()
+  let added = 0
+  const next = [...existing]
+  for (const row of current) {
+    const key = `${row.teamId}:${row.mailboxConnectionId ?? ''}:${row.commsConnectionId ?? ''}`
+    if (existingKeys.has(key)) continue
+    existingKeys.add(key)
+    next.push({
+      id: randomUUID(),
       teamId: row.teamId,
       source: row.source,
       commsConnectionId: row.commsConnectionId,
@@ -241,8 +257,15 @@ export const mintMailboxGrants = async (
       ownerUserId: row.ownerUserId,
       providerAccountId: row.providerAccountId,
       sourceRevision: row.sourceRevision,
-    })),
-    skipDuplicates: true,
-  })
-  return created.count
+      createdAt: nowIso,
+    })
+    added += 1
+  }
+  if (added > 0) {
+    await tx.agentAccessCredential.update({
+      where: { id: input.credentialId },
+      data: { mailboxes: next as unknown as Prisma.InputJsonValue },
+    })
+  }
+  return added
 }

@@ -74,8 +74,8 @@ test('payroll role changes isolate members, scope approvals and revoke only mana
       bindings: [{ actorType: 'user', actorId: userId }] }, ['payroll-role', team.id, userId, 'finance_payroll_run', action].join(':'))
     legacyIds.push(rule.id)
   }
-  await db.payrollApproverLimit.update({ where: { bookId_actorId: { bookId: book.id, actorId: userId } },
-    data: { departmentIds: [department.id] } })
+  await db.payrollBook.update({ where: { id: book.id },
+    data: { approverLimits: { [userId]: [department.id] } } })
   const delegate = await person(team.id)
   const lower = { ...change, previous: limited, assignment: { ...limited, roles: ['approver', 'setup'] as ('approver' | 'setup')[] } }
   const give = (action: 'bind' | 'view' | 'admin', effect: 'allow' | 'deny' = 'allow') => createPolicyRule(db, {

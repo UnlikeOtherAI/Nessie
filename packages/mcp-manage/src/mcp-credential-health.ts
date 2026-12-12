@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
+import { OPERATION_RECEIPT_SCOPE, parseAgentTriggerMcpDependencies } from '@nessie/db'
 import { McpAuthError } from '@nessie/mcp-client'
 import { recordTriggerHealthFailureInTransaction } from '@nessie/team-admin'
 import { resolveCredentialRef } from './mcp-credentials.js'
@@ -21,11 +21,25 @@ export const recordTriggerMcpDependency = async (
 ): Promise<boolean> => prisma.$transaction(async (tx) => {
   await lockCredential(tx, use)
   if (use.triggerId) {
-    await tx.agentTriggerMcpDependency.upsert({
-      where: { triggerId_instanceId: { triggerId: use.triggerId, instanceId: use.instanceId } },
-      create: { triggerId: use.triggerId, instanceId: use.instanceId, credentialRef: use.credentialRef },
-      update: { credentialRef: use.credentialRef },
+    await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${use.triggerId}::uuid FOR UPDATE`
+    const row = await tx.agentTrigger.findUnique({
+      where: { id: use.triggerId },
+      select: { mcpDependencies: true },
     })
+    if (row) {
+      const existing = parseAgentTriggerMcpDependencies(row.mcpDependencies)
+      const idx = existing.findIndex((entry) => entry.instanceId === use.instanceId)
+      const next = idx >= 0
+        ? existing.map((entry, i) => i === idx ? { ...entry, credentialRef: use.credentialRef } : entry)
+        : [...existing, { instanceId: use.instanceId, credentialRef: use.credentialRef, pausedHealthRevision: null }]
+      await tx.agentTrigger.update({
+        where: { id: use.triggerId },
+        data: {
+          mcpDependencies: next as unknown as Prisma.InputJsonValue,
+          mcpDependencyInstanceIds: [...new Set(next.map((entry) => entry.instanceId))],
+        },
+      })
+    }
   }
   const failure = await tx.operationReceipt.findUnique({
     where: { scopeKind_scopeId_operationKey: {
@@ -52,20 +66,30 @@ export const recordMcpCredentialFailure = async (
     where: { scopeKind_scopeId_operationKey: key }, create: key, update: {},
   })
   const failure = { instanceId: use.instanceId, credentialRef: use.credentialRef, failedAt: failureRow.createdAt }
-  const dependencies = await tx.agentTriggerMcpDependency.findMany({
-    where: { ...use, trigger: { enabled: true, status: 'active' } },
-    include: { trigger: true },
+  const candidateTriggers = await tx.agentTrigger.findMany({
+    where: {
+      mcpDependencyInstanceIds: { has: use.instanceId },
+      enabled: true,
+      status: 'active',
+    },
   })
-  for (const dependency of dependencies) {
+  const matchingTriggers = candidateTriggers.filter((trigger) =>
+    parseAgentTriggerMcpDependencies(trigger.mcpDependencies).some((entry) =>
+      entry.instanceId === use.instanceId && entry.credentialRef === use.credentialRef,
+    ))
+  for (const trigger of matchingTriggers) {
     const transition = await recordTriggerHealthFailureInTransaction(tx, {
-      triggerId: dependency.triggerId, onlyActive: true,
+      triggerId: trigger.id, onlyActive: true,
       error: { isReauthorizable: true, reason: CONNECTOR_CREDENTIAL_REJECTED,
         message: 'A connected app rejected its sign-in. Reconnect it, then explicitly resume this routine.' },
     })
     if (transition) {
-      await tx.agentTriggerMcpDependency.update({
-        where: { triggerId_instanceId: { triggerId: dependency.triggerId, instanceId: use.instanceId } },
-        data: { pausedHealthRevision: transition.healthRevision },
+      const next = parseAgentTriggerMcpDependencies(trigger.mcpDependencies).map((entry) =>
+        entry.instanceId === use.instanceId ? { ...entry, pausedHealthRevision: transition.healthRevision } : entry,
+      )
+      await tx.agentTrigger.update({
+        where: { id: trigger.id },
+        data: { mcpDependencies: next as unknown as Prisma.InputJsonValue },
       })
     }
   }
@@ -77,13 +101,21 @@ export const areTriggerMcpCredentialsRecovered = async (
   prisma: PrismaClient,
   input: { triggerId: string; userId: string; organizationId: string },
 ): Promise<boolean> => {
-  const dependencies = await prisma.agentTriggerMcpDependency.findMany({
-    where: { triggerId: input.triggerId }, include: { instance: true, trigger: { select: { agentId: true } } },
+  const trigger = await prisma.agentTrigger.findUnique({
+    where: { id: input.triggerId },
+    select: { agentId: true, mcpDependencies: true },
   })
+  const dependencies = parseAgentTriggerMcpDependencies(trigger?.mcpDependencies)
+  if (!trigger || dependencies.length === 0) return true
+  const instances = await prisma.mcpServerInstance.findMany({
+    where: { id: { in: dependencies.map((dep) => dep.instanceId) } },
+  })
+  const instanceById = new Map(instances.map((inst) => [inst.id, inst]))
   for (const dependency of dependencies) {
-    const instance = dependency.instance
+    const instance = instanceById.get(dependency.instanceId)
+    if (!instance) continue
     const ref = await resolveCredentialRef(prisma, instance.id, { userId: input.userId,
-      agentId: dependency.trigger.agentId, organizationId: input.organizationId, channelId: instance.scopeType === 'channel' ? instance.scopeId : undefined,
+      agentId: trigger.agentId, organizationId: input.organizationId, channelId: instance.scopeType === 'channel' ? instance.scopeId : undefined,
       teamId: instance.scopeType === 'team' ? instance.scopeId : undefined,
       projectId: instance.scopeType === 'project' ? instance.scopeId : undefined })
     if (!ref || dependency.pausedHealthRevision !== null && ref === dependency.credentialRef) return false

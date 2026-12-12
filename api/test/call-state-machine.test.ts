@@ -122,15 +122,15 @@ runDatabaseTest('declining one invite leaves the call ringing for other invitees
   assert.equal(declined.changed, true)
   assert.equal(declined.call.status, 'ringing')
   assert.equal(
-    (await prisma.callInvite.findUniqueOrThrow({
+    (await prisma.callParticipant.findUniqueOrThrow({
       where: { callId_userId: { callId: started.id, userId: firstInvitee.id } },
-    })).state,
+    })).inviteState,
     'declined',
   )
   assert.equal(
-    (await prisma.callInvite.findUniqueOrThrow({
+    (await prisma.callParticipant.findUniqueOrThrow({
       where: { callId_userId: { callId: started.id, userId: secondInvitee.id } },
-    })).state,
+    })).inviteState,
     'ringing',
   )
   assert.equal((await prisma.call.findUniqueOrThrow({ where: { id: started.id } })).status, 'ringing')

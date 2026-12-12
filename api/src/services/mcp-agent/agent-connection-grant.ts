@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 
 import type { Prisma, PrismaClient, UoaAssuranceCredential } from '@prisma/client'
+import { parseAgentAccessCredentialTeams } from '@nessie/db'
 import {
   agentGrantResource, decryptWithKeyRing, encryptWithKeyRing, isUoaAuthorizationUnavailableRejection,
   issueUoaAgentGrant, loadUoaDelegatedIdentitySettings,
@@ -169,16 +170,18 @@ const custodyIdOf = (identity: unknown): string | null => {
 
 /** After a credential is revoked locally, end every UOA grant it held (its own team and the others). */
 export const endAgentCredentialGrants = async (
-  prisma: Pick<PrismaClient, 'agentAccessCredential' | 'agentAccessCredentialTeam' | 'uoaAssuranceCredential'>,
+  prisma: Pick<PrismaClient, 'agentAccessCredential' | 'uoaAssuranceCredential'>,
   deps: AgentGrantDeps | undefined,
   credentialIds: string[],
 ): Promise<void> => {
   if (!deps || credentialIds.length === 0) return
-  const [credentials, teams] = await Promise.all([
-    prisma.agentAccessCredential.findMany({ where: { id: { in: credentialIds } }, select: { uoaIdentity: true } }),
-    prisma.agentAccessCredentialTeam.findMany({ where: { credentialId: { in: credentialIds } },
-      select: { uoaIdentity: true } }),
+  const credentials = await prisma.agentAccessCredential.findMany({
+    where: { id: { in: credentialIds } },
+    select: { uoaIdentity: true, teams: true },
+  })
+  const custodyIds = credentials.flatMap((row) => [
+    ...(custodyIdOf(row.uoaIdentity) ? [custodyIdOf(row.uoaIdentity)!] : []),
+    ...parseAgentAccessCredentialTeams(row.teams).flatMap((team) => custodyIdOf(team.uoaIdentity) ?? []),
   ])
-  const custodyIds = [...credentials, ...teams].flatMap((row) => custodyIdOf(row.uoaIdentity) ?? [])
   await revokeAgentConnectionGrants(prisma, deps, custodyIds)
 }

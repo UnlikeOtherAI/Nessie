@@ -69,9 +69,7 @@ export const importSavedReplyDrafts = async (
         WHERE page.organization_id = ${organizationId}::uuid AND page.space_id = ${spaceId}::uuid
           AND page.deleted_at IS NULL
           AND page.metadata->'commsSavedReplyImport'->>'sourceId' = ANY(${ids}::text[])
-          AND EXISTS (
-            SELECT 1 FROM page_labels label WHERE label.page_id = page.id AND label.name = ${SAVED_REPLY_LABEL}
-          )
+          AND ${SAVED_REPLY_LABEL} = ANY(page.labels)
       `
       const versions = {
         listVersions: (orgId: string, pageId: string) => provider.listVersionsInTransaction(tx, orgId, pageId),

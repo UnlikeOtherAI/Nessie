@@ -1,4 +1,5 @@
 import type { AgentAccessScope, ApprovalRequest, Prisma, PrismaClient } from '@prisma/client'
+import { parseAgentAccessCredentialTeams } from '@nessie/db'
 import { hashJsonValue } from '@nessie/runtime'
 import { FINANCE_PROPOSAL_APPROVAL_ACTIONS, type FinanceProposalApprovalAction, type AuthorizedActionContext }
   from '@nessie/schemas'
@@ -61,19 +62,21 @@ async function granted(db: FinanceProposalDb, actor: AuthorizedActionContext, cr
     id: credentialId, userId: actor.actor.actorId, revokedAt: null, expiresAt: { gt: new Date() },
     scopes: { hasEvery: ['finance_read', ...(write ? ['finance_write' as const] : []), ...extraScopes] },
     NOT: { blockedOrgIds: { has: organizationId } },
-    OR: [{ allTeams: true, reachedOrgIds: { has: organizationId } }, { organizationId, teamId },
-      { organizationId, teams: { some: { teamId } } }],
-  }, select: { tokenVersion: true, resourceTeamId: true, user: { select: { tokenVersion: true } } } })
+    OR: [{ allTeams: true, reachedOrgIds: { has: organizationId } }, { organizationId }],
+  }, select: { allTeams: true, organizationId: true, teamId: true, teams: true, tokenVersion: true, resourceTeamId: true, user: { select: { tokenVersion: true } } } })
   const teamReferences = [teamId, actor.actionContext.uoaIdentity?.teamId]
-  if (!credential || credential.tokenVersion !== credential.user.tokenVersion
+  const reachesTeam = credential
+    ? (credential.allTeams
+      || (credential.organizationId === organizationId && (credential.teamId === teamId
+        || parseAgentAccessCredentialTeams(credential.teams).some((entry) => entry.teamId === teamId))))
+    : false
+  if (!credential || !reachesTeam || credential.tokenVersion !== credential.user.tokenVersion
     || credential.resourceTeamId && !teamReferences.includes(credential.resourceTeamId))
     throw new FinanceNativeAccessError('authority_denied')
 }
 
-async function lockGrant(tx: Prisma.TransactionClient, credentialId: string, teamId: string) {
+async function lockGrant(tx: Prisma.TransactionClient, credentialId: string, _teamId: string) {
   await tx.$queryRaw`SELECT id FROM agent_access_credentials WHERE id = ${credentialId}::uuid FOR SHARE`
-  await tx.$queryRaw`SELECT team_id FROM agent_access_credential_teams
-    WHERE credential_id = ${credentialId}::uuid AND team_id = ${teamId}::uuid FOR SHARE`
 }
 
 const stateOf = (row: ApprovalRequest, hasReceipt: boolean, staleDispatchMs?: number): Status => {

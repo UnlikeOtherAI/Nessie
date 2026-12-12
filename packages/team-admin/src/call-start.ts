@@ -144,16 +144,15 @@ export const startCallForUser = async (
           startedAt: now,
           ringExpiresAt,
           revision: 0,
-          invites: {
+          participants: {
             create: liveMembers
               .filter((member) => member.userId !== input.actingUserId)
-              .map((member) => ({ userId: member.userId, state: 'ringing' })),
+              .map((member) => ({ userId: member.userId, inviteState: 'ringing' })),
           },
         },
         include: {
           channel: { select: { label: true } },
           startedBy: { select: { id: true } },
-          invites: { include: { user: { select: { id: true } } } },
           participants: { include: { user: { select: { id: true } } } },
         },
       })
@@ -164,10 +163,13 @@ export const startCallForUser = async (
         payload: { callId: call.id },
         topic: 'call.ring-timeout',
       })
-      for (const invite of call.invites) {
+      const invites = call.participants
+        .filter((participant): participant is typeof participant & { inviteState: string } => participant.inviteState !== null)
+        .map((participant) => ({ ...participant, state: participant.inviteState }))
+      for (const invite of invites) {
         await enqueueCallRingDispatch(tx, { callId: call.id, userId: invite.userId })
       }
-      return call
+      return { ...call, invites }
     })
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {

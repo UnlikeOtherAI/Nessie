@@ -115,22 +115,21 @@ const makePrisma = (fake: Fake = {}): PrismaClient => {
       count: async ({ where }: { where: { userId: string } }) => (live.has(where.userId) ? 1 : 0),
     },
     commsMessage: {
-      // The reply counts name a time; the screening count asks for messages with no finished screening.
-      count: async ({ where }: { where: { createdAt?: { gt: Date } } }) => {
+      // The reply counts name a time; the screening counts filter by screeningState or OR.
+      count: async ({ where }: { where: { createdAt?: { gt: Date }; screeningState?: string } }) => {
         if (where.createdAt) {
           return Date.now() - where.createdAt.gt.getTime() > 2 * 60 * 60 * 1000 ? fake.lastDay ?? 0 : fake.lastHour ?? 0
+        }
+        if (where.screeningState) {
+          return screeningsOf(fake).filter((row) =>
+            row.state === where.screeningState && (where.screeningState !== 'done' || commsScreeningFlagged({ ...row,
+              verdict: row.verdict as CommsScreeningVerdict | null })),
+          ).length
         }
         fake.onScreeningRead?.(fake)
         return (fake.unscreened ?? 0) + screeningsOf(fake).filter((row) => row.state === 'pending').length
       },
       findFirst: async () => ({ occurredAt: new Date(Date.now() - 60_000) }),
-    },
-    // Counted, never listed: whatever the number of messages, one flagged screening is seen.
-    commsMessageScreening: {
-      count: async ({ where }: { where: { state: string } }) => screeningsOf(fake).filter((row) =>
-        row.state === where.state && (where.state !== 'done' || commsScreeningFlagged({ ...row,
-          verdict: row.verdict as CommsScreeningVerdict | null })),
-      ).length,
     },
     emailDomain: { findMany: async () => (fake.emailDomains ?? []).map((domain) => ({ domain })) },
     commsWebsiteChatWidget: {

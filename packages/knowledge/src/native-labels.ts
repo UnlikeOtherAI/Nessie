@@ -23,14 +23,13 @@ export const replaceLabels = async (
   input: { labels: string[] | undefined; organizationId: string; pageId: string },
 ) => {
   if (input.labels === undefined) return
-  await tx.pageLabel.deleteMany({ where: { pageId: input.pageId } })
   const labels = normalizeLabels(input.labels)
-  if (labels.length === 0) return
-  await tx.pageLabel.createMany({
-    data: labels.map((label) => ({
-      organizationId: input.organizationId,
-      pageId: input.pageId,
-      ...label,
-    })),
+    .sort((a, b) => a.normalizedName.localeCompare(b.normalizedName))
+  await tx.knowledgePage.update({
+    where: { id: input.pageId },
+    data: {
+      labels: labels.map((label) => label.name),
+      normalizedLabels: labels.map((label) => label.normalizedName),
+    },
   })
 }

@@ -45,7 +45,6 @@ const makePrisma = (published: Published = {}): PrismaClient =>
     financeNativeArtifactOutput: { count: async () => 0 },
     financeCashReceipt: { count: async () => 0 },
     financeCashStatement: { count: async () => 0 },
-    toolImageAttachmentRun: { findMany: async () => [] },
     commsStream: {
       findUnique: async () => published.customerPictureTeam
         ? { endpoint: { organizationId, teamId: published.customerPictureTeam } } : null,

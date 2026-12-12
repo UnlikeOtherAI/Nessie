@@ -65,21 +65,14 @@ export const searchNativePages = async (
             OR (access.full_access AND (p.title ILIKE ${likeQuery}
             OR p.summary ILIKE ${likeQuery}
             OR EXISTS (
-              SELECT 1 FROM page_labels pl
-              WHERE pl.page_id = p.id
-                AND pl.normalized_name ILIKE ${likeQuery.toLowerCase()}
+              SELECT 1 FROM unnest(p.normalized_labels) AS nl
+              WHERE nl ILIKE ${likeQuery.toLowerCase()}
             )))
           )`
         : Prisma.empty}
       ${labels.length > 0
         ? Prisma.sql`
-          AND access.full_access AND p.id IN (
-            SELECT pl.page_id
-            FROM page_labels pl
-            WHERE pl.normalized_name IN (${Prisma.join(labels)})
-            GROUP BY pl.page_id
-            HAVING COUNT(DISTINCT pl.normalized_name) = ${labels.length}
-          )`
+          AND access.full_access AND p.normalized_labels @> ${labels}::text[]`
         : Prisma.empty}
     ORDER BY "updatedAt" DESC, p.id DESC
     LIMIT ${limit + 1}

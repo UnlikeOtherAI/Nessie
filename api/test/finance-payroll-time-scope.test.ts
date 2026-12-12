@@ -53,7 +53,7 @@ test('time reads and edits respect employer, dated department, hourly terms and 
     action: 'prepare', employeeId: me.id, periodId: apr.id, version: 3,
   }), /time_department_change/)
   assert.equal(await db.payrollEntry.count({ where: { periodId: apr.id, employeeId: me.id } }), 0)
-  await db.payrollApproverLimit.create({ data: { bookId, actorId: viewer.actorId, departmentIds: [department.id] } })
+  await db.payrollBook.update({ where: { id: bookId }, data: { approverLimits: { [viewer.actorId]: [department.id] } } })
   const limited = await readTime(db, viewer, {})
   assert.equal(limited.manager, false)
   assert.deepEqual(limited.periods.map(p => p.id), [apr.id])

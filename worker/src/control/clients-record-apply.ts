@@ -151,8 +151,11 @@ const checkUnderLocks = async (tx: Prisma.TransactionClient, input: RecordWrite)
       throw new RecordNotWritten({ refusal: CLIENTS_RECORD_SCREENED })
     }
     // Only a finished, confident `ordinary` lets a person be asked; a missing verdict refuses.
-    const screening = await tx.commsMessageScreening.findUnique({ where: { messageId: token.m },
-      select: { state: true, verdict: true, probability: true } })
+    const screened = await tx.commsMessage.findUnique({ where: { id: token.m },
+      select: { screeningState: true, screeningVerdict: true, screeningProbability: true } })
+    const screening = screened?.screeningState
+      ? { state: screened.screeningState, verdict: screened.screeningVerdict, probability: screened.screeningProbability }
+      : null
     if (!commsScreeningClear(screening)) throw new RecordNotWritten({ refusal: CLIENTS_RECORD_SCREENED })
     const current = await input.needsApproval.clientRecord(tx)
     if (!current) throw new RecordNotWritten({ refusal: CLIENTS_RECORD_NO_RECORD })

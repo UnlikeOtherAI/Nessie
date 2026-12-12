@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { selectedTeamIdOf } from '@nessie/db'
+import { parseExecutorStandingPolicyExecutors, selectedTeamIdOf } from '@nessie/db'
 import { suspendStandingPolicyInTransaction, type ExecutorAccessChange } from '@nessie/executor-manage'
 import { ExecutorCapabilityDescriptorSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
@@ -31,9 +31,13 @@ const suspendForDescriptorReview = async (
     status: 'active' | 'disabled'
   },
 ): Promise<void> => {
-  const pooled = await tx.executorStandingPolicyExecutor.findMany({
-    where: { executorId: input.executorId, policy: { status: 'live' } },
-    select: { descriptorConfigDigest: true, localPolicyDigest: true, policyId: true },
+  const policies = await tx.executorStandingPolicy.findMany({
+    where: { executorIds: { has: input.executorId }, status: 'live' },
+    select: { id: true, executors: true },
+  })
+  const pooled = policies.flatMap((policy) => {
+    const entry = parseExecutorStandingPolicyExecutors(policy.executors).find((row) => row.executorId === input.executorId)
+    return entry ? [{ policyId: policy.id, descriptorConfigDigest: entry.descriptorConfigDigest, localPolicyDigest: entry.localPolicyDigest }] : []
   })
   if (pooled.length === 0) return
   // `applyPolicy` runs before the review is written, so this reads the

@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { parseExecutorStandingPolicyExecutors } from '@nessie/db'
 import { createUoaHumanAdmission, prepareActorHumanAuthority,
   type HumanAuthorityAdmission, type LiveEntitlements, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import {
@@ -243,15 +244,17 @@ export const checkStandingPolicyBindingFacts = async (
 ): Promise<Checked> => {
   const { record } = input
   const executorId = record.executorId
-  const policy = record.policyId
+  const rawPolicy = record.policyId
     ? await prisma.executorStandingPolicy.findUnique({
         where: { id: record.policyId },
         select: {
           agentId: true, authorOrigin: true, authorUserId: true, id: true, organizationId: true, pinnedTerms: true,
-          status: true, triggerDigest: true, triggerId: true,
-          executors: { select: { descriptorConfigDigest: true, executorId: true, localPolicyDigest: true } },
+          status: true, triggerDigest: true, triggerId: true, executors: true,
         },
       })
+    : null
+  const policy = rawPolicy
+    ? { ...rawPolicy, executors: parseExecutorStandingPolicyExecutors(rawPolicy.executors) }
     : null
   // 1.
   if (!executorId || !policy || policy.status !== 'live' || policy.triggerId !== record.triggerId

@@ -17,6 +17,7 @@ export const SYSTEM_CURSOR_NAMESPACE = {
   PLATFORM_BANNER: 'platform_banner',
   EXECUTOR_POLICY_DAILY_SPEND: 'executor_policy_daily_spend',
   SITE_AGENT_SESSION_QUOTA: 'site_agent_session_quota',
+  BILLING_ORG_ATTENTION_RECONCILIATION: 'billing_org_attention_reconciliation',
 } as const
 
 export type SystemCursorNamespace =

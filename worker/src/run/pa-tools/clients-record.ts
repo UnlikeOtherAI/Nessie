@@ -150,8 +150,11 @@ export const runClientsRecordTool = async (
     const recordOf = (client: Prisma.TransactionClient | typeof prisma) => commsConversationClientRecord(client, {
       organizationId: endpoint.organizationId, teamId: endpoint.teamId, conversationId: token.c })
     // Asked again under the locks; refused here first, before anything is looked up for a proposal.
-    const screening = await prisma.commsMessageScreening.findUnique({ where: { messageId: token.m },
-      select: { state: true, verdict: true, probability: true } })
+    const screened = await prisma.commsMessage.findUnique({ where: { id: token.m },
+      select: { screeningState: true, screeningVerdict: true, screeningProbability: true } })
+    const screening = screened?.screeningState
+      ? { state: screened.screeningState, verdict: screened.screeningVerdict, probability: screened.screeningProbability }
+      : null
     if (!commsScreeningClear(screening)) throw new Error(CLIENTS_RECORD_SCREENED)
     // The record the proposal is for, frozen in the entry and its approval; Approve applies it to this one only.
     const frozenRecord = await recordOf(prisma)

@@ -95,7 +95,7 @@ dbTest('existing failed host recovers only with independent organisation authori
   assert.equal(await f.attach(1), null, 'stored enrolment never replaces fresh independent org authority')
   assert.equal((await f.attach(0))?.resourceId, first.resourceId, 'old valid enrolment remains usable')
   assert.equal(await f.prisma.localInferenceResource.count({ where: { publicKey: f.publicKey } }), 1)
-  assert.equal(await f.prisma.localInferenceResourceEnrollment.count({ where: { resourceId: first.resourceId } }), 2)
+  assert.equal(await f.prisma.localInferenceHost.count({ where: { enrolledResourceId: first.resourceId } }), 2)
   for (const index of [0, 1]) {
     const providerModelId = index === 1 ? 'qwen3.8-flash-next-gsq-rco-iq3_s' : 'original-provider-model'
     const label = index === 1 ? `Strata · ${providerModelId}` : `Original endpoint · ${providerModelId}`

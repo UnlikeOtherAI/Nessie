@@ -49,9 +49,10 @@ const fixture = async (t: Parameters<typeof boardResearchFixture>[0], separateBi
       reportedAt: new Date().toISOString(), sizeBytes: 100 }] } })
   const resource = await f.prisma.localInferenceResource.create({ data: { organizationId: f.organization.id,
     custodianUserId: f.bindingOwner.id, publicKey: 'bounded-fixture-public-key', publicKeyFingerprint: randomUUID() } })
-  await f.prisma.localInferenceResourceEnrollment.create({ data: { hostId: f.host.id, resourceId: resource.id,
-    organizationId: f.organization.id, custodianUserId: f.bindingOwner.id } })
-  await f.prisma.localInferenceHost.update({ where: { id: f.host.id }, data: { inferenceResourceId: resource.id } })
+  await f.prisma.localInferenceHost.update({
+    where: { id: f.host.id },
+    data: { inferenceResourceId: resource.id, enrolledResourceId: resource.id, enrolledAt: new Date() },
+  })
   const original = await readRunAuthorityOrigin(f.prisma, { runId: r.run.id, organizationId: f.organization.id })
   assert.ok(original)
   assert.equal(original.actor.actorType, 'agent')
@@ -75,8 +76,10 @@ const fixture = async (t: Parameters<typeof boardResearchFixture>[0], separateBi
   f.beforeCleanup.push(async () => {
     await f.prisma.localInferenceAttempt.deleteMany({ where: { hostId: f.host.id } })
     await f.prisma.inferenceResourceAdmission.deleteMany({ where: { resourceId: resource.id } })
-    await f.prisma.localInferenceResourceEnrollment.deleteMany({ where: { hostId: f.host.id } })
-    await f.prisma.localInferenceHost.update({ where: { id: f.host.id }, data: { inferenceResourceId: null } })
+    await f.prisma.localInferenceHost.update({
+      where: { id: f.host.id },
+      data: { inferenceResourceId: null, enrolledResourceId: null, enrolledAt: null },
+    })
     await f.prisma.localInferenceResource.delete({ where: { id: resource.id } })
   })
   return { ...f, ...r, context, deps, resource, source }

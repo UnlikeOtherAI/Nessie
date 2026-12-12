@@ -123,16 +123,16 @@ runDatabaseTest('Web Push response tokens stay valid for another ringing invitee
   assert.equal(replay.statusCode, 401)
   assert.equal(replay.body.includes('meetingUri'), false)
   const [declinedInvite, acceptedInvite, completedCall] = await Promise.all([
-    prisma.callInvite.findUniqueOrThrow({
+    prisma.callParticipant.findUniqueOrThrow({
       where: { callId_userId: { callId: call.id, userId: decliningInvitee.id } },
     }),
-    prisma.callInvite.findUniqueOrThrow({
+    prisma.callParticipant.findUniqueOrThrow({
       where: { callId_userId: { callId: call.id, userId: acceptingInvitee.id } },
     }),
     prisma.call.findUniqueOrThrow({ where: { id: call.id } }),
   ])
-  assert.equal(declinedInvite.state, 'declined')
-  assert.equal(acceptedInvite.state, 'accepted')
+  assert.equal(declinedInvite.inviteState, 'declined')
+  assert.equal(acceptedInvite.inviteState, 'accepted')
   assert.equal(completedCall.status, 'active')
 })
 

@@ -11,7 +11,7 @@ type CallRealtimeTransport = Pick<import('@nessie/runtime').PgRealtimeTransport,
 const callRealtimeSelect = {
   channel: { select: { id: true, label: true, organizationId: true } },
   id: true,
-  invites: { select: { state: true, userId: true } },
+  participants: { where: { inviteState: { not: null } }, select: { inviteState: true, userId: true } },
   meetingUri: true,
   revision: true,
   ringExpiresAt: true,
@@ -66,8 +66,8 @@ export const publishCallStartedRealtime = async (
   await publishChannelUpdate(transport, call)
   if (!call.meetingUri || !call.ringExpiresAt) return
 
-  for (const invite of call.invites) {
-    if (invite.state !== 'ringing') continue
+  for (const invite of call.participants) {
+    if (invite.inviteState !== 'ringing') continue
     await transport.publishWs(userScope(call, invite.userId), {
       event: 'call.incoming',
       data: {
@@ -89,7 +89,7 @@ export const publishCallTransitionRealtime = async (
   if (!call) return
   await publishChannelUpdate(transport, call)
   const invited = new Set(input.inviteeUserIds ?? [])
-  for (const invite of call.invites) {
+  for (const invite of call.participants) {
     if (!invited.has(invite.userId)) continue
     for (const userId of new Set([invite.userId, call.startedBy.id])) {
       await transport.publishWs(userScope(call, userId), {
@@ -97,7 +97,7 @@ export const publishCallTransitionRealtime = async (
         data: {
           callId: call.id,
           userId: parseUserId(invite.userId),
-          state: invite.state as 'ringing' | 'accepted' | 'declined' | 'missed' | 'cancelled',
+          state: invite.inviteState as 'ringing' | 'accepted' | 'declined' | 'missed' | 'cancelled',
           revision: call.revision,
         },
       })

@@ -141,7 +141,8 @@ dbTest('the team’s managed challenge keys: the secret is sealed and never answ
   assert.equal(saved.body.includes(secret), false)
   const settings = NewsletterSettingsSchema.parse(saved.json().data)
   assert.deepEqual(settings.challenge, { provider: 'turnstile', secretSet: true, siteKey: '0x4AAAAAAAsite' })
-  const row = await f.prisma.newsletterSettings.findUniqueOrThrow({ where: { teamId: f.seed.teamA } })
+  const teamRow = await f.prisma.team.findUniqueOrThrow({ where: { id: f.seed.teamA }, select: { newsletterSettings: true } })
+  const row = (teamRow.newsletterSettings ?? {}) as { challengeSecretRef?: string | null }
   assert.match(String(row.challengeSecretRef), /^secret_mcp_/)
   assert.equal(JSON.stringify(row).includes(secret), false)
   assert.equal((await f.get(`${ROOT}/settings`)).body.includes(secret), false)

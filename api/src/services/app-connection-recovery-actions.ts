@@ -1,5 +1,6 @@
 import { settleAppConnectionRequest } from './app-connection-continuation.js'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { parseAgentTriggerMcpDependencies } from '@nessie/db'
 import { selectedTeamIdOf } from '@nessie/db'
 import { canStartOAuthForInstance, healthcheckInstance, mcpRoleFromRoles,
   resolveCredentialRef, resolveMcpUserAccess, storeInstanceSecret, testInstance } from '@nessie/mcp-manage'
@@ -135,9 +136,20 @@ export const resumeAppConnectionRecovery = async (
         payload: { recovery: { checkSince: card.recovery?.failedAt, catchUp: true } },
       })
       if (dispatched.kind === 'rejected') refuse('A routine cannot run its catch-up. It remains paused.')
-      await tx.agentTriggerMcpDependency.update({
-        where: { triggerId_instanceId: { triggerId: trigger.id, instanceId } },
-        data: { credentialRef: ref, pausedHealthRevision: null } })
+      const currentTrigger = await tx.agentTrigger.findUnique({
+        where: { id: trigger.id },
+        select: { mcpDependencies: true },
+      })
+      const nextDeps = parseAgentTriggerMcpDependencies(currentTrigger?.mcpDependencies).map((entry) =>
+        entry.instanceId === instanceId ? { ...entry, credentialRef: ref, pausedHealthRevision: null } : entry,
+      )
+      await tx.agentTrigger.update({
+        where: { id: trigger.id },
+        data: {
+          mcpDependencies: nextDeps as unknown as Prisma.InputJsonValue,
+          mcpDependencyInstanceIds: [...new Set(nextDeps.map((entry) => entry.instanceId))],
+        },
+      })
       await emitAuditEvent(tx, { actorContext: actor, action: 'trigger.reauthorized', resourceType: 'agent_trigger',
         resourceId: trigger.id, outcome: 'success', metadata: { catchUp: true } })
     }

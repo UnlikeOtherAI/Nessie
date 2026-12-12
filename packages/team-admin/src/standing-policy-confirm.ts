@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { selectedTeamIdOf } from '@nessie/db'
+import { parseExecutorStandingPolicyExecutors, selectedTeamIdOf } from '@nessie/db'
 import {
   assessStandingPolicyMachine,
   endStandingPolicyInTransaction,
@@ -63,13 +63,16 @@ export const confirmStandingPolicyInTransaction = async (
   const authorUserId = actorContext.actor.actorId
   const organizationId = actorContext.tenant.organizationId
   const requestId = actorContext.actionContext.requestId
-  const policy = await tx.executorStandingPolicy.findUnique({
+  const rawPolicy = await tx.executorStandingPolicy.findUnique({
     where: { id: change.policyId },
     select: {
-      agentId: true, authorUserId: true, executors: { orderBy: { position: 'asc' } }, hostProfile: true,
+      agentId: true, authorUserId: true, executors: true, hostProfile: true,
       organizationId: true, pinnedTerms: true, status: true, triggerDigest: true, triggerId: true,
     },
   })
+  const policy = rawPolicy
+    ? { ...rawPolicy, executors: parseExecutorStandingPolicyExecutors(rawPolicy.executors) }
+    : null
   if (!policy || policy.status !== 'preparing' || policy.authorUserId !== authorUserId
     || policy.organizationId !== organizationId || policy.triggerId !== change.triggerId
     || policy.agentId !== change.agentId) {

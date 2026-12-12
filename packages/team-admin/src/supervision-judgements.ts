@@ -179,13 +179,24 @@ export const recordSupervisionVerdictInTransaction = async (
   now: Date = new Date(),
 ): Promise<void> => {
   await lockSupervisedConversation(tx, run.threadId)
-  const ref = { organizationId: run.organizationId, teamId: run.teamId, threadId: run.threadId, runId: run.runId }
   if (verdict.kind === 'failed') {
-    await tx.supervisionCheckFailure.createMany({ data: [{ ...ref, reason: verdict.reason }], skipDuplicates: true })
+    await tx.operationReceipt.createMany({
+      data: [{
+        scopeKind: 'supervision_check_failure',
+        scopeId: run.threadId,
+        operationKey: run.runId,
+        id: randomUUID(),
+        organizationId: run.organizationId,
+        status: verdict.reason,
+        payload: { teamId: run.teamId },
+      }],
+      skipDuplicates: true,
+    })
     return
   }
-  await tx.supervisionCheckFailure.updateMany({
-    where: { threadId: run.threadId, resolvedAt: null }, data: { resolvedAt: now },
+  await tx.operationReceipt.updateMany({
+    where: { scopeKind: 'supervision_check_failure', scopeId: run.threadId, expiresAt: null },
+    data: { expiresAt: now },
   })
   const { judgement } = verdict
   if (judgement.outcome === 'nothing') return

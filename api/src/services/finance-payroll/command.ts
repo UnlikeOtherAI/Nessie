@@ -1,5 +1,6 @@
 import { checkPreparedTime } from '../payroll-time/preparation.js'
 import { Prisma, type PayrollPeriod, type PayrollTerm, type PrismaClient } from '@prisma/client'
+import { parsePayrollApproverLimits } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { PayrollEntryCommandSchema, PayrollEntrySchema, PayrollRequestSchema, type PayrollCommand,
   type PayrollLine } from '@nessie/schemas/finance-payroll-records'
@@ -79,7 +80,9 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
         if (person.reviewedPay) await checkPayConflicts(tx, period, person.employeeId, person.reviewedPay)
       }
     }
-    const limit = await tx.payrollApproverLimit.findUnique({ where: { bookId_actorId: { bookId, actorId } } })
+    const book = await tx.payrollBook.findUnique({ where: { id: bookId }, select: { approverLimits: true } })
+    const limits = parsePayrollApproverLimits(book?.approverLimits)
+    const limit = Object.hasOwn(limits, actorId) ? { departmentIds: limits[actorId]! } : null
     const outstanding = coverage.outstandingPeople
     completeRoster = !outstanding.length
     if (outstanding.some(p => !limit || (p.departmentId && limit.departmentIds.includes(p.departmentId)))) {

@@ -386,16 +386,24 @@ export const copyAuthorizationTeams = async (
   if (teams.length > 0) {
     const projects = await tx.project.findMany({ where: { id: { in: teams.map(team => team.projectId) } },
       select: { organizationId: true }, distinct: ['organizationId'] })
-    await tx.agentAccessCredential.update({ where: { id: credentialId },
-      data: { reachedOrgIds: projects.map(project => project.organizationId) } })
-    await tx.agentAccessCredentialTeam.createMany({
-      data: teams.map((team, index) => ({
-        credentialId,
-        projectId: team.projectId,
+    const nowIso = new Date().toISOString()
+    const seenTeams = new Set<string>()
+    const teamEntries = teams.flatMap((team, index) => {
+      if (seenTeams.has(team.teamId)) return []
+      seenTeams.add(team.teamId)
+      return [{
         teamId: team.teamId,
-        ...(teamIdentities[index] === null ? {} : { uoaIdentity: teamIdentities[index] as never }),
-      })),
-      skipDuplicates: true,
+        projectId: team.projectId,
+        uoaIdentity: teamIdentities[index] ?? null,
+        createdAt: nowIso,
+      }]
+    })
+    await tx.agentAccessCredential.update({
+      where: { id: credentialId },
+      data: {
+        reachedOrgIds: projects.map(project => project.organizationId),
+        teams: teamEntries as unknown as Prisma.InputJsonValue,
+      },
     })
   }
   return teams

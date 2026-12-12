@@ -27,8 +27,8 @@ test('overview requires current UOA authority before reserving notification stat
     }
     const app = Fastify({ logger: false })
     registerBillingOrganisationRoutes(app, {
-      prisma: { ...prisma(), billingOrganizationAttentionReconciliation: {
-        upsert: async () => { events.push('reserve-generation'); return { generation: 1n } },
+      prisma: { ...prisma(), systemCursor: {
+        upsert: async () => { events.push('reserve-generation'); return { valueBigInt: 1n } },
       } },
       // This fixture deliberately makes local roles disagree with UOA.
       requireActorContext: () => ({ ...actorContext,

@@ -50,7 +50,8 @@ runDatabaseTest('the pictures are the picker\'s for the person: all of them, new
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
   const team = await seedTeam(prisma, s)
   const context = toolContext(prisma, s, { userId: s.ownerId })
-  const settings = await prisma.newsletterSettings.findUniqueOrThrow({ where: { teamId: s.teamId } })
+  const teamRow = await prisma.team.findUniqueOrThrow({ where: { id: s.teamId }, select: { newsletterSettings: true } })
+  const settings = (teamRow.newsletterSettings ?? {}) as { picturesFolderPageId?: string }
   const folder = await prisma.knowledgePage.findUniqueOrThrow({ where: { id: settings.picturesFolderPageId! } })
   const at = { folderId: folder.id, projectId: folder.projectId!, spaceId: folder.spaceId }
   const newest = await picture(prisma, s, at, 'Autumn.png', new Date(Date.now() + 60_000))

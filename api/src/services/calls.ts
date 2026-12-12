@@ -8,11 +8,8 @@ type DbClient = PrismaClient | Prisma.TransactionClient
 const callInclude = {
   channel: { select: { label: true } },
   startedBy: { select: { id: true } },
-  invites: {
-    orderBy: { userId: 'asc' },
-  },
   participants: {
-    orderBy: { joinedAt: 'asc' },
+    orderBy: { userId: 'asc' },
   },
 } satisfies Prisma.CallInclude
 
@@ -42,18 +39,23 @@ export const mapCallRecord = (call: CallWithPeople): CallRecord => ({
   ringExpiresAt: call.ringExpiresAt?.toISOString() ?? null,
   endedAt: call.endedAt?.toISOString() ?? null,
   revision: call.revision,
-  participants: call.participants.map((participant) => ({
-    userId: parseUserId(participant.userId),
-    displayName: null,
-    joinedAt: participant.joinedAt.toISOString(),
-    leftAt: participant.leftAt?.toISOString() ?? null,
-  })),
-  invites: call.invites.map((invite) => ({
-    userId: parseUserId(invite.userId),
-    displayName: null,
-    state: invite.state as CallRecord['invites'][number]['state'],
-    respondedAt: invite.respondedAt?.toISOString() ?? null,
-  })),
+  participants: call.participants
+    .filter((participant): participant is typeof participant & { joinedAt: Date } => participant.joinedAt !== null)
+    .sort((left, right) => left.joinedAt.getTime() - right.joinedAt.getTime())
+    .map((participant) => ({
+      userId: parseUserId(participant.userId),
+      displayName: null,
+      joinedAt: participant.joinedAt.toISOString(),
+      leftAt: participant.leftAt?.toISOString() ?? null,
+    })),
+  invites: call.participants
+    .filter((participant): participant is typeof participant & { inviteState: string } => participant.inviteState !== null)
+    .map((invite) => ({
+      userId: parseUserId(invite.userId),
+      displayName: null,
+      state: invite.inviteState as CallRecord['invites'][number]['state'],
+      respondedAt: invite.respondedAt?.toISOString() ?? null,
+    })),
 })
 
 const loadCall = async (prisma: DbClient, callId: string): Promise<CallWithPeople> => {
@@ -112,17 +114,17 @@ export const acceptCallInvite = async (
   const current = await loadCall(tx, callId)
   await requireCallAuthority(tx, current, userId, authority)
   if (terminalStatuses.has(current.status as CallStatus)) throw new CallStateError('CALL_NO_LONGER_RINGING')
-  const invite = current.invites.find((entry) => entry.userId === userId)
+  const invite = current.participants.find((entry) => entry.userId === userId && entry.inviteState !== null)
   if (!invite) throw new CallStateError('CALL_NOT_INVITEE')
-  if (invite.state === 'accepted') return { call: mapCallRecord(current), changed: false }
+  if (invite.inviteState === 'accepted') return { call: mapCallRecord(current), changed: false }
 
-  const accepted = await tx.callInvite.updateMany({
-    where: { callId, userId, state: 'ringing' },
-    data: { state: 'accepted', respondedAt: new Date() },
+  const accepted = await tx.callParticipant.updateMany({
+    where: { callId, userId, inviteState: 'ringing' },
+    data: { inviteState: 'accepted', respondedAt: new Date() },
   })
   if (accepted.count !== 1) {
     const refreshed = await loadCall(tx, callId)
-    if (refreshed.invites.some((entry) => entry.userId === userId && entry.state === 'accepted')) {
+    if (refreshed.participants.some((entry) => entry.userId === userId && entry.inviteState === 'accepted')) {
       return { call: mapCallRecord(refreshed), changed: false }
     }
     throw new CallStateError('CALL_NO_LONGER_RINGING')
@@ -148,14 +150,14 @@ export const declineCallInvite = async (
   const current = await loadCall(tx, callId)
   await requireCallAuthority(tx, current, userId, authority)
   if (terminalStatuses.has(current.status as CallStatus)) throw new CallStateError('CALL_NO_LONGER_RINGING')
-  if (!current.invites.some((entry) => entry.userId === userId)) throw new CallStateError('CALL_NOT_INVITEE')
-  const declined = await tx.callInvite.updateMany({
-    where: { callId, userId, state: 'ringing' },
-    data: { state: 'declined', respondedAt: new Date() },
+  if (!current.participants.some((entry) => entry.userId === userId && entry.inviteState !== null)) throw new CallStateError('CALL_NOT_INVITEE')
+  const declined = await tx.callParticipant.updateMany({
+    where: { callId, userId, inviteState: 'ringing' },
+    data: { inviteState: 'declined', respondedAt: new Date() },
   })
   if (declined.count !== 1) throw new CallStateError('CALL_NO_LONGER_RINGING')
-  const ringingInvites = await tx.callInvite.count({ where: { callId, state: 'ringing' } })
-  const acceptedInvites = await tx.callInvite.count({ where: { callId, state: 'accepted' } })
+  const ringingInvites = await tx.callParticipant.count({ where: { callId, inviteState: 'ringing' } })
+  const acceptedInvites = await tx.callParticipant.count({ where: { callId, inviteState: 'accepted' } })
   const lastResponse = acceptedInvites === 0 && ringingInvites === 0
   const completed = await tx.call.updateMany({
     where: lastResponse ? { id: callId, status: 'ringing' } : { id: callId, status: current.status },
@@ -197,11 +199,11 @@ export const respondToCallInviteAction = async (
   if (terminalStatuses.has(current.status as CallStatus)) {
     throw new CallStateError('CALL_NO_LONGER_RINGING')
   }
-  const invite = current.invites.find((entry) => entry.userId === input.userId)
+  const invite = current.participants.find((entry) => entry.userId === input.userId && entry.inviteState !== null)
   if (!invite || invite.id !== input.inviteId) throw new CallStateError('CALL_NOT_INVITEE')
-  const responded = await tx.callInvite.updateMany({
-    where: { callId: input.callId, userId: input.userId, state: 'ringing' },
-    data: { state: input.action === 'accept' ? 'accepted' : 'declined', respondedAt: new Date() },
+  const responded = await tx.callParticipant.updateMany({
+    where: { callId: input.callId, userId: input.userId, inviteState: 'ringing' },
+    data: { inviteState: input.action === 'accept' ? 'accepted' : 'declined', respondedAt: new Date() },
   })
   if (responded.count !== 1) throw new CallStateError('CALL_NO_LONGER_RINGING')
 
@@ -214,8 +216,8 @@ export const respondToCallInviteAction = async (
       throw new CallStateError('CALL_NO_LONGER_RINGING')
     }
   } else {
-    const ringingInvites = await tx.callInvite.count({ where: { callId: input.callId, state: 'ringing' } })
-    const acceptedInvites = await tx.callInvite.count({ where: { callId: input.callId, state: 'accepted' } })
+    const ringingInvites = await tx.callParticipant.count({ where: { callId: input.callId, inviteState: 'ringing' } })
+    const acceptedInvites = await tx.callParticipant.count({ where: { callId: input.callId, inviteState: 'accepted' } })
     const lastResponse = acceptedInvites === 0 && ringingInvites === 0
     const completed = await tx.call.updateMany({
       where: lastResponse
@@ -247,12 +249,12 @@ export const cancelCall = async (
     data: { status: 'cancelled', endedAt: new Date(), revision: { increment: 1 } },
   })
   if (cancelled.count !== 1) throw new CallStateError('CALL_NO_LONGER_RINGING')
-  const ringingInviteeIds = current.invites
-    .filter((invite) => invite.state === 'ringing')
+  const ringingInviteeIds = current.participants
+    .filter((invite) => invite.inviteState === 'ringing')
     .map((invite) => invite.userId)
-  await tx.callInvite.updateMany({
-    where: { callId, state: 'ringing' },
-    data: { state: 'cancelled', respondedAt: new Date() },
+  await tx.callParticipant.updateMany({
+    where: { callId, inviteState: 'ringing' },
+    data: { inviteState: 'cancelled', respondedAt: new Date() },
   })
   await enqueueCallRingCancellation(tx, { callId, userIds: ringingInviteeIds })
   return { call: mapCallRecord(await loadCall(tx, callId)), changed: true }
@@ -267,7 +269,7 @@ export const endCall = async (
   await lockCall(tx, callId)
   const current = await loadCall(tx, callId)
   await requireCallAuthority(tx, current, userId, authority)
-  const invitedAndAccepted = current.invites.some((entry) => entry.userId === userId && entry.state === 'accepted')
+  const invitedAndAccepted = current.participants.some((entry) => entry.userId === userId && entry.inviteState === 'accepted')
   if (current.startedById !== userId && !invitedAndAccepted) throw new CallStateError('CALL_NOT_INVITEE')
   const ended = await tx.call.updateMany({
     where: { id: callId, status: 'active' },
@@ -276,7 +278,7 @@ export const endCall = async (
   if (ended.count !== 1) throw new CallStateError('CALL_NOT_ACTIVE')
   await enqueueCallRingCancellation(tx, {
     callId,
-    userIds: current.invites.filter((invite) => invite.state === 'ringing').map((invite) => invite.userId),
+    userIds: current.participants.filter((invite) => invite.inviteState === 'ringing').map((invite) => invite.userId),
   })
   return { call: mapCallRecord(await loadCall(tx, callId)), changed: true }
 })

@@ -9,15 +9,21 @@ import { COMMS_SCREENING_RUBRIC_VERSION } from '@nessie/schemas'
  * without running the job records it first.
  */
 export const markScreenedOrdinary = async (prisma: PrismaClient, conversationId: string): Promise<void> => {
-  const messages = await prisma.commsMessage.findMany({ where: { conversationId, kind: 'inbound' },
-    select: { id: true, conversation: { select: { organizationId: true } } } })
-  for (const message of messages) {
-    await prisma.commsMessageScreening.upsert({
-      where: { messageId: message.id },
-      create: { messageId: message.id, organizationId: message.conversation.organizationId, conversationId,
-        state: 'done', verdict: 'ordinary', probability: 1, rubricVersion: COMMS_SCREENING_RUBRIC_VERSION,
-        completedAt: new Date() },
-      update: { state: 'done', verdict: 'ordinary', probability: 1, completedAt: new Date() },
-    })
-  }
+  const now = new Date()
+  await prisma.commsMessage.updateMany({
+    where: { conversationId, kind: 'inbound' },
+    data: {
+      screeningState: 'done',
+      screeningVerdict: 'ordinary',
+      screeningProbability: 1,
+      screeningCompletedAt: now,
+      screening: {
+        findings: [],
+        rubricVersion: COMMS_SCREENING_RUBRIC_VERSION,
+        attempts: 1,
+        lastError: null,
+        createdAt: now.toISOString(),
+      },
+    },
+  })
 }

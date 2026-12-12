@@ -64,7 +64,7 @@ export const refreshAgentAccessCredential = async (
   const presentedHash = hashAgentCredential(input.refreshToken)
   const clientId = input.client?.id ?? null
   const credential = await prisma.agentAccessCredential.findUnique({
-    where: { refreshTokenHash: presentedHash }, include: { _count: { select: { teams: true } } },
+    where: { refreshTokenHash: presentedHash },
   })
   const asked = typeof input.scope === 'string' ? [...new Set(input.scope.split(/\s+/).filter(Boolean))] : undefined
   if (asked?.length === 0 || (input.scope != null && !asked)) return { kind: 'invalid_scope' }
@@ -87,7 +87,7 @@ export const refreshAgentAccessCredential = async (
     userId: credential.userId, organizationId: credential.organizationId, teamId: credential.teamId,
     identity: credential.uoaIdentity, tokenVersion: credential.tokenVersion,
     ...connectionAuthorityOptions(prisma, credential),
-    ...(grantDeps ? { grant: { deps: grantDeps, touch: credential.allTeams || credential._count.teams === 0 } } : {}),
+    ...(grantDeps ? { grant: { deps: grantDeps, touch: credential.allTeams || !Array.isArray(credential.teams) || credential.teams.length === 0 } } : {}),
   }, authorize)
   if (authority.status === 'unavailable') return { kind: 'temporarily_unavailable' }
   if (authority.status !== 'allowed') return { kind: 'invalid_grant' }
@@ -114,8 +114,23 @@ export const refreshAgentAccessCredential = async (
       where: { id: credential.id, refreshTokenHash: presentedHash, revokedAt: null },
     })
     if (rotated.count !== 1) return recoverRetired(tx)
-    await tx.agentRefreshTokenRetirement.create({ data: { hash: presentedHash, credentialId: credential.id,
-      ...sealSuccessor(grantDeps, { token, refreshToken }) } })
+    const sealed = sealSuccessor(grantDeps, { token, refreshToken })
+    const retiredAt = new Date()
+    await tx.ephemeralAuthToken.create({
+      data: {
+        kind: 'agent_refresh_token_retirement',
+        lookupKey: presentedHash,
+        subjectId: credential.id,
+        consumedAt: retiredAt,
+        expiresAt: new Date('9999-12-31T00:00:00.000Z'),
+        createdAt: retiredAt,
+        payload: {
+          successorCiphertext: sealed.successorCiphertext ?? null,
+          successorIv: sealed.successorIv ?? null,
+          successorAuthTag: sealed.successorAuthTag ?? null,
+        },
+      },
+    })
     return {
       credential: {
         credential: {

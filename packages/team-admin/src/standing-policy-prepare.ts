@@ -1,5 +1,6 @@
 import { boardColumnDisplayName } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { serializeExecutorStandingPolicyExecutors } from '@nessie/db'
 import {
   assessStandingPolicyMachine,
   closeExecutorReviewCards,
@@ -76,12 +77,12 @@ const changesSince = async (
 ): Promise<string[] | null> => {
   const previous = await tx.executorStandingPolicy.findFirst({
     where: { status: { in: ['live', 'suspended'] }, triggerId: input.triggerId },
-    select: { executors: { select: { executorId: true } }, hostProfile: true, pinnedTerms: true },
+    select: { executorIds: true, hostProfile: true, pinnedTerms: true },
   })
   if (!previous || !input.terms) return null
   const pinned = StandingPolicyPinnedTermsSchema.safeParse(previous.pinnedTerms)
   const changes = pinned.success ? changedStandingPolicyTerms(pinned.data, input.terms) : ['the trigger']
-  const before = previous.executors.map((row) => row.executorId).sort().join(',')
+  const before = [...previous.executorIds].sort().join(',')
   if (before !== [...input.executorIds].sort().join(',')) changes.unshift('the machines')
   const profile = previous.hostProfile as Partial<StandingPolicyHostProfile> | null
   if (profile?.allowAnyCommand !== input.profile.allowAnyCommand) changes.push('running any command without asking')
@@ -179,18 +180,21 @@ export const prepareStandingPolicy = async (
     })
     await replaceOutstandingCard(tx, { actorUserId: authorUserId, requestId, triggerId: trigger.id })
     const triggerDigest = standingPolicyTermsDigest(terms)
+    const policyCreatedAt = new Date()
     const policy = await tx.executorStandingPolicy.create({
       data: {
         agentId: trigger.agentId,
         authorUserId,
-        executors: {
-          create: machines.map((machine, position) => ({
+        executors: serializeExecutorStandingPolicyExecutors(
+          machines.map((machine, position) => ({
             descriptorConfigDigest: machine.descriptorConfigDigest,
             executorId: machine.executorId,
             localPolicyDigest: machine.localPolicyDigest,
             position,
+            createdAt: policyCreatedAt,
           })),
-        },
+        ),
+        executorIds: machines.map((machine) => machine.executorId),
         hostProfile: hostProfile as unknown as Prisma.InputJsonValue,
         organizationId,
         pinnedTerms: terms as unknown as Prisma.InputJsonValue,

@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 
-import type { AgentMailboxSource, PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf, isSelectedTeam } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { listConnectedMailAccounts } from '@nessie/team-admin'
@@ -24,7 +24,7 @@ import { z } from 'zod'
  * approval selects nothing.
  */
 
-export type MailboxSourceKind = AgentMailboxSource
+export type MailboxSourceKind = 'gmail' | 'mailbox' | 'microsoft'
 
 /** One readable source with the identity facts a grant is bound to. */
 export type MailboxSourceBinding = {

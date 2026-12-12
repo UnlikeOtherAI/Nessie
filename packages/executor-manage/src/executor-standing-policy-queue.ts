@@ -101,19 +101,19 @@ export const queuedTicketWorkOutranks = async (
   const queued = (await tx.agentTicketWork.findMany({
     where: {
       id: { not: input.record.id },
-      policy: { executors: { some: { executorId: input.executorId } }, status: 'live' },
+      policy: { executorIds: { has: input.executorId }, status: 'live' },
       status: 'queued',
       // Only work the dispatcher would place: a trigger in error keeps its records and places none.
       trigger: { agentId: { not: null }, enabled: true, status: 'active' },
     },
     select: {
       enqueuedAt: true, executorId: true, id: true, sessionOrigins: true, task: { select: { priority: true } },
-      policy: { select: { executors: { select: { executorId: true } } } },
+      policy: { select: { executorIds: true } },
     },
   })).filter((record) => compareTicketWorkQueueEntries({ ...record, priority: record.task.priority }, input.record) < 0)
   if (queued.length === 0) return false
   const homes = new Map(queued.map((record) => [
-    record.id, homeMachineOf(record, new Set(record.policy?.executors.map((row) => row.executorId) ?? [])),
+    record.id, homeMachineOf(record, new Set(record.policy?.executorIds ?? [])),
   ]))
   const elsewhere = [...new Set([...homes.values()].filter((home): home is string => (
     home !== null && home !== input.executorId)))]

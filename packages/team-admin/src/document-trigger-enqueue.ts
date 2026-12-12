@@ -30,7 +30,7 @@ import {
  * marker the next wake's diff starts from.
  */
 
-type Writer = Pick<Prisma.TransactionClient, 'agentTrigger' | 'knowledgePage' | 'pageLabel' | '$queryRaw' | '$executeRaw'>
+type Writer = Pick<Prisma.TransactionClient, 'agentTrigger' | 'knowledgePage' | '$queryRaw' | '$executeRaw'>
 
 /** The page's folders, nearest first, capped as every tree walk is. */
 const ancestorIds = async (tx: Writer, pageId: string): Promise<string[]> => {
@@ -74,8 +74,7 @@ export const enqueueDocumentTriggerDispatch = async (
       kind: event.kind,
       pageId: event.pageId,
       ancestorIds: await ancestorIds(tx, event.pageId),
-      labels: (await tx.pageLabel.findMany({ where: { pageId: event.pageId }, select: { name: true } }))
-        .map((label) => label.name),
+      labels: (await tx.knowledgePage.findUnique({ where: { id: event.pageId }, select: { labels: true } }))?.labels ?? [],
     }
     return facts
   }

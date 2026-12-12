@@ -5,6 +5,7 @@ import type {
   AgentAccessScope,
   PrismaClient,
 } from '@prisma/client'
+import { parseAgentAccessCredentialTeams } from '@nessie/db'
 import {
   AuthorizedActionContextSchema,
   UoaSessionIdentitySchema,
@@ -182,22 +183,16 @@ export const replayableUoaIdentity = (
 }
 
 /** Independently approved team proofs can establish liveness for a session-bound device. */
-export function connectionAuthorityOptions(prisma: PrismaClient, credential: AgentAccessCredential & {
-  _count?: { teams: number }
-}, targetTeamId?: string) {
-  const expanded = (credential._count?.teams ?? 0) > 0
+export function connectionAuthorityOptions(_prisma: PrismaClient, credential: AgentAccessCredential, targetTeamId?: string) {
+  const rows = parseAgentAccessCredentialTeams(credential.teams)
+  const expanded = rows.length > 0
   return {
     connectionOnly: credential.allTeams || expanded,
-    readAdditionalGrantIds: expanded && !credential.allTeams ? async () => {
-      const rows = await prisma.agentAccessCredentialTeam.findMany({
-        where: { credentialId: credential.id }, select: { teamId: true, uoaIdentity: true },
-      })
-      return rows.flatMap(row => {
-        const identity = replayableUoaIdentity(row.uoaIdentity)
-        if (targetTeamId && row.teamId !== targetTeamId && identity?.teamId !== targetTeamId) return []
-        return identity?.assuranceCredentialId ?? []
-      })
-    } : undefined,
+    readAdditionalGrantIds: expanded && !credential.allTeams ? async () => rows.flatMap(row => {
+      const identity = replayableUoaIdentity(row.uoaIdentity)
+      if (targetTeamId && row.teamId !== targetTeamId && identity?.teamId !== targetTeamId) return []
+      return identity?.assuranceCredentialId ?? []
+    }) : undefined,
   }
 }
 
@@ -233,7 +228,7 @@ export const verifyAgentAccessCredential = async (
 ): Promise<AgentCredentialVerification> => {
   const presented = hashAgentCredential(token)
   const credential = await prisma.agentAccessCredential.findUnique({
-    where: { tokenHash: presented }, include: { _count: { select: { teams: true } } },
+    where: { tokenHash: presented },
   })
   if (!credential) {
     return {

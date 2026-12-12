@@ -70,9 +70,16 @@ export const seedTeam = async (prisma: PrismaClient, s: NewsletterSeed) => {
   const beans = await picture('Beans.png', folder.id)
   // A picture of the same team, outside the folder the team named: never one an email may show.
   const outside = await picture('Private.png', elsewhere.id)
-  await prisma.newsletterSettings.create({ data: {
-    organizationId: s.organizationId, picturesFolderPageId: folder.id, picturesSpaceId: space.id, teamId: s.teamId,
-  } })
+  await prisma.team.update({
+    where: { id: s.teamId },
+    data: {
+      newsletterSettings: {
+        picturesSpaceId: space.id, picturesFolderPageId: folder.id, postalAddress: '',
+        challengeProvider: null, challengeSiteKey: null, challengeSecretRef: null, brand: {},
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+      },
+    },
+  })
   // An agent a person may choose: a team agent they can see working, in one of the team's public rooms.
   const agentId = await s.agent('Scout')
   const room = await prisma.channel.create({ data: {

@@ -111,10 +111,17 @@ test('approved Finance sends keep observed SMTP acceptance and never repeat an u
     const mailbox = await f.prisma.mailboxConnection.findUniqueOrThrow({
       where: { id: attempt.senderId }, select: { ownershipRevision: true },
     })
-    const grant = await f.prisma.agentAccessCredentialMailbox.create({ data: {
-      credentialId: mailboxCredential.credential.id, teamId: f.teamId, mailboxConnectionId: attempt.senderId,
-      source: 'mailbox', sourceRevision: mailbox.ownershipRevision,
-    } })
+    const grantId = randomUUID()
+    await f.prisma.agentAccessCredential.update({
+      where: { id: mailboxCredential.credential.id },
+      data: {
+        mailboxes: [{
+          id: grantId, teamId: f.teamId, mailboxConnectionId: attempt.senderId,
+          commsConnectionId: null, ownerUserId: null, providerAccountId: null,
+          source: 'mailbox', sourceRevision: mailbox.ownershipRevision, createdAt: new Date().toISOString(),
+        }],
+      },
+    })
     const exact = await ok(readAttempt())
     assert.deepEqual(exact, { ...selection, attemptId: command.key,
       attachment: { filename: browserStatus.filename, sha256: pdf.sha256, format: 'pdf', documentVersion: 1 },
@@ -125,7 +132,10 @@ test('approved Finance sends keep observed SMTP acceptance and never repeat an u
     const pendingRead = readAttempt()
     try {
       await audit.blocked()
-      await f.prisma.agentAccessCredentialMailbox.delete({ where: { id: grant.id } })
+      await f.prisma.agentAccessCredential.update({
+        where: { id: mailboxCredential.credential.id },
+        data: { mailboxes: [] },
+      })
     } finally {
       await audit.release()
       await pendingRead.catch(() => undefined)

@@ -155,7 +155,7 @@ export const planTransferCopy = async (
       where: { id: node.id },
       select: {
         title: true, summary: true, metadata: true, kind: true, status: true,
-        position: true, labels: { select: { name: true, normalizedName: true } },
+        position: true, labels: true, normalizedLabels: true,
       },
     })
     if (!source) continue
@@ -192,6 +192,8 @@ export const planTransferCopy = async (
         documentRole: 'knowledge',
         // Only the destination ticket can own a copied root.
         taskId,
+        labels: source.labels,
+        normalizedLabels: source.normalizedLabels,
         createdBy: input.actor.actorId,
       },
       select: { id: true, revision: true },
@@ -203,17 +205,6 @@ export const planTransferCopy = async (
     changes.push(change)
     newIdBySourceId.set(node.id, created.id)
     idMap.push({ sourcePageId: node.id, pageId: created.id })
-
-    if (source.labels.length > 0) {
-      await tx.pageLabel.createMany({
-        data: source.labels.map((label) => ({
-          organizationId: input.organizationId,
-          pageId: created.id,
-          name: label.name,
-          normalizedName: label.normalizedName,
-        })),
-      })
-    }
 
     const spreadsheet = source.kind === 'spreadsheet' ? await copySpreadsheetHead(tx, {
       organizationId: input.organizationId, sourcePageId: node.id, pageId: created.id,

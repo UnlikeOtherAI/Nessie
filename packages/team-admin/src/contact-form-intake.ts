@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { enqueueQueueJob } from '@nessie/db'
+import { enqueueQueueJob, parseNewsletterSettings } from '@nessie/db'
 import {
   CONTACT_FORM_MARKETING_CONFIRMATION_TOPIC,
   CONTACT_FORM_SUBMITTED_TOPIC,
@@ -34,7 +34,7 @@ const publicFormInclude = {
   team: {
     select: {
       name: true,
-      newsletterSettings: { select: { challengeProvider: true, challengeSecretRef: true, challengeSiteKey: true } },
+      newsletterSettings: true,
     },
   },
 } satisfies Prisma.ContactFormInclude
@@ -43,7 +43,7 @@ export type ContactFormPublicRow = Prisma.ContactFormGetPayload<{ include: typeo
 
 /** The managed challenge the form asks, under the team's own site key, while the team holds its keys. */
 export const contactFormManagedChallenge = (row: ContactFormPublicRow): PublicFormManagedChallenge | null =>
-  publicFormManagedChallenge(row.challenge, row.team.newsletterSettings)
+  publicFormManagedChallenge(row.challenge, parseNewsletterSettings(row.team.newsletterSettings))
 
 /** The form by its id alone, as a public address names it; null when it is not there. */
 export const loadContactFormPublicForm = (db: NewsletterDb, formId: string): Promise<ContactFormPublicRow | null> =>

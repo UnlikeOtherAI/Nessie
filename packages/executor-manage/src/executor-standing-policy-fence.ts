@@ -50,8 +50,7 @@ export const assertStandingPolicyBindingCurrent = async (
     tx.executorStandingPolicy.findUnique({
       where: { id: binding.standingPolicyId },
       select: {
-        agentId: true, authorUserId: true, status: true,
-        executors: { where: { executorId: binding.executorId }, select: { executorId: true } },
+        agentId: true, authorUserId: true, status: true, executorIds: true,
       },
     }),
     tx.agentTicketWork.findUnique({
@@ -60,7 +59,7 @@ export const assertStandingPolicyBindingCurrent = async (
     }),
     tx.run.findUnique({ where: { id: binding.runId }, select: { agentId: true, threadId: true } }),
   ])
-  if (!policy || policy.status !== 'live' || policy.executors.length === 0
+  if (!policy || policy.status !== 'live' || !policy.executorIds.includes(binding.executorId)
     || policy.authorUserId !== candidate.actorUserId || policy.agentId !== candidate.agentId) {
     throw fenced('The machine access this ticket\'s work runs under is no longer live.')
   }

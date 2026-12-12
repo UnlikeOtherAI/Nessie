@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { enqueueQueueJob } from '@nessie/db'
+import { enqueueQueueJob, parseNewsletterSettings } from '@nessie/db'
 import {
   NEWSLETTER_SIGNUP_CONFIRMATION_TOPIC,
   NewsletterSignupConfirmationJobSchema,
@@ -49,7 +49,7 @@ const publicFormInclude = {
   team: {
     select: {
       name: true,
-      newsletterSettings: { select: { challengeProvider: true, challengeSecretRef: true, challengeSiteKey: true } },
+      newsletterSettings: true,
     },
   },
 } satisfies Prisma.NewsletterSignupFormInclude
@@ -63,7 +63,7 @@ export type NewsletterSignupPublicForm = Prisma.NewsletterSignupFormGetPayload<{
 export const newsletterSignupFormManagedChallenge = (
   row: NewsletterSignupPublicForm,
 ): PublicFormManagedChallenge | null =>
-  publicFormManagedChallenge(row.challenge, row.team.newsletterSettings)
+  publicFormManagedChallenge(row.challenge, parseNewsletterSettings(row.team.newsletterSettings))
 
 /** The form by its id alone, as a public address names it; null when it is not there. */
 export const loadNewsletterSignupPublicForm = (

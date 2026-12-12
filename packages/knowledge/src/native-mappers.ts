@@ -11,7 +11,6 @@ export const activePublicLinkCount = {
 
 export const pageInclude = {
   _count: { select: activePublicLinkCount },
-  labels: { orderBy: { normalizedName: 'asc' as const } },
   publishedVersion: {
     include: { basisScopes: true, disclosureSources: true },
   },
@@ -141,7 +140,7 @@ export const mapPage = (page: PageMappingRow): KnowledgePageRecord => ({
   position: page.position,
   status: page.status,
   taskId: page.taskId,
-  labels: page.labels.map((label) => label.name),
+  labels: [...page.labels],
   latestVersion: mapVersion(page.versions[0] ?? null),
   publishedVersion: mapVersion(page.publishedVersion),
   publishedVersionId: page.publishedVersionId,

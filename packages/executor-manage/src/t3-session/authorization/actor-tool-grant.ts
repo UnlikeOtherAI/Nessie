@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { parseAgentAccessCredentialTeams } from '@nessie/db'
 import { UoaSessionIdentitySchema, type AuthorizedActionContext } from '@nessie/schemas'
 import type { T3CredentialDb } from './credential-store.js'
 import { T3EnvironmentError } from './errors.js'
@@ -28,10 +29,6 @@ export const consumeT3ActorToolGrant = async (
   await tx.$queryRaw(Prisma.sql`
     SELECT id FROM agent_access_credentials WHERE id = ${credentialId}::uuid FOR SHARE
   `)
-  if (actor.tenant.teamId) await tx.$queryRaw(Prisma.sql`
-    SELECT team_id FROM agent_access_credential_teams
-    WHERE credential_id = ${credentialId}::uuid AND team_id = ${actor.tenant.teamId}::uuid FOR SHARE
-  `)
   const deadline = await readExternalGrant(tx, actor, purpose)
   if (!deadline) throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
   return deadline
@@ -55,7 +52,7 @@ const readExternalGrant = async (
 ): Promise<Date | null> => {
   const credentialId = actor.actionContext.agentCredentialId!
   const row = await tx.agentAccessCredential.findUnique({ where: { id: credentialId },
-    select: { organizationId: true, userId: true, teamId: true, uoaIdentity: true, tokenVersion: true,
+    select: { organizationId: true, userId: true, teamId: true, teams: true, uoaIdentity: true, tokenVersion: true,
       scopes: true, accessScopes: true, expiresAt: true, accessExpiresAt: true, revokedAt: true,
       user: { select: { tokenVersion: true } } } })
   const now = Date.now()
@@ -70,10 +67,7 @@ const readExternalGrant = async (
   }
   let identity = row.uoaIdentity
   if (row.teamId !== actor.tenant.teamId) {
-    const team = await tx.agentAccessCredentialTeam.findUnique({
-      where: { credentialId_teamId: { credentialId, teamId: actor.tenant.teamId } },
-      select: { uoaIdentity: true },
-    })
+    const team = parseAgentAccessCredentialTeams(row.teams).find((entry) => entry.teamId === actor.tenant.teamId)
     if (!team) return null
     identity = team.uoaIdentity
   }

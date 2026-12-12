@@ -126,7 +126,6 @@ const makeApp = (options: {
         return 0
       },
     },
-    toolImageAttachmentRun: { findMany: async () => [] },
     smsDocument: {
       findFirst: async (query: { where: { attachmentId: string }; select: unknown }) => {
         assert.deepEqual(query, { where: { attachmentId },

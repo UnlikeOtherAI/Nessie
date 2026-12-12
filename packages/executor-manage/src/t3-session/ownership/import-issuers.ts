@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { EPHEMERAL_TOKEN_KIND } from '@nessie/db'
 import { RetainedIssuerOfferReportSchema, RetainedIssuerOfferSchema, RetainedIssuerEnrollmentInputSchema,
   RetainedIssuerEnrollmentChallengeSchema, RetainedIssuerReviewSchema, RetainedIssuerDiscoverySchema,
   RetainedIssuerPendingRequestSchema, RetainedIssuerPendingSchema,
@@ -19,11 +20,21 @@ export async function reportRetainedIssuerOffer(db: PrismaClient, raw: unknown) 
       || offer.expiresAtMs <= Date.now() || offer.expiresAtMs > Date.now() + 300_000) importRefused()
     await requireImportRoot(tx, offer)
     const digest = importDigest(offer)
-    const row = await tx.executorT3IssuerOffer.upsert({ where: { digest }, update: {}, create: {
-      id: randomUUID(), executorId: input.executorId, keyId: offer.keyId, offer,
-      digest, expiresAt: new Date(offer.expiresAtMs),
-    } })
-    return { offerId: row.id, status: 'pending' as const }
+    const offerId = randomUUID()
+    const row = await tx.ephemeralAuthToken.upsert({
+      where: { kind_lookupKey: { kind: EPHEMERAL_TOKEN_KIND.EXECUTOR_T3_ISSUER_OFFER, lookupKey: digest } },
+      update: {},
+      create: {
+        kind: EPHEMERAL_TOKEN_KIND.EXECUTOR_T3_ISSUER_OFFER,
+        lookupKey: digest,
+        subjectId: input.executorId,
+        keyVersion: offerId,
+        payload: { id: offerId, keyId: offer.keyId, offer } as unknown as Prisma.InputJsonValue,
+        expiresAt: new Date(offer.expiresAtMs),
+      },
+    })
+    const payloadObj = row.payload as { id?: string }
+    return { offerId: payloadObj.id ?? row.keyVersion ?? offerId, status: 'pending' as const }
   })
 }
 
@@ -47,9 +58,11 @@ export async function pendingRetainedIssuerActions(db: PrismaClient, raw: unknow
 export async function createRetainedIssuerEnrollment(db: PrismaClient, actor: AuthorizedActionContext, raw: unknown) {
   const input = RetainedIssuerEnrollmentInputSchema.parse(raw)
   return db.$transaction(async tx => {
-    const offerRow = await tx.executorT3IssuerOffer.findUnique({ where: { id: input.offerId } })
+    const offerRow = await tx.ephemeralAuthToken.findFirst({
+      where: { kind: EPHEMERAL_TOKEN_KIND.EXECUTOR_T3_ISSUER_OFFER, keyVersion: input.offerId },
+    })
     if (!offerRow || offerRow.expiresAt.getTime() <= Date.now()) importRefused()
-    const offer = RetainedIssuerOfferSchema.parse(offerRow.offer)
+    const offer = RetainedIssuerOfferSchema.parse((offerRow.payload as { offer?: unknown }).offer)
     await lockExecutorConnection(tx, offer.executorId)
     const { human, executor } = await requireImportComputer(tx, actor, offer.executorId)
     await requireImportRoot(tx, offer)
@@ -96,13 +109,19 @@ export async function readRetainedIssuerEnrollment(db: PrismaClient | Prisma.Tra
 export async function discoverRetainedImportIssuers(db: PrismaClient, actor: AuthorizedActionContext,
   executorId: string) {
   const { human } = await requireImportComputer(db, actor, executorId)
-  const offers = await db.executorT3IssuerOffer.findMany({ where: { executorId, expiresAt: { gt: new Date() } },
-    orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 100 })
+  const offers = await db.ephemeralAuthToken.findMany({
+    where: { kind: EPHEMERAL_TOKEN_KIND.EXECUTOR_T3_ISSUER_OFFER, subjectId: executorId, expiresAt: { gt: new Date() } },
+    orderBy: [{ createdAt: 'desc' }, { lookupKey: 'asc' }],
+    take: 100,
+  })
   const issuers = await db.executorT3ImportIssuer.findMany({ where: { executorId, userId: human.userId,
     organizationId: human.organizationId, teamId: human.teamId, subject: human.identity.subject },
     orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 100 })
   return RetainedIssuerDiscoverySchema.parse({
-    offers: offers.map(row => ({ ...RetainedIssuerOfferSchema.parse(row.offer), offerId: row.id })),
+    offers: offers.map(row => {
+      const payloadObj = row.payload as { id?: string; offer?: unknown }
+      return { ...RetainedIssuerOfferSchema.parse(payloadObj.offer), offerId: payloadObj.id ?? row.keyVersion ?? '' }
+    }),
     enrollments: await Promise.all(issuers.map(row => readRetainedIssuerEnrollment(db, actor, row.id))),
   })
 }

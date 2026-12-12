@@ -1,5 +1,6 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import { parseExecutorStandingPolicyExecutors } from '@nessie/db'
 import {
   assessStandingPolicyMachine,
   executorsAdministeredBy,
@@ -56,7 +57,8 @@ const POLICY_SELECT = {
   authorUserId: true, confirmedAt: true, createdAt: true, endedAt: true, endedReason: true, hostProfile: true,
   id: true, pinnedTerms: true, status: true, suspendedReason: true,
   endedBy: { select: { id: true } },
-  executors: { orderBy: { position: 'asc' as const }, select: { executor: { select: { id: true, label: true } } } },
+  executors: true,
+  executorIds: true,
 } as const
 
 /**
@@ -102,13 +104,19 @@ export const loadTriggerMachineAccess = async (
   const binding = policies.find((policy) => policy.status === 'live' || policy.status === 'suspended')
   const preparing = policies.find((policy) => policy.status === 'preparing')
   const shown = binding ?? preparing ?? policies[0] ?? null
-  const executorIds = shown?.executors.map((row) => row.executor.id) ?? []
+  const shownExecutors = shown ? parseExecutorStandingPolicyExecutors(shown.executors) : []
+  const executorIds = shownExecutors.map((row) => row.executorId)
   const viewerIsAuthor = authorUserId === input.viewerUserId
-  const administered = await executorsAdministeredBy(prisma, {
-    executorIds, organizationId: input.organizationId, userId: input.viewerUserId,
-  })
+  const [administered, executorRows] = await Promise.all([
+    executorsAdministeredBy(prisma, {
+      executorIds, organizationId: input.organizationId, userId: input.viewerUserId,
+    }),
+    executorIds.length > 0
+      ? prisma.executor.findMany({ where: { id: { in: executorIds } }, select: { id: true, label: true } })
+      : Promise.resolve([]),
+  ])
   const namesMachines = viewerIsAuthor || administered.size > 0
-  const labels = new Map(shown?.executors.map((row) => [row.executor.id, row.executor.label]) ?? [])
+  const labels = new Map(executorRows.map((row) => [row.id, row.label]))
   const terms = StandingPolicyPinnedTermsSchema.safeParse(shown?.pinnedTerms)
   const profile = StandingPolicyHostProfileSchema.safeParse(shown?.hostProfile)
   const records = await prisma.agentTicketWork.findMany({
@@ -140,9 +148,9 @@ export const loadTriggerMachineAccess = async (
       endedByName: shown.endedBy ? names?.get(shown.endedBy.id) ?? null : null,
       confirmedAt: shown.confirmedAt?.toISOString() ?? null,
       createdAt: shown.createdAt.toISOString(),
-      machineCount: Math.min(2, Math.max(1, shown.executors.length)),
+      machineCount: Math.min(2, Math.max(1, shownExecutors.length)),
       machines: namesMachines
-        ? shown.executors.map((row) => ({ executorId: row.executor.id, label: row.executor.label }))
+        ? shownExecutors.map((row) => ({ executorId: row.executorId, label: labels.get(row.executorId) ?? '' }))
         : null,
       limits: terms.success ? {
         dailyUsd: terms.data.limits.dailyUsd,

@@ -87,7 +87,7 @@ export class SafeguardingCaseDecidedError extends Error {
 
 type ReviewDb = Pick<PrismaClient,
   'user' | 'organizationMember' | 'safeguardingCase' | 'team' | 'message' | 'agent'
-  | 'supervisionCheckFailure' | '$transaction'>
+  | 'operationReceipt' | '$transaction'>
 
 /** The reviewer now: a human super user who holds the flag, with the organisations they may not review. */
 export const requireSafeguardingReviewer = async (
@@ -153,8 +153,12 @@ export const listSafeguardingCases = async (
     take: 200,
     select: caseSelect,
   })
-  const uncheckedRuns = await db.supervisionCheckFailure.count({
-    where: { resolvedAt: null, createdAt: { gte: new Date(now.getTime() - UNCHECKED_WINDOW_MS) } },
+  const uncheckedRuns = await db.operationReceipt.count({
+    where: {
+      scopeKind: 'supervision_check_failure',
+      expiresAt: null,
+      createdAt: { gte: new Date(now.getTime() - UNCHECKED_WINDOW_MS) },
+    },
   })
   const names = await teamNamesOf(db, rows.map((row) => row.teamId))
   return { items: rows.map((row) => summaryOf(row, names)), uncheckedRuns }

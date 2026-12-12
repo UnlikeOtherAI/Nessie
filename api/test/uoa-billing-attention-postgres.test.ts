@@ -79,7 +79,12 @@ databaseTest('organisation attention orders cross-team API reads, isolates mode 
 
     await prisma.team.delete({ where: { id: firstTeam.id } })
     await prisma.team.delete({ where: { id: secondTeam.id } })
-    assert.equal(await prisma.billingOrganizationAttentionReconciliation.count({ where: scope }), 1)
+    assert.equal(await prisma.systemCursor.count({
+      where: {
+        namespace: 'billing_org_attention_reconciliation',
+        scopeKey: `${scope.organizationId}:${scope.userId}`,
+      },
+    }), 1)
     assert.equal(await prisma.userAlert.count({ where: scope }), 1, 'organisation delivery metadata survives no-team state')
     const replacement = await createTeam('Replacement')
     assert.equal(await prisma.userAlert.count({ where: visible(replacement.id) }), 1)

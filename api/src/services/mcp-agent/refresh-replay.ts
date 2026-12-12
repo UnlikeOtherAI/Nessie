@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { EPHEMERAL_TOKEN_KIND } from '@nessie/db'
 import { AT_REST_SECRET_PURPOSE, decryptWithKeyRing, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
 
 import { endAgentCredentialGrants, type AgentGrantDeps } from './agent-connection-grant.js'
@@ -49,10 +50,25 @@ export const answerRetiredRefreshToken = async (
   clientId: string | null,
   resourceTeamId?: string | null, resourceOrigin?: string, asked?: readonly string[],
 ): Promise<{ kind: 'issued'; credential: MintedAgentCredential } | { kind: 'invalid_grant' | 'invalid_scope' }> => {
-  const retired = await prisma.agentRefreshTokenRetirement.findUnique({ where: { hash: presentedHash },
-    include: { credential: true } })
-  if (!retired || retired.credential.oauthClientId !== clientId) return { kind: 'invalid_grant' }
-  const credential = retired.credential
+  const retiredRow = await prisma.ephemeralAuthToken.findUnique({
+    where: {
+      kind_lookupKey: {
+        kind: EPHEMERAL_TOKEN_KIND.AGENT_REFRESH_TOKEN_RETIREMENT,
+        lookupKey: presentedHash,
+      },
+    },
+  })
+  if (!retiredRow?.subjectId) return { kind: 'invalid_grant' }
+  const credential = await prisma.agentAccessCredential.findUnique({ where: { id: retiredRow.subjectId } })
+  if (!credential || credential.oauthClientId !== clientId) return { kind: 'invalid_grant' }
+  const retiredPayload = (retiredRow.payload && typeof retiredRow.payload === 'object' && !Array.isArray(retiredRow.payload))
+    ? retiredRow.payload as Record<string, unknown> : {}
+  const retired = {
+    retiredAt: retiredRow.consumedAt ?? retiredRow.createdAt,
+    successorCiphertext: typeof retiredPayload.successorCiphertext === 'string' ? retiredPayload.successorCiphertext : null,
+    successorIv: typeof retiredPayload.successorIv === 'string' ? retiredPayload.successorIv : null,
+    successorAuthTag: typeof retiredPayload.successorAuthTag === 'string' ? retiredPayload.successorAuthTag : null,
+  }
   if (resourceOrigin && !matchesMcpAudience(credential.resourceOrigin, resourceOrigin)) {
     return { kind: 'invalid_grant' }
   }

@@ -263,8 +263,8 @@ export const enqueueTicketWorkForMachineInTransaction = async (
     return
   }
   if (!input.cameOnline) return
-  const queuedOnItsPools = await tx.executorStandingPolicyExecutor.count({
-    where: { executorId: input.executorId, policy: { status: 'live', ticketWork: { some: { status: 'queued' } } } },
+  const queuedOnItsPools = await tx.executorStandingPolicy.count({
+    where: { executorIds: { has: input.executorId }, status: 'live', ticketWork: { some: { status: 'queued' } } },
   })
   if (queuedOnItsPools > 0) await enqueueTicketWorkSweep(tx, input.now)
 }

@@ -117,7 +117,6 @@ const makeApp = async (attachments: AttachmentRow[], selectedTeamId = teamId, in
     financeNativeArtifactOutput: { count: async () => 0 },
     financeCashReceipt: { count: async () => 0 },
     financeCashStatement: { count: async () => 0 },
-    toolImageAttachmentRun: { findMany: async () => [] },
     // A not-yet-published upload is readable only by its uploader, so the
     // published-asset lookups all miss for these fixtures.
     user: { count: async () => 0, findUnique: async ({ where }: { where: { id: string } }) =>

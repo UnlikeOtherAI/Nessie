@@ -30,5 +30,9 @@
   {
     "migration": "20261212160000_wave2f_consolidate_18_tables",
     "reason": "Inlines 8 zero-trigger satellite/leaf tables onto their parents (including GIN-indexed core_document_version_ids on runs), moves 8 tables into operation_receipts, and moves 2 tables into ephemeral_auth_tokens (-18 net tables, -4 unused enums); old replicas query the dropped legacy tables."
+  },
+  {
+    "migration": "20261212170000_wave2g_consolidate_18_tables",
+    "reason": "Inlines 12 zero-trigger satellite/leaf tables onto their parents (including GIN-indexed arrays on knowledge_pages, executors, agent_triggers, tool_image_attachments, executor_standing_policies), merges call_invites into call_participants, moves 2 tables into operation_receipts, 2 into ephemeral_auth_tokens, and 1 into system_cursors (-18 net tables, -2 unused enums); old replicas query the dropped legacy tables."
   }
 ]

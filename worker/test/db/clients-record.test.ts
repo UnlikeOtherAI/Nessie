@@ -223,11 +223,13 @@ databaseTest('stage and follow_up need a clear screening verdict and a client re
       dueDate: new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10), title: 'Zavolat kvůli dopravě' }
     // No verdict yet: a missing verdict refuses.
     assert.equal(await refusal(record(fixture, conversationId, token, stage)), CLIENTS_RECORD_SCREENED)
-    await prisma.commsMessageScreening.create({ data: { messageId: inbound.id, organizationId: fixture.organizationId,
-      conversationId, state: 'done', verdict: 'instruction_to_agent', probability: 0.8, rubricVersion: 1 } })
+    await prisma.commsMessage.update({ where: { id: inbound.id }, data: {
+      screeningState: 'done', screeningVerdict: 'instruction_to_agent', screeningProbability: 0.8,
+      screening: { findings: [], rubricVersion: 1, attempts: 1, lastError: null, createdAt: new Date().toISOString() },
+    } })
     assert.equal(await refusal(record(fixture, conversationId, token, followUp)), CLIENTS_RECORD_SCREENED)
-    await prisma.commsMessageScreening.update({ where: { messageId: inbound.id },
-      data: { verdict: 'ordinary', probability: 0.995 } })
+    await prisma.commsMessage.update({ where: { id: inbound.id },
+      data: { screeningVerdict: 'ordinary', screeningProbability: 0.995 } })
     // Clear, but this sender is linked to no client record: still nothing for a person to approve.
     assert.equal(await refusal(record(fixture, conversationId, token, stage)), CLIENTS_RECORD_NO_RECORD)
     assert.equal(await prisma.approvalRequest.count({ where: { organizationId: fixture.organizationId } }), 0)
@@ -288,8 +290,13 @@ databaseTest('screening stores one verdict per message and fails closed on error
             error = null
           } catch (caught) { error = caught }
         }
-        return { conversationId, error, row: await prisma.commsMessageScreening.findUniqueOrThrow({
-          where: { messageId: message.id } }) }
+        const msg = await prisma.commsMessage.findUniqueOrThrow({ where: { id: message.id } })
+        const meta = (msg.screening && typeof msg.screening === 'object' && !Array.isArray(msg.screening))
+          ? msg.screening as { findings?: string[]; lastError?: string | null; attempts?: number } : {}
+        return { conversationId, error, row: {
+          state: msg.screeningState, verdict: msg.screeningVerdict, probability: msg.screeningProbability,
+          findings: meta.findings ?? [], lastError: meta.lastError ?? null, attempts: meta.attempts ?? 0,
+        } }
       }
       let asked = 0
       const ordinary = await screen('Haben Sie das Buch auch als Taschenbuch? Die Aufbauanleitung fehlt übrigens.',

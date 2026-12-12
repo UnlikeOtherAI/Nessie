@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
+import { parseAgentTriggerMcpDependencies } from '@nessie/db'
 import { createSystemAuthoredMessage } from '@nessie/team-admin'
 import { extractTriggerLaunchOrigin, isJsonRecord, publishMessageEnvelope, type MessageEnvelopePublisher } from '@nessie/runtime'
 import { AppConnectionRequestConsentSnapshotSchema, parseChannelId } from '@nessie/schemas'
@@ -17,12 +18,20 @@ export const offerAppConnectionRecovery = async (
   use: CredentialUse & { organizationId: string; current?: RecoveryDestination },
   realtime?: MessageEnvelopePublisher,
 ): Promise<void> => {
-  const dependencies = await prisma.agentTriggerMcpDependency.findMany({
-    where: { instanceId: use.instanceId, credentialRef: use.credentialRef, pausedHealthRevision: { not: null },
-      trigger: { agent: { organizationId: use.organizationId } } },
-    include: { trigger: { include: { runs: { orderBy: { createdAt: 'desc' }, take: 1 } } } },
+  const candidateTriggers = await prisma.agentTrigger.findMany({
+    where: {
+      mcpDependencyInstanceIds: { has: use.instanceId },
+      agent: { organizationId: use.organizationId },
+    },
+    include: { runs: { orderBy: { createdAt: 'desc' }, take: 1 } },
   })
-  const destinations: RecoveryDestination[] = dependencies.flatMap(({ trigger }) => {
+  const triggers = candidateTriggers.filter((trigger) =>
+    parseAgentTriggerMcpDependencies(trigger.mcpDependencies).some((entry) =>
+      entry.instanceId === use.instanceId
+      && entry.credentialRef === use.credentialRef
+      && entry.pausedHealthRevision !== null,
+    ))
+  const destinations: RecoveryDestination[] = triggers.flatMap((trigger) => {
     const origin = extractTriggerLaunchOrigin(isJsonRecord(trigger.config) ? trigger.config : null)
     const run = trigger.runs[0]
     return origin?.userId && trigger.agentId && run

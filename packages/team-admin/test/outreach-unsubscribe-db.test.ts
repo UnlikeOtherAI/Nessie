@@ -57,8 +57,16 @@ test("an outreach token is the newsletter's signed shape under its own kind and 
 test("a marketing email ends with the newsletter's footer in the recipient's language; a service email has none",
   async (t) => {
     const f = await outreachFixture(t)
-    await f.prisma.newsletterSettings.create({ data: { organizationId: f.organization.id,
-      postalAddress: 'Náměstí Míru 1\n120 00 Praha', teamId: f.team.id } })
+    await f.prisma.team.update({
+      where: { id: f.team.id },
+      data: {
+        newsletterSettings: {
+          picturesSpaceId: null, picturesFolderPageId: null, postalAddress: 'Náměstí Míru 1\n120 00 Praha',
+          challengeProvider: null, challengeSiteKey: null, challengeSecretRef: null, brand: {},
+          createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+        },
+      },
+    })
     const recipientId = randomUUID()
     const batch = { organizationId: f.organization.id, purpose: 'marketing', teamId: f.team.id }
     const czech = await outreachEmailCompliance(f.prisma, { batch, origins, recipient: { id: recipientId,

@@ -104,7 +104,7 @@ export const serializePhoneVoiceBinding = (
 export type AgentAuthMailboxEntry = {
   id: string
   teamId: string
-  source: 'gmail' | 'imap_smtp' | 'microsoft'
+  source: 'gmail' | 'mailbox' | 'microsoft'
   mailboxConnectionId: string | null
   commsConnectionId: string | null
   ownerUserId: string | null
@@ -122,7 +122,7 @@ export const parseAgentAuthMailboxes = (
     const obj = asRecord(raw)
     if (!obj) continue
     const source = obj.source
-    if (source !== 'gmail' && source !== 'imap_smtp' && source !== 'microsoft') continue
+    if (source !== 'gmail' && source !== 'mailbox' && source !== 'microsoft') continue
     const teamId = asString(obj.teamId)
     if (!teamId) continue
     result.push({
@@ -360,3 +360,278 @@ export const serializeAgentListingFindingDecisions = (
     decidedByUserId: entry.decidedByUserId,
     decidedAt: entry.decidedAt.toISOString(),
   }))
+
+export type CommsMessageScreeningMeta = {
+  findings: string[]
+  rubricVersion: number
+  attempts: number
+  lastError: string | null
+  createdAt: Date
+}
+
+export const parseCommsMessageScreeningMeta = (
+  value: Prisma.JsonValue | null | undefined,
+): CommsMessageScreeningMeta => {
+  const obj = asRecord(value)
+  return {
+    findings: Array.isArray(obj?.findings)
+      ? obj.findings.filter((item): item is string => typeof item === 'string')
+      : [],
+    rubricVersion: typeof obj?.rubricVersion === 'number' ? obj.rubricVersion : 1,
+    attempts: typeof obj?.attempts === 'number' ? obj.attempts : 0,
+    lastError: asString(obj?.lastError),
+    createdAt: asDate(obj?.createdAt) ?? new Date(0),
+  }
+}
+
+export const serializeCommsMessageScreeningMeta = (
+  data: CommsMessageScreeningMeta,
+): Prisma.InputJsonValue => ({
+  findings: data.findings,
+  rubricVersion: data.rubricVersion,
+  attempts: data.attempts,
+  lastError: data.lastError,
+  createdAt: data.createdAt.toISOString(),
+})
+
+export type AgentTriggerMcpDependencyEntry = {
+  instanceId: string
+  credentialRef: string
+  pausedHealthRevision: number | null
+}
+
+export const parseAgentTriggerMcpDependencies = (
+  value: Prisma.JsonValue | null | undefined,
+): AgentTriggerMcpDependencyEntry[] => {
+  if (!Array.isArray(value)) return []
+  const result: AgentTriggerMcpDependencyEntry[] = []
+  for (const raw of value) {
+    const obj = asRecord(raw)
+    if (!obj) continue
+    const instanceId = asString(obj.instanceId)
+    const credentialRef = asString(obj.credentialRef)
+    if (!instanceId || !credentialRef) continue
+    result.push({
+      instanceId,
+      credentialRef,
+      pausedHealthRevision: typeof obj.pausedHealthRevision === 'number' ? obj.pausedHealthRevision : null,
+    })
+  }
+  return result
+}
+
+export type OutcomeJobConfiguredAgentEntry = {
+  id: string
+  proposedKey: string
+  plannedAgentId: string
+  agentId: string | null
+  createdAt: Date
+}
+
+export const parseOutcomeJobConfiguredAgents = (
+  value: Prisma.JsonValue | null | undefined,
+): OutcomeJobConfiguredAgentEntry[] => {
+  if (!Array.isArray(value)) return []
+  const result: OutcomeJobConfiguredAgentEntry[] = []
+  for (const raw of value) {
+    const obj = asRecord(raw)
+    if (!obj) continue
+    const proposedKey = asString(obj.proposedKey)
+    const plannedAgentId = asString(obj.plannedAgentId)
+    if (!proposedKey || !plannedAgentId) continue
+    result.push({
+      id: asString(obj.id) ?? '',
+      proposedKey,
+      plannedAgentId,
+      agentId: asString(obj.agentId),
+      createdAt: asDate(obj.createdAt) ?? new Date(0),
+    })
+  }
+  return result
+}
+
+export const serializeOutcomeJobConfiguredAgents = (
+  entries: readonly OutcomeJobConfiguredAgentEntry[],
+): Prisma.InputJsonValue =>
+  entries.map((entry) => ({
+    id: entry.id,
+    proposedKey: entry.proposedKey,
+    plannedAgentId: entry.plannedAgentId,
+    agentId: entry.agentId,
+    createdAt: entry.createdAt.toISOString(),
+  }))
+
+export type ToolImageAttachmentRunEntry = {
+  runId: string
+  toolCallId: string
+  createdAt: Date
+}
+
+export const parseToolImageAttachmentRuns = (
+  value: Prisma.JsonValue | null | undefined,
+): ToolImageAttachmentRunEntry[] => {
+  if (!Array.isArray(value)) return []
+  const result: ToolImageAttachmentRunEntry[] = []
+  for (const raw of value) {
+    const obj = asRecord(raw)
+    if (!obj) continue
+    const runId = asString(obj.runId)
+    const toolCallId = asString(obj.toolCallId)
+    if (!runId || !toolCallId) continue
+    result.push({
+      runId,
+      toolCallId,
+      createdAt: asDate(obj.createdAt) ?? new Date(0),
+    })
+  }
+  return result
+}
+
+export const serializeToolImageAttachmentRuns = (
+  entries: readonly ToolImageAttachmentRunEntry[],
+): Prisma.InputJsonValue =>
+  entries.map((entry) => ({
+    runId: entry.runId,
+    toolCallId: entry.toolCallId,
+    createdAt: entry.createdAt.toISOString(),
+  }))
+
+export type AgentAccessCredentialTeamEntry = {
+  teamId: string
+  projectId: string
+  uoaIdentity: Prisma.JsonValue | null
+  createdAt: Date
+}
+
+export const parseAgentAccessCredentialTeams = (
+  value: Prisma.JsonValue | null | undefined,
+): AgentAccessCredentialTeamEntry[] => {
+  if (!Array.isArray(value)) return []
+  const result: AgentAccessCredentialTeamEntry[] = []
+  for (const raw of value) {
+    const obj = asRecord(raw)
+    if (!obj) continue
+    const teamId = asString(obj.teamId)
+    const projectId = asString(obj.projectId)
+    if (!teamId || !projectId) continue
+    result.push({
+      teamId,
+      projectId,
+      uoaIdentity: (obj.uoaIdentity ?? null) as Prisma.JsonValue | null,
+      createdAt: asDate(obj.createdAt) ?? new Date(0),
+    })
+  }
+  return result
+}
+
+export const serializeAgentAccessCredentialTeams = (
+  entries: readonly AgentAccessCredentialTeamEntry[],
+): Prisma.InputJsonValue =>
+  entries.map((entry) => ({
+    teamId: entry.teamId,
+    projectId: entry.projectId,
+    uoaIdentity: entry.uoaIdentity as Prisma.InputJsonValue | null,
+    createdAt: entry.createdAt.toISOString(),
+  }))
+
+export type ExecutorStandingPolicyExecutorEntry = {
+  executorId: string
+  position: number
+  descriptorConfigDigest: string
+  localPolicyDigest: string
+  createdAt: Date
+}
+
+export const parseExecutorStandingPolicyExecutors = (
+  value: Prisma.JsonValue | null | undefined,
+): ExecutorStandingPolicyExecutorEntry[] => {
+  if (!Array.isArray(value)) return []
+  const result: ExecutorStandingPolicyExecutorEntry[] = []
+  for (const raw of value) {
+    const obj = asRecord(raw)
+    if (!obj) continue
+    const executorId = asString(obj.executorId)
+    const descriptorConfigDigest = asString(obj.descriptorConfigDigest)
+    const localPolicyDigest = asString(obj.localPolicyDigest)
+    if (!executorId || !descriptorConfigDigest || !localPolicyDigest) continue
+    result.push({
+      executorId,
+      position: typeof obj.position === 'number' ? obj.position : result.length,
+      descriptorConfigDigest,
+      localPolicyDigest,
+      createdAt: asDate(obj.createdAt) ?? new Date(0),
+    })
+  }
+  return result.sort((a, b) => a.position - b.position)
+}
+
+export const serializeExecutorStandingPolicyExecutors = (
+  entries: readonly ExecutorStandingPolicyExecutorEntry[],
+): Prisma.InputJsonValue =>
+  entries.map((entry) => ({
+    executorId: entry.executorId,
+    position: entry.position,
+    descriptorConfigDigest: entry.descriptorConfigDigest,
+    localPolicyDigest: entry.localPolicyDigest,
+    createdAt: entry.createdAt.toISOString(),
+  }))
+
+export type PayrollApproverLimitsMap = Record<string, string[]>
+
+export const parsePayrollApproverLimits = (
+  value: Prisma.JsonValue | null | undefined,
+): PayrollApproverLimitsMap => {
+  const obj = asRecord(value)
+  if (!obj) return {}
+  const result: PayrollApproverLimitsMap = {}
+  for (const [actorId, ids] of Object.entries(obj)) {
+    if (Array.isArray(ids)) {
+      result[actorId] = ids.filter((id): id is string => typeof id === 'string')
+    }
+  }
+  return result
+}
+
+export type NewsletterSettingsData = {
+  picturesSpaceId: string | null
+  picturesFolderPageId: string | null
+  postalAddress: string
+  challengeProvider: string | null
+  challengeSiteKey: string | null
+  challengeSecretRef: string | null
+  brand: Prisma.JsonValue
+  createdAt: Date
+  updatedAt: Date
+}
+
+export const parseNewsletterSettings = (
+  value: Prisma.JsonValue | null | undefined,
+): NewsletterSettingsData | null => {
+  const obj = asRecord(value)
+  if (!obj) return null
+  return {
+    picturesSpaceId: asString(obj.picturesSpaceId),
+    picturesFolderPageId: asString(obj.picturesFolderPageId),
+    postalAddress: asString(obj.postalAddress) ?? '',
+    challengeProvider: asString(obj.challengeProvider),
+    challengeSiteKey: asString(obj.challengeSiteKey),
+    challengeSecretRef: asString(obj.challengeSecretRef),
+    brand: (obj.brand ?? {}) as Prisma.JsonValue,
+    createdAt: asDate(obj.createdAt) ?? new Date(0),
+    updatedAt: asDate(obj.updatedAt) ?? new Date(0),
+  }
+}
+
+export const serializeNewsletterSettings = (
+  data: NewsletterSettingsData,
+): Prisma.InputJsonValue => ({
+  picturesSpaceId: data.picturesSpaceId,
+  picturesFolderPageId: data.picturesFolderPageId,
+  postalAddress: data.postalAddress,
+  challengeProvider: data.challengeProvider,
+  challengeSiteKey: data.challengeSiteKey,
+  challengeSecretRef: data.challengeSecretRef,
+  brand: data.brand as Prisma.InputJsonValue,
+  createdAt: data.createdAt.toISOString(),
+  updatedAt: data.updatedAt.toISOString(),
+})

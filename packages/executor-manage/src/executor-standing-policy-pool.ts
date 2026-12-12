@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { enqueueQueueJob } from '@nessie/db'
+import { enqueueQueueJob, parseExecutorStandingPolicyExecutors } from '@nessie/db'
 import {
   StandingPolicyHostProfileSchema,
   TICKET_WORK_MACHINE_HOLDING_STATUSES,
@@ -84,15 +84,15 @@ export const lockStandingPolicyPool = async (
   tx: Prisma.TransactionClient,
   policyId: string,
 ): Promise<Array<{ executorId: string; position: number }>> => {
-  const rows = await tx.$queryRaw<Array<{ executor_id: string; position: number }>>(Prisma.sql`
-    SELECT executor_id, position FROM executor_standing_policy_executors
-    WHERE policy_id = ${policyId}::uuid
-    ORDER BY position
+  const [policyRow] = await tx.$queryRaw<Array<{ executors: Prisma.JsonValue }>>(Prisma.sql`
+    SELECT executors FROM executor_standing_policies
+    WHERE id = ${policyId}::uuid
     FOR UPDATE`)
-  for (const executorId of rows.map((row) => row.executor_id).sort()) {
+  const rows = parseExecutorStandingPolicyExecutors(policyRow?.executors)
+  for (const executorId of rows.map((row) => row.executorId).sort()) {
     await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`ticket-work-machine:${executorId}`}, 0))`)
   }
-  return rows.map((row) => ({ executorId: row.executor_id, position: row.position }))
+  return rows.map((row) => ({ executorId: row.executorId, position: row.position }))
 }
 
 /**
@@ -229,11 +229,17 @@ export const standingPolicyPoolReason = async (
   input: { policyId: string; now?: Date },
 ): Promise<QueueReason> => {
   const now = input.now ?? new Date()
-  const pool = await tx.executorStandingPolicyExecutor.findMany({
-    where: { policyId: input.policyId },
-    select: { executor: { select: { lastSeenAt: true, ownerPausedAt: true, removedAt: true, status: true } } },
+  const policy = await tx.executorStandingPolicy.findUnique({
+    where: { id: input.policyId },
+    select: { executorIds: true },
   })
-  const online = pool.some(({ executor }) => executorTakesWork(executor, now))
+  const pool = policy?.executorIds.length
+    ? await tx.executor.findMany({
+        where: { id: { in: policy.executorIds } },
+        select: { lastSeenAt: true, ownerPausedAt: true, removedAt: true, status: true },
+      })
+    : []
+  const online = pool.some((executor) => executorTakesWork(executor, now))
   return online ? 'queued_no_free_machine' : 'queued_machines_offline'
 }
 

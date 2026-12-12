@@ -61,7 +61,10 @@ export const attachLocalInferenceResource = async (
   if (resource && resource.organizationId !== input.host.organizationId && !enrolled) return null
   const host = await tx.localInferenceHost.findUnique({
     where: { id: input.host.id },
-    select: { inferenceResourceId: true, pausedAt: true, role: true, personalProfileId: true, transport: true },
+    select: {
+      inferenceResourceId: true, enrolledResourceId: true, organizationId: true, custodianUserId: true,
+      pausedAt: true, role: true, personalProfileId: true, transport: true,
+    },
   })
   if (!host) return null
   if (source.kind === 'chatgpt' ? host.role !== 'chatgpt' || host.transport !== 'executor'
@@ -74,9 +77,9 @@ export const attachLocalInferenceResource = async (
   // remain on their original resource. The physical host can never be moved.
   if (host.inferenceResourceId && host.inferenceResourceId !== resource?.id && source.kind !== 'chatgpt') return null
   if (host.role === 'local_weights') {
-    const existing = await tx.localInferenceResourceEnrollment.findUnique({ where: { hostId: input.host.id } })
-    if (existing && (existing.resourceId !== resource?.id || existing.organizationId !== input.host.organizationId
-      || existing.custodianUserId !== input.host.custodianUserId)) return null
+    if (host.enrolledResourceId && (host.enrolledResourceId !== resource?.id
+      || host.organizationId !== input.host.organizationId
+      || host.custodianUserId !== input.host.custodianUserId)) return null
   }
   if (!resource) {
     resource = await tx.localInferenceResource.create({
@@ -104,13 +107,15 @@ export const attachLocalInferenceResource = async (
       })
     }
   }
-  if (host.role === 'local_weights') {
-    await tx.localInferenceResourceEnrollment.upsert({ where: { hostId: input.host.id }, update: {},
-      create: { hostId: input.host.id, resourceId: resource.id, organizationId: input.host.organizationId,
-        custodianUserId: input.host.custodianUserId } })
-  }
   await tx.localInferenceHost.update({
-    where: { id: input.host.id }, data: { inferenceResourceId: resource.id, pausedAt: resource.pausedAt },
+    where: { id: input.host.id },
+    data: {
+      inferenceResourceId: resource.id,
+      pausedAt: resource.pausedAt,
+      ...(host.role === 'local_weights' && !host.enrolledResourceId
+        ? { enrolledResourceId: resource.id, enrolledAt: new Date() }
+        : {}),
+    },
   })
   await tx.localInferenceHost.updateMany({
     where: { inferenceResourceId: resource.id }, data: { pausedAt: resource.pausedAt },

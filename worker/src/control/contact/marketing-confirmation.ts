@@ -1,4 +1,5 @@
 import { normalizeOutboundAddress } from '@nessie/agent-mail'
+import { parseNewsletterSettings } from '@nessie/db'
 import {
   CONTACT_FORM_PUBLIC_PATHS,
   ContactFormMarketingConfirmationJobSchema,
@@ -48,10 +49,11 @@ export const sendContactFormMarketingConfirmation = async (
     await skipSubmissionEmail(prisma, 'marketing', submission.id, 'refused')
     return
   }
-  const settings = await prisma.newsletterSettings.findFirst({
-    where: { organizationId: submission.organizationId, teamId: submission.teamId },
-    select: { postalAddress: true },
+  const team = await prisma.team.findFirst({
+    where: { id: submission.teamId, project: { organizationId: submission.organizationId } },
+    select: { newsletterSettings: true },
   })
+  const settings = parseNewsletterSettings(team?.newsletterSettings)
   // A From name is one header line.
   const teamName = submission.form.title.replace(/\s+/g, ' ').trim()
   const rendered = renderContactFormMarketingEmail({

@@ -217,15 +217,25 @@ dbTest('selections need mail_read requested and approved; legacy credentials rea
   const f = await fixture(t)
   const tokens = await tokensFor(f, [f.personal.id])
   const unticked = await pairDevice(f, { requested: ['boards_read', 'mail_read'], approved: ['boards_read'], tokens })
-  const grantCount = (credentialId: string) =>
-    f.prisma.agentAccessCredentialMailbox.count({ where: { credentialId } })
+  const grantCount = async (credentialId: string) => {
+    const row = await f.prisma.agentAccessCredential.findUnique({ where: { id: credentialId }, select: { mailboxes: true } })
+    return Array.isArray(row?.mailboxes) ? row.mailboxes.length : 0
+  }
   assert.equal(await grantCount(unticked.credential.id), 0)
   const unrequested = await pairDevice(f, { requested: ['boards_read'], approved: ['boards_read', 'mail_read'], tokens })
   assert.deepEqual(unrequested.credential.scopes, ['boards_read'])
   assert.equal(await grantCount(unrequested.credential.id), 0)
   // A grant row on a credential without the scope (a legacy or narrowed credential) is inert.
-  await f.prisma.agentAccessCredentialMailbox.create({ data: { credentialId: unrequested.credential.id,
-    teamId: f.team.id, source: 'mailbox', mailboxConnectionId: f.personal.id, ownerUserId: f.owner.id, sourceRevision: 0 } })
+  await f.prisma.agentAccessCredential.update({
+    where: { id: unrequested.credential.id },
+    data: {
+      mailboxes: [{
+        id: randomUUID(), teamId: f.team.id, source: 'mailbox', mailboxConnectionId: f.personal.id,
+        commsConnectionId: null, ownerUserId: f.owner.id, providerAccountId: null, sourceRevision: 0,
+        createdAt: new Date().toISOString(),
+      }],
+    },
+  })
   assert.deepEqual(await listGrantedMailboxes(f.prisma,
     f.actorIn(f.owner.id, f.team.id, f.project.id, unrequested.credential.id)), [])
   const empty = await pairDevice(f, { requested: ['mail_read'], approved: ['mail_read'] })
@@ -270,7 +280,13 @@ dbTest('transfer, disconnect and reauthorization end grants for good', async (t)
   const transfer = { connectionId: f.personal.id, organizationId: f.organization.id, ownerUserId: f.owner.id,
     recipientUserId: f.teammate.id, teamId: f.team.id, requestId: randomUUID() }
   await transferPrivateMailbox(f.prisma, transfer, { authorizeRecipient: async () => true })
-  assert.equal(await f.prisma.agentAccessCredentialMailbox.count({ where: { mailboxConnectionId: f.personal.id } }), 0)
+  const countMailboxGrants = async (filter: { mailboxConnectionId?: string; commsConnectionId?: string }) => {
+    const creds = await f.prisma.agentAccessCredential.findMany({ where: { organizationId: f.organization.id }, select: { mailboxes: true } })
+    return creds.flatMap((c) => Array.isArray(c.mailboxes) ? c.mailboxes as Array<Record<string, unknown>> : [])
+      .filter((m) => (filter.mailboxConnectionId ? m.mailboxConnectionId === filter.mailboxConnectionId : true)
+        && (filter.commsConnectionId ? m.commsConnectionId === filter.commsConnectionId : true)).length
+  }
+  assert.equal(await countMailboxGrants({ mailboxConnectionId: f.personal.id }), 0)
   await transferPrivateMailbox(f.prisma, { ...transfer, ownerUserId: f.teammate.id, recipientUserId: f.owner.id,
     requestId: randomUUID() }, { authorizeRecipient: async () => true })
   assert.deepEqual(await ids(), [f.gmail.id])
@@ -278,7 +294,7 @@ dbTest('transfer, disconnect and reauthorization end grants for good', async (t)
   // Disconnecting Gmail deletes its grants; the program's other access is untouched.
   await disconnectOwnedCommsConnection(f.prisma, { connectionId: f.gmail.id, encryptionSecret: SECRET,
     organizationId: f.organization.id, teamId: f.team.id, userId: f.owner.id })
-  assert.equal(await f.prisma.agentAccessCredentialMailbox.count({ where: { commsConnectionId: f.gmail.id } }), 0)
+  assert.equal(await countMailboxGrants({ commsConnectionId: f.gmail.id }), 0)
   assert.deepEqual(await ids(), [])
   const credential = await f.prisma.agentAccessCredential.findUniqueOrThrow({ where: { id: minted.credential.id } })
   assert.equal(credential.revokedAt, null)

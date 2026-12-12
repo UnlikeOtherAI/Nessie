@@ -209,9 +209,9 @@ const testTokenLifecycle = (scope: string) => dbTest(`a person allows ${scope}, 
     assert.equal(widened.json().error, 'invalid_scope', 'a refresh cannot add what the person did not grant')
 
     // A retired token presented after the leeway can only be a copy: the connection ends.
-    await prisma.agentRefreshTokenRetirement.updateMany({
-      data: { retiredAt: new Date(Date.now() - 3 * 60_000) },
-      where: { hash: hashAgentCredential(first.refresh_token) },
+    await prisma.ephemeralAuthToken.updateMany({
+      data: { consumedAt: new Date(Date.now() - 3 * 60_000) },
+      where: { kind: 'agent_refresh_token_retirement', lookupKey: hashAgentCredential(first.refresh_token) },
     })
     const replayed = await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
       client_id: registered.body.client_id, grant_type: 'refresh_token', refresh_token: first.refresh_token,

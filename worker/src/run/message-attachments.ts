@@ -264,13 +264,12 @@ const loadToolImageAttachments = async (
     const linkedRows = await source.prisma.$queryRaw<Array<MessageAttachment>>(Prisma.sql`
       SELECT a.id, a.filename, a.kind, a.mime, a.size_bytes AS "sizeBytes",
              a.thumbnail_key AS "thumbnailKey"
-      FROM tool_image_attachment_runs i
-      JOIN tool_image_attachments ti ON ti.attachment_id = i.attachment_id
+      FROM tool_image_attachments ti
       JOIN attachments a ON a.id = ti.attachment_id
       WHERE a.id IN (${Prisma.join(attachmentIds.map((id) => Prisma.sql`${id}::uuid`))})
         AND a.organization_id = ${source.organizationId}::uuid
         AND ti.organization_id = ${source.organizationId}::uuid
-        AND i.run_id = ${source.runId}::uuid
+        AND ${source.runId}::uuid = ANY(ti.run_ids)
     `)
     for (const attachment of linkedRows) byId.set(attachment.id, attachment)
   } catch {

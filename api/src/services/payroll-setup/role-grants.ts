@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { parsePayrollApproverLimits } from '@nessie/db'
 import type { AuthorizedActionContext, PolicyAction } from '@nessie/schemas'
 import { isAdminRole } from '@nessie/schemas'
 import { PayrollRoleSchema, type PayrollRole } from '@nessie/schemas/finance-payroll-setup'
@@ -97,8 +98,11 @@ export async function payrollDelegation(tx: Prisma.TransactionClient, actor: Aut
       (action !== 'bind' || r.actorId !== '*' && ['user', 'role'].includes(r.actorType))), chain).allowed
   }
   if (!allowed(setup, 'bind')) return []
-  const limit = await tx.payrollApproverLimit.findFirst({ where: { actorId: userId,
-    book: { organizationId, teamId: teamId! } }, select: { actorId: true } })
+  const book = await tx.payrollBook.findUnique({
+    where: { organizationId_teamId: { organizationId, teamId: teamId! } },
+    select: { approverLimits: true },
+  })
+  const limit = Object.hasOwn(parsePayrollApproverLimits(book?.approverLimits), userId)
   // A department-scoped delegator cannot extend their visibility by granting a wider role to someone else.
   return PayrollRoleSchema.options.filter(name => (!limit || name === 'setup') && grants[name].every(([r, a]) => allowed(r, a)))
 }

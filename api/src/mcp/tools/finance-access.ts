@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { AgentAccessScope, Prisma } from '@prisma/client'
-import { writeAuditEntry } from '@nessie/db'
+import { parseAgentAccessCredentialTeams, writeAuditEntry } from '@nessie/db'
 import { financePagePath, type FinancePageId } from '@nessie/schemas/finance-intents'
 import { prepareActorHumanAuthority } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -155,11 +155,14 @@ const requireStillAdmitted = async (session: FinanceToolSession, scopes: readonl
   await requireFinanceHumanAccess(context.prisma, actor, reject)
   const credential = await context.prisma.agentAccessCredential.findFirst({
     where: { id: actor.actionContext.agentCredentialId!, userId: actor.actor.actorId, revokedAt: null,
-      expiresAt: { gt: new Date() },
-      OR: [{ allTeams: true }, { teamId: scope.teamId }, { teams: { some: { teamId: scope.teamId } } }] },
-    select: { scopes: true },
+      expiresAt: { gt: new Date() } },
+    select: { allTeams: true, scopes: true, teamId: true, teams: true },
   })
-  if (!credential) throw new FinanceNativeAccessError('authority_denied')
+  const reachesTeam = credential
+    ? (credential.allTeams || credential.teamId === scope.teamId
+      || parseAgentAccessCredentialTeams(credential.teams).some((entry) => entry.teamId === scope.teamId))
+    : false
+  if (!credential || !reachesTeam) throw new FinanceNativeAccessError('authority_denied')
   if (scopes.some(needed => !credential.scopes.includes(needed)))
     throw new FinanceNativeAccessError('agent_scope_missing')
 }

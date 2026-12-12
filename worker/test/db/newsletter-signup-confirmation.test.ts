@@ -127,9 +127,16 @@ const confirmLinkOf = (email: Sent): string => {
 
 runDatabaseTest('a pending signup gets one confirmation email through its form\'s mailbox, and only one', async () => {
   await withNewsletter(async (fixture) => {
-    await fixture.prisma.newsletterSettings.create({ data: {
-      organizationId: fixture.organizationId, postalAddress: '1 Roast Street\nBrno', teamId: fixture.teamId,
-    } })
+    await fixture.prisma.team.update({
+      where: { id: fixture.teamId },
+      data: {
+        newsletterSettings: {
+          picturesSpaceId: null, picturesFolderPageId: null, postalAddress: '1 Roast Street\nBrno',
+          challengeProvider: null, challengeSiteKey: null, challengeSecretRef: null, brand: {},
+          createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+        },
+      },
+    })
     const form = await formOf(fixture)
     const signup = await signupOf(fixture, form.id)
     const server = mailServer()

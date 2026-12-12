@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { Agent, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { resolveChannelOwningTeamId } from '@nessie/db'
+import { parseOutcomeJobConfiguredAgents, resolveChannelOwningTeamId, serializeOutcomeJobConfiguredAgents } from '@nessie/db'
 import { createAgentRecord } from './agent-create.js'
 import { requireSpecialistAgent, resolveSpecialistViewer } from './agent-specialist-access.js'
 import { specialistEdgeCreatesCycle, upsertAgentSpecialist } from './agent-specialists.js'
@@ -14,12 +14,18 @@ const savedCoordinator = async (
   context: AuthorizedActionContext,
   job: { id: string; organizationId: string; requesterUserId: string; title: string; originThreadId: string },
 ): Promise<string> => {
-  await prisma.outcomeJobConfiguredAgent.createMany({
-    data: [{ outcomeJobId: job.id, proposedKey: 'saved:lead', plannedAgentId: randomUUID() }],
-    skipDuplicates: true,
-  })
-  const reserved = await prisma.outcomeJobConfiguredAgent.findUniqueOrThrow({
-    where: { outcomeJobId_proposedKey: { outcomeJobId: job.id, proposedKey: 'saved:lead' } },
+  const reserved = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM outcome_jobs WHERE id = ${job.id}::uuid FOR UPDATE`
+    const row = await tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id }, select: { configuredAgents: true } })
+    const entries = parseOutcomeJobConfiguredAgents(row.configuredAgents)
+    const existing = entries.find((entry) => entry.proposedKey === 'saved:lead')
+    if (existing) return existing
+    const created = { id: randomUUID(), proposedKey: 'saved:lead', plannedAgentId: randomUUID(), agentId: null, createdAt: new Date() }
+    await tx.outcomeJob.update({
+      where: { id: job.id },
+      data: { configuredAgents: serializeOutcomeJobConfiguredAgents([...entries, created]) },
+    })
+    return created
   })
   let agent = await prisma.agent.findUnique({ where: { id: reserved.plannedAgentId } })
   if (!agent) {
@@ -51,7 +57,17 @@ const savedCoordinator = async (
     || agent.systemManaged || agent.deletedAt) {
     throw new OutcomeJobError('OUTCOME_JOB_SAVED_LEAD_UNAVAILABLE', 'The saved coordinator is no longer available.', 409)
   }
-  await prisma.outcomeJobConfiguredAgent.update({ where: { id: reserved.id }, data: { agentId: agent.id } })
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM outcome_jobs WHERE id = ${job.id}::uuid FOR UPDATE`
+    const row = await tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id }, select: { configuredAgents: true } })
+    const entries = parseOutcomeJobConfiguredAgents(row.configuredAgents).map((entry) =>
+      entry.id === reserved.id ? { ...entry, agentId: agent.id } : entry,
+    )
+    await tx.outcomeJob.update({
+      where: { id: job.id },
+      data: { configuredAgents: serializeOutcomeJobConfiguredAgents(entries) },
+    })
+  })
   return agent.id
 }
 

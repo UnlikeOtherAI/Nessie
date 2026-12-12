@@ -156,7 +156,7 @@ export const createRealtimeDeliveryEntitlements = (
     return await prisma.call.count({ where: {
       id: input.callId,
       ...(userId === inviteeId ? {} : { startedById: userId }),
-      invites: { some: { userId: inviteeId } },
+      participants: { some: { userId: inviteeId, inviteState: { not: null } } },
       channel: { ...channelInTeamWhere(teamId), organizationId, deletedAt: null, members: { some: { userId } } },
     } }) === 1
   },

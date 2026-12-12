@@ -45,8 +45,8 @@ requireDb('finalized working papers enforce payroll export, team, run state and 
     action: 'working_papers_download' } }), 2)
   const month = await f.app.inject(base + '/months/2027-01/working-papers')
   assert.deepEqual(JSON.parse(new AdmZip(month.rawPayload).readAsText('payroll/manifest.json')).runIds, [periodId])
-  await f.db.payrollApproverLimit.create({ data: { bookId: f.book.id,
-    actorId: f.session.actor.actor.actorId, departmentIds: [] } })
+  await f.db.payrollBook.update({ where: { id: f.book.id },
+    data: { approverLimits: { [f.session.actor.actor.actorId]: [] } } })
   assert.equal((await f.app.inject(route)).statusCode, 403)
 })
 
@@ -211,10 +211,10 @@ requireDb('proof scope, expiry and rebinding are checked before the working pape
     const stage = await stagePayrollPapers(f.db, f.manager, { runId: f.periodId }, async () => f.access, async () => {})
     if (change === 'expiry') await f.prove(undefined, new Date(0))
     else if (change === 'department') {
-      const limit = { bookId: f.book.id, actorId: f.manager.actor.actorId }
-      await f.db.payrollApproverLimit.create({ data: { ...limit, departmentIds: [] } })
+      await f.db.payrollBook.update({ where: { id: f.book.id },
+        data: { approverLimits: { [f.manager.actor.actorId]: [] } } })
       await assert.rejects(stage.recheck, /FINANCE_NATIVE_POLICY_DENIED/)
-      await f.db.payrollApproverLimit.delete({ where: { bookId_actorId: limit } })
+      await f.db.payrollBook.update({ where: { id: f.book.id }, data: { approverLimits: {} } })
       continue
     } else await f.seed({ action: 'member', employeeId: f.employeeId, expectedSubject: f.subject,
       uoaSubject: null, reason: 'Employment link ended' })

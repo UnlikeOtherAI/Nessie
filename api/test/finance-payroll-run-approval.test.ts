@@ -44,8 +44,8 @@ requireDb('department approvals expose only assigned pay and sign the same versi
     name: 'Engineering', costCode: 'ENG' } })
   const { periodId, entry } = await f.draft(department.id, f.seed)
   const scoped = await f.addActor(Object.keys(payrollRules) as (keyof typeof payrollRules)[])
-  const limit = { bookId: f.book.id, actorId: scoped.actor.actorId }
-  await f.db.payrollApproverLimit.create({ data: { ...limit, departmentIds: [department.id] } })
+  const actorId = scoped.actor.actorId
+  await f.db.payrollBook.update({ where: { id: f.book.id }, data: { approverLimits: { [actorId]: [department.id] } } })
   f.session.actor = scoped
   const url = base + '/periods/' + periodId
   const missingOnly = await f.app.inject(url)
@@ -82,7 +82,7 @@ requireDb('department approvals expose only assigned pay and sign the same versi
   assert.equal(partial.status, 'draft')
   assert.equal(partial.canApprove, false)
   assert.equal((await f.app.inject(base)).json().data.periods[0].attention, undefined)
-  await f.db.payrollApproverLimit.update({ where: { bookId_actorId: limit }, data: { departmentIds: [] } })
+  await f.db.payrollBook.update({ where: { id: f.book.id }, data: { approverLimits: { [actorId]: [] } } })
   assert.equal((await f.app.inject(url)).statusCode, 404)
   assert.equal((await f.post(command, approvalKey)).statusCode, 404)
   f.session.actor = await f.addActor(['runView', 'runApprove'])
@@ -96,7 +96,7 @@ requireDb('department approvals expose only assigned pay and sign the same versi
   const mark = { action: 'markPaid' as const, periodId, version: 6, paymentVersion: 0, paidOn: '2026-12-01',
     paidFrom: 'Current account', entryIds: stored.map(row => row.id), reference: 'Bank batch' }
   await f.write(mark)
-  await f.db.payrollApproverLimit.update({ where: { bookId_actorId: limit }, data: { departmentIds: [department.id] } })
+  await f.db.payrollBook.update({ where: { id: f.book.id }, data: { approverLimits: { [actorId]: [department.id] } } })
   f.session.actor = scoped
   assert.equal((await f.post(mark)).statusCode, 403)
   const restricted = (await f.app.inject(url)).json().data.payments

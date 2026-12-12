@@ -133,7 +133,6 @@ const makeApp = (
         return 0
       },
     },
-    toolImageAttachmentRun: { findMany: async () => [] },
     personalAssistantPortrait: { count: async () => 0 },
     smsDocument: {
       findFirst: async (query: { where: { attachmentId: string }; select: unknown }) => {

@@ -1,5 +1,5 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
-import { enqueueQueueJob } from '@nessie/db'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { enqueueQueueJob, parseCommsMessageScreeningMeta, serializeCommsMessageScreeningMeta } from '@nessie/db'
 import {
   DecisionInputLimitError, QueueRetryAfterError, detectConfusables, detectEncodedBlobs, detectHiddenCharacters,
   detectHiddenMarkup, detectInstructionBidiControls, detectInvisibleCharacters, serializeDecisionRequest,
@@ -108,12 +108,28 @@ type Tx = Prisma.TransactionClient
 
 /** Writes the outcome once, in the caller's transaction; a screening already finished is never rewritten. */
 const settle = async (tx: Tx, messageId: string, outcome: Settled): Promise<boolean> => {
-  const written = await tx.commsMessageScreening.updateMany({
-    where: { messageId, state: 'pending' },
+  await tx.$queryRaw`SELECT id FROM comms_messages WHERE id = ${messageId}::uuid FOR UPDATE`
+  const row = await tx.commsMessage.findUnique({
+    where: { id: messageId },
+    select: { screeningState: true, screening: true },
+  })
+  if (row?.screeningState !== 'pending') return false
+  const meta = parseCommsMessageScreeningMeta(row.screening)
+  const written = await tx.commsMessage.updateMany({
+    where: { id: messageId, screeningState: 'pending' },
     data: outcome.state === 'done'
-      ? { state: 'done', verdict: outcome.verdict, probability: outcome.probability, findings: outcome.findings,
-        completedAt: new Date(), lastError: null }
-      : { state: 'unavailable', lastError: outcome.lastError, completedAt: new Date() },
+      ? {
+          screeningState: 'done',
+          screeningVerdict: outcome.verdict,
+          screeningProbability: outcome.probability,
+          screeningCompletedAt: new Date(),
+          screening: serializeCommsMessageScreeningMeta({ ...meta, findings: outcome.findings, lastError: null }),
+        }
+      : {
+          screeningState: 'unavailable',
+          screeningCompletedAt: new Date(),
+          screening: serializeCommsMessageScreeningMeta({ ...meta, lastError: outcome.lastError }),
+        },
   })
   return written.count === 1
 }
@@ -135,10 +151,10 @@ const alertFlagged = async (
   input: { conversationId: string; endpointId: string; agentId: string | null; now: Date },
 ): Promise<void> => {
   await lockChannel(tx, `comms-screening-alerts:${input.endpointId}`)
-  const lastHour = await tx.commsMessageScreening.count({ where: {
-    endpointId: input.endpointId, state: 'done', completedAt: { gt: new Date(input.now.getTime() - 60 * 60 * 1000) },
-    OR: [{ verdict: { not: 'ordinary' } }, { probability: null },
-      { probability: { lt: COMMS_SCREENING_ORDINARY_PROBABILITY } }],
+  const lastHour = await tx.commsMessage.count({ where: {
+    screeningEndpointId: input.endpointId, screeningState: 'done', screeningCompletedAt: { gt: new Date(input.now.getTime() - 60 * 60 * 1000) },
+    OR: [{ screeningVerdict: { not: 'ordinary' } }, { screeningProbability: null },
+      { screeningProbability: { lt: COMMS_SCREENING_ORDINARY_PROBABILITY } }],
   } })
   if (lastHour > COMMS_SCREENING_ALERTS_PER_CHANNEL_HOUR) return
   const eventKey = `clients-attention:screening:${input.conversationId}:${input.now.toISOString().slice(0, 10)}`
@@ -162,10 +178,19 @@ const automaticReplyPossible = async (prisma: PrismaClient, endpoint: ScreenedEn
 /** Claim the screening: the attempt is counted. Null when another job has it. */
 const claim = (prisma: PrismaClient, messageId: string): Promise<{ attempts: number } | null> =>
   prisma.$transaction(async (tx) => {
-    const claimed = await tx.commsMessageScreening.updateMany({ where: { messageId, state: 'pending' },
-      data: { attempts: { increment: 1 } } })
-    if (claimed.count !== 1) return null
-    return tx.commsMessageScreening.findUniqueOrThrow({ where: { messageId }, select: { attempts: true } })
+    await tx.$queryRaw`SELECT id FROM comms_messages WHERE id = ${messageId}::uuid FOR UPDATE`
+    const row = await tx.commsMessage.findUnique({
+      where: { id: messageId },
+      select: { screeningState: true, screening: true },
+    })
+    if (row?.screeningState !== 'pending') return null
+    const meta = parseCommsMessageScreeningMeta(row.screening)
+    const nextAttempts = meta.attempts + 1
+    await tx.commsMessage.update({
+      where: { id: messageId },
+      data: { screening: serializeCommsMessageScreeningMeta({ ...meta, attempts: nextAttempts }) },
+    })
+    return { attempts: nextAttempts }
   })
 
 /**
@@ -208,9 +233,20 @@ export const executeCommsMessageScreening = async (
   const endpoint = message?.stream?.endpoint
   if (!message || message.kind !== 'inbound' || message.importedAt || message.providerDeletedAt || !endpoint
     || endpoint.organizationId !== message.conversation.organizationId) return
-  await prisma.commsMessageScreening.createMany({ data: [{ messageId, organizationId: endpoint.organizationId,
-    conversationId: message.conversationId, endpointId: endpoint.id,
-    rubricVersion: COMMS_SCREENING_RUBRIC_VERSION }], skipDuplicates: true })
+  await prisma.commsMessage.updateMany({
+    where: { id: messageId, screeningState: null },
+    data: {
+      screeningEndpointId: endpoint.id,
+      screeningState: 'pending',
+      screening: serializeCommsMessageScreeningMeta({
+        findings: [],
+        rubricVersion: COMMS_SCREENING_RUBRIC_VERSION,
+        attempts: 0,
+        lastError: null,
+        createdAt: now,
+      }),
+    },
+  })
   // Nobody pays for a question whose answer could change nothing: no automatic reply can follow.
   if (!await automaticReplyPossible(prisma, endpoint)) {
     await prisma.$transaction((tx) => settle(tx, messageId, { state: 'unavailable',
@@ -250,8 +286,19 @@ export const executeCommsMessageScreening = async (
       timeoutMs: EVALUATION_TIMEOUT_MS, ...(signal ? { signal } : {}) })
   } catch (error) {
     if (signal?.aborted) {
-      await prisma.commsMessageScreening.updateMany({ where: { messageId, state: 'pending' },
-        data: { attempts: { decrement: 1 } } })
+      await prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM comms_messages WHERE id = ${messageId}::uuid FOR UPDATE`
+        const row = await tx.commsMessage.findUnique({
+          where: { id: messageId },
+          select: { screeningState: true, screening: true },
+        })
+        if (row?.screeningState !== 'pending') return
+        const meta = parseCommsMessageScreeningMeta(row.screening)
+        await tx.commsMessage.update({
+          where: { id: messageId },
+          data: { screening: serializeCommsMessageScreeningMeta({ ...meta, attempts: Math.max(0, meta.attempts - 1) }) },
+        })
+      })
       throw error
     }
     if (attempts >= MAX_ATTEMPTS) return finish({ state: 'unavailable', lastError: 'decision_model_failed' })

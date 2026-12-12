@@ -182,8 +182,8 @@ dbTest('a Kelpie screenshot receipt resumes into a new run, reads through FileSe
   assert.equal(firstResult.imageRefs?.length, 1, 'the real job handler returns a projected image reference')
   const storedRef = firstResult.imageRefs![0]!
   const attachment = await f.prisma.attachment.findUniqueOrThrow({ where: { id: storedRef.attachmentId } })
-  assert.equal(await f.prisma.toolImageAttachmentRun.count({ where: { attachmentId: attachment.id,
-    runId: resumedRun.id } }), 1, 'the first actual read grants its continuation run')
+  assert.equal(await f.prisma.toolImageAttachment.count({ where: { attachmentId: attachment.id,
+    runIds: { has: resumedRun.id } } }), 1, 'the first actual read grants its continuation run')
   const safeRead = await readKelpieJob(f.prisma, f.ring, scope)
   assert.deepEqual((safeRead.output?.response as { value: unknown }).value,
     { type: 'image', ...storedRef }, 'API-safe job output carries only the trusted stored reference')
@@ -209,8 +209,8 @@ dbTest('a Kelpie screenshot receipt resumes into a new run, reads through FileSe
     context(resumedRunAgain.id) as never)
   assert.ok(repeatedResult && repeatedResult.success)
   assert.deepEqual(repeatedResult.imageRefs, [storedRef], 'cached replay uses the trusted persisted mapping')
-  assert.equal(await f.prisma.toolImageAttachmentRun.count({ where: { attachmentId: attachment.id,
-    runId: resumedRunAgain.id } }), 1, 'a repeated authorized read grants the new continuation')
+  assert.equal(await f.prisma.toolImageAttachment.count({ where: { attachmentId: attachment.id,
+    runIds: { has: resumedRunAgain.id } } }), 1, 'a repeated authorized read grants the new continuation')
   const repeatedMessage = buildToolImagesMessage([{ imageRefs: repeatedResult.imageRefs, toolName: 'kelpie_browser' }])
   assert.ok(repeatedMessage)
   const repeatedRendered = await renderPromptImages([repeatedMessage], { ...source, runId: resumedRunAgain.id },
@@ -251,7 +251,7 @@ dbTest('a Kelpie screenshot receipt resumes into a new run, reads through FileSe
   assert.deepEqual(forged[0]?.role === 'user' ? (forged[0].images ?? []) : [], [])
   assert.equal(reads.length, readsBeforeUnrelated,
     'a native-forged attachment id has no DB run grant and is never read')
-  assert.equal(await f.prisma.toolImageAttachmentRun.count({ where: { attachmentId: forgedId } }), 0)
+  assert.equal(await f.prisma.toolImageAttachment.count({ where: { attachmentId: forgedId } }), 0)
 })
 
 dbTest('kelpie_browser takes a canonical JPEG tab.screenshot into FileService and reports oversized results as failures',

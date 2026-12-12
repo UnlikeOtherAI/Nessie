@@ -129,9 +129,10 @@ dbTest('one reviewed private specialist materializes in the origin team and reap
     })
     assert.equal((await approve()).status, 'working')
     assert.equal((await approve()).status, 'working')
-    const configured = await prisma.outcomeJobConfiguredAgent.findFirstOrThrow({ where: {
-      outcomeJobId: f.job.id, proposedKey: `proposed:${revision.id}:reader`,
-    } })
+    const jobRow = await prisma.outcomeJob.findUniqueOrThrow({ where: { id: f.job.id }, select: { configuredAgents: true } })
+    const configuredList = Array.isArray(jobRow.configuredAgents)
+      ? jobRow.configuredAgents as Array<{ proposedKey: string; plannedAgentId: string }> : []
+    const configured = configuredList.find((entry) => entry.proposedKey === `proposed:${revision.id}:reader`)!
     const created = await prisma.agent.findUniqueOrThrow({ where: { id: configured.plannedAgentId } })
     assert.equal(created.teamId, thread.channel.teamId)
     assert.equal(created.visibility, 'private')
@@ -140,7 +141,7 @@ dbTest('one reviewed private specialist materializes in the origin team and reap
     }) } })
     assert.equal(home.teamId, thread.channel.teamId)
     assert.ok(await prisma.agentBinding.findFirst({ where: { agentId: created.id, channelId: home.id } }))
-    assert.equal(await prisma.outcomeJobConfiguredAgent.count({ where: { outcomeJobId: f.job.id } }), 1)
+    assert.equal(configuredList.length, 1)
   })
 })
 

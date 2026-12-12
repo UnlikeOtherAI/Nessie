@@ -34,13 +34,11 @@ export const lockT3OperationAdmissions = async (
   locked.set(tx, new Set())
   await lockT3HumanAuthorityRows(tx, admissions.map(admission => admission.actor))
   const agents = new Set<string>(), credentials = new Set<string>(), families = new Set<string>()
-  const teams = new Map<string, string>()
   for (const reference of references) {
     if (reference.kind !== 'actor') { families.add(reference.familyId); continue }
     const actor = reference.actor
     if (actor.actionContext.agentCredentialId) {
       credentials.add(actor.actionContext.agentCredentialId)
-      if (actor.tenant.teamId) teams.set(`${actor.actionContext.agentCredentialId}/${actor.tenant.teamId}`, actor.tenant.teamId)
     } else {
       const agentId = actor.actor.actorType === 'agent' ? actor.actor.actorId : actor.actionContext.agentId
       if (agentId) agents.add(agentId)
@@ -65,11 +63,6 @@ export const lockT3OperationAdmissions = async (
   `)
   for (const id of [...credentials].sort()) {
     await tx.$queryRaw(Prisma.sql`SELECT id FROM agent_access_credentials WHERE id = ${id}::uuid FOR SHARE`)
-  }
-  for (const [key, teamId] of [...teams].sort(([a], [b]) => a.localeCompare(b))) {
-    const credentialId = key.slice(0, key.indexOf('/'))
-    await tx.$queryRaw(Prisma.sql`SELECT team_id FROM agent_access_credential_teams
-      WHERE credential_id = ${credentialId}::uuid AND team_id = ${teamId}::uuid FOR SHARE`)
   }
   // Invoke the canonical grant consumer before executor locks. Later consumption
   // reacquires only these already-held rows and repeats the persisted predicate.

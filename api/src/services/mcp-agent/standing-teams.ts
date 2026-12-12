@@ -1,4 +1,5 @@
 import type { AgentAccessCredential, PrismaClient } from '@prisma/client'
+import { parseAgentAccessCredentialTeams } from '@nessie/db'
 import { z } from 'zod'
 import { resolveScopedSetting } from '@nessie/runtime'
 import { AGENT_PAIRING_SETTING_KEY, agentPairingAllowed, type AuthorizedActionContext } from '@nessie/schemas'
@@ -105,9 +106,7 @@ export async function standingPathTeam(prisma: PrismaClient, credential: AgentAc
       select: { id: true, externalOrgId: true, projectId: true, project: { select: { organizationId: true } } } })
     if (row?.externalOrgId) {
       if (credential.blockedOrgIds.includes(row.project.organizationId)) return []
-      const fixed = await prisma.agentAccessCredentialTeam.findUnique({
-        where: { credentialId_teamId: { credentialId: credential.id, teamId: row.id } },
-      })
+      const fixed = parseAgentAccessCredentialTeams(credential.teams).find((entry) => entry.teamId === row.id)
       const captured = replayableUoaIdentity(fixed?.uoaIdentity)
       const team = { home: credential.teamId === row.id, name: id, publicId: id, projectId: row.projectId }
       return [...(captured ? [{ ...team, teamId: row.id, uoaIdentity: captured }] : []),

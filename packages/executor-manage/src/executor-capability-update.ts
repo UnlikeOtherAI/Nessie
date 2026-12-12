@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
+import { parseExecutorStandingPolicyExecutors } from '@nessie/db'
 import type { ExecutorCapabilityDescriptor } from '@nessie/schemas'
 import { nextAuthorizationRevision } from './executor-access-mutations.js'
 import {
@@ -18,9 +19,13 @@ export const applyExecutorCapabilityUpdate = async (
       actor: { actorType: 'system', actorId: executorId, requestId }, endedByUserId: null,
       reason: 'descriptor_narrowed', where: { executorId },
     }) : []
-  const policies = await tx.executorStandingPolicyExecutor.findMany({
-    where: { executorId, policy: { status: 'live' } },
-    select: { policyId: true, descriptorConfigDigest: true, localPolicyDigest: true },
+  const livePolicies = await tx.executorStandingPolicy.findMany({
+    where: { executorIds: { has: executorId }, status: 'live' },
+    select: { id: true, executors: true },
+  })
+  const policies = livePolicies.flatMap((policy) => {
+    const entry = parseExecutorStandingPolicyExecutors(policy.executors).find((row) => row.executorId === executorId)
+    return entry ? [{ policyId: policy.id, descriptorConfigDigest: entry.descriptorConfigDigest, localPolicyDigest: entry.localPolicyDigest }] : []
   })
   for (const policy of policies) {
     if (policy.descriptorConfigDigest === descriptor.codingSessions?.configDigest

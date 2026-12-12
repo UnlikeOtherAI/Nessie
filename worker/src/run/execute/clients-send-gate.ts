@@ -197,12 +197,12 @@ export const coveredScreeningBlock = async (
   const covered = { conversationId, kind: 'inbound' as const, importedAt: null, providerDeletedAt: null,
     ...(lastReply ? { occurredAt: { gte: lastReply.occurredAt } } : {}) }
   const [flagged, unavailable, unfinished] = await Promise.all([
-    prisma.commsMessageScreening.count({ where: { conversationId, state: 'done', message: covered,
-      OR: [{ verdict: { not: 'ordinary' } }, { verdict: null }, { probability: null },
-        { probability: { lt: COMMS_SCREENING_ORDINARY_PROBABILITY } }] } }),
-    prisma.commsMessageScreening.count({ where: { conversationId, state: 'unavailable', message: covered } }),
+    prisma.commsMessage.count({ where: { ...covered, screeningState: 'done',
+      OR: [{ screeningVerdict: { not: 'ordinary' } }, { screeningVerdict: null }, { screeningProbability: null },
+        { screeningProbability: { lt: COMMS_SCREENING_ORDINARY_PROBABILITY } }] } }),
+    prisma.commsMessage.count({ where: { ...covered, screeningState: 'unavailable' } }),
     prisma.commsMessage.count({ where: { ...covered,
-      OR: [{ screening: { is: null } }, { screening: { is: { state: 'pending' } } }] } }),
+      OR: [{ screeningState: null }, { screeningState: 'pending' }] } }),
   ])
   if (flagged > 0) return 'screened_message'
   if (unavailable > 0) return 'screening_unavailable'

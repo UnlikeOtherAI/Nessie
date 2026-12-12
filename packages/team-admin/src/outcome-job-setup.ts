@@ -1,7 +1,7 @@
 import { captureHumanAuthorityReference } from '@nessie/runtime'
 import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere, resolveChannelOwningTeamId } from '@nessie/db'
+import { buildVisibleAgentWhere, parseOutcomeJobConfiguredAgents, resolveChannelOwningTeamId, serializeOutcomeJobConfiguredAgents } from '@nessie/db'
 
 import { z } from 'zod'
 import { OutcomeJobSetupProposalSchema, type AuthorizedActionContext,
@@ -199,10 +199,18 @@ const applyApprovedOutcomeJobSetup = async (
   const createdByKey = new Map<string, string>()
   for (const definition of proposal.proposedAgents) {
     const proposedKey = `proposed:${revision.id}:${definition.key}`
-    const reservation = await prisma.outcomeJobConfiguredAgent.upsert({
-      where: { outcomeJobId_proposedKey: { outcomeJobId: job.id, proposedKey } },
-      create: { outcomeJobId: job.id, proposedKey, plannedAgentId: randomUUID() },
-      update: {},
+    const reservation = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM outcome_jobs WHERE id = ${job.id}::uuid FOR UPDATE`
+      const row = await tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id }, select: { configuredAgents: true } })
+      const entries = parseOutcomeJobConfiguredAgents(row.configuredAgents)
+      const existing = entries.find((entry) => entry.proposedKey === proposedKey)
+      if (existing) return existing
+      const created = { id: randomUUID(), proposedKey, plannedAgentId: randomUUID(), agentId: null, createdAt: new Date() }
+      await tx.outcomeJob.update({
+        where: { id: job.id },
+        data: { configuredAgents: serializeOutcomeJobConfiguredAgents([...entries, created]) },
+      })
+      return created
     })
     let agent = await prisma.agent.findUnique({ where: { id: reservation.plannedAgentId } })
     if (!agent) {
@@ -246,8 +254,16 @@ const applyApprovedOutcomeJobSetup = async (
       }
       agent = await prisma.agent.findUniqueOrThrow({ where: { id: reservation.plannedAgentId } })
     }
-    await prisma.outcomeJobConfiguredAgent.update({
-      where: { id: reservation.id }, data: { agentId: agent.id },
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM outcome_jobs WHERE id = ${job.id}::uuid FOR UPDATE`
+      const row = await tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id }, select: { configuredAgents: true } })
+      const entries = parseOutcomeJobConfiguredAgents(row.configuredAgents).map((entry) =>
+        entry.id === reservation.id ? { ...entry, agentId: agent.id } : entry,
+      )
+      await tx.outcomeJob.update({
+        where: { id: job.id },
+        data: { configuredAgents: serializeOutcomeJobConfiguredAgents(entries) },
+      })
     })
     createdByKey.set(definition.key, agent.id)
   }

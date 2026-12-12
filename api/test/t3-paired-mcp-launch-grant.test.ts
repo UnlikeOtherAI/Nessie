@@ -217,7 +217,17 @@ databaseTest('human approval sponsors exactly one registered paired T3 delivery'
     response.then(reply => { throw new Error(`Launch returned before delivery: ${reply.body}`) }),
   ])
   assert.equal(delivery.commandId, commandId)
-  const saved = await prisma.t3PairedLaunchOccurrence.findUniqueOrThrow({ where: { grantId_commandId: { grantId, commandId } } })
+  const savedRow = await prisma.operationReceipt.findUniqueOrThrow({
+    where: {
+      scopeKind_scopeId_operationKey: {
+        scopeKind: 't3_paired_launch_occurrence',
+        scopeId: `${target.executorId}:${target.environmentId}`,
+        operationKey: commandId,
+      },
+    },
+  })
+  const savedPayload = (savedRow.payload ?? {}) as { triggerId: string }
+  const saved = { triggerId: savedPayload.triggerId, deliveryId: savedRow.id!, requestDigest: savedRow.inputHash! }
   const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: saved.triggerId } })
   const occurrence = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: saved.deliveryId } })
   assert.equal(trigger.agentId, world.agentId)
@@ -281,7 +291,9 @@ databaseTest('human approval sponsors exactly one registered paired T3 delivery'
   await pullFromSink()
   assert.deepEqual(sink, [commandId])
   assert.equal(await prisma.executorT3Delivery.count({ where: target }), 1)
-  assert.equal(await prisma.t3PairedLaunchOccurrence.count({ where: { grantId } }), 2)
+  assert.equal(await prisma.operationReceipt.count({
+    where: { scopeKind: 't3_paired_launch_occurrence', status: grantId },
+  }), 2)
   assert.equal(await prisma.run.count({ where: { agentId: world.agentId } }), 0)
   assert.equal(await prisma.executorT3Delivery.count({ where: { ...target, commandId: pendingCommandId } }), 0)
   t.diagnostic('Owner create 200, inspect 200, withdraw 200 and inspect after withdrawal empty.')

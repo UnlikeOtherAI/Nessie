@@ -60,7 +60,7 @@ const fixture = async () => {
     operationReceipt: { findUnique: async (args: { where: {
       scopeKind_scopeId_operationKey: { operationKey: string }
     } }) => args.where.scopeKind_scopeId_operationKey.operationKey === 'failed-ref' ? { createdAt: new Date(0) } : null },
-    agentTriggerMcpDependency: { findMany: async () => [] },
+    agentTrigger: { findMany: async () => [] },
   } as unknown as PrismaClient
   const dependencies = custody.depsFor(url => {
     remoteReads += 1

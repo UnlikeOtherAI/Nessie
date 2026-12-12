@@ -125,13 +125,17 @@ databaseTest('a supervised run’s judgement is gathered, the strongest counts, 
     await prisma.$transaction((tx) => unparsed.record(tx))
     const failedRun = await runIn(threadId)
     await failedRun.recordFailedRun()
-    assert.deepEqual((await prisma.supervisionCheckFailure.findMany({ where: { threadId }, orderBy: { createdAt: 'asc' },
-      select: { reason: true } })).map((row) => row.reason), ['not_reviewed', 'unparseable', 'run_failed'])
+    assert.deepEqual((await prisma.operationReceipt.findMany({
+      where: { scopeKind: 'supervision_check_failure', scopeId: threadId }, orderBy: { createdAt: 'asc' },
+      select: { status: true },
+    })).map((row) => row.status), ['not_reviewed', 'unparseable', 'run_failed'])
     const next = await runIn(threadId)
     assert.equal((await next.reviewInput()).uncheckedEarlier, true)
     await next.note({ outcome: 'nothing' })
     await prisma.$transaction((tx) => next.record(tx))
-    assert.equal(await prisma.supervisionCheckFailure.count({ where: { threadId, resolvedAt: null } }), 0)
+    assert.equal(await prisma.operationReceipt.count({
+      where: { scopeKind: 'supervision_check_failure', scopeId: threadId, expiresAt: null },
+    }), 0)
   })
 
   await t.test('a run that judged a tell and then failed still tells, and the next review knows it was raised', async () => {

@@ -115,9 +115,9 @@ runDatabaseTest('a timeout waiting behind an accepted invite never stomps it to 
     await tx.$queryRaw(Prisma.sql`SELECT id FROM calls WHERE id = ${started.id}::uuid FOR UPDATE`)
     signalLock()
     await release
-    assert.equal((await tx.callInvite.updateMany({
-      where: { callId: started.id, state: 'ringing', userId: invitee.id },
-      data: { respondedAt: new Date(), state: 'accepted' },
+    assert.equal((await tx.callParticipant.updateMany({
+      where: { callId: started.id, inviteState: 'ringing', userId: invitee.id },
+      data: { respondedAt: new Date(), inviteState: 'accepted' },
     })).count, 1)
     assert.equal((await tx.call.updateMany({
       where: { id: started.id, status: 'ringing' },

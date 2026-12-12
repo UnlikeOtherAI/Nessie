@@ -298,20 +298,20 @@ withWorld('a standing policy binds only once confirmed, and names why it stopped
   })
   await refused(prisma.executorStandingPolicy.create({ data: policy({ status: 'paused' }) }), /executor_standing_policies_status_known/)
 
-  // The pool: one or two machines, each position once.
-  const pool = (position: number) => ({
-    descriptorConfigDigest: `sha256:${'b'.repeat(64)}`,
-    executorId: world.executorId,
-    localPolicyDigest: `sha256:${'c'.repeat(64)}`,
-    policyId: preparing.id,
-    position,
+  // The pool is stored inline on the standing policy and deleted with it.
+  await prisma.executorStandingPolicy.update({
+    where: { id: preparing.id },
+    data: {
+      executors: [{
+        descriptorConfigDigest: `sha256:${'b'.repeat(64)}`,
+        executorId: world.executorId,
+        localPolicyDigest: `sha256:${'c'.repeat(64)}`,
+        position: 0,
+        createdAt: new Date().toISOString(),
+      }],
+      executorIds: [world.executorId],
+    },
   })
-  await refused(
-    prisma.executorStandingPolicyExecutor.create({ data: pool(2) }),
-    /executor_standing_policy_executors_position_known/,
-  )
-  await prisma.executorStandingPolicyExecutor.create({ data: pool(0) })
-  await refused(prisma.executorStandingPolicyExecutor.create({ data: pool(1) }), UNIQUE)
 
   // The work record points at its policy, which outlives nothing it names.
   const record = await prisma.agentTicketWork.create({ data: work(world, { policyId: preparing.id }) })
@@ -376,18 +376,21 @@ withWorld('an organisation deleted with a live pool takes its policy and pool wi
         organizationId,
       },
     })
-    await prisma.executorStandingPolicyExecutor.create({
+    await prisma.executorStandingPolicy.update({
+      where: { id: policy.id },
       data: {
-        descriptorConfigDigest: 'sha256:b',
-        executorId: executor.id,
-        localPolicyDigest: 'sha256:c',
-        policyId: policy.id,
-        position: 0,
+        executors: [{
+          descriptorConfigDigest: 'sha256:b',
+          executorId: executor.id,
+          localPolicyDigest: 'sha256:c',
+          position: 0,
+          createdAt: new Date().toISOString(),
+        }],
+        executorIds: [executor.id],
       },
     })
     await prisma.organization.delete({ where: { id: organizationId } })
     assert.equal(await prisma.executorStandingPolicy.count({ where: { id: policy.id } }), 0)
-    assert.equal(await prisma.executorStandingPolicyExecutor.count({ where: { policyId: policy.id } }), 0)
   } finally {
     await prisma.organization.deleteMany({ where: { id: organizationId } })
   }

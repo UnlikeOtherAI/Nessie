@@ -47,10 +47,9 @@ requireDb('staff hours import refuses restricted managers, missing grants and fr
   f.session.actor = await f.addActor(['runView','runEdit','peopleView'])
   assert.equal((await inspect()).statusCode, 403)
   f.session.actor = f.manager
-  const where = { bookId:f.book.id, actorId:f.manager.actor.actorId }
-  await f.db.payrollApproverLimit.create({ data:{ ...where, departmentIds:[] } })
+  await f.db.payrollBook.update({ where: { id: f.book.id }, data: { approverLimits: { [f.manager.actor.actorId]: [] } } })
   assert.equal((await inspect()).statusCode, 403)
-  await f.db.payrollApproverLimit.delete({ where:{ bookId_actorId:where } })
+  await f.db.payrollBook.update({ where: { id: f.book.id }, data: { approverLimits: {} } })
   await f.db.payrollPeriod.update({ where:{id:periodId}, data:{status:'approved',version:{increment:1}} })
   assert.equal((await inspect()).statusCode, 409)
 })

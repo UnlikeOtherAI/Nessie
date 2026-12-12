@@ -38,6 +38,8 @@ export const OPERATION_RECEIPT_SCOPE = {
   BROWSER_COOKIE_IMPORT: 'browser_cookie_import',
   NEWSLETTER_SUBSCRIBER_ALERT_DELIVERY: 'newsletter_subscriber_alert_delivery',
   MODEL_SUBSCRIPTION_VAULT_TOMBSTONE: 'model_subscription_vault_tombstone',
+  T3_PAIRED_LAUNCH_OCCURRENCE: 't3_paired_launch_occurrence',
+  SUPERVISION_CHECK_FAILURE: 'supervision_check_failure',
 } as const
 
 export type OperationReceiptScope =

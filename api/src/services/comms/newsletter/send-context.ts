@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
 
 import type { NewsletterAsset, PrismaClient } from '@prisma/client'
+import { parseNewsletterSettings } from '@nessie/db'
 import { attributionFromActorContext, type FileService } from '@nessie/runtime'
 import {
   NEWSLETTER_PUBLIC_PATHS,
@@ -114,10 +115,11 @@ export const buildNewsletterSendContext = async (
     })
     : null
 
-  const settings = await prisma.newsletterSettings.findFirst({
-    where: { organizationId: scope.organizationId, teamId: scope.teamId },
-    select: { postalAddress: true },
+  const team = await prisma.team.findFirst({
+    where: { id: scope.teamId, project: { organizationId: scope.organizationId } },
+    select: { newsletterSettings: true },
   })
+  const settings = parseNewsletterSettings(team?.newsletterSettings)
   return {
     language: input.language,
     links: newsletterLinks(content),

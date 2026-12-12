@@ -80,7 +80,9 @@ export const createRunSupervision = (
           where: { threadId: ref.threadId }, orderBy: { createdAt: 'desc' }, take: ALREADY_RAISED_LIMIT,
           select: { kind: true, reason: true },
         }),
-        prisma.supervisionCheckFailure.count({ where: { threadId: ref.threadId, resolvedAt: null } }),
+        prisma.operationReceipt.count({
+          where: { scopeKind: 'supervision_check_failure', scopeId: ref.threadId, expiresAt: null },
+        }),
         // The guidance this run follows, as admission pinned it: the reviewer
         // judges the "guidance" kind against the same lines the agent obeyed.
         prisma.run.findUnique({ where: { id: ref.runId }, select: { memberInstructionsSnapshot: true } }),

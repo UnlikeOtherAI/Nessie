@@ -94,11 +94,11 @@ const effectiveAgent = async (
         where: { id: campaign.listId, teamId: campaign.teamId }, select: { defaultAgentId: true },
       })
       : null,
-    tx.newsletterSettings.findUnique({ where: { teamId: campaign.teamId }, select: { defaultAgentId: true } }),
+    tx.team.findUnique({ where: { id: campaign.teamId }, select: { newsletterDefaultAgentId: true } }),
   ])
   const chosen = newsletterEffectiveAgent(campaign, {
     byList: campaign.listId && forList?.defaultAgentId ? { [campaign.listId]: forList.defaultAgentId } : {},
-    defaultAgentId: settings?.defaultAgentId ?? null,
+    defaultAgentId: settings?.newsletterDefaultAgentId ?? null,
   })
   if (!chosen) return null
   const agent = await tx.agent.findFirst({

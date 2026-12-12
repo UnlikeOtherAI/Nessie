@@ -42,9 +42,8 @@ export const getExecutorSharing = async (
 ): Promise<ExecutorSharingView> => {
   const executor = await requireSharingTeam(prisma, actor, executorId, teamId)
   const canonicalPeople = actor.actionContext.uoaIdentity ? readExecutorSharingPeople(preparedPeople, actor) : null
-  const [people, projects, members, candidates] = await Promise.all([
+  const [people, members, candidates] = await Promise.all([
     currentExecutorAssignmentPeople(prisma, actor, executorId, preparedPeople),
-    prisma.executorProjectAccess.findMany({ where: { executorId }, select: { projectId: true } }),
     canonicalPeople ? [] : prisma.teamMember.findMany({ where: { teamId, user: {
       organizationMembers: { some: { organizationId: actor.tenant.organizationId, deactivatedAt: null } },
     } }, include: { user: { select: { displayName: true, uoaSub: true } } } }),
@@ -52,6 +51,7 @@ export const getExecutorSharing = async (
       OR: [{ visibility: 'public' }, { members: { some: { userId: actor.actor.actorId } } }],
     }, select: { id: true, name: true } }),
   ])
+  const projects = executor.allowedProjectIds.map((projectId) => ({ projectId }))
   return {
     executorId, teamId, ownerUserId: executor.pairingOwnerUserId, everyone: executor.teamAccess?.everyone ?? false,
     people: people.flatMap((entry) => entry.userId ? [{
@@ -111,11 +111,13 @@ export const updateExecutorSharing = async (
         ...(change.enabled ? { OR: [{ visibility: 'public' }, { members: { some: { userId: actor.actor.actorId } } }] } : {}),
       }, select: { id: true } })
       if (!project) throw refused()
-      if (change.enabled) await tx.executorProjectAccess.upsert({
-        where: { executorId_projectId: { executorId, projectId: project.id } },
-        create: { executorId, projectId: project.id }, update: {},
+      const currentIds = new Set(executor.allowedProjectIds)
+      if (change.enabled) currentIds.add(project.id)
+      else currentIds.delete(project.id)
+      await tx.executor.update({
+        where: { id: executorId },
+        data: { allowedProjectIds: [...currentIds].sort() },
       })
-      else await tx.executorProjectAccess.deleteMany({ where: { executorId, projectId: project.id } })
     }
     await nextAuthorizationRevision(tx, executorId)
     if (!change.enabled) {

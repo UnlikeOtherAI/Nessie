@@ -20,7 +20,7 @@ test('credits attention reconciliation is source scoped, deduplicated, and prese
   const deletes: Array<Record<string, unknown>> = []
   const fences: Array<Record<string, unknown>> = []
   const transaction = {
-    billingOrganizationAttentionReconciliation: {
+    systemCursor: {
       updateMany: async (value: Record<string, unknown>) => {
         fences.push(value)
         return { count: 1 }
@@ -57,9 +57,9 @@ test('credits attention reconciliation is source scoped, deduplicated, and prese
   assert.equal((deletes[2]?.where as { eventKey?: unknown }).eventKey, undefined,
     'an explicitly empty source list clears this recipient’s organisation attention')
   assert.deepEqual(fences[0]?.where, {
-    organizationId: actorContext.tenant.organizationId,
-    userId: actorContext.actor.actorId,
-    generation: 1n,
+    namespace: 'billing_org_attention_reconciliation',
+    scopeKey: `${actorContext.tenant.organizationId}:${actorContext.actor.actorId}`,
+    valueBigInt: 1n,
   })
   assert.ok((fences[0]?.data as { updatedAt: unknown }).updatedAt instanceof Date)
 })
@@ -67,26 +67,30 @@ test('credits attention reconciliation is source scoped, deduplicated, and prese
 test('billing attention generation is scoped to the authenticated organisation recipient', async () => {
   let write: Record<string, unknown> | undefined
   const fakePrisma = {
-    billingOrganizationAttentionReconciliation: {
+    systemCursor: {
       upsert: async (value: Record<string, unknown>) => {
         write = value
-        return { generation: 9n }
+        return { valueBigInt: 9n }
       },
     },
   }
   const generation = await reserveUoaBillingAttentionGeneration(fakePrisma as never, actorContext as never)
   assert.equal(generation, 9n)
   assert.deepEqual(write, {
-    where: { organizationId_userId: {
-      organizationId: actorContext.tenant.organizationId,
-        userId: actorContext.actor.actorId,
-    } },
-    create: {
-      organizationId: actorContext.tenant.organizationId,
-        userId: actorContext.actor.actorId,
+    where: {
+      namespace_scopeKey: {
+        namespace: 'billing_org_attention_reconciliation',
+        scopeKey: `${actorContext.tenant.organizationId}:${actorContext.actor.actorId}`,
+      },
     },
-    update: { generation: { increment: 1n } },
-    select: { generation: true },
+    create: {
+      namespace: 'billing_org_attention_reconciliation',
+      scopeKey: `${actorContext.tenant.organizationId}:${actorContext.actor.actorId}`,
+      groupKey: actorContext.tenant.organizationId,
+      valueBigInt: 0n,
+    },
+    update: { valueBigInt: { increment: 1n } },
+    select: { valueBigInt: true },
   })
 })
 

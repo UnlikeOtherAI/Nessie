@@ -198,7 +198,7 @@ runDatabaseTest('PA call tools stay in their original selected team and attribut
   assert.equal(call.channelId, team.homeChannelId)
   assert.equal(call.createdViaAgentId, team.agentId)
   assert.equal(call.provider, 'jitsi')
-  assert.equal(await prisma.callInvite.count({ where: { callId: call.id, state: 'ringing' } }), 1)
+  assert.equal(await prisma.callParticipant.count({ where: { callId: call.id, inviteState: 'ringing' } }), 1)
   assert.deepEqual(publications.sort(), ['call.incoming', 'call.updated'])
 })
 

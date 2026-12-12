@@ -47,12 +47,12 @@ export const canEndStandingPolicy = async (
   if (!await executorHumanOrganizationRole(client, input.organizationId, input.userId, input.actorContext)) return false
   const policy = await client.executorStandingPolicy.findFirst({
     where: { id: input.policyId, organizationId: input.organizationId },
-    select: { authorUserId: true, executors: { select: { executorId: true } } },
+    select: { authorUserId: true, executorIds: true },
   })
   if (!policy) return false
   if (policy.authorUserId === input.userId) return true
   const administered = await executorsAdministeredBy(client, {
-    executorIds: policy.executors.map((row) => row.executorId),
+    executorIds: policy.executorIds,
     organizationId: input.organizationId,
     userId: input.userId, actorContext: input.actorContext,
   })
@@ -90,7 +90,7 @@ export const listExecutorStandingPolicies = async (
 ): Promise<ExecutorStandingPolicyRow[]> => {
   const policies = await client.executorStandingPolicy.findMany({
     where: {
-      executors: { some: { executorId: input.executorId } },
+      executorIds: { has: input.executorId },
       organizationId: input.organizationId,
       status: { not: 'ended' },
     },

@@ -105,7 +105,7 @@ const claimPrisma = (machinePublicKey: string, challengeMatches: number) => {
       $executeRaw: async () => undefined,
       // A machine back online asks whether ticket work waits for it: none here.
       agentTicketWork: { count: async () => 0 },
-      executorStandingPolicyExecutor: { count: async () => 0 },
+      executorStandingPolicy: { count: async () => 0 },
       executor: {
         findUnique: async () => ({
           activeConnectionEpoch: 4n,

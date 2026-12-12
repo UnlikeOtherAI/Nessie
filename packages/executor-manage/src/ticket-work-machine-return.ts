@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { parseExecutorStandingPolicyExecutors } from '@nessie/db'
 import { StandingPolicyPinnedTermsSchema, type ExecutorStandingPolicySuspendedReason } from '@nessie/schemas'
 
 import { executorTakesWork } from './executor-liveness.js'
@@ -121,8 +122,8 @@ export const resumeTicketWorkOnItsMachineInTransaction = async (
   if (!executorTakesWork(work.executor, now)) return 'still_offline'
   // Handed to a policy whose pool does not name this machine: it was never
   // the new policy's to bind, so the work queues for one that is.
-  if (work.policy?.status === 'live' && work.policyId && await tx.executorStandingPolicyExecutor.count({
-    where: { executorId: work.executorId as string, policyId: work.policyId },
+  if (work.policy?.status === 'live' && work.policyId && await tx.executorStandingPolicy.count({
+    where: { id: work.policyId, executorIds: { has: work.executorId as string } },
   }) === 0) {
     await moveTicketWorkOffItsMachine(tx, work, { now })
     return 'requeued'
@@ -244,11 +245,14 @@ export const standingPolicyTermsForMachine = async (
     select: {
       pinnedTerms: true,
       triggerDigest: true,
-      executors: { select: { descriptorConfigDigest: true, executorId: true, localPolicyDigest: true } },
+      executors: true,
       trigger: { select: { agentId: true, config: true, targetChannelId: true } },
     },
   })
-  const check = await standingPolicyDigestCheck(client, policy)
+  const check = await standingPolicyDigestCheck(client, {
+    ...policy,
+    executors: parseExecutorStandingPolicyExecutors(policy.executors),
+  })
   if (check.suspend) return { kind: 'drifted', reason: check.suspend }
   return check.unplaceable.has(input.executorId) ? { kind: 'unreviewed' } : { kind: 'confirmed' }
 }

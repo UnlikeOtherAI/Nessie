@@ -52,17 +52,20 @@ dbTest('account browser images inherit the exact run disclosure boundary and can
   } })
   await s.prisma.toolImageAttachment.create({ data: {
     attachmentId: attachment.id, organizationId: s.org.id, toolCallId: 'screenshot-call',
-    runs: { create: { runId: s.run.id, toolCallId: 'screenshot-call' } },
+    runs: [{ runId: s.run.id, toolCallId: 'screenshot-call', createdAt: new Date().toISOString() }],
+    runIds: [s.run.id],
   } })
   const resumedRun = await s.prisma.run.create({ data: { agentId: s.agent.id, threadId: s.thread.id,
     status: 'waiting_input' } })
   await s.prisma.runBasisScope.create({ data: { organizationId: s.org.id, runId: resumedRun.id,
     scopeType: 'agent', scopeId: s.agent.id } })
-  await s.prisma.toolImageAttachmentRun.create({ data: { attachmentId: attachment.id,
-    runId: resumedRun.id, toolCallId: 'resumed-image-read' } })
-  await s.prisma.toolImageAttachmentRun.delete({ where: { attachmentId_runId: {
-    attachmentId: attachment.id, runId: s.run.id,
-  } } })
+  await s.prisma.toolImageAttachment.update({
+    where: { attachmentId: attachment.id },
+    data: {
+      runs: [{ runId: resumedRun.id, toolCallId: 'resumed-image-read', createdAt: new Date().toISOString() }],
+      runIds: [resumedRun.id],
+    },
+  })
   const reader = { organizationId: s.org.id, teamId: s.team.id, userId: s.user.id,
     uoaIdentity: undefined, liveEntitlements: decision.entitlements }
   assert.equal(await canAccessAttachment(s.prisma, attachment, reader), true,

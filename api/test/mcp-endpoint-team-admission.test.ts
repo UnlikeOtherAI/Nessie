@@ -62,9 +62,12 @@ const fixture = async (multipleTeams = false, avatarGrant = false) => {
     executorT3CommandReceipt: { findUnique: forbiddenLaunchAccess('receipt') },
     executorT3Runtime: { findUnique: forbiddenLaunchAccess('runtime') },
     executorT3Environment: { findUnique: async (query: unknown) => { catalogReads.push(query); return null } },
-    agentAccessCredential: { updateMany: async () => ({ count: 1 }) },
-    agentAccessCredentialTeam: { findMany: async () => multipleTeams
-      ? [{ projectId: PROJECT, teamId: OTHER, uoaIdentity: identityFor(OTHER) }] : [] },
+    agentAccessCredential: {
+      findUnique: async () => ({
+        teams: multipleTeams ? [{ projectId: PROJECT, teamId: OTHER, uoaIdentity: identityFor(OTHER), createdAt: new Date().toISOString() }] : [],
+      }),
+      updateMany: async () => ({ count: 1 }),
+    },
     scopedSetting: { findMany: async () => [] },
     teamSectionRule: { findMany: async () => [] },
     organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },

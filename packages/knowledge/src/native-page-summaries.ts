@@ -31,7 +31,6 @@ const listingVersionSelect = {
 
 const summaryInclude = {
   _count: { select: activePublicLinkCount },
-  labels: { orderBy: { normalizedName: 'asc' as const } },
   publishedVersion: { select: listingVersionSelect },
   versions: { orderBy: { versionNumber: 'desc' as const }, take: 1, select: listingVersionSelect },
 } satisfies Prisma.KnowledgePageInclude

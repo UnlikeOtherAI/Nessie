@@ -136,12 +136,12 @@ test('a session-bound device can still reach its separately approved team after 
   const home = { ...identity, teamId: 'removed-team', assuranceCredentialId: randomUUID() }
   const credential = { id: randomUUID(), organizationId: ORG, userId: USER, projectId: randomUUID(),
     teamId: null, tokenHash: hashAgentCredential(token), tokenVersion: 3, expiresAt,
-    uoaIdentity: home, scopes: ['boards_read'], allTeams: false, _count: { teams: 1 } }
+    uoaIdentity: home, scopes: ['boards_read'], allTeams: false,
+    teams: [{ teamId: randomUUID(), projectId: randomUUID(), uoaIdentity: identity, createdAt: new Date().toISOString() }] }
   const proof = { ...custody, kind: 'session', teamId: home.teamId, expiresAt }
   let allow = true
   const prisma = {
     agentAccessCredential: { findUnique: async () => credential },
-    agentAccessCredentialTeam: { findMany: async () => [{ uoaIdentity: identity }] },
     organization: { findUnique: async () => ({ externalOrgId: home.organizationId }) },
     user: { findUnique: async () => ({ tokenVersion: 3, uoaSub: home.subject }) },
     uoaAssuranceCredential: { findUnique: async () => proof, updateMany: async () => ({ count: 0 }),

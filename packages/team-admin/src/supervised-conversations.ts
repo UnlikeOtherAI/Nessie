@@ -20,7 +20,7 @@ import {
  */
 
 type SupervisedScope = { organizationId: string; teamId: string; memberUserId: string }
-type SupervisionDb = Pick<PrismaClient, 'channel' | 'thread' | 'message' | 'thought' | 'agent' | 'supervisionCheckFailure'>
+type SupervisionDb = Pick<PrismaClient, 'channel' | 'thread' | 'message' | 'thought' | 'agent' | 'operationReceipt'>
 
 /** Bounds of the two lists: a person's recent conversations and memories, not an archive browser. */
 export const SUPERVISED_CONVERSATION_LIMIT = 100
@@ -84,11 +84,15 @@ export const listSupervisedConversations = async (
   })
   const lastAt = new Map(latest.map((row) => [row.threadId, row._max.createdAt]))
   // A reply whose check failed, with no later check caught up: the reader says so.
-  const unchecked = new Set((await db.supervisionCheckFailure.findMany({
-    where: { threadId: { in: threads.map((thread) => thread.id) }, resolvedAt: null },
-    select: { threadId: true },
-    distinct: ['threadId'],
-  })).map((row) => row.threadId))
+  const unchecked = new Set((await db.operationReceipt.findMany({
+    where: {
+      scopeKind: 'supervision_check_failure',
+      scopeId: { in: threads.map((thread) => thread.id) },
+      expiresAt: null,
+    },
+    select: { scopeId: true },
+    distinct: ['scopeId'],
+  })).map((row) => row.scopeId))
   const readable = threads.flatMap((thread) => {
     const room = roomById.get(thread.channelId)
     const last = lastAt.get(thread.id)

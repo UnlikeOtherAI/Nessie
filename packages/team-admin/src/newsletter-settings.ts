@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { knowledgeSpaceInTeamWhere } from '@nessie/db'
+import { knowledgeSpaceInTeamWhere, parseNewsletterSettings, serializeNewsletterSettings } from '@nessie/db'
 import {
   NewsletterChallengeProviderSchema,
   type NewsletterChallengeProvider,
@@ -49,10 +49,11 @@ export const readNewsletterChallengeSettings = async (
   db: NewsletterDb,
   scope: Pick<NewsletterScope, 'organizationId' | 'teamId'>,
 ): Promise<NewsletterChallengeStored | null> => {
-  const settings = await db.newsletterSettings.findFirst({
-    where: { organizationId: scope.organizationId, teamId: scope.teamId },
-    select: { challengeProvider: true, challengeSecretRef: true, challengeSiteKey: true },
+  const team = await db.team.findFirst({
+    where: { id: scope.teamId, project: { organizationId: scope.organizationId } },
+    select: { newsletterSettings: true },
   })
+  const settings = parseNewsletterSettings(team?.newsletterSettings)
   const provider = NewsletterChallengeProviderSchema.safeParse(settings?.challengeProvider)
   return provider.success && settings?.challengeSiteKey
     ? { provider: provider.data, secretRef: settings.challengeSecretRef, siteKey: settings.challengeSiteKey }
@@ -107,10 +108,11 @@ export const readNewsletterPicturesFolder = async (
   db: NewsletterDb,
   scope: Pick<NewsletterScope, 'organizationId' | 'teamId'>,
 ): Promise<NewsletterPicturesFolder | null> => {
-  const settings = await db.newsletterSettings.findFirst({
-    where: { organizationId: scope.organizationId, teamId: scope.teamId },
-    select: { picturesFolderPageId: true, picturesSpaceId: true },
+  const team = await db.team.findFirst({
+    where: { id: scope.teamId, project: { organizationId: scope.organizationId } },
+    select: { newsletterSettings: true },
   })
+  const settings = parseNewsletterSettings(team?.newsletterSettings)
   return settings?.picturesFolderPageId && settings.picturesSpaceId
     ? findNewsletterPicturesFolder(db, scope, {
         pageId: settings.picturesFolderPageId, spaceId: settings.picturesSpaceId,
@@ -124,10 +126,10 @@ export const readNewsletterFollowUp = async (
   scope: Pick<NewsletterScope, 'organizationId' | 'teamId'>,
   listId?: string | null,
 ): Promise<NewsletterFollowUp> => {
-  const [settings, lists] = await Promise.all([
-    db.newsletterSettings.findFirst({
-      where: { organizationId: scope.organizationId, teamId: scope.teamId },
-      select: { defaultAgentId: true },
+  const [team, lists] = await Promise.all([
+    db.team.findFirst({
+      where: { id: scope.teamId, project: { organizationId: scope.organizationId } },
+      select: { newsletterDefaultAgentId: true },
     }),
     listId === null ? [] : db.commsContactList.findMany({
       where: {
@@ -141,20 +143,21 @@ export const readNewsletterFollowUp = async (
   ])
   return {
     byList: Object.fromEntries(lists.flatMap((row) => row.defaultAgentId ? [[row.id, row.defaultAgentId]] : [])),
-    defaultAgentId: settings?.defaultAgentId ?? null,
+    defaultAgentId: team?.newsletterDefaultAgentId ?? null,
   }
 }
 
 export const readNewsletterSettings = async (db: NewsletterDb, scope: NewsletterScope): Promise<NewsletterSettings> => {
-  const [settings, followUp, picturesFolder, challenge] = await Promise.all([
-    db.newsletterSettings.findFirst({
-      where: { organizationId: scope.organizationId, teamId: scope.teamId },
-      select: { brand: true, postalAddress: true },
+  const [team, followUp, picturesFolder, challenge] = await Promise.all([
+    db.team.findFirst({
+      where: { id: scope.teamId, project: { organizationId: scope.organizationId } },
+      select: { newsletterSettings: true },
     }),
     readNewsletterFollowUp(db, scope),
     readNewsletterPicturesFolder(db, scope),
     readNewsletterChallengeSettings(db, scope),
   ])
+  const settings = parseNewsletterSettings(team?.newsletterSettings)
   return {
     brand: await readNewsletterBrand(db, scope, settings?.brand),
     challenge: challenge
@@ -205,11 +208,25 @@ export const updateNewsletterSettings = async (
   patch: NewsletterSettingsWrite,
 ): Promise<NewsletterSettings> => {
   await prisma.$transaction(async (tx) => {
-    const current = await tx.newsletterSettings.findFirst({
-      where: { organizationId: scope.organizationId, teamId: scope.teamId },
-      select: { brand: true, challengeProvider: true, challengeSecretRef: true, defaultAgentId: true },
+    const teamRow = await tx.team.findFirst({
+      where: { id: scope.teamId, project: { organizationId: scope.organizationId } },
+      select: { newsletterDefaultAgentId: true, newsletterSettings: true },
     })
-    if (patch.defaultAgentId && patch.defaultAgentId !== current?.defaultAgentId) {
+    const existing = parseNewsletterSettings(teamRow?.newsletterSettings)
+    const current = existing
+      ? {
+          brand: existing.brand,
+          challengeProvider: existing.challengeProvider,
+          challengeSecretRef: existing.challengeSecretRef,
+          defaultAgentId: teamRow?.newsletterDefaultAgentId ?? null,
+        }
+      : {
+          brand: {},
+          challengeProvider: null,
+          challengeSecretRef: null,
+          defaultAgentId: teamRow?.newsletterDefaultAgentId ?? null,
+        }
+    if (patch.defaultAgentId && patch.defaultAgentId !== current.defaultAgentId) {
       await chooseNewsletterFollowUpAgent(tx, scope, patch.defaultAgentId)
     }
     if (patch.picturesFolder && !await findNewsletterPicturesFolder(tx, scope, patch.picturesFolder)) {
@@ -221,25 +238,38 @@ export const updateNewsletterSettings = async (
       await tx.newsletterSignupForm.updateMany({ where: asking, data: { challenge: false } })
       await tx.contactForm.updateMany({ where: asking, data: { challenge: false } })
     }
-    const changes = {
-      ...await challengeChanges(tx, current, patch.challenge),
-      ...(patch.defaultAgentId !== undefined ? { defaultAgentId: patch.defaultAgentId } : {}),
-      ...(patch.picturesFolder !== undefined ? {
-        picturesFolderPageId: patch.picturesFolder?.pageId ?? null,
-        picturesSpaceId: patch.picturesFolder?.spaceId ?? null,
-      } : {}),
-      ...(patch.postalAddress !== undefined ? { postalAddress: patch.postalAddress } : {}),
+    const now = new Date()
+    const challengePatch = await challengeChanges(tx, current, patch.challenge)
+    const nextSettings = {
+      picturesSpaceId: patch.picturesFolder !== undefined ? (patch.picturesFolder?.spaceId ?? null) : (existing?.picturesSpaceId ?? null),
+      picturesFolderPageId: patch.picturesFolder !== undefined ? (patch.picturesFolder?.pageId ?? null) : (existing?.picturesFolderPageId ?? null),
+      postalAddress: patch.postalAddress !== undefined ? patch.postalAddress : (existing?.postalAddress ?? ''),
+      challengeProvider: 'challengeProvider' in challengePatch ? (challengePatch.challengeProvider ?? null) : (existing?.challengeProvider ?? null),
+      challengeSiteKey: 'challengeSiteKey' in challengePatch ? (challengePatch.challengeSiteKey ?? null) : (existing?.challengeSiteKey ?? null),
+      challengeSecretRef: 'challengeSecretRef' in challengePatch ? (challengePatch.challengeSecretRef ?? null) : (existing?.challengeSecretRef ?? null),
+      brand: existing?.brand ?? ({} as Prisma.JsonValue),
+      createdAt: existing?.createdAt ?? now,
+      updatedAt: now,
     }
-    await tx.newsletterSettings.upsert({
-      where: { teamId: scope.teamId },
-      create: { organizationId: scope.organizationId, teamId: scope.teamId, ...changes },
-      update: changes,
+    await tx.team.update({
+      where: { id: scope.teamId },
+      data: {
+        ...(patch.defaultAgentId !== undefined ? { newsletterDefaultAgentId: patch.defaultAgentId } : {}),
+        newsletterSettings: serializeNewsletterSettings(nextSettings),
+      },
     })
     // The brand's pictures are the folder's as this write leaves it, so they are checked after it is written.
     if (patch.brand) {
-      const brand = await nextNewsletterBrand(tx, scope, current?.brand, patch.brand)
-      await tx.newsletterSettings.update({
-        where: { teamId: scope.teamId }, data: { brand: brand as unknown as Prisma.InputJsonValue },
+      const brand = await nextNewsletterBrand(tx, scope, current.brand, patch.brand)
+      await tx.team.update({
+        where: { id: scope.teamId },
+        data: {
+          newsletterSettings: serializeNewsletterSettings({
+            ...nextSettings,
+            brand: brand as unknown as Prisma.JsonValue,
+            updatedAt: new Date(),
+          }),
+        },
       })
     }
   })

@@ -69,7 +69,7 @@ const loadCallPushContext = async (
       channel: { select: { id: true, label: true, organizationId: true } },
       id: true,
       channelId: true, startedById: true, startedAt: true, provider: true, roomId: true,
-      invites: { where: { userId: input.userId }, select: { id: true, state: true } },
+      participants: { where: { userId: input.userId, inviteState: { not: null } }, select: { id: true, inviteState: true } },
       meetingUri: true,
       revision: true,
       ringExpiresAt: true,
@@ -78,8 +78,8 @@ const loadCallPushContext = async (
     },
   })
   if (!call) return null
-  const [invite] = call.invites
-  if (!invite || call.invites.length !== 1) return null
+  const [invite] = call.participants
+  if (!invite || !invite.inviteState || call.participants.length !== 1) return null
   const organization = await prisma.organization.findUnique({ where: { id: call.channel.organizationId },
     select: { externalOrgId: true } })
   if (!organization) return null
@@ -113,7 +113,7 @@ const loadCallPushContext = async (
     startedByUserId: call.startedBy.id,
     startedByDisplayName: '',
     status: call.status,
-    inviteState: invite.state,
+    inviteState: invite.inviteState,
     userId: input.userId,
     userPreferences: user.preferences,
   }

@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { parseNewsletterSettings } from '@nessie/db'
 import { normalizeOutboundAddress } from '@nessie/agent-mail'
 import { QueueRetryAfterError, type EncryptionKeyRingInput } from '@nessie/runtime'
 import {
@@ -134,10 +135,11 @@ export const sendNewsletterSignupConfirmation = async (
   // No mailbox, or one that is gone, disconnected or waiting to be reconnected: read again later, never dialled.
   if (!sender) return tryAgainLater(signup.id, run, 'sender_unavailable')
 
-  const settings = await prisma.newsletterSettings.findFirst({
-    where: { organizationId: signup.organizationId, teamId: signup.teamId },
-    select: { postalAddress: true },
+  const team = await prisma.team.findFirst({
+    where: { id: signup.teamId, project: { organizationId: signup.organizationId } },
+    select: { newsletterSettings: true },
   })
+  const settings = parseNewsletterSettings(team?.newsletterSettings)
   // A From name is one header line.
   const teamName = signup.form.title.replace(/\s+/g, ' ').trim()
   const token = issueNewsletterSignupToken(signup.id, deps.secret)

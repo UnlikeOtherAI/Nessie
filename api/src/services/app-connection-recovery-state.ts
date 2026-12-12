@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, isSelectedTeam, parseAgentTriggerMcpDependencies, selectedTeamIdOf } from '@nessie/db'
 import { canStartOAuthForInstance, mcpRoleFromRoles, resolveCredentialRef } from '@nessie/mcp-manage'
 import { extractTriggerLaunchOrigin, isJsonRecord, consumeActorHumanAuthority, resolveLiveEntitlementDecision,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
@@ -9,15 +9,22 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 export const loadRecoverableAppDependencies = async (prisma: PrismaClient, input: {
   instanceId: string; credentialRef: string; organizationId: string; userId: string; threadId: string; teamId: string
 }) => {
-  const dependencies = await prisma.agentTriggerMcpDependency.findMany({
-    where: { instanceId: input.instanceId, credentialRef: input.credentialRef, pausedHealthRevision: { not: null },
-      trigger: { OR: [{ targetThreadId: input.threadId },
+  const triggers = await prisma.agentTrigger.findMany({
+    where: {
+      mcpDependencyInstanceIds: { has: input.instanceId },
+      OR: [{ targetThreadId: input.threadId },
         { targetThreadId: null, runs: { some: { threadId: input.threadId } } }],
-        status: 'needs_reauthorization', healthReason: 'connector_credential_rejected',
-        agent: { organizationId: input.organizationId },
-        targetChannel: { organizationId: input.organizationId, ...channelInTeamWhere(input.teamId),
-          members: { some: { userId: input.userId } } } } },
-    include: { trigger: true },
+      status: 'needs_reauthorization', healthReason: 'connector_credential_rejected',
+      agent: { organizationId: input.organizationId },
+      targetChannel: { organizationId: input.organizationId, ...channelInTeamWhere(input.teamId),
+        members: { some: { userId: input.userId } } },
+    },
+  })
+  const dependencies = triggers.flatMap((trigger) => {
+    const dep = parseAgentTriggerMcpDependencies(trigger.mcpDependencies).find((entry) =>
+      entry.instanceId === input.instanceId && entry.credentialRef === input.credentialRef
+      && entry.pausedHealthRevision !== null)
+    return dep ? [{ ...dep, triggerId: trigger.id, trigger }] : []
   })
   return dependencies.filter(({ trigger, pausedHealthRevision }) =>
     trigger.healthRevision === pausedHealthRevision

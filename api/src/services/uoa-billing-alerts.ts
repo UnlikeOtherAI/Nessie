@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { SYSTEM_CURSOR_NAMESPACE } from '@nessie/db'
 import { createHash } from 'node:crypto'
 import type {
   AuthorizedActionContext,
@@ -35,13 +36,24 @@ export const reserveUoaBillingAttentionGeneration = async (
 ): Promise<bigint | undefined> => {
   const scope = attentionScope(actorContext)
   if (!scope) return undefined
-  const row = await prisma.billingOrganizationAttentionReconciliation.upsert({
-    where: { organizationId_userId: scope },
-    create: scope,
-    update: { generation: { increment: 1n } },
-    select: { generation: true },
+  const scopeKey = `${scope.organizationId}:${scope.userId}`
+  const row = await prisma.systemCursor.upsert({
+    where: {
+      namespace_scopeKey: {
+        namespace: SYSTEM_CURSOR_NAMESPACE.BILLING_ORG_ATTENTION_RECONCILIATION,
+        scopeKey,
+      },
+    },
+    create: {
+      namespace: SYSTEM_CURSOR_NAMESPACE.BILLING_ORG_ATTENTION_RECONCILIATION,
+      scopeKey,
+      groupKey: scope.organizationId,
+      valueBigInt: 0n,
+    },
+    update: { valueBigInt: { increment: 1n } },
+    select: { valueBigInt: true },
   })
-  return row.generation
+  return row.valueBigInt ?? 0n
 }
 
 /**
@@ -69,8 +81,12 @@ export const reconcileUoaBillingAttentionAlerts = async (
     // This conditional update is also the cross-instance fence. It takes a row
     // lock held only for this short write transaction, never for the UOA call.
     // A newer read has already incremented the generation before its fetch.
-    const ownsGeneration = await transaction.billingOrganizationAttentionReconciliation.updateMany({
-      where: { ...scope, generation },
+    const ownsGeneration = await transaction.systemCursor.updateMany({
+      where: {
+        namespace: SYSTEM_CURSOR_NAMESPACE.BILLING_ORG_ATTENTION_RECONCILIATION,
+        scopeKey: `${organizationId}:${userId}`,
+        valueBigInt: generation,
+      },
       data: { updatedAt: new Date() },
     })
     if (ownsGeneration.count !== 1) return

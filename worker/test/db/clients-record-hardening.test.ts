@@ -148,8 +148,9 @@ databaseTest('screening asks nothing when no automatic reply can follow, and no 
     const message = await prisma.commsMessage.findFirstOrThrow({ where: { conversationId: drafted.conversationId,
       kind: 'inbound' }, select: { id: true } })
     await executeCommsMessageScreening({ prisma, decisionClient: neverAsked }, { messageId: message.id })
-    const skipped = await prisma.commsMessageScreening.findUniqueOrThrow({ where: { messageId: message.id } })
-    assert.deepEqual([skipped.state, skipped.lastError, skipped.attempts],
+    const skippedMsg = await prisma.commsMessage.findUniqueOrThrow({ where: { id: message.id } })
+    const skippedMeta = (skippedMsg.screening ?? {}) as { lastError?: string | null; attempts?: number }
+    assert.deepEqual([skippedMsg.screeningState, skippedMeta.lastError ?? null, skippedMeta.attempts ?? 0],
       ['unavailable', 'skipped_no_automatic_reply', 0])
 
     await fixture.grant('auto')
@@ -157,14 +158,13 @@ databaseTest('screening asks nothing when no automatic reply can follow, and no 
     const stream = await prisma.commsConversationStream.findFirstOrThrow({
       where: { conversationId: busy.conversationId }, select: { streamId: true } })
     // More messages screened on this channel today than the former daily cap of 300.
-    const asked = await Promise.all(Array.from({ length: 320 }, () =>
+    const screeningJson = { findings: [], rubricVersion: 1, attempts: 1, lastError: null, createdAt: new Date().toISOString() }
+    await Promise.all(Array.from({ length: 320 }, () =>
       prisma.commsMessage.create({ data: { conversationId: busy.conversationId, streamId: stream.streamId,
-        kind: 'inbound', body: 'ok', occurredAt: new Date(Date.now() - 60_000), importedAt: new Date() },
+        kind: 'inbound', body: 'ok', occurredAt: new Date(Date.now() - 60_000), importedAt: new Date(),
+        screeningEndpointId: fixture.facebookEndpointId, screeningState: 'done', screeningVerdict: 'ordinary',
+        screeningProbability: 1, screeningCompletedAt: new Date(), screening: screeningJson },
       select: { id: true } })))
-    await prisma.commsMessageScreening.createMany({ data: asked.map(({ id }) => ({ messageId: id,
-      organizationId: fixture.organizationId, conversationId: busy.conversationId,
-      endpointId: fixture.facebookEndpointId, state: 'done', verdict: 'ordinary' as const, probability: 1,
-      attempts: 1, rubricVersion: 1 })) })
     const newest = await prisma.commsMessage.findFirstOrThrow({ where: { conversationId: busy.conversationId,
       kind: 'inbound', importedAt: null }, orderBy: { occurredAt: 'desc' }, select: { id: true } })
     let questions = 0
@@ -172,8 +172,9 @@ databaseTest('screening asks nothing when no automatic reply can follow, and no 
       questions += 1
       return { screening: ordinaryAnswer() }
     } } }, { messageId: newest.id })
-    const row = await prisma.commsMessageScreening.findUniqueOrThrow({ where: { messageId: newest.id } })
-    assert.deepEqual([row.state, row.verdict, row.attempts], ['done', 'ordinary', 1])
+    const newestMsg = await prisma.commsMessage.findUniqueOrThrow({ where: { id: newest.id } })
+    const newestMeta = (newestMsg.screening ?? {}) as { attempts?: number }
+    assert.deepEqual([newestMsg.screeningState, newestMsg.screeningVerdict, newestMeta.attempts ?? 0], ['done', 'ordinary', 1])
     assert.equal(questions, 1, 'the newest message is screened like the first')
     assert.equal(await prisma.queueJob.count({ where: { topic: COMMS_ATTENTION_ALERT_TOPIC,
       idempotencyKey: { startsWith: `clients-attention:screening-cap:${fixture.facebookEndpointId}` } } }), 0)

@@ -1,4 +1,5 @@
 import type { PayrollPeriod, Prisma } from '@prisma/client'
+import { parsePayrollApproverLimits } from '@nessie/db'
 import { FinanceNativeAccessError } from '../finance-native-access.js'
 import { assignedRoles, rolePrefix } from './role-grants.js'
 import { departmentPeriods } from '../finance-payroll/participation-scope.js'
@@ -7,9 +8,12 @@ import { conflict, missing, PayrollError } from '../finance-payroll/records.js'
 type Tx = Prisma.TransactionClient
 type Team = { organizationId: string; teamId: string }
 export async function approvalLimits(tx: Tx, team: Team, actorId: string) {
-  const limit = await tx.payrollApproverLimit.findFirst({ where: { actorId,
-    book: { organizationId: team.organizationId, teamId: team.teamId } }, select: { departmentIds: true } })
-  return limit?.departmentIds ?? null
+  const book = await tx.payrollBook.findUnique({
+    where: { organizationId_teamId: { organizationId: team.organizationId, teamId: team.teamId } },
+    select: { approverLimits: true },
+  })
+  const limits = parsePayrollApproverLimits(book?.approverLimits)
+  return Object.hasOwn(limits, actorId) ? limits[actorId]! : null
 }
 /** Only explicit, intact role bundles can broaden a scoped approver's other payroll duties.
  * Legacy or independently authored grants keep the existing department boundary. */
@@ -40,10 +44,11 @@ export async function approveDepartments(tx: Tx, period: PayrollPeriod,
   actorId: string, departments: (string | null)[], completeRoster: boolean) {
   const where = { periodId: period.id, version: period.version }
   const signed = await tx.payrollDepartmentApproval.findMany({ where, select: { groupKey: true } })
-  const limit = await tx.payrollApproverLimit.findUnique({ where: {
-    bookId_actorId: { bookId: period.bookId, actorId } } })
+  const book = await tx.payrollBook.findUnique({ where: { id: period.bookId }, select: { approverLimits: true } })
+  const limits = parsePayrollApproverLimits(book?.approverLimits)
+  const allowed = Object.hasOwn(limits, actorId) ? limits[actorId]! : null
   const { eligible, complete } = approvalCoverage(departments,
-    limit?.departmentIds ?? null, signed.map(row => row.groupKey))
+    allowed, signed.map(row => row.groupKey))
   if (!eligible.length) {
     if (signed.length) return conflict()
     throw new FinanceNativeAccessError('policy_denied')

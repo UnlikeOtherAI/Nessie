@@ -364,14 +364,11 @@ export const canAccessAttachment = async (
   }
   const toolImage = await prisma.toolImageAttachment.findUnique({
     where: { attachmentId: attachment.id },
-    select: { organizationId: true },
+    select: { organizationId: true, runIds: true },
   })
   if (toolImage) {
     if (toolImage.organizationId !== input.organizationId) return false
-    const grants = await prisma.toolImageAttachmentRun.findMany({
-      where: { attachmentId: attachment.id }, select: { runId: true },
-    })
-    for (const { runId } of grants) {
+    for (const runId of toolImage.runIds) {
       if (await canReadRunToolImages(prisma, {
         organizationId: input.organizationId,
         teamId: input.teamId,
