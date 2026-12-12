@@ -90,7 +90,7 @@ def plan(ready, limit=None):
     return urgent[:1] or mergeable[:min(limit or MAX_BATCH, MAX_BATCH)] or ready[:1]
 
 
-def judge(candidate, main, ready, run, now):
+def judge(candidate, main, ready, run, now, *, primary=True):
     """What to do with the candidate being verified: wait, merge, failed, retry or stale."""
     members = {pr["number"]: pr["head"] for pr in candidate["prs"]}
     if members and main == candidate["sha"]:  # moved there by this queue before its bookkeeping, or by an owner
@@ -103,7 +103,7 @@ def judge(candidate, main, ready, run, now):
     # main nor a priority pull request replaces it.
     if members and (main != candidate["base"] or any(heads.get(number) != head for number, head in members.items())):
         return "stale"  # a new commit on a pull request ends the run that checked its old one
-    if members and urgent and not urgent & members.keys():
+    if primary and members and urgent and not urgent & members.keys():
         return "stale"  # a priority pull request does not wait for the batch ahead of it
     if run is None:
         return "stale" if now - candidate["created"] > 300 else "wait"
@@ -598,13 +598,19 @@ class Queue:
             else:
                 expected_base = main
             run = queue_run(self.db, entry["sha"], entry["branch"])
-            outcome = judge(entry, expected_base, ready, run, now)
+            # The primary already handles preemption. Its own priority label
+            # must never invalidate an unchanged candidate stacked above it.
+            outcome = judge(entry, expected_base, ready, run, now, primary=False)
             if outcome == "wait":
                 continue
             if outcome in ("stale", "retry"):
                 self.retire_lane(branch, "inputs changed" if outcome == "stale" else "retry requested")
                 continue
             if outcome == "failed":
+                # Attribute a speculative failure only after its base lands.
+                # Otherwise every tick submits the identical failing batch.
+                if entry.get("speculative"):
+                    continue
                 members = entry["prs"]
                 if len(members) == 1 and not entry.get("speculative"):
                     pr, checks = members[0], ", ".join(run["failed"]) or "the run"

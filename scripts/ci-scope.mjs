@@ -49,6 +49,7 @@ import { EXECUTOR_PACKAGE_INPUTS, filterNativeInputs, isOtherPlatformInput,
   isTestInput, isTurboConfiguration, KELPIE_WINDOWS_INPUTS, NATIVE_CONFIG_FILES } from './native-build-inputs.mjs';
 
 import { API_COMPONENT_IDS, resolveAffectedApiComponents } from './api-components.mjs';
+import { encodePrDiff } from './ci-pr-tests.mjs';
 import { ADMIN_COMPONENT_IDS, resolveAffectedAdminComponents } from './admin-components.mjs';
 import { isClientsRendererInput, packageScopeForFiles } from './ci-package-scope.mjs';
 import { expandExecutorChanges, readRepositoryFile } from './executor-source.mjs';
@@ -282,7 +283,8 @@ export function affectedWorkerComponentsForFiles(files, full = false) {
 }
 
 export function affectedAdminComponentsForFiles(files, full = false) {
-  const filtered = files.filter((file) => !isTurboConfiguration(file));
+  // Every PR includes a release note. Lint validates entries separately.
+  const filtered = files.filter((file) => !isTurboConfiguration(file) && !file.startsWith('admin/release-notes/'));
   if (full || filtered.some(isGlobal)) return [...ADMIN_COMPONENT_IDS];
   return resolveAffectedAdminComponents(filtered);
 }
@@ -574,6 +576,7 @@ function run() {
     : turboScope;
 
   const outputs = {
+    pr_diff: prCi && decision.base && !decision.full ? encodePrDiff(files) : '',
     full: decision.full || decision.workspaceFull ? '1' : '',
     is_pr_ci: prCi ? '1' : '',
     ...Object.fromEntries(Object.entries(scopes).map(([key, value]) => [key, value ? '1' : ''])),
@@ -602,6 +605,7 @@ function run() {
 
   process.stderr.write(`CI scope: ${decision.reason}\n`);
   for (const [key, value] of Object.entries(outputs)) {
+    if (key === 'pr_diff') continue;
     process.stderr.write(`  ${key.padEnd(15)} ${value === '' ? '(empty)' : value}\n`);
   }
 
