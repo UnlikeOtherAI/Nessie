@@ -2,32 +2,23 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AgentAvatar } from '../../components/shared/AgentAvatar'
-import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
+import { ConfirmMutationDialog } from '../../components/shared/ConfirmMutationDialog'
 import { useAgents } from '../../facades/agents/hooks'
 import { useDeleteAgent } from '../../facades/agents/mutations'
 import { useNessieRecruits } from '../../facades/recruits/hooks'
 import type { AgentRecord } from '../../lib/api-client'
 import { useAuthSession } from '../../providers/auth-session-context'
-import { FamilyButton, FamilyEmptyState, HelperPortrait } from '../shell'
-import { HelperAccess } from './HelperAccess'
-import { HelperEmails } from './HelperEmails'
-import { HelperCard } from './HelperCard'
-import { HelperRenameDialog } from './HelperRenameDialog'
-import { helperCopy, isFamilyRecruitKey, type FamilyRecruitKey } from './helper-copy'
 import { useAssistantChat } from '../chat/useAssistantChat'
+import { FamilyButton, HelperPortrait } from '../shell'
+import { helperCopy, isFamilyRecruitKey, type FamilyRecruitKey } from './helper-copy'
+import { HelperAccess } from './HelperAccess'
+import { HelperCard } from './HelperCard'
+import { HelperEmails } from './HelperEmails'
+import { HelperRenameDialog } from './HelperRenameDialog'
 import { useHelperChat } from './useHelperChat'
 
 type FamilyHelper = { agent: AgentRecord; recruitKey: FamilyRecruitKey | null }
 
-/**
- * The person's own Nessie first, then a card per helper the family has: the
- * team's agents this person may see, each named and drawn as the agent itself
- * (a renamed helper keeps its new name). A helper Nessie provides is known by
- * the shelf's `hiredAgentId`, which gives its job and what it has been allowed
- * to do; one the family made shows the role it was given. Chat and each
- * person's own switch for a helper's emails are everyone's; Rename and Remove
- * are a parent's.
- */
 export const YourHelpers = ({ helpers, parent }: { helpers: readonly FamilyHelper[]; parent: boolean }) => {
   const { t } = useTranslation('family-helpers')
   const { t: shellT } = useTranslation('family-shell')
@@ -96,30 +87,22 @@ export const YourHelpers = ({ helpers, parent }: { helpers: readonly FamilyHelpe
         ))}
       </ul>
       <HelperRenameDialog helper={renaming} onClose={() => setRenaming(null)} />
-      <ConfirmDialog
-        body={removing ? <>
-          <p>{t('remove.body', { name: removing.name })}</p>
-          {remove.isError ? <p className="family-helpers-error" role="alert">
-            {t('remove.failed', { name: removing.name })}
-          </p> : null}
-        </> : null}
+      <ConfirmMutationDialog
+        body={removing ? <p>{t('remove.body', { name: removing.name })}</p> : null}
         cancelLabel={t('remove.cancel')}
         confirmLabel={t('remove.confirm')}
-        destructive
-        onCancel={() => { remove.reset(); setRemoving(null) }}
-        onConfirm={() => {
-          if (removing) remove.mutate(removing.id, { onSuccess: () => setRemoving(null) })
-        }}
+        errorFallback={t('remove.failed', { name: removing?.name ?? '' })}
+        mutation={remove}
+        onClose={() => setRemoving(null)}
         open={removing !== null}
-        pending={remove.isPending}
         stackActionsOnPhone
         title={removing ? t('remove.title', { name: removing.name }) : ''}
+        variables={removing ? removing.id : null}
       />
     </>
   )
 }
 
-/** The family's helpers, the shelf that names which of them Nessie provides, and their state. */
 export const useFamilyHelpers = () => {
   const agents = useAgents()
   const recruits = useNessieRecruits()
@@ -129,14 +112,4 @@ export const useFamilyHelpers = () => {
     .filter((agent) => !agent.systemManaged && agent.agentKind !== 'personal_assistant')
     .map((agent) => ({ agent, recruitKey: byAgent.get(agent.id) ?? null }))
   return { agents, helpers, recruits }
-}
-
-export const YourHelpersState = ({ onRetry }: { onRetry: () => void }) => {
-  const { t } = useTranslation('family-helpers')
-  return (
-    <FamilyEmptyState
-      action={<FamilyButton onClick={onRetry} tone="quiet">{t('retry')}</FamilyButton>}
-      body={t('error')}
-    />
-  )
 }

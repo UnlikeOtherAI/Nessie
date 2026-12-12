@@ -136,7 +136,6 @@
 .fpar-row-action { flex: none; }
 
 /* ── The invitation forms ── */
-.fpar-form { display: flex; flex-direction: column; gap: 14px; }
 .fpar-legend { margin: 0 0 6px; padding: 0; color: var(--family-ink); font-size: 15px; font-weight: 800; }
 .fpar-choices { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; }
 .fpar-choice {
@@ -162,7 +161,6 @@
   font-size: 14px;
   line-height: 1.45;
 }
-.fpar-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 
 /* ── Plan ── */
 .fpar-plan { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 960px; }

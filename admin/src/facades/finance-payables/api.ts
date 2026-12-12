@@ -1,49 +1,40 @@
 import type { ApiClient } from '@nessie/client-core'
-import { FINANCE_PAYABLE_PAGE_SIZE, UnpaidBillPageSchema, FinancePayableEntryPageSchema, FinancePayablePageSchema, type FinancePayableCommand } from '@nessie/schemas/finance-payables'
+import {
+  FINANCE_PAYABLE_PAGE_SIZE, FinancePayableEntryPageSchema, FinancePayablePageSchema,
+  UnpaidBillPageSchema, type FinancePayableCommand,
+} from '@nessie/schemas/finance-payables'
+import { buildQueryString } from '../../lib/url'
 import { submitCashOperation } from '../finance-cash/api'
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
+import { useScopedFinanceRead } from '../finance-shared/read'
 
 const path = '/api/finance/cash/payables'
 
 export function useUnpaidBills(page: number, since: string, until: string) {
-  const api = useApiClient()
-  const admission = useFinancePageAdmission()
-  const query = new URLSearchParams({ page: String(page), ...(since && { since }), ...(until && { until }) })
-  return useFinancePageRead(['unpaid-bills', query.toString()], async () => {
-    const result = UnpaidBillPageSchema.parse(await api.get(path + '/unpaid?' + query.toString()))
-    const lastPage = Math.max(1, Math.ceil(result.count / FINANCE_PAYABLE_PAGE_SIZE))
-    if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId
-      || result.page !== Math.min(page, lastPage) || (result.since ?? '') !== since || (result.until ?? '') !== until)
-      throw new Error('Unpaid bill response scope mismatch')
-    return result
-  }, true)
+  const qs = buildQueryString({ page, since, until })
+  return useScopedFinanceRead(['unpaid-bills', qs], `${path}/unpaid?${qs}`, UnpaidBillPageSchema, {
+    scopeError: 'Unpaid bill response scope mismatch',
+    verify: result => {
+      const lastPage = Math.max(1, Math.ceil(result.count / FINANCE_PAYABLE_PAGE_SIZE))
+      return result.page === Math.min(page, lastPage) && (result.since ?? '') === since && (result.until ?? '') === until
+    },
+  })
 }
 
 export function usePayableEntries(supplierId: string, billId: string, page: number, search: string) {
-  const api = useApiClient()
-  const admission = useFinancePageAdmission()
-  const query = new URLSearchParams({ supplierId, billId, page: String(page), search })
-  return useFinancePageRead(['payable-entries', query.toString()], async () => {
-    const result = FinancePayableEntryPageSchema.parse(await api.get(path + '/payment-entries?' + query.toString()))
-    if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId
-      || result.billId !== billId || result.page !== page) throw new Error('Payable entry response scope mismatch')
-    return result
-  }, true)
+  const qs = new URLSearchParams({ supplierId, billId, page: String(page), search }).toString()
+  return useScopedFinanceRead(['payable-entries', qs], `${path}/payment-entries?${qs}`, FinancePayableEntryPageSchema, {
+    scopeError: 'Payable entry response scope mismatch',
+    verify: result => result.billId === billId && result.page === page,
+  })
 }
 
 export function usePayablePage(supplierId: string, billId: string | undefined, page: number, enabled: boolean) {
-  const api = useApiClient()
-  const admission = useFinancePageAdmission()
-  const query = new URLSearchParams({ supplierId, page: String(page), ...(billId && { billId }) })
-  return useFinancePageRead(['payables', query.toString()], async () => {
-    const result = FinancePayablePageSchema.parse(await api.get(path + '?' + query.toString()))
-    if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId
-      || result.supplier.id !== supplierId || result.page !== page || result.selectedBill?.id !== billId) {
-      throw new Error('Payable response scope mismatch')
-    }
-    return result
-  }, enabled)
+  const qs = buildQueryString({ supplierId, page, billId })
+  return useScopedFinanceRead(['payables', qs], `${path}?${qs}`, FinancePayablePageSchema, {
+    enabled,
+    scopeError: 'Payable response scope mismatch',
+    verify: result => result.supplier.id === supplierId && result.page === page && result.selectedBill?.id === billId,
+  })
 }
 
 export const submitPayable = (api: ApiClient, command: FinancePayableCommand, canUse: () => boolean) =>

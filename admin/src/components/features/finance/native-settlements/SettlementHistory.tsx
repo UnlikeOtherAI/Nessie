@@ -8,8 +8,7 @@ import type { SettlementContext } from '../../../../facades/finance-native-settl
 import { Section } from '../../../shared/PageBody'
 import { FinanceFieldControl } from '../FinanceFieldControl'
 import { settlementHistoryPresentation } from '../../../../facades/finance-native-settlements/presentation'
-import { SettlementCapacity } from './SettlementCapacity'
-import { SettlementState } from './SettlementState'
+import { SettlementCapacity, SettlementState } from './SettlementSections'
 
 export const SettlementHistory = ({ context, source, canUse }: {
   context: SettlementContext; source: FinanceNativeAllocationSource; canUse: () => boolean;

@@ -1,6 +1,7 @@
 import { microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 import { useTranslation } from 'react-i18next'
 
+import { Button } from '../../primitives/Button'
 import { useCommsConnections } from '../../../facades/connections/hooks'
 import { useConnectCalendar } from '../../../facades/team-calendar/hooks'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
@@ -61,42 +62,38 @@ export const CalendarSharingPanel = () => {
       {needsCalendar.map((connection) => (
         <div className="flex flex-wrap items-center gap-3 text-sm text-[color:var(--tx2)]" key={connection.id}>
           <span>{t('calendarSharing.microsoftNeedsCalendar', { account: connection.externalUserId })}</span>
-          <button
-            className="admin-button admin-button-primary"
+          <Button
             disabled={calendar.isPending}
             onClick={() => void calendar.connect({ provider: 'microsoft', connectionId: connection.id })}
-            type="button"
+            variant="primary"
           >
             {t('calendarSharing.allowCalendar')}
-          </button>
+          </Button>
         </div>
       ))}
       {refused.map((connection) => (
         <div className="flex flex-wrap items-center gap-3 text-sm text-[color:var(--tx2)]"
           data-calendar-refused={connection.id} key={connection.id}>
           <span>{t('calendarSharing.calendarRefused', { account: connection.externalUserId })}</span>
-          <button
-            className="admin-button admin-button-primary"
+          <Button
             disabled={calendar.isPending}
             onClick={() => void calendar.connect({ provider: connection.provider === 'google' ? 'google' : 'microsoft',
               connectionId: connection.id })}
-            type="button"
+            variant="primary"
           >
             {t('calendarSharing.allowCalendar')}
-          </button>
+          </Button>
         </div>
       ))}
       {readOnly.map((connection) => (
         <div className="flex flex-wrap items-center gap-3 text-sm text-[color:var(--tx2)]" key={connection.id}>
           <span>{t('calendarSharing.microsoftReadOnly', { account: connection.externalUserId })}</span>
-          <button
-            className="admin-button"
+          <Button
             disabled={calendar.isPending}
             onClick={() => void calendar.connect({ provider: 'microsoft', connectionId: connection.id, allowChanges: true })}
-            type="button"
           >
             {t('calendarSharing.allowChanges')}
-          </button>
+          </Button>
         </div>
       ))}
     </section>

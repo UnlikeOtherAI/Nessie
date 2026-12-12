@@ -9,8 +9,9 @@ import { useDeleteNamedSignature, useSaveNamedSignature, useSignatureCatalog, us
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { ConfirmDialog } from '../../shared/ConfirmDialog'
+import { Button } from '../../primitives/Button'
 import { Switch } from '../../primitives/Switch'
+import { ConfirmMutationDialog } from '../../shared/ConfirmMutationDialog'
 import { FormError } from '../../shared/FormActions'
 import { Section } from '../../shared/PageBody'
 import { QueryState } from '../../shared/QueryState'
@@ -56,8 +57,9 @@ const SignatureForm = ({ overview, target, onSaved }: {
   return (
     <div className="grid min-w-0 gap-6">
       <Section title={target ? t(`library.${target.scope}`) : t('panel.title')} actions={overview.canManage && configured ? (
-        <button className="admin-button admin-button-secondary" aria-expanded={showGallery} disabled={disabled}
-          onClick={() => setChangingDesign(!changingDesign)} type="button">{t('design.change')}</button>
+        <Button aria-expanded={showGallery} disabled={disabled} onClick={() => setChangingDesign(!changingDesign)}>
+          {t('design.change')}
+        </Button>
       ) : undefined}>
         {target && overview.canManage ? <label className="grid gap-1">
           <span className="form-field-label">{t('library.name')}</span>
@@ -108,7 +110,7 @@ const SignatureForm = ({ overview, target, onSaved }: {
       {overview.canManage ? <div className="grid gap-2">
         <FormError>{saveError}</FormError>
         <div className="flex flex-wrap items-center gap-3">
-          <button className="admin-button admin-button-primary" type="button"
+          <Button
             disabled={!dirty || disabled || uploads > 0 || Boolean(target && (!name.trim() || !configured))}
             onClick={() => {
               setSaveError(null)
@@ -132,12 +134,19 @@ const SignatureForm = ({ overview, target, onSaved }: {
               } else {
                 save.mutate({ applyToAll, ...content }, { onError, onSuccess: () => setDraft({}) })
               }
-            }}>
+            }}
+            variant="primary"
+          >
             {saving ? t('panel.saving') : t('panel.save')}
-          </button>
-          {dirty ? <button className="admin-button admin-button-secondary" type="button"
-            disabled={disabled || uploads > 0}
-            onClick={() => { setDraft({}); setDraftName(undefined); setSaveError(null) }}>{t('panel.discard')}</button> : null}
+          </Button>
+          {dirty ? (
+            <Button
+              disabled={disabled || uploads > 0}
+              onClick={() => { setDraft({}); setDraftName(undefined); setSaveError(null) }}
+            >
+              {t('panel.discard')}
+            </Button>
+          ) : null}
         </div>
       </div> : null}
       {!target && overview.canManage ? <SignatureFieldsManager fields={overview.fields} /> : null}
@@ -150,11 +159,11 @@ const SignatureLibrary = ({ overview, catalog }: { overview: SignatureOverview; 
   const remove = useDeleteNamedSignature()
   const [active, setActive] = useState('')
   const [removing, setRemoving] = useState<NamedSignature | null>(null)
-  const [removeError, setRemoveError] = useState<string | null>(null)
   const template = catalog.templates.find(({ id }) => id === active)
   const creating = active === 'organization' || active === 'team'
   const target: EditorTarget | undefined = creating ? { scope: active } : template
   const canManage = target?.scope === 'team' ? catalog.canManageTeam : catalog.canManageOrganization
+  const removingId = removing?.id ?? null
 
   return (
     <div className="grid min-w-0 gap-6">
@@ -162,7 +171,6 @@ const SignatureLibrary = ({ overview, catalog }: { overview: SignatureOverview; 
         <span className="form-field-label">{t('library.title')}</span>
         <select className="admin-input" value={target ? active : ''} onChange={(event) => {
           setActive(event.currentTarget.value)
-          setRemoveError(null)
         }}>
           <option value="">{t('library.default')}</option>
           {(['organization', 'team'] as const).map((scope) => {
@@ -179,22 +187,25 @@ const SignatureLibrary = ({ overview, catalog }: { overview: SignatureOverview; 
       </label>
       <SignatureForm key={target ? active : ''} target={target} onSaved={setActive}
         overview={{ ...overview, canManage, images: target ? catalog.images : overview.images }} />
-      <FormError>{removeError}</FormError>
       {template && canManage ? (
-        <button className="admin-button admin-button-secondary justify-self-start" type="button"
-          disabled={remove.isPending} onClick={() => { setRemoveError(null); setRemoving(template) }}>
+        <Button className="justify-self-start" disabled={remove.isPending} onClick={() => setRemoving(template)}>
           {t('library.delete')}
-        </button>
+        </Button>
       ) : null}
-      <ConfirmDialog open={Boolean(removing)} title={t('library.deleteTitle', { name: removing?.name })}
-        body={t('library.deleteBody')} cancelLabel={t('fields.removeCancel')} confirmLabel={t('library.delete')}
-        destructive onCancel={() => setRemoving(null)} onConfirm={() => {
-          if (removing) remove.mutate(removing.id, {
-            onSuccess: () => setActive((current) => current === removing.id ? '' : current),
-            onError: (cause) => setRemoveError(formErrorMessage(cause, t('library.deleteError'))),
-          })
-          setRemoving(null)
-        }} />
+      <ConfirmMutationDialog
+        body={t('library.deleteBody')}
+        cancelLabel={t('fields.removeCancel')}
+        confirmLabel={t('library.delete')}
+        errorFallback={t('library.deleteError')}
+        mutation={remove}
+        onClose={() => setRemoving(null)}
+        onSuccess={() => {
+          if (removingId) setActive((current) => (current === removingId ? '' : current))
+        }}
+        open={Boolean(removing)}
+        title={t('library.deleteTitle', { name: removing?.name })}
+        variables={removingId}
+      />
     </div>
   )
 }
