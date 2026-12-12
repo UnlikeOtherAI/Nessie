@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { getAttentionSummary, markUserAlertsRead } from '../src/services/alerts.js'
+import { getAttentionSummary, markUserAlertsRead } from '../src/sections/messaging/services/alerts.js'
 import { TenantStore } from './conformance/tenant-store.js'
 
 type UserAlertDelegate = {

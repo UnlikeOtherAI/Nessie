@@ -72,7 +72,7 @@ export const exerciseApprovedReplyRevision = async ({
   )
   assertNoRevision(JSON.stringify(sseFrames), 'C SSE frames after edit')
   assertNoRevision(JSON.stringify(wsFrames), 'C activity WebSocket frames after edit')
-  const refreshed = await api(`/api/threads/${fixture.groupThread.id}/messages`, audienceToken)
+  const refreshed = await api(`/api/v1/messaging/threads/${fixture.groupThread.id}/messages`, audienceToken)
   const restricted = refreshed.data.find((message) => message.id === forwarded.id)
   assert.equal(restricted?.restricted, true, 'C refetch receives the edited reply as restricted')
   assert.equal(restricted?.content, '', 'C refetch receives no edited reply body')

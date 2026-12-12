@@ -6,11 +6,11 @@ import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerWebPushRoutes } from '../src/routes/web-push.js'
+import { registerWebPushRoutes } from '../src/sections/messaging/routes/web-push.js'
 import {
   MAX_WEB_PUSH_SUBSCRIPTIONS_PER_USER,
   trimWebPushSubscriptionCap,
-} from '../src/services/web-push-subscriptions.js'
+} from '../src/sections/messaging/services/web-push-subscriptions.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 const endpoint = 'https://push.example.test/subscription'
@@ -49,31 +49,33 @@ test('current-tenant config and removal never expose another user or tenant enro
     },
   } as unknown as PrismaClient
   const app = Fastify({ logger: false })
-  registerWebPushRoutes(app, {
-    config: { webPush: { privateKey: 'private', publicKey: 'public', subject: 'mailto:ops@example.test' } },
-    prisma,
-    requireActorContext: () => current,
-  } as never)
+  await app.register(async (scoped) => {
+    registerWebPushRoutes(scoped, {
+      config: { webPush: { privateKey: 'private', publicKey: 'public', subject: 'mailto:ops@example.test' } },
+      prisma,
+      requireActorContext: () => current,
+    } as never)
+  }, { prefix: '/api/v1/messaging' })
 
   try {
-    const first = await app.inject({ method: 'GET', url: '/api/push/web/config' })
+    const first = await app.inject({ method: 'GET', url: '/api/v1/messaging/push/web/config' })
     assert.deepEqual(first.json(), { data: { enabled: true, publicKey: 'public', registeredEndpoints: [endpoint] } })
 
     current = actor(organizationB, userA)
-    const switchedTenant = await app.inject({ method: 'GET', url: '/api/push/web/config' })
+    const switchedTenant = await app.inject({ method: 'GET', url: '/api/v1/messaging/push/web/config' })
     assert.deepEqual(switchedTenant.json().data.registeredEndpoints, [endpoint])
 
     current = actor(organizationA, userB)
-    const switchedUser = await app.inject({ method: 'GET', url: '/api/push/web/config' })
+    const switchedUser = await app.inject({ method: 'GET', url: '/api/v1/messaging/push/web/config' })
     assert.deepEqual(switchedUser.json().data.registeredEndpoints, [endpoint])
 
     current = actor(organizationB, userB)
-    const otherPerson = await app.inject({ method: 'GET', url: '/api/push/web/config' })
+    const otherPerson = await app.inject({ method: 'GET', url: '/api/v1/messaging/push/web/config' })
     assert.deepEqual(otherPerson.json().data.registeredEndpoints, [])
 
     const deniedRemoval = await app.inject({
       method: 'POST',
-      url: '/api/push/web/unsubscribe',
+      url: '/api/v1/messaging/push/web/unsubscribe',
       payload: { endpoint },
     })
     assert.equal(deniedRemoval.statusCode, 204)
@@ -82,29 +84,29 @@ test('current-tenant config and removal never expose another user or tenant enro
     current = actor(organizationA, userA)
     const removed = await app.inject({
       method: 'POST',
-      url: '/api/push/web/unsubscribe',
+      url: '/api/v1/messaging/push/web/unsubscribe',
       payload: { endpoint },
     })
     assert.equal(removed.statusCode, 204)
     assert.deepEqual(rows.map((row) => row.id), ['b', 'c'])
 
-    const disabledInA = await app.inject({ method: 'GET', url: '/api/push/web/config' })
+    const disabledInA = await app.inject({ method: 'GET', url: '/api/v1/messaging/push/web/config' })
     assert.deepEqual(disabledInA.json().data.registeredEndpoints, [])
 
     current = actor(organizationB, userA)
-    const stillEnabledInB = await app.inject({ method: 'GET', url: '/api/push/web/config' })
+    const stillEnabledInB = await app.inject({ method: 'GET', url: '/api/v1/messaging/push/web/config' })
     assert.deepEqual(stillEnabledInB.json().data.registeredEndpoints, [endpoint])
 
     const logout = await app.inject({
       method: 'POST',
-      url: '/api/push/web/logout',
+      url: '/api/v1/messaging/push/web/logout',
       payload: { endpoint },
     })
     assert.equal(logout.statusCode, 204)
     assert.deepEqual(rows.map((row) => row.id), ['c'])
 
     current = actor(organizationB, userB)
-    const replacementPerson = await app.inject({ method: 'GET', url: '/api/push/web/config' })
+    const replacementPerson = await app.inject({ method: 'GET', url: '/api/v1/messaging/push/web/config' })
     assert.deepEqual(replacementPerson.json().data.registeredEndpoints, [])
   } finally {
     await app.close()

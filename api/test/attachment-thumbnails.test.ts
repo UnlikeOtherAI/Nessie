@@ -167,7 +167,7 @@ runDatabaseTest('a message carries its attachment count so the feed can skip fet
 
       const withFile = await app.inject({
         method: 'POST',
-        url: `/api/threads/${seed.threadId}/messages`,
+        url: `/api/v1/messaging/threads/${seed.threadId}/messages`,
         payload: { content: 'here', attachmentIds: [attachment.id] },
       })
       assert.equal(withFile.statusCode, 201)
@@ -179,7 +179,7 @@ runDatabaseTest('a message carries its attachment count so the feed can skip fet
 
       const plain = await app.inject({
         method: 'POST',
-        url: `/api/threads/${seed.threadId}/messages`,
+        url: `/api/v1/messaging/threads/${seed.threadId}/messages`,
         payload: { content: 'no files' },
       })
       assert.equal(plain.statusCode, 201)

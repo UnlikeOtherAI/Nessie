@@ -95,7 +95,7 @@ export const VoiceInstallationPlatformSchema = z.enum(['web', 'ios', 'android'])
 export type VoiceInstallationPlatform = z.infer<typeof VoiceInstallationPlatformSchema>
 
 /**
- * Body for `POST /api/voice/installations` — registers this browser or app.
+ * Body for `POST /api/v1/messaging/voice/installations` — registers this browser or app.
  *
  * Deliberately carries no client-chosen identifier: Ledger reserves budget per
  * device slot, so a client that could name its own device could mint unlimited
@@ -121,7 +121,7 @@ export const VoiceInstallationRecordSchema = z.object({
 })
 export type VoiceInstallationRecord = z.infer<typeof VoiceInstallationRecordSchema>
 
-/** Body for `POST /api/voice/sessions` — starts one call. */
+/** Body for `POST /api/v1/messaging/voice/sessions` — starts one call. */
 export const StartVoiceSessionRequestSchema = z
   .object({
     installationId: z.string().uuid(),
@@ -197,7 +197,7 @@ export const VoiceSessionCredentialSchema = z.object({
 export type VoiceSessionCredential = z.infer<typeof VoiceSessionCredentialSchema>
 
 /**
- * Credential-only payload for `POST /api/voice/sessions/:id/rotate`.
+ * Credential-only payload for `POST /api/v1/messaging/voice/sessions/:id/rotate`.
  *
  * Rotation replaces the Google credential for the *same* call: the voice
  * session id, its seeded context, and its transcript slot all survive. A
@@ -242,7 +242,7 @@ export const VoiceUsageSnapshotSchema = z.object({
 })
 export type VoiceUsageSnapshot = z.infer<typeof VoiceUsageSnapshotSchema>
 
-/** Body for `POST /api/voice/sessions/:id/usage`. */
+/** Body for `POST /api/v1/messaging/voice/sessions/:id/usage`. */
 export const ReportVoiceUsageRequestSchema = z
   .object({
     sequence: z.number().int().positive(),
@@ -270,7 +270,7 @@ export const VoiceTranscriptLineSchema = z.object({
 export type VoiceTranscriptLine = z.infer<typeof VoiceTranscriptLineSchema>
 
 /**
- * Body for `POST /api/voice/sessions/:id/transcript` — ends the call and
+ * Body for `POST /api/v1/messaging/voice/sessions/:id/transcript` — ends the call and
  * writes its one durable record.
  *
  * The lines are client-reported (only the client heard the audio), which is
@@ -305,7 +305,7 @@ export const VoiceCallMessageMetadataSchema = z.object({
 })
 export type VoiceCallMessageMetadata = z.infer<typeof VoiceCallMessageMetadataSchema>
 
-/** Body for `POST /api/voice/sessions/:id/pa-send`. */
+/** Body for `POST /api/v1/messaging/voice/sessions/:id/pa-send`. */
 export const VoiceSendToAssistantRequestSchema = z
   .object({
     text: z.string().min(1).max(4_000),
@@ -320,7 +320,7 @@ export const VoiceSendToAssistantResponseSchema = z.object({
 export type VoiceSendToAssistantResponse = z.infer<typeof VoiceSendToAssistantResponseSchema>
 
 /**
- * Query for `GET /api/voice/sessions/:id/replies`.
+ * Query for `GET /api/v1/messaging/voice/sessions/:id/replies`.
  *
  * `after` is the id the `pa_send` returned, not a timestamp: the client knows
  * which hand-off it is waiting on, and a clock it read itself would drift

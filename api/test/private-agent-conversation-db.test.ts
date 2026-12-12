@@ -13,7 +13,7 @@ import {
 import {
   findOrCreateAgentDmChannel,
   findOrCreatePrivateConversationChannel,
-} from '../src/services/channel-dms.js'
+} from '../src/sections/messaging/services/channel-dms.js'
 import { resolveHomeAgentConversation } from '../src/services/private-agent-conversations.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip

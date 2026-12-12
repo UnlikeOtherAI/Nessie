@@ -23,7 +23,7 @@ const runId = '00000000-0000-4000-8000-000000000002'
 const sessionId = '00000000-0000-4000-8000-000000000003'
 const agentId = '00000000-0000-4000-8000-000000000004'
 const markdown = '# Authorised document\n\nVisible to this reader.'
-const detailPath = `/api/threads/${threadId}/document-streams/${sessionId}`
+const detailPath = `/api/v1/messaging/threads/${threadId}/document-streams/${sessionId}`
 
 const detail: DocumentStreamDetailResponse = {
   lastSeq: 0,

@@ -7,8 +7,8 @@ import {
   readChannelForViewer,
   readChannelRoster,
   searchChannelsForViewer,
-} from '../src/services/channel-directory.js'
-import { joinPublicChannel, listChannelsForUser } from '../src/services/channels.js'
+} from '../src/sections/messaging/services/channel-directory.js'
+import { joinPublicChannel, listChannelsForUser } from '../src/sections/messaging/services/channels.js'
 
 /**
  * What a person may read of ONE channel, including one they are not in.

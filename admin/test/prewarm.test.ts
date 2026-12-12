@@ -118,7 +118,7 @@ test('the registry maps each destination to its screen\'s own keys and fetchers'
   await runFor('/admin/apps/linear', queryClient, apiClient)
 
   assert.deepEqual(calls, [
-    'GET /api/threads/thread-9/messages',
+    'GET /api/v1/messaging/threads/thread-9/messages',
     'GET /api/projects/proj-1/boards',
     'GET /api/agents/agent-1/status',
     'GET /api/agents/agent-docs-1/docs',

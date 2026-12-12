@@ -5,8 +5,8 @@ import type { PrismaClient, VoiceSession } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext, VoiceTranscriptLine } from '@nessie/schemas'
 
-import { writeVoiceCallRecord } from '../src/services/voice/voice-transcript.js'
-import { VoiceSessionError } from '../src/services/voice/voice-session.js'
+import { writeVoiceCallRecord } from '../src/sections/messaging/services/voice/voice-transcript.js'
+import { VoiceSessionError } from '../src/sections/messaging/services/voice/voice-session.js'
 
 /**
  * A call cannot be reproduced, so its record and its transcript land together

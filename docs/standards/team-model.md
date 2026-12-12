@@ -316,7 +316,7 @@ of a project either: any member may remove any member, themselves included.
   that do not pass through the project's own entitlement. Channels no longer
   block. A system DM is never among the channels stamped: the system teams
   hang from the channel-root project, which this route refuses outright.
-- `DELETE /api/channels/:channelId` (`deleteChannel`, gated by
+- `DELETE /api/v1/messaging/channels/:channelId` (`deleteChannel`, gated by
   `canModifyChannel`) stamps `Channel.deletedAt` together with `archivedAt`, so
   every archived-channel filter already hides it and its name is released.
 - **Readers filter `deletedAt: null`.** Projects: `isProjectAccessibleToUser`,
@@ -338,7 +338,7 @@ of a project either: any member may remove any member, themselves included.
   General, behind a confirm; a refused delete lists every block at once, each
   in the page's words with the doorway that clears it (Docs for knowledge, the
   organisation's Computers for machines). A room is archived or deleted from
-  its Details › General — Delete calls `DELETE /api/channels/:channelId`, not
+  its Details › General — Delete calls `DELETE /api/v1/messaging/channels/:channelId`, not
   an archive under another name. A project has no archive.
 
 ### What a person outside a project may see
@@ -440,7 +440,7 @@ never creates a shared channel and never a channel named after the project; the
 `project_create` tool result tells the model the project already has `#general`
 and to create another channel only when the person asked for one.
 
-**An archived channel does not hold its name.** `DELETE /api/channels/:id`
+**An archived channel does not hold its name.** `DELETE /api/v1/messaging/channels/:id`
 archives rather than hard-deletes, and every list a person can see hides
 archived channels — so before this, deleting `#random` left no trace except the
 refusal to create a new one, naming a channel nobody could see, open, or
@@ -472,7 +472,7 @@ is not in the project is refused. A missing team context is a 400
 caller's behalf.
 
 The same shape governs minting a call link for a named team: a link for a
-*named team* (`POST /api/meetings/links`, the PA's `meeting_link_create`)
+*named team* (`POST /api/v1/messaging/meetings/links`, the PA's `meeting_link_create`)
 requires `TeamMember` (`entitlement: 'team_member'`), because the caller named
 the team directly, while a call started from a channel
 (`call_start`/`startCallForUser`) is entitled by channel membership

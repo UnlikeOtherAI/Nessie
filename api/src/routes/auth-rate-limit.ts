@@ -213,7 +213,7 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
   // handler's, after the signature (`@nessie/executor-manage`
   // executor-command-attachments.ts).
   ['/api/executor-daemon/commands/attachment', 'executorAttachmentIp'],
-  ['/api/threads/:threadId/messages', 'threadMessageIp'],
+  ['/api/v1/messaging/threads/:threadId/messages', 'threadMessageIp'],
   ['/api/mailbox-connections/discover', 'mailboxDiscoverIp'],
   ['/api/triggers/webhook', 'triggerWebhookIp'],
   ['/api/triggers/:triggerId/webhook', 'triggerWebhookIp'],

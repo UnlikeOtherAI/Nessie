@@ -10,7 +10,7 @@ import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime
 import { isAgentAccessibleToActor } from '@nessie/team-admin'
 import { z } from 'zod'
 
-import { findThreadForUser } from '../services/message-read-state.js'
+import { findThreadForUser } from '../sections/messaging/public.js'
 import type { RouteDeps } from './types.js'
 
 /**

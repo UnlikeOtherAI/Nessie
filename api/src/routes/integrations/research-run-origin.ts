@@ -4,7 +4,7 @@ import {
   type DeepWaterBriefOriginRequest,
 } from '@nessie/schemas'
 
-import { findThreadForUser } from '../../services/message-read-state.js'
+import { findThreadForUser } from '../../sections/messaging/public.js'
 import { ensurePersonalAssistantBootstrap } from '../../services/personal-assistant.js'
 import type { RouteDeps } from '../types.js'
 import { DeepWaterBriefRefusal } from './research-run-support.js'

@@ -5,7 +5,7 @@ import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerChannelRoutes } from '../src/routes/channels.js'
+import { registerChannelRoutes } from '../src/sections/messaging/routes/channels.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const otherOrganizationId = '00000000-0000-4000-8000-000000000099'
@@ -65,13 +65,15 @@ const makeApp = (userId: string, rows: ChannelMemberRow[], mandatoryAnnouncement
   } as unknown as PrismaClient
 
   const app = Fastify({ logger: false })
-  registerChannelRoutes(app, {
-    prisma,
-    requireActorContext: () => actorContextFor(userId),
-    requireUserActor: () => true,
-    loadPersonalAssistantState: async () => null,
-    getChannelIfMember: async () => null,
-  } as unknown as Parameters<typeof registerChannelRoutes>[1])
+  void app.register(async (scoped) => {
+    registerChannelRoutes(scoped, {
+      prisma,
+      requireActorContext: () => actorContextFor(userId),
+      requireUserActor: () => true,
+      loadPersonalAssistantState: async () => null,
+      getChannelIfMember: async () => null,
+    } as unknown as Parameters<typeof registerChannelRoutes>[1])
+  }, { prefix: '/api/v1/messaging' })
   return app
 }
 
@@ -84,7 +86,7 @@ test('PATCH /api/channels/:channelId/notifications updates only the caller membe
 
   const response = await app.inject({
     method: 'PATCH',
-    url: `/api/channels/${channelId}/notifications`,
+    url: `/api/v1/messaging/channels/${channelId}/notifications`,
     payload: { muted: true },
   })
 
@@ -103,7 +105,7 @@ test('PATCH /api/channels/:channelId/notifications returns 404 when caller is no
 
   const response = await app.inject({
     method: 'PATCH',
-    url: `/api/channels/${channelId}/notifications`,
+    url: `/api/v1/messaging/channels/${channelId}/notifications`,
     payload: { muted: true },
   })
 
@@ -120,7 +122,7 @@ test('PATCH /api/channels/:channelId/notifications refuses to mute a mandatory c
 
   const response = await app.inject({
     method: 'PATCH',
-    url: `/api/channels/${channelId}/notifications`,
+    url: `/api/v1/messaging/channels/${channelId}/notifications`,
     payload: { muted: true },
   })
 

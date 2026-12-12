@@ -2,13 +2,11 @@ import { registerAgentConversationSuggestionRoutes } from './routes/agent-conver
 import { registerPlatformAnnouncementRoutes } from './routes/platform-announcements.js'
 import type { FastifyInstance } from 'fastify'
 
-import { registerActivityRoutes } from './routes/activity.js'
 import { registerAgentConversationRoutes } from './routes/agent-conversations.js'
 import { registerAgentRoutes } from './routes/agents.js'
 import { registerOutcomeJobRoutes } from './routes/outcome-jobs.js'
 import { registerAgentsPinnedRoutes } from './routes/agents-pinned.js'
 import { registerAgentTodoRoutes } from './routes/agent-todos.js'
-import { registerAlertRoutes } from './routes/alerts.js'
 import { registerAppRoutes } from './routes/apps.js'
 import { registerAppConnectionRequestRoutes } from './routes/app-connection-requests.js'
 import { registerAppsConnectRoutes } from './routes/apps-connect.js'
@@ -32,9 +30,7 @@ import { registerTaskTypeRoutes } from './routes/task-types.js'
 import { registerBoardSourceConnectionRoutes } from './routes/board-sources/connections.js'
 import { registerBoardSourceRoutes } from './routes/board-sources/sources.js'
 import { registerBoardSourceWebhookRoutes } from './routes/board-sources/webhooks.js'
-import { registerCallRoutes } from './routes/calls.js'
 import { registerCapabilityRoutes } from './routes/capabilities.js'
-import { registerChannelRoutes } from './routes/channels.js'
 import { registerCommsConnectionRoutes } from './routes/comms-connections.js'
 import { registerCommsCustomerReadRoutes } from './routes/comms/customer-read.js'
 import { registerCommsOverviewRoutes } from './routes/comms/overview.js'
@@ -63,14 +59,13 @@ import { registerCommsWebhookRoutes } from './routes/comms-webhooks.js'
 import { registerDashboardRoutes } from './routes/dashboards.js'
 import { registerDesignerRoutes } from './routes/designer.js'
 import { registerWebSearchRoutes } from './routes/web-search.js'
-import { registerDeviceRoutes } from './routes/devices.js'
 import { registerDisclosureGrantRoutes } from './routes/disclosure-grants.js'
 import { registerEventRoutes } from './routes/events.js'
 import { registerExecutionEnvironmentRoutes } from './routes/execution-environments.js'
 import { registerExecutorRoutes } from './routes/executors.js'
 import { registerExternalAgentRoutes } from './routes/external-agent.js'
-import { registerFavoriteRoutes } from './routes/favorites.js'
 import { registerFeedbackRoutes } from './routes/feedback.js'
+import { registerGlobalAgentRoutes } from './routes/global-agents.js'
 import { registerHealthRoutes } from './routes/health.js'
 import { registerIntegrationRoutes } from './routes/integrations.js'
 import { registerIterationRoutes } from './routes/iterations.js'
@@ -91,9 +86,9 @@ import { registerKnowledgeTaskRoutes } from './routes/knowledge-tasks.js'
 import { registerKnowledgeTransferRoutes } from './routes/knowledge-transfers.js'
 import { registerLedgerRoutes } from './routes/ledger.js'
 import { registerMailboxRoutes } from './routes/mailbox.js'
-import { registerMeetingLinkRoutes } from './routes/meeting-links.js'
 import { registerOrganizationMembersRoutes } from './routes/organization-members.js'
 import { registerPeopleRoutes } from './routes/people.js'
+import { registerPersonalAssistantRoutes } from './routes/personal-assistant.js'
 import { registerAdminOverviewRoutes } from './routes/admin-overview.js'
 import { registerAutomaticMembershipRoutes } from './routes/automatic-membership.js'
 import { registerOrganizationRoutes } from './routes/organizations.js'
@@ -104,7 +99,6 @@ import { registerProfileAvatarRoutes } from './routes/profile-avatar.js'
 import { registerProjectRoutes } from './routes/projects.js'
 import { registerResourceLockRoutes } from './routes/resource-locks.js'
 import { registerRunRoutes } from './routes/runs.js'
-import { registerSearchRoutes } from './routes/search.js'
 import { registerSecretRoutes } from './routes/secrets.js'
 import { registerStatusRoutes } from './routes/statuses.js'
 import { registerTaskRoutes } from './routes/tasks.js'
@@ -112,7 +106,6 @@ import { registerTaskChecklistRoutes } from './routes/task-checklists.js'
 import { registerTicketWorkRoutes } from './routes/ticket-work.js'
 import { registerTeamRoutes } from './routes/teams.js'
 import { registerThoughtRoutes } from './routes/thoughts.js'
-import { registerThreadRoutes } from './routes/threads.js'
 import { registerToolRoutes } from './routes/tools.js'
 import { registerMcpAgentAuthRoutes } from './routes/mcp-agent-auth.js'
 import { registerMcpEndpointRoutes } from './routes/mcp-endpoint.js'
@@ -123,8 +116,6 @@ import { registerStandingPolicyViewRoutes } from './routes/standing-policy-views
 import type { RouteDeps } from './routes/types.js'
 import { registerUploadRoutes } from './routes/uploads.js'
 import { registerUserRoutes } from './routes/users.js'
-import { registerWebPushRoutes } from './routes/web-push.js'
-import { registerVoiceRoutes } from './routes/voice.js'
 import { registerWellKnownOAuthClientRoutes } from './routes/well-known-oauth-client.js'
 import { registerWorkflowRoutes } from './routes/workflows.js'
 import { registerTaskSetRoutes } from './routes/task-sets.js'
@@ -148,8 +139,8 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
 
   registerHealthRoutes(app, deps)
   registerAuthRoutes(app, deps)
-  registerChannelRoutes(app, deps)
-  registerCallRoutes(app, deps)
+  registerPersonalAssistantRoutes(app, deps)
+  registerGlobalAgentRoutes(app, deps)
   registerAgentRoutes(app, deps)
   registerAgentsPinnedRoutes(app, deps)
   registerAgentConversationRoutes(app, deps)
@@ -176,13 +167,10 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerBrowserCookieImportRoutes(app, deps)
   registerBrowserPersonalAccessRoutes(app, deps)
   registerMailboxRoutes(app, deps)
-  registerMeetingLinkRoutes(app, deps)
   registerResourceLockRoutes(app, deps)
   registerRunRoutes(app, deps)
   registerToolRoutes(app, deps)
   registerUploadRoutes(app, deps)
-  registerDeviceRoutes(app, deps)
-  registerWebPushRoutes(app, deps)
   registerCommsConnectionRoutes(app, deps)
   registerCommsCustomerAuthorityRoutes(app, deps)
   registerCommsCustomerReadRoutes(app, deps)
@@ -216,7 +204,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerUserRoutes(app, deps)
   registerStatusRoutes(app, deps)
   registerPresenceRoutes(app, deps)
-  registerFavoriteRoutes(app, deps)
   registerDashboardRoutes(app, {
     ...deps,
     // Nessie's own origins are denied as dashboard sources: the SSRF guard
@@ -227,7 +214,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
     }),
     credentials: dashboardCredentials,
   })
-  registerAlertRoutes(app, deps)
   registerOrganizationRoutes(app, deps)
   registerOrganizationMembersRoutes(app, deps)
   registerPeopleRoutes(app, deps)
@@ -261,11 +247,8 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerIterationRoutes(app, deps)
   registerTeamRoutes(app, deps)
   registerEventRoutes(app, deps)
-  registerThreadRoutes(app, deps)
   registerOutcomeJobRoutes(app, deps)
-  registerSearchRoutes(app, deps)
   registerSecretRoutes(app, deps)
-  registerActivityRoutes(app, deps)
   registerThoughtRoutes(app, deps)
   registerDesignerRoutes(app, deps)
   registerWebSearchRoutes(app, deps)
@@ -294,5 +277,4 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerTicketWorkRoutes(app, deps)
   registerBillingRoutes(app, deps)
   registerLedgerRoutes(app, deps)
-  registerVoiceRoutes(app, deps)
 }

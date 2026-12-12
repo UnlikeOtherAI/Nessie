@@ -87,7 +87,7 @@ shots under `e2e/screenshots/deepcrm-tools/<state>-<width>.png`:
   also arrives on the activity socket's organisation subscription
   (`facades/agents/realtime.ts`), which calls the same invalidation;
 - **47** a DeepCRM run's thought process (`fixture-thought.ts`, the full log
-  answered at `GET /api/threads/:threadId/runs/:runId/thinking`): the tool
+  answered at `GET /api/v1/messaging/threads/:threadId/runs/:runId/thinking`): the tool
   lines read *Loading DeepCRM tools.*, *Using DeepCRM: Read workspace model.*
   and *Using DeepCRM: Create record.* — the worker's words, drawn as they are —
   with no *Working with a connected app.* line and no id, brace or argument

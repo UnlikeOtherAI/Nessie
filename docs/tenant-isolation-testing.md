@@ -30,7 +30,7 @@ org A row left untouched.
 
 | Resource area | Canonical read | Canonical mutation | File |
 |---|---|---|---|
-| Channels | `GET /api/channels` (empty) | `PATCH /api/channels/:id`, `POST …/archive` (403) | `channels.test.ts` |
+| Channels | `GET /api/v1/messaging/channels` (empty) | `PATCH /api/v1/messaging/channels/:id`, `POST …/archive` (403) | `channels.test.ts` |
 | Approvals | `GET /api/approvals`, `GET …/:id` (404) | `POST …/:id/resolve` (404) | `approvals.test.ts` |
 | Audit log | `GET /api/audit-log`, `GET …/:id` (404), `GET …/verify` (own chain only) | — (read-only surface) | `audit-log.test.ts` |
 | Triggers | `GET /api/triggers` (empty) | `DELETE /api/triggers/:id`, `POST …/pause` (404) | `triggers.test.ts` |
@@ -39,12 +39,12 @@ org A row left untouched.
 | Projects | `GET /api/projects`, `GET …/:id` (404) | — | `resources-read.test.ts` |
 | Tasks | `GET /api/tasks`, `GET …/:id` (404) | — | `resources-read.test.ts` |
 | Iterations | `GET /api/projects/:id/iterations` (404) | — | `resources-read.test.ts` |
-| Threads / messages | `GET /api/threads/:id/messages` (404) | — | `resources-read.test.ts` |
+| Threads / messages | `GET /api/v1/messaging/threads/:id/messages` (404) | — | `resources-read.test.ts` |
 | Comms connections | `GET /api/comms/connections` (empty), `GET …/:id` (404) | — | `resources-read.test.ts` |
 | Workflow installations | `GET /api/workflow-installations` (empty) | — | `resources-read.test.ts` |
 | MCP instances | `GET /api/mcp/instances` (empty) | — | `resources-read.test.ts` |
 | Knowledge base | `GET /api/knowledge-base/spaces` forwards the **caller's** org | — | `knowledge.test.ts` |
-| Alerts | `GET /api/alerts` (empty; also per-recipient within the caller's org) | `POST /api/alerts/read` (no-op, row untouched) | `alerts.test.ts` |
+| Alerts | `GET /api/v1/messaging/alerts` (empty; also per-recipient within the caller's org) | `POST /api/v1/messaging/alerts/read` (no-op, row untouched) | `alerts.test.ts` |
 
 ## How it works
 

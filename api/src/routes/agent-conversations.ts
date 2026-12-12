@@ -23,14 +23,14 @@ import {
 } from '@nessie/team-admin'
 
 import { ListAgentConversationsQuerySchema } from '../contracts/agent-conversations.js'
-import { ThreadMessageRecordSchema } from '../contracts/messaging.js'
+import { ThreadMessageRecordSchema } from '../sections/messaging/public.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { createThreadMessage } from '../services/message-create.js'
-import { ChannelPostForbiddenError } from '../services/channel-posting-policy.js'
-import { deliverCreatedMessage } from '../services/message-delivery.js'
-import { mapMessageRecord } from '../services/message-read-model.js'
-import { findThreadForUser } from '../services/message-read-state.js'
+import { createThreadMessage } from '../sections/messaging/public.js'
+import { ChannelPostForbiddenError } from '../sections/messaging/public.js'
+import { deliverCreatedMessage } from '../sections/messaging/public.js'
+import { mapMessageRecord } from '../sections/messaging/public.js'
+import { findThreadForUser } from '../sections/messaging/public.js'
 import type { RouteDeps } from './types.js'
 
 /**

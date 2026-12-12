@@ -78,7 +78,7 @@ export const registerNativePush = async (
   const deviceRecoveryKey = storage
     ? readOrCreateDeviceRecoveryKey(storage, registration.token)
     : undefined
-  const result = await apiClient.post('/api/devices', {
+  const result = await apiClient.post('/api/v1/messaging/devices', {
     ...registration,
     ...(deviceRecoveryKey ? { deviceRecoveryKey } : {}),
     ...(ownershipProof ? { ownershipProof } : {}),

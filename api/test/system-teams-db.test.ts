@@ -13,7 +13,7 @@ import {
   STANDALONE_CHANNEL_TEAM_NAME,
 } from '@nessie/team-admin'
 
-import { listChannelsForUser } from '../src/services/channels.js'
+import { listChannelsForUser } from '../src/sections/messaging/services/channels.js'
 import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip

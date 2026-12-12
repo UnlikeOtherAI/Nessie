@@ -165,7 +165,7 @@ const openCase = async (browser, surface, contextOptions) => {
       state.bytes.push(path)
       return route.fulfill({ body: PNG, contentType: 'image/png', status: 200 })
     }
-    if (path === `/api/threads/${THREAD_ID}/runs/${RUN_ID}/thinking`) {
+    if (path === `/api/v1/messaging/threads/${THREAD_ID}/runs/${RUN_ID}/thinking`) {
       state.logReads += 1
       return route.fulfill({ json: { data: thinkingLog(state.returned) } })
     }

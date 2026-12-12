@@ -20,7 +20,7 @@ import {
 } from '@nessie/team-admin'
 
 import { toInputJson } from '../db/prisma-json.js'
-import { findThreadForUser } from './message-read-state.js'
+import { findThreadForUser } from '../sections/messaging/public.js'
 
 /**
  * Reading and answering an agent chat card.

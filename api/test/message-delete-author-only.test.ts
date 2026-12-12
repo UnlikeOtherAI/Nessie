@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { softDeleteMessage } from '../src/services/message-edit.js'
+import { softDeleteMessage } from '../src/sections/messaging/services/message-edit.js'
 
 /**
  * Only the author deletes a message. A fellow channel member and an

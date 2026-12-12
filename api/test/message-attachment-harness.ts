@@ -7,7 +7,7 @@ import { PrismaClient } from '@prisma/client'
 import { createFileService, getStorage, type FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerCreateThreadMessageRoute } from '../src/routes/thread-message-create.js'
+import { registerCreateThreadMessageRoute } from '../src/sections/messaging/routes/thread-message-create.js'
 import { registerUploadRoutes } from '../src/routes/uploads.js'
 
 /**
@@ -107,7 +107,9 @@ export const buildApp = (
     isPersonalAssistantChannelType: () => false,
     messageMemoryCaptureConfig: null,
   } as unknown as Parameters<typeof registerCreateThreadMessageRoute>[1]
-  registerCreateThreadMessageRoute(app, deps)
+  void app.register(async (scoped) => {
+    registerCreateThreadMessageRoute(scoped, deps)
+  }, { prefix: '/api/v1/messaging' })
   registerUploadRoutes(app, deps as unknown as Parameters<typeof registerUploadRoutes>[1])
   return app
 }

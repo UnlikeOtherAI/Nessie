@@ -28,7 +28,7 @@ Expect `ALEX_TOKEN` to be a non-empty JWT.
 ### 2. Resolve the sprint-planning channel + its default thread
 
 ```bash
-CHANNEL_ID=$(curl -s http://localhost:5454/api/channels \
+CHANNEL_ID=$(curl -s http://localhost:5454/api/v1/messaging/channels \
   -H "Authorization: Bearer $ALEX_TOKEN" \
   | jq -r '.channels[] | select(.label=="sprint-planning") | .id')
 
@@ -40,7 +40,7 @@ THREAD_ID=$(curl -s "http://localhost:5454/api/channels/$CHANNEL_ID/threads" \
 ### 3. Post the standup prompt
 
 ```bash
-curl -s -X POST "http://localhost:5454/api/threads/$THREAD_ID/messages" \
+curl -s -X POST "http://localhost:5454/api/v1/messaging/threads/$THREAD_ID/messages" \
   -H "Authorization: Bearer $ALEX_TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"content":"@Sprint Scribe can you draft the sprint 34 standup notes for the Stripe team — we shipped the retry fix yesterday and are now on the webhook replay work."}'

@@ -30,7 +30,7 @@ const messageHistoryPath = (
   if (before) search.set('before', before)
   if (rootMessageId) search.set('rootMessageId', rootMessageId)
   const suffix = search.size > 0 ? `?${search.toString()}` : ''
-  return `/api/threads/${encodeURIComponent(threadId)}/messages${suffix}`
+  return `/api/v1/messaging/threads/${encodeURIComponent(threadId)}/messages${suffix}`
 }
 
 /** One message-history page, retaining the cursor envelope for older reads. */

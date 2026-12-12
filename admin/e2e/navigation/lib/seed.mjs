@@ -57,7 +57,7 @@ const signIn = async (apiServer) => {
 }
 
 const ensureChannels = async (token) => {
-  const existing = await call('/api/channels', { token })
+  const existing = await call('/api/v1/messaging/channels', { token })
   const bySlug = new Map(existing.map((channel) => [channel.slug ?? channel.label, channel]))
   const wanted = []
   for (const label of CHANNEL_LABELS) {
@@ -67,7 +67,7 @@ const ensureChannels = async (token) => {
       wanted.push(found)
       continue
     }
-    wanted.push(await call('/api/channels', {
+    wanted.push(await call('/api/v1/messaging/channels', {
       body: { label, scope: 'standalone', visibility: 'public' },
       method: 'POST',
       token,
@@ -394,12 +394,12 @@ export const seedDashboardWorkspace = async (input) => {
 
 /** Ensure one real chat crosses the API's first 50-row history boundary. */
 export const seedMessageHistory = async (token, threadId) => {
-  const current = await request(`/api/threads/${threadId}/messages?limit=50`, { token })
+  const current = await request(`/api/v1/messaging/threads/${threadId}/messages?limit=50`, { token })
   if (current?.meta?.hasMore) return
 
   const missing = 55 - (current?.data?.length ?? 0)
   for (let index = 0; index < missing; index += 1) {
-    await call(`/api/threads/${threadId}/messages`, {
+    await call(`/api/v1/messaging/threads/${threadId}/messages`, {
       body: { content: `History pagination proof ${String(index + 1).padStart(2, '0')}` },
       method: 'POST',
       token,

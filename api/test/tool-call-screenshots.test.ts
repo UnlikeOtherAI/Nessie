@@ -6,10 +6,10 @@ import { recordExecutorCommandReceipt } from '@nessie/executor-manage'
 import { canonicalExecutorJson, ToolCallEntrySchema } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { RunThinkingLogSchema } from '../src/contracts/messaging.js'
+import { RunThinkingLogSchema } from '../src/sections/messaging/contracts/messaging.js'
 import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
 import { registerExecutorDaemonRoutes } from '../src/routes/executor-daemon-routes.js'
-import { registerThreadRoutes } from '../src/routes/threads.js'
+import { registerThreadRoutes } from '../src/sections/messaging/routes/threads.js'
 import { registerUploadRoutes } from '../src/routes/uploads.js'
 import { loadAgentActivity, loadRunToolCalls } from '../src/services/agent-read-model.js'
 import {
@@ -61,7 +61,9 @@ const withApp = async (run: (harness: Harness) => Promise<void>): Promise<void> 
   }
   registerExecutorDaemonRoutes(app, deps as never)
   registerUploadRoutes(app, deps as never)
-  registerThreadRoutes(app, deps as never)
+  await app.register(async (scoped) => {
+    registerThreadRoutes(scoped, deps as never)
+  }, { prefix: '/api/v1/messaging' })
   await app.ready()
   try {
     await run({ app, as: (userId) => { viewerId = userId }, world })
@@ -127,7 +129,7 @@ const thinkingLogAs = async (harness: Harness, userId: string) => {
   harness.as(userId)
   return harness.app.inject({
     method: 'GET',
-    url: `/api/threads/${harness.world.threadId}/runs/${harness.world.runId}/thinking`,
+    url: `/api/v1/messaging/threads/${harness.world.threadId}/runs/${harness.world.runId}/thinking`,
   })
 }
 

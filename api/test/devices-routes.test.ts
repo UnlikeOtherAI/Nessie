@@ -14,7 +14,7 @@ test('POST /api/devices registers a new native device token for the caller', asy
   const { app, rows } = makeApp(userA)
   const response = await app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: {
       platform: 'ios',
       token: 'apns-token-1',
@@ -43,14 +43,14 @@ test('POST /api/devices upserts one physical token with no duplicate row', async
   const { app, rows } = makeApp(userA)
   await app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'apns-token-1', appVersion: '1.0.0' },
   })
   const firstSeenAt = rows[0]?.lastSeenAt
   await new Promise((resolve) => setTimeout(resolve, 5))
   const second = await app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'android', token: 'apns-token-1', appVersion: '2.0.0' },
   })
 
@@ -66,18 +66,18 @@ test('DELETE /api/devices/:token removes the caller token and is idempotent', as
   const { app, rows } = makeApp(userA)
   await app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'apns-token-1' },
   })
   assert.equal(rows.length, 1)
 
-  const first = await app.inject({ method: 'DELETE', url: '/api/devices/apns-token-1' })
+  const first = await app.inject({ method: 'DELETE', url: '/api/v1/messaging/devices/apns-token-1' })
   assert.equal(first.statusCode, 204)
   assert.equal(rows.length, 1)
   assert.ok(rows[0]?.inactiveAt instanceof Date)
 
   // Repeating the deletion leaves the non-deliverable tombstone in place.
-  const second = await app.inject({ method: 'DELETE', url: '/api/devices/apns-token-1' })
+  const second = await app.inject({ method: 'DELETE', url: '/api/v1/messaging/devices/apns-token-1' })
   assert.equal(second.statusCode, 204)
   assert.equal(rows.length, 1)
   assert.ok(rows[0]?.inactiveAt instanceof Date)
@@ -105,11 +105,11 @@ test('a delayed registration cannot reactivate a logout tombstone', async () => 
 
   const logout = await current.app.inject({
     method: 'DELETE',
-    url: '/api/devices/logout-tombstone-token',
+    url: '/api/v1/messaging/devices/logout-tombstone-token',
   })
   const late = await delayed.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'logout-tombstone-token' },
   })
 
@@ -126,17 +126,17 @@ test('a new account can revive its physical installation after logout only with 
   const former = makeApp(userA, rows, organizationId, '1')
   const first = await former.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'tombstone-transfer-token' },
   })
   const ownershipProof = (first.json() as { data: { ownershipProof?: string } }).data.ownershipProof
-  await former.app.inject({ method: 'DELETE', url: '/api/devices/tombstone-transfer-token' })
+  await former.app.inject({ method: 'DELETE', url: '/api/v1/messaging/devices/tombstone-transfer-token' })
 
   const newOrganizationId = '00000000-0000-4000-8000-000000000099'
   const current = makeApp(userB, rows, newOrganizationId, '3')
   const restored = await current.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'tombstone-transfer-token', ownershipProof },
   })
 
@@ -167,7 +167,7 @@ test('a user cannot delete another user token (scoped on userId)', async () => {
   ]
   const { app } = makeApp(userB, rows, organizationId, '1')
 
-  const response = await app.inject({ method: 'DELETE', url: '/api/devices/apns-token-shared' })
+  const response = await app.inject({ method: 'DELETE', url: '/api/v1/messaging/devices/apns-token-shared' })
   assert.equal(response.statusCode, 204)
   // userA's row is untouched — the scoped deleteMany matched nothing for userB.
   assert.equal(rows.length, 1)
@@ -180,7 +180,7 @@ test('a copied native token cannot transfer another person\'s installation', asy
   const former = makeApp(userA, rows, organizationId, '1')
   const first = await former.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'shared-token' },
   })
   assert.equal(first.statusCode, 201)
@@ -188,7 +188,7 @@ test('a copied native token cannot transfer another person\'s installation', asy
 
   const response = await app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'android', token: 'shared-token' },
   })
 
@@ -208,7 +208,7 @@ test('an installation proof transfers an account switch and rotates before a for
 
   const initial = await former.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'ordered-token' },
   })
   const initialProof = (initial.json() as { data: { ownershipProof?: string } }).data.ownershipProof
@@ -216,7 +216,7 @@ test('an installation proof transfers an account switch and rotates before a for
 
   const transferred = await current.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'ordered-token', ownershipProof: initialProof },
   })
   assert.equal(transferred.statusCode, 201)
@@ -225,7 +225,7 @@ test('an installation proof transfers an account switch and rotates before a for
   assert.notEqual(transferredProof, initialProof)
   const late = await former.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'ordered-token', ownershipProof: initialProof },
   })
 
@@ -247,25 +247,25 @@ test('a stale former session cannot revive a tombstone after a proofed transfer'
 
   const initial = await former.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'transferred-tombstone-token' },
   })
   const initialProof = (initial.json() as { data: { ownershipProof?: string } }).data.ownershipProof
   assert.equal(typeof initialProof, 'string')
   const transferred = await current.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'transferred-tombstone-token', ownershipProof: initialProof },
   })
   const transferredProof = (transferred.json() as { data: { ownershipProof?: string } }).data.ownershipProof
   assert.equal(typeof transferredProof, 'string')
   assert.notEqual(transferredProof, initialProof)
 
-  const deleted = await current.app.inject({ method: 'DELETE', url: '/api/devices/transferred-tombstone-token' })
+  const deleted = await current.app.inject({ method: 'DELETE', url: '/api/v1/messaging/devices/transferred-tombstone-token' })
   assert.equal(deleted.statusCode, 204)
   const stale = await former.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'transferred-tombstone-token', ownershipProof: initialProof },
   })
   assert.equal(stale.statusCode, 201)
@@ -273,7 +273,7 @@ test('a stale former session cannot revive a tombstone after a proofed transfer'
 
   const revived = await next.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'transferred-tombstone-token', ownershipProof: transferredProof },
   })
   assert.equal(revived.statusCode, 201)
@@ -295,13 +295,13 @@ test('registering in another organization transfers the device to that active te
 
   const firstRegistration = await first.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'shared-device-token' },
   })
   const ownershipProof = (firstRegistration.json() as { data: { ownershipProof?: string } }).data.ownershipProof
   await second.app.inject({
     method: 'POST',
-    url: '/api/devices',
+    url: '/api/v1/messaging/devices',
     payload: { platform: 'ios', token: 'shared-device-token', ownershipProof },
   })
 

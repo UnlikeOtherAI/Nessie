@@ -4,7 +4,7 @@
  * Conversation history can contain several cards and the side panel can show
  * one of them at the same time. Registering those ids here collects them into
  * one scope rather than one per card. The transport is not this provider's:
- * the ids join the tab's single `/api/activity` connection
+ * the ids join the tab's single `/api/v1/messaging/activity` connection
  * (`facades/agents/activity-socket.ts`) alongside the shell's own scope.
  */
 

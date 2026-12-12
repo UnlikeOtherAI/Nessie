@@ -19,7 +19,7 @@ export const useChannels = ({ enabled = true }: { enabled?: boolean } = {}) => {
   return useQuery<ChannelRecord[]>({
     enabled,
     queryKey: channelKeys.all,
-    queryFn: () => apiClient.get('/api/channels', ChannelRecordSchema.array()),
+    queryFn: () => apiClient.get('/api/v1/messaging/channels', ChannelRecordSchema.array()),
     staleTime: 60_000,
     refetchOnWindowFocus: true,
   })
@@ -31,7 +31,7 @@ export const useOpenDm = () => {
 
   return useMutation({
     mutationFn: (userId: string) =>
-      apiClient.post<ChannelRecord>(`/api/dm/${userId}`, undefined, undefined, ChannelRecordSchema),
+      apiClient.post<ChannelRecord>(`/api/v1/messaging/direct-messages/${userId}`, undefined, undefined, ChannelRecordSchema),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
       void queryClient.invalidateQueries({ queryKey: userKeys.all })
@@ -45,7 +45,7 @@ export const useStartChannelConversation = () => {
 
   return useMutation({
     mutationFn: (input: { agentIds?: string[]; userIds?: string[] }) =>
-      apiClient.post<ChannelRecord>('/api/channels/conversations', {
+      apiClient.post<ChannelRecord>('/api/v1/messaging/channels/conversations', {
         agentIds: input.agentIds ?? [],
         userIds: input.userIds ?? [],
       }, undefined, ChannelRecordSchema),
@@ -73,7 +73,7 @@ export const useCreateChannel = () => {
       teamId?: string
       visibility?: ChannelRecord['visibility']
     }) =>
-      apiClient.post<ChannelRecord>('/api/channels', input, undefined, ChannelRecordSchema),
+      apiClient.post<ChannelRecord>('/api/v1/messaging/channels', input, undefined, ChannelRecordSchema),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
     },
@@ -86,7 +86,7 @@ export const useAddChannelMember = () => {
 
   return useMutation({
     mutationFn: (input: { channelId: string; userId: string }) =>
-      apiClient.post<void>(`/api/channels/${input.channelId}/members`, {
+      apiClient.post<void>(`/api/v1/messaging/channels/${input.channelId}/members`, {
         userId: input.userId,
       }),
     onSuccess: () => {
@@ -111,7 +111,7 @@ export const useChannelMentionAudienceCheck = () => {
   return useCallback(
     (channelId: string, userIds: string[]) =>
       apiClient.get<ChannelMentionAudience>(
-        `/api/channels/${channelId}/mention-audience?userIds=${userIds.map(encodeURIComponent).join(',')}`,
+        `/api/v1/messaging/channels/${channelId}/mention-audience?userIds=${userIds.map(encodeURIComponent).join(',')}`,
       ),
     [apiClient],
   )
@@ -124,7 +124,7 @@ export const useRemoveChannelMember = () => {
   return useMutation({
     mutationFn: (input: { channelId: string; userId: string }) =>
       apiClient.delete(
-        `/api/channels/${input.channelId}/members/${input.userId}`,
+        `/api/v1/messaging/channels/${input.channelId}/members/${input.userId}`,
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: userKeys.all })
@@ -155,7 +155,7 @@ export const useUpdateChannel = () => {
     }) => {
       const { channelId, ...body } = input
       return apiClient.patch<ChannelRecord>(
-        `/api/channels/${channelId}`,
+        `/api/v1/messaging/channels/${channelId}`,
         body,
         undefined,
         ChannelRecordSchema,
@@ -174,7 +174,7 @@ export const useArchiveChannel = () => {
   return useMutation({
     mutationFn: (input: { channelId: string; archived: boolean }) =>
       apiClient.post<ChannelRecord>(
-        `/api/channels/${input.channelId}/${input.archived ? 'archive' : 'unarchive'}`,
+        `/api/v1/messaging/channels/${input.channelId}/${input.archived ? 'archive' : 'unarchive'}`,
         undefined,
         undefined,
         ChannelRecordSchema,
@@ -186,7 +186,7 @@ export const useArchiveChannel = () => {
 }
 
 /**
- * `DELETE /api/channels/:channelId` — a soft delete (`deletedAt` with
+ * `DELETE /api/v1/messaging/channels/:channelId` — a soft delete (`deletedAt` with
  * `archivedAt`), gated by `canModifyChannel`. Unlike archiving, nothing in the
  * admin brings a deleted channel back; the old settings dialog's Delete only
  * archived, so this is the first caller of the route.
@@ -196,7 +196,7 @@ export const useDeleteChannel = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (channelId: string) => apiClient.delete<void>(`/api/channels/${channelId}`),
+    mutationFn: (channelId: string) => apiClient.delete<void>(`/api/v1/messaging/channels/${channelId}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
     },
@@ -210,7 +210,7 @@ export const useJoinChannel = () => {
   return useMutation({
     mutationFn: (input: { channelId: string }) =>
       apiClient.post<ChannelRecord>(
-        `/api/channels/${input.channelId}/join`,
+        `/api/v1/messaging/channels/${input.channelId}/join`,
         undefined,
         undefined,
         ChannelRecordSchema,
@@ -227,7 +227,7 @@ export const useSetChannelMute = () => {
 
   return useMutation<{ muted: boolean }, Error, SetChannelMuteRequest & { channelId: string }>({
     mutationFn: ({ channelId, muted }) =>
-      apiClient.patch<{ muted: boolean }>(`/api/channels/${channelId}/notifications`, {
+      apiClient.patch<{ muted: boolean }>(`/api/v1/messaging/channels/${channelId}/notifications`, {
         muted,
       }),
     onSuccess: () => {

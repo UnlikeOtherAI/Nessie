@@ -315,7 +315,7 @@ const main = async () => {
       { content: colleague.greeting },
       { content: 'Can this cover battery storage too?', rootMessageId: cardMessageId },
     ]) {
-      await call(`/api/threads/${channel.defaultThreadId}/messages`, { body, method: 'POST', token: colleague.token })
+      await call(`/api/v1/messaging/threads/${channel.defaultThreadId}/messages`, { body, method: 'POST', token: colleague.token })
     }
 
     await walkResearchCard(page, channel, launched)

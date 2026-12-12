@@ -45,6 +45,50 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'api/src/sections/inference/routes/local-executor-host.ts -> api/src/routes/executor-route-errors',
     'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
   ],
+  [
+    'api/src/sections/messaging/routes/activity.ts -> api/src/services/agents',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/messaging/routes/announcement-audience-errors.ts -> api/src/services/uoa-org-roster',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/messaging/routes/channels.ts -> api/src/services/private-agent-conversations',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/messaging/routes/thread-document-streams.ts -> api/src/routes/knowledge-base-access',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/messaging/routes/thread-document-streams.ts -> api/src/services/document-streams',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/messaging/routes/threads.ts -> api/src/services/run-disclosure',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/messaging/routes/threads.ts -> api/src/services/run-thinking',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/messaging/services/alerts.ts -> api/src/services/budget-scope-names',
+    'Moves to sections/billing-platform/public.ts when the billing-platform section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/messaging/services/announcement-audience.ts -> api/src/services/uoa-org-roster',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/messaging/services/message-read-access.ts -> api/src/services/disclosure-grants',
+    'Moves to sections/workflows/public.ts when the workflows section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/messaging/services/voice/voice-device-credential.ts -> api/src/services/refresh-session-management',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
 ])
 
 const IMPORT_RE = /(?:import|export)\s+(?:type\s+)?[\s\S]*?\s+from\s+['"](\.\.?\/[^'"]+)['"]|import\s*\(\s*['"](\.\.?\/[^'"]+)['"]\s*\)/g

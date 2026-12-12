@@ -239,9 +239,9 @@ All endpoint paths in this section are logical names. The actual HTTP mount path
 - `GET /projects/{projectId}/members?roleOnly=true`
 - `GET /projects/{projectId}/agents?search=...`
 - `GET /api/teams/{teamId}/agents?search=...`
-- `GET /api/channels/{channelId}/members?roleOnly=true`
-- `POST /api/channels/{channelId}/members`
-- `POST /api/channels/{channelId}/agents`
+- `GET /api/v1/messaging/channels/{channelId}/members?roleOnly=true`
+- `POST /api/v1/messaging/channels/{channelId}/members`
+- `POST /api/v1/messaging/channels/{channelId}/agents`
 - `GET /api/agents/search`
   - query filters: `orgId`, `teamId`, `channelId`, `teamScope`, `toolIds`, `role`, `search`, `tag`
   - pagination: deterministic cursor
@@ -254,7 +254,7 @@ All endpoint paths in this section are logical names. The actual HTTP mount path
 
 - `GET /api/orgs/{orgId}/policy/effective?teamId=&channelId=&agentId=&toolId=`
 - `GET /api/teams/{teamId}/policy`
-- `GET /api/channels/{channelId}/policy`
+- `GET /api/v1/messaging/channels/{channelId}/policy`
 - `GET /api/agents/{agentId}/policy`
 - `GET /api/tools/{toolId}/policy`
 - `GET /api/remote-workers`

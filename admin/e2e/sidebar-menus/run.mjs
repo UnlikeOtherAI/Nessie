@@ -173,7 +173,7 @@ const capture = async (context, viewportName, state, unanswered) => {
   page.setDefaultNavigationTimeout(180_000)
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error).slice(0, 300)))
-  await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+  await page.routeWebSocket('**/api/v1/messaging/activity*', (socket) => socket.onMessage(() => {}))
   try {
     await page.goto(`${ADMIN_URL}${state.path}`, { waitUntil: 'domcontentloaded' })
     // The section's menu is the first such column on the page; a page may

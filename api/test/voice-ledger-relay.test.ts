@@ -9,11 +9,11 @@ import {
   LedgerVoiceError,
   mintVoiceCredential,
   relayVoiceUsage,
-} from '../src/services/voice/ledger-gemini-live.js'
+} from '../src/sections/messaging/services/voice/ledger-gemini-live.js'
 import {
   transcribeVoiceDictation,
   VOICE_DICTATION_LEDGER_TIMEOUT_MS,
-} from '../src/services/voice/ledger-google-speech.js'
+} from '../src/sections/messaging/services/voice/ledger-google-speech.js'
 
 const actorContext: AuthorizedActionContext = {
   actionContext: {

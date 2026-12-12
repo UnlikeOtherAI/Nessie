@@ -15,7 +15,7 @@ import Fastify from 'fastify'
 import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
 import { rateLimitFor, resolveGlobalRateLimitBucket } from '../src/routes/auth-rate-limit.js'
 import { registerExecutorDaemonRoutes } from '../src/routes/executor-daemon-routes.js'
-import { registerCreateThreadMessageRoute } from '../src/routes/thread-message-create.js'
+import { registerCreateThreadMessageRoute } from '../src/sections/messaging/routes/thread-message-create.js'
 import { registerUploadRoutes } from '../src/routes/uploads.js'
 import { createFeedback, FeedbackServiceError } from '../src/services/feedback.js'
 import {
@@ -70,7 +70,9 @@ const withApp = async (
   }
   registerExecutorDaemonRoutes(app, deps as never)
   registerUploadRoutes(app, deps as never)
-  registerCreateThreadMessageRoute(app, deps as never)
+  await app.register(async (scoped) => {
+    registerCreateThreadMessageRoute(scoped, deps as never)
+  }, { prefix: '/api/v1/messaging' })
   await app.ready()
   try {
     await run({ app, as: (userId) => { viewerId = userId }, world })
@@ -246,7 +248,7 @@ dbTest('a screenshot is never re-linked to a message nor discarded as a pending 
     harness.as(world.holderId)
     const posted = await app.inject({
       method: 'POST',
-      url: `/api/threads/${world.threadId}/messages`,
+      url: `/api/v1/messaging/threads/${world.threadId}/messages`,
       payload: { attachmentIds: [attachmentId], content: 'Look at this' },
     })
     assert.equal(posted.statusCode, 201, posted.body)
