@@ -133,7 +133,7 @@ export const createNewsletterRouteContext = (
     sending: {
       authSecret: deps.authSecret,
       deliver: options.deliver ?? createNewsletterMailboxDeliver(prisma, deps.encryptionKeyRing),
-      // The logo is the team's picture as UOA holds it, read as the person sending (`GET /api/v1/identity/team/avatar`).
+      // Read the team's UOA logo as the sender (`GET /api/v1/identity/team/avatar`).
       fetchTeamLogo: options.fetchTeamLogo ?? (async (actor) => {
         const team = await resolveUoaTeam(prisma, {
           organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
