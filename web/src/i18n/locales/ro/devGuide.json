@@ -132,7 +132,7 @@
     "steps": [
       "În T3 Code pe acea mașină, deschideți <strong>Settings → Sharing & access</strong> și activați <strong>T3 Connect</strong>, ca Nessie să ajungă la el prin internet. Pe o gazdă cu linie de comandă, rulați <code>t3 up</code> și alegeți T3 Connect.",
       "În Nessie, deschideți <strong>Dev → Machines</strong> și apăsați <strong>Connect T3 Code</strong> (Conectează T3 Code) în secțiunea <strong>T3 Code</strong>.",
-      "Alegeți un server detectat de Nessie Computer sau lipiți adresa URL MCP din T3 Code și conectați-vă.",
+      "Alegeți un server detectat de Nessie Computer sau lipiți adresa URL MCP din T3 Code și conectați-vă. Copiați adresa mediului: în T3 Code, la <strong>Settings → Environments</strong>, deschideți meniul mediului și alegeți <strong>Copy MCP URL</strong>.",
       "T3 Code deschide o pagină de autentificare care numește Nessie. Aprobați-o cu un cod de împerechere din <strong>Settings → Sharing & access</strong> sau dintr-un browser deja autentificat în T3 Code. Alegeți <strong>Supervised</strong> sau un mod cu mai mult acces: <strong>Read only</strong> nu îi permite lui Nessie să pornească fire.",
       "Înapoi în <strong>Dev → Machines</strong>, secțiunea T3 Code spune că T3 Code este conectat, dar Dev nu îl folosește încă. Apăsați <strong>Use for Dev</strong> (Folosește pentru Dev).",
       "La <strong>Runs on</strong>, alegeți computerul pe care rulează T3 Code. Orele, limita de sesiuni și pauza acelui computer se aplică apoi firelor pe care agenții le pornesc acolo.",

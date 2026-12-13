@@ -132,7 +132,7 @@
     "steps": [
       "A T3 Code en aquella màquina, obre <strong>Settings → Sharing & access</strong> i activa <strong>T3 Connect</strong>, perquè Nessie hi arribi per internet. En un amfitrió de línia d’ordres, executa <code>t3 up</code> i tria T3 Connect.",
       "A Nessie, obre <strong>Dev → Machines</strong> i prem <strong>Connect T3 Code</strong> (Connecta T3 Code) a la secció <strong>T3 Code</strong>.",
-      "Tria un servidor detectat per Nessie Computer o enganxa l’URL MCP de T3 Code i connecta-t’hi.",
+      "Tria un servidor detectat per Nessie Computer o enganxa l’URL MCP de T3 Code i connecta-t’hi. Copia l’adreça de l’entorn: a T3 Code, a <strong>Settings → Environments</strong>, obre el menú de l’entorn i tria <strong>Copy MCP URL</strong>.",
       "T3 Code obre una pàgina d’inici de sessió que anomena Nessie. Aprova-la amb un codi d’emparellament de <strong>Settings → Sharing & access</strong>, o des d’un navegador que ja tingui la sessió de T3 Code iniciada. Tria <strong>Supervised</strong> o un mode amb més accés: <strong>Read only</strong> no deixa que Nessie iniciï fils.",
       "De tornada a <strong>Dev → Machines</strong>, la secció T3 Code diu que el teu T3 Code està connectat però que Dev encara no el fa servir. Prem <strong>Use for Dev</strong> (Fes-lo servir a Dev).",
       "A <strong>Runs on</strong>, tria l’ordinador on s’executa T3 Code. L’horari, el límit de sessions i la pausa d’aquell ordinador s’apliquen llavors als fils que els agents hi iniciïn.",

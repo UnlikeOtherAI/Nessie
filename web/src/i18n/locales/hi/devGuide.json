@@ -132,7 +132,7 @@
     "steps": [
       "उस मशीन के T3 Code में <strong>Settings → Sharing & access</strong> (सेटिंग्स → साझाकरण और पहुँच) खोलें और <strong>T3 Connect</strong> चालू करें, ताकि Nessie इंटरनेट से उस तक पहुँच सके। कमांड-लाइन होस्ट पर <code>t3 up</code> चलाएँ और T3 Connect चुनें।",
       "Nessie में <strong>Dev → Machines</strong> खोलें और <strong>T3 Code</strong> खंड में <strong>Connect T3 Code</strong> (T3 Code जोड़ें) दबाएँ।",
-      "Nessie Computer को मिला सर्वर चुनें या T3 Code से MCP URL पेस्ट करें और कनेक्ट करें।",
+      "Nessie Computer को मिला सर्वर चुनें या T3 Code से MCP URL पेस्ट करें और कनेक्ट करें। एनवायरनमेंट का पता कॉपी करें: T3 Code में <strong>Settings → Environments</strong> (सेटिंग्स → एनवायरनमेंट) पर एनवायरनमेंट का मेनू खोलकर <strong>Copy MCP URL</strong> (MCP URL कॉपी करें) चुनें।",
       "T3 Code एक साइन-इन पेज खोलता है जिसमें Nessie का नाम होता है। <strong>Settings → Sharing & access</strong> के पेयरिंग कोड से, या T3 Code में पहले से साइन इन ब्राउज़र से इसे मंज़ूरी दें। <strong>Supervised</strong> (निगरानी में) या ज़्यादा पहुँच वाला मोड चुनें: <strong>Read only</strong> (सिर्फ़ पढ़ना) में Nessie थ्रेड शुरू नहीं कर सकता।",
       "<strong>Dev → Machines</strong> पर लौटें: T3 Code खंड बताता है कि आपका T3 Code जुड़ा है पर Dev अभी उसे इस्तेमाल नहीं करता। <strong>Use for Dev</strong> (Dev के लिए इस्तेमाल करें) दबाएँ।",
       "<strong>Runs on</strong> में वह कंप्यूटर चुनें जिस पर T3 Code चलता है। तब उस कंप्यूटर के घंटे, सेशन सीमा और विराम उन थ्रेड पर लागू होते हैं जो एजेंट वहाँ शुरू करते हैं।",

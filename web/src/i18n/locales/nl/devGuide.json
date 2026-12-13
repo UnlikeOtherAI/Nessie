@@ -132,7 +132,7 @@
     "steps": [
       "Open in T3 Code op die machine <strong>Settings → Sharing & access</strong> en zet <strong>T3 Connect</strong> aan, zodat Nessie het via internet kan bereiken. Op een opdrachtregelhost voer je <code>t3 up</code> uit en kies je T3 Connect.",
       "Open in Nessie <strong>Dev → Machines</strong> en druk in het onderdeel <strong>T3 Code</strong> op <strong>Connect T3 Code</strong> (T3 Code verbinden).",
-      "Kies een server die Nessie Computer heeft gevonden of plak de MCP-URL uit T3 Code en maak verbinding.",
+      "Kies een server die Nessie Computer heeft gevonden of plak de MCP-URL uit T3 Code en maak verbinding. Kopieer het adres van de omgeving: open in T3 Code onder <strong>Settings → Environments</strong> het menu van de omgeving en kies <strong>Copy MCP URL</strong>.",
       "T3 Code opent een aanmeldpagina die Nessie noemt. Keur die goed met een koppelcode uit <strong>Settings → Sharing & access</strong>, of vanuit een browser die al bij T3 Code is aangemeld. Kies <strong>Supervised</strong> of een modus met meer toegang: met <strong>Read only</strong> kan Nessie geen threads starten.",
       "Terug in <strong>Dev → Machines</strong> meldt het onderdeel T3 Code dat je T3 Code verbonden is, maar dat Dev het nog niet gebruikt. Druk op <strong>Use for Dev</strong> (Voor Dev gebruiken).",
       "Kies onder <strong>Runs on</strong> de computer waarop T3 Code draait. De uren, sessielimiet en pauze van die computer gelden dan voor de threads die agents daar starten.",
