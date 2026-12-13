@@ -56,6 +56,8 @@ export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more 
   const renderTask = (task: CatalogTask) => taskRow(task, now, pathname, selectedSource)
   const groups: SidebarMenuGroup[] = []
   const { query: local } = useLocalT3Sessions()
+  const localWorking = local.isSuccess && local.data.some(list =>
+    list.enabled && list.available && list.snapshot?.rows.some(row => row.running))
   if (local.isSuccess) {
     const items: SidebarMenuItem[] = recentT3Sessions(local.data).map(row => ({
       id: row.url, kind: 'row', label: row.title || t('localT3.untitled'), leading: { icon: 'code' },
@@ -84,7 +86,8 @@ export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more 
       onRetry: () => { void query.refetch() } } : { status: 'loading', label: t('sessions.loading') },
   })
   else {
-    if (tasks.length || (host.hasComputers && sections.some(section => section.availability === 'reported'))) groups.push({
+    const hasReportedSessions = host.hasComputers && sections.some(section => section.availability === 'reported')
+    if (working.length || (!localWorking && (tasks.length || hasReportedSessions))) groups.push({
       id: DEV_WORKING_GROUP, header: { label: dev('sections.working') },
       items: { status: 'ready', items: working.length ? working.map(renderTask) : [
         { id: 'dev-no-working-sessions', kind: 'note', text: dev('home.nothing'), tone: 'quiet' },
