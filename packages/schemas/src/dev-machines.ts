@@ -140,6 +140,7 @@ export const T3SessionListsSchema = z.array(z.object({
   label: z.string().max(200),
   enabled: z.boolean(),
   available: z.boolean(),
+  serviceOnly: z.boolean().default(false),
   snapshot: T3LocalSnapshotSchema.nullable(),
 }).strict()).max(200)
 export type T3SessionList = z.infer<typeof T3SessionListsSchema>[number]

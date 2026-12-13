@@ -154,6 +154,7 @@ export const reportExecutorHeartbeat = async (
     monitorVersion?: 1
     t3ConnectHost?: string
     t3Sessions?: T3SessionsReport
+    t3SessionsServiceOnly?: true
     software?: ExecutorSoftwareStatus
     localMcp?: ExecutorLocalMcpReport
     /** Present, and true, exactly while the owner has paused this team on the computer. */
@@ -167,6 +168,7 @@ export const reportExecutorHeartbeat = async (
   existingSessionsAllowed: boolean
   t3Discovery?: true
   t3SessionsRequest?: T3SessionsRequest
+  t3SessionsSupported?: true
   monitorRequest?: { expiresAt: string } | null
   codingSessionClose?: Array<{ ownerKey: string; reason: string; sessionId?: string }>
   connectionEpoch: string
@@ -199,6 +201,7 @@ export const reportExecutorHeartbeat = async (
         observedAt: input.observedAt,
         ...(input.monitor === undefined ? {} : { monitor: input.monitor }),
         ...(input.t3Sessions === undefined ? {} : { t3Sessions: input.t3Sessions }),
+        ...(input.t3SessionsServiceOnly ? { t3SessionsServiceOnly: true } : {}),
         ...(input.t3ConnectHost === undefined ? {} : { t3ConnectHost: input.t3ConnectHost }),
         ...(input.monitorVersion === undefined ? {} : { monitorVersion: input.monitorVersion }),
         // Absent while not paused, so an unpaused daemon signs what an older one did.
@@ -212,7 +215,8 @@ export const reportExecutorHeartbeat = async (
     const privatePairing = executor.scopeKind === 'private'
     const discovery = privatePairing && !input.ownerPaused && (executor.status === 'online' || executor.status === 'offline')
     const t3SessionsRequest = executor.t3SessionFeed
-      ? await receiveT3SessionList(tx, executor, discovery, input.t3Sessions, observedAt, now, monitorEncryption)
+      ? await receiveT3SessionList(tx, executor, discovery && !input.t3SessionsServiceOnly,
+        input.t3Sessions, observedAt, now, monitorEncryption)
       : undefined
     const monitor = prepareExecutorMonitorHeartbeat(executor, input, now, monitorEncryption)
     // The report this one replaces, for the session intake to compare against.
@@ -231,6 +235,7 @@ export const reportExecutorHeartbeat = async (
         ...(!executor.t3ConnectObservedAt || observedAt > executor.t3ConnectObservedAt ? {
           t3ConnectObservedAt: observedAt,
           t3ConnectHost: discovery ? input.t3ConnectHost ?? null : null,
+          t3SessionsServiceOnly: privatePairing && input.t3SessionsServiceOnly === true,
         } : {}),
         // Absent leaves the stored report alone: a daemon that stops reporting
         // has not told us its servers vanished, and overwriting the last
@@ -286,7 +291,7 @@ export const reportExecutorHeartbeat = async (
     return {
       existingSessionsAllowed: privatePairing,
       ...(t3SessionsRequest ? { t3SessionsRequest } : {}),
-      ...(discovery ? { t3Discovery: true as const } : {}),
+      ...(discovery ? { t3Discovery: true as const, t3SessionsSupported: true as const } : {}),
       ...monitor.response,
       ...(codingSessionClose.length > 0 ? { codingSessionClose } : {}),
       connectionEpoch: updated.activeConnectionEpoch.toString(),

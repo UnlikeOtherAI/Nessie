@@ -182,6 +182,8 @@
     "confirmPromotion": "Potvrdit použití změn"
   },
   "localT3": {
+    "serviceOnly": "Relace ve Windows zobrazíte pomocí připojení z oznamovací oblasti aplikace Nessie Computer.",
+    "recent": "Nedávné relace T3",
     "show": "Zobrazit relace T3",
     "hint": "Názvy a aktivitu relací z tohoto počítače vidíte jen vy. Zprávy zůstávají v T3 Code.",
     "waiting": "Čeká se na T3 Code. Aktualizujte a spusťte T3 Code i Nessie Computer. Povolte T3 v programech a místních aplikacích.",

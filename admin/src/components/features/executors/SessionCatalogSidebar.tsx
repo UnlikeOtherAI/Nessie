@@ -2,8 +2,9 @@ import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { nativeSessionCatalogKey, type ExecutorSessionCatalog, type NativeSessionSource } from '@nessie/schemas'
 import { useLocalT3Sessions } from '../../../facades/executors/local-t3-sessions'
-import { openExternalUrl, usesExternalUrlShell } from '../../../lib/open-external-url'
-import { localThreadUrl } from './LocalT3Sessions'
+import { isDesktopApp } from '../../../lib/desktop'
+import { openExternalUrl } from '../../../lib/open-external-url'
+import { recentT3Sessions } from '../../../lib/recent-t3-sessions'
 import { groupDevTasks, type DevTask } from '../../../lib/dev-work'
 import { sessionCatalogPath } from '../../../lib/session-catalog'
 import { DEV_SESSION_ICONS, DevSessionLabel } from '../dev/DevSessionLabel'
@@ -55,21 +56,27 @@ export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more 
   const renderTask = (task: CatalogTask) => taskRow(task, now, pathname, selectedSource)
   const groups: SidebarMenuGroup[] = []
   const { query: local } = useLocalT3Sessions()
-  if (local.isSuccess) for (const list of local.data) {
-    const { snapshot, executorId } = list
-    if (!list.enabled || !snapshot?.rows.length) continue
-    const items: SidebarMenuItem[] = snapshot.rows.slice(0, 5).map(row => ({
-      id: `t3-${executorId}-${row.id}`, kind: 'row', label: row.title || t('localT3.untitled'),
+  if (local.isSuccess) {
+    const items: SidebarMenuItem[] = recentT3Sessions(local.data).map(row => ({
+      id: row.url, kind: 'row', label: row.title || t('localT3.untitled'), leading: { icon: 'code' },
+      labelNode: <span className="min-w-0">
+        <span className="block truncate">{row.title || t('localT3.untitled')}</span>
+        <span className="block truncate text-xs opacity-75">
+          {row.machine}{row.running ? ' · ' + t('catalog.t3.working') : ''}
+        </span>
+      </span>,
       onSelect: () => {
-        const url = localThreadUrl(snapshot.environmentId, row.id)
-        if (usesExternalUrlShell()) void openExternalUrl(url)
-        else window.open(url, '_blank', 'noopener,noreferrer')
+        if (isDesktopApp()) void openExternalUrl(row.url)
+        else window.open(row.url, '_blank', 'noopener,noreferrer')
       },
     }))
-    items.push({ id: `t3-all-${executorId}`, kind: 'row', label: t('sessions.list'),
-      to: `/dev/computers/${executorId}?view=sessions&source=t3` })
-    groups.push({ id: `local-t3-${executorId}`, header: { label: t('catalog.sources.t3') + ' · ' + list.label },
-      items: { status: 'ready', items } })
+    if (items.length) {
+      items.push(...local.data.filter(list => list.enabled && list.snapshot?.rows.length).map(list => ({
+        id: 't3-all-' + list.executorId, kind: 'row' as const, label: list.label,
+        to: '/dev/computers/' + list.executorId + '?view=sessions&source=t3',
+      })))
+      groups.push({ id: 'local-t3-recent', header: { label: t('localT3.recent') }, items: { status: 'ready', items } })
+    }
   }
   if (query.isPending || query.isError) groups.push({
     id: 'session-catalog-state', header: { label: t('sessions.list') },

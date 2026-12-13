@@ -103,6 +103,7 @@ export const transitionExecutorLifecycleInTransaction = async (
       // A daemon with an existing VM must stop it before it can reconnect.
       activeConnectionEpoch: { increment: 1 },
       ...(input.action === 'remove' ? { removedAt: new Date() } : {}),
+      ...(input.action !== 'resume' ? { t3ConnectHost: null, t3ConnectObservedAt: null } : {}),
     },
     select: { authorizationRevision: true, status: true },
   })
@@ -139,7 +140,13 @@ export const transitionExecutorLifecycleInTransaction = async (
       executorId: executor.id, reason: LIFECYCLE_END_REASON[input.action], requestedByUserId: actorUserId,
     })
   }
-  if (endsPairing(input.action)) await eraseExecutorSessionTranscripts(tx, executor.id)
+  if (endsPairing(input.action)) {
+    await tx.executorT3SessionFeed.deleteMany({ where: { executorId: executor.id } })
+    await eraseExecutorSessionTranscripts(tx, executor.id)
+  } else if (input.action !== 'resume') {
+    await tx.executorT3SessionFeed.updateMany({ where: { executorId: executor.id },
+      data: { ciphertext: null, digest: null, requestedUntil: null } })
+  }
   return updated
 }
 
