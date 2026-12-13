@@ -37,7 +37,9 @@ export type WorkerMetaFixture = {
 }
 
 export const withWorkerMetaChannel = async (run: (fixture: WorkerMetaFixture) => Promise<void>): Promise<void> => {
-  const prisma = new PrismaClient()
+  // These integration fixtures exercise mailbox sync and run admission in one transaction.
+  // Allow for CI scheduling delays while keeping the transaction deadline bounded.
+  const prisma = new PrismaClient({ transactionOptions: { timeout: 20_000 } })
   const suffix = randomUUID()
   const member = await prisma.user.create({
     data: { email: `meta-worker-${suffix}@example.test`, displayName: 'Dana Support' },
