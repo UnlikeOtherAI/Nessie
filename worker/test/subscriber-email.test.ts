@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
+import { EMAIL_MEDIA_PUBLIC_PATHS } from '@nessie/schemas'
 
 import { assertSubscriberEmailDelivery } from '../src/control/agent-email/subscriber-delivery.js'
 import { createConsumedSourceSink } from '../src/run/execute/disclosure-basis.js'
@@ -78,14 +79,15 @@ test('the blocks become the builder\'s email; a broken one is refused with the d
 
 test('a copy shows its pictures from their public address, counts nothing and ends with why and how to stop', () => {
   const document = buildSubscriberEmailDocument({ blocks: BLOCKS, subject: 'Family holiday bargains' })
+  const pictureId = '00000000-0000-4000-8000-0000000000aa'
+  const publicPictureUrl = 'https://api.example.com' + EMAIL_MEDIA_PUBLIC_PATHS.image(pictureId)
   const copy = renderSubscriberEmail({
     agentName: 'Atlas', assetOrigin: 'https://app.example.com', document, language: 'cs',
-    pictureUrl: (id) => (id === '00000000-0000-4000-8000-0000000000aa'
-      ? 'https://api.example.com/api/email-media/images/x' : null),
+    pictureUrl: (id) => (id === pictureId ? publicPictureUrl : null),
     previewText: 'Alicante first', stopUrl: 'https://family.example.com/app/family/helpers',
     subject: 'Family holiday bargains',
   })
-  assert.match(copy.html, /src="https:\/\/api\.example\.com\/api\/v1\/comms\/email-media\/images\/x"/)
+  assert.ok(copy.html.includes(`src="${publicPictureUrl}"`))
   assert.doesNotMatch(copy.html, /cid:/)
   assert.match(copy.html, /zapnuli e-maily od Atlas/)
   assert.match(copy.html, /href="https:\/\/family\.example\.com\/app\/family\/helpers"/)
