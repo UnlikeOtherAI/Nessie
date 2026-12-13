@@ -6,13 +6,15 @@ import { decryptExecutorCommandJson } from './executor-command-codec.js'
 import { defaultDevSettings, evaluateDevAdmission } from './dev-admission.js'
 import { executorTakesWork } from './executor-liveness.js'
 
+export const storedDevSettingsSchema = DevMachineSettingsSchema.omit({ kind: true }).partial().strict()
+
 export const liveDevThreadStates = ['starting', 'working', 'waiting', 'unknown'] as const
 
 export const readDevHardware = (machine: Executor, encryption: EncryptionKeyRingInput) => {
   const snapshot = machine.monitorCiphertext
     ? ExecutorMonitorSnapshotSchema.parse(decryptExecutorCommandJson(encryption, machine.monitorCiphertext)) : null
   const platform = ExecutorPlatformFactsSchema.safeParse(machine.platformFacts)
-  const overrides = DevMachineSettingsSchema.omit({ kind: true }).partial().strict().parse(machine.devSettings)
+  const overrides = storedDevSettingsSchema.parse(machine.devSettings)
   const settings = DevMachineSettingsSchema.parse({ ...defaultDevSettings(snapshot?.cores, snapshot?.memoryTotalBytes),
     ...overrides, kind: machine.devKind })
   return { snapshot, settings, platform: platform.success ? platform.data.platform.os : snapshot?.os ?? null }
