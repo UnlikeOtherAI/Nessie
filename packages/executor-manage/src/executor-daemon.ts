@@ -106,7 +106,9 @@ export const claimExecutorConnection = async (
     )
   }
   if (executor.t3SessionFeed?.digest) {
-    await tx.executorT3SessionFeed.update({ where: { executorId: executor.id }, data: { digest: null, ciphertext: null } })
+    await tx.executorT3SessionFeed.update({
+      where: { executorId: executor.id }, data: { digest: null, ciphertext: null },
+    })
   }
   const claimedAt = new Date()
   const updated = await tx.executor.update({
