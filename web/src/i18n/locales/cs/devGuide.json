@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "Připojte T3 Code",
-    "intro": "Každý vývojář to udělá jednou pro svůj vlastní T3 Code. Potřebujete T3 Code nainstalovaný a přihlášený na svém stroji a ten stroj připojený k Nessie přes Nessie Computer.",
+    "intro": "Ve správě počítačů otevřete u svého soukromého počítače kartu Relace a zapněte Zobrazit relace T3. Když běží T3 Code a Nessie Computer, seznam vidíte jen vy bez dalšího přihlášení. Chcete-li agentům umožnit spouštění vláken, postupujte takto.",
     "steps": [
       "V T3 Code na tom stroji otevřete <strong>Settings → Sharing & access</strong> a zapněte <strong>T3 Connect</strong>, aby se k němu Nessie dostala přes internet. Na hostiteli bez grafického rozhraní spusťte <code>t3 up</code> a zvolte T3 Connect.",
       "V Nessie otevřete <strong>Vývoj → Stroje</strong> a v části <strong>T3 Code</strong> stiskněte <strong>Připojit T3 Code</strong>.",

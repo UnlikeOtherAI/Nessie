@@ -97,7 +97,7 @@ const EnrollmentScope = (props: Omit<Parameters<typeof EnrollmentPanel>[0], 'sig
 /** Existing Computer → Sessions home. URL state restores the exact review;
  * no new navigation surface, browser authority or persisted approval copy.
  */
-export const ExecutionIssuerDoorway = ({ executorId }: { executorId: string }) => {
+export const ExecutionIssuerDoorway = ({ executorId, windows }: { executorId: string; windows?: boolean }) => {
   const { t } = useTranslation('executors')
   const context = useTeamContentContext()
   const location = useLocation()
@@ -114,6 +114,7 @@ export const ExecutionIssuerDoorway = ({ executorId }: { executorId: string }) =
     if (value) next.set('executionEnrollment', value)
     return next
   }, { replace: true, state: location.state })
+  if (windows === false && !open) return null
   return <div data-nessie-private="human-approval">
     <button type="button" className="admin-button admin-button-secondary" onClick={() => select()}>
       {t('executionIssuer.doorway')}</button>

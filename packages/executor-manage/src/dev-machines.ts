@@ -10,7 +10,7 @@ import { devMachineAdmission, devMachineLoad, devRunningCount, readDevHardware }
 type Client = Prisma.TransactionClient
 type Viewer = DevMachine['viewer']
 
-const machineViewer = async (db: Client, actor: AuthorizedActionContext, machine: Executor): Promise<Viewer | null> => {
+export const machineViewer = async (db: Client, actor: AuthorizedActionContext, machine: Executor): Promise<Viewer | null> => {
   if (actor.actor.actorType !== 'user' || !actor.tenant.teamId) return null
   const userId = actor.actor.actorId
   const access = await resolveExecutorHumanAccess(db, actor.tenant.organizationId, userId, machine, actor)
@@ -26,7 +26,7 @@ const machineViewer = async (db: Client, actor: AuthorizedActionContext, machine
   return canManage || canViewExecutor(machine, access) ? { owns, canManage } : null
 }
 
-const machineScope = async (db: Client, actor: AuthorizedActionContext) => ({
+export const machineScope = async (db: Client, actor: AuthorizedActionContext) => ({
   organizationId: actor.tenant.organizationId, removedAt: null,
   AND: [await executorInSelectedTeamWhere(db, actor.tenant)],
 })

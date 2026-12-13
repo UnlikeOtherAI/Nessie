@@ -2,6 +2,7 @@ import { lockExecutorConnection, requireDaemonExecutor, verifyExecutorDaemonSign
   verifyExecutorDescriptorSignature, type ExecutorDaemonControlType } from './executor-daemon-proof.js'
 export { verifyExecutorDaemonSignature, verifyExecutorDescriptorSignature } from './executor-daemon-proof.js'
 export type { ExecutorDaemonControlType } from './executor-daemon-proof.js'
+import { receiveT3SessionList } from './t3-local-sessions.js'
 import { prepareExecutorMonitorHeartbeat } from './executor-monitor.js'
 import { applyExecutorCapabilityUpdate } from './executor-capability-update.js'
 import type { ExecutorLeaseRef } from './executor-conversation-lease.js'
@@ -10,6 +11,8 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   ExecutorPlatformFactsSchema,
   type ExecutorMonitorSnapshot,
+  type T3SessionsReport,
+  type T3SessionsRequest,
   type ExecutorSoftwareStatus,
   type ExecutorLocalMcpReport,
   type FolderSyncHeartbeatSummary,
@@ -78,7 +81,7 @@ export const claimExecutorConnection = async (
 ): Promise<{ connectionEpoch: string; status: string;
   sessionPairingSource?: import('@nessie/schemas').ExecutorSessionPairingSource }> => prisma.$transaction(async (tx) => {
   await lockExecutorConnection(tx, input.executorId)
-  const executor = await requireDaemonExecutor(tx, input.executorId)
+  const executor = await requireDaemonExecutor(tx, input.executorId, true)
   if (!verifyExecutorDaemonSignature(
     executor.machinePublicKey,
     'claim',
@@ -101,6 +104,9 @@ export const claimExecutorConnection = async (
       EXECUTOR_ERROR_CODES.DAEMON_CHALLENGE_INVALID,
       'Executor challenge is invalid or has already been used.',
     )
+  }
+  if (executor.t3SessionFeed?.digest) {
+    await tx.executorT3SessionFeed.update({ where: { executorId: executor.id }, data: { digest: null, ciphertext: null } })
   }
   const claimedAt = new Date()
   const updated = await tx.executor.update({
@@ -145,6 +151,7 @@ export const reportExecutorHeartbeat = async (
     monitor?: ExecutorMonitorSnapshot
     monitorVersion?: 1
     t3ConnectHost?: string
+    t3Sessions?: T3SessionsReport
     software?: ExecutorSoftwareStatus
     localMcp?: ExecutorLocalMcpReport
     /** Present, and true, exactly while the owner has paused this team on the computer. */
@@ -157,6 +164,7 @@ export const reportExecutorHeartbeat = async (
 ): Promise<{
   existingSessionsAllowed: boolean
   t3Discovery?: true
+  t3SessionsRequest?: T3SessionsRequest
   monitorRequest?: { expiresAt: string } | null
   codingSessionClose?: Array<{ ownerKey: string; reason: string; sessionId?: string }>
   connectionEpoch: string
@@ -171,7 +179,7 @@ export const reportExecutorHeartbeat = async (
   }
   return prisma.$transaction(async (tx) => {
     await lockExecutorConnection(tx, input.executorId)
-    const executor = await requireDaemonExecutor(tx, input.executorId)
+    const executor = await requireDaemonExecutor(tx, input.executorId, true)
     if (executor.activeConnectionEpoch.toString() !== input.connectionEpoch) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.CONNECTION_FENCED, 'Executor connection is fenced.')
     }
@@ -188,6 +196,7 @@ export const reportExecutorHeartbeat = async (
         ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }),
         observedAt: input.observedAt,
         ...(input.monitor === undefined ? {} : { monitor: input.monitor }),
+        ...(input.t3Sessions === undefined ? {} : { t3Sessions: input.t3Sessions }),
         ...(input.t3ConnectHost === undefined ? {} : { t3ConnectHost: input.t3ConnectHost }),
         ...(input.monitorVersion === undefined ? {} : { monitorVersion: input.monitorVersion }),
         // Absent while not paused, so an unpaused daemon signs what an older one did.
@@ -200,6 +209,9 @@ export const reportExecutorHeartbeat = async (
     }
     const privatePairing = executor.scopeKind === 'private'
     const discovery = privatePairing && !input.ownerPaused && (executor.status === 'online' || executor.status === 'offline')
+    const t3SessionsRequest = executor.t3SessionFeed
+      ? await receiveT3SessionList(tx, executor, discovery, input.t3Sessions, observedAt, now, monitorEncryption)
+      : undefined
     const monitor = prepareExecutorMonitorHeartbeat(executor, input, now, monitorEncryption)
     // The report this one replaces, for the session intake to compare against.
     const previousLocalMcp = input.localMcp === undefined
@@ -271,6 +283,7 @@ export const reportExecutorHeartbeat = async (
     })
     return {
       existingSessionsAllowed: privatePairing,
+      ...(t3SessionsRequest ? { t3SessionsRequest } : {}),
       ...(discovery ? { t3Discovery: true as const } : {}),
       ...monitor.response,
       ...(codingSessionClose.length > 0 ? { codingSessionClose } : {}),

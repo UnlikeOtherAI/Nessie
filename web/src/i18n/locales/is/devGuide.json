@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "Tengdu T3 Code",
-    "intro": "Hver forritari gerir þetta einu sinni fyrir sinn eigin T3 Code. T3 Code þarf að vera uppsett og innskráð á vélinni þinni og vélin tengd Nessie með Nessie Computer.",
+    "intro": "Í Stjórnun → Tölvur skaltu opna Lotur á einkatölvunni þinni og kveikja á birtingu T3-lota. Þegar T3 Code og Nessie Computer eru í gangi sérð aðeins þú listann án þess að skrá þig inn aftur. Fylgdu þessum skrefum til að leyfa aðstoðarmönnum að hefja þræði.",
     "steps": [
       "Í T3 Code á þeirri vél opnarðu <strong>Settings → Sharing & access</strong> (Stillingar → Deiling og aðgangur) og kveikir á <strong>T3 Connect</strong>, svo Nessie nái til hennar um netið. Á vél með aðeins skipanalínu keyrirðu <code>t3 up</code> og velur T3 Connect.",
       "Í Nessie opnarðu <strong>Dev → Machines</strong> og ýtir á <strong>Connect T3 Code</strong> (Tengja T3 Code) í hlutanum <strong>T3 Code</strong>.",

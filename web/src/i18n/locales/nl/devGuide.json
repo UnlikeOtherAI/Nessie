@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "T3 Code verbinden",
-    "intro": "Elke ontwikkelaar doet dit één keer voor de eigen T3 Code. Je hebt T3 Code nodig, geïnstalleerd en aangemeld op je machine, en die machine verbonden met Nessie via Nessie Computer.",
+    "intro": "Open onder Beheer → Computers het tabblad Sessies van je privécomputer en schakel T3-sessies tonen in. Als T3 Code en Nessie Computer actief zijn, zie alleen jij de lijst zonder opnieuw in te loggen. Volg deze stappen om agents gesprekken te laten starten.",
     "steps": [
       "Open in T3 Code op die machine <strong>Settings → Sharing & access</strong> en zet <strong>T3 Connect</strong> aan, zodat Nessie het via internet kan bereiken. Op een opdrachtregelhost voer je <code>t3 up</code> uit en kies je T3 Connect.",
       "Open in Nessie <strong>Dev → Machines</strong> en druk in het onderdeel <strong>T3 Code</strong> op <strong>Connect T3 Code</strong> (T3 Code verbinden).",

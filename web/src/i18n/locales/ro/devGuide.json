@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "Conectați T3 Code",
-    "intro": "Fiecare dezvoltator face asta o dată pentru propriul T3 Code. Aveți nevoie de T3 Code instalat și autentificat pe mașina dumneavoastră, iar mașina conectată la Nessie prin Nessie Computer.",
+    "intro": "În Administrare → Calculatoare, deschide fila Sesiuni a calculatorului privat și activează afișarea sesiunilor T3. Cât timp rulează T3 Code și Nessie Computer, numai tu vezi lista fără să te autentifici din nou. Pentru a permite agenților să înceapă conversații, urmează acești pași.",
     "steps": [
       "În T3 Code pe acea mașină, deschideți <strong>Settings → Sharing & access</strong> și activați <strong>T3 Connect</strong>, ca Nessie să ajungă la el prin internet. Pe o gazdă cu linie de comandă, rulați <code>t3 up</code> și alegeți T3 Connect.",
       "În Nessie, deschideți <strong>Dev → Machines</strong> și apăsați <strong>Connect T3 Code</strong> (Conectează T3 Code) în secțiunea <strong>T3 Code</strong>.",

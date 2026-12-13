@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "ربط T3 Code",
-    "intro": "يفعل كل مطوّر هذا مرة واحدة لـ T3 Code الخاص به. تحتاج إلى T3 Code مثبّتاً ومسجّلاً فيه الدخول على جهازك، وإلى ربط ذلك الجهاز بـ Nessie عبر Nessie Computer.",
+    "intro": "في الإدارة ← أجهزة الكمبيوتر، افتح جلسات جهازك الخاص وفعّل عرض جلسات T3. عند تشغيل T3 Code وNessie Computer تظهر القائمة لك وحدك من دون تسجيل دخول جديد. للسماح للوكلاء ببدء محادثات، اتبع هذه الخطوات.",
     "steps": [
       "في T3 Code على ذلك الجهاز، افتح <strong>Settings → Sharing & access</strong> (الإعدادات ← المشاركة والوصول) وفعّل <strong>T3 Connect</strong> ليصل إليه Nessie عبر الإنترنت. على مضيف سطر الأوامر، شغّل <code>t3 up</code> واختر T3 Connect.",
       "في Nessie، افتح <strong>Dev ← الأجهزة</strong> واضغط <strong>ربط T3 Code</strong> في قسم <strong>T3 Code</strong>.",

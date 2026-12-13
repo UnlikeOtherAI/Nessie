@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "Anslut T3 Code",
-    "intro": "Varje utvecklare gör detta en gång för sin egen T3 Code. Du behöver ha T3 Code installerad och vara inloggad på din maskin, och maskinen ska vara ansluten till Nessie med Nessie Computer.",
+    "intro": "Öppna Sessioner på din privata dator under Administration → Datorer och slå på Visa T3-sessioner. När T3 Code och Nessie Computer körs ser bara du listan utan att logga in igen. Följ dessa steg för att låta agenter starta trådar.",
     "steps": [
       "I T3 Code på den maskinen öppnar du <strong>Inställningar → Delning och åtkomst</strong> och slår på <strong>T3 Connect</strong>, så att Nessie kan nå den över internet. På en värd med bara kommandorad kör du <code>t3 up</code> och väljer T3 Connect.",
       "I Nessie öppnar du <strong>Dev → Maskiner</strong> och trycker på <strong>Anslut T3 Code</strong> i avsnittet <strong>T3 Code</strong>.",

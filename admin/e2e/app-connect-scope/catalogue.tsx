@@ -9,6 +9,7 @@ import { DEV_T3_CATALOG_ID } from '@nessie/schemas'
 import { NESSIE_APPS, nessieAppsPage } from './nessie-apps-fixture'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { LocalT3Sessions } from '../../src/components/features/executors/LocalT3Sessions'
 import { AppsPage } from '../../src/pages/AppsPage'
 import '../../src/styles.css'
 
@@ -19,6 +20,7 @@ const machines = ['Studio', 'Laptop'].slice(0, Number(params.get('machines') ?? 
   id: '22222222-2222-4222-8222-22222222222' + i, label,
   t3ConnectHost: label.toLowerCase() + '.t3coderelay.com',
 }))
+let enabled = false
 let connected = false
 let attempts = 0
 const serverFields = {
@@ -26,6 +28,11 @@ const serverFields = {
   connectionFields: [{ key: 'instanceHost', kind: 'host' as const, pattern: '^.+$', example: 'dev.example.com', required: true }],
 }
 const apiClient = {
+  put: async (path: string, body: { enabled: boolean }) => {
+    if (path !== `/api/executors/${connectionId}/t3-sessions`) throw new Error('Wrong computer')
+    if (params.has('retry') && attempts++ === 0) throw new Error('Unavailable')
+    enabled = body.enabled
+  },
   post: async (path: string, body: { scopeType: string; connectionFields?: { instanceHost?: string } }) => {
     if (path !== '/api/apps/t3-code/connect' || !body.connectionFields?.instanceHost || body.scopeType !== 'user') {
       throw new Error('Expected a personal T3 Code connection with a hostname')
@@ -35,6 +42,12 @@ const apiClient = {
     return { status: 'connected', connectionId, toolCount: 1 }
   },
   get: async (path: string) => {
+    if (path.startsWith('/api/dev/machines/t3-sessions')) return [{
+      executorId: connectionId, label: 'Studio', enabled, available: true,
+      snapshot: enabled && !params.has('waiting') ? { environmentId: connectionId, more: false,
+        rows: Array.from({ length: 12 }, (_, index) => ({ id: 'thread-' + index, title: 'Review search ' + (index + 1),
+          updatedAt: '2026-12-13T11:10:00.000Z', running: index === 0 })) } : null,
+    }]
     if (path === '/api/dev/machines/t3-connect') return machines
     if (path === '/api/dev/environments') return {
       environments: [], unregistered: connected ? [{ instanceId: connectionId, label: 'Studio' }] : [],
@@ -74,7 +87,8 @@ createRoot(root).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider><ApiClientProvider client={apiClient}><BrowserRouter><ToastProvider>
       <main className="h-screen bg-[color:var(--bg)] text-[color:var(--tx)]">
-        {params.has('dev') ? <div className="p-5"><DevEnvironmentsSection machines={[]} /></div> : <AppsPage />}
+        {params.has('sessions') ? <div className="p-5"><LocalT3Sessions executorId={connectionId} /></div>
+          : params.has('dev') ? <div className="p-5"><DevEnvironmentsSection machines={[]} /></div> : <AppsPage />}
       </main>
     </ToastProvider></BrowserRouter></ApiClientProvider></AuthSessionProvider>
   </QueryClientProvider>,

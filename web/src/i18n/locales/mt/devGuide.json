@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "Ikkonnettja T3 Code",
-    "intro": "Kull żviluppatur jagħmel dan darba għal T3 Code tiegħu. Jeħtieġ li T3 Code tkun installata u dħalt fiha fuq il-magna tiegħek, u li dik il-magna tkun konnessa ma’ Nessie permezz ta’ Nessie Computer.",
+    "intro": "Taħt Amministrazzjoni → Kompjuters, iftaħ is-sessjonijiet tal-kompjuter privat tiegħek u attiva l-wiri tas-sessjonijiet ta’ T3. Meta T3 Code u Nessie Computer ikunu qed jaħdmu, int biss tara l-lista mingħajr ma terġa’ tidħol. Biex tħalli lill-aġenti jibdew konversazzjonijiet, segwi dawn il-passi.",
     "steps": [
       "F’T3 Code fuq dik il-magna, iftaħ <strong>Settings → Qsim u aċċess</strong> u ixgħel <strong>T3 Connect</strong>, sabiex Nessie jkun jista’ jilħaqha fuq l-internet. Fuq host tal-linja tal-kmand, ħaddem <code>t3 up</code> u agħżel T3 Connect.",
       "F’Nessie, iftaħ <strong>Dev → Magni</strong> u agħfas <strong>Ikkonnettja T3 Code</strong> fis-sezzjoni <strong>T3 Code</strong>.",

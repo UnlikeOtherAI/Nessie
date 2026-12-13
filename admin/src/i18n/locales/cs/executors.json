@@ -181,6 +181,17 @@
     "reject": "Odmítnout",
     "confirmPromotion": "Potvrdit použití změn"
   },
+  "localT3": {
+    "show": "Zobrazit relace T3",
+    "hint": "Názvy a aktivitu relací z tohoto počítače vidíte jen vy. Zprávy zůstávají v T3 Code.",
+    "waiting": "Čeká se na T3 Code. Aktualizujte a spusťte T3 Code i Nessie Computer. Povolte T3 v programech a místních aplikacích.",
+    "paused": "Zkontrolujte připojení počítače, pozastavení a povolené hodiny relací.",
+    "empty": "Žádné aktivní relace T3.",
+    "untitled": "Relace bez názvu",
+    "open": "Otevřít {{title}} v T3 Code",
+    "more": "Starší relace najdete v T3 Code.",
+    "error": "Nastavení se nepodařilo uložit. Zkuste to znovu."
+  },
   "catalog": {
     "sources": {
       "all": "Vše",
