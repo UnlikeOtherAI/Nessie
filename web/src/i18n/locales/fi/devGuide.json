@@ -132,7 +132,7 @@
     "steps": [
       "Avaa kyseisen koneen T3 Codessa <strong>Asetukset → Jakaminen ja käyttöoikeudet</strong> ja kytke <strong>T3 Connect</strong> päälle, jotta Nessie tavoittaa sen internetin yli. Pelkän komentorivin koneella aja <code>t3 up</code> ja valitse T3 Connect.",
       "Avaa Nessiessä <strong>Dev → Koneet</strong> ja paina osiossa <strong>T3 Code</strong> painiketta <strong>Yhdistä T3 Code</strong>.",
-      "Valitse Nessie Computerin löytämä palvelin tai liitä T3 Coden MCP-osoite ja muodosta yhteys.",
+      "Valitse Nessie Computerin löytämä palvelin tai liitä T3 Coden MCP-osoite ja muodosta yhteys. Kopioi ympäristön osoite: avaa T3 Codessa <strong>Asetukset → Ympäristöt</strong>, avaa ympäristön valikko ja valitse <strong>Kopioi MCP-URL</strong>.",
       "T3 Code avaa kirjautumissivun, jolla mainitaan Nessie. Hyväksy se parituskoodilla kohdasta <strong>Asetukset → Jakaminen ja käyttöoikeudet</strong> tai selaimella, joka on jo kirjautunut T3 Codeen. Valitse <strong>Valvottu</strong> tai laajemman käyttöoikeuden tila: <strong>Vain luku</strong> ei anna Nessien aloittaa säikeitä.",
       "Takaisin kohdassa <strong>Dev → Koneet</strong> T3 Code -osio kertoo, että T3 Codesi on yhdistetty mutta Dev ei vielä käytä sitä. Paina <strong>Käytä Devissä</strong>.",
       "Valitse kohdassa <strong>Pyörii koneella</strong> tietokone, jolla T3 Code pyörii. Sen jälkeen tuon tietokoneen ajat, istuntoraja ja keskeytys koskevat säikeitä, joita agentit aloittavat siellä.",

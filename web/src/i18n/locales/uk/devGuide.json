@@ -132,7 +132,7 @@
     "steps": [
       "У T3 Code на цій машині відкрийте <strong>Settings → Sharing & access</strong> (Налаштування → Спільний доступ) і ввімкніть <strong>T3 Connect</strong>, щоб Nessie міг дістатися до нього через інтернет. На хості з командним рядком виконайте <code>t3 up</code> і виберіть T3 Connect.",
       "У Nessie відкрийте <strong>Dev → Machines</strong> і натисніть <strong>Connect T3 Code</strong> (Під’єднати T3 Code) у розділі <strong>T3 Code</strong>.",
-      "Виберіть сервер, який виявив Nessie Computer, або вставте адресу MCP з T3 Code і підключіться.",
+      "Виберіть сервер, який виявив Nessie Computer, або вставте адресу MCP з T3 Code і підключіться. Скопіюйте адресу середовища: у T3 Code відкрийте <strong>Settings → Environments</strong> (Налаштування → Середовища), у меню середовища виберіть <strong>Copy MCP URL</strong> (Копіювати MCP-адресу).",
       "T3 Code відкриє сторінку входу, де названо Nessie. Схваліть його кодом сполучення з <strong>Settings → Sharing & access</strong> або з браузера, де вже виконано вхід у T3 Code. Виберіть <strong>Supervised</strong> (Під наглядом) або режим із ширшим доступом: <strong>Read only</strong> (Лише читання) не дозволяє Nessie запускати треди.",
       "Поверніться в <strong>Dev → Machines</strong>: розділ T3 Code повідомляє, що ваш T3 Code під’єднано, але Dev ще не використовує його. Натисніть <strong>Use for Dev</strong> (Використовувати для Dev).",
       "У <strong>Runs on</strong> виберіть комп’ютер, на якому працює T3 Code. Тоді години, ліміт сеансів і пауза цього комп’ютера діють на треди, які агенти там запускають.",

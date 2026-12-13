@@ -18,7 +18,7 @@ const APP_TIERS = ['integrations', 'all'] as const
 
 /**
  * Apps, in two tiers (docs/plans/2026-09-26-admin-ux-overhaul.md §6.3):
- * Integrations — the services corporate teams connect, one card each — and All apps, the whole catalogue behind search with its
+ * Both tiers share search. The public store also has its own
  * Installed filter and "Add a custom app". The tier is `?tier=`; All apps keeps
  * its own `?filter=`, which a tier change clears.
  */

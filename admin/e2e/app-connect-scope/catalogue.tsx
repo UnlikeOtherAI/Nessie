@@ -45,7 +45,8 @@ const apiClient = {
     }
     if (path.startsWith('/api/apps')) {
       const page = nessieAppsPage(path + (path.includes('?') ? '&' : '?') + 'vouched=true')
-      if (page) return { ...page, apps: page.apps.map(app => app.id === DEV_T3_CATALOG_ID ? { ...app, ...serverFields } : app) }
+      if (page) return { ...page,
+        apps: page.apps.map(app => app.id === DEV_T3_CATALOG_ID ? { ...app, ...serverFields } : app) }
     }
     if (path === '/api/comms/providers') return { providers: [], slackPosting: false }
     return []
