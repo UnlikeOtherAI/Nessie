@@ -211,23 +211,6 @@ databaseTest('human approval sponsors exactly one registered paired T3 delivery'
     response.then(reply => { throw new Error(`Launch returned before delivery: ${reply.body}`) }),
   ])
   assert.equal(delivery.commandId, commandId)
-  const saved = await prisma.t3PairedLaunchOccurrence.findUniqueOrThrow({ where: { grantId_commandId: { grantId, commandId } } })
-  const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: saved.triggerId } })
-  const occurrence = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: saved.deliveryId } })
-  assert.equal(trigger.agentId, world.agentId)
-  assert.equal(occurrence.source, 'explicit_human_start')
-  assert.equal(occurrence.status, 'delivered')
-  assert.equal(occurrence.triggerId, trigger.id)
-  assert.deepEqual(occurrence.payload, { kind: 'paired_t3_launch', grantId, actorId: world.holderId,
-    uoaSubject: identity.subject, credentialId: primary.credential.id, teamId: world.teamId,
-    organizationId: world.organizationId, subjectId: world.environmentId, executorId: world.executorId,
-    requestDigest: saved.requestDigest })
-  const receipt = await prisma.executorT3CommandReceipt.findUniqueOrThrow({
-    where: { executorId_environmentId_commandId: { ...target, commandId } },
-  })
-  assert.equal(receipt.state, 'prepared')
-  assert.match(receipt.fingerprint, /^hmac-sha256:/)
-  const relay = await prisma.executorT3Relay.findFirstOrThrow({ where: { ...target, commandId } })
   const authorization = createT3BrokerAuthorization({ prisma, humanAuthority: world.admission, publicOrigin: origin })
   const pullFromSink = async () => {
     const pull = { operation: 't3.operations.exchange', executorId: world.executorId,
@@ -242,10 +225,29 @@ databaseTest('human approval sponsors exactly one registered paired T3 delivery'
     })
     for (const offer of offered.offers) sink.push(decodeExecutorT3Request(offer.request).commandId!)
   }
+  // Act like the polling device as soon as delivery is committed, while the
+  // launch is still waiting. Inspect durable sponsorship after the exchange.
   await pullFromSink()
-  assert.deepEqual(sink, [commandId])
+  assert.deepEqual(sink, [commandId], 'the signed device received the outstanding launch')
+  const receipt = await prisma.executorT3CommandReceipt.findUniqueOrThrow({
+    where: { executorId_environmentId_commandId: { ...target, commandId } },
+  })
+  assert.equal(receipt.state, 'prepared')
+  assert.match(receipt.fingerprint, /^hmac-sha256:/)
+  const relay = await prisma.executorT3Relay.findFirstOrThrow({ where: { ...target, commandId } })
   await cancelT3Relay({ prisma, encryptionKeyRing, authorization }, relay)
   assert.match((await response).body, /CODING_SESSION_OUTCOME_UNKNOWN/)
+  const saved = await prisma.t3PairedLaunchOccurrence.findUniqueOrThrow({ where: { grantId_commandId: { grantId, commandId } } })
+  const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: saved.triggerId } })
+  const occurrence = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: saved.deliveryId } })
+  assert.equal(trigger.agentId, world.agentId)
+  assert.equal(occurrence.source, 'explicit_human_start')
+  assert.equal(occurrence.status, 'delivered')
+  assert.equal(occurrence.triggerId, trigger.id)
+  assert.deepEqual(occurrence.payload, { kind: 'paired_t3_launch', grantId, actorId: world.holderId,
+    uoaSubject: identity.subject, credentialId: primary.credential.id, teamId: world.teamId,
+    organizationId: world.organizationId, subjectId: world.environmentId, executorId: world.executorId,
+    requestDigest: saved.requestDigest })
 
   assert.match((await launch(commandId)).body, /unknown/)
   assert.match((await launch(randomUUID(), secondary.token)).body, /CODING_SESSION_EXECUTION_UNAVAILABLE/)
