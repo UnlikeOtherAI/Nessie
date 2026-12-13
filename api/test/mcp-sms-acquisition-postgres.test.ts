@@ -85,11 +85,12 @@ async function acquisitionFixture(t: test.TestContext) {
     const result = await rpc(token, 'tools/call', { name: rpcTool(name), arguments: args })
     return { isError: result.isError === true, payload: JSON.parse(result.content[0].text) }
   }
-  const inputs = new Map<string, Record<string, unknown>>()
+  const inputs = new Map<string, { name: string; args: Record<string, unknown> }>()
   const use = async (name: string, args: Record<string, unknown> = {}, options?: {
     token?: string; refusal?: string
   }) => {
-    inputs.set(name, args)
+    const variant = args.action ?? args.mode ?? args.validate ?? ''
+    inputs.set(`${name}:${variant}`, { name, args })
     const result = await call(options?.token ?? manager.token, name, args)
     assert.equal(result.isError, Boolean(options?.refusal), `${name}: ${JSON.stringify(result.payload)}`)
     if (options?.refusal) assert.equal(result.payload.code, options.refusal, name)
@@ -106,12 +107,12 @@ async function acquisitionFixture(t: test.TestContext) {
   }
 
   const checkScopes = async (expected: string[]) => {
-    assert.deepEqual([...inputs.keys()].sort(), expected.sort())
-    await Promise.all(Array.from(inputs).map(async ([name, args]) => {
+    assert.deepEqual([...new Set(Array.from(inputs.values(), ({ name }) => name))].sort(), expected.sort())
+    await Promise.all(Array.from(inputs.values(), async ({ name, args }) => {
       const refused = await call(unscoped.token, name, args)
       assert.equal(refused.isError, true, name)
       assert.ok(scopes.includes(refused.payload.scope), name)
-      if (['status', 'team_numbers'].includes(name)) return
+      if (name === 'team_numbers') return
       const denied = await call(ordinary.token, name, args)
       assert.equal(denied.payload.code, 'SMS_ADMIN_UNAVAILABLE', name)
     }))
@@ -133,7 +134,7 @@ dbTest('paired SMS discovery returns the same status, numbers and eligibility as
   assert.equal((await use('register_lookup', { country: 'CZ', number: '00006947' })).match.legalName,
     'Ministerstvo financí')
 
-  await checkScopes(['status', 'directory', 'team_numbers', 'countries', 'eligibility', 'register_lookup'])
+  await checkScopes(['directory', 'team_numbers', 'countries', 'register_lookup'])
 })
 
 dbTest('paired SMS application and evidence routes enforce revision and scope checks', async t => {
@@ -200,9 +201,8 @@ dbTest('paired SMS application and evidence routes enforce revision and scope ch
   await use('application_action', { action: 'cancel', applicationId: disposable.id, revision: 0 })
   assert.equal((await directory()).applications.find(item => item.id === disposable.id)?.status, 'cancelled')
 
-  await checkScopes(['directory', 'application_start', 'application_draft', 'application_address_create', 'number_operation_recover',
-    'application_document_upload', 'application_save', 'application_submit', 'application_refresh',
-    'application_verification_start', 'application_cancel'])
+  await checkScopes(['directory', 'application_start', 'application_address_create', 'number_operation_recover',
+    'application_document_upload', 'application_save', 'application_action'])
 })
 
 dbTest('paired mobile checkout shares payment state with the browser and respects sibling team boundaries', async t => {
@@ -253,7 +253,7 @@ dbTest('paired mobile checkout shares payment state with the browser and respect
   await use('number_operation_recover', { operationId: siblingOperation.id, action: 'resume' }, { refusal: 'NOT_FOUND' })
   assert.deepEqual((await use('team_numbers')).numbers, [])
   await checkScopes(['application_start', 'application_address_create', 'directory', 'team_numbers', 'inventory',
-    'number_purchase', 'number_operation_recover', 'payment_status', 'payment_continue', 'payment_cancel'])
+    'number_purchase', 'number_operation_recover', 'payment_status', 'payment_action'])
 })
 
 dbTest('national voice numbers require their own approved application and price', async t => {
