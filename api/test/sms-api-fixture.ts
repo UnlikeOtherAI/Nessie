@@ -3,7 +3,8 @@ import { join } from 'node:path'
 import { homedir } from 'node:os'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { createInterface } from 'node:readline'
-import { createServerContext } from '../src/lib/server-context.js'
+import { PrismaClient } from '@prisma/client'
+import { createServerContext, type ServerContext } from '../src/lib/server-context.js'
 import { buildApp } from '../src/server.js'
 import { issueRefreshToken } from '../src/services/refresh-token-issuance.js'
 import { smsProviderFixture } from './sms-provider-fixture.js'
@@ -17,7 +18,17 @@ import type { SmsNumberBilling, SmsDomainDeps } from '@nessie/team-admin'
  */
 export const createSmsApiFixture = async ({ configured = true }: { configured?: boolean } = {}) => {
   if (!process.env.DATABASE_URL) throw new Error('SMS API fixture requires its dedicated migrated DATABASE_URL')
-  const context = createServerContext(), prisma = context.prisma
+  const prisma = new PrismaClient({ datasourceUrl: process.env.DATABASE_URL })
+  try {
+    return await seedSmsApiFixture(createServerContext({ prisma }), configured)
+  } catch (error) {
+    await prisma.$disconnect()
+    throw error
+  }
+}
+
+const seedSmsApiFixture = async (context: ServerContext, configured: boolean) => {
+  const { prisma } = context
   const suffix = randomUUID()
   const [organization, owner, member] = await Promise.all([
     prisma.organization.create({ data: { name: `SMS API fixture ${suffix}` } }),
@@ -78,8 +89,7 @@ export const createSmsApiFixture = async ({ configured = true }: { configured?: 
   transport.seedNumber(number.providerSid!, number.number,
     `${smsRuntime.publicInboundUrl}?allocation=${allocation.id}`)
   const built = await buildApp({ serverContext: context, smsRuntime: configured ? smsRuntime : null })
-  const close = async () => {
-    await built.app.close()
+  const cleanRows = async () => {
     const receipts = await prisma.smsReceipt.findMany({ where: { accountSid: transport.provider.config.accountSid } })
     await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: receipts.flatMap((row) =>
       [`sms-receipt:${row.id}`, `sms-inbound-financial:${row.id}`]) } } })
@@ -100,8 +110,16 @@ export const createSmsApiFixture = async ({ configured = true }: { configured?: 
     await prisma.agent.deleteMany({ where: { id: { in: agents.map((agent) => agent.id) } } })
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.user.deleteMany({ where: { id: { in: [owner.id, member.id] } } })
-    await prisma.$disconnect()
   }
+  let closing: Promise<void> | undefined
+  const close = () => closing ??= (async () => {
+    try {
+      await built.app.close()
+      await cleanRows()
+    } finally {
+      await prisma.$disconnect()
+    }
+  })()
   return { ...built, context, prisma, organization, project, team, owner, member, application, number,
     allocation, transport,
     ownerToken: ownerSession.token, memberToken: memberSession.token, agents, close,

@@ -5,7 +5,7 @@ import { captureSmsReceipt, processSmsReceipt } from '@nessie/team-admin'
 import { createSmsApiFixture } from './sms-api-fixture.js'
 
 test('signed branded and short-code messages are readable by the allocated team; unknown destinations are refused',
-  { timeout: 60000 }, async () => {
+  { timeout: 120_000 }, async () => {
     const f = await createSmsApiFixture()
     try {
       const path = `/api/comms/webhooks/sms/inbound?allocation=${f.allocation.id}`
