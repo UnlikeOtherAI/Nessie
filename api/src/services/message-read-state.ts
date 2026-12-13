@@ -59,21 +59,14 @@ type CandidateRoom = Prisma.ChannelGetPayload<{ select: typeof candidateRoomSele
  * Clients activity room, a dashboard's conversation, an agent's mail room.
  * They are candidates only; each resource's live authority is asked after.
  */
-const integratedRoomWhere = (
-  reader: ThreadReader,
-  readableMailboxIds?: readonly string[],
-): Prisma.ChannelWhereInput[] => [
+const integratedRoomWhere = (reader: ThreadReader): Prisma.ChannelWhereInput[] => [
   commsActivityChannelWhere({ organizationId: reader.organizationId, teamId: reader.teamId }),
   { dashboardId: { not: null }, organizationId: reader.organizationId, deletedAt: null },
-  ...(readableMailboxIds !== undefined && readableMailboxIds.length === 0
-    ? []
-    : [{
-        organizationId: reader.organizationId, deletedAt: null, ...channelInTeamWhere(reader.teamId),
-        systemChannelType: 'agent_email' as const,
-        agentMailbox: readableMailboxIds !== undefined
-          ? { is: { id: { in: [...readableMailboxIds] } } }
-          : { isNot: null },
-      }]),
+  // The live mailbox check also admits UOA readers without local membership rows.
+  {
+    organizationId: reader.organizationId, deletedAt: null, ...channelInTeamWhere(reader.teamId),
+    systemChannelType: 'agent_email', agentMailbox: { isNot: null },
+  },
 ]
 
 // The predicate itself lives in `@nessie/team-admin` now that the agent
@@ -87,7 +80,7 @@ const candidateThreadWhere = (
 ): Prisma.ThreadWhereInput => ({
   OR: [
     buildViewerThreadWhere(reader.userId, reader.organizationId, reader.teamId, readableMailboxIds),
-    ...integratedRoomWhere(reader, readableMailboxIds).map((channel) => ({ channel })),
+    ...integratedRoomWhere(reader).map((channel) => ({ channel })),
   ],
 })
 
@@ -184,7 +177,7 @@ export const listReadableChannelThreadIds = async (
         buildAccessibleChannelWhere({
           organizationId: reader.organizationId, teamId: reader.teamId, userId: reader.userId, readableMailboxIds,
         }),
-        ...integratedRoomWhere(reader, readableMailboxIds),
+        ...integratedRoomWhere(reader),
       ],
     },
     select: candidateRoomSelect,

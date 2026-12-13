@@ -122,14 +122,14 @@ async function acquisitionFixture(t: test.TestContext) {
 
 dbTest('paired SMS discovery returns the same status, numbers and eligibility as the browser', async t => {
   const { fixture, ordinary, use, directory, read, checkScopes } = await acquisitionFixture(t)
-  assert.deepEqual(SmsStatusSchema.parse(await use('status')), await read('status'))
+  assert.deepEqual(SmsStatusSchema.parse(await use('team_numbers', { mode: 'status' })), await read('status'))
   const initial = await directory()
   assert.equal(initial.numbers[0]?.id, fixture.number.id)
   const teamNumbers = SmsDirectorySchema.parse(await use('team_numbers', {}, { token: ordinary.token }))
   assert.equal(teamNumbers.numbers[0]?.canManage, false)
   assert.deepEqual(teamNumbers.applications, [])
   assert.ok((await use('countries')).some((row: { country: string }) => row.country === 'CZ'))
-  assert.equal((await use('eligibility', { country: 'CZ' })).state, 'application')
+  assert.equal((await use('countries', { mode: 'eligibility', country: 'CZ' })).state, 'application')
   assert.equal((await use('register_lookup', { country: 'CZ', number: '00006947' })).match.legalName,
     'Ministerstvo financí')
 
@@ -150,7 +150,7 @@ dbTest('paired SMS application and evidence routes enforce revision and scope ch
     where: { id: applicationId }, select: { revision: true },
   })).revision
   const fields = { business_name: 'Fixture company' }
-  await use('application_draft', { applicationId, revision: await revision(),
+  await use('application_save', { validate: false, applicationId, revision: await revision(),
     fields, documentIds: [], registeredCountry: 'GB' })
   fixture.transport.controls.loseNext = 'address'
   await use('application_address_create', {
@@ -176,19 +176,19 @@ dbTest('paired SMS application and evidence routes enforce revision and scope ch
     .find(item => item.id === fixture.application.businessId)?.documents.find(item => item.id === documentId)
   assert.equal(uploaded?.hasFile, true)
   assert.deepEqual(uploaded?.attributes.address_sids, [addressId])
-  await use('application_draft', { applicationId, revision: 0, fields, documentIds: [documentId] },
+  await use('application_save', { validate: false, applicationId, revision: 0, fields, documentIds: [documentId] },
     { refusal: 'REVISION_CHANGED' })
   fixture.transport.controls.loseNext = 'submit'
-  const submission = await use('application_submit', { applicationId, revision: await revision(),
+  const submission = await use('application_action', { action: 'submit', applicationId, revision: await revision(),
     contactEmail: 'legal@example.test', idempotencyKey: randomUUID() })
   assert.equal(submission.state, 'uncertain')
   assert.equal((await use('number_operation_recover', {
     operationId: submission.operationId, action: 'reconcile',
   })).state, 'succeeded')
-  await use('application_refresh', { applicationId })
+  await use('application_action', { action: 'refresh', applicationId })
   const submitted = await application()
   assert.equal(submitted.status, 'pending')
-  await use('application_verification_start', { applicationId, revision: submitted.revision },
+  await use('application_action', { action: 'verification_start', applicationId, revision: submitted.revision },
     { refusal: 'HOSTED_IDENTITY_UNAVAILABLE' })
   const refusedVerification = await app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${applicationId}/verification`,
     payload: { revision: submitted.revision }, headers: {
@@ -197,7 +197,7 @@ dbTest('paired SMS application and evidence routes enforce revision and scope ch
   assert.equal(refusedVerification.statusCode, 503)
   assert.equal(refusedVerification.json().error.code, 'HOSTED_IDENTITY_UNAVAILABLE')
   const disposable = await use('application_start', { country: 'CZ', newBusiness: true })
-  await use('application_cancel', { applicationId: disposable.id, revision: 0 })
+  await use('application_action', { action: 'cancel', applicationId: disposable.id, revision: 0 })
   assert.equal((await directory()).applications.find(item => item.id === disposable.id)?.status, 'cancelled')
 
   await checkScopes(['directory', 'application_start', 'application_draft', 'application_address_create', 'number_operation_recover',
@@ -232,8 +232,8 @@ dbTest('paired mobile checkout shares payment state with the browser and respect
   assert.equal(status.paymentState, 'payment_required')
   assert.equal(status.checkoutUrl, checkoutUrl)
   assert.deepEqual(status, await read(`operations/${operation.operationId}/payment-status`, 'POST'))
-  assert.equal((await use('payment_continue', operation)).checkoutUrl, checkoutUrl)
-  assert.equal((await use('payment_cancel', operation)).state, 'cancelled')
+  assert.equal((await use('payment_action', { ...operation, action: 'continue' })).checkoutUrl, checkoutUrl)
+  assert.equal((await use('payment_action', { ...operation, action: 'cancel' })).state, 'cancelled')
   assert.equal((await use('payment_status', operation)).paymentState, 'ended')
   assert.equal(payments.size, 1, 'Continuation preserves the original payment operation')
   const purchaseTool = nessieMcpTools().find(tool => tool.name === rpcTool('number_purchase'))
@@ -269,7 +269,7 @@ dbTest('national voice numbers require their own approved application and price'
   assert.deepEqual(partial.numbers.map((row: { numberType: string }) => row.numberType), ['mobile'])
   fixture.transport.controls.localRentalTypes = ['local', 'national']
   const national = { country: 'CZ', numberType: 'national' }
-  assert.equal((await use('eligibility', national)).state, 'application')
+  assert.equal((await use('countries', { ...national, mode: 'eligibility' })).state, 'application')
   const { id: applicationId } = await use('application_start', {
     country: 'CZ', businessId: fixture.application.businessId,
   })

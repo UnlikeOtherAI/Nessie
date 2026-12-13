@@ -19,7 +19,7 @@ test('registered production operation/stream routes stay unavailable without sig
       method: 'attachments.createUploadUrl', commandId: 'upload:retry',
       input: { type: 'file', name: 'small.txt', mimeType: 'text/plain', sizeBytes: 3 },
     } })
-    assert.equal(response.statusCode, 503)
+    assert.equal(response.statusCode, 503, response.body)
     assert.equal(response.json().error.code, 'T3_SESSION_FILES_UNBOUND')
     for (const method of ['PUT', 'GET', 'HEAD'] as const) {
       const result = await app.inject({ method, url: route + '/resources/' + 'a'.repeat(32),

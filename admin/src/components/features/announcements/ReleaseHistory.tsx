@@ -1,11 +1,10 @@
-import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { announcementKeys } from '../../../facades/announcements/keys'
 import { readAdminReleaseHistory, type PublishedAdminRelease } from '../../../lib/admin-release-notes'
 import { Skeleton } from '../../primitives/Skeleton'
+import { Icon } from '../../primitives/icons'
 import { AdminReleaseNotes } from '../../shared/AdminReleaseNotes'
 
 const PAGE_SIZE = 10
@@ -16,8 +15,7 @@ const Release = ({ release, previous }: { release: PublishedAdminRelease; previo
   const summaryClass = 'flex min-h-11 cursor-pointer list-none items-center gap-3 rounded px-2 text-sm font-semibold'
   return <details className="group" onToggle={(event) => setOpen(event.currentTarget.open)}>
     <summary className={summaryClass + ' hover:bg-[color:var(--overlay)] [&::-webkit-details-marker]:hidden'}>
-      <FontAwesomeIcon aria-hidden="true" className="text-xs text-[color:var(--tx3)] group-open:rotate-90"
-        icon={faChevronRight} />
+      <Icon className="text-[color:var(--tx3)] group-open:rotate-90" name="chevronRight" size="xs" />
       <bdi>{release.releaseVersion}</bdi>
     </summary>
     {open ? <div className="px-6 pb-5 pt-2">

@@ -6,6 +6,7 @@ import { T3FiniteReadBodySchema, T3FiniteReadParamsSchema, T3FiniteReadResultSch
   from '@nessie/schemas/t3-session/finite-read'
 import { createApiResponse, parseInput, parseOutput, sendApiError } from '../lib/api.js'
 import { resolvePublicOrigin } from '../lib/public-origin.js'
+import { requestRecord } from '../lib/request-input.js'
 import type { RouteDeps } from './types.js'
 
 /** UI/WebMCP human ingress. The constructor selects the trusted UI admission
