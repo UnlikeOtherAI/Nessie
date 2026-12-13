@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import { callSessionFiles, transferSessionFile, SessionFilesError } from '@nessie/executor-manage'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { requestRecord } from '../lib/request-input.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
 

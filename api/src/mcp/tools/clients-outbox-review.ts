@@ -4,7 +4,7 @@ import {
 import { EMAIL_REVIEW_MEDIA_GUIDANCE } from '@nessie/runtime'
 import {
   outboxRequestView, restoreOutboxItem, skipOutboxItem, unscheduleOutboxItem,
-  updateOutboxItemMessage, type OutboxScope,
+  updateOutboxItemMessage,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -12,12 +12,11 @@ import { prepareHumanOutboxFollowup } from '../../services/comms/outbox-followup
 import { OutboxVersionNumberSchema, readOutboxVersion, readOutboxVersions } from '../../services/comms/outbox-history.js'
 import { sendOutboxItemBack } from '../../services/comms/outbox-send-back.js'
 import { readOutboxItem } from '../../services/comms/outbox.js'
-import { CLIENTS_UNAVAILABLE, NOT_IN_CLIENTS, clientsCall, newsletterScope } from '../clients-runtime.js'
-import { outboxPrivateSenders } from '../../services/comms/outbox-sender-access.js'
+import { CLIENTS_UNAVAILABLE } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
-import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
+import type { McpToolDefinition } from '../tool-context.js'
 import { admitClientsPerson } from './clients-person.js'
-import { OutboxEmailAddressingSchema, updateOutboxAddressingOrTracking } from './clients-outbox.js'
+import { OutboxEmailAddressingSchema, updateOutboxAddressingOrTracking, withOutboxScope } from './clients-outbox.js'
 
 const ItemIdSchema = z.string().uuid().describe('The item ID from nessie_clients_outbox_list.')
 const ConversationInput = z.object({ conversationId: z.string().uuid() })
@@ -46,23 +45,6 @@ const OutboxTransitionInput = z.object({
   note: OutboxItemSendBackSchema.shape.note.optional(),
   everyWaiting: OutboxItemSendBackSchema.shape.everyWaiting.optional(),
 })
-
-export const outboxMcpScope = async (context: McpToolContext) => {
-  const scope = await newsletterScope(context.prisma, context.actorContext)
-  return scope && { ...scope, privateSenders: outboxPrivateSenders(context.actorContext, false) }
-}
-
-export const withOutboxScope = async <T>(
-  context: McpToolContext,
-  required: 'clients_read' | 'clients_write' | 'clients_send',
-  run: (scope: OutboxScope) => Promise<T>,
-) => {
-  requireScope(context.scopes, required)
-  return clientsCall(async () => {
-    const scope = await outboxMcpScope(context)
-    return scope ? run(scope) : NOT_IN_CLIENTS
-  })
-}
 
 export const clientsOutboxReviewTools = (): McpToolDefinition[] => [
   {

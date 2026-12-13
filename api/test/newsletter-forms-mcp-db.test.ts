@@ -91,24 +91,24 @@ const serveForms = async (t: test.TestContext) => {
 
 databaseTest('paired MCP manages newsletter signup forms and queues a pending confirmation again', async (t) => {
   const f = await serveForms(t)
-  const form = NewsletterSignupFormSchema.parse(await f.allowed('clients_write', signup + 'form_create', create))
+  const form = NewsletterSignupFormSchema.parse(await f.allowed('clients_write', signup + 'form_write', { action: 'create', ...create }))
   const args = { formId: form.id }
-  const forms = await f.allowed('clients_read', signup + 'form_list')
+  const forms = await f.allowed('clients_read', signup + 'form_get')
   assert.deepEqual(forms.forms.map((row: { id: string }) => row.id), [form.id])
-  assert.deepEqual((await f.call(signup + 'form_list', {}, f.other)).payload.forms, [])
+  assert.deepEqual((await f.call(signup + 'form_get', {}, f.other)).payload.forms, [])
   assert.equal((await f.call(signup + 'form_get', args, f.other)).payload.code, 'NEWSLETTER_FORM_NOT_FOUND')
-  const properties = await f.allowed('clients_read', signup + 'form_properties')
+  const properties = await f.allowed('clients_read', signup + 'form_get', { includeProperties: true })
   assert.ok(properties.properties.some((row: { key: string }) => row.key === 'name'))
   const foreignSender = await f.mailbox('Sales', f.seed.teamB)
-  const wrongMailbox = await f.call(signup + 'form_update', {
+  const wrongMailbox = await f.call(signup + 'form_write', { action: 'update',
     ...args, changes: { senderConnectionId: foreignSender.id },
   })
   assert.equal(wrongMailbox.payload.code, 'NEWSLETTER_SENDER_UNAVAILABLE')
-  const missingKeys = await f.call(signup + 'form_update', { ...args, changes: { challenge: true } })
+  const missingKeys = await f.call(signup + 'form_write', { action: 'update', ...args, changes: { challenge: true } })
   assert.equal(missingKeys.payload.code, 'NEWSLETTER_CHALLENGE_NOT_CONFIGURED')
   assert.match(missingKeys.payload.challengeSetupUrl, /\/comms\/newsletter\?tab=settings$/)
   const sender = await f.mailbox()
-  await f.allowed('clients_write', signup + 'form_update', {
+  await f.allowed('clients_write', signup + 'form_write', { action: 'update',
     ...args, changes: { fields: FIELDS, senderConnectionId: sender.id },
   })
   const read = await f.allowed('clients_read', signup + 'form_get', args)
@@ -128,14 +128,14 @@ databaseTest('paired MCP manages newsletter signup forms and queues a pending co
   assert.equal(listed.rows[0]?.state, 'pending')
   const signupId = listed.rows[0]!.id
   const row = { ...args, signupId }
-  assert.equal((await f.call(signup + 'resend', row, f.other)).payload.code, 'NEWSLETTER_FORM_NOT_FOUND')
+  assert.equal((await f.call(signup + 'act', { ...row, action: 'resend' }, f.other)).payload.code, 'NEWSLETTER_FORM_NOT_FOUND')
   try {
-    const resend = await f.allowed('clients_send', signup + 'resend', row)
+    const resend = await f.allowed('clients_send', signup + 'act', { ...row, action: 'resend' })
     assert.equal(resend.id, signupId)
     assert.equal((await f.jobs(NEWSLETTER_SIGNUP_CONFIRMATION_TOPIC, { signupId })).length, 2)
-    assert.deepEqual(await f.allowed('clients_write', signup + 'delete', row), { deleted: true })
+    assert.deepEqual(await f.allowed('clients_write', signup + 'act', { ...row, action: 'delete' }), { deleted: true })
     assert.deepEqual((await f.get(`${ROOT}/forms/${form.id}/signups`)).json().data.rows, [])
-    assert.deepEqual(await f.allowed('clients_write', signup + 'form_delete', args), { deleted: true })
+    assert.deepEqual(await f.allowed('clients_write', signup + 'form_write', { ...args, action: 'delete' }), { deleted: true })
     assert.equal((await f.get(`${ROOT}/forms/${form.id}`)).statusCode, 404)
   } finally {
     await f.prisma.queueJob.deleteMany({
@@ -147,18 +147,18 @@ databaseTest('paired MCP manages newsletter signup forms and queues a pending co
 databaseTest('paired MCP manages contact forms while keeping consent and challenge rules', async (t) => {
   const f = await serveForms(t)
   const list = await f.list()
-  const unconsented = await f.call(contact + 'create', { ...create, listId: list.id })
+  const unconsented = await f.call(contact + 'write', { action: 'create', ...create, listId: list.id })
   assert.equal(unconsented.payload.code, 'CONTACT_FORM_LIST_NOT_CONSENTED')
-  const form = ContactFormSchema.parse(await f.allowed('clients_write', contact + 'create', create))
+  const form = ContactFormSchema.parse(await f.allowed('clients_write', contact + 'write', { action: 'create', ...create }))
   const args = { formId: form.id }
   assert.equal((await f.call(contact + 'get', args, f.other)).payload.code, 'CONTACT_FORM_NOT_FOUND')
   const consent = form.fields.find(field => field.kind === 'consent')
   assert.ok(consent)
   const fields = form.fields.map(field => field.kind === 'consent' ? { ...field, label: 'Send me updates' } : field)
-  await f.allowed('clients_write', contact + 'update', { ...args, changes: { fields, title: 'Write to us' } })
-  const blocked = await f.call(contact + 'update', { ...args, changes: { listId: list.id } })
+  await f.allowed('clients_write', contact + 'write', { action: 'update', ...args, changes: { fields, title: 'Write to us' } })
+  const blocked = await f.call(contact + 'write', { action: 'update', ...args, changes: { listId: list.id } })
   assert.equal(blocked.payload.code, 'CONTACT_FORM_LIST_NOT_CONSENTED')
-  const challenge = await f.call(contact + 'update', { ...args, changes: { challenge: true } })
+  const challenge = await f.call(contact + 'write', { action: 'update', ...args, changes: { challenge: true } })
   assert.equal(challenge.payload.code, 'NEWSLETTER_CHALLENGE_NOT_CONFIGURED')
   assert.match(challenge.payload.challengeSetupUrl, /\/comms\/newsletter\?tab=settings$/)
 
@@ -181,9 +181,9 @@ databaseTest('paired MCP manages contact forms while keeping consent and challen
   assert.equal(submission.email, email)
   assert.equal(submission.marketing, 'pending')
   const row = { ...args, submissionId: submission.id }
-  assert.equal((await f.call(contact + 'submission_delete', row, f.other)).payload.code, 'CONTACT_FORM_NOT_FOUND')
-  assert.deepEqual(await f.allowed('clients_write', contact + 'submission_delete', row), { deleted: true })
+  assert.equal((await f.call(contact + 'submission_act', { ...row, action: 'delete' }, f.other)).payload.code, 'CONTACT_FORM_NOT_FOUND')
+  assert.deepEqual(await f.allowed('clients_write', contact + 'submission_act', { ...row, action: 'delete' }), { deleted: true })
   assert.equal((await f.get(CONTACT_FORM_ROUTES.submission(form.id, row.submissionId))).statusCode, 404)
-  assert.deepEqual(await f.allowed('clients_write', contact + 'delete', args), { deleted: true })
+  assert.deepEqual(await f.allowed('clients_write', contact + 'write', { ...args, action: 'delete' }), { deleted: true })
   assert.equal((await f.get(CONTACT_FORM_ROUTES.form(form.id))).statusCode, 404)
 })

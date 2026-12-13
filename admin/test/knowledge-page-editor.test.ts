@@ -85,7 +85,7 @@ test('archiving returns to the parent only when the deleted page is in the open 
   const hooks = read('../../../facades/knowledge/hooks.ts')
   const mutations = read('useKnowledgeMutations.ts')
   assert.match(hooks,
-    /useArchiveKnowledgePage[\s\S]*?api\.delete\(`\/api\/knowledge-base\/pages\/\$\{input\.pageId\}`\)/)
+    /useArchiveKnowledgePage[\s\S]*?api\.delete\(`\/api\/v1\/knowledge\/pages\/\$\{input\.pageId\}`\)/)
   assert.match(mutations,
     /if \(pageIndex >= 0\) \{\s*browseTo\(currentPath\.slice\(0, pageIndex\)\)\s*closeOverlays\(\)/)
   assert.doesNotMatch(mutations, /pageIndex >= 0 \? currentPath\.slice\(0, pageIndex\) : \[\]/)

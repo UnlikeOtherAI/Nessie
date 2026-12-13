@@ -100,15 +100,13 @@ const assertAuthority = async (
   const liveEntitlements = decision.entitlements
   const basis = [...subject.basisScopes, ...subject.disclosureSources.map(source => ({
     scopeType: 'channel', scopeId: source.sourceChannelId,
-  }))]
+  })), { scopeType: 'project', scopeId: subject.page.projectId }]
   const viewer = await resolveDisclosureViewer(db, grantor.organizationId, grantor.userId, {
     liveEntitlements, teamId: grantor.teamId, requiredScopes: basis,
   })
   const spaceViewer = await loadSpaceViewer(db, grantor.organizationId,
     { actorType: 'user', actorId: grantor.userId }, { liveEntitlements, teamId: grantor.teamId })
-  if (!viewerSatisfiesBasis(basis, viewer) || !viewerSatisfiesBasis([
-    { scopeType: 'project', scopeId: subject.page.projectId },
-  ], viewer) || !canWriteSpace(mapSpace(subject.page.space), spaceViewer)) {
+  if (!viewerSatisfiesBasis(basis, viewer) || !canWriteSpace(mapSpace(subject.page.space), spaceViewer)) {
     fail('You must still be able to read every source and manage this project document.', 403)
   }
   assertDisclosureOriginalAuthor(subject, grantor.userId)

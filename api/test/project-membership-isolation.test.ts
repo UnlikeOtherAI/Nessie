@@ -45,19 +45,20 @@ const selectedTeamOf = (where: Prisma.ProjectWhereInput): string | undefined =>
 const inScope = (project: (typeof projects)[number], where: Prisma.ProjectWhereInput): boolean =>
   project.organizationId === where.organizationId && project.teamId === selectedTeamOf(where)
 
+const matchesMembership = (projectId: string, where: Prisma.ProjectWhereInput): boolean => {
+  const memberOf = (where.members as { some?: { userId?: string } } | undefined)?.some?.userId
+  return memberOf === undefined || projectMembers.some((row) => row.projectId === projectId && row.userId === memberOf)
+}
+
 const makePrisma = (): PrismaClient =>
   ({
     project: {
       count: async ({ where }: { where: Prisma.ProjectWhereInput }) =>
-        projects.filter((project) => project.id === where.id && inScope(project, where)).length,
-      findMany: async ({ where }: { where: Prisma.ProjectWhereInput }) => {
-        const memberOf = (where.members as { some?: { userId?: string } } | undefined)?.some?.userId
-        return projects
-          .filter((project) => inScope(project, where))
-          .filter((project) => memberOf === undefined
-            || projectMembers.some((row) => row.projectId === project.id && row.userId === memberOf))
-          .map((project) => ({ id: project.id }))
-      },
+        projects.filter((project) => project.id === where.id && inScope(project, where)
+          && matchesMembership(project.id, where)).length,
+      findMany: async ({ where }: { where: Prisma.ProjectWhereInput }) => projects
+        .filter((project) => inScope(project, where) && matchesMembership(project.id, where))
+        .map((project) => ({ id: project.id })),
     },
     projectMember: {
       count: async ({ where }: { where: Prisma.ProjectMemberWhereInput }) =>

@@ -571,6 +571,7 @@ export const ADMIN_COMPONENTS = [
       'admin/src/components/features/accounts/',
       'admin/src/components/features/apps/',
       'admin/src/components/features/audit/',
+      'admin/src/components/features/brand-marks.tsx',
       'admin/src/components/features/calendar-sharing/',
       'admin/src/components/features/connected-mail/',
       'admin/src/components/features/dev/',

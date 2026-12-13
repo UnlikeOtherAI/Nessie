@@ -1,4 +1,3 @@
-import './agent-cards.css'
 import { AGENT_CARD_CATALOG_ID, BASIC_CATALOG_ID, type PresentedAgentCardBlock } from '@nessie/schemas'
 import type { PillTone } from '../../primitives/Pill'
 

@@ -225,10 +225,10 @@ databaseTest('MCP and HTTP share tracking permissions, revision checks and perma
   }
   assert.deepEqual(await call('tracking_get', {}), { enabled: true, canManage: false })
   assert.equal((await w.send('PATCH', ROOT + '/tracking', { enabled: false })).statusCode, 403)
-  assert.deepEqual(await call('message_tracking_set', { itemId: id, expectedRevision: 0, enabled: false }),
+  assert.deepEqual(await call('update', { itemId: id, expectedRevision: 0, trackOpens: false }),
     { itemId: id, revision: 1, trackOpens: false, enabled: false })
   assert.equal((await w.item(id)).message.trackOpens, false)
-  assert.equal((await call('message_tracking_set', { itemId: id, expectedRevision: 0, enabled: true }) as
+  assert.equal((await call('update', { itemId: id, expectedRevision: 0, trackOpens: true }) as
     { code: string }).code, 'OUTBOX_REVISION_CONFLICT')
   await w.prisma.teamMember.updateMany({ where: { teamId: w.seed.teamA, userId: w.seed.manager.id },
     data: { role: 'admin' } })

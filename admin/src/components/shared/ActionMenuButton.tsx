@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { ContextMenu, type ContextMenuItem } from '../overlays/ContextMenu'
-import type { PopoverPlacement } from '../overlays/placePopover'
+import type { PopoverPlacement } from '../../lib/popover-placement'
 import { useContextMenu } from '../overlays/useContextMenu'
 import { Icon, type IconName } from '../primitives/icons'
 

@@ -17,25 +17,24 @@ type AttemptSummary = Pick<
   LocalInferenceAttempt,
   'id' | 'runId' | 'bindingId' | 'hostId' | 'hostEpoch' | 'runFence' | 'requestDigest' | 'modelDigest'
   | 'organizationId' | 'boardResearchInputAuthority'
-> & { run?: { ticketWorkId: string | null } | null }
+>
 
 const ATTEMPT_SELECT = {
   id: true, runId: true, bindingId: true, hostId: true, hostEpoch: true, runFence: true, requestDigest: true,
   modelDigest: true, organizationId: true, boardResearchInputAuthority: true,
-  run: { select: { ticketWorkId: true } },
 } as const
 
 const fingerprint = (attempt: AttemptSummary) => hashJsonValue({ id: attempt.id, runId: attempt.runId,
   bindingId: attempt.bindingId, hostId: attempt.hostId, hostEpoch: attempt.hostEpoch, runFence: attempt.runFence,
   requestDigest: attempt.requestDigest, proof: attempt.boardResearchInputAuthority })
 
-const required = async (db: Db, attempt: AttemptSummary): Promise<boolean> => {
+const required = async (db: Db, attempt: AttemptSummary, ticketWorkId?: string | null): Promise<boolean> => {
   if (attempt.boardResearchInputAuthority != null) return true
-  const ticketWorkId = attempt.run !== undefined
-    ? attempt.run?.ticketWorkId ?? null
+  const workId = ticketWorkId !== undefined
+    ? ticketWorkId
     : (await db.run.findUnique({ where: { id: attempt.runId }, select: { ticketWorkId: true } }))?.ticketWorkId ?? null
-  if (!ticketWorkId) return false
-  const work = await db.agentTicketWork.findUnique({ where: { id: ticketWorkId },
+  if (!workId) return false
+  const work = await db.agentTicketWork.findUnique({ where: { id: workId },
     select: { boardResearchAuthorization: true } })
   return !work || work.boardResearchAuthorization != null
 }
@@ -48,9 +47,14 @@ export const prepareBoardResearchAttemptCandidates = async (prisma: PrismaClient
     ...(input.attemptId ? { id: input.attemptId } : { OR: [{ state: { in: ['queued', 'leased'] } },
       ...(input.requestId ? [{ pollRequestId: input.requestId }] : [])] }) },
   orderBy: { createdAt: 'asc' }, take: 101, select: ATTEMPT_SELECT })
+  const unprovenRunIds = [...new Set(candidates.filter(attempt => attempt.boardResearchInputAuthority == null)
+    .map(attempt => attempt.runId))]
+  const runs = unprovenRunIds.length ? await prisma.run.findMany({ where: { id: { in: unprovenRunIds } },
+    select: { id: true, ticketWorkId: true } }) : []
+  const ticketWorkIds = new Map(runs.map(run => [run.id, run.ticketWorkId]))
   const entries = new Map<string, Entry>()
   for (const attempt of candidates) {
-    if (!await required(prisma, attempt)) continue
+    if (!await required(prisma, attempt, ticketWorkIds.get(attempt.runId) ?? null)) continue
     const entry: Entry = { digest: fingerprint(attempt) }
     entries.set(attempt.id, entry)
     try {

@@ -247,11 +247,11 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
       const record = await prisma.commsRecordEntry.create({ data: { organizationId, teamId, endpointId,
         conversationId, streamId, inboundMessageId: message.id, agentId: agent.id, customerAddress: identity.senderKey,
         kind: 'stage', status: 'awaiting_approval', value: { kind: 'stage', stage: 'Qualified' } } })
-      const records = await call('conversation_records_list', { conversationId })
-      assert.equal((await noClients('conversation_records_list', { conversationId })).scope, 'clients_read')
+      const records = await call('conversation_approvals_get', { conversationId })
+      assert.equal((await noClients('conversation_approvals_get', { conversationId })).scope, 'clients_read')
       assert.equal(records.records[0].id, record.id)
       assert.deepEqual(records.records, (await get('/records')).records)
-      assert.equal((await call('conversation_records_list', { conversationId: randomUUID() })).code, 'NOT_FOUND')
+      assert.equal((await call('conversation_approvals_get', { conversationId: randomUUID() })).code, 'NOT_FOUND')
 
       const thread = await prisma.thread.findUniqueOrThrow({ where: { id: prepared.threadId } })
       const clientRecord = { provider: 'deepcrm', teamId, objectId: 'customers', recordId: 'printer' }
@@ -264,15 +264,15 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
         continuationToken: randomUUID(), expiresAt: new Date(Date.now() + 120_000) } })
       await prisma.commsRecordEntry.update({ where: { id: record.id },
         data: { approvalRequestId: decision.id } })
-      const review = { conversationId, approvalId: decision.id }
-      assert.deepEqual(await ro('conversation_proposal_review', review), {
+      const review = { conversationId, approvalId: decision.id, view: 'proposal' }
+      assert.deepEqual(await ro('conversation_approvals_get', review), {
         approvalId: decision.id, proposal, reviewPath: '/comms/conversations/' + conversationId,
       })
-      assert.equal((await noClients('conversation_proposal_review', review)).scope, 'clients_read')
-      assert.equal((await call('conversation_proposal_review', { ...review, conversationId: randomUUID() })).code, 'NOT_FOUND')
+      assert.equal((await noClients('conversation_approvals_get', review)).scope, 'clients_read')
+      assert.equal((await call('conversation_approvals_get', { ...review, conversationId: randomUUID() })).code, 'NOT_FOUND')
       await prisma.approvalRequest.update({ where: { id: decision.id },
         data: { requiredApproverUserId: fixture.outsiderId } })
-      assert.equal((await call('conversation_proposal_review', review)).code, 'NOT_FOUND')
+      assert.equal((await call('conversation_approvals_get', review)).code, 'NOT_FOUND')
       assert.equal((await prisma.approvalRequest.findUniqueOrThrow({ where: { id: decision.id } })).status, 'pending')
 
       const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'waiting_approval' } })
@@ -283,13 +283,13 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
         requiredApproverUserId: memberId, action: 'tool.invoke', reason: 'Review the reply', toolName: 'clients_reply',
         toolCallId: randomUUID(), argsHash: hashJsonValue(args), resumeState: { args },
         continuationToken: randomUUID(), expiresAt: new Date(Date.now() + 120_000) } })
-      const { reviewPath, ...preview } = await call('conversation_draft_approval_get', { conversationId })
+      const { reviewPath, ...preview } = await call('conversation_approvals_get', { view: 'draft', conversationId })
       assert.equal(reviewPath, '/comms/conversations/' + conversationId)
       assert.equal(preview.approvalId, approval.id)
       assert.deepEqual(preview, await get('/draft-approval'))
       await prisma.approvalRequest.update({ where: { id: approval.id },
         data: { requiredApproverUserId: fixture.outsiderId } })
-      assert.equal((await call('conversation_draft_approval_get', { conversationId, approvalId: approval.id })).code, 'NOT_FOUND')
+      assert.equal((await call('conversation_approvals_get', { view: 'draft', conversationId, approvalId: approval.id })).code, 'NOT_FOUND')
       assert.equal(await prisma.mailboxSendAction.count({ where: { connectionId: fixture.mailboxId } }), 0)
     } finally {
       await Promise.all(clients.map(client => client.close()))

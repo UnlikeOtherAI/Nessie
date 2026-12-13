@@ -14,6 +14,7 @@ import { AgentCardPortrait } from './AgentCardPortrait'
 import { AgentCardSecret } from './AgentCardSecret'
 import { cardActionEvent, readCardAction, readChoiceChange } from './agent-card-events'
 import { createAgentCardSurface, fieldKey, pickerChoice, type CardFrame, type AgentCardFieldValue } from './agent-card-surface'
+import './agent-cards.css'
 
 export { choiceAnswerOf, type AgentCardFieldValue } from './agent-card-surface'
 

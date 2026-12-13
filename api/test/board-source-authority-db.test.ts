@@ -148,13 +148,14 @@ databaseTest('a Jira code exchange returns to the original board with the initia
   const path = '/work/projects/fixture/boards/board/settings?tab=sources&connect=jira'
   const callbackOrigin = 'https://api.nessie.test'
   const root = '/api/v1/tasks/board-sources/connections/jira'
+  const callback = '/api/board-sources/connections/jira/callback'
   const wire: string[] = []
   registerBoardSourceAdapter('jira', () => createJiraAdapter({ clientId: 'fixture-app', clientSecret: 'fixture',
     transport: { json: async <T>(request: { url: string; body?: string; headers?: Record<string, string> }) => {
       const path = new URL(request.url).pathname
       wire.push(path)
       if (path === '/oauth/token') {
-        assert.equal(JSON.parse(request.body!).redirect_uri, callbackOrigin + root + '/callback')
+        assert.equal(JSON.parse(request.body!).redirect_uri, callbackOrigin + callback)
         return { access_token: 'synthetic-jira-value', scope: 'read:jira-work' } as T
       }
       assert.equal(request.headers?.Authorization ?? request.headers?.authorization, 'Bearer synthetic-jira-value')
@@ -171,7 +172,7 @@ databaseTest('a Jira code exchange returns to the original board with the initia
     payload: { externalBrowser: false, returnPath: path } })
   assert.equal(start.statusCode, 200)
   const state = new URL(start.json().data.authorizeUrl).searchParams.get('state')!
-  const page = await app.inject({ url: root + '/callback', query: { state, code: 'fixture-code' } })
+  const page = await app.inject({ url: callback, query: { state, code: 'fixture-code' } })
   assert.ok(page.body.includes(origin) && page.body.includes(path))
   assert.ok(!page.body.includes('synthetic-jira-value'))
   assert.deepEqual(wire, ['/oauth/token', '/me'])

@@ -389,7 +389,7 @@ dbTest('OAuth result discovery is specific to the initiating program and live re
   const f = await fixture(t)
   const issued = await pairDevice(f, { approved: ['clients_read'], requested: ['clients_read'] })
   const actorContext = f.actorIn(f.owner.id, f.team.id, f.project.id, issued.credential.id)
-  const result = clientsMailboxConnectTools().find(tool => tool.name.endsWith('_result_get'))!
+  const result = clientsMailboxConnectTools().find(tool => tool.name === 'nessie_clients_channel_connect_get')!
   const call = () => result.run({ prisma: f.prisma, actorContext, scopes: ['clients_read'] } as McpToolContext,
     { provider: 'google' }) as Promise<{ connections: { id: string }[] }>
   const ids = async () => (await call()).connections.map(connection => connection.id)
