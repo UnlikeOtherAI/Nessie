@@ -59,14 +59,16 @@ export const LocalT3Sessions = ({ executorId }: { executorId?: string }) => {
   return query.data.map(list => !executorId && !list.enabled ? null : (
     <section className="grid min-w-0 gap-2" key={list.executorId} data-nessie-private="t3-sessions">
       {executorId ? <Switch label={t('localT3.show')} checked={update.isPending ? update.variables : list.enabled}
-        disabled={update.isPending || (list.serviceOnly && !list.enabled)} onChange={enabled => update.mutate(enabled)} rowContent={
+        disabled={update.isPending || (list.serviceOnly && !list.enabled)}
+        onChange={enabled => update.mutate(enabled)} rowContent={
           <span className="grid gap-1">
             <span className="font-medium">{t('localT3.show')}</span>
             <span className="text-sm text-[color:var(--tx2)]">{t(list.serviceOnly ? 'localT3.serviceOnly' : 'localT3.hint')}</span>
           </span>
         } /> : <h3 className="font-medium">{t('catalog.sources.t3')} · {list.label}</h3>}
       {update.isError ? <p role="alert">{t('localT3.error')}</p> : null}
-      {list.enabled && !list.serviceOnly && !(update.isPending && !update.variables) ? <SessionRows list={list} /> : null}
+      {list.enabled && !list.serviceOnly && !(update.isPending && !update.variables)
+        ? <SessionRows list={list} /> : null}
     </section>
   ))
 }
