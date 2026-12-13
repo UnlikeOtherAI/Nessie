@@ -1,6 +1,6 @@
 # Nessie Agent Standards
 
-This file carries only what every Nessie session needs. Subsystem rules, runbooks, and verification gates live in on-demand skills under `.agents/skills/` (mirrored in `.claude/skills/`) and authoritative docs under `docs/standards/` and `docs/testing/`. **Before changing a subsystem, load its skill from the index below.**
+This file carries only what every Nessie session needs. Subsystem rules, runbooks, and verification gates live in on-demand skills under `.agents/skills/` (with Claude Code wrappers in `.claude/skills/`) and authoritative docs under `docs/standards/` and `docs/testing/`. **Before changing a subsystem, load its skill from the index below.**
 
 ## Rule zero — a capability is not done until a person can reach it
 
