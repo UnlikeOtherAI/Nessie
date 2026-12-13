@@ -5,6 +5,7 @@ import { createDatabaseOperationObserver, createUoaAssuranceResolver, createUoaH
 import { isAdminActor } from '@nessie/schemas'
 import { randomUUID, timingSafeEqual } from 'node:crypto'
 
+import type { PrismaClient } from '@prisma/client'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
 import {
@@ -84,7 +85,7 @@ type MembershipRole = (typeof MEMBERSHIP_ROLES)[number]
  * stays focused on wiring and every file stays under the 500-line cap
  * (AGENTS.md). Behaviour is unchanged — pure code movement.
  */
-export const createServerContext = () => {
+export const createServerContext = (options: { prisma?: PrismaClient } = {}) => {
   const config = loadConfig()
   const authSecret = (() => {
     if (config.auth.secret) return config.auth.secret
@@ -103,7 +104,7 @@ export const createServerContext = () => {
     process.env.DATABASE_URL = config.database.url
   }
   const databaseUrl = process.env.DATABASE_URL
-  const prisma = getPrismaClient({
+  const prisma = options.prisma ?? getPrismaClient({
     connectionLimit: config.database.poolMax,
     log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
     onOperation: createDatabaseOperationObserver({ slowQueryMs: config.database.slowQueryMs }),
@@ -418,7 +419,8 @@ export const createServerContext = () => {
     // rest of the TTL on the very replica that performed the revocation.
     invalidateSessionRevocationCache: isSessionRevokedById.invalidate,
     rateLimiter,
-    disconnectPrismaClient,
+    // The caller owns any Prisma client it supplies.
+    disconnectPrismaClient: options.prisma ? async () => {} : disconnectPrismaClient,
     ...requestHelpers,
     requireProjectModifier,
   }
