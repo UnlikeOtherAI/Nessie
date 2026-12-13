@@ -1,7 +1,8 @@
 import type { Executor, Prisma, PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
-import { DevMachineSettingsUpdateSchema, T3LocalSnapshotSchema, type AuthorizedActionContext,
+import { T3LocalSnapshotSchema, type AuthorizedActionContext,
   type T3SessionList, type T3SessionsReport, type T3SessionsRequest } from '@nessie/schemas'
+import { storedDevSettingsSchema } from './dev-machine-state.js'
 import { machineScope, machineViewer } from './dev-machines.js'
 import { defaultDevSettings, evaluateDevAdmission } from './dev-admission.js'
 import { decryptExecutorCommandJson, encryptExecutorCommandJson, executorCommandDigest } from './executor-command-codec.js'
@@ -15,7 +16,7 @@ type Machine = Awaited<ReturnType<typeof requireDaemonExecutor>>
 // Listing does not consume a slot. The owner's pause, session hours and
 // session switch apply both at receipt and whenever the list is opened.
 const permitsSessions = (machine: Pick<Executor, 'devSettings' | 'devPausedAt' | 'devPausedUntil'>, now: Date) => {
-  const overrides = DevMachineSettingsUpdateSchema.safeParse(machine.devSettings)
+  const overrides = storedDevSettingsSchema.safeParse(machine.devSettings)
   return overrides.success && evaluateDevAdmission({
     settings: { ...defaultDevSettings(), ...overrides.data }, use: 'sessions', running: 0,
     hasAccess: true, ownsWork: true, platform: null, status: 'online', ownerPausedAt: null,
