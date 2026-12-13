@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { once } from 'node:events'
 import test, { type TestContext } from 'node:test'
 
 import { connectHost, connectWorker, machineKeys, socketApp } from './local-inference-socket-harness.js'
@@ -9,7 +10,10 @@ import { connectHost, connectWorker, machineKeys, socketApp } from './local-infe
  * to the worker watching its attempt. Every database call is counted here, so
  * a row or a notification per frame fails these tests.
  */
-const fixture = async (t: TestContext, options: { workerSecret?: string | null } = {}) => {
+const fixture = async (t: TestContext, options: {
+  workerSecret?: string | null
+  firstFrameStamp?: Promise<{ count: number }>
+} = {}) => {
   const keys = machineKeys()
   const hostId = randomUUID()
   const organizationId = randomUUID()
@@ -38,10 +42,10 @@ const fixture = async (t: TestContext, options: { workerSecret?: string | null }
       // The attempt this host already holds when it connects: relayable at once.
       findMany: count('attempt.findMany')([{ id: attemptId, dispatchFence: 1, firstFrameAt: null,
         deadlineAt: new Date(Date.now() + 300_000) }]),
-      updateMany: count('attempt.updateMany')({ count: 1 }),
+      updateMany: count('attempt.updateMany')(options.firstFrameStamp ?? { count: 1 }),
     },
   }
-  const { app } = await socketApp(t, { prisma, ...options })
+  const { app } = await socketApp(t, { prisma, workerSecret: options.workerSecret })
   const hostSocket = await connectHost(app, {
     challenge: 'c'.repeat(43), hostId, organizationId, privateKey: keys.privateKey,
   })
@@ -53,16 +57,19 @@ const fixture = async (t: TestContext, options: { workerSecret?: string | null }
   return { app, attemptId, calls, frame, hostSocket }
 }
 
-test('a watched frame reaches the worker within 50 ms with no row and no notification', async (t) => {
-  const f = await fixture(t)
+test('watched frames reach the worker while the first-frame stamp is pending', async (t) => {
+  const stamp = Promise.withResolvers<{ count: number }>()
+  t.after(() => stamp.resolve({ count: 1 }))
+  const f = await fixture(t, { firstFrameStamp: stamp.promise })
   const worker = await connectWorker(f.app)
   worker.send({ type: 'watch', attemptId: f.attemptId, dispatchFence: 1 })
-  await new Promise((resolve) => setTimeout(resolve, 20))
+  // A pong on the same socket confirms the server processed the preceding watch.
+  const pong = once(worker.socket, 'pong', { signal: AbortSignal.timeout(2_000) })
+  worker.socket.ping()
+  await pong
   for (let sequence = 1; sequence <= 5; sequence += 1) {
-    const sentAt = Date.now()
     f.hostSocket.send(f.hostSocket.frameMessage(f.frame(sequence, sequence === 5)))
     const relayed = await worker.box.next((message) => message.type === 'frame' && message.sequence === sequence)
-    assert.ok(Number(relayed.at) - sentAt < 50, `frame ${sequence} took ${Number(relayed.at) - sentAt} ms`)
     assert.equal(relayed.data, f.frame(sequence).data, 'The frame is relayed exactly as the host sent it.')
     assert.equal(relayed.final, sequence === 5)
   }
