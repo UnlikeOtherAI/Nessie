@@ -329,7 +329,7 @@ export const VoiceSessionRotationSchema = VoiceSessionCredentialSchema.pick({
 })
 export type VoiceSessionRotation = z.infer<typeof VoiceSessionRotationSchema>
 
-/** Body for `POST /api/v1/messaging/voice/sessions/:id/webrtc` — exchanges a browser SDP offer on an active OpenAI session. */
+/** Body for `POST /api/v1/messaging/voice/sessions/:id/webrtc`, which exchanges the browser's SDP offer. */
 export const ConnectVoiceWebrtcRequestSchema = z
   .object({
     sdp: z.string().min(1).max(65_536),
