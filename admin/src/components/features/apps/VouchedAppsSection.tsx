@@ -1,8 +1,6 @@
-import { useState } from 'react'
 import { nessieAppsTotal, useNessieApps } from '../../../facades/apps/hooks'
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
 import { appText } from '../../../i18n/apps'
-import { CatalogueSearchInput } from '../../shared/catalogue/CatalogueSearchInput'
 import { CatalogueShelf } from '../../shared/catalogue/CatalogueShelf'
 import { Section } from '../../shared/PageBody'
 import { AppCard } from './AppCard'
@@ -15,8 +13,7 @@ import { sectionRemainingLabel } from './app-catalogue-view'
  * (`GET /api/apps?vouched=true`); each is the store's own card and opens the
  * app's own page.
  */
-export const VouchedAppsSection = () => {
-  const [query, setQuery] = useState('')
+export const VouchedAppsSection = ({ query, hasIntegrations }: { query: string; hasIntegrations: boolean }) => {
   const debouncedQuery = useDebouncedValue(query, 150)
   const pages = useNessieApps(debouncedQuery)
   const first = pages.data?.pages[0]
@@ -35,22 +32,12 @@ export const VouchedAppsSection = () => {
     )
   }
   // Nothing in the manifest on this instance is no group at all; an empty search still shows its field.
-  if (first && total === 0 && debouncedQuery.trim() === '') return null
+  if (first && total === 0 && (hasIntegrations || !debouncedQuery.trim())) return null
   return (
     <Section
       description={first ? appText('integrations.moreAppsCount', { count: total }) : undefined}
       title={appText('integrations.moreApps')}
     >
-      <div className="flex max-w-md">
-        <CatalogueSearchInput
-          ariaLabel={appText('integrations.moreAppsSearch')}
-          clearLabel={appText('catalogue.clearSearch')}
-          onChange={setQuery}
-          placeholder={appText('integrations.moreAppsSearchPlaceholder')}
-          testIdPrefix="integrations-more-apps"
-          value={query}
-        />
-      </div>
       {answered && apps.length === 0 ? (
         <p className="text-sm text-[color:var(--tx2)]" data-testid="integrations-more-apps-empty">
           {appText('integrations.moreAppsEmpty', { query: answered })}

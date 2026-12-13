@@ -131,8 +131,8 @@
     "intro": "Svaki programer ovo radi jednom za svoj T3 Code. Potreban vam je T3 Code instaliran i prijavljen na vašoj mašini te ta mašina povezana s Nessiejem pomoću aplikacije Nessie Computer.",
     "steps": [
       "U T3 Codeu na toj mašini otvorite <strong>Postavke → Dijeljenje i pristup</strong> i uključite <strong>T3 Connect</strong>, kako bi Nessie mogao doći do njega preko interneta. Na hostu s komandnom linijom pokrenite <code>t3 up</code> i izaberite T3 Connect.",
-      "Kopirajte adresu okruženja: u T3 Codeu, <strong>Postavke → Okruženja</strong>, otvorite meni okruženja i izaberite <strong>Kopiraj MCP URL</strong>. Nessieju treba dio s hostom, bez <code>https://</code> i <code>/mcp</code>.",
-      "U Nessieju otvorite <strong>Dev → Mašine</strong> i pritisnite <strong>Poveži T3 Code</strong> u odjeljku <strong>T3 Code</strong>. Otvara se T3 Code u <strong>Admin › Aplikacije i veze</strong>. Unesite host i povežite se.",
+      "U Nessieju otvorite <strong>Dev → Mašine</strong> i pritisnite <strong>Poveži T3 Code</strong> u odjeljku <strong>T3 Code</strong>.",
+      "Odaberite server koji je pronašao Nessie Computer ili zalijepite MCP URL iz T3 Codea i povežite se.",
       "T3 Code otvara stranicu za prijavu na kojoj je naveden Nessie. Odobrite kodom za uparivanje iz <strong>Postavke → Dijeljenje i pristup</strong> ili iz preglednika koji je već prijavljen u T3 Code. Izaberite <strong>Pod nadzorom</strong> ili način s više pristupa: <strong>Samo za čitanje</strong> ne dozvoljava Nessieju da pokreće niti.",
       "Natrag u <strong>Dev → Mašine</strong>, odjeljak T3 Code kaže da je vaš T3 Code povezan, ali ga Dev još ne koristi. Pritisnite <strong>Koristi za Dev</strong>.",
       "Pod <strong>Radi na</strong> izaberite računar na kojem radi T3 Code. Sati, ograničenje sesija i pauza tog računara tada važe za niti koje agenti tamo pokreću.",

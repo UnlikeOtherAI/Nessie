@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Hubungkan layanan di Aplikasi",
     "steps": [
-      "Buka <strong>Aplikasi › Store publik</strong> lalu cari layanan tersebut. Jika penyedia tepercaya memberi Anda alamat MCP jarak jauh, pilih <strong>Tambah aplikasi khusus</strong>, tempel URL HTTPS ke <strong>Alamat aplikasi</strong>, lalu pilih <strong>Tambah aplikasi</strong>.",
+      "Gunakan kolom pencarian di bagian atas halaman aplikasi. Buka <strong>Aplikasi › Store publik</strong> lalu cari layanan tersebut. Jika penyedia tepercaya memberi Anda alamat MCP jarak jauh, pilih <strong>Tambah aplikasi khusus</strong>, tempel URL HTTPS ke <strong>Alamat aplikasi</strong>, lalu pilih <strong>Tambah aplikasi</strong>.",
       "Pada daftar aplikasi, pilih <strong>Hubungkan untuk Anda</strong> untuk menggunakannya dalam percakapan Anda sendiri. Jika aplikasi menawarkan <strong>Hubungkan untuk proyek atau kanal</strong>, pilih untuk menyiapkan koneksi bagi proyek atau kanal tersebut.",
       "Tinjau koneksi lalu selesaikan login penyedia. Jika aplikasi meminta kunci, pilih <strong>Tambah kunci</strong> lalu masukkan di <strong>Kunci API atau token</strong>. Nessie menyimpannya secara terenkripsi dan tidak menampilkannya lagi.",
       "Untuk koneksi proyek atau kanal, gunakan <strong>Agen dengan akses</strong> untuk memilih agen yang dapat menggunakannya."

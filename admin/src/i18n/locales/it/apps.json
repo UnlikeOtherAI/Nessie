@@ -579,6 +579,7 @@
     "setup": "Consulta i report GA4 e gestisci proprietà, stream di dati, eventi chiave e definizioni personalizzate. Accedi a Google e controlla le autorizzazioni. Ricollega un account di sola lettura per consentire le modifiche."
   },
   "fields": {
+    "t3Host": "Scegli un computer o incolla l’URL MCP da T3 Code.",
     "optional": "{{label}} (facoltativo)",
     "required": "Inseriscilo per collegarti.",
     "unreachable": "Nessie non riesce a raggiungere questo indirizzo. Controllalo e riprova.",

@@ -116,6 +116,7 @@ export const requireDaemonExecutor = async (
       scopeKind: true,
       id: true,
       lastSeenAt: true,
+      t3ConnectObservedAt: true,
       monitorObservedAt: true,
       monitorRequestedUntil: true,
       machinePublicKey: true,

@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Connect bir service içinde Apps",
     "steps": [
-      "Açın <strong>Apps › herkese açık store</strong> ve arama for service. Eğer bir provider siz trust supplied bir remote MCP address, choose <strong>Ekleyin bir custom app</strong>, paste HTTPS URL into <strong>App address</strong> ve select <strong>Ekleyin app</strong>.",
+      "Uygulamalar sayfasının üst kısmında arama yapın. Açın <strong>Apps › herkese açık store</strong> ve arama for service. Eğer bir provider siz trust supplied bir remote MCP address, choose <strong>Ekleyin bir custom app</strong>, paste HTTPS URL into <strong>App address</strong> ve select <strong>Ekleyin app</strong>.",
       "On app listing, choose <strong>Connect for siz</strong> içiçinde use it içinde sizin own konuşmalar. Eğer app offers <strong>Connect for bir proje veya kanal</strong>, choose it içiçinde set up bir connection for that proje veya kanal.",
       "Review connection ve complete provider’s sign-içinde. Eğer app asks for bir key, choose <strong>Ekleyin key</strong> ve enter it içinde <strong>API key veya token</strong>. Nessie stores it encrypted ve does not display it again.",
       "İçiçinde bir proje veya kanal connection, use <strong>ajanlar ile erişim</strong> içiçinde choose which ajanlar ebilir use it."

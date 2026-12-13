@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Ühenda teenus rakendustes Apps",
     "steps": [
-      "Ava <strong>Apps › Public store</strong> ja otsi teenust. Kui usaldusväärne teenusepakkuja andis kaug-MCP aadressi, vali <strong>Add a custom app</strong>, kleebi HTTPS-i URL väljale <strong>App address</strong> ja vali <strong>Add app</strong>.",
+      "Otsi rakenduste lehe ülaosas. Ava <strong>Apps › Public store</strong> ja otsi teenust. Kui usaldusväärne teenusepakkuja andis kaug-MCP aadressi, vali <strong>Add a custom app</strong>, kleebi HTTPS-i URL väljale <strong>App address</strong> ja vali <strong>Add app</strong>.",
       "Vali rakenduse kirjes <strong>Connect for you</strong>, et seda enda vestlustes kasutada. Kui rakendus pakub valikut <strong>Connect for a project or channel</strong>, vali see selle projekti või kanali ühenduse seadistamiseks.",
       "Vaata ühendus üle ja lõpeta teenusepakkuja sisselogimine. Kui rakendus küsib võtit, vali <strong>Add the key</strong> ja sisesta see väljale <strong>API key or token</strong>. Nessie salvestab võtme krüptitult ega kuva seda enam.",
       "Projekti- või kanaliühenduse puhul kasuta valikut <strong>Agents with access</strong>, et valida, millised agendid seda kasutada võivad."

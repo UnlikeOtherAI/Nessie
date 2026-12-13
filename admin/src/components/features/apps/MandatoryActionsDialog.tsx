@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { usePendingMandatoryActions } from '../../../facades/apps/mandatory-actions'
-import { useApp } from '../../../facades/apps/hooks'
 import { appText } from '../../../i18n/apps'
 import { Dialog } from '../../shared/Dialog'
-import { AppConnectDialog } from './AppConnectDialog'
+import { AppConnectById } from './AppConnectById'
 import { AppIcon } from './AppIcon'
 
 /** Mounted inside the authenticated team's query provider, which resets on a team or identity change. */
@@ -12,11 +11,8 @@ export function MandatoryActionsDialog() {
   const [selected, setSelected] = useState<string>()
   const [dismissed, setDismissed] = useState(false)
   const [byName, setByName] = useState(false)
-  const app = useApp(selected)
   const rows = pending.data ?? []
-  const detail = selected && app.data?.id === selected ? app.data : null
-
-  if (detail) return <AppConnectDialog app={detail} open personalOnly onClose={() => {
+  if (selected) return <AppConnectById identifier={selected} personalOnly onClose={() => {
     setSelected(undefined)
     void pending.refetch()
   }} />
@@ -37,12 +33,8 @@ export function MandatoryActionsDialog() {
           <span className="truncate">{row.title}</span>
         </span>
         <button type="button" className="admin-button admin-button-primary"
-          disabled={selected === row.targetId && app.isFetching} onClick={() => {
-            if (selected === row.targetId) void app.refetch()
-            else setSelected(row.targetId)
-          }}>{appText('app.connect')}</button>
+          onClick={() => setSelected(row.targetId)}>{appText('app.connect')}</button>
       </li>)}
     </ul>
-    {selected && app.isError && <p role="alert">{appText('mandatory.loadError')}</p>}
   </Dialog>
 }

@@ -131,8 +131,8 @@
     "intro": "Minden fejlesztő egyszer végzi el ezt a saját T3 Code-jához. Telepített és bejelentkezett T3 Code kell a gépén, és az a gép Nessie Computerrel csatlakozzon a Nessie-hez.",
     "steps": [
       "Az adott gépen a T3 Code-ban nyissa meg a <strong>Beállítások → Megosztás és hozzáférés</strong> részt, és kapcsolja be a <strong>T3 Connect</strong> funkciót, hogy a Nessie az interneten elérje. Parancssoros gazdagépen futtassa a <code>t3 up</code> parancsot, és válassza a T3 Connectet.",
-      "Másolja ki a környezet címét: a T3 Code-ban a <strong>Beállítások → Környezetek</strong> alatt nyissa meg a környezet menüjét, és válassza az <strong>MCP URL másolása</strong> lehetőséget. A Nessie-nek a gazdagépnév kell, a <code>https://</code> és a <code>/mcp</code> nélkül.",
-      "A Nessie-ben nyissa meg a <strong>Dev → Gépek</strong> oldalt, és a <strong>T3 Code</strong> részben nyomja meg a <strong>T3 Code csatlakoztatása</strong> gombot. A T3 Code az <strong>Admin › Alkalmazások és kapcsolatok</strong> alatt nyílik meg. Írja be a gazdagépnevet, és csatlakozzon.",
+      "A Nessie-ben nyissa meg a <strong>Dev → Gépek</strong> oldalt, és a <strong>T3 Code</strong> részben nyomja meg a <strong>T3 Code csatlakoztatása</strong> gombot.",
+      "Válasszon egy, a Nessie Computer által észlelt kiszolgálót, vagy illessze be a T3 Code MCP URL-címét, majd csatlakozzon.",
       "A T3 Code megnyit egy bejelentkezési oldalt, amely a Nessie-t nevezi meg. Hagyja jóvá a <strong>Beállítások → Megosztás és hozzáférés</strong> alatti párosítási kóddal, vagy egy már bejelentkezett böngészőből. Válassza a <strong>Felügyelt</strong> vagy egy több hozzáférést adó módot: a <strong>Csak olvasás</strong> nem engedi, hogy a Nessie szálakat indítson.",
       "Visszatérve a <strong>Dev → Gépek</strong> oldalra, a T3 Code rész jelzi, hogy a T3 Code csatlakozik, de a Dev még nem használja. Nyomja meg a <strong>Használat a Devhez</strong> gombot.",
       "Az <strong>Ezen fut</strong> alatt válassza ki a számítógépet, amelyen a T3 Code fut. Ezután annak a gépnek az órái, munkamenet-korlátja és szüneteltetése érvényes az ügynökök által ott indított szálakra.",

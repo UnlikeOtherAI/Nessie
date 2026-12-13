@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Dienst unter Apps verbinden",
     "steps": [
-      "Öffnen Sie <strong>Apps › Öffentlicher Store</strong> und suchen Sie nach dem Dienst. Wenn ein vertrauenswürdiger Anbieter eine Remote-MCP-Adresse bereitgestellt hat, wählen Sie <strong>Benutzerdefinierte App hinzufügen</strong>, fügen Sie die HTTPS-URL unter <strong>App-Adresse</strong> ein und wählen Sie <strong>App hinzufügen</strong>.",
+      "Die Suche befindet sich oben auf der Seite „Apps“. Öffnen Sie <strong>Apps › Öffentlicher Store</strong> und suchen Sie nach dem Dienst. Wenn ein vertrauenswürdiger Anbieter eine Remote-MCP-Adresse bereitgestellt hat, wählen Sie <strong>Benutzerdefinierte App hinzufügen</strong>, fügen Sie die HTTPS-URL unter <strong>App-Adresse</strong> ein und wählen Sie <strong>App hinzufügen</strong>.",
       "Wählen Sie im App-Eintrag <strong>Für mich verbinden</strong>, um den Dienst in Ihren eigenen Unterhaltungen zu verwenden. Bietet die App <strong>Für ein Projekt oder einen Kanal verbinden</strong> an, wählen Sie es, um eine Verbindung für dieses Projekt oder diesen Kanal einzurichten.",
       "Prüfen Sie die Verbindung und schließen Sie die Anmeldung beim Anbieter ab. Wenn die App einen Schlüssel anfordert, wählen Sie <strong>Schlüssel hinzufügen</strong> und geben Sie ihn unter <strong>API-Schlüssel oder Token</strong> ein. Nessie speichert ihn verschlüsselt und zeigt ihn nicht erneut an.",
       "Verwenden Sie bei einer Projekt- oder Kanalverbindung die Option <strong>Agents mit Zugriff</strong>, um festzulegen, welche Agents die Verbindung verwenden dürfen."

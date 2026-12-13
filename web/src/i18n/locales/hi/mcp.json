@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Apps में सेवा कनेक्ट करें",
     "steps": [
-      "<strong>Apps › Public store</strong> खोलकर सेवा खोजें। भरोसेमंद प्रोवाइडर ने रिमोट MCP पता दिया हो तो <strong>Add a custom app</strong> चुनें, HTTPS URL को <strong>App address</strong> में चिपकाएँ और <strong>Add app</strong> चुनें।",
+      "ऐप्स पेज में सबसे ऊपर खोजें। <strong>Apps › Public store</strong> खोलकर सेवा खोजें। भरोसेमंद प्रोवाइडर ने रिमोट MCP पता दिया हो तो <strong>Add a custom app</strong> चुनें, HTTPS URL को <strong>App address</strong> में चिपकाएँ और <strong>Add app</strong> चुनें।",
       "ऐप लिस्टिंग में अपनी बातचीत में इस्तेमाल करने के लिए <strong>Connect for you</strong> चुनें। ऐप <strong>Connect for a project or channel</strong> दे तो उस प्रोजेक्ट या चैनल के लिए कनेक्शन सेट करने को चुनें।",
       "कनेक्शन की समीक्षा करें और प्रोवाइडर का साइन-इन पूरा करें। ऐप कुंजी माँगे तो <strong>Add the key</strong> चुनें और उसे <strong>API key or token</strong> में दर्ज करें। Nessie इसे एन्क्रिप्ट करके सहेजती है और फिर नहीं दिखाती।",
       "प्रोजेक्ट या चैनल कनेक्शन के लिए <strong>Agents with access</strong> से चुनें कि कौन-से एजेंट इसका उपयोग कर सकते हैं।"

@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Tengdu þjónustu í Apps",
     "steps": [
-      "Opnaðu <strong>Apps › Public store</strong> og leitaðu að þjónustunni. Ef veitandi sem þú treystir útvegaði fjartengt MCP-vistfang skaltu velja <strong>Add a custom app</strong>, líma HTTPS-URL-ið í <strong>App address</strong> og velja <strong>Add app</strong>.",
+      "Leitaðu efst á forritasíðunni. Opnaðu <strong>Apps › Public store</strong> og leitaðu að þjónustunni. Ef veitandi sem þú treystir útvegaði fjartengt MCP-vistfang skaltu velja <strong>Add a custom app</strong>, líma HTTPS-URL-ið í <strong>App address</strong> og velja <strong>Add app</strong>.",
       "Í forritsfærslunni skaltu velja <strong>Connect for you</strong> til að nota það í þínum eigin samtölum. Ef forritið býður upp á <strong>Connect for a project or channel</strong> skaltu velja það til að setja upp tengingu fyrir verkefnið eða rásina.",
       "Farðu yfir tenginguna og ljúktu innskráningu veitandans. Ef forritið biður um lykil skaltu velja <strong>Add the key</strong> og slá hann inn í <strong>API key or token</strong>. Nessie geymir hann dulkóðaðan og sýnir hann ekki aftur.",
       "Fyrir verkefnis- eða rástengingu skaltu nota <strong>Agents with access</strong> til að velja hvaða umboðsmenn mega nota hana."

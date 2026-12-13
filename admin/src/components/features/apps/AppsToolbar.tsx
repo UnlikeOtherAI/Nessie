@@ -1,8 +1,6 @@
 import type { AppCategory } from '@nessie/schemas'
 import { TabBar } from '../../primitives/TabBar'
 import { CatalogueCategorySelect } from '../../shared/catalogue/CatalogueCategorySelect'
-import { CatalogueSearchInput } from '../../shared/catalogue/CatalogueSearchInput'
-import { CatalogueToolbar } from '../../shared/catalogue/CatalogueToolbar'
 import {
   appCategoryOptions,
   type AppCategorySectionModel,
@@ -16,26 +14,20 @@ type AppsToolbarProps = {
   filter: AppFilter
   filterOptions: AppFilterOption[]
   onFilterChange: (filter: AppFilter) => void
-  onQueryChange: (query: string) => void
   onSelectCategory: (category: AppCategory | null) => void
-  query: string
   sections: readonly AppCategorySectionModel[]
 }
 
-// Apps' words and counts in the store's one toolbar: search, the All/Installed
-// filter, and the category dropdown at the far right.
 export const AppsToolbar = ({
   activeCategory,
   filter,
   filterOptions,
   onFilterChange,
-  onQueryChange,
   onSelectCategory,
-  query,
   sections,
 }: AppsToolbarProps) => (
-  <CatalogueToolbar
-    filter={(
+  <div className="mb-5 grid min-w-0 items-center gap-3 sm:flex sm:justify-between">
+    <div data-testid="apps-filter">
       <TabBar
         ariaLabel={appText('catalogue.filter')}
         fullWidth
@@ -44,28 +36,13 @@ export const AppsToolbar = ({
         role="radiogroup"
         value={filter}
       />
-    )}
-    filterTestId="apps-filter"
-    layerClass="z-20"
-    search={(
-      <CatalogueSearchInput
-        ariaLabel={appText('catalogue.search')}
-        clearLabel={appText('catalogue.clearSearch')}
-        onChange={onQueryChange}
-        placeholder={appText('catalogue.searchPlaceholder')}
-        testIdPrefix="apps"
-        value={query}
-      />
-    )}
-    select={(
-      <CatalogueCategorySelect
-        activeCategory={activeCategory}
-        ariaLabel={appText('catalogue.filterCategory')}
-        onSelect={onSelectCategory}
-        options={appCategoryOptions(sections)}
-        testIdPrefix="apps"
-      />
-    )}
-    testId="apps-toolbar"
-  />
+    </div>
+    <CatalogueCategorySelect
+      activeCategory={activeCategory}
+      ariaLabel={appText('catalogue.filterCategory')}
+      onSelect={onSelectCategory}
+      options={appCategoryOptions(sections)}
+      testIdPrefix="apps"
+    />
+  </div>
 )

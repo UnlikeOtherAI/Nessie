@@ -131,8 +131,8 @@
     "intro": "Iga arendaja teeb seda oma T3 Code'i jaoks ühe korra. T3 Code peab olema sinu masinas paigaldatud ja sisse logitud ning masin Nessie Computeri kaudu Nessiega ühendatud.",
     "steps": [
       "Ava selle masina T3 Code'is <strong>Settings → Sharing & access</strong> (Seaded → Jagamine ja ligipääs) ja lülita sisse <strong>T3 Connect</strong>, et Nessie pääseks sinna interneti kaudu. Käsurealises hostis käivita <code>t3 up</code> ja vali T3 Connect.",
-      "Kopeeri keskkonna aadress: ava T3 Code'is <strong>Settings → Environments</strong> (Seaded → Keskkonnad), ava keskkonna menüü ja vali <strong>Copy MCP URL</strong> (Kopeeri MCP URL). Nessie vajab hosti osa, ilma <code>https://</code> ja <code>/mcp</code> osadeta.",
-      "Ava Nessies <strong>Dev → Machines</strong> ja vajuta jaotises <strong>T3 Code</strong> nuppu <strong>Connect T3 Code</strong> (Ühenda T3 Code). See avab T3 Code'i kohas <strong>Admin › Apps and connections</strong> (Haldus › Rakendused ja ühendused). Sisesta host ja ühenda.",
+      "Ava Nessies <strong>Dev → Machines</strong> ja vajuta jaotises <strong>T3 Code</strong> nuppu <strong>Connect T3 Code</strong> (Ühenda T3 Code).",
+      "Vali Nessie Computeri tuvastatud server või kleebi T3 Code’i MCP URL ja loo ühendus.",
       "T3 Code avab sisselogimislehe, millel on nimetatud Nessie. Kinnita see sidumiskoodiga kohast <strong>Settings → Sharing & access</strong> või brauserist, mis on juba T3 Code'i sisse logitud. Vali <strong>Supervised</strong> (Järelevalvega) või suurema ligipääsuga režiim: <strong>Read only</strong> (Ainult lugemiseks) ei lase Nessiel lõimi alustada.",
       "Tagasi kohas <strong>Dev → Machines</strong> ütleb T3 Code'i jaotis, et sinu T3 Code on ühendatud, kuid Dev ei kasuta seda veel. Vajuta <strong>Use for Dev</strong> (Kasuta Devis).",
       "Väljal <strong>Runs on</strong> vali arvuti, milles T3 Code töötab. Seejärel kehtivad selle arvuti ajad, seansipiir ja peatamine lõimedele, mida agendid seal alustavad.",

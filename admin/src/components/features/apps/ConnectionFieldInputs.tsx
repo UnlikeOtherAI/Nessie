@@ -18,6 +18,7 @@ export const ConnectionFieldInputs = ({
   errors,
   fields,
   firstFieldRef,
+  help,
   onChange,
   values,
 }: {
@@ -26,6 +27,7 @@ export const ConnectionFieldInputs = ({
   errors: Readonly<Record<string, string>>
   fields: readonly ConnectionField[]
   firstFieldRef?: Ref<HTMLInputElement>
+  help?: Readonly<Record<string, string>>
   onChange: (key: string, value: string) => void
   values: Readonly<Record<string, string>>
 }) => (
@@ -33,7 +35,7 @@ export const ConnectionFieldInputs = ({
     {fields.map((field, index) => (
       <FormField
         error={errors[field.key]}
-        help={connectionFieldHelp(field, appName)}
+        help={help?.[field.key] ?? connectionFieldHelp(field, appName)}
         key={field.key}
         label={connectionFieldLabel(field, appName)}
         required={field.required}

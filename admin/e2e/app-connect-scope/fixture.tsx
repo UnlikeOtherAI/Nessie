@@ -16,7 +16,7 @@ import { mandatoryFixture } from './mandatory-fixture'
 import { MandatoryActionsDialog } from '../../src/components/features/apps/MandatoryActionsDialog'
 
 import { AppAgentAccessList } from '../../src/components/features/apps/AppAgentAccessList'
-import { IntegrationsShelf } from '../../src/components/features/apps/IntegrationsShelf'
+import { AppsPage } from '../../src/pages/AppsPage'
 import { AppDetailHero } from '../../src/components/features/apps/AppDetailHero'
 import { AppConnectTab } from '../../src/components/features/apps/AppConnectTab'
 import { useApp } from '../../src/facades/apps/hooks'
@@ -476,7 +476,7 @@ const Fixture = () => {
           onStartEdit={() => undefined} onChangeEditingContent={() => undefined} onSubmitEdit={() => undefined}
           onCancelEdit={() => undefined} onAddReaction={() => undefined} onConfirmDelete={() => undefined}
           resolveReactorName={() => 'Fixture owner'}
-        /> : connectorView === 'shelf' ? <IntegrationsShelf onBrowseAll={() => undefined} />
+        /> : connectorView === 'shelf' ? <AppsPage />
           : connectorView === 'mandatory' ? <MandatoryActionsDialog />
           : connectorView === 'edit-audience' || connectorView === 'account-modes' ? <EditableAccounts />
           : connectorView === 'slack-page' ? <Routes>

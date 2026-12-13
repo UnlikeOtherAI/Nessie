@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Search Apps and connect T3 Code from Machines",
+  "changes": [
+    "Search at the top of Apps and keep your search when switching between verified apps and the public store.",
+    "Connect T3 Code without leaving Machines. The same sign-in dialog shows progress, success and recovery options on mobile and web.",
+    "Nessie Computer can suggest a running T3 Connect server when your permissions allow it. Use for Dev links a matching computer so its session limits, hours and pauses apply."
+  ]
+}

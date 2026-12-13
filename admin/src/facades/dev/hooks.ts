@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   DevEnvironmentSchema,
+  T3ComputersSchema,
   DevEnvironmentsResponseSchema,
   DevMachineSettingsSchema,
   DevMachinesResponseSchema,
@@ -81,6 +82,21 @@ export const useDevSessionLogOlder = (sessionId: string) => {
       DevSessionLogSchema,
     ),
   })
+}
+
+export const useT3Computers = (enabled: boolean) => {
+  const api = useApiClient()
+  const context = useContextKey()
+  const query = useQuery({
+    queryKey: devKeys.t3Computers(context),
+    enabled,
+    gcTime: 0,
+    retry: false,
+    queryFn: () => api.get('/api/dev/machines/t3-connect', T3ComputersSchema),
+    refetchInterval: LIVE_RECHECK_MS,
+    refetchIntervalInBackground: false,
+  })
+  return enabled && !query.isError && !query.isPlaceholderData ? query.data ?? [] : []
 }
 
 export const useDevMachines = (enabled = true) => {
