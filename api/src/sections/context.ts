@@ -19,7 +19,9 @@ export function createSectionContext(app: FastifyInstance, deps: RouteDeps, opti
     get clients() { return clients ??= createClientsRuntime(app, deps, options) },
     get memories() { return memories ??= createAgentMemoriesDeps(deps) },
     get spreadsheetContext() { return spreadsheet ??= createSpreadsheetRouteContext(deps) },
-    get dashboardCredentials() { return dashboard ??= createDashboardCredentialStore(deps.prisma, deps.encryptionKeyRing) },
+    get dashboardCredentials() {
+      return dashboard ??= createDashboardCredentialStore(deps.prisma, deps.encryptionKeyRing)
+    },
   }
 }
 

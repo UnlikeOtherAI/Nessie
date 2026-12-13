@@ -220,7 +220,7 @@ export const decideFinding = async (
 /** The statuses a publisher may throw away: anything open but a version in review, which is taken back first. */
 const DISCARDABLE = new Set(['preparing', 'failed', 'draft', 'changes_requested'])
 
-/** `DELETE /api/v1/agents/agent-store/versions/:versionId` — the version is kept as `discarded`; its items are deleted. */
+/** `DELETE /api/v1/agents/agent-store/versions/:versionId` — Keep the discarded version and delete its items. */
 export const discardVersion = async (
   prisma: PrismaClient,
   deps: AgentStoreDeps,
@@ -246,7 +246,7 @@ export const discardVersion = async (
   return { listingId: managed.listing.id, number: managed.version.number }
 }
 
-/** `POST /api/v1/agents/agent-store/versions/:versionId/take-back` — a submission returns to its publisher as a draft. */
+/** `POST /api/v1/agents/agent-store/versions/:versionId/take-back` — Return the submission as a draft. */
 export const takeBackVersion = async (
   prisma: PrismaClient,
   deps: AgentStoreDeps,

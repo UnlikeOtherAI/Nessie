@@ -229,7 +229,7 @@ const policyTarget = (agentId: string) => {
 
 // ─── The app page ───────────────────────────────────────────────────────────
 
-/** `/api/v1/integrations/apps/deep-crm` as a Sales member reads it: the team's managed instance is its one connection. */
+/** `/api/v1/integrations/apps/deep-crm` shows Sales members one connection, the team's managed instance. */
 const deepCrmApp = (): AppDetailRecord => AppDetailRecordSchema.parse({
   agentsWithAccess: [
     { agentId: AGENT, name: 'Sales Assistant', role: 'Account research' },
@@ -254,7 +254,7 @@ const deepCrmApp = (): AppDetailRecord => AppDetailRecordSchema.parse({
   websiteUrl: null,
 })
 
-/** The registry rows `/api/v1/integrations/mcp/tools` lists for the owner: the explicit and standard rows of Sales' instance. */
+/** `/api/v1/integrations/mcp/tools` lists the Sales instance's explicit and standard tools for the owner. */
 const registryRows = () => teams[0]!.groups.flatMap((group) => group.rows).map((row) => ({
   builtin: false, bundleId: null, createdAt: ago(600), createdBy: 'system', description: row.description,
   enabled: true, grants: [], id: row.id, inputSchema: { type: 'object' }, label: row.name,
