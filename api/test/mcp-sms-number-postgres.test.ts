@@ -148,10 +148,11 @@ async function numberFixture(t: test.TestContext) {
 
 test('paired number and call tools require their declared scopes and team authority', async t => {
   const { origin, narrow, member, cases, invoke, settings, numberId, siblingToken } = await numberFixture(t)
-  await Promise.all(Object.entries(cases).map(async ([name, args]) => {
+  // Each request performs live team admission against the same database.
+  for (const [name, args] of Object.entries(cases)) {
     const refusal = await call(origin, narrow, name, args)
     assert.equal(refusal.scope, scopes[name], `${name}: ${JSON.stringify(refusal)}`)
-  }))
+  }
   assert.equal(nessieMcpTools().find(tool => tool.name === 'nessie_clients_sms_number_update')?.effectForInput?.({ action: 'release' }), 'delete')
   for (const name of ['sms_number_settings_set', 'sms_number_pause', 'sms_number_release', 'sms_number_routing_set',
     'sms_number_messaging_set', 'sms_number_destination_set', 'sms_number_operation_recover', 'sms_inbox_access'] as const) {
