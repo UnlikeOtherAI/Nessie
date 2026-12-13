@@ -353,7 +353,7 @@ export const AgentListingItemSummarySchema = z.object({
 })
 export type AgentListingItemSummary = z.infer<typeof AgentListingItemSummarySchema>
 
-/** `GET /api/v1/agents/agent-store/listings/:slug/items` — the published version's items; `listing` is not among them. */
+/** `GET /api/v1/agents/agent-store/listings/:slug/items` returns the published version's items without `listing`. */
 export const AgentListingItemsResponseSchema = z.object({
   items: z.array(AgentListingItemSummarySchema),
 })
