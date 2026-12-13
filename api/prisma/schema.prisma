@@ -8335,6 +8335,9 @@ model Executor {
   /// SQL NULL means this executor has never reported, which is a different
   /// fact from an empty array: that is a daemon that reports and names no
   /// server. Nothing may collapse the two.
+  /// Last signed T3 Connect suggestion, scoped to the current private pairing.
+  t3ConnectHost          String?                         @map("t3_connect_host")
+  t3ConnectObservedAt    DateTime?                       @map("t3_connect_observed_at")
   localMcp               Json?                           @map("local_mcp")
   monitorCiphertext     String?                         @map("monitor_ciphertext") @db.Text
   monitorObservedAt     DateTime?                       @map("monitor_observed_at")

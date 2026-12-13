@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Povežite storitev v Aplikacijah",
     "steps": [
-      "Odprite <strong>Aplikacije › Javna trgovina</strong> in poiščite storitev. Če vam je ponudnik, ki mu zaupate, poslal naslov oddaljenega MCP, izberite <strong>Dodaj aplikacijo po meri</strong>, prilepite URL HTTPS v <strong>Naslov aplikacije</strong> in izberite <strong>Dodaj aplikacijo</strong>.",
+      "Iščite na vrhu strani z aplikacijami. Odprite <strong>Aplikacije › Javna trgovina</strong> in poiščite storitev. Če vam je ponudnik, ki mu zaupate, poslal naslov oddaljenega MCP, izberite <strong>Dodaj aplikacijo po meri</strong>, prilepite URL HTTPS v <strong>Naslov aplikacije</strong> in izberite <strong>Dodaj aplikacijo</strong>.",
       "Na seznamu aplikacije izberite <strong>Poveži zase</strong>, da jo uporabite v svojih pogovorih. Če aplikacija ponuja <strong>Poveži za projekt ali kanal</strong>, jo izberite, da nastavite povezavo za ta projekt ali kanal.",
       "Preglejte povezavo in dokončajte prijavo ponudnika. Če aplikacija zahteva ključ, izberite <strong>Dodaj ključ</strong> in ga vnesite v <strong>Ključ API-ja ali žeton</strong>. Nessie ga shrani šifrirano in ga ne prikaže znova.",
       "Pri povezavi projekta ali kanala uporabite <strong>Agenti z dostopom</strong>, da izberete agente, ki jo lahko uporabljajo."

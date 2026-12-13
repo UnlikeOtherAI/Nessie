@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Ceangail seirbhís in Apps",
     "steps": [
-      "Oscail <strong>Apps › Public store</strong> agus cuardaigh an tseirbhís. Má sholáthair soláthraí a bhfuil muinín agat as seoladh MCP cianda, roghnaigh <strong>Add a custom app</strong>, greamaigh an URL HTTPS in <strong>App address</strong> agus roghnaigh <strong>Add app</strong>.",
+      "Cuardaigh ag barr leathanach na n-aipeanna. Oscail <strong>Apps › Public store</strong> agus cuardaigh an tseirbhís. Má sholáthair soláthraí a bhfuil muinín agat as seoladh MCP cianda, roghnaigh <strong>Add a custom app</strong>, greamaigh an URL HTTPS in <strong>App address</strong> agus roghnaigh <strong>Add app</strong>.",
       "Ar liostú na haipe, roghnaigh <strong>Connect for you</strong> chun í a úsáid i do chomhráite féin. Má thairgeann an aip <strong>Connect for a project or channel</strong>, roghnaigh é chun ceangal don tionscadal nó don chainéal sin a shocrú.",
       "Déan athbhreithniú ar an gceangal agus críochnaigh síniú isteach an tsoláthraí. Má iarrann an aip eochair, roghnaigh <strong>Add the key</strong> agus cuir isteach í in <strong>API key or token</strong>. Stórálann Nessie í criptithe agus ní thaispeánann sé arís í.",
       "Maidir le ceangal tionscadail nó cainéil, úsáid <strong>Agents with access</strong> chun na gníomhairí is féidir é a úsáid a roghnú."

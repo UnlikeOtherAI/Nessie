@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { T3ConnectHostSchema } from '@nessie/executor-protocol/executor'
 
 import { DevEnvironmentSchema } from './dev-work.js'
 import { WorkingHoursSchema } from './working-hours.js'
@@ -123,6 +124,15 @@ export const DevAllowanceSchema = z.object({
   resetsAt: time.nullable(),
 }).strict()
 export type DevAllowance = z.infer<typeof DevAllowanceSchema>
+
+// Only the personal connection dialog asks for these addresses. They must
+// never enter machine inventory, ticket placement or agent responses.
+export const T3ComputersSchema = z.array(z.object({
+  id: z.string().uuid(),
+  label: z.string().max(200),
+  t3ConnectHost: T3ConnectHostSchema,
+}).strict()).max(200)
+export type T3Computer = z.infer<typeof T3ComputersSchema>[number]
 
 export const DevMachineSchema = z.object({
   id: z.string().uuid(),

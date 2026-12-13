@@ -1,4 +1,4 @@
-import { SHOPIFY_ADMIN_CATALOG_ID } from '@nessie/schemas'
+import { DEV_T3_CATALOG_ID, SHOPIFY_ADMIN_CATALOG_ID } from '@nessie/schemas'
 import { AppAudienceField, audienceDraft, audienceReady } from './AppAudienceField'
 import { useEffect, useRef, useState } from 'react'
 import type { AppConnectionSummaryRecord, AppSummaryRecord } from '@nessie/schemas'
@@ -19,6 +19,8 @@ import { MandatoryAppSettings } from './MandatoryAppSettings'
 import { AppIcon } from './AppIcon'
 import { AppConnectionGuide } from './AppConnectionGuide'
 import { AppSecretDialog } from './AppSecretDialog'
+import { useT3Computers } from '../../../facades/dev/hooks'
+import { T3ComputerPicker, t3HostInput } from './T3ConnectField'
 import { ConnectionFieldInputs } from './ConnectionFieldInputs'
 import { AppOwnClientForm, AppRedirectUri } from './AppOwnClientForm'
 import { checkConnectionFields } from './connection-field-copy'
@@ -41,6 +43,7 @@ type AppConnectDialogProps = {
   initialScope?: AppConnectScopeChoice
   personalOnly?: boolean
   onClose: () => void
+  onConnected?: (connectionId: string) => void
   open: boolean
   /** An existing row to reauthorize through the same progress surface. */
   reconnectConnection?: AppConnectionSummaryRecord | null
@@ -51,11 +54,19 @@ export const AppConnectDialog = ({
   initialScope = 'user',
   personalOnly: personalRequired = false,
   onClose,
+  onConnected,
   open,
   reconnectConnection = null,
 }: AppConnectDialogProps) => {
+  const t3 = app.id === DEV_T3_CATALOG_ID && app.connectionFields?.some(field => field.key === 'instanceHost')
+  const [selectedComputer, selectComputer] = useState<string>()
+  const computers = useT3Computers(Boolean(t3 && open && !reconnectConnection))
+  const computer = selectedComputer ? computers.find(row => row.id === selectedComputer) : computers[0]
+  const [typed, setFieldValues] = useState<Record<string, string>>({})
+  const host = typed.instanceHost ?? computer?.t3ConnectHost
   const personalOnly = personalRequired || app.id === SHOPIFY_ADMIN_CATALOG_ID
-  const connect = useAppConnectFlow({ slug: app.slug ?? app.id })
+    || computers.some(row => row.t3ConnectHost === host)
+  const connect = useAppConnectFlow({ slug: app.slug ?? app.id, expectsSignIn: app.authMethod === 'oauth2' })
   const confirmRef = useRef<HTMLButtonElement>(null)
   const [secretConnectionId, setSecretConnectionId] = useState<string | null>(null)
   // Deliberately NOT a `useTabParam` host (docs/navigation/overview.md §1, "Tab
@@ -64,7 +75,7 @@ export const AppConnectDialog = ({
   // URL would outlive the dialog, survive its cancellation and collide with
   // the tab of whatever page the dialog was opened from.
   const [chosenAudience, setAudience] = useState(() => audienceDraft(initialScope))
-  // A requirement assigns a personal connection to each member, regardless of the assigning admin's scope.
+  // A requirement or a privately discovered host always starts a personal connection.
   const audience = personalOnly ? audienceDraft('user') : chosenAudience
   const customId = useRef<string | null>(null)
   const scopeChoice = audience.choice
@@ -81,7 +92,8 @@ export const AppConnectDialog = ({
   // before the sign-in opens, and so does a remote MCP server whose address the
   // fields build (`fieldsBeforeConnect`); a key-based app asks in the key dialog.
   const signInFields = app.authMethod === 'oauth2' || app.fieldsBeforeConnect ? app.connectionFields ?? [] : []
-  const [fieldValues, setFieldValues] = useState<Record<string, string>>({})
+  // Compute the suggestion separately. Polling must never replace an edit, even a deliberate clear.
+  const fieldValues = t3 && host !== undefined ? { ...typed, instanceHost: host } : typed
   const [accountLabel, setAccountLabel] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   useEffect(() => {
@@ -99,13 +111,21 @@ export const AppConnectDialog = ({
     setAudience(audienceDraft())
     customId.current = null
     setAccountLabel('')
+    selectComputer(undefined)
     setFieldValues({})
     setFieldErrors({})
     setSecretConnectionId(null)
     onClose()
   }
 
-  const { phase } = connect.state
+  const { phase, connectionId } = connect.state
+  const notified = useRef<string | null>(null)
+  useEffect(() => {
+    if (phase === 'idle') notified.current = null
+    if (phase !== 'connected' || !connectionId || notified.current === connectionId) return
+    notified.current = connectionId
+    onConnected?.(connectionId)
+  }, [connectionId, onConnected, phase])
   const publisher = connectPublisherLine(app)
   const expectationFromCatalogue = connectAuthExpectation(app)
   const authExpectation =
@@ -127,6 +147,35 @@ export const AppConnectDialog = ({
           </span>
         ) : publisher ?? undefined}
         dismissDisabled={phase === 'probing' || phase === 'verifying'}
+        footer={phase === 'idle' && !reconnectConnection ? (
+          <div className="flex flex-wrap justify-end gap-2">
+            <button className="admin-button admin-button-secondary" onClick={handleClose} type="button">
+              {appText('connect.cancel')}
+            </button>
+            <button
+              className="admin-button admin-button-primary"
+              data-testid="app-connect-confirm"
+              disabled={!audienceReady(audience)}
+              onClick={() => {
+                if (!audienceReady(audience)) return
+                const checked = checkConnectionFields(signInFields, fieldValues, app.displayName)
+                setFieldErrors(checked.errors)
+                if (Object.keys(checked.errors).length) return
+                connect.connect({
+                  scopeType: scopeChoice,
+                  ...(scopeChoice === 'custom' ? { scopeId: customId.current ??= crypto.randomUUID(), customAudience: audience.recipients }
+                    : audience.scopeId ? { scopeId: audience.scopeId } : {}),
+                  ...(accountLabel.trim() ? { accountLabel: accountLabel.trim() } : {}),
+                  ...(signInFields.length ? { connectionFields: checked.values } : {}),
+                })
+              }}
+              ref={confirmRef}
+              type="button"
+            >
+              {appText('connect.connectTitle', { name: app.displayName })}
+            </button>
+          </div>
+        ) : undefined}
         initialFocusRef={phase === 'idle' ? confirmRef : undefined}
         onClose={handleClose}
         open={open}
@@ -141,9 +190,31 @@ export const AppConnectDialog = ({
         {phase === 'idle' && !reconnectConnection ? (
           <div className="grid gap-4" data-testid="app-connect-review">
             <AppConnectionGuide appSlug={app.slug} />
-            <p className="text-sm text-[color:var(--tx2)]">
-              {appText('connect.review')}
-            </p>
+            {signInFields.length ? (
+              <div className="grid gap-4" data-testid="app-connect-fields">
+                {t3 && <T3ComputerPicker computers={computers}
+                  selectedId={computers.find(row => row.t3ConnectHost === host)?.id}
+                  onSelect={id => {
+                    selectComputer(id)
+                    setFieldValues(current => Object.fromEntries(Object.entries(current).filter(([key]) => key !== 'instanceHost')))
+                    setFieldErrors({})
+                  }} />}
+                <ConnectionFieldInputs
+                  help={t3 ? { instanceHost: appText('fields.t3Host') } : undefined}
+                  appName={app.displayName}
+                  errors={t3 && host && typed.instanceHost === undefined ? {} : fieldErrors}
+                  fields={signInFields}
+                  onChange={(key, value) => {
+                    setFieldValues(current => ({
+                      ...current, [key]: t3 && key === 'instanceHost' ? t3HostInput(value) : value,
+                    }))
+                    setFieldErrors((current) => Object.fromEntries(
+                      Object.entries(current).filter(([name]) => name !== key)))
+                  }}
+                  values={fieldValues}
+                />
+              </div>
+            ) : null}
             <label className="grid gap-1 text-sm font-medium">
               {appText('nativeTools.account')}
               <input
@@ -154,22 +225,7 @@ export const AppConnectDialog = ({
                 value={accountLabel}
               />
             </label>
-            {signInFields.length ? (
-              <div className="grid gap-4" data-testid="app-connect-fields">
-                <ConnectionFieldInputs
-                  appName={app.displayName}
-                  errors={fieldErrors}
-                  fields={signInFields}
-                  onChange={(key, value) => {
-                    setFieldValues((current) => ({ ...current, [key]: value }))
-                    setFieldErrors((current) => Object.fromEntries(
-                      Object.entries(current).filter(([name]) => name !== key)))
-                  }}
-                  values={fieldValues}
-                />
-              </div>
-            ) : null}
-            <div className="rounded-[var(--radius-md)] border border-[color:var(--sep)] bg-[color:var(--panel-soft)] p-3">
+            <div className="border-t border-[color:var(--sep)] pt-4">
               <KeyValueList
                 items={[
                   {
@@ -190,33 +246,6 @@ export const AppConnectDialog = ({
               />
             </div>
             {!personalOnly && scopeChoice === 'user' && <MandatoryAppSettings appId={app.id} />}
-            <div className="flex justify-end gap-2">
-              <button className="admin-button admin-button-secondary" onClick={handleClose} type="button">
-                {appText('connect.cancel')}
-              </button>
-              <button
-                className="admin-button admin-button-primary"
-                data-testid="app-connect-confirm"
-                disabled={!audienceReady(audience)}
-                onClick={() => {
-                  if (!audienceReady(audience)) return
-                  const checked = checkConnectionFields(signInFields, fieldValues, app.displayName)
-                  setFieldErrors(checked.errors)
-                  if (Object.keys(checked.errors).length) return
-                  connect.connect({
-                    scopeType: scopeChoice,
-                    ...(scopeChoice === 'custom' ? { scopeId: customId.current ??= crypto.randomUUID(), customAudience: audience.recipients }
-                      : audience.scopeId ? { scopeId: audience.scopeId } : {}),
-                    ...(accountLabel.trim() ? { accountLabel: accountLabel.trim() } : {}),
-                    ...(signInFields.length ? { connectionFields: checked.values } : {}),
-                  })
-                }}
-                ref={confirmRef}
-                type="button"
-              >
-                {appText('connect.connectTitle', { name: app.displayName })}
-              </button>
-            </div>
           </div>
         ) : (
           <div className="grid gap-4">

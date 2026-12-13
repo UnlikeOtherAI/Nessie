@@ -131,8 +131,8 @@
     "intro": "Chaque développeur le fait une fois pour son propre T3 Code. Il vous faut T3 Code installé et connecté à votre compte sur votre machine, et cette machine reliée à Nessie avec Nessie Computer.",
     "steps": [
       "Dans T3 Code sur cette machine, ouvrez <strong>Settings → Sharing & access</strong> et activez <strong>T3 Connect</strong> pour que Nessie puisse l’atteindre par Internet. Sur un hôte en ligne de commande, lancez <code>t3 up</code> et choisissez T3 Connect.",
-      "Copiez l’adresse de l’environnement : dans T3 Code, sous <strong>Settings → Environments</strong>, ouvrez le menu de l’environnement et choisissez <strong>Copy MCP URL</strong>. Nessie a besoin de la partie hôte, sans <code>https://</code> ni <code>/mcp</code>.",
-      "Dans Nessie, ouvrez <strong>Dev → Machines</strong> et appuyez sur <strong>Connecter T3 Code</strong> dans la section <strong>T3 Code</strong>. T3 Code s’ouvre dans <strong>Administration › Applications et connexions</strong>. Saisissez l’hôte et connectez-vous.",
+      "Dans Nessie, ouvrez <strong>Dev → Machines</strong> et appuyez sur <strong>Connecter T3 Code</strong> dans la section <strong>T3 Code</strong>.",
+      "Sélectionnez un serveur détecté par Nessie Computer ou collez l’URL MCP de T3 Code, puis connectez-vous.",
       "T3 Code ouvre une page de connexion qui nomme Nessie. Approuvez-la avec un code d’appairage issu de <strong>Settings → Sharing & access</strong>, ou depuis un navigateur déjà connecté à T3 Code. Choisissez <strong>Supervised</strong> ou un mode avec plus d’accès : <strong>Read only</strong> ne permet pas à Nessie de démarrer des fils.",
       "De retour dans <strong>Dev → Machines</strong>, la section T3 Code indique que votre T3 Code est connecté mais que Dev ne l’utilise pas encore. Appuyez sur <strong>Utiliser pour Dev</strong>.",
       "Sous <strong>S’exécute sur</strong>, choisissez l’ordinateur sur lequel T3 Code s’exécute. Les horaires, la limite de sessions et la pause de cet ordinateur s’appliquent alors aux fils que les agents y démarrent.",

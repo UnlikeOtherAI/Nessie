@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Připojte službu v Aplikacích",
     "steps": [
-      "Otevřete <strong>Aplikace › Veřejný obchod</strong> a službu vyhledejte. Pokud vám důvěryhodný poskytovatel dodal vzdálenou adresu MCP, zvolte <strong>Přidat vlastní aplikaci</strong>, vložte HTTPS URL do <strong>Adresa aplikace</strong> a vyberte <strong>Přidat aplikaci</strong>.",
+      "Vyhledávání najdete nahoře na stránce Aplikace. Otevřete <strong>Aplikace › Veřejný obchod</strong> a službu vyhledejte. Pokud vám důvěryhodný poskytovatel dodal vzdálenou adresu MCP, zvolte <strong>Přidat vlastní aplikaci</strong>, vložte HTTPS URL do <strong>Adresa aplikace</strong> a vyberte <strong>Přidat aplikaci</strong>.",
       "Ve výpisu aplikace zvolte <strong>Připojit pro sebe</strong> a používejte ji ve vlastních konverzacích. Pokud aplikace nabízí <strong>Připojit k projektu nebo kanálu</strong>, zvolte tuto možnost pro nastavení připojení daného projektu nebo kanálu.",
       "Zkontrolujte připojení a dokončete přihlášení u poskytovatele. Pokud aplikace vyžádá klíč, zvolte <strong>Přidat klíč</strong> a zadejte ho do <strong>Klíč nebo token API</strong>. Nessie ho uloží zašifrovaný a znovu ho nezobrazí.",
       "U připojení projektu nebo kanálu pomocí <strong>Agenti s přístupem</strong> vyberte agenty, kteří ho mohou používat."

@@ -284,6 +284,7 @@ export default defineConfig(({ command, mode }) => {
             memberManagement: resolve(__dirname, 'e2e/member-management/index.html'),
           } : {}),
           ...(includeAppConnectScopeFixture ? {
+            appCatalogue: resolve(__dirname, 'e2e/app-connect-scope/catalogue.html'),
             appConnectScope: resolve(__dirname, 'e2e/app-connect-scope/index.html'),
           } : {}),
           ...(includeAgentProposalCardFixture ? {

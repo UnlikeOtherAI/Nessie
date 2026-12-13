@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Connect a service in Apps",
     "steps": [
-      "Open <strong>Apps › Public store</strong> and search for the service. If a provider you trust supplied a remote MCP address, choose <strong>Add a custom app</strong>, paste the HTTPS URL into <strong>App address</strong> and select <strong>Add app</strong>.",
+      "Search at the top of Apps. Your search stays in place when you switch between verified apps and the public store. Open <strong>Apps › Public store</strong> and search for the service. If a provider you trust supplied a remote MCP address, choose <strong>Add a custom app</strong>, paste the HTTPS URL into <strong>App address</strong> and select <strong>Add app</strong>.",
       "On the app listing, choose <strong>Connect for you</strong> to use it in your own conversations. If the app offers <strong>Connect for a project or channel</strong>, choose it to set up a connection for that project or channel.",
       "Review the connection and complete the provider’s sign-in. If the app asks for a key, choose <strong>Add the key</strong> and enter it in <strong>API key or token</strong>. Nessie stores it encrypted and does not display it again.",
       "For a project or channel connection, use <strong>Agents with access</strong> to choose which agents can use it."

@@ -261,7 +261,7 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
         ) : null}
       </div>
 
-      <AppConnectDialog app={app} onClose={() => setConnectOpen(false)} open={connectOpen} />
+      {connectOpen && <AppConnectDialog app={app} onClose={() => setConnectOpen(false)} open />}
     </article>
   )
 }

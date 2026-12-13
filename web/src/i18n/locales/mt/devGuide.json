@@ -131,8 +131,8 @@
     "intro": "Kull żviluppatur jagħmel dan darba għal T3 Code tiegħu. Jeħtieġ li T3 Code tkun installata u dħalt fiha fuq il-magna tiegħek, u li dik il-magna tkun konnessa ma’ Nessie permezz ta’ Nessie Computer.",
     "steps": [
       "F’T3 Code fuq dik il-magna, iftaħ <strong>Settings → Qsim u aċċess</strong> u ixgħel <strong>T3 Connect</strong>, sabiex Nessie jkun jista’ jilħaqha fuq l-internet. Fuq host tal-linja tal-kmand, ħaddem <code>t3 up</code> u agħżel T3 Connect.",
-      "Ikkopja l-indirizz tal-ambjent: f’T3 Code, <strong>Settings → Ambjenti</strong>, iftaħ il-menu tal-ambjent u agħżel <strong>Ikkopja l-URL tal-MCP</strong>. Nessie jeħtieġ il-parti tal-host, mingħajr <code>https://</code> u <code>/mcp</code>.",
-      "F’Nessie, iftaħ <strong>Dev → Magni</strong> u agħfas <strong>Ikkonnettja T3 Code</strong> fis-sezzjoni <strong>T3 Code</strong>. Din tiftaħ T3 Code f’<strong>Amministrazzjoni › Apps u konnessjonijiet</strong>. Daħħal il-host u kkonnettja.",
+      "F’Nessie, iftaħ <strong>Dev → Magni</strong> u agħfas <strong>Ikkonnettja T3 Code</strong> fis-sezzjoni <strong>T3 Code</strong>.",
+      "Agħżel server li sab Nessie Computer jew waħħal il-URL tal-MCP minn T3 Code u qabbad.",
       "T3 Code tiftaħ paġna ta’ dħul li ssemmi lil Nessie. Approvaha b’kodiċi ta’ tqabbil minn <strong>Settings → Qsim u aċċess</strong>, jew minn browser li diġà daħal f’T3 Code. Agħżel <strong>Sorveljat</strong> jew modalità b’aktar aċċess: <strong>Qari biss</strong> ma tħallix lil Nessie jibda threads.",
       "Lura f’<strong>Dev → Magni</strong>, is-sezzjoni T3 Code tgħid li T3 Code tiegħek hija konnessa iżda Dev għadu ma jużahiex. Agħfas <strong>Uża għal Dev</strong>.",
       "Taħt <strong>Taħdem fuq</strong>, agħżel il-kompjuter li fuqu taħdem T3 Code. Is-sigħat, il-limitu tas-sessjonijiet u l-pawża ta’ dak il-kompjuter japplikaw imbagħad għat-threads li l-aġenti jibdew hemm.",

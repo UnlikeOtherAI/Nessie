@@ -8,6 +8,7 @@ export const devKeys = {
   workRoot: (context: string) => ['dev', context, 'work'] as const,
   ticket: (context: string, taskId: string) => ['dev', context, 'ticket', taskId] as const,
   sessionLog: (context: string, sessionId: string) => ['dev', context, 'session-log', sessionId] as const,
+  t3Computers: (context: string) => ['dev', context, 'machines', 't3-connect'] as const,
   machines: (context: string) => ['dev', context, 'machines'] as const,
   machineSettings: (context: string, machineId: string) => ['dev', context, 'machines', machineId, 'settings'] as const,
   placement: (context: string, taskId: string) => ['dev', context, 'placement', taskId] as const,

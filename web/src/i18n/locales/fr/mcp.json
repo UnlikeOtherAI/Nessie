@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Connecter un service dans Apps",
     "steps": [
-      "Ouvrez <strong>Apps › Boutique publique</strong> et recherchez le service. Si un fournisseur de confiance vous a fourni une adresse MCP distante, choisissez <strong>Ajouter une application personnalisée</strong>, collez l'URL HTTPS dans <strong>Adresse de l'application</strong> et sélectionnez <strong>Ajouter l'application</strong>.",
+      "La recherche se trouve en haut de la page des applications. Ouvrez <strong>Apps › Boutique publique</strong> et recherchez le service. Si un fournisseur de confiance vous a fourni une adresse MCP distante, choisissez <strong>Ajouter une application personnalisée</strong>, collez l'URL HTTPS dans <strong>Adresse de l'application</strong> et sélectionnez <strong>Ajouter l'application</strong>.",
       "Sur la liste des applications, choisissez <strong>Connecter pour vous</strong> pour l'utiliser dans vos propres conversations. Si l'application propose <strong>Connecter pour un projet ou un canal</strong>, choisissez-le pour configurer une connexion pour ce projet ou ce canal.",
       "Examinez la connexion et terminez la connexion du fournisseur. Si l'application demande une clé, choisissez <strong>Ajouter la clé</strong> et saisissez-la dans <strong>Clé API ou jeton</strong>. Nessie la stocke chiffrée et ne l'affiche pas à nouveau.",
       "Pour une connexion de projet ou de canal, utilisez <strong>Agents avec accès</strong> pour choisir quels agents peuvent l'utiliser."

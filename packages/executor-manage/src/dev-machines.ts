@@ -1,7 +1,8 @@
 import type { Executor, Prisma, PrismaClient } from '@prisma/client'
-import { isAdminRole, type AuthorizedActionContext, type DevMachine, type DevMachineSettingsUpdate } from '@nessie/schemas'
+import { isAdminRole, type AuthorizedActionContext, type DevMachine, type T3Computer, type DevMachineSettingsUpdate } from '@nessie/schemas'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { canManageExecutor, canViewExecutor, resolveExecutorHumanAccess } from './executor-access.js'
+import { executorHeartbeatCutoff, executorTakesWork } from './executor-liveness.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { executorHumanSharingScope } from './executor-human-authority.js'
 import { devMachineAdmission, devMachineLoad, devRunningCount, readDevHardware } from './dev-machine-state.js'
@@ -59,6 +60,33 @@ export const devPauseManagerCurrent = async (db: Client, actor: AuthorizedAction
   return stamp.kind === 'person' ? stamp.id === actor.actor.actorId
     : stamp.kind === 'agent' && typeof stamp.id === 'string' && !!actor.tenant.teamId
       && await devAgentMayManage(db, machine, stamp.id, actor.tenant.teamId)
+}
+
+// A suggestion is personal, even when a manager can administer the computer.
+// Recheck the selected team's machine permissions on every read and registration.
+export const currentT3Host = (machine: Pick<Executor, 'scopeKind' | 'pairingOwnerUserId' | 't3ConnectHost'
+  | 't3ConnectObservedAt' | 'lastSeenAt' | 'ownerPausedAt' | 'removedAt' | 'status' | 'devPausedAt' | 'devPausedUntil'>,
+  userId: string, now: Date) => {
+  if (machine.scopeKind !== 'private' || machine.pairingOwnerUserId !== userId || !executorTakesWork(machine, now)
+    || !machine.t3ConnectObservedAt || machine.t3ConnectObservedAt < executorHeartbeatCutoff(now)
+    || (machine.devPausedAt && (!machine.devPausedUntil || machine.devPausedUntil > now))) return null
+  return machine.t3ConnectHost
+}
+
+export const readT3Computers = async (db: Client, encryption: EncryptionKeyRingInput, actor: AuthorizedActionContext,
+  now = new Date()): Promise<T3Computer[]> => {
+  if (actor.actor.actorType !== 'user' || !actor.tenant.teamId) return []
+  const machines = await db.executor.findMany({ where: { ...await machineScope(db, actor),
+    pairingOwnerUserId: actor.actor.actorId, scopeKind: 'private', status: 'online', t3ConnectHost: { not: null } },
+    orderBy: [{ label: 'asc' }, { id: 'asc' }], take: 200 })
+  const result: T3Computer[] = []
+  for (const machine of machines) {
+    const t3ConnectHost = currentT3Host(machine, actor.actor.actorId, now)
+    if (!t3ConnectHost || !(await machineViewer(db, actor, machine))?.owns) continue
+    if (!readDevHardware(machine, encryption).settings.sessions.enabled) continue
+    result.push({ id: machine.id, label: machine.label, t3ConnectHost })
+  }
+  return result
 }
 
 export const readDevMachines = async (db: Client, encryption: EncryptionKeyRingInput, actor: AuthorizedActionContext,

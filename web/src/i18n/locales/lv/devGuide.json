@@ -131,8 +131,8 @@
     "intro": "Katrs izstrādātājs to izdara vienreiz savam T3 Code. Jūsu mašīnā jābūt instalētam T3 Code ar pierakstīšanos, un mašīnai jābūt savienotai ar Nessie, izmantojot Nessie Computer.",
     "steps": [
       "Šajā mašīnā T3 Code atveriet <strong>Settings → Sharing & access</strong> (Iestatījumi → Kopīgošana un piekļuve) un ieslēdziet <strong>T3 Connect</strong>, lai Nessie varētu to sasniegt internetā. Komandrindas saimniekdatorā palaidiet <code>t3 up</code> un izvēlieties T3 Connect.",
-      "Nokopējiet vides adresi: T3 Code atveriet <strong>Settings → Environments</strong> (Iestatījumi → Vides), vides izvēlnē izvēlieties <strong>Copy MCP URL</strong> (Kopēt MCP URL). Nessie vajag saimniekdatora daļu, bez <code>https://</code> un <code>/mcp</code>.",
-      "Nessie atveriet <strong>Dev → Machines</strong> un sadaļā <strong>T3 Code</strong> nospiediet <strong>Connect T3 Code</strong> (Savienot T3 Code). Tas atver T3 Code sadaļā <strong>Admin › Apps and connections</strong> (Administrēšana › Lietotnes un savienojumi). Ievadiet saimniekdatoru un savienojiet.",
+      "Nessie atveriet <strong>Dev → Machines</strong> un sadaļā <strong>T3 Code</strong> nospiediet <strong>Connect T3 Code</strong> (Savienot T3 Code).",
+      "Atlasiet Nessie Computer atrasto serveri vai ielīmējiet MCP URL no T3 Code un izveidojiet savienojumu.",
       "T3 Code atver pierakstīšanās lapu, kurā minēts Nessie. Apstipriniet to ar savienošanas kodu no <strong>Settings → Sharing & access</strong> vai no pārlūka, kas jau pierakstījies T3 Code. Izvēlieties <strong>Supervised</strong> (Uzraudzīts) vai režīmu ar plašāku piekļuvi: <strong>Read only</strong> (Tikai lasīšana) neļauj Nessie sākt pavedienus.",
       "Atgriežoties <strong>Dev → Machines</strong>, T3 Code sadaļa vēsta, ka jūsu T3 Code ir savienots, bet Dev to vēl neizmanto. Nospiediet <strong>Use for Dev</strong> (Izmantot Dev).",
       "Laukā <strong>Runs on</strong> izvēlieties datoru, kurā darbojas T3 Code. Pēc tam šī datora stundas, sesiju ierobežojums un pauze attiecas uz pavedieniem, ko aģenti tur sāk.",

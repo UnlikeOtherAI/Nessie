@@ -131,8 +131,8 @@
     "intro": "Каждый разработчик делает это один раз для своего T3 Code. Нужны установленный на вашей машине T3 Code с выполненным входом и подключение этой машины к Nessie через Nessie Computer.",
     "steps": [
       "В T3 Code на этой машине откройте <strong>Settings → Sharing & access</strong> (Настройки → Общий доступ) и включите <strong>T3 Connect</strong>, чтобы Nessie мог связаться с ней через интернет. На хосте с командной строкой выполните <code>t3 up</code> и выберите T3 Connect.",
-      "Скопируйте адрес окружения: в T3 Code откройте <strong>Settings → Environments</strong> (Настройки → Окружения), в меню окружения выберите <strong>Copy MCP URL</strong> (скопировать MCP-адрес). Nessie нужна часть с хостом, без <code>https://</code> и <code>/mcp</code>.",
-      "В Nessie откройте <strong>Dev → Машины</strong> и нажмите <strong>Подключить T3 Code</strong> в разделе <strong>T3 Code</strong>. Откроется T3 Code в разделе <strong>Админ › Приложения и подключения</strong>. Введите хост и подключитесь.",
+      "В Nessie откройте <strong>Dev → Машины</strong> и нажмите <strong>Подключить T3 Code</strong> в разделе <strong>T3 Code</strong>.",
+      "Выберите сервер, обнаруженный Nessie Computer, или вставьте адрес MCP из T3 Code и подключитесь.",
       "T3 Code откроет страницу входа, где назван Nessie. Одобрите его кодом сопряжения из <strong>Settings → Sharing & access</strong> или из браузера, где уже выполнен вход в T3 Code. Выберите <strong>Supervised</strong> (под контролем) или режим с большим доступом: <strong>Read only</strong> (только чтение) не позволяет Nessie запускать треды.",
       "Вернитесь в <strong>Dev → Машины</strong>: раздел T3 Code сообщает, что ваш T3 Code подключён, но Dev ещё не использует его. Нажмите <strong>Использовать для Dev</strong>.",
       "В поле <strong>Работает на</strong> выберите компьютер, на котором работает T3 Code. Тогда часы, лимит сеансов и пауза этого компьютера действуют на треды, которые запускают там агенты.",

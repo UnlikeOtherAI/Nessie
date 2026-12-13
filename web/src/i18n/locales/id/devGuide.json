@@ -131,8 +131,8 @@
     "intro": "Setiap pengembang melakukannya sekali untuk T3 Code miliknya. Anda memerlukan T3 Code yang terpasang dan sudah masuk di mesin Anda, serta mesin itu terhubung ke Nessie dengan Nessie Computer.",
     "steps": [
       "Di T3 Code pada mesin itu, buka <strong>Settings → Sharing & access</strong> (Pengaturan → Berbagi & akses) lalu nyalakan <strong>T3 Connect</strong>, agar Nessie bisa menjangkaunya lewat internet. Di host baris perintah, jalankan <code>t3 up</code> dan pilih T3 Connect.",
-      "Salin alamat lingkungannya: di T3 Code, <strong>Settings → Environments</strong> (Pengaturan → Lingkungan), buka menu lingkungan lalu pilih <strong>Copy MCP URL</strong> (Salin URL MCP). Nessie memerlukan bagian host-nya, tanpa <code>https://</code> dan <code>/mcp</code>.",
-      "Di Nessie, buka <strong>Dev → Mesin</strong> lalu tekan <strong>Hubungkan T3 Code</strong> di bagian <strong>T3 Code</strong>. T3 Code terbuka di <strong>Admin › Aplikasi dan koneksi</strong>. Masukkan host lalu hubungkan.",
+      "Di Nessie, buka <strong>Dev → Mesin</strong> lalu tekan <strong>Hubungkan T3 Code</strong> di bagian <strong>T3 Code</strong>.",
+      "Pilih server yang ditemukan Nessie Computer atau tempel URL MCP dari T3 Code, lalu hubungkan.",
       "T3 Code membuka halaman masuk yang menyebut Nessie. Setujui dengan kode pemasangan dari <strong>Settings → Sharing & access</strong>, atau dari browser yang sudah masuk ke T3 Code. Pilih <strong>Supervised</strong> (Diawasi) atau mode dengan akses lebih: <strong>Read only</strong> (Hanya baca) tidak mengizinkan Nessie memulai thread.",
       "Kembali di <strong>Dev → Mesin</strong>, bagian T3 Code menyatakan T3 Code Anda terhubung tetapi Dev belum memakainya. Tekan <strong>Gunakan untuk Dev</strong>.",
       "Di <strong>Berjalan di</strong>, pilih komputer tempat T3 Code berjalan. Jam, batas sesi, dan jeda komputer itu lalu berlaku untuk thread yang dimulai agen di sana.",

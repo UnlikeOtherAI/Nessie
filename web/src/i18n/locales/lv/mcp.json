@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Pievienojiet pakalpojumu sadaļā Apps",
     "steps": [
-      "Atveriet <strong>Apps › Public store</strong> un meklējiet pakalpojumu. Ja uzticams nodrošinātājs ir devis attālu MCP adresi, izvēlieties <strong>Add a custom app</strong>, ielīmējiet HTTPS URL laukā <strong>App address</strong> un atlasiet <strong>Add app</strong>.",
+      "Meklējiet lietotņu lapas augšdaļā. Atveriet <strong>Apps › Public store</strong> un meklējiet pakalpojumu. Ja uzticams nodrošinātājs ir devis attālu MCP adresi, izvēlieties <strong>Add a custom app</strong>, ielīmējiet HTTPS URL laukā <strong>App address</strong> un atlasiet <strong>Add app</strong>.",
       "Lietotnes ierakstā izvēlieties <strong>Connect for you</strong>, lai to izmantotu savās sarunās. Ja lietotne piedāvā <strong>Connect for a project or channel</strong>, izvēlieties to, lai iestatītu savienojumu šim projektam vai kanālam.",
       "Pārskatiet savienojumu un pabeidziet nodrošinātāja pieteikšanos. Ja lietotne pieprasa atslēgu, izvēlieties <strong>Add the key</strong> un ievadiet to laukā <strong>API key or token</strong>. Nessie to glabā šifrētu un vairs neparāda.",
       "Projekta vai kanāla savienojumam izmantojiet <strong>Agents with access</strong>, lai izvēlētos, kuri aģenti to var izmantot."

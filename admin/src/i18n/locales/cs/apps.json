@@ -582,6 +582,7 @@
     "setup": "Čtěte přehledy GA4 a spravujte služby, datové streamy, klíčové události a vlastní definice. Přihlaste se ke Googlu a zkontrolujte oprávnění. Pro úpravy znovu připojte účet, který měl přístup jen pro čtení."
   },
   "fields": {
+    "t3Host": "Vyberte počítač nebo vložte adresu URL MCP z T3 Code.",
     "optional": "{{label}} (nepovinné)",
     "required": "Vyplňte to, abyste se mohli připojit.",
     "unreachable": "Nessie se na tuto adresu nedostane. Zkontrolujte ji a zkuste to znovu.",

@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Lidhni një shërbim te Aplikacionet",
     "steps": [
-      "Hapni <strong>Aplikacionet › Dyqani publik</strong> dhe kërkoni shërbimin. Nëse një ofrues të cilit i besoni ka dhënë një adresë MCP në distancë, zgjidhni <strong>Shto aplikacion të personalizuar</strong>, ngjisni URL-në HTTPS te <strong>Adresa e aplikacionit</strong> dhe zgjidhni <strong>Shto aplikacion</strong>.",
+      "Kërkoni në krye të faqes së aplikacioneve. Hapni <strong>Aplikacionet › Dyqani publik</strong> dhe kërkoni shërbimin. Nëse një ofrues të cilit i besoni ka dhënë një adresë MCP në distancë, zgjidhni <strong>Shto aplikacion të personalizuar</strong>, ngjisni URL-në HTTPS te <strong>Adresa e aplikacionit</strong> dhe zgjidhni <strong>Shto aplikacion</strong>.",
       "Në listimin e aplikacionit, zgjidhni <strong>Lidhu për ty</strong> për ta përdorur në bisedat tuaja. Nëse aplikacioni ofron <strong>Lidhu për një projekt ose kanal</strong>, zgjidheni për të konfiguruar një lidhje për atë projekt ose kanal.",
       "Rishikoni lidhjen dhe përfundoni hyrjen e ofruesit. Nëse aplikacioni kërkon një çelës, zgjidhni <strong>Shto çelësin</strong> dhe vendoseni te <strong>Çelësi API ose tokeni</strong>. Nessie e ruan të enkriptuar dhe nuk e shfaq përsëri.",
       "Për një lidhje projekti ose kanali, përdorni <strong>Agjentët me qasje</strong> për të zgjedhur cilët agjentë mund ta përdorin."

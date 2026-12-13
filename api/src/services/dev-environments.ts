@@ -1,5 +1,5 @@
 import { buildVisibleAgentWhere } from '@nessie/db'
-import { liveDevThreadStates, executorInSelectedTeamWhere } from '@nessie/executor-manage'
+import { currentT3Host, liveDevThreadStates, executorInSelectedTeamWhere } from '@nessie/executor-manage'
 import { mailboxPersonalAssistantWhere } from '@nessie/team-admin'
 import { DEV_T3_CATALOG_ID, DevT3Error, devThreadGrantees, devT3Connection,
   type SecretResolver } from '@nessie/mcp-manage'
@@ -99,5 +99,22 @@ export async function changeEnvironment(tx: Prisma.TransactionClient, viewer: De
   if (instance.lifecycleState !== 'active' || await tx.devEnvironment.count({ where: { instanceId } })) {
     throw new DevAccessError('CONFLICT')
   }
-  return tx.devEnvironment.create({ data: { ...scope, machineId: change.machineId, instanceId } })
+  // Use for Dev inherits the computer's normal session admission checks. Never
+  // infer a pairing from a label, another owner's machine or an ambiguous match.
+  let machineId = change.machineId
+  const config = instance.transportConfig
+  const url = config && typeof config === 'object' && !Array.isArray(config) ? config.url : null
+  if (!machineId && typeof url === 'string') {
+    const candidates = await tx.executor.findMany({ where: {
+      organizationId: viewer.organizationId, pairingOwnerUserId: viewer.userId, scopeKind: 'private',
+      removedAt: null, t3ConnectHost: { not: null }, AND: [await executorInSelectedTeamWhere(tx, scope)],
+    } })
+    const now = new Date()
+    const matches = candidates.filter(machine => {
+      const host = currentT3Host(machine, viewer.userId, now)
+      return host && url === `https://${host}/mcp`
+    })
+    if (matches.length === 1) machineId = matches[0]!.id
+  }
+  return tx.devEnvironment.create({ data: { ...scope, machineId, instanceId } })
 }

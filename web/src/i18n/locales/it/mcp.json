@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Connetti un servizio in Apps",
     "steps": [
-      "Apri <strong>Apps › Store pubblico</strong> e cerca il servizio. Se un fornitore di cui ti fidi ha fornito un indirizzo MCP remoto, scegli <strong>Aggiungi un'app personalizzata</strong>, incolla l'URL HTTPS in <strong>Indirizzo dell'app</strong> e seleziona <strong>Aggiungi app</strong>.",
+      "Cerca in alto nella pagina delle app. Apri <strong>Apps › Store pubblico</strong> e cerca il servizio. Se un fornitore di cui ti fidi ha fornito un indirizzo MCP remoto, scegli <strong>Aggiungi un'app personalizzata</strong>, incolla l'URL HTTPS in <strong>Indirizzo dell'app</strong> e seleziona <strong>Aggiungi app</strong>.",
       "Nella lista delle app, scegli <strong>Connetti per te</strong> per usarlo nelle tue conversazioni. Se l'app offre <strong>Connetti per un progetto o un canale</strong>, scegli questa opzione per impostare una connessione per quel progetto o canale.",
       "Rivedi la connessione e completa l'accesso del fornitore. Se l'app richiede una chiave, scegli <strong>Aggiungi la chiave</strong> e inserisla in <strong>Chiave API o token</strong>. Nessie la memorizza in modo crittografato e non la visualizza di nuovo.",
       "Per una connessione a un progetto o un canale, usa <strong>Agenti con accesso</strong> per scegliere quali agenti possono usarla."

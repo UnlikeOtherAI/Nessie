@@ -1,6 +1,7 @@
 import { createMcpSecretResolver, linkedDevInterrupt } from '@nessie/mcp-manage'
-import { interruptPausedDevThreads, changeDevPause, devMachineSettings, readDevMachines } from '@nessie/executor-manage'
-import { DevPauseBodySchema, DevPauseSchema, DevMachinesResponseSchema, DevMachineSettingsSchema, DevMachineSettingsUpdateSchema } from '@nessie/schemas'
+import { interruptPausedDevThreads, changeDevPause, devMachineSettings, readDevMachines, readT3Computers } from '@nessie/executor-manage'
+import { DevPauseBodySchema, DevPauseSchema, DevMachinesResponseSchema, DevMachineSettingsSchema,
+  DevMachineSettingsUpdateSchema, T3ComputersSchema } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -8,6 +9,13 @@ import { devPauseNames, hydrateDevMachines } from './dev-machine-display.js'
 import type { RouteDeps } from './types.js'
 
 export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  app.get('/api/dev/machines/t3-connect', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    reply.header('Cache-Control', 'no-store')
+    const computers = await readT3Computers(deps.prisma, deps.encryptionKeyRing, actor)
+    return createApiResponse(T3ComputersSchema.parse(computers))
+  })
   app.get('/api/dev/machines', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply

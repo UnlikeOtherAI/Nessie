@@ -14,7 +14,7 @@
   "connectService": {
     "title": "在 Apps 中连接服务",
     "steps": [
-      "打开 <strong>Apps › Public store</strong> 并搜索服务。如果你信任的提供商提供远程 MCP 地址，请选择 <strong>Add a custom app</strong>，将 HTTPS URL 粘贴到 <strong>App address</strong>，然后选择 <strong>Add app</strong>。",
+      "在应用页面顶部搜索。 打开 <strong>Apps › Public store</strong> 并搜索服务。如果你信任的提供商提供远程 MCP 地址，请选择 <strong>Add a custom app</strong>，将 HTTPS URL 粘贴到 <strong>App address</strong>，然后选择 <strong>Add app</strong>。",
       "在应用列表中选择 <strong>Connect for you</strong>，在自己的对话中使用它。如果应用提供 <strong>Connect for a project or channel</strong>，选择它为项目或频道设置连接。",
       "检查连接并完成提供商的登录。如果应用要求密钥，请选择 <strong>Add the key</strong>，并在 <strong>API key or token</strong> 中输入。Nessie 会加密存储密钥，之后不会再次显示。",
       "对于项目或频道连接，使用 <strong>Agents with access</strong> 选择可以使用它的代理。"

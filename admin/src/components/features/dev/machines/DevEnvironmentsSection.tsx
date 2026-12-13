@@ -1,15 +1,13 @@
-import type { DevEnvironment, DevMachine } from '@nessie/schemas'
+import { DEV_T3_CATALOG_ID, type DevEnvironment, type DevMachine } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
 import { useDevEnvironmentWrites, useDevEnvironments } from '../../../../facades/dev/hooks'
-import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { useState } from 'react'
+import { AppConnectById } from '../../apps/AppConnectById'
 import { Pill, type PillTone } from '../../../primitives/Pill'
 import { DataTable } from '../../../shared/DataTable'
 import { Section } from '../../../shared/PageBody'
 import { QueryState } from '../../../shared/QueryState'
-
-/** Where a person connects T3 Code: the app's own page in Admin › Apps and connections. */
-export const T3_CODE_APP_PATH = '/admin/apps?app=t3-code'
 
 const STATE_TONE: Record<DevEnvironment['state'], PillTone> = {
   connected: 'success', unreachable: 'warning', signed_out: 'danger',
@@ -19,22 +17,24 @@ const STATE_TONE: Record<DevEnvironment['state'], PillTone> = {
  * T3 Code on each developer's machine, as Dev knows it: whether it answers,
  * which computer it runs on (so that computer's hours, limit and pause apply
  * to its sessions) and which agents its owner lets work through it.
- * Connecting T3 Code itself belongs to Admin › Apps and connections; this
- * section is the doorway to it and the place to tell Dev where it runs.
+ * The shared Apps dialog handles sign-in here. Registration and the machine
+ * that governs a session stay on this screen.
  */
 export const DevEnvironmentsSection = ({ machines }: { machines: DevMachine[] }) => {
   const { t } = useTranslation('dev')
-  const openRoute = useOpenRoute()
+  const [connecting, setConnecting] = useState(false)
   const environments = useDevEnvironments()
   const { add, bind } = useDevEnvironmentWrites()
   // An environment can only be said to run on a computer its owner can see.
   const own = machines.filter(machine => machine.viewer.owns)
   const connect = (
     <button className="admin-button admin-button-secondary min-h-11" type="button"
-      onClick={() => openRoute(T3_CODE_APP_PATH)}>{t('t3.connect')}</button>
+      onClick={() => setConnecting(true)}>{t('t3.connect')}</button>
   )
   return (
     <Section actions={connect} description={t('t3.description')} title={t('t3.title')}>
+      {connecting && <AppConnectById identifier={DEV_T3_CATALOG_ID} personalOnly
+        onClose={() => setConnecting(false)} onConnected={() => void environments.refetch()} />}
       <QueryState errorLabel={t('t3.loadError')} loadingLabel={t('t3.loading')} query={environments}>
         {() => {
           const { environments: rows, unregistered } = environments.data!

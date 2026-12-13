@@ -131,8 +131,8 @@
     "intro": "Kiekvienas kūrėjas tai atlieka vieną kartą savo T3 Code. Jūsų mašinoje T3 Code turi būti įdiegta ir prisijungta, o mašina prijungta prie Nessie per Nessie Computer.",
     "steps": [
       "Toje mašinoje T3 Code atidarykite <strong>Nustatymai → Bendrinimas ir prieiga</strong> ir įjunkite <strong>T3 Connect</strong>, kad Nessie galėtų ją pasiekti internetu. Komandinės eilutės serveryje paleiskite <code>t3 up</code> ir pasirinkite T3 Connect.",
-      "Nukopijuokite aplinkos adresą: T3 Code atidarykite <strong>Nustatymai → Aplinkos</strong>, aplinkos meniu pasirinkite <strong>Kopijuoti MCP URL</strong>. Nessie reikia pagrindinio kompiuterio dalies, be <code>https://</code> ir <code>/mcp</code>.",
-      "Nessie atidarykite <strong>Dev → Mašinos</strong> ir skiltyje <strong>T3 Code</strong> spauskite <strong>Prijungti T3 Code</strong>. Atsivers T3 Code skiltyje <strong>Administravimas › Programos ir ryšiai</strong>. Įveskite pagrindinio kompiuterio adresą ir prisijunkite.",
+      "Nessie atidarykite <strong>Dev → Mašinos</strong> ir skiltyje <strong>T3 Code</strong> spauskite <strong>Prijungti T3 Code</strong>.",
+      "Pasirinkite „Nessie Computer“ aptiktą serverį arba įklijuokite MCP URL iš „T3 Code“ ir prisijunkite.",
       "T3 Code atveria prisijungimo puslapį, kuriame įvardyta Nessie. Patvirtinkite jį susiejimo kodu iš <strong>Nustatymai → Bendrinimas ir prieiga</strong> arba naršykle, jau prisijungusia prie T3 Code. Pasirinkite <strong>Prižiūrimas</strong> arba režimą su didesne prieiga: <strong>Tik skaitymui</strong> neleidžia Nessie pradėti gijų.",
       "Grįžus į <strong>Dev → Mašinos</strong>, skiltis T3 Code nurodo, kad jūsų T3 Code prijungta, bet Dev jos dar nenaudoja. Spauskite <strong>Naudoti Dev</strong>.",
       "Skiltyje <strong>Veikia</strong> pasirinkite kompiuterį, kuriame veikia T3 Code. Tuomet to kompiuterio valandos, seansų riba ir pauzė taikomos gijoms, kurias ten pradeda agentai.",

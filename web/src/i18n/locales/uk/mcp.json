@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Підключіть службу в Apps",
     "steps": [
-      "Відкрийте <strong>Apps › Public store</strong> і знайдіть службу. Якщо постачальник, якому ви довіряєте, надав адресу віддаленого MCP, виберіть <strong>Add a custom app</strong>, вставте HTTPS URL у <strong>App address</strong> і натисніть <strong>Add app</strong>.",
+      "Пошук розташовано вгорі сторінки застосунків. Відкрийте <strong>Apps › Public store</strong> і знайдіть службу. Якщо постачальник, якому ви довіряєте, надав адресу віддаленого MCP, виберіть <strong>Add a custom app</strong>, вставте HTTPS URL у <strong>App address</strong> і натисніть <strong>Add app</strong>.",
       "У записі програми виберіть <strong>Connect for you</strong>, щоб використовувати її у власних розмовах. Якщо програма пропонує <strong>Connect for a project or channel</strong>, виберіть це, щоб налаштувати підключення для проєкту або каналу.",
       "Перегляньте підключення та завершіть вхід у постачальника. Якщо програма просить ключ, виберіть <strong>Add the key</strong> і введіть його в <strong>API key or token</strong>. Nessie зберігає його в зашифрованому вигляді й більше не показує.",
       "Для підключення проєкту або каналу використовуйте <strong>Agents with access</strong>, щоб вибрати агентів, які можуть ним користуватися."

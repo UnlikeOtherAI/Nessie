@@ -209,3 +209,6 @@ export type DevEnvironmentCreate = z.infer<typeof DevEnvironmentCreateSchema>
 
 export const DevEnvironmentUpdateSchema = z.object({ machineId: z.string().uuid().nullable() }).strict()
 export type DevEnvironmentUpdate = z.infer<typeof DevEnvironmentUpdateSchema>
+
+/** Stable identity of the T3 Code connector, independent of the display name. */
+export const DEV_T3_CATALOG_ID = '18a49f30-470a-41df-987a-130bfaa63842'

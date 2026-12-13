@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Connecta un servei a Aplicacions",
     "steps": [
-      "Obre <strong>Aplicacions › Botiga pública</strong> i busca el servei. Si un proveïdor de confiança t’ha donat una adreça MCP remota, tria <strong>Afegeix una aplicació personalitzada</strong>, enganxa l’URL HTTPS a <strong>Adreça de l’aplicació</strong> i selecciona <strong>Afegeix l’aplicació</strong>.",
+      "Cerca a la part superior de la pàgina d’aplicacions. Obre <strong>Aplicacions › Botiga pública</strong> i busca el servei. Si un proveïdor de confiança t’ha donat una adreça MCP remota, tria <strong>Afegeix una aplicació personalitzada</strong>, enganxa l’URL HTTPS a <strong>Adreça de l’aplicació</strong> i selecciona <strong>Afegeix l’aplicació</strong>.",
       "A la fitxa de l’aplicació, tria <strong>Connecta per a tu</strong> per fer-la servir en les teves converses. Si l’aplicació ofereix <strong>Connecta per a un projecte o canal</strong>, tria-ho per configurar una connexió per a aquell projecte o canal.",
       "Revisa la connexió i completa l’inici de sessió del proveïdor. Si l’aplicació demana una clau, tria <strong>Afegeix la clau</strong> i introdueix-la a <strong>Clau d’API o testimoni</strong>. Nessie la desa xifrada i no la torna a mostrar.",
       "Per a una connexió de projecte o canal, fes servir <strong>Agents amb accés</strong> per triar quins agents la poden fer servir."

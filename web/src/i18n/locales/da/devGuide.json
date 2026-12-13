@@ -131,8 +131,8 @@
     "intro": "Hver udvikler gør dette én gang for sin egen T3 Code. Du skal have T3 Code installeret og være logget ind på din maskine, og maskinen skal være forbundet til Nessie med Nessie Computer.",
     "steps": [
       "I T3 Code på den maskine åbner du <strong>Indstillinger → Deling og adgang</strong> og slår <strong>T3 Connect</strong> til, så Nessie kan nå den over internettet. På en kommandolinjevært kører du <code>t3 up</code> og vælger T3 Connect.",
-      "Kopiér miljøets adresse: i T3 Code under <strong>Indstillinger → Miljøer</strong> åbner du miljøets menu og vælger <strong>Kopiér MCP-URL</strong>. Nessie skal bruge værtsdelen uden <code>https://</code> og <code>/mcp</code>.",
-      "I Nessie åbner du <strong>Dev → Maskiner</strong> og trykker på <strong>Forbind T3 Code</strong> i afsnittet <strong>T3 Code</strong>. Det åbner T3 Code under <strong>Admin › Apps og forbindelser</strong>. Indtast værten, og forbind.",
+      "I Nessie åbner du <strong>Dev → Maskiner</strong> og trykker på <strong>Forbind T3 Code</strong> i afsnittet <strong>T3 Code</strong>.",
+      "Vælg en server, som Nessie Computer har fundet, eller indsæt MCP-adressen fra T3 Code, og opret forbindelse.",
       "T3 Code åbner en login-side, der nævner Nessie. Godkend den med en parringskode fra <strong>Indstillinger → Deling og adgang</strong> eller fra en browser, der allerede er logget ind i T3 Code. Vælg <strong>Overvåget</strong> eller en tilstand med mere adgang: <strong>Kun læsning</strong> lader ikke Nessie starte tråde.",
       "Tilbage under <strong>Dev → Maskiner</strong> siger afsnittet T3 Code, at din T3 Code er forbundet, men at Dev ikke bruger den endnu. Tryk på <strong>Brug til Dev</strong>.",
       "Under <strong>Kører på</strong> vælger du den computer, T3 Code kører på. Den computers tidsrum, sessionsgrænse og pause gælder derefter for de tråde, agenter starter dér.",

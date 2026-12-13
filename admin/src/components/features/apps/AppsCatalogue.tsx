@@ -32,7 +32,6 @@ import { useApps } from '../../../facades/apps/hooks'
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
 import { appText } from '../../../i18n/apps'
 import { CATALOGUE_GRID_CLASS, useCatalogueShelfPageSize } from '../../shared/catalogue/catalogue-grid'
-import { useAdminContentFrame } from '../../shared/AdminContentFrame'
 
 /**
  * Apps › All apps — every app in the catalogue, behind search, badged by who
@@ -57,11 +56,10 @@ import { useAdminContentFrame } from '../../shared/AdminContentFrame'
 type AppsCatalogueProps = {
   /** Opens "Add a custom app"; the page owns the dialog. */
   onAddCustomApp: () => void
+  query: string
 }
 
-export const AppsCatalogue = ({ onAddCustomApp }: AppsCatalogueProps) => {
-  const { SectionLinks } = useAdminContentFrame()
-  const [query, setQuery] = useState('')
+export const AppsCatalogue = ({ onAddCustomApp, query }: AppsCatalogueProps) => {
   const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({})
   const [activeCategory, setActiveCategory] = useState<AppCategory | null>(null)
   // The remembered view: the *default* for a URL that carries no `?filter=`.
@@ -184,147 +182,132 @@ export const AppsCatalogue = ({ onAddCustomApp }: AppsCatalogueProps) => {
   const truncation = searchTruncationNote(results.length, matchTotal)
 
   return (
-    <>
-      {/*
-        Full-bleed, like the agents list (c29c6f6a): a store is a shelf, and a
-        centred column wastes the width the grid exists to use — at five
-        columns on a wide screen that is the difference between seeing ten apps
-        and seeing twenty. No subtitle: the heading already says Apps, and a
-        line explaining that apps connect you to tools names no decision
-        (AGENTS.md rule zero #3).
-      */}
-      <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto bg-[color:var(--main)] px-0 py-6">
-        <div className="w-full">
-          <AppsToolbar
-            activeCategory={activeCategory}
-            filter={filter}
-            filterOptions={appFilterOptions({
-              installedCount: response?.installedCount ?? 0,
-              totalCount: response?.totalCount ?? 0,
-            })}
-            onFilterChange={setFilter}
-            onQueryChange={setQuery}
-            onSelectCategory={setActiveCategory}
-            query={query}
-            sections={sections}
-          />
+    <div className="min-w-0">
+      <AppsToolbar
+        activeCategory={activeCategory}
+        filter={filter}
+        filterOptions={appFilterOptions({
+          installedCount: response?.installedCount ?? 0,
+          totalCount: response?.totalCount ?? 0,
+        })}
+        onFilterChange={setFilter}
+        onSelectCategory={setActiveCategory}
+        sections={sections}
+      />
 
-          {isPending ? (
-            <Skeleton className="mt-10" variant="board" />
-          ) : isError ? (
-            // Never let a failed load render as "nothing is published" — that
-            // is a different fact with a different next move.
-            <Notice className="mt-8" role="alert" tone="danger">
-              {appText('catalogue.loadError')}
-            </Notice>
-          ) : empty ? (
-            <div className="mt-8" data-testid="apps-empty">
-              <EmptyState>
-                <p>{emptyModel.message}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {emptyModel.actions.map((action, index) => (
-                    <button
-                      className={
-                        index === 0
-                          ? 'admin-button admin-button-primary'
-                          : 'admin-button admin-button-secondary'
-                      }
-                      data-testid={`apps-empty-${action.id}`}
-                      key={action.id}
-                      onClick={
-                        action.id === 'browse-all'
-                          ? () => setFilter('all')
-                          : openCustomAppDialog
-                      }
-                      type="button"
-                    >
-                      {action.label}
-                    </button>
-                  ))}
-                </div>
-              </EmptyState>
-            </div>
-          ) : searching ? (
-            <div className="mt-6" data-testid="apps-search-results">
-              <div className="mb-4">
-                <p className="text-sm text-[color:var(--tx3)]">
-                  {searchResultsLabel(matchTotal, shownQuery)}
-                </p>
-                {truncation ? (
-                  <p
-                    className="mt-1 text-xs text-[color:var(--tx3)]"
-                    data-testid="apps-search-capped"
-                  >
-                    {truncation}
-                  </p>
-                ) : null}
-              </div>
-              <div className={CATALOGUE_GRID_CLASS}>
-                {results.map((result) => (
-                  <AppCard
-                    app={result.app}
-                    key={result.app.id}
-                    provenance={result.provenance}
-                    query={shownQuery}
-                  />
-                ))}
-              </div>
-            </div>
-          ) : flatInstalled ? (
-            <AppCategorySection
-              expanded
-              installed
-              onToggleExpanded={() => {}}
-              pageSize={pageSize}
-              section={installedFlatShelf}
-              standalone
-            />
-          ) : (
-            <>
-              <AppFeaturedStrip apps={featured} />
-              {shelves.map((section) => (
-                <AppCategorySection
-                  expanded={expandedCategories[section.category] === true}
-                  installed={shownFilter === 'installed'}
-                  key={section.category}
-                  onToggleExpanded={() =>
-                    setExpandedCategories((current) => ({
-                      ...current,
-                      [section.category]: current[section.category] !== true,
-                    }))
+      {isPending ? (
+        <Skeleton className="mt-10" variant="board" />
+      ) : isError ? (
+        // Never let a failed load render as "nothing is published" — that
+        // is a different fact with a different next move.
+        <Notice className="mt-8" role="alert" tone="danger">
+          {appText('catalogue.loadError')}
+        </Notice>
+      ) : empty ? (
+        <div className="mt-8" data-testid="apps-empty">
+          <EmptyState>
+            <p>{emptyModel.message}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {emptyModel.actions.map((action, index) => (
+                <button
+                  className={
+                    index === 0
+                      ? 'admin-button admin-button-primary'
+                      : 'admin-button admin-button-secondary'
                   }
-                  pageSize={pageSize}
-                  section={section}
-                  standalone={activeCategory !== null}
-                />
+                  data-testid={`apps-empty-${action.id}`}
+                  key={action.id}
+                  onClick={
+                    action.id === 'browse-all'
+                      ? () => setFilter('all')
+                      : openCustomAppDialog
+                  }
+                  type="button"
+                >
+                  {action.label}
+                </button>
               ))}
-            </>
-          )}
-
-          {/* The escape hatch exists before a person has failed to find what
-              they came for, not only after — but never *under* an empty grid,
-              where the empty state above already offers it in the same words
-              and the pair reads as a rendering fault. */}
-          {empty ? null : (
-            <div className="mt-10" data-testid="apps-footer-nudge">
-              <EmptyState>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span>{CATALOGUE_FOOTER_NUDGE.message}</span>
-                  <button
-                    className="admin-button admin-button-secondary"
-                    data-testid="apps-footer-add-custom"
-                    onClick={openCustomAppDialog}
-                    type="button"
-                  >
-                    {CATALOGUE_FOOTER_NUDGE.actionLabel}
-                  </button>
-                </div>
-              </EmptyState>
             </div>
-          )}
-          <SectionLinks pathname="/admin/apps" />
+          </EmptyState>
         </div>
-      </div>
-    </>
+      ) : searching ? (
+        <div className="mt-6" data-testid="apps-search-results">
+          <div className="mb-4">
+            <p className="text-sm text-[color:var(--tx3)]">
+              {searchResultsLabel(matchTotal, shownQuery)}
+            </p>
+            {truncation ? (
+              <p
+                className="mt-1 text-xs text-[color:var(--tx3)]"
+                data-testid="apps-search-capped"
+              >
+                {truncation}
+              </p>
+            ) : null}
+          </div>
+          <div className={CATALOGUE_GRID_CLASS}>
+            {results.map((result) => (
+              <AppCard
+                app={result.app}
+                key={result.app.id}
+                provenance={result.provenance}
+                query={shownQuery}
+              />
+            ))}
+          </div>
+        </div>
+      ) : flatInstalled ? (
+        <AppCategorySection
+          expanded
+          installed
+          onToggleExpanded={() => {}}
+          pageSize={pageSize}
+          section={installedFlatShelf}
+          standalone
+        />
+      ) : (
+        <>
+          <AppFeaturedStrip apps={featured} />
+          {shelves.map((section) => (
+            <AppCategorySection
+              expanded={expandedCategories[section.category] === true}
+              installed={shownFilter === 'installed'}
+              key={section.category}
+              onToggleExpanded={() =>
+                setExpandedCategories((current) => ({
+                  ...current,
+                  [section.category]: current[section.category] !== true,
+                }))
+              }
+              pageSize={pageSize}
+              section={section}
+              standalone={activeCategory !== null}
+            />
+          ))}
+        </>
+      )}
+
+      {/* The escape hatch exists before a person has failed to find what
+          they came for, not only after — but never *under* an empty grid,
+          where the empty state above already offers it in the same words
+          and the pair reads as a rendering fault. */}
+      {empty ? null : (
+        <div className="mt-10" data-testid="apps-footer-nudge">
+          <EmptyState>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span>{CATALOGUE_FOOTER_NUDGE.message}</span>
+              <button
+                className="admin-button admin-button-secondary"
+                data-testid="apps-footer-add-custom"
+                onClick={openCustomAppDialog}
+                type="button"
+              >
+                {CATALOGUE_FOOTER_NUDGE.actionLabel}
+              </button>
+            </div>
+          </EmptyState>
+        </div>
+      )}
+    </div>
   )
 }
