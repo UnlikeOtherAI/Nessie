@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Show T3 sessions from your computer",
+  "changes": [
+    "Open your private computer’s Sessions tab and turn on Show T3 sessions. Your session list updates automatically without a separate sign-in. Messages stay in T3 Code."
+  ]
+}

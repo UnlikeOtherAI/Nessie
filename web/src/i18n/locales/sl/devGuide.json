@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "Povežite T3 Code",
-    "intro": "Vsak razvijalec to naredi enkrat za svoj T3 Code. Potrebujete T3 Code, nameščen in prijavljen na vaši napravi, in to napravo, povezano z Nessie prek Nessie Computer.",
+    "intro": "V razdelku Skrbništvo → Računalniki odprite seje zasebnega računalnika in vklopite prikaz sej T3. Ko delujeta T3 Code in Nessie Computer, seznam vidite samo vi brez ponovne prijave. Če želite agentom dovoliti začetek pogovorov, sledite tem korakom.",
     "steps": [
       "V T3 Code na tej napravi odprite <strong>Nastavitve → Skupna raba in dostop</strong> in vklopite <strong>T3 Connect</strong>, da ga Nessie lahko doseže prek interneta. Na gostitelju z ukazno vrstico zaženite <code>t3 up</code> in izberite T3 Connect.",
       "V Nessie odprite <strong>Dev → Naprave</strong> in v razdelku <strong>T3 Code</strong> pritisnite <strong>Poveži T3 Code</strong>.",

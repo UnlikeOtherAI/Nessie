@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "T3 Codeを接続する",
-    "intro": "各開発者が自分のT3 Codeについて一度だけ行います。マシンにT3 Codeがインストールされてサインイン済みで、そのマシンがNessie ComputerでNessieに接続されている必要があります。",
+    "intro": "管理 → コンピューターで自分の非公開のコンピューターの「セッション」を開き、「T3 セッションを表示」をオンにします。T3 Code と Nessie Computer が動作していれば、再ログインせずに自分だけが一覧を確認できます。エージェントにスレッドの開始を許可するには、次の手順に従います。",
     "steps": [
       "そのマシンのT3 Codeで<strong>Settings → Sharing & access</strong>（設定 → 共有とアクセス）を開き、<strong>T3 Connect</strong>をオンにして、Nessieがインターネット経由で接続できるようにします。コマンドラインのホストでは<code>t3 up</code>を実行してT3 Connectを選びます。",
       "Nessieで<strong>Dev → マシン</strong>を開き、<strong>T3 Code</strong>セクションの<strong>T3 Codeを接続</strong>を押します。",

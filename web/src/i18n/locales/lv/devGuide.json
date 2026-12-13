@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "Savienojiet T3 Code",
-    "intro": "Katrs izstrādātājs to izdara vienreiz savam T3 Code. Jūsu mašīnā jābūt instalētam T3 Code ar pierakstīšanos, un mašīnai jābūt savienotai ar Nessie, izmantojot Nessie Computer.",
+    "intro": "Sadaļā Administrēšana → Datori atveriet sava privātā datora sesijas un ieslēdziet T3 sesiju rādīšanu. Kamēr darbojas T3 Code un Nessie Computer, tikai jūs redzat sarakstu bez atkārtotas pierakstīšanās. Lai aģenti varētu sākt sarunas, veiciet šīs darbības.",
     "steps": [
       "Šajā mašīnā T3 Code atveriet <strong>Settings → Sharing & access</strong> (Iestatījumi → Kopīgošana un piekļuve) un ieslēdziet <strong>T3 Connect</strong>, lai Nessie varētu to sasniegt internetā. Komandrindas saimniekdatorā palaidiet <code>t3 up</code> un izvēlieties T3 Connect.",
       "Nessie atveriet <strong>Dev → Machines</strong> un sadaļā <strong>T3 Code</strong> nospiediet <strong>Connect T3 Code</strong> (Savienot T3 Code).",

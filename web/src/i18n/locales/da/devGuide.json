@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "Forbind T3 Code",
-    "intro": "Hver udvikler gør dette én gang for sin egen T3 Code. Du skal have T3 Code installeret og være logget ind på din maskine, og maskinen skal være forbundet til Nessie med Nessie Computer.",
+    "intro": "Åbn Sessioner på din private computer under Administration → Computere, og slå Vis T3-sessioner til. Når T3 Code og Nessie Computer kører, kan kun du se listen uden at logge ind igen. Følg disse trin for at lade agenter starte tråde.",
     "steps": [
       "I T3 Code på den maskine åbner du <strong>Indstillinger → Deling og adgang</strong> og slår <strong>T3 Connect</strong> til, så Nessie kan nå den over internettet. På en kommandolinjevært kører du <code>t3 up</code> og vælger T3 Connect.",
       "I Nessie åbner du <strong>Dev → Maskiner</strong> og trykker på <strong>Forbind T3 Code</strong> i afsnittet <strong>T3 Code</strong>.",

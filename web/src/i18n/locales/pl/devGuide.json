@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "Połącz T3 Code",
-    "intro": "Każdy programista robi to raz dla własnego T3 Code. Potrzebujesz T3 Code zainstalowanego i zalogowanego na swojej maszynie oraz tej maszyny połączonej z Nessie przez Nessie Computer.",
+    "intro": "W sekcji Administracja → Komputery otwórz kartę Sesje prywatnego komputera i włącz wyświetlanie sesji T3. Gdy działają T3 Code i Nessie Computer, tylko Ty widzisz listę bez ponownego logowania. Aby zezwolić agentom na rozpoczynanie wątków, wykonaj te czynności.",
     "steps": [
       "W T3 Code na tej maszynie otwórz <strong>Settings → Sharing & access</strong> i włącz <strong>T3 Connect</strong>, aby Nessie mogła się z nim połączyć przez internet. Na hoście z wiersza poleceń uruchom <code>t3 up</code> i wybierz T3 Connect.",
       "W Nessie otwórz <strong>Dev → Machines</strong> i naciśnij <strong>Connect T3 Code</strong> (Połącz T3 Code) w sekcji <strong>T3 Code</strong>.",

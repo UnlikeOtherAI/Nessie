@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "Ligar o T3 Code",
-    "intro": "Cada programador faz isto uma vez para o seu próprio T3 Code. Precisa do T3 Code instalado e com sessão iniciada na sua máquina, e dessa máquina ligada ao Nessie com o Nessie Computer.",
+    "intro": "Em Administração → Computadores, abra o separador Sessões do seu computador privado e ative a apresentação das sessões do T3. Enquanto o T3 Code e o Nessie Computer estiverem em execução, só precisa de abrir a lista, que apenas está visível para si, sem iniciar sessão novamente. Para permitir que os agentes iniciem conversas, siga estes passos.",
     "steps": [
       "No T3 Code dessa máquina, abra <strong>Settings → Sharing & access</strong> e ative <strong>T3 Connect</strong>, para que o Nessie lhe chegue através da internet. Num anfitrião de linha de comandos, execute <code>t3 up</code> e escolha T3 Connect.",
       "No Nessie, abra <strong>Dev → Machines</strong> e carregue em <strong>Connect T3 Code</strong> (Ligar o T3 Code) na secção <strong>T3 Code</strong>.",

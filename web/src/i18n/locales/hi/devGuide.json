@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "T3 Code जोड़ें",
-    "intro": "हर डेवलपर अपने T3 Code के लिए यह एक बार करता है। आपकी मशीन पर T3 Code इंस्टॉल और साइन इन होना चाहिए, और वह मशीन Nessie Computer के ज़रिए Nessie से जुड़ी होनी चाहिए।",
+    "intro": "प्रशासन → कंप्यूटर में अपने निजी कंप्यूटर का सत्र टैब खोलें और T3 सत्र दिखाएँ चालू करें। T3 Code और Nessie Computer चलने पर सूची केवल आपको दिखती है। दोबारा साइन इन करने की ज़रूरत नहीं है। एजेंटों को थ्रेड शुरू करने देने के लिए ये चरण अपनाएँ।",
     "steps": [
       "उस मशीन के T3 Code में <strong>Settings → Sharing & access</strong> (सेटिंग्स → साझाकरण और पहुँच) खोलें और <strong>T3 Connect</strong> चालू करें, ताकि Nessie इंटरनेट से उस तक पहुँच सके। कमांड-लाइन होस्ट पर <code>t3 up</code> चलाएँ और T3 Connect चुनें।",
       "Nessie में <strong>Dev → Machines</strong> खोलें और <strong>T3 Code</strong> खंड में <strong>Connect T3 Code</strong> (T3 Code जोड़ें) दबाएँ।",

@@ -61,7 +61,8 @@ export const DevComputerPage = () => {
           ...(machine ? [{ value: 'availability' as const, label: t('availability.tab') }] : []),
         ]} onChange={setView} value={view} />
         {view === 'availability' && machine ? <DevMachineAvailability machine={machine} />
-          : view === 'sessions' ? <ExecutorSessionCatalog executorId={executorId} home="dev" />
+          : view === 'sessions' ? <ExecutorSessionCatalog executorId={executorId} home="dev"
+            windows={computer?.platformFacts?.platform.os === 'windows'} />
           : computers.isPending ? <ComputersDashboard computerId={executorId} />
           : !computers.isError && !computer ? <p>{t('monitor.notFound')}</p>
           : computers.isError ? (

@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "Ceangail T3 Code",
-    "intro": "Déanann gach forbróir é seo uair amháin dá T3 Code féin. Ní mór T3 Code a bheith suiteáilte agus tú logáilte isteach ann ar do mheaisín, agus an meaisín sin ceangailte le Nessie trí Nessie Computer.",
+    "intro": "Faoi Riarachán → Ríomhairí, oscail Seisiúin ar do ríomhaire príobháideach agus cuir Taispeáin seisiúin T3 ar siúl. Nuair atá T3 Code agus Nessie Computer ag rith, ní fheiceann ach tusa an liosta gan logáil isteach arís. Lean na céimeanna seo chun ligean do ghníomhairí snáitheanna a thosú.",
     "steps": [
       "I T3 Code ar an meaisín sin, oscail <strong>Settings → Sharing & access</strong> (Socruithe → Comhroinnt agus rochtain) agus cas air <strong>T3 Connect</strong>, ionas gur féidir le Nessie é a shroichint thar an idirlíon. Ar óstach líne na n-orduithe, rith <code>t3 up</code> agus roghnaigh T3 Connect.",
       "I Nessie, oscail <strong>Dev → Machines</strong> agus brúigh <strong>Connect T3 Code</strong> (Ceangail T3 Code) sa rannán <strong>T3 Code</strong>.",

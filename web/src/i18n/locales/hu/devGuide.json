@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "A T3 Code csatlakoztatása",
-    "intro": "Minden fejlesztő egyszer végzi el ezt a saját T3 Code-jához. Telepített és bejelentkezett T3 Code kell a gépén, és az a gép Nessie Computerrel csatlakozzon a Nessie-hez.",
+    "intro": "Az Adminisztráció → Számítógépek alatt nyisd meg a saját géped Munkamenetek lapját, és kapcsold be a T3-munkamenetek megjelenítését. Amíg a T3 Code és a Nessie Computer fut, csak te látod a listát, újbóli bejelentkezés nélkül. Az alábbi lépésekkel engedélyezheted, hogy az ügynökök beszélgetéseket indítsanak.",
     "steps": [
       "Az adott gépen a T3 Code-ban nyissa meg a <strong>Beállítások → Megosztás és hozzáférés</strong> részt, és kapcsolja be a <strong>T3 Connect</strong> funkciót, hogy a Nessie az interneten elérje. Parancssoros gazdagépen futtassa a <code>t3 up</code> parancsot, és válassza a T3 Connectet.",
       "A Nessie-ben nyissa meg a <strong>Dev → Gépek</strong> oldalt, és a <strong>T3 Code</strong> részben nyomja meg a <strong>T3 Code csatlakoztatása</strong> gombot.",

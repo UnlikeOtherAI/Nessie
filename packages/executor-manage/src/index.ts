@@ -394,6 +394,7 @@ export {
 export { checkExecutorSessionAuthority } from './executor-session-authority-check.js'
 export { devThreadAdmission, reserveDevThread } from './dev-thread-admission.js'
 export * from './dev-admission.js'
+export { readT3SessionLists, setT3SessionList } from './t3-local-sessions.js'
 export * from './dev-machines.js'
 export * from './dev-pause.js'
 export * from './dev-agent-capacity.js'

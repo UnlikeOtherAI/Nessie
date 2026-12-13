@@ -1,0 +1,30 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { T3SessionListsSchema, type T3SessionList } from '@nessie/schemas'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { useMutation } from '../../providers/useContentMutation'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
+
+export const useLocalT3Sessions = (executorId?: string) => {
+  const api = useApiClient()
+  const context = useTeamContentContext()
+  const client = useQueryClient()
+  const prefix = ['local-t3-sessions', context.generation] as const
+  const query = useQuery({
+    queryKey: [...prefix, executorId ?? 'all'],
+    queryFn: () => api.get('/api/dev/machines/t3-sessions' + (executorId
+      ? `?executorId=${encodeURIComponent(executorId)}` : ''), T3SessionListsSchema),
+    refetchInterval: query => query.state.data?.some(list => list.enabled && list.available && !list.snapshot)
+      ? 3000 : 10_000,
+    refetchIntervalInBackground: false, gcTime: 0, placeholderData: undefined,
+  })
+  const update = useMutation({
+    mutationFn: (enabled: boolean) => api.put(`/api/executors/${executorId}/t3-sessions`, { enabled }),
+    onSuccess: async (_, enabled) => {
+      await client.cancelQueries({ queryKey: prefix })
+      client.setQueriesData<T3SessionList[]>({ queryKey: prefix }, lists =>
+        lists?.map(item => item.executorId === executorId ? { ...item, enabled, snapshot: null } : item))
+      await client.invalidateQueries({ queryKey: prefix })
+    },
+  })
+  return { query, update }
+}

@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "Lidhni T3 Code",
-    "intro": "Çdo zhvillues e bën këtë një herë për T3 Code-in e vet. Ju duhet T3 Code i instaluar dhe me hyrje të bërë në makinën tuaj, dhe ajo makinë e lidhur me Nessie me Nessie Computer.",
+    "intro": "Te Administrimi → Kompjuterët, hapni skedën Seancat në kompjuterin tuaj privat dhe aktivizoni shfaqjen e seancave T3. Kur T3 Code dhe Nessie Computer janë në punë, vetëm ju e shihni listën pa hyrë përsëri. Që agjentët të mund të nisin biseda, ndiqni këta hapa.",
     "steps": [
       "Në T3 Code në atë makinë, hapni <strong>Cilësimet → Ndarja dhe qasja</strong> dhe ndizni <strong>T3 Connect</strong>, që Nessie ta arrijë përmes internetit. Në një host me rresht komandash, ekzekutoni <code>t3 up</code> dhe zgjidhni T3 Connect.",
       "Në Nessie, hapni <strong>Dev → Makinat</strong> dhe shtypni <strong>Lidh T3 Code</strong> në seksionin <strong>T3 Code</strong>.",

@@ -180,6 +180,17 @@
     "reject": "Reject",
     "confirmPromotion": "Confirm promotion"
   },
+  "localT3": {
+    "show": "Show T3 sessions",
+    "hint": "Only you can see titles and activity from this computer. Messages stay in T3 Code.",
+    "waiting": "Waiting for T3 Code. Keep T3 Code and Nessie Computer up to date and running. Allow T3 under Programs and Local apps.",
+    "paused": "Check the computer’s connection, pause settings and session hours.",
+    "empty": "No active T3 sessions.",
+    "untitled": "Untitled session",
+    "open": "Open {{title}} in T3 Code",
+    "more": "Open T3 Code for older sessions.",
+    "error": "Couldn’t save this setting. Try again."
+  },
   "catalog": {
     "sources": {
       "all": "All",

@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { decryptExecutorCommandJson, executorCommandDigest } from '../src/executor-command-codec.js'
+import { receiveT3SessionList } from '../src/t3-local-sessions.js'
+
+const secret = 'session-test-secret'
+const now = new Date()
+const key = randomUUID()
+const ownerId = randomUUID()
+const snapshot = { environmentId: randomUUID(), more: false, rows: [
+  { id: 'thread', title: 'Private title', running: true, updatedAt: now.toISOString() },
+] }
+const report = { key, digest: executorCommandDigest(snapshot), snapshot }
+const machine: Parameters<typeof receiveT3SessionList>[1] = {
+  id: randomUUID(), pairingOwnerUserId: ownerId, scopeKind: 'private', organizationId: randomUUID(),
+  status: 'online', devSettings: {}, ownerPausedAt: null, devPausedAt: null, devPausedUntil: null,
+  t3SessionFeed: { ownerId, teamId: randomUUID(), digest: null, key }, t3ConnectObservedAt: null,
+  activeConnectionEpoch: 1n, lastSeenAt: now, removedAt: null, machinePublicKey: 'fixture',
+  monitorObservedAt: null, monitorRequestedUntil: null,
+}
+
+test('session reports need a live opt-in and only update the encrypted list when the content changes', async () => {
+  const writes: { digest: string | null; ciphertext: string | null }[] = []
+  const tx = {
+    executor: { findFirst: async () => ({ id: machine.id }) },
+    team: { findFirst: async () => ({ externalTeamId: null }) },
+    executorT3SessionFeed: { update: async ({ data }: { data: typeof writes[number] }) => writes.push(data) },
+  } as unknown as Parameters<typeof receiveT3SessionList>[0]
+  const receive = (overrides: Partial<typeof machine>, allowed = true, value: typeof report | null = report) =>
+    receiveT3SessionList(tx, { ...machine, ...overrides }, allowed, value ?? undefined, now, now, secret)
+  assert.equal(await receive({ t3SessionFeed: null }), undefined)
+  assert.equal(await receive({ scopeKind: 'organization' }), undefined)
+  assert.equal(await receive({ pairingOwnerUserId: randomUUID() }), undefined)
+  assert.equal(await receive({ devPausedAt: now }), undefined)
+  assert.equal(await receive({ devSettings: { sessions: { enabled: false, hours: null } } }), undefined)
+  assert.equal(await receive({ t3ConnectObservedAt: now }), undefined)
+  assert.deepEqual(await receive({}, true, { ...report, key: randomUUID() }), { key })
+  assert.deepEqual(await receive({}, true, { ...report, digest: 'bad' }), { key })
+  assert.equal(writes.length, 0)
+  assert.deepEqual(await receive({}), { key, digest: report.digest })
+  const ciphertext = writes[0]?.ciphertext
+  assert.ok(ciphertext && !ciphertext.includes('Private title'))
+  assert.deepEqual(decryptExecutorCommandJson(secret, ciphertext), { key, snapshot })
+  const saved = { t3SessionFeed: { ...machine.t3SessionFeed!, digest: report.digest } }
+  assert.deepEqual(await receive(saved), { key, digest: report.digest })
+  assert.equal(writes.length, 1)
+  assert.equal(await receive(saved, false), undefined)
+  assert.deepEqual(await receive(saved, true, null), { key })
+  assert.deepEqual(writes.slice(1), [{ digest: null, ciphertext: null }, { digest: null, ciphertext: null }])
+})

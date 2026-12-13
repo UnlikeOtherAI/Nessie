@@ -180,6 +180,17 @@
     "reject": "Rifiuta",
     "confirmPromotion": "Conferma applicazione"
   },
+  "localT3": {
+    "show": "Mostra sessioni T3",
+    "hint": "Solo tu puoi vedere titoli e attività delle sessioni di questo computer. I messaggi restano in T3 Code.",
+    "waiting": "In attesa di T3 Code. Aggiorna e avvia T3 Code e Nessie Computer. Consenti T3 in Programmi e App locali.",
+    "paused": "Controlla la connessione del computer, le pause e gli orari delle sessioni.",
+    "empty": "Nessuna sessione T3 attiva.",
+    "untitled": "Sessione senza titolo",
+    "open": "Apri {{title}} in T3 Code",
+    "more": "Apri T3 Code per le sessioni precedenti.",
+    "error": "Impossibile salvare l’impostazione. Riprova."
+  },
   "catalog": {
     "sources": {
       "all": "Tutte",

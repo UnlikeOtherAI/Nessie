@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "Ühenda T3 Code",
-    "intro": "Iga arendaja teeb seda oma T3 Code'i jaoks ühe korra. T3 Code peab olema sinu masinas paigaldatud ja sisse logitud ning masin Nessie Computeri kaudu Nessiega ühendatud.",
+    "intro": "Avage halduses arvutite alt oma isikliku arvuti seansid ja lülitage sisse T3 seansside kuvamine. Kui T3 Code ja Nessie Computer töötavad, näete loendit ainult teie, ilma et peaksite uuesti sisse logima. Agentidel vestluste alustamise lubamiseks järgige neid juhiseid.",
     "steps": [
       "Ava selle masina T3 Code'is <strong>Settings → Sharing & access</strong> (Seaded → Jagamine ja ligipääs) ja lülita sisse <strong>T3 Connect</strong>, et Nessie pääseks sinna interneti kaudu. Käsurealises hostis käivita <code>t3 up</code> ja vali T3 Connect.",
       "Ava Nessies <strong>Dev → Machines</strong> ja vajuta jaotises <strong>T3 Code</strong> nuppu <strong>Connect T3 Code</strong> (Ühenda T3 Code).",

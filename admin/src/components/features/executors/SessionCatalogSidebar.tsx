@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { nativeSessionCatalogKey, type ExecutorSessionCatalog, type NativeSessionSource } from '@nessie/schemas'
+import { useLocalT3Sessions } from '../../../facades/executors/local-t3-sessions'
+import { openExternalUrl, usesExternalUrlShell } from '../../../lib/open-external-url'
+import { localThreadUrl } from './LocalT3Sessions'
 import { groupDevTasks, type DevTask } from '../../../lib/dev-work'
 import { sessionCatalogPath } from '../../../lib/session-catalog'
 import { DEV_SESSION_ICONS, DevSessionLabel } from '../dev/DevSessionLabel'
@@ -51,6 +54,23 @@ export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more 
   const { working, settled } = groupDevTasks(tasks)
   const renderTask = (task: CatalogTask) => taskRow(task, now, pathname, selectedSource)
   const groups: SidebarMenuGroup[] = []
+  const { query: local } = useLocalT3Sessions()
+  if (local.isSuccess) for (const list of local.data) {
+    const { snapshot, executorId } = list
+    if (!list.enabled || !snapshot?.rows.length) continue
+    const items: SidebarMenuItem[] = snapshot.rows.slice(0, 5).map(row => ({
+      id: `t3-${executorId}-${row.id}`, kind: 'row', label: row.title || t('localT3.untitled'),
+      onSelect: () => {
+        const url = localThreadUrl(snapshot.environmentId, row.id)
+        if (usesExternalUrlShell()) void openExternalUrl(url)
+        else window.open(url, '_blank', 'noopener,noreferrer')
+      },
+    }))
+    items.push({ id: `t3-all-${executorId}`, kind: 'row', label: t('sessions.list'),
+      to: `/dev/computers/${executorId}?view=sessions&source=t3` })
+    groups.push({ id: `local-t3-${executorId}`, header: { label: t('catalog.sources.t3') + ' · ' + list.label },
+      items: { status: 'ready', items } })
+  }
   if (query.isPending || query.isError) groups.push({
     id: 'session-catalog-state', header: { label: t('sessions.list') },
     items: query.isError ? { status: 'error', message: t('sessions.error'), retryLabel: common('retry'),

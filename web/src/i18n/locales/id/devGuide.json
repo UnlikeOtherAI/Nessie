@@ -128,7 +128,7 @@
   },
   "connect": {
     "title": "Hubungkan T3 Code",
-    "intro": "Setiap pengembang melakukannya sekali untuk T3 Code miliknya. Anda memerlukan T3 Code yang terpasang dan sudah masuk di mesin Anda, serta mesin itu terhubung ke Nessie dengan Nessie Computer.",
+    "intro": "Di Admin → Komputer, buka tab Sesi pada komputer pribadi Anda dan aktifkan Tampilkan sesi T3. Saat T3 Code dan Nessie Computer berjalan, hanya Anda yang melihat daftar tanpa perlu masuk lagi. Ikuti langkah berikut agar agen dapat memulai utas.",
     "steps": [
       "Di T3 Code pada mesin itu, buka <strong>Settings → Sharing & access</strong> (Pengaturan → Berbagi & akses) lalu nyalakan <strong>T3 Connect</strong>, agar Nessie bisa menjangkaunya lewat internet. Di host baris perintah, jalankan <code>t3 up</code> dan pilih T3 Connect.",
       "Di Nessie, buka <strong>Dev → Mesin</strong> lalu tekan <strong>Hubungkan T3 Code</strong> di bagian <strong>T3 Code</strong>.",
