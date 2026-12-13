@@ -2,13 +2,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { T3SessionList } from '@nessie/schemas'
 import { useLocalT3Sessions } from '../../../facades/executors/local-t3-sessions'
-import { openExternalUrl, usesExternalUrlShell } from '../../../lib/open-external-url'
+import { localThreadUrl } from '../../../lib/recent-t3-sessions'
+import { isDesktopApp } from '../../../lib/desktop'
+import { openExternalUrl } from '../../../lib/open-external-url'
 import { Switch } from '../../primitives/Switch'
 
 const PAGE = 10
-export const localThreadUrl = (environmentId: string, threadId: string) =>
-  `https://app.t3.codes/threads/${encodeURIComponent(environmentId)}/${encodeURIComponent(threadId).replaceAll('.', '%2E')}`
-
 const SessionRows = ({ list }: { list: T3SessionList }) => {
   const { t, i18n } = useTranslation('executors')
   const [limit, setLimit] = useState(PAGE)
@@ -26,7 +25,7 @@ const SessionRows = ({ list }: { list: T3SessionList }) => {
           <a className="flex min-h-12 items-center justify-between gap-3 py-3 hover:underline"
             aria-label={t('localT3.open', { title })} href={url} target="_blank" rel="noopener noreferrer"
             onClick={event => {
-              if (!usesExternalUrlShell()) return
+              if (!isDesktopApp()) return
               event.preventDefault()
               void openExternalUrl(url)
             }}>
@@ -60,14 +59,14 @@ export const LocalT3Sessions = ({ executorId }: { executorId?: string }) => {
   return query.data.map(list => !executorId && !list.enabled ? null : (
     <section className="grid min-w-0 gap-2" key={list.executorId} data-nessie-private="t3-sessions">
       {executorId ? <Switch label={t('localT3.show')} checked={update.isPending ? update.variables : list.enabled}
-        disabled={update.isPending} onChange={enabled => update.mutate(enabled)} rowContent={
+        disabled={update.isPending || (list.serviceOnly && !list.enabled)} onChange={enabled => update.mutate(enabled)} rowContent={
           <span className="grid gap-1">
             <span className="font-medium">{t('localT3.show')}</span>
-            <span className="text-sm text-[color:var(--tx2)]">{t('localT3.hint')}</span>
+            <span className="text-sm text-[color:var(--tx2)]">{t(list.serviceOnly ? 'localT3.serviceOnly' : 'localT3.hint')}</span>
           </span>
         } /> : <h3 className="font-medium">{t('catalog.sources.t3')} · {list.label}</h3>}
       {update.isError ? <p role="alert">{t('localT3.error')}</p> : null}
-      {list.enabled && !(update.isPending && !update.variables) ? <SessionRows list={list} /> : null}
+      {list.enabled && !list.serviceOnly && !(update.isPending && !update.variables) ? <SessionRows list={list} /> : null}
     </section>
   ))
 }

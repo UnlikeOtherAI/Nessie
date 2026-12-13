@@ -181,6 +181,8 @@
     "confirmPromotion": "Übernahme bestätigen"
   },
   "localT3": {
+    "serviceOnly": "Verwenden Sie unter Windows eine Verbindung aus dem Infobereich von Nessie Computer, um Sitzungen anzuzeigen.",
+    "recent": "Letzte T3-Sitzungen",
     "show": "T3-Sitzungen anzeigen",
     "hint": "Nur Sie sehen Titel und Aktivitäten der Sitzungen auf diesem Computer. Nachrichten bleiben in T3 Code.",
     "waiting": "Warten auf T3 Code. Aktualisieren und starten Sie T3 Code und Nessie Computer. Erlauben Sie T3 unter Programme und Lokale Apps.",

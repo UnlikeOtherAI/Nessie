@@ -181,6 +181,8 @@
     "confirmPromotion": "Conferma applicazione"
   },
   "localT3": {
+    "serviceOnly": "Per mostrare le sessioni su Windows, usa una connessione dall’area di notifica di Nessie Computer.",
+    "recent": "Sessioni T3 recenti",
     "show": "Mostra sessioni T3",
     "hint": "Solo tu puoi vedere titoli e attività delle sessioni di questo computer. I messaggi restano in T3 Code.",
     "waiting": "In attesa di T3 Code. Aggiorna e avvia T3 Code e Nessie Computer. Consenti T3 in Programmi e App locali.",

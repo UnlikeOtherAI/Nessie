@@ -15,7 +15,8 @@ const report = { key, digest: executorCommandDigest(snapshot), snapshot }
 const machine: Parameters<typeof receiveT3SessionList>[1] = {
   id: randomUUID(), pairingOwnerUserId: ownerId, scopeKind: 'private', organizationId: randomUUID(),
   status: 'online', devSettings: {}, ownerPausedAt: null, devPausedAt: null, devPausedUntil: null,
-  t3SessionFeed: { ownerId, teamId: randomUUID(), digest: null, key }, t3ConnectObservedAt: null,
+  t3SessionFeed: { ownerId, teamId: randomUUID(), digest: null, key, requestedUntil: new Date(+now + 60_000) },
+  t3ConnectObservedAt: null,
   activeConnectionEpoch: 1n, lastSeenAt: now, removedAt: null, machinePublicKey: 'fixture',
   monitorObservedAt: null, monitorRequestedUntil: null,
 }
@@ -34,7 +35,8 @@ test('session reports need a live opt-in and only update the encrypted list when
   assert.equal(await receive({ pairingOwnerUserId: randomUUID() }), undefined)
   assert.equal(await receive({ devPausedAt: now }), undefined)
   assert.equal(await receive({ devSettings: { sessions: { enabled: false, hours: null } } }), undefined)
-  assert.equal(await receive({ t3ConnectObservedAt: now }), undefined)
+  assert.deepEqual(await receive({ t3ConnectObservedAt: now }), { key })
+  assert.equal(await receive({ t3SessionFeed: { ...machine.t3SessionFeed!, requestedUntil: now } }), undefined)
   assert.deepEqual(await receive({}, true, { ...report, key: randomUUID() }), { key })
   assert.deepEqual(await receive({}, true, { ...report, digest: 'bad' }), { key })
   assert.equal(writes.length, 0)
