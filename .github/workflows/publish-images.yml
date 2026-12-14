@@ -51,7 +51,8 @@ jobs:
     name: Production Image ${{ matrix.name }}
     needs: scope
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ github.server_url == 'https://github.com' && 60 || 90 }}
+    # A cold Build1 app image can spend over 90 minutes compiling workspace dependencies.
+    timeout-minutes: ${{ github.server_url == 'https://github.com' && 60 || 150 }}
     strategy:
       fail-fast: false
       matrix:
