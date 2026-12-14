@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Slim down agent instructions with on-demand skills",
+  "changes": [
+    "Internal developer tooling update with no user-visible effect: reduced root AGENTS.md by over 85% and moved subsystem references into navigable on-demand skills under .agents/skills/ and .claude/skills/ with a 200-line branch lint cap."
+  ]
+}

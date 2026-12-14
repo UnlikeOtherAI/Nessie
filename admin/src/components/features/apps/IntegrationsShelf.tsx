@@ -55,7 +55,7 @@ export const IntegrationsShelf = ({ onBrowseAll, query }: IntegrationsShelfProps
           {items.map(({ slug, name, category, description }) => {
             const glyph = ICONS[slug]
             const fallbackIcon = glyph.kind === 'brand'
-              ? <BrandGlyph aria-hidden="true" className="h-6 w-6" name={glyph.name} />
+              ? <BrandGlyph className="h-6 w-6" name={glyph.name} />
               : <Icon aria-hidden="true" name={glyph.name} size="lg" />
             return (
               <li className="min-w-0" key={slug}>
