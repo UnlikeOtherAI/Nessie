@@ -32,14 +32,19 @@ import { initializeTestLocalization } from './support/localization-assertions.js
 // rather than relying on whichever file ran before it.
 await initializeTestLocalization()
 
-test('Settings renders the persisted to-dos switch and its caveat', () => {
-  const html = renderToStaticMarkup(
-    createElement(MemoryRouter, null, createElement(AgentTodosSetting, {
-      canManageTodos: true,
-      form: fakeAgentConfigForm(),
-      readOnly: false,
-    })),
+const renderTodosSetting = (canManageTodos: boolean): string =>
+  renderToStaticMarkup(
+    createElement(QueryClientProvider, { client: new QueryClient() },
+      createElement(ApiClientProvider, { client: {} as ApiClient },
+        createElement(MemoryRouter, null, createElement(AgentTodosSetting, {
+          canManageTodos,
+          form: fakeAgentConfigForm(),
+          readOnly: false,
+        })))),
   )
+
+test('Settings renders the persisted to-dos switch and its caveat', () => {
+  const html = renderTodosSetting(true)
 
   assert.match(html, /role="switch"/)
   assert.match(html, /aria-label="Enable to-dos for this agent"/)
@@ -48,13 +53,7 @@ test('Settings renders the persisted to-dos switch and its caveat', () => {
 })
 
 test('a member sees the to-dos switch but cannot change it', () => {
-  const html = renderToStaticMarkup(
-    createElement(MemoryRouter, null, createElement(AgentTodosSetting, {
-      canManageTodos: false,
-      form: fakeAgentConfigForm(),
-      readOnly: false,
-    })),
-  )
+  const html = renderTodosSetting(false)
 
   assert.match(html, /aria-label="Enable to-dos for this agent"[^>]*disabled=""/)
   assert.match(html, /Only an organisation owner or admin can turn to-dos on or off\./)

@@ -6,6 +6,7 @@ import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { DEFAULT_MAILBOX_SIGNATURE_SETTINGS, type SignatureOverview } from '@nessie/schemas'
 
+import { makeMe } from '../e2e/live-entitlements/data.js'
 import { CompanySignaturePanel } from '../src/components/features/email-signatures/CompanySignaturePanel.js'
 import { ComposerSignature } from '../src/components/features/email-signatures/ComposerSignature.js'
 import { emailSignatureKeys } from '../src/facades/email-signature/keys.js'
@@ -23,8 +24,7 @@ const render = ({ manager = false, bodyMarkdown = '', canManageAddress = false, 
   cache.setQueryData(emailSignatureKeys.mailbox(accountId), {
     ...DEFAULT_MAILBOX_SIGNATURE_SETTINGS, source: 'address', canManage: canManageAddress,
   })
-  const session = { me: { user: { id: 'person', email: 'person@example.test', displayName: 'Ada' },
-    auth: { providerType: 'local' } }, token: null } as never
+  const session = { me: makeMe(manager ? 'owner' : 'member'), token: null } as never
   return renderToStaticMarkup(<MemoryRouter><QueryClientProvider client={cache}>
     <AuthSessionContext.Provider value={session}><ApiClientProvider client={createApiClient({ baseUrl: '' })}>
       {page ? <CompanySignaturePanel /> : <ComposerSignature accountId={accountId} address="mail@example.test" />}

@@ -42,7 +42,10 @@ test('desktop opener rejection reaches the payment mutation instead of navigatin
   }), /opener unavailable/)
 })
 
-test('foreground subscription ignores hidden and inactive signals and fully unsubscribes', () => {
+test('foreground subscription ignores hidden and inactive signals and fully unsubscribes', (t) => {
+  const dom = new JSDOM()
+  t.after(() => dom.window.close())
+  const { CustomEvent, Event, EventTarget } = dom.window
   const windowTarget = new EventTarget()
   const documentTarget = Object.assign(new EventTarget(), { visibilityState: 'hidden' })
   let calls = 0

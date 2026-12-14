@@ -111,11 +111,13 @@ test('Access rules uses the existing dialog for every native pair, translated la
     const row = Array.from(ui.dom.window.document.querySelectorAll('tr'))
       .find(row => row.textContent?.includes('Finance settlements · Link'))
     assert.ok(row)
+    const expectedCreations = Object.values(matrix).reduce((count, actions) => count + actions.length, 0)
+    assert.equal(ui.state.calls.length, expectedCreations)
     await act(async () => row.querySelector('button')!.click())
     await ui.waitFor(() => Boolean(ui.dialog()))
     assert.ok(ui.dialog()!.textContent?.includes('Finance settlements.Link'))
     assert.equal(ui.dialog()!.textContent?.includes('finance_settlement'), false)
-    assert.equal(ui.state.calls.length, 17, 'opening Delete confirmation has no policy effect')
+    assert.equal(ui.state.calls.length, expectedCreations, 'opening Delete confirmation has no policy effect')
   } finally { await ui.close() }
 })
 

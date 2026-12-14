@@ -16,7 +16,10 @@ import {
   readMicrosoftScopeRequest,
 } from '../src/components/features/channels/ScopeRequestCard.js'
 import type { GmailDraftView } from '../src/facades/gmail/hooks.js'
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import { initializeLocalization } from '../src/i18n/i18n.js'
+import type { Language } from '../src/i18n/languages.js'
+import { createTestLocalization } from './support/localization-assertions.js'
+import { renderMarkupWhenReady } from './support/render-markup-when-ready.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 await initializeLocalization()
@@ -122,10 +125,9 @@ test('a scope request only renders for a capability in the catalog', () => {
   assert.equal(readGoogleScopeRequest({ card: { kind: 'gmail_draft' } }), null)
 })
 
-const renderScopeCard = async (locale: string, card: Record<string, unknown>): Promise<string> => {
-  const localeI18n = i18n.cloneInstance({ lng: locale })
-  await localeI18n.changeLanguage(locale)
-  return renderToStaticMarkup(createElement(
+const renderScopeCard = async (locale: Language, card: Record<string, unknown>): Promise<string> => {
+  const localeI18n = await createTestLocalization(locale)
+  return renderMarkupWhenReady(createElement(
     MemoryRouter,
     null,
     createElement(

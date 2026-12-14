@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { JSDOM } from 'jsdom'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 
 import {
   AgentInstructionsField,
@@ -31,14 +32,18 @@ const renderFields = (readOnly: boolean): Document => {
       QueryClientProvider,
       { client: new QueryClient() },
       createElement(
-        MemoryRouter,
-        null,
-        createElement(AgentInstructionsField, { form, readOnly }),
-        createElement(AgentMannerFields, { form, readOnly }),
-        createElement(AgentNameRoleFields, { form, readOnly }),
-        createElement(AgentVisibilityField, { form, readOnly }),
-        createElement(AgentModelFields, { form, readOnly }),
-        createElement(AgentTodosSetting, { canManageTodos: true, form, readOnly }),
+        ApiClientProvider,
+        { client: {} as ApiClient },
+        createElement(
+          MemoryRouter,
+          null,
+          createElement(AgentInstructionsField, { form, readOnly }),
+          createElement(AgentMannerFields, { form, readOnly }),
+          createElement(AgentNameRoleFields, { form, readOnly }),
+          createElement(AgentVisibilityField, { form, readOnly }),
+          createElement(AgentModelFields, { form, readOnly }),
+          createElement(AgentTodosSetting, { canManageTodos: true, form, readOnly }),
+        ),
       ),
     ),
   )

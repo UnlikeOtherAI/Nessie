@@ -70,7 +70,9 @@ test('Retry calls the query own refetch, and nothing else does', () => {
     query: source,
   }) as React.ReactElement<{ children: React.ReactNode }>
 
-  const button = React.Children.toArray(tree.props.children).find(
+  const content = React.Children.only(tree.props.children)
+  assert.ok(React.isValidElement<{ children: React.ReactNode }>(content))
+  const button = React.Children.toArray(content.props.children).find(
     (child): child is React.ReactElement<{ onClick: () => void }> =>
       React.isValidElement(child) && child.type === 'button',
   )

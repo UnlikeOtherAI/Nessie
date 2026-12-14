@@ -82,7 +82,6 @@ const installDom = () => {
 
 // Install DOM globals before loading react-dom/client so React enables DOM input events.
 const restoreFileDom = installDom()
-test.after(() => restoreFileDom())
 
 const React = await import('react')
 const { act, createElement: h } = React
@@ -96,6 +95,7 @@ const { AppAudienceDialog } = await import('../src/components/features/apps/AppA
 const { AppConnectDialog } = await import('../src/components/features/apps/AppConnectDialog.js')
 const { useConnectApp } = await import('../src/facades/apps/connect-hooks.js')
 const { appKeys } = await import('../src/facades/apps/keys.js')
+restoreFileDom()
 
 const settle = async () => {
   await act(async () => {
@@ -104,7 +104,7 @@ const settle = async () => {
 }
 
 test('expired-account recovery calls the existing row endpoint and never starts a new connection', async () => {
-  const restoreDom = () => undefined
+  const restoreDom = installDom()
   const calls: Array<{ body: unknown; path: string }> = []
   const apiClient = {
     delete: async () => undefined,
@@ -155,7 +155,7 @@ test('expired-account recovery calls the existing row endpoint and never starts 
 })
 
 test('failed Connect refreshes cached account status after a persisted probe failure', async () => {
-  const restoreDom = () => undefined
+  const restoreDom = installDom()
   const apiClient = {
     post: async () => { throw new Error('probe failed') },
   } as unknown as ApiClient
@@ -199,7 +199,7 @@ const setInputValue = async (input: HTMLInputElement, value: string) => {
 }
 
 test('ordinary key app shows account label and verifies saved key via reconnect { verify: true } without re-connecting', async () => {
-  const restoreDom = () => undefined
+  const restoreDom = installDom()
   const calls: Array<{ body: unknown; path: string }> = []
   const createdId = '44444444-4444-4444-4444-444444444444'
   const keyApp: AppSummaryRecord = {
@@ -297,7 +297,7 @@ test('ordinary key app shows account label and verifies saved key via reconnect 
 })
 
 test('AppAudienceDialog initializes and submits edited accountLabel', async () => {
-  const restoreDom = () => undefined
+  const restoreDom = installDom()
   const puts: Array<{ body: unknown; path: string }> = []
   let closed = false
   const apiClient = {
@@ -357,7 +357,8 @@ test('AppAudienceDialog initializes and submits edited accountLabel', async () =
   }
 })
 
-test('non-admin member reconnecting shared key app cannot toggle Shared, and Cancel during OAuth reconnect closes without looping', async () => {
+test('non-admin member reconnecting shared key app cannot toggle Shared, and Cancel during OAuth reconnect closes without looping', async (t) => {
+  t.after(installDom())
   const keyApp: AppSummaryRecord = {
     ...app,
     authMethod: 'api_key',

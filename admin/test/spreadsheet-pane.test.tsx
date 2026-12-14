@@ -1,12 +1,13 @@
 import { MemoryRouter } from 'react-router-dom'
-import { MemoryRouter } from 'react-router-dom'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire, register } from 'node:module'
 import { resolve as resolvePath } from 'node:path'
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
 
 import { JSDOM } from 'jsdom'
+import { makeMe } from '../e2e/live-entitlements/data.js'
+import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context.js'
 
 // Vite's asset handling, as node hooks: `SpreadsheetPane` pulls in two
 // stylesheets and `@ironcalc/wasm/wasm_bg.wasm?url`, none of which node can
@@ -489,15 +490,25 @@ test('"Open as spreadsheet" is offered for the formats the engine can read', () 
 
 // ── the pane's chrome, rendered ──────────────────────────────────────────────
 
-const renderInto = async (element: React.ReactElement): Promise<HTMLElement> => {
+const renderInto = async (element: React.ReactElement, t: TestContext): Promise<HTMLElement> => {
   const host = window.document.createElement('div')
   window.document.body.append(host)
   const root = createRoot(host)
-  await act(async () => { root.render(React.createElement(MemoryRouter, null, element)) })
+  t.after(async () => {
+    await act(async () => root.unmount())
+    host.remove()
+  })
+  await act(async () => {
+    root.render(React.createElement(
+      AuthSessionContext.Provider,
+      { value: { me: makeMe() } as AuthSessionContextValue },
+      React.createElement(MemoryRouter, null, element),
+    ))
+  })
   return host as unknown as HTMLElement
 }
 
-test('the action bar carries what IronCalc lacks, and nothing it has', async () => {
+test('the action bar carries what IronCalc lacks, and nothing it has', async (t) => {
   const chosen: string[] = []
   const findButtonRef = React.createRef<HTMLButtonElement>()
   const host = await renderInto(
@@ -507,6 +518,7 @@ test('the action bar carries what IronCalc lacks, and nothing it has', async () 
       onSelect: (id: string) => chosen.push(id),
       showFormatToggle: true,
     }),
+    t,
   )
 
   const labels = [...host.querySelectorAll('[role=toolbar] > .relative button[data-page-header-action]')].map((button) => button.getAttribute('aria-label') ?? button.textContent ?? button.textContent)
@@ -526,9 +538,10 @@ test('the action bar carries what IronCalc lacks, and nothing it has', async () 
   assert.deepEqual(chosen, ['sort'])
 })
 
-test('a read-only viewer keeps the readable actions and loses the writing ones', async () => {
+test('a read-only viewer keeps the readable actions and loses the writing ones', async (t) => {
   const host = await renderInto(
     React.createElement(SpreadsheetActionBar, { canWrite: false, onSelect: () => undefined }),
+    t,
   )
   const ids = [...host.querySelectorAll('[role=toolbar] > .relative button[data-page-header-action]')].map((button) => button.getAttribute('data-page-header-action'))
 

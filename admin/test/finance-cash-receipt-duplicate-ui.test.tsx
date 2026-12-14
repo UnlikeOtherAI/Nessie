@@ -66,8 +66,10 @@ const receiptUpload = async ({ teamOfRefusal, save = false, optIn = true, replac
   /** Run the mounted control's own change handler: React may have loaded before this document existed. */
   const change = async (element: Element, target: object) => act(async () => {
     const key = Object.keys(element).find(name => name.startsWith('__reactProps$'))!
-    const props = (element as unknown as Record<string, { onChange: (event: { target: object }) => void }>)[key]!
-    props.onChange({ target })
+    const props = (element as unknown as Record<string, {
+      onChange: (event: { currentTarget: object; target: object }) => void
+    }>)[key]!
+    props.onChange({ currentTarget: target, target })
   })
   const type = (label: string, value: string) => change(control(label), { value })
   await type('Description', 'Same file, amended')

@@ -4,6 +4,7 @@ import test from 'node:test'
 import * as ReactNamespace from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 import {
   humaniseEmailLocalPart,
@@ -56,14 +57,15 @@ test('an asserted name wins, an address-shaped one does not', () => {
 
 test('the agent owner cell shows the humanised address, never "Unnamed member"', () => {
   const html = renderToStaticMarkup(
-    createElement(AgentOwnerCell, {
-      owner: {
-        displayName: 'nessie-test-a@unlikeotherai.com',
-        ownerState: 'active' as const,
-        userId: '00000000-0000-4000-8000-00000000000a',
-      },
-      token: null,
-    }),
+    createElement(QueryClientProvider, { client: new QueryClient() },
+      createElement(AgentOwnerCell, {
+        owner: {
+          displayName: 'nessie-test-a@unlikeotherai.com',
+          ownerState: 'active' as const,
+          userId: '00000000-0000-4000-8000-00000000000a',
+        },
+        token: null,
+      })),
   )
   assert.match(html, /Nessie Test A/)
   assert.doesNotMatch(html, /Unnamed member/)

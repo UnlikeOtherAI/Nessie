@@ -294,9 +294,13 @@ test('an editable level above people can pin the address for everyone below it',
   assert.match(html, new RegExp(`placeholder="${DEFAULT_BROWSER_HOMEPAGE}"`))
 })
 
-test('the panel reads both browser keys through the one cascade query', () => {
+test('the panel reads availability and gives each homepage field its scoped setting', () => {
   const panel = readSource('../src/components/features/browser-cloud/CloudBrowserPanel.tsx')
+  const homepageField = panel.match(/<BrowserHomepageField\b([^>]+)\/>/)?.[1] ?? ''
 
-  assert.match(panel, /\[SETTING_KEYS\.browserConnection, SETTING_KEYS\.browserHomepage\]/)
-  assert.match(panel, /<BrowserHomepageField scope=\{scope\} setting=\{homepageSetting\} teamId=\{teamId\} \/>/)
+  assert.match(panel, /const availability = useCloudBrowserAvailability\(\)/)
+  assert.match(panel, /useScopedSettings\(scope, \[SETTING_KEYS\.browserHomepage\], teamId\)/)
+  assert.match(homepageField, /scope=\{scope\}/)
+  assert.match(homepageField, /setting=\{settingFor\(settings\.data, SETTING_KEYS\.browserHomepage\)\}/)
+  assert.match(homepageField, /teamId=\{teamId\}/)
 })

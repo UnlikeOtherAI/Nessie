@@ -5,6 +5,8 @@ import { JSDOM } from 'jsdom'
 import * as ReactNamespace from 'react'
 import type { EntitySearchResponse } from '@nessie/schemas'
 
+import { installTestGlobals } from './support/install-test-globals'
+
 ;(globalThis as typeof globalThis & { React: typeof ReactNamespace }).React = ReactNamespace
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {
@@ -26,7 +28,6 @@ dom.window.matchMedia ??= ((query: string) => ({
 const unauthenticated = (async () =>
   new Response('{}', { headers: { 'content-type': 'application/json' }, status: 401 })) as typeof fetch
 
-const previousGlobals = new Map<string, PropertyDescriptor | undefined>()
 const domGlobals: Record<string, unknown> = {
   cancelAnimationFrame: dom.window.cancelAnimationFrame.bind(dom.window),
   fetch: unauthenticated,
@@ -45,17 +46,7 @@ const domGlobals: Record<string, unknown> = {
   requestAnimationFrame: dom.window.requestAnimationFrame.bind(dom.window),
   window: dom.window,
 }
-for (const [key, value] of Object.entries(domGlobals)) {
-  previousGlobals.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
-  Object.defineProperty(globalThis, key, { configurable: true, value, writable: true })
-}
-after(() => {
-  for (const [key, descriptor] of previousGlobals) {
-    if (descriptor) Object.defineProperty(globalThis, key, descriptor)
-    else Reflect.deleteProperty(globalThis, key)
-  }
-  dom.window.close()
-})
+after(() => dom.window.close())
 
 const React = await import('react')
 const { act, createElement: h, Fragment } = React
@@ -154,7 +145,8 @@ const mount = async (initialEntry: string, element: React.ReactElement) => {
   }
 }
 
-test('the top bar makes one /api/v1/messaging/search read per settled query, asking local kinds only', async () => {
+test('the top bar makes one /api/v1/messaging/search read per settled query, asking local kinds only', async (t) => {
+  t.after(installTestGlobals(domGlobals))
   const view = await mount('/channels', h(TopBarSearch))
   try {
     await view.until(() => Boolean(view.container.querySelector('.admin-topbar-search-input')), 'field rendered')
@@ -175,7 +167,8 @@ test('the top bar makes one /api/v1/messaging/search read per settled query, ask
   }
 })
 
-test('the results page makes one read for all kinds, pages one kind per More press, and shows coverage', async () => {
+test('the results page makes one read for all kinds, pages one kind per More press, and shows coverage', async (t) => {
+  t.after(installTestGlobals(domGlobals))
   const view = await mount('/search', h(SearchPage))
   try {
     await view.type('.admin-input-search', 'checkout')

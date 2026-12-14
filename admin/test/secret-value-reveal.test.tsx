@@ -27,15 +27,25 @@ const globals = {
 }
 // React DOM decides at load time whether it has a browser (input events among it), so the
 // globals go in before it loads and come out when this file's test ends.
-const previous = new Map<string, PropertyDescriptor | undefined>()
-for (const [key, value] of Object.entries(globals)) {
-  previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
-  Object.defineProperty(globalThis, key, { configurable: true, value, writable: true })
+const installDom = () => {
+  const previous = new Map<string, PropertyDescriptor | undefined>()
+  for (const [key, value] of Object.entries(globals)) {
+    previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
+    Object.defineProperty(globalThis, key, { configurable: true, value, writable: true })
+  }
+  return () => {
+    for (const [key, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else Reflect.deleteProperty(globalThis, key)
+    }
+  }
 }
+const restoreImportGlobals = installDom()
 const React = await import('react')
 const { act, createElement: h } = React
 const { createRoot } = await import('react-dom/client')
 const { SecretValueReveal } = await import('../src/components/features/secrets/SecretValueReveal')
+restoreImportGlobals()
 
 const copy: SecretRevealCopy = {
   copied: 'Copied', copy: 'Copy', copyFailed: 'Copy failed', copyLabel: 'Copy the password for Broadband',
@@ -49,6 +59,8 @@ const copy: SecretRevealCopy = {
 }
 
 test('Show asks to sign in again, comes back with the value, and the value hides itself', async (t) => {
+  const restoreDom = installDom()
+  t.after(() => { restoreDom(); dom.window.close() })
   const clipboard: string[] = []
   Object.defineProperty(dom.window.navigator, 'clipboard', { configurable: true,
     value: { writeText: async (text: string) => { clipboard.push(text) } } })
@@ -145,9 +157,5 @@ test('Show asks to sign in again, comes back with the value, and the value hides
   } finally {
     await act(async () => root.unmount())
     container.remove()
-    for (const [key, descriptor] of previous) {
-      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
-      else Reflect.deleteProperty(globalThis, key)
-    }
   }
 })

@@ -209,7 +209,7 @@ test('the one chat composer stages pasted files and holds Enter for their upload
     fileURLToPath(new URL('../src/components/features/channels/ChannelComposer.tsx', import.meta.url)),
     'utf8',
   )
-  assert.match(composer, /onPasteFiles=\{attachments\.addFiles\}/)
+  assert.match(composer, /onPasteFiles=\{allowAttachments \? attachments\.addFiles : undefined\}/)
   assert.match(composer, /canSubmitEmpty=\{attachments\.attachmentIds\.length > 0\}/)
   assert.match(composer, /submitDisabled=\{[^}]*attachments\.isUploading[^}]*\}/)
 })

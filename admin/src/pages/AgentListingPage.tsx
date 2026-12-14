@@ -23,8 +23,10 @@ import { TabBar } from '../components/primitives/TabBar'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useAgentListing } from '../facades/agent-store/hooks'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
-import { useConsumedIntent } from '../navigation/intent'
+import { useConsumedIntents } from '../navigation/intent'
 import { useTabParam } from '../navigation/useTabParam'
+
+const INSTALL_INTENT = ['add'] as const
 
 /**
  * One listing, as a full page at `/admin/agent-store/:slug`: About · What's
@@ -49,13 +51,13 @@ export const AgentListingPage = () => {
 
   // Consume the legacy instruction first, then retain the modal as route state
   // so an account-setup detour can return to the same install form.
-  const addIntent = useConsumedIntent('add')
+  const addIntent = useConsumedIntents(INSTALL_INTENT)
   const handledAdd = useRef(-1)
   useEffect(() => {
-    if (addIntent.value !== 'true' || searchParams.has('add') || handledAdd.current === addIntent.serial) return
+    if (addIntent.values.add !== 'true' || addIntent.pending || handledAdd.current === addIntent.serial) return
     handledAdd.current = addIntent.serial
     openInstallFromIntent()
-  }, [addIntent, openInstallFromIntent, searchParams])
+  }, [addIntent, openInstallFromIntent])
 
   const openGroup = (next: ListingGroup) => {
     setSearchParams((current) => {
