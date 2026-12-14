@@ -409,6 +409,7 @@ test('the workflow runs dynamic packed API shards and scoped test jobs behind fa
 
   const adminUiStep = ci.jobs['other-tests'].steps.find((step) => step.run?.includes('test:ui'))
   assert.equal(adminUiStep.if, "needs.scope.outputs.admin_e2e == '1'")
+  assert.match(adminUiStep.run, /turbo run build[^\n]+--filter=@nessie\/admin\^\.\.\.\n[^\n]+run test:ui/)
 
   const rootTestsStep = ci.jobs['other-tests'].steps.find((step) => step.name === 'Test deployment gate policy and root Turbo scope')
   for (const scriptTest of [

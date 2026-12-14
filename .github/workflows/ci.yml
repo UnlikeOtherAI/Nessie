@@ -983,6 +983,7 @@ jobs:
       - name: Run Admin UI and E2E checks (on request)
         if: needs.scope.outputs.admin_e2e == '1'
         run: |
+          pnpm exec turbo run build --concurrency="$COMPILERS" --filter=@nessie/admin^...
           pnpm --filter @nessie/admin run test:ui
           pnpm --filter @nessie/admin --if-present run test:e2e
 
