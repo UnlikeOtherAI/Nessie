@@ -5,6 +5,7 @@ import type { MeResponse } from '@nessie/schemas'
 import { JSDOM } from 'jsdom'
 
 import { clearStoredToken, storeToken } from '../src/lib/storage.js'
+import { retireTeamContent } from '../src/lib/team-content-context.js'
 import { retireAppQueryClient } from './support/app-query-client.js'
 import { stubResizeObserver } from './support/resize-observer-stub'
 
@@ -18,7 +19,7 @@ const React = await import('react')
 const { act, createElement: h } = React
 const { createRoot } = await import('react-dom/client')
 const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
-const { MemoryRouter, useLocation } = await import('react-router-dom')
+const { createMemoryRouter, RouterProvider, useLocation } = await import('react-router-dom')
 const { ApiClientProvider } = await import('../src/providers/ApiClientProvider.js')
 const { AuthSessionProvider } = await import('../src/providers/AuthSessionProvider.js')
 const { ThemeProvider } = await import('../src/providers/ThemeProvider.js')
@@ -153,6 +154,7 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
     calls.push({ body, method, path })
     if (path === '/api/auth/me') return jsonResponse(currentMe)
     if (path === '/api/auth/providers') return jsonResponse([])
+    if (path === '/api/hosts/address') return jsonResponse({ url: null })
     if (path === '/api/v1/identity/team/invitations/invite-1/accept') {
       return jsonResponse({ ok: true, organizationId: 'uoa-org-2', teamId: 'uoa-team-2' })
     }
@@ -168,6 +170,11 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)
+  // The application keeps its router when a switched session repaints its theme.
+  const router = createMemoryRouter([{
+    path: '*',
+    element: h(TransientMenuProvider, null, h(TeamSwitcher), h(LocationProbe)),
+  }], { initialEntries: ['/settings'] })
 
   try {
     await act(async () => {
@@ -187,16 +194,7 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
                 h(
                   ThemeProvider,
                   null,
-                  h(
-                    MemoryRouter,
-                    { initialEntries: ['/settings'] },
-                    h(
-                      TransientMenuProvider,
-                      null,
-                      h(TeamSwitcher),
-                      h(LocationProbe),
-                    ),
-                  ),
+                  h(RouterProvider, { router }),
                 ),
               ),
             ),
@@ -226,8 +224,9 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
     )
     assert.ok(acceptButton)
     await act(async () => acceptButton.click())
-    await settle()
-    await settle()
+    for (let turn = 0; turn < 100 && router.state.location.pathname !== '/channels'; turn += 1) {
+      await settle()
+    }
 
     assert.deepEqual(
       calls.find((call) => call.path.endsWith('/invite-1/accept')),
@@ -249,9 +248,11 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
     assert.equal(dom.window.localStorage.getItem('nessie.admin.token'), 'switched-token')
   } finally {
     await act(async () => root.unmount())
+    router.dispose()
     container.remove()
     queryClient.clear()
     await retireAppQueryClient()
+    retireTeamContent()
     clearStoredToken()
     dom.window.localStorage.clear()
     globalThis.fetch = previousFetch

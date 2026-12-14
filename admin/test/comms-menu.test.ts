@@ -137,14 +137,17 @@ test('the phone menu page shows every section with its open counts', () => {
   assert.match(markup, />148</, 'the Inbox counts every open conversation')
   assert.match(markup, />101</, 'a team row counts its own queue')
   assert.doesNotMatch(markup, /AI Agents/)
-  // Inbox, Newsletter, Contacts, Businesses and Mailboxes are section headers; destinations stay ordinary links.
-  assert.equal((markup.match(/data-menu-item="header"/g) ?? []).length, 5)
+  // Section headers are disclosures. Their destinations stay ordinary links.
+  const headers = [...markup.matchAll(/data-menu-item="header" data-menu-label="([^"]+)"/g)].map((match) => match[1])
+  assert.deepEqual(headers, [
+    'Calendars', 'Outbox', 'Inbox', 'Newsletter', 'Outreach', 'Contacts', 'Businesses', 'Mailboxes',
+  ])
   assert.match(markup, /data-menu-label="Inbox"><button[^>]+aria-expanded="true"/)
   assert.match(markup, /data-menu-label="Contacts"><button[^>]+aria-expanded="true"/)
   assert.match(markup, /data-menu-label="Businesses"><button[^>]+aria-expanded="true"/)
   assert.match(markup, /aria-label="Add to Contacts"/)
-  assert.match(markup, /aria-label="Connect a mailbox"/)
-  assert.match(markup, /href="\/mail\/gmail\/00000000-0000-4000-8000-0000000000a1"/)
+  assert.match(markup, /aria-label="Add channel"/)
+  assert.match(markup, /href="\/channels\/inbox\/mail\/gmail\/00000000-0000-4000-8000-0000000000a1"/)
   assert.doesNotMatch(markup, /href="[^"]*"[^>]*>Contacts</)
 })
 

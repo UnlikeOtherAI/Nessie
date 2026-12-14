@@ -7,6 +7,7 @@ import { JSDOM } from 'jsdom'
 
 import type { RunSteeringInputView } from '../src/facades/runs/steering'
 import type { RunThinkingLog } from '../src/facades/threads/thinking'
+import { userKeys } from '../src/facades/users/keys'
 import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context'
 import { overlayHostIn } from './support/overlay-host'
 
@@ -27,6 +28,10 @@ const THREAD = '00000000-0000-4000-8000-000000000002'
 const READ_MESSAGE = '00000000-0000-4000-8000-000000000105'
 const STEER = '00000000-0000-4000-8000-000000000401'
 const T = '2026-10-12T08:00:00.000Z'
+const directory = [{
+  channelIds: [], createdAt: T, displayName: 'Anna Novák', email: 'anna@example.test', id: ANNA,
+  role: 'member', updatedAt: T,
+}]
 
 const dropped: RunSteeringInputView = {
   chunkId: null, content: 'Nech to v eurech, ne v korunách.', createdAt: T, dropReason: 'paused', id: STEER,
@@ -83,10 +88,7 @@ const mount = async (thinking: () => Promise<RunThinkingLog>) => {
     get: async (path: string) => {
       calls.gets.push(path)
       if (path === `/api/v1/messaging/threads/${THREAD}/runs/${RUN}/thinking`) return thinking()
-      if (path === '/api/v1/identity/users') {
-        return [{ channelIds: [], createdAt: T, displayName: 'Anna Novák', email: 'anna@example.test', id: ANNA,
-          role: 'member', updatedAt: T }]
-      }
+      if (path === '/api/v1/identity/users') return directory
       return null
     },
     post: async (path: string, body: unknown) => {
@@ -97,6 +99,8 @@ const mount = async (thinking: () => Promise<RunThinkingLog>) => {
   const queryClient = new QueryClient({
     defaultOptions: { mutations: { gcTime: Infinity, retry: false }, queries: { gcTime: Infinity } },
   })
+  // The ordinary channel view has already populated its people directory.
+  queryClient.setQueryData(userKeys.all, directory)
   const session = {
     me: { user: { displayName: 'Ondřej Rafaj', id: ME, roleIds: [], superAdmin: false } },
   } as unknown as AuthSessionContextValue
