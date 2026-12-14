@@ -25,7 +25,8 @@ const RING = { activeVersion: 'card-browser-field', keys: { 'card-browser-field'
 const ORIGIN = 'https://shop.example'
 
 const seed = async (t: test.TestContext) => {
-  const prisma = new PrismaClient()
+  // Allow the card's transactional writes to finish while CI shards share the database host.
+  const prisma = new PrismaClient({ transactionOptions: { timeout: 20_000 } })
   const suffix = randomUUID()
   const organization = await prisma.organization.create({ data: { name: `browser-field-${suffix}` } })
   const project = await prisma.project.create({ data: { name: `p-${suffix}`, organizationId: organization.id } })
