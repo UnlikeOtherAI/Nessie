@@ -102,3 +102,21 @@ test('a browser can return an already-closed handle without reporting a blocked 
   assert.equal(state.popupBlocked, false)
   assert.equal(state.authorizationUrl, 'https://github.com/login/oauth/authorize?x=1')
 })
+
+test('a browser click reserves a detached popup before discovery and navigates that same window once ready', () => {
+  const visits: string[] = []
+  const popup = {
+    opener: {}, closed: false, close: () => { popup.closed = true }, focus: () => {},
+    location: { replace: (url: string) => visits.push(url) },
+  }
+  const browser = host({ opened: popup })
+  const reserved = createWindowAuthLauncher(browser.host).reserve?.()
+  assert.ok(reserved)
+  assert.equal(popup.opener, null)
+  assert.equal(reserved.navigate('https://idp.example/authorize'), true)
+  assert.deepEqual(browser.calls.map(call => call.url), ['about:blank'])
+  assert.deepEqual(visits, ['https://idp.example/authorize'])
+  reserved.close()
+  assert.equal(reserved.navigate('https://idp.example/authorize'), false)
+  assert.equal(createWindowAuthLauncher(host({ opened: null }).host).reserve?.(), null)
+})

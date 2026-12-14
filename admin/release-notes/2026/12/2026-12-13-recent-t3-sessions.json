@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "See recent T3 sessions at the top of Dev",
+  "changes": [
+    "Dev shows your latest sessions from connected T3 computers above Working and Settled. Each row shows which computer it came from and opens in T3 Code."
+  ]
+}

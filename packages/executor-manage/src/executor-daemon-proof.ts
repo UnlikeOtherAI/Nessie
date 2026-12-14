@@ -108,6 +108,7 @@ export const lockExecutorConnection = async (
 export const requireDaemonExecutor = async (
   tx: Prisma.TransactionClient,
   executorId: string,
+  includeSessionFeed = false,
 ) => {
   const executor = await tx.executor.findUnique({
     where: { id: executorId },
@@ -116,6 +117,16 @@ export const requireDaemonExecutor = async (
       scopeKind: true,
       id: true,
       lastSeenAt: true,
+      t3ConnectObservedAt: true,
+      t3SessionFeed: includeSessionFeed && {
+        select: { key: true, digest: true, teamId: true, ownerId: true, requestedUntil: true },
+      },
+      pairingOwnerUserId: true,
+      organizationId: true,
+      devPausedAt: true,
+      devPausedUntil: true,
+      devSettings: true,
+      removedAt: true,
       monitorObservedAt: true,
       monitorRequestedUntil: true,
       machinePublicKey: true,

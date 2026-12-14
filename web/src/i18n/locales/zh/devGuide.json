@@ -128,11 +128,11 @@
   },
   "connect": {
     "title": "连接 T3 Code",
-    "intro": "每位开发者为自己的 T3 Code 做一次即可。你需要在自己的机器上安装并登录 T3 Code，且该机器通过 Nessie Computer 连接到 Nessie。",
+    "intro": "在管理 → 计算机中，打开私人计算机的“会话”选项卡，开启“显示 T3 会话”。当 T3 Code 和 Nessie Computer 正在运行时，只有你能看到列表，无需再次登录。若要允许智能体发起对话，请按以下步骤操作。",
     "steps": [
       "在该机器的 T3 Code 中打开 <strong>Settings → Sharing & access</strong>（设置 → 共享与访问）并开启 <strong>T3 Connect</strong>，让 Nessie 能通过互联网访问它。在命令行主机上运行 <code>t3 up</code> 并选择 T3 Connect。",
-      "复制环境地址：在 T3 Code 的 <strong>Settings → Environments</strong>（设置 → 环境）中打开该环境的菜单，选择 <strong>Copy MCP URL</strong>（复制 MCP 地址）。Nessie 需要的是主机部分，不带 <code>https://</code> 和 <code>/mcp</code>。",
-      "在 Nessie 中打开 <strong>Dev → Machines</strong>，在 <strong>T3 Code</strong> 部分按 <strong>Connect T3 Code</strong>（连接 T3 Code）。它会在 <strong>Admin › Apps and connections</strong>（管理后台 › 应用与连接）中打开 T3 Code。输入主机并连接。",
+      "在 Nessie 中打开 <strong>Dev → Machines</strong>，在 <strong>T3 Code</strong> 部分按 <strong>Connect T3 Code</strong>（连接 T3 Code）。",
+      "选择 Nessie Computer 检测到的服务器，或粘贴从 T3 Code 复制的 MCP URL，然后连接。 复制环境地址：在 T3 Code 的 <strong>Settings → Environments</strong>（设置 → 环境）中打开该环境的菜单，选择 <strong>Copy MCP URL</strong>（复制 MCP 地址）。",
       "T3 Code 会打开一个写有 Nessie 的登录页面。用 <strong>Settings → Sharing & access</strong> 中的配对码，或在已登录 T3 Code 的浏览器中批准。选择 <strong>Supervised</strong>（受监督）或访问权限更高的模式：<strong>Read only</strong>（只读）不允许 Nessie 启动线程。",
       "回到 <strong>Dev → Machines</strong>，T3 Code 部分会显示你的 T3 Code 已连接但 Dev 尚未使用它。按 <strong>Use for Dev</strong>（用于 Dev）。",
       "在 <strong>Runs on</strong> 下选择运行 T3 Code 的电脑。此后该电脑的时段、会话上限和暂停就适用于智能体在那里启动的线程。",

@@ -25,7 +25,7 @@ export const ComputerSessionsTab = ({ actions, computer, pending }: ComputerSess
   const settingsPath = usePersonalSettingsPath()
   const sessions = new Map(computer.sessions.map(session => [session.id, session]))
   return <div className="grid gap-8">
-    <ExecutorSessionCatalog executorId={computer.id} rowActions={row => {
+    <ExecutorSessionCatalog executorId={computer.id} windows={computer.os === 'windows'} rowActions={row => {
       const session = sessions.get(row.sessionId)
       return session?.closing ? <span className="text-sm text-[color:var(--tx3)]">{t('sessions.closing')}</span>
         : session?.canClose ? <button aria-label={t('sessions.closeLabel', { title: session.title })}

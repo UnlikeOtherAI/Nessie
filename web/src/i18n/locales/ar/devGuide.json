@@ -128,11 +128,11 @@
   },
   "connect": {
     "title": "ربط T3 Code",
-    "intro": "يفعل كل مطوّر هذا مرة واحدة لـ T3 Code الخاص به. تحتاج إلى T3 Code مثبّتاً ومسجّلاً فيه الدخول على جهازك، وإلى ربط ذلك الجهاز بـ Nessie عبر Nessie Computer.",
+    "intro": "في الإدارة ← أجهزة الكمبيوتر، افتح جلسات جهازك الخاص وفعّل عرض جلسات T3. عند تشغيل T3 Code وNessie Computer تظهر القائمة لك وحدك من دون تسجيل دخول جديد. للسماح للوكلاء ببدء محادثات، اتبع هذه الخطوات.",
     "steps": [
       "في T3 Code على ذلك الجهاز، افتح <strong>Settings → Sharing & access</strong> (الإعدادات ← المشاركة والوصول) وفعّل <strong>T3 Connect</strong> ليصل إليه Nessie عبر الإنترنت. على مضيف سطر الأوامر، شغّل <code>t3 up</code> واختر T3 Connect.",
-      "انسخ عنوان البيئة: في T3 Code، <strong>Settings → Environments</strong> (الإعدادات ← البيئات)، افتح قائمة البيئة واختر <strong>Copy MCP URL</strong> (نسخ عنوان MCP). يحتاج Nessie إلى جزء المضيف، من دون <code>https://</code> و<code>/mcp</code>.",
-      "في Nessie، افتح <strong>Dev ← الأجهزة</strong> واضغط <strong>ربط T3 Code</strong> في قسم <strong>T3 Code</strong>. يُفتح T3 Code في <strong>الإدارة › التطبيقات والاتصالات</strong>. أدخل المضيف واتصل.",
+      "في Nessie، افتح <strong>Dev ← الأجهزة</strong> واضغط <strong>ربط T3 Code</strong> في قسم <strong>T3 Code</strong>.",
+      "اختر خادمًا اكتشفه Nessie Computer أو الصق عنوان MCP من T3 Code، ثم اتصل. انسخ عنوان البيئة: في T3 Code، <strong>Settings → Environments</strong> (الإعدادات ← البيئات)، افتح قائمة البيئة واختر <strong>Copy MCP URL</strong> (نسخ عنوان MCP).",
       "يفتح T3 Code صفحة تسجيل دخول تذكر Nessie. وافق عليها برمز إقران من <strong>Settings → Sharing & access</strong>، أو من متصفح سبق تسجيل دخوله إلى T3 Code. اختر <strong>Supervised</strong> (تحت الإشراف) أو وضعاً بصلاحيات أوسع: <strong>Read only</strong> (للقراءة فقط) لا يسمح لـ Nessie ببدء الخيوط.",
       "بالعودة إلى <strong>Dev ← الأجهزة</strong>، يذكر قسم T3 Code أن T3 Code الخاص بك متصل لكن Dev لا يستخدمه بعد. اضغط <strong>استخدامه لـ Dev</strong>.",
       "تحت <strong>يعمل على</strong>، اختر الحاسوب الذي يعمل عليه T3 Code. عندئذ تنطبق ساعاته وحدّ جلساته وإيقافه المؤقت على الخيوط التي يبدؤها الوكلاء هناك.",

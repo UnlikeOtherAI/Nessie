@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Forbind en tjeneste i Apps",
     "steps": [
-      "Åbn <strong>Apps › Offentlig butik</strong>, og søg efter tjenesten. Hvis en udbyder, du stoler på, har leveret en ekstern MCP-adresse, skal du vælge <strong>Tilføj en brugerdefineret app</strong>, indsætte HTTPS-URL'en i <strong>Appadresse</strong> og vælge <strong>Tilføj app</strong>.",
+      "Søg øverst på siden med apps. Åbn <strong>Apps › Offentlig butik</strong>, og søg efter tjenesten. Hvis en udbyder, du stoler på, har leveret en ekstern MCP-adresse, skal du vælge <strong>Tilføj en brugerdefineret app</strong>, indsætte HTTPS-URL'en i <strong>Appadresse</strong> og vælge <strong>Tilføj app</strong>.",
       "På appens opslag skal du vælge <strong>Forbind til dig</strong> for at bruge den i dine egne samtaler. Hvis appen tilbyder <strong>Forbind til et projekt eller en kanal</strong>, skal du vælge det for at opsætte en forbindelse til det pågældende projekt eller den kanal.",
       "Gennemgå forbindelsen, og gennemfør udbyderens login. Hvis appen beder om en nøgle, skal du vælge <strong>Tilføj nøglen</strong> og indtaste den i <strong>API-nøgle eller token</strong>. Nessie gemmer den krypteret og viser den ikke igen.",
       "For en projekt- eller kanalforbindelse skal du bruge <strong>Agenter med adgang</strong> til at vælge, hvilke agenter der må bruge den."

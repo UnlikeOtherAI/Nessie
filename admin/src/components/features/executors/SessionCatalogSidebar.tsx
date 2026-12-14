@@ -1,6 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { nativeSessionCatalogKey, type ExecutorSessionCatalog, type NativeSessionSource } from '@nessie/schemas'
+import { useLocalT3Sessions } from '../../../facades/executors/local-t3-sessions'
+import { isDesktopApp } from '../../../lib/desktop'
+import { openExternalUrl } from '../../../lib/open-external-url'
+import { recentT3Sessions } from '../../../lib/recent-t3-sessions'
 import { groupDevTasks, type DevTask } from '../../../lib/dev-work'
 import { sessionCatalogPath } from '../../../lib/session-catalog'
 import { DEV_SESSION_ICONS, DevSessionLabel } from '../dev/DevSessionLabel'
@@ -51,13 +55,39 @@ export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more 
   const { working, settled } = groupDevTasks(tasks)
   const renderTask = (task: CatalogTask) => taskRow(task, now, pathname, selectedSource)
   const groups: SidebarMenuGroup[] = []
+  const { query: local } = useLocalT3Sessions()
+  const localWorking = local.isSuccess && local.data.some(list =>
+    list.enabled && list.available && list.snapshot?.rows.some(row => row.running))
+  if (local.isSuccess) {
+    const items: SidebarMenuItem[] = recentT3Sessions(local.data).map(row => ({
+      id: row.url, kind: 'row', label: row.title || t('localT3.untitled'), leading: { icon: 'code' },
+      labelNode: <span className="min-w-0">
+        <span className="block truncate">{row.title || t('localT3.untitled')}</span>
+        <span className="block truncate text-xs opacity-75">
+          {row.machine}{row.running ? ' · ' + t('catalog.t3.working') : ''}
+        </span>
+      </span>,
+      onSelect: () => {
+        if (isDesktopApp()) void openExternalUrl(row.url)
+        else window.open(row.url, '_blank', 'noopener,noreferrer')
+      },
+    }))
+    if (items.length) {
+      items.push(...local.data.filter(list => list.enabled && list.snapshot?.rows.length).map(list => ({
+        id: 't3-all-' + list.executorId, kind: 'row' as const, label: list.label,
+        to: '/dev/computers/' + list.executorId + '?view=sessions&source=t3',
+      })))
+      groups.push({ id: 'local-t3-recent', header: { label: t('localT3.recent') }, items: { status: 'ready', items } })
+    }
+  }
   if (query.isPending || query.isError) groups.push({
     id: 'session-catalog-state', header: { label: t('sessions.list') },
     items: query.isError ? { status: 'error', message: t('sessions.error'), retryLabel: common('retry'),
       onRetry: () => { void query.refetch() } } : { status: 'loading', label: t('sessions.loading') },
   })
   else {
-    if (tasks.length || (host.hasComputers && sections.some(section => section.availability === 'reported'))) groups.push({
+    const hasReportedSessions = host.hasComputers && sections.some(section => section.availability === 'reported')
+    if (working.length || (!localWorking && (tasks.length || hasReportedSessions))) groups.push({
       id: DEV_WORKING_GROUP, header: { label: dev('sections.working') },
       items: { status: 'ready', items: working.length ? working.map(renderTask) : [
         { id: 'dev-no-working-sessions', kind: 'note', text: dev('home.nothing'), tone: 'quiet' },

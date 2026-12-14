@@ -128,11 +128,11 @@
   },
   "connect": {
     "title": "Lidhni T3 Code",
-    "intro": "Çdo zhvillues e bën këtë një herë për T3 Code-in e vet. Ju duhet T3 Code i instaluar dhe me hyrje të bërë në makinën tuaj, dhe ajo makinë e lidhur me Nessie me Nessie Computer.",
+    "intro": "Te Administrimi → Kompjuterët, hapni skedën Seancat në kompjuterin tuaj privat dhe aktivizoni shfaqjen e seancave T3. Kur T3 Code dhe Nessie Computer janë në punë, vetëm ju e shihni listën pa hyrë përsëri. Që agjentët të mund të nisin biseda, ndiqni këta hapa.",
     "steps": [
       "Në T3 Code në atë makinë, hapni <strong>Cilësimet → Ndarja dhe qasja</strong> dhe ndizni <strong>T3 Connect</strong>, që Nessie ta arrijë përmes internetit. Në një host me rresht komandash, ekzekutoni <code>t3 up</code> dhe zgjidhni T3 Connect.",
-      "Kopjoni adresën e mjedisit: në T3 Code, <strong>Cilësimet → Mjediset</strong>, hapni menunë e mjedisit dhe zgjidhni <strong>Kopjo MCP URL</strong>. Nessie-t i duhet pjesa e hostit, pa <code>https://</code> dhe <code>/mcp</code>.",
-      "Në Nessie, hapni <strong>Dev → Makinat</strong> dhe shtypni <strong>Lidh T3 Code</strong> në seksionin <strong>T3 Code</strong>. Hapet T3 Code te <strong>Admin › Aplikacionet dhe lidhjet</strong>. Shkruani hostin dhe lidhuni.",
+      "Në Nessie, hapni <strong>Dev → Makinat</strong> dhe shtypni <strong>Lidh T3 Code</strong> në seksionin <strong>T3 Code</strong>.",
+      "Zgjidhni një server të zbuluar nga Nessie Computer ose ngjitni URL-në e MCP nga T3 Code dhe lidhuni. Kopjoni adresën e mjedisit: në T3 Code, <strong>Cilësimet → Mjediset</strong>, hapni menunë e mjedisit dhe zgjidhni <strong>Kopjo MCP URL</strong>.",
       "T3 Code hap një faqe hyrjeje që përmend Nessie-n. Miratojeni me një kod çiftimi nga <strong>Cilësimet → Ndarja dhe qasja</strong>, ose nga një shfletues ku keni hyrë tashmë në T3 Code. Zgjidhni <strong>I mbikëqyrur</strong> ose një mënyrë me më shumë qasje: <strong>Vetëm lexim</strong> nuk e lejon Nessie-n të nisë fije.",
       "Kthehuni te <strong>Dev → Makinat</strong>: seksioni T3 Code thotë se T3 Code juaj është lidhur, por Dev nuk e përdor ende. Shtypni <strong>Përdor për Dev</strong>.",
       "Te <strong>Ekzekutohet në</strong>, zgjidhni kompjuterin ku ekzekutohet T3 Code. Orët, kufiri i seancave dhe pauza e atij kompjuteri vlejnë atëherë për fijet që agjentët nisin aty.",

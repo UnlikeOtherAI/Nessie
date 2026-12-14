@@ -128,11 +128,11 @@
   },
   "connect": {
     "title": "T3 Code’u bağlayın",
-    "intro": "Her geliştirici bunu kendi T3 Code’u için bir kez yapar. Makinenizde kurulu ve oturum açılmış T3 Code, ayrıca bu makinenin Nessie Computer ile Nessie’ye bağlı olması gerekir.",
+    "intro": "Yönetim → Bilgisayarlar bölümünde özel bilgisayarınızın Oturumlar sekmesini açıp T3 oturumlarını göster seçeneğini etkinleştirin. T3 Code ve Nessie Computer çalışırken listeyi tekrar oturum açmadan yalnızca siz görebilirsiniz. Ajanların konuşma başlatmasına izin vermek için şu adımları izleyin.",
     "steps": [
       "O makinedeki T3 Code’da <strong>Settings → Sharing & access</strong>’i (Ayarlar → Paylaşım ve erişim) açıp Nessie’nin internet üzerinden ulaşabilmesi için <strong>T3 Connect</strong>’i açın. Komut satırı ana makinesinde <code>t3 up</code> çalıştırıp T3 Connect’i seçin.",
-      "Ortamın adresini kopyalayın: T3 Code’da <strong>Settings → Environments</strong> (Ayarlar → Ortamlar) altında ortamın menüsünü açıp <strong>Copy MCP URL</strong>’yi (MCP adresini kopyala) seçin. Nessie’nin ana makine kısmına ihtiyacı var: <code>https://</code> ve <code>/mcp</code> olmadan.",
-      "Nessie’de <strong>Dev → Machines</strong>’i açıp <strong>T3 Code</strong> bölümünde <strong>Connect T3 Code</strong>’a (T3 Code’u bağla) basın. T3 Code, <strong>Admin › Apps and connections</strong>’ta (Yönetici › Uygulamalar ve bağlantılar) açılır. Ana makineyi girip bağlanın.",
+      "Nessie’de <strong>Dev → Machines</strong>’i açıp <strong>T3 Code</strong> bölümünde <strong>Connect T3 Code</strong>’a (T3 Code’u bağla) basın.",
+      "Nessie Computer tarafından bulunan bir sunucuyu seçin veya T3 Code’daki MCP URL’sini yapıştırıp bağlanın. Ortamın adresini kopyalayın: T3 Code’da <strong>Settings → Environments</strong> (Ayarlar → Ortamlar) altında ortamın menüsünü açıp <strong>Copy MCP URL</strong>’yi (MCP adresini kopyala) seçin.",
       "T3 Code, Nessie’nin adını gösteren bir oturum açma sayfası açar. Bunu <strong>Settings → Sharing & access</strong>’ten aldığınız bir eşleştirme koduyla ya da T3 Code’da zaten oturum açmış bir tarayıcıdan onaylayın. <strong>Supervised</strong> (Denetimli) ya da daha fazla erişimli bir mod seçin: <strong>Read only</strong> (Salt okunur), Nessie’nin thread başlatmasına izin vermez.",
       "<strong>Dev → Machines</strong>’e dönünce T3 Code bölümü, T3 Code’unuzun bağlı olduğunu ama Dev’in onu henüz kullanmadığını söyler. <strong>Use for Dev</strong>’e (Dev için kullan) basın.",
       "<strong>Runs on</strong> altında T3 Code’un çalıştığı bilgisayarı seçin. Böylece o bilgisayarın saatleri, oturum sınırı ve duraklatması, ajanların orada başlattığı thread’lere uygulanır.",

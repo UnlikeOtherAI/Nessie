@@ -653,6 +653,7 @@ export const ADMIN_COMPONENTS = [
       'admin/src/lib/pkce.ts',
       'admin/src/lib/portable-sign-in.ts',
       'admin/src/lib/product-usage*.ts',
+      'admin/src/lib/recent-t3-sessions.ts',
       'admin/src/lib/render-team-diagram.ts',
       'admin/src/lib/retained-import-navigation.ts',
       'admin/src/lib/secret-scopes.ts',

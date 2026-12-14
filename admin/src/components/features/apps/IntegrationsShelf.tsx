@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { Icon, type IconName } from '../../primitives/icons'
 import { BrandGlyph } from '../brand-marks'
 import type { BrandMarkName } from '../../../lib/brand-marks'
-import { PageBody, Section } from '../../shared/PageBody'
+import { CATALOGUE_CARD_CLASS, CATALOGUE_GRID_CLASS } from '../../shared/catalogue/catalogue-grid'
 import { CONNECTOR_ACCOUNT_IDS, type IntegrationSlug } from '@nessie/schemas'
 import { INTEGRATION_GROUPS, integrationPath } from './integrations-shelf'
 import { VouchedAppsSection } from './VouchedAppsSection'
@@ -37,74 +37,51 @@ const connectorShelfIcons: Partial<Record<IntegrationSlug, string>> = {
   'google-analytics': `/api/v1/integrations/apps/${CONNECTOR_ACCOUNT_IDS['google-analytics']}/icon`,
 }
 
-const cardClass = [
-  'flex min-w-0 items-start gap-3 rounded-[var(--radius-lg)] border border-[color:var(--sep)]',
-  'bg-[color:var(--panel)] p-4 transition-colors duration-[var(--duration-fast)]',
-  'hover:border-[color:var(--border-strong)] hover:bg-[color:var(--overlay-weak)]',
-].join(' ')
+type IntegrationsShelfProps = { onBrowseAll: () => void; query: string }
 
-type IntegrationsShelfProps = {
-  /** The way to the whole registry, for a service that is not on the shelf. */
-  onBrowseAll: () => void
-}
-
-/**
- * Apps › Verified: the integrations Nessie builds and maintains itself, one
- * card per service, grouped by purpose, each carrying the verified mark. A card is a
- * doorway, not a connect button — the service's own page is where every way of
- * connecting it, for you, a project or the company, is laid out in words.
- */
-export const IntegrationsShelf = ({ onBrowseAll }: IntegrationsShelfProps) => {
-  // Slack's card offers posting only once the operator has enabled it.
+export const IntegrationsShelf = ({ onBrowseAll, query }: IntegrationsShelfProps) => {
   const slackPosting = useSlackPostingEnabled()
-  const description = (slug: IntegrationSlug): string => slug === 'slack' && !slackPosting
-    ? appText('integrations.items.slack.descriptionPostingOff')
-    : integrationDescription(slug)
+  const term = query.trim().toLocaleLowerCase()
+  const items = INTEGRATION_GROUPS.flatMap(group => group.items.map(({ slug }) => ({
+    slug, name: integrationName(slug), category: integrationGroupText(group.id),
+    description: slug === 'slack' && !slackPosting
+      ? appText('integrations.items.slack.descriptionPostingOff') : integrationDescription(slug),
+  }))).filter(item => [item.name, item.slug, item.category, item.description]
+    .some(text => text.toLocaleLowerCase().includes(term)))
   return (
-    <PageBody>
-      {/* What sets this shelf apart from the Store, said before the first card. */}
-      <p className="flex items-center gap-2 text-sm text-[color:var(--tx2)]" data-testid="integrations-verified-lead">
-        <span className="flex shrink-0 text-[color:var(--success-text)]"><Icon aria-hidden="true" name="shieldCheck" size="md" /></span>
-        {appText('integrations.verifiedLead')}
-      </p>
-      {INTEGRATION_GROUPS.map((group) => (
-        <Section key={group.id} title={integrationGroupText(group.id)}>
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid={`integrations-${group.id}`}>
-            {group.items.map((item) => (
-              <li key={item.slug}>
-                <Link className={cardClass} data-testid={`integration-${item.slug}`} to={integrationPath(item.slug)}>
-                  {connectorShelfIcons[item.slug] ? (
-                    <AppIcon displayName={integrationName(item.slug)}
-                      iconUrl={connectorShelfIcons[item.slug] ?? null} size={24} />
-                  ) : (() => {
-                    const glyph = ICONS[item.slug]
-                    return glyph.kind === 'brand' ? (
-                      <BrandGlyph
-                        className="mt-0.5 h-5 w-5 flex-shrink-0 text-[color:var(--tx2)]"
-                        name={glyph.name}
-                      />
-                    ) : (
-                      <span aria-hidden="true" className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center text-[color:var(--tx2)]">
-                        <Icon name={glyph.name} size="lg" />
+    <>
+      {items.length > 0 && (
+        <ul className={CATALOGUE_GRID_CLASS}>
+          {items.map(({ slug, name, category, description }) => {
+            const glyph = ICONS[slug]
+            const fallbackIcon = glyph.kind === 'brand'
+              ? <BrandGlyph aria-hidden="true" className="h-6 w-6" name={glyph.name} />
+              : <Icon aria-hidden="true" name={glyph.name} size="lg" />
+            return (
+              <li className="min-w-0" key={slug}>
+                <Link className={CATALOGUE_CARD_CLASS} data-testid={`integration-${slug}`} to={integrationPath(slug)}>
+                  <span className="flex items-center gap-3">
+                    <AppIcon displayName={name} iconUrl={connectorShelfIcons[slug] ?? null} size="card"
+                      fallbackIcon={fallbackIcon} />
+                    <span className="grid min-w-0 flex-1 gap-1">
+                      <span className="flex items-center gap-1.5 text-[0.9375rem] font-semibold leading-5">
+                        <span className="min-w-0 break-words">{name}</span>
+                        <span className="flex shrink-0 text-[color:var(--success-text)]" title={appText('integrations.verified')}>
+                          <Icon aria-label={appText('integrations.verified')} name="shieldCheck" size="sm" />
+                        </span>
                       </span>
-                    )
-                  })()}
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5 text-sm font-semibold text-[color:var(--tx)]">
-                      <span className="min-w-0 truncate">{integrationName(item.slug)}</span>
-                      <span className="flex shrink-0 text-[color:var(--success-text)]" title={appText('integrations.verified')}>
-                        <Icon aria-label={appText('integrations.verified')} name="shieldCheck" size="sm" />
-                      </span>
+                      <span className="text-xs leading-4 text-[color:var(--tx3)]">{category}</span>
                     </span>
-                    <span className="mt-0.5 block text-xs leading-5 text-[color:var(--tx3)]">{description(item.slug)}</span>
+                    <Icon aria-hidden="true" name="chevronRight" size="sm" />
                   </span>
+                  <span className="text-sm leading-5 text-[color:var(--tx2)]">{description}</span>
                 </Link>
               </li>
-            ))}
-          </ul>
-        </Section>
-      ))}
-      <VouchedAppsSection />
+            )
+          })}
+        </ul>
+      )}
+      <VouchedAppsSection hasIntegrations={items.length > 0} query={query} />
       <p className="text-sm text-[color:var(--tx2)]">
         {appText('integrations.footerLead')}{' '}
         <button className="text-[color:var(--lnk)] hover:underline" onClick={onBrowseAll} type="button">
@@ -112,6 +89,6 @@ export const IntegrationsShelf = ({ onBrowseAll }: IntegrationsShelfProps) => {
         </button>{' '}
         {appText('integrations.footerTail')}
       </p>
-    </PageBody>
+    </>
   )
 }

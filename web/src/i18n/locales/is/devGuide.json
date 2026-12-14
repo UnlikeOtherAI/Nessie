@@ -128,11 +128,11 @@
   },
   "connect": {
     "title": "Tengdu T3 Code",
-    "intro": "Hver forritari gerir þetta einu sinni fyrir sinn eigin T3 Code. T3 Code þarf að vera uppsett og innskráð á vélinni þinni og vélin tengd Nessie með Nessie Computer.",
+    "intro": "Í Stjórnun → Tölvur skaltu opna Lotur á einkatölvunni þinni og kveikja á birtingu T3-lota. Þegar T3 Code og Nessie Computer eru í gangi sérð aðeins þú listann án þess að skrá þig inn aftur. Fylgdu þessum skrefum til að leyfa aðstoðarmönnum að hefja þræði.",
     "steps": [
       "Í T3 Code á þeirri vél opnarðu <strong>Settings → Sharing & access</strong> (Stillingar → Deiling og aðgangur) og kveikir á <strong>T3 Connect</strong>, svo Nessie nái til hennar um netið. Á vél með aðeins skipanalínu keyrirðu <code>t3 up</code> og velur T3 Connect.",
-      "Afritaðu vistfang umhverfisins: í T3 Code, <strong>Settings → Environments</strong> (Stillingar → Umhverfi), opnarðu valmynd umhverfisins og velur <strong>Copy MCP URL</strong> (Afrita MCP-slóð). Nessie þarf hýsilhlutann, án <code>https://</code> og <code>/mcp</code>.",
-      "Í Nessie opnarðu <strong>Dev → Machines</strong> og ýtir á <strong>Connect T3 Code</strong> (Tengja T3 Code) í hlutanum <strong>T3 Code</strong>. Það opnar T3 Code í <strong>Admin › Apps and connections</strong> (Stjórnun › Forrit og tengingar). Sláðu inn hýsilinn og tengdu.",
+      "Í Nessie opnarðu <strong>Dev → Machines</strong> og ýtir á <strong>Connect T3 Code</strong> (Tengja T3 Code) í hlutanum <strong>T3 Code</strong>.",
+      "Veldu þjón sem Nessie Computer fann eða límdu inn MCP-slóðina úr T3 Code og tengstu. Afritaðu vistfang umhverfisins: í T3 Code, <strong>Settings → Environments</strong> (Stillingar → Umhverfi), opnarðu valmynd umhverfisins og velur <strong>Copy MCP URL</strong> (Afrita MCP-slóð).",
       "T3 Code opnar innskráningarsíðu sem nefnir Nessie. Samþykktu hana með pörunarkóða úr <strong>Settings → Sharing & access</strong> eða úr vafra sem er þegar skráður inn í T3 Code. Veldu <strong>Supervised</strong> (Undir eftirliti) eða ham með meiri aðgangi: <strong>Read only</strong> (Aðeins lestur) leyfir Nessie ekki að ræsa þræði.",
       "Aftur í <strong>Dev → Machines</strong> segir T3 Code-hlutinn að T3 Code sé tengt en Dev noti það ekki enn. Ýttu á <strong>Use for Dev</strong> (Nota fyrir Dev).",
       "Undir <strong>Runs on</strong> velurðu tölvuna sem T3 Code keyrir á. Tímar, lotuhámark og bið þeirrar tölvu gilda þá um þræðina sem umboðsmenn ræsa þar.",

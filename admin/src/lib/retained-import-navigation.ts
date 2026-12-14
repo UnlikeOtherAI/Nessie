@@ -4,6 +4,7 @@
 export const retainedIssuerReviewPath = (executorId: string, enrollmentId?: string): string => {
   const query = new URLSearchParams({ tab: 'sessions', source: 't3' })
   if (enrollmentId) query.set('retainedEnrollment', enrollmentId)
+  else query.set('retainedImport', '1')
   return `/admin/computers/${encodeURIComponent(executorId)}?${query}`
 }
 

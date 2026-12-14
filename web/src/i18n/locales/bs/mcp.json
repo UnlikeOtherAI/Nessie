@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Povežite uslugu u Aplikacijama",
     "steps": [
-      "Otvorite <strong>Aplikacije › Javna prodavnica</strong> i pretražite uslugu. Ako vam provajder kojem vjerujete da udaljenu MCP adresu, izaberite <strong>Dodaj prilagođenu aplikaciju</strong>, zalijepite HTTPS URL u <strong>Adresa aplikacije</strong> i izaberite <strong>Dodaj aplikaciju</strong>.",
+      "Pretražujte na vrhu stranice s aplikacijama. Otvorite <strong>Aplikacije › Javna prodavnica</strong> i pretražite uslugu. Ako vam provajder kojem vjerujete da udaljenu MCP adresu, izaberite <strong>Dodaj prilagođenu aplikaciju</strong>, zalijepite HTTPS URL u <strong>Adresa aplikacije</strong> i izaberite <strong>Dodaj aplikaciju</strong>.",
       "Na listi aplikacije izaberite <strong>Poveži za sebe</strong> da je koristite u vlastitim razgovorima. Ako aplikacija nudi <strong>Poveži za projekat ili kanal</strong>, izaberite to da postavite vezu za taj projekat ili kanal.",
       "Pregledajte vezu i dovršite prijavu kod provajdera. Ako aplikacija traži ključ, izaberite <strong>Dodaj ključ</strong> i unesite ga u <strong>API ključ ili token</strong>. Nessie ga čuva šifriranog i više ga ne prikazuje.",
       "Za vezu s projektom ili kanalom koristite <strong>Agenti s pristupom</strong> da izaberete koji je agenti mogu koristiti."

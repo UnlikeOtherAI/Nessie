@@ -180,6 +180,19 @@
     "reject": "Ablehnen",
     "confirmPromotion": "Übernahme bestätigen"
   },
+  "localT3": {
+    "serviceOnly": "Verwenden Sie unter Windows eine Verbindung aus dem Infobereich von Nessie Computer, um Sitzungen anzuzeigen.",
+    "recent": "Letzte T3-Sitzungen",
+    "show": "T3-Sitzungen anzeigen",
+    "hint": "Nur Sie sehen Titel und Aktivitäten der Sitzungen auf diesem Computer. Nachrichten bleiben in T3 Code.",
+    "waiting": "Warten auf T3 Code. Aktualisieren und starten Sie T3 Code und Nessie Computer. Erlauben Sie T3 unter Programme und Lokale Apps.",
+    "paused": "Prüfen Sie die Verbindung, den Pausenstatus und die Sitzungszeiten.",
+    "empty": "Keine aktiven T3-Sitzungen.",
+    "untitled": "Unbenannte Sitzung",
+    "open": "{{title}} in T3 Code öffnen",
+    "more": "Ältere Sitzungen finden Sie in T3 Code.",
+    "error": "Die Einstellung konnte nicht gespeichert werden. Versuchen Sie es erneut."
+  },
   "catalog": {
     "sources": {
       "all": "Alle",

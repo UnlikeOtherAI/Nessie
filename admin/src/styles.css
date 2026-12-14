@@ -7109,3 +7109,32 @@ select.admin-input:disabled {
   --on-accent: var(--family-on-colour);
   --scrim: rgba(11, 23, 42, 0.32);
 }
+
+/* The search field stays in reach while browsing either Apps shelf. */
+.apps-catalogue-controls {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding-block: 12px;
+  margin-block: -12px;
+  background: var(--main);
+}
+.apps-catalogue-controls .admin-input-search {
+  min-height: 48px;
+  border-radius: 24px;
+  padding-inline: 40px 48px;
+  background: var(--panel-soft);
+  font-size: 1rem;
+}
+.apps-catalogue-controls .admin-input-search + button {
+  right: 0;
+  width: 48px;
+  height: 48px;
+}
+@media (min-width: 52rem) {
+  .apps-catalogue-controls { grid-template-columns: minmax(0, 1fr) auto; }
+}

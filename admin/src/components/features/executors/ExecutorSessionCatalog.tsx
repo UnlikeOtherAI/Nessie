@@ -14,6 +14,7 @@ import { QueryState } from '../../shared/QueryState'
 import { Section } from '../../shared/PageBody'
 import { DevSessionLabel } from '../dev/DevSessionLabel'
 import { SessionCatalogSidebar, type SessionCatalogSidebarHost } from './SessionCatalogSidebar'
+import { LocalT3Sessions } from './LocalT3Sessions'
 import { RetainedImportDoorway } from './RetainedImportDoorway'
 import { useRetainedImportSiteAgent } from '../../../facades/executors/useRetainedImportSiteAgent'
 
@@ -24,12 +25,13 @@ const CLEARS = ['cursor', 'pageSource', 'page'] as const
 export const useSessionSourceFilter = () => useTabParam('source', SOURCES, 'all', { clears: CLEARS })
 
 /** One list for Dev, the sidebar and a computer's Sessions tab. */
-export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions, rowDetail, sidebar }: {
+export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions, rowDetail, sidebar, windows }: {
   executorId?: string
   home?: 'admin' | 'dev'
   rowActions?: (row: NativeSessionCatalogRow) => ReactNode
   rowDetail?: (row: NativeSessionCatalogRow) => ReactNode
   sidebar?: SessionCatalogSidebarHost
+  windows?: boolean
 }) => {
   const { t } = useTranslation('executors')
   const { t: dev } = useTranslation('dev')
@@ -47,11 +49,14 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
       more={list.hasMore ? { busy: list.loadingMore, onPress: list.loadMore } : undefined} />
   </div>
   const devGroups = home === 'dev' ? groupDevTasks(list.tasks) : null
-  const sections = devGroups ? list.sections.filter(section => section.source === 't3') : list.sections
+  const sections = list.sections.filter(section => section.source === 't3'
+    ? section.availability === 'directory' && section.environments.length > 0
+    : !devGroups)
   return <div ref={toolsRoot} className="grid min-w-0 gap-6" data-session-catalog={executorId ?? 'all'}>
     {filter}
+    {source === 'all' || source === 't3' ? <LocalT3Sessions executorId={executorId} key={executorId} /> : null}
     {executorId && (source === 'all' || source === 't3') ? <Suspense fallback={<p>{t('sessions.loading')}</p>}>
-      <ExecutionIssuerDoorway executorId={executorId} />
+      <ExecutionIssuerDoorway executorId={executorId} windows={windows} />
     </Suspense> : null}
     {source === 'all' || source === 't3'
       ? <RetainedImportDoorway executorId={executorId} onOpen={() => setSource('t3')} /> : null}

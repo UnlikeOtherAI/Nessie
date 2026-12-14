@@ -128,11 +128,11 @@
   },
   "connect": {
     "title": "T3 Codeを接続する",
-    "intro": "各開発者が自分のT3 Codeについて一度だけ行います。マシンにT3 Codeがインストールされてサインイン済みで、そのマシンがNessie ComputerでNessieに接続されている必要があります。",
+    "intro": "管理 → コンピューターで自分の非公開のコンピューターの「セッション」を開き、「T3 セッションを表示」をオンにします。T3 Code と Nessie Computer が動作していれば、再ログインせずに自分だけが一覧を確認できます。エージェントにスレッドの開始を許可するには、次の手順に従います。",
     "steps": [
       "そのマシンのT3 Codeで<strong>Settings → Sharing & access</strong>（設定 → 共有とアクセス）を開き、<strong>T3 Connect</strong>をオンにして、Nessieがインターネット経由で接続できるようにします。コマンドラインのホストでは<code>t3 up</code>を実行してT3 Connectを選びます。",
-      "環境のアドレスをコピーします。T3 Codeの<strong>Settings → Environments</strong>（設定 → 環境）で環境のメニューを開き、<strong>Copy MCP URL</strong>（MCP URLをコピー）を選びます。Nessieに必要なのはホスト部分だけで、<code>https://</code>と<code>/mcp</code>は除きます。",
-      "Nessieで<strong>Dev → マシン</strong>を開き、<strong>T3 Code</strong>セクションの<strong>T3 Codeを接続</strong>を押します。<strong>管理 › アプリと接続</strong>でT3 Codeが開きます。ホストを入力して接続します。",
+      "Nessieで<strong>Dev → マシン</strong>を開き、<strong>T3 Code</strong>セクションの<strong>T3 Codeを接続</strong>を押します。",
+      "Nessie Computer が検出したサーバーを選ぶか、T3 Code の MCP URL を貼り付けて接続します。 環境のアドレスをコピーします。T3 Codeの<strong>Settings → Environments</strong>（設定 → 環境）で環境のメニューを開き、<strong>Copy MCP URL</strong>（MCP URLをコピー）を選びます。",
       "T3 CodeがNessieの名前が表示されたサインインページを開きます。<strong>Settings → Sharing & access</strong>のペアリングコード、またはT3 Codeにサインイン済みのブラウザーで承認します。<strong>Supervised</strong>（監督あり）かそれより広い権限のモードを選びます。<strong>Read only</strong>（読み取り専用）では、Nessieはスレッドを開始できません。",
       "<strong>Dev → マシン</strong>に戻ると、T3 Codeセクションに、T3 Codeは接続済みだがDevではまだ使っていないと表示されます。<strong>Devで使う</strong>を押します。",
       "<strong>実行元</strong>で、T3 Codeが動いているコンピューターを選びます。以降、そのコンピューターの時間帯、セッション上限、一時停止が、エージェントがそこで始めるスレッドに適用されます。",

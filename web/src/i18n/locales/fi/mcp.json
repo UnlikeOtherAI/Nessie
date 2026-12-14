@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Yhdistä palvelu Appsissa",
     "steps": [
-      "Avaa <strong>Apps › Julkinen kauppa</strong> ja etsi palvelu. Jos luotettava palveluntarjoaja on toimittanut MCP-etäosoitteen, valitse <strong>Lisää mukautettu sovellus</strong>, liitä HTTPS-URL-osoite <strong>Sovelluksen osoitteeseen</strong> ja valitse <strong>Lisää sovellus</strong>.",
+      "Haku on sovellussivun yläreunassa. Avaa <strong>Apps › Julkinen kauppa</strong> ja etsi palvelu. Jos luotettava palveluntarjoaja on toimittanut MCP-etäosoitteen, valitse <strong>Lisää mukautettu sovellus</strong>, liitä HTTPS-URL-osoite <strong>Sovelluksen osoitteeseen</strong> ja valitse <strong>Lisää sovellus</strong>.",
       "Valitse sovellustiedoista <strong>Yhdistä puolestasi</strong>, jos haluat käyttää sitä omissa keskusteluissasi. Jos sovellus tarjoaa <strong>Yhdistä projektille tai kanavalle</strong>, valitse se määrittääksesi yhteyden kyseiselle projektille tai kanavalle.",
       "Tarkista yhteys ja viimeistele palveluntarjoajan kirjautuminen. Jos sovellus pyytää avainta, valitse <strong>Lisää avain</strong> ja kirjoita se kohtaan <strong>API-avain tai -tunnus</strong>. Nessie tallentaa sen salattuna eikä näytä sitä uudelleen.",
       "Jos kyseessä on projekti- tai kanavayhteys, valitse <strong>Agents with access</strong> -toiminnolla, mitkä edustajat voivat käyttää sitä."

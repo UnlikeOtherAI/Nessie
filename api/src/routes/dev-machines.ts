@@ -1,6 +1,8 @@
 import { createMcpSecretResolver, linkedDevInterrupt } from '@nessie/mcp-manage'
-import { interruptPausedDevThreads, changeDevPause, devMachineSettings, readDevMachines } from '@nessie/executor-manage'
-import { DevPauseBodySchema, DevPauseSchema, DevMachinesResponseSchema, DevMachineSettingsSchema, DevMachineSettingsUpdateSchema } from '@nessie/schemas'
+import { interruptPausedDevThreads, changeDevPause, devMachineSettings, readDevMachines,
+  readT3Computers, readT3SessionLists, setT3SessionList } from '@nessie/executor-manage'
+import { DevPauseBodySchema, DevPauseSchema, DevMachinesResponseSchema, DevMachineSettingsSchema,
+  DevMachineSettingsUpdateSchema, T3SessionListsSchema, T3ComputersSchema } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -8,6 +10,34 @@ import { devPauseNames, hydrateDevMachines } from './dev-machine-display.js'
 import type { RouteDeps } from './types.js'
 
 export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  app.get('/api/v1/executors/dev/machines/t3-sessions', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const query = parseInput(z.object({ executorId: z.string().uuid().optional() }).strict(), request.query, reply)
+    if (!query) return reply
+    reply.header('Cache-Control', 'no-store')
+    const lists = await readT3SessionLists(deps.prisma, deps.encryptionKeyRing, actor, query.executorId)
+    return createApiResponse(T3SessionListsSchema.parse(lists))
+  })
+  app.put('/api/v1/executors/:id/t3-sessions', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const params = parseInput(z.object({ id: z.string().uuid() }), request.params, reply)
+    if (!params) return reply
+    const body = parseInput(z.object({ enabled: z.boolean() }).strict(), request.body, reply)
+    if (!body) return reply
+    if (!await setT3SessionList(deps.prisma, actor, params.id, body.enabled)) {
+      return sendApiError(reply, 404, 'EXECUTOR_NOT_FOUND', 'Computer is unavailable.')
+    }
+    return reply.status(204).send()
+  })
+  app.get('/api/v1/executors/dev/machines/t3-connect', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    reply.header('Cache-Control', 'no-store')
+    const computers = await readT3Computers(deps.prisma, deps.encryptionKeyRing, actor)
+    return createApiResponse(T3ComputersSchema.parse(computers))
+  })
   app.get('/api/v1/executors/dev/machines', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
