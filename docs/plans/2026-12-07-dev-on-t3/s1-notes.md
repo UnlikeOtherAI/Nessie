@@ -36,7 +36,7 @@ In `apps/server/src/auth/McpOAuth.ts`, a PKCE authorization code lasts **60 seco
 
 The work list includes project tickets with an `AgentTicketWork` record, a T3 link or a refused start. A reader can open any ticket they may read in the selected team to choose its platform or pin a computer before work starts. The detail shows the ticket and its visible assigned agent. Until the first development activity its stage is `waiting` with no reason and its Dev timeline is empty.
 
-A project ticket opens on its board. For a projectless task, the detail returns null for `project`, `board` and `column`. Its `ticketPath` opens the shared ticket dialog at `/dev/work/:taskId?ticket=open`. The same team and run disclosure checks apply. A person who can change the projectless task's priority can also save its placement.
+A project ticket opens on its board. For a projectless task, the detail returns null for `project`, `board` and `column`. Its `ticketPath` is `/dev/work/:taskId?ticket=open`. Clients must accept a null project and open the shared ticket dialog at that address. The task's explicitly recorded team takes precedence. An older task without a recorded team belongs to the team of its creating run. Reading it also requires access to that run's sources. A person who can change the projectless task's priority can also save its placement.
 
 Task visibility and run-derived disclosure apply before any remote thread is read. Native watches use the session's recorded computer. Only the reader's unassigned, unshared native sessions go in `other`. Dev reuses the native session access query, which excludes original T3 mappings. Detail links to the work conversation only when its own read gate allows it.
 
@@ -84,6 +84,8 @@ pnpm exec turbo run lint typecheck --only --filter=@nessie/api --filter=@nessie/
 The database tests exercise the Accounts writer, concurrent and cross-run launch replay, replacement credentials, ticket and team boundaries, the owner's live assistant turn, and the real Fastify work and log routes. Removing the worker's explicit grant predicate made the ungranted-start and revoked-read assertions fail. Restoring the predicate restored authorization.
 
 On Maxis, a loopback HTTP client opened an unstarted ticket, saved a Windows platform and a pinned computer, and read both preferences back. The ticket remained absent from the work list. The route tests compare the full 404 response for a missing ticket, an inaccessible project ticket and a ticket owned by the reader in another team.
+
+The same HTTP suite opened a projectless task, saved and read back its Windows preference, and verified its absence from both work lists. An archived task refused the write. A task with a private run source and a task assigned to another team both returned 404. Removing the explicit-team check made the latter return 200 and failed the regression test. Restoring it passed all eight Dev work tests.
 
 The adapter, worker and API gate ran ten cases with PostgreSQL enabled. The app catalogue ran 21 cases. Plain `git diff --check 24bfc624da HEAD` flags one CRLF at the end of line 43 of the first committed migration. The SQL was applied successfully. The repository's migration immutability rule preserves its checksum. `git -c core.whitespace=cr-at-eol diff --check 24bfc624da HEAD` passes.
 
