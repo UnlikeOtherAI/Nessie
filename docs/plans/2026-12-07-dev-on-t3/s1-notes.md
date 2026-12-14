@@ -34,7 +34,9 @@ In `apps/server/src/auth/McpOAuth.ts`, a PKCE authorization code lasts **60 seco
 
 ## Work list, stages and paging
 
-The work list includes tickets with an `AgentTicketWork` record, a T3 link or a refused start. A reader can open any project ticket they may read in the selected team to choose its platform or pin a computer before work starts. At that point the Dev page shows the ticket, its board and column, and its visible assigned agent. Its stage is `waiting` with no reason, and its Dev timeline is empty.
+The work list includes project tickets with an `AgentTicketWork` record, a T3 link or a refused start. A reader can open any ticket they may read in the selected team to choose its platform or pin a computer before work starts. The detail shows the ticket and its visible assigned agent. Until the first development activity its stage is `waiting` with no reason and its Dev timeline is empty.
+
+A project ticket opens on its board. For a projectless task, the detail returns null for `project`, `board` and `column`. Its `ticketPath` opens the shared ticket dialog at `/dev/work/:taskId?ticket=open`. The same team and run disclosure checks apply. A person who can change the projectless task's priority can also save its placement.
 
 Task visibility and run-derived disclosure apply before any remote thread is read. Native watches use the session's recorded computer. Only the reader's unassigned, unshared native sessions go in `other`. Dev reuses the native session access query, which excludes original T3 mappings. Detail links to the work conversation only when its own read gate allows it.
 
@@ -52,7 +54,7 @@ The cursor orders `needs_you` first, then latest change descending, then ticket 
 
 ## Contract limits and integration decisions
 
-- A project is mandatory in `DevWorkItem`. Projectless tasks cannot be represented. Native work already has a project and the worker admits only project tickets. Historic native sessions with ambiguous or missing computer provenance can have a null watch path.
+- A project is mandatory in the work list and optional in the detail. Native work has a project and the worker admits only project tickets. Historic native sessions with ambiguous or missing computer provenance can have a null watch path.
 - `DevEnvironment.id` is the registration ID. The registered response omits the app instance ID used by Accounts. The UI can use the existing Accounts surface for grants. The agent obtains the registration ID and T3 project ID from `dev_machines`.
 - `DevSessionLog` has only a success shape. The route uses the standard API error envelope for unsigned credentials (502, `signed_out`), unreachable or unrecognized responses (502), an unresolved launch (409), and a disconnected historical environment (410). The contract permits a 200-entry page, while T3's maximum is 100. Use the returned positions for the next page.
 - A pending count can be authoritative even when the requested page lacks the matching request item. The session can be waiting with a null `waiting` object. A typed T3 request has `answerableHere=false` because the owner answers it in T3.

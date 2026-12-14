@@ -1,7 +1,7 @@
-import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { taskInTeamWhere } from '@nessie/db'
 import { devMachineVisible, readDevMachines } from '@nessie/executor-manage'
 import { DevPlacementSchema, DevPlacementViewSchema } from '@nessie/schemas'
-import { canActorEditProjectBoards } from '@nessie/team-admin'
+import { canActorEditProjectBoards, triageWritableTasksWhere } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -15,18 +15,21 @@ export const registerDevPlacementRoutes = (app: FastifyInstance, deps: RouteDeps
     if (!params) return reply
     const { taskId } = params
     const admitted = await gate(request, reply, taskId)
-    if (!admitted || !admitted.actor.userId) return reply
+    const viewer = admitted?.actor
+    if (!admitted || !viewer?.userId) return reply
     const actor = admitted.actorContext
-    const setByUserId = admitted.actor.userId
+    const setByUserId = viewer.userId
     const update = request.method === 'PUT' ? parseInput(DevPlacementSchema, request.body, reply) : null
     if (request.method === 'PUT' && !update) return reply
     const result = await deps.prisma.$transaction(async db => {
       if (update) await db.$queryRaw`SELECT id FROM tasks WHERE id = ${taskId}::uuid FOR NO KEY UPDATE`
       const task = await db.task.findFirst({ where: { id: taskId, organizationId: actor.tenant.organizationId,
-        project: { is: projectInTeamWhere(selectedTeamIdOf(actor.tenant)) } },
+        AND: [taskInTeamWhere(viewer.teamId)] },
       select: { projectId: true, board: { select: { archivedAt: true } } } })
-      if (!task?.projectId) return { error: 'NOT_FOUND' } as const
-      const canEdit = !task.board?.archivedAt && await canActorEditProjectBoards(db, actor, task.projectId)
+      if (!task) return { error: 'NOT_FOUND' } as const
+      const canEdit = task.projectId
+        ? !task.board?.archivedAt && await canActorEditProjectBoards(db, actor, task.projectId)
+        : !!await db.task.count({ where: { ...triageWritableTasksWhere(viewer), id: taskId, projectId: null } })
       if (update && !canEdit) return { error: 'FORBIDDEN' } as const
       const stored = update ?? await db.devTicketPlacement.findUnique({ where: { taskId },
         select: { pinnedMachineId: true, platform: true } }) ?? { pinnedMachineId: null, platform: null }
@@ -43,7 +46,7 @@ export const registerDevPlacementRoutes = (app: FastifyInstance, deps: RouteDeps
       return { placement, admissionPlacement, canEdit } as const
     })
     if (result.error === 'NOT_FOUND') return sendApiError(reply, 404, result.error, 'Ticket or computer is unavailable.')
-    if (result.error === 'FORBIDDEN') return sendApiError(reply, 403, result.error, 'Board editing access is required.')
+    if (result.error === 'FORBIDDEN') return sendApiError(reply, 403, result.error, 'Ticket placement is read-only.')
     reply.header('Cache-Control', 'no-store')
     const { placement, canEdit } = result
     const machines = await readDevMachines(deps.prisma, deps.encryptionKeyRing, actor, new Date(),

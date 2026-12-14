@@ -132,7 +132,9 @@ export type DevWorkEvent = z.infer<typeof DevWorkEventSchema>
 
 /** `GET /api/v1/executors/dev/work/:taskId`: one ticket's development, newest event first. */
 export const DevWorkDetailSchema = DevWorkItemSchema.extend({
-  /** Where the ticket opens on its board. */
+  /** A task can belong directly to the selected team without a project or board. */
+  project: DevWorkItemSchema.shape.project.nullable(),
+  /** The board doorway, or the ticket dialog on its Dev page for a projectless task. */
   ticketPath: z.string().max(300),
   /** The ticket's work conversation, when the reader may open it. */
   threadPath: z.string().max(300).nullable(),

@@ -79,7 +79,7 @@ export const taskInTeamWhere = (teamId: string): Prisma.TaskWhereInput => ({
   OR: [
     { project: { is: projectInTeamWhere(teamId) } },
     { projectId: null, teamId: teamId || NO_SELECTED_TEAM_ID },
-    { projectId: null, run: { is: { thread: { is: { channel: { is: channelInTeamWhere(teamId) } } } } } },
+    { projectId: null, teamId: null, run: { is: { thread: { is: { channel: { is: channelInTeamWhere(teamId) } } } } } },
   ],
 })
 

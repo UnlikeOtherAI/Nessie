@@ -3,7 +3,7 @@ import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
 import { linkedSession, type SecretResolver } from '@nessie/mcp-manage'
 import { ticketWorkSessionOriginsOf } from '@nessie/executor-manage'
 import { DEV_STAGE_REASONS, isAdminActor, type AuthorizedActionContext, type DevPullRequest, type DevWorkItem,
-  type DevWorkListQuery,
+  type DevWorkDetail, type DevWorkListQuery,
   type DevWorkSession } from '@nessie/schemas'
 import { projectTaskVisibilityWhere, readTicketActorDisplay, resolveProjectTaskDetailPlacement,
   loadTicketWorkThreadGate, type ProjectTaskVisibility } from '@nessie/team-admin'
@@ -18,7 +18,8 @@ const checks = z.object({ passed: z.number(), failed: z.number(), pending: z.num
 const delivery = z.object({ hold: z.object({}).nullish(), reviewSessionId: z.string().optional() })
 const cursor = z.tuple([z.boolean(), z.string().datetime(), z.string().uuid()])
 type SortKey = z.infer<typeof cursor>
-const key = (item: DevWorkItem): SortKey => [item.stage === 'needs_you', item.updatedAt, item.taskId]
+type WorkSummary = Pick<DevWorkDetail, keyof DevWorkItem>
+const key = (item: WorkSummary): SortKey => [item.stage === 'needs_you', item.updatedAt, item.taskId]
 const compare = (a: SortKey, b: SortKey) => Number(b[0]) - Number(a[0]) || b[1].localeCompare(a[1])
   || a[2].localeCompare(b[2])
 
@@ -74,7 +75,7 @@ async function readDevWorkRows(prisma: PrismaClient, resolver: SecretResolver | 
       agentWork: { orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }] } } })
   const canRead = taskReadableBy(prisma, viewer)
   const tasks = []
-  for (const task of candidates) if (task.project && await canRead(task)) tasks.push(task)
+  for (const task of candidates) if ((taskId || task.project) && await canRead(task)) tasks.push(task)
   const native = !taskId || tasks.some(task => task.agentWork.some(work => work.sessionIds.length))
     ? await loadNativeDevSessions(prisma, actor) : { readable: new Map<string, DevWorkSession>(), other: [] }
   const visible = new Set(tasks.map(task => task.id))
@@ -101,10 +102,9 @@ async function readDevWorkRows(prisma: PrismaClient, resolver: SecretResolver | 
   const byMachine = new Map(machines.map(({ id, label }) => [id, { id, label }]))
   const machineByEnv = new Map(environments.map(e => [e.id,
     e.machineId && (resolver || e.instanceId) ? byMachine.get(e.machineId) : null]))
-  const rows: { task: (typeof candidates)[number]; item: DevWorkItem;
+  const rows: { task: (typeof candidates)[number]; item: WorkSummary;
     sessions: DevWorkSession[]; hasActivity: boolean }[] = []
   for (const task of tasks) {
-    if (!task.project) continue
     const work = task.agentWork.find(w => w.endedAt === null) ?? task.agentWork[0]
     const threadLinks = byTask.get(task.id) ?? []
     const sessions = workSessions(task.agentWork, native.readable).concat(
@@ -126,9 +126,10 @@ async function readDevWorkRows(prisma: PrismaClient, resolver: SecretResolver | 
     if (!taskId && view !== 'all' && (stage.stage === 'done') !== (view === 'done')) continue
     const times = [...task.agentWork.map(w => w.startedAt.toISOString()), ...threadLinks.map(l =>
       l.startedAt.toISOString())]
-    const item: DevWorkItem = { ...stage, taskId: task.id,
+    const item: WorkSummary = { ...stage, taskId: task.id,
       key: (task.externalLink?.externalKey ?? task.id).slice(0, 40),
-      title: (task.title ?? '').slice(0, 300), project: { id: task.project.id, name: task.project.name.slice(0, 200) },
+      title: (task.title ?? '').slice(0, 300),
+      project: task.project && { id: task.project.id, name: task.project.name.slice(0, 200) },
       board: null, column: null, agent: null, sessions: sessions.slice(0, 50), pullRequest,
         startedAt: times.sort()[0] ?? null,
       updatedAt: [task.updatedAt.toISOString(), admission?.createdAt.toISOString() ?? '',
@@ -139,7 +140,10 @@ async function readDevWorkRows(prisma: PrismaClient, resolver: SecretResolver | 
   return { rows, other: native.other, byTask }
 }
 
-const paginate = <T extends { item: DevWorkItem }>(rows: T[], query: DevWorkListQuery) => {
+type WorkRow = Awaited<ReturnType<typeof readDevWorkRows>>['rows'][number]
+const hasProject = (row: WorkRow): row is WorkRow & { item: DevWorkItem } => row.item.project !== null
+
+const paginate = <T extends { item: WorkSummary }>(rows: T[], query: DevWorkListQuery) => {
   let boundary: SortKey | undefined
   if (query.cursor) {
     try { boundary = cursor.parse(JSON.parse(Buffer.from(query.cursor, 'base64url').toString())) }
@@ -156,7 +160,8 @@ const paginate = <T extends { item: DevWorkItem }>(rows: T[], query: DevWorkList
 export async function readRecordedDevWork(prisma: PrismaClient, actor: AuthorizedActionContext,
   visibility: ProjectTaskVisibility, query: DevWorkListQuery, taskId?: string) {
   const { rows } = await readDevWorkRows(prisma, null, actor, visibility, query.view, taskId)
-  const inView = rows.filter(row => row.hasActivity && (row.item.stage === 'done') === (query.view === 'done'))
+  const inView = rows.filter(hasProject)
+    .filter(row => row.hasActivity && (row.item.stage === 'done') === (query.view === 'done'))
   const { page, nextCursor } = paginate(inView, query)
   return { items: page.map(row => row.item), nextCursor }
 }
@@ -165,13 +170,13 @@ export async function readRecordedDevSession(prisma: PrismaClient, actor: Author
   visibility: ProjectTaskVisibility, input: { taskId: string; source: DevWorkSession['source']; sessionId: string }) {
   const { rows: [row] } = await readDevWorkRows(prisma, null, actor, visibility, 'open', input.taskId)
   const session = row?.sessions.find(s => s.id === input.sessionId && s.source === input.source)
-  return row && session ? { item: row.item, session } : null
+  return row && hasProject(row) && session ? { item: row.item, session } : null
 }
 
 export async function readRecordedMachineSessions(prisma: PrismaClient, actor: AuthorizedActionContext,
   visibility: ProjectTaskVisibility) {
   const { rows, other } = await readDevWorkRows(prisma, null, actor, visibility, 'all')
-  return { tickets: rows.map(({ item, sessions }) => ({ item, sessions })), other }
+  return { tickets: rows.filter(hasProject).map(({ item, sessions }) => ({ item, sessions })), other }
 }
 
 async function readDevWorkPage(prisma: PrismaClient, resolver: SecretResolver, actor: AuthorizedActionContext,
@@ -198,7 +203,7 @@ async function readDevWorkPage(prisma: PrismaClient, resolver: SecretResolver, a
 export async function readDevWork(prisma: PrismaClient, resolver: SecretResolver, actor: AuthorizedActionContext,
   visibility: ProjectTaskVisibility, query: DevWorkListQuery) {
   const { rows, other, nextCursor } = await readDevWorkPage(prisma, resolver, actor, visibility, query)
-  return { items: rows.map(row => row.item), other, nextCursor }
+  return { items: rows.filter(hasProject).map(row => row.item), other, nextCursor }
 }
 
 export async function readDevDetail(prisma: PrismaClient, resolver: SecretResolver, actor: AuthorizedActionContext,
@@ -206,7 +211,8 @@ export async function readDevDetail(prisma: PrismaClient, resolver: SecretResolv
   const { rows: [row] } = await readDevWorkPage(prisma, resolver, actor, visibility, { limit: 1, view: 'open' }, taskId)
   if (!row) return null
   const { item } = row
-  const ticketPath = `/projects/${item.project.id}/board?task=${taskId}`
+  const ticketPath = item.project
+    ? `/projects/${item.project.id}/board?task=${taskId}` : `/dev/work/${taskId}?ticket=open`
   const organizationId = actor.tenant.organizationId
   if (!row.hasActivity) {
     const id = row.task.assigneeAgentId

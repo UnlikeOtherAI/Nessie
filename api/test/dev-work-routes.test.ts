@@ -5,6 +5,7 @@ import { DevWorkDetailSchema, DevWorkListSchema } from '@nessie/schemas'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { registerDevMachineRoutes } from '../src/routes/dev-machines.js'
+import { registerDevPlacementRoutes } from '../src/routes/dev-placement.js'
 import { registerDevWorkRoutes } from '../src/routes/dev-work.js'
 import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 
@@ -40,6 +41,7 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       }) } as never
     registerDevWorkRoutes(app, deps)
     registerDevMachineRoutes(app, deps)
+    registerDevPlacementRoutes(app, deps)
     origin = await app.listen({ host: '127.0.0.1', port: 0 })
   })
   after(async () => {
@@ -90,20 +92,72 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     assert.equal(unassigned.status, 200)
     assert.equal(DevWorkDetailSchema.parse((await unassigned.json()).data).agent, null)
   })
+  it('opens a projectless task and saves its platform before work starts', async () => {
+    const assignee = await prisma.agent.create({ data: { organizationId, teamId, name: 'Map editor' },
+      select: { id: true, name: true } })
+    const task = await prisma.task.create({ data: { organizationId, teamId, title: 'Catalogue the maps',
+      assigneeAgentId: assignee.id, events: { create: { eventType: 'created', payload: {} } } } })
+    const dev = origin + '/api/v1/executors/dev'
+    const response = await fetch(dev + '/work/' + task.id)
+    assert.equal(response.status, 200)
+    assert.deepEqual(DevWorkDetailSchema.parse((await response.json()).data), {
+      taskId: task.id, key: task.id, title: task.title, project: null, board: null, column: null,
+      ticketPath: `/dev/work/${task.id}?ticket=open`, agent: assignee, stage: 'waiting', stageReason: null,
+      sessions: [], events: [], pullRequest: null, threadPath: null, startedAt: null, updatedAt: task.updatedAt.toISOString(),
+    })
+    const placementUrl = dev + '/placement/' + task.id
+    const preference = { platform: 'windows', pinnedMachineId: null }
+    const save = () => fetch(placementUrl, { method: 'PUT', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(preference) })
+    assert.equal((await save()).status, 200)
+    const read = await fetch(placementUrl)
+    assert.equal(read.status, 200)
+    assert.deepEqual((await read.json()).data.placement, preference)
+    for (const view of ['open', 'done']) {
+      const list = await fetch(dev + '/work?view=' + view)
+      assert.equal(list.status, 200)
+      assert.ok(!DevWorkListSchema.parse((await list.json()).data).items.some(item => item.taskId === task.id))
+    }
+    await prisma.task.update({ where: { id: task.id }, data: { archivedAt: new Date() } })
+    assert.equal((await save()).status, 403)
+  })
   it('gives the same 404 for absent, cross-team and unreadable tickets before development starts', async () => {
     const otherProject = await prisma.project.create({ data: { organizationId, name: 'Another team' } })
-    await prisma.team.create({ data: { projectId: otherProject.id, name: 'Maps' } })
+    const otherTeam = await prisma.team.create({ data: { projectId: otherProject.id, name: 'Maps' } })
     const protectedProject = await prisma.project.create({ data: { organizationId, teamId, name: 'Private catalogue',
       visibility: 'protected' } })
     const crossTeam = await prisma.task.create({ data: { organizationId, projectId: otherProject.id,
       ownerUserId: userId, title: 'Owned in another team' } })
     const unreadable = await prisma.task.create({ data: { organizationId, projectId: protectedProject.id,
       title: 'No project entitlement' } })
-    for (const id of [randomUUID(), crossTeam.id, unreadable.id]) {
+    const projectless = await prisma.task.create({ data: { organizationId, teamId: otherTeam.id,
+      ownerUserId: userId, title: 'Owned in another team without a project' } })
+    for (const id of [randomUUID(), crossTeam.id, unreadable.id, projectless.id]) {
       const response = await fetch(origin + '/api/v1/executors/dev/work/' + id)
       assert.equal(response.status, 404)
       assert.deepEqual(await response.json(), { error: { code: 'NOT_FOUND', message: 'Ticket work not found.' } })
     }
+  })
+  it('uses the run team only for an unstamped projectless task and checks the run disclosure', async () => {
+    const base = { organizationId, projectId, teamId, type: 'standard' as const }
+    const room = await prisma.channel.create({ data: { ...base, slug: randomUUID(), label: 'Maps', visibility: 'public' } })
+    const thread = await prisma.thread.create({ data: { channelId: room.id } })
+    const agent = await prisma.agent.create({ data: { organizationId, projectId, teamId, name: 'Cartographer' } })
+    const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'completed' } })
+    const task = await prisma.task.create({ data: { organizationId, runId: run.id, agentId: agent.id, title: 'Map' } })
+    const url = origin + '/api/v1/executors/dev/work/' + task.id
+    assert.equal((await fetch(url)).status, 200)
+    const project = await prisma.project.create({ data: { organizationId, name: 'Other library' } })
+    const team = await prisma.team.create({ data: { projectId: project.id, name: 'Other team' } })
+    await prisma.task.update({ where: { id: task.id }, data: { teamId: team.id } })
+    const elsewhere = await fetch(url)
+    assert.equal(elsewhere.status, 404)
+    await prisma.task.update({ where: { id: task.id }, data: { teamId } })
+    const hidden = await prisma.channel.create({ data: { ...base, slug: randomUUID(), label: 'Private', visibility: 'private' } })
+    await prisma.runBasisScope.create({ data: { organizationId, runId: run.id, scopeType: 'channel', scopeId: hidden.id } })
+    const unreadable = await fetch(url)
+    assert.equal(unreadable.status, 404)
+    assert.deepEqual(await unreadable.json(), await elsewhere.json())
   })
   it('serves a machine pause and the subsequent admission refusal through the ticket HTTP endpoint', async () => {
     const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId, pairingOwnerUserId: userId,
