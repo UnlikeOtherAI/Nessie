@@ -726,15 +726,17 @@
     },
     "build": {
       "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "!test/**", "!**/*.test.*", "!**/*.spec.*"],
       "outputs": ["dist/**", "build/**"]
     },
     "@nessie/api#build": {
       "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "!test/**", "!**/*.test.*", "!**/*.spec.*"],
       "outputs": ["dist/**"]
     },
     "@nessie/admin#build": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/contract.ts", "$TURBO_ROOT$/native/dictation/transcription.ts", "!e2e/**"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/contract.ts", "$TURBO_ROOT$/native/dictation/transcription.ts", "!e2e/**", "!test/**", "!**/*.test.*", "!**/*.spec.*"],
       "outputs": ["dist/**", "build/**"],
       "env": [
         "VITE_ADMIN_PUBLIC_URL",

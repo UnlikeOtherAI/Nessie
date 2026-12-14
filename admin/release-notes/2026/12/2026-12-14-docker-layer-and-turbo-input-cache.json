@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Fix Docker BuildKit/Turbo cache invalidation in admin, app, and web images and exclude test files from Turbo build inputs",
+  "changes": [
+    "Move commit-specific VITE_SENTRY_RELEASE/VITE_SENTRY_DSN args after Turbo dependency builds in Dockerfile.admin so admin dependencies hit the warm host NVMe Turbo cache instead of rebuilding 16 packages on every commit.",
+    "Split manifest-only COPY before pnpm install and schema-only COPY before prisma generate across Dockerfile.app, Dockerfile.admin, and Dockerfile.web so normal source edits reuse cached BuildKit layers.",
+    "Exclude test files from Turbo build inputs in turbo.json so test-only edits in shared packages do not trigger full downstream monorepo rebuilds."
+  ]
+}
