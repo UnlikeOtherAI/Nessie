@@ -1,5 +1,6 @@
 import type { AgentConfigForm } from '../../src/components/features/agents/page/useAgentConfigForm.js'
 import type { AgentDesignerActions, AgentFormState } from '../../src/facades/designer/types.js'
+import type { AgentRecord } from '../../src/lib/api-client.js'
 
 /**
  * A stand-in for `useAgentConfigForm` in a server-rendered field test: the
@@ -7,6 +8,18 @@ import type { AgentDesignerActions, AgentFormState } from '../../src/facades/des
  * test that only renders them has no reason to reach the API.
  */
 const noop = () => undefined
+
+export const configFixtureAgent: AgentRecord = {
+  channelIds: [],
+  createdAt: '2026-09-16T09:00:00.000Z',
+  id: '25f5088f-e442-4d74-8786-774d08d432ed',
+  lastActivityAt: '2026-09-16T09:00:00.000Z',
+  name: 'Checklist agent',
+  role: 'assistant',
+  status: 'idle',
+  todosEnabled: false,
+  updatedAt: '2026-09-16T09:00:00.000Z',
+}
 
 export const designerActions: AgentDesignerActions = {
   applyToolCall: noop,

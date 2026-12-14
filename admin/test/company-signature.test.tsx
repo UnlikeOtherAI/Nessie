@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { DEFAULT_MAILBOX_SIGNATURE_SETTINGS, type SignatureOverview } from '@nessie/schemas'
+import { DEFAULT_MAILBOX_SIGNATURE_SETTINGS, type SignatureCatalog, type SignatureOverview } from '@nessie/schemas'
 
 import { makeMe } from '../e2e/live-entitlements/data.js'
 import { CompanySignaturePanel } from '../src/components/features/email-signatures/CompanySignaturePanel.js'
@@ -21,10 +21,15 @@ const render = ({ manager = false, bodyMarkdown = '', canManageAddress = false, 
     coverage: manager && countAvailable ? { addresses: 5, signing: 3 } : null,
   }
   cache.setQueryData(emailSignatureKeys.overview, overview)
+  const me = makeMe(manager ? 'owner' : 'member')
+  cache.setQueryData<SignatureCatalog>(
+    emailSignatureKeys.catalog(me.context.organizationId, me.context.teamId, me.user.id),
+    { canChoose: true, canManageOrganization: manager, canManageTeam: manager, templates: [], images: [], signatureId: null },
+  )
   cache.setQueryData(emailSignatureKeys.mailbox(accountId), {
     ...DEFAULT_MAILBOX_SIGNATURE_SETTINGS, source: 'address', canManage: canManageAddress,
   })
-  const session = { me: makeMe(manager ? 'owner' : 'member'), token: null } as never
+  const session = { me, token: null } as never
   return renderToStaticMarkup(<MemoryRouter><QueryClientProvider client={cache}>
     <AuthSessionContext.Provider value={session}><ApiClientProvider client={createApiClient({ baseUrl: '' })}>
       {page ? <CompanySignaturePanel /> : <ComposerSignature accountId={accountId} address="mail@example.test" />}
@@ -57,12 +62,12 @@ test('a manager can edit the signature if the address count is unavailable', () 
 
 test('only a company manager sees the doorway for a missing company signature', () => {
   assert.match(render({ manager: true }), /Add a company signature/)
-  assert.equal(render(), '')
+  assert.doesNotMatch(render(), /Add a company signature/)
 })
 
 test('only someone who manages an off address can turn it on from the composer', () => {
   const html = render({ canManageAddress: true, bodyMarkdown: 'Thank you' })
   assert.match(html, /The signature is off for this address/)
   assert.match(html, /Turn on signature/)
-  assert.equal(render({ bodyMarkdown: 'Thank you' }), '')
+  assert.doesNotMatch(render({ bodyMarkdown: 'Thank you' }), /Turn on signature/)
 })

@@ -217,12 +217,15 @@ const HAND_ROLLED_HEADER_ALLOWLIST = new Map<string, string>([
   ['components/features/agents/AgentDetailDrawer.tsx', "a drawer's own header row; the drawer is an overlay, not a route screen"],
   ['components/features/dashboards/WidgetFrame.tsx', "a widget's own title row (h3), sectioning content inside the card"],
   ['components/features/channels/ThoughtProcessDialog.tsx', "a dialog's own header row; the dialog is an overlay, not a route screen"],
-  ['components/features/channels/AgentCardMessage.tsx', "a chat message card's own header row, sectioning content inside the bubble"],
+  ['components/features/channels/ConversationPane.tsx', 'the docked conversation panel and its close button'],
   ['components/features/channels/DocumentStreamDialog.tsx', "a dialog's own header row (h2); the dialog is an overlay, not a route screen"],
-  ['components/features/channels/ChannelUserInfoDrawer.tsx', "a drawer's own header row; the drawer is an overlay, not a route screen"],
-  ['components/features/channels/ChannelAgentInfoDrawer.tsx', "two drawer header rows; the drawer is an overlay, not a route screen"],
+  ['components/features/channels/MailDraftForm.tsx', 'the heading inside a mail draft card'],
+  ['components/features/channels/ReferenceListPresentation.tsx', 'the heading inside a reference list card'],
+  ['components/features/executors/ExecutorSessionRequestFrame.tsx', 'the heading inside a session request card'],
   ['components/shared/AttachmentViewer.tsx', "a dialog's own header row (h2); the dialog is an overlay, not a route screen"],
+  ['family/calendar/CalendarDay.tsx', 'the date heading inside a day in the family calendar'],
   ['layouts/admin-shell/TopBar.tsx', "the desktop shell's persistent top bar, chrome above every route rather than a screen"],
+  ['pages/SharedDocumentPage.tsx', 'the publisher identity on a shared document outside the application shell'],
 ])
 
 test('every page header in admin/src is the one ScreenHeader', () => {

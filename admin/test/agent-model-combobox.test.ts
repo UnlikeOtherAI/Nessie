@@ -165,7 +165,7 @@ test('a person’s own subscriptions lead the list, under a heading of their own
     await picker.open()
     const lines = picker.lines()
     assert.deepEqual(lines.slice(0, 6), [
-      'Your subscriptions',
+      'Your AI plans',
       'ChatGPT Codex',
       'GPT-5 Codex',
       'gpt-5-codex',
@@ -174,7 +174,7 @@ test('a person’s own subscriptions lead the list, under a heading of their own
     ])
     // The catalogue underneath says whose money it spends, which it only has to
     // do once there is a section above it.
-    assert.ok(lines.indexOf('Ledger models') > lines.indexOf('Your subscriptions'))
+    assert.ok(lines.indexOf('Ledger models') > lines.indexOf('Your AI plans'))
     assert.ok(lines.indexOf('GPT-5.2') > lines.indexOf('Ledger models'))
   } finally {
     await picker.close()
@@ -198,7 +198,7 @@ test('a deployment with no linked subscriptions gets no section headings at all'
   try {
     await picker.open()
     const lines = picker.lines()
-    assert.equal(lines.includes('Your subscriptions'), false)
+    assert.equal(lines.includes('Your AI plans'), false)
     assert.equal(lines.includes('Ledger models'), false)
     assert.deepEqual(lines.slice(0, 3), ['OpenAI', 'GPT-5.2', 'gpt-5.2 — OpenAI flagship.'])
   } finally {

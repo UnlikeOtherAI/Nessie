@@ -150,14 +150,14 @@ test('MailConversation puts newest messages first and shows own remote images wh
   const olderPos = markup.indexOf('Older outreach body')
   assert.ok(newestPos >= 0 && olderPos > newestPos, 'newest email renders on top of older messages')
 
-  const ownMarkup = renderToStaticMarkup(createElement(EmailMessageBody, {
+  const ownMarkup = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(EmailMessageBody, {
     alwaysLoadImages: true,
     message: {
       ...olderOwn,
       direction: 'inbound',
       htmlBody: '<img data-blocked-src="https://kilomayo.example/sig.png" alt="KiloMayo">',
     },
-  }))
+  })))
   assert.doesNotMatch(ownMarkup, /Remote images are blocked/)
   assert.doesNotMatch(ownMarkup, /Load images/)
   assert.doesNotMatch(ownMarkup, /data-blocked-src=/)
