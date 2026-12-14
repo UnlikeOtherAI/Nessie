@@ -198,7 +198,7 @@ test('a Mac carrying the menu bar app has a way to open it', async () => {
     status: macResponse({ openable: true, supervising: false }),
   })
   assert.match(html, /Open Nessie Computer/)
-  assert.match(html, /Choose folders and permitted programs in Nessie Executor/)
+  assert.match(html, /Choose folders and programs in Nessie Computer/)
   // Nothing is supervising yet, so Desktop's own daemon control stays.
   assert.match(html, /Start computer/)
 })

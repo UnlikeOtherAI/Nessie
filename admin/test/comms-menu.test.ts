@@ -82,6 +82,8 @@ const endpoint = (id: string, teamId: string, label: string, provider: 'email' |
 
 const renderMenu = (path: string, teams: number) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+  const me = makeMe('member')
+  const identity = `${me.user.id}:${me.context.organizationId}:${me.context.teamId}`
   client.setQueryData(customerCommsKeys.counts(''), { all: 148, mine: 3, assigned: 104, unassigned: 44 })
   client.setQueryData(customerCommsKeys.counts(TEAM_A), { all: 101, mine: 3, assigned: 80, unassigned: 21 })
   client.setQueryData(customerCommsKeys.counts(TEAM_B), { all: 0, mine: 0, assigned: 0, unassigned: 0 })
@@ -98,15 +100,15 @@ const renderMenu = (path: string, teams: number) => {
     id: '00000000-0000-4000-8000-0000000000a1', source: 'gmail', scope: 'personal', label: 'Me',
     address: 'me@example.test', status: 'active', canRead: true, canCompose: true,
   }])
-  client.setQueryData(customerCommsKeys.overviewLifecycle('', '::'), {
+  client.setQueryData(customerCommsKeys.overviewLifecycle('', identity), {
     state: 'ready', teamId: TEAM_A, provider: 'hubspot', total: 7,
     stages: [{ key: 'lead', label: 'Lead', count: 7 }, { key: 'customer', label: 'Customer', count: 0 }],
   })
-  client.setQueryData(customerCommsKeys.overviewLifecycle(TEAM_A, '::'), {
+  client.setQueryData(customerCommsKeys.overviewLifecycle(TEAM_A, identity), {
     state: 'ready', teamId: TEAM_A, provider: 'hubspot', total: 7,
     stages: [{ key: 'lead', label: 'Lead', count: 7 }, { key: 'customer', label: 'Customer', count: 0 }],
   })
-  client.setQueryData(commsCrmKeys.authoritiesFor('::'), {
+  client.setQueryData(commsCrmKeys.authoritiesFor(identity), {
     catalogEntryId: 'deepcrm',
     teams: [
       { id: TEAM_A, name: 'CS', externalOrgId: null, externalTeamId: null, canConfigure: false },
@@ -117,7 +119,7 @@ const renderMenu = (path: string, teams: number) => {
   })
   return renderToStaticMarkup(createElement(QueryClientProvider, { client },
     createElement(ApiClientProvider, { client: {} as never },
-      createElement(AuthSessionContext.Provider, { value: { me: makeMe('member') } as AuthSessionContextValue },
+      createElement(AuthSessionContext.Provider, { value: { me } as AuthSessionContextValue },
         createElement(I18nextProvider, { i18n },
           createElement(MemoryRouter, { initialEntries: [path] }, createElement(CommsSidebarNav)))))))
 }

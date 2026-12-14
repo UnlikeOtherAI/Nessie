@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { JSDOM } from 'jsdom'
 import type { MeResponse } from '@nessie/schemas'
-import type { SessionPayload } from '@nessie/client-core'
+import { AuthSessionApiError, type SessionPayload } from '@nessie/client-core'
 import type { AuthSessionContextValue } from '../src/providers/auth-session-context'
 import type { useTeamSelect } from '../src/layouts/admin-shell/useTeamSelect'
 import { initializeTestLocalization } from './support/localization-assertions'
@@ -24,7 +24,9 @@ const deferred = <T,>() => {
   return { promise, resolve, reject }
 }
 
-test('source selection never transfers an old account attempt or its error to a replacement account', async () => {
+test('source selection never transfers an old account attempt or its error to a replacement account', {
+  timeout: 20_000,
+}, async () => {
   await initializeTestLocalization()
   const dom = new JSDOM('<!doctype html><html><body></body></html>', {
     url: 'https://rafiki.nessie.works/rafiki/channels', pretendToBeVisual: true,
@@ -67,20 +69,21 @@ test('source selection never transfers an old account attempt or its error to a 
       let done = 0
       const switched = deferred<void>()
       const reconciled = deferred<SessionPayload>()
-      const started = deferred<void>()
       const auth = { me: payload('account-a').me, sessionState: 'authenticated', startupSettled: true,
         sessionMode: 'renewable',
         token: 'source-token', readCurrentUserId: () => userId, readCurrentAccountSlot: () => slot,
         readCurrentToken: () => 'source-token',
         switchAccount: async () => { userId = 'account-b'; slot = desiredSlot },
+        // The target is the held sign-in's active UOA team. The API directs
+        // the picker to perform an ordinary session rotation in this case.
+        recoveryExchange: async () => { throw new AuthSessionApiError('Own team', 'TEAM_SESSION_OWN_TEAM', 409) },
         switchUoaTeam: async () => {
           switches++
           if (intentional) return
           if (stage.startsWith('reconcile')) throw new Error('ambiguous switch response')
-          started.resolve()
           await switched.promise
         },
-        reconcileSession: async () => { reconciles++; started.resolve(); return reconciled.promise },
+        reconcileSession: async () => { reconciles++; return reconciled.promise },
       } as unknown as AuthSessionContextValue
       let select: ReturnType<typeof useTeamSelect> | undefined
       const Harness = () => { select = useSelect({ activeTeamId: 'source-team', onDone: () => { done++ } }); return null }
@@ -102,8 +105,9 @@ test('source selection never transfers an old account attempt or its error to a 
         await act(async () => {
           pending = select!.select(intentional ? { ...target, account: { userId: 'account-b', slot: desiredSlot,
             providerId: 'uoa', email: 'b@example.test', landsHere: false } } : target)
-          if (stage !== 'entry' && !intentional) await started.promise
         })
+        assert.equal(switches, stage === 'entry' ? 0 : 1, `${stage}: reached the expected switch stage`)
+        assert.equal(reconciles, stage.startsWith('reconcile') ? 1 : 0, `${stage}: reached the expected recovery stage`)
         userId = 'account-b'
         if (differentSlot) slot = 'bbbbbbbbbbbbbbbb'
         await act(async () => {

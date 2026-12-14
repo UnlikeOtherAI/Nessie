@@ -24,7 +24,6 @@ import { TodoTemplateCard } from '../src/components/features/agents/todos/TodoTe
 import { TodoItemEditor } from '../src/components/features/agents/todos/TodoItemEditor.js'
 import { agentTodoKeys } from '../src/facades/agent-todos/keys.js'
 import type { AgentRecord } from '../src/lib/api-client.js'
-import { fakeAgentConfigForm } from './support/agent-config-form.js'
 import { initializeTestLocalization } from './support/localization-assertions.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
@@ -37,8 +36,8 @@ const renderTodosSetting = (canManageTodos: boolean): string =>
     createElement(QueryClientProvider, { client: new QueryClient() },
       createElement(ApiClientProvider, { client: {} as ApiClient },
         createElement(MemoryRouter, null, createElement(AgentTodosSetting, {
+          agent,
           canManageTodos,
-          form: fakeAgentConfigForm(),
           readOnly: false,
         })))),
   )

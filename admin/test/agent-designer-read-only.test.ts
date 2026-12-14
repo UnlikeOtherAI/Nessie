@@ -17,7 +17,7 @@ import {
   AgentTodosSetting,
   AgentVisibilityField,
 } from '../src/components/features/agents/page/AgentConfigFields.js'
-import { fakeAgentConfigForm } from './support/agent-config-form.js'
+import { configFixtureAgent, fakeAgentConfigForm } from './support/agent-config-form.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
@@ -42,7 +42,7 @@ const renderFields = (readOnly: boolean): Document => {
           createElement(AgentNameRoleFields, { form, readOnly }),
           createElement(AgentVisibilityField, { form, readOnly }),
           createElement(AgentModelFields, { form, readOnly }),
-          createElement(AgentTodosSetting, { canManageTodos: true, form, readOnly }),
+          createElement(AgentTodosSetting, { agent: configFixtureAgent, canManageTodos: true, readOnly }),
         ),
       ),
     ),

@@ -34,6 +34,8 @@ type MentionInputHandle = import('../src/components/shared/MentionInput.js').Men
 const domGlobals = {
   document: dom.window.document,
   Element: dom.window.Element,
+  Event: dom.window.Event,
+  CustomEvent: dom.window.CustomEvent,
   HTMLElement: dom.window.HTMLElement,
   IS_REACT_ACT_ENVIRONMENT: true,
   Node: dom.window.Node,
