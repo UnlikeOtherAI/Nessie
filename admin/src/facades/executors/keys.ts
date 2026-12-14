@@ -70,4 +70,8 @@ export const executorKeys = {
     ['executors', 'workspace-promotion', promotionId ?? 'none'] as const,
   workspaceReviews: (executorId?: string) =>
     ['executors', executorId ?? 'none', 'workspace-reviews'] as const,
+  localT3SessionsRoot: (generation: number) =>
+    ['executors', 'local-t3-sessions', generation] as const,
+  localT3Sessions: (generation: number, executorId?: string) =>
+    ['executors', 'local-t3-sessions', generation, executorId ?? 'all'] as const,
 }

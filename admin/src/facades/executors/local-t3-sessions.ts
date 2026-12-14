@@ -3,15 +3,16 @@ import { T3SessionListsSchema, type T3SessionList } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
+import { executorKeys } from './keys'
 
 export const useLocalT3Sessions = (executorId?: string) => {
   const api = useApiClient()
   const context = useTeamContentContext()
   const client = useQueryClient()
-  const prefix = ['local-t3-sessions', context.generation] as const
+  const prefix = executorKeys.localT3SessionsRoot(context.generation)
   const computerFilter = executorId ? `?executorId=${encodeURIComponent(executorId)}` : ''
   const query = useQuery({
-    queryKey: [...prefix, executorId ?? 'all'],
+    queryKey: executorKeys.localT3Sessions(context.generation, executorId),
     queryFn: () => api.get(`/api/v1/executors/dev/machines/t3-sessions${computerFilter}`, T3SessionListsSchema),
     refetchInterval: query => query.state.data?.some(
       list => list.enabled && list.available && !list.serviceOnly && !list.snapshot,
