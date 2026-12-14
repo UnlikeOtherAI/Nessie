@@ -94,14 +94,15 @@ test('tool selection stays separate from row opening; the row remains keyboard-o
         isReviewable: () => true,
         onOpen: (id: string) => opened.push(id),
         onToggleSelected: (id: string) => selected.push(id),
+        onToggleAllShown: () => assert.fail('Selecting a row must not toggle all tools'),
         selectedForReview: new Set<string>(),
         tools: [tool],
       }))
     })
 
     const row = container.querySelector('tbody tr[tabindex="0"]')
-    const checkbox = container.querySelector('input[type="checkbox"]')
     assert.ok(row)
+    const checkbox = row.querySelector('input[type="checkbox"]')
     assert.ok(checkbox)
     await act(async () => { (checkbox as HTMLInputElement).click() })
     assert.deepEqual(selected, ['tool-1'])

@@ -11,7 +11,7 @@ import { policyKeys } from '../src/facades/policy/keys'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 import { makeMe } from '../e2e/live-entitlements/data'
 
-test('policy facade refuses non-managers and owns invalidation only after successful commands', async () => {
+test('policy facade requires super-admin authority and invalidates only after successful commands', async () => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'https://app.example' })
   const previous = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries({ window: dom.window, document: dom.window.document,
@@ -30,18 +30,24 @@ test('policy facade refuses non-managers and owns invalidation only after succes
   let create: ReturnType<typeof useCreatePolicyRule>
   let remove: ReturnType<typeof useDeletePolicyRule>
   const Harness = () => { create = useCreatePolicyRule(); remove = useDeletePolicyRule(); return null }
-  const draw = (role: string) => root.render(h(QueryClientProvider, { client },
-    h(ApiClientProvider, { client: api }, h(AuthSessionContext.Provider, {
-      value: { me: makeMe(role) } as AuthSessionContextValue,
-    }, h(Harness)))))
+  const draw = (role: string, superAdmin = false) => {
+    const me = makeMe(role)
+    root.render(h(QueryClientProvider, { client },
+      h(ApiClientProvider, { client: api }, h(AuthSessionContext.Provider, {
+        value: { me: { ...me, user: { ...me.user, superAdmin } } } as AuthSessionContextValue,
+      }, h(Harness)))))
+  }
   const input = { resourceType: 'agent', action: 'view', effect: 'allow', bindings: [] }
   try {
     activateTeamContent({ apiOrigin: 'https://api.example', userId: 'person', organizationId: 'org', teamId: 'team' })
     await act(async () => draw('member'))
     await act(async () => { await assert.rejects(create!.mutateAsync(input), { code: 'FORBIDDEN' }) })
     await act(async () => { await assert.rejects(remove!.mutateAsync('rule'), { code: 'FORBIDDEN' }) })
-    assert.equal(calls, 0)
     await act(async () => draw('admin'))
+    await act(async () => { await assert.rejects(create!.mutateAsync(input), { code: 'FORBIDDEN' }) })
+    await act(async () => { await assert.rejects(remove!.mutateAsync('rule'), { code: 'FORBIDDEN' }) })
+    assert.equal(calls, 0)
+    await act(async () => draw('admin', true))
     client.setQueryData(policyKeys.page, [])
     refuse = true
     await act(async () => { await assert.rejects(create!.mutateAsync(input), /refused/) })

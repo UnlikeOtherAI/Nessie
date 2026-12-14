@@ -232,7 +232,7 @@ test('revocation remains a shared repair but only reaches the server after expli
     assert.match(view.dialogText(), /Agents will stop using this computer’s local models/)
     assert.match(
       view.dialogText(),
-      /executor pairing and other machine permissions stay connected/,
+      /The computer stays connected to Nessie with its other permissions/,
     )
     assert.equal(view.calls.length, 0, 'opening the destructive confirmation must not revoke')
 

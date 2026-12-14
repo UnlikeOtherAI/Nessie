@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { Landmark, Plus } from 'lucide-react'
@@ -7,6 +6,7 @@ import type { FinanceBankSnapshot } from '@nessie/schemas/finance-bank-connectio
 import { useBankConnections } from '../../../../facades/finance-cash/bank-connections'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { formatNativeSummaryAmount } from '../../../../facades/finance-native-summary/presentation'
+import { useConsumedIntent } from '../../../../navigation/intent'
 import { Button } from '../../../primitives/Button'
 import { GuideLink } from '../../../shared/GuideLink'
 import { DataTable } from '../../../shared/DataTable'
@@ -37,17 +37,17 @@ export function BankConnections() {
 function TeamBanks() {
   const { t } = useTranslation('finance')
   const { query, execute } = useBankConnections()
-  const [params, setParams] = useSearchParams()
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
-  const attemptedReturn = useRef('')
+  const attemptedReturn = useRef(0)
   const startKey = useRef(new Map<string, string>())
   const [picker, setPicker] = useState(false)
   const [selected, setSelected] = useState('')
   const [confirm, setConfirm] = useState(false)
   const [notice, setNotice] = useState('')
   const page = query.data
-  const returned = z.string().uuid().safeParse(params.get('bankReturn'))
+  const callback = useConsumedIntent('bankReturn', { enabled: Boolean(page) && !busy && query.canUse() })
+  const returned = z.string().uuid().safeParse(callback.value)
   const id = returned.success ? returned.data : ''
   const run = async (target: string, action: 'start' | 'finish' | 'refresh' | 'disconnect', bankId?: string) => {
     if (pending.current || !query.canUse()) return
@@ -72,11 +72,10 @@ function TeamBanks() {
   }
   const returnedRow = page?.connections.find(row => row.id === id && row.own)
   useEffect(() => {
-    if (!page || !id || pending.current || attemptedReturn.current === id) return
-    attemptedReturn.current = id
+    if (!page || !id || pending.current || attemptedReturn.current === callback.serial) return
+    attemptedReturn.current = callback.serial
     // The callback is a navigation hint. Only the signed server reads the outcome from the provider.
     if (returnedRow && page.canLink && (['pending', 'expired', 'exchanging'].includes(returnedRow.status))) void run(id, 'finish')
-    setParams(current => { const next = new URLSearchParams(current); next.delete('bankReturn'); return next }, { replace: true })
   })
   if (query.isError) return <FinanceReadState message={t('cash.unavailable')} minHeight retry={query.refetch} role="alert" />
   if (!page || !query.canUse()) return <FinanceReadState />

@@ -4,6 +4,7 @@ import test from 'node:test'
 import type { MeResponse } from '@nessie/schemas'
 import { JSDOM } from 'jsdom'
 
+import { clearStoredToken, storeToken } from '../src/lib/storage.js'
 import { retireAppQueryClient } from './support/app-query-client.js'
 import { stubResizeObserver } from './support/resize-observer-stub'
 
@@ -49,6 +50,7 @@ const currentMe: MeResponse = {
     sessionId: 'session-1',
   },
   uoaPendingInvites: [{
+    interface: 'work',
     inviteId: 'invite-1',
     invitedBy: 'Alice',
     organizationId: 'uoa-org-2',
@@ -57,6 +59,7 @@ const currentMe: MeResponse = {
   }],
   uoaTeams: [{
     active: true,
+    interface: 'work',
     label: 'Home',
     organizationId: 'uoa-org-1',
     teamId: 'uoa-team-1',
@@ -80,6 +83,7 @@ const switchedMe: MeResponse = {
   uoaPendingInvites: [],
   uoaTeams: [{
     active: true,
+    interface: 'work',
     label: 'Launch Crew',
     organizationId: 'uoa-org-2',
     teamId: 'uoa-team-2',
@@ -137,13 +141,11 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
   const restoreDom = installDom()
   const previousFetch = globalThis.fetch
   const calls: FetchCall[] = []
-  dom.window.localStorage.setItem('nessie.admin.token', 'current-token')
-  dom.window.localStorage.setItem(
-    'nessie.admin.token-mode',
-    JSON.stringify({ mode: 'renewable', token: 'current-token' }),
-  )
+  clearStoredToken()
+  storeToken('current-token')
   globalThis.fetch = async (input, init) => {
-    const path = typeof input === 'string' ? input : input.url
+    const url = input instanceof Request ? input.url : String(input)
+    const path = new URL(url, dom.window.location.origin).pathname
     const method = init?.method ?? 'GET'
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) as unknown : null
     calls.push({ body, method, path })
@@ -244,6 +246,7 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
     container.remove()
     queryClient.clear()
     await retireAppQueryClient()
+    clearStoredToken()
     dom.window.localStorage.clear()
     globalThis.fetch = previousFetch
     restoreDom()

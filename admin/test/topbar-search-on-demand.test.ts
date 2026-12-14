@@ -4,6 +4,7 @@ import test, { after } from 'node:test'
 import { JSDOM } from 'jsdom'
 import * as ReactNamespace from 'react'
 
+import { installTestGlobals } from './support/install-test-globals'
 import { catalogText } from './support/localization-assertions.js'
 
 /**
@@ -60,23 +61,7 @@ const domGlobals = {
   window: dom.window,
 }
 
-// React DOM decides at load time whether it has a browser, and without one it
-// never hears an `input` event. So the window goes in before React DOM loads
-// and comes out when this file's tests end: run on its own, this file is the
-// one that loads it.
-const previousGlobals = new Map<string, PropertyDescriptor | undefined>()
-for (const [key, value] of Object.entries(domGlobals)) {
-  previousGlobals.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
-  Object.defineProperty(globalThis, key, { configurable: true, value, writable: true })
-}
-after(() => {
-  for (const [key, descriptor] of previousGlobals) {
-    if (descriptor) Object.defineProperty(globalThis, key, descriptor)
-    else Reflect.deleteProperty(globalThis, key)
-  }
-  // jsdom's visual pretence runs a frame loop that would hold the process open.
-  dom.window.close()
-})
+after(() => dom.window.close())
 
 const React = await import('react')
 const { act, createElement: h, Fragment } = React
@@ -176,7 +161,8 @@ const mount = async () => {
   }
 }
 
-test('what is typed while the results code is on its way is kept and then listed', async () => {
+test('what is typed while the results code is on its way is kept and then listed', async (t) => {
+  t.after(installTestGlobals(domGlobals))
   const search = await mount()
   try {
     // First paint: the field alone. The toggle's seat is there, closed; when
@@ -209,7 +195,8 @@ test('what is typed while the results code is on its way is kept and then listed
   }
 })
 
-test('the keyboard cursor walks the list and Enter opens the hit', async () => {
+test('the keyboard cursor walks the list and Enter opens the hit', async (t) => {
+  t.after(installTestGlobals(domGlobals))
   const search = await mount()
   try {
     await search.reach('topic')
@@ -235,7 +222,8 @@ test('the keyboard cursor walks the list and Enter opens the hit', async () => {
   }
 })
 
-test('Escape closes the list and clears the field', async () => {
+test('Escape closes the list and clears the field', async (t) => {
+  t.after(installTestGlobals(domGlobals))
   const search = await mount()
   try {
     await search.reach('topic')

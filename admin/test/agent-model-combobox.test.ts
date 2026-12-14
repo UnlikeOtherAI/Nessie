@@ -131,7 +131,7 @@ const mount = async (options: ModelOption[] = OPTIONS) => {
 
   const press = async (element: Element): Promise<void> => {
     await act(async () => {
-      element.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true }))
+      element.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }))
     })
   }
 

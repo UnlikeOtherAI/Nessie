@@ -7,6 +7,7 @@ import type { EmailMessageRecord } from '@nessie/schemas'
 import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
 
 import { EmailMessageBody } from '../src/components/features/mailbox/EmailMessageBody.js'
 import { mailSenderAddress } from '../src/components/features/mailbox/mail-sender.js'
@@ -21,6 +22,9 @@ import {
 
 const source = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
+
+const renderConversation = (props: Parameters<typeof MailConversation>[0]): string =>
+  renderToStaticMarkup(createElement(MemoryRouter, null, createElement(MailConversation, props)))
 
 const thread = (overrides: Partial<MailboxThreadSummary> = {}): MailboxThreadSummary => ({
   awaitingApproval: false,
@@ -95,13 +99,13 @@ test('the workspace is bounded and changes its grid composition with the shell l
 })
 
 test('the conversation renderer keeps EmailMessageBody remote images opt-in', () => {
-  const markup = renderToStaticMarkup(createElement(MailConversation, {
+  const markup = renderConversation({
     scopeKey: 'mailbox:thread',
     messages: [message({
       htmlBody: '<img data-blocked-src="https://tracker.example/open.gif" alt="">',
     })],
     thread: thread(),
-  }))
+  })
 
   assert.match(markup, /Remote images are blocked/)
   assert.match(markup, /Load images/)
@@ -137,11 +141,11 @@ test('MailConversation puts newest messages first and shows own remote images wh
     htmlBody: '<p>Newest reply body</p><img data-blocked-src="https://tracker.example/pixel.gif" alt="">',
     textBody: 'Newest reply body',
   })
-  const markup = renderToStaticMarkup(createElement(MailConversation, {
+  const markup = renderConversation({
     scopeKey: 'mailbox:newest-first',
     messages: [olderOwn, newerExternal],
     thread: thread(),
-  }))
+  })
   const newestPos = markup.indexOf('Newest reply body')
   const olderPos = markup.indexOf('Older outreach body')
   assert.ok(newestPos >= 0 && olderPos > newestPos, 'newest email renders on top of older messages')

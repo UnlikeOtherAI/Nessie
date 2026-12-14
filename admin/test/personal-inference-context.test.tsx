@@ -53,7 +53,7 @@ test('private inference never paints retired context or accepts its late reads a
     for (const request of requests!) {
       if (request.path.includes('/availability')) request.resolve({ inference: { computerLabel: label } })
       else if (request.path.includes('/model-funding')) request.resolve({ current: { displayName: label } })
-      else if (request.path.includes('/local-inference/hosts')) request.resolve({ hosts: [{ displayLabel: label }] })
+      else if (request.path === '/api/v1/inference/local/hosts') request.resolve({ hosts: [{ displayLabel: label }] })
       else request.resolve([{ displayName: label }])
     }
   }

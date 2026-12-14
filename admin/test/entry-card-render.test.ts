@@ -45,7 +45,7 @@ test('a team with no picture is drawn with its initials, and a long name stays w
   const html = renderToStaticMarkup(h(TeamOpeningCard, { identity: { name, imageUrl: null }, message: WAITING }))
   assert.match(html, /title="A very long team name &lt;Design &amp; Research&gt;"/)
   assert.match(html, />A very long team name &lt;Design &amp; Research&gt;<\/h1>/)
-  assert.match(html, /<span>AV<\/span>/)
+  assert.match(html, /<span[^>]+data-interface-identity="AV"[^>]*>AV<\/span>/)
   assert.doesNotMatch(html, /<img/)
   assert.doesNotMatch(html, /<button|team-opening__actions/)
 })

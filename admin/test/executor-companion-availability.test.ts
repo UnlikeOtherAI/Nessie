@@ -124,7 +124,7 @@ test('an available companion renders the pairing and daemon controls', async () 
   const html = await renderPanel({ desktop: true, status: response('available', 'Ready.') })
   assert.match(html, /Nessie Desktop companion/)
   assert.match(html, /Start computer/)
-  assert.match(html, /Folder and command permissions are controlled only in the local Nessie Executor/)
+  assert.match(html, /Folders and programs are set only in Nessie Computer on this computer/)
   assert.doesNotMatch(html, /Save folder permissions|Change folder|type="checkbox"/)
   assert.match(html, /Folder:.*Nessie work/)
   assert.doesNotMatch(html, /Change folder/)
@@ -197,7 +197,7 @@ test('a Mac carrying the menu bar app has a way to open it', async () => {
     desktop: true,
     status: macResponse({ openable: true, supervising: false }),
   })
-  assert.match(html, /Open Nessie Executor/)
+  assert.match(html, /Open Nessie Computer/)
   assert.match(html, /Choose folders and permitted programs in Nessie Executor/)
   // Nothing is supervising yet, so Desktop's own daemon control stays.
   assert.match(html, /Start computer/)
@@ -209,8 +209,8 @@ test('the doorway is there before anything is paired through Desktop', async () 
     executorId: null,
     status: macResponse({ openable: true, supervising: false }),
   })
-  assert.match(html, /Nessie Executor on this Mac/)
-  assert.match(html, /Open Nessie Executor/)
+  assert.match(html, /Nessie Computer on this Mac/)
+  assert.match(html, /Open Nessie Computer/)
   // Desktop has no pairing of its own here, so it offers none of its controls.
   assert.doesNotMatch(html, /Start computer/)
   assert.doesNotMatch(html, /Folder permissions/)
@@ -221,7 +221,7 @@ test('a build with nothing to open offers nothing, on a Mac or anywhere else', a
     desktop: true,
     status: macResponse({ openable: false, supervising: false }),
   })
-  assert.doesNotMatch(html, /Open Nessie Executor/)
+  assert.doesNotMatch(html, /Open Nessie Computer/)
   assert.equal(await renderPanel({ desktop: true, executorId: null, status: macResponse({ openable: false, supervising: false }) }), '')
 })
 
@@ -236,11 +236,11 @@ test('while the menu bar app has the daemon, Desktop says so instead of offering
     status: macResponse({ openable: true, supervising: true }),
   })
   assert.match(html, /is running this Mac/)
-  assert.match(html, /Use its menu bar icon to start or stop it/)
+  assert.match(html, /Use its menu bar icon to pause or resume it/)
   assert.doesNotMatch(html, /Start computer/)
   assert.doesNotMatch(html, /Stop computer/)
   // And the way across is still on screen: deferring is not the same as a dead end.
-  assert.match(html, /Open Nessie Executor/)
+  assert.match(html, /Open Nessie Computer/)
 })
 
 /** A daemon Desktop started itself stays Desktop's to stop. */
@@ -264,5 +264,5 @@ test('a shell that predates the menu bar app still renders its own controls', as
   const html = await renderPanel({ desktop: true, status: older })
   assert.match(html, /Nessie Desktop companion/)
   assert.match(html, /Start computer/)
-  assert.doesNotMatch(html, /Open Nessie Executor/)
+  assert.doesNotMatch(html, /Open Nessie Computer/)
 })

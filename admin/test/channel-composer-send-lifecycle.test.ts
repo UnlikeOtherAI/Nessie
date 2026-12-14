@@ -4,6 +4,8 @@ import { JSDOM } from 'jsdom'
 import type { ApiClient } from '@nessie/client-core'
 import type { ChannelRecord, ThreadMessageRecord } from '../src/lib/api-client'
 
+const fileAttachmentId = 'cab49fec-256e-4b59-8ff8-44180a0188d2'
+
 const acceptedMessage = (id: string, content: string): ThreadMessageRecord => ({
   id, content, threadId: 'thread-id', userId: 'user', role: 'user', rootMessageId: null,
   createdAt: '2026-10-11T22:38:00.000Z', attachmentCount: 0,
@@ -52,9 +54,11 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
         data: {
           createdAt: '2026-10-04T00:00:00.000Z',
           filename: 'pasted-text.txt',
-          id: 'file-attachment',
+          hasThumbnail: false,
+          id: fileAttachmentId,
           kind: 'file',
           mime: 'text/plain',
+          organizationId: '11cf68af-b263-4370-9738-9c67736dcf3d',
           sizeBytes: '12',
         },
       }), { headers: { 'content-type': 'application/json' }, status: 201 })
@@ -276,7 +280,7 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       const fileBody = calls[5]?.body as Record<string, unknown>
       const fileDraft = JSON.parse(dom.window.localStorage.getItem(draftKey) ?? 'null')
       assert.equal(fileBody.content, 'Shared file: pasted-text.txt')
-      assert.deepEqual(fileBody.attachmentIds, ['file-attachment'])
+      assert.deepEqual(fileBody.attachmentIds, [fileAttachmentId])
       assert.equal(fileDraft.text, 'keep this draft')
       assert.equal(fileDraft.attachments[0].attachmentId, 'file-attachment')
       assert.equal(fileDraft.sendAttempt.clientMessageId, fileBody.clientMessageId)

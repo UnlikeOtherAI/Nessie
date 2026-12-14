@@ -9,6 +9,7 @@ import { useCalendarDirectory } from '../../../facades/team-calendar/nessie-cale
 import { useTeamCalendarWeek } from '../../../facades/team-calendar/hooks'
 import { useTeamGuestAddresses } from '../../../facades/team-calendar/meetings'
 import { userDisplayLabel } from '../../../lib/user-display-label'
+import { useConsumedIntents } from '../../../navigation/intent'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { useTabParam } from '../../../navigation/useTabParam'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -35,6 +36,7 @@ import './team-calendar.css'
 
 const LEGEND = ['titled', 'busy', 'free', 'off', 'unknown'] as const
 const QUARTER_MS = 15 * 60_000
+const MEETING_INTENT = ['schedule', 'guest'] as const
 
 /** The clock, re-read each minute so "now" and each person's status move by themselves. */
 const useNow = (): Date => {
@@ -187,19 +189,14 @@ export const TeamCalendarView = () => {
   useTeamCalendarSiteAgent(rootRef, snapshot, { show: address.show, openFreeTime: (slot) => startMeeting(slot) })
 
   // A doorway elsewhere (a client's page) asks for a meeting once, with that client as a guest.
-  const asked = searchParams.get('schedule') === '1'
-  const askedGuests = searchParams.get('guest')
+  const meetingIntent = useConsumedIntents(MEETING_INTENT, { enabled: Boolean(week.data) })
+  const scheduledArrival = useRef(0)
   useEffect(() => {
-    if (!asked || !week.data) return
-    startMeeting(null, guestAddressesOf(askedGuests ?? ''))
-    setSearchParams((current) => {
-      const next = new URLSearchParams(current)
-      next.delete('schedule')
-      next.delete('guest')
-      return next
-    }, { replace: true, state })
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- consumed once, when the week it needs has arrived
-  }, [asked, week.data])
+    if (meetingIntent.values.schedule !== '1' || scheduledArrival.current === meetingIntent.serial) return
+    scheduledArrival.current = meetingIntent.serial
+    startMeeting(null, guestAddressesOf(meetingIntent.values.guest ?? ''))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- use the meeting defaults from this arrival
+  }, [meetingIntent.serial, meetingIntent.values])
 
   const weekView = address.view === 'week'
   const first = address.days[0]!

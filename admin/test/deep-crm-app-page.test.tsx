@@ -137,7 +137,7 @@ test('About lists DeepCRM\'s groups in its order, each with its tools and how ma
 test('About says when the team\'s DeepCRM tools have not been read, and says so while they load', () => {
   assert.equal(text(render(createElement(AppCapabilityList, { app: app() }), { team: null })
     .querySelector('[data-testid="app-capabilities"]')),
-  'DeepCRM\'s tools are listed here once it is this team\'s CRM and its tools have been read.')
+  'DeepCRM\'s tools appear here once it is linked to this team and its tools have been read.')
   assert.equal(text(render(createElement(AppCapabilityList, { app: app() }))
     .querySelector('[data-testid="app-capabilities"]')), 'Reading DeepCRM\'s tools…')
 })

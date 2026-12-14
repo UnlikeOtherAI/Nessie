@@ -320,6 +320,9 @@ test('cancelling a consumed Connect intent leaves the review dialog closed', asy
   const review = () => [...dom.window.document.querySelectorAll('h1, h2, h3')]
     .find((node) => node.textContent?.includes('Review connection to App 1'))
   try {
+    for (let attempt = 0; attempt < 80 && !review(); attempt += 1) {
+      await act(async () => { await new Promise((resolve) => setTimeout(resolve, 5)) })
+    }
     assert.ok(review(), 'the consumed intent opens the review exactly once')
     const cancel = [...dom.window.document.querySelectorAll('button')]
       .find((node) => node.textContent?.trim() === 'Cancel')

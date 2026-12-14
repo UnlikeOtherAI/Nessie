@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { JSDOM } from 'jsdom'
-import { OUTSIDE_STACK_INTENTS, SURFACES } from '../src/navigation/surfaces'
+import { matchSurface, OUTSIDE_STACK_INTENTS, SURFACES } from '../src/navigation/surfaces'
 import { parseHashAnchor, parseHashParam, stripIntentParams } from '../src/navigation/intent'
 
 // Intent params are declared, not improvised (docs/navigation/overview.md §8): every
@@ -43,8 +43,9 @@ test('the registry declares the intents the app links with', () => {
   assert.deepEqual(
     [...consumedNames].sort(),
     [
-      'acceptCall', 'add', 'billing_region', 'code', 'connect', 'connected', 'create', 'error', 'incomingCall',
-      'launch', 'list', 'messageId', 'new', 'newForm', 'pageId', 'provider', 'scopeProjectId',
+      'acceptCall', 'add', 'authorize', 'bankReturn', 'billing_region', 'code', 'connect', 'connected',
+      'create', 'entry', 'error', 'guest', 'incomingCall', 'launch', 'list', 'messageId', 'new',
+      'newForm', 'pageId', 'provider', 'schedule', 'scopeProjectId',
       'spaceId', 'sso_intent', 'uoa_billing',
     ],
   )
@@ -58,15 +59,39 @@ test('the registry declares the intents the app links with', () => {
   }
 })
 
-// The same spelling, a different parameter. The identity provider's OAuth
-// `code` and `error` on the sign-in routes sit outside the stack and belong to
-// the OAuth protocol rather than to any screen's intent; Security's `?code=` is
-// the pairing link's, and Connected accounts' `?error=` its own OAuth return's,
-// both read through the hooks like every other intent. (AI models' provider
-// filter is `?modelProvider=` so that it never shares a consumed spelling.)
+// Kept in the address on these routes so reload and Back restore the view.
+const STATE_READERS: ReadonlyArray<readonly [path: string, name: string, route: string]> = [
+  ['components/features/finance/cash/CashWorkspace.tsx', 'schedule', '/finance/live/cash/transactions'],
+  ['layouts/admin-shell/CommsSidebarNav.tsx', 'list', '/comms/customers'],
+  ['layouts/admin-shell/comms-menu.ts', 'list', '/comms/customers'],
+  ['pages/admin/FinanceSettingsPage.tsx', 'add', '/admin/finance'],
+  ['pages/comms/CommsContactDetailPage.tsx', 'create', '/comms/customers/contact'],
+  ['pages/comms/CommsContactsPage.tsx', 'list', '/comms/customers'],
+]
+
 const SAME_SPELLING_READERS: ReadonlyArray<readonly [path: string, name: string]> = [
+  // The ledger reads a submitted FormData field. These link helpers read
+  // the address of a destination, without consuming the current address.
+  ['components/features/finance/general-ledger/LedgerForms.tsx', 'code'],
+  ['components/features/projects/kanban/TaskEvalLinks.tsx', 'pageId'],
+  ['navigation/family-addresses.ts', 'pageId'],
+  // A legacy CRM bookmark replaces the entire route with its new owner.
+  ['pages/comms/CommsCrmSettingsPage.tsx', 'provider'],
+  // The composer clears the flag once it has initialized the draft.
+  ['pages/ConnectedMailPage.tsx', 'new'],
+  // These readers validate or forward identity callbacks before a destination
+  // can mount. The destination owns consumption of the forwarded address.
+  ['family/setup/EmailStep.tsx', 'error'],
+  ['layouts/tenant/HostedBrowserEntry.tsx', 'authorize'],
+  ['layouts/tenant/TenantReturnHandoff.tsx', 'authorize'],
   ['lib/external-auth-callback.ts', 'code'],
   ['lib/external-auth-callback.ts', 'error'],
+  ['lib/external-auth-completion.ts', 'authorize'],
+  ['lib/native-consent-return.ts', 'connected'],
+  ['lib/native-consent-return.ts', 'error'],
+  ['lib/native-consent-return.ts', 'provider'],
+  ['lib/program-approval-team.ts', 'authorize'],
+  ['lib/program-handoff-location.ts', 'authorize'],
 ]
 
 test('a consumed name is read only through the intent hooks', () => {
@@ -75,6 +100,12 @@ test('a consumed name is read only through the intent hooks', () => {
     if (path === 'navigation/intent.ts') continue
     for (const name of consumedNames) {
       if (SAME_SPELLING_READERS.some(([reader, param]) => reader === path && param === name)) continue
+      const stateReader = STATE_READERS.find(([reader, param]) => reader === path && param === name)
+      if (stateReader) {
+        const route = stateReader[2]
+        assert.ok(matchSurface(route)?.surface.intent?.state?.includes(name), `${route} must declare ?${name} as state`)
+        continue
+      }
       const reader = new RegExp(`\\.(?:get|getAll|has)\\((['"])${name}\\1\\)`)
       if (reader.test(text)) offenders.push(`${path}: reads ?${name} directly`)
     }
@@ -128,11 +159,20 @@ const resolveConstantList = (text: string, identifier: string): string[] => {
 }
 
 test('nothing writes the address behind the router or wipes every param', () => {
+  const startupReplacements: Readonly<Record<string, number>> = {
+    // The auth provider discards an orphan callback before mounting the router.
+    'lib/tenant-session-handoff.ts': 2,
+    // When a router exists, AppProvider redirects through it instead.
+    'providers/AppProvider.tsx': 1,
+  }
   const offenders: string[] = []
   for (const { path, text } of sources) {
     // The router owns the address: a bare replaceState leaves the ledger and
     // the stack with a location they never saw.
-    if (/history\.(?:replaceState|pushState)\(/.test(text)) offenders.push(`${path}: history.*State`)
+    const replacements = [...text.matchAll(/history\.replaceState\(/g)].length
+    if (replacements !== (startupReplacements[path] ?? 0) || /history\.pushState\(/.test(text)) {
+      offenders.push(`${path}: history.*State`)
+    }
     // Stripping one intent by replacing the whole param set is what wiped
     // the knowledge view-mode tab alongside the deep link it consumed.
     if (/setSearchParams\(\{\}/.test(text)) offenders.push(`${path}: setSearchParams({})`)

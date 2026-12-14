@@ -476,8 +476,9 @@ test('every tab host resolves its tab through the one hook', () => {
   for (const [file, param] of hosts) {
     const content = readSource(file)
     assert.match(content, /useTabParam/, `${file} must resolve its tab through useTabParam`)
-    assert.ok(
-      content.includes(`useTabParam(\n    '${param}'`) || content.includes(`useTabParam('${param}'`),
+    assert.match(
+      content,
+      new RegExp(`\\buseTabParam(?:<[^>]+>)?\\(\\s*'${param}'`),
       `${file} must write its tab to ?${param}=`,
     )
   }

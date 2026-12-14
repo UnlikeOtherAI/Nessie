@@ -9,12 +9,14 @@ import { ApiClientProvider } from '@nessie/client-core'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter } from 'react-router-dom'
 
+import { makeMe } from '../e2e/live-entitlements/data.js'
 import { commsContactKeys } from '../src/facades/comms-contacts/keys.js'
 import { commsCrmKeys } from '../src/facades/comms-crm/keys.js'
 import { customerCommsKeys } from '../src/facades/comms/keys.js'
 import { connectedMailKeys } from '../src/facades/mail/keys.js'
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import { CommsSidebarNav } from '../src/layouts/admin-shell/CommsSidebarNav.js'
+import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context.js'
 import { commsInboxPath } from '../src/facades/comms/inbox-criteria.js'
 import {
   commsContactsPath,
@@ -115,8 +117,9 @@ const renderMenu = (path: string, teams: number) => {
   })
   return renderToStaticMarkup(createElement(QueryClientProvider, { client },
     createElement(ApiClientProvider, { client: {} as never },
-      createElement(I18nextProvider, { i18n },
-        createElement(MemoryRouter, { initialEntries: [path] }, createElement(CommsSidebarNav))))))
+      createElement(AuthSessionContext.Provider, { value: { me: makeMe('member') } as AuthSessionContextValue },
+        createElement(I18nextProvider, { i18n },
+          createElement(MemoryRouter, { initialEntries: [path] }, createElement(CommsSidebarNav)))))))
 }
 
 test('the phone menu page shows every section with its open counts', () => {
