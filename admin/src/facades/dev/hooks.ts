@@ -66,14 +66,13 @@ export const useDevSessionLogOlder = (sessionId: string) =>
   })
 
 export const useT3Computers = (enabled: boolean) => {
-  const api = useApiClient()
   const context = useContextKey()
-  const query = useQuery({
+  const query = useApiQuery({
     queryKey: devKeys.t3Computers(context),
     enabled,
     gcTime: 0,
     retry: false,
-    queryFn: () => api.get('/api/v1/executors/dev/machines/t3-connect', T3ComputersSchema),
+    queryFn: (api) => api.get('/api/v1/executors/dev/machines/t3-connect', T3ComputersSchema),
     refetchInterval: LIVE_RECHECK_MS,
     refetchIntervalInBackground: false,
   })

@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1.7
 # Public holding-page build -> static nginx image.
 FROM node:22-slim AS builder
 
@@ -36,10 +37,11 @@ COPY worker/package.json worker/package.json
 
 RUN --mount=type=secret,id=deep_agent_read_token,required=true \
   --mount=type=secret,id=remember_read_token,required=true \
+  --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
   corepack enable \
   && DEEP_AGENT_READ_TOKEN="$(cat /run/secrets/deep_agent_read_token)" \
     REMEMBER_READ_TOKEN="$(cat /run/secrets/remember_read_token)" \
-    scripts/with-private-package-tokens.sh pnpm install --frozen-lockfile --filter=@nessie/web...
+    scripts/with-private-package-tokens.sh pnpm install --frozen-lockfile --store-dir=/root/.local/share/pnpm/store --filter=@nessie/web...
 
 # A build host may raise TURBO_CONCURRENCY and point TURBO_API, TURBO_TEAM and
 # the turbo_token secret at a remote Turbo cache, as in Dockerfile.app.

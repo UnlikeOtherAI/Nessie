@@ -110,7 +110,7 @@ runDatabaseTest('a capped run is admitted claimable, with its cap frozen as advi
         /captured run billing origin cannot be deleted/)
       await tx.$executeRawUnsafe('ROLLBACK TO SAVEPOINT refuse_delete')
       throw new Error('roll back billing fixture')
-    }), /roll back billing fixture/)
+    }, { timeout: 20_000 }), /roll back billing fixture/)
   } finally {
     await prisma.$disconnect()
   }

@@ -40,6 +40,9 @@ FIRST = (
 # both OOM and compiler thrashing while scaling linearly across N worker hosts.
 COMPILING = ("build", "typecheck", "images")
 MAX_COMPILING = 2
+# Post-merge `publish-images.yml` builds app, admin, and web in parallel on a
+# 60 GiB host so admin no longer waits behind web (+18m wall-clock savings).
+MAX_IMAGE_COMPILING = 3
 # When a sibling queue lane on the SAME host is still in `scope`/`build`, cap any
 # single lane to 4 slots so the sibling lane gets at least 2 slots immediately when
 # its build finishes instead of starving behind 5 test jobs.
@@ -201,6 +204,7 @@ def next_job_detail(
             and host_eligible(row, pool)
             and (
                 row[1] not in COMPILING
+                or (pool is publish_images and compiling < MAX_IMAGE_COMPILING)
                 or (compiling < MAX_COMPILING and (not multi_lane or compiling_by_run.get(row[3], 0) < 1))
             )
             and not (
