@@ -9,10 +9,10 @@ export const useLocalT3Sessions = (executorId?: string) => {
   const context = useTeamContentContext()
   const client = useQueryClient()
   const prefix = ['local-t3-sessions', context.generation] as const
+  const computerFilter = executorId ? `?executorId=${encodeURIComponent(executorId)}` : ''
   const query = useQuery({
     queryKey: [...prefix, executorId ?? 'all'],
-    queryFn: () => api.get('/api/v1/executors/dev/machines/t3-sessions' + (executorId
-      ? `?executorId=${encodeURIComponent(executorId)}` : ''), T3SessionListsSchema),
+    queryFn: () => api.get(`/api/v1/executors/dev/machines/t3-sessions${computerFilter}`, T3SessionListsSchema),
     refetchInterval: query => query.state.data?.some(list => list.enabled && list.available && !list.serviceOnly && !list.snapshot)
       ? 3000 : 10_000,
     refetchIntervalInBackground: false, gcTime: 0, placeholderData: undefined,
