@@ -20,7 +20,7 @@ concurrency:
 
 env:
   TURBO_TELEMETRY_DISABLED: 1
-  COMPILERS: ${{ github.server_url == 'https://github.com' && 1 || 4 }}
+  COMPILERS: ${{ github.server_url == 'https://github.com' && 1 || 3 }}
 
 jobs:
   scope:
