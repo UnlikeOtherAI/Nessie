@@ -17,9 +17,9 @@ const workMe = {
     active: false,
     interface: 'work',
     organizationId: 'ext-org-work',
-    organizationName: 'Acme',
+    orgName: 'Acme',
     teamId: 'ext-team-work',
-    teamName: 'Product',
+    label: 'Product',
   }],
   user: { id: 'user-1', preferences: { theme: 'daylight' } },
 } as unknown as MeResponse
@@ -56,6 +56,7 @@ test('NativeTeamEntry launches re-authorization on SSO_TEAM_REAUTH_REQUIRED and 
   const { NativeTeamEntry } = await import('../src/layouts/admin-shell/NativeTeamEntry.js')
   const { NATIVE_EXTERNAL_AUTH_EVENT } = await import('../src/lib/native-external-auth.js')
   const { clearPendingExternalAuth } = await import('../src/lib/pkce.js')
+  clearPendingExternalAuth()
 
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
   globalThis.fetch = async (input) => {
@@ -120,10 +121,12 @@ test('NativeTeamEntry launches re-authorization on SSO_TEAM_REAUTH_REQUIRED and 
         ),
       )
     })
-    await settle(act)
-
-    const launches = posted.filter((message) => /"type":"nessie:external-auth"/.test(message))
-    assert.equal(launches.length, 1, 'reauth error must launch external sign-in rather than showing refusal')
+    const launches = () => posted.filter((message) => /"type":"nessie:external-auth"/.test(message))
+    // PKCE uses Web Crypto. Its completion is independent of a React render tick.
+    for (let turn = 0; turn < 100 && !launches().length && !container.querySelector('[role="alert"]'); turn += 1) {
+      await act(async () => { await new Promise((resolve) => setTimeout(resolve, 10)) })
+    }
+    assert.equal(launches().length, 1, 'reauth error must launch external sign-in rather than showing refusal')
     assert.equal(container.querySelector('[role="alert"]'), null)
 
     await act(async () => {

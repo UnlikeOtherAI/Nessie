@@ -56,8 +56,8 @@ const { TopBar } = await import('../src/layouts/admin-shell/TopBar.js')
 
 const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
 
-// Effects never run under renderToStaticMarkup, so the whole provider stack
-// mounts without a single network call — the markup is the first paint.
+// Render the bar in the appearance provider's static slot. The client effect
+// that reveals the themed shell cannot run in a server render.
 const renderTopBar = (platform: 'linux' | 'macos' | 'windows' | null): string => {
   const queryClient = new QueryClient()
   const previous = new Map<string, PropertyDescriptor | undefined>()
@@ -74,6 +74,7 @@ const renderTopBar = (platform: 'linux' | 'macos' | 'windows' | null): string =>
     delete tauriWindow.__TAURI_INTERNALS__
     delete tauriWindow.__nessieDesktopPlatform
   }
+  const topBar = h(TopBar, { onLogout: () => undefined, showAccountMenu: false })
   try {
     return renderToStaticMarkup(
       h(
@@ -97,8 +98,7 @@ const renderTopBar = (platform: 'linux' | 'macos' | 'windows' | null): string =>
                   h(
                     TransientMenuProvider,
                     null,
-                    h(ThemeProvider, null,
-                      h(TopBar, { onLogout: () => undefined, showAccountMenu: false })),
+                    h(ThemeProvider, { renderPending: () => topBar }, topBar),
                   ),
                 ),
               ),
