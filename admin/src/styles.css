@@ -6142,9 +6142,14 @@ select.admin-input.admin-input-compact {
 
 /* A second, quieter action under the main one. */
 .team-opening__link {
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--tx2);
+  font: inherit;
   font-size: var(--font-size-base);
   text-decoration: underline;
+  cursor: pointer;
 }
 
 .signin-actions .signin-teams,

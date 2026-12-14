@@ -226,6 +226,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
     errorElement: <RouteErrorPage />,
     children: [
   { path: '/', element: <RootRouteRedirect /> },
+  { path: '/open-in-browser', element: <RootRouteRedirect /> },
   { path: '/bootstrap', element: <BootstrapPage /> },
   { path: '/login', element: <LoginRoute /> },
   ...createPublicRoutes(suspended),

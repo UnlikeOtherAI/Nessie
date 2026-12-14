@@ -31,7 +31,8 @@ type Phase = 'hidden' | 'shown' | 'grace' | 'fade'
  * focus for it (layouts/admin-shell/TeamOpeningOverlay.tsx).
  */
 export const EntryStageSurface = ({
-  held, identity, worded, actions, hasDeadline, departing, onRetry, onPendingRetry, onSettled, onWayOut,
+  held, identity, worded, actions, hasDeadline, departing, redirectedToApp = false,
+  onRetry, onOpenInBrowser, onPendingRetry, onSettled, onWayOut,
 }: {
   held: boolean
   identity: EntryIdentity | null
@@ -47,8 +48,12 @@ export const EntryStageSurface = ({
    * as long as it has not gone.
    */
   departing: boolean
+  /** The browser backgrounded while leaving, indicating the native app took the navigation. */
+  redirectedToApp?: boolean
   /** Leave again. */
   onRetry: () => void | Promise<void>
+  /** Leave again on a browser-only path that avoids native-app Universal Links. */
+  onOpenInBrowser?: () => void | Promise<void>
   onPendingRetry?: () => Promise<void>
   /** No gate took the wait up within the grace: it is over, and the card is coming down. */
   onSettled: () => void
@@ -99,22 +104,33 @@ export const EntryStageSurface = ({
     return () => document.documentElement.removeAttribute('data-entry-stage')
   }, [visible])
 
-  const offered = slow && phase === 'shown' && (departing || Boolean(onPendingRetry) || !hasDeadline)
+  const redirected = Boolean(redirectedToApp && departing && phase === 'shown')
+  const offered = redirected
+    || (slow && phase === 'shown' && (departing || Boolean(onPendingRetry) || !hasDeadline))
   useEffect(() => {
     onWayOut(offered)
   }, [offered, onWayOut])
 
   // A resolved check gives way to its sign-in or recovery screen in this paint.
   if (!visible || (!held && (slow || hasDeadline))) return null
-  const message = !offered && worded ? t('tenantPortal.openingTeam') : null
+  const message = redirected ? t('tenantPortal.redirectedToApp')
+    : !offered && worded ? t('tenantPortal.openingTeam') : null
   const wayOut = !offered ? null
-    : departing ? <EntryRetryButton retry={onRetry} />
-      : onPendingRetry ? <EntryRetryButton retry={onPendingRetry} />
-        : actions ?? <EntryRetryButton retry={() => window.location.reload()} />
+    : redirected ? <>
+      <EntryRetryButton label={t('tenantPortal.openInApp')} retry={onRetry} />
+      {onOpenInBrowser ? (
+        <EntryRetryButton className="team-opening__link" label={t('tenantPortal.openInBrowser')}
+          retry={onOpenInBrowser} />
+      ) : null}
+    </>
+      : departing ? <EntryRetryButton retry={onRetry} />
+        : onPendingRetry ? <EntryRetryButton retry={onPendingRetry} />
+          : actions ?? <EntryRetryButton retry={() => window.location.reload()} />
   return (
     <div className="entry-stage" data-leaving={phase === 'fade' ? 'true' : undefined}>
       {offered ? (
         <EntryCard identity={identity ?? undefined} landmark={false}>
+          {redirected ? <p className="team-opening__message">{t('tenantPortal.redirectedToApp')}</p> : null}
           <EntryCardActions>{wayOut}</EntryCardActions>
         </EntryCard>
       ) : <TeamOpeningCard identity={identity} message={message} />}

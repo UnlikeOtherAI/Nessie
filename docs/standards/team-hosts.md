@@ -828,9 +828,15 @@ records where it sits on the layer scale.
   its 30-second bound). A confirmed sign-out
   opens the sign-in screen immediately. A timeout opens recovery, where a known
   tenant can offer Sign in. Other waits and pending handoffs offer their retry
-  after eight seconds. Recovery shows actions without the progress bar or
-  “Opening your team…” announcement. On the ordinary browser origin and in native
-  shells, Sign in can retire an
+  after eight seconds. If the browser backgrounds while leaving for a team's
+  address (for example, iOS Universal Links or Android App Links handed the
+  navigation to the native app), the card switches immediately to “You’ve been
+  redirected to the app.” with **Open in app** and an **Open in browser** link
+  underneath that renews the handoff onto a browser-only entry path
+  (`/open-in-browser` / `/<team>/open-in-browser`) outside Universal Links and
+  App Links, then restores the original route on arrival. Recovery shows actions
+  without the progress bar or “Opening your team…” announcement. On the ordinary
+  browser origin and in native shells, Sign in can retire an
   unanswered ambient startup: fence renewal, invalidate the old coordinator, clear
   its local bearer and queries, then expose login with a fresh coordinator. Remote
   accounts remain intact; explicit login creates its own slot and reopens renewal.

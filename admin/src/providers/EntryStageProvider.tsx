@@ -72,8 +72,17 @@ export const EntryStageProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     // A document restored from the page cache is showing again, not leaving.
     const restored = (event: PageTransitionEvent) => { if (event.persisted) store.arrive() }
+    // A tab backgrounded while leaving for another address was handed off to
+    // the native app (Universal Link / App Link) rather than stalled.
+    const visibilityChanged = () => {
+      if (document.visibilityState === 'hidden') store.markRedirectedToApp()
+    }
     window.addEventListener('pageshow', restored)
-    return () => window.removeEventListener('pageshow', restored)
+    document.addEventListener('visibilitychange', visibilityChanged)
+    return () => {
+      window.removeEventListener('pageshow', restored)
+      document.removeEventListener('visibilitychange', visibilityChanged)
+    }
   }, [store])
   return (
     <EntryStageContext.Provider value={owner}>
@@ -82,7 +91,8 @@ export const EntryStageProvider = ({ children }: { children: ReactNode }) => {
       </EntryWayOutContext.Provider>
       <EntryStageSurface held={snapshot.held} identity={snapshot.identity} worded={snapshot.worded}
         hasDeadline={snapshot.hasDeadline} actions={snapshot.actions} departing={snapshot.departing}
-        onRetry={store.retry}
+        redirectedToApp={snapshot.redirectedToApp}
+        onRetry={store.retry} onOpenInBrowser={store.openInBrowser}
         onPendingRetry={session?.incomingEntry?.isPending() ? session.incomingEntry.retry : undefined}
         onSettled={store.settle} onWayOut={setWayOut} />
     </EntryStageContext.Provider>
@@ -178,7 +188,7 @@ export const useEntryDeparture = (): ((href: string, options?: { replace?: boole
       },
     })
     // A change of fragment alone loads nothing, so there is nothing to wait for.
-    if (store && leavesThisDocument(href)) store.depart(departure.leave, departure.retry)
+    if (store && leavesThisDocument(href)) store.depart(departure.leave, departure.retry, departure.openInBrowser)
     else departure.leave()
   }, [owner, session])
 }

@@ -8,7 +8,10 @@
     "signIn": "Se connecter",
     "signInToOpen": "Connectez-vous pour ouvrir cette équipe dans Nessie.",
     "openFailed": "Cette équipe n’a pas pu être ouverte. Réessayez dans un instant.",
-    "chooseOrCreateTeam": "Choisir ou créer une équipe"
+    "chooseOrCreateTeam": "Choisir ou créer une équipe",
+    "redirectedToApp": "Vous avez été redirigé vers l’application.",
+    "openInApp": "Ouvrir dans l’application",
+    "openInBrowser": "Ouvrir dans le navigateur"
   },
   "navigation": {
     "comms": "Clients",

@@ -9,6 +9,31 @@ import { TENANT_RETURN_PARAM } from './tenant-return'
 
 const FRAGMENT_KEY = 'nessie-handoff'
 const ENTRY_FRAGMENT_KEY = 'nessie-entry'
+const BROWSER_ENTRY_SEGMENT = 'open-in-browser'
+// Sections matched by Apple Universal Links and Android App Links
+// (mobile/variants/hosted-links.js, infrastructure/docker/native-links/).
+const NATIVE_LINK_SECTIONS = new Set([
+  'admin', 'alerts', 'channels', 'comms', 'dev', 'documents', 'finance',
+  'knowledge-base', 'mail', 'news', 'projects', 'search', 'settings',
+  'threads', 'unread-messages',
+])
+
+const browserEntryPathname = (pathname: string): string => {
+  if (pathname === '/app' || pathname.startsWith('/app/')) return `/app/${BROWSER_ENTRY_SEGMENT}`
+  const segments = pathname.split('/').filter(Boolean)
+  if (segments.length >= 2 && NATIVE_LINK_SECTIONS.has(segments[1]!)) {
+    return `/${segments[0]}/${BROWSER_ENTRY_SEGMENT}`
+  }
+  return `/${BROWSER_ENTRY_SEGMENT}`
+}
+
+const safeSameOriginPath = (raw: string | null, origin: string): URL | null => {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || /[\u0000-\u001f\u007f]/.test(raw)) return null
+  try {
+    const resolved = new URL(raw, origin)
+    return resolved.origin === origin ? resolved : null
+  } catch { return null }
+}
 
 export type IncomingTenantSession =
   | { kind: 'handoff'; proof: string; cleanPath: string }
@@ -92,14 +117,36 @@ export const tenantHandoffUrl = (href: string, proof: string): string => {
   return target.href
 }
 
+/**
+ * Rewrite a tenant handoff URL onto a path outside Universal Links / App Links
+ * while carrying the intended destination in the fragment. Opening it stays in
+ * the browser and `readTenantHandoff` restores the original route on arrival.
+ */
+export const toBrowserEntryHandoffUrl = (href: string): string => {
+  const handoff = readTenantHandoff(href)
+  if (!handoff) return href
+  const target = new URL(href)
+  const clean = new URL(handoff.cleanPath, target.origin)
+  const fragment = new URLSearchParams({
+    [FRAGMENT_KEY]: handoff.proof,
+    path: `${clean.pathname}${clean.search}`,
+  })
+  if (clean.hash) fragment.set('fragment', clean.hash.slice(1))
+  target.pathname = browserEntryPathname(clean.pathname)
+  target.search = ''
+  target.hash = fragment.toString()
+  return target.href
+}
+
 export const readTenantHandoff = (href: string | undefined): { proof: string; cleanPath: string } | null => {
   if (!href) return null
   const url = new URL(href)
   const fragment = new URLSearchParams(url.hash.slice(1))
   const proof = fragment.get(FRAGMENT_KEY)
   if (proof === null) return null
-  url.hash = fragment.get('fragment') ?? ''
-  return { proof, cleanPath: `${url.pathname}${url.search}${url.hash}` }
+  const destination = safeSameOriginPath(fragment.get('path'), url.origin) ?? url
+  destination.hash = fragment.get('fragment') ?? ''
+  return { proof, cleanPath: `${destination.pathname}${destination.search}${destination.hash}` }
 }
 
 const readBrowserEntryFragment = (href: string): IncomingTenantSession | null => {

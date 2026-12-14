@@ -8,7 +8,10 @@
     "signIn": "Přihlásit se",
     "signInToOpen": "Přihlaste se a otevřete tento tým v Nessie.",
     "openFailed": "Tento tým se nepodařilo otevřít. Zkuste to za chvíli znovu.",
-    "chooseOrCreateTeam": "Vybrat nebo vytvořit tým"
+    "chooseOrCreateTeam": "Vybrat nebo vytvořit tým",
+    "redirectedToApp": "Byli jste přesměrováni do aplikace.",
+    "openInApp": "Otevřít v aplikaci",
+    "openInBrowser": "Otevřít v prohlížeči"
   },
   "navigation": {
     "comms": "Klienti",

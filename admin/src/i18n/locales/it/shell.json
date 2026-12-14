@@ -8,7 +8,10 @@
     "signIn": "Accedi",
     "signInToOpen": "Accedi per aprire questo team in Nessie.",
     "openFailed": "Non è stato possibile aprire questo team. Riprova tra poco.",
-    "chooseOrCreateTeam": "Scegli o crea un team"
+    "chooseOrCreateTeam": "Scegli o crea un team",
+    "redirectedToApp": "Sei stato reindirizzato all’app.",
+    "openInApp": "Apri nell’app",
+    "openInBrowser": "Apri nel browser"
   },
   "navigation": {
     "comms": "Clienti",

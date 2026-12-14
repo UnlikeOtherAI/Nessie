@@ -42,6 +42,8 @@ export type EntryStageSnapshot<Actions> = {
   actions: Actions | null
   /** The document is leaving for another address. */
   departing: boolean
+  /** The browser was backgrounded while leaving (e.g. a Universal Link opened the native app). */
+  redirectedToApp: boolean
 }
 
 export type EntryStageStore<Actions> = ReturnType<typeof createEntryStageStore<Actions>>
@@ -75,9 +77,12 @@ export const createEntryStageStore = <Actions>() => {
   let namedProvisionally = false
   let worded = false
   let departing = false
+  let redirectedToApp = false
   let departure: ((isCurrent: () => boolean) => void | Promise<void>) | null = null
+  let browserDeparture: ((isCurrent: () => boolean) => void | Promise<void>) | null = null
   let snapshot: EntryStageSnapshot<Actions> = {
-    held: false, identity: null, worded: false, hasDeadline: false, actions: null, departing: false,
+    held: false, identity: null, worded: false, hasDeadline: false, actions: null,
+    departing: false, redirectedToApp: false,
   }
 
   const publish = (): void => {
@@ -94,11 +99,12 @@ export const createEntryStageStore = <Actions>() => {
       if (hold.actions !== undefined && hold.actions !== null) actions = hold.actions
     }
     const held = holds.size > 0 || departing
-    if (held === snapshot.held && departing === snapshot.departing && worded === snapshot.worded
+    if (held === snapshot.held && departing === snapshot.departing
+      && redirectedToApp === snapshot.redirectedToApp && worded === snapshot.worded
       && hasDeadline === snapshot.hasDeadline && actions === snapshot.actions
       && sameIdentity(named, snapshot.identity)) return
     snapshot = {
-      held, departing, worded, actions, hasDeadline,
+      held, departing, redirectedToApp, worded, actions, hasDeadline,
       identity: sameIdentity(named, snapshot.identity) ? snapshot.identity : named,
     }
     listeners.forEach((listener) => listener())
@@ -113,7 +119,9 @@ export const createEntryStageStore = <Actions>() => {
       namedProvisionally = false
       worded = false
       departing = false
+      redirectedToApp = false
       departure = null
+      browserDeparture = null
       publish()
     },
     getSnapshot: (): EntryStageSnapshot<Actions> => snapshot,
@@ -145,14 +153,25 @@ export const createEntryStageStore = <Actions>() => {
      * leaving again, not in a screen that carries on beneath a wait nobody
      * can end.
      */
-    depart: (leave: () => void, retry: (isCurrent: () => boolean) => void | Promise<void> = leave): void => {
+    depart: (
+      leave: () => void,
+      retry: (isCurrent: () => boolean) => void | Promise<void> = leave,
+      openInBrowser?: (isCurrent: () => boolean) => void | Promise<void>,
+    ): void => {
       if (retired) return
       departure = retry
-      if (!departing) {
-        departing = true
-        publish()
-      }
+      browserDeparture = openInBrowser ?? null
+      const changed = !departing || redirectedToApp
+      departing = true
+      redirectedToApp = false
+      if (changed) publish()
       leave()
+    },
+    /** The browser backgrounded while leaving: a native app likely handled the navigation. */
+    markRedirectedToApp: (): void => {
+      if (retired || !departing || redirectedToApp) return
+      redirectedToApp = true
+      publish()
     },
     /** Leave again: the way out of a departure the browser has not made. */
     retry: (): void | Promise<void> => {
@@ -160,11 +179,21 @@ export const createEntryStageStore = <Actions>() => {
       const generation = ++retryGeneration
       return operation?.(() => !retired && departing && departure === operation && retryGeneration === generation)
     },
+    /** Leave again onto a browser-only path so the native app does not re-intercept it. */
+    openInBrowser: (): void | Promise<void> => {
+      const operation = browserDeparture ?? departure
+      const generation = ++retryGeneration
+      return operation?.(
+        () => !retired && departing && (browserDeparture ?? departure) === operation && retryGeneration === generation,
+      )
+    },
     /** The browser's page cache brought the document back: it is showing again, not leaving. */
     arrive: (): void => {
       departure = null
-      if (!departing) return
+      browserDeparture = null
+      if (!departing && !redirectedToApp) return
       departing = false
+      redirectedToApp = false
       publish()
     },
     /**

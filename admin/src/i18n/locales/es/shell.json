@@ -8,7 +8,10 @@
     "signIn": "Iniciar sesión",
     "signInToOpen": "Inicia sesión para abrir este equipo en Nessie.",
     "openFailed": "No se ha podido abrir este equipo. Vuelve a intentarlo en un momento.",
-    "chooseOrCreateTeam": "Elegir o crear un equipo"
+    "chooseOrCreateTeam": "Elegir o crear un equipo",
+    "redirectedToApp": "Has sido redirigido a la aplicación.",
+    "openInApp": "Abrir en la aplicación",
+    "openInBrowser": "Abrir en el navegador"
   },
   "navigation": {
     "comms": "Clientes",

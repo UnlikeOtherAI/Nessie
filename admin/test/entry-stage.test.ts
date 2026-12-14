@@ -330,6 +330,37 @@ test('a departure the browser never makes keeps its way out for as long as the d
   } finally { await page.close() }
 })
 
+test('a departure that backgrounds the tab shows redirected-to-app copy with Open in browser underneath', async () => {
+  const page = await stageDocument('https://app.nessie.example/login')
+  const { act, dom, h, stage } = page
+  const { EntryHold, EntryStageProvider, useEntryDeparture } = stage
+  let depart: ReturnType<typeof useEntryDeparture> | undefined
+  const Opener = () => {
+    depart = useEntryDeparture()
+    return h(EntryHold, { identity: DESIGN })
+  }
+  try {
+    await act(async () => page.root.render(h(EntryStageProvider, null, h(Opener))))
+    await act(async () => depart!('https://acme.nessie.example/design/channels', { replace: true }))
+    // Simulate iOS Universal Link handing off to the native app and backgrounding Safari.
+    Object.defineProperty(dom.window.document, 'visibilityState', { configurable: true, value: 'hidden' })
+    await act(async () => {
+      dom.window.document.dispatchEvent(new dom.window.Event('visibilitychange'))
+    })
+    assert.equal(page.card()?.querySelector('h1')?.textContent, 'Design')
+    assert.equal(page.card()?.querySelector('.team-opening__message')?.textContent, 'You’ve been redirected to the app.')
+    const buttons = [...(page.card()?.querySelectorAll('button') ?? [])].map((button) => button.textContent)
+    assert.deepEqual(buttons, ['Open in app', 'Open in browser'])
+    assert.ok(!buttons.includes('Try again'))
+    // Clicking Open in browser triggers navigation again.
+    const navigations = () => page.errors.filter((message) => /navigation/.test(message)).length
+    assert.equal(navigations(), 1)
+    const openInBrowser = page.card()?.querySelectorAll('button')[1]
+    await act(async () => openInBrowser?.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })))
+    assert.equal(navigations(), 2)
+  } finally { await page.close() }
+})
+
 test('a change of fragment alone is not a departure', async () => {
   const page = await stageDocument('https://acme.nessie.example/design/channels?view=all')
   const { act, dom, h, render, stage } = page

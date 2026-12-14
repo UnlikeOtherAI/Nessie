@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createEntryDeparture } from '../src/lib/entry-departure'
-import { readTenantHandoff, tenantHandoffUrl } from '../src/lib/tenant-session-handoff'
+import { readTenantHandoff, tenantHandoffUrl, toBrowserEntryHandoffUrl } from '../src/lib/tenant-session-handoff'
 import { createEntryStageStore } from '../src/lib/entry-stage-store'
 
 const target = 'https://acme.nessie.works/design/channels?filter=mine#unread'
@@ -75,4 +75,42 @@ test('a replaced session cannot even request a departure proof', async () => {
   scope = 'alice/session/another-team/slot'
   await departure.retry(() => true)
   assert.equal(mints, 0)
+})
+
+test('openInBrowser renews the proof onto a browser-only entry path that restores the original route', async () => {
+  const navigations: string[] = []
+  const departure = createEntryDeparture(tenantHandoffUrl(target, 'original'), {
+    readScope: () => 'alice/session/team/slot',
+    leave: href => { navigations.push(href) },
+    prepare: async href => {
+      assert.equal(href, target)
+      return tenantHandoffUrl(href, 'browser-proof')
+    },
+  })
+  const stage = createEntryStageStore()
+  stage.depart(departure.leave, departure.retry, departure.openInBrowser)
+  stage.markRedirectedToApp()
+  assert.equal(stage.getSnapshot().redirectedToApp, true)
+
+  await stage.openInBrowser()
+  const browserHref = navigations.at(-1)!
+  assert.equal(new URL(browserHref).pathname, '/design/open-in-browser')
+  assert.equal(new URL(browserHref).search, '')
+  assert.deepEqual(readTenantHandoff(browserHref), {
+    proof: 'browser-proof',
+    cleanPath: '/design/channels?filter=mine#unread',
+  })
+})
+
+test('toBrowserEntryHandoffUrl avoids Universal Link paths across work, app, and family hosts', () => {
+  const appHref = toBrowserEntryHandoffUrl(tenantHandoffUrl('https://app.nessie.works/admin/billing?x=1', 'p1'))
+  assert.equal(new URL(appHref).pathname, '/open-in-browser')
+  assert.deepEqual(readTenantHandoff(appHref), { proof: 'p1', cleanPath: '/admin/billing?x=1' })
+
+  const familyHref = toBrowserEntryHandoffUrl(tenantHandoffUrl('https://family.nessie.works/app/family/chat', 'p2'))
+  assert.equal(new URL(familyHref).pathname, '/app/open-in-browser')
+  assert.deepEqual(readTenantHandoff(familyHref), { proof: 'p2', cleanPath: '/app/family/chat' })
+
+  const unsafe = 'https://acme.nessie.works/design/open-in-browser#nessie-handoff=p3&path=%2F%2Fevil.example%2Fphish'
+  assert.deepEqual(readTenantHandoff(unsafe), { proof: 'p3', cleanPath: '/design/open-in-browser' })
 })
