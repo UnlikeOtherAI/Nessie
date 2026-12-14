@@ -15,7 +15,8 @@ on:
 
 concurrency:
   group: publish-images-${{ github.ref }}
-  cancel-in-progress: false
+  # Build1 only dispatches image jobs for the current main revision.
+  cancel-in-progress: true
 
 env:
   TURBO_TELEMETRY_DISABLED: 1
