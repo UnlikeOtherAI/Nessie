@@ -49,7 +49,7 @@ test('the registry declares the intents the app links with', () => {
       'spaceId', 'sso_intent', 'uoa_billing',
     ],
   )
-  assert.deepEqual([...hashNames].sort(), ['confirmationToken'])
+  assert.deepEqual([...hashNames].sort(), ['confirmationToken', 'telephoneChallenge'])
   // A name is either consumed or state on a row, never both.
   for (const surface of SURFACES) {
     const state = new Set(surface.intent?.state ?? [])

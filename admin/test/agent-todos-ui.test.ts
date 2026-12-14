@@ -47,8 +47,8 @@ test('Settings renders the persisted to-dos switch and its caveat', () => {
 
   assert.match(html, /role="switch"/)
   assert.match(html, /aria-label="Enable to-dos for this agent"/)
-  assert.match(html, /Give this agent reusable checklists it can work through\./)
-  assert.match(html, /keep secrets out of them\./)
+  assert.match(html, /Checklists this agent can work through\./)
+  assert.match(html, /Everyone who can see the agent can read their steps, so keep secrets out\./)
 })
 
 test('a member sees the to-dos switch but cannot change it', () => {

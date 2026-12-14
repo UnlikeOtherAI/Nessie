@@ -10,7 +10,7 @@ const PREFIX = 'nessie-asset:'
 const require = createRequire(import.meta.url)
 
 function resolve(specifier, context, next) {
-  if (specifier.endsWith('.css') || specifier.includes('?url')) {
+  if (specifier.endsWith('.css') || specifier.endsWith('.svg') || specifier.includes('?url')) {
     return { format: 'module', shortCircuit: true, url: `${PREFIX}${specifier}` }
   }
   return next(specifier, context)
@@ -22,6 +22,9 @@ function load(url, context, next) {
   if (specifier.endsWith('.css')) {
     // Vite returns nothing useful from a side-effect stylesheet import either.
     return { format: 'module', shortCircuit: true, source: 'export default undefined' }
+  }
+  if (specifier.endsWith('.svg')) {
+    return { format: 'module', shortCircuit: true, source: `export default ${JSON.stringify(specifier)}` }
   }
   // `wasm_bg.wasm?url` is a URL in the browser and the engine fetches it. Under
   // node there is nothing to fetch, so the stub hands over the real bytes:

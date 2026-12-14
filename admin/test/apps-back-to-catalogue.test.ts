@@ -129,6 +129,7 @@ const app = (index: number, connections: number) => ({
   managedByIntegration: false,
   locked: false,
   connectionCount: connections,
+  availableForNewConnections: true,
   state: connections > 0 ? 'connected' : 'available',
 })
 

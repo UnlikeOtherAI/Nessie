@@ -127,7 +127,7 @@ const renderMenu = (path: string, teams: number) => {
 test('the phone menu page shows every section with its open counts', () => {
   const markup = renderMenu('/comms', 2)
   for (const label of ['Dashboard', 'Inbox', 'All', 'Mine', 'Unassigned', 'Teams', 'CS', 'Sales',
-    'Accounts', 'Help email', 'Support WhatsApp', 'Mailboxes', 'Me', 'Contacts', 'People', 'Not in your CRM yet',
+    'ACCOUNTS', 'Help email', 'Support WhatsApp', 'Mailboxes', 'Me', 'Contacts', 'People', 'Not in your CRM yet',
     'Businesses', 'Merge suggestions']) {
     assert.ok(markup.includes(`>${label}<`), `${label} is listed`)
   }

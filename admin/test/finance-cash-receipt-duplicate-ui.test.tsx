@@ -51,57 +51,71 @@ const receiptUpload = async ({ teamOfRefusal, save = false, optIn = true, replac
   const Location = () => { path = useLocation().pathname; return null }
   const query = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const root = createRoot(dom.window.document.getElementById('root')!)
-  let cancelled = 0
-  let savedId: string | undefined
-  await act(async () => root.render(h(MemoryRouter, null, h(QueryClientProvider, { client: query },
-    h(AuthSessionContext.Provider, { value: { me } as AuthSessionContextValue },
-      h(ApiClientProvider, { client: api }, h(Location), h(CashForm, { action: 'receipt', preferredCurrency: 'GBP',
-        canUse: () => admitted, onSaved: id => { savedId = id }, onCancel: () => { cancelled++ } })))))))
-  const document = dom.window.document
-  const control = (label: string) => {
-    const match = [...document.querySelectorAll('label')].find(item => item.textContent?.startsWith(label))
-    assert.ok(match, 'missing field ' + label)
-    return (match.control ?? match.querySelector('input, select')) as HTMLInputElement
-  }
-  /** Run the mounted control's own change handler: React may have loaded before this document existed. */
-  const change = async (element: Element, target: object) => act(async () => {
-    const key = Object.keys(element).find(name => name.startsWith('__reactProps$'))!
-    const props = (element as unknown as Record<string, {
-      onChange: (event: { currentTarget: object; target: object }) => void
-    }>)[key]!
-    props.onChange({ currentTarget: target, target })
-  })
-  const type = (label: string, value: string) => change(control(label), { value })
-  await type('Description', 'Same file, amended')
-  await type('Amount', '10.05')
-  const file = new File([Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])], 'receipt.png', { type: 'image/png' })
-  await change(document.querySelector('input[type=file]')!, { files: [file] })
-  assert.equal(control('Suggest category').value, 'no')
-  if (optIn) await type('Suggest category', 'yes')
-  if (replace) {
-    await change(document.querySelector('input[type=file]')!, { files: [new File([file], 'replacement.png', { type: file.type })] })
-    assert.equal(control('Suggest category').value, 'no')
-  }
-  await act(async () => {
-    document.querySelector('form')!.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }))
-  })
-  for (let tries = 0; tries < 80 && !savedId && !document.querySelector('[role=alert]'); tries++) {
-    await act(async () => { await new Promise(done => setTimeout(done, 5)) })
-  }
-  const button = () => [...document.querySelectorAll('button')]
-    .find(item => item.textContent === 'Open kept receipt')
-  return { document, button, get path() { return path }, get cancelled() { return cancelled },
-    get suggestionRequests() { return suggestionRequests }, get savedId() { return savedId }, requests,
-    renew: () => { admitted = true },
-    press: () => act(async () => { button()!.click() }),
-    close: async () => {
+  const close = async () => {
+    try {
       await act(async () => root.unmount())
-      query.clear(); retireTeamContent(); dom.window.close()
+    } finally {
+      query.clear()
+      retireTeamContent()
+      dom.window.close()
       for (const [name, descriptor] of previous) {
         if (descriptor) Object.defineProperty(globalThis, name, descriptor)
         else Reflect.deleteProperty(globalThis, name)
       }
-    } }
+    }
+  }
+  try {
+    let cancelled = 0
+    let savedId: string | undefined
+    await act(async () => root.render(h(MemoryRouter, null, h(QueryClientProvider, { client: query },
+      h(AuthSessionContext.Provider, { value: { me } as AuthSessionContextValue },
+        h(ApiClientProvider, { client: api }, h(Location), h(CashForm, { action: 'receipt', preferredCurrency: 'GBP',
+          canUse: () => admitted, onSaved: id => { savedId = id }, onCancel: () => { cancelled++ } })))))))
+    const document = dom.window.document
+    const control = (label: string) => {
+      const match = [...document.querySelectorAll('label')].find(item => item.textContent?.startsWith(label))
+      assert.ok(match, 'missing field ' + label)
+      return (match.control ?? match.querySelector('input, select')) as HTMLInputElement
+    }
+    /** Run the mounted control's own change handler: React may have loaded before this document existed. */
+    const change = async (element: Element, target: object) => act(async () => {
+      const key = Object.keys(element).find(name => name.startsWith('__reactProps$'))!
+      const props = (element as unknown as Record<string, {
+        onChange: (event: { currentTarget: object; target: object }) => void
+      }>)[key]!
+      props.onChange({ currentTarget: target, target })
+    })
+    const type = (label: string, value: string) => change(control(label), { value })
+    await type('Description', 'Same file, amended')
+    await type('Amount', '10.05')
+    const pngHeader = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+    const file = new File([pngHeader], 'receipt.png', { type: 'image/png' })
+    const originalInput = document.querySelector('input[type=file]:not([hidden])')!
+    await change(originalInput, { files: [file] })
+    assert.equal(control('Suggest category').value, 'no')
+    if (optIn) await type('Suggest category', 'yes')
+    if (replace) {
+      await change(originalInput, { files: [new File([file], 'replacement.png', { type: file.type })] })
+      assert.equal(control('Suggest category').value, 'no')
+    }
+    await act(async () => {
+      document.querySelector('form')!.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }))
+    })
+    for (let tries = 0; tries < 80 && !savedId && !document.querySelector('[role=alert]'); tries++) {
+      await act(async () => { await new Promise(done => setTimeout(done, 5)) })
+    }
+    const button = () => [...document.querySelectorAll('button')]
+      .find(item => item.textContent === 'Open kept receipt')
+    return { document, button, get path() { return path }, get cancelled() { return cancelled },
+      get suggestionRequests() { return suggestionRequests }, get savedId() { return savedId }, requests,
+      renew: () => { admitted = true },
+      press: () => act(async () => { button()!.click() }),
+      close,
+    }
+  } catch (error) {
+    await close()
+    throw error
+  }
 }
 
 test('a refused duplicate offers the kept receipt after the read lease renewed during the save', async () => {

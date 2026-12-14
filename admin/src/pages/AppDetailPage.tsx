@@ -1,5 +1,5 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AppConnectionSummaryRecord } from '@nessie/schemas'
@@ -23,9 +23,11 @@ import { useApp } from '../facades/apps/hooks'
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
-import { useConsumedIntent } from '../navigation/intent'
+import { useConsumedIntents } from '../navigation/intent'
 import { useRedirect } from '../navigation/redirect'
 import { useTabParam } from '../navigation/useTabParam'
+
+const CONNECT_INTENT = ['connect'] as const
 
 /**
  * One app, as a full page at `/admin/apps/:slug`: About · Connect · Accounts ·
@@ -72,13 +74,16 @@ export const AppDetailPage = () => {
   // the dialog but never starts a connection by itself.
   // A built-in app connects on its connector's Integrations page, so a
   // connect link to one goes there instead of opening the dialog.
-  const connectIntent = useConsumedIntent('connect')
+  const { pending: connectPending, serial: connectSerial, values: { connect } } = useConsumedIntents(CONNECT_INTENT)
+  const lastConnect = useRef(0)
   const redirect = useRedirect()
   useEffect(() => {
-    if (connectIntent.value !== 'true' || !app?.availableForNewConnections) return
+    if (connectPending || connect !== 'true' || !app?.availableForNewConnections) return
+    if (lastConnect.current === connectSerial) return
+    lastConnect.current = connectSerial
     if (app.integrationPath) redirect(app.integrationPath)
     else setConnectScope('user')
-  }, [app?.availableForNewConnections, app?.integrationPath, connectIntent.serial, connectIntent.value, redirect])
+  }, [app?.availableForNewConnections, app?.integrationPath, connect, connectPending, connectSerial, redirect])
 
   // Apps owns this detail's immediate parent, and every layout resolves Back
   // through the shell's one ledger-aware action (docs/navigation/overview.md

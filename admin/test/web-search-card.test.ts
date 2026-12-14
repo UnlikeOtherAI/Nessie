@@ -4,9 +4,8 @@ import test from 'node:test'
 import { ApiClientError, type ApiClient } from '@nessie/client-core'
 import type { DashboardWidgetProjection, WebSearchCard, WebSearchResponsePayload } from '@nessie/schemas'
 import { JSDOM } from 'jsdom'
-import { createInstance } from 'i18next'
 import { I18nextProvider } from 'react-i18next'
-import english from '../src/i18n/locales/en-GB/channels.json'
+import { createTestLocalization } from './support/localization-assertions.js'
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {
   pretendToBeVisual: true,
@@ -87,8 +86,7 @@ const place = {
   threadId: '00000000-0000-4000-8000-000000000002',
   rootMessageId: '00000000-0000-4000-8000-000000000003',
 }
-const i18n = createInstance()
-await i18n.init({ lng: 'en-GB', resources: { 'en-GB': { channels: english } } })
+const i18n = await createTestLocalization('en-GB')
 
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 
