@@ -13,8 +13,9 @@ export const useLocalT3Sessions = (executorId?: string) => {
   const query = useQuery({
     queryKey: [...prefix, executorId ?? 'all'],
     queryFn: () => api.get(`/api/v1/executors/dev/machines/t3-sessions${computerFilter}`, T3SessionListsSchema),
-    refetchInterval: query => query.state.data?.some(list => list.enabled && list.available && !list.serviceOnly && !list.snapshot)
-      ? 3000 : 10_000,
+    refetchInterval: query => query.state.data?.some(
+      list => list.enabled && list.available && !list.serviceOnly && !list.snapshot,
+    ) ? 3000 : 10_000,
     refetchIntervalInBackground: false, gcTime: 0, placeholderData: undefined,
   })
   const update = useMutation({
