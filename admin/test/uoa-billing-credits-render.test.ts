@@ -19,6 +19,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { catalogText, initializeTestLocalization } from './support/localization-assertions.js'
 
+import { BillingFundingRequest } from '../src/components/features/billing/BillingFundingRequest.js'
 import { UoaBillingAutoTopUpDialog } from '../src/components/features/billing/UoaBillingAutoTopUpDialog.js'
 import { UoaBillingBuyCreditsDialog } from '../src/components/features/billing/UoaBillingBuyCreditsDialog.js'
 import { UoaBillingCreditsPanel } from '../src/components/features/billing/UoaBillingCreditsPanel.js'
@@ -137,7 +138,7 @@ const renderCredits = (
   }
   queryClient.setQueryData(billingCapabilityKey(null), {
     canManageBilling: credits.viewer.role === 'billing_manager',
-    canReadTeamUsage: true, canReadStatement: credits.viewer.role === 'billing_manager',
+    canReadTeamUsage: false, canReadStatement: credits.viewer.role === 'billing_manager',
     scope,
   })
   queryClient.setQueryData(billingCreditsKey(scope, 'en-GB'), credits)
@@ -207,21 +208,16 @@ test('an organisation whose region is set names its currency beside the balance;
   assert.doesNotMatch(renderCredits(manager), /billing-region-currency|Billed in/)
 })
 
-test('member view preserves team transparency without names or money actions', () => {
+test('a member cannot see cached financial details or money actions', () => {
   const markup = renderCredits(member)
   const otherUser = manager.credit_summary.consumed_breakdown
     .flatMap((service) => service.users)
     .find((user) => user.user_id !== manager.subject.user_id)
 
-  assert.match(markup, /Remaining credits/)
-  assert.match(markup, new RegExp(catalogText('billing', 'credits.yourUsageTeamTotals')))
-  assert.match(catalogText('billing', 'credits.memberAttribution'), /Other team members/)
-  assert.match(markup, /Automatic top-up/)
-  assert.match(
-    markup,
-    new RegExp(catalogText('billing', `paymentMethod.${member.automatic_top_up.payment_method.status}`)),
-  )
-  assert.match(markup, /Only a billing manager can change automatic top-up\./)
+  assert.match(markup, /data-testid="uoa-billing-credits"/)
+  assert.doesNotMatch(markup, /Remaining credits|Automatic top-up/)
+  assert.ok(!markup.includes(member.credit_balance.display))
+  assert.ok(!markup.includes(catalogText('billing', 'credits.yourUsageTeamTotals')))
   assert.doesNotMatch(markup, />Buy credits</)
   assert.doesNotMatch(markup, /Automatic top-up options/)
   assert.doesNotMatch(markup, /Threshold:/)
@@ -231,14 +227,18 @@ test('member view preserves team transparency without names or money actions', (
   if (otherUser) assert.doesNotMatch(markup, new RegExp(otherUser.display_name))
 })
 
-test('the member view renders UOA attention and its real enabled billing-request action', () => {
-  const attentionCredits = {
-    ...member,
+test('credit attention and the in-context funding request render their own controls', () => {
+  const attentionMarkup = renderCredits({
+    ...manager,
     attention: [
       { event_key: 'source-low', kind: 'low_credits' },
       { event_key: 'source-card', kind: 'card_expired' },
     ],
-    funding_request: {
+  } as unknown as BillingCreditsManagerV1)
+  assert.ok(attentionMarkup.includes(catalogText('billing', 'credits.attention.low_credits')))
+  assert.ok(attentionMarkup.includes(catalogText('billing', 'credits.attention.card_expired')))
+  const markup = withProviders(createElement(BillingFundingRequest, {
+    request: {
       label: 'Ask the billing manager',
       enabled: true,
       disabled_reason: null,
@@ -249,10 +249,7 @@ test('the member view renders UOA attention and its real enabled billing-request
           team_id: manager.subject.team_id, user_id: manager.subject.user_id },
       },
     },
-  } as unknown as BillingCreditsMemberV1
-  const markup = renderCredits(attentionCredits)
-  assert.ok(markup.includes(catalogText('billing', 'credits.attention.low_credits')))
-  assert.ok(markup.includes(catalogText('billing', 'credits.attention.card_expired')))
+  }))
   // One button in Nessie's words; UOA's action decides whether it can be pressed.
   assert.match(markup, />Ask for credits</)
   assert.doesNotMatch(markup, />Ask the billing manager</)
