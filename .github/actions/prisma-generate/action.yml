@@ -27,7 +27,7 @@ runs:
             rm -f "$archive"
           fi
           pnpm --filter @nessie/api prisma:generate
-          mapfile -t prisma_dirs < <(find node_modules/.pnpm -maxdepth 4 -type d -name .prisma 2>/dev/null || true)
+          mapfile -t prisma_dirs < <(find node_modules api/node_modules -maxdepth 5 -type d -name .prisma 2>/dev/null || true)
           if [ "${#prisma_dirs[@]}" -gt 0 ]; then
             tmp="$cache_dir/.tmp-prisma-${key}-$$.tar"
             if tar -cf "$tmp" "${prisma_dirs[@]}"; then
