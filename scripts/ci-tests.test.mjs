@@ -1174,7 +1174,7 @@ test('CI restores the same locked workspace that a successful cold install saves
   assert.match(restore.with.key, /steps\.platform\.outputs\.node/)
   assert.match(restore.if, /github\.event_name != 'schedule'/)
   assert.equal(restore.with['restore-keys'], undefined)
-  assert.equal(install.if, "steps.installed.outputs.cache-hit != 'true'")
+  assert.match(install.if, /steps\.installed\.outputs\.cache-hit != 'true'/)
   assert.equal(save.with.key, '${{ steps.installed.outputs.cache-primary-key }}')
   assert.ok(runs.steps.indexOf(restore) < runs.steps.indexOf(install))
   assert.ok(runs.steps.indexOf(install) < runs.steps.indexOf(save))

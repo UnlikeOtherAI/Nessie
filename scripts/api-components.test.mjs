@@ -238,7 +238,7 @@ test('run-api-component.mjs supports --dry-run, --list, sharding, safe Windows a
   const ciCustomPlan = buildComponentRunnerPlan(['foundation', '--mode=db', '--dry-run'], { CI: 'true', CI_API_DB_CONCURRENCY: '2' }, apiDir)
   assert.deepEqual(ciCustomPlan.args.slice(0, 4), ['--test', '--import', 'tsx', '--test-concurrency=2'])
   const ciUnitPlan = buildComponentRunnerPlan(['foundation', '--mode=unit', '--dry-run'], { CI: 'true' }, apiDir)
-  assert.deepEqual(ciUnitPlan.args.slice(0, 4), ['--test', '--import', 'tsx', '--test-concurrency=4'])
+  assert.deepEqual(ciUnitPlan.args.slice(0, 4), ['--test', '--import', 'tsx', '--test-concurrency=6'])
 
   for (const badArgs of [['unknown-comp'], [], ['finance', '--shard=0/2'], ['finance', '--shard=4/3'], ['finance', '--nope']]) {
     const bad = spawnSync(process.execPath, [runnerCli, ...badArgs], { cwd: apiDir, encoding: 'utf8' })

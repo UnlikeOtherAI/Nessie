@@ -20,7 +20,7 @@ concurrency:
 
 env:
   TURBO_TELEMETRY_DISABLED: 1
-  COMPILERS: ${{ github.server_url == 'https://github.com' && 1 || 2 }}
+  COMPILERS: ${{ github.server_url == 'https://github.com' && 1 || 4 }}
 
 jobs:
   scope:
@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
-          fetch-depth: 0
+          fetch-depth: 50
           persist-credentials: false
 
       - name: Determine image scope
@@ -86,11 +86,49 @@ jobs:
           IMAGE_ARCHIVE: ${{ runner.temp }}/image.tar
         run: node scripts/reuse-ci-image.mjs
 
-      # Share Turbo's cache across ALL THREE images (app, admin, web) so packages
-      # compiled by the merge-queue PR run are restored instead of recompiled.
+      # On build-1, expose the host NVMe Turbo cache (/cache/nessie-ci/turbo,
+      # already populated by PR CI) on localhost so Docker BuildKit gets instant
+      # hits instead of recompiling 47+ packages from scratch, and use host NVMe
+      # BuildKit layer caches instead of slow HTTP `type=gha` transfers.
+      - name: Start host NVMe Turbo cache server and prepare BuildKit local cache
+        id: local_cache
+        if: needs.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused != 'true'
+        shell: bash
+        run: |
+          if [ -d /cache/nessie-ci/turbo ] && [ -w /cache/nessie-ci/turbo ]; then
+            token="$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+            ready="$RUNNER_TEMP/local-turbo-cache.json"
+            rm -f "$ready"
+            TURBO_TOKEN="$token" TURBO_CACHE_READY_FILE="$ready" \
+              nohup node scripts/local-turbo-cache-server.mjs /cache/nessie-ci/turbo \
+              >"$RUNNER_TEMP/local-turbo-cache.log" 2>&1 &
+            echo "$!" > "$RUNNER_TEMP/local-turbo-cache.pid"
+            for _ in $(seq 1 50); do
+              [ -s "$ready" ] && break
+              sleep 0.1
+            done
+            url="$(node -e "const d = JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(d.url)" "$ready")"
+            echo "TURBO_API=$url" >> "$GITHUB_ENV"
+            echo "TURBO_TEAM=nessie" >> "$GITHUB_ENV"
+            echo "TURBO_TOKEN=$token" >> "$GITHUB_ENV"
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            mkdir -p "/cache/nessie-ci/buildx-${{ matrix.name }}"
+            if [ -f "/cache/nessie-ci/buildx-${{ matrix.name }}/index.json" ]; then
+              echo "cache_from=type=local,src=/cache/nessie-ci/buildx-${{ matrix.name }}" >> "$GITHUB_OUTPUT"
+            else
+              echo "cache_from=" >> "$GITHUB_OUTPUT"
+            fi
+            echo "cache_to=type=local,dest=/cache/nessie-ci/buildx-${{ matrix.name }}-new-${{ github.run_id }},mode=max" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "cache_from=type=gha,scope=${{ matrix.name }}" >> "$GITHUB_OUTPUT"
+            echo "cache_to=type=gha,mode=max,scope=${{ matrix.name }},ignore-error=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Fallback Turbo remote cache when host NVMe cache is not mounted (GitHub).
       - name: Share Turbo's cache
         id: turbo
-        if: needs.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused != 'true'
+        if: (needs.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused != 'true') && steps.local_cache.outputs.enabled != 'true'
         uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
         with:
           server-port: '0'
@@ -121,15 +159,33 @@ jobs:
             SKIP_DOCKER_LINT=true
             VITE_SENTRY_DSN=${{ matrix.name == 'admin' && secrets.NESSIE_SENTRY_DSN || '' }}
             VITE_SENTRY_RELEASE=${{ github.sha }}
-            ${{ steps.turbo.outcome == 'success' && format('TURBO_API={0}', env.TURBO_API) || '' }}
-            ${{ steps.turbo.outcome == 'success' && format('TURBO_TEAM={0}', env.TURBO_TEAM) || '' }}
+            ${{ (steps.local_cache.outputs.enabled == 'true' || steps.turbo.outcome == 'success') && format('TURBO_API={0}', env.TURBO_API) || '' }}
+            ${{ (steps.local_cache.outputs.enabled == 'true' || steps.turbo.outcome == 'success') && format('TURBO_TEAM={0}', env.TURBO_TEAM) || '' }}
           secrets: |
             "deep_agent_read_token=${{ secrets.DEEP_AGENT_READ_TOKEN }}"
             "remember_read_token=${{ secrets.REMEMBER_READ_TOKEN }}"
             "sentry_auth_token=${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}"
-            ${{ steps.turbo.outcome == 'success' && format('turbo_token={0}', env.TURBO_TOKEN) || '' }}
-          cache-from: type=gha,scope=${{ matrix.name }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.name }},ignore-error=true
+            ${{ (steps.local_cache.outputs.enabled == 'true' || steps.turbo.outcome == 'success') && format('turbo_token={0}', env.TURBO_TOKEN) || '' }}
+          cache-from: ${{ steps.local_cache.outputs.cache_from }}
+          cache-to: ${{ steps.local_cache.outputs.cache_to }}
+
+      - name: Promote BuildKit NVMe cache and stop local Turbo server
+        if: always() && steps.local_cache.outputs.enabled == 'true'
+        shell: bash
+        run: |
+          if [ -f "$RUNNER_TEMP/local-turbo-cache.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/local-turbo-cache.pid")" 2>/dev/null || true
+          fi
+          new_dir="/cache/nessie-ci/buildx-${{ matrix.name }}-new-${{ github.run_id }}"
+          cur_dir="/cache/nessie-ci/buildx-${{ matrix.name }}"
+          if [ -d "$new_dir" ] && [ -f "$new_dir/index.json" ]; then
+            rm -rf "${cur_dir}.old"
+            [ -d "$cur_dir" ] && mv "$cur_dir" "${cur_dir}.old" || true
+            mv "$new_dir" "$cur_dir"
+            rm -rf "${cur_dir}.old"
+          else
+            rm -rf "$new_dir"
+          fi
 
       - name: Save production image for gated promotion
         uses: actions/upload-artifact@v4

@@ -1,0 +1,42 @@
+name: Generate Prisma client (host NVMe cached)
+description: Restores the generated @prisma/client from build-1 host NVMe when schema.prisma and Prisma version match, avoiding 90-150s of repeated generation per job.
+runs:
+  using: composite
+  steps:
+    - name: Restore or generate Prisma client
+      shell: bash
+      run: |
+        set -euo pipefail
+        cache_dir="/cache/nessie-ci/prisma"
+        if [ -d /cache/nessie-ci ] && [ -w /cache/nessie-ci ]; then
+          mkdir -p "$cache_dir"
+          key="$(
+            {
+              node --version
+              uname -ms
+              sha256sum api/prisma/schema.prisma api/package.json
+            } | sha256sum | awk '{print $1}'
+          )"
+          archive="$cache_dir/prisma-v1-${key}.tar"
+          if [ -s "$archive" ]; then
+            if tar -xf "$archive" && node -e "import('@prisma/client').then(m => { if (!m.PrismaClient) process.exit(1) })" >/dev/null 2>&1; then
+              echo "Restored generated Prisma client from host NVMe cache (${key:0:12})"
+              exit 0
+            fi
+            echo "Host NVMe Prisma cache entry was unusable; regenerating."
+            rm -f "$archive"
+          fi
+          pnpm --filter @nessie/api prisma:generate
+          mapfile -t prisma_dirs < <(find node_modules/.pnpm -maxdepth 4 -type d -name .prisma 2>/dev/null || true)
+          if [ "${#prisma_dirs[@]}" -gt 0 ]; then
+            tmp="$cache_dir/.tmp-prisma-${key}-$$.tar"
+            if tar -cf "$tmp" "${prisma_dirs[@]}"; then
+              mv -f "$tmp" "$archive"
+              ls -1t "$cache_dir"/prisma-v1-*.tar 2>/dev/null | tail -n +6 | xargs -r rm -f || true
+            else
+              rm -f "$tmp"
+            fi
+          fi
+        else
+          pnpm --filter @nessie/api prisma:generate
+        fi

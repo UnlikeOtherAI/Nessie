@@ -190,7 +190,7 @@ export function buildComponentRunnerPlan(rawArgs, env = process.env, apiDir = de
     if (mode !== 'unit' && componentIds.includes('t3-sessions') && componentIds.length === 1) {
       return ['--test-concurrency=1']
     }
-    if (mode === 'unit') return ['--test-concurrency=4']
+    if (mode === 'unit') return ['--test-concurrency=6']
     const envConc = String(env.CI_API_DB_CONCURRENCY ?? (env.CI ? '3' : '')).trim()
     if (envConc) {
       const parsed = Number(envConc)
