@@ -24,7 +24,10 @@ const render = ({ manager = false, bodyMarkdown = '', canManageAddress = false, 
   const me = makeMe(manager ? 'owner' : 'member')
   cache.setQueryData<SignatureCatalog>(
     emailSignatureKeys.catalog(me.context.organizationId, me.context.teamId, me.user.id),
-    { canChoose: true, canManageOrganization: manager, canManageTeam: manager, templates: [], images: [], signatureId: null },
+    {
+      canChoose: true, canManageOrganization: manager, canManageTeam: manager,
+      templates: [], images: [], signatureId: null,
+    },
   )
   cache.setQueryData(emailSignatureKeys.mailbox(accountId), {
     ...DEFAULT_MAILBOX_SIGNATURE_SETTINGS, source: 'address', canManage: canManageAddress,
