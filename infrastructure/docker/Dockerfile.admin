@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.10
 # Admin SPA build → static nginx image.
 #
 # The admin is a Vite/React app. `VITE_API_BASE_URL` is baked in at build time:
@@ -17,14 +17,50 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates git \
   && rm -rf /var/lib/apt/lists/*
 
-ARG VITE_API_BASE_URL=""
-ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
-ARG VITE_SENTRY_DSN=""
-ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN
-ARG VITE_SENTRY_RELEASE=""
-ENV VITE_SENTRY_RELEASE=$VITE_SENTRY_RELEASE
+# Copy ONLY lockfile, workspace manifests, and dependency patches first so
+# BuildKit caches `pnpm install` (~6-7m) across every normal source-only commit.
+COPY --parents \
+  pnpm-lock.yaml \
+  package.json \
+  pnpm-workspace.yaml \
+  scripts/with-private-package-tokens.sh \
+  api/package.json \
+  admin/package.json \
+  web/package.json \
+  worker/package.json \
+  cli/package.json \
+  mobile/package.json \
+  native/dictation-mobile/package.json \
+  desktop/package.json \
+  gateway/package.json \
+  executor/package.json \
+  executor/packages/*/package.json \
+  executor/tray-windows/package.json \
+  packages/*/package.json \
+  api/patches/ \
+  mobile/patches/ \
+  packages/wireframes/patches/ \
+  packages/knowledge/patches/ \
+  ./
 
-COPY pnpm-lock.yaml package.json pnpm-workspace.yaml tsconfig.base.json turbo.json eslint.config.js ./
+# Keep the admin image scoped to the admin dependency graph. A negative filter
+# installs every other workspace package, although pnpm still resolves the
+# lockfile's pinned private Git entries during a frozen install.
+RUN --mount=type=secret,id=deep_agent_read_token,required=true \
+  --mount=type=secret,id=remember_read_token,required=true \
+  --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
+  corepack enable \
+  && DEEP_AGENT_READ_TOKEN="$(cat /run/secrets/deep_agent_read_token)" \
+    REMEMBER_READ_TOKEN="$(cat /run/secrets/remember_read_token)" \
+    scripts/with-private-package-tokens.sh pnpm install --frozen-lockfile --store-dir=/root/.local/share/pnpm/store --filter=@nessie/admin... --filter=@nessie/api
+
+# Copy only the Prisma schema before generating the client so BuildKit caches
+# `prisma generate` (~2m) whenever schema.prisma is unchanged.
+COPY api/prisma/ api/prisma/
+RUN pnpm --filter @nessie/api exec prisma generate --schema prisma/schema.prisma
+
+# Now copy workspace sources and config needed for the dependency build and Vite bundle.
+COPY tsconfig.base.json turbo.json eslint.config.js ./
 # The whole directory, not the one install-time script it used to be. The
 # admin's own Vite config imports a root script (`scripts/dev-ports.mjs`, the
 # single port resolver), and a config that cannot load fails the image build
@@ -45,62 +81,40 @@ COPY executor/LICENSE executor/pnpm-lock.yaml executor/
 COPY admin/ admin/
 COPY native/dictation/contract.ts native/dictation/contract.ts
 COPY native/dictation/transcription.ts native/dictation/transcription.ts
-COPY api/package.json api/package.json
-COPY api/prisma/ api/prisma/
-COPY mobile/package.json mobile/package.json
-COPY api/patches/ api/patches/
-COPY mobile/patches/ mobile/patches/
-COPY desktop/package.json desktop/package.json
-COPY gateway/package.json gateway/package.json
-
-# Keep the admin image scoped to the admin dependency graph. A negative filter
-# installs every other workspace package, although pnpm still resolves the
-# lockfile's pinned private Git entries during a frozen install.
-RUN --mount=type=secret,id=deep_agent_read_token,required=true \
-  --mount=type=secret,id=remember_read_token,required=true \
-  --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
-  corepack enable \
-  && DEEP_AGENT_READ_TOKEN="$(cat /run/secrets/deep_agent_read_token)" \
-    REMEMBER_READ_TOKEN="$(cat /run/secrets/remember_read_token)" \
-    scripts/with-private-package-tokens.sh pnpm install --frozen-lockfile --store-dir=/root/.local/share/pnpm/store --filter=@nessie/admin... --filter=@nessie/api
-
-# The admin's runtime dependency graph includes @nessie/db. Generate its Prisma
-# client before Turbo compiles that graph, using the schema and CLI from the API
-# package without copying the API server source into the browser image.
-RUN pnpm --filter @nessie/api exec prisma generate --schema prisma/schema.prisma
 
 # Admin imports runtime values (not just types) from its workspace packages
 # (@nessie/schemas, @nessie/config, @nessie/client-core, …) through their dist
 # exports, so every package it depends on must be built before the Vite bundle.
-# Build the admin's full dependency graph via turbo so the order is resolved
-# automatically and adding a new workspace dep never silently breaks the image.
-#
-# The admin itself is built by its `build:image` script: the same bundle as
-# `build`, with its first-download size measured and printed and never failed
-# on. Size is decided in CI's Build check, where a branch is compared with
-# main; an image that failed on size stopped every deploy for weight the commit
-# had not added (23 November 2026). The script still fails on a locale chunk
-# that would deadlock the first render, which is a broken page.
-#
-# Turbo therefore builds the admin's dependencies and not the admin: the two
-# filters together are `@nessie/admin^...`, spelled without the caret that
-# cmd.exe swallows when the command is tried on Windows.
-# A build host may raise TURBO_CONCURRENCY and point TURBO_API, TURBO_TEAM and
-# the turbo_token secret at a remote Turbo cache, as in Dockerfile.app.
+# Build the admin's full dependency graph via turbo BEFORE setting commit-specific
+# VITE_SENTRY_RELEASE/VITE_SENTRY_DSN env vars — otherwise Turborepo's VITE_*
+# framework inference invalidates all 16 dependency hashes on every single commit.
 ARG TURBO_CONCURRENCY=2
 ARG TURBO_API=""
 ARG TURBO_TEAM=""
 ARG SKIP_DOCKER_LINT=false
-RUN --mount=type=secret,id=sentry_auth_token \
-    --mount=type=secret,id=turbo_token \
+RUN --mount=type=secret,id=turbo_token \
     if [ -n "$TURBO_API" ] && [ -s /run/secrets/turbo_token ]; then \
       export TURBO_TOKEN="$(cat /run/secrets/turbo_token)"; \
     else \
       unset TURBO_API TURBO_TEAM; \
     fi \
   && ([ "$SKIP_DOCKER_LINT" = "true" ] || pnpm exec turbo run lint --filter=@nessie/admin) \
-  && pnpm exec turbo run build --filter=@nessie/admin... --filter=!@nessie/admin --concurrency="$TURBO_CONCURRENCY" \
-  && SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" \
+  && pnpm exec turbo run build --filter=@nessie/admin... --filter=!@nessie/admin --concurrency="$TURBO_CONCURRENCY"
+
+# The admin itself is built by its `build:image` script: the same bundle as
+# `build`, with its first-download size measured and printed and never failed
+# on. Size is decided in CI's Build check, where a branch is compared with
+# main; an image that failed on size stopped every deploy for weight the commit
+# had not added (23 November 2026). The script still fails on a locale chunk
+# that would deadlock the first render, which is a broken page.
+ARG VITE_API_BASE_URL=""
+ARG VITE_SENTRY_DSN=""
+ARG VITE_SENTRY_RELEASE=""
+RUN --mount=type=secret,id=sentry_auth_token \
+    VITE_API_BASE_URL="$VITE_API_BASE_URL" \
+    VITE_SENTRY_DSN="$VITE_SENTRY_DSN" \
+    VITE_SENTRY_RELEASE="$VITE_SENTRY_RELEASE" \
+    SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" \
     pnpm --filter @nessie/admin run build:image
 
 FROM nginx:alpine
