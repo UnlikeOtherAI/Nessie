@@ -12,16 +12,11 @@ import { authKeys } from '../src/facades/auth/keys'
 import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context'
 import { ApiClientProvider } from '../src/providers/ApiClientProvider'
 import { ThemeProvider } from '../src/providers/ThemeProvider'
+import { installTestGlobals } from './support/install-test-globals'
 
 // The production Vite transform injects the JSX runtime. Node's lightweight
 // tsx loader uses the classic transform for imported TSX modules.
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
-
-// The tenant frame prints the address the visitor typed, which it reads off
-// `window`. There is no DOM here, so give it just that.
-;(globalThis as typeof globalThis & { window: unknown }).window = {
-  location: new URL('https://design.acme.nessie.works/'),
-}
 
 const { TeamHostSignIn } = await import('../src/layouts/tenant/TeamHostSignIn.js')
 
@@ -42,6 +37,7 @@ const renderSignedOut = (organisation: React.ComponentProps<typeof TeamHostSignI
     listSignedInAccounts: async () => [],
   } as AuthSessionContextValue
   const entry = createElement(TeamHostSignIn, { organisation, signInOrigin: 'https://app.nessie.works' })
+  const restore = installTestGlobals({ window: { location: new URL('https://design.acme.nessie.works/') } })
   // Static rendering cannot run the effect that paints the theme. Render the entry in its themed slot.
   try {
     return renderToStaticMarkup(createElement(QueryProvider, null,
@@ -49,6 +45,7 @@ const renderSignedOut = (organisation: React.ComponentProps<typeof TeamHostSignI
         createElement(ThemeProvider, { renderPending: () => entry }, entry)))))
   } finally {
     adminQueryClient.clear()
+    restore()
   }
 }
 
@@ -146,7 +143,7 @@ test('the shape check is not the only gate — the host must really be a tenant'
   // An attacker-supplied host passes the shape check as easily as a real one;
   // what it cannot pass is resolution against this deployment.
   assert.match(source, /\/api\/hosts\/resolve\?host=/)
-  assert.match(source, /if \(abandoned \|\| !answer\?\.kind\) return/)
+  assert.match(source, /if \(abandoned\) return\s+if \(!answer\?\.kind\) \{[\s\S]*?return\s+\}/)
   // Storing must happen only inside that answer, never straight from the URL.
   const stored = source.indexOf('rememberTenantReturn(address.href)')
   const resolved = source.indexOf('/api/hosts/resolve')
@@ -191,7 +188,7 @@ test("a tenant address paints in the organisation's colours before anyone signs 
   assert.match(provider, /const tenantTheme = tenantHost\?\.kind \? tenantHost\.organisation\.theme : null/)
   // The session's own organisation still wins: somebody signed in is looking
   // at the tenant they are actually in, which a hostname can only suggest.
-  assert.match(provider, /const savedTheme = organization\?\.theme \?\? tenantTheme/)
+  assert.match(provider, /const savedTheme = \(teamAppearance \? organization\?\.theme : null\) \?\? tenantTheme/)
   // And the first paint waits for it rather than flashing the default.
   assert.match(provider, /\|\| tenantHostLoading/)
 })

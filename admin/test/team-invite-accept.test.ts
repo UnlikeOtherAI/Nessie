@@ -25,6 +25,7 @@ const { ThemeProvider } = await import('../src/providers/ThemeProvider.js')
 const { TransientMenuProvider } = await import(
   '../src/layouts/admin-shell/TransientMenuContext.js'
 )
+const { TeamOpeningProvider } = await import('../src/layouts/admin-shell/TeamOpeningProvider.js')
 const { TeamSwitcher } = await import('../src/layouts/admin-shell/TeamSwitcher.js')
 const { initializeTestLocalization } = await import('./support/localization-assertions.js')
 
@@ -68,6 +69,7 @@ const currentMe: MeResponse = {
     displayName: 'Invited Person',
     email: 'invited@example.test',
     id: '44444444-4444-4444-4444-444444444444',
+    preferences: { theme: 'nessie' },
     roleIds: ['member'],
     superAdmin: false,
   },
@@ -180,16 +182,20 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
               ApiClientProvider,
               null,
               h(
-                ThemeProvider,
+                TeamOpeningProvider,
                 null,
                 h(
-                  MemoryRouter,
-                  { initialEntries: ['/settings'] },
+                  ThemeProvider,
+                  null,
                   h(
-                    TransientMenuProvider,
-                    null,
-                    h(TeamSwitcher),
-                    h(LocationProbe),
+                    MemoryRouter,
+                    { initialEntries: ['/settings'] },
+                    h(
+                      TransientMenuProvider,
+                      null,
+                      h(TeamSwitcher),
+                      h(LocationProbe),
+                    ),
                   ),
                 ),
               ),

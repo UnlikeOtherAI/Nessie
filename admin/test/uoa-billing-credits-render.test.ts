@@ -137,7 +137,7 @@ const renderCredits = (
   }
   queryClient.setQueryData(billingCapabilityKey(null), {
     canManageBilling: credits.viewer.role === 'billing_manager',
-    canReadTeamUsage: false, canReadStatement: credits.viewer.role === 'billing_manager',
+    canReadTeamUsage: true, canReadStatement: credits.viewer.role === 'billing_manager',
     scope,
   })
   queryClient.setQueryData(billingCreditsKey(scope, 'en-GB'), credits)
@@ -399,10 +399,10 @@ test('the automatic top-up dialog, opened, exposes the real options and actions'
 
   assert.match(markup, /role="dialog"/)
   assert.match(markup, /Automatic top-up options/)
-  // On: what has been charged this month, once; no payment method, status or mechanism paragraph.
+  // The dialog explains the top-up policy and shows this month's charge without payment details.
   assert.ok(markup.includes(`Charged this month: ${automatic.charged_this_month.display}`))
   assert.ok(!markup.includes(automatic.payment_method.display))
-  assert.ok(!markup.includes(automatic.description))
+  assert.ok(markup.includes(automatic.description))
   const option = automatic.options[0]
   assert.ok(option)
   assert.ok(!markup.includes(option.label))

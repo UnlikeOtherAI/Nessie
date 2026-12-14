@@ -8,6 +8,7 @@ import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
+import { JSDOM } from 'jsdom'
 
 import { EmailMessageBody } from '../src/components/features/mailbox/EmailMessageBody.js'
 import { mailSenderAddress } from '../src/components/features/mailbox/mail-sender.js'
@@ -161,7 +162,10 @@ test('MailConversation puts newest messages first and shows own remote images wh
   assert.doesNotMatch(ownMarkup, /Remote images are blocked/)
   assert.doesNotMatch(ownMarkup, /Load images/)
   assert.doesNotMatch(ownMarkup, /data-blocked-src=/)
-  assert.match(ownMarkup, /src="https:\/\/kilomayo\.example\/sig\.png"/)
+  const frameSource = JSDOM.fragment(ownMarkup).querySelector('iframe')?.getAttribute('srcdoc')
+  assert.ok(frameSource)
+  const ownImage = JSDOM.fragment(frameSource).querySelector('img')
+  assert.equal(ownImage?.getAttribute('src'), 'https://kilomayo.example/sig.png')
 
   assert.equal(mailSenderAddress('robin.volf@kilomayo.com'), 'robin.volf@kilomayo.com')
   assert.equal(mailSenderAddress('"Robin Volf" <Robin.Volf@KiloMayo.com>'), 'robin.volf@kilomayo.com')

@@ -282,7 +282,7 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       assert.equal(fileBody.content, 'Shared file: pasted-text.txt')
       assert.deepEqual(fileBody.attachmentIds, [fileAttachmentId])
       assert.equal(fileDraft.text, 'keep this draft')
-      assert.equal(fileDraft.attachments[0].attachmentId, 'file-attachment')
+      assert.equal(fileDraft.attachments[0].attachmentId, fileAttachmentId)
       assert.equal(fileDraft.sendAttempt.clientMessageId, fileBody.clientMessageId)
       calls[5]?.response.reject(new TypeError('offline'))
       await act(async () => { await fileSend })

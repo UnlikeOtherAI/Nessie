@@ -174,8 +174,9 @@ test('a person’s own subscriptions lead the list, under a heading of their own
     ])
     // The catalogue underneath says whose money it spends, which it only has to
     // do once there is a section above it.
-    assert.ok(lines.indexOf('Ledger models') > lines.indexOf('Your AI plans'))
-    assert.ok(lines.indexOf('GPT-5.2') > lines.indexOf('Ledger models'))
+    const organisationModels = lines.indexOf('Your organisation’s models')
+    assert.ok(organisationModels > lines.indexOf('Your AI plans'))
+    assert.ok(lines.indexOf('GPT-5.2') > organisationModels)
   } finally {
     await picker.close()
   }

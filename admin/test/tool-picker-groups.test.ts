@@ -30,7 +30,7 @@ const groups: DesignerToolGroup[] = [
     name: 'Conversation',
     tools: [tool('send_message', 'Conversation'), tool('react', 'Conversation')],
   },
-  { name: 'Executors', tools: [tool('executor_list', 'Executors')] },
+  { name: 'Computers', tools: [tool('executor_list', 'Computers')] },
 ]
 
 const picker = (readOnly = false) =>
@@ -49,7 +49,7 @@ test('every group is closed at rest, so the picker opens as an index', () => {
 
   // The headings and their counts are all that renders…
   assert.match(html, /Conversation/)
-  assert.match(html, /Executors/)
+  assert.match(html, /Computers/)
   assert.match(html, /2\/2 enabled/)
   assert.match(html, /aria-expanded="false"/)
   // …and none of the switches behind them.
@@ -76,12 +76,13 @@ test('the picker renders one section per declared category, in the shared order'
   // The vocabulary is the order; a surface that re-sorted it would disagree
   // with every other list of tools.
   const html = markup()
-  const positions = ['Conversation', 'Executors'].map((name) => html.indexOf(name))
+  const positions = ['Conversation', 'Computers'].map((name) => html.indexOf(name))
   assert.ok(positions.every((position) => position >= 0))
   assert.deepEqual([...positions].sort((a, b) => a - b), positions)
 
   const labels = TOOL_CATEGORIES.map((category) => category.label)
-  assert.ok(labels.indexOf('Conversation') < labels.indexOf('Executors'))
+  assert.ok(labels.includes('Computers'))
+  assert.ok(labels.indexOf('Conversation') < labels.indexOf('Computers'))
 })
 
 // Opening a section is the only way to see the controls, and the control is
@@ -122,7 +123,7 @@ const openFirstSection = async (readOnly: boolean) => {
     heading.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }))
   })
 
-  const switches = [...container.querySelectorAll('[role="switch"]')] as HTMLButtonElement[]
+  const switches = [...container.querySelectorAll<HTMLButtonElement>('div[id^="agent-tool-"] [role="switch"]')]
   const cleanup = async () => {
     await React.act(async () => {
       root.unmount()
