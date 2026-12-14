@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
 
 import { AgentStoreSection } from '../../src/components/features/agent-store/AgentStoreSection'
-import { AppsCatalogue } from '../../src/components/features/apps/AppsCatalogue'
+import { AppsPage } from '../../src/pages/AppsPage'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { AgentStoreReviewPage } from '../../src/pages/admin/AgentStoreReviewPage'
@@ -95,7 +95,7 @@ const framed = (body: ReactNode) => {
 const WhenSignedIn = ({ children }: { children: ReactNode }) =>
   (useTeamContentContext().key === null ? null : <>{children}</>)
 
-const entry = params.get('at') ?? (scenario === 'apps' ? '/apps-fixture' : '/admin/agent-store')
+const entry = params.get('at') ?? (scenario === 'apps' ? '/apps-fixture?tier=all' : '/admin/agent-store')
 
 const routeDefinitions = [
   ...(navigationJourney ? [{ element: framed(<NavigationAgentDestination />), path: '/admin/agents/:agentId' }] : []),
@@ -107,7 +107,7 @@ const routeDefinitions = [
     element: (
       <main className="min-h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
         <div className="flex h-screen flex-col" data-testid="apps-fixture-root">
-          <AppsCatalogue onAddCustomApp={() => undefined} />
+          <AppsPage />
         </div>
       </main>
     ),

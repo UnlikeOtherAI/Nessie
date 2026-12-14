@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Połącz usługę w Aplikacjach",
     "steps": [
-      "Otwórz <strong>Aplikacje › Publiczny sklep</strong> i wyszukaj usługę. Jeśli dostawca, któremu ufasz, podał zdalny adres MCP, wybierz <strong>Dodaj własną aplikację</strong>, wklej adres HTTPS do <strong>Adres aplikacji</strong> i wybierz <strong>Dodaj aplikację</strong>.",
+      "Wyszukiwarka znajduje się u góry strony aplikacji. Otwórz <strong>Aplikacje › Publiczny sklep</strong> i wyszukaj usługę. Jeśli dostawca, któremu ufasz, podał zdalny adres MCP, wybierz <strong>Dodaj własną aplikację</strong>, wklej adres HTTPS do <strong>Adres aplikacji</strong> i wybierz <strong>Dodaj aplikację</strong>.",
       "Na liście aplikacji wybierz <strong>Połącz dla siebie</strong>, aby używać jej w swoich rozmowach. Jeśli aplikacja oferuje <strong>Połącz dla projektu lub kanału</strong>, wybierz to, aby skonfigurować połączenie dla tego projektu lub kanału.",
       "Przejrzyj połączenie i ukończ logowanie dostawcy. Jeśli aplikacja prosi o klucz, wybierz <strong>Dodaj klucz</strong> i wprowadź go w <strong>Klucz API lub token</strong>. Nessie przechowuje go zaszyfrowany i nie wyświetla go ponownie.",
       "Dla połączenia projektu lub kanału użyj <strong>Agents z dostępem</strong>, aby wybrać, które agenty mogą go używać."

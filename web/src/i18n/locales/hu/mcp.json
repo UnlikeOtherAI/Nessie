@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Szolgáltatás csatlakoztatása az Alkalmazásokban",
     "steps": [
-      "Nyisd meg az <strong>Alkalmazások › Nyilvános áruház</strong> menüt, és keress rá a szolgáltatásra. Ha egy megbízható szolgáltató távoli MCP-címet adott, válaszd az <strong>Egyéni alkalmazás hozzáadása</strong> lehetőséget, illeszd be a HTTPS-URL-t az <strong>Alkalmazás címe</strong> mezőbe, majd válaszd az <strong>Alkalmazás hozzáadása</strong> lehetőséget.",
+      "A keresőt az alkalmazások oldalának tetején találja. Nyisd meg az <strong>Alkalmazások › Nyilvános áruház</strong> menüt, és keress rá a szolgáltatásra. Ha egy megbízható szolgáltató távoli MCP-címet adott, válaszd az <strong>Egyéni alkalmazás hozzáadása</strong> lehetőséget, illeszd be a HTTPS-URL-t az <strong>Alkalmazás címe</strong> mezőbe, majd válaszd az <strong>Alkalmazás hozzáadása</strong> lehetőséget.",
       "Az alkalmazás listáján válaszd a <strong>Csatlakoztatás magadnak</strong> lehetőséget a saját beszélgetéseidben való használathoz. Ha az alkalmazás felajánlja a <strong>Csatlakoztatás projekthez vagy csatornához</strong> lehetőséget, válaszd ezt az adott projekt vagy csatorna kapcsolatának beállításához.",
       "Nézd át a kapcsolatot, és fejezd be a szolgáltató bejelentkezését. Ha az alkalmazás kulcsot kér, válaszd a <strong>Kulcs hozzáadása</strong> lehetőséget, és add meg az <strong>API-kulcs vagy jogkivonat</strong> mezőben. A Nessie titkosítva tárolja, és többé nem jeleníti meg.",
       "Projekt- vagy csatornakapcsolatnál a <strong>Hozzáféréssel rendelkező ügynökök</strong> segítségével válaszd ki, mely ügynökök használhatják."

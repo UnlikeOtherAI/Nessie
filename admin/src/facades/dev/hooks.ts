@@ -1,5 +1,6 @@
 import {
   DevEnvironmentSchema,
+  T3ComputersSchema,
   DevEnvironmentsResponseSchema,
   DevMachineSettingsSchema,
   DevMachinesResponseSchema,
@@ -63,6 +64,21 @@ export const useDevSessionLogOlder = (sessionId: string) =>
     mutationFn: (api, before: string) =>
       api.get(`/api/v1/executors/dev/sessions/${encodeURIComponent(sessionId)}/log?before=${encodeURIComponent(before)}`, DevSessionLogSchema),
   })
+
+export const useT3Computers = (enabled: boolean) => {
+  const api = useApiClient()
+  const context = useContextKey()
+  const query = useQuery({
+    queryKey: devKeys.t3Computers(context),
+    enabled,
+    gcTime: 0,
+    retry: false,
+    queryFn: () => api.get('/api/v1/executors/dev/machines/t3-connect', T3ComputersSchema),
+    refetchInterval: LIVE_RECHECK_MS,
+    refetchIntervalInBackground: false,
+  })
+  return enabled && !query.isError && !query.isPlaceholderData ? query.data ?? [] : []
+}
 
 export const useDevMachines = (enabled = true) => {
   const context = useContextKey()

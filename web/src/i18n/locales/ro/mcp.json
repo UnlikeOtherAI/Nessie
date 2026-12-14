@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Conectați un serviciu în Aplicații",
     "steps": [
-      "Deschideți <strong>Apps › Magazin public</strong> și căutați serviciul. Dacă un furnizor în care aveți încredere a furnizat o adresă MCP la distanță, alegeți <strong>Adăugați o aplicație personalizată</strong>, inserați adresa URL HTTPS în <strong>Adresa aplicației</strong> și selectați <strong>Adăugați aplicație</strong>.",
+      "Căutați în partea de sus a paginii de aplicații. Deschideți <strong>Apps › Magazin public</strong> și căutați serviciul. Dacă un furnizor în care aveți încredere a furnizat o adresă MCP la distanță, alegeți <strong>Adăugați o aplicație personalizată</strong>, inserați adresa URL HTTPS în <strong>Adresa aplicației</strong> și selectați <strong>Adăugați aplicație</strong>.",
       "Pe lista aplicației, alegeți <strong>Connect pentru you</strong> pentru a o utiliza în propriile conversații. Dacă aplicația oferă <strong>Connect pentru un proiect sau canal</strong>, alegeți-o pentru a configura o conexiune pentru acel proiect sau canal.",
       "Examinați conexiunea și finalizați autentificarea furnizorului. Dacă aplicația solicită o cheie, alegeți <strong>Adăugați cheia</strong> și introduceți-o în cheia <strong>API sau token</strong>. Nessie îl stochează criptat și nu îl afișează din nou.",
       "Pentru un proiect sau o conexiune la canal, utilizați <strong>Agents cu access</strong> pentru a alege ce agenți îl pot folosi."

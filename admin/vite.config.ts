@@ -82,7 +82,11 @@ type FixtureSpec = {
 const E2E_FIXTURES: readonly FixtureSpec[] = [
   { env: 'NESSIE_CHAT_SURFACE_E2E_FIXTURE', optimizeDeps: ['index.html'], sourceAlias: true },
   { env: 'NESSIE_MEMBER_MANAGEMENT_E2E_FIXTURE', inputs: { memberManagement: 'e2e/member-management/index.html' }, optimizeDeps: ['e2e/member-management/index.html'], sourceAlias: true },
-  { env: 'NESSIE_APP_CONNECT_SCOPE_E2E_FIXTURE', inputs: { appConnectScope: 'e2e/app-connect-scope/index.html' }, sourceAlias: true },
+  {
+    env: 'NESSIE_APP_CONNECT_SCOPE_E2E_FIXTURE',
+    inputs: { appCatalogue: 'e2e/app-connect-scope/catalogue.html', appConnectScope: 'e2e/app-connect-scope/index.html' },
+    sourceAlias: true,
+  },
   { env: 'NESSIE_AGENT_PROPOSAL_CARD_E2E_FIXTURE', inputs: { agentProposalCard: 'e2e/agent-proposal-card/index.html' } },
   { env: 'NESSIE_AGENT_TRIGGERS_E2E_FIXTURE', inputs: { agentTriggers: 'e2e/agent-triggers/index.html' } },
   { env: 'NESSIE_CHANNEL_AGENT_CONTROLS_E2E_FIXTURE', inputs: { channelAgentControls: 'e2e/channel-agent-controls/index.html' } },

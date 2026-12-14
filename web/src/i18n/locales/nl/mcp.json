@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Een dienst verbinden in Apps",
     "steps": [
-      "Open <strong>Apps › Openbare store</strong> en zoek de dienst. Heeft een vertrouwde provider een extern MCP-adres gegeven, kies dan <strong>Aangepaste app toevoegen</strong>, plak de HTTPS-URL in <strong>Appadres</strong> en selecteer <strong>App toevoegen</strong>.",
+      "Zoek bovenaan de pagina Apps. Open <strong>Apps › Openbare store</strong> en zoek de dienst. Heeft een vertrouwde provider een extern MCP-adres gegeven, kies dan <strong>Aangepaste app toevoegen</strong>, plak de HTTPS-URL in <strong>Appadres</strong> en selecteer <strong>App toevoegen</strong>.",
       "Kies op de appvermelding <strong>Voor jou verbinden</strong> om die in je eigen gesprekken te gebruiken. Biedt de app <strong>Voor een project of kanaal verbinden</strong>, kies die dan om een verbinding voor dat project of kanaal in te stellen.",
       "Controleer de verbinding en rond het inloggen bij de provider af. Vraagt de app om een sleutel, kies dan <strong>De sleutel toevoegen</strong> en voer die in bij <strong>API-sleutel of token</strong>. Nessie slaat hem versleuteld op en toont hem niet opnieuw.",
       "Gebruik bij een project- of kanaalverbinding <strong>Agents met toegang</strong> om te kiezen welke agents die mogen gebruiken."

@@ -8313,6 +8313,11 @@ model Executor {
   /// SQL NULL means this executor has never reported, which is a different
   /// fact from an empty array: that is a daemon that reports and names no
   /// server. Nothing may collapse the two.
+  /// Last signed T3 Connect suggestion, scoped to the current private pairing.
+  t3SessionFeed          ExecutorT3SessionFeed?
+  t3SessionsServiceOnly  Boolean                       @default(false) @map("t3_sessions_service_only")
+  t3ConnectHost          String?                         @map("t3_connect_host")
+  t3ConnectObservedAt    DateTime?                       @map("t3_connect_observed_at")
   localMcp               Json?                           @map("local_mcp")
   monitorCiphertext     String?                         @map("monitor_ciphertext") @db.Text
   monitorObservedAt     DateTime?                       @map("monitor_observed_at")
@@ -8379,6 +8384,20 @@ model Executor {
   @@index([projectId])
   @@index([pairingOwnerUserId])
   @@map("executors")
+}
+
+/// The pairing owner's opt-in. The encrypted list is never part of computer inventory.
+model ExecutorT3SessionFeed {
+  executorId String @id @map("executor_id") @db.Uuid
+  executor   Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+  ownerId    String @map("owner_id") @db.Uuid
+  teamId     String @map("team_id") @db.Uuid
+  key        String @default(uuid()) @db.Uuid
+  digest     String?
+  ciphertext String? @db.Text
+  requestedUntil DateTime? @map("requested_until")
+
+  @@map("executor_t3_session_feeds")
 }
 
 /// Sharing belongs to one selected team; members only receive use access.

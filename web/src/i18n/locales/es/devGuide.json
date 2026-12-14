@@ -128,11 +128,11 @@
   },
   "connect": {
     "title": "Conectar T3 Code",
-    "intro": "Cada desarrollador lo hace una vez para su propio T3 Code. Necesitas T3 Code instalado y con la sesión iniciada en tu máquina, y esa máquina conectada a Nessie con Nessie Computer.",
+    "intro": "En Administración → Equipos, abre Sesiones en tu equipo privado y activa Mostrar sesiones de T3. Mientras T3 Code y Nessie Computer estén en ejecución, solo tú verás la lista, sin volver a iniciar sesión. Para que los agentes inicien hilos, sigue estos pasos.",
     "steps": [
       "En T3 Code en esa máquina, abre <strong>Settings → Sharing & access</strong> y activa <strong>T3 Connect</strong> para que Nessie pueda llegar a él por internet. En un host de línea de comandos, ejecuta <code>t3 up</code> y elige T3 Connect.",
-      "Copia la dirección del entorno: en T3 Code, en <strong>Settings → Environments</strong>, abre el menú del entorno y elige <strong>Copy MCP URL</strong>. Nessie necesita la parte del host, sin <code>https://</code> ni <code>/mcp</code>.",
-      "En Nessie, abre <strong>Dev → Máquinas</strong> y pulsa <strong>Conectar T3 Code</strong> en la sección <strong>T3 Code</strong>. Se abre T3 Code en <strong>Administración › Aplicaciones y conexiones</strong>. Escribe el host y conecta.",
+      "En Nessie, abre <strong>Dev → Máquinas</strong> y pulsa <strong>Conectar T3 Code</strong> en la sección <strong>T3 Code</strong>.",
+      "Elige un servidor detectado por Nessie Computer o pega la URL de MCP de T3 Code y conéctate. Copia la dirección del entorno: en T3 Code, en <strong>Settings → Environments</strong>, abre el menú del entorno y elige <strong>Copy MCP URL</strong>.",
       "T3 Code abre una página de inicio de sesión que nombra a Nessie. Apruébala con un código de emparejamiento de <strong>Settings → Sharing & access</strong> o desde un navegador que ya tenga la sesión de T3 Code iniciada. Elige <strong>Supervised</strong> o un modo con más acceso: <strong>Read only</strong> no permite a Nessie iniciar hilos.",
       "De vuelta en <strong>Dev → Máquinas</strong>, la sección T3 Code indica que tu T3 Code está conectado pero Dev aún no lo usa. Pulsa <strong>Usar para Dev</strong>.",
       "En <strong>Se ejecuta en</strong>, elige el ordenador en el que se ejecuta T3 Code. El horario, el límite de sesiones y la pausa de ese ordenador se aplican entonces a los hilos que los agentes inicien allí.",

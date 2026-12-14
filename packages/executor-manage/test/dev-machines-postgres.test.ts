@@ -9,6 +9,7 @@ import { devRunningCount } from '../src/dev-machine-state.js'
 import { devSessionInputPaused } from '../src/dev-session-slots.js'
 import { readDevAgentCapacity } from '../src/dev-agent-capacity.js'
 import { encryptExecutorCommandJson } from '../src/executor-command-codec.js'
+import { setT3SessionList, readT3SessionLists } from '../src/t3-local-sessions.js'
 import { devMachineSettings, readDevMachines } from '../src/dev-machines.js'
 import { setExecutorAgentAccess } from '../src/executor-direct-access.js'
 import { changeDevPause } from '../src/dev-pause.js'
@@ -60,6 +61,28 @@ dbTest('machine administrators can edit and pause only inside the pairing team',
       assert.equal(offers[0]?.sessionId, sessionId)
       assert.ok((await changeDevPause(db, secret, adminContext, executorId, null))?.resumed)
     } finally { await db.team.delete({ where: { id: otherTeam.id } }) }
+  } finally { await world.cleanup(); await db.$disconnect() }
+})
+
+dbTest('local T3 sessions are off by default and only the pairing owner in the selected team can switch them on', async () => {
+  const db = leaseTestPrisma()
+  const world = await seedLeaseWorld(db, { scope: 'private' })
+  try {
+    const { adminContext: owner, executorId, holderContext: shared } = world
+    await db.teamMember.create({ data: { teamId: owner.tenant.teamId!, userId: world.adminId, role: 'owner' } })
+    const outside = { ...owner, tenant: { ...owner.tenant, teamId: randomUUID() } }
+    assert.equal((await readT3SessionLists(db, secret, owner, executorId))[0]?.enabled, false)
+    assert.equal(await setT3SessionList(db, owner, executorId, true), true)
+    const first = await db.executorT3SessionFeed.findUniqueOrThrow({ where: { executorId } })
+    for (const reader of [shared, outside]) {
+      assert.deepEqual(await readT3SessionLists(db, secret, reader, executorId), [])
+      assert.equal(await setT3SessionList(db, reader, executorId, false), false)
+    }
+    assert.equal((await readT3SessionLists(db, secret, owner))[0]?.enabled, true)
+    assert.equal(await setT3SessionList(db, owner, executorId, false), true)
+    assert.equal(await db.executorT3SessionFeed.findUnique({ where: { executorId } }), null)
+    assert.equal(await setT3SessionList(db, owner, executorId, true), true)
+    assert.notEqual((await db.executorT3SessionFeed.findUniqueOrThrow({ where: { executorId } })).key, first.key)
   } finally { await world.cleanup(); await db.$disconnect() }
 })
 

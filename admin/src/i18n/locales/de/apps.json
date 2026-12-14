@@ -579,6 +579,7 @@
     "setup": "Lesen Sie GA4-Berichte und verwalten Sie Properties, Datenstreams, Schlüsselereignisse und benutzerdefinierte Definitionen. Melden Sie sich bei Google an und prüfen Sie die Berechtigungen. Verbinden Sie ein Konto mit reinem Lesezugriff erneut, um Änderungen zu erlauben."
   },
   "fields": {
+    "t3Host": "Wähle einen Computer oder füge die MCP-URL aus T3 Code ein.",
     "optional": "{{label}} (optional)",
     "required": "Geben Sie das ein, um die Verbindung herzustellen.",
     "unreachable": "Nessie kann diese Adresse nicht erreichen. Prüfen Sie sie und versuchen Sie es erneut.",

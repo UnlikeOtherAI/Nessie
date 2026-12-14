@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Prijunkite paslaugą skiltyje Programos",
     "steps": [
-      "Atidarykite <strong>Programos › Vieša parduotuvė</strong> ir ieškokite paslaugos. Jei patikimas teikėjas pateikė nuotolinį MCP adresą, pasirinkite <strong>Pridėti pasirinktinę programą</strong>, įklijuokite HTTPS URL į <strong>Programos adresas</strong> ir pasirinkite <strong>Pridėti programą</strong>.",
+      "Ieškokite programėlių puslapio viršuje. Atidarykite <strong>Programos › Vieša parduotuvė</strong> ir ieškokite paslaugos. Jei patikimas teikėjas pateikė nuotolinį MCP adresą, pasirinkite <strong>Pridėti pasirinktinę programą</strong>, įklijuokite HTTPS URL į <strong>Programos adresas</strong> ir pasirinkite <strong>Pridėti programą</strong>.",
       "Programos įraše pasirinkite <strong>Prijungti jums</strong>, kad naudotumėte ją savo pokalbiuose. Jei programa siūlo <strong>Prijungti projektui arba kanalui</strong>, pasirinkite tai, kad nustatytumėte ryšį tam projektui arba kanalui.",
       "Peržiūrėkite ryšį ir užbaikite teikėjo prisijungimą. Jei programa prašo rakto, pasirinkite <strong>Pridėti raktą</strong> ir įveskite jį skiltyje <strong>API raktas arba žetonas</strong>. Nessie jį saugo užšifruotą ir daugiau nerodo.",
       "Projekto arba kanalo ryšiui naudokite <strong>Agentai, turintys prieigą</strong>, kad pasirinktumėte, kurie agentai gali jį naudoti."

@@ -579,6 +579,7 @@
     "setup": "Read GA4 reports and manage properties, data streams, key events and custom definitions. Sign in to Google and review the permissions. Reconnect an existing read-only account to allow edits."
   },
   "fields": {
+    "t3Host": "Choose a computer or paste the MCP URL from T3 Code.",
     "optional": "{{label}} (optional)",
     "required": "Enter this to connect.",
     "unreachable": "Nessie cannot reach this address. Check it and try again.",

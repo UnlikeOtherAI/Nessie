@@ -33,13 +33,14 @@ export const RetainedImportDoorway = ({ executorId, onOpen }: { executorId?: str
   const [params] = useSearchParams()
   const context = useTeamContentContext()
   const [choosing, setChoosing] = useState(false)
-  const open = params.get('source') === 't3' || params.has('retainedEnrollment') || params.has('retainedGrant')
+  const open = (choosing && params.get('source') === 't3') || params.has('retainedImport')
+    || params.has('retainedEnrollment') || params.has('retainedGrant')
   if (executorId && open) return <RetainedImportPanel key={`${context.generation}:${executorId}`} executorId={executorId} />
   return <div>
     <button className="admin-button admin-button-secondary" type="button" onClick={() => {
-      if (!executorId) { setChoosing(true); return }
-      onOpen()
+      setChoosing(true)
+      if (executorId) onOpen()
     }}>{t('retainedImport.discover')}</button>
-    {choosing ? <ComputerChoice onClose={() => setChoosing(false)} /> : null}
+    {choosing && !executorId ? <ComputerChoice onClose={() => setChoosing(false)} /> : null}
   </div>
 }

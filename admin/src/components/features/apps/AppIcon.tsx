@@ -1,9 +1,11 @@
+import type { ReactNode } from 'react'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
 import { IdentityTile } from '../../primitives/IdentityTile'
 import { appIconInitials } from './app-card-presentation'
 
 type AppIconProps = {
+  fallbackIcon?: ReactNode
   displayName: string
   /** Always a Nessie-served path; an upstream URL never reaches this component. */
   iconUrl: string | null
@@ -39,7 +41,7 @@ const TILE_PX = {
  * an error state. The tile itself is the shared `IdentityTile`, so an app mark
  * is the same shape as the agent avatar beside it.
  */
-export const AppIcon = ({ displayName, iconUrl, size }: AppIconProps) => {
+export const AppIcon = ({ displayName, fallbackIcon, iconUrl, size }: AppIconProps) => {
   const { token } = useAuthSession()
   const objectUrl = useAuthedObjectUrlFromPath(iconUrl, token)
   const dimension = typeof size === 'number' ? size : TILE_PX[size]
@@ -49,7 +51,7 @@ export const AppIcon = ({ displayName, iconUrl, size }: AppIconProps) => {
       background="var(--panel-soft)"
       border
       color="var(--tx2)"
-      fallback={{ kind: 'initials', text: appIconInitials(displayName) }}
+      fallback={fallbackIcon ? { kind: 'icon', icon: fallbackIcon } : { kind: 'initials', text: appIconInitials(displayName) }}
       fit="contain"
       imageUrl={objectUrl}
       label={displayName}

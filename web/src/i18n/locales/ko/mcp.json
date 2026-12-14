@@ -14,7 +14,7 @@
   "connectService": {
     "title": "앱에서 서비스 연결",
     "steps": [
-      "<strong>앱 › 공개 스토어</strong>를 열고 서비스를 검색하세요. 신뢰하는 제공자가 원격 MCP 주소를 제공했다면 <strong>사용자 지정 앱 추가</strong>를 선택하고 HTTPS URL을 <strong>앱 주소</strong>에 붙여 넣은 다음 <strong>앱 추가</strong>를 선택하세요.",
+      "앱 페이지 상단에서 검색하세요. <strong>앱 › 공개 스토어</strong>를 열고 서비스를 검색하세요. 신뢰하는 제공자가 원격 MCP 주소를 제공했다면 <strong>사용자 지정 앱 추가</strong>를 선택하고 HTTPS URL을 <strong>앱 주소</strong>에 붙여 넣은 다음 <strong>앱 추가</strong>를 선택하세요.",
       "앱 목록에서 자신의 대화에 사용하려면 <strong>나에게 연결</strong>을 선택하세요. 앱에 <strong>프로젝트 또는 채널에 연결</strong>이 표시되면 해당 프로젝트 또는 채널에 연결하도록 선택하세요.",
       "연결을 검토하고 제공자의 로그인을 완료하세요. 앱에서 키를 요청하면 <strong>키 추가</strong>를 선택하고 <strong>API 키 또는 토큰</strong>에 입력하세요. Nessie는 이를 암호화해 저장하며 다시 표시하지 않습니다.",
       "프로젝트 또는 채널 연결의 경우 <strong>액세스 권한이 있는 에이전트</strong>를 사용해 사용할 에이전트를 선택하세요."

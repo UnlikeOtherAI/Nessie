@@ -14,7 +14,7 @@
   "connectService": {
     "title": "Qabbad servizz fl-Apps",
     "steps": [
-      "Iftaħ <strong>Apps › Ħanut pubbliku</strong> u fittex is-servizz. Jekk fornitur li tafda pprovda indirizz MCP remot, agħżel <strong>Żid app personalizzata</strong>, waħħal l-URL HTTPS f’<strong>Indirizz tal-app</strong> u agħżel <strong>Żid app</strong>.",
+      "Fittex fin-naħa ta’ fuq tal-paġna tal-apps. Iftaħ <strong>Apps › Ħanut pubbliku</strong> u fittex is-servizz. Jekk fornitur li tafda pprovda indirizz MCP remot, agħżel <strong>Żid app personalizzata</strong>, waħħal l-URL HTTPS f’<strong>Indirizz tal-app</strong> u agħżel <strong>Żid app</strong>.",
       "Fil-lista tal-app, agħżel <strong>Qabbad għalik</strong> biex tużaha fil-konverżazzjonijiet tiegħek. Jekk l-app toffri <strong>Qabbad għal proġett jew kanal</strong>, agħżelha biex twaqqaf konnessjoni għal dak il-proġett jew kanal.",
       "Irrevedi l-konnessjoni u lesti d-dħul tal-fornitur. Jekk l-app titlob ċavetta, agħżel <strong>Żid iċ-ċavetta</strong> u daħħalha f’<strong>Ċavetta jew token tal-API</strong>. Nessie taħżinha kriptata u ma turihiex mill-ġdid.",
       "Għal konnessjoni ta’ proġett jew kanal, uża <strong>Aġenti b’aċċess</strong> biex tagħżel liema aġenti jistgħu jużawha."
