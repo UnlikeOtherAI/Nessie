@@ -1,6 +1,7 @@
 (function () {
   const OPEN_EVENT = 'nessie:desktop-notification-open'
   const notificationRoutes = new Map()
+  const report = (fault) => void window.__nessieReportDesktopBridgeFault?.(fault)
 
   const stringFrom = (...values) => {
     for (const value of values) {
@@ -21,10 +22,15 @@
     : null
 
   const requestPermission = async () => {
-    const api = notificationApi()
-    if (!api || typeof api.isPermissionGranted !== 'function') return false
-    if (await api.isPermissionGranted()) return true
-    return (await api.requestPermission()) === 'granted'
+    try {
+      const api = notificationApi()
+      if (!api || typeof api.isPermissionGranted !== 'function') return false
+      if (await api.isPermissionGranted()) return true
+      return (await api.requestPermission()) === 'granted'
+    } catch (error) {
+      report('notification_permission')
+      throw error
+    }
   }
 
   // The path is retained on the window before the event fires: a click on
@@ -45,25 +51,30 @@
       await currentWindow?.unminimize?.()
       await currentWindow?.setFocus?.()
     } catch {
-      // The route is still actionable if window focus is unavailable.
+      report('notification_focus')
     }
   }
 
-  const registerNotificationClickHandler = () => {
+  const registerNotificationClickHandler = async () => {
     const api = notificationApi()
     if (!api || typeof api.onAction !== 'function' || window.__nessieDesktopNotificationClicks) {
       return
     }
 
     window.__nessieDesktopNotificationClicks = true
-    void api.onAction((event) => {
-      const notification = event && event.notification ? event.notification : event
-      const path = stringFrom(
-        notification && notification.extra && notification.extra.path,
-        notification && notificationRoutes.get(notification.id),
-      )
-      void focusDesktopWindow().finally(() => emitOpen(path))
-    }).catch(() => undefined)
+    try {
+      await api.onAction((event) => {
+        const notification = event && event.notification ? event.notification : event
+        const path = stringFrom(
+          notification && notification.extra && notification.extra.path,
+          notification && notificationRoutes.get(notification.id),
+        )
+        void focusDesktopWindow().finally(() => emitOpen(path))
+      })
+    } catch {
+      window.__nessieDesktopNotificationClicks = false
+      report('notification_listener')
+    }
   }
 
   const invoke = () => window.__TAURI__
@@ -80,19 +91,24 @@
     // badge, a taskbar overlay icon, or nothing at all. The window API is the
     // fallback for a shell that predates it.
     const invokeCommand = invoke()
+    let commandFailed = false
     if (invokeCommand) {
       try {
         return (await invokeCommand('desktop_set_badge', { count })) === true
       } catch {
-        // An older shell has no such command; try the window API below.
+        commandFailed = true
       }
     }
     const currentWindow = desktopWindow()
-    if (!currentWindow || typeof currentWindow.setBadgeCount !== 'function') return false
+    if (!currentWindow || typeof currentWindow.setBadgeCount !== 'function') {
+      if (commandFailed) report('notification_badge')
+      return false
+    }
     try {
       await currentWindow.setBadgeCount(count)
       return true
     } catch {
+      report('notification_badge')
       return false
     }
   }
@@ -116,9 +132,10 @@
       return true
     } catch {
       notificationRoutes.delete(id)
+      report('notification_send')
       return false
     }
   }
 
-  registerNotificationClickHandler()
+  void registerNotificationClickHandler()
 })()

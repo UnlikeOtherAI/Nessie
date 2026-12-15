@@ -7,6 +7,8 @@ use std::{
 };
 
 use tauri::{AppHandle, Manager};
+use crate::telemetry::capture_fault;
+use sentry::Level;
 
 use super::identity::{
     identity_from_store, record_connection_epoch, MachineIdentity, PlatformMachineIdentityStore,
@@ -55,6 +57,7 @@ impl DirectHostSupervisor {
             receipt_directory,
         );
         let mut child = command.spawn().map_err(|_| {
+            capture_fault("local_inference", "direct_host", "spawn", Level::Error);
             "Nessie Desktop could not start its protected local Ollama host.".to_owned()
         })?;
         let mut stdin = child.stdin.take().ok_or_else(|| {
@@ -66,7 +69,7 @@ impl DirectHostSupervisor {
             .is_err()
         {
             let _ = child.kill();
-            let _ = child.wait();
+            reap_failed_start(&mut child);
             return Err(
                 "Nessie Desktop could not provide local host material securely.".to_owned(),
             );
@@ -78,16 +81,17 @@ impl DirectHostSupervisor {
         let next_epoch = match wait_for_direct_host_ready(stdout, identity.connection_epoch) {
             Ok(epoch) => epoch,
             Err(error) => {
+                capture_fault("local_inference", "direct_host", "readiness", Level::Warning);
                 drop(stdin);
                 let _ = child.kill();
-                let _ = child.wait();
+                reap_failed_start(&mut child);
                 return Err(error);
             }
         };
         if let Err(error) = record_connection_epoch(&store, &identity, next_epoch) {
             drop(stdin);
             let _ = child.kill();
-            let _ = child.wait();
+            reap_failed_start(&mut child);
             return Err(error);
         }
         self.child = Some(child);
@@ -106,12 +110,23 @@ impl DirectHostSupervisor {
     }
 
     pub(super) fn is_running(&mut self) -> bool {
-        let running = matches!(self.child.as_mut().map(Child::try_wait), Some(Ok(None)));
-        if !running {
-            self.child.take();
-            self.parent_liveness.take();
+        let Some(child) = self.child.as_mut() else { return false; };
+        match child.try_wait() {
+            Ok(None) => true,
+            Ok(Some(status)) => {
+                if self.parent_liveness.take().is_some() {
+                    let level = if status.success() { Level::Warning } else { Level::Error };
+                    capture_fault("local_inference", "direct_host", "unexpected_exit", level);
+                }
+                self.child.take();
+                false
+            }
+            Err(_) => {
+                capture_fault("local_inference", "direct_host", "wait", Level::Warning);
+                // Keep the child until its exit can be confirmed.
+                true
+            }
         }
-        running
     }
 
     pub(super) fn host_context(&self) -> Result<(String, String), String> {
@@ -119,6 +134,12 @@ impl DirectHostSupervisor {
             (Some(host), Some(organization)) => Ok((host, organization)),
             _ => Err("Nessie Desktop could not verify the local host confirmation.".to_owned()),
         }
+    }
+}
+
+fn reap_failed_start(child: &mut Child) {
+    if child.wait().is_err() {
+        capture_fault("local_inference", "direct_host", "wait", Level::Warning);
     }
 }
 
@@ -165,7 +186,7 @@ fn parse_ready_epoch(line: &str, previous_epoch: u64) -> Result<u64, String> {
 
 fn wait_for_direct_host_ready(stdout: ChildStdout, previous_epoch: u64) -> Result<u64, String> {
     let (sender, receiver) = mpsc::sync_channel(1);
-    thread::spawn(move || {
+    thread::Builder::new().name("nessie-local-host-ready".into()).spawn(move || {
         let result = (|| {
             let mut reader = BufReader::new(stdout);
             let mut line = String::new();
@@ -175,7 +196,7 @@ fn wait_for_direct_host_ready(stdout: ChildStdout, previous_epoch: u64) -> Resul
             parse_ready_epoch(&line, previous_epoch)
         })();
         let _ = sender.send(result);
-    });
+    }).map_err(|_| "Nessie Desktop could not read local host state.".to_owned())?;
     receiver
         .recv_timeout(DIRECT_HOST_READY_TIMEOUT)
         .map_err(|_| "Nessie Desktop local host did not become ready in time.".to_owned())?
