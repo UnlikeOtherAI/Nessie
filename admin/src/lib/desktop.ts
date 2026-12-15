@@ -9,6 +9,7 @@ export type DesktopPlatform = 'linux' | 'macos' | 'windows'
 const DESKTOP_PLATFORMS: readonly DesktopPlatform[] = ['linux', 'macos', 'windows']
 
 type TauriWindow = Window & {
+  __nessieDesktopShell?: { distribution?: unknown }
   __nessieDirectUpdater?: unknown
   __TAURI__?: unknown
   __TAURI_INTERNALS__?: unknown
@@ -67,6 +68,13 @@ export const readDesktopPlatform = (): DesktopPlatform | null => {
   return DESKTOP_PLATFORMS.find((platform) => platform === published) ?? null
 }
 
-/** The shell publishes this only as a positive signal for direct-download builds. */
-export const desktopDistribution = (): 'direct' | undefined =>
-  isDesktopApp() && (window as TauriWindow).__nessieDirectUpdater === true ? 'direct' : undefined
+export const desktopDistribution = (): 'appstore' | 'direct' | 'linux' | undefined => {
+  if (!isDesktopApp()) return undefined
+  const shell = window as TauriWindow
+  const distribution = shell.__nessieDesktopShell?.distribution
+  if (distribution === 'appstore' || distribution === 'direct' || distribution === 'linux') {
+    return distribution
+  }
+  // Older shells publish only a positive signal for direct-download builds.
+  return shell.__nessieDirectUpdater === true ? 'direct' : undefined
+}

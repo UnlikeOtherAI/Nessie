@@ -98,7 +98,7 @@ test('route tags come from declarations and discard path parameters, queries and
   assert.equal(resolveAdminRouteTemplate(routes, '/unexpected/tenant-id'), '/*')
 })
 
-test('native surfaces and direct distribution use shell markers only', () => {
+test('native surfaces and distributions use shell markers only', () => {
   const original = Object.getOwnPropertyDescriptor(globalThis, 'window')
   const setWindow = (value: object) => {
     Object.defineProperty(globalThis, 'window', { configurable: true, value })
@@ -109,6 +109,15 @@ test('native surfaces and direct distribution use shell markers only', () => {
     assert.equal(desktop.surface, 'desktop-tauri')
     assert.equal(desktop.os, 'macos')
     assert.equal(desktop.distribution, 'direct')
+    for (const distribution of ['appstore', 'direct', 'linux']) {
+      setWindow({
+        __nessieDesktopPlatform: 'macos',
+        __nessieDesktopShell: { distribution },
+      })
+      assert.equal(adminReportingOptions(undefined, {}).distribution, distribution)
+    }
+    setWindow({ __nessieDesktopPlatform: 'macos', __nessieDesktopShell: { distribution: 'private@example.com' } })
+    assert.equal(adminReportingOptions(undefined, {}).distribution, undefined)
     for (const platform of ['ios', 'android']) {
       setWindow({ ReactNativeWebView: {}, __nessieNativeShell: { platform } })
       assert.equal(adminReportingOptions(undefined, {}).surface, `mobile-${platform}`)
