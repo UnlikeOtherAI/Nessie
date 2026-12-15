@@ -322,9 +322,8 @@ for (const lane of ['thread', 'user'] as const) {
 }
 
 for (const disconnect of ['viewer', 'provider'] as const) {
-  test(`canvas reports a ${disconnect} disconnect only when the provider drops the socket`, async (t) => {
+  test(`canvas reports only provider disconnects (${disconnect} closes first)`, { timeout: 15_000 }, async (t) => {
     const app = Fastify()
-    t.after(() => app.close())
     await app.register(websocket)
     app.addHook('onRequest', async (request) => { request.actorContext = actorContext })
     const cdpClosed = Promise.withResolvers<void>()
@@ -357,14 +356,14 @@ for (const disconnect of ['viewer', 'provider'] as const) {
       },
       prisma: {},
     } as unknown as RouteDeps)
-    await app.ready()
-    const socket = await app.injectWS(`/api/browser-sessions/${requestData}/canvas`)
-    t.after(() => socket.terminate())
-    await frameStarted.promise
-    const closed = once(socket, 'close')
+    const origin = await app.listen({ host: '127.0.0.1', port: 0 })
+    const socket = new WebSocket(`${origin.replace('http:', 'ws:')}/api/browser-sessions/${requestData}/canvas`)
+    t.after(async () => { socket.close(); await app.close() })
+    const closed = once(socket, 'close') as Promise<[CloseEvent]>
+    await Promise.race([frameStarted.promise, closed.then(([event]) => assert.fail(`Early close: ${event.code}`))])
     if (disconnect === 'viewer') socket.close(1000)
     else await disconnectCdp()
-    const [code] = await closed
+    const [{ code }] = await closed
     await cdpClosed.promise
     await new Promise<void>((resolve) => setImmediate(resolve))
     assert.equal(code, disconnect === 'viewer' ? 1000 : 1011)
