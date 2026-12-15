@@ -1,44 +1,71 @@
-// This extension is intentionally a typed native-messaging client, not a CDP
-// proxy. Release packaging pins its extension ID in the native-host manifest.
-const nativeHost = 'works.nessie.executor.browser'
-let port = null
-let tabId = null
+import { logExtensionFault } from './error-logging.js'
 
-const clear = async () => {
-  if (tabId !== null) await chrome.debugger.detach({ tabId }).catch(() => undefined)
-  tabId = null
-  port?.disconnect()
-  port = null
-  await chrome.action.setBadgeText({ text: '' })
+const nativeHost = 'works.nessie.executor.browser'
+let active = null
+
+const clear = async (session) => {
+  if (active !== session) return
+  active = null
+  session.port.disconnect()
+  await chrome.debugger.detach({ tabId: session.tabId }).catch(() => undefined)
+  // Badge operations on a removed tab can reject.
+  await chrome.action.setBadgeText({ text: '', tabId: session.tabId }).catch(() => undefined)
 }
 
-const post = (frame) => port?.postMessage(frame)
+const post = (session, frame) => {
+  if (active !== session) return
+  try {
+    session.port.postMessage(frame)
+  } catch {
+    logExtensionFault('native_post_failed')
+  }
+}
+
+const clearSafely = (session) => clear(session).catch(() => logExtensionFault('tab_cleanup_failed'))
 
 const attachCurrentTab = async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
-  if (!tab?.id || !/^https:\/\//.test(tab.url ?? '')) return
-  await clear()
-  tabId = tab.id
-  port = chrome.runtime.connectNative(nativeHost)
-  port.onDisconnect.addListener(() => { void clear() })
-  port.onMessage.addListener((frame) => { void handleNativeFrame(frame) })
-  await chrome.debugger.attach({ tabId }, '1.3')
-  await chrome.action.setBadgeText({ text: 'ON', tabId })
-  await chrome.action.setBadgeBackgroundColor({ color: '#b45309', tabId })
-  post({ type: 'connected_browser.tab_selected', tabId })
+  if (tab?.id === undefined || !/^https:\/\//.test(tab.url ?? '')) return
+  if (active) await clearSafely(active)
+  const port = chrome.runtime.connectNative(nativeHost)
+  const session = { port, tabId: tab.id }
+  active = session
+  port.onDisconnect.addListener(() => {
+    // Chrome exposes lastError only during this callback.
+    void chrome.runtime.lastError
+    void clearSafely(session)
+  })
+  port.onMessage.addListener((frame) => {
+    if (!frame || typeof frame.type !== 'string') {
+      logExtensionFault('native_frame_invalid')
+      return
+    }
+    if (frame.type === 'connected_browser.stop') {
+      void clearSafely(session)
+    } else if (['connected_browser.observe', 'connected_browser.act'].includes(frame.type)) {
+      // Only typed commands are accepted. No arbitrary DevTools calls are forwarded.
+      post(session, { type: 'connected_browser.rejected', reason: 'typed_handler_unavailable' })
+    }
+  })
+  try {
+    await chrome.debugger.attach({ tabId: session.tabId }, '1.3')
+    if (active !== session) {
+      if (active?.tabId !== session.tabId) await chrome.debugger.detach({ tabId: session.tabId }).catch(() => undefined)
+      return
+    }
+    await chrome.action.setBadgeText({ text: 'ON', tabId: session.tabId })
+    await chrome.action.setBadgeBackgroundColor({ color: '#b45309', tabId: session.tabId })
+    post(session, { type: 'connected_browser.tab_selected', tabId: session.tabId })
+  } catch {
+    if (active === session) logExtensionFault('tab_attach_failed')
+    await clearSafely(session)
+  }
 }
 
-const handleNativeFrame = async (frame) => {
-  // The daemon only sends a closed command vocabulary. Never forward a method,
-  // script, selector, or raw DevTools payload from native messaging.
-  if (!frame || frame.type === 'connected_browser.stop') return clear()
-  if (typeof frame?.type !== 'string' || !['connected_browser.observe', 'connected_browser.act'].includes(frame.type) || tabId === null) return
-  // A production build maps this closed request to dedicated extension handlers
-  // and returns a bounded frame. It must never relay arbitrary CDP commands.
-  post({ type: 'connected_browser.rejected', reason: 'typed_handler_unavailable' })
-}
-
-chrome.action.onClicked.addListener(() => { void attachCurrentTab() })
-chrome.tabs.onRemoved.addListener((closedTabId) => {
-  if (closedTabId === tabId) { post({ type: 'connected_browser.stopped' }); void clear() }
+chrome.action.onClicked.addListener(() => { void attachCurrentTab().catch(() => logExtensionFault('tab_attach_failed')) })
+chrome.tabs.onRemoved.addListener((tabId) => {
+  const session = active
+  if (session?.tabId !== tabId) return
+  post(session, { type: 'connected_browser.stopped' })
+  void clearSafely(session)
 })

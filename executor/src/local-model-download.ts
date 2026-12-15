@@ -1,3 +1,4 @@
+import { reportExecutorFault } from './error-reporting.js'
 import { createHash, randomUUID } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { mkdir, open, rename, rm, stat, statfs, readFile, writeFile } from 'node:fs/promises'
@@ -333,7 +334,11 @@ const asFilesystemFailure = (error: unknown): DownloadOutcome => {
 
 export const downloadModelFile = async (options: DownloadOptions): Promise<DownloadOutcome> => {
   try {
-    return await runDownload(options)
+    const outcome = await runDownload(options)
+    if (!outcome.ok && outcome.reason === 'digest_mismatch') {
+      reportExecutorFault('local_model_download', 'digest_mismatch')
+    }
+    return outcome
   } catch (error) {
     // mkdir, the metadata write, the promotion rename — any of them can fail,
     // and none of them should reach a caller as a rejected promise when every
@@ -357,6 +362,7 @@ const runDownload = async (options: DownloadOptions): Promise<DownloadOutcome> =
     }
     // Same length, wrong bytes. Without this the cache would answer "ready"
     // for a corrupted file on every future attempt, with no way back.
+    if (rehashed !== undefined) reportExecutorFault('local_model_download', 'cached_digest_mismatch')
     await removeQuietly(finalPath)
   }
 

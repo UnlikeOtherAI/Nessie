@@ -1,3 +1,4 @@
+import { executorFaultHandler } from '../error-reporting.js'
 import { createWriteStream } from 'node:fs'
 import { createInterface } from 'node:readline'
 
@@ -143,7 +144,9 @@ export const startAgentProcess = async (
   // an agent that has really gone is not there to kill, and no pid alive under
   // its number means no table read at all.
   const exited = context.control.identifySpawned === undefined ? ended : ended.then(async (result) => {
-    if (codingProcessIsAlive(identity.pid)) await context.control.killTree(identity).catch(() => undefined)
+    if (codingProcessIsAlive(identity.pid)) {
+      await context.control.killTree(identity).catch(executorFaultHandler('coding_session', 'process_tree_cleanup_failed'))
+    }
     return result
   })
   return {

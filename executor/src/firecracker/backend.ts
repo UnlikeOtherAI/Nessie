@@ -1,3 +1,5 @@
+import { executorFaultHandler, reportExecutorFault } from '../error-reporting.js'
+import { observeGuestChild, reportGuestSerialFault } from '../guest-vm-faults.js'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { constants } from 'node:fs'
 import { open, rm, stat } from 'node:fs/promises'
@@ -6,7 +8,6 @@ import { secureFirecrackerSocketDirectory } from '../guest-vm-artifacts.js'
 import {
   guestVmSessionProcess,
   stopChildProcess,
-  waitForChildExit,
   type ActiveGuestVmSessionProcess,
   type GuestVmBackend,
   type GuestVmBackendStartInput,
@@ -60,10 +61,19 @@ const spawnFirecracker: FirecrackerProcessSpawner = (path, argv, consolePath) =>
   void open(consolePath, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600)
     .then((handle) => {
       const sink = handle.createWriteStream()
-      child.stdout?.pipe(sink)
-      child.stderr?.pipe(sink)
+      const discardConsole = (error: unknown): void => {
+        reportExecutorFault('firecracker', 'console_write_failed', error)
+        child.stdout?.resume()
+        child.stderr?.resume()
+      }
+      sink.on('error', discardConsole)
+      child.stdout?.pipe(sink, { end: false })
+      child.stderr?.pipe(sink, { end: false })
+      child.once('close', () => sink.end())
+      if (child.stdout?.destroyed && child.stderr?.destroyed) sink.end()
     })
-    .catch(() => {
+    .catch((error: unknown) => {
+      reportExecutorFault('firecracker', 'console_open_failed', error)
       child.stdout?.resume()
       child.stderr?.resume()
     })
@@ -80,7 +90,7 @@ const awaitApiSocket = async (
 ): Promise<void> => {
   const deadline = now() + API_SOCKET_TIMEOUT_MS
   for (;;) {
-    if (child.exitCode !== null || child.signalCode !== null) {
+    if (child.pid === undefined || child.exitCode !== null || child.signalCode !== null) {
       throw new WorkspacePathError('The executor micro-VM exited before its control socket appeared.')
     }
     const info = await stat(apiSocketPath).catch(() => undefined)
@@ -142,14 +152,15 @@ type FirecrackerSessionResources = {
  * directory is a surviving capability.
  */
 const releaseSession = async (resources: FirecrackerSessionResources): Promise<void> => {
-  await resources.bridge?.close().catch(() => undefined)
-  await resources.channel?.close().catch(() => undefined)
-  if (resources.child) await stopChildProcess(resources.child, GRACEFUL_STOP_TIMEOUT_MS).catch(() => undefined)
+  const cleanupFailed = executorFaultHandler('firecracker', 'teardown_failed')
+  await resources.bridge?.close().catch(cleanupFailed)
+  await resources.channel?.close().catch(cleanupFailed)
+  if (resources.child) await stopChildProcess(resources.child, GRACEFUL_STOP_TIMEOUT_MS).catch(cleanupFailed)
   if (resources.socketDirectory) {
-    await rm(resources.socketDirectory, { force: true, recursive: true }).catch(() => undefined)
+    await rm(resources.socketDirectory, { force: true, recursive: true }).catch(cleanupFailed)
   }
   if (resources.imageDirectory) {
-    await rm(resources.imageDirectory, { force: true, recursive: true }).catch(() => undefined)
+    await rm(resources.imageDirectory, { force: true, recursive: true }).catch(cleanupFailed)
   }
 }
 
@@ -192,6 +203,7 @@ export const createFirecrackerBackend = (
         imageDirectory: images.directory,
         socketDirectory,
       }
+      let markStopping: (() => void) | undefined
       try {
         const child = spawnProcess(
           firecrackerPath,
@@ -199,7 +211,13 @@ export const createFirecrackerBackend = (
           input.consolePath,
         )
         resources.child = child
-        await awaitApiSocket(layout.apiSocketPath, child, now)
+        const lifecycle = observeGuestChild(child, 'firecracker')
+        markStopping = lifecycle.expectStop
+        const exitedBeforeReady = lifecycle.exited.then(() => {
+          throw new WorkspacePathError('The executor micro-VM stopped before it was ready.')
+        })
+        void exitedBeforeReady.catch(() => undefined)
+        await Promise.race([awaitApiSocket(layout.apiSocketPath, child, now), exitedBeforeReady])
         await configureFirecrackerMicroVm(layout.apiSocketPath, {
           bootArgs: guestBootArgs({
             egress: Boolean(input.egressGatewaySocketPath),
@@ -229,15 +247,17 @@ export const createFirecrackerBackend = (
         // and never authenticates, and neither may hold a session open.
         const guest = await Promise.race([
           resources.channel.connected,
+          exitedBeforeReady,
           delay(input.readyTimeoutMs).then(() => {
             throw new WorkspacePathError('The executor guest did not open its control channel in time.')
           }),
         ])
         const control = new GuestVmControlClient(guest.input, guest.output)
-        await control.waitForReady(input.readyTimeoutMs)
+        await Promise.race([control.waitForReady(input.readyTimeoutMs), exitedBeforeReady])
         let stopping: Promise<void> | undefined
-        const closed = waitForChildExit(child).finally(async () => {
+        const closed = lifecycle.exited.finally(async () => {
           control.close()
+          await reportGuestSerialFault(input.consolePath)
           await releaseSession({ ...resources, child: undefined })
         })
         const stop = async (): Promise<void> => {
@@ -246,6 +266,7 @@ export const createFirecrackerBackend = (
             // init returns on EOF. SendCtrlAltDel is the documented graceful
             // action and is attempted anyway, but it is Intel/AMD only, so its
             // refusal must never become the session's failure.
+            lifecycle.expectStop()
             guest.input.end()
             await sendFirecrackerCtrlAltDel(layout.apiSocketPath).catch(() => undefined)
             await Promise.race([closed, delay(GRACEFUL_STOP_TIMEOUT_MS)])
@@ -262,7 +283,9 @@ export const createFirecrackerBackend = (
           scanDrafts: (cursor) => control.scanDrafts(cursor),
         }
       } catch (error) {
+        markStopping?.()
         await releaseSession(resources)
+        await reportGuestSerialFault(input.consolePath)
         throw error
       }
     },
