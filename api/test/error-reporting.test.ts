@@ -10,6 +10,7 @@ import {
 import Fastify from 'fastify'
 import { z } from 'zod'
 
+import { createLifecycleState, runShutdown } from '../src/lifecycle.js'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import { registerActivityRoutes } from '../src/routes/activity.js'
 import { registerCommsWebhookRoutes } from '../src/routes/comms-webhooks.js'
@@ -23,7 +24,10 @@ const secret = 'private-bearer-fixture'
 const email = 'fixture@example.com'
 const requestData = 'private-request-fixture'
 const fail = async (): Promise<never> => {
-  throw new TypeError(`Bearer ${secret} for ${email} at C:\\Users\\PrivateFixture\\vault.key`)
+  const error = new TypeError(`Bearer ${secret} for ${email} at C:\\Users\\PrivateFixture\\vault.key`)
+  // Use a portable frame to exercise the sanitizer on Windows and POSIX.
+  error.stack = `${error.name}: ${error.message}\n    at fail (/Users/PrivateFixture/api/src/fault.ts:12:8)`
+  throw error
 }
 
 beforeEach(() => {
@@ -46,7 +50,7 @@ const assertSanitized = (event: ReportEvent | undefined): void => {
   assert.equal(event.request, undefined)
   assert.equal(event.user, undefined)
   assert.equal(event.exception?.values?.[0]?.type, 'TypeError')
-  assert.ok(event.exception?.values?.[0]?.stacktrace?.frames?.length)
+  assert.equal(event.exception?.values?.[0]?.stacktrace?.frames?.[0]?.filename, 'api/src/fault.ts')
 }
 
 test('captures an unexpected HTTP exception once with the registered route template', async (t) => {
@@ -163,4 +167,21 @@ test('catches an asynchronous activity WebSocket failure and closes with 1011', 
   assert.equal(events[0]?.tags?.['route_template'], '/api/activity')
   assert.equal(events[0]?.tags?.['fault_code'], 'activity_message_failed')
   assertSanitized(events[0])
+})
+
+test('reports a drain timeout before exiting nonzero', async () => {
+  const lifecycle = createLifecycleState()
+  const exits: number[] = []
+  await runShutdown('SIGTERM', {
+    app: { close: () => new Promise<void>(() => {}) } as unknown as Parameters<typeof runShutdown>[1]['app'],
+    hub: { closeLiveConnections: () => undefined },
+    lifecycle,
+    timeoutMs: 100,
+    exit: ((code: number) => { exits.push(code) }) as (code: number) => never,
+    log: () => undefined,
+  })
+  assert.equal(lifecycle.draining, true)
+  assert.deepEqual(exits, [1])
+  assert.equal(events.length, 1)
+  assert.equal(events[0]?.tags?.['fault_code'], 'drain_timeout')
 })
