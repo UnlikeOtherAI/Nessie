@@ -139,10 +139,12 @@ export const PrivacyPage = () => (
         user-agent, and — if you use the mobile or desktop apps — a push token.
       </li>
       <li>
-        <strong>Fault diagnostics.</strong> The hosted app reports uncaught JavaScript faults with a standard
-        error class and build-file coordinates. It does not send the error message, stack contents, page URL,
-        conversation content, or Nessie user or organisation identifiers. iOS and Android releases also use
-        native crash reporting, which collects crash traces and device and installation metadata.
+        <strong>Fault diagnostics.</strong> When enabled, the hosted admin, public website, and Nessie Cloud API,
+        worker and push gateway send sanitized fault reports. Desktop, mobile and executor apps can send
+        sanitized reports when diagnostics are enabled for the app. Sentry reports use an allowlist of
+        diagnostic fields such as error class, fault code, build version and sanitized code locations.
+        The allowlist excludes conversation content, secrets, tokens, user names and email addresses,
+        raw exception messages, and local file paths.
       </li>
     </ul>
 
@@ -253,10 +255,11 @@ export const PrivacyPage = () => (
         Google’s push services, carrying an internal reference rather than message content.
       </li>
       <li>
-        <strong>Fault reporting.</strong> Sanitized hosted-app JavaScript errors go to Sentry's EU data region.
-        Native iOS and Android crash reports go to Google Firebase Crashlytics. These providers may process
-        network and device metadata needed to deliver and group reports. We do not deliberately attach Nessie
-        conversation content to those reports.
+        <strong>Fault reporting.</strong> Our Sentry projects use Sentry’s EU data region. Self-hosted instances
+        send no fault telemetry by default. An operator can enable reporting by explicitly configuring a
+        Sentry ingestion address (DSN) for the relevant service or browser build. Google Firebase Crashlytics
+        separately handles native iOS and Android crashes when enabled and collects crash traces and
+        device and installation metadata. The providers may process network metadata needed to receive reports.
       </li>
       <li>
         <strong>Anything you connect yourself</strong> — your mail provider, your MCP servers, your own AI
@@ -308,8 +311,9 @@ export const PrivacyPage = () => (
         Identity caches are held in memory only and expire in seconds or minutes; they are never a durable store.
       </li>
       <li>
-        Firebase says Crashlytics keeps crash traces and associated installation identifiers for 90 days
-        before beginning removal. Sentry's event retention follows the plan configured for our EU organisation.
+        Sentry fault reports follow the retention period of our EU organisation’s plan. Google says Crashlytics
+        starts removing crash traces and associated installation identifiers after 90 days.
+        See <a href="https://firebase.google.com/support/privacy">Firebase’s privacy and security reference</a>.
       </li>
       <li>Disconnecting a connected mailbox leaves no copied correspondence behind, because none was kept.</li>
     </ul>

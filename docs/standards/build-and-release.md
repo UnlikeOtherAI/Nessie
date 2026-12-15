@@ -20,16 +20,48 @@ summary and points here; **this file is the rule.**
 
 ## Hosted admin diagnostics
 
-The hosted admin's `VITE_SENTRY_DSN` is baked into its image at build time from
-the `NESSIE_SENTRY_DSN` GitHub Actions secret. The same argument is supplied to
-both CI's image build and Deploy's legacy fallback, so an exact-SHA image keeps
-the same error-reporting destination. A manual Compose build reads
-`NESSIE_SENTRY_DSN` from its host-only `.env`; when absent, browser error
-reporting is off. The DSN is a public ingestion key, never an API access token.
-The admin nginx `connect-src` allows only the UnlikeOtherAI project's exact EU
-Sentry ingestion origin. Keep it aligned with the DSN when rotating the project;
-after deployment, send a synthetic sanitized browser error and confirm Sentry
-accepted it, since a successful bundle build does not prove CSP delivery.
+CI and Deploy's legacy image build set `VITE_SENTRY_DSN` for the admin from
+`NESSIE_SENTRY_DSN` and `VITE_WEB_SENTRY_DSN` for the public website from
+`NESSIE_WEB_SENTRY_DSN`. The browser bundles receive
+`VITE_SENTRY_ENVIRONMENT=production` and the commit they were built from as
+`VITE_SENTRY_RELEASE`. An identical-tree promotion reuses the branch image and
+its original release ID. Manual builds and the server DSNs are documented in
+[deployment configuration](../deployment/configuration.md#fault-reporting).
+After deploying either browser bundle, send a synthetic sanitized fault and
+confirm that it arrives in the intended EU project with the expected release.
+This exercises the nginx `connect-src` policy as well as the app.
+
+### Private source maps and native symbols
+
+Source map upload is an optional release operation. CI and Deploy build
+images without upload credentials. Use a trusted runner with both
+`SENTRY_AUTH_TOKEN` and `SENTRY_ORG` configured and choose the correct
+`SENTRY_PROJECT` for each surface. Keep the token in the release runner's
+secret store and out of Vite variables, Docker build arguments, logs and files
+published with the release.
+
+1. Use hidden source maps from the same admin or web build as the shipped
+   JavaScript. The Dockerfiles retain the complete bundle in the private
+   `builder` stage. For a separate export, use the same target source revision,
+   lockfile, toolchain and Vite arguments, then compare the JavaScript hashes
+   with the image being released.
+2. Upload the JavaScript and matching maps to the bundle's Sentry project.
+   Match the reported release and asset paths for release-based lookup.
+   When using debug IDs, inject them before shipping the JavaScript and upload
+   the files with those same IDs. Skip upload if the build produced no maps.
+   See [Sentry CLI source map upload](https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/cli/)
+   and [release-based upload](https://docs.sentry.io/platforms/javascript/sourcemaps/troubleshooting_js/legacy-uploading-methods/).
+3. Each Dockerfile deletes every `*.map` before the bundle enters nginx.
+   Check the runtime image for map files and confirm a synthetic event
+   resolves to the expected source location in Sentry before reporting
+   symbolication as verified.
+
+For native Sentry reports with debug images, upload matching debug files
+from the signed release build to that surface's project. Use the original
+dSYM on Apple platforms, the matching PDB on Windows, and debug information
+from the same binary on Linux. Match by debug ID and verify on a synthetic
+report. Keep native symbols private as well. Firebase's iOS dSYM and Android
+mapping uploads are covered in [mobile crash reporting](../running-the-apps/mobile.md#native-crash-reporting-prerequisite).
 
 ## Hosted admin across a deploy
 
