@@ -387,7 +387,7 @@
       "archiveUpload": "Chiedi all’assistente connesso di caricare uno ZIP in Documenti. Può conservare l’archivio, estrarlo in una cartella o importare un <code>.wf.zip</code> come wireframe modificabile.",
       "rows": {
         "boardsRead": "Progetti, bacheche e ticket, con i loro commenti, file, etichette, tipi e liste di controllo",
-        "boardsWrite": "Crea, modifica e sposta ticket. Elimina definitivamente i ticket di Nessie e rimuove voci della checklist o intere checklist.",
+        "boardsWrite": "Crea bacheche nei progetti che puoi modificare. Crea, modifica e sposta ticket. Elimina definitivamente i ticket di Nessie e rimuove voci della checklist o intere checklist.",
         "documentsRead": "Legge gli spazi di conoscenza, i documenti, i fogli di calcolo e le tabelle accessibili.",
         "documentsWrite": "Crea spazi documentali del team e modifica documenti e fogli di calcolo. Modifica le tabelle ed elimina righe, colonne o tabelle. Gestisce la policy di condivisione e revoca i link pubblici dove consentito.",
         "clientsRead": "Leggere conversazioni, contatti, newsletter, report di consegna e impostazioni del canale a cui puoi accedere.",

@@ -387,7 +387,7 @@
       "archiveUpload": "Demandez à votre assistant connecté de téléverser un ZIP dans Documents. Il peut conserver l’archive, la décompresser dans un dossier ou importer un <code>.wf.zip</code> comme maquette modifiable.",
       "rows": {
         "boardsRead": "Projets, tableaux et tickets, avec leurs commentaires, fichiers, libellés, types et listes de contrôle",
-        "boardsWrite": "Créer, modifier et déplacer des tickets. Supprimer définitivement des tickets Nessie et retirer des éléments de checklist ou des checklists entières.",
+        "boardsWrite": "Créer des tableaux dans les projets que vous pouvez modifier. Créer, modifier et déplacer des tickets. Supprimer définitivement des tickets Nessie et retirer des éléments de checklist ou des checklists entières.",
         "documentsRead": "Lire les espaces de connaissances, documents, tableurs et tableaux accessibles.",
         "documentsWrite": "Créer des espaces de documents d’équipe et modifier des documents et des tableurs. Modifier des tableaux et supprimer des lignes, des colonnes ou des tableaux. Gérer la politique de partage et révoquer les liens publics lorsque cela est autorisé.",
         "clientsRead": "Lire les conversations, les contacts, les newsletters, les rapports de livraison et les paramètres de canal auxquels vous avez accès.",

@@ -387,7 +387,7 @@
       "archiveUpload": "Zatražite od povezanog asistenta da otpremi ZIP datoteku u Dokumente. Može da sačuva arhivu, raspakuje je u fasciklu ili uveze <code>.wf.zip</code> kao skicu interfejsa koju možete da uređujete.",
       "rows": {
         "boardsRead": "Projekti, table i zadaci, sa njihovim komentarima, fajlovima, oznakama, vrstama i kontrolnim listama",
-        "boardsWrite": "Kreirajte, menjajte i pomerajte tikete. Trajno brišite Nessie tikete i uklanjajte stavke sa liste provere ili cele liste provere.",
+        "boardsWrite": "Kreirajte table u projektima koje možete da uređujete. Kreirajte, menjajte i pomerajte tikete. Trajno brišite Nessie tikete i uklanjajte stavke sa liste provere ili cele liste provere.",
         "documentsRead": "Читајте приступачне знања просторе, документе, табелама и табелама.",
         "documentsWrite": "Креирајте тимске документне просторе и мењајте документе и табеле. Мењајте таблице и бришите редове, колоне или таблице. Управлявајте политиком дељења и опозивајте јавне линкове где је то дозвољено.",
         "clientsRead": "Čitajte razgovore, kontakte, biltene, izveštaje o dostavi i podešavanja kanala kojima можете pristupiti.",

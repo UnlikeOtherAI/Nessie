@@ -750,6 +750,15 @@ updated.
 
 For boards and tickets, use `nessie_project_list` to find the `projectId`.
 
+In the `projects` section, run `nessie_board_create` through `nessie_tool_run_write`
+with `projectId`, `name` and a new UUID as `idempotencyKey`. The paired person
+needs `boards_write` and permission to change that project in the selected team.
+Optional `copyFromBoardId` copies columns and ticket types from a readable board
+in the same project. The answer contains `board.id`, `board.name`, `board.columns`,
+`types` (use `role: "epic"` for an epic) and `boardUrl`. After a lost reply,
+repeat the same call with the same key. Changing the person, team, project,
+name or copy source refuses the retry. See [board creation](board-lifecycle.md#paired-board-creation).
+
 `nessie_task_search` (`boards_read`) calls the Search page's
 `searchTasksForUser`, which runs `ticket_search`'s `searchProjectTasks`. Its
 inputs mirror `TicketSearchFilters` (one `assignee` for a person or agent;

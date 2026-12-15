@@ -17,6 +17,21 @@ Ticket lists and details still apply run-disclosure checks. Board changes
 require project modification authority. The active and archived lists return
 an empty array when there are no matching boards; reading creates no boards.
 
+## Paired board creation
+
+The Projects section exposes `nessie_board_create` to paired MCP clients.
+It checks `boards_write` and the same project access and modification rights
+as the New board dialog, including on retry. Both use `createBoard`.
+Only `projectId`, `name`, a UUID `idempotencyKey` and optional `copyFromBoardId`
+are accepted. Copying from the same project preserves column state bindings
+and ticket types. Tickets, source connections and external links stay put.
+
+PostgreSQL serialises concurrent attempts on the key. A unique receipt stores
+the board ID and a hash of the person, organisation, team, project, name and
+copy source in the board transaction. Identical retries read the same board.
+A different request cannot reuse the key or read that board through the receipt.
+Deleting a board leaves the key spent, so a late retry cannot recreate it.
+
 ## Column editing and ordering
 
 Board settings → Columns owns column names, optional emoji and order. The

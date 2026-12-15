@@ -387,7 +387,7 @@
       "archiveUpload": "Be din anslutna assistent att ladda upp en ZIP-fil till Dokument. Den kan behålla arkivet, packa upp det i en mapp eller importera en <code>.wf.zip</code> som en redigerbar gränssnittsskiss.",
       "rows": {
         "boardsRead": "Projekt, tavlor och ärenden, med deras kommentarer, filer, etiketter, typer och checklistor",
-        "boardsWrite": "Skapa, redigera och flyta biljetter. Ta bort Nessie-biljetter permanent och ta bort checklistobjekt eller hela checklistor.",
+        "boardsWrite": "Skapa tavlor i projekt som du kan redigera. Skapa, redigera och flyta biljetter. Ta bort Nessie-biljetter permanent och ta bort checklistobjekt eller hela checklistor.",
         "documentsRead": "Läs tillgängliga kunskapsutrymmen, dokument, kalkylark och tabeller.",
         "documentsWrite": "Skapa teamdokumentutrymmen och redigera dokument och kalkylark. Ändra tabeller och ta bort rader, kolumner eller tabeller. Hantera delningspolicy och dra tillbaka publika länkar där detta är tillåtet.",
         "clientsRead": "Läsa konversationer, kontakter, nyhetsbrev, leveransrapporter och kanalinställningar som du har tillgång till.",

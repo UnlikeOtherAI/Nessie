@@ -387,7 +387,7 @@
       "archiveUpload": "Palu ühendatud assistendil laadida ZIP-fail dokumentidesse. Ta saab arhiivi säilitada, selle kausta lahti pakkida või importida <code>.wf.zip</code>-faili muudetava kasutajaliidese visandina.",
       "rows": {
         "boardsRead": "Projektid, tahvlid ja piletid koos kommentaaride, failide, siltide, tüüpide ja kontrollnimekirjadega",
-        "boardsWrite": "Loo, muuda ja liiguta pileteid. Kustuta Nessie piletid jäädavalt eemalda kontrollnimekirja üksused või terved kontrollnimekirjad.",
+        "boardsWrite": "Loo tahvleid projektides, mida saad muuta. Loo, muuda ja liiguta pileteid. Kustuta Nessie piletid jäädavalt eemalda kontrollnimekirja üksused või terved kontrollnimekirjad.",
         "documentsRead": "Loeb ligipääsetavad teadmisruumid, dokumendid, arvutitableid ja tabelid.",
         "documentsWrite": "Loo meeskonna dokumendiruumid ning muuda dokumente ja arvutitableid. Muuda tabeleid ning kustuta read, veerud või tabelid. Halda jagamispoliitikat ja tühistada avalikud lingid, kui see on lubatud.",
         "clientsRead": "Loe vestlusi, kontakte, uudiskirju, tarnearuandeid ja kanai seadeid, mida saad kasutada.",

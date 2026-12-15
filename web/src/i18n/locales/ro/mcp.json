@@ -387,7 +387,7 @@
       "archiveUpload": "Cere-i asistentului conectat să încarce un fișier ZIP în Documente. Poate păstra arhiva, o poate dezarhiva într-un dosar sau poate importa un <code>.wf.zip</code> ca schiță de interfață editabilă.",
       "rows": {
         "boardsRead": "Proiecte, panouri și tichete, cu comentariile, fișierele, etichetele, tipurile și listele de verificare ale lor",
-        "boardsWrite": "Creați, editați și muta tichete. Ștergeți definitiv tichete Nessie și eliminați elemente din liste de verificare sau listele întregi.",
+        "boardsWrite": "Creați panouri în proiectele pe care le puteți edita. Creați, editați și muta tichete. Ștergeți definitiv tichete Nessie și eliminați elemente din liste de verificare sau listele întregi.",
         "documentsRead": "Citește spațiile de cunoștințe accesibile, documentele, foițele de calcul și tabelele.",
         "documentsWrite": "Creează spații de documente pentru echipă și editează documente și foițe de calcul. Modifică tabelele și șterge rânduri, coloane sau tabele. Gestionează politica de partajare și retrage linkurile publice unde este permis.",
         "clientsRead": "Citiți conversațiile, contactele, buletinele informative, rapoartele de livrare și setările de canal la care aveți acces.",

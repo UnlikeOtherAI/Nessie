@@ -387,7 +387,7 @@
       "archiveUpload": "Poproś połączonego asystenta o przesłanie pliku ZIP do Dokumentów. Może zachować archiwum, rozpakować je do folderu lub zaimportować plik <code>.wf.zip</code> jako edytowalny szkic interfejsu.",
       "rows": {
         "boardsRead": "Projektów, tablic i zgłoszeń wraz z ich komentarzami, plikami, etykietami, typami i listami kontrolnymi",
-        "boardsWrite": "Tworzenie, edytowanie i przenoszenie zgłoszeń. Trwałe usuwanie zgłoszeń w Nessie oraz usuwanie pozycji z list kontrolnych lub całych list.",
+        "boardsWrite": "Tworzenie tablic w projektach, które możesz edytować. Tworzenie, edytowanie i przenoszenie zgłoszeń. Trwałe usuwanie zgłoszeń w Nessie oraz usuwanie pozycji z list kontrolnych lub całych list.",
         "documentsRead": "Odczytywanie dostępnych przestrzeni wiedzy, dokumentów, arkuszy kalkulacyjnych i tabel.",
         "documentsWrite": "Tworzenie zespołowych przestrzeni dokumentów oraz edycja dokumentów i arkuszy kalkulacyjnych. Zmiana tabel oraz usuwanie wierszy, kolumn lub tabel. Zarządzanie polityką udostępniania i cofanie publicznych linków tam, gdzie jest to dozwolone.",
         "clientsRead": "Odczytywanie rozmów, kontaktów, biuletynów, raportów dostarczenia i ustawień kanałów, do których masz dostęp.",
