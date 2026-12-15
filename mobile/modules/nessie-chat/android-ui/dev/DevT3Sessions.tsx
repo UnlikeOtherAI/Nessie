@@ -231,7 +231,9 @@ export function AndroidDevLocalT3Sections({ api, palette, other, navigate }: {
 }) {
   const localT3 = useDevRead(api, '/api/v1/executors/dev/machines/t3-sessions', () => 10_000)
   const [workingOpen, setWorkingOpen] = useState(true)
+  const [snoozedOpen, setSnoozedOpen] = useState(false)
   const [settledOpen, setSettledOpen] = useState(true)
+  const [settledLimit, setSettledLimit] = useState(25)
   const t3Items = collectNativeT3Sessions(records(localT3.value))
   const hasMultiple = t3Items.length > 0 && other.length > 0
 
@@ -255,7 +257,9 @@ export function AndroidDevLocalT3Sections({ api, palette, other, navigate }: {
   if (t3Items.length > 0) {
     const active = t3Items.filter(item => item.section === 'pinned' || item.section === 'active')
     const working = t3Items.filter(item => item.section === 'working')
+    const snoozed = t3Items.filter(item => item.section === 'snoozed')
     const settled = t3Items.filter(item => item.section === 'settled')
+    const theme = colors(palette)
     return (
       <>
         {active.length > 0 ? (
@@ -264,23 +268,62 @@ export function AndroidDevLocalT3Sections({ api, palette, other, navigate }: {
           </DevSection>
         ) : null}
         {working.length > 0 ? (
-          <DevSection palette={palette} title={`Working · ${working.length}`}>
-            <Pressable onPress={() => setWorkingOpen(v => !v)} style={styles.toggle}>
-              <Text style={{ color: colors(palette).muted, fontSize: 12 }}>{workingOpen ? '▾' : '▸'}</Text>
+          <DevSection palette={palette}>
+            <Pressable
+              onPress={() => setWorkingOpen(v => !v)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: workingOpen }}
+              style={styles.shelfHeader}
+            >
+              <Text style={[styles.shelfTitle, { color: theme.muted }]}>Working</Text>
+              <Text style={[styles.shelfCount, { color: theme.muted }]}>
+                {working.length} {workingOpen ? '▾' : '▸'}
+              </Text>
             </Pressable>
             {workingOpen ? working.map(item => (
               <T3Row key={item.id} palette={palette} item={item} onOpen={() => openItem(item)} />
             )) : null}
           </DevSection>
         ) : null}
-        {settled.length > 0 ? (
-          <DevSection palette={palette} title={`Settled · ${settled.length}`}>
-            <Pressable onPress={() => setSettledOpen(v => !v)} style={styles.toggle}>
-              <Text style={{ color: colors(palette).muted, fontSize: 12 }}>{settledOpen ? '▾' : '▸'}</Text>
+        {snoozed.length > 0 ? (
+          <DevSection palette={palette}>
+            <Pressable
+              onPress={() => setSnoozedOpen(v => !v)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: snoozedOpen }}
+              style={styles.shelfHeader}
+            >
+              <Text style={[styles.shelfTitle, { color: theme.muted }]}>Snoozed</Text>
+              <Text style={[styles.shelfCount, { color: theme.muted }]}>
+                {snoozed.length} {snoozedOpen ? '▾' : '▸'}
+              </Text>
             </Pressable>
-            {settledOpen ? settled.slice(0, 25).map(item => (
+            {snoozedOpen ? snoozed.map(item => (
+              <T3Row key={item.id} palette={palette} item={item} onOpen={() => openItem(item)} />
+            )) : null}
+          </DevSection>
+        ) : null}
+        {settled.length > 0 ? (
+          <DevSection palette={palette}>
+            <Pressable
+              onPress={() => setSettledOpen(v => !v)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: settledOpen }}
+              style={styles.shelfHeader}
+            >
+              <Text style={[styles.shelfTitle, { color: theme.muted }]}>Settled</Text>
+              <Text style={[styles.shelfCount, { color: theme.muted }]}>
+                {settled.length} {settledOpen ? '▾' : '▸'}
+              </Text>
+            </Pressable>
+            {settledOpen ? settled.slice(0, settledLimit).map(item => (
               <T3Row key={item.id} palette={palette} item={item} slim onOpen={() => openItem(item)} />
             )) : null}
+            {settledOpen && settled.length > settledLimit ? (
+              <Pressable onPress={() => setSettledLimit(n => n + 25)} style={styles.showMore}>
+                <Text style={{ color: theme.link, fontSize: 13 }}>Show more ({settled.length - settledLimit} left)</Text>
+              </Pressable>
+            ) : null}
           </DevSection>
         ) : null}
       </>
@@ -314,5 +357,8 @@ const styles = StyleSheet.create({
   trailing: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pr: { fontSize: 12, fontWeight: '600', color: '#34d399' },
   provider: { fontSize: 11, fontWeight: '600' },
-  toggle: { position: 'absolute', right: 12, top: -22 },
+  shelfHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10 },
+  shelfTitle: { fontSize: 12, fontWeight: '600' },
+  shelfCount: { fontSize: 12 },
+  showMore: { paddingHorizontal: 14, paddingVertical: 10, alignItems: 'center' },
 })

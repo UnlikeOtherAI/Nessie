@@ -47,7 +47,7 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   const now = useNow(15_000)
   const toolsRoot = useRef<HTMLDivElement>(null)
   useRetainedImportSiteAgent(toolsRoot, sidebar ? undefined : executorId, source)
-  const list = useDevTasks(source, executorId)
+  const list = useDevTasks(sidebar ? 'all' : source, executorId)
   const { query: localT3 } = useLocalT3Sessions(executorId)
   const untitled = t('localT3.untitled')
 
@@ -61,9 +61,13 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   )
 
   const isDevWork = home === 'dev' && !executorId
-  const hasT3 = t3All.length > 0
-  const hasNative = list.tasks.length > 0
-  const hasMultipleSources = hasT3 && hasNative
+  const distinctSources = useMemo(() => {
+    const set = new Set<string>()
+    if (t3All.length > 0) set.add('t3')
+    for (const task of list.tasks) set.add(task.source)
+    return set.size
+  }, [list.tasks, t3All.length])
+  const hasMultipleSources = distinctSources > 1
 
   const unifiedRows: UnifiedSessionRow[] = useMemo(() => {
     if (!isDevWork) return []

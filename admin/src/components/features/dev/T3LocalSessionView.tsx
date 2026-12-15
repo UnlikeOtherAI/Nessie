@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import type { T3LocalSessionRow } from '@nessie/schemas'
+import { useOpenRoute } from '../../../navigation/use-open-route'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { localThreadUrl } from '../../../lib/recent-t3-sessions'
@@ -39,7 +40,7 @@ const SendResultSchema = z.object({
   steeredAt: z.string(),
 })
 
-export const T3LocalSessionView = ({
+const T3LocalSessionViewInner = ({
   executorId,
   sessionId,
   onBack,
@@ -51,9 +52,11 @@ export const T3LocalSessionView = ({
   const api = useApiClient()
   const context = useTeamContentContext()
   const client = useQueryClient()
+  const openRoute = useOpenRoute()
   const [draft, setDraft] = useState('')
   const [chosenProvider, setChosenProvider] = useState<{ provider: string; model?: string } | null>(null)
   const [localSteers, setLocalSteers] = useState<T3LocalMessageItem[]>([])
+  const [sendError, setSendError] = useState<string | null>(null)
 
   const queryKey = ['local-t3-session-detail', context.generation, executorId, sessionId]
   const query = useQuery({
@@ -67,17 +70,22 @@ export const T3LocalSessionView = ({
   })
 
   const send = useMutation({
-    mutationFn: (payload: { message: string; provider?: string; model?: string }) =>
+    mutationFn: (payload: { message: string; provider?: string; model?: string; clientActionId: string }) =>
       api.post(
         `/api/v1/executors/${encodeURIComponent(executorId)}/t3-sessions/${encodeURIComponent(sessionId)}/send`,
         { ...payload, steer: true },
         SendResultSchema,
       ),
     onSuccess: (result, variables) => {
+      if (!result.delivered) {
+        setSendError('Message could not be delivered to the T3 session. Your draft was kept.')
+        return
+      }
+      setSendError(null)
       setLocalSteers(prev => [
         ...prev,
         {
-          id: `steer-${Date.now()}`,
+          id: `steer-${variables.clientActionId}`,
           kind: 'user',
           text: variables.message,
           at: result.steeredAt,
@@ -85,15 +93,20 @@ export const T3LocalSessionView = ({
           notifiedAgent: result.notifiedAgents > 0 ? (query.data?.launchingAgent?.name ?? 'Agent') : null,
         },
       ])
-      setDraft('')
+      setDraft(current => (current.trim() === variables.message ? '' : current))
       void client.invalidateQueries({ queryKey })
+    },
+    onError: error => {
+      setSendError(error instanceof Error ? error.message : 'Unable to send message. Your draft was kept.')
     },
   })
 
   const data = query.data
   const session = data?.session as T3LocalSessionRow | null | undefined
   const activeProvider = chosenProvider?.provider ?? session?.provider ?? data?.providers[0]?.provider ?? 'antigravity'
-  const activeModel = chosenProvider?.model ?? session?.model ?? data?.providers[0]?.models[0] ?? null
+  const activeModel = chosenProvider !== null
+    ? (chosenProvider.model ?? null)
+    : (session?.model ?? data?.providers[0]?.models[0] ?? null)
   const openExternalHref = data?.environmentId ? localThreadUrl(data.environmentId, sessionId) : null
 
   const serverMessages: T3LocalMessageItem[] = (data?.messages ?? []).map(item => ({
@@ -115,26 +128,56 @@ export const T3LocalSessionView = ({
       title={session?.title || 'T3 Session'}
       projectTitle={session?.projectTitle}
       machineLabel={data?.machineLabel ?? 'Computer'}
+      threadId={sessionId}
+      branch={session?.branch ?? null}
+      pullRequestCount={session?.pullRequestCount ?? 0}
       messages={[...serverMessages, ...localSteers]}
       providers={data?.providers ?? []}
       selectedProvider={activeProvider}
       selectedModel={activeModel}
       onSelectProvider={(provider, model) => setChosenProvider({ provider, model })}
       launchingAgentName={data?.launchingAgent?.name ?? null}
+      canSend={Boolean(data?.canSend)}
+      sendError={sendError}
       draft={draft}
-      onDraftChange={setDraft}
+      onDraftChange={value => {
+        setSendError(null)
+        setDraft(value)
+      }}
       sending={send.isPending}
       onBack={onBack}
       onOpenExternal={handleOpenExternal}
+      onOpenComputer={() => void openRoute(`/dev/computers/${encodeURIComponent(executorId)}`)}
       onSend={() => {
         const text = draft.trim()
-        if (!text) return
+        if (!text || !data?.canSend) return
+        const clientActionId = typeof crypto !== 'undefined' && 'randomUUID' in crypto
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`
         send.mutate({
           message: text,
           provider: activeProvider,
+          clientActionId,
           ...(activeModel ? { model: activeModel } : {}),
         })
       }}
     />
   )
 }
+
+export const T3LocalSessionView = ({
+  executorId,
+  sessionId,
+  onBack,
+}: {
+  executorId: string
+  sessionId: string
+  onBack: () => void
+}) => (
+  <T3LocalSessionViewInner
+    key={`${executorId}:${sessionId}`}
+    executorId={executorId}
+    sessionId={sessionId}
+    onBack={onBack}
+  />
+)

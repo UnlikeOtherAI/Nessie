@@ -8,6 +8,7 @@ export type SteeringNoticeInput = {
   source: 't3' | 'codex' | 'claude' | 'terminal'
   steeredByUserId: string
   message: string
+  admittedLinkId?: string | null
   provider?: string | null
   model?: string | null
 }
@@ -32,7 +33,7 @@ export const recordAgentSteeringNotice = async (
       where: {
         organizationId: input.organizationId,
         ...(input.teamId ? { teamId: input.teamId } : {}),
-        threadId: input.sessionId,
+        ...(input.admittedLinkId ? { id: input.admittedLinkId } : { threadId: input.sessionId }),
       },
       select: { agentId: true, runId: true, taskId: true, title: true },
       take: 20,
@@ -60,6 +61,7 @@ export const recordAgentSteeringNotice = async (
   const works = await prisma.agentTicketWork.findMany({
     where: {
       organizationId: input.organizationId,
+      ...(input.teamId ? { task: { teamId: input.teamId } } : {}),
       sessionIds: { has: input.sessionId },
     },
     select: { threadId: true, agentId: true },

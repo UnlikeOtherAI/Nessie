@@ -5,11 +5,11 @@ description: List, read, start, and message T3 Code coding sessions on a paired 
 
 # T3 Code MCP
 
-When a paired Nessie Computer has T3 Code installed, it automatically exposes the `t3-code` local MCP server over `mcp.tools` and `mcp.call`—no extra OAuth or per-tool grants are needed.
+When a paired Nessie Computer has T3 Code installed, it automatically exposes the `t3-code` local MCP server—no extra OAuth or per-tool grants are needed.
 
 ## Tools (`server: "t3-code"`)
 
-More tools may be available than the basics below. Always discover the full tool list and input schemas first by calling `mcp.tools` on the target computer for `server: "t3-code"` (and if broker T3 tools are enabled, inspect their schemas via `coding_session_schema_get`).
+More tools may be available than the basics below. Always discover the full tool list and input schemas first by calling `tool_catalog` with `capabilityId: "local-computers"` and `server: "t3-code"` (and if broker T3 tools are enabled, inspect their schemas via `coding_session_schema_get`).
 
 Common starting tools:
 - `t3_list_sessions({ section?, limit? })` — Fast snapshot of threads on that computer (`section`: `all`, `active`, `working`, `snoozed`, `settled`). Returns `id`, `title`, `section`, `status`, `projectTitle`, `provider`, `model`, `pullRequestCount`, `updatedAt`.

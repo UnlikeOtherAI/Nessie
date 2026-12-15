@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { devPauseNames, hydrateDevMachines } from './dev-machine-display.js'
 import { recordAgentSteeringNotice } from '../services/dev-session-steering-notice.js'
+import { getTask } from '../services/tasks.js'
 import type { RouteDeps } from './types.js'
 
 export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -33,6 +34,42 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
     }
     return reply.status(204).send()
   })
+  const resolveAuthorizedLink = async (
+    actor: NonNullable<ReturnType<RouteDeps['requireActorContext']>>,
+    machineId: string,
+    threadId: string,
+  ) => {
+    const teamId = actor.tenant.teamId
+    if (!teamId) return null
+    const envs = await deps.prisma.devEnvironment.findMany({
+      where: { organizationId: actor.tenant.organizationId, teamId, machineId },
+      select: { id: true, instanceId: true },
+      take: 20,
+    })
+    if (envs.length === 0) return null
+    const envById = new Map(envs.map(env => [env.id, env] as const))
+    const link = await deps.prisma.devThreadLink.findFirst({
+      where: {
+        organizationId: actor.tenant.organizationId,
+        teamId,
+        environmentId: { in: [...envById.keys()] },
+        threadId,
+      },
+    })
+    if (!link) return null
+    const visible = await getTask(
+      deps.prisma,
+      link.taskId,
+      actor.tenant.organizationId,
+      await deps.taskVisibilityFor(actor),
+      actor.actor.actorId,
+      actor.actionContext.uoaIdentity,
+      deps.personDisplays,
+    )
+    if (!visible) return null
+    return { link, env: envById.get(link.environmentId) ?? null }
+  }
+
   app.get('/api/v1/executors/:id/t3-sessions/:threadId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
@@ -47,6 +84,10 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
     const list = lists[0]
     if (!list) return sendApiError(reply, 404, 'EXECUTOR_NOT_FOUND', 'Computer is unavailable.')
     const row = list.snapshot?.rows.find(candidate => candidate.id === params.threadId) ?? null
+    const authorized = await resolveAuthorizedLink(actor, params.id, params.threadId)
+    if (!row && !authorized) {
+      return sendApiError(reply, 404, 'NOT_FOUND', 'Session was not found on this computer.')
+    }
     const providerMap = new Map<string, { provider: string; models: Set<string> }>()
     for (const candidate of list.snapshot?.rows ?? []) {
       const provider = candidate.provider?.trim()
@@ -59,35 +100,24 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
       provider: entry.provider,
       models: [...entry.models].sort(),
     }))
-    const link = actor.tenant.teamId ? await deps.prisma.devThreadLink.findFirst({
-      where: {
-        organizationId: actor.tenant.organizationId,
-        teamId: actor.tenant.teamId,
-        threadId: params.threadId,
-      },
-      include: { },
-    }) : null
     let messages: Array<{ id: string; kind: string; text: string; at: string | null }> = []
-    if (link?.threadId) {
-      const env = await deps.prisma.devEnvironment.findUnique({ where: { id: link.environmentId } })
-      if (env?.instanceId) {
-        try {
-          const { client } = await devT3Connection(
-            deps.prisma,
-            createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
-            actor.tenant.organizationId,
-            env.instanceId,
-            null,
-          )
-          const log = await linkedThreadLog(deps.prisma, client, link, { limit: 60 }, null)
-          messages = log.entries.map(entry => ({
-            id: entry.id, kind: entry.kind, text: entry.text, at: entry.at,
-          }))
-        } catch { /* Fall back to snapshot metadata when live T3 relay is unreachable. */ }
-      }
+    if (authorized?.link.threadId && authorized.env?.instanceId) {
+      try {
+        const { client } = await devT3Connection(
+          deps.prisma,
+          createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
+          actor.tenant.organizationId,
+          authorized.env.instanceId,
+          null,
+        )
+        const log = await linkedThreadLog(deps.prisma, client, authorized.link, { limit: 60 }, null)
+        messages = log.entries.map(entry => ({
+          id: entry.id, kind: entry.kind, text: entry.text, at: entry.at,
+        }))
+      } catch { /* Fall back to snapshot metadata when live T3 relay is unreachable. */ }
     }
-    const agent = link ? await deps.prisma.agent.findUnique({
-      where: { id: link.agentId }, select: { id: true, name: true },
+    const agent = authorized?.link ? await deps.prisma.agent.findUnique({
+      where: { id: authorized.link.agentId }, select: { id: true, name: true },
     }) : null
     return createApiResponse({
       executorId: list.executorId,
@@ -98,7 +128,7 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
       providers,
       messages,
       launchingAgent: agent,
-      canSend: Boolean(link?.threadId) || list.available,
+      canSend: Boolean(authorized?.link.threadId && authorized.env?.instanceId),
     })
   })
   app.post('/api/v1/executors/:id/t3-sessions/:threadId/send', async (request, reply) => {
@@ -115,48 +145,46 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
       provider: z.string().min(1).max(60).optional(),
       model: z.string().min(1).max(120).optional(),
       steer: z.boolean().optional(),
+      clientActionId: z.string().min(1).max(120).optional(),
     }).strict(), request.body, reply)
     if (!body) return reply
     const lists = await readT3SessionLists(deps.prisma, deps.encryptionKeyRing, actor, params.id)
     const list = lists[0]
     if (!list) return sendApiError(reply, 404, 'EXECUTOR_NOT_FOUND', 'Computer is unavailable.')
-    let delivered = false
-    const link = actor.tenant.teamId ? await deps.prisma.devThreadLink.findFirst({
-      where: {
-        organizationId: actor.tenant.organizationId,
-        teamId: actor.tenant.teamId,
-        threadId: params.threadId,
-      },
-    }) : null
-    if (link?.threadId) {
-      const env = await deps.prisma.devEnvironment.findUnique({ where: { id: link.environmentId } })
-      if (env?.instanceId) {
-        try {
-          const { client } = await devT3Connection(
-            deps.prisma,
-            createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
-            actor.tenant.organizationId,
-            env.instanceId,
-            null,
-          )
-          await client.send(link.threadId, body.message, `${link.id}/${randomUUID()}`)
-          delivered = true
-        } catch { /* Delivery attempted; steering notice still recorded. */ }
-      }
+    const authorized = await resolveAuthorizedLink(actor, params.id, params.threadId)
+    if (!authorized?.link.threadId || !authorized.env?.instanceId) {
+      return sendApiError(
+        reply,
+        409,
+        'SESSION_NOT_LINKED',
+        'This local T3 session is read-only until linked to a Dev environment.',
+      )
     }
+    const { client } = await devT3Connection(
+      deps.prisma,
+      createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
+      actor.tenant.organizationId,
+      authorized.env.instanceId,
+      null,
+    )
+    const requestKey = body.clientActionId
+      ? `${authorized.link.id}/${body.clientActionId}`
+      : `${authorized.link.id}/${randomUUID()}`
+    await client.send(authorized.link.threadId, body.message, requestKey)
     const notice = await recordAgentSteeringNotice(deps.prisma, {
       organizationId: actor.tenant.organizationId,
       teamId: actor.tenant.teamId,
-      executorId: params.id,
+      executorId: list.executorId,
       sessionId: params.threadId,
       source: 't3',
       steeredByUserId: actor.actor.actorId,
+      admittedLinkId: authorized.link.id,
       message: body.message,
       provider: body.provider,
       model: body.model,
     })
     return createApiResponse({
-      delivered,
+      delivered: true,
       notifiedAgents: notice.notifiedThreads,
       steeredAt: new Date().toISOString(),
     })

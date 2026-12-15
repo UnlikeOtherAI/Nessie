@@ -39,8 +39,12 @@ const ts = (iso: string | null | undefined): number => {
 const resolveSection = (row: T3LocalSessionRow, nowMs: number): T3LocalThreadSection => {
   if (row.snoozedUntil && ts(row.snoozedUntil) > nowMs) return 'snoozed'
   if (row.section) {
-    // Re-evaluate snoozed expiry against current clock.
-    if (row.section === 'snoozed' && (!row.snoozedUntil || ts(row.snoozedUntil) <= nowMs)) return 'active'
+    if (row.section === 'snoozed' && (!row.snoozedUntil || ts(row.snoozedUntil) <= nowMs)) {
+      if (row.pinnedAt) return 'pinned'
+      return row.running || row.status === 'working' || row.status === 'preparing' || row.status === 'waiting'
+        ? 'working'
+        : 'active'
+    }
     return row.section
   }
   return row.running ? 'working' : 'active'
@@ -82,12 +86,16 @@ const compareActive = (left: T3DisplaySession, right: T3DisplaySession): number 
     const diff = ts(right.pinnedAt) - ts(left.pinnedAt)
     if (diff) return diff
   }
-  if (left.activeOrderKey && right.activeOrderKey && left.activeOrderKey !== right.activeOrderKey) {
-    return left.activeOrderKey < right.activeOrderKey ? -1 : 1
+  const leftKey = left.activeOrderKey ?? null
+  const rightKey = right.activeOrderKey ?? null
+  if (leftKey !== rightKey) {
+    if (leftKey && !rightKey) return -1
+    if (!leftKey && rightKey) return 1
+    if (leftKey && rightKey) return leftKey < rightKey ? -1 : 1
   }
   return ts(right.activityAt) - ts(left.activityAt)
     || ts(right.updatedAt) - ts(left.updatedAt)
-    || left.id.localeCompare(right.id)
+    || left.url.localeCompare(right.url)
 }
 
 const compareSettled = (left: T3DisplaySession, right: T3DisplaySession): number =>

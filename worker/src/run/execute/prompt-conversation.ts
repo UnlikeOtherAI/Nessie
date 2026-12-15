@@ -392,7 +392,10 @@ export type ConversationTurnRow = Prisma.MessageGetPayload<{ select: typeof CONV
 export const roomConversationWhere = (scope: ConversationScope) => ({
   threadId: scope.threadId,
   deletedAt: null,
-  role: { not: 'system' as const },
+  OR: [
+    { role: { not: 'system' as const } },
+    { role: 'system' as const, metadata: { path: ['kind'], equals: 'coding_session_steered' } },
+  ],
   ...(scope.withholdConversation ? { id: { in: [] as string[] } } : {}),
   ...(scope.ticketWorkAgentId ? { AND: [ticketWorkConversationWhere(scope.ticketWorkAgentId)] } : {}),
 })

@@ -71,7 +71,7 @@ enum DevT3SessionsModel {
           isScratch: isScratch,
           provider: row["provider"].text,
           model: row["model"].text,
-          pullRequestCount: row["pullRequestCount"].int ?? 0,
+          pullRequestCount: row["pullRequestCount"].count,
           sourceLabel: nil,
           openURL: url,
           watchPath: watchPath
@@ -285,7 +285,9 @@ struct DevLocalT3WorkSections: View {
   let revision: Int
   let navigate: (String) -> Void
   @State private var workingExpanded = true
+  @State private var snoozedExpanded = false
   @State private var settledExpanded = true
+  @State private var settledLimit = 25
 
   private func open(_ item: DevT3SessionItem) {
     if let path = item.watchPath { navigate(path) }
@@ -324,6 +326,7 @@ struct DevLocalT3WorkSections: View {
       } else if !t3Items.isEmpty {
         let active = t3Items.filter { $0.section == "pinned" || $0.section == "active" }
         let working = t3Items.filter { $0.section == "working" }
+        let snoozed = t3Items.filter { $0.section == "snoozed" }
         let settled = t3Items.filter { $0.section == "settled" }
         if !active.isEmpty {
           Section {
@@ -351,11 +354,36 @@ struct DevLocalT3WorkSections: View {
             .buttonStyle(.plain)
           }
         }
+        if !snoozed.isEmpty {
+          Section {
+            if snoozedExpanded {
+              ForEach(snoozed) { item in
+                DevT3SessionRowView(item: item, slim: false) { open(item) }
+              }
+            }
+          } header: {
+            Button { snoozedExpanded.toggle() } label: {
+              HStack {
+                Text("Snoozed")
+                Spacer()
+                Text("\(snoozed.count)").monospacedDigit()
+                Image(systemName: snoozedExpanded ? "chevron.down" : "chevron.right").font(.caption2)
+              }
+            }
+            .buttonStyle(.plain)
+          }
+        }
         if !settled.isEmpty {
           Section {
             if settledExpanded {
-              ForEach(settled.prefix(25)) { item in
+              ForEach(settled.prefix(settledLimit)) { item in
                 DevT3SessionRowView(item: item, slim: true) { open(item) }
+              }
+              if settled.count > settledLimit {
+                Button("Show more (\(settled.count - settledLimit) left)") {
+                  settledLimit += 25
+                }
+                .font(.subheadline)
               }
             }
           } header: {

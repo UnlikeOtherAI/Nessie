@@ -78,10 +78,19 @@ export const setT3SessionList = async (db: PrismaClient, actor: AuthorizedAction
       if (machine.t3SessionsServiceOnly) return false
       await tx.executorT3SessionFeed.deleteMany({ where: { executorId, NOT: scope } })
       const requestedUntil = leaseUntil(new Date())
-      await tx.executorT3SessionFeed.upsert({ where: { executorId }, create: { ...scope, requestedUntil },
-        update: { requestedUntil } })
+      await tx.executorT3SessionFeed.upsert({
+        where: { executorId },
+        create: { ...scope, requestedUntil },
+        update: { ...scope, requestedUntil },
+      })
     } else {
-      await tx.executorT3SessionFeed.deleteMany({ where: scope })
+      // Persist an explicit opt-out (requestedUntil: null) and clear cached titles
+      // so automatic T3 discovery never re-enables a computer the owner turned off.
+      await tx.executorT3SessionFeed.upsert({
+        where: { executorId },
+        create: { ...scope, requestedUntil: null, digest: null, ciphertext: null },
+        update: { requestedUntil: null, digest: null, ciphertext: null },
+      })
     }
     await wakeFeed(tx, executorId)
     return true
@@ -116,7 +125,7 @@ export const readT3SessionLists = async (db: Client, encryption: EncryptionKeyRi
       })
       await wakeFeed(db, machine.id)
     }
-    const enabled = feed?.teamId === teamId && feed.ownerId === ownerId
+    const enabled = feed?.teamId === teamId && feed.ownerId === ownerId && feed.requestedUntil !== null
     let snapshot = null
     if (enabled && feed && available && !serviceOnly) {
       const renewBefore = new Date(now.getTime() + VIEW_LEASE_MS / 2)

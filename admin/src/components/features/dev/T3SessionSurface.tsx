@@ -1,5 +1,8 @@
 import { useState, type CSSProperties } from 'react'
 import { T3ProviderIcon } from './T3ProviderIcons'
+import { T3SessionDrawerPanel, type T3HeaderDrawer } from './T3SessionDrawers'
+
+export type { T3HeaderDrawer }
 
 export type T3LocalProviderOption = {
   provider: string
@@ -39,49 +42,79 @@ export type T3SessionSurfaceProps = {
   title: string
   projectTitle?: string | null
   machineLabel: string
+  threadId: string
+  branch?: string | null
+  pullRequestCount?: number
   messages: readonly T3LocalMessageItem[]
   providers: readonly T3LocalProviderOption[]
   selectedProvider: string
   selectedModel?: string | null
   onSelectProvider: (provider: string, model?: string) => void
   launchingAgentName?: string | null
+  canSend?: boolean
+  sendError?: string | null
   draft: string
   onDraftChange: (value: string) => void
   onSend: () => void
   sending?: boolean
   onBack: () => void
   onOpenExternal?: () => void
+  onOpenComputer?: () => void
   initialPickerOpen?: boolean
+  initialDrawer?: T3HeaderDrawer
 }
 
 /**
- * T3 mobile-parity session interface: glass header bar with quick actions,
- * conversation timeline with right-aligned user bubbles + Steer timestamps,
- * silent agent-steering indicator, and floating composer pill with provider picker.
+ * T3 mobile-parity session interface: glass header bar with working Terminal,
+ * Branches/Git and Folder drawers, conversation timeline with right-aligned
+ * user bubbles + Steer timestamps + Copy, silent agent-steering indicator,
+ * and floating composer pill with provider/model picker.
  */
 export const T3SessionSurface = ({
   title,
   projectTitle,
   machineLabel,
+  threadId,
+  branch,
+  pullRequestCount = 0,
   messages,
   providers,
   selectedProvider,
   selectedModel,
   onSelectProvider,
   launchingAgentName,
+  canSend = true,
+  sendError,
   draft,
   onDraftChange,
   onSend,
   sending = false,
   onBack,
   onOpenExternal,
+  onOpenComputer,
   initialPickerOpen = false,
+  initialDrawer = null,
 }: T3SessionSurfaceProps) => {
   const [pickerOpen, setPickerOpen] = useState(initialPickerOpen)
+  const [drawer, setDrawer] = useState<T3HeaderDrawer>(initialDrawer)
+  const [copiedId, setCopiedId] = useState<string | null>(null)
   const subtitle = [projectTitle, machineLabel].filter(Boolean).join(' · ')
   const providerList = providers.length
     ? providers
-    : [{ provider: selectedProvider || 'antigravity', models: [] }]
+    : [{ provider: selectedProvider || 'antigravity', models: selectedModel ? [selectedModel] : [] }]
+
+  const toggleDrawer = (target: Exclude<T3HeaderDrawer, null>) => {
+    setPickerOpen(false)
+    setDrawer(current => (current === target ? null : target))
+  }
+
+  const copyText = (id: string, value: string) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(value).catch(() => undefined)
+    }
+    setCopiedId(id)
+    setTimeout(() => setCopiedId(prev => (prev === id ? null : prev)), 1500)
+  }
 
   return (
     <div
@@ -93,6 +126,7 @@ export const T3SessionSurface = ({
         '--border': 'rgba(255,255,255,0.09)',
       } as CSSProperties}
       data-t3-session-surface="true"
+      data-private-content="true"
     >
       <header className="flex shrink-0 items-center gap-3 border-b border-white/10 px-3 py-2.5">
         <button
@@ -123,8 +157,17 @@ export const T3SessionSurface = ({
           </h1>
           {subtitle ? <p className="truncate text-xs text-[#71717a]">{subtitle}</p> : null}
         </div>
-        <div className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1.5 text-[#d4d4d8]">
-          <span title="Terminal" className="inline-flex h-6 w-6 items-center justify-center opacity-80">
+        <div className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[#d4d4d8]">
+          <button
+            type="button"
+            onClick={() => toggleDrawer('terminal')}
+            title="Terminal"
+            aria-label="Terminal"
+            aria-expanded={drawer === 'terminal'}
+            className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
+              drawer === 'terminal' ? 'bg-white/15 text-white' : 'hover:bg-white/10 hover:text-white'
+            }`}
+          >
             <svg
               width="15"
               height="15"
@@ -138,8 +181,17 @@ export const T3SessionSurface = ({
               <rect x="2" y="3" width="12" height="10" rx="2" />
               <path d="m5 6.5 2 1.7-2 1.7M8.5 10h2.5" />
             </svg>
-          </span>
-          <span title="Git / Pull Requests" className="inline-flex h-6 w-6 items-center justify-center opacity-80">
+          </button>
+          <button
+            type="button"
+            onClick={() => toggleDrawer('branches')}
+            title="Branches & Pull Requests"
+            aria-label="Branches & Pull Requests"
+            aria-expanded={drawer === 'branches'}
+            className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
+              drawer === 'branches' ? 'bg-white/15 text-white' : 'hover:bg-white/10 hover:text-white'
+            }`}
+          >
             <svg
               width="15"
               height="15"
@@ -155,31 +207,48 @@ export const T3SessionSurface = ({
               <circle cx="11.5" cy="12" r="1.5" />
               <path d="M4.5 5.5v5M11.5 10.5V7a2 2 0 0 0-2-2H8" />
             </svg>
-          </span>
-          {onOpenExternal ? (
-            <button
-              type="button"
-              onClick={onOpenExternal}
-              title="Open in T3 Code"
-              aria-label="Open in T3 Code"
-              className="inline-flex h-6 w-6 items-center justify-center hover:text-white"
+          </button>
+          <button
+            type="button"
+            onClick={() => toggleDrawer('folder')}
+            title="Workspace & Files"
+            aria-label="Workspace & Files"
+            aria-expanded={drawer === 'folder'}
+            className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
+              drawer === 'folder' ? 'bg-white/15 text-white' : 'hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M2.5 4.5a1.5 1.5 0 0 1 1.5-1.5h2.6l1.4 1.5H12a1.5 1.5 0 0 1 1.5 1.5v5.5A1.5 1.5 0 0 1 12 13H4a1.5 1.5 0 0 1-1.5-1.5v-7Z" />
-              </svg>
-            </button>
-          ) : null}
+              <path d="M2.5 4.5a1.5 1.5 0 0 1 1.5-1.5h2.6l1.4 1.5H12a1.5 1.5 0 0 1 1.5 1.5v5.5A1.5 1.5 0 0 1 12 13H4a1.5 1.5 0 0 1-1.5-1.5v-7Z" />
+            </svg>
+          </button>
         </div>
       </header>
+
+      {drawer ? (
+        <T3SessionDrawerPanel
+          drawer={drawer}
+          machineLabel={machineLabel}
+          projectTitle={projectTitle}
+          threadId={threadId}
+          branch={branch}
+          pullRequestCount={pullRequestCount}
+          copiedId={copiedId}
+          onCopy={copyText}
+          onClose={() => setDrawer(null)}
+          onOpenComputer={onOpenComputer}
+          onOpenExternal={onOpenExternal}
+        />
+      ) : null}
 
       {launchingAgentName ? (
         <div className="shrink-0 border-b border-white/10 bg-[#18181b] px-4 py-1.5 text-xs text-[#a1a1aa]">
@@ -191,8 +260,11 @@ export const T3SessionSurface = ({
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4">
         {messages.length === 0 ? (
           <p className="text-sm text-[#71717a]">
-            Connected to {machineLabel}. Type below to steer this session
-            {launchingAgentName ? ` (${launchingAgentName} will see your steering notice on next wake)` : ''}.
+            {canSend
+              ? `Connected to ${machineLabel}. Type below to steer this session${
+                launchingAgentName ? ` (${launchingAgentName} will see your steering notice on next wake)` : ''
+              }.`
+              : `Viewing local T3 session on ${machineLabel}. Link this computer as a Dev environment to stream history and steer from Nessie, or open it in T3 Code.`}
           </p>
         ) : (
           messages.map(item => {
@@ -206,6 +278,14 @@ export const T3SessionSurface = ({
                     {item.steered ? <span>↪ Steer ·</span> : null}
                     {item.at ? <span>{formatClockTime(item.at)}</span> : null}
                     {item.notifiedAgent ? <span>· {item.notifiedAgent} notified</span> : null}
+                    <button
+                      type="button"
+                      onClick={() => copyText(item.id, item.text)}
+                      aria-label="Copy message"
+                      className="rounded px-1 text-[#71717a] hover:bg-white/10 hover:text-[#d4d4d8]"
+                    >
+                      {copiedId === item.id ? '✓' : 'Copy'}
+                    </button>
                   </div>
                 </div>
               )
@@ -215,11 +295,17 @@ export const T3SessionSurface = ({
                 <div className="whitespace-pre-wrap text-[14.5px] leading-relaxed text-[#e4e4e7]">
                   {item.text}
                 </div>
-                {item.at ? (
-                  <div className="flex items-center gap-3 text-[11px] text-[#71717a]">
-                    <span>{formatClockTime(item.at)}</span>
-                  </div>
-                ) : null}
+                <div className="flex items-center gap-3 text-[11px] text-[#71717a]">
+                  {item.at ? <span>{formatClockTime(item.at)}</span> : null}
+                  <button
+                    type="button"
+                    onClick={() => copyText(item.id, item.text)}
+                    aria-label="Copy message"
+                    className="rounded px-1 text-[#71717a] hover:bg-white/10 hover:text-[#d4d4d8]"
+                  >
+                    {copiedId === item.id ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
               </div>
             )
           })
@@ -227,40 +313,50 @@ export const T3SessionSurface = ({
       </div>
 
       <div className="relative shrink-0 px-3 pb-3 pt-1">
+        {sendError ? (
+          <div role="alert" className="mb-2 rounded-xl border border-red-500/30 bg-red-950/60 px-3 py-1.5 text-xs text-red-200">
+            {sendError}
+          </div>
+        ) : null}
+
         {pickerOpen ? (
           <div
             role="menu"
-            className="absolute bottom-[68px] right-4 z-20 min-w-[230px] rounded-2xl border border-white/15 bg-[#18181b] p-1.5 shadow-2xl"
+            className="absolute bottom-[74px] right-4 z-20 max-h-[280px] min-w-[240px] overflow-y-auto rounded-2xl border border-white/15 bg-[#18181b] p-1.5 shadow-2xl"
           >
             <div className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#71717a]">
               Available providers
             </div>
             {providerList.map(option => {
-              const active = option.provider === selectedProvider
-              return (
-                <button
-                  key={option.provider}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={active}
-                  onClick={() => {
-                    onSelectProvider(option.provider, option.models[0])
-                    setPickerOpen(false)
-                  }}
-                  className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm ${
-                    active ? 'bg-white/10 text-white' : 'text-[#d4d4d8] hover:bg-white/5'
-                  }`}
-                >
-                  <T3ProviderIcon provider={option.provider} model={option.models[0]} size={16} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{providerDisplayName(option.provider)}</span>
-                    {option.models[0] ? (
-                      <span className="block truncate text-[11px] text-[#71717a]">{option.models.join(', ')}</span>
-                    ) : null}
-                  </span>
-                  {active ? <span className="text-xs text-[#38bdf8]">✓</span> : null}
-                </button>
-              )
+              const models = option.models.length ? option.models : [undefined]
+              return models.map(model => {
+                const active = option.provider === selectedProvider
+                  && (model === undefined ? !selectedModel : model === selectedModel)
+                return (
+                  <button
+                    key={`${option.provider}:${model ?? 'default'}`}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={active}
+                    onClick={() => {
+                      onSelectProvider(option.provider, model)
+                      setPickerOpen(false)
+                    }}
+                    className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm ${
+                      active ? 'bg-white/10 text-white' : 'text-[#d4d4d8] hover:bg-white/5'
+                    }`}
+                  >
+                    <T3ProviderIcon provider={option.provider} model={model} size={16} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{providerDisplayName(option.provider)}</span>
+                      {model ? (
+                        <span className="block truncate text-[11px] text-[#71717a]">{model}</span>
+                      ) : null}
+                    </span>
+                    {active ? <span className="text-xs text-[#38bdf8]">✓</span> : null}
+                  </button>
+                )
+              })
             })}
           </div>
         ) : null}
@@ -268,27 +364,31 @@ export const T3SessionSurface = ({
         <form
           onSubmit={event => {
             event.preventDefault()
-            if (draft.trim() && !sending) onSend()
+            if (canSend && draft.trim() && !sending) onSend()
           }}
-          className="flex items-center gap-2 rounded-full border border-white/15 bg-[#18181b] px-3 py-1.5 shadow-lg"
+          className="flex items-center gap-2 rounded-3xl border border-white/15 bg-[#18181b] px-3 py-1.5 shadow-lg"
         >
-          <span
-            aria-hidden="true"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center text-lg text-[#a1a1aa]"
-          >
-            +
-          </span>
-          <input
-            type="text"
+          <textarea
+            rows={1}
             value={draft}
+            disabled={!canSend}
             onChange={event => onDraftChange(event.target.value)}
-            placeholder="Ask anything"
+            onKeyDown={event => {
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault()
+                if (canSend && draft.trim() && !sending) onSend()
+              }
+            }}
+            placeholder={canSend ? 'Ask anything' : 'Read-only — link Dev environment to steer'}
             aria-label="Steer or message session"
-            className="min-w-0 flex-1 bg-transparent text-[15px] text-[#f4f4f5] placeholder-[#71717a] focus:outline-none"
+            className="max-h-28 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-[15px] text-[#f4f4f5] placeholder-[#71717a] focus:outline-none disabled:opacity-60"
           />
           <button
             type="button"
-            onClick={() => setPickerOpen(v => !v)}
+            onClick={() => {
+              setDrawer(null)
+              setPickerOpen(v => !v)
+            }}
             aria-label="Choose provider"
             aria-expanded={pickerOpen}
             title={
@@ -312,27 +412,12 @@ export const T3SessionSurface = ({
               <path d="m4 6 4 4 4-4" />
             </svg>
           </button>
-          <span aria-hidden="true" className="inline-flex h-8 w-7 shrink-0 items-center justify-center text-[#a1a1aa]">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <rect x="9" y="2" width="6" height="12" rx="3" />
-              <path d="M5 10a7 7 0 0 0 14 0M12 19v3" />
-            </svg>
-          </span>
           <button
             type="submit"
-            disabled={!draft.trim() || sending}
+            disabled={!canSend || !draft.trim() || sending}
             aria-label="Send"
             className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
-              draft.trim() && !sending
+              canSend && draft.trim() && !sending
                 ? 'bg-[#f4f4f5] text-[#09090b] hover:bg-white'
                 : 'bg-white/10 text-[#71717a]'
             }`}
