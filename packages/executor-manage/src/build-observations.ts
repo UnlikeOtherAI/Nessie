@@ -12,12 +12,15 @@ export const measureBuild = (points: readonly BuildPoint[], current: BuildPoint)
     if (previous) {
       const delta = next.at - previous.at
       if (!delta) continue
+      // A heartbeat can replay the last successful measurement. Only a change
+      // in a counter proves a new reading, even on a connected worker.
+      if (delta > 0 && next.cpuMs === previous.cpuMs && next.memory === previous.memory) continue
       if (delta < 0 || delta > 15_000 || previous.cpuMs > next.cpuMs) history.length = 0
       else history.push({ at: next.at, cpu: (next.cpuMs - previous.cpuMs) / delta, memory: next.memory })
     }
     previous = next
   }
-  return history.slice(-32)
+  return previous?.at === current.at ? history.slice(-32) : []
 }
 
 export const signs = (input: Pick<DevBuild, 'phase' | 'uncertain' | 'requested' | 'released' | 'quiet'

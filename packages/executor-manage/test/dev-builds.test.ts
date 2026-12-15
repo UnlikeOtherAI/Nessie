@@ -65,7 +65,7 @@ test('only a matching attempt and an exact duration can contribute evidence abou
 
 test('only independent fresh counter samples in the same attempt support an idle diagnosis', () => {
   const facts = { ...visible()!, quiet: true, quietSeconds: 300, cpu: 0 }
-  const sample = (n: number, cpuMs = 0, memory = 100) => ({ at: now + n * 5000, cpuMs, memory })
+  const sample = (n: number, cpuMs = n, memory = 100) => ({ at: now + n * 5000, cpuMs, memory })
   const points = Array.from({ length: 13 }, (_, i) => sample(i))
   const history = measureBuild(points, sample(13))
   const sign = (overrides: Partial<typeof facts>) => signs({ ...facts, history, ...overrides }, false, false)
@@ -73,8 +73,9 @@ test('only independent fresh counter samples in the same attempt support an idle
   assert.equal(sign({ quiet: false }), 'running')
   assert.equal(sign({ quietSeconds: null }), 'quiet')
   assert.equal(sign({ history: measureBuild(points, sample(12)) }), 'quiet')
-  assert.equal(sign({ history: measureBuild(points, sample(13, 0, 101)) }), 'quiet')
-  assert.equal(sign({ history: measureBuild(points, sample(13, 250)) }), 'quiet')
+  assert.equal(sign({ history: measureBuild(points, sample(13, 13, 101)) }), 'quiet')
+  assert.equal(sign({ history: measureBuild(points, sample(13, 262)) }), 'quiet')
+  assert.deepEqual(measureBuild([...points, sample(13)], sample(14, 13)), [])
   assert.deepEqual(measureBuild(points, sample(20)), [])
   assert.deepEqual(measureBuild([...points, sample(13, 50)], sample(14, 0)), [])
   assert.equal(sign({ uncertain: true }), 'silent')
@@ -148,9 +149,16 @@ test('another observation at the same heartbeat neither extends nor erases the m
   const reports = BellaFindings.parse({ findings: [{ job_id: job.id, attempt_id: attempt.id, kind: 'quiet_attempt',
     message: 'No new child output or step transition observed for 120s.' }] })
   const point = samplePoint(config.teamId, fleet, source, reports)!
-  const points = Array.from({ length: 14 }, (_, i) => ({ ...point, at: now - (13 - i) * 5000 }))
+  const points = Array.from({ length: 14 }, (_, i) => ({
+    ...point, at: now - (13 - i) * 5000, cpuMs: point.cpuMs - (13 - i),
+  }))
   const samples = new Map([[point.stream, points]])
   const project = () => projectJob(scope, fleet, reports, workers, source, true, samples)!
+  const replay = points.map(p => ({ ...p, cpuMs: point.cpuMs }))
+  const stale = projectJob(scope, fleet, reports, workers, source, true, new Map([[point.stream, replay]]))!
+  assert.equal(stale.sign, 'quiet')
+  assert.equal(stale.cpu, null)
+  assert.deepEqual(stale.history, [])
   const first = project()
   assert.equal(first.sign, 'idle')
   attempt.usage.cpu_time_ms += 2000

@@ -16,6 +16,8 @@ export type BuildScope = {
 const resources = (v: { cpu_milli: number; memory_bytes: number }) =>
   ({ cpu: v.cpu_milli / 1000, memory: v.memory_bytes })
 
+const clipped = (text: string, limit: number) => text.slice(0, limit).replace(/[\uD800-\uDBFF]$/u, '')
+
 export const projectWorkers = (scope: BuildScope, fleet?: BellaFleet) => {
   const workers: BuildWorker[] = []
   for (const binding of scope.config.workers) {
@@ -26,7 +28,7 @@ export const projectWorkers = (scope: BuildScope, fleet?: BellaFleet) => {
     if (executorId && !computer) continue
     const id = 'workerId' in binding ? binding.workerId : binding.computerId
     const label = 'label' in binding ? binding.label : computer ? computer.label : ''
-    const base = { id, label: label.slice(0, 100), executorId, visibleBuilds: null,
+    const base = { id, label: clipped(label, 100), executorId, visibleBuilds: null,
       ceiling: null, reserved: null, free: null, advisory: false }
     if ('state' in binding) {
       const age = Date.now() - binding.observedAt
@@ -69,7 +71,7 @@ export const stopProof = (scope: BuildScope, job: BellaJob, epoch: number, obser
 }
 
 const safeLabel = (text: string) => /^[\p{L}\p{N}][\p{L}\p{N}._ -]*$/u.test(text)
-  ? text.slice(0, 80).replace(/[\uD800-\uDBFF]$/u, '') : ''
+  ? clipped(text, 80) : ''
 
 const stepWindow = (steps: BellaJob['attempts'][number]['steps']) => {
   const running = steps.findIndex(s => s.state === 'running')
@@ -130,7 +132,7 @@ export const projectJob = (scope: BuildScope, fleet: BellaFleet, findings: Bella
   }
   const outcome = DevBuildSchema.shape.outcome.safeParse(job.outcome?.type)
   return {
-    ...facts, history: detail ? history : [], id: job.id, name: safeLabel(job.recipe), project: project.slice(0, 120),
+    ...facts, history: detail ? history : [], id: job.id, name: safeLabel(job.recipe), project: clipped(project, 120),
     projectId: mapping.projectId, machineId: worker?.id ?? null, stepCount: allSteps.length,
     stepOffset: detail ? window.start : 0, currentStep: window.current,
     outcome: outcome.success ? outcome.data : null,

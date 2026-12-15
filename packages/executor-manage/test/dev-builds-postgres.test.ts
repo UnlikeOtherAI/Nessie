@@ -17,7 +17,9 @@ dbTest('the migrated sample table preserves large counters, de-duplicates by buc
   try {
     await storeBuildSamples(db, [point, { ...point, at: now - 120_000 }, { ...point, at: now - 124_000 }])
     await storeBuildSamples(db, [{ ...point, at: now + 1, cpuMs: 0 }])
-    const stored = await db.devBuildSample.findUniqueOrThrow({ where: { stream_bucket: { stream, bucket: now / 4000 } } })
+    const stored = await db.devBuildSample.findUniqueOrThrow({
+      where: { stream_bucket: { stream, bucket: now / 4000 } },
+    })
     assert.equal(stored.at, BigInt(now))
     assert.equal(stored.cpuMs, BigInt(point.cpuMs))
     assert.equal(stored.memory, BigInt(point.memory))
@@ -46,7 +48,8 @@ const readerFor = (world: LeaseWorld) => {
     envelope: { initial: vector }, attempts: [] })
   const fleet = BellaFleet.parse({ fleet_id: fleetId, controller_epoch: 1, server_time: now, reconciling: false,
     machines: [{ id: workerId, connected: true, lifecycle: 'ready', last_seen_at: now, flags: [],
-      local_control: { paused: false, draining: false }, managed_ceiling: vector, reserved: { cpu_milli: 0, memory_bytes: 0 },
+      local_control: { paused: false, draining: false }, managed_ceiling: vector,
+      reserved: { cpu_milli: 0, memory_bytes: 0 },
       enforcement: { cpu: 'hard', memory: 'hard' } }] })
   const jobs = [job]
   const reader = { connections: async () => connections, connect: async () => ({
@@ -96,7 +99,9 @@ dbTest('Dev reads public content without edit rights and rechecks project, Dev, 
     assert.equal((await read()).status, 'restricted')
     await db.teamMember.create({ data: { teamId, userId, role: 'member' } })
     assert.equal((await read()).jobs[0]?.id, job.id)
-    await db.executorPrivateAssignment.updateMany({ where: { executorId, userId }, data: { invalidatedAt: new Date() } })
+    await db.executorPrivateAssignment.updateMany({
+      where: { executorId, userId }, data: { invalidatedAt: new Date() },
+    })
     assert.equal((await read()).status, 'restricted')
   } finally { await world.cleanup(); await db.$disconnect() }
 })

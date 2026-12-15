@@ -6,7 +6,8 @@ export const BuildListInput = z.object({
   workerId: z.union([z.string().regex(/^mch_[0-9a-f]{32}$/), z.string().uuid()]).optional()
     .describe('A worker id or its paired Computer UUID (executorId).'),
   projectId: z.string().uuid().optional(),
-  cursor: z.string().regex(/^(?:\d{1,16}\.job_[0-9a-f]{32})?\.(?:mch_[0-9a-f]{32}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})?$/)
+  cursor: z.string()
+    .regex(/^(?:\d{1,16}\.job_[0-9a-f]{32})?\.(?:mch_[0-9a-f]{32}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})?$/)
     .min(2).optional(),
   limit: z.number().int().min(1).max(16).optional(),
 }).strict()
@@ -31,7 +32,8 @@ const summary = (j: DevBuild, worker?: BuildWorker) => ({
   currentStep: j.currentStep, lastStepChangeAt: j.lastStepChangeAt, blocker: j.reasons[0]?.kind ?? null,
 })
 const workerSummary = (w: BuildWorker) => ({
-  id: w.id, executorId: w.executorId, label: w.label, state: w.state, reportedAt: w.reportedAt, visibleBuilds: w.visibleBuilds,
+  id: w.id, executorId: w.executorId, label: w.label, state: w.state,
+  reportedAt: w.reportedAt, visibleBuilds: w.visibleBuilds,
   ceiling: w.ceiling, reserved: w.reserved, free: w.free, advisory: w.advisory,
 })
 const fits = (value: unknown) => {

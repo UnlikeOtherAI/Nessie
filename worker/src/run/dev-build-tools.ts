@@ -33,7 +33,9 @@ const currentEvent = async (ctx: BuiltinToolRuntimeContext, tool: string, trigge
     || (source.entry.threads === 'fixed' ? targetThreadId !== run.threadId : targetThreadId !== null)) return false
   const message = await prisma.message.findFirst({ where: { id: run.messageId, threadId: run.threadId,
     role: 'system', deletedAt: null }, select: { metadata: true } })
-  const wake = message && await loadInternalEventWake(prisma, { metadata: message.metadata, agentId, threadId: run.threadId })
+  const wake = message && await loadInternalEventWake(prisma, {
+    metadata: message.metadata, agentId, threadId: run.threadId,
+  })
   if (!wake?.live || wake.entry.name !== event || wake.row.id !== triggerId || wake.row.targetChannelId !== channel.id
     || wake.row.organizationId !== channel.organizationId || wake.kickoff.events[0]?.deliveryId !== deliveryId
     || wake.kickoff.subjectKey !== envelope.data.subjectKey) return false
@@ -89,7 +91,8 @@ const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Prom
     if (!pa && !await db.agentBinding.count({ where: { agentId, channelId: channel.id } })) throw denied()
     const trigger = await db.agentTrigger.findFirst({ where: { id: live.triggerId, agentId, enabled: true,
       retiredAt: null, targetChannelId: channel.id },
-      select: { type: true, agentId: true, config: true, launchRevision: true, targetThreadId: true, eventName: true } })
+      select: { type: true, agentId: true, config: true, launchRevision: true,
+        targetThreadId: true, eventName: true } })
     const delivery = live.triggerDelivery
     if (!trigger || !delivery || delivery.triggerId !== live.triggerId || delivery.status !== 'delivered'
       || !['manual', 'interval', 'scheduled', 'webhook', 'event'].includes(trigger.type)

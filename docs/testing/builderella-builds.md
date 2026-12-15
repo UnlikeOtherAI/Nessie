@@ -91,7 +91,13 @@ reader. The table holds a hashed stream identifier, a contact time and CPU and
 memory counters. A healthy sweep prunes samples older than two minutes.
 Controller epochs, attempts, generations and step transitions each start
 a new stream. A gap over 15 seconds or a decreasing counter breaks the window.
-Duplicate contacts add no evidence. CPU is the change in CPU milliseconds per
+Builderella can repeat the last good counters on a new heartbeat. Identical
+CPU and memory counters add no evidence. A quiet build with only repeated
+readings stays quiet and its current CPU rate is unknown. To test this,
+replay a minute of identical counters with advancing heartbeat times, then
+repeat with the CPU counter increasing by one millisecond per reading.
+Only the second sequence can support a stall finding.
+CPU is the change in CPU milliseconds per
 elapsed millisecond. A high-CPU report supplies a fallback when no delta is
 available. Fresh readings continue while a stop request is pending.
 Without a fresh contact and a valid report the usage stays unknown.
