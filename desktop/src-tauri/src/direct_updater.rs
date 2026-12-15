@@ -10,7 +10,10 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 use tauri::{AppHandle, Manager, State};
-use tauri_plugin_updater::{Update, UpdaterExt};
+use tauri_plugin_updater::{Error as UpdaterError, Update, UpdaterExt};
+
+use crate::telemetry::{capture_fault, flush_telemetry};
+use sentry::Level;
 
 const PREFERENCE_FILE: &str = "direct-desktop-update-preference.json";
 const REMIND_AFTER_MS: u64 = 24 * 60 * 60 * 1000;
@@ -48,10 +51,17 @@ fn read_preference(app: &AppHandle) -> Result<UpdatePreference, String> {
     let value = match fs::read_to_string(path) {
         Ok(value) => value,
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(UpdatePreference::default()),
+        Err(error) if error.kind() == ErrorKind::InvalidData => {
+            capture_fault("updater", "preferences", "corrupt_json", Level::Warning);
+            return Ok(UpdatePreference::default());
+        }
         Err(error) => return Err(error.to_string()),
     };
     // A corrupted preference is never a reason to suppress a verified update.
-    Ok(serde_json::from_str(&value).unwrap_or_default())
+    Ok(serde_json::from_str(&value).unwrap_or_else(|_| {
+        capture_fault("updater", "preferences", "corrupt_json", Level::Warning);
+        UpdatePreference::default()
+    }))
 }
 
 fn write_preference(app: &AppHandle, preference: &UpdatePreference) -> Result<(), String> {
@@ -85,6 +95,35 @@ pub fn configure(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::W
         .manage(PendingUpdate(Mutex::new(None)))
 }
 
+fn updater_fault(error: &UpdaterError, phase: &str) -> Option<&'static str> {
+    match error {
+        // The plugin folds unsuccessful manifest HTTP responses, including
+        // GitHub's no-release 404, into this status-less error.
+        UpdaterError::ReleaseNotFound => None,
+        UpdaterError::Reqwest(error) if error.is_connect() || error.is_timeout() => None,
+        UpdaterError::Reqwest(error)
+            if phase == "check" && error.status().is_some_and(|status| status.as_u16() == 404) =>
+        {
+            None
+        }
+        UpdaterError::Reqwest(error) if phase == "check" && error.is_decode() => Some("manifest"),
+        UpdaterError::Serialization(_)
+        | UpdaterError::Semver(_)
+        | UpdaterError::TargetNotFound(_)
+        | UpdaterError::TargetsNotFound(_) => Some("manifest"),
+        UpdaterError::Minisign(_) | UpdaterError::Base64(_) | UpdaterError::SignatureUtf8(_) => {
+            Some("signature")
+        }
+        _ => Some("request"),
+    }
+}
+
+fn report_updater_error(error: &UpdaterError, phase: &'static str) {
+    if let Some(code) = updater_fault(error, phase) {
+        capture_fault("updater", phase, code, Level::Warning);
+    }
+}
+
 #[tauri::command]
 pub async fn desktop_direct_update_check(
     app: AppHandle,
@@ -92,9 +131,11 @@ pub async fn desktop_direct_update_check(
 ) -> Result<Option<UpdateMetadata>, String> {
     let update = app
         .updater()
+        .inspect_err(|_| capture_fault("updater", "check", "configuration", Level::Warning))
         .map_err(|error| error.to_string())?
         .check()
         .await
+        .inspect_err(|error| report_updater_error(error, "check"))
         .map_err(|error| error.to_string())?;
 
     let metadata = if let Some(update) = update.as_ref() {
@@ -133,13 +174,19 @@ pub async fn desktop_direct_update_install(
         .take()
         .ok_or_else(|| "There is no checked update to install.".to_owned())?;
 
-    update
-        .download_and_install(|_, _| {}, || {})
+    let package = update
+        .download(|_, _| {}, || {})
         .await
+        .inspect_err(|error| report_updater_error(error, "download"))
         .map_err(|error| error.to_string())?;
 
     // NSIS closes the process while installing. macOS and AppImage builds need
     // the explicit restart to start the newly verified bundle.
+    flush_telemetry();
+    update
+        .install(package)
+        .inspect_err(|_| capture_fault("updater", "install", "installer", Level::Error))
+        .map_err(|error| error.to_string())?;
     app.restart();
 }
 

@@ -10,8 +10,11 @@ mod executor_companion;
 mod local_inference;
 mod native_i18n;
 mod shell;
+mod telemetry;
 
+use sentry::Level;
 use shell::{desktop_init_script, desktop_platform, should_register_deep_link_schemes};
+use telemetry::{capture_fault, flush_telemetry};
 
 #[cfg(test)]
 const DEFAULT_DESKTOP_CAPABILITIES: &str = include_str!("../capabilities/default.json");
@@ -51,6 +54,10 @@ fn desktop_webview_url(configured: WebviewUrl, release: bool) -> WebviewUrl {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let context = tauri::generate_context!();
+    let version = context.package_info().version.to_string();
+    let distribution = shell::distribution(std::env::consts::OS, &context.config().identifier);
+    let _telemetry_guard = telemetry::init(&version, distribution);
     // Resolved before the first window exists: an unsupported target has no
     // frame the admin knows how to draw, so it must not reach a window at all.
     let platform = desktop_platform();
@@ -103,6 +110,7 @@ pub fn run() {
             local_inference::local_inference_sign_binding_consent,
             shell::desktop_set_badge,
             shell::desktop_set_chrome,
+            telemetry::desktop_report_bridge_fault,
             document_window::desktop_open_document_window,
             #[cfg(feature = "direct-updater")]
             direct_updater::desktop_direct_update_check,
@@ -120,9 +128,10 @@ pub fn run() {
                 cfg!(debug_assertions),
             ) {
                 use tauri_plugin_deep_link::DeepLinkExt;
-                app.deep_link()
-                    .register_all()
-                    .map_err(|error| Error::new(ErrorKind::Other, error))?;
+                app.deep_link().register_all().map_err(|error| {
+                    capture_fault("shell", "startup", "deep_link_registration", Level::Error);
+                    Error::new(ErrorKind::Other, error)
+                })?;
             }
 
             let main_window = app
@@ -131,18 +140,49 @@ pub fn run() {
                 .windows
                 .iter()
                 .find(|window| window.label == "main")
-                .ok_or_else(|| Error::new(ErrorKind::NotFound, "missing main window config"))?;
+                .ok_or_else(|| {
+                    capture_fault("shell", "startup", "main_window", Level::Error);
+                    Error::new(ErrorKind::NotFound, "missing main window config")
+                })?;
 
             let mut window_config = main_window.clone();
             window_config.url = desktop_webview_url(window_config.url, !cfg!(debug_assertions));
 
-            WebviewWindowBuilder::from_config(app.handle(), &window_config)?
-                .initialization_script(desktop_init_script(platform))
-                .build()?;
+            WebviewWindowBuilder::from_config(app.handle(), &window_config)
+                .and_then(|builder| {
+                    builder
+                        .initialization_script(desktop_init_script(
+                            platform,
+                            &version,
+                            &app.config().identifier,
+                        ))
+                        .build()
+                })
+                .map_err(|error| {
+                    capture_fault("shell", "startup", "main_window", Level::Error);
+                    error
+                })?;
 
+            if executor_companion::observe_daemons(
+                app.state::<executor_companion::ExecutorCompanionState>()
+                    .inner(),
+            )
+            .is_err()
+            {
+                capture_fault(
+                    "executor_daemon",
+                    "supervise",
+                    "observer_start",
+                    Level::Warning,
+                );
+            }
             Ok(())
         })
-        .build(tauri::generate_context!())
+        .build(context)
+        .inspect_err(|_| {
+            capture_fault("shell", "startup", "app_build", Level::Error);
+            flush_telemetry();
+        })
         .expect("error while building Nessie Desktop")
         .run(|app, event| {
             if matches!(event, tauri::RunEvent::Exit) {
@@ -153,6 +193,7 @@ pub fn run() {
                 local_inference::shutdown(
                     app.state::<local_inference::LocalInferenceState>().inner(),
                 );
+                flush_telemetry();
             }
         });
 }
