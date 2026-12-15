@@ -20,6 +20,7 @@ test('rebuilds the Sentry event from a strict allowlist', () => {
   ]
   const raw = secrets.join(' ')
   const event: ErrorEvent = {
+    type: undefined,
     event_id: 'a'.repeat(32),
     exception: {
       values: [{
@@ -68,11 +69,12 @@ test('suppresses expected cancellations, denials, offline errors and 4xx', () =>
     { code: 'ERR_BIOMETRIC_CANCELLED' },
     { name: 'AbortError' },
   ]) {
-    assert.equal(beforeSend({ exception: { values: [{ type: 'Error' }] } }, { originalException: error }), null)
+    const event: ErrorEvent = { type: undefined, exception: { values: [{ type: 'Error' }] } }
+    assert.equal(beforeSend(event, { originalException: error }), null)
   }
   assert.equal(isExpectedMobileFault(undefined, 451), true)
   assert.equal(isExpectedMobileFault(undefined, 503), false)
-  const http = beforeSend({ tags: { fault_code: 'webview_http_failed', status_class: '5xx' } })
+  const http = beforeSend({ type: undefined, tags: { fault_code: 'webview_http_failed', status_class: '5xx' } })
   assert.equal(http?.tags?.status_class, '5xx')
 })
 
@@ -80,6 +82,7 @@ test('deduplicates fixed signatures and limits distinct faults per minute', () =
   let now = 0
   const beforeSend = createMobileBeforeSend(build, () => now)
   const event = (lineno: number): ErrorEvent => ({
+    type: undefined,
     exception: {
       values: [{ type: 'Error', stacktrace: { frames: [{ filename: 'main.jsbundle', lineno }] } }],
     },
