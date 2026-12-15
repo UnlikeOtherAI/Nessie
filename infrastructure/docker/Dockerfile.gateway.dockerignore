@@ -8,6 +8,8 @@
 !tsconfig.base.json
 !turbo.json
 !eslint.config.js
+!scripts
+!scripts/with-deep-agent-token.sh
 
 !packages
 !packages/error-reporting
