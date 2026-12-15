@@ -7,7 +7,7 @@ import {
   resolveGrantedDisclosureScopeKeys,
   resolveDisclosureViewer,
 } from './disclosure-access.js'
-import { requiresDirectKnowledgeAccess, viewerSatisfiesBasis, type DisclosureViewer } from './disclosure-predicate.js'
+import { requiresDirectDisclosureAccess, viewerSatisfiesBasis, type DisclosureViewer } from './disclosure-predicate.js'
 
 const grantOrigin = (actor?: AuthorizedActionContext) => actor
   ? captureActorAuthorityReference(actor) as unknown as Prisma.InputJsonValue : Prisma.JsonNull
@@ -56,7 +56,7 @@ export const canGrantDisclosure = async (
 ): Promise<boolean> => {
   if (input.sourceActor && (input.sourceActor.actor.actorType !== 'user'
     || input.sourceActor.actionContext.agentId || input.sourceActor.actionContext.agentCredentialId)) return false
-  if (input.basis.length === 0 || input.basis.some(requiresDirectKnowledgeAccess)) {
+  if (input.basis.length === 0 || input.basis.some(requiresDirectDisclosureAccess)) {
     return false
   }
   const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
@@ -90,7 +90,7 @@ export type GrantDuration = (typeof ALLOWED_GRANT_DURATIONS)[number]
 export const allowedDurationsForBasis = (
   basis: readonly { scopeType: string }[],
 ): GrantDuration[] =>
-  basis.some((scope) => scope.scopeType === 'user' || requiresDirectKnowledgeAccess(scope))
+  basis.some((scope) => scope.scopeType === 'user' || requiresDirectDisclosureAccess(scope))
     ? []
     : [...ALLOWED_GRANT_DURATIONS]
 
@@ -243,7 +243,7 @@ const assertDisclosureSourcesRecorded = (message: ShareableMessage): void => {
  * wrote there (docs/standards/disclosure-boundaries/requester-authority.md).
  */
 export const viewerMayShareDisclosure = (message: ShareableMessage, viewer: DisclosureViewer): boolean =>
-  !message.basisScopes.some(requiresDirectKnowledgeAccess) && disclosureSourcesRecorded(message)
+  !message.basisScopes.some(requiresDirectDisclosureAccess) && disclosureSourcesRecorded(message)
   && viewerSatisfiesBasis(disclosureLineageScopes(message.disclosureSources), viewer)
 
 /**

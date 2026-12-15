@@ -1,6 +1,6 @@
 import { resolveGranterViewers, disclosureGranterSourceKey, type DisclosureOriginalAuthority } from './disclosure-granters.js'
 import {
-  requiresDirectKnowledgeAccess,
+  requiresDirectDisclosureAccess,
   viewerSatisfiesBasis,
   type BasisScopeRow,
   type DisclosureViewer,
@@ -15,6 +15,7 @@ import {
 export {
   resolveDisclosureViewer,
   resolveSoleReaderScopes,
+  withDevSectionAccess,
   type DisclosureAccessPrisma,
   type DisclosureViewerAuthority,
 } from './disclosure-viewer.js'
@@ -177,9 +178,9 @@ const resolveGrantPolicies = async (
   for (const subject of subjects) {
     const sources = subject.disclosureSources ?? []
     const sourceChannelIds = new Set(sources.map((source) => source.sourceChannelId))
-    // Private spaces require direct access. A general grant also cannot cover
+    // Private spaces and Dev require direct access. A general grant also cannot cover
     // a non-public channel missing from the message's recorded sources.
-    const requiresDirectAccess = subject.basis.some((scope) => requiresDirectKnowledgeAccess(scope)
+    const requiresDirectAccess = subject.basis.some((scope) => requiresDirectDisclosureAccess(scope)
       || (scope.scopeType === 'channel' && !sourceChannelIds.has(scope.scopeId)
         && !publicChannelIds.has(scope.scopeId)))
     if (sources.length > 0) {
@@ -249,6 +250,9 @@ export type DisclosureGrantSubject = {
   destinationChannelId?: string
 }
 
+const mayReceiveGrant = (subject: DisclosureGrantSubject): boolean =>
+  subject.basis.length > 0 && !subject.basis.some(requiresDirectDisclosureAccess)
+
 /**
  * Scope keys a viewer holds through a still-valid disclosure grant, for a whole
  * page of messages at once, keyed by message id.
@@ -271,7 +275,7 @@ export const resolveGrantedScopeKeysForMessages = async (
 ): Promise<Map<string, Set<string>>> => {
   const resolved = new Map<string, Set<string>>()
   const restricted = input.viewerUserId
-    ? input.messages.filter((message) => message.basis.length > 0)
+    ? input.messages.filter(mayReceiveGrant)
     : []
   for (const message of input.messages) resolved.set(message.messageId, new Set<string>())
   if (restricted.length === 0 || !input.viewerUserId) return resolved
@@ -342,7 +346,7 @@ export const resolveRoomSharedMessages = async (
   },
 ): Promise<Map<string, string>> => {
   const shared = new Map<string, string>()
-  const restricted = input.messages.filter((message) => message.basis.length > 0)
+  const restricted = input.messages.filter(mayReceiveGrant)
   if (restricted.length === 0) return shared
   const now = new Date()
   const grants = await prisma.disclosureGrant.findMany({
@@ -405,7 +409,9 @@ export const resolveGrantedDisclosureScopeKeys = async (
     viewerUserId: string | null
   },
 ): Promise<Set<string>> => {
-  if (input.basis.length === 0 || !input.viewerUserId) return new Set<string>()
+  if (!input.viewerUserId || !input.basis.length || input.basis.some(requiresDirectDisclosureAccess)) {
+    return new Set<string>()
+  }
 
   const subject: DisclosureGrantSubject = {
     agentId: input.agentId,

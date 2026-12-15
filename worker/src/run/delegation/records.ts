@@ -3,7 +3,7 @@ import type { AgentDelegation, Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { resolveChannelOwningTeamId } from '@nessie/db'
 import {
-  insertMessageBasis, insertMessageDisclosureSources, resolveDisclosureViewer, viewerSatisfiesBasis,
+  DEV_SECTION_SCOPE, insertMessageBasis, insertMessageDisclosureSources, resolveDisclosureViewer, viewerSatisfiesBasis,
 } from '@nessie/runtime'
 import {
   BasisScopeSchema, PrivateConversationSourceSchema,
@@ -139,6 +139,7 @@ export const assertDelegationLineageReadable = async (
   const viewer = await resolveDisclosureViewer(prisma, record.organizationId, record.requestingUserId ?? undefined, {
     agentId: record.requestingUserId ? undefined : actor.actor.actorId,
     teamId,
+    requiredScopes: lineage.basis.some(scope => scope.scopeType === DEV_SECTION_SCOPE) ? lineage.basis : undefined,
     uoaIdentity: actor.actionContext.uoaIdentity, liveEntitlements,
   })
   if (!viewerSatisfiesBasis(lineage.basis, viewer)) {

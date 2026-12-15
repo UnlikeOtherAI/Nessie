@@ -3,8 +3,10 @@ import { authorizeNativeFinanceSource } from './finance-native-source.js'
 import { authorizeMemorySource } from './memory-source-authority.js'
 import { authorizeEmailSourceReceipt } from './email-source-receipt.js'
 import { hashJsonValue } from '@deep/agent'
-import { channelInTeamWhere } from '@nessie/db'
-import { resolveRoomSharedMessages, viewerSatisfiesBasis, partitionByDisclosure } from '@nessie/runtime'
+import { channelInTeamWhere, readTeamSectionPolicy } from '@nessie/db'
+import {
+  DEV_SECTION_SCOPE, partitionByDisclosure, resolveRoomSharedMessages, viewerSatisfiesBasis,
+} from '@nessie/runtime'
 import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvider,
   loadSpaceViewer, preparePublishedBodyDisclosureRead } from '@nessie/knowledge'
 import { authorizePublishedPlatformSkillVersion, assertAgentSkillAllowed } from '@nessie/knowledge'
@@ -38,16 +40,28 @@ export const authorizeContextSources = async (
     actorContext: payload.actorContext,
     uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
   }) : undefined
+  const teamId = context.channel.owningTeamId ?? context.channel.teamId
+  const dev = { scopeType: DEV_SECTION_SCOPE, scopeId: teamId }
+  const needsDev = receipts.some(receipt => receipt.basis.some(scope =>
+    scope.scopeType === dev.scopeType && scope.scopeId === teamId))
+  // Resolve cited public projects alongside Dev, including for a non-member.
   const viewer = await resolveDisclosureViewer(deps.prisma, payload, context.channel.organizationId,
-    context.channel.owningTeamId ?? context.channel.teamId, liveEntitlements)
+    teamId, liveEntitlements, needsDev && effectiveUserId ? receipts.flatMap(receipt => receipt.basis) : undefined)
   if (viewer.kind === 'denied') throw new Error('Context authority was revoked')
+  // A team trigger can continue using its own admitted tool result. This never
+  // gives an agent Dev access to a transcript, a delegated brief or another run.
+  const ownBuildRead = needsDev && viewer.kind === 'agent' && viewer.agentId === context.agent.id
+    && context.run.triggerId && context.run.triggerDeliveryId
+    && viewer.scopes.some(scope => scope.scopeType === 'team' && scope.scopeId === teamId)
+    && (await readTeamSectionPolicy(deps.prisma, teamId)).defaults.includes('dev')
+    ? { ...viewer, scopes: [...viewer.scopes, dev] } : null
   const spaceViewer = await loadSpaceViewer(deps.prisma, context.channel.organizationId,
     // Revalidate as the same principal that admitted the knowledge read. The
     // requesting person's private space is not the bot's own document home.
     buildSpaceViewerPrincipal(principalContext), {
       effectiveUserId,
       liveEntitlements,
-      teamId: context.channel.owningTeamId ?? context.channel.teamId,
+      teamId,
     })
   const provider = createNativeKnowledgeProvider(deps.prisma)
   for (const receipt of receipts) {
@@ -75,10 +89,12 @@ export const authorizeContextSources = async (
     // Only a version-bound share can be satisfied below. Other basis rows still require ordinary viewer reach.
     const ordinaryBasis = basis.filter(scope =>
       scope.scopeType !== 'knowledge_page_share' || !pageShareIds.has(scope.scopeId))
+    const sourceViewer = ownBuildRead && receipt.source.id === `run-source:${context.run.id}:${receipt.source.hash}`
+      ? ownBuildRead : viewer
     // Unknown authors constrain disclosure; reading still requires current access to every source channel.
     if (receipt.source.version !== '1'
       || receipt.source.hash !== contextSourceReceiptHash({ ...receipt, basis, privateSources })
-      || !viewerSatisfiesBasis(ordinaryBasis, viewer, shared.length ? impliedByShares : new Set())
+      || !viewerSatisfiesBasis(ordinaryBasis, sourceViewer, shared.length ? impliedByShares : new Set())
       || privateSources.some(source =>
         !basis.some(scope => scope.scopeType === 'channel' && scope.scopeId === source.sourceChannelId))) {
       throw new Error('A retained context source was revoked or cannot be traced')
