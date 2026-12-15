@@ -314,7 +314,8 @@ export const buildMcpToolset = async (
     try {
       return await work()
     } catch (error) {
-      if (fatal) throw error
+      if (isFatalToolExecutionError(error)) throw error
+      captureWorkerRemoteFault(error, 'mcp_dispatch', 'unexpected_dispatch_failure')
       const message = error instanceof Error ? error.message : String(error)
       return { inputSummary, output: `MCP dispatch error: ${message}`, success: false }
     }
@@ -468,8 +469,7 @@ export const buildMcpToolset = async (
           success: false,
         })
       }
-      if (isFatalToolExecutionError(error)) throw error
-      captureWorkerRemoteFault(error, 'mcp_dispatch', 'unexpected_dispatch_failure')
+      if (fatal) throw error
       const message = error instanceof Error ? error.message : String(error)
       return { inputSummary, output: `MCP dispatch error: ${message}`, success: false }
     }
