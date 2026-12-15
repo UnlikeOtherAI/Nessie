@@ -10,6 +10,7 @@ export {
   safeEnvironment,
   safeErrorCode,
   safeErrorName,
+  safeEventId,
   safeRelease,
   safeRouteTemplate,
   safeStatusCode,

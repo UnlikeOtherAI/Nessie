@@ -8,6 +8,7 @@ import {
   safeEnvironment,
   safeErrorCode,
   safeErrorName,
+  safeEventId,
   safeRelease,
   safeRouteTemplate,
   safeStatusCode,
@@ -145,9 +146,16 @@ export const buildSafeNodeEvent = (
  * Final transport-boundary allowlist: strips raw messages, requests, headers,
  * bodies, user/org identifiers, breadcrumbs, contexts, attachments and local paths.
  */
-export const redactNodeEvent = (event: Sentry.ErrorEvent): Sentry.ErrorEvent | null => {
+export const redactNodeEvent = (
+  event: Sentry.ErrorEvent,
+  hint?: Sentry.EventHint,
+): Sentry.ErrorEvent | null => {
+  if (hint && 'attachments' in hint) {
+    delete hint.attachments
+  }
   const fp = event.fingerprint
   const isTagged = Array.isArray(fp) && fp[0] === NODE_EVENT_MARKER
+  if (!isTagged) return null
   const tags = sanitizeTags(event.tags)
   const rawEx = event.exception?.values?.[0]
   const errorName = safeErrorName({ name: rawEx?.type })
@@ -155,13 +163,13 @@ export const redactNodeEvent = (event: Sentry.ErrorEvent): Sentry.ErrorEvent | n
 
   const component = tags['component'] ?? 'node'
   const phase = tags['phase'] ?? 'uncaught'
-  const faultCode = tags['fault_code'] ?? (isTagged ? 'unexpected_error' : 'unhandled_exception')
+  const faultCode = tags['fault_code'] ?? 'unexpected_error'
   const level: FaultLevel = event.level && VALID_LEVELS.has(event.level as FaultLevel)
     ? (event.level as FaultLevel)
     : 'error'
   const message = `Nessie ${component} ${phase} ${faultCode} (${errorName})`
 
-  const safeFingerprint = isTagged && fp.length >= 2
+  const safeFingerprint = fp.length >= 2
     ? [NODE_EVENT_MARKER, ...fp.slice(1, 7).map((p) => safeToken(p))]
     : [NODE_EVENT_MARKER, component, phase, faultCode, errorName]
 
@@ -173,7 +181,7 @@ export const redactNodeEvent = (event: Sentry.ErrorEvent): Sentry.ErrorEvent | n
 
   return {
     type: undefined,
-    event_id: event.event_id,
+    event_id: safeEventId(event.event_id),
     timestamp: event.timestamp,
     level,
     message,
@@ -262,11 +270,12 @@ export const initNodeErrorReporting = (options: NodeErrorReportingOptions): Node
       dsn: options.dsn,
       release,
       environment,
+      spotlight: false,
       defaultIntegrations: false,
       integrations: [],
       maxBreadcrumbs: 0,
       tracesSampleRate: 0,
-      beforeSend: (event) => redactNodeEvent(event),
+      beforeSend: (event, hint) => redactNodeEvent(event, hint),
     })
   }
 
@@ -374,16 +383,41 @@ export const installProcessFatalHandlers = (options: FatalHandlerOptions): void 
   const handleFatal = (phase: 'uncaught_exception' | 'unhandled_rejection', error: unknown) => {
     if (exiting) return
     exiting = true
-    state.reporter.captureFault(error, {
-      component: options.component,
-      surface: options.surface,
-      phase,
-      faultCode: phase,
-      level: 'fatal',
-    })
+    process.exitCode = 1
     const exit = options.exit ?? ((code: number) => process.exit(code))
-    void state.reporter.flush(options.flushTimeoutMs ?? 2000).finally(() => {
+    const timeoutMs = options.flushTimeoutMs ?? 2000
+    const errName = safeErrorName(error)
+    const errCode = safeErrorCode(error)
+    try {
+      process.stderr.write(
+        `[nessie:${safeToken(options.component)}] fatal ${phase} (${errName}`
+        + `${errCode ? `:${errCode}` : ''})\n`,
+      )
+    } catch {
+      // ignore stderr write failures during fatal exit
+    }
+    let exited = false
+    const finish = () => {
+      if (exited) return
+      exited = true
       exit(1)
+    }
+    const watchdog = setTimeout(finish, timeoutMs + 250)
+    watchdog.unref?.()
+    try {
+      state.reporter.captureFault(error, {
+        component: options.component,
+        surface: options.surface,
+        phase,
+        faultCode: phase,
+        level: 'fatal',
+      })
+    } catch {
+      // never let reporter failure block fatal exit
+    }
+    void state.reporter.flush(timeoutMs).catch(() => false).finally(() => {
+      clearTimeout(watchdog)
+      finish()
     })
   }
 
