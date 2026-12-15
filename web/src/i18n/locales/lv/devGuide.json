@@ -24,6 +24,7 @@
     "title": "Kas ir T3 Code",
     "intro": "T3 Code ir atvērtā pirmkoda lietotne, kas darbina kodēšanas aģentus, piemēram, Claude Code un Codex, paša izstrādātāja mašīnā. Katrs darbs notiek kā pavediens: saruna ar kodēšanas aģentu vienā projekta mapē. T3 Code ir darbvirsmas, tīmekļa un tālruņa lietotnes, tāpēc izstrādātājs var sekot saviem pavedieniem un atbildēt tiem no jebkurienes.",
     "items": [
+      "Ja T3 Code gaida atbildi pavedienā, ko Nessie sāka uzdevumam, Nessie paziņo aģentam. Atbildiet lietotnē T3 Code.",
       "<strong>Katrs izstrādātājs to instalē un pierakstās pats.</strong> Nessie neinstalē T3 Code, nesatur nevienu tā daļu un to neaizstāj.",
       "<strong>Nessie savienojas ar to no ārpuses, kā lietotne</strong>, un tikai tad, kad izstrādātājs to izvēlas. Izstrādātājs apstiprina savienojumu T3 Code un tur var to atsaukt.",
       "<strong>Pavediens, ko Nessie sāk uzdevumam, ir parasts T3 Code pavediens.</strong> Tas redzams paša T3 Code lietotnēs blakus citiem izstrādātāja pavedieniem.",

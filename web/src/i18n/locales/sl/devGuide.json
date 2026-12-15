@@ -24,6 +24,7 @@
     "title": "Kaj je T3 Code",
     "intro": "T3 Code je aplikacija z odprto kodo, ki na razvijalčevi lastni napravi poganja programerske agente, kot sta Claude Code in Codex. Vsak kos dela teče kot nit: pogovor s programerskim agentom v eni projektni mapi. T3 Code ima namizne, spletne in telefonske aplikacije, zato lahko razvijalec svoje niti spremlja in nanje odgovarja od koder koli.",
     "items": [
+      "Če T3 Code zahteva odgovor v niti, ki jo je Nessie začel za zahtevek, Nessie obvesti agenta. Odgovorite v T3 Code.",
       "<strong>Vsak razvijalec ga namesti in se vanj prijavi sam.</strong> Nessie ne namesti T3 Code, ne vsebuje nobenega njegovega dela in ga ne nadomešča.",
       "<strong>Nessie se nanj poveže od zunaj, kot aplikacija</strong>, in samo, ko se razvijalec tako odloči. Razvijalec povezavo odobri v T3 Code in jo lahko tam prekliče.",
       "<strong>Nit, ki jo Nessie zažene za nalogo, je običajna nit v T3 Code.</strong> Pojavi se v aplikacijah samega T3 Code ob drugih razvijalčevih nitih.",

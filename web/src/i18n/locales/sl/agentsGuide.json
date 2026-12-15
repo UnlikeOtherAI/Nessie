@@ -3,6 +3,7 @@
   "where": {
     "title": "Kje ga najdete",
     "items": [
+      "Povezava za predajo odpre pogovor, ki je prejel zahtevo.",
       "Izberite svojo ekipo, nato odprite <strong>Skrbništvo</strong> → <strong>Agenti</strong>. Uporabite <strong>Moji</strong> za zasebne agente, <strong>Skupni</strong> za skupne agente ekipe, ki jih lahko vidite, in <strong>Vgrajeni</strong> za agente, vključene v Nessie.",
       "<strong>Nov agent</strong> na vrhu tega seznama ali meni <strong>Ustvari</strong> → <strong>Agent</strong> začne novega.",
       "Na seznamu izberite agenta, da odprete njegovo stran. Če ponuja <strong>Odpri pogovor</strong>, ga uporabite za pogovor z njim. Na istem zaslonu preklopite v <strong>Agent Store</strong>, da poiščete agente, ki jih lahko dodate v ekipo.",

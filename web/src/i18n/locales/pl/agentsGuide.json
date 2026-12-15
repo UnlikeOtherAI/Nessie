@@ -3,6 +3,7 @@
   "where": {
     "title": "Gdzie to znaleźć",
     "items": [
+      "Link do przekazania otwiera rozmowę, do której trafiła prośba.",
       "Wybierz zespół, a następnie otwórz <strong>Admin</strong> → <strong>Agenci</strong>. Użyj opcji <strong>Moje</strong> dla swoich prywatnych agentów, <strong>Udostępnione</strong> dla widocznych agentów zespołu oraz <strong>Wbudowane</strong> dla agentów dołączonych do Nessie.",
       "<strong>Nowy agent</strong> na górze tej listy albo menu <strong>Utwórz</strong> → <strong>Agent</strong> rozpoczyna nowego.",
       "Wybierz agenta z listy, aby otworzyć jego stronę. Jeśli widoczna jest opcja <strong>Otwórz rozmowę</strong>, użyj jej, aby z nim porozmawiać. Z tego samego ekranu przejdź do <strong>Sklepu agentów</strong>, aby znaleźć agentów, których możesz dodać do zespołu.",

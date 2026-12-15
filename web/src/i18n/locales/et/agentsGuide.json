@@ -3,6 +3,7 @@
   "where": {
     "title": "Kust seda leida",
     "items": [
+      "Üleandmislink avab vestluse, kuhu taotlus saadeti.",
       "Valige oma meeskond, siis avage <strong>Admin</strong> → <strong>Agents</strong>. Kasutage <strong>Mine</strong> oma privaatse agentide jaoks, <strong>Shared</strong> meeskonna agentide jaoks, mida te näete, ja <strong>Built-in</strong> Nessie’ga kaasatud agentide jaoks.",
       "<strong>Uus agent</strong> loendi ülaosas või menüü <strong>Loo</strong> → <strong>Agent</strong> alustab uut.",
       "Valige agent loendist, et avada selle lehekülg. Kui see pakub <strong>Open conversation</strong>, kasutage seda, et rääkida sellega. Lülitage samal ekraanil <strong>Agent Store</strong>, et leida agentid, mida te võite oma meeskonda lisada.",

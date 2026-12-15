@@ -1618,6 +1618,16 @@ model PlatformNewsReadState {
   @@map("platform_news_read_states")
 }
 
+/// Temporary routing for UOA's opaque one-off codes. Only UOA can redeem a grant.
+model DebugLoginRoute {
+  codeDigest String   @id @map("code_digest")
+  configUrl  String   @map("config_url")
+  expiresAt  DateTime @map("expires_at")
+
+  @@index([expiresAt])
+  @@map("debug_login_routes")
+}
+
 // Rotating refresh tokens for the short-lived access JWT. Only the SHA-256 hash
 // of the opaque token is stored (never the raw value). Each login starts a
 // `familyId` chain; on every refresh the presented token is revoked and a
@@ -20925,6 +20935,7 @@ model DevThreadLink {
   requestDigest    String @map("request_digest")
   credentialDigest String @map("credential_digest")
   lastCheckedAt    DateTime? @map("last_checked_at")
+  requestCheckAt   DateTime? @map("request_check_at")
   role             String
   parentId         String? @map("parent_id") @db.Uuid
   title            String

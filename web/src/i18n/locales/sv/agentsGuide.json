@@ -3,6 +3,7 @@
   "where": {
     "title": "Så hittar du det",
     "items": [
+      "Överlämningslänken öppnar samtalet som tog emot förfrågan.",
       "Välj ditt team och öppna sedan <strong>Admin</strong> → <strong>Agenter</strong>. Använd <strong>Mina</strong> för dina privata agenter, <strong>Delade</strong> för teamagenterna som du kan se och <strong>Inbyggda</strong> för agenter som ingår i Nessie.",
       "<strong>Ny agent</strong> överst i listan, eller menyn <strong>Skapa</strong> → <strong>Agent</strong>, startar en ny.",
       "Välj en agent i listan för att öppna dess sida. Om den erbjuder <strong>Öppna konversation</strong> använder du det för att prata med den. Byt till <strong>Agent Store</strong> från samma skärm för att hitta agenter som du kan lägga till i ditt team.",

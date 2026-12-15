@@ -3,6 +3,7 @@
   "where": {
     "title": "Onde o encontrar",
     "items": [
+      "O link de transferência abre a conversa que recebeu o pedido.",
       "Selecione sua equipe e abra <strong>Administração</strong> → <strong>Agentes</strong>. Use <strong>Meus</strong> para seus agentes privados, <strong>Compartilhados</strong> para os agentes da equipe que você pode ver e <strong>Integrados</strong> para os agentes incluídos no Nessie.",
       "<strong>Novo agente</strong> no topo dessa lista, ou o menu <strong>Criar</strong> → <strong>Agente</strong>, inicia um novo.",
       "Selecione um agente na lista para abrir a página dele. Se aparecer <strong>Abrir conversa</strong>, use essa opção para falar com ele. Na mesma tela, mude para <strong>Loja de agentes</strong> para encontrar agentes que você pode adicionar à equipe.",

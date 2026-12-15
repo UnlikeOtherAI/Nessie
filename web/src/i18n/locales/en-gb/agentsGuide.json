@@ -3,6 +3,7 @@
   "where": {
     "title": "Where to find it",
     "items": [
+      "The handoff link opens the conversation that received the request.",
       "Select your team, then open <strong>Admin</strong> → <strong>Agents</strong>. Use <strong>Mine</strong> for your private agents, <strong>Shared</strong> for the team agents you can see, and <strong>Built-in</strong> for agents included with Nessie.",
       "<strong>New agent</strong> at the top of that list, or the <strong>Create</strong> menu → <strong>Agent</strong>, starts a new one.",
       "Select an agent in the list to open its page. If it offers <strong>Open conversation</strong>, use that to talk to it. Switch to <strong>Agent Store</strong> from the same screen to find agents you can add to your team.",

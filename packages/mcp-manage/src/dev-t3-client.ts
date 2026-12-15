@@ -87,9 +87,10 @@ export class DevT3Client {
     return result
   }
 
-  async read(threadId: string, args: { limit: number; beforePosition?: number; afterPosition?: number }) {
+  async read(threadId: string, args: { limit: number; beforePosition?: number; afterPosition?: number },
+    maxCharsPerItem = 20_000) {
     const page = await this.request('t3_thread_read', {
-      threadId, view: 'activity', maxCharsPerItem: 20_000, runLimit: 1, ...args,
+      threadId, view: 'activity', maxCharsPerItem, runLimit: 1, ...args,
     }, outputs.t3_thread_read)
     if (page.thread.threadId !== threadId) throw new DevT3Error('invalid_response')
     // A fork can include the timeline of another, unlinked thread.

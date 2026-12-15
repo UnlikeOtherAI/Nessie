@@ -3,6 +3,7 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
+      "Link za predaju otvara razgovor koji je primio zahtjev.",
       "Izaberite svoj tim, zatim otvorite <strong>Admin</strong> → <strong>Agenti</strong>. Upotrijebite <strong>Moji</strong> za svoje privatne agente, <strong>Dijeljeni</strong> za timske agente koje možete vidjeti i <strong>Ugrađeni</strong> za agente uključene u Nessie.",
       "<strong>Novi agent</strong> na vrhu tog spiska, ili meni <strong>Kreiraj</strong> → <strong>Agent</strong>, pokreće novog.",
       "Izaberite agenta na spisku da otvorite njegovu stranicu. Ako nudi <strong>Otvori razgovor</strong>, upotrijebite to da razgovarate s njim. Prebacite se na <strong>Prodavnicu agenata</strong> s istog ekrana da pronađete agente koje možete dodati u svoj tim.",

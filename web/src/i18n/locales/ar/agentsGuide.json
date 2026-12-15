@@ -3,6 +3,7 @@
   "where": {
     "title": "أين تجدها",
     "items": [
+      "يفتح رابط التسليم المحادثة التي تلقّت الطلب.",
       "اختر فريقك، ثم افتح <strong>Admin</strong> → <strong>Agents</strong>. استخدم <strong>Mine</strong> للوكيل الخاص بك، <strong>Shared</strong> للوكيل الفريق الذي يمكنك رؤيته، و<strong>Built-in</strong> للوكيل المضمّن مع Nessie.",
       "<strong>وكيل جديد</strong> في أعلى تلك القائمة، أو قائمة <strong>إنشاء</strong> ← <strong>وكيل</strong>، يبدأ وكيلاً جديداً.",
       "اختر وكيلًا في القائمة لفتح صفحةه. إذا وفر <strong>Open conversation</strong>، استخدم ذلك للتحدث إليه. تبدّل إلى <strong>Agent Store</strong> من نفس الشاشة لإيجاد لوكيل يمكنك إضافتهم إلى فريقك.",

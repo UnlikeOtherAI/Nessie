@@ -3,6 +3,7 @@
   "where": {
     "title": "Dove trovarlo",
     "items": [
+      "Il link di passaggio apre la conversazione che ha ricevuto la richiesta.",
       "Seleziona il tuo team, quindi apri <strong>Admin</strong> → <strong>Agents</strong>. Usa <strong>Mine</strong> per i tuoi agenti privati, <strong>Shared</strong> per gli agenti del team che puoi vedere e <strong>Built-in</strong> per gli agenti inclusi con Nessie.",
       "<strong>Nuovo agente</strong> in cima a quell’elenco, oppure il menu <strong>Crea</strong> → <strong>Agente</strong>, ne avvia uno nuovo.",
       "Seleziona un agente nell'elenco per aprire la sua pagina. Se offre <strong>Open conversation</strong>, usa quello per parlarne. Passa a <strong>Agent Store</strong> dalla stessa schermata per trovare agenti che puoi aggiungere al tuo team.",

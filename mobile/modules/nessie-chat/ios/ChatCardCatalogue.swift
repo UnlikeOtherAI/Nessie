@@ -2,6 +2,10 @@ import Foundation
 
 extension ChatValue {
   var isUUID: Bool { !text.isEmpty && UUID(uuidString: text) != nil }
+  var handoffPath: String? {
+    guard self["channelId"].isUUID, self["threadId"].isUUID else { return nil }
+    return "/channels/" + self["channelId"].text + "/threads/" + self["threadId"].text
+  }
   var isObject: Bool {
     if case .object = self { return true }
     return false
@@ -184,8 +188,7 @@ enum ChatCardCatalogue {
     case "Progress": return metadata["todoRef"]["todoId"].isUUID
     case "Handoff":
       let doorway = metadata["agentHandoffDoorway"]
-      return doorway["channelId"].isUUID && doorway["threadId"].isUUID
-        && !doorway["targetName"].text.isEmpty
+      return doorway.handoffPath != nil && !doorway["targetName"].text.isEmpty
     case "Conversation":
       let reference = metadata["conversationRef"]
       return reference["threadId"].isUUID && reference["channelId"].isUUID && reference["agentId"].isUUID

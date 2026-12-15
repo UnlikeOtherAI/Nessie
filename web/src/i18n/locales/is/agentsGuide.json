@@ -3,6 +3,7 @@
   "where": {
     "title": "Hvar þetta er",
     "items": [
+      "Afhendingartengillinn opnar samtalið sem tók við beiðninni.",
       "Veldu teymið þitt og opnaðu síðan <strong>Admin</strong> → <strong>Agents</strong>. Notaðu <strong>Mine</strong> fyrir einkaaðstoðarmenn þína, <strong>Shared</strong> fyrir teymisaðstoðarmenn sem þú sérð og <strong>Built-in</strong> fyrir umboðsmenn sem fylgja Nessie.",
       "<strong>Nýr umboðsmaður</strong> efst á listanum, eða valmyndin <strong>Búa til</strong> → <strong>Umboðsmaður</strong>, býr til nýjan.",
       "Veldu umboðsmann á listanum til að opna síðu hans. Ef þar er <strong>Open conversation</strong> skaltu nota það til að tala við hann. Skiptu yfir í <strong>Agent Store</strong> á sama skjá til að finna umboðsmenn sem þú getur bætt við teymið.",

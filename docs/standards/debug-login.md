@@ -20,6 +20,15 @@ it does not provision users or copy profile data. Old credential dumps are not
 accepted. Both routes require permitted browser origins, rate limiting and
 no-store responses. Tokens travel only in request bodies.
 
+An ordinary code must reach UOA with the same configuration URL that issued
+it, including the organisation or app interface. The receiving device may
+have entered on another hostname. Nessie looks up that URL by a SHA-256
+digest of the code, validates it against the server configuration, and lets
+UOA decide redemption. The routing row holds no code, profile or session
+credentials. It expires with the grant and the refresh credential sweep
+removes expired rows. A site agent already carries the URL in its sealed
+handoff and needs no routing row.
+
 Admin API: `POST /api/auth/debug-login/admin-issue` with `{previousToken?}`;
 authenticated and checked against the live platform super-user flag,
 returns `{url,token,expiresIn}` in the standard response envelope, with a positive

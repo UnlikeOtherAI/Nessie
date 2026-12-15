@@ -3,6 +3,7 @@
   "where": {
     "title": "Kde ho najdete",
     "items": [
+      "Odkaz po předání otevře konverzaci, do které požadavek přišel.",
       "Vyberte svůj tým a otevřete <strong>Administrace</strong> → <strong>Agenti</strong>. Použijte <strong>Moji</strong> pro své soukromé agenty, <strong>Sdílené</strong> pro týmové agenty, které vidíte, a <strong>Vestavěné</strong> pro agenty dodávané s Nessie.",
       "<strong>Nový agent</strong> nahoře v seznamu nebo nabídka <strong>Vytvořit</strong> → <strong>Agent</strong> založí nového.",
       "Výběrem agenta v seznamu otevřete jeho stránku. Pokud nabízí <strong>Otevřít konverzaci</strong>, použijte ji a začněte si s ním povídat. Ze stejné obrazovky přepněte do <strong>Obchodu agentů</strong> a najděte agenty, které můžete přidat do týmu.",

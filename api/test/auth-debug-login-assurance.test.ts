@@ -22,6 +22,7 @@ test('debug redemption carries its original proof through team admission and can
   const teamId = '99999999-9999-4999-8999-999999999999'
   const link = { userId, id: 'debug-link', status: 'linked', uoaSub: 'debug-person', uoaTokenVersion: 3 }
   const prisma = {
+    debugLoginRoute: { findUnique: async () => null },
     productAccountLink: { findFirst: async () => link, findUnique: async () => link },
     team: { findMany: async () => [], findFirst: async () => ({ id: teamId, projectId,
       project: { id: projectId, organizationId } }) },

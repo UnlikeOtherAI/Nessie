@@ -3,6 +3,7 @@
   "where": {
     "title": "在哪里找到它",
     "items": [
+      "交接链接会打开收到请求的对话。",
       "选择你的团队，然后打开 <strong>Admin</strong> → <strong>Agents</strong>。使用 <strong>Mine</strong> 查看你的私有代理，使用 <strong>Shared</strong> 查看你可以看到的团队代理，使用 <strong>Built-in</strong> 查看 Nessie 随附的代理。",
       "列表顶部的<strong>新建智能体</strong>，或<strong>创建</strong>菜单 → <strong>智能体</strong>，可以新建一个智能体。",
       "在列表中选择一个代理，打开其页面。如果页面提供 <strong>Open conversation</strong>，请使用它与代理对话。从同一屏幕切换到 <strong>Agent Store</strong>，即可查找可以添加到团队的代理。",

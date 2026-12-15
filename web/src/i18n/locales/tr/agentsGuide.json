@@ -3,6 +3,7 @@
   "where": {
     "title": "Nerede bulunur",
     "items": [
+      "Devir bağlantısı, isteğin ulaştığı konuşmayı açar.",
       "Ekibinizi seçin, ardından <strong>Admin</strong> → <strong>Agents</strong> seçeneklerini açın. Özel ajanlarınız için <strong>Mine</strong>, görebildiğiniz ekip ajanları için <strong>Shared</strong> ve Nessie'ye dahil edilen ajanlar için <strong>Built-in</strong> seçeneğini kullanın.",
       "Bu listenin üstündeki <strong>Yeni ajan</strong> ya da <strong>Oluştur</strong> menüsü → <strong>Ajan</strong>, yeni bir ajan başlatır.",
       "Sayfasını açmak için listeden bir ajan seçin. <strong>Open conversation</strong> seçeneği sunuluyorsa ajanla konuşmak için bunu kullanın. Ekibinize ekleyebileceğiniz ajanları bulmak için aynı ekrandan <strong>Agent Store</strong>'a geçin.",

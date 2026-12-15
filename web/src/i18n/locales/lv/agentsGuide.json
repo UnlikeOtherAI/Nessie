@@ -3,6 +3,7 @@
   "where": {
     "title": "Kur to atrast",
     "items": [
+      "Nodošanas saite atver sarunu, kurā saņemts pieprasījums.",
       "Atlasiet savu komandu un pēc tam atveriet <strong>Admin</strong> → <strong>Agents</strong>. Izmantojiet <strong>Mine</strong> saviem privātajiem aģentiem, <strong>Shared</strong> komandas aģentiem, kurus varat redzēt, un <strong>Built-in</strong> aģentiem, kas iekļauti Nessie.",
       "<strong>Jauns aģents</strong> šī saraksta augšā vai izvēlne <strong>Izveidot</strong> → <strong>Aģents</strong> sāk jaunu.",
       "Atlasiet aģentu sarakstā, lai atvērtu tā lapu. Ja tajā ir <strong>Open conversation</strong>, izmantojiet to, lai ar aģentu sarunātos. Tajā pašā ekrānā pārslēdzieties uz <strong>Agent Store</strong>, lai atrastu aģentus, ko pievienot savai komandai.",

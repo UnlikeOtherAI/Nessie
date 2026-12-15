@@ -190,6 +190,11 @@ let everything: [String: ChatValue] = [
   "workflowRun": obj(["installationId": uuid, "workflowRunId": uuid, "status": str("failed")]),
   "workflowPreview": obj(["workflowTemplateId": uuid]), "ticketWorkStarted": started,
 ]
+// The specialist may have several conversations. The brief belongs to exactly one.
+let handoff = obj(["channelId": str(channelID), "threadId": str(otherID)])
+precondition(handoff.handoffPath == "/channels/\(channelID)/threads/\(otherID)")
+precondition(obj(["channelId": str(channelID)]).handoffPath == nil)
+precondition(obj(["channelId": str(channelID), "threadId": str("../")]).handoffPath == nil)
 let drawn = plan(message(metadata: everything), integrations: 1)
 precondition(drawn.components == [
   "MessageReference", "Approval", "VoiceCall", "IntegrationResults", "DashboardWidgets", "Dashboard", "Tickets",
