@@ -41,7 +41,7 @@ const PAIRING_PRESETS: [(&str, &str); 2] = [
 const LOCAL_DEVELOPMENT_API_BASE_URL: &str = "http://127.0.0.1:5454";
 
 pub use runtime::{
-    shutdown, ExecutorCompanionAvailability, ExecutorCompanionState, ExecutorCompanionStatus,
+    observe_daemons, shutdown, ExecutorCompanionAvailability, ExecutorCompanionState, ExecutorCompanionStatus,
     MenuBarCompanion,
 };
 // Direct local inference uses the same verified packaged Node runtime as the

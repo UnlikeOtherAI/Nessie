@@ -3,14 +3,16 @@ use std::{
     fs,
     io::Write,
     path::{Path, PathBuf},
-    process::{Child, ChildStdin, Command, Stdio},
-    sync::Mutex,
-    thread::sleep,
+    process::{Child, ChildStdin, Command, ExitStatus, Stdio},
+    sync::{Arc, Mutex},
+    thread::{self, sleep},
     time::{Duration, Instant},
 };
 
 use serde::Serialize;
 use tauri::{AppHandle, Manager};
+use crate::telemetry::capture_fault;
+use sentry::Level;
 
 pub(super) mod availability;
 pub(super) mod integrity;
@@ -37,7 +39,7 @@ const STOP_TIMEOUT: Duration = Duration::from_secs(10);
 
 #[derive(Default)]
 pub struct ExecutorCompanionState {
-    children: Mutex<BTreeMap<String, ManagedExecutorDaemon>>,
+    children: Arc<Mutex<BTreeMap<String, ManagedExecutorDaemon>>>,
     pub(super) pairing: Mutex<()>,
 }
 
@@ -51,6 +53,41 @@ struct ManagedExecutorDaemon {
     // stay open until the struct drops.
     #[cfg_attr(not(windows), allow(dead_code))]
     parent_liveness: Option<ChildStdin>,
+    stopping: bool,
+}
+
+impl ManagedExecutorDaemon {
+    fn poll(&mut self) -> std::io::Result<Option<ExitStatus>> {
+        self.child.try_wait().inspect_err(|_| {
+            capture_fault("executor_daemon", "supervise", "wait", Level::Warning);
+        })
+    }
+
+    fn report_exit(&self, status: ExitStatus) {
+        if !self.stopping {
+            let level = if status.success() { Level::Warning } else { Level::Error };
+            capture_fault("executor_daemon", "supervise", "unexpected_exit", level);
+        }
+    }
+}
+
+pub fn observe_daemons(state: &ExecutorCompanionState) -> std::io::Result<()> {
+    let children = Arc::downgrade(&state.children);
+    thread::Builder::new().name("nessie-executor-observer".into()).spawn(move || loop {
+        sleep(Duration::from_secs(2));
+        let Some(children) = children.upgrade() else { break; };
+        let Ok(mut children) = children.lock() else { break; };
+        children.retain(|_, daemon| {
+            if let Ok(Some(status)) = daemon.poll() {
+                daemon.report_exit(status);
+                false
+            } else {
+                // Failed inspection should not release ownership of the child.
+                true
+            }
+        });
+    })?;
+    Ok(())
 }
 
 #[derive(Debug, Serialize)]
@@ -172,6 +209,7 @@ pub(super) fn run_pair(
     command.stdin(Stdio::piped());
     let mut child = command
         .spawn()
+        .inspect_err(|_| capture_fault("code_pairing", "run", "spawn", Level::Error))
         .map_err(|_| "Nessie Desktop could not start its packaged executor companion.".to_owned())?;
     let mut standard_input = child.stdin.take()
         .ok_or_else(|| "Nessie Desktop could not provide the pairing challenge securely.".to_owned())?;
@@ -181,6 +219,7 @@ pub(super) fn run_pair(
         .map_err(|_| "Nessie Desktop could not provide the pairing challenge securely.".to_owned())?;
     drop(standard_input);
     if !child.wait()
+        .inspect_err(|_| capture_fault("code_pairing", "run", "wait", Level::Error))
         .map_err(|_| "Nessie Desktop could not wait for executor pairing.".to_owned())?
         .success()
     {
@@ -206,17 +245,24 @@ fn start_child(app: &AppHandle, state_dir: &Path) -> Result<ManagedExecutorDaemo
     command.arg(state_dir);
     command.stdin(Stdio::piped());
     let mut child = command.spawn()
+        .inspect_err(|_| capture_fault("executor_daemon", "start", "spawn", Level::Error))
         .map_err(|_| "Nessie Desktop could not start the executor daemon.".to_owned())?;
     let parent_liveness = child.stdin.take()
         .ok_or_else(|| "Nessie Desktop could not supervise the executor daemon.".to_owned())?;
-    Ok(ManagedExecutorDaemon { child, parent_liveness: Some(parent_liveness) })
+    Ok(ManagedExecutorDaemon { child, parent_liveness: Some(parent_liveness), stopping: false })
 }
 
-fn child_status(children: &mut BTreeMap<String, ManagedExecutorDaemon>, executor_id: &str) -> &'static str {
-    let is_running = matches!(
-        children.get_mut(executor_id).map(|daemon| daemon.child.try_wait()), Some(Ok(None)),
-    );
-    if !is_running { children.remove(executor_id); "stopped" } else { "running" }
+fn child_status(children: &mut BTreeMap<String, ManagedExecutorDaemon>, executor_id: &str) -> Result<&'static str, String> {
+    let Some(daemon) = children.get_mut(executor_id) else { return Ok("stopped"); };
+    match daemon.poll().map_err(|_| "Nessie Desktop could not inspect the executor daemon.".to_owned())? {
+        Some(status) => {
+            daemon.report_exit(status);
+            children.remove(executor_id);
+            Ok("stopped")
+        }
+        None if daemon.stopping => Ok("stopping"),
+        None => Ok("running"),
+    }
 }
 
 /// What a prior daemon's lease file says. A lease that cannot be read the way a
@@ -276,7 +322,7 @@ pub(super) fn daemon_status(
 ) -> Result<&'static str, String> {
     let mut children = state.children.lock()
         .map_err(|_| "Nessie Desktop executor state is unavailable.".to_owned())?;
-    let local_status = child_status(&mut children, executor_id);
+    let local_status = child_status(&mut children, executor_id)?;
     if local_status == "stopped" && unowned_daemon_is_stopping(state_dir) {
         Ok("stopping")
     } else {
@@ -309,16 +355,18 @@ pub(super) fn start_daemon(
     }
     let mut children = state.children.lock()
         .map_err(|_| "Nessie Desktop executor state is unavailable.".to_owned())?;
-    if child_status(&mut children, executor_id) == "running" { return Ok("running"); }
-    if unowned_daemon_is_stopping(&state_dir) {
+    let status = child_status(&mut children, executor_id)?;
+    if status == "running" { return Ok("running"); }
+    if status == "stopping" || unowned_daemon_is_stopping(&state_dir) {
         return Err("The prior local daemon is still tearing down. Wait for it to finish before starting again.".to_owned());
     }
     drop(children);
     claim_connection(app, &state_dir)?;
     let mut children = state.children.lock()
         .map_err(|_| "Nessie Desktop executor state is unavailable.".to_owned())?;
-    if child_status(&mut children, executor_id) == "running" { return Ok("running"); }
-    if unowned_daemon_is_stopping(&state_dir) {
+    let status = child_status(&mut children, executor_id)?;
+    if status == "running" { return Ok("running"); }
+    if status == "stopping" || unowned_daemon_is_stopping(&state_dir) {
         return Err("The prior local daemon is still tearing down. Wait for it to finish before starting again.".to_owned());
     }
     children.insert(executor_id.to_owned(), start_child(app, &state_dir)?);
@@ -355,21 +403,29 @@ fn signal_stop(daemon: &mut ManagedExecutorDaemon) -> Result<(), String> {
 pub(super) fn stop_daemon(state: &ExecutorCompanionState, executor_id: &str) -> Result<&'static str, String> {
     let mut children = state.children.lock()
         .map_err(|_| "Nessie Desktop executor state is unavailable.".to_owned())?;
-    let Some(mut daemon) = children.remove(executor_id) else { return Ok("stopped"); };
-    if daemon.child.try_wait()
+    let Some(daemon) = children.get_mut(executor_id) else { return Ok("stopped"); };
+    if let Some(status) = daemon.poll()
         .map_err(|_| "Nessie Desktop could not inspect the executor daemon.".to_owned())?
-        .is_some()
-    { return Ok("stopped"); }
-    signal_stop(&mut daemon)?;
+    {
+        daemon.report_exit(status);
+        children.remove(executor_id);
+        return Ok("stopped");
+    }
+    if !daemon.stopping {
+        signal_stop(daemon)?;
+        daemon.stopping = true;
+    }
     let deadline = Instant::now() + STOP_TIMEOUT;
     while Instant::now() < deadline {
-        if daemon.child.try_wait()
+        if daemon.poll()
             .map_err(|_| "Nessie Desktop could not inspect the executor daemon.".to_owned())?
             .is_some()
-        { return Ok("stopped"); }
+        {
+            children.remove(executor_id);
+            return Ok("stopped");
+        }
         sleep(Duration::from_millis(50));
     }
-    children.insert(executor_id.to_owned(), daemon);
     Err("The executor is still stopping. Nessie Desktop will not force-kill a sandbox daemon.".to_owned())
 }
 

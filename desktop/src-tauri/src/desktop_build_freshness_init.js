@@ -5,6 +5,7 @@
   const BUILD_CHECK_INTERVAL_MS = 5 * 60 * 1000
   const RELOAD_MARKER = 'nessie.buildFreshnessReloaded'
   const ASSET_SELECTOR = 'script[src], link[rel="stylesheet"][href]'
+  const report = (fault) => void window.__nessieReportDesktopBridgeFault?.(fault)
 
   const absolutePath = (url, baseUrl) => {
     try {
@@ -39,25 +40,43 @@
       if (checking) return
       checking = true
       try {
-        const response = await fetch('/', {
-          cache: 'no-store',
-          headers: { Accept: 'text/html' },
-        })
-        if (!response.ok) return
-
-        const html = await response.text()
-        const parsed = new DOMParser().parseFromString(html, 'text/html')
-        const latestSignature = assetSignatureFromDocument(parsed, window.location.origin)
-        if (!latestSignature || latestSignature === currentSignature) {
-          sessionStorage.removeItem(RELOAD_MARKER)
+        let response
+        let html
+        try {
+          response = await fetch('/', {
+            cache: 'no-store',
+            headers: { Accept: 'text/html' },
+          })
+          if (response.ok) html = await response.text()
+        } catch (error) {
+          // Transport failures are exposed as TypeError by fetch and body reads.
+          if (error?.name !== 'TypeError' && error?.name !== 'AbortError') report('build_parse')
           return
         }
-        if (sessionStorage.getItem(RELOAD_MARKER) === latestSignature) return
+        if (!response.ok) return
 
-        sessionStorage.setItem(RELOAD_MARKER, latestSignature)
+        let latestSignature
+        try {
+          const parsed = new DOMParser().parseFromString(html, 'text/html')
+          latestSignature = assetSignatureFromDocument(parsed, window.location.origin)
+        } catch {
+          report('build_parse')
+          return
+        }
+        if (!latestSignature) report('build_parse')
+        try {
+          if (!latestSignature || latestSignature === currentSignature) {
+            sessionStorage.removeItem(RELOAD_MARKER)
+            return
+          }
+          if (sessionStorage.getItem(RELOAD_MARKER) === latestSignature) return
+          sessionStorage.setItem(RELOAD_MARKER, latestSignature)
+        } catch {
+          report('build_storage')
+          return
+        }
+
         window.location.reload()
-      } catch {
-        // A transient offline state should not disrupt the current desktop app.
       } finally {
         checking = false
       }
@@ -73,9 +92,21 @@
     window.setInterval(checkWhenVisible, BUILD_CHECK_INTERVAL_MS)
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', install, { once: true })
-  } else {
-    install()
+  const installSafely = () => {
+    try {
+      install()
+    } catch {
+      report('build_listener')
+    }
+  }
+
+  try {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', installSafely, { once: true })
+    } else {
+      installSafely()
+    }
+  } catch {
+    report('build_listener')
   }
 })()

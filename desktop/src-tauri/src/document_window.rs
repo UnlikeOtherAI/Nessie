@@ -3,6 +3,8 @@ use tauri::{AppHandle, Manager, Url, WebviewWindowBuilder};
 
 use crate::native_i18n;
 use crate::shell::{desktop_init_script, desktop_platform};
+use crate::telemetry::capture_fault;
+use sentry::Level;
 
 /// A Knowledge document in a window of its own — what a double-tap in the
 /// Documents Finder asks for on the desktop (browser-ui.md §7).
@@ -167,9 +169,15 @@ pub async fn desktop_open_document_window(
     // Already open: a second double-tap means "show me that one", never a
     // second copy of the same document with its own unsaved state.
     if let Some(open) = app.get_webview_window(&label) {
-        let _ = open.unminimize();
-        let _ = open.show();
-        let _ = open.set_focus();
+        for (step, result) in [
+            ("unminimize", open.unminimize()),
+            ("show", open.show()),
+            ("focus", open.set_focus()),
+        ] {
+            if result.is_err() {
+                capture_fault("document_window", "raise", step, Level::Warning);
+            }
+        }
         return Ok(());
     }
 
@@ -180,17 +188,27 @@ pub async fn desktop_open_document_window(
         .iter()
         .find(|window| window.label == "main")
         .cloned()
-        .ok_or_else(|| "Nessie Desktop has no main window to take its frame from.".to_owned())?;
+        .ok_or_else(|| {
+            capture_fault("document_window", "open", "build", Level::Error);
+            "Nessie Desktop has no main window to take its frame from.".to_owned()
+        })?;
     let config = document_window_config(&main, label, url, &title, &language);
 
     WebviewWindowBuilder::from_config(&app, &config)
         .and_then(|builder| {
             builder
-                .initialization_script(desktop_init_script(desktop_platform()))
+                .initialization_script(desktop_init_script(
+                    desktop_platform(),
+                    &app.package_info().version.to_string(),
+                    &app.config().identifier,
+                ))
                 .build()
         })
         .map(|_| ())
-        .map_err(|error| format!("Nessie Desktop could not open the document window: {error}"))
+        .map_err(|_| {
+            capture_fault("document_window", "open", "build", Level::Error);
+            "Nessie Desktop could not open the document window.".to_owned()
+        })
 }
 
 #[cfg(test)]
