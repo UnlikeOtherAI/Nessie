@@ -209,6 +209,10 @@ for (const action of ['publish_draft', 'keep_published']) {
     }
     const snapshot = () => prisma.knowledgePage.findUniqueOrThrow({ where: { id: pageId },
       include: { versions: { orderBy: { versionNumber: 'asc' } } } })
+    await prisma.knowledgePageVersionBasisScope.createMany({ data: [
+      { organizationId: f.org.id, versionId, scopeType: 'organization', scopeId: f.org.id },
+      { organizationId: f.org.id, versionId: draft.id, scopeType: 'user', scopeId: f.owner.id },
+    ] })
     const before = await snapshot()
     assert.equal(before.publishedVersionId, versionId)
     const response = await f.reconcile({ action })
@@ -220,6 +224,9 @@ for (const action of ['publish_draft', 'keep_published']) {
     assert.deepEqual(after.versions.slice(0, 2), before.versions)
     assert.equal(after.versions.length, action === 'publish_draft' ? 2 : 3)
     assert.equal(after.publishedVersionId, after.versions.at(-1)!.id)
+    const lineage = await prisma.knowledgePageVersionBasisScope.findMany({
+      where: { versionId: after.publishedVersionId! }, select: { scopeId: true } })
+    assert.deepEqual(lineage.map(scope => scope.scopeId).sort(), [f.org.id, f.owner.id].sort())
     if (action === 'keep_published') {
       assert.equal(after.versions.at(-1)!.versionNumber, 10)
       assert.notEqual(after.versions.at(-1)!.attachmentId, before.versions[0]!.attachmentId)
@@ -253,4 +260,17 @@ dbTest('only a human editor who can read the draft can resolve either way', asyn
   assert.equal(save.statusCode, 409)
   assert.doesNotMatch(save.body, /v9/)
   for (const action of ['publish_draft', 'keep_published']) assert.equal((await f.reconcile({ action })).statusCode, 403)
+})
+
+dbTest('reconciliation refuses a draft without a Markdown attachment and leaves both versions alone', async t => {
+  const f = await draftFixture(t)
+  const attachmentId = f.draft.attachmentId!
+  await f.prisma.attachment.update({ where: { id: attachmentId },
+    data: { filename: 'invalid.bin', mime: 'application/octet-stream' } })
+  const response = await f.reconcile()
+  assert.equal(response.statusCode, 409, response.body)
+  assert.match(response.body, /AGENT_CORE_RECONCILE_CONFLICT/)
+  const page = await f.prisma.knowledgePage.findUniqueOrThrow({ where: { id: f.pageId } })
+  assert.equal(page.publishedVersionId, f.versionId)
+  assert.equal(page.openVersionId, f.draft.id)
 })
