@@ -210,6 +210,11 @@ const sanitizeDebugMeta = (
       return isSafeBrowserAssetPath(img.code_file)
     })
     .slice(0, 16)
+    .map((img) => ({
+      type: 'sourcemap' as const,
+      code_file: img.code_file,
+      debug_id: img.debug_id,
+    }))
   return safeImages.length > 0 ? { images: safeImages } : undefined
 }
 
