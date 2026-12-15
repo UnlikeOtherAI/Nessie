@@ -104,8 +104,13 @@ export const releaseCloudBrowserSession = async (
         status: 'unknown',
         endedAt: new Date(),
         releasedBy: input.releasedBy,
-        lastError: (error as Error).message.slice(0, 500),
+        lastError: error instanceof Error ? error.message.slice(0, 500) : 'Remote release failed',
       },
+    }).catch((writeError: unknown) => {
+      captureNodeFault(writeError, {
+        component: 'browser-cloud', phase: 'release', faultCode: 'unknown_transition_failed',
+      })
+      throw writeError
     })
     return false
   }

@@ -141,13 +141,14 @@ export const drainQueueSubscriptions = async (
     return { settleTimedOut: false, timedOut: false }
   }
 
-  const drained = Promise.allSettled(subscriptions.map((subscription) => subscription.done))
+  const drained = Promise.allSettled(subscriptions.map((subscription) => subscription.done)).then((outcomes) => {
+    for (const outcome of outcomes) {
+      if (outcome.status === 'rejected') captureWorkerFault(outcome.reason, 'shutdown', 'subscription_drain_failed')
+    }
+  })
   const timedOut = await raceDeadline(drained, options.timeoutMs ?? resolveDrainTimeoutMs())
 
   if (!timedOut) {
-    for (const outcome of await drained) {
-      if (outcome.status === 'rejected') captureWorkerFault(outcome.reason, 'shutdown', 'subscription_drain_failed')
-    }
     return { settleTimedOut: false, timedOut: false }
   }
 
@@ -168,11 +169,6 @@ export const drainQueueSubscriptions = async (
     options.settleMs ?? DEFAULT_WORKER_ABANDON_SETTLE_MS,
   )
 
-  if (!settleTimedOut) {
-    for (const outcome of await drained) {
-      if (outcome.status === 'rejected') captureWorkerFault(outcome.reason, 'shutdown', 'subscription_drain_failed')
-    }
-  }
   return { settleTimedOut, timedOut: true }
 }
 

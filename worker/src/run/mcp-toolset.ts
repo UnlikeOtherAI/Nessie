@@ -314,8 +314,7 @@ export const buildMcpToolset = async (
     try {
       return await work()
     } catch (error) {
-      if (isFatalToolExecutionError(error)) throw error
-      captureWorkerRemoteFault(error, 'mcp_dispatch', 'unexpected_dispatch_failure')
+      if (fatal) throw error
       const message = error instanceof Error ? error.message : String(error)
       return { inputSummary, output: `MCP dispatch error: ${message}`, success: false }
     }
@@ -458,6 +457,8 @@ export const buildMcpToolset = async (
         success: result.success,
       }
     } catch (error) {
+      const fatal = isFatalToolExecutionError(error)
+      if (!fatal) captureWorkerRemoteFault(error, 'mcp_dispatch', 'unexpected_dispatch_failure')
       if (transportInvoked) {
         await recordMcpDisclosure()
         await recordMcpConnectorUsage(prisma, attribution, {

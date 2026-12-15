@@ -3,6 +3,7 @@ import test, { type TestContext } from 'node:test'
 import { initNodeErrorReporting, resetNodeErrorReportingForTest } from '@nessie/error-reporting/node'
 import { captureWorkerFault, captureWorkerRemoteFault } from '../src/instrument.js'
 import { stopStandaloneWorker } from '../src/lifecycle.js'
+import { dispatchNextMailboxMessage } from '../src/control/mailbox.js'
 import { createCrashCheckpointWriter, loadCrashCheckpoint } from '../src/run/execute/crash-checkpoint.js'
 
 const collectEvents = (t: TestContext) => {
@@ -78,4 +79,24 @@ test('corrupt and unserializable checkpoints are reported, while ordinary fencin
   assert.equal(await writer.write({ ...checkpoint, ...circular }), false)
   assert.deepEqual(events.map((event) => event.tags?.fault_code), ['corrupt_state', 'serialization_failed'])
   assert.doesNotMatch(JSON.stringify(events), /private checkpoint/)
+})
+
+test('mailbox authorization retries infrastructure errors and settles typed refusals quietly', async (t) => {
+  const events = collectEvents(t)
+  const lookupFailure = new Error('Database lookup failed')
+  const findFirst = t.mock.fn(async () => null)
+  findFirst.mock.mockImplementationOnce(async () => { throw lookupFailure }, 0)
+  const updateMany = t.mock.fn(async () => ({ count: 1 }))
+  const prisma = {
+    $queryRaw: async () => [{ id: 'mailbox', attempts: 1, taskSetId: 'task-set' }],
+    taskSet: { findFirst },
+    agentMailboxMessage: { updateMany },
+  } as unknown as Parameters<typeof dispatchNextMailboxMessage>[0]
+  const realtime = {} as Parameters<typeof dispatchNextMailboxMessage>[1]
+
+  await assert.rejects(dispatchNextMailboxMessage(prisma, realtime), lookupFailure)
+  assert.equal(updateMany.mock.callCount(), 0)
+  assert.equal(await dispatchNextMailboxMessage(prisma, realtime), true)
+  assert.equal(updateMany.mock.callCount(), 1)
+  assert.deepEqual(events.map((event) => event.tags?.fault_code), ['mailbox_dispatch_failed'])
 })
