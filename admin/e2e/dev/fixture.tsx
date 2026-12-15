@@ -10,6 +10,8 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
+import { DevBuildPage } from '../../src/pages/DevBuildPage'
+import { answerBuilds, question } from './builds-fixture'
 import { DevCiPage } from '../../src/pages/DevCiPage'
 import { DevComputerPage } from '../../src/pages/DevComputerPage'
 import { answerGithubCi } from './ci-fixture'
@@ -140,11 +142,12 @@ const watched = { ...ALL[0]!, ...(mode === 'queue' ? { agent: 'codex' } : {}),
 /** Which Dev address the pictures are taken at. */
 const ENTRIES: Record<string, string> = {
   ci: '/dev/failing-ci', computer: `/dev/computers/${params.get('computer') ?? STUDIO}`, dashboard: '/dev/machines',
-  machines: '/dev/machines', notifications: '/settings/notifications', watch: `/dev/${STUDIO}/${watched.sessionId}`,
+  builds: '/dev/machines', machines: '/dev/machines', notifications: '/settings/notifications', watch: `/dev/${STUDIO}/${watched.sessionId}`,
   work: '/dev/work',
 }
 const entry = ENTRIES[params.get('page') ?? ''] ?? '/dev'
 const entrySearch = new URLSearchParams()
+if (params.get('page') === 'builds') entrySearch.set('view', 'builds')
 if (params.get('page') === 'dashboard') entrySearch.set('view', 'monitor')
 if (params.has('layout')) entrySearch.set('layout', params.get('layout')!)
 if (params.get('page') === 'watch' && params.has('detailSource')) entrySearch.set('source', params.get('detailSource')!)
@@ -272,6 +275,8 @@ const devAnswer = createDevWorkAnswers({
  * in the picture instead of reading as "there is none".
  */
 const answer = (url: string, init?: RequestInit): unknown => {
+  const builds = answerBuilds(url, init, params)
+  if (builds !== undefined) return builds
   const githubCi = answerGithubCi(url, init)
   if (githubCi !== undefined) return githubCi
   const attentionAnswer = answerAttention(url, init)
@@ -436,6 +441,7 @@ window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
   // match on the address alone rather than on whatever form it arrives in.
   const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   const { pathname, search } = new URL(raw, window.location.origin)
+  if (pathname.startsWith('/__nessie_locales/') || pathname.startsWith('/assets/')) return monitorFetch(input, init)
   if (params.get('liveMonitor') === '1' && (pathname === '/api/v1/executors' || pathname.endsWith('/monitor'))) {
     return monitorFetch(input, init)
   }
@@ -477,7 +483,7 @@ const Fixture = () => {
   const watching = pathname !== '/dev'
   const ciPage = pathname === '/dev/failing-ci'
   // A page that is one centred doorway needs the shell's fixed height to centre in.
-  const fixed = ciPage || (state === 'first' && ['/dev', '/dev/work', '/dev/machines'].includes(pathname))
+  const fixed = ciPage || pathname.startsWith('/dev/builds/') || (state === 'first' && ['/dev', '/dev/work', '/dev/machines'].includes(pathname))
   return (
     <div className={`flex flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row ${fixed
       ? 'h-dvh overflow-hidden' : 'min-h-screen'}`}>
@@ -494,6 +500,9 @@ const Fixture = () => {
           <Route element={<DevSessionLogPage />} path="/dev/work/:taskId/sessions/:sessionId" />
           <Route element={<OverlayLayerProvider element={monitorLayer}><DevComputerPage /></OverlayLayerProvider>}
             path="/dev/computers/:executorId" />
+          <Route element={<OverlayLayerProvider element={monitorLayer}><DevBuildPage /></OverlayLayerProvider>}
+            path="/dev/builds/:buildId" />
+          <Route element={<div data-testid="build-question"><p>{question}</p></div>} path="/channels/:channelId/threads/:threadId" />
           <Route element={<DevSessionPage />} path="/dev/:executorId/:sessionId" />
           <Route element={<DevWorkPage />} path="*" />
         </Routes>

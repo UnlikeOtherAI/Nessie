@@ -1633,6 +1633,10 @@
     "test:conversation-control": {
       "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL"]
     },
+    "test:dev-builds": {
+      "dependsOn": ["^build"], "outputs": [], "cache": false,
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:dev-machines": { "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:executor-session-starts": {
       "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL", "TZ"]

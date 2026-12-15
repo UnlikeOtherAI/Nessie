@@ -87,12 +87,16 @@
       "<strong>Sinu arvutid:</strong> sinu enda töö on esikohal. Meeskonna pileteid võtavad nad ainult siis, kui sa need laenad.",
       "<strong>Sinuga jagatud:</strong> teiste inimeste arvutid, mida võid kasutada."
     ],
-    "columns": "Iga rida näitab, mitu <strong>Coding sessions</strong> töötab masina lubatud arvust (<strong>4 of 6 in use</strong> (kasutusel 4/6)), ja selle all <strong>Taking work</strong> (Võtab tööd) või miks mitte; kas <strong>Builds</strong> (Järgud) on lubatud; ning selle <strong>Load</strong> (Koormus), protsessor ja mälu. Koormust loetakse, kuni leht on avatud; <strong>No reading</strong> (Näit puudub) tähendab, et masin pole viimase 30 sekundi jooksul teatanud, sageli sest see on võrgust väljas. Kõigi masinate reaalajanäitude jaoks vali <strong>Live load</strong> (Koormus reaalajas).",
+    "columns": "Roheline ikoon näitab, et arvuti on võrgus. Iga rida näitab, mitu <strong>Coding sessions</strong> töötab masina lubatud arvust (<strong>4 of 6 in use</strong> (kasutusel 4/6)), ja selle all <strong>Taking work</strong> (Võtab tööd) või miks mitte; kas <strong>Builds</strong> (Järgud) on lubatud; ning selle <strong>Load</strong> (Koormus), protsessor ja mälu. Koormust loetakse, kuni leht on avatud; <strong>No reading</strong> (Näit puudub) tähendab, et masin pole viimase 30 sekundi jooksul teatanud, sageli sest see on võrgust väljas. Kõigi masinate reaalajanäitude jaoks vali <strong>Live load</strong> (Koormus reaalajas).",
     "t3": "Jaotis <strong>T3 Code</strong> all loetleb T3 Code'i ühendused, mida Dev kasutab, kas igaüks on <strong>Connected</strong> (Ühendatud) ja arvuti, milles see <strong>Runs on</strong> (Töötab masinas).",
     "figure": {
       "alt": "Devi leht Machines: meeskonna masinad, sinu arvutid ja sinuga jagatud arvutid, igaühel kasutuses kodeerimisseansid, järgud ja koormus, seejärel T3 Code'i ühendused.",
       "caption": "Capacity näitab, kui palju iga masin käitab ja miks mõni tööd ei võta."
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Kui pääsed ligi tiimi Builderellale, võrdle broneeritud protsessorit ja mälu tegeliku kasutusega. Ava järk ning vaata samme ja ooteaega. Pikk kestus üksi ei näita seiskumist. Palu abilisel uurida. Peatamine nõuab õigust ja eraldi kinnitust. Ressursid vabanevad pärast puhastust. Jagatud töö võib jätkuda sinuta. Kui mõõtmistulemused puuduvad, palu administraatoril kontrollida tiimi ühendust ning sinu juurdepääsu projektile ja arvutile. Küsi projekti vestluses tehnoloogiajuhilt projekti järkude kohta. Vastuse privaatseid andmeid näed ainult sina. Privaatsed päästikud kasutavad omaniku õigusi. Tiimi päästikud kasutavad agendi õigusi ja jätavad eraarvutid välja. Piletiga töötamine ei anna juurdepääsu järkudele."
   },
   "availability": {
     "title": "Määra, millal ja kui palju masin töötab",

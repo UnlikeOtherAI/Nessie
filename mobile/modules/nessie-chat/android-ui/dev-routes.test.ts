@@ -20,6 +20,7 @@ test('every Dev address the app draws belongs to its screen', () => {
 
 test('the page keeps Dev\'s menu, failing CI, a native session and the tabs the app does not draw', () => {
   for (const address of [
+    '/dev/machines?view=builds', '/dev/builds/job_00000000000000000000000000000001',
     '/dev', '/dev/failing-ci', `/dev/${id}/${id}`, '/dev/machines?view=monitor', `/dev/computers/${id}`,
     `/dev/computers/${id}?view=monitor`, `/dev/computers/${id}?view=sessions`, '/dev/work?view=open&x=1',
     `/dev/work/${id}?x=1`, '/dev//work', '/dev/work#top', '/comms/inbox', 'dev/work',

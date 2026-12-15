@@ -18,6 +18,7 @@ for (address, expected) in examples {
 // The page keeps these: failing CI, a native session's own screen, and the tabs of the
 // Machines pages the app does not draw.
 for address in [
+  "/dev/machines?view=builds", "/dev/builds/job_00000000000000000000000000000001",
   "/dev/failing-ci", "/dev/" + task + "/" + task, "/dev/machines?view=monitor",
   "/dev/computers/" + task, "/dev/computers/" + task + "?view=monitor", "/dev/computers/" + task + "?view=sessions",
   "/dev/work?view=open&x=1", "/dev/work/" + task + "?x=1", "/dev//work", "/dev/work#top", "/comms/inbox",

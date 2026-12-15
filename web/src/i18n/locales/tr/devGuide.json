@@ -87,12 +87,16 @@
       "<strong>Your computers</strong> (Bilgisayarlarınız): önce kendi işiniz gelir. Ekip görevlerini yalnızca ödünç verdiğinizde alırlar.",
       "<strong>Shared with you</strong> (Sizinle paylaşılanlar): kullanabileceğiniz başkalarının bilgisayarları."
     ],
-    "columns": "Her satır, makinenin izin verdiğinden kaç <strong>Coding sessions</strong> çalıştığını (<strong>4 of 6 in use</strong>, yani 6’dan 4’ü kullanımda) ve altında <strong>Taking work</strong> (İş alıyor) ya da neden almadığını; <strong>Builds</strong>’in (Derlemeler) çalışıp çalışamayacağını; ve <strong>Load</strong>’u (Yük), CPU ve belleği gösterir. Yük, sayfa açıkken okunur; <strong>No reading</strong> (Okuma yok), makinenin son 30 saniyede bildirimde bulunmadığı anlamına gelir; çoğu zaman çevrimdışı olduğu içindir. Tüm makinelerin canlı okumaları için <strong>Live load</strong>’u (Canlı yük) seçin.",
+    "columns": "Yeşil simge, bilgisayarın çevrimiçi olduğunu gösterir. Her satır, makinenin izin verdiğinden kaç <strong>Coding sessions</strong> çalıştığını (<strong>4 of 6 in use</strong>, yani 6’dan 4’ü kullanımda) ve altında <strong>Taking work</strong> (İş alıyor) ya da neden almadığını; <strong>Builds</strong>’in (Derlemeler) çalışıp çalışamayacağını; ve <strong>Load</strong>’u (Yük), CPU ve belleği gösterir. Yük, sayfa açıkken okunur; <strong>No reading</strong> (Okuma yok), makinenin son 30 saniyede bildirimde bulunmadığı anlamına gelir; çoğu zaman çevrimdışı olduğu içindir. Tüm makinelerin canlı okumaları için <strong>Live load</strong>’u (Canlı yük) seçin.",
     "t3": "En alttaki <strong>T3 Code</strong> bölümü, Dev’in kullandığı T3 Code bağlantılarını, her birinin <strong>Connected</strong> (Bağlı) olup olmadığını ve <strong>Runs on</strong> (Çalıştığı yer) bilgisayarını listeler.",
     "figure": {
       "alt": "Dev’in Machines sayfası: ekip makineleri, bilgisayarlarınız ve sizinle paylaşılanlar; her birinde kullanımdaki kodlama oturumları, derlemeler ve yük, ardından T3 Code bağlantıları.",
       "caption": "Capacity, her makinenin ne kadar çalıştırdığını ve birinin neden iş almadığını gösterir."
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Ekibin Builderella bağlantısına erişiminiz varsa ayrılan CPU ve belleği gerçek kullanımla karşılaştırın. Adımları ve bekleme süresini görmek için derlemeyi açın. Uzun sürmesi takıldığını kanıtlamaz. Asistandan incelemesini isteyin. Durdurmak için yetki ve ayrı onay gerekir. Kaynaklar temizlikten sonra serbest kalır. Ortak derleme siz ayrıldıktan sonra sürebilir. Ölçümler eksikse yöneticiden ekip bağlantısını ve projeye ve bilgisayara erişiminizi kontrol etmesini isteyin. Proje sohbetinde CTO’ya bu projenin derlemelerini sorun. Yanıttaki özel bilgileri yalnızca siz görürsünüz. Özel tetikleyiciler sahibinin izinlerini kullanır. Ekip tetikleyicileri ajanın izinlerini kullanır ve özel bilgisayarları kapsam dışı bırakır. Bir talep üzerinde çalışmak derlemelere erişim sağlamaz."
   },
   "availability": {
     "title": "Makinenin ne zaman ve ne kadar çalışacağını belirleyin",

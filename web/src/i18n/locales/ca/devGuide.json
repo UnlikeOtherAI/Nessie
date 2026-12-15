@@ -87,12 +87,16 @@
       "<strong>Your computers (Els teus ordinadors):</strong> la teva feina va primer. Només accepten tiquets de l’equip quan els prestes.",
       "<strong>Shared with you (Compartits amb tu):</strong> ordinadors d’altres persones que pots fer servir."
     ],
-    "columns": "Cada fila mostra quantes <strong>Coding sessions</strong> s’executen de les que permet la màquina (<strong>4 of 6 in use</strong>, és a dir, 4 de 6 en ús) i, a sota, <strong>Taking work</strong> (Accepta feina) o per què no; si s’hi poden executar <strong>Builds</strong> (Compilacions); i la seva <strong>Load</strong> (Càrrega), CPU i memòria. La càrrega es llegeix mentre la pàgina és oberta; <strong>No reading</strong> (Sense lectura) vol dir que la màquina no ha informat en els últims 30 segons, sovint perquè està fora de línia. Tria <strong>Live load</strong> (Càrrega en directe) per veure les lectures en viu de totes les màquines.",
+    "columns": "Una icona verda indica que l’ordinador està connectat. Cada fila mostra quantes <strong>Coding sessions</strong> s’executen de les que permet la màquina (<strong>4 of 6 in use</strong>, és a dir, 4 de 6 en ús) i, a sota, <strong>Taking work</strong> (Accepta feina) o per què no; si s’hi poden executar <strong>Builds</strong> (Compilacions); i la seva <strong>Load</strong> (Càrrega), CPU i memòria. La càrrega es llegeix mentre la pàgina és oberta; <strong>No reading</strong> (Sense lectura) vol dir que la màquina no ha informat en els últims 30 segons, sovint perquè està fora de línia. Tria <strong>Live load</strong> (Càrrega en directe) per veure les lectures en viu de totes les màquines.",
     "t3": "La secció <strong>T3 Code</strong> de baix llista les connexions de T3 Code que fa servir Dev, si cadascuna està <strong>Connected</strong> (Connectada) i l’ordinador on s’executa (<strong>Runs on</strong>, S’executa a).",
     "figure": {
       "alt": "La pàgina Machines de Dev: màquines de l’equip, els teus ordinadors i ordinadors compartits amb tu, cadascun amb les sessions de programació en ús, les compilacions i la càrrega, i després les connexions de T3 Code.",
       "caption": "La capacitat mostra quant executa cada màquina i per què alguna no accepta feina."
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Amb accés a Builderella de l’equip, compareu la CPU i la memòria reservades amb l’ús real. Obriu una compilació per revisar els passos i l’espera. La durada no prova cap bloqueig. Demaneu a l’assistent que ho investigui. Aturar-la requereix permís i confirmació separada. Els recursos s’alliberen després de la neteja. Una compilació compartida pot continuar sense vosaltres. Si falten lectures, demana a un administrador que comprovi la connexió de l’equip i el teu accés al projecte i a l’ordinador. Al xat del projecte, pregunta al director tècnic per les compilacions del projecte. Només tu veus les dades privades de la resposta. Els activadors privats fan servir els permisos del propietari. Els de l’equip fan servir els permisos de l’agent i exclouen els ordinadors privats. Treballar en un tiquet no dona accés a les compilacions."
   },
   "availability": {
     "title": "Fixar quan i quant treballa una màquina",

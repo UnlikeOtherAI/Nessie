@@ -87,12 +87,16 @@
       "<strong>Your computers:</strong> your own work comes first. They take team tickets only when you lend them.",
       "<strong>Shared with you:</strong> other people's computers you may use."
     ],
-    "columns": "Each row shows how many <strong>Coding sessions</strong> run of how many the machine allows (<strong>4 of 6 in use</strong>) and, under it, <strong>Taking work</strong> or why not; whether <strong>Builds</strong> may run; and its <strong>Load</strong>, CPU and memory. Load is read while the page is open; <strong>No reading</strong> means the machine has not reported in the last 30 seconds, often because it is offline. Choose <strong>Live load</strong> for the live readings of every machine.",
+    "columns": "A green icon means the computer is online. Each row shows how many <strong>Coding sessions</strong> run of how many the machine allows (<strong>4 of 6 in use</strong>) and, under it, <strong>Taking work</strong> or why not; whether <strong>Builds</strong> may run; and its <strong>Load</strong>, CPU and memory. Load is read while the page is open; <strong>No reading</strong> means the machine has not reported in the last 30 seconds, often because it is offline. Choose <strong>Live load</strong> for the live readings of every machine.",
     "t3": "The <strong>T3 Code</strong> section at the bottom lists the T3 Code connections Dev uses, whether each is <strong>Connected</strong>, and the computer it <strong>Runs on</strong>.",
     "figure": {
       "alt": "Dev's Machines page: team machines, your computers and computers shared with you, each with coding sessions in use, builds and load, then the T3 Code connections.",
       "caption": "Capacity shows how much each machine runs and why one is not taking work."
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "With access to the team’s Builderella connection, compare CPU and memory reservations with actual use. You can also open Builds from Capacity or a computer’s Monitor. Open a build to check its steps and waiting time. A long run alone doesn’t mean it has stalled. Ask your assistant to investigate without stopping it. If you have control, review and confirm Stop build separately. Resources stay reserved until cleanup. Leaving a shared build may let it keep running. If readings are missing, ask an administrator to check the team connection and your access to the project and computer. In project chat, ask the CTO about that project’s builds. Only you can see the private details in the reply. Private triggers use their owner’s access. Team triggers use the agent’s access and exclude private computers. Working on a ticket doesn’t grant access to builds."
   },
   "availability": {
     "title": "Set when a machine works and how much",

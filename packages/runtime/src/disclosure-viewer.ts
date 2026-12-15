@@ -1,12 +1,12 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   agentBoundProjectWhere, channelInTeamWhere, listCustomConnectorScopes, listVisibleAgentIdsForUser,
-  projectInTeamWhere, teamContentProjectWhere, visibleKnowledgeSpaceWhere,
+  memberCanUseTeamSection, projectInTeamWhere, teamContentProjectWhere, visibleKnowledgeSpaceWhere,
 } from '@nessie/db'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from './actor-human-authority.js'
 import { projectContentReadLevel } from './project-read-policy.js'
-import type { BasisScopeRow, DisclosureViewer } from './disclosure-predicate.js'
+import { DEV_SECTION_SCOPE, type BasisScopeRow, type DisclosureViewer } from './disclosure-predicate.js'
 import { resolveMailboxDisclosureScopes } from './mailbox-disclosure-scopes.js'
 import {
   resolveLiveEntitlements,
@@ -36,13 +36,14 @@ export type DisclosureAccessPrisma = Pick<PrismaClient,
   | 'projectMember'
   | 'scopeDisclosureGrant'
   | 'team'
-  | 'teamMember'>
+  | 'teamMember'
+  | 'teamSectionRule'>
 
 export type DisclosureViewerAuthority = {
   sourceActor?: AuthorizedActionContext
   /** Only the session-authenticated human thread read resolves direct document shares. */
   signedThreadRead?: boolean
-  /** Material being read: resolve its exact mail audiences without listing whole inboxes. */
+  /** Resolve only the cited audiences, including mail, direct shares and Dev access. */
   requiredScopes?: readonly BasisScopeRow[]
   agentId?: string
   allowStoredUoaIdentity?: boolean
@@ -255,6 +256,31 @@ const userScopes = async (
   }
 }
 
+/**
+ * A worker may have resolved its viewer before loading the transcript. Resolve
+ * Dev once per batch that cites it. A shared presence holds only the room's
+ * common scopes and cannot borrow either participant's personal permission.
+ */
+export const withDevSectionAccess = async (
+  prisma: Pick<DisclosureAccessPrisma, 'teamSectionRule'>,
+  viewer: DisclosureViewer,
+  requiredScopes: readonly BasisScopeRow[],
+): Promise<DisclosureViewer> => {
+  if (viewer.kind !== 'user' || !viewer.teamId) return viewer
+  const { teamId, userId } = viewer
+  if (!requiredScopes.some(scope => scope.scopeType === DEV_SECTION_SCOPE && scope.scopeId === teamId)
+    || !viewer.scopes.some(scope => scope.scopeType === 'team' && scope.scopeId === teamId)
+    || !viewer.scopes.some(scope => scope.scopeType === 'user' && scope.scopeId === userId)) return viewer
+  const scopes = viewer.scopes.filter(scope => scope.scopeType !== DEV_SECTION_SCOPE)
+  if (await memberCanUseTeamSection(prisma, teamId, userId, 'dev')) {
+    scopes.push({ scopeType: DEV_SECTION_SCOPE, scopeId: teamId })
+  }
+  const resolved = { ...viewer, scopes }
+  const actor = disclosureReaderActorOf(viewer)
+  if (actor) Object.defineProperty(resolved, readerActor, { value: actor })
+  return resolved
+}
+
 /** Resolves fresh human reach or explicit autonomous-agent product reach. */
 export const resolveDisclosureViewer = async (
   prisma: DisclosureAccessPrisma,
@@ -287,8 +313,10 @@ export const resolveDisclosureViewer = async (
   const signedThreadRead = authority.signedThreadRead && reader?.actor.actorType === 'user'
     && reader.actor.actorId === userId && !reader.actionContext.agentCredentialId
     && reader.tenant.organizationId === organizationId && reader.tenant.teamId === authority.teamId
-  const viewer = await userScopes(prisma, organizationId, userId, entitlements,
+  const base = await userScopes(prisma, organizationId, userId, entitlements,
     authority.teamId, authority.requiredScopes, signedThreadRead)
+  const viewer = authority.requiredScopes?.length
+    ? await withDevSectionAccess(prisma, base, authority.requiredScopes) : base
   if (viewer.kind === 'user' && authority.sourceActor && exactCarried) {
     Object.defineProperty(viewer, readerActor, { value: authority.sourceActor })
   }

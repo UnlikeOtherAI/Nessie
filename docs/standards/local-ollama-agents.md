@@ -57,6 +57,9 @@ configuration and verification are in [Images](../plans/2026-10-09-executor-open
 
 ## Shared computers
 
+These rules cover local weights. [Team Codex](local-cli-engines.md#funding-and-sharing)
+has independent team and profile grants and requires no computer share.
+
 A person who pins a **team-visible** agent they own to a model on their own
 computer may let everyone in that team talk to it there by sharing the
 computer with the team: **Everyone in {team}** in the Computers list's Access

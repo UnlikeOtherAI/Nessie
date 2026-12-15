@@ -302,7 +302,7 @@
     "computer": {
       "title": "Bilgisayarınızdaki Codex ya da Claude Code üzerinde çalıştırın",
       "intro": "Codex ya da Claude Code, Nessie ile eşleştirdiğiniz bir bilgisayarda kurulu ve oturum açmışsa, ajanınız onunla yanıt verebilir. Ajanınız talimatlarını, araçlarını ve sohbetlerini Nessie’de tutar; yanıtı her seferinde bilgisayarınızdaki program yazar ve kendi OpenAI ya da Anthropic planınızı kullanır.",
-      "before": "Başlamadan önce: o bilgisayara Nessie Computer’ı kurun ve bu ekibe bağlayın (bkz. <computers>Nessie Computer</computers>) ve orada Codex ya da Claude Code’a oturum açın. Nessie Computer, oturum açılmış her programı kendiliğinden ekibe sunar; Yapay zekâ sekmesindeki anahtarı, kapatmadığınız sürece açıktır.",
+      "before": "Başlamadan önce: o bilgisayara Nessie Computer’ı kurun ve bu ekibe bağlayın (bkz. <computers>Nessie Computer</computers>) ve orada Codex ya da Claude Code’a oturum açın.",
       "steps": [
         "Ajanın <strong>Hakkında</strong> sekmesini açın ve <strong>Model</strong>’e gidin.",
         "<strong>Bilgisayarlarınız</strong> altında, <strong>Codex şu bilgisayarda</strong> ya da <strong>Claude Code şu bilgisayarda</strong> seçeneğini ve ardından bilgisayarın adını seçin.",
@@ -317,7 +317,7 @@
       ],
       "notes": [
         "İstemler ve yanıtlar bilgisayarınızda kalmaz: kendi planınız kapsamında OpenAI (Codex) ya da Anthropic’e (Claude Code) gider. Nessie bunlar için bir çıkarım ücreti eklemez ve ekip kredisi kullanmaz.",
-        "Yalnızca bilgisayarın sahibi, kendi ajanları için onu seçebilir. Bir ekip ajanında, takım arkadaşları bilgisayarınızdaki ajanla yalnızca siz o bilgisayarı ekibin herkesiyle paylaştığınızda konuşabilir.",
+        "Yalnızca bilgisayarın sahibi, kendi ajanları için onu seçebilir.",
         "Program araçları kendisi hiçbir zaman çalıştırmaz. Onları önerir ve Nessie, diğer her modelde olduğu gibi, ajanın kendi izinleriyle çalıştırır.",
         "Sizden bir bağlam penceresi istenmez: program kendi bağlam penceresini kendisi yönetir."
       ]

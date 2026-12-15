@@ -89,6 +89,7 @@ const pages = (input: DevMenuInput): SidebarMenuItem[] => [
   { id: 'dev-machines', kind: 'row', label: input.t('machines.title'), leading: { icon: 'computer' },
     testId: 'dev-machines', to: '/dev/machines',
     selection: input.currentPath === '/dev/machines' || input.currentPath.startsWith('/dev/computers/')
+      || input.currentPath.startsWith('/dev/builds/')
       ? 'current' : undefined },
   { id: 'dev-failing-ci', kind: 'row', label: input.t('dashboard.ci'), leading: { icon: 'list' },
     testId: 'dev-failing-ci', to: '/dev/failing-ci',

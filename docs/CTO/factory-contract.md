@@ -1,6 +1,8 @@
 # How one factory ticket runs
 
-[Proposal and conversation](software-factory.md) · [Research](factory-research.md)
+[CTO brief](CTO.md) · [Proposal and conversation](software-factory.md) · [Research](factory-research.md)
+
+This contract covers the isolated native pilot. For ordinary development, prefer an authorised T3 environment. Apply the same checks on access, work ownership and current evidence before automating an equivalent action there. A pilot constraint is local to the exercise.
 
 ## Start with what the code does today
 

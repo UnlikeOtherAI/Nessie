@@ -201,6 +201,12 @@ export const runAgentUpdateTool = async (
     )
   }
 
+  // A delegated tool can carry its owner's acting-user proof. It cannot spend a pending
+  // computer choice on a team agent, even if the owner prepared it in another window.
+  if (patch.localInferenceBindingId && existing.config.visibility !== 'private') {
+    throw new Error('The computer owner must connect this model in the team agent’s settings.')
+  }
+
   // The resulting choice, validated exactly as `PUT /api/v1/agents/:agentId`
   // validates it: a tier the team is offered, or a person's own model.
   let modelSubscriptionId: string | null | undefined

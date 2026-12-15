@@ -302,7 +302,7 @@
     "computer": {
       "title": "Run it on Codex or Claude Code on your computer",
       "intro": "If Codex or Claude Code is installed and signed in on a computer you paired with Nessie, your agent can answer with it. Your agent keeps its instructions, tools and conversations in Nessie; the program on your computer writes each reply, using your own OpenAI or Anthropic plan.",
-      "before": "Before you start: install Nessie Computer on that computer and connect it to this team (see <computers>Nessie Computer</computers>), and sign in to Codex or Claude Code there. Nessie Computer offers each signed-in program to the team by itself; its switch in the AI tab is on unless you turned it off.",
+      "before": "Before you start: install Nessie Computer on that computer and connect it to this team (see <computers>Nessie Computer</computers>), and sign in to Codex or Claude Code there.",
       "steps": [
         "Open the agent’s <strong>About</strong> tab and go to <strong>Model</strong>.",
         "Under <strong>Your computers</strong>, choose <strong>Codex on</strong> or <strong>Claude Code on</strong> followed by the computer’s name.",
@@ -317,7 +317,7 @@
       ],
       "notes": [
         "Prompts and replies do not stay on your computer: they go to OpenAI (Codex) or Anthropic (Claude Code) under your own plan. Nessie adds no inference fee and uses no team credits for them.",
-        "Only the computer’s owner can choose it, for their own agents. On a team agent, teammates can talk to the agent on your computer only while you share that computer with everyone in the team.",
+        "Only the computer’s owner can choose it, for their own agents.",
         "The program never runs tools itself. It proposes them, and Nessie runs them with the agent’s own permissions, as with any other model.",
         "You are not asked for a context window: the program manages its own."
       ]

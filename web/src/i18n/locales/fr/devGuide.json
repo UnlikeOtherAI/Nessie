@@ -87,12 +87,16 @@
       "<strong>Vos ordinateurs :</strong> votre propre travail passe avant. Ils ne prennent des tickets d’équipe que si vous les prêtez.",
       "<strong>Partagés avec vous :</strong> les ordinateurs d’autres personnes que vous pouvez utiliser."
     ],
-    "columns": "Chaque ligne indique combien de <strong>Sessions de programmation</strong> tournent sur le nombre autorisé par la machine (<strong>4 sur 6 utilisés</strong>) et, en dessous, <strong>Accepte du travail</strong> ou pourquoi non ; si des <strong>Builds</strong> peuvent s’exécuter ; et sa <strong>Charge</strong>, processeur et mémoire. La charge est relevée tant que la page est ouverte ; <strong>Aucune mesure</strong> signifie que la machine n’a rien transmis depuis 30 secondes, souvent parce qu’elle est hors ligne. Choisissez <strong>Charge en direct</strong> pour les mesures en direct de toutes les machines.",
+    "columns": "Une icône verte indique que l’ordinateur est en ligne. Chaque ligne indique combien de <strong>Sessions de programmation</strong> tournent sur le nombre autorisé par la machine (<strong>4 sur 6 utilisés</strong>) et, en dessous, <strong>Accepte du travail</strong> ou pourquoi non ; si des <strong>Builds</strong> peuvent s’exécuter ; et sa <strong>Charge</strong>, processeur et mémoire. La charge est relevée tant que la page est ouverte ; <strong>Aucune mesure</strong> signifie que la machine n’a rien transmis depuis 30 secondes, souvent parce qu’elle est hors ligne. Choisissez <strong>Charge en direct</strong> pour les mesures en direct de toutes les machines.",
     "t3": "La section <strong>T3 Code</strong>, en bas, liste les connexions T3 Code que Dev utilise, si chacune est à l’état <strong>Connecté</strong>, et l’ordinateur sur lequel elle s’exécute (<strong>S’exécute sur</strong>).",
     "figure": {
       "alt": "La page Machines de Dev : machines d’équipe, vos ordinateurs et ordinateurs partagés avec vous, chacun avec ses sessions de programmation en cours, ses builds et sa charge, puis les connexions T3 Code.",
       "caption": "La capacité montre ce que chaque machine exécute et pourquoi l’une d’elles ne prend pas de travail."
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Avec accès à Builderella dans l’équipe, comparez les réservations de processeur et de mémoire à leur utilisation. Accédez aussi aux builds depuis la capacité ou le moniteur d’un ordinateur. Ouvrez un build pour voir les étapes et le temps d’attente. Sa durée ne prouve pas un blocage. Demandez une analyse à l’assistant. L’arrêt exige une autorisation et une confirmation distincte. Les ressources sont libérées après nettoyage. Un build partagé peut continuer sans vous. Si des mesures manquent, demandez à un administrateur de vérifier la connexion de l’équipe et votre accès au projet et à l’ordinateur. Dans la discussion du projet, interrogez le directeur technique sur les compilations du projet. Vous seul voyez les données privées de la réponse. Les déclencheurs privés utilisent les droits de leur propriétaire. Ceux de l’équipe utilisent les droits de l’agent et excluent les ordinateurs privés. Travailler sur un ticket ne donne pas accès aux compilations."
   },
   "availability": {
     "title": "Régler quand et combien une machine travaille",

@@ -265,27 +265,19 @@ Realtime voice or provider-hosted code execution/research tools.
 Contract references: [xAI OIDC discovery](https://auth.x.ai/.well-known/openid-configuration)
 and [Hermes' Grok OAuth implementation](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/guides/xai-grok-oauth.md).
 
-## Personal connections funding shared agents
+## Personal connections and agent visibility
 
-AI connections remain personal and owner-managed. A person may assign their own
-connection to any shared agent they can currently access, through the agent's
-Settings model dropdown and the page's existing Save. Connections are managed
-in the existing personal Connected accounts page; Teams has no separate account
-or per-agent assignment interface. Own subscriptions lead the dropdown under
-Your subscriptions, including when simple model tiers are enabled. Another
-supplier's exact current selection is visible, greyed out and unselectable,
-under Current model; their other accounts and catalogue are never offered.
-The selected connection identifies its provider, team and supplier as
-`Kimi for Coding — Team (Connection owner)`, with the model underneath; names are resolved
-through the UOA directory at read time, never stored on grants.
+A personal connection may fund a private agent or a personal choice on a built-in.
+Team agents cannot use personal accounts. Promotion clears the assignment, and
+a computer share never overrides that restriction. For the separately authorized
+Codex API profile see [team Codex](local-cli-engines.md#funding-and-sharing).
 
 `model_subscription_agent_grants` records the exact agent, account, supplier,
 model and version. Its composite subscription foreign key enforces tenant and
 supplier identity. Ordinary grants are agent-wide. A built-in grant names the
 requester in `scope_user_id` and applies only in that requester's sole-reader
 home; global agent definitions remain immutable and shared rooms cannot spend
-that private grant. Another member may replace a shared agent's selection with
-their own connection, under a version check and the shared agent edit lock.
+that private grant.
 Funding changes recheck standing machine policies through the existing suspension
 service, just as model edits do. They cannot
 revoke, inspect, manage or repurpose the previous supplier's connection. Clone

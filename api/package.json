@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:dev-builds": "node --test --test-concurrency=1 --import tsx test/mcp-tool-sections.test.ts test/mcp-oauth-rules.test.ts test/mcp-chatgpt-catalogue.test.ts test/mcp-discovery-shapes.test.ts test/mcp-skill-resources.test.ts test/mcp-skills.test.ts test/mcp-endpoint-team-admission.test.ts test/mcp-tool-scopes.test.ts",
     "test:dev-machines": "node --test --import tsx test/dev-machines-http.test.ts",
     "test:dev-t3": "node --test --test-concurrency=1 --import tsx test/dev-work-stage.test.ts test/dev-work-routes.test.ts",
     "test:team-section-access": "node --test --test-concurrency=1 --import tsx test/team-section-access.test.ts test/team-section-access-uoa.test.ts",

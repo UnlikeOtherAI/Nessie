@@ -87,12 +87,16 @@
       "<strong>Az Ön számítógépei:</strong> a saját munkája az első. Csapatjegyeket csak akkor vállalnak, ha kölcsönadja őket.",
       "<strong>Önnel megosztva:</strong> mások számítógépei, amelyeket használhat."
     ],
-    "columns": "Minden sor mutatja, hány <strong>Kódolási munkamenet</strong> fut a gép által engedélyezettből (<strong>6-ból 4 foglalt</strong>), alatta pedig, hogy <strong>Vállal munkát</strong>, vagy miért nem; futhatnak-e <strong>Buildek</strong>; valamint a <strong>Terhelést</strong>, a processzort és a memóriát. A terhelést az oldal nyitva tartása alatt olvassa; a <strong>Nincs adat</strong> azt jelenti, hogy a gép az elmúlt 30 másodpercben nem jelentkezett, gyakran azért, mert offline. Az <strong>Élő terhelés</strong> választásával minden gép élő adatait látja.",
+    "columns": "A zöld ikon azt jelzi, hogy a számítógép online van. Minden sor mutatja, hány <strong>Kódolási munkamenet</strong> fut a gép által engedélyezettből (<strong>6-ból 4 foglalt</strong>), alatta pedig, hogy <strong>Vállal munkát</strong>, vagy miért nem; futhatnak-e <strong>Buildek</strong>; valamint a <strong>Terhelést</strong>, a processzort és a memóriát. A terhelést az oldal nyitva tartása alatt olvassa; a <strong>Nincs adat</strong> azt jelenti, hogy a gép az elmúlt 30 másodpercben nem jelentkezett, gyakran azért, mert offline. Az <strong>Élő terhelés</strong> választásával minden gép élő adatait látja.",
     "t3": "Alul a <strong>T3 Code</strong> rész felsorolja a Dev által használt T3 Code-kapcsolatokat, hogy <strong>Csatlakozva</strong> van-e mindegyik, és melyik számítógépen <strong>Fut</strong>.",
     "figure": {
       "alt": "A Dev Gépek oldala: csapatgépek, az Ön számítógépei és az Önnel megosztott számítógépek, mindegyiknél a foglalt kódolási munkamenetek, a buildek és a terhelés, majd a T3 Code-kapcsolatok.",
       "caption": "A Kapacitás mutatja, mennyi fut az egyes gépeken, és miért nem vállal valamelyik munkát."
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "A csapat Builderella-kapcsolatához hozzáférve hasonlítsa össze a lefoglalt processzort és memóriát a tényleges használattal. Nyisson meg egy buildet a lépések és a várakozás ellenőrzéséhez. A hosszú futás nem bizonyít elakadást. Kérje az asszisztens vizsgálatát. A leállításhoz jogosultság és külön megerősítés kell. Az erőforrások takarítás után szabadulnak fel. A megosztott feladat tovább futhat. Ha hiányoznak a mérések, kérd meg a rendszergazdát, hogy ellenőrizze a csapat kapcsolatát, valamint a projekthez és a számítógéphez való hozzáférésedet. A projekt csevegésében kérdezd a műszaki igazgatót a projekt fordításairól. A válaszban szereplő privát adatokat csak te látod. A privát triggerek a tulajdonosuk jogosultságait használják. A csapat triggerei az ügynök jogosultságaival futnak, a privát számítógépeket kihagyják. A jegyen végzett munka nem ad hozzáférést a buildekhez."
   },
   "availability": {
     "title": "Állítsa be, mikor és mennyit dolgozzon egy gép",

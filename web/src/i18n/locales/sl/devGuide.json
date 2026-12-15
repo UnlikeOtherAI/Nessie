@@ -87,12 +87,16 @@
       "<strong>Vaši računalniki:</strong> vaše lastno delo ima prednost. Naloge ekipe sprejmejo samo, ko jih posodite.",
       "<strong>V skupni rabi z vami:</strong> računalniki drugih oseb, ki jih smete uporabljati."
     ],
-    "columns": "Vsaka vrstica pokaže, koliko <strong>Programerskih sej</strong> teče od toliko, kolikor jih naprava dovoli (<strong>4 od 6 v uporabi</strong>), in pod tem <strong>Sprejema delo</strong> ali zakaj ne; ali smejo teči <strong>Gradnje</strong>; ter njeno <strong>Obremenitev</strong>, procesor in pomnilnik. Obremenitev se odčitava, dokler je stran odprta; <strong>Ni odčitka</strong> pomeni, da naprava ni poročala v zadnjih 30 sekundah, pogosto zato, ker je brez povezave. Za odčitke vseh naprav v živo izberite <strong>Obremenitev v živo</strong>.",
+    "columns": "Zelena ikona pomeni, da je računalnik povezan. Vsaka vrstica pokaže, koliko <strong>Programerskih sej</strong> teče od toliko, kolikor jih naprava dovoli (<strong>4 od 6 v uporabi</strong>), in pod tem <strong>Sprejema delo</strong> ali zakaj ne; ali smejo teči <strong>Gradnje</strong>; ter njeno <strong>Obremenitev</strong>, procesor in pomnilnik. Obremenitev se odčitava, dokler je stran odprta; <strong>Ni odčitka</strong> pomeni, da naprava ni poročala v zadnjih 30 sekundah, pogosto zato, ker je brez povezave. Za odčitke vseh naprav v živo izberite <strong>Obremenitev v živo</strong>.",
     "t3": "Razdelek <strong>T3 Code</strong> na dnu našteje povezave T3 Code, ki jih uporablja Dev, ali je vsaka <strong>Povezana</strong>, in računalnik, na katerem <strong>Teče</strong>.",
     "figure": {
       "alt": "Stran Naprave v razdelku Dev: naprave ekipe, vaši računalniki in računalniki v skupni rabi z vami, vsak z zasedenimi programerskimi sejami, gradnjami in obremenitvijo, nato povezave T3 Code.",
       "caption": "Zmogljivost pokaže, koliko poganja vsaka naprava in zakaj katera ne sprejema dela."
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Z dostopom do storitve Builderella v ekipi primerjajte rezervirano procesorsko moč in pomnilnik z dejansko porabo. Odprite gradnjo in preverite korake in čakanje. Dolgo trajanje ne dokazuje zastoja. Prosite pomočnika za pregled. Ustavitev zahteva dovoljenje in ločeno potrditev. Viri se sprostijo po čiščenju. Skupna gradnja se lahko nadaljuje brez vas. Če meritve manjkajo, prosite skrbnika, naj preveri povezavo ekipe in vaš dostop do projekta ter računalnika. V klepetu projekta vprašajte tehničnega direktorja o gradnjah projekta. Zasebne podatke v odgovoru vidite samo vi. Zasebni sprožilci uporabljajo dovoljenja lastnika. Sprožilci ekipe uporabljajo dovoljenja agenta in izpustijo zasebne računalnike. Delo na zahtevku ne omogoča dostopa do gradenj."
   },
   "availability": {
     "title": "Nastavite, kdaj naprava dela in koliko",

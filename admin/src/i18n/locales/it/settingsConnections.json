@@ -593,6 +593,13 @@
     "advanced": "Avanzate",
     "requestsAtOnce": "Richieste alla volta",
     "teamShare": {
+      "codex": "Codex viene eseguito su {{computer}}. Le richieste vengono addebitate al progetto OpenAI collegato.",
+      "warning": "Se rimuovi o sostituisci questo modello, solo il proprietario del computer potrà ricollegarlo.",
+      "stops": "L’agente smetterà di rispondere finché non scegli un altro modello.",
+      "remove": "Rimuovi modello",
+      "confirm": "Conferma rimozione",
+      "cancel": "Annulla",
+      "error": "Impossibile rimuovere il modello. Riprova.",
       "shared": "{{computer}} è condiviso con tutto il team, quindi tutti possono parlare con questo agente su di esso. Risponde a un messaggio alla volta; gli altri aspettano il loro turno.",
       "notShared": "Solo tu puoi parlare con questo agente su {{computer}}. Per farlo usare al tuo team, condividi il computer con tutto il team.",
       "share": "Condividi {{computer}}"

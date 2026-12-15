@@ -1,3 +1,5 @@
+import type { BuildWorker } from '@nessie/schemas'
+import { BuildSummary } from '../builds/BuildRows'
 import { useTranslation } from 'react-i18next'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { formatRelativeTime } from '../../../../i18n/formatters'
@@ -7,7 +9,8 @@ import { capacityPercent, metricColor, processDisplayName, type DashboardLayout,
 import { MonitorBar, MonitorHistory, MonitorPercent, MonitorRing } from './MonitorVisuals'
 import { MachinePanelSkeleton } from './ComputerDashboardSkeleton'
 
-export const MachinePanel = ({ reading, layout, detail = false }: {
+export const MachinePanel = ({ reading, layout, worker, detail = false }: {
+  worker?: BuildWorker
   reading: DashboardReading; layout: DashboardLayout; detail?: boolean
 }) => {
   const { i18n, t } = useTranslation('dev')
@@ -45,6 +48,10 @@ export const MachinePanel = ({ reading, layout, detail = false }: {
           hours: Math.floor(snapshot.uptimeSeconds / 3600) % 24 }) : t(`dashboard.state.${state}`)}</p> : null}
         {snapshot?.cores ? <p>{t('dashboard.cores', { value: snapshot.cores })}
           {snapshot.load == null ? '' : ` · ${t('dashboard.load', { value: number(snapshot.load) })}`}</p> : null}
+        <button className="min-h-11 text-left text-xs hover:underline" type="button"
+          onClick={() => openRoute('/dev/machines?view=builds')}>
+          {t('machines.columns.builds')} · <BuildSummary worker={worker} />
+        </button>
         {state !== 'live' && snapshot ? <p className="monitor-state">{t('dashboard.lastReading', {
           time: formatRelativeTime(snapshot.capturedAt, locale),
         })}</p> : null}

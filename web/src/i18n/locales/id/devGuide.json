@@ -87,12 +87,16 @@
       "<strong>Komputer Anda:</strong> pekerjaan Anda sendiri didahulukan. Komputer ini menerima tiket tim hanya saat Anda meminjamkannya.",
       "<strong>Dibagikan dengan Anda:</strong> komputer orang lain yang boleh Anda gunakan."
     ],
-    "columns": "Setiap baris menunjukkan berapa <strong>Sesi coding</strong> yang berjalan dari jumlah yang diizinkan mesin (<strong>4 dari 6 terpakai</strong>) dan, di bawahnya, <strong>Menerima pekerjaan</strong> atau alasannya tidak; apakah <strong>Build</strong> boleh berjalan; serta <strong>Beban</strong>, yaitu CPU dan memori. Beban dibaca selama halaman terbuka; <strong>Tidak ada pembacaan</strong> berarti mesin belum melapor dalam 30 detik terakhir, sering kali karena offline. Pilih <strong>Beban langsung</strong> untuk pembacaan langsung semua mesin.",
+    "columns": "Ikon hijau menandakan bahwa komputer sedang online. Setiap baris menunjukkan berapa <strong>Sesi coding</strong> yang berjalan dari jumlah yang diizinkan mesin (<strong>4 dari 6 terpakai</strong>) dan, di bawahnya, <strong>Menerima pekerjaan</strong> atau alasannya tidak; apakah <strong>Build</strong> boleh berjalan; serta <strong>Beban</strong>, yaitu CPU dan memori. Beban dibaca selama halaman terbuka; <strong>Tidak ada pembacaan</strong> berarti mesin belum melapor dalam 30 detik terakhir, sering kali karena offline. Pilih <strong>Beban langsung</strong> untuk pembacaan langsung semua mesin.",
     "t3": "Bagian <strong>T3 Code</strong> di bawah mencantumkan koneksi T3 Code yang dipakai Dev, apakah masing-masing <strong>Terhubung</strong>, dan komputer tempat ia <strong>Berjalan di</strong>.",
     "figure": {
       "alt": "Halaman Mesin di Dev: mesin tim, komputer Anda, dan komputer yang dibagikan dengan Anda, masing-masing dengan sesi coding terpakai, build, dan beban, lalu koneksi T3 Code.",
       "caption": "Kapasitas menunjukkan seberapa banyak tiap mesin berjalan dan mengapa ada yang tidak menerima pekerjaan."
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Dengan akses ke Builderella tim, bandingkan CPU dan memori yang dicadangkan dengan pemakaian nyata. Buka build untuk melihat langkah dan waktu tunggu. Durasi panjang saja bukan bukti kemacetan. Minta asisten menyelidiki. Penghentian memerlukan izin dan konfirmasi terpisah. Sumber daya dilepas setelah pembersihan. Build bersama bisa tetap berjalan setelah Anda keluar. Jika data tidak muncul, minta administrator memeriksa koneksi tim dan akses Anda ke proyek serta komputer. Di obrolan proyek, tanyakan kepada CTO tentang build proyek tersebut. Hanya Anda yang bisa melihat detail pribadi dalam jawaban. Pemicu pribadi menggunakan izin pemiliknya. Pemicu tim menggunakan izin agen dan mengecualikan komputer pribadi. Mengerjakan tiket tidak memberi akses ke build."
   },
   "availability": {
     "title": "Atur kapan dan seberapa banyak mesin bekerja",

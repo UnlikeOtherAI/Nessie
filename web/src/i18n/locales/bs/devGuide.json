@@ -87,12 +87,16 @@
       "<strong>Vaši računari:</strong> vaš vlastiti rad ima prednost. Timske tikete preuzimaju samo kada ih posudite.",
       "<strong>Podijeljeno s vama:</strong> računari drugih osoba koje smijete koristiti."
     ],
-    "columns": "Svaki red prikazuje koliko <strong>Programerskih sesija</strong> radi od koliko ih mašina dopušta (<strong>4 od 6 u upotrebi</strong>) i, ispod toga, <strong>Prima posao</strong> ili zašto ne; da li se smiju pokretati <strong>Buildovi</strong>; te njeno <strong>Opterećenje</strong>, procesor i memoriju. Opterećenje se očitava dok je stranica otvorena; <strong>Nema očitanja</strong> znači da se mašina nije javila u posljednjih 30 sekundi, često zato što je van mreže. Izaberite <strong>Opterećenje uživo</strong> za očitanja uživo sa svih mašina.",
+    "columns": "Zelena ikona znači da je računar na mreži. Svaki red prikazuje koliko <strong>Programerskih sesija</strong> radi od koliko ih mašina dopušta (<strong>4 od 6 u upotrebi</strong>) i, ispod toga, <strong>Prima posao</strong> ili zašto ne; da li se smiju pokretati <strong>Buildovi</strong>; te njeno <strong>Opterećenje</strong>, procesor i memoriju. Opterećenje se očitava dok je stranica otvorena; <strong>Nema očitanja</strong> znači da se mašina nije javila u posljednjih 30 sekundi, često zato što je van mreže. Izaberite <strong>Opterećenje uživo</strong> za očitanja uživo sa svih mašina.",
     "t3": "Odjeljak <strong>T3 Code</strong> na dnu navodi T3 Code veze koje Dev koristi, da li je svaka <strong>Povezana</strong> i računar na kojem <strong>Radi</strong>.",
     "figure": {
       "alt": "Stranica Mašine u odjeljku Dev: timske mašine, vaši računari i računari podijeljeni s vama, svaki sa zauzetim programerskim sesijama, buildovima i opterećenjem, a zatim T3 Code veze.",
       "caption": "Kapacitet prikazuje koliko svaka mašina izvršava i zašto neka ne prima posao."
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Uz pristup timskom servisu Builderella uporedite rezervisani procesor i memoriju sa stvarnom potrošnjom. Otvorite izgradnju i provjerite korake i čekanje. Dugo trajanje ne znači zastoj. Zamolite asistenta da provjeri. Za prekid trebate dozvolu i posebnu potvrdu. Resursi se oslobađaju nakon čišćenja. Zajednički posao može nastaviti bez vas. Ako nedostaju podaci, zamolite administratora da provjeri vezu tima i vaš pristup projektu i računaru. U razgovoru o projektu pitajte tehničkog direktora o njegovim kompilacijama. Samo vi vidite privatne podatke u odgovoru. Privatni okidači koriste dozvole vlasnika. Timski okidači koriste dozvole agenta i isključuju privatne računare. Rad na zadatku ne daje pristup izgradnjama."
   },
   "availability": {
     "title": "Postavite kada mašina radi i koliko",

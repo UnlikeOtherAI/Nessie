@@ -87,12 +87,16 @@
       "<strong>Omat tietokoneesi:</strong> oma työsi tulee ensin. Ne ottavat tiimin tikettejä vain, kun lainaat ne.",
       "<strong>Sinulle jaetut:</strong> muiden tietokoneet, joita saat käyttää."
     ],
-    "columns": "Jokainen rivi näyttää, montako <strong>Koodausistunnot</strong>-paikkaa on käytössä koneen sallimasta määrästä (<strong>4/6 käytössä</strong>), ja sen alla <strong>Ottaa työtä</strong> tai miksi ei; saako <strong>Koonnit</strong> ajaa; sekä koneen <strong>Kuormitus</strong>, suoritin ja muisti. Kuormitus luetaan, kun sivu on auki; <strong>Ei lukemaa</strong> tarkoittaa, ettei kone ole raportoinut viimeiseen 30 sekuntiin, usein siksi, että se on offline-tilassa. Valitse <strong>Reaaliaikainen kuormitus</strong>, niin näet kaikkien koneiden reaaliaikaiset lukemat.",
+    "columns": "Vihreä kuvake kertoo, että tietokone on verkossa. Jokainen rivi näyttää, montako <strong>Koodausistunnot</strong>-paikkaa on käytössä koneen sallimasta määrästä (<strong>4/6 käytössä</strong>), ja sen alla <strong>Ottaa työtä</strong> tai miksi ei; saako <strong>Koonnit</strong> ajaa; sekä koneen <strong>Kuormitus</strong>, suoritin ja muisti. Kuormitus luetaan, kun sivu on auki; <strong>Ei lukemaa</strong> tarkoittaa, ettei kone ole raportoinut viimeiseen 30 sekuntiin, usein siksi, että se on offline-tilassa. Valitse <strong>Reaaliaikainen kuormitus</strong>, niin näet kaikkien koneiden reaaliaikaiset lukemat.",
     "t3": "Alhaalla osio <strong>T3 Code</strong> luettelee Devin käyttämät T3 Code -yhteydet, sen, onko kukin <strong>Yhdistetty</strong>, ja tietokoneen, jolla se <strong>Pyörii</strong>.",
     "figure": {
       "alt": "Devin Koneet-sivu: tiimin koneet, omat tietokoneet ja sinulle jaetut tietokoneet, kussakin käytössä olevat koodausistunnot, koonnit ja kuormitus, sekä T3 Code -yhteydet.",
       "caption": "Kapasiteetti näyttää, paljonko kukin kone ajaa ja miksi jokin ei ota työtä."
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Kun sinulla on pääsy tiimin Builderellaan, vertaa varattua suoritintehoa ja muistia todelliseen käyttöön. Avaa koonti ja tarkista vaiheet ja odotusaika. Pitkä kesto ei osoita jumiutumista. Pyydä avustajaa tutkimaan asiaa. Pysäytys vaatii oikeuden ja erillisen vahvistuksen. Resurssit vapautuvat siivouksen jälkeen. Jaettu koonti voi jatkua ilman sinua. Jos mittauksia puuttuu, pyydä ylläpitäjää tarkistamaan tiimin yhteys ja käyttöoikeutesi projektiin ja tietokoneeseen. Kysy projektin koonneista teknologiajohtajalta projektin keskustelussa. Vain sinä näet vastauksen yksityiset tiedot. Yksityiset käynnistimet käyttävät omistajansa oikeuksia. Tiimin käynnistimet käyttävät agentin oikeuksia ja jättävät yksityiset tietokoneet pois. Tiketin käsittely ei anna pääsyä koontiversioihin."
   },
   "availability": {
     "title": "Aseta, milloin kone tekee työtä ja kuinka paljon",

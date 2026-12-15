@@ -5,6 +5,7 @@ import { homedir } from 'node:os'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkBuilds } from './builds.mjs'
 import { checkAttention } from './attention-checks.mjs'
 import { checkLiveSessions, REQUEST_SCREENS } from './live-sessions.mjs'
 import { checkNewSession } from './new-session.mjs'
@@ -136,9 +137,14 @@ try {
   // that is not answering says that instead — never a stale reading.
   await page.goto(`${ADMIN_URL}/e2e/dev/index.html?state=some`)
   await nav.getByTestId('dev-machines').click()
-  await machineRow(page, 'Maxis').waitFor({ timeout: 30_000 })
-  assert.match(await machineRow(page, 'Maxis').innerText(), /4 of 6 in use/)
+  const maxis = machineRow(page, 'Maxis')
+  await maxis.waitFor({ timeout: 30_000 })
+  assert.match(await maxis.innerText(), /4 of 6 in use/)
   const thinkpad = machineRow(page, 'Ondrej’s ThinkPad')
+  const onlineIcon = maxis.getByRole('img', { name: 'Online', exact: true })
+  const offlineIcon = thinkpad.getByRole('img', { name: 'Offline', exact: true })
+  const iconColour = locator => locator.locator('svg').evaluate(icon => getComputedStyle(icon).color)
+  assert.notEqual(await iconColour(onlineIcon), await iconColour(offlineIcon), 'Online and offline OS icons differ')
   assert.match(await thinkpad.innerText(), /Offline/)
   assert.match(await thinkpad.innerText(), /No reading/)
   assert.doesNotMatch(await thinkpad.innerText(), /CPU \d/)
@@ -213,6 +219,7 @@ try {
   await checkLiveSessions(browser, output)
   await checkAttention(browser, output)
   await checkNewSession(browser, output)
+  await checkBuilds(browser)
   console.log(`Dev pictures taken: ${output}`)
 } finally {
   await browser.close()

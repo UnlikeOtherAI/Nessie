@@ -302,7 +302,7 @@
     "computer": {
       "title": "Auf Codex oder Claude Code auf Ihrem Computer ausführen",
       "intro": "Ist Codex oder Claude Code auf einem Computer installiert und angemeldet, den Sie mit Nessie gekoppelt haben, kann Ihr Agent damit antworten. Ihr Agent behält seine Anweisungen, Werkzeuge und Unterhaltungen in Nessie; das Programm auf Ihrem Computer schreibt jede Antwort mit Ihrem eigenen OpenAI- oder Anthropic-Abo.",
-      "before": "Bevor Sie beginnen: Installieren Sie Nessie Computer auf diesem Computer und verbinden Sie ihn mit diesem Team (siehe <computers>Nessie Computer</computers>), und melden Sie sich dort bei Codex oder Claude Code an. Nessie Computer bietet jedes angemeldete Programm dem Team von selbst an; der Schalter im Tab KI ist eingeschaltet, sofern Sie ihn nicht ausgeschaltet haben.",
+      "before": "Bevor Sie beginnen: Installieren Sie Nessie Computer auf diesem Computer und verbinden Sie ihn mit diesem Team (siehe <computers>Nessie Computer</computers>), und melden Sie sich dort bei Codex oder Claude Code an.",
       "steps": [
         "Öffnen Sie den Tab <strong>Info</strong> des Agenten und gehen Sie zu <strong>Modell</strong>.",
         "Wählen Sie unter <strong>Ihre Computer</strong> entweder <strong>Codex auf</strong> oder <strong>Claude Code auf</strong>, gefolgt vom Namen des Computers.",
@@ -317,7 +317,7 @@
       ],
       "notes": [
         "Eingaben und Antworten bleiben nicht auf Ihrem Computer: Sie gehen unter Ihrem eigenen Abo an OpenAI (Codex) bzw. Anthropic (Claude Code). Nessie berechnet dafür keine Inferenzgebühr und verbraucht dafür keine Team-Credits.",
-        "Nur der Eigentümer des Computers kann ihn für seine eigenen Agenten wählen. Bei einem Team-Agenten können Teammitglieder nur mit dem Agenten auf Ihrem Computer sprechen, solange Sie diesen Computer mit allen im Team teilen.",
+        "Nur der Eigentümer des Computers kann ihn für seine eigenen Agenten wählen.",
         "Das Programm führt selbst nie Werkzeuge aus. Es schlägt sie vor, und Nessie führt sie mit den eigenen Berechtigungen des Agenten aus, wie bei jedem anderen Modell.",
         "Nach einem Kontextfenster werden Sie nicht gefragt: Das Programm verwaltet seines selbst."
       ]

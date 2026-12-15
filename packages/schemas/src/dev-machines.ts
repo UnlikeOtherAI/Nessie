@@ -8,6 +8,8 @@ import {
   type T3LocalThreadStatus,
 } from '@nessie/executor-protocol/t3-local-sessions'
 import { T3ConnectHostSchema } from '@nessie/executor-protocol/executor'
+import { DevEnvironmentSchema } from './dev-work.js'
+import { WorkingHoursSchema } from './working-hours.js'
 
 export type {
   T3LocalProjectIcon,
@@ -16,9 +18,6 @@ export type {
   T3LocalThreadSection,
   T3LocalThreadStatus,
 }
-
-import { DevEnvironmentSchema } from './dev-work.js'
-import { WorkingHoursSchema } from './working-hours.js'
 
 /**
  * Dev › Machines: what a computer may be used for, when, and how much of it is

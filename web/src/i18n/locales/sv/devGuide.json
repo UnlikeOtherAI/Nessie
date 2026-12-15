@@ -87,12 +87,16 @@
       "<strong>Dina datorer:</strong> ditt eget arbete går först. De tar teamets ärenden bara när du lånar ut dem.",
       "<strong>Delade med dig:</strong> andra personers datorer som du får använda."
     ],
-    "columns": "Varje rad visar hur många <strong>Kodsessioner</strong> som körs av hur många maskinen tillåter (<strong>4 av 6 används</strong>) och under det <strong>Tar arbete</strong> eller varför inte; om <strong>Byggen</strong> får köras; och dess <strong>Belastning</strong>, CPU och minne. Belastningen läses av medan sidan är öppen; <strong>Ingen avläsning</strong> betyder att maskinen inte har rapporterat de senaste 30 sekunderna, ofta för att den är offline. Välj <strong>Belastning i realtid</strong> för liveavläsningar av alla maskiner.",
+    "columns": "En grön ikon visar att datorn är online. Varje rad visar hur många <strong>Kodsessioner</strong> som körs av hur många maskinen tillåter (<strong>4 av 6 används</strong>) och under det <strong>Tar arbete</strong> eller varför inte; om <strong>Byggen</strong> får köras; och dess <strong>Belastning</strong>, CPU och minne. Belastningen läses av medan sidan är öppen; <strong>Ingen avläsning</strong> betyder att maskinen inte har rapporterat de senaste 30 sekunderna, ofta för att den är offline. Välj <strong>Belastning i realtid</strong> för liveavläsningar av alla maskiner.",
     "t3": "Avsnittet <strong>T3 Code</strong> längst ned listar T3 Code-anslutningarna som Dev använder, om varje är <strong>Ansluten</strong> och datorn den <strong>Körs på</strong>.",
     "figure": {
       "alt": "Devs sida Maskiner: teammaskiner, dina datorer och datorer delade med dig, var och en med kodsessioner som används, byggen och belastning, och sedan T3 Code-anslutningarna.",
       "caption": "Kapacitet visar hur mycket varje maskin kör och varför en inte tar arbete."
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Med tillgång till teamets Builderella kan du jämföra reserverad CPU och minne med faktisk användning. Öppna ett bygge och kontrollera steg och väntetid. Lång tid bevisar inte att det fastnat. Be assistenten undersöka saken. Stopp kräver behörighet och separat bekräftelse. Resurser frigörs efter städning. Ett delat bygge kan fortsätta utan dig. Om mätvärden saknas kan du be en administratör kontrollera teamets anslutning och din åtkomst till projektet och datorn. Fråga teknikchefen om projektets byggen i projektchatten. Bara du ser de privata uppgifterna i svaret. Privata utlösare använder ägarens behörigheter. Teamets utlösare använder agentens behörigheter och utesluter privata datorer. Arbete med ett ärende ger inte åtkomst till byggen."
   },
   "availability": {
     "title": "Ställ in när en maskin arbetar och hur mycket",

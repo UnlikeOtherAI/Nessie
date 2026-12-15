@@ -876,7 +876,7 @@ Appearance tabs, personal team navigation and shortcuts: [Appearance navigation]
 ## Live Computers and conversations
 
 See [computer and conversation gates](focused-gates/live-computers.md) for the
-focused Turbo command, local browser journey and native verification scope.
+focused Turbo command, local browser journey and native verification scope. For the [Builderella checks](builderella-builds.md#check-the-flow), export an isolated, migrated `DATABASE_URL` and run `pnpm exec turbo run test:dev-builds --concurrency=1` to verify PostgreSQL samples, read access, triggers and MCP admission. The guide also covers the UI and stop controls.
 
 Retained T3 permission review uses the local-only `test:ui:retained-import`
 Turbo gate and genuine-human journey in [retained import review](retained-import-review.md).
