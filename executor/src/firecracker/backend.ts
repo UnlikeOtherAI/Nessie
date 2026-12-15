@@ -90,7 +90,7 @@ const awaitApiSocket = async (
 ): Promise<void> => {
   const deadline = now() + API_SOCKET_TIMEOUT_MS
   for (;;) {
-    if (child.exitCode !== null || child.signalCode !== null) {
+    if (child.pid === undefined || child.exitCode !== null || child.signalCode !== null) {
       throw new WorkspacePathError('The executor micro-VM exited before its control socket appeared.')
     }
     const info = await stat(apiSocketPath).catch(() => undefined)

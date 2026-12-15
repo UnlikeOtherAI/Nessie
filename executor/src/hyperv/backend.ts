@@ -1,10 +1,11 @@
-import { executorFaultHandler } from '../error-reporting.js'
-import { reportGuestSerialFault } from '../guest-vm-faults.js'
 import { constants } from 'node:fs'
 import { open, mkdir, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { Socket } from 'node:net'
+import { finished } from 'node:stream/promises'
 
+import { executorFaultHandler } from '../error-reporting.js'
+import { reportGuestSerialFault } from '../guest-vm-faults.js'
 import {
   GUEST_CONTROL_PORT,
   GUEST_EGRESS_PORT,
@@ -121,17 +122,22 @@ const startConsoleSink = async (
     consolePath,
     constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW,
     0o600,
-  ).catch(() => undefined)
+  ).catch(executorFaultHandler('hyperv', 'console_open_failed'))
   const sink = handle?.createWriteStream()
-  sink?.on('error', executorFaultHandler('hyperv', 'console_write_failed'))
+  const written = sink && finished(sink, { cleanup: true })
+    .catch(executorFaultHandler('hyperv', 'console_write_failed'))
   const listener = await listen(pipePrefix, CONSOLE_PORT, (socket: Socket) => {
     if (sink) socket.pipe(sink)
     else socket.resume()
   })
   return {
     close: async () => {
-      await listener.close()
-      sink?.end()
+      try {
+        await listener.close()
+      } finally {
+        sink?.end()
+        await written
+      }
     },
   }
 }
@@ -262,6 +268,7 @@ export const createHyperVBackend = (
           guest.input.end()
           await Promise.race([closed, delay(GRACEFUL_STOP_TIMEOUT_MS)])
           await releaseSession(resources, vm, layout.vmName)
+          await reportGuestSerialFault(input.consolePath)
         })()
         await stopping
       }
