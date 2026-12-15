@@ -94,6 +94,10 @@
       "caption": "La capacité montre ce que chaque machine exécute et pourquoi l’une d’elles ne prend pas de travail."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Avec accès à Builderella dans l’équipe, comparez les réservations de processeur et de mémoire à leur utilisation. Accédez aussi aux builds depuis la capacité ou le moniteur d’un ordinateur. Ouvrez un build pour voir les étapes et le temps d’attente. Sa durée ne prouve pas un blocage. Demandez une analyse à l’assistant. L’arrêt exige une autorisation et une confirmation distincte. Les ressources sont libérées après nettoyage. Un build partagé peut continuer sans vous."
+  },
   "availability": {
     "title": "Régler quand et combien une machine travaille",
     "intro": "Ouvrez la machine depuis <strong>Machines</strong> et choisissez l’onglet <strong>Disponibilité</strong>. Les changements s’enregistrent au fur et à mesure.",

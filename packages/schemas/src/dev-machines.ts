@@ -8,6 +8,9 @@ import {
   type T3LocalThreadStatus,
 } from '@nessie/executor-protocol/t3-local-sessions'
 import { T3ConnectHostSchema } from '@nessie/executor-protocol/executor'
+import { BuildWorkerSchema } from './dev-builds.js'
+import { DevEnvironmentSchema } from './dev-work.js'
+import { WorkingHoursSchema } from './working-hours.js'
 
 export type {
   T3LocalProjectIcon,
@@ -16,9 +19,6 @@ export type {
   T3LocalThreadSection,
   T3LocalThreadStatus,
 }
-
-import { DevEnvironmentSchema } from './dev-work.js'
-import { WorkingHoursSchema } from './working-hours.js'
 
 /**
  * Dev › Machines: what a computer may be used for, when, and how much of it is
@@ -221,7 +221,7 @@ export const DevCapacityEnvironmentSchema = DevEnvironmentSchema.pick({ id: true
 export const DevAgentCapacitySchema = z.object({
   machines: z.array(DevMachineSchema.pick({ id: true, label: true, sessions: true, now: true, load: true }).extend({
     kind: DevMachineKindSchema, platform: DevPlatformSchema.nullable(), allowances: z.array(DevAllowanceSchema),
-    environments: z.array(DevCapacityEnvironmentSchema),
+    environments: z.array(DevCapacityEnvironmentSchema), builds: BuildWorkerSchema.optional(),
   })),
   unassignedEnvironments: z.array(DevCapacityEnvironmentSchema),
   placement: DevPlacementSchema.nullable(),

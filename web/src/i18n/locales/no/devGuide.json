@@ -94,6 +94,10 @@
       "caption": "Kapasitet viser hvor mye hver maskin kjører, og hvorfor en ikke tar arbeid."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Med tilgang til teamets Builderella kan du sammenligne reservert CPU og minne med faktisk bruk. Åpne et bygg for å se trinn og ventetid. Lang kjøretid betyr ikke at det har stoppet. Be assistenten undersøke. Stopp krever tillatelse og egen bekreftelse. Ressursene frigjøres etter opprydding. Et delt bygg kan fortsette uten deg."
+  },
   "availability": {
     "title": "Angi når en maskin jobber og hvor mye",
     "intro": "Åpne maskinen fra <strong>Maskiner</strong> og velg fanen <strong>Tilgjengelighet</strong>. Endringer lagres etter hvert som du gjør dem.",

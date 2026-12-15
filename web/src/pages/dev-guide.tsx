@@ -69,6 +69,9 @@ export const DevGuidePage = () => {
       <Para text={machines.columns} />
       <Para text={machines.t3} />
 
+      <h2 id="builderella">{copy.builds.title}</h2>
+      <p>{copy.builds.text}</p>
+
       <h2 id="availability">{availability.title}</h2>
       <Para text={availability.intro} />
       <Items items={availability.steps} ordered />

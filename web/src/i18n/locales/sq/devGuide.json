@@ -94,6 +94,10 @@
       "caption": "Kapaciteti tregon sa ekzekuton çdo makinë dhe pse ndonjëra nuk pranon punë."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Me qasje te Builderella e ekipit, krahasoni procesorin dhe memorien e rezervuar me përdorimin real. Hapni ndërtimin dhe kontrolloni hapat e pritjen. Kohëzgjatja nuk provon bllokim. Kërkojini asistentit ta shqyrtojë. Ndalimi kërkon leje dhe konfirmim të veçantë. Burimet lirohen pas pastrimit. Puna e përbashkët mund të vazhdojë pa ju."
+  },
   "availability": {
     "title": "Caktoni kur punon një makinë dhe sa",
     "intro": "Hapni makinën nga <strong>Makinat</strong> dhe zgjidhni skedën <strong>Disponueshmëria</strong>. Ndryshimet ruhen ndërsa i bëni.",

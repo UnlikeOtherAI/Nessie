@@ -39,11 +39,11 @@ export function AndroidDevMachines({ api, palette, action }: Props) {
   const navigate = (path: string) => action('navigate', path)
   return <DevScreen palette={palette} action={action} title={t('machines.title')} read={read}
     loadingProblem={t('machines.loadError')}>
+    <DevSegments palette={palette} label={t('machines.views')} value="capacity"
+      onChange={view => navigate('/dev/machines?view=' + view)}
+      options={[{ id: 'capacity', label: t('machines.view.capacity') }, { id: 'monitor', label: t('machines.view.monitor') },
+        { id: 'builds', label: t('machines.columns.builds') }]} />
     {machines.length === 0 ? <DevDoorway palette={palette} navigate={navigate} /> : <>
-      {/* Live load is the page's own monitor; it opens there. */}
-      <DevSegments palette={palette} label={t('machines.views')} value="capacity"
-        onChange={() => navigate('/dev/machines?view=monitor')}
-        options={[{ id: 'capacity', label: t('machines.view.capacity') }, { id: 'monitor', label: t('machines.view.monitor') }]} />
       {GROUPS.map(group => {
         const rows = machines.filter(machine => machineGroup(machine) === group)
         if (!rows.length && group !== 'team') return null

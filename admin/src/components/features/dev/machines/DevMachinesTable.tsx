@@ -1,14 +1,15 @@
-import type { DevMachine } from '@nessie/schemas'
+import type { BuildWorker, DevMachine } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
+import { BuildSummary, devMachinePath } from '../builds/BuildRows'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Pill } from '../../../primitives/Pill'
 import { DataTable } from '../../../shared/DataTable'
 import { OsGlyph } from '../../executors/home/computer-glyphs'
 import { availabilityText } from '../work/dev-work-words'
 
-export const devMachinePath = (machineId: string) => `/dev/computers/${machineId}`
+export { devMachinePath }
 
 const loadText = (machine: DevMachine, t: TFunction<'dev'>): string => {
   const load = machine.load
@@ -27,9 +28,16 @@ const loadText = (machine: DevMachine, t: TFunction<'dev'>): string => {
  * allows, whether it takes sessions and builds now and why not, and how hard
  * it is working. A row opens the machine.
  */
-export const DevMachinesTable = ({ label, machines }: { label: string; machines: DevMachine[] }) => {
+export const DevMachinesTable = ({ label, machines, workers }: {
+  label: string; machines: DevMachine[]; workers: BuildWorker[]
+}) => {
   const { t, i18n } = useTranslation('dev')
   const openRoute = useOpenRoute()
+  const builds = (id: string) => <button className="min-h-11 text-left hover:underline" type="button"
+    onClick={event => { event.stopPropagation(); void openRoute('/dev/machines?view=builds') }}>
+    <span className="block text-xs">{t('build.provider')}</span>
+    <BuildSummary worker={workers.find(w => w.executorId === id)} />
+  </button>
   const locale = i18n.resolvedLanguage ?? i18n.language
   return (
     <DataTable
@@ -39,6 +47,7 @@ export const DevMachinesTable = ({ label, machines }: { label: string; machines:
             <OsGlyph className="size-5 shrink-0 text-[color:var(--tx2)]" os={machine.os} />
             <span className="grid min-w-0 gap-0.5">
               <strong className="min-w-0 break-words font-semibold">{machine.label}</strong>
+              <span className="text-xs @3xl:hidden">{builds(machine.id)}</span>
               {machine.pause ? (
                 <span><Pill size="sm" tone="warning">{t('pauseAll.pill')}</Pill></span>
               ) : null}
@@ -60,7 +69,8 @@ export const DevMachinesTable = ({ label, machines }: { label: string; machines:
         ) },
         { key: 'builds', header: t('machines.columns.builds'), hideWhenNarrow: true, render: machine => (
           <span className="text-sm text-[color:var(--tx2)]">
-            {availabilityText(machine.now.builds, t('machines.buildsOpen'), t, locale)}
+            {builds(machine.id)}
+            <span className="block text-xs">{t('title')} · {availabilityText(machine.now.builds, t('machines.buildsOpen'), t, locale)}</span>
           </span>
         ) },
         { key: 'load', header: t('machines.columns.load'), hideWhenNarrow: true, render: machine => (

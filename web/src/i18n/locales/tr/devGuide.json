@@ -94,6 +94,10 @@
       "caption": "Capacity, her makinenin ne kadar çalıştırdığını ve birinin neden iş almadığını gösterir."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Ekibin Builderella bağlantısına erişiminiz varsa ayrılan CPU ve belleği gerçek kullanımla karşılaştırın. Adımları ve bekleme süresini görmek için derlemeyi açın. Uzun sürmesi takıldığını kanıtlamaz. Asistandan incelemesini isteyin. Durdurmak için yetki ve ayrı onay gerekir. Kaynaklar temizlikten sonra serbest kalır. Ortak derleme siz ayrıldıktan sonra sürebilir."
+  },
   "availability": {
     "title": "Makinenin ne zaman ve ne kadar çalışacağını belirleyin",
     "intro": "Makineyi <strong>Machines</strong>’ten açıp <strong>Availability</strong> sekmesini seçin. Değişiklikler yaptıkça kaydedilir.",

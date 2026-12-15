@@ -94,6 +94,10 @@
       "caption": "Pajėgumas rodo, kiek kiekviena mašina vykdo ir kodėl kuri nors nepriima darbo."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Turėdami prieigą prie komandos „Builderella“, palyginkite rezervuotą procesoriaus galią ir atmintį su faktiniu naudojimu. Atverkite užduotį ir patikrinkite veiksmus bei laukimą. Ilga trukmė neįrodo strigties. Paprašykite asistento patikrinti. Stabdymui reikia teisės ir atskiro patvirtinimo. Ištekliai atlaisvinami išvalius. Bendra užduotis gali tęstis be jūsų."
+  },
   "availability": {
     "title": "Nustatykite, kada ir kiek mašina dirba",
     "intro": "Atidarykite mašiną iš puslapio <strong>Mašinos</strong> ir pasirinkite skirtuką <strong>Prieinamumas</strong>. Pakeitimai išsaugomi iš karto.",

@@ -94,6 +94,10 @@
       "caption": "Capacity näitab, kui palju iga masin käitab ja miks mõni tööd ei võta."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Kui pääsed ligi tiimi Builderellale, võrdle broneeritud protsessorit ja mälu tegeliku kasutusega. Ava järk ning vaata samme ja ooteaega. Pikk kestus üksi ei näita seiskumist. Palu abilisel uurida. Peatamine nõuab õigust ja eraldi kinnitust. Ressursid vabanevad pärast puhastust. Jagatud töö võib jätkuda sinuta."
+  },
   "availability": {
     "title": "Määra, millal ja kui palju masin töötab",
     "intro": "Ava masin lehelt <strong>Machines</strong> ja vali vahekaart <strong>Availability</strong>. Muudatused salvestuvad tegemise käigus.",

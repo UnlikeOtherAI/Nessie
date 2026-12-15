@@ -5,6 +5,7 @@ import {
 } from '@nessie/schemas'
 import { z } from 'zod'
 import { readRecordedDevSession, readRecordedDevWork, readRecordedMachineSessions } from '../services/dev-work.js'
+import { devBuildTools } from './tools/dev-builds.js'
 import { requireScope } from './scopes.js'
 import type { McpToolContext, McpToolDefinition } from './tool-context.js'
 
@@ -140,7 +141,7 @@ const machineList: McpToolDefinition = {
   },
 }
 
-export const chatgptDevTools = [workList, sessionGet, machineList].map(definition => ({
+export const chatgptDevTools = [workList, sessionGet, machineList, ...devBuildTools].map(definition => ({
   access: 'dev' as const, definition, annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
 }))
 export const chatgptDevToolNames = chatgptDevTools.map(tool => tool.definition.name)

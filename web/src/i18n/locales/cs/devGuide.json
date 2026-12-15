@@ -94,6 +94,10 @@
       "caption": "Kapacita ukazuje, kolik na každém stroji běží a proč některý nepřijímá práci."
     }
   },
+  "builds": {
+    "title": "Vývoj › Stroje › Buildy",
+    "text": "S přístupem k týmové službě Builderella porovnejte rezervace CPU a paměti se skutečným využitím. Buildy otevřete i z přehledu kapacity nebo monitoru počítače. Otevřete sestavení a zkontrolujte kroky a dobu čekání. Samotná délka neznamená, že se práce zastavila. Požádejte asistenta o prověření. Zastavení vyžaduje oprávnění a samostatné potvrzení. Prostředky se uvolní po úklidu. Sdílené sestavení může po vašem odchodu pokračovat."
+  },
   "availability": {
     "title": "Nastavte, kdy a kolik stroj pracuje",
     "intro": "Otevřete stroj ze stránky <strong>Stroje</strong> a vyberte kartu <strong>Dostupnost</strong>. Změny se ukládají hned.",

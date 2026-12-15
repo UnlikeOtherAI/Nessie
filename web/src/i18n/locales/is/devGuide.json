@@ -94,6 +94,10 @@
       "caption": "Capacity sýnir hve mikið hver vél keyrir og hvers vegna ein tekur ekki við vinnu."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Með aðgangi að Builderella teymisins geturðu borið frátekinn örgjörva og minni saman við raunnotkun. Opnaðu smíði til að sjá skref og biðtíma. Langur tími sannar ekki að vinnan sitji föst. Biddu aðstoðarmanninn að kanna málið. Stöðvun þarf heimild og sérstaka staðfestingu. Tilföng losna eftir tiltekt. Sameiginleg smíði getur haldið áfram án þín."
+  },
   "availability": {
     "title": "Stilltu hvenær vél vinnur og hve mikið",
     "intro": "Opnaðu vélina úr <strong>Machines</strong> og veldu flipann <strong>Availability</strong>. Breytingar vistast jafnóðum.",

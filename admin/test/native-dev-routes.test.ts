@@ -76,6 +76,7 @@ test('the app draws only the tabs it has; the rest of a page stays on the page',
   for (const [path, search] of [
     // A computer's page opens on its monitor.
     [`/dev/computers/${id}`, ''], [`/dev/computers/${id}`, '?view=monitor'], [`/dev/computers/${id}`, '?view=sessions'],
+    ['/dev/machines', '?view=builds'], ['/dev/builds/job_00000000000000000000000000000001', ''],
     ['/dev/machines', '?view=monitor'], ['/dev/work', '?view=other'], ['/dev/work', '?view=done&x=1'],
     [`/dev/work/${id}`, '?x=1'], [`/dev/work/${id}/sessions/${id}`, '?before=1'],
     [`/dev/computers/${id}`, '?view=availability&view=monitor'],
@@ -89,6 +90,7 @@ test('the app draws only the tabs it has; the rest of a page stays on the page',
 test('a screen changing its own tab replaces the entry; a link elsewhere is a push', () => {
   assert.equal(replacesNativeDevLocation(`/dev/computers/${id}`, `/dev/computers/${id}?view=monitor`), true)
   assert.equal(replacesNativeDevLocation('/dev/machines', '/dev/machines?view=monitor'), true)
+  assert.equal(replacesNativeDevLocation('/dev/machines', '/dev/machines?view=builds'), true)
   assert.equal(replacesNativeDevLocation('/dev/machines', `/dev/computers/${id}?view=availability`), false)
   assert.equal(replacesNativeDevLocation('/dev/failing-ci', '/dev/failing-ci?x=1'), false)
 })

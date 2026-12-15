@@ -94,6 +94,10 @@
       "caption": "Kapasitas menunjukkan seberapa banyak tiap mesin berjalan dan mengapa ada yang tidak menerima pekerjaan."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Dengan akses ke Builderella tim, bandingkan CPU dan memori yang dicadangkan dengan pemakaian nyata. Buka build untuk melihat langkah dan waktu tunggu. Durasi panjang saja bukan bukti kemacetan. Minta asisten menyelidiki. Penghentian memerlukan izin dan konfirmasi terpisah. Sumber daya dilepas setelah pembersihan. Build bersama bisa tetap berjalan setelah Anda keluar."
+  },
   "availability": {
     "title": "Atur kapan dan seberapa banyak mesin bekerja",
     "intro": "Buka mesin dari <strong>Mesin</strong> lalu pilih tab <strong>Ketersediaan</strong>. Perubahan tersimpan saat Anda membuatnya.",

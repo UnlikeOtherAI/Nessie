@@ -94,6 +94,10 @@
       "caption": "Kapacitet pokazuje koliko svaki stroj izvršava i zašto neki ne prima posao."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Uz pristup timskom servisu Builderella usporedite rezervirani procesor i memoriju sa stvarnom potrošnjom. Otvorite izgradnju i provjerite korake i čekanje. Dugo trajanje ne znači zastoj. Zamolite pomoćnika da provjeri. Za prekid trebate ovlast i zasebnu potvrdu. Resursi se oslobađaju nakon čišćenja. Zajednički posao može se nastaviti bez vas."
+  },
   "availability": {
     "title": "Postavite kada stroj radi i koliko",
     "intro": "Otvorite stroj sa stranice <strong>Strojevi</strong> i odaberite karticu <strong>Dostupnost</strong>. Promjene se spremaju čim ih napravite.",

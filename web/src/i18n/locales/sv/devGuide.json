@@ -94,6 +94,10 @@
       "caption": "Kapacitet visar hur mycket varje maskin kör och varför en inte tar arbete."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Med tillgång till teamets Builderella kan du jämföra reserverad CPU och minne med faktisk användning. Öppna ett bygge och kontrollera steg och väntetid. Lång tid bevisar inte att det fastnat. Be assistenten undersöka saken. Stopp kräver behörighet och separat bekräftelse. Resurser frigörs efter städning. Ett delat bygge kan fortsätta utan dig."
+  },
   "availability": {
     "title": "Ställ in när en maskin arbetar och hur mycket",
     "intro": "Öppna maskinen från <strong>Maskiner</strong> och välj fliken <strong>Tillgänglighet</strong>. Ändringar sparas när du gör dem.",

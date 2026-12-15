@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Check Builderella builds in Dev",
+  "changes": [
+    "Open Machines and choose Builds to see reservations, usage and waiting jobs on a connected fleet.",
+    "Inspect a build with your assistant. People with control can confirm a stop or leave a shared build."
+  ]
+}

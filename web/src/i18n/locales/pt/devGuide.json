@@ -94,6 +94,10 @@
       "caption": "A capacidade mostra quanto cada máquina executa e porque alguma não aceita trabalho."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Com acesso ao Builderella da equipa, compare a CPU e a memória reservadas com o uso real. Abra uma compilação e consulte os passos e a espera. A duração não prova um bloqueio. Peça ao assistente para investigar. Parar exige permissão e confirmação separada. Os recursos ficam livres após a limpeza. Uma compilação partilhada pode continuar sem si."
+  },
   "availability": {
     "title": "Definir quando e quanto uma máquina trabalha",
     "intro": "Abra a máquina a partir de <strong>Machines</strong> e escolha o separador <strong>Availability</strong>. As alterações são guardadas à medida que as faz.",
