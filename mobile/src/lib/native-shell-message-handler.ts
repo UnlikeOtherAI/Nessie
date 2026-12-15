@@ -1,4 +1,5 @@
 import { parseScreenBarMessage, type ScreenBarMessage } from '@nessie/screen-bar'
+import { internalAdminPath } from './admin-url'
 import {
   isNativeShellPresentationMessage,
   nativeAttentionTotal,
@@ -166,16 +167,18 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
     input.triggerHaptic(message.haptic)
     return
   }
-  if (message.type !== 'nessie:route' || typeof message.path !== 'string') return
+  if (message.type !== 'nessie:route') return
+  const path = internalAdminPath(message.path)
+  if (!path) return
 
   input.markBooted()
-  input.currentPathRef.current = message.path
+  input.currentPathRef.current = path
   input.dismissNotifications()
-  input.setCurrentPath(message.path)
-  if (input.acknowledgePushPath(message.path)) {
+  input.setCurrentPath(path)
+  if (input.acknowledgePushPath(path)) {
     input.runScript(nativePushPathScript(null))
   } else {
     input.replayPendingPushPath()
   }
-  if (!isAuthGateRoute(message.path)) input.ensureNativePushRegistration()
+  if (!isAuthGateRoute(path)) input.ensureNativePushRegistration()
 }

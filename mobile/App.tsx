@@ -15,9 +15,11 @@ import {
   type AppIconVariant,
 } from './modules/nessie-app-icon'
 import {
+  acknowledgeNativeVoiceCallFault,
   addNativeVoiceCallStateListener,
   endNativeVoiceCall,
   getActiveNativeVoiceCallState,
+  getPendingNativeVoiceCallFaults,
   isNativeVoiceCallAvailable,
   setNativeVoiceCallMuted,
   startNativeVoiceCall,
@@ -34,12 +36,14 @@ import {
   CALL_JITSI_DOMAIN,
 } from './src/config'
 import { useNativeLocale } from './src/i18n/use-native-locale'
+import { internalAdminPath, isAdminBridgeSender } from './src/lib/admin-url'
 import { openAllowedCallExternalUrl, webViewNavigationDisposition } from './src/lib/call-external-url'
 import { openConnectorAuthorizationUrl } from './src/lib/connector-authorization'
 import { startDevInspector } from './src/lib/dev-inspector'
 import {
   createNativeExternalAuthDeliveryQueue,
   flushNativeExternalAuthDelivery,
+  type NativeExternalAuthDeliveryQueue,
 } from './src/lib/external-auth-delivery'
 import { reportMobileFault } from './src/lib/error-reporting'
 import { completeExternalAuth } from './src/lib/external-auth-session'
@@ -86,7 +90,9 @@ import { useNativeShellDisplay } from './src/lib/use-native-shell-display'
 const IS_IPAD = Platform.OS === 'ios' && Platform.isPad
 const IS_ANDROID = Platform.OS === 'android'
 const NATIVE_PUSH_TOKEN_EVENT = 'nessie:native-push-token'
-const Shell = (): React.JSX.Element => {
+const Shell = ({ externalAuthDeliveries }: {
+  externalAuthDeliveries: NativeExternalAuthDeliveryQueue
+}): React.JSX.Element => {
   const { copy: nativeCopy, ready: nativeLocaleReady, receive: receiveNativeLocale } = useNativeLocale()
   useDirectAndroidUpdate(nativeCopy, nativeLocaleReady)
   const webRef = useRef<WebView>(null)
@@ -127,8 +133,9 @@ const Shell = (): React.JSX.Element => {
   const nativeAppForeground = useRef(AppState.currentState === 'active')
   const nativePushRegistration = useRef<NativePushRegistration | null>(null)
   const nativePushRegistrationPromise = useRef<Promise<NativePushRegistration | null> | null>(null)
-  const voiceFaultReported = useRef(false)
-  const externalAuthDeliveries = useRef(createNativeExternalAuthDeliveryQueue())
+  const authReadyWebviewKey = useRef<number | null>(null)
+  const bootRecovery = useNativeBootRecovery(currentPathRef)
+  const { acceptsWebViewEvents, webviewKey } = bootRecovery
 
   const runScript = useCallback((script: string): void => {
     webRef.current?.injectJavaScript(wrapNativeWebViewScript(script))
@@ -139,16 +146,19 @@ const Shell = (): React.JSX.Element => {
   // the admin blind while a call is running.
   useEffect(() => {
     if (!isNativeVoiceCallAvailable()) return undefined
-    const subscription = addNativeVoiceCallStateListener((state) => {
-      if (state.phase === 'connecting') voiceFaultReported.current = false
-      if (state.phase === 'failed' && !voiceFaultReported.current) {
-        if (state.fault === 'connection') reportMobileFault('voice_connection_failed')
-        else if (state.fault === 'audio') reportMobileFault('voice_audio_failed')
-        else if (state.fault === 'controller') reportMobileFault('voice_controller_failed')
-        voiceFaultReported.current = true
+    const consumeVoiceFaults = (): void => {
+      for (const { id, code } of getPendingNativeVoiceCallFaults()) {
+        if (code === 'connection') reportMobileFault('voice_connection_failed')
+        else if (code === 'audio') reportMobileFault('voice_audio_failed')
+        else if (code === 'controller') reportMobileFault('voice_controller_failed')
+        acknowledgeNativeVoiceCallFault(id)
       }
+    }
+    const subscription = addNativeVoiceCallStateListener((state) => {
+      consumeVoiceFaults()
       runScript(nativeVoiceCallStateScript(state))
     })
+    consumeVoiceFaults()
     runScript(nativeVoiceCallStateScript(getActiveNativeVoiceCallState()))
     return () => subscription?.remove()
   }, [runScript])
@@ -166,10 +176,13 @@ const Shell = (): React.JSX.Element => {
   }, [runScript])
 
   const flushExternalAuthDelivery = useCallback((): void => {
-    flushNativeExternalAuthDelivery(externalAuthDeliveries.current, runScript)
-  }, [runScript])
+    if (!acceptsWebViewEvents() || authReadyWebviewKey.current !== webviewKey || !webRef.current) return
+    flushNativeExternalAuthDelivery(externalAuthDeliveries, runScript)
+  }, [acceptsWebViewEvents, externalAuthDeliveries, runScript, webviewKey])
 
-  const bootRecovery = useNativeBootRecovery(currentPathRef)
+  useEffect(() => externalAuthDeliveries.subscribe(flushExternalAuthDelivery), [
+    externalAuthDeliveries, flushExternalAuthDelivery,
+  ])
   const phoneBack = useNativePhoneBack(
     shouldInstallNativeBackHandler(IS_ANDROID),
     runScript,
@@ -204,7 +217,7 @@ const Shell = (): React.JSX.Element => {
   const sourceUri = bootRecovery.reloadNonce === 0
     ? ADMIN_URL
     : (() => {
-      const url = new URL(bootRecovery.reloadPath ?? '/', ADMIN_URL)
+      const url = new URL(internalAdminPath(bootRecovery.reloadPath) ?? '/', ADMIN_URL)
       url.searchParams.set('__boot', String(bootRecovery.reloadNonce))
       return url.toString()
     })()
@@ -296,11 +309,11 @@ const Shell = (): React.JSX.Element => {
 
   const runExternalAuth = async (authorizeUrl: string, state?: string): Promise<void> => {
     const terminal = await completeExternalAuth(authorizeUrl, state)
-    externalAuthDeliveries.current.enqueue(terminal.callbackUrl)
-    flushExternalAuthDelivery()
+    externalAuthDeliveries.enqueue(terminal.callbackUrl)
   }
 
   const onMessage = (event: WebViewMessageEvent): void => {
+    if (!acceptsWebViewEvents() || !isAdminBridgeSender(event.nativeEvent.url, ADMIN_URL, IS_ANDROID)) return
     let msg: NativeShellMessage
     try {
       const value: unknown = JSON.parse(event.nativeEvent.data)
@@ -322,8 +335,9 @@ const Shell = (): React.JSX.Element => {
   }
 
   const dispatchMessage = (msg: NativeShellMessage): void => {
+    if (msg.type === 'nessie:external-auth-ready') authReadyWebviewKey.current = webviewKey
     if (msg.type === 'nessie:external-auth-callback-failed' || msg.type === 'nessie:external-auth-ack-failed') {
-      if (Number.isSafeInteger(msg.id) && externalAuthDeliveries.current.head()?.id === msg.id) {
+      if (Number.isSafeInteger(msg.id) && externalAuthDeliveries.head()?.id === msg.id) {
         reportMobileFault(msg.type === 'nessie:external-auth-callback-failed'
           ? 'auth_callback_failed' : 'auth_ack_failed')
       }
@@ -339,7 +353,7 @@ const Shell = (): React.JSX.Element => {
       return
     }
     handleNativeShellMessage(msg, {
-      acknowledgeExternalAuthDelivery: (id) => externalAuthDeliveries.current.acknowledge(id),
+      acknowledgeExternalAuthDelivery: (id) => externalAuthDeliveries.acknowledge(id),
       acknowledgePushPath,
       currentPathRef,
       dismissNativeMenus,
@@ -368,7 +382,7 @@ const Shell = (): React.JSX.Element => {
       setAppIcon: changeAppIcon,
       setNativeVoiceCallMuted: (muted) => void setNativeVoiceCallMuted(muted).catch(() => undefined),
       startNativeVoiceCall: (provisioning) => void startNativeVoiceCall(provisioning)
-        .catch(() => undefined),
+        .catch(() => reportMobileFault('voice_controller_failed')),
       screenActiveRef,
       setCurrentPath,
       setIndex,
@@ -427,15 +441,17 @@ const Shell = (): React.JSX.Element => {
           nativeAppForeground={nativeAppForeground}
           onError={bootRecovery.onError}
           onHttpError={bootRecovery.onHttpError}
-          onLoadEnd={() => { flushExternalAuthDelivery(); bootRecovery.noteLoadEnd() }}
-          onLoadStart={() => {
+          onLoadEnd={bootRecovery.noteLoadEnd}
+          onLoadStart={({ nativeEvent }) => {
+            if (!acceptsWebViewEvents() || (IS_ANDROID && !nativeEvent.loading)) return
+            authReadyWebviewKey.current = null
             dispatchScreenBar({ kind: 'document-start' })
             bootRecovery.noteLoadStart()
           }}
           onMessage={onMessage}
           onContentProcessDidTerminate={() => bootRecovery.recoverRenderer('terminated')}
           onRenderProcessGone={({ nativeEvent }) => {
-            bootRecovery.recoverRenderer(nativeEvent.didCrash ? 'crash' : 'killed')
+            bootRecovery.recoverRenderer(nativeEvent.didCrash === true ? 'crash' : 'killed')
           }}
           onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
           pendingPushPath={pendingPushPath}
@@ -451,9 +467,10 @@ const Shell = (): React.JSX.Element => {
 }
 
 export default function App(): React.JSX.Element {
+  const [externalAuthDeliveries] = useState(createNativeExternalAuthDeliveryQueue)
   return (
     <SafeAreaProvider>
-      <MobileRecoveryBoundary><Shell /></MobileRecoveryBoundary>
+      <MobileRecoveryBoundary><Shell externalAuthDeliveries={externalAuthDeliveries} /></MobileRecoveryBoundary>
     </SafeAreaProvider>
   )
 }

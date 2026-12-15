@@ -41,7 +41,6 @@ export const useNativePushNavigation = ({ cachePushPath }: Input): NativePushNav
   }, [])
 
   useEffect(() => {
-    let active = true
     const resolveInitialPushPath = (path: string | null): void => {
       if (initialPushPathResolvedRef.current) return
       initialPushPathResolvedRef.current = true
@@ -73,20 +72,13 @@ export const useNativePushNavigation = ({ cachePushPath }: Input): NativePushNav
     } catch (error) {
       reportMobileFault('push_navigation_failed', error)
     }
-    void takeInitialPushNavigationPath()
-      .then((path) => {
-        if (!active) return
-        resolveInitialPushPath(path)
-      })
-      .catch((error) => {
-        reportMobileFault('push_initial_read_failed', error)
-        if (active) resolveInitialPushPath(null)
-      })
-
-    return () => {
-      active = false
-      unsubscribe?.()
+    try {
+      resolveInitialPushPath(takeInitialPushNavigationPath())
+    } catch (error) {
+      reportMobileFault('push_initial_read_failed', error)
+      resolveInitialPushPath(null)
     }
+    return () => unsubscribe?.()
   }, [cachePushPath])
 
   return {

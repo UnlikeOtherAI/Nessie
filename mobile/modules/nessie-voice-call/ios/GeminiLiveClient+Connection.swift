@@ -1,6 +1,12 @@
 import Foundation
 
 extension GeminiLiveClient {
+    enum ReconnectDisposition {
+        case scheduled
+        case alreadyScheduled
+        case unavailable
+    }
+
     func hasDeclaredTool(_ name: String) -> Bool {
         setup.functionDeclarations.contains { declaration in
             (declaration as? [String: Any])?["name"] as? String == name
@@ -76,6 +82,22 @@ extension GeminiLiveClient {
         let task = session.webSocketTask(with: request)
         self.urlSession = session
         self.socketTask = task
+        replacementSetupTask?.cancel()
+        replacementSetupTask = previousTask == nil ? nil : Task { [weak self, weak task] in
+            do {
+                try await Task.sleep(nanoseconds: 20_000_000_000)
+            } catch {
+                return
+            }
+            guard let self, let task else { return }
+            self.messageStateLock.withLock {
+                guard self.socketTask === task, !self.isStopping, !self.isRotatingCredential,
+                      self.reconnectTask == nil, !self.isReadyForRealtimeInput else { return }
+                self.finishAfterConnectionLoss(
+                    "The voice service did not finish reconnecting.", fault: .connection
+                )
+            }
+        }
         messageStateLock.unlock()
         task.resume()
 
@@ -91,7 +113,7 @@ extension GeminiLiveClient {
         task.receive { [weak self, weak task] result in
             guard let self, let task else { return }
             self.messageStateLock.lock()
-            guard self.socketTask === task else {
+            guard self.socketTask === task, !self.isStopping, !self.didNotifyDisconnected else {
                 self.messageStateLock.unlock()
                 return
             }
@@ -104,7 +126,7 @@ extension GeminiLiveClient {
                     self.messageStateLock.unlock()
                     return
                 }
-                if !self.scheduleReconnect(reason: error.localizedDescription) {
+                if self.scheduleReconnect() == .unavailable {
                     self.finishAfterConnectionLoss(
                         "The call dropped.", fault: .unexpected(error, during: .connection)
                     )
@@ -133,15 +155,14 @@ extension GeminiLiveClient {
     }
 
     @discardableResult
-    func scheduleReconnect(reason: String, immediate: Bool = false) -> Bool {
-        guard !isStopping,
-              !isRotatingCredential,
-              reconnectTask == nil,
+    func scheduleReconnect(immediate: Bool = false) -> ReconnectDisposition {
+        if reconnectTask != nil || isRotatingCredential { return .alreadyScheduled }
+        guard !isStopping, !didNotifyDisconnected,
               !accessToken.isEmpty,
               sessionResumptionHandle != nil,
               let credentialExpiresAt,
               credentialExpiresAt.timeIntervalSinceNow > 2 else {
-            return false
+            return .unavailable
         }
 
         isSocketOpen = false
@@ -149,17 +170,22 @@ extension GeminiLiveClient {
         let attempt = reconnectAttempt
         reconnectAttempt += 1
         let delaySeconds = immediate ? 0 : min(pow(2.0, Double(attempt)), 8)
-        emitStatus("Reconnecting: \(reason)")
+        emitStatus("Reconnecting")
 
         reconnectTask = Task { [weak self] in
             if delaySeconds > 0 {
                 try? await Task.sleep(nanoseconds: UInt64(delaySeconds * 1_000_000_000))
             }
-            guard let self, !Task.isCancelled, !self.isStopping else { return }
-            self.reconnectTask = nil
-            self.connectWebSocket(accessToken: self.accessToken)
+            guard let self else { return }
+            self.messageStateLock.withLock {
+                guard !Task.isCancelled, !self.isStopping else { return }
+                self.reconnectTask = nil
+                if !self.connectWebSocket(accessToken: self.accessToken) {
+                    self.finishAfterConnectionLoss("The call could not reconnect.", fault: .connection)
+                }
+            }
         }
-        return true
+        return .scheduled
     }
 
     /// Rotates a minute before expiry, leaving room for a retry.
@@ -173,11 +199,15 @@ extension GeminiLiveClient {
         credentialRotationTask = nil
 
         guard !isStopping, let credentialExpiresAt else { return }
-        let delay = max(0, credentialExpiresAt.timeIntervalSinceNow - 60)
+        let delay = credentialExpiresAt.timeIntervalSinceNow - 60
+        guard delay.isFinite else { return }
+        let nanoseconds = max(0, delay) * 1_000_000_000
+        guard nanoseconds < Double(UInt64.max) else { return }
+        let sleepNanoseconds = UInt64(nanoseconds)
         credentialRotationTask = Task { [weak self] in
-            if delay > 0 {
+            if sleepNanoseconds > 0 {
                 do {
-                    try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                    try await Task.sleep(nanoseconds: sleepNanoseconds)
                 } catch {
                     return
                 }
@@ -188,11 +218,15 @@ extension GeminiLiveClient {
     }
 
     func rotateCredential() async {
-        guard !isStopping, !isRotatingCredential else { return }
-        isRotatingCredential = true
-        reconnectTask?.cancel()
-        reconnectTask = nil
-        isReadyForRealtimeInput = false
+        let started = messageStateLock.withLock {
+            guard !isStopping, !isRotatingCredential, !didNotifyDisconnected else { return false }
+            isRotatingCredential = true
+            reconnectTask?.cancel()
+            reconnectTask = nil
+            isReadyForRealtimeInput = false
+            return true
+        }
+        guard started else { return }
         emitStatus("Refreshing the call")
 
         var lastError: Error?
@@ -202,25 +236,29 @@ extension GeminiLiveClient {
                 // session id survives rotation, so late usage on the superseded
                 // credential is still attributed to this one call.
                 let credential = try await credentialProvider(true)
-                guard !isStopping, !Task.isCancelled else {
+                let connected = messageStateLock.withLock {
+                    guard !isStopping, !Task.isCancelled else {
+                        isRotatingCredential = false
+                        return false
+                    }
+                    apply(credential)
+                    reconnectAttempt = 0
+                    // Install the new task before cancelling the old one. The
+                    // resumption handle survives so the conversation continues.
+                    let connected = connectWebSocket(accessToken: credential.accessToken)
                     isRotatingCredential = false
-                    return
+                    if !connected {
+                        finishAfterConnectionLoss("The call could not reconnect.", fault: .connection)
+                    }
+                    return connected
                 }
-                apply(credential)
-                reconnectAttempt = 0
-                // Install the new task before cancelling the old one, so its
-                // close callback cannot start a stale-token reconnect. The
-                // resumption handle deliberately survives, which is what keeps
-                // the conversation rather than re-seeding it.
-                let connected = connectWebSocket(accessToken: credential.accessToken)
-                isRotatingCredential = false
                 guard connected else { return }
                 scheduleCredentialRotation()
                 reloadCatalogIfReady()
                 return
             } catch {
                 if isStopping || Task.isCancelled {
-                    isRotatingCredential = false
+                    messageStateLock.withLock { isRotatingCredential = false }
                     return
                 }
                 lastError = error
@@ -230,7 +268,6 @@ extension GeminiLiveClient {
             }
         }
 
-        isRotatingCredential = false
         // Under the lock like every other write to these two: a close callback
         // racing this path would otherwise double-cancel.
         let (staleTask, staleSession) = messageStateLock.withLock {
@@ -238,17 +275,12 @@ extension GeminiLiveClient {
             socketTask = nil
             let session = urlSession
             urlSession = nil
+            let fault = lastError.map { VoiceCallFault.unexpected($0, during: .connection) } ?? .connection
+            finishAfterConnectionLoss("The call could not reconnect.", fault: fault)
             return (task, session)
         }
         staleTask?.cancel(with: .goingAway, reason: nil)
         staleSession?.invalidateAndCancel()
-        let fault: VoiceCallFault?
-        if let lastError {
-            fault = .unexpected(lastError, during: .connection)
-        } else {
-            fault = .connection
-        }
-        finishAfterConnectionLoss("The call could not reconnect.", fault: fault)
     }
 
     func finishAfterConnectionLoss(_ message: String, fault: VoiceCallFault?) {
@@ -258,6 +290,8 @@ extension GeminiLiveClient {
         isReadyForRealtimeInput = false
         reconnectTask?.cancel()
         reconnectTask = nil
+        replacementSetupTask?.cancel()
+        replacementSetupTask = nil
         credentialRotationTask?.cancel()
         credentialRotationTask = nil
         isRotatingCredential = false
@@ -275,7 +309,7 @@ extension GeminiLiveClient {
     ) {
         messageStateLock.lock()
         defer { messageStateLock.unlock() }
-        guard socketTask === webSocketTask, !isStopping else { return }
+        guard socketTask === webSocketTask, !isStopping, !didNotifyDisconnected else { return }
         isSocketOpen = true
         isReadyForRealtimeInput = false
         sendSetup()
@@ -289,11 +323,11 @@ extension GeminiLiveClient {
     ) {
         messageStateLock.lock()
         defer { messageStateLock.unlock() }
-        guard socketTask === webSocketTask, !isStopping else { return }
+        guard socketTask === webSocketTask, !isStopping, !didNotifyDisconnected else { return }
         isSocketOpen = false
         isReadyForRealtimeInput = false
         if isRotatingCredential { return }
-        if !scheduleReconnect(reason: "socket closed \(closeCode.rawValue)") {
+        if scheduleReconnect() == .unavailable {
             guard closeCode != .normalClosure else {
                 guard !didNotifyDisconnected else { return }
                 didNotifyDisconnected = true

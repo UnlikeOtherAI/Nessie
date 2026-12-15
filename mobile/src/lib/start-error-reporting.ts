@@ -1,30 +1,14 @@
 import * as Sentry from '@sentry/react-native'
 import * as Application from 'expo-application'
-import { Platform, TurboModuleRegistry } from 'react-native'
-import { createMobileBeforeSend, mobileSentryDsn, setMobileFaultSink } from './error-reporting'
+import { Platform } from 'react-native'
+import { createMobileBeforeSend, mobileDistPattern, mobileSentryDsn, setMobileFaultSink } from './error-reporting'
 
-// Crashlytics installs native handlers independently of its collection state.
-// Treat uncertain Firebase initialization as native ownership as well.
-const initCrashlytics = (): boolean => {
-  if (Platform.OS !== 'ios' && Platform.OS !== 'android') return false
-  try {
-    if (!TurboModuleRegistry.get('NativeRNFBTurboCrashlytics')) return false
-    const { getCrashlytics } = require('@react-native-firebase/crashlytics') as
-      typeof import('@react-native-firebase/crashlytics')
-    getCrashlytics()
-  } catch {
-    // The native Firebase handler can already be active if its JS setup fails.
-  }
-  return true
-}
-
-const crashlyticsOwnsNative = initCrashlytics()
 const dsn = mobileSentryDsn(process.env.EXPO_PUBLIC_SENTRY_DSN)
 
 if (dsn) {
   const version = Application.nativeApplicationVersion ?? ''
   const nativeBuild = Application.nativeBuildVersion ?? ''
-  const build = /^\d{1,12}(?:\.\d{1,12}){0,2}$/.test(nativeBuild) ? nativeBuild : 'unknown'
+  const build = mobileDistPattern.test(nativeBuild) ? nativeBuild : 'unknown'
   const release = /^\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?$/i.test(version) ? version : 'unknown'
   const platform = Platform.OS === 'ios' || Platform.OS === 'android' || Platform.OS === 'web'
     ? Platform.OS
@@ -37,10 +21,11 @@ if (dsn) {
   Sentry.init({
     dsn,
     release: releaseId,
+    dist: build,
     environment,
-    enableNative: !crashlyticsOwnsNative && (platform === 'ios' || platform === 'android'),
-    enableNativeCrashHandling: !crashlyticsOwnsNative && (platform === 'ios' || platform === 'android'),
-    enableNdk: !crashlyticsOwnsNative,
+    enableNative: false,
+    enableNativeCrashHandling: false,
+    enableNdk: false,
     sendDefaultPii: false,
     tracesSampleRate: 0,
     replaysSessionSampleRate: 0,
