@@ -129,13 +129,6 @@ export const executeWorkflowRun = async (
     steps: workflow.graph.steps,
   })
 
-  // Step rows already materialized but their identities disagree with the
-  // snapshot: only possible when the backfill migration froze the CURRENT
-  // template onto a run suspended mid-flight (its rows came from the OLD
-  // template). Treat the template the rows came from as the run's graph and
-  // re-pin it, so the continuation does not interleave old and new steps.
-  // Pre-snapshot rows executing from the live template (graph_snapshot NULL)
-  // take loadWorkflowGraph's fallback and never reach this branch.
   if (materialization.alreadyMaterialized && workflow.installation.pinnedGraphJson == null) {
     const stepRuns = await listWorkflowStepRuns(prisma, workflowRunId)
     const snapshotKeys = workflow.graph.steps.map((step) => step.id)
@@ -165,8 +158,6 @@ export const executeWorkflowRun = async (
   if (workflow.run.status === 'pending') {
     await markWorkflowRunStarted(prisma, workflowRunId)
   }
-  // W18: every dispatch is a new attempt — a retried step writes state under
-  // a different writer identity than the crashed attempt it repeats.
   await bumpWorkflowRunAttempt(prisma, workflowRunId)
   workflow.run.attempt += 1
 
@@ -359,9 +350,6 @@ export const executeWorkflowRun = async (
     }
 
     if (runtimeStepType === 'transform') {
-      // W17: deterministic reshape, no LLM. The module decides the document
-      // (explicit `source`, else the full binding context); the envelope and
-      // the W0 redaction live behind the shared evaluator seam.
       const expression =
         typeof stepInput['expression'] === 'string' ? stepInput['expression'] : ''
       if (!expression.trim()) {

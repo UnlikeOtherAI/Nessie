@@ -1,3 +1,5 @@
+import { captureWorkerRemoteFault } from '../../instrument.js'
+
 /**
  * The seam that lets `updateRunStatus` release a run's cloud browser without
  * every terminal path having to remember to.
@@ -28,6 +30,7 @@ export const releaseRunCloudBrowsers = async (runId: string): Promise<void> => {
   try {
     await hook(runId)
   } catch (error) {
+    captureWorkerRemoteFault(error, 'browser_cloud', 'run_browser_release_failed')
     console.warn('[worker] could not release cloud browser for run', runId, error)
   }
 }

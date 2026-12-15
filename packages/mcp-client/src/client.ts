@@ -91,14 +91,15 @@ export class McpConnection {
   }
 
   async close(): Promise<void> {
-    if (this.client) {
+    const client = this.client
+    this.client = null
+    if (client) {
       try {
-        await this.client.close()
+        await client.close()
       } catch (error) {
         captureMcpFault(error, 'close', 'client_close_failed')
       }
     }
-    this.client = null
     this.cache.clear()
     this.setState('closed')
   }

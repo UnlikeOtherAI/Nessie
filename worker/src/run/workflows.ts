@@ -1,4 +1,4 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import { withTransaction, type PrismaLike } from './workflow-transaction.js'
 
 type WorkflowStepDefinition = {

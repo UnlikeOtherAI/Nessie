@@ -6,7 +6,6 @@ import type { Attachment, PrismaClient } from '@prisma/client'
 import type { BudgetScope } from '../budget.js'
 import {
   currentStorageUsageBytes,
-  type LedgerAttribution,
   recordStorageStored,
   type StorageUsageScope,
 } from '../ledger.js'
