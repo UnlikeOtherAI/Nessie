@@ -279,8 +279,7 @@ runIfDatabase('a re-claim aborts the superseded handler instead of letting it fi
   await withPool(async (pool) => {
     const topic = uniqueTopic()
     const jobId = await seedPendingJob(pool, topic)
-    // A one-second TTL renews once a second, so the two consecutive misses that
-    // abort the handler land in about two seconds.
+    // A short lease lets the test observe the next renewal after the successor takes ownership.
     const instanceA = new PgQueueProvider(pool, { lockTtlSeconds: 1 })
     const instanceB = new PgQueueProvider(pool)
 
