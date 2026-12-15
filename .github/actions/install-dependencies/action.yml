@@ -55,7 +55,7 @@ runs:
         path: ${{ steps.platform.outputs.paths }}
         key: ${{ steps.platform.outputs.ws_key }}
     - name: Restore the pnpm store for a cold install
-      if: github.workflow == 'CI' && steps.host_ws.outputs.hit != 'true' && steps.installed.outputs.cache-hit != 'true'
+      if: github.server_url == 'https://github.com' && github.workflow == 'CI' && steps.host_ws.outputs.hit != 'true' && steps.installed.outputs.cache-hit != 'true'
       uses: actions/setup-node@v4
       with:
         node-version: ${{ steps.platform.outputs.node }}
@@ -115,7 +115,7 @@ runs:
 
         scripts/with-private-package-tokens.sh pnpm install --frozen-lockfile
     - name: Save the installed workspace
-      if: steps.installed.outcome == 'success' && steps.host_ws.outputs.hit != 'true' && steps.installed.outputs.cache-hit != 'true'
+      if: github.server_url == 'https://github.com' && steps.installed.outcome == 'success' && steps.host_ws.outputs.hit != 'true' && steps.installed.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
         path: ${{ steps.platform.outputs.paths }}
