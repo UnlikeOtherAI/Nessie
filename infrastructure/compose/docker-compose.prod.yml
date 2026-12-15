@@ -172,6 +172,9 @@ services:
     environment:
       NODE_ENV: production
       NESSIE_MODE: selfHosted
+      NESSIE_API_SENTRY_DSN: ${NESSIE_API_SENTRY_DSN:-}
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
       NESSIE_API_HOST: 0.0.0.0
       NESSIE_API_PORT: "5554"
       NESSIE_API_TRUSTED_PROXY_HOPS: "1"
@@ -260,6 +263,9 @@ services:
     environment:
       NODE_ENV: production
       NESSIE_MODE: selfHosted
+      NESSIE_WORKER_SENTRY_DSN: ${NESSIE_WORKER_SENTRY_DSN:-}
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
       NESSIE_API_PUBLIC_URL: https://api.nessie.works
       DATABASE_URL: postgresql://nessie:${NESSIE_DB_PASSWORD}@nessie-postgres:5432/nessie?schema=public
       NESSIE_DB_URL: postgresql://nessie:${NESSIE_DB_PASSWORD}@nessie-postgres:5432/nessie?schema=public
@@ -313,7 +319,9 @@ services:
       dockerfile: infrastructure/docker/Dockerfile.admin
       args:
         VITE_API_BASE_URL: https://api.nessie.works
-        VITE_SENTRY_DSN: ${NESSIE_SENTRY_DSN:-}
+        VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-${NESSIE_SENTRY_DSN:-}}
+        VITE_SENTRY_RELEASE: ${VITE_SENTRY_RELEASE:-}
+        VITE_SENTRY_ENVIRONMENT: ${VITE_SENTRY_ENVIRONMENT:-}
     image: ${NESSIE_ADMIN_IMAGE:-nessie-admin:latest}
     restart: unless-stopped
     networks:
@@ -332,6 +340,10 @@ services:
     build:
       context: ../..
       dockerfile: infrastructure/docker/Dockerfile.web
+      args:
+        VITE_WEB_SENTRY_DSN: ${VITE_WEB_SENTRY_DSN:-}
+        VITE_SENTRY_RELEASE: ${VITE_SENTRY_RELEASE:-}
+        VITE_SENTRY_ENVIRONMENT: ${VITE_SENTRY_ENVIRONMENT:-}
     image: ${NESSIE_WEB_IMAGE:-nessie-web:latest}
     restart: unless-stopped
     networks:
@@ -360,6 +372,9 @@ services:
       - .env
     environment:
       NODE_ENV: production
+      NESSIE_GATEWAY_SENTRY_DSN: ${NESSIE_GATEWAY_SENTRY_DSN:-}
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
       GATEWAY_HOST: 0.0.0.0
       GATEWAY_PORT: "5556"
     networks:
