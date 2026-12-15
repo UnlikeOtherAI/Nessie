@@ -1,9 +1,8 @@
-import { isExpectedNoiseError, safeStatusCode } from '@nessie/error-reporting'
-import { captureNodeFault } from '@nessie/error-reporting/node'
 import type { DecisionModelClient, LedgerAttribution, ModelClient, PersonDisplayNameReader } from '@nessie/runtime'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import type { ThoughtAudienceType, ThoughtVisibility } from '@nessie/schemas'
 import type { Pool } from 'pg'
+import { captureHealth } from './capture-health.js'
 import {
   insertThoughtDisclosureSources,
   type PrivateConversationSource,
@@ -313,37 +312,6 @@ const buildCaptureAttribution = (input: CaptureThoughtInput): LedgerAttribution 
     ...(input.toolCallId ? { toolCallId: input.toolCallId } : {}),
   })
 
-type CaptureOperation = 'embedding' | 'metadata' | 'reasoning'
-const captureFailures = new WeakMap<CaptureConfig['modelClient'], Partial<Record<CaptureOperation, number>>>()
-
-const captureHealth = (client: CaptureConfig['modelClient'], operation: CaptureOperation) => {
-  const failures = captureFailures.get(client) ?? {}
-  captureFailures.set(client, failures)
-  let degraded = false
-  return {
-    failed: (error: unknown): void => {
-      degraded = true
-      if (isExpectedNoiseError(error, { statusCode: captureStatus(error) })) return
-      const count = (failures[operation] ?? 0) + 1
-      failures[operation] = count
-      if (count >= 3) {
-        captureNodeFault(new Error('Memory model operation repeatedly failed'), {
-          component: 'memory', phase: 'capture', faultCode: `${operation}_degraded`,
-        })
-      }
-    },
-    settled: (): void => {
-      if (!degraded) delete failures[operation]
-    },
-  }
-}
-
-const captureStatus = (error: unknown): number | undefined => {
-  if (!error || typeof error !== 'object') return undefined
-  const { status, statusCode } = error as { status?: unknown; statusCode?: unknown }
-  return safeStatusCode(statusCode) ?? safeStatusCode(status)
-}
-
 export const captureThought = async (
   input: CaptureThoughtInput,
   config: CaptureConfig,
@@ -455,10 +423,12 @@ export const captureThought = async (
     embedded,
     input.skipExtraction
       ? null
-      : gate?.metadata ?? extractMetadata(input.content, config.modelClient, usage, metadataHealth.failed).finally(metadataHealth.settled),
+      : gate?.metadata ?? extractMetadata(input.content, config.modelClient, usage, metadataHealth.failed)
+        .finally(metadataHealth.settled),
     input.skipExtraction || gate?.skipReasoning
       ? null
-      : extractReasoning(input.content, config.modelClient, usage, reasoningHealth.failed).finally(reasoningHealth.settled),
+      : extractReasoning(input.content, config.modelClient, usage, reasoningHealth.failed)
+        .finally(reasoningHealth.settled),
   ])
   const mergedMetadata =
     metadata || input.metadata

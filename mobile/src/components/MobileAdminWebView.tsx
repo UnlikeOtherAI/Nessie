@@ -12,7 +12,6 @@ import type {
   WebViewErrorEvent,
   WebViewHttpErrorEvent,
   WebViewMessageEvent,
-  WebViewNavigationEvent,
 } from 'react-native-webview/lib/WebViewTypes'
 import { INJECTED } from '../lib/webview-inject'
 import {
