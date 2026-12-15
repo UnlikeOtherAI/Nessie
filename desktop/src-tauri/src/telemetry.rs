@@ -12,16 +12,17 @@ use std::{
 const MARKER: &str = "nessie-desktop";
 const REPORT_WINDOW: Duration = Duration::from_secs(10 * 60);
 const MAX_REPORTS: usize = 16;
-const FLUSH_TIMEOUT: Duration = Duration::from_secs(2);
+const MAX_FATAL_REPORTS: usize = 2;
+const HTTP_TIMEOUT: Duration = Duration::from_secs(3);
+const FLUSH_TIMEOUT: Duration = Duration::from_millis(1500);
 
 const FAULTS: &[(&str, &str, &str)] = &[
     ("shell", "startup", "app_build"),
     ("shell", "startup", "main_window"),
     ("shell", "startup", "deep_link_registration"),
     ("document_window", "open", "build"),
-    ("document_window", "raise", "show"),
-    ("document_window", "raise", "unminimize"),
-    ("document_window", "raise", "focus"),
+    ("shell", "single_instance", "focus"),
+    ("document_window", "raise", "window"),
     ("updater", "check", "configuration"),
     ("updater", "check", "manifest"),
     ("updater", "check", "request"),
@@ -29,6 +30,17 @@ const FAULTS: &[(&str, &str, &str)] = &[
     ("updater", "download", "signature"),
     ("updater", "install", "installer"),
     ("updater", "preferences", "corrupt_json"),
+    ("updater", "preferences", "read"),
+    ("updater", "preferences", "write"),
+    ("updater", "state", "poisoned"),
+    ("executor_runtime", "verify", "missing"),
+    ("executor_runtime", "verify", "unsigned"),
+    ("executor_runtime", "verify", "not_executable"),
+    ("executor_daemon", "connect", "launch"),
+    ("executor_daemon", "stop", "signal"),
+    ("executor_daemon", "stop", "timeout"),
+    ("executor_daemon", "stop", "state"),
+    ("executor_menu_bar", "open", "launch"),
     ("executor_daemon", "start", "spawn"),
     ("executor_daemon", "supervise", "unexpected_exit"),
     ("executor_daemon", "supervise", "observer_start"),
@@ -36,10 +48,19 @@ const FAULTS: &[(&str, &str, &str)] = &[
     ("code_pairing", "run", "spawn"),
     ("code_pairing", "run", "wait"),
     ("code_pairing", "run", "response"),
+    ("code_pairing", "run", "input"),
+    ("code_pairing", "complete", "storage"),
     ("code_pairing", "worker", "join"),
     ("local_inference", "confirmation", "spawn"),
     ("local_inference", "confirmation", "wait"),
     ("local_inference", "confirmation", "dialog_join"),
+    ("local_inference", "confirmation", "protocol"),
+    ("local_inference", "storage", "identity"),
+    ("local_inference", "storage", "receipt_directory"),
+    ("local_inference", "direct_host", "protocol"),
+    ("local_inference", "direct_host", "persist_epoch"),
+    ("local_inference", "direct_host", "observer_start"),
+    ("local_inference", "direct_host", "state"),
     ("local_inference", "direct_host", "spawn"),
     ("local_inference", "direct_host", "readiness"),
     ("local_inference", "direct_host", "wait"),
@@ -50,6 +71,7 @@ const FAULTS: &[(&str, &str, &str)] = &[
     ("notifications_bridge", "send", "notification"),
     ("notifications_bridge", "badge", "update"),
     ("build_freshness_bridge", "check", "parse"),
+    ("build_freshness_bridge", "check", "http"),
     ("build_freshness_bridge", "reload", "storage"),
     ("build_freshness_bridge", "initialize", "listener"),
 ];
@@ -62,6 +84,12 @@ const PANIC_FILES: &[&str] = &[
     "src/direct_updater.rs",
     "src/executor_companion.rs",
     "src/executor_companion/runtime.rs",
+    "src/executor_companion/runtime/availability.rs",
+    "src/executor_companion/runtime/integrity.rs",
+    "src/executor_companion/runtime/integrity/provenance.rs",
+    "src/executor_companion/runtime/local_pairing.rs",
+    "src/executor_companion/runtime/menu_bar.rs",
+    "src/executor_companion/runtime/windows_process.rs",
     "src/executor_companion/code_pairing.rs",
     "src/local_inference.rs",
     "src/local_inference/direct_host.rs",
@@ -73,30 +101,54 @@ const PANIC_FILES: &[&str] = &[
 
 fn panic_file(file: &str) -> Option<&'static str> {
     let path = file.replace('\\', "/");
-    let path = path.strip_prefix("desktop/src-tauri/").unwrap_or(&path);
+    let path = path
+        .strip_prefix("desktop/src-tauri/")
+        .or_else(|| {
+            path.rsplit_once("/desktop/src-tauri/")
+                .map(|(_, file)| file)
+        })
+        .unwrap_or(&path);
     PANIC_FILES.iter().copied().find(|known| *known == path)
 }
 
 fn opted_in_dsn(runtime: Option<&str>, bundled: Option<&str>) -> Option<sentry::types::Dsn> {
     // Explicit runtime overrides (including blank/invalid ones) take precedence.
     let value = runtime.or(bundled)?.trim();
-    if !value.starts_with("https://") {
+    let (authority, project) = value.strip_prefix("https://")?.split_once('/')?;
+    let (key, _) = authority.rsplit_once('@')?;
+    let url = reqwest::Url::parse(value).ok()?;
+    if key.is_empty()
+        || key.contains([':', '@'])
+        || url.username().is_empty()
+        || url.password().is_some()
+        || url.host().is_none()
+        || url.path().strip_prefix('/') != Some(project)
+        || project.is_empty()
+        || !project.bytes().all(|byte| byte.is_ascii_digit())
+    {
         return None;
     }
     value.parse().ok()
 }
 
 #[derive(Default)]
-struct ReportLimit(HashMap<Vec<Cow<'static, str>>, Instant>);
+struct ReportLimit {
+    faults: HashMap<Vec<Cow<'static, str>>, Instant>,
+    panics: HashMap<Vec<Cow<'static, str>>, Instant>,
+}
 
 impl ReportLimit {
     fn admit(&mut self, key: &[Cow<'static, str>], now: Instant) -> bool {
-        self.0
-            .retain(|_, sent| now.duration_since(*sent) < REPORT_WINDOW);
-        if self.0.len() >= MAX_REPORTS || self.0.contains_key(key) {
+        let (reports, cap) = if key.get(1).is_some_and(|part| part == "panic") {
+            (&mut self.panics, MAX_FATAL_REPORTS)
+        } else {
+            (&mut self.faults, MAX_REPORTS)
+        };
+        reports.retain(|_, sent| now.duration_since(*sent) < REPORT_WINDOW);
+        if reports.len() >= cap || reports.contains_key(key) {
             return false;
         }
-        self.0.insert(key.to_vec(), now);
+        reports.insert(key.to_vec(), now);
         true
     }
 }
@@ -184,6 +236,11 @@ pub fn init(version: &str, distribution: &'static str) -> Option<ClientInitGuard
         .as_ref()
         .map(|value| value.to_str().unwrap_or_default());
     let dsn = opted_in_dsn(runtime, option_env!("NESSIE_DESKTOP_SENTRY_DSN"))?;
+    let http_client = reqwest::Client::builder()
+        .timeout(HTTP_TIMEOUT)
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .ok()?;
     let release = format!("nessie-desktop@{version}");
     let environment = if cfg!(debug_assertions) {
         "development"
@@ -218,6 +275,13 @@ pub fn init(version: &str, distribution: &'static str) -> Option<ClientInitGuard
         release: Some(release.clone().into()),
         environment: Some(environment.into()),
         shutdown_timeout: FLUSH_TIMEOUT,
+        // Sentry 0.37 exposes a custom client through its transport factory.
+        transport: Some(Arc::new(move |options: &ClientOptions| {
+            Arc::new(sentry::transports::ReqwestHttpTransport::with_client(
+                options,
+                http_client.clone(),
+            )) as Arc<dyn sentry::Transport>
+        })),
         before_send: Some(Arc::new(move |event| {
             let mut safe = allowlisted_event(event)?;
             if !limiter
@@ -266,6 +330,17 @@ pub fn flush_telemetry() {
     }
 }
 
+pub fn report_worker_error(
+    error: &tauri::Error,
+    component: &'static str,
+    phase: &'static str,
+    code: &'static str,
+) {
+    if !matches!(error, tauri::Error::JoinError(join) if join.is_panic() || join.is_cancelled()) {
+        capture_fault(component, phase, code, Level::Error);
+    }
+}
+
 /// IPC accepts only a closed enum, with no fields carrying WebView data.
 #[derive(serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -276,6 +351,7 @@ pub enum BridgeFault {
     NotificationSend,
     NotificationBadge,
     BuildParse,
+    BuildHttp,
     BuildStorage,
     BuildListener,
 }
@@ -289,6 +365,7 @@ pub fn desktop_report_bridge_fault(fault: BridgeFault) {
         BridgeFault::NotificationSend => ("notifications_bridge", "send", "notification"),
         BridgeFault::NotificationBadge => ("notifications_bridge", "badge", "update"),
         BridgeFault::BuildParse => ("build_freshness_bridge", "check", "parse"),
+        BridgeFault::BuildHttp => ("build_freshness_bridge", "check", "http"),
         BridgeFault::BuildStorage => ("build_freshness_bridge", "reload", "storage"),
         BridgeFault::BuildListener => ("build_freshness_bridge", "initialize", "listener"),
     };
@@ -296,91 +373,4 @@ pub fn desktop_report_bridge_fault(fault: BridgeFault) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn telemetry_requires_an_explicit_valid_https_dsn() {
-        let valid = "https://public@example.com/123";
-        for value in [
-            None,
-            Some(""),
-            Some("not-a-dsn"),
-            Some("http://public@example.com/123"),
-        ] {
-            assert!(opted_in_dsn(value, None).is_none());
-        }
-        assert!(opted_in_dsn(None, Some(valid)).is_some());
-        assert!(opted_in_dsn(Some(valid), None).is_some());
-        assert!(opted_in_dsn(Some("invalid"), Some(valid)).is_none());
-    }
-
-    #[test]
-    fn wire_events_are_rebuilt_without_paths_or_secrets() {
-        let sensitive = r"C:\Users\alice\work /Users/bob/notes /home/carla/documents PrivateTitle https://example.com/oauth?code=private SECRET_ENV=secret --token=credential";
-        let event = Event {
-            level: Level::Fatal,
-            fingerprint: Cow::Owned(vec![
-                MARKER.into(),
-                "panic".into(),
-                "src/lib.rs".into(),
-                "21".into(),
-            ]),
-            message: Some(sensitive.into()),
-            exception: vec![Exception {
-                ty: sensitive.into(),
-                value: Some(sensitive.into()),
-                ..Default::default()
-            }]
-            .into(),
-            tags: [("unsafe".into(), sensitive.into())].into(),
-            extra: [("argv".into(), sensitive.into())].into(),
-            server_name: Some(sensitive.into()),
-            ..Default::default()
-        };
-        let safe = allowlisted_event(event).unwrap();
-        assert_eq!(
-            safe.exception.values[0].stacktrace.as_ref().unwrap().frames[0].lineno,
-            Some(21)
-        );
-        let wire = serde_json::to_string(&safe).unwrap();
-        for forbidden in [
-            "alice",
-            "bob",
-            "carla",
-            "PrivateTitle",
-            "oauth",
-            "SECRET_ENV",
-            "credential",
-            "argv",
-            "unsafe",
-        ] {
-            assert!(!wire.contains(forbidden), "{forbidden} reached the wire");
-        }
-        assert!(panic_file("/Users/alice/project/src/lib.rs").is_none());
-        assert!(allowlisted_event(Event {
-            fingerprint: Cow::Owned(vec![
-                MARKER.into(),
-                "document_window".into(),
-                "open".into(),
-                "PrivateTitle".into()
-            ]),
-            ..Default::default()
-        })
-        .is_none());
-    }
-
-    #[test]
-    fn rate_limit_deduplicates_bounds_and_expires() {
-        let mut limit = ReportLimit::default();
-        let now = Instant::now();
-        let first = [Cow::Borrowed("first")];
-        assert!(limit.admit(&first, now));
-        assert!(!limit.admit(&first, now));
-        for index in 1..MAX_REPORTS {
-            assert!(limit.admit(&[Cow::Owned(index.to_string())], now));
-        }
-        assert!(!limit.admit(&[Cow::Borrowed("overflow")], now));
-        assert!(limit.admit(&first, now + REPORT_WINDOW));
-    }
-}
+mod tests;

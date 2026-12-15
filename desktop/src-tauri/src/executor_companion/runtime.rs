@@ -145,7 +145,17 @@ pub(super) fn companion_root(app: &AppHandle) -> Result<PathBuf, String> {
 }
 
 pub(super) fn verified_runtime(app: &AppHandle) -> Result<VerifiedRuntime, String> {
-    verified_runtime_directory(app).map_err(|failure| failure.reason)
+    verify_runtime(app).map_err(|failure| failure.reason)
+}
+
+fn verify_runtime(app: &AppHandle) -> Result<VerifiedRuntime, integrity::RuntimeUnavailable> {
+    verified_runtime_directory(app).inspect_err(|failure| {
+        let code = match failure.kind {
+            integrity::RuntimeFailureKind::Missing => "missing",
+            integrity::RuntimeFailureKind::Unsigned => "unsigned",
+        };
+        capture_fault("executor_runtime", "verify", code, Level::Warning);
+    })
 }
 
 /// What this computer can do as an executor, decided from the packaged runtime,
@@ -153,7 +163,7 @@ pub(super) fn verified_runtime(app: &AppHandle) -> Result<VerifiedRuntime, Strin
 /// companion that cannot run here has to say so, not disappear.
 pub(super) fn companion_availability(app: &AppHandle) -> (CompanionAvailability, String) {
     let platform = crate::shell::desktop_platform();
-    let runtime = verified_runtime_directory(app).err();
+    let runtime = verify_runtime(app).err();
     classify_availability(
         platform,
         runtime.as_ref().map(|failure| (failure.kind, failure.reason.as_str())),
@@ -170,13 +180,12 @@ pub(crate) fn executor_command(app: &AppHandle) -> Result<Command, String> {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        if fs::metadata(&node)
-            .map_err(|_| "Nessie Desktop's packaged executor runtime is unavailable.".to_owned())?
-            .permissions()
-            .mode()
-            & 0o111
-            == 0
-        {
+        let metadata = fs::metadata(&node).map_err(|_| {
+            capture_fault("executor_runtime", "verify", "missing", Level::Warning);
+            "Nessie Desktop's packaged executor runtime is unavailable.".to_owned()
+        })?;
+        if metadata.permissions().mode() & 0o111 == 0 {
+            capture_fault("executor_runtime", "verify", "not_executable", Level::Warning);
             return Err("Nessie Desktop's packaged executor runtime is not executable.".to_owned());
         }
     }
@@ -204,6 +213,18 @@ pub(super) fn run_pair(
     app: &AppHandle, api_base_url: &str, enrollment_id: &str, challenge: &str,
     state_dir: &Path, workspace: &Path,
 ) -> Result<(), String> {
+    #[derive(serde::Serialize)]
+    #[serde(rename_all = "camelCase")]
+    struct PairInput<'a> {
+        challenge: &'a str,
+        workspace_root: &'a Path,
+    }
+
+    let input = serde_json::to_vec(&PairInput { challenge, workspace_root: workspace })
+        .map_err(|_| {
+            capture_fault("code_pairing", "run", "input", Level::Error);
+            "Nessie Desktop could not prepare the local pairing input.".to_owned()
+        })?;
     let mut command = executor_command(app)?;
     command.args(pair_arguments(api_base_url, enrollment_id, state_dir));
     command.stdin(Stdio::piped());
@@ -211,13 +232,13 @@ pub(super) fn run_pair(
         .spawn()
         .inspect_err(|_| capture_fault("code_pairing", "run", "spawn", Level::Error))
         .map_err(|_| "Nessie Desktop could not start its packaged executor companion.".to_owned())?;
-    let mut standard_input = child.stdin.take()
-        .ok_or_else(|| "Nessie Desktop could not provide the pairing challenge securely.".to_owned())?;
-    let input = serde_json::to_vec(&serde_json::json!({ "challenge": challenge, "workspaceRoot": workspace }))
-        .map_err(|_| "Nessie Desktop could not prepare the local pairing input.".to_owned())?;
-    standard_input.write_all(&input)
-        .map_err(|_| "Nessie Desktop could not provide the pairing challenge securely.".to_owned())?;
-    drop(standard_input);
+    let input_written = child.stdin.take().is_some_and(|mut pipe| pipe.write_all(&input).is_ok());
+    if !input_written {
+        capture_fault("code_pairing", "run", "input", Level::Error);
+        let _ = child.kill();
+        let _ = child.wait();
+        return Err("Nessie Desktop could not provide the pairing challenge securely.".to_owned());
+    }
     if !child.wait()
         .inspect_err(|_| capture_fault("code_pairing", "run", "wait", Level::Error))
         .map_err(|_| "Nessie Desktop could not wait for executor pairing.".to_owned())?
@@ -234,6 +255,7 @@ pub(super) fn claim_connection(app: &AppHandle, state_dir: &Path) -> Result<(), 
     command.args(["connect", "--state-dir"]);
     command.arg(state_dir);
     if command.status()
+        .inspect_err(|_| capture_fault("executor_daemon", "connect", "launch", Level::Error))
         .map_err(|_| "Nessie Desktop could not verify the executor pairing.".to_owned())?
         .success()
     { Ok(()) } else { Err("Confirm this executor's fingerprint in Nessie before starting its daemon.".to_owned()) }
@@ -382,6 +404,7 @@ fn signal_stop(daemon: &mut ManagedExecutorDaemon) -> Result<(), String> {
     #[cfg(unix)]
     {
         if unsafe { libc::kill(daemon.child.id() as libc::pid_t, libc::SIGTERM) } != 0 {
+            capture_fault("executor_daemon", "stop", "signal", Level::Warning);
             return Err("Nessie Desktop could not request a safe executor shutdown.".to_owned());
         }
         Ok(())
@@ -402,7 +425,10 @@ fn signal_stop(daemon: &mut ManagedExecutorDaemon) -> Result<(), String> {
 
 pub(super) fn stop_daemon(state: &ExecutorCompanionState, executor_id: &str) -> Result<&'static str, String> {
     let mut children = state.children.lock()
-        .map_err(|_| "Nessie Desktop executor state is unavailable.".to_owned())?;
+        .map_err(|_| {
+            capture_fault("executor_daemon", "stop", "state", Level::Error);
+            "Nessie Desktop executor state is unavailable.".to_owned()
+        })?;
     let Some(daemon) = children.get_mut(executor_id) else { return Ok("stopped"); };
     if let Some(status) = daemon.poll()
         .map_err(|_| "Nessie Desktop could not inspect the executor daemon.".to_owned())?
@@ -426,86 +452,18 @@ pub(super) fn stop_daemon(state: &ExecutorCompanionState, executor_id: &str) -> 
         }
         sleep(Duration::from_millis(50));
     }
+    capture_fault("executor_daemon", "stop", "timeout", Level::Warning);
     Err("The executor is still stopping. Nessie Desktop will not force-kill a sandbox daemon.".to_owned())
 }
 
 pub fn shutdown(state: &ExecutorCompanionState) {
-    let Ok(mut children) = state.children.lock() else { return; };
+    let Ok(mut children) = state.children.lock() else {
+        capture_fault("executor_daemon", "stop", "state", Level::Error);
+        return;
+    };
     for daemon in children.values_mut() { let _ = signal_stop(daemon); }
     children.clear();
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{
-        lease_blocks_start, read_daemon_lease, DaemonLease, EXECUTOR_DAEMON_LEASE_FILE,
-    };
-    use std::fs;
-
-    fn state_dir(name: &str) -> std::path::PathBuf {
-        let path = std::env::temp_dir()
-            .join(format!("nessie-lease-{}-{name}", std::process::id()));
-        fs::create_dir_all(&path).expect("the test state directory must be creatable");
-        path
-    }
-
-    fn write_lease(directory: &std::path::Path, contents: &str) {
-        fs::write(directory.join(EXECUTOR_DAEMON_LEASE_FILE), contents)
-            .expect("the test lease must be writable");
-    }
-
-    #[test]
-    fn no_lease_never_blocks_a_start() {
-        let directory = state_dir("absent");
-        fs::remove_file(directory.join(EXECUTOR_DAEMON_LEASE_FILE)).ok();
-        assert_eq!(read_daemon_lease(&directory), DaemonLease::Absent);
-        assert!(!lease_blocks_start(&DaemonLease::Absent, |_| true));
-        fs::remove_dir_all(&directory).ok();
-    }
-
-    #[test]
-    fn a_lease_naming_a_live_daemon_blocks_and_a_dead_one_does_not() {
-        let directory = state_dir("held");
-        write_lease(&directory, "4242\n");
-        assert_eq!(read_daemon_lease(&directory), DaemonLease::Held(4242));
-        assert!(lease_blocks_start(&DaemonLease::Held(4242), |pid| {
-            assert_eq!(pid, 4242);
-            true
-        }));
-        // The bug this replaces: a stale lease from a crashed daemon used to
-        // block every later start forever on any non-Unix host.
-        assert!(!lease_blocks_start(&DaemonLease::Held(4242), |_| false));
-        fs::remove_dir_all(&directory).ok();
-    }
-
-    #[test]
-    fn an_unreadable_or_malformed_lease_is_suspect_and_blocks() {
-        let directory = state_dir("suspect");
-        for contents in ["", "  ", "0", "-1", "not-a-pid", "12 34"] {
-            write_lease(&directory, contents);
-            assert_eq!(
-                read_daemon_lease(&directory),
-                DaemonLease::Suspect,
-                "lease {contents:?} must be suspect",
-            );
-        }
-        // A suspect lease never consults liveness: there is no pid to ask about.
-        assert!(lease_blocks_start(&DaemonLease::Suspect, |_| {
-            panic!("liveness must not be asked about a lease with no pid")
-        }));
-        fs::remove_dir_all(&directory).ok();
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn a_symlinked_lease_is_suspect_rather_than_followed() {
-        let directory = state_dir("symlink");
-        fs::remove_file(directory.join(EXECUTOR_DAEMON_LEASE_FILE)).ok();
-        let target = directory.join("elsewhere.pid");
-        fs::write(&target, "4242\n").expect("the target must be writable");
-        std::os::unix::fs::symlink(&target, directory.join(EXECUTOR_DAEMON_LEASE_FILE))
-            .expect("the symlink must be creatable");
-        assert_eq!(read_daemon_lease(&directory), DaemonLease::Suspect);
-        fs::remove_dir_all(&directory).ok();
-    }
-}
+mod tests;
