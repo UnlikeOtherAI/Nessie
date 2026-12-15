@@ -6,7 +6,7 @@
  * {@link PushResult} (including dead-token detection).
  */
 import { buildServiceAccountJwt } from './jwt.js'
-import { pushFailure, reportPushProviderFault } from './provider-faults.js'
+import { pushFailure, PushProviderConfigurationError } from './provider-faults.js'
 import type { FetchLike } from './transport.js'
 import type {
   FcmCredentials,
@@ -21,6 +21,7 @@ const DEFAULT_TOKEN_URI = 'https://oauth2.googleapis.com/token'
 
 /** Refresh the access token this many ms before its stated expiry. */
 const TOKEN_EXPIRY_SKEW_MS = 60 * 1000
+const REQUEST_TIMEOUT_MS = 10_000
 
 const CREDENTIAL_ERRORS = new Set([
   'UNAUTHENTICATED', 'PERMISSION_DENIED', 'SENDER_ID_MISMATCH', 'THIRD_PARTY_AUTH_ERROR',
@@ -136,7 +137,8 @@ type FcmErrorDetail = { '@type'?: string; errorCode?: string; fieldViolations?: 
 
 const classifyFcmResponse = (status: number, body: string): { failure: PushFailure; error: string } => {
   let code: string | undefined
-  let tokenOnlyViolation = false
+  let hasViolations = false
+  let hasPayloadViolation = false
   try {
     const parsed = JSON.parse(body) as {
       error?: { status?: string; details?: FcmErrorDetail[] }
@@ -150,18 +152,26 @@ const classifyFcmResponse = (status: number, body: string): { failure: PushFailu
       const violations = details
         .filter((detail) => detail?.['@type'] === 'type.googleapis.com/google.rpc.BadRequest')
         .flatMap((detail) => Array.isArray(detail.fieldViolations) ? detail.fieldViolations : [])
-      tokenOnlyViolation = violations.length > 0 && violations.every((item) => item?.field === 'message.token')
+        .map((item) => item?.field)
+        .filter((field) => typeof field === 'string' && field.length > 0)
+      hasViolations = violations.length > 0
+      hasPayloadViolation = violations.some((field) => field !== 'message.token')
     }
   } catch {
     // A non-JSON response is still classifiable by its HTTP status.
   }
   const error = code && SAFE_ERROR_STATUSES.has(code) ? code : `FCM request failed with status ${status}`
   if (status >= 500 || PROVIDER_ERRORS.has(error)) return { failure: 'provider', error }
-  if (status === 401 || status === 403 || CREDENTIAL_ERRORS.has(error)) return { failure: 'credentials', error }
-  if (error === 'UNREGISTERED' || (error === 'INVALID_ARGUMENT' && tokenOnlyViolation)) {
-    return { failure: 'dead_token', error }
+  if (status === 429 || error === 'RESOURCE_EXHAUSTED' || error === 'QUOTA_EXCEEDED') {
+    return { failure: 'throttled', error }
   }
-  if (status === 400 || status === 413 || error === 'INVALID_ARGUMENT') return { failure: 'payload', error }
+  if (status === 401 || status === 403 || CREDENTIAL_ERRORS.has(error)) return { failure: 'credentials', error }
+  if (error === 'UNREGISTERED') return { failure: 'dead_token', error }
+  if (error === 'INVALID_ARGUMENT') {
+    const failure = hasPayloadViolation ? 'payload' : hasViolations ? 'dead_token' : 'rejected'
+    return { failure, error }
+  }
+  if (status === 400 || status === 413) return { failure: 'payload', error }
   return { failure: 'rejected', error }
 }
 
@@ -187,12 +197,32 @@ export class FcmClient {
     creds: FcmCredentials,
     private readonly fetchImpl: FetchLike = defaultFetch,
     private readonly now: () => number = Date.now,
+    private readonly requestTimeoutMs = REQUEST_TIMEOUT_MS,
   ) {
     try {
       this.account = parseServiceAccount(creds.serviceAccountJson)
     } catch (error) {
-      reportPushProviderFault('fcm', 'credentials')
-      throw error
+      if (!(error instanceof Error)) throw error
+      throw new PushProviderConfigurationError('fcm', error.message)
+    }
+  }
+
+  private async post(url: string, headers: Record<string, string>, body: string) {
+    const controller = new AbortController()
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const deadline = new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(() => {
+        const error = new Error('FCM request timed out')
+        controller.abort(error)
+        reject(error)
+      }, this.requestTimeoutMs)
+    })
+    try {
+      const response = this.fetchImpl(url, { method: 'POST', headers, body, signal: controller.signal })
+        .then(async (result) => ({ status: result.status, body: await result.text() }))
+      return await Promise.race([response, deadline])
+    } finally {
+      clearTimeout(timer)
     }
   }
 
@@ -213,19 +243,18 @@ export class FcmClient {
     } catch {
       throw new TokenExchangeError('FCM signing failed', 'credentials')
     }
-    const response = await this.fetchImpl(this.account.tokenUri, {
-      method: 'POST',
-      headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
+    const { status, body } = await this.post(
+      this.account.tokenUri,
+      { 'content-type': 'application/x-www-form-urlencoded' },
+      new URLSearchParams({
         grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
         assertion,
       }).toString(),
-    })
-    const body = await response.text()
-    if (response.status !== 200) {
-      const failure = response.status >= 500 ? 'provider'
-        : [400, 401, 403].includes(response.status) ? 'credentials' : 'rejected'
-      throw new TokenExchangeError(`FCM token exchange failed (${response.status})`, failure)
+    )
+    if (status !== 200) {
+      const failure = status >= 500 ? 'provider' : status === 429 ? 'throttled'
+        : [400, 401, 403].includes(status) ? 'credentials' : 'rejected'
+      throw new TokenExchangeError(`FCM token exchange failed (${status})`, failure)
     }
     let parsed: { access_token?: unknown; expires_in?: unknown } | null
     try {
@@ -264,16 +293,10 @@ export class FcmClient {
     let status: number
     let body: string
     try {
-      const response = await this.fetchImpl(url, {
-        method: 'POST',
-        headers: {
-          authorization: `Bearer ${accessToken}`,
-          'content-type': 'application/json',
-        },
-        body: requestBody,
-      })
-      status = response.status
-      body = await response.text()
+      ({ status, body } = await this.post(url, {
+        authorization: `Bearer ${accessToken}`,
+        'content-type': 'application/json',
+      }, requestBody))
     } catch {
       return pushFailure('fcm', 'transport', 0, 'FCM transport failed')
     }

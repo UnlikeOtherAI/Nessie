@@ -87,7 +87,7 @@ test('routine 4xx responses and failed health probes stay out of Sentry', async 
   assert.deepEqual(events, [])
 })
 
-test('reports credential and payload failures once per provider and category', async (t) => {
+test('leaves credential and payload reporting to the push sender', async (t) => {
   let result: PushResult = { ok: false, deadToken: false, status: 401, failure: 'credentials' }
   const { app, events, push } = fixtures(async () => ({ ...result, error: 'private-provider-body-marker' }))
   t.after(() => app.close())
@@ -97,9 +97,7 @@ test('reports credential and payload failures once per provider and category', a
   result = { ok: false, deadToken: true, status: 404, failure: 'dead_token' }
   assert.equal((await push(2)).statusCode, 200)
 
-  assert.deepEqual(events.map((event) => event.tags?.fault_code), ['credentials', 'payload'])
-  assert.ok(events.every((event) => event.tags?.provider === 'fcm'))
-  assertSafe(events)
+  assert.deepEqual(events, [])
 })
 
 test('requires three failed requests for an outage and clears the count after recovery', async (t) => {
@@ -114,10 +112,43 @@ test('requires three failed requests for an outage and clears the count after re
   await push()
   result = outage
   await push()
+  result = { ok: false, deadToken: true, status: 404, failure: 'dead_token' }
+  await push()
+  result = outage
   await push()
   assert.equal(events.length, 0)
   await push()
   await push()
   assert.deepEqual(events.map((event) => event.tags?.fault_code), ['provider_outage'])
+  assertSafe(events)
+})
+
+test('tracks sustained FCM throttling separately from provider outages', async (t) => {
+  const throttled: PushResult = { ok: false, deadToken: false, status: 429, failure: 'throttled' }
+  const outage: PushResult = { ok: false, deadToken: false, status: 503, failure: 'provider' }
+  let result = throttled
+  const { app, events, push } = fixtures(async () => result)
+  t.after(() => app.close())
+  await push(5)
+  result = outage
+  await push()
+  result = throttled
+  await push()
+  assert.equal(events.length, 0)
+  await push()
+  assert.deepEqual(events.map((event) => event.tags?.fault_code), ['provider_throttled'])
+  result = outage
+  await push()
+  await push()
+  assert.deepEqual(events.map((event) => event.tags?.fault_code), ['provider_throttled', 'provider_outage'])
+})
+
+test('captures unexpected sender errors once without returning their details', async (t) => {
+  const { app, events, push } = fixtures(async () => { throw privateError() })
+  t.after(() => app.close())
+  const response = await push(3)
+  assert.equal(response.statusCode, 200)
+  assert.equal(response.json().results[0]?.error, 'Push sender failed')
+  assert.deepEqual(events.map((event) => event.tags?.fault_code), ['unexpected_sender_error'])
   assertSafe(events)
 })

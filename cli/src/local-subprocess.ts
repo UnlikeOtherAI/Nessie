@@ -36,6 +36,7 @@ export const runChecked = (
     if (isMissingExecutable(result.error)) throw new CliExpectedError(`${command} is required`)
     throw result.error
   }
+  if (result.signal) throw new CliExpectedError(`${command} terminated by ${result.signal}`)
 
   const stderr = result.stderr?.toString().trim()
   const stdout = result.stdout?.toString().trim()
