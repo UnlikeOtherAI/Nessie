@@ -76,6 +76,31 @@ struct ExecutorProcessRunner {
         // swiftlint:enable optional_data_string_conversion
     }
 
+    /// Describe and pairing decode only successful CLI replies. Launch errors
+    /// and invalid replies use different typed fault codes; refusal text stays in the UI.
+    static func decode<Description>(
+        _ completion: Completion,
+        fault: ErrorReporting.Fault,
+        using decode: (Data) throws -> Description
+    ) -> Description? {
+        guard completion.succeeded else { return nil }
+        do {
+            return try decode(Data(completion.standardOutput.utf8))
+        } catch {
+            ErrorReporting.capture(fault)
+            return nil
+        }
+    }
+
+    func run(_ invocation: ExecutorCLIInvocation, launchFault: ErrorReporting.Fault) -> Completion? {
+        do {
+            return try run(invocation)
+        } catch {
+            ErrorReporting.capture(launchFault, osCode: (error as NSError).code)
+            return nil
+        }
+    }
+
     /// The refusal a completion carries, preferring the CLI's own last line.
     static func refusal(from completion: Completion, fallback: String) -> ExecutorRefusal {
         let line = completion.standardError
@@ -86,11 +111,20 @@ struct ExecutorProcessRunner {
         return ExecutorRefusal(line.flatMap { $0.isEmpty ? nil : $0 } ?? fallback)
     }
 
+    func launchDaemon(stateDirectory: String) -> (process: Process, parentLiveness: FileHandle)? {
+        do {
+            return try spawnDaemon(stateDirectory: stateDirectory)
+        } catch {
+            ErrorReporting.capture(.daemonLaunch, osCode: (error as NSError).code)
+            return nil
+        }
+    }
+
     /// Spawns `serve` and keeps the write end of its standard input. Holding that
     /// handle is the supervision: the daemon watches the pipe and tears every
     /// guest session down when it closes, so it cannot outlive this app. The same
     /// contract `desktop/src-tauri/src/executor_companion/runtime.rs` uses.
-    func spawnDaemon(stateDirectory: String) throws -> (process: Process, parentLiveness: FileHandle) {
+    private func spawnDaemon(stateDirectory: String) throws -> (process: Process, parentLiveness: FileHandle) {
         let process = process(for: ExecutorCLI.serve(stateDirectory: stateDirectory))
         let liveness = Pipe()
         process.standardInput = liveness

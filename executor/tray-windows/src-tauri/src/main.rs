@@ -48,6 +48,23 @@ use tauri::{
 use menu::{parse_menu_id, MenuAction};
 use state::{tray_state, ServiceView};
 
+const COMPONENT: nessie_executor_telemetry::Component =
+    nessie_executor_telemetry::Component::WindowsTray;
+
+fn fault(stage: &'static str, code: &'static str, os_code: Option<i32>) {
+    nessie_executor_telemetry::capture_fault(COMPONENT, stage, code, os_code);
+}
+
+fn tray_update<T>(stage: &'static str, outcome: tauri::Result<T>) -> Option<T> {
+    outcome.map_err(|_| fault(stage, "tray_update_failed", None)).ok()
+}
+
+fn dispatch<T>(stage: &'static str, outcome: tauri::Result<T>) {
+    if outcome.is_err() {
+        fault(stage, "tray_dispatch_failed", None);
+    }
+}
+
 const TRAY_ID: &str = "nessie-executor";
 
 /// How often the tray asks the service what is true. Short enough that starting
@@ -57,12 +74,12 @@ const POLL_INTERVAL: Duration = Duration::from_secs(3);
 
 fn apply(app: &AppHandle, view: &ServiceView) {
     let Some(tray) = app.tray_by_id(TRAY_ID) else { return };
-    if let Ok(icon) = Image::from_bytes(tray_state(view).icon_bytes()) {
-        let _ = tray.set_icon(Some(icon));
+    if let Some(icon) = tray_update("icon_decode", Image::from_bytes(tray_state(view).icon_bytes())) {
+        tray_update("icon_update", tray.set_icon(Some(icon)));
     }
-    let _ = tray.set_tooltip(Some(state::header_label(view)));
-    if let Ok(menu) = menu::build(app, view) {
-        let _ = tray.set_menu(Some(menu));
+    tray_update("tooltip_update", tray.set_tooltip(Some(state::header_label(view))));
+    if let Some(menu) = tray_update("menu_build", menu::build(app, view)) {
+        tray_update("menu_update", tray.set_menu(Some(menu)));
     }
 }
 
@@ -73,7 +90,7 @@ fn start_polling(app: AppHandle) {
         user_connections::restart_stopped();
         let view = commands::view();
         let handle = app.clone();
-        let _ = app.run_on_main_thread(move || apply(&handle, &view));
+        dispatch("tray_refresh", app.run_on_main_thread(move || apply(&handle, &view)));
         std::thread::sleep(POLL_INTERVAL);
     });
 }
@@ -83,7 +100,7 @@ fn refresh_now(app: &AppHandle) {
     std::thread::spawn(move || {
         let view = commands::view();
         let handle = app.clone();
-        let _ = app.run_on_main_thread(move || apply(&handle, &view));
+        dispatch("tray_refresh", app.run_on_main_thread(move || apply(&handle, &view)));
     });
 }
 
@@ -105,21 +122,21 @@ fn handle_menu(app: &AppHandle, id: &str) {
         // capability is a capability nobody can find.
         MenuAction::Settings => {
             commands::show_status(app);
-            let _ = app.emit_to("status", "tray://section/settings", ());
+            dispatch("section_event", app.emit_to("status", "tray://section/settings", ()));
         }
         MenuAction::Reach => {
             commands::show_status(app);
-            let _ = app.emit_to("status", "tray://section/reach", ());
+            dispatch("section_event", app.emit_to("status", "tray://section/reach", ()));
         }
         MenuAction::Tools => {
             commands::show_status(app);
-            let _ = app.emit_to("status", "tray://section/tools", ());
+            dispatch("section_event", app.emit_to("status", "tray://section/tools", ()));
         }
         // Pairing needs a text field, so it opens the status window on its pair
         // form rather than trying to be a dialog.
         MenuAction::Pair => {
             commands::show_status(app);
-            let _ = app.emit_to("status", "tray://pair", ());
+            dispatch("section_event", app.emit_to("status", "tray://pair", ()));
         }
         MenuAction::OpenNessie => report(
             app,
@@ -175,7 +192,8 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-fn main() {
+fn main() -> std::process::ExitCode {
+    let _telemetry = nessie_executor_telemetry::init(COMPONENT, env!("CARGO_PKG_VERSION"));
     let arguments: Vec<String> = std::env::args().skip(1).collect();
     if let [switch, path] = arguments.as_slice() {
         if switch == grant::GRANT_SWITCH {
@@ -183,13 +201,13 @@ fn main() {
             // account, exit. It shows no window and never becomes the tray.
             if let Err(reason) = grant::grant_workspace(std::path::Path::new(path)) {
                 eprintln!("{reason}");
-                std::process::exit(1);
+                return std::process::ExitCode::FAILURE;
             }
-            return;
+            return std::process::ExitCode::SUCCESS;
         }
     }
 
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
@@ -226,11 +244,19 @@ fn main() {
         ])
         .setup(|app| {
             let handle = app.handle().clone();
-            build_tray(&handle)?;
+            build_tray(&handle).map_err(|error| {
+                fault("tray_setup", "startup_failed", None);
+                error
+            })?;
             user_connections::start_paired();
             start_polling(handle);
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("the Nessie Executor tray could not start");
+        .run(tauri::generate_context!());
+    if let Err(error) = app {
+        fault("tauri_run", "startup_failed", None);
+        eprintln!("the Nessie Executor tray could not start: {error}");
+        return std::process::ExitCode::FAILURE;
+    }
+    std::process::ExitCode::SUCCESS
 }

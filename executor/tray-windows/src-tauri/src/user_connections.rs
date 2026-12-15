@@ -79,7 +79,7 @@ impl Connections {
                     None => "stopping",
                     Some(_) => "stopped",
                 }
-            } else if unowned_daemon_is_stopping(&state_dir) { RUNNING_ELSEWHERE } else { "stopped" };
+            } else if unowned_daemon_is_stopping(&state_dir, report_lease_failure) { RUNNING_ELSEWHERE } else { "stopped" };
             Ok(ExecutorStatus { executor_id: id, daemon_status: state.into(), workspace_configured: true })
         }).collect()
     }
@@ -92,7 +92,7 @@ impl Connections {
             }
         }
         let state_dir = directory(id)?;
-        if unowned_daemon_is_stopping(&state_dir) {
+        if unowned_daemon_is_stopping(&state_dir, report_lease_failure) {
             return Err("This connection is running in another app or CLI. Stop it there first.".into());
         }
         let path = state_dir.display().to_string();
@@ -144,7 +144,7 @@ impl Connections {
         self.restart_at.remove(id);
         self.restart_delay.remove(id);
         let Some(daemon) = self.daemons.get_mut(id) else {
-            return if unowned_daemon_is_stopping(&directory(id)?) {
+            return if unowned_daemon_is_stopping(&directory(id)?, report_lease_failure) {
                 Err("Stop this connection in the app or CLI that started it.".into())
             } else { Ok(()) };
         };
@@ -287,4 +287,8 @@ mod tests {
     fn a_connection_that_stayed_up_for_the_longest_wait_starts_over() {
         assert_eq!(restart_waits(Some(RESTART_MAX), RESTART_MAX), (RESTART_INITIAL, Duration::from_secs(10)));
     }
+}
+
+fn report_lease_failure(os_code: Option<i32>) {
+    crate::fault("daemon_lease", "lease_inspection_failed", os_code);
 }

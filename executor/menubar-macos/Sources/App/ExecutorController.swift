@@ -84,10 +84,9 @@ final class ExecutorController: ObservableObject {
         let stateDirectory = self.stateDirectory
         let invocation = ExecutorCLI.describe(stateDirectory: stateDirectory)
         work.async { [weak self] in
-            let completion = try? runner.run(invocation)
-            let description = completion.flatMap { completion -> ExecutorDescription? in
-                guard completion.succeeded else { return nil }
-                return try? ExecutorDescription.decode(Data(completion.standardOutput.utf8))
+            let completion = runner.run(invocation, launchFault: .describeLaunch)
+            let description = completion.flatMap {
+                ExecutorProcessRunner.decode($0, fault: .describeDecode, using: ExecutorDescription.decode)
             }
             let lease = DaemonLeaseReader.read(in: stateDirectory)
             Task { @MainActor [weak self] in
@@ -150,13 +149,6 @@ final class ExecutorController: ObservableObject {
 
     private func currentDaemonState(lease: DaemonLease) -> DaemonState {
         if let daemon, daemon.process.isRunning { return .running }
-        if let exited = daemon {
-            // The child exited on its own; stop holding a handle to it.
-            self.daemon = nil
-            if signalledDaemon != exited.process.processIdentifier {
-                scheduleRestart(ran: Date().timeIntervalSince(daemonStartedAt))
-            }
-        }
         if leaseBlocksStart(lease, daemonIsLive: { kill($0, 0) == 0 }) { return .stopping }
         return .stopped
     }
@@ -278,7 +270,7 @@ final class ExecutorController: ObservableObject {
                 }
                 return
             }
-            let spawned = try? runner.spawnDaemon(stateDirectory: stateDirectory)
+            let spawned = runner.launchDaemon(stateDirectory: stateDirectory)
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.busy = false
@@ -292,9 +284,32 @@ final class ExecutorController: ObservableObject {
                 // Turned off while it was starting: it is tracked until it exits, so a
                 // stop that waited for this start also waits for the daemon to end.
                 if !self.wantsDaemon { self.signalStop(spawned.process) }
+                self.observeTermination(of: spawned.process)
                 self.refresh()
             }
         }
+    }
+
+    private func observeTermination(of process: Process) {
+        process.terminationHandler = { [weak self] process in
+            Task { @MainActor in self?.daemonDidExit(process) }
+        }
+        // A child can exit before its handler is installed. Identity makes
+        // this check and the callback idempotent.
+        if !process.isRunning { daemonDidExit(process) }
+    }
+
+    private func daemonDidExit(_ process: Process) {
+        guard daemon?.process === process else { return }
+        daemon = nil
+        guard wantsDaemon, signalledDaemon != process.processIdentifier else { return }
+        let ran = Date().timeIntervalSince(daemonStartedAt)
+        if restartDelay == nil || ran >= RestartBackoff.maximum {
+            let reason = process.terminationReason
+            let fault: ErrorReporting.Fault = reason == .uncaughtSignal ? .daemonSignal : .daemonExit
+            ErrorReporting.capture(fault, osCode: Int(process.terminationStatus))
+        }
+        scheduleRestart(ran: ran)
     }
 
     /// Asks the daemon to stop and waits. It is never killed: a daemon with

@@ -11,7 +11,7 @@
 //! right that answers the question. The decision itself is a pure function, so
 //! it is tested on any host.
 
-use std::{fs, path::Path};
+use std::{fs, io, path::Path};
 
 const DAEMON_LEASE_FILE: &str = "daemon.pid";
 
@@ -22,18 +22,22 @@ pub enum DaemonLease {
     Absent,
     Held(u32),
     Suspect,
+    InspectionFailed { os_code: Option<i32> },
 }
 
 pub fn read_daemon_lease(state_dir: &Path) -> DaemonLease {
     let lease = state_dir.join(DAEMON_LEASE_FILE);
-    let Ok(metadata) = fs::symlink_metadata(&lease) else {
-        return DaemonLease::Absent;
+    let metadata = match fs::symlink_metadata(&lease) {
+        Ok(metadata) => metadata,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return DaemonLease::Absent,
+        Err(error) => return DaemonLease::InspectionFailed { os_code: error.raw_os_error() },
     };
     if metadata.file_type().is_symlink() || !metadata.is_file() {
         return DaemonLease::Suspect;
     }
-    let Ok(value) = fs::read_to_string(lease) else {
-        return DaemonLease::Suspect;
+    let value = match fs::read_to_string(lease) {
+        Ok(value) => value,
+        Err(error) => return DaemonLease::InspectionFailed { os_code: error.raw_os_error() },
     };
     match value.trim().parse::<u32>() {
         Ok(pid) if pid > 0 => DaemonLease::Held(pid),
@@ -45,7 +49,7 @@ pub fn read_daemon_lease(state_dir: &Path) -> DaemonLease {
 pub fn lease_blocks_start(lease: &DaemonLease, daemon_is_live: impl FnOnce(u32) -> bool) -> bool {
     match lease {
         DaemonLease::Absent => false,
-        DaemonLease::Suspect => true,
+        DaemonLease::Suspect | DaemonLease::InspectionFailed { .. } => true,
         DaemonLease::Held(pid) => daemon_is_live(*pid),
     }
 }
@@ -81,8 +85,17 @@ pub fn daemon_is_live(pid: u32) -> bool {
 }
 
 /// A start is refused while a prior daemon still holds the state directory.
-pub fn unowned_daemon_is_stopping(state_dir: &Path) -> bool {
-    lease_blocks_start(&read_daemon_lease(state_dir), daemon_is_live)
+pub fn unowned_daemon_is_stopping(
+    state_dir: &Path,
+    report_inspection_failure: impl FnOnce(Option<i32>),
+) -> bool {
+    let lease = read_daemon_lease(state_dir);
+    match lease {
+        DaemonLease::InspectionFailed { os_code } => report_inspection_failure(os_code),
+        DaemonLease::Suspect => report_inspection_failure(None),
+        _ => {}
+    }
+    lease_blocks_start(&lease, daemon_is_live)
 }
 
 #[cfg(test)]
@@ -111,7 +124,20 @@ mod tests {
     }
 
     #[test]
-    fn an_unreadable_or_malformed_lease_is_suspect_and_blocks() {
+    fn an_existing_unreadable_lease_is_distinct_from_absence() {
+        let directory = tempfile::tempdir().expect("a temporary directory");
+        fs::write(directory.path().join(DAEMON_LEASE_FILE), [0xff]).expect("invalid UTF-8 lease");
+        assert_eq!(
+            read_daemon_lease(directory.path()),
+            DaemonLease::InspectionFailed { os_code: None },
+        );
+        let mut notified = false;
+        assert!(super::unowned_daemon_is_stopping(directory.path(), |_| notified = true));
+        assert!(notified);
+    }
+
+    #[test]
+    fn a_malformed_pid_is_suspect_and_blocks() {
         let directory = tempfile::tempdir().expect("a temporary directory");
         for contents in ["", "  ", "0", "-1", "not-a-pid", "12 34"] {
             fs::write(directory.path().join(DAEMON_LEASE_FILE), contents).expect("lease");

@@ -4,11 +4,6 @@ import Foundation
 import NessieExecutorVMCore
 import Virtualization
 
-private func json(_ value: [String: Any]) {
-  let data = try! JSONSerialization.data(withJSONObject: value, options: [.sortedKeys])
-  print(String(decoding: data, as: UTF8.self))
-}
-
 private func usage() -> Never {
   fputs("Usage: nessie-executor-vm probe | validate --kernel <path> [--initrd <path>] [--disk <path>] [--cpus <1-4>] [--memory-mib <2048-8192>]\n  nessie-executor-vm smoke --console <owner-only-path> --kernel <path> --initrd <path> [--disk <path>] [--timeout-seconds <1-30>] [--cpus <1-4>] [--memory-mib <2048-8192>]\n  nessie-executor-vm handshake --console <owner-only-path> --kernel <path> --initrd <path> --bootstrap-token-stdin [--workspace-cow <owner-only-draft>] [--timeout-seconds <1-30>] [--disk <path>] [--cpus <1-4>] [--memory-mib <2048-8192>]\n  nessie-executor-vm session --console <owner-only-path> --kernel <path> --initrd <path> --workspace-cow <owner-only-draft> --runtime-bundle <owner-only-runtime> --runtime-manifest-digest <sha256:...> [--egress-gateway <owner-only-socket>] --bootstrap-token-stdin [--disk <path>] [--cpus <1-4>] [--memory-mib <2048-8192>]\n", stderr)
   exit(64)
@@ -47,7 +42,7 @@ private func validate(_ arguments: [String]) throws {
   let input = try parseInput(arguments)
   if #available(macOS 15.0, *) {
     _ = try configuration(for: input)
-    json(["valid": true])
+    try json(["valid": true])
     return
   }
   throw VMError.unsupportedHost
@@ -107,6 +102,8 @@ private func smoke(_ arguments: [String]) throws {
   guard input.initrdURL != nil else { throw VMError.invalidArgument }
   if #available(macOS 15.0, *) {
     let machine = VZVirtualMachine(configuration: try configuration(for: input, consoleURL: consoleURL))
+    let observer = MachineStopObserver()
+    machine.delegate = observer
     var didStart = false
     var startError: Error?
     machine.start { result in
@@ -116,9 +113,11 @@ private func smoke(_ arguments: [String]) throws {
     guard waitForMainRunLoop({ didStart }, timeoutSeconds: 10), startError == nil else {
       throw startError ?? VMError.invalidArgument
     }
-    _ = waitForMainRunLoop({ machine.state == .stopped }, timeoutSeconds: timeout)
+    _ = waitForMainRunLoop({ machine.state == .stopped || observer.stoppedWithError }, timeoutSeconds: timeout)
+    try observer.check()
     try stopMachine(machine)
-    json(["console": consoleURL.path, "smoke": "stopped"])
+    try observer.check()
+    try json(["console": consoleURL.path, "smoke": "stopped"])
     return
   }
   throw VMError.unsupportedHost
@@ -271,6 +270,8 @@ private func handshake(_ arguments: [String]) throws {
         enableGuestControl: true,
         guestWorkspaceURL: guestWorkspaceURL,
       ))
+      let observer = MachineStopObserver()
+      machine.delegate = observer
       let control = try GuestControlListener(
         expectedBootstrapToken: bootstrapToken,
         onAuthenticated: { outcome.recordAuthentication() },
@@ -288,12 +289,18 @@ private func handshake(_ arguments: [String]) throws {
         control.invalidate()
         throw VMError.guestHandshake
       }
-      let completed = waitForMainRunLoop({ outcome.isComplete() }, timeoutSeconds: timeout)
+      let completed = waitForMainRunLoop(
+        { outcome.isComplete() || observer.stoppedWithError }, timeoutSeconds: timeout,
+      )
       control.invalidate()
+      try observer.check()
       try stopMachine(machine)
+      try observer.check()
       guard completed, outcome.succeeded() else { throw VMError.guestHandshake }
-      json(["handshake": "verified", "valid": true, "workspaceAttached": guestWorkspaceURL != nil])
+      try json(["handshake": "verified", "valid": true, "workspaceAttached": guestWorkspaceURL != nil])
       return
+    } catch let fault as GuestVMFault {
+      throw fault
     } catch let error as VMError {
       throw error
     } catch {
@@ -303,7 +310,7 @@ private func handshake(_ arguments: [String]) throws {
   throw VMError.unsupportedHost
 }
 
-private func session(_ arguments: [String]) throws {
+private func session(_ arguments: [String]) throws -> Int32 {
   let input = try parseInput(arguments)
   let consoleURL = try safeConsoleFile(try requiredOption(arguments, "--console"))
   let guestWorkspaceURL = try safeGuestWorkspaceDirectory(try requiredOption(arguments, "--workspace-cow"))
@@ -333,6 +340,8 @@ private func session(_ arguments: [String]) throws {
         guestRuntimeURL: guestRuntimeURL,
         guestWorkspaceURL: guestWorkspaceURL,
       ))
+      let observer = MachineStopObserver()
+      machine.delegate = observer
       let control = try GuestControlListener(
         expectedBootstrapToken: bootstrapToken,
         onAuthenticated: {
@@ -362,15 +371,17 @@ private func session(_ arguments: [String]) throws {
         bridges?.stop()
         throw VMError.guestSession
       }
-      let completed = waitForMainRunLoop({ outcome.isComplete() }, timeoutSeconds: 10)
-      guard completed, outcome.succeeded() else {
+      let completed = waitForMainRunLoop(
+        { outcome.isComplete() || observer.stoppedWithError }, timeoutSeconds: 10,
+      )
+      guard completed, outcome.succeeded(), !observer.stoppedWithError else {
         control.invalidate()
         egress?.invalidate()
         bridges?.stop()
+        try observer.check()
         try stopMachine(machine)
         throw VMError.guestSession
       }
-      json(["session": "ready", "valid": true, "workspaceAttached": true])
       let pipe = try GuestControlPipe(
         inputDescriptor: STDIN_FILENO,
         outputDescriptor: STDOUT_FILENO,
@@ -381,6 +392,7 @@ private func session(_ arguments: [String]) throws {
       )
       relay.attach(pipe)
       try pipe.start()
+      try json(["session": "ready", "valid": true, "workspaceAttached": true])
 
       signal(SIGINT, SIG_IGN)
       signal(SIGTERM, SIG_IGN)
@@ -391,19 +403,38 @@ private func session(_ arguments: [String]) throws {
       terminate.setEventHandler { stop.request() }
       interrupt.resume()
       terminate.resume()
-      while !stop.isRequested(), !outcome.isTerminated() {
+      while !stop.isRequested(), !outcome.isTerminated(), !observer.stoppedWithError {
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
       }
       interrupt.cancel()
       terminate.cancel()
+      let requested = stop.isRequested()
+      var fault: GuestVMFault?
+      if observer.stoppedWithError {
+        if !requested { fault = .stoppedWithError }
+      } else if outcome.isTerminated(), !requested {
+        fault = .sessionFailed
+      }
+      if let fault {
+        pipe.sendFault(fault)
+        _ = waitForMainRunLoop({ pipe.outputDrained }, timeoutSeconds: 1)
+      }
       pipe.stop()
-      let failed = outcome.isTerminated() && !stop.isRequested()
       control.invalidate()
       egress?.invalidate()
       bridges?.stop()
-      try stopMachine(machine)
-      if failed { throw VMError.guestSession }
-      return
+      if !observer.stoppedWithError {
+        do {
+          try stopMachine(machine)
+        } catch {
+          // The control stream is already closed. Do not emit a JSON line
+          // into a stream that has switched to binary framing.
+          return 1
+        }
+      }
+      return fault == nil ? 0 : 1
+    } catch let fault as GuestVMFault {
+      throw fault
     } catch let error as VMError {
       throw error
     } catch {
@@ -421,7 +452,7 @@ private func run() -> Int32 {
     case "probe":
       guard arguments.count == 1 else { usage() }
       let result = hostProbe()
-      json(["architecture": result.architecture, "supported": result.supported])
+      try json(["architecture": result.architecture, "supported": result.supported])
     case "validate":
       try validate(Array(arguments.dropFirst()))
     case "smoke":
@@ -429,27 +460,23 @@ private func run() -> Int32 {
     case "handshake":
       try handshake(Array(arguments.dropFirst()))
     case "session":
-      try session(Array(arguments.dropFirst()))
+      return try session(Array(arguments.dropFirst()))
     default:
       usage()
     }
     return 0
+  } catch let fault as GuestVMFault {
+    return refuse(fault)
   } catch VMError.unsupportedHost {
-    json(["code": "EXECUTOR_VM_UNSUPPORTED_HOST", "valid": false])
-    return 1
+    return refuse(.unsupportedHost)
   } catch VMError.unsafeImage {
-    json(["code": "EXECUTOR_VM_UNSAFE_IMAGE", "valid": false])
-    return 1
+    return refuse(.unsafeImage)
   } catch VMError.guestHandshake {
-    json(["code": "EXECUTOR_VM_GUEST_HANDSHAKE_FAILED", "valid": false])
-    return 1
+    return refuse(.handshakeFailed)
   } catch VMError.guestSession {
-    json(["code": "EXECUTOR_VM_GUEST_SESSION_FAILED", "valid": false])
-    return 1
+    return refuse(.sessionFailed)
   } catch {
-    fputs("nessie-executor-vm local failure: \((error as NSError).localizedDescription)\n", stderr)
-    json(["code": "EXECUTOR_VM_CONFIGURATION_INVALID", "valid": false])
-    return 1
+    return refuse(.configurationInvalid)
   }
 }
 
