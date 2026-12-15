@@ -140,7 +140,9 @@ exact-SHA tag and OCI revision label and saved as `production-image-{app,admin,w
 artifacts for 7 days on `main` or 1 day on a branch. A branch run can take the
 identical-tree promotion path only when it saved **all three** images; otherwise
 Deploy waits for the full main CI run. Nothing from a branch is pushed to a
-registry. Only main refreshes the per-image `type=gha` build cache.
+registry. Only main refreshes the per-image `type=gha` build cache. The admin
+and web cache exports include only final image layers so private source maps
+in intermediate build stages stay out of GitHub Actions cache.
 
 CI and the legacy Deploy build pass the `NESSIE_SENTRY_DSN` and
 `NESSIE_WEB_SENTRY_DSN` repository Actions secrets to Vite for the admin and
@@ -165,6 +167,11 @@ new revisions never rebuild silently when an artifact is unavailable.
 
 The `deploy` job then logs the host into GHCR with the run's own
 short-lived `GITHUB_TOKEN`, and `redeploy.sh` **pulls** those images.
+The workflow supplies the app image's build SHA as `SENTRY_RELEASE` and
+`production` as `SENTRY_ENVIRONMENT` to Compose. For an identical-tree
+promotion, the API and worker report the branch build SHA even though the
+registry tag names the gated main commit. Compose gives the worker 50 seconds
+to drain, settle, tear down and flush fault reports on shutdown.
 
 This exists because building on the box was an outage. Each deploy ran a full
 monorepo install+compile for three images on a host shared with ~40 other apps:

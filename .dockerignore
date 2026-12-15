@@ -1,6 +1,10 @@
 # Keep the Docker build context lean. All workspace source (api/, worker/,
 # admin/, packages/*, manifests) is kept so a frozen install + full build work;
 # everything below is rebuilt inside the image or irrelevant to it.
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
 **/node_modules
 **/dist
 **/build
