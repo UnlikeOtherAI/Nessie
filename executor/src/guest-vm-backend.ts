@@ -145,27 +145,18 @@ export const guestVmSessionProcess = (
 
 const launchGuestVmHelper: GuestVmSessionLauncher = async ({ argv, consolePath, input, path, readyTimeoutMs }) => {
   const child = spawn(path, argv, { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true })
-  const lifecycle = observeGuestChild(child, 'macos_vm')
   if (!child.stdin || !child.stdout) throw new WorkspacePathError('The executor VM helper is unavailable.')
   const control = new GuestVmControlClient(child.stdin, child.stdout)
-  const stdoutDrained = new Promise<void>((resolveDrain) => {
-    if (child.stdout!.readableEnded) {
-      resolveDrain()
-      return
-    }
-    child.stdout!.once('end', resolveDrain)
-    child.stdout!.once('close', resolveDrain)
-    child.stdout!.once('error', resolveDrain)
-  })
+  const lifecycle = observeGuestChild(child, 'macos_vm', control.drained)
   const closed = lifecycle.exited.then(async () => {
-    await Promise.race([stdoutDrained, new Promise<void>((r) => setTimeout(r, 200))])
-    control.close()
+    await control.drained
     if (consolePath) await reportGuestSerialFault(consolePath)
   })
   const stop = async (): Promise<void> => {
     lifecycle.expectStop()
     try {
       await stopChildProcess(child)
+      await closed
     } catch (error) {
       reportExecutorFault('macos_vm', 'helper_teardown_failed', error)
       throw error
@@ -176,7 +167,6 @@ const launchGuestVmHelper: GuestVmSessionLauncher = async ({ argv, consolePath, 
     await control.waitForReady(readyTimeoutMs)
   } catch (error) {
     await stop().catch(() => undefined)
-    if (consolePath) await reportGuestSerialFault(consolePath)
     throw error
   }
   return guestVmSessionProcess(control, { closed, stop })

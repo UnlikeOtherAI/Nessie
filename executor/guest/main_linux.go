@@ -4,7 +4,9 @@ package main
 
 import (
 	"crypto/rand"
+	"errors"
 	"fmt"
+	"io"
 	"net"
 	"os"
 	"strings"
@@ -224,10 +226,12 @@ func main() {
 
 	for {
 		request, err := readControlFrame(connection)
-		if err != nil || request.Kind == "close" {
+		if errors.Is(err, errInvalidFrame) || errors.Is(err, io.ErrUnexpectedEOF) ||
+			(err == nil && request.Kind != "request" && request.Kind != "close") {
+			_, _ = fmt.Fprintln(os.Stderr, "NESSIE_GUEST_FAULT:control_framing")
 			return
 		}
-		if request.Kind != "request" {
+		if err != nil || request.Kind == "close" {
 			return
 		}
 		if err := writeControlFrame(connection, controlEnvelope{

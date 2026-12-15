@@ -87,6 +87,16 @@ test('guest response fault recognition accepts only fixed codes and closed frame
   assert.equal(fault('{"code":"EXECUTOR_GUEST_SECRET"}'), undefined)
 })
 
+test('a broken pipe at a fatal boundary is reported', () => {
+  const packets: unknown[] = []
+  initializeExecutorErrorReporting(optIn, (event) => { packets.push(event) })
+  const error = Object.assign(new Error('private pipe path'), { code: 'EPIPE' })
+  assert.equal(reportExecutorFault('daemon', 'screen_relay_failed', error), false)
+  assert.equal(reportExecutorFault('uncaught_exception', 'uncaught_exception', error, 'fatal'), true)
+  assert.equal(packets.length, 1)
+  assert.doesNotMatch(JSON.stringify(packets), /private pipe path/)
+})
+
 test('fatal process listeners have one owner and stop the child with reporting disabled', () => {
   const moduleUrl = new URL('../src/error-reporting.ts', import.meta.url).href
   for (const trigger of ['Promise.reject(new Error("fault"))', 'throw new Error("fault")']) {

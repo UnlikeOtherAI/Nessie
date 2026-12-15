@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -316,6 +316,32 @@ const withStateDirectory =async (body: (stateDir: string) => Promise<void>): Pro
     await rm(directory, { force: true, recursive: true })
   }
 }
+
+test('a corrupt journal is quarantined and the lane can poll again', { skip: process.platform === 'win32' }, async () => {
+  await withStateDirectory(async (stateDir) => {
+    const corrupt = '{"command":'
+    await writeFile(join(stateDir, 'command-recovery.json'), corrupt, { mode: 0o600 })
+    const store = createExecutorCommandRecoveryStore(stateDir, { ensureRuntimeDirectory: async () => stateDir })
+    let polls = 0
+    const run = () => recoverOrPollExecutorCommand({
+      execute: async () => assert.fail('no command was leased'),
+      store,
+      transport: {
+        poll: async () => { polls += 1; return null },
+        receipt: async () => assert.fail('the corrupt journal is ambiguous'),
+      },
+    })
+    assert.equal(await run(), false)
+    assert.equal(await run(), false)
+    assert.equal(polls, 2)
+    const files = await readdir(stateDir)
+    assert.equal(files.length, 1)
+    const [quarantined] = files
+    assert.ok(quarantined?.endsWith('.corrupt'))
+    assert.ok(quarantined)
+    assert.equal(await readFile(join(stateDir, quarantined), 'utf8'), corrupt)
+  })
+})
 
 /**
  * The daemon polls once a second and used to build a recovery store per poll,

@@ -68,7 +68,9 @@ export const serveExecutor = async (
     })
     const localMcp = createLocalMcpReporter(namedMcpServers, mcpSessions, { codingSessions: codingBridge.report })
     const relayScreens = createSessionViewRelay(codingBridge)
-    const screenPoll = createNonOverlappingExecutorTask(() => relayScreens(live).catch(() => undefined))
+    const screenPoll = createNonOverlappingExecutorTask(
+      () => relayScreens(live).catch(executorFaultHandler('daemon', 'screen_relay_failed')),
+    )
     void localMcp.refresh().catch(() => undefined)
     let shuttingDown = false
     // One store for the daemon's whole life. Building it per poll re-secured
@@ -78,6 +80,7 @@ export const serveExecutor = async (
     const attachmentStore = createExecutorCommandAttachmentStore(stateDir)
     // Before the first poll, so no folder a new command writes can be swept.
     await sweepExecutorCommandAttachments(recoveryStore, attachmentStore).catch((error: unknown) => {
+      reportExecutorFault('daemon', 'attachment_sweep_failed', error)
       console.error('[nessie-executor] attachment sweep failed:', error instanceof Error ? error.message : String(error))
     })
     const commandPoll = createNonOverlappingExecutorTask(() => pollAndExecuteCommand(
@@ -120,6 +123,7 @@ export const serveExecutor = async (
       try {
         await localInference.supervisor.heartbeat()
       } catch (error) {
+        reportExecutorFault('local_inference', 'heartbeat_failed', error)
         console.error('[nessie-executor] local inference heartbeat failed:', error instanceof Error ? error.message : String(error))
       }
     })
@@ -127,6 +131,7 @@ export const serveExecutor = async (
       try {
         await localInference.supervisor.poll()
       } catch (error) {
+        reportExecutorFault('local_inference', 'poll_failed', error)
         console.error('[nessie-executor] local inference poll failed:', error instanceof Error ? error.message : String(error))
       }
     })

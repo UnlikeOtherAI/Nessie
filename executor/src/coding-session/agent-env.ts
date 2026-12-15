@@ -281,5 +281,7 @@ export const buildAgentEnvironment = async (input: {
   }
   env.set('CLAUDE_CODE_DISABLE_AUTO_MEMORY', '1')
   for (const [name, value] of Object.entries(input.config.set)) env.set(name, value)
+  // Reporting belongs to the executor host, including when passed or set explicitly.
+  env.delete('NESSIE_EXECUTOR_SENTRY_DSN')
   return env.toObject()
 }

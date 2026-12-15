@@ -129,7 +129,10 @@ const serveSession = async (context: HostContext, lock: HeldHostLock): Promise<S
     else writer.schedule()
   })
   const emit = (body: CodingEventBody): void => {
-    void events.append(body).catch((error: unknown) => log(`event append failed: ${String(error)}`))
+    void events.append(body).catch((error: unknown) => {
+      reportExecutorFault('coding_session', 'event_append_failed', error)
+      log(`event append failed: ${String(error)}`)
+    })
   }
   const update = (patch: Partial<CodingSessionState>): void => {
     const before = state.status
