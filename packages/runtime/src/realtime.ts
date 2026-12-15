@@ -131,7 +131,8 @@ export class PgRealtimeTransport {
       this.reconnectTimer = null
     }
     if (!this.listenerClient) {
-      await this.listenerConnectPromise
+      // Pending LISTEN owns its socket and will end it when it sees listenerClosed.
+      await this.listenerConnectPromise?.catch(() => undefined)
       return
     }
 

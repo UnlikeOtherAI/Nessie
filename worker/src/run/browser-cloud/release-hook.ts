@@ -14,10 +14,10 @@ import { captureWorkerRemoteFault } from '../../instrument.js'
 
 export type CloudBrowserReleaseHook = (runId: string) => Promise<void>
 
-let hook: CloudBrowserReleaseHook | null = null
+const release = { hook: null as CloudBrowserReleaseHook | null }
 
 export const setCloudBrowserReleaseHook = (next: CloudBrowserReleaseHook | null): void => {
-  hook = next
+  release.hook = next
 }
 
 /**
@@ -26,9 +26,9 @@ export const setCloudBrowserReleaseHook = (next: CloudBrowserReleaseHook | null)
  * error. Anything left open is picked up by the expiry reaper.
  */
 export const releaseRunCloudBrowsers = async (runId: string): Promise<void> => {
-  if (!hook) return
+  if (!release.hook) return
   try {
-    await hook(runId)
+    await release.hook(runId)
   } catch (error) {
     captureWorkerRemoteFault(error, 'browser_cloud', 'run_browser_release_failed')
     console.warn('[worker] could not release cloud browser for run', runId, error)
