@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import type { T3LocalSessionRow } from '@nessie/schemas'
+import { executorKeys } from '../../../facades/executors/keys'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
@@ -61,7 +62,7 @@ const T3LocalSessionViewInner = ({
   const [sendError, setSendError] = useState<string | null>(null)
   const pendingActionRef = useRef<{ text: string; id: string } | null>(null)
 
-  const queryKey = ['local-t3-session-detail', context.generation, executorId, sessionId]
+  const queryKey = executorKeys.localT3SessionDetail(context.generation, executorId, sessionId)
   const query = useQuery({
     queryKey,
     queryFn: () => api.get(
