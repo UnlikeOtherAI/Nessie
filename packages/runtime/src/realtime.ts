@@ -1,4 +1,4 @@
-import { createRealtimePruner } from './realtime-replay.js'
+import { createRealtimePruner, listRealtimeEventsAfterCursor } from './realtime-replay.js'
 import type { RealtimeReplayPage } from './realtime-publish.js'
 import { captureNodeFault } from '@nessie/error-reporting/node'
 import type { ClientConfig, Notification, Pool } from 'pg'
@@ -41,6 +41,7 @@ export {
   type WsEventMessage,
 } from './realtime-publish.js'
 export { publishThreadStreamEvent, publishWsEvent } from './realtime-durable-publish.js'
+export { listRealtimeEventsAfterCursor, parseLastRealtimeEventId } from './realtime-replay.js'
 
 // The message announcement envelope rides this transport and is published by
 // both processes, so it is reachable wherever the transport is.
@@ -48,80 +49,6 @@ export * from './message-envelope.js'
 
 const DEFAULT_NOTIFICATION_CHANNEL = 'nessie_realtime'
 const RECONNECT_DELAY_MS = 1_000
-
-const MAX_REPLAY_EVENTS = 5_000
-const REALTIME_EVENT_RETENTION_MS = 24 * 60 * 60 * 1000
-const REALTIME_EVENT_PRUNE_INTERVAL_MS = 60_000
-
-/**
- * The retention sweep's cluster-wide identity. Stable by contract: renaming it
- * during a rolling deploy is the same as taking no lock at all.
- */
-const REALTIME_PRUNE_LOCK = 'realtime-events-prune'
-/** Single row; the table exists only to hold this one cadence. */
-const REALTIME_PRUNE_STATE_ID = 'realtime_events'
-
-export const parseLastRealtimeEventId = (
-  value: string | undefined,
-): bigint => {
-  const trimmed = value?.trim()
-  if (!trimmed || !/^\d+$/.test(trimmed)) {
-    return 0n
-  }
-
-  return BigInt(trimmed)
-}
-
-/**
- * One page of a user connection's replay, oldest first, and whether the cap cut
- * it short.
- *
- * The row after the cap is asked for on purpose — `LIMIT MAX + 1` — because
- * "returned exactly `MAX` rows" cannot tell a replay that ended on the cap from
- * one that happened to end there. The extra row is dropped; only its existence
- * is reported, as `truncated`. See `RealtimeReplayPage` for why a silent cap is
- * the defect and the flag is the fix.
- */
-export const listRealtimeEventsAfterCursor = async (
-  pool: Pool,
-  input: {
-    afterEventId: bigint
-    channelIds: string[]
-    organizationId: string
-    userId: string
-    teamId?: string
-  },
-): Promise<RealtimeReplayPage> => {
-  const result = await pool.query<RealtimeEventRow>(
-    `
-      SELECT id, organization_id, channel_id, recipient_user_id, team_id, event_type, payload, created_at
-      FROM realtime_events
-      WHERE organization_id = $1
-        AND id > $2
-        AND (
-          channel_id = ANY($3::uuid[])
-          OR recipient_user_id = $4
-          OR team_id = $6::uuid
-        )
-      ORDER BY id ASC
-      LIMIT $5
-    `,
-    [
-      input.organizationId,
-      input.afterEventId,
-      input.channelIds,
-      input.userId,
-      MAX_REPLAY_EVENTS + 1,
-      input.teamId ?? null,
-    ],
-  )
-
-  const truncated = result.rows.length > MAX_REPLAY_EVENTS
-  return {
-    events: result.rows.slice(0, MAX_REPLAY_EVENTS).map(mapRealtimeEventRow),
-    truncated,
-  }
-}
 
 /**
  * What `listen` is told to do besides fan a notification out.
