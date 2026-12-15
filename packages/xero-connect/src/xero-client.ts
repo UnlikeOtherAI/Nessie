@@ -187,6 +187,7 @@ export const sendXeroRequest = async (session: XeroSession, input: XeroSendInput
   for (const id of input.draftBillIds ?? []) assertStoredDraftBill(stored.invoices, id)
 
   const headers = requestHeaders(session, input, text !== undefined)
+  const requestBody = text ?? (input.file ? new Uint8Array(input.file.bytes) : undefined)
   for (let attempt = 1; ; attempt += 1) {
     let response: Response
     try {
@@ -195,7 +196,7 @@ export const sendXeroRequest = async (session: XeroSession, input: XeroSendInput
         {
           method: input.method,
           headers,
-          body: text ?? input.file?.bytes,
+          body: requestBody,
           signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         },
         { resolveHost: session.http.resolveHost, fetchImpl: session.http.fetchImpl },
