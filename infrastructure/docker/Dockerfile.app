@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.10
+# syntax=docker/dockerfile:1.7
 # Single backend image for both the API and the worker.
 #
 # Why one image for both: the workspace is tightly interlinked (`@nessie/api`
@@ -10,6 +10,16 @@
 # overrides the command to run `worker/dist/index.js`.
 # Kreuzberg's Linux native reader requires glibc >= 2.39 and GCC 13's C++ ABI.
 # Keep the Debian release explicit; Node 22's default slim is still Bookworm.
+FROM node:22-trixie-slim AS manifests
+WORKDIR /manifests
+RUN --mount=type=bind,target=/src \
+  cd /src && find . -maxdepth 4 \( \
+      -name "package.json" -o -name "pnpm-lock.yaml" -o -name "pnpm-workspace.yaml" \
+      -o -path "./scripts/with-private-package-tokens.sh" \
+      -o -path "*/patches/*" \
+    \) ! -path "*/node_modules/*" ! -path "./.git/*" -type f \
+    -exec cp --parents -p {} /manifests \;
+
 FROM node:22-trixie-slim
 
 WORKDIR /app
@@ -26,29 +36,7 @@ RUN corepack enable
 
 # Copy ONLY lockfile, workspace manifests, and dependency patches first so
 # BuildKit caches `pnpm install` (~6-7m) across every normal source-only commit.
-COPY --parents \
-  pnpm-lock.yaml \
-  package.json \
-  pnpm-workspace.yaml \
-  scripts/with-private-package-tokens.sh \
-  api/package.json \
-  admin/package.json \
-  web/package.json \
-  worker/package.json \
-  cli/package.json \
-  mobile/package.json \
-  native/dictation-mobile/package.json \
-  desktop/package.json \
-  gateway/package.json \
-  executor/package.json \
-  executor/packages/*/package.json \
-  executor/tray-windows/package.json \
-  packages/*/package.json \
-  api/patches/ \
-  mobile/patches/ \
-  packages/wireframes/patches/ \
-  packages/knowledge/patches/ \
-  ./
+COPY --from=manifests /manifests/ ./
 
 RUN --mount=type=secret,id=deep_agent_read_token,required=true \
   --mount=type=secret,id=remember_read_token,required=true \
