@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 /**
  * The channel's own General thread, created if it is missing.
@@ -10,7 +10,7 @@ import type { PrismaClient } from '@prisma/client'
  * be created before the room's General row and hand it back as "the room".
  */
 export const ensureDefaultThread = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   channelId: string,
 ): Promise<string> => {
   const existingThread = await prisma.thread.findFirst({

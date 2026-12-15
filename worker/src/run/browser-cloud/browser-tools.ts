@@ -3,6 +3,7 @@ import {
   agentBrowserLoginStatus,
   CLOUD_BROWSER_ERROR_CODES,
   CloudBrowserError,
+  isCloudBrowserError,
   adoptHandedBackSession,
   ensureAgentBrowser,
   hasPendingPersonalBrowserAccess,
@@ -31,6 +32,7 @@ import {
   type BrowserViewport,
 } from '@nessie/schemas'
 
+import { captureWorkerRemoteFault } from '../../instrument.js'
 import { isFatalToolExecutionError } from '../tool-execution-errors.js'
 import type { AgenticToolResult } from '../tool-types.js'
 import { summarizeToolInput, truncateToolResult } from '../tool-util.js'
@@ -218,30 +220,12 @@ const runOpen = async (
       ...(agentBrowser ? { agentBrowser } : {}),
     })
     const pool = poolFor(deps)
-    registerSession(opened.sessionId, opened.connectUrl, gate)
-    // Anything that fails from here on has a live remote session behind it,
-    // which would otherwise bill to its TTL and hold this run's only slot
-    // while the model is told the browser never opened.
-    const abandon = async (message: string): Promise<BrowserToolOutcome> => {
-      releaseCdp(opened.sessionId)
-      await releaseCloudBrowserSession(deps, {
-        sessionId: opened.sessionId,
-        releasedBy: 'open_failed',
-      }).catch(() => undefined)
-      return { output: message, success: false }
-    }
-
-    let cdp
     try {
-      cdp = await acquireCdp(pool, opened.sessionId)
-    } catch (error) {
-      return abandon(`The browser could not be reached after opening: ${
-        error instanceof Error ? error.message : String(error)}`)
-    }
-    if (!cdp) {
-      return abandon('The browser could not be reached after opening.')
-    }
-    try {
+      registerSession(opened.sessionId, opened.connectUrl, gate)
+      const cdp = await acquireCdp(pool, opened.sessionId)
+      if (!cdp) {
+        throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.NO_SESSION, 'The browser could not be reached.')
+      }
       if (agentBrowser?.hasLogins) {
         // Read once, before the first page: which origins this browser can act
         // as somebody on is a property of its cookies, not of what it visits.
@@ -269,17 +253,27 @@ const runOpen = async (
       // The cookie read and the first navigation are what make the gate mean
       // anything; a worker that resumes this run must not start from empty.
       await saveOriginGate(pool, opened.sessionId, gate)
+      const observation = await observeBrowser(cdp)
+      scheduleTabCapture(deps, opened.sessionId)
+      return { output: untrusted(renderObservation(observation)), success: true }
     } catch (error) {
-      return abandon(`That page could not be opened: ${
-        error instanceof Error ? error.message : String(error)}`)
-    }
-    const observation = await observeBrowser(cdp)
-    scheduleTabCapture(deps, opened.sessionId)
-    return {
-      output: untrusted(renderObservation(observation)),
-      success: true,
+      try {
+        releaseCdp(opened.sessionId)
+      } catch (closeError) {
+        captureWorkerRemoteFault(closeError, 'browser_cloud', 'tool_open_socket_close_failed')
+      }
+      await releaseCloudBrowserSession(deps, {
+        sessionId: opened.sessionId,
+        releasedBy: 'open_failed',
+      }).catch((releaseError: unknown) => {
+        captureWorkerRemoteFault(releaseError, 'browser_cloud', 'tool_open_cleanup_failed')
+      })
+      throw error
     }
   } catch (error) {
+    if (!isCloudBrowserError(error) || error.status === undefined || error.status >= 500) {
+      captureWorkerRemoteFault(error, 'browser_cloud', 'tool_open_failed')
+    }
     return asToolFailure(error, false)
   }
 }
@@ -482,6 +476,7 @@ export const cloudBrowserTool = (
     } catch (error) {
       // An ambiguous outcome aborts the batch instead of becoming model input.
       if (isFatalToolExecutionError(error)) throw error
+      captureWorkerRemoteFault(error, 'browser_cloud', 'tool_dispatch_failed')
       return {
         inputSummary,
         output: `Tool error: ${error instanceof Error ? error.message : String(error)}`,

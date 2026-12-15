@@ -1,3 +1,4 @@
+import { captureWorkerRemoteFault } from '../instrument.js'
 import {
   attributionFromActorContext,
   CREDITS_EXHAUSTED_USER_MESSAGE,
@@ -413,6 +414,9 @@ export const executeOrchestrateDecideJob = async (
       // The only error it rethrows is Ledger's typed exhausted-credit refusal,
       // which must be visible even though no run exists to terminalize.
       const creditsExhausted = isCreditsExhaustedError(error)
+      if (!creditsExhausted && !(error instanceof DecisionInputLimitError)) {
+        captureWorkerRemoteFault(error, 'orchestrator', 'channel_decision_failed')
+      }
       if (!creditsExhausted && !usePolicy) throw error
       const respondingAgent = channelAgents[0]
       if (respondingAgent) {

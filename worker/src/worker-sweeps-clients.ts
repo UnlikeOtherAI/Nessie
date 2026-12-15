@@ -1,3 +1,4 @@
+import { captureWorkerFault } from './instrument.js'
 import type { PrismaClient } from '@prisma/client'
 import { COMMS_META_VERIFY_SWEEP_TOPIC } from '@nessie/schemas'
 
@@ -25,6 +26,7 @@ export const startClientsSweeps = (deps: {
       payload: { bucket },
       idempotencyKey: `comms-meta-verify-sweep:${bucket}`,
     }).catch((error: unknown) => {
+      captureWorkerFault(error, 'sweep', 'meta_verify_enqueue_failed')
       console.error('[worker.comms-meta-verify-sweep] enqueue failed', error)
     })
   }, COMMS_META_VERIFY_SWEEP_INTERVAL_MS)

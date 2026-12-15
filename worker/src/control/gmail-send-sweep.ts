@@ -1,3 +1,4 @@
+import { captureWorkerFault, captureWorkerRemoteFault } from '../instrument.js'
 import type { PrismaClient } from '@prisma/client'
 import { writeAuditEntry } from '@nessie/db'
 import {
@@ -44,7 +45,8 @@ export const writeGmailDraftDispatchAudit = async (
       resourceId: input.id,
       resourceType: 'gmail_draft_action',
     })
-  } catch {
+  } catch (error) {
+    captureWorkerFault(error, 'gmail_send', 'dispatch_audit_failed')
     // The provider state is already durable. An audit outage cannot retry or
     // roll back a send, and must not prevent later rows from dispatching.
     console.error('[worker.gmail-send-sweep] failed to write audit transition')
@@ -84,7 +86,11 @@ export const sweepDueGmailSends = async (
         action: 'gmail.draft.sent', id: row.id, organizationId: row.organizationId,
       })
       dispatched += 1
-    } catch {
+    } catch (error) {
+      const code = error instanceof Error && 'code' in error ? error.code : undefined
+      if (code !== 'DRAFT_NOT_SENDABLE' && code !== 'DRAFT_CHANGED') {
+        captureWorkerRemoteFault(error, 'gmail_send', 'draft_dispatch_failed')
+      }
       const action = await prisma.gmailDraftAction.findUnique({
         where: { id: row.id }, select: { state: true },
       })

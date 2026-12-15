@@ -1,5 +1,6 @@
 import { flushNodeErrorReporting } from '@nessie/error-reporting/node'
 import { captureWorkerFault } from './instrument.js'
+import { performance } from 'node:perf_hooks'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { QueueSubscription } from '@nessie/runtime'
 
@@ -8,6 +9,8 @@ import type { QueueSubscription } from '@nessie/runtime'
 export const WORKER_DRAIN_TIMEOUT_REASON = 'worker_drain_timeout'
 
 export const DEFAULT_WORKER_DRAIN_TIMEOUT_MS = 25_000
+export const WORKER_SHUTDOWN_TIMEOUT_MS = 58_000
+export const WORKER_REPORTING_FLUSH_MS = 2_000
 
 // The second, shorter window: how long an ABANDONED handler is given to fall
 // out of its final writes before the caller closes the pool and the Prisma
@@ -83,20 +86,35 @@ export const startDeadQueueJobSweep = (
   }, options.intervalMs ?? DEAD_QUEUE_SWEEP_INTERVAL_MS)
 }
 
-export const stopStandaloneWorker = async (stop: () => Promise<void>): Promise<number> => {
+export const stopStandaloneWorker = async (
+  stop: () => Promise<void>,
+  deadline = performance.now() + WORKER_SHUTDOWN_TIMEOUT_MS,
+): Promise<number> => {
+  let exitCode = 0
   try {
-    await stop()
-    return 0
+    const timedOut = await raceDeadline(
+      Promise.resolve().then(stop),
+      deadline - performance.now() - WORKER_REPORTING_FLUSH_MS,
+    )
+    if (timedOut) throw new Error('Worker shutdown deadline expired')
   } catch (error) {
     captureWorkerFault(error, 'shutdown', 'worker_stop_failed')
     console.error('[worker.shutdown] shutdown failed', error)
-    return 1
-  } finally {
-    await flushNodeErrorReporting(2000)
+    exitCode = 1
   }
+  try {
+    const flushed = flushNodeErrorReporting(WORKER_REPORTING_FLUSH_MS)
+    const timedOut = await raceDeadline(flushed, deadline - performance.now())
+    if (timedOut || !await flushed) exitCode = 1
+  } catch (error) {
+    console.error('[worker.shutdown] reporting flush failed', error)
+    exitCode = 1
+  }
+  return exitCode
 }
 
 export type DrainResult = {
+  failed?: boolean
   // True when an abandoned handler was STILL running when the settle window
   // expired. The caller is about to close the pool underneath it, so whatever
   // that handler was writing is lost — the one outcome this drain cannot
@@ -112,12 +130,14 @@ export type DrainResult = {
 // the event loop open for the rest of its window.
 const raceDeadline = async (settled: Promise<unknown>, timeoutMs: number): Promise<boolean> => {
   const deadline = new AbortController()
-  const timedOut = await Promise.race([
-    settled.then(() => false),
-    delay(timeoutMs, true, { signal: deadline.signal }).catch(() => false),
-  ])
-  deadline.abort()
-  return timedOut
+  try {
+    return await Promise.race([
+      settled.then(() => false),
+      delay(Math.max(0, timeoutMs), true, { signal: deadline.signal }).catch(() => false),
+    ])
+  } finally {
+    deadline.abort()
+  }
 }
 
 // Graceful half first: every subscription stops claiming AND tells the job it
@@ -131,7 +151,7 @@ const raceDeadline = async (settled: Promise<unknown>, timeoutMs: number): Promi
 // next act is to close the pool and the Prisma client they are writing through.
 export const drainQueueSubscriptions = async (
   subscriptions: readonly QueueSubscription[],
-  options: { settleMs?: number; timeoutMs?: number } = {},
+  options: { deadline?: number; settleMs?: number; timeoutMs?: number } = {},
 ): Promise<DrainResult> => {
   for (const subscription of subscriptions) {
     subscription.stop()
@@ -141,35 +161,31 @@ export const drainQueueSubscriptions = async (
     return { settleTimedOut: false, timedOut: false }
   }
 
-  const drained = Promise.allSettled(subscriptions.map((subscription) => subscription.done)).then((outcomes) => {
-    for (const outcome of outcomes) {
-      if (outcome.status === 'rejected') captureWorkerFault(outcome.reason, 'shutdown', 'subscription_drain_failed')
-    }
-  })
-  const timedOut = await raceDeadline(drained, options.timeoutMs ?? resolveDrainTimeoutMs())
+  const remaining = (): number => (options.deadline ?? Infinity) - performance.now()
+  let failed = false
+  const observe = async (promises: Promise<unknown>[], faultCode: string): Promise<void> => {
+    await Promise.all(promises.map((promise) => promise.catch((error: unknown) => {
+      failed = true
+      captureWorkerFault(error, 'shutdown', faultCode)
+    })))
+  }
+  const drained = observe(subscriptions.map((subscription) => subscription.done), 'subscription_drain_failed')
+  const timedOut = await raceDeadline(drained, Math.min(options.timeoutMs ?? resolveDrainTimeoutMs(), remaining()))
 
   if (!timedOut) {
-    return { settleTimedOut: false, timedOut: false }
+    return { settleTimedOut: false, timedOut: false, ...(failed ? { failed } : {}) }
   }
 
-  const abandoned = await Promise.allSettled(
-    subscriptions.map((subscription) => subscription.abandon(WORKER_DRAIN_TIMEOUT_REASON)),
+  const abandoned = observe(
+    subscriptions.map((subscription) =>
+      Promise.resolve().then(() => subscription.abandon(WORKER_DRAIN_TIMEOUT_REASON))),
+    'subscription_abandon_failed',
   )
-  for (const outcome of abandoned) {
-    if (outcome.status === 'rejected') captureWorkerFault(outcome.reason, 'shutdown', 'subscription_abandon_failed')
-  }
-
-  // The nack has already made the rows re-claimable, so this second wait buys
-  // the queue nothing; it buys the *handlers* the chance to finish the writes
-  // they are in the middle of before their transport disappears. Awaiting the
-  // same `drained` promise is deliberate — a subscription's `done` resolves
-  // only once its handler has settled and the loop has exited.
   const settleTimedOut = await raceDeadline(
-    drained,
-    options.settleMs ?? DEFAULT_WORKER_ABANDON_SETTLE_MS,
+    Promise.all([abandoned, drained]),
+    Math.min(options.settleMs ?? DEFAULT_WORKER_ABANDON_SETTLE_MS, remaining()),
   )
-
-  return { settleTimedOut, timedOut: true }
+  return { settleTimedOut, timedOut, ...(failed ? { failed } : {}) }
 }
 
 export type TeardownStep = {
@@ -178,6 +194,7 @@ export type TeardownStep = {
 }
 
 export type TeardownResult = {
+  failed?: string[]
   // The steps that had not finished when the deadline won. Empty on a clean
   // close, and named rather than counted so the log says which transport hung.
   unfinished: string[]
@@ -201,12 +218,14 @@ export const closeTransportsWithDeadline = async (
 ): Promise<TeardownResult> => {
   const timeoutMs = options.timeoutMs ?? DEFAULT_WORKER_TEARDOWN_TIMEOUT_MS
   const unfinished = new Set(steps.map((step) => step.label))
+  const failed: string[] = []
 
   const closed = (async () => {
     for (const step of steps) {
       try {
         await step.close()
       } catch (error) {
+        failed.push(step.label)
         captureWorkerFault(error, 'shutdown', 'transport_close_failed')
         console.error(`[worker.teardown] ${step.label} failed to close`, error)
       }
@@ -225,7 +244,7 @@ export const closeTransportsWithDeadline = async (
     )
   }
 
-  return { timedOut, unfinished: [...unfinished] }
+  return { timedOut, unfinished: [...unfinished], ...(failed.length ? { failed } : {}) }
 }
 
 // `SIGINT` and `SIGTERM` are both registered, so an operator pressing Ctrl-C
