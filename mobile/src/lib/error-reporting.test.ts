@@ -44,8 +44,10 @@ test('rebuilds the Sentry event from a strict allowlist', () => {
     release: raw,
   }
 
-  const sanitized = createMobileBeforeSend(build)(event)
+  const hint = { attachments: [{ filename: raw, data: raw }] }
+  const sanitized = createMobileBeforeSend(build)(event, hint)
   assert.ok(sanitized)
+  assert.deepEqual(hint, {})
   for (const secret of [...secrets, 'oauth-secret', 'gemini-secret', 'person-secret.ts', '/private/']) {
     assert.ok(!JSON.stringify(sanitized).includes(secret), secret)
   }
@@ -53,11 +55,44 @@ test('rebuilds the Sentry event from a strict allowlist', () => {
     fault_code: 'render_crash', component: 'shell', phase: 'render', platform: 'ios', build: '42',
   })
   assert.deepEqual(sanitized.exception?.values?.[0]?.stacktrace?.frames, [
-    { filename: 'main.jsbundle', lineno: 23, colno: undefined },
+    { filename: 'app:///main.jsbundle', lineno: 23, colno: undefined },
     { filename: '<unknown>', lineno: 8, colno: undefined },
   ])
   assert.equal(sanitized.exception?.values?.[0]?.value, 'render_crash')
   assert.equal(sanitized.exception?.values?.[0]?.type, 'TypeError')
+})
+
+test('keeps the Hermes bundle image and distribution without copying extra metadata', () => {
+  const codeFile = 'app:///main.jsbundle'
+  const debugId = 'fd68414f-b753-4078-a8f2-5d44c914d5b0'
+  const imageWithExtraField = { type: 'sourcemap' as const, code_file: codeFile, debug_id: debugId,
+    debug_file: '/private/bundle' }
+  const event: ErrorEvent = {
+    type: undefined,
+    dist: '42.1',
+    exception: { values: [{ stacktrace: { frames: [{ filename: codeFile, lineno: 1, colno: 154 }] } }] },
+    debug_meta: {
+      images: [
+        { type: 'sourcemap', code_file: codeFile, debug_id: 'private-test-value' },
+        { type: 'sourcemap', code_file: `${codeFile}?token=private-test-value`, debug_id: debugId },
+        { type: 'sourcemap', code_file: 'app:///index.android.bundle', debug_id: debugId },
+        imageWithExtraField,
+      ],
+    },
+  }
+  const result = createMobileBeforeSend(build)(event)
+  assert.equal(result?.dist, '42.1')
+  assert.equal(result?.exception?.values?.[0].stacktrace?.frames?.[0].filename, codeFile)
+  assert.deepEqual(result?.debug_meta, {
+    images: [{ type: 'sourcemap', code_file: codeFile, debug_id: debugId }],
+  })
+  const rejected = createMobileBeforeSend(build)({
+    ...event,
+    dist: 'private-test-value',
+    debug_meta: { images: event.debug_meta?.images?.slice(0, 3) },
+  })
+  assert.equal(rejected?.dist, undefined)
+  assert.equal(rejected?.debug_meta, undefined)
 })
 
 test('suppresses expected cancellations, denials, offline errors and 4xx', () => {
@@ -98,9 +133,13 @@ test('deduplicates fixed signatures and limits distinct faults per minute', () =
 })
 
 test('enables Sentry only with a complete HTTPS DSN', () => {
-  for (const dsn of [undefined, '', 'https://example.test/1', 'https://key@example.test/project',
-    'https://key:password@example.test/1', 'https://key@example.test/1?extra=value']) {
+  const key = '0123456789abcdef0123456789abcdef'
+  for (const dsn of [
+    undefined, '', 'https://example.test/1', 'https://key@example.test/1', `https://${key}@example.test/project`,
+    `https://${key}:password@example.test/1`, `https://${key}@example.test/1?extra=value`,
+  ]) {
     assert.equal(mobileSentryDsn(dsn), undefined)
   }
-  assert.equal(mobileSentryDsn(' https://key@example.test/42 '), 'https://key@example.test/42')
+  const dsn = `https://${key}@example.test/42`
+  assert.equal(mobileSentryDsn(` ${dsn} `), dsn)
 })

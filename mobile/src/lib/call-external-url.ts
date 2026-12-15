@@ -1,4 +1,5 @@
 import type { NativeShellMessage } from './native-shell-message'
+import { isAdminDocumentUrl } from './admin-url'
 
 type CallExternalUrlConfig = {
   jitsiDomain: string
@@ -54,29 +55,6 @@ export const isAllowedCallExternalUrl = (
   }
 }
 
-const isAdminUrl = (value: string, adminUrl: string): boolean => {
-  try {
-    return new URL(value).origin === new URL(adminUrl).origin
-  } catch {
-    return false
-  }
-}
-
-/**
- * A document the page made, not a place the app can go.
- *
- * `blob:` and `data:` URLs inherit the creating page's origin, so
- * `new URL('blob:https://app.nessie.works/…').origin` is the admin origin and
- * an origin check waves them through. Following one replaces the whole SPA
- * with the raw file — tapping a transcript attachment blanked the app and lost
- * its navigation state, which read as a crash. These are always page-created
- * documents; the page must handle them itself.
- */
-const isPageCreatedDocument = (value: string): boolean => {
-  const scheme = value.slice(0, value.indexOf(':') + 1).toLowerCase()
-  return scheme === 'blob:' || scheme === 'data:' || scheme === 'filesystem:'
-}
-
 /**
  * Only main-frame navigation may leave Nessie's admin origin. Provider origins
  * open in the system browser; every other top-level origin is blocked while
@@ -87,9 +65,8 @@ export const webViewNavigationDisposition = (
   config: CallExternalUrlConfig & { adminUrl: string },
 ): WebViewNavigationDisposition => {
   if (!request.isTopFrame) return 'allow'
-  if (isPageCreatedDocument(request.url)) return 'block'
   if (isAllowedCallExternalUrl(request.url, config)) return 'externalize'
-  return isAdminUrl(request.url, config.adminUrl) ? 'allow' : 'block'
+  return isAdminDocumentUrl(request.url, config.adminUrl) ? 'allow' : 'block'
 }
 
 export const isOpenExternalMessage = (message: NativeShellMessage): message is OpenExternalMessage =>

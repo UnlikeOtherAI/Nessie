@@ -8,13 +8,16 @@ import { reportMobileFault } from './error-reporting'
 // one referencing a JS bundle that 404s after a deploy), which boots to white; a
 // changed URL forces a fresh fetch. Capped so a genuinely broken page can't loop.
 const BOOT_TIMEOUT_MS = 9000
+const NAVIGATION_TIMEOUT_MS = 15000
 const MAX_BOOT_RETRIES = 4
 const RENDERER_RETRY_WINDOW_MS = 60_000
 const MAX_RENDERER_RETRIES = 2
+type AttemptPhase = 'idle' | 'loading' | 'booting' | 'ready' | 'failed' | 'consumed'
 
 export type NativeBootRecovery = {
   onError: (event: WebViewErrorEvent) => void
   onHttpError: (event: WebViewHttpErrorEvent) => void
+  acceptsWebViewEvents: () => boolean
   recoverRenderer: (reason: 'crash' | 'killed' | 'terminated') => void
   recoveryExhausted: boolean
   // The admin reported itself mounted (`nessie:route`): defuse the watchdog.
@@ -40,11 +43,12 @@ export const useNativeBootRecovery = (
   const [webviewKey, setWebviewKey] = useState(0)
   const [reloadNonce, setReloadNonce] = useState(0)
   const [reloadPath, setReloadPath] = useState<string | null>(null)
-  const adminBooted = useRef(false)
+  const activeWebviewKey = useRef(0)
+  const attempt = useRef<{ generation: number; phase: AttemptPhase }>({
+    generation: 0, phase: 'idle',
+  })
   const bootRetries = useRef(0)
-  const expectedLoadFailure = useRef(false)
-  const recoveredBootKey = useRef<number | null>(null)
-  const rendererRecovery = useRef({ windowStart: 0, attempts: 0, key: -1 })
+  const rendererRecovery = useRef({ windowStart: 0, attempts: 0 })
   const [recoveryExhausted, setRecoveryExhausted] = useState(false)
   const bootTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -55,73 +59,91 @@ export const useNativeBootRecovery = (
     }
   }, [])
 
+  const acceptsWebViewEvents = useCallback(
+    () => activeWebviewKey.current === webviewKey && attempt.current.phase !== 'consumed',
+    [webviewKey],
+  )
+
+  const claimRecovery = useCallback((): boolean => {
+    if (!acceptsWebViewEvents()) return false
+    attempt.current.phase = 'consumed'
+    clearBootTimer()
+    return true
+  }, [acceptsWebViewEvents, clearBootTimer])
+
   const loadFreshWebView = useCallback((): void => {
     clearBootTimer()
+    activeWebviewKey.current += 1
+    attempt.current = { generation: attempt.current.generation + 1, phase: 'idle' }
     setReloadNonce((nonce) => nonce + 1)
+    setWebviewKey(activeWebviewKey.current)
   }, [clearBootTimer])
 
-  const recoverBlankWebView = useCallback((): void => {
-    if (adminBooted.current || (recoveredBootKey.current ?? -1) >= webviewKey) return
-    recoveredBootKey.current = webviewKey
+  const recoverBlankWebView = useCallback((expectedFailure = false): void => {
+    if (attempt.current.phase === 'ready' || attempt.current.phase === 'failed' || !claimRecovery()) return
     if (bootRetries.current >= MAX_BOOT_RETRIES) {
-      clearBootTimer()
-      if (!expectedLoadFailure.current) reportMobileFault('webview_boot_exhausted')
+      if (!expectedFailure) reportMobileFault('webview_boot_exhausted')
       setRecoveryExhausted(true)
       return
     }
     bootRetries.current += 1
     loadFreshWebView()
-    setWebviewKey((key) => key + 1)
-  }, [clearBootTimer, loadFreshWebView, webviewKey])
+  }, [claimRecovery, loadFreshWebView])
+
+  const armDeadline = useCallback((phase: 'loading' | 'booting', delay: number): void => {
+    clearBootTimer()
+    const { generation } = attempt.current
+    bootTimer.current = setTimeout(() => {
+      if (attempt.current.generation === generation && attempt.current.phase === phase) recoverBlankWebView()
+    }, delay)
+  }, [clearBootTimer, recoverBlankWebView])
 
   const onError = useCallback(({ nativeEvent }: WebViewErrorEvent): void => {
     const { code, domain, description } = nativeEvent
     if (domain === 'NSURLErrorDomain' && code === -999) return
-    expectedLoadFailure.current = (domain === 'NSURLErrorDomain' && (code === -1009 || code === -1005))
+    const expectedFailure = (domain === 'NSURLErrorDomain' && (code === -1009 || code === -1005))
       || /^net::ERR_(?:INTERNET_DISCONNECTED|NETWORK_CHANGED|ADDRESS_UNREACHABLE)$/.test(description)
-    recoverBlankWebView()
+    recoverBlankWebView(expectedFailure)
   }, [recoverBlankWebView])
 
   const onHttpError = useCallback(({ nativeEvent }: WebViewHttpErrorEvent): void => {
+    if (!acceptsWebViewEvents() || attempt.current.phase === 'ready') return
     const { statusCode } = nativeEvent
     if (statusCode >= 400 && statusCode < 500) {
-      expectedLoadFailure.current = true
+      attempt.current.phase = 'failed'
       clearBootTimer()
       return
     }
     if (statusCode < 500 || statusCode >= 600) return
     reportMobileFault('webview_http_failed', undefined, statusCode)
     recoverBlankWebView()
-  }, [clearBootTimer, recoverBlankWebView])
+  }, [acceptsWebViewEvents, clearBootTimer, recoverBlankWebView])
 
   const markBooted = useCallback((): void => {
-    adminBooted.current = true
+    if (!acceptsWebViewEvents()) return
+    attempt.current.phase = 'ready'
     bootRetries.current = 0
     clearBootTimer()
-  }, [clearBootTimer])
+  }, [acceptsWebViewEvents, clearBootTimer])
 
   const noteLoadStart = useCallback((): void => {
-    expectedLoadFailure.current = false
-    adminBooted.current = false
-  }, [])
+    if (!acceptsWebViewEvents()) return
+    attempt.current = { generation: attempt.current.generation + 1, phase: 'loading' }
+    armDeadline('loading', NAVIGATION_TIMEOUT_MS)
+  }, [acceptsWebViewEvents, armDeadline])
 
   const noteLoadEnd = useCallback((): void => {
-    // Page finished loading; give the admin a window to report itself mounted
-    // before assuming the WebView is blank/white.
-    clearBootTimer()
-    if (!adminBooted.current && !expectedLoadFailure.current) {
-      bootTimer.current = setTimeout(recoverBlankWebView, BOOT_TIMEOUT_MS)
-    }
-  }, [clearBootTimer, recoverBlankWebView])
+    if (!acceptsWebViewEvents() || attempt.current.phase !== 'loading') return
+    attempt.current.phase = 'booting'
+    armDeadline('booting', BOOT_TIMEOUT_MS)
+  }, [acceptsWebViewEvents, armDeadline])
 
   const fullRefreshWebView = useCallback((): void => {
-    adminBooted.current = false
     bootRetries.current = 0
-    rendererRecovery.current = { windowStart: 0, attempts: 0, key: -1 }
+    rendererRecovery.current = { windowStart: 0, attempts: 0 }
     setRecoveryExhausted(false)
     setReloadPath(currentPathRef.current)
     loadFreshWebView()
-    setWebviewKey((key) => key + 1)
   }, [currentPathRef, loadFreshWebView])
 
   useEffect(() => () => {
@@ -129,31 +151,28 @@ export const useNativeBootRecovery = (
   }, [])
 
   const recoverRenderer = useCallback((reason: 'crash' | 'killed' | 'terminated'): void => {
+    if (!claimRecovery()) return
     const recovery = rendererRecovery.current
-    if (recovery.key >= webviewKey) return
-    recovery.key = webviewKey
     const now = Date.now()
     if (now - recovery.windowStart >= RENDERER_RETRY_WINDOW_MS) {
       recovery.windowStart = now
       recovery.attempts = 0
     }
-    reportMobileFault(reason === 'crash' ? 'webview_renderer_crash' : reason === 'killed'
-      ? 'webview_renderer_killed' : 'webview_content_terminated')
-    clearBootTimer()
+    if (reason === 'crash') reportMobileFault('webview_renderer_crash')
     if (recovery.attempts >= MAX_RENDERER_RETRIES) {
+      reportMobileFault('webview_renderer_exhausted')
       setRecoveryExhausted(true)
       return
     }
     recovery.attempts += 1
-    adminBooted.current = false
     setReloadPath(currentPathRef.current)
     loadFreshWebView()
-    setWebviewKey((key) => key + 1)
-  }, [clearBootTimer, currentPathRef, loadFreshWebView, webviewKey])
+  }, [claimRecovery, currentPathRef, loadFreshWebView])
 
   return {
     onError,
     onHttpError,
+    acceptsWebViewEvents,
     recoverRenderer,
     recoveryExhausted,
     markBooted,

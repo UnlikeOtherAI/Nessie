@@ -3,6 +3,7 @@ import { reportMobileFault } from './error-reporting'
 const AUTH_CALLBACK_URL = 'nessie://auth/callback'
 const CANCEL_CALLBACK_URL = `${AUTH_CALLBACK_URL}?error=access_denied`
 const ERROR_CALLBACK_URL = `${AUTH_CALLBACK_URL}?error=native_auth_error`
+const ACK_TIMEOUT_MS = 30_000
 
 export type ExternalAuthTerminalResult =
   | { callbackUrl: string; kind: 'callback' }
@@ -43,17 +44,28 @@ export type NativeExternalAuthDeliveryQueue = {
   acknowledge: (id: number) => void
   enqueue: (url: string) => NativeExternalAuthDelivery
   head: () => NativeExternalAuthDelivery | null
+  expectAcknowledgement: (id: number) => void
+  subscribe: (listener: () => void) => () => void
 }
 
 /** Process-lifetime native queue: WebView reloads cannot erase terminal results. */
 export const createNativeExternalAuthDeliveryQueue = (
   limit = 4,
+  ackTimeoutMs = ACK_TIMEOUT_MS,
 ): NativeExternalAuthDeliveryQueue => {
   const queued: NativeExternalAuthDelivery[] = []
   let nextId = 1
+  let deadline: ReturnType<typeof setTimeout> | undefined
+  const listeners = new Set<() => void>()
+  const notify = (): void => listeners.forEach((listener) => listener())
+  const removeHead = (): void => {
+    clearTimeout(deadline)
+    deadline = undefined
+    queued.shift()
+  }
   return {
     acknowledge: (id) => {
-      if (queued[0]?.id === id) queued.shift()
+      if (queued[0]?.id === id) removeHead()
       else if (!Number.isSafeInteger(id) || id < 1 || id >= nextId
         || queued.some((entry) => entry.id === id)) reportMobileFault('auth_ack_failed')
     },
@@ -61,13 +73,28 @@ export const createNativeExternalAuthDeliveryQueue = (
       const entry = { id: nextId, url }
       nextId += 1
       if (queued.length >= limit) {
-        queued.shift()
+        removeHead()
         reportMobileFault('auth_queue_evicted')
       }
       queued.push(entry)
+      notify()
       return entry
     },
     head: () => queued[0] ?? null,
+    expectAcknowledgement: (id) => {
+      if (queued[0]?.id !== id) return
+      if (deadline !== undefined) return
+      deadline = setTimeout(() => {
+        if (queued[0]?.id !== id) return
+        removeHead()
+        reportMobileFault('auth_ack_failed')
+        notify()
+      }, ackTimeoutMs)
+    },
+    subscribe: (listener) => {
+      listeners.add(listener)
+      return () => { listeners.delete(listener) }
+    },
   }
 }
 
@@ -92,11 +119,12 @@ export const nativeExternalAuthDeliveryScript = (
  * call this repeatedly; only the SPA's acknowledgement advances the queue.
  */
 export const flushNativeExternalAuthDelivery = (
-  queue: Pick<NativeExternalAuthDeliveryQueue, 'head'>,
+  queue: NativeExternalAuthDeliveryQueue,
   inject: (script: string) => void,
 ): boolean => {
   const delivery = queue.head()
   if (!delivery) return false
+  queue.expectAcknowledgement(delivery.id)
   try {
     inject(nativeExternalAuthDeliveryScript(delivery))
     return true

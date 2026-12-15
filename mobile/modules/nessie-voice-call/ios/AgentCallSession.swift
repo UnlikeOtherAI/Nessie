@@ -59,6 +59,7 @@ enum AgentCallEndReason {
 @MainActor
 protocol AgentCallSession: AnyObject {
     var onSessionEnded: ((AgentCallEndReason) -> Void)? { get set }
+    var connectionFault: VoiceCallFault { get }
 
     /// Obtain the ephemeral credential, open the Gemini socket, and wait until
     /// the setup handshake completes. This must not start audio I/O.

@@ -2,11 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { NotificationResponse } from 'expo-notifications'
 
-import { pathFromNotificationResponse } from './push-response'
+import { createPushTapConsumer, pathFromNotificationResponse, pushResponseKey } from './push-response'
 
 const responseFor = (input: { data?: unknown; payload?: unknown }): NotificationResponse => ({
+  actionIdentifier: 'default',
   notification: {
     request: {
+      identifier: 'notification-a',
       content: { data: input.data ?? null },
       trigger: { payload: input.payload, type: 'push' },
     },
@@ -23,6 +25,24 @@ test('reads the direct APNs body envelope Expo exposes as notification data', ()
     })),
     exactPath,
   )
+})
+
+test('cold and warm taps share a claim, and a different action can still navigate', () => {
+  const response = responseFor({ data: { url: exactPath } })
+  let retained: unknown = response
+  const clearRetained = (key: string): void => {
+    if (pushResponseKey(retained) === key) retained = null
+  }
+  const consume = createPushTapConsumer(clearRetained)
+  assert.equal(consume(response), exactPath)
+  assert.equal(retained, null)
+  const newerTap = { ...response, actionIdentifier: 'open' }
+  retained = newerTap
+  assert.equal(consume(response), null)
+  assert.equal(retained, newerTap)
+  assert.equal(consume(newerTap), exactPath)
+  assert.equal(retained, null)
+  assert.equal(consume({ actionIdentifier: 'default', notification: {} }), null)
 })
 
 test('uses APNs userInfo.body when an iOS response has no serialized content data', () => {
