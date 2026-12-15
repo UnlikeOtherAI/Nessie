@@ -1,3 +1,4 @@
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import type { ClientConfig, Notification, Pool } from 'pg'
 import { Client } from 'pg'
 import { withSweepLock } from '@nessie/db'
@@ -357,9 +358,12 @@ export class PgRealtimeTransport {
             // fan-out. A rejection here is caught on its own promise because
             // this one runs outside any `try` — an unhandled rejection ends the
             // process on Node 22.
-            void Promise.resolve(onNotification(payload)).catch(() => undefined)
+            void Promise.resolve().then(() => onNotification(payload)).catch((error: unknown) => {
+              captureNodeFault(error, { component: 'runtime', phase: 'realtime', faultCode: 'fanout_failed' })
+            })
           })
-          .catch(() => {
+          .catch((error: unknown) => {
+            captureNodeFault(error, { component: 'runtime', phase: 'realtime', faultCode: 'notification_reread_failed' })
             // The row could not be read back. What recovers it is the durable
             // row, re-read by a REST bootstrap on the thread lane — not replay,
             // which any later delivered event moves the watermark past. The
@@ -380,8 +384,9 @@ export class PgRealtimeTransport {
           // that just succeeded: live delivery is working again either way, and
           // the connections this could not repair are exactly as behind as they
           // were before the attempt.
-          await Promise.resolve(this.listenOptions.onListenRecovered?.()).catch(
+          await Promise.resolve().then(() => this.listenOptions.onListenRecovered?.()).catch(
             (error: unknown) => {
+              captureNodeFault(error, { component: 'runtime', phase: 'realtime', faultCode: 'recovery_reread_failed' })
               console.error('[realtime] backlog re-read after LISTEN recovery failed', error)
             },
           )

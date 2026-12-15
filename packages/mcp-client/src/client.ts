@@ -8,6 +8,7 @@ import {
 import { Backoff, sleep } from './backoff.js'
 import { DiscoveryCache, normaliseTools } from './discovery.js'
 import {
+  McpAuthError,
   McpNotConnectedError,
   McpProtocolError,
   McpTimeoutError,
@@ -50,6 +51,7 @@ type CallOptions = { timeoutMs?: number; abort?: AbortSignal }
 export type ConnectionListener = {
   onState: (state: McpConnectionState) => void
   onError: (err: Error) => void
+  onReconnectExhausted?: () => void
   onNotification: (method: string, params: unknown) => void
 }
 
@@ -353,10 +355,12 @@ export class McpConnection {
       }
       this.client = null
     }
+    let lastError: Error | undefined
     while (true) {
       const delay = this.backoff.nextDelay()
       if (delay === null) {
         this.setState('failed')
+        if (!(lastError instanceof McpAuthError)) this.listener.onReconnectExhausted?.()
         return false
       }
       try {
@@ -370,8 +374,9 @@ export class McpConnection {
         this.consecutiveFailures = 0
         return true
       } catch (err) {
+        lastError = classifyError(err)
         this.consecutiveFailures += 1
-        this.listener.onError(classifyError(err))
+        this.listener.onError(lastError)
       }
     }
   }

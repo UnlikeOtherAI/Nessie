@@ -1,3 +1,4 @@
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import { Prisma } from '@prisma/client'
 
 import { captureTabsAtConnectUrl } from './agent-browser-tabs.js'
@@ -94,6 +95,9 @@ export const releaseCloudBrowserSession = async (
     })
     return true
   } catch (error) {
+    captureNodeFault(new Error('Remote browser session release failed'), {
+      component: 'browser-cloud', phase: 'release', faultCode: 'session_release_unknown',
+    })
     await deps.prisma.cloudBrowserSession.updateMany({
       where: { id: input.sessionId },
       data: {
@@ -156,6 +160,7 @@ export const reapExpiredCloudBrowserSessions = async (
     where: { expiresAt: { lte: now }, status: { in: ['pending', 'active'] } },
     data: { revokedAt: now, status: 'expired' },
   })
+  const limit = options.limit ?? 20
   const rows = await deps.prisma.cloudBrowserSession.findMany({
     where: {
       // `unknown` is included on purpose: it is the state a failed remote stop
@@ -165,11 +170,16 @@ export const reapExpiredCloudBrowserSessions = async (
       expiresAt: { lte: now },
     },
     select: { id: true },
-    take: options.limit ?? 20,
+    take: limit + 1,
     orderBy: { expiresAt: 'asc' },
   })
+  if (rows.length > limit) {
+    captureNodeFault(new Error('Expired browser sessions exceed the reaper batch'), {
+      component: 'browser-cloud', phase: 'reaper', faultCode: 'session_reaper_backlog',
+    })
+  }
   let reaped = 0
-  for (const row of rows) {
+  for (const row of rows.slice(0, limit)) {
     await deps.prisma.browserPersonalAccessGrant.updateMany({
       where: { sessionId: row.id, status: 'active' },
       data: { revokedAt: now, status: 'expired' },

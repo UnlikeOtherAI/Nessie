@@ -1,3 +1,4 @@
+import { captureWorkerFault, captureWorkerRemoteFault } from '../instrument.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   collectWorkflowTaintedRefs,
@@ -545,7 +546,10 @@ const markWorkflowStepRunFinished = async (
   workflow: LoadedWorkflowGraph,
   input: Parameters<typeof markWorkflowStepRunFinishedRaw>[1],
 ): ReturnType<typeof markWorkflowStepRunFinishedRaw> => {
-  const result = await markWorkflowStepRunFinishedRaw(prisma, input)
+  const result = await markWorkflowStepRunFinishedRaw(prisma, input).catch((error: unknown) => {
+    captureWorkerFault(error, 'workflow', 'step_settlement_failed')
+    throw error
+  })
 
   // The guarded transition lost to a concurrent terminalization (cancel or a
   // sibling step failure): that transition owns the terminal event, so emit
@@ -625,6 +629,7 @@ const releaseWorkflowOverlapSlot = async (
       )
     }
   } catch (error) {
+    captureWorkerFault(error, 'workflow', 'overlap_release_failed')
     // A failed release must not fail the transition that already landed; the
     // withheld run is released by the next terminal transition (or stays
     // pending, diagnosable by its summary).
@@ -889,6 +894,9 @@ export const executeWorkflowRun = async (
           toolName,
         },
         stepRunId: nextStep.id,
+      }).catch((error: unknown) => {
+        captureWorkerFault(error, 'workflow', 'step_claim_failed')
+        throw error
       })
 
       // Heartbeat while the tool runs so a legitimately long call is never
@@ -898,7 +906,8 @@ export const executeWorkflowRun = async (
         void heartbeatWorkflowStepLease(prisma, {
           ownerId: leaseOwnerId,
           stepRunId: nextStep.id,
-        }).catch((error) => {
+        }).catch((error: unknown) => {
+          captureWorkerFault(error, 'workflow', 'step_heartbeat_failed')
           console.error('[worker.workflow-step-lease] heartbeat failed', error)
         })
       }, WORKFLOW_STEP_LEASE_HEARTBEAT_MS)
@@ -933,6 +942,7 @@ export const executeWorkflowRun = async (
           return
         }
       } catch (error) {
+        captureWorkerRemoteFault(error, 'workflow', 'step_tool_failed')
         await markWorkflowStepRunFinished(prisma, workflow, {
           workflowRunId,
           stepRunId: nextStep.id,
@@ -1000,6 +1010,7 @@ export const executeWorkflowRun = async (
           })
         })
       } catch (error) {
+        captureWorkerFault(error, 'workflow', 'step_enqueue_failed')
         await markWorkflowStepRunFinished(prisma, workflow, {
           workflowRunId,
           stepRunId: nextStep.id,
@@ -1106,6 +1117,7 @@ export const executeWorkflowRun = async (
           channelId: resolvedChannelId ?? undefined,
         })
       } catch (error) {
+        captureWorkerFault(error, 'workflow', 'environment_step_dispatch_failed')
         await markWorkflowStepRunFinished(prisma, workflow, {
           workflowRunId,
           stepRunId: nextStep.id,

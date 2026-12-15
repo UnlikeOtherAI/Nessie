@@ -1,3 +1,4 @@
+import { captureWorkerFault } from '../../instrument.js'
 import { EFFECTFUL_BUILTIN_TOOL_IDS } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 
@@ -297,6 +298,9 @@ const settleDispatch = async (
       state: settled.state,
     },
     where: { runId, state: TOOL_EFFECT_STATES.dispatched, toolCallId },
+  }).catch((error: unknown) => {
+    captureWorkerFault(error, 'tool_effect', 'effect_settlement_failed')
+    throw error
   })
 }
 
@@ -429,7 +433,9 @@ export const createToolEffectLedger = (
     if (result.pendingApproval || result.pendingInput) {
       await prisma.runToolEffect
         .deleteMany({ where: { runId: scope.runId, state: TOOL_EFFECT_STATES.dispatched, toolCallId } })
-        .catch(() => undefined)
+        .catch((error: unknown) => {
+          captureWorkerFault(error, 'tool_effect', 'effect_claim_delete_failed')
+        })
       return result
     }
     // The tool returned, so the outcome was observed either way. Which of the

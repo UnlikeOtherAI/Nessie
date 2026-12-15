@@ -1,3 +1,4 @@
+import { captureWorkerFault, captureWorkerRemoteFault } from '../instrument.js'
 import type { ConnectorUsage, ProviderToolCall } from '@nessie/runtime'
 import { circuitBreakerKey, ToolCircuitBreaker } from './circuit-breaker.js'
 import { isFatalToolExecutionError } from './tool-execution-errors.js'
@@ -304,6 +305,7 @@ export const executeToolBatch = async (input: {
       return { ...result, toolCallId: toolCall.toolCallId, toolName: toolCall.toolName }
     } catch (error) {
       const fatal = isFatalToolExecutionError(error)
+      if (!fatal) captureWorkerRemoteFault(error, 'tool_batch', 'tool_execution_failed')
       const output = fatal
         ? 'Tool execution could not be confirmed; retrying safely.'
         : error instanceof Error ? error.message : 'Tool execution failed'
@@ -326,6 +328,7 @@ export const executeToolBatch = async (input: {
           toolCall.toolCallId,
         )
       } catch (callbackError) {
+        captureWorkerFault(callbackError, 'tool_batch', 'tool_callback_failed')
         if (!fatal) throw callbackError
       }
       if (fatal) throw error
@@ -357,7 +360,10 @@ export const executeToolBatch = async (input: {
   const settled = await Promise.allSettled(prepared.map((call) => {
     if (!input.dispatchesInOrder?.(call.toolCall.toolName)) return runPrepared(call)
     const queued = inOrder.then(async () => (
-      await input.stopRequested?.().catch(() => false)
+      await input.stopRequested?.().catch((error: unknown) => {
+        captureWorkerFault(error, 'tool_batch', 'stop_probe_failed')
+        return false
+      })
         ? stoppedBeforeDispatch(call)
         : runPrepared(call)
     ))
