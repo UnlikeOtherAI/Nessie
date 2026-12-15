@@ -420,8 +420,10 @@ export const createVoiceCall = (deps: {
     playback = null
   }
 
+  const getState = () => state
+
   return {
-    getState: () => state,
+    getState,
 
     start: async () => {
       if (state.phase !== 'idle' && state.phase !== 'failed') return
@@ -454,7 +456,7 @@ export const createVoiceCall = (deps: {
       } catch (error) {
         const name = (error as { name?: unknown } | null)?.name
         const expected = name === 'NotAllowedError' || name === 'NotFoundError' || name === 'NotSupportedError'
-        if (!expected && !disposed && state.phase === 'connecting') {
+        if (!expected && !disposed && getState().phase === 'connecting') {
           reportAdminFault(error, 'voice', { faultCode: 'voice_call_failed' })
         }
         await teardown()
