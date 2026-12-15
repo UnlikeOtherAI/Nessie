@@ -98,16 +98,22 @@ rebuilding. Server values are read when the process starts.
 | Public website bundle | `VITE_WEB_SENTRY_DSN` | `VITE_SENTRY_RELEASE`, `VITE_SENTRY_ENVIRONMENT` |
 | CLI process | `NESSIE_CLI_SENTRY_DSN` | `SENTRY_RELEASE`, `SENTRY_ENVIRONMENT` |
 | Desktop native reporter | `NESSIE_DESKTOP_SENTRY_DSN` | Desktop bundle version. Environment follows the native build mode. |
-| Mobile application reporter | `EXPO_PUBLIC_SENTRY_DSN` | Application ID, version and build number. Environment follows the Expo build mode. |
+| Mobile JavaScript reporter | `EXPO_PUBLIC_SENTRY_DSN` | Application ID, version and build number. Environment follows the Expo build mode. |
 | Executor Node runtime | `NESSIE_EXECUTOR_SENTRY_DSN` | Fixed `nessie-executor` release and `production` environment. |
 
 Put runtime settings and manual Compose build arguments in the host-only
 `infrastructure/compose/.env`. Use the built revision for the release and a
 deployment label such as `production` for the environment. The Node reporter
-falls back to `NODE_ENV` when `SENTRY_ENVIRONMENT` is unset. Its DSN resolver
-tries the service-specific key first, then the shared `NESSIE_SENTRY_DSN` and
-`SENTRY_DSN` keys. Manual Compose admin builds also accept `NESSIE_SENTRY_DSN`
-as a fallback. To target only the admin, set `VITE_SENTRY_DSN`.
+falls back to `NODE_ENV` when `SENTRY_ENVIRONMENT` is unset. Production Compose
+uses only the API, worker and gateway DSNs listed above for those services.
+Set each destination explicitly and leave the others empty to enable only the
+reporters you want. Outside production Compose, the Node DSN resolver still
+accepts the shared `NESSIE_SENTRY_DSN` and `SENTRY_DSN` environment variables
+if no valid service-specific DSN is configured.
+
+For manual admin builds, migrate the old `NESSIE_SENTRY_DSN` setting in the
+host `.env` to `VITE_SENTRY_DSN`, then rebuild the admin image. The legacy
+name remains a fallback for that build argument in production Compose.
 
 Hosted browser images take the admin DSN from the `NESSIE_SENTRY_DSN` GitHub
 Actions secret and the web DSN from `NESSIE_WEB_SENTRY_DSN`. Both are public

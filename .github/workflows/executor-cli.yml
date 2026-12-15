@@ -64,6 +64,8 @@ jobs:
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
       - name: Build and check executor
+        env:
+          NESSIE_EXECUTOR_SENTRY_DSN: ${{ inputs.release_signing && secrets.NESSIE_EXECUTOR_SENTRY_DSN || '' }}
         run: |
           pnpm prisma:generate
           pnpm exec turbo run lint typecheck build --filter=@nessie/executor...
@@ -101,6 +103,7 @@ jobs:
           rpmkeys --import "$RUNNER_TEMP/executor-public-key.asc"
       - name: Build packages and signed repositories
         env:
+          NESSIE_EXECUTOR_SENTRY_DSN: ${{ inputs.release_signing && secrets.NESSIE_EXECUTOR_SENTRY_DSN || '' }}
           NESSIE_EXECUTOR_NATIVE_HELPER_PATH: executor/native/target/x86_64-unknown-linux-musl/release/nessie-executor-native
         run: |
           node executor/packaging/linux/build-packages.mjs
@@ -192,6 +195,7 @@ jobs:
           APP_STORE_CONNECT_API_KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_BASE64 }}
       - name: Build, sign and notarize
         env:
+          NESSIE_EXECUTOR_SENTRY_DSN: ${{ secrets.NESSIE_EXECUTOR_SENTRY_DSN || '' }}
           NESSIE_EXECUTOR_SIGNING_IDENTITY: ${{ vars.MACOS_DEVELOPER_ID_SIGNING_IDENTITY }}
           NESSIE_DESKTOP_SIGNING_TEAM_ID: ${{ vars.MACOS_DEVELOPER_ID_TEAM_ID }}
           APP_STORE_CONNECT_API_KEY_ID: ${{ vars.APP_STORE_CONNECT_API_KEY_ID }}
