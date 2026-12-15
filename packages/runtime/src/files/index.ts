@@ -64,7 +64,7 @@ export { assertPublicObjectKey, PUBLIC_OBJECT_CACHE_CONTROL, PublicObjectKeyErro
  * through this service, so nothing can leak a thumbnail by forgetting about it.
  */
 
-export type { SetThumbnailInput }
+export type { SetThumbnailInput } from './attachment-thumbnails.js'
 
 // The download decision and the header vocabulary that goes with it. Exported
 // from here rather than only from ./download.js so a route reaches for the
@@ -76,9 +76,8 @@ export {
   SIGNED_DOWNLOAD_MIN_BYTES,
 } from './download.js'
 
-const reportObjectCleanupFailure = (error: unknown): never => {
+const reportObjectCleanupFailure = (error: unknown): void => {
   captureNodeFault(error, { component: 'runtime', phase: 'files', faultCode: 'object_cleanup_failed' })
-  throw error
 }
 
 export const createFileService = (deps: {
@@ -406,8 +405,13 @@ export const createFileService = (deps: {
       }
       const removed = await tx.attachment.delete({ where: { id: attachment.id } })
       const usageScope = await deriveScope(removed, scope)
-      await storage.delete(removed.storageKey).catch(reportObjectCleanupFailure)
-      if (removed.thumbnailKey) await storage.delete(removed.thumbnailKey).catch(reportObjectCleanupFailure)
+      try {
+        await storage.delete(removed.storageKey)
+        if (removed.thumbnailKey) await storage.delete(removed.thumbnailKey)
+      } catch (error) {
+        reportObjectCleanupFailure(error)
+        throw error
+      }
       await recordStorageStored(tx, {
         attribution,
         scope: usageScope,
