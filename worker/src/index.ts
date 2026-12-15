@@ -1,9 +1,10 @@
-import './instrument.js'
+import { captureWorkerFault, configureWorkerReporting } from './instrument.js'
 import { createDatabaseOperationObserver, createUoaAssuranceResolver, createUoaHumanAdmission } from '@nessie/runtime'
 import { createUoaCloudBrowserBilling } from '@nessie/team-admin/uoa-billing'
 import { createLivePersonDisplayResolver } from '@nessie/team-admin'
-import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
+import { performance } from 'node:perf_hooks'
+import { randomUUID } from 'node:crypto'
 import { createSubscriptionSecretStoreFromEnv } from '@nessie/model-subscriptions'
 import {
   deriveRuntimeCapabilities, loadConfig, resolveEncryptionKeyRing, resolveInternalServiceConfig,
@@ -32,9 +33,13 @@ import { setCloudBrowserReleaseHook } from './run/browser-cloud/release-hook.js'
 import {
   closeTransportsWithDeadline,
   drainQueueSubscriptions,
+  stopStandaloneWorker,
   memoiseShutdown,
   resolveRunConcurrency,
   startQueueReconcileSweep,
+  DEFAULT_WORKER_TEARDOWN_TIMEOUT_MS,
+  WORKER_REPORTING_FLUSH_MS,
+  WORKER_SHUTDOWN_TIMEOUT_MS,
 } from './lifecycle.js'
 import { createLocalInferenceChannelClient } from './local-inference-channel-client.js'
 import { createClientsIdentityTransport } from './run/clients-identity-transport.js'
@@ -61,20 +66,6 @@ import { startTeamDataPurgeSweep } from './control/team-data-purge-sweep.js'
 import type { DeepCrmConnection } from './run/deepcrm-transport.js'
 import { createTeamDataConnections } from '@nessie/team-data'
 
-const config = loadConfig()
-const encryptionKeyRing = resolveEncryptionKeyRing(config, config.auth.secret)
-if (!process.env.DATABASE_URL) {
-  process.env.DATABASE_URL = config.database.url
-}
-const databaseUrl = process.env.DATABASE_URL
-
-const prisma = getPrismaClient({
-  connectionLimit: config.database.poolMax,
-  log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
-  // The slow-query log only: the worker has no request, so nothing sums into `db`.
-  onOperation: createDatabaseOperationObserver({ slowQueryMs: config.database.slowQueryMs }),
-})
-
 /**
  * The package entry, so a cross-package test reaches these through
  * `@nessie/worker`'s `dist` export rather than a relative path into
@@ -90,12 +81,10 @@ export {
   resolveIdentityDelegatedToolIds,
 } from './run/delegated-identity.js'
 
-const isMainModule = (): boolean =>
-  Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1]!).href
-
 export const startWorker = async (
   options: {
     standalone?: boolean
+    onFatalPollerExit?: () => void
     /**
      * The API's own frame relay, when the API embeds this worker in local
      * mode. A standalone worker instead opens the internal channel to every
@@ -105,15 +94,13 @@ export const startWorker = async (
     /** Embedded API executor; standalone workers use the authenticated internal route. */
     clientsIdentityOperation?: import('./run/execute/types.js').ExecutionDependencies['clientsIdentityOperation']
   } = {},
-): Promise<{ stop: () => Promise<void> }> => {
-  const uoaAssuranceResolver = createUoaAssuranceResolver(prisma, encryptionKeyRing)
-  const humanAuthorityAdmission = createUoaHumanAdmission(prisma, { assuranceResolver: uoaAssuranceResolver })
-  const personDisplays = createLivePersonDisplayResolver({ assuranceResolver: uoaAssuranceResolver })
+): Promise<{ stop: (deadlineMs?: number) => Promise<void> }> => {
   // Only a standalone worker process owns the OS signals. When the api embeds
   // the worker (import('@nessie/worker') + startWorker()), registering signal
   // handlers here would hijack the api's SIGINT/SIGTERM and exit the whole
   // process before Fastify drains and api onClose hooks run.
-  const standalone = options.standalone ?? isMainModule()
+  const standalone = options.standalone ?? false
+  configureWorkerReporting(standalone ? 'standalone' : 'embedded')
   // Refused before anything is opened: a worker that cannot hear a local
   // model's reply would accept runs it can only time out.
   const runConcurrency = resolveRunConcurrency()
@@ -124,6 +111,21 @@ export const startWorker = async (
       + 'NESSIE_INTERNAL_SERVICE_SECRET, or run the worker embedded in the API.',
     )
   }
+  const config = loadConfig()
+  const encryptionKeyRing = resolveEncryptionKeyRing(config, config.auth.secret)
+  if (!process.env.DATABASE_URL) {
+    process.env.DATABASE_URL = config.database.url
+  }
+  const databaseUrl = process.env.DATABASE_URL
+
+  const prisma = getPrismaClient({
+    connectionLimit: config.database.poolMax,
+    log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
+    onOperation: createDatabaseOperationObserver({ slowQueryMs: config.database.slowQueryMs }),
+  })
+  const uoaAssuranceResolver = createUoaAssuranceResolver(prisma, encryptionKeyRing)
+  const humanAuthorityAdmission = createUoaHumanAdmission(prisma, { assuranceResolver: uoaAssuranceResolver })
+  const personDisplays = createLivePersonDisplayResolver({ assuranceResolver: uoaAssuranceResolver })
   const pool = createPgPool(databaseUrl, {
     max: config.database.poolMax,
     min: config.database.poolMin,
@@ -206,6 +208,7 @@ export const startWorker = async (
       try {
         await recordInferenceUsage(prisma, { attribution, invocations })
       } catch (err) {
+        captureWorkerFault(err, 'usage_ledger', 'model_usage_write_failed')
         console.error('[worker.ledger] token usage write failed', err)
       }
     },
@@ -262,17 +265,25 @@ export const startWorker = async (
     // agent's durable browser keeps what they showed for the chat's Browser
     // column and for the next resume. Bounded and best effort: a picture is
     // never allowed to delay the release that stops the billing.
-    await captureTabsForRun(cloudBrowser, runId)
-    await releaseSessionsForRun(cloudBrowser, { runId, releasedBy: 'run_terminal', skipCapture: true })
+    try {
+      await captureTabsForRun(cloudBrowser, runId)
+    } finally {
+      await releaseSessionsForRun(cloudBrowser, { runId, releasedBy: 'run_terminal', skipCapture: true })
+    }
   })
 
   const abortController = new AbortController()
   // Every subscription's handle, so `stop()` can drain them: no new claims,
   // then wait for the jobs already in flight before anything is closed.
   const subscriptions: QueueSubscription[] = []
+  const pollerFailure = new AbortController()
+
   const subscribe: PgQueueProvider['subscribe'] = (topic, handler, subscribeOptions) => {
     const subscription = queueProvider.subscribe(topic, handler, subscribeOptions)
     subscriptions.push(subscription)
+    void subscription.done.catch((error: unknown) => {
+      pollerFailure.abort(error)
+    })
     return subscription
   }
   const automaticMembershipEnabled = registerWorkerCoreSubscriptions({
@@ -415,36 +426,11 @@ export const startWorker = async (
     subscribe,
   })
 
-  console.log(
-    JSON.stringify(
-      {
-        service: 'worker',
-        mode: config.mode,
-        capabilities: deriveRuntimeCapabilities(config),
-        queueProvider: config.queue.provider,
-        status: 'ready',
-      },
-      null,
-      2,
-    ),
-  )
-
-  // Memoised, so the second signal joins the first shutdown instead of starting
-  // a second drain and a second `pool.end()` — pg rejects that one, and the
-  // signal handler's floating promise turned the rejection into an unhandled
-  // rejection that ends the process mid-drain.
-  const stop = memoiseShutdown(async () => {
-    // Drain before anything closes (audit 5.1): `stop()` used to abort and end
-    // the pool while a handler was still running, so a long run died
-    // mid-inference with its terminal writes throwing on a closed pool.
-    //
-    // First act, before the sweeps are even cleared: stop claiming and raise
-    // every in-flight job's `context.signal`. That abort is the only warning a
-    // long handler gets, and it is worth nothing if it arrives at the deadline
-    // instead of at the start of the grace window.
-    for (const subscription of subscriptions) {
-      subscription.stop()
-    }
+  const shutdownDeadline = { value: 0 }
+  const stopOnce = memoiseShutdown(async () => {
+    shutdownDeadline.value ||= performance.now() + WORKER_SHUTDOWN_TIMEOUT_MS
+    const closeDeadline = shutdownDeadline.value - WORKER_REPORTING_FLUSH_MS
+    for (const subscription of subscriptions) subscription.stop()
     clearInterval(queueReconcileSweep)
     sweeps.stop()
     clientsSweeps.stop()
@@ -453,59 +439,86 @@ export const startWorker = async (
     folderSyncSweeps.stop()
     teamDataPurgeSweep.stop()
     deepWater.stop()
-    const { settleTimedOut, timedOut } = await drainQueueSubscriptions(subscriptions)
-    if (timedOut) {
-      console.warn(
-        '[worker.drain] deadline reached with handlers still in flight; their jobs were '
-        + 'released so another worker can claim them now.',
-      )
+
+    const teardownBudget = Math.min(
+      DEFAULT_WORKER_TEARDOWN_TIMEOUT_MS,
+      Math.max(1_000, Math.floor((closeDeadline - performance.now()) * 0.25)),
+    )
+    const drain = await drainQueueSubscriptions(subscriptions, {
+      deadline: closeDeadline - teardownBudget,
+    })
+    if (drain.timedOut) {
+      captureWorkerFault(new Error('Queue drain timed out'), 'shutdown', 'drain_timeout')
     }
-    if (settleTimedOut) {
-      console.warn(
-        '[worker.drain] an abandoned handler was still writing when its settle window '
-        + 'expired; the pool closes under it and its last writes are lost.',
-      )
+    if (drain.settleTimedOut) {
+      captureWorkerFault(new Error('Queue abandonment or settlement timed out'), 'shutdown', 'drain_settle_timeout')
     }
-    // Only once the drain is over — including the settle window above. Nothing
-    // below may run while a handler still holds the pool: closing it under one
-    // is what left a released run looking held by a live executor.
+
     abortController.abort()
-    modelClient.close()
-    // ...and under a hard deadline, because the wait above is bounded and this
-    // one was not: `pool.end()` resolves only when every checked-out client is
-    // back, so a handler already written off at the settle window — parked on a
-    // row lock its successor now holds — would keep the process alive until the
-    // platform SIGKILLed it, defeating the bound the settle window exists to
-    // provide.
-    await closeTransportsWithDeadline([
+    const teardown = await closeTransportsWithDeadline([
+      { close: async () => modelClient.close(), label: 'model client' },
       { close: async () => frameChannelClient?.close(), label: 'local inference channel' },
       { close: () => pgListener.close(), label: 'postgres listener' },
       { close: () => realtimeTransport.close(), label: 'realtime transport' },
       { close: () => teamData.close(), label: 'team databases' },
       { close: () => pool.end(), label: 'postgres pool' },
       { close: () => prisma.$disconnect(), label: 'prisma client' },
-    ])
+    ], { timeoutMs: Math.max(500, Math.min(DEFAULT_WORKER_TEARDOWN_TIMEOUT_MS, closeDeadline - performance.now())) })
+    if (drain.timedOut || drain.failed || teardown.timedOut || teardown.failed?.length) {
+      throw new Error('Worker shutdown was incomplete')
+    }
   })
 
-  if (standalone) {
-    // `.catch` before `.finally`, not a bare floating promise: a shutdown that
-    // throws must be logged and still exit, never surface as an unhandled
-    // rejection that kills the process ahead of its own teardown.
-    const shutdown = (signal: string): void => {
-      void stop()
-        .catch((error: unknown) => {
-          console.error(`[worker.shutdown] ${signal} shutdown failed`, error)
-        })
-        .finally(() => process.exit(0))
+  const stop = (deadlineMs?: number): Promise<void> => {
+    if (typeof deadlineMs === 'number' && Number.isFinite(deadlineMs) && deadlineMs > 0) {
+      shutdownDeadline.value = performance.now() + deadlineMs
     }
+    return stopOnce()
+  }
 
-    process.once('SIGINT', () => shutdown('SIGINT'))
-    process.once('SIGTERM', () => shutdown('SIGTERM'))
+  const shutdown = memoiseShutdown(async () => {
+    shutdownDeadline.value ||= performance.now() + WORKER_SHUTDOWN_TIMEOUT_MS
+    const exitCode = await stopStandaloneWorker(() => stopOnce(), shutdownDeadline.value)
+    process.exit(pollerFailure.signal.aborted ? 1 : exitCode)
+  })
+  const handlePollerFailure = () => {
+    if (!standalone && options.onFatalPollerExit) {
+      options.onFatalPollerExit()
+      return
+    }
+    void shutdown()
+  }
+  pollerFailure.signal.addEventListener('abort', handlePollerFailure, { once: true })
+  if (pollerFailure.signal.aborted) {
+    if (!standalone) throw new Error('Embedded worker poller failed during startup')
+    void shutdown()
+  }
+
+  if (standalone) {
+    process.on('SIGINT', () => { void shutdown() })
+    process.on('SIGTERM', () => { void shutdown() })
+  }
+
+  if (!pollerFailure.signal.aborted) {
+    console.log(
+      JSON.stringify(
+        {
+          service: 'worker',
+          mode: config.mode,
+          capabilities: deriveRuntimeCapabilities(config),
+          queueProvider: config.queue.provider,
+          status: 'ready',
+        },
+        null,
+        2,
+      ),
+    )
   }
 
   return { stop }
 }
 
-if (isMainModule()) {
+const entry = process.argv[1]
+if (entry && pathToFileURL(entry).href === import.meta.url) {
   await startWorker({ standalone: true })
 }

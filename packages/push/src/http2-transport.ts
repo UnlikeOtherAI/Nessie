@@ -15,12 +15,13 @@ const {
   HTTP2_HEADER_METHOD,
   HTTP2_HEADER_PATH,
   HTTP2_HEADER_STATUS,
+  NGHTTP2_CANCEL,
 } = constants
 
 class Http2ApnsTransport implements ApnsTransport {
   private session: ClientHttp2Session | null = null
 
-  constructor(private readonly baseUrl: string) {}
+  constructor(private readonly baseUrl: string, private readonly requestTimeoutMs: number) {}
 
   private getSession(): ClientHttp2Session {
     if (this.session && !this.session.closed && !this.session.destroyed) {
@@ -48,6 +49,10 @@ class Http2ApnsTransport implements ApnsTransport {
       let status = 0
       let apnsId: string | undefined
       const chunks: Buffer[] = []
+      const timer = setTimeout(() => {
+        reject(new Error('APNs request timed out'))
+        stream.close(NGHTTP2_CANCEL)
+      }, this.requestTimeoutMs)
 
       stream.on('response', (headers) => {
         const rawStatus = headers[HTTP2_HEADER_STATUS]
@@ -57,11 +62,25 @@ class Http2ApnsTransport implements ApnsTransport {
       })
       stream.on('data', (chunk: Buffer) => chunks.push(chunk))
       stream.on('end', () => {
+        clearTimeout(timer)
         resolve({ status, apnsId, body: Buffer.concat(chunks).toString('utf8') })
       })
-      stream.on('error', reject)
+      stream.on('error', (error) => {
+        clearTimeout(timer)
+        reject(error)
+      })
+      stream.once('close', () => {
+        clearTimeout(timer)
+        reject(new Error('APNs stream closed before the response ended'))
+      })
 
-      stream.end(request.body)
+      try {
+        stream.end(request.body)
+      } catch (error) {
+        clearTimeout(timer)
+        stream.close(NGHTTP2_CANCEL)
+        reject(error)
+      }
     })
   }
 
@@ -79,5 +98,5 @@ class Http2ApnsTransport implements ApnsTransport {
 }
 
 /** Build a real HTTP/2 APNs transport for the given base URL. */
-export const createHttp2Transport = (baseUrl: string): ApnsTransport =>
-  new Http2ApnsTransport(baseUrl)
+export const createHttp2Transport = (baseUrl: string, requestTimeoutMs = 10_000): ApnsTransport =>
+  new Http2ApnsTransport(baseUrl, requestTimeoutMs)

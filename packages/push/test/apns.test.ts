@@ -113,6 +113,7 @@ test('other 4xx → ok false, not dead', async () => {
   )
   assert.equal(result.ok, false)
   assert.equal(result.deadToken, false)
+  assert.equal(result.failure, 'credentials')
   assert.equal(result.error, 'InvalidProviderToken')
 })
 
@@ -129,7 +130,8 @@ test('transport throw → ok false, status 0', async () => {
     ok: false,
     status: 0,
     deadToken: false,
-    error: 'socket down',
+    failure: 'transport',
+    error: 'APNs transport failed',
   })
 })
 

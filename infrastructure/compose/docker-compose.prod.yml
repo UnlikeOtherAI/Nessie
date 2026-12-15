@@ -180,8 +180,11 @@ services:
     build:
       context: ../..
       dockerfile: infrastructure/docker/Dockerfile.app
+      secrets:
+        - deep_agent_read_token
     image: ${NESSIE_APP_IMAGE:-nessie-app:latest}
     restart: unless-stopped
+    stop_grace_period: ${NESSIE_HTTP_STOP_GRACE_PERIOD:-30s}
     env_file:
       - .env
     environment:
@@ -189,6 +192,12 @@ services:
       NESSIE_MODE: selfHosted
       # From the verified backend image's OCI revision label, set by redeploy.sh.
       NESSIE_SOURCE_REVISION: ${NESSIE_SOURCE_REVISION:-}
+      NESSIE_API_SENTRY_DSN: ${NESSIE_API_SENTRY_DSN:-}
+      # Override the shared env_file so the Node reporter only uses its own DSN.
+      NESSIE_SENTRY_DSN: ""
+      SENTRY_DSN: ""
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
       NESSIE_API_HOST: 0.0.0.0
       NESSIE_API_PORT: "5554"
       NESSIE_API_TRUSTED_PROXY_HOPS: "1"
@@ -300,6 +309,7 @@ services:
     image: ${NESSIE_APP_IMAGE:-nessie-app:latest}
     container_name: nessie-worker
     restart: unless-stopped
+    stop_grace_period: 60s
     command: ["node", "--import", "./worker/dist/instrument.js", "worker/dist/index.js"]
     env_file:
       - .env
@@ -307,6 +317,11 @@ services:
       NODE_ENV: production
       NESSIE_MODE: selfHosted
       NESSIE_SOURCE_REVISION: ${NESSIE_SOURCE_REVISION:-}
+      NESSIE_WORKER_SENTRY_DSN: ${NESSIE_WORKER_SENTRY_DSN:-}
+      NESSIE_SENTRY_DSN: ""
+      SENTRY_DSN: ""
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
       NESSIE_API_PUBLIC_URL: https://api.nessie.works
       NESSIE_ADMIN_PUBLIC_URL: https://nessie.works
       UOA_REDIRECT_URL: https://nessie.works/login
@@ -372,9 +387,13 @@ services:
     build:
       context: ../..
       dockerfile: infrastructure/docker/Dockerfile.admin
+      secrets:
+        - deep_agent_read_token
       args:
         VITE_API_BASE_URL: https://api.nessie.works
-        VITE_SENTRY_DSN: ${NESSIE_SENTRY_DSN:-}
+        VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-${NESSIE_SENTRY_DSN:-}}
+        VITE_SENTRY_RELEASE: ${VITE_SENTRY_RELEASE:-}
+        VITE_SENTRY_ENVIRONMENT: ${VITE_SENTRY_ENVIRONMENT:-}
     image: ${NESSIE_ADMIN_IMAGE:-nessie-admin:latest}
     restart: unless-stopped
     volumes:
@@ -395,6 +414,12 @@ services:
     build:
       context: ../..
       dockerfile: infrastructure/docker/Dockerfile.web
+      secrets:
+        - deep_agent_read_token
+      args:
+        VITE_WEB_SENTRY_DSN: ${VITE_WEB_SENTRY_DSN:-}
+        VITE_SENTRY_RELEASE: ${VITE_SENTRY_RELEASE:-}
+        VITE_SENTRY_ENVIRONMENT: ${VITE_SENTRY_ENVIRONMENT:-}
     image: ${NESSIE_WEB_IMAGE:-nessie-web:latest}
     restart: unless-stopped
     networks:
@@ -413,16 +438,24 @@ services:
     build:
       context: ../..
       dockerfile: infrastructure/docker/Dockerfile.gateway
+      secrets:
+        - deep_agent_read_token
     image: nessie-gateway:latest
     container_name: nessie-gateway
     profiles: ["push"]
     restart: unless-stopped
+    stop_grace_period: ${NESSIE_HTTP_STOP_GRACE_PERIOD:-30s}
     env_file:
       # Loads GATEWAY_API_KEY, PUSH_APNS_*, and PUSH_FCM_SERVICE_ACCOUNT from
       # the host-only .env file when the push profile is enabled.
       - .env
     environment:
       NODE_ENV: production
+      NESSIE_GATEWAY_SENTRY_DSN: ${NESSIE_GATEWAY_SENTRY_DSN:-}
+      NESSIE_SENTRY_DSN: ""
+      SENTRY_DSN: ""
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
       GATEWAY_HOST: 0.0.0.0
       GATEWAY_PORT: "5556"
     networks:
@@ -442,6 +475,8 @@ volumes:
   nessie_infisical_redisdata:
 
 secrets:
+  deep_agent_read_token:
+    environment: DEEP_AGENT_READ_TOKEN
   infisical_service_token:
     # Keep ordinary Nessie deploys bootable before the vault is provisioned.
     # A configured production deployment overrides this with the host-only

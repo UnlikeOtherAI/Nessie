@@ -50,9 +50,10 @@ const installBrowserFakes = (probe?: AudioProbe): (() => void) => {
     async resume() { return undefined }
     async close() { return undefined }
   }
-  class AudioWorkletNodeFake {
+  class AudioWorkletNodeFake extends EventTarget {
     port = { onmessage: null as AudioProbe['mic'] | null, postMessage: () => undefined }
     constructor() {
+      super()
       if (probe) probe.mic = (frame) => this.port.onmessage?.(frame)
     }
     connect() { return undefined }
@@ -156,9 +157,11 @@ test('voice reload waits for a fresh handle, drains an update during rotation, a
   }
   const call = createVoiceCall({ api: api as never, onState: () => undefined })
   try {
-    await call.start()
+    const starting = call.start()
+    await tick()
     const first = Socket.instances[0]!
     first.emit({ setupComplete: {} })
+    await starting
     first.emit({ sessionResumptionUpdate: { resumable: true, newHandle: 'handle-0' } })
     first.emit({ toolCall: { functionCalls: [{ id: 'call-1', name: 'tool_catalog', args: {
       action: 'load', operationIds: ['web_search'],
@@ -181,6 +184,7 @@ test('voice reload waits for a fresh handle, drains an update during rotation, a
       functionDeclarations: [{ name: 'tool_catalog' },
         { name: 'web_search' }] })
     await tick()
+    Socket.instances.at(-1)?.emit({ setupComplete: {} })
     await tick()
     assert.ok(rotations >= 2, 'an update during rotation must trigger another rotation')
     assert.deepEqual(namesInSetup(Socket.instances.at(-1)!),
@@ -227,9 +231,11 @@ test('an older catalog reply arriving last cannot roll back the selected voice t
   }
   const call = createVoiceCall({ api: api as never, onState: () => undefined })
   try {
-    await call.start()
+    const starting = call.start()
+    await tick()
     const first = Socket.instances[0]!
     first.emit({ setupComplete: {} })
+    await starting
     first.emit({ sessionResumptionUpdate: { resumable: true, newHandle: 'handle-0' } })
     first.emit({ toolCall: { functionCalls: [
       { id: 'older', name: 'tool_catalog', args: { action: 'load', operationIds: ['web_search'] } },
@@ -254,6 +260,30 @@ test('an older catalog reply arriving last cannot roll back the selected voice t
     assert.equal(Socket.instances.length, 2, 'one rotation settles the latest revision')
   } finally {
     await call.end()
+    call.dispose()
+    restore()
+  }
+})
+
+test('voice startup fails when the active socket never acknowledges setup', async (t) => {
+  const restore = installBrowserFakes()
+  const call = createVoiceCall({
+    api: { ensureInstallation: async () => 'installation-1', startSession: async () => credential } as never,
+    onState: () => undefined,
+  })
+  try {
+    t.mock.timers.enable({ apis: ['setTimeout'] })
+    const starting = call.start()
+    await new Promise<void>((resolve) => setImmediate(resolve))
+    const socket = Socket.instances[0]!
+    assert.equal(call.getState().phase, 'connecting')
+    assert.deepEqual(namesInSetup(socket), ['tool_catalog'])
+    t.mock.timers.tick(15_000)
+    await starting
+    assert.equal(call.getState().phase, 'failed')
+    assert.match(call.getState().error ?? '', /acknowledge setup/)
+    assert.equal(socket.readyState, 3)
+  } finally {
     call.dispose()
     restore()
   }

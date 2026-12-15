@@ -3254,6 +3254,7 @@ dependencies = [
  "libc",
  "nessie-dictation",
  "nessie-windows-provenance",
+ "reqwest 0.13.5",
  "sentry",
  "serde",
  "serde_json",

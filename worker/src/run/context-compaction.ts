@@ -11,6 +11,8 @@ import {
   type CompactionSlice,
 } from '@deep/agent'
 import type { ProviderMessage } from '@nessie/runtime'
+import { captureWorkerRemoteFault } from '../instrument.js'
+import { isInferenceAbortedError } from './inference-abort.js'
 import { estimateMessagesTokens, estimateTokens, groupMessages } from './context-management.js'
 import { deriveProviderInputComponent } from './execute/provenanced-provider-input.js'
 
@@ -76,14 +78,22 @@ export const runContextCompaction = async (input: {
 }): Promise<ProviderMessage[] | null> => {
   const messages = normalizeLegacyCompactionNotes(input.messages)
   const options = { group: groupMessages, estimate: estimateMessagesTokens }
-  if (!input.noteInputTokens) return runSharedContextCompaction({ ...input, messages, ...options })
+  const generateNote = async (prompt: string): Promise<string | null> => {
+    try {
+      return await input.generateNote(prompt)
+    } catch (error) {
+      if (!isInferenceAbortedError(error)) captureWorkerRemoteFault(error, 'run_context', 'compaction_failed')
+      throw error
+    }
+  }
+  if (!input.noteInputTokens) return runSharedContextCompaction({ ...input, generateNote, messages, ...options })
   const slice = selectCompactionSlice(messages, input.targetTokens, options)
   if (!slice) return null
   const room = input.noteInputTokens - NOTE_PROMPT_OVERHEAD_TOKENS - estimateTokens(slice.previousNote ?? '')
   const elder = elderWithin(slice.elder, Math.max(0, room))
   let note: string | null
   try {
-    note = await input.generateNote(buildCompactionPrompt({ elder: elder.kept, previousNote: slice.previousNote }))
+    note = await generateNote(buildCompactionPrompt({ elder: elder.kept, previousNote: slice.previousNote }))
   } catch {
     return null
   }

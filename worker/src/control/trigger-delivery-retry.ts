@@ -1,3 +1,4 @@
+import { captureWorkerRemoteFault } from '../instrument.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AgentTriggerType } from '@nessie/schemas'
 import { MAX_DELIVERY_RETRIES, computeNextRetryAt } from '@nessie/runtime'
@@ -202,6 +203,7 @@ export const retryFailedTriggerDeliveries = async (
         type: delivery.type,
       })
     } catch (error) {
+      captureWorkerRemoteFault(error, 'trigger_retry', 'delivery_reattempt_failed')
       // The reattempt path records its own failure/backoff; only the unexpected
       // (non-dispatch) errors surface here.
       console.error('[worker.trigger-retry] reattempt failed', delivery.id, error)

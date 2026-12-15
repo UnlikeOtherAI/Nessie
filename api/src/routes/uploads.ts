@@ -98,7 +98,7 @@ export const sendAttachmentDownload = (
       source: usage.source,
     },
     operation: 'download',
-  }).catch(() => undefined)
+  }).catch((error: unknown) => captureApiFault(error, 'uploads', 'download_usage_failed'))
   if (download.kind === 'redirect') {
     // The 302 carries a bearer capability in its query string, so it is not
     // content and must not be treated as any: `no-store` keeps it out of every

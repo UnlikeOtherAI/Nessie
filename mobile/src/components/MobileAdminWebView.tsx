@@ -6,10 +6,13 @@ import { View } from 'react-native'
 import { nativeAdminCacheMessage, nativeAdminDocumentSource, respondToPreviewBlock } from '../../modules/nessie-admin-cache'
 import WebView from 'react-native-webview'
 import type {
+  WebViewTerminatedEvent,
+  WebViewRenderProcessGoneEvent,
   ShouldStartLoadRequest,
   WebViewErrorEvent,
   WebViewHttpErrorEvent,
   WebViewMessageEvent,
+  WebViewNavigationEvent,
 } from 'react-native-webview/lib/WebViewTypes'
 import { INJECTED } from '../lib/webview-inject'
 import {
@@ -43,7 +46,8 @@ type Props = {
   onLoadStart: (url: string) => void
   onMessage: (event: WebViewMessageEvent) => void
   onOpenWindow: (targetUrl: string) => void
-  onRenderProcessGone: () => void
+  onContentProcessDidTerminate: (event: WebViewTerminatedEvent) => void
+  onRenderProcessGone: (event: WebViewRenderProcessGoneEvent) => void
   onShouldStartLoadWithRequest: (request: ShouldStartLoadRequest) => boolean
   pendingPushPath: string | null
   platform: string
@@ -71,6 +75,7 @@ export const MobileAdminWebView = ({
   onLoadStart,
   onMessage,
   onOpenWindow,
+  onContentProcessDidTerminate,
   onRenderProcessGone,
   onShouldStartLoadWithRequest,
   pendingPushPath,
@@ -136,7 +141,7 @@ export const MobileAdminWebView = ({
       // navigation away from the admin must not inherit the microphone.
       mediaCapturePermissionGrantType="grantIfSameHostElsePrompt"
       mediaPlaybackRequiresUserAction={false}
-      onContentProcessDidTerminate={() => webRef.current?.reload()}
+      onContentProcessDidTerminate={onContentProcessDidTerminate}
       onError={onError}
       onHttpError={onHttpError}
       onLoadEnd={endLoad}

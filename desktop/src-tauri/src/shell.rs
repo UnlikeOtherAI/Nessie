@@ -5,7 +5,11 @@ use tauri::{Manager, Theme, WebviewWindow};
 
 /// The desktop frame the admin paints is decided by the shell, never by a user
 /// agent string, so the platform is published before any other init script runs.
-const DESKTOP_INIT_SCRIPT: &str = include_str!("desktop_notifications_init.js");
+const DESKTOP_INIT_SCRIPT: &str = concat!(
+    include_str!("desktop_telemetry_init.js"),
+    "\n;\n",
+    include_str!("desktop_notifications_init.js")
+);
 
 /// Windows has no dock badge; its taskbar button carries a small overlay icon.
 #[cfg(windows)]
@@ -33,11 +37,25 @@ pub fn desktop_platform() -> &'static str {
 
 /// The platform literal is injected as JSON so the value can never terminate the
 /// assignment it sits in, whatever a future platform name looks like.
-pub fn desktop_init_script(platform: &str, admin_origin: &str) -> String {
+pub fn distribution(platform: &str, identifier: &str) -> &'static str {
+    match (platform, identifier) {
+        ("linux", _) => "linux",
+        ("macos", "com.km.nessie") => "appstore",
+        _ => "direct",
+    }
+}
+
+pub fn desktop_init_script(platform: &str, admin_origin: &str, version: &str, identifier: &str) -> String {
     let literal = serde_json::to_string(platform)
         .expect("a platform literal must serialize as a JSON string");
+    let metadata = serde_json::json!({
+        "surface": "desktop-tauri",
+        "os": platform,
+        "version": version,
+        "distribution": distribution(platform, identifier),
+    });
     format!(
-        "window.__nessieLocalDictation = true;\nwindow.__nessieNativeDictationControls = true;\nwindow.__nessieDesktopPlatform = {literal};\nwindow.__nessieNativeAdminOrigin = {};\nwindow.__nessieDirectUpdater = {};\nwindow.__nessieAppStore = {};\n{DESKTOP_INIT_SCRIPT}",
+        "window.__nessieLocalDictation = true;\nwindow.__nessieNativeDictationControls = true;\nwindow.__nessieDesktopPlatform = {literal};\nwindow.__nessieDesktopShell = Object.freeze({metadata});\nwindow.__nessieNativeAdminOrigin = {};\nwindow.__nessieDirectUpdater = {};\nwindow.__nessieAppStore = {};\n{DESKTOP_INIT_SCRIPT}",
         serde_json::to_string(admin_origin.trim_end_matches('/'))
             .expect("the admin origin must serialize"),
         cfg!(feature = "direct-updater"),
@@ -71,12 +89,7 @@ pub fn parse_css_colour(value: &str) -> Option<Color> {
             .map(|character| character.to_digit(16).map(|digit| digit as u8))
             .collect::<Option<_>>()?;
         return match digits.len() {
-            3 => Some(Color(
-                digits[0] * 17,
-                digits[1] * 17,
-                digits[2] * 17,
-                255,
-            )),
+            3 => Some(Color(digits[0] * 17, digits[1] * 17, digits[2] * 17, 255)),
             6 => Some(Color(
                 digits[0] * 16 + digits[1],
                 digits[2] * 16 + digits[3],
@@ -91,7 +104,9 @@ pub fn parse_css_colour(value: &str) -> Option<Color> {
         .strip_prefix("rgba(")
         .or_else(|| value.strip_prefix("rgb("))?
         .strip_suffix(')')?;
-    let mut parts = inner.split([',', '/', ' ']).filter(|part| !part.trim().is_empty());
+    let mut parts = inner
+        .split([',', '/', ' '])
+        .filter(|part| !part.trim().is_empty());
     let mut channel = || -> Option<f32> { parts.next()?.trim().parse::<f32>().ok() };
     let (red, green, blue) = (channel()?, channel()?, channel()?);
     // The alpha a translucent overlay would carry is dropped rather than
@@ -155,21 +170,31 @@ pub fn desktop_set_chrome(
 /// platform that cannot show one answers `false` instead of failing the call.
 #[tauri::command]
 pub fn desktop_set_badge(window: WebviewWindow, count: Option<i64>) -> bool {
-    let count = count.filter(|value| *value > 0);
+    #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
+    {
+        set_supported_badge(window, count.filter(|value| *value > 0))
+            .inspect_err(|_| {
+                crate::telemetry::capture_fault("notifications_bridge", "badge", "update", sentry::Level::Warning);
+            })
+            .is_ok()
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
+    {
+        let _ = (window, count);
+        false
+    }
+}
+
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
+fn set_supported_badge(window: WebviewWindow, count: Option<i64>) -> tauri::Result<()> {
     #[cfg(windows)]
     {
-        let icon = match count {
-            Some(_) => match tauri::image::Image::from_bytes(BADGE_OVERLAY_ICON) {
-                Ok(image) => Some(image),
-                Err(_) => return false,
-            },
-            None => None,
-        };
-        window.set_overlay_icon(icon).is_ok()
+        let icon = count.map(|_| tauri::image::Image::from_bytes(BADGE_OVERLAY_ICON)).transpose()?;
+        window.set_overlay_icon(icon)
     }
     #[cfg(not(windows))]
     {
-        window.set_badge_count(count).is_ok()
+        window.set_badge_count(count)
     }
 }
 
@@ -202,7 +227,7 @@ mod tests {
 
     #[test]
     fn publishes_the_platform_before_the_existing_init_scripts_run() {
-        let script = desktop_init_script("linux", "https://app.nessie.works");
+        let script = desktop_init_script("linux", "https://app.nessie.works", "1.2.3", "com.unlikeotherai.nessie.desktop");
         let published = script
             .find("window.__nessieDesktopPlatform = \"linux\";")
             .expect("the platform must be published");
@@ -216,7 +241,7 @@ mod tests {
 
     #[test]
     fn publishes_direct_update_availability_before_the_admin_loads() {
-        let script = desktop_init_script("linux", "https://app.nessie.works");
+        let script = desktop_init_script("linux", "https://app.nessie.works", "1.2.3", "com.unlikeotherai.nessie.desktop");
         assert!(script.contains(&format!(
             "window.__nessieDirectUpdater = {};",
             cfg!(feature = "direct-updater")
@@ -225,11 +250,35 @@ mod tests {
 
     #[test]
     fn publishes_whether_this_is_the_app_store_build_before_the_admin_loads() {
-        let script = desktop_init_script("macos", "https://app.nessie.works");
+        let script = desktop_init_script("macos", "https://app.nessie.works", "1.2.3", "com.km.nessie");
         assert!(script.contains(&format!(
             "window.__nessieAppStore = {};",
             cfg!(feature = "app-store")
         )));
+    }
+
+    #[test]
+    fn publishes_the_bundle_version_and_distribution_to_the_webview() {
+        let appstore: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.appstore.conf.json")).unwrap();
+        let store_identifier = appstore["identifier"].as_str().unwrap();
+        for (os, identifier, distribution) in [
+            ("macos", store_identifier, "appstore"),
+            ("macos", "com.unlikeotherai.nessie.desktop", "direct"),
+            ("windows", "com.unlikeotherai.nessie.desktop", "direct"),
+            ("linux", "com.unlikeotherai.nessie.desktop", "linux"),
+        ] {
+            let script = desktop_init_script(os, "https://app.nessie.works", "1.2.3", identifier);
+            let (_, metadata) = script
+                .split_once("window.__nessieDesktopShell = Object.freeze(")
+                .unwrap();
+            let (metadata, _) = metadata.split_once(");").unwrap();
+            let metadata: serde_json::Value = serde_json::from_str(metadata).unwrap();
+            assert_eq!(metadata["surface"], "desktop-tauri");
+            assert_eq!(metadata["os"], os);
+            assert_eq!(metadata["version"], "1.2.3");
+            assert_eq!(metadata["distribution"], distribution);
+        }
     }
 
     // Tauri merges a platform config over the base one with RFC 7396 JSON Merge
@@ -309,11 +358,23 @@ mod tests {
     #[test]
     fn reads_every_colour_shape_a_css_custom_property_arrives_in() {
         assert_eq!(parse_css_colour("#0b172a"), Some(Color(11, 23, 42, 255)));
-        assert_eq!(parse_css_colour("  #FFF  "), Some(Color(255, 255, 255, 255)));
-        assert_eq!(parse_css_colour("rgb(11, 23, 42)"), Some(Color(11, 23, 42, 255)));
-        assert_eq!(parse_css_colour("rgb(11 23 42)"), Some(Color(11, 23, 42, 255)));
+        assert_eq!(
+            parse_css_colour("  #FFF  "),
+            Some(Color(255, 255, 255, 255))
+        );
+        assert_eq!(
+            parse_css_colour("rgb(11, 23, 42)"),
+            Some(Color(11, 23, 42, 255))
+        );
+        assert_eq!(
+            parse_css_colour("rgb(11 23 42)"),
+            Some(Color(11, 23, 42, 255))
+        );
         // The window behind the webview has nothing to blend with, so alpha goes.
-        assert_eq!(parse_css_colour("rgba(11, 23, 42, 0.5)"), Some(Color(11, 23, 42, 255)));
+        assert_eq!(
+            parse_css_colour("rgba(11, 23, 42, 0.5)"),
+            Some(Color(11, 23, 42, 255))
+        );
     }
 
     #[test]

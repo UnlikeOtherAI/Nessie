@@ -1,6 +1,8 @@
+import { createRealtimePruner } from './realtime-replay.js'
+import type { RealtimeReplayPage } from './realtime-publish.js'
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import type { ClientConfig, Notification, Pool } from 'pg'
 import { Client } from 'pg'
-import { withSweepLock } from '@nessie/db'
 import {
   DocumentSseEventSchema,
   SseEventSchema,
@@ -13,14 +15,11 @@ import {
 import {
   buildDocumentEnvelope,
   buildSheetOpsEvent,
-  mapRealtimeEventRow,
   mapThreadStreamEvent,
   notifyRealtime,
   resolveRealtimeNotification,
-  type RealtimeEventRow,
   type RealtimeNotificationEnvelope,
   type RealtimeNotificationPayload,
-  type RealtimeReplayPage,
   type ThreadStreamEvent,
   type ThreadStreamEventRow,
   type WsEventMessage,
@@ -180,24 +179,16 @@ export class PgRealtimeTransport {
    */
   private notificationChain: Promise<void> = Promise.resolve()
   private reconnectTimer: NodeJS.Timeout | null = null
-  /**
-   * Earliest moment this replica will ask the database whether a prune is due.
-   *
-   * An optimisation, and only an optimisation: it can make this replica ask
-   * *less* often, never decide that a prune should happen. The authority is
-   * the `realtime_prune_state` row — losing that distinction is the exact bug
-   * this file was changed to fix, because the in-process `lastPruneAt` it
-   * replaced was a per-replica clock pretending to be the cluster's. Zeroed by
-   * a restart, wrong under clock skew, and none of that matters: the worst it
-   * can do either way is cost one extra lock probe.
-   */
-  private nextPruneProbeAt = 0
+  private nextReconnectFaultAt = 0
+  private readonly pruneReplayLogs: () => Promise<void>
 
   constructor(
     private readonly pool: Pool,
     private readonly connectionConfig: string | ClientConfig,
     private readonly channel = DEFAULT_NOTIFICATION_CHANNEL,
-  ) {}
+  ) {
+    this.pruneReplayLogs = createRealtimePruner(pool)
+  }
 
   /**
    * The Postgres channel this transport notifies on. Read by a process that
@@ -221,6 +212,8 @@ export class PgRealtimeTransport {
       this.reconnectTimer = null
     }
     if (!this.listenerClient) {
+      // Pending LISTEN owns its socket and will end it when it sees listenerClosed.
+      await this.listenerConnectPromise?.catch(() => undefined)
       return
     }
 
@@ -299,7 +292,13 @@ export class PgRealtimeTransport {
         return
       }
 
-      void this.listen(this.notificationHandler).catch(() => {
+      void this.listen(this.notificationHandler).catch((error: unknown) => {
+        if (this.listenerClosed) return
+        const now = Date.now()
+        if (now >= this.nextReconnectFaultAt) {
+          this.nextReconnectFaultAt = now + 60_000
+          captureNodeFault(error, { component: 'runtime', phase: 'realtime', faultCode: 'listen_reconnect_failed' })
+        }
         this.scheduleReconnect()
       })
     }, RECONNECT_DELAY_MS)
@@ -328,6 +327,7 @@ export class PgRealtimeTransport {
       return
     }
 
+    let installedListener = false
     this.listenerConnectPromise = (async () => {
       const client = new Client(this.connectionConfig)
       const handleDisconnect = () => {
@@ -369,9 +369,14 @@ export class PgRealtimeTransport {
             // fan-out. A rejection here is caught on its own promise because
             // this one runs outside any `try` — an unhandled rejection ends the
             // process on Node 22.
-            void Promise.resolve(onNotification(payload)).catch(() => undefined)
+            void Promise.resolve().then(() => onNotification(payload)).catch((error: unknown) => {
+              captureNodeFault(error, { component: 'runtime', phase: 'realtime', faultCode: 'fanout_failed' })
+            })
           })
-          .catch(() => {
+          .catch((error: unknown) => {
+            captureNodeFault(error, {
+              component: 'runtime', phase: 'realtime', faultCode: 'notification_reread_failed',
+            })
             // The row could not be read back. What recovers it is the durable
             // row, re-read by a REST bootstrap on the thread lane — not replay,
             // which any later delivered event moves the watermark past. The
@@ -383,7 +388,12 @@ export class PgRealtimeTransport {
       try {
         await client.connect()
         await client.query(`LISTEN ${this.channel}`)
+        if (this.listenerClosed) {
+          await client.end()
+          return
+        }
         this.listenerClient = client
+        installedListener = true
         const recovered = this.hasListened
         this.hasListened = true
         if (recovered) {
@@ -392,8 +402,9 @@ export class PgRealtimeTransport {
           // that just succeeded: live delivery is working again either way, and
           // the connections this could not repair are exactly as behind as they
           // were before the attempt.
-          await Promise.resolve(this.listenOptions.onListenRecovered?.()).catch(
+          await Promise.resolve().then(() => this.listenOptions.onListenRecovered?.()).catch(
             (error: unknown) => {
+              captureNodeFault(error, { component: 'runtime', phase: 'realtime', faultCode: 'recovery_reread_failed' })
               console.error('[realtime] backlog re-read after LISTEN recovery failed', error)
             },
           )
@@ -409,6 +420,9 @@ export class PgRealtimeTransport {
       await this.listenerConnectPromise
     } finally {
       this.listenerConnectPromise = null
+      if (installedListener && !this.listenerClient && !this.listenerClosed) {
+        this.scheduleReconnect()
+      }
     }
   }
 
@@ -455,86 +469,6 @@ export class PgRealtimeTransport {
       sequence: 0,
       threadId,
       ts: new Date().toISOString(),
-    })
-  }
-
-  /**
-   * Delete both replay logs past retention, once a minute for the whole
-   * cluster.
-   *
-   * `thread_stream_events` is retained by this sweep and not by one of its own
-   * (audit 2.3: it was never pruned at all). The two tables are the same thing
-   * on two lanes — the durable log a reconnecting client replays from — so they
-   * get one window, one cadence and one leader rather than a second policy that
-   * could drift out of step with this one. A single claim covers both: a
-   * cadence row per table would let one lane's retention run while the other's
-   * did not, for no benefit.
-   *
-   * Two guards, because they answer different questions (horizontal-scaling
-   * invariant 2, audit 2.3). `withSweepLock` answers *who*: the DELETE has no
-   * index on `created_at` alone, so it is a sequential scan, and two replicas
-   * running it at once is the contention worth avoiding. The
-   * `realtime_prune_state` row answers *whether it is due*, and it has to be a
-   * row rather than the field it replaced: `lastPruneAt` was per process, so
-   * the "once a minute" was really once a minute *per replica*, and it reset
-   * to zero on every restart. The clock is read from `now()` on the server for
-   * the same reason — replica clocks are not the cluster's clock.
-   *
-   * The claim is a single conditional upsert: it returns a row only when it
-   * moved the watermark, which is also what creates the row the first time.
-   *
-   * `nextPruneProbeAt` in front of all of it is a pre-filter, not a second
-   * authority. This runs after every durable ws publish, and without it each
-   * one would borrow a pooled connection and run a lock probe — a new cost and
-   * a new stall point on the realtime hot path, on a pool of about ten
-   * connections. With it a replica touches the database about once a minute;
-   * whether a prune is actually *due* is still decided by the row, so two
-   * replicas whose timers drift apart, or one that just restarted with a zero
-   * here, cannot prune more often than the cadence the cluster agrees on.
-   */
-  private async pruneReplayLogs(): Promise<void> {
-    const now = Date.now()
-    if (now < this.nextPruneProbeAt) {
-      return
-    }
-    // Advanced before the await, so a burst of concurrent publishes probes
-    // once rather than once each, and advanced even when the probe finds the
-    // prune not due — the answer would be the same a millisecond later.
-    this.nextPruneProbeAt = now + REALTIME_EVENT_PRUNE_INTERVAL_MS
-
-    await withSweepLock(this.pool, REALTIME_PRUNE_LOCK, async () => {
-      const claimed = await this.pool.query(
-        `
-          INSERT INTO realtime_prune_state (id, pruned_at)
-          VALUES ($1, now())
-          ON CONFLICT (id) DO UPDATE SET pruned_at = now()
-            WHERE realtime_prune_state.pruned_at < now() - make_interval(secs => $2)
-          RETURNING pruned_at
-        `,
-        [REALTIME_PRUNE_STATE_ID, REALTIME_EVENT_PRUNE_INTERVAL_MS / 1000],
-      )
-      if (claimed.rowCount === 0) {
-        return
-      }
-
-      // The cutoff is computed by the server, for the same reason the cadence
-      // is: a replica whose clock runs fast would otherwise delete events
-      // younger than the retention window, and a client reconnecting inside
-      // that window would replay across a gap it cannot detect.
-      await this.pool.query(
-        'DELETE FROM realtime_events WHERE created_at < now() - make_interval(secs => $1)',
-        [REALTIME_EVENT_RETENTION_MS / 1000],
-      )
-      // The thread lane, under the same claim, the same window and the same
-      // server clock. It is by far the larger of the two — one row per streamed
-      // token — which is why the migration beside this change gives it the
-      // `created_at` index `realtime_events` does not have: the cadence that
-      // makes a sequential scan acceptable there would not make one acceptable
-      // here.
-      await this.pool.query(
-        'DELETE FROM thread_stream_events WHERE created_at < now() - make_interval(secs => $1)',
-        [REALTIME_EVENT_RETENTION_MS / 1000],
-      )
     })
   }
 

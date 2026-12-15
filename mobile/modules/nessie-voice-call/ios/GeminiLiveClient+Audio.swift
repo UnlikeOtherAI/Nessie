@@ -232,7 +232,7 @@ extension GeminiLiveClient {
             if shouldCapture { try startCapture() }
         } catch {
             stopAudioEngines()
-            onEvent?(.failed("Audio stopped after \(reason): \(error.localizedDescription)"))
+            onEvent?(.failed("The call audio stopped.", .unexpected(error, during: .audio)))
         }
     }
 

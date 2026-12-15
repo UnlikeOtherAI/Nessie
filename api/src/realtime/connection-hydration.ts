@@ -1,6 +1,8 @@
 import type { createSseSessionLifetime } from './sse-session-lifetime.js'
 import type { PgRealtimeTransport } from '@nessie/runtime'
 
+import { captureApiFault } from '../lib/api-faults.js'
+
 import {
   formatRealtimeGapEvent,
   formatSseEvent,
@@ -164,6 +166,7 @@ export const createConnectionHydration = (input: {
       try {
         await hydrateThreadConnection(connection)
       } catch (error) {
+        captureApiFault(error, 'realtime', 'realtime_replay_failed')
         // Reconnect through request admission if replay or its authorization failed.
         input.sessions.close(connection)
         logger.warn(
@@ -181,6 +184,7 @@ export const createConnectionHydration = (input: {
       try {
         await hydrateUserConnection(connection)
       } catch (error) {
+        captureApiFault(error, 'realtime', 'realtime_replay_failed')
         input.sessions.close(connection)
         logger.warn(
           { err: String(error), lane: 'user', userId: connection.userId },

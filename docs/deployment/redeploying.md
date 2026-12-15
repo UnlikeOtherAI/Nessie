@@ -261,6 +261,11 @@ being built had not added. The image still fails on a locale chunk that would
 deadlock the first render. See
 [hosted admin delivery](../standards/build-and-release.md#hosted-admin-delivery-and-the-bundle-budget).
 
+The public web image receives its own optional `NESSIE_WEB_SENTRY_DSN` as
+`VITE_WEB_SENTRY_DSN`. The hosted browser builds tag events with the image build's
+source revision and production environment.
+
+
 Deploy's `build` job downloads from the **selected trusted successful CI run
 ID**, which can differ from the event that woke Deploy. It loads each image,
 checks its revision label against the commit that run built (the gated SHA, or
@@ -277,6 +282,11 @@ new revisions never rebuild silently when an artifact is unavailable.
 
 The `deploy` job then logs the host into GHCR with the run's own
 short-lived `GITHUB_TOKEN`, and `redeploy.sh` **pulls** those images.
+The workflow supplies the app image's build SHA as `SENTRY_RELEASE` and
+`production` as `SENTRY_ENVIRONMENT` to Compose. For an identical-tree
+promotion, the API and worker report the branch build SHA even though the
+registry tag names the gated main commit. Compose gives the worker 50 seconds
+to drain, settle, tear down and flush fault reports on shutdown.
 
 ### Artifact storage
 

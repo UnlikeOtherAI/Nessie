@@ -11,6 +11,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { createRequire } from 'node:module'
+import { CliExpectedError } from './expected-error.js'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { deriveRuntimeCapabilities, loadConfig, type NessieConfig } from '@nessie/config'
@@ -316,7 +317,7 @@ const waitForHttp = async (url: string, service: ServiceEntry, timeoutMs = 180_0
     await wait(500)
   }
 
-  throw new Error(`Timed out waiting for ${url}`)
+  throw new CliExpectedError(`Timed out waiting for ${url}`)
 }
 
 const waitForLogMatch = async (

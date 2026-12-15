@@ -18,6 +18,7 @@
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json --incremental --tsBuildInfoFile .artifacts/typecheck.tsbuildinfo"
   },
   "dependencies": {
+    "@nessie/error-reporting": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@nessie/runtime": "workspace:*"
   },

@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 /**
  * Binds the dashboard services to this deployment's real resources: the
  * encrypted secret store, the egress deny-list, and the file chokepoint.
@@ -37,7 +38,9 @@ export const createDashboardCredentialStore = (
       return resolver.resolve(ref)
     },
     delete: async (ref) => {
-      await prisma.mcpOAuthSecret.deleteMany({ where: { ref } }).catch(() => undefined)
+      await prisma.mcpOAuthSecret.deleteMany({ where: { ref } }).catch((error: unknown) => {
+        captureApiFault(error, 'dashboard', 'dashboard_credential_delete_failed')
+      })
     },
   }
 }

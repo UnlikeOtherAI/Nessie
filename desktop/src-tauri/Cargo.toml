@@ -33,6 +33,7 @@ ed25519-dalek = { version = "3.0.0", features = ["rand_core"] }
 keyring = "4.2.0"
 libc = "0.2"
 getrandom = { version = "0.4", features = ["sys_rng"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
 # The Windows release-provenance decision, shared with the executor service and
 # tray so all three binaries answer "is this a pinned release?" the same way.
 nessie-windows-provenance = { path = "../../executor/windows-provenance" }

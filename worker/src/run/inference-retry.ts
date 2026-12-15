@@ -5,6 +5,7 @@
 // budget. The loop calls it once per iteration and reads the result.
 
 import type { InferenceResult, ProviderMessage } from '@nessie/runtime'
+import { captureWorkerRemoteFault, remoteFaultStatus } from '../instrument.js'
 import { classifyError, resolveRecovery, type RetryBudget } from './error-classification.js'
 import { isInferenceAbortedError } from './inference-abort.js'
 
@@ -69,9 +70,15 @@ export const callInferenceWithRetry = async <Result extends InferenceResult>(
         throw error
       }
 
-      // Failure handling persists a display key and ends the run as failed.
-      // A provider refusal must never become a synthetic model answer.
-      if (recovery.action === 'surface_error') throw error
+      if (recovery.action === 'surface_error') {
+        const status = remoteFaultStatus(error)
+        if (status !== undefined && status >= 500 && status <= 599) {
+          captureWorkerRemoteFault(error, 'run', 'terminal_upstream_5xx')
+        } else if (reason === 'transient' || reason === 'timeout' || reason === 'overloaded' || reason === 'format') {
+          captureWorkerRemoteFault(error, 'run', 'inference_recovery_exhausted')
+        }
+        throw error
+      }
 
       throw error
     }

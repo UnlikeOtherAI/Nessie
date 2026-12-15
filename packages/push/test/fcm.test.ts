@@ -133,17 +133,61 @@ test('UNREGISTERED → deadToken true', async () => {
   assert.equal(result.error, 'UNREGISTERED')
 })
 
-test('INVALID_ARGUMENT → deadToken true', async () => {
-  const { fetch } = scriptedFetch((call) =>
-    call.url.endsWith('/token')
+test('INVALID_ARGUMENT only prunes tokens when validation identifies the token field alone', async () => {
+  for (const [fields, failure] of [
+    [[], 'rejected'],
+    [['message.data[0].value'], 'payload'],
+    [['message.token', 'message.data[0].value'], 'payload'],
+    [['message.token'], 'dead_token'],
+  ] as const) {
+    const { fetch } = scriptedFetch((call) =>
+      call.url.endsWith('/token') ? tokenOk : jsonResponse(400, {
+        error: {
+          status: 'INVALID_ARGUMENT',
+          details: [{
+            '@type': 'type.googleapis.com/google.rpc.BadRequest',
+            fieldViolations: fields.map((field) => ({ field, description: 'private-content' })),
+          }],
+        },
+      }),
+    )
+    const result = await new FcmClient(creds(), fetch).send({ token: 'dev' }, { title: 'T', body: 'B' })
+    assert.equal(result.deadToken, failure === 'dead_token')
+    assert.equal(result.failure, failure)
+    assert.equal(result.error, 'INVALID_ARGUMENT')
+  }
+})
+
+test('classifies token exchange and delivery throttling separately from provider outages', async () => {
+  const credentials = creds()
+  for (const phase of ['token', 'delivery']) {
+    const { fetch } = scriptedFetch(({ url }) => url.endsWith('/token') && phase === 'delivery'
       ? tokenOk
-      : jsonResponse(400, { error: { status: 'INVALID_ARGUMENT' } }),
-  )
-  const result = await new FcmClient(creds(), fetch).send(
-    { token: 'dev' },
-    { title: 'T', body: 'B' },
-  )
-  assert.equal(result.deadToken, true)
+      : jsonResponse(429, { error: { status: 'RESOURCE_EXHAUSTED' } }))
+    const result = await new FcmClient(credentials, fetch).send({ token: 'dev' }, { title: 'T', body: 'B' })
+    assert.equal(result.failure, 'throttled')
+  }
+})
+
+test('aborts OAuth and delivery requests whose response bodies stall', async () => {
+  const credentials = creds()
+  for (const phase of ['token', 'delivery']) {
+    let stalledSignal: AbortSignal | undefined
+    const fetch: FetchLike = async (url, init) => {
+      if (url.endsWith('/token') && phase === 'delivery') return tokenOk
+      return {
+        status: 200,
+        text: () => {
+          stalledSignal = init.signal
+          return new Promise(() => {})
+        },
+      }
+    }
+    const result = await new FcmClient(credentials, fetch, Date.now, 25)
+      .send({ token: 'dev' }, { title: 'T', body: 'B' })
+    assert.equal(result.failure, 'transport')
+    assert.equal(stalledSignal?.aborted, true)
+  }
 })
 
 test('other error → ok false, not dead', async () => {
@@ -158,6 +202,7 @@ test('other error → ok false, not dead', async () => {
   )
   assert.equal(result.ok, false)
   assert.equal(result.deadToken, false)
+  assert.equal(result.failure, 'provider')
   assert.equal(result.error, 'INTERNAL')
 })
 
@@ -181,9 +226,9 @@ test('access token is cached across sends and reused until expiry', async () => 
   assert.equal(calls.filter((c) => c.url.endsWith('/token')).length, 2)
 })
 
-test('token exchange failure → ok false, status 0', async () => {
+test('token exchange failure returns a credential classification and a safe summary', async () => {
   const { fetch } = scriptedFetch(() =>
-    jsonResponse(401, { error: { status: 'UNAUTHENTICATED', message: 'bad jwt' } }),
+    jsonResponse(401, { error_description: 'echoed assertion and private-key material' }),
   )
   const result = await new FcmClient(creds(), fetch).send(
     { token: 'dev' },
@@ -192,7 +237,8 @@ test('token exchange failure → ok false, status 0', async () => {
   assert.equal(result.ok, false)
   assert.equal(result.status, 0)
   assert.equal(result.deadToken, false)
-  assert.match(result.error ?? '', /token exchange failed/)
+  assert.equal(result.failure, 'credentials')
+  assert.equal(result.error, 'FCM token exchange failed (401)')
 })
 
 test('default transport refuses to follow redirects (a 307 is not replayed)', async () => {

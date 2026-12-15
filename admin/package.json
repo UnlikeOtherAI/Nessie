@@ -608,6 +608,7 @@
     "@nessie/client-core": "workspace:*",
     "@nessie/config": "workspace:*",
     "@nessie/newsletter-designs": "workspace:*",
+    "@nessie/error-reporting": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@nessie/screen-bar": "workspace:*",
     "@nessie/sign-in-surface": "workspace:*",

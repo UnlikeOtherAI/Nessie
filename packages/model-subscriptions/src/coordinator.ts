@@ -1,9 +1,9 @@
 import { assertServerSubscriptionProvider } from './retirement.js'
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import { Prisma } from '@prisma/client'
 import type {
   ModelSubscription,
   ModelSubscriptionHealthReason,
-  PrismaClient,
 } from '@prisma/client'
 import { requireSubscriptionAdapter } from './adapters.js'
 import type { SubscriptionSecretStore } from './secret-store.js'
@@ -53,12 +53,6 @@ export type ResolvedSubscriptionCredential = {
   runtimeProvider: SubscriptionProviderAdapter['transport']['runtimeProvider']
 }
 
-export type SubscriptionCoordinatorDeps = {
-  prisma: PrismaClient
-  secretStore: SubscriptionSecretStore | null
-  now?: () => Date
-}
-
 const requireStore = (deps: SubscriptionCoordinatorDeps): SubscriptionSecretStore => {
   if (!deps.secretStore) {
     throw new ModelSubscriptionError(
@@ -71,14 +65,6 @@ const requireStore = (deps: SubscriptionCoordinatorDeps): SubscriptionSecretStor
 }
 
 const nowOf = (deps: SubscriptionCoordinatorDeps): Date => deps.now?.() ?? new Date()
-
-/**
- * The vault secret name for a link. Derived from the subscription id, so it is
- * stable across rotations, unguessable from a user id alone, and recoverable
- * for cleanup after the row is gone.
- */
-export const subscriptionSecretName = (subscriptionId: string): string =>
-  `model-subscription-${subscriptionId}`
 
 /**
  * Load a subscription and prove it may be spent right now.
@@ -164,7 +150,11 @@ const releaseRefreshClaim = async (
 ): Promise<void> => {
   await deps.prisma.modelSubscription
     .updateMany({ data: { refreshClaimedAt: null }, where: { id: subscriptionId } })
-    .catch(() => undefined)
+    .catch((error: unknown) => {
+      captureNodeFault(error, {
+        component: 'model-subscriptions', phase: 'refresh', faultCode: 'refresh_claim_release_failed',
+      })
+    })
 }
 
 const shouldRefresh = (
@@ -459,52 +449,7 @@ export const linkSubscription = async (
   return { created: !existing, subscription }
 }
 
-/**
- * Disconnect a link.
- *
- * The tombstone is written in the SAME transaction that removes the pointer,
- * because a cascade that deletes the row without it would strand a live refresh
- * token in the vault that nothing can address any more. The sweep then deletes
- * it idempotently.
- */
-export const disconnectSubscription = async (
-  deps: SubscriptionCoordinatorDeps,
-  input: { subscriptionId: string; organizationId: string; userId?: string },
-): Promise<void> => {
-  const subscription = await deps.prisma.modelSubscription.findFirst({
-    where: {
-      id: input.subscriptionId,
-      organizationId: input.organizationId,
-      ...(input.userId ? { userId: input.userId } : {}),
-    },
-  })
-  if (!subscription) {
-    throw new ModelSubscriptionError(
-      SUBSCRIPTION_ERROR_CODES.NOT_FOUND,
-      'That personal subscription is no longer linked.',
-    )
-  }
-  const name = subscriptionSecretName(subscription.id)
-  await deps.prisma.$transaction([
-    deps.prisma.modelSubscriptionVaultTombstone.create({
-      data: {
-        organizationId: subscription.organizationId,
-        userId: subscription.userId,
-        vaultSecretName: name,
-      },
-    }),
-    // Agents keep their row and lose the pointer (SetNull). The run-time gate
-    // then refuses with a named remedy, which is what a person expects to see.
-    deps.prisma.modelSubscriptionCredential.deleteMany({
-      where: { subscriptionId: subscription.id },
-    }),
-    deps.prisma.modelSubscription.update({
-      data: { healthReason: 'ok', status: 'disconnected' },
-      where: { id: subscription.id },
-    }),
-  ])
-  await sweepSubscriptionVaultTombstones(deps, { limit: 10 })
-}
+export { disconnectSubscription, sweepSubscriptionVaultTombstones } from './subscription-retirement.js'
 
 /**
  * Delete vault secrets whose pointers are gone. Idempotent by construction: an
@@ -531,6 +476,7 @@ export const sweepSubscriptionVaultTombstones = async (
       })
       deleted += 1
     } catch (error) {
+      captureNodeFault(error, { component: 'model-subscriptions', phase: 'vault', faultCode: 'tombstone_delete_failed' })
       await deps.prisma.modelSubscriptionVaultTombstone
         .update({
           data: {
@@ -585,3 +531,5 @@ export const subscriptionTombstoneCount = async (
   )
   return Number(rows[0]?.count ?? 0)
 }
+
+export { subscriptionSecretName, type SubscriptionCoordinatorDeps } from './subscription-store-contract.js'

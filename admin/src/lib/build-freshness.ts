@@ -1,4 +1,5 @@
 import { isNativeShell } from './tenant-navigation'
+import { reportAdminFault } from './error-reporting-client'
 
 const BUILD_CHECK_INTERVAL_MS = 5 * 60 * 1000
 const RELOAD_MARKER = 'nessie.buildFreshnessReloaded'
@@ -146,6 +147,7 @@ export const installBuildFreshnessCheck = () => {
   window.addEventListener('vite:preloadError', (event) => {
     if (!isStaleBuildError((event as Event & { payload?: unknown }).payload)) return
     void reloadIfBuildChanged(currentSignature, fetchLatestAssetSignature)
+    if (!isStaleBuildReloadPending()) reportAdminFault(error, 'chunk-load', { faultCode: 'chunk_preload_failed' })
   })
 
   let checking = false

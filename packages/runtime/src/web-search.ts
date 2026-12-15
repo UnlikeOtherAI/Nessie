@@ -74,6 +74,7 @@ export type WebSearchOptions = {
   fetchImpl?: typeof fetch
   ledgerIdentity: LedgerIdentityService | null | undefined
   page?: number
+  signal?: AbortSignal
   toolCallId: string
 }
 
@@ -179,7 +180,10 @@ export const runWebSearch = async (
       // The one body both routes accept: the Purpose API's request schema is
       // strict, so nothing beyond these three fields may be sent.
       body: JSON.stringify({ q: trimmedQuery, num: count, page }),
-      signal: AbortSignal.timeout(LEDGER_SEARCH_TIMEOUT_MS),
+      signal: AbortSignal.any([
+        AbortSignal.timeout(LEDGER_SEARCH_TIMEOUT_MS),
+        ...(options.signal ? [options.signal] : []),
+      ]),
     })
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error)

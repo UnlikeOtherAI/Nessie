@@ -1,3 +1,4 @@
+import { reportAdminFault } from '../../lib/error-reporting-client'
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { ApiClientError } from '@nessie/client-core'
 import type { VoiceSessionCredential } from '@nessie/schemas'
@@ -141,7 +142,8 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
       cancelCreditEnding()
       scheduleRotation()
       renewed = true
-    } catch (error) {
+      } catch (error) {
+      if (!disposed) reportAdminFault(error, 'voice', { faultCode: 'voice_rotation_failed' })
       prepared?.cancel({ keepStream: true })
       if (disposed || state.phase !== 'live' || !credential) return
       const left = Date.parse(credential.expiresAt) - Date.now()
@@ -439,6 +441,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
         }
         if (credential.transport !== 'fish-websocket') scheduleRotation()
       } catch (error) {
+        if (current()) reportAdminFault(error, 'voice', { faultCode: 'voice_start_failed' })
         preparedOffer?.cancel({ keepStream: true })
         if (!current()) return
         if (credential) void deps.api.endSession(credential.voiceSessionId).catch(() => undefined)

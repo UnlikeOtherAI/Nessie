@@ -1,3 +1,5 @@
+import { setTimeout as delay } from 'node:timers/promises'
+import { captureWorkerRemoteFault } from '../../instrument.js'
 import { CAPTURE_TIMEOUT_MS, captureSessionTabs, type CloudBrowserDeps } from '@nessie/browser-cloud'
 
 import { acquireCdp, type SessionPoolDeps } from './session-pool.js'
@@ -18,7 +20,8 @@ export const captureTabsOverPoolSocket = async (
     if (!cdp) return false
     // The ring opens the session's secure entries, so a saved address is scrubbed of them.
     return await captureSessionTabs(deps.prisma, { cdp, encryptionSecret: deps.encryptionSecret, sessionId })
-  } catch {
+  } catch (error) {
+    captureWorkerRemoteFault(error, 'browser_cloud', 'tab_capture_failed')
     return false
   }
 }
@@ -53,8 +56,13 @@ export const scheduleTabCapture = (deps: CloudBrowserDeps, sessionId: string): v
 }
 
 /** Wait for whatever capture is running for this session, then take one more. */
-export const captureTabsNow = async (deps: CloudBrowserDeps, sessionId: string): Promise<boolean> => {
+export const captureTabsNow = async (
+  deps: CloudBrowserDeps,
+  sessionId: string,
+  signal?: AbortSignal,
+): Promise<boolean> => {
   await inFlight.get(sessionId)?.run
+  if (signal?.aborted) return false
   return captureTabsOverPoolSocket(deps, sessionId)
 }
 

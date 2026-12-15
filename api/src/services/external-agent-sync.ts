@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   callInstanceTool,
@@ -339,7 +340,7 @@ export const syncExternalAgentChannel = async (
         resolved.threadMetadata,
         resolved.slug,
         conversationId,
-      ).catch(() => undefined)
+      ).catch((error: unknown) => captureApiFault(error, 'integration_sync', 'external_agent_link_failed'))
     }
 
     const result = await callTool(
@@ -356,6 +357,7 @@ export const syncExternalAgentChannel = async (
     return { imported, total: turns.length }
   } catch (error) {
     if (error instanceof ExternalAgentSyncError) throw error
+    captureApiFault(error, 'integration_sync', 'external_agent_sync_failed')
     const message = error instanceof Error ? error.message : String(error)
     throw new ExternalAgentSyncError(
       EXTERNAL_AGENT_SYNC_ERROR_CODES.UPSTREAM_UNAVAILABLE,

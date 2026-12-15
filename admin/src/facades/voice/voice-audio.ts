@@ -1,3 +1,5 @@
+import { reportAdminFault } from '../../lib/error-reporting-client'
+
 /**
  * Browser audio for a Gemini Live call: microphone capture at 16 kHz and
  * gapless playback of the model's 24 kHz PCM.
@@ -13,6 +15,19 @@ export const OUTPUT_SAMPLE_RATE = 24_000
 
 /** Where the worklet module is served from; it is a static admin asset. */
 const CAPTURE_WORKLET_URL = '/voice-capture-worklet.js'
+
+const resumeVoiceContext = (context: AudioContext): Promise<void> =>
+  context.resume().catch((error: unknown) => {
+    const name = (error as { name?: unknown } | null)?.name
+    if (context.state !== 'closed' && name !== 'NotAllowedError') {
+      reportAdminFault(error, 'voice', { faultCode: 'voice_audio_resume' })
+    }
+  })
+
+export const isExpectedVoiceCaptureError = (error: unknown): boolean => {
+  const name = (error as { name?: unknown } | null)?.name
+  return name === 'NotAllowedError' || name === 'NotFoundError' || name === 'NotSupportedError'
+}
 
 export type VoiceCaptureHandlers = {
   /** One frame of mono 16 kHz Int16 PCM, ready to base64 onto the socket. */
@@ -50,40 +65,49 @@ export const startVoiceCapture = async (
   // Ask for the target rate directly. Browsers may ignore it and keep the
   // hardware rate, which is why the worklet resamples from `sampleRate`
   // rather than assuming it got what it asked for.
-  const context = new AudioContext({ sampleRate: INPUT_SAMPLE_RATE })
+  let context: AudioContext | undefined
+  let source: MediaStreamAudioSourceNode
+  let worklet: AudioWorkletNode
   try {
+    context = new AudioContext({ sampleRate: INPUT_SAMPLE_RATE })
     await context.audioWorklet.addModule(CAPTURE_WORKLET_URL)
+    source = context.createMediaStreamSource(stream)
+    worklet = new AudioWorkletNode(context, 'voice-capture', {
+      numberOfInputs: 1,
+      numberOfOutputs: 0,
+      processorOptions: { targetSampleRate: INPUT_SAMPLE_RATE },
+    })
+    source.connect(worklet)
   } catch (error) {
     stream.getTracks().forEach((track) => track.stop())
-    await context.close().catch(() => undefined)
+    await context?.close().catch(() => undefined)
     throw error
   }
 
-  const source = context.createMediaStreamSource(stream)
-  const worklet = new AudioWorkletNode(context, 'voice-capture', {
-    numberOfInputs: 1,
-    numberOfOutputs: 0,
-    processorOptions: { targetSampleRate: INPUT_SAMPLE_RATE },
-  })
+  const processorError = (error: Event) => {
+    reportAdminFault(error, 'voice', { faultCode: 'voice_worklet_processor' })
+  }
+  worklet.addEventListener('processorerror', processorError)
   worklet.port.onmessage = (event: MessageEvent<ArrayBuffer>) => {
     handlers.onFrame(new Int16Array(event.data))
   }
-  source.connect(worklet)
 
   // Autoplay policy can leave a context suspended even when the call started
   // from a click; resuming is a no-op when it is already running.
-  await context.resume().catch(() => undefined)
+  await resumeVoiceContext(context)
+  const captureContext = context
 
   return {
     setMuted: (muted: boolean) => {
       worklet.port.postMessage({ type: 'mute', muted })
     },
     stop: async () => {
+      worklet.removeEventListener('processorerror', processorError)
       worklet.port.onmessage = null
       source.disconnect()
       worklet.disconnect()
       stream.getTracks().forEach((track) => track.stop())
-      await context.close().catch(() => undefined)
+      await captureContext.close().catch(() => undefined)
     },
   }
 }
@@ -137,7 +161,7 @@ export const createVoicePlayback = (): VoicePlayback => {
       source.onended = () => {
         sources.delete(source)
       }
-      void context.resume().catch(() => undefined)
+      void resumeVoiceContext(context)
     },
     flush: () => {
       // An interruption must silence what is already scheduled, not just stop

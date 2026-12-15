@@ -1,4 +1,5 @@
 import type { AgentRunNotice } from '@nessie/schemas'
+import { captureWorkerFault, captureWorkerRemoteFault } from '../instrument.js'
 import type { ConnectorUsage, ProviderToolCall } from '@nessie/runtime'
 import type { AgentCardSuspension, WorkerEvidenceReceipt } from './tool-types.js'
 export type { AgentCardSuspension } from './tool-types.js'
@@ -327,7 +328,10 @@ export const executeToolBatch = async (input: {
       const output = interruption ? INTERRUPTED_CALL_OUTPUT[interruption.kind]
         : fatal ? 'Tool execution could not be confirmed; retrying safely.'
           : error instanceof Error ? error.message : 'Tool execution failed'
-      if (!interruption) input.circuitBreaker.recordError(breakerKey)
+      if (!interruption) {
+        if (!fatal) captureWorkerRemoteFault(error, 'tool_batch', 'tool_execution_failed')
+        input.circuitBreaker.recordError(breakerKey)
+      }
       const durationMs = Date.now() - startedAt.getTime()
       toolMs += durationMs
       try {
@@ -348,6 +352,7 @@ export const executeToolBatch = async (input: {
           toolCall.toolCallId,
         )
       } catch (callbackError) {
+        captureWorkerFault(callbackError, 'tool_batch', 'tool_callback_failed')
         if (!fatal) throw callbackError
       }
       // An idle cut-off ends the run with the notice that names the tool.
@@ -386,7 +391,10 @@ export const executeToolBatch = async (input: {
   const settled = await Promise.allSettled(prepared.map((call) => {
     if (!input.dispatchesInOrder?.(call.toolCall.toolName, call.toolCall.arguments)) return runPrepared(call)
     const queued = inOrder.then(async () => {
-      if (await input.stopRequested?.().catch(() => false)) return stoppedBeforeDispatch(call)
+      if (await input.stopRequested?.().catch((error: unknown) => {
+        captureWorkerFault(error, 'tool_batch', 'stop_probe_failed')
+        return false
+      })) return stoppedBeforeDispatch(call)
       if (steered || await input.steeringWaiting?.().catch(() => false)) {
         steered = true
         return deferredForSteer(call)

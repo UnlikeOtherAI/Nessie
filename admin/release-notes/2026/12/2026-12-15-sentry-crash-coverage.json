@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Expand privacy-safe Sentry crash and fault coverage across all Nessie surfaces",
+  "changes": [
+    "Add shared privacy-first @nessie/error-reporting package with allowlisted event scrubbing, path redaction, noise filtering, and per-fingerprint rate limiting.",
+    "Instrument API, worker, push gateway, CLI, admin SPA, public web, Desktop Tauri, Mobile Expo, and Executor (Node, Rust, Swift, Chrome extension, Go guest) fault boundaries.",
+    "Keep self-hosted instances telemetry-free by default unless an operator explicitly configures a Sentry DSN, and strip hidden browser source maps before nginx packaging."
+  ],
+  "pullRequest": 109
+}

@@ -18,6 +18,7 @@
     "test:server-codex-retirement": "node --test --experimental-test-isolation=none --import tsx test/server-codex-retirement.test.ts test/device-auth.test.ts test/grok-oauth.test.ts test/model-catalog.test.ts test/coordinator.test.ts"
   },
   "dependencies": {
+    "@nessie/error-reporting": "workspace:*",
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@prisma/client": "^6.19.3",

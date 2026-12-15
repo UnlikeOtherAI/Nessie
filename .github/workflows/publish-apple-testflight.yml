@@ -195,6 +195,8 @@ jobs:
           echo "NESSIE_DESKTOP_APPSTORE_PROFILE=$PROFILE_PATH" >> "$GITHUB_ENV"
 
       - name: Build and verify the Store app
+        env:
+          NESSIE_DESKTOP_SENTRY_DSN: ${{ secrets.NESSIE_DESKTOP_SENTRY_DSN || '' }}
         run: |
           set -euo pipefail
           pnpm --dir desktop run tauri:build:appstore

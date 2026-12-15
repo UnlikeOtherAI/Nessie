@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import { enqueueQueueJob, writeAuditEntryInTransaction } from '@nessie/db'
 import {
   SpreadsheetEngineError,

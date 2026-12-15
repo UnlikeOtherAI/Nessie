@@ -48,7 +48,7 @@ const parseFrame = (rawFrame: string): SseFrame | null => {
     frame.data = dataLines.join('\n')
   }
 
-  return frame.data || frame.event || frame.id ? frame : null
+  return frame.data !== undefined || frame.event || frame.id ? frame : null
 }
 
 export const readSseStream = async (
@@ -82,10 +82,7 @@ export const readSseStream = async (
       }
     }
 
-    buffer += decoder.decode()
-    if (buffer.trim()) {
-      await processFrame(buffer)
-    }
+    // EOF can cut a frame mid-write. Only the blank line commits an event.
   } finally {
     reader.releaseLock()
   }

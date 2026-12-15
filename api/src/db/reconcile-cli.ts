@@ -2,10 +2,13 @@ import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
 import { ensureInitialPlatformSkills } from '@nessie/knowledge'
 import { INITIAL_PLATFORM_SKILLS } from '../services/platform-skill-seed-data.js'
 import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
+import { captureNodeFault, flushNodeErrorReporting } from '@nessie/error-reporting/node'
 import type { PrismaClient } from '@prisma/client'
 import { pathToFileURL } from 'node:url'
 import { Pool } from 'pg'
 import { createSubscriptionSecretStoreFromEnv, reconcileRetiredServerCodex } from '@nessie/model-subscriptions'
+
+import { initApiErrorReporting } from '../instrument.js'
 
 import { reconcileCommsContacts } from '../services/comms/contacts/backfill.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../services/comms/contacts/deps.js'
@@ -153,8 +156,15 @@ const main = async (): Promise<void> => {
 // Only run when this module IS the entrypoint — `startApiServer` imports
 // `runReconcile` for the local-mode boot, and importing must not run the job.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch((error) => {
+  try {
+    initApiErrorReporting()
+    await main()
+  } catch (error) {
     console.error('Reconcile failed:', error)
-    process.exitCode = 1
-  })
+    captureNodeFault(error, {
+      component: 'api', phase: 'reconcile', faultCode: 'reconcile_failed', level: 'fatal',
+    })
+    await flushNodeErrorReporting(2000)
+    process.exit(1)
+  }
 }

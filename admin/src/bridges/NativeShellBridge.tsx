@@ -1,4 +1,5 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
+import { reportAdminFault } from '../lib/error-reporting-client';
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
@@ -97,7 +98,9 @@ export const NativeShellBridge = () => {
           registeredToken.current = registration.token;
           registeredApiClient.current = apiClient;
         })
-        .catch(() => undefined);
+        .catch((error: unknown) => {
+          reportAdminFault(error, 'bridge', { faultCode: 'native_push_register' });
+        });
       pendingRegistrations.current.add(registrationRequest);
       void registrationRequest.finally(() => pendingRegistrations.current.delete(registrationRequest));
     };
@@ -118,7 +121,9 @@ export const NativeShellBridge = () => {
           finish();
           return;
         }
-        await apiClient.delete(`/api/v1/messaging/devices/${encodeURIComponent(token)}`).catch(() => undefined);
+        await apiClient.delete(`/api/v1/messaging/devices/${encodeURIComponent(token)}`).catch((error: unknown) => {
+          reportAdminFault(error, 'bridge', { faultCode: 'native_push_unregister' });
+        });
         finish();
       })();
     };

@@ -1,3 +1,4 @@
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import { createHash, randomUUID } from 'node:crypto'
 import type { WorkflowClassifierProviderAnswer, WorkflowClassifierQuestion } from '@nessie/schemas'
 import { z } from 'zod'
@@ -211,7 +212,9 @@ export const createLedgerDecisionClient = (options: {
         ...(evidenceRef ? { providerInputEvidenceRef: evidenceRef } : {}),
         providerInputBodyHash: createHash('sha256').update(input.body).digest('hex'),
         providerInputBodyBytes: new TextEncoder().encode(input.body).length },
-    }], attribution).catch(() => undefined)
+    }], attribution).catch((error: unknown) => {
+      captureNodeFault(error, { component: 'runtime', phase: 'decision_model', faultCode: 'usage_write_failed' })
+    })
     await input.onUsage?.(result.usage)
     return result.answers
   }

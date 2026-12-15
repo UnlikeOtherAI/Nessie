@@ -2,6 +2,7 @@ import type { UoaAssuranceInput } from './uoa-assurance.js'
 import {
   loadRefreshOriginal, fenceRefreshOriginal, sameOriginalAssurance, UoaRefreshOriginalError,
 } from './uoa-refresh-original.js'
+import { captureApiFault } from '../lib/api-faults.js'
 import type { Prisma } from '@prisma/client'
 import {
   decryptWithKeyRing,
@@ -158,7 +159,8 @@ export const prepareUoaRefresh = async (
         iv: credential.refreshTokenIv,
       },
     ).plaintext
-  } catch {
+  } catch (error) {
+    captureApiFault(error, 'auth_refresh', 'stored_refresh_token_decryption_failed')
     throw new UoaRefreshBindingError(
       'The stored UnlikeOtherAI session credential is invalid.',
     )

@@ -56,5 +56,9 @@
     "description": "Comprueba tu conexión o vuelve a intentarlo en un minuto.",
     "retry": "Reintentar",
     "retrying": "Conectando…"
+  },
+  "recovery": {
+    "title": "No se pudo cargar Nessie.",
+    "retry": "Reintentar"
   }
 }

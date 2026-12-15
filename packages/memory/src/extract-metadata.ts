@@ -23,6 +23,7 @@ export const extractMetadata = async (
   content: string,
   client: ModelClient,
   usage?: LedgerAttribution,
+  onFailure?: (error: unknown) => void,
 ): Promise<ThoughtMetadata> => {
   try {
     const parsed = await client.chatJson<Partial<ThoughtMetadata>>(
@@ -40,7 +41,8 @@ export const extractMetadata = async (
       actionItems: Array.isArray(parsed.actionItems) ? parsed.actionItems : [],
       dates: Array.isArray(parsed.dates) ? parsed.dates : [],
     }
-  } catch {
+  } catch (error) {
+    onFailure?.(error)
     return { people: [], topics: [], type: 'note', actionItems: [], dates: [] }
   }
 }

@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import { syncOwnedCatalog } from '@nessie/mcp-manage'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
@@ -20,8 +21,10 @@ export const registerAppsRegistryRoutes = (app: FastifyInstance, deps: RouteDeps
     let runId: string | null = null
     const sweep = syncOwnedCatalog(prisma, { force: true, onStarted: (id) => { runId = id } })
     localSweep = sweep.finally(() => { localSweep = null })
-    void localSweep.catch(() => app.log.error('Public catalog refresh could not persist its outcome'))
-    void localSweep.catch(() => request.log.error('Public catalog refresh could not record its outcome'))
+    void localSweep.catch((error: unknown) => {
+      captureApiFault(error, 'integration_sync', 'mcp_registry_sync_failed', request)
+      request.log.error('Public catalog refresh could not persist its outcome')
+    })
     await Promise.race([sweep, new Promise<void>((resolve) => setTimeout(resolve, 100))])
     return reply.code(202).send(createApiResponse({ started: true, runId }))
   })

@@ -383,6 +383,8 @@ jobs:
       - name: Build the desktop bundles
         shell: pwsh
         env:
+          NESSIE_DESKTOP_SENTRY_DSN: ${{ steps.signing.outputs.signed == 'true' && secrets.NESSIE_DESKTOP_SENTRY_DSN || '' }}
+          NESSIE_EXECUTOR_SENTRY_DSN: ${{ steps.signing.outputs.signed == 'true' && secrets.NESSIE_EXECUTOR_SENTRY_DSN || '' }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ inputs.enable_direct_updater && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ inputs.enable_direct_updater && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
         run: |
@@ -467,6 +469,8 @@ jobs:
       # manifest and a signature added afterwards would no longer match it.
       - name: Build the standalone executor package
         shell: pwsh
+        env:
+          NESSIE_EXECUTOR_SENTRY_DSN: ${{ steps.signing.outputs.signed == 'true' && secrets.NESSIE_EXECUTOR_SENTRY_DSN || '' }}
         run: |
           if ('${{ steps.signing.outputs.signed }}' -eq 'true') {
             $env:NESSIE_WINDOWS_SIGN_COMMAND = $env:WINDOWS_SIGN_COMMAND

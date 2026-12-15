@@ -22,7 +22,8 @@ import { readSseStream } from '../../lib/sse'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import {
-  classifyStreamResponse,
+  classifySseResponse,
+  reportStreamFrameFault,
   runStreamConnectionLoop,
   type StreamAttemptOutcome,
 } from '../threads/stream-retry'
@@ -34,7 +35,7 @@ import {
 
 const baseUrl = getBaseUrl()
 
-const fanout = createFrameFanout()
+const fanout = createFrameFanout((error) => reportStreamFrameFault(error, 'events'))
 
 type ActiveConnection = {
   /** The team content the connection was opened for; replacing it ends the connection. */
@@ -115,7 +116,7 @@ const openConnection = (token: string): ActiveConnection => {
         signal: request.signal,
       })
 
-      const outcome = classifyStreamResponse(response)
+      const outcome = classifySseResponse(response, 'events')
       if (outcome !== 'connected' || !response.body) {
         return outcome
       }
@@ -156,6 +157,7 @@ const openConnection = (token: string): ActiveConnection => {
   context.signal.addEventListener('abort', handle.stop, { once: true })
   void runStreamConnectionLoop({
     attempt,
+    source: 'events',
     isCancelled: () => cancelled || !isCurrentTeamContent(context),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   }).then(() => {

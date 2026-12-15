@@ -1,4 +1,5 @@
 import { PersonalInferenceRunSnapshotSchema, type ExecutorInferenceSource } from '@nessie/schemas'
+import { captureWorkerFault } from '../instrument.js'
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
 import {
@@ -331,17 +332,22 @@ export const persistInvocationLedgerEvents = async (
   prisma: PrismaClient,
   input: PersistInvocationLedgerInput,
 ): Promise<void> => {
-  const billingSource = await loadRunBillingSource(prisma, input.runId)
-  await recordInferenceUsage(prisma, {
-    attribution: {
-      ...attributionFromActorContext(input.actorContext, {
-        agentId: input.agentId,
-        runId: input.runId ?? null,
-      }),
-      personalPlan: billingSource?.kind === 'personal_plan' ? billingSource : null,
-      personalSubscription: billingSource?.kind === 'personal_subscription' ? billingSource : null,
-      localDevice: billingSource?.kind === 'local_device' ? billingSource : null,
-    },
-    invocations: input.invocations,
-  })
+  try {
+    const billingSource = await loadRunBillingSource(prisma, input.runId)
+    await recordInferenceUsage(prisma, {
+      attribution: {
+        ...attributionFromActorContext(input.actorContext, {
+          agentId: input.agentId,
+          runId: input.runId ?? null,
+        }),
+        personalPlan: billingSource?.kind === 'personal_plan' ? billingSource : null,
+        personalSubscription: billingSource?.kind === 'personal_subscription' ? billingSource : null,
+        localDevice: billingSource?.kind === 'local_device' ? billingSource : null,
+      },
+      invocations: input.invocations,
+    })
+  } catch (error) {
+    captureWorkerFault(error, 'usage_ledger', 'inference_usage_write_failed')
+    throw error
+  }
 }

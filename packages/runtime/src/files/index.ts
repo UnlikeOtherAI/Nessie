@@ -1,3 +1,4 @@
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import { lockAttachmentOwnershipInTransaction } from '@nessie/db'
@@ -21,7 +22,6 @@ export { ArchivedAttachmentPageError, FileTooLargeError, QuotaExceededError, Ref
 import type { Storage } from '../storage/index.js'
 import {
   createThumbnailOps,
-  type SetThumbnailInput,
   thumbnailColumns,
   thumbnailStorageKey,
 } from './attachment-thumbnails.js'
@@ -75,6 +75,11 @@ export {
   SIGNED_DOWNLOAD_EXPIRY_SECONDS,
   SIGNED_DOWNLOAD_MIN_BYTES,
 } from './download.js'
+
+const reportObjectCleanupFailure = (error: unknown): never => {
+  captureNodeFault(error, { component: 'runtime', phase: 'files', faultCode: 'object_cleanup_failed' })
+  throw error
+}
 
 export const createFileService = (deps: {
   prisma: PrismaClient
@@ -201,12 +206,12 @@ export const createFileService = (deps: {
       })
       bytesWritten = result.bytesWritten
     } catch (error) {
-      await storage.delete(storageKey).catch(() => undefined)
+      await storage.delete(storageKey).catch(reportObjectCleanupFailure)
       throw error
     }
 
     if (bytesWritten > maxUploadBytes) {
-      await storage.delete(storageKey).catch(() => undefined)
+      await storage.delete(storageKey).catch(reportObjectCleanupFailure)
       throw new FileTooLargeError(bytesWritten, maxUploadBytes)
     }
 
@@ -222,14 +227,14 @@ export const createFileService = (deps: {
         await storage.put(thumbnailKey, thumbnail.data, thumbnail.mime)
         storedThumbnail = thumbnail
       } catch {
-        await storage.delete(thumbnailKey).catch(() => undefined)
+        await storage.delete(thumbnailKey).catch(reportObjectCleanupFailure)
       }
     }
 
     const discardObjects = async (): Promise<void> => {
-      await storage.delete(storageKey).catch(() => undefined)
+      await storage.delete(storageKey).catch(reportObjectCleanupFailure)
       if (thumbnailKey) {
-        await storage.delete(thumbnailKey).catch(() => undefined)
+        await storage.delete(thumbnailKey).catch(reportObjectCleanupFailure)
       }
     }
 
@@ -401,8 +406,8 @@ export const createFileService = (deps: {
       }
       const removed = await tx.attachment.delete({ where: { id: attachment.id } })
       const usageScope = await deriveScope(removed, scope)
-      await storage.delete(removed.storageKey)
-      if (removed.thumbnailKey) await storage.delete(removed.thumbnailKey)
+      await storage.delete(removed.storageKey).catch(reportObjectCleanupFailure)
+      if (removed.thumbnailKey) await storage.delete(removed.thumbnailKey).catch(reportObjectCleanupFailure)
       await recordStorageStored(tx, {
         attribution,
         scope: usageScope,

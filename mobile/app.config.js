@@ -14,10 +14,14 @@ module.exports = ({ config }) => {
       './plugins/with-dictation-keyboard',
       './plugins/with-dictation-history',
       './plugins/with-computer-keyboard',
-      ['@sentry/react-native/expo', {
-        organization: process.env.SENTRY_ORG,
-        project: process.env.SENTRY_PROJECT,
-      }],
+      ...(process.env.SENTRY_ORG && process.env.SENTRY_PROJECT
+        ? [['@sentry/react-native/expo', {
+          organization: process.env.SENTRY_ORG,
+          project: process.env.SENTRY_PROJECT,
+          disableAutoUpload: !process.env.SENTRY_AUTH_TOKEN,
+          useNativeInit: false,
+        }]]
+        : []),
     ],
     ios: {
       ...config.ios,

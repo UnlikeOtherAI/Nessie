@@ -161,10 +161,15 @@ jobs:
             # Baked in at build time: the admin runs on its own origin and
             # talks to the API cross-origin. Must match the compose build arg
             # this replaces.
-            build-args: VITE_API_BASE_URL=https://api.nessie.works
+            build-args: |
+              VITE_API_BASE_URL=https://api.nessie.works
+              VITE_SENTRY_RELEASE=${{ needs.gate.outputs.sha }}
+              VITE_SENTRY_ENVIRONMENT=production
           - name: web
             dockerfile: infrastructure/docker/Dockerfile.web
-            build-args: ""
+            build-args: |
+              VITE_SENTRY_RELEASE=${{ needs.gate.outputs.sha }}
+              VITE_SENTRY_ENVIRONMENT=production
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -233,6 +238,7 @@ jobs:
             ${{ matrix.build-args }}
             VITE_SENTRY_DSN=${{ matrix.name == 'admin' && secrets.NESSIE_SENTRY_DSN || '' }}
             VITE_SENTRY_RELEASE=${{ needs.gate.outputs.sha }}
+            VITE_WEB_SENTRY_DSN=${{ matrix.name == 'web' && secrets.NESSIE_WEB_SENTRY_DSN || '' }}
           tags: ${{ steps.repo.outputs.prefix }}-${{ matrix.name }}:${{ needs.gate.outputs.sha }}
           secrets: |
             "deep_agent_read_token=${{ secrets.DEEP_AGENT_READ_TOKEN }}"
@@ -240,7 +246,8 @@ jobs:
             "sentry_auth_token=${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}"
           # Scoped per image so the three matrix legs don't evict each other.
           cache-from: type=gha,scope=${{ matrix.name }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+          # Browser builder stages contain private source maps.
+          cache-to: type=gha,mode=${{ matrix.name == 'app' && 'max' || 'min' }},scope=${{ matrix.name }}
 
   deploy:
     # Named for what it ships, so the promoted SHA is readable from the checks

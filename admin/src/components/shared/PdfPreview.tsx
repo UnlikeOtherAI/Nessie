@@ -1,3 +1,4 @@
+import { reportAdminFault } from '../../lib/error-reporting-client'
 import { SkeletonBlock } from '../primitives/Skeleton'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -185,8 +186,11 @@ export const PdfPreview = ({ title, url, onReady, publicRead = false }: {
         loadingTask = pdfjs.getDocument({ data: bytes })
         const document = await loadingTask.promise
         if (active()) setState({ document, error: false, loading: false })
-      } catch {
-        if (active()) setState({ document: null, error: true, loading: false })
+      } catch (error) {
+        if (active()) {
+          reportAdminFault(error, 'worker', { faultCode: 'pdf_worker_startup' })
+          setState({ document: null, error: true, loading: false })
+        }
       }
     })()
     return () => {

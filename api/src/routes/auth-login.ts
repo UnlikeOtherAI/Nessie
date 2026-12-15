@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { persistUoaExchangeAssurance } from '../services/uoa-assurance.js'
+import { captureApiFault } from '../lib/api-faults.js'
 import type { FastifyInstance } from 'fastify'
 import { MeResponseSchema, UserPreferencesSchema, type UoaSessionIdentity, type UserPreferences } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
@@ -13,6 +14,7 @@ import {
   LOCAL_AUTH_PROVIDER_ID,
   resolveConfiguredAuthProvider,
 } from '../services/auth.js'
+import { AuthExchangeRejectedError } from '../services/auth-exchange-error.js'
 import { exchangeExternalAuthCode } from '../services/external-auth.js'
 import { resolveExternalTeamSelection } from '../services/identity-display.js'
 import { syncUoaProductAccountLinks } from '../services/integrations.js'
@@ -425,7 +427,10 @@ export const registerAuthLoginRoute = (
         await ensureSystemAgentsForMember(
           prisma,
           { organizationId: context.organizationId, teamId: context.teamId, userId: context.userId },
-          (error) => request.log.error({ err: error }, 'global_agent_bootstrap_failed'),
+          (error) => {
+            captureApiFault(error, 'auth_login', 'system_agents_bootstrap_failed', request)
+            request.log.error({ err: error }, 'global_agent_bootstrap_failed')
+          },
         )
         const familyId = randomUUID()
         await issueRefreshCookie(request, reply, {
@@ -460,7 +465,8 @@ export const registerAuthLoginRoute = (
             try {
               await writeUoaLocale(uoaSession.accessToken, body.locale)
               uoaLocale = body.locale
-            } catch {
+            } catch (error) {
+              captureApiFault(error, 'auth_login', 'uoa_locale_write_failed', request)
               localeWriteFailed = true
             }
           }
@@ -510,6 +516,12 @@ export const registerAuthLoginRoute = (
           // answer is no session at all — never a coerced `member`.
           sendApiError(reply, 403, 'UOA_ROLE_UNRECOGNIZED', error.message)
           return reply
+        }
+        if (error instanceof UoaBillingError) {
+          const statusCode = error.upstreamStatus === 429 ? 429 : error.statusCode
+          captureApiFault(error.cause ?? error, 'auth_login', 'billing_access_check_failed', request, statusCode)
+        } else if (!(error instanceof AuthExchangeRejectedError)) {
+          captureApiFault(error, 'auth_login', 'external_auth_failed', request)
         }
         sendApiError(
           reply,

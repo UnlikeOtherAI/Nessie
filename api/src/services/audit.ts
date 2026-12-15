@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { writeAuditEntry, writeAuditEntryInTransaction } from '@nessie/db'
 import { isSecretKey } from '@nessie/mcp-manage'
@@ -96,9 +97,9 @@ export const emitAuditEvent = async (
     }
     if ('$transaction' in prisma) await writeAuditEntry(prisma, entry)
     else await writeAuditEntryInTransaction(prisma, entry)
-  } catch {
+  } catch (error) {
     // Audit emission must never roll back the primary mutation.
-    // Log the failure but do not throw.
+    captureApiFault(error, 'audit', 'audit_write_failed')
     console.error('[audit] Failed to emit audit event:', input.action, input.resourceType)
   }
 }

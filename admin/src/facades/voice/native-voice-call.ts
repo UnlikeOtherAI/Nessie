@@ -78,7 +78,14 @@ const postForCaller = (context: TeamContentContext, message: Record<string, unkn
 }
 
 export const handOffCallToNative = (provisioning: NativeVoiceCallProvisioning, context: TeamContentContext): void => {
-  postForCaller(context, { type: 'nessie:voice-call-start', voiceCall: { ...provisioning, ownerKey: context.key } })
+  if (context.key && isCurrentTeamContent(context)) {
+    const bridge = (window as NativeVoiceWindow).ReactNativeWebView
+    if (!bridge) throw new Error('The native voice bridge is unavailable.')
+    bridge.postMessage(JSON.stringify({
+      type: 'nessie:voice-call-start', voiceCall: { ...provisioning, ownerKey: context.key },
+      ownerKey: context.key, generation: context.generation,
+    }))
+  }
 }
 
 export const endNativeCall = (context: TeamContentContext): void => postForCaller(context, { type: 'nessie:voice-call-end' })

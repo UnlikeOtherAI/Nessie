@@ -1,11 +1,13 @@
 use std::{
-    io::{BufRead, BufReader, Write},
+    io::{BufRead, BufReader, Read, Write},
     process::{Child, ChildStdin, ChildStdout, Stdio},
     sync::mpsc,
     thread,
     time::Duration,
 };
 
+use crate::telemetry::capture_fault;
+use sentry::Level;
 use tauri::{AppHandle, Manager};
 
 use super::identity::{
@@ -32,19 +34,30 @@ impl DirectHostSupervisor {
         if self.is_running() {
             return Ok(());
         }
-        let store = PlatformMachineIdentityStore::new(app)?;
-        let identity = identity_from_store(&store)?
+        let store =
+            PlatformMachineIdentityStore::new(app).inspect_err(super::report_identity_fault)?;
+        let identity = identity_from_store(&store)
+            .inspect_err(super::report_identity_fault)?
             .ok_or_else(|| "Prepare local Ollama hosting before starting it.".to_owned())?;
         let input = direct_host_configuration(
             &super::configured_api_origin(cfg!(debug_assertions)),
             &identity,
             host_id,
             organization_id,
-        )?;
+        )
+        .inspect_err(super::report_identity_fault)?;
         let serialized = serde_json::to_vec(&input).map_err(|_| {
+            capture_fault("local_inference", "direct_host", "protocol", Level::Error);
             "Nessie Desktop could not prepare protected local host material.".to_owned()
         })?;
-        let receipt_directory = direct_host_receipt_directory(app)?;
+        let receipt_directory = direct_host_receipt_directory(app).inspect_err(|_| {
+            capture_fault(
+                "local_inference",
+                "storage",
+                "receipt_directory",
+                Level::Error,
+            );
+        })?;
         let mut command = crate::executor_companion::executor_command(app)?;
         command.args(["serve-direct-local-inference", "--config-stdin"]);
         command.stdin(Stdio::piped()).stdout(Stdio::piped());
@@ -53,39 +66,48 @@ impl DirectHostSupervisor {
             receipt_directory,
         );
         let mut child = command.spawn().map_err(|_| {
+            capture_fault("local_inference", "direct_host", "spawn", Level::Error);
             "Nessie Desktop could not start its protected local Ollama host.".to_owned()
         })?;
         let mut stdin = child.stdin.take().ok_or_else(|| {
-            "Nessie Desktop could not provide local host material securely.".to_owned()
+            host_protocol_error(
+                &mut child,
+                "Nessie Desktop could not provide local host material securely.",
+            )
         })?;
-        if stdin
+        stdin
             .write_all(&serialized)
             .and_then(|_| stdin.write_all(b"\n"))
-            .is_err()
-        {
-            let _ = child.kill();
-            let _ = child.wait();
-            return Err(
-                "Nessie Desktop could not provide local host material securely.".to_owned(),
-            );
-        }
-        let stdout = child
-            .stdout
-            .take()
-            .ok_or_else(|| "Nessie Desktop could not read local host state.".to_owned())?;
+            .map_err(|_| {
+                host_protocol_error(
+                    &mut child,
+                    "Nessie Desktop could not provide local host material securely.",
+                )
+            })?;
+        let stdout = child.stdout.take().ok_or_else(|| {
+            host_protocol_error(
+                &mut child,
+                "Nessie Desktop could not read local host state.",
+            )
+        })?;
         let next_epoch = match wait_for_direct_host_ready(stdout, identity.connection_epoch) {
             Ok(epoch) => epoch,
-            Err(error) => {
+            Err((fault, message)) => {
+                capture_fault("local_inference", "direct_host", fault, Level::Warning);
                 drop(stdin);
-                let _ = child.kill();
-                let _ = child.wait();
-                return Err(error);
+                reap_failed_start(&mut child);
+                return Err(message);
             }
         };
         if let Err(error) = record_connection_epoch(&store, &identity, next_epoch) {
+            capture_fault(
+                "local_inference",
+                "direct_host",
+                "persist_epoch",
+                Level::Error,
+            );
             drop(stdin);
-            let _ = child.kill();
-            let _ = child.wait();
+            reap_failed_start(&mut child);
             return Err(error);
         }
         self.child = Some(child);
@@ -94,20 +116,53 @@ impl DirectHostSupervisor {
     }
 
     pub(super) fn stop(&mut self) {
+        // A child that exited while idle must be attributed before closing stdin.
+        self.is_running();
         // Closing stdin is the direct host's cross-platform graceful stop signal.
         // It sends its signed goodbye before returning; Desktop never force-kills a
         // model process and a failed goodbye still expires through the 60s lease.
         self.parent_liveness.take();
-        let _ = self.is_running();
     }
 
     pub(super) fn is_running(&mut self) -> bool {
-        let running = matches!(self.child.as_mut().map(Child::try_wait), Some(Ok(None)));
-        if !running {
-            self.child.take();
-            self.parent_liveness.take();
+        let Some(child) = self.child.as_mut() else {
+            return false;
+        };
+        match child.try_wait() {
+            Ok(None) => true,
+            Ok(Some(status)) => {
+                if self.parent_liveness.take().is_some() {
+                    let level = if status.success() {
+                        Level::Warning
+                    } else {
+                        Level::Error
+                    };
+                    capture_fault("local_inference", "direct_host", "unexpected_exit", level);
+                }
+                self.child.take();
+                self.host_id.take();
+                self.organization_id.take();
+                false
+            }
+            Err(_) => {
+                capture_fault("local_inference", "direct_host", "wait", Level::Warning);
+                // Keep the child until its exit can be confirmed.
+                true
+            }
         }
-        running
+    }
+}
+
+fn host_protocol_error(child: &mut Child, message: &str) -> String {
+    capture_fault("local_inference", "direct_host", "protocol", Level::Error);
+    reap_failed_start(child);
+    message.to_owned()
+}
+
+fn reap_failed_start(child: &mut Child) {
+    let _ = child.kill();
+    if child.wait().is_err() {
+        capture_fault("local_inference", "direct_host", "wait", Level::Warning);
     }
 }
 
@@ -152,22 +207,41 @@ fn parse_ready_epoch(line: &str, previous_epoch: u64) -> Result<u64, String> {
         .ok_or_else(|| "Nessie Desktop could not verify local host state.".to_owned())
 }
 
-fn wait_for_direct_host_ready(stdout: ChildStdout, previous_epoch: u64) -> Result<u64, String> {
+fn wait_for_direct_host_ready(
+    stdout: ChildStdout,
+    previous_epoch: u64,
+) -> Result<u64, (&'static str, String)> {
     let (sender, receiver) = mpsc::sync_channel(1);
-    thread::spawn(move || {
-        let result = (|| {
-            let mut reader = BufReader::new(stdout);
-            let mut line = String::new();
-            reader
-                .read_line(&mut line)
-                .map_err(|_| "Nessie Desktop could not read local host state.".to_owned())?;
-            parse_ready_epoch(&line, previous_epoch)
-        })();
-        let _ = sender.send(result);
-    });
+    thread::Builder::new()
+        .name("nessie-local-host-ready".into())
+        .spawn(move || {
+            let result = (|| {
+                let mut reader = BufReader::new(stdout.take(4_097));
+                let mut line = String::new();
+                reader.read_line(&mut line).map_err(|_| {
+                    (
+                        "protocol",
+                        "Nessie Desktop could not read local host state.".to_owned(),
+                    )
+                })?;
+                parse_ready_epoch(&line, previous_epoch).map_err(|message| ("protocol", message))
+            })();
+            let _ = sender.send(result);
+        })
+        .map_err(|_| {
+            (
+                "readiness",
+                "Nessie Desktop could not read local host state.".to_owned(),
+            )
+        })?;
     receiver
         .recv_timeout(DIRECT_HOST_READY_TIMEOUT)
-        .map_err(|_| "Nessie Desktop local host did not become ready in time.".to_owned())?
+        .map_err(|_| {
+            (
+                "readiness",
+                "Nessie Desktop local host did not become ready in time.".to_owned(),
+            )
+        })?
 }
 
 #[cfg(test)]
@@ -217,5 +291,39 @@ mod tests {
         let config =
             direct_host_configuration("http://127.0.0.1:5464", &restarted, "host", "org").unwrap();
         assert_eq!(config["connectionEpoch"], "2");
+    }
+
+    #[cfg(any(windows, unix))]
+    #[test]
+    fn stopping_an_already_exited_host_clears_its_context() {
+        use super::DirectHostSupervisor;
+        use std::process::{Command, Stdio};
+
+        #[cfg(windows)]
+        let child = Command::new("cmd")
+            .args(["/C", "exit", "1"])
+            .stdin(Stdio::piped())
+            .spawn();
+        #[cfg(unix)]
+        let child = Command::new("sh")
+            .args(["-c", "exit 1"])
+            .stdin(Stdio::piped())
+            .spawn();
+        let mut child = child.unwrap();
+        let parent_liveness = child.stdin.take();
+        assert!(!child.wait().unwrap().success());
+        let mut supervisor = DirectHostSupervisor {
+            child: Some(child),
+            parent_liveness,
+            host_id: Some("host".into()),
+            organization_id: Some("org".into()),
+        };
+
+        supervisor.stop();
+        assert!(!supervisor.is_running());
+        assert!(supervisor.child.is_none());
+        assert!(supervisor.parent_liveness.is_none());
+        assert!(supervisor.host_context().is_err());
+        supervisor.stop();
     }
 }

@@ -1,3 +1,4 @@
+import { reportMobileFault } from './error-reporting'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   subscribeToPushNavigation,
@@ -40,7 +41,6 @@ export const useNativePushNavigation = ({ cachePushPath }: Input): NativePushNav
   }, [])
 
   useEffect(() => {
-    let active = true
     const resolveInitialPushPath = (path: string | null): void => {
       if (initialPushPathResolvedRef.current) return
       initialPushPathResolvedRef.current = true
@@ -60,20 +60,25 @@ export const useNativePushNavigation = ({ cachePushPath }: Input): NativePushNav
       }
     }
 
-    const unsubscribe = subscribeToPushNavigation(receivePushPath)
-    void takeInitialPushNavigationPath()
-      .then((path) => {
-        if (!active) return
-        resolveInitialPushPath(path)
+    let unsubscribe: (() => void) | undefined
+    try {
+      unsubscribe = subscribeToPushNavigation((path) => {
+        try {
+          receivePushPath(path)
+        } catch (error) {
+          reportMobileFault('push_navigation_failed', error)
+        }
       })
-      .catch(() => {
-        if (active) resolveInitialPushPath(null)
-      })
-
-    return () => {
-      active = false
-      unsubscribe()
+    } catch (error) {
+      reportMobileFault('push_navigation_failed', error)
     }
+    try {
+      resolveInitialPushPath(takeInitialPushNavigationPath())
+    } catch (error) {
+      reportMobileFault('push_initial_read_failed', error)
+      resolveInitialPushPath(null)
+    }
+    return () => unsubscribe?.()
   }, [cachePushPath])
 
   return {

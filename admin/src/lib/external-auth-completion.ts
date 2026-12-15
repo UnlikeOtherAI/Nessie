@@ -78,6 +78,7 @@ export const completeExternalAuthCallback = async (input: {
   sharedEntryTeamDomain?: string | null
   envelope: ExternalAuthCallbackEnvelope
   login: ExternalAuthExchange
+  onExchangeError?: (error: unknown) => void
   recoveryExchange: ExternalAuthRecoveryExchange
   waitForSessionReady: () => Promise<AuthSessionState>
 }): Promise<ExternalAuthCompletionResult> => {
@@ -210,6 +211,7 @@ export const completeExternalAuthCallback = async (input: {
       payload = await input.login(handoffInput)
     }
   } catch (error) {
+    input.onExchangeError?.(error)
     const messageKey = error instanceof AuthSessionApiError && error.code === 'SERVICE_ACCESS_DENIED'
       ? 'serviceAccessDenied'
       : error instanceof AuthSessionApiError && error.code === 'SERVICE_ACCESS_UNAVAILABLE'
