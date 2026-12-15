@@ -8,6 +8,19 @@ const runStatus = z.enum(['preparing', 'queued', 'starting', 'running', 'waiting
   'completed', 'interrupted', 'failed', 'cancelled', 'rolled_back'])
 const threadStatus = z.union([runStatus, z.literal('idle')])
 const project = z.object({ id, title: z.string().max(200) })
+const optionValue = z.union([z.string().min(1).max(64), z.boolean()])
+const modelOption = z.object({
+  id, values: z.array(optionValue).max(10), default: optionValue.optional(),
+})
+const uniqueIds = (items: { id: string }[]) => new Set(items.map(item => item.id)).size === items.length
+const provider = z.object({
+  providerInstanceId: id, driverKind: z.string().min(1).max(64), canRunChildTask: z.boolean(),
+  constraints: z.array(z.string().max(1000)).max(10), omittedModels: position.optional(),
+  models: z.array(z.object({ id, favorite: z.literal(true).optional(),
+    options: z.array(modelOption).max(16).refine(uniqueIds).optional() })).max(8).refine(uniqueIds),
+})
+const effortOptions = z.object({ effort: optionValue.optional(), reasoningEffort: optionValue.optional(),
+  thought_level: optionValue.optional() })
 const thread = z.object({
   threadId: id, projectId: id, title: z.string(), status: threadStatus,
   archived: z.boolean(), settled: z.boolean(), pendingRequestCount: position,
@@ -20,7 +33,12 @@ const timeline = z.object({
   textTruncated: z.boolean(), updatedAt: z.string().datetime(),
 })
 const outputs = {
-  t3_project_list: z.object({ projects: z.array(project), nextCursor: position.nullable() }),
+  t3_project_list: z.object({ projects: z.array(project).max(200), nextCursor: position.nullable() }),
+  t3_project_read: z.object({ id, defaultModelSelection: z.object({
+    instanceId: id, model: id, options: effortOptions.optional(),
+  }).nullable() }),
+  orchestrator_capabilities: z.object({ providers: z.array(provider).max(16)
+    .refine(items => new Set(items.map(item => item.providerInstanceId)).size === items.length) }),
   t3_environment_read: z.object({ environmentId: id, label: z.string(), serverVersion: z.string() }),
   t3_thread_launch: z.object({ threadId: id, projectId: id, link: z.string().optional(),
     modelSelection: z.object({ instanceId: id, model: z.string() }), runId: id.nullable(),
@@ -66,6 +84,14 @@ export class DevT3Client {
   }
 
   environment() { return this.request('t3_environment_read', {}, outputs.t3_environment_read) }
+
+  capabilities() { return this.request('orchestrator_capabilities', {}, outputs.orchestrator_capabilities) }
+
+  async projectRead(projectId: string) {
+    const result = await this.request('t3_project_read', { projectId }, outputs.t3_project_read)
+    if (result.id !== projectId) throw new DevT3Error('invalid_response')
+    return result
+  }
 
   async projects() {
     const projects: z.infer<typeof project>[] = []

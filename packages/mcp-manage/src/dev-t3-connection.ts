@@ -7,8 +7,9 @@ import type { SecretResolver } from './secret-resolver.js'
 import { DEV_T3_CATALOG_ID } from './dev-t3-grant.js'
 import { DevT3Client, DevT3Error } from './dev-t3-client.js'
 
-export const devT3Connection = async (
+const connectT3 = async (
   prisma: PrismaClient, resolver: SecretResolver, organizationId: string, instanceId: string, triggerId: string | null,
+  discovery: boolean,
 ) => {
   const instance = await prisma.mcpServerInstance.findFirst({
     where: { id: instanceId, organizationId, catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user' },
@@ -22,7 +23,11 @@ export const devT3Connection = async (
   const secret = await resolver.resolve(credentialRef)
   if (!secret) throw new DevT3Error('signed_out')
   const binding = { instanceId, credentialRef }
-  if (!await recordTriggerMcpDependency(prisma, { ...binding, triggerId })) throw new DevT3Error('signed_out')
+  // A planning read neither registers a trigger dependency nor stops a routine on a rejected token.
+  const rejected = discovery
+    ? await prisma.mcpCredentialFailure.findUnique({ where: { instanceId_credentialRef: binding }, select: { failedAt: true } })
+    : !await recordTriggerMcpDependency(prisma, { ...binding, triggerId })
+  if (rejected) throw new DevT3Error('signed_out')
   if (instance.lifecycleState !== 'active') throw new DevT3Error('unreachable')
   const transport = buildAuthorizedTransport({
     catalogDefaultTransportConfig: instance.catalogEntry.defaultTransportConfig,
@@ -31,8 +36,17 @@ export const devT3Connection = async (
   return {
     credentialDigest: createHash('sha256').update(secret).digest('hex'),
     client: new DevT3Client((toolName, args) => callInstanceTool({ transport, toolName, args, timeoutMs: 35_000 }),
-      async () => { await recordMcpCredentialFailure(prisma, binding) }),
+      async () => { if (!discovery) await recordMcpCredentialFailure(prisma, binding) }),
   }
+}
+
+export const devT3Connection = (prisma: PrismaClient, resolver: SecretResolver, organizationId: string,
+  instanceId: string, triggerId: string | null) =>
+  connectT3(prisma, resolver, organizationId, instanceId, triggerId, false)
+
+export async function readDevT3Connection(prisma: PrismaClient, resolver: SecretResolver, organizationId: string,
+  instanceId: string): Promise<Pick<DevT3Client, 'capabilities' | 'projects' | 'projectRead'>> {
+  return (await connectT3(prisma, resolver, organizationId, instanceId, null, true)).client
 }
 
 export const linkedDevInterrupt = (db: PrismaClient, resolver: SecretResolver, connect = devT3Connection) =>

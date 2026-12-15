@@ -6,7 +6,10 @@ import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, projectMcpToolDescriptors,
   setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
 import { changeDevPause, interruptPausedDevThreads } from '@nessie/executor-manage'
+import { ensureSharedAgentDm } from '@nessie/team-admin'
 import { runDevMachines } from '../../src/run/dev-machine-tools.js'
+import { runDevT3Readiness } from '../../src/run/dev-t3-readiness.js'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import { checkDevThreadRequest, claimDevThreadChecks } from '../../src/control/dev-thread-requests.js'
 import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
@@ -61,6 +64,51 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
   })
   const start = () => ({ taskId, environmentId, t3ProjectId: 'demo', title: 'Check the fixture',
     requestKey: randomUUID(), message: 'Read the fixture.', role: 'implementer' })
+  const setup = async (userId = seed.editorId, channelId = seed.channelId) => {
+    const { agentId, organizationId, teamId } = seed
+    const { id: threadId } = await prisma.thread.create({ data: { channelId, agentId } })
+    const { id: messageId } = await prisma.message.create({ data: { threadId, userId, role: 'user',
+      content: 'Which models can we plan for?', metadata: { authorship: 'person' } } })
+    const { id } = await prisma.run.create({ data: { agentId, threadId, status: 'running',
+      triggerMessageId: messageId, principalUserId: userId } })
+    const consumedSources = createConsumedSourceSink()
+    consumedSources.openRequestedReads({ userId, messageId, scopeKeys: new Set() })
+    const actorContext = await prepareLocalFixtureActor(prisma, {
+      actor: { actorId: userId, actorType: 'user', roles: ['member'] },
+      tenant: { organizationId, teamId }, actionContext: { requestId: randomUUID(), teamId },
+    })
+    return { ...ctx, actorContext, channel: { ...ctx.channel, id: channelId }, consumedSources,
+      run: { id, threadId, messageId, interactive: true } }
+  }
+  const catalog = (calls: unknown[]) => async () => new DevT3Client(async (tool, args) => {
+    calls.push([tool, args])
+    const structuredContent = tool === 't3_project_list' ? { projects: [{ id: 'demo', title: 'Demo' }], nextCursor: null }
+      : tool === 't3_project_read' ? { id: 'demo', defaultModelSelection: { instanceId: 'codex', model: 'fixture' } }
+      : { providers: [{ providerInstanceId: 'codex', driverKind: 'codex', models: [{ id: 'fixture' }],
+        canRunChildTask: true, constraints: [] }] }
+    return { isError: false, content: [], structuredContent }
+  }, async () => {})
+  const readiness = async (context: typeof ctx, args: Record<string, unknown>, calls: unknown[]) =>
+    JSON.parse((await runDevT3Readiness(context, args, catalog(calls))).outputPreview!)
+
+  it('offers the setup route without launch access and hides a missing grant', async () => {
+    const calls: unknown[] = []
+    const owner = await setup()
+    const args = { projectId: seed.projectId }
+    const ungranted = await executeBuiltinTool('dev_t3_readiness', args, owner)
+    assert.equal(ungranted.success, true)
+    assert.equal(JSON.parse(ungranted.output).state, 'not_granted')
+    const { instanceId } = await prisma.devEnvironment.update({ where: { id: environmentId },
+      data: { teamId: (await prisma.team.create({ data: { name: 'Elsewhere', projectId: seed.projectId } })).id } })
+    try {
+      const report = await readiness(owner, args, calls)
+      assert.equal(report.state, 'no_environment')
+      assert.deepEqual(report.environments, [])
+      assert.deepEqual(calls, [])
+    } finally {
+      await prisma.devEnvironment.update({ where: { id: environmentId }, data: { teamId: seed.teamId, instanceId } })
+    }
+  })
   it('requires an explicit grant even on live work and before a transport opens', async () => {
     let calls = 0
     const connect = async () => { calls++; throw new Error('unexpected transport') }
@@ -103,6 +151,97 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     await assert.rejects(runDevThread('dev_thread_start', { ...args, taskId: other.id }, ctx, connect), /No access/)
     await grant(false)
     await assert.rejects(runDevThread('dev_thread_read', { sessionId: [...seen][0] }, ctx, connect), /No access/)
+  })
+  it('reads projects and choices on the owner’s own turn, never authorizes a start and rejects replays', async () => {
+    await grant(true)
+    const owner = await setup()
+    const args = { projectId: seed.projectId, t3ProjectId: 'demo' }
+    const calls: unknown[] = []
+    const result = await readiness(owner, args, calls)
+    assert.equal(result.arm, 'setup')
+    const [env] = result.environments
+    assert.equal(env.environmentId, environmentId)
+    assert.equal(env.launchable, false)
+    assert.equal(env.userDecision.projectDefault.model, 'fixture')
+    assert.deepEqual(calls, [['t3_project_list', { cursor: 0, limit: 50 }],
+      ['t3_project_read', { projectId: 'demo' }], ['orchestrator_capabilities', {}]])
+    assert.deepEqual(owner.consumedSources.list(), [
+      { scopeType: 'project', scopeId: seed.projectId }, { scopeType: 'user', scopeId: seed.editorId },
+      { scopeType: 'channel', scopeId: seed.channelId },
+    ])
+    assert.equal(owner.consumedSources.hostOutputScopes()[0]?.scopeId, seed.channelId)
+    const withStart = { ...owner, resolvedBuiltinToolIds: new Set(['dev_thread_start']) }
+    assert.equal((await readiness(withStart, args, [])).environments[0].launchable, false)
+    await assert.rejects(runDevThread('dev_thread_start', start(), withStart), /No access/)
+    await assert.rejects(readiness(owner, {}, calls), /No access/)
+    await assert.rejects(readiness(owner, { projectId: randomUUID() }, calls), /No access/)
+    await assert.rejects(readiness({ ...owner, run: { ...owner.run, interactive: false } }, args, calls), /No access/)
+    await prisma.message.update({ where: { id: owner.run.messageId }, data: { metadata: {} } })
+    await assert.rejects(readiness(owner, args, calls), /No access/)
+    assert.equal(calls.length, 3)
+    await grant(false)
+  })
+  it('refuses other people even with full project access and an effective agent grant', async () => {
+    await grant(true)
+    const userId = seed.outsiderId
+    await prisma.projectMember.create({ data: { projectId: seed.projectId, userId } })
+    await prisma.teamMember.create({ data: { teamId: seed.teamId, userId } })
+    const calls: unknown[] = []
+    const result = await readiness(await setup(userId), { projectId: seed.projectId }, calls)
+    assert.equal(result.state, 'owner_turn_required')
+    assert.deepEqual(result.environments, [])
+    assert.deepEqual(calls, [])
+    await grant(false)
+  })
+  it('accepts the owner’s canonical DM and refuses a foreign effective user', async () => {
+    await grant(true)
+    const channelId = await ensureSharedAgentDm(prisma, { ...seed, userId: seed.editorId })
+    const dm = await setup(seed.editorId, channelId)
+    const args = { projectId: seed.projectId }
+    const calls: unknown[] = []
+    assert.equal((await readiness(dm, args, calls)).environments[0].launchable, false)
+    await assert.rejects(readiness({ ...dm, actorContext: { ...dm.actorContext,
+      actionContext: { ...dm.actorContext.actionContext, effectiveUserId: seed.outsiderId } } }, args, calls), /No access/)
+    assert.equal(calls.length, 2)
+    await grant(false)
+  })
+  it('counts only launched, nonfailed links in this project and rechecks the chosen model', async () => {
+    await grant(true)
+    const { organizationId, teamId, projectId, agentId } = seed
+    const other = await prisma.project.create({ data: { organizationId, teamId, name: 'Different project' } })
+    const startedAt = new Date()
+    const link = { environmentId, taskId, organizationId, teamId, projectId, remoteProjectId: 'demo',
+      role: 'implementer', title: 'Build', requestDigest: 'fixture', credentialDigest: 'first', startedAt,
+      agentId, runId: ctx.run.id, model: 'fixture', provider: 'codex' }
+    await prisma.devThreadLink.createMany({ data: [
+      { ...link, requestKey: randomUUID(), threadId: randomUUID(), projectId: other.id, state: 'idle' },
+      { ...link, requestKey: randomUUID(), threadId: randomUUID(), state: 'failed' },
+      { ...link, requestKey: randomUUID(), threadId: null },
+      { ...link, requestKey: randomUUID(), threadId: randomUUID(), state: 'idle' },
+    ] })
+    const calls: unknown[] = []
+    await assert.rejects(readiness(ctx, { projectId: other.id }, calls), /No access/)
+    const unlisted = await readiness(ctx, { t3ProjectId: 'other' }, calls)
+    assert.equal(unlisted.environments[0].reason, 'project_unlisted')
+    assert.equal(calls.length, 1)
+    const context = { ...ctx, resolvedBuiltinToolIds: new Set(['dev_thread_start']) }
+    const result = await readiness(context, {}, calls)
+    assert.equal(result.arm, 'ticket')
+    const [env] = result.environments
+    assert.equal(env.launchable, true)
+    assert.equal((await readiness(ctx, {}, [])).environments[0].launchable, false)
+    const [choice] = env.choices
+    assert.deepEqual(choice.models[0].exercised, { count: 2, latestAt: startedAt.toISOString() })
+    const selection = { choiceId: choice.choiceId, model: 'fixture', observedAt: env.observedAt, reason: 'Fix' }
+    assert.equal((await readiness(context, { selection }, calls)).preflight.ok, true)
+    assert.equal(calls.filter(call => Array.isArray(call) && call[0] === 'orchestrator_capabilities').length, 2)
+    const offline = JSON.parse((await runDevT3Readiness(context, { selection },
+      async () => { throw new Error('private@example.test') })).outputPreview!)
+    assert.equal(offline.environments[0].state, 'unknown')
+    assert.equal(offline.environments[0].reason, 'unreachable')
+    assert.equal(offline.preflight.refusal, 'environment_unavailable')
+    assert.ok(!JSON.stringify(offline).includes('private@example.test'))
+    await grant(false)
   })
   it('admits only the granted assistant on its owner’s live turn and records both sources', async () => {
     const assistant = await prisma.agent.create({ data: { organizationId: seed.organizationId, name: 'Assistant',
@@ -287,6 +426,9 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     await prisma.devEnvironment.update({ where: { id: environmentId }, data: { teamId, machineId: host.id } })
     await prisma.devTicketPlacement.create({ data: { taskId, pinnedMachineId: other.id, setByUserId: seed.editorId } })
     const offer = await capacity()
+    const report = await readiness(context, {}, [])
+    assert.deepEqual(report.environments.map((env: { environmentId: string }) => env.environmentId), [environmentId])
+    assert.equal(report.environments[0].launchable, false)
     assert.equal(offer.machines.find((m: { id: string }) => m.id === host.id).environments[0].id, environmentId)
     assert.equal(offer.placement.pinnedMachineId, other.id)
     assert.ok(!JSON.stringify(offer).includes(hidden.id))

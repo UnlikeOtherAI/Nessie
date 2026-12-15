@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Check T3 Code model choices before starting work",
+  "changes": [
+    "Ask an agent you granted access to which models and effort settings your T3 Code environment lists for planning. The agent can check a proposed choice and show prior launches for the Nessie project without starting a thread."
+  ]
+}
