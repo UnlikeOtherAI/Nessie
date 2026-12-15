@@ -78,7 +78,7 @@ export interface WebPushTarget {
   auth: string
 }
 
-export type PushFailure = 'dead_token' | 'credentials' | 'payload' | 'provider' | 'transport' | 'rejected'
+export type PushFailure = 'dead_token' | 'credentials' | 'payload' | 'provider' | 'transport' | 'throttled' | 'rejected'
 
 /** The outcome of a single delivery attempt. */
 export interface PushResult {

@@ -7,6 +7,7 @@
  * uses its own binary-capable transport rather than the string `FetchLike`.
  */
 import { type KeyObject } from 'node:crypto'
+import { pushFailure, PushProviderConfigurationError, reportPushProviderFault } from './provider-faults.js'
 import { buildVapidAuthHeader, loadVapidPrivateKey, assertValidVapidSubject } from './vapid.js'
 import { encryptWebPushPayload } from './webpush-crypto.js'
 import type { PushPayload, PushResult, WebPushCredentials, WebPushTarget } from './types.js'
@@ -35,6 +36,17 @@ export interface WebPushSendOptions {
 }
 
 const DEFAULT_TTL_SECONDS = 24 * 60 * 60
+const FAILURE_WINDOW_MS = 60_000
+const OUTAGE_THRESHOLD = 3
+
+// Callers may construct a client per delivery, so count across client instances.
+let outage: { since: number; count: number } | undefined
+const recordUnavailable = (now: number): void => {
+  outage = outage && now - outage.since < FAILURE_WINDOW_MS
+    ? { since: outage.since, count: outage.count + 1 }
+    : { since: now, count: 1 }
+  if (outage.count >= OUTAGE_THRESHOLD) reportPushProviderFault('webpush', 'provider_outage')
+}
 
 // A push delivery POST must never be replayed cross-origin: `redirect: 'manual'`
 // surfaces any 3xx to the caller, which classifies non-2xx as a failed delivery.
@@ -57,8 +69,12 @@ export class WebPushClient {
     private readonly fetchImpl: WebPushFetch = defaultFetch,
     private readonly now: () => number = Date.now,
   ) {
-    assertValidVapidSubject(creds.subject)
-    this.key = loadVapidPrivateKey(creds)
+    try {
+      assertValidVapidSubject(creds.subject)
+      this.key = loadVapidPrivateKey(creds)
+    } catch {
+      throw new PushProviderConfigurationError('webpush', 'vapid_configuration_invalid')
+    }
   }
 
   async send(
@@ -67,70 +83,86 @@ export class WebPushClient {
     options: WebPushSendOptions = {},
   ): Promise<PushResult> {
     const ttl = options.ttlSeconds ?? DEFAULT_TTL_SECONDS
+    let endpoint: URL
+    try {
+      endpoint = new URL(target.endpoint)
+    } catch {
+      return pushFailure('webpush', 'rejected', 0, 'invalid_subscription')
+    }
+    if (endpoint.protocol !== 'https:' || endpoint.username || endpoint.password) {
+      return pushFailure('webpush', 'rejected', 0, 'endpoint_refused')
+    }
+
     let body: Buffer
-    let headers: Record<string, string>
     try {
       body = encryptWebPushPayload({
         payload: Buffer.from(JSON.stringify(payload), 'utf8'),
         uaPublicKey: Buffer.from(target.p256dh, 'base64url'),
         authSecret: Buffer.from(target.auth, 'base64url'),
       })
-      const nowSeconds = Math.floor(this.now() / 1000)
-      headers = {
-        // The VAPID JWT lifetime is independent of the message TTL — leave it on
-        // the conservative 12h default rather than the message TTL (which can be
-        // 24h, the spec ceiling, and risks clock-skew rejection at the service).
-        authorization: buildVapidAuthHeader(this.key, this.creds, target.endpoint, nowSeconds),
-        'content-encoding': 'aes128gcm',
-        'content-type': 'application/octet-stream',
-        ttl: String(ttl),
-        urgency: options.urgency ?? 'normal',
-      }
-    } catch (cause) {
-      // Bad key material / malformed subscription — not a transient failure.
-      return {
-        ok: false,
-        status: 0,
-        deadToken: false,
-        error: cause instanceof Error ? cause.message : String(cause),
-      }
+    } catch {
+      return pushFailure('webpush', 'rejected', 0, 'encryption_failed')
+    }
+
+    let authorization: string
+    try {
+      authorization = buildVapidAuthHeader(this.key, this.creds, endpoint.origin, Math.floor(this.now() / 1000))
+    } catch {
+      return pushFailure('webpush', 'credentials', 0, 'vapid_signing_failed')
+    }
+    const headers = {
+      authorization,
+      'content-encoding': 'aes128gcm',
+      'content-type': 'application/octet-stream',
+      ttl: String(ttl),
+      urgency: options.urgency ?? 'normal',
     }
 
     let status: number
-    let text: string
     try {
       const response = await this.fetchImpl(target.endpoint, { method: 'POST', headers, body })
       status = response.status
-      text = await response.text()
+      await response.text()
     } catch (cause) {
-      return {
-        ok: false,
-        status: 0,
-        deadToken: false,
-        error: cause instanceof Error ? cause.message : String(cause),
+      // The injected pinned transport exposes safety refusals by error name.
+      if (cause instanceof Error && cause.name === 'UrlSafetyError') {
+        return pushFailure('webpush', 'rejected', 0, 'endpoint_refused')
       }
+      recordUnavailable(Date.now())
+      return pushFailure('webpush', 'transport', 0, 'transport_failed')
     }
 
     // 201 Created (and, defensively, any 2xx) means accepted.
     if (status >= 200 && status < 300) {
+      outage = undefined
       return { ok: true, status, deadToken: false }
     }
 
     // 404 Not Found / 410 Gone → the subscription is permanently invalid.
-    const deadToken = status === 404 || status === 410
-    return {
-      ok: false,
-      status,
-      deadToken,
-      error: text || `Web Push request failed with status ${status}`,
+    if (status === 404 || status === 410) return pushFailure('webpush', 'dead_token', status, 'subscription_expired')
+    if (status === 401 || status === 403) return pushFailure('webpush', 'credentials', status, 'vapid_rejected')
+    if (status >= 500) {
+      recordUnavailable(Date.now())
+      return pushFailure('webpush', 'provider', status, 'provider_unavailable')
     }
+    if (status === 429) return pushFailure('webpush', 'throttled', status, 'rate_limited')
+    return pushFailure('webpush', 'rejected', status, 'request_rejected')
   }
 }
 
 /** One-shot convenience: send a single Web Push message and return the result. */
-export const sendWebPush = (
+export const sendWebPush = async (
   creds: WebPushCredentials,
   target: WebPushTarget,
   payload: PushPayload,
   options?: WebPushSendOptions,
-): Promise<PushResult> => new WebPushClient(creds).send(target, payload, options)
+): Promise<PushResult> => {
+  let client: WebPushClient
+  try {
+    client = new WebPushClient(creds)
+  } catch {
+    // The constructor already reports the configuration fault.
+    return { ok: false, status: 0, deadToken: false, failure: 'credentials', error: 'vapid_configuration_invalid' }
+  }
+  return client.send(target, payload, options)
+}

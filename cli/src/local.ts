@@ -10,7 +10,7 @@ import {
 } from './local-config.js'
 import { tailLogFile, waitForLogMatch } from './local-logs.js'
 import {
-  canReachPostgresServer, canReachTcpPort, ensureLocalDatabase, parseDatabaseUrl,
+  canReachPostgresServer, canReachTcpPort, databaseAddress, ensureLocalDatabase, parseDatabaseUrl,
   waitForPostgresReady, waitForTcpPort,
 } from './local-postgres.js'
 import { getPnpmCommand, resolveLocalBin, runChecked, runDockerCompose } from './local-subprocess.js'
@@ -38,18 +38,20 @@ const wait = async (ms: number): Promise<void> =>
     setTimeout(resolvePromise, ms)
   })
 
-const waitForHttp = async (url: string, timeoutMs = 20_000): Promise<void> => {
-  const startedAt = Date.now()
-  while (Date.now() - startedAt < timeoutMs) {
+export const waitForHttp = async (url: string, timeoutMs = 20_000): Promise<void> => {
+  const deadline = Date.now() + timeoutMs
+  for (let remaining = deadline - Date.now(); remaining > 0; remaining = deadline - Date.now()) {
     try {
-      const response = await fetch(url)
+      const response = await fetch(url, { signal: AbortSignal.timeout(remaining) })
+      void response.body?.cancel().catch(() => {})
       if (response.ok || response.status === 401) {
         return
       }
     } catch {
       // Retry until timeout.
     }
-    await wait(500)
+    const delay = Math.min(500, deadline - Date.now())
+    if (delay > 0) await wait(delay)
   }
 
   throw new CliExpectedError(`Timed out waiting for ${url}`)
@@ -127,7 +129,7 @@ const renderDoctor = (summary: DoctorSummary): void => {
   console.log(`repo: ${summary.paths.repoRoot}`)
   console.log(`pnpm: ${summary.pnpmAvailable ? 'ok' : 'missing'}`)
   console.log(`docker: ${summary.dockerAvailable ? 'ok' : 'missing'}`)
-  console.log(`postgres (${summary.config.database.url}): ${summary.postgresReady ? 'ok' : 'not ready'}`)
+  console.log(`postgres (${databaseAddress(summary.config.database.url)}): ${summary.postgresReady ? 'ok' : 'not ready'}`)
   console.log(`model provider: ${capabilities.hasModelProvider ? 'ok' : 'missing api key'}`)
   console.log(`object storage: ${summary.config.storage.provider}`)
   console.log(`recommended mode: ${summary.dockerAvailable ? 'docker' : 'no-docker'}`)
@@ -301,7 +303,7 @@ const upLocalStack = async (args: string[]): Promise<void> => {
       const postgresReachable = await canReachTcpPort(host, port)
       if (!postgresReachable) {
         throw new CliExpectedError(
-          `Postgres is not reachable at ${config.database.url}. ` +
+          `Postgres is not reachable at ${host}:${port}. ` +
           'Start Postgres or use `nessie local up --docker`.',
         )
       }

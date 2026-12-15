@@ -95,4 +95,27 @@ test('NESSIE_SHUTDOWN_TIMEOUT_MS overrides the 25s default, and junk falls back'
   assert.equal(resolveShutdownTimeoutMs({ NESSIE_SHUTDOWN_TIMEOUT_MS: '0' }), 25_000)
   assert.equal(resolveShutdownTimeoutMs({ NESSIE_SHUTDOWN_TIMEOUT_MS: 'soon' }), 25_000)
   assert.equal(resolveShutdownTimeoutMs({ NESSIE_SHUTDOWN_TIMEOUT_MS: '9000' }), 9_000)
+  assert.equal(resolveShutdownTimeoutMs({ NESSIE_SHUTDOWN_TIMEOUT_MS: '1' }), 2)
+})
+
+test('a tiny shutdown budget still calls flush after a timed-out drain', async (t) => {
+  resetNodeErrorReportingForTest()
+  t.after(resetNodeErrorReportingForTest)
+  const order: string[] = []
+  const reporter = initNodeErrorReporting({
+    component: 'gateway',
+    surface: 'gateway',
+    onEvent: (event) => order.push(String(event.tags?.fault_code)),
+  })
+  reporter.flush = async (timeoutMs) => {
+    assert.ok(timeoutMs !== undefined && timeoutMs > 0)
+    order.push('flush')
+    return true
+  }
+  await drainGatewayServer({
+    app: { close: () => new Promise(() => {}) },
+    timeoutMs: 1,
+    exit: (code) => order.push(`exit:${code}`),
+  })
+  assert.deepEqual(order, ['drain_timeout', 'flush', 'exit:1'])
 })

@@ -134,11 +134,11 @@ test('UNREGISTERED → deadToken true', async () => {
 })
 
 test('INVALID_ARGUMENT only prunes tokens when validation identifies the token field alone', async () => {
-  for (const [fields, deadToken] of [
-    [[], false],
-    [['message.data[0].value'], false],
-    [['message.token', 'message.data[0].value'], false],
-    [['message.token'], true],
+  for (const [fields, failure] of [
+    [[], 'rejected'],
+    [['message.data[0].value'], 'payload'],
+    [['message.token', 'message.data[0].value'], 'payload'],
+    [['message.token'], 'dead_token'],
   ] as const) {
     const { fetch } = scriptedFetch((call) =>
       call.url.endsWith('/token') ? tokenOk : jsonResponse(400, {
@@ -152,9 +152,41 @@ test('INVALID_ARGUMENT only prunes tokens when validation identifies the token f
       }),
     )
     const result = await new FcmClient(creds(), fetch).send({ token: 'dev' }, { title: 'T', body: 'B' })
-    assert.equal(result.deadToken, deadToken)
-    assert.equal(result.failure, deadToken ? 'dead_token' : 'payload')
+    assert.equal(result.deadToken, failure === 'dead_token')
+    assert.equal(result.failure, failure)
     assert.equal(result.error, 'INVALID_ARGUMENT')
+  }
+})
+
+test('classifies token exchange and delivery throttling separately from provider outages', async () => {
+  const credentials = creds()
+  for (const phase of ['token', 'delivery']) {
+    const { fetch } = scriptedFetch(({ url }) => url.endsWith('/token') && phase === 'delivery'
+      ? tokenOk
+      : jsonResponse(429, { error: { status: 'RESOURCE_EXHAUSTED' } }))
+    const result = await new FcmClient(credentials, fetch).send({ token: 'dev' }, { title: 'T', body: 'B' })
+    assert.equal(result.failure, 'throttled')
+  }
+})
+
+test('aborts OAuth and delivery requests whose response bodies stall', async () => {
+  const credentials = creds()
+  for (const phase of ['token', 'delivery']) {
+    let stalledSignal: AbortSignal | undefined
+    const fetch: FetchLike = async (url, init) => {
+      if (url.endsWith('/token') && phase === 'delivery') return tokenOk
+      return {
+        status: 200,
+        text: () => {
+          stalledSignal = init.signal
+          return new Promise(() => {})
+        },
+      }
+    }
+    const result = await new FcmClient(credentials, fetch, Date.now, 25)
+      .send({ token: 'dev' }, { title: 'T', body: 'B' })
+    assert.equal(result.failure, 'transport')
+    assert.equal(stalledSignal?.aborted, true)
   }
 })
 

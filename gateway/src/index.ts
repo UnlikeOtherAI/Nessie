@@ -1,6 +1,7 @@
 import './instrument.js'
 import { pathToFileURL } from 'node:url'
 import { captureNodeFault, getGlobalNodeReporter } from '@nessie/error-reporting/node'
+import { PushProviderConfigurationError } from '@nessie/push'
 import { buildGatewayApp } from './app.js'
 import { loadGatewayConfig } from './config.js'
 import { createGatewaySender } from './sender.js'
@@ -37,13 +38,14 @@ export const startGatewayServer = async () => {
 // default the API's `shutdownTimeoutMs` carries.
 const DEFAULT_SHUTDOWN_TIMEOUT_MS = 25_000
 const FLUSH_TIMEOUT_MS = 1_500
+const MIN_SHUTDOWN_TIMEOUT_MS = 2
 
 export const resolveShutdownTimeoutMs = (env: NodeJS.ProcessEnv): number => {
   const raw = env.NESSIE_SHUTDOWN_TIMEOUT_MS?.trim()
   if (!raw) return DEFAULT_SHUTDOWN_TIMEOUT_MS
 
   const parsed = Number(raw)
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : DEFAULT_SHUTDOWN_TIMEOUT_MS
+  return Number.isInteger(parsed) && parsed > 0 ? Math.max(MIN_SHUTDOWN_TIMEOUT_MS, parsed) : DEFAULT_SHUTDOWN_TIMEOUT_MS
 }
 
 /**
@@ -66,8 +68,9 @@ export const drainGatewayServer = async (input: {
 }): Promise<void> => {
   const exit = input.exit ?? ((code: number) => process.exit(code))
   const reporter = getGlobalNodeReporter()
-  const finishBy = performance.now() + input.timeoutMs
-  const flushReserve = reporter.enabled ? Math.min(FLUSH_TIMEOUT_MS, Math.floor(input.timeoutMs / 4)) : 0
+  const timeoutMs = Math.max(MIN_SHUTDOWN_TIMEOUT_MS, input.timeoutMs)
+  const finishBy = performance.now() + timeoutMs
+  const flushReserve = Math.min(FLUSH_TIMEOUT_MS, Math.ceil(timeoutMs / 4))
   let timer: ReturnType<typeof setTimeout> | undefined
   const timedOut = Symbol('drain timed out')
   let exitCode = 0
@@ -76,7 +79,7 @@ export const drainGatewayServer = async (input: {
     await Promise.race([
       input.app.close(),
       new Promise<never>((_resolve, reject) => {
-        timer = setTimeout(() => reject(timedOut), input.timeoutMs - flushReserve)
+        timer = setTimeout(() => reject(timedOut), timeoutMs - flushReserve)
       }),
     ])
   } catch (error) {
@@ -92,15 +95,13 @@ export const drainGatewayServer = async (input: {
   } finally {
     clearTimeout(timer)
   }
-  const remaining = Math.max(0, Math.floor(finishBy - performance.now()))
+  const remaining = Math.max(1, Math.floor(finishBy - performance.now()))
   const flushMs = Math.min(FLUSH_TIMEOUT_MS, remaining)
   try {
-    if (flushMs > 0) {
-      await Promise.race([
-        reporter.flush(flushMs),
-        new Promise<void>((resolve) => { timer = setTimeout(resolve, flushMs) }),
-      ])
-    }
+    await Promise.race([
+      reporter.flush(flushMs),
+      new Promise<void>((resolve) => { timer = setTimeout(resolve, flushMs) }),
+    ])
   } finally {
     clearTimeout(timer)
     exit(exitCode)
@@ -117,15 +118,17 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       draining = true
       void drainGatewayServer({ app, timeoutMs, signal })
     }
-    process.once('SIGTERM', () => drain('SIGTERM'))
-    process.once('SIGINT', () => drain('SIGINT'))
+    process.on('SIGTERM', () => drain('SIGTERM'))
+    process.on('SIGINT', () => drain('SIGINT'))
   } catch (error) {
-    captureNodeFault(error instanceof Error ? { name: error.name, stack: error.stack } : new Error(), {
-      component: 'gateway',
-      phase: 'startup',
-      faultCode: 'startup_failed',
-      level: 'fatal',
-    })
+    if (!(error instanceof PushProviderConfigurationError)) {
+      captureNodeFault(error instanceof Error ? { name: error.name, stack: error.stack } : new Error(), {
+        component: 'gateway',
+        phase: 'startup',
+        faultCode: 'startup_failed',
+        level: 'fatal',
+      })
+    }
     console.error('[gateway] startup failed', error)
     await getGlobalNodeReporter().flush(FLUSH_TIMEOUT_MS)
     process.exit(1)
