@@ -525,6 +525,12 @@ builds without Crashlytics, configured Sentry can handle native crashes.
 The hosted admin page runs inside a WebView and uses the hosted admin bundle's
 `VITE_SENTRY_DSN`, `VITE_SENTRY_RELEASE` and `VITE_SENTRY_ENVIRONMENT`.
 
+Optional mobile Sentry uploads use `SENTRY_ORG` and `SENTRY_PROJECT` to
+configure Metro and the Expo plugin. The plugin disables automatic uploads
+when `SENTRY_AUTH_TOKEN` is absent. Keep that token in the trusted release
+environment and verify the matching JavaScript or native debug files in the
+Sentry project for the released build.
+
 Sentry report fields are allowlisted. The admin bundle can include an error
 class, fault code, build version and same-origin build asset coordinates.
 Reports exclude conversation content, secrets and tokens, account names and
