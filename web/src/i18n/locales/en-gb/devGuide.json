@@ -26,10 +26,10 @@
     "items": [
       "When T3 Code needs input in a thread Nessie started for a ticket, Nessie alerts the agent working on it. Answer in T3 Code.",
       "<strong>Each developer installs it and signs in themselves.</strong> Nessie does not install T3 Code, contains none of it and does not replace it.",
-      "<strong>Nessie connects to it from outside, as an app</strong>, and only when the developer chooses. The developer approves the connection in T3 Code and can revoke it there.",
-      "<strong>A thread Nessie starts for a ticket is an ordinary T3 Code thread.</strong> It appears in T3 Code's own apps beside the developer's other threads.",
-      "<strong>You answer and steer threads in T3 Code.</strong> Dev shows what a thread did, read-only, and opens it in T3 Code with <strong>Open in T3 Code</strong>.",
-      "<strong>Nessie reads only the threads it started for tickets.</strong> A developer's other T3 Code threads are never listed or read in Nessie."
+      "<strong>Nessie Computer discovers it automatically.</strong> When Nessie Computer runs on the same machine as T3 Code, Dev automatically loads your T3 sessions in T3 mobile’s exact layout (project badges, status colours, pull-request counts, model icons and Active, Working, Snoozed and Settled shelves) and exposes a local t3-code MCP server.",
+      "<strong>Agents with access to your computer can interact with T3 via MCP automatically.</strong> Any agent allowed on that computer (such as your CTO agent) can discover t3-code via tool_catalog, load the compact t3-mcp skill, and list, read, start or message threads without extra OAuth or per-tool grants.",
+      "<strong>You can answer and steer threads from Dev or T3 Code at any time.</strong> Clicking any T3 session in Dev opens it in Nessie’s T3 session view—with Terminal, Branches and Workspace drawers and silent agent steering—or opens it via <strong>Open in T3 Code</strong>.",
+      "<strong>A thread Nessie starts for a ticket is an ordinary T3 Code thread.</strong> It appears in T3 Code’s own apps beside the developer’s other threads."
     ],
     "native": "Coding sessions that Nessie Computer runs itself still work as before: they appear in the same lists, and their owner answers them on their own page in Dev."
   },
@@ -42,7 +42,7 @@
       "Look at <strong>Needs you</strong> in the menu, or the <strong>Needs you</strong> stage in the list. Those tickets wait for an answer only you can give.",
       "Open a row to see that ticket's development."
     ],
-    "allSessions": "Below the list, <strong>All coding sessions</strong> shows every coding session on the computers you can reach, including ones started without a ticket.",
+    "allSessions": "Below the ticket list, <strong>Work</strong> shows every coding session across your computers—including auto-discovered T3 Code, Codex and Claude Code sessions—in one chronological list with the latest updated on top, showing the computer, project badge, status colour, PR count and model icon for each row. In the Dev menu, multiple sources are separated into their own sections underneath Work.",
     "figure": {
       "alt": "Dev's Work page: a list of tickets with their stage, the agent and sessions working on them, and their pull request. Two tickets at the top are marked Needs you.",
       "caption": "Work lists the tickets being developed. Tickets that need you come first."
@@ -128,8 +128,8 @@
     "agents": "An agent can always pause a coding session it started itself. To let an agent pause and resume all work on a machine, open the computer in <strong>Admin › Computers</strong>, choose the <strong>Agents</strong> tab, and switch on <strong>May pause all work</strong> beside that agent. The switch appears once the agent may use the computer."
   },
   "connect": {
-    "title": "Connect T3 Code",
-    "intro": "In Admin → Computers, open your private computer’s Sessions tab and turn on Show T3 sessions. While T3 Code and Nessie Computer are running, only you see the list, without signing in again. To let agents start threads, follow these steps.",
+    "title": "Control local development with T3 Code",
+    "intro": "Install Nessie Computer on any Mac or Windows machine running T3 Code and grant your agent (for example CTO) access to that computer in Admin → Computers. Nessie Computer automatically detects T3 Code, loads your sessions into Dev in T3 mobile’s layout, and exposes the local t3-code MCP server (paired with the t3-mcp skill) so agents can list, read, start and message threads with no extra permissions. To also link remote ticket threads over the internet, follow the optional T3 Connect steps below.",
     "steps": [
       "In T3 Code on that machine, open <strong>Settings → Sharing & access</strong> and turn on <strong>T3 Connect</strong>, so Nessie can reach it over the internet. On a command-line host, run <code>t3 up</code> and choose T3 Connect.",
       "In Nessie, open <strong>Dev → Machines</strong> and press <strong>Connect T3 Code</strong> in the <strong>T3 Code</strong> section.",

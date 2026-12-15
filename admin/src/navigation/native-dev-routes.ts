@@ -5,7 +5,7 @@ import { nativeDevSections, nativeStackForm } from '../lib/native-shell'
  * `DevSection` in `mobile/modules/nessie-chat/ios/DevRoute.swift`; the build
  * advertises the ones it has in `window.__nessieNativeShell.nativeDev`.
  */
-export const NATIVE_DEV_SECTIONS = ['work', 'ticket', 'sessionLog', 'machines', 'machine'] as const
+export const NATIVE_DEV_SECTIONS = ['work', 'ticket', 'sessionLog', 'machines', 'machine', 't3Session'] as const
 export type NativeDevSection = typeof NATIVE_DEV_SECTIONS[number]
 
 const ID = '[^/?#]+'
@@ -23,6 +23,7 @@ export const NATIVE_DEV_ROUTES: ReadonlyArray<{ section: NativeDevSection; patte
   { section: 'ticket', pattern: new RegExp(`^/dev/work/${ID}/?$`) },
   { section: 'machines', pattern: /^\/dev\/machines\/?$/ },
   { section: 'machine', pattern: new RegExp(`^/dev/computers/${ID}/?$`) },
+  { section: 't3Session', pattern: new RegExp(`^/dev/t3/${ID}/${ID}/?$`) },
 ]
 
 /** Whether the installed shell draws the section's list in a column of its own, beside the detail. */

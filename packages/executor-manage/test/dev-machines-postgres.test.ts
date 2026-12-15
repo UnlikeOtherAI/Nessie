@@ -64,7 +64,7 @@ dbTest('machine administrators can edit and pause only inside the pairing team',
   } finally { await world.cleanup(); await db.$disconnect() }
 })
 
-dbTest('local T3 sessions are off by default and only the pairing owner in the selected team can switch them on', async () => {
+dbTest('local T3 sessions respect the pairing owner’s opt-out after discovery', async () => {
   const db = leaseTestPrisma()
   const world = await seedLeaseWorld(db, { scope: 'private' })
   try {
@@ -79,8 +79,18 @@ dbTest('local T3 sessions are off by default and only the pairing owner in the s
       assert.equal(await setT3SessionList(db, reader, executorId, false), false)
     }
     assert.equal((await readT3SessionLists(db, secret, owner))[0]?.enabled, true)
+    await db.executor.update({ where: { id: executorId }, data: {
+      t3ConnectHost: 'studio.t3coderelay.com', t3ConnectObservedAt: new Date(),
+    } })
+    await db.executorT3SessionFeed.update({ where: { executorId }, data: {
+      digest: 'previous-list', ciphertext: 'previous-encrypted-list',
+    } })
     assert.equal(await setT3SessionList(db, owner, executorId, false), true)
-    assert.equal(await db.executorT3SessionFeed.findUnique({ where: { executorId } }), null)
+    const disabled = await db.executorT3SessionFeed.findUniqueOrThrow({ where: { executorId } })
+    assert.equal(disabled.requestedUntil, null)
+    assert.equal(disabled.digest, null)
+    assert.equal(disabled.ciphertext, null)
+    assert.equal((await readT3SessionLists(db, secret, owner))[0]?.enabled, false)
     assert.equal(await setT3SessionList(db, owner, executorId, true), true)
     assert.notEqual((await db.executorT3SessionFeed.findUniqueOrThrow({ where: { executorId } })).key, first.key)
   } finally { await world.cleanup(); await db.$disconnect() }

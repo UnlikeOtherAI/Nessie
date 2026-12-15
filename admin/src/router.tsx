@@ -308,6 +308,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       { path: '/dev/work/:taskId', element: lazyElement(DevTicketPage, 'detail') },
       { path: '/dev/work/:taskId/sessions/:sessionId', element: lazyElement(DevSessionLogPage, 'detail') },
       { path: '/dev', element: lazyElement(DevWorkPage, 'list') },
+      { path: '/dev/t3/:executorId/:sessionId', element: lazyElement(DevSessionPage, 'detail') },
       { path: '/dev/:executorId/:sessionId', element: lazyElement(DevSessionPage, 'detail') },
       // Tables, a page of Docs: the team's at /knowledge-base/tables, a
       // project's in that project's Docs (navigation/tables-surfaces.ts).

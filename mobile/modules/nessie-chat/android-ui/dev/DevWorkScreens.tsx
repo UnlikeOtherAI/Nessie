@@ -14,6 +14,7 @@ import {
 } from './DevPrimitives'
 import { devSessionLogPath, devTicketPath } from './devRoutes'
 import { devCount, devText, devWord, hasDevText } from './devStrings'
+import { AndroidDevLocalT3Sections } from './DevT3Sessions'
 
 type Props = { api: ChatSession; palette: Palette; action: DevAction }
 const openLink = (url: string) => { if (url.startsWith('https://')) void Linking.openURL(url).catch(() => undefined) }
@@ -45,13 +46,9 @@ export function AndroidDevWork({ api, palette, action, done }: Props & { done: b
               <WorkRow palette={palette} item={item} />
             </DevLinkRow>)}
           </DevSection>}
-    {other.length ? <DevSection palette={palette} title={t('native.otherSessions.title')}
-      description={t('native.otherSessions.description')}>
-      {/* A session Nessie Computer runs opens on its own screen, where its owner answers it. */}
-      {other.map(session => <SessionRow key={text(session.source) + text(session.id)} palette={palette}
-        session={session} child={false}
-        open={text(session.watchPath) ? () => navigate(text(session.watchPath)) : undefined} />)}
-    </DevSection> : null}
+    {view === 'open' ? (
+      <AndroidDevLocalT3Sections api={api} palette={palette} other={other} navigate={navigate} />
+    ) : null}
   </DevScreen>
 }
 

@@ -42,6 +42,7 @@ always-present system prompt. They import no scripts or executable assets.
 | Design your team | [design-your-team/SKILL.md](design-your-team/SKILL.md) |
 | Organise documents | [organise-documents/SKILL.md](organise-documents/SKILL.md) |
 | Project management | [project-management/SKILL.md](project-management/SKILL.md) |
+| T3 Code MCP | [t3-mcp/SKILL.md](t3-mcp/SKILL.md) |
 
 ## Provenance and licence
 

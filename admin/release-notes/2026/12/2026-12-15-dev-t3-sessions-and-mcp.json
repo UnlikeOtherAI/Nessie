@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Auto-discover T3 Code sessions and local MCP in Dev",
+  "changes": [
+    "Dev automatically discovers running T3 Code servers on your paired private computers and renders sessions with T3 mobile's project badges, status colors, PR counts, provider icons, and Active/Working/Snoozed/Settled shelves across web, iOS, and Android.",
+    "When multiple session sources exist, Dev separates each source underneath Work and lists all sources chronologically (latest updated on top) inside Work.",
+    "Nessie Computer auto-discovers a local t3-code MCP server when T3 Code is installed, paired with a compact t3-mcp platform skill so agents can discover and interact with sessions without extra grants."
+  ]
+}

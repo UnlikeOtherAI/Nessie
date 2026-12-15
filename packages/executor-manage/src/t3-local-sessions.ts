@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { Executor, Prisma, PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { T3LocalSnapshotSchema, type AuthorizedActionContext,
@@ -78,10 +79,19 @@ export const setT3SessionList = async (db: PrismaClient, actor: AuthorizedAction
       if (machine.t3SessionsServiceOnly) return false
       await tx.executorT3SessionFeed.deleteMany({ where: { executorId, NOT: scope } })
       const requestedUntil = leaseUntil(new Date())
-      await tx.executorT3SessionFeed.upsert({ where: { executorId }, create: { ...scope, requestedUntil },
-        update: { requestedUntil } })
+      await tx.executorT3SessionFeed.upsert({
+        where: { executorId },
+        create: { ...scope, requestedUntil },
+        update: { ...scope, requestedUntil },
+      })
     } else {
-      await tx.executorT3SessionFeed.deleteMany({ where: scope })
+      // Keep the opt-out across discovery and invalidate reports from the old lease.
+      const disabled = { ...scope, requestedUntil: null, digest: null, ciphertext: null }
+      await tx.executorT3SessionFeed.upsert({
+        where: { executorId },
+        create: disabled,
+        update: { ...disabled, key: randomUUID() },
+      })
     }
     await wakeFeed(tx, executorId)
     return true
@@ -94,25 +104,45 @@ export const readT3SessionLists = async (db: Client, encryption: EncryptionKeyRi
   if (actor.actor.actorType !== 'user' || !teamId) return []
   const ownerId = actor.actor.actorId
   const machines = await db.executor.findMany({ where: { ...await privateComputers(db, actor),
-    ...(executorId ? { id: executorId } : { t3SessionFeed: { is: { teamId, ownerId } } }) },
+    ...(executorId ? { id: executorId } : { OR: [
+      { t3SessionFeed: { is: { teamId, ownerId } } },
+      { t3ConnectHost: { not: null }, t3SessionsServiceOnly: false },
+    ] }) },
     include: { t3SessionFeed: true }, orderBy: [{ label: 'asc' }, { id: 'asc' }], take: 200 })
   const lists: T3SessionList[] = []
   for (const machine of machines) {
     if (!(await machineViewer(db, actor, machine))?.owns) continue
-    const feed = machine.t3SessionFeed
-    const enabled = feed?.teamId === teamId && feed.ownerId === ownerId
+    let feed = machine.t3SessionFeed
     const available = executorTakesWork(machine, now) && permitsSessions(machine, now)
     const serviceOnly = machine.t3SessionsServiceOnly
+    const t3Detected = Boolean(machine.t3ConnectHost) && Boolean(machine.t3ConnectObservedAt)
+      && machine.t3ConnectObservedAt! >= executorHeartbeatCutoff(now)
+    if (!feed && t3Detected && available && !serviceOnly) {
+      const requestedUntil = leaseUntil(now)
+      try {
+        feed = await db.executorT3SessionFeed.create({
+          data: { executorId: machine.id, teamId, ownerId, requestedUntil },
+        })
+        await wakeFeed(db, machine.id)
+      } catch {
+        // A concurrent opt-out or creation won; re-read without overwriting it.
+        feed = await db.executorT3SessionFeed.findUnique({ where: { executorId: machine.id } })
+      }
+    }
+    const enabled = feed?.teamId === teamId && feed.ownerId === ownerId && feed.requestedUntil !== null
     let snapshot = null
-    if (enabled && available && !serviceOnly) {
+    if (enabled && feed && available && !serviceOnly) {
       const renewBefore = new Date(now.getTime() + VIEW_LEASE_MS / 2)
-      if (!feed.requestedUntil || feed.requestedUntil <= renewBefore) {
+      if (feed.requestedUntil && feed.requestedUntil <= renewBefore) {
         const renewed = await db.executorT3SessionFeed.updateMany({
-          where: { executorId: machine.id, key: feed.key,
-            OR: [{ requestedUntil: null }, { requestedUntil: { lte: renewBefore } }] },
+          where: {
+            executorId: machine.id,
+            key: feed.key,
+            requestedUntil: { not: null, lte: renewBefore },
+          },
           data: { requestedUntil: leaseUntil(now) },
         })
-        if (renewed.count && (!feed.requestedUntil || feed.requestedUntil <= now)) await wakeFeed(db, machine.id)
+        if (renewed.count && feed.requestedUntil <= now) await wakeFeed(db, machine.id)
       }
       if (feed.ciphertext && feed.requestedUntil && feed.requestedUntil > now && machine.t3ConnectObservedAt
         && machine.t3ConnectObservedAt >= executorHeartbeatCutoff(now)) {

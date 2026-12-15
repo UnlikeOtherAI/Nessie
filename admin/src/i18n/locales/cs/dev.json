@@ -852,5 +852,56 @@
     "byOpen": "{{name}} pozastavil(a) všechnu práci na tomto stroji, dokud ji někdo neobnoví.",
     "onUntil": "Všechna práce na tomto stroji je pozastavena do {{time}}.",
     "onOpen": "Všechna práce na tomto stroji je pozastavena, dokud ji někdo neobnoví."
+  },
+  "t3Session": {
+    "defaultTitle": "Relace T3",
+    "back": "Zpět",
+    "close": "Zavřít",
+    "copy": "Kopírovat",
+    "copied": "Zkopírováno",
+    "copyMessage": "Kopírovat zprávu",
+    "copyThreadId": "Kopírovat ID vlákna",
+    "idCopied": "ID zkopírováno",
+    "send": "Odeslat",
+    "chooseProvider": "Vybrat poskytovatele",
+    "availableProviders": "Dostupní poskytovatelé",
+    "askAnything": "Zeptejte se na cokoli",
+    "readOnlyPlaceholder": "Jen pro čtení — pro řízení propojte prostředí Dev",
+    "composerLabel": "Řídit relaci nebo poslat zprávu",
+    "shelves": {
+      "working": "Probíhá",
+      "snoozed": "Odloženo",
+      "settled": "Vyřízeno",
+      "showMore": "Zobrazit další ({{count}})"
+    },
+    "drawers": {
+      "terminal": "Terminál",
+      "branches": "Větve",
+      "workspace": "Pracovní prostor",
+      "terminalTitle": "Terminál · {{machine}}",
+      "branchesTitle": "Větve a pull requesty",
+      "workspaceTitle": "Pracovní prostor · {{project}}",
+      "workspaceAndFiles": "Pracovní prostor a soubory",
+      "sessionFallback": "Relace",
+      "computerSession": "Počítač {{machine}} · Relace {{id}}",
+      "openComputer": "Otevřít počítač",
+      "openInT3": "Otevřít v T3 Code",
+      "defaultBranch": "Výchozí větev",
+      "prCount_one": "{{count}} PR",
+      "prCount_other": "{{count}} PR",
+      "noOpenPrs": "Žádné otevřené PR",
+      "inspectDiffInT3": "Zobrazit diff v T3",
+      "localWorkspace": "Místní pracovní prostor T3",
+      "onMachine": "na {{machine}}",
+      "openFilesInT3": "Otevřít soubory v T3"
+    },
+    "steering": {
+      "managedBy": "Spravuje {{agent}} · Řízení zde tiše aktualizuje kontext agenta {{agent}} bez spuštění odpovědi.",
+      "connected": "Připojeno k {{machine}}. Napište níže pro řízení této relace.",
+      "connectedWithAgent": "Připojeno k {{machine}}. Napište níže pro řízení této relace ({{agent}} uvidí upozornění při příštím probuzení).",
+      "readOnlyInfo": "Zobrazujete místní relaci T3 na {{machine}}. Pro streamování historie a řízení z Nessie propojte tento počítač jako prostředí Dev, nebo jej otevřete v T3 Code.",
+      "steerTag": "↪ Řízení ·",
+      "notified": "· {{agent}} informován"
+    }
   }
 }

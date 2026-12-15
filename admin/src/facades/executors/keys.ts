@@ -74,4 +74,6 @@ export const executorKeys = {
     ['executors', 'local-t3-sessions', generation] as const,
   localT3Sessions: (generation: string, executorId?: string) =>
     ['executors', 'local-t3-sessions', generation, executorId ?? 'all'] as const,
+  localT3SessionDetail: (generation: string, executorId: string, sessionId: string) =>
+    ['executors', executorId, 'local-t3-session-detail', generation, sessionId] as const,
 }

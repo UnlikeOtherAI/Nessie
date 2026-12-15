@@ -1,6 +1,21 @@
 import { z } from 'zod'
-import { T3LocalSnapshotSchema } from '@nessie/executor-protocol/t3-local-sessions'
+import {
+  T3LocalSnapshotSchema,
+  type T3LocalProjectIcon,
+  type T3LocalProjectIconColor,
+  type T3LocalSessionRow,
+  type T3LocalThreadSection,
+  type T3LocalThreadStatus,
+} from '@nessie/executor-protocol/t3-local-sessions'
 import { T3ConnectHostSchema } from '@nessie/executor-protocol/executor'
+
+export type {
+  T3LocalProjectIcon,
+  T3LocalProjectIconColor,
+  T3LocalSessionRow,
+  T3LocalThreadSection,
+  T3LocalThreadStatus,
+}
 
 import { DevEnvironmentSchema } from './dev-work.js'
 import { WorkingHoursSchema } from './working-hours.js'

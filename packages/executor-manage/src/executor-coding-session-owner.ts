@@ -114,7 +114,9 @@ export const assertExecutorMcpCallAllowed = (
   if (authority.operationKey !== 'mcp.call' && authority.operationKey !== 'mcp.tools') return
   const server = isRecord(payload.args) && typeof payload.args.server === 'string' ? payload.args.server : null
   const bridge = server !== null
-    && (server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME || server === authority.codingSessionsServer)
+    && (server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME
+      || server === authority.codingSessionsServer
+      || server === 't3-code')
   if (bridge && !executorCodingSessionsAllowed(
     authority.executor, authority.owner.actorUserId, authority.originalOwner)) {
     throw ownerOnlyRefusal(authority.executor)

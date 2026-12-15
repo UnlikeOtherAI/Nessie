@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { buildDevMenuModel, DEV_FOLDS, DEV_SETTLED_FOLD } from '../../components/features/dev/buildDevMenuModel'
 import { type SidebarMenuExpansionController } from '../../components/shared/sidebar-menu'
@@ -18,10 +18,16 @@ export const DevSidebarContent = ({ pathname }: { pathname: string }) => {
   const { collapsedSections, toggleSection } = useCookieBackedSidebarSections(
     DEV_FOLDS, cookieName, id => id === DEV_SETTLED_FOLD,
   )
+  const [dynamicCollapsed, setDynamicCollapsed] = useState<Record<string, boolean>>({})
   const controller = useMemo<SidebarMenuExpansionController>(() => ({
-    isExpanded: (id, fallback) => DEV_FOLDS.includes(id) ? !collapsedSections[id] : fallback,
-    toggle: id => { if (DEV_FOLDS.includes(id)) toggleSection(id) },
-  }), [collapsedSections, toggleSection])
+    isExpanded: (id, fallback) => DEV_FOLDS.includes(id)
+      ? !collapsedSections[id]
+      : (id in dynamicCollapsed ? !dynamicCollapsed[id] : fallback),
+    toggle: id => {
+      if (DEV_FOLDS.includes(id)) toggleSection(id)
+      else setDynamicCollapsed(prev => ({ ...prev, [id]: !(prev[id] ?? false) }))
+    },
+  }), [collapsedSections, dynamicCollapsed, toggleSection])
   const model = buildDevMenuModel({
     currentPath: pathname,
     t,

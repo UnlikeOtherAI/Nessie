@@ -14,11 +14,12 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 databaseTest('bound session grants and canonical metadata use actual original starts and current UOA authority without mirrors', async t => {
   const f = await originalCodingFixture({ maxSessions: 2 })
-  const prisma = f.prisma, owner = f.owner
+  const prisma = f.prisma
   try {
     const first = await f.start(), sibling = await f.start(), externalId = randomUUID()
     const sessionId = first.sessionId, input = { executorId: f.executorId, sessionId }
-    const member = await f.actorFor(f.memberId)
+    let owner = await f.actorFor(f.ownerId)
+    let member = await f.actorFor(f.memberId)
     let admin = await f.actorFor(f.adminId)
     await setPrivateAssignment(prisma, owner, { executorId: f.executorId,
       assignment: { principalKind: 'user', userId: f.adminId, role: 'admin' } }, await f.people(owner))
@@ -50,12 +51,14 @@ databaseTest('bound session grants and canonical metadata use actual original st
     t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 30_001 })
     await assert.rejects(changeExecutorSessionShare(prisma, owner, input, { userId: f.memberId }, prepared))
     t.mock.timers.reset()
+    owner = await f.actorFor(f.ownerId)
     await changeExecutorSessionShare(prisma, owner, input, { userId: f.memberId }, await f.people(owner))
     await readExecutorSessionView(prisma, f.encryption, owner, input)
     const capturedAt = new Date().toISOString()
     await f.report(summaries, [{ sessionId, ownerKey: f.ownerKey,
       screen: { ansi: 'Synthetic shared output', cols: 80, rows: 24, kind: 'terminal', capturedAt },
       conversation: { messages: [], truncated: false, capturedAt, sendMode: 'managed', canInterrupt: true } }])
+    member = await f.actorFor(f.memberId)
     const shared = await readExecutorSessionView(prisma, f.encryption, member, input)
     assert.equal(shared.screen?.ansi, 'Synthetic shared output')
     assert.equal(shared.canShare, false)
@@ -66,6 +69,7 @@ databaseTest('bound session grants and canonical metadata use actual original st
     assert.equal(await canReadExecutorSession(prisma, member, { ...input, sessionId: sibling.sessionId }), false)
     await assert.rejects(requestExecutorSessionAction(prisma, f.encryption, member, input,
       { id: randomUUID(), kind: 'managed', message: 'Synthetic reader input' }), /Session not found/u)
+    owner = await f.actorFor(f.ownerId)
     const actionId = randomUUID()
     assert.equal((await requestExecutorSessionAction(prisma, f.encryption, owner, input,
       { id: actionId, kind: 'managed', message: 'Synthetic owner input' })).state, 'pending')
@@ -75,6 +79,7 @@ databaseTest('bound session grants and canonical metadata use actual original st
       { userId: f.memberId, displayName: null, email: '' },
     ])
     await changeExecutorSessionShare(prisma, owner, input, { userId: f.adminId }, await f.people(owner))
+    admin = await f.actorFor(f.adminId)
     assert.deepEqual(await metadata(admin), [sessionId])
     const revokedDuringRead = prisma.$extends({ query: { executor: { findUnique: async ({ args, query }) => {
       const row = await query(args)
@@ -91,6 +96,7 @@ databaseTest('bound session grants and canonical metadata use actual original st
       return rows
     } } } })
     assert.equal(await canReadExecutorSession(revoking as unknown as typeof prisma, member, input), false)
+    owner = await f.actorFor(f.ownerId)
     await changeExecutorSessionShare(prisma, owner, input, { userId: f.adminId }, await f.people(owner))
     assert.deepEqual(await metadata(admin, revoking as unknown as typeof prisma), [])
     await changeExecutorSessionShare(prisma, owner, input, { userId: f.memberId }, await f.people(owner))

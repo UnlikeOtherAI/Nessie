@@ -40,6 +40,13 @@ struct DevPage: View {
     case .sessionLog: DevSessionLogPage(api: api, sessionID: route.value(4))
     case .machines: DevMachinesPage(api: api, navigate: navigate)
     case .machine: DevMachinePage(api: api, machineID: route.value(2), navigate: navigate)
+    case .t3Session:
+      DevT3SessionDetailPage(
+        api: api,
+        executorID: route.value(2),
+        threadID: route.value(3),
+        navigate: navigate
+      )
     }
   }
 }
@@ -72,8 +79,12 @@ struct DevWorkPage: View {
         .listRowInsets(EdgeInsets())
       }
       DevRead(
-        api: api, path: "/api/v1/executors/dev/work?view=" + view, loadingKey: "work.loading", errorKey: "work.loadError",
-        revision: revision, every: { _ in view == "open" ? .seconds(10) : nil }
+        api: api,
+        path: "/api/v1/executors/dev/work?view=" + view,
+        loadingKey: "work.loading",
+        errorKey: "work.loadError",
+        revision: revision,
+        every: { _ in view == "open" ? .seconds(10) : nil }
       ) { data in
         let items = data["items"].items
         if items.isEmpty && view == "open" {
@@ -88,19 +99,8 @@ struct DevWorkPage: View {
             }
           }
         }
-        let other = data["other"].items
-        if view == "open" && !other.isEmpty {
-          Section {
-            ForEach(other, id: \.self) { session in
-              // A session Nessie Computer runs opens on its own screen, where its owner answers it.
-              let path = session["watchPath"].text
-              DevSessionRow(session: session, child: false, open: path.isEmpty ? nil : { navigate(path) })
-            }
-          } header: {
-            Text(devText("native.otherSessions.title"))
-          } footer: {
-            Text(devText("native.otherSessions.description"))
-          }
+        if view == "open" {
+          DevLocalT3WorkSections(api: api, other: data["other"].items, revision: revision, navigate: navigate)
         }
       }
     }
@@ -117,7 +117,11 @@ private struct DevFirstWork: View {
 
   var body: some View {
     DevRead(
-      api: api, path: "/api/v1/executors/dev/machines", loadingKey: "work.loading", errorKey: "work.loadError", every: { _ in nil }
+      api: api,
+      path: "/api/v1/executors/dev/machines",
+      loadingKey: "work.loading",
+      errorKey: "work.loadError",
+      every: { _ in nil }
     ) { data in
       if data["machines"].items.isEmpty {
         DevDoorway(navigate: navigate)
