@@ -123,7 +123,6 @@ export const NativeShellFrame = ({
     phoneHeaderSurface,
     phoneHeaderText: authoredHeaderText,
     phoneOnAccent,
-    statusBarStyle,
     strongAccent,
     teamAvatarUrl: nativeTeamAvatarUrl,
     teamName: ipadTeamName,
@@ -244,7 +243,7 @@ export const NativeShellFrame = ({
     ? isDark(phoneHeaderSurface)
     : isDark(bg)
 
-  const barStyle = statusBarStyleForNativeBackdrop(hasNativeStatusBackdrop, nativeStatusBackdropIsDark, statusBarStyle)
+  const barStyle = statusBarStyleForNativeBackdrop(nativeStatusBackdropIsDark)
   const launchPending = initialLoadPending && !entryReady && !nativeHome && !stackShowing
   const hasStack = Boolean(nativeStack)
   useEffect(() => {

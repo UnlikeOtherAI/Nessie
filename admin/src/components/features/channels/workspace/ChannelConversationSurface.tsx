@@ -459,7 +459,12 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                     agent home it stands in the middle of the page where there is room,
                     and here, at the bottom edge like any chat's, on a phone. */}
                 {visibleActiveTab === 'messages' && !sessionHome ? (
-                  <ChannelPostRefusal postRefusal={roomControls.postRefusal} workThread={workThread} />
+                  <ChannelPostRefusal
+                    joinPending={props.joinPending}
+                    onJoin={props.onJoin}
+                    postRefusal={roomControls.postRefusal}
+                    workThread={workThread}
+                  />
                 ) : null}
                 {visibleActiveTab === 'messages'
                   && (sessionHome ? phoneLayout : roomControls.canPost && !workThread?.readOnly)

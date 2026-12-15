@@ -9,7 +9,7 @@ import { NativeTeamAvatar, NativeTeamName } from './NativeTeamAvatar'
 import { rememberAndroidTeamPickerTrigger } from './NativeTeamPicker'
 import { createIpadNativeChromeTheme, withOpacity } from '../lib/ipad-native-chrome'
 import { nativeReadableForeground } from '../lib/native-readable-foreground'
-import { partitionNativeScreenBarItems } from '../lib/native-screen-bar'
+import { nativeScreenBarItemSlots, partitionNativeScreenBarItems } from '../lib/native-screen-bar'
 import { useNativeCopy } from '../i18n/native'
 
 export type NativeScreenBarRowProps = {
@@ -179,18 +179,19 @@ export const NativeScreenBarRow = ({
         accessibilityRole={item.kind === 'toggle' ? 'switch' : item.kind === 'link' ? 'link' : 'button'}
         accessibilityState={{ disabled: item.disabled, selected: item.selected, checked }}
         disabled={item.disabled} key={item.id} onPress={() => pressItem(item)}
-        style={({ pressed }) => [styles.slot, item.primary && !glyph ? styles.textSlot : null,
+        style={({ pressed }) => [styles.slot, nativeScreenBarItemSlots(item) > 1 ? styles.textSlot : null,
           active ? { backgroundColor: theme.activeBackgroundColor } : null,
           { opacity: item.disabled ? 0.4 : pressed ? 0.55 : 1 }]}>
         {glyph ? <MaterialIcons color={iconColor} name={glyph} size={22} />
-          : <Text numberOfLines={1} style={[styles.label, { color: foreground }]}>{item.label}</Text>}
+          : <Text numberOfLines={2} style={[styles.label, { color: foreground }]}>{item.label}</Text>}
         {item.badge !== null && item.badge > 0 ? renderBadge(item.badge, active) : null}
       </Pressable>
     )
   }
   const team = showLeading && bar?.leading?.kind === 'team'
-  const occupied = visible.reduce((slots, item) => slots + (item.primary && !item.icon
-    && item.kind !== 'account' && item.kind !== 'focus' ? 2 : 1), overflow.length ? 1 : 0)
+  const occupied = visible.reduce(
+    (slots, item) => slots + nativeScreenBarItemSlots(item), overflow.length ? 1 : 0,
+  )
   const showChevron = teamWidth >= 30 + 4 + 22
   const labelWidth = teamWidth - 30 - 22 - 8
   // Back and trailing share one width, keeping the title physically centered.
@@ -244,9 +245,11 @@ export const NativeScreenBarRow = ({
           <Pressable accessibilityLabel={copy.toolbar.moreActions} accessibilityRole="button"
             accessibilityValue={alertBadge <= 0 ? undefined : { text: String(alertBadge) }}
             onPress={() => layerKey && openOverflowMenu(layerKey)}
-            style={({ pressed }) => [styles.circle, circle,
-              pressed ? { opacity: 0.55 } : null]}>
-            <MaterialIcons color={headerText} name="more-horiz" size={20} />
+            style={({ pressed }) => [
+              team ? styles.slot : [styles.circle, circle],
+              pressed ? { opacity: 0.55 } : null,
+            ]}>
+            <MaterialIcons color={headerText} name="more-horiz" size={team ? 22 : 20} />
             {alertBadge > 0 ? renderBadge(alertBadge, false) : null}
           </Pressable>
         </View> : null}
@@ -303,7 +306,7 @@ const styles = StyleSheet.create({
     height: 38, justifyContent: 'center', width: 38 },
   slot: { alignItems: 'center', borderRadius: 16, height: 44, justifyContent: 'center', width: 44 },
   textSlot: { paddingHorizontal: 4, width: 88 },
-  label: { fontSize: 15, fontWeight: '600' },
+  label: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
   title: { fontSize: 15, fontWeight: '700' },
   subtitle: { fontSize: 12, opacity: 0.75 },
   titleLane: { alignItems: 'center', flex: 1, minWidth: 0 },

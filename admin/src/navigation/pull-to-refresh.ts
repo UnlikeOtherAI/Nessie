@@ -13,11 +13,14 @@ import { isReactNativeWebView } from '../lib/native-shell'
 // editors and any surface embedding a feed never offer the pull.
 
 export const PULL_THRESHOLD_PX = 72
+// A shorter pull at the top of a root list reveals the tucked iOS-style search
+// bar above the scroll view without triggering a full content refresh.
+export const PULL_SEARCH_THRESHOLD_PX = 32
 // Rubber-band: the indicator travels this fraction of the finger.
 const PULL_RESISTANCE = 0.5
 export const FEED_MARKER = 'data-message-feed'
 
-export type PullOutcome = 'refresh' | 'cancel'
+export type PullOutcome = 'refresh' | 'search' | 'cancel'
 
 export type PullGesture = {
   // Begins a pull only from the top of the scroller.
@@ -27,7 +30,10 @@ export type PullGesture = {
   end: () => PullOutcome
 }
 
-export const createPullGesture = (threshold = PULL_THRESHOLD_PX): PullGesture => {
+export const createPullGesture = (
+  threshold = PULL_THRESHOLD_PX,
+  searchThreshold?: number,
+): PullGesture => {
   let startY: number | null = null
   let travel = 0
   return {
@@ -46,7 +52,11 @@ export const createPullGesture = (threshold = PULL_THRESHOLD_PX): PullGesture =>
       return travel
     },
     end: () => {
-      const outcome: PullOutcome = startY !== null && travel >= threshold ? 'refresh' : 'cancel'
+      const outcome: PullOutcome = startY !== null && travel >= threshold
+        ? 'refresh'
+        : startY !== null && searchThreshold !== undefined && travel >= searchThreshold
+          ? 'search'
+          : 'cancel'
       startY = null
       travel = 0
       return outcome
@@ -67,6 +77,9 @@ export type UsePullToRefreshOptions = {
   // spinner spins for the duration and then retracts. A content-only refresh:
   // the app shell, nav and route/scroll state are left untouched.
   onRefresh: () => Promise<unknown>
+  // Optional iOS-style pull-to-reveal search callback for root lists: fires on
+  // a short pull past `PULL_SEARCH_THRESHOLD_PX` before `PULL_THRESHOLD_PX`.
+  onRevealSearch?: () => void
 }
 
 export const usePullToRefresh = ({
@@ -74,15 +87,22 @@ export const usePullToRefresh = ({
   indicatorRef,
   scrollerRef,
   onRefresh,
+  onRevealSearch,
 }: UsePullToRefreshOptions): void => {
   // Held in a ref so a fresh `onRefresh` closure each render never re-subscribes
   // the touch listeners; the effect keys only on the structural inputs.
   const onRefreshRef = useRef(onRefresh)
   onRefreshRef.current = onRefresh
+  const onRevealSearchRef = useRef(onRevealSearch)
+  onRevealSearchRef.current = onRevealSearch
+  const hasSearch = Boolean(onRevealSearch)
   useEffect(() => {
     const scroller = scrollerRef.current
     if (!enabled || !scroller || !isReactNativeWebView()) return undefined
-    const gesture = createPullGesture()
+    const gesture = createPullGesture(
+      PULL_THRESHOLD_PX,
+      hasSearch ? PULL_SEARCH_THRESHOLD_PX : undefined,
+    )
     // While a content refresh is in flight the gesture is inert and the spinner
     // is pinned, spinning, until the refetch settles.
     let refreshing = false
@@ -127,6 +147,11 @@ export const usePullToRefresh = ({
     const onEnd = () => {
       if (refreshing) return
       const outcome = gesture.end()
+      if (outcome === 'search') {
+        paint(null)
+        onRevealSearchRef.current?.()
+        return
+      }
       if (outcome !== 'refresh') {
         paint(null)
         return
@@ -150,5 +175,5 @@ export const usePullToRefresh = ({
       scroller.removeEventListener('touchend', onEnd)
       scroller.removeEventListener('touchcancel', onEnd)
     }
-  }, [enabled, indicatorRef, scrollerRef])
+  }, [enabled, hasSearch, indicatorRef, scrollerRef])
 }

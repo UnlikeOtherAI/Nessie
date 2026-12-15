@@ -22,9 +22,13 @@ import type { ChannelRoomControls } from './channel-room-controls'
  *   wake nobody.
  */
 export const ChannelPostRefusal = ({
+  joinPending = false,
+  onJoin,
   postRefusal,
   workThread,
 }: {
+  joinPending?: boolean
+  onJoin?: () => void
   postRefusal: ChannelRoomControls['postRefusal']
   workThread: WorkThreadComposer | null
 }) => {
@@ -32,14 +36,26 @@ export const ChannelPostRefusal = ({
   if (postRefusal) {
     return (
       <div
-        className="border-t border-[color:var(--bd)] px-4 py-3 text-xs text-[color:var(--tx3)]"
+        className="flex items-center justify-between gap-3 border-t border-[color:var(--bd)] px-4 py-3 text-xs text-[color:var(--tx3)]"
         role="status"
       >
-        {postRefusal === 'read-only'
-          ? t('overhaul.readOnlyAdmins')
-          : postRefusal === 'join-to-post'
-          ? t('overhaul.joinToSend')
-          : t('overhaul.notMemberToSend')}
+        <span>
+          {postRefusal === 'read-only'
+            ? t('overhaul.readOnlyAdmins')
+            : postRefusal === 'join-to-post'
+            ? t('overhaul.joinToSend')
+            : t('overhaul.notMemberToSend')}
+        </span>
+        {postRefusal === 'join-to-post' && onJoin ? (
+          <button
+            className="admin-btn admin-btn-primary shrink-0 px-3 py-1.5 text-xs"
+            disabled={joinPending}
+            onClick={onJoin}
+            type="button"
+          >
+            {t('header.join')}
+          </button>
+        ) : null}
       </div>
     )
   }

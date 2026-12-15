@@ -67,10 +67,7 @@ test('focus mode leaves the page-supplied background alone', () => {
   assert.equal(applyNativeFocusChrome(page).background, '#ffffff')
 })
 
-// A current admin resolves focus into the palette it publishes; re-applying the
-// hard-coded fallback on top would make every theme's focus chrome a native
-// release away from changing.
-test('a page-published palette is shown as sent, focus mode included', () => {
+test('a page-published focus palette is shown as sent over a dark backdrop', () => {
   const pageFocused = withFocus(
     reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
       type: 'theme',
@@ -85,6 +82,21 @@ test('a page-published palette is shown as sent, focus mode included', () => {
 
   assert.equal(pageFocused.pageOwnsChrome, true)
   assert.deepEqual(applyNativeFocusChrome(pageFocused), pageFocused)
+})
+
+test('light focus backdrops get dark controls with a white action glyph', () => {
+  for (const pageOwnsChrome of [false, true]) {
+    const page = reduceNativeShellPresentation(
+      { ...withFocus(themed(), true), pageOwnsChrome },
+      { type: 'bg', color: '#ffffff' },
+    )
+    const focused = applyNativeFocusChrome(page)
+
+    assert.equal(focused.accent, '#242424')
+    assert.equal(focused.strongAccent, '#353535')
+    assert.equal(focused.phoneOnAccent, '#ffffff')
+    assert.equal(focused.phoneHeaderSurface, pageOwnsChrome ? page.phoneHeaderSurface : '#242424')
+  }
 })
 
 test('a palette without a page source still gets the fallback focus chrome', () => {

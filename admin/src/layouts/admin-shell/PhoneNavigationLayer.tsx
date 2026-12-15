@@ -1,6 +1,8 @@
 import { NavigationType, UNSAFE_LocationContext } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useRef, type ContextType, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ContextType, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Icon } from '../../components/primitives/icons'
 import { OverlayLayerProvider } from '../../navigation/overlay-layer'
 import { ScreenBarLayerProvider } from '../../navigation/ScreenBarLayer'
 import { usePullToRefresh } from '../../navigation/pull-to-refresh'
@@ -80,6 +82,11 @@ const offersRefresh = (pathname: string): boolean => {
   return type === 'root' || type === 'detail'
 }
 
+// iOS-style pull-down-to-reveal search bar above root lists (Channels,
+// Clients, Projects, Docs, Admin) — never on /search itself.
+const offersPullSearch = (pathname: string): boolean =>
+  matchSurface(pathname)?.surface.type === 'root' && pathname !== '/search'
+
 // A full-height surface (a page with a footer, or a chat) owns its inner scroller, so
 // its page shell must be a non-scrolling flex column it can fill rather than the
 // default block scroller — otherwise its `flex-1` column collapses to content
@@ -93,10 +100,29 @@ const pageClassName = (pathname: string): string =>
       : 'phone-navigation-page'
 
 const RoutedScreen = ({ payload, pathname }: { payload: ScreenPayload; pathname: string }) => {
+  const { t } = useTranslation(['search', 'common'])
   const queryClient = useQueryClient()
   const refreshVisiblePage = useCallback(() => queryClient.refetchQueries({ type: 'active' }), [queryClient])
   const scrollerRef = useRef<HTMLElement | null>(null)
   const indicatorRef = useRef<HTMLDivElement | null>(null)
+  const [searchRevealed, setSearchRevealed] = useState(false)
+  const canPullSearch = offersPullSearch(pathname)
+  useEffect(() => {
+    setSearchRevealed(false)
+  }, [pathname])
+  useEffect(() => {
+    const scroller = scrollerRef.current
+    if (!searchRevealed || !scroller) return undefined
+    const onScroll = () => {
+      if (scroller.scrollTop > 8) setSearchRevealed(false)
+    }
+    scroller.addEventListener('scroll', onScroll, { passive: true })
+    return () => scroller.removeEventListener('scroll', onScroll)
+  }, [searchRevealed])
+  const openSearch = useCallback(() => {
+    setSearchRevealed(false)
+    ;(window as Window & { __nessieNavigate?: (path: string) => void }).__nessieNavigate?.('/search')
+  }, [])
   const setPageScroller = useCallback((node: HTMLDivElement | null) => {
     // A contextual root's sidebar owns vertical scroll and pull-to-refresh.
     // A pull inside a scrolled list must not refresh the page as though it
@@ -105,11 +131,36 @@ const RoutedScreen = ({ payload, pathname }: { payload: ScreenPayload; pathname:
       ? node?.querySelector<HTMLElement>('[data-phone-root-scroll]') ?? null
       : node
   }, [pathname])
-  usePullToRefresh({ enabled: offersRefresh(pathname), indicatorRef, onRefresh: refreshVisiblePage, scrollerRef })
+  usePullToRefresh({ enabled: offersRefresh(pathname), indicatorRef, onRefresh: refreshVisiblePage,
+    onRevealSearch: canPullSearch ? () => setSearchRevealed(true) : undefined, scrollerRef })
   return (
     <UNSAFE_LocationContext.Provider value={payload.locationContext}>
       <div aria-hidden className="phone-navigation-refresh" data-phone-navigation-refresh ref={indicatorRef} />
-      <div className={pageClassName(pathname)} data-phone-navigation-page ref={setPageScroller}>
+      {searchRevealed ? (
+        <div className="phone-pull-search-bar" data-phone-pull-search role="search">
+          <button
+            className="phone-pull-search-pill"
+            onClick={openSearch}
+            type="button"
+          >
+            <Icon className="shrink-0" name="search" size="md" />
+            <span className="truncate">{t('search:title')}</span>
+          </button>
+          <button
+            className="phone-pull-search-cancel"
+            onClick={() => setSearchRevealed(false)}
+            type="button"
+          >
+            {t('common:cancel')}
+          </button>
+        </div>
+      ) : null}
+      <div
+        className={pageClassName(pathname)}
+        data-phone-navigation-page
+        data-pull-search-open={searchRevealed ? 'true' : undefined}
+        ref={setPageScroller}
+      >
         {payload.screen}
       </div>
     </UNSAFE_LocationContext.Provider>

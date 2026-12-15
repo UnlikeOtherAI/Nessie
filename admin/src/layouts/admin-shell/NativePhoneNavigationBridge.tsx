@@ -22,6 +22,7 @@ import {
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { nativeTabRoot } from '../../navigation/native-tab-roots'
+import { matchSurface } from '../../navigation/surfaces'
 import { isNativeTabSection, nativeScreenForShell, type NativeTabSection } from '../../navigation/native-screen-compat'
 
 type NativePhoneWindow = Window & {
@@ -82,8 +83,13 @@ export const NativePhoneNavigationBridge = () => {
   // changes none. `nessie:route` and `nessie:back-state` are unchanged.
   const screen = describeScreen(location.pathname, screenTitle, hasBack)
   const lastNativeTab = useRef<NativeTabSection>('channels')
-  if (isNativeTabSection(screen.section)) lastNativeTab.current = screen.section
-  const nativeScreen = nativeScreenForShell(screen, lastNativeTab.current, nativeShellInfo?.screenSections)
+  // A `parent: 'origin'` screen (Alerts, Feedback, News) opened from another
+  // section belongs visually to the tab the person came from, so the bottom
+  // bar does not jump to More while Back still returns to that origin.
+  const keepOriginSection = matchSurface(location.pathname)?.surface.parent === 'origin'
+  const effectiveScreen = keepOriginSection ? { ...screen, section: lastNativeTab.current } : screen
+  if (!keepOriginSection && isNativeTabSection(screen.section)) lastNativeTab.current = screen.section
+  const nativeScreen = nativeScreenForShell(effectiveScreen, lastNativeTab.current, nativeShellInfo?.screenSections)
   const postedScreen = useRef<ScreenMessage | null>(null)
   useEffect(() => {
     if (sameScreen(postedScreen.current, nativeScreen)) return

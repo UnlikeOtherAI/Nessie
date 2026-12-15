@@ -54,7 +54,7 @@ export const SearchPage = () => {
               </span>
               <input
                 autoFocus
-                className="admin-input admin-input-search w-full"
+                className="admin-input admin-input-search w-full overflow-hidden text-ellipsis"
                 maxLength={200}
                 onChange={(event) => updateQuery(event.target.value)}
                 placeholder={t('placeholder')}

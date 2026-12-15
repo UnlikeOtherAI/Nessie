@@ -20,14 +20,6 @@ type NativeIdentityAvatarProps = {
   textColor: string
   /** Initials shown before any picture resolves, and when none exists. */
   initialsFallback?: string
-  /**
-   * 'tile' (the default) draws the shared rounded square used for a team
-   * mark; 'circle' draws a person as a full circle. A team is a rounded
-   * square and a person is a circle, matching the circular account button the
-   * person's picture sits inside — a tile there left square corners inside the
-   * ring.
-   */
-  shape?: 'tile' | 'circle'
   purpose?: 'person' | 'team' | 'mark'
 }
 
@@ -86,7 +78,6 @@ export const NativeIdentityAvatar = ({
   label,
   size,
   textColor,
-  shape = 'tile',
   purpose = 'mark',
 }: NativeIdentityAvatarProps): React.JSX.Element => {
   const [failedRasterUrl, setFailedRasterUrl] = useState<string | null>(null)
@@ -99,7 +90,7 @@ export const NativeIdentityAvatar = ({
         styles.avatar,
         {
           backgroundColor,
-          borderRadius: shape === 'circle' ? size / 2 : identityTileRadius(size),
+          borderRadius: identityTileRadius(size),
           height: size,
           width: size,
         },
