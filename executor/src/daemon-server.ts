@@ -1,3 +1,4 @@
+import { executorFaultHandler, reportExecutorFault } from './error-reporting.js'
 import type { Readable } from 'node:stream'
 import { enableLocalSessionBridge } from './local-session-bridge.js'
 import { withBridgeOnRuntime, type ExecutorRuntime } from './coding-sessions-policy.js'
@@ -13,6 +14,7 @@ import {
   createNonOverlappingExecutorTask,
   heartbeatExecutor,
   pollAndExecuteCommand,
+  settleExecutorCleanup,
   waitForExecutorDaemonShutdown,
 } from './daemon.js'
 import {
@@ -32,8 +34,10 @@ import { createSessionViewRelay } from './session-view-relay.js'
 // A shutdown that opted in to closing coding sessions gets this long to ask the bridge.
 const CODING_SESSION_SHUTDOWN_BUDGET_MS = 5_000
 
+const reportBridgeCleanup = executorFaultHandler('daemon', 'coding_bridge_cleanup_failed')
+
 const withinShutdownBudget = (work: Promise<void>): Promise<void> => Promise.race([
-  work.catch(() => undefined),
+  work.catch(reportBridgeCleanup),
   new Promise<void>((settle) => { setTimeout(settle, CODING_SESSION_SHUTDOWN_BUDGET_MS).unref() }),
 ])
 
@@ -84,11 +88,10 @@ export const serveExecutor = async (
       // connection or the other sessions; stopping them for it ended a
       // person's browser and coding sessions over one slow answer from Nessie.
       if (commandPollFailureStopsSessions(error)) {
-        await browserSessions.stopAll()
-        await commandSessions.stopAll()
-        await codingSessions.stopAll()
+        reportExecutorFault('daemon', 'poll_failed', error)
+        await settleExecutorCleanup([browserSessions.stopAll(), commandSessions.stopAll(), codingSessions.stopAll()])
         // Host coding sessions outlive a failed poll; only a definitive or lasting failure closes them.
-        await codingBridge.connectionFailed('command_poll_failed', error).catch(() => undefined)
+        await codingBridge.connectionFailed('command_poll_failed', error).catch(reportBridgeCleanup)
       }
       console.error('[nessie-executor] command poll failed:', error instanceof Error ? error.message : String(error))
     }))
@@ -97,18 +100,17 @@ export const serveExecutor = async (
         // Closing never delays the next heartbeat: it runs beside it, serialised on its own,
         // and every heartbeat retries whatever an earlier one could not carry out.
         const close = await heartbeatExecutor(live, localMcp.current(), codingBridge.connectionHealthy)
-        void codingBridge.close(close).catch(() => undefined)
+        void codingBridge.close(close).catch(reportBridgeCleanup)
       } catch (error) {
-        await browserSessions.stopAll()
-        await commandSessions.stopAll()
-        await codingSessions.stopAll()
-        await codingBridge.connectionFailed('heartbeat_failed', error).catch(() => undefined)
+        reportExecutorFault('daemon', 'heartbeat_failed', error)
+        await settleExecutorCleanup([browserSessions.stopAll(), commandSessions.stopAll(), codingSessions.stopAll()])
+        await codingBridge.connectionFailed('heartbeat_failed', error).catch(reportBridgeCleanup)
         if (!shuttingDown) {
           try {
             live = await claimExecutor(stateDir, live)
             live = await localInference.supervisor.reconnect(live)
           } catch (claimError) {
-            await codingBridge.connectionFailed('claim_failed', claimError).catch(() => undefined)
+            await codingBridge.connectionFailed('claim_failed', claimError).catch(reportBridgeCleanup)
             console.error('[nessie-executor] reconnect failed:', claimError instanceof Error ? claimError.message : String(claimError))
           }
         }
@@ -129,12 +131,13 @@ export const serveExecutor = async (
       }
     })
     const commandInterval = setInterval(() => {
-      void commandPoll.run()
+      void commandPoll.run().catch(executorFaultHandler('daemon', 'poll_cleanup_failed'))
       void localInferencePoll.run()
       void screenPoll.run()
     }, 1_000)
-    const interval = setInterval(() => { void heartbeat.run() }, 20_000)
-    void heartbeat.run()
+    const runHeartbeat = () => heartbeat.run().catch(executorFaultHandler('daemon', 'heartbeat_cleanup_failed'))
+    const interval = setInterval(() => { void runHeartbeat() }, 20_000)
+    void runHeartbeat()
     try {
       await waitForExecutorDaemonShutdown(options.parentLiveness)
     } finally {
@@ -143,14 +146,14 @@ export const serveExecutor = async (
       clearInterval(interval)
       clearInterval(commandInterval)
       executorApi.cancelPending()
-      await localInference.supervisor.stop()
+      await localInference.supervisor.stop().catch(executorFaultHandler('daemon', 'inference_cleanup_failed'))
       await Promise.allSettled([
         ...(commandPoll.current() ? [commandPoll.current()] : []),
         ...(heartbeat.current() ? [heartbeat.current()] : []),
         ...(localInferencePoll.current() ? [localInferencePoll.current()] : []),
         ...(screenPoll.current() ? [screenPoll.current()] : []),
       ])
-      await Promise.allSettled([
+      await settleExecutorCleanup([
         browserSessions.stopAll(), commandSessions.stopAll(), codingSessions.stopAll(),
         // Describe leads its own process group, which a supervisor's stop of the daemon's group misses.
         stopKelpieDescribes(),

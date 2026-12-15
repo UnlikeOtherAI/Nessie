@@ -1,3 +1,4 @@
+import { ExecutorUsageError } from './error-reporting.js'
 import { LocalInferenceCoordinator } from './local-inference-coordinator.js'
 
 /** Host-local controls; they contain neither pairing credentials nor model data. */
@@ -7,7 +8,7 @@ export const runLocalInferenceCli = async (args: string[]): Promise<boolean> => 
   if (!['status', 'pause', 'resume', 'confirm-stopped'].includes(action ?? '')
     || action === 'confirm-stopped' && (args.length !== 3 || args[2] !== '--confirm-ollama-stopped')
     || action !== 'confirm-stopped' && args.length !== 2) {
-    throw new Error('Usage: nessie-executor local-inference status|pause|resume|confirm-stopped --confirm-ollama-stopped')
+    throw new ExecutorUsageError('Usage: nessie-executor local-inference status|pause|resume|confirm-stopped --confirm-ollama-stopped')
   }
   const coordinator = await LocalInferenceCoordinator.open()
   if (action === 'pause') await coordinator.pause()

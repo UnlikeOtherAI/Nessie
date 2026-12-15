@@ -1,3 +1,4 @@
+import { reportExecutorFault } from '../error-reporting.js'
 import { randomUUID } from 'node:crypto'
 import { stat, unlink } from 'node:fs/promises'
 
@@ -159,7 +160,12 @@ const serveSession = async (context: HostContext, lock: HeldHostLock): Promise<S
   if (state.agentSessionId !== undefined && state.agentSessionStarted !== true) update({ agentSessionId: undefined })
   if (state.agentIdentity) {
     log('stopping the previous host\'s agent')
-    await control.killTree(state.agentIdentity)
+    try {
+      await control.killTree(state.agentIdentity)
+    } catch (error) {
+      reportExecutorFault('coding_session', 'process_tree_cleanup_failed', error)
+      throw error
+    }
     update({ agentIdentity: undefined })
   }
 
@@ -239,6 +245,7 @@ const serveSession = async (context: HostContext, lock: HeldHostLock): Promise<S
     } catch (error) {
       const reason = error instanceof AgentStartError ? error.reason : 'agent_exited'
       if (reason === 'host_superseded') throw new HostSuperseded()
+      if (reason === 'containment_failed') reportExecutorFault('coding_session', 'containment_failed')
       log(`the agent could not start: ${reason}`)
       if (meta.agent === 'terminal' && !(error instanceof AgentStartError)) log(String(error))
       emit({ kind: 'system', subtype: 'agent_failed', reason })
@@ -274,7 +281,10 @@ const serveSession = async (context: HostContext, lock: HeldHostLock): Promise<S
       const identity = state.agentIdentity
       if (identity) await control.killTree(identity)
       process.exit(0)
-    })().catch((error: unknown) => log(`heartbeat failed: ${String(error)}`))
+    })().catch((error: unknown) => {
+      reportExecutorFault('coding_session', 'process_tree_cleanup_failed', error)
+      log(`heartbeat failed: ${String(error)}`)
+    })
   }, HOST_HEARTBEAT_MS)
 
   // Checked between requests, never beside one, so ending an idle agent cannot race a follow-up.

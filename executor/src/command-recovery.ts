@@ -1,3 +1,4 @@
+import { reportExecutorFault } from './error-reporting.js'
 import { randomUUID } from 'node:crypto'
 import { open, readFile, rename, unlink } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -79,9 +80,11 @@ const isDigestList = (value: unknown): value is string[] => (
   Array.isArray(value) && value.every((digest) => typeof digest === 'string' && DIGEST.test(digest))
 )
 
+class CorruptRecoveryJournal extends Error {}
+
 const parseRecovery = (value: unknown): ExecutorCommandRecovery => {
   if (!isRecord(value) || value.version !== 1) {
-    throw new Error('Executor command recovery journal is malformed.')
+    throw new CorruptRecoveryJournal('Executor command recovery journal is malformed.')
   }
   const command = ExecutorCommandEnvelopeSchema.safeParse(value.command)
   const phase = value.phase
@@ -92,7 +95,7 @@ const parseRecovery = (value: unknown): ExecutorCommandRecovery => {
     || (phase !== 'result_pending' && (value.result !== undefined || value.delivered !== undefined))
     || (value.delivered !== undefined && !isDigestList(value.delivered))
   ) {
-    throw new Error('Executor command recovery journal is malformed.')
+    throw new CorruptRecoveryJournal('Executor command recovery journal is malformed.')
   }
   return {
     command: command.data,
@@ -126,6 +129,7 @@ export const createExecutorCommandRecoveryStore = (
   deps: ExecutorCommandRecoveryStoreDeps = {},
 ): ExecutorCommandRecoveryStore => {
   const ensureRuntimeDirectory = deps.ensureRuntimeDirectory ?? ensureExecutorRuntimeDirectory
+  let corrupt = false
   let secured: Promise<string> | undefined
   const journalPath = async (): Promise<string> => {
     // A rejected promise must never be the cached answer: a directory that
@@ -146,6 +150,7 @@ export const createExecutorCommandRecoveryStore = (
       try {
         await assertOwnerOnlyStatePath(path, 'file')
         await unlink(path)
+        corrupt = false
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
       }
@@ -154,9 +159,18 @@ export const createExecutorCommandRecoveryStore = (
       const path = await journalPath()
       try {
         await assertOwnerOnlyStatePath(path, 'file')
-        return parseRecovery(JSON.parse(await readFile(path, 'utf8')))
+        const recovery = parseRecovery(JSON.parse(await readFile(path, 'utf8')))
+        corrupt = false
+        return recovery
       } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+          corrupt = false
+          return null
+        }
+        if (!corrupt && (error instanceof CorruptRecoveryJournal || error instanceof SyntaxError)) {
+          corrupt = true
+          reportExecutorFault('command_recovery', 'journal_corrupt')
+        }
         throw error
       }
     },
@@ -173,6 +187,7 @@ export const createExecutorCommandRecoveryStore = (
         }
         await assertOwnerOnlyStatePath(temporaryPath, 'file')
         await rename(temporaryPath, path)
+        corrupt = false
       } finally {
         await unlink(temporaryPath).catch(() => undefined)
       }

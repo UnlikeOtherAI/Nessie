@@ -1,3 +1,5 @@
+import { executorFaultHandler } from '../error-reporting.js'
+import { observeGuestChild } from '../guest-vm-faults.js'
 import { spawn, type ChildProcess } from 'node:child_process'
 
 import { stopChildProcess } from '../guest-vm-backend.js'
@@ -46,7 +48,7 @@ export const bridgeArgv = (input: {
   ]
 }
 
-export type HyperVBridge = { close: () => Promise<void> }
+export type HyperVBridge = { exited: Promise<void>; close: () => Promise<void> }
 
 export const startHyperVBridges = (input: {
   bridgePath: string
@@ -56,15 +58,21 @@ export const startHyperVBridges = (input: {
   vmId: string
 }): HyperVBridge => {
   const spawnProcess = input.spawnProcess ?? spawnBridgeProcess
-  const children = input.ports.map((port) => spawnProcess(input.bridgePath, bridgeArgv({
-    direction: 'guest-to-host',
-    pipePrefix: input.pipePrefix,
-    port,
-    vmId: input.vmId,
-  })))
+  const children = input.ports.map((port) => {
+    const child = spawnProcess(input.bridgePath, bridgeArgv({
+      direction: 'guest-to-host',
+      pipePrefix: input.pipePrefix,
+      port,
+      vmId: input.vmId,
+    }))
+    return { child, ...observeGuestChild(child, 'hyperv_bridge') }
+  })
+  const onCleanupError = executorFaultHandler('hyperv_bridge', 'teardown_failed')
   return {
+    exited: Promise.race(children.map(({ exited }) => exited)),
     close: async () => {
-      for (const child of children) await stopChildProcess(child).catch(() => undefined)
+      for (const child of children) child.expectStop()
+      await Promise.all(children.map(({ child }) => stopChildProcess(child).catch(onCleanupError)))
     },
   }
 }
