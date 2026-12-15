@@ -172,4 +172,3 @@ export function addFloorShadow(THREE: typeof Three, pivot: Three.Object3D, size:
   shadow.userData.ignoreHit = true
   pivot.add(shadow)
 }
-

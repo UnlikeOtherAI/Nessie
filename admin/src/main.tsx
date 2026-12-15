@@ -3,7 +3,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { AppProvider } from './providers/AppProvider'
 import { initializeLocalization } from './i18n/i18n'
-import { installBuildFreshnessCheck, isStaleBuildError } from './lib/build-freshness'
+import { handleStaleBuildFailure, installBuildFreshnessCheck, isStaleBuildError } from './lib/build-freshness'
 import { disableWebviewZoom } from './lib/disable-zoom'
 import { installReloadShortcut } from './lib/reload-shortcut'
 import { serviceWorkerUrl } from './lib/web-push'
@@ -49,11 +49,14 @@ if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'm
 
 await initializeLocalization()
 
+const reportReactFault = (error: unknown, kind: 'react' | 'react-caught') => {
+  if (isStaleBuildError(error)) handleStaleBuildFailure(error)
+  else reportAdminFault(error, kind)
+}
+
 ReactDOM.createRoot(document.getElementById('root')!, {
-  onUncaughtError: (error) => reportAdminFault(error, 'react'),
-  onCaughtError: (error) => {
-    if (!isStaleBuildError(error)) reportAdminFault(error, 'react-caught')
-  },
+  onUncaughtError: (error) => reportReactFault(error, 'react'),
+  onCaughtError: (error) => reportReactFault(error, 'react-caught'),
   onRecoverableError: (error) => reportAdminFault(error, 'react-recoverable'),
 }).render(
   <React.StrictMode>
