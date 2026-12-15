@@ -33,7 +33,6 @@ type SseResponseSink = {
    */
   end?: () => unknown
   writableEnded?: boolean
-  destroyed?: boolean
 }
 
 /**
