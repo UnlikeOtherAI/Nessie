@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import type { ChatSession } from '../session'
 import { colors } from '../WorkspacePrimitives'
-import { DevScreen, useDevRead, type DevAction, type Palette } from './DevPrimitives'
+import { useDevRead, type DevAction, type Palette } from './DevPrimitives'
 import { devMachinePath } from './devRoutes'
 import { number, record, records, text, type ChatRecord } from './devModel'
 
@@ -40,6 +40,7 @@ export function AndroidDevT3SessionDetail({
   const [sendError, setSendError] = useState<string | null>(null)
   const [selected, setSelected] = useState<{ provider: string; model?: string } | null>(null)
   const [localSteers, setLocalSteers] = useState<LocalSteer[]>([])
+  const pendingActionRef = useRef<{ text: string; id: string } | null>(null)
 
   useEffect(() => {
     setDrawer(null)
@@ -48,6 +49,7 @@ export function AndroidDevT3SessionDetail({
     setSendError(null)
     setSelected(null)
     setLocalSteers([])
+    pendingActionRef.current = null
   }, [executorId, threadId])
 
   const data = record(read.value)
@@ -65,9 +67,13 @@ export function AndroidDevT3SessionDetail({
     provider: text(entry.provider),
     models: Array.isArray(entry.models) ? entry.models.map(item => String(item)).filter(Boolean) : [],
   })).filter(entry => entry.provider)
-  const activeProvider = selected?.provider ?? text(session.provider) || providers[0]?.provider || 'antigravity'
+  const activeProvider = (selected?.provider ?? text(session.provider)) || providers[0]?.provider || 'antigravity'
   const activeModel = selected !== null ? selected.model : (text(session.model) || providers[0]?.models[0])
   const serverMessages = records(data.messages)
+  const serverUserTexts = new Set(
+    serverMessages.filter((m: ChatRecord) => text(m.kind) === 'user').map((m: ChatRecord) => text(m.text).trim()),
+  )
+  const pendingSteers = localSteers.filter(item => !serverUserTexts.has(item.text.trim()))
 
   const openExternal = () => {
     if (externalUrl) void Linking.openURL(externalUrl).catch(() => undefined)
@@ -83,7 +89,10 @@ export function AndroidDevT3SessionDetail({
     if (!canSend || !trimmed || sending) return
     setSending(true)
     setSendError(null)
-    const clientActionId = `${Date.now()}-${Math.random().toString(36).slice(2)}`
+    if (!pendingActionRef.current || pendingActionRef.current.text !== trimmed) {
+      pendingActionRef.current = { text: trimmed, id: `${Date.now()}-${Math.random().toString(36).slice(2)}` }
+    }
+    const clientActionId = pendingActionRef.current.id
     try {
       const result = record(await api.request(`${detailPath}/send`, 'POST', {
         message: trimmed,
@@ -93,6 +102,7 @@ export function AndroidDevT3SessionDetail({
         clientActionId,
       }))
       if (result.delivered === true) {
+        pendingActionRef.current = null
         const notified = number(result.notifiedAgents) > 0 ? (launchingAgent ?? 'Agent') : null
         setLocalSteers(prev => [...prev, { id: clientActionId, text: trimmed, at: text(result.steeredAt), notified }])
         setDraft('')
@@ -107,22 +117,22 @@ export function AndroidDevT3SessionDetail({
   }
 
   return (
-    <DevScreen palette={palette}>
-      <View style={[styles.header, { borderBottomColor: theme.separator }]}>
+    <View style={[styles.root, { backgroundColor: theme.surface }]}>
+      <View style={[styles.header, { borderBottomColor: theme.divider }]}>
         <View style={styles.headerText}>
-          <Text numberOfLines={1} style={[styles.title, { color: theme.text }]}>{title}</Text>
+          <Text numberOfLines={1} style={[styles.title, { color: theme.ink }]}>{title}</Text>
           <Text numberOfLines={1} style={[styles.subtitle, { color: theme.muted }]}>
             {[projectTitle, machineLabel].filter(Boolean).join(' · ')}
           </Text>
         </View>
-        <View style={[styles.iconPill, { borderColor: theme.separator }]}>
+        <View style={[styles.iconPill, { borderColor: theme.divider }]}>
           <Pressable
             onPress={() => toggleDrawer('terminal')}
             accessibilityRole="button"
             accessibilityLabel="Terminal"
             style={[styles.iconBtn, drawer === 'terminal' ? styles.iconBtnActive : null]}
           >
-            <Text style={{ color: theme.text, fontSize: 12, fontWeight: '600' }}>&gt;_</Text>
+            <Text style={{ color: theme.ink, fontSize: 12, fontWeight: '600' }}>&gt;_</Text>
           </Pressable>
           <Pressable
             onPress={() => toggleDrawer('branches')}
@@ -130,7 +140,7 @@ export function AndroidDevT3SessionDetail({
             accessibilityLabel="Branches & Pull Requests"
             style={[styles.iconBtn, drawer === 'branches' ? styles.iconBtnActive : null]}
           >
-            <Text style={{ color: theme.text, fontSize: 12, fontWeight: '600' }}>Git</Text>
+            <Text style={{ color: theme.ink, fontSize: 12, fontWeight: '600' }}>Git</Text>
           </Pressable>
           <Pressable
             onPress={() => toggleDrawer('folder')}
@@ -138,13 +148,13 @@ export function AndroidDevT3SessionDetail({
             accessibilityLabel="Workspace & Files"
             style={[styles.iconBtn, drawer === 'folder' ? styles.iconBtnActive : null]}
           >
-            <Text style={{ color: theme.text, fontSize: 12, fontWeight: '600' }}>Files</Text>
+            <Text style={{ color: theme.ink, fontSize: 12, fontWeight: '600' }}>Files</Text>
           </Pressable>
         </View>
       </View>
 
       {drawer ? (
-        <View style={[styles.drawer, { borderBottomColor: theme.separator }]}>
+        <View style={[styles.drawer, { borderBottomColor: theme.divider }]}>
           <View style={styles.drawerHeader}>
             <Text style={[styles.drawerTitle, { color: theme.muted }]}>
               {drawer === 'terminal' ? `Terminal · ${machineLabel}`
@@ -172,7 +182,7 @@ export function AndroidDevT3SessionDetail({
           ) : null}
           {drawer === 'branches' ? (
             <View style={styles.drawerRow}>
-              <Text style={{ color: theme.text, fontSize: 12 }}>
+              <Text style={{ color: theme.ink, fontSize: 12 }}>
                 {branch || 'Default branch'}{prCount > 0 ? ` · ${prCount} PR${prCount === 1 ? '' : 's'}` : ''}
               </Text>
               {externalUrl ? (
@@ -184,7 +194,7 @@ export function AndroidDevT3SessionDetail({
           ) : null}
           {drawer === 'folder' ? (
             <View style={styles.drawerRow}>
-              <Text style={{ color: theme.text, fontSize: 12 }}>{projectTitle || 'Local T3 workspace'}</Text>
+              <Text style={{ color: theme.ink, fontSize: 12 }}>{projectTitle || 'Local T3 workspace'}</Text>
               {externalUrl ? (
                 <Pressable onPress={openExternal}>
                   <Text style={{ color: theme.link, fontSize: 12, fontWeight: '600' }}>Open files in T3</Text>
@@ -196,7 +206,7 @@ export function AndroidDevT3SessionDetail({
       ) : null}
 
       {launchingAgent ? (
-        <View style={[styles.banner, { borderBottomColor: theme.separator }]}>
+        <View style={[styles.banner, { borderBottomColor: theme.divider }]}>
           <Text style={{ color: theme.muted, fontSize: 12 }}>
             Managed by {launchingAgent} · Steering updates {launchingAgent}&rsquo;s context silently without triggering a reply.
           </Text>
@@ -204,7 +214,7 @@ export function AndroidDevT3SessionDetail({
       ) : null}
 
       <ScrollView style={styles.timeline} contentContainerStyle={styles.timelineContent}>
-        {serverMessages.length === 0 && localSteers.length === 0 ? (
+        {serverMessages.length === 0 && pendingSteers.length === 0 ? (
           <Text style={{ color: theme.muted, fontSize: 14 }}>
             {canSend
               ? `Connected to ${machineLabel}. Type below to steer this session.`
@@ -214,14 +224,14 @@ export function AndroidDevT3SessionDetail({
         {serverMessages.map((msg: ChatRecord, idx: number) => (
           <View key={text(msg.id) || String(idx)} style={text(msg.kind) === 'user' ? styles.userRow : styles.assistantRow}>
             <View style={text(msg.kind) === 'user' ? styles.userBubble : null}>
-              <Text style={{ color: theme.text, fontSize: 14, lineHeight: 20 }}>{text(msg.text)}</Text>
+              <Text style={{ color: theme.ink, fontSize: 14, lineHeight: 20 }}>{text(msg.text)}</Text>
             </View>
           </View>
         ))}
-        {localSteers.map(item => (
+        {pendingSteers.map(item => (
           <View key={item.id} style={styles.userRow}>
             <View style={styles.userBubble}>
-              <Text style={{ color: theme.text, fontSize: 14, lineHeight: 20 }}>{item.text}</Text>
+              <Text style={{ color: theme.ink, fontSize: 14, lineHeight: 20 }}>{item.text}</Text>
             </View>
             <Text style={{ color: theme.muted, fontSize: 11 }}>
               ↪ Steer{item.notified ? ` · ${item.notified} notified` : ''}
@@ -233,7 +243,7 @@ export function AndroidDevT3SessionDetail({
       {sendError ? <Text style={styles.error}>{sendError}</Text> : null}
 
       {pickerOpen ? (
-        <View style={[styles.picker, { borderColor: theme.separator, backgroundColor: theme.surface }]}>
+        <View style={[styles.picker, { borderColor: theme.divider, backgroundColor: theme.surface }]}>
           <Text style={[styles.pickerTitle, { color: theme.muted }]}>AVAILABLE PROVIDERS</Text>
           {(providers.length ? providers : [{ provider: activeProvider, models: activeModel ? [activeModel] : [] }]).map(opt => {
             const models = opt.models.length ? opt.models : [undefined]
@@ -248,7 +258,7 @@ export function AndroidDevT3SessionDetail({
                   }}
                   style={styles.pickerRow}
                 >
-                  <Text style={{ color: theme.text, fontSize: 13, fontWeight: isSelected ? '700' : '400' }}>
+                  <Text style={{ color: theme.ink, fontSize: 13, fontWeight: isSelected ? '700' : '400' }}>
                     {model ? `${opt.provider} · ${model}` : opt.provider}
                   </Text>
                   {isSelected ? <Text style={{ color: '#38bdf8', fontSize: 12 }}>✓</Text> : null}
@@ -259,7 +269,7 @@ export function AndroidDevT3SessionDetail({
         </View>
       ) : null}
 
-      <View style={[styles.composer, { borderColor: theme.separator }]}>
+      <View style={[styles.composer, { borderColor: theme.divider }]}>
         <TextInput
           value={draft}
           onChangeText={val => {
@@ -270,7 +280,7 @@ export function AndroidDevT3SessionDetail({
           multiline
           placeholder={canSend ? 'Ask anything' : 'Read-only — link Dev environment'}
           placeholderTextColor={theme.muted}
-          style={[styles.input, { color: theme.text }]}
+          style={[styles.input, { color: theme.ink }]}
         />
         <Pressable
           onPress={() => {
@@ -295,11 +305,12 @@ export function AndroidDevT3SessionDetail({
           <Text style={{ color: canSend && draft.trim() ? '#09090b' : theme.muted, fontWeight: '700' }}>↑</Text>
         </Pressable>
       </View>
-    </DevScreen>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12, borderBottomWidth: 1, gap: 10 },
   headerText: { flex: 1, minWidth: 0 },
   title: { fontSize: 15, fontWeight: '600' },

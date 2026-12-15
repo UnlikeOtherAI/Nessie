@@ -118,24 +118,30 @@ export const readT3SessionLists = async (db: Client, encryption: EncryptionKeyRi
       && machine.t3ConnectObservedAt! >= executorHeartbeatCutoff(now)
     if (!feed && t3Detected && available && !serviceOnly) {
       const requestedUntil = leaseUntil(now)
-      feed = await db.executorT3SessionFeed.upsert({
-        where: { executorId: machine.id },
-        create: { executorId: machine.id, teamId, ownerId, requestedUntil },
-        update: { requestedUntil },
-      })
-      await wakeFeed(db, machine.id)
+      try {
+        feed = await db.executorT3SessionFeed.create({
+          data: { executorId: machine.id, teamId, ownerId, requestedUntil },
+        })
+        await wakeFeed(db, machine.id)
+      } catch {
+        // A concurrent opt-out or creation won; re-read without overwriting it.
+        feed = await db.executorT3SessionFeed.findUnique({ where: { executorId: machine.id } })
+      }
     }
     const enabled = feed?.teamId === teamId && feed.ownerId === ownerId && feed.requestedUntil !== null
     let snapshot = null
     if (enabled && feed && available && !serviceOnly) {
       const renewBefore = new Date(now.getTime() + VIEW_LEASE_MS / 2)
-      if (!feed.requestedUntil || feed.requestedUntil <= renewBefore) {
+      if (feed.requestedUntil && feed.requestedUntil <= renewBefore) {
         const renewed = await db.executorT3SessionFeed.updateMany({
-          where: { executorId: machine.id, key: feed.key,
-            OR: [{ requestedUntil: null }, { requestedUntil: { lte: renewBefore } }] },
+          where: {
+            executorId: machine.id,
+            key: feed.key,
+            requestedUntil: { not: null, lte: renewBefore },
+          },
           data: { requestedUntil: leaseUntil(now) },
         })
-        if (renewed.count && (!feed.requestedUntil || feed.requestedUntil <= now)) await wakeFeed(db, machine.id)
+        if (renewed.count && feed.requestedUntil <= now) await wakeFeed(db, machine.id)
       }
       if (feed.ciphertext && feed.requestedUntil && feed.requestedUntil > now && machine.t3ConnectObservedAt
         && machine.t3ConnectObservedAt >= executorHeartbeatCutoff(now)) {

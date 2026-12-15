@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { EXECUTOR_TRANSCRIPT_VERSION, type ExecutorSessionConversation } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 
 import { Notice } from '../../primitives/Notice'
 import { Pill } from '../../primitives/Pill'
@@ -196,12 +196,14 @@ const NativeExecutorSessionWatch = ({
 
 /** Both entry points resolve source from canonical server admission before mounting any source reader. */
 export const ExecutorSessionWatch = (props: ExecutorSessionWatchProps) => {
+  const { pathname } = useLocation()
   const [query] = useSearchParams()
   const sourceParam = query.get('source')
-  const detail = useSessionDetail(props.executorId, props.sessionId, sourceParam === 'local-t3' ? 't3' : sourceParam)
+  const isLocalT3 = sourceParam === 'local-t3' || pathname.startsWith('/dev/t3/')
+  const detail = useSessionDetail(props.executorId, props.sessionId, isLocalT3 ? 't3' : sourceParam)
   const { t } = useTranslation('executors')
   const { t: common } = useTranslation('common')
-  if (sourceParam === 'local-t3') {
+  if (isLocalT3) {
     return <T3LocalSessionView executorId={props.executorId} sessionId={props.sessionId} onBack={props.onBack} />
   }
   if (detail.result?.state === 'native') return <NativeExecutorSessionWatch key={detail.key} {...props} />

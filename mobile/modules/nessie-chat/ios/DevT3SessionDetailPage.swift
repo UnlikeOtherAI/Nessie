@@ -102,18 +102,32 @@ struct DevT3SessionDetailPage: View {
             .padding(.top, 24)
           } else {
             let serverMessages = detail["messages"].items
-            if serverMessages.isEmpty && localSteers.isEmpty {
+            let serverUserTexts = Set(
+              serverMessages
+                .filter { $0["kind"].text == "user" }
+                .map { $0["text"].text.trimmingCharacters(in: .whitespacesAndNewlines) }
+            )
+            let pendingSteers = localSteers.filter {
+              !serverUserTexts.contains($0.text.trimmingCharacters(in: .whitespacesAndNewlines))
+            }
+            if serverMessages.isEmpty && pendingSteers.isEmpty {
               Text(canSend
                 ? "Connected to \(machineLabel). Type below to steer this session."
-                : "Viewing local T3 session on \(machineLabel). Link this computer as a Dev environment to stream history and steer from Nessie.")
+                : "Viewing local T3 session on \(machineLabel). Link this computer as a Dev environment to steer.")
                 .font(.subheadline)
                 .foregroundStyle(palette.textMuted)
                 .padding(.top, 8)
             }
             ForEach(Array(serverMessages.enumerated()), id: \.offset) { _, msg in
-              messageBubble(kind: msg["kind"].text, text: msg["text"].text, at: msg["at"].text, steered: false, notified: nil)
+              messageBubble(
+                kind: msg["kind"].text,
+                text: msg["text"].text,
+                at: msg["at"].text,
+                steered: false,
+                notified: nil
+              )
             }
-            ForEach(localSteers, id: \.id) { item in
+            ForEach(pendingSteers, id: \.id) { item in
               messageBubble(kind: "user", text: item.text, at: item.at, steered: true, notified: item.notified)
             }
           }

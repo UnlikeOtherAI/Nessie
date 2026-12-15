@@ -86,7 +86,7 @@ struct DevRoute: Equatable {
       (.sessionLog, "/dev/work/:task/sessions/:session"),
       (.machines, "/dev/machines"),
       (.machine, "/dev/computers/:machine"),
-      (.t3Session, "/dev/:executor/:thread"),
+      (.t3Session, "/dev/t3/:machine/:session"),
     ]
     return routes.map { ($0.0, $0.1.split(separator: "/")) }
   }()
@@ -108,7 +108,7 @@ struct DevRoute: Equatable {
     case .ticket, .sessionLog: return query.isEmpty
     case .machines: return onlyView && (view == nil || view == "capacity")
     case .machine: return onlyView && view == "availability"
-    case .t3Session: return query.count == 1 && query["source"] == "local-t3"
+    case .t3Session: return query.isEmpty
     }
   }
 }

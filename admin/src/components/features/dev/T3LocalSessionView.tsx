@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import type { T3LocalSessionRow } from '@nessie/schemas'
-import { useOpenRoute } from '../../../navigation/use-open-route'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { localThreadUrl } from '../../../lib/recent-t3-sessions'
@@ -57,6 +57,7 @@ const T3LocalSessionViewInner = ({
   const [chosenProvider, setChosenProvider] = useState<{ provider: string; model?: string } | null>(null)
   const [localSteers, setLocalSteers] = useState<T3LocalMessageItem[]>([])
   const [sendError, setSendError] = useState<string | null>(null)
+  const pendingActionRef = useRef<{ text: string; id: string } | null>(null)
 
   const queryKey = ['local-t3-session-detail', context.generation, executorId, sessionId]
   const query = useQuery({
@@ -82,6 +83,7 @@ const T3LocalSessionViewInner = ({
         return
       }
       setSendError(null)
+      pendingActionRef.current = null
       setLocalSteers(prev => [
         ...prev,
         {
@@ -115,6 +117,10 @@ const T3LocalSessionViewInner = ({
     text: item.text,
     at: item.at,
   }))
+  const serverUserTexts = new Set(
+    serverMessages.filter(m => m.kind === 'user').map(m => m.text.trim()),
+  )
+  const pendingSteers = localSteers.filter(item => !serverUserTexts.has(item.text.trim()))
 
   const handleOpenExternal = openExternalHref
     ? () => {
@@ -131,7 +137,7 @@ const T3LocalSessionViewInner = ({
       threadId={sessionId}
       branch={session?.branch ?? null}
       pullRequestCount={session?.pullRequestCount ?? 0}
-      messages={[...serverMessages, ...localSteers]}
+      messages={[...serverMessages, ...pendingSteers]}
       providers={data?.providers ?? []}
       selectedProvider={activeProvider}
       selectedModel={activeModel}
@@ -151,13 +157,16 @@ const T3LocalSessionViewInner = ({
       onSend={() => {
         const text = draft.trim()
         if (!text || !data?.canSend) return
-        const clientActionId = typeof crypto !== 'undefined' && 'randomUUID' in crypto
-          ? crypto.randomUUID()
-          : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+        if (!pendingActionRef.current || pendingActionRef.current.text !== text) {
+          const id = typeof crypto !== 'undefined' && 'randomUUID' in crypto
+            ? crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+          pendingActionRef.current = { text, id }
+        }
         send.mutate({
           message: text,
           provider: activeProvider,
-          clientActionId,
+          clientActionId: pendingActionRef.current.id,
           ...(activeModel ? { model: activeModel } : {}),
         })
       }}

@@ -151,6 +151,9 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
     const lists = await readT3SessionLists(deps.prisma, deps.encryptionKeyRing, actor, params.id)
     const list = lists[0]
     if (!list) return sendApiError(reply, 404, 'EXECUTOR_NOT_FOUND', 'Computer is unavailable.')
+    if (!list.available) {
+      return sendApiError(reply, 409, 'COMPUTER_PAUSED', 'This computer is paused or unavailable for work.')
+    }
     const authorized = await resolveAuthorizedLink(actor, params.id, params.threadId)
     if (!authorized?.link.threadId || !authorized.env?.instanceId) {
       return sendApiError(

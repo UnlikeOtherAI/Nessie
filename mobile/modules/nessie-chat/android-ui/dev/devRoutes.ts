@@ -30,20 +30,12 @@ export function parseDevRoute(address: string): DevRoute | null {
   if (pathname.includes('//')) return null
   const parts = pathname.split('/').filter(Boolean)
   const query = search ? search.split('&').map(pair => pair.split('=', 2)) : []
-  if (parts[0] !== 'dev') return null
-  if (
-    parts.length === 3
-    && parts[1] !== 'work'
-    && parts[1] !== 'machines'
-    && parts[1] !== 'computers'
-    && query.length === 1
-    && query[0]?.[0] === 'source'
-    && decode(query[0]?.[1] ?? '') === 'local-t3'
-  ) {
-    return { section: 't3Session', executorId: decode(parts[1]!), threadId: decode(parts[2]!) }
-  }
   if (query.some(([name]) => name !== 'view') || query.length > 1) return null
   const view = query[0] ? decode(query[0][1] ?? '') : null
+  if (parts[0] !== 'dev') return null
+  if (parts[1] === 't3' && parts.length === 4 && view === null) {
+    return { section: 't3Session', executorId: decode(parts[2]!), threadId: decode(parts[3]!) }
+  }
   if (parts[1] === 'work') {
     if (parts.length === 2) return view === null || view === 'open' || view === 'done'
       ? { section: 'work', done: view === 'done' } : null

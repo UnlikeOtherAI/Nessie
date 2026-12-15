@@ -151,7 +151,7 @@ export const T3SessionRowContent = ({ row, now }: { row: UnifiedSessionRow; now:
 }
 
 export const localT3SessionPath = (executorId: string, threadId: string) =>
-  `/dev/${encodeURIComponent(executorId)}/${encodeURIComponent(threadId)}?source=local-t3`
+  `/dev/t3/${encodeURIComponent(executorId)}/${encodeURIComponent(threadId)}`
 
 export const openT3SessionUrl = (url: string) => {
   if (isDesktopApp()) void openExternalUrl(url)

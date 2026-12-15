@@ -61,6 +61,8 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   )
 
   const isDevWork = home === 'dev' && !executorId
+  const hasT3 = t3All.length > 0
+  const hasNative = list.tasks.length > 0
   const distinctSources = useMemo(() => {
     const set = new Set<string>()
     if (t3All.length > 0) set.add('t3')

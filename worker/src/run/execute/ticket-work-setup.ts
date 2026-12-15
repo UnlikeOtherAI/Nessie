@@ -261,5 +261,6 @@ export const ticketWorkConversationWhere = (agentId: string): Prisma.MessageWher
   OR: [
     { role: 'assistant', agentId },
     { role: 'user', metadata: { path: [TICKET_WORK_STEER_METADATA_KEY], equals: true } },
+    { role: 'system', metadata: { path: ['kind'], equals: 'coding_session_steered' } },
   ],
 })

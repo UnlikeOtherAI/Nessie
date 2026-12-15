@@ -57,19 +57,23 @@ export const recordAgentSteeringNotice = async (
     }
   }
 
-  // 2. Native or T3 sessions attached to AgentTicketWork.sessionIds.
-  const works = await prisma.agentTicketWork.findMany({
-    where: {
-      organizationId: input.organizationId,
-      ...(input.teamId ? { task: { teamId: input.teamId } } : {}),
-      sessionIds: { has: input.sessionId },
-    },
-    select: { threadId: true, agentId: true },
-    take: 20,
-  })
-  for (const work of works) {
-    if (!targetThreads.has(work.threadId)) {
-      targetThreads.set(work.threadId, { agentId: work.agentId })
+  // 2. Native or unlinked sessions attached to AgentTicketWork.sessionIds.
+  // Skip when the caller already verified an exact admittedLinkId so steering
+  // notices never cross into unrelated tickets sharing a raw session ID.
+  if (!input.admittedLinkId) {
+    const works = await prisma.agentTicketWork.findMany({
+      where: {
+        organizationId: input.organizationId,
+        ...(input.teamId ? { task: { teamId: input.teamId } } : {}),
+        sessionIds: { has: input.sessionId },
+      },
+      select: { threadId: true, agentId: true },
+      take: 20,
+    })
+    for (const work of works) {
+      if (!targetThreads.has(work.threadId)) {
+        targetThreads.set(work.threadId, { agentId: work.agentId })
+      }
     }
   }
 

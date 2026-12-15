@@ -40,7 +40,13 @@ struct DevPage: View {
     case .sessionLog: DevSessionLogPage(api: api, sessionID: route.value(4))
     case .machines: DevMachinesPage(api: api, navigate: navigate)
     case .machine: DevMachinePage(api: api, machineID: route.value(2), navigate: navigate)
-    case .t3Session: DevT3SessionDetailPage(api: api, executorID: route.value(1), threadID: route.value(2), navigate: navigate)
+    case .t3Session:
+      DevT3SessionDetailPage(
+        api: api,
+        executorID: route.value(2),
+        threadID: route.value(3),
+        navigate: navigate
+      )
     }
   }
 }

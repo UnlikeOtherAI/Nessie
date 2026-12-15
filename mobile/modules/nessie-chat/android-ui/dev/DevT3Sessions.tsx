@@ -94,7 +94,7 @@ export function collectNativeT3Sessions(lists: ChatRecord[]): NativeT3SessionIte
       const icon = record(row.projectIcon)
       const url = threadUrl(envId, id)
       const watchPath = executorId
-        ? `/dev/${encodeURIComponent(executorId)}/${encodeURIComponent(id)}?source=local-t3`
+        ? `/dev/t3/${encodeURIComponent(executorId)}/${encodeURIComponent(id)}`
         : undefined
       combined.push({
         id: url,

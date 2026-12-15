@@ -46,7 +46,7 @@ enum DevT3SessionsModel {
         let url = threadURL(environmentID: envID, threadID: rowID)
         let encodedExec = executorID.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? executorID
         let encodedRow = rowID.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? rowID
-        let watchPath = executorID.isEmpty ? nil : "/dev/\(encodedExec)/\(encodedRow)?source=local-t3"
+        let watchPath = executorID.isEmpty ? nil : "/dev/t3/\(encodedExec)/\(encodedRow)"
         let running = row["running"].yes
         let section = row["section"].text.isEmpty ? (running ? "working" : "active") : row["section"].text
         let status = row["status"].text.isEmpty ? (running ? "working" : "ready") : row["status"].text

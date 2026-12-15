@@ -23,7 +23,7 @@ export const NATIVE_DEV_ROUTES: ReadonlyArray<{ section: NativeDevSection; patte
   { section: 'ticket', pattern: new RegExp(`^/dev/work/${ID}/?$`) },
   { section: 'machines', pattern: /^\/dev\/machines\/?$/ },
   { section: 'machine', pattern: new RegExp(`^/dev/computers/${ID}/?$`) },
-  { section: 't3Session', pattern: new RegExp(`^/dev/(?!work/|machines/|computers/)${ID}/${ID}/?$`) },
+  { section: 't3Session', pattern: new RegExp(`^/dev/t3/${ID}/${ID}/?$`) },
 ]
 
 /** Whether the installed shell draws the section's list in a column of its own, beside the detail. */
@@ -45,9 +45,6 @@ export function nativeDevSectionOf(path: string, besideList = listBesideDetail()
  */
 export function nativeDevQueryAllowed(section: NativeDevSection, search: string): boolean {
   const query = [...new URLSearchParams(search)]
-  if (section === 't3Session') {
-    return query.length === 1 && query[0]?.[0] === 'source' && query[0]?.[1] === 'local-t3'
-  }
   if (query.some(([name]) => name !== 'view') || query.length > 1) return false
   const view = query[0]?.[1] ?? null
   if (section === 'work') return view === null || view === 'open' || view === 'done'
