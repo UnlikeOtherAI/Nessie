@@ -10,6 +10,8 @@ import {
   type CompactionSlice,
 } from '@deep/agent'
 import type { ProviderMessage } from '@nessie/runtime'
+import { captureWorkerRemoteFault } from '../instrument.js'
+import { isInferenceAbortedError } from './inference-abort.js'
 import { estimateShownToolImageTokens } from './context-management.js'
 import { deriveProviderInputComponent } from './execute/provenanced-provider-input.js'
 import { isToolImagesMessage } from './tool-images.js'
@@ -64,6 +66,15 @@ export const runContextCompaction = async (input: {
   const messages = normalizeLegacyCompactionNotes(input.messages)
   const compacted = await runSharedContextCompaction({
     ...input,
+    generateNote: async (prompt) => {
+      try {
+        return await input.generateNote(prompt)
+      } catch (error) {
+        // The shared compactor converts provider exceptions into a skipped result.
+        if (!isInferenceAbortedError(error)) captureWorkerRemoteFault(error, 'run_context', 'compaction_failed')
+        throw error
+      }
+    },
     messages,
     targetTokens: Math.max(0, input.targetTokens - estimateShownToolImageTokens(messages)),
   })
