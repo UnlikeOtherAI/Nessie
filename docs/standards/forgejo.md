@@ -408,6 +408,10 @@ run them locally when it is unavailable. Record results in the pull request as
 they arrive.
 
 
+Jobs link their installed dependencies to the host's workspace cache. The host
+cleaner retires old workspace entries while its slots are idle, so a new cache
+entry cannot remove packages a running job still uses.
+
 ## Deploying production
 
 When a candidate's run passes, the queue asks

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -66,6 +66,7 @@ test('host NVMe workspace cache saves unpacked root node_modules and restores vi
     })
 
     // Other candidates can save concurrently while this job still uses its restored links.
+    utimesSync(join(cacheDir, `unpacked-v2-${key}`), 0, 0)
     for (const otherKey of ['later-lockfile', 'another-lockfile']) {
       assert.equal(saveWorkspace({ cacheDir, key: otherKey, workspaceRoot: srcWs }).saved, true)
     }
