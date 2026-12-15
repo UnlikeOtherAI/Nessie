@@ -208,7 +208,8 @@ export function AndroidDevT3SessionDetail({
       {launchingAgent ? (
         <View style={[styles.banner, { borderBottomColor: theme.divider }]}>
           <Text style={{ color: theme.muted, fontSize: 12 }}>
-            Managed by {launchingAgent} · Steering updates {launchingAgent}&rsquo;s context silently without triggering a reply.
+            Managed by {launchingAgent} · Steering updates {launchingAgent}&rsquo;s context silently
+            without triggering a reply.
           </Text>
         </View>
       ) : null}
@@ -245,7 +246,10 @@ export function AndroidDevT3SessionDetail({
       {pickerOpen ? (
         <View style={[styles.picker, { borderColor: theme.divider, backgroundColor: theme.surface }]}>
           <Text style={[styles.pickerTitle, { color: theme.muted }]}>AVAILABLE PROVIDERS</Text>
-          {(providers.length ? providers : [{ provider: activeProvider, models: activeModel ? [activeModel] : [] }]).map(opt => {
+          {(providers.length
+            ? providers
+            : [{ provider: activeProvider, models: activeModel ? [activeModel] : [] }]
+          ).map(opt => {
             const models = opt.models.length ? opt.models : [undefined]
             return models.map(model => {
               const isSelected = opt.provider === activeProvider && model === activeModel

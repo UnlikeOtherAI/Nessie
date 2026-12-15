@@ -321,7 +321,9 @@ export function AndroidDevLocalT3Sections({ api, palette, other, navigate }: {
             )) : null}
             {settledOpen && settled.length > settledLimit ? (
               <Pressable onPress={() => setSettledLimit(n => n + 25)} style={styles.showMore}>
-                <Text style={{ color: theme.link, fontSize: 13 }}>Show more ({settled.length - settledLimit} left)</Text>
+                <Text style={{ color: theme.link, fontSize: 13 }}>
+                  Show more ({settled.length - settledLimit} left)
+                </Text>
               </Pressable>
             ) : null}
           </DevSection>
