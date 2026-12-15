@@ -4,6 +4,10 @@ A person should be able to open **Admin → Agent Store**, hire the official CTO
 
 This is an engineering plan. For current product behavior, use [Ticket workflows](../standards/ticket-work.md) and [Computers for ticket work](../standards/ticket-work-machine-access.md).
 
+## Software factory pilot
+
+Start with the [CTO conversation and pilot](software-factory.md). It narrows the first release to one authorized ticket and a working preview. The [implementation contract](factory-contract.md) updates the December 2 baseline with current GitHub delivery, ticket Evals, Dev and Builderella. The [research notes](factory-research.md) link the four talks and supporting studies. Where the earlier sequence differs, follow the pilot for the first release.
+
 ## Hire the CTO
 
 Offer a first-party recruit through the existing Nessie shelf. Each hire becomes an ordinary shared, team-owned agent. Include portable instructions, the engineering method, a feature-map example, and first-conversation setup for project, board, repository, computer and delivery target. Each team supplies its own grants and credentials. Include the capability in the catalogue by default for eligible hirers. Provisioning, board writes and merges still require the appropriate permissions. See [Nessie recruits](../standards/nessie-recruits.md) and [agent templates](../standards/agent-templates.md).
