@@ -322,7 +322,9 @@ conversations and existing return queues without widening identity-tool access.
   `system` brief — the trigger-kickoff mechanism, never the integration
   handoff's `role:'user'` message rendering model text as the person's own
   editable words — into the *requesting person's* home DM, plus one doorway
-  message in the origin room. The requester is the **actor**, never
+  message in the origin room. **Continue there** opens the exact channel and
+  thread that received the brief, even when the person normally starts a new
+  conversation or opens the latest one. The requester is the **actor**, never
   `effectiveUserId` (a PA presence carries its owner's while another member
   asks); with `interactive === true` and a live membership re-read, that also
   refuses every unattended, trigger, subtask and agent-authored run. Bounds are

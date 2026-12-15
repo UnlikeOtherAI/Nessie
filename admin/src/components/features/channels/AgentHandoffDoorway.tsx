@@ -4,6 +4,7 @@ import {
   AgentHandoffDoorwayMetadataSchema,
   type AgentHandoffDoorwayMetadata,
 } from '@nessie/schemas'
+import { conversationPath } from '../../../lib/conversation-path'
 
 const readDoorway = (
   metadata: Record<string, unknown> | undefined,
@@ -42,7 +43,7 @@ export const AgentHandoffDoorway = ({
           'transition-colors hover:bg-[color:var(--main-hover)]',
         ].join(' ')}
         data-testid="agent-handoff-doorway"
-        to={`/channels/${encodeURIComponent(doorway.channelId)}`}
+        to={conversationPath({ channel: { id: doorway.channelId }, id: doorway.threadId })}
       >
         <span aria-hidden="true">↪</span>
         <span className="min-w-0 truncate font-semibold text-[var(--tx)]">

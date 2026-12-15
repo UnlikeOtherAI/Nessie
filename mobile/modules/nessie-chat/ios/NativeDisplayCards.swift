@@ -109,7 +109,7 @@ private struct HandoffCard: View {
   var body: some View {
     let doorway = card.metadata["agentHandoffDoorway"]
     Button {
-      card.navigate("/channels/" + doorway["channelId"].text)
+      if let path = doorway.handoffPath { card.navigate(path) }
     } label: {
       HStack(spacing: 6) {
         Image(systemName: "arrowshape.turn.up.right").accessibilityHidden(true)

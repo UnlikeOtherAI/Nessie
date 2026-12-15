@@ -634,6 +634,7 @@
         "ticket_moved": "un movimiento",
         "thread_message": "un mensaje en su hilo de trabajo",
         "document_changed": "un documento editado",
+        "t3_request": "T3 Code espera una respuesta",
         "session_turn_ended": "una sesión de programación terminó un turno",
         "session_interrupted": "una sesión de programación se interrumpió",
         "session_failed": "una sesión de programación falló",

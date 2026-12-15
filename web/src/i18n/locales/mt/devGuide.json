@@ -24,6 +24,7 @@
     "title": "X’inhu T3 Code",
     "intro": "T3 Code hija app b’sors miftuħ li tħaddem aġenti tal-kodifikazzjoni bħal Claude Code u Codex fuq il-magna tal-iżviluppatur stess. Kull biċċa xogħol taħdem bħala thread: konverżazzjoni ma’ aġent tal-kodifikazzjoni f’folder ta’ proġett wieħed. T3 Code għandha apps għad-desktop, il-web u t-telefon, sabiex żviluppatur ikun jista’ jsegwi u jwieġeb it-threads tiegħu minn kullimkien.",
     "items": [
+      "Jekk T3 Code jitlob tweġiba f’diskussjoni li Nessie beda għal biljett, Nessie javża lill-aġent. Wieġeb f’T3 Code.",
       "<strong>Kull żviluppatur jinstallaha u jidħol hu stess.</strong> Nessie ma jinstallax T3 Code, ma fih xejn minnha u ma jissostitwihiex.",
       "<strong>Nessie jikkonnettja magħha minn barra, bħala app</strong>, u biss meta l-iżviluppatur jagħżel. L-iżviluppatur japprova l-konnessjoni f’T3 Code u jista’ jirrevokaha hemmhekk.",
       "<strong>Thread li Nessie jibda għal biljett huwa thread ordinarju ta’ T3 Code.</strong> Jidher fl-apps ta’ T3 Code stess ħdejn it-threads l-oħra tal-iżviluppatur.",

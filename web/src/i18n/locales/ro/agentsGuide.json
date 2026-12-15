@@ -3,6 +3,7 @@
   "where": {
     "title": "Unde îl găsiți",
     "items": [
+      "Linkul de predare deschide conversația care a primit solicitarea.",
       "Selectați echipa, apoi deschideți <strong>Admin</strong> → <strong>Agenți</strong>. Folosiți <strong>Ale mele</strong> pentru agenții dvs. privați, <strong>Partajate</strong> pentru agenții echipei pe care îi puteți vedea și <strong>Încorporat</strong> pentru agenții incluși în Nessie.",
       "<strong>Agent nou</strong> din partea de sus a listei, sau meniul <strong>Creați</strong> → <strong>Agent</strong>, pornește unul nou.",
       "Selectați un agent din listă pentru a-i deschide pagina. Dacă oferă <strong>Deschideți conversația</strong>, folosiți opțiunea pentru a vorbi cu el. Comutați la <strong>Agent Store</strong> din același ecran pentru a găsi agenți pe care îi puteți adăuga echipei.",

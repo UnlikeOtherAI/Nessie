@@ -1290,6 +1290,7 @@ export const WORKER_COMPONENTS = [
       'worker/src/run/builtin-handlers/',
       'worker/src/run/browser-*.ts',
       'worker/src/run/coding-session-*.ts',
+      'worker/src/control/dev-thread-requests.ts',
       'worker/src/run/dev-*.ts',
       'worker/src/run/executor-*.ts',
       'worker/src/run/file-tool-dispatch.ts',

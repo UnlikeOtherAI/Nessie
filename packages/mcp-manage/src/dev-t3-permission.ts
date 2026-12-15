@@ -1,10 +1,10 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
 import { DEV_T3_GRANT, isDevThreadGrant } from './dev-t3-grant.js'
 import { mcpRegistryDescriptorFingerprint } from './mcp-registry-descriptor.js'
 import { isMcpOperationAllowed } from './mcp-tool-access.js'
 
 /** Read exactly the direct descriptor-bound grant that Accounts updates. */
-export const devThreadGrantees = async (prisma: PrismaClient, instanceId: string, organizationId: string) => {
+export const devThreadGrantees = async (prisma: Prisma.TransactionClient, instanceId: string, organizationId: string) => {
   const row = await prisma.toolRegistryEntry.findFirst({
     where: { mcpInstanceId: instanceId, organizationId, toolId: `mcp:${instanceId}:${DEV_T3_GRANT.name}`,
       enabled: true, status: 'active' },

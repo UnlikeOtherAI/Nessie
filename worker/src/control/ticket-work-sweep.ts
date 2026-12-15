@@ -11,6 +11,7 @@ import { dispatchTicketEvent } from './ticket-trigger-dispatch.js'
 import { resumeLegacyTicketQueue } from './ticket-work-migration.js'
 import { dispatchTicketWorkSession } from './ticket-work-session-wake.js'
 import { enqueueQueueJob } from '../queue.js'
+import { startDevThreadRequests } from './dev-thread-requests.js'
 
 /** Recover lost dispatches and drain the retired machine queue. Timing the
  * next progress check belongs to the agent's workflow and check_back_in.
@@ -112,7 +113,8 @@ export const enqueueTicketWorkSweep = (prisma: PrismaClient, at: Date = new Date
   })
 }
 
-export const startTicketWorkSweep = (deps: { prisma: PrismaClient; abortSignal: AbortSignal }): (() => void) => {
+export const startTicketWorkSweep = (deps: Parameters<typeof startDevThreadRequests>[0]): (() => void) => {
+  const stopRequests = startDevThreadRequests(deps)
   const timer = setInterval(() => {
     if (deps.abortSignal.aborted) return
     void enqueueTicketWorkSweep(deps.prisma).catch((error: unknown) => {
@@ -120,5 +122,8 @@ export const startTicketWorkSweep = (deps: { prisma: PrismaClient; abortSignal: 
     })
   }, TICKET_WORK_SWEEP_INTERVAL_MS)
   timer.unref()
-  return () => clearInterval(timer)
+  return () => {
+    stopRequests()
+    clearInterval(timer)
+  }
 }

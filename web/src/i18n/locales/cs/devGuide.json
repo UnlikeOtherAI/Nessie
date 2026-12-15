@@ -24,6 +24,7 @@
     "title": "Co je T3 Code",
     "intro": "T3 Code je open-source aplikace, která spouští programovací agenty, například Claude Code a Codex, na vlastním stroji vývojáře. Každý kus práce běží jako vlákno: konverzace s programovacím agentem v jedné složce projektu. T3 Code má desktopovou, webovou i telefonní aplikaci, takže vývojář může svá vlákna sledovat a odpovídat na ně odkudkoli.",
     "items": [
+      "Když T3 Code čeká na odpověď ve vlákně, které Nessie založila pro tiket, Nessie upozorní agenta. Odpovězte v T3 Code.",
       "<strong>Každý vývojář si ho sám nainstaluje a přihlásí se.</strong> Nessie T3 Code neinstaluje, žádnou jeho část neobsahuje a nenahrazuje ho.",
       "<strong>Nessie se k němu připojuje zvenčí jako aplikace</strong>, a to jen když se tak vývojář rozhodne. Vývojář připojení schvaluje v T3 Code a může ho tam zrušit.",
       "<strong>Vlákno, které Nessie spustí pro tiket, je obyčejné vlákno T3 Code.</strong> Objeví se ve vlastních aplikacích T3 Code vedle ostatních vláken vývojáře.",

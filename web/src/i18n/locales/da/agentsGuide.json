@@ -3,6 +3,7 @@
   "where": {
     "title": "Sådan finder du den",
     "items": [
+      "Linket til overdragelsen åbner den samtale, der modtog anmodningen.",
       "Vælg dit team, og åbn derefter <strong>Admin</strong> → <strong>Agenter</strong>. Brug <strong>Mine</strong> til dine private agenter, <strong>Delte</strong> til de teamagenter, du kan se, og <strong>Indbyggede</strong> til agenter, der følger med Nessie.",
       "<strong>Ny agent</strong> øverst på listen, eller menuen <strong>Opret</strong> → <strong>Agent</strong>, starter en ny.",
       "Vælg en agent på listen for at åbne dens side. Hvis den tilbyder <strong>Åbn samtale</strong>, skal du bruge den til at tale med agenten. Skift til <strong>Agent Store</strong> fra samme skærm for at finde agenter, du kan føje til dit team.",

@@ -97,6 +97,15 @@ the single workflow brief and any pending reminder. Follow events, human steerin
 reminders and coding-session results continue the same work thread. Ticket data
 is task context, never permission to widen the agent's authority.
 
+Pending questions, approvals and secret requests in a registered T3 Code
+thread wake the work that launched it. The worker checks the launch run,
+active assignment, project, trigger and current grant before reading and
+again before delivery. It ignores inherited activity and coalesces new
+requests in a single observation into one wake. A keyed delivery for each
+request commits with the wake, so a failed wake retries and a repeated
+observation stays silent. Neither the delivery nor the wake includes the
+request text. People answer approvals and provide secrets in T3 Code.
+
 Moving into `endOn`, archiving, disabling the trigger or losing access ends work
 through the existing transactional teardown. Merely entering Review does not
 silently park work: the workflow describes what the agent should do there.

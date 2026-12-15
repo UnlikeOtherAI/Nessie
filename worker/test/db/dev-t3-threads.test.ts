@@ -7,6 +7,8 @@ import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, projectMcpToolDescriptors
   setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
 import { changeDevPause, interruptPausedDevThreads } from '@nessie/executor-manage'
 import { runDevMachines } from '../../src/run/dev-machine-tools.js'
+import { checkDevThreadRequest, claimDevThreadChecks } from '../../src/control/dev-thread-requests.js'
+import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { authorizeDevThread } from '../../src/run/dev-thread-authority.js'
 import { executeBuiltinTool } from '../../src/run/tools.js'
@@ -125,6 +127,75 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
       environmentId, taskId), /No access/)
     const otherTeam = { ...personal, channel: { ...personal.channel, owningTeamId: randomUUID() } }
     await assert.rejects(authorizeDevThread(otherTeam, environmentId, taskId), /No access/)
+  })
+  it('wakes only the launching work once per local T3 request and respects revocation', async () => {
+    await grant(true)
+    const threadId = randomUUID()
+    const link = await prisma.devThreadLink.create({ data: { environmentId, taskId, threadId,
+      organizationId: seed.organizationId, teamId: seed.teamId, projectId: seed.projectId, remoteProjectId: 'demo',
+      role: 'implementer', title: 'Build', requestKey: randomUUID(), requestDigest: 'fixture', credentialDigest: 'first',
+      agentId: seed.agentId, runId: ctx.run.id } })
+    const { instanceId } = await prisma.devEnvironment.findUniqueOrThrow({ where: { id: environmentId } })
+    const { ticketWorkId } = await prisma.run.findUniqueOrThrow({ where: { id: ctx.run.id } })
+    assert.ok(ticketWorkId && instanceId)
+    const candidate = { id: link.id, workId: ticketWorkId, triggerId: seed.triggerId, instanceId }
+    const now = new Date()
+    const claimed = await claimDevThreadChecks(prisma, now, ticketWorkId)
+    assert.deepEqual(claimed.find(row => row.id === link.id), candidate)
+    assert.deepEqual(await claimDevThreadChecks(prisma, now, ticketWorkId), [])
+    let itemId = 'first'
+    let pendingRequestCount = 1
+    let reads = 0
+    let wakes = 0
+    let visibility = 'inherited'
+    let failDelivery = false
+    const client = new DevT3Client(async (tool, args) => {
+      assert.equal(tool, 't3_thread_read')
+      assert.equal(args.threadId, threadId)
+      reads++
+      const updatedAt = new Date().toISOString()
+      return { isError: false, content: [], structuredContent: {
+        thread: { threadId, projectId: 'demo', title: 'Build', status: 'running', archived: false,
+          settled: false, pendingRequestCount, providerInstanceId: 'codex', model: 'fixture', updatedAt },
+        items: [{ itemId, position: 7, sourceThreadId: threadId, visibility, status: 'pending',
+          type: 'approval_request', title: null, text: 'private request text', textTruncated: true, updatedAt }],
+        earlierPosition: null, nextPosition: null, hasMore: false,
+      } }
+    }, async () => {})
+    const seam: TicketWorkSeam = {
+      startTicketWork: async () => { throw new Error('Must never start work') },
+      wakeTicketWork: async (_tx, input) => {
+        assert.equal(input.workId, ticketWorkId)
+        assert.equal(input.reason, 't3_request')
+        assert.equal(input.event.id, link.id)
+        assert.doesNotMatch(JSON.stringify(input.event), /private request text/)
+        if (failDelivery) throw new Error('temporary delivery failure')
+        wakes++
+        return { outcome: 'woken', workId: input.workId }
+      },
+    }
+    const check = () => checkDevThreadRequest(prisma, candidate, { resolve: async () => null },
+      seam, async () => ({ client, credentialDigest: 'first' }))
+    await check()
+    assert.equal(wakes, 0)
+    visibility = 'local'
+    await Promise.all([check(), check()])
+    await check()
+    assert.equal(wakes, 1)
+    pendingRequestCount = 0
+    itemId = 'second'
+    await check()
+    assert.equal(wakes, 1)
+    pendingRequestCount = 1
+    failDelivery = true
+    await assert.rejects(check(), /temporary delivery failure/)
+    failDelivery = false
+    await check()
+    assert.equal(wakes, 2)
+    const before = reads
+    await grant(false)
+    await check()
+    assert.equal(reads, before)
   })
   it('addresses read, send, wait and interrupt by the ticket link and persists the observed state', async () => {
     await grant(true)

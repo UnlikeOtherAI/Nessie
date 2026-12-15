@@ -24,6 +24,7 @@
     "title": "Çfarë është T3 Code",
     "intro": "T3 Code është një aplikacion me kod të hapur që ekzekuton agjentë kodimi si Claude Code dhe Codex në makinën e vetë zhvilluesit. Çdo pjesë e punës ekzekutohet si një fije: një bisedë me një agjent kodimi në një dosje projekti. T3 Code ka aplikacione për desktop, ueb dhe telefon, kështu që zhvilluesi mund t’i ndjekë dhe t’u përgjigjet fijeve të veta nga kudo.",
     "items": [
+      "Kur T3 Code kërkon përgjigje në një bisedë që Nessie nisi për një detyrë, Nessie njofton agjentin. Përgjigjuni në T3 Code.",
       "<strong>Çdo zhvillues e instalon dhe hyn vetë.</strong> Nessie nuk e instalon T3 Code, nuk përmban asgjë prej tij dhe nuk e zëvendëson.",
       "<strong>Nessie lidhet me të nga jashtë, si aplikacion</strong>, dhe vetëm kur zhvilluesi e zgjedh. Zhvilluesi e miraton lidhjen në T3 Code dhe mund ta revokojë aty.",
       "<strong>Një fije që Nessie nis për një biletë është një fije e zakonshme e T3 Code.</strong> Shfaqet në aplikacionet e vetë T3 Code përkrah fijeve të tjera të zhvilluesit.",

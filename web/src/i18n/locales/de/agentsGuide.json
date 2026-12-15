@@ -3,6 +3,7 @@
   "where": {
     "title": "So finden Sie ihn",
     "items": [
+      "Der Übergabelink öffnet das Gespräch, in dem die Anfrage eingegangen ist.",
       "Wählen Sie Ihr Team und öffnen Sie dann <strong>Admin</strong> → <strong>Agents</strong>. Unter <strong>Meine</strong> finden Sie Ihre privaten Agents, unter <strong>Geteilt</strong> die für Sie sichtbaren Team-Agents und unter <strong>Integriert</strong> die in Nessie enthaltenen Agents.",
       "<strong>Neuer Agent</strong> oben in dieser Liste oder das Menü <strong>Erstellen</strong> → <strong>Agent</strong> legt einen neuen an.",
       "Wählen Sie einen Agent in der Liste aus, um seine Seite zu öffnen. Wenn <strong>Unterhaltung öffnen</strong> angeboten wird, können Sie darüber mit ihm sprechen. Wechseln Sie auf demselben Bildschirm zu <strong>Agent Store</strong>, um Agents zu finden, die Sie Ihrem Team hinzufügen können.",

@@ -3,6 +3,7 @@
   "where": {
     "title": "Cá bhfaighear é",
     "items": [
+      "Osclaíonn an nasc aistrithe an comhrá a fuair an t-iarratas.",
       "Roghnaigh d’fhoireann, ansin oscail <strong>Admin</strong> → <strong>Agents</strong>. Úsáid <strong>Mine</strong> do do ghníomhairí príobháideacha, <strong>Shared</strong> do ghníomhairí na foirne a fheiceann tú, agus <strong>Built-in</strong> do ghníomhairí atá san áireamh le Nessie.",
       "<strong>Gníomhaire nua</strong> ag barr an liosta sin, nó an roghchlár <strong>Cruthaigh</strong> → <strong>Gníomhaire</strong>, tosaíonn ceann nua.",
       "Roghnaigh gníomhaire sa liosta chun a leathanach a oscailt. Má thairgeann sé <strong>Open conversation</strong>, úsáid é chun labhairt leis. Athraigh go <strong>Agent Store</strong> ón scáileán céanna chun gníomhairí is féidir leat a chur le d’fhoireann a aimsiú.",

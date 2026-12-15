@@ -1,0 +1,138 @@
+import { createHash } from 'node:crypto'
+import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
+import { projectInTeamWhere } from '@nessie/db'
+import { liveDevThreadStates } from '@nessie/executor-manage'
+import {
+  createMcpSecretResolver, devT3Connection, devThreadGrantees, observeDevThread, type SecretResolver,
+} from '@nessie/mcp-manage'
+import { TicketChangedStoredConfigSchema, type TicketTriggerDeliveryPayload } from '@nessie/schemas'
+import { lockTicketForWork } from '@nessie/team-admin'
+import type { WorkerSweepDeps } from '../worker-runtime-types.js'
+import { createTicketWorkSeam } from './ticket-work.js'
+import type { TicketWorkSeam, TicketWorkTrigger } from './ticket-work-seam.js'
+
+const intervalMs = 10_000
+type Candidate = { id: string; workId: string; instanceId: string; triggerId: string }
+
+// Only the work record that launched this thread can receive its requests. An
+// interactive PA thread, or a new assignment of the same ticket, is not a match.
+export const claimDevThreadChecks = (db: PrismaClient, now: Date, workId?: string) => db.$queryRaw<Candidate[]>`
+  WITH due AS (
+    SELECT l.id, w.id AS work_id, e.instance_id, w.trigger_id
+    FROM dev_thread_links l
+    JOIN dev_environments e ON e.id = l.environment_id AND e.organization_id = l.organization_id
+      AND e.team_id = l.team_id AND e.instance_id IS NOT NULL
+    JOIN runs r ON r.id = l.run_id AND r.agent_id = l.agent_id
+    JOIN agent_ticket_work w ON w.id = r.ticket_work_id AND w.thread_id = r.thread_id
+      AND w.agent_id = l.agent_id AND w.task_id = l.task_id AND w.project_id = l.project_id
+      AND w.organization_id = l.organization_id AND w.status = 'active' AND w.ended_at IS NULL
+    JOIN agent_triggers t ON t.id = w.trigger_id AND t.agent_id = w.agent_id AND t.id = r.trigger_id
+      AND t.enabled AND t.status = 'active' AND t.type = 'ticket_changed'
+    WHERE l.thread_id IS NOT NULL AND l.state IN (${Prisma.join(liveDevThreadStates)})
+      ${workId ? Prisma.sql`AND w.id = ${workId}::uuid` : Prisma.empty}
+      AND (l.last_checked_at IS NULL OR l.last_checked_at <= ${new Date(now.getTime() - intervalMs)})
+    ORDER BY l.last_checked_at NULLS FIRST, l.id LIMIT 8 FOR UPDATE OF l SKIP LOCKED
+  )
+  UPDATE dev_thread_links l SET last_checked_at = ${now} FROM due WHERE l.id = due.id
+  RETURNING l.id, due.work_id AS "workId", due.instance_id AS "instanceId", due.trigger_id AS "triggerId"
+`
+
+const permitted = async (db: Prisma.TransactionClient, link: DevThreadLink, candidate: Candidate) => {
+  const { agentId, organizationId, teamId, projectId, taskId } = link
+  const { instanceId, triggerId, workId } = candidate
+  const current = await db.agentTicketWork.findFirst({
+    where: { id: workId, agentId, organizationId, projectId, taskId, triggerId, status: 'active', endedAt: null,
+      runs: { some: { id: link.runId, agentId, triggerId } },
+      trigger: { is: { enabled: true, agentId, status: 'active', type: 'ticket_changed' } } },
+    select: { threadId: true, runs: { where: { id: link.runId }, select: { threadId: true } },
+      trigger: { select: { config: true, targetChannelId: true, launchRevision: true } } },
+  })
+  if (!current?.trigger || current.runs[0]?.threadId !== current.threadId) return
+  if (!await db.devEnvironment.count({ where: { id: link.environmentId,
+    organizationId, teamId, instanceId } })) return
+  if (!await db.task.count({ where: { id: taskId, projectId, organizationId, archivedAt: null,
+    project: { is: { deletedAt: null, ...projectInTeamWhere(teamId) } } } })) return
+  if (!(await devThreadGrantees(db, instanceId, organizationId)).includes(agentId)) return
+  return current.trigger
+}
+
+export async function checkDevThreadRequest(db: PrismaClient, candidate: Candidate, resolver: SecretResolver,
+  seam: TicketWorkSeam, connect = devT3Connection) {
+  const { id, workId, triggerId, instanceId } = candidate
+  const link = await db.devThreadLink.findUnique({ where: { id } })
+  if (!link?.threadId) return
+  const current = await permitted(db, link, candidate)
+  if (!current) return
+  const config = TicketChangedStoredConfigSchema.parse(current.config)
+  const { agentId, organizationId, taskId, projectId } = link
+  const trigger: TicketWorkTrigger = { agentId, organizationId, id: triggerId, config,
+    targetChannelId: current.targetChannelId }
+  const prepared = await seam.prepare?.({ trigger, workId }) ?? trigger
+  if (prepared.ownerPreparationError) throw prepared.ownerPreparationError
+  const { client } = await connect(db, resolver, organizationId, instanceId, triggerId)
+  // Request identity and status suffice. Never include a prompt, answer, secret
+  // or command in the delivery, work thread, or worker logs.
+  const page = await client.read(link.threadId, { limit: 100, beforePosition: Number.MAX_SAFE_INTEGER }, 1)
+  const { snapshot, requestIds } = observeDevThread(link, page)
+  const fence = { id, threadId: link.threadId, turnKey: link.turnKey, lastCheckedAt: link.lastCheckedAt,
+    updatedAt: link.updatedAt }
+  await db.$transaction(async tx => {
+    if (requestIds.length) await lockTicketForWork(tx, taskId)
+    const fresh = await permitted(tx, link, candidate)
+    if (!fresh || fresh.launchRevision !== current.launchRevision) return
+    const updated = await tx.devThreadLink.updateMany({ where: fence, data: snapshot })
+    if (!updated.count || !requestIds.length) return
+    // The delivery and the work-thread wake commit together. A failed dispatch
+    // rolls back both, so the next observation can retry while it is pending.
+    const payload: TicketTriggerDeliveryPayload = { eventType: 't3_request', devThreadLinkId: id,
+      taskId, workId, wakeReason: 't3_request', originKind: 'system', outcome: 'follow' }
+    const deliveries = await tx.agentTriggerDelivery.createManyAndReturn({
+      data: requestIds.map(requestId => ({ triggerId, source: 'session', payload, status: 'pending' as const,
+        dedupeKey: 't3:' + createHash('sha256').update(JSON.stringify([id, requestId])).digest('hex'),
+        launchRevision: current.launchRevision })), skipDuplicates: true, select: { id: true },
+    })
+    const [delivery] = deliveries
+    if (!delivery) return
+    const outcome = await seam.wakeTicketWork(tx, {
+      trigger: prepared, task: { id: taskId, projectId }, workId, deliveryId: delivery.id,
+      reason: 't3_request', machineLess: false, resumes: false, untrusted: false,
+      event: { id, kind: 'workflow', eventType: 't3_request', createdAt: new Date(), described: {
+        summary: 'T3 Code needs an answer',
+        text: `T3 Code needs an answer in linked session ${id}. Read it with dev_thread_read before acting. `
+          + 'Notify the person now about any approval, secret or decision only they can provide. '
+          + 'They answer in T3 Code. Never send credentials or grant approval on their behalf.',
+      } },
+    })
+    if (outcome.outcome === 'refused') throw new Error('Ticket work changed during T3 notification')
+    const deliveredAt = new Date()
+    await tx.agentTriggerDelivery.updateMany({ where: { id: { in: deliveries.map(d => d.id) } },
+      data: { status: 'delivered', deliveredAt } })
+    await tx.agentTrigger.update({ where: { id: triggerId }, data: { lastFiredAt: deliveredAt } })
+  })
+}
+
+export function startDevThreadRequests(deps: Pick<WorkerSweepDeps,
+  'prisma' | 'encryptionKeyRing' | 'abortSignal' | 'humanAuthorityAdmission'>) {
+  const { prisma, abortSignal } = deps
+  const resolver = createMcpSecretResolver(prisma, deps.encryptionKeyRing)
+  const seam = createTicketWorkSeam(prisma, deps.humanAuthorityAdmission)
+  let running = false
+  const tick = async () => {
+    if (abortSignal.aborted || running) return
+    running = true
+    try {
+      const batch = await claimDevThreadChecks(prisma, new Date())
+      await Promise.all(batch.map(async row => {
+        try { await checkDevThreadRequest(prisma, row, resolver, seam) }
+        catch { console.warn('[worker.dev-thread] request check failed', { linkId: row.id }) }
+      }))
+    } catch {
+      console.warn('[worker.dev-thread] unable to claim request checks')
+    } finally {
+      running = false
+    }
+  }
+  const timer = setInterval(() => { void tick() }, intervalMs)
+  timer.unref()
+  return () => clearInterval(timer)
+}

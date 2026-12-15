@@ -43,6 +43,26 @@ const cursorOf = (value: string) => {
   return n
 }
 
+/** The client has already excluded activity inherited from other threads. */
+export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'>,
+  page: Awaited<ReturnType<DevT3Client['read']>>) {
+  if (page.thread.projectId !== link.remoteProjectId) throw new DevT3Error('invalid_response')
+  const closed = page.thread.archived || page.thread.settled
+  const waiting = !closed && page.thread.pendingRequestCount > 0
+  const requests = waiting ? page.items.filter(i => ['waiting', 'pending'].includes(i.status)
+    && ['approval_request', 'user_input_request', 'secret_request'].includes(i.type))
+    .sort((a, b) => b.position - a.position) : []
+  const pending = requests[0]
+  const kind = pending?.type === 'approval_request' ? 'approval' : pending?.type === 'user_input_request'
+    ? 'question' : pending?.type === 'secret_request' ? 'secret' : null
+  const snapshot = { title: page.thread.title.slice(0, 300),
+    state: closed ? 'closed' : waiting ? 'waiting' : t3State(page.thread.status),
+    waitingKind: waiting ? kind ?? 'pending' : null,
+    provider: page.thread.providerInstanceId.slice(0, 60), model: page.thread.model.slice(0, 120),
+    openUrl: publicThreadUrl(page.thread.link), updatedAt: new Date(page.thread.updatedAt), lastCheckedAt: new Date() }
+  return { snapshot, requestIds: requests.map(item => item.itemId) }
+}
+
 export async function linkedThreadLog(prisma: PrismaClient, client: DevT3Client, link: DevThreadLink,
   query: DevSessionLogQuery, machine: { id: string; label: string } | null): Promise<DevSessionLog> {
   if (!link.threadId || (query.before !== undefined
@@ -52,17 +72,7 @@ export async function linkedThreadLog(prisma: PrismaClient, client: DevT3Client,
     ...(query.after !== undefined ? { afterPosition: cursorOf(query.after) }
       : { beforePosition: query.before === undefined ? Number.MAX_SAFE_INTEGER : cursorOf(query.before) }),
   })
-  if (page.thread.projectId !== link.remoteProjectId) throw new DevT3Error('invalid_response')
-  const pending = page.items.findLast(i => ['waiting', 'pending'].includes(i.status)
-    && ['approval_request', 'user_input_request', 'secret_request'].includes(i.type))
-  const kind = pending?.type === 'approval_request' ? 'approval' : pending?.type === 'user_input_request'
-    ? 'question' : pending?.type === 'secret_request' ? 'secret' : null
-  const snapshot = { title: page.thread.title.slice(0, 300),
-    state: page.thread.archived || page.thread.settled ? 'closed'
-      : page.thread.pendingRequestCount > 0 ? 'waiting' : t3State(page.thread.status),
-    waitingKind: page.thread.pendingRequestCount === 0 ? null : kind ?? 'pending',
-    provider: page.thread.providerInstanceId.slice(0, 60), model: page.thread.model.slice(0, 120),
-    openUrl: publicThreadUrl(page.thread.link), updatedAt: new Date(page.thread.updatedAt), lastCheckedAt: new Date() }
+  const { snapshot } = observeDevThread(link, page)
   await prisma.devThreadLink.updateMany({ where: { id: link.id, threadId: link.threadId,
     updatedAt: link.updatedAt }, data: snapshot })
   const current = await prisma.devThreadLink.findUniqueOrThrow({ where: { id: link.id } })

@@ -3,6 +3,7 @@
   "where": {
     "title": "On trobar-ho",
     "items": [
+      "L’enllaç de traspàs obre la conversa que ha rebut la petició.",
       "Selecciona el teu equip i obre <strong>Admin</strong> → <strong>Agents</strong>. Fes servir <strong>Els meus</strong> per als agents privats, <strong>Compartits</strong> per als agents de l’equip que pots veure i <strong>Integrats</strong> per als agents inclosos amb Nessie.",
       "<strong>Agent nou</strong> a la part superior d'aquesta llista, o el menú <strong>Crea</strong> → <strong>Agent</strong>, en comença un de nou.",
       "Selecciona un agent de la llista per obrir-ne la pàgina. Si ofereix <strong>Obre la conversa</strong>, fes-la servir per parlar-hi. Canvia a <strong>Botiga d’agents</strong> des de la mateixa pantalla per trobar agents que puguis afegir al teu equip.",

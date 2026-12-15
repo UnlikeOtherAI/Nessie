@@ -3,6 +3,7 @@
   "where": {
     "title": "Hol találja",
     "items": [
+      "Az átadási hivatkozás azt a beszélgetést nyitja meg, amelybe a kérés érkezett.",
       "Válaszd ki a csapatodat, majd nyisd meg az <strong>Adminisztráció</strong> → <strong>Ügynökök</strong> menüt. A <strong>Saját</strong> nézetben a privát ügynökeidet, a <strong>Megosztott</strong> nézetben a látható csapatszintű ügynököket, a <strong>Beépített</strong> nézetben pedig a Nessie részeként elérhető ügynököket találod.",
       "A lista tetején az <strong>Új ügynök</strong>, vagy a <strong>Létrehozás</strong> menü → <strong>Ügynök</strong> új ügynököt indít.",
       "A lap megnyitásához válassz egy ügynököt a listából. Ha felajánlja a <strong>Beszélgetés megnyitása</strong> lehetőséget, használd az ügynökkel való kommunikációhoz. Ugyanerről a képernyőről válts az <strong>Ügynökáruház</strong> nézetre, hogy megtaláld a csapatodhoz hozzáadható ügynököket.",

@@ -24,6 +24,7 @@
     "title": "Ce este T3 Code",
     "intro": "T3 Code este o aplicație open source care rulează agenți de programare, precum Claude Code și Codex, pe mașina proprie a unui dezvoltator. Fiecare lucrare rulează ca un fir: o conversație cu un agent de programare într-un dosar de proiect. T3 Code are aplicații pentru desktop, web și telefon, așa că un dezvoltator își poate urmări firele și le poate răspunde de oriunde.",
     "items": [
+      "Dacă T3 Code cere un răspuns într-un fir pornit de Nessie pentru un tichet, Nessie anunță agentul. Răspunde în T3 Code.",
       "<strong>Fiecare dezvoltator îl instalează și se autentifică singur.</strong> Nessie nu instalează T3 Code, nu conține nimic din el și nu îl înlocuiește.",
       "<strong>Nessie se conectează la el din exterior, ca aplicație</strong>, și numai când alege dezvoltatorul. Dezvoltatorul aprobă conexiunea în T3 Code și o poate revoca acolo.",
       "<strong>Un fir pe care Nessie îl pornește pentru un tichet este un fir T3 Code obișnuit.</strong> Apare în aplicațiile T3 Code alături de celelalte fire ale dezvoltatorului.",

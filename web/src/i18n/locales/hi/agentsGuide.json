@@ -3,6 +3,7 @@
   "where": {
     "title": "इसे कहाँ खोजें",
     "items": [
+      "हैंडऑफ़ लिंक उस बातचीत को खोलता है जिसमें अनुरोध आया था।",
       "अपनी टीम चुनें, फिर <strong>Admin</strong> → <strong>Agents</strong> खोलें। अपने निजी एजेंटों के लिए <strong>Mine</strong>, दिखने वाले टीम एजेंटों के लिए <strong>Shared</strong> और Nessie में शामिल एजेंटों के लिए <strong>Built-in</strong> इस्तेमाल करें।",
       "उस सूची के ऊपर <strong>नया एजेंट</strong>, या <strong>बनाएँ</strong> मेनू → <strong>एजेंट</strong>, एक नया शुरू करता है।",
       "पेज खोलने के लिए सूची में किसी एजेंट को चुनें। यदि उसमें <strong>Open conversation</strong> हो, तो उससे बात करने के लिए उसे इस्तेमाल करें। अपनी टीम में जोड़े जा सकने वाले एजेंट खोजने के लिए उसी स्क्रीन से <strong>Agent Store</strong> पर जाएँ।",

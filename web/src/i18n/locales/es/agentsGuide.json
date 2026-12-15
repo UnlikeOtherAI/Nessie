@@ -3,6 +3,7 @@
   "where": {
     "title": "Dónde encontrarlo",
     "items": [
+      "El enlace de traspaso abre la conversación que recibió la solicitud.",
       "Selecciona tu equipo y abre <strong>Administración</strong> → <strong>Agentes</strong>. Usa <strong>Míos</strong> para tus agentes privados, <strong>Compartidos</strong> para los agentes del equipo que puedes ver y <strong>Integrados</strong> para los agentes incluidos con Nessie.",
       "<strong>Nuevo agente</strong> en la parte superior de esa lista, o en el menú <strong>Crear</strong> → <strong>Agente</strong>, crea uno nuevo.",
       "Selecciona un agente de la lista para abrir su página. Si ofrece <strong>Abrir conversación</strong>, úsalo para hablar con él. Cambia a <strong>Tienda de agentes</strong> desde la misma pantalla para buscar agentes que puedas añadir a tu equipo.",

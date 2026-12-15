@@ -3,6 +3,7 @@
   "where": {
     "title": "Où le trouver",
     "items": [
+      "Le lien de transfert ouvre la conversation qui a reçu la demande.",
       "Sélectionnez votre équipe, puis ouvrez <strong>Admin</strong> → <strong>Agents</strong>. Utilisez <strong>Mes</strong> pour vos agents privés, <strong>Partagés</strong> pour les agents d’équipe que vous pouvez voir, et <strong>Intégrés</strong> pour les agents inclus avec Nessie.",
       "<strong>Nouvel agent</strong>, en haut de cette liste, ou le menu <strong>Créer</strong> → <strong>Agent</strong>, en crée un nouveau.",
       "Sélectionnez un agent dans la liste pour ouvrir sa page. S’il offre <strong>Ouvrir la conversation</strong>, utilisez cela pour lui parler. Passez à <strong>Agent Store</strong> depuis le même écran pour trouver des agents que vous pouvez ajouter à votre équipe.",

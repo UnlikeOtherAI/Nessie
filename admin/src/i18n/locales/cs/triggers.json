@@ -634,6 +634,7 @@
         "ticket_moved": "přesun",
         "thread_message": "zpráva ve vlákně práce",
         "document_changed": "upravený dokument",
+        "t3_request": "T3 Code čeká na odpověď",
         "session_turn_ended": "relace kódování ukončila tah",
         "session_interrupted": "relace kódování byla přerušena",
         "session_failed": "relace kódování selhala",

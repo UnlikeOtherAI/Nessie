@@ -3,6 +3,7 @@
   "where": {
     "title": "Kur tai rasti",
     "items": [
+      "Perdavimo nuoroda atveria pokalbį, kuriame gauta užklausa.",
       "Pasirinkite savo komandą, tada atidarykite <strong>Administravimas</strong> → <strong>Agentai</strong>. <strong>Mano</strong> skiltyje rasite privačius agentus, <strong>Bendri</strong> – matomus komandos agentus, o <strong>Įmontuoti</strong> – su Nessie pateikiamus agentus.",
       "<strong>Naujas agentas</strong> viršuje tame sąraše arba meniu <strong>Kurti</strong> → <strong>Agentas</strong> pradeda naują agentą.",
       "Pasirinkite agentą sąraše, kad atidarytumėte jo puslapį. Jei jame siūloma <strong>Atidaryti pokalbį</strong>, pasirinkite tai ir kalbėkitės su agentu. Tame pačiame ekrane perjunkite į <strong>Agentų parduotuvę</strong>, kad rastumėte agentų, kuriuos galite pridėti prie savo komandos.",

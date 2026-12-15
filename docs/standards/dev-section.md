@@ -197,7 +197,12 @@ closes ([live sessions](../executor-protocol/live-sessions.md#alerts)).
 `AlertRow` names the reason, session and computer; `getAlertLink` opens
 `/dev/:executorId/:sessionId`. Settings › Notifications › **Coding sessions**
 (`pushCodingSessions`, absent means on) silences the push, never the bell row.
-T3 Code threads raise no Nessie alert in this change; Work's **Needs you** shows them.
+Work's **Needs you** shows waiting T3 Code threads. For a thread started by
+`dev_thread_start` from active ticket work, the worker also checks for pending
+requests every ten seconds, up to eight due links per worker per pass. It wakes
+that work thread, without creating a personal bell alert. The agent can ask the
+person to answer in T3 Code. A developer's computer catalog and threads started
+through local MCP carry no ticket-work link and cannot trigger this wake.
 
 ## Starting a session
 

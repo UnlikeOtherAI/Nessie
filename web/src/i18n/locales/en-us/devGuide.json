@@ -24,6 +24,7 @@
     "title": "What T3 Code is",
     "intro": "T3 Code is an open-source app that runs coding agents such as Claude Code and Codex on a developer's own machine. Each piece of work runs as a thread: a conversation with a coding agent in one project folder. T3 Code has desktop, web and phone apps, so a developer can follow and answer their threads from anywhere.",
     "items": [
+      "When T3 Code needs input in a thread Nessie started for a ticket, Nessie alerts the agent working on it. Answer in T3 Code.",
       "<strong>Each developer installs it and signs in themselves.</strong> Nessie does not install T3 Code, contains none of it and does not replace it.",
       "<strong>Nessie connects to it from outside, as an app</strong>, and only when the developer chooses. The developer approves the connection in T3 Code and can revoke it there.",
       "<strong>A thread Nessie starts for a ticket is an ordinary T3 Code thread.</strong> It appears in T3 Code's own apps beside the developer's other threads.",

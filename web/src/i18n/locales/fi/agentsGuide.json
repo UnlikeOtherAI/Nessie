@@ -3,6 +3,7 @@
   "where": {
     "title": "Mistä sen löytää",
     "items": [
+      "Siirtolinkki avaa keskustelun, johon pyyntö saapui.",
       "Valitse tiimisi ja avaa sitten <strong>Ylläpito</strong> → <strong>Agentit</strong>. Käytä näkymää <strong>Omat</strong> yksityisille agenteillesi, <strong>Jaetut</strong> tiimin näkemillesi agenteille ja <strong>Sisäänrakennetut</strong> Nessieen sisältyville agenteille.",
       "<strong>Uusi agentti</strong> luettelon yläreunassa tai <strong>Luo</strong>-valikko → <strong>Agentti</strong> aloittaa uuden.",
       "Avaa agentin sivu valitsemalla agentti luettelosta. Jos siellä on <strong>Avaa keskustelu</strong>, käytä sitä puhuaksesi agentille. Siirry samasta näkymästä kohtaan <strong>Agenttikauppa</strong> löytääksesi agentteja, joita voit lisätä tiimiisi.",
