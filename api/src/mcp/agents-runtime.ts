@@ -1,8 +1,9 @@
 import { ExecutorError } from '@nessie/executor-manage'
-import { PlatformSkillError } from '@nessie/knowledge'
+import { AgentCoreConflictError, pendingCoreFiles, PlatformSkillError } from '@nessie/knowledge'
 import { RememberRequestError } from '@nessie/memory'
 import { CatalogContentReviewError } from '@nessie/runtime'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { AgentCoreReconcileError, reconcileAgentCoreForPerson } from '../services/agent-core-reconcile.js'
+import type { AuthorizedActionContext, ReconcileAgentCoreDocumentBody } from '@nessie/schemas'
 import {
   AgentModelSelectionError,
   AgentSpecialistError,
@@ -43,6 +44,9 @@ export type McpAgentsRuntime = {
   /** `PUT /api/v1/agents/:agentId`'s function; null when the person cannot see such an agent. */
   update: (actor: AuthorizedActionContext, agentId: string, body: UpdateAgentBody) =>
     ReturnType<typeof updateAgentForPerson>
+  reconcile: (actor: AuthorizedActionContext, agentId: string, body: ReconcileAgentCoreDocumentBody) =>
+    ReturnType<typeof reconcileAgentCoreForPerson>
+  pending: (actor: AuthorizedActionContext, agentId: string) => ReturnType<typeof pendingCoreFiles>
   /** The agent's instructions and personality as this person may read them. */
   core: (actor: AuthorizedActionContext, agentId: string) => ReturnType<typeof readAgentCoreForPerson>
   /** What adding a ready-made sub-agent needs, as the Sub-agents tab's route builds it. */
@@ -67,6 +71,9 @@ export const createMcpAgentsRuntime = (
   coreKnowledge: KnowledgeAccess,
   extras: { log?: FastifyBaseLogger; memories?: AgentMemoriesDeps | null } = {},
 ): McpAgentsRuntime => ({
+  reconcile: (actor, agentId, body) => reconcileAgentCoreForPerson(deps, coreKnowledge, actor, agentId, body),
+  pending: async (actor, agentId) => pendingCoreFiles(deps.prisma, actor.tenant.organizationId, agentId,
+    await coreKnowledge.buildViewer(actor)),
   core: (actor, agentId) => readAgentCoreForPerson(deps, coreKnowledge, actor, agentId),
   exportPackage: (actor, agentId) => exportAgentPackage(deps.prisma, createAgentStoreDeps(deps), actor, agentId),
   create: (actor, body) => createAgentForPerson(deps, coreKnowledge, actor, body,
@@ -103,6 +110,11 @@ type Refusal = { code: string; error: string; details?: unknown }
  * act on. Anything else is a fault and is thrown.
  */
 const agentRefusal = (error: unknown): Refusal => {
+  if (error instanceof AgentCoreConflictError || error instanceof AgentCoreReconcileError) {
+    return { code: error.code, error: error.message + (error.code === 'AGENT_CORE_DRAFT_PENDING'
+      ? ' Read pendingDrafts with nessie_agent_get. Ask the person which version to use before calling nessie_agent_core_reconcile.'
+      : '') }
+  }
   if (error instanceof AgentSpecialistError || error instanceof SpecialistAuthorityUnavailableError
     || error instanceof AgentManagementError || error instanceof AgentModelSelectionError
     || error instanceof AgentEditAuthorityError || error instanceof LedgerAgentModelCatalogError

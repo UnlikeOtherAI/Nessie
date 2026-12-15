@@ -1,4 +1,4 @@
-import { writeCanonicalAgentCore } from '@nessie/knowledge'
+import { AgentCoreConflictError, pendingCoreFiles, writeCanonicalAgentCore } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import {
@@ -152,7 +152,7 @@ export const updateAgentForPerson = async (
   // authority above (and again in the core service) protects this human
   // action before FileService stages its new canonical Markdown bytes.
   if (body.systemPrompt !== undefined || body.speakingStyle !== undefined || body.instructionsVersion) {
-    await coreKnowledge.buildViewer(actorContext)
+    const viewer = await coreKnowledge.buildViewer(actorContext)
     const marker = await prisma.agentCoreDocumentMigration.findUnique({
       where: { agentId }, select: { id: true },
     })
@@ -190,7 +190,13 @@ export const updateAgentForPerson = async (
         // instruction edit here is an autosave (version-collapse.ts).
         versionIntent: body.instructionsVersion ? 'version' : 'autosave',
       },
-    )
+    ).catch(async (error: unknown) => {
+      if (!(error instanceof AgentCoreConflictError) || error.code !== 'AGENT_CORE_DRAFT_PENDING') throw error
+      const files = await pendingCoreFiles(prisma, actorContext.tenant.organizationId, agentId, viewer)
+      const file = files.find(file => file.role === 'identity' ? body.systemPrompt !== undefined
+        : body.speakingStyle !== undefined)
+      throw new AgentCoreConflictError(error.code, file)
+    })
   }
   const recordPatch = { ...body }
   delete recordPatch.speakingStyle

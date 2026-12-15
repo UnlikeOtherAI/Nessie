@@ -20,9 +20,8 @@ import {
 import {
   canReadKnowledgePageVersion,
   readCanonicalAgentCore,
-  writeCanonicalAgentCore,
+  pendingCoreFiles,
 } from '@nessie/knowledge'
-import { attributionFromActorContext } from '@nessie/runtime'
 import { z } from 'zod'
 
 import { fileServiceFor } from '../file-service.js'
@@ -31,7 +30,6 @@ import { resolveActingMember } from './access.js'
 import { describeAgentModel } from './agent-model-description.js'
 import { formatSection } from './tool-output.js'
 import { describeBoundChannelIds, resolveBoundChannelReferences } from './bound-channel-references.js'
-import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
 import { resolveKnowledgeAccessViewers } from './knowledge.js'
 import { recordKnowledgeVersionRead } from './knowledge-basis.js'
 
@@ -201,6 +199,19 @@ export const runAgentUpdateTool = async (
     )
   }
 
+  // A worker's acting-user proof is never authority to publish a core file.
+  if (patch.systemPrompt !== undefined || patch.speakingStyle !== undefined) {
+    const { viewer, disclosureViewer } = await resolveKnowledgeAccessViewers(context)
+    const files = await pendingCoreFiles(context.prisma, member.organizationId, agentId, { ...viewer, disclosureViewer })
+    const pending = files.some(file => file.role === 'identity'
+      ? patch.systemPrompt !== undefined : patch.speakingStyle !== undefined)
+    context.consumedSources?.add({ scopeId: agentId, scopeType: 'agent' })
+    return { toolName: 'agent_update', inputSummary: 'agentId=' + agentId,
+      outputPreview: pending
+        ? 'AGENT_CORE_DRAFT_PENDING: Ask the person to review the draft on the agent’s About tab and choose a version.'
+        : 'AGENT_CORE_HUMAN_REQUIRED: Only a person can change instructions or manner on the agent’s About tab.' }
+  }
+
   // A delegated tool can carry its owner's acting-user proof. It cannot spend a pending
   // computer choice on a team agent, even if the owner prepared it in another window.
   if (patch.localInferenceBindingId && existing.config.visibility !== 'private') {
@@ -254,28 +265,6 @@ export const runAgentUpdateTool = async (
     modelSubscriptionId = selection.modelSubscriptionId
   }
 
-  let canonicalCore: Awaited<ReturnType<typeof writeCanonicalAgentCore>> | null = null
-  if (patch.systemPrompt !== undefined || patch.speakingStyle !== undefined) {
-    canonicalCore = await writeCanonicalAgentCore(
-      context.prisma,
-      createWorkerKnowledgeProvider(context),
-      fileServiceFor(context.prisma),
-      {
-        actor: {
-          organizationId: member.organizationId,
-          sourceActor: member.actorContext, assuranceResolver: context.uoaAssuranceResolver,
-      uoaIdentity: context.actorContext.actionContext.uoaIdentity,
-          userId: member.userId,
-        },
-        agentId,
-        attribution: attributionFromActorContext(context.actorContext),
-        organizationId: member.organizationId,
-        ...(patch.speakingStyle === undefined ? {} : { speakingStyle: patch.speakingStyle }),
-        ...(patch.systemPrompt === undefined ? {} : { systemPrompt: patch.systemPrompt }),
-        userId: member.userId,
-      },
-    )
-  }
   const recordPatch = { ...patch, ...(thinking === undefined ? {} : { thinking }) }
   delete recordPatch.speakingStyle
   delete recordPatch.systemPrompt
@@ -310,9 +299,6 @@ export const runAgentUpdateTool = async (
       `changed: ${changed.join(', ') || 'nothing'}`,
       describeAgentModel(agent)
       + ` | effort=${agent.effort ?? 'medium'}`,
-      ...(canonicalCore
-        ? [`core revisions: ${canonicalCore.documents.map((document) => `${document.role} v${document.versionNumber}`).join(', ')}`]
-        : []),
     ].join('\n'),
     toolName: 'agent_update',
   }

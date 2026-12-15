@@ -115,6 +115,20 @@ dbTest('a program edits an agent\'s settings and instruction files as the person
     assert.equal(Buffer.from(after.payload.contentBase64 as string, 'base64').toString('utf8'),
       'Answer billing and refund questions.')
 
+    const refusedEdit = await owner('nessie_agent_update', { agentId, instructions: 'A conflicting change.' })
+    assert.equal(refusedEdit.isError, true)
+    assert.equal(refusedEdit.payload.code, 'AGENT_CORE_DRAFT_PENDING')
+    assert.match(String(refusedEdit.payload.error), /nessie_agent_core_reconcile/)
+    const pending = await owner('nessie_agent_get', { agentId })
+    assert.equal(pending.payload.instructions, 'Answer billing questions.')
+    const [file] = pending.payload.pendingDrafts as Array<{ draft: { versionId: string } }>
+    assert.equal(file?.draft.versionId, after.payload.versionId)
+    const reconciled = await owner('nessie_agent_core_reconcile', { agentId, role: identity.role,
+      pageId: identity.pageId, expectedPublishedVersionId: source.payload.versionId,
+      expectedLatestVersionId: after.payload.versionId, action: 'publish_draft' })
+    assert.equal(reconciled.isError, false, JSON.stringify(reconciled.payload))
+    assert.equal((await owner('nessie_agent_get', { agentId })).payload.instructions, 'Answer billing and refund questions.')
+
     const personality = files.find((file) => file.filename === 'personality.md')!
     const personalitySource = await owner('nessie_doc_source_read', { pageId: personality.pageId })
     const personalityEdit = await owner('nessie_doc_source_update', {

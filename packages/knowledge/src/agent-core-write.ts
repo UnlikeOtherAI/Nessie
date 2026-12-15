@@ -1,3 +1,4 @@
+import { AgentCoreConflictError } from './agent-core-drafts.js'
 import { Readable } from 'node:stream'
 
 import type { PrismaClient } from '@prisma/client'
@@ -398,7 +399,7 @@ export const writeCanonicalAgentCore = async (
         projectId,
         spaceId: home.spaceId,
       })
-      if (migrated.kind === 'stale') throw new Error('Agent instructions changed while the core was being migrated')
+      if (migrated.kind === 'stale') throw new AgentCoreConflictError('AGENT_CORE_STALE')
       if (migrated.kind === 'already_migrated') {
         await deleteStaged(
           files,
@@ -466,7 +467,7 @@ export const writeCanonicalAgentCore = async (
       projectId, spaceId: home.spaceId,
       ...(input.versionIntent ? { versionIntent: input.versionIntent } : {}),
     })
-    if (result.kind === 'stale') throw new Error('Agent instructions changed while you were editing; reload and retry')
+    if (result.kind === 'stale') throw new AgentCoreConflictError('AGENT_CORE_STALE')
     released = result.releasedAttachmentIds ?? []
   } catch (error) {
     await deleteStaged(files, drafts.map((draft) => draft.attachmentId), input.organizationId, input.attribution)

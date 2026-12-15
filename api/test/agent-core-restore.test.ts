@@ -9,6 +9,8 @@ import { collectStream, createFileService, createUoaHumanAdmission, prepareActor
 import { CoreDocumentArchivedError, createNativeKnowledgeProvider, ensureCanonicalAgentCore,
   readCanonicalAgentCore, restoreArchivedAgentCoreDocument } from '@nessie/knowledge'
 import { emailReplyFixture } from '../../packages/team-admin/test/email-trigger-reply-fixture.js'
+import { registerAgentConfigurationRoutes } from '../src/routes/agent-configuration-routes.js'
+import { createKnowledgeAccess } from '../src/routes/knowledge-base-access.js'
 import { registerAgentDocumentRoutes } from '../src/routes/agent-documents.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -46,8 +48,10 @@ const fixture = async (t: TestContext) => {
   let actor = f.actor
   const app = Fastify()
   t.after(() => app.close())
-  registerAgentDocumentRoutes(app, { prisma: f.prisma, fileService: files, knowledgeProvider: provider,
-    requireActorContext: () => actor, isAgentAccessibleToActor: async (_actor, id) => id === agent.id })
+  const deps = { prisma: f.prisma, fileService: files, knowledgeProvider: provider,
+    requireActorContext: () => actor, isAgentAccessibleToActor: async (_actor: typeof actor, id: string) => id === agent.id } as unknown as Parameters<typeof registerAgentDocumentRoutes>[1]
+  registerAgentDocumentRoutes(app, deps)
+  registerAgentConfigurationRoutes(app, deps, createKnowledgeAccess(deps))
   const body = { role: style.role, pageId: style.pageId, expectedPublishedVersionId: style.versionId }
   const restore = (payload = body) => app.inject({ method: 'POST',
     url: `/api/v1/agents/${agent.id}/core-documents/restore`, payload })
@@ -159,4 +163,94 @@ dbTest('the restore-required response retains exact published-version disclosure
   assert.equal(response.statusCode, 200, response.body)
   assert.deepEqual(response.json().data, { space: { canRead: false } },
     'role names and page/version references never escape through the repair state')
+})
+
+const draftFixture = async (t: TestContext) => {
+  const f = await fixture(t)
+  const { pageId, versionId } = f.style
+  await f.prisma.knowledgePageVersion.update({ where: { id: versionId }, data: { versionNumber: 4 } })
+  const stored = await f.files.store({ attribution: f.input.attribution, organizationId: f.org.id,
+    uploaderId: f.owner.id, knowledgePageId: pageId, filename: 'personality.md', mime: 'text/markdown',
+    body: Readable.from([Buffer.from('Draft words')]), scope: { projectId: f.project.id, spaceId: f.style.spaceId } })
+  const draft = await f.provider.addFileVersion({ ...f.input, pageId, attachmentId: stored.attachment.id,
+    expectedLatestVersionId: versionId, versionIntent: 'autosave' })
+  assert.ok(draft)
+  await f.prisma.knowledgePageVersion.update({ where: { id: draft.id }, data: { versionNumber: 9 } })
+  const payload = { ...f.body, expectedLatestVersionId: draft.id, action: 'publish_draft' }
+  const reconcile = (patch = {}) => f.app.inject({ method: 'POST',
+    url: `/api/v1/agents/${f.agent.id}/core-documents/reconcile`, payload: { ...payload, ...patch } })
+  const save = () => f.app.inject({ method: 'PUT', url: `/api/v1/agents/${f.agent.id}`,
+    payload: { speakingStyle: 'An autosave' } })
+  return { ...f, pageId, versionId, draft, save, reconcile }
+}
+
+for (const action of ['publish_draft', 'keep_published']) {
+  dbTest(`About resolves only the reviewed core draft with ${action} and retains history`, async t => {
+    const f = await draftFixture(t)
+    const { prisma, pageId, versionId, draft } = f
+    const agent = await prisma.agent.findUniqueOrThrow({ where: { id: f.agent.id } })
+    const read = await f.read()
+    assert.equal(read.statusCode, 200, read.body)
+    const { core, coreDocuments } = read.json().data
+    assert.equal(core.state, 'draft_pending')
+    assert.equal(core.canEdit, true)
+    assert.equal(core.files[0].draft.versionId, draft.id)
+    assert.equal(core.files[0].draft.versionNumber, 9)
+    assert.equal(core.files[0].publishedVersionNumber, 4)
+    assert.equal(coreDocuments.find((d: { pageId: string }) => d.pageId === pageId).markdown, '')
+    const save = await f.save()
+    assert.equal(save.statusCode, 409, save.body)
+    assert.match(save.body, /AGENT_CORE_DRAFT_PENDING/)
+    assert.match(save.body, /v4.*v9.*About/)
+    for (const field of ['expectedPublishedVersionId', 'expectedLatestVersionId', 'pageId']) {
+      const stale = await f.reconcile({ action, [field]: randomUUID() })
+      assert.equal(stale.statusCode, 409, stale.body)
+      assert.match(stale.body, /AGENT_CORE_STALE/)
+    }
+    const snapshot = () => prisma.knowledgePage.findUniqueOrThrow({ where: { id: pageId },
+      include: { versions: { orderBy: { versionNumber: 'asc' } } } })
+    const before = await snapshot()
+    assert.equal(before.publishedVersionId, versionId)
+    const response = await f.reconcile({ action })
+    assert.equal(response.statusCode, 204, response.body)
+    assert.equal((await f.reconcile({ action })).statusCode, 204)
+    assert.equal((await f.reconcile({ action: action === 'publish_draft' ? 'keep_published' : 'publish_draft' })).statusCode, 409)
+    const after = await snapshot()
+    assert.equal(after.openVersionId, null)
+    assert.deepEqual(after.versions.slice(0, 2), before.versions)
+    assert.equal(after.versions.length, action === 'publish_draft' ? 2 : 3)
+    assert.equal(after.publishedVersionId, after.versions.at(-1)!.id)
+    if (action === 'keep_published') {
+      assert.equal(after.versions.at(-1)!.versionNumber, 10)
+      assert.notEqual(after.versions.at(-1)!.attachmentId, before.versions[0]!.attachmentId)
+    }
+    const result = await readCanonicalAgentCore(prisma, f.files, f.input)
+    assert.equal(result?.speakingStyle, action === 'publish_draft' ? 'Draft words' : '')
+    assert.deepEqual(result?.documents.find(d => d.role === 'identity'), f.core.documents.find(d => d.role === 'identity'))
+    assert.deepEqual(await prisma.agent.findUniqueOrThrow({ where: { id: f.agent.id } }), agent)
+    assert.equal((await f.read()).json().data.core.state, 'active')
+    assert.equal(await prisma.auditLog.count({ where: { resourceId: pageId, action: 'kb.page.updated' } }), 1)
+  })
+}
+
+dbTest('only a human editor who can read the draft can resolve either way', async t => {
+  const f = await draftFixture(t)
+  const denied = await prepareActorHumanAuthority(createUoaHumanAdmission(f.prisma), {
+    actor: { actorId: f.other.id, actorType: 'user', roles: [] },
+    tenant: { organizationId: f.org.id, teamId: f.team.id }, actionContext: { requestId: randomUUID() } })
+  f.setActor(denied.actorContext!)
+  assert.equal((await f.read()).json().data.core.canEdit, false)
+  assert.equal((await f.reconcile()).statusCode, 403)
+  f.setActor({ ...f.actor, actor: { ...f.actor.actor, actorType: 'agent', actorId: f.agent.id } })
+  assert.equal((await f.reconcile()).statusCode, 403)
+  f.setActor(f.actor)
+  await f.prisma.knowledgePageVersionBasisScope.create({ data: { versionId: f.draft.id,
+    organizationId: f.org.id, scopeType: 'user', scopeId: f.other.id } })
+  const read = await f.read()
+  assert.equal(read.json().data.core.files[0].draft, null)
+  assert.ok(!read.body.includes(f.draft.id) && !read.body.includes('Draft words'))
+  const save = await f.save()
+  assert.equal(save.statusCode, 409)
+  assert.doesNotMatch(save.body, /v9/)
+  for (const action of ['publish_draft', 'keep_published']) assert.equal((await f.reconcile({ action })).statusCode, 403)
 })

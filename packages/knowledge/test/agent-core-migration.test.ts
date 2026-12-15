@@ -267,9 +267,8 @@ dbTest('core updates reject stale pairs and foreign bindings, then bind valid re
   const raced = racingProvider.updateAgentCoreDocuments({ ...update, drafts: racedDrafts })
   await coreReady
   releaseNative()
-  const [restored, racedResult] = await Promise.all([native, raced])
+  const [restored] = await Promise.all([native, assert.rejects(raced, { code: 'AGENT_CORE_DRAFT_PENDING' })])
   assert.ok(restored)
-  assert.equal(racedResult.kind, 'stale', 'the core writer sees the native edit after acquiring the shared page lock')
   assert.deepEqual(corePolicyIds.slice(0, policyOwners.length), policyOwners.sort(),
     'all page owners are locked in one globally sorted union before any page row')
   assert.equal(await prisma.knowledgePageVersion.count({ where: { page: { spaceId: space.id } } }), 5)
