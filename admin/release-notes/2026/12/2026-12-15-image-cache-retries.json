@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Keep production images available when the build cache fails",
+  "changes": [
+    "Give each Build1 image attempt its own cache export and upload the finished image before rotating the cache."
+  ]
+}
