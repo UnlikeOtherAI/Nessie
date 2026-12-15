@@ -20,6 +20,7 @@ import { z } from 'zod'
 import { issueSessionToken } from '../src/auth/session.js'
 import { createConnectionHydration } from '../src/realtime/connection-hydration.js'
 import type { ThreadSseConnection, UserSseConnection } from '../src/realtime/notification-delivery.js'
+import { createSseSessionLifetime } from '../src/realtime/sse-session-lifetime.js'
 import { createLifecycleState, runShutdown } from '../src/lifecycle.js'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import { registerActivityRoutes } from '../src/routes/activity.js'
@@ -158,21 +159,19 @@ test('catches an asynchronous activity WebSocket failure and closes with 1011', 
   t.after(() => app.close())
   await app.register(websocket)
   app.addHook('onRequest', async (request) => {
-    request.actorContext = {
-      actor: { actorId: requestData },
-      tenant: { organizationId: requestData },
-    } as NonNullable<typeof request.actorContext>
+    request.actorContext = actorContext
   })
   registerActivityRoutes(app, {
     filterAuthorizedScopes: fail,
     realtimeHub: {
       registerWsConnection: () => 'fixture',
+      admitsWsSession: async () => true,
       removeWsConnection: () => undefined,
     },
   } as unknown as RouteDeps)
   await app.ready()
 
-  const socket = await app.injectWS(`/api/activity?token=${secret}`)
+  const socket = await app.injectWS(`/api/v1/messaging/activity?token=${secret}`)
   t.after(() => socket.terminate())
   const reply = once(socket, 'message')
   socket.send('invalid JSON')
@@ -185,7 +184,7 @@ test('catches an asynchronous activity WebSocket failure and closes with 1011', 
   const [code] = await closed
   assert.equal(code, 1011)
   assert.equal(events.length, 1)
-  assert.equal(events[0]?.tags?.['route_template'], '/api/activity')
+  assert.equal(events[0]?.tags?.['route_template'], '/api/v1/messaging/activity')
   assert.equal(events[0]?.tags?.['fault_code'], 'activity_message_failed')
   assertSanitized(events[0])
 })
@@ -281,7 +280,7 @@ test('reports the audit write failure and preserves the mutation acknowledgement
 
 for (const lane of ['thread', 'user'] as const) {
   test(`reports live ${lane} replay failures and skips streams that closed during the read`, async () => {
-    const response = { once: () => undefined, write: () => true, destroyed: false }
+    const response = { once: () => undefined, write: () => true }
     const thread: ThreadSseConnection = {
       kind: 'thread', lastSequence: 0, pending: [], response, hydrating: false,
       saturated: false, threadId: requestData, viewer: null, channelId: null,
@@ -291,10 +290,22 @@ for (const lane of ['thread', 'user'] as const) {
       organizationId: requestData, userId: requestData, channelIds: new Set(),
     }
     const connection = lane === 'thread' ? thread : user
+    const threadSseConnections = new Set(lane === 'thread' ? [thread] : [])
+    const userSseConnections = new Set(lane === 'user' ? [user] : [])
+    const sessions = createSseSessionLifetime(threadSseConnections, userSseConnections)
+    const register = () => {
+      connection.hydrating = false
+      if (lane === 'thread') threadSseConnections.add(thread)
+      else userSseConnections.add(user)
+    }
     const hydration = createConnectionHydration({
       logger: { warn: () => undefined },
-      threadSseConnections: new Set(lane === 'thread' ? [thread] : []),
-      userSseConnections: new Set(lane === 'user' ? [user] : []),
+      threadSseConnections,
+      userSseConnections,
+      sessions,
+      resetConnectionGates: () => undefined,
+      canReadThread: async () => true,
+      canReadUserReplay: async () => true,
       transport: {
         listThreadEvents: async () => {
           await Promise.resolve()
@@ -307,13 +318,13 @@ for (const lane of ['thread', 'user'] as const) {
       },
     })
     const resync = hydration.resyncRegisteredConnections()
-    response.destroyed = true
+    sessions.close(connection)
     await resync
     assert.equal(events.length, 0)
 
-    response.destroyed = false
+    register()
     await hydration.resyncRegisteredConnections()
-    assert.equal(connection.hydrating, false)
+    assert.equal(threadSseConnections.size + userSseConnections.size, 0)
     assert.equal(events.length, 1)
     assert.equal(events[0]?.tags?.['fault_code'], 'realtime_replay_failed')
     assertSanitized(events[0])
@@ -337,6 +348,8 @@ for (const disconnect of ['viewer', 'provider'] as const) {
       authenticateRequest: async () => ({ actorContext }),
       browserCanvasOperations: {
         agentHasBrowserOpenGrant: async () => true,
+        attachOwnedPage: async () => 'page',
+        liveTabs: async () => [],
         connectCdp: async () => ({
           attachToPage: async () => 'page',
           call: async (method: string) => {
@@ -357,7 +370,7 @@ for (const disconnect of ['viewer', 'provider'] as const) {
       prisma: {},
     } as unknown as RouteDeps)
     await app.ready()
-    const socket = await app.injectWS(`/api/browser-sessions/${requestData}/canvas`)
+    const socket = await app.injectWS(`/api/v1/executors/browser-sessions/${requestData}/canvas`)
     t.after(() => socket.terminate())
     await frameStarted.promise
     const closed = once(socket, 'close')
@@ -451,14 +464,17 @@ test('returns 204 after logout revocation when the replica broadcast fails', asy
 test('reports registry synchronization failure and retains the accepted response', async (t) => {
   const app = Fastify()
   t.after(() => app.close())
+  const pendingRun = Promise.withResolvers<never>()
   registerAppsRegistryRoutes(app, {
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
-    prisma: { mcpRegistrySyncRun: { create: fail, findFirst: async () => null } },
+    requireSuperAdmin: async () => true,
+    prisma: { mcpRegistrySyncRun: { create: () => pendingRun.promise } },
   } as unknown as RouteDeps)
-  const response = await app.inject({ method: 'POST', url: '/api/admin/mcp-registry/sync' })
+  const response = await app.inject({ method: 'POST', url: '/api/v1/integrations/admin/mcp-registry/sync' })
   assert.equal(response.statusCode, 202)
   assert.equal(response.json().data.started, true)
+  await fail().catch(pendingRun.reject)
+  await new Promise<void>((resolve) => setImmediate(resolve))
   assert.equal(events.length, 1)
   assert.equal(events[0]?.tags?.['fault_code'], 'mcp_registry_sync_failed')
   assertSanitized(events[0])

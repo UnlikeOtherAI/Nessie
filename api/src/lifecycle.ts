@@ -95,7 +95,7 @@ export type ShutdownHandlerOptions = {
   log?: (message: string, error?: unknown) => void
 }
 
-const defaultExit = (code: number): never => process.exit(code)
+const defaultExit = (code: number): never => process.exit(code === 0 ? process.exitCode ?? 0 : code)
 
 const FALLBACK_SHUTDOWN_TIMEOUT_MS = 25_000
 
@@ -143,45 +143,45 @@ export const runShutdown = async (
 
   const timeoutMs = resolveTimeoutMs(options.timeoutMs, log)
   const endsAt = Date.now() + timeoutMs
-  // Reserve time to send the timeout event even when the drain never settles.
-  const flushBudget = Math.min(2000, Math.floor(timeoutMs / 2))
-  let drainTimer: ReturnType<typeof setTimeout> | undefined
-  const drainDeadline = new Promise<never>((_resolve, reject) => {
-    drainTimer = setTimeout(() => reject(new ShutdownTimeoutError()), timeoutMs - flushBudget)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const deadline = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new ShutdownTimeoutError()), timeoutMs)
   })
-  const deadline = setTimeout(() => exit(1), timeoutMs)
   let exitCode = 0
   try {
     log(`${signal} received; draining`)
     await Promise.race([
       drainApiServer({ app: options.app, hub: options.hub, lifecycle: options.lifecycle }),
-      drainDeadline,
+      deadline,
     ])
     log('drain complete')
   } catch (error) {
     exitCode = 1
     if (error instanceof ShutdownTimeoutError) {
-      log(`drain exceeded its budget within the ${timeoutMs}ms shutdown deadline`, error)
+      log(`shutdown did not complete within ${timeoutMs}ms; exiting`)
       captureApiFault(error, 'shutdown', 'drain_timeout')
     } else {
       log('drain failed', error)
       captureApiFault(error, 'shutdown', 'drain_failed')
     }
-  } finally {
-    clearTimeout(drainTimer)
   }
 
+  const remaining = endsAt - Date.now()
   try {
-    await flushNodeErrorReporting(Math.max(1, Math.min(2000, endsAt - Date.now())))
+    if (remaining > 0) {
+      await Promise.race([flushNodeErrorReporting(Math.min(2000, remaining)), deadline])
+    }
+  } catch {
+    // Delivery is best effort and must never interrupt a completed drain.
   } finally {
-    clearTimeout(deadline)
-    exit(exitCode)
+    clearTimeout(timer)
   }
+  exit(exitCode)
 }
 
 class ShutdownTimeoutError extends Error {}
 
-/** Keep both signals guarded while draining and flushing. */
+/** Start one drain. A repeated signal keeps Node's default termination behavior. */
 export const installApiShutdownHandlers = (options: ShutdownHandlerOptions): void => {
   let shuttingDown = false
   const onSignal = (signal: 'SIGTERM' | 'SIGINT'): void => {
@@ -189,6 +189,6 @@ export const installApiShutdownHandlers = (options: ShutdownHandlerOptions): voi
     shuttingDown = true
     void runShutdown(signal, options)
   }
-  process.on('SIGTERM', onSignal)
-  process.on('SIGINT', onSignal)
+  process.once('SIGTERM', onSignal)
+  process.once('SIGINT', onSignal)
 }

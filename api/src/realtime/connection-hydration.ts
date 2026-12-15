@@ -166,6 +166,7 @@ export const createConnectionHydration = (input: {
       try {
         await hydrateThreadConnection(connection)
       } catch (error) {
+        if (!input.threadSseConnections.has(connection)) continue
         captureApiFault(error, 'realtime', 'realtime_replay_failed')
         // Reconnect through request admission if replay or its authorization failed.
         input.sessions.close(connection)
@@ -184,6 +185,7 @@ export const createConnectionHydration = (input: {
       try {
         await hydrateUserConnection(connection)
       } catch (error) {
+        if (!input.userSseConnections.has(connection)) continue
         captureApiFault(error, 'realtime', 'realtime_replay_failed')
         input.sessions.close(connection)
         logger.warn(

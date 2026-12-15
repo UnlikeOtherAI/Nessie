@@ -142,10 +142,11 @@ export const stopStandaloneWorker = async (
   try {
     const flushed = flushNodeErrorReporting(WORKER_REPORTING_FLUSH_MS)
     const timedOut = await raceDeadline(flushed, deadline - performance.now())
-    if (timedOut || !await flushed) exitCode = 1
+    if (timedOut || !await flushed) {
+      console.warn('[worker.shutdown] reporting did not finish before shutdown')
+    }
   } catch (error) {
     console.error('[worker.shutdown] reporting flush failed', error)
-    exitCode = 1
   }
   return exitCode
 }
