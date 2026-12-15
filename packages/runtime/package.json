@@ -33,6 +33,7 @@
     "@aws-sdk/s3-request-presigner": "^3.1124.0",
     "@hyzyla/pdfium": "^2.1.13",
     "@nessie/db": "workspace:*",
+    "@nessie/error-reporting": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@prisma/client": "^6.17.1",
     "cron-parser": "^5.5.0",

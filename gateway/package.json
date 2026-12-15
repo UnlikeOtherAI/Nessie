@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@nessie/error-reporting": "workspace:*",
     "@nessie/push": "workspace:*",
     "fastify": "^5.8.4"
   },

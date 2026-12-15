@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@nessie/config": "workspace:*",
+    "@nessie/error-reporting": "workspace:*",
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@prisma/client": "^6.17.1",

@@ -23,6 +23,7 @@
     "@nessie/comms-meta": "workspace:*",
     "@nessie/config": "workspace:*",
     "@nessie/db": "workspace:*",
+    "@nessie/error-reporting": "workspace:*",
     "@nessie/executor-manage": "workspace:*",
     "@nessie/knowledge": "workspace:*",
     "@nessie/model-subscriptions": "workspace:*",
