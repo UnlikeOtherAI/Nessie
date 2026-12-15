@@ -4,7 +4,7 @@
 
 ## Release order
 
-Qualify the guidebook, first conversation and permissions on their own. Test that a hire can advise a team with no connected computer and cannot launch work through a generic trigger. Qualify each execution route separately. Start with the team's approved T3 environment for ordinary development. Test the isolated native pilot independently. A project can offer a delivery target only once its permissions and evidence checks work.
+Qualify the guidebook, first conversation and permissions on their own. Test that a hire can advise a team with no connected computer and cannot launch work through a generic trigger. For ordinary development, use T3 for coding and [Nessie triggers for PR delivery](direct-pr-delivery.md). Test the isolated native pilot independently. Its GitHub fixture and single reviewer apply only to that exercise.
 
 ## 1. Prepare the official shelf offer
 
@@ -64,9 +64,10 @@ Add nullable versioned fields or relations for repository binding, assignment re
 
 ## 4. Maintain PRs and deliver for approval or merge
 
-- [ ] Add repository-scoped host events and reconciliation to the ticket lifecycle. Cover failing CI, human and approved bot feedback, unannounced base-branch conflicts, closed/reopened PRs and a deleted source branch. Reuse the current session wake, deduplication, reminders and accounting. Preserve holds and ownership across restarts.
-- [ ] Implement validated, ranked findings, optional deeper review, bounded repair and re-review, per-ticket cumulative spending and an explicit escalation. Add on-demand review and authorized adoption of existing human-authored PRs once ownership can be verified.
-- [ ] Implement protected-base policy, independent human approval, stale-approval invalidation and required repository checks. Exercise a real GitHub test repository with branch protection and the configured merge method. Test a blocked merge, a successful merge, and a synthetic merge-queue candidate where applicable.
+- [ ] Test CTO-led trigger setup and [the delivery checks](direct-pr-delivery.md#first-proof) on Forgejo and GitHub with T3's PR integration off. Cover failed CI, human and bot feedback, conflicts, closed and reopened PRs, a deleted source branch and missed events. Verify the ten-minute check stays silent on healthy work.
+- [ ] Collect two independent adversarial verdicts for the same candidate. Verify the CTO can reject an unnecessary abstraction, request a focused repair and obtain fresh tester evidence. Account for cumulative spend and escalate unresolved blockers.
+- [ ] Test [each merge choice](review-and-delivery.md#approval-and-delivery-authority) from the first PR. Exercise a policy change on queued work, required host checks, stale approval and independent human approval where required. Verify a blocked merge, a successful merge and the actual queue candidate where applicable.
+- [ ] Exercise [team learning](team-learning.md#proof), including one revision, a final refusal and cross-team isolation.
 - [ ] Deliver Final Approval only to an eligible approver. For Done on merge, require a trusted merge readback and notify the requester. For Done on deployment, require the intended environment revision and acceptance result. An approval request, green check or queued deployment cannot close the ticket by itself.
 
 ## 5. Prove the CTO can lead a project

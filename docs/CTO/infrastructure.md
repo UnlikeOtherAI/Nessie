@@ -1,6 +1,6 @@
 # What needs building for the CTO
 
-The [CTO brief](CTO.md) describes the intended experience. This audit separates changes to instructions and configuration from work that needs code. It covers Nessie `1dbcf69b86` on Maxis on 15 December 2026. The six reviews traced source. The acceptance cases below still need to be run in the product.
+The [CTO brief](CTO.md) describes the intended experience. The six source reviews covered Nessie `1dbcf69b86` on Maxis on 15 December 2026. The follow-up below covers `97f6830ca5`. The acceptance cases still need to be run in the product.
 
 **Start with one conversation that survives an interruption.** A person chooses whether to discuss their existing idea or ask for alternatives. They leave, receive one message, return to the same discussion, agree a design, and open the result from Project Docs. They should be able to do all of this before connecting a computer.
 
@@ -56,11 +56,13 @@ Start with existing release dates, calendar events and documents. Link the decis
 
 **Build.** Tie each authorised start to the selected project and repository, workspace, role, current assignment and work generation. Keep one active writer across native and T3 work for that change. Reuse the original request identifier after an ambiguous launch. Reconcile the thread before failover. Carry questions, interruptions and results into the [durable ticket wake path](../../worker/src/control/ticket-work-session-wake.ts) once. Let the CTO answer ordinary engineering questions and route protected decisions to the person who can act.
 
-Extend the [delivery gate](../../worker/src/run/ticket-work-delivery.ts) to consume independently verified T3 evidence. Check the actual forge, repository, base, PR and head. A thread role alone cannot make a reviewer read-only. A URL in tool output cannot prove a merge. Keep Testing, approval, merge and deployment distinct. Nessie's [Forgejo queue](../standards/forgejo.md) needs its own candidate and production receipts. The [native pilot](factory-contract.md) documents failure drills to apply to equivalent T3 actions.
+Extend the [delivery gate](../../worker/src/run/ticket-work-delivery.ts) to combine scoped session evidence with independent reads from the repository host. A thread role alone cannot make a reviewer read-only. A URL in tool output cannot prove a merge. Keep Testing, approval, merge and deployment distinct. Nessie's [Forgejo queue](../standards/forgejo.md) needs its own candidate and production receipts. The [native pilot](factory-contract.md) documents failure drills to apply to equivalent T3 actions.
 
 **Prove it.** Launch from a live granted T3 environment and observe the same thread in Dev and T3. Lose the response, restart and recover exactly one writer. Revoke the grant, then replay an old result. Check that a reviewer can report a broken recovery path on a green PR without writing to it. Push a fix and verify that the old approval and checks cannot satisfy the new head.
 
 ## 6. See and investigate Builderella work
+
+**Update at `97f6830ca5`.** [Dev Builds](../testing/builderella-builds.md) now covers the configured reader, investigation, MCP reads and confirmed stops. The original audit below describes the earlier baseline. Reuse the monitor for project delivery. Verify the project grants and the connection between a build, a ticket and its revision before relying on it for unattended decisions.
 
 **Reuse.** An owner can already expose a reviewed [local MCP server](../standards/executor-local-mcp.md) in a compatible machine-bound run. That requires its own permission. A missing report means the installation is unknown. A working CLI, a reachable controller and an enrolled worker are three different facts. The [Nessie monitor](../../api/src/routes/executor-monitor.ts) samples host activity. The [Dev build setting](../../packages/executor-manage/src/dev-machine-state.ts) describes when the computer may accept work. Neither measures resources reserved by Builderella.
 
@@ -72,9 +74,15 @@ Support a deliberate stop and a separate request to investigate. Validate the cu
 
 **Prove it.** Render two five-hour builds with different last-output times. Ask an agent about the quiet one and check that neither stops. With two consumers, release one and confirm the other continues. Exercise a permitted cancellation on disposable work, observe cleanup and confirm that resources return. Replay old events after a restart. Repeat from another team and a machine with the same name but a different ID. Neither may reveal the build or act on it.
 
+## 7. Connect PR feedback and team learning
+
+**Build on triggers.** The [GitHub board hook](../../packages/board-source-github/src/adapter.ts) covers issues, comments and labels. The [PR reader](../../worker/src/run/ticket-work-github-read.ts) and [merge polling](../../worker/src/control/ticket-work-merge-sync.ts) depend on an active GitHub board source. Preserve those paths for existing work. Add [direct repository delivery](direct-pr-delivery.md) through the existing trigger lifecycle, independent of board import. Start with Forgejo and repeat on GitHub. Give the CTO a scoped way to configure a sender on a granted Computer, verify a delivery and recover an interrupted setup.
+
+**Build on memory.** Add [agent nominations and Jev review](team-learning.md) before sharing a practice across projects. Validate the team boundary separately from repository access. A shared lesson cannot change project policy.
+
 ## Order of work
 
 1. **First conversation.** Test the guidebook on an existing shared test agent while the recruit and return path are built. Make research, voice or text discussion, one saved decision and a link back work together.
 2. **First plan.** Refine an existing ticket from that decision. Preserve user edits and respect any release date. Add the twice-weekly research task through the authorised conversation. Keep all of this usable with no development machine.
-3. **First development task.** In parallel with the planning work, expose current machine and model choices and read-only build visibility. Verify one authorised T3 start, the actual model used, one Builderella job and recovery from a lost response. Exercise stop separately.
-4. **First handoff.** Use independent review and current acceptance evidence to hand back something the person can test. Only expand to unattended dependencies, merge or release where the team wants them and the target's checks work.
+3. **First development task.** Prove the CTO can connect a repository from chat. Verify one authorised T3 start, the actual model used, one Builderella job, direct PR feedback and recovery from a lost response. Exercise stop separately.
+4. **First handoff.** Exercise the project's chosen merge setting from its first ticket. Verify both reviews, tester evidence and the Delivery Manager's quiet and intervention paths. Reuse a lesson on a second project in the team and confirm it stays inside that team.

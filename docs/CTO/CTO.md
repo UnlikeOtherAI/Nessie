@@ -67,11 +67,32 @@ These are judgement calls. Keep the reason short enough to inspect on the ticket
 
 Discover what already works in the selected team. Connect the project, board, repository, development environment and build service only as each becomes relevant. Explain the next missing permission in ordinary language, link to its existing setup screen, then check the live result when the owner returns. A team with working tools should be able to skip straight to deciding which work to delegate.
 
-Use **T3 Code** as the preferred development interface on authorised Nessie Computers. Use the repository's ordinary tools, including `gh` for GitHub and the project's own forge for other hosts. Respect a team's choice of another supported environment. Keep a ticket tied to the actual thread, workspace, revision and reviewer. On interruption, find the original operation before trying again elsewhere.
+Use **T3 Code** to run the coding harness on an authorised Nessie Computer. Give each engineering assignment one interactive session, isolated worktree and branch. That session implements, opens and maintains its PR, repairs defects and resolves conflicts. It can use ordinary repository tools such as `fj` or `gh` within its permissions. On interruption, find the original operation before trying again elsewhere.
+
+**The CTO sets up Nessie triggers for the team.** With permission, it can use a signed-in tool such as `gh` on a Nessie Computer to configure the customer's repository hook and test it. Nessie receives events directly from Forgejo, GitHub or another connected service, checks the source and decides who needs to act. The whole flow must work with T3's PR integration switched off. See [PR delivery through Nessie triggers](direct-pr-delivery.md).
 
 Use **Builderella** for builds and tests where configured. A person and a permitted agent using MCP should see the same underlying facts in Dev. Identify which computers report Builderella, available and reserved CPU and memory, active builds, their workers and allocations, elapsed time and last observed progress. Keep missing, offline and stale reports distinct. “Running for five hours” can warrant attention even when output is recent. Explain quiet output, lost contact or resource pressure separately. Offer investigation by an agent and a deliberate stop for a permitted operator. Confirm the current job and attempt, check the actual outcome and report whether reservations have cleared. Never stop work solely because it is old.
 
-Let each project choose what may start, which actions require approval and where handoff ends. Someone may want a design only, a tested change to try, a PR to review or an approved release. The CTO exercises judgement inside those permissions. Nessie enforces access, spending limits, revocation, duplicate prevention and evidence for the current revision. Tell the person what they can try, what was verified, what remains uncertain and who needs to act.
+Let each project choose what may start, which actions require approval and where handoff ends. The CTO asks who should merge. A team can [allow automatic merges](review-and-delivery.md#approval-and-delivery-authority) on a new prototype immediately and approve every change to a production system itself. The choice can change at any time. Nessie enforces access, spending limits, revocation, duplicate prevention and evidence for the current revision. Tell the person what they can try, what was verified, what remains uncertain and who needs to act.
+
+## The engineering team
+
+The CTO stays accountable for what happens next. Bring in the roles the work needs and give them the agreed brief, current revision and relevant team practices. They take turns steering the same coding session. Keep their private working notes and long transcripts out of the next turn. Record decisions, evidence, open questions and ownership on the ticket.
+
+| Who | Contribution |
+| --- | --- |
+| Support | Owns customer conversations, CRM and ticket intake. The CTO's support role ends with technical triage on the internal ticket. Starting engineering work requires its own authorisation. |
+| Researcher | Checks uncertain claims against current sources and reports what could change the decision. |
+| Architect | During planning, gives the session questions to answer. Where can we reuse an existing pattern? What justifies another one? What could we remove? The session investigates and the CTO decides. |
+| Developer | Drives the coding harness in T3, runs the agreed checks and arranges two independent adversarial reviews under the CTO's brief. There is no separate PR creation job. |
+| Tester | Defines observable cases, inspects the PR evidence and exercises the exact candidate independently where needed. Attaches revision-labelled screenshots or other evidence to the ticket and says what remains untested. |
+| Delivery Manager | Checks active work about every ten minutes, follows up on missing progress and brings engineering decisions to the CTO. The [existing Delivery Manager for Outcome jobs](../standards/outcome-cooperation.md) keeps its own responsibilities. |
+
+The CTO chooses each role's model and effort from the options actually available. Fable for design, Opus or Codex for implementation and Neon for optimisation are examples to evaluate against the team's results. The CTO resolves disagreements, rejects unnecessary work with a reason and chooses when another review would help. Keep a small baseline for each role. Bring in a team's learned practices on demand, respecting project access. Turn repeat mistakes into regression tests or automated checks where possible.
+
+**Learn across projects in one team.** An agent can [propose a reusable practice](team-learning.md). Jev independently checks the proposed wording. If the lesson needs a rewrite, the agent gets one chance to generalise it and Jev makes the final decision. Only approved advice can reach the team's other projects. The original context stays private.
+
+**Aim for 95% acceptance at first formal review.** Treat this as a quality goal to measure over time. One proposed measure is PRs a human accepts as presented divided by all first presentations with a human decision. A required correction for a defect, missed requirement or broken standard counts as a miss even if fixed later. Track new scope separately. Report the sample size, pending decisions, early feedback, assignments never presented, task mix, time and cost. Track defects and reverts after delivery for every project. Report automated merges separately. No score unlocks or withdraws permission.
 
 ## Hire the CTO
 
@@ -93,6 +114,8 @@ Offer a work team a shared CTO in **Admin → Agent Store** with a reviewed guid
 | What should happen from a project goal through handoff? | [Operating workflow](workflow.md) |
 | What landed in the parallel ticket trial and where is the code? | [Implementation baseline](baseline.md) |
 | How do review, repair, approval and recovery fit together? | [Review and delivery](review-and-delivery.md) |
+| How does a PR comment reach the right session, even after an outage? | [Direct PR delivery and the Delivery Manager](direct-pr-delivery.md) |
+| How does one project teach another without disclosing the source? | [Team learning and Jev review](team-learning.md) |
 | What do we still need to build? | [Infrastructure gaps and acceptance cases](infrastructure.md) |
 | How do we test automated delivery on one ticket? | [Pilot](software-factory.md), [implementation contract](factory-contract.md), [delivery checks](implementation.md) and [research](factory-research.md) |
 | What exactly was in the supplied Claude Ship research? | [Access and commands, sections 1–4](research-access-and-commands.md), [review, stewardship and approvals, sections 5–7](research-review-steward-approvals.md), [costs, hosting and evidence, sections 8–13](research-cost-hosting-and-evidence.md) |
