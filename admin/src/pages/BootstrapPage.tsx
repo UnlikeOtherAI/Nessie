@@ -77,41 +77,15 @@ export const BootstrapPage = () => {
   }
 
   return (
-    <main className="min-h-screen px-6 py-10">
-      <div className="mx-auto grid min-h-[calc(100vh-5rem)] max-w-6xl gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-        <section className="glass-panel rounded-[2rem] p-8 md:p-10">
-          <p className="text-xs uppercase tracking-[0.3em] text-[var(--muted)]">
-            {t('bootstrap.firstTime')}
-          </p>
-          <h1 className="mt-4 max-w-2xl text-4xl font-semibold tracking-tight md:text-5xl">
-            {t('bootstrap.title')}
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--muted)] md:text-base">
-            {t('bootstrap.description')}
-          </p>
-
-          <div className="mt-8 grid gap-4 rounded-[1.5rem] border border-[var(--line)] bg-[color:var(--surface-inverse)] p-5">
-            <div>
-              <div className="text-xs uppercase tracking-[0.24em] text-[var(--muted)]">
-                {t('bootstrap.url')}
-              </div>
-              <div className="mt-1 break-all font-mono text-sm">
-                {bootstrapState?.bootstrapUrl ?? '/bootstrap?token=...'}
-              </div>
-            </div>
-            <div>
-              <div className="text-xs uppercase tracking-[0.24em] text-[var(--muted)]">
-                {t('bootstrap.mode')}
-              </div>
-              <div className="mt-1 text-sm">
-                {bootstrapState ? t('bootstrap.enabled') : t('bootstrap.waiting')}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="glass-panel rounded-[2rem] p-8 md:p-10">
-          <h2 className="text-2xl font-semibold">{t('bootstrap.ownerAccount')}</h2>
+    <main
+      className={[
+        'h-[var(--app-live-height)] overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]',
+        'px-4 py-6 sm:px-6 lg:py-10',
+      ].join(' ')}
+    >
+      <div className="mx-auto grid max-w-6xl gap-6 lg:min-h-full lg:grid-cols-[1.1fr_0.9fr] lg:gap-8">
+        <section className="glass-panel rounded-[2rem] p-6 lg:col-start-2 lg:row-start-1 lg:p-10">
+          <h1 className="text-2xl font-semibold">{t('bootstrap.ownerAccount')}</h1>
           <form className="mt-6 grid gap-4" onSubmit={handleSubmit}>
             <label className="grid gap-2 text-sm">
               <span>{t('bootstrap.email')}</span>
@@ -161,6 +135,36 @@ export const BootstrapPage = () => {
               {isSubmitting ? t('bootstrap.creating') : t('bootstrap.create')}
             </button>
           </form>
+        </section>
+        <section className="glass-panel rounded-[2rem] p-6 lg:col-start-1 lg:row-start-1 lg:p-10">
+          <p className="text-xs uppercase tracking-[0.3em] text-[var(--muted)]">
+            {t('bootstrap.firstTime')}
+          </p>
+          <h2 className="mt-4 max-w-2xl text-4xl font-semibold tracking-tight md:text-5xl">
+            {t('bootstrap.title')}
+          </h2>
+          <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--muted)] md:text-base">
+            {t('bootstrap.description')}
+          </p>
+
+          <div className="mt-8 grid gap-4 rounded-[1.5rem] border border-[var(--line)] bg-[color:var(--surface-inverse)] p-5">
+            <div>
+              <div className="text-xs uppercase tracking-[0.24em] text-[var(--muted)]">
+                {t('bootstrap.url')}
+              </div>
+              <div className="mt-1 break-all font-mono text-sm">
+                {bootstrapState?.bootstrapUrl ?? '/bootstrap?token=...'}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs uppercase tracking-[0.24em] text-[var(--muted)]">
+                {t('bootstrap.mode')}
+              </div>
+              <div className="mt-1 text-sm">
+                {bootstrapState ? t('bootstrap.enabled') : t('bootstrap.waiting')}
+              </div>
+            </div>
+          </div>
         </section>
       </div>
     </main>
