@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { initNodeErrorReporting, resetNodeErrorReportingForTest } from '@nessie/error-reporting/node'
+
 import {
   ALICE,
   ORG,
@@ -198,17 +200,28 @@ test('ordinary UOA login saves the pre-login language before returning the sessi
   assert.equal(response.json().data.localeWriteFailed, undefined)
 })
 
-test('a failed UOA locale write keeps login usable and reports the retry signal', async () => {
-  const upstream = stubAliceExchange()
-  upstream.localeWriteStatus = 503
-  const spy: MutationSpy = { calls: [], cookieIssued: false }
-  const app = await buildApp(spy, {
-    users: [{ ...ALICE, uoaSub: 'uoa-subject-alice' }],
+for (const operation of ['read', 'write'] as const) {
+  test(`a failed UOA locale ${operation} reports the fault and keeps login usable`, async (t) => {
+    const faults: Array<string | undefined> = []
+    resetNodeErrorReportingForTest()
+    t.after(resetNodeErrorReportingForTest)
+    initNodeErrorReporting({
+      dsn: undefined, component: 'api', surface: 'api',
+      onEvent: (event) => faults.push(event.tags?.['fault_code']),
+    })
+    const upstream = stubAliceExchange()
+    upstream.localeReadStatus = operation === 'read' ? 503 : 200
+    upstream.localeWriteStatus = operation === 'write' ? 503 : 200
+    const spy: MutationSpy = { calls: [], cookieIssued: false }
+    const app = await buildApp(spy, {
+      users: [{ ...ALICE, uoaSub: 'uoa-subject-alice' }],
+    })
+
+    const response = await recoveryExchange(app, operation === 'write' ? { locale: 'fr' } : {})
+
+    assert.equal(response.statusCode, 200, JSON.stringify(response.json()))
+    assert.deepEqual(upstream.localeWrites, operation === 'write' ? ['fr'] : [])
+    assert.equal(response.json().data.localeWriteFailed, operation === 'write' ? true : undefined)
+    assert.ok(faults.includes(`uoa_locale_${operation}_failed`))
   })
-
-  const response = await recoveryExchange(app, { locale: 'fr' })
-
-  assert.equal(response.statusCode, 200, JSON.stringify(response.json()))
-  assert.deepEqual(upstream.localeWrites, ['fr'])
-  assert.equal(response.json().data.localeWriteFailed, true)
-})
+}
