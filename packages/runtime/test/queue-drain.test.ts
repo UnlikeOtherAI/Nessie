@@ -186,8 +186,7 @@ runIfDatabase('a handler that completes during a drain is acked', async () => {
 runIfDatabase('a zero-row renewal aborts the handler and leaves the newer state untouched', async () => {
   await withPool(async (pool) => {
     const topic = uniqueTopic()
-    // A one-second TTL renews once a second, so two consecutive misses land in
-    // about two seconds instead of the production three-and-a-bit minutes.
+    // A short lease makes the ownership-loss check observable without waiting for the production TTL.
     const provider = new PgQueueProvider(pool, { lockTtlSeconds: 1 })
     const jobId = await seedPendingJob(pool, topic, { seq: 1 })
 
@@ -232,10 +231,7 @@ runIfDatabase('a zero-row renewal aborts the handler and leaves the newer state 
       )
       const rows = await readJobs(pool, topic)
       assert.equal(rows.length, 1)
-      // The handler's nack is fenced on the claim it lost, so it writes
-      // nothing and the row is exactly as whoever took it left it. Releasing it
-      // from here is what would hand a job its new owner is running to a third
-      // worker, so an empty `error_message` is the assertion that it did not.
+      // Ownership loss leaves the row as the other writer left it.
       assert.equal(rows[0]!.error_message, null)
       assert.equal(rows[0]!.status, 'pending')
       assert.equal(rows[0]!.attempt, 1)

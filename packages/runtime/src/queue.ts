@@ -408,7 +408,7 @@ export class PgQueueProvider implements QueueProvider {
   ): Promise<void> {
     const lockTtlSeconds = this.options.lockTtlSeconds ?? DEFAULT_LOCK_TTL_SECONDS
     const renewalIntervalMs = Math.max(
-      1_000,
+      10,
       Math.floor((lockTtlSeconds * 1000) / LOCK_RENEWAL_FRACTION),
     )
     let consecutiveFailures = 0
