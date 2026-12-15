@@ -143,6 +143,7 @@ const EXACT_TOP_UNIT_TEST_OWNER = {
   'circuit-breaker': 'unit-runtime',
   'configured-authority': 'unit-runtime',
   'context-pilot-fixtures': 'unit-runtime',
+  'error-reporting': 'unit-runtime',
   'execute': 'unit-runtime',
   'execution-provider-ref-derivation': 'unit-runtime',
   'human-authority': 'unit-runtime',
