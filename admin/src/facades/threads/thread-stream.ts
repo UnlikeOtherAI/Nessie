@@ -8,7 +8,9 @@ import { useDocumentStreams, type DocumentFrameData, type DocumentStreamControll
 import type { DocumentStreamStore } from './document-stream-store'
 import type { DocumentStreamEntry } from './document-stream-entries'
 import { upsertNewestThreadMessage, type ThreadMessagePages } from './queries'
-import { classifyStreamResponse, runStreamConnectionLoop, type StreamAttemptOutcome } from './stream-retry'
+import {
+  classifySseResponse, reportStreamFrameFault, runStreamConnectionLoop, type StreamAttemptOutcome,
+} from './stream-retry'
 import {
   appendThinkingEntry, reconcileThreadThinking, type PendingStreamMessage, type ThinkingEntryKind, type ThreadThinking,
 } from './thinking'
@@ -241,6 +243,8 @@ export const useThreadStream = (threadId?: string): StreamState => {
       if (frame.event === 'message.reaction') {
         reactions = reactions.then(() => {
           if (!cancelled) return applyThreadReaction(queryClient, threadId, data, () => !cancelled)
+        }).catch((error: unknown) => {
+          if (!cancelled) reportStreamFrameFault(error, 'thread')
         })
       }
     }
@@ -266,7 +270,7 @@ export const useThreadStream = (threadId?: string): StreamState => {
           signal: controller.signal,
         })
 
-        const outcome = classifyStreamResponse(response)
+        const outcome = classifySseResponse(response, 'thread')
         if (outcome !== 'connected' || !response.body) {
           return outcome
         }
@@ -276,7 +280,13 @@ export const useThreadStream = (threadId?: string): StreamState => {
         // (re)connect reads the durable watermark before trusting live deltas.
         documentsRef.current.bootstrapDocuments()
         try {
-          await readSseStream(response.body, handleFrame)
+          await readSseStream(response.body, (frame) => {
+            try {
+              handleFrame(frame)
+            } catch (error) {
+              if (!cancelled) reportStreamFrameFault(error, 'thread')
+            }
+          })
         } catch {
           // Dropped mid-stream. The response itself was a readable stream, so
           // this is still 'connected'; whether it earns a backoff reset
@@ -293,6 +303,7 @@ export const useThreadStream = (threadId?: string): StreamState => {
 
     void runStreamConnectionLoop({
       attempt: connectOnce,
+      source: 'thread',
       isCancelled: () => cancelled,
       sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     })

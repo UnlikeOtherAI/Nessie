@@ -1,3 +1,5 @@
+import { reportAdminFault } from './error-reporting'
+
 const BUILD_CHECK_INTERVAL_MS = 5 * 60 * 1000
 const RELOAD_MARKER = 'nessie.buildFreshnessReloaded'
 const STALE_CHUNK_RELOAD_MARKER = 'nessie.staleChunkReloadedAt'
@@ -59,6 +61,12 @@ export const reloadForStaleBuild = (now = Date.now(), page: StaleBuildPage = bro
   return true
 }
 
+export const handleStaleBuildFailure = (error: unknown): boolean => {
+  if (reloadForStaleBuild()) return true
+  reportAdminFault(error, 'chunk-load', { faultCode: 'chunk_reload_guard' })
+  return false
+}
+
 const assetSelector = 'script[src], link[rel="stylesheet"][href]'
 
 type FreshnessWindow = Window & {
@@ -118,7 +126,8 @@ export const installBuildFreshnessCheck = () => {
   // still reaches the route's error screen, which says what is happening
   // while the page reloads — or offers Reload if the guard held it back.
   window.addEventListener('vite:preloadError', (event) => {
-    if (isStaleBuildError((event as Event & { payload?: unknown }).payload)) reloadForStaleBuild()
+    const error = (event as Event & { payload?: unknown }).payload
+    if (isStaleBuildError(error)) handleStaleBuildFailure(error)
   })
 
   let checking = false

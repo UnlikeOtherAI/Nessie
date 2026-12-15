@@ -1,3 +1,5 @@
+import { reportAdminFault } from '../../lib/error-reporting'
+
 // The client's one reconnect policy. Deliberately React-free and pure so "does
 // a 500 retry and a 403 stop?" is answerable without a fake DOM.
 //
@@ -69,6 +71,7 @@ export type StreamAttemptOutcome =
   | 'connected'
   // Transient: retry with backoff.
   | 'failed'
+  | 'expected'
   // Give up for this mount.
   | 'terminal'
 
@@ -82,6 +85,29 @@ export const classifyStreamResponse = (response: {
   }
   // A bodyless 200 is as useless as a 500 and just as likely to be a one-off.
   return response.ok && response.body ? 'connected' : 'failed'
+}
+
+type SseSource = 'thread' | 'events' | 'spreadsheet' | 'designer'
+
+export const hasSseContentType = (response: Response, source: SseSource): boolean => {
+  const mimeType = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase()
+  if (mimeType === 'text/event-stream') return true
+  reportAdminFault(undefined, 'stream', { faultCode: `${source}_sse_content_type` })
+  return false
+}
+
+export const classifySseResponse = (response: Response, source: SseSource): StreamAttemptOutcome => {
+  if (isTerminalStreamStatus(response.status)) return 'terminal'
+  if (response.status === 401 || response.status === 429) return 'expected'
+  if (response.ok && !hasSseContentType(response, source)) {
+    void response.body?.cancel().catch(() => undefined)
+    return 'expected'
+  }
+  return classifyStreamResponse(response)
+}
+
+export const reportStreamFrameFault = (error: unknown, source: SseSource): void => {
+  reportAdminFault(error, 'stream', { faultCode: `${source}_sse_frame` })
 }
 
 /**
@@ -125,6 +151,7 @@ interface StreamConnectionLoopOptions {
   // One connect-and-drain cycle. A throw is treated as a transient failure.
   attempt: () => Promise<StreamAttemptOutcome>
   isCancelled: () => boolean
+  source?: SseSource
   // Injectable only so tests can drive the five-second rule without waiting.
   now?: () => number
   random?: () => number
@@ -146,6 +173,7 @@ export const runStreamConnectionLoop = async (
 ): Promise<void> => {
   const now = options.now ?? Date.now
   let retryAttempt = 0
+  let consecutiveFailures = 0
 
   while (!options.isCancelled()) {
     const startedAt = now()
@@ -163,8 +191,12 @@ export const runStreamConnectionLoop = async (
     // A connection that lived less than the healthy window is a failure, not a
     // success: it did no work, and treating it as one is what let a drained
     // replica's clients retry in lockstep against the survivors.
-    if (outcome === 'connected' && now() - startedAt >= STREAM_HEALTHY_CONNECTION_MS) {
-      retryAttempt = 0
+    const healthy = outcome === 'connected' && now() - startedAt >= STREAM_HEALTHY_CONNECTION_MS
+    if (healthy) retryAttempt = 0
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false
+    consecutiveFailures = healthy || offline || outcome === 'expected' ? 0 : consecutiveFailures + 1
+    if (options.source && consecutiveFailures === 5) {
+      reportAdminFault(undefined, 'stream', { faultCode: `${options.source}_sse_outage` })
     }
 
     await options.sleep(streamRetryDelayMs(retryAttempt, options.random?.()))

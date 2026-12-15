@@ -40,7 +40,7 @@ const installBrowserFakes = (): (() => void) => {
     async resume() { return undefined }
     async close() { return undefined }
   }
-  class AudioWorkletNodeFake {
+  class AudioWorkletNodeFake extends EventTarget {
     port = { onmessage: null, postMessage: () => undefined }
     connect() { return undefined }
     disconnect() { return undefined }
