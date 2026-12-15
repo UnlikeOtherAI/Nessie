@@ -1,3 +1,4 @@
+import { reportExecutorFault } from './error-reporting.js'
 import {
   LOCAL_INFERENCE_PROTOCOL_VERSION,
   LocalInferenceResourceAdmissionSchema,
@@ -203,7 +204,10 @@ export class LocalInferenceHostLoop {
       let pending: JournalResultReceipt[]
       try { pending = await this.dependencies.journal.pending() }
       catch (error) {
-        if (error instanceof LocalInferenceReceiptError) return { kind: 'refused', reason: 'protected_storage_unavailable' }
+        if (error instanceof LocalInferenceReceiptError) {
+          reportExecutorFault('local_inference', 'receipt_read_failed', error)
+          return { kind: 'refused', reason: 'protected_storage_unavailable' }
+        }
         throw error
       }
       for (const receipt of pending) await this.submitReceipt(receipt)
@@ -218,7 +222,10 @@ export class LocalInferenceHostLoop {
         answered = true
         return { kind: 'idle' }
       }
-      if (!lease.attempt || !lease.admission) throw new Error('Local inference poll response is incomplete.')
+      if (!lease.attempt || !lease.admission) {
+        reportExecutorFault('local_inference', 'poll_protocol_error')
+        throw new Error('Local inference poll response is incomplete.')
+      }
       await slot.bind({
         ...LocalInferenceResourceAdmissionSchema.parse(lease.admission), attemptId: lease.attempt.attemptId,
       })
@@ -239,6 +246,7 @@ export class LocalInferenceHostLoop {
         recovered = await this.dependencies.journal.get(journalReceipt)
       } catch (error) {
         if (error instanceof LocalInferenceReceiptError) {
+          reportExecutorFault('local_inference', 'receipt_read_failed', error)
           return { kind: 'refused', reason: 'protected_storage_unavailable' }
         }
         throw error
@@ -315,16 +323,17 @@ export class LocalInferenceHostLoop {
       // generating. A terminal result is never accepted on that stale digest.
       if (await this.selectedModel(attempt) === undefined) return { attemptId: attempt.attemptId, kind: 'fenced' }
       const receipt = { attemptId: attempt.attemptId, dispatchFence, result }
-      await this.dependencies.journal.record(receipt)
+      await this.recordReceipt(receipt)
       await this.submitReceipt(receipt)
       return { attemptId: attempt.attemptId, kind: 'completed' }
     } catch (error) {
       if (model === undefined) return { attemptId: attempt.attemptId, kind: 'fenced' }
       const code = error instanceof OllamaChatError ? error.code : 'ollama_unreachable'
+      if (code === 'protocol_error') reportExecutorFault('local_inference', 'ollama_protocol_error')
       await this.submitErrorFrame(attempt, dispatchFence, code).catch(() => undefined)
       const receipt = { attemptId: attempt.attemptId, dispatchFence, result: errorResult(attempt, model, this.now()) }
       try {
-        await this.dependencies.journal.record(receipt)
+        await this.recordReceipt(receipt)
         await this.submitReceipt(receipt)
       } catch {
         // The receipt remains in protected storage for a duplicate lease. No
@@ -415,6 +424,15 @@ export class LocalInferenceHostLoop {
     await this.dependencies.api.submitFrame({ envelope: this.envelope('frames', frame), frame })
   }
 
+  private async recordReceipt(receipt: JournalResultReceipt): Promise<void> {
+    try {
+      await this.dependencies.journal.record(receipt)
+    } catch (error) {
+      reportExecutorFault('local_inference', 'receipt_journal_failed', error)
+      throw error
+    }
+  }
+
   private async submitReceipt(receipt: JournalResultReceipt): Promise<void> {
     const apiReceipt: ApiResultReceipt = receipt
     try {
@@ -422,9 +440,17 @@ export class LocalInferenceHostLoop {
     } catch (error) {
       // A current signed host may learn that an expired/fenced result can no
       // longer be accepted; discard that receipt without re-running its model.
-      if (!(error instanceof LocalInferenceApiError) || error.code !== 'LOCAL_ATTEMPT_FENCED') throw error
+      if (!(error instanceof LocalInferenceApiError) || error.code !== 'LOCAL_ATTEMPT_FENCED') {
+        reportExecutorFault('local_inference', 'receipt_submit_failed', error)
+        throw error
+      }
     }
-    await this.dependencies.journal.acknowledge(receipt)
+    try {
+      await this.dependencies.journal.acknowledge(receipt)
+    } catch (error) {
+      reportExecutorFault('local_inference', 'receipt_acknowledge_failed', error)
+      throw error
+    }
   }
 
   async syncResource(action?: 'pause' | 'resume'): Promise<void> {
@@ -455,7 +481,12 @@ export class LocalInferenceHostLoop {
 
   private async selectedModel(attempt: LocalInferenceAttemptRequest): Promise<EligibleModel | undefined> {
     const inventory = await observeOllamaInventory(this.dependencies.origin, this.dependencies.fetchImpl)
-    return inventory.models.find((model) => matchesSelectedModel(model, attempt))
+    const selected = inventory.models.find((model) => matchesSelectedModel(model, attempt))
+    if (!selected && inventory.models.some((model) => model.name === attempt.modelName
+      && model.manifestDigest !== attempt.modelDigest)) {
+      reportExecutorFault('local_inference', 'selected_model_digest_changed')
+    }
+    return selected
   }
 
   private envelope(purpose: LocalInferenceEnvelopePurpose, body: unknown) {

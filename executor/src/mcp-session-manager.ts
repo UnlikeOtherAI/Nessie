@@ -1,3 +1,4 @@
+import { reportExecutorFault } from './error-reporting.js'
 import { createHash } from 'node:crypto'
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
@@ -205,6 +206,7 @@ export const createExecutorMcpSessionManager = (
   // would outlive it, so none begins meanwhile. A finished stop leaves the
   // manager usable, as the daemon's own suites rely on.
   let stopping = 0
+  const earlyExitFailures = new Map<string, StartFailure>()
   const startFailures = new Map<string, StartFailure>()
 
   const closeSession = (server: string, session: ActiveSession): void => {
@@ -244,6 +246,9 @@ export const createExecutorMcpSessionManager = (
   const startSession = async (
     spec: ExecutorLocalMcpServer,
   ): Promise<ActiveSession | ExecutorMcpUnavailableReason> => {
+    const earlyExit = earlyExitFailures.get(spec.name)
+    if (earlyExit && earlyExit.notBefore > Date.now()) return 'launch_failed'
+    if (earlyExit?.notBefore) earlyExitFailures.delete(spec.name)
     const backoff = startFailures.get(spec.name)
     if (backoff && backoff.notBefore > Date.now()) {
       return 'handshake_failed'
@@ -276,18 +281,30 @@ export const createExecutorMcpSessionManager = (
       pending: 0,
       queue: Promise.resolve(),
     }
+    let connectedAt: number | undefined
     client.onclose = () => {
+      exited = true
       // A crash is noticed here: the session is dropped, its in-flight call
       // has already been rejected by the SDK, and the next request starts a
       // fresh process — subject to the crash-loop cooldown.
-      if (sessions.get(spec.name) === session) closeSession(spec.name, session)
+      if (connectedAt === undefined || sessions.get(spec.name) !== session || stopping > 0) return
+      closeSession(spec.name, session)
+      if (Date.now() - connectedAt >= startTimeoutMs) {
+        earlyExitFailures.delete(spec.name)
+        return
+      }
+      const consecutive = (earlyExitFailures.get(spec.name)?.consecutive ?? 0) + 1
+      const cooledDown = consecutive >= MCP_START_FAILURE_THRESHOLD
+      earlyExitFailures.set(spec.name, { consecutive, notBefore: cooledDown ? Date.now() + startCooldownMs : 0 })
+      if (cooledDown) reportExecutorFault('mcp_session', 'early_exit_threshold')
     }
     try {
       await withTimeout(client.connect(transport), startTimeoutMs)
+      if (exited) throw new Error('MCP server closed during handshake.')
     } catch (error) {
       const reason = classifyStartFailure(spawnError, exited)
       log(`local MCP server "${spec.name}" failed to start (${reason})`, error)
-      noteStartFailure(spec.name)
+      if (reason !== 'not_installed') noteStartFailure(spec.name)
       // The transport is closed as well as the client. A connect that never
       // completed leaves the client with no transport to close, so closing
       // only the client leaks the pipe — which keeps the daemon's event loop
@@ -295,6 +312,7 @@ export const createExecutorMcpSessionManager = (
       await Promise.allSettled([client.close(), transport.close()])
       return reason
     }
+    connectedAt = Date.now()
     startFailures.delete(spec.name)
     sessions.set(spec.name, session)
     return session

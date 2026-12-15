@@ -1,3 +1,4 @@
+import { ExecutorUsageError } from './error-reporting.js'
 import { homedir } from 'node:os'
 import { existingSessionsEnabled, setExistingSessionsEnabled } from './existing-session/settings.js'
 import { resolve } from 'node:path'
@@ -14,7 +15,7 @@ const value = (args: string[], flag: string): string | undefined => {
   const index = args.indexOf(flag)
   if (index < 0) return undefined
   const found = args[index + 1]
-  if (!found || found.startsWith('--')) throw new Error(`Provide a value for ${flag}.`)
+  if (!found || found.startsWith('--')) throw new ExecutorUsageError(`Provide a value for ${flag}.`)
   return found
 }
 
@@ -40,7 +41,7 @@ export const runLocalSettingsCli = async (args: string[]): Promise<boolean> => {
   }
   const executorId = value(args, '--executor')
   const explicit = value(args, '--state-dir')
-  if (!explicit && !executorId) throw new Error('Select a connection with --executor <id> from teams, or --state-dir <path>.')
+  if (!explicit && !executorId) throw new ExecutorUsageError('Select a connection with --executor <id> from teams, or --state-dir <path>.')
   const directory = explicit ?? await defaultPairingDirectory(executorId)
   const state = await loadExecutorState(directory)
   if (args[0] === 'daemon') {
@@ -49,7 +50,7 @@ export const runLocalSettingsCli = async (args: string[]): Promise<boolean> => {
     return true
   }
   const existing = value(args, '--existing-sessions')
-  if (existing !== undefined && existing !== 'on' && existing !== 'off') throw new Error('Use --existing-sessions on|off.')
+  if (existing !== undefined && existing !== 'on' && existing !== 'off') throw new ExecutorUsageError('Use --existing-sessions on|off.')
   if (existing !== undefined) {
     await setExistingSessionsEnabled(directory, existing === 'on')
     process.stdout.write(`Existing coding sessions ${existing === 'on' ? 'enabled' : 'disabled'} on this connection.\n`)
@@ -57,8 +58,8 @@ export const runLocalSettingsCli = async (args: string[]): Promise<boolean> => {
   const current = localCommandPolicyOf(state)
   const allow = value(args, '--allow')
   const deny = value(args, '--deny')
-  if (allow !== undefined && args.includes('--allow-all')) throw new Error('Choose --allow or --allow-all.')
-  if (deny !== undefined && args.includes('--clear-deny')) throw new Error('Choose --deny or --clear-deny.')
+  if (allow !== undefined && args.includes('--allow-all')) throw new ExecutorUsageError('Choose --allow or --allow-all.')
+  if (deny !== undefined && args.includes('--clear-deny')) throw new ExecutorUsageError('Choose --deny or --clear-deny.')
   if (allow !== undefined || deny !== undefined || args.includes('--allow-all') || args.includes('--clear-deny')) {
     const policy = {
       mode: args.includes('--allow-all') ? 'all' as const : allow !== undefined ? 'allowlist' as const : current.mode,
