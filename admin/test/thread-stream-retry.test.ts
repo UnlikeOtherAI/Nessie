@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readSseStream, type SseFrame } from '../src/lib/sse.js'
 
 import {
+  classifySseResponse,
   classifyStreamResponse,
   isTerminalStreamStatus,
   runStreamConnectionLoop,
@@ -15,6 +17,25 @@ const response = (status: number, body: unknown = 'stream') => ({
   body,
   ok: status >= 200 && status < 300,
   status,
+})
+
+test('a successful HTTP response with the wrong stream MIME counts as a failure', () => {
+  const proxyPage = new Response('<html>upstream error</html>', { headers: { 'Content-Type': 'text/html' } })
+  assert.equal(classifySseResponse(proxyPage, 'spreadsheet'), 'failed')
+})
+
+test('SSE emits only blank-line-delimited frames when the connection reaches EOF', async () => {
+  const encoder = new TextEncoder()
+  const parsed: SseFrame[] = []
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(encoder.encode('event: patch\r\ndata: {}\r\n\r'))
+      controller.enqueue(encoder.encode('\ndata: incomplete\n'))
+      controller.close()
+    },
+  })
+  await readSseStream(body, (frame) => { parsed.push(frame) })
+  assert.deepEqual(parsed, [{ event: 'patch', data: '{}' }])
 })
 
 /**

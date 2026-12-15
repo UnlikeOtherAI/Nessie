@@ -1,4 +1,3 @@
-import { reportAdminFault } from '../../lib/error-reporting'
 import type { VoiceSessionCredential } from '@nessie/schemas'
 
 import {
@@ -7,7 +6,6 @@ import {
   buildSetupPayload,
   buildTextPayload,
   buildToolResponsePayload,
-  parseServerFrame,
   type GeminiServerEvent,
   type GeminiToolCall,
 } from './gemini-live-protocol'
@@ -15,6 +13,7 @@ import {
   createVoicePlayback,
   decodePcmChunk,
   encodePcmFrame,
+  isExpectedVoiceCaptureError,
   startVoiceCapture,
   type VoiceCapture,
   type VoicePlayback,
@@ -29,6 +28,7 @@ import {
 import { collectTranscript, type TranscriptCollector } from './voice-transcript-collector'
 import { createAssistantHandoff, type AssistantHandoff } from './voice-assistant-handoff'
 import { normaliseUsage } from './voice-usage-normalization'
+import { openVoiceSocket, reportVoiceCallFailure } from './voice-socket'
 import { IDLE_STATE, type VoiceCallState } from './voice-call-state'
 export type { VoiceCallPhase, VoiceCallState } from './voice-call-state'
 
@@ -57,7 +57,7 @@ export const createVoiceCall = (deps: {
   onRecordWritten?: (threadId: string) => void
 }): VoiceCall => {
   let state: VoiceCallState = { ...IDLE_STATE }
-  let socket: WebSocket | null = null
+  let socket: ReturnType<typeof openVoiceSocket> | null = null
   let capture: VoiceCapture | null = null
   let playback: VoicePlayback | null = null
   let credential: VoiceSessionCredential | null = null
@@ -70,6 +70,7 @@ export const createVoiceCall = (deps: {
   let resumableAfterToolResponses = true
   let usageSequence = 0
   let disposed = false
+  let startup: object | null = null
   let collector: TranscriptCollector = collectTranscript()
   let handoff: AssistantHandoff | null = null
 
@@ -79,7 +80,7 @@ export const createVoiceCall = (deps: {
   }
 
   const send = (payload: Record<string, unknown>): void => {
-    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(payload))
+    socket?.send(payload)
   }
 
   /**
@@ -95,7 +96,7 @@ export const createVoiceCall = (deps: {
 
   const failCall = (message: string, error?: unknown): void => {
     if (disposed || state.phase === 'ending' || state.phase === 'failed') return
-    reportAdminFault(error, 'voice', { faultCode: 'voice_call_failed' })
+    reportVoiceCallFailure(error)
     publish({ phase: 'failed', error: message })
     void teardown()
   }
@@ -267,84 +268,27 @@ export const createVoiceCall = (deps: {
     void drainUsageOutbox({ send: (report) => deps.api.reportUsage(report).then(() => undefined) })
   }
 
-  const openSocket = (accessToken: string, websocketUrl: string): Promise<void> =>
-    new Promise((resolve, reject) => {
-      const previousSocket = socket
-      // A browser cannot set request headers on a WebSocket, so the ephemeral
-      // credential travels in the query string. It must be `access_token`,
-      // not `key`: an ephemeral `auth_tokens/…` credential is not an API key,
-      // and Google closes a `?key=` socket with 1007 "Obtain one from
-      // CreateAuthToken and pass it in an `access_token` query param".
-      // Verified against the live service, which is the only place the
-      // difference shows.
-      const url = `${websocketUrl}?access_token=${encodeURIComponent(accessToken)}`
-      const next = new WebSocket(url)
-      // Gemini Live answers in BINARY frames, so `message.data` would arrive
-      // as a Blob and every frame would die in the parser's catch — the socket
-      // opens, setup is sent, `setupComplete` comes back, and the client
-      // ignores all of it with no error anywhere. Node's `ws` hides this
-      // because a Buffer stringifies, which is why probes passed while the
-      // browser could never work. ArrayBuffer decodes synchronously; a Blob
-      // would need an await inside the frame handler.
-      next.binaryType = 'arraybuffer'
-      socket = next
-      let settled = false
-
-      next.onopen = () => {
-        if (!credential || disposed || state.phase === 'ending') {
-          next.close()
-          reject(new Error('The call ended before reconnecting.'))
-          return
-        }
-        send(
-          buildSetupPayload({
-            model: credential.model,
-            voiceName: credential.voiceName,
-            systemInstruction: credential.systemInstruction,
-            functionDeclarations: credential.functionDeclarations,
-            ...(resumptionHandle ? { sessionResumptionHandle: resumptionHandle } : {}),
-          }),
-        )
-        if (previousSocket && previousSocket !== next) previousSocket.close()
-        settled = true
-        resolve()
-      }
-      next.onmessage = (message: MessageEvent<ArrayBuffer | string>) => {
-        const raw =
-          typeof message.data === 'string'
-            ? message.data
-            : new TextDecoder().decode(message.data)
-        try {
-          for (const event of parseServerFrame(raw)) handleEvent(event)
-        } catch (error) {
-          failCall('The voice service sent a response the call could not handle.', error)
-        }
-      }
-      next.onerror = () => {
-        if (!settled) {
-          settled = true
-          reject(new Error('Could not reach the voice service.'))
-        }
-      }
-      next.onclose = () => {
-        if (socket !== next) return
-        if (!settled) {
-          settled = true
-          reject(new Error('The voice connection closed before it opened.'))
-          return
-        }
-        // A close during a live call is recoverable only while the credential
-        // is still valid and Gemini gave us a handle to resume with. A close
-        // while still connecting is not recoverable and must say so — leaving
-        // the dialog on "Connecting…" forever is how the binary-frame bug
-        // presented, and an honest failure would have named it immediately.
-        if (state.phase === 'live') {
-          void reconnect()
-        } else if (state.phase === 'connecting') {
-          failCall('The voice service closed the connection during setup.')
-        }
-      }
+  const openSocket = (session: VoiceSessionCredential): Promise<void> => {
+    socket?.close()
+    const next = openVoiceSocket({
+      accessToken: session.accessToken,
+      websocketUrl: session.websocketUrl,
+      setup: buildSetupPayload({
+        model: session.model,
+        voiceName: session.voiceName,
+        systemInstruction: session.systemInstruction,
+        functionDeclarations: session.functionDeclarations,
+        ...(resumptionHandle ? { sessionResumptionHandle: resumptionHandle } : {}),
+      }),
+      onEvent: handleEvent,
+      onClosed: () => {
+        if (socket === next && state.phase === 'live') void reconnect()
+      },
+      onFrameError: (error) => failCall('The voice service sent a response the call could not handle.', error),
     })
+    socket = next
+    return next.ready
+  }
 
   /** Re-opens the socket on the current credential, resuming the conversation. */
   const reconnect = async (): Promise<void> => {
@@ -354,8 +298,9 @@ export const createVoiceCall = (deps: {
       return
     }
     try {
-      await openSocket(credential.accessToken, credential.websocketUrl)
+      await openSocket(credential)
     } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return
       failCall('The call dropped and could not reconnect.', error)
     }
   }
@@ -381,13 +326,15 @@ export const createVoiceCall = (deps: {
           catalogSequence: credential.catalogSequence,
           functionDeclarations: credential.functionDeclarations }
       }
-      await openSocket(rotated.accessToken, rotated.websocketUrl)
+      await openSocket(credential)
       if (rotated.catalogSequence >= latestCatalogSequence) {
         pendingCatalogReload = false
       }
       scheduleRotation()
     } catch (error) {
-      if (state.phase === 'live') failCall('The call reached its limit and ended.', error)
+      if (!(error instanceof DOMException && error.name === 'AbortError') && state.phase === 'live') {
+        failCall('The call reached its limit and ended.', error)
+      }
     } finally {
       rotationInFlight = false
       if (pendingCatalogReload && !disposed && state.phase === 'live'
@@ -405,6 +352,7 @@ export const createVoiceCall = (deps: {
   }
 
   const teardown = async (): Promise<void> => {
+    startup = null
     if (rotateTimer) {
       clearTimeout(rotateTimer)
       rotateTimer = null
@@ -412,12 +360,13 @@ export const createVoiceCall = (deps: {
     handoff?.stop()
     handoff = null
     const closing = socket
+    const capturing = capture
+    const playing = playback
     socket = null
-    closing?.close()
-    await capture?.stop()
     capture = null
-    await playback?.stop()
     playback = null
+    closing?.close()
+    await Promise.all([capturing?.stop(), playing?.stop()])
   }
 
   const getState = () => state
@@ -426,23 +375,39 @@ export const createVoiceCall = (deps: {
     getState,
 
     start: async () => {
-      if (state.phase !== 'idle' && state.phase !== 'failed') return
+      if (disposed || (state.phase !== 'idle' && state.phase !== 'failed')) return
+      const attempt = {}
+      startup = attempt
       publish({ ...IDLE_STATE, phase: 'connecting' })
       collector = collectTranscript()
       usageSequence = 0
       resumptionHandle = null
 
+      let provisioning = false
       try {
         // Prove the microphone before minting: a credential is one-use and
         // holds a Ledger budget slot, so burning one on a browser that then
         // refuses audio wastes it until it expires.
         playback = createVoicePlayback()
-        capture = await startVoiceCapture({
+        const openedCapture = await startVoiceCapture({
           onFrame: (frame) => send(buildAudioPayload(encodePcmFrame(frame))),
         })
+        if (startup !== attempt) {
+          await openedCapture.stop()
+          return
+        }
+        capture = openedCapture
 
+        provisioning = true
         const installationId = await deps.api.ensureInstallation()
-        credential = await deps.api.startSession(installationId)
+        if (startup !== attempt) return
+        const session = await deps.api.startSession(installationId)
+        if (startup !== attempt) {
+          await deps.api.endSession(session.voiceSessionId).catch(() => undefined)
+          return
+        }
+        credential = session
+        provisioning = false
         latestCatalogSequence = credential.catalogSequence
         publish({ agentName: credential.agentName })
         handoff = createAssistantHandoff({
@@ -451,13 +416,12 @@ export const createVoiceCall = (deps: {
           voiceSessionId: credential.voiceSessionId,
         })
 
-        await openSocket(credential.accessToken, credential.websocketUrl)
-        scheduleRotation()
+        await openSocket(credential)
+        if (startup === attempt) scheduleRotation()
       } catch (error) {
-        const name = (error as { name?: unknown } | null)?.name
-        const expected = name === 'NotAllowedError' || name === 'NotFoundError' || name === 'NotSupportedError'
-        if (!expected && !disposed && getState().phase === 'connecting') {
-          reportAdminFault(error, 'voice', { faultCode: 'voice_call_failed' })
+        if (startup !== attempt || getState().phase !== 'connecting') return
+        if (!isExpectedVoiceCaptureError(error) && !(provisioning && navigator.onLine === false)) {
+          reportVoiceCallFailure(error)
         }
         await teardown()
         publish({

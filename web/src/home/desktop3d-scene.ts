@@ -28,6 +28,12 @@ export type SceneHandle = {
   dispose: () => void
 }
 
+const loadSceneModules = () => Promise.all([
+  import('three'),
+  import('three/addons/loaders/GLTFLoader.js'),
+  import('three/addons/environments/RoomEnvironment.js'),
+])
+
 export async function createScene(
   host: HTMLElement,
   startAngle: number,
@@ -42,11 +48,16 @@ export async function createScene(
     return null
   }
   if (!gl) return null
-  const THREE = await import('three')
-  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js')
-  const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js')
+  const modules = await loadSceneModules().catch((error: unknown) => {
+    if (navigator.onLine !== false) reportWebFault(error, 'chunk-load', 'webgl_chunk_load')
+    return null
+  })
+  if (!modules) return null
+  const [THREE, { GLTFLoader }, { RoomEnvironment }] = modules
 
   const renderer = new THREE.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: true })
+  let shaderFailed = false
+  renderer.debug.onShaderError = () => { shaderFailed = true }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.outputColorSpace = THREE.SRGBColorSpace
   // Neutral tone mapping keeps the pale case colours true; ACES pushed the
@@ -58,7 +69,25 @@ export async function createScene(
 
   const scene = new THREE.Scene()
   const pmrem = new THREE.PMREMGenerator(renderer)
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+  const room = new RoomEnvironment()
+  try {
+    scene.environment = pmrem.fromScene(room, 0.04).texture
+  } catch (error) {
+    if (!shaderFailed) {
+      pmrem.dispose()
+      renderer.dispose()
+      throw error
+    }
+  } finally {
+    room.dispose()
+  }
+  if (shaderFailed) {
+    scene.environment?.dispose()
+    pmrem.dispose()
+    renderer.dispose()
+    reportWebFault(undefined, 'webgl', 'webgl_shader')
+    return null
+  }
   scene.environmentIntensity = 1
   const key = new THREE.DirectionalLight(0xffffff, 0.85)
   key.position.set(-2, 3, 4)
@@ -68,6 +97,7 @@ export async function createScene(
   try {
     model = (await new GLTFLoader().loadAsync(modelUrl)).scene
   } catch (error) {
+    scene.environment?.dispose()
     renderer.dispose()
     pmrem.dispose()
     throw error
@@ -80,7 +110,7 @@ export async function createScene(
   let dragging = false
   let dirty = true
   let frame = 0
-  let requestedShot = ''
+  let requestedShot: HTMLImageElement | null = null
   let shownShot = false
   let cursorEnabled = true
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -230,7 +260,7 @@ export async function createScene(
     dirty = true
   }
   let failed = false
-  const fail = (error: unknown, faultCode: 'webgl_context_lost' | 'webgl_render') => {
+  const fail = (error: unknown, faultCode: 'webgl_context_lost' | 'webgl_render' | 'webgl_shader') => {
     if (failed) return
     failed = true
     cancelAnimationFrame(frame)
@@ -290,10 +320,11 @@ export async function createScene(
     if (failed) return
     try {
       renderFrame()
-      frame = requestAnimationFrame(tick)
+      if (!shaderFailed) frame = requestAnimationFrame(tick)
     } catch (error) {
-      fail(error, 'webgl_render')
+      if (!shaderFailed) fail(error, 'webgl_render')
     }
+    if (shaderFailed) fail(undefined, 'webgl_shader')
   }
   host.appendChild(renderer.domElement)
   frame = requestAnimationFrame(() => {
@@ -307,12 +338,15 @@ export async function createScene(
 
   return {
     setShot(src) {
-      requestedShot = src
       const image = new Image()
+      requestedShot = image
       image.onload = () => {
-        if (requestedShot !== src) return
+        if (requestedShot !== image) return
         if (!shownShot || !cursorEnabled || reduceMotion) drawShot(image)
         else clickTo(image)
+      }
+      image.onerror = () => {
+        if (requestedShot === image && navigator.onLine !== false) reportWebFault(undefined, 'webgl', 'webgl_texture')
       }
       image.src = src
     },
@@ -351,6 +385,7 @@ export async function createScene(
       return ray.intersectObject(pivot, true).some((hit) => !hit.object.userData.ignoreHit)
     },
     dispose() {
+      requestedShot = null
       cancelAnimationFrame(frame)
       canvas.removeEventListener('webglcontextlost', onContextLost)
       observer.disconnect()
@@ -365,6 +400,7 @@ export async function createScene(
       })
       cursorTexture.dispose()
       texture.dispose()
+      scene.environment?.dispose()
       pmrem.dispose()
       renderer.dispose()
       renderer.domElement.remove()

@@ -71,7 +71,9 @@ export type NativeVoiceCallProvisioning = {
 }
 
 export const handOffCallToNative = (provisioning: NativeVoiceCallProvisioning): void => {
-  post({ type: 'nessie:voice-call-start', voiceCall: provisioning })
+  const bridge = (window as NativeVoiceWindow).ReactNativeWebView
+  if (!bridge) throw new Error('The native voice bridge is unavailable.')
+  bridge.postMessage(JSON.stringify({ type: 'nessie:voice-call-start', voiceCall: provisioning }))
 }
 
 export const endNativeCall = (): void => {
