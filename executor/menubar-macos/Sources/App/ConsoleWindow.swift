@@ -68,6 +68,24 @@ final class ConsoleWindowController: NSObject, NSWindowDelegate, WKNavigationDel
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation?) { selectSection() }
 
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation?, withError error: Error) {
+        reportNavigationFailure(.consoleProvisionalNavigation, error: error)
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation?, withError error: Error) {
+        reportNavigationFailure(.consoleNavigation, error: error)
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        ErrorReporting.capture(.consoleWebProcess)
+    }
+
+    private func reportNavigationFailure(_ fault: ErrorReporting.Fault, error: Error) {
+        let code = error as NSError
+        guard code.domain != NSURLErrorDomain || code.code != NSURLErrorCancelled else { return }
+        ErrorReporting.capture(fault, osCode: code.code)
+    }
+
     func webView(
         _ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void

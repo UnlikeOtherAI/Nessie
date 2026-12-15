@@ -24,6 +24,7 @@ public final class GuestControlPipe {
   private var queuedWrites = [Data]()
   private var queuedWriteBytes = 0
   private var started = false
+  private var sentFault = false
   private var terminated = false
 
   public init(
@@ -56,7 +57,7 @@ public final class GuestControlPipe {
 
   public func sendResponse(_ envelope: GuestControlEnvelope) {
     onQueue {
-      guard !terminated, envelope.kind == .response else { return }
+      guard !terminated, !sentFault, envelope.kind == .response else { return }
       do {
         try enqueue(GuestControlFrameCodec.encode(envelope))
       } catch {
@@ -64,6 +65,24 @@ public final class GuestControlPipe {
       }
     }
   }
+
+  /// Queues a terminal helper fault after any bytes already written to stdout.
+  /// Only host-owned enum values can enter this frame.
+  public func sendFault(_ fault: GuestVMFault) {
+    onQueue {
+      guard !terminated, !sentFault else { return }
+      sentFault = true
+      inputSource?.cancel()
+      inputSource = nil
+      do {
+        try enqueue(fault.controlFrame())
+      } catch {
+        terminate()
+      }
+    }
+  }
+
+  public var outputDrained: Bool { onQueue { pendingWrite == nil } }
 
   public func stop() {
     onQueue { terminate() }

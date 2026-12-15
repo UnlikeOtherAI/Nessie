@@ -16,6 +16,19 @@ func guestControlFrameRoundTrip() throws {
   #expect(try GuestControlFrameCodec.decode(frame) == original)
 }
 
+@Test("helper stop fault uses the framed supervisor protocol and carries only its fixed code")
+func guestVMStopFaultFrame() throws {
+  let frame = GuestVMFault.stoppedWithError.controlFrame()
+  let count = frame.prefix(4).reduce(0) { $0 * 256 + Int($1) }
+  let body = Data(frame.dropFirst(4))
+  let object = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
+  #expect(count == body.count)
+  #expect(Set(object.keys) == ["version", "kind", "code"])
+  #expect(object["version"] as? Int == 1)
+  #expect(object["kind"] as? String == "fault")
+  #expect(object["code"] as? String == "EXECUTOR_VM_STOPPED_WITH_ERROR")
+}
+
 @Test("guest control hello requires one fixed-size bootstrap token")
 func guestControlHelloToken() throws {
   let hello = GuestControlEnvelope(

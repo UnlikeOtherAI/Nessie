@@ -91,7 +91,7 @@ mod imp {
     fn kill_on_close_job() -> Result<Owned, NativeError> {
         let job = unsafe { CreateJobObjectW(std::ptr::null(), std::ptr::null()) };
         if job.is_null() {
-            return Err(NativeError::new(CONTAINMENT_FAILED));
+            return Err(NativeError::last_os(CONTAINMENT_FAILED, "job_create"));
         }
         let job = Owned(job);
         let mut limits: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = unsafe { std::mem::zeroed() };
@@ -105,7 +105,7 @@ mod imp {
             )
         };
         if configured == 0 {
-            return Err(NativeError::new(CONTAINMENT_FAILED));
+            return Err(NativeError::last_os(CONTAINMENT_FAILED, "job_configure"));
         }
         Ok(job)
     }
@@ -158,39 +158,38 @@ mod imp {
     /// thread, which nothing but this helper can have resumed; the standard
     /// library keeps that thread's handle to itself on a stable toolchain, so
     /// the thread is found by its owning process in a thread snapshot.
-    fn resume(child: &Child) -> bool {
+    fn resume(child: &Child) -> Result<(), NativeError> {
         let snapshot = unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0) };
         if snapshot == INVALID_HANDLE_VALUE {
-            return false;
+            return Err(NativeError::last_os(SPAWN_FAILED, "job_thread_snapshot"));
         }
         let snapshot = Owned(snapshot);
         let mut entry: THREADENTRY32 = unsafe { std::mem::zeroed() };
         entry.dwSize = std::mem::size_of::<THREADENTRY32>() as u32;
-        let mut resumed = false;
         let mut more = unsafe { Thread32First(snapshot.0, &mut entry) } != 0;
         while more {
             if entry.th32OwnerProcessID == child.id() {
                 let thread = unsafe { OpenThread(THREAD_SUSPEND_RESUME, 0, entry.th32ThreadID) };
                 if thread.is_null() {
-                    return false;
+                    return Err(NativeError::last_os(SPAWN_FAILED, "job_thread_open"));
                 }
                 let thread = Owned(thread);
                 if unsafe { ResumeThread(thread.0) } == u32::MAX {
-                    return false;
+                    return Err(NativeError::last_os(SPAWN_FAILED, "job_resume"));
                 }
-                resumed = true;
+                return Ok(());
             }
             more = unsafe { Thread32Next(snapshot.0, &mut entry) } != 0;
         }
-        resumed
+        Err(NativeError::last_os(SPAWN_FAILED, "job_thread_lookup"))
     }
 
     /// Ends a program that must not run: it is still suspended and outside any
     /// job, so killing it is the whole of the cleanup.
-    fn abandon(mut child: Child, code: &'static str) -> NativeError {
+    fn abandon(mut child: Child, error: NativeError) -> NativeError {
         let _ = child.kill();
         let _ = child.wait();
-        NativeError::new(code)
+        error
     }
 
     pub fn run(argv: &[String]) -> Result<i32, NativeError> {
@@ -203,19 +202,26 @@ mod imp {
             .args(arguments)
             .creation_flags(CREATE_SUSPENDED | CREATE_NO_WINDOW)
             .spawn()
-            .map_err(|_| NativeError::new(SPAWN_FAILED))?;
+            .map_err(|error| NativeError::io(SPAWN_FAILED, "job_spawn", error))?;
         let process = child.as_raw_handle() as HANDLE;
         if unsafe { AssignProcessToJobObject(job.0, process) } == 0 {
-            return Err(abandon(child, CONTAINMENT_FAILED));
+            let error = NativeError::last_os(CONTAINMENT_FAILED, "job_assign");
+            return Err(abandon(child, error));
         }
-        if !resume(&child) {
-            return Err(abandon(child, SPAWN_FAILED));
+        if let Err(error) = resume(&child) {
+            return Err(abandon(child, error));
         }
         let handles = [process, parent.0];
         let signalled = unsafe { WaitForMultipleObjects(handles.len() as u32, handles.as_ptr(), 0, INFINITE) };
         let mut child = child;
         if signalled == WAIT_OBJECT_0 {
-            let code = child.wait().ok().and_then(|status| status.code()).unwrap_or(ENDED_BY_HELPER as i32);
+            let code = match child.wait() {
+                Ok(status) => status.code().unwrap_or(ENDED_BY_HELPER as i32),
+                Err(error) => {
+                    crate::report("job_exit_status", &NativeError::io(CONTAINMENT_FAILED, "job_exit_status", error));
+                    ENDED_BY_HELPER as i32
+                }
+            };
             // Dropping the job here, before the helper exits, kills whatever
             // the program left behind, while the exit code is still its own.
             drop(job);
@@ -223,7 +229,14 @@ mod imp {
         }
         // The session host is gone, or the wait itself failed: either way no
         // one is left to end this job later, so it ends now.
-        unsafe { TerminateJobObject(job.0, ENDED_BY_HELPER) };
+        if signalled != WAIT_OBJECT_0 + 1 {
+            crate::report("job_wait", &NativeError::last_os(CONTAINMENT_FAILED, "job_wait"));
+        }
+        if unsafe { TerminateJobObject(job.0, ENDED_BY_HELPER) } == 0 {
+            crate::report("job_terminate", &NativeError::last_os(CONTAINMENT_FAILED, "job_terminate"));
+            // Closing the last job handle is also a kill request.
+            drop(job);
+        }
         let _ = child.wait();
         Ok(ENDED_BY_HELPER as i32)
     }
