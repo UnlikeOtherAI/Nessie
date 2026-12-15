@@ -37,7 +37,7 @@ mod state;
 mod user_connections;
 mod user_runtime;
 
-use std::time::Duration;
+use std::{sync::atomic::{AtomicBool, Ordering}, time::Duration};
 
 use tauri::{
     image::Image,
@@ -65,6 +65,8 @@ fn dispatch<T>(stage: &'static str, outcome: tauri::Result<T>) {
     }
 }
 
+static QUITTING: AtomicBool = AtomicBool::new(false);
+
 const TRAY_ID: &str = "nessie-executor";
 
 /// How often the tray asks the service what is true. Short enough that starting
@@ -86,22 +88,30 @@ fn apply(app: &AppHandle, view: &ServiceView) {
 /// The poll runs off the main thread and the tray is updated on it: menus are a
 /// main-thread object on Windows.
 fn start_polling(app: AppHandle) {
-    std::thread::spawn(move || loop {
-        user_connections::restart_stopped();
-        let view = commands::view();
-        let handle = app.clone();
-        dispatch("tray_refresh", app.run_on_main_thread(move || apply(&handle, &view)));
-        std::thread::sleep(POLL_INTERVAL);
+    std::thread::spawn(move || {
+        while !QUITTING.load(Ordering::SeqCst) {
+            user_connections::restart_stopped();
+            refresh(&app);
+            std::thread::sleep(POLL_INTERVAL);
+        }
     });
 }
 
-fn refresh_now(app: &AppHandle) {
-    let app = app.clone();
-    std::thread::spawn(move || {
-        let view = commands::view();
-        let handle = app.clone();
-        dispatch("tray_refresh", app.run_on_main_thread(move || apply(&handle, &view)));
+fn refresh(app: &AppHandle) {
+    if QUITTING.load(Ordering::SeqCst) { return; }
+    let view = commands::view();
+    if QUITTING.load(Ordering::SeqCst) { return; }
+    let handle = app.clone();
+    let outcome = app.run_on_main_thread(move || {
+        if !QUITTING.load(Ordering::SeqCst) { apply(&handle, &view); }
     });
+    if !QUITTING.load(Ordering::SeqCst) { dispatch("tray_refresh", outcome); }
+}
+
+fn refresh_now(app: &AppHandle) {
+    if QUITTING.load(Ordering::SeqCst) { return; }
+    let app = app.clone();
+    std::thread::spawn(move || refresh(&app));
 }
 
 /// Menu clicks arrive on the main thread, and every one of these actions opens
@@ -147,7 +157,7 @@ fn handle_menu(app: &AppHandle, id: &str) {
         // Closing this process's liveness pipes stops its user-session daemons.
         // The independent Windows service retains its own connections.
         MenuAction::Quit => {
-            nessie_executor_telemetry::flush();
+            QUITTING.store(true, Ordering::SeqCst);
             app.exit(0);
         }
         MenuAction::Unknown => {}
@@ -247,10 +257,7 @@ fn main() -> std::process::ExitCode {
         ])
         .setup(|app| {
             let handle = app.handle().clone();
-            build_tray(&handle).map_err(|error| {
-                fault("tray_setup", "startup_failed", None);
-                error
-            })?;
+            build_tray(&handle)?;
             user_connections::start_paired();
             start_polling(handle);
             Ok(())
@@ -265,6 +272,9 @@ fn main() -> std::process::ExitCode {
         }
     };
     app.run(|_, event| {
+        if matches!(event, tauri::RunEvent::ExitRequested { .. } | tauri::RunEvent::Exit) {
+            QUITTING.store(true, Ordering::SeqCst);
+        }
         if matches!(event, tauri::RunEvent::Exit) {
             nessie_executor_telemetry::flush();
         }

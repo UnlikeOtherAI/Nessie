@@ -1,7 +1,7 @@
 //! User-session connections share the CLI's owner-only state and never read its keys.
 //! Existing Windows service connections still use their authenticated control pipe.
 use std::{
-    collections::BTreeMap, fs, path::PathBuf, process::{Child, ChildStdin, Stdio},
+    collections::BTreeMap, fs, path::PathBuf, process::{Child, ChildStdin, ExitStatus, Stdio},
     sync::{Mutex, OnceLock}, time::{Duration, Instant},
 };
 use nessie_windows_common::{lease::unowned_daemon_is_stopping, unpair};
@@ -10,7 +10,28 @@ use crate::{pipe_client::ServiceResponse, state::ExecutorStatus, user_runtime};
 /// A daemon this app started. Its liveness pipe is taken only when the person
 /// stops it, so a daemon that has exited with the pipe still held stopped on
 /// its own.
-struct Daemon { child: Child, liveness: Option<ChildStdin>, started_at: Instant }
+struct Daemon {
+    child: Child,
+    liveness: Option<ChildStdin>,
+    started_at: Instant,
+    exit_reported: bool,
+}
+
+impl Daemon {
+    fn poll_exit(&mut self) -> Result<Option<ExitStatus>, String> {
+        let exit = self.child.try_wait().map_err(|error| {
+            crate::fault("daemon_wait", "daemon_inspection_failed", error.raw_os_error());
+            "Could not inspect the executor process."
+        })?;
+        if let Some(status) = exit {
+            if self.liveness.is_some() && !self.exit_reported {
+                self.exit_reported = true;
+                crate::fault("daemon_exit", "daemon_unexpected_exit", status.code());
+            }
+        }
+        Ok(exit)
+    }
+}
 #[derive(Default)]
 struct Connections {
     daemons: BTreeMap<String, Daemon>,
@@ -74,7 +95,7 @@ impl Connections {
         ids()?.into_iter().map(|id| {
             let state_dir = directory(&id)?;
             let state = if let Some(daemon) = self.daemons.get_mut(&id) {
-                match daemon.child.try_wait().map_err(|_| "Could not inspect the executor process.")? {
+                match daemon.poll_exit()? {
                     None if daemon.liveness.is_some() => "running",
                     None => "stopping",
                     Some(_) => "stopped",
@@ -87,7 +108,7 @@ impl Connections {
     fn start(&mut self, id: &str) -> Result<(), String> {
         if !owns(id) { return Err("This team is not paired under this account.".into()); }
         if let Some(daemon) = self.daemons.get_mut(id) {
-            if daemon.child.try_wait().map_err(|error| error.to_string())?.is_none() {
+            if daemon.poll_exit()?.is_none() {
                 return if daemon.liveness.is_some() { Ok(()) } else { Err("The executor is still stopping.".into()) };
             }
         }
@@ -98,10 +119,17 @@ impl Connections {
         let path = state_dir.display().to_string();
         // serve claims its own connection. Never block the tray's controller
         // on a preliminary network request while the user is signing in.
-        let mut child = user_runtime::command()?.args(["serve", "--parent-liveness-stdin", "--state-dir", &path])
-            .stdin(Stdio::piped()).spawn().map_err(|_| "Could not start the executor daemon.")?;
+        let mut command = user_runtime::command().map_err(|reason| {
+            crate::fault("daemon_runtime", "daemon_launch_failed", None);
+            reason
+        })?;
+        let mut child = command.args(["serve", "--parent-liveness-stdin", "--state-dir", &path])
+            .stdin(Stdio::piped()).spawn().map_err(|error| {
+                crate::fault("daemon_spawn", "daemon_launch_failed", error.raw_os_error());
+                "Could not start the executor daemon."
+            })?;
         let liveness = child.stdin.take();
-        self.daemons.insert(id.into(), Daemon { child, liveness, started_at: Instant::now() });
+        self.daemons.insert(id.into(), Daemon { child, liveness, started_at: Instant::now(), exit_reported: false });
         self.restart_at.remove(id);
         Ok(())
     }
@@ -112,7 +140,7 @@ impl Connections {
     fn restart_stopped(&mut self, enabled: bool, now: Instant) {
         let stopped: Vec<(String, Instant)> = self.daemons.iter_mut()
             .filter_map(|(id, daemon)| {
-                let exited = daemon.liveness.is_some() && matches!(daemon.child.try_wait(), Ok(Some(_)));
+                let exited = daemon.liveness.is_some() && matches!(daemon.poll_exit(), Ok(Some(_)));
                 exited.then(|| (id.clone(), daemon.started_at))
             })
             .collect();
@@ -148,10 +176,15 @@ impl Connections {
                 Err("Stop this connection in the app or CLI that started it.".into())
             } else { Ok(()) };
         };
+        let exit = daemon.poll_exit();
         daemon.liveness.take();
+        if exit?.is_some() {
+            self.daemons.remove(id);
+            return Ok(());
+        }
         // Never kill a daemon whose guests may still be tearing down.
         let deadline = std::time::Instant::now() + Duration::from_secs(30);
-        while daemon.child.try_wait().map_err(|error| error.to_string())?.is_none() {
+        while daemon.poll_exit()?.is_none() {
             if std::time::Instant::now() >= deadline { return Err("The executor is still stopping. Try again shortly.".into()); }
             std::thread::sleep(Duration::from_millis(50));
         }
@@ -199,7 +232,7 @@ impl Connections {
                 if !owns(id) { return Err("This team is not paired under this account.".into()); }
                 if command == "configureInput" {
                     let was_running = self.daemons.get_mut(id).is_some_and(|daemon| {
-                        daemon.liveness.is_some() && matches!(daemon.child.try_wait(), Ok(None))
+                        daemon.liveness.is_some() && matches!(daemon.poll_exit(), Ok(None))
                     });
                     self.stop(id)?;
                     let result = user_runtime::run(&["configure".into(), "--configuration-input-stdin".into(),

@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 /// Runs the bundled CLI. This is the app's only door to executor state: it reads
@@ -10,7 +11,10 @@ struct ExecutorProcessRunner {
     struct Completion {
         let standardOutput: String
         let standardError: String
-        let succeeded: Bool
+        let terminationReason: Process.TerminationReason
+        let terminationStatus: Int32
+
+        var succeeded: Bool { terminationReason == .exit && terminationStatus == 0 }
     }
 
     /// The child's environment, built key by key rather than inherited wholesale
@@ -27,6 +31,9 @@ struct ExecutorProcessRunner {
         ]
         if let tmpdir = ProcessInfo.processInfo.environment["TMPDIR"] {
             environment["TMPDIR"] = tmpdir
+        }
+        if let dsn = ErrorReporting.validatedDSN {
+            environment[ErrorReporting.dsnKey] = dsn
         }
         if isDevelopmentBuild {
             environment["NESSIE_EXECUTOR_ALLOW_LOCAL_API"] = "1"
@@ -53,25 +60,30 @@ struct ExecutorProcessRunner {
         let errors = Pipe()
         process.standardOutput = output
         process.standardError = errors
-        if invocation.standardInput != nil {
-            process.standardInput = Pipe()
+        let input = invocation.standardInput.map { _ in Pipe() }
+        if let input {
+            process.standardInput = input
         } else {
             process.standardInput = FileHandle.nullDevice
         }
+        var pipes = try ExecutorProcessOutput(
+            output: output.fileHandleForReading,
+            errors: errors.fileHandleForReading,
+            input: input?.fileHandleForWriting,
+            payload: invocation.standardInput
+        )
         try process.run()
-        if let payload = invocation.standardInput, let input = process.standardInput as? Pipe {
-            try? input.fileHandleForWriting.write(contentsOf: payload)
-            try? input.fileHandleForWriting.close()
+        defer {
+            if process.isRunning { kill(process.processIdentifier, SIGKILL) }
         }
-        let outputData = output.fileHandleForReading.readDataToEndOfFile()
-        let errorData = errors.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
+        try pipes.collect(from: process)
         // Preserve readable CLI diagnostics even when a child emits malformed UTF-8.
         // swiftlint:disable optional_data_string_conversion
         return Completion(
-            standardOutput: String(decoding: outputData, as: UTF8.self),
-            standardError: String(decoding: errorData, as: UTF8.self),
-            succeeded: process.terminationStatus == 0
+            standardOutput: String(decoding: pipes.stdout, as: UTF8.self),
+            standardError: String(decoding: pipes.stderr, as: UTF8.self),
+            terminationReason: process.terminationReason,
+            terminationStatus: process.terminationStatus
         )
         // swiftlint:enable optional_data_string_conversion
     }
@@ -92,9 +104,16 @@ struct ExecutorProcessRunner {
         }
     }
 
-    func run(_ invocation: ExecutorCLIInvocation, launchFault: ErrorReporting.Fault) -> Completion? {
+    func run(
+        _ invocation: ExecutorCLIInvocation, launchFault: ErrorReporting.Fault,
+        signalFault: ErrorReporting.Fault
+    ) -> Completion? {
         do {
-            return try run(invocation)
+            let completion = try run(invocation)
+            if completion.terminationReason == .uncaughtSignal {
+                ErrorReporting.capture(signalFault, osCode: Int(completion.terminationStatus))
+            }
+            return completion
         } catch {
             ErrorReporting.capture(launchFault, osCode: (error as NSError).code)
             return nil

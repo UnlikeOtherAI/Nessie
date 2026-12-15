@@ -8,7 +8,6 @@
 
 use std::{
     io::{BufRead, BufReader, Read, Write},
-    mem::ManuallyDrop,
     os::windows::{ffi::OsStrExt, io::FromRawHandle},
     path::{Path, PathBuf},
     sync::{
@@ -18,7 +17,7 @@ use std::{
 };
 
 use windows_sys::Win32::Foundation::{
-    CloseHandle, GetLastError, ERROR_PIPE_CONNECTED, HANDLE, INVALID_HANDLE_VALUE,
+    CloseHandle, GetLastError, ERROR_NO_DATA, ERROR_PIPE_CONNECTED, HANDLE, INVALID_HANDLE_VALUE,
 };
 use windows_sys::Win32::Storage::FileSystem::{
     CreateFileW, FlushFileBuffers, FILE_ATTRIBUTE_NORMAL, OPEN_EXISTING, PIPE_ACCESS_DUPLEX,
@@ -30,7 +29,6 @@ use windows_sys::Win32::System::Pipes::{
 
 use crate::{
     control::Control,
-    log::log_line,
     paths::{control_client_sids, control_clients_root},
     protocol::{parse_request, Command, Response, MAX_REQUEST_BYTES},
     security::{connected_client_identity, current_user_sid_string, PipeSecurity, CLIENT_ACCESS},
@@ -59,10 +57,9 @@ fn admitted_sids(root: &Path) -> Vec<String> {
     sids
 }
 
-fn create_instance(root: &Path) -> Result<HANDLE, String> {
-    let own = current_user_sid_string()
-        .map_err(|_| "Windows would not report the Nessie Executor account.".to_owned())?;
-    let mut security = PipeSecurity::new(&admitted_sids(root), &own)?;
+fn create_instance(root: &Path) -> std::io::Result<HANDLE> {
+    let own = current_user_sid_string().map_err(std::io::Error::other)?;
+    let mut security = PipeSecurity::new(&admitted_sids(root), &own).map_err(std::io::Error::other)?;
     let attributes = security.attributes();
     let handle = unsafe {
         CreateNamedPipeW(
@@ -79,46 +76,41 @@ fn create_instance(root: &Path) -> Result<HANDLE, String> {
         )
     };
     if handle == INVALID_HANDLE_VALUE || handle.is_null() {
-        crate::fault("control_pipe_create", "control_pipe_failed", std::io::Error::last_os_error().raw_os_error());
-        return Err("Nessie Executor could not open its control channel.".to_owned());
+        return Err(std::io::Error::last_os_error());
     }
     Ok(handle)
 }
 
-/// Reads one request line and writes one answer. The handle is closed here, and
-/// only here: `ManuallyDrop` keeps the `File` wrapper from closing it early,
-/// because a pipe must be flushed and disconnected first or the client can lose
-/// the answer it is still reading.
-fn serve_connection(handle: HANDLE, root: &Path, control: &Control) {
-    let file = ManuallyDrop::new(unsafe { std::fs::File::from_raw_handle(handle as *mut _) });
+/// Reads one request line and writes one answer before disconnecting.
+fn serve_connection(
+    handle: HANDLE, root: &Path, control: &Control, shutdown: &AtomicBool, fatal: &AtomicBool,
+) {
+    let file = unsafe { std::fs::File::from_raw_handle(handle as *mut _) };
     let mut line = String::new();
-    let response = {
-        let mut reader = BufReader::new((&*file).take(MAX_REQUEST_BYTES as u64 + 1));
-        match reader.read_line(&mut line) {
-            Ok(0) | Err(_) => None,
-            Ok(_) => {
-                // Windows can impersonate only after it has received a client
-                // message. Reading the line first makes this identity an
-                // authenticated fact rather than a best-effort pre-read.
-                let client = connected_client_identity(handle);
-                Some(match parse_request(line.trim_end_matches(['\r', '\n'])) {
-                    Ok(Command::EnrollControlClient) => enroll_control_client(root, control, client),
-                    Ok(command) => control.handle(command, client.as_ref().map(|identity| identity.sid.as_str())),
-                Err(reason) => Response::error(reason),
-                })
+    let mut reader = BufReader::new((&file).take(MAX_REQUEST_BYTES as u64 + 1));
+    if matches!(reader.read_line(&mut line), Ok(count) if count > 0)
+        && !shutdown.load(Ordering::SeqCst) && !fatal.load(Ordering::SeqCst)
+    {
+        let client = match connected_client_identity(handle) {
+            Ok(client) => client,
+            Err(error) => {
+                // Recovery wakes the accept loop using the service account.
+                fatal.store(true, Ordering::SeqCst);
+                crate::fault("control_pipe_identity", "impersonation_reversion_failed", Some(error.0 as i32));
+                return;
             }
+        };
+        if shutdown.load(Ordering::SeqCst) || fatal.load(Ordering::SeqCst) { return; }
+        let response = match parse_request(line.trim_end_matches(['\r', '\n'])) {
+            Ok(Command::EnrollControlClient) => enroll_control_client(root, control, client),
+            Ok(command) => control.handle(command, client.as_ref().map(|identity| identity.sid.as_str())),
+            Err(reason) => Response::error(reason),
+        };
+        if (&file).write_all(response.encode().as_bytes()).is_ok() {
+            unsafe { FlushFileBuffers(handle) };
         }
-    };
-    if let Some(response) = response {
-        let mut writer = &*file;
-        let _ = writer.write_all(response.encode().as_bytes());
-        let _ = writer.flush();
     }
-    unsafe {
-        FlushFileBuffers(handle);
-        DisconnectNamedPipe(handle);
-        CloseHandle(handle);
-    }
+    unsafe { DisconnectNamedPipe(handle) };
 }
 
 /// The state root deliberately admits only the service and SYSTEM. An
@@ -174,35 +166,49 @@ pub fn poke() {
 
 /// Accepts control connections until `shutdown` is set. Returns only when it is:
 /// the caller pokes the pipe to wake this loop.
-pub fn serve(root: PathBuf, control: Arc<Control>, shutdown: Arc<AtomicBool>) {
+pub fn serve(
+    root: PathBuf, control: Arc<Control>, shutdown: Arc<AtomicBool>, fatal: Arc<AtomicBool>,
+) -> Result<(), (&'static str, std::io::Error)> {
     while !shutdown.load(Ordering::SeqCst) {
         let handle = match create_instance(&root) {
             Ok(handle) => handle,
-            Err(reason) => {
-                if !shutdown.load(Ordering::SeqCst) {
-                    crate::fault("control_pipe", "control_pipe_terminated", None);
-                    log_line(&root, &reason);
-                }
-                return;
-            }
+            Err(_) if shutdown.load(Ordering::SeqCst) => break,
+            Err(error) => return Err(("control_pipe_create", error)),
         };
-        let connected = unsafe { ConnectNamedPipe(handle, std::ptr::null_mut()) } != 0
-            || unsafe { GetLastError() } == ERROR_PIPE_CONNECTED;
-        if shutdown.load(Ordering::SeqCst) || !connected {
-            unsafe {
-                DisconnectNamedPipe(handle);
-                CloseHandle(handle);
+        // A shutdown poke can arrive before the first instance exists.
+        if shutdown.load(Ordering::SeqCst) {
+            unsafe { CloseHandle(handle) };
+            break;
+        }
+        let failure = if unsafe { ConnectNamedPipe(handle, std::ptr::null_mut()) } == 0 {
+            unsafe { GetLastError() }
+        } else {
+            ERROR_PIPE_CONNECTED
+        };
+        if shutdown.load(Ordering::SeqCst) || failure != ERROR_PIPE_CONNECTED {
+            unsafe { CloseHandle(handle) };
+            if !shutdown.load(Ordering::SeqCst) && failure != ERROR_NO_DATA {
+                return Err(("control_pipe_accept", std::io::Error::from_raw_os_error(failure as i32)));
             }
             continue;
         }
         let served = Arc::clone(&control);
-        // `HANDLE` is a raw pointer and therefore not `Send`; it is a kernel
-        // handle valid in every thread of this process, and exactly one thread
-        // owns it from here to its `CloseHandle`.
+        let stopping = Arc::clone(&shutdown);
+        let failed = Arc::clone(&fatal);
+        // A kernel handle is valid in every thread. Transfer it to the worker.
         let owned = handle as usize;
         let state_root = root.clone();
-        std::thread::spawn(move || serve_connection(owned as HANDLE, &state_root, &served));
+        if let Err(error) = std::thread::Builder::new().spawn(move || {
+            let handled = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                serve_connection(owned as HANDLE, &state_root, &served, &stopping, &failed);
+            }));
+            if handled.is_err() { failed.store(true, Ordering::SeqCst); }
+        }) {
+            unsafe { CloseHandle(handle) };
+            return Err(("control_pipe_worker", error));
+        }
     }
+    Ok(())
 }
 
 #[cfg(test)]

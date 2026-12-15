@@ -60,7 +60,7 @@ mod imp {
     use std::os::windows::io::AsRawHandle;
     use std::os::windows::process::CommandExt;
     use std::process::{Child, Command};
-    use windows_sys::Win32::Foundation::{CloseHandle, FILETIME, HANDLE, INVALID_HANDLE_VALUE, WAIT_OBJECT_0};
+    use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, ERROR_INVALID_PARAMETER, FILETIME, HANDLE, INVALID_HANDLE_VALUE, WAIT_OBJECT_0, WAIT_TIMEOUT};
     use windows_sys::Win32::System::Diagnostics::ToolHelp::{
         CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, Thread32First, Thread32Next,
         PROCESSENTRY32W, TH32CS_SNAPPROCESS, TH32CS_SNAPTHREAD, THREADENTRY32,
@@ -72,7 +72,7 @@ mod imp {
     };
     use windows_sys::Win32::System::Threading::{
         GetCurrentProcess, GetProcessTimes, OpenProcess, OpenThread, ResumeThread,
-        WaitForMultipleObjects, CREATE_NO_WINDOW, CREATE_SUSPENDED, INFINITE,
+        WaitForMultipleObjects, WaitForSingleObject, CREATE_NO_WINDOW, CREATE_SUSPENDED, INFINITE,
         PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, THREAD_SUSPEND_RESUME,
     };
 
@@ -110,19 +110,21 @@ mod imp {
         Ok(job)
     }
 
-    fn created_at(process: HANDLE) -> Option<u64> {
+    const PARENT_INSPECTION_FAILED: &str = "EXECUTOR_JOB_PARENT_INSPECTION_FAILED";
+
+    fn created_at(process: HANDLE) -> Result<u64, NativeError> {
         let mut times = [FILETIME { dwLowDateTime: 0, dwHighDateTime: 0 }; 4];
         let [created, exited, kernel, user] = &mut times;
         if unsafe { GetProcessTimes(process, created, exited, kernel, user) } == 0 {
-            return None;
+            return Err(NativeError::last_os(PARENT_INSPECTION_FAILED, "job_parent_times"));
         }
-        Some((u64::from(created.dwHighDateTime) << 32) | u64::from(created.dwLowDateTime))
+        Ok((u64::from(created.dwHighDateTime) << 32) | u64::from(created.dwLowDateTime))
     }
 
-    fn parent_id() -> Option<u32> {
+    fn parent_id() -> Result<u32, NativeError> {
         let snapshot = unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) };
         if snapshot == INVALID_HANDLE_VALUE {
-            return None;
+            return Err(NativeError::last_os(PARENT_INSPECTION_FAILED, "job_parent_snapshot"));
         }
         let snapshot = Owned(snapshot);
         let own = std::process::id();
@@ -131,26 +133,35 @@ mod imp {
         let mut more = unsafe { Process32FirstW(snapshot.0, &mut entry) } != 0;
         while more {
             if entry.th32ProcessID == own {
-                return Some(entry.th32ParentProcessID);
+                return Ok(entry.th32ParentProcessID);
             }
             more = unsafe { Process32NextW(snapshot.0, &mut entry) } != 0;
         }
-        None
+        Err(NativeError::last_os(PARENT_INSPECTION_FAILED, "job_parent_lookup"))
     }
 
     /// The process that started this helper, held open for as long as the
     /// program runs. A parent id is only a number and numbers are reused, so a
     /// process created after this helper cannot be the one that started it.
     fn parent_process() -> Result<Owned, NativeError> {
-        let parent = parent_id().ok_or(NativeError::new(PARENT_GONE))?;
+        let parent = parent_id()?;
         let handle = unsafe { OpenProcess(PROCESS_SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, 0, parent) };
         if handle.is_null() {
-            return Err(NativeError::new(PARENT_GONE));
+            let code = unsafe { GetLastError() };
+            return Err(if code == ERROR_INVALID_PARAMETER {
+                NativeError::new(PARENT_GONE)
+            } else {
+                NativeError::io(PARENT_INSPECTION_FAILED, "job_parent_open", std::io::Error::from_raw_os_error(code as i32))
+            });
         }
         let handle = Owned(handle);
-        match (created_at(handle.0), created_at(unsafe { GetCurrentProcess() })) {
-            (Some(parent_created), Some(own_created)) if parent_created <= own_created => Ok(handle),
-            _ => Err(NativeError::new(PARENT_GONE)),
+        if created_at(handle.0)? > created_at(unsafe { GetCurrentProcess() })? {
+            return Err(NativeError::new(PARENT_GONE));
+        }
+        match unsafe { WaitForSingleObject(handle.0, 0) } {
+            WAIT_TIMEOUT => Ok(handle),
+            WAIT_OBJECT_0 => Err(NativeError::new(PARENT_GONE)),
+            _ => Err(NativeError::last_os(PARENT_INSPECTION_FAILED, "job_parent_wait")),
         }
     }
 
