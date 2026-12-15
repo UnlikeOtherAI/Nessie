@@ -29,6 +29,7 @@ test('maps every Expo auth-session terminal result to an exact-state callback de
       kind: 'cancelled',
     })
   }
+  assert.equal(mapExternalAuthSessionResult({ type: 'success', url: 'https://example.test/?code=x' }).kind, 'error')
   assert.deepEqual(mapExternalAuthSessionResult({ type: 'locked' }, 'pkce-state'), {
     callbackUrl: 'nessie://auth/callback?error=native_auth_error&state=pkce-state',
     kind: 'error',

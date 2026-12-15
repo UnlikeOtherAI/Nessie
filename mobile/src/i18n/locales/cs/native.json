@@ -50,5 +50,9 @@
     "skip": "Přeskočit tuto verzi",
     "remindTomorrow": "Připomenout zítra",
     "update": "Aktualizovat"
+  },
+  "recovery": {
+    "title": "Nessie se nepodařilo načíst.",
+    "retry": "Zkusit znovu"
   }
 }
