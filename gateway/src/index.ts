@@ -45,7 +45,8 @@ export const resolveShutdownTimeoutMs = (env: NodeJS.ProcessEnv): number => {
   if (!raw) return DEFAULT_SHUTDOWN_TIMEOUT_MS
 
   const parsed = Number(raw)
-  return Number.isInteger(parsed) && parsed > 0 ? Math.max(MIN_SHUTDOWN_TIMEOUT_MS, parsed) : DEFAULT_SHUTDOWN_TIMEOUT_MS
+  if (!Number.isInteger(parsed) || parsed <= 0) return DEFAULT_SHUTDOWN_TIMEOUT_MS
+  return Math.max(MIN_SHUTDOWN_TIMEOUT_MS, parsed)
 }
 
 /**
