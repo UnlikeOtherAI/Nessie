@@ -1,3 +1,4 @@
+import { reportExecutorFault } from './error-reporting.js'
 import { createHash } from 'node:crypto'
 import type { Readable } from 'node:stream'
 
@@ -532,5 +533,12 @@ export const createNonOverlappingExecutorTask = (
       current = started
       return started
     },
+  }
+}
+
+/** Attempt every teardown even when a sibling cleanup fails. */
+export const settleExecutorCleanup = async (work: Promise<unknown>[]): Promise<void> => {
+  for (const result of await Promise.allSettled(work)) {
+    if (result.status === 'rejected') reportExecutorFault('daemon', 'session_cleanup_failed', result.reason)
   }
 }

@@ -1,3 +1,5 @@
+import { reportExecutorFault } from './error-reporting.js'
+import { guestRuntimeFaultCode } from './guest-vm-faults.js'
 import { randomUUID } from 'node:crypto'
 import type { Readable, Writable } from 'node:stream'
 
@@ -115,7 +117,9 @@ export class GuestVmControlClient {
       this.resolveReady = resolvePromise
       this.rejectReady = reject
     })
+    void this.readyPromise.catch(() => undefined)
     output.on('data', (chunk: Buffer) => this.receive(Buffer.from(chunk)))
+    output.once('end', () => this.close())
     output.once('error', () => this.close(unavailable('The executor VM helper is unavailable.')))
     input.once('error', () => this.close(unavailable('The executor VM helper is unavailable.')))
   }
@@ -228,9 +232,14 @@ export class GuestVmControlClient {
     if (this.ready) this.consumeResponses()
   }
 
+  private protocolFault(message: string): void {
+    reportExecutorFault('guest_control', 'invalid_framing')
+    this.close(unavailable(message))
+  }
+
   private consumeReady(): void {
     if (this.output.length > READY_MAX_BYTES) {
-      this.close(unavailable('The executor VM helper emitted invalid session output.'))
+      this.protocolFault('The executor VM helper emitted invalid session output.')
       return
     }
     const lineEnd = this.output.indexOf(0x0a)
@@ -251,7 +260,7 @@ export class GuestVmControlClient {
       this.ready = true
       this.resolveReady?.()
     } catch {
-      this.close(unavailable('The executor VM helper emitted invalid session output.'))
+      this.protocolFault('The executor VM helper emitted invalid session output.')
     }
   }
 
@@ -259,7 +268,7 @@ export class GuestVmControlClient {
     while (this.output.length >= 4) {
       const bodyLength = this.output.readUInt32BE(0)
       if (bodyLength > FRAME_MAX_BYTES - 4) {
-        this.close(unavailable('The executor VM helper emitted an invalid control response.'))
+        this.protocolFault('The executor VM helper emitted an invalid control response.')
         return
       }
       const frameLength = bodyLength + 4
@@ -269,18 +278,24 @@ export class GuestVmControlClient {
       let response: GuestControlEnvelope
       try {
         response = decodeResponse(frame)
-      } catch (error) {
-        this.close(error instanceof Error ? error : unavailable('The executor VM helper is unavailable.'))
+      } catch {
+        this.protocolFault('The executor VM helper emitted an invalid control response.')
         return
       }
       if (!this.pending || response.requestId !== this.pending.requestId) {
-        this.close(unavailable('The executor VM helper emitted an unexpected control response.'))
+        this.protocolFault('The executor VM helper emitted an unexpected control response.')
         return
       }
       const pending = this.pending
       this.pending = undefined
       clearTimeout(pending.timeout)
-      pending.resolve(response.payload)
+      const code = guestRuntimeFaultCode(response.payload)
+      if (code) {
+        reportExecutorFault('guest_control', code)
+        pending.reject(unavailable(`The executor guest reported ${code}.`))
+      } else {
+        pending.resolve(response.payload)
+      }
     }
   }
 }
