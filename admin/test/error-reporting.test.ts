@@ -123,7 +123,7 @@ test('expected failures do not spend the event budget and repeated faults dedupl
   const seen: ReturnType<typeof safeSentryEvent>[] = []
   const report = installBrowserErrorReporting({
     dsn: undefined,
-    maxReportsPerPage: 1,
+    maxReportsPerPage: 2,
     onEvent: (event) => seen.push(event),
   })
   assert.equal(report(new DOMException('aborted', 'AbortError'), 'stream'), false)
@@ -134,5 +134,7 @@ test('expected failures do not spend the event budget and repeated faults dedupl
   }
   assert.equal(report(new Error('first'), 'stream', { faultCode: 'thread_sse_outage' }), true)
   assert.equal(report(new Error('second'), 'stream', { faultCode: 'thread_sse_outage' }), false)
-  assert.equal(seen.length, 1)
+  assert.equal(report(new Error(), 'stream', { faultCode: 'events_sse_outage' }), true)
+  assert.equal(report(new Error(), 'router', { faultCode: 'route_error' }), false)
+  assert.equal(seen.length, 2)
 })
