@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 
@@ -77,6 +78,7 @@ const dropRevokedSession = async (
   try {
     await deps.publishSessionRevocation?.(sessionId)
   } catch (err) {
+    captureApiFault(err, 'auth', 'session_revocation_broadcast_failed', request)
     request.log.error({ err }, 'session_revocation_broadcast_failed')
   }
 }

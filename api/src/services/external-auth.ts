@@ -206,7 +206,9 @@ export const exchangeExternalAuthCode = async (
   }, oidcFetchOptions(options))
 
   if (!userInfoResponse.ok) {
-    throw new Error(`Provider ${provider.providerId} did not return user information`)
+    throw authorizationCodeExchangeError(
+      userInfoResponse.status, `Provider ${provider.providerId} did not return user information`,
+    )
   }
 
   const userInfo = (await userInfoResponse.json()) as UserInfoResponse

@@ -1,5 +1,7 @@
 import type { PgRealtimeTransport } from '@nessie/runtime'
 
+import { captureApiFault } from '../lib/api-faults.js'
+
 import {
   formatRealtimeGapEvent,
   formatSseEvent,
@@ -179,6 +181,12 @@ export const createConnectionHydration = (input: {
         // Never rethrow: one unreadable connection must not cost the rest of
         // the replica its recovery. Live delivery is restored for this one
         // either way, leaving it exactly as behind as it was before the attempt.
+        if (!input.threadSseConnections.has(connection)
+          || connection.response.writableEnded || connection.response.destroyed) {
+          connection.hydrating = false
+          continue
+        }
+        captureApiFault(error, 'realtime', 'realtime_replay_failed')
         finishThreadHydration(connection)
         logger.warn(
           { err: String(error), lane: 'thread', threadId: connection.threadId },
@@ -195,6 +203,12 @@ export const createConnectionHydration = (input: {
       try {
         await hydrateUserConnection(connection)
       } catch (error) {
+        if (!input.userSseConnections.has(connection)
+          || connection.response.writableEnded || connection.response.destroyed) {
+          connection.hydrating = false
+          continue
+        }
+        captureApiFault(error, 'realtime', 'realtime_replay_failed')
         finishUserHydration(connection)
         logger.warn(
           { err: String(error), lane: 'user', userId: connection.userId },

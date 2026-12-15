@@ -105,6 +105,7 @@ export type MutationSpy = Spy & { cookieIssued: boolean }
 export type UpstreamSpy = {
   billingConfirms: number
   localeWrites: string[]
+  localeReadStatus?: number
   localeWriteStatus?: number
 }
 
@@ -196,7 +197,7 @@ export const stubUoaUpstream = (
         spy.localeWrites.push(body.settings.locale)
         return json({ settings: { locale: body.settings.locale } }, spy.localeWriteStatus ?? 200)
       }
-      return json({ settings: {} })
+      return json({ settings: {} }, spy.localeReadStatus ?? 200)
     }
     throw new Error(`unexpected fetch: ${url}`)
   }) as typeof globalThis.fetch

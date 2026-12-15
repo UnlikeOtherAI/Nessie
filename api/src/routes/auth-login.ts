@@ -429,7 +429,8 @@ export const registerAuthLoginRoute = (
             try {
               await writeUoaLocale(uoaSession.accessToken, body.locale)
               uoaLocale = body.locale
-            } catch {
+            } catch (error) {
+              captureApiFault(error, 'auth_login', 'uoa_locale_write_failed', request)
               localeWriteFailed = true
             }
           }
@@ -438,7 +439,8 @@ export const registerAuthLoginRoute = (
               const savedLocale = await readUoaLocale(uoaSession.accessToken)
               const parsedLocale = UserPreferencesSchema.shape.language.safeParse(savedLocale)
               if (parsedLocale.success) uoaLocale = parsedLocale.data
-            } catch {
+            } catch (error) {
+              captureApiFault(error, 'auth_login', 'uoa_locale_read_failed', request)
               // A failed settings read must not prevent sign-in. The staged
               // cookie lets the signed-in client retry a failed write.
             }

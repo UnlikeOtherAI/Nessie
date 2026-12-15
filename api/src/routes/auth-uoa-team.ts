@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify'
 import { verifySessionToken } from '../auth/session.js'
 import { UoaTeamSwitchRequestSchema } from '../contracts/auth.js'
 import { parseInput, sendApiError } from '../lib/api.js'
+import { captureApiFault, suppressApiResponseFault } from '../lib/api-faults.js'
 import { clearRefreshCookie, readRefreshCookie } from '../lib/refresh-cookie.js'
 import {
   consumeRefreshToken,
@@ -140,6 +141,11 @@ export const registerAuthUoaTeamRoute = (
         return reply
       }
       if (error instanceof UoaSessionRefreshError) {
+        if (error.upstreamStatus === 429) {
+          suppressApiResponseFault(request)
+        } else {
+          captureApiFault(error.cause ?? error, 'auth_team_switch', 'uoa_team_switch_failed', request, 503)
+        }
         sendApiError(
           reply,
           503,
