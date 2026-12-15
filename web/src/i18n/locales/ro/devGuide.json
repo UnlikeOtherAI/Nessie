@@ -87,12 +87,16 @@
       "<strong>Your computers (Computerele dumneavoastră):</strong> lucrul dumneavoastră are prioritate. Preiau tichete ale echipei doar când le împrumutați.",
       "<strong>Shared with you (Partajate cu dumneavoastră):</strong> computerele altor persoane pe care le puteți folosi."
     ],
-    "columns": "Fiecare rând arată câte <strong>Coding sessions</strong> rulează din câte permite mașina (<strong>4 of 6 in use</strong>, adică 4 din 6 ocupate) și, dedesubt, <strong>Taking work</strong> (Preia lucru) sau de ce nu; dacă pot rula <strong>Builds</strong> (Compilări); și <strong>Load</strong> (Încărcarea), CPU și memoria. Încărcarea se citește cât timp pagina este deschisă; <strong>No reading</strong> (Nicio măsurătoare) înseamnă că mașina nu a raportat în ultimele 30 de secunde, adesea pentru că este offline. Alegeți <strong>Live load</strong> (Încărcare în direct) pentru valorile în direct ale tuturor mașinilor.",
+    "columns": "O pictogramă verde indică faptul că mașina este online. Fiecare rând arată câte <strong>Coding sessions</strong> rulează din câte permite mașina (<strong>4 of 6 in use</strong>, adică 4 din 6 ocupate) și, dedesubt, <strong>Taking work</strong> (Preia lucru) sau de ce nu; dacă pot rula <strong>Builds</strong> (Compilări); și <strong>Load</strong> (Încărcarea), CPU și memoria. Încărcarea se citește cât timp pagina este deschisă; <strong>No reading</strong> (Nicio măsurătoare) înseamnă că mașina nu a raportat în ultimele 30 de secunde, adesea pentru că este offline. Alegeți <strong>Live load</strong> (Încărcare în direct) pentru valorile în direct ale tuturor mașinilor.",
     "t3": "Secțiunea <strong>T3 Code</strong> din partea de jos listează conexiunile T3 Code pe care le folosește Dev, dacă fiecare este <strong>Connected</strong> (Conectată) și computerul pe care rulează (<strong>Runs on</strong>, Rulează pe).",
     "figure": {
       "alt": "Pagina Machines din Dev: mașinile echipei, computerele dumneavoastră și computerele partajate cu dumneavoastră, fiecare cu sesiunile de programare în uz, compilările și încărcarea, apoi conexiunile T3 Code.",
       "caption": "Capacitatea arată cât rulează fiecare mașină și de ce una nu preia lucru."
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Cu acces la Builderella al echipei, comparați procesorul și memoria rezervate cu utilizarea reală. Deschideți compilarea pentru a verifica pașii și așteptarea. Durata mare nu dovedește un blocaj. Cereți asistentului să investigheze. Oprirea necesită permisiune și confirmare separată. Resursele se eliberează după curățare. Compilarea partajată poate continua fără dvs. Dacă lipsesc măsurători, roagă un administrator să verifice conexiunea echipei și accesul tău la proiect și la computer. În conversația proiectului, întreabă directorul tehnic despre compilările proiectului. Doar tu vezi datele private din răspuns. Declanșatoarele private folosesc permisiunile proprietarului. Cele ale echipei folosesc permisiunile agentului și exclud calculatoarele private. Lucrul la un tichet nu oferă acces la compilări."
   },
   "availability": {
     "title": "Stabiliți când și cât lucrează o mașină",

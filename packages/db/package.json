@@ -27,6 +27,7 @@
     "test:issue-triage": "node --test --test-concurrency=1 --import tsx test/agent-visibility.test.ts"
   },
   "dependencies": {
+    "@nessie/error-reporting": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@prisma/client": "^6.19.3"
   }

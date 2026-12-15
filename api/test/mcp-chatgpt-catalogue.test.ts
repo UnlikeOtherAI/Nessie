@@ -48,7 +48,7 @@ async function withClient(connection: McpConnection, run: (client: Client) => Pr
 }
 
 test('ChatGPT registers only its fixed, annotated operations, even with every optional section enabled', async () => {
-  await withClient({ teams: [], tablesEnabled: true, contextIn() { throw new Error('unexpected admission') } }, async client => {
+  await withClient({ teams: [], scopes: [], tablesEnabled: true, contextIn() { throw new Error('unexpected admission') } }, async client => {
     const listed = await client.listTools()
     assert.deepEqual(listed.tools.map(tool => tool.name).sort(), [...names].sort())
     assert.doesNotMatch(client.getInstructions()!, /runner|section_get|team_target|checkout/i)
@@ -92,7 +92,7 @@ test('ChatGPT invokes the scoped action, projects its result, and rechecks secti
     } } },
   } as unknown as McpToolContext
   let calls = 0
-  await withClient({ teams: [], async contextIn(_team, section) {
+  await withClient({ teams: [], scopes: context.scopes, async contextIn(_team, section) {
     calls++
     assert.equal(section, 'comms')
     return admitted ? { context } : { error: 'Section access denied.', code: 'SECTION_DENIED' }
@@ -115,7 +115,7 @@ test('ChatGPT invokes the scoped action, projects its result, and rechecks secti
 
 test('ChatGPT rejects hidden arguments, remote file inputs, formula writes and action dispatch before admission', async () => {
   let calls = 0
-  await withClient({ teams: [], async contextIn() { calls++; return { error: 'unexpected', code: 'UNEXPECTED' } } }, async client => {
+  await withClient({ teams: [], scopes: [], async contextIn() { calls++; return { error: 'unexpected', code: 'UNEXPECTED' } } }, async client => {
     for (const [name, args] of [
       ['nessie_task_get', { taskId: contactId, includeWork: true }],
       ['nessie_task_attachment_add', { taskId: contactId, url: 'https://example.org/', filename: 'f', mime: 'text/plain' }],
@@ -152,7 +152,7 @@ test('ChatGPT document updates require the current revision of an ordinary edita
     },
     prisma: { agentCoreDocument: { findUnique: async () => core ? { agentId: contactId, role: 'instructions' } : null } },
   } as unknown as McpToolContext
-  await withClient({ teams: [], contextIn: async () => ({ context }) }, async client => {
+  await withClient({ teams: [], scopes: context.scopes, contextIn: async () => ({ context }) }, async client => {
     const update = () => client.callTool({ name: 'nessie_doc_update',
       arguments: { pageId: contactId, expectedRevision: 4, body: 'Project notes' } })
     for (const kind of ['file', 'package', 'spreadsheet']) {

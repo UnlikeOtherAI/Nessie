@@ -63,52 +63,52 @@ Additional review findings are a separate backlog until assigned.
 
 ## Status
 
-The plans landed in [PR 438](https://github.com/UnlikeOtherAI/Nessie/pull/438).
+The plans landed in PR 438.
 Implementation status on 10 September 2026:
 
-- **1/2 — Sol:** [PR 448](https://github.com/UnlikeOtherAI/Nessie/pull/448)
+- **1/2 — Sol:** PR 448
   landed as `c91064634` after all nine checks passed. Fenced handback, atomic
   completion and durable follow-up include a row-lock settlement barrier for
   a lost COMMIT acknowledgement.
-- **3 — Terra:** [PR 440](https://github.com/UnlikeOtherAI/Nessie/pull/440)
+- **3 — Terra:** PR 440
   landed as `688859ed3` after all nine CI checks passed. Scheduled retries now
   retain one occurrence owner, and an explicit pause cancels pending retries.
-- **4 — Terra:** [PR 447](https://github.com/UnlikeOtherAI/Nessie/pull/447)
+- **4 — Terra:** PR 447
   landed as `396900b3c` after all nine checks passed. Encrypted cursors, batched
   disclosure and indexed retrieval bound work per distinct run conversation;
   its remaining cost scales with conversation count, not message count.
-- **5 — Terra:** [PR 442](https://github.com/UnlikeOtherAI/Nessie/pull/442)
+- **5 — Terra:** PR 442
   landed as `31811ff51` after all nine CI checks passed. Chat cards and cold
   links open the exact task in the shared dialog with its current placement.
 - **6 — Terra:** entitled native and mirrored ticket search now uses the
   shared project-task query, disclosure-aware continuation paging, and the
   existing task dialog doorway. Turbo package tests and the headless
   search-to-dialog fixture passed locally.
-- **7 — Terra:** [PR 446](https://github.com/UnlikeOtherAI/Nessie/pull/446)
+- **7 — Terra:** PR 446
   landed as `c0f7dd3a0` after all nine checks passed. Board and sprint controls
   share effective project administration and remove stale controls after 403.
-- **8 — Terra:** [PR 453](https://github.com/UnlikeOtherAI/Nessie/pull/453)
+- **8 — Terra:** PR 453
   landed as `041855273` after all nine checks passed. Board/Docs failures offer
   Retry; headless verification and screenshot review cover the actual active
   project while its read is held.
-- **9 — Terra/Sol:** [PR 452](https://github.com/UnlikeOtherAI/Nessie/pull/452)
+- **9 — Terra/Sol:** PR 452
   landed as `975f1fc93` after all nine checks passed. Tenant enrollment,
   logout/account ownership and authorized call notification clicks have
   isolated browser coverage; final API/worker tests include database coverage.
-- **10 — Sol:** [PR 451](https://github.com/UnlikeOtherAI/Nessie/pull/451)
+- **10 — Sol:** PR 451
   landed as `e2e7276e9` after all nine checks passed. Structured utility extraction
   retains inference-wide private-source lineage and deployment billing.
-- **11 — Sol, partial:** [PR 444](https://github.com/UnlikeOtherAI/Nessie/pull/444)
+- **11 — Sol, partial:** PR 444
   landed as `bbb0b6386` after all nine checks passed. The active user directory
   reads UOA through a bounded, invalidation-safe cache. Existing durable
   profile/hierarchy copies remain explicit gaps. The
   [staged Sol handoff](../2026-09-10-uoa-authority-next-slices.md) covers the
   implementable upstream contracts and the audited Nessie migration.
-- **12 — Terra/coordinator:** [PR 449](https://github.com/UnlikeOtherAI/Nessie/pull/449)
+- **12 — Terra/coordinator:** PR 449
   landed as `51b48c18c` after all nine checks passed. Automatic and manual
   deployment share the exact verified-main-SHA gate, and Multi-Instance Smoke
   is required on `main`.
 
 The [ten additional findings](../../reviews/2026-09-09-additional-ten.md)
-landed in [PR 439](https://github.com/UnlikeOtherAI/Nessie/pull/439). They remain
+landed in PR 439. They remain
 a separate review backlog and do not expand the approved implementation scope.

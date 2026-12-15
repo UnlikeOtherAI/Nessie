@@ -302,7 +302,7 @@
     "computer": {
       "title": "Rulați-l cu Codex sau Claude Code de pe computerul dvs.",
       "intro": "Dacă Codex sau Claude Code este instalat și autentificat pe un computer pe care l-ați asociat cu Nessie, agentul dvs. poate răspunde prin el. Agentul își păstrează instrucțiunile, instrumentele și conversațiile în Nessie; programul de pe computerul dvs. scrie fiecare răspuns, folosind propriul plan OpenAI sau Anthropic.",
-      "before": "Înainte de a începe: instalați Nessie Computer pe acel computer și conectați-l la această echipă (vedeți <computers>Nessie Computer</computers>) și autentificați-vă în Codex sau Claude Code acolo. Nessie Computer oferă singur fiecare program autentificat echipei; comutatorul din fila AI este activat, dacă nu l-ați dezactivat.",
+      "before": "Înainte de a începe: instalați Nessie Computer pe acel computer și conectați-l la această echipă (vedeți <computers>Nessie Computer</computers>) și autentificați-vă în Codex sau Claude Code acolo.",
       "steps": [
         "Deschideți fila <strong>Despre</strong> a agentului și mergeți la <strong>Model</strong>.",
         "La <strong>Computerele dvs.</strong>, alegeți <strong>Codex pe</strong> sau <strong>Claude Code pe</strong>, urmat de numele computerului.",
@@ -317,7 +317,7 @@
       ],
       "notes": [
         "Solicitările și răspunsurile nu rămân pe computerul dvs.: merg la OpenAI (Codex) sau Anthropic (Claude Code), conform propriului dvs. plan. Nessie nu adaugă nicio taxă de inferență și nu folosește credite de echipă pentru ele.",
-        "Doar proprietarul computerului îl poate alege, pentru propriii agenți. Pentru un agent de echipă, colegii pot vorbi cu agentul pe computerul dvs. doar cât timp partajați acel computer cu toți membrii echipei.",
+        "Doar proprietarul computerului îl poate alege, pentru propriii agenți.",
         "Programul nu rulează niciodată singur instrumente. Le propune, iar Nessie le rulează cu permisiunile agentului, ca la orice alt model.",
         "Nu vi se cere o fereastră de context: programul o gestionează singur."
       ]

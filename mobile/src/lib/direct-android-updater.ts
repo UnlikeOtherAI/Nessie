@@ -42,7 +42,7 @@ const directReleaseAssetUrl = (value: unknown): string | null => {
   try {
     const url = new URL(value)
     return url.protocol === 'https:'
-      && url.hostname === 'github.com'
+      && url.hostname === 'build1.unlikeotherai.com'
       && url.pathname.startsWith('/UnlikeOtherAI/Nessie/releases/download/')
       ? url.toString()
       : null

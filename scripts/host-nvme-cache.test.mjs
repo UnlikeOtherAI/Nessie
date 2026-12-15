@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
-import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import {
-  pruneOldEntries,
   restoreWorkspace,
   saveWorkspace,
 } from '../.github/actions/install-dependencies/host-nvme-cache.mjs'
@@ -66,10 +65,12 @@ test('host NVMe workspace cache saves unpacked root node_modules and restores vi
       linkedCount: 0,
     })
 
-    // Prune cleans up legacy ws-*.tar files and keeps only the newest N entries.
-    writeFileSync(join(cacheDir, 'ws-legacy.tar'), 'old')
-    pruneOldEntries(cacheDir, 1)
-    assert.throws(() => lstatSync(join(cacheDir, 'ws-legacy.tar')))
+    // Other candidates can save concurrently while this job still uses its restored links.
+    utimesSync(join(cacheDir, `unpacked-v2-${key}`), 0, 0)
+    for (const otherKey of ['later-lockfile', 'another-lockfile']) {
+      assert.equal(saveWorkspace({ cacheDir, key: otherKey, workspaceRoot: srcWs }).saved, true)
+    }
+    assert.equal(readFileSync(join(dstWs, 'node_modules', 'lodash', 'index.js'), 'utf8'), 'module.exports = 42\n')
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

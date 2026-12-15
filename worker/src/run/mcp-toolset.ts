@@ -1,3 +1,4 @@
+import { captureWorkerRemoteFault } from '../instrument.js'
 import { analyticsCredential, analyticsToolPermitted, connectorToolInMode,
   buildAuthorizedTransport,
   sameFirstPartySource,
@@ -301,7 +302,8 @@ export const buildMcpToolset = async (
         authConfig: row.mcpInstance.catalogEntry.authConfig,
         secret,
       })
-    } catch {
+    } catch (error) {
+      captureWorkerRemoteFault(error, 'mcp_dispatch', 'invalid_transport_config')
       // Skip malformed transport configs rather than failing the whole sub-agent.
       continue
     }
@@ -354,6 +356,7 @@ export const buildMcpToolset = async (
       return await work()
     } catch (error) {
       if (isFatalToolExecutionError(error)) throw error
+      captureWorkerRemoteFault(error, 'mcp_dispatch', 'unexpected_dispatch_failure')
       const message = error instanceof Error ? error.message : String(error)
       return { inputSummary, output: `MCP dispatch error: ${message}`, success: false }
     }
@@ -514,11 +517,13 @@ export const buildMcpToolset = async (
         success: result.success,
       }
     } catch (error) {
+      const fatal = isFatalToolExecutionError(error)
+      if (!fatal) captureWorkerRemoteFault(error, 'mcp_dispatch', 'unexpected_dispatch_failure')
       if (transportInvoked) {
         await recordUsage(false)
         await recordMcpDisclosure()
       }
-      if (isFatalToolExecutionError(error)) throw error
+      if (fatal) throw error
       if (!target.deepWater && usedCredentialRef && await credentialRecovery.reject({
         instanceId: target.instanceId, credentialRef: usedCredentialRef,
       }, error)) {

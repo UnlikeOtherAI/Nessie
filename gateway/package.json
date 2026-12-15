@@ -12,6 +12,7 @@
     "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@nessie/error-reporting": "workspace:*",
     "@nessie/push": "workspace:*",
     "fastify": "^5.12.8"
   },

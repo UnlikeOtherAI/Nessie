@@ -302,7 +302,7 @@
     "computer": {
       "title": "Uruchom go na Codex lub Claude Code na swoim komputerze",
       "intro": "Jeśli Codex lub Claude Code jest zainstalowany i zalogowany na komputerze sparowanym z Nessie, twój agent może odpowiadać przy jego pomocy. Agent zachowuje swoje instrukcje, narzędzia i rozmowy w Nessie; program na twoim komputerze pisze każdą odpowiedź, korzystając z twojego własnego planu OpenAI lub Anthropic.",
-      "before": "Zanim zaczniesz: zainstaluj Nessie Computer na tym komputerze i połącz go z tym zespołem (zobacz <computers>Nessie Computer</computers>), a potem zaloguj się tam do Codex lub Claude Code. Nessie Computer sam udostępnia zespołowi każdy zalogowany program; jego przełącznik w karcie AI jest włączony, chyba że go wyłączyłeś.",
+      "before": "Zanim zaczniesz: zainstaluj Nessie Computer na tym komputerze i połącz go z tym zespołem (zobacz <computers>Nessie Computer</computers>), a potem zaloguj się tam do Codex lub Claude Code.",
       "steps": [
         "Otwórz kartę <strong>O agencie</strong> agenta i przejdź do <strong>Model</strong>.",
         "W sekcji <strong>Twoje komputery</strong> wybierz <strong>Codex na</strong> albo <strong>Claude Code na</strong>, a potem nazwę komputera.",
@@ -317,7 +317,7 @@
       ],
       "notes": [
         "Pytania i odpowiedzi nie zostają na twoim komputerze: trafiają do OpenAI (Codex) lub Anthropic (Claude Code) w ramach twojego własnego planu. Nessie nie dolicza opłaty za wnioskowanie i nie zużywa na nie kredytów zespołu.",
-        "Tylko właściciel komputera może go wybrać dla swoich agentów. Przy agencie zespołowym współpracownicy mogą rozmawiać z agentem na twoim komputerze tylko wtedy, gdy udostępniasz ten komputer wszystkim w zespole.",
+        "Tylko właściciel komputera może go wybrać dla swoich agentów.",
         "Program sam nie uruchamia narzędzi. Proponuje je, a Nessie uruchamia je z uprawnieniami agenta, tak jak w przypadku każdego innego modelu.",
         "Nie jesteś pytany o okno kontekstu: program zarządza nim sam."
       ]

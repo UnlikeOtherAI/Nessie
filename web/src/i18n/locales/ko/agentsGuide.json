@@ -302,7 +302,7 @@
     "computer": {
       "title": "내 컴퓨터의 Codex 또는 Claude Code로 실행하기",
       "intro": "Nessie와 연결한 컴퓨터에 Codex 또는 Claude Code가 설치되어 있고 로그인되어 있다면, 에이전트는 그 프로그램으로 답할 수 있습니다. 에이전트의 지침, 도구, 대화는 Nessie에 그대로 보관됩니다. 각 답변은 여러분이 가진 OpenAI 또는 Anthropic 요금제를 사용해 컴퓨터의 프로그램이 작성합니다.",
-      "before": "시작하기 전에: 그 컴퓨터에 Nessie Computer를 설치하고 이 팀과 연결하며(<computers>Nessie Computer</computers> 참고), 그곳에서 Codex 또는 Claude Code에 로그인하세요. Nessie Computer는 로그인된 각 프로그램을 팀에 자동으로 제공합니다. AI 탭의 스위치는 끄지 않았다면 켜져 있습니다.",
+      "before": "시작하기 전에: 그 컴퓨터에 Nessie Computer를 설치하고 이 팀과 연결하며(<computers>Nessie Computer</computers> 참고), 그곳에서 Codex 또는 Claude Code에 로그인하세요.",
       "steps": [
         "에이전트의 <strong>정보</strong> 탭을 열고 <strong>모델</strong>로 이동합니다.",
         "<strong>내 컴퓨터</strong>에서 <strong>Codex 사용</strong> 또는 <strong>Claude Code 사용</strong>을 고르고, 뒤에 컴퓨터 이름을 확인합니다.",
@@ -317,7 +317,7 @@
       ],
       "notes": [
         "프롬프트와 답변은 컴퓨터에 남지 않습니다. 여러분의 요금제에 따라 OpenAI(Codex) 또는 Anthropic(Claude Code)으로 전송됩니다. Nessie는 이에 대한 추론 수수료를 부과하지 않으며 팀 크레딧도 사용하지 않습니다.",
-        "컴퓨터의 소유자만 자신의 에이전트를 위해 그 컴퓨터를 고를 수 있습니다. 팀 에이전트의 경우, 팀원은 여러분이 그 컴퓨터를 팀 전체와 공유하고 있을 때에만 여러분의 컴퓨터에 있는 에이전트와 대화할 수 있습니다.",
+        "컴퓨터의 소유자만 자신의 에이전트를 위해 그 컴퓨터를 고를 수 있습니다.",
         "프로그램이 직접 도구를 실행하지는 않습니다. 도구를 제안하면 Nessie가 다른 모델과 마찬가지로 에이전트 자신의 권한으로 실행합니다.",
         "컨텍스트 창을 묻지 않습니다. 프로그램이 스스로 관리합니다."
       ]

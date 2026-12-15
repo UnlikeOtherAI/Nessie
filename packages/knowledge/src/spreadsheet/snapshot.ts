@@ -1,5 +1,6 @@
 import { Readable } from 'node:stream'
 
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import type { LedgerAttribution } from '@nessie/runtime'
 import type { KnowledgeInferenceOrigin } from '@nessie/schemas'
 import { canonicalHash, projectWorkbook } from '@nessie/spreadsheet'
@@ -13,6 +14,12 @@ import {
 } from './head.js'
 import type { SpreadsheetServiceDeps, SpreadsheetWriteActor } from './deps.js'
 import { readSpreadsheetInferenceOrigin, spreadsheetInferenceScope } from './inference-origin.js'
+
+const reportSnapshotRollbackFailure = (): void => {
+  captureNodeFault(new Error('Spreadsheet snapshot attachment cleanup failed'), {
+    component: 'knowledge', phase: 'spreadsheet_snapshot', faultCode: 'rollback_delete_failed',
+  })
+}
 
 /**
  * Durable versions — the safety net the whole design leans on.
@@ -152,13 +159,13 @@ export const createSpreadsheetSnapshot = async (
     // bytes are ours to release; a saved source still belongs to its version.
     await deps.fileService
       .delete(xlsxAttachment.attachment.id, input.organizationId, input.attribution, scope, { onlyUnreferenced: true })
-      .catch(() => undefined)
+      .catch(reportSnapshotRollbackFailure)
     throw error
   }
   if (!version) {
     await deps.fileService
       .delete(xlsxAttachment.attachment.id, input.organizationId, input.attribution, scope, { onlyUnreferenced: true })
-      .catch(() => undefined)
+      .catch(reportSnapshotRollbackFailure)
     throw new Error('Spreadsheet version could not be written')
   }
 
@@ -177,7 +184,9 @@ export const createSpreadsheetSnapshot = async (
     SPREADSHEET_ICALC_MIME,
     rendered.bytes,
     true,
-  ).catch(() => undefined)
+  ).catch((error: unknown) => {
+    captureNodeFault(error, { component: 'knowledge', phase: 'spreadsheet', faultCode: 'snapshot_preview_failed' })
+  })
 
   if (deps.publish) {
     await deps.publish('sheet.snapshot', {

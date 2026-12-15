@@ -87,12 +87,16 @@
       "<strong>Your computers (Jouw computers):</strong> je eigen werk gaat voor. Ze nemen alleen teamtickets aan als je ze uitleent.",
       "<strong>Shared with you (Met jou gedeeld):</strong> computers van anderen die je mag gebruiken."
     ],
-    "columns": "Elke rij toont hoeveel <strong>Coding sessions</strong> draaien van het aantal dat de machine toestaat (<strong>4 of 6 in use</strong>, dus 4 van 6 in gebruik) met daaronder <strong>Taking work</strong> (Neemt werk aan) of waarom niet; of er <strong>Builds</strong> mogen draaien; en de <strong>Load</strong> (Belasting), CPU en geheugen. De belasting wordt gelezen zolang de pagina open is; <strong>No reading</strong> (Geen meting) betekent dat de machine de afgelopen 30 seconden niets heeft gemeld, vaak omdat ze offline is. Kies <strong>Live load</strong> (Live belasting) voor de actuele metingen van alle machines.",
+    "columns": "Een groen pictogram geeft aan dat de computer online is. Elke rij toont hoeveel <strong>Coding sessions</strong> draaien van het aantal dat de machine toestaat (<strong>4 of 6 in use</strong>, dus 4 van 6 in gebruik) met daaronder <strong>Taking work</strong> (Neemt werk aan) of waarom niet; of er <strong>Builds</strong> mogen draaien; en de <strong>Load</strong> (Belasting), CPU en geheugen. De belasting wordt gelezen zolang de pagina open is; <strong>No reading</strong> (Geen meting) betekent dat de machine de afgelopen 30 seconden niets heeft gemeld, vaak omdat ze offline is. Kies <strong>Live load</strong> (Live belasting) voor de actuele metingen van alle machines.",
     "t3": "Het onderdeel <strong>T3 Code</strong> onderaan toont de T3 Code-verbindingen die Dev gebruikt, of elk <strong>Connected</strong> (Verbonden) is en op welke computer ze draait (<strong>Runs on</strong>, Draait op).",
     "figure": {
       "alt": "De pagina Machines van Dev: teammachines, jouw computers en met jou gedeelde computers, elk met bezette codesessies, builds en belasting, daarna de T3 Code-verbindingen.",
       "caption": "Capaciteit toont hoeveel elke machine draait en waarom er een geen werk aanneemt."
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Met toegang tot Builderella van je team vergelijk je gereserveerde CPU en geheugen met werkelijk gebruik. Open een build voor stappen en wachttijd. Een lange duur bewijst geen vastloper. Vraag je assistent om onderzoek. Stoppen vereist toestemming en aparte bevestiging. Na het opruimen komen middelen vrij. Een gedeelde build kan zonder jou doorgaan. Ontbreken er metingen? Vraag een beheerder de teamverbinding en je toegang tot het project en de computer te controleren. Vraag de CTO in de projectchat naar de builds van dat project. Alleen jij ziet de privégegevens in het antwoord. Privétriggers gebruiken de rechten van hun eigenaar. Teamtriggers gebruiken de rechten van de agent en sluiten privécomputers uit. Werken aan een ticket geeft geen toegang tot builds."
   },
   "availability": {
     "title": "Instellen wanneer en hoeveel een machine werkt",

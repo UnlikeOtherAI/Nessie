@@ -66,7 +66,7 @@ result are in `C:/Users/ondre/.nessie/testing/sms-country-first/durable-pricing`
 Focused fixture ESLint, Markdown structure and navigation-surface gates passed
 at the same revision. The mock purchase now retains its own country's quote.
 
-The preceding implementation's PR [#1161](https://github.com/UnlikeOtherAI/Nessie/pull/1161)
+The preceding implementation's PR #1161
 passed all required CI checks. Its recorded evidence was 13 focused SMS groups,
 24 screenshots, 2,363 Admin unit tests, 569 schema tests and focused email/Meta
 reader/composer checks at desktop and phone sizes. That is historical evidence,

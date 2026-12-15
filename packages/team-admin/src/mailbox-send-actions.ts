@@ -1,4 +1,5 @@
 import { hasEmailBodyMedia } from './email-body-media.js'
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import { createHash, randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
@@ -98,6 +99,11 @@ const preflightMailboxMime = (
 /** Abandoned SMTP claims are ambiguous, and must never become sendable again. */
 export const MAILBOX_SEND_STALE_CLAIM_WINDOW_MS = 2 * 60 * 1000
 
+const reportSmtpSettlementFailure = (error: unknown): never => {
+  captureNodeFault(error, { component: 'team-admin', phase: 'smtp', faultCode: 'smtp_settlement_failed' })
+  throw error
+}
+
 export const resolveStaleMailboxSendDispatches = async (
   prisma: PrismaClient,
   deps: { now?: () => Date } = {},
@@ -115,8 +121,13 @@ export const resolveStaleMailboxSendDispatches = async (
     const result = await prisma.mailboxSendAction.updateMany({
       where: { id: candidate.id, state: 'dispatching', claimedAt: { lt: staleAt } },
       data: { state: 'delivery_unknown', claimedAt: null, heldCiphertext: null },
-    })
+    }).catch(reportSmtpSettlementFailure)
     if (result.count === 1) settled.push(candidate)
+  }
+  if (settled.length > 0) {
+    captureNodeFault(new Error('Stale SMTP send claims transitioned to unknown'), {
+      component: 'team-admin', phase: 'smtp', faultCode: 'aged_delivery_unknown',
+    })
   }
   return settled
 }
@@ -208,7 +219,7 @@ export const dispatchMailboxSendAction = async (
     if (error instanceof MailboxCredentialMissingError) {
       await prisma.mailboxSendAction.updateMany({
         where: { id: action.id, state: 'dispatching' }, data: { state: 'ready', claimedAt: null },
-      })
+      }).catch(reportSmtpSettlementFailure)
       await markMailboxNeedsReauthorization(prisma, input.connection.id, input.connection)
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
     }
@@ -230,7 +241,7 @@ export const dispatchMailboxSendAction = async (
     await prisma.mailboxSendAction.updateMany({
       where: { id: action.id, state: 'dispatching' },
       data: { state: 'ready', claimedAt: null },
-    })
+    }).catch(reportSmtpSettlementFailure)
     throw error
   }
   await transmitClaimedMailboxSend(prisma, {

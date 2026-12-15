@@ -1,6 +1,6 @@
 # Page assistant locale evidence
 
-The Before/After images remain embedded in [PR #1625](https://github.com/UnlikeOtherAI/Nessie/pull/1625)
+The Before/After images remain embedded in PR #1625
 with immutable links to revision `a46adc2a7678e575d190cfed6f83edb8e465ab4d`.
 They are not stored in the current tree; screenshot evidence follows
 [the pull request screenshot standard](../../../standards/pull-request-screenshots.md).

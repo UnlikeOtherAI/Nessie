@@ -3,6 +3,7 @@ import { reconcileParkedCards } from '@nessie/worker/parked-card'
 import { sweepWorkflowExecutionIdentityFailures } from './workflow-execution-recovery.js'
 import { createMaintenanceTimers } from './maintenance-timers.js'
 import { sweepAppConnectionContinuations } from './app-connection-continuation.js'
+import { captureApiFault } from '../lib/api-faults.js'
 import type { PrismaClient } from '@prisma/client'
 import type { FileService, HumanAuthorityAdmission } from '@nessie/runtime'
 import { cleanupTicketCommentPublications, sweepQueuedWorkflowRuns } from '@nessie/team-admin'
@@ -58,7 +59,8 @@ const runApprovalSweep = async (
       await sweepExpiredCrmCreateChallenges(prisma)
       if (fileService) await cleanupTicketCommentPublications(prisma, fileService, new Date(), realtime?.realtimeHub)
     })
-  } catch {
+  } catch (error) {
+    captureApiFault(error, 'maintenance', 'expired_approvals_sweep_failed')
     console.error('[approval-sweep] Failed to sweep expired approvals')
   }
 }
@@ -93,7 +95,8 @@ export const runRefreshCredentialSweep = async (
       await prisma.mailboxShareRequest.deleteMany({ where: expired })
       await prisma.gmailMailboxTransfer.deleteMany({ where: expired })
     })
-  } catch {
+  } catch (error) {
+    captureApiFault(error, 'maintenance', 'expired_refresh_credentials_sweep_failed')
     console.error(
       initial
         ? '[refresh-credential-sweep] Initial credential cleanup failed'
@@ -117,7 +120,8 @@ const runAgentCardSweep = async (
       await sweepExpiredAgentCards({ ...realtime, prisma })
       await sweepAppConnectionContinuations(prisma, { ...realtime, prisma }, humanAuthority)
     })
-  } catch {
+  } catch (error) {
+    captureApiFault(error, 'maintenance', 'expired_agent_cards_sweep_failed')
     console.error('[agent-card-sweep] Failed to expire lapsed cards')
   }
 }
@@ -129,7 +133,8 @@ const runPushSurfaceSweep = async (
   try {
     await withSweepLock(lockPool, PUSH_SURFACE_SWEEP_LOCK, () =>
       sweepStalePushSurfacePresence(prisma))
-  } catch {
+  } catch (error) {
+    captureApiFault(error, 'maintenance', 'stale_push_surfaces_sweep_failed')
     console.error('[push-surface-sweep] Failed to remove stale push surfaces')
   }
 }
@@ -141,7 +146,8 @@ const runLocalInferenceTransportSweep = async (
   try {
     await withSweepLock(lockPool, LOCAL_INFERENCE_TRANSPORT_SWEEP_LOCK, () =>
       sweepExpiredLocalInferenceTransport(prisma))
-  } catch {
+  } catch (error) {
+    captureApiFault(error, 'maintenance', 'expired_local_inference_transport_sweep_failed')
     console.error('[local-inference-sweep] Failed to erase expired transport data')
   }
 }

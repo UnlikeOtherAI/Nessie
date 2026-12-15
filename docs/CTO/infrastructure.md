@@ -1,0 +1,80 @@
+# What needs building for the CTO
+
+The [CTO brief](CTO.md) describes the intended experience. This audit separates changes to instructions and configuration from work that needs code. It covers Nessie `1dbcf69b86` on Maxis on 15 December 2026. The six reviews traced source. The acceptance cases below still need to be run in the product.
+
+**Start with one conversation that survives an interruption.** A person chooses whether to discuss their existing idea or ask for alternatives. They leave, receive one message, return to the same discussion, agree a design, and open the result from Project Docs. They should be able to do all of this before connecting a computer.
+
+## 1. Make the guidebook reachable
+
+**Reuse.** A test team can configure a shared agent. The [recruit registry](../../packages/team-admin/src/recruits/registry.ts) already supports an always-read skill, and [run admission](../../worker/src/run/execute/run-skill-admission.ts) checks published versions. Use a short index for the first conversation and skill selection. Publish optional pages for research, architecture, planning, tooling, model choice and delivery. Require only pages essential to every hire. Missing optional guidance should affect only that task.
+
+**Build.** Add a stable work-team recruit key, registry entry and [translated Agent Store row](../../admin/src/components/features/agent-store/AgentStoreProvided.tsx). Carry install and after-import guidance through the [built-in mapper](../../packages/team-admin/src/agent-templates/built-in.ts) so the [first conversation](../../admin/src/components/features/recruits/useFirstAgentConversation.ts) opens on hire. The [hire service](../../packages/team-admin/src/recruits/hire.ts) refuses a custom agent with the same name. Let the person choose an eligible existing CTO or a different name. Preserve the existing agent and its settings.
+
+The [setup reader](../../packages/team-admin/src/recruits/setup.ts) finds a project channel. Add a way to return to the specific proposal and selected project. Transfer only an authorised reference when moving from a private chat into a shared room. Recheck access and the [project operator requirements](../../worker/src/run/project-operator-admission.ts) when the person returns. An agent can advise while a protected action waits for its owner.
+
+**Prove it.** Hire twice in one team and once in another. Check that the teams have independent agents. Withdraw a required guide, restore it, then remove an optional module. Ask a vague question and a fully specified one. Only the first should prompt the choice of approach. Revoke board access before resuming in the project and confirm no private message or unauthorised edit crosses over.
+
+## 2. Return the research and save the decision
+
+**Reuse.** [Web research](../../worker/src/run/web-gathering-catalog.ts) can check current primary sources. Use [durable subtasks](../../worker/src/run/subtask-tools.ts) for a long investigation. The [return path](../../worker/src/run/delegation/return.ts) already resumes the original thread. Eligible [voice conversations](../../api/src/services/voice/voice-agent-target.ts) can carry recent messages and save a [transcript and summary](../../api/src/services/voice/voice-transcript-batches.ts). Dictation only enters text. [Compose](../../worker/src/run/pa-tools/knowledge-compose.ts) and [edit](../../worker/src/run/pa-tools/knowledge-edit.ts) can maintain a versioned page in [Project Docs](../../admin/src/pages/project/ProjectDocsTab.tsx).
+
+**Build.** Bind the question, citations, recommendation, requester, destination, project if known and current revision to recoverable work. A delegated return runs with `interactive: false`, so the [interactive reply push](../../worker/src/run/execute/reply-push.ts) skips it. Save one ready reply and queue one eligible notification linked to that reply. Respect mute, current access and source restrictions. Preserve a failed search and its retry point. Reuse the existing call control where available and keep text available throughout.
+
+Confirm which proposal was agreed and which page to change. Recheck destination, source disclosure and base version at write time. If someone edited the architecture while research was running, show the difference and reconcile it before saving. Keep the existing human review for shared publication.
+
+**Prove it.** Restart during research and replay its completion. Expect one message, at most one eligible push and working re-entry. Drop a call, continue in chat and revise the same page. Refuse stale consent and an inaccessible project. Check a muted requester and a person who lost access before return.
+
+## 3. Turn the design into work
+
+**Reuse.** In a bound project conversation, a [granted shared agent](../../worker/src/run/execute/run-tool-admission.ts) can list and read tickets, [edit existing work](../../packages/team-admin/src/project-task-update.ts), update Checklist and Evals and place a child under a same-board epic. Follow [project management guidance](../platform-skills/project-management/SKILL.md) selectively. Assignment and column changes can start work, so leave them alone during refinement. A read-only mirror can reject an edit. Show the proposed change where the person can act.
+
+Start with existing release dates, calendar events and documents. Link the decision and blockers in the ticket. Use the team's [iterations](../../api/src/routes/iterations.ts) where applicable. A deadline, a sprint and permission to release are separate decisions.
+
+**Build.** Bring project-scoped ticket search by key or text and [linking an existing document](../../api/src/mcp/tools/task-document-links.ts) into the shared CTO's tools. Paired MCP already exposes these operations under its own permissions. Enforce project membership and the source and destination checks again in chat. A separate dependency record becomes necessary when Nessie needs to decide automatically that a predecessor is complete. Bind acceptance evidence to the agreed criteria and tested revision before using it to advance work. An editable Eval tick alone cannot prove a result.
+
+**Prove it.** Ask for a technical refinement by ticket key. Keep the original ticket, unrelated criteria, column and assignee. Return after a decision changes and find its latest version. Refuse a restricted attachment. Give the CTO a slipping milestone and ask what to defer. Repeat without a release date and expect an order without an invented deadline.
+
+## 4. Make a model choice that can actually run
+
+**Reuse.** An authorised person can set up [scheduled work](../../worker/src/run/schedule-tools.ts) with two weekdays and a time zone in conversation. Reuse that recurring task for public release research. A [ticket run](../../worker/src/run/execute/ticket-work-setup.ts) cannot create it. Keep the dated finding separate from live machine eligibility.
+
+| What the CTO can learn | What this proves |
+| --- | --- |
+| Official release notes and model documentation | A provider announced a model, its intended use and the terms it publishes. |
+| [Personal subscription adapters](../../packages/model-subscriptions/src/adapters.ts) for Kimi and GLM | An eligible owner can fund agent inference through supported subscriptions. This alone grants no coding-session access. |
+| [Computer quota data](../../packages/executor-manage/src/executor-monitor.ts) | Some owners can inspect remaining allowance. The same account on two machines still has one allowance. An unknown allowance stays unknown. |
+| [Native coding-session list and start](../../worker/src/run/ticket-work-coding-sessions.ts) | A granted Claude Code or Codex connection can offer model and effort choices and record a reason. Local profile selection respects owner policy. Use only advertised options. |
+| [Dev T3 launch](../../packages/mcp-manage/src/dev-t3-client.ts) | The current launch passes project, title, message and request ID. Seeing an instance and model in a response does not let the CTO choose them. The [broker](../plans/2026-11-07-t3-coding-sessions/mcp-tools.md) has separate grants. |
+
+**Build.** Give the agent a current, permission-filtered list of machine, provider instance, model and supported effort combinations, with observation time, capacity and comparable allowance where available. Use opaque identifiers and keep credentials on the computer. Carry the choice and [reason](../../worker/src/run/ticket-coding-model-guidance.ts) through Dev dispatch, validate again before spending and return the actual selection and result. Distinguish listed, currently permitted and successfully exercised. Verify each provider independently, including Gemini. Collect useful comparisons from similar completed work. Include time to acceptance, retries, cost where measured and defects found in review.
+
+**Prove it.** Run the twice-weekly check across a restart. A newly announced model absent from the live list remains unavailable. Give the CTO two Codex and two Claude accounts with different grants and a duplicate login on another machine. Do not double-count capacity or leak the account owner. Compare a translation edit with an equally small permission change. Confirm a revoked choice is refused, an explicit user choice is honoured and a lost launch receipt never creates a second session.
+
+## 5. Execution and recovery in T3
+
+**Reuse.** [Dev](../standards/dev-section.md) discovers connected environments and can start, read, wait, send to and interrupt a [ticket-linked thread](../../worker/src/run/dev-thread-tools.ts). The [authority check](../../worker/src/run/dev-thread-authority.ts) requires live ticket work and the right Accounts grant for an ordinary shared CTO. A person still signs in and answers protected prompts in T3. The [existing ticket start](../../api/src/routes/ticket-work.ts) checks assignment and board rules. A design discussion confers no launch permission.
+
+**Build.** Tie each authorised start to the selected project and repository, workspace, role, current assignment and work generation. Keep one active writer across native and T3 work for that change. Reuse the original request identifier after an ambiguous launch. Reconcile the thread before failover. Carry questions, interruptions and results into the [durable ticket wake path](../../worker/src/control/ticket-work-session-wake.ts) once. Let the CTO answer ordinary engineering questions and route protected decisions to the person who can act.
+
+Extend the [delivery gate](../../worker/src/run/ticket-work-delivery.ts) to consume independently verified T3 evidence. Check the actual forge, repository, base, PR and head. A thread role alone cannot make a reviewer read-only. A URL in tool output cannot prove a merge. Keep Testing, approval, merge and deployment distinct. Nessie's [Forgejo queue](../standards/forgejo.md) needs its own candidate and production receipts. The [native pilot](factory-contract.md) documents failure drills to apply to equivalent T3 actions.
+
+**Prove it.** Launch from a live granted T3 environment and observe the same thread in Dev and T3. Lose the response, restart and recover exactly one writer. Revoke the grant, then replay an old result. Check that a reviewer can report a broken recovery path on a green PR without writing to it. Push a fix and verify that the old approval and checks cannot satisfy the new head.
+
+## 6. See and investigate Builderella work
+
+**Reuse.** An owner can already expose a reviewed [local MCP server](../standards/executor-local-mcp.md) in a compatible machine-bound run. That requires its own permission. A missing report means the installation is unknown. A working CLI, a reachable controller and an enrolled worker are three different facts. The [Nessie monitor](../../api/src/routes/executor-monitor.ts) samples host activity. The [Dev build setting](../../packages/executor-manage/src/dev-machine-state.ts) describes when the computer may accept work. Neither measures resources reserved by Builderella.
+
+In read-only checks on Maxis, Builderella returned nine enrolled workers and a quiet-output finding. That observation says nothing about how many a particular Nessie team may see. The [Builderella MCP catalogue](https://github.com/UnlikeOtherAI/builderella/blob/091ecd0df3e36d98d67c3b5adc6901a312f5a98b/crates/bella-mcp/src/tools/mod.rs) exposes fleet capacity, findings and individual job checks. Findings omit healthy jobs. The [CLI](https://github.com/UnlikeOtherAI/builderella/blob/091ecd0df3e36d98d67c3b5adc6901a312f5a98b/docs/cli.md) can list all active jobs with attempt start times and reservations. Use the controller's current measurements of available capacity. Reservations and host utilisation answer different questions.
+
+**Build.** Project the authorised data into Dev and MCP through the same narrow interface. Bind a controller and stable worker ID to the correct Nessie Computer. Verify visibility for the selected team, computer and build project before returning rows or totals. Keep controller credentials, command lines, environment and unrestricted logs out of the agent context. A matching host name grants nothing. Show queue time separately from the current attempt, timestamp observations and keep stale data out of live availability.
+
+Support a deliberate stop and a separate request to investigate. Validate the current attempt and caller's authority for the job. For shared work, distinguish releasing one consumer from stopping everyone's build. Track cancellation, cleanup and reservation release separately. Pausing Dev or ending an MCP wait cannot confirm a stopped build. Let the agent [check back](../../packages/runtime/src/builtin-schedule-tools.ts) on a known job. For unattended follow-up, persist the job, snapshot, work generation and consumer reference. Reconcile after reconnect and wake the existing ticket once per meaningful transition.
+
+**Prove it.** Render two five-hour builds with different last-output times. Ask an agent about the quiet one and check that neither stops. With two consumers, release one and confirm the other continues. Exercise a permitted cancellation on disposable work, observe cleanup and confirm that resources return. Replay old events after a restart. Repeat from another team and a machine with the same name but a different ID. Neither may reveal the build or act on it.
+
+## Order of work
+
+1. **First conversation.** Test the guidebook on an existing shared test agent while the recruit and return path are built. Make research, voice or text discussion, one saved decision and a link back work together.
+2. **First plan.** Refine an existing ticket from that decision. Preserve user edits and respect any release date. Add the twice-weekly research task through the authorised conversation. Keep all of this usable with no development machine.
+3. **First development task.** In parallel with the planning work, expose current machine and model choices and read-only build visibility. Verify one authorised T3 start, the actual model used, one Builderella job and recovery from a lost response. Exercise stop separately.
+4. **First handoff.** Use independent review and current acceptance evidence to hand back something the person can test. Only expand to unattended dependencies, merge or release where the team wants them and the target's checks work.

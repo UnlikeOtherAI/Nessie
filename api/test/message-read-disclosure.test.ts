@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { canUserReadDisclosureBasis, DEV_SECTION_SCOPE, resolveRoomSharedMessages } from '@nessie/runtime'
 import { sharedAgentDmKey } from '@nessie/schemas'
 
 import {
@@ -14,6 +15,52 @@ import { ThreadMessageRecordSchema } from '../src/contracts/messaging.js'
 import { seed } from './disclosure-read-fixtures.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
+
+runDatabaseTest('Dev revocation withholds a published build reply even with a room grant', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  t.after(async () => {
+    await prisma.organization.deleteMany({ where: { name: `disclosure-org-${suffix}` } })
+    await prisma.user.deleteMany({ where: { email: { contains: suffix } } })
+    await prisma.$disconnect()
+  })
+  const { agentId, organizationId, teamId, channelId, threadId, insiderId, outsiderId, projectId } =
+    await seed(prisma, suffix)
+  await prisma.project.update({ where: { id: projectId }, data: { visibility: 'public' } })
+  const content = 'The release worker has two jobs.'
+  const basis = [{ scopeType: DEV_SECTION_SCOPE, scopeId: teamId }, { scopeType: 'project', scopeId: projectId }]
+  const post = await prisma.message.create({
+    data: { threadId, agentId, role: 'assistant', content, metadata: { detail: content },
+      basisScopes: { create: basis.map(scope => ({ ...scope, organizationId })) } },
+    include: messageInclude,
+  })
+  const feed = async (viewerUserId: string) => (await listThreadMessages(prisma, threadId, {
+    organizationId, teamId, viewerUserId, personDisplays: { resolve: async () => [], invalidateOrganization() {} },
+  })).data.find(row => row.id === post.id)
+  const subject = { agentId, basis, messageId: post.id }
+  const deliver = () => canUserReadDisclosureBasis(prisma,
+    { ...subject, channelId, organizationId, userId: outsiderId })
+  const before = await feed(outsiderId)
+  assert.equal(before?.content, content)
+  assert.equal(before?.restrictedSources, undefined)
+  assert.equal(await deliver(), true)
+  await prisma.disclosureGrant.create({ data: { audienceId: channelId, audienceKind: 'channel',
+    grantedByUserId: insiderId, messageId: post.id, organizationId } })
+  const deny = await prisma.teamSectionRule.create({
+    data: { teamId, subject: outsiderId, section: 'dev', allowed: false },
+  })
+  assert.equal((await feed(insiderId))?.content, content)
+  const denied = await feed(outsiderId)
+  assert.equal(denied?.restricted, true)
+  assert.equal(JSON.stringify(denied).includes(content), false)
+  assert.equal((await mapMessageRecordWithAttachments(prisma, post, {
+    channelId, organizationId, teamId, userId: outsiderId,
+  })).restricted, true)
+  assert.equal(await deliver(), false)
+  assert.equal((await resolveRoomSharedMessages(prisma, { organizationId, channelId, messages: [subject] })).size, 0)
+  await prisma.teamSectionRule.deleteMany({ where: { teamId, subject: deny.subject, section: 'dev' } })
+  assert.equal((await feed(outsiderId))?.content, content)
+})
 
 runDatabaseTest('the thread feed echoes retry keys only on readable posts by the viewer', async (t) => {
   const prisma = new PrismaClient()

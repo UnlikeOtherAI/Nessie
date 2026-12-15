@@ -1,3 +1,4 @@
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import type { Pool } from 'pg'
 import { QUEUE_NOTIFY_CHANNEL } from '@nessie/db'
 
@@ -147,10 +148,18 @@ export class PgQueueProvider implements QueueProvider {
         WHERE id = $1
           AND attempt = $2
           AND status = 'processing'
-        RETURNING pg_notify($5, topic)
+        RETURNING status, pg_notify($5, topic)
       `,
       [claim.id, claim.attempt, reason ?? null, retryAfterMs, QUEUE_NOTIFY_CHANNEL],
-    )
+    ).catch((error: unknown) => {
+      captureNodeFault(error, { component: 'runtime', phase: 'queue', faultCode: 'nack_failed' })
+      throw error
+    })
+    if (result.rows[0]?.status === 'dead') {
+      captureNodeFault(new Error('Queue job exhausted its attempts'), {
+        component: 'runtime', phase: 'queue', faultCode: 'job_dead_lettered',
+      })
+    }
 
     return this.settled('nack', claim, result.rowCount ?? 0)
   }

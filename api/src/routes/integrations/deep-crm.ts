@@ -1,3 +1,4 @@
+import { captureApiFault } from '../../lib/api-faults.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
   DEEP_CRM_PRODUCT_SLUG,
@@ -48,6 +49,7 @@ const sendSyncFailure = (reply: FastifyReply, error: DeepCrmSyncFailure): Fastif
     case 'deepcrm_unreachable':
     case 'deployment_fault':
     case 'malformed_list':
+      captureApiFault(error, 'integration_sync', 'deep_crm_sync_failed', reply.request, 503)
       // The projection is untouched; the reason says which remedy applies.
       return sendApiError(reply, 503, 'DEEP_CRM_UNAVAILABLE', error.message, undefined, { reason: error.reason })
   }

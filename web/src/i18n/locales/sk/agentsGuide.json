@@ -302,7 +302,7 @@
     "computer": {
       "title": "Spúšťajte ho cez Codex alebo Claude Code na vašom počítači",
       "intro": "Ak je Codex alebo Claude Code nainštalovaný a prihlásený na počítači, ktorý ste spárovali s Nessie, môže váš agent odpovedať cez neho. Agent si svoje pokyny, nástroje a konverzácie drží v Nessie; program na vašom počítači napíše každú odpoveď s využitím vášho vlastného plánu OpenAI alebo Anthropic.",
-      "before": "Predtým, než začnete: nainštalujte Nessie Computer na ten počítač a pripojte ho k tomuto tímu (pozri <computers>Nessie Computer</computers>) a prihláste sa tam do Codex alebo Claude Code. Nessie Computer ponúkne každý prihlásený program tímu sám od seba; jeho prepínač v karte AI je zapnutý, pokiaľ ste ho nevypli.",
+      "before": "Predtým, než začnete: nainštalujte Nessie Computer na ten počítač a pripojte ho k tomuto tímu (pozri <computers>Nessie Computer</computers>) a prihláste sa tam do Codex alebo Claude Code.",
       "steps": [
         "Otvorte kartu <strong>Info</strong> agenta a prejdite na <strong>Model</strong>.",
         "V časti <strong>Vaše počítače</strong> vyberte <strong>Codex na</strong> alebo <strong>Claude Code na</strong>, za ktorým nasleduje názov počítača.",
@@ -317,7 +317,7 @@
       ],
       "notes": [
         "Výzvy a odpovede nezostávajú na vašom počítači: idú k OpenAI (Codex) alebo Anthropic (Claude Code) v rámci vášho vlastného plánu. Nessie si za ne neúčtuje poplatok za inferenciu a na ne nepoužíva kredity tímu.",
-        "Počítač môže vybrať iba jeho vlastník, pre svojich vlastných agentov. Pri tímovom agentovi môžu jeho členovia hovoriť s agentom na vašom počítači iba vtedy, keď ten počítač zdieľate so všetkými v tíme.",
+        "Počítač môže vybrať iba jeho vlastník, pre svojich vlastných agentov.",
         "Program nikdy nespúšťa nástroje sám. Navrhne ich a Nessie ich spustí s vlastnými oprávneniami agenta, ako pri každom inom modeli.",
         "Nežiada sa od vás kontextové okno: program si ho spravuje sám."
       ]

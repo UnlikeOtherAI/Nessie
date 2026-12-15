@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import type { ConfigurableTeamSection } from '@nessie/schemas'
 import { UoaRosterIdentityError } from '@nessie/team-admin'
 import type { T3CatalogToolServices } from '@nessie/executor-manage'
@@ -132,7 +133,8 @@ const runAdmittedTool = async (
       return toolResult({ code: 'UOA_SESSION_REQUIRED',
         error: 'Sign in with UnlikeOtherAI and reconnect this agent to read ticket people.' }, true)
     }
-    // Log the fault locally. An upstream error string can contain another tenant's data.
+    // Report the fault through the scrubber and keep the caller's response generic.
+    captureApiFault(error, 'mcp', 'tool_execution_failed')
     console.error(`[mcp] tool ${tool.name} failed`, error)
     return toolResult({ error: `The \`${tool.name}\` call failed. The failure was logged.` }, true)
   }
@@ -174,10 +176,11 @@ const inputInvalid = (name: string, section: SectionId, error: unknown): CallToo
 const registerTool = (
   server: McpServer, tool: Omit<McpToolDefinition, 'run'>,
   run: (input: Record<string, unknown>) => Promise<CallToolResult>,
+  strictInput = false,
 ) => server.registerTool(tool.name, {
   annotations: { ...toolAnnotations(tool.effectForInput ? 'delete' : tool.effect), ...(tool.openWorld ? { openWorldHint: true } : {}) },
   description: tool.description,
-  inputSchema: tool.inputSchema,
+  inputSchema: strictInput ? z.object(tool.inputSchema).strict() : tool.inputSchema,
   ...(tool.outputSchema ? { outputSchema: tool.outputSchema } : {}),
   title: tool.title,
 }, run)
@@ -247,8 +250,10 @@ export const buildNessieMcpServer = (
   }>()
   for (const { access, id: sectionId, tools } of sections) {
     for (const tool of tools) {
+      // The SDK strips unknown fields from a raw shape before dispatch. Keep
+      // build reads strict at both the direct and runner boundaries.
       const registered = registerTool(server, { ...tool, inputSchema: { ...tool.inputSchema, ...teamInput } },
-        input => runTool(access, connection, tool, input))
+        input => runTool(access, connection, tool, input), sectionId === 'builds')
       sectionTools.set(tool.name, { access, section: sectionId, tool, registered })
     }
   }

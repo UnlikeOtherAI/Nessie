@@ -2,7 +2,7 @@ import { NativeDictation } from './src/components/NativeDictation'
 import { DictationPaletteProvider } from './src/components/DictationSurface'
 import { nativeConsentCallbackUrl } from '@nessie/schemas/team-interface'
 import { parseNativeHostedLink } from '@nessie/schemas/native-hosted-link'
-import { reportShellFailure } from './src/lib/error-reporting'
+import { reportMobileFault } from './src/lib/error-reporting'
 import { createNativeLinkSharer, linkShareRequestId, linkShareResultScript, nativeLinkShareContent, parseLinkShareMessage } from './src/lib/native-link-share'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import {
@@ -686,12 +686,13 @@ const Shell = (): React.JSX.Element => {
           onCachePreparing={bootRecovery.noteDocumentPreparing}
           onError={(event) => {
             if (!isCancelledNativeLoad(event.nativeEvent.code)) {
-              reportShellFailure(new Error(event.nativeEvent.description), 'webview.load')
+              reportMobileFault('webview_boot_exhausted', new Error(event.nativeEvent.description))
               bootRecovery.noteLoadFailure()
             }
           }}
           onHttpError={(event) => {
-            reportShellFailure(new Error(`WebView HTTP ${event.nativeEvent.statusCode}`), 'webview.http')
+            const status = event.nativeEvent.statusCode
+            if (status >= 500 && status < 600) reportMobileFault('webview_http_failed', undefined, status)
             if (isMainDocumentHttpError(event.nativeEvent.url, loadingUrl.current)) bootRecovery.noteLoadFailure()
           }}
           onLoadEnd={() => {
@@ -714,10 +715,16 @@ const Shell = (): React.JSX.Element => {
             bootRecovery.noteLoadStart()
           }}
           onMessage={onMessage}
-          onRenderProcessGone={() => {
+          onContentProcessDidTerminate={() => {
             teamPicker.retire()
-            reportShellFailure(new Error('WebView process terminated'), 'webview.process')
-            kelpie.retire(); bootRecovery.remountWebView()
+            kelpie.retire()
+            bootRecovery.remountWebView()
+          }}
+          onRenderProcessGone={({ nativeEvent }) => {
+            teamPicker.retire()
+            if (nativeEvent.didCrash) reportMobileFault('webview_renderer_crash')
+            kelpie.retire()
+            bootRecovery.remountWebView()
           }}
           onOpenWindow={linkNavigation.onOpenWindow}
           onShouldStartLoadWithRequest={linkNavigation.onShouldStartLoadWithRequest}

@@ -734,7 +734,8 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "!test/**", "!**/*.test.*", "!**/*.spec.*"],
-      "outputs": ["dist/**", "build/**"]
+      "outputs": ["dist/**", "build/**"],
+      "env": ["VITE_SENTRY_DSN", "VITE_WEB_SENTRY_DSN", "VITE_SENTRY_RELEASE", "VITE_SENTRY_ENVIRONMENT"]
     },
     "@nessie/api#build": {
       "dependsOn": ["^build"],
@@ -752,6 +753,7 @@
         "VITE_PRODUCT_ANALYTICS_ENDPOINT",
         "NESSIE_ADMIN_PUBLIC_URL",
         "NESSIE_ADMIN_ORIGIN",
+        "VITE_SENTRY_ENVIRONMENT",
         "NESSIE_MEMBER_MANAGEMENT_E2E_FIXTURE",
         "NESSIE_APP_CONNECT_SCOPE_E2E_FIXTURE",
         "NESSIE_AGENT_PROPOSAL_CARD_E2E_FIXTURE",
@@ -1630,6 +1632,10 @@
     },
     "test:conversation-control": {
       "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL"]
+    },
+    "test:dev-builds": {
+      "dependsOn": ["^build"], "outputs": [], "cache": false,
+      "env": ["DATABASE_URL", "TZ"]
     },
     "test:dev-machines": { "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:executor-session-starts": {

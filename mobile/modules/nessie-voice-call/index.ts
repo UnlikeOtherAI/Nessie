@@ -29,6 +29,8 @@ type NessieVoiceCallNativeModule = {
   endCall: (ownerKey: string) => Promise<void>
   setMuted: (muted: boolean, ownerKey: string) => Promise<void>
   getActiveCallState: () => NativeVoiceCallState
+  getPendingCallFaults: () => Array<{ id: string; code: string }>
+  acknowledgeCallFault: (id: string) => void
   addListener: (
     event: 'onCallState',
     listener: (payload: NativeVoiceCallStateEvent) => void,
@@ -64,6 +66,12 @@ export const setNativeVoiceCallMuted = async (muted: boolean, ownerKey: string):
  */
 export const getActiveNativeVoiceCallState = (): NativeVoiceCallState =>
   nativeModule?.getActiveCallState() ?? IDLE_NATIVE_VOICE_CALL_STATE
+
+export const getPendingNativeVoiceCallFaults = (): Array<{ id: string; code: string }> =>
+  nativeModule?.getPendingCallFaults() ?? []
+
+export const acknowledgeNativeVoiceCallFault = (id: string): void =>
+  nativeModule?.acknowledgeCallFault(id)
 
 export const addNativeVoiceCallStateListener = (
   listener: (state: NativeVoiceCallState) => void,

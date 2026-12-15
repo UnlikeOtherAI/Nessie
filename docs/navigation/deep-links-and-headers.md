@@ -136,6 +136,9 @@ the Clients menu asks the page for its Add contacts dialog.
 ## 9. Screen headers — **built** (step 9)
 
 One header, `admin/src/components/shared/ScreenHeader.tsx`, on every screen.
+Local T3 sessions use it for the session title, Back, and the Terminal,
+Branches and workspace controls. The actions use the shared native screen bar
+when the shell draws the header.
 It replaced `AdminPageHeader`, `MobileSectionHeader` and the hand-rolled hero
 and 58 px bars the pages had grown: nine shapes at three heights and seven
 title sizes, disagreeing on the doorway, the heading level and whether a

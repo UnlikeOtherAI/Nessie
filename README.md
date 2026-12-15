@@ -17,7 +17,7 @@
   <a href="https://nessie.works/login">Open Nessie</a> &middot;
   <a href="https://nessie.works">Website</a> &middot;
   <a href="docs/deployment.md">Self-host</a> &middot;
-  <a href="https://github.com/UnlikeOtherAI/Nessie/releases">Downloads</a>
+  <a href="https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/releases">Downloads</a>
 </p>
 
 ---

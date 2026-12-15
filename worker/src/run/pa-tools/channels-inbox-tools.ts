@@ -1,6 +1,8 @@
 import {
+  DEV_SECTION_SCOPE,
   resolveDisclosureViewer,
   viewerSatisfiesBasis,
+  withDevSectionAccess,
   type DisclosureViewer,
 } from '@nessie/runtime'
 import {
@@ -67,13 +69,19 @@ const isReadablePreviewMessage = (
     basisScopes?: Array<{ scopeId: string; scopeType: string }>
   } | undefined,
   viewer: DisclosureViewer,
-): boolean =>
-  Boolean(
-    message
-    && !message.deletedAt
-    && message.role !== 'system'
-    && viewerSatisfiesBasis(message.basisScopes ?? [], viewer),
-  )
+  context: BuiltinToolRuntimeContext,
+): boolean => {
+  if (!message || message.deletedAt || message.role === 'system') return false
+  const basis = message.basisScopes ?? []
+  if (!viewerSatisfiesBasis(basis, viewer)) return false
+  // A preview can become an assistant reply. A public channel alone cannot
+  // release the Dev reading or a private requester's original restriction.
+  if (basis.some(scope => scope.scopeType === DEV_SECTION_SCOPE)) {
+    if (!context.consumedSources) return false
+    context.consumedSources.assembled().addAll(basis)
+  }
+  return true
+}
 
 const defaultAcknowledgeUnreadCandidates = async (input: {
   prisma: PrismaClient
@@ -201,7 +209,7 @@ export const runChannelsInboxUnreadTool = async (
   recordChannelDirectoryRead(context, channels)
   const threadIds = channels.flatMap((channel) => channel.threads.map((thread) => thread.id))
 
-  const [unreadByThread, viewer, follows] = await Promise.all([
+  const [unreadByThread, reader, follows] = await Promise.all([
     (deps.loadThreadUnreadCounts ?? loadUnreadCountsByThread)(context.prisma, threadIds, userId),
     resolveDisclosureViewer(context.prisma, organizationId, userId, { teamId, sourceActor: member.actorContext }),
     context.prisma.messageThreadFollow.findMany({
@@ -217,6 +225,8 @@ export const runChannelsInboxUnreadTool = async (
     }),
   ])
 
+  const viewer = await withDevSectionAccess(context.prisma, reader,
+    channels.flatMap(c => c.threads.flatMap(t => t.messages[0]?.basisScopes ?? [])))
   const followCounts = await (deps.loadReplyUnreadCounts ?? loadUnreadReplyCounts)(
     context.prisma,
     follows.map((row) => row.rootMessageId),
@@ -242,7 +252,7 @@ export const runChannelsInboxUnreadTool = async (
 
     const latestThread = channel.threads.find((thread) => (unreadByThread.get(thread.id) ?? 0) > 0)
     const latestMsg = latestThread?.messages[0]
-    const preview = isReadablePreviewMessage(latestMsg, viewer)
+    const preview = isReadablePreviewMessage(latestMsg, viewer, context)
       ? truncate(redactDetectedSecrets(latestMsg!.content), 140)
       : ''
     if (preview) {
@@ -353,7 +363,7 @@ export const runChannelsThreadsListTool = async (
     },
   })
 
-  const [unreadCounts, viewer] = await Promise.all([
+  const [unreadCounts, reader] = await Promise.all([
     (deps.loadReplyUnreadCounts ?? loadUnreadReplyCounts)(
       context.prisma,
       follows.map((follow) => follow.rootMessageId),
@@ -362,19 +372,16 @@ export const runChannelsThreadsListTool = async (
     resolveDisclosureViewer(context.prisma, organizationId, userId, { teamId, sourceActor: member.actorContext }),
   ])
 
+  const viewer = await withDevSectionAccess(context.prisma, reader,
+    follows.flatMap(follow => follow.rootMessage.basisScopes ?? []))
   const channelsRead: Array<{ id: string; visibility: string }> = []
   const items = follows.flatMap((follow) => {
     const unreadCount = unreadCounts.get(follow.rootMessageId) ?? 0
     if (args.unreadOnly && unreadCount === 0) return []
     const root = follow.rootMessage
     const channel = root.thread.channel
-    const rootReadable = isReadablePreviewMessage({
-      deletedAt: null,
-      role: root.role,
-      basisScopes: root.basisScopes,
-    }, viewer)
     const latestReply = root.replies[0]
-    const previewRaw = latestReply?.content ?? (rootReadable ? root.content : '')
+    const previewRaw = latestReply?.content ?? (isReadablePreviewMessage(root, viewer, context) ? root.content : '')
     const preview = previewRaw ? truncate(redactDetectedSecrets(previewRaw), 140) : ''
     if (preview) {
       channelsRead.push({ id: channel.id, visibility: channel.visibility })

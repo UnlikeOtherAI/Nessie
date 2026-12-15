@@ -21,7 +21,7 @@ The public snapshot is reviewed in
 [`UnlikeOtherAI/nessie-computer` #1](https://github.com/UnlikeOtherAI/nessie-computer/pull/1).
 Its standalone CI, including native Windows/macOS/Linux checks, passed at
 `fd65dedc72129219d2d243b6dc32ed142f4e85be`. Nessie's pinned-source integration is
-reviewed in [#1575](https://github.com/UnlikeOtherAI/Nessie/pull/1575). Schema and
+reviewed in #1575. Schema and
 runtime typechecks and 44 source/build integration tests passed on Maxis.
 The public CLI's actual `--version` entry point also ran there. Installed
 pairing, package upgrade and recovery journeys remain unverified. The new

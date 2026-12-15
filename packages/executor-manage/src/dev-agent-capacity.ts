@@ -5,9 +5,8 @@ import { executorLogicalToolId } from './executor-logical-tools.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { devMachineAdmission, devMachineLoad, devRunningCount, readDevHardware } from './dev-machine-state.js'
 
-export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encryption: EncryptionKeyRingInput,
-  actor: AuthorizedActionContext, agentId: string, now = new Date(),
-  environmentMachines: string[] = [], placement?: DevPlacement | null) => {
+export const devAgentComputers = async (db: Prisma.TransactionClient, actor: AuthorizedActionContext,
+  agentId: string, environmentMachines: string[], audience: 'agent' | 'team') => {
   const organizationId = actor.tenant.organizationId
   const tool = await db.toolRegistryEntry.findFirst({ where: { organizationId, source: 'executor', scopeKey: 'executor',
     toolId: executorLogicalToolId('mcp.call'), enabled: true }, select: { id: true } })
@@ -18,11 +17,19 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
       { privateAssignments: { some: { principalKind: 'agent', agentId, invalidatedAt: null } } }],
     operationGrants: { some: { agentId, operationKey: 'mcp.call', state: 'allowed' } },
   }] : []
-  const machines = await db.executor.findMany({ where: {
+  return db.executor.findMany({ where: {
     organizationId: actor.tenant.organizationId, AND: [await executorInSelectedTeamWhere(db, actor.tenant)],
     removedAt: null, status: { notIn: ['pending_pairing', 'revoked'] },
+    // An agent's own assignment cannot authorize disclosure to a room.
+    ...(audience === 'team' ? { scopeKind: 'organization' as const } : {}),
     OR: [{ id: { in: environmentMachines } }, ...nativeAccess],
   }, take: 200, orderBy: [{ label: 'asc' }, { id: 'asc' }] })
+}
+
+export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encryption: EncryptionKeyRingInput,
+  actor: AuthorizedActionContext, agentId: string, now = new Date(),
+  environmentMachines: string[] = [], placement?: DevPlacement | null) => {
+  const machines = await devAgentComputers(db, actor, agentId, environmentMachines, 'agent')
   const rows = []
   for (const machine of machines) {
     const hardware = readDevHardware(machine, encryption)

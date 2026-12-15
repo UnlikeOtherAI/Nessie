@@ -174,7 +174,7 @@ const published: DownloadsManifest = {
     'sudo dnf install nessie-executor',
   ],
   homebrew: ['brew install unlikeotherai/tap/nessie-executor'],
-  windows: { url: 'https://github.com/UnlikeOtherAI/Nessie/releases/download/executor-edge/Nessie-Executor-Windows.msi' },
+  windows: { url: 'https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/releases/download/executor-edge/Nessie-Executor-Windows.msi' },
 }
 
 const OS_PARAM: Record<string, ComputerOs> = { linux: 'linux', mac: 'macos', windows: 'windows' }

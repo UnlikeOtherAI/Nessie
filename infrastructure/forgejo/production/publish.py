@@ -7,10 +7,20 @@ import re
 import shutil
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import time
 import zipfile
 from pathlib import Path
+
+from reuse_cache import (
+    REUSE_CACHE,
+    REUSE_REF,
+    REUSE_WORKFLOW,
+    is_valid_staged_entry,
+    prune_reuse_cache,
+    stage_verified_reuse_image,
+)
 
 DATA = Path("/srv/forgejo/data")
 REPOS = DATA / "git/repositories/unlikeotherai"
@@ -34,6 +44,45 @@ def git_text(*args):
     return git(*args, stdout=subprocess.PIPE, text=True).stdout.strip()
 
 
+def verified_main_image_runs(db, now=None):
+    """Return the newest trusted successful publish-images.yml main run per commit SHA."""
+    now_unix = int(time.time()) if now is None else int(now)
+    runs_by_sha = {}
+    for img_run_id, img_sha in db.execute("""
+        SELECT a.id, a.commit_sha FROM action_run a
+        JOIN repository r ON r.id=a.repo_id
+        WHERE lower(r.owner_name)='unlikeotherai' AND r.lower_name='nessie'
+          AND a.workflow_id='publish-images.yml' AND a.workflow_directory IN ('.github/workflows','.forgejo/workflows')
+          AND a.event='push' AND a.trigger_event='push' AND NOT a.is_fork_pull_request
+          AND NOT a.need_approval AND a.ref='refs/heads/main'
+          AND (a.workflow_source_commit IS NULL OR a.workflow_source_commit=a.commit_sha)
+          AND a.status=1 ORDER BY a.id DESC
+    """):
+        if img_sha in runs_by_sha or not re.fullmatch("[0-9a-f]{40}", img_sha):
+            continue
+        img_files = {}
+        img_expiries = {}
+        for name, path, encoding, expired_unix in db.execute("""
+            SELECT f.artifact_name,f.storage_path,f.content_encoding,f.expired_unix FROM action_artifact f
+            JOIN action_run a ON a.id=f.run_id AND a.repo_id=f.repo_id AND a.commit_sha=f.commit_sha
+            WHERE a.id=? AND f.status=2 AND f.expired_unix>? AND
+              (f.artifact_path='image.tar' OR
+               (f.content_encoding='application/zip' AND f.artifact_path=f.artifact_name||'.zip'))
+        """, (img_run_id, now_unix)):
+            img_files[name] = (path, encoding)
+            img_expiries[name] = int(expired_unix)
+        if all("production-image-" + name in img_files for name in IMAGES):
+            runs_by_sha[img_sha] = dict(
+                run_id=int(img_run_id),
+                sha=img_sha,
+                workflow=REUSE_WORKFLOW,
+                ref=REUSE_REF,
+                files=img_files,
+                expiries=img_expiries,
+            )
+    return runs_by_sha
+
+
 def evidence(db, live):
     commits = []
     for line in git_text("log", "-100", "--first-parent", "--format=%H %T %P", "refs/heads/main").splitlines():
@@ -51,30 +100,7 @@ def evidence(db, live):
     """)
     # Post-merge image builds (`publish-images.yml` on refs/heads/main) supply
     # production-image-{app,admin,web} artifacts for commits verified by PR CI.
-    image_runs_by_sha = {}
-    for img_run_id, img_sha in db.execute("""
-        SELECT a.id, a.commit_sha FROM action_run a
-        JOIN repository r ON r.id=a.repo_id
-        WHERE lower(r.owner_name)='unlikeotherai' AND r.lower_name='nessie'
-          AND a.workflow_id='publish-images.yml' AND a.workflow_directory IN ('.github/workflows','.forgejo/workflows')
-          AND a.event='push' AND a.trigger_event='push' AND NOT a.is_fork_pull_request
-          AND NOT a.need_approval AND a.ref='refs/heads/main'
-          AND (a.workflow_source_commit IS NULL OR a.workflow_source_commit=a.commit_sha)
-          AND a.status=1 ORDER BY a.id DESC
-    """):
-        if img_sha in image_runs_by_sha or not re.fullmatch("[0-9a-f]{40}", img_sha):
-            continue
-        img_files = {}
-        for name, path, encoding in db.execute("""
-            SELECT f.artifact_name,f.storage_path,f.content_encoding FROM action_artifact f
-            JOIN action_run a ON a.id=f.run_id AND a.repo_id=f.repo_id AND a.commit_sha=f.commit_sha
-            WHERE a.id=? AND f.status=2 AND f.expired_unix>? AND
-              (f.artifact_path='image.tar' OR
-               (f.content_encoding='application/zip' AND f.artifact_path=f.artifact_name||'.zip'))
-        """, (img_run_id, int(time.time()))):
-            img_files[name] = (path, encoding)
-        if all("production-image-" + name in img_files for name in IMAGES):
-            image_runs_by_sha[img_sha] = img_files
+    image_runs_by_sha = verified_main_image_runs(db)
 
     main, branches, artifacts = [], [], {}
     repository = {"full_name": REPOSITORY}
@@ -96,7 +122,7 @@ def evidence(db, live):
         if all("production-image-" + name in files for name in IMAGES):
             artifacts[run_id] = files
         elif bucket is main and status == 1 and sha in image_runs_by_sha:
-            artifacts[run_id] = image_runs_by_sha[sha]
+            artifacts[run_id] = image_runs_by_sha[sha]["files"]
         run = dict(id=run_id, event="push", name="CI",
                    head_branch="main" if bucket is main else ref.removeprefix("refs/heads/"),
                    head_sha=sha, repository=repository, head_repository=repository,
@@ -159,22 +185,89 @@ def extract_image(path, encoding, archive):
         raise ValueError("Unknown Forgejo artifact encoding")
 
 
-def publish_image(work, name, sha, source_sha, file):
+def inspect_image_revision(archive, name, source_sha):
+    source = f"docker-archive:{archive}:nessie-ci-{name}:{source_sha}"
+    image = json.loads(subprocess.check_output(["skopeo", "inspect", "--config", source]))
+    if image["config"]["Labels"]["org.opencontainers.image.revision"] != source_sha:
+        raise ValueError(f"Wrong source revision in {name} archive")
+    return source
+
+
+def _stage_reuse_safely(archive, reuse_spec, *, cache_root=None):
+    if not reuse_spec:
+        return None
+    target_root = REUSE_CACHE if cache_root is None else cache_root
+    try:
+        return stage_verified_reuse_image(archive, cache_root=target_root, **reuse_spec)
+    except Exception as error:
+        print(f"Warning: skipped verified reuse cache staging for {reuse_spec.get('name')}: {error}",
+              file=sys.stderr, flush=True)
+        return None
+
+
+def sync_verified_reuse_cache(run_info, *, work_parent=None, cache_root=None, now=None,
+                              expected_uid=None, expected_gid=None):
+    """Backfill missing verified reuse entries for the live main commit and prune stale entries."""
+    now_unix = int(time.time()) if now is None else int(now)
+    target_root = REUSE_CACHE if cache_root is None else Path(cache_root)
+    temp_parent = STATE if work_parent is None else Path(work_parent)
+    if run_info:
+        sha = run_info["sha"]
+        run_id = run_info["run_id"]
+        key = f"{run_id}-{sha}"
+        missing = [
+            name for name in IMAGES
+            if not is_valid_staged_entry(
+                target_root / name, key, name, sha, run_id, now_unix,
+                expected_uid=expected_uid, expected_gid=expected_gid,
+            )
+        ]
+        if missing:
+            with tempfile.TemporaryDirectory(dir=temp_parent) as temp:
+                work = Path(temp)
+                for name in missing:
+                    artifact_name = "production-image-" + name
+                    storage_path, encoding = run_info["files"][artifact_name]
+                    path = (ARTIFACTS / storage_path).resolve(strict=True)
+                    if not path.is_relative_to(ARTIFACTS):
+                        raise ValueError("Unexpected Forgejo artifact location")
+                    archive = work / "image.tar"
+                    extract_image(path, encoding, archive)
+                    try:
+                        inspect_image_revision(archive, name, sha)
+                        stage_verified_reuse_image(
+                            archive,
+                            name=name,
+                            sha=sha,
+                            run_id=run_id,
+                            expired_unix=run_info["expiries"][artifact_name],
+                            cache_root=target_root,
+                            now=now_unix,
+                            expected_uid=expected_uid,
+                            expected_gid=expected_gid,
+                        )
+                    finally:
+                        archive.unlink(missing_ok=True)
+    prune_reuse_cache(target_root, now=now_unix, expected_uid=expected_uid, expected_gid=expected_gid)
+
+
+def publish_image(work, name, sha, source_sha, file, reuse_spec=None):
     storage_path, encoding = file
     path = (ARTIFACTS / storage_path).resolve(strict=True)
     if not path.is_relative_to(ARTIFACTS):
         raise ValueError("Unexpected Forgejo artifact location")
     archive = work / "image.tar"
     extract_image(path, encoding, archive)
-    source = f"docker-archive:{archive}:nessie-ci-{name}:{source_sha}"
-    image = json.loads(subprocess.check_output(["skopeo", "inspect", "--config", source]))
-    if image["config"]["Labels"]["org.opencontainers.image.revision"] != source_sha:
-        raise ValueError(f"Wrong source revision in {name} archive")
-    digest = work / "digest"
-    subprocess.run(["skopeo", "copy", "--authfile", "/root/.docker/config.json",
-                    "--digestfile", digest, source, f"docker://{PREFIX}-{name}:{sha}"], check=True)
-    archive.unlink()
-    return digest.read_text().strip()
+    try:
+        source = inspect_image_revision(archive, name, source_sha)
+        digest = work / "digest"
+        subprocess.run(["skopeo", "copy", "--authfile", "/root/.docker/config.json",
+                        "--digestfile", digest, source, f"docker://{PREFIX}-{name}:{sha}"], check=True)
+        published_digest = digest.read_text().strip()
+        _stage_reuse_safely(archive, reuse_spec)
+        return published_digest
+    finally:
+        archive.unlink(missing_ok=True)
 
 
 def main():
@@ -184,8 +277,13 @@ def main():
         raise ValueError("Invalid last published SHA")
     with sqlite3.connect(f"file:{DATA}/gitea/gitea.db?mode=ro", uri=True) as db:
         decision, artifacts = evidence(db, live)
+        main_image_runs = verified_main_image_runs(db)
     print(decision["reason"], flush=True)
     if not decision["eligible"]:
+        try:
+            sync_verified_reuse_cache(main_image_runs.get(live))
+        except Exception as error:
+            print(f"Warning: verified reuse cache sync skipped: {error}", file=sys.stderr, flush=True)
         return
     sha, source, run = decision["sha"], decision["sourceSha"], int(decision["ciRunId"])
     parents = git_text("rev-list", "--first-parent", sha).splitlines()[1:]
@@ -194,13 +292,27 @@ def main():
     if run not in artifacts:
         raise ValueError(f"Verified CI run {run} lacks one or more unexpired production image artifacts")
     files = artifacts[run]
+    main_run = main_image_runs.get(sha) if source == sha else None
+    if main_run and main_run["files"] != files:
+        main_run = None
     with tempfile.TemporaryDirectory(dir=STATE) as temp:
         work = Path(temp)
         bundle = work / "bundle"
         bundle.mkdir()
         tar = bundle / "source.tar.gz"
         source_bundle(sha, tar)
-        images = {n: publish_image(work, n, sha, source, files["production-image-" + n]) for n in IMAGES}
+        images = {}
+        for n in IMAGES:
+            artifact_name = "production-image-" + n
+            reuse_spec = None
+            if main_run is not None:
+                reuse_spec = dict(
+                    name=n,
+                    sha=sha,
+                    run_id=main_run["run_id"],
+                    expired_unix=main_run["expiries"][artifact_name],
+                )
+            images[n] = publish_image(work, n, sha, source, files[artifact_name], reuse_spec=reuse_spec)
         with tar.open("rb") as f:
             checksum = hashlib.file_digest(f, "sha256").hexdigest()
         manifest = dict(sha=sha, source=source, run=run, ancestors=parents, images=images, checksum=checksum)
@@ -220,6 +332,10 @@ def main():
         pending.write_text(sha + "\n")
         pending.replace(receipt)
         print(f"Published {sha} from CI run {run}")
+        try:
+            prune_reuse_cache(REUSE_CACHE)
+        except Exception as error:
+            print(f"Warning: verified reuse cache prune skipped: {error}", file=sys.stderr, flush=True)
 
 
 if __name__ == "__main__":

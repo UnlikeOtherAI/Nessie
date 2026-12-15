@@ -1,5 +1,8 @@
 # Dev — tickets being developed, and the machines they run on
 
+[Builderella in Machines](../testing/builderella-builds.md) covers the trusted fleet connection,
+build observations, agent access and confirmed stops. Availability remains a separate control.
+
 Dev is the top-level section below Projects where a team follows software
 development: which tickets are being developed, which coding sessions work
 them, on which machines, and how much those machines can take. Its home is
@@ -34,6 +37,8 @@ This file states the rules someone changing the section must keep.
 | `/dev/work/:taskId` | `DevTicketPage` | What is happening on this ticket, and where it may run |
 | `/dev/work/:taskId/sessions/:sessionId` | `DevSessionLogPage` | What a T3 Code session did (read-only) |
 | `/dev/machines` | `DevMachinesPage` | Where work can go now; T3 Code connections |
+| `/dev/machines?view=builds` | Builds | Which visible builds are running or waiting, and what each worker can take |
+| `/dev/builds/:buildId` | Build detail | Which attempt ran, what the readings mean and whether to confirm a stop |
 | `/dev/machines?view=monitor` | `DevMachinesPage` → `ComputersDashboard` | Live load of every machine |
 | `/dev/computers/:executorId` | `DevComputerPage` | One machine: Monitor, Computer sessions, Availability, Pause all work |
 | `/dev/:executorId/:sessionId` | `DevSessionPage` → `ExecutorSessionWatch` | One native session, where its owner answers |
@@ -239,7 +244,9 @@ Agents start T3 Code threads with `dev_thread_start`, not this route (below).
 machine is a paired computer (`Executor`); its Dev settings live on the same
 row. **Capacity** groups machines as **Team machines**, **Your computers** and
 **Shared with you**, each row with its coding sessions in use of the limit, its
-builds answer and its load. **Live load** is the existing fleet monitor
+builds answer and its load. On the web and desktop, a green platform icon means
+the machine's monitor confirms it is online, even if it has no load reading.
+**Live load** is the existing fleet monitor
 ([computer dashboard](../testing/computer-dashboard.md)). Load is null when the
 capture is older than 30 seconds, the heartbeat at least 60 seconds old, or the
 machine offline, and the row says No reading. A computer sends its load only
@@ -415,7 +422,8 @@ page, shown as a web screen in the same stack, so nothing is unreachable.
   is behind; `pnpm lint:translations` checks the catalogue.
 - **Still the page's:** Dev's menu (the page's menu model, drawn by the shell's
   list like every section's), Failing CI, a session Nessie Computer runs itself,
-  New session and the live load boards.
+  New session, Live load, Builds and the build detail. The native Machines
+  segments open the web monitor and Builds even with no connected computer.
 
 ## Boundaries and where each is enforced
 

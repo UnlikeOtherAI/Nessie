@@ -24,6 +24,8 @@ type QueuedTriggerContext = {
   channel: Pick<RunContext['channel'], 'id' | 'organizationId'>
   run: Pick<RunContext['run'], 'id' | 'threadId' | 'triggerId' | 'triggerDeliveryId'>
   originalHumanActor?: AuthorizedActionContext
+  /** A tool read may refuse a stale delivery but cannot change the rule's health. */
+  readOnly?: boolean
 }
 
 const isUnattendedTriggerSource = (purpose: string | undefined): boolean => purpose === 'scheduler'
@@ -154,7 +156,7 @@ export const revalidateUnattendedTriggerRunAdmission = async (
   } catch (error) {
     if (!(error instanceof TriggerLaunchOriginError)) throw error
     if (delivery.source === 'manual') return 'cancelled'
-    await failCurrentDelivery(prisma, trigger, delivery.id, error)
+    if (!context.readOnly) await failCurrentDelivery(prisma, trigger, delivery.id, error)
     return 'cancelled'
   }
   if (!matchesExecutionOrigin(actor, agentId, admission.executionOrigin)) return 'cancelled'

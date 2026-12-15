@@ -21016,3 +21016,16 @@ model T3PairedLaunchOccurrence {
   @@unique([executorId, environmentId, commandId], map: "t3_paired_launch_occurrences_target_command_key")
   @@map("t3_paired_launch_occurrences")
 }
+
+/// Short-lived, anonymous Builderella counter samples shared by API and worker replicas.
+model DevBuildSample {
+  stream String   @db.Char(64)
+  bucket BigInt
+  at     BigInt
+  cpuMs  BigInt   @map("cpu_ms")
+  memory BigInt
+
+  @@id([stream, bucket])
+  @@index([at])
+  @@map("dev_build_samples")
+}

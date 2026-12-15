@@ -130,7 +130,7 @@ export type GeminiServerEvent =
   | { kind: 'usage'; metadata: Record<string, unknown> }
 
 const asRecord = (value: unknown): Record<string, unknown> | null =>
-  typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : null
+  typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null
 
 /**
  * Parses one server frame into zero or more events.
@@ -140,17 +140,21 @@ const asRecord = (value: unknown): Record<string, unknown> | null =>
  * picking the "main" one — an earlier draft that returned a single event
  * silently dropped usage on every audio frame.
  */
-export const parseServerFrame = (raw: string): GeminiServerEvent[] => {
+export const parseServerFrame = (raw: string): GeminiServerEvent[] | null => {
   let parsed: unknown
   try {
     parsed = JSON.parse(raw)
   } catch {
-    return []
+    return null
   }
   const frame = asRecord(parsed)
-  if (!frame) return []
+  if (!frame) return null
 
   const events: GeminiServerEvent[] = []
+  if (frame['setupComplete'] !== undefined) {
+    if (!asRecord(frame['setupComplete'])) return null
+    events.push({ kind: 'setup-complete' })
+  }
 
   const usage = asRecord(frame['usageMetadata'])
   if (usage) events.push({ kind: 'usage', metadata: usage })
@@ -202,8 +206,6 @@ export const parseServerFrame = (raw: string): GeminiServerEvent[] => {
     if (serverContent['interrupted'] === true) events.push({ kind: 'interrupted' })
     if (serverContent['turnComplete'] === true) events.push({ kind: 'turn-complete' })
   }
-
-  if (frame['setupComplete'] !== undefined) events.push({ kind: 'setup-complete' })
 
   const goAway = asRecord(frame['goAway'])
   if (goAway) {

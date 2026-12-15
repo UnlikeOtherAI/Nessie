@@ -80,10 +80,10 @@ export const CreateAgentBodySchema = z.object({
   speakingStyle: AgentSpeakingStyleSchema.nullish(),
 }).strict().superRefine((input, context) => {
   if (!input.executorModelSelection) return
-  if (input.visibility !== 'private' || input.provider !== undefined || input.model !== undefined
+  if (!input.visibility || input.provider !== undefined || input.model !== undefined
     || input.modelSubscriptionId != null || input.modelTier !== undefined || input.thinking !== undefined) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ['executorModelSelection'],
-      message: 'Executor creation requires a private agent and derives its provider and model from the computer.' })
+      message: 'Choose agent visibility. The computer supplies the provider and model.' })
   }
 })
 

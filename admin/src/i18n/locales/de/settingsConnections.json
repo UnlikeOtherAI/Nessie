@@ -593,6 +593,13 @@
     "advanced": "Erweitert",
     "requestsAtOnce": "Anfragen gleichzeitig",
     "teamShare": {
+      "codex": "Codex läuft auf {{computer}}. Anfragen werden dem verbundenen OpenAI-Projekt berechnet.",
+      "warning": "Wenn du das Modell entfernst oder ersetzt, kann es nur der Besitzer des Computers wieder verbinden.",
+      "stops": "Der Agent antwortet erst wieder, wenn du ein anderes Modell auswählst.",
+      "remove": "Modell entfernen",
+      "confirm": "Entfernen bestätigen",
+      "cancel": "Abbrechen",
+      "error": "Das Modell konnte nicht entfernt werden. Versuche es erneut.",
       "shared": "{{computer}} ist mit allen in diesem Team geteilt, daher können alle mit diesem Agenten darauf sprechen. Er beantwortet jeweils eine Nachricht; andere warten, bis sie an der Reihe sind.",
       "notShared": "Nur du kannst auf {{computer}} mit diesem Agenten sprechen. Damit dein Team ihn nutzen kann, teile den Computer mit allen im Team.",
       "share": "{{computer}} teilen"

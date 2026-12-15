@@ -3,6 +3,8 @@ use tauri::{AppHandle, Url};
 
 use crate::native_i18n;
 use crate::owned_window::{build_from_config, caller_route, main_window_config, raise_existing};
+use crate::telemetry::capture_fault;
+use sentry::Level;
 
 /// A Knowledge document in a window of its own — what a double-tap in the
 /// Documents Finder asks for on the desktop (browser-ui.md §7).
@@ -169,10 +171,15 @@ pub async fn desktop_open_document_window(
         return Ok(());
     }
 
-    let main = main_window_config(&app)?;
+    let main = main_window_config(&app).inspect_err(|_| {
+        capture_fault("document_window", "open", "configuration", Level::Error);
+    })?;
     let config = document_window_config(&main, label, url, &title, &language);
     build_from_config(&app, &config, &caller, "Nessie Desktop could not open the document window")
         .map(|_| ())
+        .inspect_err(|_| {
+            capture_fault("document_window", "open", "build", Level::Error);
+        })
 }
 
 #[cfg(test)]

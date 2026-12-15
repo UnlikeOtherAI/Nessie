@@ -87,12 +87,16 @@
       "<strong>Tölvurnar þínar:</strong> þín eigin vinna gengur fyrir. Þær taka verkmiða teymisins aðeins þegar þú lánar þær.",
       "<strong>Deilt með þér:</strong> tölvur annarra sem þú mátt nota."
     ],
-    "columns": "Hver lína sýnir hve margar <strong>Coding sessions</strong> keyra af þeim sem vélin leyfir (<strong>4 of 6 in use</strong> (4 af 6 í notkun)) og undir því <strong>Taking work</strong> (Tekur við vinnu) eða hvers vegna ekki; hvort <strong>Builds</strong> (Smíðar) mega keyra; og <strong>Load</strong> (Álag) hennar, örgjörva og minni. Álagið er lesið meðan síðan er opin; <strong>No reading</strong> (Engin mæling) þýðir að vélin hefur ekki tilkynnt neitt síðustu 30 sekúndur, oft vegna þess að hún er ótengd. Veldu <strong>Live load</strong> (Álag í beinni) fyrir mælingar allra véla í beinni.",
+    "columns": "Grænt tákn sýnir að tölvan er nettengd. Hver lína sýnir hve margar <strong>Coding sessions</strong> keyra af þeim sem vélin leyfir (<strong>4 of 6 in use</strong> (4 af 6 í notkun)) og undir því <strong>Taking work</strong> (Tekur við vinnu) eða hvers vegna ekki; hvort <strong>Builds</strong> (Smíðar) mega keyra; og <strong>Load</strong> (Álag) hennar, örgjörva og minni. Álagið er lesið meðan síðan er opin; <strong>No reading</strong> (Engin mæling) þýðir að vélin hefur ekki tilkynnt neitt síðustu 30 sekúndur, oft vegna þess að hún er ótengd. Veldu <strong>Live load</strong> (Álag í beinni) fyrir mælingar allra véla í beinni.",
     "t3": "Hlutinn <strong>T3 Code</strong> neðst telur upp T3 Code-tengingarnar sem Dev notar, hvort hver þeirra er <strong>Connected</strong> (Tengt) og tölvuna sem hún <strong>Runs on</strong> (Keyrir á).",
     "figure": {
       "alt": "Síðan Machines í Dev: teymisvélar, tölvurnar þínar og tölvur sem deilt er með þér, hver með forritunarlotum í notkun, smíðum og álagi, og svo T3 Code-tengingarnar.",
       "caption": "Capacity sýnir hve mikið hver vél keyrir og hvers vegna ein tekur ekki við vinnu."
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Með aðgangi að Builderella teymisins geturðu borið frátekinn örgjörva og minni saman við raunnotkun. Opnaðu smíði til að sjá skref og biðtíma. Langur tími sannar ekki að vinnan sitji föst. Biddu aðstoðarmanninn að kanna málið. Stöðvun þarf heimild og sérstaka staðfestingu. Tilföng losna eftir tiltekt. Sameiginleg smíði getur haldið áfram án þín. Ef mælingar vantar skaltu biðja stjórnanda að athuga tengingu teymisins og aðgang þinn að verkefninu og tölvunni. Spurðu tæknistjórann um smíðar verkefnisins í verkefnaspjallinu. Aðeins þú sérð einkaupplýsingar í svarinu. Einkakveikjur nota heimildir eigandans. Kveikjur teymisins nota heimildir fulltrúans og sleppa einkatölvum. Vinna við verkbeiðni veitir ekki aðgang að smíðum."
   },
   "availability": {
     "title": "Stilltu hvenær vél vinnur og hve mikið",

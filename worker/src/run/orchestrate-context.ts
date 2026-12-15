@@ -1,6 +1,6 @@
 import {
   partitionByDisclosure, resolveDisclosureViewer, selectFollowingAgentIds,
-  originalHumanAuthorId,
+  originalHumanAuthorId, withDevSectionAccess, type BasisScopeRow,
 } from '@nessie/runtime'
 import type { OrchestrateDecideJobPayload } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
@@ -18,7 +18,8 @@ export const resolveDecisionViewer = async (
   prisma: PrismaClient,
   actorContext: OrchestrateDecideJobPayload['actorContext'],
   channel: { id: string; organizationId: string },
-) => resolveDisclosureViewer(
+  basis: readonly BasisScopeRow[],
+) => withDevSectionAccess(prisma, await resolveDisclosureViewer(
   prisma,
   channel.organizationId,
   actorContext.actionContext.effectiveUserId
@@ -34,7 +35,7 @@ export const resolveDecisionViewer = async (
     }),
     uoaIdentity: actorContext.actionContext.uoaIdentity,
   },
-)
+), basis)
 
 /**
  * A message can be nothing but a photo. Naming its files gives a judgement
@@ -92,7 +93,7 @@ export const loadOrchestrationContext = async (
   // placeholder to.
   const viewer = await resolveDecisionViewer(deps.prisma, actorContext, {
     id: payload.channelId, organizationId: channel.organizationId,
-  })
+  }, recentDbMessages.flatMap(message => message.basisScopes ?? []))
   const visible = partitionByDisclosure(recentDbMessages, viewer).visible
   const recentOrdered = visible.reverse()
   const annotate = await loadAttachmentAnnotator(

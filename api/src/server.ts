@@ -1,7 +1,8 @@
 import { registerBillingAccessHook } from './lib/billing-access-hook.js'
 import { registerTeamSectionHook } from './lib/team-section-hook.js'
 import { registerSupervisedMemberHook } from './lib/supervised-member-hook.js'
-import './instrument.js'
+import { initApiErrorReporting } from './instrument.js'
+import { captureApiFault } from './lib/api-faults.js'
 import { createApiLoggerOptions, registerApiErrorReporting } from './lib/error-reporting.js'
 import { createSubscriptionSecretStoreFromEnv, reconcileRetiredServerCodex } from '@nessie/model-subscriptions'
 import cookie from '@fastify/cookie'
@@ -66,6 +67,7 @@ export const buildApp = async (
     outboxTransport?: NonNullable<Parameters<typeof registerApiRoutes>[2]>['outboxTransport'];
     smsRuntime?: import('./routes/comms/sms-runtime.js').CommsSmsRuntime | null } = {},
 ) => {
+  initApiErrorReporting()
   const sections = options.sections === undefined ? parseEnabledApiSections(process.env.NESSIE_API_SECTIONS)
     : options.sections
   const serverContext = options.serverContext ?? createDefaultServerContext()
@@ -235,7 +237,13 @@ export const buildApp = async (
     teamHostBaseDomain,
   }))
   await app.register(cookie)
-  await app.register(websocket, { options: { maxPayload: 1024 * 1024 } })
+  await app.register(websocket, {
+    options: { maxPayload: 1024 * 1024 },
+    errorHandler(error, socket, request) {
+      captureApiFault(error, 'websocket', 'handler_failed', request)
+      if (socket.readyState < 2) socket.close(1011, 'WebSocket unavailable')
+    },
+  })
   // File uploads / attachments slice. The ceiling is the configured max upload
   // (default 5 GiB) so large file nodes can stream through; chat/avatar routes
   // re-impose a smaller per-route limit via request.file({ limits }).
@@ -428,9 +436,16 @@ export const startApiServer = async (
       console.log(`[reconcile] ${message}`)
     })
     const { startWorker } = await import('@nessie/worker')
-    const embeddedWorker = await startWorker({ localInferenceFrames, clientsIdentityOperation })
+    const embeddedWorker = await startWorker({
+      localInferenceFrames,
+      clientsIdentityOperation,
+      onFatalPollerExit: () => {
+        process.exitCode = 1
+        process.emit('SIGTERM', 'SIGTERM')
+      },
+    })
     app.addHook('onClose', async () => {
-      await embeddedWorker.stop()
+      await embeddedWorker.stop(Math.max(3_000, config.shutdownTimeoutMs - 3_000))
     })
     console.log('[api] embedded worker started (local mode)')
   }

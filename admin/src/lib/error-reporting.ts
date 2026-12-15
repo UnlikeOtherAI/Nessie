@@ -1,62 +1,90 @@
-import * as Sentry from '@sentry/browser'
+import { ApiClientError } from '@nessie/client-core'
+import {
+  installBrowserErrorReporting, redactBrowserSentryEvent, safeBrowserAsset,
+  safeBrowserError as sanitizeBrowserError, safeBrowserSentryEvent,
+  type BrowserErrorKind, type BrowserErrorReporter, type BrowserReportMeta,
+} from '@nessie/error-reporting/browser'
+import { isRouteErrorResponse, matchRoutes, type RouteObject } from 'react-router-dom'
+import { desktopPlatform, desktopDistribution, isDesktopApp } from './desktop'
+import { isReactNativeWebView, readNativeShellInfo } from './native-shell'
 import { isSharedDocumentLocation } from './shared-document-location'
 
-type ErrorKind = 'javascript' | 'promise' | 'react' | 'query' | 'mutation' | 'navigation'
-export type ErrorReporter = (error: unknown, kind: ErrorKind) => void
-
-const redactLinkText = (value: string) => value
-  .replace(/(\/(?:shared|api\/shared-documents)\/)[^/?#\s"'<>\\]+/gi, '$1[redacted]')
-  .replace(/(%2f(?:shared|api%2fshared-documents)%2f)(?:(?!%2f|%3f|%23)[^&\s"'<>\\])+/gi, '$1[redacted]')
-
-const redactSharedLinks = <T,>(payload: T): T => {
-  const seen = new WeakMap<object, unknown>()
-  const scrub = (item: unknown): unknown => {
-    if (typeof item === 'string') return redactLinkText(item)
-    if (!item || typeof item !== 'object') return item
-    if (seen.has(item)) return seen.get(item)
-    if (item instanceof URL) return redactLinkText(item.href)
-    if (Array.isArray(item)) {
-      const result: unknown[] = []
-      seen.set(item, result)
-      for (const value of item) result.push(scrub(value))
-      return result
-    }
-    if (Object.getPrototypeOf(item) !== Object.prototype && Object.getPrototypeOf(item) !== null) return item
-    const result: Record<string, unknown> = Object.create(null)
-    seen.set(item, result)
-    for (const [key, value] of Object.entries(item)) result[redactLinkText(key)] = scrub(value)
-    return result
-  }
-  return scrub(payload) as T
+export {
+  redactBrowserSentryEvent as redactSentryEvent,
+  safeBrowserAsset as safeAsset,
+  safeBrowserSentryEvent as safeSentryEvent,
 }
 
-/** The standard SDK owns stacks, breadcrumbs, deduplication and global handlers. */
-export const browserErrorOptions = (dsn: string, release?: string): Sentry.BrowserOptions => ({
-  dsn,
-  release,
-  beforeSend: redactSharedLinks,
-  beforeBreadcrumb: redactSharedLinks,
-  integrations: [
-    Sentry.httpClientIntegration({ failedRequestStatusCodes: [[400, 599]] }),
-    Sentry.captureConsoleIntegration({ levels: ['error', 'assert'] }),
-  ],
+export const safeBrowserError = (
+  kind: BrowserErrorKind, error: unknown, origin: string, filename?: unknown, line?: unknown, column?: unknown,
+) => ({
+  ...sanitizeBrowserError(kind, error, origin, { filename, line, column }),
+  errorCode: undefined,
 })
 
-export const reportError: ErrorReporter = (error, kind) => {
-  Sentry.captureException(error, { tags: { 'error.kind': kind } })
+export type ErrorReporter = (
+  error: unknown, kind: BrowserErrorKind, filename?: unknown, line?: unknown, column?: unknown,
+) => void
+
+export const resolveAdminRouteTemplate = (routes: RouteObject[], pathname: string): string | undefined => {
+  const matches = matchRoutes(routes, pathname)
+  if (!matches) return undefined
+  let template = ''
+  for (const { route } of matches) {
+    if (!route.path) continue
+    if (route.path === '*') return '/*'
+    template = route.path.startsWith('/') ? route.path : `${template.replace(/\/$/, '')}/${route.path}`
+  }
+  return template || undefined
 }
 
-export const reportPageNotFound = (): void => {
-  Sentry.captureMessage('Page not found', {
-    level: 'warning',
-    tags: { 'http.status_code': 404 },
-  })
+let routes: RouteObject[] = []
+export const setAdminFaultRoutes = (definitions: RouteObject[]): void => {
+  routes = definitions
 }
 
-/** One reporter for the hosted page in browsers and all native WebViews. */
+export const adminReportingOptions = (
+  dsn: string | undefined,
+  env: { VITE_SENTRY_RELEASE?: string; VITE_SENTRY_ENVIRONMENT?: string } = {
+    VITE_SENTRY_RELEASE: import.meta.env?.VITE_SENTRY_RELEASE,
+    VITE_SENTRY_ENVIRONMENT: import.meta.env?.VITE_SENTRY_ENVIRONMENT,
+  },
+) => {
+  const desktop = isDesktopApp()
+  const platform = isReactNativeWebView() ? readNativeShellInfo()?.platform : undefined
+  const surface = desktop ? 'desktop-tauri' : platform === 'ios' ? 'mobile-ios'
+    : platform === 'android' ? 'mobile-android' : 'web'
+  return {
+    dsn,
+    release: env.VITE_SENTRY_RELEASE,
+    environment: env.VITE_SENTRY_ENVIRONMENT || 'production',
+    surface,
+    os: desktop ? desktopPlatform() ?? undefined : undefined,
+    distribution: desktop ? desktopDistribution() : undefined,
+    getRouteTemplate: () => typeof window === 'undefined'
+      ? undefined
+      : resolveAdminRouteTemplate(routes, window.location.pathname),
+  } as const
+}
+
+let reporter: BrowserErrorReporter | undefined
+
+export const reportAdminFault = (
+  error: unknown, kind: BrowserErrorKind, meta?: Omit<BrowserReportMeta, 'routeTemplate'>,
+): void => {
+  if (!reporter || (typeof window !== 'undefined' && isSharedDocumentLocation(window.location.pathname))) return
+  const responseStatus = error instanceof ApiClientError || isRouteErrorResponse(error) ? error.status : undefined
+  reporter(error, kind, { ...meta, statusCode: meta?.statusCode ?? responseStatus })
+}
+
+const reportLegacyFault: ErrorReporter = (error, kind, filename, line, column) => {
+  reportAdminFault(error, kind, { filename, line, column })
+}
+
+/** Shared hosted-page reporter for browsers and native WebViews. */
 export const installErrorReporting = (dsn: string | undefined): ErrorReporter => {
-  // The recipient's URL is itself the credential. Keep it out of diagnostics.
-  if (!dsn || !import.meta.env.PROD || isSharedDocumentLocation(window.location.pathname)) return () => undefined
-  Sentry.init(browserErrorOptions(dsn, import.meta.env.VITE_SENTRY_RELEASE))
-  return reportError
+  if (dsn && import.meta.env?.PROD && !isSharedDocumentLocation(window.location.pathname)) {
+    reporter ??= installBrowserErrorReporting(adminReportingOptions(dsn))
+  }
+  return reportLegacyFault
 }

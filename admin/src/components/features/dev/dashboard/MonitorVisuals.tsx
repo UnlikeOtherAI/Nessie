@@ -2,6 +2,20 @@ import type { ExecutorMonitorSnapshot } from '@nessie/schemas'
 import type { ReactNode } from 'react'
 import { historyPath, metricColor } from './dashboard-model'
 
+export const AllocationBar = ({ allocations, focused, total, actual }: {
+  allocations: { id: string; value: number }[]; focused: string | null; total: number; actual: number | null
+}) => {
+  const width = (value: number) => total > 0 ? Math.min(100, 100 * value / total) + '%' : '0%'
+  return <div aria-hidden="true" className="grid gap-0.5 overflow-hidden rounded-sm">
+    <div className="flex h-2 overflow-hidden bg-[var(--sep)]">
+      {allocations.map(({ id, value }, index) => <span key={id} className="shrink-0 border-r border-[var(--main)]"
+        style={{ width: width(value), background: index % 2 ? 'var(--info)' : 'var(--accent)',
+          opacity: !focused || focused === id ? 1 : 0.35 }} />)}
+    </div>
+    {actual !== null ? <span className="h-0.5 bg-[var(--success)]" style={{ width: width(actual) }} /> : null}
+  </div>
+}
+
 export const MonitorPercent = ({ value }: { value: number | null }) => <>
   {value === null ? '—' : Math.round(value)}{value === null ? null : <small>%</small>}
 </>

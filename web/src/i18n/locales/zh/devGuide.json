@@ -87,12 +87,16 @@
       "<strong>Your computers</strong>（你的电脑）：你自己的工作优先。只有你借出时它们才接团队工单。",
       "<strong>Shared with you</strong>（与你共享）：你可以使用的他人电脑。"
     ],
-    "columns": "每一行显示机器允许的上限中有多少 <strong>Coding sessions</strong> 在运行（<strong>4 of 6 in use</strong>，即 6 个中用了 4 个），下方是 <strong>Taking work</strong>（正在接工作）或不接的原因；<strong>Builds</strong>（构建）能否运行；以及 <strong>Load</strong>（负载）：CPU 和内存。负载在页面打开时读取；<strong>No reading</strong>（无读数）表示机器过去 30 秒内没有上报，通常是因为离线。选择 <strong>Live load</strong>（实时负载）查看所有机器的实时读数。",
+    "columns": "绿色图标表示电脑在线。每一行显示机器允许的上限中有多少 <strong>Coding sessions</strong> 在运行（<strong>4 of 6 in use</strong>，即 6 个中用了 4 个），下方是 <strong>Taking work</strong>（正在接工作）或不接的原因；<strong>Builds</strong>（构建）能否运行；以及 <strong>Load</strong>（负载）：CPU 和内存。负载在页面打开时读取；<strong>No reading</strong>（无读数）表示机器过去 30 秒内没有上报，通常是因为离线。选择 <strong>Live load</strong>（实时负载）查看所有机器的实时读数。",
     "t3": "底部的 <strong>T3 Code</strong> 部分列出 Dev 使用的 T3 Code 连接、各自是否 <strong>Connected</strong>（已连接），以及它 <strong>Runs on</strong>（运行于）哪台电脑。",
     "figure": {
       "alt": "Dev 的 Machines 页面：团队机器、你的电脑和与你共享的电脑，各显示已用编程会话、构建和负载，之后是 T3 Code 连接。",
       "caption": "Capacity 显示每台机器运行了多少，以及某台为何不接工作。"
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "获得团队 Builderella 的访问权限后，可对比预留和实际使用的 CPU 与内存。打开构建查看步骤和等待时间。仅凭耗时长不能判断构建卡住。可以请助手调查。停止操作需要权限和单独确认。清理完成后才会释放资源。退出共享构建后，它可能继续运行。 如果缺少读数，请让管理员检查团队连接以及你对项目和计算机的访问权限。在项目聊天中，可以向 CTO 询问该项目的构建情况。回复中的私密信息仅你可见。私有触发器使用所有者的权限。团队触发器使用智能体的权限，并排除私有计算机。处理工单不会授予构建访问权限。"
   },
   "availability": {
     "title": "设置机器何时工作、承担多少",

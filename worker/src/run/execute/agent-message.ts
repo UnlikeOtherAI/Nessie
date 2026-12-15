@@ -1,4 +1,4 @@
-import { requiresDirectKnowledgeAccess } from '@nessie/runtime'
+import { requiresDirectDisclosureAccess } from '@nessie/runtime'
 import type { MessageRole, Prisma, PrismaClient } from '@prisma/client'
 import { projectCreatedMessageTicketLinks, replaceMessageTicketLinks } from '@nessie/db'
 import { POSTED_BY_RUN_METADATA_KEY } from '@nessie/schemas'
@@ -185,8 +185,8 @@ export type RoomShare = {
 export const roomShareOf = (context: ReplyDestinationContext): RoomShare => {
   const basis = runReplyBasis(context)
   if (basis.length === 0) return { requestedBy: null, restriction: [], sharedBy: null }
-  // Exact space membership remains a reader check, including in the source room.
-  if (basis.some(requiresDirectKnowledgeAccess)) {
+  // Direct permissions remain reader checks, including in the source room.
+  if (basis.some(requiresDirectDisclosureAccess)) {
     return { requestedBy: null, restriction: basis, sharedBy: null }
   }
   const requestedBy = requestedShareOf(context, basis)

@@ -15,7 +15,7 @@ neither host's deployment credentials.
    `nessie-merge-queue.timer` are enabled.
 2. Install Node, Python 3.11 or newer, Docker, OpenSSL, GNU tar and Skopeo.
    Under `/opt/nessie-promotion`, preserve the repository paths of
-   `infrastructure/forgejo/production/{publish.py,gate.mjs}` and
+   `infrastructure/forgejo/production/{publish.py,reuse_cache.py,gate.mjs}` and
    `scripts/{deploy-gate.mjs,deploy-gate-request.mjs}`. Keep the tree root-owned.
 3. Restore `/var/lib/nessie-production-publisher` with mode 0700. It holds
    the last `published` commit and the RSA `signing.pem` private key.
@@ -23,6 +23,12 @@ neither host's deployment credentials.
    of the running API, worker, admin and web containers. Generate a 3072-bit
    RSA key with `openssl genpkey` under umask 077 and export its public key
    with `openssl pkey -pubout`. Verify the public key fingerprint on both hosts.
+   Ensure `/var/cache/nessie-forgejo/verified-production-images` is root-owned
+   with mode `0755` (`install -d -o 0 -g 0 -m 0755`); `publish.py` stages up to
+   three unexpired verified `publish-images.yml` `refs/heads/main` archives per
+   image there with mode `0644`, and CI runner slots mount it read-only at
+   `/cache/nessie-ci-verified-images:ro`. Never store reusable images inside the
+   runner-writable `/var/cache/nessie-forgejo/local` directory.
 4. Configure the publisher's Docker credentials for package writes on build1.
    Install `nessie-publish-main.{service,timer}` under `/etc/systemd/system`,
    run `systemctl daemon-reload` and `systemctl enable --now nessie-publish-main.timer`.

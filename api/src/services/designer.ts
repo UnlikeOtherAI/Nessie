@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import {
   attributionFromActorContext,
   completeLedgerAttribution,
@@ -55,12 +56,16 @@ export const designerErrorCodeFor = (error: unknown): DesignerErrorCode =>
 export const reportDesignerFailure = (reply: FastifyReply, error: unknown, designer: string): void => {
   const code = designerErrorCodeFor(error)
   if (code === 'CREDITS_EXHAUSTED') reply.log.warn({ designer }, 'designer_chat_credits_exhausted')
-  else reply.log.error({ designer, err: error, provider: providerFailureDetails(error) }, 'designer_chat_failed')
+  else {
+    captureApiFault(error, 'designer', 'stream_failed', reply.request)
+    reply.log.error({ designer, err: error, provider: providerFailureDetails(error) }, 'designer_chat_failed')
+  }
   writeSseEvent(reply, 'error', { code })
 }
 
 /** A turn that ended with no words is shown as a failure, so it is reported as one. */
 export const reportDesignerEmptyAnswer = (reply: FastifyReply, designer: string): void => {
+  captureApiFault(new Error('designer_chat_empty_answer'), 'designer', 'empty_stream', reply.request)
   reply.log.error({ designer }, 'designer_chat_empty_answer')
   writeSseEvent(reply, 'error', { code: 'UNAVAILABLE' })
 }
@@ -133,7 +138,10 @@ export const streamDesignerChat = async (
     listExecutorCatalogueFacts(
       usageContext.prisma,
       usageContext.actorContext,
-    ).catch(() => null),
+    ).catch((error: unknown) => {
+      captureApiFault(error, 'designer', 'executor_catalogue_failed', reply.request)
+      return null
+    }),
   ])
   const eligibleToolIds = new Set(catalogue.togglable.map((tool) => tool.key))
   const catalog = createDesignerToolCatalog({

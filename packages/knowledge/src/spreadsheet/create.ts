@@ -1,3 +1,4 @@
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import { Prisma } from '@prisma/client'
 
 import { createEmptyWorkbook, engineVersion, type SpreadsheetWorkbook } from './engine.js'
@@ -85,7 +86,11 @@ export const createSpreadsheetPage = async (
     )
   } catch (error) {
     // A page with no head is not a spreadsheet, just an unopenable row.
-    await discardHeadlessSpreadsheetPage(deps.prisma, input.organizationId, page.id).catch(() => undefined)
+    await discardHeadlessSpreadsheetPage(deps.prisma, input.organizationId, page.id).catch((cleanupError: unknown) => {
+      captureNodeFault(cleanupError, {
+        component: 'knowledge', phase: 'spreadsheet', faultCode: 'spreadsheet_create_cleanup_failed',
+      })
+    })
     throw error
   }
   deps.cache.set(page.id, { workbook, seq: 0, engineVersion: engineVersion(), bytes: 0 })

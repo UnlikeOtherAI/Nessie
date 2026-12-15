@@ -6,7 +6,7 @@ import { readInvestigation, ClientsEmailRequestSchema, WireframeAuthoringContext
 import { ticketReferenceNote } from '../ticket-reference.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { hashJsonValue } from '@deep/agent'
-import { partitionByDisclosure, resolveRoomSharedMessages, WITHHELD_MESSAGE_PLACEHOLDER,
+import { partitionByDisclosure, resolveRoomSharedMessages, withDevSectionAccess, WITHHELD_MESSAGE_PLACEHOLDER,
   type DisclosureViewer, type FileService, type ProviderImage, type ProviderMessage } from '@nessie/runtime'
 import { createConsumedSourceSink, type BasisScope, type ConsumedSourceSink } from './disclosure-basis.js'
 import { sourceReceiptFromSink } from './context-source-receipt.js'
@@ -197,7 +197,8 @@ const admitConversationSources = async (
   // Disclosure predicate. A turn the viewer cannot satisfy becomes a fixed
   // server-authored placeholder rather than vanishing: a silent gap makes the
   // model invent continuity across a hole it cannot see.
-  const partitioned = partitionByDisclosure(ordered, input.viewer)
+  const viewer = await withDevSectionAccess(prisma, input.viewer, ordered.flatMap(turn => turn.basisScopes))
+  const partitioned = partitionByDisclosure(ordered, viewer)
   // A post shared into this room is the room's to read: someone who reads the
   // room reads it here even when it is beyond their own reach, and its lineage
   // is admitted as shared into this room, so a reply built on it is the room's

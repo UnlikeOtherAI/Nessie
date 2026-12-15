@@ -75,12 +75,12 @@ Source anchors: `packages/runtime/src/tool-catalog.ts`,
 
 | Work | Exact revision/status | Consequence for this plan |
 | --- | --- | --- |
-| [PR #1212](https://github.com/UnlikeOtherAI/Nessie/pull/1212) — local inference and capability workers | Open; `e12d128c60304009fd6d4ba684e22913481f5f4d` | Owns `capability_use`, per-run helper sessions and local transport improvements. Do not rebuild them here |
+| PR #1212 — local inference and capability workers | Open; `e12d128c60304009fd6d4ba684e22913481f5f4d` | Owns `capability_use`, per-run helper sessions and local transport improvements. Do not rebuild them here |
 | PR #1212 dynamic group boundary | Same frozen head | The planner reads static `runCatalogMembers(catalogInput)`, missing dynamically inspected parent program groups. Child program discovery also needs an exact admitted projection |
 | PR #1212 test correction | `e12d128c6`, after first reviews at `a5bdd89ae` | Removes the obsolete gate spy/assertion. The earlier stale-test finding is superseded; this rebase did not execute that branch's suite |
-| [PR #1197](https://github.com/UnlikeOtherAI/Nessie/pull/1197) — unified browser control | Open; `32832341178db0bd225fa3144823d9ce347cadb7` | Reuse its cloud/executor/Kelpie target and session contracts; no separate browser worker router |
+| PR #1197 — unified browser control | Open; `32832341178db0bd225fa3144823d9ce347cadb7` | Reuse its cloud/executor/Kelpie target and session contracts; no separate browser worker router |
 | Platform skills | Local integration branch `codex/platform-skills`, `2b3c0062eb62868990a117d149123c38284497ea`; runtime `f250f92f1a1925a2fe99d6c6e023116623728a9a` | Published metadata and on-demand readers replace the old skill registry/picker proposal; preview approval remained pending in its plan |
-| [PR #1228](https://github.com/UnlikeOtherAI/Nessie/pull/1228) — system tool feedback | Open; `5cd190169bd27790e9fed68f35fea6034a4fcb8c` | Its intrinsic feedback operation must survive restrictive helper projections and count toward the mandatory schema reserve |
+| PR #1228 — system tool feedback | Open; `5cd190169bd27790e9fed68f35fea6034a4fcb8c` | Its intrinsic feedback operation must survive restrictive helper projections and count toward the mandatory schema reserve |
 
 Refresh these heads before implementation. Integrate through their owners and
 the repository PR workflow; no parallel session's worktree is changed here.

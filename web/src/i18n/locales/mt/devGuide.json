@@ -87,12 +87,16 @@
       "<strong>Il-kompjuters tiegħek:</strong> ix-xogħol tiegħek jiġi l-ewwel. Jieħdu biljetti tat-tim biss meta tislifhom.",
       "<strong>Maqsuma miegħek:</strong> kompjuters ta’ nies oħra li tista’ tuża."
     ],
-    "columns": "Kull ringiela turi kemm <strong>Sessjonijiet ta’ kodifikazzjoni</strong> qed jaħdmu minn kemm tippermetti l-magna (<strong>4 minn 6 qed jintużaw</strong>) u, taħt, <strong>Qed tieħu xogħol</strong> jew għaliex le; jekk jistgħux jaħdmu <strong>Builds</strong>; u t-<strong>Tagħbija</strong> tagħha, CPU u memorja. It-tagħbija tinqara waqt li l-paġna tkun miftuħa; <strong>L-ebda qari</strong> jfisser li l-magna ma rrappurtatx fl-aħħar 30 sekonda, ħafna drabi għax tkun offline. Agħżel <strong>Tagħbija diretta</strong> għall-qari dirett ta’ kull magna.",
+    "columns": "Ikona ħadra tindika li l-kompjuter huwa online. Kull ringiela turi kemm <strong>Sessjonijiet ta’ kodifikazzjoni</strong> qed jaħdmu minn kemm tippermetti l-magna (<strong>4 minn 6 qed jintużaw</strong>) u, taħt, <strong>Qed tieħu xogħol</strong> jew għaliex le; jekk jistgħux jaħdmu <strong>Builds</strong>; u t-<strong>Tagħbija</strong> tagħha, CPU u memorja. It-tagħbija tinqara waqt li l-paġna tkun miftuħa; <strong>L-ebda qari</strong> jfisser li l-magna ma rrappurtatx fl-aħħar 30 sekonda, ħafna drabi għax tkun offline. Agħżel <strong>Tagħbija diretta</strong> għall-qari dirett ta’ kull magna.",
     "t3": "Is-sezzjoni <strong>T3 Code</strong> fil-qiegħ telenka l-konnessjonijiet ta’ T3 Code li juża Dev, jekk kull waħda hijiex <strong>Konnessa</strong>, u l-kompjuter li <strong>Taħdem fuqu</strong>.",
     "figure": {
       "alt": "Il-paġna Magni ta’ Dev: magni tat-tim, il-kompjuters tiegħek u kompjuters maqsuma miegħek, kull wieħed bis-sessjonijiet ta’ kodifikazzjoni li qed jintużaw, il-builds u t-tagħbija, imbagħad il-konnessjonijiet ta’ T3 Code.",
       "caption": "Kapaċità turi kemm qed tħaddem kull magna u għaliex waħda mhix tieħu xogħol."
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "B’aċċess għal Builderella tat-tim, qabbel is-CPU u l-memorja riżervati mal-użu reali. Iftaħ proċess ta’ bini biex tara l-passi u l-ħin ta’ stennija. Tul ta’ żmien waħdu ma jurix li weħel. Itlob lill-assistent jinvestiga. Biex twaqqfu trid permess u konferma separata. Ir-riżorsi jinħelsu wara t-tindif. Proċess maqsum jista’ jkompli mingħajrek. Jekk jonqos il-kejl, itlob lil amministratur jiċċekkja l-konnessjoni tat-tim u l-aċċess tiegħek għall-proġett u l-kompjuter. Fiċ-chat tal-proġett, staqsi lid-direttur tekniku dwar il-builds tal-proġett. Int biss tara d-dettalji privati fit-tweġiba. L-iskattaturi privati jużaw il-permessi tas-sid. Dawk tat-tim jużaw il-permessi tal-aġent u jeskludu l-kompjuters privati. Ix-xogħol fuq biljett ma jagħtix aċċess għall-builds."
   },
   "availability": {
     "title": "Issettja meta taħdem magna u kemm",

@@ -1,6 +1,6 @@
 # Personal AI-plan model discovery verification
 
-Implemented in [PR #1045](https://github.com/UnlikeOtherAI/Nessie/pull/1045).
+Implemented in PR #1045.
 The account page owns model details and refresh; the Designer picker is the
 in-context selection doorway. All five adapters discover account models through
 one catalogue service; Kimi's documented omitted IDs carry explicit uncertainty.

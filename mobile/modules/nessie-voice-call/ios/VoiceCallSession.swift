@@ -31,6 +31,7 @@ final class VoiceCallSession: AgentCallSession {
     var catalogSequence = 0
     private let collector = VoiceTranscriptCollector()
     private var usage: VoiceUsageRelay?
+    private(set) var connectionFault: VoiceCallFault = .audio
     private var toolCallCount = 0
     var isTearingDown = false
     /// The platform activated audio before there was anything to activate.
@@ -57,8 +58,14 @@ final class VoiceCallSession: AgentCallSession {
             throw VoiceCallError.microphoneDenied
         }
 
+        connectionFault = .connection
         let session = try await api.startSession()
         credential = session
+        // Convert with checked integer arithmetic before opening the socket.
+        guard let milliseconds = UInt64(exactly: session.limits.maxDurationMs),
+              milliseconds > 0, milliseconds <= UInt64(Int64.max) / 1_000_000
+        else { throw NessieVoiceApiError.malformedResponse }
+        let durationNanoseconds = milliseconds * 1_000_000
         catalogRevision = session.catalogRevision
         catalogSequence = session.catalogSequence
         agentName = session.agentName
@@ -104,6 +111,7 @@ final class VoiceCallSession: AgentCallSession {
         startedAt = Date()
         if missedAudioActivation {
             missedAudioActivation = false
+            connectionFault = .audio
             try live.activateAudio()
         }
         onChange?()
@@ -143,8 +151,7 @@ final class VoiceCallSession: AgentCallSession {
         // seconds the final usage report and the record need.
         let backgroundTask = beginBackgroundWork()
         defer { endBackgroundWork(backgroundTask) }
-        // Stopping the client emits `.disconnected`, which is the same signal
-        // an unexpected drop sends. Left wired, that re-enters the coordinator
+        // Stopping the client emits `.disconnected`. Left wired, that re-enters the coordinator
         // during its own teardown: a second `reportCall(endedAt:)` on a call
         // already reported, and a `clearCallState(error: nil)` that wipes the
         // real failure reason before it reaches anyone.
@@ -245,8 +252,8 @@ final class VoiceCallSession: AgentCallSession {
                     self.onSessionEnded?(.failed(VoiceCallError.usageOutboxWriteFailed.localizedDescription))
                 }
             }
-        case .failed(let message):
-            onSessionEnded?(.failed(message))
+        case .failed(let message, let fault):
+            onSessionEnded?(.failed(message, fault: fault))
         case .disconnected:
             // A socket that closed for good after the call was up is the
             // conversation ending, not a failure to report as one.

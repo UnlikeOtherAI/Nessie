@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Check build progress with the CTO in project chat",
+  "changes": [
+    "Ask the CTO about builds you can see in that project. Private readings stay restricted to you.",
+    "Open a build in Dev to check the attempt, result and recent CPU use. Missing measurements stay unknown.",
+    "Connected programs can page through builds and workers. Only a person with permission can confirm a stop in Nessie."
+  ]
+}

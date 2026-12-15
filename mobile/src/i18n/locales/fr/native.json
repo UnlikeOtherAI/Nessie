@@ -56,5 +56,9 @@
     "description": "Vérifiez votre connexion ou réessayez dans une minute.",
     "retry": "Réessayer",
     "retrying": "Connexion…"
+  },
+  "recovery": {
+    "title": "Impossible de charger Nessie.",
+    "retry": "Réessayer"
   }
 }

@@ -1,3 +1,4 @@
+import { reportMobileFault } from './error-reporting'
 import * as WebBrowser from 'expo-web-browser'
 
 import {
@@ -16,13 +17,16 @@ export const completeExternalAuth = async (
   requireCallbackState = false,
 ): Promise<ExternalAuthTerminalResult> => {
   try {
-    return mapExternalAuthSessionResult(
+    const terminal = mapExternalAuthSessionResult(
       await WebBrowser.openAuthSessionAsync(authorizeUrl, callbackUrl),
       callbackUrl,
       state,
       requireCallbackState,
     )
-  } catch {
+    if (terminal.kind === 'error') reportMobileFault('auth_session_failed')
+    return terminal
+  } catch (error) {
+    reportMobileFault('auth_session_failed', error)
     return externalAuthErrorResult(callbackUrl, state)
   }
 }

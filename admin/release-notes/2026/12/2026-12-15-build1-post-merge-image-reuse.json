@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Reuse unchanged production images from publisher-seeded read-only cache on Build1",
+  "changes": [
+    "Stage verified Build1 publish-images.yml main artifacts from production/publish.py into a bounded root-owned read-only cache mounted into CI slots, and reuse verified unchanged app, admin, and web images with updated exact-SHA revision metadata while refusing writable, symlinked, or unowned paths. Internal release-pipeline improvement with no visible product change."
+  ]
+}

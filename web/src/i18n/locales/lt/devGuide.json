@@ -87,12 +87,16 @@
       "<strong>Jūsų kompiuteriai:</strong> pirmiausia jūsų pačių darbas. Komandos užduotis jie priima tik kai juos paskolinate.",
       "<strong>Bendrinami su jumis:</strong> kitų žmonių kompiuteriai, kuriais galite naudotis."
     ],
-    "columns": "Kiekviena eilutė rodo, kiek <strong>Kodavimo seansų</strong> vykdoma iš mašinai leidžiamų (<strong>naudojama 4 iš 6</strong>), o po tuo – <strong>Priima darbą</strong> arba kodėl ne; ar leidžiami <strong>Komponavimai</strong>; ir jos <strong>Apkrovą</strong>, procesorių bei atmintį. Apkrova nuskaitoma, kol puslapis atidarytas; <strong>Nėra rodmenų</strong> reiškia, kad mašina nepranešė per pastarąsias 30 sekundžių, dažnai todėl, kad neprisijungusi. Pasirinkite <strong>Tiesioginė apkrova</strong>, kad matytumėte visų mašinų rodmenis gyvai.",
+    "columns": "Žalia piktograma rodo, kad kompiuteris prijungtas prie tinklo. Kiekviena eilutė rodo, kiek <strong>Kodavimo seansų</strong> vykdoma iš mašinai leidžiamų (<strong>naudojama 4 iš 6</strong>), o po tuo – <strong>Priima darbą</strong> arba kodėl ne; ar leidžiami <strong>Komponavimai</strong>; ir jos <strong>Apkrovą</strong>, procesorių bei atmintį. Apkrova nuskaitoma, kol puslapis atidarytas; <strong>Nėra rodmenų</strong> reiškia, kad mašina nepranešė per pastarąsias 30 sekundžių, dažnai todėl, kad neprisijungusi. Pasirinkite <strong>Tiesioginė apkrova</strong>, kad matytumėte visų mašinų rodmenis gyvai.",
     "t3": "Apačioje skiltis <strong>T3 Code</strong> išvardija Dev naudojamus T3 Code ryšius, ar kiekvienas <strong>Prijungta</strong>, ir kompiuterį, kuriame jis <strong>Veikia</strong>.",
     "figure": {
       "alt": "Dev puslapis Mašinos: komandos mašinos, jūsų kompiuteriai ir su jumis bendrinami kompiuteriai, kiekvienas su naudojamais kodavimo seansais, komponavimais ir apkrova, toliau T3 Code ryšiai.",
       "caption": "Pajėgumas rodo, kiek kiekviena mašina vykdo ir kodėl kuri nors nepriima darbo."
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Turėdami prieigą prie komandos „Builderella“, palyginkite rezervuotą procesoriaus galią ir atmintį su faktiniu naudojimu. Atverkite užduotį ir patikrinkite veiksmus bei laukimą. Ilga trukmė neįrodo strigties. Paprašykite asistento patikrinti. Stabdymui reikia teisės ir atskiro patvirtinimo. Ištekliai atlaisvinami išvalius. Bendra užduotis gali tęstis be jūsų. Jei nėra rodmenų, paprašykite administratoriaus patikrinti komandos ryšį ir jūsų prieigą prie projekto bei kompiuterio. Projekto pokalbyje paklauskite technologijų vadovo apie projekto kompiliavimą. Privačius atsakymo duomenis matote tik jūs. Privatūs paleidikliai naudoja savininko teises. Komandos paleidikliai naudoja agento teises ir neįtraukia privačių kompiuterių. Darbas su bilietu nesuteikia prieigos prie komponavimo užduočių."
   },
   "availability": {
     "title": "Nustatykite, kada ir kiek mašina dirba",

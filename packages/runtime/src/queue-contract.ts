@@ -36,11 +36,8 @@ export type QueueHandlerContext = {
   //
   // - **Drain begun.** A warning, not a verdict. A handler that ignores it runs
   //   to completion and is acked exactly as before.
-  // - **Lock lost.** The job is already gone. Two consecutive renewal failures
-  //   abort the handler precisely because the claim is no longer ours, and the
-  //   settle that follows is a nack, not an ack — so ignoring this one does not
-  //   keep the claim, it only wastes the rest of the work. If a successor has
-  //   re-claimed the row, even that nack is refused by the fence.
+  // - **Lock lost.** A zero-row renewal aborts immediately and leaves the row
+  //   alone. Repeated query failures abort and try to requeue with the fence.
   // - **Deadline (`abandon`).** The job is taken away outright.
   signal: AbortSignal
 }
@@ -52,6 +49,7 @@ export type QueueHandler = (job: QueueJob, context: QueueHandlerContext) => Prom
 // (its `context.signal` aborts), and `done` resolves once each of them has been
 // acked or nacked. `abandon()` is the ungraceful half, for a caller that has
 // run out of patience: it releases every job still held.
+// Unexpected poller termination rejects `done`.
 export type QueueSubscription = {
   abandon(reason: string): Promise<void>
   done: Promise<void>

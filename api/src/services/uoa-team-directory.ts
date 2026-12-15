@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import {
   safeFetch,
   type PinnedFetch,
@@ -255,6 +256,8 @@ export const fetchUoaTeamDirectory = async (
       signal: AbortSignal.timeout(10_000),
     }, uoaFetchOptions(deps))
     if (!response.ok) {
+      captureApiFault(new Error('UOA team directory request failed'),
+        'auth_directory', 'uoa_team_directory_read_failed', undefined, response.status)
       console.warn(`[uoa] team directory read failed: HTTP ${response.status}`)
       return undefined
     }
@@ -274,6 +277,7 @@ export const fetchUoaTeamDirectory = async (
 
     return directory
   } catch (error) {
+    captureApiFault(error, 'auth_directory', 'uoa_team_directory_read_failed')
     // Never silent. A directory read that fails leaves the product showing a
     // locally derived team list, which can disagree with UnlikeOtherAI — the
     // one thing nobody should have to discover from a screenshot.

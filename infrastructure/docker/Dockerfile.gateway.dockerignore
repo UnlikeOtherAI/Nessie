@@ -1,4 +1,4 @@
-# Dockerfile.gateway needs the gateway source and @nessie/push source even
+# Dockerfile.gateway needs the gateway and its workspace dependency sources even
 # though the root .dockerignore keeps gateway source out of existing images.
 **
 
@@ -10,6 +10,8 @@
 !eslint.config.js
 
 !packages
+!packages/error-reporting
+!packages/error-reporting/**
 !packages/push
 !packages/push/**
 !packages/knowledge
@@ -30,6 +32,10 @@
 !gateway
 !gateway/**
 
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
 **/node_modules
 **/dist
 **/*.tsbuildinfo

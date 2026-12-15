@@ -1,17 +1,20 @@
-import type {
-  NotificationRequest,
-  NotificationResponse,
-  PushNotificationTrigger,
-} from 'expo-notifications'
-import { pathFromPushData, type PushData } from './push-navigation'
+import { pathFromPushData } from './push-navigation'
 
-const isPushData = (data: unknown): data is PushData =>
-  typeof data === 'object' && data !== null && !Array.isArray(data)
+const record = (value: unknown): Record<string, unknown> | undefined =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : undefined
 
-const isRemotePushTrigger = (
-  trigger: NotificationRequest['trigger'],
-): trigger is PushNotificationTrigger =>
-  trigger !== null && typeof trigger === 'object' && 'type' in trigger && trigger.type === 'push'
+const requestFromResponse = (response: unknown) => record(record(record(response)?.notification)?.request)
+
+export const pushResponseKey = (response: unknown): string | null => {
+  const action = record(response)?.actionIdentifier
+  const request = requestFromResponse(response)
+  const id = request?.identifier
+  if (typeof action !== 'string' || !action || typeof id !== 'string' || !id
+    || !record(request?.content)) return null
+  return JSON.stringify([id, action])
+}
 
 /**
  * Resolves the exact internal destination from every native transport shape.
@@ -19,22 +22,36 @@ const isRemotePushTrigger = (
  * `content.data`; the raw payload fallback keeps already-delivered legacy APNs
  * cards actionable after the sender contract was corrected.
  */
-export const pathFromNotificationResponse = (
-  response: NotificationResponse,
-): string | null => {
-  const request = response.notification.request
-  const candidates: unknown[] = [request.content.data]
-  if (isRemotePushTrigger(request.trigger)) {
-    const payload = request.trigger.payload
-    if (isPushData(payload)) {
-      candidates.push(payload.body, payload)
-    }
-  }
+export const pathFromNotificationResponse = (response: unknown): string | null => {
+  const request = requestFromResponse(response)
+  const trigger = record(request?.trigger)
+  const payload = trigger?.type === 'push' ? record(trigger.payload) : undefined
+  const candidates = [record(request?.content)?.data, payload?.body, payload]
 
   for (const data of candidates) {
-    if (!isPushData(data)) continue
-    const path = pathFromPushData(data)
+    const fields = record(data)
+    const path = fields && pathFromPushData(fields)
     if (path) return path
   }
   return null
+}
+
+export const createPushTapConsumer = (
+  clearRetained: (key: string) => void,
+): ((response: unknown) => string | null) => {
+  const claimed = new Set<string>()
+  return (response) => {
+    const key = pushResponseKey(response)
+    if (!key) return null
+    const alreadyClaimed = claimed.has(key)
+    if (!alreadyClaimed) {
+      claimed.add(key)
+      if (claimed.size > 128) {
+        const oldest = claimed.values().next().value
+        if (oldest !== undefined) claimed.delete(oldest)
+      }
+    }
+    clearRetained(key)
+    return alreadyClaimed ? null : pathFromNotificationResponse(response)
+  }
 }

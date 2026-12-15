@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { WsScope } from '@nessie/schemas'
@@ -70,6 +71,7 @@ export const registerEventRoutes = (app: FastifyInstance, deps: RouteDeps): void
     const keepAlive = setInterval(() => {
       reply.raw.write(': keepalive\n\n')
       void touch(prisma, userId).catch((err: unknown) => {
+        captureApiFault(err, 'sse', 'presence_touch_failed', request)
         request.log.error({ err }, 'user_presence_touch_failed')
       })
     }, 15000)
@@ -104,6 +106,7 @@ export const registerEventRoutes = (app: FastifyInstance, deps: RouteDeps): void
         realtimeHub.removeSseConnection(streamConnection)
       }
     } catch (err) {
+      captureApiFault(err, 'sse', 'user_stream_setup_failed', request)
       clearInterval(keepAlive)
       reply.raw.end()
       request.log.error({ err }, 'user_sse_setup_failed')

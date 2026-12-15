@@ -4,7 +4,12 @@ import { randomUUID } from 'node:crypto'
 import { Prisma, PrismaClient } from '@prisma/client'
 
 import { reapStuckWorkflowSteps } from '../../src/control/workflow-step-reaper.js'
-import { loadWorkflowGraph } from '../../src/run/workflows.js'
+import {
+  heartbeatWorkflowStepLease,
+  loadWorkflowGraph,
+  markWorkflowStepRunFinished,
+} from '../../src/run/workflows.js'
+import { claimWorkflowToolStep } from '../../src/run/workflow-step-state.js'
 import { runDatabaseTest } from './support.js'
 
 // Database suites for W4 (graph snapshots) and W6 (lease/deadline reaping).
@@ -86,6 +91,7 @@ const createStepRun = async (
     sequence: number
     status?: 'pending' | 'running'
     stepKey: string
+    stepType?: string
     workflowRunId: string
   },
 ) =>
@@ -97,7 +103,7 @@ const createStepRun = async (
       sequence: input.sequence,
       status: input.status ?? 'running',
       stepKey: input.stepKey,
-      stepType: 'agent',
+      stepType: input.stepType ?? 'agent',
       title: input.stepKey,
       workflowRunId: input.workflowRunId,
     },
@@ -249,4 +255,29 @@ runDatabaseTest('W6: the reaper leaves healthy leased and unexpired suspended st
   assert.equal(leasedAfter.status, 'running')
   assert.equal(suspendedAfter.status, 'pending')
   assert.equal(runAfter.status, 'running')
+})
+
+runDatabaseTest('only the owner that claimed a pending tool step can settle it', async (t) => {
+  const prisma = new PrismaClient()
+  const seed = await seedWorkflowRun(prisma, { graph: { steps: [] } })
+  t.after(async () => {
+    await cleanup(prisma, seed)
+    await prisma.$disconnect()
+  })
+  const workflowRunId = seed.workflowRunId
+  const step = await createStepRun(prisma, {
+    sequence: 0, status: 'pending', stepKey: 'tool', stepType: 'tool_call', workflowRunId,
+  })
+  const input = { input: {}, output: {}, stepRunId: step.id, workflowRunId }
+  const claims = await Promise.all(['first', 'second'].map((ownerId) =>
+    claimWorkflowToolStep(prisma, { ...input, ownerId })))
+  assert.equal(claims.filter(Boolean).length, 1)
+  const [ownerId, loser] = claims[0] ? ['first', 'second'] : ['second', 'first']
+  assert.ok(ownerId && loser)
+
+  const settle = { stepRunId: step.id, workflowRunId, success: true }
+  assert.equal(await heartbeatWorkflowStepLease(prisma, { stepRunId: step.id, ownerId: loser }), false)
+  assert.equal((await markWorkflowStepRunFinished(prisma, { ...settle, fence: { ownerId: loser } })).applied, false)
+  assert.equal((await markWorkflowStepRunFinished(prisma, { ...settle, fence: { ownerId } })).applied, true)
+  assert.equal((await prisma.workflowRun.findUniqueOrThrow({ where: { id: workflowRunId } })).status, 'completed')
 })

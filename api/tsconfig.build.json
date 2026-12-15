@@ -4,6 +4,7 @@
     "../worker/tsconfig.workspace-declarations.json"
   ],
   "compilerOptions": {
+    "sourceMap": true,
     "noEmit": false,
     "outDir": "dist",
     "rootDir": "src"

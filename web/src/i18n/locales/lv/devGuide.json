@@ -87,12 +87,16 @@
       "<strong>Jūsu datori:</strong> vispirms jūsu pašu darbs. Komandas uzdevumus tie uzņem tikai tad, kad tos aizdodat.",
       "<strong>Kopīgoti ar jums:</strong> citu cilvēku datori, ko drīkstat izmantot."
     ],
-    "columns": "Katra rinda rāda, cik <strong>Coding sessions</strong> darbojas no mašīnai atļautajām (<strong>4 of 6 in use</strong> (tiek izmantotas 4 no 6)), un zem tā <strong>Taking work</strong> (Pieņem darbu) vai kāpēc ne; vai drīkst darboties <strong>Builds</strong> (Būvējumi); un tās <strong>Load</strong> (Noslodze), procesoru un atmiņu. Noslodzi nolasa, kamēr lapa ir atvērta; <strong>No reading</strong> (Nav rādījuma) nozīmē, ka mašīna nav ziņojusi pēdējās 30 sekundēs, bieži tāpēc, ka tā ir bezsaistē. Izvēlieties <strong>Live load</strong> (Noslodze tiešraidē), lai redzētu visu mašīnu rādījumus tiešraidē.",
+    "columns": "Zaļa ikona norāda, ka dators ir tiešsaistē. Katra rinda rāda, cik <strong>Coding sessions</strong> darbojas no mašīnai atļautajām (<strong>4 of 6 in use</strong> (tiek izmantotas 4 no 6)), un zem tā <strong>Taking work</strong> (Pieņem darbu) vai kāpēc ne; vai drīkst darboties <strong>Builds</strong> (Būvējumi); un tās <strong>Load</strong> (Noslodze), procesoru un atmiņu. Noslodzi nolasa, kamēr lapa ir atvērta; <strong>No reading</strong> (Nav rādījuma) nozīmē, ka mašīna nav ziņojusi pēdējās 30 sekundēs, bieži tāpēc, ka tā ir bezsaistē. Izvēlieties <strong>Live load</strong> (Noslodze tiešraidē), lai redzētu visu mašīnu rādījumus tiešraidē.",
     "t3": "Apakšā sadaļa <strong>T3 Code</strong> uzskaita Dev izmantotos T3 Code savienojumus, vai katrs ir <strong>Connected</strong> (Savienots), un datoru, uz kura tas <strong>Runs on</strong> (Darbojas uz).",
     "figure": {
       "alt": "Dev lapa Machines: komandas mašīnas, jūsu datori un ar jums kopīgotie datori, katram izmantotās kodēšanas sesijas, būvējumi un noslodze, tad T3 Code savienojumi.",
       "caption": "Capacity rāda, cik daudz katra mašīna darbina un kāpēc kāda nepieņem darbu."
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Ar piekļuvi komandas Builderella salīdziniet rezervēto procesoru un atmiņu ar faktisko lietojumu. Atveriet būvējumu un pārbaudiet soļus un gaidīšanu. Ilgums vien neliecina par iestrēgšanu. Lūdziet palīgam to izpētīt. Apturēšanai vajag tiesības un atsevišķu apstiprinājumu. Resursi atbrīvojas pēc tīrīšanas. Kopīgs darbs var turpināties bez jums. Ja nav mērījumu, lūdziet administratoram pārbaudīt komandas savienojumu un jūsu piekļuvi projektam un datoram. Projekta tērzēšanā jautājiet tehniskajam direktoram par projekta būvējumiem. Atbildes privātos datus redzat tikai jūs. Privātie aktivizētāji izmanto īpašnieka atļaujas. Komandas aktivizētāji izmanto aģenta atļaujas un neiekļauj privātos datorus. Darbs ar pieteikumu nedod piekļuvi būvējumiem."
   },
   "availability": {
     "title": "Iestatiet, kad mašīna strādā un cik daudz",

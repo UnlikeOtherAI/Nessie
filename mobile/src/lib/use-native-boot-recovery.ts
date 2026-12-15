@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type MutableRefObject } from 'react'
 import { AppState } from 'react-native'
+import { reportMobileFault } from './error-reporting'
 import { reduceNativeLoadState, type NativeLoadState } from './native-load-recovery'
 
 // If the admin never reports itself mounted (it posts a `nessie:route` message on
@@ -70,6 +71,7 @@ export const useNativeBootRecovery = (
   const recoverBlankWebView = useCallback((): void => {
     if (adminBooted.current || loadFailed.current) return
     if (bootRetries.current >= MAX_BOOT_RETRIES) {
+      reportMobileFault('webview_boot_exhausted')
       loadFailed.current = true
       setInitialLoadPending(false)
       dispatchLoad('fail')

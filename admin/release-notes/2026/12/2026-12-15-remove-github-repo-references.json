@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Remove GitHub repository and mirror references",
+  "changes": [
+    "Removed GitHub mirroring from the Forgejo merge queue and deleted the GitHub mirror branch cleanup scripts.",
+    "Updated desktop, mobile, release metadata, podspecs, fixtures, and documentation links from github.com/UnlikeOtherAI/Nessie to build1.unlikeotherai.com/UnlikeOtherAI/Nessie.",
+    "Updated repository workflow documentation to use Build 1 Forgejo exclusively."
+  ]
+}

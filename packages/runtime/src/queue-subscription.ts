@@ -1,3 +1,4 @@
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import { setTimeout as delay } from 'node:timers/promises'
 
 import {
@@ -194,8 +195,11 @@ export const startQueueSubscription = (input: {
       await Promise.all(running)
     }
   })().catch((error: unknown) => {
+    captureNodeFault(error, { component: 'runtime', phase: 'queue', faultCode: 'poller_terminated', level: 'fatal' })
     logQueueError(`Queue subscription stopped unexpectedly for topic "${topic}"`, error)
+    throw error
   })
+  void done.catch(() => undefined)
 
   return {
     abandon: async (reason: string): Promise<void> => {

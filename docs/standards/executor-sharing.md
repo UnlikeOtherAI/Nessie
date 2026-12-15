@@ -74,7 +74,8 @@ launch leases and unattended ticket policies retain their separate rules.
 - **Everyone in this team** grants use to the current team's members. There is
   one switch, with no list of teams and no selectable team role.
 - **Everyone in this team** also lets that team's members talk to a team agent
-  whose model the owner pinned to this computer; the run re-checks the share
+  whose local weights the owner pinned to this computer. [CLI connections](local-cli-engines.md#funding-and-sharing)
+  require separate authorization. A run using local weights rechecks the share
   every time ([shared computers](local-ollama-agents.md#shared-computers)).
   A project share does not.
 - Sharing with a project or the whole team also grants the team's administrators

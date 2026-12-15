@@ -70,6 +70,8 @@ pub fn build_from_config(
                 .initialization_script(desktop_init_script(
                     desktop_platform(),
                     &caller.origin().ascii_serialization(),
+                    &app.package_info().version.to_string(),
+                    &app.config().identifier,
                 ))
                 .build()
         })

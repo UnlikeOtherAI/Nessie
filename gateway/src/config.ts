@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { parseServiceAccount } from '@nessie/push'
 import type { ApnsCredentials, FcmCredentials } from '@nessie/push'
@@ -19,11 +19,11 @@ const loadP8 = (value: string, baseDir: string): string => {
   const normalized = value.replaceAll('\\n', '\n')
   if (normalized.includes('BEGIN PRIVATE KEY')) return normalized
 
-  const path = resolve(baseDir, value)
-  if (!existsSync(path)) {
+  try {
+    return readFileSync(resolve(baseDir, value), 'utf8')
+  } catch {
     throw new Error('PUSH_APNS_P8 must be private key contents or a readable file path')
   }
-  return readFileSync(path, 'utf8')
 }
 
 const loadApnsCredentials = (
@@ -61,8 +61,13 @@ const parseApnsEnvironment = (environment: string): ApnsCredentials['environment
 }
 
 const assertServiceAccountType = (json: string): void => {
-  const parsed = JSON.parse(json) as Record<string, unknown>
-  if (parsed.type !== 'service_account') {
+  let parsed: { type?: unknown } | null
+  try {
+    parsed = JSON.parse(json) as typeof parsed
+  } catch {
+    throw new Error('PUSH_FCM_SERVICE_ACCOUNT is invalid JSON')
+  }
+  if (parsed?.type !== 'service_account') {
     throw new Error('PUSH_FCM_SERVICE_ACCOUNT must be a Firebase service-account JSON object')
   }
 }

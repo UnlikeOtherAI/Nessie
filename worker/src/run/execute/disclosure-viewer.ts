@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   resolveDisclosureViewer as resolveRuntimeDisclosureViewer,
+  type BasisScopeRow,
   type LiveEntitlements,
   type DisclosureViewer,
 } from '@nessie/runtime'
@@ -15,12 +16,8 @@ import { consumePresencePeople, presenceSourceFor } from './shared-presence-auth
  * from the transcript) are the same question asked of the same person, so this
  * resolves from the same `effectiveUserId` the memory path already uses.
  *
- * Scheduled and trigger-fired runs are not anonymous: they carry the immutable
- * `createdByUserId` of whoever set them up, and that identity is revalidated
- * against live org/team membership when the trigger fires, arriving here as
- * `effectiveUserId`. So a schedule reads as its owner. Only genuine
- * automation with no originating user — a system job with no owner — resolves
- * to `autonomous`, which sees unrestricted content only.
+ * A private trigger reads as its revalidated owner. A team trigger reads
+ * as its bound agent, even when a person pressed Run now.
  *
  * Entitlements are always resolved live from the user id. The stored
  * project/team tuple on a trigger is last-seen metadata, not authority.
@@ -32,6 +29,7 @@ export const resolveDisclosureViewer = async (
   /** The run's team (`RunContext.channel.owningTeamId`); reach is taken inside it. */
   teamId: string | null,
   liveEntitlements?: LiveEntitlements,
+  citedScopes?: readonly BasisScopeRow[],
 ): Promise<DisclosureViewer> => {
   const effectiveUserId =
     payload.actorContext.actionContext.effectiveUserId
@@ -63,6 +61,7 @@ export const resolveDisclosureViewer = async (
         : payload.actorContext.actionContext.agentId
     ),
     uoaIdentity: payload.actorContext.actionContext.uoaIdentity, sourceActor: payload.actorContext,
+    requiredScopes: citedScopes,
     liveEntitlements,
     teamId,
   })

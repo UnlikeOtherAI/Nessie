@@ -1,6 +1,6 @@
 # What Nessie already implements
 
-Reviewed against main at `514a1deec6` on 2 December 2026. The parallel Maxis trial asked for an assigned ticket to produce a real PR through a coding agent on a Mac, return the merge result and reach Done. Its implementation merged in [PR 1947](https://github.com/UnlikeOtherAI/Nessie/pull/1947) at `01bba30429`. The related product documentation merged in [PR 1953](https://github.com/UnlikeOtherAI/Nessie/pull/1953). The video-based CTO design discussion used the earlier `51236cbf43` baseline. Use the later code when estimating work.
+Reviewed against main at `514a1deec6` on 2 December 2026. The parallel Maxis trial asked for an assigned ticket to produce a real PR through a coding agent on a Mac, return the merge result and reach Done. Its implementation merged in PR 1947 at `01bba30429`. The related product documentation merged in PR 1953. The video-based CTO design discussion used the earlier `51236cbf43` baseline. Use the later code when estimating work.
 
 | Existing behavior | Where to extend it |
 | --- | --- |

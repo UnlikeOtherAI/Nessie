@@ -87,12 +87,16 @@
       "<strong>Tus equipos:</strong> tu propio trabajo va primero. Solo aceptan tickets del equipo cuando los prestas.",
       "<strong>Compartidos contigo:</strong> ordenadores de otras personas que puedes usar."
     ],
-    "columns": "Cada fila muestra cuántas <strong>Sesiones de programación</strong> se ejecutan de las que permite la máquina (<strong>4 de 6 en uso</strong>) y, debajo, <strong>Acepta trabajo</strong> o por qué no; si pueden ejecutarse <strong>Compilaciones</strong>; y su <strong>Carga</strong>, CPU y memoria. La carga se lee mientras la página está abierta; <strong>Sin lectura.</strong> significa que la máquina no ha informado en los últimos 30 segundos, a menudo porque está sin conexión. Elige <strong>Carga en directo</strong> para ver las lecturas en vivo de todas las máquinas.",
+    "columns": "Un icono verde indica que el ordenador está conectado. Cada fila muestra cuántas <strong>Sesiones de programación</strong> se ejecutan de las que permite la máquina (<strong>4 de 6 en uso</strong>) y, debajo, <strong>Acepta trabajo</strong> o por qué no; si pueden ejecutarse <strong>Compilaciones</strong>; y su <strong>Carga</strong>, CPU y memoria. La carga se lee mientras la página está abierta; <strong>Sin lectura.</strong> significa que la máquina no ha informado en los últimos 30 segundos, a menudo porque está sin conexión. Elige <strong>Carga en directo</strong> para ver las lecturas en vivo de todas las máquinas.",
     "t3": "La sección <strong>T3 Code</strong> de abajo lista las conexiones de T3 Code que usa Dev, si cada una está <strong>Conectado</strong> y el ordenador en el que se ejecuta (<strong>Se ejecuta en</strong>).",
     "figure": {
       "alt": "La página Máquinas de Dev: máquinas del equipo, tus equipos y ordenadores compartidos contigo, cada uno con sesiones de programación en uso, compilaciones y carga, y después las conexiones de T3 Code.",
       "caption": "Capacidad muestra cuánto ejecuta cada máquina y por qué alguna no acepta trabajo."
     }
+  },
+  "builds": {
+    "title": "Dev › Máquinas › Compilaciones",
+    "text": "Con acceso a Builderella en tu equipo, compara la CPU y memoria reservadas con el uso real. También puedes entrar desde Capacidad o el monitor del ordenador. Abre una compilación para revisar pasos y espera. Una duración larga no demuestra un bloqueo. Pide al asistente que investigue. Detenerla requiere permiso y confirmación aparte. Los recursos se liberan tras la limpieza. Una compilación compartida puede seguir sin ti. Si faltan mediciones, pide a un administrador que compruebe la conexión del equipo y tu acceso al proyecto y al ordenador. En el chat del proyecto, pregunta al director técnico por las compilaciones del proyecto. Solo tú ves los datos privados de la respuesta. Los disparadores privados usan los permisos de su propietario. Los del equipo usan los del agente y excluyen los ordenadores privados. Trabajar en un ticket no da acceso a las compilaciones."
   },
   "availability": {
     "title": "Fijar cuándo y cuánto trabaja una máquina",

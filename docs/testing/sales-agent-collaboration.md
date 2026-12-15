@@ -177,7 +177,7 @@ Calendar and Google Meet are explicitly deferred by the user for this test.
 No client outreach, invitations, or paid rescans are part of this walkthrough.
 
 Nessie PRs 401, 403, 404, 405, and 406 are merged. Successful
-[Deploy run 34242931714](https://github.com/UnlikeOtherAI/Nessie/actions/runs/34242931714)
+Deploy run 34242931714
 deployed commit `574a67afc0884aacefc30feb18c7704eae25fecd`, which contains those
 changes. The private Deep.Agent dependency therefore no longer blocks that
 deployment. This does not establish that a live run invoked compaction.
@@ -225,7 +225,7 @@ verification read the cached record and did not start another scan.
 
 PR 419 removes the false browser-load error when an agent has no browser grant.
 Its final CI browser screenshot showed the settled Tools surface, and successful
-[Deploy run 34254211932](https://github.com/UnlikeOtherAI/Nessie/actions/runs/34254211932)
+Deploy run 34254211932
 landed the change. A production walkthrough then expanded the coordinator's
 Browser category and confirmed its six disabled tools without the false error.
 
@@ -237,7 +237,7 @@ That local walkthrough did not connect an external account.
 
 PR 422 repairs zero-output admission recovery and passed all nine CI checks
 before merge. Successful
-[Deploy run 34255063666](https://github.com/UnlikeOtherAI/Nessie/actions/runs/34255063666)
+Deploy run 34255063666
 landed that repair. Recovery has its own durable attempt marker, so earlier ordinary
 compaction does not disable it. Checkpoints preserve the recovery result and
 utility spend even when the utility call exhausts the run budget. Full argument
@@ -266,7 +266,7 @@ agent/thread, and caps delegation depth at four. The earlier stopping rule is
 a prompt protocol, not a separate structural depth-three guard.
 
 After successful
-[Deploy run 34256544180](https://github.com/UnlikeOtherAI/Nessie/actions/runs/34256544180),
+Deploy run 34256544180,
 the production connection review offered the project audience. Its compact
 TabBar menu exposed a separate layering defect: options existed in the DOM but
 rendered behind the dialog. At the center of **A project**, browser hit-testing
@@ -277,7 +277,7 @@ original channel connection remained connected. The compact menu requires a
 layering repair before the project connection can be accepted.
 
 PR 423 is merged at `45b58d9e3` after all nine checks passed in
-[CI run 34260161435](https://github.com/UnlikeOtherAI/Nessie/actions/runs/34260161435).
+CI run 34260161435.
 It adds explicit, non-unique project ownership by an existing team and carries
 the selected project/team pair into channel creation. A real local API/Vite
 walkthrough created two projects in one existing fixture team, created a

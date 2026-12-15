@@ -16,6 +16,7 @@ public class NessieVoiceCallModule: Module {
                 VoiceCallController.shared.onSnapshot = { [weak self] snapshot in
                     self?.sendEvent("onCallState", ["state": snapshot.dictionary])
                 }
+                self?.sendEvent("onCallState", ["state": VoiceCallController.currentSnapshot])
             }
         }
 
@@ -43,6 +44,14 @@ public class NessieVoiceCallModule: Module {
         /// otherwise wait on is the one doing the painting.
         Function("getActiveCallState") { () -> [String: Any] in
             VoiceCallController.currentSnapshot
+        }
+
+        Function("getPendingCallFaults") { () -> [[String: String]] in
+            VoiceCallController.pendingFaults
+        }
+
+        Function("acknowledgeCallFault") { (id: String) in
+            VoiceCallController.acknowledgeFault(id)
         }
     }
 }

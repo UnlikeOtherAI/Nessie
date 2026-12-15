@@ -1,4 +1,5 @@
 import { prepareActorHumanAuthority } from '@nessie/runtime'
+import { captureApiFault } from '../lib/api-faults.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -55,7 +56,7 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
 
     resetIdleTimer()
 
-    socket.on('message', async (rawMessage: Buffer) => {
+    const onMessage = async (rawMessage: Buffer): Promise<void> => {
       if (!await realtimeHub.admitsWsSession(wsConnection)) return
       resetIdleTimer()
       let payload: unknown
@@ -110,6 +111,12 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
         type: 'subscribed',
         scopes: currentScopes,
         snapshot,
+      })
+    }
+    socket.on('message', (rawMessage: Buffer) => {
+      void onMessage(rawMessage).catch((error: unknown) => {
+        captureApiFault(error, 'websocket', 'activity_message_failed', request)
+        if (socket.readyState < 2) socket.close(1011, 'Activity stream unavailable')
       })
     })
 

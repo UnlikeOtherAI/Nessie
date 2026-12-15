@@ -22,6 +22,7 @@ export { preparePersonalInferenceRunAuthority, consumePersonalInferenceRunAuthor
 
 export { PersonalInferenceAuthorityUnavailableError, personalInferenceAuthorityIsUnavailable }
   from './personal-inference-authority-error.js'
+export { readTeamCodexApproval, teamCodexProfile, teamCodexPairingMatches } from './team-codex.js'
 export { localInferenceTeamShareAllows, localInferenceHostComputers } from './local-inference-team-share.js'
 
 export { PersonalConnectionModelChoiceSchema, personalConnectionModelKey, personalConnectionModelMatches,

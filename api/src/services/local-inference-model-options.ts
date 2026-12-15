@@ -3,6 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { resolvePersonalInferenceHostPrincipal,
   personalInferenceHostSourceIsCurrent, localInferenceHostComputers,
+  readTeamCodexApproval, teamCodexProfile, teamCodexPairingMatches,
   readPersonalConnectionModel, personalConnectionModelMatches } from '@nessie/team-admin'
 import { isExecutorLocalWeightsSource, ObservedLocalModelSchema, type AgentModelOption } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@nessie/runtime'
@@ -40,7 +41,7 @@ export const listLocalInferenceModelOptions = async (
     orderBy: { createdAt: 'asc' },
     take: 100,
     select: { id: true, inventory: true, transport: true, role: true, personalProfileId: true, personalTeamId: true,
-      cliEngine: true, cliWithdrawnAt: true },
+      cliEngine: true, cliProfileId: true, executorId: true, cliWithdrawnAt: true },
   })
   // A Claude Code or Codex choice is named for the computer it runs on.
   const computers = hosts.some((host) => host.role === 'local_cli') ? await localInferenceHostComputers(prisma, {
@@ -54,6 +55,8 @@ export const listLocalInferenceModelOptions = async (
         { OR: [{ organizationId: input.organizationId }, { organizationId: null }] },
         { OR: [{ agentKind: 'personal_assistant' }, { agentKind: 'shared', systemSlug: 'agent-designer' }] }] }],
   }, select: { id: true } }) : null
+  const teamApproval = input.teamId && hosts.some(host => host.cliEngine === 'codex' && host.cliProfileId)
+    ? await readTeamCodexApproval(prisma, { organizationId: input.organizationId, teamId: input.teamId }) : null
   const options = await Promise.all(hosts.map(async (host): Promise<AgentModelOption[]> => {
     if (host.role === 'chatgpt') {
       if (!input.config || !input.teamId || (!agent && !input.privateCreate)
@@ -84,6 +87,9 @@ export const listLocalInferenceModelOptions = async (
     if (!inventory.success) return []
     if (host.role === 'local_cli') {
       const computer = computers.get(host.id)?.label
+      const paired = teamApproval && input.teamId && host.executorId && host.cliEngine === 'codex' && host.cliProfileId
+        && await teamCodexPairingMatches(prisma, { organizationId: input.organizationId, ownerUserId: input.userId,
+          teamId: input.teamId, executorId: host.executorId })
       // Only an engine its computer offers and reports signed in can be chosen.
       return host.cliWithdrawnAt || !computer ? [] : inventory.data.flatMap((model) =>
         model.cliEngine && model.cliEngine === host.cliEngine && model.cliEngineState === 'ready'
@@ -92,6 +98,8 @@ export const listLocalInferenceModelOptions = async (
             displayName: model.displayName ?? model.name, localInferenceHostId: host.id,
             localManifestDigest: model.manifestDigest, model: model.name, provider: 'local/ollama',
             providerDisplayName: model.displayName ?? model.name, source: 'local' as const,
+            ...(paired && teamCodexProfile(host, { modelName: model.name, manifestDigest: model.manifestDigest })
+              ? { teamCodex: true as const } : {}),
             localCliEngine: model.cliEngine, localComputerLabel: computer,
             contextWindowTokens: modelContext(model, new Map()) ?? undefined,
           }] : [])

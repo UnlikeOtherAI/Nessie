@@ -6,11 +6,13 @@ container:
   network: host
   docker_host: unix:///run/user/1000/docker.sock
   privileged: false
-  # Shared host-backed NVMe cache (mounted into every slot engine at /cache/nessie-ci)
-  # for Turbo task outputs, Node V8 compile cache, and incremental .tsbuildinfo.
-  options: "-v /cache/nessie-ci:/cache/nessie-ci"
+  # Shared host-backed NVMe cache (mounted read-write at /cache/nessie-ci for
+  # Turbo task outputs, Node V8 compile cache, and incremental .tsbuildinfo)
+  # plus the publisher-owned verified main image archive cache mounted read-only.
+  options: "-v /cache/nessie-ci:/cache/nessie-ci -v /cache/nessie-ci-verified-images:/cache/nessie-ci-verified-images:ro"
   valid_volumes:
     - /cache/nessie-ci
+    - /cache/nessie-ci-verified-images
 cache:
   # One cache server for every slot (nessie-ci-cache.service): what one job
   # saves, the next job restores, whichever slot runs it.

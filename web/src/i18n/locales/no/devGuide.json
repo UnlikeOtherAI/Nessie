@@ -87,12 +87,16 @@
       "<strong>Datamaskinene dine:</strong> ditt eget arbeid kommer først. De tar teamets saker bare når du låner dem ut.",
       "<strong>Delt med deg:</strong> andres datamaskiner du får bruke."
     ],
-    "columns": "Hver rad viser hvor mange <strong>Kodeøkter</strong> som kjører av hvor mange maskinen tillater (<strong>4 av 6 i bruk</strong>), og under det <strong>Tar arbeid</strong> eller hvorfor ikke; om <strong>Bygg</strong> får kjøre; og <strong>Belastning</strong>, CPU og minne. Belastningen leses mens siden er åpen; <strong>Ingen avlesning</strong> betyr at maskinen ikke har rapportert de siste 30 sekundene, ofte fordi den er frakoblet. Velg <strong>Belastning direkte</strong> for direkte avlesninger av alle maskiner.",
+    "columns": "Et grønt ikon viser at datamaskinen er på nett. Hver rad viser hvor mange <strong>Kodeøkter</strong> som kjører av hvor mange maskinen tillater (<strong>4 av 6 i bruk</strong>), og under det <strong>Tar arbeid</strong> eller hvorfor ikke; om <strong>Bygg</strong> får kjøre; og <strong>Belastning</strong>, CPU og minne. Belastningen leses mens siden er åpen; <strong>Ingen avlesning</strong> betyr at maskinen ikke har rapportert de siste 30 sekundene, ofte fordi den er frakoblet. Velg <strong>Belastning direkte</strong> for direkte avlesninger av alle maskiner.",
     "t3": "Delen <strong>T3 Code</strong> nederst lister T3 Code-tilkoblingene Dev bruker, om hver er <strong>Tilkoblet</strong>, og datamaskinen den <strong>Kjører på</strong>.",
     "figure": {
       "alt": "Devs side Maskiner: teammaskiner, datamaskinene dine og datamaskiner delt med deg, hver med kodeøkter i bruk, bygg og belastning, og deretter T3 Code-tilkoblingene.",
       "caption": "Kapasitet viser hvor mye hver maskin kjører, og hvorfor en ikke tar arbeid."
     }
+  },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Med tilgang til teamets Builderella kan du sammenligne reservert CPU og minne med faktisk bruk. Åpne et bygg for å se trinn og ventetid. Lang kjøretid betyr ikke at det har stoppet. Be assistenten undersøke. Stopp krever tillatelse og egen bekreftelse. Ressursene frigjøres etter opprydding. Et delt bygg kan fortsette uten deg. Mangler det målinger, kan du be en administrator sjekke teamets tilkobling og tilgangen din til prosjektet og datamaskinen. Spør teknologisjefen om byggene i prosjektchatten. Bare du ser de private opplysningene i svaret. Private utløsere bruker eierens rettigheter. Teamutløsere bruker agentens rettigheter og utelater private datamaskiner. Arbeid med en sak gir ikke tilgang til bygg."
   },
   "availability": {
     "title": "Angi når en maskin jobber og hvor mye",

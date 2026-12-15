@@ -1,3 +1,4 @@
+import './lib/install-error-reporting'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
@@ -6,6 +7,7 @@ import flagFont from 'country-flag-emoji-polyfill/dist/TwemojiCountryFlags.woff2
 import '@fontsource-variable/geist'
 import '@nessie/sign-in-surface/tokens.css'
 import '@nessie/sign-in-surface/styles.css'
+import { reportWebFault } from './lib/error-reporting'
 import '@nessie/sign-in-surface/story.css'
 import './i18n/sources'
 import { loadNamespaces } from './i18n/catalog'
@@ -51,8 +53,13 @@ const start = async () => {
     </React.StrictMode>
   )
   const root = document.getElementById('root')!
-  if (root.hasChildNodes()) ReactDOM.hydrateRoot(root, app)
-  else ReactDOM.createRoot(root).render(app)
+  const reporters = {
+    onUncaughtError: (error: unknown) => reportWebFault(error, 'react'),
+    onCaughtError: (error: unknown) => reportWebFault(error, 'react-caught'),
+    onRecoverableError: (error: unknown) => reportWebFault(error, 'react-recoverable'),
+  }
+  if (root.hasChildNodes()) ReactDOM.hydrateRoot(root, app, reporters)
+  else ReactDOM.createRoot(root, reporters).render(app)
 }
 
-void start()
+void start().catch((error: unknown) => { reportWebFault(error, 'react') })

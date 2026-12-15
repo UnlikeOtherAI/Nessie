@@ -52,6 +52,8 @@ export const planAgentModelWrite = (input: {
   existing: AgentModelColumns
   localBinding: { id: string; modelName: string; provider: string } | null
   patch: AgentModelPatch
+  /** An authorized editor explicitly removed a computer assignment. */
+  detach?: boolean
   /** The owner changes on an agent on somebody's personal subscription. */
   transfersOwnership: boolean
 }): AgentModelWrite => {
@@ -66,6 +68,10 @@ export const planAgentModelWrite = (input: {
   } else if (patch.modelTier !== undefined) {
     next = { localInferenceBindingId: null, model: null, modelSubscriptionId: null, modelTier: patch.modelTier,
       provider: null }
+  } else if (input.detach) {
+    // Keep the unbound local lane. No request may fall through to a paid tier after removal.
+    next = { ...existing, localInferenceBindingId: null, model: null, modelSubscriptionId: null,
+      provider: 'local/ollama' }
   } else if (input.transfersOwnership) {
     next = { ...existing, model: null, modelSubscriptionId: null, provider: null }
   } else {

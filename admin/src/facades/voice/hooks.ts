@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { VoiceCapability } from '@nessie/schemas'
 
 import { getBaseUrl } from '../../lib/api-client'
+import { reportAdminFault } from '../../lib/error-reporting-client'
 import { threadKeys } from '../threads/keys'
 import { voiceKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -163,10 +164,12 @@ export const usePersonalAssistantCall = () => {
 
   const startNative = useCallback(async () => {
     setHandOffError(null)
+    let faultCode = 'native_voice_provisioning'
     try {
       const installationId = await api.ensureNativeInstallation('ios', 'iPhone')
       assertCurrentTeamContent(context)
       const token = await api.mintDeviceToken(installationId)
+      faultCode = 'native_voice_bridge_handoff'
       // The API origin, not the page's: the admin is served from `app.` and the
       // API from `api.`, and the native side has no relative base to resolve
       // a path against.
@@ -180,6 +183,9 @@ export const usePersonalAssistantCall = () => {
       }, context)
     } catch (error) {
       if (!isCurrentTeamContent(context)) return
+      if (faultCode === 'native_voice_bridge_handoff' || navigator.onLine !== false) {
+        reportAdminFault(error, 'voice', { faultCode })
+      }
       setHandOffError(error instanceof Error ? error.message : 'The call could not be started.')
     }
   }, [api, context])

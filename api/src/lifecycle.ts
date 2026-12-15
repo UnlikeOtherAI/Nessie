@@ -13,6 +13,8 @@
  * it is a share of every deploy's traffic.
  */
 
+import { flushNodeErrorReporting } from '@nessie/error-reporting/node'
+import { captureApiFault } from './lib/api-faults.js'
 import type { FastifyInstance } from 'fastify'
 
 /** The slice of the realtime hub a drain needs. */
@@ -93,7 +95,7 @@ export type ShutdownHandlerOptions = {
   log?: (message: string, error?: unknown) => void
 }
 
-const defaultExit = (code: number): never => process.exit(code)
+const defaultExit = (code: number): never => process.exit(code === 0 ? process.exitCode ?? 0 : code)
 
 const FALLBACK_SHUTDOWN_TIMEOUT_MS = 25_000
 
@@ -123,7 +125,7 @@ const resolveTimeoutMs = (
 /**
  * Run one drain, whichever signal arrives, and exit.
  *
- * Exported for the test that drives it without `process.once`; production goes
+ * Exported for the test that drives it without real OS signals; production goes
  * through `installApiShutdownHandlers`.
  */
 export const runShutdown = async (
@@ -140,42 +142,53 @@ export const runShutdown = async (
   })
 
   const timeoutMs = resolveTimeoutMs(options.timeoutMs, log)
-  const deadline = setTimeout(() => {
-    log(`shutdown did not complete within ${timeoutMs}ms; exiting`)
-    exit(1)
-  }, timeoutMs)
-
+  const endsAt = Date.now() + timeoutMs
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const deadline = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new ShutdownTimeoutError()), timeoutMs)
+  })
+  let exitCode = 0
   try {
     log(`${signal} received; draining`)
-    await drainApiServer({
-      app: options.app,
-      hub: options.hub,
-      lifecycle: options.lifecycle,
-    })
-    clearTimeout(deadline)
+    await Promise.race([
+      drainApiServer({ app: options.app, hub: options.hub, lifecycle: options.lifecycle }),
+      deadline,
+    ])
     log('drain complete')
-    exit(0)
   } catch (error) {
-    clearTimeout(deadline)
-    log('drain failed', error)
-    exit(1)
+    exitCode = 1
+    if (error instanceof ShutdownTimeoutError) {
+      log(`shutdown did not complete within ${timeoutMs}ms; exiting`)
+      captureApiFault(error, 'shutdown', 'drain_timeout')
+    } else {
+      log('drain failed', error)
+      captureApiFault(error, 'shutdown', 'drain_failed')
+    }
   }
+
+  const remaining = endsAt - Date.now()
+  try {
+    if (remaining > 0) {
+      await Promise.race([flushNodeErrorReporting(Math.min(2000, remaining)), deadline])
+    }
+  } catch {
+    // Delivery is best effort and must never interrupt a completed drain.
+  } finally {
+    clearTimeout(timer)
+  }
+  exit(exitCode)
 }
 
-/**
- * Wire `SIGTERM`/`SIGINT` to one drain.
- *
- * `process.once` (not `on`) so a second signal from an impatient operator falls
- * through to Node's default and kills the process outright rather than starting
- * a second drain over the first. Install this only when the API is the main
- * module — mirroring the worker's `standalone` guard — so an embedder that
- * hosts `buildApp` keeps owning its own signals.
- */
+class ShutdownTimeoutError extends Error {}
+
+/** Start one drain. A repeated signal keeps Node's default termination behavior. */
 export const installApiShutdownHandlers = (options: ShutdownHandlerOptions): void => {
-  process.once('SIGTERM', () => {
-    void runShutdown('SIGTERM', options)
-  })
-  process.once('SIGINT', () => {
-    void runShutdown('SIGINT', options)
-  })
+  let shuttingDown = false
+  const onSignal = (signal: 'SIGTERM' | 'SIGINT'): void => {
+    if (shuttingDown) return
+    shuttingDown = true
+    void runShutdown(signal, options)
+  }
+  process.once('SIGTERM', onSignal)
+  process.once('SIGINT', onSignal)
 }

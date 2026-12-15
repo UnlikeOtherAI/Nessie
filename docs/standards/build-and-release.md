@@ -96,6 +96,44 @@ Sentry ingestion origin. Keep it aligned with the DSN when rotating the project;
 after deployment, send a synthetic browser error and confirm Sentry
 accepted it, since a successful bundle build does not prove CSP delivery.
 
+The public web workflow uses an optional `NESSIE_WEB_SENTRY_DSN` for its own
+Sentry destination. The browser bundles use their source revisions and the
+production environment. See [deployment configuration](../deployment/configuration.md#fault-reporting).
+
+### Private source maps and native symbols
+
+Source map upload is an optional release operation. Hosted admin image
+builds use the BuildKit-mounted credential when configured. Use a trusted runner with both
+`SENTRY_AUTH_TOKEN` and `SENTRY_ORG` configured and choose the correct
+`SENTRY_PROJECT` for each surface. Keep the token in the release runner's
+secret store and out of Vite variables, Docker build arguments, logs and files
+published with the release.
+
+1. Use hidden source maps from the same admin or web build as the shipped
+   JavaScript. The Dockerfiles retain the complete bundle in the private
+   `builder` stage. For a separate export, use the same target source revision,
+   lockfile, toolchain and Vite arguments, then compare the JavaScript hashes
+   with the image being released.
+2. Upload the JavaScript and matching maps to the bundle's Sentry project.
+   Match the reported release and asset paths for release-based lookup.
+   When using debug IDs, inject them before shipping the JavaScript and upload
+   the files with those same IDs. Skip upload if the build produced no maps.
+   See [Sentry CLI source map upload](https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/cli/)
+   and [release-based upload](https://docs.sentry.io/platforms/javascript/sourcemaps/troubleshooting_js/legacy-uploading-methods/).
+3. Each Dockerfile deletes every `*.map` before the bundle enters nginx. CI
+   and Deploy export the admin and web build caches with `mode=min` so the
+   private builder layers stay out of GitHub Actions cache.
+   Check the runtime image for map files and confirm a synthetic event
+   resolves to the expected source location in Sentry before reporting
+   symbolication as verified.
+
+For native Sentry reports with debug images, upload matching debug files
+from the signed release build to that surface's project. Use the original
+dSYM on Apple platforms, the matching PDB on Windows, and debug information
+from the same binary on Linux. Match by debug ID and verify on a synthetic
+report. Keep native symbols private as well. Firebase's iOS dSYM and Android
+mapping uploads are covered in [mobile crash reporting](../running-the-apps/mobile.md#native-crash-reporting-prerequisite).
+
 ## Hosted admin across a deploy
 
 Native wrappers use the complete accepted-release cache and explicit Update/Cancel
@@ -306,8 +344,9 @@ produce their legitimate exports without enabling unrelated lifecycle hooks.
 | `REMEMBER_READ_TOKEN` | fine-grained, Contents: Read-only | `UnlikeOtherAI/remember.ninja` only |
 
 For a new read-only credential, select resource owner `UnlikeOtherAI`, "Only select
-repositories" and a 90-day expiry. Rotate it before expiry. Store it with
-`gh secret set <NAME> --repo UnlikeOtherAI/Nessie`, which prompts for the value.
+repositories" and a 90-day expiry. Rotate it before expiry. Store it in the
+Forgejo repository Actions secrets for `UnlikeOtherAI/Nessie` on
+`build1.unlikeotherai.com`.
 Never widen the deep.agent token, and never commit, log, persist
 in an image layer or expose a token at runtime.
 

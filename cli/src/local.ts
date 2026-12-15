@@ -1,6 +1,8 @@
 import { recoverLocalUploads } from './local-storage-recovery.js'
 import { spawn, spawnSync } from 'node:child_process'
+import { once } from 'node:events'
 import {
+  closeSync,
   existsSync,
   mkdirSync,
   openSync,
@@ -11,6 +13,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { createRequire } from 'node:module'
+import { CliExpectedError } from './expected-error.js'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { deriveRuntimeCapabilities, loadConfig, type NessieConfig } from '@nessie/config'
@@ -301,22 +304,23 @@ const waitForTcpPort = async (
   throw new Error(`Timed out waiting for ${host}:${port}`)
 }
 
-const waitForHttp = async (url: string, service: ServiceEntry, timeoutMs = 180_000): Promise<void> => {
-  const startedAt = Date.now()
-  while (Date.now() - startedAt < timeoutMs) {
-    if (!isProcessAlive(service.pid)) throw new Error(`Service exited during startup. See ${service.logFile}`)
+export const waitForHttp = async (url: string, service?: ServiceEntry, timeoutMs = 180_000): Promise<void> => {
+  const deadline = Date.now() + timeoutMs
+  for (let remaining = deadline - Date.now(); remaining > 0; remaining = deadline - Date.now()) {
+    if (service && !isProcessAlive(service.pid)) throw new CliExpectedError(`Service exited during startup. See ${service.logFile}`)
     try {
-      const response = await fetch(url)
+      const response = await fetch(url, { signal: AbortSignal.timeout(remaining) })
       if (response.ok || response.status === 401) {
         return
       }
     } catch {
       // Retry until timeout.
     }
-    await wait(500)
+    const sleepFor = Math.min(500, deadline - Date.now())
+    if (sleepFor > 0) await wait(sleepFor)
   }
 
-  throw new Error(`Timed out waiting for ${url}`)
+  throw new CliExpectedError(`Timed out waiting for ${url}`)
 }
 
 const waitForLogMatch = async (
@@ -401,32 +405,32 @@ const buildLocalConfig = (mode: LaunchMode, env: NodeJS.ProcessEnv): NessieConfi
 const getServiceLogFile = (service: ServiceName): string =>
   resolve(paths.logsDir, `${service}.log`)
 
-const spawnDetachedService = (
+export const spawnDetachedService = async (
   service: ServiceName,
   cwd: string,
   command: string,
   args: string[],
   env: NodeJS.ProcessEnv,
-): { logFile: string; pid: number } => {
-  const logFile = getServiceLogFile(service)
+  logFile = getServiceLogFile(service),
+): Promise<ServiceEntry> => {
   rmSync(logFile, { force: true })
   const logHandle = openSync(logFile, 'w')
-  const child = spawn(command, args, {
-    cwd,
-    detached: true,
-    env,
-    stdio: ['ignore', logHandle, logHandle],
-  })
-
-  child.unref()
-
-  if (!child.pid) {
-    throw new Error(`Failed to start ${service}`)
-  }
-
-  return {
-    logFile,
-    pid: child.pid,
+  try {
+    const child = spawn(command, args, {
+      cwd,
+      detached: true,
+      env,
+      stdio: ['ignore', logHandle, logHandle],
+    })
+    await once(child, 'spawn')
+    if (!child.pid) throw new CliExpectedError(`Failed to start ${service}`)
+    child.unref()
+    return { logFile, pid: child.pid }
+  } catch (error) {
+    if (error instanceof CliExpectedError) throw error
+    throw new CliExpectedError(`Failed to start ${service}`, { cause: error })
+  } finally {
+    closeSync(logHandle)
   }
 }
 
@@ -707,21 +711,28 @@ const upLocalStack = async (args: string[]): Promise<void> => {
     throw error
   }
 
-  const services: LocalState['services'] = {
-    admin: spawnDetachedService(
+  let services: LocalState['services']
+  let admin: ServiceEntry | undefined
+  try {
+    admin = await spawnDetachedService(
       'admin',
       paths.adminRoot,
       process.execPath,
       [resolvePackageBin(paths.adminRoot, 'vite'), '--host', LAN_BIND_HOST, '--port', String(ADMIN_PORT), '--strictPort'],
       childEnv,
-    ),
-    api: spawnDetachedService(
+    )
+    const api = await spawnDetachedService(
       'api',
       paths.apiRoot,
       process.execPath,
       ['--import', 'tsx', 'src/index.ts'],
       childEnv,
-    ),
+    )
+    services = { admin, api }
+  } catch (error) {
+    if (admin) stopProcessGroup(admin.pid)
+    if (dockerStarted) runDockerCompose(['down', '--remove-orphans'], childEnv)
+    throw error
   }
 
   const state: LocalState = {
@@ -738,9 +749,8 @@ const upLocalStack = async (args: string[]): Promise<void> => {
     version: STATE_VERSION,
   }
 
-  writeState(state)
-
   try {
+    writeState(state)
     await waitForHttp(`${state.apiUrl}/api/auth/providers`, state.services.api)
     await waitForHttp(`${state.adminUrl}/login`, state.services.admin)
   } catch (error) {

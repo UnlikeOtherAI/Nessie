@@ -1,6 +1,6 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 import {
-  IMPLEMENTED_EXECUTOR_OPERATION_KEYS,
+  BUILD_READS, IMPLEMENTED_EXECUTOR_OPERATION_KEYS,
 } from '@nessie/schemas'
 
 const UUID = { type: 'string', format: 'uuid' }
@@ -205,6 +205,11 @@ export const EXECUTOR_TEAM_PROMOTION_PREPARE_TOOL_DEFINITION: BuiltinToolDefinit
 }
 
 export const EXECUTOR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  ...BUILD_READS.map(({ id, title, description, schema }): BuiltinToolDefinition => ({
+    id, label: title, summary: description, description, category: 'executors',
+    parameters: { type: 'object', properties: {} }, inputSchema: schema, deriveParametersFromInputSchema: true,
+    safe: true, requiresExplicitGrant: true,
+  })),
   {
     id: 'dev_machines', category: 'executors', label: 'Read machine capacity',
     summary: 'Read current capacity on assigned computers.',

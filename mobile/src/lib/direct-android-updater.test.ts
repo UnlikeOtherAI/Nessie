@@ -8,8 +8,8 @@ import {
   skipDirectAndroidUpdate,
 } from './direct-android-updater'
 
-const manifestUrl = 'https://github.com/UnlikeOtherAI/Nessie/releases/latest/download/latest.json'
-const directApkUrl = 'https://github.com/UnlikeOtherAI/Nessie/releases/download/v0.0.2/Nessie-Android.apk'
+const manifestUrl = 'https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/releases/latest/download/latest.json'
+const directApkUrl = 'https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/releases/download/v0.0.2/Nessie-Android.apk'
 
 const releaseResponse = (manifest: unknown) => async () => ({
   json: async () => manifest,

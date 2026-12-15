@@ -49,6 +49,7 @@ import { EXECUTOR_PACKAGE_INPUTS, filterNativeInputs, isOtherPlatformInput,
   isTestInput, isTurboConfiguration, KELPIE_WINDOWS_INPUTS, NATIVE_CONFIG_FILES } from './native-build-inputs.mjs';
 
 import { API_COMPONENT_IDS, resolveAffectedApiComponents } from './api-components.mjs';
+import { resolveMainBase, verifiedBase, verifiedForgejoBase } from './ci-baseline.mjs';
 import { encodePrDiff } from './ci-pr-tests.mjs';
 import { ADMIN_COMPONENT_IDS, resolveAffectedAdminComponents } from './admin-components.mjs';
 import { isClientsRendererInput, packageScopeForFiles } from './ci-package-scope.mjs';
@@ -436,35 +437,17 @@ export function scopesForFiles(
   };
 }
 
-export function verifiedBase(runs, { workflow, repository, head, isAncestor }) {
-  return runs.filter((run) => run.conclusion === 'success' && run.event === 'push'
-    && run.head_branch === 'main' && run.path === `.github/workflows/${workflow}`
-    && run.head_repository?.full_name?.toLowerCase() === repository.toLowerCase()
-    && /^[a-f0-9]{40}$/.test(run.head_sha) && run.head_sha !== head)
-    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
-    .find((run) => isAncestor(run.head_sha));
+export { verifiedBase, verifiedForgejoBase };
+
+async function mainBase() {
+  return resolveMainBase({
+    env: process.env,
+    head: git(['rev-parse', 'HEAD']),
+    isAncestor: (sha) => tryGit(['merge-base', '--is-ancestor', sha, 'HEAD']) !== null,
+  });
 }
 
-function mainBase() {
-  const repository = process.env.GITHUB_REPOSITORY;
-  const workflow = process.env.CI_SCOPE_WORKFLOW || 'ci.yml';
-  if (!repository || !process.env.GH_TOKEN) return { base: null, ref: null };
-  try {
-    const response = execFileSync('gh', ['api',
-      `repos/${repository}/actions/workflows/${workflow}/runs?branch=main&event=push&status=success&per_page=100`,
-    ], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
-    const run = verifiedBase(JSON.parse(response).workflow_runs, {
-      workflow, repository, head: git(['rev-parse', 'HEAD']),
-      isAncestor: (sha) => tryGit(['merge-base', '--is-ancestor', sha, 'HEAD']) !== null,
-    });
-    return run ? { base: run.head_sha, ref: `verified main run ${run.id}`, runId: run.id }
-      : { base: null, ref: null };
-  } catch {
-    return { base: null, ref: null };
-  }
-}
-
-function decide() {
+async function decide() {
   const ref = process.env.GITHUB_REF ?? '';
   if (process.env.GITHUB_EVENT_NAME === 'schedule') {
     return { full: true, reason: 'nightly audit — no scope or cache skips' };
@@ -482,7 +465,7 @@ function decide() {
   }
 
   const onMain = ref === 'refs/heads/main';
-  const { base, ref: baseRef, runId } = onMain ? mainBase() : resolveBase();
+  const { base, ref: baseRef, runId } = onMain ? await mainBase() : resolveBase();
   if (!base) {
     return { full: true, reason: onMain ? 'no trusted successful main ancestor run'
       : 'no merge-base against origin/main or main (shallow checkout?)' };
@@ -523,8 +506,8 @@ function decide() {
   };
 }
 
-function run() {
-  const decision = decide();
+async function run() {
+  const decision = await decide();
   const files = decision.files ?? [];
   const readBefore = (file) => decision.base ? readRepositoryFile(decision.base, file) : null;
   const readAfter = (file) => fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
@@ -619,5 +602,5 @@ function run() {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  run();
+  await run();
 }

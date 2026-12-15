@@ -56,5 +56,9 @@
     "description": "Prüfe deine Verbindung oder versuche es in einer Minute erneut.",
     "retry": "Erneut versuchen",
     "retrying": "Verbindung wird hergestellt…"
+  },
+  "recovery": {
+    "title": "Nessie konnte nicht geladen werden.",
+    "retry": "Erneut versuchen"
   }
 }

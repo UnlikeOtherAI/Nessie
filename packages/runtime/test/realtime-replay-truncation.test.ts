@@ -22,7 +22,7 @@ import { listRealtimeEventsAfterCursor } from '../src/realtime.js'
 
 const runIfDatabase = process.env.DATABASE_URL ? test : test.skip
 
-// Must match `MAX_REPLAY_EVENTS` in `packages/runtime/src/realtime.ts`. A test
+// Must match `MAX_REPLAY_EVENTS` in `packages/runtime/src/realtime-replay.ts`. A test
 // that read the constant from the module could not tell a cap of 5000 from a
 // cap of zero; this one fails loudly if the two drift apart.
 const MAX_REPLAY_EVENTS = 5_000

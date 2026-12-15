@@ -1,10 +1,25 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import {
+  parseAgentId,
+  parseChannelId,
+  parseOrganizationId,
+  parseTeamId,
+  parseUserId,
+  type AuthorizedActionContext,
+  type UoaSessionIdentity,
+} from '@nessie/schemas'
+import type { HumanAuthorityAdmission, HumanAuthorityDecision, HumanAuthorityScope } from '@nessie/runtime'
 
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { localInferenceRecipientError } from './local-inference-dispatch-error.js'
-import { localInferenceRecipientRefusal } from './local-inference-recipient.js'
+import {
+  authorizeLocalInferenceRecipient,
+  localInferenceRecipientRefusal,
+  runRequesterUserId,
+} from './local-inference-recipient.js'
 import { conversationTurnLineage } from './private-conversation-lineage.js'
+import type { ExecutionDependencies, RunContext } from './types.js'
 
 const reader = (userId: string, ...channelIds: string[]) => ({
   kind: 'user' as const,
@@ -116,4 +131,261 @@ test('a refusal is told as its cause: only an unreadable source is a source-perm
   for (const reason of ['source_unreadable', 'authority_unavailable', 'sender_refused', 'no_owner'] as const) {
     assert.equal(localInferenceRecipientError(reason).retryable, false)
   }
+})
+
+const ORG_ID = parseOrganizationId('00000000-0000-4000-8000-000000000001')
+const TEAM_ID = parseTeamId('00000000-0000-4000-8000-000000000002')
+const OTHER_TEAM_ID = parseTeamId('00000000-0000-4000-8000-000000000099')
+const AGENT_ID = parseAgentId('00000000-0000-4000-8000-000000000003')
+const CHANNEL_ID = parseChannelId('00000000-0000-4000-8000-000000000004')
+const OWNER_ID = parseUserId('00000000-0000-4000-8000-000000000005')
+const TEAMMATE_ID = parseUserId('00000000-0000-4000-8000-000000000006')
+
+const uoaIdentity: UoaSessionIdentity = {
+  assuranceCredentialId: 'assurance-1',
+  organizationId: 'uoa-org-1',
+  subject: 'uoa-sub-1',
+  teamId: 'uoa-team-1',
+  tokenVersion: 1,
+}
+
+const teamTriggerActor = (overrides: {
+  authorizerOrigin?: AuthorizedActionContext['actionContext']['authorizerOrigin']
+  effectiveUserId?: ReturnType<typeof parseUserId>
+  uoaIdentity?: UoaSessionIdentity
+  organizationId?: ReturnType<typeof parseOrganizationId>
+  teamId?: ReturnType<typeof parseTeamId>
+} = {}): AuthorizedActionContext => ({
+  actor: { actorId: AGENT_ID, actorType: 'agent', roles: ['system'] },
+  tenant: {
+    organizationId: overrides.organizationId ?? ORG_ID,
+    teamId: overrides.teamId ?? TEAM_ID,
+  },
+  actionContext: {
+    agentId: AGENT_ID,
+    channelId: CHANNEL_ID,
+    purpose: 'webhook',
+    requestId: 'req-1',
+    ...(overrides.authorizerOrigin ? { authorizerOrigin: overrides.authorizerOrigin } : {}),
+    ...(overrides.effectiveUserId ? { effectiveUserId: overrides.effectiveUserId } : {}),
+    ...(overrides.uoaIdentity ? { uoaIdentity: overrides.uoaIdentity } : {}),
+  },
+})
+
+const makeRecipientContext = (input: {
+  actor?: AuthorizedActionContext
+  visibility?: 'team' | 'private'
+  systemManaged?: boolean
+  consumedChannels?: string[]
+}): RunContext => {
+  const consumedSources = createConsumedSourceSink()
+  for (const channelId of input.consumedChannels ?? [CHANNEL_ID]) {
+    consumedSources.add({ scopeId: channelId, scopeType: 'channel' })
+  }
+  return {
+    agent: {
+      id: AGENT_ID,
+      ownerUserId: OWNER_ID,
+      systemManaged: input.systemManaged ?? false,
+      visibility: input.visibility ?? 'team',
+    },
+    channel: {
+      id: CHANNEL_ID,
+      organizationId: ORG_ID,
+      owningTeamId: TEAM_ID,
+      teamId: TEAM_ID,
+    },
+    consumedSources,
+    originalHumanActor: input.actor,
+    run: { id: 'run-1', triggerId: null },
+  } as unknown as RunContext
+}
+
+const makeRecipientDeps = (input: {
+  memberChannels?: Record<string, string[]>
+  admission?: HumanAuthorityAdmission
+}): ExecutionDependencies => {
+  const memberChannels = input.memberChannels ?? { [OWNER_ID]: [CHANNEL_ID], [TEAMMATE_ID]: [CHANNEL_ID] }
+  const prisma = {
+    agentTrigger: { findUnique: async () => null },
+    channel: { findMany: async () => [] },
+    channelMember: {
+      findMany: async ({ where }: { where: { userId: string } }) =>
+        (memberChannels[where.userId] ?? []).map((channelId) => ({ channelId })),
+    },
+    knowledgePageShare: { findMany: async () => [] },
+    knowledgeSpace: { findMany: async () => [] },
+    organization: { findUnique: async () => ({ externalOrgId: 'uoa-org-1' }) },
+    organizationMember: { findFirst: async () => null, findUnique: async () => null },
+    project: { findMany: async () => [] },
+    projectMember: { findMany: async () => [] },
+    teamMember: { findMany: async () => [{ teamId: TEAM_ID }] },
+  }
+  return {
+    ...(input.admission ? { humanAuthorityAdmission: input.admission } : {}),
+    prisma,
+  } as unknown as ExecutionDependencies
+}
+
+const makeAdmission = (
+  handler: (scope: HumanAuthorityScope) => Promise<HumanAuthorityDecision>,
+): HumanAuthorityAdmission => Object.assign(handler, {
+  consume: async () => { throw new Error('unused') },
+  prepare: async () => { throw new Error('unused') },
+})
+
+test('runRequesterUserId reads authorizerOrigin for unattended agent runs and rejects dual identities', () => {
+  const ownerTrigger = teamTriggerActor({
+    authorizerOrigin: { organizationId: ORG_ID, teamId: TEAM_ID, uoaIdentity, userId: OWNER_ID },
+  })
+  assert.equal(runRequesterUserId({ originalHumanActor: ownerTrigger }), OWNER_ID)
+
+  const dualIdentity = teamTriggerActor({
+    authorizerOrigin: { organizationId: ORG_ID, teamId: TEAM_ID, uoaIdentity, userId: OWNER_ID },
+    uoaIdentity,
+  })
+  assert.equal(runRequesterUserId({ originalHumanActor: dualIdentity }), null)
+
+  const dualEffectiveUser = teamTriggerActor({
+    authorizerOrigin: { organizationId: ORG_ID, teamId: TEAM_ID, uoaIdentity, userId: OWNER_ID },
+    effectiveUserId: OWNER_ID,
+  })
+  assert.equal(runRequesterUserId({ originalHumanActor: dualEffectiveUser }), null)
+
+  const unownedAgent = teamTriggerActor({})
+  assert.equal(runRequesterUserId({ originalHumanActor: unownedAgent }), null)
+})
+
+test(
+  'authorizeLocalInferenceRecipient honors authorizerOrigin for owner- and teammate-armed team triggers',
+  async () => {
+    const seenScopes: HumanAuthorityScope[] = []
+    const admission = makeAdmission(async (scope) => {
+      seenScopes.push(scope)
+      return {
+        entitlements: {
+          kind: 'uoa',
+          organizationId: scope.organizationId,
+          organizationRole: 'owner',
+          teamIds: [scope.teamId],
+          teamRoles: { [scope.teamId]: 'owner' },
+          userId: scope.userId,
+        },
+        recheckBy: null,
+        status: 'allowed',
+      }
+    })
+
+    // Owner-armed team-wide webhook trigger with UOA proof passes live UOA admission.
+    const ownerActor = teamTriggerActor({
+      authorizerOrigin: { organizationId: ORG_ID, teamId: TEAM_ID, uoaIdentity, userId: OWNER_ID },
+    })
+    const ownerResult = await authorizeLocalInferenceRecipient(
+      makeRecipientDeps({ admission }),
+      makeRecipientContext({ actor: ownerActor }),
+    )
+    assert.deepEqual(ownerResult, { allowed: true })
+    assert.deepEqual(seenScopes.at(-1), {
+      organizationId: ORG_ID,
+      teamId: TEAM_ID,
+      uoaIdentity,
+      userId: OWNER_ID,
+    })
+
+    // Teammate-armed team-wide trigger on a team agent is checked as the teammate.
+    const teammateActor = teamTriggerActor({
+      authorizerOrigin: { organizationId: ORG_ID, teamId: TEAM_ID, uoaIdentity, userId: TEAMMATE_ID },
+    })
+    const teammateResult = await authorizeLocalInferenceRecipient(
+      makeRecipientDeps({ admission }),
+      makeRecipientContext({ actor: teammateActor }),
+    )
+    assert.deepEqual(teammateResult, { allowed: true })
+    assert.equal(seenScopes.at(-1)?.userId, TEAMMATE_ID)
+
+    // Teammate-armed trigger cannot leak a channel the teammate cannot read.
+    const unreadable = await authorizeLocalInferenceRecipient(
+      makeRecipientDeps({ admission, memberChannels: { [OWNER_ID]: [CHANNEL_ID], [TEAMMATE_ID]: [] } }),
+      makeRecipientContext({ actor: teammateActor, consumedChannels: [CHANNEL_ID] }),
+    )
+    assert.deepEqual(unreadable, { allowed: false, reason: 'source_unreadable' })
+
+    // Teammate-armed trigger is refused on a private agent.
+    const privateRefused = await authorizeLocalInferenceRecipient(
+      makeRecipientDeps({ admission }),
+      makeRecipientContext({ actor: teammateActor, visibility: 'private' }),
+    )
+    assert.deepEqual(privateRefused, { allowed: false, reason: 'sender_refused' })
+  },
+)
+
+test('authorizeLocalInferenceRecipient fails closed on invalid, missing, or denied authorizerOrigin', async () => {
+  const allowAdmission = makeAdmission(async (scope) => ({
+    entitlements: {
+      kind: 'uoa',
+      organizationId: scope.organizationId,
+      organizationRole: 'owner',
+      teamIds: [scope.teamId],
+      teamRoles: { [scope.teamId]: 'owner' },
+      userId: scope.userId,
+    },
+    recheckBy: null,
+    status: 'allowed',
+  }))
+  const denyAdmission = makeAdmission(async () => ({ interactionRequired: false, status: 'denied' }))
+
+  // Agent run with neither effectiveUserId nor authorizerOrigin stays refused.
+  assert.deepEqual(
+    await authorizeLocalInferenceRecipient(
+      makeRecipientDeps({ admission: allowAdmission }),
+      makeRecipientContext({ actor: teamTriggerActor({}) }),
+    ),
+    { allowed: false, reason: 'sender_refused' },
+  )
+
+  // Mismatched authorizerOrigin team or org is refused.
+  const wrongTeam = teamTriggerActor({
+    authorizerOrigin: { organizationId: ORG_ID, teamId: OTHER_TEAM_ID, uoaIdentity, userId: OWNER_ID },
+  })
+  assert.deepEqual(
+    await authorizeLocalInferenceRecipient(
+      makeRecipientDeps({ admission: allowAdmission }),
+      makeRecipientContext({ actor: wrongTeam }),
+    ),
+    { allowed: false, reason: 'sender_refused' },
+  )
+
+  // Dual uoaIdentity alongside authorizerOrigin is refused.
+  const dual = teamTriggerActor({
+    authorizerOrigin: { organizationId: ORG_ID, teamId: TEAM_ID, uoaIdentity, userId: OWNER_ID },
+    uoaIdentity,
+  })
+  assert.deepEqual(
+    await authorizeLocalInferenceRecipient(
+      makeRecipientDeps({ admission: allowAdmission }),
+      makeRecipientContext({ actor: dual }),
+    ),
+    { allowed: false, reason: 'sender_refused' },
+  )
+
+  // Missing humanAuthorityAdmission when authorizerOrigin carries uoaIdentity fails closed.
+  const validOwner = teamTriggerActor({
+    authorizerOrigin: { organizationId: ORG_ID, teamId: TEAM_ID, uoaIdentity, userId: OWNER_ID },
+  })
+  assert.deepEqual(
+    await authorizeLocalInferenceRecipient(
+      makeRecipientDeps({}),
+      makeRecipientContext({ actor: validOwner }),
+    ),
+    { allowed: false, reason: 'authority_unavailable' },
+  )
+
+  // Revoked/denied authorizerOrigin UOA proof is refused.
+  assert.deepEqual(
+    await authorizeLocalInferenceRecipient(
+      makeRecipientDeps({ admission: denyAdmission }),
+      makeRecipientContext({ actor: validOwner }),
+    ),
+    { allowed: false, reason: 'sender_refused' },
+  )
 })

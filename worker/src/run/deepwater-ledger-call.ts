@@ -1,4 +1,5 @@
 import { consumeDeepWaterSource, deepWaterSourceIdentity, type DeepWaterSourceDeps } from '../control/deepwater-source-authority.js'
+import { captureWorkerFault, captureWorkerRemoteFault } from '../instrument.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   McpNotConnectedError,
@@ -65,6 +66,10 @@ export type DeepWaterLedgerOutcome =
   | { outcome: 'malformed'; reason: string }
   /** The run's team connector is gone or no longer active. */
   | { outcome: 'connector_missing' }
+
+export const reportMalformedLedgerResponse = (): void => {
+  captureWorkerFault(new Error('Ledger response did not match its contract'), 'deepwater_ledger', 'malformed_response')
+}
 
 /** A refusal Ledger expects to be retried with the same tool_call_id. */
 export const isTransientLedgerRefusal = (error: LedgerToolError): boolean =>
@@ -190,8 +195,10 @@ export const callDeepWaterLedgerTool = async (
       && error.code === 'LEDGER_UOA_TOKEN_EXCHANGE_FAILED'
       && classifyUoaExchangeFailure(error.exchangeFailure) === 'transient'
     ) {
+      captureWorkerRemoteFault(error, 'deepwater_ledger', 'ledger_identity_exchange_unavailable')
       return { outcome: 'unavailable', reason: error.message }
     }
+    captureWorkerRemoteFault(error, 'deepwater_ledger', 'ledger_identity_exchange_failed')
     throw error
   }
 
@@ -214,6 +221,7 @@ export const callDeepWaterLedgerTool = async (
     })
   } catch (error) {
     await record(false)
+    captureWorkerRemoteFault(error, 'deepwater_ledger', 'ledger_transport_failed')
     if (isDeepWaterTransportUnavailable(error)) return { outcome: 'unavailable', reason: error.message }
     throw error
   }
@@ -223,11 +231,18 @@ export const callDeepWaterLedgerTool = async (
   const structured = raw && typeof raw === 'object' ? raw.structuredContent : undefined
   if (!result.success) {
     const refusal = LedgerToolErrorSchema.safeParse(structured)
-    return refusal.success
-      ? { outcome: 'refused', error: refusal.data }
-      : { outcome: 'malformed', reason: `${input.toolName} failed without a structured error` }
+    if (refusal.success) {
+      const status = refusal.data.statusCode
+      if (status !== null && status >= 500 && status <= 599) {
+        captureWorkerFault(new Error('Ledger returned a 5xx refusal'), 'deepwater_ledger', 'ledger_tool_5xx')
+      }
+      return { outcome: 'refused', error: refusal.data }
+    }
+    reportMalformedLedgerResponse()
+    return { outcome: 'malformed', reason: `${input.toolName} failed without a structured error` }
   }
   if (!structured || typeof structured !== 'object' || Array.isArray(structured)) {
+    reportMalformedLedgerResponse()
     return { outcome: 'malformed', reason: `${input.toolName} succeeded without a structured result` }
   }
   return { outcome: 'ok', structured: structured as Record<string, unknown> }

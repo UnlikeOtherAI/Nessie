@@ -302,7 +302,7 @@
     "computer": {
       "title": "Rith é ar Codex nó Claude Code ar do ríomhaire",
       "intro": "Má tá Codex nó Claude Code suiteáilte agus logáilte isteach ar ríomhaire a nasc tú le Nessie, is féidir le do ghníomhaire freagairt leis. Coinníonn do ghníomhaire a threoracha, a uirlisí agus a chomhráite in Nessie; scríobhann an clár ar do ríomhaire gach freagra, ag úsáid do phlean OpenAI nó Anthropic féin.",
-      "before": "Sula dtosaíonn tú: suiteáil Nessie Computer ar an ríomhaire sin agus nasc é leis an bhfoireann seo (féach <computers>Nessie Computer</computers>), agus logáil isteach i Codex nó Claude Code ann. Tairgeann Nessie Computer gach clár logáilte isteach don fhoireann dó féin; tá a lasc sa chluaisín AI ar siúl mura gcasann tú as é.",
+      "before": "Sula dtosaíonn tú: suiteáil Nessie Computer ar an ríomhaire sin agus nasc é leis an bhfoireann seo (féach <computers>Nessie Computer</computers>), agus logáil isteach i Codex nó Claude Code ann.",
       "steps": [
         "Oscail cluaisín <strong>Faoi</strong> an ghníomhaire agus téigh go <strong>Samhail</strong>.",
         "Faoi <strong>Do ríomhairí</strong>, roghnaigh <strong>Codex ar</strong> nó <strong>Claude Code ar</strong> agus ansin ainm an ríomhaire.",
@@ -317,7 +317,7 @@
       ],
       "notes": [
         "Ní fhanann spriocanna agus freagraí ar do ríomhaire: téann siad chuig OpenAI (Codex) nó Anthropic (Claude Code) faoi do phlean féin. Ní chuireann Nessie táille tátail leis agus ní úsáideann sé creidmheasanna foirne dóibh.",
-        "Ní féidir ach le húinéir an ríomhaire é a roghnú, dá ghníomhaithe féin. Ar ghníomhaire foirne, ní féidir le comhghleacaithe labhairt leis an ngníomhaire ar do ríomhaire ach fad a roinneann tú an ríomhaire sin le gach duine san fhoireann.",
+        "Ní féidir ach le húinéir an ríomhaire é a roghnú, dá ghníomhaithe féin.",
         "Ní rithfidh an clár uirlisí riamh féin. Molann sé iad, agus rithfidh Nessie iad le ceadanna an ghníomhaire, mar a dhéanann sé le haon tsamhail eile.",
         "Ní iarrtar ort fuinneog comhthéacs: bainistíonn an clár a chuid féin."
       ]

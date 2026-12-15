@@ -98,13 +98,13 @@ read back branch protection after updating it. Update deployment docs and
 `AGENTS.md`/`CLAUDE.md` because this changes the release workflow.
 
 **Repository gate completed, 10 September 2026:** Multi-Instance Smoke passed
-on `d07254158` in [PR 442](https://github.com/UnlikeOtherAI/Nessie/pull/442).
+on `d07254158` in PR 442.
 It was then appended to `main`'s required checks with the existing GitHub
 Actions integration id `15368`. Readback verified all nine contexts and
 preserved every other protection field, including `strict: false`, admin
 enforcement and the prohibition on force pushes.
 
-**Workflow delivered:** [PR 449](https://github.com/UnlikeOtherAI/Nessie/pull/449)
+**Workflow delivered:** PR 449
 landed as `51b48c18c` after all nine checks passed. The gate resolves the current
 main SHA only after acquiring the shared production concurrency slot and
 requires successful CI for that exact SHA. Failed or untrusted events use

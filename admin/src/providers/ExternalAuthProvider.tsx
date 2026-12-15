@@ -1,3 +1,4 @@
+import { reportAdminFault } from '../lib/error-reporting-client'
 import {
   useCallback,
   useEffect,
@@ -109,6 +110,9 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
         sharedEntryTeamDomain: sharedEntryTeamDomain.current,
         envelope,
         login: (value) => loginRef.current(value),
+        onExchangeError: (error) => {
+          if (isDesktopApp()) reportAdminFault(error, 'auth', { faultCode: 'tauri_auth_exchange' })
+        },
         recoveryExchange: (value, target, sourceUserId) => recoveryRef.current(value, target, sourceUserId),
         waitForSessionReady: () => {
           const current = sessionStateRef.current
@@ -205,7 +209,9 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
         const { getCurrent, onOpenUrl } = await import('@tauri-apps/plugin-deep-link')
         if (disposed) return
         const deliver = (urls: string[]) => {
-          if (!disposed) urls.forEach((url) => void receive(url).catch(() => undefined))
+          if (!disposed) urls.forEach((url) => void receive(url).catch((error: unknown) => {
+            if (!disposed) reportAdminFault(error, 'auth', { faultCode: 'tauri_auth_callback' })
+          }))
         }
         unlisten = await onOpenUrl((urls) => {
           receivedOpen = true
@@ -216,7 +222,8 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
         // newer OS open event precedence if it arrives during that read.
         const currentUrls = await getCurrent()
         if (!receivedOpen && currentUrls) deliver(currentUrls)
-      })().catch(() => {
+      })().catch((error: unknown) => {
+        if (!disposed) reportAdminFault(error, 'auth', { faultCode: 'tauri_auth_listener' })
         if (!disposed && !receivedOpen) setNotice('failed')
       })
     }

@@ -1,3 +1,5 @@
+import { captureMcpFault } from './faults.js'
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import { randomUUID } from 'node:crypto'
 
 import { McpConnection } from './client.js'
@@ -54,6 +56,11 @@ export class McpClientManager {
     const conn = new McpConnection(id, spec, {
       onState: (state) => this.emitState(id, state),
       onError: (error) => this.emitError(id, error),
+      onReconnectExhausted: () => {
+        captureNodeFault(new Error('MCP reconnect retries exhausted'), {
+          component: 'mcp-client', phase: 'reconnect', faultCode: 'connection_lost',
+        })
+      },
       onNotification: (method, params) => this.emitNotification(id, method, params),
     })
     this.connections.set(id, conn)
@@ -61,6 +68,9 @@ export class McpClientManager {
       await conn.open()
     } catch (err) {
       this.connections.delete(id)
+      await conn.close().catch((error: unknown) => {
+        captureMcpFault(error, 'connect', 'failed_connection_cleanup_failed')
+      })
       throw err
     }
     return id

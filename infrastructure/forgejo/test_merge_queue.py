@@ -206,10 +206,6 @@ class FakeRepository:
     def delete_merged_branch(self, name, head):
         self.pushes.append((f"delete at {head}", name))
 
-    def mirror(self, sha):
-        self.pushes.append((sha, "github"))
-        return True
-
 
 class Journey(unittest.TestCase):
     def setUp(self):
@@ -262,9 +258,7 @@ class Journey(unittest.TestCase):
         self.assertIn(("delete at head1", "t3/change-1"), self.repository.pushes)
         self.assertNotIn("t3/change-2", [branch for _, branch in self.repository.pushes])
         self.forgejo.pulls.append(pull(4))
-        self.clock += 300  # GitHub is tried again five minutes after the copy of the first verified main
         self.tick()
-        self.assertIn(("merge2", "github"), self.repository.pushes)
         # Main is verified now: the next candidate checks only what it changes.
         self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([4], "queue/main"))
         self.assertNotIn("refs/queue/full", self.repository.refs)

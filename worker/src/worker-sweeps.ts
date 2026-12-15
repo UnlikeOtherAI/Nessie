@@ -1,6 +1,7 @@
 import { recoverClosedLocalRuns } from './run/local-inference-run-recovery.js'
 import { startMailArrivalEvents } from './control/mail-arrival-events.js'
 import { dispatchMailboxArrival } from './control/mailbox-arrivals.js'
+import { startBuildSampling } from './control/build-sampling.js'
 import { startExecutorStatusSweep } from './control/executor-status-sweep.js'
 import { startExecutorSessionAnswerSweep } from './control/executor-session-answer-sweep.js'
 import { withSweepLock } from '@nessie/db'
@@ -72,6 +73,7 @@ export const startWorkerSweeps = (
   deps: WorkerSweepDeps,
 ): { stop: () => void } => {
   const mailArrivalEvents = startMailArrivalEvents({ ...deps, onArrival: dispatchMailboxArrival })
+  const stopBuildSampling = startBuildSampling(deps)
   const stopExecutorStatusSweep = startExecutorStatusSweep(deps)
   const stopExecutorSessionAnswerSweep = startExecutorSessionAnswerSweep(deps)
   const stopTaskSetSweep = startTaskSetSweep(deps)
@@ -549,6 +551,7 @@ const executorLeaseExpiryInterval = setInterval(() => {
 
   return {
     stop: () => {
+      stopBuildSampling()
       stopExecutorStatusSweep()
       stopExecutorSessionAnswerSweep()
       stopTaskSetSweep()

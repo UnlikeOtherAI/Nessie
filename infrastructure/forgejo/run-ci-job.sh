@@ -30,10 +30,18 @@ inner=(docker exec -i "$engine" docker -H unix:///run/user/1000/docker.sock)
 cpus=$(nproc)
 slot_cpus=${NESSIE_CI_SLOT_CPUS:-$(( cpus >= 6 ? 6 : cpus ))}
 local_cache=/var/cache/nessie-forgejo/local
+verified_image_cache=/var/cache/nessie-forgejo/verified-production-images
 mkdir -p "$local_cache/turbo" "$local_cache/compile-cache" "$local_cache/tsbuildinfo"
 chmod 1777 "$local_cache" "$local_cache/turbo" "$local_cache/compile-cache" "$local_cache/tsbuildinfo"
+if [[ -L $verified_image_cache ]]; then
+  echo "Refusing symlinked verified image cache path: $verified_image_cache" >&2
+  exit 1
+fi
+# Root-owned 0755 directory populated only by production/publish.py and mounted
+# read-only into every slot engine so PR jobs can never write to it.
+install -d -o 0 -g 0 -m 0755 "$verified_image_cache"
 # The engine is replaced when what it should be started with changes.
-spec="$engine_image cpus=$slot_cpus memory=$slot_mem cache=$local_cache"
+spec="$engine_image cpus=$slot_cpus memory=$slot_mem cache=$local_cache verified_images=$verified_image_cache"
 
 # A restarted supervisor can reattach to a job it already launched.
 if [[ $(docker inspect -f '{{.State.Running}}' "$runner" 2>/dev/null || true) == true ]]; then
@@ -96,6 +104,7 @@ start_engine() {
     -e DOCKER_TLS_CERTDIR= -v "$prefix-socket:/run/user/1000" \
     -v "$prefix-data:/home/rootless/.local/share/docker" \
     -v "$local_cache:/cache/nessie-ci" \
+    -v "$verified_image_cache:/cache/nessie-ci-verified-images:ro" \
     "$engine_image" dockerd --host=unix:///run/user/1000/docker.sock >/dev/null
   for ((i=0; i<60; i++)); do
     if "${inner[@]}" info >/dev/null 2>&1; then return 0; fi

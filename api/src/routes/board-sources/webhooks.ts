@@ -1,4 +1,5 @@
 import { routeParams } from '../../lib/request-input.js'
+import { captureApiFault } from '../../lib/api-faults.js'
 import { createHash } from 'node:crypto'
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
@@ -100,16 +101,21 @@ export const registerBoardSourceWebhookRoutes = (
       select: { id: true, connection: { select: { currentAuthorityEpochId: true } } } })
     const sourceEpochs = Object.fromEntries(sources.flatMap(source => source.connection.currentAuthorityEpochId
       ? [[source.id, source.connection.currentAuthorityEpochId]] : []))
-    await enqueueQueueJob(prisma, {
-      idempotencyKey: deliveryIdempotencyKey(parsed.data, params.token, headers, rawBody),
-      payload: {
-        provider: parsed.data, sourceEpochs,
-        headers,
-        rawBody,
-        ...(params.token ? { token: params.token } : {}),
-      },
-      topic: BOARD_SOURCE_WEBHOOK_PROCESS_TOPIC,
-    })
+    try {
+      await enqueueQueueJob(prisma, {
+        idempotencyKey: deliveryIdempotencyKey(parsed.data, params.token, headers, rawBody),
+        payload: {
+          provider: parsed.data, sourceEpochs,
+          headers,
+          rawBody,
+          ...(params.token ? { token: params.token } : {}),
+        },
+        topic: BOARD_SOURCE_WEBHOOK_PROCESS_TOPIC,
+      })
+    } catch (error) {
+      captureApiFault(error, 'webhook', 'board_source_enqueue_failed', request, 500)
+      throw error
+    }
     return reply.code(202).send()
   }
 

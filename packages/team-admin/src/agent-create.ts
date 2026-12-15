@@ -283,6 +283,11 @@ export const createAgentRecord = async (
   // Only a tier names the organisation's models, whoever writes the agent.
   assertNoOrganisationModelPair(input)
   const visibility = input.visibility ?? 'team'
+  if (visibility === 'team' && (input.modelSubscriptionId || input.provider?.trim().startsWith('subscription/')
+    || input.provider === 'executor/chatgpt')) {
+    throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.PRIVATE_OWNER_REQUIRED,
+      'Personal connections require a private agent.')
+  }
   const modelFundingVersion = randomUUID()
   // An ordinary agent always records its team (docs/standards/team-model.md):
   // the selected team its creator stands in, or — for a seed or bootstrap

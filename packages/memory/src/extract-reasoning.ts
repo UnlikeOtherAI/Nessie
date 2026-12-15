@@ -54,6 +54,7 @@ export const extractReasoning = async (
   content: string,
   client: ModelClient,
   usage?: LedgerAttribution,
+  onFailure?: (error: unknown) => void,
 ): Promise<ReasoningExtraction> => {
   try {
     const parsed = await client.chatJson<Partial<ReasoningExtraction>>(
@@ -86,7 +87,8 @@ export const extractReasoning = async (
       confidence: typeof parsed.confidence === 'number' ? Math.min(1, Math.max(0, parsed.confidence)) : 0.5,
       reasoningSummary: parsed.reasoningSummary ?? '',
     }
-  } catch {
+  } catch (error) {
+    onFailure?.(error)
     return NO_REASONING
   }
 }

@@ -177,6 +177,9 @@ jobs:
       - uses: ./.github/actions/setup-apple-signing
 
       - name: Build the Developer ID signed and notarized desktop
+        env:
+          NESSIE_DESKTOP_SENTRY_DSN: ${{ secrets.NESSIE_DESKTOP_SENTRY_DSN || '' }}
+          NESSIE_EXECUTOR_SENTRY_DSN: ${{ secrets.NESSIE_EXECUTOR_SENTRY_DSN || '' }}
         run: node desktop/scripts/build-signed-macos.mjs "${{ matrix.target }}"
 
       - name: Upload desktop Apple symbols
@@ -272,6 +275,8 @@ jobs:
       # --require-signed is the gate: without it a credential-less host may build
       # the labelled development image, and a release must never be able to.
       - name: Build the signed, notarized, stapled DMG
+        env:
+          NESSIE_EXECUTOR_SENTRY_DSN: ${{ secrets.NESSIE_EXECUTOR_SENTRY_DSN || '' }}
         run: node executor/packaging/macos/build-dmg.mjs --require-signed
 
       - name: Upload Computer Apple symbols
@@ -382,6 +387,9 @@ jobs:
           remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Build the Linux packages
+        env:
+          NESSIE_DESKTOP_SENTRY_DSN: ${{ secrets.NESSIE_DESKTOP_SENTRY_DSN || '' }}
+          NESSIE_EXECUTOR_SENTRY_DSN: ${{ secrets.NESSIE_EXECUTOR_SENTRY_DSN || '' }}
         run: |
           set -euo pipefail
           pnpm prisma:generate
@@ -470,6 +478,8 @@ jobs:
           remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Build the signed Android APK locally
+        env:
+          EXPO_PUBLIC_SENTRY_DSN: ${{ secrets.EXPO_PUBLIC_SENTRY_DSN || '' }}
         run: |
           set -euo pipefail
           test -n "$NESSIE_ANDROID_GOOGLE_SERVICES_JSON_BASE64"
@@ -606,7 +616,7 @@ jobs:
           desktop_version="$(jq -r '.desktop.version' release-assets/metadata.json)"
           android_version="$(jq -r '.android.version' release-assets/metadata.json)"
           android_code="$(jq -r '.android.versionCode' release-assets/metadata.json)"
-          release_base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}"
+          release_base="${GITHUB_SERVER_URL:-https://build1.unlikeotherai.com}/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}"
           apple_silicon_signature="$(tr -d '\r\n' < release-assets/Nessie-macOS-Apple-Silicon.app.tar.gz.sig)"
           intel_signature="$(tr -d '\r\n' < release-assets/Nessie-macOS-Intel.app.tar.gz.sig)"
           windows_signature="$(tr -d '\r\n' < release-assets/Nessie-Windows-Setup.exe.sig)"

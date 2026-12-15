@@ -56,5 +56,9 @@
     "description": "Check your connection, or try again in a minute.",
     "retry": "Retry",
     "retrying": "Connecting…"
+  },
+  "recovery": {
+    "title": "Nessie could not load.",
+    "retry": "Try again"
   }
 }

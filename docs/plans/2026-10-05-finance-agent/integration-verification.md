@@ -118,7 +118,7 @@ takeover. The seven skipped cases require live Browserbase.
 ## CI and provider limits
 
 Required GitHub checks must pass on the final revision of
-[PR #1121](https://github.com/UnlikeOtherAI/Nessie/pull/1121) before merge;
+PR #1121 before merge;
 the PR records their live state. Local final checks are recorded above.
 Real-model behavior and live Xero/Browserbase acceptance are not established
 by fixtures or scripted loop tests. No existing live Xero connection was replaced.

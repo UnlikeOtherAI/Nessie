@@ -977,7 +977,7 @@ jobs:
           scripts/native-build-inputs.test.mjs scripts/release-components.test.mjs scripts/reuse-ci-image.test.mjs scripts/github-board-credentials.test.mjs scripts/browser-billing-credentials.test.mjs
           scripts/admin-size.test.mjs scripts/ci-pr-tests.test.mjs
           scripts/install-ios-device.test.mjs scripts/downloads-manifest.test.mjs scripts/dictation-catalogue.test.mjs
-          scripts/apple-dictation-profile.test.mjs
+          scripts/apple-dictation-profile.test.mjs scripts/buildkit-local-cache.test.mjs
 
       - name: Test the macOS installer authoring
         run: node --test executor/packaging/macos/dmg-plan.test.mjs scripts/executor-menu-bar-release.test.mjs scripts/executor-windows-packaging.test.mjs
@@ -1485,6 +1485,8 @@ jobs:
             SKIP_DOCKER_LINT=true
             VITE_SENTRY_DSN=${{ matrix.name == 'admin' && secrets.NESSIE_SENTRY_DSN || '' }}
             VITE_SENTRY_RELEASE=${{ github.sha }}
+            VITE_SENTRY_ENVIRONMENT=production
+            VITE_WEB_SENTRY_DSN=${{ matrix.name == 'web' && secrets.NESSIE_WEB_SENTRY_DSN || '' }}
             ${{ steps.turbo.outcome == 'success' && format('TURBO_API={0}', env.TURBO_API) || '' }}
             ${{ steps.turbo.outcome == 'success' && format('TURBO_TEAM={0}', env.TURBO_TEAM) || '' }}
           secrets: |

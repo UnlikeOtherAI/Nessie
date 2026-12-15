@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createECDH, generateKeyPairSync } from 'node:crypto'
+import { initNodeErrorReporting, resetNodeErrorReportingForTest } from '@nessie/error-reporting/node'
 import { WebPushClient, type WebPushFetch } from '../src/webpush.js'
 import type { WebPushCredentials, WebPushTarget } from '../src/types.js'
 
@@ -69,7 +70,7 @@ test('429 Too Many Requests → not ok but NOT a dead token', async () => {
   const result = await new WebPushClient(vapidCreds(), fetch).send(target(), { title: 'T', body: 'B' })
   assert.equal(result.ok, false)
   assert.equal(result.deadToken, false)
-  assert.equal(result.error, 'slow down')
+  assert.equal(result.error, 'rate_limited')
 })
 
 test('request carries VAPID auth, aes128gcm encoding, TTL and a binary body', async () => {
@@ -78,10 +79,12 @@ test('request carries VAPID auth, aes128gcm encoding, TTL and a binary body', as
   await new WebPushClient(vapidCreds(), fetch).send(tgt, { title: 'Hi', body: 'There' }, { ttlSeconds: 600 })
 
   assert.equal(calls.length, 1)
-  const { url, init } = calls[0]
+  const call = calls[0]
+  assert.ok(call)
+  const { url, init } = call
   assert.equal(url, tgt.endpoint)
   assert.equal(init.method, 'POST')
-  assert.match(init.headers.authorization, /^vapid t=.+, k=.+$/)
+  assert.match(init.headers.authorization ?? '', /^vapid t=.+, k=.+$/)
   assert.equal(init.headers['content-encoding'], 'aes128gcm')
   assert.equal(init.headers['content-type'], 'application/octet-stream')
   assert.equal(init.headers.ttl, '600')
@@ -94,11 +97,38 @@ test('network error → status 0, not a dead token', async () => {
   const result = await new WebPushClient(vapidCreds(), fetch).send(target(), { title: 'T', body: 'B' })
   assert.equal(result.status, 0)
   assert.equal(result.deadToken, false)
-  assert.match(result.error ?? '', /ECONNRESET/)
+  assert.equal(result.error, 'transport_failed')
 })
 
 test('constructing with an invalid subject throws early', () => {
-  assert.throws(() => new WebPushClient({ ...vapidCreds(), subject: 'nope' }), /mailto:.*https/)
+  assert.throws(() => new WebPushClient({ ...vapidCreds(), subject: 'nope' }), /^Error: vapid_configuration_invalid$/)
+})
+
+test('reports VAPID and sustained outages using controlled codes and keeps target refusals quiet', async (t) => {
+  resetNodeErrorReportingForTest()
+  t.after(resetNodeErrorReportingForTest)
+  const faults: unknown[] = []
+  initNodeErrorReporting({
+    dsn: undefined,
+    component: 'push',
+    surface: 'gateway',
+    onEvent: (event) => faults.push(event.tags?.fault_code),
+  })
+  const creds = vapidCreds()
+  const subscription = target()
+  const payload = { title: 'T', body: 'B' }
+  const send = (fetch: WebPushFetch) => new WebPushClient(creds, fetch).send(subscription, payload)
+  await send(scriptedFetch(201).fetch)
+  assert.throws(() => new WebPushClient({ ...creds, subject: 'private subject' }), /vapid_configuration_invalid/)
+  const denied = Object.assign(new Error('private endpoint'), { name: 'UrlSafetyError' })
+  assert.equal((await send(async () => { throw denied })).error, 'endpoint_refused')
+  assert.equal((await send(scriptedFetch(410, 'private body').fetch)).error, 'subscription_expired')
+  assert.equal((await send(scriptedFetch(503, 'private body').fetch)).error, 'provider_unavailable')
+  assert.equal((await send(async () => { throw new Error('private connection string') })).error, 'transport_failed')
+  assert.deepEqual(faults, ['credentials'])
+  assert.equal((await send(scriptedFetch(502, 'private body').fetch)).error, 'provider_unavailable')
+  assert.deepEqual(faults, ['credentials', 'provider_outage'])
+  await send(scriptedFetch(201).fetch)
 })
 
 test('default transport refuses to follow redirects (a 307 is not replayed)', async () => {

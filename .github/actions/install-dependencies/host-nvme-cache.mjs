@@ -80,34 +80,6 @@ export function restoreWorkspace({ cacheDir, key, workspaceRoot = process.cwd() 
   return { hit: true, linkedCount }
 }
 
-export function pruneOldEntries(cacheDir, keep = 2) {
-  const resolved = resolve(cacheDir)
-  if (!existsSync(resolved)) return
-  const entries = readdirSync(resolved)
-    .filter(name => name.startsWith(ENTRY_PREFIX))
-    .map(name => {
-      const fullPath = join(resolved, name)
-      try {
-        return { name, fullPath, mtimeMs: statSync(fullPath).mtimeMs }
-      } catch {
-        return null
-      }
-    })
-    .filter(Boolean)
-    .sort((a, b) => b.mtimeMs - a.mtimeMs)
-
-  for (const stale of entries.slice(keep)) {
-    rmSync(stale.fullPath, { recursive: true, force: true })
-  }
-
-  // Clean up legacy monolithic ws-*.tar archives once unpacked-v2 is active.
-  for (const name of readdirSync(resolved)) {
-    if (name.startsWith('ws-') && name.endsWith('.tar')) {
-      rmSync(join(resolved, name), { force: true })
-    }
-  }
-}
-
 export function saveWorkspace({ cacheDir, key, workspaceRoot = process.cwd(), paths = [] }) {
   const resolvedCache = resolve(cacheDir)
   mkdirSync(resolvedCache, { recursive: true })
@@ -158,7 +130,8 @@ export function saveWorkspace({ cacheDir, key, workspaceRoot = process.cwd(), pa
       throw new Error(`Failed to promote ${tmpDir} to ${entryDir}`)
     }
 
-    pruneOldEntries(resolvedCache, 2)
+    // Other jobs may still link to earlier entries. The host cleaner prunes
+    // workspace caches once all of its slots are idle.
     return { saved: true, localCount: localPaths.length }
   } catch (error) {
     rmSync(tmpDir, { recursive: true, force: true })

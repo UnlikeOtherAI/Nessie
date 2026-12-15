@@ -7,6 +7,7 @@ public struct VoiceCallSnapshot: Equatable {
     public var phase: String
     public var muted: Bool
     public var error: String?
+    public var fault: String? = nil
     public var agentName: String?
     public var startedAt: Double?
     public var liveAssistantText: String
@@ -16,6 +17,7 @@ public struct VoiceCallSnapshot: Equatable {
         phase: "idle",
         muted: false,
         error: nil,
+        fault: nil,
         agentName: nil,
         startedAt: nil,
         liveAssistantText: "",
@@ -28,6 +30,7 @@ public struct VoiceCallSnapshot: Equatable {
             "phase": phase,
             "muted": muted,
             "error": error as Any? ?? NSNull(),
+            "fault": fault as Any? ?? NSNull(),
             "agentName": agentName as Any? ?? NSNull(),
             "startedAt": startedAt as Any? ?? NSNull(),
             "liveAssistantText": liveAssistantText,
@@ -44,9 +47,25 @@ public struct VoiceCallSnapshot: Equatable {
 final class VoiceCallSnapshotBox: @unchecked Sendable {
     private let lock = NSLock()
     private var value: [String: Any] = VoiceCallSnapshot.idle.dictionary
+    private var pendingFaults: [(id: String, code: String)] = []
 
     func read() -> [String: Any] { lock.withLock { value } }
-    func write(_ next: [String: Any]) { lock.withLock { value = next } }
+    func write(_ next: VoiceCallSnapshot) {
+        lock.withLock {
+            value = next.dictionary
+            if next.phase == "failed", let code = next.fault {
+                pendingFaults.append((id: UUID().uuidString, code: code))
+            }
+        }
+    }
+
+    func readFaults() -> [[String: String]] {
+        lock.withLock { pendingFaults.map { ["id": $0.id, "code": $0.code] } }
+    }
+
+    func acknowledgeFault(_ id: String) {
+        lock.withLock { pendingFaults.removeAll { $0.id == id } }
+    }
 }
 
 /// Deliberately outside the main-actor-isolated controller: the whole point of
@@ -70,6 +89,9 @@ public final class VoiceCallController: ObservableObject {
 
     /// The state a freshly loaded JS bundle reads before it can subscribe.
     nonisolated static var currentSnapshot: [String: Any] { latestVoiceCallSnapshot.read() }
+    nonisolated static var pendingFaults: [[String: String]] { latestVoiceCallSnapshot.readFaults() }
+
+    nonisolated static func acknowledgeFault(_ id: String) { latestVoiceCallSnapshot.acknowledgeFault(id) }
 
     private var ownerKey: String?
     private var coordinator: AgentCallCoordinator?
@@ -102,8 +124,8 @@ public final class VoiceCallController: ObservableObject {
         do {
             try await coordinator.call(displayName: agentName)
         } catch {
-            teardown()
-            throw error
+            // CallKit transaction failure already published terminal state.
+            return
         }
     }
 
@@ -132,6 +154,7 @@ public final class VoiceCallController: ObservableObject {
             phase: phase,
             muted: coordinator.isMuted,
             error: coordinator.lastError ?? session.usagePersistenceError,
+            fault: coordinator.lastFault?.rawValue,
             agentName: session.agentName ?? coordinator.displayName,
             startedAt: session.startedAt.map { $0.timeIntervalSince1970 * 1_000 },
             liveAssistantText: session.liveAssistantText,

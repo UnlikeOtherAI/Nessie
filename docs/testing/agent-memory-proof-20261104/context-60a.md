@@ -58,8 +58,8 @@ reconfigured. A read-only Minis fallback inspection created no checkout or
 installation and preserved its dirty primary Nessie checkout. ChatterBox
 tools were unavailable; no board reservation is claimed.
 
-Source CI is [42073127275](https://github.com/UnlikeOtherAI/Nessie/actions/runs/42073127275);
-Desktop CI is [42073127269](https://github.com/UnlikeOtherAI/Nessie/actions/runs/42073127269).
+Source CI is 42073127275;
+Desktop CI is 42073127269.
 The source CI passed all 18 jobs and Desktop CI passed both jobs. The final
 evidence-only commit must also pass its required checks before merge.
 

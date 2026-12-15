@@ -117,13 +117,13 @@ const needsQuestion = ticket({
 const inReview = ticket({
   taskId: '10000000-0000-4000-8000-000000000005', key: 'NES-416', title: 'Remember the last command palette search',
   stage: 'review', stageReason: 'review_requested', agent: reviewer, sessions: [reviewSession],
-  pullRequest: { url: 'https://github.com/UnlikeOtherAI/Nessie/pull/416', number: 416, state: 'open', checks: 'passing' },
+  pullRequest: { url: 'https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/pulls/416', number: 416, state: 'open', checks: 'passing' },
   updatedAt: '2026-12-07T09:48:00.000Z',
 })
 const merging = ticket({
   taskId: '10000000-0000-4000-8000-000000000006', key: 'NES-417', title: 'Preserve queue retries after a restart',
   project: apiProject, board: apiBoard, stage: 'merge_checks', sessions: [mergeSession],
-  pullRequest: { url: 'https://github.com/UnlikeOtherAI/Nessie/pull/417', number: 417, state: 'open', checks: 'pending' },
+  pullRequest: { url: 'https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/pulls/417', number: 417, state: 'open', checks: 'pending' },
   updatedAt: '2026-12-07T09:46:00.000Z',
 })
 const paused = ticket({
@@ -147,14 +147,14 @@ export const devOpenWork: DevWorkList = {
 const doneOne = ticket({
   taskId: '10000000-0000-4000-8000-00000000000a', key: 'NES-408', title: 'Open ticket links in a new tab',
   stage: 'done', column: 'Done', pullRequest: {
-    url: 'https://github.com/UnlikeOtherAI/Nessie/pull/408', number: 408, state: 'merged', checks: 'passing',
+    url: 'https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/pulls/408', number: 408, state: 'merged', checks: 'passing',
   }, sessions: [t3({ id: 't3-nes-408', role: 'implementer', title: 'Finish ticket links', state: 'closed',
     updatedAt: '2026-12-06T16:20:00.000Z' })], updatedAt: '2026-12-06T16:20:00.000Z',
 })
 const doneTwo = ticket({
   taskId: '10000000-0000-4000-8000-00000000000b', key: 'NES-401', title: 'Return stable health check timestamps',
   project: apiProject, board: apiBoard, stage: 'done', column: 'Done', pullRequest: {
-    url: 'https://github.com/UnlikeOtherAI/Nessie/pull/401', number: 401, state: 'merged', checks: 'passing',
+    url: 'https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/pulls/401', number: 401, state: 'merged', checks: 'passing',
   }, sessions: [t3({ id: 't3-nes-401', role: 'implementer', title: 'Finish health timestamps', state: 'closed',
     provider: 'claude', model: 'claude-opus-5-5', updatedAt: '2026-12-05T14:10:00.000Z' })],
   updatedAt: '2026-12-05T14:10:00.000Z',

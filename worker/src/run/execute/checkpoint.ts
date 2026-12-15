@@ -1,6 +1,6 @@
 import { claimCheckpointForRun, ResumeRollback } from '@nessie/team-admin'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { viewerSatisfiesBasis, type DisclosureViewer } from '@nessie/runtime'
+import { viewerSatisfiesBasis, withDevSectionAccess, type DisclosureViewer } from '@nessie/runtime'
 import { loadCheckpointHostOutputScopes } from '../executor-host-output.js'
 import { CRASH_CHECKPOINT_REASON } from './crash-checkpoint.js'
 import { persistRunBasis } from './agent-message.js'
@@ -155,7 +155,8 @@ export const loadRunCheckpointForRun = async (
   })
   for (const candidate of candidates) {
     const basisScopes = await loadCheckpointBasis(prisma, candidate.runId)
-    if (!viewerSatisfiesBasis(basisScopes, input.resumer)) continue
+    const viewer = await withDevSectionAccess(prisma, input.resumer, basisScopes)
+    if (!viewerSatisfiesBasis(basisScopes, viewer)) continue
     try {
       const { links } = readNarrativeSources(candidate.sources)
       const checkpoint = await completeCheckpoint(prisma, candidate, basisScopes, links)

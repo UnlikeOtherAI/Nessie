@@ -23,6 +23,7 @@ const baseContext = (agent: Partial<RunContext['agent']>): RunContext => ({
     model: 'glm-4.6',
     name: 'Test',
     ownerUserId: 'user-1',
+    visibility: 'private',
     parentAgentId: null,
     provider: null,
     runLimits: null,
@@ -35,7 +36,7 @@ const baseContext = (agent: Partial<RunContext['agent']>): RunContext => ({
 
 const depsWith = (overrides: Record<string, unknown> = {}): ExecutionDependencies => ({
   prisma: {
-    agent: { findFirst: async () => ({ systemManaged: false, teamId: null, visibility: 'team',
+    agent: { findFirst: async () => ({ systemManaged: false, teamId: null, visibility: 'private',
       ownerUserId: 'user-1', modelFundingVersion: 'funding-1',
       modelSubscriptionId: '11111111-1111-4111-8111-111111111111', provider: `subscription/${(overrides.subscription as { provider?: string })?.provider ?? 'glm'}`,
       model: overrides.model ?? 'glm-4.6' }) },
@@ -55,6 +56,14 @@ const depsWith = (overrides: Record<string, unknown> = {}): ExecutionDependencie
     },
   },
 } as unknown as ExecutionDependencies)
+
+test('team agents refuse personal subscriptions even with a retained run pin', async () => {
+  const agent = baseContext({ visibility: 'team', provider: 'subscription/glm' })
+  assert.equal((await resolveRunSubscriptionBinding(depsWith(), agent)).kind, 'unavailable')
+  const resumed = baseContext({ visibility: 'team', provider: null })
+  resumed.run.modelSubscriptionId = '11111111-1111-4111-8111-111111111111'
+  assert.equal((await resolveRunSubscriptionBinding(depsWith(), resumed)).kind, 'unavailable')
+})
 
 test('an ordinary agent resolves to the Ledger lane', async () => {
   const resolution = await resolveRunSubscriptionBinding(
