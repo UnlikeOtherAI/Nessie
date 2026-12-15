@@ -121,14 +121,17 @@ export const useAgentConfigForm = ({
     const keys = new Set(owned.map(modelOptionKey))
     return [...owned, ...ordinary.filter(option => !keys.has(modelOptionKey(option))), ...tierChoices]
   }, [modelOptionsQuery.data, privateCreate, privateModelsQuery.data, tierChoices])
-  const modelOptions = useMemo<AgentModelOption[]>(
-    () => (modelOnly
-      ? modelFundingOptions(allModelOptions ?? [], agent, funding)
-      : isEdit
-      ? allModelOptions ?? []
-      : privateCreate ? allModelOptions : allModelOptions.filter((option) => !modelOptionUsesExecutor(option))),
-    [allModelOptions, isEdit, modelOnly, agent, funding, privateCreate],
-  )
+  const teamAgent = !agent?.systemManaged && (agent?.visibility ?? designerState.state.visibility) === 'team'
+  const modelOptions = useMemo<AgentModelOption[]>(() => {
+    const choices = modelOnly ? modelFundingOptions(allModelOptions, agent, funding) : allModelOptions
+    if (!teamAgent) return choices
+    return choices.filter(option => {
+      if (option.modelSubscriptionId || option.source === 'subscription'
+        || option.source === 'personal_plan') return false
+      if (option.localCliEngine) return !modelOnly && option.teamCodex === true
+      return isEdit || !modelOptionUsesExecutor(option)
+    })
+  }, [allModelOptions, isEdit, modelOnly, agent, funding, teamAgent])
   const choosableModels = useMemo(() => choosableModelOptions(modelOptions), [modelOptions])
   // Simple setup's cards: the offered tiers, as the choices this person may actually make here.
   const capabilityChoices = useMemo(
@@ -224,7 +227,7 @@ export const useAgentConfigForm = ({
     setSaveError(null)
     try {
       const toolPolicy = buildToolPolicy(toolCatalog.options, state.tools)
-      if (localSelection && (!privateCreate || !selectedModel.localInferenceHostId
+      if (localSelection && ((!privateCreate && !selectedModel.teamCodex) || !selectedModel.localInferenceHostId
         || !selectedModel.localManifestDigest)) return null
       const modelSelection = localSelection ? {
         executorModelSelection: { hostId: selectedModel.localInferenceHostId!,
@@ -269,6 +272,8 @@ export const useAgentConfigForm = ({
     actions,
     /** What the Design Assistant writes through: the draft on New agent, a proposal on an existing one. */
     assistantActions: autosave.assistantActions,
+    removeComputerModel: teamAgent && !modelOnly && agent?.localInferenceBindingId
+      ? autosave.removeComputerModel : undefined,
     avatarAttachmentId,
     discardDraft,
     blocker,

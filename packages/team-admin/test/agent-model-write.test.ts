@@ -19,6 +19,14 @@ const LOCAL: AgentModelColumns = {
 const plan = (existing: AgentModelColumns, patch: Parameters<typeof planAgentModelWrite>[0]['patch'],
   transfersOwnership = false) => planAgentModelWrite({ existing, localBinding: null, patch, transfersOwnership })
 
+test('removing a team computer model ends the grant and leaves no implicit paid replacement', () => {
+  const write = planAgentModelWrite({ existing: LOCAL, patch: {}, detach: true,
+    localBinding: null, transfersOwnership: false })
+  assert.deepEqual(write.next, { ...LOCAL, localInferenceBindingId: null, model: null })
+  assert.equal(write.fundingChanged, true)
+  assert.equal(write.endsLocalBinding, true)
+})
+
 const refusedWith = (code: string) => (error: unknown) => error instanceof AgentModelSelectionError && error.code === code
 
 test('a tier moves any agent onto the organisation lane, clearing every personal pointer', () => {

@@ -63,6 +63,7 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
    * under the computer owner's own plan; they do not stay on the computer.
    */
   localCliEngine: LocalCliEngineSchema.optional(),
+  teamCodex: z.literal(true).optional(),
   /** The computer a local model runs on, as its owner named it. */
   localComputerLabel: z.string().min(1).optional(),
 }).superRefine((value, context) => {

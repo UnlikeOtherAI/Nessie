@@ -108,6 +108,9 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
     if (!agent || (agent.visibility === 'private' && agent.ownerUserId !== supplierUserId && !agent.systemManaged)) {
       throw refused('That agent is not available for this assignment.')
     }
+    if (!agent.systemManaged && agent.visibility === 'team' && input.selection) {
+      throw refused('Personal connections require a private agent.')
+    }
     const localMembership = live.entitlements.kind === 'local' ? await tx.organizationMember.findFirst({
       where: { organizationId, userId: supplierUserId, deactivatedAt: null }, select: { role: true },
     }) : null

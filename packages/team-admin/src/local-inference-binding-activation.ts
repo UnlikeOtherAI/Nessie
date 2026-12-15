@@ -1,3 +1,4 @@
+import { teamCodexGrantsMatch, teamCodexPairingMatches } from './team-codex.js'
 import { consumeLocalInferenceSelectionAuthority, lockLocalInferenceSelectionAuthority, type PreparedLocalInferenceSelectionAuthority } from './personal-inference-binding-authority.js'
 import { readPersonalConnectionModel, personalConnectionModelMatches } from './personal-inference-model-choice.js'
 import type { Prisma } from '@prisma/client'
@@ -147,7 +148,7 @@ export const activateLocalInferenceBinding = async (
         connectionEpoch: true,
         custodianUserId: true,
         inventory: true, inventoryObservedAt: true, lastSeenAt: true, role: true, personalProfileId: true,
-        cliEngine: true, cliWithdrawnAt: true,
+        cliEngine: true, cliProfileId: true, executorId: true, cliWithdrawnAt: true,
       },
     }),
     tx.localInferencePolicyVersion.upsert({
@@ -198,6 +199,14 @@ export const activateLocalInferenceBinding = async (
   } else if (host?.role === 'chatgpt') {
     throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
       'A cloud connection cannot activate a physical local model binding.')
+  }
+  if (host?.role === 'local_cli' && !input.agent.systemManaged && input.agent.visibility !== 'private'
+    && (!input.teamId || input.agent.teamId !== input.teamId || !host.executorId
+      || !teamCodexGrantsMatch(host, binding, originalAuthority.teamApproval)
+      || !await teamCodexPairingMatches(tx, { organizationId: input.organizationId, teamId: input.teamId,
+        ownerUserId: input.actor.userId, executorId: host.executorId }))) {
+    throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
+      'This Codex profile is no longer approved for this team.')
   }
   const uoaIdentityMatches = binding.preparedEditorUoaSubject === null
     && binding.preparedEditorUoaTokenVersion === null

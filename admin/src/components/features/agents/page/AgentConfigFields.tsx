@@ -133,6 +133,32 @@ export const AgentMannerFields = ({ form, readOnly }: FieldsProps) => (
 // effort — how hard the model thinks per turn — on that provider's own scale.
 // It never implies a spend ceiling. A level's Thinking is relative to the
 // level and sits under the level itself (`LevelNotes`).
+function RemoveComputerModel({ remove }: { remove: () => Promise<void> }) {
+  const { t } = useTranslation('settingsConnections')
+  const [busy, setBusy] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const [error, setError] = useState(false)
+  const disconnect = async () => {
+    setBusy(true)
+    setError(false)
+    try { await remove() } catch { setError(true) } finally { setBusy(false) }
+  }
+  return <div className="grid gap-2 text-sm">
+    <p>{t('localInference.teamShare.warning')}</p>
+    {confirming ? <p>{t('localInference.teamShare.stops')}</p> : null}
+    <div className="flex gap-4">
+      <button type="button" className="text-[color:var(--danger-text)] underline" disabled={busy}
+        onClick={() => confirming ? void disconnect() : setConfirming(true)}>
+        {confirming ? t('localInference.teamShare.confirm') : t('localInference.teamShare.remove')}
+      </button>
+      {confirming ? <button type="button" className="underline" disabled={busy}
+        onClick={() => { setConfirming(false); setError(false) }}>
+        {t('localInference.teamShare.cancel')}</button> : null}
+    </div>
+    {error ? <p role="alert">{t('localInference.teamShare.error')}</p> : null}
+  </div>
+}
+
 export const AgentModelFields = ({
   agentId, form, includeModel = true, includeOptions = true, modelFieldId, readOnly,
 }: FieldsProps & {
@@ -174,6 +200,8 @@ export const AgentModelFields = ({
       streaming={form.state.streamingField === 'model'}
       teamAgent={!form.modelOnly && form.state.visibility === 'team'}
     /> : null}
+    {includeModel && !readOnly && form.removeComputerModel
+      ? <RemoveComputerModel remove={form.removeComputerModel} /> : null}
     {includeOptions ? <>
     <fieldset className="grid gap-5 border-0 p-0" disabled={readOnly}>
       {ownModel ? <FormField

@@ -593,6 +593,13 @@
     "advanced": "Pokročilé",
     "requestsAtOnce": "Požadavky najednou",
     "teamShare": {
+      "codex": "Codex běží na počítači {{computer}}. Požadavky se účtují připojenému projektu OpenAI.",
+      "warning": "Pokud model odeberete nebo nahradíte, může ho znovu připojit jen vlastník počítače.",
+      "stops": "Agent přestane odpovídat, dokud nevyberete jiný model.",
+      "remove": "Odebrat model",
+      "confirm": "Potvrdit odebrání",
+      "cancel": "Zrušit",
+      "error": "Model se nepodařilo odebrat. Zkuste to znovu.",
       "shared": "Počítač {{computer}} je sdílený s celým týmem, takže s tímto agentem na něm může mluvit každý. Odpovídá vždy na jednu zprávu; ostatní počkají, až na ně přijde řada.",
       "notShared": "Na počítači {{computer}} můžete s tímto agentem mluvit jen vy. Aby ho mohl používat i tým, sdílejte počítač s celým týmem.",
       "share": "Sdílet {{computer}}"

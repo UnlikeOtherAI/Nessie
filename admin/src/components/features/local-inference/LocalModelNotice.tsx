@@ -33,10 +33,12 @@ export const LocalModelNotice = ({ option, teamAgent = false }: LocalModelNotice
   const shareName = option.localCliEngine ? computer : host?.displayLabel ?? ''
   // Claude Code or Codex answers with its owner's own plan at its provider: never "stays on the computer".
   const cliDisclosure = option.localCliEngine ? <Notice data-testid="local-cli-disclosure" tone="neutral">
-    {t('localInference.cli.disclosure', localCliWordValues(option.localCliEngine, computer))}
+    {option.teamCodex ? t('localInference.teamShare.codex', { computer })
+      : t('localInference.cli.disclosure', localCliWordValues(option.localCliEngine, computer))}
   </Notice> : null
   const withdrawn = host ? localCliWithdrawnWords(host, computer, t) : null
-  const teamShare = host?.executorId && teamAgent ? <p className="text-xs leading-5 text-[color:var(--tx3)]"
+  const teamShare = host?.executorId && teamAgent && !option.localCliEngine
+    ? <p className="text-xs leading-5 text-[color:var(--tx3)]"
       data-testid="local-model-team-share">
       {host.sharedWithTeam
         ? t('localInference.teamShare.shared', { computer: shareName })

@@ -70,6 +70,7 @@ export const useUpdateAgent = () => {
       advertisingToolChanges?: Record<string, boolean>
       agentId: string
       instructionsVersion?: true
+      localInferenceBindingId?: string | null
       name?: string
       ownerUserId?: string | null
       role?: string

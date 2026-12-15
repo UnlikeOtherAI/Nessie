@@ -78,10 +78,20 @@ Nessie's side of it (contract tranche D3).
 
 ## Funding and sharing
 
-The owner's own plan through their CLI sign-in: no Ledger credits and no
-organisation budget alert, as for any local-device model. The ChatGPT-plan
-restrictions never apply. `localInferenceTeamShareAllows` admits a `local_cli`
-host like a local-weights one.
+Personal Codex and Claude Code sign-ins can serve private agents only. Computer
+access never grants use of a CLI account. A built-in's sole-reader choice stays private.
+
+For a team agent, a platform administrator enables Nessie inference on the exact
+team in UnlikeOtherAuthenticator. The computer owner provisions a dedicated OpenAI
+project service account using `nessie-computer ai local add-team "Project Codex" --team "Team"`
+with the key on standard input. The owner chooses this profile on their team agent.
+OpenAI bills the project. Computer access and the project's credentials stay private.
+
+Nessie checks the active agent, custodian, selected pairing and both grant generations
+before saving and again at dispatch. An unavailable authority blocks the request.
+Withdrawing either grant invalidates the saved selection even after reapproval.
+An authorized editor can remove or replace it. Removal stops inference until a new
+choice is made. Promotion revokes private bindings and pending selections atomically.
 
 ## Surfaces
 

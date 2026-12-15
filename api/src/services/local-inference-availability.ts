@@ -74,6 +74,9 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
   const teamShared = !personal && !agent.systemManaged && Boolean(input.selectedTeamId)
     && await localInferenceTeamShareAllows(prisma, { agentId: agent.id, hostId: host.id,
       organizationId: input.organizationId, teamId: input.selectedTeamId! })
+  if (host.role === 'local_cli' && agent.visibility === 'team' && !agent.systemManaged && !teamShared) {
+    return describe('offline', 'policy_denied', revision)
+  }
   if (!ownerViewing && input.callerUserId && !agent.systemManaged && !teamShared) {
     return describe('offline', 'not_shared', revision)
   }
