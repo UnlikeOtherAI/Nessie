@@ -3,7 +3,9 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { AppProvider } from './providers/AppProvider'
 import { initializeLocalization } from './i18n/i18n'
-import { handleStaleBuildFailure, installBuildFreshnessCheck, isStaleBuildError } from './lib/build-freshness'
+import {
+  handleStaleBuildFailure, installBuildFreshnessCheck, isStaleBuildError, isStaleBuildReloadPending,
+} from './lib/build-freshness'
 import { disableWebviewZoom } from './lib/disable-zoom'
 import { installReloadShortcut } from './lib/reload-shortcut'
 import { serviceWorkerUrl } from './lib/web-push'
@@ -28,6 +30,7 @@ if ('serviceWorker' in navigator) {
     if (data?.type !== 'nessie:sw-fault') return
     const { faultCode, name } = data
     if (faultCode === 'sw_error' || faultCode === 'sw_rejection'
+      || faultCode === 'sw_install' || faultCode === 'sw_activate'
       || faultCode === 'sw_push' || faultCode === 'sw_notification_click') {
       reportAdminFault({ name }, 'service-worker', { faultCode })
     }
@@ -49,7 +52,8 @@ if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'm
 
 await initializeLocalization()
 
-const reportReactFault = (error: unknown, kind: 'react' | 'react-caught') => {
+const reportReactFault = (error: unknown, kind: 'react' | 'react-caught' | 'react-recoverable') => {
+  if (isStaleBuildReloadPending()) return
   if (isStaleBuildError(error)) handleStaleBuildFailure(error)
   else reportAdminFault(error, kind)
 }
@@ -57,7 +61,7 @@ const reportReactFault = (error: unknown, kind: 'react' | 'react-caught') => {
 ReactDOM.createRoot(document.getElementById('root')!, {
   onUncaughtError: (error) => reportReactFault(error, 'react'),
   onCaughtError: (error) => reportReactFault(error, 'react-caught'),
-  onRecoverableError: (error) => reportAdminFault(error, 'react-recoverable'),
+  onRecoverableError: (error) => reportReactFault(error, 'react-recoverable'),
 }).render(
   <React.StrictMode>
     <AppProvider />

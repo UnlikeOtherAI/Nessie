@@ -11,6 +11,7 @@ import {
 import { ApiClientError } from '@nessie/client-core'
 import type { OutgoingBatch, SubmitOutcome } from '../../lib/spreadsheet-wire'
 import { getBaseUrl } from '../../lib/api-client'
+import { reportAdminFault } from '../../lib/error-reporting'
 import { readSseStream } from '../../lib/sse'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
@@ -242,15 +243,23 @@ export const useSpreadsheetLiveLane = (input: {
         latest.current.onOpen()
         try {
           await readSseStream(response.body, (frame) => {
-            if (cancelled || !frame.event || !frame.data) return
+            if (cancelled || (!frame.event && frame.data === undefined)) return
             let payload: unknown
-            try { payload = JSON.parse(frame.data) } catch { return }
+            try {
+              payload = JSON.parse(frame.data ?? '')
+            } catch {
+              reportStreamFrameFault(undefined, 'spreadsheet')
+              return
+            }
             const parsed = DocumentSseEventSchema.safeParse({ event: frame.event, data: payload })
-            if (!parsed.success) return
+            if (!parsed.success) {
+              reportStreamFrameFault(undefined, 'spreadsheet')
+              return
+            }
             try {
               latest.current.onEvent(parsed.data)
             } catch (error) {
-              reportStreamFrameFault(error, 'spreadsheet')
+              reportAdminFault(error, 'stream', { faultCode: 'spreadsheet_sse_handler' })
             }
           })
         } catch {

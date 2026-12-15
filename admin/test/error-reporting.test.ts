@@ -54,6 +54,34 @@ test('promise reports retain a safe class without inspecting the rejected value'
   assert.doesNotMatch(JSON.stringify(event), /person@example.com/)
 })
 
+test('browser and route hooks report a thrown value once with its allowlisted frame', () => withReportingBrowser(() => {
+  const browser = globalThis.window
+  browser.location.pathname = '/channels/private-channel/threads/private-thread'
+  const seen: ReturnType<typeof safeSentryEvent>[] = []
+  const report = installBrowserErrorReporting({
+    ...adminReportingOptions(undefined, {}),
+    getRouteTemplate: () => resolveAdminRouteTemplate([
+      { path: '/channels/:channelId/threads/:threadId' },
+    ], browser.location.pathname),
+    onEvent: (event) => seen.push(event),
+  })
+  const thrown = Object.assign(new TypeError('private chat'), {
+    stack: 'TypeError: private chat\n'
+      + '    at extension (https://external.example/assets/external.js:2:3)\n'
+      + `    at render (${ORIGIN}/assets/threads-abc.mjs?token=private#data:41:52)`,
+  })
+  assert.equal(report(thrown, 'router'), true)
+  browser.dispatchEvent(Object.assign(new Event('error'), { error: thrown, filename: '' }))
+  browser.dispatchEvent(Object.assign(new Event('unhandledrejection'), { reason: thrown }))
+  assert.equal(report(thrown, 'react-caught'), false)
+  assert.equal(seen.length, 1)
+  assert.equal(seen[0]?.tags?.['route_template'], '/channels/:channelId/threads/:threadId')
+  assert.deepEqual(seen[0]?.exception?.values?.[0]?.stacktrace?.frames, [
+    { filename: '/assets/threads-abc.mjs', lineno: 41, colno: 52 },
+  ])
+  assert.doesNotMatch(JSON.stringify(seen), /private|token|external\.example/)
+}))
+
 test('transport allowlist rejects arbitrary events and strips added context', () => {
   const safe = safeSentryEvent(safeBrowserError('react', new Error('private'), ORIGIN))
   const withContext = {

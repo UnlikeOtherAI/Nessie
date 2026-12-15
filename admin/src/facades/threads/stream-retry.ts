@@ -101,7 +101,7 @@ export const classifySseResponse = (response: Response, source: SseSource): Stre
   if (response.status === 401 || response.status === 429) return 'expected'
   if (response.ok && !hasSseContentType(response, source)) {
     void response.body?.cancel().catch(() => undefined)
-    return 'expected'
+    return 'failed'
   }
   return classifyStreamResponse(response)
 }
