@@ -1,3 +1,4 @@
+import { setAdminFaultRoutes } from './lib/error-reporting'
 import { Suspense, type ComponentType, type ReactElement } from 'react'
 import { createBrowserRouter, useLocation } from 'react-router-dom'
 import { resolveRootLandingPath } from './facades/billing/checkout-return'
@@ -450,3 +451,5 @@ export const router = createBrowserRouter([
     ],
   },
 ])
+
+setAdminFaultRoutes(router.routes)

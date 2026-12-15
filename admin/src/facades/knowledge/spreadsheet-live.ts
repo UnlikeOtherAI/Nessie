@@ -14,7 +14,8 @@ import { getBaseUrl } from '../../lib/api-client'
 import { readSseStream } from '../../lib/sse'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
-  classifyStreamResponse,
+  classifySseResponse,
+  reportStreamFrameFault,
   runStreamConnectionLoop,
   type StreamAttemptOutcome,
 } from '../threads/stream-retry'
@@ -235,18 +236,22 @@ export const useSpreadsheetLiveLane = (input: {
             signal: request.signal,
           },
         )
-        const outcome = classifyStreamResponse(response)
+        const outcome = classifySseResponse(response, 'spreadsheet')
         if (outcome !== 'connected' || !response.body) return outcome
 
         latest.current.onOpen()
         try {
           await readSseStream(response.body, (frame) => {
-            if (!frame.event || !frame.data) return
+            if (cancelled || !frame.event || !frame.data) return
             let payload: unknown
             try { payload = JSON.parse(frame.data) } catch { return }
             const parsed = DocumentSseEventSchema.safeParse({ event: frame.event, data: payload })
             if (!parsed.success) return
-            latest.current.onEvent(parsed.data)
+            try {
+              latest.current.onEvent(parsed.data)
+            } catch (error) {
+              reportStreamFrameFault(error, 'spreadsheet')
+            }
           })
         } catch {
           // Dropped mid-stream. The response itself was readable, so this is
@@ -266,6 +271,7 @@ export const useSpreadsheetLiveLane = (input: {
 
     void runStreamConnectionLoop({
       attempt,
+      source: 'spreadsheet',
       isCancelled: () => cancelled,
       sleep: (ms) => new Promise((resolve) => { setTimeout(resolve, ms) }),
     })
