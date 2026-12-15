@@ -221,7 +221,8 @@ const ContextualListRoute = ({ to }: { to: string }) => {
   return phoneLayout ? null : <RedirectRoute to={to} />
 }
 
-export const createAppRouter = (basename = '/') => createBrowserRouter([
+export const createAppRouter = (basename = '/') => {
+  const router = createBrowserRouter([
   {
     element: <RootLayout />,
     // Eager, like the shell roots: it explains a lazy screen that failed to load.
@@ -580,6 +581,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
   },
     ],
   },
-], { basename })
-
-setAdminFaultRoutes(router.routes)
+  ], { basename })
+  setAdminFaultRoutes(router.routes)
+  return router
+}

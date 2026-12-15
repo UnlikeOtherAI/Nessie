@@ -3,7 +3,9 @@ import {
   agentBrowserLoginStatus,
   attachedPageChannel,
   browserTeamForChannel,
+  CLOUD_BROWSER_ERROR_CODES,
   ensureAgentBrowser,
+  isCloudBrowserError,
   listAgentBrowserTabs,
   newTabHandle,
   observeBrowser,
@@ -236,11 +238,6 @@ const runOpen = async (
       return abandon('The browser could not be reached after opening.')
     }
     try {
-      registerSession(opened.sessionId, opened.connectUrl, gate)
-      const cdp = await acquireCdp(pool, opened.sessionId)
-      if (!cdp) {
-        throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.NO_SESSION, 'The browser could not be reached.')
-      }
       if (agentBrowser?.hasLogins) {
         // Read once, before the first page: which origins this browser can act
         // as somebody on is a property of its cookies, not of what it visits.
@@ -283,9 +280,6 @@ const runOpen = async (
       // The cookie read and the first navigation are what make the gate mean
       // anything; a worker that resumes this run must not start from empty.
       await saveOriginGate(pool, opened.sessionId, gate)
-      const observation = await observeBrowser(cdp)
-      scheduleTabCapture(deps, opened.sessionId)
-      return { output: untrusted(renderObservation(observation)), success: true }
     } catch (error) {
       return abandon(`That page could not be opened: ${
         error instanceof Error ? error.message : String(error)}`)

@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Use one subscription vault cleanup implementation",
+  "changes": [
+    "Keep subscription vault cleanup on its shared implementation and preserve the retry marker for retired server credentials."
+  ]
+}

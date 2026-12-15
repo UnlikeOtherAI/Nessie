@@ -15,6 +15,7 @@ import {
 } from '@nessie/runtime'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
+import { captureApiFault } from '../lib/api-faults.js'
 import { readStreamCapped } from '../lib/markdown.js'
 import { toAttachmentRecord } from '../contracts/messaging.js'
 import { selectedTeamIdOf } from '@nessie/db'
