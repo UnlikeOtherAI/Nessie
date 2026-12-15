@@ -313,7 +313,7 @@ func guestControlPipeRelaysFramedRequests() throws {
   pipe.beginTeardown()
   pipe.sendFault(.teardownFailed)
   let frame = try readGuestFrame(from: companionOutput)
-  let fault = try JSONSerialization.jsonObject(with: frame) as? [String: Any]
+  let fault = try JSONSerialization.jsonObject(with: Data(frame.dropFirst(4))) as? [String: Any]
   #expect(fault?["code"] as? String == "EXECUTOR_VM_TEARDOWN_FAILED")
 }
 
