@@ -30,10 +30,10 @@ export const claimDevThreadChecks = (db: PrismaClient, now: Date, workId?: strin
       AND t.enabled AND t.status = 'active' AND t.type = 'ticket_changed'
     WHERE l.thread_id IS NOT NULL AND l.state IN (${Prisma.join(liveDevThreadStates)})
       ${workId ? Prisma.sql`AND w.id = ${workId}::uuid` : Prisma.empty}
-      AND (l.last_checked_at IS NULL OR l.last_checked_at <= ${new Date(now.getTime() - intervalMs)})
-    ORDER BY l.last_checked_at NULLS FIRST, l.id LIMIT 8 FOR UPDATE OF l SKIP LOCKED
+      AND (l.request_check_at IS NULL OR l.request_check_at <= ${new Date(now.getTime() - intervalMs)})
+    ORDER BY l.request_check_at NULLS FIRST, l.id LIMIT 8 FOR UPDATE OF l SKIP LOCKED
   )
-  UPDATE dev_thread_links l SET last_checked_at = ${now} FROM due WHERE l.id = due.id
+  UPDATE dev_thread_links l SET request_check_at = ${now} FROM due WHERE l.id = due.id
   RETURNING l.id, due.work_id AS "workId", due.instance_id AS "instanceId", due.trigger_id AS "triggerId"
 `
 
@@ -74,7 +74,7 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
   // or command in the delivery, work thread, or worker logs.
   const page = await client.read(link.threadId, { limit: 100, beforePosition: Number.MAX_SAFE_INTEGER }, 1)
   const { snapshot, requestIds } = observeDevThread(link, page)
-  const fence = { id, threadId: link.threadId, turnKey: link.turnKey, lastCheckedAt: link.lastCheckedAt,
+  const fence = { id, threadId: link.threadId, turnKey: link.turnKey, requestCheckAt: link.requestCheckAt,
     updatedAt: link.updatedAt }
   await db.$transaction(async tx => {
     if (requestIds.length) await lockTicketForWork(tx, taskId)

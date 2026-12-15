@@ -20935,6 +20935,7 @@ model DevThreadLink {
   requestDigest    String @map("request_digest")
   credentialDigest String @map("credential_digest")
   lastCheckedAt    DateTime? @map("last_checked_at")
+  requestCheckAt   DateTime? @map("request_check_at")
   role             String
   parentId         String? @map("parent_id") @db.Uuid
   title            String

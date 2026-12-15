@@ -143,6 +143,13 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const claimed = await claimDevThreadChecks(prisma, now, ticketWorkId)
     assert.deepEqual(claimed.find(row => row.id === link.id), candidate)
     assert.deepEqual(await claimDevThreadChecks(prisma, now, ticketWorkId), [])
+    // Reading the log just before the next sweep must not postpone a request.
+    await prisma.devThreadLink.update({ where: { id: link.id },
+      data: { lastCheckedAt: new Date(now.getTime() + 9_999), updatedAt: link.updatedAt } })
+    const due = new Date(now.getTime() + 10_000)
+    const claims = await Promise.all([claimDevThreadChecks(prisma, due, ticketWorkId),
+      claimDevThreadChecks(prisma, due, ticketWorkId)])
+    assert.deepEqual(claims.flat().filter(row => row.id === link.id), [candidate])
     let itemId = 'first'
     let pendingRequestCount = 1
     let reads = 0

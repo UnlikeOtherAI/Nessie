@@ -199,9 +199,11 @@ closes ([live sessions](../executor-protocol/live-sessions.md#alerts)).
 (`pushCodingSessions`, absent means on) silences the push, never the bell row.
 Work's **Needs you** shows waiting T3 Code threads. For a thread started by
 `dev_thread_start` from active ticket work, the worker also checks for pending
-requests every ten seconds, up to eight due links per worker per pass. It wakes
-that work thread, without creating a personal bell alert. The agent can ask the
-person to answer in T3 Code. A developer's computer catalog and threads started
+requests every ten seconds, up to eight due links per worker per pass. The
+worker claims checks independently of page refreshes so reading the log cannot
+delay a notification. It wakes the work thread without creating a personal
+bell alert. The agent can ask the person to answer in T3 Code.
+A developer's computer catalog and threads started
 through local MCP carry no ticket-work link and cannot trigger this wake.
 
 ## Starting a session
