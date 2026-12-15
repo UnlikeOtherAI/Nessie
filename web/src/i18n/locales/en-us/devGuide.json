@@ -96,7 +96,7 @@
   },
   "builds": {
     "title": "Dev › Machines › Builds",
-    "text": "With access to the team’s Builderella connection, compare CPU and memory reservations with actual use. You can also open Builds from Capacity or a computer’s Monitor. Open a build to check its steps and waiting time. A long run alone doesn’t mean it has stalled. Ask your assistant to investigate without stopping it. If you have control, review and confirm Stop build separately. Resources stay reserved until cleanup. Leaving a shared build may let it keep running."
+    "text": "With access to the team’s Builderella connection, compare CPU and memory reservations with actual use. You can also open Builds from Capacity or a computer’s Monitor. Open a build to check its steps and waiting time. A long run alone doesn’t mean it has stalled. Ask your assistant to investigate without stopping it. If you have control, review and confirm Stop build separately. Resources stay reserved until cleanup. Leaving a shared build may let it keep running. If readings are missing, ask an administrator to check the team connection and your access to the project and computer. In project chat, ask the CTO about that project’s builds. Only you can see the private details in the reply."
   },
   "availability": {
     "title": "Set when a machine works and how much",

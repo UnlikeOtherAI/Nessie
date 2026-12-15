@@ -96,7 +96,7 @@
   },
   "builds": {
     "title": "Dev › Machines › Builds",
-    "text": "Med tillgång till teamets Builderella kan du jämföra reserverad CPU och minne med faktisk användning. Öppna ett bygge och kontrollera steg och väntetid. Lång tid bevisar inte att det fastnat. Be assistenten undersöka saken. Stopp kräver behörighet och separat bekräftelse. Resurser frigörs efter städning. Ett delat bygge kan fortsätta utan dig."
+    "text": "Med tillgång till teamets Builderella kan du jämföra reserverad CPU och minne med faktisk användning. Öppna ett bygge och kontrollera steg och väntetid. Lång tid bevisar inte att det fastnat. Be assistenten undersöka saken. Stopp kräver behörighet och separat bekräftelse. Resurser frigörs efter städning. Ett delat bygge kan fortsätta utan dig. Om mätvärden saknas kan du be en administratör kontrollera teamets anslutning och din åtkomst till projektet och datorn. Fråga teknikchefen om projektets byggen i projektchatten. Bara du ser de privata uppgifterna i svaret."
   },
   "availability": {
     "title": "Ställ in när en maskin arbetar och hur mycket",

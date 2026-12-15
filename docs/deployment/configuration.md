@@ -868,3 +868,13 @@ before deploying the central browser change. Deploy installs it into the host
 Compose environment through SSH stdin for both API and worker. Missing or reused
 keys refuse deployment. The Browserbase project/key is configured once by an
 instance superuser inside Nessie. See [central browser billing](../standards/central-browser-billing.md).
+
+## Builderella monitor
+
+To enable [build monitoring in Dev](../testing/builderella-builds.md), mount
+the protected team mapping, certificates and viewer logins in the API and worker
+and set `NESSIE_BUILDERELLA_CONFIG` to the absolute mapping path in both.
+Only the API needs the separate control login for a person who can stop builds.
+Leave the setting unset to run without this integration. Granting Dev access
+alone grants no fleet access. Apply the database migrations before enabling
+the reader and allow the worker to reach the configured controller over HTTPS.

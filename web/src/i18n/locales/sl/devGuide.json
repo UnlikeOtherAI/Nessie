@@ -96,7 +96,7 @@
   },
   "builds": {
     "title": "Dev › Machines › Builds",
-    "text": "Z dostopom do storitve Builderella v ekipi primerjajte rezervirano procesorsko moč in pomnilnik z dejansko porabo. Odprite gradnjo in preverite korake in čakanje. Dolgo trajanje ne dokazuje zastoja. Prosite pomočnika za pregled. Ustavitev zahteva dovoljenje in ločeno potrditev. Viri se sprostijo po čiščenju. Skupna gradnja se lahko nadaljuje brez vas."
+    "text": "Z dostopom do storitve Builderella v ekipi primerjajte rezervirano procesorsko moč in pomnilnik z dejansko porabo. Odprite gradnjo in preverite korake in čakanje. Dolgo trajanje ne dokazuje zastoja. Prosite pomočnika za pregled. Ustavitev zahteva dovoljenje in ločeno potrditev. Viri se sprostijo po čiščenju. Skupna gradnja se lahko nadaljuje brez vas. Če meritve manjkajo, prosite skrbnika, naj preveri povezavo ekipe in vaš dostop do projekta ter računalnika. V klepetu projekta vprašajte tehničnega direktorja o gradnjah projekta. Zasebne podatke v odgovoru vidite samo vi."
   },
   "availability": {
     "title": "Nastavite, kdaj naprava dela in koliko",

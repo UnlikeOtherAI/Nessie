@@ -96,7 +96,7 @@
   },
   "builds": {
     "title": "Dev › Machines › Builds",
-    "text": "Uz pristup timskom servisu Builderella usporedite rezervirani procesor i memoriju sa stvarnom potrošnjom. Otvorite izgradnju i provjerite korake i čekanje. Dugo trajanje ne znači zastoj. Zamolite pomoćnika da provjeri. Za prekid trebate ovlast i zasebnu potvrdu. Resursi se oslobađaju nakon čišćenja. Zajednički posao može se nastaviti bez vas."
+    "text": "Uz pristup timskom servisu Builderella usporedite rezervirani procesor i memoriju sa stvarnom potrošnjom. Otvorite izgradnju i provjerite korake i čekanje. Dugo trajanje ne znači zastoj. Zamolite pomoćnika da provjeri. Za prekid trebate ovlast i zasebnu potvrdu. Resursi se oslobađaju nakon čišćenja. Zajednički posao može se nastaviti bez vas. Ako nema očitanja, zamolite administratora da provjeri vezu tima i vaš pristup projektu i računalu. U razgovoru o projektu pitajte tehničkog direktora o izgradnjama projekta. Samo vi vidite privatne podatke u odgovoru."
   },
   "availability": {
     "title": "Postavite kada stroj radi i koliko",

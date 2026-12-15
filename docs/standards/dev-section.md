@@ -37,6 +37,8 @@ This file states the rules someone changing the section must keep.
 | `/dev/work/:taskId` | `DevTicketPage` | What is happening on this ticket, and where it may run |
 | `/dev/work/:taskId/sessions/:sessionId` | `DevSessionLogPage` | What a T3 Code session did (read-only) |
 | `/dev/machines` | `DevMachinesPage` | Where work can go now; T3 Code connections |
+| `/dev/machines?view=builds` | Builds | Which visible builds are running or waiting, and what each worker can take |
+| `/dev/builds/:buildId` | Build detail | Which attempt ran, what the readings mean and whether to confirm a stop |
 | `/dev/machines?view=monitor` | `DevMachinesPage` → `ComputersDashboard` | Live load of every machine |
 | `/dev/computers/:executorId` | `DevComputerPage` | One machine: Monitor, Computer sessions, Availability, Pause all work |
 | `/dev/:executorId/:sessionId` | `DevSessionPage` → `ExecutorSessionWatch` | One native session, where its owner answers |

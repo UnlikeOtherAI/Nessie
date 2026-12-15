@@ -96,7 +96,7 @@
   },
   "builds": {
     "title": "Dev › Machines › Builds",
-    "text": "S prístupom k tímovej službe Builderella porovnajte rezervácie CPU a pamäte so skutočným využitím. Otvorte zostavenie a skontrolujte kroky a čakanie. Dlhé trvanie nedokazuje zaseknutie. Požiadajte asistenta o preverenie. Zastavenie vyžaduje oprávnenie a samostatné potvrdenie. Prostriedky sa uvoľnia po vyčistení. Zdieľaná úloha môže pokračovať bez vás."
+    "text": "S prístupom k tímovej službe Builderella porovnajte rezervácie CPU a pamäte so skutočným využitím. Otvorte zostavenie a skontrolujte kroky a čakanie. Dlhé trvanie nedokazuje zaseknutie. Požiadajte asistenta o preverenie. Zastavenie vyžaduje oprávnenie a samostatné potvrdenie. Prostriedky sa uvoľnia po vyčistení. Zdieľaná úloha môže pokračovať bez vás. Ak chýbajú merania, požiadajte správcu, aby skontroloval pripojenie tímu a váš prístup k projektu a počítaču. V čete projektu sa na jeho zostavenia opýtajte technického riaditeľa. Súkromné údaje v odpovedi vidíte iba vy."
   },
   "availability": {
     "title": "Nastavte, kedy stroj pracuje a koľko",

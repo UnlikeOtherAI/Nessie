@@ -96,7 +96,7 @@
   },
   "builds": {
     "title": "Dev › Machines › Builds",
-    "text": "Kui pääsed ligi tiimi Builderellale, võrdle broneeritud protsessorit ja mälu tegeliku kasutusega. Ava järk ning vaata samme ja ooteaega. Pikk kestus üksi ei näita seiskumist. Palu abilisel uurida. Peatamine nõuab õigust ja eraldi kinnitust. Ressursid vabanevad pärast puhastust. Jagatud töö võib jätkuda sinuta."
+    "text": "Kui pääsed ligi tiimi Builderellale, võrdle broneeritud protsessorit ja mälu tegeliku kasutusega. Ava järk ning vaata samme ja ooteaega. Pikk kestus üksi ei näita seiskumist. Palu abilisel uurida. Peatamine nõuab õigust ja eraldi kinnitust. Ressursid vabanevad pärast puhastust. Jagatud töö võib jätkuda sinuta. Kui mõõtmistulemused puuduvad, palu administraatoril kontrollida tiimi ühendust ning sinu juurdepääsu projektile ja arvutile. Küsi projekti vestluses tehnoloogiajuhilt projekti järkude kohta. Vastuse privaatseid andmeid näed ainult sina."
   },
   "availability": {
     "title": "Määra, millal ja kui palju masin töötab",

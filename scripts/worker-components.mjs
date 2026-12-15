@@ -240,7 +240,7 @@ const UNIT_RUNTIME_SRC_RUN_RE = prefixRe(
 )
 const UNIT_TOOLS_SRC_RUN_RE = prefixRe(
   'advertising-', 'browser-control-', 'channel-', 'clients-',
-  'coding-session-', 'deepcrm-', 'deepwater-', 'executor-', 'finance-native-',
+  'coding-session-', 'deepcrm-', 'deepwater-', 'dev-build-tools$', 'executor-', 'finance-native-',
   'history-lookup$', 'kelpie-result$', 'local-program-catalog$', 'mail-tool-',
   'mcp-', 'mention-people$', 'message-attachments', 'nessie-',
   'platform-skill-', 'project-operator-', 'retained-import-',

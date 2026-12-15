@@ -63,8 +63,8 @@ export const answerBuilds = (url: string, init: RequestInit | undefined, params:
     job.requested = true
     job.stop = null
   }
-  const connected = params.get('state') !== 'first' && scenario !== 'none'
-  const data: DevBuildReport = { status: connected ? 'live' : 'unconfigured', observedAt: now,
+  const connected = params.get('state') !== 'first' && scenario !== 'none' && scenario !== 'restricted'
+  const data: DevBuildReport = { status: connected ? 'live' : scenario === 'restricted' ? 'restricted' : 'unconfigured', observedAt: now,
     workers: connected ? workers : [], jobs: connected ? jobs.filter(j => !target || j.id === target) : [] }
   return { data }
 }

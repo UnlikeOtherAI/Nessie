@@ -28,6 +28,12 @@ Revoking a connection ends that program's access.
 
 ## Coding conversation permissions
 
+The [Builderella monitor](../testing/builderella-builds.md#discovery) uses
+`coding_sessions_read` and the Dev section. Find the Builds section under
+coding-sessions. Its two reads use the same visibility checks as Dev. No
+connector gets a stop operation or a confirmation proof.
+
+
 `coding_sessions_read` and `coding_sessions_execute` are separate opt-in scopes
 in the existing Programs consent panel. A client must explicitly request each
 one. All requested permissions are selected by default. Switching to individual

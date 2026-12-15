@@ -6,6 +6,7 @@ import { useBuildReport } from '../../../../facades/dev/builds'
 import { useSiteAgentCapabilities } from '../../../../hooks/useSiteAgentCapabilities'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Notice } from '../../../primitives/Notice'
+import { GuideLink } from '../../../shared/GuideLink'
 import { DataTable } from '../../../shared/DataTable'
 import { Section } from '../../../shared/PageBody'
 import { QueryState } from '../../../shared/QueryState'
@@ -53,7 +54,10 @@ const Fleet = ({ report }: { report: DevBuildReport }) => {
   }])
   return <div ref={root} className="grid min-w-0 gap-7" data-testid="dev-builds">
     {report.status !== 'live' ? <Notice tone={report.status === 'unconfigured' ? 'neutral' : 'warning'}>
-      {t(`build.${report.status}`)}
+      <div className="grid gap-2">
+        {t(`build.${report.status}`)}
+        <GuideLink href="https://nessie.works/docs/dev#builderella" testId="build-guide" />
+      </div>
     </Notice> : null}
     {flagged.length ? <Notice tone="warning">
       <strong>{t('stage.attention')}</strong>

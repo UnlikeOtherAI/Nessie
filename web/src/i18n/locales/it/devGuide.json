@@ -96,7 +96,7 @@
   },
   "builds": {
     "title": "Dev › Macchine › Build",
-    "text": "Con l’accesso a Builderella del team confronta CPU e memoria riservate con l’uso effettivo. Puoi accedere anche da Capacità o dal monitor del computer. Apri una build per verificare passaggi e attesa. Una lunga durata non dimostra un blocco. Chiedi all’assistente di indagare. L’interruzione richiede permesso e conferma separata. Le risorse si liberano dopo la pulizia. Una build condivisa può proseguire senza di te."
+    "text": "Con l’accesso a Builderella del team confronta CPU e memoria riservate con l’uso effettivo. Puoi accedere anche da Capacità o dal monitor del computer. Apri una build per verificare passaggi e attesa. Una lunga durata non dimostra un blocco. Chiedi all’assistente di indagare. L’interruzione richiede permesso e conferma separata. Le risorse si liberano dopo la pulizia. Una build condivisa può proseguire senza di te. Se mancano misurazioni, chiedi a un amministratore di controllare la connessione del team e il tuo accesso al progetto e al computer. Nella chat del progetto chiedi al direttore tecnico informazioni sulle build del progetto. Solo tu vedi i dati privati nella risposta."
   },
   "availability": {
     "title": "Impostare quando e quanto lavora una macchina",

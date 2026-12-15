@@ -47,24 +47,66 @@ a workerId. Refresh those records within five minutes. Missing or expired
 information does not establish absence. This integration does not probe
 computers or install software.
 
-For unattended monitoring, grant the agent the read tools and computer access
-in Nessie. Set `agentGrants` in the team configuration to an array of objects
-with `agentId`, `projectIds` and `principalIds`. Only public projects in the
-selected team and computers granted to that agent are eligible. Scheduled runs
-cannot use a person's control credential. The private assistant uses the
-requester's access. Grant it `dev_build_read` to enable the investigation.
+## Who can read a build
 
-The controller view is scoped by the computer grant, selected team, project
-visibility and submitting principal. Map each fleet project to only one
-team. Cross-team or duplicate project mappings and ambiguous worker bindings
-invalidate the configuration. Unaccounted reservations suppress worker totals.
-Raw specifications, commands, paths, reports and logs stay out of tools.
-The controller does not expose the last line's timestamp on this interface.
-Quiet is a controller finding. Only a duration in its known format is shown.
-CPU is a delta between worker contacts. The
-observation window is bounded and process-local. Gaps, restarts and step
-changes restart measurement. A cold reader needs a full minute before an idle
-diagnosis. Machines that stop reporting have no live availability.
+The selected team, live project board access, principal mapping and computer
+visibility all have to agree. A person can ask the CTO in a project room
+where it has the read tools. Nessie checks the binding, active run, original
+person-authored messages and current membership on each call. This read reaches
+only the room's project. Personal readings keep the person's disclosure scope
+even in a shared room. A private assistant in its home conversation already
+has the eligible built-ins. Its owner needs the same team, computer and project
+access as in Dev. The assistant cannot change the allocation.
+
+Give a shared agent explicit access to `dev_builds` and `dev_build_read`.
+For team-wide triggers, also allow that agent on the computers in Nessie
+and add `agentGrants` in the team configuration. Each item needs `agentId`,
+`projectIds` and `principalIds`. Only mapped public projects in the selected
+team and computers assigned to the agent are eligible. A private trigger runs
+as its current owner. Neither kind can use a person's control credential.
+A manual team trigger keeps the agent's access even when a person presses Run now.
+
+If Builds has no connection, configure the selected team and mount the reader.
+If it reports missing access, check the person's grant, board membership and
+computer sharing. Check the worker binding if one machine is missing. An expired
+inventory entry means unknown. A report of absence must come from inventory.
+Do not put a certificate, login or build key into an agent prompt.
+
+## What the readings mean
+
+A worker sweep under a shared database lock checks configured fleets every
+five seconds. The API and workers read the same short-lived counter samples
+from PostgreSQL. Apply the Dev build samples migration before enabling the
+reader. The table holds a hashed stream identifier, a contact time and CPU and
+memory counters. A healthy sweep prunes samples older than two minutes.
+Controller epochs, attempts, generations and step transitions each start
+a new stream. A gap over 15 seconds or a decreasing counter breaks the window.
+Duplicate contacts add no evidence. CPU is the change in CPU milliseconds per
+elapsed millisecond, or a controller measurement on a high-CPU report.
+Without a fresh contact and a valid report the usage stays unknown.
+
+The controller does not give the time of the last output line. A stall needs
+a matching quiet report with a known duration and at least a minute of low
+CPU use and stable memory on the same step. Check again before acting.
+A machine total is shown only when visible reservations match both resource
+counters. Opening one job still checks the other active reservations. Missing
+mapped readings, reconciliation or a capped active list make coverage partial.
+A partial view reports no count of hidden jobs. Names and step labels are
+untrusted. Raw job specs, logs, command lines and credentials stay out of tools.
+
+## Discovery
+
+General MCP clients need Dev access and the explicit `coding_sessions_read`
+scope. Discover Builds in the coding-sessions domain through
+`nessie_tool_section_list`, then request the schemas by name.
+`nessie_dev_builds_list` pages through jobs and workers, newest jobs first.
+Keep `status`, `projectId` and `workerId` unchanged when passing `nextCursor`
+as `cursor`. Pages default to ten rows per list and accept up to sixteen.
+`nessie_dev_build_get` takes a single `buildId`. Only detail includes the
+step window, recent samples and a review link when the caller has control.
+The JSON limit is 28,000 bytes and characters. The fixed ChatGPT catalogue
+does not include the build tools. The page assistant can open the confirmation
+dialog in Dev. Only the signed-in person can submit it.
 
 ## Check the flow
 
@@ -72,8 +114,7 @@ diagnosis. Machines that stop reporting have no live availability.
   `&builds=none`, `&builds=readonly`, and `&builds=changed`. The existing
   `pnpm --filter @nessie/admin test:e2e:dev` journey exercises phone and desktop
   under fixture transport. No fixture stop reaches a controller.
-- The DB-free `pnpm exec turbo run test:dev-builds --filter=@nessie/executor-manage`
-  gate checks projection, evidence, grants and the stop dispatch with a disposable controller double.
+- The focused `pnpm exec turbo run test:dev-builds --concurrency=1` gate checks projection, evidence, grants, trigger authority, MCP discovery, skill budgets and stop dispatch with disposable doubles.
 - Run the Turbo test:dev-machines gate with an isolated DATABASE_URL for
   @nessie/executor-manage and @nessie/api. Run the MCP registry and skill
   checks in the API MCP suite.
@@ -81,9 +122,8 @@ diagnosis. Machines that stop reporting have no live availability.
   The assistant's private conversation should use dev_build_read, compare
   the last step, output finding, CPU and memory and send no stop. Verify that
   another team, project or revoked computer grant cannot read it. Connected
-  programs need coding_sessions_read and Dev access. The builds section exposes
-  nessie_dev_builds_list, nessie_dev_build_get and nessie_dev_build_stop_request.
-  The last returns the review path. No tool issues a cancellation.
+  programs must have the read scope. Check that a read-only connection gets
+  no review link and that no tool can cancel a job.
 - Only on a disposable job, cancel the dialog, check that nothing changed,
   then confirm. An old proof, changed attempt, changed controller epoch or wrong
   submitting identity must fail closed. The control credential must belong to

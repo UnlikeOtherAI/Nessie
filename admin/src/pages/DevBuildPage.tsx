@@ -27,6 +27,8 @@ const Evidence = ({ job, report }: { job: DevBuild; report: DevBuildReport }) =>
   const lines = [
     [t('build.phase.queued'), date(job.createdAt)],
     [t('build.reserved'), allocation(job, locale, t)],
+    ...(job.attempt ? [[t('build.attempt'), String(job.attempt.generation)]] : []),
+    ...(job.outcome ? [[t('build.outcome'), t(`build.resultName.${job.outcome}`)]] : []),
     ...(job.machineId ? [
       [t('build.started'), date(job.startedAt)],
       [t('build.stepChanged'), date(job.lastStepChangeAt)],
@@ -69,6 +71,9 @@ const Evidence = ({ job, report }: { job: DevBuild; report: DevBuildReport }) =>
       </div> : null}
     </Section>
     {job.steps.length ? <Section title={t('build.step')}>
+      {job.steps.length < job.stepCount ? <p className="text-sm">{t('build.stepRange', {
+        first: job.stepOffset + 1, last: job.stepOffset + job.steps.length, total: job.stepCount,
+      })}</p> : null}
       <ol className="divide-y divide-[color:var(--sep)]">
         {job.steps.map((step, index) => <li key={index} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
           <span className="min-w-0 break-words">{job.stepOffset + index + 1} · {step.name}</span>
@@ -139,6 +144,9 @@ const BuildDetail = ({ id }: { id: string }) => {
     annotations: { readOnlyHint: false, consequentialHint: true, untrustedContentHint: true },
     execute: () => { review(); return { status: 'requires_confirmation' } },
   }] : [])] : [], id)
+  const sameAttempt = pending && job && pending.id === job.id && pending.machineId === job.machineId
+    && pending.phase === job.phase && pending.attempt?.id === job.attempt?.id
+    && pending.attempt?.generation === job.attempt?.generation && pending.subscription === job.subscription
   const acknowledge = pending && pending.phase !== 'queued' && (pending.sign !== 'idle' || job?.sign !== 'idle')
   return <div className="flex h-full min-h-0 flex-col" ref={root}>
     <ScreenHeader title={title} leading={<Icon name="code" />} actions={phone || !job ? [] : actionList} />
@@ -160,6 +168,7 @@ const BuildDetail = ({ id }: { id: string }) => {
         <div className="flex flex-wrap items-center gap-2">
           <BuildSign job={pending} />{report?.workers.find(w => w.id === pending.machineId)?.label}
         </div>
+        {!sameAttempt || !showStop && !stop.isPending ? <Notice tone="warning">{t('build.result.changed')}</Notice> : null}
         <p>{pending.project} · {elapsed(pending, t)} · {allocation(pending, i18n.language, t)}</p>
         <span className="break-all text-xs text-[color:var(--tx2)]">{pending.id}</span>
         <p>{t(pending.subscription ? 'build.shared' : pending.phase === 'queued' ? 'build.queueLoss' : 'build.loss')}</p>
@@ -167,9 +176,10 @@ const BuildDetail = ({ id }: { id: string }) => {
           <input type="checkbox" checked={checked} onChange={event => check(event.target.checked)} />{t('build.ack')}
         </label> : null}
       </div>}
-      cancelLabel={t('build.keep')} confirmLabel={stopLabel(pending)} confirmDisabled={!showStop || (!!acknowledge && !checked)}
+      cancelLabel={t('build.keep')} confirmLabel={stopLabel(pending)}
+      confirmDisabled={!showStop || !sameAttempt || (!!acknowledge && !checked)}
       onCancel={() => prepare(null)} onConfirm={() => {
-        if (pending.stop && showStop) {
+        if (pending.stop && sameAttempt && showStop && (!acknowledge || checked)) {
           stop.mutate({ ...pending.stop, confirmed: true }, { onSettled: () => prepare(null) })
         }
       }} /> : null}
