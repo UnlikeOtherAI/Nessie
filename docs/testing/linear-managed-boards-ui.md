@@ -1,6 +1,6 @@
 # Managed Linear boards UI
 
-Tracker: [Nessie #1160](https://github.com/UnlikeOtherAI/Nessie/issues/1160).
+Tracker: Nessie #1160.
 The [managed-board contract](../evidence/2026-10-08-linear-managed-boards.md)
 describes the server and provider boundaries.
 

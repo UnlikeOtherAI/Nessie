@@ -8,7 +8,7 @@ locally.
 ## What CI spends its time on
 
 Measured on main run
-[#10202](https://github.com/UnlikeOtherAI/Nessie/actions/runs/37520387382)
+#10202
 (61 min wall clock; recent main runs take 37–67 min). Jobs run in parallel, so
 the slowest one sets the time.
 

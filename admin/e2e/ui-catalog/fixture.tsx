@@ -32,7 +32,7 @@ import '../../src/styles.css'
 
 const families = ['directory', 'calendar', 'pagination', 'diff', 'controls', 'selection', 'status', 'identity', 'containers', 'lists', 'feedback', 'navigation', 'overlays']
 const sourcePath = (source: string) => source.startsWith('../') ? source.slice(3) : 'components/' + source
-const sourceRoot = 'https://github.com/UnlikeOtherAI/Nessie/blob/main/admin/src/'
+const sourceRoot = 'https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/branch/main/admin/src/'
 const consumers: Record<string, string> = {
   calendar: 'family/calendar/FamilyCalendarPage.tsx',
   pagination: 'pages/TaskSetsPage.tsx',
@@ -59,7 +59,7 @@ const Section = ({ name, sources, children }: {
       <a className="underline break-all" href={`${sourceRoot}${sourcePath(source)}.tsx`} key={source}>{sourcePath(source)}</a>
     ))}</div>
     <pre className="overflow-x-auto text-xs">{`import { ${sources[0] === 'shared/FormControls' ? 'Input, Select, Textarea' : sources[0].split('/').at(-1)} } from './${sourcePath(sources[0])}'`}</pre>
-    <p><a className="underline" href={`https://github.com/UnlikeOtherAI/Nessie/blob/main/admin/src/${consumers[name]}`}>
+    <p><a className="underline" href={`https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/branch/main/admin/src/${consumers[name]}`}>
       Existing consumer: {consumers[name]}</a></p>
     {children}
   </section>

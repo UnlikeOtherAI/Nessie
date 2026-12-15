@@ -32,9 +32,9 @@ ChatterBox tools were unavailable; no board reservation is claimed.
 
 The 259 tests supplement the ordinary-user flow below. Source149's earlier
 CI and Desktop CI results remain in the other reports. Combined-source
-Desktop CI [42064897554](https://github.com/UnlikeOtherAI/Nessie/actions/runs/42064897554)
+Desktop CI 42064897554
 passed both Windows Native and Linux Desktop Bundle. The corresponding
-[CI run](https://github.com/UnlikeOtherAI/Nessie/actions/runs/42064897564)
+CI run
 passed all 18 jobs. The final evidence-only commit must also pass the repository
 checks before merge; it changes no runtime input.
 

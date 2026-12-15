@@ -8,7 +8,7 @@ This is an independent source and official-source review for the coordinator. It
 
 - Reviewed Nessie revision: **04326aad9d217e0b3d147ddd325bed2319a2ab0a**. All source locations below refer to that revision, not a later coordinator integration.
 - Assigned absolute worktree: `C:\Users\ondre\.t3\worktrees\Nessie\t3-0bedbf6f`.
-- Branch: `t3/review-native-finance-rules`; initial `git status --porcelain=v1` was empty; initial HEAD exactly matched the requested revision. Origin is `git@github.com:UnlikeOtherAI/Nessie.git`.
+- Branch: `t3/review-native-finance-rules`; initial `git status --porcelain=v1` was empty; initial HEAD exactly matched the requested revision. Origin is `ssh://git@build1-rafiki270/UnlikeOtherAI/Nessie.git`.
 - Writing scope: this report only. No product source, tests, shared wiring, canonical migration, central acceptance/progress/release audit or another report changed.
 - Read the repository AGENTS.md, the assigned native-build/native-wave2/architecture/implementation/operations plans, country annex, native rules/render/ledger/access guides, focused Clients–Finance catalog, testing standard, relevant UI/design/navigation guidance and migration standard. Applied the local Unslop skill at `C:/Users/ondre/Projects/nessie-skills/skills/unslop/SKILL.md`.
 - Host: Windows Minis. Unified shell execution failed with OS access denied. Node filesystem reads and hidden `execFile` Git/rg calls supplied read-only inspection and scoped Git checks. No dependency installation was needed.

@@ -385,7 +385,7 @@ mod tests {
         assert_eq!(direct["bundle"]["createUpdaterArtifacts"], true);
         assert_eq!(
             direct["plugins"]["updater"]["endpoints"][0],
-            "https://github.com/UnlikeOtherAI/Nessie/releases/latest/download/latest.json"
+            "https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/releases/latest/download/latest.json"
         );
         assert!(direct["plugins"]["updater"]["pubkey"]
             .as_str()

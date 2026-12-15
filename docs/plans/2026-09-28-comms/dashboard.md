@@ -15,7 +15,7 @@ dashboard no longer waits for Reports.
 ## 1. Decisions
 
 - **Clients opens on the Dashboard at `/comms/dashboard`.** `/comms` remains
-  the list root that [PR #945](https://github.com/UnlikeOtherAI/Nessie/pull/945)
+  the list root that PR #945
   introduced. On a phone, the root page is the Clients menu, because the iPhone
   shell draws no web header and so has nowhere for a menu drawer
   ([stacks and layout](../../navigation/stacks-and-layout.md)). The menu lists

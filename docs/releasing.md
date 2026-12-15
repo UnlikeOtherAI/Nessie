@@ -15,11 +15,11 @@ change keeps its current build and gains no new version.
 
 | Component | Rolling pre-release | Assets |
 | --- | --- | --- |
-| Nessie Desktop | [`desktop-edge`](https://github.com/UnlikeOtherAI/Nessie/releases/tag/desktop-edge) | `Nessie-Windows-Setup.exe`, `Nessie-Windows.msi` |
-| Nessie Computer | [`executor-edge`](https://github.com/UnlikeOtherAI/Nessie/releases/tag/executor-edge) | `Nessie-Executor-Windows.msi` |
+| Nessie Desktop | [`desktop-edge`](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/releases/tag/desktop-edge) | `Nessie-Windows-Setup.exe`, `Nessie-Windows.msi` |
+| Nessie Computer | [`executor-edge`](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/releases/tag/executor-edge) | `Nessie-Executor-Windows.msi` |
 
 Asset names are stable, so
-`https://github.com/UnlikeOtherAI/Nessie/releases/download/desktop-edge/Nessie-Windows-Setup.exe`
+`https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/releases/download/desktop-edge/Nessie-Windows-Setup.exe`
 is always the newest edge desktop installer; each asset has a `.sha256` beside
 it, and the release notes name the version, commit and workflow run.
 
@@ -160,7 +160,7 @@ The same script publishes by hand, from a checkout with the installers in a
 folder:
 
 ```sh
-gh release download desktop-edge -R UnlikeOtherAI/Nessie --dir assets
+# Download the desktop-edge release assets from https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/releases/tag/desktop-edge into ./assets
 node scripts/publish-downloads.mjs desktop --assets assets --version <version> \
   --channel edge --commit <sha> --published-at <UTC instant> [--dry-run]
 node scripts/publish-downloads.mjs computer [--dry-run]

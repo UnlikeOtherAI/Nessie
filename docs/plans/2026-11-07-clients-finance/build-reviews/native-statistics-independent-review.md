@@ -9,7 +9,7 @@ Reviewed on 8 November 2026 for coordinator d8c3be83-f7ba-4336-ad26-a89c2cff7ecf
 - Absolute worktree: C:\Users\ondre\.t3\worktrees\Nessie\t3-9a66d133.
 - Branch: t3/9a66d133.
 - Initial HEAD: 04326aad9d217e0b3d147ddd325bed2319a2ab0a, exactly the assigned base; initial git status --short was empty.
-- Origin: git@github.com:UnlikeOtherAI/Nessie.git.
+- Origin: ssh://git@build1-rafiki270/UnlikeOtherAI/Nessie.git.
 - Writing scope: this report only. No source, tests, migration, capability, UI, central acceptance record or shared wiring changed.
 
 Read the applicable root AGENTS.md, native-build.md, native-wave2.md, architecture.md, implementation.md, operations.md, forecasting.md, the forecast testing guide, the Clients–Finance focused catalog and applicable testing-standard sections. Applied the local Unslop skill at C:/Users/ondre/Projects/nessie-skills/skills/unslop/SKILL.md. Inspected the actual schema; all eight finance-forecast-admission service modules; API fixture, admission tests and statistics cases; schema tests; exact-money schema; and existing test discovery.

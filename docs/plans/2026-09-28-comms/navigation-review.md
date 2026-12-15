@@ -95,27 +95,27 @@ Completing these planning corrections does not waive the implementation acceptan
 
 | Finding and issue | Disposition in this revision |
 | --- | --- |
-| [Navigation and copy #876](https://github.com/UnlikeOtherAI/Nessie/issues/876) | Five user-job destinations plus Settings; Mine/Unassigned/All are ownership views, Following is a subscription filter. Remove planning prose from staff screens. |
-| [Desktop context #877](https://github.com/UnlikeOtherAI/Nessie/issues/877) | Collapse section menu before queue; preserve the reader and draft while opening customer context. |
-| [Core journeys and drafts #878](https://github.com/UnlikeOtherAI/Nessie/issues/878) | Search, New message, attachments, handoff, follow-up, Resolve/next and isolated reply/note drafts take priority over setup demonstrations. |
-| [Reports #879](https://github.com/UnlikeOtherAI/Nessie/issues/879) | Defined comparisons and exact drill-through replace charts of overlapping Inbox counts. |
-| [Shared-mail send paths #881](https://github.com/UnlikeOtherAI/Nessie/issues/881) | Enrolled mail remains reachable through Mailboxes; sends enter Clients and every server path obeys its dispatch fence. External-client sends are reconciled within actual provider coverage. |
-| [Stable conversations and split routing #882](https://github.com/UnlikeOtherAI/Nessie/issues/882) | Conversation equals topic with a stable route. Ambiguity uses one monitored intake conversation, one obligation per message and explicit routing before automatic substantive replies. |
-| [Responder precedence #883](https://github.com/UnlikeOtherAI/Nessie/issues/883) | One effective responder; human ownership wins; explicit Resume auto replies revalidates authority and context. |
-| [Account cutover #884](https://github.com/UnlikeOtherAI/Nessie/issues/884) | Each sending account passes its required campaign parity before moving, not merely before final retirement. |
-| [Pilot prerequisites #885](https://github.com/UnlikeOtherAI/Nessie/issues/885) | Real human and agent CRM paths, usable unlinked sender state and explicit project/board/report audience precede the operational pilot. |
-| [CRM scope #886](https://github.com/UnlikeOtherAI/Nessie/issues/886) | One complete-profile authority per existing UOA organisation/team pair; preserve compound tenancy. Decline the suggestion to move authority to organisation-only scope. |
-| [Verified customer link #887](https://github.com/UnlikeOtherAI/Nessie/issues/887) | Verify the exact customer-record/endpoint binding before disclosing private CRM or ticket facts; recheck at dispatch. |
-| [Intake coverage #888](https://github.com/UnlikeOtherAI/Nessie/issues/888) | Named monitor, coverage and entitled notifications for unassigned work; existing preferences and native push apply. |
-| [Closing parity #889](https://github.com/UnlikeOtherAI/Nessie/issues/889) | Explicit keep/change/drop verdict for idle closure, categories, summaries and collaboration; kept behavior receives implementation and tests. |
-| [Calls and history #890](https://github.com/UnlikeOtherAI/Nessie/issues/890) | Establish actual call usage and live/fallback/history treatment before retirement; do not infer usage from a visible call control. |
-| [Campaign replies #891](https://github.com/UnlikeOtherAI/Nessie/issues/891) | Exact provider references select a customer/account/campaign conversation; ambiguous messages need routing. No timing or keyword guess creates authority. |
-| [CRM switching #892](https://github.com/UnlikeOtherAI/Nessie/issues/892) | Both modes are available at setup; populated-scope switching remains unavailable until its mapping, reconciliation and rollback gate ships. |
-| [Operational pilot and dual running #894](https://github.com/UnlikeOtherAI/Nessie/issues/894) | Pilot means the first Phase 6 account cutover. Name staff, campaign dependencies, each sending system, legacy history limits and exit/rollback criteria. |
-| [Automatic-sender eligibility #895](https://github.com/UnlikeOtherAI/Nessie/issues/895) | Validated transport flags and bounded send budgets prevent reply loops; model judgment determines meaning. No reply needed creates no response obligation. Reject sender-name or keyword intent heuristics. |
-| [States and follow-up #896](https://github.com/UnlikeOtherAI/Nessie/issues/896) | One state/obligation table; Waiting on customer is explicit. Follow up is an internal reminder; scheduled customer sends and Task deadlines retain their separate contracts. |
-| [CRM display projection #897](https://github.com/UnlikeOtherAI/Nessie/issues/897) | Minimal read-only, entitlement-aware display projection supports queue/search/lifecycle criteria without becoming a second profile authority or stale-access loophole. |
-| [Correcting prior answers #898](https://github.com/UnlikeOtherAI/Nessie/issues/898) | Retain source-version links on agent answers; Affected conversations opens a filtered Inbox from the existing document revision, with normal human correction actions. |
+| Navigation and copy #876 | Five user-job destinations plus Settings; Mine/Unassigned/All are ownership views, Following is a subscription filter. Remove planning prose from staff screens. |
+| Desktop context #877 | Collapse section menu before queue; preserve the reader and draft while opening customer context. |
+| Core journeys and drafts #878 | Search, New message, attachments, handoff, follow-up, Resolve/next and isolated reply/note drafts take priority over setup demonstrations. |
+| Reports #879 | Defined comparisons and exact drill-through replace charts of overlapping Inbox counts. |
+| Shared-mail send paths #881 | Enrolled mail remains reachable through Mailboxes; sends enter Clients and every server path obeys its dispatch fence. External-client sends are reconciled within actual provider coverage. |
+| Stable conversations and split routing #882 | Conversation equals topic with a stable route. Ambiguity uses one monitored intake conversation, one obligation per message and explicit routing before automatic substantive replies. |
+| Responder precedence #883 | One effective responder; human ownership wins; explicit Resume auto replies revalidates authority and context. |
+| Account cutover #884 | Each sending account passes its required campaign parity before moving, not merely before final retirement. |
+| Pilot prerequisites #885 | Real human and agent CRM paths, usable unlinked sender state and explicit project/board/report audience precede the operational pilot. |
+| CRM scope #886 | One complete-profile authority per existing UOA organisation/team pair; preserve compound tenancy. Decline the suggestion to move authority to organisation-only scope. |
+| Verified customer link #887 | Verify the exact customer-record/endpoint binding before disclosing private CRM or ticket facts; recheck at dispatch. |
+| Intake coverage #888 | Named monitor, coverage and entitled notifications for unassigned work; existing preferences and native push apply. |
+| Closing parity #889 | Explicit keep/change/drop verdict for idle closure, categories, summaries and collaboration; kept behavior receives implementation and tests. |
+| Calls and history #890 | Establish actual call usage and live/fallback/history treatment before retirement; do not infer usage from a visible call control. |
+| Campaign replies #891 | Exact provider references select a customer/account/campaign conversation; ambiguous messages need routing. No timing or keyword guess creates authority. |
+| CRM switching #892 | Both modes are available at setup; populated-scope switching remains unavailable until its mapping, reconciliation and rollback gate ships. |
+| Operational pilot and dual running #894 | Pilot means the first Phase 6 account cutover. Name staff, campaign dependencies, each sending system, legacy history limits and exit/rollback criteria. |
+| Automatic-sender eligibility #895 | Validated transport flags and bounded send budgets prevent reply loops; model judgment determines meaning. No reply needed creates no response obligation. Reject sender-name or keyword intent heuristics. |
+| States and follow-up #896 | One state/obligation table; Waiting on customer is explicit. Follow up is an internal reminder; scheduled customer sends and Task deadlines retain their separate contracts. |
+| CRM display projection #897 | Minimal read-only, entitlement-aware display projection supports queue/search/lifecycle criteria without becoming a second profile authority or stale-access loophole. |
+| Correcting prior answers #898 | Retain source-version links on agent answers; Affected conversations opens a filtered Inbox from the existing document revision, with normal human correction actions. |
 
 Fable's remaining findings extend the existing issues rather than duplicating them: agent escalation maps to #883; verification evidence and person/company scope to #887; selected-mode versus both-mode release gates to #885; reopening, absence and cross-team handoff to #888; missing route/parent declarations to #876.
 Agent-handled conversations use All and explicit assignee filters, not another permanent destination. Needs routing remains a normal durable conversation, not a second queue entity.
@@ -140,5 +140,5 @@ No ChatterBox runtime defect was observed in the successful review.
 The kimix help path emitted a missing-rg error on the Mac because its wrapper's guard assumed the executable existed in its noninteractive environment.
 [max #1](https://github.com/UnlikeOtherAI/max/issues/1) records that concrete defect. The subsequent bounded Kimi review completed successfully.
 
-Two inherited audit notes were also checked against current upstream source and filed separately: [Nessie #899](https://github.com/UnlikeOtherAI/Nessie/issues/899) covers Gmail's `message.created` events being filtered out by the arrival dispatcher, and [DeepCRM #2](https://github.com/UnlikeOtherAI/deepcrm.live/issues/2) covers its README still claiming no implementation despite the existing service code.
+Two inherited audit notes were also checked against current upstream source and filed separately: Nessie #899 covers Gmail's `message.created` events being filtered out by the arrival dispatcher, and [DeepCRM #2](https://github.com/UnlikeOtherAI/deepcrm.live/issues/2) covers its README still claiming no implementation despite the existing service code.
 These runtime/documentation fixes remain open alongside ChatterBox #8 and max #1; revising this Clients proposal does not fix them or establish a production incident.

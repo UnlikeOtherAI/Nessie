@@ -696,7 +696,7 @@ internal TestFlight distribution.
 ## Android
 
 Download the current signed APK from the
-[latest GitHub release](https://github.com/UnlikeOtherAI/Nessie/releases/latest/download/Nessie-Android.apk).
+[latest release](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/releases/latest/download/Nessie-Android.apk).
 The public homepage and admin sign-in link directly to this asset. The app is
 not on Google Play yet.
 

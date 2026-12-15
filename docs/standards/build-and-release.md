@@ -306,8 +306,9 @@ produce their legitimate exports without enabling unrelated lifecycle hooks.
 | `REMEMBER_READ_TOKEN` | fine-grained, Contents: Read-only | `UnlikeOtherAI/remember.ninja` only |
 
 For a new read-only credential, select resource owner `UnlikeOtherAI`, "Only select
-repositories" and a 90-day expiry. Rotate it before expiry. Store it with
-`gh secret set <NAME> --repo UnlikeOtherAI/Nessie`, which prompts for the value.
+repositories" and a 90-day expiry. Rotate it before expiry. Store it in the
+Forgejo repository Actions secrets for `UnlikeOtherAI/Nessie` on
+`build1.unlikeotherai.com`.
 Never widen the deep.agent token, and never commit, log, persist
 in an image layer or expose a token at runtime.
 

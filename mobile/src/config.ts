@@ -11,7 +11,7 @@ export type ReleaseChannel = 'direct' | 'store'
 export const RELEASE_CHANNEL: ReleaseChannel = releaseChannelOverride === 'direct' ? 'direct' : 'store'
 
 export const DIRECT_ANDROID_UPDATE_MANIFEST_URL =
-  'https://github.com/UnlikeOtherAI/Nessie/releases/latest/download/latest.json'
+  'https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/releases/latest/download/latest.json'
 
 // This is build-time shell configuration, not data accepted from the hosted
 // admin. Keep it aligned with NESSIE_JITSI_DOMAIN when a team self-hosts Jitsi.

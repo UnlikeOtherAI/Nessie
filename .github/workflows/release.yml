@@ -606,7 +606,7 @@ jobs:
           desktop_version="$(jq -r '.desktop.version' release-assets/metadata.json)"
           android_version="$(jq -r '.android.version' release-assets/metadata.json)"
           android_code="$(jq -r '.android.versionCode' release-assets/metadata.json)"
-          release_base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}"
+          release_base="${GITHUB_SERVER_URL:-https://build1.unlikeotherai.com}/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}"
           apple_silicon_signature="$(tr -d '\r\n' < release-assets/Nessie-macOS-Apple-Silicon.app.tar.gz.sig)"
           intel_signature="$(tr -d '\r\n' < release-assets/Nessie-macOS-Intel.app.tar.gz.sig)"
           windows_signature="$(tr -d '\r\n' < release-assets/Nessie-Windows-Setup.exe.sig)"

@@ -23,9 +23,9 @@ Read AGENTS.md, the accepted plan's authority, operation, permission and evaluat
 
 Committed locations:
 
-- [access.ts:13–27](https://github.com/UnlikeOtherAI/Nessie/blob/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/services/finance-drafts/access.ts#L13-L27): the complete service access gate.
-- [service.ts:78–96](https://github.com/UnlikeOtherAI/Nessie/blob/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/services/finance-drafts/service.ts#L78-L96): the post-lock write gate passes the root Prisma client and the same actor snapshot.
-- [service.ts:147–174](https://github.com/UnlikeOtherAI/Nessie/blob/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/services/finance-drafts/service.ts#L147-L174): successful output gates use that same function.
+- [access.ts:13–27](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/commit/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/services/finance-drafts/access.ts#L13-L27): the complete service access gate.
+- [service.ts:78–96](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/commit/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/services/finance-drafts/service.ts#L78-L96): the post-lock write gate passes the root Prisma client and the same actor snapshot.
+- [service.ts:147–174](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/commit/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/services/finance-drafts/service.ts#L147-L174): successful output gates use that same function.
 
 Canonical boundary: packages/runtime/src/actor-human-authority.ts:58–64 consumes the private carrier; packages/runtime/src/uoa-human-admission.ts:181–230 checks the original deadline, stable person/team bindings and locked custody. api/src/services/request-admission.ts:89–99 prepares that carrier and copies its then-current roles into the actor. The UOA session-assurance standard explicitly requires protected effects to consume it in their owning transaction.
 
@@ -50,10 +50,10 @@ Closure evidence: deterministic real-custody tests plus supported authenticated 
 
 Committed locations:
 
-- [service.ts:36–40](https://github.com/UnlikeOtherAI/Nessie/blob/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/services/finance-drafts/service.ts#L36-L40): current throws a tombstone with revision and deletedAt before get's final gate.
-- [service.ts:49–58](https://github.com/UnlikeOtherAI/Nessie/blob/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/services/finance-drafts/service.ts#L49-L58) and [82–95](https://github.com/UnlikeOtherAI/Nessie/blob/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/services/finance-drafts/service.ts#L82-L95): replay errors and revision/gone errors precede the fresh gate.
-- [receipts.ts:33–36](https://github.com/UnlikeOtherAI/Nessie/blob/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/services/finance-drafts/receipts.ts#L33-L36): changed input throws key conflict before returning to the caller's check.
-- [routes/finance-drafts.ts:40–43](https://github.com/UnlikeOtherAI/Nessie/blob/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/routes/finance-drafts.ts#L40-L43): the route forwards these typed details directly.
+- [service.ts:36–40](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/commit/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/services/finance-drafts/service.ts#L36-L40): current throws a tombstone with revision and deletedAt before get's final gate.
+- [service.ts:49–58](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/commit/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/services/finance-drafts/service.ts#L49-L58) and [82–95](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/commit/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/services/finance-drafts/service.ts#L82-L95): replay errors and revision/gone errors precede the fresh gate.
+- [receipts.ts:33–36](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/commit/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/services/finance-drafts/receipts.ts#L33-L36): changed input throws key conflict before returning to the caller's check.
+- [routes/finance-drafts.ts:40–43](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/commit/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/routes/finance-drafts.ts#L40-L43): the route forwards these typed details directly.
 
 Concrete sequence: begin a permitted mutation, hold it behind the native team lock, then revoke its Finance view rule without changing identity, team or pilot eligibility. If a previously committed own key exists but the retried body differs, replay throws FINANCE_DRAFT_KEY_CONFLICT before the added policy recheck. For a pending delete whose expected revision became stale, the transaction returns FINANCE_DRAFT_REVISION_CONFLICT with the new revision before line 95. A get whose row read finishes after view revocation can return FINANCE_DRAFT_GONE with the current revision and deletion time before line 155.
 
@@ -71,9 +71,9 @@ Closure evidence: real-route response assertions at deterministic barriers, incl
 
 Committed locations:
 
-- [files.ts:23–28](https://github.com/UnlikeOtherAI/Nessie/blob/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/services/finance-drafts/files.ts#L23-L28) opens the FileService stream.
-- [service.ts:167–174](https://github.com/UnlikeOtherAI/Nessie/blob/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/services/finance-drafts/service.ts#L167-L174) can throw after opening it, without destruction.
-- [routes/finance-drafts.ts:96–101](https://github.com/UnlikeOtherAI/Nessie/blob/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/routes/finance-drafts.ts#L96-L101) destroys only a stream the service returned before the route's final pilot refusal.
+- [files.ts:23–28](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/commit/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/services/finance-drafts/files.ts#L23-L28) opens the FileService stream.
+- [service.ts:167–174](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/commit/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/services/finance-drafts/service.ts#L167-L174) can throw after opening it, without destruction.
+- [routes/finance-drafts.ts:96–101](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/commit/8db9ace690a9cfec9b0beb19073faad82df87a5d/api/src/routes/finance-drafts.ts#L96-L101) destroys only a stream the service returned before the route's final pilot refusal.
 
 Concrete sequence: permit Finance and the original file holder; pause FileService.openStream, revoke Finance view, then return its acquired stream. The final requireFinanceDraftAccess throws. The route catches the typed refusal but never receives that stream, so its existing destroy branch cannot run.
 

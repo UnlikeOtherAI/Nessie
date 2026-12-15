@@ -22,7 +22,7 @@ automatic learning remain in progress. This document covers both repositories.
   immutable artifact validation and bounded nested materialization. Local lint,
   build and workspace tests passed; the agent package's 143 tests also passed
   during independent review. Nessie has not yet adopted procedure activation.
-- [Nessie PR #424](https://github.com/UnlikeOtherAI/Nessie/pull/424) merged
+- Nessie PR #424 merged
   at `ed3f8d6dea9e69af292ecb87f197453fd0a5cb36`: canonical FileService Markdown,
   hash-bound HTML/chunk projections, resumable repair, model-aware indexing and
   version-fenced editing. All nine CI jobs passed. Authenticated headless
@@ -31,7 +31,7 @@ automatic learning remain in progress. This document covers both repositories.
   preserving the newer version. This is the Markdown portion of Phase 1;
   document disclosure and live UOA entitlement changes are separate foundations.
   Existing destination containment remains in place.
-- [Nessie PR #426](https://github.com/UnlikeOtherAI/Nessie/pull/426) merged
+- Nessie PR #426 merged
   at `fa0e29e7798a37934fc174f44656d21ec04dfe4b`: fresh UOA organization/team
   entitlements, exact person/organization-bound disclosure proofs, explicit
   background identity revalidation and denied-principal handling. All nine CI

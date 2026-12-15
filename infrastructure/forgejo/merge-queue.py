@@ -17,7 +17,6 @@ SERVER = "http://127.0.0.1:3000"
 API = f"{SERVER}/api/v1/repos/{OWNER}/{NAME}"
 DATABASE = "/srv/forgejo/data/gitea/gitea.db"
 SOURCE = "/srv/forgejo/data/git/repositories/unlikeotherai/nessie.git"
-GITHUB = "https://github.com/"
 STATE = Path("/var/lib/nessie-merge-queue")
 # A candidate on FULL runs every check: main's tip has no verified run for a
 # narrowed run to build on (scripts/ci-scope.mjs). Additional side-by-side lanes
@@ -265,18 +264,6 @@ class Repository:
         if result.returncode:
             print(f"left branch {name} in place: {result.stderr.strip()[-200:]}")
 
-    def mirror(self, sha):
-        token = self.state / "github-mirror-token"
-        if not token.exists():
-            return False
-        basic = base64.b64encode(f"x-access-token:{token.read_text().strip()}".encode()).decode()
-        result = self.git("push", "--quiet", f"{GITHUB}{OWNER}/{NAME}.git", f"{sha}:refs/heads/{BRANCH}",
-                          check=False, env={"GIT_CONFIG_COUNT": "3", "GIT_CONFIG_KEY_2": f"http.{GITHUB}.extraHeader",
-                                            "GIT_CONFIG_VALUE_2": "Authorization: Basic " + basic})
-        if result.returncode:
-            print(f"GitHub did not take main at {sha[:10]}: {result.stderr.strip()[-300:]}")
-        return result.returncode == 0
-
 
 def queue_run(db, sha, branch="queue/%"):
     row = db.execute("""
@@ -360,8 +347,6 @@ class Queue:
             if members and main != candidate["sha"] and not self.repository.push(candidate["sha"], BRANCH):
                 return  # main moved under the candidate; the next one starts from the new tip
             self.state.update(verified=candidate["sha"], limit=None, unverifiable=None)
-            if members or main == candidate["sha"]:
-                self.state["mirror"] = candidate["sha"]
             # A failure on a main that had no verified run proved nothing about
             # the pull request. Main is verified now, so those are checked again.
             for number in [n for n in self.state["doubted"] if int(n) not in {pr["number"] for pr in members}]:
@@ -697,11 +682,6 @@ class Queue:
         open_numbers = {str(pr["number"]) for pr in pulls}
         for key in ("notes", "failed", "doubted", "checked"):
             self.state[key] = {number: value for number, value in self.state[key].items() if number in open_numbers}
-        pending = self.state.get("mirror")
-        if pending and now - self.state.get("mirror_tried", 0) > 300 and not DRY_RUN:
-            self.state["mirror_tried"] = now
-            if self.repository.mirror(pending):
-                self.state["mirror"] = None
 
 
 def main():

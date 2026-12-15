@@ -277,7 +277,7 @@ complete; implementation can proceed.
 ## Implemented outcome
 
 Manual creation and the live CRM records doorway landed in
-[PR 1022](https://github.com/UnlikeOtherAI/Nessie/pull/1022). The second delivery
+PR 1022. The second delivery
 implements the shared import dialog, exact saved-document source access,
 bounded spreadsheet parser, billed mapping proposal, editable column mappings,
 optional all-row validation, property preparation, resumable execution and

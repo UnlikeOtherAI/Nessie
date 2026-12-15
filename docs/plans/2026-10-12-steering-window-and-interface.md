@@ -24,7 +24,7 @@ point it was read or with the reason it was not.
 
 This plan sits beside two pieces of work and does not repeat them:
 
-- [PR #1180](https://github.com/UnlikeOtherAI/Nessie/pull/1180),
+- PR #1180,
   `docs/plans/2026-10-09-steering-reach-boundaries-and-visibility.md`: a
   working run takes its requester's chat message in the run's own exchange
   (its reply thread, or the main chat of a one-on-one room), at every
@@ -32,7 +32,7 @@ This plan sits beside two pieces of work and does not repeat them:
   plan assumes it, replaces its `taking_message` status with the persisted
   chunk of Part C, and replaces its `requesterUserId` on `stream.start` with
   the stored `Run.steeringRequesterUserId` of Part B.
-- [PR #1242](https://github.com/UnlikeOtherAI/Nessie/pull/1242), merged
+- PR #1242, merged
   2026-10-12: the thought-process dialog carries a composer at its foot while
   the run streams (`ThoughtProcessComposer`, drawn by `steerableRunAgent`
   only for the one-person, one-agent DM's main-chat run). Today it is one

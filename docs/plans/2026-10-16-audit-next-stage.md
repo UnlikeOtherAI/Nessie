@@ -3,8 +3,8 @@
 The completed-work delivery stage has merged thirteen coherent batches, all
 production-confirmed. N-40 voice authority merged as
 `1895d0e30341c221ce241ab35c53cff8e8b192e0` in
-[PR1359](https://github.com/UnlikeOtherAI/Nessie/pull/1359). Its automatic
-[deployment](https://github.com/UnlikeOtherAI/Nessie/actions/runs/38868863856)
+PR1359. Its automatic
+deployment
 published all three images and completed the Hetzner rollout at07:50:28Z on
 2026-10-16. The recurring supervision is paused.
 
@@ -12,19 +12,19 @@ published all three images and completed the Hetzner rollout at07:50:28Z on
 
 | Batch | Pull request |
 | --- | --- |
-| Workflow and continuation recovery | [1335](https://github.com/UnlikeOtherAI/Nessie/pull/1335) |
-| Documents and dependent client recovery | [1337](https://github.com/UnlikeOtherAI/Nessie/pull/1337) |
-| Independent identity readers and product boundaries | [1341](https://github.com/UnlikeOtherAI/Nessie/pull/1341) |
-| Callback and upstream protocol boundaries | [1343](https://github.com/UnlikeOtherAI/Nessie/pull/1343) |
-| Automatic deployment recovery | [1344](https://github.com/UnlikeOtherAI/Nessie/pull/1344) |
-| Route responsibility boundaries | [1345](https://github.com/UnlikeOtherAI/Nessie/pull/1345) |
-| Skills publication and access verification | [1347](https://github.com/UnlikeOtherAI/Nessie/pull/1347) |
-| Admin state and mutation recovery | [1350](https://github.com/UnlikeOtherAI/Nessie/pull/1350) |
-| Live entitlement cache reset | [1352](https://github.com/UnlikeOtherAI/Nessie/pull/1352) |
-| Dashboard request typing | [1354](https://github.com/UnlikeOtherAI/Nessie/pull/1354) |
-| Persisted connector descriptors | [1356](https://github.com/UnlikeOtherAI/Nessie/pull/1356) |
-| App recovery and selected-team probes | [1357](https://github.com/UnlikeOtherAI/Nessie/pull/1357) |
-| Voice credential provenance and live team authority | [1359](https://github.com/UnlikeOtherAI/Nessie/pull/1359) |
+| Workflow and continuation recovery | 1335 |
+| Documents and dependent client recovery | 1337 |
+| Independent identity readers and product boundaries | 1341 |
+| Callback and upstream protocol boundaries | 1343 |
+| Automatic deployment recovery | 1344 |
+| Route responsibility boundaries | 1345 |
+| Skills publication and access verification | 1347 |
+| Admin state and mutation recovery | 1350 |
+| Live entitlement cache reset | 1352 |
+| Dashboard request typing | 1354 |
+| Persisted connector descriptors | 1356 |
+| App recovery and selected-team probes | 1357 |
+| Voice credential provenance and live team authority | 1359 |
 
 N-40's exact frozen source passed 39 focused tests with zero failures or skips
 and the normal API typecheck on MAXIS. Its approved isolated PostgreSQL database
@@ -55,9 +55,9 @@ fixes or partial checkpoints, which is not full acceptance. No whole issue is
 closed by this handoff, and no claim covers live UOA/provider behavior or an
 exhaustive repository audit.
 
-The detailed [canonical tracker](https://github.com/UnlikeOtherAI/Nessie/blob/fix/sol-audit-integration-20261014/docs/plans/2026-10-14-astra-audit-remediation.md),
-[delivery plan](https://github.com/UnlikeOtherAI/Nessie/blob/fix/sol-audit-integration-20261014/docs/plans/2026-10-15-audit-delivery-batches.md)
-and [retained history](https://github.com/UnlikeOtherAI/Nessie/blob/fix/sol-audit-integration-20261014/docs/plans/2026-10-15-audit-delivery-history.md)
+The detailed [canonical tracker](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/branch/fix/sol-audit-integration-20261014/docs/plans/2026-10-14-astra-audit-remediation.md),
+[delivery plan](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/branch/fix/sol-audit-integration-20261014/docs/plans/2026-10-15-audit-delivery-batches.md)
+and [retained history](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/branch/fix/sol-audit-integration-20261014/docs/plans/2026-10-15-audit-delivery-history.md)
 remain on the preserved integration branch. Their issue rows, checkboxes, failed
 rows/schemas/jobs, source branches, logs, caches and generated-client backups
 remain intact. The integration branch as a whole is not approved for merge.

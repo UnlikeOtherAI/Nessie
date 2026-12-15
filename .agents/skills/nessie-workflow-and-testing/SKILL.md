@@ -11,9 +11,8 @@ description: >-
 
 ## Forgejo pull requests & merge queue
 
-- **Primary PR host:** Forgejo on [build1](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie), managed via `fj`. Never merge a PR yourself; a ready PR merges through build-1's [merge queue](../../../docs/standards/forgejo.md#the-merge-queue), which checks the batch, moves `main` only to a passing commit, deploys it, and mirrors `main` to GitHub.
+- **Primary PR host:** Forgejo on [build1](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie), managed via `fj`. Never merge a PR yourself; a ready PR merges through build-1's [merge queue](../../../docs/standards/forgejo.md#the-merge-queue), which checks the batch, moves `main` only to a passing commit, and deploys it.
 - The next merge waits for the current `main` revision's [production receipt](../../../infrastructure/forgejo/production/README.md#reading-the-production-receipt).
-- GitHub is a Git mirror: push branches to both hosts and follow [Forgejo workflow](../../../docs/standards/forgejo.md) for branch cleanup on both hosts.
 - **Drafts are work in progress:** Any agent (including a sub-agent) may open a draft PR while implementation or verification is unfinished. Keep it draft until required local verification, translations, user docs, and screenshot evidence are complete.
 - Follow [Forgejo handoff and ownership](../../../docs/standards/forgejo.md#handoff-and-ownership) for verification, merge holds (`hold`, `priority`, `queue-failed` labels), and takeover. Run checks locally when Builderella is unavailable.
 - Pushing a branch starts no CI; build-1 runs full CI once per merge queue candidate (six jobs at a time with one shared Actions cache).

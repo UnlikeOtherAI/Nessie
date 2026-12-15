@@ -86,7 +86,7 @@ test('approval requires current evidence, exact material and the selected tested
 test('authorship is independent of approval and must name the precise owned component', () => {
   const row = { madeByNessie: true, ownedCatalogId: 'remote:fixture', ownedCatalogEvidence: {
     trusted: true, authorship: {
-      componentId: 'remote:fixture', repositoryUrl: 'https://github.com/UnlikeOtherAI/Nessie', revision: 'abc',
+      componentId: 'remote:fixture', repositoryUrl: 'https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie', revision: 'abc',
       evidenceUrl: 'https://github.com/UnlikeOtherAI/nessie-mcp-catalog/blob/main/reviews/authorship.json',
       decisionUrl: 'https://github.com/UnlikeOtherAI/nessie-mcp-catalog/pull/1',
     },

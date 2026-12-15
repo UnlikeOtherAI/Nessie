@@ -1,33 +1,23 @@
 # Forgejo: pull requests, checks and deploys
 
-Since 6 December 2026, pull requests open, get reviewed and merge on Forgejo at
-<https://build1.unlikeotherai.com>, not on GitHub. The `UnlikeOtherAI` GitHub
-organisation dropped to the free plan during a payment dispute and GitHub
-Actions stopped starting any job, including jobs for self-hosted runners. Every
-repository workflow is disabled.
-
-GitHub still receives every push as a second copy. When the new
-`UnlikeOtherAIUK` GitHub organisation exists, that copy moves there.
+Pull requests open, get reviewed and merge on Forgejo at
+<https://build1.unlikeotherai.com>. Build-1 is the sole Git host for
+`UnlikeOtherAI/Nessie`.
 
 ## Remotes
 
-Set `origin` to fetch from build1. Push branches to build1 first and to
-the GitHub mirror second. Each developer registers their own public SSH key on
-build1 and checks the Forgejo username in the SSH greeting. Use your configured
-SSH alias if your computer has keys for multiple Forgejo accounts.
+Set `origin` to fetch from and push to build1. Each developer registers their
+own public SSH key on build1 and checks the Forgejo username in the SSH
+greeting. Use your configured SSH alias if your computer has keys for multiple
+Forgejo accounts.
 
 ```sh
 git remote set-url origin ssh://git@195.242.153.21:2222/UnlikeOtherAI/Nessie.git
 git config --local --replace-all remote.origin.pushurl "$(git remote get-url origin)"
-git remote set-url --add --push origin git@github.com:UnlikeOtherAI/Nessie.git
 git remote -v
 ```
 
-Use your existing authenticated GitHub URL if the mirror uses HTTPS.
-
-`nessie-computer` uses the same layout with its own repository path. When either
-host refuses a push, `git push` exits non-zero even if the other host accepted
-it. Read both results before you retry.
+`nessie-computer` uses the same layout with its own repository path.
 
 ## Pull requests with `fj`
 
@@ -45,8 +35,7 @@ The `gh pr` commands and T3's GitHub pull request tools do not apply to these
 pull requests. Put the Forgejo link in your handoff instead.
 
 Do not merge a pull request yourself. `main` accepts pushes and merges from the
-merge queue only, so `fj pr merge` is refused. The queue also copies `main` to
-GitHub after each merge.
+merge queue only, so `fj pr merge` is refused.
 
 ## The merge queue
 
@@ -159,7 +148,7 @@ Windows runner. Check a desktop or Windows-native change through Bella before
 you mark its pull request ready, or start `desktop-ci.yml` by hand where a
 Windows runner exists.
 
-Forgejo selects **Delete branch after merge** by default. Maxis checks GitHub every five minutes for copies of branches removed after a Forgejo PR merges into `main`. Cleanup starts with merges after the setting was enabled on 7 December 2026. It waits for the merge commit to reach GitHub `main` and deletes with a lease on the PR head. Protected branches, default branches and branches used by open PRs are retained. A branch that advanced on GitHub is kept. The Maxis scheduled task is `Nessie merged branch mirror cleanup`. Its script is [prune-merged-mirror-branches.py](../../infrastructure/forgejo/prune-merged-mirror-branches.py). It uses the signed-in user's existing Forgejo, GitHub and Git SSH access.
+Forgejo selects **Delete branch after merge** by default, and the merge queue removes merged PR head branches when no other open PR depends on them.
 
 ## Handoff and ownership
 
@@ -360,13 +349,7 @@ team. Its state is in `/var/lib/nessie-merge-queue`, mode 0700.
    and merges are limited to `merge-queue`. Owners keep their override for an
    emergency.
 
-3. Give the queue a way to copy `main` to GitHub. Create a fine-grained GitHub
-   token limited to this repository with **Contents: Read and write**, and
-   store it in `github-mirror-token`, mode 0600. The organisation disables
-   deploy keys, so a key cannot be used. Without the token the queue still
-   merges, and `main` on GitHub falls behind until someone pushes it.
-
-4. Install `nessie-merge-queue.{service,timer}` and run
+3. Install `nessie-merge-queue.{service,timer}` and run
    `systemctl enable --now nessie-merge-queue.timer`. The journal
    (`journalctl -u nessie-merge-queue.service`) names each candidate, each
    merge and each refused push. `python3 merge-queue.py --dry-run` prints what
@@ -419,9 +402,9 @@ scales independently per host and offline workers fail over automatically after
 60 seconds. Simulate fleet capacity before commissioning nodes with
 `python3 infrastructure/forgejo/simulate_build1.py --hosts 3 --prs 10`.
 
-GitHub Actions is disabled. Run the [focused checks](testing.md#verification-scope)
-through Builderella, or run them locally when it is unavailable. Record results
-in the pull request as they arrive.
+Run the [focused checks](testing.md#verification-scope) through Builderella, or
+run them locally when it is unavailable. Record results in the pull request as
+they arrive.
 
 
 ## Deploying production
@@ -493,10 +476,3 @@ workflow runs stay outside the CI runners' queue.
 The host keeps its secrets in its own `.env`. The promotion is still the
 health-gated rollout in [redeploying](../deployment/redeploying.md), including
 its migration drain and public endpoint gate.
-
-## Historical GitHub checks and merge workflow
-
-The following describes the workflow before 6 December 2026. The command
-`gh workflow enable <name>` restores an individual workflow.
-
-**`main` is protected: every change lands through a pull request, and only a green one can merge.** Nothing pushes to `main` directly — the branch rejects it, for admins too. Push the branch and use a draft PR (`gh pr create --draft`) while work or verification remains; mark it ready for review only when it meets the readiness rule above. Twelve check names are required — Lint, Type Check, Build, Test, Upgrade Path, Mock-LLM Smoke, Multi-Instance Smoke and the three-leg `Production Image {app,admin,web}` matrix from the CI workflow, and Linux Desktop Bundle and Windows Native from the Desktop CI workflow (`desktop-ci.yml`, split out so a desktop build never holds a server deploy) — and both workflows run on the branch push, so the checks are already reporting by the time the PR exists. They run **in parallel** — the API shards share one preparation job and the required `Test` check waits for all test legs (API in twenty shards, worker unit, worker database in five shards, the executor packages, every other package; `scripts/ci-tests.mjs`) — so a red Lint no longer hides whether the tests passed, and the merge gate is the required-check list rather than job ordering. Build decides the admin's size: a branch fails only when it is over a budget and larger than `main`'s saved measurement, while `main` reports an overage in a GitHub issue and the admin image only prints its sizes, so a size never holds a deploy ([hosted admin delivery](build-and-release.md#hosted-admin-delivery-and-the-bundle-budget)). **`Production Image` builds only changed image inputs on branches and `main`, without pushing them; main reuses verified unchanged images with updated revision metadata; every run that builds an image saves it (main for three days, a branch for one, and the hourly `Purge Artifacts` workflow checks out only its policy from main with submodules disabled and deletes what Deploy can no longer use well before that), and Deploy publishes the exact images after the gate passes — an identical-tree branch run can promote immediately when it saved all three** (see [redeploying](../deployment/redeploying.md)), because every other check compiles the workspace on the runner with the whole repo on disk, while the images build from a partial context each Dockerfile assembles by hand — so anything a context omits used to surface only in Deploy, after merge. An import of `scripts/dev-ports.mjs` added to `admin/vite.config.ts` passed all nine checks, merged, and then broke production promotion. **Browser UI suites do not run in GitHub Actions.** Explicit admin test selections fail closed when empty. Run relevant headless suites locally through the existing `@nessie/admin` `test:e2e:*` commands when UI verification is needed; see [the testing standard](testing.md). Each job resolves its own scope through `scripts/ci-scope.mjs`: on branches and main, Turbo tasks are narrowed by changed packages (main compares against a successful ancestor run of the same workflow); test legs, smoke and upgrade suites, desktop bundles, and each production image build skip their expensive steps when their inputs did not change. Required check names still report. Shared workspace build inputs widen workspace checks only; unrelated root scripts and workflow files use their own checks. Root and package Turbo configuration files never select CI checks or automatic releases; native bundles and installers follow their own changed inputs. Automated nightly audits and an unavailable verified baseline retain the CI full-run policy; they do not require unrelated local builds by an agent. Main does not force a full run merely because it is main. Required checks still report explicit skips, and main saves all three built or reused image artifacts for Deploy; see [the testing standard](testing.md). Turbo's cache is shared per task across jobs and runs, and a test pass on unchanged inputs is replayed in CI only ([testing](testing.md#turbos-cache-in-ci)), which is what keeps the serial `^typecheck` chain cheap — do not remove that chain to parallelise it, as it is also what puts a package's dependencies into its typecheck cache hash. **Integration owners merge review-ready PRs once required checks pass and review findings are resolved.** Enable `gh pr merge --auto --merge` when permitted, respecting orchestrator ownership and explicit holds. No human approval is required by default. Then in the main checkout run `git switch main && git pull --ff-only`, remove the worktree (`git worktree remove …`), and delete the merged branch. **Removing a worktree deletes everything inside it, so nothing durable may live there** — the local database once did, as a bind mount under `.nessie/docker/postgres`, and a routine removal destroyed the entire local install without one loud failure. The rule and the one-time migration are in [docs/standards/local-state.md](local-state.md); `pnpm lint` enforces it. Branches are not required to be up to date with `main` before merging: merge traffic is heavy and forcing a re-sync per merge would serialise everything. This gate exists because a stale test once kept `main`'s CI red for 25 consecutive merges while the separate Deploy workflow shipped every one of them.

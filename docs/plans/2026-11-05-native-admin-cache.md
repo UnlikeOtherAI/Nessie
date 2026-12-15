@@ -144,8 +144,8 @@ release to all 406 files on ordinary restart, without clearing selection or
 consent. Offline restart and return online passed with that same release.
 
 The implementation and gzip correction are merged through green PRs
-[#1577](https://github.com/UnlikeOtherAI/Nessie/pull/1577) and
-[#1578](https://github.com/UnlikeOtherAI/Nessie/pull/1578). No native release
+#1577 and
+#1578. No native release
 installer was published. Keep unresolved platform checks open; preserve their
 profiles and unique evidence outside disposable worktrees. Remove only owned,
 completed worktrees and branches after their evidence is safe.

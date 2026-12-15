@@ -104,7 +104,7 @@ icons forbid edge transformations so the old worker can repair itself too.
 The real-worker journeys include a deterministic incompressible icon and actual
 gzip HTTP responses whose encoded size exceeds the inventory size. Production
 verification preserved that failing profile and its IndexedDB selection.
-After [deployment 42182748858](https://github.com/UnlikeOtherAI/Nessie/actions/runs/42182748858)
+After deployment 42182748858
 promoted the correction, an ordinary process restart repaired the original
 selected release to all 406 files. No storage or update decision was cleared.
 A subsequent process started in an isolated network namespace with no routes
@@ -163,7 +163,7 @@ shell and projects; Wi-Fi was restored afterward.
 
 The tablet also reproduced incomplete saved navigation: project-channel labels
 and Starred still waited for live reads. The returning-navigation follow-up is
-deployed through [run 42233838782](https://github.com/UnlikeOtherAI/Nessie/actions/runs/42233838782)
+deployed through run 42233838782
 at `ca89d7aeba01778bdd964bd1516caaf34acaaf3a`. The admin's OCI revision and
 public version pointer were checked before acceptance. All 16 scoped admin
 files match the tested final product source. The accepted release is

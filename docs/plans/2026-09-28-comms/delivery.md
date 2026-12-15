@@ -103,7 +103,7 @@ Use read-only shadow validation where the provider and subscription actually per
 - During staged migration, show authorized other-account history as read-only Handled in Respond. Without a reliable mirror, show an explicit coverage indicator and restricted source link; never imply completeness. Agent context carries these limits and requires escalation when cross-account uncertainty matters. Name the monitor for each account in its current system.
 - State that external mail clients/provider apps cannot be fenced by Nessie. Test their sent-message reconciliation and make the coverage boundary explicit in the account's operational handover.
 - Exercise duplicate and out-of-order events, edits, deletion, token expiry, rejected credentials, missing callbacks and stale sync checkpoints.
-- Fix and test the source-confirmed arrival-event mismatch before reuse: Gmail emits `message.created`, while the current arrival dispatcher filters `message`. [Nessie #899](https://github.com/UnlikeOtherAI/Nessie/issues/899) records the code path and required fan-out regression test; this is not a verified production incident.
+- Fix and test the source-confirmed arrival-event mismatch before reuse: Gmail emits `message.created`, while the current arrival dispatcher filters `message`. Nessie #899 records the code path and required fan-out regression test; this is not a verified production incident.
 
 **Gate:** the selected test account passes the provider contract and source attribution checks with no accidental live send. Every required provider has an owned implementation plan and a tested capability matrix; dual-running history limits and monitoring are visible to staff and agents.
 

@@ -5,7 +5,7 @@ Base: `1a74bc3ff5c12ea78caa673d4d0b6aee5678a5ce`. After captures use
 with headless Chromium, the production admin router and the existing synthetic
 tablet navigation HTTP fixtures. No real account data appears here.
 
-The images are attached to [PR #1623](https://github.com/UnlikeOtherAI/Nessie/pull/1623),
+The images are attached to PR #1623,
 outside the repository. They crop the bottom 180 pixels of the same Admin sidebar at 820 × 1180
 (portrait) and 1180 × 820 (landscape), using the same theme and viewport for each
 pair. iOS and Android bridges advertise sidebar navigation and native toolbar

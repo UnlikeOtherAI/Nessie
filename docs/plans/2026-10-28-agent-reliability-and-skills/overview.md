@@ -9,7 +9,7 @@ passed independent argument and proposed-scope review. Eleven exact-group
 handoffs remain separate from operation selection.
 
 The implementation and deployed native To-do acceptance are recorded on
-[PR 1486](https://github.com/UnlikeOtherAI/Nessie/pull/1486#issuecomment-6474608121).
+PR 1486.
 The canonical receipt export has SHA-256
 `2763b3f6cd1ca710a7eb61085523b9ff69dcf9a5692937646870c56bcf755f08`.
 The original bank is

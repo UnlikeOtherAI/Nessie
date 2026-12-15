@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 
 const tag = process.argv[2]
 const updaterManifestUrl = process.env.NESSIE_UPDATER_MANIFEST_URL
-  ?? 'https://github.com/UnlikeOtherAI/Nessie/releases/latest/download/latest.json'
+  ?? 'https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/releases/latest/download/latest.json'
 
 if (!tag || !/^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(tag)) {
   throw new Error('Release tags must use the vMAJOR.MINOR.PATCH format.')
