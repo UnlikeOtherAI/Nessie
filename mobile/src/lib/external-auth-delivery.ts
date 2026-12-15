@@ -9,14 +9,15 @@ export type ExternalAuthTerminalResult =
   | { callbackUrl: string; kind: 'cancelled' }
   | { callbackUrl: string; kind: 'error' }
 
-const withLaunchState = (value: string, state?: string): string => {
-  if (!state) return value
+const externalAuthCallback = (value: string, state?: string): string | null => {
   try {
     const url = new URL(value)
-    if (!url.searchParams.has('state')) url.searchParams.set('state', state)
+    if (url.protocol !== 'nessie:' || url.host !== 'auth' || url.pathname !== '/callback'
+      || url.username || url.password) return null
+    if (state && !url.searchParams.has('state')) url.searchParams.set('state', state)
     return url.toString()
   } catch {
-    return value
+    return null
   }
 }
 
@@ -25,7 +26,8 @@ export const mapExternalAuthSessionResult = (
   state?: string,
 ): ExternalAuthTerminalResult => {
   if (result.type === 'success' && result.url) {
-    return { callbackUrl: withLaunchState(result.url, state), kind: 'callback' }
+    const callbackUrl = externalAuthCallback(result.url, state)
+    if (callbackUrl) return { callbackUrl, kind: 'callback' }
   }
   if (result.type === 'cancel' || result.type === 'dismiss') {
     const suffix = state ? `&state=${encodeURIComponent(state)}` : ''

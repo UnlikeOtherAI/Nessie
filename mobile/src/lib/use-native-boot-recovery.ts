@@ -86,12 +86,13 @@ export const useNativeBootRecovery = (
     const { statusCode } = nativeEvent
     if (statusCode >= 400 && statusCode < 500) {
       expectedLoadFailure.current = true
+      clearBootTimer()
       return
     }
     if (statusCode < 500 || statusCode >= 600) return
     reportMobileFault('webview_http_failed', undefined, statusCode)
     recoverBlankWebView()
-  }, [recoverBlankWebView])
+  }, [clearBootTimer, recoverBlankWebView])
 
   const markBooted = useCallback((): void => {
     adminBooted.current = true

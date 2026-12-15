@@ -50,5 +50,9 @@
     "skip": "Ignora questa versione",
     "remindTomorrow": "Ricordamelo domani",
     "update": "Aggiorna"
+  },
+  "recovery": {
+    "title": "Impossibile caricare Nessie.",
+    "retry": "Riprova"
   }
 }

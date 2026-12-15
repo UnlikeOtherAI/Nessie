@@ -409,7 +409,7 @@ const Shell = (): React.JSX.Element => {
   }
 
   if (bootRecovery.recoveryExhausted) {
-    return <MobileRecoveryView onRetry={bootRecovery.fullRefreshWebView} />
+    return <MobileRecoveryView copy={nativeCopy.recovery} onRetry={bootRecovery.fullRefreshWebView} />
   }
 
   return (

@@ -50,5 +50,9 @@
     "skip": "Diese Version überspringen",
     "remindTomorrow": "Morgen erinnern",
     "update": "Aktualisieren"
+  },
+  "recovery": {
+    "title": "Nessie konnte nicht geladen werden.",
+    "retry": "Erneut versuchen"
   }
 }
