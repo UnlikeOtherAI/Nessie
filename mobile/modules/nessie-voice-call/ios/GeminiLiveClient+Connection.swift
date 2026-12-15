@@ -242,10 +242,11 @@ extension GeminiLiveClient {
         }
         staleTask?.cancel(with: .goingAway, reason: nil)
         staleSession?.invalidateAndCancel()
-        let fault = if let lastError {
-            VoiceCallFault.unexpected(lastError, during: .connection)
+        let fault: VoiceCallFault?
+        if let lastError {
+            fault = .unexpected(lastError, during: .connection)
         } else {
-            Optional(VoiceCallFault.connection)
+            fault = .connection
         }
         finishAfterConnectionLoss("The call could not reconnect.", fault: fault)
     }
