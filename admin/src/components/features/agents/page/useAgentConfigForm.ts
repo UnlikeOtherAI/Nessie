@@ -188,7 +188,9 @@ export const useAgentConfigForm = ({
   // A stored local choice whose saved proof no longer holds (the session it
   // was saved in ended, or it was saved in another team) is chosen again here.
   const availability = useAgentAvailability(agent?.id, isEdit && localSelection)
-  const localNeedsReselect = isEdit && localSelection && availability.data?.reason === 'needs_reauthorization'
+  // Re-enabling the team in UOA rotates its grant without changing the computer's model digest.
+  const localNeedsReselect = isEdit && localSelection && (availability.data?.reason === 'needs_reauthorization'
+    || selectedModel?.teamCodex === true && availability.data?.reason === 'policy_denied')
   // What Create still needs, said on its button.
   const blocker = state.provider === 'executor/chatgpt' && state.effort === 'none'
     ? i18n.t('config.personalEffortRequired', { ns: 'agentPage' }) : createBlockedReason({
