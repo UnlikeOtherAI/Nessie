@@ -28,12 +28,6 @@ Revoking a connection ends that program's access.
 
 ## Coding conversation permissions
 
-The [Builderella monitor](../testing/builderella-builds.md#discovery) uses
-`coding_sessions_read` and the Dev section. Find the Builds section under
-coding-sessions. Its two reads use the same visibility checks as Dev. No
-connector gets a stop operation or a confirmation proof.
-
-
 `coding_sessions_read` and `coding_sessions_execute` are separate opt-in scopes
 in the existing Programs consent panel. A client must explicitly request each
 one. All requested permissions are selected by default. Switching to individual
@@ -48,6 +42,7 @@ it does not imply unrestricted history access or the read scope. Scope consent
 does not establish original-human continuity, source access, provider custody or
 operation authority. Those are checked by the canonical operation on every call.
 The consent labels and credential summaries keep read and execute independent.
+The [Builderella reads](../testing/builderella-builds.md#discovery) require `coding_sessions_read` and the same access as Dev. Paired programs cannot stop builds or obtain a confirmation proof.
 The registered adapters and currently unbound production prerequisites are in
 [coding-session tools](../plans/2026-11-07-t3-coding-sessions/mcp-tools.md).
 
