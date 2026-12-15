@@ -1,7 +1,7 @@
 //! Each account uses the shared code-pairing workflow and its own machine key.
 use std::{fs, process::Stdio};
 use tauri::{AppHandle, Manager, WebviewWindow};
-use crate::telemetry::capture_fault;
+use crate::telemetry::{capture_fault, report_worker_error};
 use sentry::Level;
 
 use super::{approved_api_base_url, assert_approved_companion_caller, choose_workspace, confirm, require_local_control};
@@ -23,8 +23,8 @@ fn run(app: &AppHandle, action: &str, arguments: &[String]) -> Result<serde_json
         .map_err(|_| "Pairing returned an unreadable response.".to_owned())
 }
 
-fn pairing_join_error(_error: tauri::Error) -> String {
-    capture_fault("code_pairing", "worker", "join", Level::Error);
+fn pairing_join_error(error: tauri::Error) -> String {
+    report_worker_error(&error, "code_pairing", "worker", "join");
     "Pairing stopped unexpectedly.".to_owned()
 }
 
@@ -39,10 +39,16 @@ fn check(app: &AppHandle, webview: &WebviewWindow) -> Result<(), String> {
 
 fn complete(app: &AppHandle, state: &ExecutorCompanionState, view: &serde_json::Value) -> Result<(), String> {
     let id = view.get("executorId").and_then(serde_json::Value::as_str)
-        .ok_or_else(|| "Pairing did not return a connection.".to_owned())?;
-    let destination = executor_state_dir(app, id)?;
+        .ok_or_else(|| {
+            capture_fault("code_pairing", "run", "response", Level::Warning);
+            "Pairing did not return a connection.".to_owned()
+        })?;
+    let destination = executor_state_dir(app, id).inspect_err(|_| {
+        capture_fault("code_pairing", "complete", "storage", Level::Error);
+    })?;
     if destination.exists() { return Err("That connection already exists.".to_owned()); }
     fs::rename(executor_state_dir(app, "pairing")?, destination)
+        .inspect_err(|_| capture_fault("code_pairing", "complete", "storage", Level::Error))
         .map_err(|_| "Nessie could not save this connection.".to_owned())?;
     start_daemon(app, state, id).map(|_| ())
 }
@@ -98,8 +104,7 @@ pub async fn executor_companion_pairing_confirm(app: AppHandle, webview: Webview
     let team = view.get("teamName").and_then(serde_json::Value::as_str).unwrap_or("No team");
     let origin = view.get("apiBaseUrl").and_then(serde_json::Value::as_str).unwrap_or("");
     if !confirm(app.clone(), "Add Nessie account", format!("Connect this computer to {organisation}, {team}, at {origin}? Existing connections stay online."), "Connect")
-        .await
-        .inspect_err(|_| capture_fault("code_pairing", "worker", "join", Level::Error))?
+        .await?
     {
         return Err("Connection was not confirmed.".to_owned());
     }

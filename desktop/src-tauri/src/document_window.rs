@@ -169,14 +169,9 @@ pub async fn desktop_open_document_window(
     // Already open: a second double-tap means "show me that one", never a
     // second copy of the same document with its own unsaved state.
     if let Some(open) = app.get_webview_window(&label) {
-        for (step, result) in [
-            ("unminimize", open.unminimize()),
-            ("show", open.show()),
-            ("focus", open.set_focus()),
-        ] {
-            if result.is_err() {
-                capture_fault("document_window", "raise", step, Level::Warning);
-            }
+        let results = [open.unminimize(), open.show(), open.set_focus()];
+        if results.iter().any(Result::is_err) {
+            capture_fault("document_window", "raise", "window", Level::Warning);
         }
         return Ok(());
     }

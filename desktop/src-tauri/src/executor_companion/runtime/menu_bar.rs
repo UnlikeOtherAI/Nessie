@@ -267,7 +267,9 @@ pub(crate) fn open_menu_bar_app() -> Result<(), String> {
     if matches!(app, MenuBarApp::Installed(_)) {
         require_pinned_developer_id(app.path())?;
     }
-    open_bundle(app.path())
+    open_bundle(app.path()).inspect_err(|_| {
+        crate::telemetry::capture_fault("executor_menu_bar", "open", "launch", sentry::Level::Warning);
+    })
 }
 
 #[cfg(test)]
