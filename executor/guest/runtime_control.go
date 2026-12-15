@@ -178,14 +178,14 @@ func runtimeControlUnavailable() []byte {
 type guestFaultCode string
 
 const (
-	guestDraftFault     guestFaultCode = "EXECUTOR_GUEST_DRAFT_FAULT"
-	guestBrowserFault   guestFaultCode = "EXECUTOR_GUEST_BROWSER_FAULT"
-	guestCommandFault   guestFaultCode = "EXECUTOR_GUEST_COMMAND_FAULT"
-	guestCodingFault    guestFaultCode = "EXECUTOR_GUEST_CODING_FAULT"
-	guestControlFault   guestFaultCode = "EXECUTOR_GUEST_CONTROL_FAULT"
-	guestControlPanic   guestFaultCode = "EXECUTOR_GUEST_CONTROL_PANIC"
-	guestBrowserPanic   guestFaultCode = "EXECUTOR_GUEST_BROWSER_PANIC"
-	guestEgressPanic    guestFaultCode = "EXECUTOR_GUEST_EGRESS_PANIC"
+	guestDraftFault   guestFaultCode = "EXECUTOR_GUEST_DRAFT_FAULT"
+	guestBrowserFault guestFaultCode = "EXECUTOR_GUEST_BROWSER_FAULT"
+	guestCommandFault guestFaultCode = "EXECUTOR_GUEST_COMMAND_FAULT"
+	guestCodingFault  guestFaultCode = "EXECUTOR_GUEST_CODING_FAULT"
+	guestControlFault guestFaultCode = "EXECUTOR_GUEST_CONTROL_FAULT"
+	guestControlPanic guestFaultCode = "EXECUTOR_GUEST_CONTROL_PANIC"
+	guestBrowserPanic guestFaultCode = "EXECUTOR_GUEST_BROWSER_PANIC"
+	guestEgressPanic  guestFaultCode = "EXECUTOR_GUEST_EGRESS_PANIC"
 )
 
 // There is one authenticated host per guest. A bounded mailbox delivers an
