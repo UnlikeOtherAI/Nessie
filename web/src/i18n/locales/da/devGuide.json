@@ -86,7 +86,7 @@
       "<strong>Dine computere:</strong> dit eget arbejde kommer først. De tager kun teamets tickets, når du låner dem ud.",
       "<strong>Delt med dig:</strong> andres computere, du må bruge."
     ],
-    "columns": "Hver række viser, hvor mange <strong>Kodesessioner</strong> der kører ud af, hvor mange maskinen tillader (<strong>4 af 6 i brug</strong>), og derunder <strong>Tager arbejde</strong> eller hvorfor ikke; om <strong>Builds</strong> må køre; og dens <strong>Belastning</strong>, CPU og hukommelse. Belastningen aflæses, mens siden er åben; <strong>Ingen aflæsning</strong> betyder, at maskinen ikke har rapporteret de sidste 30 sekunder, ofte fordi den er offline. Vælg <strong>Live-belastning</strong> for live-aflæsninger af alle maskiner.",
+    "columns": "Et grønt ikon viser, at computeren er online. Hver række viser, hvor mange <strong>Kodesessioner</strong> der kører ud af, hvor mange maskinen tillader (<strong>4 af 6 i brug</strong>), og derunder <strong>Tager arbejde</strong> eller hvorfor ikke; om <strong>Builds</strong> må køre; og dens <strong>Belastning</strong>, CPU og hukommelse. Belastningen aflæses, mens siden er åben; <strong>Ingen aflæsning</strong> betyder, at maskinen ikke har rapporteret de sidste 30 sekunder, ofte fordi den er offline. Vælg <strong>Live-belastning</strong> for live-aflæsninger af alle maskiner.",
     "t3": "Afsnittet <strong>T3 Code</strong> nederst viser de T3 Code-forbindelser, Dev bruger, om hver er <strong>Forbundet</strong>, og den computer, den <strong>Kører på</strong>.",
     "figure": {
       "alt": "Devs side Maskiner: teammaskiner, dine computere og computere delt med dig, hver med kodesessioner i brug, builds og belastning, og derefter T3 Code-forbindelserne.",

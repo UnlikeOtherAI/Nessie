@@ -86,7 +86,7 @@
       "<strong>Kompjuterët tuaj:</strong> puna juaj vjen e para. Marrin bileta të ekipit vetëm kur i huazoni.",
       "<strong>Të ndarë me ju:</strong> kompjuterë të të tjerëve që mund t’i përdorni."
     ],
-    "columns": "Çdo rresht tregon sa <strong>Seanca kodimi</strong> po ekzekutohen nga sa lejon makina (<strong>4 nga 6 në përdorim</strong>) dhe poshtë tyre <strong>Pranon punë</strong> ose pse jo; nëse lejohen <strong>Build-et</strong>; dhe <strong>Ngarkesën</strong>, procesorin dhe memorien. Ngarkesa lexohet sa kohë faqja është hapur; <strong>Pa lexim</strong> do të thotë se makina nuk ka raportuar në 30 sekondat e fundit, shpesh sepse është jashtë linje. Zgjidhni <strong>Ngarkesa drejtpërdrejt</strong> për leximet e drejtpërdrejta të çdo makine.",
+    "columns": "Një ikonë e gjelbër tregon se kompjuteri është në linjë. Çdo rresht tregon sa <strong>Seanca kodimi</strong> po ekzekutohen nga sa lejon makina (<strong>4 nga 6 në përdorim</strong>) dhe poshtë tyre <strong>Pranon punë</strong> ose pse jo; nëse lejohen <strong>Build-et</strong>; dhe <strong>Ngarkesën</strong>, procesorin dhe memorien. Ngarkesa lexohet sa kohë faqja është hapur; <strong>Pa lexim</strong> do të thotë se makina nuk ka raportuar në 30 sekondat e fundit, shpesh sepse është jashtë linje. Zgjidhni <strong>Ngarkesa drejtpërdrejt</strong> për leximet e drejtpërdrejta të çdo makine.",
     "t3": "Seksioni <strong>T3 Code</strong> në fund rendit lidhjet T3 Code që përdor Dev, nëse secila është <strong>E lidhur</strong> dhe kompjuterin ku <strong>Ekzekutohet</strong>.",
     "figure": {
       "alt": "Faqja Makinat e Dev: makinat e ekipit, kompjuterët tuaj dhe kompjuterët e ndarë me ju, secili me seancat e kodimit në përdorim, build-et dhe ngarkesën, pastaj lidhjet T3 Code.",

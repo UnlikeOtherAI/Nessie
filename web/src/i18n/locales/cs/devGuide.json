@@ -86,7 +86,7 @@
       "<strong>Vaše počítače:</strong> vaše vlastní práce má přednost. Týmové tikety přijímají, jen když je půjčíte.",
       "<strong>Sdílené s vámi:</strong> počítače jiných lidí, které smíte používat."
     ],
-    "columns": "Každý řádek ukazuje, kolik <strong>Programovacích relací</strong> běží z kolika, které stroj dovoluje (<strong>Využito 4 z 6</strong>), a pod tím <strong>Přijímá práci</strong> nebo důvod, proč ne; zda smějí běžet <strong>Buildy</strong>; a jeho <strong>Zátěž</strong>, CPU a paměť. Zátěž se čte, dokud je stránka otevřená; <strong>Údaj není k dispozici.</strong> znamená, že se stroj posledních 30 sekund neozval, často proto, že je offline. Živé hodnoty všech strojů zobrazíte volbou <strong>Živá zátěž</strong>.",
+    "columns": "Zelená ikona znamená, že je počítač online. Každý řádek ukazuje, kolik <strong>Programovacích relací</strong> běží z kolika, které stroj dovoluje (<strong>Využito 4 z 6</strong>), a pod tím <strong>Přijímá práci</strong> nebo důvod, proč ne; zda smějí běžet <strong>Buildy</strong>; a jeho <strong>Zátěž</strong>, CPU a paměť. Zátěž se čte, dokud je stránka otevřená; <strong>Údaj není k dispozici.</strong> znamená, že se stroj posledních 30 sekund neozval, často proto, že je offline. Živé hodnoty všech strojů zobrazíte volbou <strong>Živá zátěž</strong>.",
     "t3": "Část <strong>T3 Code</strong> dole vypisuje připojení T3 Code, která Vývoj používá, zda je každé <strong>Připojeno</strong> a na kterém počítači T3 Code <strong>Běží na</strong>.",
     "figure": {
       "alt": "Stránka Stroje v sekci Vývoj: týmové stroje, vaše počítače a počítače sdílené s vámi, každý s obsazenými programovacími relacemi, buildy a zátěží, a pod nimi připojení T3 Code.",

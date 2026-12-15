@@ -86,7 +86,7 @@
       "<strong>내 컴퓨터:</strong> 내 작업이 우선입니다. 팀에 빌려줄 때만 팀 티켓을 받습니다.",
       "<strong>나에게 공유됨:</strong> 사용할 수 있는 다른 사람의 컴퓨터입니다."
     ],
-    "columns": "각 행에는 머신이 허용하는 수 중 실행 중인 <strong>코딩 세션</strong>(<strong>6개 중 4개 사용 중</strong>)과 그 아래 <strong>작업 받는 중</strong> 또는 받지 않는 이유, <strong>빌드</strong> 실행 가능 여부, 그리고 CPU와 메모리의 <strong>부하</strong>가 표시됩니다. 부하는 페이지가 열려 있는 동안 읽습니다. <strong>측정값 없음</strong>은 머신이 최근 30초 동안 보고하지 않았다는 뜻이며, 대개 오프라인이기 때문입니다. 모든 머신의 실시간 값은 <strong>실시간 부하</strong>에서 보세요.",
+    "columns": "녹색 아이콘은 컴퓨터가 온라인 상태임을 나타냅니다. 각 행에는 머신이 허용하는 수 중 실행 중인 <strong>코딩 세션</strong>(<strong>6개 중 4개 사용 중</strong>)과 그 아래 <strong>작업 받는 중</strong> 또는 받지 않는 이유, <strong>빌드</strong> 실행 가능 여부, 그리고 CPU와 메모리의 <strong>부하</strong>가 표시됩니다. 부하는 페이지가 열려 있는 동안 읽습니다. <strong>측정값 없음</strong>은 머신이 최근 30초 동안 보고하지 않았다는 뜻이며, 대개 오프라인이기 때문입니다. 모든 머신의 실시간 값은 <strong>실시간 부하</strong>에서 보세요.",
     "t3": "아래의 <strong>T3 Code</strong> 섹션은 Dev가 사용하는 T3 Code 연결, 각 연결의 <strong>연결됨</strong> 여부, 그리고 <strong>실행 중인 컴퓨터</strong>를 보여 줍니다.",
     "figure": {
       "alt": "Dev의 머신 페이지. 팀 머신, 내 컴퓨터, 나에게 공유된 컴퓨터가 각각 사용 중인 코딩 세션, 빌드, 부하와 함께 있고, 그다음에 T3 Code 연결이 있습니다.",

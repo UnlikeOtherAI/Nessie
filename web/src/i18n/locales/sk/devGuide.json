@@ -86,7 +86,7 @@
       "<strong>Vaše počítače:</strong> vaša vlastná práca má prednosť. Tímové tikety prijímajú iba vtedy, keď ich požičiate.",
       "<strong>Zdieľané s vami:</strong> počítače iných ľudí, ktoré smiete používať."
     ],
-    "columns": "Každý riadok ukazuje, koľko <strong>Programátorských relácií</strong> beží z toľkých, koľko stroj povoľuje (<strong>obsadené 4 zo 6</strong>), a pod tým <strong>Prijíma prácu</strong> alebo prečo nie; či smú bežať <strong>Zostavy</strong>; a jeho <strong>Zaťaženie</strong>, procesor a pamäť. Zaťaženie sa číta, kým je stránka otvorená; <strong>Žiadny údaj</strong> znamená, že stroj sa neozval posledných 30 sekúnd, často preto, že je offline. Voľbou <strong>Zaťaženie naživo</strong> zobrazíte živé údaje všetkých strojov.",
+    "columns": "Zelená ikona znamená, že je počítač online. Každý riadok ukazuje, koľko <strong>Programátorských relácií</strong> beží z toľkých, koľko stroj povoľuje (<strong>obsadené 4 zo 6</strong>), a pod tým <strong>Prijíma prácu</strong> alebo prečo nie; či smú bežať <strong>Zostavy</strong>; a jeho <strong>Zaťaženie</strong>, procesor a pamäť. Zaťaženie sa číta, kým je stránka otvorená; <strong>Žiadny údaj</strong> znamená, že stroj sa neozval posledných 30 sekúnd, často preto, že je offline. Voľbou <strong>Zaťaženie naživo</strong> zobrazíte živé údaje všetkých strojov.",
     "t3": "Časť <strong>T3 Code</strong> dole uvádza pripojenia T3 Code, ktoré Dev používa, či je každé <strong>Pripojené</strong> a počítač, na ktorom <strong>Beží</strong>.",
     "figure": {
       "alt": "Stránka Stroje v sekcii Dev: tímové stroje, vaše počítače a počítače zdieľané s vami, každý s obsadenými programátorskými reláciami, zostavami a zaťažením, a potom pripojenia T3 Code.",

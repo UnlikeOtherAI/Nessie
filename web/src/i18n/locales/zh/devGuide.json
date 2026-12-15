@@ -86,7 +86,7 @@
       "<strong>Your computers</strong>（你的电脑）：你自己的工作优先。只有你借出时它们才接团队工单。",
       "<strong>Shared with you</strong>（与你共享）：你可以使用的他人电脑。"
     ],
-    "columns": "每一行显示机器允许的上限中有多少 <strong>Coding sessions</strong> 在运行（<strong>4 of 6 in use</strong>，即 6 个中用了 4 个），下方是 <strong>Taking work</strong>（正在接工作）或不接的原因；<strong>Builds</strong>（构建）能否运行；以及 <strong>Load</strong>（负载）：CPU 和内存。负载在页面打开时读取；<strong>No reading</strong>（无读数）表示机器过去 30 秒内没有上报，通常是因为离线。选择 <strong>Live load</strong>（实时负载）查看所有机器的实时读数。",
+    "columns": "绿色图标表示电脑在线。每一行显示机器允许的上限中有多少 <strong>Coding sessions</strong> 在运行（<strong>4 of 6 in use</strong>，即 6 个中用了 4 个），下方是 <strong>Taking work</strong>（正在接工作）或不接的原因；<strong>Builds</strong>（构建）能否运行；以及 <strong>Load</strong>（负载）：CPU 和内存。负载在页面打开时读取；<strong>No reading</strong>（无读数）表示机器过去 30 秒内没有上报，通常是因为离线。选择 <strong>Live load</strong>（实时负载）查看所有机器的实时读数。",
     "t3": "底部的 <strong>T3 Code</strong> 部分列出 Dev 使用的 T3 Code 连接、各自是否 <strong>Connected</strong>（已连接），以及它 <strong>Runs on</strong>（运行于）哪台电脑。",
     "figure": {
       "alt": "Dev 的 Machines 页面：团队机器、你的电脑和与你共享的电脑，各显示已用编程会话、构建和负载，之后是 T3 Code 连接。",

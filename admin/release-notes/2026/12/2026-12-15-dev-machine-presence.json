@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "See which Dev machines are online",
+  "changes": ["In Dev → Machines → Capacity, online computers have green icons."]
+}
