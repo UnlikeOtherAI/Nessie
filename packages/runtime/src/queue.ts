@@ -332,9 +332,9 @@ export class PgQueueProvider implements QueueProvider {
 
     let outcome:
       | { kind: 'acknowledge' }
-      | { kind: 'requeue'; retryAfterMs?: number }
+      | { kind: 'requeue'; reason?: string; retryAfterMs?: number }
       | { kind: 'lost' }
-      | { kind: 'nack'; reason: string; retryAfterMs?: number; reportDeadLetter: boolean }
+      | { kind: 'nack'; reason: string; reportDeadLetter: boolean }
     try {
       controller.signal.throwIfAborted()
       await this.withLockRenewal(job, { controller, state: renewal }, () =>
@@ -343,15 +343,15 @@ export class PgQueueProvider implements QueueProvider {
 
       outcome = { kind: renewal.lost ? 'lost' : renewal.unavailable ? 'requeue' : 'acknowledge' }
     } catch (error) {
-      const retryAfterMs = error instanceof QueueRetryAfterError ? error.delayMs : undefined
-      outcome = renewal.lost ? { kind: 'lost' } : (drainSignal.aborted || renewal.unavailable) ? {
+      const retry = error instanceof QueueRetryAfterError ? error : undefined
+      outcome = renewal.lost ? { kind: 'lost' } : (retry || drainSignal.aborted || renewal.unavailable) ? {
         kind: 'requeue',
-        retryAfterMs,
+        reason: retry?.message,
+        retryAfterMs: retry?.delayMs,
       } : {
         kind: 'nack',
         reportDeadLetter: !controller.signal.aborted && !isExpectedQueueError(error),
         reason: error instanceof Error ? error.message : 'Unknown queue failure',
-        ...(retryAfterMs === undefined ? {} : { retryAfterMs }),
       }
     }
 
@@ -363,7 +363,7 @@ export class PgQueueProvider implements QueueProvider {
       if (outcome.kind === 'acknowledge') {
         await this.acknowledge(job)
       } else if (outcome.kind === 'requeue') {
-        const reason = renewal.unavailable ? LOCK_RENEWAL_FAILED_REASON : DRAIN_STARTED_REASON
+        const reason = outcome.reason ?? (renewal.unavailable ? LOCK_RENEWAL_FAILED_REASON : DRAIN_STARTED_REASON)
         await this.nack(job, reason, { requeue: true, retryAfterMs: outcome.retryAfterMs })
       } else {
         await this.nack(
@@ -371,7 +371,6 @@ export class PgQueueProvider implements QueueProvider {
           outcome.reason,
           {
             reportDeadLetter: outcome.reportDeadLetter,
-            ...(outcome.retryAfterMs === undefined ? {} : { retryAfterMs: outcome.retryAfterMs }),
           },
         )
       }
