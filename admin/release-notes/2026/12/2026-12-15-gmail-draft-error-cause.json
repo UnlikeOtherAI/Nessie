@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Preserve Gmail draft failure causes",
+  "changes": [
+    "Keep the underlying Gmail failure available when reporting draft validation and uncertain delivery."
+  ]
+}

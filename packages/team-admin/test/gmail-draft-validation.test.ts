@@ -121,6 +121,7 @@ test('a stale validation failure cannot roll back a newer held claim', async () 
   const { prisma, state } = makePrisma(row())
   let now = new Date('2026-09-02T10:00:00.000Z')
   let reads = 0
+  const readError = new Error('Gmail read failed')
   let releaseFirst!: () => void
   const firstRead = new Promise<void>((resolve) => { releaseFirst = resolve })
   const provider = {
@@ -128,7 +129,7 @@ test('a stale validation failure cannot roll back a newer held claim', async () 
     fetchImpl: (async (url: string, init?: { method?: string }) => {
       if (url.includes('/drafts/') && (init?.method ?? 'GET') === 'GET' && ++reads === 1) {
         await firstRead
-        throw new Error('Gmail read failed')
+        throw readError
       }
       return deps(routes(liveDraft())).fetchImpl(url, init)
     }) as never,
@@ -143,7 +144,7 @@ test('a stale validation failure cannot roll back a newer held claim', async () 
   }, provider)
   releaseFirst()
   await assert.rejects(first, (error: unknown) =>
-    error instanceof GmailDraftError && error.code === 'PROVIDER_FAILED')
+    error instanceof GmailDraftError && error.code === 'PROVIDER_FAILED' && error.cause === readError)
   assert.equal(state.row.state, 'sending')
   assert.deepEqual(state.row.sendAfter, new Date('2026-09-02T10:03:15.000Z'))
 })

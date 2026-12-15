@@ -18,8 +18,8 @@ export type GmailDraftErrorCode =
 export class GmailDraftError extends Error {
   readonly code: GmailDraftErrorCode
 
-  constructor(code: GmailDraftErrorCode, detail?: string) {
-    super(`[gmail-draft] ${code.toLowerCase().replaceAll('_', ' ')}${detail ? `: ${detail}` : ''}`)
+  constructor(code: GmailDraftErrorCode, detail?: string, options?: ErrorOptions) {
+    super(`[gmail-draft] ${code.toLowerCase().replaceAll('_', ' ')}${detail ? `: ${detail}` : ''}`, options)
     this.name = 'GmailDraftError'
     this.code = code
   }
