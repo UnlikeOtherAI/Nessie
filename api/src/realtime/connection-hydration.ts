@@ -42,6 +42,9 @@ const LIVE_ONLY_THREAD_EVENTS = new Set([
   'stream.document.delta',
 ])
 
+const isClosedResponse = (response: ThreadSseConnection['response']): boolean =>
+  response.writableEnded === true || ('destroyed' in response && response.destroyed === true)
+
 /**
  * Write whatever arrived while the backlog read was in flight, then open the
  * connection to live delivery again.
@@ -181,8 +184,7 @@ export const createConnectionHydration = (input: {
         // Never rethrow: one unreadable connection must not cost the rest of
         // the replica its recovery. Live delivery is restored for this one
         // either way, leaving it exactly as behind as it was before the attempt.
-        if (!input.threadSseConnections.has(connection)
-          || connection.response.writableEnded || connection.response.destroyed) {
+        if (!input.threadSseConnections.has(connection) || isClosedResponse(connection.response)) {
           connection.hydrating = false
           continue
         }
@@ -203,8 +205,7 @@ export const createConnectionHydration = (input: {
       try {
         await hydrateUserConnection(connection)
       } catch (error) {
-        if (!input.userSseConnections.has(connection)
-          || connection.response.writableEnded || connection.response.destroyed) {
+        if (!input.userSseConnections.has(connection) || isClosedResponse(connection.response)) {
           connection.hydrating = false
           continue
         }
