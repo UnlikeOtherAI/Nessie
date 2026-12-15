@@ -68,7 +68,14 @@ const renderOffer = () => {
   importButton.id = 'import'
   importButton.disabled = true
   importButton.textContent = 'Import selected sites'
-  importButton.addEventListener('click', () => { void importSelectedSites() })
+  importButton.addEventListener('click', async () => {
+    try {
+      await importSelectedSites()
+    } catch {
+      logExtensionFault('import_failed')
+      status('The selected sites could not be imported. Sign in manually in Nessie instead.')
+    }
+  })
   content.append(importButton)
 }
 
@@ -121,8 +128,11 @@ const importSelectedSites = async () => {
     }
   } finally {
     if (patterns) {
-      await chrome.permissions.remove({ origins: patterns, permissions: ['cookies'] })
-        .catch(() => logExtensionFault('import_permission_cleanup_failed'))
+      try {
+        await chrome.permissions.remove({ origins: patterns, permissions: ['cookies'] })
+      } catch {
+        logExtensionFault('import_permission_cleanup_failed')
+      }
     }
   }
 }
@@ -143,6 +153,17 @@ const parseOffer = (frame) => {
   return frame
 }
 
+const closeImport = () => {
+  terminal = true
+  const connection = port
+  port = null
+  try {
+    connection?.disconnect()
+  } catch {
+    logExtensionFault('import_disconnected')
+  }
+}
+
 const handleNativeMessage = (frame) => {
   if (terminal || !port) return
   if (frame?.type === 'browser_cookie_import.offer.v1' && !offer) {
@@ -154,13 +175,13 @@ const handleNativeMessage = (frame) => {
       logExtensionFault('import_offer_invalid')
     }
   } else if (frame?.type === 'browser_cookie_import.accepted.v1' && offer && frame.requestId === offer.requestId) {
-    terminal = true
+    closeImport()
     status('Imported. Nessie will verify the selected sites when it next opens this private browser.')
     return
   } else if (!frame || typeof frame.type !== 'string') {
     logExtensionFault('import_offer_invalid')
   }
-  terminal = true
+  closeImport()
   status('No import is ready, or it expired. Start a new import from Nessie.')
 }
 
@@ -168,12 +189,12 @@ try {
   const connection = chrome.runtime.connectNative(nativeHost)
   port = connection
   connection.onDisconnect.addListener(() => {
-    void chrome.runtime.lastError
+    const failed = Boolean(chrome.runtime.lastError)
+    if (port !== connection || terminal) return
     port = null
-    if (terminal) return
     terminal = true
+    if (failed || offer) logExtensionFault('import_disconnected')
     if (offer) {
-      logExtensionFault('import_disconnected')
       status('The Nessie desktop companion disconnected. Start a new import from Nessie.')
     } else {
       status('The Nessie desktop companion is unavailable. Start the import again after it is running.')
@@ -182,7 +203,7 @@ try {
   connection.onMessage.addListener(handleNativeMessage)
   connection.postMessage({ type: 'browser_cookie_import.hello.v1' })
 } catch {
-  port = null
-  terminal = true
+  logExtensionFault('import_disconnected')
+  closeImport()
   status('The Nessie desktop companion is unavailable. Start the import again after it is running.')
 }

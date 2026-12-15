@@ -181,12 +181,15 @@ const (
 	guestDraftFault   guestFaultCode = "EXECUTOR_GUEST_DRAFT_FAULT"
 	guestBrowserFault guestFaultCode = "EXECUTOR_GUEST_BROWSER_FAULT"
 	guestCommandFault guestFaultCode = "EXECUTOR_GUEST_COMMAND_FAULT"
+	guestCommandPanic guestFaultCode = "EXECUTOR_GUEST_COMMAND_PANIC"
 	guestCodingFault  guestFaultCode = "EXECUTOR_GUEST_CODING_FAULT"
 	guestControlFault guestFaultCode = "EXECUTOR_GUEST_CONTROL_FAULT"
 	guestControlPanic guestFaultCode = "EXECUTOR_GUEST_CONTROL_PANIC"
 	guestBrowserPanic guestFaultCode = "EXECUTOR_GUEST_BROWSER_PANIC"
 	guestEgressPanic  guestFaultCode = "EXECUTOR_GUEST_EGRESS_PANIC"
 )
+
+var errCommandWaitPanic = errors.New("guest command waiter panicked")
 
 // There is one authenticated host per guest. A bounded mailbox delivers an
 // asynchronous runtime panic on its next request, before dispatching work.
@@ -308,6 +311,9 @@ func handleRuntimeControlRequest(payload []byte, controller *runtimeController) 
 		}
 		result, err := controller.command.execute(commandRequestFromRuntime(request))
 		if err != nil {
+			if errors.Is(err, errCommandWaitPanic) {
+				return runtimeControlFault(guestCommandPanic)
+			}
 			return runtimeOperationFault(err, guestCommandFault)
 		}
 		encoded, err := json.Marshal(struct {

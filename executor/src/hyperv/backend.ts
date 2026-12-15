@@ -127,8 +127,12 @@ const startConsoleSink = async (
   const written = sink && finished(sink, { cleanup: true })
     .catch(executorFaultHandler('hyperv', 'console_write_failed'))
   const listener = await listen(pipePrefix, CONSOLE_PORT, (socket: Socket) => {
-    if (sink) socket.pipe(sink)
+    if (sink && !sink.destroyed) socket.pipe(sink, { end: false })
     else socket.resume()
+  }).catch(async (error: unknown) => {
+    sink?.end()
+    await written
+    throw error
   })
   return {
     close: async () => {
@@ -146,14 +150,16 @@ const releaseSession = async (
   resources: HyperVSessionResources,
   vm: ReturnType<typeof createGuestVmController>,
   vmName: string,
+  consolePath: string,
 ): Promise<void> => {
   const cleanupFailed = executorFaultHandler('hyperv', 'teardown_failed')
+  if (resources.started) await vm.stop(vmName, 'turnoff').catch(cleanupFailed)
   await resources.egress?.close().catch(cleanupFailed)
   await resources.control?.close().catch(cleanupFailed)
   await resources.bridges?.close().catch(cleanupFailed)
   await resources.console?.close().catch(cleanupFailed)
+  if (resources.console) await reportGuestSerialFault(consolePath)
   if (resources.created) {
-    if (resources.started) await vm.stop(vmName, 'turnoff').catch(cleanupFailed)
     await vm.remove(vmName).catch(cleanupFailed)
   }
   if (resources.diskDirectory) {
@@ -196,6 +202,11 @@ export const createHyperVBackend = (
     const layout = hyperVLayout({ sessionDirectory: input.sessionDirectory, sessionId: input.sessionId })
     const listen = dependencies.listenPort ?? createGuestPipeListener()
     const resources: HyperVSessionResources = { diskDirectory: layout.diskDirectory }
+    let teardown: Promise<void> | undefined
+    const finalize = (): Promise<void> => {
+      teardown ??= releaseSession(resources, vm, layout.vmName, input.consolePath)
+      return teardown
+    }
     try {
       await mkdir(layout.diskDirectory, { mode: 0o700, recursive: true })
       const images = await buildGuestBlockImages({
@@ -240,8 +251,8 @@ export const createHyperVBackend = (
         ...(dependencies.spawnBridge ? { spawnProcess: dependencies.spawnBridge } : {}),
         vmId,
       })
-      await vm.start(layout.vmName)
       resources.started = true
+      await vm.start(layout.vmName)
       const bridgeExited = resources.bridges.exited.then(() => {
         throw new WorkspacePathError('The executor Hyper-V bridge stopped before the guest was ready.')
       })
@@ -256,8 +267,7 @@ export const createHyperVBackend = (
       const control = new GuestVmControlClient(guest.input, guest.output)
       await Promise.race([control.waitForReady(input.readyTimeoutMs), bridgeExited])
       let stopping: Promise<void> | undefined
-      const closed = new Promise<void>((resolvePromise) => { guest.input.once('close', resolvePromise) })
-        .finally(() => control.close())
+      const closed = Promise.race([control.drained, resources.bridges.exited]).then(finalize)
       const stop = async (): Promise<void> => {
         stopping ??= (async () => {
           // Closing the control channel is what ends this guest: its init
@@ -266,9 +276,8 @@ export const createHyperVBackend = (
           // service, which an initramfs does not run, so there is nobody there
           // to answer it; `-TurnOff` is what the timeout falls to.
           guest.input.end()
-          await Promise.race([closed, delay(GRACEFUL_STOP_TIMEOUT_MS)])
-          await releaseSession(resources, vm, layout.vmName)
-          await reportGuestSerialFault(input.consolePath)
+          await Promise.race([control.drained, delay(GRACEFUL_STOP_TIMEOUT_MS)])
+          await finalize()
         })()
         await stopping
       }
@@ -278,8 +287,7 @@ export const createHyperVBackend = (
         scanDrafts: (cursor) => control.scanDrafts(cursor),
       }
     } catch (error) {
-      await releaseSession(resources, vm, layout.vmName)
-      await reportGuestSerialFault(input.consolePath)
+      await finalize()
       throw error
     }
   },

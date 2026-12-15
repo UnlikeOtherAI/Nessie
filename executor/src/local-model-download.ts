@@ -327,6 +327,7 @@ export type DownloadOptions = {
 const asFilesystemFailure = (error: unknown): DownloadOutcome => {
   const code = (error as NodeJS.ErrnoException | null)?.code
   const detail = error instanceof Error ? error.message : 'filesystem error'
+  reportExecutorFault('local_model_download', 'filesystem_failed', error)
   return code === 'ENOSPC'
     ? { ok: false, reason: 'no_storage', detail: 'the volume is full' }
     : { ok: false, reason: 'local_error', detail }
@@ -511,13 +512,10 @@ const runDownload = async (options: DownloadOptions): Promise<DownloadOutcome> =
       // failure a mirror failure sends somebody to debug their network. The
       // `.part` survives in every case, so the next attempt resumes.
       const code = (error as NodeJS.ErrnoException | null)?.code
-      const detail = error instanceof Error ? error.message : 'transfer failed'
-      if (code === 'ENOSPC') {
-        return { ok: false, reason: 'no_storage', detail: 'the volume filled during the transfer' }
+      if (code === 'ENOSPC' || (code !== undefined && FILESYSTEM_ERROR_CODES.has(code))) {
+        return asFilesystemFailure(error)
       }
-      return code !== undefined && FILESYSTEM_ERROR_CODES.has(code)
-        ? { ok: false, reason: 'local_error', detail }
-        : { ok: false, reason: 'mirror_unreachable', detail }
+      return { ok: false, reason: 'mirror_unreachable', detail: error instanceof Error ? error.message : 'transfer failed' }
     }
 
     if (written !== file.bytes) return { ok: false, reason: 'size_mismatch' }
