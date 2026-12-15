@@ -88,19 +88,8 @@ struct DevWorkPage: View {
             }
           }
         }
-        let other = data["other"].items
-        if view == "open" && !other.isEmpty {
-          Section {
-            ForEach(other, id: \.self) { session in
-              // A session Nessie Computer runs opens on its own screen, where its owner answers it.
-              let path = session["watchPath"].text
-              DevSessionRow(session: session, child: false, open: path.isEmpty ? nil : { navigate(path) })
-            }
-          } header: {
-            Text(devText("native.otherSessions.title"))
-          } footer: {
-            Text(devText("native.otherSessions.description"))
-          }
+        if view == "open" {
+          DevLocalT3WorkSections(api: api, other: data["other"].items, revision: revision, navigate: navigate)
         }
       }
     }

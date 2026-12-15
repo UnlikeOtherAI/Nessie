@@ -1,19 +1,25 @@
-import { lazy, Suspense, useRef, type ReactNode } from 'react'
+import { lazy, Suspense, useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { nativeSessionCatalogKey, type NativeSessionCatalogRow } from '@nessie/schemas'
 import { useDevTasks } from '../../../facades/executors/dev-tasks'
+import { useLocalT3Sessions } from '../../../facades/executors/local-t3-sessions'
 import { useTabParam } from '../../../navigation/useTabParam'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useNow } from '../../../hooks/useNow'
 import { sessionCatalogPath } from '../../../lib/session-catalog'
-import { groupDevTasks } from '../../../lib/dev-work'
+import { collectT3Sessions, partitionT3Sessions } from '../../../lib/recent-t3-sessions'
 import { sessionStatusSentence } from '../../../lib/status-sentences'
 import { TabBar } from '../../primitives/TabBar'
 import { DataTable } from '../../shared/DataTable'
 import { QueryState } from '../../shared/QueryState'
 import { Section } from '../../shared/PageBody'
-import { DevSessionLabel } from '../dev/DevSessionLabel'
-import { SessionCatalogSidebar, type SessionCatalogSidebarHost } from './SessionCatalogSidebar'
+import {
+  T3PartitionedSessionList,
+  UnifiedChronologicalSessionList,
+  toUnifiedT3Row,
+  type UnifiedSessionRow,
+} from '../dev/T3SessionRow'
+import { SessionCatalogSidebar, toUnifiedNativeRow, type SessionCatalogSidebarHost } from './SessionCatalogSidebar'
 import { LocalT3Sessions } from './LocalT3Sessions'
 import { RetainedImportDoorway } from './RetainedImportDoorway'
 import { useRetainedImportSiteAgent } from '../../../facades/executors/useRetainedImportSiteAgent'
@@ -41,77 +47,186 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   const toolsRoot = useRef<HTMLDivElement>(null)
   useRetainedImportSiteAgent(toolsRoot, sidebar ? undefined : executorId, source)
   const list = useDevTasks(source, executorId)
-  const filter = <TabBar ariaLabel={t('catalog.source')} role="radiogroup" touchTarget
+  const { query: localT3 } = useLocalT3Sessions(executorId)
+  const untitled = t('localT3.untitled')
+
+  const t3All = useMemo(
+    () => (localT3.isSuccess ? collectT3Sessions(localT3.data, now) : []),
+    [localT3.data, localT3.isSuccess, now],
+  )
+  const t3Partition = useMemo(
+    () => (localT3.isSuccess ? partitionT3Sessions(localT3.data, now) : null),
+    [localT3.data, localT3.isSuccess, now],
+  )
+
+  const isDevWork = home === 'dev' && !executorId
+  const hasT3 = t3All.length > 0
+  const hasNative = list.tasks.length > 0
+  const hasMultipleSources = hasT3 && hasNative
+
+  const unifiedRows: UnifiedSessionRow[] = useMemo(() => {
+    if (!isDevWork) return []
+    const rows: UnifiedSessionRow[] = []
+    if (source === 'all' || source === 't3') {
+      for (const session of t3All) {
+        rows.push(toUnifiedT3Row(session, {
+          sourceLabel: hasMultipleSources ? t('catalog.sources.t3') : undefined,
+          untitled,
+        }))
+      }
+    }
+    if (source !== 't3') {
+      for (const task of list.tasks) {
+        const identity = { executorId: task.computerId, sessionId: task.id, source: task.source }
+        rows.push(toUnifiedNativeRow(
+          task,
+          () => void navigate(sessionCatalogPath(identity, home)),
+          hasMultipleSources ? t(`catalog.sources.${task.source}`) : undefined,
+        ))
+      }
+    }
+    return rows.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
+  }, [hasMultipleSources, home, isDevWork, list.tasks, navigate, source, t, t3All, untitled])
+
+  const filter = (
+    <TabBar
+      ariaLabel={t('catalog.source')}
+      role="radiogroup"
+      touchTarget
       items={SOURCES.map(value => ({ value, label: t(`catalog.sources.${value}`) }))}
-      onChange={setSource} value={source} />
-  if (sidebar) return <div className="flex min-h-0 flex-1 flex-col" data-session-catalog="sidebar">
-    <SessionCatalogSidebar host={sidebar} sections={list.sections} tasks={list.tasks} query={list.query} now={now}
-      more={list.hasMore ? { busy: list.loadingMore, onPress: list.loadMore } : undefined} />
-  </div>
-  const devGroups = home === 'dev' ? groupDevTasks(list.tasks) : null
+      onChange={setSource}
+      value={source}
+    />
+  )
+
+  if (sidebar) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col" data-session-catalog="sidebar">
+        <SessionCatalogSidebar
+          host={sidebar}
+          sections={list.sections}
+          tasks={list.tasks}
+          query={list.query}
+          now={now}
+          more={list.hasMore ? { busy: list.loadingMore, onPress: list.loadMore } : undefined}
+        />
+      </div>
+    )
+  }
+
   const sections = list.sections.filter(section => section.source === 't3'
     ? section.availability === 'directory' && section.environments.length > 0
-    : !devGroups)
-  return <div ref={toolsRoot} className="grid min-w-0 gap-6" data-session-catalog={executorId ?? 'all'}>
-    {filter}
-    {source === 'all' || source === 't3' ? <LocalT3Sessions executorId={executorId} key={executorId} /> : null}
-    {executorId && (source === 'all' || source === 't3') ? <Suspense fallback={<p>{t('sessions.loading')}</p>}>
-      <ExecutionIssuerDoorway executorId={executorId} windows={windows} />
-    </Suspense> : null}
-    {source === 'all' || source === 't3'
-      ? <RetainedImportDoorway executorId={executorId} onOpen={() => setSource('t3')} /> : null}
-    <QueryState query={list.query} loadingLabel={t('sessions.loading')} errorLabel={t('sessions.error')}>
-      {() => <>{devGroups && list.sections.some(section => section.availability === 'reported') &&
-        (['working', 'settled'] as const).map(group => {
-          const rows = devGroups[group]
-          if (group === 'settled' && !rows.length) return null
-          const title = dev(`sections.${group}`)
-          const identity = (task: (typeof rows)[number]) => ({
-            executorId: task.computerId, sessionId: task.id, source: task.source,
-          })
-          return <Section key={group} title={title}>
-            <DataTable columns={[{ key: 'title', header: t('sessions.title'), render: task =>
-              <DevSessionLabel now={now} showIcon task={task} /> }]}
-              empty={<p>{dev('home.nothing')}</p>} expandable={false} label={title} layout="fixed"
-              onRowClick={task => void navigate(sessionCatalogPath(identity(task), home))}
-              rowActionLabel={task => t('sessions.open', { title: task.title })}
-              rowKey={task => nativeSessionCatalogKey(identity(task))} rows={rows} />
-          </Section>
-        })}
-        {sections.map(section => <Section key={section.source} title={t(`catalog.sources.${section.source}`)}>
-        {section.availability === 'unavailable' ? <p role="status" className="text-sm text-[color:var(--tx2)]">
-          {t('catalog.t3Unavailable')}
-        </p> : section.availability === 'directory' ? <Suspense fallback={<p>{t('sessions.loading')}</p>}>
-          <T3CatalogDirectory section={section} home={home} />
-        </Suspense> : <>
-          <p className="text-sm text-[color:var(--tx3)]">{t('catalog.reported')}</p>
-          <DataTable<NativeSessionCatalogRow>
-            columns={[
-              { key: 'title', header: t('sessions.title'), render: row => <span className="block min-w-0">
-                <span className="block truncate font-medium" title={row.title}>{row.title}</span>
-                <span className="block truncate text-sm text-[color:var(--tx3)]">{[
-                  executorId ? null : row.executorLabel, t(`catalog.sources.${row.source}`),
-                  row.shared ? t('sessions.shared') : t('sessions.yours'),
-                ].filter(Boolean).join(' · ')}</span>
-                <span className="block text-sm text-[color:var(--tx2)]">{sessionStatusSentence(row.status).label}</span>
-                {row.pending ? <span className="block text-sm text-[color:var(--tx2)]">
-                  {dev(row.pending.answerable ? `row.pending.${row.pending.kind}` : 'row.pendingElsewhere',
-                    { program: t(`catalog.sources.${row.source}`) })}
-                </span> : null}
-                {rowDetail?.(row)}
-              </span> },
-              ...(rowActions ? [{ key: 'actions', header: t('catalog.actions'), render: rowActions }] : []),
-            ]}
-            empty={<p>{t('catalog.emptyReported')}</p>}
-            expandable={false} label={t('catalog.list', { source: t(`catalog.sources.${section.source}`) })}
-            layout="fixed" onRowClick={row => void navigate(sessionCatalogPath(row, home))}
-            rowActionLabel={row => t('sessions.open', { title: row.title })}
-            rowKey={nativeSessionCatalogKey} rows={section.rows} />
-        </>}
-      </Section>)}
-        {list.hasMore ? <button className="admin-button admin-button-secondary justify-self-start"
-          disabled={list.loadingMore} onClick={list.loadMore} type="button">{t('catalog.more')}</button> : null}
-      </>}
-    </QueryState>
-  </div>
+    : !isDevWork)
+
+  return (
+    <div ref={toolsRoot} className="grid min-w-0 gap-6" data-session-catalog={executorId ?? 'all'}>
+      {filter}
+      {!isDevWork && (source === 'all' || source === 't3')
+        ? <LocalT3Sessions executorId={executorId} key={executorId} /> : null}
+      {executorId && (source === 'all' || source === 't3') ? (
+        <Suspense fallback={<p>{t('sessions.loading')}</p>}>
+          <ExecutionIssuerDoorway executorId={executorId} windows={windows} />
+        </Suspense>
+      ) : null}
+      {source === 'all' || source === 't3'
+        ? <RetainedImportDoorway executorId={executorId} onOpen={() => setSource('t3')} /> : null}
+
+      {isDevWork ? (
+        <div className="grid min-w-0 gap-4">
+          {source === 't3' || (source === 'all' && hasT3 && !hasNative) ? (
+            t3Partition && t3Partition.all.length > 0 ? (
+              <T3PartitionedSessionList partition={t3Partition} now={now} untitled={untitled} />
+            ) : (
+              <p className="text-sm text-[color:var(--tx2)]">{dev('home.nothing')}</p>
+            )
+          ) : unifiedRows.length > 0 ? (
+            <UnifiedChronologicalSessionList rows={unifiedRows} now={now} />
+          ) : list.query.isPending || localT3.isPending ? (
+            <p role="status" className="text-sm text-[color:var(--tx2)]">{t('sessions.loading')}</p>
+          ) : (
+            <p className="text-sm text-[color:var(--tx2)]">{dev('home.nothing')}</p>
+          )}
+          {list.hasMore && source !== 't3' ? (
+            <button
+              className="admin-button admin-button-secondary justify-self-start"
+              disabled={list.loadingMore}
+              onClick={list.loadMore}
+              type="button"
+            >
+              {t('catalog.more')}
+            </button>
+          ) : null}
+        </div>
+      ) : (
+        <QueryState query={list.query} loadingLabel={t('sessions.loading')} errorLabel={t('sessions.error')}>
+          {() => (
+            <>
+              {sections.map(section => (
+                <Section key={section.source} title={t(`catalog.sources.${section.source}`)}>
+                  {section.availability === 'unavailable' ? (
+                    <p role="status" className="text-sm text-[color:var(--tx2)]">{t('catalog.t3Unavailable')}</p>
+                  ) : section.availability === 'directory' ? (
+                    <Suspense fallback={<p>{t('sessions.loading')}</p>}>
+                      <T3CatalogDirectory section={section} home={home} />
+                    </Suspense>
+                  ) : (
+                    <>
+                      <p className="text-sm text-[color:var(--tx3)]">{t('catalog.reported')}</p>
+                      <DataTable<NativeSessionCatalogRow>
+                        columns={[
+                          {
+                            key: 'title',
+                            header: t('sessions.title'),
+                            render: row => (
+                              <span className="block min-w-0">
+                                <span className="block truncate font-medium" title={row.title}>{row.title}</span>
+                                <span className="block truncate text-sm text-[color:var(--tx3)]">
+                                  {[
+                                    executorId ? null : row.executorLabel,
+                                    t(`catalog.sources.${row.source}`),
+                                    row.shared ? t('sessions.shared') : t('sessions.yours'),
+                                  ].filter(Boolean).join(' · ')}
+                                </span>
+                                <span className="block text-sm text-[color:var(--tx2)]">{sessionStatusSentence(row.status).label}</span>
+                                {row.pending ? (
+                                  <span className="block text-sm text-[color:var(--tx2)]">
+                                    {dev(row.pending.answerable ? `row.pending.${row.pending.kind}` : 'row.pendingElsewhere',
+                                      { program: t(`catalog.sources.${row.source}`) })}
+                                  </span>
+                                ) : null}
+                                {rowDetail?.(row)}
+                              </span>
+                            ),
+                          },
+                          ...(rowActions ? [{ key: 'actions', header: t('catalog.actions'), render: rowActions }] : []),
+                        ]}
+                        empty={<p>{t('catalog.emptyReported')}</p>}
+                        expandable={false}
+                        label={t('catalog.list', { source: t(`catalog.sources.${section.source}`) })}
+                        layout="fixed"
+                        onRowClick={row => void navigate(sessionCatalogPath(row, home))}
+                        rowActionLabel={row => t('sessions.open', { title: row.title })}
+                        rowKey={nativeSessionCatalogKey}
+                        rows={section.rows}
+                      />
+                    </>
+                  )}
+                </Section>
+              ))}
+              {list.hasMore ? (
+                <button
+                  className="admin-button admin-button-secondary justify-self-start"
+                  disabled={list.loadingMore}
+                  onClick={list.loadMore}
+                  type="button"
+                >
+                  {t('catalog.more')}
+                </button>
+              ) : null}
+            </>
+          )}
+        </QueryState>
+      )}
+    </div>
+  )
 }

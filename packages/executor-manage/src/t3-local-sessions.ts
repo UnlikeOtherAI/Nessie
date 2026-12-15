@@ -94,17 +94,31 @@ export const readT3SessionLists = async (db: Client, encryption: EncryptionKeyRi
   if (actor.actor.actorType !== 'user' || !teamId) return []
   const ownerId = actor.actor.actorId
   const machines = await db.executor.findMany({ where: { ...await privateComputers(db, actor),
-    ...(executorId ? { id: executorId } : { t3SessionFeed: { is: { teamId, ownerId } } }) },
+    ...(executorId ? { id: executorId } : { OR: [
+      { t3SessionFeed: { is: { teamId, ownerId } } },
+      { t3ConnectHost: { not: null }, t3SessionsServiceOnly: false },
+    ] }) },
     include: { t3SessionFeed: true }, orderBy: [{ label: 'asc' }, { id: 'asc' }], take: 200 })
   const lists: T3SessionList[] = []
   for (const machine of machines) {
     if (!(await machineViewer(db, actor, machine))?.owns) continue
-    const feed = machine.t3SessionFeed
-    const enabled = feed?.teamId === teamId && feed.ownerId === ownerId
+    let feed = machine.t3SessionFeed
     const available = executorTakesWork(machine, now) && permitsSessions(machine, now)
     const serviceOnly = machine.t3SessionsServiceOnly
+    const t3Detected = Boolean(machine.t3ConnectHost) && Boolean(machine.t3ConnectObservedAt)
+      && machine.t3ConnectObservedAt! >= executorHeartbeatCutoff(now)
+    if (!feed && t3Detected && available && !serviceOnly) {
+      const requestedUntil = leaseUntil(now)
+      feed = await db.executorT3SessionFeed.upsert({
+        where: { executorId: machine.id },
+        create: { executorId: machine.id, teamId, ownerId, requestedUntil },
+        update: { requestedUntil },
+      })
+      await wakeFeed(db, machine.id)
+    }
+    const enabled = feed?.teamId === teamId && feed.ownerId === ownerId
     let snapshot = null
-    if (enabled && available && !serviceOnly) {
+    if (enabled && feed && available && !serviceOnly) {
       const renewBefore = new Date(now.getTime() + VIEW_LEASE_MS / 2)
       if (!feed.requestedUntil || feed.requestedUntil <= renewBefore) {
         const renewed = await db.executorT3SessionFeed.updateMany({
