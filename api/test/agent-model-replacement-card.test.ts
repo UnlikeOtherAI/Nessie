@@ -39,9 +39,6 @@ const seedCard = async (prisma: PrismaClient, suffix: string): Promise<Seed> => 
     },
   })
   const thread = await prisma.thread.create({ data: { channelId: channel.id, title: 'main' } })
-  const agent = await prisma.agent.create({
-    data: { name: `designer-${suffix}`, organizationId: organization.id, projectId: project.id, teamId: team.id },
-  })
   const user = await prisma.user.create({
     data: { displayName: 'presser', email: `card-commit-${suffix}@example.test` },
   })
@@ -49,7 +46,16 @@ const seedCard = async (prisma: PrismaClient, suffix: string): Promise<Seed> => 
     data: { organizationId: organization.id, role: 'member', userId: user.id },
   })
   await prisma.channelMember.create({ data: { channelId: channel.id, userId: user.id } })
-  await prisma.agent.update({ where: { id: agent.id }, data: { ownerUserId: user.id } })
+  const agent = await prisma.agent.create({
+    data: {
+      name: `designer-${suffix}`,
+      organizationId: organization.id,
+      ownerUserId: user.id,
+      projectId: project.id,
+      teamId: team.id,
+      visibility: 'private',
+    },
+  })
   const subscription = await prisma.modelSubscription.create({ data: {
     organizationId: organization.id, userId: user.id, provider: 'kimi', status: 'active',
     providerAccountId: suffix, accountLabel: 'Test plan', credentialEpoch: 1,

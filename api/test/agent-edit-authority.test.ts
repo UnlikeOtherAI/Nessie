@@ -31,6 +31,7 @@ import {
   orgId,
   publicChannelId,
   privateChannelId,
+  teamId,
   stewardUserId,
   otherMemberUserId,
   orgOwnerUserId,
@@ -460,6 +461,7 @@ dbTest('a clone never inherits a personal AI connection, even for the connection
     } })
     const source = await createAgentRecord(prisma, {
       organizationId: orgId, ownerUserId: stewardUserId, name: 'Personally funded',
+      teamId, visibility: 'private',
       provider: 'subscription/kimi', model: 'kimi-for-coding', modelSubscriptionId: subscription.id,
     })
     assert.equal(await prisma.modelSubscriptionAgentGrant.count({ where: { agentId: source.id } }), 1)

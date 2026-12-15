@@ -33,9 +33,8 @@ test('channel visibility filter allows public standard rooms and explicit member
       OR: [
         { type: 'standard', systemChannelType: null, visibility: 'public' },
         { members: { some: { userId } } },
-        { systemChannelType: 'agent_email', agentMailbox: {
-          is: mailboxReadableWhere({ organizationId, teamId, userId }),
-        } },
+        // The AND clause above enforces mailbox access for this branch and for stale channel members.
+        { systemChannelType: 'agent_email' },
       ],
     },
   )

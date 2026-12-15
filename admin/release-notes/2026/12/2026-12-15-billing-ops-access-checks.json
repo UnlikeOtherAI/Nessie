@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Verify private plan funding and mail room access",
+  "changes": [
+    "Update CI tests for private AI plan funding, clone and model replacement behavior, and mail room access."
+  ]
+}
