@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Keep one run context loader",
+  "changes": [
+    "Remove an obsolete copy of the worker run context loader. Production uses the existing loader with team and disclosure checks."
+  ]
+}
