@@ -64,7 +64,7 @@ export const ALLOWED_ERROR_NAMES: ReadonlySet<string> = new Set([
 
 const SAFE_TOKEN_RE = /^[A-Za-z0-9_.:/-]{1,80}$/
 const SAFE_ROUTE_RE = /^\/[A-Za-z0-9_.:/*-]{0,120}$/
-const SAFE_CODE_RE = /^[A-Za-z0-9_.-]{1,48}$/
+const SAFE_CODE_RE = /^(?:P\d{4}|ERR_[A-Z0-9_]{1,40}|E[A-Z0-9_]{2,32}|[A-Z][A-Z0-9_]{1,40})$/
 const SAFE_RELEASE_RE = /^[A-Za-z0-9_.@+-]{1,100}$/
 const SAFE_ENV_RE = /^[a-z0-9_-]{1,32}$/
 

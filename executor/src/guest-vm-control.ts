@@ -58,11 +58,14 @@ type PendingRequest = {
   requestId: string
 }
 
-type GuestControlEnvelope = {
-  kind: 'response'
-  payload: Buffer
-  requestId: string
-}
+const ALLOWED_VM_FAULT_CODES: ReadonlySet<string> = new Set([
+  'EXECUTOR_VM_STOPPED_WITH_ERROR',
+  'EXECUTOR_VM_GUEST_SESSION_FAILED',
+])
+
+type GuestControlEnvelope =
+  | { kind: 'response'; payload: Buffer; requestId: string }
+  | { kind: 'fault'; code: string }
 
 const decodePayload = (value: unknown): Buffer => {
   if (typeof value !== 'string' || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) {
@@ -78,7 +81,19 @@ const decodeResponse = (frame: Buffer): GuestControlEnvelope => {
   } catch {
     throw unavailable('The executor VM helper emitted an invalid control response.')
   }
-  if (!isRecord(value) || Object.keys(value).some((key) => !['kind', 'payload', 'requestId', 'version'].includes(key))) {
+  if (!isRecord(value)) {
+    throw unavailable('The executor VM helper emitted an invalid control response.')
+  }
+  if (
+    value.kind === 'fault'
+    && value.version === 1
+    && typeof value.code === 'string'
+    && ALLOWED_VM_FAULT_CODES.has(value.code)
+    && Object.keys(value).every((key) => ['code', 'kind', 'version'].includes(key))
+  ) {
+    return { kind: 'fault', code: value.code }
+  }
+  if (Object.keys(value).some((key) => !['kind', 'payload', 'requestId', 'version'].includes(key))) {
     throw unavailable('The executor VM helper emitted an invalid control response.')
   }
   if (value.kind !== 'response' || value.version !== 1 || typeof value.requestId !== 'string' || !UUID.test(value.requestId)) {
@@ -249,6 +264,17 @@ export class GuestVmControlClient {
     try {
       const value: unknown = JSON.parse(line.toString('utf8'))
       if (
+        isRecord(value)
+        && value.valid === false
+        && typeof value.code === 'string'
+        && ALLOWED_VM_FAULT_CODES.has(value.code)
+        && Object.keys(value).every((key) => ['code', 'valid'].includes(key))
+      ) {
+        reportExecutorFault('macos_vm', value.code)
+        this.close(unavailable(`The executor VM helper reported ${value.code}.`))
+        return
+      }
+      if (
         !isRecord(value)
         || Object.keys(value).some((key) => !['session', 'valid', 'workspaceAttached'].includes(key))
         || value.session !== 'ready'
@@ -280,6 +306,11 @@ export class GuestVmControlClient {
         response = decodeResponse(frame)
       } catch {
         this.protocolFault('The executor VM helper emitted an invalid control response.')
+        return
+      }
+      if (response.kind === 'fault') {
+        reportExecutorFault('macos_vm', response.code)
+        this.close(unavailable(`The executor VM helper reported ${response.code}.`))
         return
       }
       if (!this.pending || response.requestId !== this.pending.requestId) {
