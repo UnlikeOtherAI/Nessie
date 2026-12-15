@@ -5,6 +5,7 @@
   const BUILD_CHECK_INTERVAL_MS = 5 * 60 * 1000
   const RELOAD_MARKER = 'nessie.buildFreshnessReloaded'
   const ASSET_SELECTOR = 'script[src], link[rel="stylesheet"][href]'
+  const APP_SHELL_SELECTOR = 'script[src="/boot-theme.js"]'
   const APP_ENTRY_SELECTOR = 'script[type="module"][src]'
   const report = (fault) => void window.__nessieReportDesktopBridgeFault?.(fault)
 
@@ -32,7 +33,7 @@
 
   const install = () => {
     if (window.__nessieBuildFreshnessInstalled) return
-    if (!document.getElementById('root') || !document.querySelector(APP_ENTRY_SELECTOR)) return
+    if (!document.querySelector(APP_SHELL_SELECTOR)) return
     const currentSignature = assetSignatureFromDocument(document, window.location.href)
     if (!currentSignature) return
     window.__nessieBuildFreshnessInstalled = true
@@ -64,13 +65,11 @@
         let latestSignature
         try {
           const parsed = new DOMParser().parseFromString(html, 'text/html')
-          // The boot script and mount point identify the hosted shell even
-          // when an incomplete response is missing its application entry.
+          // The boot script identifies the hosted shell even when its app entry is missing.
+          if (!parsed.querySelector(APP_SHELL_SELECTOR)) return
           const entry = parsed.querySelector(APP_ENTRY_SELECTOR)
-          const root = parsed.getElementById('root')
-          if (!(root && entry) && !parsed.querySelector('script[src="/boot-theme.js"]')) return
           const baseUrl = response.url || window.location.origin
-          if (!root || !entry || !absolutePath(entry.getAttribute('src'), baseUrl)) {
+          if (!parsed.getElementById('root') || !entry || !absolutePath(entry.getAttribute('src'), baseUrl)) {
             report('build_parse')
             return
           }
