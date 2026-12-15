@@ -3,6 +3,7 @@ import { ExecutorSessionViewOffersSchema, type ExecutorSessionViewRequest } from
 import { executorApi } from './api-client.js'
 import type { CodingSessionsDaemon } from './coding-sessions-daemon.js'
 import { signExecutorDaemonPayload } from './daemon-signature.js'
+import { reportExecutorFault } from './error-reporting.js'
 import type { ExecutorLocalState } from './state-store.js'
 
 type RelayState = Pick<ExecutorLocalState, 'apiBaseUrl' | 'executorId' | 'machinePrivateKey' | 'connectionEpoch'> & {
@@ -16,7 +17,10 @@ export const createSessionViewRelay = (bridge: Pick<CodingSessionsDaemon, 'scree
   return async (state: RelayState): Promise<void> => {
     if (!state.connectionEpoch || !state.descriptor.codingSessions) return
     const frames = await Promise.all(requests.map(async (request) => ({
-      ...request, screen: await bridge.screen(request).catch(() => null),
+      ...request, screen: await bridge.screen(request).catch((error: unknown) => {
+        reportExecutorFault('daemon', 'screen_capture_failed', error)
+        return null
+      }),
     })))
     const sessions = Date.now() - lastReport > 15_000 ? await bridge.inventory() : undefined
     const payload = {

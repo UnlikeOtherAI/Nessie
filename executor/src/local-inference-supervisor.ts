@@ -1,3 +1,4 @@
+import { reportExecutorFault } from './error-reporting.js'
 import { connectExecutorLocalInference } from './local-inference-runtime.js'
 import type { LocalInferencePollOutcome } from './local-inference-host.js'
 import type { ExecutorLocalState } from './state-store.js'
@@ -28,6 +29,7 @@ export const startExecutorLocalInferenceSupervisor = async (
     desiredState = nextState
     connected = await connectLocal(stateDir, desiredState)
     pump = new LocalInferencePollPump(connected.loop, (error) => {
+      reportExecutorFault('local_inference', 'poll_failed', error)
       console.error('[nessie-executor] local inference poll failed:', error instanceof Error ? error.message : String(error))
     })
     desiredState = connected.state
@@ -35,7 +37,8 @@ export const startExecutorLocalInferenceSupervisor = async (
   }
   try {
     await connect(state)
-  } catch {
+  } catch (error) {
+    reportExecutorFault('local_inference', 'connect_failed', error)
     // Local inference is an optional sibling of the paired executor. Its
     // policy/route may be unavailable while browser, command and MCP work must
     // remain live; the regular daemon loop will retry this bounded operation.
@@ -50,10 +53,12 @@ export const startExecutorLocalInferenceSupervisor = async (
           const live = connected
           if (!live) return
           await live.loop.heartbeat()
-        } catch {
-          await pump?.stop()
+        } catch (error) {
+          reportExecutorFault('local_inference', 'heartbeat_failed', error)
+          const failedPump = pump
           pump = null
           connected = null
+          await failedPump?.stop()
         }
       },
       poll: async () => {
@@ -64,7 +69,8 @@ export const startExecutorLocalInferenceSupervisor = async (
       reconnect: async (nextState) => {
         try {
           return await connect(nextState)
-        } catch {
+        } catch (error) {
+          reportExecutorFault('local_inference', 'connect_failed', error)
           connected = null
           return nextState
         }
