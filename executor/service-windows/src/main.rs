@@ -91,9 +91,24 @@ fn secure_state_root() -> Result<(), String> {
     Err("Nessie Executor secures its state root on Windows only.".to_owned())
 }
 
+fn fault(stage: &'static str, code: &'static str, os_code: Option<i32>) {
+    nessie_executor_telemetry::capture_fault(COMPONENT, stage, code, os_code);
+}
+
+const COMPONENT: nessie_executor_telemetry::Component =
+    nessie_executor_telemetry::Component::WindowsService;
+
 fn main() {
+    let _telemetry = nessie_executor_telemetry::init(COMPONENT, env!("CARGO_PKG_VERSION"));
     let arguments: Vec<String> = std::env::args().skip(1).collect();
-    let outcome = match parse_mode(&arguments) {
+    let mode = parse_mode(&arguments);
+    let stage = match &mode {
+        Ok(Mode::RunService) => None, // The SCM boundary reports its own stage.
+        Ok(Mode::JoinHypervAdministrators) => Some("join_hyperv_alias"),
+        Ok(Mode::SecureStateRoot) => Some("installer_state_root"),
+        Err(_) => None, // Invocation mistakes are not service faults.
+    };
+    let outcome = match mode {
         Ok(Mode::RunService) => service::run(),
         Ok(Mode::JoinHypervAdministrators) => hyperv::join_hyperv_administrators(),
         Ok(Mode::SecureStateRoot) => secure_state_root(),
@@ -103,7 +118,11 @@ fn main() {
         // A custom action reads the exit code; the SCM reads the service status.
         // Either way the reason belongs on stderr rather than in a dialog no
         // unattended install would ever show.
+        if let Some(stage) = stage {
+            fault(stage, "startup_refused", None);
+        }
         eprintln!("{reason}");
+        nessie_executor_telemetry::flush();
         std::process::exit(1);
     }
 }

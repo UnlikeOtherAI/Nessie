@@ -19,7 +19,7 @@ pub(crate) fn valid_uuid(value: &str) -> bool {
 
 pub(crate) fn fsync_directory(fd: RawFd) -> Result<(), NativeError> {
     if unsafe { libc::fsync(fd) } != 0 {
-        return Err(NativeError::new("EXECUTOR_PROMOTION_IO_FAILURE"));
+        return Err(NativeError::last_os("EXECUTOR_PROMOTION_IO_FAILURE", "promotion_fsync"));
     }
     Ok(())
 }
@@ -29,7 +29,7 @@ fn controlled_directory(fd: RawFd, expected_device: u64) -> Result<OwnedFd, Nati
     let metadata = File::from(
         directory
             .try_clone()
-            .map_err(|_| NativeError::new("EXECUTOR_PROMOTION_IO_FAILURE"))?,
+            .map_err(|error| NativeError::io("EXECUTOR_PROMOTION_IO_FAILURE", "promotion_directory_dup", error))?,
     )
     .metadata()?;
     if device != expected_device
@@ -62,7 +62,7 @@ pub(crate) fn create_directory_at(
 ) -> Result<OwnedFd, NativeError> {
     let name_c = c_string(name)?;
     if unsafe { libc::mkdirat(parent, name_c.as_ptr(), 0o700) } != 0 {
-        return Err(NativeError::new("EXECUTOR_PROMOTION_JOURNAL_INVALID"));
+        return Err(NativeError::last_os("EXECUTOR_PROMOTION_JOURNAL_INVALID", "promotion_journal_mkdir"));
     }
     let directory = open_directory_at(parent, name, root_device)?;
     controlled_directory(directory.as_raw_fd(), root_device)
@@ -91,7 +91,7 @@ pub(crate) fn write_new_file(parent: RawFd, name: &str, bytes: &[u8]) -> Result<
         )
     };
     if descriptor < 0 {
-        return Err(NativeError::new("EXECUTOR_PROMOTION_JOURNAL_INVALID"));
+        return Err(NativeError::last_os("EXECUTOR_PROMOTION_JOURNAL_INVALID", "promotion_create"));
     }
     let mut file = unsafe { File::from_raw_fd(descriptor) };
     file.write_all(bytes)?;
@@ -145,7 +145,7 @@ pub(crate) fn copy_file(
         )
     };
     if descriptor < 0 {
-        return Err(NativeError::new("EXECUTOR_PROMOTION_JOURNAL_INVALID"));
+        return Err(NativeError::last_os("EXECUTOR_PROMOTION_JOURNAL_INVALID", "promotion_copy_create"));
     }
     let mut destination = unsafe { File::from_raw_fd(descriptor) };
     let mut buffer = [0_u8; COPY_BUFFER_BYTES];
@@ -202,7 +202,7 @@ pub(crate) fn rename_without_replace(
         )
     };
     if result != 0 {
-        return Err(NativeError::new("EXECUTOR_PROMOTION_CONFLICT"));
+        return Err(NativeError::last_os("EXECUTOR_PROMOTION_CONFLICT", "promotion_rename"));
     }
     fsync_directory(source_parent)?;
     if source_parent != destination_parent {
@@ -228,7 +228,7 @@ pub(crate) fn remove_file_if_matches(
         return Err(NativeError::new("EXECUTOR_PROMOTION_RECOVERY_REQUIRED"));
     }
     if unsafe { libc::unlinkat(parent, name_c.as_ptr(), 0) } != 0 {
-        return Err(NativeError::new("EXECUTOR_PROMOTION_RECOVERY_REQUIRED"));
+        return Err(NativeError::last_os("EXECUTOR_PROMOTION_RECOVERY_REQUIRED", "promotion_unlink"));
     }
     fsync_directory(parent)
 }
@@ -236,12 +236,13 @@ pub(crate) fn remove_file_if_matches(
 pub(crate) fn directory_entries(fd: RawFd) -> Result<Vec<String>, NativeError> {
     let duplicated = unsafe { libc::fcntl(fd, libc::F_DUPFD_CLOEXEC, 3) };
     if duplicated < 0 {
-        return Err(NativeError::new("EXECUTOR_PROMOTION_IO_FAILURE"));
+        return Err(NativeError::last_os("EXECUTOR_PROMOTION_IO_FAILURE", "promotion_readdir_dup"));
     }
     let directory = unsafe { libc::fdopendir(duplicated) };
     if directory.is_null() {
+        let error = NativeError::last_os("EXECUTOR_PROMOTION_IO_FAILURE", "promotion_fdopendir");
         unsafe { libc::close(duplicated) };
-        return Err(NativeError::new("EXECUTOR_PROMOTION_IO_FAILURE"));
+        return Err(error);
     }
     let mut entries = Vec::new();
     loop {

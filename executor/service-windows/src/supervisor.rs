@@ -13,7 +13,6 @@
 
 use std::{
     collections::{BTreeMap, BTreeSet},
-    io::{Read, Write},
     path::PathBuf,
     process::{Child, ChildStdin, Command, Stdio},
     thread::sleep,
@@ -40,6 +39,7 @@ pub(crate) const COMMAND_TIMEOUT: Duration = Duration::from_secs(120);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const RETRY_INITIAL: Duration = Duration::from_secs(5);
 const RETRY_MAX: Duration = Duration::from_secs(300);
+const CRASH_LOOP_WINDOW: Duration = Duration::from_secs(60);
 
 pub(crate) struct ManagedDaemon {
     child: Child,
@@ -47,6 +47,7 @@ pub(crate) struct ManagedDaemon {
     /// releases the durable daemon lease. It has to be droppable while the child
     /// is still held, because closing it *is* the stop request.
     parent_liveness: Option<ChildStdin>,
+    started_at: Instant,
 }
 
 pub(crate) struct PendingConnection {
@@ -60,6 +61,7 @@ pub struct Supervisor {
     pub(crate) desired: BTreeSet<String>,
     retry_after: BTreeMap<String, Instant>,
     retry_delay: BTreeMap<String, Duration>,
+    recent_exit: BTreeSet<String>,
     pub(crate) root: PathBuf,
     runtime: VerifiedRuntime,
 }
@@ -102,6 +104,10 @@ pub(crate) fn parse_fingerprint(output: &str) -> Option<String> {
     })
 }
 
+pub(crate) fn report_lease_failure(os_code: Option<i32>) {
+    crate::fault("daemon_lease", "lease_inspection_failed", os_code);
+}
+
 impl Supervisor {
     pub fn new(root: PathBuf, runtime: VerifiedRuntime) -> Self {
         Self {
@@ -110,6 +116,7 @@ impl Supervisor {
             desired: BTreeSet::new(),
             retry_after: BTreeMap::new(),
             retry_delay: BTreeMap::new(),
+            recent_exit: BTreeSet::new(),
             root,
             runtime,
         }
@@ -133,103 +140,37 @@ impl Supervisor {
         command
     }
 
-    /// Runs one packaged command to completion. Its output is never captured or
-    /// reported: a refusal names what was refused, never what a child printed.
-    pub(crate) fn run_to_completion(
-        &self,
-        arguments: Vec<String>,
-        refusal: &str,
-    ) -> Result<(), String> {
-        let mut child = self
-            .command()
-            .args(arguments)
-            .spawn()
-            .map_err(|_| "Nessie Executor could not start its packaged command.".to_owned())?;
-        match wait_bounded(&mut child, COMMAND_TIMEOUT)? {
-            Some(0) => Ok(()),
-            Some(_) => Err(refusal.to_owned()),
-            None => {
-                // A wedged one-shot command is not a daemon with guests to tear
-                // down, and it must not hold the control pipe open forever.
-                let _ = child.kill();
-                Err(refusal.to_owned())
-            }
-        }
-    }
-
-    /// Runs a one-shot command that reads its payload from stdin. Used for
-    /// `configure --configuration-input-stdin` so the whole policy travels on a
-    /// pipe, never in a process list.
-    pub(crate) fn run_to_completion_with_input(
-        &self,
-        arguments: Vec<String>,
-        input: serde_json::Value,
-        refusal: &str,
-    ) -> Result<(), String> {
-        let mut child = self
-            .command()
-            .args(arguments)
-            .stdin(Stdio::piped())
-            .spawn()
-            .map_err(|_| "Nessie Executor could not start its packaged command.".to_owned())?;
-        let mut standard_input = child.stdin.take().ok_or_else(|| {
-            "Nessie Executor could not provide the configuration input securely.".to_owned()
-        })?;
-        let bytes = serde_json::to_vec(&input)
-            .map_err(|_| "Nessie Executor could not prepare the configuration input.".to_owned())?;
-        standard_input.write_all(&bytes).map_err(|_| {
-            "Nessie Executor could not provide the configuration input securely.".to_owned()
-        })?;
-        drop(standard_input);
-        match wait_bounded(&mut child, COMMAND_TIMEOUT)? {
-            Some(0) => Ok(()),
-            Some(_) => Err(refusal.to_owned()),
-            None => {
-                let _ = child.kill();
-                Err(refusal.to_owned())
-            }
-        }
-    }
-
-    /// Runs a one-shot command and returns its stdout. Used for `describe`,
-    /// whose credential-free JSON is handed straight back to the tray.
-    pub(crate) fn run_to_completion_with_output(
-        &self,
-        arguments: Vec<String>,
-        refusal: &str,
-    ) -> Result<String, String> {
-        let mut child = self
-            .command()
-            .args(arguments)
-            .stdout(Stdio::piped())
-            .spawn()
-            .map_err(|_| "Nessie Executor could not start its packaged command.".to_owned())?;
-        let outcome = wait_bounded(&mut child, COMMAND_TIMEOUT)?;
-        let mut stdout = String::new();
-        if let Some(mut pipe) = child.stdout.take() {
-            let _ = pipe.read_to_string(&mut stdout);
-        }
-        match outcome {
-            Some(0) => Ok(stdout),
-            Some(_) => Err(refusal.to_owned()),
-            None => {
-                let _ = child.kill();
-                Err(refusal.to_owned())
-            }
-        }
-    }
-
     fn child_status(&mut self, executor_id: &str) -> &'static str {
-        let running = matches!(
-            self.children
-                .get_mut(executor_id)
-                .map(|daemon| daemon.child.try_wait()),
-            Some(Ok(None))
-        );
-        if running {
-            "running"
-        } else {
-            "stopped"
+        let Some(daemon) = self.children.get_mut(executor_id) else {
+            return "stopped";
+        };
+        match daemon.child.try_wait() {
+            Ok(None) => "running",
+            Ok(Some(status)) => {
+                let rapid = daemon.started_at.elapsed() < CRASH_LOOP_WINDOW;
+                let stopping = daemon.parent_liveness.is_none() || !self.desired.contains(executor_id);
+                if !stopping {
+                    let code = if rapid && self.recent_exit.contains(executor_id) {
+                        "daemon_crash_loop"
+                    } else {
+                        "daemon_unexpected_exit"
+                    };
+                    crate::fault("daemon_exit", code, status.code());
+                    self.recent_exit.insert(executor_id.to_owned());
+                }
+                self.children.remove(executor_id);
+                if !stopping {
+                    self.schedule_retry(executor_id, Instant::now());
+                }
+                "stopped"
+            }
+            Err(error) => {
+                if daemon.parent_liveness.is_some() && self.desired.contains(executor_id) {
+                    crate::fault("daemon_wait", "daemon_inspection_failed", error.raw_os_error());
+                }
+                // An inspection error cannot prove the current child is gone.
+                "running"
+            }
         }
     }
 
@@ -240,7 +181,7 @@ impl Supervisor {
     pub fn status(&mut self, executor_id: &str) -> Result<String, String> {
         let state_dir = self.state_dir(executor_id)?;
         let local = self.child_status(executor_id);
-        if local == "stopped" && unowned_daemon_is_stopping(&state_dir) {
+        if local == "stopped" && unowned_daemon_is_stopping(&state_dir, report_lease_failure) {
             return Ok("stopping".to_owned());
         }
         if local == "stopped"
@@ -293,7 +234,7 @@ impl Supervisor {
 
     fn start_due(&mut self, executor_id: &str) -> Result<String, String> {
         let state_dir = self.state_dir(executor_id)?;
-        if unowned_daemon_is_stopping(&state_dir) {
+        if unowned_daemon_is_stopping(&state_dir, report_lease_failure) {
             return Err(
                 "The prior daemon is still tearing down. Wait for it to finish before starting again."
                     .to_owned(),
@@ -326,7 +267,10 @@ impl Supervisor {
         command.stdin(Stdio::piped());
         let mut child = command
             .spawn()
-            .map_err(|_| "Nessie Executor could not start the executor daemon.".to_owned())?;
+            .map_err(|error| {
+                crate::fault("daemon_spawn", "daemon_launch_failed", error.raw_os_error());
+                "Nessie Executor could not start the executor daemon.".to_owned()
+            })?;
         let parent_liveness = child
             .stdin
             .take()
@@ -336,6 +280,7 @@ impl Supervisor {
             ManagedDaemon {
                 child,
                 parent_liveness: Some(parent_liveness),
+                started_at: Instant::now(),
             },
         );
         Ok("running".to_owned())
@@ -357,7 +302,16 @@ impl Supervisor {
                         let _ = connection.child.kill();
                         Some(false)
                     }
-                    Ok(None) | Err(_) => None,
+                    Ok(None) => None,
+                    Err(error) => {
+                        crate::fault("connect_wait", "daemon_inspection_failed", error.raw_os_error());
+                        if now.duration_since(connection.started_at) >= CONNECT_TIMEOUT {
+                            let _ = connection.child.kill();
+                            Some(false)
+                        } else {
+                            None
+                        }
+                    }
                 });
             let Some(connected) = outcome else {
                 continue;
@@ -380,13 +334,6 @@ impl Supervisor {
             }
         }
         let desired: Vec<String> = self.desired.iter().cloned().collect();
-        for executor_id in &desired {
-            let had_daemon = self.children.contains_key(executor_id);
-            if had_daemon && self.child_status(executor_id) == "stopped" {
-                self.children.remove(executor_id);
-                self.schedule_retry(executor_id, now);
-            }
-        }
         let due: Vec<String> = desired
             .iter()
             .filter(|executor_id| {
@@ -428,6 +375,7 @@ impl Supervisor {
         self.desired.remove(executor_id);
         self.retry_after.remove(executor_id);
         self.retry_delay.remove(executor_id);
+        self.recent_exit.remove(executor_id);
         if let Some(mut connection) = self.connections.remove(executor_id) {
             let _ = connection.child.kill();
         }
@@ -465,6 +413,7 @@ impl Supervisor {
         self.desired.clear();
         self.retry_after.clear();
         self.retry_delay.clear();
+        self.recent_exit.clear();
         for daemon in self.children.values_mut() {
             daemon.parent_liveness.take();
         }

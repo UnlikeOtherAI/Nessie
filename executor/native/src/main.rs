@@ -22,6 +22,23 @@ use protocol::{
 };
 use std::env;
 
+const COMPONENT: nessie_executor_telemetry::Component =
+    nessie_executor_telemetry::Component::NativeHelper;
+
+fn report(stage: &'static str, error: &NativeError) {
+    // Conflicts, invalid input and unsupported commands are ordinary refusals.
+    if error.code == "EXECUTOR_PROMOTION_CONFLICT"
+        && (error.os_code.is_none() || error.os_code == Some(libc::EEXIST))
+    {
+        return;
+    }
+    if !matches!(error.code, "EXECUTOR_NATIVE_UNSUPPORTED_PLATFORM"
+        | "EXECUTOR_PROMOTION_UNSAFE_PATH"
+        | "EXECUTOR_PROMOTION_MANIFEST_INVALID" | "EXECUTOR_JOB_PARENT_GONE") {
+        nessie_executor_telemetry::capture_fault(COMPONENT, error.stage.unwrap_or(stage), error.code, error.os_code);
+    }
+}
+
 fn respond(response: &PreflightResponse) {
     let encoded = serde_json::to_string(response).expect("response is serializable");
     println!("{encoded}");
@@ -78,8 +95,8 @@ fn run(command: &Command) -> Result<(), NativeError> {
     match command {
         // The program owns stdout and the exit code from here on, so the
         // helper says nothing on success and leaves with the program's code.
-        Command::JobRun(argv) => std::process::exit(job_run::run(argv)?),
-        Command::TerminalRun(argv) => std::process::exit(terminal_run::run(argv)?),
+        Command::JobRun(argv) => exit_with_child(job_run::run(argv)?),
+        Command::TerminalRun(argv) => exit_with_child(terminal_run::run(argv)?),
         Command::WorkspacePreflight => run_preflight(),
         Command::WorkspaceApply => run_promotion(),
         Command::SecureDirectory(path) => {
@@ -155,15 +172,32 @@ fn reject(command: Option<&Command>, error: &NativeError) {
     }
 }
 
+fn exit_with_child(code: i32) -> ! {
+    nessie_executor_telemetry::flush();
+    std::process::exit(code);
+}
+
 fn main() {
+    let _telemetry = nessie_executor_telemetry::init(COMPONENT, env!("CARGO_PKG_VERSION"));
     let arguments: Vec<String> = env::args().skip(1).collect();
     let outcome = match parse_command(&arguments) {
         Ok(command) => run(&command).map_err(|error| (Some(command), error)),
         Err(error) => Err((None, error)),
     };
     if let Err((command, error)) = outcome {
+        let stage = match command.as_ref() {
+            Some(Command::JobRun(_)) => Some("job_run"),
+            Some(Command::TerminalRun(_)) => Some("conpty"),
+            Some(Command::WorkspacePreflight) => Some("workspace_preflight"),
+            Some(Command::WorkspaceApply) => Some("workspace_promotion"),
+            Some(_) => Some("state_security"),
+            None => None,
+        };
+        if let Some(stage) = stage {
+            report(stage, &error);
+        }
         reject(command.as_ref(), &error);
         let refused = matches!(command, Some(Command::JobRun(_)));
-        std::process::exit(if refused { JOB_RUN_REFUSED_EXIT_CODE } else { 1 });
+        exit_with_child(if refused { JOB_RUN_REFUSED_EXIT_CODE } else { 1 });
     }
 }

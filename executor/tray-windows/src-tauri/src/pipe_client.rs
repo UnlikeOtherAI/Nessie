@@ -110,7 +110,10 @@ mod imp {
                 }
                 ERROR_FILE_NOT_FOUND => return Err(SERVICE_NOT_RUNNING.to_owned()),
                 ERROR_ACCESS_DENIED => return Err(NOT_ADMITTED.to_owned()),
-                _ => return Err("the service could not be reached".to_owned()),
+                code => {
+                    crate::fault("service_pipe_open", "tray_dispatch_failed", Some(code as i32));
+                    return Err("the service could not be reached".to_owned());
+                }
             }
         }
         Err("the service is busy — try again in a moment".to_owned())
@@ -126,10 +129,14 @@ mod imp {
             .map_err(|_| "the control request could not be prepared".to_owned())?;
         line.push('\n');
         let wrote = (&*file).write_all(line.as_bytes()).and_then(|()| (&*file).flush());
-        let response = if wrote.is_ok() {
-            read_one_response(&*file)
-        } else {
-            Err("the service closed the connection".to_owned())
+        let response = match wrote {
+            Ok(()) => read_one_response(&*file),
+            Err(error) => {
+                if !matches!(error.kind(), std::io::ErrorKind::BrokenPipe | std::io::ErrorKind::NotConnected) {
+                    crate::fault("service_pipe_write", "tray_dispatch_failed", error.raw_os_error());
+                }
+                Err("the service closed the connection".to_owned())
+            }
         };
         unsafe { CloseHandle(handle) };
         response
