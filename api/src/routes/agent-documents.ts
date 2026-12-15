@@ -182,7 +182,8 @@ export const registerAgentDocumentRoutes = (
       if (error !== versionReadDenied) throw error
     }
 
-    const files = canonicalCore ? await pendingCoreFiles(prisma, agent.organizationId, agentId, viewer) : []
+    const files = canonicalCore
+      ? await pendingCoreFiles(prisma, actorContext.tenant.organizationId, agent.id, viewer) : []
     const long = canonicalCore && canonicalCore.estimatedTokens > agentCoreTokenBudget()
     return createApiResponse(AgentDocumentsResponseSchema.parse({
       ...(canonicalCore
