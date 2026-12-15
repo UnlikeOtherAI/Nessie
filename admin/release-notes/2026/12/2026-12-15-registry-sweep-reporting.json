@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Report errors from the active registry refresh",
+  "changes": [
+    "Report failures in the worker's startup and scheduled catalog refreshes through the shared error reporter."
+  ]
+}
