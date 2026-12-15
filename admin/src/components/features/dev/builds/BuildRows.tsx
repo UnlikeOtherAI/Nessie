@@ -62,8 +62,7 @@ export const BuildRows = ({ jobs, title, highlight }: {
   const open = useOpenRoute()
   const name = (job: DevBuild) => job.name || t('build.command')
   const step = (job: DevBuild) => {
-    const current = job.steps.findIndex(s => s.status === 'running')
-    if (current >= 0) return [job.steps[current]?.name, (current + 1) + '/' + job.steps.length].filter(Boolean).join(' · ')
+    if (job.currentStep) return job.currentStep + '/' + job.stepCount
     return job.reasons[0] ? t(`build.reason.${job.reasons[0].kind}`) : t(`build.phase.${job.phase}`)
   }
   const activity = (job: DevBuild) => <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

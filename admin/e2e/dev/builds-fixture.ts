@@ -41,7 +41,7 @@ export const answerBuilds = (url: string, init: RequestInit | undefined, params:
   { ...worker, id: 'other', visibleBuilds: 0, label: 'Linux', executorId: null, state: 'silent', reportedAt: now - 360_000, free: null, reserved: null }]
   const build = (n: number, cpu: number, memory: number): DevBuild => ({
     projectId: '11111111-0000-4000-8000-000000000003', attempt: null, sessionId: null, outcome: null,
-    stepOffset: 0, stepCount: n === 3 ? 0 : 2, reviewable: Boolean(target && scenario !== 'readonly'),
+    currentStep: n === 3 ? null : 2, stepOffset: 0, stepCount: n === 3 ? 0 : 2, reviewable: Boolean(target && scenario !== 'readonly'),
     id: id(n), name: n === 1 ? 'api-test-agents' : 'desktop-bundle', project: 'Nessie', machineId: worker.id,
     createdAt: start - 40_000, startedAt: start, phase: 'executing', sign: n === 1 ? 'idle' : 'running',
     observedAt: now, reportedAt: now, lastStepChangeAt: start + 50_000, exitedAt: null, releasedAt: null,

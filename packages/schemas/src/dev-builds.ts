@@ -18,7 +18,7 @@ export const DevBuildSchema = z.object({
   machineId: z.string().nullable(), sessionId: z.string().regex(/^ses_[a-f0-9]{32}$/).nullable(),
   attempt: z.object({ id: z.string().regex(/^att_[a-f0-9]{32}$/), generation: stamp }).strict().nullable(),
   outcome: z.enum(['succeeded', 'failed', 'cancelled', 'timed_out', 'resource_exhausted', 'infra_interrupted', 'rejected']).nullable(),
-  stepCount: stamp, stepOffset: stamp, reviewable: z.boolean(),
+  currentStep: stamp.nullable(), stepCount: stamp, stepOffset: stamp, reviewable: z.boolean(),
   phase: z.enum(['capturing', 'queued', 'offered', 'preparing', 'executing', 'collecting', 'cleaning', 'finished', 'quarantined']),
   sign: z.enum(['waiting', 'blocked', 'running', 'quiet', 'idle', 'unknown', 'over', 'silent', 'stopping', 'stopped', 'finished', 'cleanup']),
   createdAt: stamp, startedAt: stamp.nullable(), exitedAt: stamp.nullable(), releasedAt: stamp.nullable(),

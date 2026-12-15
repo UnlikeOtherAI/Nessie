@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { readDevBuilds } from '@nessie/executor-manage'
 import { prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { BellaConnections, BellaFleet, BellaJob, type AuthorizedActionContext } from '@nessie/schemas'
 import { runDevBuildTool } from './dev-build-tools.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
@@ -31,23 +32,29 @@ const fixture = async (mode: 'project' | 'private' | 'team' | 'pa' = 'project') 
   const channel = { id: channelId, organizationId, owningTeamId: teamId, dmKey: null,
     archivedAt: null, deletedAt: null, type: 'standard', systemChannelType: pa ? 'personal_assistant' : null,
     projectId, project: { channelRoot: pa, archivedAt: null, deletedAt: null } }
+  const triggerId = interactive ? null : randomUUID()
+  const delivery = { source: 'manual', launchRevision: '1', triggerId, status: 'delivered', visibilityRevision: null }
   const live = { id: randomUUID(), threadId, agent, thread: { channel }, triggerMessageId: messageId,
-    triggerId: interactive ? null : randomUUID(), triggerDeliveryId: interactive ? null : randomUUID(),
+    triggerId, triggerDeliveryId: interactive ? null : randomUUID(), triggerDelivery: interactive ? null : delivery,
     principalUserId: null, drainedMessageIds: [], continuationOfRunId: null, restartOfRunId: null }
   const message = { id: messageId, deletedAt: null, role: 'user', threadId, userId, metadata: { authorship: 'person' } }
   const member = { role: 'member', deactivatedAt: null }
   const trigger = { type: 'manual', config: team ? {} : { createdByUserId: userId }, agentId,
+    id: triggerId, targetChannelId: channelId, targetThreadId: threadId, agent: { ...agent, organizationId, projectId: null },
     launchRevision: '1', enabled: true, status: 'active' }
   const prisma = {
     run: { findFirst: async () => live, findUnique: async () => live },
-    agent: { findFirst: async () => agent }, agentBinding: { count: async () => 1 },
+    agent: { findFirst: async () => agent }, agentBinding: { count: async () => 1, findFirst: async () => ({ id: agentId }) },
     channel: { findFirst: async () => channel, count: async () => 1 },
     toolRegistryEntry: { count: async () => 0, findMany: async () => [] },
-    message: { findMany: async () => [message] }, project: { count: async () => 1 },
+    message: { findMany: async () => [message] }, project: { count: async () => 1, findUnique: async () => ({ teamId }) },
+    team: { findFirst: async () => ({ id: teamId }) }, thread: { findUnique: async () => ({ channelId, channel }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findUnique: async () => member, findFirst: async () => member },
     agentTrigger: { findFirst: async () => trigger, findUnique: async () => trigger },
-    agentTriggerDelivery: { findFirst: async () => ({ source: 'manual', launchRevision: '1' }) },
+    agentTriggerDelivery: { findFirst: async () => delivery },
+    $queryRaw: async () => [{ id: triggerId, hosted: false }],
+    $transaction: async (fn: (tx: unknown) => Promise<boolean>) => fn(prisma),
   }
   const context = { actorContext, agentId, agentKind: agent.agentKind, channel, consumedSources: sink, prisma,
     resolvedBuiltinToolIds: new Set([toolId]), executorCommandEncryptionSecret: 'test', runContext: { agent, channel },
@@ -84,6 +91,7 @@ test('the real read gate refuses revoked, substituted, unrelated and cross-team 
     (f: Example) => { f.message.metadata.authorship = 'bot' },
     (f: Example) => { f.message.threadId = randomUUID() },
     (f: Example) => { f.live.triggerMessageId = randomUUID() },
+    (f: Example) => { f.context.run.batchMessageIds = [randomUUID()] },
     (f: Example) => { f.context.run.interactive = false },
     (f: Example) => { f.context.run.originatingUserId = randomUUID() },
     (f: Example) => { f.channel.project.channelRoot = true },
@@ -100,6 +108,9 @@ test('the PA home keeps personal reads and a private manual trigger carries its 
   const pa = await fixture('pa')
   await pa.invoke()
   assert.equal(pa.reads[0]?.projectId, undefined)
+  pa.message.threadId = randomUUID()
+  await assert.rejects(pa.invoke)
+  assert.equal(pa.reads.length, 1)
   const scheduled = await fixture('private')
   await scheduled.invoke()
   assert.equal(scheduled.reads[0]?.actor.actor.actorId, userId)
@@ -115,4 +126,76 @@ test('a team rule cannot borrow a private owner or a missing manual invoker rece
   const privateRun = await fixture('private')
   privateRun.trigger.config = {}
   await assert.rejects(privateRun.invoke)
+})
+
+test('a live team webhook uses the bound agent alone and loses access on a changed delivery', async () => {
+  const f = await fixture('team')
+  f.trigger.type = 'webhook'
+  f.context.actorContext.actionContext.purpose = 'webhook'
+  f.live.triggerDelivery!.source = 'webhook'
+  await f.invoke()
+  assert.equal(f.reads[0]?.actor.actor.actorType, 'agent')
+  assert.deepEqual(f.reads[0]?.agentRun, { agentId, channelId, runId: f.live.id })
+  assert.equal(f.reads[0]?.unattended, true)
+  assert.equal(f.sink.list().some(s => s.scopeType === 'user'), false)
+  f.live.triggerDelivery!.launchRevision = 'changed'
+  await assert.rejects(f.invoke)
+  assert.equal(f.reads.length, 1)
+})
+
+test('a CTO read uses the private project member’s computer, principal and board grants all the way to detail', async () => {
+  const f = await fixture()
+  const id = (prefix: string) => prefix + '_' + randomUUID().replaceAll('-', '')
+  const computerId = randomUUID(), workerId = id('mch'), principalId = id('prn'), fleetId = id('flt')
+  const builderellaId = id('prj'), buildId = id('job')
+  const connections = BellaConnections.parse([{ computerId, fleetId, teamId, certificate: 'fixture', reader: 'viewer',
+    workers: [{ computerId, workerId }], projects: [{ projectId, builderellaId }, { projectId: randomUUID(), builderellaId: id('prj') }],
+    grants: [{ userId, principalIds: [principalId], control: { principalId, credentials: 'never use' } }] }])
+  const now = Date.now(), resources = { memory_bytes: 100, cpu_milli: 1000 }
+  const job = BellaJob.parse({ id: buildId, snapshot_id: 'private', project_id: builderellaId, principal_id: principalId,
+    created_at: now, phase: 'queued', cleanup: 'not_started', recipe: 'build', cancel_requested: false,
+    attempts: [], envelope: { initial: resources } })
+  let permitted = true, calls = 0
+  Object.assign(f.prisma, {
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    teamMember: { findUnique: async () => ({ role: 'member' }) },
+    teamSectionRule: { findMany: async () => [] }, executorTeamAccess: { findUnique: async () => null },
+    executor: { findMany: async () => permitted
+      ? [{ id: computerId, scopeKind: 'organization', label: 'Builder', pairingOwnerUserId: userId }] : [] },
+    project: { ...f.prisma.project, findMany: async ({ where }: { where: Record<string, unknown> }) => {
+      assert.deepEqual(where.id, { in: [projectId] })
+      assert.deepEqual(where.members, { some: { userId } })
+      assert.equal(where.visibility, undefined)
+      return [{ id: projectId, name: 'Private project' }]
+    } },
+  })
+  const read: typeof readDevBuilds = (access, target) => readDevBuilds(access, target, false, {
+    connections: async () => connections,
+    connect: async (_, credential) => {
+      assert.equal(credential, 'viewer')
+      calls++
+      return {
+        fleet: async () => BellaFleet.parse({ fleet_id: fleetId, controller_epoch: 1, server_time: now,
+          reconciling: false, machines: [] }),
+        jobs: async () => [job, { ...job, id: id('job'), principal_id: id('prn') }],
+        job: async () => job, findings: async () => ({ findings: [] }),
+      }
+    },
+  })
+  const list = async () => JSON.parse((await runDevBuildTool(f.context, toolId, {}, read)).outputPreview)
+  const page = await list()
+  assert.equal(page.status, 'partial')
+  assert.deepEqual(page.jobs.map((entry: { id: string }) => entry.id), [buildId])
+  assert.equal(page.matchingJobs, 1)
+  permitted = false
+  assert.equal((await list()).status, 'restricted')
+  assert.equal(calls, 1)
+  permitted = true
+  const detail = 'dev_build_read'
+  f.context.actorContext.actionContext.toolId = detail
+  Object.assign(f.agent.toolPolicy, { [detail]: true })
+  Object.assign(f.context, { resolvedBuiltinToolIds: new Set([detail]) })
+  const result = await runDevBuildTool(f.context, detail, { buildId }, read)
+  assert.equal(JSON.parse(result.outputPreview).reviewPath, '/dev/builds/' + buildId)
+  assert.doesNotMatch(result.outputPreview, /proof|credentials|snapshot|principal|never use/)
 })

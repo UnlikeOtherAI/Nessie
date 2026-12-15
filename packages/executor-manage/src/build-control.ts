@@ -27,5 +27,10 @@ export const dispatchStop = async (scope: BuildScope, client: Control, id: strin
   const current = projectJob(scope, fleet, null, projectWorkers(scope, fleet), job, true)
   if (!current?.stop || input.proof !== stopProof(scope, job, fleet.controller_epoch, input.observedAt)) return 'changed'
   const key = control.subscriptions.find(s => s.jobId === job.id)?.buildKey
-  return stopReceipt(await client.cancel(id, key), !!key)
+  const receipt = await client.cancel(id, key)
+  if (receipt.id !== id || receipt.principal_id !== job.principal_id || receipt.project_id !== job.project_id
+    || receipt.snapshot_id !== job.snapshot_id || receipt.environment_id
+    || currentAttempt(receipt)?.id !== currentAttempt(job)?.id
+    || currentAttempt(receipt)?.generation !== currentAttempt(job)?.generation) return 'unconfirmed'
+  return stopReceipt(receipt, !!key)
 }

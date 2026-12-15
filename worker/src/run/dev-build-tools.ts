@@ -1,7 +1,7 @@
 import { channelInTeamWhere, privateTriggerOwnerOf, triggerVisibilityOf } from '@nessie/db'
 import { readDevBuilds } from '@nessie/executor-manage'
 import { isConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
-import { BUILD_READS, buildDetail, buildListPage } from '@nessie/schemas'
+import { BUILD_READS, buildDetail, buildListPage, triggerVisibilityRevision } from '@nessie/schemas'
 import { canActorEditProjectBoards } from '@nessie/team-admin'
 import { devRunTeam } from './dev-thread-authority.js'
 import { liveRequesterOf } from './execute/requester-authority.js'
@@ -9,7 +9,7 @@ import { revalidateUnattendedTriggerRunAdmission } from './execute/scheduled-tri
 import { launchConversationScope } from './executor-host-output.js'
 import { actorContextInTeam, resolveEffectiveUserId, resolveLiveActingMember } from './pa-tools/access.js'
 import { requireDelegatedExecutorSurface } from './pa-tools/executor-human-surface.js'
-import { loadProjectOperatorFacts, projectTurnRefusal } from './project-operator-admission.js'
+import { isPersonsOwnTurn, loadProjectOperatorFacts, loadTurnMessages, projectTurnRefusal } from './project-operator-admission.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
 const denied = () => new Error('Builds are unavailable in this conversation.')
@@ -31,7 +31,8 @@ const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Prom
         ...channelInTeamWhere(teamId) } },
       agent: { organizationId, deletedAt: null } },
     select: { id: true, threadId: true, triggerId: true, triggerDeliveryId: true, triggerMessageId: true,
-      drainedMessageIds: true, principalUserId: true,
+      drainedMessageIds: true, principalUserId: true, continuationOfRunId: true, restartOfRunId: true,
+      triggerDelivery: { select: { triggerId: true, status: true, source: true, launchRevision: true, visibilityRevision: true } },
       agent: { select: { agentKind: true, teamId: true, toolPolicy: true, systemManaged: true } },
       thread: { select: { channel: { select: { projectId: true, systemChannelType: true, dmKey: true,
         project: { select: { channelRoot: true, archivedAt: true, deletedAt: true } } } } } },
@@ -54,14 +55,19 @@ const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Prom
   const base = { db, encryption, projectId }
   if (live.triggerId || live.triggerDeliveryId) {
     if (!live.triggerId || !live.triggerDeliveryId || run.interactive || consumedSources.requester()) throw denied()
-    if (!await db.agentBinding.count({ where: { agentId, channelId: channel.id } })) throw denied()
+    if (!pa && !await db.agentBinding.count({ where: { agentId, channelId: channel.id } })) throw denied()
     const trigger = await db.agentTrigger.findFirst({ where: { id: live.triggerId, agentId, enabled: true,
       retiredAt: null, targetChannelId: channel.id, targetThreadId: run.threadId },
-      select: { type: true, agentId: true, config: true } })
-    if (!trigger || !['manual', 'interval', 'scheduled', 'webhook', 'event'].includes(trigger.type)
+      select: { type: true, agentId: true, config: true, launchRevision: true } })
+    const delivery = live.triggerDelivery
+    if (!trigger || !delivery || delivery.triggerId !== live.triggerId || delivery.status !== 'delivered'
+      || !['manual', 'interval', 'scheduled', 'webhook', 'event'].includes(trigger.type)
+      || (trigger.type === 'manual' && delivery.source !== 'manual')
+      || delivery.launchRevision !== trigger.launchRevision
+      || (delivery.visibilityRevision ?? undefined) !== triggerVisibilityRevision(trigger.config)
       || await revalidateUnattendedTriggerRunAdmission(db, {
-      agent: { id: agentId }, channel, run: live,
-    }, actorContext, ctx.humanAuthorityAdmission) !== 'admitted') throw denied()
+        agent: { id: agentId }, channel, run: live, readOnly: true,
+      }, actorContext, ctx.humanAuthorityAdmission) !== 'admitted') throw denied()
     if (triggerVisibilityOf(trigger) === 'team') {
       if (userId || run.originatingUserId || actor.actorType !== 'agent' || actor.actorId !== agentId || pa) throw denied()
       return { ...base, actor: actorContextInTeam(actorContext, teamId), unattended: true,
@@ -73,13 +79,19 @@ const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Prom
     const asker = liveRequesterOf(consumedSources, actorContext)
     if (!asker || !run.interactive || asker.userId !== userId || asker.messageId !== run.messageId
       || run.originatingUserId !== userId) throw denied()
+    if (run.batchMessageIds && !run.batchMessageIds.includes(run.messageId)) throw denied()
+    const batchMessageIds = [...new Set([run.messageId, ...live.drainedMessageIds, ...(run.batchMessageIds ?? [])])]
     if (pa) {
       await requireDelegatedExecutorSurface(ctx)
+      if (!isPersonsOwnTurn({ actorId: userId, threadId: run.threadId, messageId: run.messageId, batchMessageIds,
+        run: live, resumedByUserId: run.resumedByUserId ?? null, messages: await loadTurnMessages(db, batchMessageIds) })) {
+        throw denied()
+      }
     } else {
       if (!projectId) throw denied()
       const facts = await loadProjectOperatorFacts(db, {
         actorId: userId, actorType: actor.actorType, agentId, channelId: channel.id, organizationId,
-        batchMessageIds: [...new Set([run.messageId, ...live.drainedMessageIds, ...(run.batchMessageIds ?? [])])],
+        batchMessageIds,
         effectiveUserId: actionContext.effectiveUserId ?? null, interactive: true, messageId: run.messageId,
         purpose: actionContext.purpose ?? null, resumedByUserId: run.resumedByUserId ?? null,
         runId: run.id, threadId: run.threadId,
@@ -91,7 +103,10 @@ const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Prom
   if (member.userId !== userId || member.teamId !== teamId
     || (projectId && !await canActorEditProjectBoards(db, member.actorContext, projectId))
     || !await db.channel.count({ where: { id: channel.id, organizationId, deletedAt: null, archivedAt: null,
-      ...channelInTeamWhere(teamId), OR: [{ visibility: 'public' }, { members: { some: { userId: member.userId } } }] } })) {
+      ...channelInTeamWhere(teamId), OR: [
+        ...(!pa && !live.triggerId ? [{ visibility: 'public' as const }] : []),
+        { members: { some: { userId: member.userId } } },
+      ] } })) {
     throw denied()
   }
   return { ...base, actor: member.actorContext, unattended: !!live.triggerId }
@@ -107,7 +122,7 @@ export const runDevBuildTool = async (context: BuiltinToolRuntimeContext, toolNa
   const report = await read(access, id)
   const job = report.jobs[0]
   if (id && (!job || job.id !== id)) throw new Error('Build unavailable.')
-  const result = id && job ? buildDetail(report, job) : buildListPage(report, input)
+  const result = id && job ? buildDetail(report, job, 'internal') : buildListPage(report, input)
   // A person's machine and principal grants are private even in a shared room.
   // Do not turn that access into consent to share with the entire room.
   const sink = context.consumedSources!.assembled()

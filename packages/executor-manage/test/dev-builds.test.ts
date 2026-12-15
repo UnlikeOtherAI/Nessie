@@ -222,4 +222,6 @@ test('only a fresh confirmation for the same live attempt can send one scoped re
   const proof = stopProof(shared, job, fleet.controller_epoch, now)
   assert.equal(await dispatchStop(shared, client, job.id, { ...input, proof }), 'requested')
   assert.deepEqual(sent, [[job.id, undefined], [job.id, 'consumer']])
+  const stale = { ...client, cancel: async () => ({ ...job, attempts: [{ ...job.attempts[0]!, generation: 2 }] }) }
+  assert.equal(await dispatchStop(shared, stale, job.id, { ...input, proof }), 'unconfirmed')
 })

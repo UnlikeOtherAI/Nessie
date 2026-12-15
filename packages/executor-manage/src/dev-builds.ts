@@ -99,15 +99,24 @@ const coverageMissing = (scope: BuildScope, job: BellaJob, fleet: BellaFleet) =>
     || !fleet.machines.some(m => m.id === a.machine_id)
 }
 
-export const readDevBuilds = async (context: Context, id?: string, human = false): Promise<DevBuildReport> => {
+type ReadSource = {
+  connections: typeof readBuilderellaConnections
+  connect: (connection: BellaConnection, credentials: string) =>
+    Promise<Pick<Awaited<ReturnType<typeof builderellaController>>, 'fleet' | 'jobs' | 'job' | 'findings'>>
+}
+
+const source: ReadSource = { connections: readBuilderellaConnections, connect: builderellaController }
+
+export const readDevBuilds = async (context: Context, id?: string, human = false,
+  reader: ReadSource = source): Promise<DevBuildReport> => {
   let scope: BuildScope | null = null
   try {
-    const config = (await readBuilderellaConnections()).find(c => c.teamId === context.actor.tenant.teamId)
+    const config = (await reader.connections()).find(c => c.teamId === context.actor.tenant.teamId)
     if (!config) return empty('unconfigured')
     const resolved = await resolveScope(context, config)
     if (!resolved) return empty('restricted')
     scope = resolved
-    const client = await builderellaController(config, config.reader)
+    const client = await reader.connect(config, config.reader)
     const [fleet, active, target, findings] = await Promise.all([
       client.fleet(), client.jobs().catch(() => null), id ? client.job(id) : null,
       client.findings().catch(() => null),
@@ -120,8 +129,8 @@ export const readDevBuilds = async (context: Context, id?: string, human = false
     const inventory = target ? [...jobs.filter(j => j.id !== target.id), target] : jobs
     const allowed = inventory.filter(j => !j.environment_id && resolved.projects.has(j.project_id)
       && resolved.grant.principalIds.includes(j.principal_id))
-    const streams = (target ? [target] : allowed).flatMap(j => {
-      if (!allowed.includes(j)) return []
+    const streams = allowed.flatMap(j => {
+      if (id && j.id !== id) return []
       const point = samplePoint(config.teamId, fleet, j, findings)
       return point ? [point.stream] : []
     })

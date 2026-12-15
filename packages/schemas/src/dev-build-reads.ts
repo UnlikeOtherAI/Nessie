@@ -25,7 +25,7 @@ const summary = (j: DevBuild) => ({
   id: j.id, name: j.name, project: j.project, projectId: j.projectId, workerId: j.machineId,
   phase: j.phase, sign: j.sign, outcome: j.outcome, createdAt: j.createdAt, startedAt: j.startedAt,
   cpu: j.cpu, memory: j.memory, reserved: j.reserved, quietSeconds: j.quietSeconds,
-  lastStepChangeAt: j.lastStepChangeAt, blocker: j.reasons[0]?.kind ?? null,
+  currentStep: j.currentStep, lastStepChangeAt: j.lastStepChangeAt, blocker: j.reasons[0]?.kind ?? null,
 })
 const workerSummary = (w: BuildWorker) => ({
   id: w.id, label: w.label, state: w.state, reportedAt: w.reportedAt, visibleBuilds: w.visibleBuilds,
@@ -65,12 +65,12 @@ export const buildListPage = (report: DevBuildReport, args: unknown) => {
   }
 }
 
-export const buildDetail = (report: DevBuildReport, job: DevBuild, origin?: string | null) => {
+export const buildDetail = (report: DevBuildReport, job: DevBuild, origin: string | null) => {
   const worker = report.workers.find(w => w.id === job.machineId)
   const path = '/dev/builds/' + job.id
   const result = {
     ...base(report), worker: worker ? workerSummary(worker) : null,
-    ...(job.reviewable && origin ? { reviewPath: new URL(path, origin).href } : {}),
+    ...(job.reviewable && origin ? { reviewPath: origin === 'internal' ? path : new URL(path, origin).href } : {}),
     job: {
       ...summary(job), attempt: job.attempt, sessionId: job.sessionId, releasedAt: job.releasedAt,
       exitedAt: job.exitedAt, reportedAt: job.reportedAt, requested: job.requested, released: job.released,

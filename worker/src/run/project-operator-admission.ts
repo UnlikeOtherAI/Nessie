@@ -177,7 +177,9 @@ export const projectOperatorRunInputOfJob = (
   resumedByUserId: job.resumedByUserId ?? null,
 })
 
-const MESSAGE_SELECT = { deletedAt: true, id: true, metadata: true, role: true, threadId: true, userId: true } as const
+export const loadTurnMessages = (prisma: Pick<PrismaClient, 'message'>, ids: string[]) =>
+  prisma.message.findMany({ where: { id: { in: ids } },
+    select: { deletedAt: true, id: true, metadata: true, role: true, threadId: true, userId: true } })
 
 /**
  * Every fact the verdict reads, from live rows: the agent, the room and its
@@ -207,7 +209,7 @@ export const loadProjectOperatorFacts = async (
       where: { id: input.runId },
       select: { continuationOfRunId: true, restartOfRunId: true, triggerMessageId: true },
     }),
-    prisma.message.findMany({ where: { id: { in: ids } }, select: MESSAGE_SELECT }),
+    loadTurnMessages(prisma, ids),
   ])
   return {
     agent,

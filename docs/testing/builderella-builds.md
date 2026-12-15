@@ -111,8 +111,8 @@ dialog in Dev. Only the signed-in person can submit it.
 ## Check the flow
 
 - Use the Dev fixture at `/e2e/dev/index.html?page=builds`. Try
-  `&builds=none`, `&builds=readonly`, and `&builds=changed`. The existing
-  `pnpm --filter @nessie/admin test:e2e:dev` journey exercises phone and desktop
+  `&builds=none`, `&builds=readonly`, and `&builds=changed`. The focused
+  `pnpm --filter @nessie/admin test:e2e:dev-builds` journey exercises phone and desktop
   under fixture transport. No fixture stop reaches a controller.
 - The focused `pnpm exec turbo run test:dev-builds --concurrency=1` gate checks projection, evidence, grants, trigger authority, MCP discovery, skill budgets and stop dispatch with disposable doubles.
 - Run the Turbo test:dev-machines gate with an isolated DATABASE_URL for

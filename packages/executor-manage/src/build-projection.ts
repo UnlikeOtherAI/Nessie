@@ -64,7 +64,7 @@ export const stopProof = (scope: BuildScope, job: BellaJob, epoch: number, obser
   ]))
 }
 
-const safeLabel = (text: string) => /^[\p{L}\p{N}][\p{L}\p{N}._ -]{0,79}$/u.test(text) ? text : ''
+const safeLabel = (text: string) => text.length <= 80 && /^[\p{L}\p{N}][\p{L}\p{N}._ -]{0,79}$/u.test(text) ? text : ''
 
 export const projectJob = (scope: BuildScope, fleet: BellaFleet, findings: BellaFindings | null,
   workers: BuildWorker[], job: BellaJob, human: boolean,
@@ -85,8 +85,8 @@ export const projectJob = (scope: BuildScope, fleet: BellaFleet, findings: Bella
   const quiet = job.phase === 'executing' && (kinds.has('quiet_attempt') || kinds.has('no_first_output'))
   const reportedAt = worker?.reportedAt ?? null
   const allSteps = active?.steps ?? []
-  const current = allSteps.findLastIndex(s => s.state !== 'pending')
-  const end = current < 0 ? allSteps.length : current + 1
+  let end = allSteps.length
+  while (end > 1 && allSteps[end - 1]?.state === 'pending') end--
   const steps = (detail ? allSteps.slice(Math.max(0, end - 32), end) : []).map(s => ({
     name: safeLabel(s.name), status: s.state, start: s.started_at ?? null, end: s.finished_at ?? null,
   }))
@@ -112,6 +112,7 @@ export const projectJob = (scope: BuildScope, fleet: BellaFleet, findings: Bella
     ...facts, history: detail ? history : [], id: job.id, name: safeLabel(job.recipe), project: project.slice(0, 120),
     projectId: mapping.projectId, machineId: worker?.id ?? null, stepCount: allSteps.length,
     stepOffset: detail ? Math.max(0, end - 32) : 0,
+    currentStep: allSteps[end - 1]?.state === 'running' ? end : null,
     outcome: outcome.success ? outcome.data : null,
     attempt: active ? { id: active.id, generation: active.generation } : null,
     sessionId: job.session && /^ses_[0-9a-f]{32}$/.test(job.session.id) ? job.session.id : null,
