@@ -75,6 +75,7 @@ const T3LocalSessionViewInner = ({
       api.post(
         `/api/v1/executors/${encodeURIComponent(executorId)}/t3-sessions/${encodeURIComponent(sessionId)}/send`,
         { ...payload, steer: true },
+        undefined,
         SendResultSchema,
       ),
     onSuccess: (result, variables) => {
