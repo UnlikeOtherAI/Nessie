@@ -5,8 +5,8 @@ import {
   isValidSentryDsn,
   safeCoordinate,
   safeEnvironment,
-  safeErrorCode,
   safeErrorName,
+  safeEventId,
   safeRelease,
   safeRouteTemplate,
   safeStatusCode,
@@ -63,7 +63,11 @@ const ALLOWED_EMBEDDED_ORIGINS: ReadonlySet<string> = new Set([
   'https://tauri.localhost',
 ])
 
-const BOT_UA_RE = /bot|crawler|spider|slurp|bingpreview|headlesschrome|lighthouse|pingdom|uptimerobot/i
+const BOT_UA_RE = new RegExp(
+  'bot|crawler|spider|slurp|bingpreview|headlesschrome|lighthouse|pingdom|uptimerobot'
+  + '|facebookexternalhit|googleother|applebot|bytespider|petalbot|semrushbot|ahrefsbot',
+  'i',
+)
 
 export type SafeBrowserError = {
   kind: BrowserErrorKind
@@ -132,7 +136,6 @@ export const safeBrowserError = (
     kind,
     name: safeErrorName(error),
     faultCode: meta?.faultCode ? safeToken(meta.faultCode, '') || undefined : undefined,
-    errorCode: safeErrorCode(error),
     asset,
     line: asset ? safeCoordinate(meta?.line) : undefined,
     column: asset ? safeCoordinate(meta?.column) : undefined,
@@ -219,7 +222,13 @@ const sanitizeDebugMeta = (
 }
 
 /** Final transport-boundary allowlist protecting against future SDK calls or context leaks. */
-export const redactBrowserSentryEvent = (event: Sentry.ErrorEvent): Sentry.ErrorEvent | null => {
+export const redactBrowserSentryEvent = (
+  event: Sentry.ErrorEvent,
+  hint?: Sentry.EventHint,
+): Sentry.ErrorEvent | null => {
+  if (hint && 'attachments' in hint) {
+    delete hint.attachments
+  }
   const [marker, kind, name, asset, , , faultCode] = event.fingerprint ?? []
   if (
     marker !== BROWSER_EVENT_MARKER
@@ -238,9 +247,6 @@ export const redactBrowserSentryEvent = (event: Sentry.ErrorEvent): Sentry.Error
     kind: kind as BrowserErrorKind,
     name,
     faultCode: typeof faultCode === 'string' ? safeToken(faultCode, '') || undefined : undefined,
-    errorCode: typeof rawTags['error_code'] === 'string'
-      ? safeToken(rawTags['error_code'], '') || undefined
-      : undefined,
     asset: asset === 'unknown' ? undefined : asset,
     line: safeCoordinate(frame?.lineno),
     column: safeCoordinate(frame?.colno),
@@ -262,7 +268,7 @@ export const redactBrowserSentryEvent = (event: Sentry.ErrorEvent): Sentry.Error
   const debugMeta = sanitizeDebugMeta(event.debug_meta)
   return {
     ...safeBrowserSentryEvent(safe),
-    event_id: event.event_id,
+    event_id: safeEventId(event.event_id),
     timestamp: event.timestamp,
     ...(debugMeta ? { debug_meta: debugMeta } : {}),
   }
@@ -331,13 +337,21 @@ export const installBrowserErrorReporting = (
       integrations: [],
       maxBreadcrumbs: 0,
       tracesSampleRate: 0,
-      beforeSend: redactBrowserSentryEvent,
+      transportOptions: {
+        fetchOptions: {
+          referrerPolicy: 'no-referrer',
+        },
+      },
+      beforeSend: (event, hint) => redactBrowserSentryEvent(event, hint),
     })
   }
 
   const seen = new Set<string>()
+  const fatalReserve = 2
   const report: BrowserErrorReporter = (error, kind, meta) => {
-    if (seen.size >= maxReports) return false
+    const isFatal = meta?.level === 'fatal' || kind === 'react'
+    const budget = isFatal ? maxReports + fatalReserve : maxReports
+    if (seen.size >= budget) return false
     if (isExpectedNoiseError(error, { filename: meta?.filename, statusCode: meta?.statusCode })) {
       return false
     }

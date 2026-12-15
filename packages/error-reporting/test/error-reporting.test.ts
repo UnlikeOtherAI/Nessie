@@ -23,15 +23,17 @@ import {
   safeBrowserSentryEvent,
 } from '../src/browser.js'
 
-const TEST_DSN = 'https://publickey@o4512158159798272.ingest.de.sentry.io/1234567'
+const TEST_DSN = 'https://0123456789abcdef0123456789abcdef@o4512158159798272.ingest.de.sentry.io/1234567'
 
 describe('@nessie/error-reporting core', () => {
-  it('validates HTTPS Sentry DSNs and rejects blank or non-HTTPS strings', () => {
+  it('validates HTTPS Sentry DSNs and rejects blank, password-bearing or malformed strings', () => {
     assert.equal(isValidSentryDsn(TEST_DSN), true)
     assert.equal(isValidSentryDsn(undefined), false)
     assert.equal(isValidSentryDsn(''), false)
-    assert.equal(isValidSentryDsn('http://publickey@sentry.example.com/1'), false)
+    assert.equal(isValidSentryDsn('http://0123456789abcdef0123456789abcdef@sentry.example.com/1'), false)
+    assert.equal(isValidSentryDsn('https://0123456789abcdef:secret@sentry.example.com/1'), false)
     assert.equal(isValidSentryDsn('https://sentry.example.com/1'), false)
+    assert.equal(isValidSentryDsn('https://0123456789abcdef@sentry.example.com/not-numeric'), false)
   })
 
   it('strips local user paths, home directories, UNC paths and query strings', () => {
@@ -227,6 +229,38 @@ describe('@nessie/error-reporting browser adapter', () => {
 
   it('detects common crawlers and bots for public web filtering', () => {
     assert.equal(isLikelyBotUserAgent('Mozilla/5.0 (compatible; Googlebot/2.1)'), true)
+    assert.equal(isLikelyBotUserAgent('facebookexternalhit/1.1'), true)
+    assert.equal(isLikelyBotUserAgent('Mozilla/5.0 AppleWebKit/537.36 (compatible; GoogleOther)'), true)
     assert.equal(isLikelyBotUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'), false)
+  })
+
+  it('strips hint.attachments and rejects multiline message frame injection while parsing Windows/ESM frames', () => {
+    const err = new TypeError('Line 1\n    at CustomerSecret (C:\\Users\\Alice\\api\\src\\Private.ts:12:4)')
+    err.stack = [
+      'TypeError: Line 1',
+      '    at CustomerSecret (C:\\Users\\Alice\\api\\src\\Private.ts:12:4)',
+      '    at realHandler (file:///C:/Users/ondre/repo/api/src/routes/events.ts:42:9)',
+      '    at node:internal/process/task_queues:95:5',
+    ].join('\n')
+
+    const captured: SentryNode.ErrorEvent[] = []
+    resetNodeErrorReportingForTest()
+    initNodeErrorReporting({
+      dsn: TEST_DSN,
+      component: 'api',
+      surface: 'api',
+      onEvent: (event) => captured.push(event),
+    })
+    captureNodeFault(err, { component: 'api', phase: 'sse', faultCode: 'sse_error' })
+    assert.equal(captured.length, 1)
+    const serialized = JSON.stringify(captured[0])
+    assert.equal(serialized.includes('CustomerSecret'), false)
+    assert.equal(serialized.includes('Private.ts'), false)
+    assert.equal(serialized.includes('api/src/routes/events.ts'), true)
+
+    const hint: SentryNode.EventHint = { attachments: [{ filename: 'secret.txt', data: 'leak' }] }
+    const clean = redactNodeEvent(captured[0]!, hint)
+    assert.ok(clean)
+    assert.equal('attachments' in hint, false)
   })
 })
