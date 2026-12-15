@@ -7,6 +7,7 @@ import type {
   WebViewErrorEvent,
   WebViewHttpErrorEvent,
   WebViewMessageEvent,
+  WebViewNavigationEvent,
 } from 'react-native-webview/lib/WebViewTypes'
 import { INJECTED } from '../lib/webview-inject'
 import {
@@ -28,7 +29,7 @@ type Props = {
   onError: (event: WebViewErrorEvent) => void
   onHttpError: (event: WebViewHttpErrorEvent) => void
   onLoadEnd: () => void
-  onLoadStart: () => void
+  onLoadStart: (event: WebViewNavigationEvent) => void
   onMessage: (event: WebViewMessageEvent) => void
   onContentProcessDidTerminate: (event: WebViewTerminatedEvent) => void
   onRenderProcessGone: (event: WebViewRenderProcessGoneEvent) => void

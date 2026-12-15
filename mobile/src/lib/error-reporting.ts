@@ -15,8 +15,7 @@ const faults = {
   bridge_malformed: ['bridge', 'decode'],
   bridge_handler_failed: ['bridge', 'dispatch'],
   webview_renderer_crash: ['webview', 'renderer'],
-  webview_renderer_killed: ['webview', 'renderer'],
-  webview_content_terminated: ['webview', 'renderer'],
+  webview_renderer_exhausted: ['webview', 'renderer'],
   webview_boot_exhausted: ['webview', 'boot'],
   webview_http_failed: ['webview', 'load'],
   auth_session_failed: ['sso', 'session'],
@@ -77,10 +76,12 @@ export const mobileSentryDsn = (value: string | undefined): string | undefined =
 }
 
 const bundleNames = new Set(['index.android.bundle', 'main.jsbundle'])
+const debugIdPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i
+export const mobileDistPattern = /^\d{1,12}(?:\.\d{1,12}){0,2}$/
 
 const safeBundle = (path: string | undefined): string | undefined => {
   const basename = path?.split(/[?#]/, 1)[0]?.split(/[\\/]/).pop()
-  return basename && bundleNames.has(basename) ? basename : undefined
+  return basename && bundleNames.has(basename) ? `app:///${basename}` : undefined
 }
 
 export const createMobileBeforeSend = (build: MobileBuild, now = Date.now) => {
@@ -91,7 +92,8 @@ export const createMobileBeforeSend = (build: MobileBuild, now = Date.now) => {
     fingerprintTtlMs: 60_000,
   })
 
-  return (event: ErrorEvent, hint?: { originalException?: unknown }): ErrorEvent | null => {
+  return (event: ErrorEvent, hint?: { originalException?: unknown; attachments?: unknown }): ErrorEvent | null => {
+    if (hint && 'attachments' in hint) delete hint.attachments
     const exception = event.exception?.values?.at(-1)
     if (isExpectedMobileFault(hint?.originalException ?? exception?.value)) return null
     const code = event.tags?.fault_code
@@ -114,6 +116,12 @@ export const createMobileBeforeSend = (build: MobileBuild, now = Date.now) => {
     )]
     if (!limiter.check(fingerprint.join('|')).allowed) return null
 
+    const codeFile = build.platform === 'ios' ? 'app:///main.jsbundle'
+      : build.platform === 'android' ? 'app:///index.android.bundle' : undefined
+    const bundleImage = event.debug_meta?.images?.find((image) =>
+      image.type === 'sourcemap' && image.code_file === codeFile
+      && typeof image.debug_id === 'string' && debugIdPattern.test(image.debug_id))
+
     // Rebuild from the allowlist. Do not forward contexts, breadcrumbs, spans,
     // native debug images, request data, or error text from the incoming event.
     return {
@@ -123,7 +131,11 @@ export const createMobileBeforeSend = (build: MobileBuild, now = Date.now) => {
       platform: 'javascript',
       level: exception?.mechanism?.handled === false ? 'fatal' : 'error',
       release: build.release,
+      dist: typeof event.dist === 'string' && mobileDistPattern.test(event.dist) ? event.dist : undefined,
       environment: build.environment,
+      ...(codeFile && bundleImage?.type === 'sourcemap' ? {
+        debug_meta: { images: [{ type: 'sourcemap', code_file: codeFile, debug_id: bundleImage.debug_id }] },
+      } : {}),
       tags: {
         fault_code: faultCode,
         component,

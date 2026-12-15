@@ -88,9 +88,9 @@ extension GeminiLiveClient {
             handleServerContent(serverContent)
         }
 
-        if json["setupComplete"] != nil {
-            reconnectTask?.cancel()
-            reconnectTask = nil
+        if json["setupComplete"] != nil, reconnectTask == nil, !isRotatingCredential {
+            replacementSetupTask?.cancel()
+            replacementSetupTask = nil
             reconnectAttempt = 0
             isReadyForRealtimeInput = true
             // A socket that dropped mid-answer never delivered the
@@ -124,7 +124,7 @@ extension GeminiLiveClient {
             // Google is rotating this socket, not ending the call. Resume on
             // the same credential.
             isModelSpeaking = false
-            _ = scheduleReconnect(reason: "server rotation", immediate: true)
+            _ = scheduleReconnect(immediate: true)
         }
     }
 

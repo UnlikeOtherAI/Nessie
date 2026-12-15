@@ -1,3 +1,5 @@
+import { internalAdminPath } from './admin-url'
+
 export type PushData = Record<string, unknown>
 
 /**
@@ -5,15 +7,18 @@ export type PushData = Record<string, unknown>
  * so it can never make the WebView open another origin.
  */
 export const pathFromPushData = (data: PushData): string | null => {
-  if (typeof data.url === 'string' && data.url.startsWith('/')) {
-    return data.url
-  }
+  const exactPath = internalAdminPath(data.url)
+  if (exactPath) return exactPath
   if (typeof data.channelId !== 'string' || data.channelId.length === 0) {
     return null
   }
 
-  const path = `/channels/${encodeURIComponent(data.channelId)}`
-  return typeof data.messageId === 'string' && data.messageId.length > 0
-    ? `${path}?messageId=${encodeURIComponent(data.messageId)}`
-    : path
+  try {
+    const path = `/channels/${encodeURIComponent(data.channelId)}`
+    return typeof data.messageId === 'string' && data.messageId.length > 0
+      ? `${path}?messageId=${encodeURIComponent(data.messageId)}`
+      : path
+  } catch {
+    return null
+  }
 }

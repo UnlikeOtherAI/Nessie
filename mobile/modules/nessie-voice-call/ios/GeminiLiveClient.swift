@@ -61,7 +61,8 @@ final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate {
     var onEvent: ((Event) -> Void)?
 
     // Socket state, guarded by `messageStateLock`.
-    let messageStateLock = NSLock()
+    // Frame dispatch and socket replacement call other operations on the same state.
+    let messageStateLock = NSRecursiveLock()
     var socketTask: URLSessionWebSocketTask?
     var urlSession: URLSession?
     var liveModel = ""
@@ -70,6 +71,7 @@ final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate {
     var credentialExpiresAt: Date?
     var sessionResumptionHandle: String?
     var reconnectTask: Task<Void, Never>?
+    var replacementSetupTask: Task<Void, Never>?
     var credentialRotationTask: Task<Void, Never>?
     var reconnectAttempt = 0
     var isRotatingCredential = false
@@ -159,11 +161,13 @@ final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate {
             socketTask = nil
             let session = urlSession
             urlSession = nil
+            reconnectTask?.cancel()
+            reconnectTask = nil
+            replacementSetupTask?.cancel()
+            replacementSetupTask = nil
             return (task, session)
         }
 
-        reconnectTask?.cancel()
-        reconnectTask = nil
         credentialRotationTask?.cancel()
         credentialRotationTask = nil
         isRotatingCredential = false
@@ -243,6 +247,8 @@ final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate {
         sessionResumptionHandle = nil
         reconnectTask?.cancel()
         reconnectTask = nil
+        replacementSetupTask?.cancel()
+        replacementSetupTask = nil
         credentialRotationTask?.cancel()
         credentialRotationTask = nil
         reconnectAttempt = 0
