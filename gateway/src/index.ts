@@ -1,4 +1,6 @@
+import './instrument.js'
 import { pathToFileURL } from 'node:url'
+import { captureNodeFault, getGlobalNodeReporter } from '@nessie/error-reporting/node'
 import { buildGatewayApp } from './app.js'
 import { loadGatewayConfig } from './config.js'
 import { createGatewaySender } from './sender.js'
@@ -34,6 +36,7 @@ export const startGatewayServer = async () => {
 // same `NESSIE_SHUTDOWN_TIMEOUT_MS` variable directly, with the same 25 s
 // default the API's `shutdownTimeoutMs` carries.
 const DEFAULT_SHUTDOWN_TIMEOUT_MS = 25_000
+const FLUSH_TIMEOUT_MS = 1_500
 
 export const resolveShutdownTimeoutMs = (env: NodeJS.ProcessEnv): number => {
   const raw = env.NESSIE_SHUTDOWN_TIMEOUT_MS?.trim()
@@ -58,36 +61,73 @@ export const drainGatewayServer = async (input: {
   // without wedging a real listening server.
   app: { close: () => Promise<unknown> }
   timeoutMs: number
-  exit?: (code: number) => never
+  exit?: (code: number) => void
   signal?: string
 }): Promise<void> => {
-  const exit = input.exit ?? ((code: number): never => process.exit(code))
-  const deadline = setTimeout(() => {
-    console.error(`[gateway] shutdown exceeded ${input.timeoutMs}ms; exiting`)
-    exit(1)
-  }, input.timeoutMs)
-
+  const exit = input.exit ?? ((code: number) => process.exit(code))
+  const reporter = getGlobalNodeReporter()
+  const finishBy = performance.now() + input.timeoutMs
+  const flushReserve = reporter.enabled ? Math.min(FLUSH_TIMEOUT_MS, Math.floor(input.timeoutMs / 4)) : 0
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timedOut = Symbol('drain timed out')
+  let exitCode = 0
   try {
     console.log(`[gateway] ${input.signal ?? 'shutdown'} received; draining`)
-    await input.app.close()
-    clearTimeout(deadline)
-    exit(0)
+    await Promise.race([
+      input.app.close(),
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => reject(timedOut), input.timeoutMs - flushReserve)
+      }),
+    ])
   } catch (error) {
-    clearTimeout(deadline)
-    console.error('[gateway] drain failed', error)
-    exit(1)
+    exitCode = 1
+    const timeout = error === timedOut
+    console.error(timeout ? '[gateway] shutdown drain timed out' : '[gateway] drain failed')
+    captureNodeFault(error instanceof Error ? { name: error.name, stack: error.stack } : new Error(), {
+      component: 'gateway',
+      phase: 'shutdown',
+      faultCode: timeout ? 'drain_timeout' : 'drain_failed',
+      level: 'fatal',
+    })
+  } finally {
+    clearTimeout(timer)
+  }
+  const remaining = Math.max(0, Math.floor(finishBy - performance.now()))
+  const flushMs = Math.min(FLUSH_TIMEOUT_MS, remaining)
+  try {
+    if (flushMs > 0) {
+      await Promise.race([
+        reporter.flush(flushMs),
+        new Promise<void>((resolve) => { timer = setTimeout(resolve, flushMs) }),
+      ])
+    }
+  } finally {
+    clearTimeout(timer)
+    exit(exitCode)
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const app = await startGatewayServer()
-  const timeoutMs = resolveShutdownTimeoutMs(process.env)
-  // `once`, not `on`: a second signal falls through to Node's default and kills
-  // the process rather than starting a second drain over the first.
-  process.once('SIGTERM', () => {
-    void drainGatewayServer({ app, timeoutMs, signal: 'SIGTERM' })
-  })
-  process.once('SIGINT', () => {
-    void drainGatewayServer({ app, timeoutMs, signal: 'SIGINT' })
-  })
+  try {
+    const app = await startGatewayServer()
+    const timeoutMs = resolveShutdownTimeoutMs(process.env)
+    let draining = false
+    const drain = (signal: string): void => {
+      if (draining) return
+      draining = true
+      void drainGatewayServer({ app, timeoutMs, signal })
+    }
+    process.once('SIGTERM', () => drain('SIGTERM'))
+    process.once('SIGINT', () => drain('SIGINT'))
+  } catch (error) {
+    captureNodeFault(error instanceof Error ? { name: error.name, stack: error.stack } : new Error(), {
+      component: 'gateway',
+      phase: 'startup',
+      faultCode: 'startup_failed',
+      level: 'fatal',
+    })
+    console.error('[gateway] startup failed', error)
+    await getGlobalNodeReporter().flush(FLUSH_TIMEOUT_MS)
+    process.exit(1)
+  }
 }

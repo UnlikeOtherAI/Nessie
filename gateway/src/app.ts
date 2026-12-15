@@ -1,6 +1,9 @@
 import { timingSafeEqual } from 'node:crypto'
 
+import { captureNodeFault } from '@nessie/error-reporting/node'
+import { reportPushProviderFault } from '@nessie/push'
 import Fastify from 'fastify'
+import { createProviderOutageTracker, type GatewayProvider } from './provider-outages.js'
 import type {
   GatewayConfig,
   GatewayPushPayload,
@@ -113,48 +116,70 @@ const sendTarget = async (
   payload: GatewayPushPayload,
   config: GatewayConfig,
   sender: GatewaySender,
+  availability: Map<GatewayProvider, boolean>,
 ): Promise<GatewayTargetResult> => {
-  if (target.platform === 'ios') {
-    if (!config.apns) return providerMissingResult(target.token, 'APNs')
-    try {
-      const result = await sender.sendApns({ token: target.token }, payload)
-      return {
-        token: target.token,
-        ok: result.ok,
-        deadToken: result.deadToken,
-        ...(result.error !== undefined ? { error: result.error } : {}),
-      }
-    } catch (cause) {
-      return {
-        token: target.token,
-        ok: false,
-        deadToken: false,
-        error: cause instanceof Error ? cause.message : String(cause),
-      }
-    }
+  const provider = target.platform === 'ios' ? 'apns' : 'fcm'
+  if (!config[provider]) {
+    return providerMissingResult(target.token, provider === 'apns' ? 'APNs' : 'FCM')
   }
 
-  if (!config.fcm) return providerMissingResult(target.token, 'FCM')
   try {
-    const result = await sender.sendFcm({ token: target.token }, payload)
+    const result = provider === 'apns'
+      ? await sender.sendApns({ token: target.token }, payload)
+      : await sender.sendFcm({ token: target.token }, payload)
+    const unavailable = result.failure === 'provider' || result.failure === 'transport'
+    availability.set(provider, (availability.get(provider) ?? true) && unavailable)
+    if (result.failure === 'credentials' || result.failure === 'payload') {
+      reportPushProviderFault(provider, result.failure)
+    }
     return {
       token: target.token,
       ok: result.ok,
       deadToken: result.deadToken,
       ...(result.error !== undefined ? { error: result.error } : {}),
     }
-  } catch (cause) {
+  } catch {
+    captureNodeFault(new Error(), {
+      component: 'gateway',
+      surface: 'gateway',
+      phase: 'delivery',
+      faultCode: 'unexpected_sender_error',
+      provider,
+      fingerprint: ['gateway', provider, 'unexpected_sender_error'],
+    })
     return {
       token: target.token,
       ok: false,
       deadToken: false,
-      error: cause instanceof Error ? cause.message : String(cause),
+      error: 'Push sender failed',
     }
   }
 }
 
 export const buildGatewayApp = ({ config, sender, logger = true }: BuildGatewayAppOptions) => {
   const app = Fastify({ logger })
+  const observeProvider = createProviderOutageTracker()
+
+  app.setErrorHandler((error, request, reply) => {
+    const candidate = error && typeof error === 'object' && 'statusCode' in error ? error.statusCode : undefined
+    if (typeof candidate === 'number' && candidate >= 400 && candidate < 500) return reply.send(error)
+    const statusCode = typeof candidate === 'number' && candidate >= 500 && candidate <= 599 ? candidate : 500
+
+    const route = request.routeOptions.url
+    if (route !== '/health') {
+      captureNodeFault(error instanceof Error ? { name: error.name, stack: error.stack } : new Error(), {
+        component: 'gateway',
+        surface: 'gateway',
+        phase: 'request',
+        faultCode: 'request_failed',
+        routeTemplate: route === '/v1/push' ? route : undefined,
+        statusCode,
+      })
+    }
+    return reply.status(statusCode).send({
+      error: 'Internal Server Error',
+    })
+  })
 
   app.get('/health', { config: { public: true } }, async () => ({ ok: true }))
 
@@ -175,11 +200,13 @@ export const buildGatewayApp = ({ config, sender, logger = true }: BuildGatewayA
     }
     const pushRequest = parsed.request
 
+    const availability = new Map<GatewayProvider, boolean>()
     const results = await Promise.all(
       pushRequest.targets.map((target) =>
-        sendTarget(target, pushRequest.payload, config, sender),
+        sendTarget(target, pushRequest.payload, config, sender, availability),
       ),
     )
+    for (const [provider, unavailable] of availability) observeProvider(provider, unavailable)
     const response: GatewayPushResponse = { results }
     return reply.send(response)
   })

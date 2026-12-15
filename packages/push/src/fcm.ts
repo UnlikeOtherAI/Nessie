@@ -6,9 +6,11 @@
  * {@link PushResult} (including dead-token detection).
  */
 import { buildServiceAccountJwt } from './jwt.js'
+import { pushFailure, reportPushProviderFault } from './provider-faults.js'
 import type { FetchLike } from './transport.js'
 import type {
   FcmCredentials,
+  PushFailure,
   PushPayload,
   PushResult,
   PushTarget,
@@ -20,8 +22,20 @@ const DEFAULT_TOKEN_URI = 'https://oauth2.googleapis.com/token'
 /** Refresh the access token this many ms before its stated expiry. */
 const TOKEN_EXPIRY_SKEW_MS = 60 * 1000
 
-/** FCM error statuses that mean the token is permanently invalid. */
-const DEAD_TOKEN_ERRORS = new Set(['UNREGISTERED', 'INVALID_ARGUMENT'])
+const CREDENTIAL_ERRORS = new Set([
+  'UNAUTHENTICATED', 'PERMISSION_DENIED', 'SENDER_ID_MISMATCH', 'THIRD_PARTY_AUTH_ERROR',
+])
+const PROVIDER_ERRORS = new Set(['INTERNAL', 'UNAVAILABLE', 'DEADLINE_EXCEEDED'])
+const SAFE_ERROR_STATUSES = new Set([
+  ...CREDENTIAL_ERRORS, ...PROVIDER_ERRORS, 'UNREGISTERED', 'INVALID_ARGUMENT',
+  'RESOURCE_EXHAUSTED', 'QUOTA_EXCEEDED', 'NOT_FOUND',
+])
+
+class TokenExchangeError extends Error {
+  constructor(message: string, readonly failure: PushFailure) {
+    super(message)
+  }
+}
 
 interface ServiceAccount {
   projectId: string
@@ -46,20 +60,16 @@ const defaultFetch: FetchLike = (url, init) =>
 
 /** Parse + validate the service-account JSON into the fields we need. */
 export const parseServiceAccount = (json: string): ServiceAccount => {
-  let parsed: Record<string, unknown>
+  let parsed: Record<string, unknown> | null
   try {
-    parsed = JSON.parse(json) as Record<string, unknown>
-  } catch (cause) {
-    throw new Error(
-      `FCM service-account JSON could not be parsed: ${
-        cause instanceof Error ? cause.message : String(cause)
-      }`,
-    )
+    parsed = JSON.parse(json) as Record<string, unknown> | null
+  } catch {
+    throw new Error('FCM service-account JSON could not be parsed')
   }
-  const projectId = parsed.project_id
-  const clientEmail = parsed.client_email
-  const privateKey = parsed.private_key
-  const tokenUri = parsed.token_uri
+  const projectId = parsed?.project_id
+  const clientEmail = parsed?.client_email
+  const privateKey = parsed?.private_key
+  const tokenUri = parsed?.token_uri
   if (typeof projectId !== 'string' || !projectId) {
     throw new Error('FCM service-account JSON is missing "project_id"')
   }
@@ -122,19 +132,37 @@ export const buildFcmBody = (token: string, payload: PushPayload): string => {
   return JSON.stringify({ message })
 }
 
-const parseFcmError = (body: string): string | undefined => {
-  if (!body) return undefined
+type FcmErrorDetail = { '@type'?: string; errorCode?: string; fieldViolations?: Array<{ field?: string }> }
+
+const classifyFcmResponse = (status: number, body: string): { failure: PushFailure; error: string } => {
+  let code: string | undefined
+  let tokenOnlyViolation = false
   try {
     const parsed = JSON.parse(body) as {
-      error?: { status?: unknown; message?: unknown }
+      error?: { status?: string; details?: FcmErrorDetail[] }
     }
-    const status = parsed.error?.status
-    if (typeof status === 'string') return status
-    const message = parsed.error?.message
-    return typeof message === 'string' ? message : undefined
+    code = parsed?.error?.status
+    const details = parsed?.error?.details
+    if (Array.isArray(details)) {
+      const providerCode = details.find((detail) =>
+        detail?.['@type'] === 'type.googleapis.com/google.firebase.fcm.v1.FcmError')?.errorCode
+      if (providerCode && SAFE_ERROR_STATUSES.has(providerCode)) code = providerCode
+      const violations = details
+        .filter((detail) => detail?.['@type'] === 'type.googleapis.com/google.rpc.BadRequest')
+        .flatMap((detail) => Array.isArray(detail.fieldViolations) ? detail.fieldViolations : [])
+      tokenOnlyViolation = violations.length > 0 && violations.every((item) => item?.field === 'message.token')
+    }
   } catch {
-    return undefined
+    // A non-JSON response is still classifiable by its HTTP status.
   }
+  const error = code && SAFE_ERROR_STATUSES.has(code) ? code : `FCM request failed with status ${status}`
+  if (status >= 500 || PROVIDER_ERRORS.has(error)) return { failure: 'provider', error }
+  if (status === 401 || status === 403 || CREDENTIAL_ERRORS.has(error)) return { failure: 'credentials', error }
+  if (error === 'UNREGISTERED' || (error === 'INVALID_ARGUMENT' && tokenOnlyViolation)) {
+    return { failure: 'dead_token', error }
+  }
+  if (status === 400 || status === 413 || error === 'INVALID_ARGUMENT') return { failure: 'payload', error }
+  return { failure: 'rejected', error }
 }
 
 const parseMessageId = (body: string): string | undefined => {
@@ -160,7 +188,12 @@ export class FcmClient {
     private readonly fetchImpl: FetchLike = defaultFetch,
     private readonly now: () => number = Date.now,
   ) {
-    this.account = parseServiceAccount(creds.serviceAccountJson)
+    try {
+      this.account = parseServiceAccount(creds.serviceAccountJson)
+    } catch (error) {
+      reportPushProviderFault('fcm', 'credentials')
+      throw error
+    }
   }
 
   private async accessToken(): Promise<string> {
@@ -168,13 +201,18 @@ export class FcmClient {
     if (this.cachedToken && current < this.cachedToken.expiresAtMs - TOKEN_EXPIRY_SKEW_MS) {
       return this.cachedToken.accessToken
     }
-    const assertion = buildServiceAccountJwt(
-      this.account.privateKey,
-      this.account.clientEmail,
-      this.account.tokenUri,
-      FCM_SCOPE,
-      Math.floor(current / 1000),
-    )
+    let assertion: string
+    try {
+      assertion = buildServiceAccountJwt(
+        this.account.privateKey,
+        this.account.clientEmail,
+        this.account.tokenUri,
+        FCM_SCOPE,
+        Math.floor(current / 1000),
+      )
+    } catch {
+      throw new TokenExchangeError('FCM signing failed', 'credentials')
+    }
     const response = await this.fetchImpl(this.account.tokenUri, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
@@ -185,13 +223,18 @@ export class FcmClient {
     })
     const body = await response.text()
     if (response.status !== 200) {
-      throw new Error(
-        `FCM token exchange failed (${response.status}): ${parseFcmError(body) ?? body}`,
-      )
+      const failure = response.status >= 500 ? 'provider'
+        : [400, 401, 403].includes(response.status) ? 'credentials' : 'rejected'
+      throw new TokenExchangeError(`FCM token exchange failed (${response.status})`, failure)
     }
-    const parsed = JSON.parse(body) as { access_token?: unknown; expires_in?: unknown }
-    if (typeof parsed.access_token !== 'string') {
-      throw new Error('FCM token exchange response had no access_token')
+    let parsed: { access_token?: unknown; expires_in?: unknown } | null
+    try {
+      parsed = JSON.parse(body) as typeof parsed
+    } catch {
+      throw new TokenExchangeError('FCM token exchange returned invalid JSON', 'provider')
+    }
+    if (typeof parsed?.access_token !== 'string' || !parsed.access_token) {
+      throw new TokenExchangeError('FCM token exchange response had no access token', 'provider')
     }
     const expiresInSeconds = typeof parsed.expires_in === 'number' ? parsed.expires_in : 3600
     this.cachedToken = {
@@ -206,15 +249,18 @@ export class FcmClient {
     try {
       accessToken = await this.accessToken()
     } catch (cause) {
-      return {
-        ok: false,
-        status: 0,
-        deadToken: false,
-        error: cause instanceof Error ? cause.message : String(cause),
-      }
+      return cause instanceof TokenExchangeError
+        ? pushFailure('fcm', cause.failure, 0, cause.message)
+        : pushFailure('fcm', 'transport', 0, 'FCM token exchange transport failed')
     }
 
     const url = `https://fcm.googleapis.com/v1/projects/${this.account.projectId}/messages:send`
+    let requestBody: string
+    try {
+      requestBody = buildFcmBody(target.token, payload)
+    } catch {
+      return pushFailure('fcm', 'payload', 0, 'FCM payload could not be encoded')
+    }
     let status: number
     let body: string
     try {
@@ -224,30 +270,19 @@ export class FcmClient {
           authorization: `Bearer ${accessToken}`,
           'content-type': 'application/json',
         },
-        body: buildFcmBody(target.token, payload),
+        body: requestBody,
       })
       status = response.status
       body = await response.text()
-    } catch (cause) {
-      return {
-        ok: false,
-        status: 0,
-        deadToken: false,
-        error: cause instanceof Error ? cause.message : String(cause),
-      }
+    } catch {
+      return pushFailure('fcm', 'transport', 0, 'FCM transport failed')
     }
 
     if (status === 200) {
       return { ok: true, status, deadToken: false, messageId: parseMessageId(body) }
     }
-    const error = parseFcmError(body)
-    const deadToken = error ? DEAD_TOKEN_ERRORS.has(error) : false
-    return {
-      ok: false,
-      status,
-      deadToken,
-      error: error ?? `FCM request failed with status ${status}`,
-    }
+    const { failure, error } = classifyFcmResponse(status, body)
+    return pushFailure('fcm', failure, status, error)
   }
 }
 
