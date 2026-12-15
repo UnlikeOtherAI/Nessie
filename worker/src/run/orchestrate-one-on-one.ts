@@ -111,7 +111,7 @@ const loadOneOnOneWindow = async (
   })
   const viewer = await resolveDecisionViewer(prisma, payload.actorContext, {
     id: payload.channelId, organizationId: channel.organizationId,
-  })
+  }, rows.flatMap(message => message.basisScopes ?? []))
   const visible = partitionByDisclosure(rows, viewer).visible.reverse()
   const annotate = await loadAttachmentAnnotator(
     prisma,

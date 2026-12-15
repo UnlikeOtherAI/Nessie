@@ -31,7 +31,7 @@
   },
   "scripts": {
     "test:entity-links": "node --test --test-concurrency=1 --import tsx test/db/entity-links.test.ts",
-    "test:dev-builds": "node --test --test-concurrency=1 --import tsx src/run/dev-build-tools.test.ts src/run/project-operator-admission.test.ts src/control/trigger-identity.test.ts",
+    "test:dev-builds": "node --test --test-concurrency=1 --import tsx src/run/dev-build-tools.test.ts src/run/project-operator-admission.test.ts src/control/trigger-identity.test.ts src/run/pa-tools/inhouse-mail-parity.test.ts src/run/orchestrate-one-on-one.test.ts",
     "test:dev-t3": "node --test --import tsx test/db/dev-t3-threads.test.ts",
     "test:email-media-agents": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/clients-team-audience.test.ts test/db/email-media-agents.test.ts test/db/agent-email-external.test.ts test/db/email-trigger-reply-delivery.test.ts test/db/agent-email-signature-inline.test.ts",
     "test:email-media": "node --test --test-concurrency=1 --import tsx test/db/outbox-scheduled.test.ts test/db/agent-email-signature-inline.test.ts",

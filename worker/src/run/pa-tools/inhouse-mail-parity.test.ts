@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import {
   BUILTIN_TOOL_DEFINITIONS,
+  DEV_SECTION_SCOPE,
   STRUCTURALLY_APPROVAL_GATED_TOOL_IDS,
 } from '@nessie/runtime'
 import {
@@ -353,6 +354,8 @@ test('mail_send_to_finance enforces Only you guard, MIME/magic-byte check, and c
 test('channels_inbox_unread and channels_mark_read scope strictly to selected team and pass schema validation', async () => {
   const queriedChannelWhere: unknown[] = []
   let currentTeamMember = true
+  let devAllowed = true
+  const buildBasis = [{ scopeType: DEV_SECTION_SCOPE, scopeId: TEAM }, { scopeType: 'user', scopeId: USER }]
   let ackInput: { threadIds: string[]; rootMessageIds: string[] } | null = null
   const fixture = {
     agentId: AGENT,
@@ -376,6 +379,7 @@ test('channels_inbox_unread and channels_mark_read scope strictly to selected te
         findMany: async () => currentTeamMember ? [{ teamId: TEAM }] : [],
       },
       channelMember: { findMany: async () => [{ channelId: CHANNEL }] },
+      teamSectionRule: { findMany: async () => [{ subject: USER, section: 'dev', allowed: devAllowed }] },
       projectMember: { findMany: async () => [] },
       knowledgeSpace: { findMany: async () => [] },
       agent: { findMany: async () => [] },
@@ -397,8 +401,8 @@ test('channels_inbox_unread and channels_mark_read scope strictly to selected te
                 content: 'Weekly deploy finished',
                 createdAt: new Date('2026-12-07T09:00:00.000Z'),
                 deletedAt: null,
-                role: 'user',
-                basisScopes: [],
+                role: 'assistant',
+                basisScopes: buildBasis,
               }],
             }],
           }]
@@ -419,6 +423,16 @@ test('channels_inbox_unread and channels_mark_read scope strictly to selected te
   assert.equal(parsed.sharedUnreadTotal, 3)
   assert.equal(parsed.projectsUnreadTotal, 0)
   assert.ok(JSON.stringify(queriedChannelWhere[0]).includes(TEAM))
+  assert.equal(parsed.shared[0]?.preview, 'Weekly deploy finished')
+  for (const { scopeType, scopeId } of buildBasis) {
+    assert.ok(context.consumedSources!.list().some(s => s.scopeType === scopeType && s.scopeId === scopeId))
+  }
+  devAllowed = false
+  const denied = await runChannelsInboxUnreadTool(context, {}, {
+    loadThreadUnreadCounts: async () => new Map([[THREAD, 3]]),
+    loadReplyUnreadCounts: async () => new Map(),
+  })
+  assert.equal(ChannelsInboxUnreadResponseSchema.parse(JSON.parse(denied.outputPreview)).shared[0]?.preview, '')
 
   const markRes = await runChannelsMarkReadTool(context, { scope: 'shared' }, {
     acknowledgeUnreadCandidates: async (input) => {
