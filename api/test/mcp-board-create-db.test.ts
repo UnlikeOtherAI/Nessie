@@ -3,13 +3,16 @@ import { randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { createLivePersonDisplayResolver, isProjectAccessibleToUser, seedBoardTaskTypes } from '@nessie/team-admin'
 import { seedTicketPublication } from '../../packages/team-admin/test/ticket-publication-db-fixture.js'
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { PROJECT_NOT_REACHABLE } from '../src/mcp/tools/boards.js'
+import {
+  mintAgentAccessCredential, revokeAgentAccessCredential, verifyAgentAccessCredential,
+} from '../src/services/mcp-agent/agent-credential.js'
+import { admitAgentTeam } from '../src/services/mcp-agent/agent-teams.js'
 import { getTask } from '../src/services/tasks.js'
 import { connectFullRegistry } from './mcp-full-registry-fixture.js'
 
@@ -56,15 +59,17 @@ const fixture = async (t: TestContext) => {
     await prisma.boardCreationReceipt.deleteMany({ where: { key: { in: keys } } })
     await s.cleanup()
   })
-  const actorContext = AuthorizedActionContextSchema.parse({
-    actor: { actorId: user.id, actorType: 'user' },
-    tenant: { organizationId: org.id, teamId: team.id, projectId: team.projectId },
-    actionContext: { requestId: randomUUID(), agentCredentialId: randomUUID() },
+  await prisma.projectMember.create({ data: { projectId: team.projectId, userId: user.id, role: 'member' } })
+  const { token, credential } = await mintAgentAccessCredential(prisma, {
+    organizationId: org.id, projectId: team.projectId, teamId: team.id, userId: user.id,
+    label: 'Board creation test', scopes: ['boards_read', 'boards_write'],
   })
+  const verified = await verifyAgentAccessCredential(prisma, token)
+  assert.ok(verified.ok)
   const personDisplays = createLivePersonDisplayResolver()
   const published: unknown[] = []
   const context: McpToolContext = {
-    actorContext, prisma, personDisplays, scopes: ['boards_read', 'boards_write'],
+    actorContext: verified.actorContext, prisma, personDisplays, scopes: verified.scopes,
     encryptionKeyRing: { activeVersion: 'test', keys: { test: 'test-board-create' } },
     knowledge: null, spreadsheet: null, taskEventOrigin: { kind: 'token', keyId: 'test-board-create' },
     checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
@@ -76,9 +81,14 @@ const fixture = async (t: TestContext) => {
     teamUrl: async path => 'https://acme.nessie.works/product' + path,
     realtime: { publishWs: async (_scope, event) => { published.push(event); return {} as never } },
   }
-  let admitted = true
-  const server = buildNessieMcpServer({ teams: [], scopes: context.scopes, contextIn: async () => admitted
-    ? { context } : { code: 'TEAM_NOT_CONNECTED', error: 'Access revoked.' } })
+  const home = { teamId: team.id, projectId: team.projectId, name: team.name, home: true }
+  const server = buildNessieMcpServer({ teams: [home], scopes: context.scopes, contextIn: async () => {
+    const current = await verifyAgentAccessCredential(prisma, token)
+    if (!current.ok) return { code: current.code, error: current.message }
+    const admitted = await admitAgentTeam(prisma, { base: current.actorContext, team: home })
+    if (!admitted.ok) return { code: admitted.code, error: admitted.message }
+    return { context: { ...context, actorContext: admitted.actorContext } }
+  } })
   const client = new Client({ name: 'board-create', version: '1' })
   const [caller, service] = InMemoryTransport.createLinkedPair()
   t.after(async () => { await client.close(); await server.close() })
@@ -91,7 +101,8 @@ const fixture = async (t: TestContext) => {
     return JSON.parse((response.content as { text: string }[])[0].text) as T
   }
   const count = () => prisma.board.count({ where: { organizationId: org.id } })
-  return { ...s, input, fresh, call, run, context, published, count, revoke: () => { admitted = false } }
+  return { ...s, input, fresh, call, run, context, published, count,
+    revoke: () => revokeAgentAccessCredential(prisma, { credentialId: credential.id, organizationId: org.id }) }
 }
 
 dbTest('direct calls and the write runner reject unknown fields, invalid ids, names and missing scope', async t => {
@@ -213,7 +224,20 @@ dbTest('a spent key cannot change inputs, disclose a board across people or team
   assert.ok(!JSON.stringify(conflict).includes(created.board.id))
   await prisma.projectMember.deleteMany({ where: { userId: f.user.id, projectId: project.id } })
   assert.deepEqual(await tool.run(context, input), { error: PROJECT_NOT_REACHABLE })
-  f.revoke()
-  for (const args of [input, f.fresh()]) assert.equal((await f.call(write, { name, arguments: args })).isError, true)
+  assert.equal(await f.count(), 2)
+})
+
+dbTest('team departure and credential revocation block new writes and replays before dispatch', async t => {
+  const f = await fixture(t)
+  await f.run<Created>(write, name, f.input)
+  await f.prisma.teamMember.deleteMany({ where: { teamId: f.team.id, userId: f.user.id } })
+  for (const args of [f.input, f.fresh()]) {
+    assert.match(JSON.stringify(await f.call(write, { name, arguments: args })), /AGENT_TEAM_REVOKED/)
+  }
+  await f.prisma.teamMember.create({ data: { teamId: f.team.id, userId: f.user.id } })
+  assert.ok(await f.revoke())
+  for (const args of [f.input, f.fresh()]) {
+    assert.match(JSON.stringify(await f.call(write, { name, arguments: args })), /AGENT_CREDENTIAL_REVOKED/)
+  }
   assert.equal(await f.count(), 2)
 })
