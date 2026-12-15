@@ -147,6 +147,8 @@ jobs:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
 
       - name: Build executor inputs
+        env:
+          NESSIE_EXECUTOR_SENTRY_DSN: ${{ secrets.NESSIE_EXECUTOR_SENTRY_DSN || '' }}
         run: |
           set -euo pipefail
           pnpm prisma:generate
@@ -157,6 +159,9 @@ jobs:
       - uses: ./.github/actions/setup-apple-signing
 
       - name: Build the Developer ID signed and notarized desktop
+        env:
+          NESSIE_DESKTOP_SENTRY_DSN: ${{ secrets.NESSIE_DESKTOP_SENTRY_DSN || '' }}
+          NESSIE_EXECUTOR_SENTRY_DSN: ${{ secrets.NESSIE_EXECUTOR_SENTRY_DSN || '' }}
         run: node desktop/scripts/build-signed-macos.mjs "${{ matrix.target }}"
 
       - name: Stage verified desktop and Homebrew cask
@@ -236,6 +241,8 @@ jobs:
       # --require-signed is the gate: without it a credential-less host may build
       # the labelled development image, and a release must never be able to.
       - name: Build the signed, notarized, stapled DMG
+        env:
+          NESSIE_EXECUTOR_SENTRY_DSN: ${{ secrets.NESSIE_EXECUTOR_SENTRY_DSN || '' }}
         run: node executor/packaging/macos/build-dmg.mjs --require-signed
 
       - name: Verify the published image independently of its build
@@ -330,6 +337,9 @@ jobs:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
 
       - name: Build the Linux packages
+        env:
+          NESSIE_DESKTOP_SENTRY_DSN: ${{ secrets.NESSIE_DESKTOP_SENTRY_DSN || '' }}
+          NESSIE_EXECUTOR_SENTRY_DSN: ${{ secrets.NESSIE_EXECUTOR_SENTRY_DSN || '' }}
         run: |
           set -euo pipefail
           pnpm prisma:generate
@@ -399,6 +409,8 @@ jobs:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
 
       - name: Build the signed Android APK locally
+        env:
+          EXPO_PUBLIC_SENTRY_DSN: ${{ secrets.EXPO_PUBLIC_SENTRY_DSN || '' }}
         run: |
           set -euo pipefail
           test -n "$NESSIE_ANDROID_GOOGLE_SERVICES_JSON_BASE64"

@@ -175,6 +175,9 @@ services:
       NODE_ENV: production
       NESSIE_MODE: selfHosted
       NESSIE_API_SENTRY_DSN: ${NESSIE_API_SENTRY_DSN:-}
+      # Override the shared env_file so the Node reporter only uses its own DSN.
+      NESSIE_SENTRY_DSN: ""
+      SENTRY_DSN: ""
       SENTRY_RELEASE: ${SENTRY_RELEASE:-}
       SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
       NESSIE_API_HOST: 0.0.0.0
@@ -259,6 +262,7 @@ services:
     image: ${NESSIE_APP_IMAGE:-nessie-app:latest}
     container_name: nessie-worker
     restart: unless-stopped
+    stop_grace_period: 50s
     command: ["node", "worker/dist/index.js"]
     env_file:
       - .env
@@ -266,6 +270,8 @@ services:
       NODE_ENV: production
       NESSIE_MODE: selfHosted
       NESSIE_WORKER_SENTRY_DSN: ${NESSIE_WORKER_SENTRY_DSN:-}
+      NESSIE_SENTRY_DSN: ""
+      SENTRY_DSN: ""
       SENTRY_RELEASE: ${SENTRY_RELEASE:-}
       SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
       NESSIE_API_PUBLIC_URL: https://api.nessie.works
@@ -381,6 +387,8 @@ services:
     environment:
       NODE_ENV: production
       NESSIE_GATEWAY_SENTRY_DSN: ${NESSIE_GATEWAY_SENTRY_DSN:-}
+      NESSIE_SENTRY_DSN: ""
+      SENTRY_DSN: ""
       SENTRY_RELEASE: ${SENTRY_RELEASE:-}
       SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
       GATEWAY_HOST: 0.0.0.0

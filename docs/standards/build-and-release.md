@@ -31,6 +31,13 @@ After deploying either browser bundle, send a synthetic sanitized fault and
 confirm that it arrives in the intended EU project with the expected release.
 This exercises the nginx `connect-src` policy as well as the app.
 
+Native release jobs use optional `NESSIE_DESKTOP_SENTRY_DSN` for desktop,
+`NESSIE_EXECUTOR_SENTRY_DSN` for executor packages, and `EXPO_PUBLIC_SENTRY_DSN`
+for the direct Android JavaScript bundle. A missing secret leaves the
+corresponding Sentry configuration empty. Desktop and executor Rust reporters
+send fixed fault codes and allowlisted source filenames and line numbers for
+panics. Their payloads exclude raw process memory dumps.
+
 ### Private source maps and native symbols
 
 Source map upload is an optional release operation. CI and Deploy build
@@ -51,7 +58,9 @@ published with the release.
    the files with those same IDs. Skip upload if the build produced no maps.
    See [Sentry CLI source map upload](https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/cli/)
    and [release-based upload](https://docs.sentry.io/platforms/javascript/sourcemaps/troubleshooting_js/legacy-uploading-methods/).
-3. Each Dockerfile deletes every `*.map` before the bundle enters nginx.
+3. Each Dockerfile deletes every `*.map` before the bundle enters nginx. CI
+   and Deploy export the admin and web build caches with `mode=min` so the
+   private builder layers stay out of GitHub Actions cache.
    Check the runtime image for map files and confirm a synthetic event
    resolves to the expected source location in Sentry before reporting
    symbolication as verified.
