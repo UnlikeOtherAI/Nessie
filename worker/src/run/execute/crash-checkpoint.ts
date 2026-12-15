@@ -1,3 +1,4 @@
+import { captureWorkerFault } from '../../instrument.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 
 import type { LoopResumeState } from '../loop-resume.js'
@@ -34,6 +35,8 @@ export const CRASH_CHECKPOINT_REASON = 'crash'
  * failure, and the log line says which run it happened to.
  */
 export const MAX_CRASH_STATE_BYTES = 4_000_000
+
+class CheckpointSerializationError extends Error {}
 
 const serializeState = (state: LoopResumeState): string | null => {
   const encoded = JSON.stringify(state)
@@ -82,7 +85,13 @@ export const persistCrashCheckpoint = async (
   executorToken: string,
   state: LoopResumeState,
 ): Promise<number> => {
-  const encoded = serializeState(state)
+  let encoded: string | null
+  try {
+    encoded = serializeState(state)
+  } catch {
+    captureWorkerFault(new Error('Checkpoint serialization failed'), 'checkpoint', 'serialization_failed')
+    throw new CheckpointSerializationError('Checkpoint serialization failed')
+  }
   if (encoded === null) {
     console.warn(
       `[worker] run ${target.runId} crash state exceeds ${MAX_CRASH_STATE_BYTES} bytes; `
@@ -130,14 +139,15 @@ export const loadCrashCheckpoint = async (
     where: { runId },
   })
   const raw = row?.crashState
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  if (raw == null) return null
   // A shape check rather than a schema: the only writer is the loop in this
   // same deploy, so the one thing worth guarding against is a row written by an
   // older shape. A transcript that is not an array cannot be resumed from, and
   // starting from the prompt is the correct — and already-implemented —
   // fallback for having no checkpoint at all.
   const state = raw as unknown as LoopResumeState
-  if (!Array.isArray(state.messages) || typeof state.iterations !== 'number') {
+  if (!Array.isArray(state.messages) || !Number.isSafeInteger(state.iterations) || state.iterations < 0) {
+    captureWorkerFault(new Error('Saved checkpoint is unreadable'), 'checkpoint', 'corrupt_state')
     console.warn(`[worker] run ${runId} has an unreadable crash checkpoint; ignoring it`)
     return null
   }
@@ -276,10 +286,15 @@ export const createCrashCheckpointWriter = (
         }
         return written > 0
       } catch (error) {
-        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && (
+          error.code === 'P2003' || (error.code === 'P2010' && error.meta?.code === '23503')
+        )) {
           // The run or its task is gone (cascade delete mid-run). Nothing to
           // resume, and nothing worth a stack trace.
           return false
+        }
+        if (!(error instanceof CheckpointSerializationError)) {
+          captureWorkerFault(error, 'checkpoint', 'checkpoint_write_failed')
         }
         console.warn('[worker] could not write crash checkpoint for run', target.runId, error)
         return false

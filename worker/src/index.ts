@@ -1,5 +1,6 @@
+import './instrument.js'
+import { captureWorkerFault, initializeStandaloneWorkerReporting, isStandaloneWorker } from './instrument.js'
 import { randomUUID } from 'node:crypto'
-import { pathToFileURL } from 'node:url'
 import { createSubscriptionSecretStoreFromEnv } from '@nessie/model-subscriptions'
 import { deriveRuntimeCapabilities, loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
 import {
@@ -23,6 +24,7 @@ import { setCloudBrowserReleaseHook } from './run/browser-cloud/release-hook.js'
 import {
   closeTransportsWithDeadline,
   drainQueueSubscriptions,
+  stopStandaloneWorker,
   memoiseShutdown,
 } from './lifecycle.js'
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
@@ -63,9 +65,6 @@ export {
   resolveIdentityDelegatedToolIds,
 } from './run/delegated-identity.js'
 
-const isMainModule = (): boolean =>
-  Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1]!).href
-
 export const startWorker = async (
   options: { standalone?: boolean } = {},
 ): Promise<{ stop: () => Promise<void> }> => {
@@ -73,7 +72,8 @@ export const startWorker = async (
   // the worker (import('@nessie/worker') + startWorker()), registering signal
   // handlers here would hijack the api's SIGINT/SIGTERM and exit the whole
   // process before Fastify drains and api onClose hooks run.
-  const standalone = options.standalone ?? isMainModule()
+  const standalone = options.standalone ?? isStandaloneWorker
+  if (standalone && !isStandaloneWorker) initializeStandaloneWorkerReporting()
   const pool = createPgPool(databaseUrl, {
     max: config.database.poolMax,
     min: config.database.poolMin,
@@ -134,6 +134,7 @@ export const startWorker = async (
       try {
         await recordInferenceUsage(prisma, { attribution, invocations })
       } catch (err) {
+        captureWorkerFault(err, 'usage_ledger', 'model_usage_write_failed')
         console.error('[worker.ledger] token usage write failed', err)
       }
     },
@@ -310,12 +311,14 @@ export const startWorker = async (
     deepWater.stop()
     const { settleTimedOut, timedOut } = await drainQueueSubscriptions(subscriptions)
     if (timedOut) {
+      captureWorkerFault(new Error('Queue drain timed out'), 'shutdown', 'drain_timeout')
       console.warn(
         '[worker.drain] deadline reached with handlers still in flight; their jobs were '
         + 'released so another worker can claim them now.',
       )
     }
     if (settleTimedOut) {
+      captureWorkerFault(new Error('Queue handlers did not settle'), 'shutdown', 'drain_settle_timeout')
       console.warn(
         '[worker.drain] an abandoned handler was still writing when its settle window '
         + 'expired; the pool closes under it and its last writes are lost.',
@@ -343,21 +346,18 @@ export const startWorker = async (
     // `.catch` before `.finally`, not a bare floating promise: a shutdown that
     // throws must be logged and still exit, never surface as an unhandled
     // rejection that kills the process ahead of its own teardown.
-    const shutdown = (signal: string): void => {
-      void stop()
-        .catch((error: unknown) => {
-          console.error(`[worker.shutdown] ${signal} shutdown failed`, error)
-        })
-        .finally(() => process.exit(0))
-    }
+    const shutdown = memoiseShutdown(async () => {
+      const exitCode = await stopStandaloneWorker(stop)
+      process.exit(exitCode)
+    })
 
-    process.once('SIGINT', () => shutdown('SIGINT'))
-    process.once('SIGTERM', () => shutdown('SIGTERM'))
+    process.once('SIGINT', () => { void shutdown() })
+    process.once('SIGTERM', () => { void shutdown() })
   }
 
   return { stop }
 }
 
-if (isMainModule()) {
+if (isStandaloneWorker) {
   await startWorker({ standalone: true })
 }

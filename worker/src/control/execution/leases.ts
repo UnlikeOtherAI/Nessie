@@ -1,3 +1,4 @@
+import { captureWorkerFault } from '../../instrument.js'
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueAbandonedMachineTermination } from './reclaim.js'
 import {
@@ -165,6 +166,7 @@ const EXPIRED_LEASE_SWEEP_BATCH = 50
 
 export const expireExecutionLeases = async (
   prisma: PrismaClient,
+  previousFailures?: Set<string>,
 ): Promise<number> => {
   const now = new Date()
   const expiredLeases = await prisma.executionLease.findMany({
@@ -197,6 +199,7 @@ export const expireExecutionLeases = async (
 
   let expiredCount = 0
   let failedCount = 0
+  const thisPassFailures = new Set<string>()
   for (const lease of expiredLeases) {
     try {
       const result = await prisma.$transaction(async (tx) => {
@@ -295,6 +298,10 @@ export const expireExecutionLeases = async (
       // stuck and with what error. Nothing here retires the row — the machine it
       // names may still be billing, so it must stay in the sweep's sights.
       failedCount += 1
+      thisPassFailures.add(lease.id)
+      if (previousFailures?.has(lease.id)) {
+        captureWorkerFault(error, 'execution_lease', 'expired_lease_reclaim_failed')
+      }
       console.error('[worker.execution-leases] expired-lease reclaim failed', {
         error,
         instanceId: lease.instanceId,
@@ -304,6 +311,10 @@ export const expireExecutionLeases = async (
     }
   }
 
+  if (previousFailures) {
+    previousFailures.clear()
+    for (const leaseId of thisPassFailures) previousFailures.add(leaseId)
+  }
   if (failedCount > 0) {
     console.error(
       `[worker.execution-leases] ${failedCount} of ${expiredLeases.length} expired leases could not be reclaimed this pass and will be retried`,

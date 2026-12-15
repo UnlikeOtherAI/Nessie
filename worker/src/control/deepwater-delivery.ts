@@ -22,6 +22,7 @@ import {
   callDeepWaterLedgerTool,
   deepWaterSystemAttribution,
   isTransientLedgerRefusal,
+  reportMalformedLedgerResponse,
   type DeepWaterLedgerCallDeps,
 } from '../run/deepwater-ledger-call.js'
 import { runDeepWaterTransaction, type DeepWaterAnnounceDeps } from './deepwater-announce.js'
@@ -201,7 +202,10 @@ export const deliverDeepWaterResearch = async (
     return block(deps, run, 'ledger_unavailable')
   }
   const parsed = LedgerResearchReportSchema.safeParse(read.structured)
-  if (!parsed.success) return block(deps, run, 'report_malformed')
+  if (!parsed.success) {
+    reportMalformedLedgerResponse()
+    return block(deps, run, 'report_malformed')
+  }
   const report = parsed.data
 
   // The title the run shows once delivered: the claim keeps Ledger's when it has one.

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { initNodeErrorReporting, resetNodeErrorReportingForTest } from '@nessie/error-reporting/node'
 import type { ProviderMessage } from '@nessie/runtime'
 import {
   buildCompactionPrompt,
@@ -108,6 +109,28 @@ test('a failed note call leaves the caller to fall back', async () => {
     targetTokens: 1_200,
   })
   assert.equal(result, null)
+})
+
+test('provider exceptions are reported before compaction falls back, except upstream throttling', async (t) => {
+  const events: unknown[] = []
+  resetNodeErrorReportingForTest()
+  t.after(resetNodeErrorReportingForTest)
+  initNodeErrorReporting({ dsn: undefined, component: 'api', surface: 'api', onEvent: (e) => events.push(e) })
+  const providerError = Object.assign(new Error('private transcript'), { code: 'private-account-code' })
+  const throttled = Object.assign(new Error('retry later'), { statusCode: 429 })
+
+  for (const error of [providerError, throttled]) {
+    const result = await runContextCompaction({
+      generateNote: async () => { throw error },
+      messages: conversation(),
+      targetTokens: 1_200,
+    })
+    assert.equal(result, null)
+  }
+
+  assert.equal(events.length, 1)
+  assert.match(JSON.stringify(events), /compaction_failed/)
+  assert.doesNotMatch(JSON.stringify(events), /private transcript|private-account-code/)
 })
 
 test('a legacy system checkpoint note is lowered before any compaction pass', () => {

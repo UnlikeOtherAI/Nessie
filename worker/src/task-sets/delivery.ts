@@ -22,13 +22,14 @@ export const assertTaskSetDeliveryDestination = async (
     })
     if (source.attachmentId !== set.sourceAttachmentId) throw new TaskSetBlocked('source_revision_changed')
   }
-  const channel = await prisma.channel.findFirstOrThrow({
+  const channel = await prisma.channel.findFirst({
     where: { id: receiver.channelId, organizationId: set.organizationId, deletedAt: null, archivedAt: null },
     select: {
       id: true, organizationId: true, projectId: true, teamId: true, visibility: true,
       members: { select: { userId: true } }, agentBindings: { select: { agentId: true } },
     },
   })
+  if (!channel) throw new TaskSetBlocked('receiver_unavailable')
   const ownerOnly = channel.visibility === 'private' && channel.members.length > 0
     && channel.members.every((member) => member.userId === set.ownerUserId)
   // In a room only its owner reads, the owner's own scope and the teams and

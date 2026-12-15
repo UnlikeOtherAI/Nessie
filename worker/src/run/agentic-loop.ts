@@ -1,3 +1,5 @@
+import { captureWorkerRemoteFault } from '../instrument.js'
+import { isInferenceAbortedError } from './inference-abort.js'
 import type {
   InvocationRecord,
   ProviderMessage,
@@ -270,7 +272,10 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     const compacted = input.compactContext
       ? await input
         .compactContext({ messages, targetTokens })
-        .catch(() => null)
+        .catch((error: unknown) => {
+          if (!isInferenceAbortedError(error)) captureWorkerRemoteFault(error, 'run_context', 'compaction_failed')
+          return null
+        })
       : null
     const rebuilt = compacted ?? trimConversationToFit(messages, targetTokens)
     const source = [...messages]

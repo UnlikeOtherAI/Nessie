@@ -1,3 +1,4 @@
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import { Readable } from 'node:stream'
 
 import {
@@ -141,13 +142,21 @@ export class S3Storage extends StreamingStorage {
       queueSize: QUEUE_SIZE,
       leavePartsOnError: false,
     })
-    if (opts.abortSignal) {
-      opts.abortSignal.addEventListener('abort', () => {
-        void upload.abort()
+    const abort = (): void => {
+      void upload.abort().catch(() => {
+        captureNodeFault(new Error('S3 multipart upload abort failed'), {
+          component: 'runtime', phase: 'storage', faultCode: 'upload_abort_failed',
+        })
       })
     }
-    await upload.done()
-    return { bytesWritten: counter.bytes }
+    opts.abortSignal?.addEventListener('abort', abort, { once: true })
+    if (opts.abortSignal?.aborted) abort()
+    try {
+      await upload.done()
+      return { bytesWritten: counter.bytes }
+    } finally {
+      opts.abortSignal?.removeEventListener('abort', abort)
+    }
   }
 
   async getStream(key: string): Promise<Readable | null> {
