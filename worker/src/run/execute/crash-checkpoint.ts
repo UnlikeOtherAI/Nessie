@@ -279,9 +279,7 @@ export const createCrashCheckpointWriter = (
           // resume, and nothing worth a stack trace.
           return false
         }
-        if (!(error instanceof CheckpointSerializationError)) {
-          captureWorkerFault(error, 'checkpoint', 'checkpoint_write_failed')
-        }
+        captureWorkerFault(error, 'checkpoint', 'checkpoint_write_failed')
         console.warn('[worker] could not write crash checkpoint for run', target.runId, error)
         return false
       }

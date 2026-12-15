@@ -24,6 +24,13 @@ export type ExternalAuthTerminalResult =
   | { callbackUrl: string; kind: 'cancelled' }
   | { callbackUrl: string; kind: 'error' }
 
+const withLaunchState = (value: string, state?: string): string => {
+  if (!state) return value
+  const url = new URL(value)
+  if (!url.searchParams.has('state')) url.searchParams.set('state', state)
+  return url.toString()
+}
+
 export const mapExternalAuthSessionResult = (
   result: { type: string; url?: string },
   callbackUrl: string,
@@ -31,7 +38,9 @@ export const mapExternalAuthSessionResult = (
   requireCallbackState = false,
 ): ExternalAuthTerminalResult => {
   if (result.type === 'success' && result.url) {
-    if (!requireCallbackState && isNativeAuthCallbackUrl(result.url, callbackUrl)) return { callbackUrl: withLaunchState(result.url, state), kind: 'callback' }
+    if (!requireCallbackState && isNativeAuthCallbackUrl(result.url, callbackUrl)) {
+      return { callbackUrl: withLaunchState(result.url, state), kind: 'callback' }
+    }
     if (state && isNativeAuthCallbackUrl(result.url, callbackUrl)
       && new URL(result.url).searchParams.get('state') === state) {
       return { callbackUrl: result.url, kind: 'callback' }
