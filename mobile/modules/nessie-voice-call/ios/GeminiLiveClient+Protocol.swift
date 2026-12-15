@@ -114,8 +114,8 @@ extension GeminiLiveClient {
                 do {
                     try startCapture()
                 } catch {
-                    let message = "The microphone could not start: \(error.localizedDescription)"
-                    onEvent?(.failed(message))
+                    let message = "The microphone could not start."
+                    onEvent?(.failed(message, .unexpected(error, during: .audio)))
                 }
             }
         }

@@ -3,6 +3,7 @@ import Constants from 'expo-constants'
 import * as Notifications from 'expo-notifications'
 import type { DevicePushToken } from 'expo-notifications'
 import { Platform } from 'react-native'
+import { reportMobileFault } from './error-reporting'
 import { pathFromNotificationResponse } from './push-response'
 
 const CALL_PUSH_CATEGORY = 'incoming-calls'
@@ -88,15 +89,30 @@ export const getNativePushRegistration = async (): Promise<NativePushRegistratio
   const platform = nativePlatform()
   if (!platform) return null
 
-  await Promise.all([configureAndroidPushChannel(), configureCallPushCategory()])
+  await Promise.all([
+    configureAndroidPushChannel().catch((error) => reportMobileFault('push_channel_failed', error)),
+    configureCallPushCategory().catch((error) => reportMobileFault('push_category_failed', error)),
+  ])
 
-  let permissions = await Notifications.getPermissionsAsync()
-  if (!permissions.granted && permissions.canAskAgain) {
-    permissions = await Notifications.requestPermissionsAsync()
+  try {
+    let permissions = await Notifications.getPermissionsAsync()
+    if (!permissions.granted && permissions.canAskAgain) {
+      permissions = await Notifications.requestPermissionsAsync()
+    }
+    if (!permissions.granted) return null
+  } catch (error) {
+    reportMobileFault('push_permission_failed', error)
+    return null
   }
-  if (!permissions.granted) return null
 
-  return registrationFromDeviceToken(await Notifications.getDevicePushTokenAsync())
+  try {
+    const registration = await registrationFromDeviceToken(await Notifications.getDevicePushTokenAsync())
+    if (!registration) reportMobileFault('push_token_failed')
+    return registration
+  } catch (error) {
+    reportMobileFault('push_token_failed', error)
+    return null
+  }
 }
 
 /** Registers a rolled APNs/FCM token before the old installation token dies. */
@@ -107,8 +123,9 @@ export const subscribeToPushTokenChanges = (
     void registrationFromDeviceToken(deviceToken)
       .then((registration) => {
         if (registration) onRegistration(registration)
+        else reportMobileFault('push_token_failed')
       })
-      .catch(() => undefined)
+      .catch((error) => reportMobileFault('push_token_failed', error))
   })
   return () => subscription.remove()
 }
@@ -117,12 +134,14 @@ export const subscribeToPushTokenChanges = (
 export const reconcileNativeAttentionPresentation = async (total: number): Promise<void> => {
   if (Platform.OS === 'ios' || Platform.OS === 'android') {
     await Notifications.setBadgeCountAsync(Math.max(0, Math.floor(total)))
+      .catch((error) => reportMobileFault('push_clear_failed', error))
   }
 }
 
 /** Clear cards once the user is actively looking at Nessie, never durable state. */
 export const dismissNativeNotificationCards = async (): Promise<void> => {
   await Notifications.dismissAllNotificationsAsync()
+    .catch((error) => reportMobileFault('push_clear_failed', error))
 }
 
 const dataRecord = (value: unknown): Record<string, unknown> | null =>
@@ -161,7 +180,7 @@ export const subscribeToCallPushCancellation = (): (() => void) => {
   const subscription = Notifications.addNotificationReceivedListener((notification) => {
     const callId = callIdFromCancellation(notification.request.content.data)
     if (!callId) return
-    void dismissNativeCallNotification(callId).catch(() => undefined)
+    void dismissNativeCallNotification(callId).catch((error) => reportMobileFault('push_clear_failed', error))
   })
   return () => subscription.remove()
 }
@@ -176,7 +195,8 @@ export const takeInitialPushNavigationPath = async (): Promise<string | null> =>
   if (!response) return null
 
   const path = pathFromNotificationResponse(response)
-  await Notifications.clearLastNotificationResponseAsync().catch(() => undefined)
+  await Notifications.clearLastNotificationResponseAsync()
+    .catch((error) => reportMobileFault('push_clear_failed', error))
   return path
 }
 

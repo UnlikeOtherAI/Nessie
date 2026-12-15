@@ -1,3 +1,4 @@
+import './src/lib/start-error-reporting'
 import { registerRootComponent } from 'expo'
 
 import App from './App'
