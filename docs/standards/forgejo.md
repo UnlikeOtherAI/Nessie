@@ -117,7 +117,8 @@ as the candidate. Three queue branches start PR CI:
   waiting `check-only` pull request on `main`, or the next ready mergeable
   pull requests speculatively composed on top of `queue/main`'s tip. When
   `queue/main` merges, a speculative `queue/lane-2` promotes straight into
-  the primary slot without restarting its CI run.
+  the primary slot without restarting its CI run. The queue refreshes the
+  Forgejo `main` ref after pushing so this decision uses the new base.
 - `queue/full` runs every check. The queue uses it when `main`'s tip has no
   passed run: for `main` itself after installation or a direct push, and for
   pull requests on top of a `main` that failed its own checks.

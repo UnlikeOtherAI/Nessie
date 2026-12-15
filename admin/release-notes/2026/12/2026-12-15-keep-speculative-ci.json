@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Keep Build1 checks running when their base merges",
+  "changes": [
+    "Refresh the merge queue's main ref after pushing so a second candidate built on the same commit can keep its existing checks."
+  ]
+}
