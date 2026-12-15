@@ -1,20 +1,25 @@
+# syntax=docker/dockerfile:1.7
 # Standalone vendor-operated push relay.
 FROM node:22-slim
 
 WORKDIR /app
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ca-certificates \
+  && apt-get install -y --no-install-recommends ca-certificates git \
   && rm -rf /var/lib/apt/lists/*
 
 RUN corepack enable
 
 COPY pnpm-lock.yaml package.json pnpm-workspace.yaml tsconfig.base.json turbo.json eslint.config.js ./
+COPY scripts/with-deep-agent-token.sh scripts/with-deep-agent-token.sh
 COPY packages/error-reporting/ packages/error-reporting/
 COPY packages/push/ packages/push/
 COPY gateway/ gateway/
 
-RUN pnpm install --frozen-lockfile --filter @nessie/gateway...
+# The shared lockfile resolves private Git entries even for this filtered install.
+RUN --mount=type=secret,id=deep_agent_read_token,required=true \
+  DEEP_AGENT_READ_TOKEN="$(cat /run/secrets/deep_agent_read_token)" \
+  scripts/with-deep-agent-token.sh pnpm install --frozen-lockfile --filter=@nessie/gateway...
 
 # Turbo builds @nessie/error-reporting and @nessie/push before the gateway.
 RUN pnpm exec turbo run lint --filter=@nessie/gateway \

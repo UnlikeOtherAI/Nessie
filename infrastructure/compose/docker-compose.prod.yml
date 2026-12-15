@@ -165,6 +165,8 @@ services:
     build:
       context: ../..
       dockerfile: infrastructure/docker/Dockerfile.app
+      secrets:
+        - deep_agent_read_token
     image: ${NESSIE_APP_IMAGE:-nessie-app:latest}
     restart: unless-stopped
     env_file:
@@ -317,6 +319,8 @@ services:
     build:
       context: ../..
       dockerfile: infrastructure/docker/Dockerfile.admin
+      secrets:
+        - deep_agent_read_token
       args:
         VITE_API_BASE_URL: https://api.nessie.works
         VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-${NESSIE_SENTRY_DSN:-}}
@@ -340,6 +344,8 @@ services:
     build:
       context: ../..
       dockerfile: infrastructure/docker/Dockerfile.web
+      secrets:
+        - deep_agent_read_token
       args:
         VITE_WEB_SENTRY_DSN: ${VITE_WEB_SENTRY_DSN:-}
         VITE_SENTRY_RELEASE: ${VITE_SENTRY_RELEASE:-}
@@ -362,6 +368,8 @@ services:
     build:
       context: ../..
       dockerfile: infrastructure/docker/Dockerfile.gateway
+      secrets:
+        - deep_agent_read_token
     image: nessie-gateway:latest
     container_name: nessie-gateway
     profiles: ["push"]
@@ -392,6 +400,8 @@ volumes:
   nessie_infisical_redisdata:
 
 secrets:
+  deep_agent_read_token:
+    environment: DEEP_AGENT_READ_TOKEN
   infisical_service_token:
     # Keep ordinary Nessie deploys bootable before the vault is provisioned.
     # A configured production deployment overrides this with the host-only

@@ -74,6 +74,14 @@ Communications connectors register from env at API and worker startup via
 register, and its sync jobs park cleanly on `ConnectorNotRegisteredError`.
 Startup logs one line listing the registered providers (no secrets).
 
+### Production image build credential
+
+Manual Compose builds of the app, admin, website and gateway read
+`DEEP_AGENT_READ_TOKEN` from the build command's environment as a BuildKit
+secret. The frozen workspace lockfile resolves the pinned private Git package
+even in a filtered install. Use the dedicated read credential for those
+builds. Prebuilt image pulls use the registry credential.
+
 ### Fault reporting
 
 Self-hosted services send no Sentry events with the default empty DSNs.
