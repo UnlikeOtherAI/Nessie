@@ -6,7 +6,7 @@ const observedResponse = Symbol('observedApiResponse')
 type ObservedRequest = FastifyRequest & { [observedResponse]?: true }
 
 export const isApiFaultStatus = (statusCode: number): boolean =>
-  statusCode >= 500 && statusCode < 600 && statusCode !== 507
+  Number.isInteger(statusCode) && statusCode >= 500 && statusCode < 600 && statusCode !== 507
 
 export const suppressApiResponseFault = (request: FastifyRequest): void => {
   (request as ObservedRequest)[observedResponse] = true

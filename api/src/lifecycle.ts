@@ -146,17 +146,16 @@ export const runShutdown = async (
   // Reserve time to send the timeout event even when the drain never settles.
   const flushBudget = Math.min(2000, Math.floor(timeoutMs / 2))
   let drainTimer: ReturnType<typeof setTimeout> | undefined
+  const drainDeadline = new Promise<never>((_resolve, reject) => {
+    drainTimer = setTimeout(() => reject(new ShutdownTimeoutError()), timeoutMs - flushBudget)
+  })
   const deadline = setTimeout(() => exit(1), timeoutMs)
   let exitCode = 0
   try {
     log(`${signal} received; draining`)
     await Promise.race([
       drainApiServer({ app: options.app, hub: options.hub, lifecycle: options.lifecycle }),
-      new Promise<never>((_resolve, reject) => {
-        drainTimer = setTimeout(() => {
-          reject(new ShutdownTimeoutError())
-        }, timeoutMs - flushBudget)
-      }),
+      drainDeadline,
     ])
     log('drain complete')
   } catch (error) {
