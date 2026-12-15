@@ -369,6 +369,7 @@ jobs:
           TURBO_SCM_BASE: ${{ needs.scope.outputs.base || 'origin/main' }}
           TURBO_SCOPE: ${{ needs.scope.outputs.is_pr_ci == '1' && needs.scope.outputs.pr_typecheck_scope || needs.scope.outputs.turbo_scope }}
           TURBO_CONCURRENCY: ${{ env.COMPILERS }}
+          VITE_API_BASE_URL: https://api.nessie.works
 
       - name: Typecheck Admin E2E fixtures
         if: needs.scope.outputs.admin_e2e == '1'
@@ -378,7 +379,8 @@ jobs:
         if: success() && github.event_name != 'schedule'
         run: |
           root="/cache/nessie-ci/tsbuildinfo"
-          if [ -d "$root" ] && [ -w "$root" ]; then
+          if [ -d /cache/nessie-ci ] && [ -w /cache/nessie-ci ]; then
+            mkdir -p "$root"
             tmp="$root/.tmp-${GITHUB_SHA}-$$"
             mkdir -p "$tmp"
             [ -d api/.artifacts/compile-cache/typecheck ] && cp -a api/.artifacts/compile-cache/typecheck "$tmp/api" || true
@@ -389,10 +391,12 @@ jobs:
             mv "$tmp" "$root/${GITHUB_SHA}"
             rm -rf "$root/latest"
             cp -a "$root/${GITHUB_SHA}" "$root/latest" || true
+            find "$root" -mindepth 1 -maxdepth 1 -type d ! -name 'latest' ! -name '.tmp-*' -printf '%T@ %p\n' 2>/dev/null \
+              | sort -rn | tail -n +9 | awk '{print $2}' | xargs -r rm -rf || true
           fi
 
       - name: Save incremental TypeScript build info (Actions cache fallback)
-        if: success() && github.event_name != 'schedule' && steps.tsbuildinfo_host.outputs.restored != 'true' && (env.QUEUE == 'true' || github.ref == 'refs/heads/main')
+        if: success() && github.server_url == 'https://github.com' && github.event_name != 'schedule' && steps.tsbuildinfo_host.outputs.restored != 'true' && (env.QUEUE == 'true' || github.ref == 'refs/heads/main')
         uses: actions/cache/save@v4
         with:
           path: |

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Keep CI cold starts under 10% with shared host NVMe pnpm store and aligned Type Check Turbo env",
+  "changes": [
+    "Point pnpm at build-1's shared host NVMe store (/cache/nessie-ci/pnpm-store) in setup-toolchain so even lockfile-changing PRs install locally in seconds instead of downloading over the network.",
+    "Align VITE_API_BASE_URL in ci.yml Type Check with Build so Type Check's Turbo ^build step hits Build's cache instead of rebuilding downstream packages cold.",
+    "Ensure /cache/nessie-ci/tsbuildinfo is auto-created and pruned to the 8 newest revisions and skip redundant HTTP Actions cache uploads on build-1."
+  ]
+}
