@@ -7,9 +7,45 @@ import {
   safeBrowserError,
   safeBrowserSentryEvent,
 } from '@nessie/error-reporting/browser'
-import { webReportingOptions } from '../src/lib/error-reporting'
+import { resolveWebRouteTemplate, webReportingOptions } from '../src/lib/error-reporting'
 
 const origin = 'https://nessie.works'
+
+test('public routes use registry entries and a static fallback', () => {
+  assert.equal(resolveWebRouteTemplate('/'), '/')
+  assert.equal(resolveWebRouteTemplate('/docs/mcp/?private=yes#fragment'), '/docs/mcp')
+  assert.equal(resolveWebRouteTemplate('/private-account/thread'), '/*')
+})
+
+test('a browser rejection retains its asset coordinates and deduplicates across React hooks', () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  const browser = Object.assign(new EventTarget(), { location: new URL(`${origin}/docs/mcp`) })
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: browser })
+  try {
+    const events: ReturnType<typeof safeBrowserSentryEvent>[] = []
+    const report = installBrowserErrorReporting({
+      ...webReportingOptions({} as ImportMetaEnv),
+      onEvent: (event) => events.push(event),
+    })
+    const error = Object.assign(new Error('private'), { stack: `render@${origin}/assets/site-abc.js:17:21` })
+    browser.dispatchEvent(Object.assign(new Event('unhandledrejection'), { reason: error }))
+    assert.equal(report(error, 'react'), false)
+    assert.equal(events[0]?.tags?.['route_template'], '/docs/mcp')
+    assert.deepEqual(events[0]?.exception?.values?.[0]?.stacktrace?.frames, [
+      { filename: '/assets/site-abc.js', lineno: 17, colno: 21 },
+    ])
+    const distinct = Object.assign(new Error(), { stack: `render@${origin}/assets/site-abc.js:28:16` })
+    assert.equal(report(distinct, 'promise'), true)
+    assert.notDeepEqual(events[0]?.fingerprint, events[1]?.fingerprint)
+    assert.equal(report('private thrown value', 'react-caught'), true)
+    browser.dispatchEvent(Object.assign(new Event('error'), { error: 'private thrown value' }))
+    assert.equal(events.length, 3)
+    assert.doesNotMatch(JSON.stringify(events), /private|nessie\.works/)
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'window', previous)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
+})
 
 test('public reporting ignores crawlers and prefills its build tags', () => {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'navigator')

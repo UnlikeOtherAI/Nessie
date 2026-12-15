@@ -18,7 +18,7 @@ import { reportAdminFault } from '../lib/error-reporting'
 export const RouteErrorPage = () => {
   const { t } = useTranslation('shell')
   const error = useRouteError()
-  const staleBuild = isStaleBuildError(error)
+  const staleBuild = isStaleBuildReloadPending() || isStaleBuildError(error)
   const [reloading, setReloading] = useState(() => staleBuild && isStaleBuildReloadPending())
 
   // The preload event usually starts the reload first; this covers an import

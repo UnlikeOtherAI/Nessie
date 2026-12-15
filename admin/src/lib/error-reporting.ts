@@ -4,7 +4,6 @@ import {
   safeBrowserError as sanitizeBrowserError, safeBrowserSentryEvent,
   type BrowserErrorKind, type BrowserErrorReporter, type BrowserReportMeta,
 } from '@nessie/error-reporting/browser'
-import { isExpectedNoiseError } from '@nessie/error-reporting'
 import { isRouteErrorResponse, matchRoutes, type RouteObject } from 'react-router-dom'
 import { desktopPlatform, desktopDistribution, isDesktopApp } from './desktop'
 import { isReactNativeWebView, readNativeShellInfo } from './native-shell'
@@ -68,30 +67,13 @@ export const adminReportingOptions = (
 }
 
 let reporter: BrowserErrorReporter | undefined
-const reportedRenderErrors = new WeakSet<object>()
 
 export const reportAdminFault = (
   error: unknown, kind: BrowserErrorKind, meta?: Omit<BrowserReportMeta, 'routeTemplate'>,
 ): void => {
   if (!reporter) return
-  const renderFault = kind.startsWith('react') || kind === 'router'
-  const reference = error !== null && typeof error === 'object' ? error : undefined
-  if (renderFault && reference && reportedRenderErrors.has(reference)) return
   const responseStatus = error instanceof ApiClientError || isRouteErrorResponse(error) ? error.status : undefined
-  const statusCode = meta?.statusCode ?? responseStatus
-  if (isExpectedNoiseError(error, { filename: meta?.filename, statusCode })) return
-  // Handled errors can carry provider codes containing customer data. Keep only
-  // the shared reporter's allowlisted class and the metadata supplied by our call sites.
-  const name = sanitizeBrowserError(kind, error, '').name
-  const captured = reporter({ name }, kind, {
-    filename: meta?.filename,
-    line: meta?.line,
-    column: meta?.column,
-    faultCode: meta?.faultCode,
-    level: meta?.level,
-    statusCode,
-  })
-  if (captured && renderFault && reference) reportedRenderErrors.add(reference)
+  reporter(error, kind, { ...meta, statusCode: meta?.statusCode ?? responseStatus })
 }
 
 const reportLegacyFault: ErrorReporter = (error, kind, filename, line, column) => {
