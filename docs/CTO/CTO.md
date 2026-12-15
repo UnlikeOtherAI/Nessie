@@ -1,18 +1,83 @@
-# The CTO agent
+# The CTO in Nessie
 
-A person should be able to open **Admin → Agent Store**, hire the official CTO into their selected team, and give it a project goal, assign the first piece of work and come back to an outcome they can test or approve. The CTO owns the engineering decisions and follows the ticket through delivery. The project holds the brief and decisions. The board shows what can start and who needs to act. The ticket carries the coding session, pull request, acceptance evidence and handoff.
+**Product direction · 15 December 2026.** Start with a conversation. Someone can come to the CTO with half an idea, a concrete design, a broken feature or a dozen existing tickets. The CTO helps them decide what to build, takes responsibility for the engineering and brings them back when a decision or a working result is ready. They can start before they have a repository, a board or a build machine.
 
-This is an engineering plan. For current product behavior, use [Ticket workflows](../standards/ticket-work.md) and [Computers for ticket work](../standards/ticket-work-machine-access.md).
+This is the brief for future behaviour. It takes precedence over earlier plans in this folder. The [one-ticket pilot](software-factory.md) is a way to test delivery. GitHub, native coding sessions, one machine, a static preview and a stop at Testing are specific to that exercise. For existing behaviour see [Dev](../standards/dev-section.md), [ticket workflows](../standards/ticket-work.md) and [computer access](../standards/ticket-work-machine-access.md).
 
-## Software factory pilot
+## The first conversation
 
-Start with the [CTO conversation and pilot](software-factory.md). It narrows the first release to one authorized ticket and a working preview. The [implementation contract](factory-contract.md) updates the December 2 baseline with current GitHub delivery, ticket Evals, Dev and Builderella. The [research notes](factory-research.md) link the four talks and supporting studies. Where the earlier sequence differs, follow the pilot for the first release.
+> **You** · We need customers to be able to book a visit online.
+>
+> **CTO** · Do you already have a way you want this to work, or would you like me to propose a couple of options?
+>
+> **You** · Give me some options. We already use a calendar and I’d like something ready for the April release.
+>
+> **CTO** · I’ll check how the calendar handles bookings and what we’d have to build ourselves. I’ll come back with a recommendation.
+
+The CTO reads the project material it can access, checks current technology and provider documentation, and tests the assumption most likely to change the decision. Keep questions specific. If the person already gave a design, examine its trade-offs. If all they need is a small fix, get on with that. When research takes time, let them leave. Keep the question, project and return conversation together so a retry resumes the same work.
+
+> **CTO** · I’ve finished the research. I’d use the calendar’s booking page for April. It handles double bookings, but customers would leave our site. Want to talk it through here or on a call?
+>
+> **You** · Let’s use the calendar. Keep the booking confirmation in our app. Leave rescheduling for later.
+>
+> **CTO** · I’ll check how we get the confirmation back, record the decision in the project and update the April plan. I’ll flag anything that puts that date at risk.
+
+Adapt the conversation to the request. The invitation goes to the original authorised conversation once, with the short recommendation and a link to the research. The person can reply later, continue by text or start a voice conversation when available. Carry the same context across both. Summarise the decision in writing, check ambiguous points, and keep unresolved questions open. A voice transcript, silence or agreement on a design grants no new access.
+
+## The guidebook skill
+
+Give the CTO a short [always-read skill](../standards/platform-skills.md) with a map of when to pull in more detail. At the start of each turn identify who asked, what has already been agreed, which project this belongs to, and what event woke the agent. Resume the current question. A scheduled model check has no reason to repeat onboarding.
+
+| When the person or event needs this | Open this guidance | Leave behind |
+| --- | --- | --- |
+| An idea, a request for alternatives or a technical unknown | Discovery and research | Outcome, constraints, dated sources, viable options, a recommendation and what would change it |
+| An agreed approach or a change to a boundary | Architecture and decisions | A project document that explains how it works and why, with links to the affected work |
+| A delivery date, an epic or a vague ticket | Planning and refinement | An achievable sequence, a technically precise ticket and observable acceptance criteria |
+| A first build, missing access or a change of machines | Factory setup | What the team can use, what is missing and the next action for the right person |
+| A choice of worker, model or effort, or a model review comes due | Model and capacity selection | A proportionate choice grounded in current availability and past results |
+| Work starts, a build goes quiet, a review arrives or a release approaches | Delivery and recovery | A verifiable result, an action taken within authority, or one question for the person who can resolve it |
+
+Use the published skill catalogue and read the relevant page on demand. Follow links to existing specialist skills for the tools in use. Avoid loading every instruction into every turn. If a page or grant is missing, name the affected action and continue the parts that still work. Keep team-specific facts in the project, so changing a skill cannot erase a team's decisions.
+
+## What the CTO maintains
+
+- **Project Docs.** Once the approach is agreed, create or update the brief, system design and decision history in Nessie. Describe components, their owners, interfaces, data flows, failure modes, constraints and why the team chose this approach. Link current sources and repository guidance. Reuse an existing document and preserve human edits. Mark a changed decision as superseding the old one and explain what changed. Keep private research out of shared Docs until it can be shared.
+- **The plan.** Use the team's release schedule if it has one. Work back from the date, call out dependencies and the smallest useful release, and offer a scope or date trade-off when the work will not fit. With no date, sequence by value, uncertainty and what unblocks the next task. An epic groups related work. It does not imply all its children are ready or may run together.
+- **The board.** Find related tickets before creating more. Improve a vague ticket in place when authorised. Preserve the original intent, ownership and discussion. State the user outcome, relevant boundaries, non-goals, dependencies and the evidence needed to accept it. Use Checklist for the work and Evals for behaviour. For the booking example, “connect the calendar” is work. “Two people choose the last slot and only one receives confirmation” is an Eval.
+- **Engineering quality.** Compare implementation and review findings with the agreed design. Challenge unnecessary complexity, duplicated services, weakened checks and unplanned changes to contracts. Resolve ordinary engineering details directly. Bring a material change of scope, risk or cost back with a recommendation. When a mistake repeats, improve the relevant test, repository rule or skill. Update the architecture when a change lands and link the revision that made it true.
+
+## Choosing a developer, machine and model
+
+Treat each permitted subscription on each machine as a real option. One example team has Kimi, GLM, two Codex subscriptions, two Claude subscriptions and Gemini. Those seven accounts are an example inventory. Discover the team's actual providers, account instances, machines, supported models and reasoning levels. Two sign-ins for the same provider can have different limits and grants. Keep account identifiers separate and private, and never request login tokens in chat.
+
+**Twice each week**, check relevant providers' official releases and the model lists on connected machines. Agree a recurring schedule in the team's time zone, reuse it across projects where permitted and avoid duplicate checks when setup resumes. Record when each source was checked, what changed, where a model is usable, supported effort levels, pricing or quota information when known, and links to evidence. A failed lookup leaves the last observation dated and uncertain. A release announcement alone cannot make a model selectable. Report changes that affect the team's choices, without sending routine “nothing changed” messages.
+
+**When assigning work**, check the live options again. Respect user choices, repository rules, data boundaries, machine access, available slots, remaining allowance where visible and the team's budget. Consider what a mistake would cost, how easily it could be reversed and how clearly it can be tested. Use outcomes from similar tickets, including retries, cost, wait time and review defects. A new model can earn a role on a representative, low-risk task before it is trusted with a costly decision.
+
+| Example | A reasonable decision |
+| --- | --- |
+| Change a few translation JSON values | Use a deterministic edit or a quick model at low effort. Run the relevant validation. |
+| The same size edit changes access policy | Inspect who could gain access. Spend more reasoning on the boundary and test denied cases. |
+| Design a storage migration with a difficult rollback | Choose a strong reasoning model, check real data constraints and seek independent review of the failure plan. |
+| A preferred account is busy or the chosen model repeatedly fails | Reassess the task, remaining budget and other eligible accounts. Wait, change approach or choose another permitted option. Explain a material cost increase or ask before changing an explicit user choice. |
+
+These are judgement calls. Keep the reason short enough to inspect on the ticket. Avoid fixed provider rankings, automatic maximum effort and retries that spend the same budget again without new evidence.
+
+## Setting up the software factory in conversation
+
+Discover what already works in the selected team. Connect the project, board, repository, development environment and build service only as each becomes relevant. Explain the next missing permission in ordinary language, link to its existing setup screen, then check the live result when the owner returns. A team with working tools should be able to skip straight to deciding which work to delegate.
+
+Use **T3 Code** as the preferred development interface on authorised Nessie Computers. Use the repository's ordinary tools, including `gh` for GitHub and the project's own forge for other hosts. Respect a team's choice of another supported environment. Keep a ticket tied to the actual thread, workspace, revision and reviewer. On interruption, find the original operation before trying again elsewhere.
+
+Use **Builderella** for builds and tests where configured. A person and a permitted agent using MCP should see the same underlying facts in Dev. Identify which computers report Builderella, available and reserved CPU and memory, active builds, their workers and allocations, elapsed time and last observed progress. Keep missing, offline and stale reports distinct. “Running for five hours” can warrant attention even when output is recent. Explain quiet output, lost contact or resource pressure separately. Offer investigation by an agent and a deliberate stop for a permitted operator. Confirm the current job and attempt, check the actual outcome and report whether reservations have cleared. Never stop work solely because it is old.
+
+Let each project choose what may start, which actions require approval and where handoff ends. Someone may want a design only, a tested change to try, a PR to review or an approved release. The CTO exercises judgement inside those permissions. Nessie enforces access, spending limits, revocation, duplicate prevention and evidence for the current revision. Tell the person what they can try, what was verified, what remains uncertain and who needs to act.
 
 ## Hire the CTO
 
-Offer a first-party recruit through the existing Nessie shelf. Each hire becomes an ordinary shared, team-owned agent. Include portable instructions, the engineering method, a feature-map example, and first-conversation setup for project, board, repository, computer and delivery target. Each team supplies its own grants and credentials. Include the capability in the catalogue by default for eligible hirers. Provisioning, board writes and merges still require the appropriate permissions. See [Nessie recruits](../standards/nessie-recruits.md) and [agent templates](../standards/agent-templates.md).
+Offer a work team a shared CTO in **Admin → Agent Store** with a reviewed guidebook and its published pages. Respect existing custom agents and let the team choose whether to use one. Hiring grants no access to a machine, account, repository or board. See [Nessie recruits](../standards/nessie-recruits.md) and [agent templates](../standards/agent-templates.md).
 
-## Decisions
+## Engineering decisions to keep
 
 - Include review, repair, approvals and PR watching as standard Nessie capabilities. A project chooses which actions to authorize. Inference, storage and hosting still consume resources.
 - Keep work ownership, durable progress and policy evaluation in Nessie. Give the CTO the judgment calls. Use ordinary code for admission, revocation, revision matching, approval and completion.
@@ -28,7 +93,8 @@ Offer a first-party recruit through the existing Nessie shelf. Each hire becomes
 | What should happen from a project goal through handoff? | [Operating workflow](workflow.md) |
 | What landed in the parallel ticket trial and where is the code? | [Implementation baseline](baseline.md) |
 | How do review, repair, approval and recovery fit together? | [Review and delivery](review-and-delivery.md) |
-| What should we implement first and how will we know it works? | [Sequenced implementation and acceptance plan](implementation.md) |
+| What do we still need to build? | [Infrastructure gaps and acceptance cases](infrastructure.md) |
+| How do we test automated delivery on one ticket? | [Pilot](software-factory.md), [implementation contract](factory-contract.md), [delivery checks](implementation.md) and [research](factory-research.md) |
 | What exactly was in the supplied Claude Ship research? | [Access and commands, sections 1–4](research-access-and-commands.md), [review, stewardship and approvals, sections 5–7](research-review-steward-approvals.md), [costs, hosting and evidence, sections 8–13](research-cost-hosting-and-evidence.md) |
 
 The three research chapters preserve the supplied December 2026 report, including its disagreements, figures, provider-specific rules and evidence limits. They are background for the design. Anthropic documents the division between findings, repairs and approval policy, with GitHub enforcing repository branch rules. [Claude Ship](https://code.claude.com/docs/en/claude-ship) · [Code Review](https://code.claude.com/docs/en/code-review) · [PR Steward](https://code.claude.com/docs/en/pr-steward)

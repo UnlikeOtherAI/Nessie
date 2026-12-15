@@ -1,14 +1,16 @@
-# A software factory in Nessie
+# A one-ticket software factory pilot
+
+[The CTO brief](CTO.md) sets the direction. This document tests one delivery path after the team has decided what to build. A person can start with a conversation, use several machines and work through T3 without adopting the fixture's workflow.
 
 **Proposal · 15 December 2026.** Tell the CTO what a person should be able to do. Come back to the ticket, open a working change and see which checks passed, which failed and who decides next.
 
-**Build the read-only CTO walkthrough first.** It should turn an existing ticket into a proposed test plan and tell the team exactly what it needs to authorize. The [adversarial reviews](factory-research.md#adversarial-review) found blockers for live execution. The revised [contract](factory-contract.md) makes them explicit release gates. No runtime change is included here.
+**Begin this pilot with a read-only walkthrough.** It should turn an existing ticket into a proposed test plan and tell the team exactly what it needs to authorize. The [adversarial reviews](factory-research.md#adversarial-review) found blockers for live execution. The revised [contract](factory-contract.md) makes them explicit release gates. No runtime change is included here.
 
-The first release takes **one explicitly chosen native ticket to Testing**. One team, one project, one connected GitHub repository targeting `main`, one shared CTO, one authorized Nessie Computer, one web preview. No automatic backlog pickup, merge, production deployment or production access. Start with an internal fixture repository whose owners can enforce that boundary. Nessie's own repository uses Forgejo and needs a separate adapter before it can be the pilot target.
+The controlled trial takes **one explicitly chosen native ticket to Testing**. One team, one project, one connected GitHub repository targeting `main`, one shared CTO, one authorized Nessie Computer, one web preview. No automatic backlog pickup, merge, production deployment or production access. Start with an internal fixture repository whose owners can enforce that boundary. Nessie's own repository uses Forgejo and needs a separate adapter before it can be the pilot target.
 
 - [How the ticket, the computer and Builderella work together](factory-contract.md)
 - [What the four videos and other engineering teams change about this design](factory-research.md)
-- [Earlier CTO plan](CTO.md) · [Current ticket behaviour](../standards/ticket-work.md) · [Dev](../standards/dev-section.md)
+- [Current CTO brief](CTO.md) · [Current ticket behaviour](../standards/ticket-work.md) · [Dev](../standards/dev-section.md)
 
 ## What the conversation should feel like
 
@@ -81,10 +83,10 @@ Setup should be a single conversation for a prepared team. New installs, sign-in
 | 1. Explain readiness | In a test installation, ask the CTO to inspect a project and propose one ticket, Evals, affected components and missing permissions. | Compare an admin in a new team with a non-admin editor on an active board. No project changes, job submission or credential collection during inspection. A second visit resumes correctly. |
 | 2. Prove one build | From the conversation, explicitly run one approved baseline recipe against the known base. Show the result on a setup card. | Prove guest separation, a dedicated fleet, a clean worker after each run and a protected static preview. Verify a real Computer-to-Builderella receipt, then interrupt and reconnect. No duplicate work, unrelated source, private log or false success. |
 | 3. Deliver one ticket | A board editor starts SHOP-42. Dev and the ticket show the same work. A tester opens the reviewed preview and can report a problem. | In a real CTO conversation, fail the refresh case despite green CI, fix it, push again and invalidate old proof. Test the preview as a second user, deny an outsider and prove that merge and Done stay blocked. |
-| 4. Repeat safely | Offer the recruit after the first three gates pass. An editor can opt into the combined assignment and column rule. Keep one active writer per project during the pilot. | Show one start for either order of human actions, none for external edits or stale events. Complete two dependent tickets with separate starts and a verified predecessor revision. |
+| 4. Repeat safely | Offer repeat pickup after the first three gates pass. An editor can opt into the combined assignment and column rule. Keep one active writer per project during the pilot. | Show one start for either order of human actions, none for external edits or stale events. Complete two dependent tickets with separate starts and a verified predecessor revision. |
 | 5. Expand by evidence | Add independent tickets in parallel, then a separately authorized approval or merge target. Add the Forgejo adapter before running this on Nessie itself. | Demonstrate isolation, queue-candidate checks and stale-head rejection on each host. Deployment requires another opt-in, environment proof and a tested rollback. |
 
-Each increment includes its own typed tools, readback, user-facing failure paths, translated copy, product guide and focused tests. Keep the recruit and direct hire endpoint gated until the real journey works. The read-only increment can use an existing shared test agent and needs no native change. The isolated launcher and build adapter require a separately built, signed and qualified [Nessie Computer release](../plans/2026-11-05-executor-public-repository.md) and an updated submodule pin.
+Each increment includes its own typed tools, readback, user-facing failure paths, translated copy, product guide and focused tests. Keep the pilot’s execution controls gated until the real journey works. The advisory CTO can guide discovery independently. The read-only increment can use an existing shared test agent and needs no native change. The isolated launcher and build adapter require a separately built, signed and qualified [Nessie Computer release](../plans/2026-11-05-executor-public-repository.md) and an updated submodule pin.
 
 ## From one ticket to a repeatable workflow
 

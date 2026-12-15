@@ -1,22 +1,24 @@
-# Implementation sequence and acceptance
+# CTO guidebook and delivery acceptance
 
-Deliver this plan first. Runtime changes follow in separate reviewable increments. The first customer journey starts at the Admin agents catalogue and ends with a tester opening the revision their ticket describes. The implementation trial and its active production checks remain with their existing owner. [Baseline and evidence limit](baseline.md)
+[The CTO brief](CTO.md) governs the product. Prove a person can discuss a new idea, receive research, agree a design and return to an updated project plan before requiring any development setup. The later stages below exercise one [delivery pilot](software-factory.md). [Baseline and evidence limit](baseline.md)
 
 ## Release order
 
-Develop the hire package and setup in an isolated installation. Keep the production recruit key off the offered shelf and refuse direct hires until stages 2 and 3 pass together. Test this gate through both the shelf and hire endpoint, including published-template overrides. Enable the catalogue offer once the fresh-hire-to-Testing journey passes. Testing is the initial default; expose additional targets only when their own evidence and permission checks pass. A public hire must never fall through to the generic merge-and-Done kickoff.
+Qualify the guidebook, first conversation and permissions on their own. Test that a hire can advise a team with no connected computer and cannot launch work through a generic trigger. Qualify each execution route separately. Start with the team's approved T3 environment for ordinary development. Test the isolated native pilot independently. A project can offer a delivery target only once its permissions and evidence checks work.
 
 ## 1. Prepare the official shelf offer
 
 - [ ] Inspect the current published template and the shipped [recruit registry](../../packages/team-admin/src/recruits/registry.ts) and [offer resolver](../../packages/team-admin/src/recruits/offered.ts). Preserve an existing published override. Use one stable CTO recruit key and the established recruit/package, hire and first-conversation paths. Do not identify a CTO by display name.
-- [ ] Supply the first-party work-team offer for anyone entitled to hire in Admin. Follow existing interface and audience rules. Ship the engineering method inside the built-in package with no required published skill, following Advertising Agent. Include setup documents. Keep customer configuration and machine access out of the package. Support a fresh installation without any seed team, private CTO or platform operator creating a listing by hand.
-- [ ] From the actual Agent Store, hire in two unrelated work teams. Check independent ownership, ordinary team editing, feature discovery and setup, first-run admission on an empty installation without published skills, and missing-grant recovery. Editing one hire cannot alter the template or another hire. Respect existing installed customizations when the offered version changes. [Recruit contract](../standards/nessie-recruits.md) · [Package and setup](../standards/agent-templates.md)
+- [ ] Supply the work-team offer with an always-read CTO guidebook and named, on-demand pages. Follow the [published skill contract](../standards/platform-skills.md) for the index, content checks and references. Ship setup guidance and keep customer configuration and machine access out of the package.
+- [ ] Hire from the Agent Store in two unrelated teams. Check independent ownership, team editing, guidebook discovery and recovery from a missing grant. Verify the shelf and direct hire respect publication, including a withdrawn required page, and that restoring a reviewed version allows recovery. Respect customisations and template overrides. [Recruit contract](../standards/nessie-recruits.md) · [Package and setup](../standards/agent-templates.md)
 
 Register the wire key and registry entry together and test parity. Supply the stock portrait, least-privilege tool categories, translated shelf name and summary, and product docs. Concurrent hires in the same team return one accessible agent or the existing access refusal. A hand-made agent named CTO produces the existing name conflict without taking it over. Exercise deletion and rehire.
 
 ### First conversation and setup ownership
 
 Extend the [built-in package mapper](../../packages/team-admin/src/agent-templates/built-in.ts) to carry install and afterImport text. Test that both documents arrive and the shelf opens the first conversation. Keep the existing setup-step vocabulary. Use the existing project-channel row and INSTALL.md and IMPORT.md to direct the hirer to the other prerequisites. Test an ordinary member hiring without a computer or admin rights. Every unmet prerequisite names who can resolve it and where.
+
+These prerequisites apply as the team enables delivery. The host row describes the GitHub fixture. An advisory conversation needs none of the machine or repository grants.
 
 | Prerequisite | Person and doorway |
 | --- | --- |

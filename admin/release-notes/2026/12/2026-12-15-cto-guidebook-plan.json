@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Plan how a CTO agent helps a team design and deliver software",
+  "changes": [
+    "The engineering plan now covers research, voice and chat, architecture decisions, release planning and how to choose a model for each task. The plan does not change agent behaviour."
+  ]
+}
