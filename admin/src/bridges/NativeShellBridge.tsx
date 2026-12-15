@@ -7,7 +7,7 @@ import {
   shouldRegisterNativePush,
 } from '../lib/native-push-registration';
 import { registerNativePush } from '../lib/native-push-ownership';
-import { isReactNativeWebView, readNativePendingPushPath } from '../lib/native-shell';
+import { isReactNativeWebView, nativeShellRoutePath, readNativePendingPushPath } from '../lib/native-shell';
 import { useApiClient } from '../providers/ApiClientProvider';
 import { useAuthSession } from '../providers/AuthSessionProvider';
 import { useShakeFeedback } from '../providers/ShakeFeedbackContext';
@@ -52,7 +52,8 @@ export const NativeShellBridge = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const apiClient = useApiClient();
-  const { sessionMode } = useAuthSession();
+  const { me, sessionMode, sessionState } = useAuthSession();
+  const routePath = nativeShellRoutePath(location, sessionState === 'authenticated' && Boolean(me));
   const { setScreenshot } = useShakeFeedback();
   const registeredToken = useRef<string | null>(null);
   const registeredApiClient = useRef<typeof apiClient | null>(null);
@@ -169,9 +170,9 @@ export const NativeShellBridge = () => {
       return;
     }
     (window as RnWindow).ReactNativeWebView?.postMessage(
-      JSON.stringify({ type: 'nessie:route', path: `${location.pathname}${location.search}` }),
+      JSON.stringify({ type: 'nessie:route', path: routePath }),
     );
-  }, [location.pathname, location.search]);
+  }, [routePath]);
 
   return null;
 };
