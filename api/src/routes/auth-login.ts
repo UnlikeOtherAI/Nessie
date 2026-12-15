@@ -19,7 +19,7 @@ import { resolveExternalTeamSelection } from '../services/identity-display.js'
 import { syncUoaProductAccountLinks } from '../services/integrations.js'
 import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
-import { confirmUoaDirectServiceAccess } from '../services/uoa-billing-client.js'
+import { confirmUoaDirectServiceAccess, UoaBillingError } from '../services/uoa-billing-client.js'
 import { readUoaLocale, writeUoaLocale } from '../services/uoa-session.js'
 import { loadSessionUserById } from '../services/users.js'
 import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
@@ -429,8 +429,7 @@ export const registerAuthLoginRoute = (
             try {
               await writeUoaLocale(uoaSession.accessToken, body.locale)
               uoaLocale = body.locale
-            } catch (error) {
-              captureApiFault(error, 'auth_login', 'locale_write_failed', request)
+            } catch {
               localeWriteFailed = true
             }
           }
@@ -439,8 +438,7 @@ export const registerAuthLoginRoute = (
               const savedLocale = await readUoaLocale(uoaSession.accessToken)
               const parsedLocale = UserPreferencesSchema.shape.language.safeParse(savedLocale)
               if (parsedLocale.success) uoaLocale = parsedLocale.data
-            } catch (error) {
-              captureApiFault(error, 'auth_login', 'locale_read_failed', request)
+            } catch {
               // A failed settings read must not prevent sign-in. The staged
               // cookie lets the signed-in client retry a failed write.
             }
@@ -469,7 +467,10 @@ export const registerAuthLoginRoute = (
           sendApiError(reply, 403, 'UOA_ROLE_UNRECOGNIZED', error.message)
           return reply
         }
-        if (!(error instanceof AuthExchangeRejectedError)) {
+        if (error instanceof UoaBillingError) {
+          const statusCode = error.upstreamStatus === 429 ? 429 : error.statusCode
+          captureApiFault(error.cause ?? error, 'auth_login', 'billing_access_check_failed', request, statusCode)
+        } else if (!(error instanceof AuthExchangeRejectedError)) {
           captureApiFault(error, 'auth_login', 'external_auth_failed', request)
         }
         sendApiError(
