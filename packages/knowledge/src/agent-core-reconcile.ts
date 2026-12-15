@@ -1,11 +1,11 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { conversableSiteAgentFilter, writeAuditEntryInTransaction } from '@nessie/db'
 import { assertAgentFieldAuthority, AgentEditAuthorityError, attributionFromActorContext,
-  type AgentEditActor, type FileService } from '@nessie/runtime'
+  resolveAgentActorEntitlements, resolveDisclosureViewer, type AgentEditActor, type FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext, ReconcileAgentCoreDocumentBody } from '@nessie/schemas'
-import { canReadSpace, type SpaceViewer } from './access.js'
+import { canReadSpace, loadSpaceViewer } from './access.js'
 import { AgentCoreConflictError } from './agent-core-drafts.js'
-import { coreDocumentFilename, readActiveAgentCoreSources } from './agent-core-documents.js'
+import { CoreDocumentIntegrityError, coreDocumentFilename, readActiveAgentCoreSources } from './agent-core-documents.js'
 import { bindCoreAttachment, lockCoreSourcePolicies } from './agent-core-migration.js'
 import { recordKnowledgeChange } from './change-journal.js'
 import { KnowledgeConflictError } from './errors.js'
@@ -13,13 +13,13 @@ import { mapSpace, spaceInclude } from './native-mappers.js'
 import { getMutablePage, markdownProjectionForAttachment, indexVersionChunks,
   type NativeKnowledgeProviderOptions } from './native-version-writer.js'
 import { canReadKnowledgePageVersion } from './version-disclosure-access.js'
+import { announceVersionCreated } from './version-events.js'
 import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 
 type Request = ReconcileAgentCoreDocumentBody & {
   organizationId: string
   agentId: string
   actor: AgentEditActor & { sourceActor: AuthorizedActionContext }
-  viewer: SpaceViewer
 }
 
 const stale = () => new AgentCoreConflictError('AGENT_CORE_STALE')
@@ -29,18 +29,26 @@ const denied = () => new AgentEditAuthorityError('AGENT_EDIT_NOT_ENTITLED',
 // Check before copying any bytes, then repeat against the locked pair. A receipt
 // distinguishes a retry from a different decision that happens to have the same text.
 const inspect = async (db: Prisma.TransactionClient, input: Request) => {
-  const { agentId, organizationId, actor, viewer, pageId, role, action,
+  const { agentId, organizationId, actor, pageId, role, action,
     expectedPublishedVersionId, expectedLatestVersionId } = input
   const agent = await db.agent.findFirst({ where: { id: agentId, organizationId, deletedAt: null,
     systemManaged: false, siteAgentInstallation: conversableSiteAgentFilter() } })
   if (!agent) throw stale()
   await assertAgentFieldAuthority(db, actor, agent, {})
-  const sources = await readActiveAgentCoreSources(db, input)
+  const sources = await readActiveAgentCoreSources(db, input).catch((error: unknown) => {
+    if (error instanceof CoreDocumentIntegrityError) throw stale()
+    throw error
+  })
   const source = sources.find(candidate => candidate.document.role === role)
   if (!source || source.document.pageId !== pageId) throw stale()
   const space = await db.knowledgeSpace.findUnique({ where: { id: source.document.spaceId }, include: spaceInclude })
-  const disclosure = viewer.disclosureViewer
-  if (!space || !canReadSpace(mapSpace(space), viewer) || !disclosure
+  const liveEntitlements = await resolveAgentActorEntitlements(db, actor)
+  const teamId = actor.sourceActor.tenant.teamId ?? null
+  const viewer = await loadSpaceViewer(db, organizationId, { actorType: 'user', actorId: actor.userId },
+    { teamId, liveEntitlements })
+  const disclosure = await resolveDisclosureViewer(db, organizationId, actor.userId,
+    { teamId, liveEntitlements, sourceActor: actor.sourceActor })
+  if (!space || !canReadSpace(mapSpace(space), viewer) || disclosure.kind !== 'user'
     || !canReadKnowledgePageVersion(source.document, disclosure)) throw denied()
   const latest = await db.knowledgePageVersion.findFirst({ where: { pageId },
     orderBy: { versionNumber: 'desc' }, include: { basisScopes: true, disclosureSources: true } })
@@ -68,7 +76,7 @@ export const reconcileAgentCoreDocument = async (
     expectedLatestVersionId } = input
   const context = actor.sourceActor
   if (context.actor.actorType !== 'user' || context.actor.actorId !== actor.userId
-    || context.tenant.organizationId !== organizationId || input.viewer.userId !== actor.userId) throw denied()
+    || context.tenant.organizationId !== organizationId) throw denied()
   const initial = await inspect(prisma, input)
   if (!initial) return false
   const attribution = attributionFromActorContext(context)
@@ -106,9 +114,8 @@ export const reconcileAgentCoreDocument = async (
       if (!locked) return false
       const { source, latest } = locked
       if (!copy && latest.attachmentId !== attachmentId) throw stale()
-      if (copy) await bindCoreAttachment(tx, copy, pageId, organizationId)
-      else if (!await tx.attachment.findFirst({ where: { id: attachmentId, organizationId, knowledgePageId: pageId },
-        select: { id: true } })) throw new KnowledgeConflictError('The draft file is unavailable.')
+      // General Knowledge uploads need not have a drawer binding yet.
+      await bindCoreAttachment(tx, attachmentId, pageId, organizationId)
       const version = copy ? await tx.knowledgePageVersion.create({ data: {
         pageId, attachmentId: copy, versionNumber: latest.versionNumber + 1, ...projection,
         authorType: 'user', authorId: actor.userId, origin: 'user_authored', trust: 'explicitly_confirmed',
@@ -119,6 +126,7 @@ export const reconcileAgentCoreDocument = async (
         publishedVersionId: version.id, openVersionId: null, status: 'published', revision: { increment: 1 },
       } })
       await indexVersionChunks(tx, options, page, version)
+      if (copy) await announceVersionCreated(tx, options, page, version)
       await options.onPagePublished?.(tx, { actorUserId: actor.userId, organizationId, pageId,
         projectId: page.projectId, spaceId: page.spaceId, versionId: version.id })
       const { agentCredentialId, requestId } = context.actionContext

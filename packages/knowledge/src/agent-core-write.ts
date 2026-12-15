@@ -304,7 +304,7 @@ export const ensureCanonicalAgentCore = async (
     }
     return core
   }
-  throw new Error('Agent instructions changed while documents were being prepared; retry the operation')
+  throw new AgentCoreConflictError('AGENT_CORE_STALE')
 }
 
 /**

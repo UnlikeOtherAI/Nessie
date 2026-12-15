@@ -237,7 +237,9 @@ export const documentFileTools = (): McpToolDefinition[] => [
           metadata: { via: 'mcp_agent_credential', versionId: outcome.row.id }, outcome: 'success',
           resourceId: page.id, resourceType: 'knowledge_page' })
         const { id, pageId, versionNumber, attachmentId } = outcome.row
-        return { version: { id, pageId, versionNumber, attachmentId }, persisted: true }
+        return { version: { id, pageId, versionNumber, attachmentId }, persisted: true,
+          ...(core ? { published: false, next: 'The agent still uses the published file. Review the draft on About '
+            + 'or use nessie_agent_get and nessie_agent_core_reconcile after the person chooses a version.' } : {}) }
       } catch (error) {
         if (error instanceof KnowledgeFileRowError && error.cause instanceof KnowledgeFileVersionConflictError) {
           return { error: 'The document changed. Read its current version again.', retryable: true }

@@ -47,7 +47,7 @@ export const registerAgentDocumentRoutes = (
     if (!body) return reply
     const { agentId } = routeParams(request.params, 'agentId')
     try {
-      const changed = await reconcileAgentCoreForPerson(deps, access, actor, agentId, body)
+      const changed = await reconcileAgentCoreForPerson(deps, actor, agentId, body)
       if (changed === null) return sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply.code(204).send()
     } catch (error) {

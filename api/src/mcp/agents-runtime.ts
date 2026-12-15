@@ -71,7 +71,7 @@ export const createMcpAgentsRuntime = (
   coreKnowledge: KnowledgeAccess,
   extras: { log?: FastifyBaseLogger; memories?: AgentMemoriesDeps | null } = {},
 ): McpAgentsRuntime => ({
-  reconcile: (actor, agentId, body) => reconcileAgentCoreForPerson(deps, coreKnowledge, actor, agentId, body),
+  reconcile: (actor, agentId, body) => reconcileAgentCoreForPerson(deps, actor, agentId, body),
   pending: async (actor, agentId) => pendingCoreFiles(deps.prisma, actor.tenant.organizationId, agentId,
     await coreKnowledge.buildViewer(actor)),
   core: (actor, agentId) => readAgentCoreForPerson(deps, coreKnowledge, actor, agentId),

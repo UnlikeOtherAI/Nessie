@@ -111,6 +111,7 @@ dbTest('a program edits an agent\'s settings and instruction files as the person
       contentBase64: Buffer.from('Answer billing and refund questions.').toString('base64'),
     })
     assert.equal(saved.isError, false, JSON.stringify(saved.payload))
+    assert.equal(saved.payload.published, false)
     const after = await owner('nessie_doc_source_read', { pageId: identity.pageId })
     assert.equal(Buffer.from(after.payload.contentBase64 as string, 'base64').toString('utf8'),
       'Answer billing and refund questions.')

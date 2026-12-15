@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Readable } from 'node:stream'
-import { createNativeKnowledgeProvider, loadSpaceViewer, reconcileAgentCoreDocument } from '@nessie/knowledge'
-import { resolveDisclosureViewer, resolveLiveEntitlements } from '@nessie/runtime'
+import { createNativeKnowledgeProvider, reconcileAgentCoreDocument } from '@nessie/knowledge'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { admitRunAgentCore } from '../src/run/execute/agent-core-admission.js'
 import { fileServiceFor } from '../src/run/file-service.js'
@@ -394,13 +393,9 @@ for (const action of ['publish_draft', 'keep_published'] as const) {
         authorType: 'user', authorId: stewardUserId })
       assert.ok(draft)
       assert.deepEqual((await admit()).identity, before.identity)
-      const liveEntitlements = await resolveLiveEntitlements(prisma, { organizationId: orgId, userId: stewardUserId })
-      const viewer = await loadSpaceViewer(prisma, orgId, { actorType: 'user', actorId: stewardUserId },
-        { teamId, liveEntitlements })
-      const disclosureViewer = await resolveDisclosureViewer(prisma, orgId, stewardUserId, { teamId, sourceActor: actorContext })
       await reconcileAgentCoreDocument(prisma, files, options, { organizationId: orgId, agentId,
         actor: { organizationId: orgId, teamId, userId: stewardUserId, sourceActor: actorContext },
-        viewer: { ...viewer, disclosureViewer }, role: 'identity', pageId, action,
+        role: 'identity', pageId, action,
         expectedPublishedVersionId: before.identity.versionId, expectedLatestVersionId: draft.id })
       assert.deepEqual(await admit(before.runId), before)
       const fresh = await admit()
