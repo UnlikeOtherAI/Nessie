@@ -59,7 +59,7 @@ export const isExpectedMobileFault = (error: unknown, status?: number): boolean 
     if (responseStatus && responseStatus >= 400 && responseStatus < 500) return true
     const message = typeof error === 'string' ? error : details?.message
     if (typeof message !== 'string') return false
-    return /^(?:Network request failed|Failed to fetch|The Internet connection appears to be offline.?)$/i.test(message)
+    return /^(?:Network request failed|Failed to fetch|The Internet connection appears to be offline\.?)$/i.test(message)
       || /^(?:the )?user (?:cancelled|canceled|dismissed)\b/i.test(message)
       || /^(?:permission denied|microphone access was denied)\b/i.test(message)
   } catch {
@@ -71,14 +71,14 @@ export const mobileSentryDsn = (value: string | undefined): string | undefined =
   if (!isValidSentryDsn(value)) return undefined
   const url = new URL(value.trim())
   if (url.password || url.search || url.hash || !/^[a-z0-9]+$/i.test(url.username)
-    || !//[1-9][0-9]*$/.test(url.pathname)) return undefined
+    || !/\/[1-9][0-9]*$/.test(url.pathname)) return undefined
   return url.toString()
 }
 
 const bundleNames = new Set(['index.android.bundle', 'main.jsbundle'])
 
 const safeBundle = (path: string | undefined): string | undefined => {
-  const basename = path?.split(/[?#]/, 1)[0]?.split(/[\/]/).pop()
+  const basename = path?.split(/[?#]/, 1)[0]?.split(/[\\/]/).pop()
   return basename && bundleNames.has(basename) ? basename : undefined
 }
 
