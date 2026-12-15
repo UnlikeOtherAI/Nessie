@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { Executor, Prisma, PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { T3LocalSnapshotSchema, type AuthorizedActionContext,
@@ -84,12 +85,12 @@ export const setT3SessionList = async (db: PrismaClient, actor: AuthorizedAction
         update: { ...scope, requestedUntil },
       })
     } else {
-      // Persist an explicit opt-out (requestedUntil: null) and clear cached titles
-      // so automatic T3 discovery never re-enables a computer the owner turned off.
+      // Keep the opt-out across discovery and invalidate reports from the old lease.
+      const disabled = { ...scope, requestedUntil: null, digest: null, ciphertext: null }
       await tx.executorT3SessionFeed.upsert({
         where: { executorId },
-        create: { ...scope, requestedUntil: null, digest: null, ciphertext: null },
-        update: { requestedUntil: null, digest: null, ciphertext: null },
+        create: disabled,
+        update: { ...disabled, key: randomUUID() },
       })
     }
     await wakeFeed(tx, executorId)

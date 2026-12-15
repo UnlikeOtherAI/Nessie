@@ -14,6 +14,11 @@ and appears in T3 Code's own apps; a person answers or steers it there, and Dev
 shows its log read-only. **Nessie Computer's own sessions** (`native`) keep
 the session screen Dev has always had, where their owner answers requests.
 
+Dev can discover T3 Code on a paired private Nessie Computer in the selected
+team. When the pairing owner turns off local session listing, Dev remembers
+that choice and clears cached titles. Turning listing back on starts a fresh
+read lease.
+
 The decisions, routes, storage and tranche ownership are in
 [the Dev on T3 Code plan](../plans/2026-12-07-dev-on-t3/overview.md); the T3
 wire contract, stage precedence and launch receipts are in
