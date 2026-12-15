@@ -1,6 +1,7 @@
 import type { AuthProviderConfig } from '@nessie/config'
 import { safeFetch, type SafeFetchOptions } from '@nessie/runtime'
 
+import { authorizationCodeExchangeError, AuthExchangeRejectedError } from './auth-exchange-error.js'
 import type { SsoTheme } from '../contracts/auth.js'
 import {
   resolveIdentityDisplayName,
@@ -188,7 +189,9 @@ export const exchangeExternalAuthCode = async (
   }, oidcFetchOptions(options))
 
   if (!tokenResponse.ok) {
-    throw new Error(`Provider ${provider.providerId} rejected the authorization code`)
+    throw authorizationCodeExchangeError(
+      tokenResponse.status, `Provider ${provider.providerId} rejected the authorization code`,
+    )
   }
 
   const tokenPayload = (await tokenResponse.json()) as TokenResponse
@@ -212,7 +215,7 @@ export const exchangeExternalAuthCode = async (
   // email take over the matching Nessie account. Providers that omit the claim
   // are trusted as before; only an explicit `false` is rejected.
   if (userInfo.email_verified === false) {
-    throw new Error(`Provider ${provider.providerId} returned an unverified email address`)
+    throw new AuthExchangeRejectedError(`Provider ${provider.providerId} returned an unverified email address`)
   }
   const email = userInfo.email?.trim().toLowerCase()
   if (!email) {

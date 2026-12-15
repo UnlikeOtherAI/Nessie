@@ -1,3 +1,4 @@
+import { captureApiFault } from '../../lib/api-faults.js'
 import { createHash } from 'node:crypto'
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
@@ -87,16 +88,21 @@ export const registerBoardSourceWebhookRoutes = (
     const rawBody =
       typeof request.body === 'string' ? request.body : JSON.stringify(request.body ?? {})
 
-    await enqueueQueueJob(prisma, {
-      idempotencyKey: deliveryIdempotencyKey(parsed.data, params.token, headers, rawBody),
-      payload: {
-        provider: parsed.data,
-        headers,
-        rawBody,
-        ...(params.token ? { token: params.token } : {}),
-      },
-      topic: BOARD_SOURCE_WEBHOOK_PROCESS_TOPIC,
-    })
+    try {
+      await enqueueQueueJob(prisma, {
+        idempotencyKey: deliveryIdempotencyKey(parsed.data, params.token, headers, rawBody),
+        payload: {
+          provider: parsed.data,
+          headers,
+          rawBody,
+          ...(params.token ? { token: params.token } : {}),
+        },
+        topic: BOARD_SOURCE_WEBHOOK_PROCESS_TOPIC,
+      })
+    } catch (error) {
+      captureApiFault(error, 'webhook', 'board_source_enqueue_failed', request, 500)
+      throw error
+    }
     return reply.code(202).send()
   }
 

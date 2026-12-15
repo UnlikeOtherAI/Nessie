@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import type { FastifyInstance } from 'fastify'
 import {
   claimSessionControl,
@@ -37,6 +38,8 @@ const MAX_CANVAS_MESSAGE_BYTES = 12_000
 const MAX_SOCKET_BUFFERED_BYTES = 1_000_000
 const MAX_QUEUED_INPUT_BYTES = 32_000
 const MAX_QUEUED_INPUTS = 32
+
+class BrowserControlChangedError extends Error {}
 
 /**
  * A per-viewer, server-mediated canvas transport.
@@ -111,19 +114,25 @@ export const registerBrowserCloudCanvasRoutes = (
       }))) return null
       return session
     }
-    const initial = actorContext ? await current() : null
-    if (!initial) {
-      close(4003, 'Browser is unavailable')
-      return
+    const fail = (error: unknown, faultCode: string, reason: string): void => {
+      captureApiFault(error, 'websocket', faultCode, request)
+      close(1011, reason)
     }
-    const capability = await loadCapability(prisma, {
-      encryptionSecret: encryptionKeyRing, sessionId: initial.id,
-    })
-    if (!capability || closed) {
-      close(1011, 'Browser connection unavailable')
-      return
-    }
+
     try {
+      const initial = actorContext ? await current() : null
+      if (!initial) {
+        close(4003, 'Browser is unavailable')
+        return
+      }
+      const capability = await loadCapability(prisma, {
+        encryptionSecret: encryptionKeyRing, sessionId: initial.id,
+      })
+      if (closed) return
+      if (!capability) {
+        fail(new Error('Browser capability unavailable'), 'canvas_capability_missing', 'Browser connection unavailable')
+        return
+      }
       const connected = await connect(capability.connectUrl)
       if (closed) {
         connected.close()
@@ -136,8 +145,8 @@ export const registerBrowserCloudCanvasRoutes = (
         cdp = null
         return
       }
-    } catch {
-      close(1011, 'Browser connection unavailable')
+    } catch (error) {
+      fail(error, 'canvas_setup_failed', 'Browser connection unavailable')
       return
     }
 
@@ -183,8 +192,8 @@ export const registerBrowserCloudCanvasRoutes = (
           })),
           viewport: session.viewport,
         })
-      } catch {
-        close(1011, 'Browser connection lost')
+      } catch (error) {
+        fail(error, 'canvas_frame_failed', 'Browser connection lost')
       } finally {
         sending = false
       }
@@ -200,7 +209,11 @@ export const registerBrowserCloudCanvasRoutes = (
     }
 
     frameTimer = setInterval(() => { void sendFrame() }, 450)
-    heartbeatTimer = setInterval(() => { void renewController() }, 25_000)
+    heartbeatTimer = setInterval(() => {
+      void renewController().catch((error: unknown) => {
+        fail(error, 'canvas_heartbeat_failed', 'Browser connection lost')
+      })
+    }, 25_000)
     socket.on('message', (raw: Buffer) => {
       if (closed || raw.byteLength > MAX_CANVAS_MESSAGE_BYTES
         || queuedInputs >= MAX_QUEUED_INPUTS
@@ -244,7 +257,7 @@ export const registerBrowserCloudCanvasRoutes = (
             // same lock immediately before CDP sees the input.
             const fresh = await current(tx as RouteDeps['prisma'])
             if (!fresh || !fresh.canControl || fresh.viewerMode !== 'controller' || closed) {
-              throw new Error('browser access changed')
+              throw new BrowserControlChangedError('browser access changed')
             }
             // `claimSessionControl` renewed the lease above. This locked read
             // proves that a hand-back or worker turn did not win before CDP
@@ -258,7 +271,7 @@ export const registerBrowserCloudCanvasRoutes = (
                 controlClaimedAt: { gt: new Date(Date.now() - CONTROL_CLAIM_TTL_MS) },
               },
             })
-            if (stillDriving !== 1) throw new Error('browser control changed')
+            if (stillDriving !== 1) throw new BrowserControlChangedError('browser control changed')
             await dispatchInput(cdp!, input)
           })
           // A person actively driving a resumed browser extends its bounded
@@ -267,11 +280,16 @@ export const registerBrowserCloudCanvasRoutes = (
             await touchSession(prisma, { sessionId: session.id })
           }
           if (!closed) void sendFrame()
-        } catch {
+        } catch (error) {
           // CDP delivery is ambiguous; never replay the human gesture.
+          if (!(error instanceof BrowserControlChangedError)) {
+            captureApiFault(error, 'websocket', 'canvas_input_unconfirmed', request)
+          }
           close(1011, 'Browser input was not confirmed')
         }
-      }).catch(() => close(1011, 'Browser input failed')).finally(() => {
+      }).catch((error: unknown) => {
+        fail(error, 'canvas_input_failed', 'Browser input failed')
+      }).finally(() => {
         queuedInputs -= 1
         queuedInputBytes -= raw.byteLength
       })

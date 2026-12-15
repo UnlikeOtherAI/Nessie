@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import crypto from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
@@ -135,9 +136,10 @@ export const resolveSignedWebhookOrg = async (
             },
             data: replacement,
           })
-          .catch(() => undefined)
+          .catch((error: unknown) => captureApiFault(error, 'webhook_crypto', 'secret_rewrap_write_failed'))
       }
-    } catch {
+    } catch (error) {
+      captureApiFault(error, 'webhook_crypto', 'secret_decrypt_or_rewrap_failed')
       continue
     }
     const matches = verifyHmacSignature({

@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
@@ -76,9 +77,11 @@ const publicSecret = (secret: {
 
 const sendVaultError = (reply: Parameters<typeof sendApiError>[0], error: unknown): boolean => {
   if (!(error instanceof InfisicalVaultError)) return false
+  const statusCode = error.code === 'NOT_CONFIGURED' ? 503 : 502
+  captureApiFault(error, 'vault', 'vault_operation_failed', reply.request, statusCode)
   sendApiError(
     reply,
-    error.code === 'NOT_CONFIGURED' ? 503 : 502,
+    statusCode,
     error.code === 'NOT_CONFIGURED' ? 'SECRETS_NOT_CONFIGURED' : 'VAULT_UNAVAILABLE',
     error.message,
   )
