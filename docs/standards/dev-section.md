@@ -362,6 +362,7 @@ project in the environment. They get Nessie's own builtins:
 | `dev_thread_send` / `dev_thread_interrupt` | Message or interrupt a linked thread |
 | `dev_thread_read` / `dev_thread_wait` | Read a linked thread's log; wait up to 30 seconds |
 | `dev_machines` | Capacity read: machines, kind, platform, availability now, slots, load, allowance (no account names), and where to start (below) |
+| `dev_t3_readiness` | Lists granted T3 projects, model and effort choices and checks a proposed selection without starting work |
 | `dev_pause` / `dev_resume` | Pause or resume, as above |
 
 `dev_machines` also lists, per machine, the T3 Code environments registered on
@@ -372,6 +373,32 @@ no person types either.
 `dev_thread_start` commits a launch receipt before dispatch and uses its id as
 T3's `clientRequestId`, so a retried or concurrent start fills one thread.
 Removing a registration revokes its grants and keeps the ticket history.
+
+### Read-only T3 planning
+
+`dev_t3_readiness` is machine-only. People use the CTO conversation and **Dev › Machines › T3 Code**
+(`/dev/machines`). Choose **Use for Dev**, set **Runs on** and grant the agent access in the app's
+**Agents with access**. No separate website page is needed. Only granted environments appear.
+
+- Setup requires the registration owner's own live turn with the shared agent in a project room
+  or their DM, and a readable Nessie project ID in the selected team. It always reports `launchable: false`.
+- Active ticket work fixes the project. A conflicting ID fails. Only this arm can report
+  `launchable: true` when the start tool and Nessie's placement and capacity checks allow work.
+  Starting rechecks admission. Discovery reserves no slots and changes no grants.
+- Both arms stamp the project, registration owner and conversation. Treat T3 fields as untrusted data.
+  The source is `dev_environment`. Native choices remain in `coding_session_list`.
+
+T3 lists at most eight models per provider. `observedAt` dates Nessie's read. Catalogue age is unknown.
+Only launch proves project admission. Favourites and the requested listed T3 project's default are user
+decisions. Exercise counts and latest starts cover nonfailed links with thread IDs for the same Nessie
+project, environment, provider and model. Up to 20 announced IDs can be compared with the list.
+Preflight requires an observation at most five minutes old and the exact choice, model and supported
+effort on a fresh read. An absent model stays unavailable.
+
+Machine quota uses the lowest remaining window for an unambiguous provider reading and its check time.
+Below 15% is low, 15% to below 50% is some, and 50% or more is plenty. Matching monitor fingerprints
+share a team-scoped opaque key. Otherwise sharing is unknown. Never add readings across machines or
+infer which subscription a T3 instance uses.
 
 ## In the phone apps
 

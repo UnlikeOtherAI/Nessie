@@ -45,7 +45,7 @@ export const launchConversationScope = (channelId: string): BasisScope => ({
 // Their tool names too: a ToolCall keeps its name when its binding is gone.
 // The coding-session tools are `mcp.call`s under names of their own.
 const HOST_OUTPUT_TOOL_NAMES = [
-  'dev_machines', 'dev_builds', 'dev_build_read', 'dev_pause', 'dev_resume',
+  'dev_machines', 'dev_t3_readiness', 'dev_builds', 'dev_build_read', 'dev_pause', 'dev_resume',
   ...[...HOST_OUTPUT_OPERATION_KEYS].map(executorToolName),
   ...CODING_SESSION_TOOL_NAME_SET,
 ]

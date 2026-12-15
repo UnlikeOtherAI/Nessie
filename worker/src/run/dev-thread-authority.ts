@@ -1,9 +1,13 @@
-import { projectInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, projectInTeamWhere } from '@nessie/db'
 import { devThreadGrantees, DEV_T3_CATALOG_ID } from '@nessie/mcp-manage'
 import { isConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { canUserReadRunDerivedRecord, privateTicketOwnerGrantForActor,
   resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
-import { projectTaskVisibilityFor, projectTaskVisibilityWhere } from '@nessie/team-admin'
+import { projectTaskVisibilityFor, projectTaskVisibilityWhere, resolveProjectAccess } from '@nessie/team-admin'
+import { sharedAgentDmKey } from '@nessie/schemas'
+import { liveRequesterOf } from './execute/requester-authority.js'
+import { launchConversationScope } from './executor-host-output.js'
+import { loadProjectOperatorFacts, requesterTurnRefusal } from './project-operator-admission.js'
 import { resolveLiveActingMember, resolveRunTeamId } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
@@ -44,20 +48,87 @@ export async function devCapacityTicket(ctx: BuiltinToolRuntimeContext) {
   return verifiedTicket(ctx, await liveRun(ctx))
 }
 
+async function grantedInstance(ctx: BuiltinToolRuntimeContext, instanceId: string) {
+  const organizationId = ctx.actorContext.tenant.organizationId
+  const [instance, granted] = await Promise.all([
+    ctx.prisma.mcpServerInstance.findFirst({ where: { id: instanceId, organizationId, scopeType: 'user',
+      catalogEntryId: DEV_T3_CATALOG_ID }, select: { installedBy: true, scopeId: true } }),
+    devThreadGrantees(ctx.prisma, instanceId, organizationId),
+  ])
+  return instance && instance.installedBy === instance.scopeId && granted.includes(ctx.agentId) ? instance : null
+}
+
+/** Read authority only. This result is never accepted by the launch or session tools. */
+export async function authorizeDevReadiness(ctx: BuiltinToolRuntimeContext, projectId?: string) {
+  const { actorContext, agentId, channel, consumedSources, prisma, run } = ctx
+  const organizationId = actorContext.tenant.organizationId
+  const teamId = devRunTeam(ctx)
+  if (!consumedSources || !isConsumedSourceSink(consumedSources) || channel.organizationId !== organizationId
+    || (actorContext.actionContext.teamId && actorContext.actionContext.teamId !== teamId)) throw denied()
+  const live = await liveRun(ctx)
+  if (!live || live.agent.deletedAt || live.agent.teamId !== teamId) throw denied()
+  if (live.ticketWorkId) {
+    const ticket = await verifiedTicket(ctx, live)
+    if (!ticket || (projectId && projectId !== ticket.projectId)) throw denied()
+    return { organizationId, teamId, projectId: ticket.projectId, taskId: ticket.taskId, requesterId: null }
+  }
+  const asker = liveRequesterOf(consumedSources, actorContext)
+  if (!projectId || !asker || asker.messageId !== run.messageId || !run.interactive || live.triggerId
+    || live.triggerDeliveryId || live.delegationInvocationId || live.launchParentRunId
+    || (live.principalUserId && live.principalUserId !== asker.userId)
+    || (run.batchMessageIds && !run.batchMessageIds.includes(run.messageId))) throw denied()
+  const { userId } = asker
+  const facts = await loadProjectOperatorFacts(prisma, {
+    actorId: userId, actorType: actorContext.actor.actorType, agentId, channelId: channel.id, organizationId,
+    batchMessageIds: [run.messageId, ...live.drainedMessageIds, ...(run.batchMessageIds ?? [])],
+    effectiveUserId: actorContext.actionContext.effectiveUserId, interactive: run.interactive,
+    messageId: run.messageId, purpose: actorContext.actionContext.purpose, resumedByUserId: run.resumedByUserId,
+    runId: run.id, threadId: run.threadId,
+  })
+  if (requesterTurnRefusal(facts)) throw denied()
+  const member = await resolveLiveActingMember(ctx)
+  if (member.userId !== userId || member.teamId !== teamId
+    || await resolveProjectAccess(prisma, member, projectId) !== 'full'
+    || !await prisma.thread.count({ where: { id: run.threadId, channelId: channel.id, channel: {
+      organizationId, ...channelInTeamWhere(teamId), ...(facts.channel?.dmKey ? {
+        dmKey: sharedAgentDmKey({ organizationId, teamId, userId, agentId }),
+        members: { some: { userId }, every: { userId } }, agentBindings: { every: { agentId } },
+      } : { OR: [{ visibility: 'public' }, { members: { some: { userId } } }] }),
+    } } })) throw denied()
+  consumedSources.add({ scopeType: 'project', scopeId: projectId })
+  return { organizationId, teamId, projectId, taskId: null, requesterId: userId }
+}
+
+export async function devReadinessEnvironments(ctx: BuiltinToolRuntimeContext,
+  access: Awaited<ReturnType<typeof authorizeDevReadiness>>, environmentId?: string) {
+  const { organizationId, teamId, requesterId } = access
+  const rows = await ctx.prisma.devEnvironment.findMany({ where: {
+    organizationId, teamId, instanceId: { not: null },
+  }, orderBy: { id: 'asc' } })
+  const environments = []
+  let wrongOwner = false
+  for (const env of rows) {
+    if (!env.instanceId || (environmentId && env.id !== environmentId)) continue
+    const instance = await grantedInstance(ctx, env.instanceId)
+    if (!instance) continue
+    if (requesterId && requesterId !== instance.installedBy) { wrongOwner = true; continue }
+    ctx.consumedSources!.add({ scopeType: 'user', scopeId: instance.installedBy })
+    ctx.consumedSources!.addHostOutputScope(launchConversationScope(ctx.channel.id))
+    environments.push({ ...env, instanceId: env.instanceId })
+  }
+  return { environments, emptyState: !rows.length ? 'no_environment' as const
+    : wrongOwner ? 'owner_turn_required' as const : 'not_granted' as const }
+}
+
 export async function authorizeDevEnvironment(ctx: BuiltinToolRuntimeContext, environmentId: string, taskId?: string) {
-  const { prisma, agentId, consumedSources } = ctx
+  const { prisma, consumedSources } = ctx
   if (!consumedSources || !isConsumedSourceSink(consumedSources)) throw denied()
   const teamId = devRunTeam(ctx)
   const organizationId = ctx.actorContext.tenant.organizationId
   const env = await prisma.devEnvironment.findFirst({ where: { id: environmentId, organizationId, teamId } })
   if (!env?.instanceId) throw denied()
-  const [instance, run, granted] = await Promise.all([
-    prisma.mcpServerInstance.findFirst({ where: { id: env.instanceId, organizationId, scopeType: 'user',
-      catalogEntryId: DEV_T3_CATALOG_ID } }),
-    liveRun(ctx),
-    devThreadGrantees(prisma, env.instanceId, organizationId),
-  ])
-  if (!instance || instance.installedBy !== instance.scopeId || !run || !granted.includes(agentId)) throw denied()
+  const [instance, run] = await Promise.all([grantedInstance(ctx, env.instanceId), liveRun(ctx)])
+  if (!instance || !run) throw denied()
   let projectId: string | null = null
   if (run.ticketWorkId) {
     const work = await verifiedTicket(ctx, run)
