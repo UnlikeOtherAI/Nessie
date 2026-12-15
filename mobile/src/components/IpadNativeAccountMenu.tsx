@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { type IpadNativeChromeTheme } from '../lib/ipad-native-chrome'
+import { identityTileRadius } from '../lib/identity-shape'
 import { NativeIdentityAvatar } from './NativeTeamAvatar'
 import { useNativeCopy } from '../i18n/native'
 
@@ -33,10 +34,10 @@ const PresenceBadge = ({
     ? { backgroundColor: '#20a86b' }
     : presence === 'away'
       ? { backgroundColor: '#e6a323' }
-      : { backgroundColor: theme.backgroundColor, borderColor: theme.inactiveTintColor, borderWidth: 1.5 }
+      : { backgroundColor: theme.surfaceColor, borderColor: theme.inactiveTintColor, borderWidth: 1.5 }
 
   return (
-    <View style={[styles.presenceRing, { backgroundColor: theme.backgroundColor }]}>
+    <View style={[styles.presenceRing, { backgroundColor: theme.surfaceColor }]}>
       <View style={[styles.presenceDot, dot]}>
         {focusModeEnabled ? <View style={styles.focusPresenceDash} /> : null}
         {presence === 'away' ? <Text style={styles.awayMark}>z</Text> : null}
@@ -79,12 +80,11 @@ export const IpadNativeAccountButton = ({
       imageUrl={avatarUrl}
       initialsFallback="U"
       label={name ?? ''}
-      shape="circle"
       size={ACCOUNT_AVATAR_SIZE}
       textColor="#ffffff"
     />
     {statusEmoji ? (
-      <View style={[styles.statusBadge, { backgroundColor: theme.backgroundColor }]}>
+      <View style={[styles.statusBadge, { backgroundColor: theme.surfaceColor }]}>
         <Text style={styles.statusEmoji}>{statusEmoji}</Text>
       </View>
     ) : null}
@@ -128,5 +128,7 @@ const styles = StyleSheet.create({
     width: 16,
   },
   statusEmoji: { fontSize: 10, lineHeight: 12 },
-  trigger: { alignItems: 'center', borderRadius: 17, height: 34, justifyContent: 'center', width: 34 },
+  trigger: {
+    alignItems: 'center', borderRadius: identityTileRadius(34), height: 34, justifyContent: 'center', width: 34,
+  },
 })

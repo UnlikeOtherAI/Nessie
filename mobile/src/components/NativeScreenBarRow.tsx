@@ -8,7 +8,7 @@ import { NativeFocusModeButton } from './NativeFocusModeButton'
 import { NativeTeamAvatar } from './NativeTeamAvatar'
 import { NativeBarOverflow } from './NativeBarOverflow'
 import { createIpadNativeChromeTheme, withOpacity } from '../lib/ipad-native-chrome'
-import { nativeBarMenuRows, nativeBarSheetRows, partitionNativeScreenBarItems } from '../lib/native-screen-bar'
+import { nativeBarMenuRows, nativeBarSheetRows, nativeScreenBarItemSlots, partitionNativeScreenBarItems } from '../lib/native-screen-bar'
 import { useNativeCopy } from '../i18n/native'
 
 export type NativeScreenBarRowProps = {
@@ -98,18 +98,19 @@ export const NativeScreenBarRow = ({
         accessibilityRole={item.kind === 'toggle' ? 'switch' : item.kind === 'link' ? 'link' : 'button'}
         accessibilityState={{ disabled: item.disabled, selected: item.selected, checked }}
         disabled={item.disabled} key={item.id} onPress={() => pressItem(item)}
-        style={({ pressed }) => [styles.slot, item.primary && !glyph ? styles.textSlot : null,
+        style={({ pressed }) => [styles.slot, nativeScreenBarItemSlots(item) > 1 ? styles.textSlot : null,
           (item.selected || checked) ? { backgroundColor: theme.activeBackgroundColor } : null,
           { opacity: item.disabled ? 0.4 : pressed ? 0.55 : 1 }]}>
         {glyph ? <MaterialIcons color={item.tone === 'danger' ? '#e55353' : headerText} name={glyph} size={22} />
-          : <Text numberOfLines={1} style={[styles.label, { color: headerText }]}>{item.label}</Text>}
+          : <Text numberOfLines={2} style={[styles.label, { color: headerText }]}>{item.label}</Text>}
         {item.badge ? <View style={styles.badge}><Text style={styles.badgeText}>{item.badge}</Text></View> : null}
       </Pressable>
     )
   }
   const team = showLeading && bar?.leading?.kind === 'team'
-  const occupied = visible.reduce((slots, item) => slots + (item.primary && !item.icon
-    && item.kind !== 'account' && item.kind !== 'focus' ? 2 : 1), overflow.length ? 1 : 0)
+  const occupied = visible.reduce(
+    (slots, item) => slots + nativeScreenBarItemSlots(item), overflow.length ? 1 : 0,
+  )
   const showTeamName = width - occupied * 44 - 24 - 46 >= 72
   // Back and trailing share one width, keeping the title physically centered.
   const sideWidth = team || !showLeading ? undefined
@@ -171,7 +172,7 @@ const styles = StyleSheet.create({
     height: 38, justifyContent: 'center', width: 38 },
   slot: { alignItems: 'center', borderRadius: 16, height: 44, justifyContent: 'center', width: 44 },
   textSlot: { paddingHorizontal: 4, width: 88 },
-  label: { fontSize: 15, fontWeight: '600' },
+  label: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
   title: { fontSize: 15, fontWeight: '700' },
   subtitle: { fontSize: 12, opacity: 0.75 },
   titleLane: { alignItems: 'center', flex: 1, minWidth: 0 },

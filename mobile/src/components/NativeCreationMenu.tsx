@@ -148,7 +148,7 @@ export const NativeCreationMenu = ({
   }
 
   return (
-    <>
+    <View accessibilityViewIsModal={open} pointerEvents="box-none" style={styles.menuLayer}>
       <AnimatedPressable
         accessibilityLabel={open ? copy.creation.startDirectMessage : copy.creation.openMenu}
         accessibilityRole="button"
@@ -207,11 +207,11 @@ export const NativeCreationMenu = ({
         <>
           <Pressable
             accessibilityLabel={copy.creation.closeMenu}
+            accessibilityRole="button"
             onPress={closeMenu}
             style={styles.createBackdrop}
           />
           <Animated.View
-            accessibilityViewIsModal
             style={[
               styles.createSheet,
               {
@@ -281,11 +281,12 @@ export const NativeCreationMenu = ({
           </Animated.View>
         </>
       ) : null}
-    </>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
+  menuLayer: { ...StyleSheet.absoluteFillObject, zIndex: 42 },
   morphingMessageAction: {
     position: 'absolute',
     alignItems: 'center',

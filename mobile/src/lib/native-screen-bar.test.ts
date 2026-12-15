@@ -66,6 +66,20 @@ test('text primary takes two slots, so the smallest detail keeps it in More when
   assert.deepEqual(result.overflow.map((entry) => entry.id), ['save'])
 })
 
+test('Alerts text actions use two slots each and move to More on a narrow phone', () => {
+  const unread = item('unread', { kind: 'toggle', checked: false, icon: null, label: 'Unread only' })
+  const markRead = item('mark-read', { icon: null, label: 'Mark all read' })
+
+  assert.equal(nativeScreenBarItemSlots(unread), 2)
+  assert.equal(nativeScreenBarItemSlots(markRead), 2)
+  assert.deepEqual(partitionNativeScreenBarItems([unread, markRead], 2), {
+    visible: [], overflow: [unread, markRead],
+  })
+  assert.deepEqual(partitionNativeScreenBarItems([unread, markRead], 3), {
+    visible: [unread], overflow: [markRead],
+  })
+})
+
 test('every item stays reachable, including a disabled primary and all six kinds', () => {
   const items = [item('save', { primary: true, disabled: true }),
     item('menu', { kind: 'menu', entries: [] }), item('link', { kind: 'link', href: '/docs', external: false }),

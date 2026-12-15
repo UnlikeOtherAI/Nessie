@@ -1,4 +1,5 @@
 import { mixColor } from '../lib/chrome-transition'
+import { isDark } from '../lib/webview-inject'
 import type { NativeShellPresentation } from './native-shell-presentation'
 
 /**
@@ -25,6 +26,12 @@ export const NATIVE_FOCUS_CHROME = {
   strongAccent: '#ececee',
 } as const
 
+const LIGHT_FOCUS_CONTROLS = {
+  accent: '#242424',
+  phoneOnAccent: '#ffffff',
+  strongAccent: '#353535',
+} as const
+
 /**
  * Focus swaps only the chrome colours. `background` still comes from the page,
  * so the frame behind the WebView keeps matching the work surface rather than
@@ -33,10 +40,13 @@ export const NATIVE_FOCUS_CHROME = {
  */
 export const applyNativeFocusChrome = (
   presentation: NativeShellPresentation,
-): NativeShellPresentation =>
-  presentation.nativeAccount.focusModeEnabled && !presentation.pageOwnsChrome
-    ? { ...presentation, ...NATIVE_FOCUS_CHROME }
-    : presentation
+): NativeShellPresentation => {
+  if (!presentation.nativeAccount.focusModeEnabled) return presentation
+
+  const chrome = presentation.pageOwnsChrome ? presentation : { ...presentation, ...NATIVE_FOCUS_CHROME }
+  // The floating controls sit over the work surface, separate from the header palette.
+  return isDark(presentation.background) ? chrome : { ...chrome, ...LIGHT_FOCUS_CONTROLS }
+}
 
 /** The chrome colours focus swaps, and the only ones that animate. */
 export const NATIVE_CHROME_KEYS = [
@@ -45,6 +55,7 @@ export const NATIVE_CHROME_KEYS = [
   'inactive',
   'phoneHeaderSurface',
   'phoneHeaderText',
+  'phoneOnAccent',
   'phoneText',
   'phoneTextMuted',
   'strongAccent',
