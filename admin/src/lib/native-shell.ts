@@ -30,6 +30,18 @@ export const NATIVE_SHELL_INFO_EVENT = 'nessie:native-shell-info'
 export const isReactNativeWebView = (): boolean =>
   typeof window !== 'undefined' && 'ReactNativeWebView' in window
 
+/**
+ * A route message also acknowledges WebView startup. Report the login gate
+ * while the session resolves, keeping the browser's actual URL intact.
+ */
+export const nativeShellRoutePath = (
+  { pathname, search }: { pathname: string; search: string },
+  authenticated: boolean,
+): string => {
+  if (!authenticated && pathname !== '/login' && pathname !== '/bootstrap') return '/login'
+  return `${pathname}${search}`
+}
+
 /** Send the selected UI language even on the sign-in screen, before account chrome exists. */
 export const publishNativeLanguage = (language: string): void => {
   if (!isReactNativeWebView()) return
