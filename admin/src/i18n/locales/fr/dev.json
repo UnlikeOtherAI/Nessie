@@ -846,5 +846,56 @@
     "byOpen": "{{name}} a mis tout le travail en pause sur cette machine jusqu’à ce que quelqu’un le reprenne.",
     "onUntil": "Tout le travail sur cette machine est en pause jusqu’au {{time}}.",
     "onOpen": "Tout le travail sur cette machine est en pause jusqu’à ce que quelqu’un le reprenne."
+  },
+  "t3Session": {
+    "defaultTitle": "Session T3",
+    "back": "Retour",
+    "close": "Fermer",
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyMessage": "Copier le message",
+    "copyThreadId": "Copier l’ID du fil",
+    "idCopied": "ID copié",
+    "send": "Envoyer",
+    "chooseProvider": "Choisir le fournisseur",
+    "availableProviders": "Fournisseurs disponibles",
+    "askAnything": "Demandez n’importe quoi",
+    "readOnlyPlaceholder": "Lecture seule — liez un environnement Dev pour piloter",
+    "composerLabel": "Piloter ou envoyer un message à la session",
+    "shelves": {
+      "working": "En cours",
+      "snoozed": "Reportées",
+      "settled": "Terminées",
+      "showMore": "Afficher {{count}} de plus"
+    },
+    "drawers": {
+      "terminal": "Terminal",
+      "branches": "Branches",
+      "workspace": "Espace de travail",
+      "terminalTitle": "Terminal · {{machine}}",
+      "branchesTitle": "Branches et Pull Requests",
+      "workspaceTitle": "Espace de travail · {{project}}",
+      "workspaceAndFiles": "Espace de travail et fichiers",
+      "sessionFallback": "Session",
+      "computerSession": "Ordinateur {{machine}} · Session {{id}}",
+      "openComputer": "Ouvrir l’ordinateur",
+      "openInT3": "Ouvrir dans T3 Code",
+      "defaultBranch": "Branche par défaut",
+      "prCount_one": "{{count}} PR",
+      "prCount_other": "{{count}} PR",
+      "noOpenPrs": "Aucune PR ouverte signalée",
+      "inspectDiffInT3": "Voir le diff dans T3",
+      "localWorkspace": "Espace T3 local",
+      "onMachine": "sur {{machine}}",
+      "openFilesInT3": "Ouvrir les fichiers dans T3"
+    },
+    "steering": {
+      "managedBy": "Géré par {{agent}} · Piloter ici met à jour le contexte de {{agent}} silencieusement sans déclencher de réponse.",
+      "connected": "Connecté à {{machine}}. Saisissez ci-dessous pour piloter cette session.",
+      "connectedWithAgent": "Connecté à {{machine}}. Saisissez ci-dessous pour piloter cette session ({{agent}} verra l’avis au prochain réveil).",
+      "readOnlyInfo": "Session T3 locale sur {{machine}}. Liez cet ordinateur en tant qu’environnement Dev pour suivre l’historique et piloter depuis Nessie, ou ouvrez-le dans T3 Code.",
+      "steerTag": "↪ Piloter ·",
+      "notified": "· {{agent}} informé"
+    }
   }
 }

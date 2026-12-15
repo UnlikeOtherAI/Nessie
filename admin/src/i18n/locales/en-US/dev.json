@@ -846,5 +846,56 @@
     "byOpen": "{{name}} paused all work on this machine until someone resumes it.",
     "onUntil": "All work on this machine is paused until {{time}}.",
     "onOpen": "All work on this machine is paused until someone resumes it."
+  },
+  "t3Session": {
+    "defaultTitle": "T3 Session",
+    "back": "Back",
+    "close": "Close",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyMessage": "Copy message",
+    "copyThreadId": "Copy thread ID",
+    "idCopied": "ID copied",
+    "send": "Send",
+    "chooseProvider": "Choose provider",
+    "availableProviders": "Available providers",
+    "askAnything": "Ask anything",
+    "readOnlyPlaceholder": "Read-only — link Dev environment to steer",
+    "composerLabel": "Steer or message session",
+    "shelves": {
+      "working": "Working",
+      "snoozed": "Snoozed",
+      "settled": "Settled",
+      "showMore": "Show {{count}} more"
+    },
+    "drawers": {
+      "terminal": "Terminal",
+      "branches": "Branches",
+      "workspace": "Workspace",
+      "terminalTitle": "Terminal · {{machine}}",
+      "branchesTitle": "Branches & Pull Requests",
+      "workspaceTitle": "Workspace · {{project}}",
+      "workspaceAndFiles": "Workspace & Files",
+      "sessionFallback": "Session",
+      "computerSession": "Computer {{machine}} · Session {{id}}",
+      "openComputer": "Open computer",
+      "openInT3": "Open in T3 Code",
+      "defaultBranch": "Default branch",
+      "prCount_one": "{{count}} PR",
+      "prCount_other": "{{count}} PRs",
+      "noOpenPrs": "No open PRs reported",
+      "inspectDiffInT3": "Inspect diff in T3",
+      "localWorkspace": "Local T3 workspace",
+      "onMachine": "on {{machine}}",
+      "openFilesInT3": "Open files in T3"
+    },
+    "steering": {
+      "managedBy": "Managed by {{agent}} · Steering here updates {{agent}}’s context silently without triggering a reply.",
+      "connected": "Connected to {{machine}}. Type below to steer this session.",
+      "connectedWithAgent": "Connected to {{machine}}. Type below to steer this session ({{agent}} will see your steering notice on next wake).",
+      "readOnlyInfo": "Viewing local T3 session on {{machine}}. Link this computer as a Dev environment to stream history and steer from Nessie, or open it in T3 Code.",
+      "steerTag": "↪ Steer ·",
+      "notified": "· {{agent}} notified"
+    }
   }
 }

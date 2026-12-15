@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import type { T3LocalSessionRow } from '@nessie/schemas'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
@@ -50,6 +51,7 @@ const T3LocalSessionViewInner = ({
   onBack: () => void
 }) => {
   const api = useApiClient()
+  const { t: dev } = useTranslation('dev')
   const context = useTeamContentContext()
   const client = useQueryClient()
   const openRoute = useOpenRoute()
@@ -132,7 +134,7 @@ const T3LocalSessionViewInner = ({
 
   return (
     <T3SessionSurface
-      title={session?.title || 'T3 Session'}
+      title={session?.title || dev('t3Session.defaultTitle')}
       projectTitle={session?.projectTitle}
       machineLabel={data?.machineLabel ?? 'Computer'}
       threadId={sessionId}

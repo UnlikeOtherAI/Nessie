@@ -846,5 +846,56 @@
     "byOpen": "{{name}} hat alle Arbeit auf diesem Rechner pausiert, bis jemand sie fortsetzt.",
     "onUntil": "Alle Arbeit auf diesem Rechner ist bis {{time}} pausiert.",
     "onOpen": "Alle Arbeit auf diesem Rechner ist pausiert, bis jemand sie fortsetzt."
+  },
+  "t3Session": {
+    "defaultTitle": "T3-Sitzung",
+    "back": "Zurück",
+    "close": "Schließen",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyMessage": "Nachricht kopieren",
+    "copyThreadId": "Thread-ID kopieren",
+    "idCopied": "ID kopiert",
+    "send": "Senden",
+    "chooseProvider": "Anbieter wählen",
+    "availableProviders": "Verfügbare Anbieter",
+    "askAnything": "Frag irgendetwas",
+    "readOnlyPlaceholder": "Schreibgeschützt — Dev-Umgebung zum Steuern verknüpfen",
+    "composerLabel": "Sitzung steuern oder Nachricht senden",
+    "shelves": {
+      "working": "In Arbeit",
+      "snoozed": "Zurückgestellt",
+      "settled": "Erledigt",
+      "showMore": "{{count}} weitere anzeigen"
+    },
+    "drawers": {
+      "terminal": "Terminal",
+      "branches": "Branches",
+      "workspace": "Arbeitsbereich",
+      "terminalTitle": "Terminal · {{machine}}",
+      "branchesTitle": "Branches & Pull Requests",
+      "workspaceTitle": "Arbeitsbereich · {{project}}",
+      "workspaceAndFiles": "Arbeitsbereich & Dateien",
+      "sessionFallback": "Sitzung",
+      "computerSession": "Computer {{machine}} · Sitzung {{id}}",
+      "openComputer": "Computer öffnen",
+      "openInT3": "In T3 Code öffnen",
+      "defaultBranch": "Standard-Branch",
+      "prCount_one": "{{count}} PR",
+      "prCount_other": "{{count}} PRs",
+      "noOpenPrs": "Keine offenen PRs gemeldet",
+      "inspectDiffInT3": "Diff in T3 ansehen",
+      "localWorkspace": "Lokaler T3-Arbeitsbereich",
+      "onMachine": "auf {{machine}}",
+      "openFilesInT3": "Dateien in T3 öffnen"
+    },
+    "steering": {
+      "managedBy": "Verwaltet von {{agent}} · Eingaben hier aktualisieren den Kontext von {{agent}} still, ohne eine Antwort auszulösen.",
+      "connected": "Verbunden mit {{machine}}. Unten tippen, um diese Sitzung zu steuern.",
+      "connectedWithAgent": "Verbunden mit {{machine}}. Unten tippen, um diese Sitzung zu steuern ({{agent}} sieht den Hinweis beim nächsten Aufwachen).",
+      "readOnlyInfo": "Lokale T3-Sitzung auf {{machine}}. Verknüpfe diesen Computer als Dev-Umgebung, um Verlauf und Steuerung in Nessie zu nutzen, oder öffne ihn in T3 Code.",
+      "steerTag": "↪ Steuern ·",
+      "notified": "· {{agent}} benachrichtigt"
+    }
   }
 }

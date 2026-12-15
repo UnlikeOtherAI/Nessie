@@ -25,10 +25,10 @@
     "intro": "T3 Code is an open-source app that runs coding agents such as Claude Code and Codex on a developer's own machine. Each piece of work runs as a thread: a conversation with a coding agent in one project folder. T3 Code has desktop, web and phone apps, so a developer can follow and answer their threads from anywhere.",
     "items": [
       "<strong>Each developer installs it and signs in themselves.</strong> Nessie does not install T3 Code, contains none of it and does not replace it.",
-      "<strong>Nessie Computer discovers it automatically.</strong> When Nessie Computer runs on the same machine as T3 Code, Dev automatically loads your T3 sessions in T3 mobile’s exact layout (project badges, status colors, pull-request counts, model icons and Active, Working, Snoozed and Settled shelves) and exposes a local <code>t3-code</code> MCP server.",
-      "<strong>Agents with access to your computer can interact with T3 via MCP automatically.</strong> Any agent allowed on that computer (such as your CTO agent) can discover <code>t3-code</code> via <code>mcp.tools</code>, load the compact <code>t3-mcp</code> skill, and list, read, start or message threads without extra OAuth or per-tool grants.",
-      "<strong>A thread Nessie starts for a ticket is an ordinary T3 Code thread.</strong> It appears in T3 Code’s own apps beside the developer’s other threads.",
-      "<strong>You can answer and steer threads in T3 Code at any time.</strong> Clicking any T3 session in Dev opens it directly in T3 Code."
+      "<strong>Nessie Computer discovers it automatically.</strong> When Nessie Computer runs on the same machine as T3 Code, Dev automatically loads your T3 sessions in T3 mobile’s exact layout (project badges, status colors, pull-request counts, model icons and Active, Working, Snoozed and Settled shelves) and exposes a local t3-code MCP server.",
+      "<strong>Agents with access to your computer can interact with T3 via MCP automatically.</strong> Any agent allowed on that computer (such as your CTO agent) can discover t3-code via tool_catalog, load the compact t3-mcp skill, and list, read, start or message threads without extra OAuth or per-tool grants.",
+      "<strong>You can answer and steer threads from Dev or T3 Code at any time.</strong> Clicking any T3 session in Dev opens it in Nessie’s T3 session view—with Terminal, Branches and Workspace drawers and silent agent steering—or opens it via <strong>Open in T3 Code</strong>.",
+      "<strong>A thread Nessie starts for a ticket is an ordinary T3 Code thread.</strong> It appears in T3 Code’s own apps beside the developer’s other threads."
     ],
     "native": "Coding sessions that Nessie Computer runs itself still work as before: they appear in the same lists, and their owner answers them on their own page in Dev."
   },

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { T3LocalProjectIcon, T3LocalProjectIconColor, T3LocalThreadStatus } from '@nessie/schemas'
 import { formatT3RelativeTime, formatT3WorkingDuration, type T3DisplaySession, type T3PartitionedSessions } from '../../../lib/recent-t3-sessions'
 import { isDesktopApp } from '../../../lib/desktop'
@@ -263,6 +264,7 @@ export const T3PartitionedSessionList = ({
   untitled?: string
   onOpenSession?: (session: T3DisplaySession) => void
 }) => {
+  const { t } = useTranslation('dev')
   const [workingOpen, setWorkingOpen] = useState(true)
   const [snoozedOpen, setSnoozedOpen] = useState(false)
   const [settledOpen, setSettledOpen] = useState(true)
@@ -279,7 +281,12 @@ export const T3PartitionedSessionList = ({
       ) : null}
       {partition.working.length > 0 ? (
         <section className="min-w-0">
-          <ShelfHeader label="Working" count={partition.working.length} expanded={workingOpen} onToggle={() => setWorkingOpen(v => !v)} />
+          <ShelfHeader
+            label={t('t3Session.shelves.working')}
+            count={partition.working.length}
+            expanded={workingOpen}
+            onToggle={() => setWorkingOpen(v => !v)}
+          />
           {workingOpen ? (
             <ul className="min-w-0">
               {partition.working.map(session => (
@@ -295,7 +302,12 @@ export const T3PartitionedSessionList = ({
       ) : null}
       {partition.snoozed.length > 0 ? (
         <section className="min-w-0">
-          <ShelfHeader label="Snoozed" count={partition.snoozed.length} expanded={snoozedOpen} onToggle={() => setSnoozedOpen(v => !v)} />
+          <ShelfHeader
+            label={t('t3Session.shelves.snoozed')}
+            count={partition.snoozed.length}
+            expanded={snoozedOpen}
+            onToggle={() => setSnoozedOpen(v => !v)}
+          />
           {snoozedOpen ? (
             <ul className="min-w-0">
               {partition.snoozed.map(session => (
@@ -311,7 +323,12 @@ export const T3PartitionedSessionList = ({
       ) : null}
       {partition.settled.length > 0 ? (
         <section className="min-w-0">
-          <ShelfHeader label="Settled" count={partition.settled.length} expanded={settledOpen} onToggle={() => setSettledOpen(v => !v)} />
+          <ShelfHeader
+            label={t('t3Session.shelves.settled')}
+            count={partition.settled.length}
+            expanded={settledOpen}
+            onToggle={() => setSettledOpen(v => !v)}
+          />
           {settledOpen ? (
             <>
               <ul className="min-w-0">
@@ -329,7 +346,9 @@ export const T3PartitionedSessionList = ({
                   onClick={() => setSettledLimit(n => n + SETTLED_PAGE)}
                   className="mt-1 text-xs font-medium text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
                 >
-                  Show {Math.min(SETTLED_PAGE, partition.settled.length - settledLimit)} more
+                  {t('t3Session.shelves.showMore', {
+                    count: Math.min(SETTLED_PAGE, partition.settled.length - settledLimit),
+                  })}
                 </button>
               ) : null}
             </>

@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react'
+import { useTranslation } from 'react-i18next'
 import { T3ProviderIcon } from './T3ProviderIcons'
 import { T3SessionDrawerPanel, type T3HeaderDrawer } from './T3SessionDrawers'
 
@@ -95,6 +96,7 @@ export const T3SessionSurface = ({
   initialPickerOpen = false,
   initialDrawer = null,
 }: T3SessionSurfaceProps) => {
+  const { t } = useTranslation('dev')
   const [pickerOpen, setPickerOpen] = useState(initialPickerOpen)
   const [drawer, setDrawer] = useState<T3HeaderDrawer>(initialDrawer)
   const [copiedId, setCopiedId] = useState<string | null>(null)
@@ -132,7 +134,7 @@ export const T3SessionSurface = ({
         <button
           type="button"
           onClick={onBack}
-          aria-label="Back"
+          aria-label={t('t3Session.back')}
           className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[#f4f4f5] hover:bg-white/10"
         >
           <svg
@@ -161,8 +163,8 @@ export const T3SessionSurface = ({
           <button
             type="button"
             onClick={() => toggleDrawer('terminal')}
-            title="Terminal"
-            aria-label="Terminal"
+            title={t('t3Session.drawers.terminal')}
+            aria-label={t('t3Session.drawers.terminal')}
             aria-expanded={drawer === 'terminal'}
             className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
               drawer === 'terminal' ? 'bg-white/15 text-white' : 'hover:bg-white/10 hover:text-white'
@@ -185,8 +187,8 @@ export const T3SessionSurface = ({
           <button
             type="button"
             onClick={() => toggleDrawer('branches')}
-            title="Branches & Pull Requests"
-            aria-label="Branches & Pull Requests"
+            title={t('t3Session.drawers.branchesTitle')}
+            aria-label={t('t3Session.drawers.branchesTitle')}
             aria-expanded={drawer === 'branches'}
             className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
               drawer === 'branches' ? 'bg-white/15 text-white' : 'hover:bg-white/10 hover:text-white'
@@ -211,8 +213,8 @@ export const T3SessionSurface = ({
           <button
             type="button"
             onClick={() => toggleDrawer('folder')}
-            title="Workspace & Files"
-            aria-label="Workspace & Files"
+            title={t('t3Session.drawers.workspaceAndFiles')}
+            aria-label={t('t3Session.drawers.workspaceAndFiles')}
             aria-expanded={drawer === 'folder'}
             className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
               drawer === 'folder' ? 'bg-white/15 text-white' : 'hover:bg-white/10 hover:text-white'
@@ -252,8 +254,7 @@ export const T3SessionSurface = ({
 
       {launchingAgentName ? (
         <div className="shrink-0 border-b border-white/10 bg-[#18181b] px-4 py-1.5 text-xs text-[#a1a1aa]">
-          Managed by <strong className="font-medium text-[#e4e4e7]">{launchingAgentName}</strong>
-          {' · '}Steering here updates {launchingAgentName}&rsquo;s context silently without triggering a reply.
+          {t('t3Session.steering.managedBy', { agent: launchingAgentName })}
         </div>
       ) : null}
 
@@ -261,10 +262,13 @@ export const T3SessionSurface = ({
         {messages.length === 0 ? (
           <p className="text-sm text-[#71717a]">
             {canSend
-              ? `Connected to ${machineLabel}. Type below to steer this session${
-                launchingAgentName ? ` (${launchingAgentName} will see your steering notice on next wake)` : ''
-              }.`
-              : `Viewing local T3 session on ${machineLabel}. Link this computer as a Dev environment to stream history and steer from Nessie, or open it in T3 Code.`}
+              ? (launchingAgentName
+                ? t('t3Session.steering.connectedWithAgent', {
+                  machine: machineLabel,
+                  agent: launchingAgentName,
+                })
+                : t('t3Session.steering.connected', { machine: machineLabel }))
+              : t('t3Session.steering.readOnlyInfo', { machine: machineLabel })}
           </p>
         ) : (
           messages.map(item => {
@@ -275,16 +279,18 @@ export const T3SessionSurface = ({
                     {item.text}
                   </div>
                   <div className="flex items-center gap-1.5 pr-1 text-[11px] text-[#71717a]">
-                    {item.steered ? <span>↪ Steer ·</span> : null}
+                    {item.steered ? <span>{t('t3Session.steering.steerTag')}</span> : null}
                     {item.at ? <span>{formatClockTime(item.at)}</span> : null}
-                    {item.notifiedAgent ? <span>· {item.notifiedAgent} notified</span> : null}
+                    {item.notifiedAgent ? (
+                      <span>{t('t3Session.steering.notified', { agent: item.notifiedAgent })}</span>
+                    ) : null}
                     <button
                       type="button"
                       onClick={() => copyText(item.id, item.text)}
-                      aria-label="Copy message"
+                      aria-label={t('t3Session.copyMessage')}
                       className="rounded px-1 text-[#71717a] hover:bg-white/10 hover:text-[#d4d4d8]"
                     >
-                      {copiedId === item.id ? '✓' : 'Copy'}
+                      {copiedId === item.id ? '✓' : t('t3Session.copy')}
                     </button>
                   </div>
                 </div>
@@ -300,10 +306,10 @@ export const T3SessionSurface = ({
                   <button
                     type="button"
                     onClick={() => copyText(item.id, item.text)}
-                    aria-label="Copy message"
+                    aria-label={t('t3Session.copyMessage')}
                     className="rounded px-1 text-[#71717a] hover:bg-white/10 hover:text-[#d4d4d8]"
                   >
-                    {copiedId === item.id ? 'Copied' : 'Copy'}
+                    {copiedId === item.id ? t('t3Session.copied') : t('t3Session.copy')}
                   </button>
                 </div>
               </div>
@@ -325,7 +331,7 @@ export const T3SessionSurface = ({
             className="absolute bottom-[74px] right-4 z-[var(--layer-popover)] max-h-[280px] min-w-[240px] overflow-y-auto rounded-2xl border border-white/15 bg-[#18181b] p-1.5 shadow-2xl"
           >
             <div className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#71717a]">
-              Available providers
+              {t('t3Session.availableProviders')}
             </div>
             {providerList.map(option => {
               const models = option.models.length ? option.models : [undefined]
@@ -379,8 +385,8 @@ export const T3SessionSurface = ({
                 if (canSend && draft.trim() && !sending) onSend()
               }
             }}
-            placeholder={canSend ? 'Ask anything' : 'Read-only — link Dev environment to steer'}
-            aria-label="Steer or message session"
+            placeholder={canSend ? t('t3Session.askAnything') : t('t3Session.readOnlyPlaceholder')}
+            aria-label={t('t3Session.composerLabel')}
             className="max-h-28 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-[15px] text-[#f4f4f5] placeholder-[#71717a] focus:outline-none disabled:opacity-60"
           />
           <button
@@ -389,7 +395,7 @@ export const T3SessionSurface = ({
               setDrawer(null)
               setPickerOpen(v => !v)
             }}
-            aria-label="Choose provider"
+            aria-label={t('t3Session.chooseProvider')}
             aria-expanded={pickerOpen}
             title={
               selectedModel
@@ -415,7 +421,7 @@ export const T3SessionSurface = ({
           <button
             type="submit"
             disabled={!canSend || !draft.trim() || sending}
-            aria-label="Send"
+            aria-label={t('t3Session.send')}
             className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
               canSend && draft.trim() && !sending
                 ? 'bg-[#f4f4f5] text-[#09090b] hover:bg-white'
