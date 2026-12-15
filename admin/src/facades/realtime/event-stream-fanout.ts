@@ -30,7 +30,7 @@ export type FrameFanout = {
   subscribe: (listener: EventStreamListener) => () => void
 }
 
-export const createFrameFanout = (): FrameFanout => {
+export const createFrameFanout = (onFault?: (error: unknown) => void): FrameFanout => {
   const listeners = new Set<EventStreamListener>()
 
   return {
@@ -47,8 +47,8 @@ export const createFrameFanout = (): FrameFanout => {
         [...listeners].map(async (listener) => {
           try {
             await listener(frame, connection)
-          } catch {
-            // The subscriber's own problem; never the stream's.
+          } catch (error) {
+            onFault?.(error)
           }
         }),
       )

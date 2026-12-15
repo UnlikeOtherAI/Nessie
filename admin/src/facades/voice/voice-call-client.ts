@@ -1,3 +1,4 @@
+import { reportAdminFault } from '../../lib/error-reporting'
 import type { VoiceSessionCredential } from '@nessie/schemas'
 
 import {
@@ -92,7 +93,9 @@ export const createVoiceCall = (deps: {
     send(buildTextPayload(text))
   }
 
-  const failCall = (message: string): void => {
+  const failCall = (message: string, error?: unknown): void => {
+    if (disposed || state.phase === 'ending' || state.phase === 'failed') return
+    reportAdminFault(error, 'voice', { faultCode: 'voice_call_failed' })
     publish({ phase: 'failed', error: message })
     void teardown()
   }
@@ -311,7 +314,11 @@ export const createVoiceCall = (deps: {
           typeof message.data === 'string'
             ? message.data
             : new TextDecoder().decode(message.data)
-        for (const event of parseServerFrame(raw)) handleEvent(event)
+        try {
+          for (const event of parseServerFrame(raw)) handleEvent(event)
+        } catch (error) {
+          failCall('The voice service sent a response the call could not handle.', error)
+        }
       }
       next.onerror = () => {
         if (!settled) {
@@ -348,8 +355,8 @@ export const createVoiceCall = (deps: {
     }
     try {
       await openSocket(credential.accessToken, credential.websocketUrl)
-    } catch {
-      failCall('The call dropped and could not reconnect.')
+    } catch (error) {
+      failCall('The call dropped and could not reconnect.', error)
     }
   }
 
@@ -379,8 +386,8 @@ export const createVoiceCall = (deps: {
         pendingCatalogReload = false
       }
       scheduleRotation()
-    } catch {
-      if (!disposed && state.phase === 'live') failCall('The call reached its limit and ended.')
+    } catch (error) {
+      if (state.phase === 'live') failCall('The call reached its limit and ended.', error)
     } finally {
       rotationInFlight = false
       if (pendingCatalogReload && !disposed && state.phase === 'live'
@@ -445,6 +452,11 @@ export const createVoiceCall = (deps: {
         await openSocket(credential.accessToken, credential.websocketUrl)
         scheduleRotation()
       } catch (error) {
+        const name = (error as { name?: unknown } | null)?.name
+        const expected = name === 'NotAllowedError' || name === 'NotFoundError' || name === 'NotSupportedError'
+        if (!expected && !disposed && state.phase === 'connecting') {
+          reportAdminFault(error, 'voice', { faultCode: 'voice_call_failed' })
+        }
         await teardown()
         publish({
           phase: 'failed',

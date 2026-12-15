@@ -52,6 +52,7 @@ export const completeExternalAuthCallback = async (input: {
   addAccount: ExternalAuthExchange
   envelope: ExternalAuthCallbackEnvelope
   login: ExternalAuthExchange
+  onExchangeError?: (error: unknown) => void
   recoveryExchange: ExternalAuthRecoveryExchange
   waitForSessionReady: () => Promise<AuthSessionState>
 }): Promise<ExternalAuthCompletionResult> => {
@@ -130,7 +131,8 @@ export const completeExternalAuthCallback = async (input: {
     } else {
       await input.login(exchangeInput)
     }
-  } catch {
+  } catch (error) {
+    input.onExchangeError?.(error)
     return finish({
       claimed: true, messageKey: 'failed', outcome: 'failed', returnPath: failurePath,
     })

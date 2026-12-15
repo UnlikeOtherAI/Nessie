@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useRouteError } from 'react-router-dom'
+import { isRouteErrorResponse, Link, useRouteError } from 'react-router-dom'
 
 import {
-  isStaleBuildError, isStaleBuildReloadPending, reloadForStaleBuild,
+  handleStaleBuildFailure, isStaleBuildError, isStaleBuildReloadPending,
 } from '../lib/build-freshness'
+import { reportAdminFault } from '../lib/error-reporting'
 
 /**
  * The router's error screen. Without it React Router drew its own developer
@@ -22,9 +23,14 @@ export const RouteErrorPage = () => {
 
   // The preload event usually starts the reload first; this covers an import
   // that failed without it.
-  useEffect(() => {
-    if (staleBuild && !reloading && reloadForStaleBuild()) setReloading(true)
-  }, [staleBuild, reloading])
+  useLayoutEffect(() => {
+    if (staleBuild) {
+      setReloading(handleStaleBuildFailure(error))
+      return
+    }
+    const statusCode = isRouteErrorResponse(error) ? error.status : undefined
+    reportAdminFault(error, 'router', { faultCode: 'route_error', statusCode })
+  }, [error, staleBuild])
 
   const title = staleBuild ? t('routeError.updatedTitle') : t('routeError.title')
   const description = staleBuild

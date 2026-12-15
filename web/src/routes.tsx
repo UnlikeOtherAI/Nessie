@@ -4,6 +4,7 @@
 // (infrastructure/docker/web-nginx.conf), so a deep link to a documentation
 // page is served the bundle and resolved here — no server change was needed to
 // add pages, and none is needed to add more.
+import { Component, type PropsWithChildren } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 
 import { App } from './App'
@@ -16,7 +17,32 @@ import { PageShell, ScrollToTop } from './pages/shell'
 // default; a local run points it at its own API.
 const apiOrigin = import.meta.env.VITE_NESSIE_API_ORIGIN ?? 'https://api.nessie.works'
 
+class SiteErrorBoundary extends Component<PropsWithChildren, { failed: boolean }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children
+    return (
+      <main className="n-wrap">
+        <h1>Something went wrong</h1>
+        <p>Reload to try again.</p>
+        <button type="button" onClick={() => window.location.reload()}>Reload</button>
+      </main>
+    )
+  }
+}
+
 export const SiteRoutes = () => (
+  <SiteErrorBoundary>
+    <SiteContent />
+  </SiteErrorBoundary>
+)
+
+const SiteContent = () => (
   <LandingTeamsProvider apiOrigin={apiOrigin}>
     <BrowserRouter>
       <ScrollToTop />

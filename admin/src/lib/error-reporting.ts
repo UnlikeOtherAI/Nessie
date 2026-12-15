@@ -1,145 +1,102 @@
-import * as Sentry from '@sentry/browser'
+import { ApiClientError } from '@nessie/client-core'
+import {
+  installBrowserErrorReporting, redactBrowserSentryEvent, safeBrowserAsset,
+  safeBrowserError as sanitizeBrowserError, safeBrowserSentryEvent,
+  type BrowserErrorKind, type BrowserErrorReporter, type BrowserReportMeta,
+} from '@nessie/error-reporting/browser'
+import { isExpectedNoiseError } from '@nessie/error-reporting'
+import { isRouteErrorResponse, matchRoutes, type RouteObject } from 'react-router-dom'
+import { desktopPlatform, desktopDistribution, isDesktopApp } from './desktop'
+import { isReactNativeWebView, readNativeShellInfo } from './native-shell'
 
-type ErrorKind = 'javascript' | 'promise' | 'react'
-
-type SafeError = {
-  kind: ErrorKind
-  name: string
-  asset?: string
-  line?: number
-  column?: number
-}
-
-const ERROR_NAMES = new Set([
-  'Error', 'TypeError', 'ReferenceError', 'SyntaxError', 'RangeError',
-  'URIError', 'EvalError', 'AggregateError', 'DOMException',
-])
-const ERROR_KINDS = new Set<ErrorKind>(['javascript', 'promise', 'react'])
-const ASSET_PATH = /^\/assets\/[A-Za-z0-9_.-]+\.js$/
-const MAX_REPORTS_PER_PAGE = 10
-
-const safeName = (error: unknown): string => {
-  try {
-    const name = error && typeof error === 'object' && 'name' in error
-      ? error.name : undefined
-    return typeof name === 'string' && ERROR_NAMES.has(name) ? name : 'Error'
-  } catch {
-    return 'Error'
-  }
-}
-
-const safeCoordinate = (value: unknown): number | undefined =>
-  typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= 10_000_000
-    ? value : undefined
-
-/** Only a same-origin build asset can leave the page; routes and query strings cannot. */
-export const safeAsset = (filename: unknown, origin: string): string | undefined => {
-  if (typeof filename !== 'string' || !filename.startsWith('https://')) return undefined
-  try {
-    const url = new URL(filename)
-    return url.origin === origin && ASSET_PATH.test(url.pathname) ? url.pathname : undefined
-  } catch {
-    return undefined
-  }
+export {
+  redactBrowserSentryEvent as redactSentryEvent,
+  safeBrowserAsset as safeAsset,
+  safeBrowserSentryEvent as safeSentryEvent,
 }
 
 export const safeBrowserError = (
-  kind: ErrorKind,
-  error: unknown,
-  origin: string,
-  filename?: unknown,
-  line?: unknown,
-  column?: unknown,
-): SafeError => {
-  const asset = safeAsset(filename, origin)
-  return {
-    kind,
-    name: safeName(error),
-    asset,
-    line: asset ? safeCoordinate(line) : undefined,
-    column: asset ? safeCoordinate(column) : undefined,
+  kind: BrowserErrorKind, error: unknown, origin: string, filename?: unknown, line?: unknown, column?: unknown,
+) => ({
+  ...sanitizeBrowserError(kind, error, origin, { filename, line, column }),
+  errorCode: undefined,
+})
+
+export type ErrorReporter = (
+  error: unknown, kind: BrowserErrorKind, filename?: unknown, line?: unknown, column?: unknown,
+) => void
+
+export const resolveAdminRouteTemplate = (routes: RouteObject[], pathname: string): string | undefined => {
+  const matches = matchRoutes(routes, pathname)
+  if (!matches) return undefined
+  let template = ''
+  for (const { route } of matches) {
+    if (!route.path) continue
+    if (route.path === '*') return '/*'
+    template = route.path.startsWith('/') ? route.path : `${template.replace(/\/$/, '')}/${route.path}`
   }
+  return template || undefined
 }
 
-/** Construct a fresh event so the thrown message, stack, URL and page state never enter Sentry. */
-export const safeSentryEvent = (error: SafeError): Sentry.Event => {
-  const message = `Nessie ${error.kind} ${error.name}`
-  const frame = error.asset ? {
-    filename: error.asset,
-    lineno: error.line,
-    colno: error.column,
-  } : undefined
-  return {
-    level: 'error',
-    message,
-    fingerprint: [
-      'nessie-browser-error', error.kind, error.name, error.asset ?? 'unknown',
-      String(error.line ?? 0), String(error.column ?? 0),
-    ],
-    exception: {
-      values: [{
-        type: error.name,
-        value: message,
-        ...(frame ? { stacktrace: { frames: [frame] } } : {}),
-      }],
-    },
-  }
+let routes: RouteObject[] = []
+export const setAdminFaultRoutes = (definitions: RouteObject[]): void => {
+  routes = definitions
 }
 
-/** A final allowlist at the transport boundary also protects against future SDK calls. */
-export const redactSentryEvent = (event: Sentry.ErrorEvent): Sentry.ErrorEvent | null => {
-  const [marker, kind, name, asset] = event.fingerprint ?? []
-  if (marker !== 'nessie-browser-error' || typeof kind !== 'string'
-    || !ERROR_KINDS.has(kind as ErrorKind) || typeof name !== 'string'
-    || !ERROR_NAMES.has(name) || typeof asset !== 'string'
-    || (asset !== 'unknown' && !ASSET_PATH.test(asset))) return null
-  const frame = event.exception?.values?.[0]?.stacktrace?.frames?.[0]
-  const safe = {
-    kind: kind as ErrorKind,
-    name,
-    asset: asset === 'unknown' ? undefined : asset,
-    line: safeCoordinate(frame?.lineno),
-    column: safeCoordinate(frame?.colno),
-  }
+export const adminReportingOptions = (
+  dsn: string | undefined,
+  env: { VITE_SENTRY_RELEASE?: string; VITE_SENTRY_ENVIRONMENT?: string } | undefined = import.meta.env,
+) => {
+  const desktop = isDesktopApp()
+  const platform = isReactNativeWebView() ? readNativeShellInfo()?.platform : undefined
+  const surface = desktop ? 'desktop-tauri' : platform === 'ios' ? 'mobile-ios'
+    : platform === 'android' ? 'mobile-android' : 'web'
   return {
-    ...safeSentryEvent(safe),
-    type: undefined,
-    event_id: event.event_id,
-    timestamp: event.timestamp,
-  }
-}
-
-export type ErrorReporter = (error: unknown, kind: ErrorKind, filename?: unknown,
-  line?: unknown, column?: unknown) => void
-
-/** Shared hosted-page reporter: browser and every mobile/desktop WebView. */
-export const installErrorReporting = (dsn: string | undefined): ErrorReporter => {
-  if (!dsn || !import.meta.env.PROD) return () => undefined
-
-  Sentry.init({
     dsn,
-    defaultIntegrations: false,
-    integrations: [],
-    maxBreadcrumbs: 0,
-    tracesSampleRate: 0,
-    beforeSend: redactSentryEvent,
-  })
+    release: env?.VITE_SENTRY_RELEASE,
+    environment: env?.VITE_SENTRY_ENVIRONMENT || 'production',
+    surface,
+    os: desktop ? desktopPlatform() ?? undefined : undefined,
+    distribution: desktop ? desktopDistribution() : undefined,
+    getRouteTemplate: () => typeof window === 'undefined'
+      ? undefined
+      : resolveAdminRouteTemplate(routes, window.location.pathname),
+  } as const
+}
 
-  const seen = new Set<string>()
-  const report: ErrorReporter = (error, kind, filename, line, column) => {
-    if (seen.size >= MAX_REPORTS_PER_PAGE) return
-    const safe = safeBrowserError(kind, error, window.location.origin, filename, line, column)
-    const key = [safe.kind, safe.name, safe.asset, safe.line, safe.column].join(':')
-    if (seen.has(key)) return
-    seen.add(key)
-    Sentry.captureEvent(safeSentryEvent(safe))
-  }
+let reporter: BrowserErrorReporter | undefined
+const reportedRenderErrors = new WeakSet<object>()
 
-  window.addEventListener('error', (event) => {
-    report(event.error, 'javascript', event.filename, event.lineno, event.colno)
+export const reportAdminFault = (
+  error: unknown, kind: BrowserErrorKind, meta?: Omit<BrowserReportMeta, 'routeTemplate'>,
+): void => {
+  if (!reporter) return
+  const renderFault = kind.startsWith('react') || kind === 'router'
+  const reference = error !== null && typeof error === 'object' ? error : undefined
+  if (renderFault && reference && reportedRenderErrors.has(reference)) return
+  const responseStatus = error instanceof ApiClientError || isRouteErrorResponse(error) ? error.status : undefined
+  const statusCode = meta?.statusCode ?? responseStatus
+  if (isExpectedNoiseError(error, { filename: meta?.filename, statusCode })) return
+  // Handled errors can carry provider codes containing customer data. Keep only
+  // the shared reporter's allowlisted class and the metadata supplied by our call sites.
+  const name = sanitizeBrowserError(kind, error, '').name
+  const captured = reporter({ name }, kind, {
+    filename: meta?.filename,
+    line: meta?.line,
+    column: meta?.column,
+    faultCode: meta?.faultCode,
+    level: meta?.level,
+    statusCode,
   })
-  window.addEventListener('unhandledrejection', (event) => {
-    report(event.reason, 'promise')
-  })
-  return report
+  if (captured && renderFault && reference) reportedRenderErrors.add(reference)
+}
+
+const reportLegacyFault: ErrorReporter = (error, kind, filename, line, column) => {
+  reportAdminFault(error, kind, { filename, line, column })
+}
+
+/** Shared hosted-page reporter for browsers and native WebViews. */
+export const installErrorReporting = (dsn: string | undefined): ErrorReporter => {
+  if (dsn && import.meta.env?.PROD) reporter ??= installBrowserErrorReporting(adminReportingOptions(dsn))
+  return reportLegacyFault
 }

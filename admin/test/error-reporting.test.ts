@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { installBrowserErrorReporting, type BrowserErrorKind } from '@nessie/error-reporting/browser'
 import {
-  redactSentryEvent, safeAsset, safeBrowserError, safeSentryEvent,
+  adminReportingOptions, redactSentryEvent, resolveAdminRouteTemplate,
+  safeAsset, safeBrowserError, safeSentryEvent,
 } from '../src/lib/error-reporting'
 
 const ORIGIN = 'https://app.nessie.works'
@@ -52,4 +54,85 @@ test('transport allowlist rejects arbitrary events and strips added context', ()
   assert.ok(redacted)
   assert.doesNotMatch(JSON.stringify(redacted), /private|secret|person@example.com/)
   assert.equal(redactSentryEvent({ ...withContext, fingerprint: ['unsafe'] }), null)
+})
+
+const faultKinds = [
+  'javascript', 'promise', 'react', 'react-caught', 'react-recoverable', 'router',
+  'chunk-load', 'worker', 'service-worker', 'stream', 'bridge', 'voice', 'webgl', 'auth',
+] satisfies BrowserErrorKind[]
+
+test('handled fault kinds retain only deployment and allowlisted fault metadata', () => {
+  const seen: ReturnType<typeof safeSentryEvent>[] = []
+  const report = installBrowserErrorReporting({
+    ...adminReportingOptions(undefined, { VITE_SENTRY_RELEASE: 'nessie@1234', VITE_SENTRY_ENVIRONMENT: 'staging' }),
+    getRouteTemplate: () => '/projects/:projectId',
+    maxReportsPerPage: faultKinds.length,
+    onEvent: (event) => seen.push(event),
+  })
+  for (const kind of faultKinds) {
+    assert.equal(report(new TypeError('secret user@example.com'), kind, { faultCode: 'fixture_fault' }), true)
+  }
+  assert.deepEqual(seen.map((event) => event.tags?.['kind']), faultKinds)
+  for (const event of seen) {
+    assert.equal(event.release, 'nessie@1234')
+    assert.equal(event.environment, 'staging')
+    assert.equal(event.tags?.['surface'], 'web')
+    assert.equal(event.tags?.['route_template'], '/projects/:projectId')
+    assert.equal(event.tags?.['fault_code'], 'fixture_fault')
+    assert.doesNotMatch(JSON.stringify(event), /secret|user@example.com/)
+  }
+  assert.equal(adminReportingOptions(undefined, {}).environment, 'production')
+})
+
+test('route tags come from declarations and discard path parameters, queries and fragments', () => {
+  const routes = [
+    {
+      path: '/channels',
+      children: [{ path: ':channelId/threads/:threadId' }, { path: 'new' }],
+    },
+    { path: '*' },
+  ]
+  assert.equal(resolveAdminRouteTemplate(routes, '/channels/a/threads/b?email=x#secret'),
+    '/channels/:channelId/threads/:threadId')
+  assert.equal(resolveAdminRouteTemplate(routes, '/channels/new'), '/channels/new')
+  assert.equal(resolveAdminRouteTemplate(routes, '/unexpected/tenant-id'), '/*')
+})
+
+test('native surfaces and direct distribution use shell markers only', () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  const setWindow = (value: object) => {
+    Object.defineProperty(globalThis, 'window', { configurable: true, value })
+  }
+  try {
+    setWindow({ __nessieDesktopPlatform: 'macos', __nessieDirectUpdater: true })
+    const desktop = adminReportingOptions(undefined, {})
+    assert.equal(desktop.surface, 'desktop-tauri')
+    assert.equal(desktop.os, 'macos')
+    assert.equal(desktop.distribution, 'direct')
+    for (const platform of ['ios', 'android']) {
+      setWindow({ ReactNativeWebView: {}, __nessieNativeShell: { platform } })
+      assert.equal(adminReportingOptions(undefined, {}).surface, `mobile-${platform}`)
+    }
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'window', original)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
+})
+
+test('expected failures do not spend the event budget and repeated faults deduplicate', () => {
+  const seen: ReturnType<typeof safeSentryEvent>[] = []
+  const report = installBrowserErrorReporting({
+    dsn: undefined,
+    maxReportsPerPage: 1,
+    onEvent: (event) => seen.push(event),
+  })
+  assert.equal(report(new DOMException('aborted', 'AbortError'), 'stream'), false)
+  assert.equal(report(new Error('ResizeObserver loop limit exceeded'), 'javascript'), false)
+  assert.equal(report(new Error(), 'javascript', { filename: 'chrome-extension://example/script.js' }), false)
+  for (const statusCode of [401, 403, 404]) {
+    assert.equal(report(null, 'router', { statusCode }), false)
+  }
+  assert.equal(report(new Error('first'), 'stream', { faultCode: 'thread_sse_outage' }), true)
+  assert.equal(report(new Error('second'), 'stream', { faultCode: 'thread_sse_outage' }), false)
+  assert.equal(seen.length, 1)
 })

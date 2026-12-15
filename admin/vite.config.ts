@@ -97,6 +97,7 @@ export default defineConfig(({ command, mode }) => {
     || includeExecutorCodingSessionsFixture
     || includeLocalOllamaAgentsFixture ? {
     build: {
+      sourcemap: 'hidden',
       rollupOptions: {
         input: {
           app: resolve(__dirname, 'index.html'),
