@@ -37,6 +37,8 @@ pub fn read_daemon_lease(state_dir: &Path) -> DaemonLease {
     }
     let value = match fs::read_to_string(lease) {
         Ok(value) => value,
+        // A daemon can release its lease between the metadata check and read.
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return DaemonLease::Absent,
         Err(error) => return DaemonLease::InspectionFailed { os_code: error.raw_os_error() },
     };
     match value.trim().parse::<u32>() {
