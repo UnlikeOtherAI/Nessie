@@ -27,10 +27,13 @@ class SiteErrorBoundary extends Component<PropsWithChildren, { failed: boolean }
   render() {
     if (!this.state.failed) return this.props.children
     return (
-      <main className="n-wrap">
-        <h1>Something went wrong</h1>
-        <p>Reload to try again.</p>
-        <button type="button" onClick={() => window.location.reload()}>Reload</button>
+      <main className="n-page">
+        <div className="n-page-inner">
+          <article className="n-prose">
+            <h1>Something went wrong</h1>
+            <button className="n-btn" type="button" onClick={() => window.location.reload()}>Reload</button>
+          </article>
+        </div>
       </main>
     )
   }
