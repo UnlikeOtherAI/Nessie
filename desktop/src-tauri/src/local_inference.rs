@@ -91,6 +91,9 @@ fn canonical_consent_display(
     command.stdin(Stdio::piped()).stdout(Stdio::piped());
     let mut child = command
         .spawn()
+        .inspect_err(|_| {
+            crate::telemetry::capture_fault("local_inference", "confirmation", "spawn", sentry::Level::Error);
+        })
         .map_err(|_| "Nessie Desktop could not fetch the local model confirmation.".to_owned())?;
     let mut stdin = child.stdin.take().ok_or_else(|| {
         "Nessie Desktop could not provide local confirmation material securely.".to_owned()
@@ -116,6 +119,9 @@ fn canonical_consent_display(
     drop(stdin);
     let output = child
         .wait_with_output()
+        .inspect_err(|_| {
+            crate::telemetry::capture_fault("local_inference", "confirmation", "wait", sentry::Level::Error);
+        })
         .map_err(|_| "Nessie Desktop could not read the local model confirmation.".to_owned())?;
     if !output.status.success() || output.stdout.len() > 4_096 {
         return Err("Nessie Desktop could not verify the local model confirmation.".to_owned());
@@ -145,6 +151,9 @@ async fn confirm_native(
             .blocking_show()
     })
     .await
+    .inspect_err(|_| {
+        crate::telemetry::capture_fault("local_inference", "confirmation", "dialog_join", sentry::Level::Error);
+    })
     .map_err(|_| "Nessie Desktop could not show its local inference confirmation.".to_owned())
 }
 
