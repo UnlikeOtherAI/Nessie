@@ -5,11 +5,11 @@ import { Prisma, PrismaClient } from '@prisma/client'
 
 import { reapStuckWorkflowSteps } from '../../src/control/workflow-step-reaper.js'
 import {
-  claimWorkflowToolStep,
   heartbeatWorkflowStepLease,
   loadWorkflowGraph,
   markWorkflowStepRunFinished,
 } from '../../src/run/workflows.js'
+import { claimWorkflowToolStep } from '../../src/run/workflow-step-state.js'
 import { runDatabaseTest } from './support.js'
 
 // Database suites for W4 (graph snapshots) and W6 (lease/deadline reaping).

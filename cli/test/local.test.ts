@@ -16,7 +16,7 @@ test('a missing detached executable rejects through the caller', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'nessie-cli-'))
   try {
     await assert.rejects(
-      spawnDetachedService('api', join(dir, 'api.log'), dir, join(dir, 'missing-executable'), [], process.env),
+      spawnDetachedService('api', dir, join(dir, 'missing-executable'), [], process.env, join(dir, 'api.log')),
       CliExpectedError,
     )
   } finally {
@@ -46,8 +46,8 @@ test('readiness aborts a stalled HTTP request and accepts an authenticated endpo
   assert.ok(address && typeof address === 'object')
   const base = `http://127.0.0.1:${address.port}`
   try {
-    await waitForHttp(`${base}/ready`, 1_000)
-    await assert.rejects(waitForHttp(`${base}/stalled`, 50), { message: `Timed out waiting for ${base}/stalled` })
+    await waitForHttp(`${base}/ready`, undefined, 1_000)
+    await assert.rejects(waitForHttp(`${base}/stalled`, undefined, 50), { message: `Timed out waiting for ${base}/stalled` })
   } finally {
     server.closeAllConnections()
     await new Promise<void>((resolve) => { server.close(() => resolve()) })

@@ -26,14 +26,13 @@ import { registerActivityRoutes } from '../src/routes/activity.js'
 import { registerAppsRegistryRoutes } from '../src/routes/apps-registry.js'
 import { registerAuthLogoutRoute } from '../src/routes/auth-logout.js'
 import { registerBrowserCloudCanvasRoutes } from '../src/routes/browser-cloud-canvas.js'
-import { enqueueKnowledgeExtract } from '../src/routes/knowledge-base-file-extract.js'
+import { enqueueKnowledgeExtract } from '../src/services/knowledge-file-extract.js'
 import { registerCommsWebhookRoutes } from '../src/routes/comms-webhooks.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { runRefreshCredentialSweep } from '../src/services/api-maintenance.js'
 import { emitAuditEvent } from '../src/services/audit.js'
 import { AuthExchangeRejectedError } from '../src/services/auth-exchange-error.js'
 import { createDashboardCredentialStore } from '../src/services/dashboard-runtime.js'
-import { recordDesignerLedgerUsage } from '../src/services/designer-usage.js'
 import { exchangeExternalAuthCode } from '../src/services/external-auth.js'
 import { withKnowledgeInferenceActorContext } from '../src/services/knowledge-inference-origin.js'
 import { createPushSecretStore } from '../src/services/push-secret-store.js'
@@ -465,7 +464,7 @@ test('reports registry synchronization failure and retains the accepted response
   assertSanitized(events[0])
 })
 
-test('reports extraction enqueue and designer ledger failures without interrupting callers', async () => {
+test('reports extraction enqueue failures without interrupting callers', async () => {
   const prisma = {
     $executeRaw: fail,
     modelPricingProfile: { findMany: fail },
@@ -475,11 +474,8 @@ test('reports extraction enqueue and designer ledger failures without interrupti
     organizationId: actorContext.tenant.organizationId, pageId: requestData, versionId: requestData,
     attachmentId: requestData, filename: 'fixture.pdf', mime: 'application/pdf',
   }))
-  await recordDesignerLedgerUsage({
-    actorContext, designerModel: 'fixture', ledgerIdentity: null, modelProvider: 'fixture', prisma,
-  }, { completion_tokens: 1, prompt_tokens: 2 }, 3)
   assert.deepEqual(events.map((event) => event.tags?.['fault_code']), [
-    'knowledge_extract_enqueue_failed', 'designer_ledger_write_failed',
+    'knowledge_extract_enqueue_failed',
   ])
   events.forEach(assertSanitized)
 })

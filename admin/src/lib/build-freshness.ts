@@ -85,6 +85,13 @@ export const reloadIfBuildChanged = async (
   }
 }
 
+export const handleStaleBuildFailure = (error: unknown): boolean => {
+  if (!isStaleBuildError(error)) return false
+  const reloaded = reloadForStaleBuild()
+  if (!reloaded) reportAdminFault(error, 'chunk-load', { faultCode: 'chunk_reload_guard' })
+  return reloaded
+}
+
 const assetSelector = 'script[src], link[rel="stylesheet"][href]'
 
 type FreshnessWindow = Window & {
@@ -145,9 +152,9 @@ export const installBuildFreshnessCheck = () => {
   // event is left uncancelled so the error still reaches the route's error
   // screen, which reloads for the screen that could not render.
   window.addEventListener('vite:preloadError', (event) => {
-    if (!isStaleBuildError((event as Event & { payload?: unknown }).payload)) return
+    const error = (event as Event & { payload?: unknown }).payload
+    if (!isStaleBuildError(error)) return
     void reloadIfBuildChanged(currentSignature, fetchLatestAssetSignature)
-    if (!isStaleBuildReloadPending()) reportAdminFault(error, 'chunk-load', { faultCode: 'chunk_preload_failed' })
   })
 
   let checking = false
