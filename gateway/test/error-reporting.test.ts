@@ -55,11 +55,17 @@ const assertSafe = (events: FaultEvent[]) => {
 }
 
 test('unexpected 5xx faults capture route templates, with private data removed', async (t) => {
-  const { app, events, push } = fixtures()
+  const { app, events } = fixtures()
   t.after(() => app.close())
   app.addHook('preHandler', async () => { throw Object.assign(privateError(), { statusCode: 503 }) })
 
-  assert.equal((await push()).statusCode, 503)
+  const base = await app.listen({ host: config.host, port: 0 })
+  const response = await fetch(new URL('/v1/push?key=private-query-marker', base), {
+    method: 'POST',
+    headers: { authorization: `Bearer ${config.apiKey}` },
+  })
+  assert.equal(response.status, 503)
+  assert.deepEqual(await response.json(), { error: 'Internal Server Error' })
   assert.equal(events.length, 1)
   assert.equal(events[0]?.tags?.route_template, '/v1/push')
   assert.equal(events[0]?.tags?.status_code, '503')

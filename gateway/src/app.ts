@@ -162,8 +162,9 @@ export const buildGatewayApp = ({ config, sender, logger = true }: BuildGatewayA
 
   app.setErrorHandler((error, request, reply) => {
     const candidate = error && typeof error === 'object' && 'statusCode' in error ? error.statusCode : undefined
-    if (typeof candidate === 'number' && candidate >= 400 && candidate < 500) return reply.send(error)
-    const statusCode = typeof candidate === 'number' && candidate >= 500 && candidate <= 599 ? candidate : 500
+    const status = typeof candidate === 'number' && Number.isInteger(candidate) ? candidate : 500
+    if (status >= 400 && status < 500) return reply.status(status).send(error)
+    const statusCode = status >= 500 && status <= 599 ? status : 500
 
     const route = request.routeOptions.url
     if (route !== '/health') {

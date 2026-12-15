@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { initNodeErrorReporting, resetNodeErrorReportingForTest } from '@nessie/error-reporting/node'
 import { buildGatewayApp } from '../src/app.js'
 import { drainGatewayServer, resolveShutdownTimeoutMs } from '../src/index.js'
 import type { GatewayConfig, GatewaySender } from '../src/types.js'
@@ -42,9 +43,7 @@ test('drain closes the app, which is what tears the APNs session down, and exits
     app,
     timeoutMs: 5_000,
     signal: 'SIGTERM',
-    exit: ((code: number) => {
-      exits.push(code)
-    }) as unknown as (code: number) => never,
+    exit: (code) => exits.push(code),
   })
 
   assert.equal(closedCount(), 1, 'the APNs session must be closed, not severed')
@@ -56,18 +55,38 @@ test('a drain that outlives its deadline exits 1 instead of waiting for SIGKILL'
   // A close that never settles is the wedged-shutdown case the timer exists for.
   const wedged = { close: () => new Promise<void>(() => {}) }
 
-  await Promise.race([
-    drainGatewayServer({
-      app: wedged,
-      timeoutMs: 50,
-      exit: ((code: number) => {
-        exits.push(code)
-      }) as unknown as (code: number) => never,
-    }),
-    new Promise((resolve) => setTimeout(resolve, 1_000)),
-  ])
+  await drainGatewayServer({
+    app: wedged,
+    timeoutMs: 50,
+    exit: (code) => exits.push(code),
+  })
 
   assert.deepEqual(exits, [1], 'the hard timer must fire when the drain hangs')
+})
+
+test('a failed drain captures a fatal event and flushes before exiting', async (t) => {
+  resetNodeErrorReportingForTest()
+  t.after(resetNodeErrorReportingForTest)
+  const order: string[] = []
+  const reporter = initNodeErrorReporting({
+    dsn: undefined,
+    component: 'gateway',
+    surface: 'gateway',
+    onEvent: (event) => order.push(`${event.level}:${event.tags?.fault_code}`),
+  })
+  reporter.flush = async (timeoutMs) => {
+    assert.ok(timeoutMs !== undefined && timeoutMs > 0 && timeoutMs <= 1_500)
+    order.push('flushed')
+    return true
+  }
+
+  await drainGatewayServer({
+    app: { close: async () => { throw new Error('failed to close') } },
+    timeoutMs: 500,
+    exit: (code) => order.push(`exit:${code}`),
+  })
+
+  assert.deepEqual(order, ['fatal:drain_failed', 'flushed', 'exit:1'])
 })
 
 test('NESSIE_SHUTDOWN_TIMEOUT_MS overrides the 25s default, and junk falls back', () => {
