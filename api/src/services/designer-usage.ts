@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -48,5 +49,7 @@ export const recordDesignerLedgerUsage = async (
         latencyMs,
       }],
     })
-  } catch { /* Keep the SSE response alive. */ }
+  } catch (error) {
+    captureApiFault(error, 'designer', 'designer_ledger_write_failed')
+  }
 }

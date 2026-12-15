@@ -81,6 +81,7 @@ export const registerBrowserCloudCanvasRoutes = (
 
     const close = (code = 1000, reason = 'Closed'): void => {
       if (closed) return
+      // Mark the teardown before CDP rejects any in-flight commands.
       closed = true
       if (frameTimer) clearInterval(frameTimer)
       if (heartbeatTimer) clearInterval(heartbeatTimer)
@@ -115,8 +116,9 @@ export const registerBrowserCloudCanvasRoutes = (
       return session
     }
     const fail = (error: unknown, faultCode: string, reason: string): void => {
-      captureApiFault(error, 'websocket', faultCode, request)
+      if (closed || socket.readyState >= 2) return
       close(1011, reason)
+      captureApiFault(error, 'websocket', faultCode, request)
     }
 
     try {
@@ -139,12 +141,13 @@ export const registerBrowserCloudCanvasRoutes = (
         return
       }
       cdp = connected
+      // The close promise also covers idle disconnects. All failure paths
+      // share the same teardown guard so pending commands cannot report it again.
+      void connected.closed.then(() => {
+        fail(new Error('Browser CDP connection closed'), 'canvas_cdp_closed', 'Browser connection lost')
+      })
       await connected.attachToPage()
-      if (closed) {
-        connected.close()
-        cdp = null
-        return
-      }
+      if (closed) return
     } catch (error) {
       fail(error, 'canvas_setup_failed', 'Browser connection unavailable')
       return
@@ -169,6 +172,7 @@ export const registerBrowserCloudCanvasRoutes = (
         const session = await current()
         if (!session || closed) return close(4003, 'Browser access changed')
         await applyViewport(session)
+        if (closed) return
         const [screenshot, location, targets] = await Promise.all([
           cdp.call('Page.captureScreenshot', { format: 'jpeg', optimizeForSpeed: true, quality: 55 }),
           cdp.call('Runtime.evaluate', {
@@ -272,7 +276,8 @@ export const registerBrowserCloudCanvasRoutes = (
               },
             })
             if (stillDriving !== 1) throw new BrowserControlChangedError('browser control changed')
-            await dispatchInput(cdp!, input)
+            if (!cdp || closed) return
+            await dispatchInput(cdp, input)
           })
           // A person actively driving a resumed browser extends its bounded
           // idle window. Frame polling and automatic lease heartbeats do not.
@@ -282,10 +287,11 @@ export const registerBrowserCloudCanvasRoutes = (
           if (!closed) void sendFrame()
         } catch (error) {
           // CDP delivery is ambiguous; never replay the human gesture.
-          if (!(error instanceof BrowserControlChangedError)) {
-            captureApiFault(error, 'websocket', 'canvas_input_unconfirmed', request)
+          if (error instanceof BrowserControlChangedError) {
+            close(1011, 'Browser input was not confirmed')
+          } else {
+            fail(error, 'canvas_input_unconfirmed', 'Browser input was not confirmed')
           }
-          close(1011, 'Browser input was not confirmed')
         }
       }).catch((error: unknown) => {
         fail(error, 'canvas_input_failed', 'Browser input failed')
