@@ -1,5 +1,6 @@
-import './instrument.js'
-import { captureWorkerFault, initializeStandaloneWorkerReporting, isStandaloneWorker } from './instrument.js'
+import { captureWorkerFault, configureWorkerReporting } from './instrument.js'
+import { pathToFileURL } from 'node:url'
+import { performance } from 'node:perf_hooks'
 import { randomUUID } from 'node:crypto'
 import { createSubscriptionSecretStoreFromEnv } from '@nessie/model-subscriptions'
 import { deriveRuntimeCapabilities, loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
@@ -26,6 +27,9 @@ import {
   drainQueueSubscriptions,
   stopStandaloneWorker,
   memoiseShutdown,
+  DEFAULT_WORKER_TEARDOWN_TIMEOUT_MS,
+  WORKER_REPORTING_FLUSH_MS,
+  WORKER_SHUTDOWN_TIMEOUT_MS,
 } from './lifecycle.js'
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
 import { registerWorkerCoreSubscriptions } from './worker-subscriptions-core.js'
@@ -72,8 +76,8 @@ export const startWorker = async (
   // the worker (import('@nessie/worker') + startWorker()), registering signal
   // handlers here would hijack the api's SIGINT/SIGTERM and exit the whole
   // process before Fastify drains and api onClose hooks run.
-  const standalone = options.standalone ?? isStandaloneWorker
-  if (standalone && !isStandaloneWorker) initializeStandaloneWorkerReporting()
+  const standalone = options.standalone ?? false
+  configureWorkerReporting(standalone ? 'standalone' : 'embedded')
   const pool = createPgPool(databaseUrl, {
     max: config.database.poolMax,
     min: config.database.poolMin,
@@ -186,8 +190,11 @@ export const startWorker = async (
     // agent's durable browser keeps what they showed for the chat's Browser
     // column and for the next resume. Bounded and best effort: a picture is
     // never allowed to delay the release that stops the billing.
-    await captureTabsForRun(cloudBrowser, runId)
-    await releaseSessionsForRun(cloudBrowser, { runId, releasedBy: 'run_terminal' })
+    try {
+      await captureTabsForRun(cloudBrowser, runId)
+    } finally {
+      await releaseSessionsForRun(cloudBrowser, { runId, releasedBy: 'run_terminal' })
+    }
   })
 
   const abortController = new AbortController()
@@ -200,9 +207,14 @@ export const startWorker = async (
   // Every subscription's handle, so `stop()` can drain them: no new claims,
   // then wait for the jobs already in flight before anything is closed.
   const subscriptions: QueueSubscription[] = []
+  const pollerFailure = new AbortController()
+
   const subscribe: PgQueueProvider['subscribe'] = (topic, handler, subscribeOptions) => {
     const subscription = queueProvider.subscribe(topic, handler, subscribeOptions)
     subscriptions.push(subscription)
+    void subscription.done.catch((error: unknown) => {
+      pollerFailure.abort(error)
+    })
     return subscription
   }
   const automaticMembershipEnabled = registerWorkerCoreSubscriptions({
@@ -289,75 +301,55 @@ export const startWorker = async (
     ),
   )
 
-  // Memoised, so the second signal joins the first shutdown instead of starting
-  // a second drain and a second `pool.end()` — pg rejects that one, and the
-  // signal handler's floating promise turned the rejection into an unhandled
-  // rejection that ends the process mid-drain.
+  const shutdownDeadline = { value: 0 }
   const stop = memoiseShutdown(async () => {
-    // Drain before anything closes (audit 5.1): `stop()` used to abort and end
-    // the pool while a handler was still running, so a long run died
-    // mid-inference with its terminal writes throwing on a closed pool.
-    //
-    // First act, before the sweeps are even cleared: stop claiming and raise
-    // every in-flight job's `context.signal`. That abort is the only warning a
-    // long handler gets, and it is worth nothing if it arrives at the deadline
-    // instead of at the start of the grace window.
-    for (const subscription of subscriptions) {
-      subscription.stop()
-    }
+    shutdownDeadline.value ||= performance.now() + WORKER_SHUTDOWN_TIMEOUT_MS
+    const closeDeadline = shutdownDeadline.value - WORKER_REPORTING_FLUSH_MS
+    for (const subscription of subscriptions) subscription.stop()
     sweeps.stop()
     clientsSweeps.stop()
     deepCrmToolsSweep.stop()
     deepWater.stop()
-    const { settleTimedOut, timedOut } = await drainQueueSubscriptions(subscriptions)
-    if (timedOut) {
+
+    const drain = await drainQueueSubscriptions(subscriptions, {
+      deadline: closeDeadline - DEFAULT_WORKER_TEARDOWN_TIMEOUT_MS,
+    })
+    if (drain.timedOut) {
       captureWorkerFault(new Error('Queue drain timed out'), 'shutdown', 'drain_timeout')
-      console.warn(
-        '[worker.drain] deadline reached with handlers still in flight; their jobs were '
-        + 'released so another worker can claim them now.',
-      )
     }
-    if (settleTimedOut) {
-      captureWorkerFault(new Error('Queue handlers did not settle'), 'shutdown', 'drain_settle_timeout')
-      console.warn(
-        '[worker.drain] an abandoned handler was still writing when its settle window '
-        + 'expired; the pool closes under it and its last writes are lost.',
-      )
+    if (drain.settleTimedOut) {
+      captureWorkerFault(new Error('Queue abandonment or settlement timed out'), 'shutdown', 'drain_settle_timeout')
     }
-    // Only once the drain is over — including the settle window above. Nothing
-    // below may run while a handler still holds the pool: closing it under one
-    // is what left a released run looking held by a live executor.
+
     abortController.abort()
-    modelClient.close()
-    // ...and under a hard deadline, because the wait above is bounded and this
-    // one was not: `pool.end()` resolves only when every checked-out client is
-    // back, so a handler already written off at the settle window — parked on a
-    // row lock its successor now holds — would keep the process alive until the
-    // platform SIGKILLed it, defeating the bound the settle window exists to
-    // provide.
-    await closeTransportsWithDeadline([
+    const teardown = await closeTransportsWithDeadline([
+      { close: async () => modelClient.close(), label: 'model client' },
       { close: () => realtimeTransport.close(), label: 'realtime transport' },
       { close: () => pool.end(), label: 'postgres pool' },
       { close: () => prisma.$disconnect(), label: 'prisma client' },
-    ])
+    ], { timeoutMs: Math.min(DEFAULT_WORKER_TEARDOWN_TIMEOUT_MS, closeDeadline - performance.now()) })
+    if (drain.timedOut || drain.failed || teardown.timedOut || teardown.failed?.length) {
+      throw new Error('Worker shutdown was incomplete')
+    }
   })
 
-  if (standalone) {
-    // `.catch` before `.finally`, not a bare floating promise: a shutdown that
-    // throws must be logged and still exit, never surface as an unhandled
-    // rejection that kills the process ahead of its own teardown.
-    const shutdown = memoiseShutdown(async () => {
-      const exitCode = await stopStandaloneWorker(stop)
-      process.exit(exitCode)
-    })
+  const shutdown = memoiseShutdown(async () => {
+    shutdownDeadline.value ||= performance.now() + WORKER_SHUTDOWN_TIMEOUT_MS
+    const exitCode = await stopStandaloneWorker(stop, shutdownDeadline.value)
+    process.exit(pollerFailure.signal.aborted ? 1 : exitCode)
+  })
+  pollerFailure.signal.addEventListener('abort', () => { void shutdown() }, { once: true })
+  if (pollerFailure.signal.aborted) void shutdown()
 
-    process.once('SIGINT', () => { void shutdown() })
-    process.once('SIGTERM', () => { void shutdown() })
+  if (standalone) {
+    process.on('SIGINT', () => { void shutdown() })
+    process.on('SIGTERM', () => { void shutdown() })
   }
 
   return { stop }
 }
 
-if (isStandaloneWorker) {
+const entry = process.argv[1]
+if (entry && pathToFileURL(entry).href === import.meta.url) {
   await startWorker({ standalone: true })
 }

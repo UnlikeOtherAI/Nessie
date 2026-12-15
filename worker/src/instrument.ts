@@ -1,4 +1,3 @@
-import { pathToFileURL } from 'node:url'
 import { isExpectedNoiseError, safeStatusCode } from '@nessie/error-reporting'
 import {
   getGlobalNodeReporter,
@@ -7,11 +6,11 @@ import {
   resolveNodeSentryDsn,
 } from '@nessie/error-reporting/node'
 
-const entry = process.argv[1]
-const indexUrl = new URL(import.meta.url.endsWith('.ts') ? './index.ts' : './index.js', import.meta.url)
-export const isStandaloneWorker = Boolean(entry && pathToFileURL(entry).href === indexUrl.href)
+const startup = { mode: 'embedded' as 'standalone' | 'embedded' }
 
-export const initializeStandaloneWorkerReporting = (): void => {
+export const configureWorkerReporting = (mode: typeof startup.mode): void => {
+  startup.mode = mode
+  if (mode === 'embedded') return
   initNodeErrorReporting({
     dsn: resolveNodeSentryDsn(process.env, 'NESSIE_WORKER_SENTRY_DSN'),
     component: 'worker',
@@ -21,13 +20,11 @@ export const initializeStandaloneWorkerReporting = (): void => {
   installProcessFatalHandlers({ component: 'worker', surface: 'worker' })
 }
 
-if (isStandaloneWorker) initializeStandaloneWorkerReporting()
-
 export const captureWorkerFault = (error: unknown, phase: string, faultCode: string): boolean =>
   getGlobalNodeReporter().child({
     component: 'worker',
     surface: 'worker',
-    mode: isStandaloneWorker ? 'standalone' : 'embedded',
+    mode: startup.mode,
   }).captureFault(error, { component: 'worker', phase, faultCode })
 
 /** Inspect only structured status and known cancellation markers from remote errors. */
@@ -49,6 +46,17 @@ export const remoteFaultStatus = (error: unknown): number | undefined => {
 export const captureWorkerRemoteFault = (error: unknown, phase: string, faultCode: string): boolean => {
   const statusCode = remoteFaultStatus(error)
   if (isExpectedNoiseError(error, { statusCode })) return false
+  let current = error
+  for (let depth = 0; depth < 4 && current instanceof Error; depth += 1) {
+    const { name, cause, code } = current as Error & { code?: string }
+    if (
+      name === 'McpAuthError' ||
+      (name === 'ConnectedMailError' && code === 'NEEDS_REAUTHORIZATION') ||
+      name === 'GmailReauthorizationRequiredError' ||
+      (name === 'GmailDraftError' && (code === 'NEEDS_REAUTHORIZATION' || code === 'GOOGLE_NOT_CONNECTED'))
+    ) return false
+    current = cause
+  }
   // Provider error codes and stacks can contain data from connector configuration or responses.
   return captureWorkerFault(new Error(faultCode), phase, faultCode)
 }

@@ -1,3 +1,4 @@
+import { captureWorkerFault, captureWorkerRemoteFault } from '../instrument.js'
 import type { PrismaClient } from '@prisma/client'
 import { withSweepLock, writeAuditEntry, type SweepLockPool } from '@nessie/db'
 import {
@@ -192,7 +193,10 @@ const auditSync = async (
       regranted: result.regranted.map((entry) => ({ name: entry.name, agents: entry.agentIds.length })),
     },
     requestId: input.requestId,
-  }).catch((error: unknown) => console.error('[worker.deep-crm-sweep] audit entry not written', team.teamId, error))
+  }).catch((error: unknown) => {
+    captureWorkerFault(error, 'deepcrm_sweep', 'audit_write_failed')
+    console.error('[worker.deep-crm-sweep] audit entry not written', team.teamId, error)
+  })
 }
 
 const syncTeam = async (
@@ -203,7 +207,10 @@ const syncTeam = async (
   const { prisma, connection } = deps
   const notifier = deps.notify ?? deepCrmSweepNotifier({ prisma, realtime: deps.realtime ?? null })
   const notified = (what: Promise<void>) =>
-    what.catch((error: unknown) => console.error('[worker.deep-crm-sweep] notice not sent', team.teamId, error))
+    what.catch((error: unknown) => {
+    captureWorkerFault(error, 'deepcrm_sweep', 'notice_publish_failed')
+    console.error('[worker.deep-crm-sweep] notice not sent', team.teamId, error)
+  })
   const instance = await prisma.mcpServerInstance.findFirst({
     where: { organizationId: team.organizationId, scopeType: 'team', scopeId: team.teamId,
       catalogEntry: { name: DEEP_CRM_PRODUCT_SLUG } },
@@ -250,6 +257,7 @@ const syncTeam = async (
     if (error instanceof DeepCrmProjectionError) return unavailable('malformed_list')
     const failure = classifyDeepCrmCallFailure(error)
     if (failure.kind === 'identity') return refused()
+    captureWorkerRemoteFault(error, 'deepcrm_sweep', 'tool_probe_failed')
     if (failure.kind === 'fault') {
       console.error('[worker.deep-crm-sweep] DeepCRM refused Nessie', team.teamId, failure.reason)
     }
@@ -305,6 +313,7 @@ export const runDeepCrmToolsSweep = async (deps: DeepCrmSweepDeps): Promise<Deep
       try {
         outcomes.push(await syncTeam(signed, team, now))
       } catch (error) {
+        captureWorkerRemoteFault(error, 'deepcrm_sweep', 'team_sync_failed')
         console.error('[worker.deep-crm-sweep] team sync failed', team.teamId, error)
       }
     }
@@ -321,6 +330,7 @@ export const startDeepCrmToolsSweep = (
   const tickMs = positive(deps.tickMs) ?? positive(process.env.NESSIE_DEEPCRM_TOOLS_SWEEP_MS) ?? DEFAULT_TICK_MS
   const timer = setInterval(() => {
     void runDeepCrmToolsSweep(deps).catch((error: unknown) => {
+      captureWorkerRemoteFault(error, 'deepcrm_sweep', 'sweep_failed')
       console.error('[worker.deep-crm-sweep] failed', error)
     })
   }, tickMs)

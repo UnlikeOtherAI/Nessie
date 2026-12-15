@@ -1,3 +1,4 @@
+import { withTransaction } from './transaction.js'
 import type { LedgerAttribution, ModelClient } from '@nessie/runtime'
 import {
   searchThoughtCandidates,
@@ -452,64 +453,38 @@ export const searchAndLogThoughtsInScopes = async (
   input: SearchThoughtsInScopesInput,
   config: SearchExecutionConfig,
   retain?: RetainSearchResults,
-): Promise<SearchResult[]> => {
-  const client = await config.pool.connect()
+): Promise<SearchResult[]> => withTransaction(config.pool, async (client) => {
+  const ranked = await rankThoughtsInScopes(input, {
+    ...config,
+    pool: client,
+  })
+  const kept = retain ? await retain(ranked.results, client) : ranked.results
+  const keptKeys = new Set(
+    kept.map((result) => buildRecallLookupKey(result.id, result.rankPosition)),
+  )
+  const taken = await takeThoughts(
+    {
+      recalls: ranked.recalls.filter((recall) =>
+        keptKeys.has(buildRecallLookupKey(recall.thoughtId, recall.rankPosition))),
+      results: kept,
+    },
+    input.includeReasoning,
+    client,
+  )
+  const loggedRecalls = await logRecalls(taken.recalls, client)
 
-  try {
-    await client.query('BEGIN')
-
-    const ranked = await rankThoughtsInScopes(input, {
-      ...config,
-      pool: client,
-    })
-    const kept = retain ? await retain(ranked.results, client) : ranked.results
-    const keptKeys = new Set(
-      kept.map((result) => buildRecallLookupKey(result.id, result.rankPosition)),
-    )
-    const taken = await takeThoughts(
-      {
-        recalls: ranked.recalls.filter((recall) =>
-          keptKeys.has(buildRecallLookupKey(recall.thoughtId, recall.rankPosition))),
-        results: kept,
-      },
-      input.includeReasoning,
-      client,
-    )
-    const loggedRecalls = await logRecalls(taken.recalls, client)
-
-    await client.query('COMMIT')
-
-    return attachRecallIds(taken.results, loggedRecalls)
-  } catch (error) {
-    await client.query('ROLLBACK')
-    throw error
-  } finally {
-    client.release()
-  }
-}
+  return attachRecallIds(taken.results, loggedRecalls)
+})
 
 export const searchAndLogThoughts = async (
   input: SearchThoughtsInput,
   config: SearchExecutionConfig,
-): Promise<SearchResult[]> => {
-  const client = await config.pool.connect()
+): Promise<SearchResult[]> => withTransaction(config.pool, async (client) => {
+  const searchResult = await searchThoughts(input, {
+    ...config,
+    pool: client,
+  })
+  const loggedRecalls = await logRecalls(searchResult.recalls, client)
 
-  try {
-    await client.query('BEGIN')
-
-    const searchResult = await searchThoughts(input, {
-      ...config,
-      pool: client,
-    })
-    const loggedRecalls = await logRecalls(searchResult.recalls, client)
-
-    await client.query('COMMIT')
-
-    return attachRecallIds(searchResult.results, loggedRecalls)
-  } catch (error) {
-    await client.query('ROLLBACK')
-    throw error
-  } finally {
-    client.release()
-  }
-}
+  return attachRecallIds(searchResult.results, loggedRecalls)
+})

@@ -42,8 +42,8 @@ export type GmailDraftErrorCode =
 export class GmailDraftError extends Error {
   readonly code: GmailDraftErrorCode
 
-  constructor(code: GmailDraftErrorCode, detail?: string) {
-    super(`[gmail-draft] ${code.toLowerCase().replaceAll('_', ' ')}${detail ? `: ${detail}` : ''}`)
+  constructor(code: GmailDraftErrorCode, detail?: string, options?: ErrorOptions) {
+    super(`[gmail-draft] ${code.toLowerCase().replaceAll('_', ' ')}${detail ? `: ${detail}` : ''}`, options)
     this.name = 'GmailDraftError'
     this.code = code
   }
@@ -53,7 +53,7 @@ const mapCredentialError = (error: unknown): never => {
     if (error.code === 'CONNECTION_NOT_FOUND' || error.code === 'CREDENTIAL_MISSING') {
       throw new GmailDraftError('GOOGLE_NOT_CONNECTED')
     }
-    throw new GmailDraftError(error.code as GmailDraftErrorCode)
+    throw new GmailDraftError(error.code as GmailDraftErrorCode, undefined, { cause: error })
   }
   throw error
 }

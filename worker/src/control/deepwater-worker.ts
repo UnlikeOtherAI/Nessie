@@ -1,3 +1,4 @@
+import { captureWorkerFault } from '../instrument.js'
 import type { PrismaClient } from '@prisma/client'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
 import {
@@ -162,14 +163,20 @@ export const startDeepWaterWorker = (deps: DeepWaterWorkerDeps): { stop: () => v
     if (deps.abortSignal.aborted) return
     void withSweepLock(deps.pool, 'deep-water-watch', () =>
       deps.prisma.$transaction((tx) => claimDueDeepWaterWatchRuns(tx, { limit: CLAIM_BATCH })))
-      .catch((error: unknown) => console.error('[worker.deep-water-watch] failed', error))
+      .catch((error: unknown) => {
+        captureWorkerFault(error, 'deepwater', 'watch_claim_sweep_failed')
+        console.error('[worker.deep-water-watch] failed', error)
+      })
   }, WATCH_SWEEP_MS)
   watchTimer.unref()
 
   const reapTimer = setInterval(() => {
     if (deps.abortSignal.aborted) return
     void withSweepLock(deps.pool, 'deep-water-reap', () => reapUnconfirmedDeepWaterBriefs(callDeps))
-      .catch((error: unknown) => console.error('[worker.deep-water-reap] failed', error))
+      .catch((error: unknown) => {
+        captureWorkerFault(error, 'deepwater', 'brief_reap_sweep_failed')
+        console.error('[worker.deep-water-reap] failed', error)
+      })
   }, REAP_SWEEP_MS)
   reapTimer.unref()
 

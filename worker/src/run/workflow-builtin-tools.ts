@@ -26,6 +26,7 @@ export type WorkflowBuiltinToolRuntimeContext = {
   ledgerIdentity: LedgerIdentityService | null
   organizationId: string
   prisma: PrismaClient
+  signal?: AbortSignal
   workflowInstallationId: string
   workflowRunId: string
   workflowStepRunId: string
@@ -54,6 +55,7 @@ export const executeWorkflowBuiltinTool = async (
   args: Record<string, unknown>,
   context: WorkflowBuiltinToolRuntimeContext,
 ): Promise<WorkflowToolExecutionResult> => {
+  context.signal?.throwIfAborted()
   const inputSummary = summarizeToolInput(args)
 
   if (!WORKFLOW_TOOL_IDS.has(toolName)) {
@@ -89,6 +91,7 @@ export const executeWorkflowBuiltinTool = async (
           }),
           ...(count === undefined ? {} : { count }),
           ledgerIdentity: context.ledgerIdentity,
+          signal: context.signal,
           toolCallId: context.workflowStepRunId,
         },
       )
@@ -113,7 +116,7 @@ export const executeWorkflowBuiltinTool = async (
 
       let result: Awaited<ReturnType<typeof collectWebFetchResult>>
       try {
-        result = await collectWebFetchResult(url)
+        result = await collectWebFetchResult(url, context.signal)
       } catch (error) {
         if (error instanceof HttpFetchError || error instanceof UrlSafetyError) {
           return workflowToolFailure(inputSummary, error.message)
@@ -253,6 +256,7 @@ export const executeWorkflowBuiltinTool = async (
         }
       }
 
+      context.signal?.throwIfAborted()
       const entry = await context.prisma.workflowStateEntry.upsert({
         where: {
           workflowInstallationId_key: {
@@ -315,8 +319,9 @@ export const executeWorkflowBuiltinTool = async (
         // one transaction (the W28 lesson). The body reached the tool
         // arguments through the redacted binding resolver, so no tainted ref
         // can be in it.
-        const posted = await context.prisma.$transaction((tx) =>
-          createWorkflowChannelMessage(tx, {
+        const posted = await context.prisma.$transaction((tx) => {
+          context.signal?.throwIfAborted()
+          return createWorkflowChannelMessage(tx, {
             actorId: context.actorContext.actor.actorId,
             actorType: context.actorContext.actor.actorType,
             body,
@@ -326,8 +331,8 @@ export const executeWorkflowBuiltinTool = async (
             threadId: typeof args.threadId === 'string' ? args.threadId : undefined,
             workflowRunId: context.workflowRunId,
             workflowStepRunId: context.workflowStepRunId,
-          }),
-        )
+          })
+        })
         return {
           inputSummary,
           output: {

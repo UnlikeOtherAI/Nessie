@@ -27,13 +27,7 @@ import {
 export const finishWorkflowStepRun = async (
   prisma: PrismaClient,
   workflow: WorkflowGraphForEvents,
-  input: {
-    output?: Record<string, unknown>
-    stepRunId?: string | null
-    success: boolean
-    summary?: string
-    workflowRunId?: string | null
-  },
+  input: Parameters<typeof markWorkflowStepRunFinishedRaw>[1],
 ): Promise<WorkflowStepFinishResult> => {
   const result = await markWorkflowStepRunFinishedRaw(prisma, input)
 

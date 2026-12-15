@@ -1,5 +1,6 @@
-import { Client } from '@modelcontextprotocol/sdk/client/index.js'
-import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js'
+import { captureMcpFault, isExpectedMcpFailure } from './faults.js'
+import type { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { connectMcpTransport } from './connection-transport.js'
 import {
   CancelTaskResultSchema,
   GetTaskPayloadResultSchema,
@@ -8,7 +9,6 @@ import {
 import { Backoff, sleep } from './backoff.js'
 import { DiscoveryCache, normaliseTools } from './discovery.js'
 import {
-  McpAuthError,
   McpNotConnectedError,
   McpProtocolError,
   McpTimeoutError,
@@ -22,9 +22,6 @@ import {
   normaliseTask,
   resultMeta,
 } from './results.js'
-import { createHttpTransport, MCP_CLIENT_CAPABILITIES } from './transport/http.js'
-import { createSseTransport } from './transport/sse.js'
-import { createStdioTransport } from './transport/stdio.js'
 import type {
   McpConnectionId,
   McpConnectionSpec,
@@ -39,9 +36,6 @@ import type {
   McpToolList,
   McpToolResult,
 } from './types.js'
-
-const CLIENT_NAME = '@nessie/mcp-client'
-const CLIENT_VERSION = '0.0.0'
 
 const DEFAULT_CALL_TIMEOUT_MS = 30_000
 const DEFAULT_LIST_TIMEOUT_MS = 30_000
@@ -100,8 +94,8 @@ export class McpConnection {
     if (this.client) {
       try {
         await this.client.close()
-      } catch {
-        // best-effort close; the transport may already be torn down
+      } catch (error) {
+        captureMcpFault(error, 'close', 'client_close_failed')
       }
     }
     this.client = null
@@ -350,7 +344,8 @@ export class McpConnection {
     if (this.client) {
       try {
         await this.client.close()
-      } catch {
+      } catch (error) {
+        captureMcpFault(error, 'reconnect', 'old_client_close_failed')
         // already dead — fine
       }
       this.client = null
@@ -360,7 +355,7 @@ export class McpConnection {
       const delay = this.backoff.nextDelay()
       if (delay === null) {
         this.setState('failed')
-        if (!(lastError instanceof McpAuthError)) this.listener.onReconnectExhausted?.()
+        if (!isExpectedMcpFailure(lastError)) this.listener.onReconnectExhausted?.()
         return false
       }
       try {
@@ -395,53 +390,16 @@ export class McpConnection {
   }
 
   private async connectOnce(): Promise<void> {
-    const transport = this.buildTransport()
-    // Only a stateless connection declares a capability; every other one
-    // opens exactly as it always has.
-    const stateless = this.spec.transport === 'http' && this.spec.statelessMcp === true
-    const client = new Client(
-      { name: CLIENT_NAME, version: CLIENT_VERSION },
-      stateless ? { capabilities: MCP_CLIENT_CAPABILITIES } : undefined,
-    )
-    transport.onclose = (): void => {
-      // Surface unexpected closes so the manager can decide to reconnect.
-      if (this.state !== 'closed' && this.state !== 'failed') {
-        this.listener.onError(new McpTransportError(`transport for ${this.id} closed`))
-        this.setState('reconnecting')
-      }
-    }
-    transport.onerror = (err: Error): void => {
-      this.listener.onError(classifyError(err))
-    }
-    transport.onmessage = (msg: unknown): void => {
-      if (
-        msg
-        && typeof msg === 'object'
-        && 'method' in msg
-        && !('id' in msg)
-      ) {
-        const m = msg as { method: string; params?: unknown }
-        this.listener.onNotification(m.method, m.params)
-      }
-    }
-    await client.connect(transport)
-    this.client = client
-  }
-
-  private buildTransport(): Transport {
-    switch (this.spec.transport) {
-      case 'stdio':
-        return createStdioTransport(this.spec)
-      case 'http':
-        return createHttpTransport(this.spec)
-      case 'sse':
-        return createSseTransport(this.spec)
-      default: {
-        // Exhaustiveness; the type system already forbids other tags.
-        const _exhaustive: never = this.spec
-        return _exhaustive
-      }
-    }
+    this.client = await connectMcpTransport(this.spec, {
+      onClose: (client) => {
+        if (this.client === client && this.state !== 'closed' && this.state !== 'failed') {
+          this.listener.onError(new McpTransportError('MCP transport closed'))
+          this.setState('reconnecting')
+        }
+      },
+      onError: (error) => this.listener.onError(error),
+      onNotification: (method, params) => this.listener.onNotification(method, params),
+    })
   }
 
   /**

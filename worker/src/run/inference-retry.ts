@@ -5,7 +5,7 @@
 // budget. The loop calls it once per iteration and reads the result.
 
 import type { InferenceResult, ProviderMessage } from '@nessie/runtime'
-import { captureWorkerFault, remoteFaultStatus } from '../instrument.js'
+import { captureWorkerRemoteFault } from '../instrument.js'
 import { classifyError, resolveRecovery, type RetryBudget } from './error-classification.js'
 import { isInferenceAbortedError } from './inference-abort.js'
 import { trimConversationToFit } from './context-management.js'
@@ -61,10 +61,7 @@ export const callInferenceWithRetry = async (
       }
 
       if (recovery.action === 'surface_error') {
-        const status = remoteFaultStatus(error)
-        if (status !== undefined && status >= 500 && status <= 599) {
-          captureWorkerFault(new Error('Upstream inference retries exhausted'), 'run', 'terminal_upstream_5xx')
-        }
+        captureWorkerRemoteFault(error, 'run', 'inference_recovery_exhausted')
         return {
           correlationId: undefined,
           finishReason: 'error',

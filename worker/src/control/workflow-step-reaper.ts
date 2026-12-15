@@ -88,12 +88,15 @@ export const reapStuckWorkflowSteps = async (
   })
 
   let failed = 0
+  let expiredLeases = 0
   for (const row of reaped) {
     const summary =
       row.reclaimReason === 'lease'
         ? 'Workflow step reclaimed: worker lease expired (the worker working this step crashed or stopped heartbeating).'
         : 'Workflow step reclaimed: deadline expired while waiting on an external continuation.'
 
+    const expiredAt = row.reclaimReason === 'lease' ? row.leaseExpiresAt : row.deadlineAt
+    if (!expiredAt) continue
     try {
       const result = await finishWorkflowStepRun(
         prisma,
@@ -113,6 +116,7 @@ export const reapStuckWorkflowSteps = async (
           },
         },
         {
+          fence: { expired: row.reclaimReason, at: expiredAt },
           stepRunId: row.stepRunId,
           success: false,
           summary,
@@ -122,6 +126,7 @@ export const reapStuckWorkflowSteps = async (
 
       if (result.applied) {
         failed += 1
+        if (row.reclaimReason === 'lease') expiredLeases += 1
         console.warn(
           `[worker.workflow-step-reaper] reclaimed step ${row.stepRunId} (run ${row.runId}) by ${row.reclaimReason}`,
         )
@@ -132,5 +137,8 @@ export const reapStuckWorkflowSteps = async (
     }
   }
 
+  if (expiredLeases > 0) {
+    captureWorkerFault(new Error('Recovered expired workflow step leases'), 'workflow_reaper', 'lease_expiry_recovered')
+  }
   return { reaped: failed }
 }

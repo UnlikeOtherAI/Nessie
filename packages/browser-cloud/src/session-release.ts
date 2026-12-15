@@ -1,3 +1,4 @@
+import { captureBrowserCloudFault } from './faults.js'
 import { captureNodeFault } from '@nessie/error-reporting/node'
 import { Prisma } from '@prisma/client'
 
@@ -95,9 +96,7 @@ export const releaseCloudBrowserSession = async (
     })
     return true
   } catch (error) {
-    captureNodeFault(new Error('Remote browser session release failed'), {
-      component: 'browser-cloud', phase: 'release', faultCode: 'session_release_unknown',
-    })
+    captureBrowserCloudFault(error, 'release', 'session_release_unknown')
     await deps.prisma.cloudBrowserSession.updateMany({
       where: { id: input.sessionId },
       data: {
@@ -140,6 +139,9 @@ export const releaseSessionsForRun = async (
     if (await releaseCloudBrowserSession(deps, {
       sessionId: row.id,
       releasedBy: input.releasedBy,
+    }).catch((error: unknown) => {
+      captureBrowserCloudFault(error, 'release', 'session_release_failed')
+      return false
     })) {
       released += 1
     }

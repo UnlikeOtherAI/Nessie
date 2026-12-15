@@ -1,5 +1,5 @@
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import { randomUUID } from 'node:crypto'
-import type { Readable } from 'node:stream'
 
 import type { Attachment, PrismaClient } from '@prisma/client'
 
@@ -12,26 +12,22 @@ import {
 } from '../ledger.js'
 import {
   checkStorageQuota,
-  type StorageQuotaDecision,
   withStorageAdmission,
 } from '../storage-quota.js'
-import type { AdmissionPrismaClient } from '../admission-lock.js'
 import type { Storage } from '../storage/index.js'
 import {
   createThumbnailOps,
-  type SetThumbnailInput,
   thumbnailColumns,
   thumbnailStorageKey,
-  type ThumbnailOps,
 } from './attachment-thumbnails.js'
 import {
-  type AttachmentDownload,
   resolveAttachmentDownload,
   SIGNED_DOWNLOAD_MIN_BYTES,
 } from './download.js'
 import { isStrippableImageMime, prepareImageUpload } from './strip-image-metadata.js'
 import type { GeneratedThumbnail } from './thumbnail.js'
-import { createFileTransferOps, type FileTransferOps } from './transfer.js'
+import { createFileTransferOps } from './transfer.js'
+import { FileTooLargeError, QuotaExceededError, kindFromMime, type FileScope, type FileService } from './contract.js'
 
 /**
  * The single chokepoint for blob file work. Everything that stores, streams,
@@ -59,134 +55,12 @@ import { createFileTransferOps, type FileTransferOps } from './transfer.js'
  * through this service, so nothing can leak a thumbnail by forgetting about it.
  */
 
-export class QuotaExceededError extends Error {
-  constructor(
-    message: string,
-    readonly usedBytes: bigint,
-    readonly limitBytes: bigint | null,
-  ) {
-    super(message)
-    this.name = 'QuotaExceededError'
-  }
+const reportObjectCleanupFailure = (error: unknown): void => {
+  captureNodeFault(error, { component: 'runtime', phase: 'files', faultCode: 'object_cleanup_failed' })
 }
 
-export class FileTooLargeError extends Error {
-  constructor(
-    readonly bytesWritten: number,
-    readonly maxBytes: number,
-  ) {
-    super(`File exceeds the ${maxBytes}-byte upload limit (${bytesWritten} bytes)`)
-    this.name = 'FileTooLargeError'
-  }
-}
-
-// Derive a coarse attachment `kind` from the MIME type for cheap UI branching
-// (inline preview vs. download) without re-parsing MIME everywhere.
-export const kindFromMime = (mime: string): string => {
-  if (mime.startsWith('image/')) return 'image'
-  if (mime.startsWith('video/')) return 'video'
-  if (mime.startsWith('audio/')) return 'audio'
-  if (mime === 'application/pdf') return 'pdf'
-  if (mime.startsWith('text/')) return 'text'
-  return 'file'
-}
-
-export type FileScope = {
-  projectId?: string | null
-  teamId?: string | null
-  spaceId?: string | null
-}
-
-export type StoreFileInput = {
-  attribution: LedgerAttribution
-  organizationId: string
-  uploaderId: string | null
-  filename: string
-  mime: string
-  body: Readable
-  scope?: FileScope
-  messageId?: string | null
-  knowledgePageId?: string | null
-  // A hosted-mailbox email's MIME part. Inbound attachments hang off the email
-  // rather than off the compact chat reference message, so chat visibility
-  // never becomes an email attachment's authority.
-  emailMessageId?: string | null
-  // An image a local program returned in an executor command's result, named
-  // by the digest and decoded size the daemon uploaded it with (the stored
-  // bytes may differ once metadata is stripped).
-  executorCommand?: { id: string; contentDigest: string; contentByteLength: number } | null
-  // The caller's own admission rule, run in the quota's transaction and under
-  // its organisation lock just before the row is written, so a cap across
-  // several concurrent uploads holds exactly. Throwing refuses the upload and
-  // discards its objects.
-  admit?: (tx: AdmissionPrismaClient) => Promise<void>
-  width?: number | null
-  height?: number | null
-  abortSignal?: AbortSignal
-}
-
-export type { SetThumbnailInput }
-
-// The download decision and the header vocabulary that goes with it. Exported
-// from here rather than only from ./download.js so a route reaches for the
-// FileService's own module and cannot end up with a second disposition rule.
-export {
-  type AttachmentDownload,
-  attachmentDisposition,
-  SIGNED_DOWNLOAD_EXPIRY_SECONDS,
-  SIGNED_DOWNLOAD_MIN_BYTES,
-} from './download.js'
-
-// `FileTransferOps` (copy, reassignScope) is declared in ./transfer.ts and is
-// part of this service, not a second one: a transfer's bytes and its ledger
-// events belong at the same chokepoint as every other file operation.
-export type FileService = ThumbnailOps & FileTransferOps & {
-  store(input: StoreFileInput): Promise<{ attachment: Attachment; bytesWritten: number }>
-  openStream(
-    attachmentId: string,
-    organizationId: string,
-  ): Promise<{ stream: Readable; attachment: Attachment } | null>
-  /**
-   * What a download route serves: the same tenancy check `openStream` makes,
-   * and then either a stream or a signed URL depending on the object's size and
-   * whether the backend can mint one (./download.ts).
-   *
-   * **This is the only place a signed URL is minted, and it is downstream of
-   * every authorisation check.** The route decides whether the caller may read
-   * the attachment; this decides how the bytes travel. The key is never taken
-   * from the request — it comes off the row read here by id, which is refused
-   * outright when it belongs to another organisation — so there is no input a
-   * caller can shape into a URL for an object they were not already cleared
-   * for.
-   */
-  openDownload(
-    attachmentId: string,
-    organizationId: string,
-  ): Promise<AttachmentDownload | null>
-  delete(
-    attachmentId: string,
-    organizationId: string,
-    attribution: LedgerAttribution,
-    scope?: FileScope,
-  ): Promise<boolean>
-  // Free every stored object a knowledge page owns (its file-node version
-  // attachments + drawer attachments) and decrement usage. Used when a page is
-  // archived/deleted so storage accounting stays correct.
-  purgeKnowledgePageFiles(
-    pageId: string,
-    organizationId: string,
-    attribution: LedgerAttribution,
-  ): Promise<void>
-  /** Retention deletion for a hosted-mailbox email's stored MIME parts. */
-  purgeEmailMessageFiles(
-    emailMessageId: string,
-    organizationId: string,
-    attribution: LedgerAttribution,
-  ): Promise<void>
-  checkQuota(scope: BudgetScope, addBytes: number | bigint): Promise<StorageQuotaDecision>
-  currentUsage(scope: BudgetScope): Promise<{ usedBytes: bigint; limitBytes: bigint | null }>
-  usageForScope(scope: StorageUsageScope): Promise<bigint>
-}
+export * from './contract.js'
+export type { SetThumbnailInput } from './attachment-thumbnails.js'
 
 export const createFileService = (deps: {
   prisma: PrismaClient
@@ -309,12 +183,12 @@ export const createFileService = (deps: {
       })
       bytesWritten = result.bytesWritten
     } catch (error) {
-      await storage.delete(storageKey).catch(() => undefined)
+      await storage.delete(storageKey).catch(reportObjectCleanupFailure)
       throw error
     }
 
     if (bytesWritten > maxUploadBytes) {
-      await storage.delete(storageKey).catch(() => undefined)
+      await storage.delete(storageKey).catch(reportObjectCleanupFailure)
       throw new FileTooLargeError(bytesWritten, maxUploadBytes)
     }
 
@@ -330,14 +204,14 @@ export const createFileService = (deps: {
         await storage.put(thumbnailKey, thumbnail.data, thumbnail.mime)
         storedThumbnail = thumbnail
       } catch {
-        await storage.delete(thumbnailKey).catch(() => undefined)
+        await storage.delete(thumbnailKey).catch(reportObjectCleanupFailure)
       }
     }
 
     const discardObjects = async (): Promise<void> => {
-      await storage.delete(storageKey).catch(() => undefined)
+      await storage.delete(storageKey).catch(reportObjectCleanupFailure)
       if (thumbnailKey) {
-        await storage.delete(thumbnailKey).catch(() => undefined)
+        await storage.delete(thumbnailKey).catch(reportObjectCleanupFailure)
       }
     }
 
@@ -474,9 +348,9 @@ export const createFileService = (deps: {
     // The thumbnail is freed here and nowhere else: every caller that deletes
     // attachment bytes goes through this function, so one place covers them all.
     await prisma.attachment.delete({ where: { id: attachment.id } })
-    await storage.delete(attachment.storageKey).catch(() => undefined)
+    await storage.delete(attachment.storageKey).catch(reportObjectCleanupFailure)
     if (attachment.thumbnailKey) {
-      await storage.delete(attachment.thumbnailKey).catch(() => undefined)
+      await storage.delete(attachment.thumbnailKey).catch(reportObjectCleanupFailure)
     }
     await recordStorageStored(prisma, {
       attribution,

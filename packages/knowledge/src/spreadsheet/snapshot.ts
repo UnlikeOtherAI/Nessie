@@ -173,7 +173,9 @@ export const createSpreadsheetSnapshot = async (
     SPREADSHEET_ICALC_MIME,
     rendered.bytes,
     true,
-  ).catch(() => undefined)
+  ).catch((error: unknown) => {
+    captureNodeFault(error, { component: 'knowledge', phase: 'spreadsheet', faultCode: 'snapshot_preview_failed' })
+  })
 
   await deps.prisma.$transaction(async (tx) => {
     await lockSpreadsheetPage(tx as never, input.pageId)
