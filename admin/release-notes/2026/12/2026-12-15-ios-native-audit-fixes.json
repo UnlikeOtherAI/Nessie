@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Fix iPhone native shell layout and contrast issues and add pull-to-reveal search",
+  "changes": [
+    "Fix native mobile shell contrast, controls, Focus account tile visibility, and iPhone WebView bootstrap scrolling and auth chrome.",
+    "Add iOS pull-to-reveal search above root scroll views across admin phone navigation."
+  ]
+}
