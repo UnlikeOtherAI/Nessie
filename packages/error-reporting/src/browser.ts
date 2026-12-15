@@ -112,6 +112,46 @@ export const safeBrowserAsset = (filename: unknown, origin: string): string | un
   }
 }
 
+const BROWSER_STACK_URL_RE = new RegExp(
+  '(?:https://[^\\s()]+|tauri://localhost[^\\s()]+|http://tauri\\.localhost[^\\s()]+):(\\d+):(\\d+)',
+)
+
+const extractSafeBrowserFrameFromStack = (
+  error: unknown,
+  origin: string,
+): { asset: string; line?: number; column?: number } | undefined => {
+  try {
+    if (!error || typeof error !== 'object' || !('stack' in error) || typeof error.stack !== 'string') {
+      return undefined
+    }
+    const lines = error.stack.split('\n')
+    let skipLines = 1
+    if ('message' in error && typeof error.message === 'string') {
+      const msgNewlines = error.message.split('\n').length - 1
+      if (msgNewlines > 0) skipLines += msgNewlines
+    }
+    for (const rawLine of lines.slice(skipLines)) {
+      const match = BROWSER_STACK_URL_RE.exec(rawLine)
+      if (!match) continue
+      const fullMatch = match[0]
+      const lineStr = match[1]
+      const colStr = match[2]
+      const urlPart = fullMatch.slice(0, fullMatch.length - (`:${lineStr}:${colStr}`).length)
+      const asset = safeBrowserAsset(urlPart, origin)
+      if (asset) {
+        return {
+          asset,
+          line: safeCoordinate(Number(lineStr)),
+          column: safeCoordinate(Number(colStr)),
+        }
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return undefined
+}
+
 export const safeBrowserError = (
   kind: BrowserErrorKind,
   error: unknown,
@@ -131,14 +171,18 @@ export const safeBrowserError = (
     level?: FaultLevel
   },
 ): SafeBrowserError => {
-  const asset = safeBrowserAsset(meta?.filename, origin)
+  const directAsset = safeBrowserAsset(meta?.filename, origin)
+  const stackFrame = directAsset ? undefined : extractSafeBrowserFrameFromStack(error, origin)
+  const asset = directAsset ?? stackFrame?.asset
+  const line = directAsset ? safeCoordinate(meta?.line) : stackFrame?.line
+  const column = directAsset ? safeCoordinate(meta?.column) : stackFrame?.column
   return {
     kind,
     name: safeErrorName(error),
     faultCode: meta?.faultCode ? safeToken(meta.faultCode, '') || undefined : undefined,
     asset,
-    line: asset ? safeCoordinate(meta?.line) : undefined,
-    column: asset ? safeCoordinate(meta?.column) : undefined,
+    line,
+    column,
     surface: meta?.surface,
     routeTemplate: safeRouteTemplate(meta?.routeTemplate),
     statusCode: safeStatusCode(meta?.statusCode),
@@ -187,6 +231,7 @@ export const safeBrowserSentryEvent = (error: SafeBrowserError): Sentry.ErrorEve
       String(error.line ?? 0),
       String(error.column ?? 0),
       ...(error.faultCode ? [error.faultCode] : []),
+      ...(!error.asset && error.routeTemplate ? [error.routeTemplate] : []),
     ],
     exception: {
       values: [{
@@ -229,7 +274,7 @@ export const redactBrowserSentryEvent = (
   if (hint && 'attachments' in hint) {
     delete hint.attachments
   }
-  const [marker, kind, name, asset, , , faultCode] = event.fingerprint ?? []
+  const [marker, kind, name, asset] = event.fingerprint ?? []
   if (
     marker !== BROWSER_EVENT_MARKER
     || typeof kind !== 'string'
@@ -246,7 +291,9 @@ export const redactBrowserSentryEvent = (
   const safe: SafeBrowserError = {
     kind: kind as BrowserErrorKind,
     name,
-    faultCode: typeof faultCode === 'string' ? safeToken(faultCode, '') || undefined : undefined,
+    faultCode: typeof rawTags['fault_code'] === 'string'
+      ? safeToken(rawTags['fault_code'], '') || undefined
+      : undefined,
     asset: asset === 'unknown' ? undefined : asset,
     line: safeCoordinate(frame?.lineno),
     column: safeCoordinate(frame?.colno),
@@ -347,6 +394,9 @@ export const installBrowserErrorReporting = (
   }
 
   const seen = new Set<string>()
+  const seenObjects = new WeakSet<object>()
+  const seenPrimitives = new Map<string, number>()
+  const PRIMITIVE_DEDUP_MS = 2_000
   const fatalReserve = 2
   const report: BrowserErrorReporter = (error, kind, meta) => {
     const isFatal = meta?.level === 'fatal' || kind === 'react'
@@ -354,6 +404,20 @@ export const installBrowserErrorReporting = (
     if (seen.size >= budget) return false
     if (isExpectedNoiseError(error, { filename: meta?.filename, statusCode: meta?.statusCode })) {
       return false
+    }
+    if (error && typeof error === 'object') {
+      if (seenObjects.has(error)) return false
+      seenObjects.add(error)
+    } else if (typeof error === 'string' || typeof error === 'number' || typeof error === 'boolean') {
+      const now = Date.now()
+      const pKey = `${typeof error}:${String(error).slice(0, 120)}`
+      const prev = seenPrimitives.get(pKey)
+      if (prev !== undefined && now - prev < PRIMITIVE_DEDUP_MS) return false
+      seenPrimitives.set(pKey, now)
+      if (seenPrimitives.size > 64) {
+        const oldest = seenPrimitives.keys().next().value
+        if (oldest !== undefined) seenPrimitives.delete(oldest)
+      }
     }
     const origin = typeof window !== 'undefined' ? window.location.origin : ''
     const safe = safeBrowserError(kind, error, origin, {
