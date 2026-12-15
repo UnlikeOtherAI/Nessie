@@ -1,8 +1,8 @@
 import { executorFaultHandler, reportExecutorFault } from '../error-reporting.js'
 import { observeGuestChild, reportGuestSerialFault } from '../guest-vm-faults.js'
 import { spawn, type ChildProcess } from 'node:child_process'
-import { constants } from 'node:fs'
-import { open, rm, stat } from 'node:fs/promises'
+import { createWriteStream } from 'node:fs'
+import { rm, stat } from 'node:fs/promises'
 
 import { secureFirecrackerSocketDirectory } from '../guest-vm-artifacts.js'
 import {
@@ -61,29 +61,23 @@ const spawnFirecracker: FirecrackerProcessSpawner = (path, argv, consolePath) =>
   // argv is a list, never a shell string: nothing here is interpreted by a
   // shell, so a path can never become an argument.
   const child = spawn(path, argv, { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
-  const childClosed = new Promise<void>((resolvePromise) => { child.once('close', resolvePromise) })
-  const consoleFlushed = open(
-    consolePath, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600,
-  )
-    .then((handle) => new Promise<void>((resolvePromise) => {
-      const sink = handle.createWriteStream()
-      const discardConsole = (error: unknown): void => {
-        reportExecutorFault('firecracker', 'console_write_failed', error)
-        child.stdout?.resume()
-        child.stderr?.resume()
-        resolvePromise()
-      }
-      sink.once('error', discardConsole)
-      sink.once('close', resolvePromise)
-      child.stdout?.pipe(sink, { end: false })
-      child.stderr?.pipe(sink, { end: false })
-      void childClosed.then(() => { sink.end() })
-    }))
-    .catch((error: unknown) => {
-      reportExecutorFault('firecracker', 'console_open_failed', error)
+  // An exclusive create refuses pre-existing files and symlinks. Pipe before
+  // the asynchronous open so a process that exits immediately still has a sink.
+  const sink = createWriteStream(consolePath, { flags: 'wx', mode: 0o600 })
+  const consoleFlushed = new Promise<void>((resolvePromise) => {
+    let opened = false
+    sink.once('open', () => { opened = true })
+    sink.once('error', (error) => {
+      reportExecutorFault('firecracker', opened ? 'console_write_failed' : 'console_open_failed', error)
       child.stdout?.resume()
       child.stderr?.resume()
+      resolvePromise()
     })
+    sink.once('close', resolvePromise)
+    child.stdout?.pipe(sink, { end: false })
+    child.stderr?.pipe(sink, { end: false })
+    child.once('close', () => { sink.end() })
+  })
   return { child, consoleFlushed }
 }
 
