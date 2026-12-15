@@ -25,7 +25,9 @@ const connectT3 = async (
   const binding = { instanceId, credentialRef }
   // A planning read neither registers a trigger dependency nor stops a routine on a rejected token.
   const rejected = discovery
-    ? await prisma.mcpCredentialFailure.findUnique({ where: { instanceId_credentialRef: binding }, select: { failedAt: true } })
+    ? await prisma.mcpCredentialFailure.findUnique({
+      where: { instanceId_credentialRef: binding }, select: { failedAt: true },
+    })
     : !await recordTriggerMcpDependency(prisma, { ...binding, triggerId })
   if (rejected) throw new DevT3Error('signed_out')
   if (instance.lifecycleState !== 'active') throw new DevT3Error('unreachable')

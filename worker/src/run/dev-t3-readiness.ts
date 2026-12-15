@@ -70,7 +70,8 @@ async function capacityFor(ctx: BuiltinToolRuntimeContext, access: Access, envir
     (id, reading) => readings.set(id, [...(readings.get(id) ?? []), reading])) : []
   return (env: Environment) => {
     const machine = machines.find(item => item.id === env.machineId)
-    const admitted = env.machineId ? machine?.now.sessions.available : !placement?.platform && !placement?.pinnedMachineId
+    const admitted = env.machineId ? machine?.now.sessions.available
+      : !placement?.platform && !placement?.pinnedMachineId
     return {
       capacity: machine ? { sessions: machine.sessions, admission: machine.now.sessions } : null,
       launchable: Boolean(access.taskId && ctx.resolvedBuiltinToolIds?.has('dev_thread_start') && admitted),
