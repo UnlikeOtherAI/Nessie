@@ -87,7 +87,7 @@
       "<strong>Your computers:</strong> your own work comes first. They take team tickets only when you lend them.",
       "<strong>Shared with you:</strong> other people's computers you may use."
     ],
-    "columns": "Each row shows how many <strong>Coding sessions</strong> run of how many the machine allows (<strong>4 of 6 in use</strong>) and, under it, <strong>Taking work</strong> or why not; whether <strong>Builds</strong> may run; and its <strong>Load</strong>, CPU and memory. Load is read while the page is open; <strong>No reading</strong> means the machine has not reported in the last 30 seconds, often because it is offline. Choose <strong>Live load</strong> for the live readings of every machine.",
+    "columns": "A green icon means the computer is online. Each row shows how many <strong>Coding sessions</strong> run of how many the machine allows (<strong>4 of 6 in use</strong>) and, under it, <strong>Taking work</strong> or why not; whether <strong>Builds</strong> may run; and its <strong>Load</strong>, CPU and memory. Load is read while the page is open; <strong>No reading</strong> means the machine has not reported in the last 30 seconds, often because it is offline. Choose <strong>Live load</strong> for the live readings of every machine.",
     "t3": "The <strong>T3 Code</strong> section at the bottom lists the T3 Code connections Dev uses, whether each is <strong>Connected</strong>, and the computer it <strong>Runs on</strong>.",
     "figure": {
       "alt": "Dev's Machines page: team machines, your computers and computers shared with you, each with coding sessions in use, builds and load, then the T3 Code connections.",

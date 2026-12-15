@@ -43,7 +43,11 @@ export const DevMachinesPage = () => {
   const noInventory = useNoComputersYet()
   const noComputers = noInventory && machines.isSuccess && all.length === 0
   // A computer sends its load only while somebody is looking; reading its monitor is what says so.
-  useExecutorMonitors(all.map(machine => machine.id), !noComputers && view === 'capacity')
+  const monitors = useExecutorMonitors(all.map(machine => machine.id), !noComputers && view === 'capacity')
+  const presence = new Map(all.map((machine, index) => {
+    const monitor = monitors[index]
+    return [machine.id, monitor?.isSuccess ? monitor.data?.online : undefined] as const
+  }))
   return (
     <div className={`flex h-full min-h-0 flex-col ${noComputers ? SETUP_DOORWAY_PAGE_CLASS : ''}`}>
       <ScreenHeader leading={<Icon name="computer" />} title={t('machines.title')} />
@@ -64,7 +68,8 @@ export const DevMachinesPage = () => {
                         <Section description={t(`machines.group.${group}.description`)} key={group}
                           title={t(`machines.group.${group}.title`)}>
                           {rows.length
-                            ? <DevMachinesTable workers={workers} label={t(`machines.group.${group}.title`)} machines={rows} />
+                            ? <DevMachinesTable label={t(`machines.group.${group}.title`)} machines={rows}
+                              presence={presence} workers={workers} />
                             : <p className="text-sm text-[color:var(--tx2)]">{t('machines.group.team.none')}</p>}
                         </Section>
                       )

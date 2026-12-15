@@ -242,7 +242,9 @@ Agents start T3 Code threads with `dev_thread_start`, not this route (below).
 machine is a paired computer (`Executor`); its Dev settings live on the same
 row. **Capacity** groups machines as **Team machines**, **Your computers** and
 **Shared with you**, each row with its coding sessions in use of the limit, its
-builds answer and its load. **Live load** is the existing fleet monitor
+builds answer and its load. On the web and desktop, a green platform icon means
+the machine's monitor confirms it is online, even if it has no load reading.
+**Live load** is the existing fleet monitor
 ([computer dashboard](../testing/computer-dashboard.md)). Load is null when the
 capture is older than 30 seconds, the heartbeat at least 60 seconds old, or the
 machine offline, and the row says No reading. A computer sends its load only
