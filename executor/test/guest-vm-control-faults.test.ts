@@ -22,7 +22,7 @@ const swiftFault = (code: string): Buffer => frame({ code, kind: 'fault', versio
 const setup = () => {
   const packets: unknown[] = []
   initializeExecutorErrorReporting(
-    { NESSIE_EXECUTOR_SENTRY_DSN: 'https://public-key@sentry.example.test/123' },
+    { NESSIE_EXECUTOR_SENTRY_DSN: 'https://0123456789abcdef0123456789abcdef@sentry.example.test/123' },
     (event) => { packets.push(event) },
   )
   const input = new PassThrough()
