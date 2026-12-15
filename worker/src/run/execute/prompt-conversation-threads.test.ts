@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { WITHHELD_MESSAGE_PLACEHOLDER } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
-import { fakeWindowPrisma, mainChatTurns, windowTurn } from './conversation-window.fixture.js'
+import { CONVERSATION_ROLE_FILTER, fakeWindowPrisma, mainChatTurns, windowTurn } from './conversation-window.fixture.js'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { loadConversation } from './prompt.js'
 import { threadLabelOf, threadTokenOf } from './thread-token.js'
@@ -75,7 +75,7 @@ test('the ticket-work conjunct narrows both windows', async () => {
   await load(prisma, { exchangeRootMessageId: ROOT_ID, ticketWorkAgentId: AGENT_ID })
   assert.equal(read.length, 2)
   for (const where of [...counted, ...read.map((window) => window.where)]) {
-    assert.deepEqual(where.AND, [ticketWorkConversationWhere(AGENT_ID)])
+    assert.deepEqual(where.AND, [CONVERSATION_ROLE_FILTER, ticketWorkConversationWhere(AGENT_ID)])
   }
   assert.equal(read.filter((window) => window.where.OR !== undefined).length, 1, 'one of them is the exchange')
 })

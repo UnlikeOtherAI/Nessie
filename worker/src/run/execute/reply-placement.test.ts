@@ -12,7 +12,7 @@ import { handleRunExecutionFailure } from './failure.js'
 import { loadConversation } from './prompt.js'
 import { persistResolvedReplyAnchor, resolveReplyRootMessageId } from './reply-placement.js'
 import { terminalizeUnstartedRun } from './unstarted-run.js'
-import { fakeWindowPrisma, mainChatTurns, windowTurn } from './conversation-window.fixture.js'
+import { CONVERSATION_ROLE_FILTER, fakeWindowPrisma, mainChatTurns, windowTurn } from './conversation-window.fixture.js'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 
 const wsEvents = (ws: WsCall[], event: string): WsCall[] =>
@@ -338,7 +338,7 @@ test('handleRunExecutionFailure attaches rootMessageId and emits reply events', 
 // Two windows, one transcript (docs/standards/reply-threads.md → "Reply threads
 // (#233)"): every run reads its room, and a run answering in a reply thread
 // reads that whole exchange besides.
-const ROOM_WHERE = { threadId: THREAD_ID, deletedAt: null, role: { not: 'system' } }
+const ROOM_WHERE = { threadId: THREAD_ID, deletedAt: null, AND: [CONVERSATION_ROLE_FILTER] }
 const exchangeWhere = (rootMessageId: string) => {
   const replyThread = [{ id: rootMessageId }, { rootMessageId }]
   // The thread itself, and a main-chat message that answered one of its cards.
