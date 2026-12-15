@@ -1,3 +1,4 @@
+import { reportAdminFault } from '../lib/error-reporting'
 import {
   useCallback,
   useEffect,
@@ -68,6 +69,9 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
         addAccount: (value) => addAccountRef.current(value),
         envelope,
         login: (value) => loginRef.current(value),
+        onExchangeError: (error) => {
+          if (isDesktopApp()) reportAdminFault(error, 'auth', { faultCode: 'tauri_auth_exchange' })
+        },
         recoveryExchange: (value, target) => recoveryRef.current(value, target),
         waitForSessionReady: () => {
           const current = sessionStateRef.current
@@ -123,17 +127,24 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
     let disposed = false
     let unlisten: (() => void) | undefined
     if (isDesktopApp()) {
+      const handleTauriUrl = (url: string) => {
+        void hub.handleNativeUrl(url).catch((error: unknown) => {
+          if (!disposed) reportAdminFault(error, 'auth', { faultCode: 'tauri_auth_callback' })
+        })
+      }
       void (async () => {
         const { getCurrent, onOpenUrl } = await import('@tauri-apps/plugin-deep-link')
         const currentUrls = await getCurrent()
         if (disposed) return
-        currentUrls?.forEach((url) => void hub.handleNativeUrl(url).catch(() => undefined))
+        currentUrls?.forEach(handleTauriUrl)
         unlisten = await onOpenUrl((urls) => {
-          urls.forEach((url) => void hub.handleNativeUrl(url).catch(() => undefined))
+          if (!disposed) urls.forEach(handleTauriUrl)
         })
         if (disposed) unlisten()
-      })().catch(() => {
-        if (!disposed) setNotice(i18n.t('externalAuth.failed', { ns: 'auth' }))
+      })().catch((error: unknown) => {
+        if (disposed) return
+        reportAdminFault(error, 'auth', { faultCode: 'tauri_auth_listener' })
+        setNotice(i18n.t('externalAuth.failed', { ns: 'auth' }))
       })
     }
 

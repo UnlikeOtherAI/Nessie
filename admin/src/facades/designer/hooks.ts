@@ -1,3 +1,5 @@
+import { reportAdminFault } from '../../lib/error-reporting'
+import { hasSseContentType, reportStreamFrameFault } from '../threads/stream-retry'
 import { useCallback, useRef, useState } from 'react'
 import type { AgentDesignerActions, AgentFormState } from './types'
 import { getBaseUrl, type AgentModelOption } from '../../lib/api-client'
@@ -134,6 +136,8 @@ export const useDesignerChat = (
       const controller = new AbortController()
       abortRef.current = controller
 
+      let failureReported = false
+      let statusCode: number | undefined
       try {
         const baseUrl = getBaseUrl()
         const response = await fetch(`${baseUrl}/api/designer/chat`, {
@@ -160,11 +164,17 @@ export const useDesignerChat = (
           signal: controller.signal,
         })
 
+        statusCode = response.status
         if (!response.ok) {
-          const text = await response.text()
-          throw new Error(`Server error ${response.status}: ${text}`)
+          void response.body?.cancel().catch(() => undefined)
+          throw new Error('Designer stream rejected')
         }
 
+        if (!hasSseContentType(response, 'designer')) {
+          failureReported = true
+          void response.body?.cancel().catch(() => undefined)
+          throw new Error('Designer stream has an invalid content type')
+        }
         if (!response.body) {
           throw new Error('No response body')
         }
@@ -180,13 +190,15 @@ export const useDesignerChat = (
               activeToolCallsRef.current,
               options,
             )
-          } catch {
-            // A malformed frame must not break the stream: the assistant
-            // bubble keeps growing from the frames that do parse.
+          } catch (error) {
+            reportStreamFrameFault(error, 'designer')
           }
         })
       } catch (err) {
-        if ((err as Error).name === 'AbortError') return
+        if (controller.signal.aborted) return
+        if (!failureReported && navigator.onLine !== false) {
+          reportAdminFault(err, 'stream', { faultCode: 'designer_sse_outage', statusCode })
+        }
         setState((prev) => ({
           ...prev,
           error: i18n.t('designer.chatFailed', { ns: 'agents' }),

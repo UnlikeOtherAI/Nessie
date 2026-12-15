@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { reportAdminFault } from '../../lib/error-reporting'
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
 
 type PdfState = { document: PDFDocumentProxy | null; error: boolean; loading: boolean }
@@ -21,6 +22,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
     let loadingTask: ReturnType<typeof import('pdfjs-dist').getDocument> | null = null
     setState({ document: null, error: false, loading: true })
     setPageNumber(1)
+    let processing = false
     void (async () => {
       try {
         // The authenticated bytes already live at this object URL. Passing
@@ -28,6 +30,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
         // scripts or follows links embedded in an uploaded document.
         const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer())
         if (cancelled) return
+        processing = true
         const [{ default: pdfApiUrl }, { default: pdfWorkerUrl }] = await Promise.all([
           import('pdfjs-dist/build/pdf.min.mjs?url'),
           import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
@@ -48,8 +51,13 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
         loadingTask = pdfjs.getDocument({ data: bytes })
         document = await loadingTask.promise
         if (!cancelled) setState({ document, error: false, loading: false })
-      } catch {
-        if (!cancelled) setState({ document: null, error: true, loading: false })
+      } catch (error) {
+        if (cancelled) return
+        const name = (error as { name?: unknown } | null)?.name
+        if (processing && name !== 'InvalidPDFException' && name !== 'PasswordException') {
+          reportAdminFault(error, 'worker', { faultCode: 'pdf_worker_error' })
+        }
+        setState({ document: null, error: true, loading: false })
       }
     })()
     return () => {
@@ -98,8 +106,11 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
           viewport,
         })
         await task.promise
-      } catch {
-        if (!cancelled) setRenderError(true)
+      } catch (error) {
+        if (!cancelled) {
+          reportAdminFault(error, 'worker', { faultCode: 'pdf_worker_error' })
+          setRenderError(true)
+        }
       }
     })()
     return () => {

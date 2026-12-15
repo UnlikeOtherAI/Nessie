@@ -1,3 +1,4 @@
+import { reportAdminFault } from '../lib/error-reporting';
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -95,7 +96,9 @@ export const NativeShellBridge = () => {
           registeredToken.current = registration.token;
           registeredApiClient.current = apiClient;
         })
-        .catch(() => undefined);
+        .catch((error: unknown) => {
+          reportAdminFault(error, 'bridge', { faultCode: 'native_push_register' });
+        });
       pendingRegistrations.current.add(registrationRequest);
       void registrationRequest.finally(() => pendingRegistrations.current.delete(registrationRequest));
     };
@@ -116,7 +119,9 @@ export const NativeShellBridge = () => {
           finish();
           return;
         }
-        await apiClient.delete(`/api/devices/${encodeURIComponent(token)}`).catch(() => undefined);
+        await apiClient.delete(`/api/devices/${encodeURIComponent(token)}`).catch((error: unknown) => {
+          reportAdminFault(error, 'bridge', { faultCode: 'native_push_unregister' });
+        });
         finish();
       })();
     };

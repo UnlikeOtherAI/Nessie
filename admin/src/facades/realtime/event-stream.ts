@@ -15,7 +15,8 @@ import { getBaseUrl } from '../../lib/api-client'
 import { readSseStream } from '../../lib/sse'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
-  classifyStreamResponse,
+  classifySseResponse,
+  reportStreamFrameFault,
   runStreamConnectionLoop,
   type StreamAttemptOutcome,
 } from '../threads/stream-retry'
@@ -27,7 +28,7 @@ import {
 
 const baseUrl = getBaseUrl()
 
-const fanout = createFrameFanout()
+const fanout = createFrameFanout((error) => reportStreamFrameFault(error, 'events'))
 
 type ActiveConnection = {
   stop: () => void
@@ -104,7 +105,7 @@ const openConnection = (token: string): ActiveConnection => {
         signal: request.signal,
       })
 
-      const outcome = classifyStreamResponse(response)
+      const outcome = classifySseResponse(response, 'events')
       if (outcome !== 'connected' || !response.body) {
         return outcome
       }
@@ -142,6 +143,7 @@ const openConnection = (token: string): ActiveConnection => {
 
   void runStreamConnectionLoop({
     attempt,
+    source: 'events',
     isCancelled: () => cancelled,
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   }).then(() => {
