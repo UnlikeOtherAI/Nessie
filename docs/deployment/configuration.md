@@ -89,8 +89,9 @@ rebuilding. Server values are read when the process starts.
 | Admin browser bundle | `VITE_SENTRY_DSN` | `VITE_SENTRY_RELEASE`, `VITE_SENTRY_ENVIRONMENT` |
 | Public website bundle | `VITE_WEB_SENTRY_DSN` | `VITE_SENTRY_RELEASE`, `VITE_SENTRY_ENVIRONMENT` |
 | CLI process | `NESSIE_CLI_SENTRY_DSN` | `SENTRY_RELEASE`, `SENTRY_ENVIRONMENT` |
-| Desktop native reporter | `NESSIE_DESKTOP_SENTRY_DSN` | Desktop bundle version and distribution |
+| Desktop native reporter | `NESSIE_DESKTOP_SENTRY_DSN` | Desktop bundle version. Environment follows the native build mode. |
 | Mobile application reporter | `EXPO_PUBLIC_SENTRY_DSN` | Application ID, version and build number. Environment follows the Expo build mode. |
+| Executor Node runtime | `NESSIE_EXECUTOR_SENTRY_DSN` | Fixed `nessie-executor` release and `production` environment. |
 
 Put runtime settings and manual Compose build arguments in the host-only
 `infrastructure/compose/.env`. Use the built revision for the release and a
@@ -107,11 +108,12 @@ allow the exact EU Sentry ingestion origin used by Nessie Cloud. To use a
 different ingestion origin, update the corresponding nginx `connect-src`
 policy before building.
 
-The CLI opts in independently of server reporting. Desktop can receive its
+The CLI and executor runtime opt in independently of server reporting. Desktop can receive its
 DSN at build time or when launched. A runtime value takes precedence, and an
 empty or invalid runtime value disables its native reporter. Mobile reads
 `EXPO_PUBLIC_SENTRY_DSN` at bundle time. See [mobile crash reporting](../running-the-apps/mobile.md#native-crash-reporting-prerequisite)
-for how the mobile reporters share coverage.
+for how the mobile reporters share coverage. An embedded worker uses the API
+process's reporter. Set the worker DSN on a standalone worker.
 
 Nessie's shared reporters rebuild Sentry events from an allowlist of diagnostic
 fields, such as a fault code, error class, release, route template, or
