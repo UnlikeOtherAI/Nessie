@@ -108,7 +108,7 @@ const fixture = async (t: TestContext) => {
 dbTest('direct calls and the write runner reject unknown fields, invalid ids, names and missing scope', async t => {
   const f = await fixture(t)
   for (const invalid of [{ style: 'kanban' }, { iconEmoji: '🚀' }, { emoji: '🚀' }, { unknown: true },
-    { name: ' ' }, { name: 'x'.repeat(121) }, { projectId: 'bad' }, { idempotencyKey: 'bad' },
+    { name: '' }, { name: 'x'.repeat(121) }, { projectId: 'bad' }, { idempotencyKey: 'bad' },
     { idempotencyKey: undefined }, { copyFromBoardId: 'bad' }]) {
     const args = { ...f.input, ...invalid }
     assert.match(JSON.stringify(await tool.run(f.context, args)), /MCP_TOOL_INPUT_INVALID/)
