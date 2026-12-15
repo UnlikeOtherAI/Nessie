@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import {
+  parseAgentId,
+  parseChannelId,
+  parseOrganizationId,
+  parseTeamId,
+  parseThreadId,
+  parseUserId,
+  type AuthorizedActionContext,
+} from '@nessie/schemas'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
 import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import { loadRunContext } from '../../src/run/execute/lifecycle.js'
@@ -74,7 +82,7 @@ const fixture = async (t: TestContext) => {
       await pipeline.stop()
     }
   })
-  return { context, deps: pipeline.deps, ownerActor, prisma, share, stored, teammateActor }
+  return { context, deps: pipeline.deps, ownerActor, prisma, scope, seeded, share, stored, teammate, teammateActor }
 }
 
 runDatabaseTest('a teammate runs a team agent on its owner\'s computer only while it is shared with the team', async t => {
@@ -113,4 +121,48 @@ runDatabaseTest('the owner\'s own run never needs the share, and a private agent
   f.context.agent.visibility = 'private'
   assert.deepEqual(await authorizeLocalInferenceRecipient(f.deps, f.context),
     { allowed: false, reason: 'sender_refused' })
+})
+
+runDatabaseTest('team-wide triggers authorize local inference under their creator\'s authorizerOrigin', async t => {
+  const f = await fixture(t)
+  const teamTriggerActor = (userId: string): AuthorizedActionContext => {
+    const organizationId = parseOrganizationId(f.scope.organizationId)
+    const teamId = parseTeamId(f.scope.teamId)
+    return {
+      actor: { actorId: f.scope.agentId, actorType: 'agent', roles: ['system'] },
+      tenant: { organizationId, teamId },
+      actionContext: {
+        agentId: parseAgentId(f.scope.agentId),
+        authorizerOrigin: { organizationId, teamId, userId: parseUserId(userId) },
+        channelId: parseChannelId(f.scope.channelId),
+        purpose: 'webhook',
+        requestId: randomUUID(),
+        threadId: parseThreadId(f.scope.threadId),
+      },
+    }
+  }
+
+  // Owner-armed team-wide trigger works on the owner's computer without a team share.
+  f.context.originalHumanActor = teamTriggerActor(f.scope.userId)
+  const ownerBound = await resolveRunLocalInferenceBinding(f.deps, f.context)
+  assert.equal(ownerBound.kind, 'local', JSON.stringify(ownerBound))
+  assert.deepEqual(await authorizeLocalInferenceRecipient(f.deps, f.context), { allowed: true })
+
+  // Teammate-armed team-wide trigger requires the computer to be shared with the team.
+  f.context.originalHumanActor = teamTriggerActor(f.teammate.id)
+  const unshared = await resolveRunLocalInferenceBinding(f.deps, f.context)
+  assert.equal(unshared.kind, 'unavailable')
+  assert.equal(unshared.kind === 'unavailable' && unshared.remedy, 'share')
+
+  await f.share(true)
+  const shared = await resolveRunLocalInferenceBinding(f.deps, f.context)
+  assert.equal(shared.kind, 'local', JSON.stringify(shared))
+  assert.deepEqual(await authorizeLocalInferenceRecipient(f.deps, f.context), { allowed: true })
+  const stillShared = shared.kind === 'local' ? shared.binding.sourceStillAuthorized : undefined
+  assert(stillShared)
+  assert.equal(await f.prisma.$transaction(tx => stillShared(tx)), true)
+
+  // Turning off the share stops subsequent runs for the teammate-armed trigger.
+  await f.share(false)
+  assert.equal(await f.prisma.$transaction(tx => stillShared(tx)), false)
 })

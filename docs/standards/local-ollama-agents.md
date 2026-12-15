@@ -91,8 +91,11 @@ re-pins anything.
 - **The asking teammate is the prompt's sender.** On a shared computer the
   prompt is sent as the teammate asking, not the owner, and carries only what
   that teammate may read ([what a computer may be sent](#execution-and-storage)).
-  The computer runs the model for them; its owner is shown nothing of it. Runs
-  with no live person (triggers, schedules) are sent as the owner, as before.
+  The computer runs the model for them; its owner is shown nothing of it.
+  Unattended team-wide triggers carry their creator's captured `authorizerOrigin`:
+  a trigger armed by the computer's owner runs without a team share, while one
+  armed by a teammate requires the team share and sends only what that teammate
+  may read.
 - **Disclosure of where it runs.** A teammate's availability for the agent
   carries the computer's label with `sharedWithTeam`, so the conversation
   header and agent pages say *Runs on {computer}, shared with your team*; the

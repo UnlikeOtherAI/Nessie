@@ -37,10 +37,57 @@ type RecipientAuthorizationInput = {
   viewer: DisclosureViewer
 }
 
-/** The person whose live turn this run answers, when there is one. */
+/**
+ * The person whose live turn or configured trigger authority this run acts
+ * under, when there is one. Live turns and private triggers carry a user actor
+ * or `effectiveUserId`; unattended team-wide triggers carry an agent actor with
+ * `authorizerOrigin` and no direct `uoaIdentity`.
+ */
 export const runRequesterUserId = (context: Pick<RunContext, 'originalHumanActor'>): string | null => {
   const actor = context.originalHumanActor
-  return (actor?.actor.actorType === 'user' ? actor.actor.actorId : actor?.actionContext.effectiveUserId) ?? null
+  if (!actor) return null
+  const liveUserId = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
+  const configured = actor.actionContext.authorizerOrigin
+  if (configured) {
+    return actor.actor.actorType === 'agent' && !liveUserId && !actor.actionContext.uoaIdentity
+      ? configured.userId
+      : null
+  }
+  return liveUserId ?? null
+}
+
+type ResolvedLocalInferenceRequester = {
+  invalid: boolean
+  uoaIdentity?: NonNullable<RunContext['originalHumanActor']>['actionContext']['uoaIdentity']
+  userId: string | null
+}
+
+/**
+ * Validate the run's human or configured trigger origin against the channel's
+ * tenant, mirroring `preparePersonalInferenceRunAuthority`. Never accepts a
+ * dual identity or mismatched organisation/team.
+ */
+const resolveLocalInferenceRequester = (
+  context: Pick<RunContext, 'originalHumanActor'>,
+  tenant: { organizationId: string; teamId: string },
+): ResolvedLocalInferenceRequester => {
+  const actor = context.originalHumanActor
+  if (!actor) return { invalid: false, userId: null }
+  const effective = actor.actionContext.effectiveUserId ?? null
+  const liveUserId = actor.actor.actorType === 'user' ? actor.actor.actorId : effective
+  const configured = actor.actionContext.authorizerOrigin
+  const actorTenantMatches = actor.tenant.organizationId === tenant.organizationId
+    && (actor.tenant.teamId ?? actor.actionContext.teamId) === tenant.teamId
+    && !(actor.actor.actorType === 'user' && effective && effective !== liveUserId)
+  if (!actorTenantMatches) return { invalid: true, userId: null }
+  if (configured) {
+    if (actor.actor.actorType !== 'agent' || liveUserId || actor.actionContext.uoaIdentity
+      || configured.organizationId !== tenant.organizationId || configured.teamId !== tenant.teamId) {
+      return { invalid: true, userId: null }
+    }
+    return { invalid: false, uoaIdentity: configured.uoaIdentity, userId: configured.userId }
+  }
+  return { invalid: false, uoaIdentity: actor.actionContext.uoaIdentity, userId: liveUserId }
 }
 
 /**
@@ -83,19 +130,21 @@ export const authorizeLocalInferenceRecipient = async (
   if (!ownerUserId) return refused('no_owner')
   const boardResearch = await prepareBoardResearchLocalAuthority(deps.prisma, context, deps.humanAuthorityAdmission)
   const actor = context.originalHumanActor
-  const userId = runRequesterUserId(context)
   const teamId = context.channel.owningTeamId ?? context.channel.teamId
+  const requester = resolveLocalInferenceRequester(context, {
+    organizationId: context.channel.organizationId,
+    teamId,
+  })
   // Anyone but the owner reaches a person-owned agent's computer only as a
   // teammate on a shared one; the binding resolution beside this check reads
   // the share itself, and both must allow.
-  const sender = boardResearch?.sponsorUserId ?? (actor && userId && userId !== ownerUserId
+  const sender = boardResearch?.sponsorUserId ?? (actor && requester.userId && requester.userId !== ownerUserId
     && !context.agent.systemManaged
-    && context.agent.visibility === 'team' ? userId : ownerUserId)
-  if (!boardResearch && actor && (userId !== sender || actor.tenant.organizationId !== context.channel.organizationId
-    || (actor.tenant.teamId ?? actor.actionContext.teamId) !== teamId)) return refused('sender_refused')
-  if (actor?.actionContext.uoaIdentity && !deps.humanAuthorityAdmission) return refused('authority_unavailable')
+    && context.agent.visibility === 'team' ? requester.userId : ownerUserId)
+  if (!boardResearch && actor && (requester.invalid || requester.userId !== sender)) return refused('sender_refused')
+  if (requester.uoaIdentity && !deps.humanAuthorityAdmission) return refused('authority_unavailable')
   const scope = { organizationId: context.channel.organizationId, teamId, userId: sender,
-    uoaIdentity: actor?.actionContext.uoaIdentity }
+    ...(requester.uoaIdentity ? { uoaIdentity: requester.uoaIdentity } : {}) }
   const decision = boardResearch ? { status: 'allowed' as const, entitlements: await deps.prisma.$transaction(
     async tx => {
       await lockBoardResearchLocalAuthority(tx, boardResearch, context)

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Team-wide triggers on local-model agents now run under their creator's authority",
+  "changes": [
+    "Unattended team-wide triggers (webhooks, schedules, events, ticket and document triggers) now authorize local-model dispatch under the creator's captured authorizerOrigin instead of failing with a requester-identity refusal.",
+    "Teammate-created team-wide triggers on another member's computer require the computer to be shared with the team and check source readability as the trigger creator."
+  ],
+  "pullRequest": 115
+}
