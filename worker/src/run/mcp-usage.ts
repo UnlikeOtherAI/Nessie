@@ -1,3 +1,4 @@
+import { captureWorkerFault } from '../instrument.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   recordConnectorUsage,
@@ -24,7 +25,8 @@ export const recordMcpConnectorUsage = async (
       success: input.success,
       latencyMs: input.latencyMs,
     },
-  }).catch(() => {
+  }).catch((error: unknown) => {
+    captureWorkerFault(error, 'usage_ledger', 'connector_usage_write_failed')
     // Best-effort operational telemetry must not break connector dispatch.
   })
 }

@@ -1,3 +1,5 @@
+import { flushNodeErrorReporting } from '@nessie/error-reporting/node'
+import { captureWorkerFault } from './instrument.js'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { QueueSubscription } from '@nessie/runtime'
 
@@ -72,12 +74,26 @@ export const startDeadQueueJobSweep = (
     inFlight = true
     void sweep()
       .catch((error: unknown) => {
+        captureWorkerFault(error, 'queue', 'dead_letter_sweep_failed')
         console.error('[worker.queue-dead-sweep] failed', error)
       })
       .finally(() => {
         inFlight = false
       })
   }, options.intervalMs ?? DEAD_QUEUE_SWEEP_INTERVAL_MS)
+}
+
+export const stopStandaloneWorker = async (stop: () => Promise<void>): Promise<number> => {
+  try {
+    await stop()
+    return 0
+  } catch (error) {
+    captureWorkerFault(error, 'shutdown', 'worker_stop_failed')
+    console.error('[worker.shutdown] shutdown failed', error)
+    return 1
+  } finally {
+    await flushNodeErrorReporting(2000)
+  }
 }
 
 export type DrainResult = {
@@ -129,12 +145,18 @@ export const drainQueueSubscriptions = async (
   const timedOut = await raceDeadline(drained, options.timeoutMs ?? resolveDrainTimeoutMs())
 
   if (!timedOut) {
+    for (const outcome of await drained) {
+      if (outcome.status === 'rejected') captureWorkerFault(outcome.reason, 'shutdown', 'subscription_drain_failed')
+    }
     return { settleTimedOut: false, timedOut: false }
   }
 
-  await Promise.allSettled(
+  const abandoned = await Promise.allSettled(
     subscriptions.map((subscription) => subscription.abandon(WORKER_DRAIN_TIMEOUT_REASON)),
   )
+  for (const outcome of abandoned) {
+    if (outcome.status === 'rejected') captureWorkerFault(outcome.reason, 'shutdown', 'subscription_abandon_failed')
+  }
 
   // The nack has already made the rows re-claimable, so this second wait buys
   // the queue nothing; it buys the *handlers* the chance to finish the writes
@@ -146,6 +168,11 @@ export const drainQueueSubscriptions = async (
     options.settleMs ?? DEFAULT_WORKER_ABANDON_SETTLE_MS,
   )
 
+  if (!settleTimedOut) {
+    for (const outcome of await drained) {
+      if (outcome.status === 'rejected') captureWorkerFault(outcome.reason, 'shutdown', 'subscription_drain_failed')
+    }
+  }
   return { settleTimedOut, timedOut: true }
 }
 
@@ -184,6 +211,7 @@ export const closeTransportsWithDeadline = async (
       try {
         await step.close()
       } catch (error) {
+        captureWorkerFault(error, 'shutdown', 'transport_close_failed')
         console.error(`[worker.teardown] ${step.label} failed to close`, error)
       }
       unfinished.delete(step.label)
@@ -192,6 +220,7 @@ export const closeTransportsWithDeadline = async (
 
   const timedOut = await raceDeadline(closed, timeoutMs)
   if (timedOut) {
+    captureWorkerFault(new Error('Transport shutdown timed out'), 'shutdown', 'transport_close_timeout')
     console.warn(
       `[worker.teardown] hard deadline of ${timeoutMs}ms ended the shutdown with `
       + `${[...unfinished].join(', ')} still closing; a handler written off at the settle `

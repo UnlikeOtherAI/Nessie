@@ -1,3 +1,4 @@
+import { captureWorkerFault } from '../instrument.js'
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildNextScheduledRunAt, isOneOffConfig } from '@nessie/runtime'
@@ -285,6 +286,7 @@ export const sweepDueScheduledTriggers = async (
           triggerId: trigger.id,
         })
       } catch (error) {
+        captureWorkerFault(error, 'trigger_scheduler', 'workflow_trigger_dispatch_failed')
         console.error(
           '[worker.trigger-sweep] workflow dispatch failed',
           JSON.stringify({
@@ -465,6 +467,7 @@ export const sweepDueScheduledTriggers = async (
         triggerId: trigger.id,
       })
     } catch (error) {
+      captureWorkerFault(error, 'trigger_scheduler', 'trigger_dispatch_failed')
       // Never silently. A bare `catch {}` here meant a trigger that threw
       // before its delivery row existed retried every 60s forever with no log,
       // no delivery, and no counter — invisible by construction. A classified

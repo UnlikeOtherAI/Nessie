@@ -1,3 +1,4 @@
+import { captureWorkerFault } from '../instrument.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { finishWorkflowStepRun } from '../run/workflow-step-finish.js'
 
@@ -93,36 +94,41 @@ export const reapStuckWorkflowSteps = async (
         ? 'Workflow step reclaimed: worker lease expired (the worker working this step crashed or stopped heartbeating).'
         : 'Workflow step reclaimed: deadline expired while waiting on an external continuation.'
 
-    const result = await finishWorkflowStepRun(
-      prisma,
-      {
-        installation: {
-          channelId: row.installationChannelId,
-          id: row.installationId,
-          projectId: row.installationProjectId,
-          teamId: row.installationTeamId,
-          workflowTemplateId: row.installationTemplateId,
+    try {
+      const result = await finishWorkflowStepRun(
+        prisma,
+        {
+          installation: {
+            channelId: row.installationChannelId,
+            id: row.installationId,
+            projectId: row.installationProjectId,
+            teamId: row.installationTeamId,
+            workflowTemplateId: row.installationTemplateId,
+          },
+          run: {
+            id: row.runId,
+            organizationId: row.organizationId,
+            startedByActorId: row.startedByActorId,
+            startedByActorType: row.startedByActorType,
+          },
         },
-        run: {
-          id: row.runId,
-          organizationId: row.organizationId,
-          startedByActorId: row.startedByActorId,
-          startedByActorType: row.startedByActorType,
+        {
+          stepRunId: row.stepRunId,
+          success: false,
+          summary,
+          workflowRunId: row.runId,
         },
-      },
-      {
-        stepRunId: row.stepRunId,
-        success: false,
-        summary,
-        workflowRunId: row.runId,
-      },
-    )
-
-    if (result.applied) {
-      failed += 1
-      console.warn(
-        `[worker.workflow-step-reaper] reclaimed step ${row.stepRunId} (run ${row.runId}) by ${row.reclaimReason}`,
       )
+
+      if (result.applied) {
+        failed += 1
+        console.warn(
+          `[worker.workflow-step-reaper] reclaimed step ${row.stepRunId} (run ${row.runId}) by ${row.reclaimReason}`,
+        )
+      }
+    } catch (error) {
+      captureWorkerFault(error, 'workflow_reaper', 'step_reap_failed')
+      console.error('[worker.workflow-step-reaper] step reclaim failed', row.stepRunId, error)
     }
   }
 

@@ -1,3 +1,11 @@
+import { captureNodeFault } from '@nessie/error-reporting/node'
+
+const reportSnapshotRollbackFailure = (): void => {
+  captureNodeFault(new Error('Spreadsheet snapshot attachment cleanup failed'), {
+    component: 'knowledge', phase: 'spreadsheet_snapshot', faultCode: 'rollback_delete_failed',
+  })
+}
+
 import { Readable } from 'node:stream'
 
 import { Prisma } from '@prisma/client'
@@ -140,13 +148,13 @@ export const createSpreadsheetSnapshot = async (
     // Never leave a blob behind that no row points at.
     await deps.fileService
       .delete(xlsxAttachment.attachment.id, input.organizationId, input.attribution, scope)
-      .catch(() => undefined)
+      .catch(reportSnapshotRollbackFailure)
     throw error
   }
   if (!version) {
     await deps.fileService
       .delete(xlsxAttachment.attachment.id, input.organizationId, input.attribution, scope)
-      .catch(() => undefined)
+      .catch(reportSnapshotRollbackFailure)
     throw new Error('Spreadsheet version could not be written')
   }
 

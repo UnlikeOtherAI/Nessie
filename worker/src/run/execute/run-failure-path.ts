@@ -1,7 +1,10 @@
+import { captureWorkerFault, remoteFaultStatus } from '../../instrument.js'
+import { isInferenceAbortedError } from '../inference-abort.js'
 import {
   markAmbiguousDeepWaterHandoffRecoveryNeeded,
   markDeepWaterHandoffRecoveryNeeded,
   QueueRetryAfterError,
+  providerFailureDetails,
   type DeepWaterHandoffRunLocator,
   type InvocationRecord,
 } from '@nessie/runtime'
@@ -69,6 +72,10 @@ export const handleRunFailurePath = async (
     input.deepWaterHandoffGuard,
   )
   if (shouldRetryRunWithoutTerminalizing(error, input.queueAttempt)) throw error
+  const status = providerFailureDetails(input.caughtError)?.statusCode ?? remoteFaultStatus(input.caughtError)
+  if (status !== undefined && status >= 500 && status <= 599 && !isInferenceAbortedError(input.caughtError)) {
+    captureWorkerFault(new Error('Upstream run retries exhausted'), 'run', 'terminal_upstream_5xx')
+  }
   if (
     isFinalQueueAttempt(input.queueAttempt)
     && error instanceof DeepWaterHandoffFatalError
@@ -93,6 +100,7 @@ export const handleRunFailurePath = async (
       })
       await recordTicketWorkRunSpend(deps.prisma, { actorContext: payload.actorContext, runId: context.run.id })
     } catch (ledgerError) {
+      captureWorkerFault(ledgerError, 'usage_ledger', 'failed_run_spend_write_failed')
       console.error(
         '[worker] failed to persist ledger events for failed run',
         context.run.id,
