@@ -14,31 +14,36 @@ runs:
       if: github.workflow == 'CI'
       id: platform
       shell: bash
+      env:
+        # Compute hashFiles ONCE before node_modules exists (~0.5s). Evaluating
+        # hashFiles('**/...') in a later step after node_modules is restored
+        # forces act_runner to walk 172k+ files (~65-75s wasted per job).
+        LOCK_HASH: ${{ hashFiles('**/pnpm-lock.yaml', '**/pnpm-workspace.yaml', '**/.npmrc', '**/.pnpmfile.cjs', '**/*.patch', '.github/actions/install-dependencies/**', 'scripts/with-private-package-tokens*.sh') }}
+        RUNNER_OS_NAME: ${{ runner.os }}
+        RUNNER_ARCH_NAME: ${{ runner.arch }}
       run: |
+        node_ver="$(node --version)"
         echo "image=$ImageOS" >> "$GITHUB_OUTPUT"
-        echo "node=$(node --version)" >> "$GITHUB_OUTPUT"
-        pnpm --recursive list --depth=-1 --json | node "$GITHUB_ACTION_PATH/workspace-cache.mjs" >> "$GITHUB_OUTPUT"
+        echo "node=$node_ver" >> "$GITHUB_OUTPUT"
+        ws_out="$(pnpm --recursive list --depth=-1 --json | node "$GITHUB_ACTION_PATH/workspace-cache.mjs")"
+        printf '%s\n' "$ws_out" >> "$GITHUB_OUTPUT"
+        manifests="$(printf '%s\n' "$ws_out" | awk -F= '$1=="manifests"{print $2; exit}')"
+        ws_key="workspace-install-v1-${RUNNER_OS_NAME}-${RUNNER_ARCH_NAME}-${ImageOS}-${node_ver}-${manifests}-${LOCK_HASH}"
+        echo "ws_key=$ws_key" >> "$GITHUB_OUTPUT"
+        echo "ws_hash=$(printf '%s' "$ws_key" | sha256sum | awk '{print $1}')" >> "$GITHUB_OUTPUT"
     - name: Restore installed workspace from host NVMe cache
       id: host_ws
       if: github.workflow == 'CI' && github.event_name != 'schedule' && steps.platform.outputs.cacheable == 'true'
       shell: bash
       env:
-        WS_KEY_SEED: workspace-install-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.platform.outputs.image }}-${{ steps.platform.outputs.node }}-${{ steps.platform.outputs.manifests }}-${{ hashFiles('**/pnpm-lock.yaml', '**/pnpm-workspace.yaml', '**/.npmrc', '**/.pnpmfile.cjs', '**/*.patch', '.github/actions/install-dependencies/**', 'scripts/with-private-package-tokens*.sh') }}
+        WS_HASH: ${{ steps.platform.outputs.ws_hash }}
       run: |
         cache_dir="/cache/nessie-ci/workspaces"
         if [ -d /cache/nessie-ci ] && [ -w /cache/nessie-ci ]; then
           mkdir -p "$cache_dir"
-          key="$(printf '%s' "$WS_KEY_SEED" | sha256sum | awk '{print $1}')"
-          archive="$cache_dir/ws-${key}.tar"
-          echo "key=$key" >> "$GITHUB_OUTPUT"
-          echo "archive=$archive" >> "$GITHUB_OUTPUT"
-          if [ -s "$archive" ]; then
-            if tar -xf "$archive"; then
-              echo "hit=true" >> "$GITHUB_OUTPUT"
-              echo "Restored workspace node_modules from host NVMe (${key:0:12})"
-              exit 0
-            fi
-            rm -f "$archive"
+          if node "$GITHUB_ACTION_PATH/host-nvme-cache.mjs" restore "$cache_dir" "$WS_HASH"; then
+            echo "hit=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
         fi
         echo "hit=false" >> "$GITHUB_OUTPUT"
@@ -48,7 +53,7 @@ runs:
       uses: actions/cache/restore@v4
       with:
         path: ${{ steps.platform.outputs.paths }}
-        key: workspace-install-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.platform.outputs.image }}-${{ steps.platform.outputs.node }}-${{ steps.platform.outputs.manifests }}-${{ hashFiles('**/pnpm-lock.yaml', '**/pnpm-workspace.yaml', '**/.npmrc', '**/.pnpmfile.cjs', '**/*.patch', '.github/actions/install-dependencies/**', 'scripts/with-private-package-tokens*.sh') }}
+        key: ${{ steps.platform.outputs.ws_key }}
     - name: Restore the pnpm store for a cold install
       if: github.workflow == 'CI' && steps.host_ws.outputs.hit != 'true' && steps.installed.outputs.cache-hit != 'true'
       uses: actions/setup-node@v4
@@ -116,21 +121,13 @@ runs:
         path: ${{ steps.platform.outputs.paths }}
         key: ${{ steps.installed.outputs.cache-primary-key }}
     - name: Save installed workspace to host NVMe cache
-      if: github.workflow == 'CI' && github.event_name != 'schedule' && steps.platform.outputs.cacheable == 'true' && steps.host_ws.outputs.hit != 'true' && steps.host_ws.outputs.archive != ''
+      if: github.workflow == 'CI' && github.event_name != 'schedule' && steps.platform.outputs.cacheable == 'true' && steps.host_ws.outputs.hit != 'true' && steps.platform.outputs.ws_hash != ''
       shell: bash
       env:
         WS_PATHS: ${{ steps.platform.outputs.paths }}
-        WS_ARCHIVE: ${{ steps.host_ws.outputs.archive }}
+        WS_HASH: ${{ steps.platform.outputs.ws_hash }}
       run: |
-        if [ -d /cache/nessie-ci/workspaces ] && [ -w /cache/nessie-ci/workspaces ] && [ ! -s "$WS_ARCHIVE" ]; then
-          mapfile -t existing < <(printf '%s\n' "$WS_PATHS" | while IFS= read -r p; do [ -n "$p" ] && [ -e "$p" ] && printf '%s\n' "$p"; done)
-          if [ "${#existing[@]}" -gt 0 ]; then
-            tmp="${WS_ARCHIVE}.tmp.$$"
-            if tar -cf "$tmp" "${existing[@]}"; then
-              mv -f "$tmp" "$WS_ARCHIVE"
-              ls -1t /cache/nessie-ci/workspaces/ws-*.tar 2>/dev/null | tail -n +3 | xargs -r rm -f || true
-            else
-              rm -f "$tmp"
-            fi
-          fi
+        if [ -d /cache/nessie-ci ] && [ -w /cache/nessie-ci ]; then
+          mkdir -p /cache/nessie-ci/workspaces
+          node "$GITHUB_ACTION_PATH/host-nvme-cache.mjs" save /cache/nessie-ci/workspaces "$WS_HASH"
         fi
