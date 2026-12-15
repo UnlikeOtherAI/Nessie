@@ -515,11 +515,15 @@ binary is required for existing installations to acquire Firebase registration.
 ### Native crash reporting prerequisite
 
 The iOS and Android shells include React Native Firebase Crashlytics for
-native release crashes. Keep Crashlytics as the native crash reporter and use
-opt-in Sentry reporting for sanitized mobile application faults. The hosted
-admin page runs inside a WebView and has its own browser reporting
-configuration. Its `VITE_SENTRY_DSN`, `VITE_SENTRY_RELEASE` and
-`VITE_SENTRY_ENVIRONMENT` come from the hosted admin bundle.
+native release crashes. Set `EXPO_PUBLIC_SENTRY_DSN` at bundle time to enable
+sanitized mobile application fault reporting. The mobile Sentry release
+combines the application ID, version and native build number. The environment
+follows the Expo build mode. When Crashlytics is present, it owns native crash
+handling and Sentry leaves its own native handlers disabled. On iOS and Android
+builds without Crashlytics, configured Sentry can handle native crashes.
+
+The hosted admin page runs inside a WebView and uses the hosted admin bundle's
+`VITE_SENTRY_DSN`, `VITE_SENTRY_RELEASE` and `VITE_SENTRY_ENVIRONMENT`.
 
 Sentry report fields are allowlisted. The admin bundle can include an error
 class, fault code, build version and same-origin build asset coordinates.
