@@ -1,3 +1,4 @@
+import { captureBrowserCloudFault } from './faults.js'
 import { Prisma } from '@prisma/client'
 import { DEFAULT_BROWSER_VIEWPORT, type BrowserViewport } from '@nessie/schemas'
 
@@ -372,6 +373,7 @@ export const openCloudBrowserSession = async (
         input.encryptionSecret, admission.ciphertext, AT_REST_SECRET_PURPOSE.browserSessionCapability,
       )
     } catch (error) {
+      captureBrowserCloudFault(error, 'admission', 'joined_capability_open_failed')
       await deps.prisma.cloudBrowserSession.updateMany({
         where: { id: admission.ownerId },
         data: { status: 'failed', endedAt: new Date(), releasedBy: 'open_failed', lastError: (error as Error).message.slice(0, 500) },
@@ -388,6 +390,13 @@ export const openCloudBrowserSession = async (
     }
   }
 
-  return dispatchCloudBrowser(deps, { ...input, billingPayer: payer, teamId: billingTeamId },
-    admission, { hardExpiresAt, expiresAt, viewport: viewportForSession(input) })
+  try {
+    return await dispatchCloudBrowser(deps, { ...input, billingPayer: payer, teamId: billingTeamId },
+      admission, { hardExpiresAt, expiresAt, viewport: viewportForSession(input) })
+  } catch (error) {
+    if (!isCloudBrowserError(error) || (error.status !== undefined && error.status >= 500)) {
+      captureBrowserCloudFault(error, 'admission', 'session_open_failed')
+    }
+    throw error
+  }
 }

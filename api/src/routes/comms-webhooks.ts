@@ -1,4 +1,5 @@
 import { requestRecord } from '../lib/request-input.js'
+import { captureApiFault } from '../lib/api-faults.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { COMMS_WEBHOOK_PROCESS_TOPIC, type CommsProvider } from '@nessie/schemas'
 
@@ -77,7 +78,8 @@ export const registerCommsWebhookRoutes = (
           receivedAt: new Date().toISOString(),
         },
       })
-    } catch {
+    } catch (error) {
+      captureApiFault(error, 'webhook', 'comms_enqueue_failed', request)
       // Never fail the provider: the reconciliation sweep recovers a dropped
       // delivery. Log and still ack.
       request.log.error({ provider }, 'comms webhook enqueue failed')

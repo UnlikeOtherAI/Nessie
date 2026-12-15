@@ -1,3 +1,7 @@
+import { reportMobileFault } from './error-reporting'
+
+const ACK_TIMEOUT_MS = 30_000
+
 // The callbacks are passed in so this module stays pure: the running app's own
 // is `AUTH_CALLBACK_URL` (app-variant.ts).
 
@@ -20,17 +24,6 @@ export type ExternalAuthTerminalResult =
   | { callbackUrl: string; kind: 'cancelled' }
   | { callbackUrl: string; kind: 'error' }
 
-const withLaunchState = (value: string, state?: string): string => {
-  if (!state) return value
-  try {
-    const url = new URL(value)
-    if (!url.searchParams.has('state')) url.searchParams.set('state', state)
-    return url.toString()
-  } catch {
-    return value
-  }
-}
-
 export const mapExternalAuthSessionResult = (
   result: { type: string; url?: string },
   callbackUrl: string,
@@ -38,7 +31,7 @@ export const mapExternalAuthSessionResult = (
   requireCallbackState = false,
 ): ExternalAuthTerminalResult => {
   if (result.type === 'success' && result.url) {
-    if (!requireCallbackState) return { callbackUrl: withLaunchState(result.url, state), kind: 'callback' }
+    if (!requireCallbackState && isNativeAuthCallbackUrl(result.url, callbackUrl)) return { callbackUrl: withLaunchState(result.url, state), kind: 'callback' }
     if (state && isNativeAuthCallbackUrl(result.url, callbackUrl)
       && new URL(result.url).searchParams.get('state') === state) {
       return { callbackUrl: result.url, kind: 'callback' }
@@ -75,27 +68,57 @@ export type NativeExternalAuthDeliveryQueue = {
   acknowledge: (id: number) => void
   enqueue: (url: string) => NativeExternalAuthDelivery
   head: () => NativeExternalAuthDelivery | null
+  expectAcknowledgement: (id: number) => void
+  subscribe: (listener: () => void) => () => void
 }
 
 /** Process-lifetime native queue: WebView reloads cannot erase terminal results. */
 export const createNativeExternalAuthDeliveryQueue = (
   limit = 4,
+  ackTimeoutMs = ACK_TIMEOUT_MS,
 ): NativeExternalAuthDeliveryQueue => {
   const queued: NativeExternalAuthDelivery[] = []
   let nextId = 1
+  let deadline: ReturnType<typeof setTimeout> | undefined
+  const listeners = new Set<() => void>()
+  const notify = (): void => listeners.forEach((listener) => listener())
+  const removeHead = (): void => {
+    clearTimeout(deadline)
+    deadline = undefined
+    queued.shift()
+  }
   return {
     acknowledge: (id) => {
-      const index = queued.findIndex((entry) => entry.id === id)
-      if (index >= 0) queued.splice(index, 1)
+      if (queued[0]?.id === id) removeHead()
+      else if (!Number.isSafeInteger(id) || id < 1 || id >= nextId
+        || queued.some((entry) => entry.id === id)) reportMobileFault('auth_ack_failed')
     },
     enqueue: (url) => {
       const entry = { id: nextId, url }
       nextId += 1
-      if (queued.length >= limit) queued.shift()
+      if (queued.length >= limit) {
+        removeHead()
+        reportMobileFault('auth_queue_evicted')
+      }
       queued.push(entry)
+      notify()
       return entry
     },
     head: () => queued[0] ?? null,
+    expectAcknowledgement: (id) => {
+      if (queued[0]?.id !== id) return
+      if (deadline !== undefined) return
+      deadline = setTimeout(() => {
+        if (queued[0]?.id !== id) return
+        removeHead()
+        reportMobileFault('auth_ack_failed')
+        notify()
+      }, ackTimeoutMs)
+    },
+    subscribe: (listener) => {
+      listeners.add(listener)
+      return () => { listeners.delete(listener) }
+    },
   }
 }
 
@@ -106,9 +129,13 @@ export const nativeExternalAuthDeliveryScript = (
   const id = JSON.stringify(delivery.id)
   const url = JSON.stringify(delivery.url)
   return `(function(){var w=window;if(typeof w.__nessieExternalAuthCallback!=='function')return;`
-    + `var p;try{p=w.__nessieExternalAuthCallback(${url});}catch(e){return;}`
-    + `Promise.resolve(p).then(function(){try{w.ReactNativeWebView.postMessage(JSON.stringify(`
-    + `{type:'nessie:external-auth-delivered',id:${id}}));}catch(e){}}).catch(function(){});})();`
+    + `function post(type){w.ReactNativeWebView.postMessage(JSON.stringify({type:type,id:${id}}));}`
+    + `function fail(type){try{post(type);}catch(e){}}`
+    + `var p;try{p=w.__nessieExternalAuthCallback(${url});}`
+    + `catch(e){fail('nessie:external-auth-callback-failed');return;}`
+    + `Promise.resolve(p).then(function(){try{post('nessie:external-auth-delivered');}`
+    + `catch(e){fail('nessie:external-auth-ack-failed');}},`
+    + `function(){fail('nessie:external-auth-callback-failed');});})();`
 }
 
 /**
@@ -116,13 +143,19 @@ export const nativeExternalAuthDeliveryScript = (
  * call this repeatedly; only the SPA's acknowledgement advances the queue.
  */
 export const flushNativeExternalAuthDelivery = (
-  queue: Pick<NativeExternalAuthDeliveryQueue, 'head'>,
+  queue: NativeExternalAuthDeliveryQueue,
   inject: (script: string) => void,
 ): boolean => {
   const delivery = queue.head()
   if (!delivery) return false
-  inject(nativeExternalAuthDeliveryScript(delivery))
-  return true
+  queue.expectAcknowledgement(delivery.id)
+  try {
+    inject(nativeExternalAuthDeliveryScript(delivery))
+    return true
+  } catch (error) {
+    reportMobileFault('auth_callback_failed', error)
+    return false
+  }
 }
 
 export const externalAuthErrorResult = (callbackUrl: string, state?: string): ExternalAuthTerminalResult =>

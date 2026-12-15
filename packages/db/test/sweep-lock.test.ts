@@ -1,3 +1,5 @@
+import { EventEmitter } from 'node:events'
+import { initNodeErrorReporting, resetNodeErrorReportingForTest } from '@nessie/error-reporting/node'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -168,4 +170,28 @@ test('a tick that cannot get a connection in time is a skip, not a throw', async
   const deadline = Date.now() + 5_000
   while (released === 0 && Date.now() < deadline) await delay(20)
   assert.equal(released, 1)
+})
+
+test('a checked-out client can lose its connection without throwing an unhandled error', async (t) => {
+  const events: unknown[] = []
+  resetNodeErrorReportingForTest()
+  t.after(resetNodeErrorReportingForTest)
+  initNodeErrorReporting({ dsn: undefined, component: 'test', surface: 'worker', onEvent: (e) => events.push(e) })
+  const emitter = new EventEmitter()
+  const recorder = recordingPool({ onUnlock: () => assert.fail('dead clients cannot unlock') })
+  const client = Object.assign(emitter, await recorder.pool.connect())
+  const secret = 'private.user@example.test'
+  const error = new Error(`Connection lost while sweeping ${secret}`)
+
+  const result = await withSweepLock({ connect: async () => client }, secret, async () => {
+    client.emit('error', error)
+    return 'finished'
+  })
+
+  assert.deepEqual(result, { ran: true, result: 'finished' })
+  assert.deepEqual(recorder.releases, [error])
+  assert.equal(client.listenerCount('error'), 0)
+  assert.equal(events.length, 1)
+  assert.match(JSON.stringify(events), /lock_connection_lost/)
+  assert.doesNotMatch(JSON.stringify(events), /private\.user@example\.test/)
 })

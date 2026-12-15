@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 /** Canonical metadata authorization shared by Secrets and agent-card capture. */
 import crypto from 'node:crypto'
 import { projectInTeamWhere } from '@nessie/db'
@@ -269,7 +270,7 @@ export const putSecretInVault = async (input: {
     rollback: async () => {
       await vault
         .remove({ name: vaultSecretName(reference), namespace: input.namespace })
-        .catch(() => undefined)
+        .catch((error: unknown) => captureApiFault(error, 'vault', 'vault_rollback_failed'))
     },
   }
 }

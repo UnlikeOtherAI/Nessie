@@ -188,6 +188,9 @@ importers:
       '@nessie/config':
         specifier: workspace:*
         version: link:../packages/config
+      '@nessie/error-reporting':
+        specifier: workspace:*
+        version: link:../packages/error-reporting
       '@nessie/newsletter-designs':
         specifier: workspace:*
         version: link:../packages/newsletter-designs
@@ -438,6 +441,9 @@ importers:
       '@nessie/db':
         specifier: workspace:*
         version: link:../packages/db
+      '@nessie/error-reporting':
+        specifier: workspace:*
+        version: link:../packages/error-reporting
       '@nessie/executor-manage':
         specifier: workspace:*
         version: link:../packages/executor-manage
@@ -613,6 +619,9 @@ importers:
       '@nessie/db':
         specifier: workspace:*
         version: link:../packages/db
+      '@nessie/error-reporting':
+        specifier: workspace:*
+        version: link:../packages/error-reporting
       '@sentry/node':
         specifier: 11.23.0
         version: 11.23.0(rollup@4.69.3)
@@ -841,6 +850,9 @@ importers:
 
   gateway:
     dependencies:
+      '@nessie/error-reporting':
+        specifier: workspace:*
+        version: link:../packages/error-reporting
       '@nessie/push':
         specifier: workspace:*
         version: link:../packages/push
@@ -857,6 +869,9 @@ importers:
       '@dr.pogodin/react-native-fs':
         specifier: 2.37.0
         version: 2.37.0(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4))(react@19.2.4)
+      '@nessie/error-reporting':
+        specifier: workspace:*
+        version: link:../packages/error-reporting
       '@nessie/schemas':
         specifier: workspace:*
         version: link:../packages/schemas
@@ -1178,6 +1193,9 @@ importers:
 
   packages/browser-cloud:
     dependencies:
+      '@nessie/error-reporting':
+        specifier: workspace:*
+        version: link:../error-reporting
       '@nessie/runtime':
         specifier: workspace:*
         version: link:../runtime
@@ -1343,12 +1361,24 @@ importers:
 
   packages/db:
     dependencies:
+      '@nessie/error-reporting':
+        specifier: workspace:*
+        version: link:../error-reporting
       '@nessie/schemas':
         specifier: workspace:*
         version: link:../schemas
       '@prisma/client':
         specifier: ^6.19.3
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+
+  packages/error-reporting:
+    dependencies:
+      '@sentry/browser':
+        specifier: 11.23.0
+        version: 11.23.0
+      '@sentry/node':
+        specifier: 11.23.0
+        version: 11.23.0(rollup@4.69.3)
 
   packages/executor-manage:
     dependencies:
@@ -1395,6 +1425,9 @@ importers:
       '@nessie/db':
         specifier: workspace:*
         version: link:../db
+      '@nessie/error-reporting':
+        specifier: workspace:*
+        version: link:../error-reporting
       '@nessie/memory':
         specifier: workspace:*
         version: link:../memory
@@ -1453,6 +1486,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.2(@cfworker/json-schema@4.1.7)(zod@3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6))
+      '@nessie/error-reporting':
+        specifier: workspace:*
+        version: link:../error-reporting
       '@nessie/runtime':
         specifier: workspace:*
         version: link:../runtime
@@ -1512,6 +1548,9 @@ importers:
 
   packages/memory:
     dependencies:
+      '@nessie/error-reporting':
+        specifier: workspace:*
+        version: link:../error-reporting
       '@nessie/retrieval':
         specifier: workspace:*
         version: link:../retrieval
@@ -1546,6 +1585,9 @@ importers:
 
   packages/model-subscriptions:
     dependencies:
+      '@nessie/error-reporting':
+        specifier: workspace:*
+        version: link:../error-reporting
       '@nessie/runtime':
         specifier: workspace:*
         version: link:../runtime
@@ -1599,6 +1641,10 @@ importers:
         version: 5.9.3
 
   packages/push:
+    dependencies:
+      '@nessie/error-reporting':
+        specifier: workspace:*
+        version: link:../error-reporting
     devDependencies:
       '@types/node':
         specifier: ^20.19.43
@@ -1634,6 +1680,9 @@ importers:
       '@nessie/db':
         specifier: workspace:*
         version: link:../db
+      '@nessie/error-reporting':
+        specifier: workspace:*
+        version: link:../error-reporting
       '@nessie/executor-support':
         specifier: workspace:*
         version: link:../../executor/packages/support
@@ -1829,6 +1878,9 @@ importers:
       '@nessie/db':
         specifier: workspace:*
         version: link:../db
+      '@nessie/error-reporting':
+        specifier: workspace:*
+        version: link:../error-reporting
       '@nessie/executor-manage':
         specifier: workspace:*
         version: link:../executor-manage
@@ -1993,6 +2045,9 @@ importers:
       '@nessie/config':
         specifier: workspace:*
         version: link:../packages/config
+      '@nessie/error-reporting':
+        specifier: workspace:*
+        version: link:../packages/error-reporting
       '@nessie/schemas':
         specifier: workspace:*
         version: link:../packages/schemas
@@ -2072,6 +2127,9 @@ importers:
       '@nessie/db':
         specifier: workspace:*
         version: link:../packages/db
+      '@nessie/error-reporting':
+        specifier: workspace:*
+        version: link:../packages/error-reporting
       '@nessie/executor-manage':
         specifier: workspace:*
         version: link:../packages/executor-manage

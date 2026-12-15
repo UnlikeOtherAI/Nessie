@@ -1,18 +1,31 @@
 //! Each account uses the shared code-pairing workflow and its own machine key.
 use std::{fs, process::Stdio};
 use tauri::{AppHandle, Manager, WebviewWindow};
+use crate::telemetry::{capture_fault, report_worker_error};
+use sentry::Level;
 
 use super::{approved_api_base_url, assert_approved_companion_caller, choose_workspace, require_local_control};
 use super::runtime::{executor_command, executor_state_dir, start_daemon, ExecutorCompanionState};
 
 fn run(app: &AppHandle, action: &str, arguments: &[String]) -> Result<serde_json::Value, String> {
     let directory = executor_state_dir(app, "pairing")?;
-    let output = executor_command(app)?
+    let child = executor_command(app)?
         .args([format!("pairing-{action}"), "--json".to_owned(), "--state-dir".to_owned()])
-        .arg(&directory).args(arguments).stderr(Stdio::null()).output()
+        .arg(&directory).args(arguments).stdout(Stdio::piped()).spawn()
+        .inspect_err(|_| capture_fault("code_pairing", "run", "spawn", Level::Error))
         .map_err(|_| "Nessie could not start pairing.".to_owned())?;
+    let output = child.wait_with_output()
+        .inspect_err(|_| capture_fault("code_pairing", "run", "wait", Level::Error))
+        .map_err(|_| "Nessie could not finish pairing.".to_owned())?;
     if !output.status.success() { return Err("Pairing could not finish. Check the connection and try again.".to_owned()); }
-    serde_json::from_slice(&output.stdout).map_err(|_| "Pairing returned an unreadable response.".to_owned())
+    serde_json::from_slice(&output.stdout)
+        .inspect_err(|_| capture_fault("code_pairing", "run", "response", Level::Warning))
+        .map_err(|_| "Pairing returned an unreadable response.".to_owned())
+}
+
+fn pairing_join_error(error: tauri::Error) -> String {
+    report_worker_error(&error, "code_pairing", "worker", "join");
+    "Pairing stopped unexpectedly.".to_owned()
 }
 
 fn check(app: &AppHandle, webview: &WebviewWindow) -> Result<(), String> {
@@ -26,10 +39,16 @@ fn check(app: &AppHandle, webview: &WebviewWindow) -> Result<(), String> {
 
 fn complete(app: &AppHandle, state: &ExecutorCompanionState, view: &serde_json::Value) -> Result<(), String> {
     let id = view.get("executorId").and_then(serde_json::Value::as_str)
-        .ok_or_else(|| "Pairing did not return a connection.".to_owned())?;
-    let destination = executor_state_dir(app, id)?;
+        .ok_or_else(|| {
+            capture_fault("code_pairing", "run", "response", Level::Warning);
+            "Pairing did not return a connection.".to_owned()
+        })?;
+    let destination = executor_state_dir(app, id).inspect_err(|_| {
+        capture_fault("code_pairing", "complete", "storage", Level::Error);
+    })?;
     if destination.exists() { return Err("That connection already exists.".to_owned()); }
     fs::rename(executor_state_dir(app, "pairing")?, destination)
+        .inspect_err(|_| capture_fault("code_pairing", "complete", "storage", Level::Error))
         .map_err(|_| "Nessie could not save this connection.".to_owned())?;
     start_daemon(app, state, id).map(|_| ())
 }
@@ -54,7 +73,7 @@ pub async fn executor_companion_pairing_start(
         }
         view.get("code").and_then(serde_json::Value::as_str).map(str::to_owned)
             .ok_or_else(|| "Finish or cancel the current pairing before starting another.".to_owned())
-    }).await.map_err(|_| "Pairing stopped unexpectedly.".to_owned())?
+    }).await.map_err(pairing_join_error)?
 }
 
 #[tauri::command]
@@ -64,7 +83,7 @@ pub async fn executor_companion_pairing_cancel(app: AppHandle, webview: WebviewW
         let state = app.state::<ExecutorCompanionState>();
         let _guard = state.pairing.lock().map_err(|_| "Pairing is unavailable.".to_owned())?;
         run(&app, "cancel", &[]).map(|_| ())
-    }).await.map_err(|_| "Pairing stopped unexpectedly.".to_owned())?
+    }).await.map_err(pairing_join_error)?
 }
 
 /// The admin calls this right after its claim. The claim already completed the
@@ -82,5 +101,5 @@ pub async fn executor_companion_pairing_confirm(app: AppHandle, webview: Webview
             return Err("Enter this computer's code in Nessie first.".to_owned());
         }
         complete(&app, &state, &view)
-    }).await.map_err(|_| "Pairing stopped unexpectedly.".to_owned())?
+    }).await.map_err(pairing_join_error)?
 }

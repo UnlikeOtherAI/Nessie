@@ -1,5 +1,6 @@
 import { loadConfig } from '@nessie/config'
 import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
+import { CliExpectedError } from './expected-error.js'
 
 const COMMANDS = [
   'grant-super-admin',
@@ -30,7 +31,7 @@ export const isSuperAdminCommand = (
 const requireSelector = (args: string[], usage: string): string => {
   const [selector, ...extra] = args
   if (!selector || extra.length > 0) {
-    throw new Error(`Usage: ${usage}`)
+    throw new CliExpectedError(`Usage: ${usage}`)
   }
 
   return selector
@@ -135,7 +136,7 @@ export const runSuperAdminCommand = async (
         return
       case 'list-super-admins':
         if (args.length > 0) {
-          throw new Error('Usage: nessie list-super-admins')
+          throw new CliExpectedError('Usage: nessie list-super-admins')
         }
         await listSuperAdmins(prisma)
         return

@@ -56,5 +56,9 @@
     "description": "Zkontrolujte připojení, nebo to zkuste znovu za minutu.",
     "retry": "Zkusit znovu",
     "retrying": "Připojování…"
+  },
+  "recovery": {
+    "title": "Nessie se nepodařilo načíst.",
+    "retry": "Zkusit znovu"
   }
 }

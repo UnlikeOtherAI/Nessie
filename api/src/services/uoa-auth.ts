@@ -1,3 +1,4 @@
+import { AuthExchangeRejectedError } from './auth-exchange-error.js'
 import crypto from 'node:crypto'
 
 import {
@@ -159,7 +160,7 @@ export const nativeTeamEntryInterface = (redirectUri: string): TeamInterface | u
 
 export const ensureAllowedRedirectUrl = (settings: UoaSettings, redirectUri: string): void => {
   if (!new Set(allowedRedirectUrls(settings)).has(redirectUri)) {
-    throw new Error(`[uoa] redirect_url is not allowed: ${redirectUri}`)
+    throw new AuthExchangeRejectedError(`[uoa] redirect_url is not allowed: ${redirectUri}`)
   }
 }
 

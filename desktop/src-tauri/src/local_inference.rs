@@ -16,6 +16,7 @@ mod identity;
 mod origins;
 
 use crate::native_i18n as i18n;
+use crate::telemetry::{capture_fault, report_worker_error};
 use direct_host::DirectHostSupervisor;
 use identity::{
     identity_from_store, provision_identity, rotate_identity, MachineIdentityStore,
@@ -23,10 +24,51 @@ use identity::{
 };
 use origins::{configured_api_origin, configured_desktop_origin};
 pub(crate) use origins::require_local_inference_caller;
+use sentry::Level;
 
 #[derive(Default)]
 pub struct LocalInferenceState {
-    supervisor: Mutex<DirectHostSupervisor>,
+    supervisor: Arc<Mutex<DirectHostSupervisor>>,
+}
+
+impl LocalInferenceState {
+    fn lock(&self) -> Result<MutexGuard<'_, DirectHostSupervisor>, String> {
+        self.supervisor.lock().map_err(|_| {
+            capture_fault("local_inference", "direct_host", "state", Level::Error);
+            "Nessie Desktop local inference state is unavailable.".to_owned()
+        })
+    }
+}
+
+pub fn observe_direct_host(state: &LocalInferenceState) -> std::io::Result<()> {
+    let supervisor = Arc::downgrade(&state.supervisor);
+    thread::Builder::new()
+        .name("nessie-local-host-observer".into())
+        .spawn(move || loop {
+            thread::sleep(Duration::from_secs(2));
+            let Some(supervisor) = supervisor.upgrade() else {
+                break;
+            };
+            let Ok(mut supervisor) = supervisor.lock() else {
+                break;
+            };
+            supervisor.is_running();
+        })?;
+    Ok(())
+}
+
+fn report_identity_fault(_: &String) {
+    capture_fault("local_inference", "storage", "identity", Level::Error);
+}
+
+fn confirmation_protocol_error() -> String {
+    capture_fault(
+        "local_inference",
+        "confirmation",
+        "protocol",
+        Level::Warning,
+    );
+    "Nessie Desktop could not verify the local model confirmation.".to_owned()
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -81,14 +123,19 @@ async fn confirm_native(
             .blocking_show()
     })
     .await
+    .inspect_err(|error| {
+        report_worker_error(error, "local_inference", "confirmation", "dialog_join")
+    })
     .map_err(|_| "Nessie Desktop could not show its local inference confirmation.".to_owned())
 }
 
 fn status(app: &AppHandle, supervisor: &mut DirectHostSupervisor) -> LocalInferenceDesktopStatus {
     let key = match PlatformMachineIdentityStore::new(app)
         .and_then(|store| identity_from_store(&store))
+        .and_then(|identity| identity.map(|identity| identity.signing_key()).transpose())
+        .inspect_err(report_identity_fault)
     {
-        Ok(Some(identity)) if identity.signing_key().is_ok() => "provisioned",
+        Ok(Some(_)) => "provisioned",
         Ok(None) => "not_provisioned",
         _ => "unavailable",
     };
@@ -126,12 +173,10 @@ pub async fn local_inference_prepare_desktop_enrollment(
     {
         return Err(i18n::text(&language, "prepareCancelled"));
     }
-    let store = PlatformMachineIdentityStore::new(&app)?;
-    let identity = provision_identity(&store)?;
-    let mut supervisor = state
-        .supervisor
-        .lock()
-        .map_err(|_| "Nessie Desktop local inference state is unavailable.".to_owned())?;
+    let identity = PlatformMachineIdentityStore::new(&app)
+        .and_then(|store| provision_identity(&store))
+        .inspect_err(report_identity_fault)?;
+    let mut supervisor = state.lock()?;
     supervisor.stop();
     identity.enrollment_material(false)
 }
@@ -158,12 +203,9 @@ pub async fn local_inference_rotate_machine_key(
     {
         return Err(i18n::text(&language, "rotateCancelled"));
     }
-    let store = PlatformMachineIdentityStore::new(&app)?;
+    let store = PlatformMachineIdentityStore::new(&app).inspect_err(report_identity_fault)?;
     let identity = rotate_identity(&store)?;
-    let mut supervisor = state
-        .supervisor
-        .lock()
-        .map_err(|_| "Nessie Desktop local inference state is unavailable.".to_owned())?;
+    let mut supervisor = state.lock()?;
     supervisor.stop();
     identity.enrollment_material(true)
 }
@@ -195,10 +237,7 @@ pub async fn local_inference_start_direct_host(
     {
         return Err(i18n::text(&language, "startCancelled"));
     }
-    let mut supervisor = state
-        .supervisor
-        .lock()
-        .map_err(|_| "Nessie Desktop local inference state is unavailable.".to_owned())?;
+    let mut supervisor = state.lock()?;
     supervisor.start(&app, &host_id, &organization_id)?;
     Ok(status(&app, &mut supervisor))
 }
@@ -210,10 +249,7 @@ pub fn local_inference_stop_direct_host(
     webview: WebviewWindow,
 ) -> Result<LocalInferenceDesktopStatus, String> {
     require_local_inference_caller(&webview)?;
-    let mut supervisor = state
-        .supervisor
-        .lock()
-        .map_err(|_| "Nessie Desktop local inference state is unavailable.".to_owned())?;
+    let mut supervisor = state.lock()?;
     supervisor.stop();
     Ok(status(&app, &mut supervisor))
 }
@@ -239,12 +275,10 @@ pub async fn local_inference_forget_local_state(
     {
         return Err(i18n::text(&language, "forgetCancelled"));
     }
-    let store = PlatformMachineIdentityStore::new(&app)?;
-    store.delete()?;
-    let mut supervisor = state
-        .supervisor
-        .lock()
-        .map_err(|_| "Nessie Desktop local inference state is unavailable.".to_owned())?;
+    PlatformMachineIdentityStore::new(&app)
+        .and_then(|store| store.delete())
+        .inspect_err(report_identity_fault)?;
+    let mut supervisor = state.lock()?;
     supervisor.stop();
     Ok(status(&app, &mut supervisor))
 }
@@ -256,15 +290,12 @@ pub fn local_inference_desktop_status(
     webview: WebviewWindow,
 ) -> Result<LocalInferenceDesktopStatus, String> {
     require_local_inference_caller(&webview)?;
-    let mut supervisor = state
-        .supervisor
-        .lock()
-        .map_err(|_| "Nessie Desktop local inference state is unavailable.".to_owned())?;
+    let mut supervisor = state.lock()?;
     Ok(status(&app, &mut supervisor))
 }
 
 pub fn shutdown(state: &LocalInferenceState) {
-    if let Ok(mut supervisor) = state.supervisor.lock() {
+    if let Ok(mut supervisor) = state.lock() {
         supervisor.stop();
     }
 }

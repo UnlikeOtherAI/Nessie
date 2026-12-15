@@ -2,6 +2,7 @@ import type { DecisionModelClient, LedgerAttribution, ModelClient, PersonDisplay
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import type { ThoughtAudienceType, ThoughtVisibility } from '@nessie/schemas'
 import type { Pool } from 'pg'
+import { captureHealth } from './capture-health.js'
 import {
   insertThoughtDisclosureSources,
   type PrivateConversationSource,
@@ -403,21 +404,31 @@ export const captureThought = async (
 
   // Embedding runs beside Jev's extraction gate; each generative extraction
   // then runs unless Jev was sure it has nothing to find.
+  const embeddingHealth = captureHealth(config.modelClient, 'embedding')
   const embedded = input.embedding !== undefined
     ? Promise.resolve(input.embedding)
     : config.lexicalOnly ? Promise.resolve(null)
-      : getEmbedding(input.content, config.modelClient, usage).catch(() => null)
+      : getEmbedding(input.content, config.modelClient, usage)
+        .catch((error: unknown) => {
+          embeddingHealth.failed(error)
+          return null
+        })
+        .finally(embeddingHealth.settled)
   const gate = config.decisionClient && !input.skipExtraction
     ? await gateExtraction(config.decisionClient, input.content, usage)
     : null
+  const metadataHealth = captureHealth(config.modelClient, 'metadata')
+  const reasoningHealth = captureHealth(config.modelClient, 'reasoning')
   const [embedding, metadata, reasoning] = await Promise.all([
     embedded,
     input.skipExtraction
       ? null
-      : gate?.metadata ?? extractMetadata(input.content, config.modelClient, usage).catch(() => null),
+      : gate?.metadata ?? extractMetadata(input.content, config.modelClient, usage, metadataHealth.failed)
+        .finally(metadataHealth.settled),
     input.skipExtraction || gate?.skipReasoning
       ? null
-      : extractReasoning(input.content, config.modelClient, usage).catch(() => null),
+      : extractReasoning(input.content, config.modelClient, usage, reasoningHealth.failed)
+        .finally(reasoningHealth.settled),
   ])
   const mergedMetadata =
     metadata || input.metadata

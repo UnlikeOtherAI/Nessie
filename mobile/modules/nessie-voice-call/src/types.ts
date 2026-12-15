@@ -22,6 +22,7 @@ export type NativeVoiceCallState = {
   muted: boolean
   /** Present only in `failed`, and already written for a person to read. */
   error: string | null
+  fault?: 'connection' | 'audio' | 'controller' | null
   agentName: string | null
   /** Epoch milliseconds, set once audio is flowing, for the call timer. */
   startedAt: number | null

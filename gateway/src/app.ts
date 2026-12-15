@@ -1,6 +1,8 @@
 import { timingSafeEqual } from 'node:crypto'
 
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import Fastify from 'fastify'
+import { createProviderOutageTracker, type GatewayProvider } from './provider-outages.js'
 import type {
   GatewayConfig,
   GatewayPushPayload,
@@ -21,6 +23,12 @@ interface ValidationResult {
   ok: boolean
   request?: GatewayPushRequest
   error?: string
+}
+
+interface DeliveryObservations {
+  healthy: boolean
+  unavailable: boolean
+  throttled: boolean
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -113,48 +121,71 @@ const sendTarget = async (
   payload: GatewayPushPayload,
   config: GatewayConfig,
   sender: GatewaySender,
+  observations: Map<GatewayProvider, DeliveryObservations>,
 ): Promise<GatewayTargetResult> => {
-  if (target.platform === 'ios') {
-    if (!config.apns) return providerMissingResult(target.token, 'APNs')
-    try {
-      const result = await sender.sendApns({ token: target.token }, payload)
-      return {
-        token: target.token,
-        ok: result.ok,
-        deadToken: result.deadToken,
-        ...(result.error !== undefined ? { error: result.error } : {}),
-      }
-    } catch (cause) {
-      return {
-        token: target.token,
-        ok: false,
-        deadToken: false,
-        error: cause instanceof Error ? cause.message : String(cause),
-      }
-    }
+  const provider = target.platform === 'ios' ? 'apns' : 'fcm'
+  if (!config[provider]) {
+    return providerMissingResult(target.token, provider === 'apns' ? 'APNs' : 'FCM')
   }
 
-  if (!config.fcm) return providerMissingResult(target.token, 'FCM')
   try {
-    const result = await sender.sendFcm({ token: target.token }, payload)
+    const result = provider === 'apns'
+      ? await sender.sendApns({ token: target.token }, payload)
+      : await sender.sendFcm({ token: target.token }, payload)
+    const observed = observations.get(provider) ?? { healthy: false, unavailable: false, throttled: false }
+    observed.healthy ||= result.ok
+    observed.unavailable ||= result.failure === 'provider' || result.failure === 'transport'
+    observed.throttled ||= result.failure === 'throttled'
+    observations.set(provider, observed)
     return {
       token: target.token,
       ok: result.ok,
       deadToken: result.deadToken,
       ...(result.error !== undefined ? { error: result.error } : {}),
     }
-  } catch (cause) {
+  } catch {
+    captureNodeFault(new Error(), {
+      component: 'gateway',
+      surface: 'gateway',
+      phase: 'delivery',
+      faultCode: 'unexpected_sender_error',
+      provider,
+      fingerprint: ['gateway', provider, 'unexpected_sender_error'],
+    })
     return {
       token: target.token,
       ok: false,
       deadToken: false,
-      error: cause instanceof Error ? cause.message : String(cause),
+      error: 'Push sender failed',
     }
   }
 }
 
 export const buildGatewayApp = ({ config, sender, logger = true }: BuildGatewayAppOptions) => {
   const app = Fastify({ logger })
+  const observeProvider = createProviderOutageTracker()
+
+  app.setErrorHandler((error, request, reply) => {
+    const candidate = error && typeof error === 'object' && 'statusCode' in error ? error.statusCode : undefined
+    const status = typeof candidate === 'number' && Number.isInteger(candidate) ? candidate : 500
+    if (status >= 400 && status < 500) return reply.status(status).send(error)
+    const statusCode = status >= 500 && status <= 599 ? status : 500
+
+    const route = request.routeOptions.url
+    if (route !== '/health') {
+      captureNodeFault(error instanceof Error ? error : new Error(), {
+        component: 'gateway',
+        surface: 'gateway',
+        phase: 'request',
+        faultCode: 'request_failed',
+        routeTemplate: route === '/v1/push' ? route : undefined,
+        statusCode,
+      })
+    }
+    return reply.status(statusCode).send({
+      error: 'Internal Server Error',
+    })
+  })
 
   app.get('/health', { config: { public: true } }, async () => ({ ok: true }))
 
@@ -175,11 +206,18 @@ export const buildGatewayApp = ({ config, sender, logger = true }: BuildGatewayA
     }
     const pushRequest = parsed.request
 
+    const observations = new Map<GatewayProvider, DeliveryObservations>()
     const results = await Promise.all(
       pushRequest.targets.map((target) =>
-        sendTarget(target, pushRequest.payload, config, sender),
+        sendTarget(target, pushRequest.payload, config, sender, observations),
       ),
     )
+    for (const [provider, { healthy, unavailable, throttled }] of observations) {
+      observeProvider(provider, healthy ? 'healthy' : unavailable ? 'unavailable' : 'irrelevant')
+      if (provider === 'fcm') {
+        observeProvider(provider, healthy ? 'healthy' : throttled ? 'unavailable' : 'irrelevant', 'provider_throttled')
+      }
+    }
     const response: GatewayPushResponse = { results }
     return reply.send(response)
   })

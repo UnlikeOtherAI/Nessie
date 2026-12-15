@@ -1,3 +1,4 @@
+import { captureBrowserCloudFault } from './faults.js'
 import type { PrismaClient } from '@prisma/client'
 
 import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError } from './errors.js'
@@ -158,12 +159,15 @@ export const reconcileTombstonedAgentBrowsers = async (
       await deps.prisma.agentBrowser.delete({ where: { id: row.id } })
       deleted += 1
     } catch (error) {
+      captureBrowserCloudFault(error, 'retirement', 'retired_context_delete_failed')
       // Hand the row back, or a provider blip strands the context in
       // `deleting` where no sweep will ever look at it again.
       await deps.prisma.agentBrowser.updateMany({
         where: { id: row.id, status: 'deleting' },
         data: { lastError: (error as Error).message.slice(0, 500), status: 'tombstoned' },
-      }).catch(() => undefined)
+      }).catch((recoveryError: unknown) => {
+        captureBrowserCloudFault(recoveryError, 'retirement', 'retired_context_recovery_failed')
+      })
     }
   }
   return deleted

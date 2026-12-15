@@ -49,6 +49,7 @@ production settings:
 | Existing Salt Edge connections | `NESSIE_SALTEDGE_ENVIRONMENT`, `NESSIE_SALTEDGE_APP_ID`, `NESSIE_SALTEDGE_SECRET`, `NESSIE_SALTEDGE_PRIVATE_KEY` | Retain the original credentials and signing key to disconnect an existing grant. New Salt Edge connections are disabled. |
 | Bank connections through finAPI | `NESSIE_FINAPI_ENVIRONMENT`, `NESSIE_FINAPI_CLIENT_ID`, `NESSIE_FINAPI_CLIENT_SECRET` | Configure the API with matching finAPI Access and Web Form 2.0 client credentials. Choose `sandbox` for a trial or `production` for a licensed installation. Nessie lists eligible XS2A banks from the client directory and opens the read-only hosted form for the selected bank ID. To check which countries a client can use, read `availableBankGroups` from `GET /api/v2/clientConfiguration`. UK coverage uses the `GB` group. finAPI manages changes to that list. Refresh reads the latest available finAPI data. Automatic bank updates also depend on the provider’s batch configuration and the customer’s consent. [Country coverage](https://www.finapi.io/en/products/country-coverage/) |
 | Hosted admin fault reporting | `NESSIE_SENTRY_DSN` (GitHub Actions secret or manual Compose `.env`) | Optional build input for `VITE_SENTRY_DSN`; points only to the UnlikeOtherAI Sentry `nessie-admin` project in the EU region. The browser bundle contains the public ingestion DSN. Unset disables fault reporting. No Nessie user, organisation, page URL, exception message or raw stack is sent. |
+| Fault reporting | `NESSIE_API_SENTRY_DSN`, `NESSIE_WORKER_SENTRY_DSN`, `NESSIE_GATEWAY_SENTRY_DSN`, `VITE_SENTRY_DSN`, `VITE_WEB_SENTRY_DSN` | Optional per-surface Sentry destinations. See [fault reporting](#fault-reporting) for build-time and runtime settings. |
 | Ledger routing | `LEDGER_PUBLIC_URL`, `LEDGER_PROXY_TOKEN`, `LEDGER_DEEPWATER_MCP_URL`, `NESSIE_MODEL_BASE_URL`, `NESSIE_MODEL_API_KEY` | `LEDGER_PUBLIC_URL=https://ledger.unlikeotherai.com`; DeepWater uses `https://ledger.unlikeotherai.com/v1/mcp/deepwater`; builtin web search uses `/v1/serper/search`, or a multi-provider Purpose API when `NESSIE_LEDGER_SEARCH_PURPOSE_API_ID` is set (next row); configure inference with `https://ledger.unlikeotherai.com/v1/openai`, which Nessie rewrites per request to Ledger's `/v1/:serviceId/*` route for OpenAI, Kimi, MiniMax, DeepSeek, or a custom adapter. `LEDGER_PROXY_TOKEN` is Nessie's dedicated, product-bound Ledger app API key used for DeepWater and Serper; `NESSIE_MODEL_API_KEY` is configured with that same Nessie key for the Ledger model transport. Never reuse another product's app key or a webhook signing secret. Inference signing is best-effort by deployment and mandatory once available: with the `UOA_*` signer configured, every Ledger inference request carries signed non-null user/org/team/agent/run attribution, requires a linked SSO identity with UOA delegation, and fails before fetch when that identity is missing; with no signer configured at all, inference dispatches on `NESSIE_MODEL_API_KEY` alone and Ledger enforces per token whether signed provenance is also required (see "Ledger inference without UOA" below). Tool calls also carry their stable tool-call id. Direct provider keys, including `SERPER_API_KEY`, are not consumed. The deployment-wide model URL wins; when it is absent and an approved organization provider record resolves to Ledger, Nessie signs after route resolution. User-triggered background jobs persist origin and fail before provider dispatch if it cannot be resolved. A background job has no session, so under signing its origin must carry the originating session's UOA identity, captured where one existed — a knowledge save or agent tool write, a person's send, or the run reply to them — exactly as scheduled triggers capture it; there is no system signing path and no local identity fallback. `knowledge.embed` and `message.embed` jobs whose origin has none (backfills, the message sweep, agent notices) skip the provider call on a signing deployment: knowledge chunks stay lexically searchable, and the message projection is recorded `skipped` with `last_error = uoa_identity_unavailable` instead of dead-lettering. Workflow execution additionally checks queued actor/scope against its durable run and installation. DeepWater enablement fails closed when its adapter URL, Nessie app API key, UOA signing/client settings, or first-party catalog is absent. Integration-managed instances reject generic test, refresh, healthcheck, secret, and delete operations; team enablement is their sole lifecycle path. Personal DeepWater credentials are unsupported. |
 | UOA commercial billing boundary | `UOA_BILLING_APP_KEY_NESSIE`, `UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE`, `UOA_BASE_URL` | Nessie's own `uoa_app_` customer-lifecycle key bound in UOA to the `nessie` service, exact actor issuer/audience/key, public half of the dedicated RS256 actor key, and `https://nessie.works` return origin. The app key and private JWK are separate GitHub Actions secrets. The deploy runner cryptographically validates both before its dependency-free host installer atomically updates the root-readable `.env`; neither may be reused by Ledger or another product. Every credits/add-on read, top-up/automatic-top-up/add-on action, customer-statement, Checkout, Portal, cancellation-preview, cancellation-confirm, and direct-session access-confirmation request carries a fresh 45-second actor JWT for the exact linked UOA user/org/team, with the audience pinned to the exact endpoint path that request hits (derived from the validated request path at the point the request is built, never a hard-coded list). Direct access is confirmed only after direct SSO exchange and before local session issuance; UOA failure blocks login and indirect product use never calls the seam. Nessie fixed-allowlists UOA's action id/path/body and renders UOA's display-ready remaining-credit model; browsers cannot provide upstream paths, action bodies, return URLs, app keys, actor assertions, balances, or commercial calculations. |
 | DeepWater research events | `DEEPWATER_EVENTS_SECRET` | Optional. The HMAC-SHA256 key DeepWater signs its research events to Nessie with — DeepWater holds the same value as `NESSIE_EVENTS_SIGNING_SECRET` — 32 to 128 URL-safe characters, distinct from every other key. Installed into the production host `.env` from the GitHub Actions secret of the same name by `infrastructure/compose/set-deepwater-events-secret.sh`, which removes it when the secret is unset; an absent secret never fails the deploy. Unset (or shorter than 32 characters), `POST /api/integrations/deep-water/events` answers 503 `DEEP_WATER_EVENTS_UNCONFIGURED`, DeepWater keeps retrying for up to seven days, and the watch through Ledger serves alone. [Standard](../standards/deepwater.md) |
@@ -226,6 +227,73 @@ management remain reachable. Nessie does not calculate customer prices, choose
 an ad hoc FX policy or introduce tariff/subscription administration. See the
 [production provider ledger](../testing/clients-sms-production-provider.md) for
 official sources, recovery semantics and verification limits.
+
+### Fault reporting
+
+Self-hosted services send no Sentry events with the default empty DSNs.
+Choose a destination per surface and set only the values you want to enable.
+The browser values are baked into static assets, so change them before
+rebuilding. Server values are read when the process starts.
+
+| Surface | Destination | Release and environment |
+| --- | --- | --- |
+| API | `NESSIE_API_SENTRY_DSN` | `SENTRY_RELEASE`, `SENTRY_ENVIRONMENT` |
+| Worker | `NESSIE_WORKER_SENTRY_DSN` | `SENTRY_RELEASE`, `SENTRY_ENVIRONMENT` |
+| Push gateway | `NESSIE_GATEWAY_SENTRY_DSN` | `SENTRY_RELEASE`, `SENTRY_ENVIRONMENT` |
+| Admin browser bundle | `VITE_SENTRY_DSN` | `VITE_SENTRY_RELEASE`, `VITE_SENTRY_ENVIRONMENT` |
+| Public website bundle | `VITE_WEB_SENTRY_DSN` | `VITE_SENTRY_RELEASE`, `VITE_SENTRY_ENVIRONMENT` |
+| CLI process | `NESSIE_CLI_SENTRY_DSN` | `SENTRY_RELEASE`, `SENTRY_ENVIRONMENT` |
+| Desktop native reporter | `NESSIE_DESKTOP_SENTRY_DSN` | Desktop bundle version. Environment follows the native build mode. |
+| Mobile JavaScript reporter | `EXPO_PUBLIC_SENTRY_DSN` | Application ID, version and build number. Environment follows the Expo build mode. |
+| Executor Node runtime | `NESSIE_EXECUTOR_SENTRY_DSN` | Fixed `nessie-executor` release and `production` environment. |
+
+Put runtime settings and manual Compose build arguments in the host-only
+`infrastructure/compose/.env`. Use the built revision for the release and a
+deployment label such as `production` for the environment. The Node reporter
+falls back to `NODE_ENV` when `SENTRY_ENVIRONMENT` is unset. Production Compose
+uses the API, worker and gateway DSNs listed above. Existing API and worker
+installations may retain `NESSIE_SERVER_SENTRY_DSN` as their fallback.
+Set each destination explicitly and leave the others empty to enable only the
+reporters you want. Outside production Compose, the Node DSN resolver still
+accepts the shared `NESSIE_SENTRY_DSN` and `SENTRY_DSN` environment variables
+if no valid service-specific DSN is configured.
+
+For manual admin builds, migrate the old `NESSIE_SENTRY_DSN` setting in the
+host `.env` to `VITE_SENTRY_DSN`, then rebuild the admin image. The legacy
+name remains a fallback for that build argument in production Compose.
+
+Hosted browser images take the admin DSN from the `NESSIE_SENTRY_DSN` GitHub
+Actions secret and the web DSN from `NESSIE_WEB_SENTRY_DSN`. Both are public
+ingestion addresses once built into the browser bundle. The nginx policies
+allow the exact EU Sentry ingestion origin used by Nessie Cloud. To use a
+different ingestion origin, update the corresponding nginx `connect-src`
+policy before building.
+
+The CLI and executor runtime opt in independently of server reporting. Desktop can receive its
+DSN at build time or when launched. A runtime value takes precedence, and an
+empty or invalid runtime value disables its native reporter. Mobile reads
+`EXPO_PUBLIC_SENTRY_DSN` at bundle time. See [mobile crash reporting](../running-the-apps/mobile.md#native-crash-reporting-prerequisite)
+for how the mobile reporters share coverage. An embedded worker uses the API
+process's reporter. Set the worker DSN on a standalone worker.
+
+Nessie's shared reporters rebuild Sentry events from an allowlist of diagnostic
+fields, such as a fault code, error class, release, route template, or
+sanitized code location. Reports exclude raw error messages, conversation
+content, requests and headers, secrets and tokens, account names and email
+addresses, and absolute local paths. Call sites must supply fixed diagnostic
+codes and templates. Default SDK integrations, breadcrumbs and tracing are
+disabled in the shared browser and Node reporters.
+
+The shared reporters discard known noise such as expected client status codes,
+aborts, and extension faults. The browser reporter deduplicates and defaults
+to ten reports per page. The Node reporter defaults to 30 nonfatal reports per
+process per minute and suppresses repeat fingerprints within 60 seconds. Fatal
+reports bypass that limiter and can flush before exit. These limits apply per
+reporter, so set Sentry project quotas for fleet-wide limits.
+
+See [build and release](../standards/build-and-release.md#hosted-admin-diagnostics)
+for private source maps and native symbols, and [mobile crash reporting](../running-the-apps/mobile.md#native-crash-reporting-prerequisite)
+for native collection.
 
 ### At-rest encryption rotation
 

@@ -1,4 +1,5 @@
 import { routeParams } from '../lib/request-input.js'
+import { captureApiFault } from '../lib/api-faults.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -103,6 +104,7 @@ export const registerThreadStreamRoute = (app: FastifyInstance, deps: RouteDeps)
         realtimeHub.removeSseConnection(streamConnection)
       }
     } catch (err) {
+      captureApiFault(err, 'sse', 'thread_stream_setup_failed', request)
       clearInterval(keepAlive)
       reply.raw.end()
       request.log.error({ err }, 'sse_setup_failed')

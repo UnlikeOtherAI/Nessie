@@ -1485,6 +1485,8 @@ jobs:
             SKIP_DOCKER_LINT=true
             VITE_SENTRY_DSN=${{ matrix.name == 'admin' && secrets.NESSIE_SENTRY_DSN || '' }}
             VITE_SENTRY_RELEASE=${{ github.sha }}
+            VITE_SENTRY_ENVIRONMENT=production
+            VITE_WEB_SENTRY_DSN=${{ matrix.name == 'web' && secrets.NESSIE_WEB_SENTRY_DSN || '' }}
             ${{ steps.turbo.outcome == 'success' && format('TURBO_API={0}', env.TURBO_API) || '' }}
             ${{ steps.turbo.outcome == 'success' && format('TURBO_TEAM={0}', env.TURBO_TEAM) || '' }}
           secrets: |

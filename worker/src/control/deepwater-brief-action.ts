@@ -30,6 +30,7 @@ import {
   callDeepWaterLedgerTool,
   deepWaterSystemAttribution,
   isTransientLedgerRefusal,
+  reportMalformedLedgerResponse,
   type DeepWaterLedgerOutcome,
 } from '../run/deepwater-ledger-call.js'
 import { runDeepWaterTransaction, type DeepWaterAnnouncements } from './deepwater-announce.js'
@@ -222,6 +223,7 @@ const malformed = async (
   payload: DeepWaterBriefActionJobPayload,
   reason: string,
 ): Promise<void> => {
+  reportMalformedLedgerResponse()
   console.error(`[deep-water] brief action ${payload.actionId} on run ${run.id}: ${reason}`)
   await settle(deps, run, { ...payload, runId: run.id }, 'rejected')
 }

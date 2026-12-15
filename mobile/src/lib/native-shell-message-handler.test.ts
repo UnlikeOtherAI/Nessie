@@ -84,6 +84,19 @@ test('nessie:screen updates the last-known screen and selects its section\'s tab
   assert.equal(state.index, TABS.findIndex((tab) => tab.key === 'knowledge'))
 })
 
+test('an invalid route cannot mark the WebView booted or replace the recovery path', () => {
+  const { input } = buildInput()
+  let boots = 0
+  input.markBooted = () => { boots += 1 }
+  input.currentPathRef.current = '/settings'
+  handleNativeShellMessage({ type: 'nessie:route', path: '//other.test' }, input)
+  assert.equal(boots, 0)
+  assert.equal(input.currentPathRef.current, '/settings')
+  handleNativeShellMessage({ type: 'nessie:route', path: '/channels/a' }, input)
+  assert.equal(boots, 1)
+  assert.equal(input.currentPathRef.current, '/channels/a')
+})
+
 test('Comms reader selects its tab and retains native Back', () => {
   const { input, state } = buildInput()
   handleNativeShellMessage({

@@ -1,4 +1,5 @@
 import { prepareDeepWaterSource } from './deepwater-source-authority.js'
+import { captureWorkerRemoteFault } from '../instrument.js'
 import type { Prisma } from '@prisma/client'
 import {
   applyDeepWaterScopeResult,
@@ -26,6 +27,7 @@ import {
   deepWaterAgentOriginAttribution,
   deepWaterSystemAttribution,
   isTransientLedgerRefusal,
+  reportMalformedLedgerResponse,
   type DeepWaterLedgerOutcome,
 } from '../run/deepwater-ledger-call.js'
 import { runDeepWaterTransaction } from './deepwater-announce.js'
@@ -78,6 +80,7 @@ const retryLater = async (
     return
   }
   if (outcome.outcome === 'malformed') {
+    reportMalformedLedgerResponse()
     console.error(`[deep-water] watch ${run.id}: ${outcome.reason}`)
     return
   }
@@ -410,7 +413,7 @@ const replayAgentScopeStart = async (
  * and a person's retry of a blocked delivery; a blocked or legacy run is left
  * alone.
  */
-export const watchDeepWaterRun = async (deps: DeepWaterWatchDeps, run: DeepWaterBriefRun): Promise<void> => {
+const watchDeepWaterRunUnchecked = async (deps: DeepWaterWatchDeps, run: DeepWaterBriefRun): Promise<void> => {
   const scoped = await prepareDeepWaterSource(deps, run)
   if (!scoped) return
   deps = scoped
@@ -446,8 +449,22 @@ export const runDeepWaterWatch = async (
   deps: DeepWaterWatchDeps,
   payload: DeepWaterRunWatchJobPayload,
 ): Promise<void> => {
-  const run = await readDeepWaterBriefRun(deps.prisma, payload)
+  const run = await readDeepWaterBriefRun(deps.prisma, payload).catch((error: unknown) => {
+    captureWorkerRemoteFault(error, 'deepwater', 'watch_run_load_failed')
+    throw error
+  })
   // A newer claim supersedes this one.
   if (!run || run.reconcileSeq !== payload.reconcileSeq) return
   await watchDeepWaterRun(deps, run)
+}
+
+export const watchDeepWaterRun = async (
+  ...args: Parameters<typeof watchDeepWaterRunUnchecked>
+): ReturnType<typeof watchDeepWaterRunUnchecked> => {
+  try {
+    return await watchDeepWaterRunUnchecked(...args)
+  } catch (error) {
+    captureWorkerRemoteFault(error, 'deepwater', 'watch_job_failed')
+    throw error
+  }
 }

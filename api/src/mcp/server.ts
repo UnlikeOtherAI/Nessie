@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import type { ConfigurableTeamSection } from '@nessie/schemas'
 import { UoaRosterIdentityError } from '@nessie/team-admin'
 import type { T3CatalogToolServices } from '@nessie/executor-manage'
@@ -132,7 +133,8 @@ const runAdmittedTool = async (
       return toolResult({ code: 'UOA_SESSION_REQUIRED',
         error: 'Sign in with UnlikeOtherAI and reconnect this agent to read ticket people.' }, true)
     }
-    // Log the fault locally. An upstream error string can contain another tenant's data.
+    // Report the fault through the scrubber and keep the caller's response generic.
+    captureApiFault(error, 'mcp', 'tool_execution_failed')
     console.error(`[mcp] tool ${tool.name} failed`, error)
     return toolResult({ error: `The \`${tool.name}\` call failed. The failure was logged.` }, true)
   }

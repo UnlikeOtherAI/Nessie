@@ -1,3 +1,4 @@
+import { captureApiFault, suppressApiResponseFault } from '../lib/api-faults.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { sendApiError } from '../lib/api.js'
@@ -169,8 +170,10 @@ export const registerAuthRefreshRoute = (
         ...createUoaRefreshCallbacks(prisma, {
           encryption: deps.encryptionKeyRing,
           assuranceResolver: deps.uoaAssuranceResolver,
-          onSystemAgentsBootstrapError: (error) =>
-            request.log.error({ err: error }, 'system_agents_bootstrap_failed'),
+          onSystemAgentsBootstrapError: (error) => {
+            captureApiFault(error, 'auth_refresh', 'system_agents_bootstrap_failed', request)
+            request.log.error({ err: error }, 'system_agents_bootstrap_failed')
+          },
         }),
       })
     } catch (error) {
@@ -206,6 +209,11 @@ export const registerAuthRefreshRoute = (
         return reply
       }
       if (error instanceof UoaSessionRefreshError) {
+        if (error.upstreamStatus === 429) {
+          suppressApiResponseFault(request)
+        } else {
+          captureApiFault(error.cause ?? error, 'auth_refresh', 'uoa_refresh_failed', request, 503)
+        }
         sendApiError(
           reply,
           503,

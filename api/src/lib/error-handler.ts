@@ -6,6 +6,7 @@ import { sendEmailMediaError } from '../services/email-media.js'
 import { AgentAccessUnavailableError } from '@nessie/runtime'
 
 import { sendPersonDisplayError } from './person-display-errors.js'
+import { captureApiFault, isApiFaultStatus } from './api-faults.js'
 import { sendApiError } from './api.js'
 import { InvitationAlertDisplayError } from '../services/invitation-alert-display.js'
 import { redactRequestLogUrl } from './request-log-url.js'
@@ -114,11 +115,28 @@ export const registerApiErrorHandler = (app: FastifyInstance): void => {
       return
     }
 
+    const statusCode = typeof error === 'object' && error !== null && 'statusCode' in error
+      && typeof error.statusCode === 'number' && (isApiFaultStatus(error.statusCode) || error.statusCode === 507)
+      ? error.statusCode
+      : 500
+    captureApiFault(error, 'http_error_handler', 'unhandled_error', request, statusCode)
+    if (statusCode === 507) {
+      sendApiError(reply, 507, 'INSUFFICIENT_STORAGE', 'Storage quota exceeded')
+      return
+    }
+
     // Never echo `error.message` here: it can contain interpolated request
     // data (a token, a body field) that a bare `throw new Error(...)` picked
     // up. The real error is still logged server-side for diagnosis.
     request.log.error({ err: error }, 'Unhandled error in request handler')
-    sendApiError(reply, 500, 'INTERNAL_ERROR', 'An unexpected error occurred')
+    sendApiError(reply, statusCode, 'INTERNAL_ERROR', 'An unexpected error occurred')
+  })
+
+  app.addHook('onResponse', async (request, reply) => {
+    if (!isApiFaultStatus(reply.statusCode)) return
+    captureApiFault(
+      new Error('Unhandled server response'), 'http_response', 'unreported_5xx', request, reply.statusCode,
+    )
   })
 
   app.setNotFoundHandler((request, reply) => {

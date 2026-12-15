@@ -1,4 +1,5 @@
 import { routeParams, scalarQuery } from '../lib/request-input.js'
+import { captureApiFault } from '../lib/api-faults.js'
 import type { FastifyInstance } from 'fastify'
 import { collabSurfaceForPage, requestCollabPresence } from '@nessie/knowledge'
 import { COLLAB_PRESENCE_LIMITS, participantKey } from '@nessie/schemas'
@@ -103,19 +104,27 @@ export const registerKnowledgeLiveRoute = (
       reply.raw.write(': keepalive\n\n')
     }, 15_000)
 
-    const connection = realtimeHub.addDocumentConnection(
-      {
-        pageId,
-        spaceId: page.spaceId,
-        sessionId: actorContext.actionContext.sessionId ?? undefined,
-        organizationId: actorContext.tenant.organizationId,
-        userId: actorContext.actor.actorId,
-        teamId: actorContext.tenant.teamId,
-        uoaIdentity: actorContext.actionContext.uoaIdentity,
-        clientId,
-      },
-      reply.raw,
-    )
+    let connection: ReturnType<typeof realtimeHub.addDocumentConnection>
+    try {
+      connection = realtimeHub.addDocumentConnection(
+        {
+          pageId,
+          spaceId: page.spaceId,
+          sessionId: actorContext.actionContext.sessionId ?? undefined,
+          organizationId: actorContext.tenant.organizationId,
+          userId: actorContext.actor.actorId,
+          teamId: actorContext.tenant.teamId,
+          uoaIdentity: actorContext.actionContext.uoaIdentity,
+          clientId,
+        },
+        reply.raw,
+      )
+    } catch (error) {
+      clearInterval(keepAlive)
+      captureApiFault(error, 'sse', 'spreadsheet_stream_setup_failed', request)
+      reply.raw.end()
+      return reply
+    }
 
     request.raw.on('close', () => {
       clearInterval(keepAlive)
@@ -139,7 +148,7 @@ export const registerKnowledgeLiveRoute = (
       organizationId: actorContext.tenant.organizationId,
       resourceId: pageId,
       fromClientId: clientId,
-    }).catch(() => undefined)
+    }).catch((error: unknown) => captureApiFault(error, 'sse', 'spreadsheet_presence_request_failed', request))
 
     return reply
   })

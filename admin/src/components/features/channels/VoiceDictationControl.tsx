@@ -4,7 +4,10 @@ import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { VoiceDictationResponse } from '@nessie/schemas'
 
-import { encodePcmFrame, startVoiceCapture, type VoiceCapture } from '../../../facades/voice/voice-audio'
+import {
+  encodePcmFrame, isExpectedVoiceCaptureError, startVoiceCapture, type VoiceCapture,
+} from '../../../facades/voice/voice-audio'
+import { reportAdminFault } from '../../../lib/error-reporting-client'
 import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import {
@@ -248,6 +251,9 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
       setVoiceState('recording')
     } catch (caught) {
       if (captureAttempt.current !== attempt || activeOwner !== owner.current) return
+      if (!isExpectedVoiceCaptureError(caught)) {
+        reportAdminFault(caught, 'voice', { faultCode: 'voice_dictation_capture' })
+      }
       if (activeOwner === owner.current) activeOwner = null
       discardDictation()
       setError(formErrorMessage(caught, t('child.voice.micPermission')))

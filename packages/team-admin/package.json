@@ -162,6 +162,7 @@
     "@nessie/comms-microsoft": "workspace:*",
     "@nessie/config": "workspace:*",
     "@nessie/db": "workspace:*",
+    "@nessie/error-reporting": "workspace:*",
     "@nessie/executor-manage": "workspace:*",
     "@nessie/knowledge": "workspace:*",
     "@nessie/mcp-client": "workspace:*",

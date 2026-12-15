@@ -1,3 +1,4 @@
+import { captureWorkerFault } from './instrument.js'
 import type { PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput, HumanAuthorityAdmission, PgRealtimeTransport } from '@nessie/runtime'
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
@@ -44,6 +45,7 @@ const startMetaVerifySweep = (deps: { prisma: PrismaClient; abortSignal: AbortSi
       payload: { bucket },
       idempotencyKey: `comms-meta-verify-sweep:${bucket}`,
     }).catch((error: unknown) => {
+      captureWorkerFault(error, 'sweep', 'meta_verify_enqueue_failed')
       console.error('[worker.comms-meta-verify-sweep] enqueue failed', error)
     })
   }, COMMS_META_VERIFY_SWEEP_INTERVAL_MS)

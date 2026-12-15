@@ -1,3 +1,4 @@
+import { captureBrowserCloudFault } from './faults.js'
 import { Prisma } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 
@@ -111,6 +112,7 @@ const stopBrowser = async (
     await reconcileCloudBrowserBilling(deps, input.browserId)
     return true
   } catch (error) {
+    captureBrowserCloudFault(error, 'release', 'remote_stop_failed')
     await deps.prisma.cloudBrowser.updateMany({
       where: { id: input.browserId, status: 'releasing', stopAttempts: input.stopAttempt },
       data: {

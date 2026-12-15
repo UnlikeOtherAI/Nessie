@@ -1,3 +1,4 @@
+import { setAdminFaultRoutes } from './lib/error-reporting-client'
 import { createFinanceRoutes } from './router-finance-routes'
 import { createClientsRoutes } from './router-clients-routes'
 import { createPublicRoutes } from './router-public-routes'
@@ -578,3 +579,5 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
     ],
   },
 ], { basename })
+
+setAdminFaultRoutes(router.routes)

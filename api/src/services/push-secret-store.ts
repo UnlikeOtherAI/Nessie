@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import crypto from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
@@ -75,7 +76,7 @@ export const createPushSecretStore = (
             where: { ref, ciphertext: row.ciphertext, iv: row.iv, authTag: row.authTag },
             data: replacement,
           })
-          .catch(() => undefined)
+          .catch((error: unknown) => captureApiFault(error, 'push_crypto', 'push_credential_rewrap_failed'))
       }
       return opened.plaintext
     },

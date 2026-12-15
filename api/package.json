@@ -330,6 +330,7 @@
     "@nessie/connectors": "workspace:*",
     "@nessie/dashboard": "workspace:*",
     "@nessie/db": "workspace:*",
+    "@nessie/error-reporting": "workspace:*",
     "@nessie/executor-manage": "workspace:*",
     "@nessie/executor-protocol": "workspace:*",
     "@nessie/t3-session-gateway": "workspace:*",

@@ -3,7 +3,8 @@ import Constants from 'expo-constants'
 import * as Notifications from 'expo-notifications'
 import type { DevicePushToken } from 'expo-notifications'
 import { Platform } from 'react-native'
-import { pathFromNotificationResponse } from './push-response'
+import { reportMobileFault } from './error-reporting'
+import { createPushTapConsumer, pushResponseKey } from './push-response'
 
 const CALL_PUSH_CATEGORY = 'incoming-calls'
 const CALL_PUSH_PROTOCOL_VERSION = '1'
@@ -88,15 +89,30 @@ export const getNativePushRegistration = async (): Promise<NativePushRegistratio
   const platform = nativePlatform()
   if (!platform) return null
 
-  await Promise.all([configureAndroidPushChannel(), configureCallPushCategory()])
+  await Promise.all([
+    configureAndroidPushChannel().catch((error) => reportMobileFault('push_channel_failed', error)),
+    configureCallPushCategory().catch((error) => reportMobileFault('push_category_failed', error)),
+  ])
 
-  let permissions = await Notifications.getPermissionsAsync()
-  if (!permissions.granted && permissions.canAskAgain) {
-    permissions = await Notifications.requestPermissionsAsync()
+  try {
+    let permissions = await Notifications.getPermissionsAsync()
+    if (!permissions.granted && permissions.canAskAgain) {
+      permissions = await Notifications.requestPermissionsAsync()
+    }
+    if (!permissions.granted) return null
+  } catch (error) {
+    reportMobileFault('push_permission_failed', error)
+    return null
   }
-  if (!permissions.granted) return null
 
-  return registrationFromDeviceToken(await Notifications.getDevicePushTokenAsync())
+  try {
+    const registration = await registrationFromDeviceToken(await Notifications.getDevicePushTokenAsync())
+    if (!registration) reportMobileFault('push_token_failed')
+    return registration
+  } catch (error) {
+    reportMobileFault('push_token_failed', error)
+    return null
+  }
 }
 
 /** Registers a rolled APNs/FCM token before the old installation token dies. */
@@ -107,8 +123,9 @@ export const subscribeToPushTokenChanges = (
     void registrationFromDeviceToken(deviceToken)
       .then((registration) => {
         if (registration) onRegistration(registration)
+        else reportMobileFault('push_token_failed')
       })
-      .catch(() => undefined)
+      .catch((error) => reportMobileFault('push_token_failed', error))
   })
   return () => subscription.remove()
 }
@@ -117,12 +134,14 @@ export const subscribeToPushTokenChanges = (
 export const reconcileNativeAttentionPresentation = async (total: number): Promise<void> => {
   if (Platform.OS === 'ios' || Platform.OS === 'android') {
     await Notifications.setBadgeCountAsync(Math.max(0, Math.floor(total)))
+      .catch((error) => reportMobileFault('push_clear_failed', error))
   }
 }
 
 /** Clear cards once the user is actively looking at Nessie, never durable state. */
 export const dismissNativeNotificationCards = async (): Promise<void> => {
   await Notifications.dismissAllNotificationsAsync()
+    .catch((error) => reportMobileFault('push_clear_failed', error))
 }
 
 const dataRecord = (value: unknown): Record<string, unknown> | null =>
@@ -161,24 +180,25 @@ export const subscribeToCallPushCancellation = (): (() => void) => {
   const subscription = Notifications.addNotificationReceivedListener((notification) => {
     const callId = callIdFromCancellation(notification.request.content.data)
     if (!callId) return
-    void dismissNativeCallNotification(callId).catch(() => undefined)
+    void dismissNativeCallNotification(callId).catch((error) => reportMobileFault('push_clear_failed', error))
   })
   return () => subscription.remove()
 }
 
-/**
- * Claims the notification which launched the process before the WebView is
- * created. The response persists in Expo until cleared, so consume it exactly
- * once instead of reopening an old conversation on a later app launch.
- */
-export const takeInitialPushNavigationPath = async (): Promise<string | null> => {
-  const response = await Notifications.getLastNotificationResponseAsync()
-  if (!response) return null
+const consumePushResponse = createPushTapConsumer((key) => {
+  try {
+    // A delayed listener must not clear a newer response it never claimed.
+    if (pushResponseKey(Notifications.getLastNotificationResponse()) === key) {
+      Notifications.clearLastNotificationResponse()
+    }
+  } catch (error) {
+    reportMobileFault('push_clear_failed', error)
+  }
+})
 
-  const path = pathFromNotificationResponse(response)
-  await Notifications.clearLastNotificationResponseAsync().catch(() => undefined)
-  return path
-}
+/** Claim the notification that launched the process before creating the WebView. */
+export const takeInitialPushNavigationPath = (): string | null =>
+  consumePushResponse(Notifications.getLastNotificationResponse())
 
 /**
  * Delivers foreground notification taps to the WebView shell as internal SPA
@@ -189,7 +209,7 @@ export const subscribeToPushNavigation = (
   navigate: (path: string) => void,
 ): (() => void) => {
   const handleResponse = (response: Notifications.NotificationResponse): void => {
-    const path = pathFromNotificationResponse(response)
+    const path = consumePushResponse(response)
     if (path) navigate(path)
   }
 

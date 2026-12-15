@@ -1,3 +1,4 @@
+import { captureWorkerFault } from '../../instrument.js'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomUUID } from 'node:crypto'
 
@@ -141,6 +142,7 @@ export const handBackRunExecutionForRetry = async (
   try {
     return await handBackRunExecution(prisma, runId)
   } catch (error) {
+    captureWorkerFault(error, 'run', 'executor_handback_failed')
     throw new QueueRetryAfterError(
       `run ${runId} claim hand-back failed; retry after takeover window`,
       EXECUTOR_TAKEOVER_MS + 1_000,
@@ -174,8 +176,12 @@ export const startExecutorHeartbeat = (
 ): { stop: () => void } => {
   const fence = heldFence(runId)
   if (!fence) return { stop: () => undefined }
+  let checking = false
+  let failures = 0
+  let stopped = false
   const timer = setInterval(() => {
-    if (fence.fenced || fence.token === null) return
+    if (stopped || checking || fence.fenced || fence.token === null) return
+    checking = true
     void prisma
       .$executeRaw`
         UPDATE runs
@@ -183,18 +189,28 @@ export const startExecutorHeartbeat = (
         WHERE id = ${runId}::uuid AND executor_token = ${fence.token}::uuid
       `
       .then((count) => {
-        if (count > 0) return
+        failures = 0
+        if (count > 0 || stopped) return
         fence.fenced = true
         console.warn(
           `[worker] run ${runId} was taken over by another executor; abandoning it here`,
         )
       })
       .catch((error: unknown) => {
-        console.warn('[worker] could not refresh executor heartbeat for run', runId, error)
+        failures += 1
+        if (!stopped && failures >= 2) {
+          captureWorkerFault(error, 'run', 'executor_heartbeat_failed')
+        }
+      })
+      .finally(() => {
+        checking = false
       })
   }, EXECUTOR_HEARTBEAT_MS)
   timer.unref()
-  return { stop: () => clearInterval(timer) }
+  return { stop: () => {
+    stopped = true
+    clearInterval(timer)
+  } }
 }
 
 export const updateTaskStatus = async (

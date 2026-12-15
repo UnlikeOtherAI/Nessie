@@ -37,6 +37,7 @@ test('maps every Expo auth-session terminal result to an exact-state callback de
       kind: 'cancelled',
     })
   }
+  assert.equal(mapExternalAuthSessionResult({ type: 'success', url: 'https://example.test/?code=x' }, CALLBACK).kind, 'error')
   assert.deepEqual(mapExternalAuthSessionResult({ type: 'locked' }, CALLBACK, 'pkce-state'), {
     callbackUrl: 'nessie://auth/callback?error=native_auth_error&state=pkce-state',
     kind: 'error',
@@ -140,7 +141,9 @@ test('native delivery remains queued when a WebView reload interrupts completion
   })
   await Promise.resolve()
   await Promise.resolve()
-  assert.equal(posted.length, 0)
+  assert.deepEqual(posted.map((message) => JSON.parse(message)), [
+    { type: 'nessie:external-auth-callback-failed', id: delivery.id },
+  ])
   assert.deepEqual(queue.head(), delivery)
 
   Function('window', script)({
@@ -149,7 +152,7 @@ test('native delivery remains queued when a WebView reload interrupts completion
   })
   await Promise.resolve()
   await Promise.resolve()
-  assert.equal(posted.length, 1)
+  assert.deepEqual(JSON.parse(posted[1]), { type: 'nessie:external-auth-delivered', id: delivery.id })
 })
 
 test('app resume replays the unacknowledged native callback and stops after acknowledgement', () => {
@@ -173,4 +176,29 @@ test('native delivery queue stays bounded across WebView reloads', () => {
   const second = queue.enqueue('two')
   queue.enqueue('three')
   assert.deepEqual(queue.head(), second)
+})
+
+test('a lost acknowledgement expires after delivery and the next result is injected', (context) => {
+  context.mock.timers.enable({ apis: ['setTimeout'] })
+  const queue = createNativeExternalAuthDeliveryQueue(4, 100)
+  const first = queue.enqueue('first')
+  const second = queue.enqueue('second')
+  const injected: string[] = []
+  const flush = () => flushNativeExternalAuthDelivery(queue, (script) => injected.push(script))
+  queue.subscribe(flush)
+
+  context.mock.timers.tick(100)
+  assert.equal(queue.head(), first)
+  flush()
+  context.mock.timers.tick(60)
+  flush()
+  context.mock.timers.tick(40)
+  assert.equal(queue.head(), second)
+  assert.equal(injected.at(-1), nativeExternalAuthDeliveryScript(second))
+
+  queue.acknowledge(first.id)
+  assert.equal(queue.head(), second)
+  queue.acknowledge(second.id)
+  context.mock.timers.tick(100)
+  assert.equal(queue.head(), null)
 })

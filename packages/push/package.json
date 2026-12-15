@@ -17,5 +17,8 @@
   },
   "devDependencies": {
     "@types/node": "^20.19.43"
+  },
+  "dependencies": {
+    "@nessie/error-reporting": "workspace:*"
   }
 }

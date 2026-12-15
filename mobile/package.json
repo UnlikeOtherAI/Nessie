@@ -39,6 +39,7 @@
   "dependencies": {
     "@dr.pogodin/react-native-fs": "2.37.0",
     "@nessie/schemas": "workspace:*",
+    "@nessie/error-reporting": "workspace:*",
     "@nessie/screen-bar": "workspace:*",
     "@noble/hashes": "2.0.1",
     "@react-native-async-storage/async-storage": "^2.2.0",

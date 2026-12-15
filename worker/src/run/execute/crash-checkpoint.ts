@@ -1,3 +1,4 @@
+import { captureWorkerFault } from '../../instrument.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 
 import type { LoopResumeState } from '../loop-resume.js'
@@ -121,7 +122,8 @@ export const loadCrashCheckpoint = async (
   // starting from the prompt is the correct — and already-implemented —
   // fallback for having no checkpoint at all.
   const state = raw as unknown as LoopResumeState
-  if (!Array.isArray(state.messages) || typeof state.iterations !== 'number') {
+  if (!Array.isArray(state.messages) || !Number.isSafeInteger(state.iterations) || state.iterations < 0) {
+    captureWorkerFault(new Error('Saved checkpoint is unreadable'), 'checkpoint', 'corrupt_state')
     console.warn(`[worker] run ${runId} has an unreadable crash checkpoint; ignoring it`)
     return null
   }
@@ -270,10 +272,15 @@ export const createCrashCheckpointWriter = (
         }
         return written > 0
       } catch (error) {
-        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && (
+          error.code === 'P2003' || (error.code === 'P2010' && error.meta?.code === '23503')
+        )) {
           // The run or its task is gone (cascade delete mid-run). Nothing to
           // resume, and nothing worth a stack trace.
           return false
+        }
+        if (!(error instanceof CheckpointSerializationError)) {
+          captureWorkerFault(error, 'checkpoint', 'checkpoint_write_failed')
         }
         console.warn('[worker] could not write crash checkpoint for run', target.runId, error)
         return false
