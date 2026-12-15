@@ -1,5 +1,6 @@
 import { loadConfig } from '@nessie/config'
 import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
+import { CliExpectedError } from './expected-error.js'
 
 /**
  * Instance-level login branding.
@@ -56,10 +57,10 @@ const UUID_PATTERN =
 const requireOrganizationId = (args: string[], usage: string): string => {
   const [organizationId, ...extra] = args
   if (!organizationId || extra.length > 0) {
-    throw new Error(`Usage: ${usage}`)
+    throw new CliExpectedError(`Usage: ${usage}`)
   }
   if (!UUID_PATTERN.test(organizationId)) {
-    throw new Error(`"${organizationId}" is not an organisation id (expected a UUID).`)
+    throw new CliExpectedError(`"${organizationId}" is not an organisation id (expected a UUID).`)
   }
 
   return organizationId
@@ -75,7 +76,7 @@ const setInstanceBrand = async (
   })
 
   if (!organization) {
-    throw new Error(`No organisation found with id ${organizationId}.`)
+    throw new CliExpectedError(`No organisation found with id ${organizationId}.`)
   }
 
   await prisma.$transaction([
@@ -143,13 +144,13 @@ export const runInstanceBrandCommand = async (
         return
       case 'clear-instance-brand':
         if (args.length > 0) {
-          throw new Error('Usage: nessie clear-instance-brand')
+          throw new CliExpectedError('Usage: nessie clear-instance-brand')
         }
         await clearInstanceBrand(prisma)
         return
       case 'show-instance-brand':
         if (args.length > 0) {
-          throw new Error('Usage: nessie show-instance-brand')
+          throw new CliExpectedError('Usage: nessie show-instance-brand')
         }
         await showInstanceBrand(prisma)
         return
