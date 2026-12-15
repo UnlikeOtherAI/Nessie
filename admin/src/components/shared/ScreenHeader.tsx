@@ -183,13 +183,15 @@ export const ScreenHeader = ({
     // agent's avatar, a "System managed" note, the workflow-name field and the
     // board's assignee filter are content, not chrome — and dropping the field
     // would leave no way to rename at all.
+    const onlyCustomActions = !eyebrow && !leading && !subtitleContent && !pageBelow && !titleAside
+      && !tabs && !titleInput && customActions.length > 0
     const below = eyebrow || leading || subtitleContent || pageBelow || titleAside || tabs || titleInput
       || customActions.length > 0
     return (
       <>
         <Heading className="sr-only" id={titleId}>{barTitle}</Heading>
         {below ? (
-          <div className="flex min-w-0 flex-col gap-2 px-4 pb-2 pt-3">
+          <div className={onlyCustomActions ? 'flex min-w-0 flex-col gap-1 px-4 py-1.5' : 'flex min-w-0 flex-col gap-2 px-4 pb-2 pt-3'}>
             {titleInput ? (
               <input
                 aria-label={titleInput.ariaLabel}

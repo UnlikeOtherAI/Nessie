@@ -365,22 +365,22 @@ export const KanbanBoard = ({
       >
         <div className="flex min-h-0 flex-1 flex-col">
           {paginated ? (
-            <div aria-label={t('board.pages')} className="mb-2 flex shrink-0 items-center justify-center gap-2">
+            <div aria-label={t('board.pages')} className="mb-1 flex shrink-0 items-center justify-center gap-1.5">
               {Array.from({ length: pageCount }, (_, index) => (
                 <button
                   aria-current={index === page ? 'page' : undefined}
                   aria-label={t('board.showPage', { page: index + 1 })}
-                  className="flex h-11 w-11 items-center justify-center rounded-full"
+                  className="flex h-7 w-9 items-center justify-center rounded-full"
                   key={index}
                   onClick={() => showPage(index)}
                   type="button"
                 >
                   <span
                     className={[
-                      'h-2.5 rounded-full transition-all',
+                      'h-2 rounded-full transition-all',
                       index === page
-                        ? 'w-6 bg-[color:var(--tx)]'
-                        : 'w-2.5 bg-[color:var(--overlay-strong)]',
+                        ? 'w-5 bg-[color:var(--tx)]'
+                        : 'w-2 bg-[color:var(--overlay-strong)]',
                     ].join(' ')}
                   />
                 </button>

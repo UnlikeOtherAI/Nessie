@@ -4,6 +4,7 @@ import test from 'node:test'
 import { JSDOM } from 'jsdom'
 import {
   FEED_MARKER,
+  PULL_SEARCH_THRESHOLD_PX,
   PULL_THRESHOLD_PX,
   createPullGesture,
   scrollerCanRefresh,
@@ -26,6 +27,15 @@ test('a pull arms only from the top, rubber-bands, and refreshes past the thresh
   gesture.move(100 + PULL_THRESHOLD_PX * 2)
   assert.equal(gesture.end(), 'refresh')
   assert.equal(gesture.end(), 'cancel', 'ended gestures do not repeat')
+
+  const searchGesture = createPullGesture(PULL_THRESHOLD_PX, PULL_SEARCH_THRESHOLD_PX)
+  searchGesture.start(100, 0)
+  searchGesture.move(100 + PULL_SEARCH_THRESHOLD_PX * 2)
+  assert.equal(searchGesture.end(), 'search', 'short pull reveals search bar')
+
+  searchGesture.start(100, 0)
+  searchGesture.move(100 + PULL_THRESHOLD_PX * 2)
+  assert.equal(searchGesture.end(), 'refresh', 'deep pull still refreshes')
 })
 
 test('a scroller holding a message feed never offers the gesture', () => {
