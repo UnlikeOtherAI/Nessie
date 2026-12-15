@@ -211,7 +211,7 @@ const ModelDoorways = () => {
 }
 
 function RemoveComputerModel({ remove }: { remove: () => Promise<void> }) {
-  const { t } = useTranslation('settingsConnections')
+  const { t: connectionsT } = useTranslation('settingsConnections')
   const [busy, setBusy] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState(false)
@@ -221,18 +221,18 @@ function RemoveComputerModel({ remove }: { remove: () => Promise<void> }) {
     try { await remove() } catch { setError(true) } finally { setBusy(false) }
   }
   return <div className="grid gap-2 text-sm">
-    <p>{t('localInference.teamShare.warning')}</p>
-    {confirming ? <p>{t('localInference.teamShare.stops')}</p> : null}
+    <p>{connectionsT('localInference.teamShare.warning')}</p>
+    {confirming ? <p>{connectionsT('localInference.teamShare.stops')}</p> : null}
     <div className="flex gap-4">
       <button type="button" className="text-[color:var(--danger-text)] underline" disabled={busy}
         onClick={() => confirming ? void disconnect() : setConfirming(true)}>
-        {confirming ? t('localInference.teamShare.confirm') : t('localInference.teamShare.remove')}
+        {confirming ? connectionsT('localInference.teamShare.confirm') : connectionsT('localInference.teamShare.remove')}
       </button>
       {confirming ? <button type="button" className="underline" disabled={busy}
         onClick={() => { setConfirming(false); setError(false) }}>
-        {t('localInference.teamShare.cancel')}</button> : null}
+        {connectionsT('localInference.teamShare.cancel')}</button> : null}
     </div>
-    {error ? <p role="alert">{t('localInference.teamShare.error')}</p> : null}
+    {error ? <p role="alert">{connectionsT('localInference.teamShare.error')}</p> : null}
   </div>
 }
 
