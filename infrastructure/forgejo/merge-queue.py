@@ -635,9 +635,12 @@ class Queue:
                 outcome = self.admit(candidate, main, ready, run)
             if outcome != "wait":
                 self.settle(candidate, outcome, run, main, pulls)
+                if outcome == "merge" and main != candidate["sha"]:
+                    # Pushing through the repository URL leaves our local main ref unchanged.
+                    self.repository.fetch()
                 new_main = self.repository.rev("refs/heads/main")
                 promoted = None
-                if outcome == "merge":
+                if outcome == "merge" and new_main == candidate["sha"]:
                     # Promote whichever speculative lane was composed directly on top of new_main,
                     # keeping its already-running or already-passed CI run (and keeping any deeper
                     # speculative lane stacked on top of it alive!).
