@@ -1,3 +1,4 @@
+import { authorizationCodeExchangeError } from './auth-exchange-error.js'
 import type { SsoTheme } from '../contracts/auth.js'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { safeFetch } from '@nessie/runtime'
@@ -55,8 +56,10 @@ export class UoaSessionRefreshError extends Error {
     public readonly definitive: boolean,
     public readonly upstreamCode?: string,
     public readonly safeTeamSwitchFailure = false,
+    options?: ErrorOptions,
+    public readonly upstreamStatus?: number,
   ) {
-    super(message)
+    super(message, options)
     this.name = 'UoaSessionRefreshError'
   }
 }
@@ -341,7 +344,7 @@ export const exchangeUoaSession = async (
     signal: AbortSignal.timeout(10_000),
   }, uoaFetchOptions(options ?? input))
   if (!response.ok) {
-    throw new Error(`[uoa] token endpoint returned ${response.status}`)
+    throw authorizationCodeExchangeError(response.status, `[uoa] token endpoint returned ${response.status}`)
   }
 
   const parsed = parseUoaSessionExchange((await response.json()) as UoaTokenResponse, settings, configUrl)
@@ -420,10 +423,11 @@ export const refreshUoaSession = async (input: {
       maxRedirects: 0,
       resolveHost: input.resolveHost,
     })
-  } catch {
+  } catch (error) {
     throw new UoaSessionRefreshError(
       '[uoa] refresh endpoint is temporarily unavailable',
       false,
+      undefined, false, { cause: error },
     )
   }
   if (!response.ok) {
@@ -436,7 +440,7 @@ export const refreshUoaSession = async (input: {
       code === 'INVALID_REFRESH_TOKEN'
         || (!input.teamSwitch && [400, 401, 403].includes(response.status)),
       code,
-      safeSwitchFailure,
+      safeSwitchFailure, undefined, response.status,
     )
   }
 
@@ -451,6 +455,7 @@ export const refreshUoaSession = async (input: {
     throw new UoaSessionRefreshError(
       error instanceof Error ? error.message : '[uoa] invalid refresh response',
       false,
+      undefined, false, { cause: error },
     )
   }
   const refreshed = parsedRefresh.exchange
@@ -458,15 +463,7 @@ export const refreshUoaSession = async (input: {
   // Subject equality and a non-regressing epoch are the two facts that prove
   // the successor is the same person's credential; both stay strict.
   //
-  // The successor's TEAM is deliberately not compared on an ordinary
-  // refresh. UOA can commit a team change on its own side, and with a
-  // silent switch in the product a drifted team is the ordinary way a
-  // committed switch surfaces on the next refresh — refusing it would make a
-  // *successful* switch look like a logout. Team is not an identity
-  // claim, so adopting it substitutes nothing: the caller re-derives the local
-  // binding from the successor's own team and fails closed if it does not
-  // map. An explicit switch keeps exact-target equality (requirement 2d): that
-  // request named a team, so anything else is a refusal.
+  // Ordinary renewal accepts UOA's current team. Explicit switches require an exact target.
   const expectedTeam = input.teamSwitch
   if (
     input.expectedIdentity.tokenVersion === null

@@ -1,3 +1,5 @@
+import { installApiFatalHandlers } from './instrument.js'
+import { captureNodeFault, flushNodeErrorReporting } from '@nessie/error-reporting/node'
 import { createSubscriptionSecretStoreFromEnv } from '@nessie/model-subscriptions'
 import { existsSync, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
@@ -20,6 +22,7 @@ import {
 import { registerGlobalAuthHook } from './lib/global-auth-hook.js'
 import { registerAccountSlotGuard } from './lib/refresh-cookie.js'
 import { registerRawBodyJsonParser } from './lib/raw-body-json-parser.js'
+import { captureApiFault } from './lib/api-faults.js'
 import { registerApiErrorHandler } from './lib/error-handler.js'
 import { createLifecycleState, installApiShutdownHandlers } from './lifecycle.js'
 import { createRealtimeHub } from './realtime/hub.js'
@@ -33,7 +36,6 @@ import {
   createCorsOriginChecker,
   createFastifyTrustProxyConfig,
   createServerContext,
-  ServerConfigurationError,
   type ServerContext,
 } from './lib/server-context.js'
 import { registerApiRoutes } from './register-api-routes.js'
@@ -245,7 +247,12 @@ export const buildApp = async (
     }),
   })
   await app.register(cookie)
-  await app.register(websocket)
+  await app.register(websocket, {
+    errorHandler(error, socket, request) {
+      captureApiFault(error, 'websocket', 'handler_failed', request)
+      if (socket.readyState < 2) socket.close(1011, 'WebSocket unavailable')
+    },
+  })
   // File uploads / attachments slice. The ceiling is the configured max upload
   // (default 5 GiB) so large file nodes can stream through; chat/avatar routes
   // re-impose a smaller per-route limit via request.file({ limits }).
@@ -413,10 +420,7 @@ export const buildApp = async (
     encryptionKeyRing,
   })
 
-  // The four maintenance sweeps take a session advisory lock on a connection
-  // held for the body's duration, so they need the `pg` pool rather than the
-  // Prisma client they write through — the hub's, not a fourth one on the
-  // same URL (see the connection-ceiling note above).
+  // Maintenance holds advisory locks on connections from the hub's pg pool.
   const stopApiMaintenance = startApiMaintenance(prisma, realtimeHub.pool, {
     // Browser-cloud still owns its legacy ciphertext migration separately.
     encryptionSecret: encryptionKeyRing,
@@ -434,19 +438,7 @@ export const buildApp = async (
 }
 
 export const startApiServer = async () => {
-  let serverContext: ServerContext
-  try {
-    serverContext = createDefaultServerContext()
-  } catch (error) {
-    if (error instanceof ServerConfigurationError) {
-      // The refusal that used to be a `process.exit(1)` inside
-      // `createServerContext`. It still ends the process — but now only when a
-      // process is actually being started, not when the module is imported.
-      console.error(`[FATAL] ${error.message}`)
-      process.exit(1)
-    }
-    throw error
-  }
+  const serverContext = createDefaultServerContext()
   const { config, logBootstrapUrl, prisma, resolveBootstrapState } = serverContext
 
   const { app, lifecycle, realtimeHub } = await buildApp({ serverContext })
@@ -481,21 +473,26 @@ export const startApiServer = async () => {
     port: config.api.port,
   })
 
-  // `config` travels with the result because the composition root no longer
-  // keeps one at module scope: the signal handler below needs the shutdown
-  // deadline, and this process's config is only knowable from here.
   return { app, config, lifecycle, realtimeHub }
 }
 
-// Only a standalone API process owns the OS signals — the same guard the worker
-// uses (`worker/src/index.ts`), so an embedder that imports `buildApp` keeps its
-// own SIGINT/SIGTERM instead of having this drain hijack them.
+// Embedders own their own process signals and exit handling.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { app, config, lifecycle, realtimeHub } = await startApiServer()
-  installApiShutdownHandlers({
-    app,
-    hub: realtimeHub,
-    lifecycle,
-    timeoutMs: config.shutdownTimeoutMs,
-  })
+  installApiFatalHandlers()
+  try {
+    const { app, config, lifecycle, realtimeHub } = await startApiServer()
+    installApiShutdownHandlers({
+      app,
+      hub: realtimeHub,
+      lifecycle,
+      timeoutMs: config.shutdownTimeoutMs,
+    })
+  } catch (error) {
+    console.error('[api] Startup failed', error)
+    captureNodeFault(error, {
+      component: 'api', phase: 'startup', faultCode: 'startup_failed', level: 'fatal',
+    })
+    await flushNodeErrorReporting(2000)
+    process.exit(1)
+  }
 }

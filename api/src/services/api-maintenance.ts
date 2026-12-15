@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import type { PrismaClient } from '@prisma/client'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
 import type { CloudBrowserDeps } from '@nessie/browser-cloud'
@@ -41,7 +42,8 @@ const runApprovalSweep = async (
 ): Promise<void> => {
   try {
     await withSweepLock(lockPool, APPROVAL_SWEEP_LOCK, () => sweepExpiredApprovals(prisma))
-  } catch {
+  } catch (error) {
+    captureApiFault(error, 'maintenance', 'expired_approvals_sweep_failed')
     console.error('[approval-sweep] Failed to sweep expired approvals')
   }
 }
@@ -54,7 +56,8 @@ export const runRefreshCredentialSweep = async (
   try {
     await withSweepLock(lockPool, REFRESH_CREDENTIAL_SWEEP_LOCK, () =>
       sweepExpiredUoaSessionCredentials(prisma))
-  } catch {
+  } catch (error) {
+    captureApiFault(error, 'maintenance', 'expired_refresh_credentials_sweep_failed')
     console.error(
       initial
         ? '[refresh-credential-sweep] Initial credential cleanup failed'
@@ -79,7 +82,8 @@ const runAgentCardSweep = async (
       })
       await sweepExpiredAgentCards(prisma)
     })
-  } catch {
+  } catch (error) {
+    captureApiFault(error, 'maintenance', 'expired_agent_cards_sweep_failed')
     console.error('[agent-card-sweep] Failed to expire lapsed cards')
   }
 }
@@ -91,7 +95,8 @@ const runPushSurfaceSweep = async (
   try {
     await withSweepLock(lockPool, PUSH_SURFACE_SWEEP_LOCK, () =>
       sweepStalePushSurfacePresence(prisma))
-  } catch {
+  } catch (error) {
+    captureApiFault(error, 'maintenance', 'stale_push_surfaces_sweep_failed')
     console.error('[push-surface-sweep] Failed to remove stale push surfaces')
   }
 }
@@ -103,7 +108,8 @@ const runLocalInferenceTransportSweep = async (
   try {
     await withSweepLock(lockPool, LOCAL_INFERENCE_TRANSPORT_SWEEP_LOCK, () =>
       sweepExpiredLocalInferenceTransport(prisma))
-  } catch {
+  } catch (error) {
+    captureApiFault(error, 'maintenance', 'expired_local_inference_transport_sweep_failed')
     console.error('[local-inference-sweep] Failed to erase expired transport data')
   }
 }

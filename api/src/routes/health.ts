@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify'
 
 import { OpsHealthResponseSchema, ReadinessResponseSchema } from '../contracts/ops-budget.js'
 import { createApiResponse } from '../lib/api.js'
+import { suppressApiResponseFault } from '../lib/api-faults.js'
 import { isDraining } from '../lifecycle.js'
 import { getOpsHealth, getReadiness } from '../services/ops-health.js'
 import type { RouteDeps } from './types.js'
@@ -20,8 +21,9 @@ export const registerHealthRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   // begins draining, at which point it answers 503 so an orchestrator that
   // probes liveness (rather than readiness) also stops routing here instead of
   // watching requests land on a replica that is closing its sockets.
-  app.get('/api/health', { config: { public: true } }, async (_request, reply) => {
+  app.get('/api/health', { config: { public: true } }, async (request, reply) => {
     const draining = isDraining(lifecycle)
+    if (draining) suppressApiResponseFault(request)
     const payload = createApiResponse({
       service: 'api',
       status: draining ? 'draining' : 'ok',
@@ -37,9 +39,11 @@ export const registerHealthRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   // subsystem the API does not need to serve a request. The heartbeat signal
   // stays on `/api/ops/health`, where an operator reads it; `getReadiness`
   // still reports it in `checks.worker` for that reason, as information.
-  app.get('/api/health/ready', { config: { public: true } }, async (_request, reply) => {
+  app.get('/api/health/ready', { config: { public: true } }, async (request, reply) => {
     const readiness = await getReadiness(prisma)
-    const ready = readiness.checks.database && !isDraining(lifecycle)
+    const draining = isDraining(lifecycle)
+    const ready = readiness.checks.database && !draining
+    if (draining) suppressApiResponseFault(request)
     const payload = createApiResponse(
       ReadinessResponseSchema.parse({ ...readiness, ready }),
     )

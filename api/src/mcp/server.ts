@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 
 import { McpScopeError } from './scopes.js'
@@ -84,6 +85,7 @@ export const buildNessieMcpServer = (context: McpToolContext): McpServer => {
           // agent a bounded message: an upstream error string can carry
           // details of other tenants' data, and a tool result is the one place
           // that would be read straight into a model's context.
+          captureApiFault(error, 'mcp', 'tool_execution_failed')
           console.error(`[mcp] tool ${tool.name} failed`, error)
           return toolResult(
             { error: `The \`${tool.name}\` call failed. The failure was logged.` },

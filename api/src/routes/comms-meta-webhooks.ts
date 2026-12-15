@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import { createHash } from 'node:crypto'
 
 import type { FastifyInstance } from 'fastify'
@@ -65,6 +66,7 @@ export const registerCommsMetaWebhookRoutes = (
         idempotencyKey: `comms-meta-webhook:${createHash('sha256').update(rawBody).digest('hex')}`,
       })
     } catch (error) {
+      captureApiFault(error, 'webhook', 'comms_meta_enqueue_failed', request, 500)
       request.log.error({ err: error instanceof Error ? error.name : 'unknown' },
         'Meta webhook delivery could not be queued')
       return sendApiError(reply, 500, 'QUEUE_UNAVAILABLE', 'The delivery could not be queued')

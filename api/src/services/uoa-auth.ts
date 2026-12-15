@@ -1,3 +1,4 @@
+import { AuthExchangeRejectedError } from './auth-exchange-error.js'
 import crypto from 'node:crypto'
 
 import {
@@ -255,7 +256,7 @@ const allowedRedirectUrls = (settings: UoaSettings): string[] => [
 
 export const ensureAllowedRedirectUrl = (settings: UoaSettings, redirectUri: string): void => {
   if (!new Set(allowedRedirectUrls(settings)).has(redirectUri)) {
-    throw new Error(`[uoa] redirect_url is not allowed: ${redirectUri}`)
+    throw new AuthExchangeRejectedError(`[uoa] redirect_url is not allowed: ${redirectUri}`)
   }
 }
 

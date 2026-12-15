@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import type { FastifyInstance } from 'fastify'
 
@@ -82,6 +83,7 @@ export const registerMcpEndpointRoutes = (
       provider: access.provider,
     }
   } catch (error) {
+    captureApiFault(error, 'mcp', 'knowledge_access_setup_failed')
     console.error('[mcp] knowledge access unavailable; document tools will refuse', error)
   }
 
@@ -155,11 +157,14 @@ export const registerMcpEndpointRoutes = (
         await server.connect(transport)
         await transport.handleRequest(request.raw, reply.raw, request.body)
       } catch (error) {
+        captureApiFault(error, 'mcp', 'transport_request_failed', request, 500)
         console.error('[mcp] request failed', error)
         answerHijackedFailure(reply.raw)
       } finally {
-        await transport.close().catch(() => undefined)
-        await server.close().catch(() => undefined)
+        await transport.close().catch((error: unknown) =>
+          captureApiFault(error, 'mcp', 'transport_close_failed', request))
+        await server.close().catch((error: unknown) =>
+          captureApiFault(error, 'mcp', 'server_close_failed', request))
       }
       return reply
     },

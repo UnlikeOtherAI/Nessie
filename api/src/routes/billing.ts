@@ -1,3 +1,4 @@
+import { captureApiFault, suppressApiResponseFault } from '../lib/api-faults.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 
@@ -50,6 +51,11 @@ const sendBillingError = (
   error: unknown,
 ): FastifyReply | null => {
   if (!(error instanceof UoaBillingError)) return null
+  if (error.upstreamStatus === 429) {
+    suppressApiResponseFault(reply.request)
+  } else {
+    captureApiFault(error.cause ?? error, 'billing', 'uoa_billing_request_failed', reply.request, error.statusCode)
+  }
   sendApiError(reply, error.statusCode, error.code, error.message)
   return reply
 }

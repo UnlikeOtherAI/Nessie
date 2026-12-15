@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import { enqueueQueueJob, writeAuditEntryInTransaction } from '@nessie/db'
 import {
   SpreadsheetEngineError,
@@ -170,7 +171,8 @@ export const publishLeaveOnClose = async (
 ): Promise<void> => {
   try {
     await publishSpreadsheetPresenceLeave(service, input)
-  } catch {
+  } catch (error) {
+    captureApiFault(error, 'sse', 'spreadsheet_presence_leave_failed')
     // The replica is shutting down or the page is gone; nothing to recover.
   }
 }

@@ -93,8 +93,10 @@ export class UoaBillingError extends Error {
       | 'UOA_BILLING_UPSTREAM_REJECTED',
     message: string,
     public readonly statusCode: number,
+    options?: ErrorOptions,
+    public readonly upstreamStatus?: number,
   ) {
-    super(message)
+    super(message, options)
     this.name = 'UoaBillingError'
   }
 }
@@ -273,11 +275,12 @@ const billingUrl = (settings: BillingSettings, path: string): URL => {
 const readJson = async (response: Response): Promise<unknown> => {
   try {
     return await response.json()
-  } catch {
+  } catch (error) {
     throw new UoaBillingError(
       'UOA_BILLING_RESPONSE_INVALID',
       'UnlikeOtherAI billing returned a non-JSON response.',
       502,
+      { cause: error },
     )
   }
 }
@@ -327,6 +330,7 @@ const requestBilling = async (
       'UOA_BILLING_UPSTREAM_REJECTED',
       'UnlikeOtherAI billing is temporarily unavailable.',
       502,
+      { cause: error },
     )
   }
   if (!response.ok) {
@@ -351,6 +355,8 @@ const requestBilling = async (
       code,
       message,
       safeStatus,
+      undefined,
+      response.status,
     )
   }
   return response

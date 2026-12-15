@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import {
   attributionFromActorContext,
   completeLedgerAttribution,
@@ -324,7 +325,10 @@ export const streamDesignerChat = async (
     listExecutorCatalogueFacts(
       usageContext.prisma,
       usageContext.actorContext,
-    ).catch(() => null),
+    ).catch((error: unknown) => {
+      captureApiFault(error, 'designer', 'executor_catalogue_failed', reply.request)
+      return null
+    }),
   ])
   const eligibleToolIds = new Set(catalogue.togglable.map((tool) => tool.key))
   const catalog = createDesignerToolCatalog({
@@ -453,10 +457,13 @@ export const streamDesignerChat = async (
     if (exhausted) writeSseEvent(reply, 'status', {
       message: 'The draft has updates, but the assistant needs another message to finish explaining them.',
     })
-    if (!hasText) writeSseEvent(reply, 'error', {
-      message: userMessageForDesignerError(new Error('Designer returned no text')),
-    })
+    if (!hasText) {
+      const error = new Error('Designer returned no text')
+      captureApiFault(error, 'designer', 'empty_stream', reply.request)
+      writeSseEvent(reply, 'error', { message: userMessageForDesignerError(error) })
+    }
   } catch (error) {
+    captureApiFault(error, 'designer', 'stream_failed', reply.request)
     writeSseEvent(reply, 'error', { message: userMessageForDesignerError(error) })
   }
 
