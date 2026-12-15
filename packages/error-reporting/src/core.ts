@@ -74,7 +74,8 @@ const SAFE_DSN_PROJECT_RE = /^\/(?:[A-Za-z0-9_-]+\/)*\d+$/
 const SAFE_NODE_BUILTIN_RE = /^node:[a-z][a-z0-9_/-]{1,48}$/
 
 const APP_SEGMENT_RE = new RegExp(
-  '(?:^|[\\\\/])((?:api|worker|gateway|cli|executor|admin|web|mobile|desktop|packages)'
+  '(?:^|[\\\\/])((?:(?:api|worker|gateway|cli|executor|admin|web|mobile|desktop)'
+  + '|packages[\\\\/][A-Za-z0-9_-]+)'
   + '[\\\\/](?:src|dist|test|public|modules)[\\\\/][A-Za-z0-9_./\\\\-]+\\.(?:[cm]?[jt]sx?))$',
 )
 

@@ -246,6 +246,7 @@ export class PgRealtimeTransport {
       return
     }
 
+    let installedListener = false
     this.listenerConnectPromise = (async () => {
       const client = new Client(this.connectionConfig)
       const handleDisconnect = () => {
@@ -311,6 +312,7 @@ export class PgRealtimeTransport {
           return
         }
         this.listenerClient = client
+        installedListener = true
         const recovered = this.hasListened
         this.hasListened = true
         if (recovered) {
@@ -337,6 +339,9 @@ export class PgRealtimeTransport {
       await this.listenerConnectPromise
     } finally {
       this.listenerConnectPromise = null
+      if (installedListener && !this.listenerClient && !this.listenerClosed) {
+        this.scheduleReconnect()
+      }
     }
   }
 

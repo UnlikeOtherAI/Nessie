@@ -271,7 +271,10 @@ const runOpen = async (
       throw error
     }
   } catch (error) {
-    if (!isCloudBrowserError(error) || error.status === undefined || error.status >= 500) {
+    const expectedRefusal = isCloudBrowserError(error)
+      && (error.code === CLOUD_BROWSER_ERROR_CODES.CAPACITY
+        || error.code === CLOUD_BROWSER_ERROR_CODES.SESSION_ALREADY_OPEN)
+    if (!expectedRefusal && (!isCloudBrowserError(error) || error.status === undefined || error.status >= 500)) {
       captureWorkerRemoteFault(error, 'browser_cloud', 'tool_open_failed')
     }
     return asToolFailure(error, false)

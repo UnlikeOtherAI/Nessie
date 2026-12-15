@@ -52,7 +52,7 @@ await main().catch(async (error: unknown) => {
   process.exitCode = 1
   if (error instanceof CliExpectedError || !reporter.enabled) return
 
-  const captured = reporter.captureFault(error instanceof Error ? { name: error.name, stack: error.stack } : null, {
+  const captured = reporter.captureFault(error instanceof Error ? error : null, {
     component: 'cli',
     phase: 'command',
     faultCode: 'unexpected_command_failure',

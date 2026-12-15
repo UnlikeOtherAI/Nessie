@@ -173,7 +173,7 @@ export const buildGatewayApp = ({ config, sender, logger = true }: BuildGatewayA
 
     const route = request.routeOptions.url
     if (route !== '/health') {
-      captureNodeFault(error instanceof Error ? { name: error.name, stack: error.stack } : new Error(), {
+      captureNodeFault(error instanceof Error ? error : new Error(), {
         component: 'gateway',
         surface: 'gateway',
         phase: 'request',

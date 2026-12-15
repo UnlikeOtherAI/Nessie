@@ -113,7 +113,7 @@ export const safeBrowserAsset = (filename: unknown, origin: string): string | un
 }
 
 const BROWSER_STACK_FRAME_RE = new RegExp(
-  '^(?:\\s*at\\s+(?:async\\s+)?(?:[^\\s()]+\\s+\\()?|\\s*[^@\\s]*@)'
+  '^(?:\\s*at\\s+(?:async\\s+)?(?:[^\\s()]+\\s+\\()?|\\s*[^@\\r\\n]*@)'
   + '((?:https://|tauri://localhost|http://tauri\\.localhost)[^\\s()]+):(\\d+):(\\d+)\\)?$',
 )
 const BUNDLE_ASSET_PATH_RE = /^\/assets\/[A-Za-z0-9_.-]+\.(?:js|mjs)$/
@@ -418,7 +418,8 @@ export const installBrowserErrorReporting = (
       seenObjects.add(error)
     } else if (typeof error === 'string' || typeof error === 'number' || typeof error === 'boolean') {
       const now = Date.now()
-      const pKey = `${typeof error}:${String(error).slice(0, 120)}`
+      const route = safeRouteTemplate(meta?.routeTemplate ?? options.getRouteTemplate?.()) ?? ''
+      const pKey = `${typeof error}:${route}:${String(error).slice(0, 120)}`
       const prev = seenPrimitives.get(pKey)
       if (prev !== undefined && now - prev < PRIMITIVE_DEDUP_MS) return false
       seenPrimitives.set(pKey, now)
