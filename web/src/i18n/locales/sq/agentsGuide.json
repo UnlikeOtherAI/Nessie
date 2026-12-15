@@ -302,7 +302,7 @@
     "computer": {
       "title": "Ekzekutojeni me Codex ose Claude Code në kompjuterin tuaj",
       "intro": "Nëse Codex ose Claude Code është instaluar dhe i hyrë në një kompjuter që e keni çiftuar me Nessie, agjenti juaj mund t’i përgjigjet me të. Agjenti mban udhëzimet, mjetet dhe bisedat e tij në Nessie; programi në kompjuterin tuaj shkruan çdo përgjigje, duke përdorur planin tuaj OpenAI ose Anthropic.",
-      "before": "Para se të filloni: instaloni Nessie Computer në atë kompjuter dhe lidheni me këtë ekip (shihni <computers>Nessie Computer</computers>), dhe hyni në Codex ose Claude Code atje. Nessie Computer e ofron vetë çdo program ku është hyrë ekipit; çelësi i tij te skeda AI është i aktivizuar përveç nëse e keni fikur.",
+      "before": "Para se të filloni: instaloni Nessie Computer në atë kompjuter dhe lidheni me këtë ekip (shihni <computers>Nessie Computer</computers>), dhe hyni në Codex ose Claude Code atje.",
       "steps": [
         "Hapni skedën <strong>Rreth</strong> të agjentit dhe shkoni te <strong>Modeli</strong>.",
         "Te <strong>Kompjuterët tuaj</strong>, zgjidhni <strong>Codex në</strong> ose <strong>Claude Code në</strong>, pastaj emrin e kompjuterit.",
@@ -317,7 +317,7 @@
       ],
       "notes": [
         "Kërkesat dhe përgjigjet nuk qëndrojnë në kompjuterin tuaj: shkojnë te OpenAI (Codex) ose Anthropic (Claude Code) sipas planit tuaj. Nessie nuk shton tarifë inferencimi dhe nuk përdor kredite ekipi për to.",
-        "Vetëm pronari i kompjuterit mund ta zgjedhë, për agjentët e vet. Te një agjent i ekipit, shokët e ekipit mund të bisedojnë me agjentin në kompjuterin tuaj vetëm ndërsa e ndani atë kompjuter me gjithë ekipin.",
+        "Vetëm pronari i kompjuterit mund ta zgjedhë, për agjentët e vet.",
         "Programi nuk ekzekuton vetë mjete. I propozon, dhe Nessie i ekzekuton me lejet e vetë agjentit, si me çdo model tjetër.",
         "Nuk ju kërkohet dritare konteksti: programi e menaxhon vetë."
       ]

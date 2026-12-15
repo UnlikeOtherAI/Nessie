@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Use a dedicated Codex API profile on a team agent",
+  "changes": [
+    "With team approval in UnlikeOtherAuthenticator, the computer owner can connect a named Codex API profile to a shared agent. Teammates can talk to the agent without gaining access to the computer.",
+    "Personal sign-ins stay private. Existing shared agents using them stop until an editor chooses another model.",
+    "Editors can remove a computer model. Only the computer owner can connect it again."
+  ]
+}

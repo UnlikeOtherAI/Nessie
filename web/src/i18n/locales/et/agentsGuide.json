@@ -302,7 +302,7 @@
     "computer": {
       "title": "Käivita see Codexil või Claude Code'il oma arvutis",
       "intro": "Kui Codex või Claude Code on paigaldatud ja sisse logitud arvutis, mille seadsid Nessiega paari, saab sinu agent sellega vastata. Agent hoiab oma juhised, tööriistad ja vestlused Nessies; programm sinu arvutis kirjutab iga vastuse, kasutades sinu enda OpenAI või Anthropicu paketti.",
-      "before": "Enne alustamist: paigalda Nessie Computer sellesse arvutisse ja ühenda see selle meeskonnaga (vaata <computers>Nessie Computer</computers>) ning logi seal sisse Codexi või Claude Code'iga. Nessie Computer pakub iga sisselogitud programmi meeskonnale iseseisvalt; selle lüliti on vahekaardil Tehisintellekt sees, kui sa seda välja ei lülitanud.",
+      "before": "Enne alustamist: paigalda Nessie Computer sellesse arvutisse ja ühenda see selle meeskonnaga (vaata <computers>Nessie Computer</computers>) ning logi seal sisse Codexi või Claude Code'iga.",
       "steps": [
         "Ava agendi vahekaart <strong>Teave</strong> ja mine jaotisse <strong>Mudel</strong>.",
         "Jaotises <strong>Sinu arvutid</strong> vali <strong>Codex arvutis</strong> või <strong>Claude Code arvutis</strong> ning arvuti nimi.",
@@ -317,7 +317,7 @@
       ],
       "notes": [
         "Päringud ja vastused ei jää sinu arvutisse: need lähevad OpenAI-sse (Codex) või Anthropicu (Claude Code) sinu enda paketi alusel. Nessie ei lisa järeldamise tasu ega kasuta selleks meeskonna krediite.",
-        "Ainult arvuti omanik saab selle valida oma agentidele. Meeskonna agendi puhul saavad kaasliikmed su arvutis oleva agendiga rääkida ainult siis, kui jagad seda arvutit kogu meeskonnaga.",
+        "Ainult arvuti omanik saab selle valida oma agentidele.",
         "Programm ei käivita ise tööriistu. Ta pakub need välja ja Nessie käivitab need agendi enda õigustega, nagu iga muu mudeli puhul.",
         "Sinult ei küsita kontekstiakent: programm haldab seda ise."
       ]

@@ -302,7 +302,7 @@
     "computer": {
       "title": "Kör den på Codex eller Claude Code på din dator",
       "intro": "Om Codex eller Claude Code är installerat och inloggat på en dator du parkopplat med Nessie kan din agent svara med det. Din agent behåller sina instruktioner, verktyg och konversationer i Nessie; programmet på din dator skriver varje svar, med din egen OpenAI- eller Anthropic-plan.",
-      "before": "Innan du börjar: installera Nessie Computer på datorn och anslut den till teamet (se <computers>Nessie Computer</computers>), och logga in i Codex eller Claude Code där. Nessie Computer erbjuder varje inloggat program till teamet av sig självt; dess reglage i fliken AI är på om du inte har stängt av det.",
+      "before": "Innan du börjar: installera Nessie Computer på datorn och anslut den till teamet (se <computers>Nessie Computer</computers>), och logga in i Codex eller Claude Code där.",
       "steps": [
         "Öppna agentens flik <strong>Om</strong> och gå till <strong>Modell</strong>.",
         "Under <strong>Dina datorer</strong> väljer du <strong>Codex på</strong> eller <strong>Claude Code på</strong> följt av datorns namn.",
@@ -317,7 +317,7 @@
       ],
       "notes": [
         "Prompter och svar stannar inte på din dator: de går till OpenAI (Codex) eller Anthropic (Claude Code) under din egen plan. Nessie tar ingen avgift för inferens och använder inga teamkrediter för dem.",
-        "Bara datorns ägare kan välja den, för sina egna agenter. På en teamagent kan teammedlemmar prata med agenten på din dator bara medan du delar den datorn med alla i teamet.",
+        "Bara datorns ägare kan välja den, för sina egna agenter.",
         "Programmet kör aldrig verktyg självt. Det föreslår dem, och Nessie kör dem med agentens egna behörigheter, precis som för alla andra modeller.",
         "Du tillfrågas inte om ett kontextfönster: programmet sköter sitt eget."
       ]

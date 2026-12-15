@@ -276,6 +276,14 @@ dbTest('agent_update rewrites only the fields it was given', async () => {
   })
 })
 
+dbTest('agent_update cannot activate a team computer model on behalf of its owner', async () => {
+  await withDb(async (prisma) => {
+    await assert.rejects(runAgentUpdateTool(await buildContext(prisma, stewardUserId), {
+      agentId: personOwnedAgentId, localInferenceBindingId: personOwnedAgentId,
+    }), /computer owner must connect/)
+  })
+})
+
 dbTest('agent_update inherits every refusal canEditAgent makes', async () => {
   await withDb(async (prisma) => {
     // Not this person's agent, and they are not an organisation owner.

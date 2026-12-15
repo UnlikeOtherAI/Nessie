@@ -6,12 +6,11 @@ import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { assertAgentModelFunding, createInMemorySubscriptionSecretStore, requireSubscriptionAdapter } from '@nessie/model-subscriptions'
 import { assignAgentModelFunding } from '../src/agent-model-funding.js'
-import { assertAgentModelSelection } from '../src/agent-model-selection.js'
 import { updateAgentRecord } from '../src/agent-update.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-dbTest('shared grants authorize the supplier, permit replacement, forbid reuse and isolate built-in homes', async (t) => {
+dbTest('team agents refuse personal funding while private choices stay versioned and isolated', async (t) => {
   const uoa = { domain: process.env.UOA_DOMAIN, config: process.env.UOA_CONFIG_URL }
   delete process.env.UOA_DOMAIN
   delete process.env.UOA_CONFIG_URL
@@ -75,84 +74,36 @@ dbTest('shared grants authorize the supplier, permit replacement, forbid reuse a
   const readGrant = (agentId: string, scopeUserId = '') => prisma.modelSubscriptionAgentGrant.findUniqueOrThrow({
     where: { organizationId_agentId_scopeUserId: { organizationId: org.id, agentId, scopeUserId } },
   })
-  await assign(1, agents[0]!.id, null)
-  const first = await readGrant(agents[0]!.id)
-  const pin = { agentId: agents[0]!.id, version: first.version, privateUserId: null,
-    provider: 'subscription/kimi', model: 'kimi-for-coding' }
-  await assertAgentModelFunding(prisma, { organizationId: org.id, subscriptionId: subscriptions[1]!.id,
-    ownerUserId: users[1]!.id, ownerAuthority: standing(users[1]!.id), pin })
-  assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agents[0]!.id } })).ownerUserId, users[0]!.id)
-  // The owner's standing is the caller's proof; a denial refuses without a reconnect remedy.
-  await assert.rejects(assertAgentModelFunding(prisma, { organizationId: org.id, subscriptionId: subscriptions[1]!.id,
-    ownerUserId: users[1]!.id, ownerAuthority: async () => ({ status: 'denied' }), pin }),
-  (error: Error & { code?: string }) => error.code === 'MODEL_SUBSCRIPTION_OWNER_INACTIVE')
-  await assert.rejects(assign(2, agents[3]!.id, null, 1), /not linked/)
-  await assert.rejects(assign(1, agents[1]!.id, null), /not available/)
-  await assert.rejects(assignAgentModelFunding(prisma, { actor: actor(2), agentId: agents[0]!.id,
-    expectedVersion: first.version, selection: null, config: {}, teamId: team.id }), /Only its supplier/)
-  // The agent owner can retain the exact supplier-funded selection during an unrelated edit.
-  assert.equal((await assertAgentModelSelection(prisma, { agentId: agents[0]!.id, actingUserId: users[0]!.id,
-    ownerUserId: users[0]!.id, organizationId: org.id, model: 'kimi-for-coding', provider: 'subscription/kimi',
-    modelSubscriptionId: subscriptions[1]!.id, config: {} })).modelSubscriptionId, subscriptions[1]!.id)
-  await assign(2, agents[0]!.id, first.version)
-  await assert.rejects(assertAgentModelFunding(prisma, { organizationId: org.id,
-    subscriptionId: subscriptions[1]!.id, ownerUserId: users[1]!.id,
-    ownerAuthority: standing(users[1]!.id), pin }), /revoked/)
-  await assert.rejects(assign(1, agents[0]!.id, first.version), /changed/)
-  const current = await readGrant(agents[0]!.id)
-  const competing = await Promise.allSettled([
-    assign(1, agents[0]!.id, current.version), assign(2, agents[0]!.id, current.version),
-  ])
-  assert.equal(competing.filter((result) => result.status === 'fulfilled').length, 1)
-  assert.equal(competing.filter((result) => result.status === 'rejected').length, 1)
-  const winner = await readGrant(agents[0]!.id)
-  const winnerPin = { ...pin, version: winner.version }
-  await prisma.organizationMember.update({ where: {
-    organizationId_userId: { organizationId: org.id, userId: winner.supplierUserId },
-  }, data: { deactivatedAt: new Date() } })
-  await assert.rejects(assertAgentModelFunding(prisma, { organizationId: org.id,
-    subscriptionId: winner.subscriptionId!, ownerUserId: winner.supplierUserId,
-    ownerAuthority: standing(winner.supplierUserId), pin: winnerPin }), /could not be confirmed/)
-  await prisma.organizationMember.update({ where: {
-    organizationId_userId: { organizationId: org.id, userId: winner.supplierUserId },
-  }, data: { deactivatedAt: null } })
-  await assignAgentModelFunding(prisma, { actor: actor(users.findIndex((user) => user.id === winner.supplierUserId)),
-    agentId: agents[0]!.id, expectedVersion: winner.version, selection: null, config: {}, teamId: team.id })
-  await assert.rejects(assertAgentModelFunding(prisma, { organizationId: org.id,
-    subscriptionId: winner.subscriptionId!, ownerUserId: winner.supplierUserId,
-    ownerAuthority: standing(winner.supplierUserId), pin: winnerPin }), /revoked/)
-  const revokedAgent = await prisma.agent.findUniqueOrThrow({ where: { id: agents[0]!.id } })
-  assert.equal(revokedAgent.modelSubscriptionId, null)
-  assert.equal(revokedAgent.provider, 'subscription/kimi', 'revocation cannot silently move spending to Ledger')
-  const replacement = await assertAgentModelSelection(prisma, { agentId: agents[0]!.id, actingUserId: users[1]!.id,
-    ownerUserId: users[0]!.id, organizationId: org.id, model: 'kimi-for-coding', provider: 'subscription/kimi',
-    modelSubscriptionId: subscriptions[1]!.id, config: {}, subscriptionSecrets: store })
-  await prisma.organizationMember.update({ where: { organizationId_userId: {
-    organizationId: org.id, userId: users[1]!.id,
-  } }, data: { role: 'admin' } })
-  await updateAgentRecord(prisma, agents[0]!.id, { organizationId: org.id, userId: users[1]!.id }, {
+  const shared = agents[0]!.id
+  const privateId = agents[1]!.id
+  for (const person of [0, 1]) await assert.rejects(assign(person, shared, null), /private agent/)
+  await assert.rejects(assign(1, privateId, null), /not available/)
+  await assert.rejects(assign(0, privateId, null, 1), /not linked/)
+  await assert.rejects(updateAgentRecord(prisma, shared, { organizationId: org.id, userId: users[0]!.id }, {
     organizationId: org.id, model: 'kimi-for-coding', provider: 'subscription/kimi',
-    modelSubscriptionId: replacement.modelSubscriptionId,
-  })
-  await prisma.organizationMember.update({ where: { organizationId_userId: {
-    organizationId: org.id, userId: users[1]!.id,
-  } }, data: { role: 'member' } })
-  assert.equal((await readGrant(agents[0]!.id)).supplierUserId, users[1]!.id)
-  assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agents[0]!.id } })).ownerUserId, users[0]!.id)
+    modelSubscriptionId: subscriptions[0]!.id,
+  }), /private agent/)
   await prisma.agent.update({ where: { id: agents[3]!.id }, data: { ownerUserId: null } })
-  const selected = await assertAgentModelSelection(prisma, { agentId: agents[3]!.id, actingUserId: users[1]!.id,
-    ownerUserId: null, organizationId: org.id, model: 'kimi-for-coding', provider: 'subscription/kimi',
-    modelSubscriptionId: subscriptions[1]!.id, config: {}, subscriptionSecrets: store })
-  await updateAgentRecord(prisma, agents[3]!.id, { organizationId: org.id, userId: users[1]!.id }, {
-    organizationId: org.id, model: 'kimi-for-coding', provider: 'subscription/kimi',
-    modelSubscriptionId: selected.modelSubscriptionId,
-  })
-  const teamOwnedGrant = await readGrant(agents[3]!.id)
-  assert.equal(teamOwnedGrant.supplierUserId, users[1]!.id)
-  assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agents[3]!.id } })).ownerUserId, null)
-  await assertAgentModelFunding(prisma, { organizationId: org.id, subscriptionId: subscriptions[1]!.id,
-    ownerUserId: users[1]!.id,
-    ownerAuthority: standing(users[1]!.id), pin: { ...pin, agentId: agents[3]!.id, version: teamOwnedGrant.version } })
+  await assert.rejects(assign(1, agents[3]!.id, null), /private agent/)
+  assert.equal(await prisma.modelSubscriptionAgentGrant.count({ where: { agentId: shared } }), 0)
+
+  await assign(0, privateId, null)
+  const first = await readGrant(privateId)
+  const pin = { agentId: privateId, version: first.version, privateUserId: null,
+    provider: 'subscription/kimi', model: 'kimi-for-coding' }
+  const grant = { organizationId: org.id, subscriptionId: subscriptions[0]!.id,
+    ownerUserId: users[0]!.id, ownerAuthority: standing(users[0]!.id), pin }
+  await assertAgentModelFunding(prisma, grant)
+  await assert.rejects(assertAgentModelFunding(prisma, { ...grant,
+    ownerAuthority: async () => ({ status: 'denied' }) }),
+    (error: Error & { code?: string }) => error.code === 'MODEL_SUBSCRIPTION_OWNER_INACTIVE')
+  const race = await Promise.allSettled([assign(0, privateId, first.version), assign(0, privateId, first.version)])
+  assert.equal(race.filter(result => result.status === 'fulfilled').length, 1)
+  await assert.rejects(assign(0, privateId, first.version), /changed/)
+  await assert.rejects(assertAgentModelFunding(prisma, grant), /revoked/)
+  await prisma.agent.update({ where: { id: privateId }, data: { visibility: 'team' } })
+  assert.equal(await prisma.modelSubscriptionAgentGrant.count({ where: { agentId: privateId } }), 0)
+  assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: privateId } })).modelSubscriptionId, null)
   await assign(1, agents[2]!.id, null)
   await assign(2, agents[2]!.id, null)
   assert.equal(await prisma.modelSubscriptionAgentGrant.count({ where: { agentId: agents[2]!.id } }), 2)

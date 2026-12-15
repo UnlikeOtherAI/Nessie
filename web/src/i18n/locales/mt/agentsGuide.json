@@ -302,7 +302,7 @@
     "computer": {
       "title": "Aħdem fuq Codex jew Claude Code fuq il-kompjuter tiegħek",
       "intro": "Jekk Codex jew Claude Code huma installati u mdaħħla fuq kompjuter li ġorr ma’ Nessie, l-aġent tiegħek jista’ jwieġeb bihom. L-aġent tiegħek iżomm l-istruzzjonijiet, l-għodod u l-konversazzjonijiet tiegħu f’Nessie; il-programm fuq il-kompjuter tiegħek jikteb kull tweġiba, bl-pjan tiegħek stess ta’ OpenAI jew Anthropic.",
-      "before": "Qabel ma tibda: installa Nessie Computer fuq dak il-kompjuter u ikkonnettjah ma’ dan it-tim (ara <computers>Nessie Computer</computers>), u idħol f’Codex jew Claude Code hemm. Nessie Computer joffri kull programm li d-dħul tiegħu sar lit-tim waħdu; l-iswiċċ tiegħu fit-tab AI huwa mixgħul sakemm ma titfiex.",
+      "before": "Qabel ma tibda: installa Nessie Computer fuq dak il-kompjuter u ikkonnettjah ma’ dan it-tim (ara <computers>Nessie Computer</computers>), u idħol f’Codex jew Claude Code hemm.",
       "steps": [
         "Iftaħ it-tab <strong>Dwar</strong> tal-aġent u mur għal <strong>Mudell</strong>.",
         "Taħt <strong>Il-kompjuters tiegħek</strong>, agħżel <strong>Codex fuq</strong> jew <strong>Claude Code fuq</strong> segwit mill-isem tal-kompjuter.",
@@ -317,7 +317,7 @@
       ],
       "notes": [
         "Il-mistoqsijiet u t-tweġibiet ma jibqgħux fuq il-kompjuter tiegħek: imorru għand OpenAI (Codex) jew Anthropic (Claude Code) taħt il-pjan tiegħek stess. Nessie ma jżid l-ebda ħlas għall-inferenza u ma juża l-ebda kredits tat-tim għalihom.",
-        "Sid il-kompjuter biss jista’ jagħżlu, għall-aġenti tiegħu stess. Fuq aġent tat-tim, il-membri tat-tim jistgħu jitkellmu mal-aġent fuq il-kompjuter tiegħek biss waqt li tkun qed taqsam dak il-kompjuter ma’ kulħadd fit-tim.",
+        "Sid il-kompjuter biss jista’ jagħżlu, għall-aġenti tiegħu stess.",
         "Il-programm qatt ma jmexxi l-għodod innifsu. Jipproponihom, u Nessie jmexxihom bil-permessi tal-aġent stess, bħal kull mudell ieħor.",
         "M’intix mistoqsi għal context window: il-programm jimmaniġġah waħdu."
       ]

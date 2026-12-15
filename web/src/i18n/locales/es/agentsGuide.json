@@ -302,7 +302,7 @@
     "computer": {
       "title": "Ejecutarlo con Codex o Claude Code en tu ordenador",
       "intro": "Si Codex o Claude Code están instalados y con sesión iniciada en un ordenador que emparejaste con Nessie, tu agente puede responder con ellos. Tu agente conserva sus instrucciones, herramientas y conversaciones en Nessie; el programa de tu ordenador escribe cada respuesta, usando tu propio plan de OpenAI o Anthropic.",
-      "before": "Antes de empezar: instala Nessie Computer en ese ordenador y conéctalo a este equipo (consulta <computers>Nessie Computer</computers>), e inicia sesión en Codex o Claude Code allí. Nessie Computer ofrece por sí mismo cada programa con sesión iniciada al equipo; su interruptor en la pestaña IA está activado salvo que lo hayas desactivado.",
+      "before": "Antes de empezar: instala Nessie Computer en ese ordenador y conéctalo a este equipo (consulta <computers>Nessie Computer</computers>), e inicia sesión en Codex o Claude Code allí.",
       "steps": [
         "Abre la pestaña <strong>Acerca de</strong> del agente y ve a <strong>Modelo</strong>.",
         "En <strong>Tus ordenadores</strong>, elige <strong>Codex en</strong> o <strong>Claude Code en</strong>, seguido del nombre del ordenador.",
@@ -317,7 +317,7 @@
       ],
       "notes": [
         "Las instrucciones y las respuestas no permanecen en tu ordenador: se envían a OpenAI (Codex) o a Anthropic (Claude Code) con tu propio plan. Nessie no añade ninguna tarifa de inferencia ni usa créditos del equipo para ellas.",
-        "Solo el propietario del ordenador puede elegirlo, para sus propios agentes. En un agente de equipo, los compañeros solo pueden hablar con el agente que se ejecuta en tu ordenador mientras compartas ese ordenador con todo el equipo.",
+        "Solo el propietario del ordenador puede elegirlo, para sus propios agentes.",
         "El programa nunca ejecuta herramientas por sí mismo. Las propone, y Nessie las ejecuta con los permisos propios del agente, como con cualquier otro modelo.",
         "No se te pide una ventana de contexto: el programa la gestiona por su cuenta."
       ]

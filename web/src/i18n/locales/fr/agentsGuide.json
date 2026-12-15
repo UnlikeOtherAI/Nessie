@@ -302,7 +302,7 @@
     "computer": {
       "title": "Le faire fonctionner avec Codex ou Claude Code sur votre ordinateur",
       "intro": "Si Codex ou Claude Code est installé et connecté sur un ordinateur que vous avez associé à Nessie, votre agent peut répondre avec lui. Votre agent conserve ses instructions, ses outils et ses conversations dans Nessie ; le programme installé sur votre ordinateur rédige chaque réponse, avec votre propre offre OpenAI ou Anthropic.",
-      "before": "Avant de commencer : installez Nessie Computer sur cet ordinateur et reliez-le à cette équipe (voir <computers>Nessie Computer</computers>), puis connectez-vous à Codex ou Claude Code sur cet ordinateur. Nessie Computer propose de lui-même chaque programme connecté à l’équipe ; son interrupteur dans l’onglet IA est activé, sauf si vous l’avez désactivé.",
+      "before": "Avant de commencer : installez Nessie Computer sur cet ordinateur et reliez-le à cette équipe (voir <computers>Nessie Computer</computers>), puis connectez-vous à Codex ou Claude Code sur cet ordinateur.",
       "steps": [
         "Ouvrez l’onglet <strong>À propos</strong> de l’agent et rendez-vous dans <strong>Modèle</strong>.",
         "Sous <strong>Vos ordinateurs</strong>, choisissez <strong>Codex sur</strong> ou <strong>Claude Code sur</strong>, suivi du nom de l’ordinateur.",
@@ -317,7 +317,7 @@
       ],
       "notes": [
         "Les questions et les réponses ne restent pas sur votre ordinateur : elles sont transmises à OpenAI (Codex) ou à Anthropic (Claude Code) selon votre propre offre. Nessie ne facture aucun frais d’inférence et n’utilise aucun crédit d’équipe pour cela.",
-        "Seul le propriétaire de l’ordinateur peut le choisir, pour ses propres agents. Sur un agent d’équipe, les coéquipiers ne peuvent parler à l’agent sur votre ordinateur que tant que vous partagez cet ordinateur avec toute l’équipe.",
+        "Seul le propriétaire de l’ordinateur peut le choisir, pour ses propres agents.",
         "Le programme n’exécute jamais lui-même les outils. Il les propose, et Nessie les exécute avec les droits propres à l’agent, comme pour tout autre modèle.",
         "Aucune fenêtre de contexte ne vous est demandée : le programme la gère lui-même."
       ]

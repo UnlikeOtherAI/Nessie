@@ -277,11 +277,18 @@ export const updateAgentRecord = async (
         'Transfer this agent separately from choosing a local model. The new owner chooses one on their own computer.',
       )
     }
-    if (input.localInferenceBindingId !== undefined) {
-      if (input.localInferenceBindingId === null) {
+    const detach = input.localInferenceBindingId === null
+    if (detach && (existing.visibility !== 'team' || !existing.localInferenceBindingId
+      || input.model !== undefined || input.provider !== undefined || input.modelSubscriptionId)) {
+      throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_REPLACEMENT_REQUIRED,
+        'Only a team agent with a computer model can clear that assignment.')
+    }
+    if (input.localInferenceBindingId) {
+      if (actor.sourceActor && (actor.sourceActor.actor.actorType !== 'user'
+        || actor.sourceActor.actor.actorId !== actor.userId)) {
         throw new AgentManagementError(
-          AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_REPLACEMENT_REQUIRED,
-          'Choose another model before removing a local model selection.',
+          AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
+          'Only the computer owner can select a model on it.',
         )
       }
       localBinding = await activateLocalInferenceBinding(tx, {
@@ -321,7 +328,7 @@ export const updateAgentRecord = async (
     // clears it.
     const speakingStyle = speakingStyleWriteValue(input.speakingStyle)
     const modelWrite = planAgentModelWrite({
-      existing, localBinding, transfersOwnership,
+      existing, localBinding, transfersOwnership, detach,
       patch: {
         ...(input.model === undefined ? {} : { model: input.model }),
         ...(input.modelSubscriptionId === undefined ? {} : { modelSubscriptionId: input.modelSubscriptionId }),
@@ -330,6 +337,11 @@ export const updateAgentRecord = async (
       },
     })
     const { fundingChanged, next: nextModel } = modelWrite
+    if (existing.visibility === 'team' && (nextModel.modelSubscriptionId
+      || nextModel.provider?.trim().startsWith('subscription/') || nextModel.provider === 'executor/chatgpt')) {
+      throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.PRIVATE_OWNER_REQUIRED,
+        'Personal connections require a private agent.')
+    }
     // Leaving a model on somebody's computer ends its bindings with it.
     if (modelWrite.endsLocalBinding && !transfersLocalInferenceOwnership) {
       await tx.agentLocalInferenceBinding.updateMany({

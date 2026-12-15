@@ -16,10 +16,11 @@ export const createExecutorAgentRecord = async (
   selection: Pick<PrepareLocalInferenceBindingInput, 'hostId' | 'modelName' | 'manifestDigest'>,
   config: NessieConfig, deps: PersonalInferenceAuthorityDeps = {},
 ) => {
-  if (input.visibility !== 'private' || !actor.teamId || input.ownerUserId !== actor.userId
+  if (!input.visibility || !actor.teamId || input.ownerUserId !== actor.userId
     || input.organizationId !== actor.organizationId || input.teamId !== actor.teamId) {
-    throw new LocalInferenceBindingError('PRIVATE_OWNER_REQUIRED', 'Choose a private agent inside your selected team.')
+    throw new LocalInferenceBindingError('PRIVATE_OWNER_REQUIRED', 'Choose an agent inside your selected team.')
   }
+  const visibility = input.visibility
   const authority = await prepareLocalInferenceSelectionAuthority(prisma, { ...selection, config,
     organizationId: actor.organizationId, teamId: actor.teamId, editorUserId: actor.userId,
     editorUoaIdentity: actor.uoaIdentity }, deps).catch(() => {
@@ -28,6 +29,14 @@ export const createExecutorAgentRecord = async (
     })
   return prisma.$transaction(async tx => {
     await lockLocalInferenceSelectionAuthority(tx, authority)
+    if (visibility === 'team') {
+      if (input.sourceActor?.actor.actorType !== 'user' || input.sourceActor.actor.actorId !== actor.userId) {
+        throw new LocalInferenceBindingError('POLICY_DENIED', 'Only the computer owner can choose this model.')
+      }
+      const host = await tx.localInferenceHost.findFirst({ where: { id: selection.hostId,
+        organizationId: input.organizationId, role: 'local_cli', cliEngine: 'codex' }, select: { id: true } })
+      if (!host) throw new LocalInferenceBindingError('POLICY_DENIED', 'Choose an approved team Codex connection.')
+    }
     const created = await createAgentRecord(tx, { ...input, provider: undefined, model: undefined,
       modelSubscriptionId: null })
     const agent = await tx.agent.findUniqueOrThrow({ where: { id: created.id } })
@@ -36,7 +45,8 @@ export const createExecutorAgentRecord = async (
       editorUoaIdentity: actor.uoaIdentity,
       organizationId: actor.organizationId, selectedTeamId: actor.teamId,
     }, authority)
-    const active = await activateLocalInferenceBinding(tx, { actor, authority, agent: { ...agent, visibility: 'private' },
+    const active = await activateLocalInferenceBinding(tx, {
+      actor: { ...actor, sourceActor: input.sourceActor }, authority, agent: { ...agent, visibility },
       bindingId: prepared.bindingId, organizationId: actor.organizationId,
       scopeUserId: '', teamId: actor.teamId, config })
     await tx.agent.update({ where: { id: agent.id }, data: { provider: active.provider,

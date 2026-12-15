@@ -302,7 +302,7 @@
     "computer": {
       "title": "Farlo girare su Codex o Claude Code sul tuo computer",
       "intro": "Se Codex o Claude Code sono installati e hai effettuato l’accesso su un computer collegato a Nessie, il tuo agente può rispondere tramite quel programma. L’agente conserva in Nessie le proprie istruzioni, strumenti e conversazioni; il programma sul tuo computer scrive ogni risposta, usando il tuo piano personale di OpenAI o Anthropic.",
-      "before": "Prima di iniziare: installa Nessie Computer su quel computer e collegalo a questo team (vedi <computers>Nessie Computer</computers>), e accedi lì a Codex o Claude Code. Nessie Computer offre da sé ogni programma con accesso effettuato al team; il suo interruttore nella scheda IA è attivo a meno che tu non lo abbia disattivato.",
+      "before": "Prima di iniziare: installa Nessie Computer su quel computer e collegalo a questo team (vedi <computers>Nessie Computer</computers>), e accedi lì a Codex o Claude Code.",
       "steps": [
         "Apri la scheda <strong>Informazioni</strong> dell’agente e vai su <strong>Modello</strong>.",
         "In <strong>I tuoi computer</strong>, scegli <strong>Codex su</strong> oppure <strong>Claude Code su</strong>, seguito dal nome del computer.",
@@ -317,7 +317,7 @@
       ],
       "notes": [
         "Prompt e risposte non restano sul tuo computer: vanno a OpenAI (Codex) o Anthropic (Claude Code) secondo il tuo piano personale. Nessie non applica alcun costo di inferenza e non usa crediti del team per questi.",
-        "Solo il proprietario del computer può sceglierlo, per i propri agenti. Su un agente del team, i colleghi possono parlare con l’agente sul tuo computer solo finché condividi quel computer con tutto il team.",
+        "Solo il proprietario del computer può sceglierlo, per i propri agenti.",
         "Il programma non esegue mai da solo gli strumenti. Li propone, e Nessie li esegue con i permessi dell’agente, come per qualsiasi altro modello.",
         "Non ti viene chiesta una finestra di contesto: il programma la gestisce da solo."
       ]

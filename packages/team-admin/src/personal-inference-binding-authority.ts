@@ -1,3 +1,4 @@
+import { readTeamCodexApproval } from './team-codex.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { canonicalExecutorJson, UoaSessionIdentitySchema, type UoaSessionIdentity, type PersonalInferencePrincipal } from '@nessie/schemas'
@@ -16,7 +17,8 @@ export type LocalInferenceSelectionAuthorityInput = {
 }
 declare const selectionBrand: unique symbol
 export type PreparedLocalInferenceSelectionAuthority = { readonly [selectionBrand]: true }
-type Retained = { binding: string; bindingId?: string; epoch: number; scope?: HumanAuthorityScope;
+type Retained = {
+  teamApproval?: string | null; binding: string; bindingId?: string; epoch: number; scope?: HumanAuthorityScope;
   admission?: HumanAuthorityAdmission; receipt?: HumanAuthorityReceipt; host?: PreparedPersonalInferenceHost }
 const selections = new WeakMap<PreparedLocalInferenceSelectionAuthority, Retained>()
 const binding = (input: LocalInferenceSelectionAuthorityInput) => canonicalExecutorJson({
@@ -63,14 +65,18 @@ export async function prepareLocalInferenceSelectionAuthority(prisma: PrismaClie
     userId: input.editorUserId })).status !== 'allowed') throw new Error('CHATGPT_OWNER_UNAVAILABLE')
   const host = await prisma.localInferenceHost.findFirst({ where: { id: input.hostId,
     organizationId: input.organizationId, custodianUserId: input.editorUserId, revokedAt: null },
-      select: { role: true } })
+      select: { role: true, cliEngine: true, cliProfileId: true } })
   if (!host) throw new Error('CHATGPT_HOST_UNAVAILABLE')
+  const teamApproval = host.role === 'local_cli' && host.cliEngine === 'codex' && host.cliProfileId
+    && input.teamId && source.scope
+    ? await readTeamCodexApproval(prisma, { organizationId: input.organizationId, teamId: input.teamId }) : null
   const hostReceipt = host.role === 'chatgpt' ? input.config && input.teamId
     ? await preparePersonalInferenceHostPrincipal(prisma, { config: input.config, hostId: input.hostId,
       organizationId: input.organizationId, teamId: input.teamId, ownerUserId: input.editorUserId }, deps)
     : (() => { throw new Error('CHATGPT_HOST_UNAVAILABLE') })() : undefined
   const value = Object.freeze(Object.create(null)) as PreparedLocalInferenceSelectionAuthority
-  selections.set(value, { binding: binding(input), bindingId: input.bindingId, epoch: source.epoch, scope: source.scope,
+  selections.set(value, { teamApproval, binding: binding(input), bindingId: input.bindingId, epoch: source.epoch,
+    scope: source.scope,
     admission: deps.humanAuthority, receipt, host: hostReceipt })
   return value
 }
@@ -85,7 +91,9 @@ export async function lockLocalInferenceSelectionAuthority(db: Database,
 /** Local comparisons and custody locks only: an activated editor can never borrow the host proof. */
 export async function consumeLocalInferenceSelectionAuthority(db: Database,
   input: LocalInferenceSelectionAuthorityInput,
-  prepared: PreparedLocalInferenceSelectionAuthority): Promise<{ principal?: PersonalInferencePrincipal; entitlements: Exclude<LiveEntitlements, { kind: 'denied' }> }> {
+  prepared: PreparedLocalInferenceSelectionAuthority): Promise<{
+    teamApproval?: string | null; principal?: PersonalInferencePrincipal
+    entitlements: Exclude<LiveEntitlements, { kind: 'denied' }> }> {
   const retained = selections.get(prepared)
   if (!retained || retained.binding !== binding(input) || retained.bindingId && retained.bindingId !== input.bindingId) throw new Error('CHATGPT_AUTHORITY_CHANGED')
   const source = await editorSource(db, input)
@@ -103,7 +111,7 @@ export async function consumeLocalInferenceSelectionAuthority(db: Database,
     if (local.status !== 'allowed') throw new Error('CHATGPT_OWNER_UNAVAILABLE')
     entitlements = local.entitlements
   }
-  if (!retained.host) return { entitlements }
+  if (!retained.host) return { entitlements, teamApproval: retained.teamApproval }
   if (!input.config || !input.teamId) throw new Error('CHATGPT_HOST_UNAVAILABLE')
   return { entitlements, principal: await consumePersonalInferenceHostPrincipal(db, { config: input.config,
     hostId: input.hostId,

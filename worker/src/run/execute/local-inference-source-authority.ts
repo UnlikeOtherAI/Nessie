@@ -38,7 +38,8 @@ export async function prepareRunLocalInferenceSource(deps: ExecutionDependencies
       if (input.boardResearch) await consumeBoardResearchLocalAuthority(tx, input.boardResearch, context)
       else if (runProof) await consumePersonalInferenceRunAuthority(tx, runProof)
       if (input.teamShare && !await localInferenceTeamShareAllows(tx, { agentId: input.teamShare.agentId,
-        hostId: input.teamShare.hostId, organizationId: scope.organizationId, teamId: input.teamId })) return false
+        hostId: input.teamShare.hostId, organizationId: scope.organizationId, teamId: input.teamId,
+        bindingId: input.bindingId, preparedApproval: live.teamApproval ?? null })) return false
       return !await personalInferenceScopePolicyRefusal(tx, { organizationId: scope.organizationId,
         teamId: input.teamId, ownerUserId: input.ownerUserId, entitlements: live.entitlements })
     } catch (error) {

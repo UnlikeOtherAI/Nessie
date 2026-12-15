@@ -302,7 +302,7 @@
     "computer": {
       "title": "Executa'l amb Codex o Claude Code al teu ordinador",
       "intro": "Si Codex o Claude Code està instal·lat i amb sessió iniciada en un ordinador que has vinculat a Nessie, el teu agent pot respondre amb ell. L'agent manté les seves instruccions, eines i converses a Nessie; el programa del teu ordinador escriu cada resposta, fent servir el teu propi pla d'OpenAI o d'Anthropic.",
-      "before": "Abans de començar: instal·la Nessie Computer en aquest ordinador i connecta'l a aquest equip (consulta <computers>Nessie Computer</computers>), i inicia sessió a Codex o Claude Code allà. Nessie Computer ofereix per si mateix cada programa amb sessió iniciada a l'equip; l'interruptor de la pestanya IA està activat tret que l'haguis desactivat.",
+      "before": "Abans de començar: instal·la Nessie Computer en aquest ordinador i connecta'l a aquest equip (consulta <computers>Nessie Computer</computers>), i inicia sessió a Codex o Claude Code allà.",
       "steps": [
         "Obre la pestanya <strong>Quant a</strong> de l’agent i ves a <strong>Model</strong>.",
         "A <strong>Els teus ordinadors</strong>, tria <strong>Codex a</strong> o <strong>Claude Code a</strong> seguit del nom de l'ordinador.",
@@ -317,7 +317,7 @@
       ],
       "notes": [
         "Les instruccions i les respostes no es queden al teu ordinador: van a OpenAI (Codex) o a Anthropic (Claude Code) segons el teu propi pla. Nessie no afegeix cap tarifa d'inferència i no fa servir crèdits d'equip per a aquestes peticions.",
-        "Només el propietari de l'ordinador el pot triar, per als seus propis agents. En un agent d'equip, els companys només poden parlar amb l'agent al teu ordinador mentre hi comparteixis l'ordinador amb tot l'equip.",
+        "Només el propietari de l'ordinador el pot triar, per als seus propis agents.",
         "El programa mai no executa eines per si mateix. Les proposa, i Nessie les executa amb els permisos propis de l'agent, igual que amb qualsevol altre model.",
         "No se't demana cap finestra de context: el programa la gestiona per si mateix."
       ]

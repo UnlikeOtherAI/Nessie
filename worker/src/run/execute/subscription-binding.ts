@@ -64,6 +64,10 @@ export const resolveRunSubscriptionBinding = async (
   context: RunContext,
 ): Promise<RunSubscriptionResolution> => {
   const organizationId = context.channel.organizationId
+  if (!context.agent.systemManaged && context.agent.visibility === 'team'
+    && (context.run.modelSubscriptionId || looksLikeSubscriptionProviderColumn(context.agent.provider))) {
+    return { kind: 'unavailable', reason: 'A team agent cannot use a personal subscription' }
+  }
   const predecessorId = context.run.continuationOfRunId ?? context.run.restartOfRunId
   if (predecessorId && !context.run.modelSubscriptionId) {
     const parent = await deps.prisma.run.findUnique({ where: { id: predecessorId },

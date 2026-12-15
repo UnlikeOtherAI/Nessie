@@ -176,13 +176,16 @@ const resolveLocalInferenceBinding = async (
     }
   }
   const teamId = context.channel.owningTeamId ?? context.channel.teamId
-  // A teammate asking a team agent whose model runs on its owner's computer
-  // may use it only while that computer is shared with everyone in this team.
+  // Local weights require the computer share when a teammate asks.
   const requesterUserId = boardResearch?.sponsorUserId ?? runRequesterUserId(context)
-  const teamShare = requesterUserId && requesterUserId !== ownerUserId && !context.agent.systemManaged
-    ? { agentId: context.agent.id, hostId: binding.hostId, requesterUserId } : undefined
+  // A team CLI binding must be approved even for the owner, a retry, or an unattended trigger.
+  const teamCli = host.role === 'local_cli' && context.agent.visibility === 'team'
+  const teamShare = !context.agent.systemManaged && (teamCli || requesterUserId && requesterUserId !== ownerUserId)
+    ? { agentId: context.agent.id, hostId: binding.hostId, requesterUserId: requesterUserId ?? ownerUserId } : undefined
   if (teamShare && !await localInferenceTeamShareAllows(deps.prisma, { agentId: teamShare.agentId,
-    hostId: teamShare.hostId, organizationId: context.channel.organizationId, teamId })) {
+    hostId: teamShare.hostId, bindingId: binding.id, organizationId: context.channel.organizationId, teamId })) {
+    if (teamCli) return { kind: 'unavailable', reason: 'This agent needs an approved team Codex connection',
+      remedy: 'choose-again' }
     return { kind: 'unavailable', reason: 'This agent’s model runs on a computer that is not shared with this team',
       remedy: 'share' }
   }

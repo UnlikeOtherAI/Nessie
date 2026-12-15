@@ -403,6 +403,15 @@ export const useAgentAutosave = ({
   return {
     assistantActions,
     edit,
+    removeComputerModel: async () => {
+      if (!agent || modelOnly || agent.visibility !== 'team' || !agent.localInferenceBindingId) return
+      await updateAgent({ agentId: agent.id, localInferenceBindingId: null })
+      const fields = modelState({ provider: 'local/ollama', model: '' })
+      binding.current = null
+      stored.current = { ...stored.current, ...fields }
+      unpropose('model')
+      dispatch({ fields, type: 'restore_fields' })
+    },
     /** The assistant's unsaved changes, by field, and the two answers to them. */
     proposal: {
       apply: () => {

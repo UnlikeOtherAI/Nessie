@@ -1,27 +1,41 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 
+import { readTeamCodexApproval, teamCodexGrantsMatch, teamCodexPairingMatches } from './team-codex.js'
+
 type Database = PrismaClient | Prisma.TransactionClient
 
 /**
  * Whether a teammate's run may use the agent's local model: the agent is
- * team-visible in `teamId` and owned by the computer's custodian, the host is
- * a physical local-weights host or a Claude Code/Codex engine on it, and its
- * computer is shared for use with everyone in that team
- * (`ExecutorTeamAccess.everyone`). The share is the machine owner's
- * authorization; this reads it live on every call and never caches it. A
- * personal ChatGPT host is never shared.
+ * team-visible in `teamId` and owned by the computer's custodian.
+ * Local weights use the computer share. Codex instead needs two explicit
+ * grants on the current binding. No computer ACL can authorize a personal plan.
  */
 export const localInferenceTeamShareAllows = async (db: Database, input: {
   agentId: string; hostId: string; organizationId: string; teamId: string
+  preparedApproval?: string | null; bindingId?: string
 }): Promise<boolean> => {
   const [agent, host] = await Promise.all([
     db.agent.findFirst({ where: { id: input.agentId, organizationId: input.organizationId, deletedAt: null,
-      systemManaged: false, visibility: 'team', teamId: input.teamId }, select: { ownerUserId: true } }),
+      systemManaged: false, visibility: 'team', teamId: input.teamId },
+      select: { ownerUserId: true, localInferenceBindingId: true } }),
     db.localInferenceHost.findFirst({ where: { id: input.hostId, organizationId: input.organizationId,
       role: { in: ['local_weights', 'local_cli'] }, revokedAt: null },
-    select: { custodianUserId: true, executorId: true } }),
+    select: { custodianUserId: true, executorId: true, cliEngine: true, cliProfileId: true, role: true, inventory: true,
+      cliWithdrawnAt: true, pausedAt: true } }),
   ])
   if (!agent?.ownerUserId || !host?.executorId || agent.ownerUserId !== host.custodianUserId) return false
+  if (host.role === 'local_cli') {
+    if (!agent.localInferenceBindingId || host.pausedAt || host.cliWithdrawnAt
+      || (input.bindingId && agent.localInferenceBindingId !== input.bindingId)) return false
+    const binding = await db.agentLocalInferenceBinding.findFirst({ where: {
+      id: agent.localInferenceBindingId, hostId: input.hostId, organizationId: input.organizationId,
+      agentId: input.agentId, status: 'active', scopeUserId: '', preparedEditorUserId: agent.ownerUserId,
+    }, select: { modelName: true, manifestDigest: true, capabilitySnapshot: true } })
+    if (!binding || !await teamCodexPairingMatches(db, { ...input, ownerUserId: agent.ownerUserId,
+      executorId: host.executorId })) return false
+    const live = input.preparedApproval === undefined ? await readTeamCodexApproval(db, input) : input.preparedApproval
+    return teamCodexGrantsMatch(host, binding, live)
+  }
   const executor = await db.executor.findFirst({ where: { id: host.executorId, organizationId: input.organizationId,
     pairingOwnerUserId: host.custodianUserId, removedAt: null, status: { not: 'revoked' },
     teamAccess: { teamId: input.teamId, everyone: true } }, select: { id: true } })

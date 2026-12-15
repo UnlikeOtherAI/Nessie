@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
-import { prepareLocalInferenceSelectionAuthority, consumeLocalInferenceSelectionAuthority,
+import { teamCodexProfile, teamCodexPairingMatches,
+  prepareLocalInferenceSelectionAuthority, consumeLocalInferenceSelectionAuthority,
   lockLocalInferenceSelectionAuthority,
   type PreparedLocalInferenceSelectionAuthority, type PersonalInferenceAuthorityDeps,
   personalInferenceHostSourceIsCurrent, readPersonalConnectionModel, personalConnectionModelMatches } from '@nessie/team-admin'
@@ -129,7 +130,8 @@ export const prepareLocalInferenceBindingInTransaction = async (
       select: {
         authorizationRevision: true, connectionEpoch: true, custodianUserId: true,
         id: true, inventory: true, inventoryObservedAt: true, pausedAt: true,
-        role: true, personalProfileId: true, personalTeamId: true, cliEngine: true, cliWithdrawnAt: true,
+        role: true, personalProfileId: true, personalTeamId: true,
+        cliEngine: true, executorId: true, cliProfileId: true, cliWithdrawnAt: true,
       },
     }),
     tx.user.findUnique({
@@ -225,6 +227,13 @@ export const prepareLocalInferenceBindingInTransaction = async (
     hostId: host.id, organizationId: input.organizationId, ownerUserId: editor.id,
   }), model)) throw new LocalInferenceBindingError('MODEL_CONFLICT',
     'The model chosen on this ChatGPT connection changed; refresh and choose again.')
+  const teamCli = host.role === 'local_cli' && !agent.systemManaged && agent.visibility === 'team'
+  const cliTeamGrant = teamCli ? teamCodexProfile(host, input) : null
+  if (teamCli && (!cliTeamGrant || !liveAuthority.teamApproval || !host.executorId || !agent.teamId
+    || agent.teamId !== input.selectedTeamId || !await teamCodexPairingMatches(tx, {
+      organizationId: input.organizationId, ownerUserId, teamId: agent.teamId, executorId: host.executorId }))) {
+    throw new LocalInferenceBindingError('POLICY_DENIED', 'Choose a Codex API profile approved for this team.')
+  }
   const version = await policyVersion(tx, input.organizationId)
   const binding = await tx.agentLocalInferenceBinding.create({
     data: {
@@ -234,6 +243,9 @@ export const prepareLocalInferenceBindingInTransaction = async (
       agentEditRevision: agent.updatedAt,
       agentId: agent.id,
       capabilitySnapshot: {
+        ...(cliTeamGrant && liveAuthority.teamApproval ? {
+          cliTeamGrant, uoaTeamGrant: liveAuthority.teamApproval,
+        } : {}),
         capabilities: model.capabilities,
         reportedAt: model.reportedAt,
         ...(model.providerModelId ? { providerModelId: model.providerModelId } : {}),
