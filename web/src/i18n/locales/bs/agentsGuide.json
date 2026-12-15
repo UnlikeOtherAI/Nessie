@@ -301,7 +301,7 @@
     "computer": {
       "title": "Pokrenite ga na Codexu ili Claude Codeu na svom računaru",
       "intro": "Ako su Codex ili Claude Code instalirani i prijavljeni na računaru koji ste uparili s Nessiejem, vaš agent može odgovarati pomoću njega. Vaš agent svoja uputstva, alate i razgovore čuva u Nessieju; program na vašem računaru piše svaki odgovor, koristeći vaš vlastiti plan kod OpenAI-ja ili Anthropica.",
-      "before": "Prije nego što počnete: instalirajte Nessie Computer na tom računaru i povežite ga s ovim timom (pogledajte <computers>Nessie Computer</computers>), te se tamo prijavite u Codex ili Claude Code. Nessie Computer sam nudi svaki prijavljeni program timu; njegov prekidač u kartici AI je uključen dok ga ne isključite.",
+      "before": "Prije nego što počnete: instalirajte Nessie Computer na tom računaru i povežite ga s ovim timom (pogledajte <computers>Nessie Computer</computers>), te se tamo prijavite u Codex ili Claude Code.",
       "steps": [
         "Otvorite karticu <strong>O agentu</strong> i idite na <strong>Model</strong>.",
         "Pod <strong>Vaši računari</strong> izaberite <strong>Codex na</strong> ili <strong>Claude Code na</strong>, a zatim ime računara.",
@@ -316,7 +316,7 @@
       ],
       "notes": [
         "Upiti i odgovori ne ostaju na vašem računaru: idu kod OpenAI-ja (Codex) ili Anthropica (Claude Code) prema vašem vlastitom planu. Nessie za njih ne naplaćuje naknadu za zaključivanje i ne troši kredite tima.",
-        "Samo vlasnik računara može ga izabrati, za vlastite agente. Kod agenta tima, članovi tima mogu razgovarati s agentom na vašem računaru samo dok dijelite taj računar sa svim članovima tima.",
+        "Samo vlasnik računara može ga izabrati, za vlastite agente.",
         "Program sam nikad ne pokreće alate. On ih predlaže, a Nessie ih pokreće s dozvolama agenta, kao i kod bilo kog drugog modela.",
         "Ne traži se od vas prozor konteksta: program ga sam upravlja."
       ]

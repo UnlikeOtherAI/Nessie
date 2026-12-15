@@ -301,7 +301,7 @@
     "computer": {
       "title": "Zaženite ga na Codex ali Claude Code na vašem računalniku",
       "intro": "Če sta Codex ali Claude Code nameščena in prijavljena na računalniku, ki ste ga povezali z Nessie, lahko agent odgovarja z njima. Vaš agent navodila, orodja in pogovore hrani v Nessie; program na vašem računalniku napiše vsak odgovor z uporabo vašega lastnega načrta OpenAI ali Anthropic.",
-      "before": "Preden začnete: na tem računalniku namestite Nessie Computer in ga povežite s to ekipo (glejte <computers>Nessie Computer</computers>) ter se tam prijavite v Codex ali Claude Code. Nessie Computer vsak prijavljen program sam ponudi ekipi; njegovo stikalo na zavihku UI je vklopljeno, razen če ste ga izklopili.",
+      "before": "Preden začnete: na tem računalniku namestite Nessie Computer in ga povežite s to ekipo (glejte <computers>Nessie Computer</computers>) ter se tam prijavite v Codex ali Claude Code.",
       "steps": [
         "Odprite zavihek <strong>O agentu</strong> in pojdite na <strong>Model</strong>.",
         "Pod <strong>Vaši računalniki</strong> izberite <strong>Codex na</strong> ali <strong>Claude Code na</strong>, za njim pa ime računalnika.",
@@ -316,7 +316,7 @@
       ],
       "notes": [
         "Pozivi in odgovori ne ostanejo na vašem računalniku: gredo k OpenAI (Codex) ali Anthropic (Claude Code) pod vašim lastnim načrtom. Nessie zanje ne zaračuna pristojbine za sklepanje in ne porablja kreditov ekipe.",
-        "Računalnik lahko izbere samo njegov lastnik, za svoje agente. Pri agentu ekipe lahko sodelavci z agentom na vašem računalniku govorijo samo, dokler z vso ekipo delite ta računalnik.",
+        "Računalnik lahko izbere samo njegov lastnik, za svoje agente.",
         "Program orodij nikoli ne zažene sam. Predlaga jih, Nessie pa jih zažene z lastnimi pravicami agenta, kot pri vsakem drugem modelu.",
         "Ne sprašujemo vas po kontekstnem oknu: program ga upravlja sam."
       ]

@@ -201,7 +201,8 @@ export const activateLocalInferenceBinding = async (
       'A cloud connection cannot activate a physical local model binding.')
   }
   if (host?.role === 'local_cli' && !input.agent.systemManaged && input.agent.visibility !== 'private'
-    && (!input.teamId || input.agent.teamId !== input.teamId || !host.executorId
+    && (input.actor.sourceActor?.actor.actorType !== 'user' || input.actor.sourceActor.actor.actorId !== ownerUserId
+      || !input.teamId || input.agent.teamId !== input.teamId || !host.executorId
       || !teamCodexGrantsMatch(host, binding, originalAuthority.teamApproval)
       || !await teamCodexPairingMatches(tx, { organizationId: input.organizationId, teamId: input.teamId,
         ownerUserId: input.actor.userId, executorId: host.executorId }))) {

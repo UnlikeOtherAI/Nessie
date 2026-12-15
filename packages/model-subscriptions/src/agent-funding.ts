@@ -50,7 +50,7 @@ export const assertAgentModelFunding = async (
   if (!agent.systemManaged && (input.pin.privateUserId || agent.modelFundingVersion !== input.pin.version
     || agent.modelSubscriptionId !== input.subscriptionId || agent.model !== input.pin.model
     || agent.provider !== input.pin.provider
-    || (agent.visibility === 'private' && agent.ownerUserId !== input.ownerUserId))) throw refuse()
+    || agent.visibility !== 'private' || agent.ownerUserId !== input.ownerUserId)) throw refuse()
 
   const decision = await input.ownerAuthority()
   if (decision.status !== 'allowed') {

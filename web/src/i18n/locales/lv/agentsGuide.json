@@ -301,7 +301,7 @@
     "computer": {
       "title": "Darbiniet to ar Codex vai Claude Code savā datorā",
       "intro": "Ja Codex vai Claude Code ir instalēts un pieteikts datorā, ko esat savienojis ar Nessie, jūsu aģents var atbildēt ar to. Aģents savus norādījumus, rīkus un sarunas glabā Nessie; programma jūsu datorā raksta katru atbildi, izmantojot jūsu pašu OpenAI vai Anthropic plānu.",
-      "before": "Pirms sākat: instalējiet Nessie Computer šajā datorā un savienojiet to ar šo komandu (skatiet <computers>Nessie Computer</computers>) un tur pieteicieties Codex vai Claude Code. Nessie Computer pats piedāvā katru pieteikto programmu komandai; tās slēdzis cilnē AI ir ieslēgts, ja vien to neesat izslēdzis.",
+      "before": "Pirms sākat: instalējiet Nessie Computer šajā datorā un savienojiet to ar šo komandu (skatiet <computers>Nessie Computer</computers>) un tur pieteicieties Codex vai Claude Code.",
       "steps": [
         "Atveriet aģenta cilni <strong>Par</strong> un dodieties uz <strong>Modelis</strong>.",
         "Zem <strong>Jūsu datori</strong> izvēlieties <strong>Codex šajā</strong> vai <strong>Claude Code šajā</strong>, kam seko datora nosaukums.",
@@ -316,7 +316,7 @@
       ],
       "notes": [
         "Uzvednes un atbildes nepaliek jūsu datorā: tās nonāk pie OpenAI (Codex) vai Anthropic (Claude Code) saskaņā ar jūsu pašu plānu. Nessie par tām neiekasē nekādu maksu un neizmanto komandas kredītus.",
-        "Datoru var izvēlēties tikai tā īpašnieks saviem aģentiem. Komandas aģentā kolēģi var sazināties ar aģentu jūsu datorā tikai tik ilgi, kamēr jūs koplietojat šo datoru ar visiem komandas dalībniekiem.",
+        "Datoru var izvēlēties tikai tā īpašnieks saviem aģentiem.",
         "Programma pati nekad neizpilda rīkus. Tā tos piedāvā, un Nessie tos izpilda ar aģenta paša tiesībām, kā jebkuram citam modelim.",
         "Jums nejautā konteksta logu: programma to pārvalda pati."
       ]

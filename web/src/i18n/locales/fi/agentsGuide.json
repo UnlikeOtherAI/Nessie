@@ -301,7 +301,7 @@
     "computer": {
       "title": "Aja se Codexilla tai Claude Codella tietokoneellasi",
       "intro": "Jos Codex tai Claude Code on asennettu ja kirjauduttu sisään tietokoneella, jonka yhdistit Nessieen, agenttisi voi vastata sillä. Agentti säilyttää ohjeensa, työkalunsa ja keskustelunsa Nessiessä; tietokoneellasi oleva ohjelma kirjoittaa jokaisen vastauksen omalla OpenAI- tai Anthropic-tilauksellasi.",
-      "before": "Ennen kuin aloitat: asenna Nessie Computer sille tietokoneelle ja yhdistä se tähän tiimiin (katso <computers>Nessie Computer</computers>), ja kirjaudu Codexiin tai Claude Codeen siellä. Nessie Computer tarjoaa jokaisen sisäänkirjautuneen ohjelman tiimille itse; sen kytkin Tekoäly-välilehdellä on päällä, ellet ole kytkenyt sitä pois.",
+      "before": "Ennen kuin aloitat: asenna Nessie Computer sille tietokoneelle ja yhdistä se tähän tiimiin (katso <computers>Nessie Computer</computers>), ja kirjaudu Codexiin tai Claude Codeen siellä.",
       "steps": [
         "Avaa agentin <strong>Tietoja</strong>-välilehti ja siirry kohtaan <strong>Malli</strong>.",
         "Kohdassa <strong>Sinun tietokoneesi</strong> valitse <strong>Codex koneella</strong> tai <strong>Claude Code koneella</strong> ja tietokoneen nimi.",
@@ -316,7 +316,7 @@
       ],
       "notes": [
         "Kehotteet ja vastaukset eivät jää tietokoneellesi: ne menevät OpenAI:lle (Codex) tai Anthropicille (Claude Code) omalla tilauksellasi. Nessie ei peri päättelymaksua niistä eikä käytä niihin tiimin krediittejä.",
-        "Vain tietokoneen omistaja voi valita sen omille agenteilleen. Tiimin agentilla tiimiläiset voivat puhua agentille tietokoneellasi vain, kun jaat sen koko tiimin kanssa.",
+        "Vain tietokoneen omistaja voi valita sen omille agenteilleen.",
         "Ohjelma ei koskaan aja työkaluja itse. Se ehdottaa niitä, ja Nessie ajaa ne agentin omilla oikeuksilla, kuten minkä tahansa muun mallin kanssa.",
         "Sinulta ei kysytä kontekstin ikkunaa: ohjelma hallitsee sen itse."
       ]

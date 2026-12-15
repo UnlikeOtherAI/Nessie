@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
 
 import { AgentModelOptionSchema } from '@nessie/schemas'
-import { localInferenceTeamShareAllows } from '@nessie/team-admin'
+import { localInferenceTeamShareAllows, teamCodexProfile, updateAgentRecord } from '@nessie/team-admin'
 
 import { listLocalInferenceModelOptions } from '../src/services/local-inference-model-options.js'
 import { enterModelContext, LocalModelContextError } from '../src/services/local-inference-model-context.js'
@@ -11,6 +11,21 @@ import { codexModel, DIGEST, seedCliWorld } from './local-cli-host.fixture.js'
 
 /** A personal CLI session stays private regardless of the computer's ACL. */
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+test('only a ready named Codex API profile can advertise consent for its exact digest', () => {
+  const cliProfileId = randomUUID()
+  const cliTeamGrant = randomUUID()
+  const model = { ...codexModel(), name: 'cli:codex:' + cliProfileId, cliTeamGrant }
+  const host = { cliEngine: 'codex', cliProfileId, executorId: randomUUID(), inventory: [model] }
+  const selection = { modelName: model.name, manifestDigest: DIGEST }
+  assert.equal(teamCodexProfile(host, selection), cliTeamGrant)
+  assert.equal(teamCodexProfile({ ...host, cliProfileId: null }, selection), null)
+  assert.equal(teamCodexProfile({ ...host, cliEngine: 'claude-code' }, selection), null)
+  assert.equal(teamCodexProfile({ ...host, inventory: [{ ...model, cliTeamGrant: undefined }] }, selection), null)
+  assert.equal(teamCodexProfile({ ...host, inventory: [{ ...model, cliEngineState: 'signed_out' }] }, selection), null)
+  assert.equal(teamCodexProfile(host, { ...selection, manifestDigest: 'a'.repeat(64) }), null)
+  assert.equal(teamCodexProfile(host, { ...selection, modelName: 'cli:codex' }), null)
+})
 
 const withCodex = async (t: TestContext) => {
   // A native install decides entitlement from the local membership row.
@@ -149,6 +164,22 @@ dbTest('a private computer can serve exactly one approved binding without sharin
   assert.equal(await allows(null), false)
   assert.equal(await allows(randomUUID()), false)
   assert.equal(await allows(uoaTeamGrant, randomUUID()), false)
-  await w.heartbeat({ ...model, cliTeamGrant: randomUUID() } as typeof model)
+  const rotated = { ...model, cliTeamGrant: randomUUID() }
+  await w.heartbeat(rotated)
   assert.equal(await allows(uoaTeamGrant), false)
+  await w.heartbeat(model)
+  // The editor can remove the connection without knowing a host id or possessing its credentials.
+  const editor = { organizationId: w.organizationId, userId: w.teammateId, teamId: w.team.id }
+  const change = (localInferenceBindingId: string | null) =>
+    updateAgentRecord(w.prisma, agent.id, editor, { organizationId: w.organizationId, localInferenceBindingId })
+  await w.prisma.team.update({ where: { id: w.team.id }, data: { externalTeamId: null } })
+  await assert.rejects(change(null), { code: 'AGENT_EDIT_OWNER_ONLY' })
+  await w.prisma.organizationMember.updateMany({ where: { organizationId: w.organizationId,
+    userId: w.teammateId }, data: { role: 'admin' } })
+  const removed = await change(null)
+  assert.ok(removed)
+  assert.equal(removed.localInferenceBindingId, undefined)
+  assert.equal((await w.prisma.agentLocalInferenceBinding.findUniqueOrThrow({
+    where: { id: binding.id } })).status, 'revoked')
+  await assert.rejects(change(binding.id), { code: 'AGENT_LOCAL_BINDING_CONFLICT' })
 })

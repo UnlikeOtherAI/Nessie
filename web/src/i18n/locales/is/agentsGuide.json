@@ -301,7 +301,7 @@
     "computer": {
       "title": "Keyrðu hann á Codex eða Claude Code á tölvunni þinni",
       "intro": "Ef Codex eða Claude Code er uppsett og innskráð á tölvu sem þú paraðir við Nessie getur umboðsmaðurinn svarað með því. Umboðsmaðurinn geymir fyrirmæli sín, verkfæri og samtöl í Nessie; forritið á tölvunni skrifar hvert svar, með þinni eigin OpenAI- eða Anthropic-áskrift.",
-      "before": "Áður en þú byrjar: settu upp Nessie Computer á tölvunni og tengdu hana við þetta teymi (sjá <computers>Nessie Computer</computers>), og skráðu þig inn í Codex eða Claude Code þar. Nessie Computer býður hverju innskráðu forriti til teymisins af sjálfu sér; rofinn í flipanum Gervigreind er kveiktur nema þú hafir slökkt á honum.",
+      "before": "Áður en þú byrjar: settu upp Nessie Computer á tölvunni og tengdu hana við þetta teymi (sjá <computers>Nessie Computer</computers>), og skráðu þig inn í Codex eða Claude Code þar.",
       "steps": [
         "Opnaðu flipann <strong>Um</strong> hjá umboðsmanninum og farðu í <strong>Líkan</strong>.",
         "Undir <strong>Tölvurnar þínar</strong> velurðu <strong>Codex á</strong> eða <strong>Claude Code á</strong> og síðan nafn tölvunnar.",
@@ -316,7 +316,7 @@
       ],
       "notes": [
         "Fyrirspurnir og svör verða ekki eftir á tölvunni þinni: þau fara til OpenAI (Codex) eða Anthropic (Claude Code) samkvæmt þinni eigin áskrift. Nessie tekur ekkert ályktunargjald og notar engar einingar teymisins fyrir þau.",
-        "Aðeins eigandi tölvunnar getur valið hana, fyrir sína eigin umboðsmenn. Á umboðsmanni teymisins geta liðsfélagar aðeins talað við umboðsmanninn á tölvunni þinni á meðan þú deilir henni með öllu teyminu.",
+        "Aðeins eigandi tölvunnar getur valið hana, fyrir sína eigin umboðsmenn.",
         "Forritið keyrir aldrei verkfæri sjálft. Það leggur þau til, og Nessie keyrir þau með eigin heimildum umboðsmannsins, eins og með hvaða annað líkan sem er.",
         "Þú ert ekki beðinn um samhengisglugga: forritið sér um sinn eigin."
       ]

@@ -301,7 +301,7 @@
     "computer": {
       "title": "Laat hem draaien op Codex of Claude Code op je computer",
       "intro": "Als Codex of Claude Code is geïnstalleerd en aangemeld op een computer die je aan Nessie hebt gekoppeld, kan je agent daarmee antwoorden. Je agent bewaart zijn instructies, tools en gesprekken in Nessie; het programma op je computer schrijft elk antwoord, met je eigen OpenAI- of Anthropic-abonnement.",
-      "before": "Voordat je begint: installeer Nessie Computer op die computer en koppel die aan dit team (zie <computers>Nessie Computer</computers>), en meld je daar aan bij Codex of Claude Code. Nessie Computer biedt elk aangemeld programma vanzelf aan het team aan; de schakelaar op het tabblad AI staat aan tenzij je die hebt uitgezet.",
+      "before": "Voordat je begint: installeer Nessie Computer op die computer en koppel die aan dit team (zie <computers>Nessie Computer</computers>), en meld je daar aan bij Codex of Claude Code.",
       "steps": [
         "Open het tabblad <strong>Info</strong> van de agent en ga naar <strong>Model</strong>.",
         "Kies onder <strong>Jouw computers</strong> <strong>Codex op</strong> of <strong>Claude Code op</strong>, gevolgd door de naam van de computer.",
@@ -316,7 +316,7 @@
       ],
       "notes": [
         "Prompts en antwoorden blijven niet op je computer: ze gaan naar OpenAI (Codex) of Anthropic (Claude Code) onder je eigen abonnement. Nessie rekent er geen inferentiekosten voor en gebruikt er geen teamcredits voor.",
-        "Alleen de eigenaar van de computer kan hem kiezen, voor zijn eigen agents. Bij een teamagent kunnen teamgenoten alleen met de agent op jouw computer praten zolang je die computer met iedereen in het team deelt.",
+        "Alleen de eigenaar van de computer kan hem kiezen, voor zijn eigen agents.",
         "Het programma voert zelf nooit tools uit. Het stelt ze voor, en Nessie voert ze uit met de eigen rechten van de agent, zoals bij elk ander model.",
         "Je wordt niet gevraagd om een contextvenster: het programma beheert het zelf."
       ]

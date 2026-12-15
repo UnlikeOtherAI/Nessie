@@ -45,7 +45,8 @@ export const createExecutorAgentRecord = async (
       editorUoaIdentity: actor.uoaIdentity,
       organizationId: actor.organizationId, selectedTeamId: actor.teamId,
     }, authority)
-    const active = await activateLocalInferenceBinding(tx, { actor, authority, agent: { ...agent, visibility },
+    const active = await activateLocalInferenceBinding(tx, {
+      actor: { ...actor, sourceActor: input.sourceActor }, authority, agent: { ...agent, visibility },
       bindingId: prepared.bindingId, organizationId: actor.organizationId,
       scopeUserId: '', teamId: actor.teamId, config })
     await tx.agent.update({ where: { id: agent.id }, data: { provider: active.provider,

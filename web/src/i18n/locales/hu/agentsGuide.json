@@ -301,7 +301,7 @@
     "computer": {
       "title": "Futtatás a Codexen vagy a Claude Code-on az Ön számítógépén",
       "intro": "Ha a Codex vagy a Claude Code telepítve van és be van jelentkezve egy olyan számítógépen, amelyet párosított a Nessie-vel, az ügynöke ezzel is válaszolhat. Az ügynök az utasításait, eszközeit és beszélgetéseit a Nessie-ben tartja; a számítógépén futó program írja meg minden válaszát, az Ön saját OpenAI- vagy Anthropic-előfizetését használva.",
-      "before": "Mielőtt elkezdi: telepítse a Nessie Computert arra a számítógépre, és csatlakoztassa a csapathoz (lásd: <computers>Nessie Computer</computers>), és jelentkezzen be ott a Codexbe vagy a Claude Code-ba. A Nessie Computer minden bejelentkezett programot magától felajánl a csapatnak; az MI lapon lévő kapcsoló alapértelmezetten be van kapcsolva, hacsak ki nem kapcsolta.",
+      "before": "Mielőtt elkezdi: telepítse a Nessie Computert arra a számítógépre, és csatlakoztassa a csapathoz (lásd: <computers>Nessie Computer</computers>), és jelentkezzen be ott a Codexbe vagy a Claude Code-ba.",
       "steps": [
         "Nyissa meg az ügynök <strong>Névjegy</strong> lapját, és lépjen a <strong>Modell</strong> részre.",
         "A <strong>Az Ön számítógépei</strong> alatt válassza a <strong>Codex ezen</strong> vagy a <strong>Claude Code ezen</strong> lehetőséget, majd a számítógép nevét.",
@@ -316,7 +316,7 @@
       ],
       "notes": [
         "A kérések és válaszok nem maradnak az Ön számítógépén: az Ön saját előfizetése szerint az OpenAI-hoz (Codex) vagy az Anthropichez (Claude Code) kerülnek. A Nessie ezekért nem számít fel MI-díjat, és nem használ csapatkrediteket.",
-        "Csak a számítógép tulajdonosa választhatja ki saját ügynökeihez. Egy csapatügynöknél a munkatársai csak addig beszélgethetnek az ügynökkel az Ön számítógépén, amíg Ön megosztja azt a csapat minden tagjával.",
+        "Csak a számítógép tulajdonosa választhatja ki saját ügynökeihez.",
         "A program maga sosem futtat eszközöket. Javasolja őket, és a Nessie az ügynök saját jogosultságaival futtatja le, mint bármely más modell esetében.",
         "Nem kérjük Öntől a kontextusablakot: a program maga kezeli a sajátját."
       ]

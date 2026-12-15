@@ -69,8 +69,8 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
       cliEngine: true, cliWithdrawnAt: true } })
   if (!host) return describe('offline', 'needs_reauthorization', revision)
   const ownerViewing = input.callerUserId === ownerUserId && host.custodianUserId === ownerUserId
-  // A teammate sees where the model runs only while its owner shares that
-  // computer with everyone in the selected team; otherwise it is not theirs to use.
+  // Check the team permission before disclosing the computer. CLI profiles
+  // have their own team approval, independent of the computer's access list.
   const teamShared = !personal && !agent.systemManaged && Boolean(input.selectedTeamId)
     && await localInferenceTeamShareAllows(prisma, { agentId: agent.id, hostId: host.id,
       organizationId: input.organizationId, teamId: input.selectedTeamId! })

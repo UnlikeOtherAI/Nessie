@@ -79,6 +79,9 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
     || (!personal && value.provider !== 'local/ollama'))) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: 'A local model must carry its host and manifest.' })
   }
+  if (value.teamCodex && (value.source !== 'local' || value.localCliEngine !== 'codex')) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'Team approval requires a computer Codex profile.' })
+  }
   if (!isLocal && (value.localInferenceHostId || value.localManifestDigest || value.localCliEngine)) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: 'Only a local model may carry local host metadata.' })
   }

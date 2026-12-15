@@ -176,8 +176,7 @@ const resolveLocalInferenceBinding = async (
     }
   }
   const teamId = context.channel.owningTeamId ?? context.channel.teamId
-  // A teammate asking a team agent whose model runs on its owner's computer
-  // may use it only while that computer is shared with everyone in this team.
+  // Local weights require the computer share when a teammate asks.
   const requesterUserId = boardResearch?.sponsorUserId ?? runRequesterUserId(context)
   // A team CLI binding must be approved even for the owner, a retry, or an unattended trigger.
   const teamCli = host.role === 'local_cli' && context.agent.visibility === 'team'

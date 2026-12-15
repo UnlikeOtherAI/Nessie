@@ -301,7 +301,7 @@
     "computer": {
       "title": "Jalankan di Codex atau Claude Code di komputer Anda",
       "intro": "Jika Codex atau Claude Code terpasang dan sudah masuk di komputer yang Anda pasangkan dengan Nessie, agen Anda dapat menjawab dengannya. Agen Anda menyimpan instruksi, alat, dan percakapannya di Nessie; program di komputer Anda menulis setiap balasan, dengan menggunakan paket OpenAI atau Anthropic milik Anda sendiri.",
-      "before": "Sebelum memulai: pasang Nessie Computer di komputer itu dan hubungkan ke tim ini (lihat <computers>Nessie Computer</computers>), lalu masuk ke Codex atau Claude Code di sana. Nessie Computer menawarkan setiap program yang sudah masuk kepada tim secara otomatis; sakelarnya di tab AI aktif kecuali Anda mematikannya.",
+      "before": "Sebelum memulai: pasang Nessie Computer di komputer itu dan hubungkan ke tim ini (lihat <computers>Nessie Computer</computers>), lalu masuk ke Codex atau Claude Code di sana.",
       "steps": [
         "Buka tab <strong>Tentang</strong> agen dan buka <strong>Model</strong>.",
         "Di bawah <strong>Komputer Anda</strong>, pilih <strong>Codex di</strong> atau <strong>Claude Code di</strong> lalu nama komputernya.",
@@ -316,7 +316,7 @@
       ],
       "notes": [
         "Prompt dan balasan tidak tinggal di komputer Anda: prompt dan balasan dikirim ke OpenAI (Codex) atau Anthropic (Claude Code) sesuai paket Anda sendiri. Nessie tidak menambahkan biaya inferensi dan tidak menggunakan kredit tim untuknya.",
-        "Hanya pemilik komputer yang dapat memilihnya, untuk agen miliknya sendiri. Pada agen tim, rekan tim hanya dapat berbicara dengan agen di komputer Anda selama Anda membagikan komputer itu kepada semua orang di tim.",
+        "Hanya pemilik komputer yang dapat memilihnya, untuk agen miliknya sendiri.",
         "Program itu tidak pernah menjalankan alat sendiri. Ia mengusulkannya, dan Nessie menjalankannya dengan izin agen itu sendiri, seperti model lain.",
         "Anda tidak diminta jendela konteks: program itu mengelolanya sendiri."
       ]

@@ -301,7 +301,7 @@
     "computer": {
       "title": "Paleiskite jį Codex ar Claude Code jūsų kompiuteryje",
       "intro": "Jei Codex ar Claude Code įdiegta ir prisijungta kompiuteryje, kurį susiejote su Nessie, jūsų agentas gali atsakyti naudodamas tą programą. Agentas instrukcijas, įrankius ir pokalbius laiko Nessie; programa jūsų kompiuteryje parašo kiekvieną atsakymą, naudodama jūsų pačių OpenAI ar Anthropic planą.",
-      "before": "Prieš pradėdami: įdiekite Nessie Computer tame kompiuteryje ir prijunkite jį prie šios komandos (žr. <computers>Nessie Computer</computers>) bei prisijunkite prie Codex ar Claude Code tame kompiuteryje. Nessie Computer kiekvieną prisijungusią programą pats siūlo komandai; jos jungiklis DI skirtuke įjungtas, nebent jį išjungėte.",
+      "before": "Prieš pradėdami: įdiekite Nessie Computer tame kompiuteryje ir prijunkite jį prie šios komandos (žr. <computers>Nessie Computer</computers>) bei prisijunkite prie Codex ar Claude Code tame kompiuteryje.",
       "steps": [
         "Atidarykite agento skirtuką <strong>Apie</strong> ir eikite į <strong>Modelis</strong>.",
         "Skiltyje <strong>Jūsų kompiuteriai</strong> pasirinkite <strong>Codex kompiuteryje</strong> arba <strong>Claude Code kompiuteryje</strong>, o po to — kompiuterio pavadinimą.",
@@ -316,7 +316,7 @@
       ],
       "notes": [
         "Užklausos ir atsakymai nelieka jūsų kompiuteryje: jie keliauja į OpenAI (Codex) ar Anthropic (Claude Code) pagal jūsų paties planą. Nessie už tai neima DI mokesčio ir nenaudoja komandos kreditų.",
-        "Tik kompiuterio savininkas gali jį pasirinkti savo agentams. Komandos agentui kolegos gali kalbėtis su agentu jūsų kompiuteryje tik tol, kol bendrinate tą kompiuterį su visa komanda.",
+        "Tik kompiuterio savininkas gali jį pasirinkti savo agentams.",
         "Pati programa niekada nevykdo įrankių. Ji juos siūlo, o Nessie juos vykdo su paties agento leidimais, kaip ir su bet kuriuo kitu modeliu.",
         "Kontekstinio lango neklausiama: programa jį valdo pati."
       ]

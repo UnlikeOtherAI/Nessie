@@ -301,7 +301,7 @@
     "computer": {
       "title": "在你电脑上的 Codex 或 Claude Code 中运行",
       "intro": "如果你已在一台与 Nessie 配对的电脑上安装并登录了 Codex 或 Claude Code，你的智能体即可借助它作答。智能体的指令、工具和对话仍保存在 Nessie 中；电脑上的程序使用你自己的 OpenAI 或 Anthropic 套餐，负责写出每一条回复。",
-      "before": "开始之前：请在该电脑上安装 Nessie Computer 并将其连接到此团队（参阅 <computers>Nessie Computer</computers>），并在那里登录 Codex 或 Claude Code。Nessie Computer 会自动将每个已登录的程序提供给团队；其 AI 选项卡中的开关默认开启，除非你将其关闭。",
+      "before": "开始之前：请在该电脑上安装 Nessie Computer 并将其连接到此团队（参阅 <computers>Nessie Computer</computers>），并在那里登录 Codex 或 Claude Code。",
       "steps": [
         "打开智能体的<strong>概览</strong>选项卡，进入<strong>模型</strong>。",
         "在<strong>你的电脑</strong>下，选择<strong>Codex 在</strong>或<strong>Claude Code 在</strong>，后面接上电脑的名称。",
@@ -316,7 +316,7 @@
       ],
       "notes": [
         "提示词和回复不会保存在你的电脑上：它们依据你自己的套餐发送至 OpenAI（Codex）或 Anthropic（Claude Code）。Nessie 不会为此收取推理费用，也不会消耗团队积分。",
-        "只有电脑的所有者可以为其自己的智能体选择该电脑。对于团队智能体，只有在你将该电脑与团队中的所有人共享时，同事才能与你电脑上的智能体交谈。",
+        "只有电脑的所有者可以为其自己的智能体选择该电脑。",
         "程序本身从不运行工具。它只提出使用工具的请求，由 Nessie 以该智能体自己的权限运行，与其他任何模型相同。",
         "你无需设置上下文窗口：由程序自行管理。"
       ]
