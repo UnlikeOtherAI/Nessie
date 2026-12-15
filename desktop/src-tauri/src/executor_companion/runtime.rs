@@ -150,6 +150,9 @@ pub(super) fn verified_runtime(app: &AppHandle) -> Result<VerifiedRuntime, Strin
 
 fn verify_runtime(app: &AppHandle) -> Result<VerifiedRuntime, integrity::RuntimeUnavailable> {
     verified_runtime_directory(app).inspect_err(|failure| {
+        if crate::shell::distribution(std::env::consts::OS, &app.config().identifier) == "appstore" {
+            return;
+        }
         let code = match failure.kind {
             integrity::RuntimeFailureKind::Missing => "missing",
             integrity::RuntimeFailureKind::Unsigned => "unsigned",
@@ -461,7 +464,15 @@ pub fn shutdown(state: &ExecutorCompanionState) {
         capture_fault("executor_daemon", "stop", "state", Level::Error);
         return;
     };
-    for daemon in children.values_mut() { let _ = signal_stop(daemon); }
+    for daemon in children.values_mut() {
+        match daemon.poll() {
+            Ok(Some(status)) => daemon.report_exit(status),
+            _ if !daemon.stopping => {
+                let _ = signal_stop(daemon);
+            }
+            _ => {}
+        }
+    }
     children.clear();
 }
 
