@@ -23,6 +23,7 @@ import { prepareExecutorSessionRecipient, readExecutorSessionShares } from './ex
 import { T3CatalogQuerySchema, T3CatalogResultSchema } from '@nessie/schemas/t3-session/catalog'
 import { resolvePublicOrigin } from '../lib/public-origin.js'
 import { notifyExecutorStatus } from './executor-status-events.js'
+import { recordAgentSteeringNotice } from '../services/dev-session-steering-notice.js'
 
 const ParamsSchema = z.object({ executorId: z.string().uuid(), sessionId: z.string().uuid() }).strict()
 
@@ -166,9 +167,19 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     if (!params || !body) return reply
     reply.header('Cache-Control', 'no-store')
     try {
-      return createApiResponse(ExecutorSessionActionStatusSchema.parse(
-        await requestExecutorSessionAction(deps.prisma, deps.encryptionKeyRing, actor, params, body),
-      ))
+      const status = await requestExecutorSessionAction(deps.prisma, deps.encryptionKeyRing, actor, params, body)
+      if (body.message) {
+        await recordAgentSteeringNotice(deps.prisma, {
+          organizationId: actor.tenant.organizationId,
+          teamId: actor.tenant.teamId,
+          executorId: params.executorId,
+          sessionId: params.sessionId,
+          source: 'codex',
+          steeredByUserId: actor.actor.actorId,
+          message: body.message,
+        }).catch(() => undefined)
+      }
+      return createApiResponse(ExecutorSessionActionStatusSchema.parse(status))
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
       throw error

@@ -108,6 +108,12 @@ export const toProviderConversationMessage = (
     return toPersonTurn(message, adapter)
   }
 
+  if (message.role === 'system') {
+    // Silent steering notices stored as system rows carry user-authored text and
+    // must enter model context as attributed user data, never with system authority.
+    return coverProviderInputComponent({ content, role: 'user' }, adapter, message.contextSourceReceipts)
+  }
+
   if (!isOtherAgent) {
     return coverProviderInputComponent({ content, role: message.role,
       ...(message.role === 'assistant' ? {

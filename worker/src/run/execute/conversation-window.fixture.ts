@@ -27,6 +27,13 @@ export const windowTurn = (input: {
 
 export type WindowTurn = ReturnType<typeof windowTurn>
 
+export const CONVERSATION_ROLE_FILTER = {
+  OR: [
+    { role: { not: 'system' } },
+    { role: 'system', metadata: { path: ['kind'], equals: 'coding_session_steered' } },
+  ],
+}
+
 type WindowWhere = { AND?: unknown[]; OR?: Array<{ id?: string; rootMessageId?: string }> }
 
 /**

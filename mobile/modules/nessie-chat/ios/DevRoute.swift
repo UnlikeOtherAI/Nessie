@@ -14,6 +14,8 @@ enum DevSection: String, CaseIterable {
   case machines
   /// `/dev/computers/:machineId?view=availability`
   case machine
+  /// `/dev/:executorId/:threadId?source=local-t3`
+  case t3Session
 
   static var nativeSections: [String] { allCases.map(\.rawValue) }
 }
@@ -60,6 +62,7 @@ struct DevRoute: Equatable {
     case .sessionLog: return devText("log.title")
     case .machines: return devText("machines.title")
     case .machine: return devText("machines.columns.machine")
+    case .t3Session: return "T3 Session"
     }
   }
 
@@ -83,6 +86,7 @@ struct DevRoute: Equatable {
       (.sessionLog, "/dev/work/:task/sessions/:session"),
       (.machines, "/dev/machines"),
       (.machine, "/dev/computers/:machine"),
+      (.t3Session, "/dev/t3/:machine/:session"),
     ]
     return routes.map { ($0.0, $0.1.split(separator: "/")) }
   }()
@@ -104,6 +108,7 @@ struct DevRoute: Equatable {
     case .ticket, .sessionLog: return query.isEmpty
     case .machines: return onlyView && (view == nil || view == "capacity")
     case .machine: return onlyView && view == "availability"
+    case .t3Session: return query.isEmpty
     }
   }
 }

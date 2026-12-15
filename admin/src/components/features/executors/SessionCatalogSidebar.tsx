@@ -1,16 +1,25 @@
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
-import { nativeSessionCatalogKey, type ExecutorSessionCatalog, type NativeSessionSource } from '@nessie/schemas'
+import {
+  nativeSessionCatalogKey,
+  type ExecutorSessionCatalog,
+  type NativeSessionSource,
+  type T3LocalProjectIconColor,
+  type T3LocalThreadStatus,
+} from '@nessie/schemas'
 import { useLocalT3Sessions } from '../../../facades/executors/local-t3-sessions'
-import { isDesktopApp } from '../../../lib/desktop'
-import { openExternalUrl } from '../../../lib/open-external-url'
-import { recentT3Sessions } from '../../../lib/recent-t3-sessions'
+import { partitionT3Sessions, type T3DisplaySession } from '../../../lib/recent-t3-sessions'
 import { groupDevTasks, type DevTask } from '../../../lib/dev-work'
 import { sessionCatalogPath } from '../../../lib/session-catalog'
-import { DEV_SESSION_ICONS, DevSessionLabel } from '../dev/DevSessionLabel'
+import { localT3SessionPath, T3SessionRowContent, toUnifiedT3Row, type UnifiedSessionRow } from '../dev/T3SessionRow'
 import { DEV_SETTLED_GROUP, DEV_WORKING_GROUP } from '../dev/buildDevMenuModel'
-import { SidebarMenu, type SidebarMenuExpansionController, type SidebarMenuModel,
-  type SidebarMenuGroup, type SidebarMenuItem } from '../../shared/sidebar-menu'
+import {
+  SidebarMenu,
+  type SidebarMenuExpansionController,
+  type SidebarMenuModel,
+  type SidebarMenuGroup,
+  type SidebarMenuItem,
+} from '../../shared/sidebar-menu'
 
 export type SessionCatalogSidebarHost = {
   model: SidebarMenuModel
@@ -20,23 +29,90 @@ export type SessionCatalogSidebarHost = {
 
 type CatalogTask = DevTask & { source: NativeSessionSource }
 
-const taskRow = (
-  task: CatalogTask, now: number, currentPath: string, selectedSource: string | null,
+const SOURCE_BADGE: Record<
+  NativeSessionSource,
+  { monogram: string; color: T3LocalProjectIconColor; provider: string }
+> = {
+  codex: { monogram: 'CX', color: 'emerald', provider: 'codex' },
+  claude: { monogram: 'CL', color: 'orange', provider: 'claudeAgent' },
+  terminal: { monogram: 'SH', color: 'gray', provider: 'terminal' },
+}
+
+const nativeTaskStatus = (task: CatalogTask): T3LocalThreadStatus => {
+  if (task.stage === 'attention') return task.pending?.kind === 'approval' ? 'approval' : 'input'
+  if (task.stage === 'running') return 'working'
+  if (task.status === 'failed') return 'failed'
+  return 'ready'
+}
+
+export const toUnifiedNativeRow = (
+  task: CatalogTask,
+  onSelect: () => void,
+  sourceLabel?: string,
+): UnifiedSessionRow => {
+  const badge = SOURCE_BADGE[task.source]
+  return {
+    id: nativeSessionCatalogKey({ executorId: task.computerId, sessionId: task.id, source: task.source }),
+    title: task.title,
+    machine: task.computer,
+    updatedAt: task.updatedAt,
+    activityAt: task.updatedAt,
+    status: nativeTaskStatus(task),
+    workingStartedAt: task.workingSince,
+    projectMonogram: badge.monogram,
+    projectColor: badge.color,
+    provider: badge.provider,
+    sourceLabel,
+    onSelect,
+  }
+}
+
+const t3SidebarRow = (
+  session: T3DisplaySession,
+  now: number,
+  untitled: string,
+  currentPath: string,
+  slim = false,
+): SidebarMenuItem => {
+  const unified = toUnifiedT3Row(session, { slim, untitled })
+  const to = localT3SessionPath(session.executorId, session.id)
+  return {
+    id: session.url,
+    kind: 'row',
+    label: unified.title,
+    labelNode: <T3SessionRowContent row={unified} now={now} />,
+    selection: currentPath === to.split('?')[0] ? 'current' : undefined,
+    prewarm: to,
+    to,
+  }
+}
+
+const nativeSidebarRow = (
+  task: CatalogTask,
+  now: number,
+  currentPath: string,
+  selectedSource: string | null,
 ): SidebarMenuItem => {
   const identity = { executorId: task.computerId, sessionId: task.id, source: task.source }
   const to = sessionCatalogPath(identity)
   const pending = task.stage === 'attention' ? task.pending : null
+  const unified = toUnifiedNativeRow(task, () => undefined)
   return {
-    id: nativeSessionCatalogKey(identity), kind: 'row', label: task.title,
+    id: nativeSessionCatalogKey(identity),
+    kind: 'row',
+    label: task.title,
     badge: pending?.answerable && !task.shared ? { count: pending.count } : undefined,
-    leading: { icon: DEV_SESSION_ICONS[task.agent] },
-    labelNode: <DevSessionLabel now={now} task={task} />,
+    labelNode: <T3SessionRowContent row={unified} now={now} />,
     selection: currentPath === to.split('?')[0] && (!selectedSource || selectedSource === task.source)
       ? 'current' : undefined,
-    prewarm: to, to,
+    prewarm: to,
+    to,
     testId: `dev-task-${task.source}-${task.computerId}-${task.id}`,
   }
 }
+
+const NATIVE_SOURCES: readonly NativeSessionSource[] = ['codex', 'claude', 'terminal']
+const SIDEBAR_SETTLED_PREVIEW = 15
 
 /** The shared catalog's sidebar presentation keeps the menu's single scroller. */
 export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more }: {
@@ -52,54 +128,121 @@ export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more 
   const { t: common } = useTranslation('common')
   const { pathname, search } = useLocation()
   const selectedSource = new URLSearchParams(search).get('source')
-  const { working, settled } = groupDevTasks(tasks)
-  const renderTask = (task: CatalogTask) => taskRow(task, now, pathname, selectedSource)
-  const groups: SidebarMenuGroup[] = []
+  const untitled = t('localT3.untitled')
+
   const { query: local } = useLocalT3Sessions()
-  const localWorking = local.isSuccess && local.data.some(list =>
-    list.enabled && list.available && list.snapshot?.rows.some(row => row.running))
-  if (local.isSuccess) {
-    const items: SidebarMenuItem[] = recentT3Sessions(local.data).map(row => ({
-      id: row.url, kind: 'row', label: row.title || t('localT3.untitled'), leading: { icon: 'code' },
-      labelNode: <span className="min-w-0">
-        <span className="block truncate">{row.title || t('localT3.untitled')}</span>
-        <span className="block truncate text-xs opacity-75">
-          {row.machine}{row.running ? ' · ' + t('catalog.t3.working') : ''}
-        </span>
-      </span>,
-      onSelect: () => {
-        if (isDesktopApp()) void openExternalUrl(row.url)
-        else window.open(row.url, '_blank', 'noopener,noreferrer')
-      },
+  const t3 = local.isSuccess ? partitionT3Sessions(local.data, now) : null
+  const hasT3 = Boolean(t3 && t3.all.length > 0)
+
+  const nativeBySource = NATIVE_SOURCES
+    .map(source => ({
+      source,
+      rows: tasks
+        .filter(task => task.source === source)
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
     }))
-    if (items.length) {
-      items.push(...local.data.filter(list => list.enabled && list.snapshot?.rows.length).map(list => ({
-        id: 't3-all-' + list.executorId, kind: 'row' as const, label: list.label,
-        to: '/dev/computers/' + list.executorId + '?view=sessions&source=t3',
-      })))
-      groups.push({ id: 'local-t3-recent', header: { label: t('localT3.recent') }, items: { status: 'ready', items } })
+    .filter(entry => entry.rows.length > 0)
+
+  const sourceCount = (hasT3 ? 1 : 0) + nativeBySource.length
+  const groups: SidebarMenuGroup[] = []
+
+  // T3 Code sessions in exact T3 mobile order: Active (top), Working (N), Snoozed (N), Settled (N).
+  if (hasT3 && t3) {
+    if (t3.active.length) {
+      groups.push({
+        id: 't3-active',
+        header: sourceCount > 1 ? { label: t('catalog.sources.t3') } : undefined,
+        items: { status: 'ready', items: t3.active.map(row => t3SidebarRow(row, now, untitled, pathname)) },
+      })
+    }
+    if (t3.working.length) {
+      groups.push({
+        id: 't3-working',
+        header: { label: `${dev('sections.working')} · ${t3.working.length}` },
+        items: { status: 'ready', items: t3.working.map(row => t3SidebarRow(row, now, untitled, pathname)) },
+      })
+    }
+    if (t3.snoozed.length) {
+      groups.push({
+        id: 't3-snoozed',
+        header: { label: `${t('catalog.t3.snoozed')} · ${t3.snoozed.length}`, startsCollapsed: true },
+        items: { status: 'ready', items: t3.snoozed.map(row => t3SidebarRow(row, now, untitled, pathname)) },
+      })
+    }
+    if (t3.settled.length) {
+      groups.push({
+        id: 't3-settled',
+        header: { label: `${dev('sections.settled')} · ${t3.settled.length}`, startsCollapsed: sourceCount > 1 },
+        items: {
+          status: 'ready',
+          items: t3.settled
+            .slice(0, SIDEBAR_SETTLED_PREVIEW)
+            .map(row => t3SidebarRow(row, now, untitled, pathname, true)),
+        },
+      })
     }
   }
-  if (query.isPending || query.isError) groups.push({
-    id: 'session-catalog-state', header: { label: t('sessions.list') },
-    items: query.isError ? { status: 'error', message: t('sessions.error'), retryLabel: common('retry'),
-      onRetry: () => { void query.refetch() } } : { status: 'loading', label: t('sessions.loading') },
-  })
-  else {
+
+  // Native reported sources (Codex, Claude, Terminal):
+  // - Multiple sources -> separate section per source underneath Work, chronologically newest on top.
+  // - Single native-only source -> preserve Working / Settled grouping.
+  if (query.isPending || query.isError) {
+    if (!hasT3) {
+      groups.push({
+        id: 'session-catalog-state',
+        header: { label: t('sessions.list') },
+        items: query.isError
+          ? { status: 'error', message: t('sessions.error'), retryLabel: common('retry'), onRetry: () => { void query.refetch() } }
+          : { status: 'loading', label: t('sessions.loading') },
+      })
+    }
+  } else if (sourceCount > 1) {
+    for (const entry of nativeBySource) {
+      groups.push({
+        id: `dev-source-${entry.source}`,
+        header: { label: `${t(`catalog.sources.${entry.source}`)} · ${entry.rows.length}`, startsCollapsed: hasT3 },
+        items: {
+          status: 'ready',
+          items: entry.rows.map(task => nativeSidebarRow(task, now, pathname, selectedSource)),
+        },
+      })
+    }
+    if (more) {
+      groups.push({
+        id: 'dev-session-pages',
+        items: { status: 'ready', items: [], more: { ...more, label: t('catalog.more') } },
+      })
+    }
+  } else if (!hasT3) {
+    const { working, settled } = groupDevTasks(tasks)
+    const renderTask = (task: CatalogTask) => nativeSidebarRow(task, now, pathname, selectedSource)
     const hasReportedSessions = host.hasComputers && sections.some(section => section.availability === 'reported')
-    if (working.length || (!localWorking && (tasks.length || hasReportedSessions))) groups.push({
-      id: DEV_WORKING_GROUP, header: { label: dev('sections.working') },
-      items: { status: 'ready', items: working.length ? working.map(renderTask) : [
-        { id: 'dev-no-working-sessions', kind: 'note', text: dev('home.nothing'), tone: 'quiet' },
-      ] },
-    })
-    if (settled.length) groups.push({
-      id: DEV_SETTLED_GROUP, header: { label: dev('sections.settled'), startsCollapsed: true },
-      items: { status: 'ready', items: settled.map(renderTask) },
-    })
-    if (more) groups.push({ id: 'dev-session-pages', items: {
-      status: 'ready', items: [], more: { ...more, label: t('catalog.more') },
-    } })
+    if (working.length || tasks.length || hasReportedSessions) {
+      groups.push({
+        id: DEV_WORKING_GROUP,
+        header: { label: dev('sections.working') },
+        items: {
+          status: 'ready',
+          items: working.length
+            ? working.map(renderTask)
+            : [{ id: 'dev-no-working-sessions', kind: 'note', text: dev('home.nothing'), tone: 'quiet' }],
+        },
+      })
+    }
+    if (settled.length) {
+      groups.push({
+        id: DEV_SETTLED_GROUP,
+        header: { label: dev('sections.settled'), startsCollapsed: true },
+        items: { status: 'ready', items: settled.map(renderTask) },
+      })
+    }
+    if (more) {
+      groups.push({
+        id: 'dev-session-pages',
+        items: { status: 'ready', items: [], more: { ...more, label: t('catalog.more') } },
+      })
+    }
   }
+
   return <SidebarMenu expansion={host.expansion} model={{ ...host.model, groups: [...host.model.groups, ...groups] }} />
 }

@@ -4,7 +4,7 @@
  * admin/src/navigation/native-dev-routes.ts; the shell advertises them as
  * `window.__nessieNativeShell.nativeDev`.
  */
-export const DEV_SECTIONS = ['work', 'ticket', 'sessionLog', 'machines', 'machine'] as const
+export const DEV_SECTIONS = ['work', 'ticket', 'sessionLog', 'machines', 'machine', 't3Session'] as const
 export type DevSection = typeof DEV_SECTIONS[number]
 
 export type DevRoute =
@@ -13,6 +13,7 @@ export type DevRoute =
   | { section: 'sessionLog'; taskId: string; sessionId: string }
   | { section: 'machines' }
   | { section: 'machine'; machineId: string }
+  | { section: 't3Session'; executorId: string; threadId: string }
 
 const decode = (segment: string): string => {
   try { return decodeURIComponent(segment) } catch { return segment }
@@ -32,6 +33,9 @@ export function parseDevRoute(address: string): DevRoute | null {
   if (query.some(([name]) => name !== 'view') || query.length > 1) return null
   const view = query[0] ? decode(query[0][1] ?? '') : null
   if (parts[0] !== 'dev') return null
+  if (parts[1] === 't3' && parts.length === 4 && view === null) {
+    return { section: 't3Session', executorId: decode(parts[2]!), threadId: decode(parts[3]!) }
+  }
   if (parts[1] === 'work') {
     if (parts.length === 2) return view === null || view === 'open' || view === 'done'
       ? { section: 'work', done: view === 'done' } : null

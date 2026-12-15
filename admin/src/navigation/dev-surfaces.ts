@@ -60,13 +60,24 @@ export const createDevSurfaces = (devRoot: string): Surface[] => [
   },
   {
     depth: 1,
+    fillsViewport: true,
+    identityOf: (match) => `dev-t3-session:${match[1]}:${match[2]}`,
+    keyScope: () => 'dev-session',
+    parentOf: () => ({ label: 'Back to Work', pathname: devRoot }),
+    pattern: /^\/dev\/t3\/([^/]+)\/([^/]+)$/,
+    root: devRoot,
+    section: 'dev',
+    type: 'detail',
+  },
+  {
+    depth: 1,
     // One watched task swaps for another in place: picking a second row in the
     // list column is not a push, exactly as swapping channels is not.
     fillsViewport: true,
     identityOf: (match) => `dev-session:${match[1]}:${match[2]}`,
     keyScope: () => 'dev-session',
     parentOf: () => ({ label: 'Back to Work', pathname: devRoot }),
-    pattern: /^\/dev\/(?!computers\/|work\/)([^/]+)\/([^/]+)$/,
+    pattern: /^\/dev\/(?!computers\/|work\/|t3\/)([^/]+)\/([^/]+)$/,
     root: devRoot,
     section: 'dev',
     type: 'detail',

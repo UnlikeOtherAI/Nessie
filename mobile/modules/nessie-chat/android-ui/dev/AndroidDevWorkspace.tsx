@@ -1,6 +1,7 @@
 import type { ChatSession } from '../session'
 import { AndroidDevMachine } from './DevMachineScreen'
 import { AndroidDevMachines, AndroidDevSessionLog } from './DevMachinesScreens'
+import { AndroidDevT3SessionDetail } from './DevT3SessionDetailScreen'
 import type { DevAction, Palette } from './DevPrimitives'
 import type { DevRoute } from './devRoutes'
 import { AndroidDevTicket, AndroidDevWork } from './DevWorkScreens'
@@ -21,5 +22,15 @@ export function AndroidDevWorkspace({ api, palette, action, route }: {
       return <AndroidDevSessionLog api={api} palette={palette} action={action} sessionId={route.sessionId} />
     case 'machines': return <AndroidDevMachines api={api} palette={palette} action={action} />
     case 'machine': return <AndroidDevMachine api={api} palette={palette} action={action} machineId={route.machineId} />
+    case 't3Session':
+      return (
+        <AndroidDevT3SessionDetail
+          api={api}
+          palette={palette}
+          action={action}
+          executorId={route.executorId}
+          threadId={route.threadId}
+        />
+      )
   }
 }

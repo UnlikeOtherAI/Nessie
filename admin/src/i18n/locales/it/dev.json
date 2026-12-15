@@ -846,5 +846,56 @@
     "byOpen": "{{name}} ha messo in pausa tutto il lavoro su questa macchina finché qualcuno non lo riprende.",
     "onUntil": "Tutto il lavoro su questa macchina è in pausa fino al {{time}}.",
     "onOpen": "Tutto il lavoro su questa macchina è in pausa finché qualcuno non lo riprende."
+  },
+  "t3Session": {
+    "defaultTitle": "Sessione T3",
+    "back": "Indietro",
+    "close": "Chiudi",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "copyMessage": "Copia messaggio",
+    "copyThreadId": "Copia ID thread",
+    "idCopied": "ID copiato",
+    "send": "Invia",
+    "chooseProvider": "Scegli provider",
+    "availableProviders": "Provider disponibili",
+    "askAnything": "Chiedi qualsiasi cosa",
+    "readOnlyPlaceholder": "Sola lettura — collega un ambiente Dev per guidare",
+    "composerLabel": "Guida o invia un messaggio alla sessione",
+    "shelves": {
+      "working": "In corso",
+      "snoozed": "Posticipate",
+      "settled": "Chiuse",
+      "showMore": "Mostra altri {{count}}"
+    },
+    "drawers": {
+      "terminal": "Terminale",
+      "branches": "Branch",
+      "workspace": "Spazio di lavoro",
+      "terminalTitle": "Terminale · {{machine}}",
+      "branchesTitle": "Branch e Pull Request",
+      "workspaceTitle": "Spazio di lavoro · {{project}}",
+      "workspaceAndFiles": "Spazio di lavoro e file",
+      "sessionFallback": "Sessione",
+      "computerSession": "Computer {{machine}} · Sessione {{id}}",
+      "openComputer": "Apri computer",
+      "openInT3": "Apri in T3 Code",
+      "defaultBranch": "Branch predefinito",
+      "prCount_one": "{{count}} PR",
+      "prCount_other": "{{count}} PR",
+      "noOpenPrs": "Nessuna PR aperta segnalata",
+      "inspectDiffInT3": "Ispeziona diff in T3",
+      "localWorkspace": "Spazio T3 locale",
+      "onMachine": "su {{machine}}",
+      "openFilesInT3": "Apri file in T3"
+    },
+    "steering": {
+      "managedBy": "Gestito da {{agent}} · Guidare qui aggiorna silenziosamente il contesto di {{agent}} senza attivare una risposta.",
+      "connected": "Connesso a {{machine}}. Scrivi qui sotto per guidare questa sessione.",
+      "connectedWithAgent": "Connesso a {{machine}}. Scrivi qui sotto per guidare questa sessione ({{agent}} vedrà l’avviso al prossimo risveglio).",
+      "readOnlyInfo": "Sessione T3 locale su {{machine}}. Collega questo computer come ambiente Dev per vedere la cronologia e guidare da Nessie, oppure aprilo in T3 Code.",
+      "steerTag": "↪ Guida ·",
+      "notified": "· {{agent}} avvisato"
+    }
   }
 }
