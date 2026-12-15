@@ -59,7 +59,8 @@ export const isExpectedMobileFault = (error: unknown, status?: number): boolean 
     if (responseStatus && responseStatus >= 400 && responseStatus < 500) return true
     const message = typeof error === 'string' ? error : details?.message
     if (typeof message !== 'string') return false
-    return /^(?:Network request failed|Failed to fetch|The Internet connection appears to be offline\.?)$/i.test(message)
+    return /^(?:Network request failed|Failed to fetch)$/i.test(message)
+      || /^The Internet connection appears to be offline\.?$/i.test(message)
       || /^(?:the )?user (?:cancelled|canceled|dismissed)\b/i.test(message)
       || /^(?:permission denied|microphone access was denied)\b/i.test(message)
   } catch {
@@ -116,6 +117,7 @@ export const createMobileBeforeSend = (build: MobileBuild, now = Date.now) => {
     // Rebuild from the allowlist. Do not forward contexts, breadcrumbs, spans,
     // native debug images, request data, or error text from the incoming event.
     return {
+      type: undefined,
       event_id: /^[a-f0-9]{32}$/i.test(event.event_id ?? '') ? event.event_id : undefined,
       timestamp: Number.isFinite(event.timestamp) ? event.timestamp : undefined,
       platform: 'javascript',
