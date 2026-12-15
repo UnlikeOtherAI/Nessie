@@ -15,7 +15,7 @@ export const OtherBuildMachines = ({ workers }: { workers: BuildWorker[] }) => {
   const other = workers.filter(worker => !worker.executorId)
   if (!other.length) return null
   return <Section title={t('build.other')} description={t('build.unlinked')}>
-    <DataTable label={t('build.other')} rows={other} rowKey={worker => worker.id} columns={[
+    <DataTable expandable={false} label={t('build.other')} rows={other} rowKey={worker => worker.id} columns={[
       { key: 'name', header: t('machines.columns.machine'), render: worker => worker.label },
       { key: 'builds', header: t('machines.columns.builds'), render: worker => <BuildSummary worker={worker} /> },
     ]} />
