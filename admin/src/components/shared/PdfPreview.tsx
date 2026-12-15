@@ -98,7 +98,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
         worker = new Worker(workerUrl, { type: 'module' })
         worker.addEventListener('error', onWorkerFault)
         worker.addEventListener('messageerror', onWorkerFault)
-        pdfWorker = new pdfjs.PDFWorker({ port: worker })
+        pdfWorker = pdfjs.PDFWorker.create({ port: worker })
         loadingTask = pdfjs.getDocument({ data: bytes, worker: pdfWorker })
         const document = await loadingTask.promise
         if (cancelled || failed) return
