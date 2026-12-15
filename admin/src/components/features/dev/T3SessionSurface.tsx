@@ -322,7 +322,7 @@ export const T3SessionSurface = ({
         {pickerOpen ? (
           <div
             role="menu"
-            className="absolute bottom-[74px] right-4 z-20 max-h-[280px] min-w-[240px] overflow-y-auto rounded-2xl border border-white/15 bg-[#18181b] p-1.5 shadow-2xl"
+            className="absolute bottom-[74px] right-4 z-[var(--layer-popover)] max-h-[280px] min-w-[240px] overflow-y-auto rounded-2xl border border-white/15 bg-[#18181b] p-1.5 shadow-2xl"
           >
             <div className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#71717a]">
               Available providers
