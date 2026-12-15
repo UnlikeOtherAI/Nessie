@@ -132,6 +132,11 @@ uploads their artifacts for `production/publish.py`. Nightly `schedule` runs
 on `main` still execute the full suite including all three Docker images and
 multi-instance smoke.
 
+On Build1, each image job exports its BuildKit cache to a fresh directory.
+It uploads the image before rotating the cache inside the host-mounted cache
+directory. A cache export or rotation failure can leave the next build with a
+colder cache. The publisher still requires the complete set of image artifacts.
+
 Only an owner can push to `main` directly. After such a push the queue checks
 `main` by itself on `queue/full` before it takes any pull request, so the push
 reaches production without one and a failure is `main`'s alone. A `main` that

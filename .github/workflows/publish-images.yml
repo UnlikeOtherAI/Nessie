@@ -112,13 +112,19 @@ jobs:
             echo "TURBO_TEAM=nessie" >> "$GITHUB_ENV"
             echo "TURBO_TOKEN=$token" >> "$GITHUB_ENV"
             echo "enabled=true" >> "$GITHUB_OUTPUT"
-            mkdir -p "/cache/nessie-ci/buildx-${{ matrix.name }}"
-            if [ -f "/cache/nessie-ci/buildx-${{ matrix.name }}/index.json" ]; then
-              echo "cache_from=type=local,src=/cache/nessie-ci/buildx-${{ matrix.name }}" >> "$GITHUB_OUTPUT"
+            cache_dir="/cache/nessie-ci/buildx-${{ matrix.name }}"
+            mkdir -p "$cache_dir"
+            export_dir="$(mktemp -d "${cache_dir}-new-XXXXXXXXXX")"
+            echo "directory=$cache_dir" >> "$GITHUB_OUTPUT"
+            echo "export_directory=$export_dir" >> "$GITHUB_OUTPUT"
+            if [ -f "$cache_dir/current/index.json" ]; then
+              echo "cache_from=type=local,src=$cache_dir/current" >> "$GITHUB_OUTPUT"
+            elif [ -f "$cache_dir/index.json" ]; then
+              echo "cache_from=type=local,src=$cache_dir" >> "$GITHUB_OUTPUT"
             else
               echo "cache_from=" >> "$GITHUB_OUTPUT"
             fi
-            echo "cache_to=type=local,dest=/cache/nessie-ci/buildx-${{ matrix.name }}-new-${{ github.run_id }},mode=max" >> "$GITHUB_OUTPUT"
+            echo "cache_to=type=local,dest=$export_dir,mode=max,ignore-error=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "cache_from=type=gha,scope=${{ matrix.name }}" >> "$GITHUB_OUTPUT"
@@ -140,6 +146,7 @@ jobs:
           driver-opts: network=host
 
       - name: Build ${{ matrix.name }} image
+        id: image
         if: needs.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused != 'true'
         uses: docker/build-push-action@v6
         env:
@@ -169,24 +176,6 @@ jobs:
           cache-from: ${{ steps.local_cache.outputs.cache_from }}
           cache-to: ${{ steps.local_cache.outputs.cache_to }}
 
-      - name: Promote BuildKit NVMe cache and stop local Turbo server
-        if: always() && steps.local_cache.outputs.enabled == 'true'
-        shell: bash
-        run: |
-          if [ -f "$RUNNER_TEMP/local-turbo-cache.pid" ]; then
-            kill "$(cat "$RUNNER_TEMP/local-turbo-cache.pid")" 2>/dev/null || true
-          fi
-          new_dir="/cache/nessie-ci/buildx-${{ matrix.name }}-new-${{ github.run_id }}"
-          cur_dir="/cache/nessie-ci/buildx-${{ matrix.name }}"
-          if [ -d "$new_dir" ] && [ -f "$new_dir/index.json" ]; then
-            rm -rf "${cur_dir}.old"
-            [ -d "$cur_dir" ] && mv "$cur_dir" "${cur_dir}.old" || true
-            mv "$new_dir" "$cur_dir"
-            rm -rf "${cur_dir}.old"
-          else
-            rm -rf "$new_dir"
-          fi
-
       - name: Save production image for gated promotion
         uses: actions/upload-artifact@v4
         with:
@@ -196,3 +185,38 @@ jobs:
           overwrite: true
           compression-level: 1
           retention-days: 3
+
+      - name: Promote BuildKit NVMe cache and stop local Turbo server
+        if: always() && steps.local_cache.outputs.enabled == 'true'
+        continue-on-error: true
+        shell: bash
+        env:
+          CACHE_DIR: ${{ steps.local_cache.outputs.directory }}
+          CACHE_EXPORT: ${{ steps.local_cache.outputs.export_directory }}
+          IMAGE_OUTCOME: ${{ steps.image.outcome }}
+        run: |
+          if [ -f "$RUNNER_TEMP/local-turbo-cache.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/local-turbo-cache.pid")" 2>/dev/null || true
+          fi
+          if [ -z "$CACHE_DIR" ] || [ -z "$CACHE_EXPORT" ]; then
+            exit 0
+          fi
+          if [ "$IMAGE_OUTCOME" != success ] || [ ! -f "$CACHE_EXPORT/index.json" ]; then
+            rm -rf -- "$CACHE_EXPORT"
+            exit 0
+          fi
+          # The mount can be root-owned. Only rotate entries inside it.
+          (
+            flock -x 9
+            current="$CACHE_DIR/current"
+            previous="${CACHE_EXPORT}.previous"
+            if [ -d "$current" ]; then
+              mv -T -- "$current" "$previous"
+            fi
+            if mv -T -- "$CACHE_EXPORT" "$current"; then
+              rm -rf -- "$previous"
+            else
+              if [ -d "$previous" ]; then mv -T -- "$previous" "$current"; fi
+              exit 1
+            fi
+          ) 9>"$CACHE_DIR/.promotion.lock"
