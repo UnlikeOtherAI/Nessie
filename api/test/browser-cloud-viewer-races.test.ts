@@ -156,7 +156,7 @@ test('a Home navigation queued behind a lock is dropped when access changes', as
       return {}
     },
     close: () => undefined,
-    closed: Promise.resolve(),
+    closed: new Promise<void>(() => {}),
     pageSessionId: () => 'page',
     targets: async () => [],
   }

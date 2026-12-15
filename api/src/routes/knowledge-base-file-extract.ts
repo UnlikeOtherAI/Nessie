@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import type { PrismaClient } from '@prisma/client'
 import { isExtractableUpload, KnowledgeInferenceOriginError } from '@nessie/knowledge'
 import { KNOWLEDGE_EXTRACT_TOPIC } from '@nessie/schemas'
@@ -96,6 +97,7 @@ export const enqueueKnowledgeExtract = async (
       }
       throw error
     }
+    captureApiFault(error, 'knowledge', 'knowledge_extract_enqueue_failed')
     console.error('[kb.files] Failed to enqueue knowledge.extract:', input.pageId, error)
   }
 }

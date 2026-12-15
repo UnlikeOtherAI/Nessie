@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import {
   createRegistryIconCacher,
   createRepositoryIconCacher,
@@ -220,6 +221,7 @@ export const registerAppsRegistryRoutes = (app: FastifyInstance, deps: RouteDeps
       .catch((error: unknown) => {
         // The sweep outlives this request, so its failure has nowhere to be
         // returned; the run row carries the error and the log carries the stack.
+        captureApiFault(error, 'integration_sync', 'mcp_registry_sync_failed', request)
         request.log.error({ err: error }, 'mcp_registry_sync_failed')
       })
       .finally(() => {

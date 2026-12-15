@@ -1,3 +1,4 @@
+import { captureApiFault } from '../lib/api-faults.js'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { MeResponseSchema, SessionSummarySchema } from '@nessie/schemas'
 
@@ -108,6 +109,7 @@ export const registerAuthSecurityRoutes = (
     try {
       await deps.realtimeHub.publishSessionRevocation(sessionId)
     } catch (err) {
+      captureApiFault(err, 'auth', 'session_revocation_broadcast_failed', request)
       request.log.error({ err }, 'session_revocation_broadcast_failed')
     }
     await clearPushSurfacePresenceForUser(prisma, actorContext.actor.actorId)
