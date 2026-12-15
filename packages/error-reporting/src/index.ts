@@ -1,0 +1,28 @@
+export {
+  ALLOWED_ERROR_NAMES,
+  FaultRateLimiter,
+  NOOP_FAULT_REPORTER,
+  extractSafeFramesFromError,
+  isBrowserExtensionNoise,
+  isExpectedNoiseError,
+  isValidSentryDsn,
+  safeCoordinate,
+  safeEnvironment,
+  safeErrorCode,
+  safeErrorName,
+  safeRelease,
+  safeRouteTemplate,
+  safeStatusCode,
+  safeToken,
+  sanitizeFramePath,
+  sanitizeStackFrames,
+} from './core.js'
+export type {
+  FaultLevel,
+  FaultReporter,
+  FaultSurface,
+  RateLimitDecision,
+  RateLimiterOptions,
+  SafeFaultContext,
+  SafeStackFrame,
+} from './core.js'

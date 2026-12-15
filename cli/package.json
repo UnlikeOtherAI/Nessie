@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@nessie/config": "workspace:*",
-    "@nessie/db": "workspace:*"
+    "@nessie/db": "workspace:*",
+    "@nessie/error-reporting": "workspace:*"
   }
 }
