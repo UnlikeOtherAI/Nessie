@@ -96,7 +96,7 @@
   },
   "builds": {
     "title": "Dev › Machines › Builds",
-    "text": "Med adgang til teamets Builderella kan du sammenligne reserveret CPU og hukommelse med det faktiske forbrug. Åbn et build og se trin og ventetid. Lang køretid beviser ikke et stop. Bed assistenten undersøge det. Stop kræver tilladelse og særskilt bekræftelse. Ressourcer frigives efter oprydning. Et delt build kan fortsætte uden dig. Mangler der målinger, så bed en administrator tjekke teamets forbindelse og din adgang til projektet og computeren. Spørg den tekniske chef om projektets builds i projektchatten. Kun du kan se de private oplysninger i svaret."
+    "text": "Med adgang til teamets Builderella kan du sammenligne reserveret CPU og hukommelse med det faktiske forbrug. Åbn et build og se trin og ventetid. Lang køretid beviser ikke et stop. Bed assistenten undersøge det. Stop kræver tilladelse og særskilt bekræftelse. Ressourcer frigives efter oprydning. Et delt build kan fortsætte uden dig. Mangler der målinger, så bed en administrator tjekke teamets forbindelse og din adgang til projektet og computeren. Spørg den tekniske chef om projektets builds i projektchatten. Kun du kan se de private oplysninger i svaret. Private udløsere bruger ejerens rettigheder. Teamets udløsere bruger agentens rettigheder og udelader private computere. Arbejde på en sag giver ikke adgang til builds."
   },
   "availability": {
     "title": "Indstil, hvornår en maskine arbejder og hvor meget",

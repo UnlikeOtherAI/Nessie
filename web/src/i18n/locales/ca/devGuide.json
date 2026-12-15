@@ -96,7 +96,7 @@
   },
   "builds": {
     "title": "Dev › Machines › Builds",
-    "text": "Amb accés a Builderella de l’equip, compareu la CPU i la memòria reservades amb l’ús real. Obriu una compilació per revisar els passos i l’espera. La durada no prova cap bloqueig. Demaneu a l’assistent que ho investigui. Aturar-la requereix permís i confirmació separada. Els recursos s’alliberen després de la neteja. Una compilació compartida pot continuar sense vosaltres. Si falten lectures, demana a un administrador que comprovi la connexió de l’equip i el teu accés al projecte i a l’ordinador. Al xat del projecte, pregunta al director tècnic per les compilacions del projecte. Només tu veus les dades privades de la resposta."
+    "text": "Amb accés a Builderella de l’equip, compareu la CPU i la memòria reservades amb l’ús real. Obriu una compilació per revisar els passos i l’espera. La durada no prova cap bloqueig. Demaneu a l’assistent que ho investigui. Aturar-la requereix permís i confirmació separada. Els recursos s’alliberen després de la neteja. Una compilació compartida pot continuar sense vosaltres. Si falten lectures, demana a un administrador que comprovi la connexió de l’equip i el teu accés al projecte i a l’ordinador. Al xat del projecte, pregunta al director tècnic per les compilacions del projecte. Només tu veus les dades privades de la resposta. Els activadors privats fan servir els permisos del propietari. Els de l’equip fan servir els permisos de l’agent i exclouen els ordinadors privats. Treballar en un tiquet no dona accés a les compilacions."
   },
   "availability": {
     "title": "Fixar quan i quant treballa una màquina",

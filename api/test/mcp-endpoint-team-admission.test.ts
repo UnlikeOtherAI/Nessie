@@ -45,6 +45,7 @@ const fixture = async (multipleTeams = false, avatarGrant = false) => {
     throw new Error('Unadmitted launch must not inspect persisted attempts or runtime')
   }
   let scopes: AgentAccessScope[] = ['boards_read']
+  const deniedDevTeams = new Set<string>()
   const avatarProofs: Record<string, unknown>[] = []
   const avatarStatuses: number[] = []
   const image = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j+DcAAAAASUVORK5CYII=', 'base64')
@@ -66,7 +67,8 @@ const fixture = async (multipleTeams = false, avatarGrant = false) => {
     agentAccessCredentialTeam: { findMany: async () => multipleTeams
       ? [{ projectId: PROJECT, teamId: OTHER, uoaIdentity: identityFor(OTHER) }] : [] },
     scopedSetting: { findMany: async () => [] },
-    teamSectionRule: { findMany: async () => [] },
+    teamSectionRule: { findMany: async ({ where }: { where: { teamId: string } }) => deniedDevTeams.has(where.teamId)
+      ? [{ subject: '', section: 'dev', allowed: false }] : [] },
     organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
     team: {
       findMany: async () => [{ id: HOME, name: 'Home' }, ...(multipleTeams ? [{ id: OTHER, name: 'Other' }] : [])],
@@ -193,12 +195,48 @@ const fixture = async (multipleTeams = false, avatarGrant = false) => {
     }[]
   }
   return { app, call, rpc, sectionTools, custodyReads, upstreamReads, admitted, catalogReads,
-    protectedLaunchAccess, unavailableTeams,
+    protectedLaunchAccess, unavailableTeams, deniedDevTeams,
     avatarProofs, avatarStatuses, contentBase64: image.toString('base64'),
     clearAvatarPermission: () => { grantRow.teamAvatarUpload = false },
     setScopes: (value: AgentAccessScope[]) => { scopes = value },
     setCustody: (value: typeof custody) => { custody = value } }
 }
+
+test('the read runner admits Builds only with current selected-team Dev access and an explicit read scope', async t => {
+  const f = await fixture(true)
+  t.after(() => f.app.close())
+  const list = 'nessie_dev_builds_list', get = 'nessie_dev_build_get'
+  const run = async (name: string, args: Record<string, unknown>) => {
+    const result = await f.rpc('tools/call', { name: 'nessie_tool_run_read',
+      arguments: { name, teamId: OTHER, arguments: args } })
+    return JSON.parse(result.content[0].text)
+  }
+  const buildId = 'job_' + 'a'.repeat(32)
+  for (const [name, args] of [[list, { limit: 1 }], [get, { buildId }]] as const) {
+    f.setScopes([])
+    assert.equal((await run(name, args)).scope, 'coding_sessions_read')
+    f.setScopes(['coding_sessions_execute'])
+    assert.equal((await run(name, args)).scope, 'coding_sessions_read')
+    f.setScopes(['coding_sessions_read'])
+    f.deniedDevTeams.add(OTHER)
+    assert.equal((await run(name, args)).code, 'TEAM_SECTION_DENIED')
+    f.deniedDevTeams.clear()
+    assert.equal((await run(name, { ...args, confirmed: true })).code, 'MCP_TOOL_INPUT_INVALID')
+  }
+  assert.equal((await run('nessie_dev_build_stop', { buildId })).code, 'MCP_TOOL_NOT_FOUND')
+  for (const args of [{ limit: 0 }, { cursor: '0.0' }, { workerId: 'Studio Mac' }]) {
+    assert.equal((await run(list, args)).code, 'MCP_TOOL_INPUT_INVALID')
+  }
+  assert.equal((await run(get, { buildId: 'invalid' })).code, 'MCP_TOOL_INPUT_INVALID')
+  // Exercise the real reader without provisioning any controller or credentials.
+  const report = await run(list, {})
+  assert.equal(report.status, 'unconfigured')
+  assert.deepEqual(report.jobs, [])
+  assert.equal((await run(get, { buildId })).error, 'Build unavailable.')
+  f.setCustody('revoked')
+  assert.equal((await run(list, {})).code, 'AGENT_TEAM_REVOKED')
+  assert.ok(f.upstreamReads.every(team => team === identityFor(OTHER).teamId))
+})
 
 test('the MCP write runner uploads once with exact consent and signs a fresh proof on retry', async t => {
   const f = await fixture(true, true)

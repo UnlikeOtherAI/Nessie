@@ -29,10 +29,11 @@ const Fleet = ({ report }: { report: DevBuildReport }) => {
   const open = useOpenRoute()
   const root = useRef<HTMLDivElement>(null)
   const flagged = report.jobs.filter(flag)
-  const waiting = report.jobs.filter(j => !j.machineId)
-  const running = report.jobs.filter(job => job.phase === 'executing').length
-  const reporting = report.workers.filter(w => w.ceiling && w.state !== 'offline' && w.state !== 'silent')
-  const cpu = reporting.length && reporting.every(w => w.reserved)
+  const waiting = report.jobs.filter(j => j.phase === 'queued' || j.phase === 'capturing')
+  const running = report.jobs.filter(job => job.phase === 'executing' && !job.uncertain && !job.released).length
+  const reporting = report.workers
+  const cpu = report.status === 'live' && reporting.length && reporting.every(w => w.ceiling && w.reserved
+    && ['ready', 'limited', 'paused', 'draining'].includes(w.state))
     ? { total: reporting.reduce((sum, w) => sum + w.ceiling!.cpu, 0),
       reserved: reporting.reduce((sum, w) => sum + w.reserved!.cpu, 0) } : null
   const workers = [...report.workers].sort((a, b) => (b.reserved?.cpu ?? -1) - (a.reserved?.cpu ?? -1))
@@ -46,7 +47,8 @@ const Fleet = ({ report }: { report: DevBuildReport }) => {
     inputSchema: zodToJsonSchema(BuildDetailInput, { $refStrategy: 'none' }),
     annotations: { readOnlyHint: false, consequentialHint: false, untrustedContentHint: true },
     execute: input => {
-      const job = report.jobs.find(j => j.id === input.buildId)
+      const { buildId } = BuildDetailInput.parse(input)
+      const job = report.jobs.find(j => j.id === buildId)
       if (!job) return { status: 'unavailable' }
       void open(buildPath(job.id))
       return { status: 'dispatched' }
@@ -62,7 +64,7 @@ const Fleet = ({ report }: { report: DevBuildReport }) => {
     {flagged.length ? <Notice tone="warning">
       <strong>{t('stage.attention')}</strong>
       {flagged.map(job => <button type="button" key={job.id}
-        className="flex min-h-11 w-full flex-wrap items-center gap-x-3 text-left hover:underline"
+        className="flex min-h-11 w-full flex-wrap items-center gap-x-3 text-left [overflow-wrap:anywhere] hover:underline"
         onClick={() => open(buildPath(job.id))}>
         {job.name || t('build.command')} · {workers.find(w => w.id === job.machineId)?.label ?? job.project}
         <BuildSign job={job} />

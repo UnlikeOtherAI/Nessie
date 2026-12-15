@@ -96,7 +96,7 @@
   },
   "builds": {
     "title": "Dev › Machines › Builds",
-    "text": "Ar piekļuvi komandas Builderella salīdziniet rezervēto procesoru un atmiņu ar faktisko lietojumu. Atveriet būvējumu un pārbaudiet soļus un gaidīšanu. Ilgums vien neliecina par iestrēgšanu. Lūdziet palīgam to izpētīt. Apturēšanai vajag tiesības un atsevišķu apstiprinājumu. Resursi atbrīvojas pēc tīrīšanas. Kopīgs darbs var turpināties bez jums. Ja nav mērījumu, lūdziet administratoram pārbaudīt komandas savienojumu un jūsu piekļuvi projektam un datoram. Projekta tērzēšanā jautājiet tehniskajam direktoram par projekta būvējumiem. Atbildes privātos datus redzat tikai jūs."
+    "text": "Ar piekļuvi komandas Builderella salīdziniet rezervēto procesoru un atmiņu ar faktisko lietojumu. Atveriet būvējumu un pārbaudiet soļus un gaidīšanu. Ilgums vien neliecina par iestrēgšanu. Lūdziet palīgam to izpētīt. Apturēšanai vajag tiesības un atsevišķu apstiprinājumu. Resursi atbrīvojas pēc tīrīšanas. Kopīgs darbs var turpināties bez jums. Ja nav mērījumu, lūdziet administratoram pārbaudīt komandas savienojumu un jūsu piekļuvi projektam un datoram. Projekta tērzēšanā jautājiet tehniskajam direktoram par projekta būvējumiem. Atbildes privātos datus redzat tikai jūs. Privātie aktivizētāji izmanto īpašnieka atļaujas. Komandas aktivizētāji izmanto aģenta atļaujas un neiekļauj privātos datorus. Darbs ar pieteikumu nedod piekļuvi būvējumiem."
   },
   "availability": {
     "title": "Iestatiet, kad mašīna strādā un cik daudz",

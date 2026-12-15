@@ -8,6 +8,7 @@ export type BuildScope = {
   config: BellaConnection
   grant: Omit<BellaConnection['grants'][number], 'userId'> & { userId?: string }
   projects: Map<string, string>
+  controlProjects: Set<string>
   computers: Map<string, { label: string; canManage: boolean }>
   encryption: EncryptionKeyRingInput
 }
@@ -19,6 +20,8 @@ export const projectWorkers = (scope: BuildScope, fleet?: BellaFleet) => {
   const workers: BuildWorker[] = []
   for (const binding of scope.config.workers) {
     const executorId = 'computerId' in binding ? binding.computerId : null
+    // A label alone is no evidence that a team rule may disclose this worker.
+    if (!executorId && !scope.grant.userId) continue
     const computer = executorId && scope.computers.get(executorId)
     if (executorId && !computer) continue
     const id = 'workerId' in binding ? binding.workerId : binding.computerId
@@ -37,7 +40,7 @@ export const projectWorkers = (scope: BuildScope, fleet?: BellaFleet) => {
     }
     const { flags, local_control: local } = worker
     const age = fleet.server_time - (worker.last_seen_at ?? 0)
-    const state = !worker.connected || flags.includes('unreachable') ? 'offline'
+    const state = worker.lifecycle === 'stopped' ? 'stopped' : !worker.connected || flags.includes('unreachable') ? 'offline'
       : !worker.last_seen_at || age < 0 ? 'unknown'
         : flags.includes('stale') || age > 30_000 ? 'silent' : local.paused || flags.includes('user_paused') ? 'paused'
         : local.draining || flags.includes('draining') ? 'draining'
@@ -65,7 +68,18 @@ export const stopProof = (scope: BuildScope, job: BellaJob, epoch: number, obser
   ]))
 }
 
-const safeLabel = (text: string) => text.length <= 80 && /^[\p{L}\p{N}][\p{L}\p{N}._ -]{0,79}$/u.test(text) ? text : ''
+const safeLabel = (text: string) => /^[\p{L}\p{N}][\p{L}\p{N}._ -]*$/u.test(text)
+  ? text.slice(0, 80).replace(/[\uD800-\uDBFF]$/u, '') : ''
+
+const stepWindow = (steps: BellaJob['attempts'][number]['steps']) => {
+  const running = steps.findIndex(s => s.state === 'running')
+  const failed = steps.findIndex(s => ['failed', 'timed_out', 'stopped'].includes(s.state))
+  let end = running >= 0 ? running + 1 : failed >= 0 ? failed + 1 : steps.length
+  if (running < 0 && failed < 0) {
+    while (end > 1 && ['pending', 'ready', 'skipped'].includes(steps[end - 1]!.state)) end--
+  }
+  return { end, start: Math.max(0, end - 32), current: running >= 0 ? running + 1 : null }
+}
 
 export const projectJob = (scope: BuildScope, fleet: BellaFleet, findings: BellaFindings | null,
   workers: BuildWorker[], job: BellaJob, human: boolean,
@@ -76,53 +90,59 @@ export const projectJob = (scope: BuildScope, fleet: BellaFleet, findings: Bella
   const attempt = currentAttempt(job)
   const queued = job.phase === 'queued' || job.phase === 'capturing'
   const worker = attempt && !queued ? workers.find(w => w.id === attempt.machine_id) : undefined
-  if (attempt && !queued && (!worker || !fleet.machines.some(m => m.id === worker.id))) return null
+  if (attempt && !queued && (!worker || (job.phase !== 'finished' && !fleet.machines.some(m => m.id === worker.id)))) return null
   if (!attempt && !queued && job.phase !== 'finished') return null
   const active = queued ? undefined : attempt
   const reports = findings?.findings.filter(f => f.job_id === job.id && active && f.attempt_id === active.id) ?? []
   const kinds = new Set(reports.map(f => f.kind))
   const quietSeconds = reports.find(f => f.quietSeconds !== null)?.quietSeconds ?? null
   const uncertain = !!active && !active.released_at
-    && (active.uncertain || worker?.state === 'silent' || worker?.state === 'offline' || worker?.state === 'unknown')
+    && (active.uncertain || !worker || ['silent', 'offline', 'unknown', 'stopped'].includes(worker.state))
   const quiet = job.phase === 'executing' && (kinds.has('quiet_attempt') || kinds.has('no_first_output'))
   const reportedAt = worker?.reportedAt ?? null
   const allSteps = active?.steps ?? []
-  let end = allSteps.length
-  while (end > 1 && allSteps[end - 1]?.state === 'pending') end--
-  const steps = (detail ? allSteps.slice(Math.max(0, end - 32), end) : []).map(s => ({
+  const window = stepWindow(allSteps)
+  const steps = (detail ? allSteps.slice(window.start, window.end) : []).map(s => ({
     name: safeLabel(s.name), status: s.state, start: s.started_at ?? null, end: s.finished_at ?? null,
   }))
   const lastStepChangeAt = allSteps.reduce((last, s) => Math.max(last, s.finished_at ?? s.started_at ?? 0), 0) || null
   const point = samplePoint(scope.config.teamId, fleet, job, findings)
   const usage = point ? active?.usage : undefined
-  const history = point ? measureBuild(samples.get(point.stream) ?? [], point) : []
+  const stream = point && samples.get(point.stream)
+  const history = point ? measureBuild(stream ?? [], point) : []
+  const previous = stream?.find(sample => sample.at === point?.at)
+  const conflict = point && previous && (previous.cpuMs !== point.cpuMs || previous.memory !== point.memory)
+    ? previous : null
   const measured = reports.find(r => r.measuredCpu !== undefined)?.measuredCpu
   const reasons = buildReasons(job)
   const control = scope.grant.control
   const canStop = !!(detail && !fleet.reconciling && !uncertain && !job.outcome && !job.cancel_requested
-    && control?.principalId === job.principal_id && ['queued', 'preparing', 'executing'].includes(job.phase)
+    && scope.controlProjects.has(job.project_id) && control?.principalId === job.principal_id
+    && ['queued', 'preparing', 'executing'].includes(job.phase)
     && (queued || (worker?.executorId && scope.computers.get(worker.executorId)?.canManage)))
   const observedAt = fleet.server_time
   const facts = {
     phase: job.phase, uncertain, quiet, quietSeconds, history, requested: job.cancel_requested,
-    released: !attempt ? job.phase === 'finished' : !!attempt.released_at && job.cleanup === 'released',
-    cpu: usage ? measured ?? history.at(-1)?.cpu ?? null : null, memory: usage?.memory_current_bytes ?? null,
+    released: !active ? job.phase === 'finished' : !!active.released_at && job.cleanup === 'released',
+    cpu: usage ? history.at(-1)?.cpu ?? measured ?? null : null,
+    memory: conflict?.memory ?? usage?.memory_current_bytes ?? null,
     reserved: resources(active?.reserved ?? job.envelope.initial),
   }
   const outcome = DevBuildSchema.shape.outcome.safeParse(job.outcome?.type)
   return {
     ...facts, history: detail ? history : [], id: job.id, name: safeLabel(job.recipe), project: project.slice(0, 120),
     projectId: mapping.projectId, machineId: worker?.id ?? null, stepCount: allSteps.length,
-    stepOffset: detail ? Math.max(0, end - 32) : 0,
-    currentStep: allSteps[end - 1]?.state === 'running' ? end : null,
+    stepOffset: detail ? window.start : 0, currentStep: window.current,
     outcome: outcome.success ? outcome.data : null,
     attempt: active ? { id: active.id, generation: active.generation } : null,
     sessionId: job.session && /^ses_[0-9a-f]{32}$/.test(job.session.id) ? job.session.id : null,
     createdAt: job.created_at, startedAt: active?.started_at ?? null, exitedAt: active?.exited_at ?? (job.phase === 'finished' ? job.updated_at ?? null : null),
     releasedAt: active?.released_at ?? null, observedAt, reportedAt, lastStepChangeAt,
-    steps, reasons, cleanup: job.cleanup, processes: usage?.processes ?? null, cpuMs: usage?.cpu_time_ms ?? null,
-    sign: signs(facts, reasons.length > 0 && reasons.every(r => r.permanent), job.outcome?.type === 'cancelled'),
-    reviewable: canStop, subscription: human && !!control?.subscriptions.some(s => s.jobId === job.id),
+    steps, reasons, cleanup: queued ? 'not_started' : job.cleanup, processes: usage?.processes ?? null,
+    cpuMs: conflict?.cpuMs ?? usage?.cpu_time_ms ?? null,
+    sign: signs(conflict || !usage?.processes ? { ...facts, history: [] } : facts,
+      reasons.length > 0 && reasons.every(r => r.permanent), job.outcome?.type === 'cancelled'),
+    reviewable: canStop, subscription: human && canStop && !!control?.subscriptions.some(s => s.jobId === job.id),
     stop: human && canStop ? { observedAt, proof: stopProof(scope, job, fleet.controller_epoch, observedAt) } : null,
   }
 }

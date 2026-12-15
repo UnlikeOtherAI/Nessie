@@ -100,10 +100,10 @@ export const WorkerBuilds = ({ worker, jobs, detail = false }: {
   const { t, i18n } = useTranslation('dev')
   const open = useOpenRoute()
   const [focused, highlight] = useState<string | null>(null)
-  const rows = jobs.filter(j => j.machineId === worker.id).sort(order)
+  const rows = jobs.filter(j => j.machineId === worker.id && !j.released).sort(order)
   const name = detail ? t('machines.columns.builds') : worker.label
   const title = worker.executorId && !detail
-    ? <button className="min-h-11 hover:underline" type="button" onClick={() => open(devMachinePath(worker.executorId!))}>{name}</button>
+    ? <button className="min-h-11 [overflow-wrap:anywhere] hover:underline" type="button" onClick={() => open(devMachinePath(worker.executorId!))}>{name}</button>
     : name
   return <Section title={title} actions={detail ? <button type="button" className="admin-button admin-button-secondary"
     onClick={() => open('/dev/machines?view=builds')}>{t('machines.title')}</button> : undefined}>
@@ -116,7 +116,7 @@ export const WorkerBuilds = ({ worker, jobs, detail = false }: {
           {' · '}{t('build.memoryAmount', { value: metric(worker.free.memory, i18n.language, true) })}
         </span> : null}
       </div>
-      {worker.ceiling ? (['cpu', 'memory'] as const).map(key => {
+      {worker.ceiling && worker.reserved ? (['cpu', 'memory'] as const).map(key => {
         const memory = key === 'memory'
         const total = worker.ceiling![key]
         const totalText = metric(total, i18n.language, memory)

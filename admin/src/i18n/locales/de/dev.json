@@ -745,6 +745,7 @@
       "infra_interrupted": "Infrastruktur ausgefallen",
       "rejected": "Abgelehnt"
     },
+    "unnamedStep": "Schritt {{number}}",
     "stepRange": "Schritte {{first}}–{{last}} von {{total}}.",
     "unconfigured": "Für dieses Team ist keine Builderella-Verbindung eingerichtet. Bitte die Administration, die Rechner zu verbinden.",
     "unavailable": "Build-Daten sind nicht verfügbar. Nessie versucht es erneut.",

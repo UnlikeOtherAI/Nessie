@@ -11,8 +11,8 @@ export const measureBuild = (points: readonly BuildPoint[], current: BuildPoint)
     if (current.at - next.at > 85_000 || next.at > current.at) continue
     if (previous) {
       const delta = next.at - previous.at
-      if (!delta && previous.cpuMs === next.cpuMs && previous.memory === next.memory) continue
-      if (delta <= 0 || delta > 15_000 || previous.cpuMs > next.cpuMs) history.length = 0
+      if (!delta) continue
+      if (delta < 0 || delta > 15_000 || previous.cpuMs > next.cpuMs) history.length = 0
       else history.push({ at: next.at, cpu: (next.cpuMs - previous.cpuMs) / delta, memory: next.memory })
     }
     previous = next

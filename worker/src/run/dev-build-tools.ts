@@ -1,10 +1,13 @@
-import { channelInTeamWhere, privateTriggerOwnerOf, triggerVisibilityOf } from '@nessie/db'
+import { channelInTeamWhere, privateTriggerOwnerOf, runTriggerContributorsAreCurrent, triggerVisibilityOf } from '@nessie/db'
 import { readDevBuilds } from '@nessie/executor-manage'
 import { agentHoldsExplicitBuiltin } from '@nessie/runtime'
 import { isConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
-import { BUILD_READS, buildDetail, buildListPage, triggerVisibilityRevision } from '@nessie/schemas'
-import { canActorEditProjectBoards } from '@nessie/team-admin'
+import { BUILD_READS, buildDetail, buildListPage, InternalEventDeliveryPayloadSchema, triggerVisibilityRevision } from '@nessie/schemas'
+import { resolveProjectAccess } from '@nessie/team-admin'
+import { fireHooksFor } from '../control/internal-event-hooks.js'
+import { loadInternalEventWake } from '../control/internal-event-wake.js'
 import { devRunTeam } from './dev-thread-authority.js'
+import { internalEventRunHolds, internalEventRunOf } from './execute/internal-event-run-setup.js'
 import { liveRequesterOf } from './execute/requester-authority.js'
 import { revalidateUnattendedTriggerRunAdmission } from './execute/scheduled-trigger-admission.js'
 import { launchConversationScope } from './executor-host-output.js'
@@ -16,6 +19,27 @@ import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-type
 const denied = () => new Error('Builds are unavailable in this conversation.')
 
 type BuildAccess = Parameters<typeof readDevBuilds>[0]
+
+// Per-subject events have no saved thread. Recheck the original system kickoff
+// and the delivery's actual destination without changing trigger health.
+const currentEvent = async (ctx: BuiltinToolRuntimeContext, tool: string, triggerId: string,
+  deliveryId: string, event: string, payload: unknown, targetThreadId: string | null) => {
+  const { actorContext, agentId, channel, prisma, run } = ctx
+  const source = internalEventRunOf(actorContext)
+  const envelope = InternalEventDeliveryPayloadSchema.safeParse(payload)
+  if (!source || source.deliveryId !== deliveryId || source.entry.name !== event || source.entry.trust !== 'trusted'
+    || !internalEventRunHolds(source.entry, tool) || !envelope.success || envelope.data.event !== event
+    || envelope.data.threadId !== run.threadId || !['started', 'pended'].includes(envelope.data.outcome)
+    || (source.entry.threads === 'fixed' ? targetThreadId !== run.threadId : targetThreadId !== null)) return false
+  const message = await prisma.message.findFirst({ where: { id: run.messageId, threadId: run.threadId,
+    role: 'system', deletedAt: null }, select: { metadata: true } })
+  const wake = message && await loadInternalEventWake(prisma, { metadata: message.metadata, agentId, threadId: run.threadId })
+  if (!wake?.live || wake.entry.name !== event || wake.row.id !== triggerId || wake.row.targetChannelId !== channel.id
+    || wake.row.organizationId !== channel.organizationId || wake.kickoff.events[0]?.deliveryId !== deliveryId
+    || wake.kickoff.subjectKey !== envelope.data.subjectKey) return false
+  return (await fireHooksFor(event).recheck(prisma, { entry: wake.entry, trigger: wake.row,
+    fire: wake.fire, atRunStart: true, humanAuthorityAdmission: ctx.humanAuthorityAdmission })).kind === 'ok'
+}
 
 const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Promise<BuildAccess> => {
   const { prisma: db, agentId, actorContext, run, channel, consumedSources,
@@ -37,7 +61,7 @@ const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Prom
       agent: { organizationId, deletedAt: null } },
     select: { id: true, threadId: true, triggerId: true, triggerDeliveryId: true, triggerMessageId: true,
       drainedMessageIds: true, principalUserId: true, continuationOfRunId: true, restartOfRunId: true,
-      triggerDelivery: { select: { triggerId: true, status: true, source: true,
+      triggerDelivery: { select: { triggerId: true, status: true, source: true, payload: true,
         launchRevision: true, visibilityRevision: true } },
       agent: { select: { agentKind: true, teamId: true, toolPolicy: true, systemManaged: true } },
       thread: { select: { channel: { select: { projectId: true, systemChannelType: true, dmKey: true,
@@ -60,18 +84,23 @@ const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Prom
   const projectId = room.project.channelRoot ? undefined : room.projectId ?? undefined
   const base = { db, encryption, projectId }
   if (live.triggerId || live.triggerDeliveryId) {
-    if (!live.triggerId || !live.triggerDeliveryId || run.interactive || consumedSources.requester()) throw denied()
+    if (!live.triggerId || !live.triggerDeliveryId || run.interactive || consumedSources.requester()
+      || !await runTriggerContributorsAreCurrent(db, live.id)) throw denied()
     if (!pa && !await db.agentBinding.count({ where: { agentId, channelId: channel.id } })) throw denied()
     const trigger = await db.agentTrigger.findFirst({ where: { id: live.triggerId, agentId, enabled: true,
-      retiredAt: null, targetChannelId: channel.id, targetThreadId: run.threadId },
-      select: { type: true, agentId: true, config: true, launchRevision: true } })
+      retiredAt: null, targetChannelId: channel.id },
+      select: { type: true, agentId: true, config: true, launchRevision: true, targetThreadId: true, eventName: true } })
     const delivery = live.triggerDelivery
     if (!trigger || !delivery || delivery.triggerId !== live.triggerId || delivery.status !== 'delivered'
       || !['manual', 'interval', 'scheduled', 'webhook', 'event'].includes(trigger.type)
       || (trigger.type === 'manual' && delivery.source !== 'manual')
       || delivery.launchRevision !== trigger.launchRevision
-      || (delivery.visibilityRevision ?? undefined) !== triggerVisibilityRevision(trigger.config)
-      || await revalidateUnattendedTriggerRunAdmission(db, {
+      || (delivery.visibilityRevision ?? undefined) !== triggerVisibilityRevision(trigger.config)) throw denied()
+    if (trigger.eventName || delivery.source === 'internal_event' || actionContext.internalEventDeliveryId) {
+      if (trigger.type !== 'event' || !trigger.eventName || delivery.source !== 'internal_event'
+        || !await currentEvent(ctx, toolName, live.triggerId, live.triggerDeliveryId, trigger.eventName,
+          delivery.payload, trigger.targetThreadId)) throw denied()
+    } else if (trigger.targetThreadId !== run.threadId || await revalidateUnattendedTriggerRunAdmission(db, {
         agent: { id: agentId }, channel, run: live, readOnly: true,
       }, actorContext, ctx.humanAuthorityAdmission) !== 'admitted') throw denied()
     if (triggerVisibilityOf(trigger) === 'team') {
@@ -108,7 +137,7 @@ const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Prom
   }
   const member = await resolveLiveActingMember(ctx)
   if (member.userId !== userId || member.teamId !== teamId
-    || (projectId && !await canActorEditProjectBoards(db, member.actorContext, projectId))
+    || (projectId && await resolveProjectAccess(db, member, projectId) !== 'full')
     || !await db.channel.count({ where: { id: channel.id, organizationId, deletedAt: null, archivedAt: null,
       ...channelInTeamWhere(teamId), OR: [
         ...(!pa && !live.triggerId ? [{ visibility: 'public' as const }] : []),
