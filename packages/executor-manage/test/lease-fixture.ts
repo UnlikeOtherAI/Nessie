@@ -58,7 +58,10 @@ export const LOCAL_APPS = [...EXECUTOR_LOCAL_APPS_OPERATION_KEYS]
 export const leaseTestPrisma = (): PrismaClient => {
   const url = new URL(process.env.DATABASE_URL as string)
   url.searchParams.set('connection_limit', '4')
-  return new PrismaClient({ datasources: { db: { url: url.toString() } } })
+  return new PrismaClient({
+    datasources: { db: { url: url.toString() } },
+    transactionOptions: { maxWait: 20_000, timeout: 30_000 },
+  })
 }
 
 /** The built-in coding bridge's power facts, as a descriptor that offers it states them. */

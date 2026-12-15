@@ -38,7 +38,10 @@ export const dbTest = process.env.DATABASE_URL ? test : test.skip
 export const syncPrisma = (): PrismaClient => {
   const url = new URL(process.env.DATABASE_URL as string)
   url.searchParams.set('connection_limit', '8')
-  return new PrismaClient({ datasources: { db: { url: url.toString() } } })
+  return new PrismaClient({
+    datasources: { db: { url: url.toString() } },
+    transactionOptions: { maxWait: 20_000, timeout: 30_000 },
+  })
 }
 
 const machineKeys = () => {
