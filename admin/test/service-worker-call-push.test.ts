@@ -24,7 +24,12 @@ type NotificationClickResult = {
   completion: Promise<unknown>
 }
 
-const loadWorker = (cacheEntries = new Map<string, string>(), cacheRead?: Promise<void>): {
+type WorkerOptions = {
+  showNotificationError?: Error
+  clients?: Array<{ focused: boolean; visibilityState: string; postMessage: (message: unknown) => void }>
+}
+
+const loadWorker = (cacheEntries = new Map<string, string>(), cacheRead?: Promise<void>, config?: WorkerOptions): {
   activity: string[]
   clickNotification: (data: unknown, action: string) => NotificationClickResult
   dispatchPush: (payload: unknown) => Promise<void>
@@ -41,7 +46,7 @@ const loadWorker = (cacheEntries = new Map<string, string>(), cacheRead?: Promis
     ) => handlers.set(name, handler),
     clients: {
       claim: async () => undefined,
-      matchAll: async () => [],
+      matchAll: async () => config?.clients ?? [],
       openWindow: async (url: string) => {
         activity.push(`open:${url}`)
         return {}
@@ -56,6 +61,7 @@ const loadWorker = (cacheEntries = new Map<string, string>(), cacheRead?: Promis
         data: notification.options.data,
       })),
       showNotification: async (title: string, options: NotificationOptions) => {
+        if (config?.showNotificationError) throw config.showNotificationError
         const notification = { closed: false, options, title }
         notifications.push(notification)
         return notification as never
@@ -115,6 +121,24 @@ const loadWorker = (cacheEntries = new Map<string, string>(), cacheRead?: Promis
     notifications,
   }
 }
+
+test('push failure rejects its lifetime promise and relays one fixed fault to the focused window', async () => {
+  const messages: Array<{ client: string; message: unknown }> = []
+  const error = new TypeError('private notification details')
+  const worker = loadWorker(undefined, undefined, {
+    showNotificationError: error,
+    clients: ['visible', 'focused', 'hidden'].map((client) => ({
+      focused: client === 'focused',
+      visibilityState: client === 'hidden' ? 'hidden' : 'visible',
+      postMessage: (message) => messages.push({ client, message }),
+    })),
+  })
+  await worker.setPushUser('user-1')
+  await assert.rejects(worker.dispatchPush({ data: { recipientUserId: 'user-1' } }), (reason) => reason === error)
+  assert.deepEqual(JSON.parse(JSON.stringify(messages)), [
+    { client: 'focused', message: { type: 'nessie:sw-fault', faultCode: 'sw_push', name: 'TypeError' } },
+  ])
+})
 
 test('ignores call payloads from an unsupported service-worker protocol version', async () => {
   const worker = loadWorker()
