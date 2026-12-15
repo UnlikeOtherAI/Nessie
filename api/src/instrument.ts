@@ -1,3 +1,6 @@
+import { extname } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
 import {
   initNodeErrorReporting,
   installProcessFatalHandlers,
@@ -12,6 +15,9 @@ initNodeErrorReporting({
   environment: process.env['SENTRY_ENVIRONMENT'] ?? process.env['NODE_ENV'],
 })
 
-export const installApiFatalHandlers = (): void => {
+const entrypoint = new URL(`./index${extname(fileURLToPath(import.meta.url))}`, import.meta.url)
+export const isApiEntrypoint = !!process.argv[1] && pathToFileURL(process.argv[1]).href === entrypoint.href
+
+if (isApiEntrypoint) {
   installProcessFatalHandlers({ component: 'api', surface: 'api' })
 }

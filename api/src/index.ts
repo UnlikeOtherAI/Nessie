@@ -1,8 +1,7 @@
-import { installApiFatalHandlers } from './instrument.js'
+import { isApiEntrypoint } from './instrument.js'
 import { captureNodeFault, flushNodeErrorReporting } from '@nessie/error-reporting/node'
 import { createSubscriptionSecretStoreFromEnv } from '@nessie/model-subscriptions'
 import { existsSync, readFileSync } from 'node:fs'
-import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 import cookie from '@fastify/cookie'
 import cors from '@fastify/cors'
@@ -477,8 +476,7 @@ export const startApiServer = async () => {
 }
 
 // Embedders own their own process signals and exit handling.
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  installApiFatalHandlers()
+if (isApiEntrypoint) {
   try {
     const { app, config, lifecycle, realtimeHub } = await startApiServer()
     installApiShutdownHandlers({
