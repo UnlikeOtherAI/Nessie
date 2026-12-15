@@ -24,6 +24,7 @@ import {
   deepWaterAgentOriginAttribution,
   deepWaterSystemAttribution,
   isTransientLedgerRefusal,
+  reportMalformedLedgerResponse,
   type DeepWaterLedgerOutcome,
 } from '../run/deepwater-ledger-call.js'
 import { runDeepWaterTransaction } from './deepwater-announce.js'
@@ -75,6 +76,7 @@ const retryLater = async (
     return
   }
   if (outcome.outcome === 'malformed') {
+    reportMalformedLedgerResponse()
     console.error(`[deep-water] watch ${run.id}: ${outcome.reason}`)
     return
   }

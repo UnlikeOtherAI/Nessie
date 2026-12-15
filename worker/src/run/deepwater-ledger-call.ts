@@ -64,6 +64,10 @@ export type DeepWaterLedgerOutcome =
   /** The run's team connector is gone or no longer active. */
   | { outcome: 'connector_missing' }
 
+export const reportMalformedLedgerResponse = (): void => {
+  captureWorkerFault(new Error('Ledger response did not match its contract'), 'deepwater_ledger', 'malformed_response')
+}
+
 /** A refusal Ledger expects to be retried with the same tool_call_id. */
 export const isTransientLedgerRefusal = (error: LedgerToolError): boolean =>
   error.code === 'upstream_unavailable'
@@ -226,11 +230,11 @@ export const callDeepWaterLedgerTool = async (
       }
       return { outcome: 'refused', error: refusal.data }
     }
-    captureWorkerFault(new Error('Ledger error envelope is malformed'), 'deepwater_ledger', 'malformed_response')
+    reportMalformedLedgerResponse()
     return { outcome: 'malformed', reason: `${input.toolName} failed without a structured error` }
   }
   if (!structured || typeof structured !== 'object' || Array.isArray(structured)) {
-    captureWorkerFault(new Error('Ledger result envelope is malformed'), 'deepwater_ledger', 'malformed_response')
+    reportMalformedLedgerResponse()
     return { outcome: 'malformed', reason: `${input.toolName} succeeded without a structured result` }
   }
   return { outcome: 'ok', structured: structured as Record<string, unknown> }
