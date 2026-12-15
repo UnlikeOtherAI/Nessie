@@ -10,12 +10,16 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", "build/**"]
+      "outputs": ["dist/**", "build/**"],
+      "env": ["VITE_SENTRY_DSN", "VITE_WEB_SENTRY_DSN", "VITE_SENTRY_RELEASE", "VITE_SENTRY_ENVIRONMENT"]
     },
     "@nessie/admin#build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**", "build/**"],
       "env": [
+        "VITE_SENTRY_DSN",
+        "VITE_SENTRY_RELEASE",
+        "VITE_SENTRY_ENVIRONMENT",
         "NESSIE_MEMBER_MANAGEMENT_E2E_FIXTURE",
         "NESSIE_APP_CONNECT_SCOPE_E2E_FIXTURE",
         "NESSIE_AGENT_PROPOSAL_CARD_E2E_FIXTURE",

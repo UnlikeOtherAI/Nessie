@@ -25,6 +25,8 @@ RUN corepack enable
 # Full workspace: a frozen install validates every workspace member, so all
 # package manifests must be present. The root .dockerignore trims node_modules,
 # build output, git, screenshots, and other non-build cruft from the context.
+# This includes packages/error-reporting (manifest and source), which Turbo
+# builds before the API and worker.
 COPY . .
 
 RUN --mount=type=secret,id=deep_agent_read_token,required=true \

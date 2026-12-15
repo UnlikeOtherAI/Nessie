@@ -514,15 +514,34 @@ binary is required for existing installations to acquire Firebase registration.
 
 ### Native crash reporting prerequisite
 
-The iOS and Android shells include React Native Firebase Crashlytics. Its native
-SDK records app crashes and unhandled React Native exceptions in release builds.
-The hosted admin page runs inside a WebView, so its JavaScript exceptions are
-outside this native reporter. The shared admin page reports sanitized JavaScript,
-promise and uncaught React faults to the separate UnlikeOtherAI Sentry
-`nessie-admin` project on iOS, Android, desktop and the browser. It sends the
-standard error class and same-origin build asset coordinates only; error text,
-stack contents, page URLs and Nessie user or organisation identifiers are not
-included. Crashlytics remains responsible for native mobile crashes.
+The iOS and Android shells include React Native Firebase Crashlytics for
+native release crashes. Set `EXPO_PUBLIC_SENTRY_DSN` at bundle time to enable
+sanitized mobile application fault reporting. The mobile Sentry release
+combines the application ID, version and native build number. The environment
+follows the Expo build mode. When Crashlytics is present, it owns native crash
+handling and Sentry leaves its own native handlers disabled. On iOS and Android
+builds without Crashlytics, configured Sentry can handle native crashes.
+
+The hosted admin page runs inside a WebView and uses the hosted admin bundle's
+`VITE_SENTRY_DSN`, `VITE_SENTRY_RELEASE` and `VITE_SENTRY_ENVIRONMENT`.
+
+Optional mobile Sentry uploads use `SENTRY_ORG` and `SENTRY_PROJECT` to
+configure Metro and the Expo plugin. The plugin disables automatic uploads
+when `SENTRY_AUTH_TOKEN` is absent. Keep that token in the trusted release
+environment and verify the matching JavaScript or native debug files in the
+Sentry project for the released build.
+
+Sentry report fields are allowlisted. The admin bundle can include an error
+class, fault code, build version and same-origin build asset coordinates.
+Reports exclude conversation content, secrets and tokens, account names and
+email addresses, raw exception messages, and absolute local paths.
+Crashlytics separately collects crash traces and device and installation
+metadata. Its collection and retention are described in
+[Firebase's privacy and security reference](https://firebase.google.com/support/privacy/).
+See [fault reporting](../deployment/configuration.md#fault-reporting) for
+Sentry's noise controls and
+[private source maps and native symbols](../standards/build-and-release.md#private-source-maps-and-native-symbols)
+for release uploads.
 
 - Register the iOS app as `com.km.nessie` in the same Firebase project as the
   Android app. Keep its `GoogleService-Info.plist` at
@@ -543,6 +562,8 @@ included. Crashlytics remains responsible for native mobile crashes.
   it, and confirm that the matching app and version appear in Firebase
   Crashlytics. A dev client may suppress native crash reporting. Confirm the
   iOS dSYM and Android mapping files are uploaded so reports are readable.
+- Exercise an enabled, synthetic application fault separately. Confirm that
+  Sentry receives the matching release and only the expected diagnostic fields.
 
 Google Analytics is optional for Crashlytics. If it is enabled for automatic
 breadcrumbs, set its reporting location to Czech Republic; that setting does
