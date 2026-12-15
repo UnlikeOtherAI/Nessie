@@ -1,3 +1,4 @@
+import { captureWorkerFault } from '../../instrument.js'
 import {
   failDeepWaterHandoffStart,
   findDeepWaterHandoffRun,
@@ -525,7 +526,10 @@ const runJobUnderFence = async (
       : await resolveUtilityModel(deps.prisma, {
         organizationId: context.channel.organizationId,
         providerKey: budgetGate.modelOverride?.provider ?? context.agent.provider,
-      }).catch(() => null)
+      }).catch((error: unknown) => {
+        captureWorkerFault(error, 'run_context', 'utility_model_lookup_failed')
+        return null
+      })
 
     const inference = createRunInference(executionDeps, payload, context, {
       budgetModelOverride: budgetGate.modelOverride,
@@ -719,6 +723,7 @@ const runJobUnderFence = async (
           taskId: context.task.id,
         })
       } catch (timingError) {
+        captureWorkerFault(timingError, 'run', 'run_timing_write_failed')
         console.error(
           '[worker] failed to record run.timing event for run',
           context.run.id,

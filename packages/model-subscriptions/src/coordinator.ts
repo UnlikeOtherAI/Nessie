@@ -1,3 +1,4 @@
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import { Prisma } from '@prisma/client'
 import type {
   ModelSubscription,
@@ -162,7 +163,11 @@ const releaseRefreshClaim = async (
 ): Promise<void> => {
   await deps.prisma.modelSubscription
     .updateMany({ data: { refreshClaimedAt: null }, where: { id: subscriptionId } })
-    .catch(() => undefined)
+    .catch((error: unknown) => {
+      captureNodeFault(error, {
+        component: 'model-subscriptions', phase: 'refresh', faultCode: 'refresh_claim_release_failed',
+      })
+    })
 }
 
 const shouldRefresh = (
@@ -534,7 +539,11 @@ export const sweepSubscriptionVaultTombstones = async (
           },
           where: { id: tombstone.id },
         })
-        .catch(() => undefined)
+        .catch((writeError: unknown) => {
+          captureNodeFault(writeError, {
+            component: 'model-subscriptions', phase: 'refresh', faultCode: 'tombstone_write_failed',
+          })
+        })
     }
   }
   return { deleted }

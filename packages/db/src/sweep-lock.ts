@@ -1,3 +1,5 @@
+import { captureNodeFault } from '@nessie/error-reporting/node'
+
 /**
  * One periodic sweep, run by one instance per tick.
  *
@@ -31,7 +33,7 @@
  *   the server terminates the backend, a proxy or an `idle_session_timeout`
  *   reaps a socket that has been idle since the probe, a network blip — then
  *   Postgres releases the lock while the body carries on, and the next tick on
- *   any replica may start a second one. Nothing here detects that, and the
+ *   any replica may start a second one. The error listener reports this, and the
  *   longest body (the thirty-minute registry walk) is also the one whose lock
  *   connection sits idle longest. So the property is "one body per tick unless
  *   the lock connection is lost under a running body", not an unconditional
@@ -57,6 +59,8 @@ export type SweepLockOutcome<T> = { ran: true; result: T } | { ran: false }
 export type SweepLockClient = {
   query: (sql: string, values?: unknown[]) => Promise<{ rows: unknown[] }>
   release: (destroy?: Error | boolean) => void
+  on?: (event: 'error', listener: (error: Error) => void) => unknown
+  removeListener?: (event: 'error', listener: (error: Error) => void) => unknown
 }
 
 /**
@@ -153,6 +157,14 @@ export const withSweepLock = async <T>(
   // next borrower.
   let connectionError: Error | undefined
 
+  const onConnectionError = (error: Error): void => {
+    if (!connectionError) {
+      captureNodeFault(error, { component: 'db', phase: 'sweep_lock', faultCode: 'lock_connection_lost' })
+    }
+    connectionError = error
+  }
+  client.on?.('error', onConnectionError)
+
   try {
     const probe = await client.query(LOCK_SQL, [name])
     if (!isLocked(probe.rows[0])) {
@@ -168,7 +180,7 @@ export const withSweepLock = async <T>(
     if (!held) connectionError = asError(error)
     throw error
   } finally {
-    if (held) {
+    if (held && !connectionError) {
       try {
         await client.query(UNLOCK_SQL, [name])
       } catch (error) {
@@ -179,9 +191,13 @@ export const withSweepLock = async <T>(
         // it drops the backend, and Postgres releases every lock the backend
         // held. Its own failure must not mask the body's error either, which
         // is why it is caught rather than rethrown.
-        connectionError = asError(error)
+        onConnectionError(asError(error))
       }
     }
-    client.release(connectionError)
+    try {
+      client.release(connectionError)
+    } finally {
+      client.removeListener?.('error', onConnectionError)
+    }
   }
 }

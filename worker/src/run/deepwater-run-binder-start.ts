@@ -20,7 +20,7 @@ import {
 
 import { runDeepWaterTransaction } from '../control/deepwater-announce.js'
 import { ensureDeepWaterResearchCard } from '../control/deepwater-messages.js'
-import { isTransientLedgerRefusal } from './deepwater-ledger-call.js'
+import { isTransientLedgerRefusal, reportMalformedLedgerResponse } from './deepwater-ledger-call.js'
 import {
   refused,
   structuredOf,
@@ -111,6 +111,7 @@ const claim = async (
 const applyStart = async (ctx: DeepWaterRunBinderContext, claimed: Claimed, structured: unknown) => {
   const result = LedgerScopeResultSchema.safeParse(structured)
   if (!result.success) {
+    reportMalformedLedgerResponse()
     console.error(`[deep-water] agent brief ${claimed.run.id}: research_scope_start answered outside the contract`)
     return null
   }
@@ -186,6 +187,7 @@ export const dispatchDeepWaterScopeStart = async (
   }
 
   const refusal = LedgerToolErrorSchema.safeParse(structuredOf(result))
+  if (!refusal.success) reportMalformedLedgerResponse()
   if (!refusal.success || isTransientLedgerRefusal(refusal.data)) {
     log(claimed.run, 'start not confirmed; the watch will replay it')
     return { result: withGuidance(result, scopeStartUncertainGuidance), transportInvoked: true }

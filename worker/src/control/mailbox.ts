@@ -1,5 +1,8 @@
+import { captureWorkerFault } from '../instrument.js'
 import type { PrismaClient } from '@prisma/client'
 import { Prisma } from '@prisma/client'
+import { TaskSetError } from '@nessie/team-admin'
+import { TaskSetBlocked } from '../task-sets/state.js'
 import { mailboxDeliveryRunSource, recordMailboxDeliveryRun } from '@nessie/db'
 import { type PgRealtimeTransport } from '@nessie/runtime'
 import {
@@ -162,7 +165,10 @@ export const reclaimExpiredMailboxMessages = async (
         AND "delivered_at" IS NULL
         AND "claimed_at" < ${new Date(Date.now() - CLAIM_TIMEOUT_MS)}
     `,
-  )
+  ).catch((error: unknown) => {
+    captureWorkerFault(error, 'mailbox', 'expired_mail_claim_reclaim_failed')
+    throw error
+  })
 
   return Number(rows)
 }
@@ -175,7 +181,7 @@ const resolveMailboxActorType = (message: ClaimedMailboxMessage): 'agent' | 'ser
   return 'agent'
 }
 
-export const dispatchNextMailboxMessage = async (
+const dispatchMailboxMessage = async (
   prisma: PrismaClient,
   realtimeTransport: PgRealtimeTransport,
 ): Promise<boolean> => {
@@ -191,7 +197,8 @@ export const dispatchNextMailboxMessage = async (
         } })
         return true
       }
-    } catch {
+    } catch (error) {
+      if (!(error instanceof TaskSetBlocked || error instanceof TaskSetError)) throw error
       await deadLetterMailboxMessage(prisma, message)
       return true
     }
@@ -458,4 +465,17 @@ export const dispatchNextMailboxMessage = async (
   }
 
   return true
+}
+
+export const dispatchNextMailboxMessage = async (
+  prisma: PrismaClient,
+  realtimeTransport: PgRealtimeTransport,
+): Promise<boolean> => {
+  try {
+    return await dispatchMailboxMessage(prisma, realtimeTransport)
+  } catch (error) {
+    captureWorkerFault(error, 'mailbox', 'mailbox_dispatch_failed')
+    // The expired-claim sweep retries an unsettled delivery with its existing backoff.
+    throw error
+  }
 }

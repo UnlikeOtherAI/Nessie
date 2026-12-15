@@ -1,3 +1,5 @@
+import { isExpectedNoiseError, safeStatusCode } from '@nessie/error-reporting'
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { Pool } from 'pg'
 
@@ -66,6 +68,12 @@ const LOCK_RENEWAL_FRACTION = 3
 // than after another worker has already been free to claim the row.
 const MAX_CONSECUTIVE_LOCK_RENEWAL_FAILURES = 2
 
+const isExpectedQueueError = (error: unknown): boolean => {
+  const details = error as { statusCode?: unknown; status?: unknown } | null | undefined
+  const statusCode = safeStatusCode(details?.statusCode) ?? safeStatusCode(details?.status)
+  return isExpectedNoiseError(error, { statusCode })
+}
+
 const logQueueError = (message: string, error?: unknown): void => {
   if (error === undefined) {
     console.error(message)
@@ -105,7 +113,13 @@ export const expireDeadQueueJobs = async (pool: Pool): Promise<number> => {
     [LOCK_EXPIRED_AT_MAX_ATTEMPTS_REASON],
   )
 
-  return result.rowCount ?? 0
+  const expired = result.rowCount ?? 0
+  if (expired > 0) {
+    captureNodeFault(new Error('Queue claims expired at their attempt limit'), {
+      component: 'runtime', phase: 'queue', faultCode: 'expired_claims_dead_lettered',
+    })
+  }
+  return expired
 }
 
 export class PgQueueProvider implements QueueProvider {
@@ -129,7 +143,10 @@ export class PgQueueProvider implements QueueProvider {
           AND status = 'processing'
       `,
       [claim.id, claim.attempt],
-    )
+    ).catch((error: unknown) => {
+      captureNodeFault(error, { component: 'runtime', phase: 'queue', faultCode: 'ack_failed' })
+      throw error
+    })
 
     return this.settled('acknowledge', claim, result.rowCount ?? 0)
   }
@@ -137,10 +154,10 @@ export class PgQueueProvider implements QueueProvider {
   async nack(
     claim: QueueJobClaim,
     reason?: string,
-    options: { retryAfterMs?: number } = {},
+    options: { retryAfterMs?: number; reportDeadLetter?: boolean } = {},
   ): Promise<boolean> {
     const retryAfterMs = Math.max(0, Math.trunc(options.retryAfterMs ?? 0))
-    const result = await this.pool.query(
+    const result = await this.pool.query<{ status: string }>(
       `
         UPDATE queue_jobs
         SET
@@ -163,9 +180,18 @@ export class PgQueueProvider implements QueueProvider {
         WHERE id = $1
           AND attempt = $2
           AND status = 'processing'
+        RETURNING status
       `,
       [claim.id, claim.attempt, reason ?? null, retryAfterMs],
-    )
+    ).catch((error: unknown) => {
+      captureNodeFault(error, { component: 'runtime', phase: 'queue', faultCode: 'nack_failed' })
+      throw error
+    })
+    if (result.rows?.[0]?.status === 'dead' && options.reportDeadLetter !== false) {
+      captureNodeFault(new Error('Queue job exhausted its attempts'), {
+        component: 'runtime', phase: 'queue', faultCode: 'job_dead_lettered',
+      })
+    }
 
     return this.settled('nack', claim, result.rowCount ?? 0)
   }
@@ -239,11 +265,17 @@ export class PgQueueProvider implements QueueProvider {
     }
 
     const done = (async () => {
+      let claimFailures = 0
       while (!loopController.signal.aborted) {
         let job: QueueJob | null = null
         try {
           job = await this.claimNextJob(topic)
+          claimFailures = 0
         } catch (error) {
+          claimFailures += 1
+          if (claimFailures >= 3) {
+            captureNodeFault(error, { component: 'runtime', phase: 'queue', faultCode: 'persistent_claim_failure' })
+          }
           logQueueError(`Queue subscription loop error for topic "${topic}"`, error)
           await delay(pollIntervalMs, undefined, { signal: loopController.signal })
             .catch(() => undefined)
@@ -258,7 +290,10 @@ export class PgQueueProvider implements QueueProvider {
 
         await this.runClaimedJob(job, handler, state, externalSignal, loopController.signal)
       }
-    })().catch((error) => {
+    })().catch((error: unknown) => {
+      captureNodeFault(error, {
+        component: 'runtime', phase: 'queue', faultCode: 'poller_terminated', level: 'fatal',
+      })
       logQueueError(`Queue subscription stopped unexpectedly for topic "${topic}"`, error)
     })
 
@@ -300,7 +335,7 @@ export class PgQueueProvider implements QueueProvider {
         // after the lease already expired and a successor re-claimed the row
         // releases nothing, and says so rather than releasing the successor's
         // job to a third worker.
-        await this.nack(entry.claim, reason).catch((error) => {
+        await this.nack(entry.claim, reason, { reportDeadLetter: false }).catch((error) => {
           logQueueError(`Failed to nack abandoned queue job ${entry.claim.id}`, error)
         })
       },
@@ -363,7 +398,7 @@ export class PgQueueProvider implements QueueProvider {
     // write could be claimed.
     let outcome:
       | { kind: 'acknowledge' }
-      | { kind: 'nack'; reason: string; retryAfterMs?: number }
+      | { kind: 'nack'; reason: string; retryAfterMs?: number; reportDeadLetter: boolean }
     try {
       await this.withLockRenewal(job, { controller, state: renewal }, () =>
         handler(job, { signal: controller.signal }),
@@ -376,12 +411,13 @@ export class PgQueueProvider implements QueueProvider {
       // during a drain, where the old abort path returned without ack or nack
       // and left the row `processing` until its lock expired.
       outcome = renewal.lost
-        ? { kind: 'nack', reason: LOCK_RENEWAL_FAILED_REASON }
+        ? { kind: 'nack', reason: LOCK_RENEWAL_FAILED_REASON, reportDeadLetter: false }
         : { kind: 'acknowledge' }
     } catch (error) {
       const retryAfterMs = error instanceof QueueRetryAfterError ? error.delayMs : undefined
       outcome = {
         kind: 'nack',
+        reportDeadLetter: !controller.signal.aborted && !isExpectedQueueError(error),
         reason: renewal.lost
           ? LOCK_RENEWAL_FAILED_REASON
           : error instanceof Error
@@ -406,7 +442,10 @@ export class PgQueueProvider implements QueueProvider {
         await this.nack(
           job,
           outcome.reason,
-          outcome.retryAfterMs === undefined ? {} : { retryAfterMs: outcome.retryAfterMs },
+          {
+            reportDeadLetter: outcome.reportDeadLetter,
+            ...(outcome.retryAfterMs === undefined ? {} : { retryAfterMs: outcome.retryAfterMs }),
+          },
         )
       }
     } catch (error) {
@@ -487,6 +526,9 @@ export class PgQueueProvider implements QueueProvider {
           }
 
           lock.state.lost = true
+          captureNodeFault(new Error('Queue job lock renewal repeatedly failed'), {
+            component: 'runtime', phase: 'queue', faultCode: 'lock_renewal_lost',
+          })
           clearInterval(timer)
           logQueueError(
             `Lost the lock on queue job ${claim.id} after ${consecutiveFailures} consecutive `

@@ -1,3 +1,4 @@
+import { captureWorkerFault } from './instrument.js'
 import { startExecutorStatusSweep } from './control/executor-status-sweep.js'
 import { withSweepLock } from '@nessie/db'
 import { expireExecutorConversationLeases, publishExecutorLeaseChanges } from '@nessie/executor-manage'
@@ -90,6 +91,7 @@ const triggerSweepInterval = setInterval(async () => {
       limit: 20,
     })
   } catch (error) {
+    captureWorkerFault(error, 'sweep', 'trigger_sweep_failed')
     console.error('[worker.trigger-sweep] failed', error)
   }
   // The same tick delivers due `check_back_in` reminders, each claimed with
@@ -97,6 +99,7 @@ const triggerSweepInterval = setInterval(async () => {
   try {
     await sweepDueAgentReminders(prisma, { limit: 20 })
   } catch (error) {
+    captureWorkerFault(error, 'sweep', 'reminder_sweep_failed')
     console.error('[worker.reminder-sweep] failed', error)
   } finally {
     triggerSweepInFlight = false
@@ -113,6 +116,7 @@ const gmailSendSweepInterval = setInterval(async () => {
   try {
     await sweepDueGmailSends(prisma, { encryptionSecret: encryptionKeyRing })
   } catch (error) {
+    captureWorkerFault(error, 'sweep', 'gmail_send_sweep_failed')
     console.error('[worker.gmail-send-sweep] failed', error)
   } finally {
     gmailSendSweepInFlight = false
@@ -134,6 +138,7 @@ const activeCallExpiryInterval = setInterval(async () => {
       new Date(Date.now() - maxActiveCallHours * 60 * 60 * 1000),
     )
   } catch (error) {
+    captureWorkerFault(error, 'sweep', 'call_expiry_failed')
     console.error('[worker.call-expiry] failed', error)
   } finally {
     activeCallExpiryInFlight = false
@@ -158,6 +163,7 @@ const dashboardSweepInterval = setInterval(async () => {
       })
     }
   } catch (error) {
+    captureWorkerFault(error, 'sweep', 'dashboard_sweep_failed')
     console.error('[worker.dashboard-sweep] failed', error)
   } finally {
     dashboardSweepInFlight = false
@@ -188,6 +194,7 @@ const boardSourceSweepInterval = setInterval(async () => {
       topic: BOARD_SOURCE_WEBHOOKS_RENEW_TOPIC,
     })
   } catch (error) {
+    captureWorkerFault(error, 'sweep', 'board_source_sweep_failed')
     console.error('[worker.board-source-sweep] failed', error)
   } finally {
     boardSourceSweepInFlight = false
@@ -206,6 +213,7 @@ const domainRevalidationInterval = setInterval(async () => {
     await sweepDueDomainRevalidations(prisma, automaticMembershipEnabled)
     await sweepStrandedReconciliations(prisma, automaticMembershipEnabled)
   } catch (error) {
+    captureWorkerFault(error, 'sweep', 'automatic_membership_revalidation_failed')
     console.error('[worker.automatic-membership-revalidation] failed', error)
   } finally {
     domainRevalidationSweepInFlight = false
@@ -226,6 +234,7 @@ const workflowStepReapInterval = setInterval(async () => {
   try {
     await reapStuckWorkflowSteps(prisma, { limit: 20 })
   } catch (error) {
+    captureWorkerFault(error, 'sweep', 'workflow_step_reaper_failed')
     console.error('[worker.workflow-step-reaper] failed', error)
   } finally {
     workflowStepReapInFlight = false
@@ -244,6 +253,7 @@ const budgetReservationSweepInterval = setInterval(async () => {
   try {
     await sweepSettledBudgetReservations(prisma)
   } catch (error) {
+    captureWorkerFault(error, 'sweep', 'budget_reservation_sweep_failed')
     console.error('[worker.budget-reservation-sweep] failed', error)
   } finally {
     budgetReservationSweepInFlight = false
@@ -265,6 +275,7 @@ const pushClaimSweepInterval = setInterval(async () => {
   try {
     await sweepExpiredPushSendClaims(prisma)
   } catch (error) {
+    captureWorkerFault(error, 'sweep', 'push_claim_sweep_failed')
     console.error('[worker.push-claim-sweep] failed', error)
   } finally {
     pushClaimSweepInFlight = false
@@ -299,6 +310,7 @@ const documentSessionReapInterval = setInterval(() => {
         realtimeTransport.publishSse(threadId, event, data),
     }))
     .catch((error: unknown) => {
+      captureWorkerFault(error, 'sweep', 'document_session_reaper_failed')
       console.error('[worker.document-session-reaper] failed', error)
     })
     .finally(() => {
@@ -326,6 +338,7 @@ const cloudBrowserReapInterval = setInterval(async () => {
     await expireStaleControlClaims(prisma)
     await reconcileTombstonedAgentBrowsers(cloudBrowser, { limit: 10 })
   } catch (error) {
+    captureWorkerFault(error, 'sweep', 'cloud_browser_reaper_failed')
     console.error('[worker.cloud-browser-reaper] failed', error)
   } finally {
     cloudBrowserReapInFlight = false
@@ -345,6 +358,7 @@ const deliveryRetryInterval = setInterval(async () => {
       limit: 10,
     })
   } catch (error) {
+    captureWorkerFault(error, 'sweep', 'trigger_retry_failed')
     console.error('[worker.trigger-retry] failed', error)
   } finally {
     deliveryRetryInFlight = false
@@ -393,23 +407,30 @@ const runnerHeartbeatInterval = setInterval(async () => {
       runnerLabelPrefix,
     })
   } catch (error) {
+    captureWorkerFault(error, 'sweep', 'execution_runners_failed')
     console.error('[worker.execution-runners] heartbeat failed', error)
   }
 }, 30_000)
 
+const executionLeaseFailures = new Set<string>()
+let executionLeaseSweepInFlight = false
 const executionLeaseSweepInterval = setInterval(async () => {
-  if (abortSignal.aborted) {
+  if (executionLeaseSweepInFlight || abortSignal.aborted) {
     return
   }
 
+  executionLeaseSweepInFlight = true
   try {
-    await expireExecutionLeases(prisma)
+    await expireExecutionLeases(prisma, executionLeaseFailures)
     // Ordered after the expiry on purpose: a runner is only collectable once
     // its leases are terminal, so expiring first is what lets the next pass
     // take the runner an hour-dead process left behind.
     await reapStaleExecutionRunners(prisma)
   } catch (error) {
+    captureWorkerFault(error, 'sweep', 'execution_leases_failed')
     console.error('[worker.execution-leases] reconcile failed', error)
+  } finally {
+    executionLeaseSweepInFlight = false
   }
 }, 15_000)
 
@@ -428,6 +449,7 @@ const pendingBatchSweepInterval = setInterval(async () => {
   try {
     await sweepPendingThreadMessages(prisma, { limit: 20 })
   } catch (error) {
+    captureWorkerFault(error, 'sweep', 'pending_batch_sweep_failed')
     console.error('[worker.pending-batch-sweep] failed', error)
   } finally {
     pendingBatchSweepInFlight = false
@@ -451,6 +473,7 @@ const commsRenewInterval = setInterval(async () => {
       `comms-subscriptions-renew:${bucket}`,
     )
   } catch (error) {
+    captureWorkerFault(error, 'sweep', 'comms_renew_failed')
     console.error('[worker.comms-renew] enqueue failed', error)
   }
 }, COMMS_RENEW_INTERVAL_MS)
@@ -471,6 +494,7 @@ const commsIncrementalSweepInterval = setInterval(async () => {
       )
     }
   } catch (error) {
+    captureWorkerFault(error, 'sweep', 'comms_incremental_sweep_failed')
     console.error('[worker.comms-incremental-sweep] enqueue failed', error)
   }
 }, COMMS_INCREMENTAL_SWEEP_INTERVAL_MS)
@@ -488,6 +512,7 @@ const commsEndpointSweepInterval = setInterval(async () => {
       idempotencyKey: `comms-endpoint-sweep:${bucket}:start`,
     })
   } catch (error) {
+    captureWorkerFault(error, 'sweep', 'comms_endpoint_sweep_failed')
     console.error('[worker.comms-endpoint-sweep] enqueue failed', error)
   }
 }, COMMS_ENDPOINT_SWEEP_INTERVAL_MS)
@@ -511,6 +536,7 @@ const registrySyncSweepMs = (() => {
 })()
 const registrySyncSweepInterval = setInterval(() => {
   void maybeSyncRegistry(prisma, pool).catch((error: unknown) => {
+    captureWorkerFault(error, 'sweep', 'registry_sync_failed')
     console.error('[worker.registry-sync] failed', error)
   })
 }, registrySyncSweepMs)
@@ -529,6 +555,7 @@ const searchEmbeddingSweepInterval = setInterval(() => {
     )
     return messages + tasks
   }).catch((error: unknown) => {
+    captureWorkerFault(error, 'sweep', 'search_embedding_sweep_failed')
     console.error('[worker.search-embedding-sweep] failed', error)
   })
 }, 60_000)
@@ -543,6 +570,7 @@ const executorLeaseExpiryInterval = setInterval(() => {
     await publishExecutorLeaseChanges(realtimeTransport, ended)
   })
     .catch((error: unknown) => {
+      captureWorkerFault(error, 'sweep', 'executor_lease_expiry_failed')
       console.error('[worker.executor-lease-expiry] failed', error)
     })
 }, 5 * 60_000)

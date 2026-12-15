@@ -1,3 +1,4 @@
+import { captureWorkerRemoteFault } from '../instrument.js'
 import {
   buildAuthorizedTransport,
   loadMcpRunScopeContext,
@@ -314,6 +315,7 @@ export const buildMcpToolset = async (
       return await work()
     } catch (error) {
       if (isFatalToolExecutionError(error)) throw error
+      captureWorkerRemoteFault(error, 'mcp_dispatch', 'unexpected_dispatch_failure')
       const message = error instanceof Error ? error.message : String(error)
       return { inputSummary, output: `MCP dispatch error: ${message}`, success: false }
     }
@@ -456,6 +458,8 @@ export const buildMcpToolset = async (
         success: result.success,
       }
     } catch (error) {
+      const fatal = isFatalToolExecutionError(error)
+      if (!fatal) captureWorkerRemoteFault(error, 'mcp_dispatch', 'unexpected_dispatch_failure')
       if (transportInvoked) {
         await recordMcpDisclosure()
         await recordMcpConnectorUsage(prisma, attribution, {
@@ -465,7 +469,7 @@ export const buildMcpToolset = async (
           success: false,
         })
       }
-      if (isFatalToolExecutionError(error)) throw error
+      if (fatal) throw error
       const message = error instanceof Error ? error.message : String(error)
       return { inputSummary, output: `MCP dispatch error: ${message}`, success: false }
     }
