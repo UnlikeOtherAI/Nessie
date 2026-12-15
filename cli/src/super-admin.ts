@@ -1,5 +1,6 @@
 import { loadConfig } from '@nessie/config'
 import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
+import { CliExpectedError } from './expected-error.js'
 
 const COMMANDS = [
   'grant-super-admin',
@@ -28,7 +29,7 @@ export const isSuperAdminCommand = (
 const requireEmail = (args: string[], usage: string): string => {
   const [email, ...extra] = args
   if (!email || extra.length > 0) {
-    throw new Error(`Usage: ${usage}`)
+    throw new CliExpectedError(`Usage: ${usage}`)
   }
 
   return email
@@ -65,7 +66,7 @@ const setSuperAdmin = async (
   })
 
   if (!user) {
-    throw new Error(`No user found with email ${email}.`)
+    throw new CliExpectedError(`No user found with email ${email}.`)
   }
 
   await prisma.user.update({
@@ -128,7 +129,7 @@ export const runSuperAdminCommand = async (
         return
       case 'list-super-admins':
         if (args.length > 0) {
-          throw new Error('Usage: nessie list-super-admins')
+          throw new CliExpectedError('Usage: nessie list-super-admins')
         }
         await listSuperAdmins(prisma)
         return

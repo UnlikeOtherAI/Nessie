@@ -63,6 +63,12 @@ Optional bind settings:
 - `GATEWAY_HOST` - listen host, default `0.0.0.0`.
 - `GATEWAY_PORT` or `PORT` - listen port, default `5556`.
 
+Set `NESSIE_GATEWAY_SENTRY_DSN` to report gateway faults. The gateway falls back
+to `NESSIE_SENTRY_DSN` and then `SENTRY_DSN`. Reports contain sanitized stack
+frames and fixed fault categories. Provider outages report after three failed
+requests for that provider within a minute. A successful provider response
+clears the count, and repeated reports are rate-limited.
+
 APNs is configured only when all of these are present:
 
 - `PUSH_APNS_P8` - `.p8` contents, escaped-newline contents, or a file path.

@@ -78,6 +78,8 @@ export interface WebPushTarget {
   auth: string
 }
 
+export type PushFailure = 'dead_token' | 'credentials' | 'payload' | 'provider' | 'transport' | 'rejected'
+
 /** The outcome of a single delivery attempt. */
 export interface PushResult {
   /** True when the provider accepted the notification. */
@@ -86,11 +88,13 @@ export interface PushResult {
   status: number
   /** Provider message id when available (APNs apns-id / FCM message name). */
   messageId?: string
-  /** Provider error reason when not ok. */
+  /** A bounded provider reason or a local summary when not ok. */
   error?: string
+  /** Classification when available. */
+  failure?: PushFailure
   /**
    * True when the token is permanently invalid and should be pruned from the
-   * registry (APNs Unregistered/BadDeviceToken, FCM UNREGISTERED/INVALID).
+   * registry (APNs Unregistered/BadDeviceToken, FCM UNREGISTERED or explicit token validation).
    */
   deadToken: boolean
 }
