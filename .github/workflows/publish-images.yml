@@ -112,23 +112,15 @@ jobs:
             echo "TURBO_TEAM=nessie" >> "$GITHUB_ENV"
             echo "TURBO_TOKEN=$token" >> "$GITHUB_ENV"
             echo "enabled=true" >> "$GITHUB_OUTPUT"
-            cache_dir="/cache/nessie-ci/buildx-${{ matrix.name }}"
-            mkdir -p "$cache_dir"
-            export_dir="$(mktemp -d "${cache_dir}-new-XXXXXXXXXX")"
-            echo "directory=$cache_dir" >> "$GITHUB_OUTPUT"
-            echo "export_directory=$export_dir" >> "$GITHUB_OUTPUT"
-            if [ -f "$cache_dir/current/index.json" ]; then
-              echo "cache_from=type=local,src=$cache_dir/current" >> "$GITHUB_OUTPUT"
-            elif [ -f "$cache_dir/index.json" ]; then
-              echo "cache_from=type=local,src=$cache_dir" >> "$GITHUB_OUTPUT"
-            else
-              echo "cache_from=" >> "$GITHUB_OUTPUT"
+            if ! node scripts/buildkit-local-cache.mjs prepare "${{ matrix.name }}" /cache/nessie-ci "$RUNNER_TEMP/image.tar"; then
+              echo "::warning::Could not prepare the local BuildKit cache. Building without it."
+              node scripts/buildkit-local-cache.mjs output-spec "${{ matrix.name }}" "$RUNNER_TEMP/image.tar"
             fi
-            echo "cache_to=type=local,dest=$export_dir,mode=max,ignore-error=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "cache_from=type=gha,scope=${{ matrix.name }}" >> "$GITHUB_OUTPUT"
             echo "cache_to=type=gha,mode=max,scope=${{ matrix.name }},ignore-error=true" >> "$GITHUB_OUTPUT"
+            node scripts/buildkit-local-cache.mjs output-spec "${{ matrix.name }}" "$RUNNER_TEMP/image.tar"
           fi
 
       # Fallback Turbo remote cache when host NVMe cache is not mounted (GitHub).
@@ -159,7 +151,7 @@ jobs:
           allow: network.host
           tags: nessie-ci-${{ matrix.name }}:${{ github.sha }}
           labels: org.opencontainers.image.revision=${{ github.sha }}
-          outputs: type=docker,dest=${{ runner.temp }}/image.tar
+          outputs: ${{ steps.local_cache.outputs.image_output }}
           build-args: |
             ${{ matrix.build-args }}
             TURBO_CONCURRENCY=${{ env.COMPILERS }}
@@ -176,6 +168,10 @@ jobs:
           cache-from: ${{ steps.local_cache.outputs.cache_from }}
           cache-to: ${{ steps.local_cache.outputs.cache_to }}
 
+      # `image.tar` layers are already gzip-compressed (deflate level 1 saved
+      # 0.04%–0.67% on Build1 run #3007 while burning CPU on upload and in
+      # `publish.py`'s zip extraction). Store uncompressed in the zip envelope
+      # while preserving the exact `application/zip` + `image.tar` contract.
       - name: Save production image for gated promotion
         uses: actions/upload-artifact@v4
         with:
@@ -183,7 +179,7 @@ jobs:
           path: ${{ runner.temp }}/image.tar
           if-no-files-found: error
           overwrite: true
-          compression-level: 1
+          compression-level: 0
           retention-days: 3
 
       - name: Promote BuildKit NVMe cache and stop local Turbo server
@@ -193,6 +189,7 @@ jobs:
         env:
           CACHE_DIR: ${{ steps.local_cache.outputs.directory }}
           CACHE_EXPORT: ${{ steps.local_cache.outputs.export_directory }}
+          BASE_KEY: ${{ steps.local_cache.outputs.base_key }}
           IMAGE_OUTCOME: ${{ steps.image.outcome }}
         run: |
           if [ -f "$RUNNER_TEMP/local-turbo-cache.pid" ]; then
@@ -205,6 +202,7 @@ jobs:
             rm -rf -- "$CACHE_EXPORT"
             exit 0
           fi
+          node scripts/buildkit-local-cache.mjs stamp "$CACHE_EXPORT" "$BASE_KEY"
           # The mount can be root-owned. Only rotate entries inside it.
           (
             flock -x 9

@@ -132,10 +132,10 @@ uploads their artifacts for `production/publish.py`. Nightly `schedule` runs
 on `main` still execute the full suite including all three Docker images and
 multi-instance smoke.
 
-On Build1, each image job exports its BuildKit cache to a fresh directory.
-It uploads the image before rotating the cache inside the host-mounted cache
-directory. A cache export or rotation failure can leave the next build with a
-colder cache. The publisher still requires the complete set of image artifacts.
+On Build1, an image job that refreshes its BuildKit cache exports it to a fresh
+directory. It uploads the image before rotating the cache inside the host mount.
+A cache export or rotation failure can leave the next build with a colder cache.
+The publisher requires the complete set of image artifacts.
 
 Only an owner can push to `main` directly. After such a push the queue checks
 `main` by itself on `queue/full` before it takes any pull request, so the push
@@ -251,6 +251,19 @@ lockfile adds a second one, and the old one goes after the first merge that no
 longer used it. Turbo outputs and image layers follow the same rule. Each
 image also keeps its newest layer index and every layer that index names,
 whatever their age.
+
+For post-merge `publish-images.yml` builds on build-1,
+`scripts/buildkit-local-cache.mjs` fingerprints each image's reusable base and
+dependency inputs (`Dockerfile.<name>`, workspace manifests/lockfile/patches,
+`api/prisma/`, and nginx assets) into `.nessie-base-key` inside the host NVMe
+`buildx-<name>` cache. When the active cache already matches that fingerprint,
+the build keeps `cache-from` and skips `cache-to` export and rotation. When a
+base refresh is needed, multi-stage `admin`/`web` caches store uncompressed
+builder layers while exporting standard `tar+gzip` (`compression-level=1`)
+final image tarballs. The single-stage `app` image exports `gzip` level 1.
+`actions/upload-artifact@v4` uses `compression-level: 0` so already-compressed
+`image.tar` archives skip redundant deflate and inflate on upload and in
+`production/publish.py`.
 
 `clean-ci.py` applies the cache, registry and host rules. The queue starts it
 after every merge, and `nessie-ci-clean.timer` every ten minutes. It deletes
