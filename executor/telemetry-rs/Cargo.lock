@@ -574,6 +574,7 @@ dependencies = [
 name = "nessie-executor-telemetry"
 version = "0.1.0"
 dependencies = [
+ "reqwest",
  "sentry",
  "serde_json",
 ]

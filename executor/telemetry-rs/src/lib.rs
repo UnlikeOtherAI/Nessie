@@ -7,7 +7,7 @@ use std::{
     borrow::Cow,
     cell::Cell,
     collections::HashMap,
-    sync::Mutex,
+    sync::{Arc, Mutex},
     time::{Duration, Instant},
 };
 
@@ -83,7 +83,8 @@ fn dsn(runtime: Option<&str>, compiled: Option<&str>) -> Option<Dsn> {
     if !dsn.starts_with("https://") {
         return None;
     }
-    dsn.parse().ok()
+    let parsed: Dsn = dsn.parse().ok()?;
+    parsed.secret_key().is_none().then_some(parsed)
 }
 
 /// A missing or invalid dedicated DSN leaves the SDK and its transport uninitialized.
@@ -93,6 +94,21 @@ pub fn init(component: Component, release: &'static str) -> Option<sentry::Clien
         runtime.as_deref().map(|value| value.to_str().unwrap_or("")),
         option_env!("NESSIE_EXECUTOR_SENTRY_DSN"),
     )?;
+    // Own the HTTP policy so diagnostic traffic cannot be redirected to a
+    // different origin or inherit TLS overrides from the ambient environment.
+    let http = reqwest::Client::builder()
+        .https_only(true)
+        .redirect(reqwest::redirect::Policy::none())
+        .no_proxy()
+        .timeout(Duration::from_secs(5))
+        .build()
+        .ok()?;
+    let transport = move |options: &sentry::ClientOptions| -> Arc<dyn sentry::Transport> {
+        Arc::new(sentry::transports::ReqwestHttpTransport::with_client(
+            options,
+            http.clone(),
+        ))
+    };
     let limiter = Mutex::new(Limiter::default());
     Some(sentry::init(
         sentry::ClientOptions {
@@ -102,7 +118,8 @@ pub fn init(component: Component, release: &'static str) -> Option<sentry::Clien
             traces_sample_rate: 0.0,
             shutdown_timeout: SEND_TIMEOUT,
             max_breadcrumbs: 0,
-            before_send: Some(std::sync::Arc::new(move |event| {
+            transport: Some(Arc::new(transport)),
+            before_send: Some(Arc::new(move |event| {
                 let panic = event
                     .exception
                     .values
@@ -314,6 +331,7 @@ mod tests {
         assert!(dsn(Some("not a dsn"), None).is_none());
         assert!(dsn(Some("http://public@example.invalid/123"), None).is_none());
         assert!(dsn(Some(""), Some(valid)).is_none());
+        assert!(dsn(Some("https://public:secret@example.invalid/123"), None).is_none());
         assert!(dsn(None, Some(valid)).is_some());
         assert!(dsn(Some(valid), None).is_some());
     }
