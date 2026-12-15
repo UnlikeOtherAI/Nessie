@@ -180,11 +180,11 @@ export const useDesignerChat = (
         }
 
         await readSseStream(response.body, (frame) => {
-          if (!frame.data) return
+          if (frame.data === undefined && !frame.event) return
           try {
             processEvent(
               frame.event ?? '',
-              JSON.parse(frame.data) as Record<string, unknown>,
+              JSON.parse(frame.data ?? '') as Record<string, unknown>,
               setState,
               actions,
               activeToolCallsRef.current,

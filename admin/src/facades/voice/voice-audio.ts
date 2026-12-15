@@ -16,15 +16,6 @@ export const OUTPUT_SAMPLE_RATE = 24_000
 /** Where the worklet module is served from; it is a static admin asset. */
 const CAPTURE_WORKLET_URL = '/voice-capture-worklet.js'
 
-const createVoiceAudioContext = (sampleRate: number): AudioContext => {
-  try {
-    return new AudioContext({ sampleRate })
-  } catch (error) {
-    reportAdminFault(error, 'voice', { faultCode: 'voice_audio_context' })
-    throw error
-  }
-}
-
 const resumeVoiceContext = (context: AudioContext): Promise<void> =>
   context.resume().catch((error: unknown) => {
     const name = (error as { name?: unknown } | null)?.name
@@ -32,6 +23,11 @@ const resumeVoiceContext = (context: AudioContext): Promise<void> =>
       reportAdminFault(error, 'voice', { faultCode: 'voice_audio_resume' })
     }
   })
+
+export const isExpectedVoiceCaptureError = (error: unknown): boolean => {
+  const name = (error as { name?: unknown } | null)?.name
+  return name === 'NotAllowedError' || name === 'NotFoundError' || name === 'NotSupportedError'
+}
 
 export type VoiceCaptureHandlers = {
   /** One frame of mono 16 kHz Int16 PCM, ready to base64 onto the socket. */
@@ -69,7 +65,7 @@ export const startVoiceCapture = async (
   let source: MediaStreamAudioSourceNode
   let worklet: AudioWorkletNode
   try {
-    context = createVoiceAudioContext(INPUT_SAMPLE_RATE)
+    context = new AudioContext({ sampleRate: INPUT_SAMPLE_RATE })
     await context.audioWorklet.addModule(CAPTURE_WORKLET_URL)
     source = context.createMediaStreamSource(stream)
     worklet = new AudioWorkletNode(context, 'voice-capture', {
@@ -79,7 +75,6 @@ export const startVoiceCapture = async (
     })
     source.connect(worklet)
   } catch (error) {
-    if (context) reportAdminFault(error, 'voice', { faultCode: 'voice_worklet_setup' })
     stream.getTracks().forEach((track) => track.stop())
     await context?.close().catch(() => undefined)
     throw error
@@ -132,7 +127,7 @@ export type VoicePlayback = {
  * past.
  */
 export const createVoicePlayback = (): VoicePlayback => {
-  const context = createVoiceAudioContext(OUTPUT_SAMPLE_RATE)
+  const context = new AudioContext({ sampleRate: OUTPUT_SAMPLE_RATE })
   const gain = context.createGain()
   gain.connect(context.destination)
 

@@ -7,12 +7,12 @@ let pushOwnerWrite = Promise.resolve()
 const PUSH_OWNER_CACHE = 'nessie-web-push-owner-v1'
 const PUSH_OWNER_KEY = '/.well-known/nessie-web-push-owner'
 
-self.addEventListener('install', () => {
-  self.skipWaiting()
+self.addEventListener('install', (event) => {
+  waitForWorkerEvent(event, 'sw_install', async () => self.skipWaiting())
 })
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim())
+  waitForWorkerEvent(event, 'sw_activate', async () => self.clients.claim())
 })
 
 // The browser endpoint survives a login. Only the person the SPA most recently
@@ -202,10 +202,20 @@ const relayWorkerFault = async (faultCode, error) => {
     if (error?.name === 'AbortError' || error?.name === 'NotAllowedError') return
     const name = allowed.includes(error?.name) ? error.name : 'Error'
     const clients = await self.clients.matchAll({ type: 'window' })
-    for (const client of clients) client.postMessage({ type: 'nessie:sw-fault', faultCode, name })
+    const client = clients.find((window) => window.focused)
+      ?? clients.find((window) => window.visibilityState === 'visible')
+      ?? clients[0]
+    client?.postMessage({ type: 'nessie:sw-fault', faultCode, name })
   } catch {
     // Reporting is best effort and must never trigger another worker fault.
   }
+}
+
+function waitForWorkerEvent(event, faultCode, work) {
+  event.waitUntil(work().catch(async (error) => {
+    await relayWorkerFault(faultCode, error)
+    throw error
+  }))
 }
 
 self.addEventListener('error', (event) => {
@@ -217,34 +227,31 @@ self.addEventListener('unhandledrejection', (event) => {
 })
 
 self.addEventListener('push', (event) => {
-  if (!event.data) {
-    return
-  }
+  if (!event.data) return
 
-  let payload = {}
-  try {
-    const parsed = event.data.json()
-    payload = isObject(parsed) ? parsed : {}
-  } catch {
-    payload = { title: 'Nessie', body: event.data.text() }
-  }
-
-  event.waitUntil((async () => {
+  waitForWorkerEvent(event, 'sw_push', async () => {
+    let payload
+    try {
+      const parsed = event.data.json()
+      payload = isObject(parsed) ? parsed : {}
+    } catch {
+      payload = { title: 'Nessie', body: event.data.text() }
+    }
     const data = isObject(payload.data) ? payload.data : {}
     const recipientUserId = data.recipientUserId
     if (typeof recipientUserId !== 'string' || recipientUserId !== await currentPushOwner()) {
       return
     }
     if (isCallPush(data)) {
-    // A stale worker must never mistake a future cancel payload for a visible
-    // generic notification, so unsupported call protocol versions are ignored.
-    if (!isSupportedCallPush(data)) return
-    if (data.kind === 'call.cancel') {
-      await Promise.all([badgeUpdateFor(payload), closeCallRing(data)])
-      return
-    }
+      // A stale worker must never mistake a future cancel payload for a visible
+      // generic notification, so unsupported call protocol versions are ignored.
+      if (!isSupportedCallPush(data)) return
+      if (data.kind === 'call.cancel') {
+        await Promise.all([badgeUpdateFor(payload), closeCallRing(data)])
+        return
+      }
 
-    await Promise.all([
+      await Promise.all([
         badgeUpdateFor(payload),
         self.registration.showNotification(titleFor(payload), {
           ...notificationOptions(payload, data, callTag(data)),
@@ -256,19 +263,19 @@ self.addEventListener('push', (event) => {
           renotify: true,
         }),
       ])
-    if (recipientUserId !== await currentPushOwner()) await closeNotificationsWithTag(callTag(data), recipientUserId)
-    return
+      if (recipientUserId !== await currentPushOwner()) await closeNotificationsWithTag(callTag(data), recipientUserId)
+      return
     }
 
-  // Coalesce at the conversation chosen by the server: the main channel feed
-  // stays compact, while independent reply conversations remain visible.
-  const tag = data.tag || payload.collapseId || data.rootMessageId || data.channelId || 'nessie'
+    // Coalesce at the conversation chosen by the server: the main channel feed
+    // stays compact, while independent reply conversations remain visible.
+    const tag = data.tag || payload.collapseId || data.rootMessageId || data.channelId || 'nessie'
     await Promise.all([
       badgeUpdateFor(payload),
       self.registration.showNotification(titleFor(payload), notificationOptions(payload, data, tag)),
     ])
     if (recipientUserId !== await currentPushOwner()) await closeNotificationsWithTag(tag, recipientUserId)
-  })().catch((error) => relayWorkerFault('sw_push', error)))
+  })
 })
 
 const handleNotificationClick = async (event) => {
@@ -329,7 +336,7 @@ const handleNotificationClick = async (event) => {
 }
 
 self.addEventListener('notificationclick', (event) => {
-  event.waitUntil(handleNotificationClick(event).catch((error) => relayWorkerFault('sw_notification_click', error)))
+  waitForWorkerEvent(event, 'sw_notification_click', () => handleNotificationClick(event))
 })
 
 self.addEventListener('notificationclose', () => {

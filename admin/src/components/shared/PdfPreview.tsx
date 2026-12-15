@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { reportAdminFault } from '../../lib/error-reporting'
-import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
+import type { PDFDocumentProxy, PDFWorker, RenderTask } from 'pdfjs-dist'
 
 type PdfState = { document: PDFDocumentProxy | null; error: boolean; loading: boolean }
+const PDF_LOAD_TIMEOUT_MS = 30_000
 
 /** Draws uploaded PDFs as pixels, without depending on the host WebView's PDF plugin. */
 export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
@@ -18,11 +19,54 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
 
   useEffect(() => {
     let cancelled = false
-    let document: PDFDocumentProxy | null = null
+    let loaded = false
+    let failed = false
+    let worker: Worker | undefined
+    let pdfWorker: PDFWorker | undefined
+    let deadline: ReturnType<typeof setTimeout> | undefined
     let loadingTask: ReturnType<typeof import('pdfjs-dist').getDocument> | null = null
     setState({ document: null, error: false, loading: true })
     setPageNumber(1)
-    let processing = false
+
+    const stop = () => {
+      clearTimeout(deadline)
+      const task = loadingTask
+      const port = worker
+      const wrapper = pdfWorker
+      loadingTask = null
+      worker = undefined
+      pdfWorker = undefined
+      port?.removeEventListener('error', onWorkerFault)
+      port?.removeEventListener('messageerror', onWorkerFault)
+      const terminate = () => {
+        wrapper?.destroy()
+        port?.terminate()
+      }
+      if (task && loaded && !failed) {
+        const limit = setTimeout(terminate, 1_000)
+        void task.destroy().catch(() => undefined).then(() => {
+          clearTimeout(limit)
+          terminate()
+        })
+      } else {
+        void task?.destroy().catch(() => undefined)
+        terminate()
+      }
+    }
+    const fail = (error?: unknown) => {
+      if (cancelled || failed) return
+      failed = true
+      const name = (error as { name?: unknown } | null)?.name
+      if (deadline !== undefined && name !== 'InvalidPDFException' && name !== 'PasswordException') {
+        reportAdminFault(error, 'worker', { faultCode: loaded ? 'pdf_worker_runtime' : 'pdf_worker_startup' })
+      }
+      setState({ document: null, error: true, loading: false })
+      stop()
+    }
+    const onWorkerFault = (event: Event) => {
+      event.preventDefault()
+      fail()
+    }
     void (async () => {
       try {
         // The authenticated bytes already live at this object URL. Passing
@@ -30,7 +74,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
         // scripts or follows links embedded in an uploaded document.
         const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer())
         if (cancelled) return
-        processing = true
+        deadline = setTimeout(() => fail(), PDF_LOAD_TIMEOUT_MS)
         const [{ default: pdfApiUrl }, { default: pdfWorkerUrl }] = await Promise.all([
           import('pdfjs-dist/build/pdf.min.mjs?url'),
           import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
@@ -41,29 +85,29 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
         const apiUrl = new URL(pdfApiUrl, window.location.href)
         apiUrl.searchParams.set('nessie-pdf-runtime', `2-${attempt}`)
         const pdfjs = await import(/* @vite-ignore */ apiUrl.href) as typeof import('pdfjs-dist')
-        if (cancelled) return
+        if (cancelled || failed) return
         // The worker was once served as octet-stream with an immutable one-year
         // cache lifetime. Its content hash did not change when nginx's MIME type
         // was fixed, so existing browsers can still reuse the bad response.
         const workerUrl = new URL(pdfWorkerUrl, window.location.href)
         workerUrl.searchParams.set('nessie-worker-mime', `2-${attempt}`)
-        pdfjs.GlobalWorkerOptions.workerSrc = workerUrl.href
-        loadingTask = pdfjs.getDocument({ data: bytes })
-        document = await loadingTask.promise
-        if (!cancelled) setState({ document, error: false, loading: false })
+        worker = new Worker(workerUrl, { type: 'module' })
+        worker.addEventListener('error', onWorkerFault)
+        worker.addEventListener('messageerror', onWorkerFault)
+        pdfWorker = new pdfjs.PDFWorker({ port: worker })
+        loadingTask = pdfjs.getDocument({ data: bytes, worker: pdfWorker })
+        const document = await loadingTask.promise
+        if (cancelled || failed) return
+        clearTimeout(deadline)
+        loaded = true
+        setState({ document, error: false, loading: false })
       } catch (error) {
-        if (cancelled) return
-        const name = (error as { name?: unknown } | null)?.name
-        if (processing && name !== 'InvalidPDFException' && name !== 'PasswordException') {
-          reportAdminFault(error, 'worker', { faultCode: 'pdf_worker_error' })
-        }
-        setState({ document: null, error: true, loading: false })
+        fail(error)
       }
     })()
     return () => {
       cancelled = true
-      void loadingTask?.destroy()
-      if (document && !loadingTask) void document.destroy()
+      stop()
     }
   }, [url, attempt])
 
@@ -108,7 +152,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
         await task.promise
       } catch (error) {
         if (!cancelled) {
-          reportAdminFault(error, 'worker', { faultCode: 'pdf_worker_error' })
+          reportAdminFault(error, 'worker', { faultCode: 'pdf_worker_runtime' })
           setRenderError(true)
         }
       }

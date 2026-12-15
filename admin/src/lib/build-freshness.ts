@@ -121,13 +121,15 @@ export const installBuildFreshnessCheck = () => {
   if (!currentSignature) return
   freshnessWindow.__nessieBuildFreshnessInstalled = true
 
-  // Vite's preload helper raises this for every lazy import that fails,
-  // including the import itself. The event is left uncancelled so the error
-  // still reaches the route's error screen, which says what is happening
-  // while the page reloads — or offers Reload if the guard held it back.
+  // A guarded reload already recovers this import. If the guard holds it
+  // back, let the rejection reach the route's error screen for manual retry.
   window.addEventListener('vite:preloadError', (event) => {
     const error = (event as Event & { payload?: unknown }).payload
-    if (isStaleBuildError(error)) handleStaleBuildFailure(error)
+    if (isStaleBuildError(error)) {
+      if (handleStaleBuildFailure(error)) event.preventDefault()
+    } else {
+      reportAdminFault(error, 'chunk-load', { faultCode: 'chunk_preload_failed' })
+    }
   })
 
   let checking = false
