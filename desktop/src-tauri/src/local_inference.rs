@@ -5,7 +5,13 @@
 //! HTTP proxy nor a general process launcher. Prompt bytes and private keys
 //! never cross the webview boundary.
 
-use std::{io::Write, process::Stdio, sync::Mutex};
+use std::{
+    io::Write,
+    process::Stdio,
+    sync::{Arc, Mutex, MutexGuard},
+    thread,
+    time::Duration,
+};
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 use ed25519_dalek::Signer as _;
@@ -18,16 +24,58 @@ mod identity;
 mod origins;
 
 use crate::native_i18n as i18n;
+use crate::telemetry::{capture_fault, report_worker_error};
 use direct_host::DirectHostSupervisor;
 use identity::{
     identity_from_store, provision_identity, rotate_identity, MachineIdentityStore,
     PlatformMachineIdentityStore,
 };
 use origins::{configured_api_origin, configured_desktop_origin, require_local_inference_caller};
+use sentry::Level;
 
 #[derive(Default)]
 pub struct LocalInferenceState {
-    supervisor: Mutex<DirectHostSupervisor>,
+    supervisor: Arc<Mutex<DirectHostSupervisor>>,
+}
+
+impl LocalInferenceState {
+    fn lock(&self) -> Result<MutexGuard<'_, DirectHostSupervisor>, String> {
+        self.supervisor.lock().map_err(|_| {
+            capture_fault("local_inference", "direct_host", "state", Level::Error);
+            "Nessie Desktop local inference state is unavailable.".to_owned()
+        })
+    }
+}
+
+pub fn observe_direct_host(state: &LocalInferenceState) -> std::io::Result<()> {
+    let supervisor = Arc::downgrade(&state.supervisor);
+    thread::Builder::new()
+        .name("nessie-local-host-observer".into())
+        .spawn(move || loop {
+            thread::sleep(Duration::from_secs(2));
+            let Some(supervisor) = supervisor.upgrade() else {
+                break;
+            };
+            let Ok(mut supervisor) = supervisor.lock() else {
+                break;
+            };
+            supervisor.is_running();
+        })?;
+    Ok(())
+}
+
+fn report_identity_fault(_: &String) {
+    capture_fault("local_inference", "storage", "identity", Level::Error);
+}
+
+fn confirmation_protocol_error() -> String {
+    capture_fault(
+        "local_inference",
+        "confirmation",
+        "protocol",
+        Level::Warning,
+    );
+    "Nessie Desktop could not verify the local model confirmation.".to_owned()
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -86,48 +134,44 @@ fn canonical_consent_display(
     host_id: &str,
     organization_id: &str,
 ) -> Result<CanonicalConsentDisplay, String> {
-    let mut command = crate::executor_companion::executor_command(app)?;
-    command.args(["local-inference-consent-display", "--config-stdin"]);
-    command.stdin(Stdio::piped()).stdout(Stdio::piped());
-    let mut child = command
-        .spawn()
-        .inspect_err(|_| {
-            crate::telemetry::capture_fault("local_inference", "confirmation", "spawn", sentry::Level::Error);
-        })
-        .map_err(|_| "Nessie Desktop could not fetch the local model confirmation.".to_owned())?;
-    let mut stdin = child.stdin.take().ok_or_else(|| {
-        "Nessie Desktop could not provide local confirmation material securely.".to_owned()
-    })?;
     let input = serde_json::json!({
         "apiBaseUrl": configured_api_origin(cfg!(debug_assertions)),
         "connectionEpoch": identity.connection_epoch.to_string(),
         "challengeId": challenge_id,
         "hostId": host_id,
-        "machinePrivateKey": identity.private_key_pkcs8_base64url()?,
+        "machinePrivateKey": identity.private_key_pkcs8_base64url().inspect_err(report_identity_fault)?,
         "organizationId": organization_id,
-        "receiptJournalKey": identity.receipt_journal_key_base64url()?,
+        "receiptJournalKey": identity.receipt_journal_key_base64url().inspect_err(report_identity_fault)?,
     });
     // The service rejects a mismatched organisation from the signed envelope;
     // native does not accept an organisation label or origin from the webview.
     // The host's actual organisation is recovered by the server from its key.
     // (The direct host gets its organisation only from its own enrollment.)
-    let serialized = serde_json::to_vec(&input)
-        .map_err(|_| "Nessie Desktop could not prepare local confirmation material.".to_owned())?;
-    stdin.write_all(&serialized).map_err(|_| {
-        "Nessie Desktop could not provide local confirmation material securely.".to_owned()
-    })?;
-    drop(stdin);
+    let serialized = serde_json::to_vec(&input).map_err(|_| confirmation_protocol_error())?;
+    let mut command = crate::executor_companion::executor_command(app)?;
+    command.args(["local-inference-consent-display", "--config-stdin"]);
+    command.stdin(Stdio::piped()).stdout(Stdio::piped());
+    let mut child = command
+        .spawn()
+        .inspect_err(|_| capture_fault("local_inference", "confirmation", "spawn", Level::Error))
+        .map_err(|_| "Nessie Desktop could not fetch the local model confirmation.".to_owned())?;
+    if !child
+        .stdin
+        .take()
+        .is_some_and(|mut pipe| pipe.write_all(&serialized).is_ok())
+    {
+        let _ = child.kill();
+        let _ = child.wait();
+        return Err(confirmation_protocol_error());
+    }
     let output = child
         .wait_with_output()
-        .inspect_err(|_| {
-            crate::telemetry::capture_fault("local_inference", "confirmation", "wait", sentry::Level::Error);
-        })
+        .inspect_err(|_| capture_fault("local_inference", "confirmation", "wait", Level::Error))
         .map_err(|_| "Nessie Desktop could not read the local model confirmation.".to_owned())?;
     if !output.status.success() || output.stdout.len() > 4_096 {
-        return Err("Nessie Desktop could not verify the local model confirmation.".to_owned());
+        return Err(confirmation_protocol_error());
     }
-    serde_json::from_slice(&output.stdout)
-        .map_err(|_| "Nessie Desktop could not verify the local model confirmation.".to_owned())
+    serde_json::from_slice(&output.stdout).map_err(|_| confirmation_protocol_error())
 }
 
 async fn confirm_native(
@@ -151,8 +195,8 @@ async fn confirm_native(
             .blocking_show()
     })
     .await
-    .inspect_err(|_| {
-        crate::telemetry::capture_fault("local_inference", "confirmation", "dialog_join", sentry::Level::Error);
+    .inspect_err(|error| {
+        report_worker_error(error, "local_inference", "confirmation", "dialog_join")
     })
     .map_err(|_| "Nessie Desktop could not show its local inference confirmation.".to_owned())
 }
@@ -160,8 +204,10 @@ async fn confirm_native(
 fn status(app: &AppHandle, supervisor: &mut DirectHostSupervisor) -> LocalInferenceDesktopStatus {
     let key = match PlatformMachineIdentityStore::new(app)
         .and_then(|store| identity_from_store(&store))
+        .and_then(|identity| identity.map(|identity| identity.signing_key()).transpose())
+        .inspect_err(report_identity_fault)
     {
-        Ok(Some(identity)) if identity.signing_key().is_ok() => "provisioned",
+        Ok(Some(_)) => "provisioned",
         Ok(None) => "not_provisioned",
         _ => "unavailable",
     };
@@ -199,12 +245,10 @@ pub async fn local_inference_prepare_desktop_enrollment(
     {
         return Err(i18n::text(&language, "prepareCancelled"));
     }
-    let store = PlatformMachineIdentityStore::new(&app)?;
-    let identity = provision_identity(&store)?;
-    let mut supervisor = state
-        .supervisor
-        .lock()
-        .map_err(|_| "Nessie Desktop local inference state is unavailable.".to_owned())?;
+    let identity = PlatformMachineIdentityStore::new(&app)
+        .and_then(|store| provision_identity(&store))
+        .inspect_err(report_identity_fault)?;
+    let mut supervisor = state.lock()?;
     supervisor.stop();
     identity.enrollment_material(false)
 }
@@ -231,12 +275,9 @@ pub async fn local_inference_rotate_machine_key(
     {
         return Err(i18n::text(&language, "rotateCancelled"));
     }
-    let store = PlatformMachineIdentityStore::new(&app)?;
+    let store = PlatformMachineIdentityStore::new(&app).inspect_err(report_identity_fault)?;
     let identity = rotate_identity(&store)?;
-    let mut supervisor = state
-        .supervisor
-        .lock()
-        .map_err(|_| "Nessie Desktop local inference state is unavailable.".to_owned())?;
+    let mut supervisor = state.lock()?;
     supervisor.stop();
     identity.enrollment_material(true)
 }
@@ -268,10 +309,7 @@ pub async fn local_inference_start_direct_host(
     {
         return Err(i18n::text(&language, "startCancelled"));
     }
-    let mut supervisor = state
-        .supervisor
-        .lock()
-        .map_err(|_| "Nessie Desktop local inference state is unavailable.".to_owned())?;
+    let mut supervisor = state.lock()?;
     supervisor.start(&app, &host_id, &organization_id)?;
     Ok(status(&app, &mut supervisor))
 }
@@ -283,10 +321,7 @@ pub fn local_inference_stop_direct_host(
     webview: WebviewWindow,
 ) -> Result<LocalInferenceDesktopStatus, String> {
     require_local_inference_caller(&webview)?;
-    let mut supervisor = state
-        .supervisor
-        .lock()
-        .map_err(|_| "Nessie Desktop local inference state is unavailable.".to_owned())?;
+    let mut supervisor = state.lock()?;
     supervisor.stop();
     Ok(status(&app, &mut supervisor))
 }
@@ -305,14 +340,12 @@ pub async fn local_inference_sign_binding_consent(
     if !valid_identifier(&challenge_id) {
         return Err("Nessie Desktop could not verify the local model confirmation.".to_owned());
     }
-    let store = PlatformMachineIdentityStore::new(&app)?;
-    let identity = identity_from_store(&store)?
+    let identity = PlatformMachineIdentityStore::new(&app)
+        .and_then(|store| identity_from_store(&store))
+        .inspect_err(report_identity_fault)?
         .ok_or_else(|| "Prepare local Ollama hosting before confirming a model.".to_owned())?;
     let (host_id, organization_id) = {
-        let mut supervisor = state
-            .supervisor
-            .lock()
-            .map_err(|_| "Nessie Desktop local inference state is unavailable.".to_owned())?;
+        let mut supervisor = state.lock()?;
         if !supervisor.is_running() {
             return Err(
                 "Start this computer's local Ollama host before confirming a model.".to_owned(),
@@ -323,7 +356,7 @@ pub async fn local_inference_sign_binding_consent(
     let shown =
         canonical_consent_display(&app, &identity, &challenge_id, &host_id, &organization_id)?;
     if shown.host_id != host_id || !valid_identifier(&shown.binding_id) {
-        return Err("Nessie Desktop could not verify the local model confirmation.".to_owned());
+        return Err(confirmation_protocol_error());
     }
     let message = i18n::format(
         &language,
@@ -352,8 +385,13 @@ pub async fn local_inference_sign_binding_consent(
         shown.binding_id
     );
     Ok(LocalInferenceBindingConsent {
-        signature: URL_SAFE_NO_PAD
-            .encode(identity.signing_key()?.sign(payload.as_bytes()).to_bytes()),
+        signature: URL_SAFE_NO_PAD.encode(
+            identity
+                .signing_key()
+                .inspect_err(report_identity_fault)?
+                .sign(payload.as_bytes())
+                .to_bytes(),
+        ),
     })
 }
 
@@ -378,12 +416,10 @@ pub async fn local_inference_forget_local_state(
     {
         return Err(i18n::text(&language, "forgetCancelled"));
     }
-    let store = PlatformMachineIdentityStore::new(&app)?;
-    store.delete()?;
-    let mut supervisor = state
-        .supervisor
-        .lock()
-        .map_err(|_| "Nessie Desktop local inference state is unavailable.".to_owned())?;
+    PlatformMachineIdentityStore::new(&app)
+        .and_then(|store| store.delete())
+        .inspect_err(report_identity_fault)?;
+    let mut supervisor = state.lock()?;
     supervisor.stop();
     Ok(status(&app, &mut supervisor))
 }
@@ -395,15 +431,12 @@ pub fn local_inference_desktop_status(
     webview: WebviewWindow,
 ) -> Result<LocalInferenceDesktopStatus, String> {
     require_local_inference_caller(&webview)?;
-    let mut supervisor = state
-        .supervisor
-        .lock()
-        .map_err(|_| "Nessie Desktop local inference state is unavailable.".to_owned())?;
+    let mut supervisor = state.lock()?;
     Ok(status(&app, &mut supervisor))
 }
 
 pub fn shutdown(state: &LocalInferenceState) {
-    if let Ok(mut supervisor) = state.supervisor.lock() {
+    if let Ok(mut supervisor) = state.lock() {
         supervisor.stop();
     }
 }
