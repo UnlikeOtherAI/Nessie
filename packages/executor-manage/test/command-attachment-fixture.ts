@@ -48,7 +48,10 @@ export const digestOf = (bytes: Buffer): string => `sha256:${createHash('sha256'
 export const attachmentTestPrisma = (): PrismaClient => {
   const url = new URL(process.env.DATABASE_URL as string)
   url.searchParams.set('connection_limit', '6')
-  return new PrismaClient({ datasources: { db: { url: url.toString() } } })
+  return new PrismaClient({
+    datasources: { db: { url: url.toString() } },
+    transactionOptions: { maxWait: 20_000, timeout: 30_000 },
+  })
 }
 
 export type AttachmentWorld = Awaited<ReturnType<typeof seedAttachmentWorld>>

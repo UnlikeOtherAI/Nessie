@@ -20,7 +20,10 @@ export const privateAssignmentFixture = async () => {
   if (!process.env.DATABASE_URL) throw new Error('PRIVATE_ASSIGNMENT_REQUIRES_ISOLATED_DATABASE')
   const url = new URL(process.env.DATABASE_URL)
   url.searchParams.set('connection_limit', '6')
-  const raw = new PrismaClient({ datasources: { db: { url: url.toString() } } })
+  const raw = new PrismaClient({
+    datasources: { db: { url: url.toString() } },
+    transactionOptions: { maxWait: 20_000, timeout: 30_000 },
+  })
   const mirrorRead = () => { throw new Error('BOUND_ASSIGNMENT_READ_LOCAL_MEMBERSHIP') }
   const prisma = raw.$extends({ query: {
     organizationMember: { $allOperations: mirrorRead }, teamMember: { $allOperations: mirrorRead },

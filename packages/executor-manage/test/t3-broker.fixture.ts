@@ -7,7 +7,10 @@ import { canonicalExecutorPayload } from '../src/executor-canonical-json.js'
 export async function t3BrokerFixture(t: TestContext) {
   const database = new URL(process.env.DATABASE_URL!)
   database.searchParams.set('connection_limit', '4')
-  const prisma = new PrismaClient({ datasources: { db: { url: database.toString() } } })
+  const prisma = new PrismaClient({
+    datasources: { db: { url: database.toString() } },
+    transactionOptions: { maxWait: 20_000, timeout: 30_000 },
+  })
   const organization = await prisma.organization.create({ data: { name: `T3 broker ${randomUUID()}` } })
   const user = await prisma.user.create({ data: {} })
   t.after(async () => {

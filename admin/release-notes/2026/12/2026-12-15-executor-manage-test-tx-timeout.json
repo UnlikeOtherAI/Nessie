@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Prevent Prisma 5s interactive transaction timeouts in parallel executor-manage CI suites",
+  "changes": [
+    "Configure transactionOptions (maxWait 20s, timeout 30s) on the shared PrismaClient test fixtures in packages/executor-manage/test/ so concurrent CI lanes on build-1 do not flake on Prisma's 5000ms interactive transaction default."
+  ]
+}
