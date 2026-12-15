@@ -1,4 +1,7 @@
-import { channelInTeamWhere, privateTriggerOwnerOf, runTriggerContributorsAreCurrent, triggerVisibilityOf } from '@nessie/db'
+import {
+  channelInTeamWhere, privateTriggerOwnerOf, readTeamSectionPolicy,
+  runTriggerContributorsAreCurrent, triggerVisibilityOf,
+} from '@nessie/db'
 import { readDevBuilds } from '@nessie/executor-manage'
 import { agentHoldsExplicitBuiltin, DEV_SECTION_SCOPE } from '@nessie/runtime'
 import { isConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
@@ -108,6 +111,8 @@ const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Prom
       }, actorContext, ctx.humanAuthorityAdmission) !== 'admitted') throw denied()
     if (triggerVisibilityOf(trigger) === 'team') {
       if (userId || run.originatingUserId || actor.actorType !== 'agent' || actor.actorId !== agentId || pa) throw denied()
+      // Refuse before recording a source the trigger cannot reuse on its next turn.
+      if (!(await readTeamSectionPolicy(db, teamId)).defaults.includes('dev')) throw denied()
       return { ...base, actor: actorContextInTeam(actorContext, teamId), unattended: true,
         agentRun: { agentId, runId: run.id, channelId: channel.id } }
     }

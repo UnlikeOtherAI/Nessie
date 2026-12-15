@@ -54,6 +54,7 @@ const fixture = async (mode: 'project' | 'private' | 'team' | 'pa' = 'project') 
     agentBinding: { count: async () => 1, findFirst: async () => ({ id: agentId }) },
     channel: { findFirst: async () => channel, count: async () => 1 },
     toolRegistryEntry: { count: async () => 0, findMany: async () => [] },
+    teamSectionRule: { findMany: async () => [] },
     message: { findMany: async () => [message] },
     project: { findUnique: async () => ({ teamId, visibility: 'public', members: [] }) },
     team: { findFirst: async () => ({ id: teamId }) }, thread: { findUnique: async () => ({ channelId, channel }) },
@@ -146,11 +147,19 @@ test('a team rule cannot borrow a private owner or a missing manual invoker rece
   await assert.rejects(privateRun.invoke)
 })
 
-test('a live team webhook uses the bound agent alone and loses access on a changed delivery', async () => {
+test('a team webhook needs Dev before reading and loses access on a changed delivery', async () => {
   const f = await fixture('team')
   f.trigger.type = 'webhook'
   f.context.actorContext.actionContext.purpose = 'webhook'
   f.live.triggerDelivery!.source = 'webhook'
+  let enabled = false
+  Object.assign(f.prisma, { teamSectionRule: { findMany: async () => [
+    { subject: '', section: 'dev', allowed: enabled },
+  ] } })
+  await assert.rejects(f.invoke, /Builds are unavailable/)
+  assert.equal(f.reads.length, 0)
+  assert.deepEqual(f.sink.list(), [])
+  enabled = true
   await f.invoke()
   assert.equal(f.reads[0]?.actor.actor.actorType, 'agent')
   assert.deepEqual(f.reads[0]?.agentRun, { agentId, channelId, runId: f.live.id })
