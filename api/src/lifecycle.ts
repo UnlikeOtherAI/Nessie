@@ -125,7 +125,7 @@ const resolveTimeoutMs = (
 /**
  * Run one drain, whichever signal arrives, and exit.
  *
- * Exported for the test that drives it without `process.once`; production goes
+ * Exported for the test that drives it without real OS signals; production goes
  * through `installApiShutdownHandlers`.
  */
 export const runShutdown = async (
