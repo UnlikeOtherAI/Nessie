@@ -5,6 +5,7 @@ struct VoiceCallSnapshot {
     var phase: String
     var muted: Bool
     var error: String?
+    var fault: String?
     var agentName: String?
     var startedAt: Double?
     var liveAssistantText: String
@@ -14,6 +15,7 @@ struct VoiceCallSnapshot {
         phase: "idle",
         muted: false,
         error: nil,
+        fault: nil,
         agentName: nil,
         startedAt: nil,
         liveAssistantText: "",
@@ -25,6 +27,7 @@ struct VoiceCallSnapshot {
             "phase": phase,
             "muted": muted,
             "error": error as Any? ?? NSNull(),
+            "fault": fault as Any? ?? NSNull(),
             "agentName": agentName as Any? ?? NSNull(),
             "startedAt": startedAt as Any? ?? NSNull(),
             "liveAssistantText": liveAssistantText,
@@ -121,6 +124,7 @@ final class VoiceCallController {
             phase: phase,
             muted: coordinator.isMuted,
             error: coordinator.lastError,
+            fault: coordinator.lastFault?.rawValue,
             agentName: session.agentName ?? coordinator.displayName,
             startedAt: session.startedAt.map { $0.timeIntervalSince1970 * 1_000 },
             liveAssistantText: session.liveAssistantText,

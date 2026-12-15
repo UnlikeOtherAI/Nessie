@@ -1,3 +1,5 @@
+import { reportMobileFault } from './error-reporting'
+
 const AUTH_CALLBACK_URL = 'nessie://auth/callback'
 const CANCEL_CALLBACK_URL = `${AUTH_CALLBACK_URL}?error=access_denied`
 const ERROR_CALLBACK_URL = `${AUTH_CALLBACK_URL}?error=native_auth_error`
@@ -49,13 +51,17 @@ export const createNativeExternalAuthDeliveryQueue = (
   let nextId = 1
   return {
     acknowledge: (id) => {
-      const index = queued.findIndex((entry) => entry.id === id)
-      if (index >= 0) queued.splice(index, 1)
+      if (queued[0]?.id === id) queued.shift()
+      else if (!Number.isSafeInteger(id) || id < 1 || id >= nextId
+        || queued.some((entry) => entry.id === id)) reportMobileFault('auth_ack_failed')
     },
     enqueue: (url) => {
       const entry = { id: nextId, url }
       nextId += 1
-      if (queued.length >= limit) queued.shift()
+      if (queued.length >= limit) {
+        queued.shift()
+        reportMobileFault('auth_queue_evicted')
+      }
       queued.push(entry)
       return entry
     },
@@ -70,9 +76,13 @@ export const nativeExternalAuthDeliveryScript = (
   const id = JSON.stringify(delivery.id)
   const url = JSON.stringify(delivery.url)
   return `(function(){var w=window;if(typeof w.__nessieExternalAuthCallback!=='function')return;`
-    + `var p;try{p=w.__nessieExternalAuthCallback(${url});}catch(e){return;}`
-    + `Promise.resolve(p).then(function(){try{w.ReactNativeWebView.postMessage(JSON.stringify(`
-    + `{type:'nessie:external-auth-delivered',id:${id}}));}catch(e){}}).catch(function(){});})();`
+    + `function post(type){w.ReactNativeWebView.postMessage(JSON.stringify({type:type,id:${id}}));}`
+    + `function fail(type){try{post(type);}catch(e){}}`
+    + `var p;try{p=w.__nessieExternalAuthCallback(${url});}`
+    + `catch(e){fail('nessie:external-auth-callback-failed');return;}`
+    + `Promise.resolve(p).then(function(){try{post('nessie:external-auth-delivered');}`
+    + `catch(e){fail('nessie:external-auth-ack-failed');}},`
+    + `function(){fail('nessie:external-auth-callback-failed');});})();`
 }
 
 /**
@@ -85,8 +95,13 @@ export const flushNativeExternalAuthDelivery = (
 ): boolean => {
   const delivery = queue.head()
   if (!delivery) return false
-  inject(nativeExternalAuthDeliveryScript(delivery))
-  return true
+  try {
+    inject(nativeExternalAuthDeliveryScript(delivery))
+    return true
+  } catch (error) {
+    reportMobileFault('auth_callback_failed', error)
+    return false
+  }
 }
 
 export const externalAuthErrorResult = (state?: string): ExternalAuthTerminalResult =>

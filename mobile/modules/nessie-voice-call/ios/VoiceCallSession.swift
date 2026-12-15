@@ -30,6 +30,7 @@ final class VoiceCallSession: AgentCallSession {
     var catalogSequence = 0
     private let collector = VoiceTranscriptCollector()
     private var usage: VoiceUsageRelay?
+    private(set) var connectionFault: VoiceCallFault = .audio
     private var durationCapTask: Task<Void, Never>?
     private var toolCallCount = 0
     var isTearingDown = false
@@ -57,8 +58,14 @@ final class VoiceCallSession: AgentCallSession {
             throw VoiceCallError.microphoneDenied
         }
 
+        connectionFault = .connection
         let session = try await api.startSession()
         credential = session
+        // Convert with checked integer arithmetic before opening the socket.
+        guard let milliseconds = UInt64(exactly: session.limits.maxDurationMs),
+              milliseconds > 0, milliseconds <= UInt64(Int64.max) / 1_000_000
+        else { throw NessieVoiceApiError.malformedResponse }
+        let durationNanoseconds = milliseconds * 1_000_000
         catalogRevision = session.catalogRevision
         catalogSequence = session.catalogSequence
         agentName = session.agentName
@@ -97,9 +104,10 @@ final class VoiceCallSession: AgentCallSession {
         startedAt = Date()
         if missedAudioActivation {
             missedAudioActivation = false
+            connectionFault = .audio
             try live.activateAudio()
         }
-        scheduleDurationCap(session.limits.maxDurationMs)
+        scheduleDurationCap(nanoseconds: durationNanoseconds)
         onChange?()
     }
 
@@ -137,8 +145,7 @@ final class VoiceCallSession: AgentCallSession {
         // seconds the final usage report and the record need.
         let backgroundTask = beginBackgroundWork()
         defer { endBackgroundWork(backgroundTask) }
-        // Stopping the client emits `.disconnected`, which is the same signal
-        // an unexpected drop sends. Left wired, that re-enters the coordinator
+        // Stopping the client emits `.disconnected`. Left wired, that re-enters the coordinator
         // during its own teardown: a second `reportCall(endedAt:)` on a call
         // already reported, and a `clearCallState(error: nil)` that wipes the
         // real failure reason before it reaches anyone.
@@ -229,8 +236,8 @@ final class VoiceCallSession: AgentCallSession {
                 await previous?.value
                 await relay?.record(metadata)
             }
-        case .failed(let message):
-            onSessionEnded?(.failed(message))
+        case .failed(let message, let fault):
+            onSessionEnded?(.failed(message, fault: fault))
         case .disconnected:
             // A socket that closed for good after the call was up is the
             // conversation ending, not a failure to report as one.
@@ -244,11 +251,10 @@ final class VoiceCallSession: AgentCallSession {
     /// On a default deployment this is 30 minutes — the same lifetime as
     /// Google's credential, so a default-configured locked-phone call reaches
     /// its cap before it would ever need to rotate.
-    private func scheduleDurationCap(_ maxDurationMs: Int) {
+    private func scheduleDurationCap(nanoseconds: UInt64) {
         durationCapTask?.cancel()
-        let seconds = Double(maxDurationMs) / 1_000
         durationCapTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+            try? await Task.sleep(nanoseconds: nanoseconds)
             guard !Task.isCancelled else { return }
             await MainActor.run {
                 self?.onSessionEnded?(
@@ -273,7 +279,7 @@ final class VoiceCallSession: AgentCallSession {
         } catch {
             // The call is over either way. A record that could not be written
             // is worth a diagnostic, never holding the hang-up.
-            VoiceLog.failure("call record not written: \(error.localizedDescription)")
+            VoiceLog.failure("call record not written")
         }
     }
 

@@ -35,6 +35,7 @@ final class AgentCallCoordinator: NSObject {
     private(set) var state: CallState = .idle
     private(set) var isMuted = false
     private(set) var lastError: String?
+    private(set) var lastFault: VoiceCallFault?
     private(set) var displayName = "Personal Assistant"
 
     /// Fired on every state transition, so the JS side can mirror it.
@@ -76,6 +77,7 @@ final class AgentCallCoordinator: NSObject {
         self.displayName = displayName
         isMuted = false
         lastError = nil
+        lastFault = nil
         publish(.requesting)
 
         let handle = CXHandle(type: .generic, value: displayName)
@@ -85,7 +87,7 @@ final class AgentCallCoordinator: NSObject {
         do {
             try await request(CXTransaction(action: action))
         } catch {
-            clearCallState(error: Self.describe(error))
+            clearCallState(error: Self.describe(error), fault: .unexpected(error, during: .controller))
             throw error
         }
     }
@@ -100,7 +102,7 @@ final class AgentCallCoordinator: NSObject {
         let nsError = error as NSError
         guard nsError.domain == CXErrorDomainRequestTransaction,
               let code = CXErrorCodeRequestTransactionError.Code(rawValue: nsError.code) else {
-            return error.localizedDescription
+            return "The call could not be started."
         }
         switch code {
         case .unentitled, .unknownCallProvider:
@@ -163,14 +165,15 @@ final class AgentCallCoordinator: NSObject {
         Task { [weak self] in
             guard let self else { return }
             await self.session.disconnectCall()
-            self.clearCallState(error: reason.message)
+            self.clearCallState(error: reason.message, fault: reason.fault)
         }
     }
 
-    private func clearCallState(error: String? = nil) {
+    private func clearCallState(error: String? = nil, fault: VoiceCallFault? = nil) {
         activeCallID = nil
         isMuted = false
         lastError = error
+        lastFault = fault
         publish(.idle)
     }
 
@@ -183,10 +186,11 @@ final class AgentCallCoordinator: NSObject {
 extension AgentCallCoordinator: CXProviderDelegate {
     nonisolated func providerDidReset(_ provider: CXProvider) {
         Task { @MainActor [weak self] in
-            guard let self else { return }
+            guard let self, self.hasCall, self.state != .ending else { return }
+            self.publish(.ending)
             self.session.deactivateAudio()
             await self.session.disconnectCall()
-            self.clearCallState()
+            self.clearCallState(error: "The system ended the call.", fault: .controller)
         }
     }
 
@@ -215,11 +219,13 @@ extension AgentCallCoordinator: CXProviderDelegate {
                     action.fail()
                     return
                 }
-                self.lastError = error.localizedDescription
+                let fault = VoiceCallFault.unexpected(error, during: self.session.connectionFault)
+                self.publish(.ending)
                 action.fail()
                 provider.reportCall(with: action.callUUID, endedAt: Date(), reason: .failed)
                 await self.session.disconnectCall()
-                self.clearCallState(error: error.localizedDescription)
+                let message = (error as? VoiceCallError)?.errorDescription ?? "The call could not connect."
+                self.clearCallState(error: message, fault: fault)
             }
         }
     }
@@ -284,8 +290,9 @@ extension AgentCallCoordinator: CXProviderDelegate {
                 self.session.setHeld(false)
                 if self.state == .held { self.publish(.active) }
             } catch {
-                self.lastError = error.localizedDescription
-                self.endCurrentCall(reason: .failed(error.localizedDescription))
+                self.endCurrentCall(reason: .failed(
+                    "The call audio could not start.", fault: .unexpected(error, during: .audio)
+                ))
             }
         }
     }

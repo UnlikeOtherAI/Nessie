@@ -79,7 +79,9 @@ test('native delivery remains queued when a WebView reload interrupts completion
   })
   await Promise.resolve()
   await Promise.resolve()
-  assert.equal(posted.length, 0)
+  assert.deepEqual(posted.map((message) => JSON.parse(message)), [
+    { type: 'nessie:external-auth-callback-failed', id: delivery.id },
+  ])
   assert.deepEqual(queue.head(), delivery)
 
   Function('window', script)({
@@ -88,7 +90,7 @@ test('native delivery remains queued when a WebView reload interrupts completion
   })
   await Promise.resolve()
   await Promise.resolve()
-  assert.equal(posted.length, 1)
+  assert.deepEqual(JSON.parse(posted[1]), { type: 'nessie:external-auth-delivered', id: delivery.id })
 })
 
 test('app resume replays the unacknowledged native callback and stops after acknowledgement', () => {
