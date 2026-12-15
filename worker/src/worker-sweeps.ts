@@ -50,6 +50,7 @@ import { sweepPendingThreadMessages } from './run/thread-serialization.js'
 import { enqueueBoardSourceSync, enqueueCommsIncrementalSweep, enqueueCommsSubscriptionsRenew, enqueueQueueJob } from './queue.js'
 import { listIncrementalPollingConnectors } from '@nessie/comms-connect'
 import { maybeSyncRegistry } from './control/registry-sync-sweep.js'
+import { captureWorkerFault } from './instrument.js'
 import {
   reapDeletedMessageEmbeddings,
   sweepMessageEmbeddings,
@@ -512,10 +513,14 @@ const registrySyncSweepMs = (() => {
 })()
 const registrySyncSweepInterval = setInterval(() => {
   void maybeSyncRegistry(prisma).catch((error: unknown) => {
+    captureWorkerFault(error, 'sweep', 'registry_sync_failed')
     console.error('[worker.registry-sync] failed', error)
   })
 }, registrySyncSweepMs)
-void maybeSyncRegistry(prisma).catch(() => console.error('[worker.registry-sync] startup refresh failed'))
+void maybeSyncRegistry(prisma).catch((error: unknown) => {
+  captureWorkerFault(error, 'sweep', 'registry_sync_failed')
+  console.error('[worker.registry-sync] startup refresh failed')
+})
 
 const searchEmbeddingSweepInterval = setInterval(() => {
   void withSweepLock(pool, 'search-embedding-sweep', async () => {
