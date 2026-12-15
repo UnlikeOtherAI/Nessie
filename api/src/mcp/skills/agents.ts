@@ -21,9 +21,9 @@ export const agentsSkill: SectionSkill = {
       + 'grants, the cloud browser and team rooms need an organisation owner or admin; a computer needs someone '
       + 'who manages it.',
     'A private agent stays its owner’s and can never become the team’s.',
-    'nessie_agent_get names the pages holding AGENTS.md and personality.md; read and save them with '
-      + 'nessie_doc_source_read and nessie_doc_source_update. Saving a draft leaves the published instructions in use.',
-    'For pendingDrafts, review the exact draft and ask which version to use. Only then call '
+    'Find AGENTS.md and personality.md with nessie_agent_get. Read with nessie_doc_source_read. '
+      + 'nessie_doc_source_update saves a draft. The agent still uses the published version. '
+      + 'For pendingDrafts, review the draft and ask the person which version to use before calling '
       + 'nessie_agent_core_reconcile with publish_draft or keep_published. Read again after a conflict.',
     'No tool here deletes or transfers an agent, sets its portrait or hires a Nessie recruit: the person does '
       + 'that in Nessie.',
