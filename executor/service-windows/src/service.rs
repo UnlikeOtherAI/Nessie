@@ -64,10 +64,24 @@ mod imp {
 
     define_windows_service!(ffi_service_main, service_main);
 
+    fn startup_refused(stage: &'static str, os_code: Option<i32>) {
+        crate::fault(stage, "startup_refused", os_code);
+    }
+
+    fn windows_error_code(error: windows_service::Error) -> Option<i32> {
+        match error {
+            windows_service::Error::Winapi(error) => error.raw_os_error(),
+            _ => None,
+        }
+    }
+
     /// Hands this process to the SCM. It returns only when the service stops.
     pub fn run() -> Result<(), String> {
         service_dispatcher::start(SERVICE_NAME, ffi_service_main)
-            .map_err(|_| "This program runs as the Nessie Executor Windows service.".to_owned())
+            .map_err(|error| {
+                startup_refused("scm_dispatch", windows_error_code(error));
+                "This program runs as the Nessie Executor Windows service.".to_owned()
+            })
     }
 
     fn service_main(_arguments: Vec<OsString>) {
@@ -108,7 +122,10 @@ mod imp {
     }
 
     fn run_service() -> Result<(), String> {
-        let root = service_root()?;
+        let root = service_root().map_err(|reason| {
+            startup_refused("state_root", None);
+            reason
+        })?;
         let shutdown = Arc::new(AtomicBool::new(false));
         let requested = Arc::clone(&shutdown);
         let handle = service_control_handler::register(SERVICE_NAME, move |control| match control {
@@ -122,7 +139,10 @@ mod imp {
             ServiceControl::Interrogate => ServiceControlHandlerResult::NoError,
             _ => ServiceControlHandlerResult::NotImplemented,
         })
-        .map_err(|_| "The Nessie Executor service could not register its control handler.".to_owned())?;
+        .map_err(|error| {
+            startup_refused("scm_register", windows_error_code(error));
+            "The Nessie Executor service could not register its control handler.".to_owned()
+        })?;
         report(
             &handle,
             ServiceState::StartPending,
@@ -153,7 +173,7 @@ mod imp {
         let recovery_shutdown = Arc::clone(&shutdown);
         let recovery_control = Arc::clone(&control);
         let recovery_root = root.clone();
-        let recovery = std::thread::spawn(move || {
+        let recovery = std::thread::Builder::new().name("executor-recovery".to_owned()).spawn(move || {
             while !recovery_shutdown.load(Ordering::SeqCst) {
                 if let Some(Ok(mut supervisor)) = recovery_control.supervisor().map(std::sync::Mutex::lock) {
                     for (executor_id, outcome) in supervisor.recover_due() {
@@ -163,9 +183,17 @@ mod imp {
                 std::thread::sleep(Duration::from_secs(1));
             }
         });
-        pipe::serve(root.clone(), Arc::clone(&control), Arc::clone(&shutdown));
-        shutdown.store(true, Ordering::SeqCst);
-        let _ = recovery.join();
+        match recovery {
+            Ok(recovery) => {
+                pipe::serve(root.clone(), Arc::clone(&control), Arc::clone(&shutdown));
+                shutdown.store(true, Ordering::SeqCst);
+                let _ = recovery.join();
+            }
+            Err(error) => {
+                startup_refused("recovery_thread", error.raw_os_error());
+                log_line(&root, "the service could not start its recovery thread");
+            }
+        }
         stop_supervising(&root, &handle, &control);
         report(&handle, ServiceState::Stopped, ServiceControlAccept::empty(), 0, Duration::default());
         Ok(())
@@ -175,14 +203,28 @@ mod imp {
     /// order, because each later check would otherwise be run by, or against,
     /// something not yet known to be ours.
     fn start_supervising(root: &std::path::Path) -> Result<Control, String> {
-        require_release_signature()?;
-        let runtime_root = std::env::current_exe()
-            .ok()
-            .and_then(|executable| executable.parent().map(std::path::Path::to_path_buf))
-            .ok_or_else(|| "Nessie Executor could not locate its packaged runtime.".to_owned())?;
-        let runtime = verify_packaged_runtime(&runtime_root)?;
+        require_release_signature().map_err(|reason| {
+            startup_refused("signature", None);
+            reason
+        })?;
+        let runtime_location_refused = || "Nessie Executor could not locate its packaged runtime.".to_owned();
+        let executable = std::env::current_exe().map_err(|error| {
+            startup_refused("runtime_location", error.raw_os_error());
+            runtime_location_refused()
+        })?;
+        let runtime_root = executable.parent().ok_or_else(|| {
+            startup_refused("runtime_location", None);
+            runtime_location_refused()
+        })?;
+        let runtime = verify_packaged_runtime(runtime_root).map_err(|reason| {
+            startup_refused("runtime_manifest", None);
+            reason
+        })?;
         for directory in [root.to_path_buf(), executors_root(root), pending_root(root)] {
-            secure_directory(&runtime.native_helper, &directory)?;
+            secure_directory(&runtime.native_helper, &directory).map_err(|reason| {
+                startup_refused("secure_state", None);
+                reason
+            })?;
         }
         let control = Control::new(Supervisor::new(root.to_path_buf(), runtime));
         // Every paired executor comes back at boot, but enrolling with Nessie

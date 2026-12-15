@@ -79,6 +79,7 @@ fn create_instance(root: &Path) -> Result<HANDLE, String> {
         )
     };
     if handle == INVALID_HANDLE_VALUE || handle.is_null() {
+        crate::fault("control_pipe_create", "control_pipe_failed", std::io::Error::last_os_error().raw_os_error());
         return Err("Nessie Executor could not open its control channel.".to_owned());
     }
     Ok(handle)
@@ -178,7 +179,10 @@ pub fn serve(root: PathBuf, control: Arc<Control>, shutdown: Arc<AtomicBool>) {
         let handle = match create_instance(&root) {
             Ok(handle) => handle,
             Err(reason) => {
-                log_line(&root, &reason);
+                if !shutdown.load(Ordering::SeqCst) {
+                    crate::fault("control_pipe", "control_pipe_terminated", None);
+                    log_line(&root, &reason);
+                }
                 return;
             }
         };
