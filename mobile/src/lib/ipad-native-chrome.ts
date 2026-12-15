@@ -9,6 +9,7 @@ export type IpadNativeChromeTheme = {
   borderColor: string
   inactiveTintColor: string
   pressedBackgroundColor: string
+  surfaceColor: string
 }
 
 type IpadNativeChromeThemeOptions = {
@@ -109,6 +110,7 @@ export const createIpadNativeChromeTheme = ({
   borderColor: dark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.1)',
   inactiveTintColor,
   pressedBackgroundColor: withOpacity(activeTintColor, dark ? 0.82 : 0.76),
+  surfaceColor,
 })
 
 const getCentredControlsLeft = (screenWidth: number, controlsWidth: number): number =>

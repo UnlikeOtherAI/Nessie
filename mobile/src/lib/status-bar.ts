@@ -9,10 +9,5 @@ export const statusBarStyleForScheme = (scheme: unknown): NativeStatusBarStyle |
 // The native frame owns its status-bar backdrop. WKWebView's computed
 // color-scheme may be absent even after it has supplied the backdrop colour.
 export const statusBarStyleForNativeBackdrop = (
-  hasNativeBackdrop: boolean,
   nativeBackdropIsDark: boolean,
-  themeStyle: NativeStatusBarStyle,
-): NativeStatusBarStyle => {
-  if (!hasNativeBackdrop) return themeStyle
-  return nativeBackdropIsDark ? 'light' : 'dark'
-}
+): NativeStatusBarStyle => nativeBackdropIsDark ? 'light' : 'dark'

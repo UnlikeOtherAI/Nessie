@@ -74,7 +74,6 @@ export const NativeShellFrame = ({
     phoneHeaderSurface,
     phoneHeaderText,
     phoneOnAccent,
-    statusBarStyle,
     strongAccent,
     teamAvatarUrl: nativeTeamAvatarUrl,
     teamName: ipadTeamName,
@@ -165,7 +164,6 @@ export const NativeShellFrame = ({
     surfaceColor: ipadChromeSurface,
   })
   const navigationState = createNativeTabNavigationState(index, attentionBadges, nativeCopy.tabs)
-  const hasNativeStatusBackdrop = showNativeScreenBar || (IS_IPAD && showBar)
   const nativeStatusBackdropIsDark = showNativeScreenBar
     ? isDark(phoneHeaderSurface)
     : isDark(bg)
@@ -173,11 +171,7 @@ export const NativeShellFrame = ({
   return (
     <NativeCopyProvider value={nativeCopy}>
     <View style={[styles.fill, { backgroundColor: bg }]}>
-      <StatusBar style={statusBarStyleForNativeBackdrop(
-        hasNativeStatusBackdrop,
-        nativeStatusBackdropIsDark,
-        statusBarStyle,
-      )} />
+      <StatusBar style={statusBarStyleForNativeBackdrop(nativeStatusBackdropIsDark)} />
 
       <BlurTargetView ref={blurTargetRef} style={webviewLayerStyle}>
         {children}

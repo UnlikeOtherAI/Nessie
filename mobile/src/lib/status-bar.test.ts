@@ -16,9 +16,7 @@ test('keeps the existing status indicator style for an unavailable color scheme'
   assert.equal(statusBarStyleForScheme('unsupported'), null)
 })
 
-test('a native status backdrop always determines the indicator contrast', () => {
-  assert.equal(statusBarStyleForNativeBackdrop(true, true, 'dark'), 'light')
-  assert.equal(statusBarStyleForNativeBackdrop(true, false, 'light'), 'dark')
-  assert.equal(statusBarStyleForNativeBackdrop(true, false, 'dark'), 'dark')
-  assert.equal(statusBarStyleForNativeBackdrop(false, true, 'dark'), 'dark')
+test('status indicators follow the native backdrop, including the light sign-in frame', () => {
+  assert.equal(statusBarStyleForNativeBackdrop(false), 'dark')
+  assert.equal(statusBarStyleForNativeBackdrop(true), 'light')
 })
