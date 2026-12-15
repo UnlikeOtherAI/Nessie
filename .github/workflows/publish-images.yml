@@ -80,10 +80,12 @@ jobs:
         if: needs.scope.outputs[format('image_{0}', matrix.name)] != '1' && needs.scope.outputs.base_run_id != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          CI_SCOPE_WORKFLOW: publish-images.yml
           IMAGE_NAME: ${{ matrix.name }}
           IMAGE_BASE: ${{ needs.scope.outputs.base }}
           IMAGE_BASE_RUN_ID: ${{ needs.scope.outputs.base_run_id }}
           IMAGE_ARCHIVE: ${{ runner.temp }}/image.tar
+          IMAGE_REUSE_CACHE_DIR: /cache/nessie-ci-verified-images
         run: node scripts/reuse-ci-image.mjs
 
       # On build-1, expose the host NVMe Turbo cache (/cache/nessie-ci/turbo,

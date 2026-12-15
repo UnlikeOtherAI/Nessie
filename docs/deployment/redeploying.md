@@ -227,17 +227,29 @@ data live in named Docker volumes outside the synced tree.
 ### Images are built on GitHub, never on the production host
 
 CI's `Production Image` matrix builds only images whose inputs changed, on
-branches and main. Main compares with a trusted successful ancestor CI run;
-for an unchanged image, `scripts/reuse-ci-image.mjs` downloads that baseline's
-artifact, verifies its revision label, and performs a metadata-only Docker
-build to set the current revision label and tag. It runs no source compilation
-or dependency installation. The resulting archive is saved in the current CI
-run, so Deploy still receives all three exact-SHA artifacts without changing
-its gate or needing an older run's artifacts at deploy time. Missing or expired
-baseline artifacts cause that CI image leg to build afresh; mismatched labels
-or failed downloads fail the leg. Root inputs, nightly audits, and an
-unavailable verified baseline force fresh builds. On a branch, an unaffected
-image reports an explicit skip. Built images are exported with an
+branches and main. Main compares with a trusted successful ancestor run of the
+same workflow (`scripts/ci-baseline.mjs`: GitHub's workflow-runs API on GitHub,
+and Forgejo's `/api/v1/repos/{owner}/{repo}/actions/runs` API on Build1);
+for an unchanged image, `scripts/reuse-ci-image.mjs` retrieves that baseline's
+unexpired archive (via `gh run download` on GitHub, or on Build1 from the
+publisher-seeded, root-owned read-only mount
+`/cache/nessie-ci-verified-images/` after verifying non-symlink/non-writable
+ownership, publisher provenance metadata, SHA-256/size, and re-verifying the
+baseline run against Forgejo's `/actions/runs/{run_id}` endpoint), verifies its
+revision label, and performs a metadata-only Docker build to set the current
+revision label and tag. It runs no source compilation or dependency
+installation. The resulting archive is saved in the current run, so Deploy and
+`production/publish.py` still receive all three exact-SHA artifacts without
+changing their gates or needing an older run's artifacts at deploy time. On
+Build1, `production/publish.py` stages verified `publish-images.yml`
+`refs/heads/main` archives into `/var/cache/nessie-forgejo/verified-production-images/`
+(bounded to three unexpired entries per image) nonfatally so PR jobs never have
+write access to reusable image metadata or bytes.
+Missing, untrusted, corrupted, or expired baseline archives cause that image leg to build
+afresh using the shared Turbo and BuildKit caches; untrusted run metadata,
+mismatched labels, or failed downloads fail the leg. Root inputs, nightly
+audits, and an unavailable verified baseline force fresh builds. On a branch, an
+unaffected image reports an explicit skip. Built images are exported with an
 exact-SHA tag and OCI revision label and saved as `production-image-{app,admin,web}`
 artifacts for 3 days on `main` or 1 day on a branch — a ceiling only;
 [the purge](#artifact-storage) deletes them much sooner. A branch run can take the

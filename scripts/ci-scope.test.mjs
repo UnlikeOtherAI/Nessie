@@ -25,7 +25,9 @@ import {
   prTypecheckScopeForFiles,
   scopesForFiles,
   verifiedBase,
+  verifiedForgejoBase,
 } from './ci-scope.mjs';
+import { resolveActionsHost, resolveForgejoMainBase } from './ci-baseline.mjs';
 import { filterNativeInputs, nativeLockfileChanged } from './native-build-inputs.mjs';
 import { packageScopeForFiles } from './ci-package-scope.mjs';
 
@@ -424,6 +426,150 @@ test('main scope uses a successful ancestor of its own workflow, leaving failed 
   assert.equal(verifiedBase([run(1), run(2)], options)?.id, 2);
   assert.equal(verifiedBase([run(4, { path: '.github/workflows/desktop-ci.yml' })],
     { ...options, workflow: 'desktop-ci.yml' })?.id, 4);
+});
+
+test('Forgejo host detection distinguishes Build1 from GitHub and preserves token fallback', () => {
+  assert.equal(resolveActionsHost({}).provider, 'github');
+  assert.equal(resolveActionsHost({
+    GITHUB_SERVER_URL: 'https://github.com',
+    GITHUB_API_URL: 'https://api.github.com',
+    GH_TOKEN: 'gh-tok',
+  }).provider, 'github');
+
+  const build1 = resolveActionsHost({
+    GITHUB_SERVER_URL: 'https://build1.unlikeotherai.com/',
+    GITHUB_API_URL: 'https://build1.unlikeotherai.com/api/v1',
+    GITHUB_TOKEN: 'fj-tok',
+  });
+  assert.deepEqual(build1, {
+    provider: 'forgejo',
+    apiBase: 'https://build1.unlikeotherai.com/api/v1',
+    token: 'fj-tok',
+  });
+
+  const fromServerOnly = resolveActionsHost({
+    GITHUB_SERVER_URL: 'https://build1.unlikeotherai.com/',
+    FORGEJO_TOKEN: 'fj-only',
+  });
+  assert.deepEqual(fromServerOnly, {
+    provider: 'forgejo',
+    apiBase: 'https://build1.unlikeotherai.com/api/v1',
+    token: 'fj-only',
+  });
+});
+
+test('Forgejo main scope accepts only trusted successful main ancestor runs of the same workflow', () => {
+  const run = (id, shaDigit, extra = {}) => ({
+    id,
+    index_in_repo: id,
+    status: 'success',
+    event: 'push',
+    trigger_event: 'push',
+    prettyref: 'main',
+    workflow_id: 'publish-images.yml',
+    repository: { full_name: 'UnlikeOtherAI/Nessie' },
+    is_fork_pull_request: false,
+    need_approval: false,
+    commit_sha: shaDigit.repeat(40),
+    created: `2026-12-15T10:0${shaDigit}:00Z`,
+    stopped: `2026-12-15T10:1${shaDigit}:00Z`,
+    ...extra,
+  });
+  const options = {
+    workflow: 'publish-images.yml',
+    repository: 'UnlikeOtherAI/Nessie',
+    head: '9'.repeat(40),
+    isAncestor: (sha) => ['1', '2', '3', '4', '5', '6', '7'].some((digit) => sha === digit.repeat(40)),
+  };
+  const runs = [
+    run(2990, '1'),
+    run(2991, '2', { status: 'failure' }),
+    run(2992, '3', { event: 'workflow_dispatch', trigger_event: 'workflow_dispatch' }),
+    run(2993, '4', { workflow_id: 'ci.yml' }),
+    run(2994, '5', { prettyref: 'queue/main' }),
+    run(2995, '6', { repository: { full_name: 'fork/Nessie' } }),
+    run(2996, '7', { is_fork_pull_request: true }),
+    run(2997, '7', { need_approval: true }),
+    run(2999, '7', { workflow_source_commit: 'e'.repeat(40) }),
+    run(2998, '8'), // not an ancestor
+    run(3000, '9'), // current HEAD
+  ];
+  assert.equal(verifiedForgejoBase(runs, options)?.id, 2990);
+  assert.equal(verifiedForgejoBase(runs.slice(1), options), undefined);
+  assert.equal(verifiedForgejoBase([run(2982, '1'), run(2990, '2')], options)?.id, 2990);
+});
+
+test('Forgejo baseline lookup queries /actions/runs with ref/workflow_id filters and paginates', async () => {
+  const seen = [];
+  const head = '9'.repeat(40);
+  const base = '2'.repeat(40);
+  const fetchImpl = async (url, init) => {
+    seen.push({ url, auth: init.headers.Authorization });
+    const parsed = new URL(url);
+    const page = parsed.searchParams.get('page');
+    if (page === '1') {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          total_count: 51,
+          workflow_runs: Array.from({ length: 50 }, (_, idx) => ({
+            id: 4000 - idx,
+            status: 'success',
+            event: 'push',
+            trigger_event: 'push',
+            prettyref: 'main',
+            workflow_id: 'publish-images.yml',
+            repository: { full_name: 'UnlikeOtherAI/Nessie' },
+            is_fork_pull_request: false,
+            need_approval: false,
+            commit_sha: '8'.repeat(40), // non-ancestor on page 1
+            created: '2026-12-15T11:00:00Z',
+          })),
+        }),
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        total_count: 51,
+        workflow_runs: [{
+          id: 2990,
+          status: 'success',
+          event: 'push',
+          trigger_event: 'push',
+          prettyref: 'main',
+          workflow_id: 'publish-images.yml',
+          repository: { full_name: 'UnlikeOtherAI/Nessie' },
+          is_fork_pull_request: false,
+          need_approval: false,
+          commit_sha: base,
+          created: '2026-12-15T10:00:00Z',
+          stopped: '2026-12-15T10:15:00Z',
+        }],
+      }),
+    };
+  };
+
+  const result = await resolveForgejoMainBase({
+    apiBase: 'https://build1.unlikeotherai.com/api/v1',
+    token: 'task-token',
+    repository: 'UnlikeOtherAI/Nessie',
+    workflow: 'publish-images.yml',
+    head,
+    isAncestor: (sha) => sha === base,
+    fetchImpl,
+  });
+  assert.equal(result.base, base);
+  assert.equal(result.runId, 2990);
+  assert.equal(seen.length, 2);
+  assert.equal(seen[0].auth, 'token task-token');
+  assert.match(seen[0].url, /\/repos\/UnlikeOtherAI\/Nessie\/actions\/runs\?/);
+  assert.match(seen[0].url, /ref=refs%2Fheads%2Fmain/);
+  assert.match(seen[0].url, /workflow_id=publish-images\.yml/);
+  assert.match(seen[0].url, /event=push/);
+  assert.match(seen[0].url, /status=success/);
 });
 
 test('docs-only and admin-only main diffs leave native jobs off', () => {

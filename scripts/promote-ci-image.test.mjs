@@ -121,6 +121,20 @@ test('Deploy downloads from the selected trusted run, with no rebuild on artifac
   assert.equal(pubUpload.with.name, download.with.name)
   assert.equal(pubUpload.with['compression-level'], 0)
   assert.equal(pubUpload.with['retention-days'], 3)
+  const pubReuse = pubImages.jobs.images.steps.find((step) => step.id === 'reuse')
+  assert.equal(pubReuse.env.CI_SCOPE_WORKFLOW, 'publish-images.yml')
+  assert.equal(pubReuse.env.IMAGE_REUSE_CACHE_DIR, '/cache/nessie-ci-verified-images')
+  assert.equal(
+    pubImages.jobs.images.steps.some((step) => String(step.run ?? '').includes('--save')),
+    false,
+    'publish-images.yml must never save reusable images from an untrusted runner slot',
+  )
+  const runnerConfig = parse(await readFile(new URL('../infrastructure/forgejo/config.yml', import.meta.url), 'utf8'))
+  assert.match(runnerConfig.container.options, /-v \/cache\/nessie-ci-verified-images:\/cache\/nessie-ci-verified-images:ro/)
+  assert.ok(runnerConfig.container.valid_volumes.includes('/cache/nessie-ci-verified-images'))
+  const runnerScript = await readFile(new URL('../infrastructure/forgejo/run-ci-job.sh', import.meta.url), 'utf8')
+  assert.match(runnerScript, /-v "\$verified_image_cache:\/cache\/nessie-ci-verified-images:ro"/)
+  assert.match(runnerScript, /install -d -o 0 -g 0 -m 0755 "\$verified_image_cache"/)
   const rotate = pubImages.jobs.images.steps.find((step) => step.name?.startsWith('Promote BuildKit NVMe cache'))
   assert.ok(pubImages.jobs.images.steps.indexOf(pubUpload) < pubImages.jobs.images.steps.indexOf(rotate))
   assert.equal(rotate['continue-on-error'], true)

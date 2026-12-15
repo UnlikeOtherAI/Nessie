@@ -236,6 +236,7 @@ discarded.
 | --- | --- | --- |
 | A slot's engine | The job image, the database image and BuildKit | A job's containers, volumes, networks and build cache, when the job ends |
 | The shared Actions cache | Everything the last passed candidate's run used, and whatever was saved or used since | The rest, after each merge |
+| Verified reusable main images | The three newest unexpired `publish-images.yml` `refs/heads/main` archives per image staged by `production/publish.py` under root-owned `/var/cache/nessie-forgejo/verified-production-images/` (`0755`/`0644`, mounted `:ro` at `/cache/nessie-ci-verified-images`) | Older, expired, invalid, orphan, symlink, and stale `.tmp-*` entries (pruned by `publish.py`) |
 | Artifacts | A candidate's images and prepared API tests, for one day | Expired artifacts, every 30 minutes |
 | The registry | The five newest published commits of each image | Older versions, and then the layers only they used |
 | The host's Docker | The images of running services | Build cache, untagged images and copies of production images |
@@ -430,10 +431,33 @@ When a candidate's run passes, the queue asks
 the current `main`. Only a clear yes lets it go on: a missing script, an error
 or a timeout keeps `main` where it is, and the queue asks again 15 seconds
 later. Then the queue moves `main` to the candidate's commit. Because PR candidates
-skip Docker builds, `publish-images.yml` runs on `main` after the merge,
-building only images whose inputs changed (reusing unchanged images from the
-previous verified `main` run) with the shared Turbo cache and uploading the
-three `production-image-{app,admin,web}` artifacts. The
+skip Docker builds, `publish-images.yml` runs on `main` after the merge. Its
+`Image Scope` job discovers the newest trusted successful `publish-images.yml`
+`push` ancestor run on `refs/heads/main` through Forgejo's
+`/api/v1/repos/UnlikeOtherAI/Nessie/actions/runs` endpoint
+(`scripts/ci-baseline.mjs`), rather than GitHub's `gh` workflow-runs route. For
+each image whose inputs did not change since that ancestor,
+`scripts/reuse-ci-image.mjs` reads the baseline archive from the publisher-owned
+read-only mount `/cache/nessie-ci-verified-images/<name>/` (rejecting writable,
+symlinked, or unowned paths and requiring publisher provenance metadata),
+re-verifies the baseline run against Forgejo's `/actions/runs/{run_id}` endpoint
+within the 48-hour unexpired artifact window, verifies size, SHA-256, and the
+`org.opencontainers.image.revision` label, performs a metadata-only Docker build
+to stamp the exact new `main` SHA, and uploads the
+`production-image-{app,admin,web}` artifact for `production/publish.py`. Runner
+jobs never write to the verified reuse cache: only root-owned
+`production/publish.py` stages verified archives from Forgejo's authoritative
+`publish-images.yml` `refs/heads/main` artifacts into
+`/var/cache/nessie-forgejo/verified-production-images` (reusing the archive it
+already extracted and inspected while publishing, or backfilling the live commit
+idempotently, and never letting cache errors block publication). Forgejo 15 does
+not expose cross-run artifact downloads (`validateRunIDV4` restricts downloads
+to the current run) and does not grant Actions task tokens package access to a
+private organisation, so this root-owned read-only store bridges unchanged
+images across consecutive `main` runs without exposing metadata or bytes to PR
+workers. When an image's inputs changed or no verified unexpired baseline
+archive is available (including before host rollout or on build-only worker
+nodes), the leg rebuilds using the shared Turbo and BuildKit caches. The
 [deployment gate](../deployment/redeploying.md) counts the queue's `ci.yml` run
 as `main`'s own verification of the commit, and `production/publish.py` pairs
 that verified run with the matching `publish-images.yml` image artifacts (or

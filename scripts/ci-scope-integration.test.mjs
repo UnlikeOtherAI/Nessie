@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import test from 'node:test'
+
+const execFileAsync = promisify(execFile)
 import { ADMIN_COMPONENT_IDS } from './admin-components.mjs'
 import { WORKER_COMPONENT_IDS, WORKER_DB_COMPONENT_IDS } from './worker-components.mjs'
 
@@ -283,4 +287,104 @@ test('a merge queue candidate checks its own changes, or everything on an unveri
     assert.deepEqual([full.full, full.image_web, full.image_app, full.test_api, full.test_worker_unit,
       full.test_admin_unit, full.base], ['1', '1', '1', '1', '1', '1', ''])
   } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('Forgejo main CLI resolves publish-images ancestor via /api/v1/repos/.../actions/runs and falls back when absent', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'nessie-forgejo-main-scope-'))
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
+  let responseRuns = []
+  let statusCode = 200
+  const requestedUrls = []
+  const server = createServer((req, res) => {
+    requestedUrls.push({ url: req.url, auth: req.headers.authorization })
+    if (req.url?.startsWith('/api/v1/repos/UnlikeOtherAI/Nessie/actions/runs?')) {
+      res.writeHead(statusCode, { 'Content-Type': 'application/json' })
+      res.end(JSON.stringify({ total_count: responseRuns.length, workflow_runs: responseRuns }))
+      return
+    }
+    res.writeHead(404, { 'Content-Type': 'application/json' })
+    res.end(JSON.stringify({ message: 'Not Found' }))
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const { port } = server.address()
+  try {
+    git('init', '-q', '-b', 'main')
+    git('config', 'user.email', 'ci-scope@example.invalid')
+    git('config', 'user.name', 'CI scope fixture')
+    writeFileSync(join(root, 'README.md'), 'baseline')
+    git('add', '.'); git('commit', '-qm', 'verified baseline run 2990')
+    const base = git('rev-parse', 'HEAD')
+    mkdirSync(join(root, 'admin', 'src'), { recursive: true })
+    writeFileSync(join(root, 'admin', 'src', 'only-admin.ts'), 'export const onlyAdmin = true')
+    git('add', '.'); git('commit', '-qm', 'admin-only merge run 3000')
+
+    responseRuns = [{
+      id: 2990,
+      index_in_repo: 2990,
+      status: 'success',
+      event: 'push',
+      trigger_event: 'push',
+      prettyref: 'main',
+      workflow_id: 'publish-images.yml',
+      repository: { full_name: 'UnlikeOtherAI/Nessie' },
+      is_fork_pull_request: false,
+      need_approval: false,
+      commit_sha: base,
+      created: '2026-12-15T10:00:00Z',
+      stopped: '2026-12-15T10:15:00Z',
+    }]
+
+    const outputs = join(root, 'outputs')
+    const environment = join(root, 'environment')
+    const script = fileURLToPath(new URL('./ci-scope.mjs', import.meta.url))
+    const env = {
+      ...process.env,
+      GH_TOKEN: 'forgejo-task-token',
+      GITHUB_SERVER_URL: `http://127.0.0.1:${port}`,
+      GITHUB_API_URL: `http://127.0.0.1:${port}/api/v1`,
+      GITHUB_REPOSITORY: 'UnlikeOtherAI/Nessie',
+      GITHUB_REF: 'refs/heads/main',
+      GITHUB_EVENT_NAME: 'push',
+      CI_SCOPE_WORKFLOW: 'publish-images.yml',
+      GITHUB_OUTPUT: outputs,
+      GITHUB_ENV: environment,
+    }
+
+    await execFileAsync(process.execPath, [script], { cwd: root, env })
+    const values = Object.fromEntries(readFileSync(outputs, 'utf8').trim().split('\n')
+      .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]))
+    assert.equal(values.full, '')
+    assert.equal(values.base, base)
+    assert.equal(values.base_run_id, '2990')
+    assert.equal(values.image_admin, '1')
+    assert.equal(values.image_app, '')
+    assert.equal(values.image_web, '')
+    assert.equal(requestedUrls.length, 1)
+    assert.equal(requestedUrls[0].auth, 'token forgejo-task-token')
+
+    // Missing trusted ancestor falls back safely to full rebuilds for all three images.
+    responseRuns = []
+    writeFileSync(outputs, '')
+    await execFileAsync(process.execPath, [script], { cwd: root, env })
+    const fallback = Object.fromEntries(readFileSync(outputs, 'utf8').trim().split('\n')
+      .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]))
+    assert.equal(fallback.full, '1')
+    assert.equal(fallback.base, '')
+    assert.equal(fallback.base_run_id, '')
+    assert.equal(fallback.image_app, '1')
+    assert.equal(fallback.image_admin, '1')
+    assert.equal(fallback.image_web, '1')
+
+    // Forgejo API outage also falls back safely to full rebuilds.
+    statusCode = 503
+    writeFileSync(outputs, '')
+    await execFileAsync(process.execPath, [script], { cwd: root, env })
+    const outage = Object.fromEntries(readFileSync(outputs, 'utf8').trim().split('\n')
+      .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]))
+    assert.equal(outage.full, '1')
+    assert.equal(outage.base_run_id, '')
+  } finally {
+    await new Promise((resolve) => server.close(resolve))
+    rmSync(root, { recursive: true, force: true })
+  }
 })
