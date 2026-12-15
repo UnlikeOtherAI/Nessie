@@ -30,7 +30,9 @@ const groups = { browser: 'Browser', 'navigate-nessie': 'Product guidance', clie
   // a project's documents, a team space, a ticket.
   'organise-documents': 'Product guidance',
   // How an agent runs work on a board: tickets that say what done means, evals, checklists, honest moves.
-  'project-management': 'Product guidance' }
+  'project-management': 'Product guidance',
+  // How an agent uses the local t3-code MCP server on a paired Nessie Computer.
+  't3-mcp': 'Product guidance' }
 const validPath = (path) => path && !/[\\\u0000-\u001f:%?#]/u.test(path)
   && !path.startsWith('/') && path.split('/').every((part) => part && part !== '..' && part !== '.')
 

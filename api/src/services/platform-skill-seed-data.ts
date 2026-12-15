@@ -623,6 +623,18 @@ export const INITIAL_PLATFORM_SKILLS: readonly InitialPlatformSkill[] = [
     "defaultLoadMode": "available"
   },
   {
+    "slug": "t3-mcp",
+    "name": "t3-mcp",
+    "description": "List, read, start, and message T3 Code coding sessions on a paired Nessie Computer via its local `t3-code` MCP server.",
+    "category": "Product guidance",
+    "documents": [
+      {
+        "path": "SKILL.md",
+        "body": "---\nname: t3-mcp\ndescription: List, read, start, and message T3 Code coding sessions on a paired Nessie Computer via its local `t3-code` MCP server.\n---\n\n# T3 Code MCP\n\nWhen a paired Nessie Computer has T3 Code installed, it automatically exposes the `t3-code` local MCP server over `mcp.tools` and `mcp.call`—no extra OAuth or per-tool grants are needed.\n\n## Tools (`server: \"t3-code\"`)\n\n- `t3_list_sessions({ section?, limit? })` — Fast snapshot of threads on that computer (`section`: `all`, `active`, `working`, `snoozed`, `settled`). Returns `id`, `title`, `section`, `status`, `projectTitle`, `provider`, `model`, `pullRequestCount`, `updatedAt`.\n- `t3_thread_list({ project? })` — Live thread list for a project ID or folder path.\n- `t3_thread_show({ threadId, messages? })` — Read current thread state and latest messages (default latest turns; cap `messages` to keep context small).\n- `t3_thread_start({ project, message, title?, provider?, model?, worktree?, branch? })` — Start a new thread in a project ID or folder path.\n- `t3_thread_send({ threadId, message })` — Send a follow-up to an existing thread (queues as the next turn if busy; does not interrupt).\n\n## Rules\n\n1. Call `t3_list_sessions` first to find active/working threads and exact `threadId` values.\n2. Read a thread with `t3_thread_show` before replying or deciding what happened.\n3. For parallel coding work in a repo, pass `worktree` and `branch` on `t3_thread_start` so threads never share a checkout.\n4. Keep follow-ups concise and state the exact computer and thread ID when reporting back.\n5. If `t3-code` is absent or returns `t3_server_not_running`, tell the user which computer lacks a running T3 Code server.\n"
+      }
+    ]
+  },
+  {
     "slug": "finance-accounting-at",
     "name": "finance-accounting-at",
     "description": "Prepare Austrian month-end working papers using the entity’s books, VAT advance-return period, federal invoice evidence and retention rules. Includes employment and payroll guidance for Austria.",
