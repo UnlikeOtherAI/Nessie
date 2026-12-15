@@ -222,6 +222,7 @@ test('main CLI carries unverified changes and the verified SHA through path gate
       const outputs = join(root, 'outputs')
       const environment = join(root, 'environment')
       const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, GH_TOKEN: 'fixture',
+        GITHUB_SERVER_URL: 'https://github.com', GITHUB_API_URL: 'https://api.github.com',
         GITHUB_REPOSITORY: 'UnlikeOtherAI/Nessie', GITHUB_REF: 'refs/heads/main',
         GITHUB_EVENT_NAME: 'push', CI_SCOPE_WORKFLOW: 'ci.yml', CI_TEST_GROUP: 'other',
         CI_SCOPE_FIXTURE: fixture, GITHUB_OUTPUT: outputs, GITHUB_ENV: environment }
