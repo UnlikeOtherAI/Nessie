@@ -228,7 +228,7 @@ export const registerMcpEndpointRoutes = (
         messageMemoryCaptureConfig: deps.messageMemoryCaptureConfig,
         sharedModelClient: deps.sharedModelClient,
         auditRequest: { ipAddress: request.ip, userAgent: request.headers['user-agent'] },
-        taskAssignees: () => readMcpTaskAssignees(prisma, teamActor, deps.uoaIdentityDirectory),
+        taskAssignees: actor => readMcpTaskAssignees(prisma, actor, deps.uoaIdentityDirectory),
         actorContext: teamActor,
         mcpAccessInheritanceEnabled: request.mcpAccessInheritanceEnabled === true,
         replaceTeamAvatar: image => replaceAgentTeamAvatar(prisma, authority, credential, teamActor, image),

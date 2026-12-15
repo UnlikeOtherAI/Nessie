@@ -46,7 +46,7 @@ dbTest('paired MCP discovers selected-team assignees and assigns/unassigns throu
   const context: McpToolContext = { actorContext, prisma: s.prisma, personDisplays,
     encryptionKeyRing: { activeVersion: 'test', keys: { test: 'synthetic-assignment-key' } },
     scopes: ['boards_read', 'boards_write'], taskEventOrigin: { kind: 'token', keyId: 'paired-assignment' },
-    taskAssignees: () => readMcpTaskAssignees(s.prisma, context.actorContext, directory),
+    taskAssignees: actor => readMcpTaskAssignees(s.prisma, actor, directory),
     getTask: id => reachable ? getTask(s.prisma, id, s.org.id, { accessibleProjectIds: [s.project.id],
       actorUserId: s.user.id, teamId: s.team.id }, s.user.id, undefined, personDisplays) : Promise.resolve(null),
     checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
@@ -63,7 +63,7 @@ dbTest('paired MCP discovers selected-team assignees and assigns/unassigns throu
   const call = (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: args })
   const listing = await call('nessie_task_assignee_list', { taskId: task.id })
   assert.equal(listing.isError, false, JSON.stringify(listing))
-  const choices = await context.taskAssignees!()
+  const choices = await context.taskAssignees!(actorContext)
   assert.ok(choices.people.some(person => person.id === s.user.id))
   assert.equal(choices.people.some(person => person.id === other.id), false, 'Other-team people are excluded')
   assert.ok(choices.agents.some(agent => agent.id === s.agent.id))

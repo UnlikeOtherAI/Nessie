@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Connected apps can assign tickets to your agents",
+  "changes": [
+    "The ticket assignee list in connected apps now includes the agents you can see in the selected team, not only people.",
+    "Connected apps can assign a ticket to one of those agents, or create a ticket for it, as the web app does."
+  ]
+}
