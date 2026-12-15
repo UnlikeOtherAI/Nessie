@@ -103,6 +103,7 @@ test('a tiny shutdown budget still calls flush after a timed-out drain', async (
   t.after(resetNodeErrorReportingForTest)
   const order: string[] = []
   const reporter = initNodeErrorReporting({
+    dsn: undefined,
     component: 'gateway',
     surface: 'gateway',
     onEvent: (event) => order.push(String(event.tags?.fault_code)),
