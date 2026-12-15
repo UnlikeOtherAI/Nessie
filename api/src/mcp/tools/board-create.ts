@@ -16,7 +16,7 @@ const inputSchema = z.object({
   name: CreateBoardBodySchema.shape.name,
   copyFromBoardId: CreateBoardBodySchema.shape.copyColumnsFromBoardId
     .describe('Copy columns and ticket types from a board in this project.'),
-  idempotencyKey: z.string().uuid().describe('A fresh UUID for each new board. Reuse it only to retry the same request.'),
+  idempotencyKey: z.string().uuid().describe('Use a new UUID per board. Reuse it only for an identical retry.'),
 }).strict()
 
 const boardUnavailable = 'Board not found, or not one this account can reach in this project.'
@@ -62,7 +62,9 @@ export const boardCreateTool: McpToolDefinition = {
       // Project access covers all its boards. createBoard looks up the source by both ids.
       const board = receipt
         ? await findBoard(tx, project.id, receipt.boardId)
-        : await createBoard(tx, project, { name, createdByUserId: actor.userId, copyColumnsFromBoardId: copyFromBoardId })
+        : await createBoard(tx, project, {
+          name, createdByUserId: actor.userId, copyColumnsFromBoardId: copyFromBoardId,
+        })
       if (!board || isBoardMutationError(board)) return { error: boardUnavailable }
       if (!receipt) await tx.boardCreationReceipt.create({ data: { key, inputHash, boardId: board.id } })
       const types = await listBoardTaskTypes(tx, board.id)
@@ -73,7 +75,10 @@ export const boardCreateTool: McpToolDefinition = {
     const { board, types } = result
     const path = buildEntityPath('board', { projectId: project.id, id: board.id })!
     return {
-      board: { id: board.id, name: board.name, columns: board.columns.map(({ id, name, category }) => ({ id, name, category })) },
+      board: {
+        id: board.id, name: board.name,
+        columns: board.columns.map(({ id, name, category }) => ({ id, name, category })),
+      },
       types: types.map(({ id, name, role }) => ({ id, name, role })),
       boardUrl: await context.teamUrl?.(path) ?? path,
     }

@@ -250,8 +250,8 @@ export const buildNessieMcpServer = (
   }>()
   for (const { access, id: sectionId, tools } of sections) {
     for (const tool of tools) {
-      // The SDK strips unknown fields from a raw shape before dispatch. Keep
-      // strict tools strict at both the direct and runner boundaries.
+      // The SDK strips unknown fields from raw shapes. Direct calls and runners
+      // share the registered schema so they enforce the same strictness.
       const registered = registerTool(server, { ...tool, inputSchema: { ...tool.inputSchema, ...teamInput } },
         input => runTool(access, connection, tool, input), sectionId === 'builds')
       sectionTools.set(tool.name, { access, section: sectionId, tool, registered })
