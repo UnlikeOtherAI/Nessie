@@ -175,8 +175,8 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
       : `${authorized.link.id}/${randomUUID()}`
     await client.send(authorized.link.threadId, body.message, requestKey)
     await deps.prisma.devThreadLink.updateMany({
-      where: { id: authorized.link.id },
-      data: { live: true, updatedAt: new Date() },
+      where: { id: authorized.link.id, threadId: authorized.link.threadId, updatedAt: authorized.link.updatedAt },
+      data: { updatedAt: new Date() },
     })
     const notice = await recordAgentSteeringNotice(deps.prisma, {
       organizationId: actor.tenant.organizationId,
