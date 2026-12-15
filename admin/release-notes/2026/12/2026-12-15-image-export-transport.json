@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Speed up production image BuildKit caching and artifact transport",
+  "changes": [
+    "Skip BuildKit cache exports when the dependency layers match, speed up layer extraction, and store precompressed image tarballs directly in the upload archive."
+  ]
+}
