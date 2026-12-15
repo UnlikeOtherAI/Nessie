@@ -84,7 +84,7 @@ export const persistCrashCheckpoint = async (
   target: CrashCheckpointTarget,
   executorToken: string,
   state: LoopResumeState,
-): Promise<number> => {
+): Promise<number | 'oversized'> => {
   let encoded: string | null
   try {
     encoded = serializeState(state)
@@ -97,7 +97,7 @@ export const persistCrashCheckpoint = async (
       `[worker] run ${target.runId} crash state exceeds ${MAX_CRASH_STATE_BYTES} bytes; `
       + 'not checkpointed — a re-claim will replay this run from the prompt',
     )
-    return 0
+    return 'oversized'
   }
   return prisma.$executeRaw`
     WITH held AS (
@@ -272,11 +272,23 @@ export const createCrashCheckpointWriter = (
   executorToken: string | null,
 ): CrashCheckpointWriter => {
   let announcedFenceOut = false
+  let announcedOversized = false
   return {
     write: async (state) => {
       if (!executorToken) return false
       try {
         const written = await persistCrashCheckpoint(prisma, target, executorToken, state)
+        if (written === 'oversized') {
+          if (!announcedOversized) {
+            announcedOversized = true
+            captureWorkerFault(
+              new Error('Crash checkpoint exceeded its size budget'),
+              'checkpoint',
+              'checkpoint_oversized',
+            )
+          }
+          return false
+        }
         if (written === 0 && !announcedFenceOut) {
           announcedFenceOut = true
           console.warn(

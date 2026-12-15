@@ -3,6 +3,8 @@ import { captureNodeFault } from '@nessie/error-reporting/node'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { Pool } from 'pg'
 
+import { queueTopicTag } from './queue-topics.js'
+
 import {
   DRAIN_STARTED_REASON,
   LOCK_EXPIRED_AT_MAX_ATTEMPTS_REASON,
@@ -29,28 +31,11 @@ type RawQueueJobRow = {
   topic: string
 }
 
-type LockRenewalState = { lost: boolean }
+type LockRenewalState = { lost: boolean; unavailable: boolean }
 
 type InFlightJob = {
   claim: QueueJobClaim
-  // The single-writer gate over this job's terminal write. Exactly one of the
-  // handler's own settle path and `abandon()`'s deadline nack may pass it; the
-  // loser issues no statement at all. The flip is synchronous, so on a
-  // single-threaded runtime the two can never both win however their pooled
-  // connections interleave underneath — which is the whole point.
-  //
-  // What it earns is therefore "exactly one settle statement from THIS process
-  // for THIS claim", not "exactly one settle per job". Neither `acknowledge`
-  // nor `nack` is fenced — both are `WHERE id = $1` with no lock predicate — so
-  // a process that has already lost the row still writes to it, and a successor
-  // now holding the claim sees that write. Lock renewal and the abort it raises
-  // on repeated failure are what keep that narrow, not this gate. The gate
-  // replaces an `abandoned` flag that was read before the acknowledge was
-  // issued and never re-checked, which left a window where a handler resolving
-  // exactly as the deadline fired issued an ack while `abandon()` issued a
-  // nack: nack committing last put a completed job back to `pending` for a
-  // second worker to run, ack committing last flipped a row the successor had
-  // already claimed to `done` mid-run.
+  // Handler settlement and deadline requeue share one writer per fenced claim.
   claimSettle: () => boolean
   controller: AbortController
 }
@@ -141,6 +126,7 @@ export class PgQueueProvider implements QueueProvider {
         WHERE id = $1
           AND attempt = $2
           AND status = 'processing'
+          AND locked_until > now()
       `,
       [claim.id, claim.attempt],
     ).catch((error: unknown) => {
@@ -154,7 +140,7 @@ export class PgQueueProvider implements QueueProvider {
   async nack(
     claim: QueueJobClaim,
     reason?: string,
-    options: { retryAfterMs?: number; reportDeadLetter?: boolean } = {},
+    options: { retryAfterMs?: number; reportDeadLetter?: boolean; requeue?: boolean } = {},
   ): Promise<boolean> {
     const retryAfterMs = Math.max(0, Math.trunc(options.retryAfterMs ?? 0))
     const result = await this.pool.query<{ status: string }>(
@@ -162,27 +148,28 @@ export class PgQueueProvider implements QueueProvider {
         UPDATE queue_jobs
         SET
           status = CASE
-            WHEN $4 > 0 THEN 'pending'
+            WHEN $5::boolean THEN 'pending'
             WHEN attempt >= max_attempts THEN 'dead'
             ELSE 'pending'
           END,
           max_attempts = CASE
-            WHEN $4 > 0 THEN max_attempts + 1
+            WHEN $5::boolean THEN max_attempts + 1
             ELSE max_attempts
           END,
           error_message = $3,
           locked_until = NULL,
           enqueued_at = CASE
-            WHEN $4 > 0
+            WHEN $4::integer > 0
               THEN now() + ($4 * interval '1 millisecond')
             ELSE enqueued_at
           END
         WHERE id = $1
           AND attempt = $2
           AND status = 'processing'
+          AND locked_until > now()
         RETURNING status
       `,
-      [claim.id, claim.attempt, reason ?? null, retryAfterMs],
+      [claim.id, claim.attempt, reason ?? null, retryAfterMs, options.requeue === true || retryAfterMs > 0],
     ).catch((error: unknown) => {
       captureNodeFault(error, { component: 'runtime', phase: 'queue', faultCode: 'nack_failed' })
       throw error
@@ -196,42 +183,27 @@ export class PgQueueProvider implements QueueProvider {
     return this.settled('nack', claim, result.rowCount ?? 0)
   }
 
-  // A settle that matched no row is a lost race, not a no-op: this worker was
-  // superseded while it held the job, so what it just finished may duplicate
-  // work another instance is running or has already finished. Report it with
-  // both attempts — the one this worker claimed and the one the row carries now
-  // — because that difference is the whole diagnosis.
   private async settled(
     settle: 'acknowledge' | 'nack',
     claim: QueueJobClaim,
     rowCount: number,
   ): Promise<boolean> {
-    if (rowCount > 0) {
-      return true
-    }
+    if (rowCount > 0) return true
 
-    const observed = await this.pool
-      .query<{ attempt: number; status: string }>(
+    try {
+      const result = await this.pool.query<{ attempt: number; status: string }>(
         'SELECT attempt, status FROM queue_jobs WHERE id = $1',
         [claim.id],
       )
-      .then((result) => result.rows[0])
-      .catch(() => undefined)
-
-    // Only a row that a successor now holds says anything about concurrent
-    // execution. A row that is gone was swept or deleted, and saying "alongside
-    // its successor" about it would name a worker that does not exist.
-    const diagnosis = observed === undefined
-      ? 'The row is gone — swept or deleted — so this settle had nothing to act on.'
-      : `This worker lost the claim to attempt ${observed.attempt}, so it may have `
-        + 'been running the job alongside its successor.'
-
-    logQueueError(
-      `Refused to ${settle} queue job ${claim.id} on topic "${claim.topic}": claimed attempt `
-      + `${claim.attempt}, the row now carries attempt ${observed?.attempt ?? 'none'} `
-      + `(${observed?.status ?? 'deleted'}). ${diagnosis}`,
-    )
-
+      const observed = result.rows[0]
+      logQueueError(
+        'Refused to ' + settle + ' queue job: claimed attempt ' + claim.attempt
+        + (observed ? ', observed attempt ' + observed.attempt + ' (' + observed.status + ')' : ', row deleted'),
+      )
+    } catch (error) {
+      captureNodeFault(error, { component: 'runtime', phase: 'queue', faultCode: 'settlement_lookup_failed' })
+      logQueueError('Could not look up queue job after a refused ' + settle, error)
+    }
     return false
   }
 
@@ -242,11 +214,7 @@ export class PgQueueProvider implements QueueProvider {
   ): QueueSubscription {
     const pollIntervalMs = options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS
     const externalSignal = options.signal
-    // The drain gate. Checked before every claim and used to cut the poll
-    // delay short, so a stopping worker never sits out a full interval and
-    // never takes a job it has no time left to run. It is also handed to
-    // `runClaimedJob`, which forwards it to the in-flight job's own controller:
-    // that is what makes `stop()` the moment the handler hears about the drain.
+    const topicTag = queueTopicTag(topic)
     const loopController = new AbortController()
     const state: SubscriptionState = { inFlight: null }
 
@@ -256,8 +224,6 @@ export class PgQueueProvider implements QueueProvider {
       }
     }
 
-    // The caller's signal still stops the subscription. It additionally reaches
-    // the in-flight handler, through the per-job controller in `runClaimedJob`.
     if (externalSignal?.aborted) {
       stop()
     } else {
@@ -274,7 +240,9 @@ export class PgQueueProvider implements QueueProvider {
         } catch (error) {
           claimFailures += 1
           if (claimFailures >= 3) {
-            captureNodeFault(error, { component: 'runtime', phase: 'queue', faultCode: 'persistent_claim_failure' })
+            captureNodeFault(error, {
+              component: 'runtime', phase: 'queue', faultCode: 'persistent_claim_failure', runKind: topicTag,
+            })
           }
           logQueueError(`Queue subscription loop error for topic "${topic}"`, error)
           await delay(pollIntervalMs, undefined, { signal: loopController.signal })
@@ -290,13 +258,16 @@ export class PgQueueProvider implements QueueProvider {
 
         await this.runClaimedJob(job, handler, state, externalSignal, loopController.signal)
       }
-    })().catch((error: unknown) => {
+    })().finally(() => externalSignal?.removeEventListener('abort', stop)).catch((error: unknown) => {
       captureNodeFault(error, {
-        component: 'runtime', phase: 'queue', faultCode: 'poller_terminated', level: 'fatal',
+        component: 'runtime', phase: 'queue', faultCode: 'poller_terminated', level: 'fatal', runKind: topicTag,
       })
       logQueueError(`Queue subscription stopped unexpectedly for topic "${topic}"`, error)
+      throw error
     })
 
+    // Preserve rejection for supervision while allowing callers to attach later.
+    void done.catch(() => undefined)
     return {
       abandon: async (reason: string): Promise<void> => {
         stop()
@@ -305,39 +276,9 @@ export class PgQueueProvider implements QueueProvider {
           return
         }
 
-        // Nack before the handler settles, on purpose: the caller is out of
-        // time (a drain deadline), and the row must be re-claimable now rather
-        // than after the five-minute lock TTL burns down.
-        //
-        // The controller is normally aborted already — `stop()` raised it when
-        // the drain began, via `forwardDrain` — and aborting an aborted
-        // controller is a no-op, so in that normal case this line records
-        // nothing at all: `signal.reason` keeps saying `worker_drain_started`.
-        // It carries `reason` only on the path where nothing aborted first (a
-        // deadline with no drain behind it). Either way it is not the first
-        // warning the handler gets. Taking the settle
-        // below is what makes `runClaimedJob` discard the handler's own
-        // outcome, so a straggler that finishes after this cannot ack a row
-        // someone else now owns.
         entry.controller.abort(new Error(reason))
-
-        // ...unless the handler got there first. A job whose handler resolved
-        // in the same tick the deadline fired has already taken the settle, and
-        // its acknowledge may still be in flight on another pooled connection:
-        // nacking on top of it is the double-execution bug this gate exists to
-        // close. The handler ran to completion, so `done` is the right outcome
-        // and the deadline simply arrived too late to matter.
-        if (!entry.claimSettle()) {
-          return
-        }
-
-        // Fenced on the claim like every other settle: a deadline that fires
-        // after the lease already expired and a successor re-claimed the row
-        // releases nothing, and says so rather than releasing the successor's
-        // job to a third worker.
-        await this.nack(entry.claim, reason, { reportDeadLetter: false }).catch((error) => {
-          logQueueError(`Failed to nack abandoned queue job ${entry.claim.id}`, error)
-        })
+        if (!entry.claimSettle()) return
+        await this.nack(entry.claim, reason, { reportDeadLetter: false, requeue: true })
       },
       done,
       stop,
@@ -355,11 +296,6 @@ export class PgQueueProvider implements QueueProvider {
     const forwardAbort = (): void => {
       controller.abort(externalSignal?.reason)
     }
-    // A drain that has begun reaches the handler immediately — both the job
-    // already running when `stop()` was called (the listener) and one the loop
-    // claimed in the same tick the drain started (the `aborted` branch). Waiting
-    // for the deadline instead gives a long agentic run no window at all in
-    // which to checkpoint, and it simply dies when the platform escalates.
     const forwardDrain = (): void => {
       if (!controller.signal.aborted) {
         controller.abort(new Error(DRAIN_STARTED_REASON))
@@ -390,54 +326,42 @@ export class PgQueueProvider implements QueueProvider {
       controller,
     }
     state.inFlight = entry
-    const renewal: LockRenewalState = { lost: false }
+    const renewal: LockRenewalState = { lost: false, unavailable: false }
 
-    // Decide the outcome first, write it second. Running the handler and
-    // issuing its statement in one `try` meant an acknowledge that itself threw
-    // fell into the nack arm, and it left no single point at which the terminal
-    // write could be claimed.
     let outcome:
       | { kind: 'acknowledge' }
+      | { kind: 'requeue'; retryAfterMs?: number }
+      | { kind: 'lost' }
       | { kind: 'nack'; reason: string; retryAfterMs?: number; reportDeadLetter: boolean }
     try {
       await this.withLockRenewal(job, { controller, state: renewal }, () =>
         handler(job, { signal: controller.signal }),
       )
 
-      // Lock loss outranks a completed handler: the claim is gone, so this
-      // process may no longer speak for the row.
-      //
-      // Otherwise a handler that ran to completion is always acked — including
-      // during a drain, where the old abort path returned without ack or nack
-      // and left the row `processing` until its lock expired.
-      outcome = renewal.lost
-        ? { kind: 'nack', reason: LOCK_RENEWAL_FAILED_REASON, reportDeadLetter: false }
-        : { kind: 'acknowledge' }
+      outcome = { kind: renewal.lost ? 'lost' : renewal.unavailable ? 'requeue' : 'acknowledge' }
     } catch (error) {
       const retryAfterMs = error instanceof QueueRetryAfterError ? error.delayMs : undefined
-      outcome = {
+      outcome = renewal.lost ? { kind: 'lost' } : (drainSignal.aborted || renewal.unavailable) ? {
+        kind: 'requeue',
+        retryAfterMs,
+      } : {
         kind: 'nack',
         reportDeadLetter: !controller.signal.aborted && !isExpectedQueueError(error),
-        reason: renewal.lost
-          ? LOCK_RENEWAL_FAILED_REASON
-          : error instanceof Error
-            ? error.message
-            : 'Unknown queue failure',
+        reason: error instanceof Error ? error.message : 'Unknown queue failure',
         ...(retryAfterMs === undefined ? {} : { retryAfterMs }),
       }
     }
 
     try {
-      // The single writer wins here or nowhere. Losing means `abandon()` has
-      // already nacked this row on the drain deadline and a successor may
-      // already hold it, so this outcome is discarded rather than written —
-      // exactly one of acknowledge and nack is ever applied to a job.
-      if (!entry.claimSettle()) {
+      if (outcome.kind === 'lost' || !entry.claimSettle()) {
         return
       }
 
       if (outcome.kind === 'acknowledge') {
         await this.acknowledge(job)
+      } else if (outcome.kind === 'requeue') {
+        const reason = renewal.unavailable ? LOCK_RENEWAL_FAILED_REASON : DRAIN_STARTED_REASON
+        await this.nack(job, reason, { requeue: true, retryAfterMs: outcome.retryAfterMs })
       } else {
         await this.nack(
           job,
@@ -465,19 +389,11 @@ export class PgQueueProvider implements QueueProvider {
         WHERE id = $1
           AND attempt = $2
           AND status = 'processing'
+          AND locked_until > now()
       `,
       [claim.id, claim.attempt, lockTtlSeconds],
     )
 
-    // Zero rows means the row is no longer ours to renew — swept, dead-lettered
-    // or re-claimed by another instance. That is a renewal failure, not a no-op.
-    //
-    // The attempt is half of that fence and not decoration: a re-claim leaves
-    // the row `processing`, so a status-only fence let a superseded owner go on
-    // renewing — extending its successor's lock, never learning it had lost the
-    // race, and running the job to completion beside it. With the attempt in
-    // the predicate the loser misses twice and is aborted mid-flight, which is
-    // how this provider abandons in-flight work on a lost claim.
     return (result.rowCount ?? 0) > 0
   }
 
@@ -494,7 +410,7 @@ export class PgQueueProvider implements QueueProvider {
     let consecutiveFailures = 0
     let renewing = false
     const timer = setInterval(() => {
-      if (renewing || lock.state.lost) {
+      if (renewing || lock.state.lost || lock.state.unavailable) {
         return
       }
 
@@ -506,11 +422,9 @@ export class PgQueueProvider implements QueueProvider {
             return
           }
 
-          consecutiveFailures += 1
-          logQueueError(
-            `Lock renewal for queue job ${claim.id} matched no processing row `
-            + `(${consecutiveFailures} consecutive)`,
-          )
+          lock.state.lost = true
+          clearInterval(timer)
+          lock.controller.abort(new Error(LOCK_RENEWAL_FAILED_REASON))
         })
         .catch((error) => {
           consecutiveFailures += 1
@@ -525,14 +439,14 @@ export class PgQueueProvider implements QueueProvider {
             return
           }
 
-          lock.state.lost = true
+          lock.state.unavailable = true
           captureNodeFault(new Error('Queue job lock renewal repeatedly failed'), {
             component: 'runtime', phase: 'queue', faultCode: 'lock_renewal_lost',
           })
           clearInterval(timer)
           logQueueError(
             `Lost the lock on queue job ${claim.id} after ${consecutiveFailures} consecutive `
-            + 'renewal failures; aborting the handler and releasing the job',
+            + 'renewal failures; aborting the handler',
           )
           lock.controller.abort(new Error(LOCK_RENEWAL_FAILED_REASON))
         })

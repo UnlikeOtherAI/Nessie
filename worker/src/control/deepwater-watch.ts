@@ -1,3 +1,4 @@
+import { captureWorkerRemoteFault } from '../instrument.js'
 import type { Prisma } from '@prisma/client'
 import {
   applyDeepWaterScopeResult,
@@ -369,7 +370,7 @@ const replayAgentScopeStart = async (
  * and a person's retry of a blocked delivery; a blocked or legacy run is left
  * alone.
  */
-export const watchDeepWaterRun = async (deps: DeepWaterWatchDeps, run: DeepWaterBriefRun): Promise<void> => {
+const watchDeepWaterRunUnchecked = async (deps: DeepWaterWatchDeps, run: DeepWaterBriefRun): Promise<void> => {
   if (!run.uoaIdentity || run.deliveryBlockedReason) return
   if (!run.connectorId) {
     // A brief is bound to its connector at creation and a disable waits for
@@ -397,4 +398,15 @@ export const runDeepWaterWatch = async (
   // A newer claim supersedes this one.
   if (!run || run.reconcileSeq !== payload.reconcileSeq) return
   await watchDeepWaterRun(deps, run)
+}
+
+export const watchDeepWaterRun = async (
+  ...args: Parameters<typeof watchDeepWaterRunUnchecked>
+): ReturnType<typeof watchDeepWaterRunUnchecked> => {
+  try {
+    return await watchDeepWaterRunUnchecked(...args)
+  } catch (error) {
+    captureWorkerRemoteFault(error, 'deepwater', 'watch_job_failed')
+    throw error
+  }
 }

@@ -1,3 +1,4 @@
+import { captureWorkerRemoteFault } from '../instrument.js'
 import {
   attributionFromActorContext,
   CREDITS_EXHAUSTED_USER_MESSAGE,
@@ -414,6 +415,9 @@ export const executeOrchestrateDecideJob = async (
       // which must be visible even though no run exists to terminalize.
       const creditsExhausted = isCreditsExhaustedError(error)
       if (!creditsExhausted && !usePolicy) throw error
+      if (!creditsExhausted && !(error instanceof DecisionInputLimitError)) {
+        captureWorkerRemoteFault(error, 'orchestrator', 'channel_decision_failed')
+      }
       const respondingAgent = channelAgents[0]
       if (respondingAgent) {
         await postOrchestrationNotice(deps, {

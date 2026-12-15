@@ -1,5 +1,7 @@
+import { isExpectedNoiseError, safeStatusCode } from '@nessie/error-reporting'
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import { replyPlacementQuestion } from './reply-placement.js'
-import type { DecisionModelClient, DecisionQuestion } from './decision-model.js'
+import { DecisionInputLimitError, type DecisionModelClient, type DecisionQuestion } from './decision-model.js'
 import { choice, confidentChoice, excerpt, reactionFor, reactionQuestion } from './decision-questions.js'
 import { isCreditsExhaustedError } from './inference/types.js'
 import type { LedgerAttribution } from './ledger.js'
@@ -88,6 +90,13 @@ export const judgeChannelEngagement = async (
   } catch (error) {
     // Out of credits is out of credits for the generative orchestrator too.
     if (isCreditsExhaustedError(error)) throw error
+    const response = error as { status?: unknown; statusCode?: unknown } | null | undefined
+    const statusCode = safeStatusCode(response?.statusCode) ?? safeStatusCode(response?.status)
+    if (!(error instanceof DecisionInputLimitError) && !isExpectedNoiseError(error, { statusCode })) {
+      captureNodeFault(new Error('Engagement decision failed'), {
+        component: 'runtime', phase: 'decision_model', faultCode: 'engagement_evaluation_failed', statusCode,
+      })
+    }
     return null
   }
   const pick = (id: string): string | undefined =>

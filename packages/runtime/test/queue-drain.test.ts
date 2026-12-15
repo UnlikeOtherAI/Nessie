@@ -24,13 +24,14 @@ type JobRow = {
   attempt: number
   error_message: string | null
   id: string
+  max_attempts: number
   locked_until: Date | null
   status: string
 }
 
 const readJobs = async (pool: Pool, topic: string): Promise<JobRow[]> => {
   const result = await pool.query<JobRow>(
-    'SELECT id, status, attempt, error_message, locked_until FROM queue_jobs '
+    'SELECT id, status, attempt, max_attempts, error_message, locked_until FROM queue_jobs '
     + 'WHERE topic = $1 ORDER BY enqueued_at',
     [topic],
   )
@@ -46,14 +47,15 @@ const seedPendingJob = async (
   pool: Pool,
   topic: string,
   payload: Record<string, unknown>,
+  maxAttempts = 5,
 ): Promise<string> => {
   const id = randomUUID()
   await pool.query(
     `
       INSERT INTO queue_jobs (id, topic, payload, status, attempt, max_attempts, enqueued_at)
-      VALUES ($1, $2, $3::jsonb, 'pending', 0, 5, now())
+      VALUES ($1, $2, $3::jsonb, 'pending', 0, $4, now() - interval '1 second')
     `,
-    [id, topic, JSON.stringify(payload)],
+    [id, topic, JSON.stringify(payload), maxAttempts],
   )
   return id
 }
@@ -181,7 +183,7 @@ runIfDatabase('a handler that completes during a drain is acked', async () => {
   })
 })
 
-runIfDatabase('two consecutive lock-renewal failures abort the handler and settle nothing', async () => {
+runIfDatabase('a zero-row renewal aborts the handler and leaves the newer state untouched', async () => {
   await withPool(async (pool) => {
     const topic = uniqueTopic()
     // A one-second TTL renews once a second, so two consecutive misses land in
@@ -403,11 +405,11 @@ runIfDatabase('a handler completing as the deadline fires applies exactly one se
   })
 })
 
-runIfDatabase('a job abandoned on the deadline is nacked once and its straggler never acks', async () => {
+runIfDatabase('abandoning the last attempt preserves one retry and the straggler never acks', async () => {
   await withPool(async (pool) => {
     const topic = uniqueTopic()
     const provider = new PgQueueProvider(pool)
-    const jobId = await seedPendingJob(pool, topic, { seq: 1 })
+    const jobId = await seedPendingJob(pool, topic, { seq: 1 }, 1)
 
     const applied: string[] = []
     const realAcknowledge = provider.acknowledge.bind(provider)
@@ -416,9 +418,9 @@ runIfDatabase('a job abandoned on the deadline is nacked once and its straggler 
       applied.push('acknowledge')
       return realAcknowledge(claim)
     }
-    provider.nack = async (claim: QueueJobClaim, reason?: string): Promise<boolean> => {
+    provider.nack = async (...args: Parameters<PgQueueProvider['nack']>): Promise<boolean> => {
       applied.push('nack')
-      return realNack(claim, reason)
+      return realNack(...args)
     }
 
     const claimed = deferred()
@@ -448,6 +450,7 @@ runIfDatabase('a job abandoned on the deadline is nacked once and its straggler 
       assert.equal(rows.length, 1)
       assert.equal(rows[0]!.id, jobId)
       assert.equal(rows[0]!.status, 'pending')
+      assert.equal(rows[0]!.max_attempts - rows[0]!.attempt, 1)
       assert.equal(rows[0]!.error_message, DRAIN_DEADLINE_REASON)
       assert.equal(rows[0]!.locked_until, null)
     } finally {

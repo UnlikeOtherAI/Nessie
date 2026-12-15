@@ -1,3 +1,4 @@
+import { captureWorkerFault } from '../instrument.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   parseRunId,
@@ -277,6 +278,7 @@ export const reapAbandonedDocumentSessions = async (
         sessionId: row.id,
       })
     } catch (error) {
+      captureWorkerFault(error, 'document_session', 'session_reap_failed')
       console.warn(
         '[worker.document-session-reaper] could not reap session',
         row.id,

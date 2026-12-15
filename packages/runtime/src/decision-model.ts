@@ -1,3 +1,4 @@
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 
@@ -136,7 +137,9 @@ export const createLedgerDecisionClient = (options: {
         invocationId: randomUUID(), requestId, provider: JEV_LEDGER_SERVICE,
         model: result.model ?? model, operationType: 'other',
         usage: result.usage, latencyMs: Date.now() - startedAt,
-      }], attribution).catch(() => undefined)
+      }], attribution).catch((error: unknown) => {
+        captureNodeFault(error, { component: 'runtime', phase: 'decision_model', faultCode: 'usage_write_failed' })
+      })
       for (const [id, question] of Object.entries(input.questions)) {
         const answer = result.answers[id]
         const options = Object.keys(question.criteria)

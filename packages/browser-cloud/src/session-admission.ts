@@ -1,3 +1,4 @@
+import { captureBrowserCloudFault } from './faults.js'
 import { Prisma } from '@prisma/client'
 import { DEFAULT_BROWSER_VIEWPORT, type BrowserViewport } from '@nessie/schemas'
 
@@ -282,7 +283,7 @@ export const openCloudBrowserSession = async (
     if (input.agentBrowser) {
       await deps.prisma.agentBrowser
         .update({ where: { id: input.agentBrowser.id }, data: { lastUsedAt: new Date() } })
-        .catch(() => undefined)
+        .catch((error: unknown) => captureBrowserCloudFault(error, 'admission', 'browser_last_used_write_failed'))
     }
     const activated = await deps.prisma.cloudBrowserSession.updateMany({
       where: { id: admission.rowId, status: 'allocating' },
@@ -303,13 +304,16 @@ export const openCloudBrowserSession = async (
       expiresAt,
     }
   } catch (error) {
+    if (!isCloudBrowserError(error) || (error.status !== undefined && error.status >= 500)) {
+      captureBrowserCloudFault(error, 'admission', 'session_open_failed')
+    }
     if (remoteSession && client) {
       let stopped = false
       try {
         await client.endSession(remoteSession.id)
         stopped = true
-      } catch {
-        // A known remote session remains blocking until a reaper confirms it.
+      } catch (stopError) {
+        captureBrowserCloudFault(stopError, 'admission', 'failed_open_remote_cleanup_failed')
       }
       await deps.prisma.cloudBrowserSession.updateMany({
         where: { id: admission.rowId },
@@ -326,7 +330,7 @@ export const openCloudBrowserSession = async (
             releasedBy: 'open_persist_failed',
             status: 'unknown',
           },
-      }).catch(() => undefined)
+      }).catch((error: unknown) => captureBrowserCloudFault(error, 'admission', 'session_release_state_failed'))
     } else {
       await deps.prisma.cloudBrowserSession.updateMany({
         where: { id: admission.rowId },
@@ -336,7 +340,7 @@ export const openCloudBrowserSession = async (
           releasedBy: 'open_failed',
           lastError: (error as Error).message.slice(0, 500),
         },
-      })
+      }).catch((writeError: unknown) => captureBrowserCloudFault(writeError, 'admission', 'failed_open_write_failed'))
     }
     if (isCloudBrowserError(error) && error.code === CLOUD_BROWSER_ERROR_CODES.AUTH_FAILED) {
       await markConnectionNeedsAttention(deps.prisma, {

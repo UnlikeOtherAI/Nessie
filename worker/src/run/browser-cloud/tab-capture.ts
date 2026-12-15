@@ -1,3 +1,5 @@
+import { setTimeout as delay } from 'node:timers/promises'
+import { captureWorkerRemoteFault } from '../../instrument.js'
 import { CAPTURE_TIMEOUT_MS, captureSessionTabs, type CloudBrowserDeps } from '@nessie/browser-cloud'
 
 import { acquireCdp, type SessionPoolDeps } from './session-pool.js'
@@ -17,7 +19,8 @@ export const captureTabsOverPoolSocket = async (
     const cdp = await acquireCdp(pool, sessionId)
     if (!cdp) return false
     return await captureSessionTabs(deps.prisma, { cdp, sessionId })
-  } catch {
+  } catch (error) {
+    captureWorkerRemoteFault(error, 'browser_cloud', 'tab_capture_failed')
     return false
   }
 }
@@ -67,17 +70,24 @@ export const captureTabsForRun = async (
   deps: CloudBrowserDeps,
   runId: string,
 ): Promise<void> => {
-  const rows = await deps.prisma.cloudBrowserSession.findMany({
-    where: {
-      runId,
-      status: { in: ['allocating', 'active'] },
-      agentBrowserId: { not: null },
-    },
-    select: { id: true },
-  })
-  if (rows.length === 0) return
-  await Promise.race([
-    Promise.allSettled(rows.map((row) => captureTabsNow(deps, row.id))),
-    new Promise<void>((resolve) => { setTimeout(resolve, CAPTURE_TIMEOUT_MS).unref?.() }),
-  ])
+  const timer = new AbortController()
+  try {
+    await Promise.race([
+      (async () => {
+        const rows = await deps.prisma.cloudBrowserSession.findMany({
+          where: { runId, status: { in: ['allocating', 'active'] }, agentBrowserId: { not: null } },
+          select: { id: true },
+        })
+        if (timer.signal.aborted) return
+        await Promise.all(rows.map((row) => captureTabsNow(deps, row.id)))
+      })(),
+      delay(CAPTURE_TIMEOUT_MS, undefined, { signal: timer.signal, ref: false }).then(() => {
+        captureWorkerRemoteFault(new Error('Run tab capture timed out'), 'browser_cloud', 'tab_capture_timeout')
+      }),
+    ])
+  } catch (error) {
+    captureWorkerRemoteFault(error, 'browser_cloud', 'run_tab_capture_failed')
+  } finally {
+    timer.abort()
+  }
 }

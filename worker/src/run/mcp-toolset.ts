@@ -267,7 +267,8 @@ export const buildMcpToolset = async (
         authConfig: row.mcpInstance.catalogEntry.authConfig,
         secret,
       })
-    } catch {
+    } catch (error) {
+      captureWorkerRemoteFault(error, 'mcp_dispatch', 'invalid_transport_config')
       // Skip malformed transport configs rather than failing the whole sub-agent.
       continue
     }

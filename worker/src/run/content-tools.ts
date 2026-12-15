@@ -150,6 +150,7 @@ const readResponseText = async (
 
 export const collectWebFetchResult = async (
   rawUrl: string,
+  signal?: AbortSignal,
 ): Promise<{
   content: string
   contentHash: string
@@ -170,7 +171,7 @@ export const collectWebFetchResult = async (
       headers: {
         'user-agent': 'NessieWorker/0.0.0',
       },
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      signal: AbortSignal.any([AbortSignal.timeout(FETCH_TIMEOUT_MS), ...(signal ? [signal] : [])]),
     })
   } catch (error) {
     if (error instanceof UrlSafetyError) {

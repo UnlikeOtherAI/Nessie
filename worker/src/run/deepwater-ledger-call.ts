@@ -1,4 +1,4 @@
-import { captureWorkerFault, captureWorkerRemoteFault, remoteFaultStatus } from '../instrument.js'
+import { captureWorkerFault, captureWorkerRemoteFault } from '../instrument.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   McpNotConnectedError,
@@ -187,6 +187,7 @@ export const callDeepWaterLedgerTool = async (
       && error.code === 'LEDGER_UOA_TOKEN_EXCHANGE_FAILED'
       && classifyUoaExchangeFailure(error.exchangeFailure) === 'transient'
     ) {
+      captureWorkerRemoteFault(error, 'deepwater_ledger', 'ledger_identity_exchange_unavailable')
       return { outcome: 'unavailable', reason: error.message }
     }
     captureWorkerRemoteFault(error, 'deepwater_ledger', 'ledger_identity_exchange_failed')
@@ -210,10 +211,7 @@ export const callDeepWaterLedgerTool = async (
     })
   } catch (error) {
     await record(false)
-    const status = remoteFaultStatus(error)
-    if (status !== undefined && status >= 500 && status <= 599) {
-      captureWorkerFault(new Error('Ledger transport returned 5xx'), 'deepwater_ledger', 'ledger_transport_5xx')
-    }
+    captureWorkerRemoteFault(error, 'deepwater_ledger', 'ledger_transport_failed')
     if (isUnavailable(error)) return { outcome: 'unavailable', reason: error.message }
     throw error
   }
