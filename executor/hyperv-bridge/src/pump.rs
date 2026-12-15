@@ -51,8 +51,8 @@ fn copy_stream<R: Read, W: Write>(reader: &mut R, writer: &mut W) -> io::Result<
         let read = match reader.read(&mut buffer) {
             Ok(0) => break,
             Ok(count) => count,
-            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
             Err(error) if is_teardown(&error) => return Ok(total),
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
             Err(error) => return Err(error),
         };
         match writer.write_all(&buffer[..read]) {
@@ -83,16 +83,47 @@ pub fn pump_bidirectional<A: DuplexStream + 'static, B: DuplexStream + 'static>(
     let mut left_writer = left.duplicate()?;
     let (finished, ended) = mpsc::channel();
     let forward = finished.clone();
-    thread::spawn(move || {
-        let _ = forward.send(copy_stream(&mut left_reader, &mut right_writer));
-    });
-    thread::spawn(move || {
-        let _ = finished.send(copy_stream(&mut right_reader, &mut left_writer));
-    });
-    let result = ended.recv().map_err(|_| io::Error::other("bridge pump threads ended"));
+    struct Finished(mpsc::Sender<()>);
+    impl Drop for Finished {
+        fn drop(&mut self) {
+            let _ = self.0.send(());
+        }
+    }
+    let (forward_thread, reverse_thread) = (
+        thread::spawn(move || {
+            let _finished = Finished(forward);
+            copy_stream(&mut left_reader, &mut right_writer)
+        }),
+        thread::spawn(move || {
+            let _finished = Finished(finished);
+            copy_stream(&mut right_reader, &mut left_writer)
+        }),
+    );
+    let _ = ended.recv();
     left.shutdown();
     right.shutdown();
-    result?.map(|_| ())
+    #[cfg(windows)]
+    {
+        use std::os::windows::io::AsRawHandle;
+        use windows_sys::Win32::System::IO::CancelSynchronousIo;
+        // Shutdown may precede the peer's next synchronous pipe operation.
+        // Keep cancelling until both threads have left their I/O loops.
+        while !forward_thread.is_finished() || !reverse_thread.is_finished() {
+            unsafe {
+                CancelSynchronousIo(forward_thread.as_raw_handle());
+                CancelSynchronousIo(reverse_thread.as_raw_handle());
+            }
+            thread::sleep(std::time::Duration::from_millis(10));
+        }
+    }
+    let forward = forward_thread.join();
+    let reverse = reverse_thread.join();
+    // Evaluate both joins and prefer a concrete transport error over a panic.
+    match (forward, reverse) {
+        (Ok(Err(error)), _) | (_, Ok(Err(error))) => Err(error),
+        (Ok(Ok(_)), Ok(Ok(_))) => Ok(()),
+        _ => Err(io::Error::other("bridge pump thread panicked")),
+    }
 }
 
 #[cfg(test)]

@@ -276,6 +276,7 @@ func guestControlPipeRelaysFramedRequests() throws {
   }
 
   let forwarded = DispatchSemaphore(value: 0)
+  let disconnected = DispatchSemaphore(value: 0)
   let expectedPayload = Data("runtime.inspect".utf8)
   let expectedRequestId = UUID()
   let pipe = try GuestControlPipe(
@@ -286,7 +287,7 @@ func guestControlPipeRelaysFramedRequests() throws {
       #expect(requestId == expectedRequestId)
       forwarded.signal()
     },
-    onTerminated: {},
+    onTerminated: { disconnected.signal() },
   )
   defer { pipe.stop() }
   try pipe.start()
@@ -305,6 +306,15 @@ func guestControlPipeRelaysFramedRequests() throws {
   #expect(response.kind == .response)
   #expect(response.requestId == expectedRequestId)
   #expect(response.payload == Data("available".utf8))
+
+  // The helper can still report a teardown fault after its input closes.
+  #expect(shutdown(companionInput, SHUT_WR) == 0)
+  #expect(disconnected.wait(timeout: .now() + 1) == .success)
+  pipe.beginTeardown()
+  pipe.sendFault(.teardownFailed)
+  let frame = try readGuestFrame(from: companionOutput)
+  let fault = try JSONSerialization.jsonObject(with: frame) as? [String: Any]
+  #expect(fault?["code"] as? String == "EXECUTOR_VM_TEARDOWN_FAILED")
 }
 
 @Test("guest control host session verifies hello before issuing one request")

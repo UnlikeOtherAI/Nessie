@@ -4,7 +4,7 @@ use crate::preflight::{
 use crate::protocol::{DigestEntry, NativeError};
 use std::ffi::CStr;
 use std::fs::File;
-use std::io::{Read, Write};
+use std::io::{self, Read, Write};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 use std::os::unix::fs::MetadataExt;
 
@@ -233,6 +233,14 @@ pub(crate) fn remove_file_if_matches(
     fsync_directory(parent)
 }
 
+struct DirectoryStream(*mut libc::DIR);
+
+impl Drop for DirectoryStream {
+    fn drop(&mut self) {
+        unsafe { libc::closedir(self.0) };
+    }
+}
+
 pub(crate) fn directory_entries(fd: RawFd) -> Result<Vec<String>, NativeError> {
     let duplicated = unsafe { libc::fcntl(fd, libc::F_DUPFD_CLOEXEC, 3) };
     if duplicated < 0 {
@@ -244,11 +252,26 @@ pub(crate) fn directory_entries(fd: RawFd) -> Result<Vec<String>, NativeError> {
         unsafe { libc::close(duplicated) };
         return Err(error);
     }
+    let directory = DirectoryStream(directory);
     let mut entries = Vec::new();
     loop {
-        let entry = unsafe { libc::readdir(directory) };
+        // POSIX returns null for EOF and errors, and leaves errno unchanged at EOF.
+        #[cfg(target_vendor = "apple")]
+        let errno = unsafe { libc::__error() };
+        #[cfg(not(target_vendor = "apple"))]
+        let errno = unsafe { libc::__errno_location() };
+        let entry = unsafe {
+            *errno = 0;
+            libc::readdir(directory.0)
+        };
         if entry.is_null() {
-            break;
+            let code = unsafe { *errno };
+            if code == 0 {
+                break;
+            }
+            return Err(NativeError::io(
+                "EXECUTOR_PROMOTION_IO_FAILURE", "promotion_readdir", io::Error::from_raw_os_error(code),
+            ));
         }
         let name = unsafe { CStr::from_ptr((*entry).d_name.as_ptr()) }
             .to_str()
@@ -257,6 +280,5 @@ pub(crate) fn directory_entries(fd: RawFd) -> Result<Vec<String>, NativeError> {
             entries.push(name.to_owned());
         }
     }
-    unsafe { libc::closedir(directory) };
     Ok(entries)
 }

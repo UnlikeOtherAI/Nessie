@@ -90,7 +90,7 @@ pub(crate) fn open_directory_at(
         )
     };
     if descriptor < 0 {
-        return Err(NativeError::new("EXECUTOR_PROMOTION_UNSAFE_PATH"));
+        return Err(NativeError::last_os("EXECUTOR_PROMOTION_UNSAFE_PATH", "workspace_directory_open"));
     }
     let descriptor = unsafe { OwnedFd::from_raw_fd(descriptor) };
     let (_, device) = ordinary_directory(descriptor.as_raw_fd(), Some(root_device))?;
@@ -145,7 +145,7 @@ pub(crate) fn open_regular_file(
         )
     };
     if descriptor < 0 {
-        return Err(NativeError::new("EXECUTOR_PROMOTION_UNSAFE_PATH"));
+        return Err(NativeError::last_os("EXECUTOR_PROMOTION_UNSAFE_PATH", "workspace_file_open"));
     }
     let file = unsafe { File::from_raw_fd(descriptor) };
     let metadata = file.metadata()?;
