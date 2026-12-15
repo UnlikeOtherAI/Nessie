@@ -1631,8 +1631,8 @@
     "test:conversation-control": {
       "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL"]
     },
-    "@nessie/executor-manage#test:dev-builds": {
-      "dependsOn": ["@nessie/schemas#build", "@nessie/runtime#build"], "outputs": [], "cache": false,
+    "test:dev-builds": {
+      "dependsOn": ["^build"], "outputs": [], "cache": false,
       "env": ["DATABASE_URL", "TZ"]
     },
     "test:dev-machines": { "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL", "TZ"] },

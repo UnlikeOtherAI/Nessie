@@ -2,8 +2,11 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { BellaConnections, BellaFindings, BellaFleet, BellaJob, DevBuildSchema, DevBuildStopInput } from '@nessie/schemas'
-import { BuildObservations, signs } from '../src/build-observations.js'
+import { measureBuild, signs } from '../src/build-observations.js'
 import { projectJob, projectWorkers, stopProof, type BuildScope } from '../src/build-projection.js'
+import { buildDetail, buildListPage, BuildListInput, BuildDetailInput } from '@nessie/schemas'
+import { samplePoint } from '../src/build-samples.js'
+import { reconcileWorkers } from '../src/dev-builds.js'
 import { dispatchStop, stopReceipt } from '../src/build-control.js'
 
 const id = (prefix: string) => prefix + '_' + randomUUID().replaceAll('-', '')
@@ -59,21 +62,81 @@ test('only a matching attempt and an exact duration can contribute evidence abou
   assert.doesNotMatch(JSON.stringify(unknown), /private data/)
 })
 
-test('idle requires a full quiet window, low CPU and stable RAM with fresh contacts', () => {
-  const reader = new BuildObservations()
-  const facts = visible()!
-  const sample = (n: number, cpuMs = 0, memory = 100) =>
-    reader.sample('attempt', { at: now + n * 5000, cpuMs, memory, step: null })
-  for (let n = 0; n <= 12; n++) {
-    assert.equal(signs({ ...facts, quiet: true, history: sample(n) }, false, false), 'quiet')
+test('only independent fresh counter samples in the same attempt support an idle diagnosis', () => {
+  const facts = { ...visible()!, quiet: true, quietSeconds: 300, cpu: 0 }
+  const sample = (n: number, cpuMs = 0, memory = 100) => ({ at: now + n * 5000, cpuMs, memory })
+  const points = Array.from({ length: 13 }, (_, i) => sample(i))
+  const history = measureBuild(points, sample(13))
+  const sign = (overrides: Partial<typeof facts>) => signs({ ...facts, history, ...overrides }, false, false)
+  assert.equal(sign({}), 'idle')
+  assert.equal(sign({ quiet: false }), 'running')
+  assert.equal(sign({ quietSeconds: null }), 'quiet')
+  assert.equal(sign({ history: measureBuild(points, sample(12)) }), 'quiet')
+  assert.equal(sign({ history: measureBuild(points, sample(13, 0, 101)) }), 'quiet')
+  assert.equal(sign({ history: measureBuild(points, sample(13, 250)) }), 'quiet')
+  assert.deepEqual(measureBuild(points, sample(20)), [])
+  assert.deepEqual(measureBuild([...points, sample(13, 50)], sample(14, 0)), [])
+  assert.equal(sign({ uncertain: true }), 'silent')
+})
+
+test('cold replicas use the same counter stream, scoped to generation, epoch and step', () => {
+  const attempt = { ...job.attempts[0]!, usage: { cpu_time_ms: 12000, memory_current_bytes: 500, processes: 2 } }
+  const source = { ...job, attempts: [attempt] }
+  const point = samplePoint(config.teamId, fleet, source, { findings: [] })!
+  const previous = new Map([[point.stream, [{ ...point, at: now - 5000, cpuMs: 4500 }]]])
+  const read = (target = source, current = fleet) =>
+    projectJob(scope, current, { findings: [] }, workers, target, false, previous, true)!
+  assert.equal(read().cpu, 1.5)
+  assert.equal(read({ ...source, attempts: [{ ...attempt, generation: 2 }] }).cpu, null)
+  assert.equal(read({ ...source, attempts: [{ ...attempt, steps: [] }] }).cpu, null)
+  assert.equal(read(source, { ...fleet, controller_epoch: 2 }).cpu, null)
+  assert.equal(read(source, { ...fleet, server_time: now + 31000 }).cpu, null)
+  assert.equal(samplePoint(config.teamId, fleet, source, null), null)
+  assert.equal(samplePoint(config.teamId, fleet, source, { findings: [
+    { job_id: job.id, kind: 'telemetry_unavailable', attempt_id: attempt.id, quietSeconds: null },
+  ] }), null)
+})
+
+test('paging and detail use bounded JSON even with long labels and never disclose control or commands', () => {
+  const base = visible()!
+  const jobs = Array.from({ length: 50 }, (_, n) => ({ ...base, id: 'job_' + n.toString(16).padStart(32, '0'),
+    name: '你'.repeat(80), project: 'あ'.repeat(120), createdAt: now - n, subscription: true }))
+  const report = { status: 'live' as const, observedAt: now, jobs: [...jobs].reverse(), workers }
+  const page = buildListPage(report, { limit: 5, projectId: base.projectId, workerId, status: 'executing' })
+  assert.equal(page.matchingJobs, 50)
+  assert.equal(page.jobs[0]?.id, jobs[0]?.id)
+  assert.equal(buildListPage(report, { limit: 5, cursor: page.nextCursor }).jobs[0]?.id, jobs[5]?.id)
+  assert.equal(buildListPage(report, { status: 'blocked' }).jobs.length, 0)
+  assert.doesNotMatch(JSON.stringify(page), /proof|stop|history|subscription|steps":/)
+  assert.equal(BuildListInput.safeParse({ limit: 100 }).success, false)
+  assert.equal(BuildListInput.safeParse({ cursor: 'bad' }).success, false)
+  assert.equal(BuildDetailInput.safeParse({ buildId: base.id, confirmed: true }).success, false)
+  const big = { ...base, steps: Array.from({ length: 300 }, () => ({ ...base.steps[0]!, name: '你'.repeat(80) })) }
+  const detail = buildDetail(report, big, 'https://app.example')
+  assert.equal(detail.reviewPath, 'https://app.example/dev/builds/' + big.id)
+  assert.equal(buildDetail(report, { ...big, reviewable: false }, 'https://app.example').reviewPath, undefined)
+  assert.ok(detail.job.steps.length <= 32)
+  for (const value of [buildListPage(report, { limit: 16 }), detail]) {
+    assert.ok(Buffer.byteLength(JSON.stringify(value)) <= 28000)
+    assert.doesNotMatch(JSON.stringify(value), /proof|subscription|command|credentials/)
   }
-  const history = sample(13)
-  assert.equal(signs({ ...facts, quiet: true, history }, false, false), 'idle')
-  assert.notEqual(signs({ ...facts, history }, false, false), 'idle')
-  assert.equal(signs({ ...facts, quiet: true, history: sample(14, 0, 101) }, false, false), 'quiet')
-  assert.equal(signs({ ...facts, quiet: true, history: sample(15, 250) }, false, false), 'quiet')
-  assert.deepEqual(sample(20), [])
-  assert.equal(signs({ ...facts, uncertain: true, quiet: true, history }, false, false), 'silent')
+})
+
+test('a complete two-job allocation reconciles, hidden reservations and partial lists withhold totals', () => {
+  const [worker] = projectWorkers(scope, fleet)
+  const first = { ...visible()!, reserved: { cpu: 1, memory: vector.memory_bytes / 2 } }
+  const second = { ...first, id: id('job') }
+  reconcileWorkers([worker!], [first, second], true)
+  assert.equal(worker?.visibleBuilds, 2)
+  assert.equal(worker?.reserved?.cpu, 2)
+  assert.equal(worker?.free?.cpu, 3)
+  reconcileWorkers([worker!], [first], true)
+  assert.equal(worker?.reserved, null)
+  assert.equal(worker?.free, null)
+  const partial = projectWorkers(scope, fleet)
+  reconcileWorkers(partial, [first, second], false)
+  assert.equal(partial[0]?.reserved, null)
+  assert.equal(partial[0]?.visibleBuilds, null)
 })
 
 test('waiting is only blocked when every reported blocker is permanent', () => {

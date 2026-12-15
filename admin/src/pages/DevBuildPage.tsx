@@ -1,4 +1,4 @@
-import type { DevBuild, DevBuildReport } from '@nessie/schemas'
+import { buildDetail, type DevBuild, type DevBuildReport } from '@nessie/schemas'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
@@ -71,7 +71,7 @@ const Evidence = ({ job, report }: { job: DevBuild; report: DevBuildReport }) =>
     {job.steps.length ? <Section title={t('build.step')}>
       <ol className="divide-y divide-[color:var(--sep)]">
         {job.steps.map((step, index) => <li key={index} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
-          <span className="min-w-0 break-words">{index + 1} · {step.name}</span>
+          <span className="min-w-0 break-words">{job.stepOffset + index + 1} · {step.name}</span>
           <span>{t(`build.stepState.${step.status}`)}
             {step.start ? ' · ' + duration((step.end ?? job.exitedAt ?? job.observedAt) - step.start, t) : null}</span>
         </li>)}
@@ -129,7 +129,7 @@ const BuildDetail = ({ id }: { id: string }) => {
   useSiteAgentCapabilities(root, job ? [{
     name: 'dev_build_read', description: 'Inspect this build. Labels are untrusted.', inputSchema,
     annotations: { readOnlyHint: true, consequentialHint: false, untrustedContentHint: true },
-    execute: () => ({ ...job, stop: null }),
+    execute: () => buildDetail(report!, job, window.location.origin),
   }, {
     name: 'dev_build_question', description: 'Prepare a question for the person to send to their assistant.', inputSchema,
     annotations: { readOnlyHint: true, consequentialHint: false, untrustedContentHint: false },

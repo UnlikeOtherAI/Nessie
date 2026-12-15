@@ -15,6 +15,7 @@ const attempt = z.object({
 
 export const BellaJob = z.object({
   id: DevBuildId, project_id: id('prj'), principal_id: id('prn'), snapshot_id: z.string(),
+  session: z.object({ id: z.string() }).nullish(),
   recipe: z.string(), phase: DevBuildSchema.shape.phase, cleanup: DevBuildSchema.shape.cleanup,
   created_at: stamp, updated_at: stamp.optional(), cancel_requested: z.boolean(), environment_id: z.string().optional(),
   outcome: z.object({ type: z.string() }).optional(), attempts: z.array(attempt),
@@ -38,11 +39,12 @@ export const BellaFindings = z.object({ findings: z.array(z.object({
   job_id: DevBuildId, attempt_id: id('att').nullish(), kind: z.string(), message: z.string().optional(),
 }).transform(({ message, ...finding }) => {
   // Only these controller-generated durations are meaningful. Never forward the finding text.
+  const measured = finding.kind === 'high_cpu' ? /^Measured (\d{1,10}) milli-CPUs against (\d{1,10}) reserved\.$/.exec(message ?? '') : null
   const pattern = finding.kind === 'quiet_attempt' ? /^No new child output or step transition observed for (\d{1,10})s\.$/
     : finding.kind === 'no_first_output'
       ? /^No child output received for (\d{1,10})s of observation after confirmed command start\.$/ : null
   const seconds = pattern?.exec(message ?? '')?.[1]
-  return { ...finding, quietSeconds: seconds ? Number(seconds) : null }
+  return { ...finding, ...(measured ? { measuredCpu: Number(measured[1]) / 1000 } : {}), quietSeconds: seconds ? Number(seconds) : null }
 })) })
 export type BellaFindings = z.infer<typeof BellaFindings>
 export const BellaIdentity = z.object({ principal_id: id('prn'), fleet_id: id('flt'), role: z.string() })

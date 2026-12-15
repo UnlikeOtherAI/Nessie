@@ -1,31 +1,27 @@
 import type { BellaJob, DevBuild } from '@nessie/schemas'
 
-type Observation = { at: number; cpuMs: number; memory: number; step: number | null }
-type History = DevBuild['history']
+export type BuildPoint = { at: number; cpuMs: number; memory: number }
 
-/** A bounded, per-process observation window. A cold reader has no evidence yet.
- * Count independent worker contacts only, reset across gaps, counter resets and steps. */
-export class BuildObservations {
-  private readonly readings = new Map<string, { last: Observation; history: History }>()
-  sample(key: string, next: Observation | null): History {
-    const previous = this.readings.get(key)
-    if (!next) { this.readings.delete(key); return [] }
-    if (previous && previous.last.at === next.at) return previous.history
-    const delta = previous && next.at - previous.last.at
-    const history = previous && delta && delta > 0 && delta <= 15_000
-      && previous.last.cpuMs <= next.cpuMs && previous.last.step === next.step
-      ? [...previous.history.filter(s => next.at - s.at <= 75_000), {
-        at: next.at, cpu: (next.cpuMs - previous.last.cpuMs) / delta, memory: next.memory,
-      }].slice(-32) : []
-    this.readings.delete(key)
-    if (this.readings.size >= 2048) this.readings.delete(this.readings.keys().next().value!)
-    this.readings.set(key, { last: next, history })
-    return history
+/** Use contacts from one controller epoch, attempt, generation and step only.
+ * A duplicate is not evidence of progress. Gaps and resets break the whole window. */
+export const measureBuild = (points: readonly BuildPoint[], current: BuildPoint): DevBuild['history'] => {
+  const history: DevBuild['history'] = []
+  let previous: BuildPoint | undefined
+  for (const next of [...points, current]) {
+    if (current.at - next.at > 85_000 || next.at > current.at) continue
+    if (previous) {
+      const delta = next.at - previous.at
+      if (!delta && previous.cpuMs === next.cpuMs && previous.memory === next.memory) continue
+      if (delta <= 0 || delta > 15_000 || previous.cpuMs > next.cpuMs) history.length = 0
+      else history.push({ at: next.at, cpu: (next.cpuMs - previous.cpuMs) / delta, memory: next.memory })
+    }
+    previous = next
   }
+  return history.slice(-32)
 }
 
 export const signs = (input: Pick<DevBuild, 'phase' | 'uncertain' | 'requested' | 'released' | 'quiet'
-  | 'history' | 'cpu' | 'memory' | 'reserved'>, blocked: boolean, cancelled: boolean): DevBuild['sign'] => {
+  | 'history' | 'cpu' | 'memory' | 'reserved' | 'quietSeconds'>, blocked: boolean, cancelled: boolean): DevBuild['sign'] => {
   if (input.phase === 'finished') return !input.released ? 'cleanup' : cancelled ? 'stopped' : 'finished'
   if (input.uncertain) return 'silent'
   if (input.phase === 'quarantined') return 'cleanup'
@@ -38,7 +34,8 @@ export const signs = (input: Pick<DevBuild, 'phase' | 'uncertain' | 'requested' 
     const points = input.history
     const ram = points.map(s => s.memory)
     const min = Math.min(...ram)
-    return input.phase === 'executing' && points.length >= 5
+    return input.phase === 'executing' && (input.quietSeconds ?? 0) >= 60 && points.length >= 5
+      && input.cpu !== null && input.cpu < 0.05
       && points[points.length - 1]!.at - points[0]!.at >= 60_000
       && points.every(s => s.cpu < 0.05) && min > 0 && Math.max(...ram) - min < min * 0.01
       ? 'idle' : 'quiet'

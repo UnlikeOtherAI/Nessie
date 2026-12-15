@@ -493,7 +493,7 @@ test('the HTTP endpoint lists discovery and runner tools and returns selected sc
     sections: { id: string; title: string; when: string; missingScopes: string[]; tools?: unknown }[]
   }
   assert.deepEqual(sections.map(section => section.id), [
-    'projects', 'documents', 'spreadsheets', 'agents', 'calendar', 'coding-sessions',
+    'projects', 'documents', 'spreadsheets', 'agents', 'calendar', 'builds', 'coding-sessions',
     'finance-cash', 'finance-billing', 'finance-payables', 'finance-ledger', 'finance-reports',
     'website', 'mail', 'channels-inbox',
     'clients-inbox', 'clients-outbox', 'clients-signatures', 'clients-contacts', 'clients-crm',
@@ -502,6 +502,11 @@ test('the HTTP endpoint lists discovery and runner tools and returns selected sc
   ])
   assert.ok(sections.every(section => section.title && section.when && section.tools === undefined))
   assert.deepEqual(sections[0]!.missingScopes, ['boards_write', 'documents_read'], 'the credential holds boards_read')
+  const builds = await f.sectionTools({ section: 'builds' })
+  assert.deepEqual(builds.map(tool => [tool.name, tool.effect]), [
+    ['nessie_dev_builds_list', 'read'], ['nessie_dev_build_get', 'read'],
+  ])
+  assert.deepEqual(sections.find(section => section.id === 'builds')?.missingScopes, ['coding_sessions_read'])
   const reports = await f.sectionTools({ tools: ['nessie_finance_report_export', 'nessie_finance_report_get'] })
   assert.deepEqual(reports.map(({ name, effect }) => [name, effect]), [
     ['nessie_finance_report_export', 'write'], ['nessie_finance_report_get', 'read'],

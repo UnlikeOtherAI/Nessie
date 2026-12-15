@@ -17,7 +17,6 @@ const externalReads = [
 ]
 const reads = [
   'dev_work_list', 'dev_session_get', 'dev_machine_work_list',
-  'dev_builds_list', 'dev_build_get', 'dev_build_stop_request',
   'team_list', 'project_list', 'board_list', 'board_get', 'task_get', 'task_comment_list',
   'task_attachment_list', 'task_attachment_get', 'space_list', 'doc_list', 'doc_get', 'sheet_describe',
   'sheet_read_range', 'clients_outbox_list', 'clients_outbox_item_get', 'clients_contact_language_policy_get',
@@ -118,8 +117,6 @@ test('ChatGPT rejects hidden arguments, remote file inputs, formula writes and a
   let calls = 0
   await withClient({ teams: [], scopes: [], async contextIn() { calls++; return { error: 'unexpected', code: 'UNEXPECTED' } } }, async client => {
     for (const [name, args] of [
-      ['nessie_dev_build_stop_request', { buildId: 'job_' + '0'.repeat(32), confirmed: true }],
-      ['nessie_dev_build_get', { buildId: '../jobs' }],
       ['nessie_task_get', { taskId: contactId, includeWork: true }],
       ['nessie_task_attachment_add', { taskId: contactId, url: 'https://example.org/', filename: 'f', mime: 'text/plain' }],
       ['nessie_sheet_write_range', { pageId: contactId, range: 'A1', rows: [['=1+1']] }],

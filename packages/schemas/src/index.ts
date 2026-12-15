@@ -396,6 +396,7 @@ export * from '@nessie/executor-protocol'
 export * from './executor-session-catalog.js'
 export * from './dev-machines.js'
 export * from './dev-builds.js'
+export * from './dev-build-reads.js'
 export * from './builderella-wire.js'
 export * from './dev-work.js'
 

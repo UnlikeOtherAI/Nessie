@@ -32,7 +32,6 @@ export const executorManagementTool = (
       return () => runDevControl(context, toolName, args)
     case 'dev_builds':
     case 'dev_build_read':
-    case 'dev_build_stop_request':
       return () => runDevBuildTool(context, toolName, args)
     case 'dev_machines':
       return () => runDevMachines(context)

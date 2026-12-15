@@ -24,7 +24,7 @@ export const dispatchStop = async (scope: BuildScope, client: Control, id: strin
   if (age < 0 || age > 45_000 || fleet.reconciling) return 'changed'
   const job = await client.job(id)
   if (job.id !== id) return 'changed'
-  const current = projectJob(scope, fleet, null, projectWorkers(scope, fleet), job, true, false)
+  const current = projectJob(scope, fleet, null, projectWorkers(scope, fleet), job, true)
   if (!current?.stop || input.proof !== stopProof(scope, job, fleet.controller_epoch, input.observedAt)) return 'changed'
   const key = control.subscriptions.find(s => s.jobId === job.id)?.buildKey
   return stopReceipt(await client.cancel(id, key), !!key)

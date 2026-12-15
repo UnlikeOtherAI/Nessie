@@ -14,7 +14,11 @@ export const DevBuildStopInput = BuildStopProof.extend({ confirmed: z.literal(tr
 export const DevBuildStopResult = z.object({ result: z.enum(['requested', 'detached', 'stopped', 'changed', 'unconfirmed']) }).strict()
 
 export const DevBuildSchema = z.object({
-  id: DevBuildId, name: z.string(), project: z.string(), machineId: z.string().nullable(),
+  id: DevBuildId, name: z.string().max(80), project: z.string().max(120), projectId: z.string().uuid(),
+  machineId: z.string().nullable(), sessionId: z.string().regex(/^ses_[a-f0-9]{32}$/).nullable(),
+  attempt: z.object({ id: z.string().regex(/^att_[a-f0-9]{32}$/), generation: stamp }).strict().nullable(),
+  outcome: z.enum(['succeeded', 'failed', 'cancelled', 'timed_out', 'resource_exhausted', 'infra_interrupted', 'rejected']).nullable(),
+  stepCount: stamp, stepOffset: stamp, reviewable: z.boolean(),
   phase: z.enum(['capturing', 'queued', 'offered', 'preparing', 'executing', 'collecting', 'cleaning', 'finished', 'quarantined']),
   sign: z.enum(['waiting', 'blocked', 'running', 'quiet', 'idle', 'unknown', 'over', 'silent', 'stopping', 'stopped', 'finished', 'cleanup']),
   createdAt: stamp, startedAt: stamp.nullable(), exitedAt: stamp.nullable(), releasedAt: stamp.nullable(),
@@ -25,7 +29,7 @@ export const DevBuildSchema = z.object({
   quietSeconds: stamp.nullable(), quiet: z.boolean(), uncertain: z.boolean(),
   requested: z.boolean(), released: z.boolean(),
   cleanup: z.enum(['not_started', 'requested', 'worker_acknowledged', 'processes_stopped', 'cleanup_complete', 'released', 'quarantined']),
-  steps: z.array(step), reasons: z.array(z.object({
+  steps: z.array(step).max(32), reasons: z.array(z.object({
     kind: z.enum(['capacity', 'platform', 'size', 'placement', 'dependency', 'paused', 'other']), permanent: z.boolean(),
   }).strict()),
   stop: BuildStopProof.nullable(), subscription: z.boolean(),
@@ -38,7 +42,7 @@ export const BuildWorkerSchema = z.object({
   ceiling: resources.nullable(), reserved: resources.nullable(), free: resources.nullable(), advisory: z.boolean(),
 }).strict()
 export const DevBuildReportSchema = z.object({
-  status: z.enum(['unconfigured', 'unavailable', 'live', 'partial']),
+  status: z.enum(['unconfigured', 'restricted', 'unavailable', 'live', 'partial']),
   observedAt: stamp, workers: z.array(BuildWorkerSchema), jobs: z.array(DevBuildSchema),
 }).strict()
 

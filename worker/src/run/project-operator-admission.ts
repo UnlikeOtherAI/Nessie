@@ -284,12 +284,17 @@ const turnRefusal = (
   return null
 }
 
+/** The same live project turn can admit a separately granted read without operator powers. */
+export const projectTurnRefusal = (facts: ProjectOperatorFacts): ProjectOperatorRefusal | null => {
+  if (!facts.channel || !isProjectRoom(facts.channel)) return 'not_a_project_room'
+  return turnRefusal(facts, isLiveRequesterRun)
+}
+
 export const projectOperatorRefusal = (facts: ProjectOperatorFacts): ProjectOperatorRefusal | null => {
-  const { agent, channel } = facts
+  const { agent } = facts
   if (!agent || policyOf(agent.toolPolicy)[PROJECT_OPERATOR_CAPABILITY_ID] !== true) return 'no_grant'
   if (!facts.capabilityEnabled) return 'switched_off'
-  if (!channel || !isProjectRoom(channel)) return 'not_a_project_room'
-  return turnRefusal(facts, isLiveRequesterRun)
+  return projectTurnRefusal(facts)
 }
 
 /**

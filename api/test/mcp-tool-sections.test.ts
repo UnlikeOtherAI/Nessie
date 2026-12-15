@@ -9,7 +9,7 @@ import { nessieMcpToolSections } from '../src/mcp/tool-sections.js'
 test('every exported MCP tool is assigned to exactly one section', async () => {
   const sections = nessieMcpToolSections()
   assert.deepEqual(sections.map(section => section.id), [
-    'projects', 'documents', 'spreadsheets', 'tables', 'agents', 'calendar', 'coding-sessions',
+    'projects', 'documents', 'spreadsheets', 'tables', 'agents', 'calendar', 'builds', 'coding-sessions',
     'finance-cash', 'finance-billing', 'finance-payables', 'finance-ledger', 'finance-reports',
     'website', 'mail', 'channels-inbox',
     'clients-inbox', 'clients-outbox', 'clients-signatures', 'clients-contacts', 'clients-crm',
@@ -32,8 +32,10 @@ test('every exported MCP tool is assigned to exactly one section', async () => {
     if (!file.endsWith('.ts')) continue
     const exports: Record<string, unknown> = await import(new URL(file, directory).href)
     for (const [name, value] of Object.entries(exports)) {
-      if (typeof value === 'function' && name.endsWith('Tools')) {
-        for (const tool of value() as McpToolDefinition[]) {
+      const group = typeof value === 'function' && name.endsWith('Tools') ? value() : value
+      if (Array.isArray(group)) {
+        for (const tool of group) {
+          if (!tool || typeof tool !== 'object' || !('inputSchema' in tool && 'run' in tool)) continue
           assert.ok(assigned.has(tool.name), `${file} exports ${tool.name} without a section`)
         }
       }
