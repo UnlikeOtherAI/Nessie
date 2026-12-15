@@ -60,7 +60,8 @@ export const isExpectedMobileFault = (error: unknown, status?: number): boolean 
     const message = typeof error === 'string' ? error : details?.message
     if (typeof message !== 'string') return false
     return /^(?:Network request failed|Failed to fetch|The Internet connection appears to be offline.?)$/i.test(message)
-      || /^(?:user (?:cancelled|canceled|dismissed)|permission denied|microphone access was denied|the user canceled|the user cancelled)/i.test(message)
+      || /^(?:the )?user (?:cancelled|canceled|dismissed)\b/i.test(message)
+      || /^(?:permission denied|microphone access was denied)\b/i.test(message)
   } catch {
     return false
   }
