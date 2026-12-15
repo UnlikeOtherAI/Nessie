@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Harden build-1 NVMe cache cleanup and cache @nessie/t3-session-source unit tests in Turbo",
+  "changes": [
+    "Update infrastructure/forgejo/clean-ci.py to prune host NVMe workspaces, prisma, tsbuildinfo, and orphaned BuildKit staging directories atomically while aging out turbo, compile-cache, and pnpm-store files after 7 days so build-1's SSD stays clean without corrupting active caches.",
+    "Enable Turbo caching with explicit inputs for @nessie/t3-session-source#test (DB-free) so PRs that do not change t3-session-source skip its 10-minute serial test run."
+  ]
+}

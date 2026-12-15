@@ -64,7 +64,14 @@ export const gmailFetch = async (
   url: string,
   init?: { method?: string; headers?: Record<string, string>; body?: string },
   timeoutMs: number = GOOGLE_PROVIDER_TIMEOUT_MS,
-) => {
+): Promise<{
+  body: Response['body']
+  headers: Response['headers']
+  ok: boolean
+  status: number
+  json: () => Promise<unknown>
+  text: () => Promise<string>
+}> => {
   const response = await safeFetch(url, {
     ...init,
     signal: AbortSignal.timeout(timeoutMs),
