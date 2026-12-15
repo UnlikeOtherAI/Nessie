@@ -2,7 +2,7 @@ import { NavigationType, UNSAFE_LocationContext } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState, type ContextType, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Search } from 'lucide-react'
+import { Icon } from '../../components/primitives/icons'
 import { OverlayLayerProvider } from '../../navigation/overlay-layer'
 import { ScreenBarLayerProvider } from '../../navigation/ScreenBarLayer'
 import { usePullToRefresh } from '../../navigation/pull-to-refresh'
@@ -143,7 +143,7 @@ const RoutedScreen = ({ payload, pathname }: { payload: ScreenPayload; pathname:
             onClick={openSearch}
             type="button"
           >
-            <Search aria-hidden="true" className="h-4 w-4 shrink-0" />
+            <Icon className="shrink-0" name="search" size="md" />
             <span className="truncate">{t('search:title')}</span>
           </button>
           <button

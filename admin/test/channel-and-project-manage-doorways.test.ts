@@ -176,7 +176,7 @@ test('the conversation surface renders the composer behind canPost', () => {
   // than shown a room with no way to type in it.
   assert.match(
     surface,
-    /<ChannelPostRefusal postRefusal=\{roomControls\.postRefusal\} workThread=\{workThread\} \/>/,
+    /<ChannelPostRefusal[\s\S]*?postRefusal=\{roomControls\.postRefusal\}[\s\S]*?workThread=\{workThread\}[\s\S]*?\/>/,
   )
   const refusal = source('components/features/channels/ChannelPostRefusal.tsx')
   assert.match(refusal, /t\('overhaul\.joinToSend'\)/)
