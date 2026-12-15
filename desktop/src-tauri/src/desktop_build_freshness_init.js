@@ -5,9 +5,12 @@
   const BUILD_CHECK_INTERVAL_MS = 5 * 60 * 1000
   const RELOAD_MARKER = 'nessie.buildFreshnessReloaded'
   const ASSET_SELECTOR = 'script[src], link[rel="stylesheet"][href]'
+  const APP_SHELL_SELECTOR = 'script[src="/boot-theme.js"]'
+  const APP_ENTRY_SELECTOR = 'script[type="module"][src]'
   const report = (fault) => void window.__nessieReportDesktopBridgeFault?.(fault)
 
   const absolutePath = (url, baseUrl) => {
+    if (!url?.trim()) return null
     try {
       const parsed = new URL(url, baseUrl)
       return parsed.origin === window.location.origin ? `${parsed.pathname}${parsed.search}` : null
@@ -20,8 +23,8 @@
     const assets = Array.from(documentRoot.querySelectorAll(ASSET_SELECTOR))
       .map((element) =>
         element.tagName === 'SCRIPT'
-          ? absolutePath(element.src, baseUrl)
-          : absolutePath(element.href, baseUrl),
+          ? absolutePath(element.getAttribute('src'), baseUrl)
+          : absolutePath(element.getAttribute('href'), baseUrl),
       )
       .filter(Boolean)
 
@@ -30,6 +33,7 @@
 
   const install = () => {
     if (window.__nessieBuildFreshnessInstalled) return
+    if (!document.querySelector(APP_SHELL_SELECTOR)) return
     const currentSignature = assetSignatureFromDocument(document, window.location.href)
     if (!currentSignature) return
     window.__nessieBuildFreshnessInstalled = true
@@ -53,19 +57,29 @@
           if (error?.name !== 'TypeError' && error?.name !== 'AbortError') report('build_parse')
           return
         }
-        if (!response.ok) return
+        if (!response.ok) {
+          report('build_http')
+          return
+        }
 
         let latestSignature
         try {
           const parsed = new DOMParser().parseFromString(html, 'text/html')
-          latestSignature = assetSignatureFromDocument(parsed, window.location.origin)
+          // The boot script identifies the hosted shell even when its app entry is missing.
+          if (!parsed.querySelector(APP_SHELL_SELECTOR)) return
+          const entry = parsed.querySelector(APP_ENTRY_SELECTOR)
+          const baseUrl = response.url || window.location.origin
+          if (!parsed.getElementById('root') || !entry || !absolutePath(entry.getAttribute('src'), baseUrl)) {
+            report('build_parse')
+            return
+          }
+          latestSignature = assetSignatureFromDocument(parsed, baseUrl)
         } catch {
           report('build_parse')
           return
         }
-        if (!latestSignature) report('build_parse')
         try {
-          if (!latestSignature || latestSignature === currentSignature) {
+          if (latestSignature === currentSignature) {
             sessionStorage.removeItem(RELOAD_MARKER)
             return
           }

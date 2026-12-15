@@ -157,21 +157,31 @@ pub fn desktop_set_chrome(window: WebviewWindow, background: String, scheme: Str
 /// platform that cannot show one answers `false` instead of failing the call.
 #[tauri::command]
 pub fn desktop_set_badge(window: WebviewWindow, count: Option<i64>) -> bool {
-    let count = count.filter(|value| *value > 0);
+    #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
+    {
+        set_supported_badge(window, count.filter(|value| *value > 0))
+            .inspect_err(|_| {
+                crate::telemetry::capture_fault("notifications_bridge", "badge", "update", sentry::Level::Warning);
+            })
+            .is_ok()
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
+    {
+        let _ = (window, count);
+        false
+    }
+}
+
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
+fn set_supported_badge(window: WebviewWindow, count: Option<i64>) -> tauri::Result<()> {
     #[cfg(windows)]
     {
-        let icon = match count {
-            Some(_) => match tauri::image::Image::from_bytes(BADGE_OVERLAY_ICON) {
-                Ok(image) => Some(image),
-                Err(_) => return false,
-            },
-            None => None,
-        };
-        window.set_overlay_icon(icon).is_ok()
+        let icon = count.map(|_| tauri::image::Image::from_bytes(BADGE_OVERLAY_ICON)).transpose()?;
+        window.set_overlay_icon(icon)
     }
     #[cfg(not(windows))]
     {
-        window.set_badge_count(count).is_ok()
+        window.set_badge_count(count)
     }
 }
 

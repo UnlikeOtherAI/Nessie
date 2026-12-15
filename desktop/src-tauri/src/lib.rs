@@ -79,7 +79,9 @@ pub fn run() {
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.show();
                 let _ = window.unminimize();
-                let _ = window.set_focus();
+                if window.set_focus().is_err() {
+                    capture_fault("shell", "single_instance", "focus", Level::Warning);
+                }
             }
         }));
     }
@@ -175,6 +177,13 @@ pub fn run() {
                     "observer_start",
                     Level::Warning,
                 );
+            }
+            if local_inference::observe_direct_host(
+                app.state::<local_inference::LocalInferenceState>().inner(),
+            )
+            .is_err()
+            {
+                capture_fault("local_inference", "direct_host", "observer_start", Level::Warning);
             }
             Ok(())
         })

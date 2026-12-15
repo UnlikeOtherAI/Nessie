@@ -390,9 +390,9 @@ pub(super) fn record_connection_epoch(
 pub(super) fn rotate_identity(
     store: &impl MachineIdentityStore,
 ) -> Result<MachineIdentity, String> {
-    let previous = identity_from_store(store)?
+    let previous = identity_from_store(store).inspect_err(super::report_identity_fault)?
         .ok_or_else(|| "Nessie Desktop has no local inference key to repair.".to_owned())?;
-    previous.signing_key()?;
+    previous.signing_key().inspect_err(super::report_identity_fault)?;
     let authorization_revision =
         previous
             .authorization_revision
@@ -404,7 +404,7 @@ pub(super) fn rotate_identity(
         "Nessie Desktop local inference connection epoch is exhausted.".to_owned()
     })?;
     let replacement = MachineIdentity::new(authorization_revision, connection_epoch);
-    save_identity(store, &replacement)?;
+    save_identity(store, &replacement).inspect_err(super::report_identity_fault)?;
     Ok(replacement)
 }
 
