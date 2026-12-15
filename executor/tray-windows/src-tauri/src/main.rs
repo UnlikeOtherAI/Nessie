@@ -146,7 +146,10 @@ fn handle_menu(app: &AppHandle, id: &str) {
         MenuAction::OpenLogs => report(app, "Open logs folder", commands::open_logs(app)),
         // Closing this process's liveness pipes stops its user-session daemons.
         // The independent Windows service retains its own connections.
-        MenuAction::Quit => app.exit(0),
+        MenuAction::Quit => {
+            nessie_executor_telemetry::flush();
+            app.exit(0);
+        }
         MenuAction::Unknown => {}
     }
 }
@@ -252,11 +255,19 @@ fn main() -> std::process::ExitCode {
             start_polling(handle);
             Ok(())
         })
-        .run(tauri::generate_context!());
-    if let Err(error) = app {
-        fault("tauri_run", "startup_failed", None);
-        eprintln!("the Nessie Executor tray could not start: {error}");
-        return std::process::ExitCode::FAILURE;
-    }
+        .build(tauri::generate_context!());
+    let app = match app {
+        Ok(app) => app,
+        Err(error) => {
+            fault("tauri_build", "startup_failed", None);
+            eprintln!("the Nessie Executor tray could not start: {error}");
+            return std::process::ExitCode::FAILURE;
+        }
+    };
+    app.run(|_, event| {
+        if matches!(event, tauri::RunEvent::Exit) {
+            nessie_executor_telemetry::flush();
+        }
+    });
     std::process::ExitCode::SUCCESS
 }
