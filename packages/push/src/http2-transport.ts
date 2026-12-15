@@ -9,6 +9,7 @@ import {
   constants,
   type ClientHttp2Session,
 } from 'node:http2'
+import { reportPushProviderFault } from './provider-faults.js'
 import type { ApnsTransport, Http2Request, Http2Response } from './transport.js'
 
 const {
@@ -31,6 +32,7 @@ class Http2ApnsTransport implements ApnsTransport {
     // observes the closed session and reconnects.
     session.on('error', () => {
       if (this.session === session) this.session = null
+      reportPushProviderFault('apns', 'session')
     })
     this.session = session
     return session
@@ -60,8 +62,8 @@ class Http2ApnsTransport implements ApnsTransport {
         resolve({ status, apnsId, body: Buffer.concat(chunks).toString('utf8') })
       })
       stream.on('error', reject)
+      stream.once('close', () => reject(new Error('APNs stream closed before the response ended')))
 
-      stream.setEncoding('utf8')
       stream.end(request.body)
     })
   }

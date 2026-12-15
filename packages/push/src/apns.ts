@@ -8,6 +8,7 @@
 import type { KeyObject } from 'node:crypto'
 import { loadApnsKey, mintApnsJwt } from './jwt.js'
 import { createHttp2Transport } from './http2-transport.js'
+import { pushFailure, reportPushProviderFault } from './provider-faults.js'
 import type { ApnsTransport, ApnsTransportFactory } from './transport.js'
 import type {
   ApnsCredentials,
@@ -26,6 +27,15 @@ const JWT_TTL_MS = 20 * 60 * 1000
 
 /** APNs reasons that mean the token is permanently invalid. */
 const DEAD_TOKEN_REASONS = new Set(['BadDeviceToken', 'Unregistered'])
+const CREDENTIAL_REASONS = new Set([
+  'BadCertificate', 'BadCertificateEnvironment', 'ExpiredProviderToken', 'Forbidden',
+  'InvalidProviderToken', 'MissingProviderToken', 'BadTopic', 'MissingTopic', 'TopicDisallowed',
+  'DeviceTokenNotForTopic', 'BadEnvironmentKeyId', 'UnrelatedKeyId',
+])
+const PAYLOAD_REASONS = new Set([
+  'BadCollapseId', 'BadExpirationDate', 'BadMessageId', 'BadPath', 'BadPriority',
+  'DuplicateHeaders', 'InvalidPushType', 'MethodNotAllowed', 'PayloadEmpty', 'PayloadTooLarge',
+])
 
 interface CachedJwt {
   token: string
@@ -75,7 +85,12 @@ export class ApnsClient {
     private readonly transportFactory: ApnsTransportFactory = createHttp2Transport,
     private readonly now: () => number = Date.now,
   ) {
-    this.key = loadApnsKey(creds.p8)
+    try {
+      this.key = loadApnsKey(creds.p8)
+    } catch {
+      reportPushProviderFault('apns', 'credentials')
+      throw new Error('APNs signing key could not be loaded')
+    }
   }
 
   private authToken(): string {
@@ -101,8 +116,14 @@ export class ApnsClient {
   }
 
   async send(target: PushTarget, payload: PushPayload): Promise<PushResult> {
+    let authorization: string
+    try {
+      authorization = `bearer ${this.authToken()}`
+    } catch {
+      return pushFailure('apns', 'credentials', 0, 'APNs signing failed')
+    }
     const headers: Record<string, string> = {
-      authorization: `bearer ${this.authToken()}`,
+      authorization,
       'apns-topic': this.creds.topic,
       'apns-push-type': 'alert',
     }
@@ -113,6 +134,12 @@ export class ApnsClient {
       headers['apns-priority'] = '10'
     }
 
+    let requestBody: string
+    try {
+      requestBody = buildApnsBody(payload)
+    } catch {
+      return pushFailure('apns', 'payload', 0, 'APNs payload could not be encoded')
+    }
     let status: number
     let apnsId: string | undefined
     let body: string
@@ -121,31 +148,32 @@ export class ApnsClient {
         method: 'POST',
         path: `/3/device/${target.token}`,
         headers,
-        body: buildApnsBody(payload),
+        body: requestBody,
       })
       status = response.status
       apnsId = response.apnsId
       body = response.body
-    } catch (cause) {
-      return {
-        ok: false,
-        status: 0,
-        deadToken: false,
-        error: cause instanceof Error ? cause.message : String(cause),
-      }
+    } catch {
+      return pushFailure('apns', 'transport', 0, 'APNs transport failed')
     }
 
     if (status === 200) {
       return { ok: true, status, deadToken: false, messageId: apnsId }
     }
-    const reason = parseReason(body)
-    const deadToken = status === 410 || (reason ? DEAD_TOKEN_REASONS.has(reason) : false)
-    return {
-      ok: false,
-      status,
-      deadToken,
-      error: reason ?? `APNs request failed with status ${status}`,
+    const reason = parseReason(body) ?? ''
+    const summary = `APNs request failed with status ${status}`
+    if (status >= 500) return pushFailure('apns', 'provider', status, summary)
+    if (!status) return pushFailure('apns', 'transport', 0, 'APNs returned no response')
+    if (status === 410 || DEAD_TOKEN_REASONS.has(reason)) {
+      return pushFailure('apns', 'dead_token', status, DEAD_TOKEN_REASONS.has(reason) ? reason : summary)
     }
+    if (status === 401 || status === 403 || CREDENTIAL_REASONS.has(reason)) {
+      return pushFailure('apns', 'credentials', status, CREDENTIAL_REASONS.has(reason) ? reason : summary)
+    }
+    if (status === 413 || PAYLOAD_REASONS.has(reason)) {
+      return pushFailure('apns', 'payload', status, PAYLOAD_REASONS.has(reason) ? reason : summary)
+    }
+    return pushFailure('apns', 'rejected', status, summary)
   }
 
   /** Tear down the underlying HTTP/2 session. */

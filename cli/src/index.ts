@@ -1,18 +1,15 @@
 #!/usr/bin/env node
 
-import {
-  instanceBrandHelpLines,
-  isInstanceBrandCommand,
-  runInstanceBrandCommand,
-} from './instance-brand.js'
-import { runLocalCommand } from './local.js'
-import {
-  isSuperAdminCommand,
-  runSuperAdminCommand,
-  superAdminHelpLines,
-} from './super-admin.js'
+import { initNodeErrorReporting } from '@nessie/error-reporting/node'
+import { CliExpectedError } from './expected-error.js'
 
-const printHelp = (): void => {
+const reporter = initNodeErrorReporting({
+  dsn: process.env.NESSIE_CLI_SENTRY_DSN?.trim(),
+  component: 'cli',
+  surface: 'cli',
+})
+
+const printHelp = (commandHelp: string[]): void => {
   console.log([
     'nessie local up [--docker|--no-docker] [--no-open]',
     'nessie local down',
@@ -20,8 +17,7 @@ const printHelp = (): void => {
     'nessie local logs [api|worker|admin|postgres] [--no-follow]',
     'nessie local doctor',
     'nessie local reset --yes',
-    ...superAdminHelpLines,
-    ...instanceBrandHelpLines,
+    ...commandHelp,
   ].join('\n'))
 }
 
@@ -29,24 +25,36 @@ const main = async (): Promise<void> => {
   const [scope, ...rest] = process.argv.slice(2)
 
   if (scope === 'local') {
+    const { runLocalCommand } = await import('./local.js')
     await runLocalCommand(rest)
     return
   }
 
+  const { isSuperAdminCommand, runSuperAdminCommand, superAdminHelpLines } = await import('./super-admin.js')
   if (isSuperAdminCommand(scope)) {
     await runSuperAdminCommand(scope, rest)
     return
   }
 
+  const { isInstanceBrandCommand, runInstanceBrandCommand, instanceBrandHelpLines } =
+    await import('./instance-brand.js')
   if (isInstanceBrandCommand(scope)) {
     await runInstanceBrandCommand(scope, rest)
     return
   }
 
-  printHelp()
+  printHelp([...superAdminHelpLines, ...instanceBrandHelpLines])
 }
 
-await main().catch((error) => {
+await main().catch(async (error: unknown) => {
   console.error(error instanceof Error ? error.message : String(error))
   process.exitCode = 1
+  if (error instanceof CliExpectedError || !reporter.enabled) return
+
+  const captured = reporter.captureFault(error instanceof Error ? { name: error.name, stack: error.stack } : null, {
+    component: 'cli',
+    phase: 'command',
+    faultCode: 'unexpected_command_failure',
+  })
+  if (captured) await reporter.flush(1_500)
 })
