@@ -100,7 +100,9 @@ export const registerApiErrorHandler = (app: FastifyInstance): void => {
 
   app.addHook('onResponse', async (request, reply) => {
     if (!isApiFaultStatus(reply.statusCode)) return
-    captureApiFault(new Error('Unhandled server response'), 'http_response', 'unreported_5xx', request, reply.statusCode)
+    captureApiFault(
+      new Error('Unhandled server response'), 'http_response', 'unreported_5xx', request, reply.statusCode,
+    )
   })
 
   app.setNotFoundHandler((request, reply) => {

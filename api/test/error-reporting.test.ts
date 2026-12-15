@@ -54,6 +54,7 @@ test('captures an unexpected HTTP exception once with the registered route templ
   t.after(() => app.close())
   registerApiErrorHandler(app)
   app.post('/api/example/:id', fail)
+  app.post('/api/other/:id', fail)
 
   const response = await app.inject({
     method: 'POST',
@@ -68,6 +69,10 @@ test('captures an unexpected HTTP exception once with the registered route templ
   assert.equal(events[0]?.tags?.['route_template'], '/api/example/:id')
   assert.equal(events[0]?.tags?.['status_code'], '500')
   assertSanitized(events[0])
+
+  await app.inject({ method: 'POST', url: '/api/other/record' })
+  assert.equal(events.length, 2)
+  assert.equal(events[1]?.tags?.['route_template'], '/api/other/:id')
 })
 
 test('captures an explicit 5xx and excludes aborts, validation, auth, rate limits and quota', async (t) => {

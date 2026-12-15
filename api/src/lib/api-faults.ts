@@ -1,3 +1,4 @@
+import { safeErrorCode, safeErrorName, safeRouteTemplate, safeToken } from '@nessie/error-reporting'
 import { captureNodeFault } from '@nessie/error-reporting/node'
 import type { FastifyRequest } from 'fastify'
 
@@ -25,11 +26,17 @@ export const captureApiFault = (
     suppressApiResponseFault(request)
   }
   if (statusCode !== undefined && !isApiFaultStatus(statusCode)) return
+  const routeTemplate = safeRouteTemplate(request?.routeOptions?.url)
   captureNodeFault(error, {
     component: 'api',
     phase,
     faultCode,
-    routeTemplate: request?.routeOptions?.url,
+    routeTemplate,
     statusCode,
+    ...(routeTemplate ? {
+      fingerprint: [
+        'api', phase, faultCode, safeToken(routeTemplate), safeErrorName(error), safeErrorCode(error) ?? 'none',
+      ],
+    } : {}),
   })
 }
