@@ -1,10 +1,20 @@
-# syntax=docker/dockerfile:1.10
+# syntax=docker/dockerfile:1.7
 # Admin SPA build → static nginx image.
 #
 # The admin is a Vite/React app. `VITE_API_BASE_URL` is baked in at build time:
 # in production the admin runs on organisation origins and shared apex login and talks to
 # the API cross-origin (api.nessie.works), so the base URL
 # must be absolute. The API's CORS allowlist must include the admin origin.
+FROM node:22-slim AS manifests
+WORKDIR /manifests
+RUN --mount=type=bind,target=/src \
+  cd /src && find . -maxdepth 4 \( \
+      -name "package.json" -o -name "pnpm-lock.yaml" -o -name "pnpm-workspace.yaml" \
+      -o -path "./scripts/with-private-package-tokens.sh" \
+      -o -path "*/patches/*" \
+    \) ! -path "*/node_modules/*" ! -path "./.git/*" -type f \
+    -exec cp --parents -p {} /manifests \;
+
 FROM node:22-slim AS builder
 
 WORKDIR /app
@@ -19,29 +29,7 @@ RUN apt-get update \
 
 # Copy ONLY lockfile, workspace manifests, and dependency patches first so
 # BuildKit caches `pnpm install` (~6-7m) across every normal source-only commit.
-COPY --parents \
-  pnpm-lock.yaml \
-  package.json \
-  pnpm-workspace.yaml \
-  scripts/with-private-package-tokens.sh \
-  api/package.json \
-  admin/package.json \
-  web/package.json \
-  worker/package.json \
-  cli/package.json \
-  mobile/package.json \
-  native/dictation-mobile/package.json \
-  desktop/package.json \
-  gateway/package.json \
-  executor/package.json \
-  executor/packages/*/package.json \
-  executor/tray-windows/package.json \
-  packages/*/package.json \
-  api/patches/ \
-  mobile/patches/ \
-  packages/wireframes/patches/ \
-  packages/knowledge/patches/ \
-  ./
+COPY --from=manifests /manifests/ ./
 
 # Keep the admin image scoped to the admin dependency graph. A negative filter
 # installs every other workspace package, although pnpm still resolves the

@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Use standard BuildKit manifests stage instead of labs-only COPY --parents in Dockerfiles",
+  "changes": [
+    "Replace labs-only COPY --parents with a standard Dockerfile 1.7 manifests stage using RUN --mount=type=bind and GNU cp --parents across Dockerfile.app, Dockerfile.admin, and Dockerfile.web so BuildKit caches pnpm install cleanly without experimental syntax."
+  ]
+}
