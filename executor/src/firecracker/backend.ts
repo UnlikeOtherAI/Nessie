@@ -284,6 +284,7 @@ export const createFirecrackerBackend = (
             // action and is attempted anyway, but it is Intel/AMD only, so its
             // refusal must never become the session's failure.
             lifecycle.expectStop()
+            control.expectStop()
             guest.input.end()
             await sendFirecrackerCtrlAltDel(layout.apiSocketPath).catch(() => undefined)
             await Promise.race([closed, delay(GRACEFUL_STOP_TIMEOUT_MS)])

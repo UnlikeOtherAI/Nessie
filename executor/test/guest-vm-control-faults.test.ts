@@ -115,3 +115,13 @@ test('unexpected child exit after clean stdout drain has a generic fault', async
   assert.equal(packets.length, 1)
   assert.match(JSON.stringify(packets), /unexpected_exit_status_2/)
 })
+
+test('an intentional stop can cut off an in-flight frame', async () => {
+  const { control, output, packets } = setup()
+  output.write(ready)
+  await control.waitForReady(100)
+  control.expectStop()
+  output.end(swiftFault('EXECUTOR_VM_TEARDOWN_FAILED').subarray(0, 9))
+  assert.equal(await control.drained, false)
+  assert.equal(packets.length, 0)
+})
