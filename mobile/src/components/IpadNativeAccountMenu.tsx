@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
-import { type IpadNativeChromeTheme } from '../lib/ipad-native-chrome'
+import { withOpacity, type IpadNativeChromeTheme } from '../lib/ipad-native-chrome'
 import { identityTileRadius } from '../lib/identity-shape'
 import { NativeIdentityAvatar } from './NativeTeamAvatar'
 import { useNativeCopy } from '../i18n/native'
@@ -76,12 +76,12 @@ export const IpadNativeAccountButton = ({
     ]}
   >
     <NativeIdentityAvatar
-      backgroundColor={theme.activeTintColor}
+      backgroundColor={focusModeEnabled ? withOpacity(theme.activeForegroundColor, 0.22) : theme.activeTintColor}
       imageUrl={avatarUrl}
       initialsFallback="U"
       label={name ?? ''}
       size={ACCOUNT_AVATAR_SIZE}
-      textColor="#ffffff"
+      textColor={focusModeEnabled ? theme.activeForegroundColor : '#ffffff'}
     />
     {statusEmoji ? (
       <View style={[styles.statusBadge, { backgroundColor: theme.surfaceColor }]}>
