@@ -14,6 +14,7 @@ import { DataTable } from '../../shared/DataTable'
 import { QueryState } from '../../shared/QueryState'
 import { Section } from '../../shared/PageBody'
 import {
+  localT3SessionPath,
   T3PartitionedSessionList,
   UnifiedChronologicalSessionList,
   toUnifiedT3Row,
@@ -72,6 +73,7 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
         rows.push(toUnifiedT3Row(session, {
           sourceLabel: hasMultipleSources ? t('catalog.sources.t3') : undefined,
           untitled,
+          onOpen: item => void navigate(localT3SessionPath(item.executorId, item.id)),
         }))
       }
     }
@@ -135,7 +137,12 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
         <div className="grid min-w-0 gap-4">
           {source === 't3' || (source === 'all' && hasT3 && !hasNative) ? (
             t3Partition && t3Partition.all.length > 0 ? (
-              <T3PartitionedSessionList partition={t3Partition} now={now} untitled={untitled} />
+              <T3PartitionedSessionList
+                partition={t3Partition}
+                now={now}
+                untitled={untitled}
+                onOpenSession={item => void navigate(localT3SessionPath(item.executorId, item.id))}
+              />
             ) : (
               <p className="text-sm text-[color:var(--tx2)]">{dev('home.nothing')}</p>
             )

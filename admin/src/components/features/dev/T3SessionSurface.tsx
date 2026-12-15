@@ -1,0 +1,357 @@
+import { useState, type CSSProperties } from 'react'
+import { T3ProviderIcon } from './T3ProviderIcons'
+
+export type T3LocalProviderOption = {
+  provider: string
+  models: string[]
+}
+
+export type T3LocalMessageItem = {
+  id: string
+  kind: 'user' | 'assistant' | 'tool' | 'status'
+  text: string
+  at: string | null
+  steered?: boolean
+  notifiedAgent?: string | null
+}
+
+const PROVIDER_LABELS: Record<string, string> = {
+  antigravity: 'Antigravity',
+  codex: 'Codex (OpenAI)',
+  openai: 'OpenAI',
+  claudeAgent: 'Claude Code',
+  claude: 'Claude Code',
+  acpRegistry: 'ACP Agent',
+  gemini: 'Gemini',
+}
+
+const providerDisplayName = (provider: string): string =>
+  PROVIDER_LABELS[provider] ?? provider
+
+const formatClockTime = (iso: string | null): string => {
+  if (!iso) return ''
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date)
+}
+
+export type T3SessionSurfaceProps = {
+  title: string
+  projectTitle?: string | null
+  machineLabel: string
+  messages: readonly T3LocalMessageItem[]
+  providers: readonly T3LocalProviderOption[]
+  selectedProvider: string
+  selectedModel?: string | null
+  onSelectProvider: (provider: string, model?: string) => void
+  launchingAgentName?: string | null
+  draft: string
+  onDraftChange: (value: string) => void
+  onSend: () => void
+  sending?: boolean
+  onBack: () => void
+  onOpenExternal?: () => void
+  initialPickerOpen?: boolean
+}
+
+/**
+ * T3 mobile-parity session interface: glass header bar with quick actions,
+ * conversation timeline with right-aligned user bubbles + Steer timestamps,
+ * silent agent-steering indicator, and floating composer pill with provider picker.
+ */
+export const T3SessionSurface = ({
+  title,
+  projectTitle,
+  machineLabel,
+  messages,
+  providers,
+  selectedProvider,
+  selectedModel,
+  onSelectProvider,
+  launchingAgentName,
+  draft,
+  onDraftChange,
+  onSend,
+  sending = false,
+  onBack,
+  onOpenExternal,
+  initialPickerOpen = false,
+}: T3SessionSurfaceProps) => {
+  const [pickerOpen, setPickerOpen] = useState(initialPickerOpen)
+  const subtitle = [projectTitle, machineLabel].filter(Boolean).join(' · ')
+  const providerList = providers.length
+    ? providers
+    : [{ provider: selectedProvider || 'antigravity', models: [] }]
+
+  return (
+    <div
+      className="flex h-full min-h-0 flex-col bg-[#09090b] text-[#f4f4f5]"
+      style={{
+        '--tx': '#f4f4f5',
+        '--tx2': '#a1a1aa',
+        '--tx3': '#71717a',
+        '--border': 'rgba(255,255,255,0.09)',
+      } as CSSProperties}
+      data-t3-session-surface="true"
+    >
+      <header className="flex shrink-0 items-center gap-3 border-b border-white/10 px-3 py-2.5">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="Back"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[#f4f4f5] hover:bg-white/10"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+        <div className="min-w-0 flex-1">
+          <h1
+            className="truncate text-[16px] font-semibold leading-tight text-[#f4f4f5]"
+            title={title}
+          >
+            {title}
+          </h1>
+          {subtitle ? <p className="truncate text-xs text-[#71717a]">{subtitle}</p> : null}
+        </div>
+        <div className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1.5 text-[#d4d4d8]">
+          <span title="Terminal" className="inline-flex h-6 w-6 items-center justify-center opacity-80">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="2" y="3" width="12" height="10" rx="2" />
+              <path d="m5 6.5 2 1.7-2 1.7M8.5 10h2.5" />
+            </svg>
+          </span>
+          <span title="Git / Pull Requests" className="inline-flex h-6 w-6 items-center justify-center opacity-80">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="4.5" cy="4" r="1.5" />
+              <circle cx="4.5" cy="12" r="1.5" />
+              <circle cx="11.5" cy="12" r="1.5" />
+              <path d="M4.5 5.5v5M11.5 10.5V7a2 2 0 0 0-2-2H8" />
+            </svg>
+          </span>
+          {onOpenExternal ? (
+            <button
+              type="button"
+              onClick={onOpenExternal}
+              title="Open in T3 Code"
+              aria-label="Open in T3 Code"
+              className="inline-flex h-6 w-6 items-center justify-center hover:text-white"
+            >
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M2.5 4.5a1.5 1.5 0 0 1 1.5-1.5h2.6l1.4 1.5H12a1.5 1.5 0 0 1 1.5 1.5v5.5A1.5 1.5 0 0 1 12 13H4a1.5 1.5 0 0 1-1.5-1.5v-7Z" />
+              </svg>
+            </button>
+          ) : null}
+        </div>
+      </header>
+
+      {launchingAgentName ? (
+        <div className="shrink-0 border-b border-white/10 bg-[#18181b] px-4 py-1.5 text-xs text-[#a1a1aa]">
+          Managed by <strong className="font-medium text-[#e4e4e7]">{launchingAgentName}</strong>
+          {' · '}Steering here updates {launchingAgentName}&rsquo;s context silently without triggering a reply.
+        </div>
+      ) : null}
+
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4">
+        {messages.length === 0 ? (
+          <p className="text-sm text-[#71717a]">
+            Connected to {machineLabel}. Type below to steer this session
+            {launchingAgentName ? ` (${launchingAgentName} will see your steering notice on next wake)` : ''}.
+          </p>
+        ) : (
+          messages.map(item => {
+            if (item.kind === 'user') {
+              return (
+                <div key={item.id} className="flex flex-col items-end gap-1">
+                  <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-[#27272a] px-3.5 py-2.5 text-[14.5px] leading-relaxed text-[#f4f4f5]">
+                    {item.text}
+                  </div>
+                  <div className="flex items-center gap-1.5 pr-1 text-[11px] text-[#71717a]">
+                    {item.steered ? <span>↪ Steer ·</span> : null}
+                    {item.at ? <span>{formatClockTime(item.at)}</span> : null}
+                    {item.notifiedAgent ? <span>· {item.notifiedAgent} notified</span> : null}
+                  </div>
+                </div>
+              )
+            }
+            return (
+              <div key={item.id} className="flex flex-col gap-1.5">
+                <div className="whitespace-pre-wrap text-[14.5px] leading-relaxed text-[#e4e4e7]">
+                  {item.text}
+                </div>
+                {item.at ? (
+                  <div className="flex items-center gap-3 text-[11px] text-[#71717a]">
+                    <span>{formatClockTime(item.at)}</span>
+                  </div>
+                ) : null}
+              </div>
+            )
+          })
+        )}
+      </div>
+
+      <div className="relative shrink-0 px-3 pb-3 pt-1">
+        {pickerOpen ? (
+          <div
+            role="menu"
+            className="absolute bottom-[68px] right-4 z-20 min-w-[230px] rounded-2xl border border-white/15 bg-[#18181b] p-1.5 shadow-2xl"
+          >
+            <div className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#71717a]">
+              Available providers
+            </div>
+            {providerList.map(option => {
+              const active = option.provider === selectedProvider
+              return (
+                <button
+                  key={option.provider}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={active}
+                  onClick={() => {
+                    onSelectProvider(option.provider, option.models[0])
+                    setPickerOpen(false)
+                  }}
+                  className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm ${
+                    active ? 'bg-white/10 text-white' : 'text-[#d4d4d8] hover:bg-white/5'
+                  }`}
+                >
+                  <T3ProviderIcon provider={option.provider} model={option.models[0]} size={16} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">{providerDisplayName(option.provider)}</span>
+                    {option.models[0] ? (
+                      <span className="block truncate text-[11px] text-[#71717a]">{option.models.join(', ')}</span>
+                    ) : null}
+                  </span>
+                  {active ? <span className="text-xs text-[#38bdf8]">✓</span> : null}
+                </button>
+              )
+            })}
+          </div>
+        ) : null}
+
+        <form
+          onSubmit={event => {
+            event.preventDefault()
+            if (draft.trim() && !sending) onSend()
+          }}
+          className="flex items-center gap-2 rounded-full border border-white/15 bg-[#18181b] px-3 py-1.5 shadow-lg"
+        >
+          <span
+            aria-hidden="true"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center text-lg text-[#a1a1aa]"
+          >
+            +
+          </span>
+          <input
+            type="text"
+            value={draft}
+            onChange={event => onDraftChange(event.target.value)}
+            placeholder="Ask anything"
+            aria-label="Steer or message session"
+            className="min-w-0 flex-1 bg-transparent text-[15px] text-[#f4f4f5] placeholder-[#71717a] focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={() => setPickerOpen(v => !v)}
+            aria-label="Choose provider"
+            aria-expanded={pickerOpen}
+            title={
+              selectedModel
+                ? `${providerDisplayName(selectedProvider)} · ${selectedModel}`
+                : providerDisplayName(selectedProvider)
+            }
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-2 hover:bg-white/10"
+          >
+            <T3ProviderIcon provider={selectedProvider} model={selectedModel} size={17} />
+            <svg
+              width="11"
+              height="11"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="#a1a1aa"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </button>
+          <span aria-hidden="true" className="inline-flex h-8 w-7 shrink-0 items-center justify-center text-[#a1a1aa]">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="9" y="2" width="6" height="12" rx="3" />
+              <path d="M5 10a7 7 0 0 0 14 0M12 19v3" />
+            </svg>
+          </span>
+          <button
+            type="submit"
+            disabled={!draft.trim() || sending}
+            aria-label="Send"
+            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
+              draft.trim() && !sending
+                ? 'bg-[#f4f4f5] text-[#09090b] hover:bg-white'
+                : 'bg-white/10 text-[#71717a]'
+            }`}
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 19V5M5 12l7-7 7 7" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  )
+}

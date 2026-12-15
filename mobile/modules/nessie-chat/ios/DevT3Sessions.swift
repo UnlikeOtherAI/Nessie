@@ -39,10 +39,14 @@ enum DevT3SessionsModel {
       let snapshot = list["snapshot"]
       guard snapshot != .null else { continue }
       let envID = snapshot["environmentId"].text
+      let executorID = list["executorId"].text
       let machine = list["label"].text
       for row in snapshot["rows"].items {
         let rowID = row["id"].text
         let url = threadURL(environmentID: envID, threadID: rowID)
+        let encodedExec = executorID.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? executorID
+        let encodedRow = rowID.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? rowID
+        let watchPath = executorID.isEmpty ? nil : "/dev/\(encodedExec)/\(encodedRow)?source=local-t3"
         let running = row["running"].yes
         let section = row["section"].text.isEmpty ? (running ? "working" : "active") : row["section"].text
         let status = row["status"].text.isEmpty ? (running ? "working" : "ready") : row["status"].text
@@ -70,7 +74,7 @@ enum DevT3SessionsModel {
           pullRequestCount: row["pullRequestCount"].int ?? 0,
           sourceLabel: nil,
           openURL: url,
-          watchPath: nil
+          watchPath: watchPath
         ))
       }
     }

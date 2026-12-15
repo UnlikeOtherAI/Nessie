@@ -11,7 +11,7 @@ import { useLocalT3Sessions } from '../../../facades/executors/local-t3-sessions
 import { partitionT3Sessions, type T3DisplaySession } from '../../../lib/recent-t3-sessions'
 import { groupDevTasks, type DevTask } from '../../../lib/dev-work'
 import { sessionCatalogPath } from '../../../lib/session-catalog'
-import { T3SessionRowContent, toUnifiedT3Row, type UnifiedSessionRow } from '../dev/T3SessionRow'
+import { localT3SessionPath, T3SessionRowContent, toUnifiedT3Row, type UnifiedSessionRow } from '../dev/T3SessionRow'
 import { DEV_SETTLED_GROUP, DEV_WORKING_GROUP } from '../dev/buildDevMenuModel'
 import {
   SidebarMenu,
@@ -71,15 +71,19 @@ const t3SidebarRow = (
   session: T3DisplaySession,
   now: number,
   untitled: string,
+  currentPath: string,
   slim = false,
 ): SidebarMenuItem => {
   const unified = toUnifiedT3Row(session, { slim, untitled })
+  const to = localT3SessionPath(session.executorId, session.id)
   return {
     id: session.url,
     kind: 'row',
     label: unified.title,
     labelNode: <T3SessionRowContent row={unified} now={now} />,
-    onSelect: unified.onSelect,
+    selection: currentPath === to.split('?')[0] ? 'current' : undefined,
+    prewarm: to,
+    to,
   }
 }
 
@@ -148,21 +152,21 @@ export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more 
       groups.push({
         id: 't3-active',
         header: sourceCount > 1 ? { label: t('catalog.sources.t3') } : undefined,
-        items: { status: 'ready', items: t3.active.map(row => t3SidebarRow(row, now, untitled)) },
+        items: { status: 'ready', items: t3.active.map(row => t3SidebarRow(row, now, untitled, pathname)) },
       })
     }
     if (t3.working.length) {
       groups.push({
         id: 't3-working',
         header: { label: `${dev('sections.working')} · ${t3.working.length}` },
-        items: { status: 'ready', items: t3.working.map(row => t3SidebarRow(row, now, untitled)) },
+        items: { status: 'ready', items: t3.working.map(row => t3SidebarRow(row, now, untitled, pathname)) },
       })
     }
     if (t3.snoozed.length) {
       groups.push({
         id: 't3-snoozed',
         header: { label: `${t('catalog.t3.snoozed')} · ${t3.snoozed.length}`, startsCollapsed: true },
-        items: { status: 'ready', items: t3.snoozed.map(row => t3SidebarRow(row, now, untitled)) },
+        items: { status: 'ready', items: t3.snoozed.map(row => t3SidebarRow(row, now, untitled, pathname)) },
       })
     }
     if (t3.settled.length) {
@@ -171,7 +175,9 @@ export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more 
         header: { label: `${dev('sections.settled')} · ${t3.settled.length}`, startsCollapsed: sourceCount > 1 },
         items: {
           status: 'ready',
-          items: t3.settled.slice(0, SIDEBAR_SETTLED_PREVIEW).map(row => t3SidebarRow(row, now, untitled, true)),
+          items: t3.settled
+            .slice(0, SIDEBAR_SETTLED_PREVIEW)
+            .map(row => t3SidebarRow(row, now, untitled, pathname, true)),
         },
       })
     }

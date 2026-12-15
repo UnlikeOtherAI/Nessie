@@ -2,12 +2,14 @@ import { useTranslation } from 'react-i18next'
 import type { T3SessionList } from '@nessie/schemas'
 import { useLocalT3Sessions } from '../../../facades/executors/local-t3-sessions'
 import { useNow } from '../../../hooks/useNow'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { partitionT3Sessions } from '../../../lib/recent-t3-sessions'
-import { T3PartitionedSessionList } from '../dev/T3SessionRow'
+import { localT3SessionPath, T3PartitionedSessionList } from '../dev/T3SessionRow'
 import { Switch } from '../../primitives/Switch'
 
 const SessionRows = ({ list, now }: { list: T3SessionList; now: number }) => {
   const { t } = useTranslation('executors')
+  const navigate = useOpenRoute()
   const { snapshot } = list
   if (!list.available || !snapshot || !snapshot.rows.length) {
     return (
@@ -19,7 +21,12 @@ const SessionRows = ({ list, now }: { list: T3SessionList; now: number }) => {
   const partition = partitionT3Sessions([list], now)
   return (
     <>
-      <T3PartitionedSessionList partition={partition} now={now} untitled={t('localT3.untitled')} />
+      <T3PartitionedSessionList
+        partition={partition}
+        now={now}
+        untitled={t('localT3.untitled')}
+        onOpenSession={item => void navigate(localT3SessionPath(item.executorId, item.id))}
+      />
       {snapshot.more ? <p className="text-sm text-[color:var(--tx2)]">{t('localT3.more')}</p> : null}
     </>
   )
@@ -27,6 +34,7 @@ const SessionRows = ({ list, now }: { list: T3SessionList; now: number }) => {
 
 export const LocalT3Sessions = ({ executorId }: { executorId?: string }) => {
   const { t } = useTranslation('executors')
+  const navigate = useOpenRoute()
   const now = useNow(15_000)
   const { query, update } = useLocalT3Sessions(executorId)
   if (query.isError) return (
@@ -45,7 +53,12 @@ export const LocalT3Sessions = ({ executorId }: { executorId?: string }) => {
     const partition = partitionT3Sessions(activeLists, now)
     return (
       <section className="grid min-w-0 gap-2" data-nessie-private="t3-sessions">
-        <T3PartitionedSessionList partition={partition} now={now} untitled={t('localT3.untitled')} />
+        <T3PartitionedSessionList
+          partition={partition}
+          now={now}
+          untitled={t('localT3.untitled')}
+          onOpenSession={item => void navigate(localT3SessionPath(item.executorId, item.id))}
+        />
       </section>
     )
   }

@@ -150,6 +150,9 @@ export const T3SessionRowContent = ({ row, now }: { row: UnifiedSessionRow; now:
   )
 }
 
+export const localT3SessionPath = (executorId: string, threadId: string) =>
+  `/dev/${encodeURIComponent(executorId)}/${encodeURIComponent(threadId)}?source=local-t3`
+
 export const openT3SessionUrl = (url: string) => {
   if (isDesktopApp()) void openExternalUrl(url)
   else window.open(url, '_blank', 'noopener,noreferrer')
@@ -157,7 +160,7 @@ export const openT3SessionUrl = (url: string) => {
 
 export const toUnifiedT3Row = (
   session: T3DisplaySession,
-  options?: { slim?: boolean; sourceLabel?: string; untitled?: string },
+  options?: { slim?: boolean; sourceLabel?: string; untitled?: string; onOpen?: (session: T3DisplaySession) => void },
 ): UnifiedSessionRow => ({
   id: session.url,
   title: session.title || options?.untitled || 'Untitled session',
@@ -175,8 +178,11 @@ export const toUnifiedT3Row = (
   pullRequestCount: session.pullRequestCount,
   sourceLabel: options?.sourceLabel,
   slim: options?.slim,
-  href: session.url,
-  onSelect: () => openT3SessionUrl(session.url),
+  href: options?.onOpen ? undefined : session.url,
+  onSelect: () => {
+    if (options?.onOpen) options.onOpen(session)
+    else openT3SessionUrl(session.url)
+  },
 })
 
 const ShelfHeader = ({
@@ -250,10 +256,12 @@ export const T3PartitionedSessionList = ({
   partition,
   now,
   untitled,
+  onOpenSession,
 }: {
   partition: T3PartitionedSessions
   now: number
   untitled?: string
+  onOpenSession?: (session: T3DisplaySession) => void
 }) => {
   const [workingOpen, setWorkingOpen] = useState(true)
   const [snoozedOpen, setSnoozedOpen] = useState(false)
@@ -265,7 +273,7 @@ export const T3PartitionedSessionList = ({
       {partition.active.length > 0 ? (
         <ul className="min-w-0">
           {partition.active.map(session => (
-            <RowLink key={session.url} row={toUnifiedT3Row(session, { untitled })} now={now} />
+            <RowLink key={session.url} row={toUnifiedT3Row(session, { untitled, onOpen: onOpenSession })} now={now} />
           ))}
         </ul>
       ) : null}
@@ -275,7 +283,11 @@ export const T3PartitionedSessionList = ({
           {workingOpen ? (
             <ul className="min-w-0">
               {partition.working.map(session => (
-                <RowLink key={session.url} row={toUnifiedT3Row(session, { untitled })} now={now} />
+                <RowLink
+                  key={session.url}
+                  row={toUnifiedT3Row(session, { untitled, onOpen: onOpenSession })}
+                  now={now}
+                />
               ))}
             </ul>
           ) : null}
@@ -287,7 +299,11 @@ export const T3PartitionedSessionList = ({
           {snoozedOpen ? (
             <ul className="min-w-0">
               {partition.snoozed.map(session => (
-                <RowLink key={session.url} row={toUnifiedT3Row(session, { untitled })} now={now} />
+                <RowLink
+                  key={session.url}
+                  row={toUnifiedT3Row(session, { untitled, onOpen: onOpenSession })}
+                  now={now}
+                />
               ))}
             </ul>
           ) : null}
@@ -300,7 +316,11 @@ export const T3PartitionedSessionList = ({
             <>
               <ul className="min-w-0">
                 {partition.settled.slice(0, settledLimit).map(session => (
-                  <RowLink key={session.url} row={toUnifiedT3Row(session, { slim: true, untitled })} now={now} />
+                  <RowLink
+                    key={session.url}
+                    row={toUnifiedT3Row(session, { slim: true, untitled, onOpen: onOpenSession })}
+                    now={now}
+                  />
                 ))}
               </ul>
               {settledLimit < partition.settled.length ? (

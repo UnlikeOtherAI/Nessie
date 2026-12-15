@@ -86,12 +86,16 @@ export function collectNativeT3Sessions(lists: ChatRecord[]): NativeT3SessionIte
     const snapshot = record(list.snapshot)
     const envId = text(snapshot.environmentId)
     if (!envId) continue
+    const executorId = text(list.executorId)
     const machine = text(list.label)
     for (const row of records(snapshot.rows)) {
       const id = text(row.id)
       const running = row.running === true
       const icon = record(row.projectIcon)
       const url = threadUrl(envId, id)
+      const watchPath = executorId
+        ? `/dev/${encodeURIComponent(executorId)}/${encodeURIComponent(id)}?source=local-t3`
+        : undefined
       combined.push({
         id: url,
         title: text(row.title) || 'Untitled session',
@@ -109,6 +113,7 @@ export function collectNativeT3Sessions(lists: ChatRecord[]): NativeT3SessionIte
         model: text(row.model),
         pullRequestCount: number(row.pullRequestCount),
         openUrl: url,
+        watchPath,
       })
     }
   }

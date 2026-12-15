@@ -20,6 +20,7 @@ import { ExecutorTerminalScreen } from './ExecutorTerminalScreen'
 import { useSessionSiteAgent } from '../../../facades/executors/useSessionSiteAgent'
 import { useSessionDetail } from '../../../facades/executors/t3-session/use-detail'
 import { T3SessionDetail } from './session/T3SessionDetail'
+import { T3LocalSessionView } from '../dev/T3LocalSessionView'
 
 const unavailableComposer: ExecutorSessionConversation = {
   messages: [], sendMode: null, canInterrupt: false, truncated: false, capturedAt: new Date(0).toISOString(),
@@ -196,9 +197,13 @@ const NativeExecutorSessionWatch = ({
 /** Both entry points resolve source from canonical server admission before mounting any source reader. */
 export const ExecutorSessionWatch = (props: ExecutorSessionWatchProps) => {
   const [query] = useSearchParams()
-  const detail = useSessionDetail(props.executorId, props.sessionId, query.get('source'))
+  const sourceParam = query.get('source')
+  const detail = useSessionDetail(props.executorId, props.sessionId, sourceParam === 'local-t3' ? 't3' : sourceParam)
   const { t } = useTranslation('executors')
   const { t: common } = useTranslation('common')
+  if (sourceParam === 'local-t3') {
+    return <T3LocalSessionView executorId={props.executorId} sessionId={props.sessionId} onBack={props.onBack} />
+  }
   if (detail.result?.state === 'native') return <NativeExecutorSessionWatch key={detail.key} {...props} />
   return <div className="flex h-full min-h-0 flex-col">
     <ScreenHeader backLabel={props.backLabel} onBack={props.onBack} title={t('session.title')} />
