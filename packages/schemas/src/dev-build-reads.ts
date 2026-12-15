@@ -75,7 +75,8 @@ export const buildDetail = (report: DevBuildReport, job: DevBuild, origin: strin
       ...summary(job), attempt: job.attempt, sessionId: job.sessionId, releasedAt: job.releasedAt,
       exitedAt: job.exitedAt, reportedAt: job.reportedAt, requested: job.requested, released: job.released,
       uncertain: job.uncertain, quiet: job.quiet, processes: job.processes, cpuMs: job.cpuMs, cleanup: job.cleanup,
-      reasons: job.reasons, steps: job.steps.slice(-32), stepCount: job.stepCount, stepOffset: job.stepOffset, history: job.history.slice(-32),
+      reasons: job.reasons, steps: job.steps.slice(-32), stepCount: job.stepCount,
+      stepOffset: job.stepOffset, history: job.history.slice(-32),
     },
   }
   while (!fits(result)) {

@@ -15,14 +15,18 @@ import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-type
 
 const denied = () => new Error('Builds are unavailable in this conversation.')
 
-const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Promise<Parameters<typeof readDevBuilds>[0]> => {
-  const { prisma: db, agentId, actorContext, run, channel, consumedSources, executorCommandEncryptionSecret: encryption } = ctx
+type BuildAccess = Parameters<typeof readDevBuilds>[0]
+
+const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Promise<BuildAccess> => {
+  const { prisma: db, agentId, actorContext, run, channel, consumedSources,
+    executorCommandEncryptionSecret: encryption } = ctx
   const teamId = devRunTeam(ctx)
   const { actor, actionContext, tenant } = actorContext
   const organizationId = channel.organizationId
   if (!consumedSources || !isConsumedSourceSink(consumedSources) || !encryption
     || !ctx.resolvedBuiltinToolIds?.has(toolName) || tenant.organizationId !== organizationId
-    || actionContext.agentId !== agentId || actionContext.channelId !== channel.id || actionContext.threadId !== run.threadId
+    || actionContext.agentId !== agentId || actionContext.channelId !== channel.id
+    || actionContext.threadId !== run.threadId
     || actionContext.toolId !== toolName || (actionContext.teamId && actionContext.teamId !== teamId)) throw denied()
 
   const live = await db.run.findFirst({
@@ -33,7 +37,8 @@ const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Prom
       agent: { organizationId, deletedAt: null } },
     select: { id: true, threadId: true, triggerId: true, triggerDeliveryId: true, triggerMessageId: true,
       drainedMessageIds: true, principalUserId: true, continuationOfRunId: true, restartOfRunId: true,
-      triggerDelivery: { select: { triggerId: true, status: true, source: true, launchRevision: true, visibilityRevision: true } },
+      triggerDelivery: { select: { triggerId: true, status: true, source: true,
+        launchRevision: true, visibilityRevision: true } },
       agent: { select: { agentKind: true, teamId: true, toolPolicy: true, systemManaged: true } },
       thread: { select: { channel: { select: { projectId: true, systemChannelType: true, dmKey: true,
         project: { select: { channelRoot: true, archivedAt: true, deletedAt: true } } } } } },
@@ -85,7 +90,8 @@ const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Prom
     if (pa) {
       await requireDelegatedExecutorSurface(ctx)
       if (!isPersonsOwnTurn({ actorId: userId, threadId: run.threadId, messageId: run.messageId, batchMessageIds,
-        run: live, resumedByUserId: run.resumedByUserId ?? null, messages: await loadTurnMessages(db, batchMessageIds) })) {
+        run: live, resumedByUserId: run.resumedByUserId ?? null,
+        messages: await loadTurnMessages(db, batchMessageIds) })) {
         throw denied()
       }
     } else {

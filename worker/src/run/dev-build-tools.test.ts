@@ -40,14 +40,17 @@ const fixture = async (mode: 'project' | 'private' | 'team' | 'pa' = 'project') 
   const message = { id: messageId, deletedAt: null, role: 'user', threadId, userId, metadata: { authorship: 'person' } }
   const member = { role: 'member', deactivatedAt: null }
   const trigger = { type: 'manual', config: team ? {} : { createdByUserId: userId }, agentId,
-    id: triggerId, targetChannelId: channelId, targetThreadId: threadId, agent: { ...agent, organizationId, projectId: null },
+    id: triggerId, targetChannelId: channelId, targetThreadId: threadId,
+    agent: { ...agent, organizationId, projectId: null },
     launchRevision: '1', enabled: true, status: 'active' }
   const prisma = {
     run: { findFirst: async () => live, findUnique: async () => live },
-    agent: { findFirst: async () => agent }, agentBinding: { count: async () => 1, findFirst: async () => ({ id: agentId }) },
+    agent: { findFirst: async () => agent },
+    agentBinding: { count: async () => 1, findFirst: async () => ({ id: agentId }) },
     channel: { findFirst: async () => channel, count: async () => 1 },
     toolRegistryEntry: { count: async () => 0, findMany: async () => [] },
-    message: { findMany: async () => [message] }, project: { count: async () => 1, findUnique: async () => ({ teamId }) },
+    message: { findMany: async () => [message] },
+    project: { count: async () => 1, findUnique: async () => ({ teamId }) },
     team: { findFirst: async () => ({ id: teamId }) }, thread: { findUnique: async () => ({ channelId, channel }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findUnique: async () => member, findFirst: async () => member },

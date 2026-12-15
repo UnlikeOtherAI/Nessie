@@ -1,8 +1,10 @@
 import { memberCanUseTeamSection, teamContentProjectWhere } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { readBuilderellaConnections, builderellaController, type EncryptionKeyRingInput } from '@nessie/runtime'
-import { isAdminRole, DevBuildReportSchema, type BellaConnection, type BellaJob, type BellaFleet, type DevBuild, DevBuildStopInput, type AuthorizedActionContext, type DevBuildReport,
-  type DevBuildStop } from '@nessie/schemas'
+import {
+  isAdminRole, DevBuildReportSchema, DevBuildStopInput, type AuthorizedActionContext,
+  type BellaConnection, type BellaJob, type BellaFleet, type DevBuild, type DevBuildReport, type DevBuildStop,
+} from '@nessie/schemas'
 import { executorHumanOrganizationRole, executorHumanSharingScope } from './executor-human-authority.js'
 import { readBuildSamples, samplePoint } from './build-samples.js'
 import { currentAttempt } from './build-observations.js'
@@ -33,8 +35,10 @@ const resolveScope = async ({ db, actor, encryption, agentRun, projectId, unatte
     grant = config.grants.find(g => g.userId === userId)
     if (!grant || !await memberCanUseTeamSection(db, teamId, userId, 'dev')) return null
     const role = await executorHumanOrganizationRole(db, organizationId, userId, actor)
-    if (!role || !(actor.actionContext.uoaIdentity ? await executorHumanSharingScope(db, actor)
-      : await db.teamMember.findUnique({ where: { teamId_userId: { teamId, userId } }, select: { role: true } }))) return null
+    if (!role) return null
+    const membership = actor.actionContext.uoaIdentity ? await executorHumanSharingScope(db, actor)
+      : await db.teamMember.findUnique({ where: { teamId_userId: { teamId, userId } }, select: { role: true } })
+    if (!membership) return null
     admin = isAdminRole(role)
     if (unattended) grant = { principalIds: grant.principalIds }
     const machines = await db.executor.findMany({ where: {
