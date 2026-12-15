@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react'
+import type { WebViewErrorEvent, WebViewHttpErrorEvent } from 'react-native-webview/lib/WebViewTypes'
+import { reportMobileFault } from './error-reporting'
 
 // If the admin never reports itself mounted (it posts a `nessie:route` message on
 // boot) within this window after a load finishes, the WebView is blank/white —
@@ -7,14 +9,14 @@ import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 
 // changed URL forces a fresh fetch. Capped so a genuinely broken page can't loop.
 const BOOT_TIMEOUT_MS = 9000
 const MAX_BOOT_RETRIES = 4
+const RENDERER_RETRY_WINDOW_MS = 60_000
+const MAX_RENDERER_RETRIES = 2
 
 export type NativeBootRecovery = {
-  // Reload after a blank/failed load, capped so a persistently broken page
-  // doesn't loop forever.
-  recoverBlankWebView: () => void
-  // Force a fresh instance (Android render-process death makes the current
-  // one unusable). Uncapped: this is not the blank-load watchdog.
-  remountWebView: () => void
+  onError: (event: WebViewErrorEvent) => void
+  onHttpError: (event: WebViewHttpErrorEvent) => void
+  recoverRenderer: (reason: 'crash' | 'killed' | 'terminated') => void
+  recoveryExhausted: boolean
   // The admin reported itself mounted (`nessie:route`): defuse the watchdog.
   markBooted: () => void
   // WebView load lifecycle notifications that arm the watchdog.
@@ -40,6 +42,10 @@ export const useNativeBootRecovery = (
   const [reloadPath, setReloadPath] = useState<string | null>(null)
   const adminBooted = useRef(false)
   const bootRetries = useRef(0)
+  const expectedLoadFailure = useRef(false)
+  const recoveredBootKey = useRef<number | null>(null)
+  const rendererRecovery = useRef({ windowStart: 0, attempts: 0, key: -1 })
+  const [recoveryExhausted, setRecoveryExhausted] = useState(false)
   const bootTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const clearBootTimer = useCallback((): void => {
@@ -55,11 +61,38 @@ export const useNativeBootRecovery = (
   }, [clearBootTimer])
 
   const recoverBlankWebView = useCallback((): void => {
-    if (adminBooted.current || bootRetries.current >= MAX_BOOT_RETRIES) return
+    if (adminBooted.current || (recoveredBootKey.current ?? -1) >= webviewKey) return
+    recoveredBootKey.current = webviewKey
+    if (bootRetries.current >= MAX_BOOT_RETRIES) {
+      clearBootTimer()
+      if (!expectedLoadFailure.current) reportMobileFault('webview_boot_exhausted')
+      setRecoveryExhausted(true)
+      return
+    }
     bootRetries.current += 1
     loadFreshWebView()
     setWebviewKey((key) => key + 1)
-  }, [loadFreshWebView])
+  }, [clearBootTimer, loadFreshWebView, webviewKey])
+
+  const onError = useCallback(({ nativeEvent }: WebViewErrorEvent): void => {
+    const { code, domain, description } = nativeEvent
+    if (domain === 'NSURLErrorDomain' && code === -999) return
+    expectedLoadFailure.current = (domain === 'NSURLErrorDomain' && (code === -1009 || code === -1005))
+      || /^net::ERR_(?:INTERNET_DISCONNECTED|NETWORK_CHANGED|ADDRESS_UNREACHABLE)$/.test(description)
+    recoverBlankWebView()
+  }, [recoverBlankWebView])
+
+  const onHttpError = useCallback(({ nativeEvent }: WebViewHttpErrorEvent): void => {
+    const { statusCode } = nativeEvent
+    if (statusCode >= 400 && statusCode < 500) {
+      expectedLoadFailure.current = true
+      clearBootTimer()
+      return
+    }
+    if (statusCode < 500 || statusCode >= 600) return
+    reportMobileFault('webview_http_failed', undefined, statusCode)
+    recoverBlankWebView()
+  }, [clearBootTimer, recoverBlankWebView])
 
   const markBooted = useCallback((): void => {
     adminBooted.current = true
@@ -68,6 +101,7 @@ export const useNativeBootRecovery = (
   }, [clearBootTimer])
 
   const noteLoadStart = useCallback((): void => {
+    expectedLoadFailure.current = false
     adminBooted.current = false
   }, [])
 
@@ -75,7 +109,7 @@ export const useNativeBootRecovery = (
     // Page finished loading; give the admin a window to report itself mounted
     // before assuming the WebView is blank/white.
     clearBootTimer()
-    if (!adminBooted.current) {
+    if (!adminBooted.current && !expectedLoadFailure.current) {
       bootTimer.current = setTimeout(recoverBlankWebView, BOOT_TIMEOUT_MS)
     }
   }, [clearBootTimer, recoverBlankWebView])
@@ -83,6 +117,8 @@ export const useNativeBootRecovery = (
   const fullRefreshWebView = useCallback((): void => {
     adminBooted.current = false
     bootRetries.current = 0
+    rendererRecovery.current = { windowStart: 0, attempts: 0, key: -1 }
+    setRecoveryExhausted(false)
     setReloadPath(currentPathRef.current)
     loadFreshWebView()
     setWebviewKey((key) => key + 1)
@@ -92,13 +128,34 @@ export const useNativeBootRecovery = (
     if (bootTimer.current) clearTimeout(bootTimer.current)
   }, [])
 
-  const remountWebView = useCallback((): void => {
+  const recoverRenderer = useCallback((reason: 'crash' | 'killed' | 'terminated'): void => {
+    const recovery = rendererRecovery.current
+    if (recovery.key >= webviewKey) return
+    recovery.key = webviewKey
+    const now = Date.now()
+    if (now - recovery.windowStart >= RENDERER_RETRY_WINDOW_MS) {
+      recovery.windowStart = now
+      recovery.attempts = 0
+    }
+    reportMobileFault(reason === 'crash' ? 'webview_renderer_crash' : reason === 'killed'
+      ? 'webview_renderer_killed' : 'webview_content_terminated')
+    clearBootTimer()
+    if (recovery.attempts >= MAX_RENDERER_RETRIES) {
+      setRecoveryExhausted(true)
+      return
+    }
+    recovery.attempts += 1
+    adminBooted.current = false
+    setReloadPath(currentPathRef.current)
+    loadFreshWebView()
     setWebviewKey((key) => key + 1)
-  }, [])
+  }, [clearBootTimer, currentPathRef, loadFreshWebView, webviewKey])
 
   return {
-    recoverBlankWebView,
-    remountWebView,
+    onError,
+    onHttpError,
+    recoverRenderer,
+    recoveryExhausted,
     markBooted,
     noteLoadEnd,
     noteLoadStart,

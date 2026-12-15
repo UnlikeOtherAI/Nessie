@@ -22,6 +22,7 @@ import {
   setNativeVoiceCallMuted,
   startNativeVoiceCall,
 } from './modules/nessie-voice-call'
+import { MobileRecoveryBoundary, MobileRecoveryView } from './src/components/MobileRecoveryBoundary'
 import { MobileAdminWebView } from './src/components/MobileAdminWebView'
 import {
   DEFAULT_NATIVE_SHELL_PRESENTATION,
@@ -40,6 +41,7 @@ import {
   createNativeExternalAuthDeliveryQueue,
   flushNativeExternalAuthDelivery,
 } from './src/lib/external-auth-delivery'
+import { reportMobileFault } from './src/lib/error-reporting'
 import { completeExternalAuth } from './src/lib/external-auth-session'
 import { triggerHaptic } from './src/lib/haptics'
 import { nativeAppIconScript } from './src/lib/native-app-icon'
@@ -125,6 +127,7 @@ const Shell = (): React.JSX.Element => {
   const nativeAppForeground = useRef(AppState.currentState === 'active')
   const nativePushRegistration = useRef<NativePushRegistration | null>(null)
   const nativePushRegistrationPromise = useRef<Promise<NativePushRegistration | null> | null>(null)
+  const voiceFaultReported = useRef(false)
   const externalAuthDeliveries = useRef(createNativeExternalAuthDeliveryQueue())
 
   const runScript = useCallback((script: string): void => {
@@ -136,10 +139,17 @@ const Shell = (): React.JSX.Element => {
   // the admin blind while a call is running.
   useEffect(() => {
     if (!isNativeVoiceCallAvailable()) return undefined
-    runScript(nativeVoiceCallStateScript(getActiveNativeVoiceCallState()))
     const subscription = addNativeVoiceCallStateListener((state) => {
+      if (state.phase === 'connecting') voiceFaultReported.current = false
+      if (state.phase === 'failed' && !voiceFaultReported.current) {
+        if (state.fault === 'connection') reportMobileFault('voice_connection_failed')
+        else if (state.fault === 'audio') reportMobileFault('voice_audio_failed')
+        else if (state.fault === 'controller') reportMobileFault('voice_controller_failed')
+        voiceFaultReported.current = true
+      }
       runScript(nativeVoiceCallStateScript(state))
     })
+    runScript(nativeVoiceCallStateScript(getActiveNativeVoiceCallState()))
     return () => subscription?.remove()
   }, [runScript])
 
@@ -293,8 +303,34 @@ const Shell = (): React.JSX.Element => {
   const onMessage = (event: WebViewMessageEvent): void => {
     let msg: NativeShellMessage
     try {
-      msg = JSON.parse(event.nativeEvent.data)
+      const value: unknown = JSON.parse(event.nativeEvent.data)
+      if (!value || typeof value !== 'object' || Array.isArray(value)
+        || !('type' in value) || typeof value.type !== 'string') {
+        reportMobileFault('bridge_malformed')
+        return
+      }
+      msg = value as NativeShellMessage
     } catch {
+      reportMobileFault('bridge_malformed')
+      return
+    }
+    try {
+      dispatchMessage(msg)
+    } catch (error) {
+      reportMobileFault('bridge_handler_failed', error)
+    }
+  }
+
+  const dispatchMessage = (msg: NativeShellMessage): void => {
+    if (msg.type === 'nessie:external-auth-callback-failed' || msg.type === 'nessie:external-auth-ack-failed') {
+      if (Number.isSafeInteger(msg.id) && externalAuthDeliveries.current.head()?.id === msg.id) {
+        reportMobileFault(msg.type === 'nessie:external-auth-callback-failed'
+          ? 'auth_callback_failed' : 'auth_ack_failed')
+      }
+      return
+    }
+    if (msg.type === 'nessie:external-auth-delivered' && !Number.isSafeInteger(msg.id)) {
+      reportMobileFault('auth_ack_failed')
       return
     }
     receiveNativeLocale(msg)
@@ -326,7 +362,8 @@ const Shell = (): React.JSX.Element => {
       reconcileNativeAttention: async (total) => reconcileNativeAttentionPresentation(total),
       replayPendingPushPath,
       endNativeVoiceCall: () => void endNativeVoiceCall().catch(() => undefined),
-      runExternalAuth,
+      runExternalAuth: (url, state) => runExternalAuth(url, state)
+        .catch((error) => reportMobileFault('auth_callback_failed', error)),
       runScript,
       setAppIcon: changeAppIcon,
       setNativeVoiceCallMuted: (muted) => void setNativeVoiceCallMuted(muted).catch(() => undefined),
@@ -371,6 +408,10 @@ const Shell = (): React.JSX.Element => {
     return disposition === 'allow'
   }
 
+  if (bootRecovery.recoveryExhausted) {
+    return <MobileRecoveryView copy={nativeCopy.recovery} onRetry={bootRecovery.fullRefreshWebView} />
+  }
+
   return (
     <NativeShellFrame blurTargetRef={blurTargetRef} currentPath={currentPath}
       dismissCreationMenuVersion={dismissCreationMenuVersion} display={display} index={index}
@@ -384,15 +425,18 @@ const Shell = (): React.JSX.Element => {
           formFactor={nativeFormFactor}
           initialPushPathResolved={initialPushPathResolved}
           nativeAppForeground={nativeAppForeground}
-          onError={bootRecovery.recoverBlankWebView}
-          onHttpError={bootRecovery.recoverBlankWebView}
+          onError={bootRecovery.onError}
+          onHttpError={bootRecovery.onHttpError}
           onLoadEnd={() => { flushExternalAuthDelivery(); bootRecovery.noteLoadEnd() }}
           onLoadStart={() => {
             dispatchScreenBar({ kind: 'document-start' })
             bootRecovery.noteLoadStart()
           }}
           onMessage={onMessage}
-          onRenderProcessGone={bootRecovery.remountWebView}
+          onContentProcessDidTerminate={() => bootRecovery.recoverRenderer('terminated')}
+          onRenderProcessGone={({ nativeEvent }) => {
+            bootRecovery.recoverRenderer(nativeEvent.didCrash ? 'crash' : 'killed')
+          }}
           onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
           pendingPushPath={pendingPushPath}
           platform={Platform.OS}
@@ -409,7 +453,7 @@ const Shell = (): React.JSX.Element => {
 export default function App(): React.JSX.Element {
   return (
     <SafeAreaProvider>
-      <Shell />
+      <MobileRecoveryBoundary><Shell /></MobileRecoveryBoundary>
     </SafeAreaProvider>
   )
 }

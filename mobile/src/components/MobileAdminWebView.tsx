@@ -1,6 +1,8 @@
 import type { RefObject } from 'react'
 import WebView from 'react-native-webview'
 import type {
+  WebViewTerminatedEvent,
+  WebViewRenderProcessGoneEvent,
   ShouldStartLoadRequest,
   WebViewErrorEvent,
   WebViewHttpErrorEvent,
@@ -28,7 +30,8 @@ type Props = {
   onLoadEnd: () => void
   onLoadStart: () => void
   onMessage: (event: WebViewMessageEvent) => void
-  onRenderProcessGone: () => void
+  onContentProcessDidTerminate: (event: WebViewTerminatedEvent) => void
+  onRenderProcessGone: (event: WebViewRenderProcessGoneEvent) => void
   onShouldStartLoadWithRequest: (request: ShouldStartLoadRequest) => boolean
   pendingPushPath: string | null
   platform: string
@@ -52,6 +55,7 @@ export const MobileAdminWebView = ({
   onLoadEnd,
   onLoadStart,
   onMessage,
+  onContentProcessDidTerminate,
   onRenderProcessGone,
   onShouldStartLoadWithRequest,
   pendingPushPath,
@@ -91,7 +95,7 @@ export const MobileAdminWebView = ({
       // navigation away from the admin must not inherit the microphone.
       mediaCapturePermissionGrantType="grantIfSameHostElsePrompt"
       mediaPlaybackRequiresUserAction={false}
-      onContentProcessDidTerminate={() => webRef.current?.reload()}
+      onContentProcessDidTerminate={onContentProcessDidTerminate}
       onError={onError}
       onHttpError={onHttpError}
       onLoadEnd={() => {

@@ -1,18 +1,44 @@
 import Foundation
 
+enum VoiceCallFault: String {
+    case connection
+    case audio
+    case controller
+
+    /// Only send an unexpected fault classification across the bridge.
+    static func unexpected(_ error: Error, during fault: Self) -> Self? {
+        if error is CancellationError { return nil }
+        if case .microphoneDenied? = error as? VoiceCallError { return nil }
+        if case .http(let status, _, _)? = error as? NessieVoiceApiError,
+           (400..<500).contains(status) { return nil }
+        let native = error as NSError
+        if native.domain == NSURLErrorDomain,
+           [NSURLErrorCancelled, NSURLErrorNotConnectedToInternet,
+            NSURLErrorNetworkConnectionLost, NSURLErrorDataNotAllowed].contains(native.code) {
+            return nil
+        }
+        return fault
+    }
+}
+
 /// Why a call stopped, in the words the person gets.
 enum AgentCallEndReason {
     /// The conversation ended on its own — the socket closed for good.
     case remoteEnded
     /// A server-enforced ceiling was reached. Not a failure; say so plainly.
     case limitReached(String)
-    case failed(String)
+    case failed(String, fault: VoiceCallFault?)
+
+    var fault: VoiceCallFault? {
+        if case .failed(_, let fault) = self { return fault }
+        return nil
+    }
 
     var message: String? {
         switch self {
         case .remoteEnded: return nil
         case .limitReached(let text): return text
-        case .failed(let text): return text
+        case .failed(let text, _): return text
         }
     }
 }

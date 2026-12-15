@@ -11,10 +11,10 @@ enum VoiceLog {
     private static let logger = Logger(subsystem: "works.nessie.voice", category: "call")
 
     static func shape(_ message: String) {
-        logger.debug("\(message, privacy: .public)")
+        logger.debug("\(message, privacy: .private)")
     }
 
     static func failure(_ message: String) {
-        logger.error("\(message, privacy: .public)")
+        logger.error("\(message, privacy: .private)")
     }
 }

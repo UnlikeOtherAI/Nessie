@@ -38,7 +38,7 @@ final class GeminiLiveClient: NSObject, URLSessionWebSocketDelegate {
         case modelSpeakingChanged(Bool)
         case turnComplete
         case usage([String: Any])
-        case failed(String)
+        case failed(String, VoiceCallFault?)
         case disconnected
     }
 
