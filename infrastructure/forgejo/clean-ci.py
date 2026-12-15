@@ -6,6 +6,7 @@ Runs after every merge and every ten minutes (nessie-ci-clean.timer).
 import json
 import os
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -19,6 +20,11 @@ DATABASE = "/srv/forgejo/data/gitea/gitea.db"
 CACHE = Path("/var/cache/nessie-forgejo/shared")
 LOCAL_CACHE = Path("/var/cache/nessie-forgejo/local")
 LOCAL_CACHE_MAX_AGE_S = 7 * 24 * 3600
+STAGING_MAX_AGE_S = 2 * 3600
+KEEP_WORKSPACES = 4
+KEEP_PRISMA = 5
+KEEP_TSBUILDINFO = 8
+ATOMIC_BUILDX_DIRS = {"buildx-app", "buildx-admin", "buildx-web"}
 DISPATCH = "/run/lock/nessie-ci-dispatch"  # run-ci-job.sh claims a job under this lock
 REGISTRY = "build1.unlikeotherai.com"
 PACKAGES = "http://127.0.0.1:3000/api/v1/packages/UnlikeOtherAI"
@@ -137,28 +143,102 @@ def clean_cache(since, running):
         clean_local_cache(LOCAL_CACHE, time.time() - LOCAL_CACHE_MAX_AGE_S)
 
 
-def clean_local_cache(root, cutoff_ts):
-    """Prune host-mounted Turbo / V8 compile / tsbuildinfo cache files untouched past cutoff_ts."""
-    if not root.exists():
-        return
-    freed = count = 0
-    for path in sorted(root.rglob("*"), reverse=True):
+def _rm_path(path):
+    if path.is_dir() and not path.is_symlink():
+        shutil.rmtree(path, ignore_errors=True)
+    else:
+        path.unlink(missing_ok=True)
+
+
+def _prune_keep_newest(directory, match_fn, keep, stale_tmp_cutoff):
+    """Keep the newest `keep` matching entries and remove stale `.tmp-*` leftovers."""
+    if not directory.is_dir():
+        return 0
+    removed = 0
+    matched = []
+    for child in directory.iterdir():
         try:
-            st = path.stat()
+            mtime = child.stat().st_mtime
         except FileNotFoundError:
             continue
-        if path.is_file() and max(st.st_mtime, st.st_atime) < cutoff_ts:
-            freed += st.st_size
-            count += 1
+        if child.name.startswith(".tmp-") and mtime < stale_tmp_cutoff:
+            removed += 1
             if not DRY_RUN:
-                path.unlink(missing_ok=True)
-        elif path.is_dir() and path.parent != root:
+                _rm_path(child)
+        elif match_fn(child):
+            matched.append((mtime, child))
+    matched.sort(key=lambda item: item[0], reverse=True)
+    for _, stale in matched[keep:]:
+        removed += 1
+        if not DRY_RUN:
+            _rm_path(stale)
+    return removed
+
+
+def clean_local_cache(root, cutoff_ts, now_ts=None):
+    """Prune host-mounted caches safely without corrupting atomic unpacked workspaces or BuildKit dirs."""
+    if not root.exists():
+        return
+    now_ts = time.time() if now_ts is None else now_ts
+    stale_tmp_cutoff = now_ts - STAGING_MAX_AGE_S
+    removed_dirs = 0
+
+    # 1. Remove orphaned BuildKit staging dirs (`buildx-*-new-*`) left by cancelled/crashed runs.
+    for child in root.iterdir():
+        if re.match(r"^buildx-.+-new-", child.name):
             try:
-                if not any(path.iterdir()) and not DRY_RUN:
-                    path.rmdir()
-            except OSError:
+                if child.stat().st_mtime < stale_tmp_cutoff:
+                    removed_dirs += 1
+                    if not DRY_RUN:
+                        _rm_path(child)
+            except FileNotFoundError:
                 pass
-    print(f"local-cache: {'would delete' if DRY_RUN else 'deleted'} {count} file(s), {freed >> 20} MiB")
+
+    # 2. Atomic caches: prune whole entries by recency, never individual files inside them.
+    ws_dir = root / "workspaces"
+    if ws_dir.is_dir():
+        removed_dirs += _prune_keep_newest(
+            ws_dir, lambda p: p.is_dir() and p.name.startswith("unpacked-v2-"), KEEP_WORKSPACES, stale_tmp_cutoff
+        )
+        for legacy in ws_dir.glob("ws-*.tar"):
+            removed_dirs += 1
+            if not DRY_RUN:
+                _rm_path(legacy)
+
+    removed_dirs += _prune_keep_newest(
+        root / "prisma", lambda p: p.is_file() and p.name.startswith("prisma-v1-"), KEEP_PRISMA, stale_tmp_cutoff
+    )
+    removed_dirs += _prune_keep_newest(
+        root / "tsbuildinfo",
+        lambda p: p.is_dir() and p.name != "latest" and not p.name.startswith(".tmp-"),
+        KEEP_TSBUILDINFO,
+        stale_tmp_cutoff,
+    )
+
+    # 3. File-level caches (`turbo`, `compile-cache`, `pnpm-store`): prune files untouched past cutoff_ts.
+    freed = count = 0
+    for bucket in ("turbo", "compile-cache", "pnpm-store"):
+        bucket_dir = root / bucket
+        if not bucket_dir.is_dir():
+            continue
+        for path in sorted(bucket_dir.rglob("*"), reverse=True):
+            try:
+                st = path.lstat()
+            except FileNotFoundError:
+                continue
+            if path.is_file() and max(st.st_mtime, st.st_atime) < cutoff_ts:
+                freed += st.st_size
+                count += 1
+                if not DRY_RUN:
+                    path.unlink(missing_ok=True)
+            elif path.is_dir() and not path.is_symlink():
+                try:
+                    if not any(path.iterdir()) and not DRY_RUN:
+                        path.rmdir()
+                except OSError:
+                    pass
+    action = "would delete" if DRY_RUN else "deleted"
+    print(f"local-cache: {action} {removed_dirs} stale store(s) and {count} file(s), {freed >> 20} MiB")
 
 
 def clean_registry():

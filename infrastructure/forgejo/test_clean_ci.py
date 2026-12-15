@@ -1,10 +1,14 @@
 import json
+import os
 import runpy
+import tempfile
 import unittest
 from pathlib import Path
 
 clean = runpy.run_path(str(Path(__file__).with_name("clean-ci.py")))
-entries, unused, expired = clean["entries"], clean["unused"], clean["expired"]
+entries, unused, expired, clean_local_cache = (
+    clean["entries"], clean["unused"], clean["expired"], clean["clean_local_cache"]
+)
 SINCE = 1_000
 
 
@@ -56,6 +60,65 @@ class Registry(unittest.TestCase):
         channel = [version("nessie-deployment", "verified-main", 1)]
         gone = expired(tags + parts + few + channel)
         self.assertEqual([item["version"] for item in gone], [tags[0]["version"], tags[1]["version"], parts[0]["version"]])
+
+
+class LocalCache(unittest.TestCase):
+    def test_prunes_atomic_stores_staging_dirs_and_stale_files_without_corrupting_active_caches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            now = 1_000_000
+            old = now - 10 * 24 * 3600
+            stale_tmp = now - 3 * 3600
+
+            # Active buildx cache must never have individual blobs deleted even if older than 7 days.
+            buildx_blob = root / "buildx-app" / "blobs" / "sha256" / "abc"
+            buildx_blob.parent.mkdir(parents=True)
+            buildx_blob.write_text("blob")
+            os.utime(buildx_blob, (old, old))
+
+            # Orphaned buildx staging dir older than 2h is removed.
+            orphan = root / "buildx-app-new-123"
+            orphan.mkdir()
+            (orphan / "partial").write_text("x")
+            os.utime(orphan, (stale_tmp, stale_tmp))
+
+            # Workspaces: keep 4 newest unpacked-v2 dirs, remove 5th + legacy ws-*.tar + stale .tmp-*.
+            ws = root / "workspaces"
+            ws.mkdir()
+            for i in range(5):
+                d = ws / f"unpacked-v2-{i}"
+                d.mkdir()
+                f = d / "node_modules.marker"
+                f.write_text("ok")
+                os.utime(f, (old, old))  # old file inside active workspace must NOT be unlinked
+                os.utime(d, (now - (5 - i) * 100, now - (5 - i) * 100))
+            legacy = ws / "ws-old.tar"
+            legacy.write_text("legacy")
+            ws_tmp = ws / ".tmp-unpacked-v2-crash"
+            ws_tmp.mkdir()
+            os.utime(ws_tmp, (stale_tmp, stale_tmp))
+
+            # Turbo file-level cache: prune >7d file, keep fresh file.
+            turbo = root / "turbo"
+            turbo.mkdir()
+            old_t = turbo / "old.tar.zst"
+            fresh_t = turbo / "fresh.tar.zst"
+            old_t.write_text("old")
+            fresh_t.write_text("fresh")
+            os.utime(old_t, (old, old))
+            os.utime(fresh_t, (now - 60, now - 60))
+
+            clean_local_cache(root, now - 7 * 24 * 3600, now_ts=now)
+
+            self.assertTrue(buildx_blob.exists())
+            self.assertFalse(orphan.exists())
+            self.assertFalse((ws / "unpacked-v2-0").exists())
+            for i in range(1, 5):
+                self.assertTrue((ws / f"unpacked-v2-{i}" / "node_modules.marker").exists())
+            self.assertFalse(legacy.exists())
+            self.assertFalse(ws_tmp.exists())
+            self.assertFalse(old_t.exists())
+            self.assertTrue(fresh_t.exists())
 
 
 if __name__ == "__main__":

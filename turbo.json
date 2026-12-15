@@ -125,7 +125,14 @@
     "test:t3-session-declarations": { "dependsOn": ["prepare:engine"], "cache": false },
     "test:t3-session-engine-browser": { "dependsOn": ["build"], "cache": false,
       "env": ["T3_SESSION_BROWSER_EXECUTABLE"] },
-    "@nessie/t3-session-source#test": { "dependsOn": ["build"], "cache": false },
+    "@nessie/t3-session-source#test": {
+      "dependsOn": ["build"],
+      "inputs": ["$TURBO_DEFAULT$", "../../LICENSE", "../../pnpm-lock.yaml",
+        "../../packaging/session-engine/**", "../../patches/t3-session/**",
+        "../../src/t3-session/requests/**",
+        "!../../packaging/session-engine/node_modules/**", "!../../packaging/session-engine/.artifacts/**"],
+      "outputs": []
+    },
     "test:github-ci": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:local-cli-engines": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:super-users": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
