@@ -72,7 +72,7 @@ test('a failed drain captures a fatal event and flushes before exiting', async (
     dsn: undefined,
     component: 'gateway',
     surface: 'gateway',
-    onEvent: (event) => order.push(`${event.level}:${event.tags?.fault_code}`),
+    onEvent: (event) => order.push(`${event.level}:${String(event.tags?.fault_code)}`),
   })
   reporter.flush = async (timeoutMs) => {
     assert.ok(timeoutMs !== undefined && timeoutMs > 0 && timeoutMs <= 1_500)
