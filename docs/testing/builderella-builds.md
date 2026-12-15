@@ -71,6 +71,8 @@ diagnosis. Machines that stop reporting have no live availability.
   `&builds=none`, `&builds=readonly`, and `&builds=changed`. The existing
   `pnpm --filter @nessie/admin test:e2e:dev` journey exercises phone and desktop
   under fixture transport. No fixture stop reaches a controller.
+- The DB-free `pnpm exec turbo run test:dev-builds --filter=@nessie/executor-manage`
+  gate checks projection, evidence, grants and the stop dispatch with a disposable controller double.
 - Run the Turbo test:dev-machines gate with an isolated DATABASE_URL for
   @nessie/executor-manage and @nessie/api. Run the MCP registry and skill
   checks in the API MCP suite.

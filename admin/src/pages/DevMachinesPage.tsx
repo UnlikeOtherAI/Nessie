@@ -47,7 +47,7 @@ export const DevMachinesPage = () => {
       <PageBody className={noComputers ? SETUP_DOORWAY_BODY_CLASS : undefined}>
         <div className="grid min-w-0 gap-6">
             <TabBar ariaLabel={t('machines.views')}
-              items={VIEWS.map(value => ({ value, label: t(`machines.view.${value}`) }))}
+              items={VIEWS.map(value => ({ value, label: value === 'builds' ? t('machines.columns.builds') : t(`machines.view.${value}`) }))}
               onChange={setView} value={view} />
             {view === 'builds' ? <DevBuildsTab /> : noComputers ? <DevComputerDoorway />
               : view === 'monitor' ? <ComputersDashboard /> : (

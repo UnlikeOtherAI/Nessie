@@ -827,7 +827,6 @@
     "views": "Co zobrazit o strojích",
     "view": {
       "capacity": "Kapacita",
-      "builds": "Buildy",
       "monitor": "Živá zátěž"
     },
     "loading": "Načítají se stroje…",

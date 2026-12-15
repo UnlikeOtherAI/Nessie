@@ -4,7 +4,7 @@ import test from 'node:test'
 import { BellaConnections, BellaFleet, BellaJob, DevBuildSchema, DevBuildStopInput } from '@nessie/schemas'
 import { BuildObservations, signs } from '../src/build-observations.js'
 import { projectJob, projectWorkers, stopProof, type BuildScope } from '../src/build-projection.js'
-import { stopReceipt } from '../src/dev-builds.js'
+import { dispatchStop, stopReceipt } from '../src/build-control.js'
 
 const id = (prefix: string) => prefix + '_' + randomUUID().replaceAll('-', '')
 const computerId = randomUUID(), workerId = id('mch'), principalId = id('prn'), project = id('prj')
@@ -116,4 +116,32 @@ test('offline, stale and paused workers never advertise free slots or false proo
       assert.equal(item.stop, null)
     }
   }
+})
+
+test('only a fresh confirmation for the same live attempt can send one scoped request', async () => {
+  const input = { ...visible()!.stop!, confirmed: true as const }
+  const sent: Array<[string, string | undefined]> = []
+  const client = {
+    identity: { principal_id: principalId, role: 'developer', fleet_id: config.fleetId },
+    fleet: async () => fleet,
+    job: async () => job,
+    cancel: async (id: string, key?: string) => { sent.push([id, key]); return { ...job, cancel_requested: true } },
+  }
+  for (const mismatch of [
+    { ...client, identity: { ...client.identity, role: 'viewer' } },
+    { ...client, identity: { ...client.identity, principal_id: id('prn') } },
+    { ...client, fleet: async () => ({ ...fleet, server_time: now + 46_000 }) },
+    { ...client, fleet: async () => ({ ...fleet, controller_epoch: 2 }) },
+    { ...client, job: async () => ({ ...job, attempts: [{ ...job.attempts[0]!, id: id('att') }] }) },
+    { ...client, job: async () => ({ ...job, cancel_requested: true }) },
+  ]) assert.equal(await dispatchStop(scope, mismatch, job.id, input), 'changed')
+  assert.deepEqual(sent, [])
+  assert.equal(await dispatchStop(scope, client, job.id, input), 'requested')
+  assert.deepEqual(sent, [[job.id, undefined]])
+  const shared = { ...scope, grant: { ...scope.grant, control: { ...scope.grant.control!,
+    subscriptions: [{ jobId: job.id, buildKey: 'consumer' }] } } }
+  assert.equal(await dispatchStop(shared, client, job.id, input), 'changed')
+  const proof = stopProof(shared, job, fleet.controller_epoch, now)
+  assert.equal(await dispatchStop(shared, client, job.id, { ...input, proof }), 'requested')
+  assert.deepEqual(sent, [[job.id, undefined], [job.id, 'consumer']])
 })

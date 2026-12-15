@@ -821,7 +821,6 @@
     "views": "Informations à afficher sur les machines",
     "view": {
       "capacity": "Capacité",
-      "builds": "Builds",
       "monitor": "Charge en direct"
     },
     "loading": "Chargement des machines…",

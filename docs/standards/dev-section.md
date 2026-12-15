@@ -406,7 +406,8 @@ page, shown as a web screen in the same stack, so nothing is unreachable.
   is behind; `pnpm lint:translations` checks the catalogue.
 - **Still the page's:** Dev's menu (the page's menu model, drawn by the shell's
   list like every section's), Failing CI, a session Nessie Computer runs itself,
-  New session and the live load boards.
+  New session, Live load, Builds and the build detail. The native Machines
+  segments open the web monitor and Builds even with no connected computer.
 
 ## Boundaries and where each is enforced
 

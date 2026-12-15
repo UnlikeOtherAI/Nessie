@@ -2,12 +2,12 @@ import { teamContentProjectWhere } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { DevBuildReportSchema, DevBuildStopInput, type AuthorizedActionContext, type DevBuildReport,
-  type DevBuildStop, type BellaJob } from '@nessie/schemas'
+  type DevBuildStop } from '@nessie/schemas'
 import { readDevAgentCapacity } from './dev-agent-capacity.js'
 import { machineScope, machineViewer } from './dev-machines.js'
 import { buildConnections, controller } from './builderella-controller.js'
-import { currentAttempt } from './build-observations.js'
-import { projectJob, projectWorkers, stopProof, type BuildScope } from './build-projection.js'
+import { dispatchStop } from './build-control.js'
+import { projectJob, projectWorkers, type BuildScope } from './build-projection.js'
 
 type Context = {
   db: PrismaClient
@@ -109,15 +109,6 @@ export const readDevBuilds = async (context: Context, id?: string, human = false
   }
 }
 
-export const stopReceipt = (job: BellaJob, subscription: boolean) => {
-  const attempt = currentAttempt(job)
-  if (job.phase === 'finished') {
-    if (job.outcome?.type !== 'cancelled') return 'changed'
-    return !attempt || (attempt.released_at && job.cleanup === 'released') ? 'stopped' : 'unconfirmed'
-  }
-  return job.cancel_requested ? 'requested' : subscription ? 'detached' : 'unconfirmed'
-}
-
 // Only the authenticated human HTTP route accepts a stop. Tools can point to that
 // page but cannot mint a proof or bypass the fresh confirmation.
 export const stopDevBuild = async (context: Context, id: string, input: DevBuildStop) => {
@@ -127,17 +118,7 @@ export const stopDevBuild = async (context: Context, id: string, input: DevBuild
     const control = scope?.grant.control
     if (!scope || !control || context.actor.actionContext.agentId) return 'changed'
     const client = await controller(scope.config, control.credentials)
-    if (client.identity.principal_id !== control.principalId || !['developer', 'admin'].includes(client.identity.role)) {
-      return 'changed'
-    }
-    const fleet = await client.fleet()
-    const age = fleet.server_time - input.observedAt
-    if (age < 0 || age > 45_000 || fleet.reconciling) return 'changed'
-    const job = await client.job(id)
-    const current = projectJob(scope, fleet, null, projectWorkers(scope, fleet), job, true)
-    if (!current?.stop || input.proof !== stopProof(scope, job, fleet.controller_epoch, input.observedAt)) return 'changed'
-    const key = control.subscriptions.find(s => s.jobId === job.id)?.buildKey
-    return stopReceipt(await client.cancel(id, key), !!key)
+    return await dispatchStop(scope, client, id, input)
   } catch {
     return 'unconfirmed'
   }

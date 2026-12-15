@@ -51,6 +51,7 @@ export const createDevSurfaces = (devRoot: string): Surface[] => [
   {
     depth: 2,
     identityOf: (match) => `dev-build:${match[1]}`,
+    keyScope: () => 'dev-build',
     parentOf: () => ({ label: 'Back to Machines', pathname: '/dev/machines?view=builds' }),
     pattern: /^\/dev\/builds\/([^/]+)$/,
     root: devRoot,

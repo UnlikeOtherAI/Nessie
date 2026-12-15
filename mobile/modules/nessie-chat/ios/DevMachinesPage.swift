@@ -16,6 +16,21 @@ struct DevMachinesPage: View {
 
   var body: some View {
     List {
+      Section {
+        Picker(devText("machines.views"), selection: Binding(
+          get: { "capacity" },
+          set: { view in
+            if view == "monitor" || view == "builds" { navigate("/dev/machines?view=" + view) }
+          }
+        )) {
+          Text(devText("machines.view.capacity")).tag("capacity")
+          Text(devText("machines.view.monitor")).tag("monitor")
+          Text(devText("machines.columns.builds")).tag("builds")
+        }
+        .pickerStyle(.segmented)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets())
+      }
       DevRead(
         api: api, path: "/api/v1/executors/dev/machines", loadingKey: "machines.loading", errorKey: "machines.loadError",
         revision: revision
@@ -24,19 +39,6 @@ struct DevMachinesPage: View {
         if machines.isEmpty {
           DevDoorway(navigate: navigate)
         } else {
-          Section {
-            Picker(devText("machines.views"), selection: Binding(
-              get: { "capacity" },
-              // Live load is the page's own monitor; it opens there.
-              set: { if $0 == "monitor" { navigate("/dev/machines?view=monitor") } }
-            )) {
-              Text(devText("machines.view.capacity")).tag("capacity")
-              Text(devText("machines.view.monitor")).tag("monitor")
-            }
-            .pickerStyle(.segmented)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
-          }
           ForEach(Self.groups, id: \.self) { name in
             let rows = machines.filter { group($0) == name }
             if !rows.isEmpty || name == "team" {

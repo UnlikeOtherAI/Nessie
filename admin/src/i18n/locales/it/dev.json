@@ -821,7 +821,6 @@
     "views": "Cosa mostrare sulle macchine",
     "view": {
       "capacity": "Capacità",
-      "builds": "Build",
       "monitor": "Carico in tempo reale"
     },
     "loading": "Caricamento delle macchine…",

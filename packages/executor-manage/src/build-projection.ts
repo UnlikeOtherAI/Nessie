@@ -63,7 +63,7 @@ export const stopProof = (scope: BuildScope, job: BellaJob, epoch: number, obser
 const safeLabel = (text: string) => /^[\p{L}\p{N}][\p{L}\p{N}._ -]{0,79}$/u.test(text) ? text : ''
 
 export const projectJob = (scope: BuildScope, fleet: BellaFleet, findings: BellaFindings | null,
-  workers: BuildWorker[], job: BellaJob, detail: boolean): DevBuild | null => {
+  workers: BuildWorker[], job: BellaJob, detail: boolean, observe = true): DevBuild | null => {
   const project = scope.projects.get(job.project_id)
   if (!project || !scope.grant.principalIds.includes(job.principal_id) || job.environment_id) return null
   const attempt = currentAttempt(job)
@@ -83,7 +83,7 @@ export const projectJob = (scope: BuildScope, fleet: BellaFleet, findings: Bella
   const lastStepChangeAt = Math.max(0, ...steps.map(s => s.end ?? s.start ?? 0)) || null
   const usage = !uncertain && !fleet.reconciling && findings && !kinds.has('telemetry_unavailable')
     && job.phase === 'executing' ? active?.usage : undefined
-  const history = observations.sample(JSON.stringify([scope.config.teamId, fleet.fleet_id, fleet.controller_epoch,
+  const history = !observe ? [] : observations.sample(JSON.stringify([scope.config.teamId, fleet.fleet_id, fleet.controller_epoch,
     job.id, active?.id, active?.machine_id]), usage && reportedAt ? {
     at: reportedAt, cpuMs: usage.cpu_time_ms, memory: usage.memory_current_bytes, step: lastStepChangeAt,
   } : null)

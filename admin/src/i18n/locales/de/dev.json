@@ -821,7 +821,6 @@
     "views": "Was zu den Rechnern angezeigt wird",
     "view": {
       "capacity": "Kapazität",
-      "builds": "Builds",
       "monitor": "Live-Last"
     },
     "loading": "Rechner werden geladen…",

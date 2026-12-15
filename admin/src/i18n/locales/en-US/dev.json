@@ -821,7 +821,6 @@
     "views": "What to show about the machines",
     "view": {
       "capacity": "Capacity",
-      "builds": "Builds",
       "monitor": "Live load"
     },
     "loading": "Loading the machines…",
