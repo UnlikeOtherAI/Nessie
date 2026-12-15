@@ -4,7 +4,7 @@ import * as Notifications from 'expo-notifications'
 import type { DevicePushToken } from 'expo-notifications'
 import { Platform } from 'react-native'
 import { reportMobileFault } from './error-reporting'
-import { pathFromNotificationResponse } from './push-response'
+import { createPushTapConsumer, pushResponseKey } from './push-response'
 
 const CALL_PUSH_CATEGORY = 'incoming-calls'
 const CALL_PUSH_PROTOCOL_VERSION = '1'
@@ -185,20 +185,20 @@ export const subscribeToCallPushCancellation = (): (() => void) => {
   return () => subscription.remove()
 }
 
-/**
- * Claims the notification which launched the process before the WebView is
- * created. The response persists in Expo until cleared, so consume it exactly
- * once instead of reopening an old conversation on a later app launch.
- */
-export const takeInitialPushNavigationPath = async (): Promise<string | null> => {
-  const response = await Notifications.getLastNotificationResponseAsync()
-  if (!response) return null
+const consumePushResponse = createPushTapConsumer((key) => {
+  try {
+    // A delayed listener must not clear a newer response it never claimed.
+    if (pushResponseKey(Notifications.getLastNotificationResponse()) === key) {
+      Notifications.clearLastNotificationResponse()
+    }
+  } catch (error) {
+    reportMobileFault('push_clear_failed', error)
+  }
+})
 
-  const path = pathFromNotificationResponse(response)
-  await Notifications.clearLastNotificationResponseAsync()
-    .catch((error) => reportMobileFault('push_clear_failed', error))
-  return path
-}
+/** Claim the notification that launched the process before creating the WebView. */
+export const takeInitialPushNavigationPath = (): string | null =>
+  consumePushResponse(Notifications.getLastNotificationResponse())
 
 /**
  * Delivers foreground notification taps to the WebView shell as internal SPA
@@ -209,7 +209,7 @@ export const subscribeToPushNavigation = (
   navigate: (path: string) => void,
 ): (() => void) => {
   const handleResponse = (response: Notifications.NotificationResponse): void => {
-    const path = pathFromNotificationResponse(response)
+    const path = consumePushResponse(response)
     if (path) navigate(path)
   }
 

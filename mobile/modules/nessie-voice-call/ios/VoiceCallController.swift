@@ -44,9 +44,25 @@ struct VoiceCallSnapshot {
 final class VoiceCallSnapshotBox: @unchecked Sendable {
     private let lock = NSLock()
     private var value: [String: Any] = VoiceCallSnapshot.idle.dictionary
+    private var pendingFaults: [(id: String, code: String)] = []
 
     func read() -> [String: Any] { lock.withLock { value } }
-    func write(_ next: [String: Any]) { lock.withLock { value = next } }
+    func write(_ next: VoiceCallSnapshot) {
+        lock.withLock {
+            value = next.dictionary
+            if next.phase == "failed", let code = next.fault {
+                pendingFaults.append((id: UUID().uuidString, code: code))
+            }
+        }
+    }
+
+    func readFaults() -> [[String: String]] {
+        lock.withLock { pendingFaults.map { ["id": $0.id, "code": $0.code] } }
+    }
+
+    func acknowledgeFault(_ id: String) {
+        lock.withLock { pendingFaults.removeAll { $0.id == id } }
+    }
 }
 
 /// Deliberately outside the main-actor-isolated controller: the whole point of
@@ -68,6 +84,9 @@ final class VoiceCallController {
 
     /// The state a freshly loaded JS bundle reads before it can subscribe.
     nonisolated static var currentSnapshot: [String: Any] { latestVoiceCallSnapshot.read() }
+    nonisolated static var pendingFaults: [[String: String]] { latestVoiceCallSnapshot.readFaults() }
+
+    nonisolated static func acknowledgeFault(_ id: String) { latestVoiceCallSnapshot.acknowledgeFault(id) }
 
     private var coordinator: AgentCallCoordinator?
     private var session: VoiceCallSession?
@@ -97,8 +116,8 @@ final class VoiceCallController {
         do {
             try await coordinator.call(displayName: agentName)
         } catch {
-            teardown()
-            throw error
+            // CallKit transaction failure already published terminal state.
+            return
         }
     }
 
@@ -134,7 +153,7 @@ final class VoiceCallController {
 
     private func publish() {
         let snapshot = snapshot()
-        latestVoiceCallSnapshot.write(snapshot.dictionary)
+        latestVoiceCallSnapshot.write(snapshot)
         onSnapshot?(snapshot)
         // The call is over and reported; drop the objects so the next call
         // starts clean rather than inheriting a finished coordinator.
@@ -144,10 +163,8 @@ final class VoiceCallController {
     }
 
     private func teardown() {
-        // The failure has already gone out as an event by the time this runs.
-        // What a *later* reader must see is that there is no call, so the box
-        // goes back to idle rather than keeping a stale error alive.
-        latestVoiceCallSnapshot.write(VoiceCallSnapshot.idle.dictionary)
+        // Drop the call details while the box retains unacknowledged fault codes.
+        latestVoiceCallSnapshot.write(.idle)
         session?.onChange = nil
         coordinator?.onChange = nil
         session = nil

@@ -116,3 +116,28 @@ test('native delivery queue stays bounded across WebView reloads', () => {
   queue.enqueue('three')
   assert.deepEqual(queue.head(), second)
 })
+
+test('a lost acknowledgement expires after delivery and the next result is injected', (context) => {
+  context.mock.timers.enable({ apis: ['setTimeout'] })
+  const queue = createNativeExternalAuthDeliveryQueue(4, 100)
+  const first = queue.enqueue('first')
+  const second = queue.enqueue('second')
+  const injected: string[] = []
+  const flush = () => flushNativeExternalAuthDelivery(queue, (script) => injected.push(script))
+  queue.subscribe(flush)
+
+  context.mock.timers.tick(100)
+  assert.equal(queue.head(), first)
+  flush()
+  context.mock.timers.tick(60)
+  flush()
+  context.mock.timers.tick(40)
+  assert.equal(queue.head(), second)
+  assert.equal(injected.at(-1), nativeExternalAuthDeliveryScript(second))
+
+  queue.acknowledge(first.id)
+  assert.equal(queue.head(), second)
+  queue.acknowledge(second.id)
+  context.mock.timers.tick(100)
+  assert.equal(queue.head(), null)
+})
