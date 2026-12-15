@@ -247,6 +247,19 @@ longer used it. Turbo outputs and image layers follow the same rule. Each
 image also keeps its newest layer index and every layer that index names,
 whatever their age.
 
+For post-merge `publish-images.yml` builds on build-1,
+`scripts/buildkit-local-cache.mjs` fingerprints each image's reusable base and
+dependency inputs (`Dockerfile.<name>`, workspace manifests/lockfile/patches,
+`api/prisma/`, and nginx assets) into `.nessie-base-key` inside the host NVMe
+`buildx-<name>` cache. When the active cache already matches that fingerprint,
+the build keeps `cache-from` and skips `cache-to` export and rotation. When a
+base refresh is needed, multi-stage `admin`/`web` caches store uncompressed
+builder layers while exporting standard `tar+gzip` (`compression-level=1`)
+final image tarballs, single-stage `app` exports `gzip` level 1, BuildKit
+provenance/SBOM attestations are disabled, and `actions/upload-artifact@v4`
+uses `compression-level: 0` so already-compressed `image.tar` archives skip
+redundant deflate/inflate on upload and in `production/publish.py`.
+
 `clean-ci.py` applies the cache, registry and host rules. The queue starts it
 after every merge, and `nessie-ci-clean.timer` every ten minutes. It deletes
 cache entries only while no job runs, so it mostly does that part right after

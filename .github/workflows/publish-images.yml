@@ -112,17 +112,12 @@ jobs:
             echo "TURBO_TEAM=nessie" >> "$GITHUB_ENV"
             echo "TURBO_TOKEN=$token" >> "$GITHUB_ENV"
             echo "enabled=true" >> "$GITHUB_OUTPUT"
-            mkdir -p "/cache/nessie-ci/buildx-${{ matrix.name }}"
-            if [ -f "/cache/nessie-ci/buildx-${{ matrix.name }}/index.json" ]; then
-              echo "cache_from=type=local,src=/cache/nessie-ci/buildx-${{ matrix.name }}" >> "$GITHUB_OUTPUT"
-            else
-              echo "cache_from=" >> "$GITHUB_OUTPUT"
-            fi
-            echo "cache_to=type=local,dest=/cache/nessie-ci/buildx-${{ matrix.name }}-new-${{ github.run_id }},mode=max" >> "$GITHUB_OUTPUT"
+            node scripts/buildkit-local-cache.mjs prepare "${{ matrix.name }}" /cache/nessie-ci "$RUNNER_TEMP/image.tar"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "cache_from=type=gha,scope=${{ matrix.name }}" >> "$GITHUB_OUTPUT"
             echo "cache_to=type=gha,mode=max,scope=${{ matrix.name }},ignore-error=true" >> "$GITHUB_OUTPUT"
+            node scripts/buildkit-local-cache.mjs output-spec "${{ matrix.name }}" "$RUNNER_TEMP/image.tar"
           fi
 
       # Fallback Turbo remote cache when host NVMe cache is not mounted (GitHub).
@@ -140,6 +135,7 @@ jobs:
           driver-opts: network=host
 
       - name: Build ${{ matrix.name }} image
+        id: image
         if: needs.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused != 'true'
         uses: docker/build-push-action@v6
         env:
@@ -148,11 +144,13 @@ jobs:
           context: .
           file: ${{ matrix.dockerfile }}
           push: false
+          provenance: false
+          sbom: false
           network: host
           allow: network.host
           tags: nessie-ci-${{ matrix.name }}:${{ github.sha }}
           labels: org.opencontainers.image.revision=${{ github.sha }}
-          outputs: type=docker,dest=${{ runner.temp }}/image.tar
+          outputs: ${{ steps.local_cache.outputs.image_output }}
           build-args: |
             ${{ matrix.build-args }}
             TURBO_CONCURRENCY=${{ env.COMPILERS }}
@@ -172,21 +170,32 @@ jobs:
       - name: Promote BuildKit NVMe cache and stop local Turbo server
         if: always() && steps.local_cache.outputs.enabled == 'true'
         shell: bash
+        env:
+          CACHE_DIR: ${{ steps.local_cache.outputs.directory }}
+          CACHE_EXPORT: ${{ steps.local_cache.outputs.export_directory }}
+          BASE_KEY: ${{ steps.local_cache.outputs.base_key }}
+          IMAGE_OUTCOME: ${{ steps.image.outcome }}
         run: |
           if [ -f "$RUNNER_TEMP/local-turbo-cache.pid" ]; then
             kill "$(cat "$RUNNER_TEMP/local-turbo-cache.pid")" 2>/dev/null || true
           fi
-          new_dir="/cache/nessie-ci/buildx-${{ matrix.name }}-new-${{ github.run_id }}"
-          cur_dir="/cache/nessie-ci/buildx-${{ matrix.name }}"
-          if [ -d "$new_dir" ] && [ -f "$new_dir/index.json" ]; then
-            rm -rf "${cur_dir}.old"
-            [ -d "$cur_dir" ] && mv "$cur_dir" "${cur_dir}.old" || true
-            mv "$new_dir" "$cur_dir"
-            rm -rf "${cur_dir}.old"
+          if [ -z "$CACHE_DIR" ] || [ -z "$CACHE_EXPORT" ]; then
+            exit 0
+          fi
+          if [ "$IMAGE_OUTCOME" = success ] && [ -d "$CACHE_EXPORT" ] && [ -f "$CACHE_EXPORT/index.json" ]; then
+            node scripts/buildkit-local-cache.mjs stamp "$CACHE_EXPORT" "$BASE_KEY"
+            rm -rf "${CACHE_DIR}.old"
+            [ -d "$CACHE_DIR" ] && mv "$CACHE_DIR" "${CACHE_DIR}.old" || true
+            mv "$CACHE_EXPORT" "$CACHE_DIR"
+            rm -rf "${CACHE_DIR}.old"
           else
-            rm -rf "$new_dir"
+            rm -rf "$CACHE_EXPORT"
           fi
 
+      # `image.tar` layers are already gzip-compressed (deflate level 1 saved
+      # 0.04%–0.67% on Build1 run #3007 while burning CPU on upload and in
+      # `publish.py`'s zip extraction). Store uncompressed in the zip envelope
+      # while preserving the exact `application/zip` + `image.tar` contract.
       - name: Save production image for gated promotion
         uses: actions/upload-artifact@v4
         with:
@@ -194,5 +203,5 @@ jobs:
           path: ${{ runner.temp }}/image.tar
           if-no-files-found: error
           overwrite: true
-          compression-level: 1
+          compression-level: 0
           retention-days: 3

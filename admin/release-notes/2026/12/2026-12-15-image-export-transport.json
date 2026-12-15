@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Speed up production image BuildKit caching and artifact transport",
+  "changes": [
+    "Internal CI optimization with no visible product effect: skip redundant BuildKit local cache exports on base-unchanged builds, use fast layer export compression with uncompressed multi-stage builder caches, and store precompressed image tarballs at zip level 0."
+  ]
+}
