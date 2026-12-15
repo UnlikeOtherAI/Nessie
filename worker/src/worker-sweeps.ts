@@ -412,13 +412,16 @@ const runnerHeartbeatInterval = setInterval(async () => {
   }
 }, 30_000)
 
+const executionLeaseFailures = new Set<string>()
+let executionLeaseSweepInFlight = false
 const executionLeaseSweepInterval = setInterval(async () => {
-  if (abortSignal.aborted) {
+  if (executionLeaseSweepInFlight || abortSignal.aborted) {
     return
   }
 
+  executionLeaseSweepInFlight = true
   try {
-    await expireExecutionLeases(prisma)
+    await expireExecutionLeases(prisma, executionLeaseFailures)
     // Ordered after the expiry on purpose: a runner is only collectable once
     // its leases are terminal, so expiring first is what lets the next pass
     // take the runner an hour-dead process left behind.
@@ -426,6 +429,8 @@ const executionLeaseSweepInterval = setInterval(async () => {
   } catch (error) {
     captureWorkerFault(error, 'sweep', 'execution_leases_failed')
     console.error('[worker.execution-leases] reconcile failed', error)
+  } finally {
+    executionLeaseSweepInFlight = false
   }
 }, 15_000)
 

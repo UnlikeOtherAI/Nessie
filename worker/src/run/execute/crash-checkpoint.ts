@@ -286,7 +286,9 @@ export const createCrashCheckpointWriter = (
         }
         return written > 0
       } catch (error) {
-        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && (
+          error.code === 'P2003' || (error.code === 'P2010' && error.meta?.code === '23503')
+        )) {
           // The run or its task is gone (cascade delete mid-run). Nothing to
           // resume, and nothing worth a stack trace.
           return false
