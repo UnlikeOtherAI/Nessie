@@ -15,6 +15,7 @@ const SEND_TIMEOUT: Duration = Duration::from_secs(2);
 const DEDUPE_WINDOW: Duration = Duration::from_secs(300);
 const RATE_WINDOW: Duration = Duration::from_secs(60);
 const RATE_LIMIT: usize = 12;
+const PANIC_RATE_LIMIT: usize = 4;
 const MAX_KEYS: usize = 64;
 
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
@@ -44,26 +45,27 @@ struct Fault {
     os_code: Option<i32>,
 }
 
-type FaultKey = (Component, &'static str, &'static str);
+type PanicSite = (&'static str, u64);
 
-#[derive(Default)]
-struct Limiter {
-    last_sent: HashMap<FaultKey, Instant>,
+struct Limiter<K> {
+    last_sent: HashMap<K, Instant>,
 }
 
-impl Limiter {
-    fn allow(&mut self, fault: Fault, now: Instant) -> bool {
+impl<K> Default for Limiter<K> {
+    fn default() -> Self {
+        Self { last_sent: HashMap::new() }
+    }
+}
+
+impl<K: Eq + std::hash::Hash> Limiter<K> {
+    fn allow(&mut self, key: K, now: Instant, rate: usize) -> bool {
         self.last_sent
             .retain(|_, sent| now.duration_since(*sent) < DEDUPE_WINDOW);
-        let key = (fault.component, fault.stage, fault.code);
         if self.last_sent.contains_key(&key)
             || self.last_sent.len() >= MAX_KEYS
-            || self
-                .last_sent
-                .values()
+            || self.last_sent.values()
                 .filter(|sent| now.duration_since(**sent) < RATE_WINDOW)
-                .count()
-                >= RATE_LIMIT
+                .count() >= rate
         {
             return false;
         }
@@ -75,12 +77,18 @@ impl Limiter {
 thread_local! {
     // Capture and before_send run synchronously on the same thread. This is
     // the only source of fault fields; Sentry scopes and input events are untrusted.
+    static PANIC_SITE: Cell<Option<PanicSite>> = const { Cell::new(None) };
     static FAULT: Cell<Option<Fault>> = const { Cell::new(None) };
 }
 
 fn dsn(runtime: Option<&str>, compiled: Option<&str>) -> Option<Dsn> {
     let dsn = runtime.or(compiled)?.trim();
     if !dsn.starts_with("https://") {
+        return None;
+    }
+    let url = reqwest::Url::parse(dsn).ok()?;
+    let authority = dsn.strip_prefix("https://")?.split(['/','?', '#']).next()?;
+    if url.password().is_some() || authority.rsplit_once('@')?.0.contains(':') {
         return None;
     }
     let parsed: Dsn = dsn.parse().ok()?;
@@ -100,7 +108,7 @@ pub fn init(component: Component, release: &'static str) -> Option<sentry::Clien
         .https_only(true)
         .redirect(reqwest::redirect::Policy::none())
         .no_proxy()
-        .timeout(Duration::from_secs(5))
+        .timeout(Duration::from_secs(3))
         .build()
         .ok()?;
     let transport = move |options: &sentry::ClientOptions| -> Arc<dyn sentry::Transport> {
@@ -109,8 +117,9 @@ pub fn init(component: Component, release: &'static str) -> Option<sentry::Clien
             http.clone(),
         ))
     };
-    let limiter = Mutex::new(Limiter::default());
-    Some(sentry::init(
+    let faults = Mutex::new(Limiter::default());
+    let panics = Mutex::new(Limiter::default());
+    let guard = sentry::init(
         sentry::ClientOptions {
             dsn: Some(dsn),
             default_integrations: false,
@@ -125,8 +134,8 @@ pub fn init(component: Component, release: &'static str) -> Option<sentry::Clien
                     .values
                     .iter()
                     .any(|exception| exception.ty == "panic");
-                let fault = FAULT.with(Cell::get).or_else(|| {
-                    panic.then(|| Fault {
+                let fault = if panic {
+                    Some(Fault {
                         component,
                         stage: if std::thread::current().name() == Some("executor-recovery") {
                             "recovery_thread"
@@ -136,18 +145,43 @@ pub fn init(component: Component, release: &'static str) -> Option<sentry::Clien
                         code: "rust_panic",
                         os_code: None,
                     })
-                })?;
-                if fault.component != component
-                    || !limiter.lock().ok()?.allow(fault, Instant::now())
-                {
-                    return None;
-                }
-                Some(allowlisted_event(event, release, fault, panic))
+                } else {
+                    FAULT.with(Cell::get)
+                }?;
+                let now = Instant::now();
+                let (stack, site) = if panic {
+                    let stack = allowlisted_stacktrace(&event);
+                    let site = PANIC_SITE.with(Cell::get).or_else(|| {
+                        let frame = stack.as_ref()?.frames.last()?;
+                        Some((source_file(frame.filename.as_deref()?, None)?, frame.lineno?))
+                    });
+                    if !panics.lock().ok()?.allow(site, now, PANIC_RATE_LIMIT) {
+                        return None;
+                    }
+                    (stack, site)
+                } else {
+                    let key = (fault.component, fault.stage, fault.code);
+                    if fault.component != component || !faults.lock().ok()?.allow(key, now, RATE_LIMIT) {
+                        return None;
+                    }
+                    (None, None)
+                };
+                Some(allowlisted_event(event, release, fault, panic, stack, site))
             })),
             ..Default::default()
         }
         .add_integration(PanicIntegration::new()),
-    ))
+    );
+    let hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let site = info.location().and_then(|location| {
+            Some((source_file(location.file(), Some(component))?, u64::from(location.line())))
+        });
+        PANIC_SITE.with(|slot| slot.set(site));
+        hook(info);
+        PANIC_SITE.with(|slot| slot.set(None));
+    }));
+    Some(guard)
 }
 
 fn allowlisted_event(
@@ -155,6 +189,8 @@ fn allowlisted_event(
     release: &'static str,
     fault: Fault,
     panic: bool,
+    stack: Option<Stacktrace>,
+    site: Option<PanicSite>,
 ) -> Event<'static> {
     let component = fault.component.name();
     let mut clean = Event {
@@ -178,9 +214,12 @@ fn allowlisted_event(
         clean.tags.insert("os_code".into(), code.to_string());
     }
     if panic {
+        if let Some((file, line)) = site {
+            clean.fingerprint.to_mut().push(format!("{file}:{line}").into());
+        }
         clean.exception = vec![Exception {
             ty: "RustPanic".into(),
-            stacktrace: allowlisted_stacktrace(&event),
+            stacktrace: stack,
             mechanism: Some(Mechanism {
                 ty: "panic".into(),
                 handled: Some(false),
@@ -191,6 +230,32 @@ fn allowlisted_event(
         .into();
     }
     clean
+}
+
+// Only files present in the executor source tree at build time can enter an event.
+const SOURCES: &[&str] = include!(concat!(env!("OUT_DIR"), "/source-files.rs"));
+
+fn source_file(file: &str, component: Option<Component>) -> Option<&'static str> {
+    let file = file.replace('\\', "/");
+    let manifest = env!("CARGO_MANIFEST_DIR").replace('\\', "/");
+    let root = manifest.strip_suffix("/telemetry-rs")?;
+    let file = file.strip_prefix("//?/").unwrap_or(&file);
+    let root = root.strip_prefix("//?/").unwrap_or(root);
+    let absolute_prefix = format!("{root}/");
+    let relative = if let Some(path) = file.strip_prefix(&absolute_prefix) {
+        format!("executor/{path}")
+    } else if file.starts_with("src/") {
+        let directory = match component? {
+            Component::WindowsService => "service-windows",
+            Component::WindowsTray => "tray-windows/src-tauri",
+            Component::NativeHelper => "native",
+            Component::HypervBridge => "hyperv-bridge",
+        };
+        format!("executor/{directory}/{file}")
+    } else {
+        file.to_owned()
+    };
+    SOURCES.iter().copied().find(|source| *source == relative)
 }
 
 fn allowlisted_stacktrace(event: &Event<'_>) -> Option<Stacktrace> {
@@ -205,30 +270,8 @@ fn allowlisted_stacktrace(event: &Event<'_>) -> Option<Stacktrace> {
         .frames
         .iter()
         .filter_map(|frame| {
-            // Match to closed source names and emit the known name, never a path,
-            // symbol, arbitrary basename, local variable, or source excerpt.
-            let known = [
-                "main.rs",
-                "service.rs",
-                "supervisor.rs",
-                "supervisor_commands.rs",
-                "supervisor_pairing.rs",
-                "commands.rs",
-                "control.rs",
-                "user_connections.rs",
-                "pipe_client.rs",
-                "pipe.rs",
-                "pump.rs",
-                "hvsocket.rs",
-                "job_run.rs",
-                "terminal_run.rs",
-                "preflight.rs",
-                "promotion.rs",
-                "promotion_fs.rs",
-            ];
-            let file = frame.filename.as_deref().or(frame.abs_path.as_deref())?;
-            let basename = file.rsplit(['/', '\\']).next()?;
-            let filename = known.into_iter().find(|source| *source == basename)?;
+            let filename = [frame.abs_path.as_deref(), frame.filename.as_deref()]
+                .into_iter().flatten().find_map(|path| source_file(path, None))?;
             Some(Frame {
                 filename: Some(filename.into()),
                 lineno: frame.lineno,
@@ -302,12 +345,15 @@ mod tests {
                 "type": "panic", "value": "private-panic",
                 "stacktrace": { "frames": [
                     { "abs_path": "/home/alice/private.rs" },
-                    { "filename": "C:\\Users\\alice\\job_run.rs", "lineno": 42, "function": "private-function" }
+                    { "filename": "C:\\Users\\alice\\job_run.rs", "lineno": 11 },
+                    { "filename": "executor/native/src/job_run.rs", "lineno": 42, "function": "private-function" }
                 ] }
             }] }
         }))
         .unwrap();
-        let clean = allowlisted_event(dirty, "1.2.3", fault("assignment_failed"), true);
+        let stack = allowlisted_stacktrace(&dirty);
+        let site = Some(("executor/native/src/job_run.rs", 42));
+        let clean = allowlisted_event(dirty, "1.2.3", fault("assignment_failed"), true, stack, site);
         let serialized = serde_json::to_string(&clean).unwrap();
         for forbidden in [
             "alice", "nas", "share", "private", "Users", "S-1-5-21", "argv", "stdout", "stderr",
@@ -320,7 +366,7 @@ mod tests {
         assert_eq!(exception.ty, "RustPanic");
         let frames = &exception.stacktrace.as_ref().unwrap().frames;
         assert_eq!(frames.len(), 1);
-        assert_eq!(frames[0].filename.as_deref(), Some("job_run.rs"));
+        assert_eq!(frames[0].filename.as_deref(), Some("executor/native/src/job_run.rs"));
         assert_eq!(frames[0].lineno, Some(42));
     }
 
@@ -332,6 +378,7 @@ mod tests {
         assert!(dsn(Some("http://public@example.invalid/123"), None).is_none());
         assert!(dsn(Some(""), Some(valid)).is_none());
         assert!(dsn(Some("https://public:secret@example.invalid/123"), None).is_none());
+        assert!(dsn(Some("https://public:@example.invalid/123"), None).is_none());
         assert!(dsn(None, Some(valid)).is_some());
         assert!(dsn(Some(valid), None).is_some());
     }
@@ -340,23 +387,20 @@ mod tests {
     fn dedupes_codes_across_os_errors_and_bounds_new_faults() {
         let mut limiter = Limiter::default();
         let now = Instant::now();
-        let first = fault("first");
-        assert!(limiter.allow(first, now));
-        assert!(!limiter.allow(
-            Fault {
-                os_code: Some(32),
-                ..first
-            },
-            now
-        ));
+        assert!(limiter.allow("first", now, RATE_LIMIT));
+        assert!(!limiter.allow("first", now, RATE_LIMIT));
         for (index, code) in ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"]
             .into_iter()
             .enumerate()
         {
-            assert_eq!(limiter.allow(fault(code), now), index < RATE_LIMIT - 1);
+            assert_eq!(limiter.allow(code, now, RATE_LIMIT), index < RATE_LIMIT - 1);
         }
-        assert!(limiter.allow(fault("later"), now + RATE_WINDOW));
-        assert!(!limiter.allow(first, now + RATE_WINDOW));
-        assert!(limiter.allow(first, now + DEDUPE_WINDOW));
+        let mut panics = Limiter::default();
+        assert!(panics.allow(Some(("executor/native/src/main.rs", 42)), now, PANIC_RATE_LIMIT));
+        assert!(panics.allow(Some(("executor/native/src/main.rs", 43)), now, PANIC_RATE_LIMIT));
+        assert!(!panics.allow(Some(("executor/native/src/main.rs", 42)), now, PANIC_RATE_LIMIT));
+        assert!(limiter.allow("later", now + RATE_WINDOW, RATE_LIMIT));
+        assert!(!limiter.allow("first", now + RATE_WINDOW, RATE_LIMIT));
+        assert!(limiter.allow("first", now + DEDUPE_WINDOW, RATE_LIMIT));
     }
 }

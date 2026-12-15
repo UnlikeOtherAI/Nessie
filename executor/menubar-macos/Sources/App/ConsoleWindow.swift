@@ -9,6 +9,7 @@ final class ConsoleWindowController: NSObject, NSWindowDelegate, WKNavigationDel
     private var webView: WKWebView?
     private var bridge: ExecutorConsoleBridge?
     private var entryURL: URL?
+    private var attemptedReload = false
     private var section: ConsoleSection = .settings
     private var teams = false
     private var pair = false
@@ -32,10 +33,17 @@ final class ConsoleWindowController: NSObject, NSWindowDelegate, WKNavigationDel
             selectSection()
             return
         }
-        guard let folder = Bundle.main.resourceURL?.appendingPathComponent("executor-console") else { return }
+        guard let folder = Bundle.main.resourceURL?.appendingPathComponent("executor-console") else {
+            ErrorReporting.capture(.consoleResource)
+            return
+        }
         // WebKit reports absolute request URLs. Bundle resources may retain a
         // base URL, which Foundation otherwise compares as a different URL.
         let entry = folder.appendingPathComponent("index.html").absoluteURL
+        guard FileManager.default.isReadableFile(atPath: entry.path) else {
+            ErrorReporting.capture(.consoleResource)
+            return
+        }
         let bridge = ExecutorConsoleBridge(connections: connections, entryURL: entry)
         let configuration = WKWebViewConfiguration()
         configuration.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "executor")
@@ -56,6 +64,7 @@ final class ConsoleWindowController: NSObject, NSWindowDelegate, WKNavigationDel
         self.webView = webView
         self.window = window
         entryURL = entry
+        attemptedReload = false
         webView.loadFileURL(entry, allowingReadAccessTo: folder)
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
@@ -63,7 +72,9 @@ final class ConsoleWindowController: NSObject, NSWindowDelegate, WKNavigationDel
 
     private func selectSection() {
         let event = teams ? (pair ? "tray://pair" : "tray://section/teams") : "tray://section/\(section.rawValue)"
-        webView?.evaluateJavaScript("window.dispatchEvent(new Event('\(event)'))")
+        webView?.evaluateJavaScript("window.dispatchEvent(new Event('\(event)'))") { _, error in
+            if let error { ErrorReporting.capture(.consoleJavaScript, osCode: (error as NSError).code) }
+        }
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation?) { selectSection() }
@@ -78,6 +89,9 @@ final class ConsoleWindowController: NSObject, NSWindowDelegate, WKNavigationDel
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         ErrorReporting.capture(.consoleWebProcess)
+        guard self.webView === webView, !attemptedReload, let entryURL else { return }
+        attemptedReload = true
+        webView.loadFileURL(entryURL, allowingReadAccessTo: entryURL.deletingLastPathComponent())
     }
 
     private func reportNavigationFailure(_ fault: ErrorReporting.Fault, error: Error) {

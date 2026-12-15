@@ -170,32 +170,59 @@ mod imp {
             0,
             Duration::default(),
         );
+        let fatal = Arc::new(AtomicBool::new(false));
+        let recovery_fatal = Arc::clone(&fatal);
         let recovery_shutdown = Arc::clone(&shutdown);
         let recovery_control = Arc::clone(&control);
         let recovery_root = root.clone();
         let recovery = std::thread::Builder::new().name("executor-recovery".to_owned()).spawn(move || {
-            while !recovery_shutdown.load(Ordering::SeqCst) {
-                if let Some(Ok(mut supervisor)) = recovery_control.supervisor().map(std::sync::Mutex::lock) {
-                    for (executor_id, outcome) in supervisor.recover_due() {
-                        log_line(&recovery_root, &format!("executor {executor_id} recovery: {outcome}"));
+            let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                while !recovery_shutdown.load(Ordering::SeqCst) && !recovery_fatal.load(Ordering::SeqCst) {
+                    if let Some(Ok(mut supervisor)) = recovery_control.supervisor().map(std::sync::Mutex::lock) {
+                        for (executor_id, outcome) in supervisor.recover_due() {
+                            log_line(&recovery_root, &format!("executor {executor_id} recovery: {outcome}"));
+                        }
                     }
+                    std::thread::sleep(Duration::from_secs(1));
                 }
-                std::thread::sleep(Duration::from_secs(1));
+            }));
+            if outcome.is_err() {
+                recovery_fatal.store(true, Ordering::SeqCst);
+            }
+            if recovery_fatal.load(Ordering::SeqCst) {
+                recovery_shutdown.store(true, Ordering::SeqCst);
+                pipe::poke();
+            }
+            if outcome.is_err() {
+                log_line(&recovery_root, "the service recovery thread panicked");
             }
         });
         match recovery {
             Ok(recovery) => {
-                pipe::serve(root.clone(), Arc::clone(&control), Arc::clone(&shutdown));
+                if let Err((stage, error)) = pipe::serve(
+                    root.clone(), Arc::clone(&control), Arc::clone(&shutdown), Arc::clone(&fatal),
+                ) {
+                    fatal.store(true, Ordering::SeqCst);
+                    crate::fault(stage, "control_pipe_failed", error.raw_os_error());
+                    log_line(&root, "the service control pipe terminated");
+                }
                 shutdown.store(true, Ordering::SeqCst);
-                let _ = recovery.join();
+                if recovery.join().is_err() {
+                    fatal.store(true, Ordering::SeqCst);
+                }
             }
             Err(error) => {
-                startup_refused("recovery_thread", error.raw_os_error());
+                fatal.store(true, Ordering::SeqCst);
+                crate::fault("recovery_thread", "recovery_thread_launch_failed", error.raw_os_error());
                 log_line(&root, "the service could not start its recovery thread");
             }
         }
         stop_supervising(&root, &handle, &control);
-        report(&handle, ServiceState::Stopped, ServiceControlAccept::empty(), 0, Duration::default());
+        let mut stopped = status(ServiceState::Stopped, ServiceControlAccept::empty(), 0, Duration::default());
+        if fatal.load(Ordering::SeqCst) {
+            stopped.exit_code = ServiceExitCode::ServiceSpecific(1);
+        }
+        let _ = handle.set_service_status(stopped);
         Ok(())
     }
 
@@ -248,9 +275,10 @@ mod imp {
         control: &Control,
     ) {
         // A refusing service supervises nothing, so there is nothing to wait for.
-        let Some(Ok(mut supervisor)) = control.supervisor().map(std::sync::Mutex::lock) else {
+        let Some(supervisor) = control.supervisor() else {
             return;
         };
+        let mut supervisor = supervisor.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         supervisor.request_shutdown();
         let deadline = Instant::now() + STOP_REPORT_LIMIT;
         let mut checkpoint = 1;

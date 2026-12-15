@@ -61,7 +61,7 @@ pub struct Supervisor {
     pub(crate) desired: BTreeSet<String>,
     retry_after: BTreeMap<String, Instant>,
     retry_delay: BTreeMap<String, Duration>,
-    recent_exit: BTreeSet<String>,
+    recent_exit: BTreeMap<String, Instant>,
     pub(crate) root: PathBuf,
     runtime: VerifiedRuntime,
 }
@@ -79,7 +79,8 @@ pub(crate) fn wait_bounded(child: &mut Child, timeout: Duration) -> Result<Optio
     let deadline = Instant::now() + timeout;
     loop {
         match child.try_wait() {
-            Err(_) => {
+            Err(error) => {
+                crate::fault("command_wait", "daemon_inspection_failed", error.raw_os_error());
                 return Err("Nessie Executor could not inspect its packaged command.".to_owned())
             }
             Ok(Some(status)) => return Ok(Some(status.code().unwrap_or(1))),
@@ -116,7 +117,7 @@ impl Supervisor {
             desired: BTreeSet::new(),
             retry_after: BTreeMap::new(),
             retry_delay: BTreeMap::new(),
-            recent_exit: BTreeSet::new(),
+            recent_exit: BTreeMap::new(),
             root,
             runtime,
         }
@@ -145,18 +146,21 @@ impl Supervisor {
             return "stopped";
         };
         match daemon.child.try_wait() {
+            Ok(None) if daemon.parent_liveness.is_none() => "stopping",
             Ok(None) => "running",
             Ok(Some(status)) => {
-                let rapid = daemon.started_at.elapsed() < CRASH_LOOP_WINDOW;
+                let now = Instant::now();
+                let rapid = now.duration_since(daemon.started_at) < CRASH_LOOP_WINDOW;
+                self.recent_exit.retain(|_, exit| now.duration_since(*exit) < CRASH_LOOP_WINDOW);
                 let stopping = daemon.parent_liveness.is_none() || !self.desired.contains(executor_id);
                 if !stopping {
-                    let code = if rapid && self.recent_exit.contains(executor_id) {
+                    let code = if rapid && self.recent_exit.contains_key(executor_id) {
                         "daemon_crash_loop"
                     } else {
                         "daemon_unexpected_exit"
                     };
                     crate::fault("daemon_exit", code, status.code());
-                    self.recent_exit.insert(executor_id.to_owned());
+                    self.recent_exit.insert(executor_id.to_owned(), now);
                 }
                 self.children.remove(executor_id);
                 if !stopping {
@@ -169,7 +173,7 @@ impl Supervisor {
                     crate::fault("daemon_wait", "daemon_inspection_failed", error.raw_os_error());
                 }
                 // An inspection error cannot prove the current child is gone.
-                "running"
+                if daemon.parent_liveness.is_none() { "stopping" } else { "running" }
             }
         }
     }
@@ -220,8 +224,10 @@ impl Supervisor {
         if state_dir.join("executor-pairing-code.json").exists() {
             return Err("Finish pairing this computer before starting it.".to_owned());
         }
-        if self.child_status(executor_id) == "running" {
-            return Ok("running".to_owned());
+        match self.child_status(executor_id) {
+            "running" => return Ok("running".to_owned()),
+            "stopping" => return Err("The executor is still stopping.".to_owned()),
+            _ => {}
         }
         if self.desired.contains(executor_id) || self.connections.contains_key(executor_id) {
             return Ok("starting".to_owned());
@@ -249,7 +255,10 @@ impl Supervisor {
         command.args(connection_arguments);
         let child = command
             .spawn()
-            .map_err(|_| "Nessie Executor could not start its packaged command.".to_owned())?;
+            .map_err(|error| {
+                crate::fault("connect_spawn", "daemon_launch_failed", error.raw_os_error());
+                "Nessie Executor could not start its packaged command.".to_owned()
+            })?;
         self.connections.insert(
             executor_id.to_owned(),
             PendingConnection {
@@ -372,6 +381,7 @@ impl Supervisor {
     }
 
     pub fn stop(&mut self, executor_id: &str) -> Result<String, String> {
+        self.child_status(executor_id);
         self.desired.remove(executor_id);
         self.retry_after.remove(executor_id);
         self.retry_delay.remove(executor_id);
@@ -379,24 +389,15 @@ impl Supervisor {
         if let Some(mut connection) = self.connections.remove(executor_id) {
             let _ = connection.child.kill();
         }
-        let Some(mut daemon) = self.children.remove(executor_id) else {
+        let Some(daemon) = self.children.get_mut(executor_id) else {
             return Ok("stopped".to_owned());
         };
-        if daemon
-            .child
-            .try_wait()
-            .map_err(|_| "Nessie Executor could not inspect the executor daemon.".to_owned())?
-            .is_some()
-        {
-            return Ok("stopped".to_owned());
-        }
-        // Dropping the pipe closes the daemon's stdin, which is its shutdown
-        // request. A second stop finds it already taken and is a no-op.
+        // Keep the child tracked through both timeouts and inspection failures.
         daemon.parent_liveness.take();
         if wait_bounded(&mut daemon.child, STOP_TIMEOUT)?.is_some() {
+            self.children.remove(executor_id);
             return Ok("stopped".to_owned());
         }
-        self.children.insert(executor_id.to_owned(), daemon);
         Err(
             "The executor is still stopping. Nessie Executor will not force-kill a sandbox daemon."
                 .to_owned(),
@@ -421,7 +422,13 @@ impl Supervisor {
 
     pub fn still_running(&mut self) -> usize {
         self.children
-            .retain(|_, daemon| matches!(daemon.child.try_wait(), Ok(None)));
+            .retain(|_, daemon| match daemon.child.try_wait() {
+                Ok(status) => status.is_none(),
+                Err(error) => {
+                    crate::fault("daemon_shutdown_wait", "daemon_inspection_failed", error.raw_os_error());
+                    true
+                }
+            });
         self.children.len()
     }
 }

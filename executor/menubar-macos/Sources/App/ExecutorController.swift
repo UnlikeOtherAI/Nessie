@@ -84,7 +84,7 @@ final class ExecutorController: ObservableObject {
         let stateDirectory = self.stateDirectory
         let invocation = ExecutorCLI.describe(stateDirectory: stateDirectory)
         work.async { [weak self] in
-            let completion = runner.run(invocation, launchFault: .describeLaunch)
+            let completion = runner.run(invocation, launchFault: .describeLaunch, signalFault: .describeSignal)
             let description = completion.flatMap {
                 ExecutorProcessRunner.decode($0, fault: .describeDecode, using: ExecutorDescription.decode)
             }
@@ -242,7 +242,11 @@ final class ExecutorController: ObservableObject {
             fail("Pair this Mac with Nessie before starting its executor.")
             return
         }
-        if daemon?.process.isRunning == true { return }
+        if let process = daemon?.process {
+            if process.isRunning { return }
+            daemonDidExit(process)
+            restartAt = nil
+        }
         wantsDaemon = true
         if leaseBlocksStart(DaemonLeaseReader.read(in: stateDirectory), daemonIsLive: { kill($0, 0) == 0 }) {
             fail("The prior local daemon is still tearing down. Wait for it to finish before starting again.")
@@ -255,7 +259,10 @@ final class ExecutorController: ObservableObject {
             // `connect` first, exactly as the desktop companion does: it is the
             // call that proves somebody confirmed this executor's fingerprint in
             // Nessie, and its refusal is the remedy a person needs.
-            let connect = try? runner.run(ExecutorCLI.connect(stateDirectory: stateDirectory))
+            let connect = runner.run(
+                ExecutorCLI.connect(stateDirectory: stateDirectory), launchFault: .connectLaunch,
+                signalFault: .connectSignal
+            )
             guard let connect, connect.succeeded else {
                 Task { @MainActor [weak self] in
                     self?.busy = false
@@ -279,6 +286,7 @@ final class ExecutorController: ObservableObject {
                     if automatic { self.scheduleRestart(ran: 0) }
                     return
                 }
+                self.signalledDaemon = nil
                 self.daemon = spawned
                 self.daemonStartedAt = Date()
                 // Turned off while it was starting: it is tracked until it exits, so a
@@ -304,11 +312,8 @@ final class ExecutorController: ObservableObject {
         daemon = nil
         guard wantsDaemon, signalledDaemon != process.processIdentifier else { return }
         let ran = Date().timeIntervalSince(daemonStartedAt)
-        if restartDelay == nil || ran >= RestartBackoff.maximum {
-            let reason = process.terminationReason
-            let fault: ErrorReporting.Fault = reason == .uncaughtSignal ? .daemonSignal : .daemonExit
-            ErrorReporting.capture(fault, osCode: Int(process.terminationStatus))
-        }
+        let fault: ErrorReporting.Fault = process.terminationReason == .uncaughtSignal ? .daemonSignal : .daemonExit
+        ErrorReporting.capture(fault, osCode: Int(process.terminationStatus))
         scheduleRestart(ran: ran)
     }
 
@@ -333,6 +338,7 @@ final class ExecutorController: ObservableObject {
     }
 
     private func beginStop() -> Process? {
+        if let process = daemon?.process, !process.isRunning { daemonDidExit(process) }
         startAfterRefresh = false
         wantsDaemon = false
         restartAt = nil
@@ -354,7 +360,7 @@ final class ExecutorController: ObservableObject {
             fail("The executor is still stopping. Nessie Executor will not force-kill a sandbox daemon.")
             return false
         }
-        daemon = nil
+        daemonDidExit(process)
         return true
     }
 

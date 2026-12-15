@@ -7,8 +7,7 @@
 //! why liveness is asked rather than assumed.
 //!
 //! Windows has no signals, so liveness is a process handle
-//! (`PROCESS_QUERY_LIMITED_INFORMATION` + `GetExitCodeProcess`) — the narrowest
-//! right that answers the question. The decision itself is a pure function, so
+//! queried and waited on without taking any rights to control the process. The decision itself is a pure function, so
 //! it is tested on any host.
 
 use std::{fs, io, path::Path};
@@ -47,69 +46,94 @@ pub fn read_daemon_lease(state_dir: &Path) -> DaemonLease {
     }
 }
 
-/// Only a lease held by a process that is *still alive* blocks a start.
-pub fn lease_blocks_start(lease: &DaemonLease, daemon_is_live: impl FnOnce(u32) -> bool) -> bool {
-    match lease {
+#[derive(Debug, PartialEq, Eq)]
+pub enum ProcessLiveness {
+    Live,
+    Gone,
+    InspectionFailed(u32),
+}
+
+fn lease_blocks_start(
+    lease: &DaemonLease,
+    inspect: impl FnOnce(u32) -> ProcessLiveness,
+    report: impl FnOnce(Option<i32>),
+) -> bool {
+    match *lease {
         DaemonLease::Absent => false,
-        DaemonLease::Suspect | DaemonLease::InspectionFailed { .. } => true,
-        DaemonLease::Held(pid) => daemon_is_live(*pid),
+        DaemonLease::Suspect => {
+            report(None);
+            true
+        }
+        DaemonLease::InspectionFailed { os_code } => {
+            report(os_code);
+            true
+        }
+        DaemonLease::Held(pid) => match inspect(pid) {
+            ProcessLiveness::Live => true,
+            ProcessLiveness::Gone => false,
+            ProcessLiveness::InspectionFailed(code) => {
+                report(Some(code as i32));
+                true
+            }
+        },
     }
 }
 
 #[cfg(windows)]
-pub fn daemon_is_live(pid: u32) -> bool {
-    use windows_sys::Win32::Foundation::{CloseHandle, STILL_ACTIVE};
+pub fn daemon_is_live(pid: u32) -> ProcessLiveness {
+    use windows_sys::Win32::Foundation::{
+        CloseHandle, GetLastError, ERROR_INVALID_PARAMETER, WAIT_OBJECT_0, WAIT_TIMEOUT,
+    };
     use windows_sys::Win32::System::Threading::{
-        GetExitCodeProcess, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
+        GetExitCodeProcess, OpenProcess, WaitForSingleObject,
+        PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE,
     };
 
-    let handle = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
+    let handle = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SYNCHRONIZE, 0, pid) };
     if handle.is_null() {
-        // The process is gone, or is one this service may not open at all —
-        // either way it is not a daemon of ours still tearing down guests.
-        return false;
+        return match unsafe { GetLastError() } {
+            ERROR_INVALID_PARAMETER => ProcessLiveness::Gone,
+            code => ProcessLiveness::InspectionFailed(code),
+        };
     }
-    let mut code = 0_u32;
-    let read = unsafe { GetExitCodeProcess(handle, &mut code) };
+    let mut code = 0;
+    let result = if unsafe { GetExitCodeProcess(handle, &mut code) } == 0 {
+        ProcessLiveness::InspectionFailed(unsafe { GetLastError() })
+    } else {
+        // The process can legitimately exit with STILL_ACTIVE (259).
+        match unsafe { WaitForSingleObject(handle, 0) } {
+            WAIT_OBJECT_0 => ProcessLiveness::Gone,
+            WAIT_TIMEOUT => ProcessLiveness::Live,
+            _ => ProcessLiveness::InspectionFailed(unsafe { GetLastError() }),
+        }
+    };
     unsafe { CloseHandle(handle) };
-    // A pid whose exit code cannot be read is treated as alive: refusing a start
-    // is recoverable, starting a second daemon over live guests is not.
-    read == 0 || code == STILL_ACTIVE as u32
+    result
 }
 
 #[cfg(not(windows))]
-pub fn daemon_is_live(pid: u32) -> bool {
-    let _ = pid;
-    // This service only ever runs on Windows; the non-Windows build exists so
-    // the decisions above stay testable, and it must never claim a daemon is
-    // gone on a host where it cannot look.
-    true
+pub fn daemon_is_live(_pid: u32) -> ProcessLiveness {
+    ProcessLiveness::Live
 }
 
-/// A start is refused while a prior daemon still holds the state directory.
+/// A start is refused until the prior daemon is confirmed gone.
 pub fn unowned_daemon_is_stopping(
     state_dir: &Path,
     report_inspection_failure: impl FnOnce(Option<i32>),
 ) -> bool {
-    let lease = read_daemon_lease(state_dir);
-    match lease {
-        DaemonLease::InspectionFailed { os_code } => report_inspection_failure(os_code),
-        DaemonLease::Suspect => report_inspection_failure(None),
-        _ => {}
-    }
-    lease_blocks_start(&lease, daemon_is_live)
+    lease_blocks_start(&read_daemon_lease(state_dir), daemon_is_live, report_inspection_failure)
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{lease_blocks_start, read_daemon_lease, DaemonLease, DAEMON_LEASE_FILE};
+    use super::{lease_blocks_start, read_daemon_lease, DaemonLease, ProcessLiveness, DAEMON_LEASE_FILE};
     use std::fs;
 
     #[test]
     fn no_lease_never_blocks_a_start() {
         let directory = tempfile::tempdir().expect("a temporary directory");
         assert_eq!(read_daemon_lease(directory.path()), DaemonLease::Absent);
-        assert!(!lease_blocks_start(&DaemonLease::Absent, |_| true));
+        assert!(!lease_blocks_start(&DaemonLease::Absent, |_| ProcessLiveness::Live, |_| {}));
     }
 
     #[test]
@@ -119,10 +143,14 @@ mod tests {
         assert_eq!(read_daemon_lease(directory.path()), DaemonLease::Held(4242));
         assert!(lease_blocks_start(&DaemonLease::Held(4242), |pid| {
             assert_eq!(pid, 4242);
-            true
-        }));
+            ProcessLiveness::Live
+        }, |_| {}));
+        let mut reported = None;
+        assert!(lease_blocks_start(&DaemonLease::Held(4242), |_| ProcessLiveness::InspectionFailed(5),
+            |code| reported = code));
+        assert_eq!(reported, Some(5));
         // A stale lease from a crashed daemon must not block every later start.
-        assert!(!lease_blocks_start(&DaemonLease::Held(4242), |_| false));
+        assert!(!lease_blocks_start(&DaemonLease::Held(4242), |_| ProcessLiveness::Gone, |_| {}));
     }
 
     #[test]
@@ -152,6 +180,6 @@ mod tests {
         // A suspect lease never consults liveness: there is no pid to ask about.
         assert!(lease_blocks_start(&DaemonLease::Suspect, |_| {
             panic!("liveness must not be asked about a lease with no pid")
-        }));
+        }, |_| {}));
     }
 }

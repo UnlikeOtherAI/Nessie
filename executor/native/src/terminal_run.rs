@@ -28,25 +28,42 @@ pub fn run(argv: &[String]) -> Result<i32, NativeError> {
     let mut command = CommandBuilder::new(&argv[0]);
     command.args(&argv[1..]);
     command.cwd(std::env::current_dir().map_err(|error| NativeError::io(FAILED, "conpty_working_directory", error))?);
-    let mut child = pair.slave.spawn_command(command).map_err(failed("conpty_spawn"))?;
-    drop(pair.slave);
     let mut reader = pair.master.try_clone_reader().map_err(failed("conpty_reader"))?;
     let mut writer = pair.master.take_writer().map_err(failed("conpty_writer"))?;
-    let mut killer = child.clone_killer();
+    let mut child = pair.slave.spawn_command(command).map_err(failed("conpty_spawn"))?;
+    drop(pair.slave);
+    let mut input_killer = child.clone_killer();
     std::thread::spawn(move || {
-        let _ = io::copy(&mut io::stdin().lock(), &mut writer);
-        let _ = killer.kill();
-    });
-    let output = std::thread::spawn(move || {
-        let mut bytes = [0_u8; 8192];
-        let mut stdout = io::stdout().lock();
-        while let Ok(count) = reader.read(&mut bytes) {
-            if count == 0 || stdout.write_all(&bytes[..count]).is_err() { break; }
-            if stdout.flush().is_err() { break; }
+        if let Err(error) = io::copy(&mut io::stdin().lock(), &mut writer) {
+            if error.kind() != io::ErrorKind::BrokenPipe {
+                crate::report("conpty_input", &NativeError::io(FAILED, "conpty_input", error));
+            }
         }
+        let _ = input_killer.kill();
     });
-    let status = child.wait().map_err(|error| NativeError::io(FAILED, "conpty_wait", error))?;
+    let mut output_killer = child.clone_killer();
+    let output = std::thread::spawn(move || {
+        let mut stdout = io::stdout().lock();
+        let result = (|| {
+            let mut bytes = [0_u8; 8192];
+            loop {
+                let count = match reader.read(&mut bytes) {
+                    Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+                    result => result?,
+                };
+                if count == 0 { return Ok(()); }
+                stdout.write_all(&bytes[..count])?;
+                stdout.flush()?;
+            }
+        })();
+        if result.is_err() {
+            let _ = output_killer.kill();
+        }
+        result.map_err(|error| NativeError::io(FAILED, "conpty_output", error))
+    });
+    let status = child.wait().map_err(|error| NativeError::io(FAILED, "conpty_wait", error));
     drop(pair.master);
-    let _ = output.join();
+    let status = status?;
+    output.join().map_err(|_| NativeError::new(FAILED))??;
     Ok(status.exit_code() as i32)
 }

@@ -114,9 +114,9 @@ private func smoke(_ arguments: [String]) throws {
       throw startError ?? VMError.invalidArgument
     }
     _ = waitForMainRunLoop({ machine.state == .stopped || observer.stoppedWithError }, timeoutSeconds: timeout)
-    try observer.check()
+    try observer.check(allowGuestStop: true)
     try stopMachine(machine)
-    try observer.check()
+    try observer.check(allowGuestStop: true)
     try json(["console": consoleURL.path, "smoke": "stopped"])
     return
   }
@@ -203,7 +203,7 @@ private final class GuestEgressBridgeRegistry {
   }
 }
 
-private final class SessionStopSignal {
+private final class SessionStopSignal: @unchecked Sendable {
   private let lock = NSLock()
   private var requested = false
 
@@ -290,7 +290,7 @@ private func handshake(_ arguments: [String]) throws {
         throw VMError.guestHandshake
       }
       let completed = waitForMainRunLoop(
-        { outcome.isComplete() || observer.stoppedWithError }, timeoutSeconds: timeout,
+        { outcome.isComplete() || observer.didStop }, timeoutSeconds: timeout,
       )
       control.invalidate()
       try observer.check()
@@ -372,9 +372,9 @@ private func session(_ arguments: [String]) throws -> Int32 {
         throw VMError.guestSession
       }
       let completed = waitForMainRunLoop(
-        { outcome.isComplete() || observer.stoppedWithError }, timeoutSeconds: 10,
+        { outcome.isComplete() || observer.didStop }, timeoutSeconds: 10,
       )
-      guard completed, outcome.succeeded(), !observer.stoppedWithError else {
+      guard completed, outcome.succeeded(), !observer.didStop else {
         control.invalidate()
         egress?.invalidate()
         bridges?.stop()
@@ -382,57 +382,45 @@ private func session(_ arguments: [String]) throws -> Int32 {
         try stopMachine(machine)
         throw VMError.guestSession
       }
-      let pipe = try GuestControlPipe(
-        inputDescriptor: STDIN_FILENO,
-        outputDescriptor: STDOUT_FILENO,
-        forwardRequest: { payload, requestId in
-          _ = try control.sendRequest(payload: payload, requestId: requestId)
-        },
-        onTerminated: { outcome.recordTermination(.unavailable) },
-      )
-      relay.attach(pipe)
-      try pipe.start()
-      try json(["session": "ready", "valid": true, "workspaceAttached": true])
-
-      signal(SIGINT, SIG_IGN)
-      signal(SIGTERM, SIG_IGN)
-      let stop = SessionStopSignal()
-      let interrupt = DispatchSource.makeSignalSource(signal: SIGINT, queue: .main)
-      let terminate = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
-      interrupt.setEventHandler { stop.request() }
-      terminate.setEventHandler { stop.request() }
-      interrupt.resume()
-      terminate.resume()
-      while !stop.isRequested(), !outcome.isTerminated(), !observer.stoppedWithError {
-        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
-      }
-      interrupt.cancel()
-      terminate.cancel()
-      let requested = stop.isRequested()
-      var fault: GuestVMFault?
-      if observer.stoppedWithError {
-        if !requested { fault = .stoppedWithError }
-      } else if outcome.isTerminated(), !requested {
-        fault = .sessionFailed
-      }
-      if let fault {
-        pipe.sendFault(fault)
-        _ = waitForMainRunLoop({ pipe.outputDrained }, timeoutSeconds: 1)
-      }
-      pipe.stop()
-      control.invalidate()
-      egress?.invalidate()
-      bridges?.stop()
-      if !observer.stoppedWithError {
-        do {
-          try stopMachine(machine)
-        } catch {
-          // The control stream is already closed. Do not emit a JSON line
-          // into a stream that has switched to binary framing.
-          return 1
+      do {
+        return try withSessionStopSignals { stop in
+          let pipe = try GuestControlPipe(
+            inputDescriptor: STDIN_FILENO,
+            outputDescriptor: STDOUT_FILENO,
+            forwardRequest: { payload, requestId in
+              _ = try control.sendRequest(payload: payload, requestId: requestId)
+            },
+            onTerminated: { outcome.recordTermination(.unavailable) },
+          )
+          defer { pipe.stop() }
+          relay.attach(pipe)
+          try pipe.start {
+            try json(["session": "ready", "valid": true, "workspaceAttached": true])
+          }
+          while !stop.isRequested(), !outcome.isTerminated(), !observer.didStop {
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
+          }
+          pipe.beginTeardown()
+          var fault = sessionFault(observer, outcome: outcome, requested: stop.isRequested())
+          control.invalidate()
+          egress?.invalidate()
+          bridges?.stop()
+          do {
+            try stopMachine(machine)
+          } catch {
+            fault = .teardownFailed
+          }
+          if let fault { pipe.sendFault(fault) }
+          _ = waitForMainRunLoop({ pipe.outputDrained }, timeoutSeconds: 1)
+          return fault == nil ? 0 : 1
         }
+      } catch {
+        control.invalidate()
+        egress?.invalidate()
+        bridges?.stop()
+        try stopMachine(machine)
+        throw error
       }
-      return fault == nil ? 0 : 1
     } catch let fault as GuestVMFault {
       throw fault
     } catch let error as VMError {
@@ -442,6 +430,34 @@ private func session(_ arguments: [String]) throws -> Int32 {
     }
   }
   throw VMError.unsupportedHost
+}
+
+@available(macOS 15.0, *)
+private func sessionFault(
+  _ observer: MachineStopObserver, outcome: GuestHandshakeResult, requested: Bool,
+) -> GuestVMFault? {
+  if observer.stoppedWithError { return .stoppedWithError }
+  if requested { return nil }
+  if observer.guestStopped { return .guestStoppedUnexpectedly }
+  return outcome.isTerminated() ? .sessionFailed : nil
+}
+
+private func withSessionStopSignals(_ run: (SessionStopSignal) throws -> Int32) throws -> Int32 {
+  signal(SIGINT, SIG_IGN)
+  signal(SIGTERM, SIG_IGN)
+  let stop = SessionStopSignal()
+  let registered = DispatchGroup()
+  let sources = [SIGINT, SIGTERM].map { number in
+    let source = DispatchSource.makeSignalSource(signal: number, queue: .global())
+    registered.enter()
+    source.setRegistrationHandler { registered.leave() }
+    source.setEventHandler { stop.request() }
+    source.resume()
+    return source
+  }
+  defer { sources.forEach { $0.cancel() } }
+  guard registered.wait(timeout: .now() + 2) == .success else { throw VMError.guestSession }
+  return try run(stop)
 }
 
 private func run() -> Int32 {
@@ -480,4 +496,5 @@ private func run() -> Int32 {
   }
 }
 
+signal(SIGPIPE, SIG_IGN)
 exit(run())
