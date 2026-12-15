@@ -1,8 +1,7 @@
-import type { DevMachine } from '@nessie/schemas'
+import type { BuildWorker, DevMachine } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
-import { useBuildReport } from '../../../../facades/dev/builds'
 import { BuildSummary, devMachinePath } from '../builds/BuildRows'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Pill } from '../../../primitives/Pill'
@@ -29,14 +28,15 @@ const loadText = (machine: DevMachine, t: TFunction<'dev'>): string => {
  * allows, whether it takes sessions and builds now and why not, and how hard
  * it is working. A row opens the machine.
  */
-export const DevMachinesTable = ({ label, machines }: { label: string; machines: DevMachine[] }) => {
+export const DevMachinesTable = ({ label, machines, workers }: {
+  label: string; machines: DevMachine[]; workers: BuildWorker[]
+}) => {
   const { t, i18n } = useTranslation('dev')
   const openRoute = useOpenRoute()
-  const report = useBuildReport()
   const builds = (id: string) => <button className="min-h-11 text-left hover:underline" type="button"
     onClick={event => { event.stopPropagation(); void openRoute('/dev/machines?view=builds') }}>
     <span className="block text-xs">Builderella</span>
-    <BuildSummary worker={report.isError ? undefined : report.data?.workers.find(w => w.executorId === id)} />
+    <BuildSummary worker={workers.find(w => w.executorId === id)} />
   </button>
   const locale = i18n.resolvedLanguage ?? i18n.language
   return (

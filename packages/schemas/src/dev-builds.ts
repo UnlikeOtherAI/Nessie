@@ -21,7 +21,7 @@ export const DevBuildSchema = z.object({
   observedAt: stamp, reportedAt: stamp.nullable(), lastStepChangeAt: stamp.nullable(),
   reserved: resources, cpu: number.nullable(), cpuMs: number.nullable(), memory: number.nullable(), processes: number.nullable(),
   history: z.array(z.object({ at: stamp, cpu: number, memory: number }).strict()).max(32),
-  quiet: z.boolean(), uncertain: z.boolean(), requested: z.boolean(), released: z.boolean(),
+  quietSeconds: stamp.nullable(), quiet: z.boolean(), uncertain: z.boolean(), requested: z.boolean(), released: z.boolean(),
   cleanup: z.enum(['not_started', 'requested', 'worker_acknowledged', 'processes_stopped', 'cleanup_complete', 'released', 'quarantined']),
   steps: z.array(step), reasons: z.array(z.object({
     kind: z.enum(['capacity', 'platform', 'size', 'placement', 'dependency', 'paused', 'other']), permanent: z.boolean(),
@@ -31,6 +31,7 @@ export const DevBuildSchema = z.object({
 
 export const BuildWorkerSchema = z.object({
   id: z.string(), executorId: z.string().nullable(), label: z.string(), reportedAt: stamp.nullable(),
+  visibleBuilds: stamp.nullable(),
   state: z.enum(['unchecked', 'absent', 'unjoined', 'stopped', 'unknown', 'silent', 'offline', 'paused', 'draining', 'limited', 'ready']),
   ceiling: resources.nullable(), reserved: resources.nullable(), free: resources.nullable(), advisory: z.boolean(),
 }).strict()

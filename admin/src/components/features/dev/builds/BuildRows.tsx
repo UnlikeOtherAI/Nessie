@@ -8,7 +8,6 @@ import { DataTable } from '../../../shared/DataTable'
 import { Section } from '../../../shared/PageBody'
 import { AllocationBar } from '../dashboard/MonitorVisuals'
 
-
 type Words = TFunction<'dev'>
 export const devMachinePath = (machineId: string) => `/dev/computers/${machineId}`
 export const buildPath = (id: string) => '/dev/builds/' + id
@@ -34,7 +33,12 @@ export const allocation = (job: DevBuild, locale: string) =>
 export const BuildSign = ({ job }: { job: DevBuild }) => {
   const { t } = useTranslation('dev')
   const label = t(`build.sign.${job.sign}`)
-  return flag(job) ? <Pill tone="warning" size="sm">{label}</Pill> : <span>{label}</span>
+  return <>
+    {flag(job) ? <Pill tone="warning" size="sm">{label}</Pill> : <span>{label}</span>}
+    {job.quietSeconds !== null ? <span className="text-xs tabular-nums text-[color:var(--tx2)]">
+      {t('build.sign.quiet')} · {duration(job.quietSeconds * 1000, t)}
+    </span> : null}
+  </>
 }
 
 export const BuildSummary = ({ worker }: { worker?: BuildWorker }) => {
@@ -43,7 +47,9 @@ export const BuildSummary = ({ worker }: { worker?: BuildWorker }) => {
   return <span className="inline-flex flex-wrap gap-x-2">
     {worker?.reserved && worker.ceiling ? <span className="tabular-nums">
       {metric(worker.reserved.cpu, locale)} / {metric(worker.ceiling.cpu, locale)} CPU</span> : null}
-    <span>{t(`build.worker.${worker?.state ?? 'unchecked'}`)}</span>
+    {worker?.visibleBuilds ? <span>{t('machines.columns.builds')} · {worker.visibleBuilds}</span> : null}
+    <span>{worker?.free && (!worker.free.cpu || !worker.free.memory)
+      ? t('build.full') : t(`build.worker.${worker?.state ?? 'unchecked'}`)}</span>
     {worker?.reportedAt && ['offline', 'silent', 'unknown', 'stopped', 'absent', 'unjoined'].includes(worker.state)
       ? <span>{new Date(worker.reportedAt).toLocaleString(locale)}</span> : null}
   </span>
@@ -63,6 +69,9 @@ export const BuildRows = ({ jobs, title, highlight }: {
   const activity = (job: DevBuild) => <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
     <BuildSign job={job} />
     {job.cpu !== null ? <span className="tabular-nums">{metric(job.cpu, i18n.language)} CPU</span> : null}
+    {job.sign === 'silent' && job.reportedAt ? <span className="text-xs text-[color:var(--tx2)]">
+      {t('build.reported')} · {duration(job.observedAt - job.reportedAt, t)}
+    </span> : null}
   </span>
   return <DataTable expandable={false} label={title} layout="fixed" rows={[...jobs].sort(order)}
     rowKey={j => j.id} onRowClick={j => open(buildPath(j.id))} rowActionLabel={name}

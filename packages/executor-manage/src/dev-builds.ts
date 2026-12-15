@@ -93,6 +93,7 @@ export const readDevBuilds = async (context: Context, id?: string, human = false
     // If the complete reservation cannot be accounted for, withhold machine totals.
     for (const worker of workers) {
       const held = visible.filter(j => j.machineId === worker.id && !j.released)
+      if (!id && worker.ceiling && jobs.length < 1000) worker.visibleBuilds = held.length
       if (worker.reserved && (held.reduce((n, j) => n + Math.round(j.reserved.cpu * 1000), 0)
         !== Math.round(worker.reserved.cpu * 1000)
         || held.reduce((n, j) => n + j.reserved.memory, 0) !== worker.reserved.memory)) {

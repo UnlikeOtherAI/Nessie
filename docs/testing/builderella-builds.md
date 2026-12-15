@@ -60,7 +60,8 @@ team. Cross-team or duplicate project mappings and ambiguous worker bindings
 invalidate the configuration. Unaccounted reservations suppress worker totals.
 Raw specifications, commands, paths, reports and logs stay out of tools.
 The controller does not expose the last line's timestamp on this interface.
-Quiet is a controller finding. CPU is a delta between worker contacts. The
+Quiet is a controller finding. Only a duration in its known format is shown.
+CPU is a delta between worker contacts. The
 observation window is bounded and process-local. Gaps, restarts and step
 changes restart measurement. A cold reader needs a full minute before an idle
 diagnosis. Machines that stop reporting have no live availability.

@@ -4,8 +4,9 @@ import { useApiMutation, useAdmittedQuery } from '../shared/api-hooks'
 import { devKeys } from './keys'
 
 const root = '/api/v1/executors/dev/builds'
-export const useBuildReport = (id?: string) => {
+export const useBuildReport = (id?: string, enabled = true) => {
   return useAdmittedQuery({
+    enabled,
     queryKey: generation => devKeys.builds(String(generation), id),
     queryFn: api => api.get(id ? root + '/' + encodeURIComponent(id) : root, DevBuildReportSchema),
     refetchInterval: 5000, refetchIntervalInBackground: false, retry: false, staleTime: 2000,

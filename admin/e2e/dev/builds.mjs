@@ -29,6 +29,15 @@ export const checkBuilds = async browser => {
     await page.getByRole('button', { name: 'Stop build', exact: true }).click()
     await dialog.getByTestId('confirm-dialog-confirm').click()
     await page.getByText('Stopping', { exact: true }).waitFor()
+    await page.goto(ADMIN_URL + '/e2e/dev/index.html?page=builds&builds=readonly')
+    await fleet.getByRole('button', { name: 'linux-check', exact: true }).click()
+    await page.getByText(/Every reported obstacle is permanent/).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Remove from queue' }).count(), 0)
+    await page.goto(ADMIN_URL + '/e2e/dev/index.html?page=builds&builds=changed')
+    await fleet.getByRole('button', { name: 'api-test-agents', exact: true }).click()
+    await page.getByRole('button', { name: 'Stop build', exact: true }).click()
+    await dialog.getByTestId('confirm-dialog-confirm').click()
+    await page.getByText(/The build or your access changed/).waitFor()
     await page.close()
   }
 }

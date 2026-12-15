@@ -33,19 +33,19 @@ export const answerBuilds = (url: string, init: RequestInit | undefined, params:
   }
   const worker: BuildWorker = {
     id: 'mac', label: 'Studio Mac', executorId: '11111111-0000-4000-8000-000000000001',
-    state: 'ready', reportedAt: now, ceiling: { cpu: 16, memory: 32 * GiB }, free: { cpu: 6, memory: 10 * GiB },
+    visibleBuilds: 2, state: 'ready', reportedAt: now, ceiling: { cpu: 16, memory: 32 * GiB }, free: { cpu: 6, memory: 10 * GiB },
     reserved: { cpu: 10, memory: 22 * GiB }, advisory: true,
   }
-  const workers: BuildWorker[] = [worker, { ...worker, id: 'win', label: 'Maxis', state: 'draining', free: null,
+  const workers: BuildWorker[] = [worker, { ...worker, id: 'win', visibleBuilds: 0, label: 'Maxis', state: 'draining', free: null,
     reserved: { cpu: 0, memory: 0 }, executorId: '11111111-0000-4000-8000-000000000002' },
-  { ...worker, id: 'other', label: 'Linux', executorId: null, state: 'silent', reportedAt: now - 360_000, free: null, reserved: null }]
+  { ...worker, id: 'other', visibleBuilds: 0, label: 'Linux', executorId: null, state: 'silent', reportedAt: now - 360_000, free: null, reserved: null }]
   const build = (n: number, cpu: number, memory: number): DevBuild => ({
     id: id(n), name: n === 1 ? 'api-test-agents' : 'desktop-bundle', project: 'Nessie', machineId: worker.id,
     createdAt: start - 40_000, startedAt: start, phase: 'executing', sign: n === 1 ? 'idle' : 'running',
     observedAt: now, reportedAt: now, lastStepChangeAt: start + 50_000, exitedAt: null, releasedAt: null,
     reserved: { cpu: n === 1 ? 2 : 8, memory: (n === 1 ? 6 : 16) * GiB }, cpu, memory, cpuMs: null,
     processes: 3, history: Array.from({ length: 13 }, (_, i) => ({ at: now - (12 - i) * 5000,
-      cpu: cpu ? cpu - i % 3 : 0, memory })), quiet: n === 1, uncertain: false, requested: false, released: false,
+      cpu: cpu ? cpu - i % 3 : 0, memory })), quiet: n === 1, quietSeconds: n === 1 ? 1560 : null, uncertain: false, requested: false, released: false,
     cleanup: 'not_started', steps: [{ name: 'install', status: 'succeeded', start, end: start + 50_000 },
       { name: n === 1 ? 'test' : 'bundle', status: 'running', start: start + 50_000, end: null }],
     reasons: [], subscription: false, stop: target && scenario !== 'readonly' ? { observedAt: now, proof: 'fixture' } : null,

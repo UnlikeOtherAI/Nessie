@@ -29,11 +29,11 @@ const Evidence = ({ job, report }: { job: DevBuild; report: DevBuildReport }) =>
     [t('build.reserved'), allocation(job, locale)],
     ...(job.machineId ? [
       [t('build.started'), date(job.startedAt)],
-      [t('build.step'), date(job.lastStepChangeAt)],
+      [t('build.stepChanged'), date(job.lastStepChangeAt)],
       [t('monitor.cpu'), metric(job.cpu, locale) + ' / ' + metric(job.reserved.cpu, locale)],
       [t('monitor.memory'), metric(job.memory, locale, true) + ' / ' + metric(job.reserved.memory, locale, true) + ' GiB'],
       [t('build.processes'), metric(job.processes, locale)],
-      [worker?.label, date(job.reportedAt)],
+      [t('build.reported'), date(job.reportedAt)],
     ] : []),
     ...(job.released ? [[t('build.released'), date(job.releasedAt)]] : []),
   ]
@@ -150,10 +150,14 @@ const BuildDetail = ({ id }: { id: string }) => {
       {actionList.map(action => <button type="button" className="admin-button admin-button-secondary min-h-11 flex-1"
         key={action.id} disabled={'disabled' in action && action.disabled} onClick={action.onSelect}>{action.label}</button>)}
     </PageFooter> : null}
-    {pending?.stop ? <ConfirmDialog open destructive stackActionsOnPhone pending={stop.isPending}
+    {pending?.stop && (job || stop.isPending) ? <ConfirmDialog open destructive stackActionsOnPhone pending={stop.isPending}
       title={stopLabel(pending) + ' · ' + (pending.name || t('build.command'))}
       body={<div className="grid gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <BuildSign job={pending} />{report?.workers.find(w => w.id === pending.machineId)?.label}
+        </div>
         <p>{pending.project} · {elapsed(pending, t)} · {allocation(pending, i18n.language)}</p>
+        <span className="break-all text-xs text-[color:var(--tx2)]">{pending.id}</span>
         <p>{t(pending.subscription ? 'build.shared' : pending.phase === 'queued' ? 'build.queueLoss' : 'build.loss')}</p>
         {acknowledge ? <label className="flex min-h-11 items-center gap-3">
           <input type="checkbox" checked={checked} onChange={event => check(event.target.checked)} />{t('build.ack')}

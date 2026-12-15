@@ -20,7 +20,7 @@ export const projectWorkers = (scope: BuildScope, fleet?: BellaFleet) => {
     if (executorId && !computer) continue
     const id = 'workerId' in binding ? binding.workerId : binding.computerId
     const label = 'label' in binding ? binding.label : computer ? computer.label : ''
-    const base = { id, label, executorId, ceiling: null, reserved: null, free: null, advisory: false }
+    const base = { id, label, executorId, visibleBuilds: null, ceiling: null, reserved: null, free: null, advisory: false }
     if ('state' in binding) {
       const age = Date.now() - binding.observedAt
       workers.push({ ...base, reportedAt: binding.observedAt, state: age >= 0 && age <= 300_000 ? binding.state : 'unknown' })
@@ -39,9 +39,9 @@ export const projectWorkers = (scope: BuildScope, fleet?: BellaFleet) => {
           : fleet.reconciling || worker.lifecycle !== 'ready' || flags.length ? 'limited' : 'ready'
     const ceiling = resources(worker.managed_ceiling)
     const reserved = resources(worker.reserved)
-    const budget = worker.effective_budget ? resources(worker.effective_budget) : ceiling
+    const budget = worker.effective_budget ? resources(worker.effective_budget) : null
     workers.push({ ...base, state, reportedAt: worker.last_seen_at ?? null, ceiling, reserved,
-      free: state === 'ready' ? { cpu: Math.max(0, Math.min(ceiling.cpu, budget.cpu) - reserved.cpu),
+      free: state === 'ready' && budget ? { cpu: Math.max(0, Math.min(ceiling.cpu, budget.cpu) - reserved.cpu),
         memory: Math.max(0, Math.min(ceiling.memory, budget.memory) - reserved.memory) } : null,
       advisory: worker.enforcement.cpu === 'advisory' || worker.enforcement.memory === 'advisory' })
   }
@@ -72,8 +72,9 @@ export const projectJob = (scope: BuildScope, fleet: BellaFleet, findings: Bella
   if (attempt && !queued && (!worker || !fleet.machines.some(m => m.id === worker.id))) return null
   if (!attempt && !queued && job.phase !== 'finished') return null
   const active = queued ? undefined : attempt
-  const kinds = new Set(findings?.findings.filter(f => f.job_id === job.id && active && f.attempt_id === active.id)
-    .map(f => f.kind))
+  const reports = findings?.findings.filter(f => f.job_id === job.id && active && f.attempt_id === active.id) ?? []
+  const kinds = new Set(reports.map(f => f.kind))
+  const quietSeconds = reports.find(f => f.quietSeconds !== null)?.quietSeconds ?? null
   const uncertain = !!active && !active.released_at && (active.uncertain || worker?.state === 'silent' || worker?.state === 'offline')
   const quiet = kinds.has('quiet_attempt') || kinds.has('no_first_output')
   const reportedAt = worker?.reportedAt ?? null
@@ -100,7 +101,7 @@ export const projectJob = (scope: BuildScope, fleet: BellaFleet, findings: Bella
     reserved: resources(active?.reserved ?? job.envelope.initial),
   }
   return {
-    ...facts, id: job.id, name: safeLabel(job.recipe), project, machineId: worker?.id ?? null,
+    ...facts, quietSeconds, id: job.id, name: safeLabel(job.recipe), project, machineId: worker?.id ?? null,
     createdAt: job.created_at, startedAt: active?.started_at ?? null, exitedAt: active?.exited_at ?? (job.phase === 'finished' ? job.updated_at ?? null : null),
     releasedAt: active?.released_at ?? null, observedAt, reportedAt, lastStepChangeAt,
     steps, reasons, cleanup: job.cleanup, processes: usage?.processes ?? null, cpuMs: usage?.cpu_time_ms ?? null,

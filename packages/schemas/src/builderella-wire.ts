@@ -35,7 +35,14 @@ export const BellaFleet = z.object({
 })
 export type BellaFleet = z.infer<typeof BellaFleet>
 export const BellaFindings = z.object({ findings: z.array(z.object({
-  job_id: DevBuildId, attempt_id: id('att').nullish(), kind: z.string(),
+  job_id: DevBuildId, attempt_id: id('att').nullish(), kind: z.string(), message: z.string().optional(),
+}).transform(({ message, ...finding }) => {
+  // Only these controller-generated durations are meaningful. Never forward the finding text.
+  const pattern = finding.kind === 'quiet_attempt' ? /^No new child output or step transition observed for (\d{1,10})s\.$/
+    : finding.kind === 'no_first_output'
+      ? /^No child output received for (\d{1,10})s of observation after confirmed command start\.$/ : null
+  const seconds = pattern?.exec(message ?? '')?.[1]
+  return { ...finding, quietSeconds: seconds ? Number(seconds) : null }
 })) })
 export type BellaFindings = z.infer<typeof BellaFindings>
 export const BellaIdentity = z.object({ principal_id: id('prn'), fleet_id: id('flt'), role: z.string() })
@@ -69,5 +76,6 @@ const connection = z.object({
   && c.grants.every(g => !g.control || (g.principalIds.includes(g.control.principalId)
     && unique(g.control.subscriptions.map(s => s.jobId)))))
 export const BellaConnections = z.array(connection).refine(rows => unique(rows.map(c => c.teamId))
-  && unique(rows.flatMap(c => c.projects.map(p => c.fleetId + p.builderellaId))))
+  && unique(rows.flatMap(c => c.projects.map(p => c.fleetId + p.builderellaId)))
+  && unique(rows.flatMap(c => c.workers.map(w => 'workerId' in w ? c.fleetId + w.workerId : undefined))))
 export type BellaConnection = z.infer<typeof connection>

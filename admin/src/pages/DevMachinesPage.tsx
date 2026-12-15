@@ -1,7 +1,7 @@
 import type { DevMachine } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
-import { DevBuildsTab } from '../components/features/dev/builds/DevBuildsTab'
+import { DevBuildsTab, OtherBuildMachines } from '../components/features/dev/builds/DevBuildsTab'
 import { ComputersDashboard } from '../components/features/dev/dashboard/ComputersDashboard'
 import { useNoComputersYet } from '../components/features/dev/dashboard/useComputerReadings'
 import { DevComputerDoorway } from '../components/features/dev/DevComputerDoorway'
@@ -13,6 +13,7 @@ import { PageBody, Section } from '../components/shared/PageBody'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { SETUP_DOORWAY_BODY_CLASS, SETUP_DOORWAY_PAGE_CLASS } from '../components/shared/SetupDoorway'
+import { useBuildReport } from '../facades/dev/builds'
 import { useDevMachines } from '../facades/dev/hooks'
 import { useExecutorMonitors } from '../facades/executors/monitor'
 import { useTabParam } from '../navigation/useTabParam'
@@ -34,6 +35,8 @@ export const DevMachinesPage = () => {
   const { t } = useTranslation('dev')
   const [view, setView] = useTabParam('view', VIEWS, 'capacity')
   const machines = useDevMachines()
+  const builds = useBuildReport(undefined, view === 'capacity')
+  const workers = builds.isError ? [] : builds.data?.workers ?? []
   const all = machines.data?.machines ?? []
   // Nothing to manage yet: the page is the way to connect a computer. The inventory and the
   // machines read must both say so, since Live load draws from the inventory.
@@ -61,11 +64,12 @@ export const DevMachinesPage = () => {
                         <Section description={t(`machines.group.${group}.description`)} key={group}
                           title={t(`machines.group.${group}.title`)}>
                           {rows.length
-                            ? <DevMachinesTable label={t(`machines.group.${group}.title`)} machines={rows} />
+                            ? <DevMachinesTable workers={workers} label={t(`machines.group.${group}.title`)} machines={rows} />
                             : <p className="text-sm text-[color:var(--tx2)]">{t('machines.group.team.none')}</p>}
                         </Section>
                       )
                     })}
+                    <OtherBuildMachines workers={workers} />
                     <DevEnvironmentsSection machines={all} />
                   </div>
                 )}

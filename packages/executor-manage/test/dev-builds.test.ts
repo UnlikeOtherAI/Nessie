@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { BellaConnections, BellaFleet, BellaJob, DevBuildSchema, DevBuildStopInput } from '@nessie/schemas'
+import { BellaConnections, BellaFindings, BellaFleet, BellaJob, DevBuildSchema, DevBuildStopInput } from '@nessie/schemas'
 import { BuildObservations, signs } from '../src/build-observations.js'
 import { projectJob, projectWorkers, stopProof, type BuildScope } from '../src/build-projection.js'
 import { dispatchStop, stopReceipt } from '../src/build-control.js'
@@ -43,6 +43,18 @@ test('five hours alone makes no diagnosis, and inaccessible jobs and private con
   assert.deepEqual(projectWorkers({ ...scope, computers: new Map() }, fleet), [])
   assert.equal(BellaConnections.safeParse([{ ...config, workers: [...config.workers, { workerId, label: 'Same name' }] }]).success, false)
   assert.equal(BellaConnections.safeParse([config, { ...config, teamId: randomUUID() }]).success, false)
+})
+
+test('only a matching attempt and an exact duration can contribute evidence about quiet output', () => {
+  const report = { job_id: job.id, attempt_id: job.attempts[0]!.id, kind: 'quiet_attempt',
+    message: 'No new child output or step transition observed for 1560s.' }
+  const read = (item: typeof report) => projectJob(scope, fleet, BellaFindings.parse({ findings: [item] }), workers, job, false)!
+  assert.equal(read(report).quietSeconds, 1560)
+  assert.equal(read({ ...report, attempt_id: id('att') }).quiet, false)
+  const unknown = read({ ...report, message: report.message + ' private data' })
+  assert.equal(unknown.quietSeconds, null)
+  assert.equal(unknown.sign, 'quiet')
+  assert.doesNotMatch(JSON.stringify(unknown), /private data/)
 })
 
 test('idle requires a full quiet window, low CPU and stable RAM with fresh contacts', () => {

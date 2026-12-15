@@ -26,7 +26,7 @@ export class BuildObservations {
 
 export const signs = (input: Pick<DevBuild, 'phase' | 'uncertain' | 'requested' | 'released' | 'quiet'
   | 'history' | 'cpu' | 'memory' | 'reserved'>, blocked: boolean, cancelled: boolean): DevBuild['sign'] => {
-  if (input.phase === 'finished') return cancelled && input.released ? 'stopped' : 'finished'
+  if (input.phase === 'finished') return !input.released ? 'cleanup' : cancelled ? 'stopped' : 'finished'
   if (input.uncertain) return 'silent'
   if (input.phase === 'quarantined') return 'cleanup'
   if (input.requested) return 'stopping'
