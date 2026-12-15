@@ -28,7 +28,7 @@ export const captureWorkerFault = (error: unknown, phase: string, faultCode: str
     component: 'worker',
     surface: 'worker',
     mode: isStandaloneWorker ? 'standalone' : 'embedded',
-  }).captureFault(error, { phase, faultCode })
+  }).captureFault(error, { component: 'worker', phase, faultCode })
 
 /** Inspect only structured status and known cancellation markers from remote errors. */
 export const remoteFaultStatus = (error: unknown): number | undefined => {

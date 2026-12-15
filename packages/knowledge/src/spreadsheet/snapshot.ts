@@ -1,12 +1,6 @@
-import { captureNodeFault } from '@nessie/error-reporting/node'
-
-const reportSnapshotRollbackFailure = (): void => {
-  captureNodeFault(new Error('Spreadsheet snapshot attachment cleanup failed'), {
-    component: 'knowledge', phase: 'spreadsheet_snapshot', faultCode: 'rollback_delete_failed',
-  })
-}
-
 import { Readable } from 'node:stream'
+
+import { captureNodeFault } from '@nessie/error-reporting/node'
 
 import { Prisma } from '@prisma/client'
 import type { LedgerAttribution } from '@nessie/runtime'
@@ -20,6 +14,12 @@ import {
   modelAtHead,
 } from './head.js'
 import type { SpreadsheetServiceDeps, SpreadsheetWriteActor } from './deps.js'
+
+const reportSnapshotRollbackFailure = (): void => {
+  captureNodeFault(new Error('Spreadsheet snapshot attachment cleanup failed'), {
+    component: 'knowledge', phase: 'spreadsheet_snapshot', faultCode: 'rollback_delete_failed',
+  })
+}
 
 /**
  * Durable versions — the safety net the whole design leans on.

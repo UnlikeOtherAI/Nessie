@@ -363,7 +363,9 @@ export class PgRealtimeTransport {
             })
           })
           .catch((error: unknown) => {
-            captureNodeFault(error, { component: 'runtime', phase: 'realtime', faultCode: 'notification_reread_failed' })
+            captureNodeFault(error, {
+              component: 'runtime', phase: 'realtime', faultCode: 'notification_reread_failed',
+            })
             // The row could not be read back. What recovers it is the durable
             // row, re-read by a REST bootstrap on the thread lane — not replay,
             // which any later delivered event moves the watermark past. The
