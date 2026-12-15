@@ -11,13 +11,21 @@ func json(_ value: [String: Any]) throws {
 @available(macOS 15.0, *)
 final class MachineStopObserver: NSObject, VZVirtualMachineDelegate {
   private(set) var stoppedWithError = false
+  private(set) var guestStopped = false
+
+  var didStop: Bool { stoppedWithError || guestStopped }
+
+  func guestDidStop(_ virtualMachine: VZVirtualMachine) {
+    guestStopped = true
+  }
 
   func virtualMachine(_ virtualMachine: VZVirtualMachine, didStopWithError error: any Error) {
     stoppedWithError = true
   }
 
-  func check() throws {
+  func check(allowGuestStop: Bool = false) throws {
     if stoppedWithError { throw GuestVMFault.stoppedWithError }
+    if guestStopped && !allowGuestStop { throw GuestVMFault.guestStoppedUnexpectedly }
   }
 }
 

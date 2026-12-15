@@ -75,7 +75,7 @@ final class ExecutorPairingController: ObservableObject {
         failure = nil
         work.async { [weak self] in
             let result: Result<ExecutorPairing, ExecutorRefusal>
-            let reply = runner.run(invocation, launchFault: .pairingLaunch)
+            let reply = runner.run(invocation, launchFault: .pairingLaunch, signalFault: .pairingSignal)
             if let completion = reply, !completion.succeeded {
                 let output = Data(completion.standardOutput.utf8)
                 result = .failure(ExecutorRefusal(ExecutorPairing.failureMessage(from: output)))

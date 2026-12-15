@@ -13,7 +13,7 @@ use std::ffi::c_void;
 use std::os::windows::ffi::OsStrExt;
 
 use windows_sys::Win32::Foundation::{
-    CloseHandle, ERROR_SUCCESS, HANDLE, INVALID_HANDLE_VALUE, LocalFree, HLOCAL,
+    CloseHandle, GetLastError, ERROR_SUCCESS, HANDLE, INVALID_HANDLE_VALUE, LocalFree, HLOCAL,
 };
 use windows_sys::Win32::Security::Authorization::{
     ConvertStringSidToSidW, SetEntriesInAclW, EXPLICIT_ACCESS_W, NO_MULTIPLE_TRUSTEE, SET_ACCESS,
@@ -125,9 +125,11 @@ pub struct ConnectedClient {
     pub sid: String,
 }
 
-pub fn connected_client_identity(pipe: HANDLE) -> Option<ConnectedClient> {
+pub struct ReversionFailed(pub u32);
+
+pub fn connected_client_identity(pipe: HANDLE) -> Result<Option<ConnectedClient>, ReversionFailed> {
     if unsafe { ImpersonateNamedPipeClient(pipe) } == 0 {
-        return None;
+        return Ok(None);
     }
     let mut token: HANDLE = INVALID_HANDLE_VALUE;
     let opened =
@@ -148,8 +150,10 @@ pub fn connected_client_identity(pipe: HANDLE) -> Option<ConnectedClient> {
     };
     // Impersonation is never left in place: everything after this — spawning the
     // daemon, writing state — must happen as the service account.
-    unsafe { RevertToSelf() };
-    identity
+    if unsafe { RevertToSelf() } == 0 {
+        return Err(ReversionFailed(unsafe { GetLastError() }));
+    }
+    Ok(identity)
 }
 
 fn well_known_administrators() -> Option<OwnedSid> {

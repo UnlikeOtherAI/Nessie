@@ -73,7 +73,7 @@ fn run(parsed: args::Arguments) -> Result<(), String> {
                     // daemon stops this bridge with the session anyway.
                     Err(error) => {
                         fault("listener_accept", &error);
-                        return Ok(());
+                        return Err(format!("cannot accept a guest connection: {error}"));
                     }
                 };
                 let name = parsed.pipe.clone();
