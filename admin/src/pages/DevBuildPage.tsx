@@ -62,7 +62,8 @@ const Evidence = ({ job, report }: { job: DevBuild; report: DevBuildReport }) =>
       {job.history.length > 1 && job.reserved.cpu > 0 ? <div className="mt-4 grid gap-2 text-xs text-[color:var(--tx2)]">
         {t('monitor.cpuHistory')}
         <MonitorHistory label={t('monitor.cpuHistory')} history={job.history.filter(p => job.observedAt - p.at <= 60_000)
-          .map(p => ({ at: new Date(p.at).toISOString(), cpu: Math.min(100, p.cpu * 100 / job.reserved.cpu), gpu: null }))} />
+          .map(p => ({ at: new Date(p.at).toISOString(),
+            cpu: Math.min(100, p.cpu * 100 / job.reserved.cpu), gpu: null }))} />
       </div> : null}
     </Section>
     {job.steps.length ? <Section title={t('build.step')}>
@@ -150,7 +151,8 @@ const BuildDetail = ({ id }: { id: string }) => {
       {actionList.map(action => <button type="button" className="admin-button admin-button-secondary min-h-11 flex-1"
         key={action.id} disabled={'disabled' in action && action.disabled} onClick={action.onSelect}>{action.label}</button>)}
     </PageFooter> : null}
-    {pending?.stop && (job || stop.isPending) ? <ConfirmDialog open destructive stackActionsOnPhone pending={stop.isPending}
+    {pending?.stop && (job || stop.isPending) ? <ConfirmDialog open destructive stackActionsOnPhone
+      pending={stop.isPending}
       title={stopLabel(pending) + ' · ' + (pending.name || t('build.command'))}
       body={<div className="grid gap-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -165,7 +167,9 @@ const BuildDetail = ({ id }: { id: string }) => {
       </div>}
       cancelLabel={t('build.keep')} confirmLabel={stopLabel(pending)} confirmDisabled={!showStop || (!!acknowledge && !checked)}
       onCancel={() => prepare(null)} onConfirm={() => {
-        if (pending.stop && showStop) stop.mutate({ ...pending.stop, confirmed: true }, { onSettled: () => prepare(null) })
+        if (pending.stop && showStop) {
+          stop.mutate({ ...pending.stop, confirmed: true }, { onSettled: () => prepare(null) })
+        }
       }} /> : null}
   </div>
 }

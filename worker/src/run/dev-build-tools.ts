@@ -10,13 +10,15 @@ export const delegatedBuilds = async (context: BuiltinToolRuntimeContext, id?: s
   const { consumedSources, executorCommandEncryptionSecret: encryption } = context
   const teamId = devRunTeam(context)
   const unattended = !context.run.originatingUserId && context.actorContext.actor.actorType === 'agent'
-  const actor = unattended ? actorContextInTeam(context.actorContext, teamId) : await requireDelegatedExecutorSurface(context)
+  const actor = unattended ? actorContextInTeam(context.actorContext, teamId)
+    : await requireDelegatedExecutorSurface(context)
   if (!encryption || !consumedSources || actor.tenant.teamId !== teamId) {
     throw new Error('Builds are unavailable in this conversation.')
   }
   const report = await readDevBuilds({
     db: context.prisma, actor, encryption,
-    agentRun: unattended ? { runId: context.run.id, agentId: context.agentId, channelId: context.channel.id } : undefined,
+    agentRun: unattended
+      ? { runId: context.run.id, agentId: context.agentId, channelId: context.channel.id } : undefined,
     onProject: scopeId => consumedSources.add({ scopeType: 'project', scopeId }),
   }, id)
   if (actor.actor.actorType === 'user') consumedSources.add({ scopeType: 'user', scopeId: actor.actor.actorId })

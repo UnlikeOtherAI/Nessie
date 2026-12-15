@@ -57,7 +57,8 @@ export const buildReasons = (job: BellaJob): DevBuild['reasons'] => {
   const reason = job.queue_reason
   if (!reason) return []
   const results = new Map<string, DevBuild['reasons'][number]>()
-  for (const { code, permanent } of reason.blockers.length ? reason.blockers : [{ code: reason.code, permanent: false }]) {
+  const blockers = reason.blockers.length ? reason.blockers : [{ code: reason.code, permanent: false }]
+  for (const { code, permanent } of blockers) {
     const kind = code === 'waiting_for_capacity' ? 'capacity' : code === 'wrong_platform' ? 'platform'
       : code === 'machine_too_small' ? 'size' : code === 'placement_constraint' ? 'placement'
         : code === 'missing_capability' || code === 'missing_dependency' ? 'dependency'

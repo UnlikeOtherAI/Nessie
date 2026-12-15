@@ -33,6 +33,7 @@ export const registerDevBuildRoutes = (app: FastifyInstance, deps: RouteDeps) =>
     const body = target && parseInput(DevBuildStopInput, request.body, reply)
     if (!target || !body) return reply
     reply.header('Cache-Control', 'no-store')
-    return createApiResponse(DevBuildStopResult.parse({ result: await stopDevBuild({ ...base, actor }, target.id, body) }))
+    const result = await stopDevBuild({ ...base, actor }, target.id, body)
+    return createApiResponse(DevBuildStopResult.parse({ result }))
   })
 }

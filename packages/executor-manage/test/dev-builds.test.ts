@@ -20,7 +20,8 @@ const now = Date.now()
 const vector = { cpu_milli: 2000, memory_bytes: 1024 ** 3 }
 const fleet = BellaFleet.parse({ fleet_id: config.fleetId, controller_epoch: 1, server_time: now, reconciling: false,
   machines: [{ id: workerId, connected: true, lifecycle: 'ready', last_seen_at: now, flags: [],
-    local_control: { draining: false, paused: false }, reserved: vector, managed_ceiling: { ...vector, cpu_milli: 8000 },
+    local_control: { draining: false, paused: false }, reserved: vector,
+    managed_ceiling: { ...vector, cpu_milli: 8000 },
     effective_budget: { ...vector, cpu_milli: 5000 }, enforcement: { cpu: 'hard', memory: 'hard' } }] })
 const job = BellaJob.parse({
   id: id('job'), project_id: project, principal_id: principalId, snapshot_id: 'snapshot', recipe: 'test',
@@ -48,7 +49,8 @@ test('five hours alone makes no diagnosis, and inaccessible jobs and private con
 test('only a matching attempt and an exact duration can contribute evidence about quiet output', () => {
   const report = { job_id: job.id, attempt_id: job.attempts[0]!.id, kind: 'quiet_attempt',
     message: 'No new child output or step transition observed for 1560s.' }
-  const read = (item: typeof report) => projectJob(scope, fleet, BellaFindings.parse({ findings: [item] }), workers, job, false)!
+  const read = (item: typeof report) =>
+    projectJob(scope, fleet, BellaFindings.parse({ findings: [item] }), workers, job, false)!
   assert.equal(read(report).quietSeconds, 1560)
   assert.equal(read({ ...report, attempt_id: id('att') }).quiet, false)
   const unknown = read({ ...report, message: report.message + ' private data' })
@@ -103,7 +105,8 @@ test('read access and a per-agent grant do not authorize stopping or silently ex
   const policy = { agentId, principalIds: [principalId], projectIds: [config.projects[0]!.projectId] }
   assert.ok(BellaConnections.safeParse([{ ...config, agentGrants: [policy] }]).success)
   assert.equal(BellaConnections.safeParse([{ ...config, agentGrants: [policy, policy] }]).success, false)
-  assert.equal(BellaConnections.safeParse([{ ...config, agentGrants: [{ ...policy, projectIds: [randomUUID()] }] }]).success, false)
+  const outside = { ...policy, projectIds: [randomUUID()] }
+  assert.equal(BellaConnections.safeParse([{ ...config, agentGrants: [outside] }]).success, false)
   const agent = { ...scope, grant: { principalIds: [principalId] } }
   assert.equal(projectJob(agent, fleet, null, workers, job, true)?.stop, null)
   const readOnly = { ...scope, computers: new Map([[computerId, { label: 'Same name', canManage: false }]]) }

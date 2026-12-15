@@ -19,9 +19,11 @@ export const DevBuildSchema = z.object({
   sign: z.enum(['waiting', 'blocked', 'running', 'quiet', 'idle', 'unknown', 'over', 'silent', 'stopping', 'stopped', 'finished', 'cleanup']),
   createdAt: stamp, startedAt: stamp.nullable(), exitedAt: stamp.nullable(), releasedAt: stamp.nullable(),
   observedAt: stamp, reportedAt: stamp.nullable(), lastStepChangeAt: stamp.nullable(),
-  reserved: resources, cpu: number.nullable(), cpuMs: number.nullable(), memory: number.nullable(), processes: number.nullable(),
+  reserved: resources, cpu: number.nullable(), cpuMs: number.nullable(), memory: number.nullable(),
+  processes: number.nullable(),
   history: z.array(z.object({ at: stamp, cpu: number, memory: number }).strict()).max(32),
-  quietSeconds: stamp.nullable(), quiet: z.boolean(), uncertain: z.boolean(), requested: z.boolean(), released: z.boolean(),
+  quietSeconds: stamp.nullable(), quiet: z.boolean(), uncertain: z.boolean(),
+  requested: z.boolean(), released: z.boolean(),
   cleanup: z.enum(['not_started', 'requested', 'worker_acknowledged', 'processes_stopped', 'cleanup_complete', 'released', 'quarantined']),
   steps: z.array(step), reasons: z.array(z.object({
     kind: z.enum(['capacity', 'platform', 'size', 'placement', 'dependency', 'paused', 'other']), permanent: z.boolean(),

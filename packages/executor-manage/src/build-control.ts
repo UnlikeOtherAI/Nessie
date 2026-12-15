@@ -1,9 +1,9 @@
 import type { BellaJob, DevBuildStop } from '@nessie/schemas'
-import type { controller } from './builderella-controller.js'
+import type { builderellaController } from '@nessie/runtime'
 import { currentAttempt } from './build-observations.js'
 import { projectJob, projectWorkers, stopProof, type BuildScope } from './build-projection.js'
 
-type Control = Pick<Awaited<ReturnType<typeof controller>>, 'identity' | 'fleet' | 'job' | 'cancel'>
+type Control = Pick<Awaited<ReturnType<typeof builderellaController>>, 'identity' | 'fleet' | 'job' | 'cancel'>
 
 export const stopReceipt = (job: BellaJob, subscription: boolean) => {
   const attempt = currentAttempt(job)

@@ -10,7 +10,8 @@ export type BuildScope = {
   encryption: EncryptionKeyRingInput
 }
 const observations = new BuildObservations()
-const resources = (v: { cpu_milli: number; memory_bytes: number }) => ({ cpu: v.cpu_milli / 1000, memory: v.memory_bytes })
+const resources = (v: { cpu_milli: number; memory_bytes: number }) =>
+  ({ cpu: v.cpu_milli / 1000, memory: v.memory_bytes })
 
 export const projectWorkers = (scope: BuildScope, fleet?: BellaFleet) => {
   const workers: BuildWorker[] = []
@@ -20,7 +21,8 @@ export const projectWorkers = (scope: BuildScope, fleet?: BellaFleet) => {
     if (executorId && !computer) continue
     const id = 'workerId' in binding ? binding.workerId : binding.computerId
     const label = 'label' in binding ? binding.label : computer ? computer.label : ''
-    const base = { id, label, executorId, visibleBuilds: null, ceiling: null, reserved: null, free: null, advisory: false }
+    const base = { id, label, executorId, visibleBuilds: null,
+      ceiling: null, reserved: null, free: null, advisory: false }
     if ('state' in binding) {
       const age = Date.now() - binding.observedAt
       workers.push({ ...base, reportedAt: binding.observedAt, state: age >= 0 && age <= 300_000 ? binding.state : 'unknown' })
@@ -84,8 +86,9 @@ export const projectJob = (scope: BuildScope, fleet: BellaFleet, findings: Bella
   const lastStepChangeAt = Math.max(0, ...steps.map(s => s.end ?? s.start ?? 0)) || null
   const usage = !uncertain && !fleet.reconciling && findings && !kinds.has('telemetry_unavailable')
     && job.phase === 'executing' ? active?.usage : undefined
-  const history = !observe ? [] : observations.sample(JSON.stringify([scope.config.teamId, fleet.fleet_id, fleet.controller_epoch,
-    job.id, active?.id, active?.machine_id]), usage && reportedAt ? {
+  const history = !observe ? [] : observations.sample(JSON.stringify([
+    scope.config.teamId, fleet.fleet_id, fleet.controller_epoch, job.id, active?.id, active?.machine_id,
+  ]), usage && reportedAt ? {
     at: reportedAt, cpuMs: usage.cpu_time_ms, memory: usage.memory_current_bytes, step: lastStepChangeAt,
   } : null)
   const reasons = buildReasons(job)

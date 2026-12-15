@@ -1,11 +1,10 @@
 import { teamContentProjectWhere } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
-import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { readBuilderellaConnections, builderellaController, type EncryptionKeyRingInput } from '@nessie/runtime'
 import { DevBuildReportSchema, DevBuildStopInput, type AuthorizedActionContext, type DevBuildReport,
   type DevBuildStop } from '@nessie/schemas'
 import { readDevAgentCapacity } from './dev-agent-capacity.js'
 import { machineScope, machineViewer } from './dev-machines.js'
-import { buildConnections, controller } from './builderella-controller.js'
 import { dispatchStop } from './build-control.js'
 import { projectJob, projectWorkers, type BuildScope } from './build-projection.js'
 
@@ -20,7 +19,7 @@ type Context = {
 const resolveScope = async ({ db, actor, encryption, agentRun }: Context): Promise<BuildScope | null> => {
   const { teamId, organizationId } = actor.tenant
   if (!teamId) return null
-  const config = (await buildConnections()).find(c => c.teamId === teamId)
+  const config = (await readBuilderellaConnections()).find(c => c.teamId === teamId)
   if (!config) return null
   const computers: BuildScope['computers'] = new Map()
   const userId = actor.actor.actorType === 'user' && !agentRun ? actor.actor.actorId : null
@@ -74,7 +73,7 @@ export const readDevBuilds = async (context: Context, id?: string, human = false
   try {
     scope = await resolveScope(context)
     if (!scope) return empty('unconfigured')
-    const client = await controller(scope.config, scope.config.reader)
+    const client = await builderellaController(scope.config, scope.config.reader)
     const [fleet, jobs, findings] = await Promise.all([
       client.fleet(), id ? client.job(id).then(job => [job]) : client.jobs(),
       client.findings().catch(() => null),
@@ -118,7 +117,7 @@ export const stopDevBuild = async (context: Context, id: string, input: DevBuild
     const scope = await resolveScope(context)
     const control = scope?.grant.control
     if (!scope || !control || context.actor.actionContext.agentId) return 'changed'
-    const client = await controller(scope.config, control.credentials)
+    const client = await builderellaController(scope.config, control.credentials)
     return await dispatchStop(scope, client, id, input)
   } catch {
     return 'unconfirmed'

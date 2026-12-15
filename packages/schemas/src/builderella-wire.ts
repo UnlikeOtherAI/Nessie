@@ -65,7 +65,9 @@ const connection = z.object({
   grants: z.array(z.object({
     userId: uuid, principalIds: z.array(id('prn')).min(1),
     control: z.object({ credentials: file, principalId: id('prn'),
-      subscriptions: z.array(z.object({ jobId: DevBuildId, buildKey: z.string().min(1).max(256) }).strict()).default([]),
+      subscriptions: z.array(z.object({
+        jobId: DevBuildId, buildKey: z.string().min(1).max(256),
+      }).strict()).default([]),
     }).strict().optional(),
   }).strict()).default([]),
 }).strict().refine(c => unique(c.agentGrants.map(g => g.agentId))

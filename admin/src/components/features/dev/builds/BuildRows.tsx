@@ -118,7 +118,8 @@ export const WorkerBuilds = ({ worker, jobs, detail = false }: {
         const memory = key === 'memory'
         const total = worker.ceiling![key]
         const reserved = worker.reserved?.[key] ?? null
-        const actual = rows.length && rows.every(j => j[key] !== null) ? rows.reduce((sum, j) => sum + j[key]!, 0) : null
+        const actual = rows.length && rows.every(j => j[key] !== null)
+          ? rows.reduce((sum, j) => sum + j[key]!, 0) : null
         return <div className="grid gap-1 text-xs tabular-nums" key={key}>
           <span>{t(memory ? 'monitor.memory' : 'monitor.cpu')} · {t('build.reserved')} {metric(reserved, i18n.language, memory)}
             {' / '}{metric(total, i18n.language, memory)}{memory ? ' GiB' : ''} · {t('build.inUse')} {metric(actual, i18n.language, memory)}</span>

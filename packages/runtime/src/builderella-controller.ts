@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { request } from 'node:https'
+import { Client } from 'undici'
 import { isIP } from 'node:net'
 import { isAbsolute } from 'node:path'
 import { BellaConnections, BellaCredential, BellaFindings, BellaFleet, BellaIdentity, BellaJob,
@@ -11,47 +11,43 @@ const contents = async (path: string) => {
   return readFile(path, 'utf8')
 }
 
-export const buildConnections = async () => {
+export const readBuilderellaConnections = async () => {
   const path = process.env.NESSIE_BUILDERELLA_CONFIG
   return path ? BellaConnections.parse(JSON.parse(await contents(path))) : []
 }
 
 // No ambient credentials, redirects, DNS, proxy, arbitrary paths or user-chosen endpoints.
 // The deployment mounts the fleet certificate and a separate CLI login per authority.
-export const controller = async (config: BellaConnection, credentials: string) => {
+export const builderellaController = async (config: BellaConnection, credentials: string) => {
   const { url, token, fingerprint } = BellaCredential.parse(JSON.parse(await contents(credentials)))
   const endpoint = new URL(url)
   const host = endpoint.hostname.replace(/^\[|\]$/g, '')
   if (endpoint.protocol !== 'https:' || !isIP(host) || endpoint.username || endpoint.password
     || endpoint.pathname !== '/' || endpoint.search || endpoint.hash) throw new Error('Invalid controller')
   const ca = await contents(config.certificate)
-  const call = (path: string, body?: object) => new Promise<unknown>((resolve, reject) => {
-    const payload = body && JSON.stringify(body)
-    const req = request({
-      hostname: host, port: Number(endpoint.port || 443), agent: false, ca, rejectUnauthorized: true,
-      checkServerIdentity: (_, cert) => createHash('sha256').update(cert.raw).digest('hex') === fingerprint
-        ? undefined : new Error('Controller certificate changed'),
-      path: '/api/v1/' + path, method: payload ? 'POST' : 'GET', signal: AbortSignal.timeout(5000),
-      headers: { authorization: 'Bearer ' + token, ...(payload ? {
-        'content-type': 'application/json', 'content-length': Buffer.byteLength(payload),
-      } : {}) },
-    }, res => {
-      const fail = () => reject(new Error('Controller unavailable'))
-      if (res.statusCode !== 200) { res.destroy(); fail(); return }
-      const chunks: Buffer[] = []
-      let size = 0
-      res.on('error', fail).on('data', (chunk: Buffer) => {
-        size += chunk.length
-        if (size > 8 * 1024 * 1024) { res.destroy(); fail(); return }
-        chunks.push(chunk)
-      }).on('end', () => {
-        try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))) }
-        catch { fail() }
-      })
+  // The public dispatcher rejects LAN addresses. This transport admits only the deployment's
+  // IP literal with both the configured trust root and the exact controller leaf certificate.
+  const call = async (path: string, body?: object): Promise<unknown> => {
+    const client = new Client(endpoint.origin, {
+      connect: {
+        ca, rejectUnauthorized: true,
+        checkServerIdentity: (_, cert) => createHash('sha256').update(cert.raw).digest('hex') === fingerprint
+          ? undefined : new Error('Controller certificate changed'),
+      },
+      maxResponseSize: 8 * 1024 * 1024, pipelining: 0,
     })
-    req.on('error', reject)
-    req.end(payload)
-  })
+    try {
+      const response = await client.request({
+        path: '/api/v1/' + path, method: body ? 'POST' : 'GET', signal: AbortSignal.timeout(5000),
+        headers: { authorization: 'Bearer ' + token, ...(body ? { 'content-type': 'application/json' } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
+      })
+      if (response.statusCode !== 200) throw new Error('Controller unavailable')
+      return await response.body.json()
+    } finally {
+      await client.destroy()
+    }
+  }
   const identity = BellaIdentity.parse(await call('whoami'))
   if (identity.fleet_id !== config.fleetId) throw new Error('Wrong fleet')
   return {
