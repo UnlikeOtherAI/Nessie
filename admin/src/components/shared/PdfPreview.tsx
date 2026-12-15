@@ -6,6 +6,11 @@ import type { PDFDocumentProxy, PDFWorker, RenderTask } from 'pdfjs-dist'
 type PdfState = { document: PDFDocumentProxy | null; error: boolean; loading: boolean }
 const PDF_LOAD_TIMEOUT_MS = 30_000
 
+const isExpectedPdfError = (error: unknown): boolean => {
+  const name = (error as { name?: unknown } | null)?.name
+  return name === 'InvalidPDFException' || name === 'PasswordException'
+}
+
 /** Draws uploaded PDFs as pixels, without depending on the host WebView's PDF plugin. */
 export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
   const { t } = useTranslation('common')
@@ -56,8 +61,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
     const fail = (error?: unknown) => {
       if (cancelled || failed) return
       failed = true
-      const name = (error as { name?: unknown } | null)?.name
-      if (deadline !== undefined && name !== 'InvalidPDFException' && name !== 'PasswordException') {
+      if (deadline !== undefined && !isExpectedPdfError(error)) {
         reportAdminFault(error, 'worker', { faultCode: loaded ? 'pdf_worker_runtime' : 'pdf_worker_startup' })
       }
       setState({ document: null, error: true, loading: false })
@@ -152,7 +156,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
         await task.promise
       } catch (error) {
         if (!cancelled) {
-          reportAdminFault(error, 'worker', { faultCode: 'pdf_worker_runtime' })
+          if (!isExpectedPdfError(error)) reportAdminFault(error, 'worker', { faultCode: 'pdf_worker_runtime' })
           setRenderError(true)
         }
       }

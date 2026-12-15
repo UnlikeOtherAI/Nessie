@@ -94,9 +94,9 @@ export const createVoiceCall = (deps: {
     send(buildTextPayload(text))
   }
 
-  const failCall = (message: string, error?: unknown): void => {
+  const failCall = (message: string, error?: unknown, provisioning = false): void => {
     if (disposed || state.phase === 'ending' || state.phase === 'failed') return
-    reportVoiceCallFailure(error)
+    if (!(provisioning && navigator.onLine === false)) reportVoiceCallFailure(error)
     publish({ phase: 'failed', error: message })
     void teardown()
   }
@@ -314,8 +314,10 @@ export const createVoiceCall = (deps: {
   const rotate = async (): Promise<void> => {
     if (disposed || !credential || state.phase !== 'live' || rotationInFlight) return
     rotationInFlight = true
+    let provisioning = true
     try {
       const rotated = await deps.api.rotateSession(credential.voiceSessionId)
+      provisioning = false
       if (disposed || !credential || state.phase !== 'live') return
       if (rotated.catalogSequence >= latestCatalogSequence) {
         latestCatalogSequence = rotated.catalogSequence
@@ -333,7 +335,7 @@ export const createVoiceCall = (deps: {
       scheduleRotation()
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError') && state.phase === 'live') {
-        failCall('The call reached its limit and ended.', error)
+        failCall('The call reached its limit and ended.', error, provisioning)
       }
     } finally {
       rotationInFlight = false
