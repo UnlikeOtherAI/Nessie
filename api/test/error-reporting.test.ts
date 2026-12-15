@@ -176,7 +176,7 @@ test('reports a drain timeout before exiting nonzero', async () => {
     app: { close: () => new Promise<void>(() => {}) } as unknown as Parameters<typeof runShutdown>[1]['app'],
     hub: { closeLiveConnections: () => undefined },
     lifecycle,
-    timeoutMs: 100,
+    timeoutMs: 1,
     exit: ((code: number) => { exits.push(code) }) as (code: number) => never,
     log: () => undefined,
   })
