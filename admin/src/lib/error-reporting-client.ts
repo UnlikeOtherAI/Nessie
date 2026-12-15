@@ -30,7 +30,9 @@ export const setAdminFaultRoutes = (definitions: RouteObject[]): void => {
 
 /** Keep Sentry out of the entry bundle, buffering startup reports until it loads. */
 export const installErrorReporting = (dsn: string | undefined): typeof reportAdminFault => {
-  if (active || !dsn || !import.meta.env.PROD || isSharedDocumentLocation(window.location.pathname)) return reportAdminFault
+  if (active || !dsn || !import.meta.env.PROD || isSharedDocumentLocation(window.location.pathname)) {
+    return reportAdminFault
+  }
   active = true
   const captureError = (event: ErrorEvent) => reportAdminFault(event.error ?? event.message, 'javascript')
   const captureRejection = (event: PromiseRejectionEvent) => reportAdminFault(event.reason, 'promise')

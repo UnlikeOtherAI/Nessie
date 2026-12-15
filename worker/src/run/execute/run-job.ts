@@ -1,4 +1,3 @@
-import { captureWorkerFault } from '../../instrument.js'
 import { IndependentRunAdmissionError, runHasCurrentStartOccurrence } from '@nessie/db'
 import { TicketQuestionClaimBusy } from './ticket-question-claim.js'
 import { admitNarrativeInvestigations, readNarrativeAncestry } from './narrative-investigation.js'

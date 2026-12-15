@@ -258,7 +258,6 @@ export const createCrashCheckpointWriter = (
   ring?: EncryptionKeyRingInput,
 ): CrashCheckpointWriter => {
   let announcedFenceOut = false
-  let announcedOversized = false
   return {
     write: async (state) => {
       if (!executorToken) return false

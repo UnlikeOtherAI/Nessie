@@ -1,4 +1,3 @@
-import { setTimeout as delay } from 'node:timers/promises'
 import { captureWorkerRemoteFault } from '../../instrument.js'
 import { CAPTURE_TIMEOUT_MS, captureSessionTabs, type CloudBrowserDeps } from '@nessie/browser-cloud'
 

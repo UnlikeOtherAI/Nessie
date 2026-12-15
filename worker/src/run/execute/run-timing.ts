@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { InvocationRecord } from '@nessie/runtime'
+import { captureWorkerFault } from '../../instrument.js'
 
 import {
   buildRunStageAttempts,
@@ -225,6 +226,7 @@ export const recordRunTimingEvents = async (
       },
     })
   } catch (timingError) {
+    captureWorkerFault(timingError, 'run', 'run_timing_write_failed')
     console.error('[worker] failed to record run timing for run', context.run.id, timingError)
   }
 }
