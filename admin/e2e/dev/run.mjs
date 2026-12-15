@@ -5,6 +5,7 @@ import { homedir } from 'node:os'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkBuilds } from './builds.mjs'
 import { checkAttention } from './attention-checks.mjs'
 import { checkLiveSessions, REQUEST_SCREENS } from './live-sessions.mjs'
 import { checkNewSession } from './new-session.mjs'
@@ -213,6 +214,7 @@ try {
   await checkLiveSessions(browser, output)
   await checkAttention(browser, output)
   await checkNewSession(browser, output)
+  await checkBuilds(browser)
   console.log(`Dev pictures taken: ${output}`)
 } finally {
   await browser.close()

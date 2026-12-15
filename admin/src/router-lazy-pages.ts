@@ -212,6 +212,9 @@ export const DevTicketPage = lazy(() =>
 export const DevSessionLogPage = lazy(() =>
   import('./pages/DevSessionLogPage').then((m) => ({ default: m.DevSessionLogPage })),
 )
+export const DevBuildPage = lazy(() =>
+  import('./pages/DevBuildPage').then((m) => ({ default: m.DevBuildPage })),
+)
 export const DevMachinesPage = lazy(() =>
   import('./pages/DevMachinesPage').then((m) => ({ default: m.DevMachinesPage })),
 )

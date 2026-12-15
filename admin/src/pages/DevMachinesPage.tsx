@@ -1,6 +1,7 @@
 import type { DevMachine } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
+import { DevBuildsTab } from '../components/features/dev/builds/DevBuildsTab'
 import { ComputersDashboard } from '../components/features/dev/dashboard/ComputersDashboard'
 import { useNoComputersYet } from '../components/features/dev/dashboard/useComputerReadings'
 import { DevComputerDoorway } from '../components/features/dev/DevComputerDoorway'
@@ -16,7 +17,7 @@ import { useDevMachines } from '../facades/dev/hooks'
 import { useExecutorMonitors } from '../facades/executors/monitor'
 import { useTabParam } from '../navigation/useTabParam'
 
-const VIEWS = ['capacity', 'monitor'] as const
+const VIEWS = ['capacity', 'monitor', 'builds'] as const
 const GROUPS = ['team', 'own', 'shared'] as const
 
 const groupOf = (machine: DevMachine): typeof GROUPS[number] =>
@@ -44,12 +45,12 @@ export const DevMachinesPage = () => {
     <div className={`flex h-full min-h-0 flex-col ${noComputers ? SETUP_DOORWAY_PAGE_CLASS : ''}`}>
       <ScreenHeader leading={<Icon name="computer" />} title={t('machines.title')} />
       <PageBody className={noComputers ? SETUP_DOORWAY_BODY_CLASS : undefined}>
-        {noComputers ? <DevComputerDoorway /> : (
-          <div className="grid min-w-0 gap-6">
+        <div className="grid min-w-0 gap-6">
             <TabBar ariaLabel={t('machines.views')}
               items={VIEWS.map(value => ({ value, label: t(`machines.view.${value}`) }))}
               onChange={setView} value={view} />
-            {view === 'monitor' ? <ComputersDashboard /> : (
+            {view === 'builds' ? <DevBuildsTab /> : noComputers ? <DevComputerDoorway />
+              : view === 'monitor' ? <ComputersDashboard /> : (
               <QueryState errorLabel={t('machines.loadError')} loadingLabel={t('machines.loading')} query={machines}>
                 {() => (
                   <div className="grid min-w-0 gap-8" data-testid="dev-machines">
@@ -70,8 +71,7 @@ export const DevMachinesPage = () => {
                 )}
               </QueryState>
             )}
-          </div>
-        )}
+        </div>
       </PageBody>
     </div>
   )

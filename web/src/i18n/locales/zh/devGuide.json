@@ -93,6 +93,10 @@
       "caption": "Capacity 显示每台机器运行了多少，以及某台为何不接工作。"
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "获得团队 Builderella 的访问权限后，可对比预留和实际使用的 CPU 与内存。打开构建查看步骤和等待时间。仅凭耗时长不能判断构建卡住。可以请助手调查。停止操作需要权限和单独确认。清理完成后才会释放资源。退出共享构建后，它可能继续运行。"
+  },
   "availability": {
     "title": "设置机器何时工作、承担多少",
     "intro": "从 <strong>Machines</strong> 打开机器并选择 <strong>Availability</strong> 标签页。更改即时保存。",

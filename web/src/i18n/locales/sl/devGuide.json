@@ -93,6 +93,10 @@
       "caption": "Zmogljivost pokaže, koliko poganja vsaka naprava in zakaj katera ne sprejema dela."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Z dostopom do storitve Builderella v ekipi primerjajte rezervirano procesorsko moč in pomnilnik z dejansko porabo. Odprite gradnjo in preverite korake in čakanje. Dolgo trajanje ne dokazuje zastoja. Prosite pomočnika za pregled. Ustavitev zahteva dovoljenje in ločeno potrditev. Viri se sprostijo po čiščenju. Skupna gradnja se lahko nadaljuje brez vas."
+  },
   "availability": {
     "title": "Nastavite, kdaj naprava dela in koliko",
     "intro": "Odprite napravo s strani <strong>Naprave</strong> in izberite zavihek <strong>Razpoložljivost</strong>. Spremembe se shranijo sproti.",

@@ -93,6 +93,10 @@
       "caption": "Capaciteit toont hoeveel elke machine draait en waarom er een geen werk aanneemt."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Met toegang tot Builderella van je team vergelijk je gereserveerde CPU en geheugen met werkelijk gebruik. Open een build voor stappen en wachttijd. Een lange duur bewijst geen vastloper. Vraag je assistent om onderzoek. Stoppen vereist toestemming en aparte bevestiging. Na het opruimen komen middelen vrij. Een gedeelde build kan zonder jou doorgaan."
+  },
   "availability": {
     "title": "Instellen wanneer en hoeveel een machine werkt",
     "intro": "Open de machine via <strong>Machines</strong> en kies het tabblad <strong>Availability</strong>. Wijzigingen worden meteen opgeslagen.",

@@ -93,6 +93,10 @@
       "caption": "Pojemność pokazuje, ile działa na każdej maszynie i dlaczego któraś nie przyjmuje pracy."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Mając dostęp do usługi Builderella zespołu, porównaj rezerwacje procesora i pamięci z użyciem. Otwórz zadanie i sprawdź kroki oraz czas oczekiwania. Długi czas nie dowodzi zastoju. Poproś asystenta o sprawdzenie. Zatrzymanie wymaga uprawnień i osobnego potwierdzenia. Zasoby wrócą po sprzątaniu. Wspólne zadanie może działać dalej bez Ciebie."
+  },
   "availability": {
     "title": "Ustaw, kiedy i ile pracuje maszyna",
     "intro": "Otwórz maszynę z <strong>Machines</strong> i wybierz kartę <strong>Availability</strong>. Zmiany zapisują się na bieżąco.",

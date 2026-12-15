@@ -93,6 +93,10 @@
       "caption": "Capacitatea arată cât rulează fiecare mașină și de ce una nu preia lucru."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Cu acces la Builderella al echipei, comparați procesorul și memoria rezervate cu utilizarea reală. Deschideți compilarea pentru a verifica pașii și așteptarea. Durata mare nu dovedește un blocaj. Cereți asistentului să investigheze. Oprirea necesită permisiune și confirmare separată. Resursele se eliberează după curățare. Compilarea partajată poate continua fără dvs."
+  },
   "availability": {
     "title": "Stabiliți când și cât lucrează o mașină",
     "intro": "Deschideți mașina din <strong>Machines</strong> și alegeți fila <strong>Availability</strong>. Modificările se salvează pe măsură ce le faceți.",

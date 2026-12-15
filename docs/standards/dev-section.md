@@ -1,5 +1,8 @@
 # Dev — tickets being developed, and the machines they run on
 
+[Builderella in Machines](../testing/builderella-builds.md) covers the trusted fleet connection,
+build observations, agent access and confirmed stops. Availability remains a separate control.
+
 Dev is the top-level section below Projects where a team follows software
 development: which tickets are being developed, which coding sessions work
 them, on which machines, and how much those machines can take. Its home is

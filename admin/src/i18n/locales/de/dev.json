@@ -715,11 +715,112 @@
       "failed": "Fehlgeschlagen"
     }
   },
+  "build": {
+    "name": "Build",
+    "step": "Schritte",
+    "activity": "Letzte Aktivität",
+    "duration": "Dauer",
+    "reserved": "Reserviert",
+    "inUse": "Genutzt",
+    "free": "Frei",
+    "command": "Einmaliger Befehl",
+    "unlinked": "Nicht mit Nessie verbunden",
+    "advisory": "Die Grenzen sind Richtwerte. Builds können mehr nutzen als reserviert.",
+    "empty": "Hier laufen keine für dich sichtbaren Builds.",
+    "unconfigured": "In diesem Team ist für dich keine Builderella-Verbindung verfügbar. Bitte die Administration um eine Verbindung und Zugriff. Builderella kann auf ungeprüften Computern installiert sein.",
+    "unavailable": "Build-Daten sind nicht verfügbar. Nessie versucht es erneut.",
+    "partial": "Einige Messwerte fehlen. Prüfe die einzelnen Builds vor einem Eingriff.",
+    "started": "Gestartet",
+    "processes": "Prozesse",
+    "released": "Ressourcen freigegeben",
+    "ask": "Assistenten fragen",
+    "prompt": "Untersuche den Builderella-Build {{id}} mit dev_build_read. Dauer {{time}}, CPU {{cpu}}. Erkläre mir die Hinweise. Stoppe nichts.",
+    "askFailed": "Die Unterhaltung konnte nicht geöffnet werden. Versuche es erneut.",
+    "stop": "Build stoppen",
+    "remove": "Aus Warteschlange entfernen",
+    "detach": "Geteilten Build verlassen",
+    "shared": "Andere können den Build weiter nutzen. Wenn ihn niemand sonst braucht, stoppt Builderella ihn.",
+    "queueLoss": "Dieser Auftrag verlässt die Warteschlange.",
+    "loss": "Der Build lässt sich nicht fortsetzen. Ressourcen bleiben bis zur bestätigten Bereinigung reserviert.",
+    "ack": "Ich verstehe, dass der Build noch arbeiten könnte.",
+    "keep": "Weiterlaufen lassen",
+    "permanent": "Warten hilft nicht",
+    "worker": {
+      "unchecked": "Nicht geprüft",
+      "absent": "Nicht installiert",
+      "unjoined": "Installiert, nicht beigetreten",
+      "stopped": "Dienst gestoppt",
+      "unknown": "Keine aktuelle Messung",
+      "silent": "Meldet sich nicht mehr",
+      "paused": "In Builderella pausiert",
+      "draining": "Schließt laufende Builds ab",
+      "limited": "Begrenzte Kapazität",
+      "ready": "Nimmt Builds an"
+    },
+    "sign": {
+      "waiting": "Wartet",
+      "blocked": "Start nicht möglich",
+      "running": "Läuft",
+      "quiet": "Keine Ausgabe",
+      "idle": "Scheint festzustecken",
+      "unknown": "Nutzung unbekannt",
+      "over": "Über der Reservierung",
+      "silent": "Keine Meldung",
+      "stopping": "Wird gestoppt",
+      "stopped": "Gestoppt",
+      "finished": "Beendet",
+      "cleanup": "Bereinigung wird geprüft"
+    },
+    "phase": {
+      "capturing": "Quellcode wird erfasst",
+      "queued": "Eingereiht",
+      "offered": "Angeboten",
+      "preparing": "Vorbereitung",
+      "executing": "Ausführung",
+      "collecting": "Ergebnisse werden gesammelt",
+      "cleaning": "Bereinigung",
+      "finished": "Beendet",
+      "quarantined": "Bereinigung unbestätigt"
+    },
+    "reason": {
+      "capacity": "Wartet auf Kapazität",
+      "platform": "Andere Plattform erforderlich",
+      "size": "Anforderung übersteigt Kapazität",
+      "placement": "Eingeschränkte Zuweisung",
+      "dependency": "Voraussetzung fehlt",
+      "paused": "Computer pausiert oder schließt Arbeiten ab",
+      "other": "Noch kein passender Computer"
+    },
+    "stepState": {
+      "pending": "Ausstehend",
+      "running": "Läuft",
+      "ready": "Bereit",
+      "succeeded": "Erfolgreich",
+      "failed": "Fehlgeschlagen",
+      "timed_out": "Zeit abgelaufen",
+      "skipped": "Übersprungen",
+      "stopped": "Gestoppt"
+    },
+    "evidence": {
+      "idle": "Builderella meldet keine Ausgabe. Seit mindestens einer Minute liegt die Nutzung unter 0,05 CPUs und die Speicheränderung unter 1 %.",
+      "silent": "Der Computer meldet sich nicht mehr. Der Build läuft möglicherweise noch.",
+      "blocked": "Alle gemeldeten Hindernisse sind dauerhaft. Prüfe die Anforderungen des Builds.",
+      "stopping": "Warten auf die Bestätigung der Bereinigung und Freigabe durch Builderella."
+    },
+    "result": {
+      "requested": "Stopp angefordert. Warte auf Bestätigung.",
+      "detached": "Du hast den Build verlassen. Andere benötigen ihn noch.",
+      "stopped": "Build gestoppt und Ressourcen freigegeben.",
+      "changed": "Build oder Zugriff hat sich geändert. Prüfe den Status vor dem Stopp erneut.",
+      "unconfirmed": "Stopp unbestätigt. Prüfe Builderella vor einem neuen Versuch."
+    }
+  },
   "machines": {
     "title": "Rechner",
     "views": "Was zu den Rechnern angezeigt wird",
     "view": {
       "capacity": "Kapazität",
+      "builds": "Builds",
       "monitor": "Live-Last"
     },
     "loading": "Rechner werden geladen…",

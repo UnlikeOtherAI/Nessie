@@ -93,6 +93,10 @@
       "caption": "Kapasiteetti näyttää, paljonko kukin kone ajaa ja miksi jokin ei ota työtä."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Kun sinulla on pääsy tiimin Builderellaan, vertaa varattua suoritintehoa ja muistia todelliseen käyttöön. Avaa koonti ja tarkista vaiheet ja odotusaika. Pitkä kesto ei osoita jumiutumista. Pyydä avustajaa tutkimaan asiaa. Pysäytys vaatii oikeuden ja erillisen vahvistuksen. Resurssit vapautuvat siivouksen jälkeen. Jaettu koonti voi jatkua ilman sinua."
+  },
   "availability": {
     "title": "Aseta, milloin kone tekee työtä ja kuinka paljon",
     "intro": "Avaa kone sivulta <strong>Koneet</strong> ja valitse välilehti <strong>Saatavuus</strong>. Muutokset tallentuvat sitä mukaa kuin teet niitä.",

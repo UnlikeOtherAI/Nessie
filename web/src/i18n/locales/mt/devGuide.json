@@ -93,6 +93,10 @@
       "caption": "Kapaċità turi kemm qed tħaddem kull magna u għaliex waħda mhix tieħu xogħol."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "B’aċċess għal Builderella tat-tim, qabbel is-CPU u l-memorja riżervati mal-użu reali. Iftaħ proċess ta’ bini biex tara l-passi u l-ħin ta’ stennija. Tul ta’ żmien waħdu ma jurix li weħel. Itlob lill-assistent jinvestiga. Biex twaqqfu trid permess u konferma separata. Ir-riżorsi jinħelsu wara t-tindif. Proċess maqsum jista’ jkompli mingħajrek."
+  },
   "availability": {
     "title": "Issettja meta taħdem magna u kemm",
     "intro": "Iftaħ il-magna minn <strong>Magni</strong> u agħżel it-tab <strong>Disponibbiltà</strong>. Il-bidliet jiġu salvati hekk kif tagħmilhom.",

@@ -93,6 +93,10 @@
       "caption": "Capacity shows how much each machine runs and why one is not taking work."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "With access to the team’s Builderella connection, compare CPU and memory reservations with actual use. You can also open Builds from Capacity or a computer’s Monitor. Open a build to check its steps and waiting time. A long run alone doesn’t mean it has stalled. Ask your assistant to investigate without stopping it. If you have control, review and confirm Stop build separately. Resources stay reserved until cleanup. Leaving a shared build may let it keep running."
+  },
   "availability": {
     "title": "Set when a machine works and how much",
     "intro": "Open the machine from <strong>Machines</strong> and choose the <strong>Availability</strong> tab. Changes save as you make them.",

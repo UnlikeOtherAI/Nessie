@@ -93,6 +93,10 @@
       "caption": "Capacidad muestra cuánto ejecuta cada máquina y por qué alguna no acepta trabajo."
     }
   },
+  "builds": {
+    "title": "Dev › Máquinas › Compilaciones",
+    "text": "Con acceso a Builderella en tu equipo, compara la CPU y memoria reservadas con el uso real. También puedes entrar desde Capacidad o el monitor del ordenador. Abre una compilación para revisar pasos y espera. Una duración larga no demuestra un bloqueo. Pide al asistente que investigue. Detenerla requiere permiso y confirmación aparte. Los recursos se liberan tras la limpieza. Una compilación compartida puede seguir sin ti."
+  },
   "availability": {
     "title": "Fijar cuándo y cuánto trabaja una máquina",
     "intro": "Abre la máquina desde <strong>Máquinas</strong> y elige la pestaña <strong>Disponibilidad</strong>. Los cambios se guardan según los haces.",

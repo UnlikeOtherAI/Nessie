@@ -93,6 +93,10 @@
       "caption": "Capacity rāda, cik daudz katra mašīna darbina un kāpēc kāda nepieņem darbu."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "Ar piekļuvi komandas Builderella salīdziniet rezervēto procesoru un atmiņu ar faktisko lietojumu. Atveriet būvējumu un pārbaudiet soļus un gaidīšanu. Ilgums vien neliecina par iestrēgšanu. Lūdziet palīgam to izpētīt. Apturēšanai vajag tiesības un atsevišķu apstiprinājumu. Resursi atbrīvojas pēc tīrīšanas. Kopīgs darbs var turpināties bez jums."
+  },
   "availability": {
     "title": "Iestatiet, kad mašīna strādā un cik daudz",
     "intro": "Atveriet mašīnu no <strong>Machines</strong> un izvēlieties cilni <strong>Availability</strong>. Izmaiņas saglabājas, tiklīdz tās veicat.",

@@ -715,11 +715,112 @@
       "failed": "Fallido"
     }
   },
+  "build": {
+    "name": "Compilación",
+    "step": "Pasos",
+    "activity": "Última actividad",
+    "duration": "Duración",
+    "reserved": "Reservado",
+    "inUse": "En uso",
+    "free": "Libre",
+    "command": "Comando puntual",
+    "unlinked": "Sin conexión a Nessie",
+    "advisory": "Los límites son orientativos. Una compilación puede superar su reserva.",
+    "empty": "Aquí no hay compilaciones en curso visibles.",
+    "unconfigured": "No tienes acceso a una conexión de Builderella en este equipo. Pide al administrador que conecte los equipos y te dé acceso. Un ordenador sin comprobar puede tener Builderella instalado.",
+    "unavailable": "Los datos no están disponibles. Nessie volverá a intentarlo.",
+    "partial": "Faltan algunas mediciones. Revisa cada compilación antes de actuar.",
+    "started": "Inicio",
+    "processes": "Procesos",
+    "released": "Recursos liberados",
+    "ask": "Preguntar al asistente",
+    "prompt": "Investiga la compilación {{id}} de Builderella con dev_build_read. Tiempo transcurrido {{time}}, CPU {{cpu}}. Dime qué indican los datos. No detengas nada.",
+    "askFailed": "No se pudo abrir la conversación. Inténtalo de nuevo.",
+    "stop": "Detener compilación",
+    "remove": "Quitar de la cola",
+    "detach": "Abandonar compilación compartida",
+    "shared": "Otros pueden seguir usándola. Si nadie más la necesita, Builderella la detendrá.",
+    "queueLoss": "Esta tarea saldrá de la cola.",
+    "loss": "No se podrá reanudar la compilación. Los recursos seguirán reservados hasta confirmar la limpieza.",
+    "ack": "Entiendo que el trabajo podría seguir avanzando.",
+    "keep": "Dejar en marcha",
+    "permanent": "Esperar no servirá",
+    "worker": {
+      "unchecked": "Sin comprobar",
+      "absent": "Sin instalar",
+      "unjoined": "Instalado, sin registrar",
+      "stopped": "Servicio detenido",
+      "unknown": "Sin datos recientes",
+      "silent": "Dejó de informar",
+      "paused": "En pausa en Builderella",
+      "draining": "Terminando compilaciones actuales",
+      "limited": "Capacidad limitada",
+      "ready": "Acepta compilaciones"
+    },
+    "sign": {
+      "waiting": "En espera",
+      "blocked": "No puede iniciarse",
+      "running": "En curso",
+      "quiet": "Sin salida",
+      "idle": "Parece bloqueada",
+      "unknown": "Uso desconocido",
+      "over": "Supera su reserva",
+      "silent": "Sin informe",
+      "stopping": "Deteniéndose",
+      "stopped": "Detenida",
+      "finished": "Finalizada",
+      "cleanup": "Comprobando limpieza"
+    },
+    "phase": {
+      "capturing": "Copiando código fuente",
+      "queued": "En cola",
+      "offered": "Ofrecida",
+      "preparing": "Preparando",
+      "executing": "Ejecutando",
+      "collecting": "Recopilando resultados",
+      "cleaning": "Limpiando",
+      "finished": "Finalizada",
+      "quarantined": "Limpieza sin confirmar"
+    },
+    "reason": {
+      "capacity": "Esperando capacidad",
+      "platform": "Se requiere otra plataforma",
+      "size": "La solicitud supera la capacidad",
+      "placement": "Restricción de ubicación",
+      "dependency": "Falta un requisito",
+      "paused": "Máquina en pausa o terminando tareas",
+      "other": "Aún no hay máquina compatible"
+    },
+    "stepState": {
+      "pending": "Pendiente",
+      "running": "En curso",
+      "ready": "Listo",
+      "succeeded": "Correcto",
+      "failed": "Fallido",
+      "timed_out": "Tiempo agotado",
+      "skipped": "Omitido",
+      "stopped": "Detenido"
+    },
+    "evidence": {
+      "idle": "Builderella no detecta salida. Durante al menos un minuto, el uso fue inferior a 0,05 CPU y la memoria varió menos del 1 %.",
+      "silent": "La máquina dejó de informar. La compilación podría seguir en curso.",
+      "blocked": "Todos los obstáculos detectados son permanentes. Revisa los requisitos de la compilación.",
+      "stopping": "Esperando a que Builderella confirme la limpieza y libere los recursos."
+    },
+    "result": {
+      "requested": "Parada solicitada. Esperando confirmación.",
+      "detached": "Has abandonado la compilación. Otros aún la necesitan.",
+      "stopped": "Compilación detenida y recursos liberados.",
+      "changed": "La compilación o tus permisos han cambiado. Vuelve a comprobarlos antes de detenerla.",
+      "unconfirmed": "Parada sin confirmar. Comprueba Builderella antes de intentarlo de nuevo."
+    }
+  },
   "machines": {
     "title": "Máquinas",
     "views": "Qué mostrar de las máquinas",
     "view": {
       "capacity": "Capacidad",
+      "builds": "Compilaciones",
       "monitor": "Carga en directo"
     },
     "loading": "Cargando las máquinas…",

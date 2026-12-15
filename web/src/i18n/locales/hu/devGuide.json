@@ -93,6 +93,10 @@
       "caption": "A Kapacitás mutatja, mennyi fut az egyes gépeken, és miért nem vállal valamelyik munkát."
     }
   },
+  "builds": {
+    "title": "Dev › Machines › Builds",
+    "text": "A csapat Builderella-kapcsolatához hozzáférve hasonlítsa össze a lefoglalt processzort és memóriát a tényleges használattal. Nyisson meg egy buildet a lépések és a várakozás ellenőrzéséhez. A hosszú futás nem bizonyít elakadást. Kérje az asszisztens vizsgálatát. A leállításhoz jogosultság és külön megerősítés kell. Az erőforrások takarítás után szabadulnak fel. A megosztott feladat tovább futhat."
+  },
   "availability": {
     "title": "Állítsa be, mikor és mennyit dolgozzon egy gép",
     "intro": "Nyissa meg a gépet a <strong>Gépek</strong> oldalról, és válassza az <strong>Elérhetőség</strong> lapot. A módosítások menet közben mentődnek.",
