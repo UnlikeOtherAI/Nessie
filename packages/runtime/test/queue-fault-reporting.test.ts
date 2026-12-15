@@ -25,3 +25,20 @@ test('queue settlement reports rejected writes and unexpected dead letters witho
   assert.deepEqual(events.map((event) => event.tags?.fault_code), ['ack_failed', 'nack_failed', 'job_dead_lettered'])
   assert.equal(JSON.stringify(events).includes(privateData), false)
 })
+
+test('a refused settle reports a failed lookup without diagnosing deletion', async (t) => {
+  resetNodeErrorReportingForTest()
+  t.after(resetNodeErrorReportingForTest)
+  const faultCodes: unknown[] = []
+  initNodeErrorReporting({
+    dsn: undefined, component: 'test', surface: 'worker', onEvent: (event) => faultCodes.push(event.tags?.fault_code),
+  })
+  const query = t.mock.fn(async () => ({ rowCount: 0, rows: [] }))
+  query.mock.mockImplementationOnce(async () => { throw new Error('read failed') }, 1)
+  const log = t.mock.method(console, 'error', () => undefined)
+  const queue = new PgQueueProvider({ query } as unknown as Pool)
+
+  assert.equal(await queue.acknowledge({ attempt: 1, id: 'example', topic: 'run.execute' }), false)
+  assert.deepEqual(faultCodes, ['settlement_lookup_failed'])
+  assert.match(String(log.mock.calls[0]?.arguments[0]), /Could not look up/)
+})

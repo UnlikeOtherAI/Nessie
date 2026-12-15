@@ -1,4 +1,7 @@
-import { captureWorkerFault } from './instrument.js'
+import { startWorkerMailSweeps } from './worker-mail-sweeps.js'
+import { startRegistrySyncSweep } from './worker-registry-sweep.js'
+import { startWorkerCommsSweeps } from './worker-comms-sweeps.js'
+import { captureWorkerFault, captureWorkerRemoteFault } from './instrument.js'
 import { startExecutorStatusSweep } from './control/executor-status-sweep.js'
 import { withSweepLock } from '@nessie/db'
 import { expireExecutorConversationLeases, publishExecutorLeaseChanges } from '@nessie/executor-manage'
@@ -6,14 +9,12 @@ import { expireDeadQueueJobs } from '@nessie/runtime'
 import { DASHBOARD_REFRESH_TOPIC } from '@nessie/dashboard'
 import {
   BOARD_SOURCE_WEBHOOKS_RENEW_TOPIC,
-  COMMS_ENDPOINT_SWEEP_TOPIC,
 } from '@nessie/schemas'
 import { sweepSettledBudgetReservations } from './control/budget-reservation-sweep.js'
 import {
   PUSH_SEND_CLAIM_SWEEP_INTERVAL_MS,
   sweepExpiredPushSendClaims,
 } from './control/push-claim-sweep.js'
-import { sweepDueGmailSends } from './control/gmail-send-sweep.js'
 import {
   DOCUMENT_SESSION_REAP_INTERVAL_MS,
   DOCUMENT_SESSION_REAP_LOCK,
@@ -32,10 +33,11 @@ import {
 } from './control/automatic-membership/revalidate.js'
 import { sweepDueBoardSources } from './control/board-source-sync.js'
 import { reapStuckWorkflowSteps } from './control/workflow-step-reaper.js'
-import { reclaimExpiredMailboxMessages, dispatchNextMailboxMessage } from './control/mailbox.js'
-import { sweepStaleCommsReplies } from '@nessie/team-admin'
-import { sweepAgentDelegations } from './run/delegation/reconcile.js'
-import { retryFailedTriggerDeliveries, reattemptTriggerDelivery, sweepDueScheduledTriggers } from './control/triggers.js'
+import {
+  retryFailedTriggerDeliveries,
+  reattemptTriggerDelivery,
+  sweepDueScheduledTriggers,
+} from './control/triggers.js'
 import {
   expireExecutionLeases,
   reapStaleExecutionRunners,
@@ -44,9 +46,10 @@ import {
 } from './control/execution.js'
 import { startDeadQueueJobSweep } from './lifecycle.js'
 import { sweepPendingThreadMessages } from './run/thread-serialization.js'
-import { enqueueBoardSourceSync, enqueueCommsIncrementalSweep, enqueueCommsSubscriptionsRenew, enqueueQueueJob } from './queue.js'
-import { listIncrementalPollingConnectors } from '@nessie/comms-connect'
-import { maybeSyncRegistry } from './control/registry-sync-sweep.js'
+import {
+  enqueueBoardSourceSync,
+  enqueueQueueJob,
+} from './queue.js'
 import {
   reapDeletedMessageEmbeddings,
   sweepMessageEmbeddings,
@@ -64,6 +67,9 @@ import { startTicketWorkSweep } from './control/ticket-work-sweep.js'
 export const startWorkerSweeps = (
   deps: WorkerSweepDeps,
 ): { stop: () => void } => {
+  const stopCommsSweeps = startWorkerCommsSweeps(deps)
+  const stopRegistrySyncSweep = startRegistrySyncSweep(deps)
+  const stopMailSweeps = startWorkerMailSweeps(deps)
   const stopExecutorStatusSweep = startExecutorStatusSweep(deps)
   const stopTaskSetSweep = startTaskSetSweep(deps)
   const stopTicketWorkSweep = startTicketWorkSweep(deps)
@@ -71,7 +77,6 @@ export const startWorkerSweeps = (
     abortSignal,
     automaticMembershipEnabled,
     cloudBrowser,
-    encryptionKeyRing,
     modelClient,
     pool,
     prisma,
@@ -109,20 +114,9 @@ const triggerSweepInterval = setInterval(async () => {
 // The undo window only means anything if something eventually dispatches the
 // held send. 5s so the wait a person sees is close to the window they were
 // promised, not the window plus a sweep tick.
-let gmailSendSweepInFlight = false
-const gmailSendSweepInterval = setInterval(async () => {
-  if (gmailSendSweepInFlight || abortSignal.aborted) return
-  gmailSendSweepInFlight = true
-  try {
-    await sweepDueGmailSends(prisma, { encryptionSecret: encryptionKeyRing })
-  } catch (error) {
-    captureWorkerFault(error, 'sweep', 'gmail_send_sweep_failed')
-    console.error('[worker.gmail-send-sweep] failed', error)
-  } finally {
-    gmailSendSweepInFlight = false
-  }
-}, 5_000)
-
+// Due-source sweep. Reuses the trigger poller's claim shape rather than
+// introducing a second scheduler: a conditional update on `claimedAt` means
+// two workers cannot both take one source.
 const maxActiveCallHours = (() => {
   const configured = Number(process.env.NESSIE_CALL_MAX_ACTIVE_HOURS)
   return Number.isFinite(configured) && configured > 0 ? configured : 8
@@ -145,9 +139,6 @@ const activeCallExpiryInterval = setInterval(async () => {
   }
 }, 60_000)
 
-// Due-source sweep. Reuses the trigger poller's claim shape rather than
-// introducing a second scheduler: a conditional update on `claimedAt` means
-// two workers cannot both take one source.
 let dashboardSweepInFlight = false
 const dashboardSweepInterval = setInterval(async () => {
   if (dashboardSweepInFlight || abortSignal.aborted) return
@@ -338,7 +329,7 @@ const cloudBrowserReapInterval = setInterval(async () => {
     await expireStaleControlClaims(prisma)
     await reconcileTombstonedAgentBrowsers(cloudBrowser, { limit: 10 })
   } catch (error) {
-    captureWorkerFault(error, 'sweep', 'cloud_browser_reaper_failed')
+    captureWorkerRemoteFault(error, 'sweep', 'cloud_browser_reaper_failed')
     console.error('[worker.cloud-browser-reaper] failed', error)
   } finally {
     cloudBrowserReapInFlight = false
@@ -364,35 +355,6 @@ const deliveryRetryInterval = setInterval(async () => {
     deliveryRetryInFlight = false
   }
 }, 15_000)
-
-let mailboxSweepInFlight = false
-let lastCommsReplyRecoveryAt = 0
-const mailboxSweepInterval = setInterval(async () => {
-  if (mailboxSweepInFlight || abortSignal.aborted) {
-    return
-  }
-
-  mailboxSweepInFlight = true
-  try {
-    await reclaimExpiredMailboxMessages(prisma)
-    if (Date.now() - lastCommsReplyRecoveryAt >= 60_000) {
-      await sweepStaleCommsReplies(prisma)
-      lastCommsReplyRecoveryAt = Date.now()
-    }
-    await sweepAgentDelegations(prisma)
-
-    let dispatched = true
-    let iterations = 0
-    while (dispatched && iterations < 10) {
-      dispatched = await dispatchNextMailboxMessage(prisma, realtimeTransport)
-      iterations += 1
-    }
-  } catch (error) {
-    console.error('[worker.mailbox-sweep] failed', error)
-  } finally {
-    mailboxSweepInFlight = false
-  }
-}, 5_000)
 
 const runnerHeartbeatInterval = setInterval(async () => {
   if (abortSignal.aborted) {
@@ -456,91 +418,6 @@ const pendingBatchSweepInterval = setInterval(async () => {
   }
 }, 10_000)
 
-// Enqueue the communications subscription-renewal sweep on a fixed cadence.
-// The idempotency key is bucketed to the interval so multiple worker replicas
-// ticking together enqueue at most one sweep per window.
-const COMMS_RENEW_INTERVAL_MS = 5 * 60 * 1000
-const commsRenewInterval = setInterval(async () => {
-  if (abortSignal.aborted) {
-    return
-  }
-
-  try {
-    const bucket = Math.floor(Date.now() / COMMS_RENEW_INTERVAL_MS)
-    await enqueueCommsSubscriptionsRenew(
-      prisma,
-      {},
-      `comms-subscriptions-renew:${bucket}`,
-    )
-  } catch (error) {
-    captureWorkerFault(error, 'sweep', 'comms_renew_failed')
-    console.error('[worker.comms-renew] enqueue failed', error)
-  }
-}, COMMS_RENEW_INTERVAL_MS)
-
-// Explicit connector opt-in keeps webhook-backed providers out of this
-// reconciliation path; distinct per-provider buckets honour their cadence.
-const COMMS_INCREMENTAL_SWEEP_INTERVAL_MS = 60 * 1000
-const commsIncrementalSweepInterval = setInterval(async () => {
-  if (abortSignal.aborted) return
-  try {
-    const now = Date.now()
-    for (const polling of listIncrementalPollingConnectors()) {
-      const bucket = Math.floor(now / polling.intervalMs)
-      await enqueueCommsIncrementalSweep(
-        prisma,
-        { provider: polling.provider, bucket },
-        `comms-incremental-sweep:${polling.provider}:${bucket}:start`,
-      )
-    }
-  } catch (error) {
-    captureWorkerFault(error, 'sweep', 'comms_incremental_sweep_failed')
-    console.error('[worker.comms-incremental-sweep] enqueue failed', error)
-  }
-}, COMMS_INCREMENTAL_SWEEP_INTERVAL_MS)
-
-// The enrolled shared-mailbox lane shares this queue cadence but has its own
-// receive-only endpoint identity and named monitor admission.
-const COMMS_ENDPOINT_SWEEP_INTERVAL_MS = 60 * 1000
-const commsEndpointSweepInterval = setInterval(async () => {
-  if (abortSignal.aborted) return
-  try {
-    const bucket = Math.floor(Date.now() / COMMS_ENDPOINT_SWEEP_INTERVAL_MS)
-    await enqueueQueueJob(prisma, {
-      topic: COMMS_ENDPOINT_SWEEP_TOPIC,
-      payload: { bucket },
-      idempotencyKey: `comms-endpoint-sweep:${bucket}:start`,
-    })
-  } catch (error) {
-    captureWorkerFault(error, 'sweep', 'comms_endpoint_sweep_failed')
-    console.error('[worker.comms-endpoint-sweep] enqueue failed', error)
-  }
-}, COMMS_ENDPOINT_SWEEP_INTERVAL_MS)
-
-// Apps catalogue registry sync. `maybeSyncRegistry` takes the
-// `mcp-registry-sync` advisory lock — a session lock on a connection out of
-// the pool below, held for the whole walk — and self-gates on the last
-// completed run
-// (6h window, `NESSIE_REGISTRY_SYNC_INTERVAL_MS`), so a restart or a frequent
-// poll never triggers a fresh multi-minute walk — the poll only asks "is one
-// due?". The lock is what makes that decision cluster-wide, so there is
-// nothing left for this file to guard, and no post-startup kick: every
-// replica firing one 60 s after boot was N walks per scale-out (audit 5.9),
-// and an empty store is filled by the first tick instead.
-//
-// Guard a bad env value: an unparseable NESSIE_REGISTRY_SYNC_SWEEP_MS would
-// otherwise become a NaN delay (a hot 1ms loop), so fall back to 30 minutes.
-const registrySyncSweepMs = (() => {
-  const fromEnv = Number(process.env.NESSIE_REGISTRY_SYNC_SWEEP_MS)
-  return Number.isFinite(fromEnv) && fromEnv > 0 ? fromEnv : 30 * 60 * 1000
-})()
-const registrySyncSweepInterval = setInterval(() => {
-  void maybeSyncRegistry(prisma, pool).catch((error: unknown) => {
-    captureWorkerFault(error, 'sweep', 'registry_sync_failed')
-    console.error('[worker.registry-sync] failed', error)
-  })
-}, registrySyncSweepMs)
-
 const searchEmbeddingSweepInterval = setInterval(() => {
   void withSweepLock(pool, 'search-embedding-sweep', async () => {
     await reapDeletedMessageEmbeddings(prisma)
@@ -577,11 +454,12 @@ const executorLeaseExpiryInterval = setInterval(() => {
 
   return {
     stop: () => {
+      stopCommsSweeps()
+      stopMailSweeps()
       stopExecutorStatusSweep()
       stopTaskSetSweep()
       stopTicketWorkSweep()
       clearInterval(triggerSweepInterval)
-      clearInterval(gmailSendSweepInterval)
       clearInterval(activeCallExpiryInterval)
       clearInterval(dashboardSweepInterval)
       clearInterval(boardSourceSweepInterval)
@@ -592,15 +470,11 @@ const executorLeaseExpiryInterval = setInterval(() => {
       clearInterval(documentSessionReapInterval)
       clearInterval(cloudBrowserReapInterval)
       clearInterval(deliveryRetryInterval)
-      clearInterval(mailboxSweepInterval)
       clearInterval(runnerHeartbeatInterval)
       clearInterval(executionLeaseSweepInterval)
       clearInterval(deadQueueSweepInterval)
       clearInterval(pendingBatchSweepInterval)
-      clearInterval(commsRenewInterval)
-      clearInterval(commsIncrementalSweepInterval)
-      clearInterval(commsEndpointSweepInterval)
-      clearInterval(registrySyncSweepInterval)
+      stopRegistrySyncSweep()
       clearInterval(searchEmbeddingSweepInterval)
       clearInterval(executorLeaseExpiryInterval)
     },

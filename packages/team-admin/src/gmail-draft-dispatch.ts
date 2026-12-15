@@ -150,7 +150,7 @@ export const dispatchClaimedDraft = async (
       data: { state: 'draft', claimedAt: null, sendAfter: null },
     })
     if (error instanceof GmailDraftError) throw error
-    throw new GmailDraftError('PROVIDER_FAILED', (error as Error).message)
+    throw new GmailDraftError('PROVIDER_FAILED', (error as Error).message, { cause: error })
   }
   let sent
   try {
@@ -170,7 +170,7 @@ export const dispatchClaimedDraft = async (
       where: { id: row.id, state: 'dispatching' },
       data: { state: 'delivery_unknown', sendAfter: null, claimedAt: null },
     })
-    throw new GmailDraftError('DELIVERY_UNKNOWN', (error as Error).message)
+    throw new GmailDraftError('DELIVERY_UNKNOWN', (error as Error).message, { cause: error })
   }
   const settled = await prisma.gmailDraftAction.updateMany({
     where: { id: row.id, state: 'dispatching', claimedAt: now },

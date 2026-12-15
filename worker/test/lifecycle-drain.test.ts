@@ -153,6 +153,17 @@ describe('drainQueueSubscriptions', () => {
     assert.deepEqual(result, { settleTimedOut: true, timedOut: true })
     assert.ok(elapsed >= 150, `drain gave up after ${elapsed}ms, before the settle window closed`)
   })
+
+  test('a blocked abandon write consumes only the settle window', async () => {
+    const subscription: QueueSubscription = {
+      stop: () => undefined,
+      done: Promise.resolve(),
+      abandon: () => new Promise<void>(() => undefined),
+    }
+    const stuck = { ...subscription, done: new Promise<void>(() => undefined) }
+    const result = await drainQueueSubscriptions([stuck], { settleMs: 30, timeoutMs: 20 })
+    assert.deepEqual(result, { timedOut: true, settleTimedOut: true })
+  })
 })
 
 describe('resolveDrainTimeoutMs', () => {
@@ -306,7 +317,7 @@ describe('closeTransportsWithDeadline', () => {
         { timeoutMs: 2_000 },
       )
 
-      assert.deepEqual(result, { timedOut: false, unfinished: [] })
+      assert.deepEqual(result, { timedOut: false, unfinished: [], failed: ['postgres pool'] })
       assert.equal(prismaClosed, true, 'one failing close abandoned the rest of the teardown')
       assert.ok(errors.includes('[worker.teardown] postgres pool failed to close'))
     } finally {

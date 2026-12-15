@@ -123,17 +123,20 @@ const claimNextMailboxMessage = async (
   return rows[0] ?? null
 }
 
+const activeMailboxClaim = (message: Pick<ClaimedMailboxMessage, 'attempts' | 'claimedAt' | 'id'>) => ({
+  id: message.id,
+  attempts: message.attempts,
+  claimedAt: { equals: message.claimedAt, gte: new Date(Date.now() - CLAIM_TIMEOUT_MS) },
+  deliveredAt: null,
+  status: 'processing' as const,
+})
+
 const deadLetterMailboxMessage = async (
   prisma: PrismaClient,
-  message: Pick<ClaimedMailboxMessage, 'attempts' | 'id'>,
+  message: Pick<ClaimedMailboxMessage, 'attempts' | 'claimedAt' | 'id'>,
 ): Promise<boolean> => {
   const result = await prisma.agentMailboxMessage.updateMany({
-    where: {
-      attempts: message.attempts,
-      deliveredAt: null,
-      id: message.id,
-      status: 'processing',
-    },
+    where: activeMailboxClaim(message),
     data: {
       claimedAt: null,
       status: 'dead_letter',
@@ -192,7 +195,7 @@ const dispatchMailboxMessage = async (
   if (message.taskSetId) {
     try {
       if (await authorizeTaskSetMailbox(prisma, { ...message, taskSetId: message.taskSetId }) === 'paused') {
-        await prisma.agentMailboxMessage.updateMany({ where: { id: message.id, status: 'processing' }, data: {
+        await prisma.agentMailboxMessage.updateMany({ where: activeMailboxClaim(message), data: {
           status: 'queued', claimedAt: null, attempts: { decrement: 1 }, visibleAt: new Date(Date.now() + 30_000),
         } })
         return true
@@ -204,63 +207,79 @@ const dispatchMailboxMessage = async (
     }
   }
 
-  const targetThreadId =
-    message.threadId ??
-    (message.channelId ? await ensureDefaultThread(prisma, message.channelId) : null)
+  const publishPayload = await prisma.$transaction(async (tx) => {
+    const held = await tx.agentMailboxMessage.updateMany({
+      where: activeMailboxClaim(message),
+      data: { status: 'processing' },
+    })
+    if (held.count === 0) return null
 
-  if (!targetThreadId) {
-    await deadLetterMailboxMessage(prisma, message)
-    return true
-  }
+    const deadLetterDelivery = () => tx.agentMailboxMessage.update({
+      where: { id: message.id },
+      data: { claimedAt: null, status: 'dead_letter' },
+    })
 
-  const thread = await prisma.thread.findUnique({
-    where: { id: targetThreadId },
-    select: {
-      channelId: true,
-      channel: {
-        select: {
-          organizationId: true,
-          projectId: true,
-          teamId: true,
+    let targetThreadId = message.threadId
+    if (!targetThreadId && message.channelId) {
+      const channel = await tx.channel.findFirst({
+        where: { id: message.channelId, organizationId: message.organizationId },
+        select: { id: true },
+      })
+      if (channel) targetThreadId = await ensureDefaultThread(tx, channel.id)
+    }
+
+    if (!targetThreadId) {
+      await deadLetterDelivery()
+      return null
+    }
+
+    const thread = await tx.thread.findUnique({
+      where: { id: targetThreadId },
+      select: {
+        channelId: true,
+        channel: {
+          select: {
+            organizationId: true,
+            projectId: true,
+            teamId: true,
+          },
         },
       },
-    },
-  })
-  if (!thread) {
-    await deadLetterMailboxMessage(prisma, message)
-    return true
-  }
-  if (thread.channel.organizationId !== message.organizationId) {
-    await deadLetterMailboxMessage(prisma, message)
-    return true
-  }
-  if (message.channelId && message.channelId !== thread.channelId) {
-    await deadLetterMailboxMessage(prisma, message)
-    return true
-  }
+    })
+    if (!thread) {
+      await deadLetterDelivery()
+      return null
+    }
+    if (thread.channel.organizationId !== message.organizationId) {
+      await deadLetterDelivery()
+      return null
+    }
+    if (message.channelId && message.channelId !== thread.channelId) {
+      await deadLetterDelivery()
+      return null
+    }
 
-  const binding = await prisma.agentBinding.findFirst({
-    where: {
-      agentId: message.toAgentId,
-      channelId: thread.channelId,
-    },
-    select: { id: true },
-  })
-  if (!binding) {
-    await deadLetterMailboxMessage(prisma, message)
-    return true
-  }
+    const binding = await tx.agentBinding.findFirst({
+      where: {
+        agentId: message.toAgentId,
+        channelId: thread.channelId,
+      },
+      select: { id: true },
+    })
+    if (!binding) {
+      await deadLetterDelivery()
+      return null
+    }
 
-  const spawnedEvent =
-    message.fromAgentId &&
-    thread.channel.organizationId &&
-    ({
-      agentId: message.fromAgentId,
-      channelId: thread.channelId,
-      organizationId: thread.channel.organizationId,
-    } as const)
+    const spawnedEvent =
+      message.fromAgentId &&
+      thread.channel.organizationId &&
+      ({
+        agentId: message.fromAgentId,
+        channelId: thread.channelId,
+        organizationId: thread.channel.organizationId,
+      } as const)
 
-  const publishPayload = await prisma.$transaction(async (tx) => {
     // Peer delegation and task-set finalization explicitly carry a source
     // chain. Other producers retain their historical empty-basis semantics.
     // The prompt basis is then admitted by run-job and conversation loading
@@ -409,10 +428,7 @@ const dispatchMailboxMessage = async (
 
     await tx.agentMailboxMessage.update({
       where: { id: message.id },
-      data: {
-        deliveredAt: new Date(),
-        status: 'delivered',
-      },
+      data: { claimedAt: null, deliveredAt: new Date(), status: 'delivered' },
     })
 
     // The plan or workflow step this mail was sent for learns its run here

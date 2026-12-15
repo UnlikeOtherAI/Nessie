@@ -1,3 +1,4 @@
+import { captureNodeFault } from '@nessie/error-reporting/node'
 import { SPREADSHEET_LIMITS, type SpreadsheetBatchSummary } from '@nessie/schemas'
 import type { LedgerAttribution } from '@nessie/runtime'
 
@@ -129,6 +130,7 @@ const takeSafetyNetVersion = async (
     })
     return snapshot.versionId
   } catch (error) {
+    captureNodeFault(error, { component: 'knowledge', phase: 'spreadsheet', faultCode: 'autosnapshot_failed' })
     // A failed convenience version must not fail the edit the person asked
     // for. It is logged rather than swallowed silently: the safety net going
     // quiet is exactly the fact an operator needs to know.
@@ -169,6 +171,7 @@ export const applySpreadsheetBatch = async (
         data: result.batch,
       })
       .catch((error: unknown) => {
+        captureNodeFault(error, { component: 'knowledge', phase: 'spreadsheet', faultCode: 'batch_publish_failed' })
         console.error('[spreadsheet] batch publish failed', {
           pageId: input.pageId,
           seq: result.headSeq,
@@ -191,6 +194,9 @@ export const applySpreadsheetBatch = async (
           seq: result.headSeq,
         })
         .catch((error: unknown) => {
+          captureNodeFault(error, {
+            component: 'knowledge', phase: 'spreadsheet', faultCode: 'compaction_enqueue_failed',
+          })
           console.error('[spreadsheet] compaction enqueue failed', {
             pageId: input.pageId,
             error: error instanceof Error ? error.message : String(error),

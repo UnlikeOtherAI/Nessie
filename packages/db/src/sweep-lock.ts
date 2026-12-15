@@ -126,7 +126,9 @@ const acquireClient = async (
   try {
     const client = await Promise.race([connecting, expiry])
     if (client) return client
-    void connecting.then((late) => late.release()).catch(() => undefined)
+    void connecting.then((late) => late.release()).catch((error: unknown) => {
+      captureNodeFault(error, { component: 'db', phase: 'sweep_lock', faultCode: 'late_client_acquire_failed' })
+    })
     return null
   } finally {
     if (timer) clearTimeout(timer)

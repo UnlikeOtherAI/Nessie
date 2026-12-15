@@ -1,3 +1,4 @@
+import { captureBrowserCloudFault } from './faults.js'
 import { connectCdp, type CdpClient } from './cdp-client.js'
 import { ensureAgentBrowser } from './agent-browser.js'
 import { listAgentBrowserTabs, restoreBrowserTabs } from './agent-browser-tabs.js'
@@ -57,8 +58,8 @@ const openHomepage = async (
     cdp = await dial(connectUrl)
     await cdp.attachToPage()
     await cdp.call('Page.navigate', { url: homepage })
-  } catch {
-    // Left on a blank page, which the reader can see and act on.
+  } catch (error) {
+    captureBrowserCloudFault(error, 'resume', 'homepage_restore_failed')
   } finally {
     cdp?.close()
   }
@@ -135,12 +136,15 @@ export const resumeAgentBrowser = async (
     const restoredTabs = await restoreBrowserTabs(cdp, tabs)
     return { sessionId: opened.sessionId, restoredTabs }
   } catch (error) {
+    captureBrowserCloudFault(error, 'resume', 'tab_restore_failed')
     await releaseCloudBrowserSession(deps, {
       sessionId: opened.sessionId,
       releasedBy: 'resume_failed',
       // Nothing was restored, so there is no last state worth a dial.
       skipCapture: true,
-    }).catch(() => undefined)
+    }).catch((cleanupError: unknown) => {
+      captureBrowserCloudFault(cleanupError, 'resume', 'resume_session_cleanup_failed')
+    })
     throw error
   } finally {
     cdp?.close()

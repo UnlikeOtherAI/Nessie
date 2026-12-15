@@ -1,5 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
-import { deleteGmailDraft } from '@nessie/comms-google'
+import { deleteGmailDraft, GmailApiError, GmailReauthorizationRequiredError } from '@nessie/comms-google'
+import { isExpectedNoiseError } from '@nessie/error-reporting'
+import { captureNodeFault } from '@nessie/error-reporting/node'
 
 import {
   GmailDraftError,
@@ -51,7 +53,13 @@ export const discardDraftForUser = async (
       credential.credential.accessToken,
       existing.providerDraftId,
     )
-  } catch {
+  } catch (error) {
+    const statusCode = error instanceof GmailApiError ? error.status : undefined
+    if (!(error instanceof GmailReauthorizationRequiredError) && !isExpectedNoiseError(error, { statusCode })) {
+      captureNodeFault(new Error('Provider draft deletion failed'), {
+        component: 'team-admin', phase: 'gmail_draft', faultCode: 'provider_draft_delete_failed', statusCode,
+      })
+    }
     // Local send authority is already revoked. A provider draft that was
     // already gone—or could not be deleted during an outage—cannot be sent by
     // Nessie's worker because the durable row is terminal.

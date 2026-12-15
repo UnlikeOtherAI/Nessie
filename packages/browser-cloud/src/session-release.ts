@@ -1,3 +1,4 @@
+import { captureBrowserCloudFault } from './faults.js'
 import { captureNodeFault } from '@nessie/error-reporting/node'
 import { Prisma } from '@prisma/client'
 
@@ -29,15 +30,19 @@ export const releaseCloudBrowserSession = async (
   // second releaser calling Browserbase, is never held up by a picture.
   let lastLook: string | null = null
   if (!input.skipCapture && deps.encryptionSecret) {
-    const resumed = await deps.prisma.cloudBrowserSession.count({
-      where: { id: input.sessionId, runId: null, status: 'active', agentBrowserId: { not: null } },
-    })
-    if (resumed === 1) {
-      const capability = await loadSessionCapability(deps.prisma, {
-        sessionId: input.sessionId,
-        encryptionSecret: deps.encryptionSecret,
+    try {
+      const resumed = await deps.prisma.cloudBrowserSession.count({
+        where: { id: input.sessionId, runId: null, status: 'active', agentBrowserId: { not: null } },
       })
-      lastLook = capability?.connectUrl ?? null
+      if (resumed === 1) {
+        const capability = await loadSessionCapability(deps.prisma, {
+          sessionId: input.sessionId,
+          encryptionSecret: deps.encryptionSecret,
+        })
+        lastLook = capability?.connectUrl ?? null
+      }
+    } catch (error) {
+      captureBrowserCloudFault(error, 'release', 'release_capture_lookup_failed')
     }
   }
   // `releasing` is deliberately NOT claimable: three writers can race here
@@ -63,43 +68,32 @@ export const releaseCloudBrowserSession = async (
     })
   }
 
-  const row = await deps.prisma.cloudBrowserSession.findUnique({
-    where: { id: input.sessionId },
-    select: {
-      browserbaseSessionId: true,
-      connection: { select: { id: true, projectId: true, apiKeyRef: true, scope: true } },
-    },
-  })
-
-  if (!row?.browserbaseSessionId) {
-    // Nothing was ever created remotely (or the create never returned an id):
-    // the reconciler owns that case, not this path.
-    await deps.prisma.cloudBrowserSession.updateMany({
-      where: { id: input.sessionId },
-      data: { status: 'released', endedAt: new Date(), releasedBy: input.releasedBy },
-    })
-    return true
-  }
-
+  let faultCode = 'session_release_lookup_failed'
   try {
-    const client = await loadClient(deps, {
-      id: row.connection.id,
-      scope: row.connection.scope,
-      projectId: row.connection.projectId,
-      apiKeyRef: row.connection.apiKeyRef,
-    })
-    await client.endSession(row.browserbaseSessionId)
-    await deps.prisma.cloudBrowserSession.updateMany({
+    const row = await deps.prisma.cloudBrowserSession.findUnique({
       where: { id: input.sessionId },
+      select: {
+        browserbaseSessionId: true,
+        connection: { select: { id: true, projectId: true, apiKeyRef: true, scope: true } },
+      },
+    })
+
+    if (row?.browserbaseSessionId) {
+      faultCode = 'session_release_unknown'
+      const client = await loadClient(deps, row.connection)
+      await client.endSession(row.browserbaseSessionId)
+    }
+
+    faultCode = 'released_transition_failed'
+    await deps.prisma.cloudBrowserSession.updateMany({
+      where: { id: input.sessionId, status: 'releasing' },
       data: { status: 'released', endedAt: new Date(), releasedBy: input.releasedBy },
     })
     return true
   } catch (error) {
-    captureNodeFault(new Error('Remote browser session release failed'), {
-      component: 'browser-cloud', phase: 'release', faultCode: 'session_release_unknown',
-    })
+    captureBrowserCloudFault(error, 'release', faultCode)
     await deps.prisma.cloudBrowserSession.updateMany({
-      where: { id: input.sessionId },
+      where: { id: input.sessionId, status: 'releasing' },
       data: {
         status: 'unknown',
         endedAt: new Date(),
@@ -140,6 +134,9 @@ export const releaseSessionsForRun = async (
     if (await releaseCloudBrowserSession(deps, {
       sessionId: row.id,
       releasedBy: input.releasedBy,
+    }).catch((error: unknown) => {
+      captureBrowserCloudFault(error, 'release', 'session_release_failed')
+      return false
     })) {
       released += 1
     }

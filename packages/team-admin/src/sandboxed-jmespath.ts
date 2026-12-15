@@ -1,3 +1,4 @@
+import { captureNodeFault } from '@nessie/error-reporting/node'
 /**
  * The single sandboxed JMESPath evaluator, shared by every domain that needs to
  * run an author-supplied expression over an untrusted document.
@@ -44,7 +45,7 @@ export const SANDBOXED_JMESPATH_EVAL_TIMEOUT_MS = 1_000
 
 export type SandboxedJmespathResult =
   | { ok: true; value: unknown }
-  | { ok: false; error: string }
+  | { ok: false; error: string; code?: 'WORKER_FAILURE' }
 
 const byteLength = (value: string): number => Buffer.byteLength(value, 'utf8')
 
@@ -111,15 +112,31 @@ const evaluateInWorker = (
       }
     }
 
-    const worker = new Worker(EVAL_WORKER_SOURCE, {
-      eval: true,
-      workerData: {
-        document: JSON.parse(serializedDocument) as unknown,
-        expression,
-      },
-    })
+    const workerFailure = (error: unknown): void => {
+      if (settled) return
+      captureNodeFault(error, { component: 'team-admin', phase: 'jmespath', faultCode: 'sandbox_worker_failed' })
+      finish({ ok: false, code: 'WORKER_FAILURE', error: 'Evaluation worker failed before replying.' })
+    }
+    let worker: Worker
+    try {
+      worker = new Worker(EVAL_WORKER_SOURCE, {
+        eval: true,
+        workerData: {
+          document: JSON.parse(serializedDocument) as unknown,
+          expression,
+        },
+      })
+    } catch (error) {
+      workerFailure(error)
+      return
+    }
+    const terminate = (): void => {
+      void worker.terminate().catch((error: unknown) => {
+        captureNodeFault(error, { component: 'team-admin', phase: 'jmespath', faultCode: 'worker_terminate_failed' })
+      })
+    }
     const deadline = setTimeout(() => {
-      void worker.terminate()
+      terminate()
       finish({ ok: false, error: `evaluation exceeded ${timeoutMs}ms and was terminated` })
     }, timeoutMs)
     deadline.unref()
@@ -127,7 +144,7 @@ const evaluateInWorker = (
 
     worker.once('message', (message: { ok: boolean; value?: unknown; error?: string }) => {
       clearTimeout(deadline)
-      void worker.terminate()
+      terminate()
       finish(
         message.ok
           ? { ok: true, value: message.value }
@@ -136,13 +153,11 @@ const evaluateInWorker = (
     })
     worker.once('error', (error) => {
       clearTimeout(deadline)
-      finish({ ok: false, error: error.message })
+      workerFailure(error)
     })
-    worker.once('exit', (code) => {
+    worker.once('exit', () => {
       clearTimeout(deadline)
-      if (code !== 0) {
-        finish({ ok: false, error: `evaluation worker exited with code ${code}` })
-      }
+      workerFailure(new Error('Evaluation worker exited before replying'))
     })
   })
 

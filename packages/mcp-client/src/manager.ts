@@ -1,3 +1,4 @@
+import { captureMcpFault } from './faults.js'
 import { captureNodeFault } from '@nessie/error-reporting/node'
 import { randomUUID } from 'node:crypto'
 
@@ -66,6 +67,9 @@ export class McpClientManager {
       await conn.open()
     } catch (err) {
       this.connections.delete(id)
+      await conn.close().catch((error: unknown) => {
+        captureMcpFault(error, 'connect', 'failed_connection_cleanup_failed')
+      })
       throw err
     }
     return id

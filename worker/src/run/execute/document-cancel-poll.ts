@@ -1,3 +1,4 @@
+import { captureWorkerFault } from '../../instrument.js'
 import type { PrismaClient } from '@prisma/client'
 import type { DocumentStreamRecorder } from './document-stream.js'
 
@@ -24,6 +25,7 @@ type PollInput = {
 export const startCancellationPoll = (input: PollInput): { stop: () => void } => {
   let stopped = false
   let checking = false
+  let failures = 0
 
   const timer = setInterval(() => {
     if (stopped || checking) return
@@ -32,11 +34,15 @@ export const startCancellationPoll = (input: PollInput): { stop: () => void } =>
     void input.prisma.run
       .findUnique({ select: { cancelRequestedAt: true }, where: { id: input.runId } })
       .then((row) => {
+        failures = 0
         if (!stopped && row?.cancelRequestedAt) {
           input.onCancelled()
         }
       })
-      .catch(() => undefined)
+      .catch((error: unknown) => {
+        failures += 1
+        if (!stopped && failures >= 2) captureWorkerFault(error, 'run', 'cancel_poll_failed')
+      })
       .finally(() => {
         checking = false
       })

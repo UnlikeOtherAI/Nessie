@@ -1,3 +1,4 @@
+import { captureWorkerFault } from '../instrument.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import { SPREADSHEET_LIMITS } from '@nessie/schemas'
@@ -141,6 +142,7 @@ export const sweepIdleSpreadsheets = async (
       if (enqueued) acted += 1
     } catch (error) {
       failed += 1
+      captureWorkerFault(error, 'spreadsheet_sweep', 'idle_compact_page_failed')
       console.error('[worker.spreadsheet-idle-compact] page failed', row.page_id, error)
     }
   }
@@ -208,6 +210,7 @@ export const pruneSpreadsheetOpBatches = async (
       }
     } catch (error) {
       failed += 1
+      captureWorkerFault(error, 'spreadsheet_sweep', 'journal_prune_failed')
       console.error('[worker.spreadsheet-prune] page failed', page.page_id, error)
     }
   }
@@ -264,6 +267,7 @@ export const sweepStaleSpreadsheetEngines = async (
       if (enqueued) acted += 1
     } catch (error) {
       failed += 1
+      captureWorkerFault(error, 'spreadsheet_sweep', 'engine_migration_enqueue_failed')
       console.error('[worker.spreadsheet-engine-migrate] enqueue failed', row.page_id, error)
     }
   }
